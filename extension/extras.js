@@ -349,6 +349,14 @@
     if (x.hostNear) info.push(tr('extras.hostNear'));
     if (x.floors && (kids || people >= 4)) info.push(tr('extras.floors'));
     if (x.loft) (kids ? warn : info).push(tr('extras.loft'));
+    // Betten-Check (Nr. 183/184): genug Schlafplätze für die Gruppe? Nur mit gelesenen Betten, Kinderbetten zählen nicht.
+    if (people >= 2) {
+      const kinds = ctx.bedKinds && typeof ctx.bedKinds === 'object' ? ctx.bedKinds : null;
+      const list = kinds ? ['double', 'single', 'sofa', 'bunk'].filter(k => kinds[k]).map(k => tr('extras.bed.kind.' + k, { n: kinds[k] })) : [];
+      if (ctx.sleeps != null && ctx.sleeps < people) warn.push(tr('extras.bed.short', { sleeps: ctx.sleeps, people, list: jn(list) }));
+      else if (ctx.sleeps == null && ctx.beds != null && ctx.beds < Math.ceil(people / 2)) warn.push(tr('extras.bed.fewBeds', { beds: ctx.beds, people }));
+      else if (kinds && kinds.sofa && ctx.sleeps != null && ctx.sleeps - kinds.sofa < people) info.push(tr('extras.bed.sofa', { people, list: jn(list) }));
+    }
     if (x.bedWidth && people === 2 && x.bedWidth <= 140) info.push(tr('extras.bedWidth', { w: x.bedWidth }));
     if (x.area && people) { const pp = x.area / people; (pp < 10 ? warn : info).push(tr(pp < 10 ? 'extras.areaTight' : 'extras.area', { area: x.area, pp: sep(pp, 0) })); }
     if (x.floor && !x.floor.ground && x.floor.floor >= 2 && !f.elevator) info.push(tr('extras.floor', { floor: x.floor.floor }));
@@ -357,6 +365,8 @@
     if (x.notForKids && kids) warn.push(tr('extras.notForKids'));
     if (x.minAge) info.push(tr('extras.minAge', { age: x.minAge }));
     if (x.noVisitors) info.push(tr('extras.noVisitors'));
+    // Hausregel „keine Partys“ (Nr. 186): für eine Party-Gruppe eine Warnung, sonst nur ein Hinweis in „Mehr Hinweise“
+    if (ctx.noParties && ctx.partyPeople > 0 && people > 0) (ctx.partyPeople * 2 >= people ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= people ? 'warn' : 'info')));
     if (x.smokingOk) info.push(tr('extras.smokingOk'));
     if (ctx.pets && x.petLimits?.length) warn.push(tr('extras.pets', { list: jn(x.petLimits) }));
     if (ctx.pets && x.petFee) info.push(tr('extras.petFee', { amount: money(x.petFee.amount, x.petFee.currency) }));
