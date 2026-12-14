@@ -102,3 +102,24 @@ test('R7E Popup: „diese reise“ löscht nur Reise, Sammlung, letzte Suche und
   for (const k of ['trip', 'pool', 'lastSearch', 'l:1']) assert.ok(!(k in chrome.data), k);
   for (const k of ['l:2', 'l:3', 'settings']) assert.ok(k in chrome.data, k);
 });
+
+test('Nr. 183/184 Betten-Check: zu wenige Schlafplätze warnen, Sofa nur als Hinweis, ohne gelesene Betten still', () => {
+  const x = X.roomExtras({});
+  const short = X.roomNotes(x, { people: 5, sleeps: 3, bedKinds: { double: 1, sofa: 1 } }).warn;
+  assert.ok(short.some(w => /Betten-Check: nur 3 Schlafplätze \(1× Doppelbett, 1× Schlafsofa\), ihr seid 5/.test(w)), short.join('|'));
+  assert.ok(X.roomNotes(x, { people: 6, beds: 2 }).warn.some(w => /nur 2 Betten für 6 Personen/.test(w)));
+  const sofa = X.roomNotes(x, { people: 5, sleeps: 5, bedKinds: { double: 2, sofa: 1 } });
+  assert.ok(!sofa.warn.some(w => /Betten-Check/.test(w)));
+  assert.ok(sofa.info.some(w => /Betten-Check: für 5 Personen reicht es nur mit Schlafsofa/.test(w)));
+  assert.ok(!X.roomNotes(x, { people: 4, sleeps: 4, bedKinds: { double: 2 } }).warn.concat(X.roomNotes(x, { people: 4 }).warn).some(w => /Betten-Check/.test(w)));
+});
+
+test('Nr. 186 Hausregel „keine Partys“: Warnung für Party-Gruppen, Hinweis bei Minderheit, nichts ohne Party-Leute', () => {
+  const x = X.roomExtras({});
+  assert.ok(X.roomNotes(x, { people: 4, noParties: true, partyPeople: 3 }).warn.some(w => /keine Partys/.test(w)));
+  const few = X.roomNotes(x, { people: 6, noParties: true, partyPeople: 1 });
+  assert.ok(!few.warn.some(w => /keine Partys/.test(w)) && few.info.some(w => /keine Partys/.test(w)));
+  const none = X.roomNotes(x, { people: 4, noParties: true, partyPeople: 0 });
+  assert.ok(![...none.warn, ...none.info].some(w => /keine Partys/.test(w)));
+  assert.ok(![...X.roomNotes(x, { people: 4, partyPeople: 4 }).warn].some(w => /keine Partys/.test(w)));
+});
