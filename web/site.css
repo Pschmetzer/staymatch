@@ -71,6 +71,9 @@ h1 em { font-style: normal; background: linear-gradient(90deg, var(--accent), va
 .quick .btn { grid-column: 1 / -1; justify-self: start; }
 .quick input { min-width: 0; min-height: 44px; border: 1px solid var(--line2); border-radius: 12px; padding: 11px 12px; background: var(--bg2); color: var(--text); font: inherit; font-size: 15px; }
 .quick input[aria-invalid="true"] { border-color: var(--warn); }
+/* iOS: leere Datumsfelder sonst als schmale leere Kästen */
+.quick input[type=date] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-height: 44px; text-align: left; }
+.quick input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
 .qchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .qchips button { font: inherit; font-size: 13px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line2); border-radius: 999px; background: var(--bg2); color: var(--muted); cursor: pointer; }
 .qchips button:hover { color: var(--text); }
