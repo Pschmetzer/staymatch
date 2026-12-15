@@ -31,6 +31,14 @@ if [ -n "$SHA" ] && [ -z "$TAGGED" ] && [ "${GITHUB_REF_TYPE:-}" != "tag" ]; the
     fs.writeFileSync(f, JSON.stringify(m, null, 2) + "\n");
   ' "$TMP/manifest.json" "$SHA"
 fi
+# Store-Build (STORE=1): Entwicklungs-Adresse localhost aus den Content-Script-Treffern entfernen.
+if [ "${STORE:-}" = "1" ]; then
+  node -e '
+    const fs = require("fs"), f = process.argv[1], m = JSON.parse(fs.readFileSync(f, "utf8"));
+    m.content_scripts.forEach(c => { c.matches = c.matches.filter(u => !u.startsWith("http://localhost")); });
+    fs.writeFileSync(f, JSON.stringify(m, null, 2) + "\n");
+  ' "$TMP/manifest.json"
+fi
 # Versteckte Dateien (.DS_Store, .git*) auf jeder Ebene sowie Tests und Editor-Reste ausschließen.
 (cd "$TMP" && zip -qr -X "$ABS" . \
   -x '.*' -x '*/.*' -x '__MACOSX/*' -x '*.test.js' -x '*.map' -x '*~' -x '*.swp')

@@ -455,7 +455,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 367. ✅ 🔴 `web/app.html` – Kein Hell/Dunkel-Schalter, anders als die Landingpage. Gewählte Einstellung wird nicht übernommen. (S)
 368. 🔴 `extension/bridge.js` – Läuft nur auf `staymatch-tau.vercel.app` und `localhost:8765`. Zieht die Seite auf eine eigene Domain um, funktioniert die Verbindung nicht mehr. Domain-Liste aus einer Stelle pflegen. (S)
 369. 🔴 `extension/popup.js` – `APP_URL` ist fest eingetragen. Beim Domain-Wechsel muss man es an zwei Stellen ändern. (S)
-370. 🔴 `README.md` – Verweist auf `localhost:8765/app.html`, aber die Dev-Konfiguration startet auf einem anderen Port. Anleitung einmal komplett durchspielen. (S)
+370. ✅ 🔴 `README.md` – Verweist auf `localhost:8765/app.html`, aber die Dev-Konfiguration startet auf einem anderen Port. Anleitung einmal komplett durchspielen. (S)
 371. 🔴 `scripts/build-plugin-zip.sh` – Prüft nicht, ob `zip` installiert ist, und bricht ohne klare Meldung ab. (S)
 372. ✅ 🔴 `extension/content.js` – `console.debug` verschluckt alle Fehler. Bei einer Airbnb-Änderung merkt niemand, dass das Plugin kaputt ist. Sichtbarer Hinweis im Panel: „Ich verstehe diese Seite nicht mehr (Fehler melden)“. (S)
 
