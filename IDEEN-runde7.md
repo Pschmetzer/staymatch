@@ -438,7 +438,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 ### SEO und strukturierte Daten
 
-313. **R7-313** 🟠 **JSON-LD `operatingSystem` nennt Browser** (`web/index.html:31`, `web/en.html:31`) „Web, Chrome, Edge, Brave“ ist kein Betriebssystem. `operatingSystem: "Windows, macOS, Linux, ChromeOS"`, Browser bleiben in `browserRequirements`. (S)
+313. **R7-313** 🟠 **JSON-LD `operatingSystem` nennt Browser** (`web/index.html:31`, `web/en.html:31`) „Web, Chrome, Edge, Brave“ ist kein Betriebssystem. `operatingSystem: "Windows, macOS, Linux, ChromeOS"`, Browser bleiben in `browserRequirements`. (S) Status: erledigt, bereits auf main.
 314. **R7-314** 🟢 **Rich-Result-Erwartung prüfen** (`web/index.html:31`, `:34`) Nach meinem Stand zeigt Google FAQ-Rich-Results seit 2023 kaum noch und SoftwareApplication-Snippets nur mit Bewertung. Im Rich-Results-Test prüfen; FAQPage trotzdem behalten (nützt KI-Suchen), keine Bewertungen erfinden. (S)
 315. **R7-315** 🟢 **JSON-LD im head vor dem CSS** (`web/index.html:30-35`) Rund 6 KB JSON-LD stehen vor dem kritischen CSS und verbrauchen das erste TCP-Fenster. Ans Ende von `<body>` verschieben. (S)
 316. **R7-316** 🟢 **`og:image:type` und `twitter:image:alt` fehlen** (`web/index.html:20-27`, `web/en.html:20-27`) Ergänzen; einige Messenger nutzen den Typ, Screenreader in X/Mastodon den Alt-Text. (S)
@@ -498,7 +498,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 359. **R7-359** 🟢 **Hero-Grafik auf dem Handy vor der Erklärung** (`web/index.html:97`, `:112-114`) Auf schmalen Bildschirmen folgt die 400 px hohe Grafik nach der Schnellsuche; `mobile-hint` steht davor. Hinweis direkt unter die Knöpfe ziehen, bevor jemand „Plugin holen“ tippt. (S)
 360. **R7-360** 🟢 **Chips über dem Kartenrand** (`web/index.html:144` `left:-6px; max-width:320px`) Bei 320 px Breite ragen die Chips aus der Bühne und werden von `overflow-x:hidden` abgeschnitten. `max-width: calc(100% - 12px)`. (S)
-361. **R7-361** 🟢 **Datumsfelder auf iOS ohne Platzhalter** (`web/index.html:327-328`) Leere `type=date`-Felder erscheinen auf iOS als leere Kästen. `min-height` und Beschriftung im Feld oder vorausgefülltes Wochenende. (S)
+361. **R7-361** 🟢 **Datumsfelder auf iOS ohne Platzhalter** (`web/index.html:327-328`) Leere `type=date`-Felder erscheinen auf iOS als leere Kästen. `min-height` und Beschriftung im Feld oder vorausgefülltes Wochenende. (S) Status: PR
 362. **R7-362** 🟢 **`inputmode="numeric"` bei type=number überflüssig** (`web/index.html:329`) Lieber `type="text" inputmode="numeric" pattern="[0-9]*"` oder Plus/Minus-Knöpfe, da Zahlfelder auf Handys Scrollen ändern. (S)
 
 ### Rechtliches und Datenschutz
