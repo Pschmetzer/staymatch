@@ -162,7 +162,7 @@ Dateipfade: `ext/` = `extension/`.
 - R5-127 🟠 `ext/popup.js:56-70`: Verlauf ohne Suche, Sortierung und Limit, jedes Bild lädt. „Suche wieder öffnen“ fehlt, obwohl `lastSearch.url` gespeichert wird. Warnbadge für veraltete Preise (>24 h).
 - R5-128 🟠 `ext/popup.js:115-118`: „Alles löschen“ leert auch Einstellungen. Getrennt: Verlauf, Zwischenspeicher, Reise.
 - R5-129 ♿ `ext/popup.html:19`: Tabs ohne `tabpanel`, `aria-controls`, Pfeiltasten. Dunkelmodus deckt Buttons, Selects und Rahmen nur teilweise ab. Plakette: `title` nur per Hover, Kontrast `#d68a00` auf Weiß ~2,7:1.
-- R5-130 🟠 `ext/manifest.json`: kein `minimum_chrome_version` (Code nutzt `.at`, `matchAll`, Optional Chaining), kein `default_locale`/`_locales`, kein `onInstalled`. Name weicht von `STORE.md` ab. Icons nur 16/48/128 und winzig (144–815 B), Store kann Platzhalter ablehnen. Localhost steht im Store-Build.
+- R5-130 ✅ (Status: PR; offen: größere Icons; Store-Build ohne localhost: `STORE=1 scripts/build-plugin-zip.sh`) 🟠 `ext/manifest.json`: kein `minimum_chrome_version` (Code nutzt `.at`, `matchAll`, Optional Chaining), kein `default_locale`/`_locales`, kein `onInstalled`. Name weicht von `STORE.md` ab. Icons nur 16/48/128 und winzig (144–815 B), Store kann Platzhalter ablehnen. Localhost steht im Store-Build.
 - R5-131 🟠 `STORE.md`: Single-Purpose-Text nennt nur die Suchbewertung. Fehlen: Datennutzung-Formular, Satz zu „Remote Code“, Testanleitung für Reviewer, Hinweis, dass das Popup Bilder vom Airbnb-CDN lädt. Länderliste (24) auf getestete Domains kürzen. Datenschutz-URL auf `/datenschutz` statt `PRIVACY.md`.
 
 ## I. Tests, CI, Release 🟠
@@ -231,7 +231,7 @@ Plugin
 
 - R5-179 🟢 Open Source: Labels `good first issue` und `help wanted`, Vorlage „Stadt vorschlagen“, Discussions, `docs/ADDING-A-COUNTRY.md` und `docs/ADDING-A-PORTAL.md`, Firefox-Port als Einstiegsprojekt für Externe, `CODEOWNERS` für Manifest, CSP und PRIVACY, CodeQL.
 - R5-180 🟢 i18n zuerst für Plugin-Store: `_locales/de|en` für Name und Beschreibung, dann Wörterbuch als JSON je Sprache, CI-Check auf fehlende Schlüssel. Hinweiswörter und Zahlenformate je Sprache testen.
-- R5-181 🟢 Monetarisierung ohne Konflikt mit „kein Tracking“: Spendenhinweis, Preisalarm als einmalige Lizenz, Widget für Reiseblogger, Viertel-Daten als Dienst (ODbL verlangt offene Daten). Jede Affiliate-Idee setzt vorher die Anpassung von `PRIVACY.md`, STORE und Impressum voraus, und eine Rechtsprüfung der Airbnb-Bedingungen.
+- R5-181 ✅ (Status: PR; nur Ideenliste, nichts zu bauen) 🟢 Monetarisierung ohne Konflikt mit „kein Tracking“: Spendenhinweis, Preisalarm als einmalige Lizenz, Widget für Reiseblogger, Viertel-Daten als Dienst (ODbL verlangt offene Daten). Jede Affiliate-Idee setzt vorher die Anpassung von `PRIVACY.md`, STORE und Impressum voraus, und eine Rechtsprüfung der Airbnb-Bedingungen.
 - R5-182 🟢 Launch-Plan als Datei (Reihenfolge: Chrome Web Store, Product Hunt, Reddit, Show HN), Pressekit-Seite, Demo-GIF mit klar als „Beispiel“ markierten Daten, OG-Bilder je Stadt aus `scripts/og/og.html`.
 
 ---
