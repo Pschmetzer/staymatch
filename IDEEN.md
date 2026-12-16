@@ -35,11 +35,11 @@ Ideen dazu:
 
 11. ✅ 🔴 `web/app.js:14-16` – Standarddatum über `toISOString()` (UTC). Kurz nach Mitternacht in Deutschland springt das Datum um einen Tag. Lokales Datum verwenden. (S)
 12. ✅ 🔴 `web/app.js:130` – `SM.PRESETS[p.type].w` stürzt ab, wenn im gespeicherten `localStorage` ein Typ steht, den es nicht mehr gibt. Beim Laden prüfen und auf `chill` zurückfallen. (S)
-13. ✅ 🔴 `extension/content.js:62` – Die Notiz wird ungeschützt in `innerHTML` eingesetzt. Eine Notiz mit `</textarea><img onerror=…>` führt Code auf der Airbnb-Seite aus. Escapen oder per `textContent`/`value` setzen. (S)
-14. ✅ 🔴 `extension/content.js:7` – `/clean/` trifft „cleaning fee“, `/zentral/` trifft „Zentralheizung“, `/central/` trifft „central heating“. Falsche 👍. Wortgrenzen und Ausnahmelisten. (S)
-15. ✅ 🔴 `extension/content.js:6-11` – Keine Verneinung: „nicht sauber“, „not clean“ ergibt „👍 sauber“. Verneinung im Umfeld (3 Wörter davor) prüfen. (S)
+13. ✅ 🔴 `extension/content.js:62` – Die Notiz wird ungeschützt in `innerHTML` eingesetzt. Eine Notiz mit `</textarea><img onerror=…>` führt Code auf der Airbnb-Seite aus. Escapen oder per `textContent`/`value` setzen. (S) Status: erledigt, bereits auf main (content-listing.js setzt die Notiz per value statt innerHTML) [dc-task:1021318305]
+14. ✅ 🔴 `extension/content.js:7` – `/clean/` trifft „cleaning fee“, `/zentral/` trifft „Zentralheizung“, `/central/` trifft „central heating“. Falsche 👍. Wortgrenzen und Ausnahmelisten. (S) Status: erledigt, bereits auf main (Wortgrenzen und Ausnahmen in hints.js) [dc-task:3951108853]
+15. ✅ 🔴 `extension/content.js:6-11` – Keine Verneinung: „nicht sauber“, „not clean“ ergibt „👍 sauber“. Verneinung im Umfeld (3 Wörter davor) prüfen. (S) Status: erledigt, bereits auf main (Verneinung je Teilsatz in hints.js) [dc-task:3951108853]
 16. ✅ 🔴 `extension/content.js:3` – Regex `\/rooms\/(\d+)` greift nicht bei `/rooms/plus/123`, `/rooms/luxury/…`. (S)
-17. ✅ 🔴 `extension/manifest.json` – Content-Script läuft nur bei vollem Seitenladen. Airbnb ist eine Single-Page-App: Wechsel zwischen Unterkünften im selben Tab wird nicht erfasst. Auf allen Airbnb-Seiten laden und URL-Wechsel beobachten. (S)
+17. ✅ 🔴 `extension/manifest.json` – Content-Script läuft nur bei vollem Seitenladen. Airbnb ist eine Single-Page-App: Wechsel zwischen Unterkünften im selben Tab wird nicht erfasst. Auf allen Airbnb-Seiten laden und URL-Wechsel beobachten. (S) Status: erledigt, bereits auf main (content-common.js beobachtet Seitenwechsel per Navigation API und MutationObserver) [dc-task:4053805434]
 18. ✅ 🔴 `extension/content.js:42-47` – Lesen-Ändern-Schreiben auf einem großen `listings`-Objekt. Zwei offene Tabs überschreiben sich gegenseitig. Pro Unterkunft ein eigener Schlüssel `l:<id>`. (S)
 19. ✅ 🔴 `extension/content.js:74` – Jeder Reload zählt als neuer Besuch. Besuche innerhalb von 30 Minuten zusammenfassen. (S)
 20. ✅ 🔴 `extension/content.js:25` – Preis wird mit dem ersten Treffer im ganzen Seitentext gelesen. Das kann ein durchgestrichener Preis, „Ähnliche Unterkünfte“ oder der Gesamtpreis sein. Auf das Buchungs-Widget eingrenzen. (S)
