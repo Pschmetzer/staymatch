@@ -435,7 +435,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 347. ✅ 🔴 `web/app.js:212` – Gibt es kein Viertel mit mindestens 10 Orten, ist `ranked` leer und `fitBounds` wirft „Bounds are not valid“. Die Nutzerin sieht eine kryptische Meldung. Leeren Zustand abfangen („Keine passenden Viertel, versuche einen größeren Ort“). (S) Status: erledigt, bereits auf main (leere Ergebnisliste zeigt den Hinweis „Keine passenden Viertel …“ statt fitBounds) [dc-task:1793774058]
 348. ✅ 🔴 `web/scoring.js:19` – **Ein Ort zählt nur in einer Kategorie.** Ein Park mit `tourism=attraction` (Park Güell!) zählt nur als „Chillen“, nie als Sehenswürdigkeit. Orte in mehreren Kategorien zählen lassen. (S) Status: erledigt, bereits auf main (categoriesOf in web/scoring.js liefert alle passenden Kategorien) [dc-task:2580706062]
 349. ✅ 🔴 `extension/rank.js:38` – **Sprung in der Preiswertung.** Bei 60 % des Budgets gibt es 0,85, bei 61 % plötzlich 0,995. Eine etwas teurere Wohnung schlägt eine günstigere. Kurve stetig machen. (S) Status: erledigt, bereits auf main (priceScore in extension/rank.js ist stetig) [dc-task:2580706062]
-350. ✅ 🔴 `extension/content.js:95` – Bleibt die Liste der Unterkünfte gleich, werden die Punkte-Plaketten nicht neu gesetzt. Rendert Airbnb eine Karte neu (React), ist die Plakette weg und kommt nicht wieder. Plaketten bei jedem Durchlauf prüfen, nur das Panel überspringen. (S)
+350. ✅ 🔴 `extension/content.js:95` – Bleibt die Liste der Unterkünfte gleich, werden die Punkte-Plaketten nicht neu gesetzt. Rendert Airbnb eine Karte neu (React), ist die Plakette weg und kommt nicht wieder. Plaketten bei jedem Durchlauf prüfen, nur das Panel überspringen. (S) Status: erledigt, bereits auf main (applyBadges setzt die Plaketten nach Airbnb-Neuaufbau in content-search.js wieder) [dc-task:2177621130]
 351. 🔴 `extension/content.js:227` – Klickt man 👍, während man noch in die Notiz tippt, wird das Panel neu gebaut. Der Text der letzten 400 ms ist weg. Vor dem Neubau Notiz speichern. (S)
 352. ✅ 🔴 `extension/content.js:227` – Ein gemeinsamer Timer `roomTimer` für alle Notizen: Wechselt man schnell die Unterkunft, wird die falsche Notiz gespeichert. Timer pro Unterkunft. (S)
 353. 🔴 `extension/parse.js:41` – Bei jeder Änderung auf der Seite wird das 370-KB-JSON von Airbnb neu geparst und 24-mal `innerText` gelesen (erzwingt Layout). Ergebnis nach Länge des Textes zwischenspeichern. (S)
@@ -447,10 +447,10 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 359. 🔴 `extension/manifest.json` – Kein `unlimitedStorage`. `chrome.storage.local` hat eine Grenze; bei vielen gemerkten Unterkünften schlägt `set` still fehl. Fehler abfangen und Hinweis zeigen. (S)
 360. 🔴 `extension/content.js:261` – Dauer-Timer, der jede Sekunde die Adresse prüft, auf jeder Airbnb-Seite, auch im Hintergrund-Tab. Besser `navigation`-Ereignis oder `popstate` + History-Patch. (S)
 361. 🔴 `web/app.js` – Cache-Schlüssel enthält die Bounding-Box auf 3 Stellen. Dieselbe Stadt aus „Berlin“ und „Berlin, Deutschland“ kann leicht abweichen und wird doppelt geladen und gespeichert (je ~1,5 MB). Nach Stadt-ID (OSM-ID) schlüsseln. (S)
-362. ✅ 🔴 `web/index.html` – Beispiel-Panel zeigt erfundene Unterkünfte und Werte ohne Kennzeichnung. Besucher könnten es für echte Ergebnisse halten. Beschriften: „Beispiel“. (S)
+362. ✅ 🔴 `web/index.html` – Beispiel-Panel zeigt erfundene Unterkünfte und Werte ohne Kennzeichnung. Besucher könnten es für echte Ergebnisse halten. Beschriften: „Beispiel“. (S) Status: erledigt, bereits auf main (das Beispiel-Panel in web/index.html trägt die Kennzeichnung „BEISPIEL“, die Karten „erfundene Werte“) [dc-task:3623443573]
 363. ✅ 🔴 `web/index.html` – Sticky-Navigation verdeckt Überschriften beim Klick auf „So geht's“ & Co. `scroll-margin-top: 90px` für die Abschnitte. (S)
 364. ✅ 🔴 `web/index.html` – „Version 0.2 · ca. 18 KB“ steht fest im Text und veraltet beim nächsten Plugin-Update. Aus `manifest.json` beim Bauen einsetzen. (S)
-365. ✅ 🔴 `web/staymatch-plugin.zip` – Die ZIP liegt als Binärdatei im Repo und kann hinter dem Code zurückbleiben. Beim Deploy bauen (Vercel-Build-Schritt), nicht einchecken. (S)
+365. ✅ 🔴 `web/staymatch-plugin.zip` – Die ZIP liegt als Binärdatei im Repo und kann hinter dem Code zurückbleiben. Beim Deploy bauen (Vercel-Build-Schritt), nicht einchecken. (S) Status: erledigt, bereits auf main (web/staymatch-plugin.zip ist in .gitignore, build-plugin-zip.sh baut sie in deploy.sh, CI und Release) [dc-task:1380265515]
 366. ✅ 🔴 `web/app.html` – App und Landingpage sehen verschieden aus (hell/System vs. dunkel, andere Schrift). Das wirkt wie zwei Produkte. Gemeinsames Design (CSS-Variablen, Schrift). (M)
 367. ✅ 🔴 `web/app.html` – Kein Hell/Dunkel-Schalter, anders als die Landingpage. Gewählte Einstellung wird nicht übernommen. (S)
 368. 🔴 `extension/bridge.js` – Läuft nur auf `staymatch-tau.vercel.app` und `localhost:8765`. Zieht die Seite auf eine eigene Domain um, funktioniert die Verbindung nicht mehr. Domain-Liste aus einer Stelle pflegen. (S) Status: erledigt, bereits auf main (bridge.js hat keine eigene Domain-Liste, nur die Treffer in manifest.json; staymatch.pro ist dort drin) [dc-task:0058136719]
@@ -552,7 +552,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 452. 🟠 Kurzes Demo-Video (15–20 s) im Hero, erstellt mit dem vorhandenen OpenMontage. (M)
 453. 🟠 Animierte Bewertung: Beim Scrollen füllen sich die Balken im Abschnitt „Warum fair?“. (S)
 454. 🟠 Interaktive Mini-Demo auf der Seite: drei Personen anklicken, Ranking ändert sich live (ohne Netz, mit eingebauten Beispieldaten). (M)
-455. ✅ 🟠 `og:image` und Twitter-Karte für schöne Vorschau in WhatsApp und Instagram. Fehlt derzeit komplett. (S)
+455. ✅ 🟠 `og:image` und Twitter-Karte für schöne Vorschau in WhatsApp und Instagram. Fehlt derzeit komplett. (S) Status: erledigt, bereits auf main (og:image, og:image:width/height und Twitter-Karte stehen in web/index.html und web/en.html, Bild web/og.jpg) [dc-task:3623443573]
 456. 🟡 (teils: robots.txt und sitemap.xml da, canonical fehlt) 🟠 `<link rel="canonical">`, `sitemap.xml`, `robots.txt`. (S)
 457. 🟠 Strukturierte Daten (`SoftwareApplication`) für Suchmaschinen. (S)
 458. 🟠 Englische Version (`/en`) mit `hreflang`. (M)
@@ -615,8 +615,8 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 ## G. Betrieb, Qualität, Wachstum 📦
 
 511. 🟠 `package.json` mit `dev`, `test`, `build`, `lint`. (S)
-512. ✅ 🟠 GitHub Actions: Syntaxprüfung, Tests, Manifest-Prüfung, ZIP bauen, bei Tag ein Release anhängen. (S)
-513. ✅ 🟠 Vercel-Build-Schritt erzeugt die ZIP, statt sie einzuchecken (siehe 365). (S)
+512. ✅ 🟠 GitHub Actions: Syntaxprüfung, Tests, Manifest-Prüfung, ZIP bauen, bei Tag ein Release anhängen. (S) Status: erledigt, bereits auf main (.github/workflows/ci.yml und release.yml prüfen, bauen die ZIP und legen bei Tag einen Release-Entwurf an) [dc-task:1380265515]
+513. ✅ 🟠 Vercel-Build-Schritt erzeugt die ZIP, statt sie einzuchecken (siehe 365). (S) Status: erledigt, bereits auf main (scripts/deploy.sh baut die ZIP vor dem Build von dist/, eingecheckt wird sie nicht) [dc-task:1380265515]
 514. ✅ (als `vercel.json` umgesetzt) 🟠 `vercel.ts` mit Sicherheits-Headern (CSP, `X-Content-Type-Options`, `Referrer-Policy`) und `cleanUrls`. (S)
 515. ✅ 🟠 CSP so festziehen, dass nur eigene Dateien und die OSM-Dienste erlaubt sind (nach dem Selbst-Hosten von Schrift und Leaflet). (S)
 516. 🟠 Preview-Deploys manuell per `deploys vercel deploy` vor Produktion testen (Auto-Deploy bleibt aus). (S)
