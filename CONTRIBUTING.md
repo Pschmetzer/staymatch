@@ -25,6 +25,10 @@ Tests liegen in `tests/*.test.js`, benannt nach Thema oder Runde (`r8-…`, `r9-
 2. „Entpackte Erweiterung laden“ → Ordner `extension/` wählen.
 3. Eine Airbnb-Suchseite öffnen. Gespeicherte Airbnb-Seiten gehören **nicht** ins Repo (Urheberrecht, persönliche Daten).
 
+## Commit-Adresse
+
+Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `git config core.hooksPath .githooks` aktivierst du den Hook, der Commits ohne noreply-Adresse stoppt (`git config user.email '<id>+<name>@users.noreply.github.com'`). Bewusste Ausnahme: `ALLOW_PERSONAL_EMAIL=1 git commit …`.
+
 ## Pull Requests
 
 - Kleine, thematisch getrennte PRs. Bitte die Nummern der Ideen nennen, mit Datei-Präfix, weil sich Nummern zwischen den Dateien wiederholen: `I-123` (IDEEN.md), `R4-`, `R5-`, `R6-` (IDEEN-runde4/5/6), `S-` (IDEEN-startseite.md).
