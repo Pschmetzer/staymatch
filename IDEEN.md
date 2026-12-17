@@ -666,7 +666,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 ---
 
 ## A. Korrekturen an Punkten, die in IDEEN.md als ✅ markiert sind
-536. ✅ 🔴 **#5 ist nicht erledigt.** `content.js:149` graut nur 👎-Karten aus. Zu wenige Betten, unter 4,5 Sterne oder über Budget werden nicht ausgegraut. Umsetzen oder Haken entfernen. (S)
+536. 🔴 **#5 ist nicht erledigt.** `content.js:149` graut nur 👎-Karten aus. Zu wenige Betten, unter 4,5 Sterne oder über Budget werden nicht ausgegraut. Umsetzen oder Haken entfernen. (S)
 537. ✅ 🔴 **#6 ist nicht erledigt.** Es gibt kein Sammeln über mehrere Seiten: `lastSearch` (`content.js:115`) wird bei jeder Seite überschrieben, die Top 3 kommen nur aus der aktuellen Seite. Auch der Satz auf der Landingpage „Blättern bewertet neue Unterkünfte mit“ verspricht mehr. Sammeln je Suche (URL ohne Seiten-/Kartenparameter als Schlüssel) bauen. (M)
 538. ✅ 🔴 🧪 **#9 nur halb.** Zeigt Airbnb den Preis pro Nacht (`isTotal=false`), schreibt `rank.js:91` „120 € gesamt (24 pro Person)“. Nachgeprüft. Beschriftung und Pro-Kopf-Rechnung nach `isTotal` trennen. (S)
 539. 🔴 **#3 nur halb.** Die Plakette zeigt nur „StayMatch 82“ (`content.js:147`). „Zu teuer“ und „zu wenig Betten“ stehen nur im Tooltip, den man auf Touch-Geräten nie sieht. Kurzgrund in die Plakette. (S)
@@ -1034,7 +1034,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## Meine Top 10 aus Runde 3
 1. **#549** Phishing-Link über den Import im Popup.
-2. ✅ **#536** #5 korrigieren: Die Landingpage verspricht mehr, als der Code tut. Gleiches gilt für #6 (Nr. 537).
+2. **#536** #5 korrigieren: Die Landingpage verspricht mehr, als der Code tut. Gleiches gilt für #6 (Nr. 537).
 3. ✅ **#538** Preis pro Nacht wird als „gesamt“ angezeigt; dazu Nr. 555 (Vergleich mit dem Gesamtbudget).
 4. **#550** Bewertungs-Stichworte drehen die Bedeutung um; dazu Nr. 551, 552.
 5. **#580** Teilen-Link überschreibt die eigene Gruppe ohne Rückfrage.
