@@ -666,9 +666,9 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 ---
 
 ## A. Korrekturen an Punkten, die in IDEEN.md als ✅ markiert sind
-536. 🔴 **#5 ist nicht erledigt.** `content.js:149` graut nur 👎-Karten aus. Zu wenige Betten, unter 4,5 Sterne oder über Budget werden nicht ausgegraut. Umsetzen oder Haken entfernen. (S)
-537. 🔴 **#6 ist nicht erledigt.** Es gibt kein Sammeln über mehrere Seiten: `lastSearch` (`content.js:115`) wird bei jeder Seite überschrieben, die Top 3 kommen nur aus der aktuellen Seite. Auch der Satz auf der Landingpage „Blättern bewertet neue Unterkünfte mit“ verspricht mehr. Sammeln je Suche (URL ohne Seiten-/Kartenparameter als Schlüssel) bauen. (M)
-538. 🔴 🧪 **#9 nur halb.** Zeigt Airbnb den Preis pro Nacht (`isTotal=false`), schreibt `rank.js:91` „120 € gesamt (24 pro Person)“. Nachgeprüft. Beschriftung und Pro-Kopf-Rechnung nach `isTotal` trennen. (S)
+536. ✅ 🔴 **#5 ist nicht erledigt.** `content.js:149` graut nur 👎-Karten aus. Zu wenige Betten, unter 4,5 Sterne oder über Budget werden nicht ausgegraut. Umsetzen oder Haken entfernen. (S)
+537. ✅ 🔴 **#6 ist nicht erledigt.** Es gibt kein Sammeln über mehrere Seiten: `lastSearch` (`content.js:115`) wird bei jeder Seite überschrieben, die Top 3 kommen nur aus der aktuellen Seite. Auch der Satz auf der Landingpage „Blättern bewertet neue Unterkünfte mit“ verspricht mehr. Sammeln je Suche (URL ohne Seiten-/Kartenparameter als Schlüssel) bauen. (M)
+538. ✅ 🔴 🧪 **#9 nur halb.** Zeigt Airbnb den Preis pro Nacht (`isTotal=false`), schreibt `rank.js:91` „120 € gesamt (24 pro Person)“. Nachgeprüft. Beschriftung und Pro-Kopf-Rechnung nach `isTotal` trennen. (S)
 539. 🔴 **#3 nur halb.** Die Plakette zeigt nur „StayMatch 82“ (`content.js:147`). „Zu teuer“ und „zu wenig Betten“ stehen nur im Tooltip, den man auf Touch-Geräten nie sieht. Kurzgrund in die Plakette. (S)
 540. 🔴 **#25 nur halb.** Die Abfrage wird nicht aus `CATEGORIES` (`scoring.js:3`) erzeugt, sondern steht zweimal von Hand im Code (`app.js:83`, `prefetch-cities.mjs:212`). Die nächste neue Kategorie fehlt sonst wieder in einer der drei Stellen. (S)
 541. 🟠 **#158 nur halb.** Das CSS liegt als String in `content.js`. Die Plaketten auf den Karten stehen außerhalb des Shadow DOM und haben Inline-Styles. (S)
@@ -687,7 +687,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 552. 🔴 🧪 `content.js:159`: „Straßenlärm“, „Verkehrslärm“ und „Lärmbelästigung“ werden nicht erkannt, weil `\b` in JavaScript nur ASCII kennt (nachgeprüft). Deutsche Zusammensetzungen per Teilwort erkennen (`/lärm/i`). (S)
 553. 🔴 🧪 `content.js:172`: Die Verneinung sucht 30 Zeichen zurück, auch über Kommas. „Kein Aufzug, aber sauber“ wird zu „nicht sauber“. Fenster am Satzzeichen beenden. (S)
 554. 🔴 🔍 `content.js:193`: Die Selektoren `[data-review-id]` und `[data-testid*="review"]` können Container und Kind-Element gleichzeitig treffen, dann zählt jeder Treffer doppelt („(2×)“). Verschachtelte Treffer entfernen. (S)
-555. 🔴 🧪 `rank.js:73`: Ohne Nächtezahl wird der Preis pro Nacht mit dem Gesamtbudget verglichen. 120 € gegen 2000 € gibt 0,82, „passt super“. In dem Fall den Preis-Teil weglassen. (S)
+555. ✅ 🔴 🧪 `rank.js:73`: Ohne Nächtezahl wird der Preis pro Nacht mit dem Gesamtbudget verglichen. 120 € gegen 2000 € gibt 0,82, „passt super“. In dem Fall den Preis-Teil weglassen. (S)
 556. 🔴 `content.js:108`: Das Budget ist das Gesamtbudget für `trip.nights`. Ändert man auf Airbnb den Zeitraum (andere Nächtezahl), vergleicht das Plugin mit dem alten Gesamtbetrag. Budget pro Nacht × aktuelle Nächte. (S)
 557. 🔴 `content.js:106`: Die Personenzahl aus dem Viertel-Finder schlägt `adults` aus der Airbnb-Adresse. Wer auf Airbnb auf 6 Gäste erhöht, wird weiter mit 5 bewertet. Airbnb-Wert bevorzugen oder die Abweichung anzeigen. (S)
 558. 🔴 `content.js:101`: Die Reise gilt schon, wenn nur das Anreisedatum gleich ist, auch in einer anderen Stadt. Stadt bzw. Kartenausschnitt mitprüfen. (S)
@@ -1034,8 +1034,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## Meine Top 10 aus Runde 3
 1. **#549** Phishing-Link über den Import im Popup.
-2. **#536** #5 korrigieren: Die Landingpage verspricht mehr, als der Code tut. Gleiches gilt für #6 (Nr. 537).
-3. **#538** Preis pro Nacht wird als „gesamt“ angezeigt; dazu Nr. 555 (Vergleich mit dem Gesamtbudget).
+2. ✅ **#536** #5 korrigieren: Die Landingpage verspricht mehr, als der Code tut. Gleiches gilt für #6 (Nr. 537).
+3. ✅ **#538** Preis pro Nacht wird als „gesamt“ angezeigt; dazu Nr. 555 (Vergleich mit dem Gesamtbudget).
 4. **#550** Bewertungs-Stichworte drehen die Bedeutung um; dazu Nr. 551, 552.
 5. **#580** Teilen-Link überschreibt die eigene Gruppe ohne Rückfrage.
 6. **#607** Gruppen-Link ohne WhatsApp-Vorschau.
