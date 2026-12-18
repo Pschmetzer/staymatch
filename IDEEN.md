@@ -107,7 +107,7 @@ Ideen dazu:
 79. 🟠 Viertel-Mittelpunkt genauer: Fläche statt Punkt, POIs innerhalb der Grenze zählen. (M)
 80. 🟠 Erklärbarkeit: pro Person „warum 55?“ (welche Kategorie fehlt). (S)
 81. 🟠 Sensitivitäts-Check: „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ (S)
-82. 🟠 Unit-Tests für `personScore`, `groupScore`, `pickDiverse`, `nights`, `airbnbUrl`. (S)
+82. ✅ 🟠 Unit-Tests für `personScore`, `groupScore`, `pickDiverse`, `nights`, `airbnbUrl`. (S)
 83. 🟠 Testdaten (z. B. Barcelona-CSV) im Repo, damit Tests ohne Netz laufen. (S)
 84. 🟠 Scoring-Gewichte in eine JSON-Datei auslagern, damit man sie ohne Code ändern kann. (S)
 85. 🟠 Saisonalität: Strandbars im November weniger wert. (M)
@@ -253,7 +253,7 @@ Ideen dazu:
 
 208. 🟠 `package.json` mit Skripten `dev`, `test`, `lint`. (S)
 209. 🟠 ESLint + Prettier. (S)
-210. 🟠 GitHub Actions: Syntax-Check, Tests, Manifest-Validierung bei jedem PR. (S)
+210. ✅ 🟠 GitHub Actions: Syntax-Check, Tests, Manifest-Validierung bei jedem PR. (S)
 211. 🟠 Playwright-Test der Web-App mit Test-CSV statt Live-Overpass. (M)
 212. 🟠 Test-HTML einer Airbnb-Seite (selbst gespeichert, nicht ins Repo – Urheberrecht) für lokale Plugin-Tests. (S)
 213. 🟠 README: Live-Link, Screenshot/GIF, Badges. (S)
@@ -749,7 +749,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 614. 🔴 `KONZEPT.md`: Die Roadmap führt den Gruppen-Link noch als offen, er ist aber als Teilen-Link umgesetzt. (S)
 
 ## C. Nur auf der echten Airbnb-Seite prüfbar 🔍
-615. 🔍 Gibt es `data-deferred-state-0` mit dem Pfad `niobeClientData[0][1].data.presentation.staysSearch` noch? Wenn nicht, fehlen alle Koordinaten und damit der Viertel-Wert. (S)
+615. 🔍 Status: PR (`scripts/check-airbnb-live.mjs`, `npm run check:airbnb <Adresse>`; die Prüfung gegen echtes Airbnb steht noch aus, von Hand zu laufen). Gibt es `data-deferred-state-0` mit dem Pfad `niobeClientData[0][1].data.presentation.staysSearch` noch? Wenn nicht, fehlen alle Koordinaten und damit der Viertel-Wert. (S)
 616. 🔍 Gibt es die Test-IDs `card-container`, `listing-card-title`, `listing-card-name`, `price-availability-row` noch? (S)
 617. 🔍 Zeigt Airbnb in Deutschland standardmäßig den Gesamtpreis inkl. Gebühren? Dann stimmt `isTotal` meist, sonst nicht. (S)
 618. 🔍 Gilt `price_max` pro Nacht oder für den ganzen Aufenthalt? Mit zwei Testsuchen messen und das Ergebnis in `KONZEPT.md` festhalten. (S)
@@ -945,7 +945,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 786. 🟢 **Rollkoffer-Wert:** Kopfsteinpflaster (`surface=sett`), Treppen und Steigung zwischen Bahnhof und Viertel. Genau das nervt Gruppen am Ankunftstag. (M)
 787. 🟢 **Viertel-Zwilling:** „Gràcia ist wie Prenzlauer Berg“. Vergleich mit einem Viertel der eigenen Stadt anhand derselben Werte. (M)
 788. 🟢 **Heimat-Eichung:** Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus das Profil ab, statt einen Typ zu wählen. (M)
-789. 🟢 **Teufelsadvokat:** Zu jedem Top-Viertel der größte Nachteil in einem Satz („wenig Grün“, „weit zur Bahn“). (S)
+789. ✅ 🟢 **Teufelsadvokat:** Zu jedem Top-Viertel der größte Nachteil in einem Satz („wenig Grün“, „weit zur Bahn“). (S)
 790. 🟢 **Geheime Wünsche:** Jede Person gibt ihre Vorlieben verdeckt ein, nur das Gruppenergebnis wird gezeigt. Gegen Gruppendruck. (M)
 791. 🟢 **Joker:** Jede Person darf genau ein Viertel einmal streichen. (S)
 792. 🟢 **Entscheidungs-Frist** im Link („Bitte bis Freitag eintragen“), mit Countdown. (S)

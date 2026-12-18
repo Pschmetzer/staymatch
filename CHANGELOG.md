@@ -15,6 +15,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Städtevergleich `/vergleich` und `/en/compare`: alle vorab geladenen Städte mit gemeinsamem Maßstab, Begründung und bestem Viertel je Stadt.
 - Städtedaten: 8 neue Städte (Zürich, Warschau, Salzburg, Antwerpen, Palma, Málaga, Bologna, Brüssel, jetzt 18); `scripts/areas-extra.json` (fehlende Viertel, Filter für Vororte und Teilviertel); neue Städte ohne unbenannte Gärten (Feld `reduced`); Prefetch zeigt Brotli-Größe und prüft das Budget vor dem Schreiben, mit Tab-Trenner und `--resume`; `check-data` prüft Plausibilität.
 - Stadtseiten: englische Seiten unter `/en/cities/<stadt>` mit hreflang; Steckbrief, ein SVG je Reisetyp, Abschnitt „So wurde gerechnet“ mit den Gewichten, Nachbarstädte und Link zum Städtevergleich, `Dataset`-JSON-LD mit ODbL-Lizenz; Übersichtsseiten `/staedte` und `/en/cities` mit Typ-Filter (`web/staedte-filter.js`); Sitemap mit hreflang-Alternativen.
+- Viertel-Finder: „Teufelsadvokat“ – unter den ersten drei Vierteln steht der größte Nachteil in einem Satz (fehlende Wünsche der Gruppe, keine oder weite Bahn, weit vom Zentrum); ohne deutlichen Nachteil steht nichts.
+- Prüfung der Airbnb-Datenquellen: `npm run check:airbnb <Adresse oder HTML-Datei>` liest eine Suchseite mit dem Plugin-Parser und meldet, ob State, Karten, Koordinaten, Preise und Test-IDs noch da sind. Nur von Hand, nichts läuft von selbst.
 - Tests und CI: Ruhe-Eigenschaftstest für alle Städte, `applyForm`-Fuzz, Smoke-Test mit Rom-Suche und axe-core, XSS-Tests für die Erweiterung, `r10-areas-extra` und `r10-stadtseiten-ausbau`.
 
 ### Geändert (Runden 8 bis 10)

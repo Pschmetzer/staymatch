@@ -204,6 +204,22 @@
     return best;
   }
 
+  // Teufelsadvokat (IDEEN Nr. 789): der größte Nachteil eines Viertels in einem Satz, für die ganze Gruppe.
+  // Nimmt die mittleren Wünsche der Gruppe (größte Lücke oder größter Störfaktor), sonst Bahn und Zentrumsabstand.
+  // Reine Rechnung aus den schon berechneten Zahlen; leer, wenn nichts Deutliches auffällt.
+  function downside(a, ppl) {
+    if (!a || !ppl || !ppl.length) return '';
+    const mean = {};
+    for (const k of Object.keys(CATEGORIES)) mean[k] = ppl.reduce((x, p) => x + ((p.w || weightsOf(p))[k] || 0), 0) / ppl.length;
+    const w = weakness(a.norm, a.counts, mean);
+    if (w && w.gap >= 0.25) return w.kind === 'missing' ? t('Größter Nachteil: wenig {label} ({count} im Umkreis).', w) : t('Größter Nachteil: viel {label} ({count} im Umkreis).', w);
+    const tr = a.nearest && a.nearest.transit;
+    if (a.nearest && tr == null) return t('Größter Nachteil: keine Bahn im Umkreis von 1,5 km.');
+    if (tr != null && tr > 800) return t('Größter Nachteil: weit zur Bahn ({m} m).', { m: tr });
+    if (a.centerDist > 4000) return t('Größter Nachteil: weit vom Zentrum ({km} km).', { km: dc(Math.round(a.centerDist / 100) / 10) });
+    return '';
+  }
+
   // Zufriedenheit einer Person (0..100)
   function personScore(norm, weights) {
     // Wünsche (positive Gewichte): erfüllter Anteil 0..1. Abneigungen (negative): Störanteil 0..1.
@@ -580,6 +596,7 @@
       ${badges ? `<div class="badges">${badges}</div>` : ''}${tip ? mu(t('Geheimtipp: fast so gut wie die Spitze, mit weniger Bars und Sehenswürdigkeiten, weiter vom Zentrum.')) : ''}
       <div class="bar" aria-hidden="true"><i style="width:${a.group.total}%"></i></div>
       <div>${escapeHtml(summary(a, ppl))}</div>${tie}
+      ${i < 3 && downside(a, ppl) ? mu(escapeHtml(downside(a, ppl))) : ''}
       ${chips ? `<div class="chips" role="group" aria-label="${chipsT}">${chips}</div>` : ''}${solobd}
       <div class="breakdown" id="bd-${i}" hidden></div>
       ${whys}${thin}
@@ -594,7 +611,7 @@
     </article>`;
   }
 
-  root.StayMatch = { escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, tripOf, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
+  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, tripOf, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
