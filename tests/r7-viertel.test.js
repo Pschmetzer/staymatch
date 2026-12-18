@@ -396,3 +396,22 @@ test('Vorlage löschen: Nachfrage gilt nur für die zuletzt genannte Vorlage', d
   assert.match($('tplDel').textContent, /„B“ wirklich/);
 });
 
+
+test('Teilen-Link: die eigene Gruppe wird vorher als „Vorherige Gruppe“ gesichert [dc-task:4250241796]', dom, async () => {
+  const own = [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }];
+  const w = bootApp({ storage: { sm_people: own } });
+  const $ = id => w.document.getElementById(id);
+  const st = { c: 'Wien', i: '', o: '', b: 500, bm: 'total', r: '800', mc: '0', k: 0, y: 0, bd: false, fairness: 0.9, people: [{ name: 'Gast', type: 'chill' }], wishes: [] };
+  w.location.hash = '#t=' + SM.shareEncode(st);
+  await until(() => $('people').querySelector('input').value === 'Gast');
+  const saved = JSON.parse(w.localStorage.getItem('sm_groups'));
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].name, 'Vorherige Gruppe');
+  assert.deepEqual(saved[0].people.map(p => p.name), ['Lena', 'Tom']);
+  assert.match($('undoMsg').textContent, /Vorherige Gruppe/);
+  // Eine einzelne Standardperson ist nichts Eigenes: nichts sichern
+  const w2 = bootApp({ storage: { sm_people: [{ name: 'Ich', type: 'party' }] } });
+  w2.location.hash = '#t=' + SM.shareEncode(st);
+  await until(() => w2.document.getElementById('people').querySelector('input').value === 'Gast');
+  assert.equal(w2.localStorage.getItem('sm_groups'), null);
+});
