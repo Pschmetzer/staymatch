@@ -47,11 +47,11 @@ test('Hinweise: Verneinungen in FR/ES/IT/NL/PL', () => {
   assert.ok(has('Non era pulito.', '⚠️ nicht sauber'));
   assert.ok(has('Het was niet schoon.', '⚠️ nicht sauber'));
   assert.ok(has('Nie było czysto.', '⚠️ nicht sauber'));
-  assert.ok(has('Sans bruit.', '👍 nicht laut'));
-  assert.ok(has('No hay ruido.', '👍 nicht laut'));
-  assert.ok(has('Senza rumore.', '👍 nicht laut'));
-  assert.ok(has('Geen lawaai.', '👍 nicht laut'));
-  assert.ok(has('Bez hałasu.', '👍 nicht laut'));
+  assert.ok(has('Sans bruit.', '👍 ruhig'));
+  assert.ok(has('No hay ruido.', '👍 ruhig'));
+  assert.ok(has('Senza rumore.', '👍 ruhig'));
+  assert.ok(has('Geen lawaai.', '👍 ruhig'));
+  assert.ok(has('Bez hałasu.', '👍 ruhig'));
   assert.ok(has('Pas de cafards.', '👍 kein Ungeziefer'));
   assert.ok(has('Pas inconfortable du tout.', '👍 Bett bequem'));
   assert.ok(has('Pas de moisissure.', '👍 kein Geruch'));

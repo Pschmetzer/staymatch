@@ -139,3 +139,10 @@ test('Hinweise: toter Code ist weg, „nicht nur sauber“ bleibt keine Verneinu
   assert.equal(P.mergeSearchResults, undefined);
   assert.deepEqual(H.reviewHints('Nicht nur sauber, sondern auch schön. Nicht nur sauber, sondern top.'), ['👍 sauber (2×)']);
 });
+
+test('Hinweise: Verneinung dreht „laut“ zu „ruhig“; Lärm-Zusammensetzungen werden erkannt (#550, #552)', () => {
+  assert.deepEqual(H.reviewHints('Die Wohnung war gar nicht laut.'), ['👍 ruhig']);
+  for (const s of ['Viel Straßenlärm.', 'Der Verkehrslärm war stark.', 'Eine Lärmbelästigung nachts.']) assert.deepEqual(H.reviewHints(s), ['⚠️ laut'], s);
+  assert.ok(!H.reviewHints('Baulärm am Morgen.').some(x => x.includes('laut')));
+  assert.deepEqual(H.reviewHints('Kein Aufzug, aber sauber.'), ['👍 sauber', '⚠️ kein Aufzug']);
+});

@@ -19,7 +19,7 @@ test('Stichworte: Warnungen aus Bewertungen (Treppen, Aufzug, Reinigungsgebühr,
 });
 
 test('Stichworte: Verneinung dreht um, "kein Aufzug" bleibt eine Warnung', () => {
-  assert.deepEqual(H.reviewHints('Es war überhaupt nicht laut.'), ['👍 nicht laut']);
+  assert.deepEqual(H.reviewHints('Es war überhaupt nicht laut.'), ['👍 ruhig']);
   assert.deepEqual(H.reviewHints('Not very clean at all.'), ['⚠️ nicht sauber']);
   assert.deepEqual(H.reviewHints('There was no elevator.'), ['⚠️ kein Aufzug']);
   assert.deepEqual(H.reviewHints('Die Reinigungsgebühr ist okay, Zentralheizung vorhanden, cleaning fee included.'), []);
