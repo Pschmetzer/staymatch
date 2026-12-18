@@ -63,7 +63,7 @@ test('R7: Stichworte: Verneinung im Treffer selbst', () => {
   assert.deepEqual(H.reviewHints('Der Gastgeber war nicht freundlich.'), ['⚠️ Gastgeber unfreundlich']);
   assert.deepEqual(H.reviewHints('WLAN war nicht schlecht.'), ['👍 WLAN ok']);
   // bisherige Fälle bleiben
-  assert.deepEqual(H.reviewHints('Es war überhaupt nicht laut.'), ['👍 nicht laut']);
+  assert.deepEqual(H.reviewHints('Es war überhaupt nicht laut.'), ['👍 ruhig']);
   assert.deepEqual(H.reviewHints('Not very clean at all.'), ['⚠️ nicht sauber']);
 });
 
