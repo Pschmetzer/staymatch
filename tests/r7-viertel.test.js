@@ -415,3 +415,29 @@ test('Teilen-Link: die eigene Gruppe wird vorher als „Vorherige Gruppe“ gesi
   await until(() => w2.document.getElementById('people').querySelector('input').value === 'Gast');
   assert.equal(w2.localStorage.getItem('sm_groups'), null);
 });
+
+test('Teilen-Link: Sicherung verdrängt keine eigene Gruppe, ersetzt nur die frühere Sicherung, Feldreihenfolge egal [dc-task:4250241796]', dom, async () => {
+  const own = [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }];
+  const st = { c: 'Wien', i: '', o: '', b: 500, bm: 'total', r: '800', mc: '0', k: 0, y: 0, bd: false, fairness: 0.9, people: [{ name: 'Gast', type: 'chill' }], wishes: [] };
+  const full = Array.from({ length: 8 }, (_, i) => ({ name: 'G' + i, people: [{ name: 'a' + i, type: 'party' }] }));
+  const w = bootApp({ storage: { sm_people: own, sm_groups: full } });
+  w.location.hash = '#t=' + SM.shareEncode(st);
+  await until(() => w.document.getElementById('people').querySelector('input').value === 'Gast');
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_groups')).map(g => g.name), full.map(g => g.name), 'nichts verdrängt');
+  assert.doesNotMatch(w.document.getElementById('undoMsg').textContent, /Vorherige Gruppe/);
+  // frühere Sicherung (Merker prev) wird ersetzt, auch wenn ihr Name in anderer Sprache gespeichert wurde
+  const old = { name: 'Previous group', prev: true, people: [{ name: 'X', type: 'party' }] };
+  const w2 = bootApp({ storage: { sm_people: own, sm_groups: [{ name: 'Mine', people: [{ name: 'm', type: 'chill' }] }, old] } });
+  w2.location.hash = '#t=' + SM.shareEncode(st);
+  await until(() => w2.document.getElementById('people').querySelector('input').value === 'Gast');
+  const g2 = JSON.parse(w2.localStorage.getItem('sm_groups'));
+  assert.equal(g2.length, 2); assert.equal(g2.filter(g => g.prev).length, 1);
+  assert.deepEqual(g2.find(g => g.prev).people.map(p => p.name), ['Lena', 'Tom']);
+  // gleiche Gruppe, andere Feldreihenfolge: Sicherung bleibt unangetastet
+  const same = [{ type: 'party', name: 'Lena' }, { type: 'chill', name: 'Tom' }];
+  const keep = { name: 'Vorherige Gruppe', prev: true, people: [{ name: 'Alt', type: 'party' }] };
+  const w3 = bootApp({ storage: { sm_people: own, sm_groups: [keep] } });
+  w3.location.hash = '#t=' + SM.shareEncode({ ...st, people: same });
+  await until(() => w3.document.getElementById('people').querySelectorAll('.person').length === 2);
+  assert.deepEqual(JSON.parse(w3.localStorage.getItem('sm_groups')), [keep]);
+});

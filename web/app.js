@@ -17,7 +17,7 @@ addEventListener('error', e => crash(e.error || e.message)); addEventListener('u
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { if (!store.warned) { store.warned = 1; const m = document.getElementById('shareMsg'); if (m) m.textContent = t('Dein Browser speichert gerade nichts (privater Modus?). Nutze den Teilen-Link, um deine Eingaben zu behalten.'); } } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { if (!store.warned) { store.warned = 1; const m = document.getElementById('shareMsg'); if (m) m.textContent = t('Dein Browser speichert gerade nichts (privater Modus?). Nutze den Teilen-Link, um deine Eingaben zu behalten.'); } } },
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -274,8 +274,9 @@ $('pasteGo').onclick = () => {
 // ---- Gespeicherte Gruppen ----
 // Gespeicherte Vorlagen nie blind benutzen: kaputte Einträge verwerfen, sonst steht die ganze App
 const groups = () => arr(store.get('sm_groups', []), 8).filter(g => g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson));
+const groupName = g => g.prev ? t('Vorherige Gruppe') : g.name; // die automatische Sicherung heißt in der Sprache der Seite
 function renderTpl() {
-  $('tpl').innerHTML = '<option value="">' + t('Auswahl …') + '</option>' + groups().map((g, i) => `<option value="${i}">${escapeHtml(g.name)} (${g.people.length})</option>`).join('');
+  $('tpl').innerHTML = '<option value="">' + t('Auswahl …') + '</option>' + groups().map((g, i) => `<option value="${i}">${escapeHtml(groupName(g))} (${g.people.length})</option>`).join('');
 }
 let tplLast = null;
 const tplUnsure = () => { delete $('tplDel').dataset.sure; $('tplDel').textContent = t('Auswahl löschen'); };
@@ -825,14 +826,17 @@ const mapState = () => ({ m: [...$('poiToggles').querySelectorAll('input:checked
 const shareState = () => ({ ...formState(), ...mapState(), fairness, people, wishes, votes: window.SMExtra && SMExtra.votes() });
 let mapPending = null; // Kartenzustand aus einem Teilen-Link, wird beim ersten Zeichnen übernommen
 let sharedPast = false;
-// Eigene Gruppe nicht still verlieren: vor dem Überschreiben durch einen Teilen-Link als „Vorherige Gruppe“ unter den gespeicherten Gruppen ablegen
+// Eigene Gruppe nicht still verlieren: vor dem Überschreiben durch einen Teilen-Link als „Vorherige Gruppe“ unter den gespeicherten Gruppen ablegen.
+// Erkennbar am Merker `prev` (nicht am übersetzten Namen); ersetzt wird nur die frühere automatische Sicherung, nie eine selbst gespeicherte Gruppe.
 let keptOwn = false;
+const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v; // Reihenfolge der Felder egal
 function keepOwnGroup(incoming) {
   keptOwn = false;
-  if (people.length < 2 || JSON.stringify(people) === JSON.stringify(incoming)) return; // eine einzelne Standardperson ist nichts Eigenes
-  const name = t('Vorherige Gruppe');
-  const l = groups().filter(g => g.name !== name);
-  store.set('sm_groups', [...l, { name, people: clone(people) }].slice(-8)); renderTpl(); keptOwn = true;
+  if (people.length < 2 || JSON.stringify(canon(people)) === JSON.stringify(canon(incoming))) return; // eine einzelne Standardperson ist nichts Eigenes
+  const l = groups().filter(g => !g.prev);
+  if (l.length >= 8) return; // voll: keine selbst gespeicherte Gruppe verdrängen, Rückgängig bleibt
+  tplUnsure(); // eine offene Lösch-Nachfrage gilt nicht für die neue Sicherung
+  keptOwn = store.set('sm_groups', [...l, { name: t('Vorherige Gruppe'), prev: true, people: clone(people) }]) === true; renderTpl();
 }
 function applyShared(h) {
   try {
