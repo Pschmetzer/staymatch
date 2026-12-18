@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ## [Unveröffentlicht] - 2026-11-14
 
 ### Hinzugefügt (Runden 8 bis 10)
+- Viertel-Finder: Ein Teilen-Link überschreibt die eigene Gruppe nicht mehr still, sie wird vorher als „Vorherige Gruppe“ unter den gespeicherten Gruppen abgelegt.
 - Plugin, Unterkunftsseite: Betten-Check (Schlafplätze aus Bettarten gegen die Gruppengröße, Warnung bei zu wenig, Hinweis wenn es nur mit Schlafsofa reicht) und Warnung bei der Hausregel „keine Partys“, wenn die Gruppe Party-Leute hat.
 - Plugin: Optionsseite (`options_ui`: Panel-Seite, Import, Export, Löschen), Toolbar-Badge mit der Trefferzahl der letzten Suche, „Seit deinem letzten Besuch“ (neue, günstigere und verschwundene Treffer), Erinnerung vor Ablauf der kostenlosen Stornierung (Opt-in, `alarms`) mit `.ics`-Export gebuchter Etappen, verschiebbares und andockbares Panel (Alt+Shift+D), hervorgehobene Top 3 auf der Seite, „schon angesehen“-Marker, Etiketten je Unterkunft („Plan A/B“, filterbar im Popup).
 - Plugin: Datenlage am Passt-Wert („auf wie vielen Teilen er beruht“), eigene Gewichte als Regler, Budget-Währung aus der Seite, Gesamtpreis aus dem Nachtpreis mit sichtbarer Annahme, Vergleich für 2 bis 4 Unterkünfte (Bäder, Storno-Art, Viertelabstand), „Warum nicht Platz 1?“, „Platz X von Y“, Preis von Hand korrigieren, Top 3 als druckbare Seite, Wunschliste lesen, Seitenstatus im Popup, Hinweise in FR, ES, IT, NL und PL, Parser-Rückfälle gegen Änderungen am Airbnb-DOM, mehr Währungen.

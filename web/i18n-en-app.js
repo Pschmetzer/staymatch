@@ -167,6 +167,8 @@
     '✅ Link kopiert. Schick ihn in den Gruppenchat.': '✅ Link copied. Send it to the group chat.',
     'Kopieren nicht möglich. Kopiere den Link aus der Adresszeile.': 'Copying is not possible. Copy the link from the address bar.',
     'Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.': 'The results below are for “{city}”. Use “Find matching neighbourhoods” to search the new city.',
+    'Vorherige Gruppe': 'Previous group',
+    'Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.': 'Your previous group is saved as “Previous group” in your saved groups.',
     'Reise aus dem Link geladen. Die Suche startet gleich, du kannst dich danach selbst eintragen.': 'Trip loaded from the link. The search starts in a moment, and afterwards you can add yourself.',
     'Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.': 'The travel dates in the link were in the past, so we used default dates.',
     'Der Link ist beschädigt oder zu alt.': 'The link is damaged or too old.',

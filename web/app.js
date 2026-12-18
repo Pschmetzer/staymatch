@@ -825,11 +825,21 @@ const mapState = () => ({ m: [...$('poiToggles').querySelectorAll('input:checked
 const shareState = () => ({ ...formState(), ...mapState(), fairness, people, wishes, votes: window.SMExtra && SMExtra.votes() });
 let mapPending = null; // Kartenzustand aus einem Teilen-Link, wird beim ersten Zeichnen übernommen
 let sharedPast = false;
+// Eigene Gruppe nicht still verlieren: vor dem Überschreiben durch einen Teilen-Link als „Vorherige Gruppe“ unter den gespeicherten Gruppen ablegen
+let keptOwn = false;
+function keepOwnGroup(incoming) {
+  keptOwn = false;
+  if (people.length < 2 || JSON.stringify(people) === JSON.stringify(incoming)) return; // eine einzelne Standardperson ist nichts Eigenes
+  const name = t('Vorherige Gruppe');
+  const l = groups().filter(g => g.name !== name);
+  store.set('sm_groups', [...l, { name, people: clone(people) }].slice(-8)); renderTpl(); keptOwn = true;
+}
 function applyShared(h) {
   try {
     const s = SM.shareDecode(h);
     if (!s) return false;
-    offerUndo(t('Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.'), true); // ganzer Zustand, bis zur nächsten eigenen Änderung
+    keepOwnGroup(s.people);
+    offerUndo(t('Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.') + (keptOwn ? ' ' + t('Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.') : ''), true); // ganzer Zustand, bis zur nächsten eigenen Änderung
     people = s.people;
     if (s.wishes) { wishes = cleanWishes(s.wishes); store.set('sm_wishes', wishes); renderWishes(); } // alte Links ohne Wünsche bleiben gültig
     if (s.fairness != null) { fairness = s.fairness; store.set('sm_fair', fairness); updateFair(); }
