@@ -119,11 +119,11 @@ Ideen dazu:
 
 ## 3. Web-App: Bedienung und Design 🟠
 
-91. 🟠 Ergebnis per Link teilen (Stadt, Datum, Gruppe in der URL). Die Gruppe sieht dasselbe. (S)
+91. ✅ 🟠 Ergebnis per Link teilen (Stadt, Datum, Gruppe in der URL). Die Gruppe sieht dasselbe. (S) Status: PR, bereits auf main (`#t=`-Link, `shareDecode` in app-extra.js) [dc-task:2905479099]
 92. 🟡 (Runde 4: Abbrechen, Sekundenzähler, Wiederholen; kein echter Fortschrittsbalken) 🟠 Ladeanzeige mit Fortschritt und Abbrechen-Knopf. (S)
 93. 🟠 Stadt-Autovervollständigung (Photon/Nominatim, sparsam). (S)
 94. 🟠 Beliebte Städte als Schnellwahl (Barcelona, Lissabon, Berlin, Prag …) mit vorab gecachten Daten. (S)
-95. 🟠 Vorab-Daten für Top-50-Städte als statische Dateien auf Vercel → sofortiges Ergebnis, kein Overpass. (M)
+95. 🟡 Vorab-Daten für Top-50-Städte als statische Dateien auf Vercel → sofortiges Ergebnis, kein Overpass. (M) Status: PR, 18 Städte liegen vorab in web/data (index.json gefüllt, vom Test bewacht); weitere von Hand per `node scripts/prefetch-cities.mjs` (schont die Overpass-Server) [dc-task:3790647000]
 96. ✅ (Runde 4) 🟠 Karte ↔ Karte verbinden: Klick auf Kreis scrollt zur Karte, Hover hebt hervor. (S)
 97. 🟠 Viertel-Grenzen als Fläche statt Kreis zeigen. (M)
 98. 🟠 Heatmap pro Person: „wo wäre Lena glücklich“. (M)
@@ -275,7 +275,7 @@ Ideen dazu:
 
 ## 9. Features für die Gruppe 👯
 
-229. 🟢 **Gruppen-Link:** Jeder öffnet den Link und stellt seine Vorlieben selbst ein. (M)
+229. ✅ 🟢 **Gruppen-Link:** Jeder öffnet den Link und stellt seine Vorlieben selbst ein. (M) Status: PR, bereits auf main (`#p=`-Wunsch-Links in web/gruppe.js, zusammengeführt ohne Server) [dc-task:2905479099]
 230. 🟢 Live-Abstimmung über Viertel (Daumen, Ranking, Punkte verteilen). (M)
 231. 🟢 Abstimmung über Unterkünfte mit Kommentaren. (M)
 232. 🟢 Persönlichkeits-Quiz (5 Fragen) statt Typ wählen: „Freitag 23 Uhr bist du …“ (S)

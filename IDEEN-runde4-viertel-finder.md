@@ -123,7 +123,7 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 ## F. Technik und Qualität 📦
 
 1001. 📦 Funktionen `weakness`, `pickDiverse`, `categoriesOf` im Test (`tests/core.test.js`): Heute deckt der Test vor allem Plugin-Logik ab. Dazu einige Grenzfälle: 0 Personen, nur negative Gewichte, Viertel ohne Orte. (S)
-1002. 📦 `index.json` ist `{}` (`web/data/index.json`): Die Vorab-Daten laufen nicht, jede Stadt dauert bis zu 1 Minute. Die 30 häufigsten Reiseziele vorab laden und im Deploy prüfen, dass `index.json` nicht leer ist. (S)
+1002. ✅ 📦 (Status: PR; index.json ist gefüllt, `check:data` schlägt bei weniger als 10 Städten fehl) [dc-task:3531836373] `index.json` war `{}` (`web/data/index.json`): Die Vorab-Daten laufen nicht, jede Stadt dauert bis zu 1 Minute. Die 30 häufigsten Reiseziele vorab laden und im Deploy prüfen, dass `index.json` nicht leer ist. (S)
 1003. 📦 `app.js` ist eine Datei mit 323 Zeilen. In `geo.js` (Geocoding + Overpass), `ui.js`, `share.js` teilen, damit Tests ohne Browser möglich sind. (M)
 1004. 📦 Overpass-Abfrage aus `CATEGORIES` erzeugen (Nr. 540), dabei einen Test, der Abfrage und Kategorien abgleicht. (S)
 1005. 📦 `compute()` in einen Web Worker verlegen: Bei Großstädten (14 000 Orte × 250 Viertel) bleibt die Seite sonst beim Tippen kurz hängen. (M)
