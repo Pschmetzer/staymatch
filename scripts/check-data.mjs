@@ -27,6 +27,10 @@ const hash = queryHash();
 const sizes = [];
 let brTotal = 0;
 
+// Leerer Index = alle Vorab-Daten wirkungslos, jede erste Suche dauert bis zu 1 Minute (Nr. 1002)
+const MIN_CITIES = 10;
+if (new Set(Object.values(index)).size < MIN_CITIES) errors.push(`index.json: weniger als ${MIN_CITIES} Städte (leer oder kaputt, erste Suche würde bis zu 1 Minute dauern)`);
+
 for (const [a, f] of Object.entries(index)) {
   if (C.normCity(a) !== a) errors.push(`index.json: Alias „${a}“ nicht in normCity-Form`);
   if (!files.includes(f)) errors.push(`index.json: ${a} → ${f} fehlt`);
