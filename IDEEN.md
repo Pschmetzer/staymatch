@@ -461,9 +461,9 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 
 ## B. Rechtliches und Datenschutz 🔵
 
-373. ✅ 🔵 `web/index.html:11` – **Google Fonts wird von Google geladen.** Dabei geht die IP-Adresse der Besucherin an Google. In Deutschland gab es dafür Abmahnungen und ein Urteil des LG München (2022). Schrift selbst hosten. (S)
-374. ✅ 🔵 `web/index.html:315` – Die FAQ sagt „Nichts verlässt deinen Browser“. Das stimmt für Gruppe und Likes, aber der Stadtname geht an Nominatim und Overpass, Kartenkacheln kommen von OpenStreetMap, Leaflet von unpkg. Aussage präzisieren, sonst ist sie falsch. (S)
-375. ✅ 🔵 `web/app.html` – Leaflet von unpkg: noch eine Drittpartei mit IP-Weitergabe. Selbst hosten (11 KB gzip). (S)
+373. ✅ 🔵 `web/index.html:11` – **Google Fonts wird von Google geladen.** Dabei geht die IP-Adresse der Besucherin an Google. In Deutschland gab es dafür Abmahnungen und ein Urteil des LG München (2022). Schrift selbst hosten. (S) Status: erledigt, bereits auf main (Inter und Leaflet liegen unter web/fonts und web/vendor, keine Anfrage an Google oder unpkg) [dc-task:3193946021]
+374. ✅ 🔵 `web/index.html:315` – Die FAQ sagt „Nichts verlässt deinen Browser“. Das stimmt für Gruppe und Likes, aber der Stadtname geht an Nominatim und Overpass, Kartenkacheln kommen von OpenStreetMap, Leaflet von unpkg. Aussage präzisieren, sonst ist sie falsch. (S) Status: erledigt, bereits auf main (die Datenschutzseite nennt die Drittanfragen, kein „Nichts verlässt deinen Browser“ mehr) [dc-task:3193946021]
+375. ✅ 🔵 `web/app.html` – Leaflet von unpkg: noch eine Drittpartei mit IP-Weitergabe. Selbst hosten (11 KB gzip). (S) Status: erledigt, bereits auf main (web/vendor/leaflet) [dc-task:3193946021]
 376. 🟡 (teils: PRIVACY.md im Repo, Seite fehlt) 🔵 Datenschutzerklärung fehlt. Nötig, sobald Besucherinnen aus der EU Drittanbieter-Anfragen auslösen. (S)
 377. 🟡 (offen: braucht Name und Anschrift) 🔵 Impressum fehlt. Für eine öffentliche, deutschsprachige Seite meist Pflicht, auch bei nichtkommerziellen Projekten, die sich an die Öffentlichkeit richten. Adresse oder Impressumsdienst prüfen. (S)
 378. ✅ 🔵 **Commit-E-Mail öffentlich.** Alle Commits im öffentlichen Repo tragen `pschmetzer@proton.me`. Künftig die GitHub-noreply-Adresse (`git config user.email`); der Hook `.githooks/pre-commit` prüft das jetzt (Status: PR). Alte Commits nur mit Neuschreiben der Historie zu ändern, das lohnt bei dem jungen Repo. (S)
@@ -480,7 +480,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 
 ## C. Plugin: Verteilung und Qualität 🧩
 
-389. 🟡 (teils: STORE.md vorbereitet, Einreichen musst du selbst) 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Datenschutz, Beschreibung). Einmalig 5 USD Entwicklergebühr. Danach entfällt der Entwicklermodus. (M)
+389. 🟡 (teils: STORE.md vorbereitet, Einreichen musst du selbst) 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Datenschutz, Beschreibung). Einmalig 5 USD Entwicklergebühr. Danach entfällt der Entwicklermodus. (M) Status: PR – Store-Build mit `STORE=1` im Einreich-Ablauf beschrieben; Einreichen im Entwicklerkonto bleibt Handarbeit [dc-task:2594041375]
 390. 🟠 Automatische Updates erst über den Store. Bis dahin: Plugin prüft einmal pro Woche eine `version.json` auf der Seite und zeigt „Neue Version“. (S)
 391. 🟠 Edge-Add-ons-Store (gleiche Datei, kostenlos). (S)
 392. 🟠 Firefox: `browser_specific_settings` ergänzen, AMO-Veröffentlichung. (M)
@@ -530,7 +530,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 433. 🟠 ÖPNV-Anbindung nach Linien und Takt (GTFS-Daten) statt nur Haltestellen zählen. (L)
 434. 🟠 Preisniveau je Viertel aus den Suchergebnissen lernen (Median der Preise, die das Plugin sieht) und im Viertel-Finder anzeigen. (M)
 435. 🟠 Sicherheitsgefühl-Datenquellen je Stadt prüfen (offene Kriminalitätsdaten). Mit klarem Hinweis, dass es grob ist. (L)
-436. 🟡 (teils: Skript und App-Anbindung fertig, Daten noch nicht geladen (Overpass war zu langsam)) 🟠 Daten vorab für 50 Städte als statische Dateien (komprimiert, ~150 KB statt 1,5 MB). Dann ist das Ergebnis sofort da und Overpass wird entlastet. (M)
+436. 🟡 (teils: Skript und App-Anbindung fertig, Daten noch nicht geladen (Overpass war zu langsam)) 🟠 Daten vorab für 50 Städte als statische Dateien (komprimiert, ~150 KB statt 1,5 MB). Dann ist das Ergebnis sofort da und Overpass wird entlastet. (M) Status: offen – 18 Städte liegen vor; der Abruf der weiteren Städte scheitert hier, weil overpass-api.de von dieser Umgebung aus gesperrt ist. Lokal: `node scripts/prefetch-cities.mjs --resume` nach Ergänzen von scripts/cities.json [dc-task:0909267004]
 437. 🟠 Nächtliche Aktualisierung dieser Städte per GitHub Action. (M)
 438. 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M)
 439. 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)
