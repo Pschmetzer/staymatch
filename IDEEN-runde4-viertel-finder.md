@@ -69,12 +69,12 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 954. 🟠 Kleine Auszeichnungen: „Bester Kompromiss“, „Beste Wahl für die Party-Fraktion“, „Ruhigste Nacht“, „Kürzester Weg zur Bahn“. (M)
 955. 🟠 Alle Personen mit Wert unter 60 erklären, nicht nur die schwächste (`app.js:359` nimmt nur eine). (S)
 956. 🟠 Chips anklicken: Aufschlüsselung „Lena 82 = Bars 40 + Cafés 20 …“. (M)
-957. 🟠 Sortierung umschaltbar: „fairste Wahl“, „höchster Durchschnitt“, „Beste für [Person]“, „Beste für Budget“. Heute nur eine Sortierung. (S)
-958. 🟠 „Mehr anzeigen“ unter den acht Karten (fest `pickDiverse(…, 8)`); nach Umkreisfilterung bleiben oft weniger als 8. (S)
+957. ✅ (Status: schon auf main, web/app.js: sortMode, `sortAreas`) [dc-task:4224484896] 🟠 Sortierung umschaltbar: „fairste Wahl“, „höchster Durchschnitt“, „Beste für [Person]“, „Beste für Budget“. Heute nur eine Sortierung. (S)
+958. ✅ (Status: schon auf main, web/app.js: „Mehr“-Knopf) [dc-task:4224484896] 🟠 „Mehr anzeigen“ unter den acht Karten (fest `pickDiverse(…, 8)`); nach Umkreisfilterung bleiben oft weniger als 8. (S)
 959. 🟠 „Weitere Viertel in der Nähe“ je Karte: Die von `pickDiverse` unterdrückten Nachbarn sind nicht sichtbar, ihr Verschwinden wirkt wie ein Fehler. (M)
 960. 🟠 Preis-Indikator je Viertel ohne echte Daten: Entfernung zum Zentrum und Dichte der Sehenswürdigkeiten ergeben „€ / €€ / €€€“. Grobe Näherung, klar so beschriftet. (M)
 961. 🟠 „Geheimtipp“-Markierung: hoher Gruppenwert, aber wenig Sehenswürdigkeiten und weit vom Zentrum (meist billiger, ruhiger). (M)
-962. 🟠 „Was wäre wenn“: „Ohne Tom wäre Eixample Platz 1“ oder „Wenn Jonas Party wählt, gewinnt Raval“. Zeigt, wo der Kompromiss steckt. (M)
+962. ✅ (Status: schon auf main, `whatIfWithout`) [dc-task:3358031375] 🟠 „Was wäre wenn“: „Ohne Tom wäre Eixample Platz 1“ oder „Wenn Jonas Party wählt, gewinnt Raval“. Zeigt, wo der Kompromiss steckt. (M)
 963. 🟠 Wertung pro Kategorie als Mini-Balken je Karte (Party, Chill, Sehenswürdigkeiten, Essen, ÖPNV). Heute nur Zahlen im Text. (S)
 964. 🟠 Absolute Zahlen mit Maßstab: „23 Bars, Stadtdurchschnitt 11“. Heute weiß man nicht, ob 23 viel ist. (S)
 965. 🟠 Entfernung zur nächsten Bahnstation in Metern anzeigen („Metro 180 m“). Eine Zahl, die Gruppen wirklich nutzen. (S)
@@ -89,7 +89,7 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 
 ## D. Karte 🟠🎨
 
-974. 🎨 Im dunklen Modus bleibt die Karte hell und blendet. Kacheln per CSS-Filter (`invert` + `hue-rotate`) abdunkeln. (S)
+974. ✅ (Status: schon auf main, web/app.html: Kachel-Filter im Dunkelmodus) [dc-task:1854508040] 🎨 Im dunklen Modus bleibt die Karte hell und blendet. Kacheln per CSS-Filter (`invert` + `hue-rotate`) abdunkeln. (S)
 975. 🟠 Die Kreise zeigen nur die Top 8. Alle gewerteten Viertel zeigen, eingefärbt nach Gruppenwert (Heatmap-Gefühl). (M)
 976. 🟠 Nummerierte Marker statt Dauer-Tooltips: Bei drei Dauer-Tooltips (`permanent: i < 3`) überlappen sich Namen in dichten Gebieten. (S)
 977. 🟠 Hover auf Karte hebt die Karte in der Liste hervor und umgekehrt (Karte ↔ Liste, ohne Nr. 96 doppelt: dort nur Scrollen). (S)
