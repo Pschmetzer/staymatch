@@ -157,7 +157,7 @@
     ['location', /\b(tolle|super|perfekte|zentrale) lage\b|\b(great|perfect|excellent) location\b/, true, true],
     ['Gastgeber', /\bgastgeber\w*\b[^.]{0,40}\b(nett|freundlich|hilfsbereit)\b|\bhost was (great|helpful|friendly|amazing)\b/, true, true],
     // R7: „laut“ als Präposition („Laut Beschreibung …“) ist kein Lärm
-    ['laut', /\b((?<!klimaanlage\s+(?:war\s+)?(?:sehr\s+)?)laut(?!\s+(?:der|dem|den|des|einer?|eigenen?|beschreibung|inserat|anzeige|gastgeber\w*|airbnb|bewertung\w*|website|foto\w*))|\p{L}*(?<!bau)lärm\p{L}*|noisy|noise)\b/, false, true], // R: auch Zusammensetzungen (Straßenlärm, Verkehrslärm); Baulärm gehört zu „Baustelle“
+    ['laut', /\b((?<!klimaanlage\s+(?:war\s+)?(?:sehr\s+)?)laut(?!\s+(?:der|dem|den|des|einer?|eigenen?|beschreibung|inserat|anzeige|gastgeber\w*|airbnb|bewertung\w*|website|foto\w*))|\p{L}*(?<!bau)lärm(?:(?:end|ig|belästigung|belastung|pegel|quelle|emission)\p{L}*)?|noisy|noise)\b/, false, true], // R: auch Zusammensetzungen (Straßenlärm, Verkehrslärm), aber nicht „lärmarm“, „lärmgeschützt“; Baulärm gehört zu „Baustelle“
     ['thinwalls', /\b(hellhörig|dünne wände|thin walls|paper[- ]thin)\b/, false, false],
     ['Baustelle', /\b(baustelle|baulärm|construction (site|work|noise))\b/, false, true],
     ['schmutzig', /\b(schmutzig|dreckig|dirty|unclean)\b/, false, true],
@@ -259,7 +259,7 @@
     return { critical: n, total: list.length, single: n === 1 && list.length >= 15 };
   }
   // Wann ist es laut? Uhrzeiten in Sätzen mit Lärm-Wörtern
-  const NOISE = U(/\b(laut(?!\s+(?:der|dem|den|des|beschreibung))|\p{L}*lärm\p{L}*|noisy|noise|müllabfuhr|garbage truck|party|feiern|bars?|bruits?|bruyant\p{L}*|ruidos?|ruidos[oa]s?|rumore|rumori|lawaai|hałas\p{L}*|głośn\p{L}*)\b/);
+  const NOISE = U(/\b(laut(?!\s+(?:der|dem|den|des|beschreibung))|\p{L}*lärm(?:(?:end|ig|belästigung|belastung|pegel|quelle|emission)\p{L}*)?|noisy|noise|müllabfuhr|garbage truck|party|feiern|bars?|bruits?|bruyant\p{L}*|ruidos?|ruidos[oa]s?|rumore|rumori|lawaai|hałas\p{L}*|głośn\p{L}*)\b/);
   function noiseTimes(texts) {
     let night = 0, morning = 0;
     for (const s of String((texts || []).join('\n')).split(/(?<=[.!?\n])\s+/)) {

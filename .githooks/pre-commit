@@ -2,15 +2,19 @@
 # Aktivieren: git config core.hooksPath .githooks
 # Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar: nur noreply-Adressen
 # (z. B. 123+name@users.noreply.github.com). Ausnahme bewusst: ALLOW_PERSONAL_EMAIL=1 git commit …
-EMAIL=$(git config user.email || true)
-case "$EMAIL" in
-  *noreply*) ;;
-  *)
-    if [ "${ALLOW_PERSONAL_EMAIL:-}" != "1" ]; then
-      echo "Commit abgebrochen: user.email ist keine noreply-Adresse (${EMAIL:-leer})." >&2
-      echo "  git config user.email '<id>+<name>@users.noreply.github.com'" >&2
-      exit 1
-    fi
-    ;;
-esac
+# Geprüft werden die tatsächlichen Identitäten (git var), also auch --author, GIT_AUTHOR_EMAIL und GIT_COMMITTER_EMAIL.
+for WHO in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  IDENT=$(git var "$WHO" 2>/dev/null || true)
+  EMAIL=$(printf '%s' "$IDENT" | sed -n 's/^.*<\(.*\)>.*$/\1/p')
+  case "$EMAIL" in
+    *noreply*) ;;
+    *)
+      if [ "${ALLOW_PERSONAL_EMAIL:-}" != "1" ]; then
+        echo "Commit abgebrochen: ${WHO%_IDENT} ist keine noreply-Adresse (${EMAIL:-leer})." >&2
+        echo "  git config user.email '<id>+<name>@users.noreply.github.com'" >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
 node scripts/sync-core.mjs --check

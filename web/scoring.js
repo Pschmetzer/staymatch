@@ -630,7 +630,8 @@
   function daylightText(lat, checkin) {
     const h = dayLength(lat, checkin);
     if (h == null) return '';
-    const hm = t('{h} Std. {m} Min.', { h: Math.floor(h), m: String(Math.round((h % 1) * 60) % 60).padStart(2, '0') });
+    const tm = Math.round(h * 60);
+    const hm = t('{h} Std. {m} Min.', { h: Math.floor(tm / 60), m: String(tm % 60).padStart(2, '0') });
     return t('Tageslicht am Anreisetag: etwa {hm}', { hm }) + (h < 9 ? ' ' + t('Früh dunkel: Ankunft und Schlüsselübergabe möglichst im Hellen planen.')
       : h > 16 ? ' ' + t('Lange hell: Verdunkelung im Schlafzimmer hilft beim Schlafen.') : '');
   }

@@ -11,9 +11,18 @@ let JSDOM;
 try { ({ JSDOM } = require('../tests/node_modules/jsdom')); } catch { console.error('jsdom fehlt: npm ci --prefix tests'); process.exit(2); }
 let html, url = 'https://www.airbnb.de/s/x/homes';
 if (/^https:\/\//.test(arg)) {
-  if (!/^https:\/\/([\w-]+\.)*airbnb\.[a-z.]+\//.test(arg)) { console.error('Nur Airbnb-Adressen.'); process.exit(2); }
-  const r = await fetch(arg, { headers: { 'accept-language': 'de' }, redirect: 'follow' });
-  html = await r.text(); url = arg;
+  // Nur echte Airbnb-Domains (airbnb.<tld>, airbnb.co.<tld>, airbnb.com.<cc>), auch bei jeder Weiterleitung
+  const okUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' && /^([\w-]+\.)*airbnb\.(com?\.[a-z]{2}|[a-z]{2,3})$/.test(x.hostname); } catch { return false; } };
+  if (!okUrl(arg)) { console.error('Nur Airbnb-Adressen.'); process.exit(2); }
+  let cur = arg, r;
+  for (let hop = 0; ; hop++) {
+    r = await fetch(cur, { headers: { 'accept-language': 'de' }, redirect: 'manual' });
+    const loc = r.status >= 300 && r.status < 400 && r.headers.get('location');
+    if (!loc) break;
+    cur = new URL(loc, cur).href;
+    if (hop >= 5 || !okUrl(cur)) { console.error('Weiterleitung nicht auf Airbnb.'); process.exit(2); }
+  }
+  html = await r.text(); url = cur;
   if (!r.ok) { console.error(`HTTP ${r.status}`); process.exit(1); }
 } else html = await readFile(arg, 'utf8');
 const win = new JSDOM(html, { url }).window;

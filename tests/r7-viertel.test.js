@@ -404,14 +404,15 @@ test('Teilen-Link: die eigene Gruppe wird vorher als „Vorherige Gruppe“ gesi
   const st = { c: 'Wien', i: '', o: '', b: 500, bm: 'total', r: '800', mc: '0', k: 0, y: 0, bd: false, fairness: 0.9, people: [{ name: 'Gast', type: 'chill' }], wishes: [] };
   w.location.hash = '#t=' + SM.shareEncode(st);
   await until(() => $('people').querySelector('input').value === 'Gast');
-  const saved = JSON.parse(w.localStorage.getItem('sm_groups'));
-  assert.equal(saved.length, 1);
-  assert.equal(saved[0].name, 'Vorherige Gruppe');
-  assert.deepEqual(saved[0].people.map(p => p.name), ['Lena', 'Tom']);
+  const saved = JSON.parse(w.localStorage.getItem('sm_prevgroup'));
+  assert.equal(w.localStorage.getItem('sm_groups'), null, 'eigene Gruppen bleiben unberührt');
+  assert.equal(saved.name, 'Vorherige Gruppe');
+  assert.deepEqual(saved.people.map(p => p.name), ['Lena', 'Tom']);
+  assert.ok([...$('tpl').options].some(o => o.value === 'prev'));
   assert.match($('undoMsg').textContent, /Vorherige Gruppe/);
   // Eine einzelne Standardperson ist nichts Eigenes: nichts sichern
   const w2 = bootApp({ storage: { sm_people: [{ name: 'Ich', type: 'party' }] } });
   w2.location.hash = '#t=' + SM.shareEncode(st);
   await until(() => w2.document.getElementById('people').querySelector('input').value === 'Gast');
-  assert.equal(w2.localStorage.getItem('sm_groups'), null);
+  assert.equal(w2.localStorage.getItem('sm_prevgroup'), null);
 });

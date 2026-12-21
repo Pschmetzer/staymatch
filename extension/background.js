@@ -21,7 +21,12 @@ async function syncAlarms() {
     const have = await chrome.alarms.getAll();
     const keep = new Set(want.map(w => R.alarmName(w.id)));
     for (const a of have) if (R.idOfAlarm(a.name) && !keep.has(a.name)) await chrome.alarms.clear(a.name);
-    for (const w of want) if (!have.some(a => a.name === R.alarmName(w.id) && Math.abs(a.scheduledTime - w.when) < 1000)) await chrome.alarms.create(R.alarmName(w.id), { when: w.when });
+    const now = Date.now();
+    for (const w of want) {
+      // Überfällig (when = jetzt + 1 Min.): einen schon geplanten, früheren Wecker nicht bei jeder Speicheränderung nach hinten schieben
+      const soon = w.when - now <= 61e3;
+      if (!have.some(a => a.name === R.alarmName(w.id) && (Math.abs(a.scheduledTime - w.when) < 1000 || (soon && a.scheduledTime <= w.when)))) await chrome.alarms.create(R.alarmName(w.id), { when: w.when });
+    }
   } catch {}
 }
 // „alarms“ und „notifications“ sind optional (Optionen → Erinnerung). Der Hörer wird gesetzt, sobald die Berechtigung da ist.
@@ -31,7 +36,10 @@ function hookAlarms() {
   alarmHooked = true;
   chrome.alarms.onAlarm.addListener(onAlarm);
 }
-async function onAlarm(al) {
+// Wecker nacheinander abarbeiten: sonst lesen zwei gleichzeitige Wecker dasselbe remindDone und überschreiben sich gegenseitig
+let alarmQueue = Promise.resolve();
+function onAlarm(al) { return (alarmQueue = alarmQueue.then(() => handleAlarm(al), () => handleAlarm(al))); }
+async function handleAlarm(al) {
   try {
     const R = self.StayMatchReminders, id = R.idOfAlarm(al.name);
     if (!id) return;
@@ -40,11 +48,18 @@ async function onAlarm(al) {
     I18n.setLang(st.settings?.lang);
     const p = st['l:' + id] && R.plan({ [id]: st['l:' + id] }, Date.now(), st.remindDone)[0];
     if (!p) return;
+    try {
+      await chrome.notifications.create('sm-cancel-' + id, { type: 'basic', iconUrl: 'icons/128.png', title: I18n.t('rem.title'), message: I18n.t('rem.body', { title: p.title, date: R.fmtDay(p.day) }) });
+    } catch {
+      // Nicht angezeigt: nicht als erledigt merken, in 5 Minuten nochmal versuchen
+      try { await chrome.alarms.create(al.name, { when: Date.now() + 5 * 60e3 }); } catch {}
+      return;
+    }
     // Merken, damit der Wecker für diese Frist nicht neu angelegt wird (Chrome löscht ihn nach dem Klingeln, die Frist läuft aber noch)
     const today = new Date().toISOString().slice(0, 10);
-    const done = Object.fromEntries(Object.entries(st.remindDone || {}).filter(([, d]) => d >= today));
+    const cur = (await chrome.storage.local.get(['remindDone'])).remindDone || {};
+    const done = Object.fromEntries(Object.entries(cur).filter(([, d]) => d >= today));
     await chrome.storage.local.set({ remindDone: { ...done, [id]: p.day } });
-    chrome.notifications.create('sm-cancel-' + id, { type: 'basic', iconUrl: 'icons/128.png', title: I18n.t('rem.title'), message: I18n.t('rem.body', { title: p.title, date: R.fmtDay(p.day) }) });
   } catch {}
 }
 hookAlarms();
