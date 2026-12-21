@@ -19,7 +19,7 @@
   }
   function pageOf(url) {
     const q = new URL(url).searchParams;
-    return q.get('items_offset') || q.get('cursor') || '0';
+    return q.get('items_offset') || q.get('cursor') || q.get('page') || '0';
   }
   const slim = l => Object.fromEntries(KEEP.filter(k => l[k] != null).map(k => [k, l[k]]));
 

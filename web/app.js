@@ -52,7 +52,10 @@ function offerUndo(msg, full) {
 }
 // Eigene Eingabe irgendwo im Formular beendet das dauerhafte Rückgängig nach einem Teilen-Link
 const endSticky = () => { if (undoSticky) { undoSticky = false; armUndo(); } };
-$('f').addEventListener('input', endSticky); $('f').addEventListener('change', endSticky);
+// Eigene Formular-Änderung: alten Teilen-Link aus der Adresszeile nehmen, sonst stellt ein Neuladen die alten Werte wieder her
+const dropShareHash = () => { if (location.hash.startsWith('#t=')) history.replaceState(null, '', location.pathname + location.search); };
+const formEdit = () => { endSticky(); dropShareHash(); };
+$('f').addEventListener('input', formEdit); $('f').addEventListener('change', formEdit);
 const armUndo = () => { clearTimeout(undoTimer); if (!undoSticky) undoTimer = setTimeout(() => { $('undo').hidden = true; }, 15000); };
 // Toast bleibt, solange Maus oder Fokus darauf liegen (WCAG 2.2.1)
 $('undo').addEventListener('mouseenter', () => clearTimeout(undoTimer)); $('undo').addEventListener('focusin', () => clearTimeout(undoTimer));
