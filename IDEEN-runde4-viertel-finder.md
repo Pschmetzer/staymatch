@@ -137,12 +137,12 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 
 ## Meine Top 10 daraus
 
-1. **921** Knopf anheften: Heute ist die Hauptaktion auf dem Screenshot nicht sichtbar.
+1. [x] **921** Knopf anheften: Heute ist die Hauptaktion auf dem Screenshot nicht sichtbar.
 2. **901 + 902** Veraltete Ergebnisse und Verlust bei Fehler beheben (echte Fehler, keine Kür).
 3. **1002** `index.json` füllen: Erste Suche von 60 s auf 1 s.
-4. **911 + 912 + 913** Link und Speicher vollständig (Umkreis, Auto-Suche, Felder merken).
+4. [x] **911 + 912 + 913** Link und Speicher vollständig (Umkreis, Auto-Suche, Felder merken).
 5. **903** Einheitlicher Radius (Karte = Wertung = Link).
-6. **952 + 953** Ein-Satz-Fazit und „fast gleichauf“.
+6. [x] **952 + 953** Ein-Satz-Fazit und „fast gleichauf“.
 7. **962** „Ohne Tom wäre …“: Das ist der Kern der Gruppenidee, sichtbar gemacht.
 8. **974** Dunkle Karte im Dunkelmodus.
 9. **904 + 905** Doppelzählungen (Eingänge, Duplikate) entfernen: Wertung wird ehrlicher.
