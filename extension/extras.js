@@ -350,12 +350,18 @@
     if (x.floors && (kids || people >= 4)) info.push(tr('extras.floors'));
     if (x.loft) (kids ? warn : info).push(tr('extras.loft'));
     // Betten-Check (Nr. 183/184): genug Schlafplätze für die Gruppe? Nur mit gelesenen Betten, Kinderbetten zählen nicht.
-    if (people >= 2) {
+    // Zählt die Gästezahl aus der Airbnb-Adresse (Erwachsene), kommen die Kinder dazu; Babys brauchen kein eigenes Bett
+    const bedPeople = people + (ctx.peopleSource === 'airbnb' ? (ctx.children || 0) : 0);
+    if (bedPeople >= 2) {
+      const people = bedPeople;
       const kinds = ctx.bedKinds && typeof ctx.bedKinds === 'object' ? ctx.bedKinds : null;
       const list = kinds ? ['double', 'single', 'sofa', 'bunk'].filter(k => kinds[k]).map(k => tr('extras.bed.kind.' + k, { n: kinds[k] })) : [];
-      if (ctx.sleeps != null && ctx.sleeps < people) warn.push(tr('extras.bed.short', { sleeps: ctx.sleeps, people, list: jn(list) }));
-      else if (ctx.sleeps == null && ctx.beds != null && ctx.beds < Math.ceil(people / 2)) warn.push(tr('extras.bed.fewBeds', { beds: ctx.beds, people }));
-      else if (kinds && kinds.sofa && ctx.sleeps != null && ctx.sleeps - kinds.sofa < people) info.push(tr('extras.bed.sofa', { people, list: jn(list) }));
+      // Nur ein Teil der Betten einer Bettart zugeordnet (z. B. 4 Betten, 1 Doppelbett erkannt): Kapazität unvollständig, nur die Bettenzahl prüfen
+      const typedN = kinds ? Object.values(kinds).reduce((s, v) => s + (+v || 0), 0) : 0;
+      const sleeps = ctx.sleeps != null && ctx.beds != null && typedN < ctx.beds ? null : ctx.sleeps;
+      if (sleeps != null && sleeps < people) warn.push(tr('extras.bed.short', { sleeps, people, list: jn(list) }));
+      else if (sleeps == null && ctx.beds != null && ctx.beds < Math.ceil(people / 2)) warn.push(tr('extras.bed.fewBeds', { beds: ctx.beds, people }));
+      else if (kinds && kinds.sofa && sleeps != null && sleeps - kinds.sofa < people) info.push(tr('extras.bed.sofa', { people, list: jn(list) }));
     }
     if (x.bedWidth && people === 2 && x.bedWidth <= 140) info.push(tr('extras.bedWidth', { w: x.bedWidth }));
     if (x.area && people) { const pp = x.area / people; (pp < 10 ? warn : info).push(tr(pp < 10 ? 'extras.areaTight' : 'extras.area', { area: x.area, pp: sep(pp, 0) })); }
@@ -366,7 +372,9 @@
     if (x.minAge) info.push(tr('extras.minAge', { age: x.minAge }));
     if (x.noVisitors) info.push(tr('extras.noVisitors'));
     // Hausregel „keine Partys“ (Nr. 186): für eine Party-Gruppe eine Warnung, sonst nur ein Hinweis in „Mehr Hinweise“
-    if (ctx.noParties && ctx.partyPeople > 0 && people > 0) (ctx.partyPeople * 2 >= people ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= people ? 'warn' : 'info')));
+    // Anteil an der gespeicherten Reisegruppe, aus der die Party-Zahl stammt (nicht an den Erwachsenen der Airbnb-Adresse)
+    const partyBase = ctx.tripPeople > 0 ? ctx.tripPeople : people;
+    if (ctx.noParties && ctx.partyPeople > 0 && partyBase > 0) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= partyBase ? 'warn' : 'info')));
     if (x.smokingOk) info.push(tr('extras.smokingOk'));
     if (ctx.pets && x.petLimits?.length) warn.push(tr('extras.pets', { list: jn(x.petLimits) }));
     if (ctx.pets && x.petFee) info.push(tr('extras.petFee', { amount: money(x.petFee.amount, x.petFee.currency) }));

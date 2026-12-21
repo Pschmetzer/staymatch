@@ -17,7 +17,7 @@ addEventListener('error', e => crash(e.error || e.message)); addEventListener('u
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { if (!store.warned) { store.warned = 1; const m = document.getElementById('shareMsg'); if (m) m.textContent = t('Dein Browser speichert gerade nichts (privater Modus?). Nutze den Teilen-Link, um deine Eingaben zu behalten.'); } } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { if (!store.warned) { store.warned = 1; const m = document.getElementById('shareMsg'); if (m) m.textContent = t('Dein Browser speichert gerade nichts (privater Modus?). Nutze den Teilen-Link, um deine Eingaben zu behalten.'); } return false; } },
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,6 +85,7 @@ function formState() {
     r: $('radius').value, mc: $('maxcenter').value, ...guests(), bd: $('beds').checked, mh: $('mapWrap').hidden };
 }
 const saveForm = () => store.set('sm_form', formState());
+let bmPrev = $('budgetMode').value; // Einheit, aus der „Pro Nacht / Gesamt“ umgerechnet wird; applyForm hält sie synchron
 function applyForm(f, { dates = true } = {}) {
   if (!f || typeof f !== 'object') return;
   const pick = (el, v, ok) => { if (v != null && ok(v)) el.value = v; };
@@ -92,6 +93,7 @@ function applyForm(f, { dates = true } = {}) {
   // Gespeicherte Daten nur, wenn sie nicht in der Vergangenheit liegen
   if (dates && /^\d{4}-\d{2}-\d{2}$/.test(f.i) && /^\d{4}-\d{2}-\d{2}$/.test(f.o) && f.i >= ymd(new Date()) && f.o > f.i) { $('checkin').value = f.i; $('checkout').value = f.o; }
   pick($('budget'), f.b, v => Number.isFinite(+v)); pick($('budgetMode'), f.bm, v => [...$('budgetMode').options].some(o => o.value === v));
+  bmPrev = $('budgetMode').value;
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
   $('beds').checked = !!f.bd;
@@ -240,7 +242,6 @@ let linkTimer = null;
 ['checkin', 'checkout', 'budget', 'kids', 'babys'].forEach(id => $(id).addEventListener('input', () => { updateBudget(); clearTimeout(linkTimer); linkTimer = setTimeout(refreshLinks, 300); }));
 // Fokussiertes Zahlenfeld ändert sich sonst beim Scrollen mit dem Mausrad
 document.querySelectorAll('input[type=number]').forEach(el => el.addEventListener('wheel', () => el.blur(), { passive: true }));
-let bmPrev = $('budgetMode').value;
 $('budgetMode').addEventListener('change', () => {
   const v = +$('budget').value || 0, to = $('budgetMode').value;
   if (v) $('budget').value = SM.convertBudget(v, bmPrev, to, SM.nights($('checkin').value, $('checkout').value), people.length);
@@ -274,14 +275,18 @@ $('pasteGo').onclick = () => {
 // ---- Gespeicherte Gruppen ----
 // Gespeicherte Vorlagen nie blind benutzen: kaputte Einträge verwerfen, sonst steht die ganze App
 const groups = () => arr(store.get('sm_groups', []), 8).filter(g => g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson));
+// Automatische Sicherung der eigenen Gruppe (vor einem Teilen-Link) liegt getrennt von den selbst verwalteten Gruppen: kein Verdrängen, kein Überschreiben
+const prevGroup = () => { const g = store.get('sm_prevgroup', null); return g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson) ? g : null; };
 function renderTpl() {
-  $('tpl').innerHTML = '<option value="">' + t('Auswahl …') + '</option>' + groups().map((g, i) => `<option value="${i}">${escapeHtml(g.name)} (${g.people.length})</option>`).join('');
+  const p = prevGroup();
+  $('tpl').innerHTML = '<option value="">' + t('Auswahl …') + '</option>' + groups().map((g, i) => `<option value="${i}">${escapeHtml(g.name)} (${g.people.length})</option>`).join('')
+    + (p ? `<option value="prev">${escapeHtml(p.name)} (${p.people.length})</option>` : '');
 }
 let tplLast = null;
 const tplUnsure = () => { delete $('tplDel').dataset.sure; $('tplDel').textContent = t('Auswahl löschen'); };
 $('tpl').onchange = () => {
   tplUnsure();
-  const g = groups()[+$('tpl').value];
+  const g = $('tpl').value === 'prev' ? prevGroup() : groups()[+$('tpl').value];
   if (!g) return;
   const list = (g.people || []).map(SM.cleanPerson).filter(Boolean);
   if (!list.length) return;
@@ -299,10 +304,11 @@ $('tplSave').onclick = () => {
 };
 $('tplDel').onclick = () => {
   // Ohne confirm(): erster Klick fragt nach, zweiter löscht die zuletzt geladene Auswahl
-  const b = $('tplDel'), l = groups(), g = l.find(x => x.name === tplLast);
+  const b = $('tplDel'), l = groups(), pg = prevGroup(), g = l.find(x => x.name === tplLast) || (pg && pg.name === tplLast ? pg : null);
   if (!g) { $('tplMsg').textContent = l.length ? t('Erst eine Auswahl laden, dann löschen.') : t('Noch nichts gespeichert.'); return; }
   if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = t('„{name}“ wirklich löschen?', { name: g.name }); return; }
-  store.set('sm_groups', l.filter(x => x !== g)); renderTpl(); tplLast = null;
+  if (g === pg) store.set('sm_prevgroup', null); else store.set('sm_groups', l.filter(x => x !== g));
+  renderTpl(); tplLast = null;
   delete b.dataset.sure; b.textContent = t('Auswahl löschen'); $('tplMsg').textContent = t('„{name}“ gelöscht.', { name: g.name });
 };
 renderTpl();
@@ -466,7 +472,10 @@ async function run(pick) {
     lastData = { areas, pois, geo, q: cityId(city), qOld: normCity(city), at, meta };
     migrateKeys(lastData);
     cmp = []; lastView = null; shown = 8; renderMap.key = null;
-    $('stale').hidden = true;
+    // Hat sich die Stadt im Feld während der Suche geändert, bleibt der Hinweis „Ergebnisse gehören zur alten Stadt“
+    const staleNow = cityId($('city').value) !== lastData.q;
+    $('stale').hidden = !staleNow;
+    if (staleNow) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: geo.name });
     compute();
     // Auf dem Handy liegt das Ergebnis unter dem Formular: Formular einklappen und dorthin scrollen
     if (matchMedia('(max-width:900px)').matches && lastView) {
@@ -830,9 +839,7 @@ let keptOwn = false;
 function keepOwnGroup(incoming) {
   keptOwn = false;
   if (people.length < 2 || JSON.stringify(people) === JSON.stringify(incoming)) return; // eine einzelne Standardperson ist nichts Eigenes
-  const name = t('Vorherige Gruppe');
-  const l = groups().filter(g => g.name !== name);
-  store.set('sm_groups', [...l, { name, people: clone(people) }].slice(-8)); renderTpl(); keptOwn = true;
+  keptOwn = store.set('sm_prevgroup', { name: t('Vorherige Gruppe'), people: clone(people) }); renderTpl();
 }
 function applyShared(h) {
   try {
@@ -854,7 +861,13 @@ $('share').onclick = async () => {
   const anon = $('shareAnon') && $('shareAnon').checked;
   const url = location.origin + location.pathname + '#t=' + SM.shareEncode({ ...shareState(), anon });
   try { await navigator.clipboard.writeText(url); $('shareMsg').textContent = !solo() && !anon ? t('✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.') : solo() ? t('✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.') : t('✅ Link kopiert. Schick ihn in den Gruppenchat.'); }
-  catch { $('shareMsg').textContent = t('Kopieren nicht möglich. Kopiere den Link aus der Adresszeile.'); }
+  catch {
+    // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; die Adresszeile enthält bei „ohne Namen“ noch den benannten Link
+    let box = $('shareFallback');
+    if (!box) { box = document.createElement('input'); box.id = 'shareFallback'; box.readOnly = true; box.style.cssText = 'display:block;width:100%;margin-top:6px'; box.setAttribute('aria-label', 'Link'); $('shareMsg').after(box); }
+    box.value = url; box.select();
+    $('shareMsg').textContent = t('Kopieren nicht möglich. Kopiere den Link aus dem Feld.');
+  }
   if (!anon) history.replaceState(null, '', url); // Namen nicht unnötig in die Adresszeile (Verlauf, Lesezeichen)
 };
 // Stadt im Feld geändert, Ergebnisse gehören aber zur alten Stadt
