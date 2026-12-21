@@ -10,7 +10,7 @@ Legende:
 
 ## A. Neue Features für Nutzer
 
-1. **A1** Panel verschiebbar und andockbar, dazu Top-5-Ansicht. Datei:Zeile —. offen.
+1. **A1** Panel verschiebbar und andockbar, dazu Top-5-Ansicht. Datei:Zeile —. Status: PR (Verschieben und Andocken waren schon auf main, Top-5-Umschalter im Panel neu).
 2. **A2** „Seit deinem letzten Besuch“: neue Karten, gesunkene Preise, verschwundene Treffer aus dem Pool-Vergleich. Datei:Zeile —. offen.
 3. **A3** Preisverlauf je Stadt als Median mit Zeitstempel. Datei:Zeile —. offen.
 4. **A4** Erinnerung vor Ablauf der kostenlosen Stornierung (`cancellation.until`, `chrome.alarms`) plus .ics-Export. Datei:Zeile —. offen.
@@ -19,8 +19,8 @@ Legende:
 7. **A7** Options-Seite (`options_ui`) für Import, Export, Löschen und Panel-Position. Datei:Zeile —. in Arbeit (PR folgt)
 8. **A8** Optionale Sync der Einstellungen per `chrome.storage.sync`. Datei:Zeile —. in Arbeit (PR folgt)
 9. **A9** Entfernung zum Viertelzentrum und Top-POI je Viertel im Panel. Die Bridge liefert nur total, min und minName. Datei:Zeile —. offen.
-10. **A10** Zufriedenheit je Mitreisendem statt nur der schlechtesten. Datei:Zeile —. in Arbeit (PR folgt)
-11. **A11** Währung des Reisebudgets aus der Seite übernehmen statt fest „€“. Datei:Zeile —. offen.
+10. **A10** Zufriedenheit je Mitreisendem statt nur der schlechtesten. Datei:Zeile —. Status: PR (scores je Viertel über die Brücke, Hinweis im Panel).
+11. **A11** Währung des Reisebudgets aus der Seite übernehmen statt fest „€“. Datei:Zeile —. [x] schon auf main (`pageCurrency`, `budgetCurrency`, Test `ext-g2-waehrung`).
 12. **A12** Datenlage am Passt-Wert anzeigen („auf 3 von 6 Teilen“). Datei:Zeile —. in Arbeit (PR folgt)
 13. **A13** Preis manuell korrigieren. Datei:Zeile —. in Arbeit (PR folgt)
 14. **A14** Eigene Gewichte als Regler (`weightTweak` existiert bereits). Datei:Zeile —. in Arbeit (PR folgt)

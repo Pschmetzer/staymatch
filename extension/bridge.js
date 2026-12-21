@@ -18,6 +18,8 @@
       areas: list(t.areas, 300, a => a && typeof a === 'object' && num(a.total, 0, 100) !== undefined ? Object.fromEntries(Object.entries({
         name: str(a.name, 80), lat: num(a.lat, -90, 90), lon: num(a.lon, -180, 180),
         total: num(a.total, 0, 100), min: num(a.min, 0, 100), minName: str(a.minName, 40),
+        // A10: Wertung je Mitreisendem, gleiche Reihenfolge wie people; ungültige Einträge → ganze Liste verworfen
+        scores: Array.isArray(a.scores) && a.scores.length <= 30 && a.scores.every(x => num(x, 0, 100) !== undefined) ? a.scores.map(Number) : undefined,
       }).filter(([, v]) => v !== undefined)) : undefined),
     };
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));

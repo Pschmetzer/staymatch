@@ -132,7 +132,7 @@
   function sanitizeTrip(t) {
     if (!t) return t;
     const { checkin, checkout, savedAt, ...rest } = t;
-    return { ...rest, people: (t.people || []).map(p => ({ type: p?.type })), areas: (t.areas || []).map(({ minName, ...a }) => a) };
+    return { ...rest, people: (t.people || []).map(p => ({ type: p?.type })), areas: (t.areas || []).map(({ minName, scores, ...a }) => a) };
   }
 
   // Lokales Datum (nicht UTC): Tagesgrenze um Mitternacht des Nutzers
