@@ -394,6 +394,10 @@
     if (area?.approx) warn.push(t('rank.area.approx'));
     else if (area?.nearBorder) info.push(t('rank.area.border'));
     if (!solo && area?.minName && area.min < 40) warn.push(t('rank.area.minName', { name: area.minName, min: area.min }));
+    // A10: Zufriedenheit je Mitreisendem (nur wenn Namen und Werte zusammenpassen, sonst nichts erfinden)
+    const who = Array.isArray(ctx.travellers) ? ctx.travellers : [];
+    if (!solo && !area?.approx && Array.isArray(area?.scores) && who.length > 1 && who.length === area.scores.length)
+      info.push(t('rank.area.each', { list: who.map((n, i) => `${n || t('rank.area.person', { n: i + 1 })} ${area.scores[i]}`).join(' · ') }));
     if (l.rating != null) {
       // R7: Note aus dem aria-label hat keine Anzahl: nicht „bei 0 Bewertungen“
       const txt = l.reviewCount != null ? t('rank.rating.count', { r: sepNum(l.rating, 2), n: l.reviewCount }) : t('rank.rating.nocount', { r: sepNum(l.rating, 2) });
