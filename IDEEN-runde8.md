@@ -21,8 +21,8 @@ Legende:
 9. **A9** Entfernung zum Viertelzentrum und Top-POI je Viertel im Panel. Die Bridge liefert nur total, min und minName. Datei:Zeile —. offen.
 10. **A10** Zufriedenheit je Mitreisendem statt nur der schlechtesten. Datei:Zeile —. Status: PR (scores je Viertel über die Brücke, Hinweis im Panel).
 11. **A11** Währung des Reisebudgets aus der Seite übernehmen statt fest „€“. Datei:Zeile —. [x] schon auf main (`pageCurrency`, `budgetCurrency`, Test `ext-g2-waehrung`).
-12. **A12** Datenlage am Passt-Wert anzeigen („auf 3 von 6 Teilen“). Datei:Zeile —. in Arbeit (PR folgt)
-13. **A13** Preis manuell korrigieren. Datei:Zeile —. in Arbeit (PR folgt)
+12. **A12** Datenlage am Passt-Wert anzeigen („auf 3 von 6 Teilen“). Datei:Zeile —. [x] schon auf main (`coverage` in `scoreListing`, Test `ext-g7-datenlage`).
+13. **A13** Preis manuell korrigieren. Datei:Zeile —. [x] schon auf main (`applyPriceFixes`, Test `ext-g6-preis`).
 14. **A14** Eigene Gewichte als Regler (`weightTweak` existiert bereits). Datei:Zeile —. in Arbeit (PR folgt)
 15. **A15** Gesamtpreis aus dem Nachtpreis berechnen, mit sichtbarer Annahme. Datei:Zeile —. in Arbeit (PR folgt)
 16. **A16** Vergleichstabelle um Bäder, Storno-Art, Viertelabstand und freie Auswahl von 2 bis 4 Unterkünften erweitern. Datei:Zeile —. offen.
