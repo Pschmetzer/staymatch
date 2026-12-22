@@ -25,7 +25,7 @@ Legende:
 13. **A13** Preis manuell korrigieren. Datei:Zeile —. in Arbeit (PR folgt)
 14. **A14** Eigene Gewichte als Regler (`weightTweak`). Datei:Zeile —. [x] schon auf main (`cleanTweak`, Regler im Panel, Test `ext-g1-gewichte`).
 15. **A15** Gesamtpreis aus dem Nachtpreis berechnen, mit sichtbarer Annahme. Datei:Zeile —. [x] schon auf main (`assumption`, `stayEstimated` in `rank.js`, Test `ext-g3-gesamtpreis`).
-16. **A16** Vergleichstabelle um Bäder, Storno-Art, Viertelabstand und freie Auswahl von 2 bis 4 Unterkünften erweitern. Datei:Zeile —. [x] schon auf main (`compareRows`, Auswahl im Panel, Test `ext-g4-vergleich`).
+16. **A16** Vergleichstabelle um Bäder, Storno-Art, Viertelabstand und freie Auswahl von 2 bis 4 Unterkünften erweitern. Datei:Zeile —. [x] schon auf main (`compareRows`, Auswahl im Panel, Test `ext-g4-vergleich`); Einschränkung: zur Auswahl stehen nur die ersten 12 nicht abgelehnten Ergebnisse plus besuchte Unterkünfte (`compareCandidates`), unbesuchte ab Rang 13 lassen sich nicht wählen.
 17. **A17** „Warum nicht Platz 1?“ beim Anklicken. Datei:Zeile —. offen.
 18. **A18** Panel-Statusfeld im Popup. Datei:Zeile —. in Arbeit (PR folgt)
 19. **A19** Export der Top 3 als Bild oder druckbare Seite. Datei:Zeile —. offen.
