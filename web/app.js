@@ -285,16 +285,16 @@ function renderTpl() {
   $('tpl').innerHTML = '<option value="">' + t('Auswahl …') + '</option>' + groups().map((g, i) => `<option value="${i}">${escapeHtml(g.name)} (${g.people.length})</option>`).join('')
     + (p ? `<option value="prev">${escapeHtml(p.name)} (${p.people.length})</option>` : '');
 }
-let tplLast = null;
+let tplLast = null, tplLastPrev = false;
 const tplUnsure = () => { delete $('tplDel').dataset.sure; $('tplDel').textContent = t('Auswahl löschen'); };
 $('tpl').onchange = () => {
   tplUnsure();
-  const g = $('tpl').value === 'prev' ? prevGroup() : groups()[+$('tpl').value];
+  const isPrev = $('tpl').value === 'prev', g = isPrev ? prevGroup() : groups()[+$('tpl').value];
   if (!g) return;
   const list = (g.people || []).map(SM.cleanPerson).filter(Boolean);
   if (!list.length) return;
   offerUndo(t('Auswahl „{name}“ geladen.', { name: g.name })); people = list; save(); renderPeople();
-  tplLast = g.name; $('tpl').value = ''; // dieselbe Auswahl lässt sich gleich nochmal laden; Löschen merkt sich den Namen
+  tplLast = g.name; tplLastPrev = isPrev; $('tpl').value = ''; // dieselbe Auswahl lässt sich gleich nochmal laden; Löschen merkt sich den Namen
 };
 $('tplSave').onclick = () => {
   // Eingabefeld statt prompt(): In-App-Browser (Instagram, WhatsApp) unterdrücken Dialoge
@@ -307,11 +307,11 @@ $('tplSave').onclick = () => {
 };
 $('tplDel').onclick = () => {
   // Ohne confirm(): erster Klick fragt nach, zweiter löscht die zuletzt geladene Auswahl
-  const b = $('tplDel'), l = groups(), pg = prevGroup(), g = l.find(x => x.name === tplLast) || (pg && pg.name === tplLast ? pg : null);
+  const b = $('tplDel'), l = groups(), pg = prevGroup(), g = tplLastPrev ? (pg && pg.name === tplLast ? pg : null) : l.find(x => x.name === tplLast);
   if (!g) { $('tplMsg').textContent = l.length ? t('Erst eine Auswahl laden, dann löschen.') : t('Noch nichts gespeichert.'); return; }
   if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = t('„{name}“ wirklich löschen?', { name: g.name }); return; }
   if (g === pg) store.set('sm_prevgroup', null); else store.set('sm_groups', l.filter(x => x !== g));
-  renderTpl(); tplLast = null;
+  renderTpl(); tplLast = null; tplLastPrev = false;
   delete b.dataset.sure; b.textContent = t('Auswahl löschen'); $('tplMsg').textContent = t('„{name}“ gelöscht.', { name: g.name });
 };
 renderTpl();

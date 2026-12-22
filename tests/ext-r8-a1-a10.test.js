@@ -23,7 +23,7 @@ test('A10: unpassende Anzahl oder fehlende Werte → nichts erfunden', () => {
   for (const r of [a, b, c]) assert.ok(!r.info.some(x => /Zufriedenheit im Viertel/.test(x)));
 });
 
-test('A10: Brücke übernimmt scores nur als Liste gültiger Zahlen', () => {
+test('A10: Brücke übernimmt scores nur als Liste gültiger Zahlen', { skip }, () => {
   const store = {}; const { JSDOM } = D;
   const trip = { savedAt: 1, people: [{ name: 'A' }, { name: 'B' }], areas: [
     { name: 'X', total: 50, scores: [10, 90] }, { name: 'Y', total: 50, scores: [10, 'x'] }, { name: 'Z', total: 50, scores: [10, 500] }] };
