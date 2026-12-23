@@ -100,17 +100,24 @@ test('vercel.json: Sicherheitsheader für alle Pfade und von keiner späteren Re
   const [first, ...rest] = vercel.headers;
   assert.equal(first.source, '/(.*)');
   const need = ['X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy', 'X-Frame-Options', 'Cross-Origin-Opener-Policy', 'Cross-Origin-Resource-Policy'];
-  const keys = first.headers.map((h) => h.key);
-  for (const k of need) assert.ok(keys.includes(k), `${k} fehlt`);
-  // CSP steht in zwei Regeln, die sich nicht überschneiden: /app (mit Diensten) und alles außer /app
-  assert.ok(!keys.includes('Content-Security-Policy'));
-  for (const r of rest) for (const h of r.headers) assert.ok(!need.includes(h.key), `${r.source} überschreibt ${h.key}`);
-  const csps = rest.filter((r) => r.headers.some((h) => h.key === 'Content-Security-Policy')).map((r) => r.source);
-  assert.deepEqual(csps, ['/((?!(?:en/)?app$).*)', '/app', '/en/app']); // englische App (/en/app) hat dieselbe CSP wie /app
+  // Alle Pfade außer /widget (das darf in fremde Seiten eingebettet werden) bekommen jeden Header genau einmal
+  const headersOf = (p) => vercel.headers.filter((r) => new RegExp(`^${r.source}$`).test(p)).flatMap((r) => r.headers);
+  for (const p of ['/', '/app', '/en/app', '/impressum', '/vergleich', '/widget.js', '/widgets', '/en/widget']) {
+    for (const k of need) assert.equal(headersOf(p).filter((h) => h.key === k).length, 1, `${p}: ${k}`);
+    assert.equal(headersOf(p).filter((h) => h.key === 'Content-Security-Policy').length, 1, `${p}: CSP`);
+    assert.equal(headersOf(p).find((h) => h.key === 'X-Frame-Options').value, 'DENY', p);
+  }
+  assert.ok(!first.headers.some((h) => h.key === 'Content-Security-Policy'));
+  assert.ok(rest.length);
+  const csps = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'Content-Security-Policy')).map((r) => r.source);
+  assert.deepEqual(csps, ['/widget', '/((?!(?:(?:en/)?app|widget)$).*)', '/app', '/en/app']); // englische App (/en/app) hat dieselbe CSP wie /app
+  const w = headersOf('/widget');
+  assert.ok(!w.some((h) => h.key === 'X-Frame-Options'));
+  assert.match(w.find((h) => h.key === 'Content-Security-Policy').value, /default-src 'none'.*frame-ancestors \*/);
 });
 
 test('CSP: Startseite und Stadtseiten ohne Fremddienste, nur /app mit Nominatim, Overpass und Kacheln', () => {
-  const strict = cspOf('/((?!(?:en/)?app$).*)');
+  const strict = cspOf('/((?!(?:(?:en/)?app|widget)$).*)');
   assert.ok(!/nominatim|overpass|tile\.openstreetmap/.test(strict), strict);
   assert.ok(!strict.includes('manifest-src'));
   const app = cspOf('/app');

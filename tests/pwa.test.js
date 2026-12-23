@@ -19,8 +19,8 @@ test('Manifest: Start und Geltungsbereich /app, Symbole vorhanden, in app.html v
 
 test('CSP: worker-src und manifest-src nur auf /app und /en/app, sonst weiter zu', () => {
   assert.match(csp('/app'), /worker-src 'self'; manifest-src 'self'/);
-  assert.match(csp('/((?!(?:en/)?app$).*)'), /worker-src 'none'/);
-  assert.ok(!csp('/((?!(?:en/)?app$).*)').includes('manifest-src'));
+  assert.match(csp('/((?!(?:(?:en/)?app|widget)$).*)'), /worker-src 'none'/);
+  assert.ok(!csp('/((?!(?:(?:en/)?app|widget)$).*)').includes('manifest-src'));
 });
 
 test('Service Worker: fasst nur gleiche Herkunft und GET an, nie Fremddienste', () => {

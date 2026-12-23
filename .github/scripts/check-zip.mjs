@@ -27,6 +27,10 @@ else {
   if (m.version !== disk.version) errors.push(`ZIP hat Version ${m.version}, extension/manifest.json ${disk.version}: ZIP neu bauen`);
   const need = [...(m.content_scripts || []).flatMap((s) => s.js || []), m.action?.default_popup, ...Object.values(m.icons || {})];
   for (const f of need.filter(Boolean)) if (!names.includes(f)) errors.push(`Im ZIP fehlt ${f}`);
+  // Release-Prüfung: die Entwicklungs-Adresse darf nicht ausgeliefert werden
+  for (const f of ['manifest.json', 'core.js'].filter((n) => names.includes(n))) {
+    if (/localhost|127\.0\.0\.1/.test(execFileSync('unzip', ['-p', zip, f], { encoding: 'utf8' }))) errors.push(`Entwicklungs-Adresse (localhost) in ${f} im ZIP`);
+  }
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log(`ZIP ok (${names.filter((n) => !n.endsWith('/')).length} Dateien)`);
