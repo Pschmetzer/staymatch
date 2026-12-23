@@ -973,7 +973,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 706. **R7-706** 💡 **Userscript-Ausgabe** Build-Schritt erzeugt eine `.user.js` für Tampermonkey oder Violentmonkey aus demselben Code. (S)
 707. **R7-707** 💡 **Seitenleiste statt Overlay** Chrome Side Panel API: das Panel sitzt in der Browser-Seitenleiste und verdeckt nichts auf der Seite. `chrome.sidePanel`. (M)
 708. **R7-708** 💡 **Gleiche Wohnung, anderer Preis** Öffnest du dieselbe Wohnung auf Airbnb und Booking (Titel, Koordinate, Fotos ähnlich), stehen beide Preise nebeneinander, nur aus selbst geöffneten Seiten. Konflikt: braucht zweiten Parser. (L)
-709. **R7-709** 💡 **Orion auf dem iPhone testen** Der Orion-Browser unterstützt Web-Erweiterungen; prüfen, ob StayMatch dort läuft, als Weg aufs Handy. Konflikt: Funktionsumfang unklar. (S)
+709. **R7-709** 💡 **Orion auf dem iPhone testen** Der Orion-Browser unterstützt Web-Erweiterungen; prüfen, ob StayMatch dort läuft, als Weg aufs Handy. Konflikt: Funktionsumfang unklar. (S) Offen: Testablauf in docs/handy-browser.md, braucht ein echtes iPhone [dc-task:2131402646]
 710. **R7-710** 💡 **Fremde Unterkunft von Hand merken** Auf jeder Seite per Popup „Hier merken“ mit Preis von Hand, damit Ferienhaus-Seiten ohne Parser in Merkliste und Vergleich landen. Konflikt: braucht Rechte nur auf Klick (`activeTab`). (M)
 
 ### Viertel-Finder-Erweiterungen
