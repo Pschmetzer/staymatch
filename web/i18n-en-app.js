@@ -97,6 +97,7 @@
     'Bitte Stadt und mindestens eine Person angeben.': 'Please enter a city and at least one person.',
     'Suche Stadt': 'Finding the city',
     'Nutze gespeicherte Daten für {name}': 'Using saved data for {name}',
+    'Wir suchen in ganz {city}, nicht nur in diesem Viertel.': "We're searching all of {city}, not just this neighbourhood.",
     'Lade Orte in {name} aus OpenStreetMap': 'Loading places in {name} from OpenStreetMap',
     'Server {i} antwortet langsam, frage zusätzlich Server {n} an.': 'Server {i} is slow to respond, also asking server {n}.',
     '{mb} MB empfangen': '{mb} MB received',

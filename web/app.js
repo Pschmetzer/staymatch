@@ -477,7 +477,8 @@ async function run(pick) {
       const cacheKey = CACHE + geo.bbox.map(x => x.toFixed(3)).join(',');
       const hit = cacheGet(cacheKey);
       rows = hit && hit.rows; if (hit) at = hit.t;
-      const t2 = rows ? t('Nutze gespeicherte Daten für {name}', { name: geo.name }) : t('Lade Orte in {name} aus OpenStreetMap', { name: geo.name });
+      const t2 = (rows ? t('Nutze gespeicherte Daten für {name}', { name: geo.name }) : t('Lade Orte in {name} aus OpenStreetMap', { name: geo.name }))
+        + (geo.widened ? ' ' + t('Wir suchen in ganz {city}, nicht nur in diesem Viertel.', { city: geo.wide }) : '');
       setBusy.set(stepMsg(2, t2, !rows), 2, !rows, t2);
       if (!rows) {
         const release = keepAwake();

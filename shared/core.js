@@ -168,9 +168,11 @@
     w = Math.max(w, lon - hl); e = Math.min(e, lon + hl);
     // Winzige Treffer (ein Viertel statt einer Stadt) auf mindestens ca. 9 × 9 km aufweiten, sonst finden wir keine Nachbarviertel
     const m = MIN_HALF, ml = m / Math.cos(lat * Math.PI / 180);
+    const widened = n - s < 2 * m - 1e-9 || e - w < 2 * ml - 1e-9;
     s = Math.min(s, lat - m); n = Math.max(n, lat + m); w = Math.min(w, lon - ml); e = Math.max(e, lon + ml);
-    const name = String(hit.display_name || hit.name || '').split(',')[0].trim();
-    return { lat, lon, bbox: [s, w, n, e], name };
+    const parts = String(hit.display_name || hit.name || '').split(',').map(x => x.trim());
+    const name = parts[0];
+    return { lat, lon, bbox: [s, w, n, e], name, widened, wide: widened ? (parts[1] || name) : '' };
   }
 
   const api = {
