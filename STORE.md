@@ -36,7 +36,7 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 1. Plugin auf echten Airbnb-Seiten laden und testen (Suchseite UND Unterkunftsseite).
 2. Bilder: Screenshots 1280×800 (Panel auf Suchseite, Popup, Viertel-Finder), kleine Werbekachel 440×280 (Pflicht) und optional große Kachel 1400×560. Echte Screenshots mit „Beispiel“ kennzeichnen.
 3. Länderliste (24 Domains) in `extension/manifest.json` auf getestete Domains kürzen.
-4. `./scripts/build-plugin-zip.sh` (entfernt `http://localhost` aus Manifest und `core.js`) → ZIP hochladen.
+4. `npm run check:store` → baut `web/staymatch-plugin.zip` (ohne `http://localhost` in Manifest und `core.js`) und prüft das Paket: kein `localhost`, Name ≤75 und Kurzbeschreibung ≤132 Zeichen in jeder Sprache, Icons 16/48/128. Dieses ZIP hochladen.
 
 ---
 

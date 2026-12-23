@@ -433,6 +433,19 @@ function setBusy(on, msg, ttl0) {
 $('cancel').onclick = () => { if (runCtrl) runCtrl.abort(); };
 function showError(msg, retry = true) { $('status').textContent = t('Fehler: {msg}', { msg }); $('retry').hidden = !retry; }
 
+// Bildschirm anlassen, solange live geladen wird (R6-290): im Hintergrund hält das Handy den Abruf an.
+// Beim Verlassen des Tabs gibt der Browser die Sperre selbst frei, darum bei der Rückkehr neu anfordern. Ohne Wake Lock passiert nichts.
+function keepAwake() {
+  let lock = null, done = false;
+  const get = async () => {
+    if (done || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+    try { const l = await navigator.wakeLock.request('screen'); if (done) await l.release(); else lock = l; } catch {} // z. B. Stromsparmodus
+  };
+  document.addEventListener('visibilitychange', get);
+  get();
+  return () => { done = true; document.removeEventListener('visibilitychange', get); if (lock) lock.release().catch(() => {}); };
+}
+
 // Schritt-Meldung für die Statuszeile; der kurze Titel steht in der Ladeanzeige
 const stepMsg = (n, title, slow) => t('Schritt {n} von 3: {txt}', { n, txt: slow ? t('{txt}, kann bis zu 2 Minuten dauern', { txt: title }) : title });
 async function run(pick) {
@@ -466,7 +479,12 @@ async function run(pick) {
       rows = hit && hit.rows; if (hit) at = hit.t;
       const t2 = rows ? t('Nutze gespeicherte Daten für {name}', { name: geo.name }) : t('Lade Orte in {name} aus OpenStreetMap', { name: geo.name });
       setBusy.set(stepMsg(2, t2, !rows), 2, !rows, t2);
-      if (!rows) { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.note && setBusy.note(t('{mb} MB empfangen', { mb: (n / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 }) }))); cacheSet(cacheKey, rows); at = Date.now(); }
+      if (!rows) {
+        const release = keepAwake();
+        try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.note && setBusy.note(t('{mb} MB empfangen', { mb: (n / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 }) }))); }
+        finally { release(); }
+        cacheSet(cacheKey, rows); at = Date.now();
+      }
     }
 
     setBusy.set(stepMsg(3, t('Bewerte Viertel')), 3, false, t('Bewerte Viertel'));
