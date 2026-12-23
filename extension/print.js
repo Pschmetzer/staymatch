@@ -9,7 +9,9 @@
     list.replaceChildren();
     if (!p || !Array.isArray(p.items) || !p.items.length) { $('meta').textContent = t('print.empty'); return; }
     $('meta').textContent = [I18n.date(p.at), p.people ? t('print.people', { n: p.people }) : null, p.nights ? t('print.nights', { n: p.nights }) : null, p.count ? t('print.rated', { n: p.count }) : null].filter(Boolean).join(' · ');
-    for (const it of p.items.slice(0, 3)) {
+    const items = p.items.slice(0, 5); // Panel liefert 3 oder 5 (topN)
+    if (items.length > 3) for (const e of [document.querySelector('title'), document.querySelector('h1')]) for (const n of e?.childNodes || []) if (n.nodeType === 3) n.textContent = n.textContent.replace('Top 3', `Top ${items.length}`);
+    for (const it of items) {
       const url = safeUrl(it.url);
       list.append(el('article', {},
         el('h2', {}, el('span', { class: 'rank' }, it.rank), it.title || t('print.stay'), el('span', { class: 'score' }, `${it.score}/100`)),
