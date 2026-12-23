@@ -114,6 +114,7 @@ test('Airbnb-Link: Kinder, Babys, Schlafzimmer', () => {
 
 test('Kleine Treffer werden auf Mindestgröße aufgeweitet', () => {
   const g = C.geoFromNominatim({ lat: '41.40', lon: '2.15', boundingbox: ['41.398', '41.402', '2.148', '2.152'], display_name: 'Gràcia, Barcelona' });
+  assert.equal(g.widened, true); assert.equal(g.wide, 'Barcelona');
   assert.ok(g.bbox[2] - g.bbox[0] >= 2 * 0.04 - 1e-9 && g.bbox[3] - g.bbox[1] >= 2 * 0.04 - 1e-9);
 });
 
