@@ -38,6 +38,16 @@ test('print.html: lädt nur print.js, rendert Text (kein HTML), unsichere Links 
   assert.match(d.getElementById('meta').textContent, /4 Personen · 4 Nächte · 20 Unterkünfte/);
 });
 
+test('print.html: Top 5 zeigt alle fünf Einträge und die passende Überschrift', { skip }, async () => {
+  const items = [1, 2, 3, 4, 5].map(rank => ({ rank, title: `U${rank}`, score: 90 - rank }));
+  const dom = new D.JSDOM(fs.readFileSync(path.join(D.EXT, 'print.html'), 'utf8'), { runScripts: 'outside-only' });
+  D.track(dom.window); dom.window.chrome = D.chromeMock({ printTop: { at: Date.now(), items } });
+  dom.window.eval(D.src('print.js'));
+  await D.until(() => dom.window.document.querySelectorAll('article').length === 5);
+  assert.match(dom.window.document.querySelector('h1').textContent, /Top 5/);
+  assert.match(dom.window.document.title, /Top 5/);
+});
+
 test('print.html ohne gespeicherten Stand: freundlicher Hinweis', { skip }, async () => {
   const dom = new D.JSDOM(fs.readFileSync(path.join(D.EXT, 'print.html'), 'utf8'), { runScripts: 'outside-only' });
   D.track(dom.window); dom.window.chrome = D.chromeMock({});
