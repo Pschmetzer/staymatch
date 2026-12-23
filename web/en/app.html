@@ -144,6 +144,8 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 :root:not([data-theme="light"]) .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
 #intro ol { margin:8px 0 0; padding-left:20px; color:var(--muted); } #intro li { margin-bottom:6px; }
 #formToggle { display:none; width:100%; margin-bottom:10px; }
+/* Personenzeilen kompakt (Desktop): niedrigere Felder, engerer Abstand; am Handy bleiben 44 px Tippfläche */
+@media (min-width:901px) { .person input, .person select { padding:5px 9px; border-radius:10px; font-size:0.875rem; } .person { gap:4px; } .person button { min-height:32px; } .pbox { margin-bottom:4px; } }
 @media (max-width:900px) { #formToggle.on { display:block; } #formBody.collapsed { display:none; } .stickybar { position:static; padding-bottom:8px; } }
 
 /* Suchformular im Stil einer Buchungskarte */

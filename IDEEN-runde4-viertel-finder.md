@@ -30,9 +30,9 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 
 ## B. Bedienung des Formulars 🟠
 
-921. 🟠 Auf dem Screenshot (1080 px Höhe) liegt „Beste Viertel finden“ weit unter dem Falz, bei 5 Personen sogar mehrere Bildschirme tiefer. Knopf unten fest anheften (`position: sticky; bottom: 0`) oder oben neben die Überschrift. (S)
-922. 🟠 Personenzeilen kompakter: Typ als Chips/Icons statt `select`, eine Zeile pro Person halb so hoch. Spart 40 % Höhe. (M)
-923. 🟠 Rechts neben dem Formular ist bis zur ersten Suche eine große leere Fläche mit zwei Sätzen. Dort Beispielergebnis (klar als Beispiel gekennzeichnet) oder die Stadtkarte zeigen. (S)
+921. ✅ (Status: bereits auf main; `.stickybar` in `web/app.html` heftet den Knopf am Desktop mit `position: sticky; bottom: 0` an, am Handy klappt das Formular über „Wünsche und Einstellungen ändern“ zu) [dc-task:2039969262] 🟠 Auf dem Screenshot (1080 px Höhe) liegt „Beste Viertel finden“ weit unter dem Falz, bei 5 Personen sogar mehrere Bildschirme tiefer. Knopf unten fest anheften (`position: sticky; bottom: 0`) oder oben neben die Überschrift. (S)
+922. 🟠 (Status: PR; teilweise: Zeilen am Desktop per CSS niedriger und enger, Typ bleibt ein `select`; Chips statt `select` offen) [dc-task:0609353850] Personenzeilen kompakter: Typ als Chips/Icons statt `select`, eine Zeile pro Person halb so hoch. Spart 40 % Höhe. (M)
+923. ✅ (Status: bereits auf main; unter der Statuszeile stehen „So funktioniert's“ und das Raster „Beliebte Ziele“ mit Fotos, die Fläche ist nicht mehr leer) [dc-task:1360959483] 🟠 Rechts neben dem Formular ist bis zur ersten Suche eine große leere Fläche mit zwei Sätzen. Dort Beispielergebnis (klar als Beispiel gekennzeichnet) oder die Stadtkarte zeigen. (S)
 924. 🟠 Der Tipp „Plugin für Chrome“ steht schon vor der Suche und konkurriert mit der Statuszeile. Erst nach den Ergebnissen anzeigen, nicht auf Handy/Safari. (S)
 925. 🟠 Pro Typ eine Kurzbeschreibung unter dem Auswahlfeld („Party: Bars, Clubs; stört nichts“). Bisher muss man raten, was „Foodie“ zählt. (S)
 926. 🟠 Gewichte pro Typ als kleines Info-Fenster („Warum bekommt Chill −0,5 für Party?“). Transparenz zu `PRESETS`. (S)
