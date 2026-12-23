@@ -484,7 +484,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 390. 🟠 Automatische Updates erst über den Store. Bis dahin: Plugin prüft einmal pro Woche eine `version.json` auf der Seite und zeigt „Neue Version“. (S)
 391. 🟠 Edge-Add-ons-Store (gleiche Datei, kostenlos). (S)
 392. 🟠 Firefox: `browser_specific_settings` ergänzen, AMO-Veröffentlichung. (M)
-393. 🟠 Safari-Version über Xcode-Konverter, vor allem für iPhone-Nutzer. (L)
+393. 🟠 (teils: baut für den iOS-Simulator, in Safari noch ungetestet) Safari-Version über Xcode-Konverter, vor allem für iPhone-Nutzer. (L) Status: PR – siehe docs/handy-browser.md [dc-task:1128935504]
 394. 🟠 Eine „Selbsttest“-Seite im Popup: öffnet eine Beispiel-Suche und prüft, ob Preis, Sterne und Betten erkannt werden. Zeigt grün/rot. (M)
 395. 🟠 Anonyme, freiwillige Fehlermeldung („Seite nicht erkannt“) ohne persönliche Daten. (M)
 396. 🟠 Playwright-Test gegen eine gespeicherte Kopie der Suchseite (nur lokal, nicht im Repo). (M)
