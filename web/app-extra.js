@@ -175,12 +175,48 @@
     g.font = '500 32px system-ui,sans-serif'; g.fillText(D.sub, 48, 150, 984);
     D.bars.forEach(([l, p], j) => { const y = 200 + j * 56; g.font = '28px system-ui,sans-serif'; g.fillStyle = col('text', '#111'); g.fillText(l, 48, y + 26, 300); g.fillStyle = col('line', '#ddd'); g.fillRect(360, y + 4, 600, 26); g.fillStyle = col('accent', '#0a7'); g.fillRect(360, y + 4, 6 * p, 26); });
     g.fillStyle = col('muted', '#666'); g.font = '26px system-ui,sans-serif'; g.fillText(D.line, 48, 560, 984); g.fillText(D.foot, 48, 610);
+    shareCanvas(cv, a.name, a.name, t('Bild gespeichert. Schick es in den Gruppenchat.'));
+  }
+  // Canvas als PNG teilen (Teilen-Dialog), sonst herunterladen
+  function shareCanvas(cv, name, title, saved) {
     cv.toBlob(async b => {
       if (!b) { msg(t('Bild nicht möglich in diesem Browser.')); return; }
-      const f = new File([b], `staymatch-${a.name.replace(/[^\w-]+/g, '_')}.png`, { type: 'image/png' });
-      try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: a.name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-      const u = URL.createObjectURL(b), l = el('a', { href: u, download: f.name }); l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); msg(t('Bild gespeichert. Schick es in den Gruppenchat.'));
+      const f = new File([b], `staymatch-${name.replace(/[^\p{L}\p{N}-]+/gu, '_')}.png`, { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const u = URL.createObjectURL(b), l = el('a', { href: u, download: f.name }); l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); msg(saved);
     }, 'image/png');
+  }
+  // Story-Bild (9:16) der Gruppen-Abstimmung. Es ist für öffentliche Stories gedacht: nur Anzahl der Stimmen, keine Namen, keine Reisedaten.
+  // Oben und unten bleibt Platz für die Bedienelemente von Instagram.
+  function storyImage() {
+    const d = A.data(); if (!d) return;
+    const tally = SM.tallyVotes(votesFor(d.q)); if (!tally.length) return;
+    const cv = document.createElement('canvas'), g = cv.getContext && cv.getContext('2d');
+    if (!g) { msg(t('Bild nicht möglich in diesem Browser.')); return; }
+    const css = getComputedStyle(document.documentElement), col = (k, f) => css.getPropertyValue('--' + k).trim() || f;
+    cv.width = 1080; cv.height = 1920;
+    const fit = s => { // lange Namen kürzen statt stauchen
+      if (!(g.measureText(s)?.width > 920)) return s;
+      const c = [...s]; while (c.length > 1 && g.measureText(c.join('') + '…').width > 920) c.pop();
+      return c.join('').trimEnd() + '…';
+    };
+    const text = (s, y, font, color) => { g.font = `${font} system-ui,sans-serif`; g.fillStyle = color; g.fillText(fit(s), 80, y); };
+    const fg = col('text', '#111'), muted = col('muted', '#666'), accent = col('accent', '#0a7');
+    g.fillStyle = col('bg', '#fff'); g.fillRect(0, 0, 1080, 1920);
+    g.fillStyle = accent; g.fillRect(80, 250, 160, 14);
+    text(t('Unsere Reise-Abstimmung'), 370, '700 72px', fg);
+    text(d.geo.name, 450, '500 52px', muted);
+    const max = tally[0].names.length;
+    tally.slice(0, 5).forEach((e, i) => {
+      const y = 580 + i * 180, n = e.names.length;
+      text(`${i + 1}. ${e.name}`, y, '600 50px', fg);
+      g.fillStyle = col('line', '#ddd'); g.fillRect(80, y + 30, 920, 36);
+      g.fillStyle = accent; g.fillRect(80, y + 30, 920 * n / max, 36);
+      text(`${n} ${n === 1 ? t('Stimme') : t('Stimmen')}`, y + 114, '500 34px', muted);
+    });
+    text('staymatch.pro', 1520, '700 44px', fg);
+    text(t('© OpenStreetMap-Mitwirkende'), 1570, '400 28px', muted);
+    shareCanvas(cv, `abstimmung-${d.geo.name}`, t('Unsere Reise-Abstimmung'), t('Story-Bild gespeichert. Lade es in deine Instagram-Story.'));
   }
   $('results').addEventListener('click', e => { const b = e.target.closest('button[data-xcard]'); if (b) cardImage(+b.dataset.xcard); });
 
@@ -215,9 +251,10 @@
       return `<li>${range} <button type="button" class="link" data-leg="${i}" aria-label="${esc(t('Etappe {n} entfernen', { n: i + 1 }))}">✕</button></li>`;
     }).join('');
     const worstRows = worst.map(w => `<li><b>${esc(w.name)}</b> (${w.total}/100): ${esc(w.reason)}</li>`).join('');
+    const storyGo = t('🖼️ Story-Bild für Instagram'), storyHint = t('Ohne Namen und Reisedaten, nur Viertel und Anzahl der Stimmen.');
     const pleaseSel = t('Bitte wählen'), noVotes = t('Noch keine Stimmen.'), clearVotes = t('Fremde Stimmen für diese Stadt löschen');
     const meOpts = (me() ? '' : `<option value="" selected>${pleaseSel}</option>`) + A.people().map(p => `<option${p.name === me() ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
-    const tallyHtml = tally.length ? `<ol>${tally.slice(0, 8).map(e => `<li><b>${esc(e.name)}</b>: ${e.names.length} (${esc(e.names.join(', '))})</li>`).join('')}</ol><button type="button" class="link" id="voteClear">${clearVotes}</button>` : `<p class="muted">${noVotes}</p>`;
+    const tallyHtml = tally.length ? `<ol>${tally.slice(0, 8).map(e => `<li><b>${esc(e.name)}</b>: ${e.names.length} (${esc(e.names.join(', '))})</li>`).join('')}</ol><button type="button" class="link" id="storyGo">${storyGo}</button> <button type="button" class="link" id="voteClear">${clearVotes}</button><p class="hint">${storyHint}</p>` : `<p class="muted">${noVotes}</p>`;
     const legsHtml = legs.length ? `<details open><summary>${t('Etappen ({n})', { n: legs.length })}</summary><ol>${legRows}</ol>
         ${issues.length ? `<p class="warn">${issues.map(esc).join(' ')}</p>` : ''}<button type="button" class="link" id="legCopy">${t('📋 Etappen kopieren')}</button></details>` : '';
     const G = { // Begriffe: Name und Erklärung
@@ -290,6 +327,7 @@
     else if (btn.id === 'typeLink') { const p = A.people()[0], ty = SM.isQuiet(p) ? 'quiet' : p.custom ? '' : p.type; copy(SM.deepLink({ c: d.geo.name, t: ty, i: $('checkin').value, o: $('checkout').value }), '✅ ' + (ty ? t('Link kopiert: öffnet die App mit Stadt, Reisedaten und Typ.') : t('Link kopiert (ohne Typ: eigene Regler stehen nur im Teilen-Link).'))); }
     else if (btn.id === 'fairUp') { A.setFair(Math.min(1, A.fair() + 0.2)); }
     else if (btn.id === 'fairOff') { st.set('sm_fairmem_off', true); try { localStorage.removeItem('sm_fairmem'); } catch {} render(); }
+    else if (btn.id === 'storyGo') storyImage();
     else if (btn.id === 'voteClear') { const all = allVotes(); delete all[d.q]; st.set('sm_votes', all); render(); }
     else if (btn.id === 'legAdd') {
       const fav = new Set(st.get('sm_fav', {})[d.q] || []), pick = v.ranked.find(a => fav.has(A.areaKey(a))) || v.ranked[0];
