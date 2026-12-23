@@ -122,9 +122,54 @@
   function placeBox(box) {
     const p = settings.panelPos, ok = p && Number.isFinite(p.x) && Number.isFinite(p.y);
     box.classList.toggle('left', !ok && settings.panelSide === 'left');
-    for (const k of ['left', 'top', 'right', 'bottom']) box.style[k] = '';
+    for (const k of ['left', 'top', 'right', 'bottom', 'maxHeight']) box.style[k] = '';
     if (ok) { box.style.left = Math.max(0, Math.min(p.x, innerWidth - 80)) + 'px'; box.style.top = Math.max(0, Math.min(p.y, innerHeight - 40)) + 'px'; box.style.right = 'auto'; box.style.bottom = 'auto'; }
+    else dodge(box); // selbst verschobene Panels bleiben, wo sie sind
   }
+  // R6-49: Liegt unten in der Panel-Spalte etwas von der Seite (Cookie-Banner, Chat, Karten-Zoom), das Panel darüber schieben
+  const CONTROL = 'button, [role="button"], input, select, iframe';
+  function obstacleTop(x, y) {
+    const hit = document.elementsFromPoint(x, y).find(e => !e.closest('[data-staymatch]'));
+    let control = null, fixed = null, pinned = false;
+    for (let e = hit; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+      const pos = getComputedStyle(e).position;
+      if (!control && e.matches(CONTROL)) control = e;
+      if (pos === 'fixed') fixed = e;
+      if (pos === 'fixed' || pos === 'sticky') pinned = true;
+    }
+    // Knöpfe zählen nur in festen oder klebenden Bereichen (sonst wiche das Panel beim Scrollen jedem Herz-Knopf aus)
+    for (const e of [fixed, pinned ? control : null]) {
+      const r = e?.getBoundingClientRect();
+      // nur was unten sitzt: Vollbild-Overlays und hohe Seitenleisten lassen sich nicht umgehen
+      if (r && r.width && r.height && r.top > innerHeight * 0.4) return r.top;
+    }
+    return null;
+  }
+  function dodge(box) {
+    if (!box.isConnected || typeof document.elementsFromPoint !== 'function') return;
+    let bottom = 16;
+    for (let pass = 0; pass < 3; pass++) { // Banner und Chat können übereinander liegen
+      const r = box.getBoundingClientRect();
+      if (!r.width) return;
+      let top = Infinity;
+      for (const x of [r.left + 12, r.left + r.width / 2, r.right - 12]) for (const up of [4, 40, 80]) top = Math.min(top, obstacleTop(x, innerHeight - bottom - up) ?? Infinity);
+      const next = Math.round(innerHeight - top + 8);
+      // nichts (mehr) im Weg, oder darüber bliebe zu wenig Platz: dann lieber überdecken
+      if (!(next > bottom) || innerHeight - next < 220) return;
+      bottom = next;
+      box.style.bottom = bottom + 'px';
+      box.style.maxHeight = `min(80vh, calc(100vh - ${bottom + 42}px))`; // 16 px Rand oben + 26 px Innenabstand und Rahmen
+    }
+  }
+  // Banner und Chat erscheinen oft erst nach dem Panel oder verschwinden wieder: neu messen (Scrollstand behalten)
+  function reposition() {
+    for (const id of ['sm-search', 'sm-room', 'sm-error', 'sm-storage']) {
+      const box = rootOf(id)?.querySelector('.box');
+      if (!box) continue;
+      const y = box.scrollTop; placeBox(box); box.scrollTop = y;
+    }
+  }
+  window.addEventListener('resize', reposition);
   async function saveSetting(patch) {
     const { settings: st = {} } = await chrome.storage.local.get('settings');
     const next = { ...st, ...patch };
@@ -271,6 +316,7 @@
       h('div', { class: 'body' }, bodyNodes));
     makeDraggable(box, box.querySelector('.head'));
     root.append(box);
+    placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
   }
 
   // ---------- Router: Airbnb wechselt Seiten ohne Neuladen ----------
@@ -312,6 +358,7 @@
     let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null;
     const relevant = () => isList(location.pathname) || P.ROOM_RE.test(location.pathname);
     function route() {
+      reposition();
       const path = location.pathname;
       const roomId = path.match(P.ROOM_RE)?.[1];
       if (location.href !== lastUrl) {
