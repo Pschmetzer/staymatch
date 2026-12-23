@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ## [Unveröffentlicht] - 2026-11-14
 
 ### Hinzugefügt (Runden 8 bis 10)
+- Viertel-Finder: Story-Bild (9:16) der Gruppen-Abstimmung für Instagram, mit Vierteln und Stimmenzahl, ohne Namen und Reisedaten.
 - Plugin, Suchseite: Umschalter „Top 5 zeigen“ / „Nur Top 3“ im Panel (Einstellung `topN`); Gruppen-Hinweis „Zufriedenheit im Viertel“ mit dem Wert je Mitreisendem (Brücke übernimmt `scores` je Viertel, Export ohne Namen lässt sie weg).
 - Viertel-Finder: Ein Teilen-Link überschreibt die eigene Gruppe nicht mehr still, sie wird vorher als „Vorherige Gruppe“ unter den gespeicherten Gruppen abgelegt.
 - Plugin, Unterkunftsseite: Betten-Check (Schlafplätze aus Bettarten gegen die Gruppengröße, Warnung bei zu wenig, Hinweis wenn es nur mit Schlafsofa reicht) und Warnung bei der Hausregel „keine Partys“, wenn die Gruppe Party-Leute hat.

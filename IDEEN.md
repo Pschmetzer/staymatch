@@ -372,7 +372,7 @@ Ideen dazu:
 314. 🟢 Barrierefreie Reise-Planung als eigener Modus. (M)
 315. 🟢 „Digital Nomad“-Modus: Coworking, Cafés mit WLAN, lange Aufenthalte. (M)
 316. 🟢 Sprachsteuerung: „Finde uns was in Lissabon für Juni“. (M)
-317. 🟢 Widget für Instagram-Story: „Unsere Reise-Abstimmung“. (S)
+317. ✅ 🟢 Widget für Instagram-Story: „Unsere Reise-Abstimmung“. (S) Status: PR – Knopf „Story-Bild für Instagram“ in der Gruppen-Abstimmung (9:16-PNG, ohne Namen und Reisedaten) [dc-task:1865051708]
 318. 🟢 Überraschungs-Modus: Gruppe gibt nur Budget und Vibe an, App wählt Stadt. (M)
 319. 🟢 Viertel-Wettbewerb: Freunde tippen, welches Viertel gewinnt. (S)
 320. 🟢 Gamification: Badges für Reisen, Bewertungen, Abstimmungen. (S)
@@ -384,8 +384,8 @@ Ideen dazu:
 326. 🟢 Apple-/Google-Wallet-Karte mit Adresse und Check-in-Code. (M)
 327. 🟢 Offline-Karte des Viertels für die Reise. (M)
 328. 🟢 Telegram-Bot für Preisalarme. (M)
-329. 🟢 iOS-App (SwiftUI) mit Share-Extension: Airbnb-Link teilen → Bewertung. (L)
-330. 🟢 Safari-Erweiterung für iPhone (Airbnb im mobilen Safari). (L)
+329. 🟢 iOS-App (SwiftUI) mit Share-Extension: Airbnb-Link teilen → Bewertung. (L) [rejected: Ein geteilter Link enthält keine Preise, Sterne oder Betten. Die App müsste die Airbnb-Seite selbst laden und auslesen, was die App-Store-Richtlinie 5.2.2 ohne Erlaubnis des Dienstes nicht zulässt, und wäre eine zweite Codebasis in SwiftUI. Fürs iPhone ist die Safari-Erweiterung (#330) der Weg] [dc-task:1593990213]
+330. 🟢 Safari-Erweiterung für iPhone (Airbnb im mobilen Safari). (L) Status: bereits auf main als Xcode-Konvertierung (scripts/build-safari.sh, siehe #393); der Test in Safari auf dem iPhone steht noch aus, offene Punkte in docs/handy-browser.md [dc-task:3345794125]
 
 ## 13. Geschäft und Wachstum 📈
 

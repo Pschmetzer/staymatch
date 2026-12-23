@@ -16,6 +16,8 @@
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Hinzugefügt (Runden 8 bis 10)&lt;/h3&gt;
 &lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Story-Bild (9:16) der Gruppen-Abstimmung für Instagram, mit Vierteln und Stimmenzahl, ohne Namen und Reisedaten.&lt;/li&gt;
+&lt;li&gt;Plugin, Suchseite: Umschalter „Top 5 zeigen“ / „Nur Top 3“ im Panel (Einstellung &lt;code&gt;topN&lt;/code&gt;); Gruppen-Hinweis „Zufriedenheit im Viertel“ mit dem Wert je Mitreisendem (Brücke übernimmt &lt;code&gt;scores&lt;/code&gt; je Viertel, Export ohne Namen lässt sie weg).&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Ein Teilen-Link überschreibt die eigene Gruppe nicht mehr still, sie wird vorher als „Vorherige Gruppe“ unter den gespeicherten Gruppen abgelegt.&lt;/li&gt;
 &lt;li&gt;Plugin, Unterkunftsseite: Betten-Check (Schlafplätze aus Bettarten gegen die Gruppengröße, Warnung bei zu wenig, Hinweis wenn es nur mit Schlafsofa reicht) und Warnung bei der Hausregel „keine Partys“, wenn die Gruppe Party-Leute hat.&lt;/li&gt;
 &lt;li&gt;Plugin: Optionsseite (&lt;code&gt;options_ui&lt;/code&gt;: Panel-Seite, Import, Export, Löschen), Toolbar-Badge mit der Trefferzahl der letzten Suche, „Seit deinem letzten Besuch“ (neue, günstigere und verschwundene Treffer), Erinnerung vor Ablauf der kostenlosen Stornierung (Opt-in, &lt;code&gt;alarms&lt;/code&gt;) mit &lt;code&gt;.ics&lt;/code&gt;-Export gebuchter Etappen, verschiebbares und andockbares Panel (Alt+Shift+D), hervorgehobene Top 3 auf der Seite, „schon angesehen“-Marker, Etiketten je Unterkunft („Plan A/B“, filterbar im Popup).&lt;/li&gt;
