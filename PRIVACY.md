@@ -25,6 +25,10 @@ Stand: 13.11.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
 - Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Datei).
 - Keine Cookies. `localStorage` wird nur für eigene Funktionen genutzt: Personen, Wünsche, Reise, Design, das zuletzt ausgefüllte Formular (`sm_form`), der Fairness-Regler (`sm_fair`), gespeicherte Gruppen mit den Namen der Personen (`sm_groups`, bis zu 8 Gruppen), gemerkte Viertel je Stadt (`sm_fav`) und der Zwischenspeicher der Stadtdaten (24 Stunden). Gruppennamen und Personennamen sind persönliche Angaben; sie bleiben im Browser und lassen sich über die Browser-Einstellungen (Website-Daten löschen) entfernen. `sessionStorage` hält Stadtdaten bis der Tab schließt, wenn der dauerhafte Speicher voll ist. Beides wird nicht gesendet. Darum ist kein Cookie-Banner nötig.
 
+## Widget auf anderen Seiten
+- Reiseblogs können `staymatch.pro/widget` als iframe einbinden. Beim Öffnen so einer Seite lädt der Browser das Widget von uns; bei Vercel fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Adresse mit Stadt und Viertel, gegebenenfalls die Domain der einbindenden Seite).
+- Das Widget setzt keine Cookies, speichert nichts und lädt nichts von Dritten.
+
 ## Kontakt
 Fragen oder Löschwünsche: Issue im Repository https://github.com/Pschmetzer/staymatch/issues (bitte keine persönlichen Daten in öffentliche Issues schreiben).
 

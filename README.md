@@ -21,6 +21,10 @@ Your helper for finding the right Airbnb faster. The Chrome extension scores eve
 - **Group voting:** travel companions send their wishes as a link (in the `#p=` part of the address); there is no server and nothing is uploaded.
 - **City comparison:** [staymatch.pro/en/compare](https://staymatch.pro/en/compare) (German: `/vergleich`) scores all prefetched cities with your wishes and shows the best neighbourhood per city.
 - **City pages:** [staymatch.pro/en/cities](https://staymatch.pro/en/cities) (German: `/staedte`) with a profile, the best neighbourhoods per trip type and how it was calculated, without tracking.
+- **Widget for travel blogs:** embed the score of one neighbourhood (prefetched cities only). `t` (e.g. `party`, `chill`, `quiet`), `lang=en` and `theme=dark` are optional.
+  ```html
+  <iframe src="https://staymatch.pro/widget?c=Lisbon&a=Alfama&lang=en" title="StayMatch" width="100%" height="440" style="border:0;max-width:420px" loading="lazy"></iframe>
+  ```
 
 ## Web app (`web/`)
 Static, no backend and no API keys.

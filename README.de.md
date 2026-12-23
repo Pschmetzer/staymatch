@@ -17,6 +17,10 @@ Dein Helfer, um schneller ein passendes Airbnb zu finden. Die Chrome-Erweiterung
 - **Gruppen-Abstimmung:** Mitreisende schicken ihre Wünsche als Link (im `#p=`-Teil der Adresse); es gibt keinen Server, nichts wird hochgeladen.
 - **Städtevergleich:** [staymatch.pro/vergleich](https://staymatch.pro/vergleich) (englisch: `/en/compare`) rechnet alle vorab geladenen Städte mit deinen Wünschen und zeigt das beste Viertel je Stadt.
 - **Stadtseiten:** [staymatch.pro/staedte](https://staymatch.pro/staedte) (englisch: `/en/cities`) mit Steckbrief, den besten Vierteln je Reisetyp und dem Rechenweg, ohne Tracking.
+- **Widget für Reiseblogs:** Wertung eines Viertels zum Einbetten (nur vorab geladene Städte). `t` (z. B. `party`, `chill`, `quiet`), `lang=en` und `theme=dark` sind optional.
+  ```html
+  <iframe src="https://staymatch.pro/widget?c=Lissabon&a=Alfama" title="StayMatch" width="100%" height="440" style="border:0;max-width:420px" loading="lazy"></iframe>
+  ```
 
 ## Web-App (`web/`)
 Statisch, ohne Backend und ohne API-Keys.

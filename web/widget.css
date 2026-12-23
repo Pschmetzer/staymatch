@@ -1,0 +1,20 @@
+/* Einbettbares Widget: eigenes, kleines Stylesheet (läuft in fremden Seiten im iframe) */
+:root { --bg:#fff; --text:#222; --muted:#5e5e5e; --line:#ddd; --accent:#d70466; color-scheme:light; }
+:root[data-theme="dark"] { --bg:#141417; --text:#f2f2f4; --muted:#b4b4bc; --line:#33333a; --accent:#ff5c8a; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { border:1px solid var(--line); border-radius:14px; padding:14px 16px; overflow-wrap:anywhere; }
+a { color:var(--accent); }
+h1 { font-size:17px; margin:0; }
+p { margin:6px 0 0; }
+.sub, .note, .foot { color:var(--muted); }
+.big { font-size:34px; font-weight:700; line-height:1.1; margin-top:10px; }
+.big small { font-size:14px; font-weight:400; color:var(--muted); }
+table { width:100%; border-collapse:collapse; margin-top:8px; }
+caption { text-align:left; }
+th, td { text-align:left; font-weight:400; padding:2px 0; border-bottom:1px solid var(--line); }
+td { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+.cta { display:inline-block; margin-top:10px; font-weight:600; }
+.foot { font-size:11px; margin-top:8px; }
+.foot a { color:inherit; }
+pre { white-space:pre-wrap; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; }
