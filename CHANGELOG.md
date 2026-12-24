@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ## [Unveröffentlicht] - 2026-11-14
 
 ### Geändert
+- Viertel-Finder und Stadtseiten: Viertel unter zwei Namen („Eixample“ und „Dreta de l'Eixample“) zählen nur einmal; ein Viertel mit Ort-Tag (z. B. Sehenswürdigkeit) zählt auch als Ort (R5-49).
 - Viertel-Finder: Knopf „Alle lokalen Daten löschen“ (löscht alles unter `sm_`, mit Rückfrage; R5-13). Teilen-Link mit Option „Nur Initialen teilen“ (A. B. statt Klarname, ohne Stimmen; R5-14). Die für das Plugin gespeicherte Reise (`sm_trip`) wird nach dem Abreisetag gelöscht (R5-15).
 - Plugin: Optionen → „Verlauf automatisch löschen nach: nie / 6 / 12 Monaten“ (ab dem letzten Besuch, Standard „nie“; 👍-Unterkünfte und gebuchte bleiben). Der Hintergrunddienst räumt beim Start auf. `PRIVACY.md` angepasst (R5-16).
 - Viertel-Finder: Die Karte lädt die OpenStreetMap-Kacheln erst nach Klick auf „Kartenbild von OpenStreetMap laden“; vorher geht keine Anfrage (und keine IP-Adresse) an `tile.openstreetmap.org`. Datenschutztexte angepasst (R5-11).
