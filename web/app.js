@@ -569,8 +569,8 @@ async function run(pick) {
     setBusy.set(stepMsg(3, t('Bewerte Viertel')), 3, false, t('Bewerte Viertel'));
     const { areas, pois } = SM.buildData(rows); // dieselben Orte als Punkt und Gebäude, Bahnhofseingänge: nur einmal zählen
     if (areas.length < 2) throw noRetry(t('Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.'));
-    lastData = { areas, pois, geo, q: cityId(city), qOld: normCity(city), at, meta };
-    migrateKeys(lastData);
+    lastData = { areas, pois, geo, q: cityId(city), qOld: normCity(city), at, meta, staleNote };
+    if (!staleNote) migrateKeys(lastData); // älterer Rückfallstand darf gespeicherte Favoriten und Stimmen nicht umschreiben
     cmp = []; lastView = null; shown = 8; renderMap.key = null;
     // Hat sich die Stadt im Feld während der Suche geändert, bleibt der Hinweis „Ergebnisse gehören zur alten Stadt“
     const staleNow = cityId($('city').value) !== lastData.q;
@@ -1047,8 +1047,10 @@ $('wipeAll').onclick = () => {
 $('city').addEventListener('input', () => {
   $('choices').hidden = true; saveForm();
   const stale = lastData && cityId($('city').value) !== lastData.q;
-  $('stale').hidden = !stale;
+  const note = !stale && lastData && lastData.staleNote; // Hinweis zum älteren Stand bleibt, solange die Ergebnisse passen
+  $('stale').hidden = !stale && !note;
   if (stale) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: lastData.geo.name });
+  else if (note) $('stale').textContent = note;
 });
 // Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2
 {

@@ -23,3 +23,8 @@ test('R5-30: älterer Cache bleibt als Rückfall liegen und wird mit Hinweis gez
   assert.match(app, /!cacheGet\(k, CACHE_KEEP\)/);
   assert.match(app, /staleNote/);
 });
+
+test('R5-30: Rückfallstand schreibt Favoriten nicht um, Hinweis bleibt beim Tippen', () => {
+  assert.match(app, /if \(!staleNote\) migrateKeys\(lastData\)/);
+  assert.match(app, /lastData\.staleNote/);
+});
