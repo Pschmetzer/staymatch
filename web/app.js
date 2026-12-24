@@ -220,7 +220,7 @@ function tunePanel(p, n) {
   const w = SM.weightsOf(p);
   const el = document.createElement('div');
   el.className = 'tune';
-  el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Rechts = wichtig, links = stört. „Nie“ schließt Viertel mit viel davon ganz aus.', { name: escapeHtml(p.name) })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><p class="warn" data-warn role="status"></p>
+  el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Rechts = wichtig, links = stört. „Nie“ schließt Viertel mit viel davon ganz aus.', { name: escapeHtml(p.name) })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div><p class="warn" data-warn role="status"></p>
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
     <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>` +
     Object.entries(SM.CATEGORIES).map(([k, c]) => `<div class="trow">
@@ -592,6 +592,8 @@ async function run(pick) {
       $('formBody').classList.add('collapsed'); $('formToggle').classList.add('on'); $('formToggle').setAttribute('aria-expanded', 'false');
       $('status').scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
+    // Fokus auf die Zusammenfassung („8 Viertel …, Platz 1: X“), sonst bleibt er auf dem Suchknopf, der Ergebnisse aber weiter unten stehen (R5-68)
+    if (lastView) $('status').focus({ preventScroll: true });
   } catch (e) {
     restoreMap();
     if (e.name === 'AbortError' || signal.aborted) $('status').textContent = t('Suche abgebrochen. Du kannst es jederzeit nochmal starten.');
@@ -868,7 +870,12 @@ function buildMapBar(ppl) {
     $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot" style="background:${POI_COLORS[k]}"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
     $('poiToggles').onchange = () => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
   }
-  if (mapPending) $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = mapPending.m.includes(x.dataset.poi); });
+  if (mapPending) { buildMapBar.seeded = true; $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = mapPending.m.includes(x.dataset.poi); }); }
+  else if (!buildMapBar.seeded && ppl.length) { // erste Ansicht: Orte der Kategorien zeigen, die der Gruppe wichtig sind (R5-74); danach gilt die Wahl der Person
+    buildMapBar.seeded = true;
+    const want = new Set(ppl.flatMap(p => Object.entries(p.w || {}).filter(([, v]) => v > 0).map(([k]) => k)).filter(k => k !== 'transit' && k !== 'food'));
+    $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = want.has(x.dataset.poi); });
+  }
   mapPending = null;
 }
 $('mapWho').addEventListener('change', () => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois));
