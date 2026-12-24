@@ -6,6 +6,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ### Hinzugefügt (Runden 8 bis 10)
 - Viertel-Finder: neuer Typ „Fotospots“ mit eigener Kategorie (Aussichtspunkte und Kunstwerke im Freien, `tourism=viewpoint` und `tourism=artwork`; Aussichtspunkte zählen weiter auch bei Sightseeing). Die Overpass-Abfrage hat einen Wert mehr (`artwork`, Städte neu vorladen); „Murals“ werden nicht von anderen Kunstwerken getrennt.
+- Viertel-Finder, Viertelkarte: Parks/Gärten und Cafés getrennt gezählt (mit Hinweis, wenn es viele Cafés, aber keinen Park gibt) und die Entfernung zum nächsten Strand in Metern; die Wertung bleibt unverändert.
 - Viertel-Finder: Kultur ist eine eigene Kategorie (Theater, Kinos, Kulturzentren, Musikclubs) und nicht mehr in „Sightseeing“ enthalten. Der Typ „Kultur“ gewichtet sie mit 1 und Sehenswürdigkeiten mit 0,6; die Overpass-Abfrage hat vier Werte mehr (Städte neu vorladen). Alte Wunsch-Links mit acht Reglern gelten weiter.
 - Viertel-Finder: optionaler „Ankerpunkt“ (z. B. Hauptbahnhof oder Flughafen, wird in der gesuchten Stadt gesucht); die Nähe zu ihm zählt zu 20 % in die Wertung, auf der Karte stehen Entfernung, Gehzeit mit Gepäck und ein Balken „Ankunft mit Gepäck“ (geht nicht in die Wertung ein). Ruhe-Balken „Ruhe (geschätzt)“ für Chill-Typen, „Ruhig“ und bei Sortierung nach Ruhe.
 - Viertel-Finder, Karte: Zähler an jedem Orte-Schalter (Orte in den gezeigten Vierteln).
