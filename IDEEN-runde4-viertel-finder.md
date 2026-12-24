@@ -54,9 +54,9 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 942. 🟠 Suchfeld mit „Aktueller Ort“-Knopf (Geolocation) für Reisen in der Nähe. (S)
 943. 🟠 Beliebte Städte als Schnellwahl-Chips unter dem Feld (Barcelona, Lissabon, Rom, Wien …). Starter ohne Tippen. (S)
 944. 🟠 Umkreis-Auswahl als Segment-Knöpfe mit kurzer Wirkung („500 m: alles zu Fuß“) statt `select`. (S)
-945. 🟠 Umkreis „automatisch“: nimmt 2 km in Städten mit U-Bahn, 800 m sonst. (M)
-946. 🟠 Erweiterte Einstellungen einklappen (Umkreis, Fairness, Entfernung zum Zentrum). Das Formular wirkt sonst überladen. (S)
-947. 🟠 Datenschutz-Absatz unter dem Formular (`hint`) ist ein langer Textblock. Auf zwei Zeilen kürzen, Rest hinter „Mehr erfahren“. (S)
+945. ❌ [rejected: Eine „automatische“ Wahl wurde bewusst entfernt (siehe `autoRadius` in `core.js`): Die Heuristik wich von der App und den Stadtseiten ab, und der Umkreis steckt in Teilen-Links und Wertung; ein stiller Wechsel zwischen 800 m und 2 km macht Ergebnisse und Links unvergleichbar. Die Person wählt selbst (`#radius`, „2 km (mit Bahn)“).] [dc-task:2941246593] Umkreis „automatisch“: nimmt 2 km in Städten mit U-Bahn, 800 m sonst. (M)
+946. ✅ (Status: schon auf main; `<details><summary>Weitere Einstellungen</summary>` in `web/app.html` enthält Umkreis, Entfernung zum Zentrum und Fairness, eingeklappt) [dc-task:4197918020] Erweiterte Einstellungen einklappen (Umkreis, Fairness, Entfernung zum Zentrum). Das Formular wirkt sonst überladen. (S)
+947. ✅ (Status: schon auf main; der Datenschutz-Hinweis unter dem Formular ist nur noch ein kurzer Absatz mit Link „Datenschutz“, Details stehen auf `/datenschutz`) [dc-task:1481408616] Datenschutz-Absatz unter dem Formular (`hint`) ist ein langer Textblock. Auf zwei Zeilen kürzen, Rest hinter „Mehr erfahren“. (S)
 948. 🟠 Teilen-Text vor dem Klick (langer Satz im `hint`) ist bei jedem Besuch sichtbar. Erst nach Klick oder in einem Tooltip. (S)
 949. 🟠 Ergebnisse bei Handy: Formular nach der Suche einklappen („Gruppe ändern“), damit die Karten sofort sichtbar sind. (S)
 950. 🟠 Beim Ändern einer Person (Name/Typ) die Rangliste animiert umsortieren, damit man sieht, was sich geändert hat. (M)
@@ -154,9 +154,10 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 
 Die Liste wurde gegen den neueren Code geprüft. **Schon vorher da** (nicht neu gebaut): 915, 916, 917, 968, 977, 980, 981.
 
-**Umgesetzt:** 901–914, 918–921, 923–930, 933–940, 943, 945–949, 951–967, 969–976, 978, 979, 982–984, 992 (Einkaufen), 994 (Sport), 996 (Kinder), 1000 (Mischtyp), 1001, 1004, 1006, 1010. Zusätzlich 910 (`form`, `inputmode`, `enterkeyhint`), 972 (OSM-Link), 973 (Favoriten).
+**Umgesetzt:** 901–914, 918–921, 923–930, 933–940, 943, 946–949, 951–967, 969–976, 978, 979, 982–984, 992 (Einkaufen), 994 (Sport), 996 (Kinder), 1000 (Mischtyp), 1001, 1004, 1006, 1010. Zusätzlich 910 (`form`, `inputmode`, `enterkeyhint`), 972 (OSM-Link), 973 (Favoriten).
 
 **Nicht umgesetzt, mit Grund:**
+- 945 (Umkreis „automatisch“): bewusst abgelehnt, Grund bei der Zeile oben.
 - 922 (Typ als Chips), 931 (ein Datumsfeld), 932 (flexible Daten), 944 (Umkreis als Segmentknöpfe), 950 (animierte Umsortierung): reine Optik, bewusst zurückgestellt.
 - 941, 942: brauchen einen zusätzlichen Dienst bzw. Standort (Content-Security-Policy und `Permissions-Policy` blockieren das heute).
 - 985–991, 993, 995, 997–999: brauchen neue OSM-Felder oder Daten (Öffnungszeiten, Fläche, Barrierefreiheit, Coworking) und eine eigene Prüfung der Datenmenge.
