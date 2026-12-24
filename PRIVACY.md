@@ -20,7 +20,7 @@ Stand: 13.11.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
   - einen der Overpass-Server (`overpass-api.de`, `overpass.kumi.systems`, `overpass.private.coffee`) für die Orte,
   - die OpenStreetMap-Kartenkacheln (`tile.openstreetmap.org`) für die Karte. Die Kacheln werden erst geladen, wenn du in der Karte auf „Kartenbild von OpenStreetMap laden“ klickst; ohne Klick geht dorthin nichts, und die Karte zeigt nur Viertel und Orte.
   Deren Datenschutzhinweise gelten dort.
-- Vorab geladene Städte (`web/data/`, Skript `scripts/prefetch-cities.mjs`, derzeit zehn): Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick.
+- Vorab geladene Städte (`web/data/`, Skript `scripts/prefetch-cities.mjs`, derzeit 18): Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick.
 - Schrift (Inter) und Karten-Bibliothek (Leaflet) werden von der eigenen Seite geladen, nicht von Google oder unpkg.
 - Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Datei).
 - Keine Cookies. `localStorage` wird nur für eigene Funktionen genutzt: Personen, Wünsche, Reise, Design, das zuletzt ausgefüllte Formular (`sm_form`), der Fairness-Regler (`sm_fair`), gespeicherte Gruppen mit den Namen der Personen (`sm_groups`, bis zu 8 Gruppen), gemerkte Viertel je Stadt (`sm_fav`) und der Zwischenspeicher der Stadtdaten (24 Stunden). Gruppennamen und Personennamen sind persönliche Angaben; sie bleiben im Browser und lassen sich über die Browser-Einstellungen (Website-Daten löschen) entfernen. `sessionStorage` hält Stadtdaten bis der Tab schließt, wenn der dauerhafte Speicher voll ist. Beides wird nicht gesendet. Darum ist kein Cookie-Banner nötig.
