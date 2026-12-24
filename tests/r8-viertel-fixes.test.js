@@ -116,3 +116,32 @@ test('breakdown: Summe der Punkte passt zur Wertung', () => {
     assert.ok(Math.abs(Math.max(0, sum) - score) <= 2, `${sum} vs ${score}`);
   }
 });
+
+// R5-55: „stört mich“ (negative Gewichte) zählt nur im engen Umkreis, „will ich“ im ganzen Viertel
+test('R5-55: eine Bar 500 m entfernt stört nicht, eine in 100 m schon; Wünsche zählen weiter im ganzen Umkreis', () => {
+  const SM = require('../web/scoring.js') && globalThis.StayMatch, C = require('../web/core.js');
+  assert.ok(C.RADIUS.disturb < C.RADIUS.area);
+  const dLat = m => m / 111320;
+  const mk = (cat, m) => ({ lat: 41 + dLat(m), lon: 2, cat });
+  const areas = () => [{ name: 'A', lat: 41, lon: 2 }, { name: 'B', lat: 41.05, lon: 2 }];
+  const far = SM.scoreAreas(areas(), [mk('party', 500), mk('chill', 500)], 800)[0];
+  const close = SM.scoreAreas(areas(), [mk('party', 100), mk('chill', 100)], 800)[0];
+  assert.equal(far.nearNorm.party, 0); assert.ok(close.nearNorm.party > 0);
+  assert.ok(far.norm.party > 0, 'im Viertelumkreis zählt die Bar weiter');
+  SM.annotateCentre([far], { lat: 41, lon: 2 }); SM.annotateCentre([close], { lat: 41, lon: 2 });
+  const hate = { party: -1 };
+  assert.equal(SM.personScore(far.norm, hate), 100);
+  assert.ok(SM.personScore(close.norm, hate) < 100);
+  assert.ok(SM.personScore(far.norm, { chill: 1 }) > 0, 'ein Wunsch zählt im ganzen Umkreis');
+});
+
+// R5-57: Preislage mit Städteindex
+test('R5-57: gleiche Lage ist in Paris eher €€€ als in Prag; unbekannte Stadt bleibt neutral', () => {
+  const SM = require('../web/scoring.js') && globalThis.StayMatch, C = require('../web/core.js');
+  assert.ok(C.PRICE_INDEX.paris > C.PRICE_INDEX.prag);
+  const tier = name => { const a = [{ name: 'V', lat: 41, lon: 2, norm: { sights: 0.4 } }]; SM.annotateCentre(a, { lat: 41.003, lon: 2, name }); return a[0].tier; };
+  assert.ok(tier('Paris') > tier('Prag'));
+  assert.equal(tier('Prague'), tier('Prag'));
+  assert.equal(SM.cityPriceIndex({ name: 'Irgendwo' }), 0.5);
+  assert.equal(SM.cityPriceIndex(null), 0.5);
+});

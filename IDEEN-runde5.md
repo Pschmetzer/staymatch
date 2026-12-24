@@ -72,9 +72,9 @@ Dateipfade: `ext/` = `extension/`.
 
 - R5-53 🟠 `scoring.js:123-127`: `max` kommt aus allen Vierteln, auch aus gefilterten und vetoierten. Ein Hotspot drückt alle anderen. Max nach den Filtern bilden.
 - R5-54 🟠 `scoring.js:42-45`: `VETO_LIMIT 0,5` ist relativ zum Stadtmaximum. In ruhigen Städten fällt das „lauteste“ Viertel mit 3 Bars raus. Mindestanzahl dazu.
-- R5-55 🟠 `scoring.js:42,158`: Gleicher 800-m-Radius für „will ich“ und „stört mich“. Für „stört“ ein kleinerer Radius (~150 m).
-- R5-56 🟠 `core.js:12`: `fast_food` zählt wie `restaurant`. Gewicht 0,5 oder getrennte Zählung.
-- R5-57 🟠 `scoring.js:138`: Preislage ohne Stadtfaktor, Prag und Paris haben dieselbe €-Verteilung. Städteindex in `index.json`.
+- [x] R5-55 🟠 `scoring.js:42,158`: Gleicher 800-m-Radius für „will ich“ und „stört mich“. Für „stört“ ein kleinerer Radius (~150 m). [dc-task:2989933385] Erledigt: `RADIUS.disturb` = 200 m (bei 150 m gewann in Madrid das lauteste Viertel für Chill); `scoreAreas` rechnet `nearNorm`, `personScore`, `breakdown` und `weakness` nehmen es für negative Gewichte. Veto und Anzahl-Anzeige bleiben beim Viertelumkreis.
+- [x] R5-56 🟠 `core.js:12`: `fast_food` zählt wie `restaurant`. Gewicht 0,5 oder getrennte Zählung. [dc-task:3546882246] Schon umgesetzt: `splitRows` zählt nur jeden dritten Imbiss (`FAST_FOOD_WEIGHT = 1/3`).
+- [x] R5-57 🟠 `scoring.js:138`: Preislage ohne Stadtfaktor, Prag und Paris haben dieselbe €-Verteilung. Städteindex in `index.json`. [dc-task:0761228239] Erledigt, aber in `shared/core.js` (`PRICE_INDEX`) statt in `index.json`: dort muss jeder Wert ein Dateiname sein (Service Worker, Build, Städtevergleich, Datenprüfung); `annotateCentre` verschiebt die €-Stufen um (Index − 0,5) · 0,3.
 - R5-58 🟠 `scoring.js:146`: `isSecretTip` nutzt `best` aus allen Vierteln, `medCentre` nur aus `okAreas`. Gleiche Basis nehmen.
 - R5-59 🟠 `scoring.js:219-228`: „Ohne Person X“ erst ab 3 Personen. Bei 2 Personen wäre es am aufschlussreichsten.
 - R5-60 🟠 `scoring.js:184`: Mehrfach gerundet (Einzelwerte, `avg`, Endwert). Nur die Ausgabe runden.
