@@ -63,9 +63,9 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 
 ## C. Ergebnisse und Erklärung 🟠
 
-951. 🟠 Zahl „82“ ohne Skala. „82 / 100“ und ein Wort („sehr gut“, „gut“, „geht so“). (S)
-952. 🟠 Ein-Satz-Fazit pro Viertel, automatisch erzeugt: „Gut für alle, nur Tom (58) vermisst Sehenswürdigkeiten.“ (S)
-953. 🟠 Plätze, die fast gleichauf liegen, kennzeichnen: „Platz 1 und 2 trennt 1 Punkt“. Verhindert falsche Genauigkeit. (S)
+951. ✅ (Status: bereits auf main; `verdict()` und „/100 · Wort“ in `cardHtml`, `web/scoring.js`) [dc-task:2817377537] Zahl „82“ ohne Skala. „82 / 100“ und ein Wort („sehr gut“, „gut“, „geht so“). (S)
+952. ✅ (Status: bereits auf main; `summary()` in `web/scoring.js`) [dc-task:2187241274] Ein-Satz-Fazit pro Viertel, automatisch erzeugt: „Gut für alle, nur Tom (58) vermisst Sehenswürdigkeiten.“ (S)
+953. ✅ (Status: bereits auf main; Hinweis „≈ Fast gleichauf mit Platz {n}“ in `cardHtml`, `web/scoring.js`) [dc-task:3005921477] Plätze, die fast gleichauf liegen, kennzeichnen: „Platz 1 und 2 trennt 1 Punkt“. Verhindert falsche Genauigkeit. (S)
 954. 🟠 Kleine Auszeichnungen: „Bester Kompromiss“, „Beste Wahl für die Party-Fraktion“, „Ruhigste Nacht“, „Kürzester Weg zur Bahn“. (M)
 955. 🟠 Alle Personen mit Wert unter 60 erklären, nicht nur die schwächste (`app.js:359` nimmt nur eine). (S)
 956. 🟠 Chips anklicken: Aufschlüsselung „Lena 82 = Bars 40 + Cafés 20 …“. (M)
