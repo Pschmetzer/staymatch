@@ -67,7 +67,7 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
     nwr["amenity"~"^(bar|pub|nightclub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue)$"](${b});
     nwr["leisure"~"^(park|garden|spa|fitness_centre|sports_centre|playground)$"](${b});
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork)$"](${b});
-    node["historic"="monument"](${b});
+    nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
     nwr["natural"="beach"](${b});
     node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});
     node["public_transport"="station"](${b});

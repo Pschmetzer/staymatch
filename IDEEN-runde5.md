@@ -54,9 +54,9 @@ Dateipfade: `ext/` = `extension/`.
 - R5-37 🔴 `web/scoring.js:173`: Alle Regler auf 0 ergeben überall 100 und „Passt gut zu dir“. Hinweis „Nichts gewählt“.
 - R5-38 🔴 `web/scoring.js:271-278`: `parseGroup`-Typwörter sind nicht am Wortanfang verankert. „Jessen“ wird Foodie, „Stadler“ Sightseeing. Bindestrich-Namen werden zerlegt („Hans-Peter“).
 - R5-39 🔴 `web/app.js:71`: `new Date('YYYY-MM-DD')` ist UTC, `format` rechnet lokal. Westlich von UTC steht der Wochentag einen Tag zu früh. `timeZone:'UTC'`.
-- R5-40 🔴 `web/app.js:80`: Liegt die neue Anreise nach der Abreise, geht die Aufenthaltsdauer verloren (Abreise = +1 Tag). Dauer erhalten.
-- R5-41 🔴 `web/core.js:13`: ÖPNV zählt nur `railway=station|subway_entrance` und `public_transport=station`. `railway=tram_stop` fehlt. In Wien, Prag, Amsterdam und Budapest ist der ÖPNV-Wert deshalb zu niedrig.
-- R5-42 🔴 `web/core.js:51`: `historic` nur als Node, Burgen, Kirchen und Denkmäler als Fläche fehlen. `nwr` und `castle/memorial/ruins`.
+- [x] R5-40 🔴 `web/app.js:80`: Liegt die neue Anreise nach der Abreise, geht die Aufenthaltsdauer verloren (Abreise = +1 Tag). Dauer erhalten. [dc-task:1535146503] Schon umgesetzt: `syncMin` setzt Abreise = Anreise + bisherige Dauer.
+- [x] R5-41 🔴 `web/core.js:13`: ÖPNV zählt nur `railway=station|subway_entrance` und `public_transport=station`. `railway=tram_stop` fehlt. In Wien, Prag, Amsterdam und Budapest ist der ÖPNV-Wert deshalb zu niedrig. [dc-task:0238240811] Schon umgesetzt: `tram_stop` steht in den ÖPNV-Tags (vorab geladene Städte: R6-330).
+- [x] R5-42 🔴 `web/core.js:51`: `historic` nur als Node, Burgen, Kirchen und Denkmäler als Fläche fehlen. `nwr` und `castle/memorial/ruins`. [dc-task:3004420768] Erledigt: `historic` als `nwr`, Werte monument|castle|memorial|ruins.
 - R5-43 🔴 `web/app.js:161,497`: `kids` und `babys` werden nur nach unten begrenzt (99 oder 1,5 gehen an Airbnb). `scoring.js:289-296`: ab 17 Erwachsenen ungültige URL.
 - R5-44 🔴 `web/app.js:764`: `saveTrip` übergibt nur `name/type`, nicht `type2`, `custom`, `veto`. Plugin und Web-App bewerten dieselbe Person dann verschieden.
 - R5-45 🔴 `web/app.js:393`: Jeder `TypeError` wird zu „Keine Verbindung zum Kartendienst“. Eine CSP-Blockade (neuer Overpass-Host) sieht aus wie ein Netzfehler.
