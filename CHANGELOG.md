@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ## [Unveröffentlicht] - 2026-11-14
 
 ### Hinzugefügt (Runden 8 bis 10)
+- Viertel-Finder: optionaler „Ankerpunkt“ (z. B. Hauptbahnhof oder Flughafen, wird in der gesuchten Stadt gesucht); die Nähe zu ihm zählt zu 20 % in die Wertung, auf der Karte stehen Entfernung, Gehzeit mit Gepäck und ein Balken „Ankunft mit Gepäck“ (geht nicht in die Wertung ein). Ruhe-Balken „Ruhe (geschätzt)“ für Chill-Typen, „Ruhig“ und bei Sortierung nach Ruhe.
 - Viertel-Finder, Karte: Zähler an jedem Orte-Schalter (Orte in den gezeigten Vierteln).
 - Viertel-Finder: Auszeichnung „Ruhigste Nacht“ für das Viertel mit dem besten Lärmproxy, nur wenn es dort wirklich wenig Nachtleben gibt.
 - Viertel-Finder: Kurzbeschreibung je Reisetyp unter dem Auswahlfeld und ein Gewichte-Fenster („Gewichte“, −10 bis +10 je Kategorie, dieselben Werte wie die Regler); der Chrome-Plugin-Tipp erscheint nicht mehr in der Wartezeit, sondern erst nach den Ergebnissen.
