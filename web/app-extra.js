@@ -378,4 +378,17 @@
     const u = new SpeechSynthesisUtterance(v.ranked.slice(0, 3).map((a, i) => t('Platz {n}: {name}, {total} von 100, {verdict}. {summary}', { n: i + 1, name: a.name, total: a.group.total, verdict: SM.verdict(a.group.total), summary: SM.summary(a, v.ppl) })).join(' '));
     u.voice = voice; u.lang = voice.lang; ss.speak(u); msg(t('Lese vor … Nochmal klicken beendet.'));
   }
+  // Umkreis als Knöpfe: der verborgene `#radius` bleibt der Wert (Speicher, Link, Wertung), die Knöpfe zeigen ihn nur
+  const RINFO = { 500: t('Alles zu Fuß: nur kurze Wege.'), 800: t('Standard: Alltägliches in zehn Minuten zu Fuß.'), 1200: t('Etwas mehr Auswahl, rund 15 Minuten zu Fuß.'), 2000: t('Mit Bahn oder Rad: viel Auswahl, aber weiter weg.') };
+  window.syncRadiusSeg = () => {
+    const v = $('radius').value;
+    $('radiusSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    $('radiusInfo').textContent = RINFO[v] || '';
+  };
+  $('radiusSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b || $('radius').value === b.dataset.v) return;
+    $('radius').value = b.dataset.v; $('radius').dispatchEvent(new Event('change'));
+  });
+  $('radius').addEventListener('change', window.syncRadiusSeg);
+  window.syncRadiusSeg();
 })();
