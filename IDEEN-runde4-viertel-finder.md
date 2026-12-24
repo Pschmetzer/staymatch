@@ -131,7 +131,7 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 1007. 📦 Fehlertexte an einer Stelle sammeln und mit Fehlerklasse (Netz, Server, Leer) trennen, statt Regex auf `e.message`. (S)
 1008. 📦 Kleine Telemetrie ohne Personenbezug (nur lokal, anzeigbar): Wie lange dauerte die Suche? Hilft, den Server-Wechsel zu beurteilen. (S)
 1009. 📦 Ladeanzeige mit Fortschritt je Schritt („Stadt gefunden → Daten laden → Viertel bewerten“) als Schrittanzeige statt einer Textzeile. (S)
-1010. 📦 `aria-busy` auf `#results` während der Suche. ♿ (S)
+1010. ✅ (Status: schon auf main, `setBusy` setzt `aria-busy` auf `#results`, Startwert `false` in `app.html`) [dc-task:3655933182] `aria-busy` auf `#results` während der Suche. ♿ (S)
 
 ---
 
@@ -157,8 +157,8 @@ Die Liste wurde gegen den neueren Code geprüft. **Schon vorher da** (nicht neu 
 **Umgesetzt:** 901–914, 918–921, 923–930, 933–940, 943, 946–949, 951–967, 969–976, 978, 979, 982–984, 992 (Einkaufen), 994 (Sport), 996 (Kinder), 1000 (Mischtyp), 1001, 1004, 1006, 1010. Zusätzlich 910 (`form`, `inputmode`, `enterkeyhint`), 972 (OSM-Link), 973 (Favoriten).
 
 **Nicht umgesetzt, mit Grund:**
-- 945 (Umkreis „automatisch“): bewusst abgelehnt, Grund bei der Zeile oben.
-- 922 (Typ als Chips), 931 (ein Datumsfeld), 932 (flexible Daten), 950 (animierte Umsortierung): reine Optik, bewusst zurückgestellt.
+- 945 (Umkreis „automatisch“): [rejected: bewusst abgelehnt, Grund bei der Zeile oben] [dc-task:4144059371]
+- 922 (Typ als Chips), 931 (ein Datumsfeld): [rejected: reine Optik, bewusst zurückgestellt; 931 Grund bei der Zeile oben]. 932 (flexible Daten) und 950 (animierte Umsortierung) sind inzwischen umgesetzt (Status PR, siehe Zeilen oben). [dc-task:3633775921]
 - 941, 942: brauchen einen zusätzlichen Dienst bzw. Standort (Content-Security-Policy und `Permissions-Policy` blockieren das heute).
 - 985–991, 993, 995, 997, 998: brauchen neue OSM-Felder oder Daten (Öffnungszeiten, Fläche, Barrierefreiheit, Coworking) und eine eigene Prüfung der Datenmenge.
 - 1002: `web/data/index.json` bleibt leer. Vorladen belastet die freiwilligen Overpass-Server (10 Städte, je 30 s Pause) und sollte bewusst von Hand laufen: `node scripts/prefetch-cities.mjs`. Hinweis: Die Abfrage hat jetzt eine Spalte mehr (`shop`).
