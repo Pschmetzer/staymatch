@@ -35,3 +35,8 @@ test('R5-74: Kartenfilter starten mit den Kategorien der Gruppe, Karte klebt nur
   assert.match(read('app.js'), /buildMapBar\.seeded/);
   assert.match(read('app.html'), /@media \(min-width:901px\) and \(min-height:820px\) \{ #mapSection \{ position:sticky/);
 });
+
+test('R5-74: geteilte Kartenfilter gelten als vorbelegt, der Sprunglink landet nicht unter der Sticky-Karte', () => {
+  assert.match(read('app.js'), /if \(mapPending\) \{ buildMapBar\.seeded = true;/);
+  assert.match(read('app.html'), /#results \{ scroll-margin-top:600px; \}/);
+});

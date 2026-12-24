@@ -870,7 +870,7 @@ function buildMapBar(ppl) {
     $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot" style="background:${POI_COLORS[k]}"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
     $('poiToggles').onchange = () => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
   }
-  if (mapPending) $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = mapPending.m.includes(x.dataset.poi); });
+  if (mapPending) { buildMapBar.seeded = true; $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = mapPending.m.includes(x.dataset.poi); }); }
   else if (!buildMapBar.seeded && ppl.length) { // erste Ansicht: Orte der Kategorien zeigen, die der Gruppe wichtig sind (R5-74); danach gilt die Wahl der Person
     buildMapBar.seeded = true;
     const want = new Set(ppl.flatMap(p => Object.entries(p.w || {}).filter(([, v]) => v > 0).map(([k]) => k)).filter(k => k !== 'transit' && k !== 'food'));
