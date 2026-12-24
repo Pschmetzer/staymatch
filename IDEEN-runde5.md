@@ -12,9 +12,9 @@ Dateipfade: `ext/` = `extension/`.
 
 ## A. Sicherheit und Datenschutz 🔒
 
-- R5-1 🔒 `web/app.js:674,680,685,699`: `bindTooltip` bekommt OSM-Namen als HTML-String. Ein Name wie `<img onerror=…>` läuft, weil die CSP `unsafe-inline` erlaubt. Namen escapen oder als DOM-Text setzen.
-- R5-2 🔒 `ext/popup.js:13`: `safeUrl` mit `[a-z.]+` lässt `https://www.airbnb.evil.com/rooms/1` zu. Gegen `AIRBNB_DOMAINS` aus `core.js` prüfen.
-- R5-3 🔒 `ext/popup.js:38,91-92`: Importierte `image`-URLs werden ungeprüft als `<img src>` gesetzt (Tracking-Pixel per Importdatei). Nur Airbnb-CDN zulassen, Typen und Längen prüfen.
+- [x] R5-1 🔒 `web/app.js:674,680,685,699`: `bindTooltip` bekommt OSM-Namen als HTML-String. Ein Name wie `<img onerror=…>` läuft, weil die CSP `unsafe-inline` erlaubt. Namen escapen oder als DOM-Text setzen. [dc-task:2248470722] Erledigt: alle bindTooltip-Aufrufe in web/app.js nutzen escapeHtml.
+- [x] R5-2 🔒 `ext/popup.js:13`: `safeUrl` mit `[a-z.]+` lässt `https://www.airbnb.evil.com/rooms/1` zu. Gegen `AIRBNB_DOMAINS` aus `core.js` prüfen. [dc-task:2096332776] Erledigt: extension/popup.js prüft den Host exakt gegen AIRBNB_DOMAINS.
+- [x] R5-3 🔒 `ext/popup.js:38,91-92`: Importierte `image`-URLs werden ungeprüft als `<img src>` gesetzt (Tracking-Pixel per Importdatei). Nur Airbnb-CDN zulassen, Typen und Längen prüfen. [dc-task:0954671910] Erledigt: isCdnImage (nur muscache.com) in import.js und popup.js.
 - R5-4 ✅ (schon umgesetzt: `esc` in `extension/popup.js` setzt `'` vor `=+-@` und Tab/CR, BOM ist da) 🔒 `ext/popup.js:81-85`: CSV-Export ohne Schutz vor Formeln. Titel und Notizen, die mit `=`, `+`, `-`, `@` beginnen, bekommen ein `'` davor. UTF-8-BOM für Umlaute.
 - R5-5 ✅ (schon umgesetzt über „Text ändern“: Popup-Text und `PRIVACY.md` nennen die Bilder vom Airbnb-CDN, ohne Referrer; Importe nur Airbnb-Bild-Adressen) 🔒 `ext/popup.js:38`: Das Popup lädt Bilder vom Airbnb-CDN. Das widerspricht `PRIVACY.md` („keine eigenen Anfragen an Airbnb“) und dem Popup-Text. Miniaturen beim Besuch lokal ablegen, oder Text ändern.
 - R5-6 ✅ (schon umgesetzt: `clean()` in `extension/bridge.js` mit Positivliste, Längen und Zahlenbereichen) 🔒 `ext/bridge.js:6-7`: Die Bridge kopiert `sm_trip` komplett, auch Namen der Mitreisenden, ohne Schema- oder Größenprüfung. Felder whitelisten, Längen begrenzen, Zahlen prüfen.
