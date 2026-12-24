@@ -367,11 +367,17 @@
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
   // Deep-Link in die Airbnb-Suche (Kartenbereich rund ums Viertel)
-  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, radius = RADIUS.area }) {
+  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, radius = RADIUS.area, flexMonth, flexNights }) {
     const dLat = radius / 111320, dLon = radius / (111320 * Math.cos(lat * Math.PI / 180));
     const q = new URLSearchParams();
-    if (checkin) q.set('checkin', checkin);
-    if (checkout) q.set('checkout', checkout);
+    const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+    if (MONTHS.includes(flexMonth)) { // „irgendwann im Monat“: statt fester Daten flexible Reisedaten
+      q.set('date_picker_type', 'flexible_dates'); q.append('flexible_trip_dates[]', flexMonth);
+      q.append('flexible_trip_lengths[]', flexNights >= 20 ? 'one_month' : flexNights >= 5 ? 'one_week' : 'weekend_trip');
+    } else {
+      if (checkin) q.set('checkin', checkin);
+      if (checkout) q.set('checkout', checkout);
+    }
     const cap = (v, max) => Math.max(0, Math.min(max, Math.floor(+v) || 0));
     const ad = cap(adults, 16), ch = Math.min(cap(children, 15), 16 - ad); // Airbnb: höchstens 16 Gäste (Erwachsene + Kinder), Babys ≤ 5
     if (ad) q.set('adults', ad);

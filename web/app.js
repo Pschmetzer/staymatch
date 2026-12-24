@@ -88,7 +88,7 @@ const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value 
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
 function formState() {
   return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: +$('budget').value || 0, bm: $('budgetMode').value,
-    r: $('radius').value, mc: $('maxcenter').value, ...guests(), bd: $('beds').checked, mh: $('mapWrap').hidden };
+    r: $('radius').value, mc: $('maxcenter').value, ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: $('mapWrap').hidden };
 }
 const saveForm = () => store.set('sm_form', formState());
 let bmPrev = $('budgetMode').value; // Einheit, aus der „Pro Nacht / Gesamt“ umgerechnet wird; applyForm hält sie synchron
@@ -103,8 +103,16 @@ function applyForm(f, { dates = true } = {}) {
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
   $('beds').checked = !!f.bd;
+  if (typeof f.fx === 'string' && [...$('flexMonth').options].some(o => o.value === f.fx)) { $('flexMonth').value = f.fx; $('flexOn').checked = true; setFlex(); }
   if (typeof f.mh === 'boolean') setMapHidden(f.mh); // „Karte ausblenden“ merken
 }
+// „Flexible Daten“: Monatsliste ab heute, der Wert ist der englische Monatsname für Airbnb
+const FLEX = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const monthName = new Intl.DateTimeFormat(window.StayMatchI18n.locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
+(function () { const n = new Date(); for (let k = 0; k < 12; k++) { const d = new Date(Date.UTC(n.getFullYear(), n.getMonth() + k, 1)); const o = document.createElement('option'); o.value = FLEX[d.getUTCMonth()]; o.textContent = monthName.format(d); $('flexMonth').appendChild(o); } })();
+function setFlex() { $('flexMonth').hidden = !$('flexOn').checked; }
+$('flexOn').addEventListener('change', () => { setFlex(); refreshLinks(); });
+$('flexMonth').addEventListener('change', refreshLinks);
 applyForm(store.get('sm_form', null));
 
 const LANG = document.documentElement.lang || 'de'; // Sprache der Seite für Ortsnamen (Nominatim) und Airbnb
@@ -112,7 +120,8 @@ const LOC = window.StayMatchI18n.locale(); // Zahlen und Datum: 'de' bzw. 'en-GB
 const wd = new Intl.DateTimeFormat(LOC, { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }); // new Date('YYYY-MM-DD') ist UTC
 function updateDates(msg) {
   const a = new Date($('checkin').value), b = new Date($('checkout').value);
-  $('dateInfo').className = 'hint' + (msg ? ' warn' : '');
+  $('dateInfo').className = 'hint' + (msg ? ' err' : '');
+  $('checkout').setAttribute('aria-invalid', msg && /Abreise|check-out/i.test(msg) ? 'true' : 'false');
   $('dateInfo').textContent = msg || (isNaN(a) || isNaN(b) ? '' : `${wd.format(a)} → ${wd.format(b)}`);
 }
 let stayN = 1; // zuletzt gültige Aufenthaltsdauer: bleibt erhalten, wenn die Anreise verschoben wird
@@ -659,7 +668,7 @@ function renderWhatIf(byTotal, ppl) {
 
 function airbnbFor(a) {
   const { ppl, geo, r } = lastView, b = budgetNums();
-  return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, adults: ppl.length,
+  return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
     children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? Math.max(1, Math.ceil(ppl.length / 2)) : 0, priceMaxNight: b.perNight, radius: r });
 }
 function renderResults() {
