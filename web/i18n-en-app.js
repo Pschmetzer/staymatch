@@ -107,6 +107,7 @@
     'Ankerpunkt: {name}': 'Anchor point: {name}',
     'Ankerpunkt nicht gefunden – ohne ihn gerechnet.': 'Anchor point not found – calculated without it.',
     'Vorab-Daten nicht lesbar, lade live.': 'Pre-loaded data unreadable, loading live.',
+    'Die Server sind gerade nicht erreichbar. Wir zeigen gespeicherte Daten vom {date}.': 'The servers are not reachable right now. Showing saved data from {date}.',
     'noch ca.': 'about',
     'gleich': 'soon',
     'dauert länger als sonst': 'taking longer than usual',
