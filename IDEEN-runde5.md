@@ -27,9 +27,9 @@ Dateipfade: `ext/` = `extension/`.
 - R5-13 🔒 `web/app.html`: Es gibt keinen Knopf „Alle lokalen Daten löschen“ (das Plugin hat einen). Im localStorage stehen Namen Dritter (`sm_people`, `sm_groups`, `sm_trip`).
 - R5-14 🔒 `web/app.js:713-717`: Teilen-Link enthält Klarnamen. Option „nur Initialen“.
 - R5-15 🔒 `sm_trip` läuft nie ab. Nach dem Abreisedatum löschen.
-- R5-16 🔒 Automatische Löschfrist für den Plugin-Verlauf (z. B. 6 oder 12 Monate nach `lastSeen`, 👍 ausgenommen).
-- R5-17 🔒 `ext/popup.js:80`: JSON-Export enthält Notizen und die Reise samt Namen. Export-Dialog „ohne Namen/ohne Notizen“.
-- R5-18 🔒 `/.well-known/security.txt` fehlt trotz `SECURITY.md`.
+- R5-16 ✅ (Status: PR, Option „Verlauf automatisch löschen“ nach 6/12 Monaten, Standard aus, `extension/retention.js`) [dc-task:1143779555] 🔒 Automatische Löschfrist für den Plugin-Verlauf (z. B. 6 oder 12 Monate nach `lastSeen`, 👍 ausgenommen).
+- R5-17 ✅ (schon umgesetzt: `exportJson` im Popup und in den Optionen nimmt Notizen, Namen und Reise nur auf Wunsch mit, `sanitizeListings`/`sanitizeTrip`) [dc-task:0940559974] 🔒 `ext/popup.js:80`: JSON-Export enthält Notizen und die Reise samt Namen. Export-Dialog „ohne Namen/ohne Notizen“.
+- R5-18 ✅ (schon umgesetzt: `web/.well-known/security.txt`, Header in `web/vercel.json`) [dc-task:2103778111] 🔒 `/.well-known/security.txt` fehlt trotz `SECURITY.md`.
 - R5-19 🔒 `ext/manifest.json`: `exclude_matches` für `/book/*`, `/account-settings/*`, `/hosting/*`, `/messaging/*`. Alle 8 Skripte laufen heute auf jeder Airbnb-Seite.
 - R5-20 🔒 `PRIVACY.md:29`: offenes „TODO Nutzer“ (E-Mail, verantwortliche Stelle). Der Store verlangt eine Kontaktadresse.
 - R5-21 🔒 Die ZIP-Datei trägt keine Prüfsumme auf der Seite. SHA-256 neben dem Download und im Build mitschreiben, dazu Provenance-Attestierung im Release.

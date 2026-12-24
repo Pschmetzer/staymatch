@@ -22,6 +22,8 @@ const setSetting = patch => (q = q.then(async () => {
 }));
 
 chrome.storage.local.get('settings').then(r => { $('badge').checked = r.settings?.badge !== false; $('remind').checked = r.settings?.remind === true; $('side').value = r.settings?.panelSide === 'left' ? 'left' : 'right'; });
+chrome.storage.local.get('settings').then(r => { $('retention').value = String(window.StayMatchRetention.months(r.settings?.retentionMonths)); });
+$('retention').onchange = async e => { const m = window.StayMatchRetention.months(e.target.value); await setSetting({ retentionMonths: m || undefined }); $('wipeOut').textContent = t('opts.saved'); };
 $('side').onchange = async e => { await setSetting({ panelSide: e.target.value === 'left' ? 'left' : undefined, panelPos: undefined }); $('panelInfo').textContent = t('opts.saved'); };
 $('resetPos').onclick = async () => { await setSetting({ panelPos: undefined, panelSide: undefined }); $('side').value = 'right'; $('panelInfo').textContent = t('opts.posReset'); };
 

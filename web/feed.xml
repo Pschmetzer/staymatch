@@ -16,6 +16,7 @@
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Geändert&lt;/h3&gt;
 &lt;ul&gt;
+&lt;li&gt;Plugin: Optionen → „Verlauf automatisch löschen nach: nie / 6 / 12 Monaten“ (ab dem letzten Besuch, Standard „nie“; 👍-Unterkünfte und gebuchte bleiben). Der Hintergrunddienst räumt beim Start auf. &lt;code&gt;PRIVACY.md&lt;/code&gt; angepasst (R5-16).&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Die Karte lädt die OpenStreetMap-Kacheln erst nach Klick auf „Kartenbild von OpenStreetMap laden“; vorher geht keine Anfrage (und keine IP-Adresse) an &lt;code&gt;tile.openstreetmap.org&lt;/code&gt;. Datenschutztexte angepasst (R5-11).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Hinzugefügt (Runden 8 bis 10)&lt;/h3&gt;
