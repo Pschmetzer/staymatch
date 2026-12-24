@@ -140,6 +140,11 @@
       }
       const f = SM.familySpots(a, v.pois, v.r);
       if (kidsWanted && f.pairs) { const fam = f.pairs === 1 ? t('{n} Spielplatz mit Café daneben', { n: f.pairs }) : t('{n} Spielplätze mit Café daneben', { n: f.pairs }); rows.push(`<div>🛝 ${fam}</div>`); }
+      const cs = SM.chillSplit(a, v.pois, v.r);
+      const csT = t('{p} Parks und Gärten, {c} Cafés (getrennt gezählt)', { p: cs.parks, c: cs.cafes }), csHint = cs.cafesOnly ? ' · ' + t('Viele Cafés, aber kein Park im Umkreis') : '';
+      if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);
+      const bd = SM.beachDistance(a, v.pois);
+      if (bd != null) { const bdT = t('Strand {m} m (Luftlinie)', { m: bd }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
       if (f.market) { const mk = t('Markt {d} m{name}, Öffnungstage bitte vor Ort prüfen', { d: f.market.d, name: f.market.name ? ` (${esc(f.market.name)})` : '' }); rows.push(`<div class="muted">🧺 ${mk}</div>`); }
       if (i === 0 && sens && sens.startsWith(a.name)) rows.push(`<div>🎚️ ${esc(sens)}</div>`); // nur wenn Platz 1 der Karte auch Platz 1 der Wertung ist (andere Sortierung)
       const cf = cfOf(a, v); rows.push(`<div class="muted">${cf.level === 'low' ? '⚠️' : '📊'} ${esc(cf.text)}</div>`);
