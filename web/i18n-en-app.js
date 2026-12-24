@@ -10,6 +10,7 @@
     'ÖPNV': 'Transit',
     'Einkaufen': 'Shopping',
     'Sport': 'Sport',
+    'Kultur': 'Culture',
     'Kinder': 'Kids’ places',
     '🎉 Party': '🎉 Party',
     '🌿 Chill': '🌿 Chill',
