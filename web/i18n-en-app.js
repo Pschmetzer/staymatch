@@ -135,6 +135,7 @@
     'Keiner davon, Suchbegriff ändern': 'None of these, change search term',
     // Ergebnisse
     'Mindestens eine Person nötig. Füge links jemanden hinzu.': 'At least one person is needed. Add someone on the left.',
+    'Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.': 'OpenStreetMap has little data for many areas here (thin data): the scores are uncertain.',
     'Für {cats} hat OpenStreetMap hier kaum Daten; das zählt beim Ausblenden nicht mit.': 'OpenStreetMap has hardly any data on {cats} here, so this is ignored when hiding neighbourhoods.',
     '{n} Viertel ausgeschlossen ({list}).': 'Excluded neighbourhoods: {n} ({list}).',
     '{name}: nie {label}': '{name}: never {label}',

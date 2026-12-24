@@ -49,6 +49,7 @@
     'So setzt sich der Wert zusammen: {parts}': 'How the score is made up: {parts}',
     'vermisst hier: {label} (nur {count} im Umkreis)': 'misses here: {label} (only {count} nearby)',
     'stört: viel {label} ({count} im Umkreis)': 'bothered by: a lot of {label} ({count} nearby)',
+    'Daten dünn': 'Thin data',
     'Wenig Daten in OpenStreetMap für dieses Viertel ({n} Orte im Umkreis). Die Wertung ist hier unsicher.': 'Little data in OpenStreetMap for this area ({n} places nearby). The score is uncertain here.',
     'Geheimtipp': 'Hidden gem',
     '{n} Platz besser als vorher': '{n} place higher than before',
