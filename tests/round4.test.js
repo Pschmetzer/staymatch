@@ -8,7 +8,7 @@ test('cleanWeights: begrenzt, rundet, ergänzt fehlende Kategorien, verwirft Mü
   assert.equal(SM.cleanWeights(null), null);
   assert.equal(SM.cleanWeights('x'), null);
   const w = SM.cleanWeights({ party: 5, chill: -9, sights: 'abc', food: 0.34, evil: 1 });
-  assert.deepEqual(w, { party: 1, chill: -1, sights: 0, food: 0.3, transit: 0, shop: 0, sport: 0, kids: 0, arts: 0 });
+  assert.deepEqual(w, { party: 1, chill: -1, sights: 0, food: 0.3, transit: 0, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0 });
   assert.ok(!('evil' in w));
 });
 
