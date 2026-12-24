@@ -25,6 +25,7 @@
     'Bester Kompromiss': 'Best compromise',
     'Beste Wahl für {type}': 'Best pick for {type}',
     'Kürzester Weg zur Bahn': 'Shortest walk to a station',
+    'Ruhigste Nacht': 'Quietest night',
     'wichtig {pos}; stört {neg}': 'important: {pos}; bothers: {neg}',
     'wichtig {pos}': 'important: {pos}',
     'Die kostenlosen OpenStreetMap-Server sind gerade überlastet (Fehler 429/504). Das passiert zu Stoßzeiten. Meist klappt es nach 1–2 Minuten.': 'The free OpenStreetMap servers are overloaded right now (error 429/504). This happens at peak times. It usually works again after 1–2 minutes.',

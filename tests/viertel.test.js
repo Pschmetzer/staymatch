@@ -125,6 +125,11 @@ test('R5-32..38: Auszeichnungen, Gewichte, parseGroup', () => {
   assert.ok(aw[1].includes('Beste Wahl für dich') && !aw[0].includes('Beste Wahl für dich'), 'eine Person: kein „Kompromiss“ (R7)');
   assert.ok(!aw.flat().includes('Kürzester Weg zur Bahn'), '900 m ist kein kurzer Weg');
   assert.ok(SM.awards([mk(60, 250)], [{ name: 'A', type: 'party' }])[0].includes('Kürzester Weg zur Bahn'));
+  const q = (total, party, centerDist) => ({ group: { total, scores: [total] }, nearest: { transit: 900 }, norm: { party }, centerDist });
+  const aq = SM.awards([q(80, 0.9, 500), q(60, 0.05, 4000), q(50, 0.1, 4000)], [{ name: 'A', type: 'chill' }]);
+  assert.ok(aq[1].includes('Ruhigste Nacht') && !aq[0].includes('Ruhigste Nacht') && !aq[2].includes('Ruhigste Nacht'), 'ruhigstes Viertel bekommt die Auszeichnung');
+  assert.ok(!SM.awards([q(80, 0.05, 4000)], [{ name: 'A', type: 'chill' }]).flat().includes('Ruhigste Nacht'), 'ein einzelnes Viertel ist nicht das ruhigste');
+  assert.ok(!SM.awards([q(80, 0.6, 500), q(60, 0.5, 600)], [{ name: 'A', type: 'chill' }]).flat().includes('Ruhigste Nacht'), 'ohne wirklich ruhiges Viertel keine Auszeichnung');
   assert.deepEqual(SM.weightsOf({ type: 'party', custom: {} }), SM.PRESETS.party.w);
   assert.deepEqual(SM.weightsOf({ type: 'party', custom: [] }), SM.PRESETS.party.w);
   const zero = { name: 'Z', w: Object.fromEntries(Object.keys(SM.CATEGORIES).map(k => [k, 0])) };
