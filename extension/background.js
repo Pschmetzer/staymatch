@@ -1,6 +1,6 @@
 // StayMatch – kleiner Service Worker: (1) Zahl am Toolbar-Symbol, (2) Erinnerung vor Ablauf der kostenlosen Stornierung (Opt-in).
 // Lokal, keine Anfragen. Benachrichtigungen nur mit der optionalen Berechtigung „notifications“, die du in den Optionen erteilst.
-importScripts('i18n.js', 'strings.js', 'badge.js', 'reminders.js');
+importScripts('i18n.js', 'strings.js', 'badge.js', 'reminders.js', 'retention.js');
 const I18n = self.StayMatchI18n;
 async function refresh() {
   try {
@@ -10,6 +10,14 @@ async function refresh() {
     await chrome.action.setBadgeText({ text: b.text });
     await chrome.action.setBadgeBackgroundColor({ color: '#e0475b' });
     await chrome.action.setTitle({ title: b.title });
+  } catch {}
+}
+// R5-16: Verlauf nach der gewählten Frist löschen (nur wenn in den Optionen eingeschaltet)
+async function pruneHistory() {
+  try {
+    const all = await chrome.storage.local.get(null);
+    const keys = self.StayMatchRetention.expiredKeys(all, all.settings?.retentionMonths);
+    if (keys.length) await chrome.storage.local.remove(keys);
   } catch {}
 }
 // Wecker abgleichen: nur für gebuchte Unterkünfte mit kostenloser Stornierung, nur wenn die Erinnerung eingeschaltet ist
@@ -73,6 +81,6 @@ chrome.storage.onChanged.addListener(ch => {
   if (ch.lastSearch || ch.settings) refresh();
   if (ch.settings || Object.keys(ch).some(k => k.startsWith('l:'))) syncAlarms();
 });
-chrome.runtime.onStartup.addListener(() => { refresh(); syncAlarms(); });
-chrome.runtime.onInstalled.addListener(() => { refresh(); syncAlarms(); });
-refresh(); syncAlarms();
+chrome.runtime.onStartup.addListener(() => { pruneHistory(); refresh(); syncAlarms(); });
+chrome.runtime.onInstalled.addListener(() => { pruneHistory(); refresh(); syncAlarms(); });
+pruneHistory(); refresh(); syncAlarms();

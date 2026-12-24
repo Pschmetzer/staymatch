@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ## [Unveröffentlicht] - 2026-11-14
 
 ### Geändert
+- Plugin: Optionen → „Verlauf automatisch löschen nach: nie / 6 / 12 Monaten“ (ab dem letzten Besuch, Standard „nie“; 👍-Unterkünfte und gebuchte bleiben). Der Hintergrunddienst räumt beim Start auf. `PRIVACY.md` angepasst (R5-16).
 - Viertel-Finder: Die Karte lädt die OpenStreetMap-Kacheln erst nach Klick auf „Kartenbild von OpenStreetMap laden“; vorher geht keine Anfrage (und keine IP-Adresse) an `tile.openstreetmap.org`. Datenschutztexte angepasst (R5-11).
 
 ### Hinzugefügt (Runden 8 bis 10)

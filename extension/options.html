@@ -26,13 +26,16 @@ button:focus-visible,input:focus-visible{outline:2px solid #e0475b;outline-offse
 <section id="exp"><h2 data-i18n="opts.exp.h">Sichern und löschen</h2>
 <p><button id="exportFull" data-i18n="opts.exportFull">Alles sichern (JSON)</button> <button id="exportClean" data-i18n="opts.exportClean">Bereinigt exportieren (zum Teilen)</button></p>
 <p><label><span data-i18n="opts.wipeLabel">Löschen:</span> <select id="wipeKind"><option value="verlauf" data-i18n="opts.wipe.verlauf">Verlauf (Unterkünfte, Likes, Notizen, Statistik)</option><option value="zwischenspeicher" data-i18n="opts.wipe.zwischenspeicher">Zwischenspeicher (letzte Suche, Sammlung)</option><option value="reise" data-i18n="opts.wipe.reise">Reise</option><option value="alles" data-i18n="opts.wipe.alles">Alles (Einstellungen bleiben)</option></select></label> <button id="wipe" data-i18n="opts.wipeBtn">Löschen…</button></p>
-<div id="wipeOut" role="status" aria-live="polite" class="muted"></div></section>
+<div id="wipeOut" role="status" aria-live="polite" class="muted"></div>
+<p><label><span data-i18n="opts.retention">Verlauf automatisch löschen nach:</span> <select id="retention"><option value="0" data-i18n="opts.retention.off">nie</option><option value="6" data-i18n="opts.retention.6">6 Monaten</option><option value="12" data-i18n="opts.retention.12">12 Monaten</option></select></label></p>
+<p class="muted" data-i18n="opts.retention.note">Gerechnet ab dem letzten Besuch einer Unterkunft. 👍-Unterkünfte und gebuchte bleiben immer erhalten.</p></section>
 <section id="langSec"><h2 data-i18n="opts.lang.h">Sprache</h2>
 <select id="lang" aria-label="Sprache" data-i18n-attr="aria-label:opts.lang.aria"><option value="auto" data-i18n="opts.lang.auto">Automatisch (Airbnb-Seite bzw. Browser)</option><option value="de">Deutsch</option><option value="en">English</option></select></section>
 <script src="core.js"></script>
 <script src="i18n.js"></script>
 <script src="strings.js"></script>
 <script src="reminders.js"></script>
+<script src="retention.js"></script>
 <script src="import.js"></script>
 <script src="options.js"></script>
 </body></html>
