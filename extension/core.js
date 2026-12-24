@@ -7,7 +7,7 @@
   const CATEGORIES = {
     party: { label: 'Party', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'nightclub'], ['amenity', 'biergarten']] },
     chill: { label: 'Chillen', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
-    sights: { label: 'Sightseeing', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['tourism', 'gallery']] },
+    sights: { label: 'Sightseeing', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
     food: { label: 'Essen', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
     transit: { label: 'ÖPNV', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
     shop: { label: 'Einkaufen', tags: [['shop', 'mall'], ['shop', 'department_store'], ['amenity', 'marketplace']] },
@@ -56,7 +56,7 @@
 
   const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
   // OSM-Schlüssel der Abfrage in fester Reihenfolge, mit Elementtyp. Die Werte kommen aus CATEGORIES.
-  const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'node'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr']];
+  const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'nwr'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr']];
   const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wikidata'];
