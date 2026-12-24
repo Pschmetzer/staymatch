@@ -857,12 +857,21 @@ $('mapToggle').onclick = () => {
   if (!hide && map) setTimeout(() => { map.invalidateSize(); renderMap.key = null; if (lastView) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }, 0);
 };
 
+// R5-11: Kacheln (IP an OSM) erst nach Klick; gilt bis zum Neuladen, wird nicht gespeichert.
+let tilesOn = false, tileLayer = null;
+function syncTileAsk() {
+  $('tileAsk').hidden = tilesOn;
+  if (!tilesOn || !map || tileLayer) return;
+  tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })
+    .on('tileerror', () => { $('tileMsg').hidden = false; }).on('tileload', () => { $('tileMsg').hidden = true; }).addTo(map);
+}
+$('tileLoad').onclick = () => { tilesOn = true; syncTileAsk(); };
+
 function ensureMap() {
   if (!window.L || map) return !!map;
   map = L.map('map', { scrollWheelZoom: false }); // Mausrad scrollt die Seite; nach Klick in die Karte zoomt es
   map.on('click', () => map.scrollWheelZoom.enable()); map.on('mouseout', () => map.scrollWheelZoom.disable());
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })
-    .on('tileerror', () => { $('tileMsg').hidden = false; }).on('tileload', () => { $('tileMsg').hidden = true; }).addTo(map);
+  syncTileAsk();
   // Knopf: Ausschnitt der besten Viertel wiederherstellen
   const Fit = L.Control.extend({ onAdd: () => { const b = L.DomUtil.create('button', 'mapfit'); b.type = 'button'; b.textContent = '⤢'; b.title = b.ariaLabel = t('Ausschnitt zurücksetzen');
     L.DomEvent.disableClickPropagation(b); b.onclick = () => { renderMap.key = null; if (lastView) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }; return b; } });

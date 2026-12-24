@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Geändert
+- Viertel-Finder: Die Karte lädt die OpenStreetMap-Kacheln erst nach Klick auf „Kartenbild von OpenStreetMap laden“; vorher geht keine Anfrage (und keine IP-Adresse) an `tile.openstreetmap.org`. Datenschutztexte angepasst (R5-11).
+
 ### Hinzugefügt (Runden 8 bis 10)
 - Viertel-Finder: Bei großen Städten (ab 200 000 Viertel × Orte) rechnet ein Web Worker (`score-worker.js`) die Wertung der Viertel, die Seite bleibt beim Tippen bedienbar; ohne Worker oder bei einem Fehler rechnet sie wie bisher im Hauptthread. Neuer Test gleicht die Overpass-Abfrage mit `CATEGORIES` ab.
 - Viertel-Finder: neuer Typ „Fotospots“ mit eigener Kategorie (Aussichtspunkte und Kunstwerke im Freien, `tourism=viewpoint` und `tourism=artwork`; Aussichtspunkte zählen weiter auch bei Sightseeing). Die Overpass-Abfrage hat einen Wert mehr (`artwork`, Städte neu vorladen); „Murals“ werden nicht von anderen Kunstwerken getrennt.

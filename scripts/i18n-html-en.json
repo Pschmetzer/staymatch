@@ -113,6 +113,8 @@
   "Karte ausblenden": "Hide map",
   "Karte überspringen, weiter zur Liste": "Skip the map, go to the list",
   "Kartenbild nicht verfügbar. Die Liste unten gilt trotzdem.": "Map image unavailable. The list below still applies.",
+  "Kartenbild von OpenStreetMap laden": "Load map image from OpenStreetMap",
+  "Dabei wird deine IP-Adresse an die OpenStreetMap-Stiftung übertragen. Ohne Kartenbild zeigt die Karte nur Viertel und Orte.": "This sends your IP address to the OpenStreetMap Foundation. Without the map image, the map shows only neighbourhoods and places.",
   "Nummern = beste Viertel, kleine Punkte = weitere bewertete Viertel (grün gut, rot schwach). Gestrichelt: ausgewertete Fläche.": "Numbers = best neighbourhoods, small dots = other rated neighbourhoods (green good, red weak). Dashed: area analysed.",
   "Sortieren": "Sort",
   "Nur Favoriten (<span id=\"favCount\">0</span>)": "Favourites only (<span id=\"favCount\">0</span>)",

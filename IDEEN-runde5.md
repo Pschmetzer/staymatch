@@ -21,9 +21,9 @@ Dateipfade: `ext/` = `extension/`.
 - R5-7 🔒 `ext/manifest.json`: kein `incognito`-Eintrag. Im Inkognito-Fenster entsteht trotzdem ein Besuchsverlauf. Dort nichts speichern.
 - R5-8 🔒 `web/vercel.json:12`: `script-src 'unsafe-inline'` wegen zwei Inline-Skripten in `app.html`. Auslagern, dann streichen. Dazu `upgrade-insecure-requests`, `frame-src 'none'`, `worker-src`, `manifest-src`, `Cross-Origin-Opener-Policy`.
 - R5-9 🔒 `web/datenschutz.html`, `PRIVACY.md`: „Vorab geladene Städte: noch nicht aktiv“ stimmt nicht mehr, `web/data/` hat 10 Städte. Für diese Städte entfallen Nominatim und Overpass.
-- R5-10 🔒 `web/app.html`: Footer der App ohne Datenschutz- und Impressum-Link, obwohl die App Dienste Dritter anfragt. Der Datenschutz-Link zeigt auf `PRIVACY.md` bei GitHub statt auf `/datenschutz`.
-- R5-11 🔒 `web/app.js:630`: OSM-Kacheln laden bei der ersten Suche, die IP geht an die OSM-Stiftung. Karte erst nach Klick laden.
-- R5-12 🔒 `PRIVACY.md`: Es fehlen `lastSearch` (volle Such-URL), `quick`, `filters`, `settings`, `min:*` in der Liste der gespeicherten Felder. Die Pool-Frist „bis 2 Stunden“ stimmt nicht, `at` wird bei jedem Merge erneuert (`ext/pool.js:27,38`).
+- R5-10 ✅ (schon umgesetzt: Footer von `web/app.html` und `web/en/app.html` führt Impressum und Datenschutz auf `/impressum` und `/datenschutz`) 🔒 `web/app.html`: Footer der App ohne Datenschutz- und Impressum-Link, obwohl die App Dienste Dritter anfragt. Der Datenschutz-Link zeigt auf `PRIVACY.md` bei GitHub statt auf `/datenschutz`.
+- R5-11 ✅ (Status: PR, Karte lädt Kacheln erst nach Klick auf „Kartenbild von OpenStreetMap laden“) 🔒 `web/app.js:630`: OSM-Kacheln laden bei der ersten Suche, die IP geht an die OSM-Stiftung. Karte erst nach Klick laden.
+- R5-12 ✅ (schon umgesetzt: `PRIVACY.md` nennt `lastSearch`, `filters`, `quick`, `settings`, `min:*`, und die Pool-Frist beginnt bei jeder neu gesammelten Seite von vorn) 🔒 `PRIVACY.md`: Es fehlen `lastSearch` (volle Such-URL), `quick`, `filters`, `settings`, `min:*` in der Liste der gespeicherten Felder. Die Pool-Frist „bis 2 Stunden“ stimmt nicht, `at` wird bei jedem Merge erneuert (`ext/pool.js:27,38`).
 - R5-13 🔒 `web/app.html`: Es gibt keinen Knopf „Alle lokalen Daten löschen“ (das Plugin hat einen). Im localStorage stehen Namen Dritter (`sm_people`, `sm_groups`, `sm_trip`).
 - R5-14 🔒 `web/app.js:713-717`: Teilen-Link enthält Klarnamen. Option „nur Initialen“.
 - R5-15 🔒 `sm_trip` läuft nie ab. Nach dem Abreisedatum löschen.
