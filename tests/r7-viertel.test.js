@@ -77,7 +77,7 @@ const area = (name, total, extra = {}) => ({ name, lat: 41.4, lon: 2.16, group: 
 test('awards und summary mit genau einer Person: kein „Kompromiss“, Ansprache mit „dir“', () => {
   const ppl = withW([{ name: 'Du', type: 'sights' }]);
   const aw = SM.awards([area('A', 80), area('B', 70)], ppl);
-  assert.deepEqual(aw[0], ['Beste Wahl für dich']);
+  assert.equal(aw[0][0], 'Beste Wahl für dich');
   assert.ok(!aw.flat().some(t => /Kompromiss/.test(t)));
   const a = area('A', 80); a.counts = {}; a.norm = { sights: 1 };
   assert.match(SM.summary(a, ppl), /dir/);

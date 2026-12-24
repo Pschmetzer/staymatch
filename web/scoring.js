@@ -306,6 +306,10 @@
     let ti = -1, tv = Infinity;
     ranked.forEach((a, i) => { const d = a.nearest && a.nearest.transit; if (d != null && d < tv) { tv = d; ti = i; } });
     if (ti >= 0 && tv <= 300 && out[ti].length < 2) out[ti].push(t('Kürzester Weg zur Bahn'));
+    // „Ruhigste Nacht“: nur bei mehreren Vierteln und nur, wenn es dort wirklich wenig Nachtleben gibt (Lärmproxy, keine Messung)
+    let qi = -1, qv = -1;
+    if (ranked.length > 1) ranked.forEach((a, i) => { if (!a.norm || a.centerDist == null) return; const q = quietScore(a); if (q > qv && a.norm.party <= 0.15) { qv = q; qi = i; } });
+    if (qi >= 0 && qv >= 75 && out[qi].length < 2) out[qi].push(t('Ruhigste Nacht'));
     return out;
   }
 
