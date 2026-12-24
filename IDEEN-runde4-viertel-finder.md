@@ -91,18 +91,18 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 
 974. ✅ (Status: schon auf main, web/app.html: Kachel-Filter im Dunkelmodus) [dc-task:1854508040] 🎨 Im dunklen Modus bleibt die Karte hell und blendet. Kacheln per CSS-Filter (`invert` + `hue-rotate`) abdunkeln. (S)
 975. ✅ (Status: schon auf main, `renderMap` in `web/app.js`: weitere bewertete Viertel als Punkte, nach Wert grün bis rot, bis 150) [dc-task:1664172581] 🟠 Die Kreise zeigen nur die Top 8. Alle gewerteten Viertel zeigen, eingefärbt nach Gruppenwert (Heatmap-Gefühl). (M)
-976. 🟠 Nummerierte Marker statt Dauer-Tooltips: Bei drei Dauer-Tooltips (`permanent: i < 3`) überlappen sich Namen in dichten Gebieten. (S)
-977. 🟠 Hover auf Karte hebt die Karte in der Liste hervor und umgekehrt (Karte ↔ Liste, ohne Nr. 96 doppelt: dort nur Scrollen). (S)
-978. 🟠 Beim Laden schon die Stadtkarte zeigen (Geocoding ist nach 2 s fertig, Overpass braucht bis zu 60 s). Wartezeit wirkt kürzer. (S)
+976. ✅ (Status: schon auf main; `renderMap` in `web/app.js`: nummerierte `numpin`-Marker, Name nur als Tooltip beim Überfahren, keine Dauer-Tooltips) [dc-task:1486786685] 🟠 Nummerierte Marker statt Dauer-Tooltips: Bei drei Dauer-Tooltips (`permanent: i < 3`) überlappen sich Namen in dichten Gebieten. (S)
+977. ✅ (Status: schon auf main; Kreis-Hover setzt `.hl` auf die Karte (`mark`), Hover und Fokus auf einer Karte hebt den Kreis hervor (`hi`, `web/app.js`)) [dc-task:1703407403] 🟠 Hover auf Karte hebt die Karte in der Liste hervor und umgekehrt (Karte ↔ Liste, ohne Nr. 96 doppelt: dort nur Scrollen). (S)
+978. ✅ (Status: schon auf main; `previewMap` in `web/app.js` zeigt die Stadt gleich nach dem Geocoding, vor Overpass) [dc-task:1051901771] 🟠 Beim Laden schon die Stadtkarte zeigen (Geocoding ist nach 2 s fertig, Overpass braucht bis zu 60 s). Wartezeit wirkt kürzer. (S)
 979. ✅ (Status: schon auf main, `drawBBox` in `web/app.js` zeichnet den gestrichelten Rahmen, die Legende sagt „Gestrichelt: ausgewertete Fläche“) [dc-task:2331991020] 🟠 Ausschnitt der ausgewerteten Fläche als Rahmen zeichnen („Nur dieser Bereich wurde bewertet“). Zu Nr. 670. (S)
 980. ✅ (Status: Schalter schon auf main, `poiToggles` in `web/app.js`; Zähler je Schalter in diesem PR) [dc-task:0312907483] 🟠 Schalter „Bars / Parks / Sehenswürdigkeiten / Bahn anzeigen“ (Nr. 100) mit Zähler. (S)
 981. ✅ (Status: schon auf main, `web/app.html`: `role="region"` und `aria-label` mit Hinweis auf die Liste; Pins `keyboard: false`, die Liste mit Fokussprung ist der Tastaturweg) [dc-task:1328549596] ♿ Karte hat kein `aria-label`/`role` und ist per Tastatur nicht nutzbar. Hinweis „Liste unten enthält dieselben Infos“. (S)
-982. 🟠 Zoom-Standard auf die Top 3 statt auf alle 8, wenn Streuung groß ist. (S)
-983. 🟠 Kartenkreise zeichnen den Airbnb-Suchausschnitt (Rechteck) mit, damit klar ist, was der Link zeigt. (S)
+982. ✅ (Status: schon auf main, `renderMap` in `web/app.js`: bei Streuung über 12 km passt `fitBounds` auf die Top 3) [dc-task:3269460112] 🟠 Zoom-Standard auf die Top 3 statt auf alle 8, wenn Streuung groß ist. (S)
+983. ✅ (Status: schon auf main, `renderMap` in `web/app.js`: gestricheltes Rechteck „Airbnb-Suchausschnitt für Platz 1“ aus dem Wertungsradius) [dc-task:3561232159] 🟠 Kartenkreise zeichnen den Airbnb-Suchausschnitt (Rechteck) mit, damit klar ist, was der Link zeigt. (S)
 
 ## E. Wertungslogik 🟢
 
-984. 🟢 Zentrumsentfernung als Filter („maximal 3 km vom Zentrum“) für Gruppen, die nicht weit raus wollen. (S)
+984. ✅ (Status: schon auf main, Auswahl `#maxcenter` „Entfernung zum Zentrum“ in `web/app.html`, wirkt über `SM.eligibleAreas`) [dc-task:2448524449] 🟢 Zentrumsentfernung als Filter („maximal 3 km vom Zentrum“) für Gruppen, die nicht weit raus wollen. (S)
 985. ✅ (Status: PR; Feld „Ankerpunkt“ in den Einstellungen, `annotateAnchor`, zählt zu 20 % in die Wertung) [dc-task:1614330888] 🟢 Zentrum/Bahnhof frei wählbar als Ankerpunkt: Entfernung dorthin wird Teil der Wertung. (M)
 986. ✅ (Status: PR; Balken „Ankunft mit Gepäck“ und Gehzeit zum Ankerpunkt auf der Karte, `arrivalScore`, nicht in der Gesamtwertung) [dc-task:2970022114] 🟢 Wertung „Ankunftstag“: Entfernung zum Bahnhof oder Flughafen mit Gepäck, als eigener Mini-Wert. (M)
 987. ✅ (Status: PR; Balken „Ruhe (geschätzt)“ für Chill-Typen, „Ruhig“ und Sortierung nach Ruhe) [dc-task:0674116277] 🟢 Ruhe-Wert pro Viertel (Nr. 60 ist der Gedanke, aber dort nur Abzug). Hier: eigener Balken, den Chill-Typen sehen. (M)
