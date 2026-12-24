@@ -118,20 +118,20 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 997. [rejected: braucht neue OSM-Spalten (`wheelchair`, `highway=elevator`, `amenity=bench`) in der Overpass-Abfrage und in allen vorgeladenen Städten; Bänke sind sehr viele Treffer und vergrößern die Antwort stark, braucht eine eigene Prüfung der Datenmenge, siehe Hinweis bei 985–991] [dc-task:0361043574] 🟢 Typ „Barrierefrei“ (Aufzüge, ebene Wege, Bänke). (M)
 998. [rejected: `diet:vegan` ist ein Zusatz-Tag an Restaurants und braucht eine neue Spalte in `FIELDS`; das ändert das Format aller vorgeladenen Städte (Zeilen mit alter Spaltenzahl würden verworfen), eigene Prüfung nötig, siehe Hinweis bei 985–991] [dc-task:0141018854] 🟢 Typ „Vegan/vegetarisch“ (`diet:vegan`). (S)
 999. ✅ (Status: PR; eigene Kategorie `photo`: Aussichtspunkte und `tourism=artwork`, Typ „Fotospots“; Murals nicht von anderen Kunstwerken getrennt, das bräuchte `artwork_type`) [dc-task:1461739543] 🟢 Typ „Fotospots“ (`tourism=viewpoint`, Murals). (S)
-1000. 🟢 Kombinationen („Party + Foodie“) als Mischtyp, ohne zusätzliche Person. (M)
+1000. ✅ (Status: bereits auf main; zweiter Typ je Person `type2`, „halb {typ}“ in `web/app.js`, Mittelwert in `weightsOf`, getestet in `tests/viertel.test.js`) [dc-task:3812075415] 🟢 Kombinationen („Party + Foodie“) als Mischtyp, ohne zusätzliche Person. (M)
 
 ## F. Technik und Qualität 📦
 
-1001. 📦 Funktionen `weakness`, `pickDiverse`, `categoriesOf` im Test (`tests/core.test.js`): Heute deckt der Test vor allem Plugin-Logik ab. Dazu einige Grenzfälle: 0 Personen, nur negative Gewichte, Viertel ohne Orte. (S)
+1001. ✅ (Status: PR; `tests/r16-grenzfaelle.test.js`) [dc-task:0861638890] 📦 Funktionen `weakness`, `pickDiverse`, `categoriesOf` im Test (`tests/core.test.js`): Heute deckt der Test vor allem Plugin-Logik ab. Dazu einige Grenzfälle: 0 Personen, nur negative Gewichte, Viertel ohne Orte. (S)
 1002. ✅ 📦 (Status: PR; index.json ist gefüllt, `check:data` schlägt bei weniger als 10 Städten fehl) [dc-task:3531836373] `index.json` war `{}` (`web/data/index.json`): Die Vorab-Daten laufen nicht, jede Stadt dauert bis zu 1 Minute. Die 30 häufigsten Reiseziele vorab laden und im Deploy prüfen, dass `index.json` nicht leer ist. (S)
-1003. 📦 `app.js` ist eine Datei mit 323 Zeilen. In `geo.js` (Geocoding + Overpass), `ui.js`, `share.js` teilen, damit Tests ohne Browser möglich sind. (M)
+1003. 📦 [rejected: `app.js` hat inzwischen über 1000 Zeilen und ist DOM-Code mit gemeinsamem Zustand; Geocoding, Overpass und Wertung liegen schon testbar in `web/scoring.js`/`shared/core.js`, ein offener PR (#128) ändert `app.js` gerade, und die Notiz weiter unten sagt, dass eine andere Arbeit die Aufteilung macht. Eine Teilung braucht eine eigene Entscheidung] [dc-task:0199105691] `app.js` ist eine Datei mit 323 Zeilen. In `geo.js` (Geocoding + Overpass), `ui.js`, `share.js` teilen, damit Tests ohne Browser möglich sind. (M)
 1004. ✅ 📦 (Status: PR; `overpassQuery` erzeugt die Abfrage schon aus `CATEGORIES` (auf main), neu: `tests/viertel-worker-abfrage.test.js` gleicht Tags und Spalten ab) [dc-task:1629582615] Overpass-Abfrage aus `CATEGORIES` erzeugen (Nr. 540), dabei einen Test, der Abfrage und Kategorien abgleicht. (S)
 1005. ✅ 📦 (Status: PR; `web/score-worker.js`, nur ab 200 000 Viertel×Orte und mit Rückfall in den Hauptthread) [dc-task:2825482562] `compute()` in einen Web Worker verlegen: Bei Großstädten (14 000 Orte × 250 Viertel) bleibt die Seite sonst beim Tippen kurz hängen. (M)
 1006. ✅ 📦 (Status: bereits auf main; `scoreAreas` in `web/scoring.js` nutzt ein Raster mit Zellen von 1,2 · `r`) [dc-task:0844322026] Räumliches Raster statt jedes-mit-jedem in `scoreAreas`: Faktor 20 schneller (Nr. 146 benennt das Problem, hier die Lösung mit Zellen von `r`). (M)
 1007. 📦 Fehlertexte an einer Stelle sammeln und mit Fehlerklasse (Netz, Server, Leer) trennen, statt Regex auf `e.message`. (S)
 1008. 📦 Kleine Telemetrie ohne Personenbezug (nur lokal, anzeigbar): Wie lange dauerte die Suche? Hilft, den Server-Wechsel zu beurteilen. (S)
 1009. 📦 Ladeanzeige mit Fortschritt je Schritt („Stadt gefunden → Daten laden → Viertel bewerten“) als Schrittanzeige statt einer Textzeile. (S)
-1010. 📦 `aria-busy` auf `#results` während der Suche. ♿ (S)
+1010. ✅ (Status: schon auf main, `setBusy` setzt `aria-busy` auf `#results`, Startwert `false` in `app.html`) [dc-task:3655933182] `aria-busy` auf `#results` während der Suche. ♿ (S)
 
 ---
 
@@ -157,8 +157,8 @@ Die Liste wurde gegen den neueren Code geprüft. **Schon vorher da** (nicht neu 
 **Umgesetzt:** 901–914, 918–921, 923–930, 933–940, 943, 946–949, 951–967, 969–976, 978, 979, 982–984, 992 (Einkaufen), 994 (Sport), 996 (Kinder), 1000 (Mischtyp), 1001, 1004, 1006, 1010. Zusätzlich 910 (`form`, `inputmode`, `enterkeyhint`), 972 (OSM-Link), 973 (Favoriten).
 
 **Nicht umgesetzt, mit Grund:**
-- 945 (Umkreis „automatisch“): bewusst abgelehnt, Grund bei der Zeile oben.
-- 922 (Typ als Chips), 931 (ein Datumsfeld), 932 (flexible Daten), 950 (animierte Umsortierung): reine Optik, bewusst zurückgestellt.
+- 945 (Umkreis „automatisch“): [rejected: bewusst abgelehnt, Grund bei der Zeile oben] [dc-task:4144059371]
+- 922 (Typ als Chips), 931 (ein Datumsfeld): [rejected: reine Optik, bewusst zurückgestellt; 931 Grund bei der Zeile oben]. 932 (flexible Daten) und 950 (animierte Umsortierung) sind inzwischen umgesetzt (Status PR, siehe Zeilen oben). [dc-task:3633775921]
 - 941, 942: brauchen einen zusätzlichen Dienst bzw. Standort (Content-Security-Policy und `Permissions-Policy` blockieren das heute).
 - 985–991, 993, 995, 997, 998: brauchen neue OSM-Felder oder Daten (Öffnungszeiten, Fläche, Barrierefreiheit, Coworking) und eine eigene Prüfung der Datenmenge.
 - 1002: `web/data/index.json` bleibt leer. Vorladen belastet die freiwilligen Overpass-Server (10 Städte, je 30 s Pause) und sollte bewusst von Hand laufen: `node scripts/prefetch-cities.mjs`. Hinweis: Die Abfrage hat jetzt eine Spalte mehr (`shop`).
