@@ -16,6 +16,7 @@
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Geändert&lt;/h3&gt;
 &lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Knopf „Alle lokalen Daten löschen“ (löscht alles unter &lt;code&gt;sm_&lt;/code&gt;, mit Rückfrage; R5-13). Teilen-Link mit Option „Nur Initialen teilen“ (A. B. statt Klarname, ohne Stimmen; R5-14). Die für das Plugin gespeicherte Reise (&lt;code&gt;sm_trip&lt;/code&gt;) wird nach dem Abreisetag gelöscht (R5-15).&lt;/li&gt;
 &lt;li&gt;Plugin: Optionen → „Verlauf automatisch löschen nach: nie / 6 / 12 Monaten“ (ab dem letzten Besuch, Standard „nie“; 👍-Unterkünfte und gebuchte bleiben). Der Hintergrunddienst räumt beim Start auf. &lt;code&gt;PRIVACY.md&lt;/code&gt; angepasst (R5-16).&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Die Karte lädt die OpenStreetMap-Kacheln erst nach Klick auf „Kartenbild von OpenStreetMap laden“; vorher geht keine Anfrage (und keine IP-Adresse) an &lt;code&gt;tile.openstreetmap.org&lt;/code&gt;. Datenschutztexte angepasst (R5-11).&lt;/li&gt;
 &lt;/ul&gt;
