@@ -42,6 +42,7 @@
     'Stationen': 'Stations',
     'Einkaufen': 'Shopping',
     'Sport': 'Sport',
+    'Kultur': 'Culture',
     'Kinderorte': 'Kids’ places',
     'Zufriedenheit je Person. Anklicken zeigt die Zusammensetzung.': 'Satisfaction per person. Click to see the breakdown.',
     'So setzt sich der Wert zusammen: {parts}': 'How the score is made up: {parts}',
