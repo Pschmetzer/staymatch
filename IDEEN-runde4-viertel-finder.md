@@ -128,9 +128,9 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 1004. ✅ 📦 (Status: PR; `overpassQuery` erzeugt die Abfrage schon aus `CATEGORIES` (auf main), neu: `tests/viertel-worker-abfrage.test.js` gleicht Tags und Spalten ab) [dc-task:1629582615] Overpass-Abfrage aus `CATEGORIES` erzeugen (Nr. 540), dabei einen Test, der Abfrage und Kategorien abgleicht. (S)
 1005. ✅ 📦 (Status: PR; `web/score-worker.js`, nur ab 200 000 Viertel×Orte und mit Rückfall in den Hauptthread) [dc-task:2825482562] `compute()` in einen Web Worker verlegen: Bei Großstädten (14 000 Orte × 250 Viertel) bleibt die Seite sonst beim Tippen kurz hängen. (M)
 1006. ✅ 📦 (Status: bereits auf main; `scoreAreas` in `web/scoring.js` nutzt ein Raster mit Zellen von 1,2 · `r`) [dc-task:0844322026] Räumliches Raster statt jedes-mit-jedem in `scoreAreas`: Faktor 20 schneller (Nr. 146 benennt das Problem, hier die Lösung mit Zellen von `r`). (M)
-1007. 📦 Fehlertexte an einer Stelle sammeln und mit Fehlerklasse (Netz, Server, Leer) trennen, statt Regex auf `e.message`. (S)
-1008. 📦 Kleine Telemetrie ohne Personenbezug (nur lokal, anzeigbar): Wie lange dauerte die Suche? Hilft, den Server-Wechsel zu beurteilen. (S)
-1009. 📦 Ladeanzeige mit Fortschritt je Schritt („Stadt gefunden → Daten laden → Viertel bewerten“) als Schrittanzeige statt einer Textzeile. (S)
+1007. ✅ 📦 (Status: PR; `SM.failure`/`SM.errorKind` in `web/scoring.js`, Anzeige über `errorText` in `web/app.js`, getestet in `tests/r16-grenzfaelle.test.js`) [dc-task:3743469170] Fehlertexte an einer Stelle sammeln und mit Fehlerklasse (Netz, Server, Leer) trennen, statt Regex auf `e.message`. (S)
+1008. 📦 [rejected: bewusst nicht gewollt, die Umsetzungsnotiz unten sagt „keine Telemetrie“; auch lokal gespeicherte Messwerte sind ein Schritt in diese Richtung und brauchen eine eigene Entscheidung] [dc-task:1139826128] Kleine Telemetrie ohne Personenbezug (nur lokal, anzeigbar): Wie lange dauerte die Suche? Hilft, den Server-Wechsel zu beurteilen. (S)
+1009. ✅ 📦 (Status: bereits auf main; Schrittliste `#ldSteps` „Stadt finden → Orte laden → Viertel bewerten“ mit Ring, `setBusy` in `web/app.js`) [dc-task:0143327872] Ladeanzeige mit Fortschritt je Schritt („Stadt gefunden → Daten laden → Viertel bewerten“) als Schrittanzeige statt einer Textzeile. (S)
 1010. ✅ (Status: schon auf main, `setBusy` setzt `aria-busy` auf `#results`, Startwert `false` in `app.html`) [dc-task:3655933182] `aria-busy` auf `#results` während der Suche. ♿ (S)
 
 ---
@@ -164,7 +164,7 @@ Die Liste wurde gegen den neueren Code geprüft. **Schon vorher da** (nicht neu 
 - 1002: `web/data/index.json` bleibt leer. Vorladen belastet die freiwilligen Overpass-Server (10 Städte, je 30 s Pause) und sollte bewusst von Hand laufen: `node scripts/prefetch-cities.mjs`. Hinweis: Die Abfrage hat jetzt eine Spalte mehr (`shop`).
 - 1003 (app.js teilen): In einer anderen Arbeit wird `app.js` gerade in `app-*.js` aufgeteilt. Das hier nicht doppelt tun.
 - 1005 (Web Worker): Das Raster in `scoreAreas` (1006) bringt den größten Teil des Gewinns.
-- 1007, 1008, 1009: nicht nötig bzw. nicht gewollt (keine Telemetrie).
+- 1008: nicht gewollt (keine Telemetrie). 1007 ist umgesetzt (Status PR), 1009 war schon auf main.
 
 **Noch nicht auf der echten Seite geprüft 🔍:** Airbnb-Parameter `children`, `infants`, `min_bedrooms` (933, 934); echte Overpass-Antwort für eine Großstadt mit der neuen Abfrage (nur ein kleiner Ort wurde live getestet, Spielplätze und Fitnessstudios vergrößern die Antwort). Alle Browser-Prüfungen liefen mit künstlichen Daten.
 

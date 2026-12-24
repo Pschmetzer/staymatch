@@ -63,3 +63,18 @@ test('Viertel ohne Orte: scoreAreas zählt überall 0, personScore bleibt im Ber
   assert.equal(s, 0);
   assert.deepEqual(SM.scoreAreas([], []), []);
 });
+
+// Fehlerklassen statt Regex auf e.message (dc-task:3743469170)
+test('overpassFetch: Netzfehler heißt network, Serverantwort server', async () => {
+  const net = SM.overpassFetch([1, 2, 3, 4], null, null, { f: async () => { throw new TypeError('Failed to fetch'); }, stagger: 1 });
+  await assert.rejects(net, e => SM.errorKind(e) === 'network');
+  const busy = SM.overpassFetch([1, 2, 3, 4], null, null, { f: async () => ({ ok: false, status: 429, text: async () => '' }), stagger: 1 });
+  await assert.rejects(busy, e => SM.errorKind(e) === 'server' && /überlastet/.test(e.message));
+});
+
+test('errorKind: Klasse kommt vom Werfer, Abbruch ist abort, Rest ist server', () => {
+  assert.equal(SM.errorKind(SM.failure('empty', 'x')), 'empty');
+  assert.equal(SM.errorKind(new DOMException('a', 'AbortError')), 'abort');
+  assert.equal(SM.errorKind(new Error('Failed to fetch')), 'server'); // kein Raten am Text
+  assert.equal(SM.errorKind(null), 'server');
+});
