@@ -57,9 +57,9 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 945. ❌ [rejected: Eine „automatische“ Wahl wurde bewusst entfernt (siehe `autoRadius` in `core.js`): Die Heuristik wich von der App und den Stadtseiten ab, und der Umkreis steckt in Teilen-Links und Wertung; ein stiller Wechsel zwischen 800 m und 2 km macht Ergebnisse und Links unvergleichbar. Die Person wählt selbst (`#radius`, „2 km (mit Bahn)“).] [dc-task:2941246593] Umkreis „automatisch“: nimmt 2 km in Städten mit U-Bahn, 800 m sonst. (M)
 946. ✅ (Status: schon auf main; `<details><summary>Weitere Einstellungen</summary>` in `web/app.html` enthält Umkreis, Entfernung zum Zentrum und Fairness, eingeklappt) [dc-task:4197918020] Erweiterte Einstellungen einklappen (Umkreis, Fairness, Entfernung zum Zentrum). Das Formular wirkt sonst überladen. (S)
 947. ✅ (Status: schon auf main; der Datenschutz-Hinweis unter dem Formular ist nur noch ein kurzer Absatz mit Link „Datenschutz“, Details stehen auf `/datenschutz`) [dc-task:1481408616] Datenschutz-Absatz unter dem Formular (`hint`) ist ein langer Textblock. Auf zwei Zeilen kürzen, Rest hinter „Mehr erfahren“. (S)
-948. 🟠 Teilen-Text vor dem Klick (langer Satz im `hint`) ist bei jedem Besuch sichtbar. Erst nach Klick oder in einem Tooltip. (S)
-949. 🟠 Ergebnisse bei Handy: Formular nach der Suche einklappen („Gruppe ändern“), damit die Karten sofort sichtbar sind. (S)
-950. 🟠 Beim Ändern einer Person (Name/Typ) die Rangliste animiert umsortieren, damit man sieht, was sich geändert hat. (M)
+948. ✅ (Status: PR; der Satz steht als Tooltip (`title`) am Teilen-Knopf, `#shareMsg` bleibt bis zum Klick leer) [dc-task:2794910728] Teilen-Text vor dem Klick (langer Satz im `hint`) ist bei jedem Besuch sichtbar. Erst nach Klick oder in einem Tooltip. (S)
+949. ✅ (Status: schon auf main; `run()` klappt `#formBody` bei ≤ 900 px nach der Suche ein, `#formToggle` „Wünsche und Einstellungen ändern“) [dc-task:1486255004] Ergebnisse bei Handy: Formular nach der Suche einklappen („Gruppe ändern“), damit die Karten sofort sichtbar sind. (S)
+950. ✅ (Status: PR; `renderResults` gleitet die Karten per FLIP an ihren neuen Platz, nicht bei „weniger Bewegung“) [dc-task:0407160504] Beim Ändern einer Person (Name/Typ) die Rangliste animiert umsortieren, damit man sieht, was sich geändert hat. (M)
 
 ## C. Ergebnisse und Erklärung 🟠
 
