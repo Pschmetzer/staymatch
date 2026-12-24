@@ -84,13 +84,13 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 969. 🟠 Datenstand anzeigen („OpenStreetMap-Daten von heute / vom 3.11.“). Wichtig, sobald vorberechnete Städte laufen. (S)
 970. 🟠 Beim Neuberechnen nach einer Änderung kurz hervorheben, welche Plätze sich verändert haben (+2, −1). (M)
 971. 🟠 Ergebnis-Kopf: „Für 5 Personen, 4 Nächte, 500 € pro Nacht“ oberhalb der Karten als Bestätigung, was berechnet wurde. (S)
-972. 🟠 Link „Karte öffnen“ je Viertel (OSM, Kreis bei diesem Viertel). (S)
-973. 🟠 „Als Favorit merken“ je Viertel (Herz) und eigener Filter. Gruppen vergleichen oft zwei oder drei Kandidaten. (M)
+972. ✅ (Status: schon auf main, Link „Auf Karte ansehen“ je Karte in `cardHtml`, `web/scoring.js`, nur OSM) [dc-task:0540849741] 🟠 Link „Karte öffnen“ je Viertel (OSM, Kreis bei diesem Viertel). (S)
+973. ✅ (Status: schon auf main, Herz je Karte `data-fav` in `web/scoring.js`, Filter „nur Favoriten“ in `web/app.js`) [dc-task:1196311586] 🟠 „Als Favorit merken“ je Viertel (Herz) und eigener Filter. Gruppen vergleichen oft zwei oder drei Kandidaten. (M)
 
 ## D. Karte 🟠🎨
 
 974. ✅ (Status: schon auf main, web/app.html: Kachel-Filter im Dunkelmodus) [dc-task:1854508040] 🎨 Im dunklen Modus bleibt die Karte hell und blendet. Kacheln per CSS-Filter (`invert` + `hue-rotate`) abdunkeln. (S)
-975. 🟠 Die Kreise zeigen nur die Top 8. Alle gewerteten Viertel zeigen, eingefärbt nach Gruppenwert (Heatmap-Gefühl). (M)
+975. ✅ (Status: schon auf main, `renderMap` in `web/app.js`: weitere bewertete Viertel als Punkte, nach Wert grün bis rot, bis 150) [dc-task:1664172581] 🟠 Die Kreise zeigen nur die Top 8. Alle gewerteten Viertel zeigen, eingefärbt nach Gruppenwert (Heatmap-Gefühl). (M)
 976. 🟠 Nummerierte Marker statt Dauer-Tooltips: Bei drei Dauer-Tooltips (`permanent: i < 3`) überlappen sich Namen in dichten Gebieten. (S)
 977. 🟠 Hover auf Karte hebt die Karte in der Liste hervor und umgekehrt (Karte ↔ Liste, ohne Nr. 96 doppelt: dort nur Scrollen). (S)
 978. 🟠 Beim Laden schon die Stadtkarte zeigen (Geocoding ist nach 2 s fertig, Overpass braucht bis zu 60 s). Wartezeit wirkt kürzer. (S)
