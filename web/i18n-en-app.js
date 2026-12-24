@@ -184,10 +184,12 @@
     'Airbnb-Suchausschnitt für Platz 1': 'Airbnb search area for number 1',
     // Teilen-Link
     'Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.': 'Trip loaded from the link. You can restore your previous settings.',
+    '✅ Link kopiert, mit den Initialen der Mitreisenden.': '✅ Link copied, with the initials of your travel companions.',
+    'Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reise)? Das lässt sich nicht rückgängig machen.': 'Delete all data this page has stored locally (travellers, groups, favourites, trip)? This cannot be undone.',
+    'Gelöscht. Die Seite wird neu geladen.': 'Deleted. The page will reload.',
     '✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.': '✅ Link copied, including the names of your travel companions. Anyone with the link can see them. For a link without names, tick “Share without names”.',
     '✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.': '✅ Link copied. Use it to open your search on another device.',
     '✅ Link kopiert. Schick ihn in den Gruppenchat.': '✅ Link copied. Send it to the group chat.',
-    'Kopieren nicht möglich. Kopiere den Link aus der Adresszeile.': 'Copying is not possible. Copy the link from the address bar.',
     'Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.': 'The results below are for “{city}”. Use “Find matching neighbourhoods” to search the new city.',
     'Vorherige Gruppe': 'Previous group',
     'Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.': 'Your previous group is saved as “Previous group” in your saved groups.',

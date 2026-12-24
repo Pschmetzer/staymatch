@@ -338,7 +338,9 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     </div>
     <button type="button" class="link" id="share" title="Use the link to open your search on another device or share it with your travel companions. The data is stored only in the link." style="display:block;margin-top:6px">🔗 Copy link to share</button>
     <label class="hint" style="display:block"><input type="checkbox" id="shareAnon"> Share without names (travel companions appear as “Person 1, 2 …”)</label>
+    <label class="hint" style="display:block"><input type="checkbox" id="shareInit"> Share initials only (“Anna Berg” becomes “A. B.”)</label>
     <div class="hint" id="shareMsg" role="status" aria-live="polite"></div>
+    <p class="hint"><button type="button" class="link" id="wipeAll">Delete all local data</button> <span id="wipeMsg" role="status" aria-live="polite"></span></p>
     <div class="hint">Data: OpenStreetMap (places within the radius, closer ones count more). OpenStreetMap services are queried for place search, places and map tiles. <a hreflang="de" href="/datenschutz">Privacy policy (German)</a>.</div>
     <details>
       <summary>How is the score worked out?</summary>
