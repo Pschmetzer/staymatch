@@ -88,7 +88,7 @@ const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value 
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
 function formState() {
   return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: +$('budget').value || 0, bm: $('budgetMode').value,
-    r: $('radius').value, mc: $('maxcenter').value, ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: $('mapWrap').hidden };
+    r: $('radius').value, mc: $('maxcenter').value, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: $('mapWrap').hidden };
 }
 const saveForm = () => store.set('sm_form', formState());
 let bmPrev = $('budgetMode').value; // Einheit, aus der „Pro Nacht / Gesamt“ umgerechnet wird; applyForm hält sie synchron
@@ -102,6 +102,7 @@ function applyForm(f, { dates = true } = {}) {
   bmPrev = $('budgetMode').value;
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
+  if (typeof f.an === 'string') $('anchor').value = f.an.slice(0, 80);
   $('beds').checked = !!f.bd;
   window.syncRadiusSeg?.();
   if (typeof f.fx === 'string' && [...$('flexMonth').options].some(o => o.value === f.fx)) { $('flexMonth').value = f.fx; $('flexOn').checked = true; setFlex(); }
@@ -292,6 +293,29 @@ $('budgetMode').addEventListener('change', () => {
 $('beds').addEventListener('change', refreshLinks);
 $('radius').addEventListener('change', () => { saveForm(); rescore(); });
 $('maxcenter').addEventListener('change', () => { saveForm(); shown = 8; rescore(); });
+// Ankerpunkt (optional, z. B. „Hauptbahnhof“ oder „Flughafen“): wird in der gesuchten Stadt gesucht; die Nähe zählt zu 20 % in die Wertung,
+// dazu der Ankunftswert mit Gepäck. Ohne Treffer bleibt er aus (Hinweis), die Suche selbst scheitert nie daran.
+let anchorPt = null, anchorCtrl = null;
+async function resolveAnchor(quiet) {
+  const txt = $('anchor').value.trim(), info = $('anchorInfo');
+  if (anchorCtrl) anchorCtrl.abort();
+  if (!txt || !lastData) { anchorPt = null; info.textContent = txt ? t('Gilt ab der nächsten Suche.') : ''; if (!quiet) rescore(); return; }
+  if (anchorPt && anchorPt.q === lastData.q && anchorPt.text === txt) { if (!quiet) rescore(); return; }
+  const ctrl = anchorCtrl = new AbortController();
+  info.textContent = t('Suche Ankerpunkt …');
+  try {
+    const hits = (await geocode(`${txt}, ${lastData.geo.name}`, ctrl.signal)).map(h => C.geoFromNominatim(h)).filter(Boolean);
+    const near = hits.find(h => C.distM(h, lastData.geo) < 40000) || null; // nur Treffer in der Nähe der Stadt
+    if (ctrl.signal.aborted) return;
+    anchorPt = near ? { q: lastData.q, text: txt, lat: near.lat, lon: near.lon, name: near.name } : null;
+    info.textContent = near ? t('Ankerpunkt: {name}', { name: near.name }) : t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
+  } catch (e) {
+    if (ctrl.signal.aborted) return;
+    anchorPt = null; info.textContent = t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
+  }
+  if (!quiet) rescore();
+}
+$('anchor').addEventListener('change', () => { saveForm(); shown = 8; resolveAnchor(false); });
 function updateFair() { const f = Math.round(fairness * 100); $('fairOut').textContent = t('{f} % unzufriedenste Person · {avg} % Schnitt', { f, avg: 100 - f }); $('fair').value = f; $('fair').setAttribute('aria-valuetext', $('fairOut').textContent); }
 $('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair').value / 100); updateFair(); store.set('sm_fair', fairness); rescore(); });
 updateFair();
@@ -536,6 +560,7 @@ async function run(pick) {
     const staleNow = cityId($('city').value) !== lastData.q;
     $('stale').hidden = !staleNow;
     if (staleNow) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: geo.name });
+    await resolveAnchor(true);
     compute();
     // Auf dem Handy liegt das Ergebnis unter dem Formular: Formular einklappen und dorthin scrollen
     if (matchMedia('(max-width:900px)').matches && lastView) {
@@ -608,6 +633,7 @@ function compute() {
   const r = radius();
   SM.scoreAreas(areas, pois, r);
   SM.annotateCentre(areas, geo);
+  SM.annotateAnchor(areas, anchorPt && anchorPt.q === lastData.q && anchorPt.text === $('anchor').value.trim() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.

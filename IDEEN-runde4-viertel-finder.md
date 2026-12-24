@@ -103,9 +103,9 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 ## E. Wertungslogik 🟢
 
 984. 🟢 Zentrumsentfernung als Filter („maximal 3 km vom Zentrum“) für Gruppen, die nicht weit raus wollen. (S)
-985. 🟢 Zentrum/Bahnhof frei wählbar als Ankerpunkt: Entfernung dorthin wird Teil der Wertung. (M)
-986. 🟢 Wertung „Ankunftstag“: Entfernung zum Bahnhof oder Flughafen mit Gepäck, als eigener Mini-Wert. (M)
-987. 🟢 Ruhe-Wert pro Viertel (Nr. 60 ist der Gedanke, aber dort nur Abzug). Hier: eigener Balken, den Chill-Typen sehen. (M)
+985. ✅ (Status: PR; Feld „Ankerpunkt“ in den Einstellungen, `annotateAnchor`, zählt zu 20 % in die Wertung) [dc-task:1614330888] 🟢 Zentrum/Bahnhof frei wählbar als Ankerpunkt: Entfernung dorthin wird Teil der Wertung. (M)
+986. ✅ (Status: PR; Balken „Ankunft mit Gepäck“ und Gehzeit zum Ankerpunkt auf der Karte, `arrivalScore`, nicht in der Gesamtwertung) [dc-task:2970022114] 🟢 Wertung „Ankunftstag“: Entfernung zum Bahnhof oder Flughafen mit Gepäck, als eigener Mini-Wert. (M)
+987. ✅ (Status: PR; Balken „Ruhe (geschätzt)“ für Chill-Typen, „Ruhig“ und Sortierung nach Ruhe) [dc-task:0674116277] 🟢 Ruhe-Wert pro Viertel (Nr. 60 ist der Gedanke, aber dort nur Abzug). Hier: eigener Balken, den Chill-Typen sehen. (M)
 988. 🟢 Nachtleben bis spät: Bars mit `opening_hours` bis nach 1 Uhr stärker zählen (Nr. 61 nennt es, hier die Anzeige „Spätbars: 12“). (M)
 989. 🟢 Strand-Wert getrennt (Entfernung zum nächsten Strand in Metern), statt ihn in „Chillen“ zu mischen. (S)
 990. 🟢 Cafés und Parks getrennt zählen: Heute ergibt dichte Innenstadt mit vielen Cafés sofort hohen Chill-Wert, ohne einen Park. (S)

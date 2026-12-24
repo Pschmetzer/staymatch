@@ -168,6 +168,23 @@
     }
     return areas;
   }
+  // Ankerpunkt (Bahnhof, Flughafen, Zentrum nach Wahl): Entfernung je Viertel und Nähewert 0..1 (3 km und mehr = 0).
+  // norm.anchor ist nicht aufzählbar, damit Schleifen über norm ihn nicht sehen; ohne Ankerpunkt (null) gibt es weder Entfernung noch Wert.
+  const ANCHOR_SHARE = 0.2, ANCHOR_FAR = 3000;
+  function annotateAnchor(areas, anchor) {
+    const ok = anchor && Number.isFinite(anchor.lat) && Number.isFinite(anchor.lon);
+    for (const a of areas) {
+      if (a.norm) delete a.norm.anchor;
+      if (!ok) { a.anchorDist = null; continue; }
+      a.anchorDist = Math.round(distM(a, anchor));
+      if (a.norm) Object.defineProperty(a.norm, 'anchor', { value: Math.max(0, 1 - a.anchorDist / ANCHOR_FAR), enumerable: false, configurable: true, writable: true });
+    }
+    return areas;
+  }
+  // Ankunftstag mit Gepäck: Luftlinie × 1,3 bei 60 m/min (Koffer, Pflaster). Bis 600 m Fußweg 100, ab 3 km (Luftlinie) 0; reiner Anzeigewert, geht nicht in die Wertung ein.
+  const arrivalMin = d => Math.max(1, Math.round(d * 1.3 / 60));
+  const arrivalScore = d => Math.round(100 * Math.max(0, Math.min(1, (ANCHOR_FAR - d) / (ANCHOR_FAR - 600))));
+
   function quantile(xs, q) { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * q))] : 0; }
   // Alte Schlüssel („Name@Breite“) auf die der aktuellen Viertel abbilden: gleicher Name und höchstens 600 m Abstand. Unbekannte bleiben unverändert.
   function remapKeys(keys, areas, keyOf) {
@@ -236,7 +253,8 @@
   function groupScore(norm, people, fairness = 0.6) {
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
-    const scores = people.map(p => { const s = personScore(norm, p.w || weightsOf(p)); return norm.quiet != null && isQuiet(p) ? Math.round(0.65 * s + 35 * norm.quiet) : s; });
+    // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
+    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); return norm.anchor != null ? Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor) : s; });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
@@ -593,10 +611,15 @@
     const next = ranked[i + 1], sv = sortValue(a, o.sortMode);
     const tie = sv != null && next && sv - sortValue(next, o.sortMode) <= 1 ? mu(t('≈ Fast gleichauf mit Platz {n} ({name}). Der Unterschied ist kleiner als die Genauigkeit der Daten.', { n: i + 2, name: escapeHtml(next.name) })) : '';
     const mini = usedCats.map(kk => `<div><span>${LABELS[kk][1]}<span class="sr">: ${t('{n} %', { n: Math.round(a.norm[kk] * 100) })}</span></span><span class="bar" aria-hidden="true"><i style="width:${Math.round(a.norm[kk] * 100)}%"></i></span></div>`).join('');
+    // Ruhe-Balken (Schätzung aus Bars/Clubs und Zentrumsnähe): nur für Chill-Typen, „Ruhig“ und bei Sortierung nach Ruhe
+    const calm = o.sortMode === 'quiet' || ppl.some(p => p.type === 'chill' || p.type2 === 'chill' || isQuiet(p)) ? quietScore(a) : null;
+    const calmT = t('Ruhe (geschätzt)'), arrT = t('Ankunft mit Gepäck'), pct = n => t('{n} %', { n });
+    const calmRow = calm == null ? '' : `<div><span>${ico('🤫')} ${calmT}<span class="sr">: ${pct(calm)}</span></span><span class="bar" aria-hidden="true"><i style="width:${calm}%"></i></span></div>`;
+    const ad = a.anchorDist, arrRow = ad == null ? '' : `<div><span>${ico('🧳')} ${arrT}<span class="sr">: ${pct(arrivalScore(ad))}</span></span><span class="bar" aria-hidden="true"><i style="width:${arrivalScore(ad)}%"></i></span></div>`;
     const countsLine = Object.keys(CATEGORIES).filter(kk => CORE_CATS.includes(kk) || usedCats.includes(kk))
       .map(kk => `${ico(LABELS[kk][0])} ${c[kk]} ${LABELS[kk][1]}${stats[kk] ? ` ${t('(Ø {n})', { n: stats[kk] })}` : ''}`).join(' · ');
     const tr = a.nearest.transit;
-    const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m', { m: tr }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum', { km: dec(a.centerDist / 1000) }), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
+    const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m', { m: tr }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum', { km: dec(a.centerDist / 1000) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{km} km zum Ankerpunkt, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { km: dec(ad / 1000), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
     const neigh = pool.filter(x => x !== a && !ranked.includes(x) && distM(a, x) < minDist).slice(0, 3)
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
@@ -610,7 +633,7 @@
       ${chips ? `<div class="chips" role="group" aria-label="${chipsT}">${chips}</div>` : ''}${solobd}
       <div class="breakdown" id="bd-${i}" hidden></div>
       ${whys}${thin}
-      <div class="mini"><span class="sr">${t('Stärke je Kategorie:')}</span>${mini}</div>
+      <div class="mini"><span class="sr">${t('Stärke je Kategorie:')}</span>${mini}${calmRow}${arrRow}</div>
       ${mu(countsLine)}
       ${mu(where)}
       ${hl.length ? mu(t('In der Nähe: {list}', { list: hl.map(p => `<a class="sub2" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}" target="_blank" rel="noopener">${escapeHtml(p.name)}<span class="sr"> ${t('(neuer Tab)')}</span></a>`).join(', ') })) : ''}
@@ -976,5 +999,5 @@
     const keys = KEYS.filter(k => ppl.some(p => wOf(p)[k] > 0)).slice(0, 5);
     return { title: `${i + 1}. ${a.name}`, sub: `${city} · ${a.group.total}/100 · ${verdict(a.group.total)}`, bars: keys.map(k => [cl(k), Math.round(a.norm[k] * 100)]), line: summary(a, ppl).slice(0, 70), foot: 'staymatch.pro' };
   }
-  Object.assign(root.StayMatch, { QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, confidence, cityStory, osmEditUrl, shareCardData });
+  Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, confidence, cityStory, osmEditUrl, shareCardData });
 })(typeof window !== 'undefined' ? window : globalThis);

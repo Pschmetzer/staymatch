@@ -98,6 +98,10 @@
     // Suche und Laden
     'Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.': 'Place search is not available right now ({status}). Please try again in a moment.',
     'Stadt nicht gefunden': 'City not found',
+    'Gilt ab der nächsten Suche.': 'Applies from the next search.',
+    'Suche Ankerpunkt …': 'Looking up anchor point …',
+    'Ankerpunkt: {name}': 'Anchor point: {name}',
+    'Ankerpunkt nicht gefunden – ohne ihn gerechnet.': 'Anchor point not found – calculated without it.',
     'Vorab-Daten nicht lesbar, lade live.': 'Pre-loaded data unreadable, loading live.',
     'noch ca.': 'about',
     'gleich': 'soon',

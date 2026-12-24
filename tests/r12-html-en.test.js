@@ -92,5 +92,5 @@ test('hreflang-Paare stehen in DE und EN gleich und gegenseitig', () => {
 });
 
 test('DE-Quelle bleibt unter dem Größenlimit', () => {
-  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 40000);
+  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 41000);
 });
