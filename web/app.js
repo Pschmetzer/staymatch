@@ -389,10 +389,14 @@ $('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $(
 $('cityChips').onclick = e => { const b = e.target.closest('button'); if (b) { $('city').value = b.dataset.city || b.textContent; saveForm(); run(); } };
 
 // Fehler, bei denen „Nochmal versuchen“ nichts bringt (sprachunabhängig markiert, nicht am Text erkannt)
-const noRetry = m => Object.assign(new Error(m), { noRetry: true });
+const noRetry = m => SM.failure('empty', m, { noRetry: true });
+// Netzfehler von fetch (TypeError) bekommen hier ihre Klasse; alles andere geht unverändert weiter
+const netFail = e => { throw e instanceof TypeError ? SM.failure('network', e.message) : e; };
+// Eine Stelle für die Anzeige: Fehlerklasse → Text. Nur ein Netzfehler hat einen eigenen Text; sonst gilt der Text des Werfers.
+const errorText = e => SM.errorKind(e) === 'network' ? t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.') : e.message;
 async function geocode(city, signal) {
-  const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal });
-  if (!r.ok) throw new Error(t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
+  const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal }).catch(netFail);
+  if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
   const choices = SM.placeChoices(await r.json());
   if (!choices.length) throw noRetry(t('Stadt nicht gefunden'));
   return choices;
@@ -575,7 +579,7 @@ async function run(pick) {
     restoreMap();
     if (e.name === 'AbortError' || signal.aborted) $('status').textContent = t('Suche abgebrochen. Du kannst es jederzeit nochmal starten.');
     else if (!navigator.onLine) showError(t('Du bist offline. Internet prüfen und nochmal versuchen.'));
-    else showError(/fetch|network|load failed/i.test(e.message) ? t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.') : e.message, !e.noRetry);
+    else showError(errorText(e), !e.noRetry);
   } finally { setBusy(false); runCtrl = null; }
 }
 $('formToggle').onclick = () => {
