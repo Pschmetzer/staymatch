@@ -97,12 +97,12 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 979. ✅ (Status: schon auf main, `drawBBox` in `web/app.js` zeichnet den gestrichelten Rahmen, die Legende sagt „Gestrichelt: ausgewertete Fläche“) [dc-task:2331991020] 🟠 Ausschnitt der ausgewerteten Fläche als Rahmen zeichnen („Nur dieser Bereich wurde bewertet“). Zu Nr. 670. (S)
 980. ✅ (Status: Schalter schon auf main, `poiToggles` in `web/app.js`; Zähler je Schalter in diesem PR) [dc-task:0312907483] 🟠 Schalter „Bars / Parks / Sehenswürdigkeiten / Bahn anzeigen“ (Nr. 100) mit Zähler. (S)
 981. ✅ (Status: schon auf main, `web/app.html`: `role="region"` und `aria-label` mit Hinweis auf die Liste; Pins `keyboard: false`, die Liste mit Fokussprung ist der Tastaturweg) [dc-task:1328549596] ♿ Karte hat kein `aria-label`/`role` und ist per Tastatur nicht nutzbar. Hinweis „Liste unten enthält dieselben Infos“. (S)
-982. 🟠 Zoom-Standard auf die Top 3 statt auf alle 8, wenn Streuung groß ist. (S)
-983. 🟠 Kartenkreise zeichnen den Airbnb-Suchausschnitt (Rechteck) mit, damit klar ist, was der Link zeigt. (S)
+982. ✅ (Status: schon auf main, `renderMap` in `web/app.js`: bei Streuung über 12 km passt `fitBounds` auf die Top 3) [dc-task:3269460112] 🟠 Zoom-Standard auf die Top 3 statt auf alle 8, wenn Streuung groß ist. (S)
+983. ✅ (Status: schon auf main, `renderMap` in `web/app.js`: gestricheltes Rechteck „Airbnb-Suchausschnitt für Platz 1“ aus dem Wertungsradius) [dc-task:3561232159] 🟠 Kartenkreise zeichnen den Airbnb-Suchausschnitt (Rechteck) mit, damit klar ist, was der Link zeigt. (S)
 
 ## E. Wertungslogik 🟢
 
-984. 🟢 Zentrumsentfernung als Filter („maximal 3 km vom Zentrum“) für Gruppen, die nicht weit raus wollen. (S)
+984. ✅ (Status: schon auf main, Auswahl `#maxcenter` „Entfernung zum Zentrum“ in `web/app.html`, wirkt über `SM.eligibleAreas`) [dc-task:2448524449] 🟢 Zentrumsentfernung als Filter („maximal 3 km vom Zentrum“) für Gruppen, die nicht weit raus wollen. (S)
 985. ✅ (Status: PR; Feld „Ankerpunkt“ in den Einstellungen, `annotateAnchor`, zählt zu 20 % in die Wertung) [dc-task:1614330888] 🟢 Zentrum/Bahnhof frei wählbar als Ankerpunkt: Entfernung dorthin wird Teil der Wertung. (M)
 986. ✅ (Status: PR; Balken „Ankunft mit Gepäck“ und Gehzeit zum Ankerpunkt auf der Karte, `arrivalScore`, nicht in der Gesamtwertung) [dc-task:2970022114] 🟢 Wertung „Ankunftstag“: Entfernung zum Bahnhof oder Flughafen mit Gepäck, als eigener Mini-Wert. (M)
 987. ✅ (Status: PR; Balken „Ruhe (geschätzt)“ für Chill-Typen, „Ruhig“ und Sortierung nach Ruhe) [dc-task:0674116277] 🟢 Ruhe-Wert pro Viertel (Nr. 60 ist der Gedanke, aber dort nur Abzug). Hier: eigener Balken, den Chill-Typen sehen. (M)
