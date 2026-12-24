@@ -687,7 +687,15 @@ function airbnbFor(a) {
 function renderResults() {
   if (!lastView) return;
   const favs = favSet();
+  // Platzwechsel sichtbar machen (FLIP): alte Lage merken, neu zeichnen, Karten von der alten Lage an ihren Platz gleiten lassen
+  const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
+  const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
   $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }); }).join('');
+  if (before.size && !reduceMotion()) $('results').querySelectorAll('article').forEach(el => {
+    const k = keyOf(el), was = before.get(k); if (was == null || typeof el.animate !== 'function') return;
+    const dy = was - el.getBoundingClientRect().top; if (Math.abs(dy) < 4) return;
+    el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 350, easing: 'ease-out' });
+  });
 }
 
 // Karte ↔ Liste verbinden: Hover/Fokus auf Karte hebt den Kreis hervor, Klick auf Kreis springt zur Karte
