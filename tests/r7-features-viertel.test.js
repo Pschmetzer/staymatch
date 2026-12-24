@@ -98,6 +98,21 @@ test('Familien: Spielplatz mit Café daneben wird gezählt, Markt erkannt', () =
   assert.equal(f.market.name, 'Mercat'); assert.ok(f.market.d > 200 && f.market.d < 240);
 });
 
+test('Chillen getrennt: Parks und Cafés einzeln, Strand als eigener Abstand', () => {
+  const a = { lat: 41.4, lon: 2.17 };
+  const cafes = [1, 2, 3, 4, 5].map(i => ({ lat: 41.4 + i * 0.0003, lon: 2.17, cat: 'chill', tags: { amenity: 'cafe' } }));
+  const beach = { lat: 41.4 + 0.009, lon: 2.17, cat: 'chill', tags: { natural: 'beach' } };
+  const c = SM.chillSplit(a, [...cafes, beach], 800);
+  assert.deepEqual([c.parks, c.cafes, c.cafesOnly], [0, 5, true]);
+  const park = { lat: 41.401, lon: 2.17, cat: 'chill', tags: { leisure: 'park' } };
+  const c2 = SM.chillSplit(a, [...cafes, park, beach], 800);
+  assert.deepEqual([c2.parks, c2.cafes, c2.cafesOnly], [1, 5, false]);
+  const d = SM.beachDistance(a, [...cafes, beach]);
+  assert.ok(d > 950 && d < 1050);
+  assert.equal(SM.beachDistance(a, cafes), null);
+  assert.equal(SM.beachDistance(a, [{ ...beach, lat: 41.6 }]), null);
+});
+
 test('Eigene Orte: GeoJSON und KML, Unsinn wird verworfen', () => {
   const gj = JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [2.17, 41.4] }, properties: { name: 'Bar <b>' } },
     { type: 'Feature', geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] } }, { geometry: { type: 'Point', coordinates: [999, 1] } }] });
