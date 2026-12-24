@@ -40,6 +40,9 @@ function renderWishes() {
 }
 let fairness = SM.cleanFairness(store.get('sm_fair', 0.6)); // Gewicht der unzufriedensten Person (Rest: Schnitt)
 const openTune = new WeakSet(); // welche Personen haben das Regler-Feld offen
+const openWhy = new WeakSet(); // welche Personen haben das Gewichte-Fenster offen
+// Kurzbeschreibung je Typ unter dem Auswahlfeld (passend zu SM.PRESETS in core.js)
+const TYPE_D = { party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
 let sortMode = 'fair', shown = 8;
 
 // ---- Rückgängig für Gruppenänderungen (Entfernen, Beispiel, Text, Vorlage) ----
@@ -154,6 +157,7 @@ function renderPeople() {
     row.children[3].onclick = () => { offerUndo(t('{name} entfernt.', { name: p.name })); removePerson(i); };
     if (solo()) { row.classList.add('solo'); row.children[0].hidden = row.children[3].hidden = true; }
     box.appendChild(row);
+    box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
     $('people').appendChild(box);
   });
@@ -173,6 +177,18 @@ function removePerson(i) {
   people.splice(i, 1); save(); renderPeople();
   const xs = $('people').querySelectorAll('.person > button:nth-child(4):not([hidden])');
   (xs[Math.min(i, xs.length - 1)] || $('addPerson')).focus();
+}
+// Kurzbeschreibung des Typs, dazu ein Info-Fenster mit den Gewichten (−10 bis +10, dieselben Werte wie die Regler)
+function typeInfo(p, n) {
+  const el = document.createElement('div'), open = openWhy.has(p), w = SM.weightsOf(p);
+  const desc = p.custom && !SM.isQuiet(p) || p.type2 ? '' : TYPE_D[SM.isQuiet(p) ? 'quiet' : p.type] + ' ';
+  const word = v => v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal');
+  const rows = Object.entries(SM.CATEGORIES).map(([k, c]) => { const v = Math.round(w[k] * 10); return `<li>${lab(c.label)} <b>${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</b> <span class="muted">${word(v)}</span></li>`; }).join('');
+  const aria = t('Gewichte von {name}', { name: escapeHtml(p.name) }), expl = t('Von −10 (stört) bis +10 (wichtig); ein Minus senkt Viertel mit vielen solchen Orten. Dieselben Werte stellt ⚙️ ein.');
+  el.className = 'tinfo';
+  el.innerHTML = `<p class="muted">${desc}<button type="button" class="link" aria-expanded="${open}" aria-controls="why-${n}">${t('Gewichte')}</button></p>` + (open ? `<div class="twhy" id="why-${n}" role="group" aria-label="${aria}"><p class="muted">${expl}</p><ul>${rows}</ul></div>` : '');
+  el.querySelector('button').onclick = () => { openWhy.has(p) ? openWhy.delete(p) : openWhy.add(p); renderPeople(); $('people').querySelectorAll('.tinfo button')[n].focus(); };
+  return el;
 }
 // Schieberegler pro Person (-10..+10 je Kategorie) und „auf keinen Fall“ (Veto)
 const vt = v => t('{n} von 10: {w}', { n: Math.round(v), w: v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal') });
@@ -599,7 +615,8 @@ function compute() {
   }
   $('status').textContent = t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:'));
   $('intro').hidden = true; $('dest').hidden = true;
-  if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen
+  if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
+  if (document.documentElement.dataset.staymatchExtension) extText();
   saveTrip(geo, byTotal, ppl);
   renderHead();
   renderWhatIf(byTotal, ppl);
@@ -938,9 +955,11 @@ function saveTrip(geo, areas, ppl) {
 // Hinweis, ob das Plugin installiert ist (setzt bridge.js)
 const extCheck = () => {
   if (document.documentElement.dataset.staymatchExtension) {
+    if (!lastView) return; // vor den Ergebnissen kein Hinweis: er konkurriert mit der Statuszeile
     if (lastView && !extCheck.done) { extCheck.done = 1; saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); } // spät erkannt: nachholen
-    $('extHint').hidden = false; $('extHint').textContent = solo() ? t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für dich.') : t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für euch.'); }
+    extText(); }
 };
+function extText() { $('extHint').hidden = false; $('extHint').textContent = solo() ? t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für dich.') : t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für euch.'); }
 // Nicht auf ein festes Zeitfenster verlassen: auch spätes Setzen des Attributs erkennen
 new MutationObserver(extCheck).observe(document.documentElement, { attributes: true, attributeFilter: ['data-staymatch-extension'] });
 extCheck(); setTimeout(extCheck, 800);
