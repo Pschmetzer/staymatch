@@ -138,6 +138,13 @@
     return areas.filter(a => distM(a, center) <= maxDist);
   }
 
+  // Gleicher Schlüssel oder der kürzere (≥ 5 Zeichen) steht als ganze Wörter im längeren: „Eixample“ in „Dreta de l'Eixample“
+  const sameAreaKey = (a, b) => {
+    if (a === b) return true;
+    const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+    return s.length >= 5 && (' ' + l + ' ').includes(' ' + s + ' ');
+  };
+
   // Tag-Objekte → Viertel (gleicher Name nach norm() im Umkreis von RADIUS.match nur einmal: „Raval“ = „el Raval“) und Orte je Kategorie.
   // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
   function splitRows(tags, categoriesOf, center) {
@@ -148,8 +155,10 @@
       if (!lat) continue;
       if (isArea(t)) {
         const key = norm(t.name) || t.name;
-        if (!areas.some(a => a.key === key && distM(a, { lat, lon }) < RADIUS.match)) areas.push({ name: t.name, lat, lon, key });
-        continue;
+        const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
+        if (!dup) areas.push({ name: t.name, lat, lon, key });
+        else if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
+        // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
       for (const cat of categoriesOf(t)) raw.push({ lat, lon, cat, name: t.name, tags: t });

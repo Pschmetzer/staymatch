@@ -79,3 +79,13 @@ test('Chill: Platz 1 ist in keiner vorab geladenen Stadt das lauteste Viertel', 
     assert.notEqual(best.name, loudest.name, `${f}: Chill-Sieger ${best.name} ist das lauteste Viertel`);
   }
 });
+
+test('splitRows: Namensteile sind eine Dublette („Eixample“ = „Dreta de l\'Eixample“), kurze Wörter nicht; Viertel mit POI-Tag zählt auch als Ort', () => {
+  const { areas, raw } = C.splitRows([
+    { ...row('suburb', 'Dreta de l\'Eixample', 41.395, 2.165), tourism: 'attraction' },
+    row('suburb', 'Eixample', 41.390, 2.160),
+    row('suburb', 'Sant Antoni', 41.378, 2.161), row('suburb', 'Sant', 41.378, 2.162),
+  ], SM.categoriesOf);
+  assert.deepEqual(areas.map(a => a.name).sort(), ['Eixample', 'Sant', 'Sant Antoni']);
+  assert.deepEqual(raw.map(p => [p.name, p.cat]), [['Dreta de l\'Eixample', 'sights']]);
+});

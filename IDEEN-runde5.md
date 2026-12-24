@@ -63,9 +63,9 @@ Dateipfade: `ext/` = `extension/`.
 - R5-46 🔴 `web/app.js:661`: Bei einem einzigen Ergebnis zoomt `fitBounds` bis zur Maximalstufe. `maxZoom:14`.
 - R5-47 🔴 `web/app.js:172`: Jeder Tastendruck im Budgetfeld baut alle Karten neu, Fokus und offene Details gehen verloren. Nur die Links aktualisieren.
 - R5-48 🔴 `web/app.js:332`: Der Sekundenzähler steht in der aria-live-Region und wird hundertfach vorgelesen.
-- R5-49 🔴 `web/app.js:376`: Viertel-Dubletten bei Namensteilen („Eixample“ und „Dreta de l'Eixample“). Ein Ort mit `place` plus POI-Tag wird nie als POI gezählt.
-- R5-50 🔴 `web/app.js:212,216-220`: `prompt()` für Gruppennamen (in WebViews oft blockiert), `tplDel` ohne Rückfrage und Undo.
-- R5-51 🔴 `web/app.js:778`: Plugin-Erkennung über festes `setTimeout(800)`. Bei langsamem Laden fehlt der Hinweis.
+- [x] R5-49 🔴 `web/app.js:376`: Viertel-Dubletten bei Namensteilen („Eixample“ und „Dreta de l'Eixample“). Ein Ort mit `place` plus POI-Tag wird nie als POI gezählt. [dc-task:3454308071] Erledigt: `splitRows` (`shared/core.js`) führt Namensteile als ganze Wörter zusammen (kürzerer Name gewinnt, ≥ 5 Zeichen, im Umkreis `RADIUS.match`); ein Viertel mit Ort-Tag zählt zusätzlich als Ort.
+- [x] R5-50 🔴 `web/app.js:212,216-220`: `prompt()` für Gruppennamen (in WebViews oft blockiert), `tplDel` ohne Rückfrage und Undo. [dc-task:0006236643] Schon umgesetzt: `prompt()` ersetzt durch das Feld `tplName`; `tplDel` fragt beim ersten Klick nach, gelöscht wird erst beim zweiten. Ein Undo für Gruppen gibt es weiter nicht (`offerUndo` sichert nur Personen); die Rückfrage genügt.
+- [x] R5-51 🔴 `web/app.js:778`: Plugin-Erkennung über festes `setTimeout(800)`. Bei langsamem Laden fehlt der Hinweis. [dc-task:3808820543] Schon umgesetzt: ein `MutationObserver` auf `data-staymatch-extension` erkennt das Plugin auch spät; `setTimeout(extCheck, 800)` ist nur noch zusätzlich.
 - R5-52 🔴 `web/app.js:60`: Liegen die Daten im Teilen-Link in der Vergangenheit, werden sie still verworfen. Der Empfänger sieht Standarddaten ohne Hinweis.
 
 ## C. Bewertungslogik (Viertel-Finder) 🟠
