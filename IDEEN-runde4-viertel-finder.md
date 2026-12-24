@@ -81,9 +81,9 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 966. ✅ (Status: schon auf main, Zeile „{km} km zum Zentrum“ in `cardHtml`, `web/scoring.js`) [dc-task:0386963829] 🟠 Entfernung zum Zentrum/Hauptbahnhof pro Viertel („1,2 km zur Altstadt“). (S)
 967. ✅ (Status: schon auf main, „In der Nähe“ in `cardHtml` verlinkt nur auf openstreetmap.org, kein Name an Dritte) [dc-task:4272397895] 🟠 Highlights anklickbar: Link zu OSM oder Google Maps, aber ohne Namen an einen dritten Dienst zu schicken (nur OSM-Link). (S)
 968. ✅ (Status: schon auf main, `thinData` und Hinweis „Wenig Daten in OpenStreetMap“ je Viertel in `web/scoring.js`) [dc-task:1512510558] 🟠 Hinweis bei Städten mit wenigen Daten („Nur 40 Orte erfasst, Ergebnis unsicher“). (S)
-969. 🟠 Datenstand anzeigen („OpenStreetMap-Daten von heute / vom 3.11.“). Wichtig, sobald vorberechnete Städte laufen. (S)
-970. 🟠 Beim Neuberechnen nach einer Änderung kurz hervorheben, welche Plätze sich verändert haben (+2, −1). (M)
-971. 🟠 Ergebnis-Kopf: „Für 5 Personen, 4 Nächte, 500 € pro Nacht“ oberhalb der Karten als Bestätigung, was berechnet wurde. (S)
+969. ✅ (Status: schon auf main; `renderHead` in `web/app.js` nennt „OpenStreetMap-Daten, heute geladen / Stand {Datum}“, Stadtsteckbrief in `web/app-extra.js` „Datenstand {day}“) [dc-task:2018818229] 🟠 Datenstand anzeigen („OpenStreetMap-Daten von heute / vom 3.11.“). Wichtig, sobald vorberechnete Städte laufen. (S)
+970. ✅ (Status: schon auf main; `a.delta` in `cardHtml`, `web/scoring.js`: Pfeil ▲/▼ mit Zahl je Karte, Platzwechsel gleiten per FLIP in `renderResults`, `web/app.js`) [dc-task:3289906555] 🟠 Beim Neuberechnen nach einer Änderung kurz hervorheben, welche Plätze sich verändert haben (+2, −1). (M)
+971. ✅ (Status: schon auf main; `renderHead` in `web/app.js`, Zeile `#resSummary` „Für {n} Personen, {Nächte}, {€} pro Nacht“) [dc-task:1824386533] 🟠 Ergebnis-Kopf: „Für 5 Personen, 4 Nächte, 500 € pro Nacht“ oberhalb der Karten als Bestätigung, was berechnet wurde. (S)
 972. ✅ (Status: schon auf main, Link „Auf Karte ansehen“ je Karte in `cardHtml`, `web/scoring.js`, nur OSM) [dc-task:0540849741] 🟠 Link „Karte öffnen“ je Viertel (OSM, Kreis bei diesem Viertel). (S)
 973. ✅ (Status: schon auf main, Herz je Karte `data-fav` in `web/scoring.js`, Filter „nur Favoriten“ in `web/app.js`) [dc-task:1196311586] 🟠 „Als Favorit merken“ je Viertel (Herz) und eigener Filter. Gruppen vergleichen oft zwei oder drei Kandidaten. (M)
 
