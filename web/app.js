@@ -565,7 +565,7 @@ async function run(pick) {
     if (staleNow) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: geo.name });
     await resolveAnchor(true, signal);
     if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
-    compute();
+    await compute(); // bei großen Städten rechnet ein Worker; erst danach gibt es lastView
     // Auf dem Handy liegt das Ergebnis unter dem Formular: Formular einklappen und dorthin scrollen
     if (matchMedia('(max-width:900px)').matches && lastView) {
       $('formBody').classList.add('collapsed'); $('formToggle').classList.add('on'); $('formToggle').setAttribute('aria-expanded', 'false');
@@ -630,12 +630,47 @@ function clearResults(msg, keepHead) {
   if (msg) $('status').textContent = msg;
   dispatchEvent(new Event('staymatch:render'));
 }
+// scoreAreas im Web Worker, nur bei großen Städten (Viertel × Orte) und nur, wo es Worker gibt; sonst und bei jedem Fehler wie bisher im Hauptthread.
+const WORKER_MIN = 200000;
+let scoreWorker = null, scoreSeq = 0, scoreSent = null;
+function scoreInWorker(data, r) {
+  return new Promise((resolve, reject) => {
+    try {
+      if (!scoreWorker) {
+        const src = n => { const el = document.querySelector(`script[src^="${n}"]`); return el ? el.src : new URL(n, document.baseURI).href; };
+        const v = (/[?&]v=([0-9a-f]+)/.exec(src('app.js')) || [])[1] || ''; // Inhalts-Hash des Builds, damit ein alter Worker nie zu neuen Skripten läuft
+        scoreWorker = new Worker(`score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
+      }
+      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat })) }); scoreSent = data; }
+      const id = ++scoreSeq, w = scoreWorker;
+      const done = (e) => {
+        if (!e.data || e.data.id !== id) return;
+        w.removeEventListener('message', done); w.removeEventListener('error', fail);
+        if (e.data.type === 'error') reject(new Error(e.data.message));
+        else { data.areas.forEach((a, i) => Object.assign(a, e.data.res[i])); resolve(); }
+      };
+      const fail = (e) => { w.removeEventListener('message', done); w.removeEventListener('error', fail); scoreWorker = null; scoreSent = null; reject(new Error(e.message || 'worker')); };
+      w.addEventListener('message', done); w.addEventListener('error', fail);
+      w.postMessage({ type: 'score', id, radius: r });
+    } catch (err) { scoreWorker = null; scoreSent = null; reject(err); }
+  });
+}
+let computeToken = 0;
 function compute() {
   if (!lastData) return;
+  const { areas, pois } = lastData;
+  if (!people.length) { computeToken++; clearResults(t('Mindestens eine Person nötig. Füge links jemanden hinzu.')); return; }
+  const r = radius(), token = ++computeToken;
+  if (lastData.scoredR === r) return computeRest(r);
+  if (typeof Worker === 'undefined' || areas.length * pois.length < WORKER_MIN) { SM.scoreAreas(areas, pois, r); lastData.scoredR = r; return computeRest(r); }
+  const data = lastData;
+  $('status').textContent = t('Bewerte Viertel');
+  return scoreInWorker(data, r).then(() => { data.scoredR = r; }, (e) => { console.error(e); SM.scoreAreas(data.areas, data.pois, r); data.scoredR = r; })
+    .then(() => { if (token === computeToken && data === lastData) computeRest(r); })
+    .catch((e) => { console.error(e); const st = $('status'); st.classList.remove('sr'); st.textContent = t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.'); });
+}
+function computeRest(r) {
   const { areas, pois, geo } = lastData;
-  if (!people.length) { clearResults(t('Mindestens eine Person nötig. Füge links jemanden hinzu.')); return; }
-  const r = radius();
-  SM.scoreAreas(areas, pois, r);
   SM.annotateCentre(areas, geo);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
