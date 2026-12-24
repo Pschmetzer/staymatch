@@ -115,9 +115,9 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 994. 🟢 Typ „Sport“ (Fitness, Laufstrecken, Klettern). (S)
 995. 🟢 Typ „Arbeiten“ (Coworking, ruhige Cafés mit WLAN) für Workation. (M)
 996. 🟢 Typ „Kinder“ (Spielplätze, Zoo) ist als Familie vorhanden, aber ohne Spielplatz-Zählung. `leisure=playground` hinzufügen. (S)
-997. 🟢 Typ „Barrierefrei“ (Aufzüge, ebene Wege, Bänke). (M)
-998. 🟢 Typ „Vegan/vegetarisch“ (`diet:vegan`). (S)
-999. 🟢 Typ „Fotospots“ (`tourism=viewpoint`, Murals). (S)
+997. [rejected: braucht neue OSM-Spalten (`wheelchair`, `highway=elevator`, `amenity=bench`) in der Overpass-Abfrage und in allen vorgeladenen Städten; Bänke sind sehr viele Treffer und vergrößern die Antwort stark, braucht eine eigene Prüfung der Datenmenge, siehe Hinweis bei 985–991] [dc-task:0361043574] 🟢 Typ „Barrierefrei“ (Aufzüge, ebene Wege, Bänke). (M)
+998. [rejected: `diet:vegan` ist ein Zusatz-Tag an Restaurants und braucht eine neue Spalte in `FIELDS`; das ändert das Format aller vorgeladenen Städte (Zeilen mit alter Spaltenzahl würden verworfen), eigene Prüfung nötig, siehe Hinweis bei 985–991] [dc-task:0141018854] 🟢 Typ „Vegan/vegetarisch“ (`diet:vegan`). (S)
+999. ✅ (Status: PR; eigene Kategorie `photo`: Aussichtspunkte und `tourism=artwork`, Typ „Fotospots“; Murals nicht von anderen Kunstwerken getrennt, das bräuchte `artwork_type`) [dc-task:1461739543] 🟢 Typ „Fotospots“ (`tourism=viewpoint`, Murals). (S)
 1000. 🟢 Kombinationen („Party + Foodie“) als Mischtyp, ohne zusätzliche Person. (M)
 
 ## F. Technik und Qualität 📦
@@ -160,7 +160,7 @@ Die Liste wurde gegen den neueren Code geprüft. **Schon vorher da** (nicht neu 
 - 945 (Umkreis „automatisch“): bewusst abgelehnt, Grund bei der Zeile oben.
 - 922 (Typ als Chips), 931 (ein Datumsfeld), 932 (flexible Daten), 950 (animierte Umsortierung): reine Optik, bewusst zurückgestellt.
 - 941, 942: brauchen einen zusätzlichen Dienst bzw. Standort (Content-Security-Policy und `Permissions-Policy` blockieren das heute).
-- 985–991, 993, 995, 997–999: brauchen neue OSM-Felder oder Daten (Öffnungszeiten, Fläche, Barrierefreiheit, Coworking) und eine eigene Prüfung der Datenmenge.
+- 985–991, 993, 995, 997, 998: brauchen neue OSM-Felder oder Daten (Öffnungszeiten, Fläche, Barrierefreiheit, Coworking) und eine eigene Prüfung der Datenmenge.
 - 1002: `web/data/index.json` bleibt leer. Vorladen belastet die freiwilligen Overpass-Server (10 Städte, je 30 s Pause) und sollte bewusst von Hand laufen: `node scripts/prefetch-cities.mjs`. Hinweis: Die Abfrage hat jetzt eine Spalte mehr (`shop`).
 - 1003 (app.js teilen): In einer anderen Arbeit wird `app.js` gerade in `app-*.js` aufgeteilt. Das hier nicht doppelt tun.
 - 1005 (Web Worker): Das Raster in `scoreAreas` (1006) bringt den größten Teil des Gewinns.
