@@ -48,9 +48,9 @@ Dateipfade: `ext/` = `extension/`.
 - R5-31 🔴 `web/app.js:441`: Der Diversitätsfilter wirkt auch bei „Nur Favoriten“, zwei benachbarte Favoriten werden zu einem. „Mehr anzeigen“ (Zeile 461) erscheint fast immer, bringt aber oft nichts.
 - R5-32 🔴 `web/scoring.js:236`: „Bester Kompromiss“ geht an `ranked[0]`, also auch bei Sortierung „Nächste Bahn“ oder „Günstig“. An `byTotal[0]` binden.
 - R5-33 🔴 `web/scoring.js:244`: „Kürzester Weg zur Bahn“ wird auch bei 900 m vergeben. Schwelle ≤300 m.
-- R5-34 🔴 `web/scoring.js:204`: „Gut für die meisten“ erscheint bei 2 Personen, auch wenn eine unter 60 liegt.
-- R5-35 🔴 `web/scoring.js:54`: In `compareAreas` bekommt die höhere Zahl ein ✓, auch bei negativem Gewicht (mehr Bars für eine Chill-Gruppe ist kein Sieg).
-- R5-36 🔴 `web/scoring.js:8-19`: `custom: {}` oder `[]` gilt als wahr und ergibt lauter Nullgewichte statt Preset.
+- R5-34 🔴 `web/scoring.js:204`: „Gut für die meisten“ erscheint bei 2 Personen, auch wenn eine unter 60 liegt. [dc-task:3587813763] [x] Schon behoben: „Gut für die meisten“ nur noch bei mehr als 2 Personen (`summary`, scoring.js).
+- R5-35 🔴 `web/scoring.js:54`: In `compareAreas` bekommt die höhere Zahl ein ✓, auch bei negativem Gewicht (mehr Bars für eine Chill-Gruppe ist kein Sieg). [dc-task:2067675644] [x] Schon behoben: `compareAreas` dreht den Sieg bei negativer Gewichtssumme (`sign`).
+- R5-36 🔴 `web/scoring.js:8-19`: `custom: {}` oder `[]` gilt als wahr und ergibt lauter Nullgewichte statt Preset. [dc-task:2582568187] [x] Schon behoben: `cleanWeights` gibt für `{}`/`[]` null zurück, dann gilt das Preset (Test in viertel.test.js).
 - R5-37 🔴 `web/scoring.js:173`: Alle Regler auf 0 ergeben überall 100 und „Passt gut zu dir“. Hinweis „Nichts gewählt“.
 - R5-38 🔴 `web/scoring.js:271-278`: `parseGroup`-Typwörter sind nicht am Wortanfang verankert. „Jessen“ wird Foodie, „Stadler“ Sightseeing. Bindestrich-Namen werden zerlegt („Hans-Peter“).
 - R5-39 🔴 `web/app.js:71`: `new Date('YYYY-MM-DD')` ist UTC, `format` rechnet lokal. Westlich von UTC steht der Wochentag einen Tag zu früh. `timeZone:'UTC'`.
