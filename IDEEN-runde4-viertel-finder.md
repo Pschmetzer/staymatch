@@ -162,9 +162,9 @@ Die Liste wurde gegen den neueren Code geprüft. **Schon vorher da** (nicht neu 
 - 941, 942: brauchen einen zusätzlichen Dienst bzw. Standort (Content-Security-Policy und `Permissions-Policy` blockieren das heute).
 - 985–991, 993, 995, 997, 998: brauchen neue OSM-Felder oder Daten (Öffnungszeiten, Fläche, Barrierefreiheit, Coworking) und eine eigene Prüfung der Datenmenge.
 - 1002: `web/data/index.json` bleibt leer. Vorladen belastet die freiwilligen Overpass-Server (10 Städte, je 30 s Pause) und sollte bewusst von Hand laufen: `node scripts/prefetch-cities.mjs`. Hinweis: Die Abfrage hat jetzt eine Spalte mehr (`shop`).
-- 1003 (app.js teilen): In einer anderen Arbeit wird `app.js` gerade in `app-*.js` aufgeteilt. Das hier nicht doppelt tun.
-- 1005 (Web Worker): Das Raster in `scoreAreas` (1006) bringt den größten Teil des Gewinns.
-- 1008: nicht gewollt (keine Telemetrie). 1007 ist umgesetzt (Status PR), 1009 war schon auf main.
+- 1003 (app.js teilen): In einer anderen Arbeit wird `app.js` gerade in `app-*.js` aufgeteilt. Das hier nicht doppelt tun. [rejected: Teile liegen schon in `app-boot.js`, `app-ui.js`, `app-extra.js`; eine weitere Teilung von `app.js` braucht eine eigene Entscheidung, Grund bei Zeile 1003] [dc-task:2658036244]
+- 1005 (Web Worker): Das Raster in `scoreAreas` (1006) bringt den größten Teil des Gewinns. [x] (Status: auf main, `web/score-worker.js` mit Rückfall in den Hauptthread, siehe Zeile 1005) [dc-task:0189995740]
+- 1008: nicht gewollt (keine Telemetrie). 1007 ist umgesetzt (Status PR), 1009 war schon auf main. [rejected: bewusst nicht gewollt, Grund bei Zeile 1008] [dc-task:3438442397]
 
 **Noch nicht auf der echten Seite geprüft 🔍:** Airbnb-Parameter `children`, `infants`, `min_bedrooms` (933, 934); echte Overpass-Antwort für eine Großstadt mit der neuen Abfrage (nur ein kleiner Ort wurde live getestet, Spielplätze und Fitnessstudios vergrößern die Antwort). Alle Browser-Prüfungen liefen mit künstlichen Daten.
 
