@@ -94,9 +94,9 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 976. 🟠 Nummerierte Marker statt Dauer-Tooltips: Bei drei Dauer-Tooltips (`permanent: i < 3`) überlappen sich Namen in dichten Gebieten. (S)
 977. 🟠 Hover auf Karte hebt die Karte in der Liste hervor und umgekehrt (Karte ↔ Liste, ohne Nr. 96 doppelt: dort nur Scrollen). (S)
 978. 🟠 Beim Laden schon die Stadtkarte zeigen (Geocoding ist nach 2 s fertig, Overpass braucht bis zu 60 s). Wartezeit wirkt kürzer. (S)
-979. 🟠 Ausschnitt der ausgewerteten Fläche als Rahmen zeichnen („Nur dieser Bereich wurde bewertet“). Zu Nr. 670. (S)
-980. 🟠 Schalter „Bars / Parks / Sehenswürdigkeiten / Bahn anzeigen“ (Nr. 100) mit Zähler. (S)
-981. ♿ Karte hat kein `aria-label`/`role` und ist per Tastatur nicht nutzbar. Hinweis „Liste unten enthält dieselben Infos“. (S)
+979. ✅ (Status: schon auf main, `drawBBox` in `web/app.js` zeichnet den gestrichelten Rahmen, die Legende sagt „Gestrichelt: ausgewertete Fläche“) [dc-task:2331991020] 🟠 Ausschnitt der ausgewerteten Fläche als Rahmen zeichnen („Nur dieser Bereich wurde bewertet“). Zu Nr. 670. (S)
+980. ✅ (Status: Schalter schon auf main, `poiToggles` in `web/app.js`; Zähler je Schalter in diesem PR) [dc-task:0312907483] 🟠 Schalter „Bars / Parks / Sehenswürdigkeiten / Bahn anzeigen“ (Nr. 100) mit Zähler. (S)
+981. ✅ (Status: schon auf main, `web/app.html`: `role="region"` und `aria-label` mit Hinweis auf die Liste; Pins `keyboard: false`, die Liste mit Fokussprung ist der Tastaturweg) [dc-task:1328549596] ♿ Karte hat kein `aria-label`/`role` und ist per Tastatur nicht nutzbar. Hinweis „Liste unten enthält dieselben Infos“. (S)
 982. 🟠 Zoom-Standard auf die Top 3 statt auf alle 8, wenn Streuung groß ist. (S)
 983. 🟠 Kartenkreise zeichnen den Airbnb-Suchausschnitt (Rechteck) mit, damit klar ist, was der Link zeigt. (S)
 
