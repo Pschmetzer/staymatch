@@ -393,7 +393,14 @@ const noRetry = m => SM.failure('empty', m, { noRetry: true });
 // Netzfehler von fetch (TypeError) bekommen hier ihre Klasse; alles andere geht unverändert weiter
 const netFail = e => { throw e instanceof TypeError ? SM.failure('network', e.message) : e; };
 // Eine Stelle für die Anzeige: Fehlerklasse → Text. Nur ein Netzfehler hat einen eigenen Text; sonst gilt der Text des Werfers.
-const errorText = e => SM.errorKind(e) === 'network' ? t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.') : e.message;
+// Blockiert die Content-Security-Policy einen Abruf, wirft fetch denselben TypeError wie bei einem Netzfehler; nur das Ereignis verrät den Unterschied
+let cspBlock = null;
+document.addEventListener('securitypolicyviolation', ev => { if (ev.violatedDirective && ev.violatedDirective.startsWith('connect-src')) cspBlock = { at: Date.now(), host: String(ev.blockedURI || '').replace(/^https?:\/\//, '').split('/')[0].slice(0, 80) }; });
+const errorText = e => {
+  if (SM.errorKind(e) !== 'network') return e.message;
+  if (cspBlock && Date.now() - cspBlock.at < 60000) return t('Der Browser hat einen Abruf blockiert (Sicherheitsrichtlinie, {host}). Das ist kein Netzfehler. Bitte melde es uns.', { host: cspBlock.host || '?' });
+  return t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.');
+};
 async function geocode(city, signal) {
   const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal }).catch(netFail);
   if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));

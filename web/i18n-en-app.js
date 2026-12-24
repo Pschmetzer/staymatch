@@ -127,6 +127,7 @@
     'Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.': 'No neighbourhoods found in OpenStreetMap. Try another city.',
     'Suche abgebrochen. Du kannst es jederzeit nochmal starten.': 'Search cancelled. You can start it again at any time.',
     'Du bist offline. Internet prüfen und nochmal versuchen.': "You're offline. Check your internet connection and try again.",
+    'Der Browser hat einen Abruf blockiert (Sicherheitsrichtlinie, {host}). Das ist kein Netzfehler. Bitte melde es uns.': 'The browser blocked a request (security policy, {host}). This is not a network error. Please report it.',
     'Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.': 'Could not reach the map service. Check your internet connection and try again.',
     'Wünsche und Einstellungen ändern': 'Change preferences and settings',
     'Einstellungen einklappen': 'Collapse settings',
