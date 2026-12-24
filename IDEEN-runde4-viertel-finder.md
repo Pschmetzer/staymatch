@@ -118,13 +118,13 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 997. [rejected: braucht neue OSM-Spalten (`wheelchair`, `highway=elevator`, `amenity=bench`) in der Overpass-Abfrage und in allen vorgeladenen Städten; Bänke sind sehr viele Treffer und vergrößern die Antwort stark, braucht eine eigene Prüfung der Datenmenge, siehe Hinweis bei 985–991] [dc-task:0361043574] 🟢 Typ „Barrierefrei“ (Aufzüge, ebene Wege, Bänke). (M)
 998. [rejected: `diet:vegan` ist ein Zusatz-Tag an Restaurants und braucht eine neue Spalte in `FIELDS`; das ändert das Format aller vorgeladenen Städte (Zeilen mit alter Spaltenzahl würden verworfen), eigene Prüfung nötig, siehe Hinweis bei 985–991] [dc-task:0141018854] 🟢 Typ „Vegan/vegetarisch“ (`diet:vegan`). (S)
 999. ✅ (Status: PR; eigene Kategorie `photo`: Aussichtspunkte und `tourism=artwork`, Typ „Fotospots“; Murals nicht von anderen Kunstwerken getrennt, das bräuchte `artwork_type`) [dc-task:1461739543] 🟢 Typ „Fotospots“ (`tourism=viewpoint`, Murals). (S)
-1000. 🟢 Kombinationen („Party + Foodie“) als Mischtyp, ohne zusätzliche Person. (M)
+1000. ✅ (Status: bereits auf main; zweiter Typ je Person `type2`, „halb {typ}“ in `web/app.js`, Mittelwert in `weightsOf`, getestet in `tests/viertel.test.js`) [dc-task:3812075415] 🟢 Kombinationen („Party + Foodie“) als Mischtyp, ohne zusätzliche Person. (M)
 
 ## F. Technik und Qualität 📦
 
-1001. 📦 Funktionen `weakness`, `pickDiverse`, `categoriesOf` im Test (`tests/core.test.js`): Heute deckt der Test vor allem Plugin-Logik ab. Dazu einige Grenzfälle: 0 Personen, nur negative Gewichte, Viertel ohne Orte. (S)
+1001. ✅ (Status: PR; `tests/r16-grenzfaelle.test.js`) [dc-task:0861638890] 📦 Funktionen `weakness`, `pickDiverse`, `categoriesOf` im Test (`tests/core.test.js`): Heute deckt der Test vor allem Plugin-Logik ab. Dazu einige Grenzfälle: 0 Personen, nur negative Gewichte, Viertel ohne Orte. (S)
 1002. ✅ 📦 (Status: PR; index.json ist gefüllt, `check:data` schlägt bei weniger als 10 Städten fehl) [dc-task:3531836373] `index.json` war `{}` (`web/data/index.json`): Die Vorab-Daten laufen nicht, jede Stadt dauert bis zu 1 Minute. Die 30 häufigsten Reiseziele vorab laden und im Deploy prüfen, dass `index.json` nicht leer ist. (S)
-1003. 📦 `app.js` ist eine Datei mit 323 Zeilen. In `geo.js` (Geocoding + Overpass), `ui.js`, `share.js` teilen, damit Tests ohne Browser möglich sind. (M)
+1003. 📦 [rejected: `app.js` hat inzwischen über 1000 Zeilen und ist DOM-Code mit gemeinsamem Zustand; Geocoding, Overpass und Wertung liegen schon testbar in `web/scoring.js`/`shared/core.js`, ein offener PR (#128) ändert `app.js` gerade, und die Notiz weiter unten sagt, dass eine andere Arbeit die Aufteilung macht. Eine Teilung braucht eine eigene Entscheidung] [dc-task:0199105691] `app.js` ist eine Datei mit 323 Zeilen. In `geo.js` (Geocoding + Overpass), `ui.js`, `share.js` teilen, damit Tests ohne Browser möglich sind. (M)
 1004. 📦 Overpass-Abfrage aus `CATEGORIES` erzeugen (Nr. 540), dabei einen Test, der Abfrage und Kategorien abgleicht. (S)
 1005. 📦 `compute()` in einen Web Worker verlegen: Bei Großstädten (14 000 Orte × 250 Viertel) bleibt die Seite sonst beim Tippen kurz hängen. (M)
 1006. 📦 Räumliches Raster statt jedes-mit-jedem in `scoreAreas`: Faktor 20 schneller (Nr. 146 benennt das Problem, hier die Lösung mit Zellen von `r`). (M)
