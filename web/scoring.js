@@ -446,7 +446,7 @@
   // Schlüssel für den Index der Vorab-Städte: „Barcelona, Spanien“, „Wien (Österreich)“ und „ROM “ finden die Datei,
   // „Paris, Texas“ oder „Rome, Georgia“ dagegen nicht (sonst kämen die Daten der falschen Stadt).
   function cityKeys(s) {
-    const n = C.normCity, full = String(s || '');
+    const n = C.normCity, full = String(s || '').replace(/\s+/g, ' ');
     const noParen = full.replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim();
     const rest = [...(full.match(/\(.*?\)/g) || []).map(x => x.slice(1, -1)), ...noParen.split(',').slice(1)].map(x => n(x)).filter(Boolean);
     const out = [n(full)];

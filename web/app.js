@@ -429,10 +429,11 @@ async function prefetched(city, signal) {
 
 // Ergebnis pro Stadt einen Tag lang im Browser merken (spart die langsame Abfrage)
 const CACHE = 'sm_osm4_'; // Version 4: Zeilen als Arrays wie in web/data (etwa halb so groß wie Objekte)
-function cacheGet(k) {
+const CACHE_FRESH = 864e5, CACHE_KEEP = 30 * 864e5; // frisch: ein Tag; als Rückfall bei Serverausfall: 30 Tage
+function cacheGet(k, maxAge = CACHE_FRESH) {
   try {
     const c = JSON.parse(sessionStorage.getItem(k) || localStorage.getItem(k));
-    return c && Date.now() - c.t < 864e5 && Array.isArray(c.rows) ? { t: c.t, rows: C.rowsToTags(c.fields, c.rows) } : null;
+    return c && Date.now() - c.t < maxAge && Array.isArray(c.rows) ? { t: c.t, rows: C.rowsToTags(c.fields, c.rows) } : null;
   } catch { return null; }
 }
 function cacheSet(k, rows) {
@@ -451,7 +452,7 @@ function cacheSet(k, rows) {
 
 // alte Cache-Versionen entfernen
 // alte Versionen und abgelaufene Städte entfernen (sonst bleiben sie liegen, bis der Speicher voll ist)
-try { Object.keys(localStorage).filter(k => /^sm_osm[0-3]?_/.test(k) || (k.startsWith(CACHE) && !cacheGet(k))).forEach(k => localStorage.removeItem(k)); } catch {}
+try { Object.keys(localStorage).filter(k => /^sm_osm[0-3]?_/.test(k) || (k.startsWith(CACHE) && !cacheGet(k, CACHE_KEEP))).forEach(k => localStorage.removeItem(k)); } catch {}
 
 let map, layer, poiLayer, bboxLayer, circles = [], cmp = [], lastData = null, lastView = null; // lastData: geladene Viertel + Orte → Neuberechnung ohne Netz
 const radius = () => +$('radius').value || 800;
@@ -529,7 +530,7 @@ async function run(pick) {
   // Alte Ergebnisse bleiben stehen, bis neue da sind (bei einem Fehler gehen sie nicht verloren)
   try {
     // 1) vorab geladene Stadt (sofort, ohne Anfrage an OpenStreetMap-Server)
-    let geo, rows = null, at = Date.now();
+    let geo, rows = null, at = Date.now(), staleNote = '';
     const pre = pick ? null : await prefetched(city, signal);
     let meta = null;
     if (pre) { geo = pre.geo; rows = pre.rows; at = pre.at || at; meta = pre.meta; }
@@ -546,14 +547,22 @@ async function run(pick) {
       const cacheKey = CACHE + geo.bbox.map(x => x.toFixed(3)).join(',');
       const hit = cacheGet(cacheKey);
       rows = hit && hit.rows; if (hit) at = hit.t;
+      let oldHit = null; // älterer Stand desselben Ortes: Rückfall, wenn die Abfrage scheitert
       const t2 = (rows ? t('Nutze gespeicherte Daten für {name}', { name: geo.name }) : t('Lade Orte in {name} aus OpenStreetMap', { name: geo.name }))
         + (geo.widened ? ' ' + t('Wir suchen in ganz {city}, nicht nur in diesem Viertel.', { city: geo.wide }) : '');
       setBusy.set(stepMsg(2, t2, !rows), 2, !rows, t2);
       if (!rows) {
         const release = keepAwake();
         try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.note && setBusy.note(t('{mb} MB empfangen', { mb: (n / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 }) }))); }
+        catch (e) {
+          // Server nicht erreichbar: lieber ältere gespeicherte Daten mit Hinweis als gar nichts (abgebrochen heißt abgebrochen)
+          oldHit = signal.aborted || e.name === 'AbortError' ? null : cacheGet(cacheKey, CACHE_KEEP);
+          if (!oldHit) throw e;
+          rows = oldHit.rows; at = oldHit.t;
+        }
         finally { release(); }
-        cacheSet(cacheKey, rows); at = Date.now();
+        if (!oldHit) { cacheSet(cacheKey, rows); at = Date.now(); }
+        else staleNote = t('Die Server sind gerade nicht erreichbar. Wir zeigen gespeicherte Daten vom {date}.', { date: new Date(at).toLocaleDateString(LOC) });
       }
     }
 
@@ -567,6 +576,7 @@ async function run(pick) {
     const staleNow = cityId($('city').value) !== lastData.q;
     $('stale').hidden = !staleNow;
     if (staleNow) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: geo.name });
+    else if (staleNote) { $('stale').hidden = false; $('stale').textContent = staleNote; }
     await resolveAnchor(true, signal);
     if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
     await compute(); // bei großen Städten rechnet ein Worker; erst danach gibt es lastView
@@ -587,15 +597,21 @@ $('formToggle').onclick = () => {
   $('formToggle').setAttribute('aria-expanded', String(!c)); $('formToggle').textContent = c ? t('Wünsche und Einstellungen ändern') : t('Einstellungen einklappen');
 };
 // Mehrdeutiger Ortsname („Paris“): Person wählt
+const choiceLabel = c => c.display_name.split(',').map(x => x.trim()).filter((_, j, a) => j === 0 || j >= a.length - 2).join(', ');
 function showChoices(choices) {
   $('status').textContent = t('Mehrere Orte gefunden. Welcher ist gemeint?');
   const box = $('choices'); box.hidden = false;
-  box.innerHTML = choices.map((c, i) => `<button type="button" data-i="${i}">${escapeHtml(c.display_name.split(',').map(x => x.trim()).filter((_, j, a) => j === 0 || j >= a.length - 2).join(', '))}</button>`).join('');
+  box.innerHTML = choices.map((c, i) => `<button type="button" data-i="${i}">${escapeHtml(choiceLabel(c))}</button>`).join('');
   box.insertAdjacentHTML('beforeend', '<button type="button" class="link" data-none>' + t('Keiner davon, Suchbegriff ändern') + '</button>');
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     box.hidden = true;
-    if (b.hasAttribute('data-none')) { $('city').focus(); $('city').select(); } else run(choices[+b.dataset.i]);
+    if (b.hasAttribute('data-none')) { $('city').focus(); $('city').select(); }
+    else {
+      // Gewählten Ort ins Feld übernehmen („Paris, Texas“): sonst speichern Formular und Teilen-Link nur „Paris“ und die Suche landet wieder in Frankreich
+      $('city').value = choiceLabel(choices[+b.dataset.i]); saveForm();
+      run(choices[+b.dataset.i]);
+    }
   };
   box.querySelector('button').focus();
 }
