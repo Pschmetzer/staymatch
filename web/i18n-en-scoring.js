@@ -43,6 +43,7 @@
     'Einkaufen': 'Shopping',
     'Sport': 'Sport',
     'Kultur': 'Culture',
+    'Fotospots': 'Photo spots',
     'Kinderorte': 'Kids’ places',
     'Zufriedenheit je Person. Anklicken zeigt die Zusammensetzung.': 'Satisfaction per person. Click to see the breakdown.',
     'So setzt sich der Wert zusammen: {parts}': 'How the score is made up: {parts}',
@@ -160,7 +161,7 @@
   const core = {
     'Party': 'Nightlife', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places',
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
-    '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture',
+    '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots',
   };
   I.add('en', Object.assign({}, core, en));
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
