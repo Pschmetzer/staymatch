@@ -12,6 +12,8 @@
   "Lena Party, Mia Chill, Tom Sightseeing"
  ],
  "map": {
+  "nur Schnitt": "average only",
+  "nur unzufriedenste Person": "least happy person only",
   "StayMatch – dein passendes Airbnb finden": "StayMatch – find the Airbnb that fits you",
   "Zum Formular springen": "Skip to the form",
   "Zu den Ergebnissen springen": "Skip to the results",

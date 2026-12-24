@@ -73,6 +73,7 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 .wishes small, .wishes .sep { color:var(--muted); font-size:0.75rem; }
 .hint { font-size:0.8125rem; color:var(--dim); margin-top:10px; } .hint a { color:var(--muted); }
 #status { color:var(--muted); margin:6px 0 12px; }
+@media (min-width:901px) and (min-height:820px) { #mapSection { position:sticky; top:72px; z-index:4; background:var(--bg); } }
 #map { height:340px; border-radius:20px; border:1px solid var(--line); margin-bottom:16px; }
 .result { display:grid; gap:9px; margin-bottom:14px; }
 .rh h3 { display:inline; font:inherit; margin:0; }
@@ -116,6 +117,7 @@ details ul { margin:6px 0 0; padding-left:18px; } details li { margin-bottom:3px
 textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); font:inherit; color:inherit; resize:vertical; }
 .rseg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:4px; } .rseg button { min-height:44px; padding:6px 4px; font-size:0.875rem; } .rseg button[aria-pressed=true] { outline:2px solid var(--accent); font-weight:600; }
 .cities { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .cities button { font-size:0.75rem; padding:3px 10px; border-radius:999px; }
+.ends { display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); } .tend { margin-left:86px; }
 .tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; }
 .undo { display:flex; gap:10px; align-items:center; font-size:0.8125rem; margin:8px 0; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); }
 .undo[hidden] { display:none; }
@@ -326,6 +328,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
         <div class="hint" id="anchorInfo" aria-live="polite"></div>
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
+        <div class="ends" aria-hidden="true"><span>nur Schnitt</span><span>nur unzufriedenste Person</span></div>
         <div class="hint" id="fairOut"></div>
       </div>
     </details>
@@ -335,7 +338,8 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
       <button type="submit" class="primary" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Passende Viertel finden</span></button>
       <button type="button" class="link" id="cancel" hidden style="margin-top:6px">✕ Suche abbrechen</button>
     </div>
-    <button type="button" class="link" id="share" title="Mit dem Link öffnest du deine Suche auf einem anderen Gerät oder teilst sie mit Mitreisenden. Die Daten stehen nur im Link." style="display:block;margin-top:6px">🔗 Link zum Teilen kopieren</button>
+    <button type="button" class="link" id="share" aria-describedby="shareHint" style="display:block;margin-top:6px">🔗 Link zum Teilen kopieren</button>
+    <div class="hint" id="shareHint">Mit dem Link öffnest du deine Suche auf einem anderen Gerät oder teilst sie mit Mitreisenden. Die Daten stehen nur im Link.</div>
     <label class="hint" style="display:block"><input type="checkbox" id="shareAnon"> Ohne Namen teilen (Mitreisende erscheinen als „Person 1, 2 …“)</label>
     <label class="hint" style="display:block"><input type="checkbox" id="shareInit"> Nur Initialen teilen (aus „Anna Berg“ wird „A. B.“)</label>
     <div class="hint" id="shareMsg" role="status" aria-live="polite"></div>
