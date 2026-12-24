@@ -2,6 +2,10 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Alles zu Fuß: nur kurze Wege.': 'Everything on foot: short walks only.',
+    'Standard: Alltägliches in zehn Minuten zu Fuß.': 'Default: daily needs within a ten-minute walk.',
+    'Etwas mehr Auswahl, rund 15 Minuten zu Fuß.': 'A bit more choice, about a 15-minute walk.',
+    'Mit Bahn oder Rad: viel Auswahl, aber weiter weg.': 'By train or bike: lots of choice, but further away.',
     'Schrift größer (jetzt {p} %)': 'Larger text (now {p} %)',
     'Schrift kleiner': 'Smaller text',
     'Wünsche als Satz eingeben': 'Enter wishes as a sentence',
