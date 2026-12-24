@@ -95,19 +95,19 @@ Dateipfade: `ext/` = `extension/`.
 - R5-72 🟠 Die Landing-Eingabe (Stadt, Daten, Gäste) wird nicht an `/app` übergeben. Deeplink `?c=Lissabon&n=2`, nützt auch Stadtseiten und QR-Codes.
 - R5-73 🟠 `index.html:256-262`: Schnellstart-Formular ohne `min` bei Datumsfeldern, Abreise nicht an Anreise gekoppelt.
 - R5-74 🟠 Karte: Mausrad fängt das Seiten-Scrollen ab, Karte nicht sticky, Kartenfilter starten alle aus, kleine Punkte ohne Legende.
-- R5-75 🟠 Karten sind ~14 Zeilen hoch, 8 Karten ergeben ~110 Zeilen. Details in `<details>`, dazu Kompaktansicht als Tabelle.
-- R5-76 🟠 `scroll-margin-top` fehlt, das Scrollen landet unter der 64-px-Nav. Mobile Tastatur korrigiert Städte (`spellcheck`, `autocapitalize`).
-- R5-77 🟠 Wartezeit bis 2 Minuten: Skeleton-Karten und „Server 2 von 3“ statt leerer Fläche.
-- R5-78 🟠 Sortier-`select` wird bei Namensänderung neu gebaut, der offene Dropdown schließt. Vergleich auf 2 Viertel begrenzt, der dritte Haken entfernt still den ersten.
+- [x] R5-75 🟠 Karten sind ~14 Zeilen hoch, 8 Karten ergeben ~110 Zeilen. Details in `<details>`, dazu Kompaktansicht als Tabelle. Teilweise: Nebenangaben (Kategorie-Balken, Zählungen, Wege, Orte in der Nähe) stehen jetzt in einem `<details>` je Karte (`cardHtml`); die Kompaktansicht als Tabelle ist nicht gebaut.
+- [x] R5-76 🟠 `scroll-margin-top` fehlt, das Scrollen landet unter der 64-px-Nav. Mobile Tastatur korrigiert Städte (`spellcheck`, `autocapitalize`). Schon umgesetzt: `scroll-margin-top:80px` auf Ergebnissen und Status, Stadtfeld mit `spellcheck="false"` und `autocapitalize="words"` (`app.html`).
+- [x] R5-77 🟠 Wartezeit bis 2 Minuten: Skeleton-Karten und „Server 2 von 3“ statt leerer Fläche. Schon umgesetzt: Ladeanzeige mit Fortschrittsring, Schritten, Resthinweis und Servermeldung („Server {i} antwortet langsam, frage zusätzlich Server {n} an“) statt leerer Fläche (`setBusy`).
+- [x] R5-78 🟠 Sortier-`select` wird bei Namensänderung neu gebaut, der offene Dropdown schließt. Vergleich auf 2 Viertel begrenzt, der dritte Haken entfernt still den ersten. Schon umgesetzt: das Sortier-`select` wird nur bei geänderter Optionsliste neu gebaut (`dataset.sig`); fällt ein Viertel aus dem Vergleich, meldet `cmpMsg` es.
 
 ## E. Plugin: Parser, Preise, Sprachen 🔴
 
-- R5-79 🔴 `ext/parse.js:10`: `CUR` kennt `R$`, `MX$`, `¥`, `₹`, `SEK/NOK/DKK`, `lei` nicht. Auf .com.br und .mx wird `R$ 350` als `$` gelesen.
-- R5-80 🔴 `ext/parse.js:144,117`: Bei Rabatten gewinnt der durchgestrichene Preis („896 € 702 €“). `discountedPrice`/`originalPrice` aus dem State nutzen.
-- R5-81 🔴 `ext/parse.js:152`: `/verfügbar|available/` trifft auch „Nicht verfügbar“ und löst `multiUnit` falsch aus.
-- R5-82 🔴 `ext/parse.js:14,16,42`: `TOTAL_RE`, `NIGHT_RE`, `REVIEW_WORD` ohne PT, EL, DA, FI, TR. In .com.br und .gr bleibt die Einheit geraten, Rating plus Zahl wird nicht gelesen.
-- R5-83 🔴 `ext/parse.js:126,151`: Fehlt die Einheit im Label, gilt der Preis als Nachtpreis. Ein Gesamtpreis wird dann um den Faktor „Nächte“ falsch gewertet (`rank.js:104-113`). Plausibilitätsprüfung gegen den Median der Seite.
-- R5-84 🔴 `ext/parse.js:46`: „4,92 (1 234)“ (FR, NBSP) scheitert komplett, auch der Sternewert geht verloren. Fallback über das `aria-label` der Sterne.
+- [x] R5-79 🔴 `ext/parse.js:10`: `CUR` kennt `R$`, `MX$`, `¥`, `₹`, `SEK/NOK/DKK`, `lei` nicht. Auf .com.br und .mx wird `R$ 350` als `$` gelesen. Schon umgesetzt: `CUR` kennt `R$`, `MX$`, `¥`, `₹`, SEK/NOK/DKK, `lei` (`tests/r5-parser.test.js`).
+- [x] R5-80 🔴 `ext/parse.js:144,117`: Bei Rabatten gewinnt der durchgestrichene Preis („896 € 702 €“). `discountedPrice`/`originalPrice` aus dem State nutzen. Schon umgesetzt: `priceOf` nimmt den späteren, niedrigeren Preis, im State gilt `discountedPrice`.
+- [x] R5-81 🔴 `ext/parse.js:152`: `/verfügbar|available/` trifft auch „Nicht verfügbar“ und löst `multiUnit` falsch aus. Schon umgesetzt: `NOT_AVAIL` wird vor `MULTI_RE` entfernt.
+- [x] R5-82 🔴 `ext/parse.js:14,16,42`: `TOTAL_RE`, `NIGHT_RE`, `REVIEW_WORD` ohne PT, EL, DA, FI, TR. In .com.br und .gr bleibt die Einheit geraten, Rating plus Zahl wird nicht gelesen. Schon umgesetzt: Einheiten und `REVIEW_WORD` für PT, EL, DA, FI, TR.
+- [x] R5-83 🔴 `ext/parse.js:126,151`: Fehlt die Einheit im Label, gilt der Preis als Nachtpreis. Ein Gesamtpreis wird dann um den Faktor „Nächte“ falsch gewertet (`rank.js:104-113`). Plausibilitätsprüfung gegen den Median der Seite. Schon umgesetzt: Plausibilitätsprüfung gegen den Seitenmedian (`rank.js`, Test R5-83).
+- [x] R5-84 🔴 `ext/parse.js:46`: „4,92 (1 234)“ (FR, NBSP) scheitert komplett, auch der Sternewert geht verloren. Fallback über das `aria-label` der Sterne. Schon umgesetzt: NBSP-Anzahl und Sterne-Fallback über `ratingFromAria`.
 - R5-85 🔴 `ext/parse.js:48`: „Neu“ und „Lesefehler“ sind nicht unterscheidbar (beides `null`). `rank.js:253` warnt dann „noch keine Bewertungen“. `isNew` separat.
 - R5-86 🔴 `ext/parse.js:63-71`: „1 gemeinsames Bad“, „1 Privatbad“ werden nicht erkannt. `details()` kennt nur DE/EN/FR/ES/IT, für NL, PT, PL, DA, SV, NO, FI, EL, CS bleiben Zimmer, Betten, Bäder `null`.
 - R5-87 🔴 `ext/parse.js:54`: „Queensize-Bett“, „Kingsize-Bett“ (DE) nicht erkannt, Kinderbett und Couch zählen nicht als Schlafplatz. Betten und Schlafplätze sauber trennen (`rank.js:280`).
