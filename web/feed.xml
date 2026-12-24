@@ -14,8 +14,13 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Hinzugefügt (Runden 8 bis 10)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Geändert&lt;/h3&gt;
 &lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Die Karte lädt die OpenStreetMap-Kacheln erst nach Klick auf „Kartenbild von OpenStreetMap laden“; vorher geht keine Anfrage (und keine IP-Adresse) an &lt;code&gt;tile.openstreetmap.org&lt;/code&gt;. Datenschutztexte angepasst (R5-11).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Hinzugefügt (Runden 8 bis 10)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Bei großen Städten (ab 200 000 Viertel × Orte) rechnet ein Web Worker (&lt;code&gt;score-worker.js&lt;/code&gt;) die Wertung der Viertel, die Seite bleibt beim Tippen bedienbar; ohne Worker oder bei einem Fehler rechnet sie wie bisher im Hauptthread. Neuer Test gleicht die Overpass-Abfrage mit &lt;code&gt;CATEGORIES&lt;/code&gt; ab.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: neuer Typ „Fotospots“ mit eigener Kategorie (Aussichtspunkte und Kunstwerke im Freien, &lt;code&gt;tourism=viewpoint&lt;/code&gt; und &lt;code&gt;tourism=artwork&lt;/code&gt;; Aussichtspunkte zählen weiter auch bei Sightseeing). Die Overpass-Abfrage hat einen Wert mehr (&lt;code&gt;artwork&lt;/code&gt;, Städte neu vorladen); „Murals“ werden nicht von anderen Kunstwerken getrennt.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder, Viertelkarte: Parks/Gärten und Cafés getrennt gezählt (mit Hinweis, wenn es viele Cafés, aber keinen Park gibt) und die Entfernung zum nächsten Strand in Metern; die Wertung bleibt unverändert.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Kultur ist eine eigene Kategorie (Theater, Kinos, Kulturzentren, Musikclubs) und nicht mehr in „Sightseeing“ enthalten. Der Typ „Kultur“ gewichtet sie mit 1 und Sehenswürdigkeiten mit 0,6; die Overpass-Abfrage hat vier Werte mehr (Städte neu vorladen). Alte Wunsch-Links mit acht Reglern gelten weiter.&lt;/li&gt;
