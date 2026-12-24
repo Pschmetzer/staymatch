@@ -296,23 +296,26 @@ $('maxcenter').addEventListener('change', () => { saveForm(); shown = 8; rescore
 // Ankerpunkt (optional, z. B. „Hauptbahnhof“ oder „Flughafen“): wird in der gesuchten Stadt gesucht; die Nähe zählt zu 20 % in die Wertung,
 // dazu der Ankunftswert mit Gepäck. Ohne Treffer bleibt er aus (Hinweis), die Suche selbst scheitert nie daran.
 let anchorPt = null, anchorCtrl = null;
-async function resolveAnchor(quiet) {
+const anchorKey = () => lastData ? `${lastData.q}|${(+lastData.geo.lat).toFixed(2)},${(+lastData.geo.lon).toFixed(2)}` : ''; // Stadtname und gewählter Treffer
+const anchorOk = () => !!anchorPt && anchorPt.k === anchorKey() && anchorPt.text === $('anchor').value.trim();
+async function resolveAnchor(quiet, outer) {
   const txt = $('anchor').value.trim(), info = $('anchorInfo');
   if (anchorCtrl) anchorCtrl.abort();
   if (!txt || !lastData) { anchorPt = null; info.textContent = txt ? t('Gilt ab der nächsten Suche.') : ''; if (!quiet) rescore(); return; }
-  if (anchorPt && anchorPt.q === lastData.q && anchorPt.text === txt) { if (!quiet) rescore(); return; }
-  const ctrl = anchorCtrl = new AbortController();
+  if (anchorOk()) { if (!quiet) rescore(); return; }
+  const ctrl = anchorCtrl = new AbortController(), stop = () => ctrl.abort(), timer = setTimeout(stop, 8000); // Abbruch der Suche und Zeitgrenze beenden auch diese Abfrage
+  if (outer) outer.addEventListener('abort', stop, { once: true });
   info.textContent = t('Suche Ankerpunkt …');
   try {
     const hits = (await geocode(`${txt}, ${lastData.geo.name}`, ctrl.signal)).map(h => C.geoFromNominatim(h)).filter(Boolean);
     const near = hits.find(h => C.distM(h, lastData.geo) < 40000) || null; // nur Treffer in der Nähe der Stadt
-    if (ctrl.signal.aborted) return;
-    anchorPt = near ? { q: lastData.q, text: txt, lat: near.lat, lon: near.lon, name: near.name } : null;
+    anchorPt = near ? { k: anchorKey(), text: txt, lat: near.lat, lon: near.lon, name: near.name } : null;
     info.textContent = near ? t('Ankerpunkt: {name}', { name: near.name }) : t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
   } catch (e) {
-    if (ctrl.signal.aborted) return;
+    if (outer && outer.aborted) return; // Suche abgebrochen: nichts mehr tun
+    if (ctrl !== anchorCtrl) return; // eine neuere Abfrage hat übernommen
     anchorPt = null; info.textContent = t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
-  }
+  } finally { clearTimeout(timer); if (outer) outer.removeEventListener('abort', stop); }
   if (!quiet) rescore();
 }
 $('anchor').addEventListener('change', () => { saveForm(); shown = 8; resolveAnchor(false); });
@@ -560,7 +563,8 @@ async function run(pick) {
     const staleNow = cityId($('city').value) !== lastData.q;
     $('stale').hidden = !staleNow;
     if (staleNow) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: geo.name });
-    await resolveAnchor(true);
+    await resolveAnchor(true, signal);
+    if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
     compute();
     // Auf dem Handy liegt das Ergebnis unter dem Formular: Formular einklappen und dorthin scrollen
     if (matchMedia('(max-width:900px)').matches && lastView) {
@@ -633,7 +637,7 @@ function compute() {
   const r = radius();
   SM.scoreAreas(areas, pois, r);
   SM.annotateCentre(areas, geo);
-  SM.annotateAnchor(areas, anchorPt && anchorPt.q === lastData.q && anchorPt.text === $('anchor').value.trim() ? anchorPt : null);
+  SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.

@@ -57,3 +57,20 @@ test('Ruhe-Balken folgt dem Lärmproxy: viel Nachtleben = weniger Ruhe', () => {
   const calm = mk('R', 48, 11, 0), loud = mk('L', 48, 11, 1);
   assert.ok(SM.quietScore(calm) > SM.quietScore(loud));
 });
+
+test('Teilen-Link trägt den Ankerpunkt; alte Links ohne ihn ergeben leeres Feld', () => {
+  const st = { c: 'Rom', i: '', o: '', b: 0, bm: 'total', r: '800', mc: '0', k: 0, y: 0, bd: false, m: [], mw: 'g', an: 'Termini', fairness: 0.6, people: [{ name: 'A', type: 'chill' }], wishes: [] };
+  assert.equal(SM.shareDecode(SM.shareEncode(st)).form.an, 'Termini');
+  assert.equal(SM.shareDecode(SM.shareEncode({ ...st, an: undefined })).form.an, '');
+});
+
+test('Aufschlüsselung: mit Ankerpunkt Summe = Wert, ohne ändert sich nichts', () => {
+  const a = mk('X', 48, 11); a.norm = { ...a.norm, sights: 0.5 };
+  const p = { sights: 1 };
+  const sum = parts => parts.reduce((x, y) => x + y.pts, 0);
+  assert.equal(sum(SM.breakdown(a.norm, p)), 50);
+  SM.annotateAnchor([a], { lat: 48.0, lon: 11.0 }); // direkt am Ankerpunkt
+  const parts = SM.breakdown(a.norm, p);
+  assert.equal(sum(parts), SM.groupScore(a.norm, [{ name: 'A', w: p }]).total);
+  assert.ok(parts.some(x => x.key === 'anchor'));
+});

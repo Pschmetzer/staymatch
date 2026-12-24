@@ -2,6 +2,7 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
     'Ruhe (geschätzt)': 'Quiet (estimated)',
     'Ankunft mit Gepäck': 'Arrival with luggage',
     '{km} km zum Ankerpunkt, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)': '{km} km to the anchor point, ≈ {m} min on foot with luggage (rough estimate)',
