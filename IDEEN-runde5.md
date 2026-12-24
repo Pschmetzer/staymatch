@@ -30,9 +30,9 @@ Dateipfade: `ext/` = `extension/`.
 - R5-16 ✅ (Status: PR, Option „Verlauf automatisch löschen“ nach 6/12 Monaten, Standard aus, `extension/retention.js`) [dc-task:1143779555] 🔒 Automatische Löschfrist für den Plugin-Verlauf (z. B. 6 oder 12 Monate nach `lastSeen`, 👍 ausgenommen).
 - R5-17 ✅ (schon umgesetzt: `exportJson` im Popup und in den Optionen nimmt Notizen, Namen und Reise nur auf Wunsch mit, `sanitizeListings`/`sanitizeTrip`) [dc-task:0940559974] 🔒 `ext/popup.js:80`: JSON-Export enthält Notizen und die Reise samt Namen. Export-Dialog „ohne Namen/ohne Notizen“.
 - R5-18 ✅ (schon umgesetzt: `web/.well-known/security.txt`, Header in `web/vercel.json`) [dc-task:2103778111] 🔒 `/.well-known/security.txt` fehlt trotz `SECURITY.md`.
-- R5-19 🔒 `ext/manifest.json`: `exclude_matches` für `/book/*`, `/account-settings/*`, `/hosting/*`, `/messaging/*`. Alle 8 Skripte laufen heute auf jeder Airbnb-Seite.
-- R5-20 🔒 `PRIVACY.md:29`: offenes „TODO Nutzer“ (E-Mail, verantwortliche Stelle). Der Store verlangt eine Kontaktadresse.
-- R5-21 🔒 Die ZIP-Datei trägt keine Prüfsumme auf der Seite. SHA-256 neben dem Download und im Build mitschreiben, dazu Provenance-Attestierung im Release.
+- R5-19 ✅ (schon umgesetzt: `exclude_matches` für `/book/*`, `/account-settings/*`, `/hosting/*`, `/messaging/*` in `extension/manifest.json`) [dc-task:0530778311] 🔒 `ext/manifest.json`: `exclude_matches` für `/book/*`, `/account-settings/*`, `/hosting/*`, `/messaging/*`. Alle 8 Skripte laufen heute auf jeder Airbnb-Seite.
+- R5-20 [rejected: braucht eine echte Kontaktadresse und verantwortliche Stelle vom Betreiber; `PRIVACY.md` sagt offen, dass nichts erfunden wird] [dc-task:1398398033] 🔒 `PRIVACY.md:29`: offenes „TODO Nutzer“ (E-Mail, verantwortliche Stelle). Der Store verlangt eine Kontaktadresse.
+- R5-21 ✅ (Status: PR, Build und Release-Workflow schrieben `.sha256` und Provenance schon; neu: Link „SHA-256“ neben dem Download auf der Startseite) [dc-task:1847785414] 🔒 Die ZIP-Datei trägt keine Prüfsumme auf der Seite. SHA-256 neben dem Download und im Build mitschreiben, dazu Provenance-Attestierung im Release.
 - R5-22 🔒 `ext/content-common.js:11` schreibt `pschmetzer`, PRIVACY und STORE schreiben `Pschmetzer`. Vereinheitlichen.
 
 ## B. Fehler: Web-App 🔴
