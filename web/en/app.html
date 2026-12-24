@@ -87,6 +87,7 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 a.btn { display:inline-block; background:var(--btn); color:var(--btnText); text-decoration:none; padding:9px 14px; border-radius:12px; font-weight:600; font-size:0.875rem; }
 
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.tinfo p { margin:2px 0 6px; font-size:0.8125rem; } .tinfo button.link { padding:0 2px; min-height:24px; font-size:inherit; } .twhy { margin:0 0 8px; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); } .twhy p { margin:0 0 6px; } .twhy ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:2px 12px; font-size:0.8125rem; }
 .pbox { margin-bottom:6px; } .pbox .person { margin-bottom:0; }
 .person { grid-template-columns:1fr 1.2fr 36px 36px; }
 .tune { margin:6px 0 10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); }
@@ -351,7 +352,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
         <ol class="steps" id="ldSteps" aria-hidden="true"><li>Find the city</li><li>Load places</li><li>Rate neighbourhoods</li></ol>
         <p class="ldnote" id="ldNote" aria-hidden="true"></p>
         <p class="ldtip" id="ldTip" aria-hidden="true"></p>
-        <ul id="ldTips" hidden><li>We count bars, cafés, parks, sights and stops within the radius of each neighbourhood.</li><li>With travel companions, the least satisfied person counts most, so the majority does not simply win.</li><li>The data comes live from OpenStreetMap, maintained by volunteers. Big cities take a little longer.</li><li>The cities under “Popular destinations” are preloaded and appear instantly.</li><li>Once a city has loaded, every further search there today runs without waiting.</li><li>With the Chrome plugin you see the three best listings directly on Airbnb.</li></ul>
+        <ul id="ldTips" hidden><li>We count bars, cafés, parks, sights and stops within the radius of each neighbourhood.</li><li>With travel companions, the least satisfied person counts most, so the majority does not simply win.</li><li>The data comes live from OpenStreetMap, maintained by volunteers. Big cities take a little longer.</li><li>The cities under “Popular destinations” are preloaded and appear instantly.</li><li>Once a city has loaded, every further search there today runs without waiting.</li></ul>
       </div>
     </div>
     <div class="card" id="intro">
