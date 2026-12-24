@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ## [Unveröffentlicht] - 2026-11-14
 
 ### Hinzugefügt (Runden 8 bis 10)
+- Viertel-Finder, Karte: Zähler an jedem Orte-Schalter (Orte in den gezeigten Vierteln).
 - Viertel-Finder: Auszeichnung „Ruhigste Nacht“ für das Viertel mit dem besten Lärmproxy, nur wenn es dort wirklich wenig Nachtleben gibt.
 - Viertel-Finder: Kurzbeschreibung je Reisetyp unter dem Auswahlfeld und ein Gewichte-Fenster („Gewichte“, −10 bis +10 je Kategorie, dieselben Werte wie die Regler); der Chrome-Plugin-Tipp erscheint nicht mehr in der Wartezeit, sondern erst nach den Ergebnissen.
 - Viertel-Finder: Story-Bild (9:16) der Gruppen-Abstimmung für Instagram, mit Vierteln und Stimmenzahl, ohne Namen und Reisedaten.
