@@ -144,7 +144,19 @@ $('checkin').addEventListener('change', () => syncMin(true));
 $('checkout').addEventListener('change', () => syncMin(true));
 syncMin(false);
 
+// Namensvorschläge aus gespeicherten und früheren Gruppen (nur im Browser, nichts verlässt das Gerät)
+function nameSuggestions() {
+  const seen = new Set(), out = [];
+  [...arr(store.get('sm_groups', [])), store.get('sm_prevgroup', null)].forEach(g => arr(g && g.people).forEach(p => {
+    const n = p && typeof p.name === 'string' ? p.name.trim().slice(0, 40) : '';
+    if (n && !/^\S+ \d+$/.test(n) && !seen.has(n.toLowerCase())) { seen.add(n.toLowerCase()); out.push(n); }
+  }));
+  return out.slice(0, 20);
+}
 function renderPeople() {
+  let dl = $('nameSuggest');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = 'nameSuggest'; document.body.appendChild(dl); }
+  dl.innerHTML = nameSuggestions().map(n => `<option value="${escapeHtml(n)}">`).join('');
   $('people').innerHTML = '';
   $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: people.length });
   $('addPerson').textContent = solo() ? t('+ Mitreisende hinzufügen') : t('+ Person hinzufügen');
@@ -154,7 +166,7 @@ function renderPeople() {
     const row = document.createElement('div');
     row.className = 'person';
     const tuneLbl = t('Wünsche von {name} feinjustieren', { name: escapeHtml(p.name) }), tuneTitle = t('Wünsche feinjustieren');
-    row.innerHTML = `<input value="${escapeHtml(p.name)}" maxlength="40" autocomplete="off" aria-label="${t('Name Person {n}', { n: i + 1 })}">
+    row.innerHTML = `<input value="${escapeHtml(p.name)}" maxlength="40" autocomplete="off" list="nameSuggest" aria-label="${t('Name Person {n}', { n: i + 1 })}">
       <select aria-label="${t('Typ von {name}', { name: escapeHtml(p.name) })}">${Object.entries(SM.PRESETS).map(([k, v]) => `<option value="${k}" ${k === p.type && !SM.isQuiet(p) ? 'selected' : ''}>${lab(v.label)}</option>`).join('')}<option value="quiet" ${SM.isQuiet(p) ? 'selected' : ''}>${t('🤫 Ruhig')}</option></select>
       <button type="button" class="tunebtn" aria-expanded="${openTune.has(p)}" aria-label="${tuneLbl}" title="${tuneTitle}">⚙️</button>
       <button type="button" title="${t('Entfernen')}" aria-label="${t('{name} entfernen', { name: escapeHtml(p.name) })}">✕</button>`;
