@@ -106,18 +106,18 @@ Legende: 🔴 Fehler im Code belegt · 🟠 Verbesserung · 🟢 neues Feature �
 985. ✅ (Status: PR; Feld „Ankerpunkt“ in den Einstellungen, `annotateAnchor`, zählt zu 20 % in die Wertung) [dc-task:1614330888] 🟢 Zentrum/Bahnhof frei wählbar als Ankerpunkt: Entfernung dorthin wird Teil der Wertung. (M)
 986. ✅ (Status: PR; Balken „Ankunft mit Gepäck“ und Gehzeit zum Ankerpunkt auf der Karte, `arrivalScore`, nicht in der Gesamtwertung) [dc-task:2970022114] 🟢 Wertung „Ankunftstag“: Entfernung zum Bahnhof oder Flughafen mit Gepäck, als eigener Mini-Wert. (M)
 987. ✅ (Status: PR; Balken „Ruhe (geschätzt)“ für Chill-Typen, „Ruhig“ und Sortierung nach Ruhe) [dc-task:0674116277] 🟢 Ruhe-Wert pro Viertel (Nr. 60 ist der Gedanke, aber dort nur Abzug). Hier: eigener Balken, den Chill-Typen sehen. (M)
-988. 🟢 Nachtleben bis spät: Bars mit `opening_hours` bis nach 1 Uhr stärker zählen (Nr. 61 nennt es, hier die Anzeige „Spätbars: 12“). (M)
-989. 🟢 Strand-Wert getrennt (Entfernung zum nächsten Strand in Metern), statt ihn in „Chillen“ zu mischen. (S)
-990. 🟢 Cafés und Parks getrennt zählen: Heute ergibt dichte Innenstadt mit vielen Cafés sofort hohen Chill-Wert, ohne einen Park. (S)
+988. [rejected: `opening_hours` gehört nicht zu den abgefragten Spalten (`FIELDS` in `shared/core.js`); eine neue Spalte ändert die Zeilenlänge aller vorgeladenen Städtedaten und verlangt, alle Städte neu zu laden. Das braucht einen eigenen Auftrag mit Datenmengen-Prüfung] [dc-task:0967217845] 🟢 Nachtleben bis spät: Bars mit `opening_hours` bis nach 1 Uhr stärker zählen (Nr. 61 nennt es, hier die Anzeige „Spätbars: 12“). (M)
+989. ✅ (Status: PR; `beachDistance` in `web/scoring.js`, Zeile „Strand … m (Luftlinie)“ auf der Viertelkarte, nur bis 5 km; die Wertung von „Chillen“ bleibt unverändert, damit sich keine Rangfolge verschiebt) [dc-task:2875355384] 🟢 Strand-Wert getrennt (Entfernung zum nächsten Strand in Metern), statt ihn in „Chillen“ zu mischen. (S)
+990. ✅ (Status: PR; `chillSplit` in `web/scoring.js`, Zeile „Parks und Gärten / Cafés“ mit Hinweis „Viele Cafés, aber kein Park im Umkreis“; Wertung unverändert) [dc-task:1560276124] 🟢 Cafés und Parks getrennt zählen: Heute ergibt dichte Innenstadt mit vielen Cafés sofort hohen Chill-Wert, ohne einen Park. (S)
 991. [rejected: braucht die Fläche der Park-Polygone (OSM-Geometrie statt Punkte). Das vergrößert die Overpass-Antwort stark und braucht eine eigene Prüfung der Datenmenge, siehe Hinweis bei 985–991] [dc-task:0285064515] 🟢 Grüne Fläche statt Parkanzahl (m² im Umkreis). Nr. 53 sagt „gewichten“, hier die Anzeige „viel Grün“. (M)
 992. ✅ (Status: schon auf main, Typ „Shopping“ in `PRESETS`, Kategorie „Einkaufen“) [dc-task:3755657799] 🟢 Typ „Shopping“ (Läden, Einkaufsstraßen, Märkte). (S)
 993. ✅ (Status: PR; eigene Kategorie `arts`: Theater, Kino, Kulturzentrum, Musikclub; Typ „Kultur“ gewichtet sie) [dc-task:3938094540] 🟢 Typ „Kultur“ (Theater, Konzert, Kino) getrennt von Sehenswürdigkeiten. (S)
 994. ✅ (Status: schon auf main; Kategorie `sport` (Fitness, Sportzentren) und Typ „Sport“ in `PRESETS`, `web/core.js`) [dc-task:4088971534] Typ „Sport“ (Fitness, Laufstrecken, Klettern). (S)
 995. [rejected: ein Typ „Arbeiten“ braucht eine neue Kategorie `work` (`amenity=coworking_space`, `office=coworking`); die Vorab-Daten der 18 Städte (`web/data/*.json`) enthalten sie nicht und `tests/r11-vergleich.test.js` verlangt, dass jede Kategorie in den Daten vorkommt. Erst nach einem neuen Abruf der Städte (`scripts/prefetch-cities.mjs`, Overpass, hier nicht erreichbar) sinnvoll; `office` wäre zudem eine neue Spalte im Datenformat] [dc-task:4087901949] Typ „Arbeiten“ (Coworking, ruhige Cafés mit WLAN) für Workation. (M)
 996. ✅ (Status: schon auf main; Kategorie `kids` zählt `leisure=playground`, Zoo und Freizeitpark, Typ „Familie“ gewichtet sie mit 1) [dc-task:2662539701] Typ „Kinder“ (Spielplätze, Zoo) ist als Familie vorhanden, aber ohne Spielplatz-Zählung. `leisure=playground` hinzufügen. (S)
-997. 🟢 Typ „Barrierefrei“ (Aufzüge, ebene Wege, Bänke). (M)
-998. 🟢 Typ „Vegan/vegetarisch“ (`diet:vegan`). (S)
-999. 🟢 Typ „Fotospots“ (`tourism=viewpoint`, Murals). (S)
+997. [rejected: braucht neue OSM-Spalten (`wheelchair`, `highway=elevator`, `amenity=bench`) in der Overpass-Abfrage und in allen vorgeladenen Städten; Bänke sind sehr viele Treffer und vergrößern die Antwort stark, braucht eine eigene Prüfung der Datenmenge, siehe Hinweis bei 985–991] [dc-task:0361043574] 🟢 Typ „Barrierefrei“ (Aufzüge, ebene Wege, Bänke). (M)
+998. [rejected: `diet:vegan` ist ein Zusatz-Tag an Restaurants und braucht eine neue Spalte in `FIELDS`; das ändert das Format aller vorgeladenen Städte (Zeilen mit alter Spaltenzahl würden verworfen), eigene Prüfung nötig, siehe Hinweis bei 985–991] [dc-task:0141018854] 🟢 Typ „Vegan/vegetarisch“ (`diet:vegan`). (S)
+999. ✅ (Status: PR; eigene Kategorie `photo`: Aussichtspunkte und `tourism=artwork`, Typ „Fotospots“; Murals nicht von anderen Kunstwerken getrennt, das bräuchte `artwork_type`) [dc-task:1461739543] 🟢 Typ „Fotospots“ (`tourism=viewpoint`, Murals). (S)
 1000. 🟢 Kombinationen („Party + Foodie“) als Mischtyp, ohne zusätzliche Person. (M)
 
 ## F. Technik und Qualität 📦
@@ -160,7 +160,7 @@ Die Liste wurde gegen den neueren Code geprüft. **Schon vorher da** (nicht neu 
 - 945 (Umkreis „automatisch“): bewusst abgelehnt, Grund bei der Zeile oben.
 - 922 (Typ als Chips), 931 (ein Datumsfeld), 932 (flexible Daten), 950 (animierte Umsortierung): reine Optik, bewusst zurückgestellt.
 - 941, 942: brauchen einen zusätzlichen Dienst bzw. Standort (Content-Security-Policy und `Permissions-Policy` blockieren das heute).
-- 985–991, 993, 995, 997–999: brauchen neue OSM-Felder oder Daten (Öffnungszeiten, Fläche, Barrierefreiheit, Coworking) und eine eigene Prüfung der Datenmenge.
+- 985–991, 993, 995, 997, 998: brauchen neue OSM-Felder oder Daten (Öffnungszeiten, Fläche, Barrierefreiheit, Coworking) und eine eigene Prüfung der Datenmenge.
 - 1002: `web/data/index.json` bleibt leer. Vorladen belastet die freiwilligen Overpass-Server (10 Städte, je 30 s Pause) und sollte bewusst von Hand laufen: `node scripts/prefetch-cities.mjs`. Hinweis: Die Abfrage hat jetzt eine Spalte mehr (`shop`).
 - 1003 (app.js teilen): In einer anderen Arbeit wird `app.js` gerade in `app-*.js` aufgeteilt. Das hier nicht doppelt tun.
 - 1005 (Web Worker): Das Raster in `scoreAreas` (1006) bringt den größten Teil des Gewinns.
