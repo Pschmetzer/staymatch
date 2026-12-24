@@ -37,8 +37,14 @@
   const RADIUS = {
     area: 800, // Umkreis eines Viertels (Orte zählen, Airbnb-Kartenausschnitt, Highlights)
     diverse: 1200, // Mindestabstand zwischen zwei empfohlenen Vierteln
+    disturb: 200, // Umkreis für „stört mich“ (negative Gewichte): Lärm zählt nur in Hörweite, nicht im ganzen Viertel. 150 m ließ in Madrid das lauteste Viertel (Sol) für Chill gewinnen: der Viertelpunkt liegt selten genau an der Barstraße
     match: 1500, // gleiches Viertel / Unterkunft gehört noch zum Viertel
   };
+  // Grober Preisindex je Vorab-Stadt (0 = günstig … 1 = teuer, 0,5 = mittel; Schlüssel wie die Dateinamen in web/data/). Eine Schätzung aus
+  // allgemeinem Wissen über Unterkunftspreise, keine Messung: er verschiebt nur die €-Stufen eines Viertels (Prag und Paris haben nicht dieselbe
+  // Verteilung), nie die Reihenfolge der Viertel. Unbekannte Städte rechnen mit 0,5. Liegt hier und nicht in index.json, weil dort
+  // jeder Eintrag ein Dateiname sein muss (Service Worker, Städtevergleich, Build, Datenprüfung lesen ihn so).
+  const PRICE_INDEX = { zurich: 0.95, paris: 0.85, amsterdam: 0.85, palma: 0.75, barcelona: 0.7, rom: 0.7, wien: 0.65, salzburg: 0.65, berlin: 0.6, madrid: 0.6, bologna: 0.6, antwerpen: 0.6, brussel: 0.6, lissabon: 0.55, malaga: 0.55, budapest: 0.35, prag: 0.35, warschau: 0.3 };
   const MIN_HALF = 0.04; // Mindestgröße der Suchfläche (Grad, ca. 4,4 km vom Zentrum)
   const BBOX_HALF = 0.075; // Große Städte auf ca. 16 × 16 km um das Zentrum begrenzen (Overpass-Last)
   // Viertel weiter als das vom Zentrum der Stadt sind meist eigene Nachbargemeinden (Diemen, Meudon, Budaörs), kein Ziel für die Reise
@@ -190,7 +196,7 @@
   }
 
   const api = {
-    CATEGORIES, PRESETS, RADIUS, BBOX_HALF, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, STAYMATCH_ORIGINS,
+    CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, BBOX_HALF, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, STAYMATCH_ORIGINS,
     OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS,
     distM, norm, normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,

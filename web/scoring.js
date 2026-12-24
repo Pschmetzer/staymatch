@@ -2,7 +2,7 @@
 (function (root) {
   // Kern (Kategorien, Typen, Entfernung) aus core.js: im Browser vorher geladen, in Node per require
   const C = root.StayMatchCore || (typeof require === 'function' ? require('./core.js') : null);
-  const { CATEGORIES, PRESETS, RADIUS, distM } = C;
+  const { CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, distM } = C;
   // Sprache: t() mit deutschem Text als Schlüssel (i18n.js); ohne i18n.js bleibt alles deutsch
   const I = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : { t: (s, p) => s.replace(/\{(\w+)\}/g, (m, k) => p && k in p ? p[k] : m), lang: () => 'de', locale: () => 'de' }), { t } = I;
   const cl = k => t(CATEGORIES[k].label), ll = k => I.lang() === 'en' ? cl(k).toLowerCase() : cl(k); // Kategorie: Anzeigename / mitten im Satz
@@ -108,6 +108,7 @@
   // areas: [{name, lat, lon}], pois: [{lat, lon, cat}] -> areas mit counts + normierten Werten (0..1) + nächster Ort je Kategorie
   function scoreAreas(areas, pois, radius = RADIUS.area) {
     const keys = Object.keys(CATEGORIES);
+    const near = Math.min(RADIUS.disturb, radius); // „stört mich“ zählt nur im Umkreis von 150 m (nie größer als der Wertungsradius)
     const zero = () => Object.fromEntries(keys.map(k => [k, 0]));
     // Raster, damit nicht jedes Viertel jeden Ort prüft (Großstadt: 250 × 14 000)
     const lat0 = areas.length ? areas.reduce((x, a) => x + a.lat, 0) / areas.length : 0;
@@ -119,7 +120,7 @@
       if (p.cat === 'transit') put(tgrid, `${Math.floor(p.lat / ty)},${Math.floor(p.lon / tx)}`, p);
     }
     for (const a of areas) {
-      a.counts = zero(); a.sums = zero(); a.nearest = Object.fromEntries(keys.map(k => [k, null]));
+      a.counts = zero(); a.sums = zero(); a.nearSums = zero(); a.nearest = Object.fromEntries(keys.map(k => [k, null]));
       const gy = Math.floor(a.lat / cy), gx = Math.floor(a.lon / cx);
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         for (const p of grid.get(`${gy + dy},${gx + dx}`) || []) {
@@ -127,6 +128,7 @@
           if (d > radius) continue;
           a.counts[p.cat]++;
           a.sums[p.cat] += 1 - 0.5 * (d / radius); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
+          if (d <= near) a.nearSums[p.cat] += 1 - 0.5 * (d / near); // gleicher Abfall, nur im kleinen Umkreis (R5-55)
           if (a.nearest[p.cat] === null || d < a.nearest[p.cat]) a.nearest[p.cat] = Math.round(d);
         }
       }
@@ -141,29 +143,40 @@
     }
     // Bezugswert = 95. Perzentil (nicht das Maximum): ein einzelnes Ausreißerviertel (Rom: Pigna) drückt sonst alle anderen.
     // Bis zum Bezugswert zählt Wurzel(Anteil) · 0,9; darüber steigt der Wert linear von 0,9 bis 1 am Maximum, so bleibt die Reihenfolge der Spitze erhalten.
-    const ref = {}, top = {};
-    for (const k of keys) {
-      const v = areas.map(a => a.sums[k]).sort((x, y) => x - y);
-      top[k] = v.length ? v[v.length - 1] : 0;
-      ref[k] = Math.max(1, v.length ? v[Math.min(v.length - 1, Math.ceil(v.length * 0.95) - 1)] : 0);
-    }
-    for (const a of areas) {
-      a.norm = Object.fromEntries(keys.map(k => {
-        const x = a.sums[k];
+    const normalize = field => {
+      const ref = {}, top = {};
+      for (const k of keys) {
+        const v = areas.map(a => a[field][k]).sort((x, y) => x - y);
+        top[k] = v.length ? v[v.length - 1] : 0;
+        ref[k] = Math.max(1, v.length ? v[Math.min(v.length - 1, Math.ceil(v.length * 0.95) - 1)] : 0);
+      }
+      return a => Object.fromEntries(keys.map(k => {
+        const x = a[field][k];
         return [k, x <= ref[k] ? 0.9 * Math.sqrt(x / ref[k]) : top[k] > ref[k] ? 0.9 + 0.1 * (x - ref[k]) / (top[k] - ref[k]) : 0.9];
       }));
-    }
+    };
+    const normOf = normalize('sums'), nearOf = normalize('nearSums');
+    for (const a of areas) { a.norm = normOf(a); a.nearNorm = nearOf(a); }
     return areas;
   }
 
   // Entfernung zum Zentrum und grobe Preislage (Schätzung aus Lage + Dichte der Sehenswürdigkeiten, keine echten Preise)
+  // Städteindex (R5-57): Stadt → 0..1 aus PRICE_INDEX (centre.name, auch fremdsprachige Namen über cityKeys), unbekannt = 0,5 (neutral)
+  const PRICE_ALIAS = { prague: 'prag', praha: 'prag', vienna: 'wien', rome: 'rom', roma: 'rom', lisbon: 'lissabon', lisboa: 'lissabon', brussels: 'brussel', bruxelles: 'brussel', warsaw: 'warschau', warszawa: 'warschau', antwerp: 'antwerpen', zuerich: 'zurich' };
+  function cityPriceIndex(centre) {
+    const key = centre && centre.name ? cityKeys(centre.name).map(k => PRICE_ALIAS[k] || k).find(k => Object.hasOwn(PRICE_INDEX, k)) : null;
+    return key ? PRICE_INDEX[key] : 0.5;
+  }
   function annotateCentre(areas, centre) {
+    const shift = (cityPriceIndex(centre) - 0.5) * 0.3; // teure Stadt: gleiche Lage ist eine Stufe eher €€€, billige: eher €
+
     const ds = areas.map(a => distM(a, centre)).sort((x, y) => x - y);
     const dmax = Math.max(1000, ds[Math.floor(ds.length * 0.9)] || 1000);
     for (const a of areas) {
       a.centerDist = Math.round(distM(a, centre));
+      if (a.nearNorm) Object.defineProperty(a.norm, 'near', { value: a.nearNorm, enumerable: false, configurable: true, writable: true }); // „stört mich“ aus dem engen Umkreis
       Object.defineProperty(a.norm, 'quiet', { value: quietScore(a) / 100, enumerable: false, configurable: true, writable: true });
-      const s = 0.65 * (1 - Math.min(1, a.centerDist / dmax)) + 0.35 * ((a.norm && a.norm.sights) || 0);
+      const s = 0.65 * (1 - Math.min(1, a.centerDist / dmax)) + 0.35 * ((a.norm && a.norm.sights) || 0) + shift;
       a.tier = s > 0.6 ? 3 : s > 0.35 ? 2 : 1;
     }
     return areas;
@@ -215,7 +228,7 @@
   function weakness(norm, counts, weights) {
     let best = null;
     for (const [k, w] of Object.entries(weights)) {
-      const gap = w > 0 ? w * (1 - (norm[k] || 0)) : -w * (norm[k] || 0);
+      const gap = w > 0 ? w * (1 - (norm[k] || 0)) : -w * nx(norm, k, w);
       if (gap > 0 && (!best || gap > best.gap)) best = { gap, kind: w > 0 ? 'missing' : 'toomuch', label: ll(k), count: counts[k] };
     }
     return best;
@@ -237,12 +250,14 @@
     return '';
   }
 
+  // Wert einer Kategorie für ein Gewicht: Wünsche (w > 0) aus dem Viertelumkreis, Abneigungen (w < 0) aus dem engen Umkreis (norm.near, R5-55)
+  const nx = (norm, k, w) => (w < 0 && norm.near ? norm.near[k] : norm[k]) || 0;
   // Zufriedenheit einer Person (0..100)
   function personScore(norm, weights) {
     // Wünsche (positive Gewichte): erfüllter Anteil 0..1. Abneigungen (negative): Störanteil 0..1.
     // Der Störanteil mindert den Wert höchstens um das Verhältnis Abneigungen zu Wünschen (|neg| / max(pos, |neg|)), skaliert also wie die Wünsche.
     let sp = 0, t = 0, sn = 0, neg = 0;
-    for (const [k, w] of Object.entries(weights)) { const x = norm[k] || 0; if (w > 0) { sp += w * x; t += w; } else if (w < 0) { sn -= w * x; neg -= w; } }
+    for (const [k, w] of Object.entries(weights)) { const x = nx(norm, k, w); if (w > 0) { sp += w * x; t += w; } else if (w < 0) { sn -= w * x; neg -= w; } }
     // Nur Abneigungen (Regler alle ≤ 0): 100 = nichts davon in der Nähe, 0 = alles voll davon
     if (!t) return neg ? Math.max(0, Math.min(100, Math.round(100 - (sn / neg) * 100))) : 0; // nichts gewählt = kein Treffer
     const pen = neg ? (neg / Math.max(t, neg)) * (sn / neg) : 0;
@@ -291,7 +306,7 @@
     const f = t ? sp / t : 0; // erfüllter Anteil der Wünsche; Abneigungen mindern ihn nur im Verhältnis ihres Gewichts
     const sc = norm.anchor != null ? 1 - ANCHOR_SHARE : 1; // mit Ankerpunkt zählen die Kategorien 80 %, der Rest ist die Nähe zu ihm
     const out = Object.entries(weights).filter(([, w]) => w).map(([k, w]) => {
-      const x = norm[k] || 0;
+      const x = nx(norm, k, w);
       const pts = w > 0 ? (w * x) / t : t ? -f * (-w * x) / Math.max(t, neg) : -(-w * x) / neg; // nur Abneigungen: 0 bis −100
       return { key: k, label: cl(k), pts: Math.round(pts * 100 * sc) };
     });
@@ -662,7 +677,7 @@
     </article>`;
   }
 
-  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
+  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
