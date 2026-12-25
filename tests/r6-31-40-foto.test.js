@@ -55,3 +55,16 @@ test('R6-35: höchstens 3 Zeilen sichtbar, der Rest aufklappbar mit Zahl; offen 
   [...root().querySelectorAll('button')].find(b => b.textContent.includes('Vergleich')).click();
   assert.equal(root().querySelector('.item.hotel details.more').open, true);
 });
+
+test('R6-36: Zusammensetzung als Balken mit role="meter", Namen und Werten', { skip }, async () => {
+  const { root } = await panel();
+  const meters = [...root().querySelector('.item.hotel').querySelectorAll('[role="meter"]')];
+  assert.ok(meters.length >= 3);
+  for (const m of meters) {
+    assert.ok(m.getAttribute('aria-label'));
+    const now = +m.getAttribute('aria-valuenow'), max = +m.getAttribute('aria-valuemax');
+    assert.ok(now >= 0 && now <= max && max <= 100);
+    assert.match(m.getAttribute('aria-valuetext'), /^\d+ von \d+ Punkten$/);
+    assert.match(m.querySelector('.num').textContent, /^\d+\/\d+$/);
+  }
+});

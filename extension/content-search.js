@@ -328,8 +328,15 @@
     const chip = label => { const m = String(label).match(/^(\S+)\s(.+)$/); return m && /\p{Extended_Pictographic}/u.test(m[1]) ? [h('span', { 'aria-hidden': 'true' }, m[1]), ' ', m[2]] : label; }; // R7: Emoji nicht vorlesen
     // R7: Punkte aus breakdown (summieren sich zum Grundwert) plus Abzüge, statt Rohwerte der Teile
     const partName = k => ({ area: t('search.part.area'), rating: t('search.part.rating'), price: t('search.part.price'), wishes: t('search.part.wishes'), beds: t('search.part.beds'), taste: t('search.part.taste') })[k] || k;
-    const bd = l => [...(l.rank.breakdown || []).map(b => `${partName(b.key)} ${Math.round(b.points)}`),
-      l.rank.adjust ? t('search.deductions', { v: l.rank.adjust }) : null].filter(Boolean).join(' · ');
+    // R6-36: je Teil ein Balken: erreichte von möglichen Punkten (möglich = Gewichtsanteil); Abzüge stehen darunter
+    const meters = l => h('div', { class: 'meters', role: 'group', 'aria-label': t('search.breakdown') },
+      h('div', { class: 'muted', 'aria-hidden': 'true' }, t('search.breakdown')),
+      (l.rank.breakdown || []).map(b => {
+        const name = partName(b.key), now = Math.round(b.points), max = Math.round(b.share * 100);
+        return h('div', { class: 'meter', role: 'meter', 'aria-label': name, 'aria-valuemin': '0', 'aria-valuemax': String(max), 'aria-valuenow': String(Math.min(now, max)), 'aria-valuetext': t('search.meter.text', { n: now, max }) },
+          h('span', {}, name), h('span', { class: 'track' }, h('span', { class: 'fill', style: `width:${Math.round(Math.max(0, Math.min(1, b.value)) * 100)}%` })), h('span', { class: 'num' }, `${now}/${max}`));
+      }),
+      l.rank.adjust ? h('div', { class: 'muted' }, t('search.deductions', { v: l.rank.adjust })) : null);
     // Datenlage: nur sagen, wenn Teile fehlen (dann ist der Passt-Wert weniger belastbar)
     const coverageText = l => { const c = l.rank.coverage; return c && c.have < c.of ? t('search.coverage', { have: c.have, of: c.of }) : ''; };
     const eb = R.effectiveBudget(ctx);
@@ -403,7 +410,7 @@
         h('details', { class: 'more', open: open.has(l.id) ? '' : null, ontoggle: e => { if (e.target.open) open.add(l.id); else open.delete(l.id); } },
           h('summary', {}, hidden ? t('search.card.moreWarn', { n: rest.length, w: hidden }) : rest.length ? t('search.card.more', { n: rest.length }) : t('search.card.details')),
           rest.length ? lineList(rest) : null,
-          h('div', { class: 'muted' }, t('search.breakdown', { bd: bd(l) })),
+          meters(l),
           coverageText(l) ? h('div', { class: 'muted' }, t('search.dataCoverage', { cov: coverageText(l) })) : null)];
     };
     // „Warum nicht Platz 1?“: nach Klick auf die Plakette einer Karte
