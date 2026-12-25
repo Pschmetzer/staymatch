@@ -132,3 +132,20 @@ test('R6-48: auf schmalen Fenstern gilt die gemerkte Position nicht', { skip }, 
   w.dispatchEvent(new w.Event('resize'));
   assert.equal(box(doc).style.left, '');
 });
+
+test('R6-50: Schlafsaal-Treffer stehen hinter geeigneten und sind als „nicht empfohlen“ markiert', { skip }, async () => {
+  const chrome = chromeMock();
+  const { doc, w } = await open({ chrome });
+  const rank = w.StayMatchRank.rankListings;
+  const first = box(doc).querySelector('.item a.name').textContent;
+  // die bisher beste Unterkunft als ungeeignet werten
+  w.StayMatchRank.rankListings = (l, ctx) => rank(l, ctx).map((x, i) => i ? x : { ...x, rank: { ...x.rank, unsuitable: true, unsuitableReasons: ['Schlafsaal'] } });
+  button(doc, /Ganze Unterkunft/i).click();
+  button(doc, /Ganze Unterkunft/i).click();
+  assert.notEqual(box(doc).querySelector('.item a.name').textContent, first);
+  assert.doesNotMatch(box(doc).querySelector('.item').textContent, /Nicht empfohlen/);
+  button(doc, /Top 5/).click();
+  await until(() => /Nicht empfohlen: Schlafsaal/.test(box(doc).textContent));
+  const items = [...box(doc).querySelectorAll('.item.hotel')];
+  assert.match(items.at(-1).textContent, /Nicht empfohlen: Schlafsaal/);
+});
