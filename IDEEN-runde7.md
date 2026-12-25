@@ -140,7 +140,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### MV3 und Manifest
 
-100. **R7-100** 🟠 **Tastenkürzel über `chrome.commands`** (`extension/content-common.js:144-152`) Die eigene Alt+Shift-Abfrage ist nicht änderbar und kollidiert mit Tastaturbelegungen. `commands` erscheinen unter chrome://extensions/shortcuts und lassen sich frei belegen (braucht kleinen Service Worker zum Weiterreichen). (M)
+100. **R7-100** 🟠 **Tastenkürzel über `chrome.commands`** (`extension/content-common.js:144-152`) Die eigene Alt+Shift-Abfrage ist nicht änderbar und kollidiert mit Tastaturbelegungen. `commands` erscheinen unter chrome://extensions/shortcuts und lassen sich frei belegen (braucht kleinen Service Worker zum Weiterreichen). (M) [x] (bereits mit R5-124 gebaut: chrome.commands, Service Worker reicht weiter; Alt+Shift bleibt als Vorbelegung) [dc-task:1407631815]
 101. **R7-101** 🟠 **Panel in Chromes Seitenleiste** (`extension/content-common.js:90`) Die `sidePanel`-API zeigt Top 3 und Vergleich neben der Seite, ohne Karten, Kalender oder Galerie zu verdecken. Overlay als Option behalten. (L)
 102. **R7-102** 🟠 **Weitere Domains per optionaler Berechtigung** (`extension/manifest.json:21-46`) Jede neue Airbnb-Domain braucht heute ein Release. `optional_host_permissions` plus `chrome.scripting.registerContentScripts` erlauben „Auf dieser Seite aktivieren“. (M)
 103. **R7-103** 🟢 **Icon 32 px fehlt** (`extension/manifest.json:14-17`) Für Retina und Windows-HiDPI rechnet Chrome 48 px herunter, das wirkt unscharf. `"32"` ergänzen. (S)
