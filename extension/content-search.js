@@ -109,7 +109,7 @@
     const disliked = new Set(items.filter(i => i.vote === -1).map(i => i.id));
     const known = new Map(items.map(i => [i.id, i]));
     // R7 E: Teilnehmer ±1 im Panel (Absage, Plus-Eins) ohne neue Suche
-    const basePeople = trip?.people?.length || sp.adults || null;
+    const basePeople = trip?.people?.length || sp.guests || null;
     // gilt nur für dieselbe Suche (Pfad + Anreise), sonst rechnet eine neue Gruppe still mit der alten Zahl
     const deltaKey = location.pathname + '|' + (sp.checkin || '');
     const delta = basePeople && stored.quick?.deltaKey === deltaKey ? (stored.quick?.peopleDelta || 0) : 0;
@@ -127,7 +127,7 @@
     // R7 E: Geschmack ohne Orte, die du im Popup gestrichen hast
     const ign = new Set((stored.tasteIgnore || []).map(x => String(x).toLowerCase()));
     const tasteItems = ign.size ? items.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i) : items;
-    const ctx = { ownBed: !!quick.ownBed, people, adults: delta ? people : sp.adults || null, nights, tripNights: trip?.nights || null, budget: trip?.budget || null, budgetCurrency: (trip?.budget || quick.budgetNight) ? (trip?.currency || quick.budgetCurrency || (X ? X.pageCurrency(listings) : null) || null) : null, priceUnsure: !!sp.flexible, budgetPerNight: trip?.budget ? null : quick.budgetNight, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems), seen, disliked, known, wishes: quick.wishes };
+    const ctx = { ownBed: !!quick.ownBed, people, adults: delta ? people : sp.guests || null, nights, tripNights: trip?.nights || null, budget: trip?.budget || null, budgetCurrency: (trip?.budget || quick.budgetNight) ? (trip?.currency || quick.budgetCurrency || (X ? X.pageCurrency(listings) : null) || null) : null, priceUnsure: !!sp.flexible, budgetPerNight: trip?.budget ? null : quick.budgetNight, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems), seen, disliked, known, wishes: quick.wishes };
     const ranked = R.rankListings(listings, ctx);
     // R7 E: Merklisten von Freunden („Lena mag das“), nur aus dem, was du im Popup eingefügt hast
     const fl = stored.friendLikes || {};

@@ -415,7 +415,9 @@
     const n = k => +(q.get(k) || 0) || null;
     // R5-92: flexible Daten und Monatsmiete: Preise sind dann nicht je Nacht vergleichbar
     const flexible = !!(q.get('date_picker_type') === 'flexible_dates' || q.getAll('flexible_trip_lengths[]').length || q.get('monthly_length') || q.get('monthly_start_date'));
-    return { checkin: ci, checkout: co, nights, adults: n('adults'), children: n('children'), infants: n('infants'), pets: n('pets'), flexible };
+    // R5-91: Gäste, die ein Bett brauchen: Erwachsene und Kinder (Babys nicht)
+    const guests = n('adults') ? n('adults') + (n('children') || 0) : null;
+    return { checkin: ci, checkout: co, nights, guests, adults: n('adults'), children: n('children'), infants: n('infants'), pets: n('pets'), flexible };
   }
 
   // ---- Textfunktionen für die Unterkunftsseite (reiner Text rein, Befund raus) ----

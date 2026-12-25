@@ -106,6 +106,8 @@ test('R5-91/92: Suchparameter ohne NaN, Kinder, flexible Daten', () => {
   const sp = P.searchParams('https://www.airbnb.de/s/x/homes?checkin=kaputt&checkout=2026-12-11&adults=2&children=2&infants=1&pets=1');
   assert.equal(sp.nights, null);
   assert.deepEqual([sp.children, sp.infants, sp.pets], [2, 1, 1]);
+  assert.equal(sp.guests, 4); // Kinder brauchen ein Bett, Babys nicht
+  assert.equal(P.searchParams('https://www.airbnb.de/s/x/homes?children=2').guests, null);
   assert.equal(P.searchParams('https://www.airbnb.de/s/x/homes?monthly_length=3&monthly_start_date=2026-12-01').flexible, true);
   assert.equal(P.searchParams('https://www.airbnb.de/s/x/homes?date_picker_type=flexible_dates').flexible, true);
 });
