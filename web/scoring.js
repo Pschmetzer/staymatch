@@ -656,6 +656,9 @@
   // Ortsname in der Sprache der Seite (R6-283): „Staroměstské náměstí“ → „Altstädter Ring“. Ohne Übersetzung der Name vor Ort.
   const placeName = p => { const tg = p.tags || {}; return (I.lang() === 'en' ? tg['name:en'] : tg['name:de'] || tg['name:en']) || p.name; };
 
+  // Übersetzung eines Viertelnamens in der Seitensprache, nur wenn sie etwas anderes sagt (R8-D17)
+  const areaAlt = a => { const x = I.lang() === 'en' ? a.en : a.de || a.en; return x && C.norm(x) !== C.norm(a.name) ? x : ''; };
+
   // ---- Overpass: CSV statt JSON (ca. 6x kleiner). Abfrage und Spalten aus dem Kern (gleich wie beim Vorladen der Städte). ----
   // Fair zu den freiwilligen Servern: erst einer, der nächste erst nach `stagger` ms ohne Antwort oder bei Fehler.
   // Fehlerklassen (dc-task:3743469170): wer wirft, nennt die Klasse; die Anzeige liest `kind`, nicht den Text.
@@ -805,7 +808,7 @@
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
     const osmT = t('In OpenStreetMap öffnen: {name} (neuer Tab)', { name });
     return `<article class="card result" id="area-${i}" data-i="${i}" tabindex="-1" aria-labelledby="areah-${i}">
-      <div class="rh"><span class="rank-num"><h3 id="areah-${i}">${i + 1}. ${name}</h3> <button type="button" class="fav" data-fav="${k}" aria-pressed="${o.fav}" aria-label="${o.fav ? t('{name} als Favorit entfernen', { name }) : t('{name} als Favorit merken', { name })}">${o.fav ? '♥' : '♡'}</button>${delta}</span>
+      <div class="rh"><span class="rank-num"><h3 id="areah-${i}">${i + 1}. ${name}${areaAlt(a) ? ` <span class="sub2">(${escapeHtml(areaAlt(a))})</span>` : ''}</h3> <button type="button" class="fav" data-fav="${k}" aria-pressed="${o.fav}" aria-label="${o.fav ? t('{name} als Favorit entfernen', { name }) : t('{name} als Favorit merken', { name })}">${o.fav ? '♥' : '♡'}</button>${delta}</span>
         <span><span class="sr">${t('Gesamtwert {n} von 100, {v}', { n: a.group.total, v: verdict(a.group.total) })}</span><span class="score" aria-hidden="true">${a.group.total}</span><span class="verdict" aria-hidden="true">/100 · ${verdict(a.group.total)}</span></span></div>
       ${badges ? `<div class="badges">${badges}</div>` : ''}${tip ? mu(t('Geheimtipp: fast so gut wie die Spitze, mit weniger Bars und Sehenswürdigkeiten, weiter vom Zentrum.')) : ''}
       <div class="bar" aria-hidden="true"><i data-w="${a.group.total}"></i></div>
@@ -830,7 +833,7 @@
     </article>`;
   }
 
-  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, areaAlt, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
