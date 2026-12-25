@@ -691,7 +691,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Preis-Tricks und Gebühren
 
 496. [x] **R7-496** 💡 **Fixkosten-Anteil bei Kurztrips** Bei 1 bis 2 Nächten zeigt das Panel, wie viel Prozent des Gesamtpreises Reinigung und Servicegebühr ausmachen, und hebt Inserate mit kleiner Fixgebühr hervor. Anteil aus Gesamtpreis minus Nächte × Nachtpreis in `normalizePrices` (rank.js). (M) Status: PR – Anteil und Warnung ab 25 % standen schon auf main; neu: Anteil bei 1 bis 2 Nächten an jeder Karte, kleine Fixgebühr hervorgehoben, gezeigter Gesamtpreis zählt [dc-task:2631922993]
-497. **R7-497** 💡 **Lockpreis-Warnung** Nachtpreis unter dem Seitenmedian, Gesamtpreis darüber: Plakette „Nacht billig, gesamt teuer“. Vergleich beider Werte je Karte in `scoreListing`. (S)
+497. [x] **R7-497** 💡 **Lockpreis-Warnung** Nachtpreis unter dem Seitenmedian, Gesamtpreis darüber: Plakette „Nacht billig, gesamt teuer“. Vergleich beider Werte je Karte in `scoreListing`. (S) Status: PR – Stand schon auf main (`rank.lure` in `scoreListing`); nur abgehakt. [dc-task:1240896194]
 498. **R7-498** 💡 **Gebühren-Filterchip** Chip „niedrige Gebühren“ blendet Inserate mit über 25 % Fixkosten-Anteil aus. Neuer Eintrag in `FILTERS` (content-search.js). (S)
 499. **R7-499** 💡 **Rabattschwelle 7 und 28 Nächte** Bei 5 bis 6 Nächten Hinweis „ab 7 Nächten geben viele Gastgeber Wochenrabatt, prüfe eine Nacht mehr“, bei 25 bis 27 Nächten dasselbe für Monatsrabatt. Nächte aus `searchParams` (parse.js). (S)
 500. **R7-500** 💡 **Rabatt-Ehrlichkeitscheck** Zeigt ein Inserat einen durchgestrichenen Preis, vergleicht StayMatch mit dem Preis, den du dort früher gesehen hast: „der Normalpreis war letzte Woche schon so niedrig“. Verlauf plus `mergePool` (pool.js). (M)
