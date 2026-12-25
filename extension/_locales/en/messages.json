@@ -6,5 +6,29 @@
   "extDesc": {
     "message": "Scores every listing on the search page by budget, stars and your wishes and shows the top 3. Everything stays local.",
     "description": "Short description (max 132 characters)"
+  },
+  "cmdLike": {
+    "message": "Listing: like",
+    "description": "Shortcut: like"
+  },
+  "cmdDislike": {
+    "message": "Listing: dislike",
+    "description": "Shortcut: dislike"
+  },
+  "cmdMinimize": {
+    "message": "Expand or collapse the panel",
+    "description": "Shortcut: minimize"
+  },
+  "cmdDock": {
+    "message": "Dock the panel left or right",
+    "description": "Shortcut: dock"
+  },
+  "cmdCompare": {
+    "message": "Search: toggle comparison",
+    "description": "Shortcut: compare"
+  },
+  "cmdCopy": {
+    "message": "Search: copy top picks",
+    "description": "Shortcut: copy"
   }
 }
