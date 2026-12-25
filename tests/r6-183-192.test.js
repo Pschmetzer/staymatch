@@ -67,3 +67,12 @@ test('R6-185: „Ganze Unterkunft“ setzt room_types[] im Airbnb-Link, das Plug
   await wish(w, 'whole', false);
   assert.deepEqual(link(w).searchParams.getAll('room_types[]'), []);
 });
+
+test('R6-186: der Ergebnis-Kopf nennt die gewählten Wünsche', { skip }, async () => {
+  const w = await booted();
+  assert.doesNotMatch($(w, 'resSummary').textContent, /Wünsche/);
+  await wish(w, 'luxury'); await wish(w, 'whole'); await wish(w, 'quiet');
+  assert.match($(w, 'resSummary').textContent, /Wünsche: Ganze Unterkunft, kein Zimmer · Luxus · Ruhig\./);
+  await wish(w, 'luxury', false); await wish(w, 'whole', false); await wish(w, 'quiet', false);
+  assert.doesNotMatch($(w, 'resSummary').textContent, /Wünsche/);
+});
