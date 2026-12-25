@@ -122,3 +122,7 @@ test('R6-301: Bidi- und Steuerzeichen fallen beim Einlesen weg, ZWJ/ZWNJ bleiben
 test('R6-302: Formularspalte klebt nur am Desktop und scrollt selbst', () => {
   assert.match(read('web/app.html'), /@media \(min-width:901px\) \{ form#f \{ position:sticky; top:72px; max-height:calc\(100vh - 88px\); overflow:auto;/);
 });
+
+test('R6-303: Balkenbeschriftung wächst mit dem längsten Namen', () => {
+  assert.match(read('web/app.html'), /\.mini div \{ display:grid; grid-template-columns:minmax\(9\.5em, max-content\) minmax\(40px, 1fr\);/);
+});

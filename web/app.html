@@ -147,8 +147,8 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .chip.btn2 { cursor:pointer; color:inherit; } .chip.btn2[aria-expanded=true] { outline:2px solid var(--accent); }
 .breakdown { font-size:0.8125rem; color:var(--muted); padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); }
 .breakdown[hidden] { display:none; } .breakdown b.neg { color:var(--warn); } .breakdown b.pos { color:var(--good); }
-.mini { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px 14px; }
-.mini div { display:grid; grid-template-columns:76px 1fr; gap:6px; align-items:center; font-size:0.75rem; color:var(--muted); }
+.mini { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 185px), 1fr)); gap:6px 14px; }
+.mini div { display:grid; grid-template-columns:minmax(9.5em, max-content) minmax(40px, 1fr); gap:6px; align-items:center; font-size:0.75rem; color:var(--muted); }
 .mini .bar { height:5px; }
 .fav { background:none; border:0; font-size:1.125rem; padding:0 4px; line-height:1; } .fav[aria-pressed=true] { color:var(--accent); }
 .rank-num { min-width:0; overflow-wrap:anywhere; } /* lange Viertelnamen umbrechen statt die Seite zu verbreitern */
