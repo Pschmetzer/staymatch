@@ -49,7 +49,7 @@
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
-  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['highway', 'pedestrian']];
+  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['highway', 'pedestrian'], ['place', 'square']];
   // @web-only-end
 
   // Radien in Metern
@@ -129,7 +129,7 @@
   // Overpass-Abfrage (CSV, ca. 6x kleiner als JSON) aus CATEGORIES erzeugt
   function overpassQuery(bbox) {
     const b = bbox.map(x => x.toFixed(4)).join(',');
-    const lines = [overpassFilter('nwr', 'place', PLACE_TYPES)];
+    const lines = [overpassFilter('nwr', 'place', [...PLACE_TYPES, ...EXTRA_TAGS.filter(([k]) => k === 'place').map(([, v]) => v)])];
     for (const [key, type] of OSM_KEYS) {
       const values = [];
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);

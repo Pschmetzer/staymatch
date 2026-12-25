@@ -48,7 +48,7 @@ export function normalizeRows(fields, rows, bbox) {
     if ('name' in I) r[I.name] = cleanName(r[I.name]);
     // Übersetzte Namen nur behalten, wenn sie etwas anderes sagen (spart Platz)
     for (const f of ['name:de', 'name:en']) if (f in I) { const x = cleanName(r[I[f]]); r[I[f]] = x === r[I.name] ? '' : x; }
-    if ('place' in I && r[I.place] && !C.PLACE_TYPES.includes(r[I.place])) { r[I.place] = ''; stats.placeCleared++; }
+    if ('place' in I && r[I.place] && r[I.place] !== 'square' && !C.PLACE_TYPES.includes(r[I.place])) { r[I.place] = ''; stats.placeCleared++; }
     if ('wikidata' in I) r[I.wikidata] = r[I.wikidata] ? 1 : '';
     // R7-712: Öffnungszeiten nur dort, wo die App sie liest (Läden, Restaurants, Märkte): spart Platz
     if ('opening_hours' in I && !r[I.shop] && !['restaurant', 'fast_food', 'marketplace'].includes(r[I.amenity])) r[I.opening_hours] = '';
@@ -76,7 +76,7 @@ export function applyAreasExtra(fields, rows, extras, center) {
   if (!extras) return { rows, stats };
   const I = Object.fromEntries(fields.map((f, i) => [f, i]));
   const at = (r) => ({ lat: +r[0], lon: +r[1] });
-  const isArea = r => r[I.place] && r[I.name];
+  const isArea = r => C.PLACE_TYPES.includes(r[I.place]) && r[I.name]; // Plätze (place=square) sind keine Viertel
   const drops = (extras.drop || []).map(d => ({ n: C.norm(d.name), p: d.lat != null ? { lat: d.lat, lon: d.lon } : null }));
   const out = rows.map(r => {
     if (!isArea(r)) return r;
@@ -174,7 +174,7 @@ export function expand(file) {
 // Kurzbericht alt/neu je Stadt (für die PR-Beschreibung)
 export function summary(d) {
   const iP = d.fields.indexOf('place'), iN = d.fields.indexOf('name');
-  const areas = new Set(d.rows.filter(r => r[iP] && r[iN]).map(r => r[iN])).size;
+  const areas = new Set(d.rows.filter(r => C.PLACE_TYPES.includes(r[iP]) && r[iN]).map(r => r[iN])).size;
   return { rows: d.rows.length, areas, kb: Math.round(Buffer.byteLength(serialize(d)) / 1024) };
 }
 

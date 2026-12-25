@@ -987,7 +987,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 717. **R7-717** 💡 **Diese Viertel passen nicht** Neben den besten die drei schlechtesten mit Grund („Raval: laut für Chill“), hilft beim Aussortieren von Inseraten. `sortAreas` umgekehrt. (S)
 718. [x] **R7-718** 💡 **Fußgängerzonen-Anteil** Anteil `highway=pedestrian` im Umkreis: ruhig und kinderfreundlich, aber schwer mit Auto. (S) Status: PR – Zeile „Fußgängerzonen im Umkreis: n“ (benannte Straßen und Plätze; ein echter Flächenanteil bräuchte alle Straßen samt Geometrie). Vorab-Städte: erst nach dem nächsten Datenabruf. [dc-task:1915060527]
 719. **R7-719** 💡 **Ufer-Wert** Fluss- oder Kanalufer mit Weg im Umkreis als Chill-Plus, getrennt vom Strand. (S)
-720. **R7-720** 💡 **Plätze-Wert** Öffentliche Plätze (`place=square`) als „Wohnzimmer“ für Gruppen, die draußen sitzen wollen. (S)
+720. [x] **R7-720** 💡 **Plätze-Wert** Öffentliche Plätze (`place=square`) als „Wohnzimmer“ für Gruppen, die draußen sitzen wollen. (S) Status: PR – Zeile „Plätze im Umkreis: n (Namen)“; `place=square` wird mit abgefragt, zählt nicht als Viertel. Vorab-Städte: erst nach dem nächsten Datenabruf. [dc-task:0027884181]
 721. **R7-721** 💡 **Bebauungs-Charakter** Altbau-Anteil (z. B. `start_date` an Gebäuden) und Gebäudehöhe (`building:levels`) als Zeile „vor allem Altbau, niedrig“; passt zum Geschmack „Altbau“ aus dem Plugin. (M)
 722. **R7-722** 💡 **Gratis-Kultur-Wert** Museen und Sehenswürdigkeiten mit `fee=no` zählen extra für Budget-Reisende. (S)
 723. **R7-723** 💡 **Uni-Viertel** Hochschulen (`amenity=university`) als Signal für günstiges Essen und junges Publikum, für Erasmus-Gruppen. (S)

@@ -64,3 +64,18 @@ test('R7-718: Fußgängerzonen kommen als Zusatzorte an und zählen je Name einm
   assert.equal(pois.length, 0);
   assert.deepEqual(SM.pedestrianStreets(AREA, extras, 800), ['Gasse']);
 });
+
+test('R7-720: Plätze werden abgefragt, sind keine Viertel und zählen je Name einmal', () => {
+  assert.match(C.overpassQuery([1, 2, 3, 4]), /nwr\["place"~"\^\(suburb\|neighbourhood\|quarter\|square\)\$"\]/);
+  const { areas, extras } = SM.buildData([{ place: 'square', name: 'Plaça Reial', lat: '41.3801', lon: '2.17' }]);
+  assert.equal(areas.length, 0);
+  assert.deepEqual(SM.squares(AREA, extras, 800), ['Plaça Reial']);
+});
+
+test('R7-720: Aufbereitung behält Plätze, sie zählen aber nicht als Viertel', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const row = o => C.FIELDS.map(f => o[f] ?? '');
+  const { rows } = D.normalizeRows(C.FIELDS, [row({ lat: 41.38, lon: 2.17, place: 'square', name: 'Plaza' }), row({ lat: 41.38, lon: 2.17, place: 'islet', name: 'Insel' })], [41.3, 2.1, 41.5, 2.2]);
+  assert.equal(rows.length, 1);
+  assert.equal(D.summary({ fields: C.FIELDS, rows }).areas, 0);
+});

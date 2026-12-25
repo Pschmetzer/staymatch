@@ -96,6 +96,7 @@
     'Stimme': 'vote',
     'Stimmen': 'votes',
     '{n} deiner Orte im Umkreis': '{n} of your places nearby',
+    'Plätze im Umkreis: {n} ({names})': 'Squares nearby: {n} ({names})',
     'Fußgängerzonen im Umkreis: {n}. Ruhig und kinderfreundlich, mit Auto schwierig.': 'Pedestrian streets nearby: {n}. Quiet and good for children, awkward by car.',
     'Discounter {d} m ({name}), {k} von {n} Supermärkten im Umkreis': 'Discount store {d} m ({name}), {k} of {n} supermarkets nearby',
     'Nach 22 Uhr offen: {k} von {n} Restaurants mit bekannten Zeiten (Küche kann früher schließen)': 'Open after 10 pm: {k} of {n} restaurants with known hours (the kitchen may close earlier)',

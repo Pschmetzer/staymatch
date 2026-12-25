@@ -153,6 +153,8 @@
       if (dc) { const dcT = t('Discounter {d} m ({name}), {k} von {n} Supermärkten im Umkreis', { d: dc.d, name: esc(dc.name), k: dc.count, n: dc.total }); rows.push(`<div class="muted">💶 ${dcT}</div>`); }
       const pd = SM.pedestrianStreets(a, A.data().extras, v.r);
       if (pd.length) { const pdT = t('Fußgängerzonen im Umkreis: {n}. Ruhig und kinderfreundlich, mit Auto schwierig.', { n: pd.length }); rows.push(`<div class="muted">🚶 ${pdT}</div>`); }
+      const sq = SM.squares(a, A.data().extras, v.r);
+      if (sq.length) { const sqT = t('Plätze im Umkreis: {n} ({names})', { n: sq.length, names: esc(sq.slice(0, 3).join(', ')) }); rows.push(`<div class="muted">⛲ ${sqT}</div>`); }
       const cs = SM.chillSplit(a, v.pois, v.r);
       const csT = t('{p} Parks und Gärten, {c} Cafés (getrennt gezählt)', { p: cs.parks, c: cs.cafes }), csHint = cs.cafesOnly ? ' · ' + t('Viele Cafés, aber kein Park im Umkreis') : '';
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);

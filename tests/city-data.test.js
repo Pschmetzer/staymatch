@@ -77,12 +77,12 @@ test('normalizeRows: place nur für Viertel, Namen sauber, Rundung, bbox, wikida
   const iP = F.indexOf('place'), iN = F.indexOf('name'), iW = F.indexOf('wikidata');
   assert.equal(rows.length, 3);
   const navona = rows.find(r => r[iN] === 'Piazza Navona');
-  assert.equal(navona[iP], '', 'Platz verliert place, bleibt als Sehenswürdigkeit');
+  assert.equal(navona[iP], 'square', 'Platz behält place (R7-720), ist aber kein Viertel');
   assert.equal(navona[iW], 1);
   assert.deepEqual(navona.slice(0, 2), [41.9, 12.5]);
   assert.ok(rows.some(r => r[iN] === 'Parione Rione' && r[iP] === 'quarter'));
   assert.equal(stats.outside, 1);
-  assert.equal(stats.placeCleared, 2);
+  assert.equal(stats.placeCleared, 1);
 });
 
 test('buildCity + serialize: Pflichtfelder, eine Zeile pro Datensatz, wiederholbar', async () => {
