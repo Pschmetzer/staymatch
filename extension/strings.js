@@ -1157,6 +1157,7 @@
     "ai.retry": "Noch einmal",
     "ai.note": "Vom Modell auf deinem Gerät formuliert, kann Fehler enthalten.",
     "ai.pc.label": "Pro & Contra formulieren",
+    "ai.rs.label": "Begründung als Satz",
     //@@de@@
   });
   I.add('en', {
@@ -2312,6 +2313,7 @@
     "ai.retry": "Try again",
     "ai.note": "Written by the model on your device; it can be wrong.",
     "ai.pc.label": "Write pros and cons",
+    "ai.rs.label": "Reasons as one sentence",
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);

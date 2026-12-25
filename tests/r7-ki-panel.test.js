@@ -42,3 +42,14 @@ test('R7-691: ohne Chrome-KI sagt der Knopf, dass sie hier nicht verfügbar ist'
   button(root(), /Pro & Contra/).click();
   await D.until(() => /auf diesem Gerät nicht verfügbar/.test(root().textContent));
 });
+
+test('R7-692: Knopf je Karte macht aus den Gründen einen Satz', { skip }, async () => {
+  const { doc, w } = D.makePage({ body: D.searchBody(), chrome: D.chromeMock({}), scripts: [] });
+  const log = fakeAI(w, 'Summarizer', { answer: 'Die Unterkunft passt gut.' });
+  for (const f of D.CONTENT_SCRIPTS) w.eval(D.src(f));
+  const root = () => D.shadow(doc, 'sm-search');
+  await D.until(() => root() && button(root(), /Begründung als Satz/));
+  button(root(), /Begründung als Satz/).click();
+  await D.until(() => /🤖 Die Unterkunft passt gut\./.test(root().textContent));
+  assert.match(log.inputs[0], /^- /);
+});

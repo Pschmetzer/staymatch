@@ -22,3 +22,14 @@ test('R7-691 Pro/Contra: erfundene Zeilen und Zahlen fallen weg, Unsinn ergibt n
   assert.equal(P.parse('Ich denke, A ist besser.', data), null);
   assert.equal(P.parse(JSON.stringify({ a: { pro: [{ row: 'Pool', text: 'x' }] } }), data), null);
 });
+
+test('R7-692 Begründung: nur Umformulierung, keine neuen Zahlen, nur ein Satz', () => {
+  const P = load('reason-sentence.js');
+  const data = { reasons: ['Viertel Gràcia: 82/100 für die Gruppe', '⭐ 4,92 bei 210 Bewertungen'] };
+  const { input, options } = P.build(data, 'de');
+  assert.equal(input, '- Viertel Gràcia: 82/100 für die Gruppe\n- ⭐ 4,92 bei 210 Bewertungen');
+  assert.equal(options.type, 'tldr'); assert.equal(options.outputLanguage, 'de');
+  assert.equal(P.parse('- In Gràcia (82/100) mit 4.92 Sternen aus 210 Bewertungen.\n', data), 'In Gràcia (82/100) mit 4.92 Sternen aus 210 Bewertungen.');
+  assert.equal(P.parse('Nur 5 Minuten zum Strand.', data), null);
+  assert.equal(P.parse('* gut * sehr gut', data), null);
+});

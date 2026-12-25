@@ -508,6 +508,11 @@
         l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''));
   }
   const cut = (s, n) => { const a = Array.from(String(s || '')); return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); }; // R7: Emoji nicht zerschneiden
+  // R7-692: die Gründe dieser Karte als ein Satz; ohne Summarizer steht kein Knopf da (ein Hinweis steht im Panel)
+  function sentenceBox(l) {
+    if (!AI?.supported('Summarizer') || l.rank.why.length < 2) return null;
+    return AI.box({ h, id: `ai-why-${l.id}`, label: t('ai.rs.label'), prompt: window.StayMatchPrompts.reasonSentence, data: { reasons: l.rank.why }, view: s => h('div', {}, `${AI.MARK} ${s}`) });
+  }
   // R7-691: Pro und Contra der ersten zwei Spalten; das Modell sieht nur die Zeilen der Vergleichstabelle
   function prosConsBox(pair, ctx) {
     if (!AI) return null;
@@ -665,6 +670,7 @@
         h('details', { class: 'more', open: open.has(l.id) ? '' : null, ontoggle: e => { if (e.target.open) open.add(l.id); else open.delete(l.id); } },
           h('summary', {}, hidden ? t('search.card.moreWarn', { n: rest.length, w: hidden }) : rest.length ? t('search.card.more', { n: rest.length }) : t('search.card.details')),
           rest.length ? lineList(rest) : null,
+          sentenceBox(l),
           meters(l),
           coverageText(l) ? h('div', { class: 'muted' }, t('search.dataCoverage', { cov: coverageText(l) })) : null)];
     };
