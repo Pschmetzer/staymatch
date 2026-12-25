@@ -62,3 +62,19 @@ test('R6-240: Zwergstaaten bleiben ein Ziel', () => {
   const monaco = { addresstype: 'country', boundingbox: ['43.51', '43.75', '7.40', '7.59'] };
   assert.ok(SM.isDestination(monaco) && !SM.isRegion(monaco));
 });
+
+test('R6-233: bei zugeklappter Karte lädt die Live-Suche kein Leaflet', { skip: !dom }, async () => {
+  const run = async hidden => {
+    const w = dom.bootApp({ fetch: async u => u.includes('nominatim') ? { ok: true, status: 200, json: async () => [hit('city', 'Testort, Land')] } : undefined });
+    const $ = id => w.document.getElementById(id);
+    $('mapWrap').hidden = hidden;
+    $('city').value = 'Testort';
+    $('f').dispatchEvent(new w.Event('submit', { cancelable: true }));
+    await dom.until(() => w.requests.some(u => /overpass/.test(u)));
+    const n = w.document.querySelectorAll('script[src="/vendor/leaflet/leaflet.js"]').length;
+    w.close();
+    return n;
+  };
+  assert.equal(await run(false), 1, 'Gegenprobe: sichtbare Karte lädt');
+  assert.equal(await run(true), 0);
+});

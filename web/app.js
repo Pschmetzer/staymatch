@@ -1153,6 +1153,7 @@ function drawBBox(geo) {
 }
 // Schon während des Ladens die Stadt zeigen (die Orte brauchen bis zu 2 Minuten)
 function previewMap(geo) {
+  if ($('mapWrap').hidden) return; // zugeklappte Karte: auch bei der Live-Suche kein Leaflet laden (R6-233, R6-277)
   if (!window.L) { const ctrl = runCtrl; loadLeaflet().then(() => { if (ctrl && runCtrl === ctrl) previewMap(geo); }).catch(() => {}); return; } // Suche schon vorbei: renderMap/restoreMap zeigen den richtigen Stand
   $('mapSection').hidden = false;
   if (!ensureMap()) return;
