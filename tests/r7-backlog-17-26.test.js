@@ -12,3 +12,10 @@ test('R7-23: Poolbillard ist kein Pool', () => {
   for (const s of ['Billard pool', 'Billiard-Pool', 'Pool billiards', 'Pool-Billard', 'Pool table']) assert.equal(P.amenities(s).pool, false, s);
   for (const s of ['Pool', 'Private pool', 'Billard, Pool', 'Billiards\nPool']) assert.equal(P.amenities(s).pool, true, s);
 });
+
+test('R7-24: Superhost nur vom Abzeichen oder „ist Superhost“', () => {
+  for (const s of ['Superhost', 'Anna\n★ Superhost\nGastgeber seit 2016', 'Anna · Superhost', 'Superhost. Gastgeber seit 2016.', 'Anna ist Superhost.', 'Anna is a Superhost.', 'Ana es Superanfitriona', 'Luc est Superhôte'])
+    assert.equal(P.hostInfo(s).superhost, true, s);
+  for (const s of ['Was ist ein Superhost?', 'Superhost werden', 'Superhosts sind erfahrene Gastgeber.', 'Erfahre mehr über Superhosts', 'Anna ist kein Superhost.'])
+    assert.equal(P.hostInfo(s).superhost, false, s);
+});

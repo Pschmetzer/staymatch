@@ -714,12 +714,15 @@
   }
 
   // Nr. 187 Gastgeber-Infos
+  const SUPER_WORD = '(?:superhost(?:in|em)?|superhôte(?:sse)?|superanfitri(?:ón|ona|ão|ã))';
+  const SUPER_BADGE = new RegExp(`^[^\\p{L}]*${SUPER_WORD}[^\\p{L}]*$`, 'iu');
+  const SUPER_IS = new RegExp(`(?<!\\p{L})(?:ist|is|est|es|è|é|jest)\\s+(?:(?:ein|eine|a|an|un|una|um|uma|een)\\s+)?${SUPER_WORD}(?!\\p{L})`, 'iu');
   function hostInfo(text) {
     const t = String(text || '');
     const g = re => { const m = t.match(re); return m ? m[1] : null; };
     return {
-      // R7: nicht aus Fragen wie „Was ist ein Superhost?“
-      superhost: t.split(/(?<=[.!?\n])/).some(s => /superhost|superanfitri|superhôte/i.test(s) && !/\?\s*$/.test(s)),
+      // R7: nur das Abzeichen (eigene Zeile oder „·“-Teil) oder „ist Superhost“, nicht „Superhost werden“ oder Erklärtexte
+      superhost: t.split(/(?<=[.!?\n·•|])/).some(s => !/\?\s*$/.test(s) && (SUPER_BADGE.test(s) || SUPER_IS.test(s))),
       since: g(/(?:gastgeber(?:in)? seit|hosting since|hôte depuis|anfitrión desde)\s+(?:[A-Za-zäöü]+\s+)?(\d{4})/i),
       years: (g(/(\d+)\s*(?:jahre?|years?|ans|años)\s*(?:als )?(?:gastgeber|hosting|d'hébergement|anfitrión)/i) || null),
       responseRate: g(/(?:antwortrate|response rate|taux de réponse|tasa de respuesta)[:\s]*(\d{1,3})\s*%/i),
