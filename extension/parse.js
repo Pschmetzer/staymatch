@@ -10,8 +10,10 @@
   const AMT = '(?:\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009 ]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?';
   // Währungen; Dollar-Arten zuerst, damit "US$" nicht als "$" zählt. Wortgrenze per Lookahead (\b geht bei "ł" nicht).
   // R9: auch indische/ungarische/türkische/asiatische Zeichen und ISO-Codes („INR 4.500“, „120 Ft“).
-  // R7: kein Buchstabe davor („Una casa per lei“ ist keine Währung)
-  const CUR = '(?<![A-Za-zÀ-ÿ])(?:US\\$|CA\\$|AU\\$|NZ\\$|MX\\$|R\\$|A\\$|C\\$|€|CHF|£|¥|₹|\\$|zł|PLN|Kč|CZK|Ft|HUF|SEK|NOK|DKK|RON|lei|kr|₺|₩|₪|₴|₽|฿|₫|S\\$|HK\\$|NT\\$|Rs\\.?|Rp|лв\\.?|USD|EUR|GBP|AUD|CAD|NZD|MXN|BRL|INR|TRY|JPY|ZAR|SGD|HKD|CNY|THB|RUB|ISK|BGN)(?![A-Za-z])';
+ // R7: kein Buchstabe davor („Una casa per lei“ ist keine Währung)
+  // R6-87: weitere ISO-4217-Codes als Positivliste (kein beliebiges ABC; „ALL“, „TOP“, „CUP“ fehlen, weil sie Wörter sind)
+  const ISO = 'AED|AMD|ARS|AZN|BAM|BDT|BHD|BOB|BWP|CLP|COP|CRC|DOP|DZD|EGP|ETB|FJD|GEL|GHS|GTQ|IDR|ILS|JMD|JOD|KES|KHR|KRW|KWD|KZT|LAK|LBP|LKR|MAD|MDL|MKD|MNT|MUR|MVR|MYR|NAD|NGN|NPR|OMR|PEN|PHP|PKR|PYG|QAR|RSD|SAR|TND|TTD|TWD|TZS|UAH|UGX|UYU|UZS|VND|XAF|XCD|XOF|XPF|ZMW';
+  const CUR = '(?<![A-Za-zÀ-ÿ])(?:US\\$|CA\\$|AU\\$|NZ\\$|MX\\$|R\\$|A\\$|C\\$|€|CHF|£|¥|₹|\\$|zł|PLN|Kč|CZK|Ft|HUF|SEK|NOK|DKK|RON|lei|kr|₺|₩|₪|₴|₽|฿|₫|S\\$|HK\\$|NT\\$|Rs\\.?|Rp|лв\\.?|USD|EUR|GBP|AUD|CAD|NZD|MXN|BRL|INR|TRY|JPY|ZAR|SGD|HKD|CNY|THB|RUB|ISK|BGN|₱|₦|₲|₸|₾|₡|₮|' + ISO + ')(?![A-Za-z])';
   const CUR_RE = new RegExp(CUR);
   const AMT_CUR = new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`);
   // Wörter, die einen Gesamtpreis (statt Preis pro Nacht) anzeigen. Ungeprüft live: welche Wörter Airbnb je Sprache nutzt.

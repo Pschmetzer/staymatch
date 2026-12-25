@@ -58,3 +58,13 @@ test('R6-86: Schließen gibt den Fokus an das zuletzt benutzte Element der Seite
   assert.equal(doc.getElementById('sm-search'), null);
   assert.equal(doc.activeElement, link);
 });
+
+const P = require('../extension/parse.js') && globalThis.StayMatchParse;
+
+test('R6-87: weitere Währungen werden mit Betrag gelesen', () => {
+  for (const [line, amount, cur] of [['AED 450', 450, 'AED'], ['฿2,500', 2500, '฿'], ['THB 2,500', 2500, 'THB'], ['₩120,000', 120000, '₩'], ['₺1.500', 1500, '₺'], ['₪ 600', 600, '₪'],
+    ['₫1.200.000', 1200000, '₫'], ['₱3,400', 3400, '₱'], ['PHP 3,400', 3400, 'PHP'], ['Rp1.250.000', 1250000, 'Rp'], ['ZAR 1 200', 1200, 'ZAR'], ['S$180', 180, 'S$'], ['1.500 MAD', 1500, 'MAD']]) {
+    assert.deepEqual([P.num(line), P.currency(line)], [amount, cur], line);
+  }
+  assert.equal(P.currency('ALL INCLUSIVE'), null);
+});
