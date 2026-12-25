@@ -119,3 +119,17 @@ test('Umkreis: Auswahl der Person gilt, C.autoRadius (Stadtseiten) überstimmt s
   assert.equal(C.autoRadius(pois), 800, 'autoRadius der Stadtseiten = App-Standard, nicht die Auswahl der Person');
   assert.equal(w.SMApp.view().r, 500);
 });
+
+test('R7-426: Vorab-Datei mit unbekannter Version → live laden, gespeicherte Favoriten bleiben', dom, async () => {
+  const fav = 'Altviertel@50.0300';
+  const w = bootApp({
+    storage: { sm_fav: JSON.stringify({ zentrumstadt: [fav] }) },
+    fetch: live(cityRows(), async u => {
+      if (u === '/data/index.json') return { ok: true, status: 200, json: async () => ({ zentrumstadt: 'zentrumstadt.json' }) };
+      if (u === '/data/zentrumstadt.json') return { ok: true, status: 200, json: async () => ({ v: C.FILE_VERSION + 1, fields: C.FIELDS }) };
+    }),
+  });
+  await search(w, 'Zentrumstadt');
+  assert.ok(w.requests.some(isOverpass), 'live geladen');
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_fav')).zentrumstadt, [fav]);
+});
