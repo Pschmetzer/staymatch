@@ -98,7 +98,10 @@ test('R6-282: Städtevergleich zählt „Alltag“ ohne Daten nicht mit', () => 
 
 test('R6-277: app.js und app-boot.js hängen Leaflet nur einmal ein', () => {
   const fs = require('node:fs'), path = require('node:path');
-  for (const f of ['app.js', 'app-boot.js']) assert.match(fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8'), /querySelector\('script\[src="\/vendor\/leaflet\/leaflet\.js"\]'\)/, f);
+  // R6-233: app-boot.js lädt Leaflet nicht mehr vor; nur app.js hängt das Skript ein, mit einem gemeinsamen Versprechen für alle Aufrufer
+  const read = f => fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8');
+  assert.doesNotMatch(read('app-boot.js'), /vendor\/leaflet/);
+  assert.match(read('app.js'), /leafletP = leafletP \|\| Promise\.all/);
 });
 
 test('R6-273: auch die englischen Typnamen liest parseGroup wieder', () => {

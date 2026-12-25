@@ -1,6 +1,20 @@
 # Mitmachen bei StayMatch
 
-Schön, dass du helfen willst! Ideen und offene Punkte stehen in [IDEEN.md](IDEEN.md), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
+Schön, dass du helfen willst! Ideen und offene Punkte stehen in mehreren Dateien ([Übersicht](#ideen-dateien)), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
+
+## Ideen-Dateien
+
+Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix, z. B. `R6-448`.
+
+| Datei | Präfix |
+|---|---|
+| [IDEEN.md](IDEEN.md) | `I-` |
+| [IDEEN-runde4-viertel-finder.md](IDEEN-runde4-viertel-finder.md) | `R4-` |
+| [IDEEN-runde5.md](IDEEN-runde5.md) | `R5-` |
+| [IDEEN-runde6.md](IDEEN-runde6.md) | `R6-` |
+| [IDEEN-runde7.md](IDEEN-runde7.md) | `R7-` |
+| [IDEEN-runde8.md](IDEEN-runde8.md) | `R8-` (z. B. `R8-A1`) |
+| [IDEEN-startseite.md](IDEEN-startseite.md) | `S-` |
 
 ## Lokal testen
 
@@ -27,11 +41,11 @@ Tests liegen in `tests/*.test.js`, benannt nach Thema oder Runde (`r8-…`, `r9-
 
 ## Commit-Adresse
 
-Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `git config core.hooksPath .githooks` aktivierst du den Hook, der Commits ohne noreply-Adresse stoppt (`git config user.email '<id>+<name>@users.noreply.github.com'`). Bewusste Ausnahme: `ALLOW_PERSONAL_EMAIL=1 git commit …`.
+Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run setup` aktivierst du einmalig den Hook. Er prüft Syntax, `shared/`-Kopien und Stadtseiten und stoppt Commits ohne noreply-Adresse (`git config user.email '<id>+<name>@users.noreply.github.com'`). Bewusste Ausnahme: `ALLOW_PERSONAL_EMAIL=1 git commit …`.
 
 ## Pull Requests
 
-- Kleine, thematisch getrennte PRs. Bitte die Nummern der Ideen nennen, mit Datei-Präfix, weil sich Nummern zwischen den Dateien wiederholen: `I-123` (IDEEN.md), `R4-`, `R5-`, `R6-` (IDEEN-runde4/5/6), `S-` (IDEEN-startseite.md).
+- Kleine, thematisch getrennte PRs. Bitte die Nummern der Ideen mit Datei-Präfix nennen ([Ideen-Dateien](#ideen-dateien)).
 - Keine neuen Abhängigkeiten ohne guten Grund. Neue Fremdhosts nur zusammen mit Anpassung der CSP in `web/vercel.json` und `PRIVACY.md`.
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.
@@ -45,13 +59,13 @@ Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus
 3. Neue Städte werden ohne unbenannte Gärten gespeichert (Feld `reduced`, spart Brotli-Budget); `--no-reduce` schaltet das aus. Vorhandene Städte behalten ihr Format.
 4. Viertel ergänzen oder entfernen: `scripts/areas-extra.json` (`add` mit Koordinate, `drop`, `maxKm` für Vororte). Das wirkt beim Abruf und ohne Abruf mit `node scripts/prefetch-cities.mjs --reprocess <stadt>`. Nur Städte nennen, die eine Datei haben, sonst endet der Lauf mit Fehler. Nach dem Eintragen den neuen Namen in der Datei prüfen (der Test `r10-areas-extra` tut das).
 5. Nur das Format geändert (Filter, Rundung in `scripts/city-data.mjs`)? Dann ohne Abruf: `npm run data:reprocess`.
-6. Stadtseiten (`web/staedte/`, `web/en/cities/`), Übersichten (`web/staedte.html`, `web/en/cities.html`) und `web/sitemap.xml` neu erzeugen: `node scripts/build-city-pages.mjs`. Neue Stadt: englischen Namen in `EN` (`scripts/build-city-pages.mjs`), Kachel in `web/index.html` und `web/en.html`, Alias in `web/404.html` und bei Bedarf Weiterleitungen in `web/vercel.json`.
+6. `npm run cities` erledigt Schritt 2 und 6 in einem (einzelne Städte: `npm run cities -- Rom`). Von Hand: Stadtseiten (`web/staedte/`, `web/en/cities/`), Übersichten (`web/staedte.html`, `web/en/cities.html`) und `web/sitemap.xml` neu erzeugen: `node scripts/build-city-pages.mjs`. Neue Stadt: englischen Namen in `EN` (`scripts/build-city-pages.mjs`), Kachel in `web/index.html` und `web/en.html`, Alias in `web/404.html` und bei Bedarf Weiterleitungen in `web/vercel.json`.
 7. `npm test && npm run check` (enthält `check:data`: Schema, Viertel-Typen, Alter, Brotli-Größe, und `check:pages`: Seiten sind aktuell).
 8. PR mit dem Änderungsbericht aus Schritt 2 in der Beschreibung.
 
 ## Releases (für Betreuende)
 
-Version in `extension/manifest.json` und `package.json` erhöhen, in [CHANGELOG.md](CHANGELOG.md) eintragen, dann Tag setzen (`git tag v0.5.1 && git push origin v0.5.1`). Der Release-Workflow baut das ZIP und legt ein Release als **Entwurf** an; veröffentlichen von Hand auf GitHub. Builds zwischen zwei Releases tragen im Manifest `version_name` mit Commit-Kurz-SHA. Der Tag muss zur Manifest-Version passen.
+`node scripts/bump-version.mjs 0.5.1` setzt die Version in `package.json`, `extension/manifest.json`, `web/index.html` und `web/en.html` und macht in [CHANGELOG.md](CHANGELOG.md) aus „Unveröffentlicht“ die neue Version (samt `web/feed.xml`). CHANGELOG-Abschnitt prüfen, committen, dann Tag setzen (`git tag v0.5.1 && git push origin v0.5.1`). Der Release-Workflow baut das ZIP und legt ein Release als **Entwurf** an; veröffentlichen von Hand auf GitHub. Builds zwischen zwei Releases tragen im Manifest `version_name` mit Commit-Kurz-SHA. Der Tag muss zur Manifest-Version passen.
 
 ## Begriffe und Datenfluss
 
@@ -66,7 +80,7 @@ English summary: StayMatch is a static web app (`web/`) plus a Chrome extension 
 
 ## Projektstruktur und Regeln für Mitwirkende
 
-Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Entwicklungs-Abhängigkeiten nur in `tests/`: `jsdom` für DOM-Tests, `axe-core` für die Barrierefreiheit, `esbuild` für den Web-Build (`npm ci --prefix tests`; ohne sie werden diese Tests übersprungen).
+Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Entwicklungs-Abhängigkeiten nur in `tests/`: `jsdom` für DOM-Tests, `axe-core` für die Barrierefreiheit, `esbuild` für den Web-Build (`npm ci --prefix tests`; ohne jsdom bricht `npm test` ab, `node --test` allein überspringt die DOM-Tests).
 
 | Ordner | Inhalt |
 |---|---|
@@ -99,6 +113,8 @@ Regeln:
 | `scripts/build-web.mjs` | Minifiziertes `dist/` (`npm run build:web`). |
 | `scripts/build-plugin-zip.sh`, `scripts/build-safari.sh` | Plugin-ZIP (`npm run build`); Safari-Projekt (nur macOS). |
 | `scripts/check-syntax.mjs` | Syntax aller JavaScript-Dateien (`npm run check:js`). |
+| `scripts/bump-version.mjs` | Neue Versionsnummer an allen Stellen setzen und den CHANGELOG-Kopf anlegen. |
+| `scripts/check-test-deps.mjs` | Läuft vor `npm test`: bricht ab, wenn jsdom fehlt (sonst würden DOM-Tests still übersprungen). |
 | `scripts/check-airbnb-live.mjs` | Liest der Parser eine echte Suchseite noch? Von Hand, nicht in der CI. |
 | `scripts/deploy.sh` | Auslieferung nach Vercel (nur Projektinhaberin bzw. -inhaber). |
 | `scripts/og/` | Vorlage für das Vorschaubild beim Teilen. |
