@@ -107,18 +107,21 @@
   const BED_KINDS = [
     { re: /(\d+)\s*(?:Doppelbett(?:en)?|(?:Queen|King)[- ]?size[- ]?Bett(?:en)?|double beds?|queen(?:-size)?(?: beds?)?|king(?:-size)?(?: beds?)?|lits? doubles?|camas? (?:dobles?|matrimoniales?)|letti? matrimoniali?|camas? de casal|dubbelbedden?|łóżk\w* podwójn\w*|dobbeltseng\w*|dubbelsäng\w*)/gi, per: 2 },
     { re: /(\d+)\s*(?:Einzelbett(?:en)?|single beds?|lits? simples?|camas? individuales?|letti? singol[io]|camas? de solteiro|eenpersoonsbedden?|łóżk\w* pojedyncz\w*|enkeltseng\w*|enkelsäng\w*)/gi, per: 1 },
-    { re: /(\d+)\s*(?:Schlafsofas?|Sofabett(?:en)?|sofa beds?|couch(?:es)?|canapés?-lits?|sofás? cama)/gi, per: 1 },
+    { re: /(\d+)\s*(?:Schlafsofas?|Sofabett(?:en)?|Bettsofas?|Ausziehsofas?|Schlafcouch(?:es|en)?|(?:Boden|Luft)matratzen?|(?:floor|air) mattress(?:es)?|sofa beds?|couch(?:es)?|canapés?-lits?|sofás? cama)/gi, per: 1 },
     { re: /(\d+)\s*(?:Etagenbett(?:en)?|bunk beds?|lits? superposés?|literas?|letti? a castello)/gi, per: 2 },
   ];
   // R5-87: Kinderbetten zählen weder als Bett noch als Schlafplatz für Erwachsene
   const CRIB_RE = /(\d+)\s*(?:Kinderbett(?:en)?|Babybett(?:en)?|Reisebett(?:en)?|cribs?|baby cots?|cots?|lits? bébé|lits? parapluie|cunas?|culle?)/gi;
+
+  // Bettenzahl ohne Bettart („3 Betten“)
+  const BEDS_RE = /(\d+)\s*(?:Betten|Bett|beds?|lits?|camas?|letti|letto|bedden|bed|łóżka|łóżko|łóżek|sängar|säng|senger|senge|seng|vuodetta|vuode|κρεβάτια|κρεβάτι|postele|postelí|postel|lůžka|lůžko|lůžek|yatak)(?![\p{L}])/iu;
 
   function details(lines) {
     const t = lines.join(' | ').replace(CRIB_RE, '');
     const g = re => { const m = t.match(re); return m ? +m[1] : null; };
     // R5-86: auch „1 gemeinsames Bad“, „1 Privatbad“, „1 shared bath“ und weitere Sprachen
     const bath = t.match(/(\d+(?:[.,]5)?)\s*(?:[\p{L}-]+\s+)?(?:Badezimmer|Bäder|Privatbad|Bad|baths?|bathrooms?|salles? de bains?|salle d'eau|baños?|bagni|bagno|badkamers?|casas? de banho|banheiros?|banhos?|łazien(?:k\p{L}*|ek)|badeværelser?|badrum|badrom|kylpyhuone\p{L}*|μπάνι\p{L}*|koupel(?:n\p{L}*|en)|banyo)(?![\p{L}])/iu);
-    let beds = g(/(\d+)\s*(?:Betten|Bett|beds?|lits?|camas?|letti|letto|bedden|bed|łóżka|łóżko|łóżek|sängar|säng|senger|senge|seng|vuodetta|vuode|κρεβάτια|κρεβάτι|postele|postelí|postel|lůžka|lůžko|lůžek|yatak)(?![\p{L}])/iu);
+    let beds = g(BEDS_RE);
     if (beds == null) { // nur typisierte Betten ("2 Doppelbetten")
       let n = 0, any = false;
       for (const k of BED_KINDS) for (const m of t.matchAll(k.re)) { n += +m[1]; any = true; }
@@ -141,7 +144,12 @@
     let sleeps = 0, typed = false;
     const kinds = {};
     BED_KINDS.forEach((k, i) => { for (const m of t.matchAll(k.re)) { sleeps += k.per * +m[1]; typed = true; kinds[BED_KEYS[i]] = (kinds[BED_KEYS[i]] || 0) + +m[1]; } });
-    return typed ? { sleeps, bedKinds: kinds } : { sleeps: null };
+    if (!typed) return { sleeps: null };
+    // R5-87: „2 Betten · 1 Schlafsofa“: das Sofa kommt zu den Betten ohne Bettart hinzu, es ersetzt sie nicht.
+    // Ohne bedKinds, weil die Art der 2 Betten unbekannt ist.
+    const plain = t.match(BEDS_RE);
+    if (plain && Object.keys(kinds).every(k => k === 'sofa')) return { sleeps: +plain[1] + sleeps };
+    return { sleeps, bedKinds: kinds };
   }
   // R7 E: Nacht- UND Gesamtpreis, wenn beide in der Preiszeile stehen („120 € pro Nacht · 480 € gesamt“)
   function bothPrices(line) {

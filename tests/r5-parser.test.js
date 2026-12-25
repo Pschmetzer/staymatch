@@ -69,6 +69,13 @@ test('R5-86: Zimmer, Betten, Bäder in den weiteren Sprachen, Einzahl und Mehrza
   }
 });
 
+test('R5-87: Schlafcouch und Matratzen zählen, ein Sofa ersetzt keine Betten', () => {
+  for (const x of ['1 Schlafcouch', '1 Ausziehsofa', '1 Bodenmatratze', '1 air mattress']) assert.equal(P.detailsExt([x]).sleeps, 1, x);
+  assert.equal(P.detailsExt(['1 Kingsize-Bett', '1 Couch']).sleeps, 3);
+  assert.deepEqual(P.detailsExt(['2 Betten', '1 Schlafsofa']), { sleeps: 3 });
+  assert.equal(R.bedScore({ beds: 2, ...P.detailsExt(['2 Betten', '1 Schlafsofa']) }, 3), 1);
+});
+
 test('R5-88: Viertel auch mit Komma im Titel', () => {
   assert.equal(P.localityFromTitle('Wohnung in Gràcia, Barcelona'), 'Gràcia');
   assert.equal(P.localityFromTitle('Zimmer im Zentrum in Rom'), 'Rom');
