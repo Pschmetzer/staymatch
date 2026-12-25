@@ -6,7 +6,8 @@ const path = require('node:path');
 
 for (const file of ['app.html', 'en/app.html']) {
   test(`${file}: viewport-fit=cover und safe-area-Abstände`, () => {
-    const h = fs.readFileSync(path.join(__dirname, '..', 'web', file), 'utf8');
+    const read = f => fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8');
+    const h = read(file) + read('app.css');
     assert.match(h, /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/);
     assert.match(h, /\.stickybar \{ position:sticky; bottom:0;[^}]*calc\(8px \+ env\(safe-area-inset-bottom\)\)/);
     assert.match(h, /\bbody \{[^}]*env\(safe-area-inset-right\)[^}]*env\(safe-area-inset-left\)/);

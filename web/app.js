@@ -1,10 +1,9 @@
 const SM = window.StayMatch, C = window.StayMatchCore;
 const { t } = window.StayMatchI18n; // Texte: deutscher Text als Schlüssel, englisch aus i18n-en-app.js
 // Namen aus core.js (Typen, Kategorien) am Verwendungsort übersetzen; Bekanntes wird nachgeschlagen, alles andere bleibt unverändert
-const CAT_T = { daily: t('Alltag'), clubs: t('Clubszene'), party: t('Barszene'), chill: t('Chillen'), sights: t('Sightseeing'), food: t('Essen'), transit: t('ÖPNV'), shop: t('Einkaufen'), sport: t('Sport'), kids: t('Kinder'), arts: t('Kultur'), photo: t('Fotospots'), lux: t('Luxusorte') };
 const PRE_T = { daily: t('🛒 Alltag'), party: t('🎉 Party'), chill: t('🌿 Chill'), sights: t('🏛️ Sightseeing'), foodie: t('🍝 Foodie'), family: t('👨‍👩‍👧 Familie'), nature: t('🌲 Natur'), shopping: t('🛍️ Shopping'), sport: t('🏃 Sport'), culture: t('🎭 Kultur'), photos: t('📸 Fotospots'), romantic: t('🕯️ Romantik'), nightowl: t('🦉 Nachteule'), earlybird: t('🌅 Frühaufsteher'), backpacker: t('🎒 Backpacker'), luxury: t('✨ Luxus/Komfort') };
 const LBL = {};
-for (const [k, v] of Object.entries(SM.CATEGORIES)) if (CAT_T[k]) LBL[v.label] = CAT_T[k];
+for (const v of Object.values(SM.CATEGORIES)) LBL[v.label] = t(v.label);
 for (const [k, v] of Object.entries(SM.PRESETS)) if (PRE_T[k]) LBL[v.label] = PRE_T[k];
 const lab = l => Object.hasOwn(LBL, l) ? LBL[l] : l;
 const nightsTxt = n => n === 1 ? t('1 Nacht') : t('{n} Nächte', { n });
@@ -31,7 +30,7 @@ let people = arr(store.get('sm_people', null)).map(SM.cleanPerson).filter(Boolea
 if (!people.length) people = [{ name: t('Du'), type: 'sights' }];
 const solo = () => people.length === 1;
 // Wünsche an die Unterkunft (Schlüssel wie extension/rank.js: WISHES und REVIEW_WISHES)
-const WISH_KEYS = ['whole', 'luxury', 'private', 'trusted', 'reviews', 'quiet', 'clean', 'wifi'];
+const WISH_KEYS = ['whole', 'luxury', 'private', 'trusted', 'reviews', 'quiet', 'clean', 'wifi', 'aircon', 'stairs', 'bed', 'asListed'];
 const cleanWishes = w => Array.isArray(w) ? WISH_KEYS.filter(k => w.includes(k)) : [];
 let wishes = cleanWishes(store.get('sm_wishes', ['whole']));
 // R6-182: Haken „Luxus“ wählt die Sortierung „Gehobene Lage“ vor, ohne eine eigene Wahl zu überschreiben
@@ -62,16 +61,20 @@ function wishesChanged() {
 const areaAwards = (ranked, ppl) => SM.awards(ranked, ppl, { luxury: wishes.includes('luxury') });
 let fairness = SM.cleanFairness(store.get('sm_fair', 0.6)); // Gewicht der unzufriedensten Person (Rest: Schnitt)
 const openTune = new WeakSet(); // welche Personen haben das Regler-Feld offen
+const openExpert = new WeakSet(), openLimits = new WeakSet(); // R6-296: darin „Experte“ und „Ausschließen“
 const openWhy = new WeakSet(); // welche Personen haben das Gewichte-Fenster offen
 // Kurzbeschreibung je Typ unter dem Auswahlfeld (passend zu SM.PRESETS in core.js)
 const TYPE_D = { daily: t('Supermarkt, Bäcker und Apotheke ums Eck, für Selbstkocher.'), party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), photos: t('Aussichtspunkte und Kunstwerke im Freien (Murals, Skulpturen).'), romantic: t('Ruhige Ecken, Restaurants, Schönes zum Ansehen.'), nightowl: t('Spät unterwegs: Bars, Essen, kurze Wege zur Bahn.'), earlybird: t('Morgens ruhig: Parks, Cafés, Sport, wenig Nachtleben.'), backpacker: t('Günstig unterwegs: Bahn, Imbisse und Lokale, etwas Nachtleben.'), luxury: t('Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
 let shown = 8;
 
 // ---- Rückgängig für Gruppenänderungen (Entfernen, Beispiel, Text, Vorlage) ----
-let undoSnap = null, undoTimer = null, undoSticky = false;
+// Stapel der letzten Schritte (neuester am Ende); Strg+Z bzw. ⌘Z nimmt sie nacheinander zurück
+const UNDO_MAX = 5, undoStack = [];
+let undoTimer = null, undoSticky = false;
 // full: auch Wünsche, Fairness und Formular sichern (Teilen-Link); bleibt dann bis zur nächsten eigenen Änderung
 function offerUndo(msg, full) {
-  undoSnap = { people: clone(people), ...(full && { wishes: [...wishes], fairness, form: formState() }) };
+  undoStack.push({ msg, people: clone(people), ...(full && { wishes: [...wishes], fairness, form: formState() }) });
+  if (undoStack.length > UNDO_MAX) undoStack.shift();
   undoSticky = !!full; $('undoMsg').textContent = msg; $('undo').hidden = false;
   armUndo();
 }
@@ -85,9 +88,12 @@ const armUndo = () => { clearTimeout(undoTimer); if (!undoSticky) undoTimer = se
 // Toast bleibt, solange Maus oder Fokus darauf liegen (WCAG 2.2.1)
 $('undo').addEventListener('mouseenter', () => clearTimeout(undoTimer)); $('undo').addEventListener('focusin', () => clearTimeout(undoTimer));
 $('undo').addEventListener('mouseleave', armUndo); $('undo').addEventListener('focusout', armUndo);
-$('undoBtn').onclick = () => {
-  if (!undoSnap) return;
-  const u = undoSnap; undoSnap = null; undoSticky = false; $('undo').hidden = true;
+function undo() {
+  const u = undoStack.pop();
+  if (!u) return false;
+  // Gibt es noch einen Schritt davor, bleibt der Hinweis mit dessen Text stehen
+  const prev = undoStack[undoStack.length - 1];
+  undoSticky = false; $('undo').hidden = !prev; if (prev) { $('undoMsg').textContent = prev.msg; armUndo(); }
   people = u.people.map(SM.cleanPerson).filter(Boolean);
   if (u.form) {
     wishes = u.wishes; store.set('sm_wishes', wishes); renderWishes();
@@ -95,7 +101,15 @@ $('undoBtn').onclick = () => {
     applyForm(u.form); syncMin(false); saveForm(); updateBudget();
   }
   save(); renderPeople();
-};
+  return true;
+}
+$('undoBtn').onclick = undo;
+// In Textfeldern bleibt Strg+Z beim Browser (Tippen zurücknehmen)
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+  if (e.target.matches?.('textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=button])')) return;
+  if (undo()) e.preventDefault();
+});
 
 // Standard-Zeitraum: in 4 Wochen, 4 Nächte
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -124,7 +138,8 @@ function applyForm(f, { dates = true } = {}) {
   if (typeof f.c === 'string' && f.c) $('city').value = f.c.slice(0, 80);
   // Gespeicherte Daten nur, wenn sie nicht in der Vergangenheit liegen
   if (dates && /^\d{4}-\d{2}-\d{2}$/.test(f.i) && /^\d{4}-\d{2}-\d{2}$/.test(f.o) && f.i >= ymd(new Date()) && f.o > f.i) { $('checkin').value = f.i; $('checkout').value = f.o; }
-  pick($('budget'), f.b, v => Number.isFinite(+v)); pick($('budgetMode'), f.bm, v => [...$('budgetMode').options].some(o => o.value === v));
+  if (f.b != null && Number.isFinite(+f.b)) $('budget').value = +f.b > 0 ? f.b : ''; // 0 = nichts eingetragen: Feld bleibt leer
+  pick($('budgetMode'), f.bm, v => [...$('budgetMode').options].some(o => o.value === v));
   bmPrev = $('budgetMode').value;
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
@@ -195,6 +210,9 @@ function renderPeople() {
   let dl = $('nameSuggest');
   if (!dl) { dl = document.createElement('datalist'); dl.id = 'nameSuggest'; document.body.appendChild(dl); }
   dl.innerHTML = nameSuggestions().map(n => `<option value="${escapeHtml(n)}">`).join('');
+  // Die Liste entsteht neu: merken, welches Bedienelement den Fokus hatte (Person + Position bzw. id)
+  const act = document.activeElement, box = act?.closest('#people .pbox'), FOCUSABLE = 'input, select, button';
+  const at = box && { box: [...$('people').children].indexOf(box), id: act.id, n: [...box.querySelectorAll(FOCUSABLE)].indexOf(act) };
   $('people').innerHTML = '';
   updateFair();
   $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: people.length });
@@ -217,11 +235,17 @@ function renderPeople() {
     row.children[2].onclick = () => { openTune.has(p) ? openTune.delete(p) : openTune.add(p); renderPeople(); };
     row.children[3].onclick = () => { offerUndo(t('{name} entfernt.', { name: p.name })); removePerson(i); };
     if (solo()) { row.classList.add('solo'); row.children[0].hidden = row.children[3].hidden = true; }
+    else row.classList.add(SM.personColor(i)); // R6-297: Farbstreifen am Namen, gleiche Farbe wie in den Ergebnissen
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
     $('people').appendChild(box);
   });
+  const nb = at && $('people').children[at.box];
+  if (nb) {
+    const el = at.id ? document.getElementById(at.id) : nb.querySelectorAll(FOCUSABLE)[at.n];
+    (el && !el.closest('[hidden]') ? el : nb.querySelector('.tunebtn')).focus({ preventScroll: true }); // z. B. „Auf Typ zurücksetzen“ verschwindet
+  }
   updateBudget();
 }
 // R6-306: Kinder reisen mit, aber für niemanden zählen Spielplätze: Hinweis mit Knopf
@@ -268,50 +292,76 @@ function typeInfo(p, n) {
   el.querySelector('button').onclick = () => { openWhy.has(p) ? openWhy.delete(p) : openWhy.add(p); renderPeople(); $('people').querySelectorAll('.tinfo button')[n].focus(); };
   return el;
 }
-// Schieberegler pro Person (-10..+10 je Kategorie) und „auf keinen Fall“ (Veto)
+// Feinjustieren pro Person (R6-296): je Kategorie ein Chip „egal → wichtig → sehr wichtig → stört“, Grenzen „lieber nicht“ → „Nie“ (R6-298).
+// Die Schieberegler (-10..+10) stehen darunter unter „Experte“; beide zeigen dieselben Gewichte.
 const vt = v => t('{n} von 10: {w}', { n: Math.round(v), w: v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal') });
+const STEPS = [[0, t('egal')], [0.5, t('wichtig')], [1, t('sehr wichtig')], [-0.7, t('stört')]];
+const stepOf = v => v < 0 ? 3 : v >= 0.8 ? 2 : v > 0 ? 1 : 0;
+const limitOf = (p, k) => (p.must || []).includes(k) ? 3 : (p.veto || []).includes(k) ? 2 : (p.soft || []).includes(k) ? 1 : 0;
+const LIMITS = ['–', t('lieber nicht'), t('nie'), t('Muss')];
 function tunePanel(p, n) {
-  const neverLbl = c => t('Nie {cat} für {name}', { cat: lab(c.label), name: escapeHtml(p.name) });
-  const w = SM.weightsOf(p);
+  const who = escapeHtml(p.name), cats = Object.entries(SM.CATEGORIES);
   const el = document.createElement('div');
   el.className = 'tune';
-  el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Rechts = wichtig, links = stört. „Nie“ schließt Viertel mit viel davon ganz aus.', { name: escapeHtml(p.name) })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div><p class="warn" data-warn role="status"></p>
+  const wishLbl = t('Wünsche von {name}', { name: who }), limitLbl = t('Grenzen von {name}', { name: who });
+  el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Antippen wechselt: egal, wichtig, sehr wichtig, stört.', { name: who })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><p class="warn" data-warn role="status"></p><span class="sr" data-said role="status"></span>
+    <div class="wchips" role="group" aria-label="${wishLbl}">${cats.map(([k]) => `<button type="button" class="wchip" data-w="${k}"></button>`).join('')}</div>
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
-    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>` +
-    Object.entries(SM.CATEGORIES).map(([k, c]) => `<div class="trow">
-      <label for="t-${k}-${n}">${lab(c.label)}</label>
-      <input type="range" id="t-${k}-${n}" data-k="${k}" min="-10" max="10" step="1" value="${Math.round(w[k] * 10)}" aria-valuetext="${vt(w[k] * 10)}">
-      <output>${Math.round(w[k] * 10)}</output>
-      <label class="veto"><input type="checkbox" data-veto="${k}" aria-label="${neverLbl(c)}" ${(p.veto || []).includes(k) ? 'checked' : ''}> ${t('Nie')}</label>
-    </div>`).join('');
+    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
+    <details data-limits ${openLimits.has(p) || p.veto || p.soft || p.must ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“, „Nie“ oder „Muss“')}</summary>
+      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')} ${t('„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.')}</p>
+      <div class="wchips" role="group" aria-label="${limitLbl}">${cats.map(([k]) => `<button type="button" class="wchip limit" data-veto="${k}"></button>`).join('')}</div></details>
+    <details data-expert ${openExpert.has(p) ? 'open' : ''}><summary>${t('Experte: Regler')}</summary>
+      <div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div>` +
+    cats.map(([k, c]) => `<div class="trow"><label for="t-${k}-${n}">${lab(c.label)}</label><input type="range" id="t-${k}-${n}" data-k="${k}" min="-10" max="10" step="1"><output></output></div>`).join('') + '</details>';
+  const paint = () => {
+    const w = SM.weightsOf(p);
+    el.querySelector('[data-cust]').hidden = !p.custom;
+    for (const [k, c] of cats) {
+      const b = el.querySelector(`[data-w="${k}"]`), i = stepOf(w[k]);
+      b.dataset.s = i; b.innerHTML = `${lab(c.label)}: <b>${STEPS[i][1]}</b>`;
+      const r = el.querySelector(`[data-k="${k}"]`), v = Math.round(w[k] * 10);
+      r.value = v; r.setAttribute('aria-valuetext', vt(v)); r.nextElementSibling.textContent = v;
+      const l = el.querySelector(`[data-veto="${k}"]`), m = limitOf(p, k);
+      l.dataset.l = m; l.innerHTML = m ? `${lab(c.label)}: <b>${LIMITS[m]}</b>` : lab(c.label);
+      l.setAttribute('aria-label', t('Grenze {cat} für {name}: {state}', { cat: lab(c.label), name: p.name, state: m ? LIMITS[m] : t('keine') }));
+    }
+    say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' '));
+  };
   if (!solo()) { // Gewicht im Schnitt (×2: Geburtstagskind)
     el.querySelector('.mix').insertAdjacentHTML('afterend', `<div class="trow mix"><label for="times-${n}">${t('Gewicht')}</label><select id="times-${n}" data-times>${[1, 2, 3].map(x => `<option value="${x}" ${(p.times || 1) === x ? 'selected' : ''}>${x === 1 ? t('zählt wie alle') : t('zählt ×{n}', { n: x })}</option>`).join('')}</select></div>`);
     el.querySelector('[data-times]').onchange = e => { +e.target.value > 1 ? p.times = +e.target.value : delete p.times; save(); };
   }
   el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.custom; save(); renderPeople(); };
-  const warn = () => { const w2 = SM.weightsOf(p); say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w2[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' ')); };
-  el.querySelectorAll('input[type=range]').forEach(r => {
-    r.oninput = () => {
-      el.querySelector('[data-cust]').hidden = false;
-      p.custom = SM.cleanWeights(Object.fromEntries([...el.querySelectorAll('input[type=range]')].map(x => [x.dataset.k, +x.value / 10])));
-      r.nextElementSibling.textContent = r.value; r.setAttribute('aria-valuetext', vt(+r.value));
-      warn(); save();
+  const setWeights = w => { p.custom = SM.cleanWeights(w); paint(); save(); };
+  el.querySelectorAll('[data-w]').forEach(b => {
+    b.onclick = () => {
+      const k = b.dataset.w;
+      setWeights({ ...SM.weightsOf(p), [k]: STEPS[(+b.dataset.s + 1) % STEPS.length][0] });
+      el.querySelector('[data-said]').textContent = b.textContent;
     };
   });
-  el.querySelectorAll('input[data-veto]').forEach(c => {
-    c.onchange = () => {
-      const set = new Set(p.veto || []); c.checked ? set.add(c.dataset.veto) : set.delete(c.dataset.veto);
-      p.veto = [...set]; if (!p.veto.length) delete p.veto;
-      warn(); save();
+  el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }); });
+  // Eine Kategorie hat höchstens eine Grenze: –, „lieber nicht“, „Nie“, „Muss“ (der Reihe nach angetippt)
+  el.querySelectorAll('[data-veto]').forEach(c => {
+    c.onclick = () => {
+      const k = c.dataset.veto, next = (limitOf(p, k) + 1) % LIMITS.length;
+      for (const [key, at] of [['soft', 1], ['veto', 2], ['must', 3]]) {
+        const set = new Set(p[key] || []); next === at ? set.add(k) : set.delete(k);
+        p[key] = [...set]; if (!set.size) delete p[key];
+      }
+      paint(); save();
+      el.querySelector('[data-said]').textContent = c.getAttribute('aria-label');
     };
   });
-  const reset = el.querySelector('[data-reset]');
-  if (reset) reset.onclick = () => { delete p.custom; save(); renderPeople(); };
-  warn();
+  for (const [sel, set] of [['[data-expert]', openExpert], ['[data-limits]', openLimits]]) { const d = el.querySelector(sel); d.addEventListener('toggle', () => { d.open ? set.add(p) : set.delete(p); }); }
+  el.querySelector('[data-reset]').onclick = () => { delete p.custom; save(); renderPeople(); };
+  paint();
   return el;
 }
 function save(own = true) {
   if (own) endSticky();
+  if (own && $('undo').hidden) undoStack.length = 0; // Hinweis abgelaufen und neu geändert: Strg+Z soll das nicht überschreiben
   store.set('sm_people', people);
   kidsHint();
   rescore();
@@ -323,7 +373,7 @@ function save(own = true) {
 function syncPeople(list) {
   const next = list.length ? list : [{ name: t('Du'), type: 'sights' }];
   if (JSON.stringify(next) === JSON.stringify(people)) return;
-  next.forEach((p, i) => { for (const set of [openTune, openWhy]) if (people[i] && set.has(people[i])) set.add(p); });
+  next.forEach((p, i) => { for (const set of [openTune, openWhy, openExpert, openLimits]) if (people[i] && set.has(people[i])) set.add(p); });
   const fields = () => [...$('people').querySelectorAll('input, select, button')], at = fields().indexOf(document.activeElement);
   people = next; undoSnap = null; $('undo').hidden = true; // ein Rückgängig brächte den alten Stand zurück
   dropShareHash(); renderPeople(); rescore();
@@ -334,17 +384,20 @@ function budgetNums() {
 }
 const LUX_ROOM_NIGHT = 150; // darunter ist Hotel-Stil pro Nacht und Zimmer meist knapp (Schätzung)
 // Mit Luxus-Wunsch blendet die Airbnb-Suche Unterkünfte unter dem halben Budget aus
+// Zwei je Schlafzimmer; Kinder zählen mit (Babys nicht, sie sind für Airbnb keine Gäste)
+const bedroomsFor = adults => Math.max(1, Math.ceil((adults + guests().k) / 2));
 const luxMinNight = perNight => wishes.includes('luxury') ? Math.round(perNight / 2) : 0;
 function updateBudget() {
   guestWarn();
   const b = budgetNums(), { k: kids, y: babys } = guests();
-  const warn = !b.n ? '' : b.total === 0 ? t('Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.')
+  const none = $('budget').value === ''; // nichts eingetragen: weder Rechnung noch Warnung
+  const warn = !b.n || none ? '' : b.total === 0 ? t('Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.')
     : b.perPersonNight < 25 ? t('⚠ Unter 25 € pro Person und Nacht wird es in den meisten Städten knapp.')
     : wishes.includes('luxury') && b.perNight / Math.max(1, Math.ceil(people.length / 2)) < LUX_ROOM_NIGHT ? t('⚠ Für Hotel-Stil knapp: unter {n} € pro Nacht und Zimmer.', { n: LUX_ROOM_NIGHT }) : '';
   $('budgetInfo').innerHTML = (b.n
-    ? `${nightsTxt(b.n)} · ${t('{n} € pro Nacht', { n: Math.round(b.perNight) })}${solo() ? '' : ` · ${t('{n} € pro Person', { n: Math.round(b.perPerson) })} · ${t('{n} € pro Person und Nacht', { n: Math.round(b.perPersonNight) })}`}`
+    ? none ? nightsTxt(b.n) : `${nightsTxt(b.n)} · ${t('{n} € pro Nacht', { n: Math.round(b.perNight) })}${solo() ? '' : ` · ${t('{n} € pro Person', { n: Math.round(b.perPerson) })} · ${t('{n} € pro Person und Nacht', { n: Math.round(b.perPersonNight) })}`}`
     : t('Zeitraum wählen')) + (luxMinNight(b.perNight) ? '<div>' + t('Mit Luxus sucht Airbnb erst ab {n} € pro Nacht.', { n: luxMinNight(b.perNight) }) + '</div>' : '') + (warn ? `<div class="warn">${warn}</div>` : '') + '<div>' + t('Das Budget filtert nur die Airbnb-Suche, die Viertel-Wertung ändert es nicht.') + '</div>';
-  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: Math.max(1, Math.ceil(people.length / 2)) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
+  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: bedroomsFor(people.length) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
 }
 // Nur Links und Kopfzeile neu setzen, wenn sich Budget/Zeitraum/Gäste ändern (die Wertung bleibt gleich)
 // Nur Airbnb-Links tauschen: offene Aufschlüsselung und Fokus bleiben erhalten
@@ -411,12 +464,18 @@ $('example').onclick = () => {
   people = [{ name: 'Party 1', type: 'party' }, { name: 'Party 2', type: 'party' }, { name: 'Chill 1', type: 'chill' }, { name: 'Chill 2', type: 'chill' }, { name: 'Sights', type: 'sights' }];
   save(); renderPeople();
 };
-$('pasteGo').onclick = () => {
+// add = an die Gruppe anhängen statt sie zu ersetzen; mehr als 30 passen nicht in einen Teilen-Link
+function takePaste(add) {
   const list = SM.parseGroup($('paste').value).map(SM.cleanPerson).filter(Boolean);
   if (!list.length) { $('pasteMsg').textContent = t('Kein Name erkannt. Beispiel: Lena Party, Tom Chill'); return; }
-  $('pasteMsg').textContent = '';
-  offerUndo(t('{n} Personen aus dem Text übernommen.', { n: list.length })); people = list; $('paste').value = ''; save(); renderPeople();
-};
+  const taken = add ? list.slice(0, Math.max(0, 30 - people.length)) : list, left = list.length - taken.length;
+  $('pasteMsg').textContent = left ? t('{n} Personen passen nicht mehr dazu (höchstens 30).', { n: left }) : '';
+  if (!taken.length) return;
+  offerUndo(add ? t('{n} Personen aus dem Text hinzugefügt.', { n: taken.length }) : t('{n} Personen aus dem Text übernommen.', { n: taken.length }));
+  people = add ? [...people, ...taken] : taken; $('paste').value = ''; save(); renderPeople();
+}
+$('pasteGo').onclick = () => takePaste(false);
+$('pasteAdd').onclick = () => takePaste(true);
 // R6-273: Gegenstück zum Einfügen. Ohne Zwischenablage landet der Text markiert im Feld.
 $('pasteCopy').onclick = async () => {
   const text = SM.groupText(people);
@@ -425,7 +484,8 @@ $('pasteCopy').onclick = async () => {
 };
 // ---- Gespeicherte Gruppen ----
 // Gespeicherte Vorlagen nie blind benutzen: kaputte Einträge verwerfen, sonst steht die ganze App
-const groups = () => arr(store.get('sm_groups', []), 8).filter(g => g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson));
+const TPL_MAX = 20; // gespeicherte Auswahlen; die älteste fällt heraus, mit Hinweis
+const groups = () => arr(store.get('sm_groups', []), TPL_MAX).filter(g => g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson));
 // Automatische Sicherung der eigenen Gruppe (vor einem Teilen-Link) liegt getrennt von den selbst verwalteten Gruppen: kein Verdrängen, kein Überschreiben
 const prevGroup = () => { const g = store.get('sm_prevgroup', null); return g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson) ? g : null; };
 function renderTpl() {
@@ -450,8 +510,10 @@ $('tplSave').onclick = () => {
   const name = ($('tplName').value.trim() || people.slice(0, 3).map(p => p.name).join(', ')).slice(0, 40);
   const l = groups(), same = l.findIndex(g => g.name === name);
   if (same >= 0) l.splice(same, 1); // gleicher Name: ersetzen statt doppelt anlegen
-  store.set('sm_groups', [...l, { name, people: clone(people) }].slice(-8)); renderTpl();
-  $('tplName').value = ''; $('tplMsg').textContent = same >= 0 ? t('„{name}“ ersetzt.', { name }) : t('„{name}“ gespeichert.', { name });
+  const next = [...l, { name, people: clone(people) }], gone = next.splice(0, Math.max(0, next.length - TPL_MAX));
+  store.set('sm_groups', next); renderTpl();
+  $('tplName').value = ''; $('tplMsg').textContent = (same >= 0 ? t('„{name}“ ersetzt.', { name }) : t('„{name}“ gespeichert.', { name }))
+    + (gone.length ? ' ' + t('Die älteste Auswahl „{name}“ wurde dafür entfernt (höchstens {n}).', { name: gone[0].name, n: TPL_MAX }) : '');
 };
 $('tplDel').onclick = () => {
   // Ohne confirm(): erster Klick fragt nach, zweiter löscht die zuletzt geladene Auswahl
@@ -468,8 +530,8 @@ $('typeInfo').innerHTML = '<ul>' + SM.typeSummary().map(([l, d]) => `<li><b>${l}
 // Schnellwahl beliebter Ziele
 // Städte stehen einmal in app.html (Kacheln), die Schnellwahl entsteht daraus
 $('cityChips').innerHTML = [...document.querySelectorAll('#destGrid .dcard')].map(b => `<button type="button" data-city="${escapeHtml(b.dataset.city)}">${escapeHtml((b.querySelector('b') || b).textContent.trim() || b.dataset.city)}</button>`).join('');
-$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; saveForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); run(); } };
-$('cityChips').onclick = e => { const b = e.target.closest('button'); if (b) { $('city').value = b.dataset.city || b.textContent; saveForm(); run(); } };
+$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; dropShareHash(); saveForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); run(); } };
+$('cityChips').onclick = e => { const b = e.target.closest('button'); if (b) { $('city').value = b.dataset.city || b.textContent; dropShareHash(); saveForm(); run(); } };
 
 // Fehler, bei denen „Nochmal versuchen“ nichts bringt (sprachunabhängig markiert, nicht am Text erkannt)
 const noRetry = m => SM.failure('empty', m, { noRetry: true });
@@ -484,11 +546,27 @@ const errorText = e => {
   if (cspBlock && Date.now() - cspBlock.at < 60000) return t('Der Browser hat einen Abruf blockiert (Sicherheitsrichtlinie, {host}). Das ist kein Netzfehler. Bitte melde es uns.', { host: cspBlock.host || '?' });
   return t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.');
 };
-async function geocode(city, signal) {
-  const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal }).catch(netFail);
-  if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
-  const choices = SM.placeChoices(await r.json());
-  if (!choices.length) throw noRetry(t('Stadt nicht gefunden'));
+const GEOCODE_MS = 15000; // R6-238: hängt Nominatim, bliebe sonst „Schritt 1 von 3“ stehen (ohne AbortSignal.any: ältere Browser)
+async function geocode(city, signal, accept) { // accept: nur solche Treffer (Reiseziel); der Ankerpunkt sucht auch Bahnhöfe
+  const ctrl = new AbortController(), stop = () => ctrl.abort();
+  let late = false;
+  const timer = setTimeout(() => { late = true; stop(); }, GEOCODE_MS);
+  if (signal) { if (signal.aborted) stop(); signal.addEventListener('abort', stop); }
+  let results;
+  try {
+    const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal: ctrl.signal });
+    if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
+    results = await r.json();
+  } catch (e) {
+    if (late) throw SM.failure('server', t('Die Ortssuche antwortet nicht – bitte gleich nochmal versuchen.'));
+    netFail(e);
+  } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', stop); }
+  const choices = SM.placeChoices(results, 4, accept);
+  if (!choices.length) {
+    const [top] = SM.placeChoices(results);
+    throw noRetry(!top ? t('Stadt nicht gefunden') : SM.isRegion(top) ? t('Bitte eine Stadt eingeben. „{name}“ ist ein ganzes Land oder eine Region.', { name: city })
+      : t('Bitte eine Stadt eingeben. „{name}“ ist eine Straße oder ein einzelner Ort.', { name: city }));
+  }
   return choices;
 }
 // Zentrum und Suchfläche: Logik und Mindestgröße stehen in shared/core.js
@@ -503,10 +581,27 @@ let indexPromise = null, indexData = null;
 // hasOwn: ein Stadtname wie „constructor“ darf keine Objekt-Eigenschaft treffen (R6-209)
 const cityFile = (idx, c) => SM.cityKeys(c).map(k => Object.hasOwn(idx, k) ? idx[k] : null).find(Boolean);
 const cityId = c => { const f = indexData && cityFile(indexData, c); return f ? String(f).replace(/\.json$/, '') : normCity(c); };
+const fetchIndex = () => fetch('/data/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const loadIndex = () => indexPromise = indexPromise || fetchIndex()
+  .catch(e => { indexPromise = null; throw e; }); // beim nächsten Mal neu versuchen
+// R6-241: Zeigt jemand auf eine Stadt (Maus, Fokus, Finger) oder tippt sie ein, lädt der Browser ihre Daten schon vor. Nicht im Datensparmodus.
+// Eigener Index: ein offline vorgewärmter alter Stand darf der Suche (und damit migrateKeys) nicht untergeschoben werden.
+const warmed = new Set();
+let warmIndex = null;
+async function warmCity(city) {
+  if (!city || navigator.connection?.saveData) return;
+  try {
+    const file = cityFile(await (indexPromise || (warmIndex = warmIndex || fetchIndex())), city);
+    if (!file || warmed.has(file)) return;
+    warmed.add(file);
+    document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'prefetch', href: '/data/' + file }));
+  } catch { warmIndex = null; } // nur Vorwärmen: die Suche meldet Fehler selbst
+}
+for (const type of ['pointerover', 'focusin']) for (const id of ['destGrid', 'cityChips']) $(id).addEventListener(type, e => { const b = e.target.closest('button[data-city]'); if (b) warmCity(b.dataset.city); });
+$('city').addEventListener('change', () => warmCity($('city').value.trim()));
 async function prefetched(city, signal) {
   try {
-    indexPromise = indexPromise || fetch('/data/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    const idx = await indexPromise.catch(e => { indexPromise = null; throw e; }); // beim nächsten Mal neu versuchen
+    const idx = await loadIndex();
     indexData = idx;
     const file = cityFile(idx, city);
     if (!file) return null;
@@ -637,7 +732,7 @@ async function run(pick, auto) {
     if (!rows) {
       let res = pick;
       if (!res) {
-        const choices = await geocode(city, signal);
+        const choices = await geocode(city, signal, SM.isDestination);
         if (choices.length > 1) { showChoices(choices); return; }
         res = choices[0];
       }
@@ -755,6 +850,7 @@ function clearResults(msg, keepHead) {
   for (const l of [layer, poiLayer]) if (l) l.remove(); // alte Kreise, Pins und Orte weg
   layer = poiLayer = null; circles = []; renderMap.key = null;
   if (!keepHead) lastView = null;
+  renderExcluded([]);
   if (msg) showAlert(msg);
   dispatchEvent(new Event('staymatch:render'));
 }
@@ -765,11 +861,11 @@ function scoreInWorker(data, r) {
   return new Promise((resolve, reject) => {
     try {
       if (!scoreWorker) {
-        const src = n => { const el = document.querySelector(`script[src^="${n}"]`); return el ? el.src : new URL(n, document.baseURI).href; };
+        const src = n => { const el = document.querySelector(`script[src^="${n}"], script[src^="/${n}"]`); return el ? el.src : new URL('/' + n, document.baseURI).href; }; // /en/app bindet mit führendem „/“ ein
         const v = (/[?&]v=([0-9a-f]+)/.exec(src('app.js')) || [])[1] || ''; // Inhalts-Hash des Builds, damit ein alter Worker nie zu neuen Skripten läuft
-        scoreWorker = new Worker(`score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
+        scoreWorker = new Worker(`/score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
       }
-      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat })) }); scoreSent = data; }
+      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat, cafe: !!(p.tags && p.tags.amenity === 'cafe') })) }); scoreSent = data; }
       const id = ++scoreSeq, w = scoreWorker;
       const done = (e) => {
         if (!e.data || e.data.id !== id) return;
@@ -803,31 +899,33 @@ function computeRest(r) {
   SM.annotateCentre(areas, geo);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
-  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts); }
+  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const { withData, relevant, empty } = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000);
   const emptyNote = empty.length ? ' ' + t('Für {cats} hat OpenStreetMap hier kaum Daten; das zählt beim Ausblenden nicht mit.', { cats: empty.map(k => lab(SM.CATEGORIES[k].label)).join(', ') }) : '';
   const noDaily = areas[0]?.norm.noData && ppl.some(p => p.w.daily) ? ' ' + t('Für „Alltag“ (Supermarkt, Bäcker, Apotheke) liegen hier noch keine Daten vor; das fließt nicht in die Wertung ein.') : '';
   const okAreas = withData.filter(a => !a.vetoes.length);
   const vetoed = withData.length - okAreas.length;
-  const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) }))))].slice(0, 3).join(', ') }) : '';
-  const thinNote = SM.thinShare(withData) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
+  const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => (v.must ? t('{name}: ohne {label} in 500 m', { name: v.name, label: lab(v.label) }) : t('{name}: nie {label}', { name: v.name, label: lab(v.label) })))))].slice(0, 3).join(', ') }) : '';
+  const thinNote = SM.thinShare(withData, r) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
   const byTotal = SM.sortAreas(okAreas, 'fair');
   if ((/^p:(\d+)$/.test(sortMode) && +sortMode.slice(2) >= ppl.length) || (ppl.length === 1 && /^(avg|p:)/.test(sortMode))) sortMode = 'fair';
   const sorted = SM.sortAreas(okAreas, sortMode);
   const favs = favSet(), onlyFav = $('onlyFav').checked;
-  const pool = onlyFav ? sorted.filter(a => favs.has(areaKey(a))) : sorted;
+  const better = window.StayMatchGroup && ppl.length > 1 ? window.StayMatchGroup.dominators(okAreas) : null; // R6-261, gruppe.js
+  const pool = onlyFav ? sorted.filter(a => favs.has(areaKey(a))) : better && window.StayMatchGroup.onlyPareto() ? sorted.filter(a => !better.has(a)) : sorted;
   const minDist = Math.max(1200, r * 1.5);
   const ranked = onlyFav ? pool.slice(0, shown) : SM.pickDiverse(pool, shown, minDist); // Favoriten nicht zusammenfassen
   // Platzwechsel gegenüber der letzten Rechnung (nur bei gleichen Daten)
   const prev = lastView && lastView.data === lastData && lastView.sortMode === sortMode ? new Map(lastView.ranked.map((a, i) => [areaKey(a), i])) : null;
   ranked.forEach((a, i) => { a.delta = prev && prev.has(areaKey(a)) ? prev.get(areaKey(a)) - i : null; });
-  lastView = { data: lastData, sortMode, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
+  lastView = { data: lastData, sortMode, better, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
     awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null };
+  const excluded = SM.sortAreas(withData.filter(a => a.vetoes.length), 'fair');
   if (!ranked.length) {
-    clearResults('', true); renderHead();
+    clearResults('', true); renderHead(); renderExcluded(excluded);
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.') : '');
-    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
+    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ oder „Muss“ heraus oder mach daraus „lieber nicht“.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     return;
   }
@@ -839,7 +937,7 @@ function computeRest(r) {
   renderHead();
   renderWhatIf(byTotal, SM.sortAreas(withData, 'fair'), ppl);
   renderLinkFavs();
-  renderResults();
+  renderResults(); renderExcluded(excluded, byTotal[0]);
   const left = (onlyFav ? pool.length : SM.pickDiverse(pool, Infinity, minDist).length) - ranked.length; // nur, was „Mehr“ wirklich zeigen kann
   $('more').hidden = !(ranked.length >= shown && left > 0);
   $('more').textContent = t('{n} weitere Viertel anzeigen ({left} übrig)', { n: Math.min(8, left), left });
@@ -852,6 +950,25 @@ let rescoreTimer = null;
 const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); showAlert(t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.')); } }, 250); };
 $('more').onclick = () => { shown += 8; renderMap.keep = true; compute(); }; // Karte springt bei „Mehr“ nicht weg
 $('onlyFav').addEventListener('change', () => { shown = 8; compute(); });
+
+// R6-299: per „Nie“ ausgeschlossene Viertel auf Wunsch mit Grund zeigen, sonst fehlt das beste Viertel still
+const EXCL_MAX = 8;
+let excl = [[]];
+function renderExcluded(list, best) {
+  excl = [list, best];
+  const box = $('excluded');
+  $('exclWrap').hidden = !list.length; $('exclCount').textContent = String(list.length);
+  box.hidden = !list.length || !$('showExcl').checked;
+  const higher = t('Hätte eine höhere Wertung als Platz 1.'), more = t('Die {n} mit der höchsten Wertung von {all}.', { n: EXCL_MAX, all: list.length });
+  const item = a => {
+    const why = a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) })).join(', ');
+    const note = best && a.group.total > best.group.total ? `<br><span class="warn">${higher}</span>` : '';
+    return `<li><b>${escapeHtml(a.name)}</b> · ${t('{n}/100', { n: a.group.total })}<br>${escapeHtml(why)}${note}</li>`;
+  };
+  const head = t('Ausgeschlossen durch „Nie“');
+  box.innerHTML = box.hidden ? '' : `<h3>${head}</h3><ul class="excl">${list.slice(0, EXCL_MAX).map(item).join('')}</ul>` + (list.length > EXCL_MAX ? `<p class="muted">${more}</p>` : '');
+}
+$('showExcl').addEventListener('change', () => renderExcluded(...excl)); // nur diese Liste, offene Details der Karten bleiben
 
 // Kopfzeile: was wurde berechnet, Sortierung, Datenstand
 function renderHead() {
@@ -887,7 +1004,7 @@ function renderWhatIf(byTotal, all, ppl) { // all: auch die per Veto ausgeschlos
 function airbnbFor(a) {
   const { ppl, geo, r } = lastView, b = budgetNums();
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
-    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? Math.max(1, Math.ceil(ppl.length / 2)) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
+    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
 }
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';
@@ -923,6 +1040,7 @@ function renderResults() {
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
   const focused = document.activeElement && document.activeElement.matches('#results article') ? document.activeElement.querySelector('input[data-k]').dataset.k : '';
   $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }) + '</li>'; }).join('');
+  $('results').querySelectorAll('[data-w]').forEach(el => el.style.setProperty('--w', el.dataset.w + '%')); // Balkenbreiten per CSSOM: die CSP verbietet style=
   $('results').querySelectorAll('article').forEach((el, i) => el.classList.toggle('linked', areaKey(lastView.ranked[i]) === linked));
   // Neuzeichnen nimmt der fokussierten Karte (Kartenpin, Anker-Link) sonst den Fokus
   if (focused) { const i = lastView.ranked.findIndex(a => areaKey(a) === focused); if (i >= 0) $('area-' + i).focus({ preventScroll: true }); }
@@ -935,7 +1053,16 @@ function renderResults() {
 
 // Karte ↔ Liste verbinden: Hover/Fokus auf Karte hebt den Kreis hervor, Klick auf Kreis springt zur Karte
 const resultsEl = $('results');
-const hi = (i, on) => { const c = circles[i]; if (c) c.setStyle({ weight: on ? 5 : 2, fillOpacity: on ? 0.3 : 0.12 }); };
+const hi = (i, on) => {
+  const c = circles[i]; if (c) c.setStyle({ weight: on ? 5 : 2, fillOpacity: on ? 0.3 : 0.12 });
+  const f = document.activeElement && document.activeElement.closest('#results article'); // Maus weg: zurück zur fokussierten Karte, sonst Platz 1
+  aimBox(on ? i : f ? +f.dataset.i : 0);
+};
+// R6-304: das gestrichelte Rechteck der Airbnb-Suche folgt der gewählten Karte
+let searchBox = null, boxAreas = [], boxR = 800;
+const boxBounds = a => { const dLat = boxR / 111320, dLon = boxR / (111320 * Math.cos(a.lat * Math.PI / 180)); return [[a.lat - dLat, a.lon - dLon], [a.lat + dLat, a.lon + dLon]]; };
+const boxTip = i => t('Airbnb-Suchausschnitt für Platz {n}', { n: i + 1 });
+function aimBox(i) { const a = boxAreas[i]; if (!searchBox || !a) return; searchBox.setBounds(boxBounds(a)); searchBox.setTooltipContent(boxTip(i)); }
 resultsEl.addEventListener('mouseover', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, true); });
 resultsEl.addEventListener('mouseout', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, false); });
 resultsEl.addEventListener('focusin', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, true); });
@@ -974,8 +1101,9 @@ resultsEl.addEventListener('click', e => {
     if (open) { box.hidden = true; return; }
     chip.setAttribute('aria-expanded', 'true');
     const a = lastView.ranked[i], p = lastView.ppl[j];
-    const parts = SM.breakdown(a.norm, p.w);
-    box.innerHTML = t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
+    const parts = SM.breakdown(a.norm, p.w, a.group.scores[j], p);
+    box.className = 'breakdown ' + SM.personColor(j);
+    box.innerHTML = SM.personBadge(p, j) + t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
       ? parts.map(x => `${lab(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') : t('Hier gibt es nichts, was diese Person sucht oder stört.'));
     box.hidden = false;
   }
@@ -998,11 +1126,11 @@ function renderCompare() {
   const msg = t('Vergleich {a} gegen {b} geöffnet.', { a: A.name, b: B.name });
   if (renderCompare.last !== msg) { renderCompare.last = msg; $('cmpMsg').textContent = msg; }
   const cell = (v, win, side) => `<td class="${win === side ? 'win' : ''}">${v}${win === side ? ' ✓' : ''}</td>`;
-  const row = (label, x) => `<tr><th scope="row">${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
+  const row = (label, x, badge = '') => `<tr><th scope="row">${badge}${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
   el.innerHTML = `<div class="card"><table class="cmp-table"><caption>${t('Vergleich: {a} gegen {b}', { a: escapeHtml(A.name), b: escapeHtml(B.name) })}</caption>
     <thead><tr><td></td><th scope="col">${escapeHtml(A.name)}</th><th scope="col">${escapeHtml(B.name)}</th></tr></thead>
     <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c.total)}
-    ${c.persons.map(p => row(t('Zufriedenheit {name}', { name: p.name }), p)).join('')}
+    ${c.persons.map((p, j) => row(t('Zufriedenheit {name}', { name: p.name }), p, solo() ? '' : SM.personBadge(p, j))).join('')}
     ${c.cats.map(x => row(t('{label} (Anzahl)', { label: lab(x.label) }), x)).join('')}</tbody></table>
     <button type="button" class="link" id="cmpClose">${t('Vergleich schließen')}</button></div>`;
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
@@ -1018,7 +1146,8 @@ function buildMapBar(ppl) {
   if ([...sel.options].some(o => o.value === want)) sel.value = want;
   $('mapWhoWrap').hidden = ppl.length < 2; // allein: Auswahl ist sinnlos
   if (!$('poiToggles').children.length) {
-    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot" style="background:${poiColor(k)}"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
+    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
+    $('poiToggles').querySelectorAll('.dot').forEach((d, i) => { d.style.background = poiColor(Object.keys(SM.CATEGORIES)[i]); });
     $('poiToggles').onchange = () => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
   }
   if (mapPending) { buildMapBar.seeded = true; $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = mapPending.m.includes(x.dataset.poi); }); }
@@ -1082,7 +1211,8 @@ function drawBBox(geo) {
 }
 // Schon während des Ladens die Stadt zeigen (die Orte brauchen bis zu 2 Minuten)
 function previewMap(geo) {
-  if (!window.L) return;
+  if ($('mapWrap').hidden) return; // zugeklappte Karte: auch bei der Live-Suche kein Leaflet laden (R6-233, R6-277)
+  if (!window.L) { const ctrl = runCtrl; loadLeaflet().then(() => { if (ctrl && runCtrl === ctrl) previewMap(geo); }).catch(() => {}); return; } // Suche schon vorbei: renderMap/restoreMap zeigen den richtigen Stand
   $('mapSection').hidden = false;
   if (!ensureMap()) return;
   map.invalidateSize(); drawBBox(geo);
@@ -1095,23 +1225,18 @@ function restoreMap() {
   if (lastView) { renderMap.key = null; renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }
   else if (bboxLayer) { bboxLayer.remove(); bboxLayer = null; }
 }
-// Leaflet erst nach dem ersten Ergebnis laden (spart beim Start Skript und Stylesheet)
+// Leaflet erst beim ersten Kartenbedarf laden (spart beim Start Skript und Stylesheet). Erst fertig, wenn auch das Stylesheet da ist, sonst misst die Karte falsch.
 let leafletP = null;
 function loadLeaflet() {
   if (window.L) return Promise.resolve();
-  leafletP = leafletP || new Promise((ok, no) => {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/vendor/leaflet/leaflet.css'; document.head.appendChild(l);
-    // Nur EIN Skript-Element (auch app-boot.js lädt vor): ein zweites ersetzt window.L unter der fertigen Karte
-    const old = document.querySelector('script[src="/vendor/leaflet/leaflet.js"]'), sc = old || document.createElement('script');
-    sc.addEventListener('load', ok); sc.addEventListener('error', () => { sc.remove(); leafletP = null; no(new Error('Leaflet')); });
-    if (!old) { sc.src = '/vendor/leaflet/leaflet.js'; document.head.appendChild(sc); }
-  });
+  const add = (tag, props) => new Promise((ok, no) => { const el = Object.assign(document.createElement(tag), props, { onload: ok, onerror: () => { el.remove(); no(new Error('Leaflet')); } }); document.head.appendChild(el); });
+  leafletP = leafletP || Promise.all([add('link', { rel: 'stylesheet', href: '/vendor/leaflet/leaflet.css' }), add('script', { src: '/vendor/leaflet/leaflet.js' })]).catch(e => { leafletP = null; throw e; });
   return leafletP;
 }
 function renderMap(ranked, geo, r = 800, pois = []) {
   // Zugeklappte Karte: nur die Leiste zeigen, Leaflet und Kreise erst beim Öffnen (R6-277)
   if ($('mapWrap').hidden) { $('mapSection').hidden = false; buildMapBar(lastView ? lastView.ppl : []); return; }
-  if (!window.L) { loadLeaflet().then(() => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois)).catch(() => { $('tileMsg').hidden = false; }); return; }
+  if (!window.L) { loadLeaflet().then(() => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois)).catch(() => { $('mapSection').hidden = false; $('tileAsk').hidden = true; $('tileMsg').hidden = false; }); return; }
   $('mapSection').hidden = false;
   buildMapBar(lastView ? lastView.ppl : []);
   ensureMap();
@@ -1136,6 +1261,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
     : t('Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).', { name: lastView.ppl[pi].name });
   if (L.Browser.mobile) $('mapLegend').textContent = t('Mit zwei Fingern bewegen.') + ' ' + $('mapLegend').textContent;
   $('mapLegend').textContent += ' ' + t('Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { r, min: SM.walkMin(r) });
+  if (pi >= 0) $('mapLegend').insertAdjacentHTML('afterbegin', SM.personBadge(lastView.ppl[pi], pi)); // R6-297: Pins in der Farbe der Person
   // Weitere bewertete Viertel als kleine Punkte (grün gut, rot schwach)
   const rest = (lastView ? lastView.okAreas : []).filter(a => !ranked.includes(a)).sort((x, y) => score(y) - score(x)).slice(0, 150);
   const on = [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi);
@@ -1152,19 +1278,19 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   // Kreis = Wertungsradius (gleich wie in der Wertung und im Airbnb-Ausschnitt)
   circles = ranked.map((a, i) => {
     const c = L.circle([a.lat, a.lon], { radius: r, color: color(a, i), weight: 2, fillOpacity: 0.12 }); // Tooltip nur am Pin
-    c.on('click', () => goto(i)); c.on('mouseover', () => mark(i, true)); c.on('mouseout', () => mark(i, false));
+    c.on('click', () => goto(i)); c.on('mouseover', () => { mark(i, true); aimBox(i); }); c.on('mouseout', () => { mark(i, false); aimBox(0); });
     return c;
   });
   const pins = ranked.map((a, i) => {
-    const m = L.marker([a.lat, a.lon], { icon: L.divIcon({ className: '', html: `<div class="numpin ${i ? 'n' : ''}">${i + 1}</div>`, iconSize: [24, 24] }), keyboard: false })
+    const m = L.marker([a.lat, a.lon], { icon: L.divIcon({ className: '', html: `<div class="numpin ${pi >= 0 ? SM.personColor(pi) : i ? 'n' : ''}">${i + 1}</div>`, iconSize: [24, 24] }), keyboard: false })
       .bindTooltip(`${i + 1}. ${escapeHtml(a.name)} (${pi < 0 ? '' : escapeHtml(lastView.ppl[pi].name) + ': '}${score(a)})`);
     m.on('click', () => goto(i)); return m;
   });
   const others = rest.map(a =>
     L.circleMarker([a.lat, a.lon], { radius: 5, weight: 1, color: `hsl(${Math.round(Math.max(0, Math.min(100, score(a))) * 1.2)},65%,45%)`, fillOpacity: 0.7 }).bindTooltip(`${escapeHtml(a.name)} (${score(a)})`));
-  // Suchausschnitt der Airbnb-Suche für Platz 1
-  const a0 = ranked[0], dLat = r / 111320, dLon = r / (111320 * Math.cos(a0.lat * Math.PI / 180));
-  const box = L.rectangle([[a0.lat - dLat, a0.lon - dLon], [a0.lat + dLat, a0.lon + dLon]], { color: col('accent'), weight: 1, dashArray: '4 4', fill: false, interactive: false }).bindTooltip(t('Airbnb-Suchausschnitt für Platz 1'));
+  // Suchausschnitt der Airbnb-Suche: Platz 1, folgt der Karte unter Maus oder Fokus (aimBox)
+  boxAreas = ranked; boxR = r;
+  const box = searchBox = L.rectangle(boxBounds(ranked[0]), { color: col('accent'), weight: 1, dashArray: '4 4', fill: false, interactive: false }).bindTooltip(boxTip(0));
   layer = L.layerGroup([...others, ...circles, box, ...pins]).addTo(map);
   // Orte als Punkte (nur in den gezeigten Vierteln, höchstens 1500)
   const dots = [], cell = r / 111320, idx = new Map(), cnt = {}; // Raster der gezeigten Viertel: nicht jede Entfernung neu rechnen
@@ -1260,19 +1386,31 @@ $('share').onclick = async () => {
   catch {
     // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; die Adresszeile enthält bei „ohne Namen“ noch den benannten Link
     let box = $('shareFallback');
-    if (!box) { box = document.createElement('input'); box.id = 'shareFallback'; box.readOnly = true; box.style.cssText = 'display:block;width:100%;margin-top:6px'; box.setAttribute('aria-label', 'Link'); $('shareMsg').after(box); }
+    if (!box) { box = document.createElement('input'); box.id = 'shareFallback'; box.readOnly = true; box.setAttribute('aria-label', 'Link'); $('shareMsg').after(box); }
     box.value = await link; box.select();
     $('shareMsg').textContent = t('Kopieren nicht möglich. Kopiere den Link aus dem Feld.');
   }
   if (!anon && !initials) history.replaceState(null, '', await link); // Namen nicht unnötig in die Adresszeile (Verlauf, Lesezeichen)
 };
 // Alle lokalen Daten löschen (Namen, Gruppen, Favoriten, Reise, Städte-Cache): alles unter sm_, nach Rückfrage
+const clearStored = (keep = []) => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };
+const reloadClean = query => { history.replaceState(null, '', location.pathname + query); $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600); };
 $('wipeAll').onclick = () => {
   if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reise)? Das lässt sich nicht rückgängig machen.'))) return;
-  try { Object.keys(localStorage).filter(k => k.startsWith('sm_')).forEach(k => localStorage.removeItem(k)); } catch {}
-  history.replaceState(null, '', location.pathname + location.search);
-  $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600);
+  clearStored(); reloadClean(location.search);
 };
+// R6-295: Neu beginnen. Die Favoriten bleiben; auch ?c= fällt weg, sonst stünde die alte Stadt gleich wieder da
+$('restart').onclick = () => {
+  if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.'))) return;
+  clearStored(['sm_fav']); reloadClean('');
+};
+// Beim Hineinspringen alles markieren: die gemerkte Stadt lässt sich sofort überschreiben
+{
+  let first = false; // erster Klick ins Feld: die Markierung nicht durch das Loslassen der Maus aufheben
+  $('city').addEventListener('mousedown', () => { first = document.activeElement !== $('city'); });
+  $('city').addEventListener('mouseup', e => { if (first) e.preventDefault(); first = false; });
+  $('city').addEventListener('focus', () => $('city').select());
+}
 // Stadt im Feld geändert, Ergebnisse gehören aber zur alten Stadt
 $('city').addEventListener('input', () => {
   $('choices').hidden = true; saveForm();
@@ -1282,13 +1420,18 @@ $('city').addEventListener('input', () => {
   if (stale) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: lastData.geo.name });
   else if (note) $('stale').textContent = note;
 });
-// Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2
+// Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2&t=party,chill&w=luxury
 {
   const q = new URLSearchParams(location.search), n = Math.floor(+q.get('n'));
   if (!location.hash.startsWith('#t=') && q.get('c')) {
     applyForm({ c: q.get('c'), i: q.get('i'), o: q.get('o') }); syncMin(false);
-    const tp = SM.typePerson(q.get('t')); if (tp) people[0] = SM.cleanPerson({ name: people[0].name, ...tp }) || people[0]; // ?t=party oder quiet: Typ der ersten Person
-    if (n > 1 && n <= 16 && people.length === 1) people = Array.from({ length: n }, (_, i) => i ? { name: t('Person {n}', { n: i + 1 }), type: 'chill' } : people[0]);
+    // ?t=party,chill: je ein Typ pro Person (auch „quiet“), Unbekanntes fällt weg; ?w=luxury,quiet: Wünsche zusätzlich anhaken
+    const list = k => String(q.get(k) || '').split(',');
+    const tps = list('t').map(SM.typePerson).filter(Boolean).slice(0, 16), count = Math.max(n > 1 && n <= 16 ? n : 1, tps.length);
+    if (tps[0]) people[0] = SM.cleanPerson({ name: people[0].name, ...tps[0] }) || people[0];
+    if (count > 1 && people.length === 1) people = Array.from({ length: count }, (_, i) => i ? SM.cleanPerson({ name: t('Person {n}', { n: i + 1 }), ...tps[i] }) : people[0]);
+    const extra = cleanWishes(list('w'));
+    if (extra.length) { wishes = cleanWishes([...wishes, ...extra]); store.set('sm_wishes', wishes); }
     saveForm(); store.set('sm_people', people);
   }
   window.SMDeepLink = q; // k (Kinder) und b (Budget pro Nacht) übernimmt app-extra.js
@@ -1346,5 +1489,5 @@ renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
 window.SMApp = { run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
-  setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
-  setWishes(w) { wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
+  setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
+  setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
