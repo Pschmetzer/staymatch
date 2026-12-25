@@ -92,3 +92,8 @@ test('R6-282: Städtevergleich zählt „Alltag“ ohne Daten nicht mit', () => 
   V.poolNorms(cities);
   assert.equal(cities[0].areas[0].pnorm.noData, 'daily');
 });
+
+test('R6-277: app.js und app-boot.js hängen Leaflet nur einmal ein', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  for (const f of ['app.js', 'app-boot.js']) assert.match(fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8'), /querySelector\('script\[src="\/vendor\/leaflet\/leaflet\.js"\]'\)/, f);
+});

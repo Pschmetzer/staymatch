@@ -850,6 +850,8 @@ function showLinked() {
   if (i < 0) { $('status').textContent += ' ' + t('Das verlinkte Viertel „{name}“ ist in dieser Wertung nicht dabei.', { name: slug }); return; }
   linked = areaKey(lastView.ranked[i]); renderResults();
   const el = $('area-' + i); el.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true });
+  // Kommt die Karte erst jetzt, schiebt sie die Liste nach unten: danach noch einmal zur Karte des Viertels
+  if (!window.L && !$('mapWrap').hidden) loadLeaflet().then(() => el.isConnected && el.scrollIntoView({ block: 'start' })).catch(() => {});
 }
 function renderResults() {
   if (!lastView) return;
@@ -1034,7 +1036,10 @@ function loadLeaflet() {
   if (window.L) return Promise.resolve();
   leafletP = leafletP || new Promise((ok, no) => {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/vendor/leaflet/leaflet.css'; document.head.appendChild(l);
-    const sc = document.createElement('script'); sc.src = '/vendor/leaflet/leaflet.js'; sc.onload = ok; sc.onerror = () => { leafletP = null; no(new Error('Leaflet')); }; document.head.appendChild(sc);
+    // Nur EIN Skript-Element (auch app-boot.js lädt vor): ein zweites ersetzt window.L unter der fertigen Karte
+    const old = document.querySelector('script[src="/vendor/leaflet/leaflet.js"]'), sc = old || document.createElement('script');
+    sc.addEventListener('load', ok); sc.addEventListener('error', () => { sc.remove(); leafletP = null; no(new Error('Leaflet')); });
+    if (!old) { sc.src = '/vendor/leaflet/leaflet.js'; document.head.appendChild(sc); }
   });
   return leafletP;
 }
