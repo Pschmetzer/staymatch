@@ -24,6 +24,12 @@
 &lt;li&gt;Plugin: Betrugswarnungen verlinken die Schritte bei Verdacht in der eigenen Sprache.&lt;/li&gt;
 &lt;li&gt;Plugin: die Unterkunftsseite sagt, wenn der Viertelwert nahe einer Grenze unscharf ist.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;
+&lt;li&gt;Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.&lt;/li&gt;
+&lt;li&gt;FAQ auf 8 Fragen gekürzt, der Rest steht auf der neuen Hilfe-Seite.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Ruhe, Saison und Lage im Plugin (R7-631 bis R7-633, R7-637, R7-639)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Die Unterkunftsseite nennt Ruhe-Indizien aus der Beschreibung (Zimmer zum Hof, Schallschutz); „Ohrstöpsel nötig“ in Bewertungen widerspricht jetzt dem Wunsch „ruhig“.&lt;/li&gt;

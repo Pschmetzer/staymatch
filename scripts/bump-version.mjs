@@ -30,7 +30,8 @@ export function bump(root, version, date) {
   for (const f of ['package.json', 'extension/manifest.json']) out[f] = swap(read(f), f, /^(\s*"version":\s*")[^"]*(")/m, version);
   for (const f of ['web/index.html', 'web/en.html']) {
     const html = swap(read(f), f, /("softwareVersion"\s*:\s*")[^"]*(")/g, version);
-    out[f] = swap(html, f, /(download="staymatch-)\d+\.\d+\.\d+(\.zip")/g, version);
+    out[f] = swap(html, f, /(download="staymatch-)\d+\.\d+\.\d+(\.zip")/g, version)
+      .replace(/(\(ZIP, v)\d+\.\d+\.\d+/g, (_, before) => before + version); // Beschriftung der Download-Knöpfe
   }
   out['CHANGELOG.md'] = bumpChangelog(read('CHANGELOG.md'), version, date);
   out['web/feed.xml'] = renderFeed(out['CHANGELOG.md']);
