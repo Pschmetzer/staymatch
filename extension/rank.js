@@ -614,8 +614,6 @@
     for (const x of wish.miss) { warn.push(t('rank.wish.miss', { x })); short.warn.push(x); }
     const fake = fakeReviewHint(l);
     if (fake) warn.push(fake);
-    // R6-127: wenige Bewertungen immer nennen (außer der Bestnoten-Hinweis nennt die Zahl schon)
-    if (l.rating != null && l.reviewCount > 0 && l.reviewCount < FEW_REVIEWS && fake !== t('rank.fake.top', { n: l.reviewCount })) warn.push(t('rank.rating.few', { n: l.reviewCount }));
     warn.push(...scamWarnings(l));
 
     // Preis: Beschriftung je nach Gesamt- oder Nachtpreis; Pro-Kopf immer auf die Reisesumme bezogen
@@ -651,6 +649,9 @@
       if (l.priceStale) warn.push(t('rank.price.stale'));
       if (l.multiUnit) warn.push(t('rank.price.multi'));
     }
+
+    // R6-127: wenige Bewertungen immer nennen, hinter dem Preis (das Popup zeigt nur zwei Warnungen) (außer der Bestnoten-Hinweis nennt die Zahl schon)
+    if (l.rating != null && l.reviewCount > 0 && l.reviewCount < FEW_REVIEWS && fake !== t('rank.fake.top', { n: l.reviewCount })) warn.push(t('rank.rating.few', { n: l.reviewCount }));
 
     // Betten
     if (parts.beds != null) {

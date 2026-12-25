@@ -68,8 +68,9 @@
       if (up && down) parts.push(t('Unter {p} % ist es {prev}.', { p: b.from, prev: name(down) }));
       else if (down) parts.push(t('Platz 1 ist ab {p} % {name}, darunter {prev}.', { p: b.from, name: name(b), prev: name(down) }));
     }
-    const bar = bands.map((x, i) => `<span style="flex:${x.to - x.from + 10};padding:2px 6px;border:1px solid var(--line);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;${i === at ? 'font-weight:600;border-color:var(--accent)' : ''}">${esc(x.area.name)} ${x.from === x.to ? x.from : `${x.from}–${x.to}`} %</span>`).join('');
-    strip.innerHTML = `<p>⚖️ ${parts.join(' ')}</p><div style="display:flex;font-size:0.8125rem" aria-hidden="true">${bar}</div>`;
+    const bar = bands.map((x, i) => `<span data-flex="${x.to - x.from + 10}" class="${i === at ? 'at' : ''}">${esc(x.area.name)} ${x.from === x.to ? x.from : `${x.from}–${x.to}`} %</span>`).join('');
+    strip.innerHTML = `<p>⚖️ ${parts.join(' ')}</p><div class="fairbar" aria-hidden="true">${bar}</div>`;
+    for (const e of strip.querySelectorAll('[data-flex]')) e.style.flex = e.dataset.flex; // CSP: kein style-Attribut
   }
 
   // Gegenspieler-Paar und ihr Viertel (R5-160); „Wer steckt zurück?“ (gruppe.js) nennt schon, wer bei Platz 1 am meisten verliert
@@ -89,7 +90,7 @@
   tools.id = 'pointTools'; tools.className = 'xbox';
   tools.innerHTML = `<button type="button" class="link" id="pointMode" aria-pressed="false">📍 ${t('Punkt-Check: auf die Karte klicken')}</button>
     <button type="button" class="link" id="pointCentre">${t('Kartenmitte prüfen')}</button>
-    <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="heatOn" style="width:auto"> ${t('Kompromiss-Heatmap')}</label>
+    <label class="xcheck"><input type="checkbox" id="heatOn"> ${t('Kompromiss-Heatmap')}</label>
     <p class="hint" id="pointOut" role="status" aria-live="polite"></p>`;
   $('map').before(tools);
   const out = $('pointOut');
@@ -104,7 +105,7 @@
     const txt = a.places < I.MIN_PLACES ? t('Hier gibt es zu wenige Orte für eine Wertung ({n} im Umkreis).', { n: a.places })
       : t('Diese Stelle: {total} von 100 ({verdict}), {rail}.', { total: a.group.total, verdict: SM.verdict(a.group.total), rail })
         + (v.ppl.length > 1 ? ' ' + v.ppl.map((p, i) => `${p.name}: ${a.group.scores[i]}`).join(' · ') : '')
-        + (a.vetoes.length ? ' ' + t('Veto: {list}.', { list: a.vetoes.map(x => t('{name}: nie {label}', { name: x.name, label: x.label })).join(', ') }) : '');
+        + (a.vetoes.length ? ' ' + t('Veto: {list}.', { list: a.vetoes.map(x => x.must ? t('{name}: ohne {label} in 500 m', x) : t('{name}: nie {label}', x)).join(', ') }) : '');
     out.textContent = txt;
     pin = window.L.circle([a.lat, a.lon], { radius: v.r, dashArray: '2 6', weight: 2, fillOpacity: 0.05, interactive: false }).addTo(map);
   }
@@ -128,6 +129,7 @@
   $('pointCentre').onclick = () => { if (map) checkPoint(map.getCenter()); };
   addEventListener('staymatch:map', e => {
     map = e.detail;
+    window.L.control.scale({ imperial: false }).addTo(map); // R6-327: Größe des Umkreises einordnen
     map.on('click', ev => { if (checking) checkPoint(ev.latlng); });
     map.on('moveend', () => { if ($('heatOn').checked) heatSoon(); });
   });
@@ -195,22 +197,16 @@
 
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
   const style = document.createElement('style');
-  style.textContent = `#results.compact { display:none } #compactTable table { width:100%; border-collapse:collapse } #compactTable th, #compactTable td { border:1px solid var(--line); padding:4px 8px; text-align:left } #compactTable { overflow-x:auto } #compactTable a { color:var(--accent) }
-    @media print {
-      :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#333; --line:#bbb }
-      body { background:#fff; color:#000 }
-      nav.top, footer, #f, #mapSection, #dest, #intro, #loader, #exports, #extra, #more, #retry, .actions, .skip { display:none !important }
-      .mgrid { display:block } article, tr { break-inside:avoid }
-    }`;
+  style.textContent = `#map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }`;
   document.head.appendChild(style);
   const table = document.createElement('div'); table.id = 'compactTable'; table.hidden = true;
   $('results').before(table);
   const ex = document.createElement('div'); ex.id = 'exports'; ex.className = 'xbox'; ex.hidden = true;
-  ex.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="compactOn" style="width:auto"> ${t('Kompakt als Tabelle')}</label>
+  ex.innerHTML = `<label class="xcheck"><input type="checkbox" id="compactOn"> ${t('Kompakt als Tabelle')}</label>
     <button type="button" class="link" id="exGeo">${t('GeoJSON speichern')}</button> <button type="button" class="link" id="exKml">${t('KML speichern')}</button>
     <button type="button" class="link" id="exText">${t('Reise-Steckbrief kopieren')}</button> <button type="button" class="link" id="exPrint">${t('Drucken')}</button>
     <p class="hint" id="exMsg" role="status" aria-live="polite"></p>
-    <textarea id="exOut" aria-label="${esc(t('Reise-Steckbrief als Text'))}" rows="8" style="width:100%" hidden readonly></textarea>`;
+    <textarea id="exOut" aria-label="${esc(t('Reise-Steckbrief als Text'))}" rows="8" hidden readonly></textarea>`;
   $('more').after(ex);
   $('compactOn').checked = !!A.store.get('sm_compact', false);
   const rail = a => a.nearest.transit != null ? `${a.nearest.transit} m` : '–';
@@ -264,7 +260,7 @@
 
   // „/“ Stadtfeld, J/K nächstes/voriges Viertel, F Favorit. Abschaltbar (WCAG 2.1.4: Kürzel aus einzelnen Zeichen).
   const keysLbl = t('Tastaturkürzel: „/“ Stadt, J/K nächstes und voriges Viertel, F Favorit');
-  ex.insertAdjacentHTML('beforeend', `<label class="hint" style="display:block"><input type="checkbox" id="keysOn" style="width:auto"> ${keysLbl}</label>`);
+  ex.insertAdjacentHTML('beforeend', `<label class="hint blk"><input type="checkbox" id="keysOn"> ${keysLbl}</label>`);
   $('keysOn').checked = A.store.get('sm_keys', true) !== false;
   $('keysOn').onchange = () => A.store.set('sm_keys', $('keysOn').checked);
   const items = () => [...document.querySelectorAll(table.hidden ? '#results article' : '#compactTable tbody tr')];
@@ -296,5 +292,48 @@
     heatSoon();
     ex.hidden = false; compact(v);
   }
+  // R6-326: die im Browser gespeicherten Städte (app.js: sm_osm…) zeigen und einzeln löschen
+  const cities = document.createElement('details'); cities.id = 'cityStore';
+  const citiesTitle = t('Gespeicherte Städte');
+  cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul style="padding-left:0;list-style:none;overflow-wrap:anywhere"></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
+  $('wipeAll').closest('p').after(cities);
+  const cityList = cities.querySelector('ul'), cityMsg = cities.querySelector('p');
+  function savedCities() {
+    try {
+      return Object.keys(localStorage).filter(k => /^sm_osm\d*_/.test(k)).map(key => {
+        const v = localStorage.getItem(key); let c = {}; try { c = JSON.parse(v) || {}; } catch {}
+        return { key, at: c.t, size: v.length, name: c.n || t('Unbenannter Ort') };
+      }).sort((a, b) => a.name.localeCompare(b.name));
+    } catch { return []; }
+  }
+  function drawCities() {
+    const loc = window.StayMatchI18n.locale();
+    const mb = n => n < 1e5 ? `${Math.max(1, Math.round(n / 1e3))} KB` : `${(n / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 })} MB`;
+    const list = savedCities();
+    const none = t('Keine Stadt gespeichert. Hier stehen Städte, die live aus OpenStreetMap geladen wurden.');
+    cityList.innerHTML = list.map(c => {
+      const del = t('{name} löschen', { name: c.name }), date = c.at ? ', ' + new Date(c.at).toLocaleDateString(loc) : '';
+      return `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${esc(c.name)} (${mb(c.size)}${date})</span><button type="button" class="link" data-key="${esc(c.key)}" aria-label="${esc(del)}">✕</button></li>`;
+    }).join('') || `<li class="hint">${none}</li>`;
+  }
+  cities.addEventListener('toggle', () => { if (cities.open) { cityMsg.textContent = ''; drawCities(); } });
+  cityList.onclick = e => {
+    const b = e.target.closest('button[data-key]'); if (!b) return;
+    const at = [...cityList.querySelectorAll('button')].indexOf(b), c = savedCities().find(x => x.key === b.dataset.key);
+    try { localStorage.removeItem(b.dataset.key); sessionStorage.removeItem(b.dataset.key); } catch {}
+    drawCities();
+    if (c) cityMsg.textContent = t('{name} gelöscht.', { name: c.name });
+    const rest = cityList.querySelectorAll('button');
+    (rest[Math.min(at, rest.length - 1)] || cities.querySelector('summary')).focus();
+  };
+  addEventListener('staymatch:render', () => { if (cities.open) drawCities(); });
+
+  // R6-325: kommt das Netz nach „Du bist offline“ zurück, die Suche anbieten (nicht ungefragt Daten an OpenStreetMap senden)
+  addEventListener('online', () => {
+    const offline = t('Fehler: {msg}', { msg: t('Du bist offline. Internet prüfen und nochmal versuchen.') });
+    if ($('retry').hidden || $('status').textContent !== offline) return;
+    $('status').textContent = t('Du bist wieder online. Mit „Nochmal versuchen“ startest du die Suche.');
+  });
+
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();

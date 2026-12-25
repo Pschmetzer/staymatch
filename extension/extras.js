@@ -174,7 +174,7 @@
     dryer: /trockner|dryer|sèche-linge|secadora|asciugatrice/i,
     ac: /klimaanlage|air conditioning|climatisation|aire acondicionado|aria condizionata/i,
     heating: /heizung|heating|chauffage|calefacción|riscaldamento/i,
-    elevator: /aufzug|fahrstuhl|elevator|(?<![\p{L}])lift(?![\p{L}])|ascenseur|ascensor|ascensore/iu,
+    elevator: /aufzug|fahrstuhl|elevator|(?<![\p{L}])(?<!ski[\s-])lift(?![\p{L}])|ascenseur|ascensor|ascensore/iu,
     pool: /\bpool\b(?!\s*(?:table|tisch|billard))|schwimmbad|piscine|piscina/i,
     fireplace: /kamin|fireplace|cheminée|chimenea|caminetto/i,
     sauna: /sauna/i,
@@ -306,7 +306,7 @@
       petLimits: petLimits(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
       amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc),
-      pets: petsOk(S(sec.rules) + '\n' + S(sec.amen)),
+      pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
     };
   }
 
@@ -493,7 +493,9 @@
     [/aussicht|blick|view/i, 'view'], [/waschmaschine|washer/i, 'washer'], [/klima|\bac\b|air ?con/i, 'ac'], [/parkplatz|parken|parking/i, 'parking'],
     [/self[- ]?check|schlüsselbox/i, 'selfCheckin'], [/grill|bbq/i, 'grill'], [/garten|garden/i, 'garden'], [/kinderbett|baby/i, 'baby'], [/stufenlos|rollstuhl|barrierefrei/i, 'stepFree'],
     [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/kein gewerbe|privat/i, 'private'],
-    [/aufzug|fahrstuhl|elevator|with (?:a )?lift/i, 'elevator'], [/\bhund|mit haustier|haustierfreundlich|\bdogs?\b|pet[- ]friendly|with (?:a |my |our )?pet/i, 'pets'],
+    // R6-129: „ohne Hund“, „kein Aufzug“ wünschen nichts; „hundert“ ist kein Hund, „Skilift“ kein Aufzug
+    [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:aufzug|fahrstuhl|elevator|(?<!ski[\s-])\blift\b)/i, 'elevator'],
+    [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:\bhund(?:e|en)?\b|mit haustier|haustierfreundlich|\bdogs?\b|pet[- ]friendly|with (?:a |my |our )?pet)/i, 'pets'],
   ];
   function wishesFromSentence(t) {
     const s = S(t);

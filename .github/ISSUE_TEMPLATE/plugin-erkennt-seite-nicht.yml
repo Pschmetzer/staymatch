@@ -17,7 +17,7 @@ body:
     id: version
     attributes:
       label: Plugin-Version und Browser
-      description: Version steht unter chrome://extensions, z. B. 0.3.0 in Chrome 130.
+      description: Die Plugin-Version steht unter chrome://extensions bei StayMatch. Bitte auch den Browser nennen, z. B. Chrome 130.
     validations: { required: true }
   - type: textarea
     id: what
