@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Website (R7-356, R7-363)
+- Das Favicon hat in dunklen Tab-Leisten einen hellen Rand.
+- Stadtseiten, Viertel-Finder und Datenschutzseiten nennen die Markeninhaber von Airbnb und Chrome.
+
 ### Plugin-Parser (R6-92 bis R6-101)
 - Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.
 - Karten-Selektoren mit Ersatz; die Fehlerdiagnose nennt, welche Felder gelesen wurden; die Unterkunftsseite nennt nicht lesbare Abschnitte.
