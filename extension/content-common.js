@@ -310,8 +310,10 @@
     const box = h('div', { class: 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : ''), role: 'dialog', 'aria-label': opts.label || title, lang: window.StayMatchI18n?.lang() || 'de' }); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
     placeBox(box);
-    const toggle = h('button', { 'aria-label': t('panel.toggle'), onclick: () => { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); } }, '–');
-    const dock = h('button', { 'aria-label': t('panel.dock.label'), title: t('panel.dock.title'), onclick: dockToggle }, '⇆');
+    // R6-85: Kürzel an den Knöpfen ansagen und als Tooltip zeigen (Alt+Shift+M klappt nur Such- und Unterkunfts-Panel ein)
+    const min = id === 'sm-search' || id === 'sm-room' ? 'Alt+Shift+M' : null;
+    const toggle = h('button', { 'aria-label': t('panel.toggle'), 'aria-keyshortcuts': min, title: min, onclick: () => { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); } }, '–');
+    const dock = h('button', { 'aria-label': t('panel.dock.label'), 'aria-keyshortcuts': 'Alt+Shift+D', title: t('panel.dock.title'), onclick: dockToggle }, '⇆');
     const close = h('button', { 'aria-label': t('panel.close'), onclick: () => document.getElementById(id)?.remove() }, '✕');
     // CSS einmal parsen und an jeden Shadow Root hängen (statt bei jedem Panel-Neubau ein <style> neu zu parsen); Rückfall: <style>
     const sheet = sharedSheet();

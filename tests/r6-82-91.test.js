@@ -37,3 +37,12 @@ test('R6-83: Notizfeld hat eine sichtbare Beschriftung und einen verknüpften Hi
 test('R6-84: das Panel-CSS schaltet bei „weniger Bewegung“ Animationen ab', () => {
   assert.match(D.src('content-common.js'), /prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ animation: none !important; transition: none !important; scroll-behavior: auto !important;/);
 });
+
+test('R6-85: jeder Knopf mit Tastenkürzel nennt es in aria-keyshortcuts', { skip }, async () => {
+  const keys = box => [...box.querySelectorAll('button[aria-keyshortcuts]')].map(b => b.getAttribute('aria-keyshortcuts').slice(-1)).sort().join('');
+  const { box } = await search();
+  assert.equal(keys(box), 'DKMV');
+  const { doc } = roomPage();
+  const room = await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
+  assert.equal(keys(room), 'DLMN');
+});
