@@ -1,11 +1,13 @@
 // GENERIERT aus shared/core.js – nicht bearbeiten! Änderungen in shared/core.js, dann: node scripts/sync-core.mjs | StayMatch – gemeinsamer Kern für Web-App, Plugin und Skripte.
 // NUR HIER bearbeiten, danach `node scripts/sync-core.mjs` (kopiert nach web/ und extension/).
+// Das Plugin bekommt nur, was es braucht: Blöcke zwischen @web-only-start und @web-only-end fehlen in extension/core.js.
 // Klassisches Skript (MV3-Content-Scripts können keine ES-Module): setzt globalThis.StayMatchCore,
 // in Node zusätzlich module.exports.
 (function (root) {
+  // @web-only-start
   // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare
   const CATEGORIES = {
-    party: { label: 'Party', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'nightclub'], ['amenity', 'biergarten']] },
+    party: { label: 'Barszene', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'biergarten']] },
     chill: { label: 'Chillen', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
     sights: { label: 'Sightseeing', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
     food: { label: 'Essen', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
@@ -19,29 +21,35 @@
     photo: { label: 'Fotospots', tags: [['tourism', 'viewpoint'], ['tourism', 'artwork']] },
     // Orte, die für eine gehobene Gegend sprechen (R6-181); Theater zählen auch bei Kultur
     lux: { label: 'Luxusorte', tags: [['shop', 'jewelry'], ['shop', 'fashion'], ['shop', 'boutique'], ['leisure', 'golf_course'], ['amenity', 'casino'], ['amenity', 'theatre']] },
+    // Laute Clubs getrennt von Bars (R6-281). Neue Kategorien nur HINTEN anhängen: Teilen-Links speichern eigene Regler der Reihe nach
+    clubs: { label: 'Clubszene', tags: [['amenity', 'nightclub']] },
+    // Versorgung für Selbstkocher und Familien (R6-282)
+    daily: { label: 'Alltag', tags: [['shop', 'supermarket'], ['shop', 'bakery'], ['amenity', 'pharmacy']] },
   };
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
   const PRESETS = {
-    party: { label: '🎉 Party', w: { party: 1, chill: 0.1, sights: 0.1, food: 0.4, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    chill: { label: '🌿 Chill', w: { party: -1, chill: 1, sights: 0.2, food: 0.5, transit: 0.2, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    sights: { label: '🏛️ Sightseeing', w: { party: 0.1, chill: 0.2, sights: 1, food: 0.4, transit: 0.7, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    foodie: { label: '🍝 Foodie', w: { party: 0.2, chill: 0.2, sights: 0.2, food: 1, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    family: { label: '👨‍👩‍👧 Familie', w: { party: -0.8, chill: 1, sights: 0.6, food: 0.6, transit: 0.5, shop: 0.2, sport: 0.1, kids: 1, arts: 0, photo: 0, lux: 0 } },
-    nature: { label: '🌲 Natur', w: { party: -0.3, chill: 1, sights: 0.4, food: 0.3, transit: 0.2, shop: 0, sport: 0.2, kids: 0.2, arts: 0, photo: 0, lux: 0 } },
-    shopping: { label: '🛍️ Shopping', w: { party: 0, chill: 0.2, sights: 0.2, food: 0.4, transit: 0.4, shop: 1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    sport: { label: '🏃 Sport', w: { party: -0.2, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0, lux: 0 } },
-    photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1, lux: 0 } },
-    romantic: { label: '🕯️ Romantik', w: { party: -0.5, chill: 0.9, sights: 0.7, food: 0.8, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0.4, photo: 0.6, lux: 0 } },
-    nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0 } },
-    earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0 } },
-    backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8 } },
+    party: { label: '🎉 Party', w: { party: 1, chill: 0.1, sights: 0.1, food: 0.4, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
+    chill: { label: '🌿 Chill', w: { party: -1, chill: 1, sights: 0.2, food: 0.5, transit: 0.2, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0 } },
+    sights: { label: '🏛️ Sightseeing', w: { party: 0.1, chill: 0.2, sights: 1, food: 0.4, transit: 0.7, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
+    foodie: { label: '🍝 Foodie', w: { party: 0.2, chill: 0.2, sights: 0.2, food: 1, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
+    family: { label: '👨‍👩‍👧 Familie', w: { party: -0.6, chill: 1, sights: 0.6, food: 0.6, transit: 0.5, shop: 0.2, sport: 0.1, kids: 1, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0.3 } },
+    nature: { label: '🌲 Natur', w: { party: -0.2, chill: 1, sights: 0.4, food: 0.3, transit: 0.2, shop: 0, sport: 0.2, kids: 0.2, arts: 0, photo: 0, lux: 0, clubs: -0.2, daily: 0 } },
+    shopping: { label: '🛍️ Shopping', w: { party: 0, chill: 0.2, sights: 0.2, food: 0.4, transit: 0.4, shop: 1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
+    sport: { label: '🏃 Sport', w: { party: -0.1, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.1, daily: 0 } },
+    culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0, lux: 0, clubs: -0.1, daily: 0 } },
+    photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1, lux: 0, clubs: 0, daily: 0 } },
+    daily: { label: '🛒 Alltag', w: { party: 0, chill: 0.2, sights: 0.1, food: 0.4, transit: 0.5, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 1 } },
+    romantic: { label: '🕯️ Romantik', w: { party: -0.5, chill: 0.9, sights: 0.7, food: 0.8, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0.4, photo: 0.6, lux: 0, clubs: -0.2, daily: 0 } },
+    nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0, clubs: 0.4, daily: 0 } },
+    earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0, clubs: -0.3, daily: 0 } },
+    backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
+    luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8, clubs: -0.2, daily: 0 } },
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
   const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry']];
+  // @web-only-end
 
   // Radien in Metern
   const RADIUS = {
@@ -50,6 +58,7 @@
     disturb: 200, // Umkreis für „stört mich“ (negative Gewichte): Lärm zählt nur in Hörweite, nicht im ganzen Viertel. 150 m ließ in Madrid das lauteste Viertel (Sol) für Chill gewinnen: der Viertelpunkt liegt selten genau an der Barstraße
     match: 1500, // gleiches Viertel / Unterkunft gehört noch zum Viertel
   };
+  // @web-only-start
   // Grober Preisindex je Vorab-Stadt (0 = günstig … 1 = teuer, 0,5 = mittel; Schlüssel wie die Dateinamen in web/data/). Eine Schätzung aus
   // allgemeinem Wissen über Unterkunftspreise, keine Messung: er verschiebt nur die €-Stufen eines Viertels (Prag und Paris haben nicht dieselbe
   // Verteilung), nie die Reihenfolge der Viertel. Unbekannte Städte rechnen mit 0,5. Liegt hier und nicht in index.json, weil dort
@@ -61,6 +70,7 @@
   const MAX_AREA_DIST = 8000;
   // Fast Food zählt nur zu einem Drittel wie ein Restaurant (deterministisch: jedes dritte Lokal), die Abfrage bleibt gleich
   const FAST_FOOD_WEIGHT = 1 / 3;
+  // @web-only-end
   const VISIT_WINDOW_MS = 30 * 60 * 1000; // Reload innerhalb von 30 Min. ≠ neuer Besuch
 
   const APP_URL = 'https://staymatch.pro/app';
@@ -69,6 +79,7 @@
     'airbnb.pl', 'airbnb.be', 'airbnb.dk', 'airbnb.se', 'airbnb.no', 'airbnb.fi', 'airbnb.ie', 'airbnb.gr', 'airbnb.cz', 'airbnb.com.au', 'airbnb.ca',
     'airbnb.co.nz', 'airbnb.mx', 'airbnb.com.br',
     'airbnb.com.ro', 'airbnb.hu', 'airbnb.co.kr', 'airbnb.jp', 'airbnb.com.tr', 'airbnb.com.ar', 'airbnb.cl', 'airbnb.com.sg', 'airbnb.co.in', 'airbnb.is', 'airbnb.ae'];
+  // @web-only-start
   const STAYMATCH_ORIGINS = ['https://staymatch.pro', 'https://staymatch-tau.vercel.app', 'http://localhost:8765'];
 
   const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
@@ -76,10 +87,12 @@
   const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'nwr'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr']];
   const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata'];
+  // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en'];
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['wheelchair', 'dog'];
+  const OPTIONAL_FIELDS = ['wheelchair', 'dog', 'name:de', 'name:en'];
 
+  // @web-only-end
   function distM(a, b) {
     const R = 6371000, toR = Math.PI / 180;
     const dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
@@ -87,6 +100,13 @@
     return 2 * R * Math.asin(Math.sqrt(x));
   }
 
+  // @web-only-start
+  // Parks, Gärten und Strände liegen in OSM oft in Teilflächen: gleicher Name bis 400 m ist ein Ort (R6-228)
+  const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
+  // Private und Schulgärten sind kein Ort zum Chillen (R6-229); garden:type ist nur dort bekannt, wo die Quelle es liefert
+  const PRIVATE_GARDEN = /privat|priv[ée]e?s?(?![a-z])|privad[oa]|\bschul[- ]?garten|hausgarten|vorgarten/i;
+  const isPrivateGarden = t => t.leisure === 'garden' && (t['garden:type'] === 'residential' || PRIVATE_GARDEN.test(t.name || ''));
+  // @web-only-end
   // Buchstaben, die NFD nicht in Grundbuchstabe + Akzent zerlegt
   const FOLD = { 'ß': 'ss', 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i', 'ħ': 'h' };
   const ARTICLE = /^(vila de|barri de|el barri de|el|la|les|els|l|los|las|le|il|lo|der|die|das)\s+/;
@@ -97,6 +117,7 @@
     for (let prev; prev !== t;) { prev = t; t = t.replace(ARTICLE, ''); } // "la vila de gracia" → "vila de gracia" → "gracia"
     return t;
   }
+  // @web-only-start
   // Stadtname für den Index der vorab geladenen Städte: klein, ohne Akzente, Satzzeichen bleiben
   const normCity = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
@@ -114,7 +135,8 @@
       for (const [k, v] of EXTRA_TAGS) if (k === key && !values.includes(v)) values.push(v);
       lines.push(overpassFilter(type, key, values));
     }
-    return `[out:csv(::lat,::lon,${FIELDS.slice(2).join(',')};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
+    const cols = FIELDS.slice(2).map(f => (f.includes(':') ? `"${f}"` : f)).join(','); // Spalten mit „:“ brauchen Anführungszeichen
+    return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
   }
 
   // Nominatim-Suche. lang: optional als accept-language-Parameter (Browser schickt stattdessen den Header).
@@ -130,7 +152,7 @@
   // Zeilen mit falscher Spaltenzahl (z. B. „|“ im Namen) werden verworfen und gezählt.
   function parseOverpassCsv(text) {
     const rows = []; let dropped = 0;
-    for (const line of String(text).split('\n').slice(1)) {
+    for (const line of String(text).split(/\r?\n/).slice(1)) {
       if (!line) continue;
       const v = line.split('|');
       if (v.length !== FIELDS.length) { dropped++; continue; }
@@ -146,6 +168,38 @@
       fields.forEach((f, i) => { const x = v[i]; if (x !== '' && x != null) t[f] = x; });
       return t;
     });
+  }
+
+  // Zeilen einer Datei aus web/data/ in fields-Reihenfolge. Format 2 (R6-305) speichert spaltenweise (cols): lat/lon als Ganzzahlen
+  // (Grad × COORD_SCALE, je Wert die Differenz zum Vorgänger), Spalten mit dict als Codes (dict[f][Code - 1]), 0 = leere Zelle.
+  // Format 1 (rows) bleibt lesbar, etwa aus dem Offline-Zwischenspeicher.
+  const COORD_SCALE = 1e5;
+  // Eine Spalte entschlüsseln: emit(Zeile, Wert) nur für belegte Zellen
+  function eachCell(d, f, n, emit) {
+    const col = d.cols[f], words = d.dict[f];
+    if (!col || col.length !== n) throw new Error('Spalte unvollständig: ' + f);
+    if (f === 'lat' || f === 'lon') for (let r = 0, sum = 0; r < n; r++) emit(r, (sum += col[r]) / COORD_SCALE);
+    else for (let r = 0; r < n; r++) {
+      const x = col[r];
+      if (x === 0) continue;
+      if (words && words[x - 1] === undefined) throw new Error('Unbekannter Code in Spalte ' + f);
+      emit(r, words ? words[x - 1] : x);
+    }
+  }
+  const rowCount = d => (d.cols ? d.cols[d.fields[0]].length : d.rows.length);
+  // Datei → Zeilen als Arrays in fields-Reihenfolge (Skripte)
+  function fileRows(d) {
+    if (!d.cols) return d.rows;
+    const n = rowCount(d), rows = Array.from({ length: n }, () => new Array(d.fields.length).fill(''));
+    d.fields.forEach((f, i) => eachCell(d, f, n, (r, x) => { rows[r][i] = x; }));
+    return rows;
+  }
+  // Datei → Tag-Objekte wie rowsToTags, ohne Umweg über Zeilen (App, Widget, Städtevergleich)
+  function fileTags(d) {
+    if (!d.cols) return rowsToTags(d.fields, d.rows);
+    const n = rowCount(d), tags = Array.from({ length: n }, () => ({}));
+    for (const f of d.fields) eachCell(d, f, n, (r, x) => { tags[r][f] = x; });
+    return tags;
   }
 
   // Nur echte Viertel (PLACE_TYPES) mit Namen gelten als Viertel. Plätze, Inseln, Fluren (place=square, islet, locality …)
@@ -184,7 +238,11 @@
       for (const cat of categoriesOf(t)) raw.push({ lat, lon, cat, name: t.name, tags: t });
       for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name });
     }
-    return { areas: filterAreas(areas, center).map(({ name, lat, lon }) => ({ name, lat, lon })), raw, extras };
+    // R6-282: ältere Daten haben einzelne Bäcker oder Supermärkte nur zufällig (über andere Spalten), Apotheken werden auch ohne
+    // „Alltag“ abgefragt (zur Anzeige). Erst Supermärkte in nennenswerter Zahl zeigen, dass die Kategorie erhoben wurde.
+    const count = v => raw.reduce((n, p) => n + (p.cat === 'daily' && (p.tags.amenity === v || p.tags.shop === v) ? 1 : 0), 0);
+    const pharmacies = count('pharmacy'), asked = pharmacies > 0 && count('supermarket') >= pharmacies / 10;
+    return { areas: filterAreas(areas, center).map(({ name, lat, lon }) => ({ name, lat, lon })), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
   }
 
   // Umkreis automatisch (Stadtseiten): derselbe Standard wie in der App (800 m). Früher 1200 m ab 60 ÖPNV-Orten, das traf wegen der
@@ -210,12 +268,43 @@
     return { lat, lon, bbox: [s, w, n, e], name, widened, wide: widened ? (parts[1] || name) : '' };
   }
 
+  // Nominatim-Treffer → eindeutige, ähnlich wichtige Orte (Paris, Frankreich vs. Paris, Texas). Mehr als einer = nachfragen.
+  function placeChoices(results, max = 4) {
+    if (!Array.isArray(results)) return [];
+    const ok = results.filter(r => r && r.boundingbox && r.display_name && Number.isFinite(+r.lat) && Number.isFinite(+r.lon));
+    const top = Math.max(0, ...ok.map(r => +r.importance || 0));
+    const seen = new Set(), out = [];
+    for (const r of ok) {
+      if (top && (+r.importance || 0) < top * 0.5) continue;
+      const key = r.display_name.split(',').map(x => x.trim()).filter((_, i, arr) => i === 0 || i >= arr.length - 2).join('|').toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key); out.push(r);
+      if (out.length >= max) break;
+    }
+    return out;
+  }
+
+  // Alte Schlüssel („Name@Breite“) auf die der aktuellen Viertel abbilden: gleicher Name und höchstens 600 m Abstand. Unbekannte bleiben unverändert.
+  function remapKeys(keys, areas, keyOf) {
+    const by = new Map();
+    for (const a of areas) (by.get(a.name) || by.set(a.name, []).get(a.name)).push(a);
+    return (keys || []).map(k => {
+      const i = String(k).lastIndexOf('@'), name = String(k).slice(0, i), lat = parseFloat(String(k).slice(i + 1));
+      const c = (by.get(name) || []).filter(a => Math.abs(a.lat - lat) < 0.0054).sort((x, y) => Math.abs(x.lat - lat) - Math.abs(y.lat - lat))[0];
+      return c ? keyOf(c) : k;
+    });
+  }
+  // @web-only-end
   const api = {
-    CATEGORIES, PRESETS, EXTRA_TAGS, RADIUS, PRICE_INDEX, BBOX_HALF, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, STAYMATCH_ORIGINS,
-    OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS,
-    distM, norm, normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
-    parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
+    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
   };
+  // @web-only-start
+  Object.assign(api, {
+    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
+    normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
+    parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
+  });
+  // @web-only-end
   root.StayMatchCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

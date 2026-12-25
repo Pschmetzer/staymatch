@@ -8,7 +8,7 @@ const SM = globalThis.StayMatch;
 test('Ort zählt in mehreren Kategorien (Park mit Sehenswürdigkeit)', () => {
   assert.deepEqual(SM.categoriesOf({ leisure: 'park', tourism: 'attraction' }).sort(), ['chill', 'sights']);
   assert.deepEqual(SM.categoriesOf({ amenity: 'bar' }), ['party']);
-  assert.deepEqual(SM.categoriesOf({ shop: 'bakery' }), []);
+  assert.deepEqual(SM.categoriesOf({ shop: 'florist' }), []);
 });
 
 test('Gruppenwertung: schwächste Person zählt mit', () => {
@@ -49,7 +49,7 @@ test('Erklärung: was fehlt oder stört', () => {
   const missing = SM.weakness(norm, counts, SM.PRESETS.nature.w);
   assert.equal(missing.kind, 'missing'); assert.match(missing.label, /Chillen/);
   const toomuch = SM.weakness({ ...norm, chill: 1 }, counts, { party: -1, chill: 0.2 });
-  assert.equal(toomuch.kind, 'toomuch'); assert.match(toomuch.label, /Party/);
+  assert.equal(toomuch.kind, 'toomuch'); assert.match(toomuch.label, /Barszene/);
 });
 
 test('Neue Typen existieren und haben alle Kategorien', () => {
@@ -67,19 +67,19 @@ test('Runde-5-Presets: Gewichte für jede Kategorie, aus Text erkannt', () => {
 // Eingefroren: so sieht die Abfrage aus (bei neuen Kategorien bewusst anpassen, dann Städte neu vorladen)
 test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () => {
   const b = '41.3170,2.0770,41.4580,2.2280';
-  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,wheelchair,dog,wikidata;true;"|")][timeout:90];(
+  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,wheelchair,dog,wikidata,"name:de","name:en";true;"|")][timeout:90];(
     nwr["place"~"^(suburb|neighbourhood|quarter)$"](${b});
-    nwr["amenity"~"^(bar|pub|nightclub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|pharmacy|atm)$"](${b});
+    nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm)$"](${b});
     nwr["leisure"~"^(park|garden|spa|fitness_centre|sports_centre|playground|golf_course)$"](${b});
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork|hostel)$"](${b});
     nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
     nwr["natural"="beach"](${b});
     node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});
     node["public_transport"="station"](${b});
-    nwr["shop"~"^(mall|department_store|laundry|jewelry|fashion|boutique)$"](${b});
+    nwr["shop"~"^(mall|department_store|jewelry|fashion|boutique|supermarket|bakery|laundry)$"](${b});
   );out center qt;`;
   assert.equal(C.overpassQuery([41.317, 2.077, 41.458, 2.228]), old);
-  assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'wheelchair', 'dog', 'wikidata']);
+  assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en']);
 });
 
 test('Nominatim-URL wie vorher (Web-App ohne, Prefetch mit accept-language)', () => {

@@ -62,7 +62,8 @@ const load = city => {
 
 test('giveUp: Gegensätze verzichten, die Person mit dem größeren Verlust steht oben', () => {
   const areas = load('rom'), ppl = ['party', 'chill', 'family'].map((t, i) => ({ name: 'P' + i, type: t })).map(p => ({ ...p, w: SM.weightsOf(p) }));
-  const ok = rank(areas, ppl), rows = G.giveUp(ok, ppl, ok[0]);
+  // Fairness 1: seit ÖPNV nach Entfernung zählt (R6-206), liegt der Standard-Kompromiss in Rom für alle nah am Besten
+  const ok = rank(areas, ppl, 1), rows = G.giveUp(ok, ppl, ok[0]);
   assert.equal(rows.length, 3);
   for (const r of rows) { assert.ok(r.best >= r.at && r.loss === r.best - r.at && r.loss >= 0); }
   assert.ok(rows[0].loss >= rows[1].loss && rows[1].loss >= rows[2].loss);

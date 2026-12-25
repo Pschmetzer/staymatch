@@ -34,3 +34,33 @@ test('index.html und en.html haben dieselben Abschnitte und Ziele', () => {
   const rest = (h) => anchors(h).filter((a) => !a.startsWith('/staedte/'));
   assert.deepEqual(rest(en), rest(de));
 });
+
+test('Städtekacheln mit Bild: alt nennt Stadt und KI-Bild, Linkname ohne Doppelung (R6-397)', () => {
+  for (const [file, note] of [['index.html', 'Stadtstimmung (KI-Bild)'], ['en.html', 'city mood (AI image)']]) {
+    const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'web', file), 'utf8');
+    const tiles = [...html.matchAll(/<a class="city" [^>]*><img [^>]*alt="([^"]*)"[^>]*><span( aria-hidden="true")?>([^<]+)<\/span>/g)];
+    assert.ok(tiles.length >= 10, file);
+    for (const [, alt, hidden, name] of tiles) { assert.equal(alt, `${name}, ${note}`, file); assert.ok(hidden, name); }
+  }
+});
+
+test('DE und EN teilen ein Startseiten-Skript mit denselben Textschlüsseln (R6-398)', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8');
+  for (const f of ['index.html', 'en.html']) assert.match(read(f), /<script src="home-page\.js"><\/script>/, f);
+  const T = new Function('document', read('home-page.js').split('  const $ = ')[0] + '; return T;');
+  const de = T({ documentElement: { lang: 'de' } }), en = T({ documentElement: { lang: 'en' } });
+  assert.deepEqual(Object.keys(en), Object.keys(de));
+  assert.notEqual(de.copy, en.copy);
+});
+
+test('Englische Datenschutz-Kurzfassung ist verlinkt und nennt dieselben Städte (R6-399)', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8');
+  const en = read('en/privacy.html');
+  assert.match(en, /<html lang="en">/);
+  assert.ok(en.includes('href="/datenschutz"'), 'Verweis auf die maßgebliche deutsche Fassung');
+  for (const f of ['en.html', 'datenschutz.html', 'en/cities.html', 'en/cities/rome.html']) assert.ok(read(f).includes('href="/en/privacy"'), f);
+  const cities = fs.readdirSync(path.join(__dirname, '..', 'web', 'staedte')).filter((f) => f.endsWith('.html')).length;
+  assert.ok(en.includes(`${cities} cities are preloaded`), 'Städtezahl');
+});

@@ -14,7 +14,7 @@ const web = path.join(root, 'web');
 const C = require(path.join(web, 'core.js'));
 require(path.join(web, 'scoring.js'));
 const SM = globalThis.StayMatch;
-// Öffentliche Adresse der Website (Plugin-APP_URL in shared/core.js zeigt noch auf die alte Vercel-Adresse)
+// Öffentliche Adresse der Website
 const BASE = 'https://staymatch.pro';
 
 // Reisetypen: Schlüssel in core.js PRESETS, Überschrift, Kurzbeschreibung
@@ -56,7 +56,7 @@ const airbnb = (a, city) => SM.airbnbUrl({ lat: a.lat, lon: a.lon, name: a.name,
 export function rankCity(d) {
   // Gleiche Logik wie die Web-App (shared/core.js, web/scoring.js): nur echte Viertel, Plätze zählen als Orte,
   // Viertel mit zu wenig Orten oder zu weit vom Zentrum fallen heraus, Empfehlungen mit Mindestabstand (pickDiverse)
-  const { areas, raw } = C.splitRows(C.rowsToTags(d.fields, d.rows), SM.categoriesOf);
+  const { areas, raw } = C.splitRows(C.fileTags(d), SM.categoriesOf);
   const pois = SM.dedupePois(raw);
   SM.scoreAreas(areas, pois, RADIUS);
   SM.annotateCentre(areas, SM.fromFile(d).geo);
@@ -80,15 +80,15 @@ export function rankCity(d) {
 // ---- Ausbau der Stadtseiten (R10): alles aus den Daten, nichts erfunden ----
 const L10N = {
   de: {
-    cat: { party: 'Bars, Pubs und Clubs', food: 'Restaurants und Imbisse', chill: 'Cafés, Parks und Gärten', sights: 'Sehenswürdigkeiten', transit: 'Haltestellen und Bahnhöfe', shop: 'Einkaufsorte', sport: 'Sportorte', kids: 'Spielplätze und Kinderorte', arts: 'Theater und Kinos', photo: 'Aussichtspunkte und Kunstwerke' },
-    catUse: ['party', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKm(v), and: ' und ',
+    cat: { party: 'Bars und Pubs', clubs: 'Clubs', food: 'Restaurants und Imbisse', chill: 'Cafés, Parks und Gärten', sights: 'Sehenswürdigkeiten', transit: 'Haltestellen und Bahnhöfe', shop: 'Einkaufsorte', sport: 'Sportorte', kids: 'Spielplätze und Kinderorte', arts: 'Theater und Kinos', photo: 'Aussichtspunkte und Kunstwerke' },
+    catUse: ['party', 'clubs', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKm(v), and: ' und ',
   },
   en: {
-    cat: { party: 'bars, pubs and clubs', food: 'restaurants and takeaways', chill: 'cafés, parks and gardens', sights: 'sights', transit: 'stops and stations', shop: 'shopping places', sport: 'sports places', kids: 'playgrounds and kids’ places', arts: 'theatres and cinemas', photo: 'viewpoints and artworks' },
-    catUse: ['party', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKmEn(v), and: ' and ',
+    cat: { party: 'bars and pubs', clubs: 'clubs', food: 'restaurants and takeaways', chill: 'cafés, parks and gardens', sights: 'sights', transit: 'stops and stations', shop: 'shopping places', sport: 'sports places', kids: 'playgrounds and kids’ places', arts: 'theatres and cinemas', photo: 'viewpoints and artworks' },
+    catUse: ['party', 'clubs', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKmEn(v), and: ' and ',
   },
 };
-const EN_CAT = { party: 'Party', chill: 'Relax', sights: 'Sights', food: 'Food', transit: 'Transit', shop: 'Shopping', sport: 'Sport', kids: 'Kids', arts: 'Culture', photo: 'Photo spots' };
+const EN_CAT = { daily: 'Everyday', clubs: 'Clubs', party: 'Bars', chill: 'Relax', sights: 'Sights', food: 'Food', transit: 'Transit', shop: 'Shopping', sport: 'Sport', kids: 'Kids', arts: 'Culture', photo: 'Photo spots' };
 const nf = (n, lang) => n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
 // Zahlen je Kategorie aus den Daten (dedupePois-Ergebnis)
 function catList(r, lang) {
@@ -117,7 +117,7 @@ const SVG_CSS = '.bars{display:block;max-width:100%;height:auto;margin:10px 0}.b
 // Rechenweg: Gewichte je Reisetyp stammen aus C.PRESETS, Zahlen aus den Konstanten dieser Datei
 function weightsTable(lang) {
   const L = L10N[lang], types = lang === 'de' ? TYPES : TYPES_EN;
-  const cats = Object.keys(C.CATEGORIES).filter(c => c !== 'lux'); // die Luxusorte gewichtet hier kein gezeigter Typ
+  const cats = Object.keys(C.CATEGORIES).filter(k => types.some(([ty]) => C.PRESETS[ty].w[k])); // „Alltag“ gehört zu keinem der gezeigten Typen
   const head = `<tr><th scope="col">${lang === 'de' ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(lang === 'de' ? C.CATEGORIES[k].label : EN_CAT[k])}</th>`).join('')}</tr>`;
   const body = types.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${cats.map(c => `<td>${C.PRESETS[k].w[c] ?? 0}</td>`).join('')}</tr>`).join('');
   return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
@@ -255,7 +255,7 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
 <nav class="crumbs" aria-label="Brotkrümel"><a href="/">StayMatch</a> › <a href="/staedte">Städte</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Wo übernachten in ${esc(name)}? Beste Viertel</h1>
 <p class="stand">Stand der Daten: ${dateDe}. Bewertet werden Bars, Restaurants, Sehenswürdigkeiten, Bahnhöfe, Parks und mehr im Umkreis von ${r.radius} m um jedes Viertel (${r.areas} Viertel in den Daten, ${r.eligible} davon mit genug Orten und höchstens ${MAX_CENTER_M / 1000} km vom Zentrum; ${r.pois} Orte).</p>
-<p class="stand">Punkte von 0 bis 100: 100 hieße, dass ein Viertel in allen für diesen Reisetyp wichtigen Kategorien die dichteste Auswahl der Stadt hat. <a href="#gerechnet">So wurde gerechnet</a></p>
+<p class="stand">Punkte von 0 bis 100: 100 hieße, dass ein Viertel in allen für diesen Reisetyp wichtigen Kategorien die dichteste Auswahl der Stadt hat (beim ÖPNV: eine Station in höchstens 300 m). <a href="#gerechnet">So wurde gerechnet</a></p>
 <section id="steckbrief"><h2>${esc(name)} im Überblick</h2>
 <p>${steckbrief(name, r, 'de')}</p></section>
 ${ctaTop}
@@ -269,7 +269,7 @@ ${faqHtml(faq, 'de')}
 <li>Daten: OpenStreetMap, abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}; ${nf(r.pois, 'de')} Orte nach dem Entfernen von Dubletten.</li>
 <li>Viertel: Einträge, die in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft stehen (${r.areas} in dieser Stadt).</li>
 <li>Zählen: Für jedes Viertel zählen die Orte je Kategorie im Umkreis von ${r.radius} m. Fast Food zählt nur zu einem Drittel wie ein Restaurant.</li>
-<li>Gewichten: Jeder Reisetyp gewichtet die Kategorien anders (Tabelle). Das Ergebnis wird auf 0 bis 100 umgerechnet, bezogen auf die dichteste Auswahl der Stadt.</li>
+<li>Gewichten: Jeder Reisetyp gewichtet die Kategorien anders (Tabelle). Das Ergebnis wird auf 0 bis 100 umgerechnet, bezogen auf die dichteste Auswahl der Stadt. Beim ÖPNV zählt nicht die Anzahl, sondern der Weg zur nächsten Station: voll bis 300 m, null ab 1200 m.</li>
 <li>Filtern: Viertel mit zu wenig Orten und Viertel weiter als ${MAX_CENTER_M / 1000} km vom Zentrum fallen heraus (${r.eligible} bleiben). Zwei Empfehlungen liegen mindestens ${fmtKm(MIN_DIST)} km auseinander.</li>
 </ol>
 ${weightsTable('de')}
@@ -359,7 +359,7 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/en">StayMatch</a> › <a href="/en/cities">Cities</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Where to stay in ${esc(name)}? Best neighborhoods</h1>
 <p class="stand">Data from ${date}. We score bars, restaurants, sights, stations, parks and more within ${r.radius} m of each neighborhood (${r.areas} neighborhoods in the data, ${r.eligible} of them with enough places and at most ${MAX_CENTER_M / 1000} km from the center; ${r.pois} places).</p>
-<p class="stand">Points from 0 to 100: 100 would mean a neighborhood has the densest choice in the city in every category that matters for this kind of trip. <a href="#gerechnet">How this was calculated</a></p>
+<p class="stand">Points from 0 to 100: 100 would mean a neighborhood has the densest choice in the city in every category that matters for this kind of trip (for public transport: a station within 300 m). <a href="#gerechnet">How this was calculated</a></p>
 <section id="steckbrief"><h2>${esc(name)} at a glance</h2>
 <p>${steckbrief(name, r, 'en')}</p></section>
 ${cta}
@@ -379,7 +379,7 @@ ${faqHtml(faq, 'en')}
 <li>Data: OpenStreetMap, retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}; ${nf(r.pois, 'en')} places after removing duplicates.</li>
 <li>Neighborhoods: entries that OpenStreetMap lists as a suburb, quarter or neighbourhood (${r.areas} in this city).</li>
 <li>Counting: for each neighborhood we count the places per category within ${r.radius} m. Fast food counts one third as much as a restaurant.</li>
-<li>Weighting: each trip type weighs the categories differently (table). The result is scaled to 0 to 100, relative to the densest choice in the city.</li>
+<li>Weighting: each trip type weighs the categories differently (table). The result is scaled to 0 to 100, relative to the densest choice in the city. For public transport the distance to the nearest station counts, not the number: full up to 300 m, zero from 1200 m.</li>
 <li>Filtering: neighborhoods with too few places and those further than ${MAX_CENTER_M / 1000} km from the center drop out (${r.eligible} remain). Two recommendations are at least ${fmtKmEn(MIN_DIST)} km apart.</li>
 </ol>
 ${weightsTable('en')}
@@ -393,7 +393,7 @@ ${nbHtml(key, ctx, 'en')}
 <footer>
 <p>Data: © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">source</a>.</p>
 <p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.</p>
-<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/datenschutz" hreflang="de">Datenschutz</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
+<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
 </footer>
 </main>
 <div class="sticky"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></div>
@@ -452,7 +452,7 @@ ${cards}
 <p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="/app" hreflang="de">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
 <footer>
 <p>${de ? 'Daten: © OpenStreetMap-Mitwirkende' : 'Data: © OpenStreetMap contributors'}, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">${de ? 'Quelle' : 'source'}</a>.</p>
-<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="/datenschutz"${de ? '' : ' hreflang="de"'}>Datenschutz</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
 </footer>
 </main>
 <script src="/staedte-filter.js" defer></script>
