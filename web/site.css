@@ -144,6 +144,9 @@ input[type=range] { accent-color: var(--accent); width: 100%; min-height: 32px; 
 
 section.block { padding: 110px 0; scroll-margin-top: 80px; }
 @media (max-width: 700px) { section.block { padding: 72px 0; } }
+/* R7-332: Abschnitte unter dem Falz erst rendern, wenn sie in die Nähe des Fensters kommen */
+section.block { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+@media print { section.block { content-visibility: visible; } }
 .eyebrow { color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -.03em; font-weight: 500; margin: 12px 0 18px; max-width: 760px; }
 .intro { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0 0 56px; }
