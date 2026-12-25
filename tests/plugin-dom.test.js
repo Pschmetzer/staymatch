@@ -91,7 +91,9 @@ test('Seitenaufbau unbekannt: klare Fehlermeldung statt leerem Panel, nur Zahlen
   assert.match(a.href, /^https:\/\/github\.com\/pschmetzer\/staymatch\/issues\/new\?/i);
   const body2 = decodeURIComponent(a.href);
   assert.match(body2, new RegExp(`StayMatch ${require('../extension/manifest.json').version.replace(/\./g, '\\.')}`));
-  assert.ok(!body2.includes('airbnb.de'), 'keine Adresse im Bericht');
+  // R6-102: Domain und Sprache stehen drin, aber weder Pfad noch Suchparameter
+  assert.match(body2, /Domain: www\.airbnb\.de\nSprache: de\n/);
+  assert.ok(!body2.includes('Barcelona') && !body2.includes('checkin'), 'keine Adresse im Bericht');
   // Issue-Formular: Vorlage und nur Feld-IDs, die es in der Vorlage gibt (Textfelder; „body“ ignoriert GitHub bei Formularen)
   const q = new URL(a.href).searchParams;
   const tpl = q.get('template');

@@ -213,9 +213,9 @@
 
   // Issue-Vorlage „Plugin erkennt die Seite nicht“ mit vorausgefüllten Feldern (Feld-IDs aus .github/ISSUE_TEMPLATE/plugin-erkennt-seite-nicht.yml).
   // GitHub füllt bei Issue-Formularen nur Textfelder über ihre ID, „body“ würde ignoriert. Keine Adresse, keine Seiteninhalte;
-  // die Domain trägt die Person selbst ein, die Bestätigung (keine persönlichen Daten) setzt sie auch selbst.
+  // nur die Domain (R6-102), die Bestätigung (keine persönlichen Daten) setzt die Person selbst.
   const reportUrl = (ver, report) => `${REPORT_URL}?` + Object.entries({
-    template: 'plugin-erkennt-seite-nicht.yml', title: t('search.report.title'), domain: t('search.report.domain'),
+    template: 'plugin-erkennt-seite-nicht.yml', title: t('search.report.title'), domain: `${location.hostname}, ${t('search.report.domain')}`,
     version: `StayMatch ${ver}`, what: t('search.report.what'), console: report,
   }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
 
@@ -228,7 +228,9 @@
     SMC.reportStatus(P.pageStatus(wish ? 'wishlist' : 'search', 0, d));
     if (wish) return; // Wunschliste (Aufbau ungeprüft): still bleiben statt Fehlerseite, nur im Popup als „nicht erkannt“ vermerkt
     const ver = chrome.runtime?.getManifest?.().version || '?';
-    const report = t('search.report.text', { ver, note: d.stateCode || d.stateNote, count: d.stateCount, cards: d.cards, links: d.roomLinks }); // ohne URL und ohne Seiteninhalt
+    // R6-102: Domain und Seitensprache helfen beim Nachstellen; nur Buchstaben und Bindestrich aus html[lang]
+    const lang = (document.documentElement.getAttribute('lang') || '').replace(/[^A-Za-z-]/g, '').slice(0, 15) || '?';
+    const report = t('search.report.text', { ver, domain: location.hostname, lang, note: d.stateCode || d.stateNote, count: d.stateCount, cards: d.cards, links: d.roomLinks }); // ohne URL und ohne Seiteninhalt
     panel('sm-error', t('search.error.title'), [
       h('div', { class: 'err' }, h('b', {}, t('search.error.head')), h('div', {}, P.diagnosisText(d))),
       h('div', { class: 'muted' }, t('search.error.stats', { note: d.stateNote, cards: d.cards, links: d.roomLinks })),
