@@ -40,3 +40,14 @@ test('R6-11: „nur Luxus“ blendet Unbekannte aus, sie sind getrennt zuschaltb
   assert.ok(!names(box).includes('Zimmer B'), 'klar einfache bleiben draußen');
   assert.equal(chrome.data.filters.luxUnknown, true);
 });
+
+test('R6-12: ohne Befund steht eine graue Zeile, nur wenn nach Luxus gefragt ist', { skip }, async () => {
+  const lines = box => [...box().querySelectorAll('.item.hotel')].filter(i => i.querySelector('.lux-unknown')).map(i => i.querySelector('.name').textContent);
+  const on = await panel({ quick: { wishes: ['luxury'] } }, MIXED);
+  assert.ok(lines(on.box).includes('Studio C'));
+  assert.ok(!lines(on.box).includes('Penthouse am Park'));
+  assert.ok(!lines(on.box).includes('Zimmer B'), 'klar einfach ist nicht „unbekannt“');
+  assert.equal(on.box().querySelector('.lux-unknown').textContent, 'Nicht als Luxus erkennbar');
+  const off = await panel({}, MIXED);
+  assert.deepEqual(lines(off.box), []);
+});
