@@ -578,6 +578,10 @@
   }
   // „Anna Berg“ → „A. B.“ (höchstens drei Teile; leer bleibt leer)
   const initialsOf = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 3).map(w => [...w][0].toUpperCase() + '.').join(' ');
+  // R6-297: feste Farbe je Platz in der Gruppe (CSS .pc0–.pc7), immer mit Initialen, also nicht nur über Farbe erkennbar
+  const PERSON_COLORS = 8, personColor = j => 'pc' + j % PERSON_COLORS;
+  const shortName = name => { const w = String(name || '').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? [...w[0]][0] + [...w[w.length - 1]][0] : [...(w[0] || '?')].slice(0, 2).join('')).toUpperCase(); };
+  const personBadge = (name, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${escapeHtml(shortName(name))}</span>`;
   function shareEncode(st) {
     const { c, i, o, b, bm, r, mc, k, y, bd, m, mw, an } = st;
     return b64.enc({ c, i, o, b, bm, r, mc, k, y, bd, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
@@ -699,17 +703,17 @@
     // Chips nicht nur über Farbe: Symbol dazu. Anklicken zeigt, woraus der Wert besteht. Allein: Aufschlüsselung direkt.
     const chips = solo ? '' : ppl.map((p, j) => {
       const s = a.group.scores[j];
-      return `<button type="button" class="chip btn2 ${s < 40 ? 'low' : s >= 70 ? 'high' : ''}" data-i="${i}" data-p="${j}" aria-expanded="false" aria-controls="bd-${i}">${s < 40 ? '⚠ ' : s >= 70 ? '✓ ' : ''}${escapeHtml(p.name)}: ${s}</button>`;
+      return `<button type="button" class="chip btn2 ${s < 40 ? 'low' : s >= 70 ? 'high' : ''}" data-i="${i}" data-p="${j}" aria-expanded="false" aria-controls="bd-${i}">${personBadge(p.name, j)}${s < 40 ? '⚠ ' : s >= 70 ? '✓ ' : ''}${escapeHtml(p.name)}: ${s}</button>`;
     }).join('');
     const abnbT = t('Unterkünfte hier auf Airbnb ansehen: {name} (neuer Tab)', { name: escapeHtml(a.name) }), chipsT = t('Zufriedenheit je Person. Anklicken zeigt die Zusammensetzung.');
     const parts = solo ? breakdown(a.norm, ppl[0].w) : [];
     const solobd = solo && parts.length ? mu(t('So setzt sich der Wert zusammen: {parts}', { parts: parts.map(x => `${escapeHtml(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') })) : '';
     const c = a.counts;
     // Alle Personen unter 60 erklären, nicht nur die schwächste
-    const whys = ppl.map((p, j) => ({ p, s: a.group.scores[j] })).filter(x => x.s < 60).sort((x, y) => x.s - y.s).slice(0, 3).map(({ p, s }) => {
+    const whys = ppl.map((p, j) => ({ p, j, s: a.group.scores[j] })).filter(x => x.s < 60).sort((x, y) => x.s - y.s).slice(0, 3).map(({ p, j, s }) => {
       const weak = weakness(a.norm, a.counts, p.w);
       const wt = !weak ? '' : weak.kind === 'missing' ? t('vermisst hier: {label} (nur {count} im Umkreis)', weak) : t('stört: viel {label} ({count} im Umkreis)', weak);
-      return weak ? mu(`${ico('⚠️')} ${escapeHtml(p.name)} (${s}) ${wt}`) : '';
+      return weak ? mu(`${ico('⚠️')} ${solo ? '' : personBadge(p.name, j)}${escapeHtml(p.name)} (${s}) ${wt}`) : '';
     }).join('');
     const thin = thinData(c) ? mu(ico('ℹ️') + ' ' + t('Wenig Daten in OpenStreetMap für dieses Viertel ({n} Orte im Umkreis). Die Wertung ist hier unsicher.', { n: Object.values(c).reduce((x, y) => x + y, 0) })) : '';
     const k = escapeHtml(o.key), name = escapeHtml(a.name);
@@ -758,7 +762,7 @@
     </article>`;
   }
 
-  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { personColor, personBadge, shortName, downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

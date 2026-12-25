@@ -212,6 +212,7 @@ function renderPeople() {
     row.children[2].onclick = () => { openTune.has(p) ? openTune.delete(p) : openTune.add(p); renderPeople(); };
     row.children[3].onclick = () => { offerUndo(t('{name} entfernt.', { name: p.name })); removePerson(i); };
     if (solo()) { row.classList.add('solo'); row.children[0].hidden = row.children[3].hidden = true; }
+    else row.classList.add(SM.personColor(i)); // R6-297: Farbstreifen am Namen, gleiche Farbe wie in den Ergebnissen
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
@@ -910,7 +911,8 @@ resultsEl.addEventListener('click', e => {
     chip.setAttribute('aria-expanded', 'true');
     const a = lastView.ranked[i], p = lastView.ppl[j];
     const parts = SM.breakdown(a.norm, p.w);
-    box.innerHTML = t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
+    box.className = 'breakdown ' + SM.personColor(j);
+    box.innerHTML = SM.personBadge(p.name, j) + t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
       ? parts.map(x => `${lab(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') : t('Hier gibt es nichts, was diese Person sucht oder stört.'));
     box.hidden = false;
   }
@@ -933,11 +935,11 @@ function renderCompare() {
   const msg = t('Vergleich {a} gegen {b} geöffnet.', { a: A.name, b: B.name });
   if (renderCompare.last !== msg) { renderCompare.last = msg; $('cmpMsg').textContent = msg; }
   const cell = (v, win, side) => `<td class="${win === side ? 'win' : ''}">${v}${win === side ? ' ✓' : ''}</td>`;
-  const row = (label, x) => `<tr><th scope="row">${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
+  const row = (label, x, badge = '') => `<tr><th scope="row">${badge}${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
   el.innerHTML = `<div class="card"><table class="cmp-table"><caption>${t('Vergleich: {a} gegen {b}', { a: escapeHtml(A.name), b: escapeHtml(B.name) })}</caption>
     <thead><tr><td></td><th scope="col">${escapeHtml(A.name)}</th><th scope="col">${escapeHtml(B.name)}</th></tr></thead>
     <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c.total)}
-    ${c.persons.map(p => row(t('Zufriedenheit {name}', { name: p.name }), p)).join('')}
+    ${c.persons.map((p, j) => row(t('Zufriedenheit {name}', { name: p.name }), p, solo() ? '' : SM.personBadge(p.name, j))).join('')}
     ${c.cats.map(x => row(t('{label} (Anzahl)', { label: lab(x.label) }), x)).join('')}</tbody></table>
     <button type="button" class="link" id="cmpClose">${t('Vergleich schließen')}</button></div>`;
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
@@ -1054,6 +1056,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   $('mapLegend').textContent = pi < 0 ? t('Nummern = beste Viertel, Platz 1 farbig. Kleine Punkte = weitere bewertete Viertel (grün gut, rot schwach). Gestrichelt: ausgewertete Fläche.')
     : t('Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).', { name: lastView.ppl[pi].name });
   $('mapLegend').textContent += ' ' + t('Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { r, min: SM.walkMin(r) });
+  if (pi >= 0) $('mapLegend').insertAdjacentHTML('afterbegin', SM.personBadge(lastView.ppl[pi].name, pi)); // R6-297: Pins in der Farbe der Person
   const goto = i => { if (document.documentElement.dataset.pointcheck) return; const el = $('area-' + i); if (el) { el.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); } };
   const mark = (i, on) => { const el = $('area-' + i); if (el) el.classList.toggle('hl', on); };
   // Kreis = Wertungsradius (gleich wie in der Wertung und im Airbnb-Ausschnitt)
@@ -1063,7 +1066,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
     return c;
   });
   const pins = ranked.map((a, i) => {
-    const m = L.marker([a.lat, a.lon], { icon: L.divIcon({ className: '', html: `<div class="numpin ${i ? 'n' : ''}">${i + 1}</div>`, iconSize: [24, 24] }), keyboard: false })
+    const m = L.marker([a.lat, a.lon], { icon: L.divIcon({ className: '', html: `<div class="numpin ${pi >= 0 ? SM.personColor(pi) : i ? 'n' : ''}">${i + 1}</div>`, iconSize: [24, 24] }), keyboard: false })
       .bindTooltip(`${i + 1}. ${escapeHtml(a.name)} (${pi < 0 ? '' : escapeHtml(lastView.ppl[pi].name) + ': '}${score(a)})`);
     m.on('click', () => goto(i)); return m;
   });

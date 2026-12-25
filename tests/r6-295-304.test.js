@@ -33,3 +33,29 @@ test('R6-296: Chips schalten egal → wichtig → sehr wichtig → stört, Regle
   $('people').querySelector('[data-veto="party"]').click();
   assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_people'))[0].veto, ['party']);
 });
+
+// Vorab-Dateien ohne die neuen Spalten: auf dem Hauptzweig verwirft app.js sie noch (behoben in PR #183/#196), darum hier ergänzen
+const withCols = async (u, opt, local) => {
+  if (!/data\/(?!index)\w+\.json$/.test(u)) return undefined;
+  const d = await (await local(u)).json(), add = ['wheelchair', 'dog'].filter(f => !d.fields.includes(f));
+  const out = { ...d, fields: [...d.fields, ...add], rows: d.rows.map(r => [...r, ...add.map(() => '')]) };
+  return { ok: true, status: 200, json: async () => out };
+};
+const boot = (people, more = {}) => bootApp({ storage: { sm_people: people, ...more }, fetch: withCols });
+const two = [{ name: 'Lena', type: 'party' }, { name: 'Tom Berg', type: 'chill' }];
+
+test('R6-297: feste Personenfarbe mit Initialen in Chips, Aufschlüsselung, Vergleich und Formular', dom, async () => {
+  const w = boot(two);
+  const $ = id => w.document.getElementById(id);
+  assert.ok($('people').querySelectorAll('.person')[1].classList.contains('pc1'));
+  await search(w, 'Wien');
+  const chips = $('results').querySelector('.chips').querySelectorAll('.chip');
+  assert.deepEqual([...chips].map(c => c.querySelector('.pbadge').textContent), ['LE', 'TB']);
+  assert.equal(chips[0].querySelector('.pbadge').getAttribute('aria-hidden'), 'true');
+  chips[1].click();
+  assert.ok($('bd-0').classList.contains('pc1'));
+  assert.ok($('bd-0').querySelector('.pbadge.pc1'));
+  const boxes = $('results').querySelectorAll('input[data-k]');
+  for (const b of [boxes[0], boxes[1]]) { b.checked = true; b.dispatchEvent(new w.Event('change', { bubbles: true })); }
+  assert.ok($('compare').querySelector('th .pbadge.pc0'));
+});
