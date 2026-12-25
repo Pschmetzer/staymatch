@@ -319,6 +319,7 @@
     .thumb { display: block; position: relative; width: 64px; height: 48px; margin-bottom: 4px; border-radius: 8px; overflow: hidden; }
     .thumb img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
     .err { border: 1px solid var(--warn); border-radius: 8px; padding: 8px; margin: 6px 0; }
+    a[href*="#verdacht"] { color: inherit; }
     a.btn { display: inline-block; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; text-decoration: none; }
     .box.min .body { display: none; }
     .mini { display: none; font-weight: 600; margin-top: 4px; } .box.min .mini { display: block; }
