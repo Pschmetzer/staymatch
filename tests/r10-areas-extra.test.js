@@ -57,3 +57,13 @@ test('areas-extra.json: gültig, Ergänzungen liegen in den Daten innerhalb der 
     for (const a of e.add || []) assert.ok(have.has(C.norm(a.name)), `${key}: ${a.name} fehlt in der Datei (node scripts/prefetch-cities.mjs --reprocess ${key})`);
   }
 });
+
+test('discarded: ein Abruf zählt verworfene Zeilen, --reprocess behält die Zählung', async () => {
+  const { buildCity, serialize, expand } = await import('../scripts/city-data.mjs');
+  const rows = [area('A', 41.9, 12.5), area('Weit', 45, 12.5), row({ lat: 41.9, lon: 12.5 })];
+  const { data } = buildCity({ ...meta(), broken: 2 }, F, rows);
+  assert.deepEqual(data.discarded, { broken: 2, outside: 1, empty: 1 });
+  const old = expand(JSON.parse(serialize(data)));
+  assert.deepEqual(buildCity(old, old.fields, old.rows).data.discarded, data.discarded);
+  assert.ok(!('discarded' in buildCity(meta(), F, rows).data), 'ohne Abruf keine erfundene Zählung');
+});

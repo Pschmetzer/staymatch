@@ -149,6 +149,12 @@ const enUrl = key => `${BASE}/en/cities/${enSlug(key)}`;
 const hasImage = key => existsSync(path.join(web, 'media', 'staedte', `${key}.webp`));
 
 
+// Daten-Transparenz (R8-B10): übernommene und beim Abruf verworfene Zeilen. Ältere Dateien haben die Zählung nicht.
+function rowsNote(d, lang) {
+  const x = d.discarded, n = v => nf(v, lang);
+  if (lang === 'de') return `Zeilen in der Datendatei: ${n(C.fileRows(d).length)}. ${x ? `Beim Abruf verworfen: ${n(x.empty)} ohne Viertel und ohne Kategorie, ${n(x.outside)} außerhalb der Suchfläche, ${n(x.broken)} fehlerhaft.` : 'Wie viele Zeilen beim Abruf verworfen wurden, ist für diesen Stand nicht festgehalten.'}`;
+  return `Rows in the data file: ${n(C.fileRows(d).length)}. ${x ? `Discarded on retrieval: ${n(x.empty)} without a neighborhood or category, ${n(x.outside)} outside the search area, ${n(x.broken)} malformed.` : 'The number of rows discarded on retrieval was not recorded for this data.'}`;
+}
 // Steckbrief: nur Zahlen und Rangplätze aus rankCity
 function steckbrief(name, r, lang) {
   const L = L10N[lang], list = catList(r, lang), top = k => r.top[k][0];
@@ -272,7 +278,8 @@ ${faqHtml(faq, 'de')}
 ${weightsTable('de')}
 <p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>.</p></section>
 <section id="daten"><h2>Datenquelle und Grenzen</h2>
-<p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p></section>
+<p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p>
+<p>${rowsNote(d, 'de')}</p></section>
 ${nbHtml(key, ctx, 'de')}
 <nav id="staedte" aria-label="Weitere Städte"><h2>Weitere Städte</h2>
 <p><a href="/staedte">Alle Städte im Überblick</a></p>
@@ -381,7 +388,8 @@ ${faqHtml(faq, 'en')}
 ${weightsTable('en')}
 <p>The same calculation powers the <a href="/en/app?c=${encodeURIComponent(name)}">neighborhood finder</a>, with a group and your own wishes. To weigh several cities side by side: <a href="/en/compare">compare cities</a>.</p></section>
 <section id="daten"><h2>Data source and limits</h2>
-<p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p></section>
+<p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p>
+<p>${rowsNote(d, 'en')}</p></section>
 ${nbHtml(key, ctx, 'en')}
 <nav id="staedte" aria-label="More cities"><h2>More cities</h2>
 <p><a href="/en/cities">All cities at a glance</a></p>

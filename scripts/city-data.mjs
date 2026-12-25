@@ -92,7 +92,9 @@ export function applyAreasExtra(fields, rows, extras, center) {
   return { rows: out, stats };
 }
 
-// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced? }
+// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced?, broken?, discarded? }
+// discarded: { broken, outside, empty } = beim Abruf verworfene Zeilen. broken (Zeilen mit falscher Spaltenzahl) gibt nur ein neuer Abruf an;
+// ohne broken (--reprocess) bleibt der gespeicherte Stand, denn aus bereinigten Zeilen lässt er sich nicht neu zählen
 // reduced: ['unnamedGarden'] lässt unbenannte Gärten weg (meist private Gärten, bis zu 60 % der Zeilen; spart Platz im Brotli-Budget)
 export function buildCity(meta, fields, rows) {
   const bbox = meta.bbox.map(x => round(x, BBOX_DIGITS));
@@ -105,12 +107,14 @@ export function buildCity(meta, fields, rows) {
   }
   const { rows: clean, stats } = normalizeRows(fields, src, bbox);
   Object.assign(stats, { extra: ex.stats });
+  const discarded = meta.broken != null ? { broken: meta.broken, outside: stats.outside, empty: stats.empty } : meta.discarded;
   const d = {
     v: VERSION, t: meta.t, city: meta.city,
     center: meta.center ? meta.center.map(x => round(x, COORD_DIGITS)) : null,
     bbox, fields: [...fields], license: LICENSE, attribution: ATTRIBUTION,
     source: meta.source || null, ms: meta.ms ?? null, queryHash: meta.queryHash || null,
     ...(reduced ? { reduced } : {}),
+    ...(discarded ? { discarded } : {}),
     rows: clean,
   };
   return { data: d, stats };
