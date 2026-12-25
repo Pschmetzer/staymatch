@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Plugin: Notizvorlagen, „nur neue“, Grenzlage (R8-A20, A23, A24)
+- Auf der Unterkunftsseite hängen Vorlagen-Knöpfe eine Zeile an die Notiz an.
+- Neuer Filter „nur neue“ blendet schon angesehene Unterkünfte aus.
+- Liegt eine Unterkunft zwischen zwei Vierteln, stehen beide mit ihrem Wert da.
+
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
 - „Für wen?“ nennt jetzt auch Familien.
