@@ -602,10 +602,10 @@
 
   // R7: Preis im Buchungsbereich der Unterkunftsseite. Währung vorn oder hinten („$120 night“, „200 € pro Nacht“).
   // Nachtpreis = Betrag direkt vor dem Nacht-Wort (bei Rabatt steht der alte Preis davor), Gesamtpreis = Betrag am Gesamt-Wort.
-  const NIGHT_AFTER = /^\s*(?:\/\s*|pro\s+|per\s+|par\s+|por\s+|a\s+|ανά\s+|za\s+|na\s+)?(?:nacht|night|nuit|noche|noite|notte|noc|natt|nat|yö|gece|βράδυ|νύχτα)(?![\p{L}])/iu;
-  const TOTAL_WORDS = /(?:insgesamt|gesamt\w*|total|totaal|totalt|totale|łącznie|razem|celkem|i alt)/.source;
+  const NIGHT_AFTER = /^\s*(?:\/\s*|pro\s+|per\s+|par\s+|por\s+|a\s+|ανά\s+|za\s+|na\s+)?(?:nacht|night|nuit|noche|noite|notte|noc|natt|nat|yö|gecelik|gece|βράδυ|νύχτα)(?![\p{L}])/iu;
+  const TOTAL_WORDS = /(?:insgesamt|gesamt\w*|total|totaal|totalt|totale|łącznie|razem|celkem|i alt|yhteensä|összesen|toplam|σύνολο|συνολικ\p{L}*)/.source;
   const TOTAL_AFTER = new RegExp(`^\\s*${TOTAL_WORDS}(?![\\p{L}])`, 'iu');
-  const TOTAL_BEFORE = new RegExp(`${TOTAL_WORDS}[^\\d\\n]{0,24}$`, 'i');
+  const TOTAL_BEFORE = new RegExp(`${TOTAL_WORDS}[^\\d\\n]{0,24}$`, 'iu');
   function bookPrice(text) {
     const t = String(text || '');
     const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3]), i: m.index, e: m.index + m[0].length }));
@@ -650,7 +650,7 @@
     kitchen: /küche|kitchen|cuisine|cocina|cucina/i,
     ac: /klimaanlage|air conditioning|climatisation|aire acondicionado|aria condizionata/i, // „AC“/„A/C“ nur großgeschrieben, siehe AC_CASE
     parking: /parkplatz|parking|stellplatz|garage|aparcamiento|parcheggio/i,
-    pool: /\bpool\b(?!\s*(?:table|tisch|billard))|schwimmbad|piscine|piscina|swimming/i, // R7: nicht „Pool table“
+    pool: /(?<!billi?ards?[ \t-])\bpool\b(?!\s*(?:table|tisch)|[ \t-]*billi?ard)|schwimmbad|piscine|piscina|swimming/i, // R7: nicht „Pool table“
     washer: /waschmaschine|(?<!dish)washer|washing machine|lave-linge|lavadora|lavatrice/i,
     dishwasher: /geschirrspüler|spülmaschine|dishwasher|lave-vaisselle|lavavajillas|lavastoviglie|vaatwasser/i, // R7: eigenes Merkmal
     heating: /heizung|heating|chauffage|calefacción|riscaldamento/i,
@@ -714,12 +714,15 @@
   }
 
   // Nr. 187 Gastgeber-Infos
+  const SUPER_WORD = '(?:superhost(?:in|em)?|superhôte(?:sse)?|superanfitri(?:ón|ona|ão|ã))';
+  const SUPER_BADGE = new RegExp(`^[^\\p{L}]*${SUPER_WORD}[^\\p{L}]*$`, 'iu');
+  const SUPER_IS = new RegExp(`(?<!\\p{L})(?:ist|is|est|es|è|é|jest)\\s+(?:(?:ein|eine|a|an|un|una|um|uma|een)\\s+)?${SUPER_WORD}(?!\\p{L})`, 'iu');
   function hostInfo(text) {
     const t = String(text || '');
     const g = re => { const m = t.match(re); return m ? m[1] : null; };
     return {
-      // R7: nicht aus Fragen wie „Was ist ein Superhost?“
-      superhost: t.split(/(?<=[.!?\n])/).some(s => /superhost|superanfitri|superhôte/i.test(s) && !/\?\s*$/.test(s)),
+      // R7: nur das Abzeichen (eigene Zeile oder „·“-Teil) oder „ist Superhost“, nicht „Superhost werden“ oder Erklärtexte
+      superhost: t.split(/(?<=[.!?\n·•|])/).some(s => !/\?\s*$/.test(s) && (SUPER_BADGE.test(s) || SUPER_IS.test(s))),
       since: g(/(?:gastgeber(?:in)? seit|hosting since|hôte depuis|anfitrión desde)\s+(?:[A-Za-zäöü]+\s+)?(\d{4})/i),
       years: (g(/(\d+)\s*(?:jahre?|years?|ans|años)\s*(?:als )?(?:gastgeber|hosting|d'hébergement|anfitrión)/i) || null),
       responseRate: g(/(?:antwortrate|response rate|taux de réponse|tasa de respuesta)[:\s]*(\d{1,3})\s*%/i),
