@@ -46,6 +46,7 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 .wishes legend { font-size:0.8125rem; color:var(--muted); padding:0; margin-bottom:4px; }
 .wishes label { display:flex; gap:8px; align-items:flex-start; margin:0; font-size:0.875rem; color:var(--text); cursor:pointer; }
 .wishes input { width:auto; margin-top:4px; }
+#suiteHint { margin:0; }
 .wishes small, .wishes .sep { color:var(--muted); font-size:0.75rem; }
 .hint { font-size:0.8125rem; color:var(--dim); margin-top:10px; } .hint a { color:var(--muted); }
 #status { color:var(--muted); margin:6px 0 12px; }
@@ -198,7 +199,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
 .dcard b { display:block; font-weight:600; font-size:0.9375rem; margin-top:8px; color:var(--text); }
 .dcard span.s { display:block; font-size:0.8125rem; color:var(--muted); }
 /* Zusatzfunktionen (app-extra.js) */
-.xbox { margin:10px 0; } .xbox ul { margin:6px 0; padding-left:20px; } .xbox li { margin:3px 0; }
+.xbox { margin:10px 0; } .xbox h2 { font-size:1.17em; } .xbox ul { margin:6px 0; padding-left:20px; } .xbox li { margin:3px 0; }
 .xtools { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:8px; }
 .xtools select, .xform input[type=text], .xform select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card, transparent); color:inherit; max-width:100%; }
 .xform { display:flex; flex-wrap:wrap; gap:6px; align-items:center; } .xform input[type=text] { flex:1 1 200px; min-width:0; }

@@ -125,6 +125,7 @@
     'Bitte eine Stadt eingeben. „{name}“ ist ein ganzes Land oder eine Region.': 'Please enter a city. “{name}” is a whole country or region.',
     'Bitte eine Stadt eingeben. „{name}“ ist eine Straße oder ein einzelner Ort.': 'Please enter a city. “{name}” is a street or a single place.',
     'Die Ortssuche antwortet nicht – bitte gleich nochmal versuchen.': 'The place search is not responding. Please try again in a moment.',
+    'Hotel-Suiten zählen auf Airbnb als Zimmer. Mit „Ganze Unterkunft“ fallen sie heraus.': 'Airbnb counts hotel suites as rooms. “Entire place” filters them out.',
     'Gilt ab der nächsten Suche.': 'Applies from the next search.',
     'Suche Ankerpunkt …': 'Looking up anchor point …',
     'Ankerpunkt: {name}': 'Anchor point: {name}',

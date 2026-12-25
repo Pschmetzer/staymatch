@@ -144,7 +144,7 @@
   // Zeilen mit falscher Spaltenzahl (z. B. „|“ im Namen) werden verworfen und gezählt.
   function parseOverpassCsv(text) {
     const rows = []; let dropped = 0;
-    for (const line of String(text).split('\n').slice(1)) {
+    for (const line of String(text).split(/\r?\n/).slice(1)) {
       if (!line) continue;
       const v = line.split('|');
       if (v.length !== FIELDS.length) { dropped++; continue; }

@@ -176,6 +176,11 @@
   // R7 E: ownBed = jede Person will ein eigenes Bett (Freundesgruppen): dann zählt die Bettenzahl, Doppelbett = 1
   function bedScore(l, people, ownBed) {
     if (!people) return null;
+    // R6-94: die Höchstzahl an Gästen ist die Obergrenze; reichen die Gäste und sind die Betten unbekannt, passt es
+    if (l.maxGuests != null && l.maxGuests < people) return 0.25;
+    return byBeds(l, people, ownBed) ?? (l.maxGuests >= people && !(ownBed && people >= 2) ? 1 : null);
+  }
+  function byBeds(l, people, ownBed) {
     if (ownBed && people >= 2) {
       // R8: Schlafsofa zählt überall halb (wie realSleeps)
       const n = l.bedKinds ? Object.entries(l.bedKinds).reduce((s, [k, v]) => s + (k === 'bunk' ? 2 : k === 'sofa' ? 0.5 : 1) * v, 0) : l.beds;
@@ -224,23 +229,69 @@
     return { people: adults || trip || null, source: adults ? 'airbnb' : trip ? 'trip' : null, mismatch: null };
   }
 
+  // Art einer Unterkunft fürs Geschmacksprofil: 'room' | 'villa' | 'loft' | 'whole' | null (unbekannt).
+  // Erst die Art, freier Titel nur ohne Art.
+  function kindGroup(l) {
+    const k = String(l.kind || l.title || '');
+    if (PRIVATE_ROOM.test(k) || SHARED_ROOM.test(k) || ROOM_ONLY.test(k)) return 'room';
+    if (/\bvilla\b/i.test(k)) return 'villa';
+    if (/\bloft\b/i.test(k)) return 'loft';
+    return WHOLE_PLACE.test(k) ? 'whole' : null;
+  }
+  const curOf = i => normCur(i.currency) || '€'; // R7: „EUR“ = „€“
+  const priceByCurrency = items => {
+    const out = {};
+    for (const cur of new Set(items.map(curOf))) {
+      const m = median(items.filter(i => curOf(i) === cur).map(i => i.pricePerNight).filter(Boolean));
+      if (m) out[cur] = m;
+    }
+    return out;
+  };
+
+  // R6-119: Abzüge aus 👎. Was auch bei 👍 vorkommt, zählt nicht als Abneigung.
+  function dislikeProfile(items, liked) {
+    const bad = (items || []).filter(i => i.vote === -1);
+    if (!bad.length) return {};
+    const goodPlaces = new Set(liked.map(i => norm(i.locality || ''))), goodKinds = new Set(liked.map(kindGroup));
+    return {
+      dislikedLocalities: [...new Set(bad.map(i => i.locality).filter(x => x && !goodPlaces.has(norm(x))))],
+      dislikedPricePerNightByCurrency: priceByCurrency(bad),
+      dislikedKinds: [...new Set(bad.map(kindGroup).filter(k => k && !goodKinds.has(k)))],
+    };
+  }
+
+  // R6-120: Arten der 👍-Unterkünfte und Anteil mit Luxus (aus Art, Titel, Plaketten)
+  function kindProfile(liked) {
+    const kinds = {};
+    for (const i of liked) { const k = kindGroup(i); if (k) kinds[k] = (kinds[k] || 0) + 1; }
+    return { kinds, luxShare: liked.filter(i => luxuryCalc(i).state === true).length / liked.length };
+  }
+  // Zimmer gegen ganze Unterkunft (±0,1), dazu +0,1 für gemochte Villen/Lofts und für Luxus
+  function kindScore(l, taste) {
+    let s = 0;
+    const g = kindGroup(l), known = Object.values(taste.kinds || {}).reduce((a, b) => a + b, 0);
+    if (g && known) {
+      const rooms = taste.kinds.room || 0, same = (g === 'room' ? rooms : known - rooms) / known;
+      if (same >= 0.6) s += 0.1; else if (!same) s -= 0.1;
+      if ((g === 'villa' || g === 'loft') && (taste.kinds[g] || 0) / known >= 0.3) s += 0.1;
+    }
+    if (taste.luxShare >= 0.5 && luxuryCalc(l).state === true) s += 0.1;
+    return s;
+  }
+
   // Geschmacksprofil aus bewerteten Unterkünften. Median statt Minimum (ein 👍 bei 4,2 senkt sonst alles).
   // items: [{ vote, rating, locality, pricePerNight, currency }]. Profil je Währung.
   function buildTaste(items) {
     const liked = (items || []).filter(i => i.vote === 1);
     if (!liked.length) return null;
-    const byCurrency = {};
-    const ck = i => normCur(i.currency) || '€'; // R7: „EUR“ = „€“
-    for (const cur of new Set(liked.map(ck))) {
-      const m = median(liked.filter(i => ck(i) === cur).map(i => i.pricePerNight).filter(Boolean));
-      if (m) byCurrency[cur] = m;
-    }
     const mr = median(liked.map(i => i.rating).filter(Boolean));
     return {
       likedCount: liked.length,
-      avgPricePerNightByCurrency: byCurrency, // R7: nur noch je Währung (das alte Feld nahm irgendeine)
+      avgPricePerNightByCurrency: priceByCurrency(liked), // R7: nur noch je Währung (das alte Feld nahm irgendeine)
       minRating: mr != null ? mr - 0.05 : null,
       localities: [...new Set(liked.map(i => i.locality).filter(Boolean))],
+      ...kindProfile(liked),
+      ...dislikeProfile(items, liked),
     };
   }
 
@@ -254,6 +305,13 @@
     if (ref && ppn) { const r = ppn / ref; s += r < 1.25 && r > 0.6 ? 0.2 : -0.1; }
     if (taste.localities?.length && l.locality && taste.localities.some(x => norm(x) === norm(l.locality))) s += 0.2;
     if (taste.minRating && l.rating && l.rating >= taste.minRating) s += 0.1;
+    s += kindScore(l, taste);
+    // R6-119: 👎-Viertel, -Preisband (±15 %, nicht auch das gemochte) und -Art
+    if (l.locality && taste.dislikedLocalities?.some(x => norm(x) === norm(l.locality))) s -= 0.2;
+    const badRef = taste.dislikedPricePerNightByCurrency?.[cur];
+    const near = v => v && ppn && Math.abs(ppn / v - 1) <= 0.15;
+    if (near(badRef) && !near(ref)) s -= 0.1;
+    if (taste.dislikedKinds?.includes(kindGroup(l))) s -= 0.1;
     return Math.max(0, Math.min(1, s));
   }
 
@@ -367,7 +425,8 @@
   const AM_IN_TITLE = { sauna: /sauna/i, whirlpool: /whirlpool|jacuzzi/i, seaview: /meerblick|sea view|ocean view/i, concierge: /concierge/i };
   function luxuryCalc(l, ctx) {
     const txt = `${l.kind || ''} ${l.title || ''}`;
-    if (PRIVATE_ROOM.test(txt) || SHARED_ROOM.test(txt)) return { state: false, words: [], level: 0 };
+    const room = String(l.kind || l.title || ''); // R6-118: freier Titel nur ohne Art („Hostel-Feeling“ macht keine Wohnung zum Schlafsaal)
+    if (PRIVATE_ROOM.test(room) || SHARED_ROOM.test(room)) return { state: false, words: [], level: 0 };
     const soft = hits(LUX_SOFT, txt), strong = hits(LUX_STRONG, txt), weak = hits(LUX_WEAK, txt).filter(w => !strong.some(x => x.toLowerCase().includes(w.toLowerCase()))); // „private pool“ nicht noch als „pool“ zählen
     const badge = (l.badges || []).some(b => /luxe|luxury|luxus/i.test(b));
     // R6-7: „Plus“ zählt wie ein starkes Wort, „Seltener Fund“ sagt nur etwas über die Nachfrage (wie ein Werbewort)
@@ -508,6 +567,7 @@
     const netUnsure = !noBudget && l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
     if (netUnsure) parts.price = null;
     const weights = weightsFor(people, ctx.wishes);
+    if (parts.taste != null) weights.taste *= Math.min(1, ctx.taste.likedCount / 5); // R6-121: ein 👍 ist noch kein Geschmack
     // R7 E: Stabilitätsprüfung rechnet mit leicht geänderten Gewichten
     // und mit den Reglern aus dem Panel (ctx.weightTweak, je Teil 0,25 bis 3)
     for (const [k, f] of Object.entries(cleanTweak(ctx.weightTweak))) if (weights[k] != null) weights[k] *= f;
@@ -594,12 +654,15 @@
 
     // Betten
     if (parts.beds != null) {
-      const cap = l.sleeps != null ? t('rank.beds.sleeps', { n: l.sleeps }) : t('rank.beds.beds', { n: l.beds });
+      // R6-94: begrenzt die Gästezahl (oder ist sie alles, was wir wissen), nennt die Begründung sie
+      const byGuests = l.maxGuests != null && (l.maxGuests < people || (l.sleeps == null && l.beds == null));
+      const cap = byGuests ? t('rank.beds.guests', { n: l.maxGuests }) : l.sleeps != null ? t('rank.beds.sleeps', { n: l.sleeps }) : t('rank.beds.beds', { n: l.beds });
       (parts.beds >= 1 ? why : warn).push(t('rank.beds.line', { cap, br: l.bedrooms != null ? t('rank.beds.bedrooms', { n: l.bedrooms }) : '', people }));
-      if (parts.beds < 1) short.warn.push(t('rank.beds.short', { n: l.sleeps ?? l.beds, people }));
+      if (parts.beds < 1) short.warn.push(byGuests ? cap : t('rank.beds.short', { n: l.sleeps ?? l.beds, people }));
       if (parts.beds <= 0.25) unsuitableReasons.push(t('rank.beds.unsuitable', { people }));
-    } else if (!solo && people && l.bedrooms != null && l.bedrooms * 3 < people) {
-      warn.push(t('rank.beds.bedroomsOnly', { n: l.bedrooms, people }));
+    } else if (!solo && people && l.bedrooms != null && l.bedrooms * 3 < people && (l.bedrooms > 0 || people > 2)) {
+      // R6-95: ein Studio (0 Schlafzimmer) ist für ein Paar normal, erst ab 3 Personen ein Hinweis
+      warn.push(l.bedrooms ? t('rank.beds.bedroomsOnly', { n: l.bedrooms, people }) : t('rank.beds.studio', { people }));
     }
 
     // Bäder, Unterkunftsart, gewerblicher Gastgeber (Nr. 573–575). Kleine Abzüge, keine Teile der Gewichtung.
