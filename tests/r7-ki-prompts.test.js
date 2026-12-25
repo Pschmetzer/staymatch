@@ -68,3 +68,18 @@ test('R7-695 wordHits: ganze Wörter, Verneinung zählt nicht', () => {
   const H = globalThis.StayMatchHints;
   assert.deepEqual(H.wordHits(['Bohren', 'Lärm', 'a+b'], ['Ständiges Bohren.', 'Kein Lärm, Lärmschutz gut']), ['Bohren']);
 });
+
+test('R7-696 Regel in scoreListing: KI-Hinweise sind mit 🤖 markiert und ändern Punkte nur nach Zustimmung', () => {
+  require('../extension/rank.js');
+  const R = globalThis.StayMatchRank;
+  const l = { id: '1', rating: 4.9, reviewCount: 100, beds: 4 };
+  const known = new Map([['1', { aiWords: ['Bohren', 'Lärm', 'Sirene', 'entfernt'] }]]);
+  const base = R.scoreListing(l, { people: 2 });
+  const off = R.scoreListing(l, { people: 2, known, aiWords: ['Bohren', 'Lärm', 'Sirene'] });
+  assert.equal(off.score, base.score);
+  assert.ok(off.info.some(x => /^🤖 .*Bohren, Lärm, Sirene/.test(x)));
+  const on = R.scoreListing(l, { people: 2, known, aiWords: ['Bohren', 'Lärm', 'Sirene'], aiPoints: true });
+  assert.equal(on.score, base.score - 6, 'höchstens 6');
+  assert.ok(on.warn.some(x => /^🤖 .*−6/.test(x)));
+  assert.equal(R.scoreListing(l, { people: 2, known, aiWords: [], aiPoints: true }).score, base.score, 'entfernte Wörter zählen nicht');
+});

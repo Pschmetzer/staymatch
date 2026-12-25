@@ -106,3 +106,18 @@ test('R7-695: übernommenes Warnwort landet in der lokalen Liste und warnt; Bewe
   assert.deepEqual(chrome.data['l:111'].aiWords, ['Bohren']);
   assert.ok(!JSON.stringify(chrome.data).includes('Jeden Morgen'));
 });
+
+test('R7-696: Schalter in den Optionen ist aus, speichert aiPoints; Warnwörter lassen sich entfernen', { skip }, async () => {
+  const chrome = D.chromeMock({ myWarnWords: ['Bohren'] });
+  const html = require('node:fs').readFileSync(require('node:path').join(D.EXT, 'options.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
+  const dom = new D.JSDOM(html, { runScripts: 'outside-only', url: 'chrome-extension://x/options.html' });
+  const w = dom.window; w.chrome = chrome; D.track(w);
+  for (const f of ['core.js', 'reminders.js', 'retention.js', 'import.js', 'options.js']) w.eval(D.src(f));
+  const doc = w.document, box = doc.getElementById('aiPoints');
+  await D.until(() => /Bohren/.test(doc.getElementById('warnWords').textContent));
+  assert.equal(box.checked, false);
+  box.checked = true; box.onchange({ target: box });
+  await D.until(() => chrome.data.settings?.aiPoints === true);
+  doc.querySelector('#warnWords button').click();
+  await D.until(() => chrome.data.myWarnWords.length === 0);
+});
