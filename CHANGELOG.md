@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Geändert (R6-11 bis R6-20)
+- Plugin-Panel: Fotos direkt auf der Karte durchblättern (Pfeile, Punkte, Wischen, Pfeiltasten; höchstens 6).
+- Plugin: Bei „nur Luxus“ lassen sich Unterkünfte ohne Befund zuschalten; „Nicht als Luxus erkennbar“ und ein Hinweis, wenn der Wunsch nichts erkennt.
+- Plugin: Hotel, Boutique-Hotel und Aparthotel auf der Karte; Sterne im Titel auch als Wort, „5*“ oder ⭐ (4 Sterne zählen nur schwach).
+
 ### Geändert (R6-203 bis R6-212)
 - Viertel-Finder: Ab 10 Personen zählt für die Fairness das Mittel der zwei unzufriedensten; „Ohne X wäre“ lässt auch das Veto von X weg; Typ-Auszeichnungen nur für Personen, die den Typ noch haben.
 - Viertel-Finder und Stadtseiten: ÖPNV zählt nach dem Weg zur nächsten Station (voll bis 300 m, null ab 1200 m) statt nach der Anzahl.
