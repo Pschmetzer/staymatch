@@ -32,7 +32,7 @@ Legende:
 20. **A20** Notizvorlagen. Datei:Zeile —. [x] Vorlagen-Knöpfe unter der Notiz auf der Unterkunftsseite (`content-listing.js`, Test `ext-i1-notizvorlagen`). [dc-task:2797513354]
 21. **A21** Wunschliste-Herz lesen und `/wishlists/<id>` unterstützen. Datei:Zeile —. [x] schon auf main (`heartOf` in `parse.js`, `/wishlists/<id>` in `content-common.js`, Test `ext-g8-export-wunschliste`). [dc-task:1019435525]
 22. **A22** Top-3-Karten auf der Airbnb-Seite hervorheben und per Klick dorthin scrollen. Datei:Zeile —. [x] schon auf main (Rahmen um die Top-Karten, 📍-Knopf mit `showOnPage` in `content-search.js`, Test `ext-f5-panel`). [dc-task:3731224529]
-23. **A23** „Schon angesehen“-Marker und Filter. Datei:Zeile —. offen.
+23. **A23** „Schon angesehen“-Marker und Filter. Datei:Zeile —. [x] Marker 👁 war schon auf main; Filter „nur neue“ ergänzt (`content-search.js`, Test `ext-i2-nur-neue`). [dc-task:3617479861]
 24. **A24** Bei Grenzlage „zwischen Gràcia (82) und Eixample (64)“ anzeigen. Datei:Zeile —. in Arbeit (PR folgt)
 25. **A25** „Platz 4 von 38“ auf der Unterkunftsseite. Datei:Zeile —. offen.
 26. **A26** Hinweis „aus 6 von 212 Bewertungen“. Datei:Zeile —. in Arbeit (PR folgt)
