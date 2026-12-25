@@ -52,7 +52,7 @@ Legende:
 8. **B8** Offline-App per Service Worker mit den 10 Datendateien und `manifest.webmanifest`. Datei:Zeile —. offen.
 9. **B9** Stadt-Steckbrief als erzählender Absatz aus den Zahlen. Datei:Zeile —. [x] schon auf main (`cityStory` in `web/scoring.js`, Absatz in der App; `steckbrief` in `scripts/build-city-pages.mjs` auf den Stadtseiten). [dc-task:2321672709]
 10. **B10** Daten-Transparenz je Stadt: Quelle, Abrufdatum, verworfene Zeilen. Datei:Zeile —. Status: PR (Quelle und Abrufdatum standen schon auf den Stadtseiten; neu: Zeilenzahl und beim Abruf verworfene Zeilen. Für die vorhandenen Dateien ist die Zahl nicht festgehalten, sie erscheint ab dem nächsten Abruf). [dc-task:0576295437]
-11. **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. offen.
+11. **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. [x] schon auf main (`osmEditUrl` in `web/scoring.js`, Link „Fehlt ein Viertel? Im OSM-Editor ergänzen“ je Viertel in `web/app-extra.js`). [dc-task:0706191413]
 12. **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. offen.
 13. **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. offen.
 14. **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. offen.
