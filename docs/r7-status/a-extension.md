@@ -90,7 +90,7 @@ Summe: 117 umgesetzt, 6 übersprungen, 12 braucht Entscheidung.
 - 🟠 Zweiter Tab der Web-App wird nicht übernommen (S) → umgesetzt (8ab7c41)
 - 🟠 Nur die ersten 60 Viertel (S) → umgesetzt (8ab7c41)
 - 🟢 `num` akzeptiert `true` (S) → umgesetzt (5bb533e)
-- 🟢 Wünsche und Typen ungeprüft (S) → übersprungen: bridge.js läuft auf der Web-App ohne rank.js/core.js (WISHES/PRESETS nicht da); content-search filtert Wünsche schon. Ginge nur mit core.js im Bridge-Content-Script (Manifest)
+- 🟢 Wünsche und Typen ungeprüft (S) → umgesetzt (Listen in bridge.js, per Test gleich mit PRESETS und WISHES)
 - 🔴 „gesamt“ auch bei Nachtpreisen (S) → umgesetzt (98343f3)
 - 🟠 Geschmack mittelt über Währungen (S) → umgesetzt (8ab7c41)
 - 🟠 Unterkunft ohne gemerkte Daten öffnen (S) → umgesetzt (8ab7c41)
