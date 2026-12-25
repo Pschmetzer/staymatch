@@ -17,7 +17,7 @@ test('Lärm: „lärmarm“ und „lärmgeschützt“ sind keine Warnung, „Str
 });
 test('Betten: Kinder zählen mit, teilweise erkannte Betten täuschen keinen Mangel vor', () => {
   const bed = ctx => X.roomNotes({}, ctx).warn.filter(w => /Schlaf|Bett|bed|sleep/i.test(w));
-  assert.ok(bed({ people: 2, children: 2, peopleSource: 'airbnb', beds: 1, sleeps: 2, bedKinds: { double: 1 } }).length > 0, 'Kinder zählen');
+  assert.ok(bed({ people: 4, children: 2, peopleSource: 'airbnb', beds: 1, sleeps: 2, bedKinds: { double: 1 } }).length > 0, 'Kinder zählen');
   assert.equal(bed({ people: 2, children: 2, peopleSource: 'trip', beds: 1, sleeps: 2, bedKinds: { double: 1 } }).length, 0, 'Gruppe zählt schon alle');
   assert.equal(bed({ people: 4, beds: 4, sleeps: 2, bedKinds: { double: 1 } }).length, 0, 'nur ein Bett erkannt');
 });

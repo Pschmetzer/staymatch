@@ -13,6 +13,14 @@
     "alarms",
     "notifications"
   ],
+  "commands": {
+    "like": { "description": "__MSG_cmdLike__" },
+    "dislike": { "description": "__MSG_cmdDislike__" },
+    "minimize": { "description": "__MSG_cmdMinimize__" },
+    "dock": { "description": "__MSG_cmdDock__" },
+    "compare": { "description": "__MSG_cmdCompare__" },
+    "copy": { "description": "__MSG_cmdCopy__" }
+  },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self'; connect-src 'none'"
   },
@@ -93,6 +101,7 @@
         "hints.js",
         "extras.js",
         "pool.js",
+        "reminders.js",
         "content-common.js",
         "content-search.js",
         "content-listing.js"
