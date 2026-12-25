@@ -3,10 +3,10 @@
 Aus der Code-Prüfung von `origin/main` (Stand 6c76f4b, 2026-11-14) abgeleitet. Die Funde stammen aus dem Prüfauftrag und sind hier je Abschnitt festgehalten. Abgeglichen gegen [IDEEN-runde7.md](IDEEN-runde7.md).
 
 Legende:
-- **[BUG]**: echter Fehler oder Datenschutz-/Sicherheitsproblem mit Wirkung auf Nutzer oder Ergebnisse.
-- **in Arbeit (PR folgt)**: Eine der parallelen Sessions bearbeitet den Punkt (Zuordnung nach Bereich, siehe Hinweis am Ende).
-- **offen**: noch niemand zugeordnet.
-- Datei:Zeile steht nur, wo der Prüfauftrag eine Angabe macht. Sonst ist es mit „—“ markiert.
+- **[BUG]**: echter Fehler oder Datenschutz-/Sicherheitsproblem mit Wirkung auf Nutzer oder Ergebnisse. [rejected: Zeile der Legende, keine Aufgabe] [dc-task:0536037057]
+- **in Arbeit (PR folgt)**: Eine der parallelen Sessions bearbeitet den Punkt (Zuordnung nach Bereich, siehe Hinweis am Ende). [rejected: Zeile der Legende, keine Aufgabe] [dc-task:0307941743]
+- **offen**: noch niemand zugeordnet. [rejected: Zeile der Legende, keine Aufgabe] [dc-task:1223193914]
+- Datei:Zeile steht nur, wo der Prüfauftrag eine Angabe macht. Sonst ist es mit „—“ markiert. [rejected: Zeile der Legende, keine Aufgabe] [dc-task:2110313872]
 
 ## A. Neue Features für Nutzer
 
