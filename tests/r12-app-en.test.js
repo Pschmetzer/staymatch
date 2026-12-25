@@ -125,7 +125,7 @@ test('app.js auf EN: Fehler und Statusmeldungen, Fehlerseite ohne Wiederholen, T
   assert.match(w.location.pathname, /^\/en\/app$/);
   // kaputter Link
   w.location.hash = '#t=kaputt'; await tick(20);
-  assert.equal($('status').textContent, 'The link is damaged or too old.');
+  assert.equal($('errMsg').textContent, 'The link is damaged or too old.');
   assert.equal(w.location.pathname, '/en/app');
 });
 
