@@ -185,7 +185,7 @@ Dateipfade: `ext/` = `extension/`.
 - R5-144 🟠 `README.md`: Befehle `node --test` statt `npm test`, jsdom-Hinweis fehlt. Hartkodierte Live-URL in mehr als 8 Dateien, zentrale Konstante mit Check.
 - R5-145 🟠 `SECURITY.md`: „privates Projekt“ bei öffentlichem MIT-Repo. Reaktionsziel und Offenlegungsfrist fehlen.
 - [x] R5-146 🟠 `web/data/NOTICE.md`: 3 Zeilen, „(falls vorhanden)“ überholt, ODbL Share-Alike fehlt. `THIRD_PARTY.md` für Inter (OFL), Leaflet (BSD-2), OSM-Kacheln und Nominatim-Regeln. README: „Daten ODbL, Code MIT“. [dc-task:1048666790] Erledigt: schon auf main (NOTICE mit Share-Alike, THIRD_PARTY.md, README „Code MIT, Kartendaten ODbL“).
-- R5-147 🟠 `LUMINA-PROMPTS.md`: offene „TODO Nutzer“-Prompts, `web/media/` leer, „Lumina“ ist nirgends erklärt. Umsetzen oder entfernen.
+- [x] R5-147 🟠 `LUMINA-PROMPTS.md`: offene „TODO Nutzer“-Prompts, `web/media/` leer, „Lumina“ ist nirgends erklärt. Umsetzen oder entfernen. [dc-task:3887209748] Erledigt: keine offenen Prompts, `web/media/` ist gefüllt; Lumina erklärt, veralteter Hero-Verweis in beiden READMEs ersetzt.
 - R5-148 🟠 `IDEEN.md` ist über 1000 Nummern lang und wird neu nummeriert. `check-domains.mjs` und die PR-Vorlage verweisen auf Nummern (z. B. 595). Besser Issues als Quelle oder eine kurze `ROADMAP.md` mit ~10 Punkten.
 - R5-149 🟠 `CONTRIBUTING.md`: Satz zum Vercel-Auto-Deploy für Außenstehende unverständlich. Glossar (Viertel, Typ, Direkt-Modus, Pool) und Datenflussskizze Web → `bridge.js` → `chrome.storage` → `rank.js`. Englische Fassung für internationale Beiträge.
 - R5-150 🟠 `README.md` und `README.de.md` ohne Abgleich der Abschnitte. `shared/i18n.js` ist ein leeres Gerüst, `t()` wird nirgends aufgerufen, wird aber in Web und Plugin mitkopiert.

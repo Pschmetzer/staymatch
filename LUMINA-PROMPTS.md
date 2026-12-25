@@ -1,5 +1,7 @@
 # Lumina: Bilder der Startseite
 
+„Lumina“ ist der Bildgenerator von BytePlus, mit dem die Fotos erzeugt wurden; diese Datei hält die Prompts fest, damit man Bilder nachmachen oder ersetzen kann.
+
 Alle Fotos auf der Startseite sind KI-generiert mit BytePlus Lumina (GPT Image 2.5 Sunburst, 16:9). Reine Stimmungsbilder, `alt=""`, selbst gehostet unter `web/media/`, je 1280 und 640 px breit als WebP und JPG, jede Datei unter 150 KB.
 
 Der frühere Hero-Platzhalter (`sm-lumina`, `media/lumina-hero.*`) ist entfernt: Ein Bild im Hero hätte die Knöpfe nach unten geschoben.

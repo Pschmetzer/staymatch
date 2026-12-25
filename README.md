@@ -31,7 +31,7 @@ Static, no backend and no API keys.
 ```bash
 npm run dev
 ```
-Then open http://localhost:8765 (landing page) or http://localhost:8765/app (neighbourhood finder). The server sets the same headers as `web/vercel.json`; a plain `python3 -m http.server 8765 -d web` also works but does not know short addresses such as `/app`. Legal pages: `impressum.html` (placeholder, `TODO Nutzer`) and `datenschutz.html`. Hero image or video: see [LUMINA-PROMPTS.md](LUMINA-PROMPTS.md).
+Then open http://localhost:8765 (landing page) or http://localhost:8765/app (neighbourhood finder). The server sets the same headers as `web/vercel.json`; a plain `python3 -m http.server 8765 -d web` also works but does not know short addresses such as `/app`. Legal pages: `impressum.html` (placeholder, `TODO Nutzer`) and `datenschutz.html`. Landing page photos (AI-generated) and their prompts: [LUMINA-PROMPTS.md](LUMINA-PROMPTS.md) (German).
 
 ## Chrome extension (`extension/`)
 Download as ZIP: https://staymatch.pro/staymatch-plugin.zip (built on deploy, locally with `./scripts/build-plugin-zip.sh`).
