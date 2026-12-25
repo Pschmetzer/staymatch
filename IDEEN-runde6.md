@@ -123,7 +123,7 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 119. **R6-119** **[Scoring] Lernen aus 👎** (rank.js:135-152) – `buildTaste` nutzt nur `vote===1`; 👎-Orte/-Preisbänder/-Arten als Abzug (z. B. −0,2 bei gleichem Viertel) – M
 120. **R6-120** **[Scoring] Geschmack kennt keine Unterkunftsart** (rank.js:135-165) – Gelikte Villen/Lofts erhöhen nur Preis/Note; `kinds` und Luxus-Anteil ins Profil, Wohnung vs. Zimmer – M
 121. **R6-121** **[Scoring] Geschmack nur mit 1 Like voll gewichtet** (rank.js:155-165) – `likedCount===1` zählt gleich wie 10; Gewicht skaliert mit `min(1, likedCount/5)` – S
-122. **R6-122** **[Scoring] Basispunkte 50, wenn nichts bekannt** (rank.js:278) – Liste mit fehlenden Daten kommt auf 50 und schlägt echte 45er; „Datenlage“ als eigene Spalte im Vergleich und Abwertung bei < 3 Teilen (siehe R5-105 nur als Anzeige) – S
+122. [x] **R6-122** **[Scoring] Basispunkte 50, wenn nichts bekannt** (rank.js:278) – Liste mit fehlenden Daten kommt auf 50 und schlägt echte 45er; „Datenlage“ als eigene Spalte im Vergleich und Abwertung bei < 3 Teilen (siehe R5-105 nur als Anzeige) – S – Abwertung bei < 3 Teilen: PR #157 (R5-105)
 123. **R6-123** **[Scoring] Doppelte Preiszeilen** (rank.js:306-327) – `why`/`warn` enthalten Preis, danach zeigt das Panel nochmal Preis (content-search.js:155); eine Quelle nutzen – S
 124. **R6-124** **[Scoring] `unsuitable` nach Teilmenge ohne Sichtbarkeit** (rank.js:361-362) – Der Grund steht nur in `badgeReason`; im Panel nicht als Chip („zu wenige Betten für 5“) – S
 125. **R6-125** **[Scoring] Konsistenz Filter „im Budget“** (content-search.js:14, rank.js:384) – Zwei Schwellen 0,75, Bedeutung „≤ 1,1 × Budget“ nicht erklärt; Text „bis 10 % drüber“ im Chip-Titel – S

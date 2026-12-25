@@ -235,6 +235,8 @@
   // bei 5 % bewegte er die Wertung höchstens ±2,5 Punkte (Nr. 547). Jetzt bis ca. ±5.
   const WEIGHTS = { area: 0.3, rating: 0.2, price: 0.2, wishes: 0.2, beds: 0.12, taste: 0.10 };
 
+  const NO_DATA_SCORE = 40;
+
   // Direkt-Modus: Wünsche an die Unterkunft, die sich schon auf der Suchseite prüfen lassen.
   // check liefert true (passt), false (passt nicht) oder null (unbekannt).
   // Labels als Getter: Sprache gilt erst zur Anzeigezeit (nicht beim Laden des Moduls)
@@ -450,7 +452,8 @@
     // fehlende Teile weglassen und Gewichte neu verteilen
     let s = 0, w = 0;
     for (const [k, v] of Object.entries(parts)) if (v != null) { s += v * weights[k]; w += weights[k]; }
-    const base = w ? (s / w) * 100 : 50;
+    // R6-122: ist gar nichts bekannt, darf das Inserat keine bekannten mittelmäßigen Werte schlagen
+    const base = w ? (s / w) * 100 : NO_DATA_SCORE;
     // Nr. 402: Anteile je Teil (Punkte summieren sich auf den Grundwert vor den Zu-/Abschlägen)
     const breakdown = Object.entries(parts).filter(([, v]) => v != null).map(([k, v]) => ({
       key: k, value: v, share: +(weights[k] / w).toFixed(3), points: +((v * weights[k] / w) * 100).toFixed(1),
@@ -636,6 +639,7 @@
     const fmt = (v, u = '') => v == null ? '–' : `${v}${u}`;
     const rows = [
       [t('rank.cmp.score'), l => `${l.rank.score}/100`],
+      [t('rank.cmp.coverage'), l => l.rank.coverage ? `${l.rank.coverage.have}/${l.rank.coverage.of}` : '–'],
       [t('rank.cmp.area'), l => l.rank.area ? `${l.rank.area.name} (${l.rank.area.total})` : (l.locality || '–')],
       [t('rank.cmp.total'), l => l.rank.stay == null ? '–' : `${l.rank.stayEstimated ? '≈ ' : ''}${money(l.rank.stay, l.currency)}`],
       [t('rank.cmp.night'), l => l.rank.ppn?.night == null ? '–' : money(l.rank.ppn.night, l.currency)],
