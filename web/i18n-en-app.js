@@ -113,6 +113,7 @@
     'Auswahl „{name}“ geladen.': 'Loaded “{name}”.',
     '„{name}“ ersetzt.': '“{name}” replaced.',
     '„{name}“ gespeichert.': '“{name}” saved.',
+    'Die älteste Auswahl „{name}“ wurde dafür entfernt (höchstens {n}).': 'The oldest selection “{name}” was removed to make room (at most {n}).',
     'Erst eine Auswahl laden, dann löschen.': 'Load a selection first, then delete it.',
     'Noch nichts gespeichert.': 'Nothing saved yet.',
     '„{name}“ wirklich löschen?': 'Really delete “{name}”?',

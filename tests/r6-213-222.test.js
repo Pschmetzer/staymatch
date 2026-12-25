@@ -49,3 +49,14 @@ test('R6-215: Personen aus Text lassen sich hinzufügen, „Du“ bleibt', { ski
   $('paste').value = 'Mia Chill'; $('pasteGo').click();
   assert.deepEqual(names(), ['Mia']);
 });
+
+test('R6-216: 20 Auswahlen bleiben, die 21. meldet, welche wegfällt', { skip }, async () => {
+  const sm_groups = Array.from({ length: 19 }, (_, i) => ({ name: 'G' + i, people: [{ name: 'A', type: 'chill' }] }));
+  const { w, $ } = await boot({ storage: { sm_groups } });
+  const save = name => { $('tplName').value = name; $('tplSave').click(); };
+  save('zwanzig');
+  assert.doesNotMatch($('tplMsg').textContent, /entfernt/);
+  save('einundzwanzig');
+  assert.match($('tplMsg').textContent, /„G0“ wurde dafür entfernt \(höchstens 20\)/);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_groups')).length, 20);
+});
