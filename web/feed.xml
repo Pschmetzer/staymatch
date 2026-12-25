@@ -14,7 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Plugin-Parser (R6-92 bis R6-101)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin-Preise (R7-41, R7-42)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Preisrahmen, Stern-Preis und Geschmacksprofil erfinden ohne gelesene Währung kein „€“ mehr.&lt;/li&gt;
+&lt;li&gt;Budget und Geschmacksprofil werden wie alle Preise gerundet und mit Tausenderpunkt gezeigt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin-Parser (R6-92 bis R6-101)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.&lt;/li&gt;
 &lt;li&gt;Karten-Selektoren mit Ersatz; die Fehlerdiagnose nennt, welche Felder gelesen wurden; die Unterkunftsseite nennt nicht lesbare Abschnitte.&lt;/li&gt;

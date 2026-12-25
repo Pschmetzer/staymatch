@@ -76,7 +76,7 @@ test('Teilen: Top 3 landen als Text in der Zwischenablage (mit Links)', { skip }
   const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
   [...box.querySelectorAll('button')].find(b => b.textContent.includes('kopieren')).click();
   await until(() => copied);
-  assert.match(copied, /^Unsere Top 3 \(StayMatch\)\n4 Personen · 4 Nächte · Budget 2400 €/);
+  assert.match(copied, /^Unsere Top 3 \(StayMatch\)\n4 Personen · 4 Nächte · Budget 2\.400 €/);
   assert.equal((copied.match(/https:\/\/www\.airbnb\.de\/rooms\/\d+\?/g) || []).length, 3);
   await until(() => /Kopiert/.test(txt(doc, 'sm-search')));
   assert.match(txt(doc, 'sm-search'), /Kopiert ✓/);

@@ -233,7 +233,7 @@ function render() {
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   $('profile').replaceChildren(h('span', {}, profile(items)));
   $('trip').replaceChildren(trip
-    ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget || '?', areas: trip.areas?.length || 0 })
+    ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget ? window.StayMatchRank.money(trip.budget, '€') : '? €', areas: trip.areas?.length || 0 })
     : startText());
   let rows, likedShown = [];
   if (tab === 'top') {
