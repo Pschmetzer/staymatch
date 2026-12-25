@@ -162,7 +162,7 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 158. **R6-158** **[Build] Veralteter Raumtimer** (content-common.js:171) – `setTimeout(handle(roomId), 2000)` wird bei schneller Navigation nicht gelöscht; Raum-Panel erscheint danach auf der Suchseite – S. Status: PR [dc-task:3493858601]
 159. **R6-159** **[Build] Zwei Läufe überschneiden sich** (content-search.js:39-85) – `handleSearch` ist asynchron, `lastSig` wird vor den `await`s gesetzt; ein langsamer älterer Lauf überschreibt `lastView` des neueren (Race) – Laufnummer prüfen – M. Status: PR [dc-task:3894274554]
 160. **R6-160** **[Build] Fehler lässt Signatur hängen** (content-search.js:45,50-60) – Wirft ein `await`, ist `lastSig` schon gesetzt, die Seite wird nie neu bewertet; im `catch` zurücksetzen – S. Status: PR [dc-task:2474671714]
-161. **R6-161** **[Build] Hintergrund-Tab rechnet weiter** (content-common.js:177-183) – Observer und 1-s-Intervall laufen auch im verdeckten Tab; bei `document.hidden` pausieren – S
+161. **R6-161** **[Build] Hintergrund-Tab rechnet weiter** (content-common.js:177-183) – Observer und 1-s-Intervall laufen auch im verdeckten Tab; bei `document.hidden` pausieren – S. Status: PR [dc-task:1427177516]
 162. **R6-162** **[Build] Reise-Wechsel setzt Panel zurück** (content-common.js:65) – Jeder `trip`-Write (auch unveränderte) ruft `reset()+route()`; vergleichen, dann erst neu aufbauen – S
 163. **R6-163** **[Popup] Geschmack mit Mittelwert** (popup.js:38) – Zeigt Durchschnitt, das Ranking nutzt Median (`buildTaste`, rank.js:135); Zahlen unterscheiden sich – gleiche Funktion verwenden – S
 164. **R6-164** **[Popup] Links ohne `rel`** (popup.js:44,54) – `target="_blank"` ohne `rel="noopener"` – S

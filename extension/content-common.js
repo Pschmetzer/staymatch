@@ -445,18 +445,28 @@
     SMC.route = route;
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten
     const hook = () => {
-    new MutationObserver(muts => {
+    const observer = new MutationObserver(muts => {
       // eigene Änderungen ignorieren
       const ours = n => n?.nodeType === 1 && !!n.closest('[data-staymatch]');
       if (!relevant() && location.href === lastUrl) return; // andere Airbnb-Seiten: nichts tun
       if (muts.every(m => ours(m.target) || (m.addedNodes.length && [...m.addedNodes].every(ours)))) return;
       clearTimeout(debounce); debounce = setTimeout(route, T.debounce ?? 700);
-    }).observe(document.body, { childList: true, subtree: true });
+    });
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
     // R7: mit Navigation API kein zusätzliches popstate (sonst lief route() bei Zurück doppelt)
-    if (window.navigation?.addEventListener) window.navigation.addEventListener('navigatesuccess', () => route());
-    else { setInterval(() => { if (location.href !== lastUrl) route(); }, 1000); window.addEventListener('popstate', () => route()); }
-    route();
+    const hasNav = !!window.navigation?.addEventListener;
+    if (hasNav) window.navigation.addEventListener('navigatesuccess', () => route());
+    else window.addEventListener('popstate', () => route());
+    // R6-161: im verdeckten Tab weder beobachten noch abfragen; beim Zurückkommen einmal nachholen
+    let poll = null;
+    const resume = () => {
+      observer.observe(document.body, { childList: true, subtree: true });
+      if (!hasNav) poll = setInterval(() => { if (location.href !== lastUrl) route(); }, 1000);
+    };
+    const pause = () => { observer.disconnect(); clearInterval(poll); clearTimeout(debounce); };
+    document.addEventListener('visibilitychange', () => { pause(); if (!document.hidden) { resume(); route(); } });
+    route(); // auch ein im Hintergrund geöffneter Tab wird einmal gelesen
+    if (!document.hidden) resume();
     };
     T.api = { route, handleSearch: () => SMC.search.handle(), handleRoom: id => SMC.room.handle(id), checkEmpty: () => SMC.search.checkEmpty(), onKey };
     ready.then(hook);

@@ -101,3 +101,31 @@ test('R6-160: scheitert ein Speicherzugriff, wird dieselbe Seite beim nächsten 
   await api.handleSearch();
   assert.match(panelText(doc), /Titel 111/);
 });
+
+function setHidden(w, hidden) {
+  Object.defineProperty(w.document, 'hidden', { get: () => hidden, configurable: true });
+  w.document.dispatchEvent(new w.Event('visibilitychange'));
+}
+
+test('R6-161: im verdeckten Tab ruhen Beobachter und Abfrage, beim Zurückkommen wird nachgeholt', { skip }, async () => {
+  const { w, doc } = makePage({ body: searchBody([card('111', 600)], false), test: { diagDelay: 60_000 } });
+  assert.ok(await until(() => /Titel 111/.test(panelText(doc))));
+  setHidden(w, true);
+  doc.body.innerHTML = searchBody([card('222', 450)], false);
+  w.history.pushState({}, '', '/s/Madrid/homes');
+  await sleep(1150); // länger als das Abfrage-Intervall
+  assert.doesNotMatch(panelText(doc), /Titel 222/);
+  setHidden(w, false);
+  assert.ok(await until(() => /Titel 222/.test(panelText(doc))));
+  // danach beobachtet er wieder
+  doc.body.innerHTML = searchBody([card('333', 500)], false);
+  assert.ok(await until(() => /Titel 333/.test(panelText(doc))));
+});
+
+test('R6-161: ein im Hintergrund geöffneter Tab wird einmal gelesen', { skip }, async () => {
+  const chrome = gatedChrome(), first = chrome.hold(); // Einstellungen laden, die Wertung wartet noch
+  const { w, doc } = makePage({ body: searchBody(), chrome, test: { diagDelay: 60_000 } });
+  setHidden(w, true);
+  first.release();
+  assert.ok(await until(() => /Titel 111/.test(panelText(doc))));
+});
