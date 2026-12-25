@@ -1,6 +1,6 @@
 // StayMatch – kleiner Service Worker: (1) Zahl am Toolbar-Symbol, (2) Erinnerung vor Ablauf der kostenlosen Stornierung (Opt-in).
 // Lokal, keine Anfragen. Benachrichtigungen nur mit der optionalen Berechtigung „notifications“, die du in den Optionen erteilst.
-importScripts('i18n.js', 'strings.js', 'badge.js', 'reminders.js', 'retention.js');
+importScripts('core.js', 'i18n.js', 'strings.js', 'rank.js', 'badge.js', 'reminders.js', 'retention.js');
 const I18n = self.StayMatchI18n;
 async function refresh() {
   try {
@@ -18,6 +18,18 @@ async function pruneHistory() {
     const all = await chrome.storage.local.get(null);
     const keys = self.StayMatchRetention.expiredKeys(all, all.settings?.retentionMonths);
     if (keys.length) await chrome.storage.local.remove(keys);
+  } catch {}
+}
+// R6-135: gespeicherte Bewertungstexte (bis 30 × 600 Zeichen je Unterkunft) durch die Dubletten-Zählung ersetzen
+async function slimReviews() {
+  try {
+    const all = await chrome.storage.local.get(null), out = {};
+    for (const [k, v] of Object.entries(all)) {
+      if (!k.startsWith('l:') || !v?.reviewTexts) continue;
+      const { reviewTexts, ...rest } = v;
+      out[k] = Array.isArray(reviewTexts) && reviewTexts.length ? { ...rest, reviewDup: self.StayMatchRank.reviewDupStats(reviewTexts) } : rest;
+    }
+    if (Object.keys(out).length) await chrome.storage.local.set(out);
   } catch {}
 }
 // Wecker abgleichen: nur für gebuchte Unterkünfte mit kostenloser Stornierung, nur wenn die Erinnerung eingeschaltet ist
@@ -86,5 +98,5 @@ chrome.storage.onChanged.addListener(ch => {
   if (ch.settings || Object.keys(ch).some(k => k.startsWith('l:'))) syncAlarms();
 });
 chrome.runtime.onStartup.addListener(() => { pruneHistory(); refresh(); syncAlarms(); });
-chrome.runtime.onInstalled.addListener(() => { pruneHistory(); refresh(); syncAlarms(); });
+chrome.runtime.onInstalled.addListener(() => { pruneHistory().then(slimReviews); refresh(); syncAlarms(); });
 pruneHistory(); refresh(); syncAlarms();
