@@ -2,7 +2,18 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
-## [Unveröffentlicht] - 2026-11-14
+## [Unveröffentlicht] - 2026-12-25
+
+### Startseite (R7-395, R7-397, R7-399)
+- Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
+- „Für wen?“ nennt jetzt auch Familien.
+- Neben dem GitHub-Link steht das Datum des letzten Commits.
+
+### Bewertungshinweise sprachunabhängig (R7-112)
+- Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.
+
+### Neues Erscheinungsbild (R7-299 bis R7-301)
+- Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.
 
 ### Plugin-Parser (R6-92 bis R6-101)
 - Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.

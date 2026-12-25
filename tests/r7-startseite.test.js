@@ -37,13 +37,15 @@ for (const file of Object.values(pages)) {
     for (const m of read(file).matchAll(/<img\b[^>]*>/g)) assert.ok(/\bwidth="\d+"/.test(m[0]) && /\bheight="\d+"/.test(m[0]), `${file}: ${m[0].slice(0, 90)}`);
   });
 
-  test(`${file}: helle Fotovarianten (media/*-hell-*) existieren für alle getauschten Bilder`, () => {
+  test(`${file}: helle Fotos stehen schon im HTML, beide Varianten existieren`, () => {
     const html = read(file);
-    // dieselbe Regel wie im Skript der Seite: laptop und gepaeck bekommen im Hellmodus -hell-
-    const rx = /media\/(laptop|gepaeck)-(\d+)\.(webp|jpg)/g;
-    const refs = new Set([...html.matchAll(rx)].map((m) => `media/${m[1]}-hell-${m[2]}.${m[3]}`));
-    assert.ok(refs.size >= 4, 'keine tauschbaren Fotos gefunden');
-    for (const r of refs) assert.ok(fs.existsSync(path.join(web, r)), `${file}: ${r} fehlt`);
+    // Standard ist Hell: das HTML lädt ohne Skript die -hell-Fotos, erst Dunkel tauscht auf die Originale
+    const refs = [...html.matchAll(/media\/(laptop|gepaeck)(-hell)?-(\d+)\.(webp|jpg)/g)];
+    assert.ok(refs.length >= 4, 'keine tauschbaren Fotos gefunden');
+    for (const [m, name, hell, w, ext] of refs) {
+      assert.ok(hell, `${file}: ${m} ist die dunkle Variante`);
+      for (const r of [m, `media/${name}-${w}.${ext}`]) assert.ok(fs.existsSync(path.join(web, r)), `${file}: ${r} fehlt`);
+    }
     assert.match(html, /\(laptop\|gepaeck\)-hell-/, 'Tausch-Regel im Skript geändert, Test anpassen');
   });
 
@@ -185,7 +187,8 @@ for (const file of Object.values(pages)) {
     form.elements.checkout.value = '2099-05-04';
     form.elements.adults.value = '3';
     form.dispatchEvent(new w.Event('input', { bubbles: true }));
-    for (const a of links) assert.equal(a.getAttribute('href'), '/app?c=Lissabon&i=2099-05-01&o=2099-05-04&n=3');
+    const app = d.documentElement.lang === 'en' ? '/en/app' : '/app'; // EN-Startseite bleibt auf der englischen App (R7-230)
+    for (const a of links) assert.equal(a.getAttribute('href'), app + '?c=Lissabon&i=2099-05-01&o=2099-05-04&n=3');
     assert.match(d.getElementById('qnights').textContent, /3/);
   });
 
@@ -217,4 +220,9 @@ test('Sprachhinweis: DE-Seite zeigt ihn nur für nicht-deutsche Browser', { skip
   assert.equal(load('index.html', { lang: 'en-US' }).document.querySelector('.langhint').hidden, false);
   assert.equal(load('index.html', { lang: 'de-DE' }).document.querySelector('.langhint').hidden, true);
   assert.equal(load('en.html', { lang: 'de-AT' }).document.querySelector('.langhint').hidden, false);
+});
+
+test('R7-230: englische Seiten verlinken die englische App, nicht die deutsche', () => {
+  for (const f of ['en.html', 'en/cities.html', 'en/compare.html']) assert.doesNotMatch(read(f), /href="\/app["?#]/, f);
+  assert.doesNotMatch(read('en.html'), /currently in German/);
 });

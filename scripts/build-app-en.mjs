@@ -116,6 +116,7 @@ export function buildEn(srcHtml, dict) {
     }
     if (n === 'link' && attr(tok, 'rel') === 'canonical') tok = setAttr(tok, 'href', BASE + '/en/app');
     if (n === 'meta' && attr(tok, 'property') === 'og:url') tok = setAttr(tok, 'content', BASE + '/en/app');
+    if (n === 'meta') tok = tok.replace('/og.jpg"', '/og-en.jpg"'); // Vorschaubild mit englischer Schrift
     if (n === 'html') tok = setAttr(tok, 'lang', 'en');
     return tok;
   }).join('');
