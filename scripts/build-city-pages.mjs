@@ -458,7 +458,10 @@ ${cards}
 // Sitemap mit lastmod der Stadtseiten (= Datenstand der Stadt)
 export function renderSitemap(cities) {
   const newest = cities.map(c => c.date).sort().pop(); // Übersichten ändern sich mit dem jüngsten Datenstand
-  const fixed = ['', 'en', 'staedte', 'en/cities'].map(p => `  <url><loc>${BASE}/${p}</loc>${p.endsWith('staedte') || p.endsWith('cities') ? `<lastmod>${newest}</lastmod>` : ''}</url>`);
+  // Startseite DE/EN: wie in ihren <link rel="alternate">, x-default ist die deutsche
+  const homeAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/"/>\n  `;
+  const fixed = ['', 'en'].map(p => `  <url><loc>${BASE}/${p}</loc>${homeAlt}</url>`);
+  for (const p of ['staedte', 'en/cities']) fixed.push(`  <url><loc>${BASE}/${p}</loc><lastmod>${newest}</lastmod></url>`);
   // Viertel-Finder DE/EN, gegenseitig per hreflang verbunden
   const appAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/app"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/app"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/app"/>\n  `;
   for (const p of ['app', 'en/app']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${appAlt}</url>`);
