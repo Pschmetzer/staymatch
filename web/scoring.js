@@ -158,7 +158,12 @@
       }));
     };
     const normOf = normalize('sums'), nearOf = normalize('nearSums');
-    for (const a of areas) { a.norm = normOf(a); a.nearNorm = nearOf(a); }
+    // ÖPNV-Wunsch nach Weg statt Dichte (R6-206): bis 300 m zur nächsten Station voll, ab 1200 m nichts. „stört mich“ (nearNorm) bleibt Dichte.
+    for (const a of areas) {
+      a.norm = normOf(a); a.nearNorm = nearOf(a);
+      const d = a.nearest.transit;
+      a.norm.transit = d === null ? 0 : Math.max(0, Math.min(1, (1200 - d) / 900));
+    }
     return areas;
   }
 

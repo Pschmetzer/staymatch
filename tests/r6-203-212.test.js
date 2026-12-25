@@ -36,3 +36,13 @@ test('R6-205: „Beste Wahl für {Typ}“ nur für Personen, die den Typ noch ha
   assert.doesNotMatch(texts([who('a', 'party', { type2: 'sights' }), who('b', 'chill')]), /Party/);
   assert.match(texts([who('a', SM.typePerson('quiet').type, SM.typePerson('quiet')), who('b', 'party')]), /Ruhig/);
 });
+
+test('R6-206: ÖPNV-Wert folgt der Entfernung zur nächsten Station, nicht der Anzahl', () => {
+  const at = m => ({ lat: 48 + m / 111195, lon: 2, cat: 'transit' });
+  const score = pois => SM.scoreAreas([{ name: 'x', lat: 48, lon: 2 }], pois)[0].norm.transit;
+  assert.equal(score([at(150)]), 1);
+  assert.equal(score([at(300)]), 1);
+  assert.ok(Math.abs(score(Array(6).fill(at(750))) - 0.5) < 0.01);
+  assert.equal(score([at(1300)]), 0);
+  assert.equal(score([]), 0);
+});
