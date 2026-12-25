@@ -190,6 +190,43 @@
   };
   $('exPrint').onclick = () => window.print();
 
+  // ---------- Städte vorschlagen und Tastaturkürzel (R5-165) ----------
+  // Nur die vorab geladenen Städte aus der eigenen index.json: kein Autocomplete bei Nominatim (dort verboten)
+  const CITY_NAMES = window.StayMatchI18n.lang() === 'en'
+    ? { lissabon: 'Lisbon', prag: 'Prague', rom: 'Rome', wien: 'Vienna', warschau: 'Warsaw', brussel: 'Brussels', zurich: 'Zurich', antwerpen: 'Antwerp', malaga: 'Málaga' }
+    : { zurich: 'Zürich', brussel: 'Brüssel', malaga: 'Málaga' };
+  fetch('/data/index.json').then(r => (r.ok ? r.json() : {})).then(idx => {
+    const names = [...new Set(Object.values(idx).map(f => String(f).split('.json')[0]))]
+      .map(k => CITY_NAMES[k] || k.replace(/(^|[ -])\p{L}/gu, c => c.toUpperCase())).sort((a, b) => a.localeCompare(b));
+    const list = document.createElement('datalist'); list.id = 'cityList';
+    list.innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+    document.body.appendChild(list); $('city').setAttribute('list', 'cityList');
+  }).catch(e => console.debug(e));
+
+  // „/“ Stadtfeld, J/K nächstes/voriges Viertel, F Favorit. Abschaltbar (WCAG 2.1.4: Kürzel aus einzelnen Zeichen).
+  const keysLbl = t('Tastaturkürzel: „/“ Stadt, J/K nächstes und voriges Viertel, F Favorit');
+  ex.insertAdjacentHTML('beforeend', `<label class="hint" style="display:block"><input type="checkbox" id="keysOn" style="width:auto"> ${keysLbl}</label>`);
+  $('keysOn').checked = A.store.get('sm_keys', true) !== false;
+  $('keysOn').onchange = () => A.store.set('sm_keys', $('keysOn').checked);
+  const items = () => [...document.querySelectorAll(table.hidden ? '#results article' : '#compactTable tbody tr')];
+  document.addEventListener('keydown', e => {
+    if (!$('keysOn').checked || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (e.target.closest?.('input:not([type=checkbox]):not([type=range]), textarea, select, [contenteditable]')) return;
+    const key = e.key.toLowerCase();
+    if (key === '/') {
+      e.preventDefault();
+      if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
+      $('city').focus(); $('city').select(); return;
+    }
+    if (key !== 'j' && key !== 'k' && key !== 'f') return;
+    const list = items(), at = list.findIndex(x => x.contains(document.activeElement));
+    if (!list.length) return;
+    if (key === 'f') { list[at]?.querySelector('button[data-fav]')?.click(); return; }
+    const next = list[at < 0 ? 0 : Math.max(0, Math.min(list.length - 1, at + (key === 'j' ? 1 : -1)))];
+    next.tabIndex = -1; next.focus(); next.scrollIntoView({ block: 'center' });
+    e.preventDefault();
+  });
+
   function render() {
     const v = A.view(), d = A.data();
     if (!v || !d || !v.ranked.length || !$('results').children.length) { strip.hidden = duo.hidden = ex.hidden = table.hidden = true; return; }

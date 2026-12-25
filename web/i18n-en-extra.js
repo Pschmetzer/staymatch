@@ -59,6 +59,7 @@
     'Daten: © OpenStreetMap-Mitwirkende (ODbL)': 'Data: © OpenStreetMap contributors (ODbL)',
     'Steckbrief kopiert.': 'Summary copied.',
     'Kopieren nicht möglich. Markiere den Text unten und kopiere ihn selbst.': 'Copying failed. Select the text below and copy it yourself.',
+    'Tastaturkürzel: „/“ Stadt, J/K nächstes und voriges Viertel, F Favorit': 'Keyboard shortcuts: “/” city, J/K next and previous area, F favourite',
     '1 Hostel im Umkreis': '1 hostel nearby',
     '{n} Hostels im Umkreis': '{n} hostels nearby',
     'Wünsche als Satz eingeben': 'Enter wishes as a sentence',

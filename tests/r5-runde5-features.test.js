@@ -1,6 +1,9 @@
 // Runde 5 (R5-158 bis R5-165): Rechnungen in insights.js und scoring.js, Anzeige in app-more.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { bootApp, search, until, hasDom, web } = require('./helpers/app-dom.js');
 require('../web/scoring.js');
 const I = require('../web/insights.js');
 const SM = globalThis.StayMatch;
@@ -82,4 +85,32 @@ test('Fairness-Streifen: Bänder lückenlos, Wechsel an der richtigen Stelle', (
   const bands = I.fairnessBands([spread, even], ppl);
   assert.deepEqual(bands.map(b => [b.area.name, b.from, b.to]), [['Schnitt', 0, 30], ['Gerecht', 40, 100]]);
   assert.deepEqual(I.fairnessBands([spread], [ppl[0]]), []);
+});
+
+const dom = { skip: !hasDom && 'jsdom fehlt' };
+const boot = opt => { const w = bootApp(opt); for (const f of ['app-extra.js', 'gruppe.js', 'insights.js', 'app-more.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`); return w; };
+
+test('Oberfläche: Städtevorschläge, Streifen, Zeilen, Tabelle, Steckbrief-Box und Kürzel', dom, async () => {
+  const w = boot({ storage: { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill', times: 2 }] } });
+  const $ = id => w.document.getElementById(id), key = k => (w.document.activeElement || w.document.body).dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  await until(() => $('cityList'));
+  assert.ok([...$('cityList').options].some(o => o.value === 'Zürich'));
+  assert.equal($('city').getAttribute('list'), 'cityList');
+  await search(w, 'Wien');
+  await until(() => $('results').querySelector('article') && !$('exports').hidden);
+  assert.ok($('fairStrip').textContent.includes('%'));
+  assert.ok($('rivals').textContent.includes('Lena'));
+  w.document.activeElement.blur();
+  key('j'); assert.equal(w.document.activeElement.id, 'area-0');
+  key('j'); assert.equal(w.document.activeElement.id, 'area-1');
+  key('k'); assert.equal(w.document.activeElement.id, 'area-0');
+  key('f'); assert.equal($('favCount').textContent, '1');
+  key('/'); assert.equal(w.document.activeElement.id, 'city');
+  key('j'); assert.equal(w.document.activeElement.id, 'city', 'beim Tippen keine Kürzel');
+  $('compactOn').checked = true; $('compactOn').dispatchEvent(new w.Event('change'));
+  assert.equal($('compactTable').querySelectorAll('tbody tr').length, $('results').querySelectorAll('article').length);
+  let copied = ''; Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async s => { copied = s; } } });
+  await $('exText').onclick();
+  assert.match(copied, /Reise-Steckbrief Wien[\s\S]*1\. [\s\S]*airbnb/);
+  assert.deepEqual(w.errors, []);
 });
