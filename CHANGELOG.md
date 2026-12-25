@@ -147,6 +147,6 @@ Die Tags `v0.4.0` und `v0.5.0` gibt es noch nicht, die Vergleichslinks am Ende g
 ## [0.2.0] - 2026-11-09
 - Landingpage, Viertel-Finder, Plugin-ZIP zum Download.
 
-[Unveröffentlicht]: https://github.com/Pschmetzer/staymatch/compare/main...HEAD
+[Unveröffentlicht]: https://github.com/Pschmetzer/staymatch/compare/v0.5.0...HEAD
 [0.5.0]: https://github.com/Pschmetzer/staymatch/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Pschmetzer/staymatch/compare/v0.3.0...v0.4.0
