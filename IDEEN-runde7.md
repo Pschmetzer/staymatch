@@ -144,7 +144,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 101. **R7-101** 🟠 **Panel in Chromes Seitenleiste** (`extension/content-common.js:90`) Die `sidePanel`-API zeigt Top 3 und Vergleich neben der Seite, ohne Karten, Kalender oder Galerie zu verdecken. Overlay als Option behalten. (L) [rejected: vorerst nicht gebaut, braucht die neue Berechtigung sidePanel (Web-Store-Neuprüfung), Freigabe offen in ENTSCHEIDUNGEN-runde7.md Nr. 10] [dc-task:3421586984]
 102. **R7-102** 🟠 **Weitere Domains per optionaler Berechtigung** (`extension/manifest.json:21-46`) Jede neue Airbnb-Domain braucht heute ein Release. `optional_host_permissions` plus `chrome.scripting.registerContentScripts` erlauben „Auf dieser Seite aktivieren“. (M) [rejected: vorerst nicht gebaut, braucht optional_host_permissions, scripting und Zugriff auf die Tab-Adresse, Freigabe offen in ENTSCHEIDUNGEN-runde7.md Nr. 10] [dc-task:1379084917]
 103. **R7-103** 🟢 **Icon 32 px fehlt** (`extension/manifest.json:14-17`) Für Retina und Windows-HiDPI rechnet Chrome 48 px herunter, das wirkt unscharf. `"32"` ergänzen. (S) [x] [dc-task:1510918719]
-104. **R7-104** 🟢 **Kein `_locales`** (`extension/manifest.json:3`, `extension/manifest.json:5`) Name und Beschreibung sind nur deutsch, auch im Store auf .com und .fr. `__MSG_name__` mit `_locales/de` und `en`. (S)
+104. **R7-104** 🟢 **Kein `_locales`** (`extension/manifest.json:3`, `extension/manifest.json:5`) Name und Beschreibung sind nur deutsch, auch im Store auf .com und .fr. `__MSG_name__` mit `_locales/de` und `en`. (S) [x] [dc-task:3039223841]
 
 ### Barrierefreiheit
 
