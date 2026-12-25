@@ -523,7 +523,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 378. **R7-378** 🟢 **404 ohne Suche oder Städte** (`web/404.html:18`) Ergänzend zu R6-401: Häufigster Fehler sind falsch getippte Stadtseiten (`/staedte/lisbon`). Per kleinem Skript Ähnlichkeit zu den zehn Slugs prüfen und „Meintest du Lissabon?“ zeigen. (S) [x] Status: erledigt, bereits auf main (web/page404.js zeigt „Meintest du …?“ für vertippte Stadtseiten). [dc-task:1999636900]
 379. **R7-379** 🟢 **Englische Stadtnamen landen auf 404** (`https://staymatch.pro/staedte/lisbon`) `redirects` für `lisbon, prague, rome, vienna` auf die deutschen Slugs; EN-Nutzer tippen sie. (S) [x] Status: erledigt, bereits auf main (redirects in web/vercel.json). [dc-task:0501415034]
-380. **R7-380** 🟢 **404 nutzt fixes Rot statt Token** (`web/404.html:16`) Ergänzend zu R6-404: Farbe kommt hart kodiert, Hellmodus-Rot `#d70466` der Startseite wird nicht genutzt. Bei Umzug auf legal.css mitziehen. (S)
+380. **R7-380** 🟢 **404 nutzt fixes Rot statt Token** (`web/404.html:16`) Ergänzend zu R6-404: Farbe kommt hart kodiert, Hellmodus-Rot `#d70466` der Startseite wird nicht genutzt. Bei Umzug auf legal.css mitziehen. (S) [x] Status: erledigt, bereits auf main (404.html nutzt var(--accent) aus legal.css; der dunklere Ton im Dunkelmodus ist wegen des Kontrasts gewollt). [dc-task:3865485810]
 
 ### Impressum und Datenschutz: Form
 
