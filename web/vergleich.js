@@ -86,11 +86,11 @@
     return res;
   }
   // Link in die App: Stadt, Typ der ersten Person; weitere Personen reisen als Wunsch-Link im Fragment (nicht in der Query)
-  function appLink(name, people) {
+  function appLink(name, people, lang = 'de') {
     const ps = people.map(SM.cleanPerson).filter(Boolean), p = ps[0], G = root.StayMatchGroup;
     const t = !p ? '' : SM.isQuiet(p) ? 'quiet' : p.custom ? '' : p.type;
     const toks = G && ps.length > 1 ? ps.slice(1, 10).map(G.encodePerson).filter(Boolean) : [];
-    return `/app?c=${encodeURIComponent(name)}${t ? '&t=' + t : ''}${toks.length ? '#p=' + toks.join('.') : ''}`;
+    return `${lang === 'en' ? '/en/app' : '/app'}?c=${encodeURIComponent(name)}${t ? '&t=' + t : ''}${toks.length ? '#p=' + toks.join('.') : ''}`;
   }
 
   // ---- Texte (DE/EN) ----
@@ -195,7 +195,7 @@
       return `<li class="vcity"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
         <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(km)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
         <p class="why">${why.map(esc).join(' ')}</p>
-        <p class="act"><a class="btn small" href="${esc(appLink(r.name, people))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
+        <p class="act"><a class="btn small" href="${esc(appLink(r.name, people, lang))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
     }).join('');
     $('out').hidden = false;
     const fail = loaded.failed.length ? ' ' + T.failed(loaded.failed.length) : '';
@@ -203,7 +203,7 @@
   }
   // Wer zur App wechselt, nimmt die hier zusammengestellte Gruppe mit (gleiche Schlüssel wie app.js), sonst bliebe dort eine alte Gruppe stehen
   $('out').addEventListener('click', e => {
-    if (!e.target.closest('a[href^="/app"]')) return;
+    if (!e.target.closest('a[href^="/app"], a[href^="/en/app"]')) return;
     store.set('sm_people', people.map(SM.cleanPerson).filter(Boolean)); store.set('sm_fair', fairness);
   });
   let timer = null;

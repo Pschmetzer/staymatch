@@ -23,7 +23,8 @@
         for (const a of ['srcset', 'src']) {
           const v = el.getAttribute(a); if (!v) continue;
           const plain = v.replace(/media\/(laptop|gepaeck)-hell-/g, 'media/$1-');
-          el.setAttribute(a, t === 'light' ? plain.replace(/media\/(laptop|gepaeck)-/g, 'media/$1-hell-') : plain);
+          const next = t === 'light' ? plain.replace(/media\/(laptop|gepaeck)-/g, 'media/$1-hell-') : plain;
+          if (next !== v) el.setAttribute(a, next); // auch ein gleicher Wert stößt die Bildauswahl neu an
         }
       }));
     };
@@ -87,7 +88,7 @@
       if (Number(ad.value) > 1) q.set('n', String(ad.value));
       const kn = Math.floor(form.elements.children.value), bn = Math.floor(form.elements.price_max.value);
       if (kn > 0) q.set('k', kn); if (bn > 0) q.set('b', bn); // Kinder, Budget pro Nacht (Übernahme in app-extra.js)
-      $$('a[data-app]').forEach(a => { a.href = '/app' + (q.size ? '?' + q : ''); });
+      $$('a[data-app]').forEach(a => { a.href = (document.documentElement.lang === 'en' ? '/en/app' : '/app') + (q.size ? '?' + q : ''); });
       try { sessionStorage.setItem('sm_quick', JSON.stringify({ c, i: ci.value, o: bad ? '' : co.value, n: ad.value, k: form.elements.children.value, b: form.elements.price_max.value, d: dom.value })); } catch {}
     };
     form.addEventListener('input', sync);
