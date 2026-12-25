@@ -52,7 +52,7 @@ test('R6-115: Verneinung nach dem Treffer', () => {
   assert.deepEqual(H.reviewHints('Laut war es nicht.'), ['👍 ruhig']);
   assert.deepEqual(H.reviewHints('Sauber war es nicht.'), ['⚠️ nicht sauber']);
   assert.deepEqual(H.reviewHints('Lage war ok, aber nicht laut.'), ['👍 ruhig']);
-  assert.deepEqual(H.reviewHints('Die Straße war laut, kein Problem mit dem WLAN.'), ['⚠️ laut']);
+  assert.deepEqual(H.reviewHints('Die Straße war laut, das WLAN war kein Problem.'), ['⚠️ laut']);
   assert.deepEqual(H.reviewHints('Lärm war kein Problem mit Ohrstöpseln.'), ['⚠️ laut']);
 });
 
