@@ -20,6 +20,10 @@
 &lt;li&gt;„Für wen?“ nennt jetzt auch Familien.&lt;/li&gt;
 &lt;li&gt;Neben dem GitHub-Link steht das Datum des letzten Commits.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Bewertungshinweise sprachunabhängig (R7-112)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Plugin-Parser (R6-92 bis R6-101)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.&lt;/li&gt;
