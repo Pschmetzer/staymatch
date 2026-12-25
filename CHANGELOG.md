@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ## [Unveröffentlicht] - 2026-11-14
 
 ### Geändert
+- Plugin, Panel: Fokus, Scrollstand und getipptes Budget überstehen den Neuaufbau; Chips bewerten ohne erneutes Lesen der Seite. Ein geschlossenes Panel kommt mit Alt+Shift+M zurück, Esc klappt es ein, der eingeklappte Zustand bleibt auch auf der Unterkunftsseite. Unter 520 px sitzt es als Blatt am unteren Rand. Die Top 3 zeigt ungeeignete Unterkünfte nur noch hinten mit „nicht empfohlen“; die Kopier-Meldung wird vorgelesen (R6-41 bis R6-48, R6-50, R6-51).
 - Viertel-Finder, Bedienung: Endbeschriftungen an Fairness- und Wunsch-Reglern, der Teilen-Hinweis steht sichtbar statt im `title`, nach der Suche liegt der Fokus auf der Zusammenfassung, die Kartenfilter starten mit den Kategorien der Gruppe und die Karte klebt auf hohen, breiten Fenstern oben (R5-65 bis R5-74).
 - Viertel-Finder und Stadtseiten: „stört mich“ (negative Gewichte) zählt nur im Umkreis von 200 m statt im ganzen Viertelumkreis (R5-55, 150 m ließ in Madrid das lauteste Viertel für Chill gewinnen); die Preislage (€ bis €€€) berücksichtigt einen groben Städteindex (`PRICE_INDEX` in `shared/core.js`, R5-57). `fast_food` zählt schon nur zu einem Drittel (R5-56).
 - Viertel-Finder und Stadtseiten: Viertel unter zwei Namen („Eixample“ und „Dreta de l'Eixample“) zählen nur einmal; ein Viertel mit Ort-Tag (z. B. Sehenswürdigkeit) zählt auch als Ort (R5-49).
