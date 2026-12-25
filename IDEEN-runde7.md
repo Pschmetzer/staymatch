@@ -682,7 +682,7 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 492. **R7-492** 🟢 **security.txt: `Canonical` auf alter Domain** (`web/.well-known/security.txt:4`) Ausgeliefert unter staymatch.pro, `Canonical` zeigt auf staymatch-tau; RFC 9116 verlangt die tatsächliche Adresse. Auf `https://staymatch.pro/.well-known/security.txt` ändern. (S)
 493. **R7-493** 🟢 **SECURITY.md: Berechtigungen zu knapp** (`SECURITY.md:18`) „nur `storage`“ verschweigt Host-Zugriff auf 24 Airbnb-Domains und die StayMatch-Seite (`extension/manifest.json` content_scripts). Wie PRIVACY.md:12 formulieren. (S)
 494. [x] **R7-494** 🟢 **KONZEPT-Roadmap: Regler je Person** (`KONZEPT.md:56`, `web/scoring.js:321` `cleanWeights`, `weightsOf`) 🔍 Eigene Gewichte je Person scheinen umgesetzt (R6-211 spricht von „Personen mit eigenen Reglern“). Prüfen und Roadmap-Punkt abhaken oder präzisieren. (S) Status: PR – Geprüft: eigene Gewichte je Person sind umgesetzt (`cleanWeights`/`weightsOf`, ⚙️-Regler); Roadmap-Punkt präzisiert [dc-task:0260092139]
-495. **R7-495** 🟢 **THIRD_PARTY ohne Hinweis auf Lizenzdateien** (`THIRD_PARTY.md:13`, `web/vendor/leaflet/LICENSE`, `web/fonts/OFL.txt`) „liegen bei den Dateien bzw. Projekten“ ist vage. Pfade der beiden Lizenzdateien nennen. (S)
+495. [x] **R7-495** 🟢 **THIRD_PARTY ohne Hinweis auf Lizenzdateien** (`THIRD_PARTY.md:13`, `web/vendor/leaflet/LICENSE`, `web/fonts/OFL.txt`) „liegen bei den Dateien bzw. Projekten“ ist vage. Pfade der beiden Lizenzdateien nennen. (S) Status: PR – Stand schon auf main (THIRD_PARTY.md nennt `web/fonts/OFL.txt` und `web/vendor/leaflet/LICENSE`); nur abgehakt. [dc-task:3653437805]
 
 ## Neue Features für Nutzer
 
