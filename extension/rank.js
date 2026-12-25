@@ -335,23 +335,25 @@
     return { value: known ? (hit.length - less) / known : null, hit, miss };
   }
   // Wünsche, die sich erst auf der Unterkunftsseite aus Bewertungs-Stichworten prüfen lassen
-  // [Anzeigename, Muster]: Index 0 ist ein Getter (Sprache zur Anzeigezeit)
-  const reviewWish = (key, re) => { const a = [null, re]; Object.defineProperty(a, 0, { get: () => t(key), enumerable: true }); return a; };
-  // R6-128: Muster passen auf die deutschen und englischen Stichworte aus hints.js (gespeichert in der Sprache des Besuchs)
+  // [Anzeigename, Kennungen]: Index 0 ist ein Getter (Sprache zur Anzeigezeit)
+  const reviewWish = (key, keys) => { const a = [null, keys]; Object.defineProperty(a, 0, { get: () => t(key), enumerable: true }); return a; };
+  // R7-112: je Wunsch die Kennungen der Warnungen aus hints.js (unabhängig von der Sprache)
   const REVIEW_WISHES = {
-    quiet: reviewWish('rank.rw.quiet', /laut|hellhörig|Baustelle|nicht ruhig|noisy|noise|thin walls|construction|not quiet/),
-    clean: reviewWish('rank.rw.clean', /schmutzig|nicht sauber|dirty|not clean/),
-    wifi: reviewWish('rank.rw.wifi', /WLAN|Wi-Fi/),
-    aircon: reviewWish('rank.rw.aircon', /ohne Klimaanlage|Klimaanlage laut|no air conditioning|noisy air conditioning/),
-    stairs: reviewWish('rank.rw.stairs', /Treppen|kein Aufzug|stairs|no lift/),
-    bed: reviewWish('rank.rw.bed', /Bett unbequem|Matratze schlecht|uncomfortable bed|poor mattress/),
-    asListed: reviewWish('rank.rw.asListed', /anders als im Inserat|not as in the listing/),
+    quiet: reviewWish('rank.rw.quiet', ['laut', 'thinwalls', 'Baustelle', 'ruhig', 'Klimaanlage laut']),
+    clean: reviewWish('rank.rw.clean', ['schmutzig', 'sauber']),
+    wifi: reviewWish('rank.rw.wifi', ['WLAN', 'WLAN defekt']),
+    aircon: reviewWish('rank.rw.aircon', ['noac', 'Klimaanlage laut']),
+    stairs: reviewWish('rank.rw.stairs', ['Treppen', 'noelevator']),
+    bed: reviewWish('rank.rw.bed', ['Bett unbequem', 'Matratze schlecht']),
+    asListed: reviewWish('rank.rw.asListed', ['anders als im Inserat']),
   };
+  // hints.js wird im Browser nach rank.js geladen, deshalb erst beim Aufruf holen
+  const H = () => root.StayMatchHints || (require('./hints.js'), root.StayMatchHints);
   function reviewConflicts(hints, wishes) {
     const out = [];
     for (const k of wishes || []) {
-      const w = REVIEW_WISHES[k]; if (!w) continue;
-      const bad = (hints || []).find(h => h.startsWith('⚠️') && w[1].test(h));
+      const w = REVIEW_WISHES[k]; if (!w || !hints?.length) continue;
+      const bad = H().findWarning(hints, w[1]);
       if (bad) out.push(t('rank.rw.conflict', { w: w[0], bad: bad.replace('⚠️ ', '') }));
     }
     return out;
@@ -562,7 +564,7 @@
     // Nr. 10 / R5-109: Warnungen aus Bewertungen, die du auf der Unterkunftsseite schon gesehen hast (⚠️ …).
     // Sie ändern den Passt-Wert nicht: nur besuchte Inserate hätten Abzüge, unbesuchte sähen besser aus. Eigenes Kennzeichen: visitWarnings
     const known = ctx.known?.get?.(l.id);
-    const hintWarn = (known?.hints || []).filter(x => String(x).startsWith('⚠️')).map(x => String(x).replace(/^⚠️\s*/, ''));
+    const hintWarn = known?.hints?.length ? H().warnings(known.hints).map(x => x.replace(/^⚠️\s*/, '')) : [];
 
     const why = [], warn = [], info = [], unsuitableReasons = [], short = { why: [], warn: [] };
     let adjust = 0;

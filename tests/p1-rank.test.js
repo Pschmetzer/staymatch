@@ -159,6 +159,6 @@ test('Gruppe (2+) bleibt: Betten, pro Person', () => {
 });
 
 test('Wunsch-Stichworte aus Bewertungen', () => {
-  assert.equal(R.reviewConflicts(['⚠️ mehrfach „laut“'], ['quiet']).length, 1);
+  assert.equal(R.reviewConflicts(['⚠️ laut (3×)'], ['quiet']).length, 1);
   assert.deepEqual(R.reviewConflicts(['⚠️ laut'], ['clean']), []);
 });
