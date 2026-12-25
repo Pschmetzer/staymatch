@@ -843,7 +843,9 @@ $('onlyFav').addEventListener('change', () => { shown = 8; compute(); });
 
 // R6-299: per „Nie“ ausgeschlossene Viertel auf Wunsch mit Grund zeigen, sonst fehlt das beste Viertel still
 const EXCL_MAX = 8;
+let excl = [[]];
 function renderExcluded(list, best) {
+  excl = [list, best];
   const box = $('excluded');
   $('exclWrap').hidden = !list.length; $('exclCount').textContent = String(list.length);
   box.hidden = !list.length || !$('showExcl').checked;
@@ -856,7 +858,7 @@ function renderExcluded(list, best) {
   const head = t('Ausgeschlossen durch „Nie“');
   box.innerHTML = box.hidden ? '' : `<h3>${head}</h3><ul class="excl">${list.slice(0, EXCL_MAX).map(item).join('')}</ul>` + (list.length > EXCL_MAX ? `<p class="muted">${more}</p>` : '');
 }
-$('showExcl').addEventListener('change', () => compute());
+$('showExcl').addEventListener('change', () => renderExcluded(...excl)); // nur diese Liste, offene Details der Karten bleiben
 
 // Kopfzeile: was wurde berechnet, Sortierung, Datenstand
 function renderHead() {

@@ -86,7 +86,9 @@ test('R6-299: per „Nie“ ausgeschlossene Viertel lassen sich mit Grund zeigen
   assert.equal($('exclWrap').hidden, false);
   assert.ok(+$('exclCount').textContent > 0);
   assert.equal($('excluded').hidden, true);
+  const card = $('results').querySelector('article');
   $('showExcl').checked = true; $('showExcl').dispatchEvent(new w.Event('change'));
+  assert.equal($('results').querySelector('article'), card, 'Karten werden nicht neu gebaut');
   assert.equal($('excluded').hidden, false);
   assert.match($('excluded').querySelector('li').textContent, /Lena: nie Party/);
   assert.ok($('excluded').querySelectorAll('li').length <= 8);
