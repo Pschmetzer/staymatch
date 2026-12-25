@@ -485,7 +485,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 351. **R7-351** 🟢 **Datumsfelder ohne Fehlermeldung** (`web/index.html:629`) Abreise vor Anreise wird still geleert. Statt Leeren eine sichtbare Meldung („Abreise muss nach der Anreise liegen“) mit `aria-invalid`. (S)
 352. **R7-352** 🟢 **Theme-Knopf hat keinen sichtbaren Text** (`web/index.html:304`) Nur Symbol; Maus-Nutzer sehen den dynamischen Namen nicht. `title` mit demselben Text. (S)
 353. **R7-353** 🟢 **Fokus auf Bildkacheln kaum sichtbar** (`web/index.html:65`, `:262`) Outline in Akzentfarbe auf Foto mit `overflow:hidden` wird teils abgeschnitten. `outline-offset: -3px` oder `box-shadow` innen für `.city`. (S) [x] Auf main: `.city:focus-visible { outline-offset: -3px }` (site.css), im Browser geprüft. [dc-task:0634963585]
-354. **R7-354** 🟢 **Kein Token-Kontrasttest für die Startseite** (`web/index.html:41-53`) R6-173 deckt das Plugin ab. Gleicher Test für die vier Themenblöcke der Startseite und `legal.css` (Text, Rahmen 3:1). (S)
+354. **R7-354** 🟢 **Kein Token-Kontrasttest für die Startseite** (`web/index.html:41-53`) R6-173 deckt das Plugin ab. Gleicher Test für die vier Themenblöcke der Startseite und `legal.css` (Text, Rahmen 3:1). (S) [x] Auf main: tests/r7-kontrast.test.js (site.css und legal.css). [dc-task:2183936356]
 
 ### Dark und Light
 
