@@ -207,7 +207,7 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-696 | KI-Kennzeichnung als Regel | umgesetzt | Alles aus dem Modell trägt 🤖; Schalter „KI-Hinweise dürfen Punkte ändern“ (aus) in den Optionen, Regel in scoreListing |
 | R7-697 | Verfügbarkeit ehrlich anzeigen | umgesetzt | Popup-Zeile war schon auf main (df82a34); jetzt fragen auch Such- und Unterkunftspanel availability() und sagen „auf diesem Gerät nicht verfügbar“ |
 | R7-698 | Prompts offen im Repo | umgesetzt | Prompts in extension/prompts/, Beschreibung in docs/ki-prompts.md, Tests auf Beispieltexten |
-| R7-699 | Kleines Modell im Paket als Rückfall | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
+| R7-699 | Kleines Modell im Paket als Rückfall | abgelehnt | eigenes Modell plus Transformers.js bricht „keine Abhängigkeiten“, vergrößert das Paket stark und erschwert die Store-Prüfung; Bewertungs-Stichworte liefern schon die Regeln in hints.js ohne Modell |
 | R7-700 | Abstand zu Platz 1 | umgesetzt | c19eee0 |
 | R7-701 | Glossar an Ort und Stelle | anderer Bereich | Wörterbuch in shared/ |
 | R7-702 | Woran StayMatch etwas erkennt | umgesetzt | 537a807 – Tooltips „Quelle: …“ an allen Wunsch-Chips |
