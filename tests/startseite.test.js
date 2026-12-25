@@ -34,3 +34,12 @@ test('index.html und en.html haben dieselben Abschnitte und Ziele', () => {
   const rest = (h) => anchors(h).filter((a) => !a.startsWith('/staedte/'));
   assert.deepEqual(rest(en), rest(de));
 });
+
+test('Städtekacheln mit Bild: alt nennt Stadt und KI-Bild, Linkname ohne Doppelung (R6-397)', () => {
+  for (const [file, note] of [['index.html', 'Stadtstimmung (KI-Bild)'], ['en.html', 'city mood (AI image)']]) {
+    const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'web', file), 'utf8');
+    const tiles = [...html.matchAll(/<a class="city" [^>]*><img [^>]*alt="([^"]*)"[^>]*><span( aria-hidden="true")?>([^<]+)<\/span>/g)];
+    assert.ok(tiles.length >= 10, file);
+    for (const [, alt, hidden, name] of tiles) { assert.equal(alt, `${name}, ${note}`, file); assert.ok(hidden, name); }
+  }
+});
