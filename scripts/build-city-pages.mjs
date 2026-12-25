@@ -139,11 +139,13 @@ const LEVEL_NOTES = {
   budapest: 'Ein großer Teil der Einträge sind Wohnsiedlungen (Lakótelep) und Stadtteile am Rand, die kaum Orte für Reisende haben.',
   lissabon: 'Lissabon ist in OpenStreetMap sehr fein in kleine Freguesias unterteilt; eine Gegend kann daher mehrfach auftauchen.',
 };
-// Englische Seiten: Name und Adresse je Stadt (die Daten selbst sind sprachneutral). Schlüssel = Dateiname in web/data.
-export const EN = {
-  lissabon: ['Lisbon', 'lisbon'], prag: ['Prague', 'prague'], rom: ['Rome', 'rome'], wien: ['Vienna', 'vienna'],
-  warschau: ['Warsaw', 'warsaw'], brussel: ['Brussels', 'brussels'], zurich: ['Zurich', 'zurich'], antwerpen: ['Antwerp', 'antwerp'], malaga: ['Málaga', 'malaga'],
-};
+// Anzeigenamen je Stadt aus scripts/cities.json (R6-475). Schlüssel = Dateiname in web/data.
+export const CITIES = JSON.parse(readFileSync(path.join(root, 'scripts', 'cities.json'), 'utf8'));
+// Englische Seiten: Name und Adresse, nur wo sie abweichen (die Daten selbst sind sprachneutral)
+const fileName = n => n.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, '-');
+export const EN = Object.fromEntries(Object.entries(CITIES)
+  .filter(([key, c]) => c.name.en !== c.name.de || fileName(c.name.en) !== key)
+  .map(([key, c]) => [key, [c.name.en, fileName(c.name.en)]]));
 export const enName = (key, d) => (EN[key] ? EN[key][0] : d.city);
 export const enSlug = key => (EN[key] ? EN[key][1] : key);
 const enUrl = key => `${BASE}/en/cities/${enSlug(key)}`;
@@ -495,11 +497,36 @@ ${cities.map(c => `- [${c.name}](${BASE}/staedte/${c.slug}) ([English](${BASE}/e
 `;
 }
 
+// ---- R6-471: Stellen in handgepflegten Dateien, die die Städte aufzählen. Nur der markierte Ausschnitt wird ersetzt ----
+const byName = lang => (a, b) => a[lang].localeCompare(b[lang], lang);
+// Ersetzt die Gruppe zwischen `before` und `after`; fehlt die Stelle, bricht der Lauf ab (statt still zu veralten)
+function splice(text, re, inner, label) {
+  if (!re.test(text)) throw new Error(`Städteliste nicht gefunden: ${label}`);
+  return text.replace(re, (m, before, old, after) => before + inner + after);
+}
+function cityTile(c, lang) {
+  const de = lang === 'de', name = de ? c.name : c.enName;
+  const alt = `${esc(name)}, ${de ? 'Stadtstimmung (KI-Bild)' : 'city mood (AI image)'}`;
+  const img = hasImage(c.slug) ? `<img src="media/staedte/${c.slug}.webp" width="680" height="512" alt="${alt}" title="${alt}" loading="lazy" decoding="async">` : '';
+  return `      <a class="city" href="${de ? `/staedte/${c.slug}` : `/en/cities/${c.enSlug}`}">${img}<span${img ? ' aria-hidden="true"' : ''}>${esc(name)}</span></a>`;
+}
+export function renderHome(html, cities, lang) {
+  const de = lang === 'de', names = cities.map(c => ({ de: c.name, en: c.enName })).sort(byName(lang));
+  html = splice(html, /(<datalist id="cities">)(.*?)(<\/datalist>)/, names.map(n => `<option value="${esc(n[lang])}">`).join(''), `datalist ${lang}`);
+  return splice(html, /(<div class="cities">\n)([\s\S]*?)(\n    <\/div>)/, cities.map(c => cityTile(c, lang)).join('\n'), `Kacheln ${lang}`);
+}
+export function render404(js, cities) {
+  const q = s => `'${String(s).replace(/['\\]/g, '\\$&')}'`;
+  js = splice(js, /(const cities = \{ )(.*?)( \};)/, cities.map(c => `${c.slug}: ${q(c.name)}`).join(', '), '404 cities');
+  const en = cities.filter(c => c.enSlug !== c.slug || c.enName !== c.name).map(c => `${c.slug}: [${q(c.enSlug)}, ${q(c.enName)}]`);
+  return splice(js, /(const english = \{ )(.*?)( \};)/, en.join(', '), '404 english');
+}
+
 export function build({ check = false } = {}) {
   const dir = path.join(web, 'data'), outDir = path.join(web, 'staedte');
   const files = readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json').sort();
   const data = files.map(f => [f, JSON.parse(readFileSync(path.join(dir, f), 'utf8'))]);
-  const cities = data.map(([f, d]) => ({ slug: slug(f), center: d.center, name: d.city, enName: enName(slug(f), d), enSlug: enSlug(slug(f)), date: fmtDate(d.t) }));
+  const cities = data.map(([f, d]) => ({ slug: slug(f), center: d.center, name: CITIES[slug(f)]?.name.de ?? d.city, enName: enName(slug(f), d), enSlug: enSlug(slug(f)), date: fmtDate(d.t) }));
   const stale = [];
   const put = (target, text, label) => {
     if (check) { if (!existsSync(target) || readFileSync(target, 'utf8') !== text) stale.push(label); }
@@ -514,6 +541,14 @@ export function build({ check = false } = {}) {
   put(path.join(web, 'en', 'cities.html'), renderOverview('en', items.slice().sort((a, b) => a.c.enName.localeCompare(b.c.enName))), 'en/cities.html');
   put(path.join(web, 'sitemap.xml'), renderSitemap(cities), 'sitemap.xml');
   put(path.join(web, 'llms.txt'), renderLlms(cities), 'llms.txt');
+  const patch = (file, label, fn) => put(file, fn(readFileSync(file, 'utf8')), label);
+  patch(path.join(web, 'index.html'), 'index.html', h => renderHome(h, cities, 'de'));
+  patch(path.join(web, 'en.html'), 'en.html', h => renderHome(h, cities, 'en'));
+  patch(path.join(web, 'page404.js'), 'page404.js', js => render404(js, cities));
+  const list = cities.map(c => c.name).sort((a, b) => a.localeCompare(b, 'de')).join(', ');
+  patch(path.join(web, 'datenschutz.html'), 'datenschutz.html', h => splice(h, /(<li>Für )(\d+ Städte \([^)]*\))( sind)/, `${cities.length} Städte (${esc(list)})`, 'Datenschutz DE'));
+  patch(path.join(web, 'en', 'privacy.html'), 'en/privacy.html', h => splice(h, /(<li>)(\d+)( cities are preloaded)/, cities.length, 'Datenschutz EN'));
+  patch(path.join(root, 'PRIVACY.md'), 'PRIVACY.md', h => splice(h, /(prefetch-cities\.mjs`, derzeit )(\d+)(\))/, cities.length, 'PRIVACY.md'));
   return { files: files.length, stale };
 }
 

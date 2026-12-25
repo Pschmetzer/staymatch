@@ -64,7 +64,7 @@ test('Spracherkennung: html lang vor Domain; Domain; UI-Sprache; Rückfall Deuts
 
 test('_locales: de und en mit Name und Kurzbeschreibung (max. 132 Zeichen); Manifest verweist darauf', () => {
   const mf = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
-  assert.equal(mf.default_locale, 'de'); assert.equal(mf.name, '__MSG_extName__'); assert.equal(mf.description, '__MSG_extDesc__');
+  assert.equal(mf.default_locale, 'en'); // R6-476: Englisch ist Standard, Deutsch die Übersetzung assert.equal(mf.name, '__MSG_extName__'); assert.equal(mf.description, '__MSG_extDesc__');
   for (const l of ['de', 'en']) {
     const m = JSON.parse(fs.readFileSync(path.join(EXT, '_locales', l, 'messages.json'), 'utf8'));
     assert.ok(m.extName.message.length > 3 && m.extName.message.length <= 75); assert.ok(m.extDesc.message.length > 20 && m.extDesc.message.length <= 132, l);
