@@ -137,7 +137,7 @@
   // ---------- Karten-Schicht „Hotels (★)“ (R6-263): nur Orientierung auf der Karte, zählt nie in die Wertung ----------
   // Eigene Abfrage erst beim Einschalten: Vorab-Daten und normale Suche kennen keine Hotels, und ohne Haken fragt niemand danach.
   const hotelBox = document.createElement('span');
-  hotelBox.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="hotelsOn" style="width:auto" aria-describedby="hotelOut"> ${t('Hotels (★)')}</label>
+  hotelBox.innerHTML = `<label class="hotels"><input type="checkbox" id="hotelsOn" aria-describedby="hotelOut"> ${t('Hotels (★)')}</label>
     <button type="button" class="link" id="hotelRetry" hidden>${t('Hotels erneut laden')}</button>`;
   $('pointOut').before(hotelBox);
   const hotelOut = document.createElement('p'); hotelOut.className = 'hint'; hotelOut.id = 'hotelOut'; hotelOut.setAttribute('role', 'status');
@@ -186,7 +186,7 @@
     hotelLayer = window.L.layerGroup(list.map(h => {
       const tip = `${esc(h.name || t('Hotel'))} ${'★'.repeat(h.stars)}`;
       const m = h.stars === 5
-        ? window.L.marker([h.lat, h.lon], { icon: window.L.divIcon({ className: '', html: '<div style="font:700 0.75rem/1.4 system-ui;background:#111;color:#ffd700;border:1px solid #ffd700;border-radius:8px;width:30px;text-align:center">5★</div>', iconSize: [30, 18] }), keyboard: false })
+        ? window.L.marker([h.lat, h.lon], { icon: window.L.divIcon({ className: '', html: '<div class="hotel5">5★</div>', iconSize: [30, 18] }), keyboard: false })
         : window.L.circleMarker([h.lat, h.lon], { renderer: canvas, radius: 2 + h.stars, color: '#111', weight: 1, fillColor: '#ffd700', fillOpacity: 0.3 + h.stars * 0.15 });
       return m.bindTooltip(tip);
     })).addTo(map);
@@ -295,7 +295,7 @@
   // R6-326: die im Browser gespeicherten Städte (app.js: sm_osm…) zeigen und einzeln löschen
   const cities = document.createElement('details'); cities.id = 'cityStore';
   const citiesTitle = t('Gespeicherte Städte');
-  cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul style="padding-left:0;list-style:none;overflow-wrap:anywhere"></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
+  cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
   $('wipeAll').closest('p').after(cities);
   const cityList = cities.querySelector('ul'), cityMsg = cities.querySelector('p');
   function savedCities() {
@@ -313,7 +313,7 @@
     const none = t('Keine Stadt gespeichert. Hier stehen Städte, die live aus OpenStreetMap geladen wurden.');
     cityList.innerHTML = list.map(c => {
       const del = t('{name} löschen', { name: c.name }), date = c.at ? ', ' + new Date(c.at).toLocaleDateString(loc) : '';
-      return `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${esc(c.name)} (${mb(c.size)}${date})</span><button type="button" class="link" data-key="${esc(c.key)}" aria-label="${esc(del)}">✕</button></li>`;
+      return `<li><span>${esc(c.name)} (${mb(c.size)}${date})</span><button type="button" class="link" data-key="${esc(c.key)}" aria-label="${esc(del)}">✕</button></li>`;
     }).join('') || `<li class="hint">${none}</li>`;
   }
   cities.addEventListener('toggle', () => { if (cities.open) { cityMsg.textContent = ''; drawCities(); } });

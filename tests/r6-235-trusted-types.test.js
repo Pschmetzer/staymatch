@@ -37,3 +37,9 @@ test('Skript-Adressen: nur Service Worker, Rechen-Worker und Leaflet', () => {
   for (const s of ['/sw.js', '/score-worker.js?v=1&core=x', '/vendor/leaflet/leaflet.js']) assert.equal(scriptUrl(s, base), s);
   for (const s of ['https://evil.example/sw.js', '//evil.example/x.js', 'data:text/javascript,1', '/app.js']) assert.equal(scriptUrl(s, base), null, s);
 });
+
+test('App-Skripte setzen kein style-Attribut im Markup (die Policy macht daraus Text, app-more.js bricht beim Start ab)', () => {
+  for (const f of ['app.js', 'app-extra.js', 'app-more.js', 'app-ui.js', 'gruppe.js', 'insights.js', 'scoring.js']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(web, f), 'utf8'), /<[a-z][^<>`]*\sstyle=/i, f);
+  }
+});

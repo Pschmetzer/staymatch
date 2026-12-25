@@ -254,6 +254,8 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
   nav.top, footer, #f, #mapSection, #dest, #intro, #loader, #exports, #extra, #more, #retry, .actions, .skip { display:none !important }
   .mgrid { display:block } article, tr { break-inside:avoid }
 }
+#cityStore ul { padding-left:0; list-style:none; overflow-wrap:anywhere; }
+#cityStore li:not(.hint) { display:flex; gap:8px; align-items:center; justify-content:space-between; }
 /* Aus dem Inline-Stil übernommen (Zusammenführung): Vergleich, Ausgeblendete, Zentrum auf der Karte */
 .result { scroll-margin-top:9rem; }
 .result.off { border-style:dashed; } .nope::before { content:"⊘"; } .off .nope::before { content:"↺"; }
@@ -262,3 +264,5 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
 #showHiddenWrap[hidden] { display:none; }
 .centrepin { width:12px; height:12px; margin:2px; transform:rotate(45deg); background:#111; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .leaflet-tooltip.centretip { font-size:0.6875rem; padding:0 4px; opacity:.85 !important; }
+label.hotels { display:inline-flex; align-items:center; gap:6px; } label.hotels input { width:auto; }
+.hotel5 { font:700 0.75rem/1.4 system-ui; background:#111; color:#ffd700; border:1px solid #ffd700; border-radius:8px; width:30px; text-align:center; }
