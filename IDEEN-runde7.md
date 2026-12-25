@@ -574,7 +574,7 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 
 ### Dateigröße und Format (Messung in Brotli, wie ausgeliefert)
 
-411. **R7-411** 🟠 **Koordinaten auf 4 statt 5 Nachkommastellen** (`scripts/prefetch-cities.mjs:54`) 5 Stellen = 1,1 m, bei 800 m Umkreis unnötig. Brotli gesamt 1,41 → 1,25 MB (−11 %); zugleich passen Koordinaten dann zu den Favoriten-Schlüsseln mit 4 Stellen (R6-207). (S)
+411. [rejected: 4 Stellen ändern die Wertung] **R7-411** 🟠 **Koordinaten auf 4 statt 5 Nachkommastellen** (`scripts/prefetch-cities.mjs:54`) 5 Stellen = 1,1 m, bei 800 m Umkreis unnötig. Brotli gesamt 1,41 → 1,25 MB (−11 %); zugleich passen Koordinaten dann zu den Favoriten-Schlüsseln mit 4 Stellen (R6-207). (S) Status: nicht gebaut. 4 Stellen ändern die Zählungen in 1632 von 2760 Vierteln (dedupePois verschmilzt Orte, siehe COORD_DIGITS); Favoriten ziehen über remapKeys mit. [dc-task:2088508402]
 412. **R7-412** 🟢 **`wikidata` nur als Ja/Nein genutzt** (`web/app.js:556`) Die Q-Nummer dient nur zum Sortieren. Als `1` speichern spart weitere 2 % Brotli (1,25 → 1,22 MB) und 60 KB roh. (S)
 413. **R7-413** 🟢 **Zeilen sortiert schreiben** (`scripts/prefetch-cities.mjs:56`) Nach Tags, dann Koordinate sortiert: Brotli 1,22 → 1,10 MB (−10 %), außerdem stabile Diffs zwischen zwei Läufen. (S)
 414. **R7-414** 🟢 **Alle vier Maßnahmen zusammen −28 %** (`web/data/*.json`) 4 Stellen, wikidata-Flag, Sortierung, ohne unbenannte Gärten: 1,41 → 1,01 MB Brotli; Paris einzeln ca. 286 → 205 KB. Vor R6-305 (Spaltenformat) umsetzen, weil ohne App-Änderung. (M)
