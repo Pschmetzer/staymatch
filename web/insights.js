@@ -63,7 +63,30 @@
     return out;
   }
 
-  const api = { fairnessBands, rivals, scorePoints, heatGrid, MIN_PLACES };
+  // Einzelreisende (R5-162), alles Luftlinie und nur aus den geladenen Orten:
+  // rail = nächste Bahn (bis 1,5 km) und Bars höchstens 60 m neben dem geraden Weg dorthin (Nachtbusse stehen nicht in den Daten);
+  // night = Bars und Clubs im Umkreis von 150 m und daraus 0..100 (jede zieht 10 ab);
+  // daily = nächste Wäscherei, Apotheke und Geldautomat bis 1,5 km, null wenn die Daten keine davon kennen (ältere Vorab-Dateien).
+  const NIGHT_M = 150, WAY_M = 60, DAILY = ['laundry', 'pharmacy', 'atm'];
+  function segmentDist(p, a, b) { // Abstand (m) von p zur Strecke a–b, eben gerechnet (kurze Wege)
+    const ky = 111320, kx = ky * Math.cos(a.lat * Math.PI / 180);
+    const bx = (b.lon - a.lon) * kx, by = (b.lat - a.lat) * ky, px = (p.lon - a.lon) * kx, py = (p.lat - a.lat) * ky;
+    const u = Math.max(0, Math.min(1, (px * bx + py * by) / (bx * bx + by * by || 1)));
+    return Math.hypot(px - u * bx, py - u * by);
+  }
+  const nearestOf = (a, list, max) => list.reduce((best, p) => { const d = root.StayMatch.distM(a, p); return d <= max && (!best || d < best.d) ? { d, p } : best; }, null);
+  function soloFacts(a, pois, extras) {
+    const bars = pois.filter(p => p.cat === 'party'), st = nearestOf(a, pois.filter(p => p.cat === 'transit'), 1500);
+    const n = bars.filter(p => root.StayMatch.distM(a, p) <= NIGHT_M).length;
+    const known = (extras || []).filter(x => DAILY.includes(x.kind));
+    return {
+      rail: st ? { m: Math.round(st.d), bars: bars.filter(p => segmentDist(p, a, st.p) <= WAY_M).length } : null,
+      night: { bars: n, score: Math.max(0, 100 - 10 * n) },
+      daily: known.length ? DAILY.map(kind => { const x = nearestOf(a, known.filter(e => e.kind === kind), 1500); return { kind, m: x ? Math.round(x.d) : null }; }) : null,
+    };
+  }
+
+  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, MIN_PLACES };
   root.StayMatchInsights = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

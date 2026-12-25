@@ -207,7 +207,7 @@ Web-App
 - [x] R5-159 🟢 Gewicht pro Person in der Gruppe (Geburtstagskind ×2), dazu Fairness-Streifen: „Platz 1 bleibt bis 80 %, dann wechselt er zu Y“. [dc-task:4285280385] Status: PR. Das Gewicht wirkt im Schnitt (×2 zählt wie zwei gleiche Personen), Regler am ⚙️ der Person.
 - [x] R5-160 🟢 „Wer verliert am meisten“ beim Platz-1-Viertel und das Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert. [dc-task:2158256707] Status: PR. „Wer steckt zurück?“ gab es schon; neu: das Gegenspieler-Paar.
 - [x] R5-161 🟢 Punkt-Check: Klick auf einen beliebigen Kartenpunkt bewertet genau diese Stelle (Pseudo-Viertel). Daraus Kompromiss-Heatmap. [dc-task:3354367491] Status: PR.
-- R5-162 🟢 Einzelreisende: Heimweg-Wert (Bars bis zur nächsten Station oder zum Nachtbus), Alltagszeile (Wäscherei, Apotheke, Geldautomat), „Nachtruhe“ als eigener Balken (Bars im 150-m-Nahbereich).
+- [x] R5-162 🟢 Einzelreisende: Heimweg-Wert (Bars bis zur nächsten Station oder zum Nachtbus), Alltagszeile (Wäscherei, Apotheke, Geldautomat), „Nachtruhe“ als eigener Balken (Bars im 150-m-Nahbereich). [dc-task:0345330718] Status: PR. Ohne Nachtbus (nicht in den Daten). Die Alltagszeile erscheint bei Live-Suchen; vorab geladene Städte erst nach dem nächsten Datenlauf.
 - R5-163 🟢 Stufenfrei zur Bahn (`wheelchair=*`), Hunde und Familie (`dog=yes`, `playground`), Lärmschicht für Städte mit offenen Lärmkarten.
 - R5-164 🟢 Exporte: GeoJSON/KML der Top-Viertel, Druckansicht (`@media print`), Kompaktmodus als Tabelle, Reise-Steckbrief als reiner Text.
 - R5-165 🟢 Städte per `<datalist>` aus `index.json` vorschlagen (ohne Nominatim-Autocomplete, das verboten ist). Tastaturkürzel (`/`, `J/K`, `F`).

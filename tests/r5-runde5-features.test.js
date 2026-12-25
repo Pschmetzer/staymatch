@@ -28,6 +28,17 @@ test('Punkt-Check: ein Viertelmittelpunkt bekommt denselben Wert wie das Viertel
   assert.deepEqual(I.heatGrid([1, 1, 0, 0]), []);
 });
 
+test('Einzelreisende: Nachtruhe, Heimweg und Alltag', () => {
+  const at = (lat, cat) => ({ lat: 41 + lat / 111320, lon: 2, cat }), a = { lat: 41, lon: 2 };
+  const pois = [at(400, 'transit'), at(100, 'party'), at(300, 'party'), at(-300, 'party')];
+  const f = I.soloFacts(a, pois, [{ lat: 41 + 200 / 111320, lon: 2, kind: 'atm' }]);
+  assert.deepEqual(f.night, { bars: 1, score: 90 });
+  assert.deepEqual(f.rail, { m: 400, bars: 2 }); // die Bar in der Gegenrichtung liegt nicht am Weg
+  assert.deepEqual(f.daily.map(x => [x.kind, x.m]), [['laundry', null], ['pharmacy', null], ['atm', 200]]);
+  assert.equal(I.soloFacts(a, [], []).daily, null);
+  assert.equal(I.soloFacts(a, [], []).rail, null);
+});
+
 test('Gewicht ×2 zählt im Schnitt wie zwei gleiche Personen, das Minimum bleibt', () => {
   const norm = { party: 1, chill: 0 };
   const A = { name: 'A', w: { party: 1 } }, B = { name: 'B', w: { chill: 1 } };

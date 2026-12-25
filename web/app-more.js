@@ -14,6 +14,18 @@
       const n = (d.extras || []).filter(x => x.kind === 'hostel' && SM.distM(a, x) <= v.r).length;
       if (n) rows.push(`<div class="muted">🛏️ ${n === 1 ? t('1 Hostel im Umkreis') : t('{n} Hostels im Umkreis', { n })}</div>`);
     }
+    if (v.ppl.length === 1) rows.push(...soloLines(I.soloFacts(a, d.pois, d.extras)));
+    return rows;
+  }
+  // Einzelreisende (R5-162): Heimweg, Alltag, Nachtruhe als eigener Balken
+  function soloLines(f) {
+    const night = t('Nachtruhe {s}/100', { s: f.night.score }), why = f.night.bars === 1 ? t('1 Bar oder Club im Umkreis von 150 m') : t('{n} Bars oder Clubs im Umkreis von 150 m', { n: f.night.bars });
+    const rows = [`<div class="muted">🌙 ${night} <meter min="0" max="100" low="40" high="70" optimum="100" value="${f.night.score}" aria-label="${night}"></meter> · ${why}</div>`];
+    if (f.rail) rows.push(`<div class="muted">🚶 ${t('Heimweg: {m} m zur nächsten Bahn, Bars am Weg: {n} (Luftlinie; Nachtbusse kennt die Karte nicht).', { m: f.rail.m, n: f.rail.bars })}</div>`);
+    if (f.daily) {
+      const name = { laundry: t('Wäscherei'), pharmacy: t('Apotheke'), atm: t('Geldautomat') };
+      rows.push(`<div class="muted">🧾 ${f.daily.map(x => x.m == null ? t('{what}: keine bis 1,5 km', { what: name[x.kind] }) : `${name[x.kind]} ${x.m} m`).join(' · ')}</div>`);
+    }
     return rows;
   }
   function decorate(v, d) {
