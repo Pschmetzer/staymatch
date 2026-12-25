@@ -287,7 +287,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 
 ### F. Barrierefreiheit
 
-210. **R7-210** 🔴 **`aria-label` auf `<span class="score">` wird ignoriert** (`web/app.js:588`) Auf generischen Elementen ist `aria-label` laut ARIA 1.2 nicht erlaubt, NVDA und VoiceOver lesen nur „82“. Unsichtbaren Text „Gesamtwert 82 von 100“ statt `aria-label`. (S)
+210. **R7-210** 🔴 **`aria-label` auf `<span class="score">` wird ignoriert** (`web/app.js:588`) Auf generischen Elementen ist `aria-label` laut ARIA 1.2 nicht erlaubt, NVDA und VoiceOver lesen nur „82“. Unsichtbaren Text „Gesamtwert 82 von 100“ statt `aria-label`. (S) [x] erledigt, bereits auf main (unsichtbarer Text „Gesamtwert … von 100“) [dc-task:3492536649]
 211. **R7-211** 🔴 **Mini-Balken für Screenreader stumm** (`web/app.js:595`) `aria-label` auf einem `div` ohne Rolle, die Balken sind `aria-hidden`. Die Stärke je Kategorie fehlt ganz. Werte als unsichtbaren Text („Party 80 %“) oder Liste. (S)
 212. **R7-212** 🔴 **Statuszeile wird jede Sekunde neu gesetzt** (`web/app.js:365`) Auch ohne neue Sekunde wird `textContent` mit gleichem Text überschrieben; manche Screenreader melden jede Änderung. Nur schreiben, wenn sich der Text ändert. (S)
 213. **R7-213** 🔴 **`#compare` liest bei jedem Neurechnen die ganze Tabelle vor** (`web/app.html:349`) `aria-live` auf dem Vergleich, `renderCompare` läuft bei jedem `compute` (auch beim Tippen eines Namens). `aria-live` entfernen und nur beim Öffnen des Vergleichs eine kurze Meldung geben. (S)
