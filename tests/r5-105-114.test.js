@@ -28,3 +28,20 @@ test('R5-112: Vergleich markiert den besten Wert je Zeile, nicht bei Gleichstand
   assert.deepEqual(r.Sterne.best, [false, false]);
   assert.deepEqual(rows([two[0], { ...two[1], currency: '£' }]).Gesamtpreis.best, [false, false]);
 });
+
+test('R5-113: außerhalb von Suche und Unterkunft wird die Seite nicht beobachtet', { skip }, async () => {
+  const { w, api, doc } = makePage({ body: '', url: 'https://www.airbnb.de/experiences', chrome: chromeMock() });
+  await sleep(30);
+  let observed = 0;
+  const { observe, disconnect } = w.MutationObserver.prototype;
+  w.MutationObserver.prototype.observe = function (...a) { observed++; return observe.apply(this, a); };
+  w.MutationObserver.prototype.disconnect = function () { observed--; return disconnect.call(this); };
+  api.route();
+  assert.equal(observed, 0);
+  w.history.pushState({}, '', '/s/Barcelona/homes?adults=4'); api.route();
+  assert.equal(observed, 1);
+  doc.body.innerHTML = searchBody(); // nachgeladene Treffer: der Observer baut das Panel
+  assert.ok(await until(() => shadow(doc, 'sm-search')?.querySelector('.item.hotel'), 900));
+  w.history.pushState({}, '', '/experiences'); api.route();
+  assert.equal(observed, 0);
+});

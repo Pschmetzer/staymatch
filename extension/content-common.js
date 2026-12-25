@@ -357,7 +357,17 @@
     }
     let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null;
     const relevant = () => isList(location.pathname) || P.ROOM_RE.test(location.pathname);
+    // R5-113: die Seite nur auf Trefferlisten und Unterkunftsseiten beobachten, sonst ist der Observer abgehängt.
+    // Die Skripte bleiben auf der ganzen Domain geladen: Airbnb wechselt ohne Neuladen dorthin.
+    let observer = null, watching = false;
+    function watch() {
+      const on = relevant();
+      if (!observer || on === watching) return;
+      watching = on;
+      if (on) observer.observe(document.body, { childList: true, subtree: true }); else observer.disconnect();
+    }
     function route() {
+      watch();
       reposition();
       const path = location.pathname;
       const roomId = path.match(P.ROOM_RE)?.[1];
@@ -376,16 +386,18 @@
     SMC.route = route;
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten
     const hook = () => {
-    new MutationObserver(muts => {
+    observer = new MutationObserver(muts => {
       // eigene Änderungen ignorieren
       const ours = n => n?.nodeType === 1 && !!n.closest('[data-staymatch]');
-      if (!relevant() && location.href === lastUrl) return; // andere Airbnb-Seiten: nichts tun
       if (muts.every(m => ours(m.target) || (m.addedNodes.length && [...m.addedNodes].every(ours)))) return;
       clearTimeout(debounce); debounce = setTimeout(route, T.debounce ?? 700);
-    }).observe(document.body, { childList: true, subtree: true });
+    });
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
     // R7: mit Navigation API kein zusätzliches popstate (sonst lief route() bei Zurück doppelt)
-    if (window.navigation?.addEventListener) window.navigation.addEventListener('navigatesuccess', () => route());
+    if (window.navigation?.addEventListener) {
+      window.navigation.addEventListener('navigatesuccess', () => route());
+      window.navigation.addEventListener('currententrychange', () => watch()); // auch wenn die Navigation der Seite nicht „erfolgreich“ endet
+    }
     else { setInterval(() => { if (location.href !== lastUrl) route(); }, 1000); window.addEventListener('popstate', () => route()); }
     route();
     };

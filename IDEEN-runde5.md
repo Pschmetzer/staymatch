@@ -142,7 +142,7 @@ Dateipfade: `ext/` = `extension/`.
 
 ## G. Plugin: Robustheit, Navigation, Speicher 🟠
 
-- R5-113 🟠 `ext/content-common.js:156-162`: MutationObserver auf `document.body` der ganzen Domain plus `setInterval` alle 1000 ms, nie gestoppt. Auf `/s/*` und `/rooms/*` beschränken, Navigation API oder `popstate` nutzen.
+- [x] R5-113 🟠 `ext/content-common.js:156-162`: MutationObserver auf `document.body` der ganzen Domain plus `setInterval` alle 1000 ms, nie gestoppt. Auf `/s/*` und `/rooms/*` beschränken, Navigation API oder `popstate` nutzen. Umgesetzt (Status: PR): Observer außerhalb von Suche, Wunschliste und Unterkunft abgehängt; die Navigation API stand schon, der Intervall läuft nur ohne sie (bei `minimum_chrome_version` 110 nie in Chrome). Die Skripte bleiben auf der Domain geladen, sonst fehlten sie nach Wechseln ohne Neuladen.
 - R5-114 🟠 `ext/content-common.js:146`: Reines Kartenverschieben setzt `SMC.search.reset()`, das Panel flackert, Budgeteingabe geht verloren.
 - R5-115 🟠 `ext/content-common.js:15-21`: Lesen-Ändern-Schreiben ohne Sperre, zwei Tabs oder Notiz plus Vote überschreiben sich. Kein `try/catch` bei `storage.local.set`: bei vollem Kontingent schlägt es lautlos fehl.
 - R5-116 🟠 `ext/content-common.js:61`: `onChanged` hört nur auf `settings`. Neue Reise aus dem Viertel-Finder wirkt erst nach Neuladen.
