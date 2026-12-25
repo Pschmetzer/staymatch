@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Bewertungs-Signale und Plaketten (R7-521, R7-534 bis R7-538, R7-540)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: „3 Gäste kamen wieder“ zählt Gäste; die Kritik-Quote steht direkt unter den Sternen.&lt;/li&gt;
+&lt;li&gt;Plugin: Meldet eine neuere Bewertung Renovierung oder neue Matratzen, gelten ältere Warnungen dazu als evtl. überholt.&lt;/li&gt;
+&lt;li&gt;Plugin: Der Gästemix wird mit deiner Gruppe verglichen; bei vollständig geladenen Bewertungen auch Bewertungen pro Monat und lange Pausen.&lt;/li&gt;
+&lt;li&gt;Plugin: Kurze Texte in nur einer Sprache verstärken den Hinweis auf auffällige Bewertungen; verlorene Plaketten werden mit Datum gemeldet.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.&lt;/li&gt;
 &lt;li&gt;„Für wen?“ nennt jetzt auch Familien.&lt;/li&gt;
