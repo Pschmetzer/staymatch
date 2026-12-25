@@ -336,7 +336,8 @@ function exportCsv(withNotes) {
   const iso = ts => ts ? I.localDay(new Date(ts)) : '';
   const cols = ['title', 'kind', 'locality', 'rating', 'reviewCount', 'pricePerNight', 'currency', 'checkin', 'checkout', 'lastSeen', 'vote', 'visits', ...(withNotes ? ['note'] : []), 'url'];
   const esc = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
-  const val = (i, c) => c === 'lastSeen' ? iso(i.lastSeen) : i[c];
+  // R6-147: deutsches Excel liest „4.9“ als Datum oder Text: Zahlen mit dem Dezimalzeichen der Sprache
+  const val = (i, c) => c === 'lastSeen' ? iso(i.lastSeen) : ['rating', 'pricePerNight'].includes(c) && typeof i[c] === 'number' ? I18n.dec(i[c]) : i[c];
   download('staymatch.csv', '\ufeff' + [cols.join(';'), ...Object.values(listings).map(i => cols.map(c => esc(val(i, c))).join(';'))].join('\n'), 'text/csv;charset=utf-8');
 }
 // Chrome schließt das Popup oft, sobald der Dateidialog aufgeht: Import läuft in einem eigenen Tab (options.html).

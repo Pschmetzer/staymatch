@@ -94,3 +94,14 @@ for (const [name, button] of [['popup', 'export'], ['options', 'exportClean']]) 
     assert.deepEqual(freed, ['blob:x']);
   });
 }
+
+for (const [lang, rating, price] of [['de', '"4,9"', '"89,5"'], ['en', '"4.9"', '"89.5"']]) {
+  test(`R6-147: CSV auf ${lang} mit passendem Dezimalzeichen`, { skip }, async () => {
+    const { w, doc } = page('popup', { settings: { lang }, 'l:1': { id: '1', title: 'Loft 2.0', rating: 4.9, pricePerNight: 89.5 } });
+    await until(() => doc.getElementById('list').children.length);
+    let blob; w.URL.createObjectURL = b => { blob = b; return 'blob:x'; }; w.HTMLAnchorElement.prototype.click = () => {};
+    doc.getElementById('csv').click(); doc.getElementById('askOk').click();
+    const text = await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(blob); });
+    for (const x of [rating, price, '"Loft 2.0"']) assert.ok(text.includes(x), x + ' in ' + text);
+  });
+}
