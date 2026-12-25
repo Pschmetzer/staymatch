@@ -256,7 +256,7 @@
     if (mix) out.info.push(t('room.rv.mix', { top: mix.label || mix.top }) + (own && own.kind !== mix.top ? t('room.rv.mixOwn.' + own.key, { people: people || (own.key === 'family' ? '?' : 2) }) : ''));
     const lang = H.languages?.(rt);
     if (lang >= 3) out.info.push(t('room.rv.langs', { k: lang }));
-    else if (lang === 1 && rt.length >= 8 && rt.every(x => String(x).length < 80)) out.info.push(t('room.rv.short'));
+    else if (H.monoShort(rt)) out.info.push(t('room.rv.short'));
     const nf = H.numberFacts?.(rt) || [];
     if (nf.length) out.info.push(t('room.rv.facts', { list: nf.map(x => t('room.rv.quote', { x })).join(', ') }));
     for (const c of X?.claimConflicts(item.extra?.claims, item.hints) || []) out.warn.push(c);

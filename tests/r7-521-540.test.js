@@ -54,3 +54,13 @@ test('R7-536: Dichte und Lücke nur, wenn alle Bewertungen datiert gelesen sind'
   assert.equal(H.reviewDensity([...texts.slice(1), 'Gut.'], 5, now), null);
   assert.equal(H.reviewDensity([...texts.slice(1), 'Anna\nvor 2 Jahren\nGut.'], 5, now), null);
 });
+
+test('R7-537: kurze einsprachige Texte verstärken den Verdacht, allein lösen sie keinen aus', () => {
+  const R = globalThis.StayMatchRank;
+  const texts = Array.from({ length: 8 }, (_, i) => `Sehr gut und wir waren froh ${i}`);
+  const dup = R.reviewDupStats(texts);
+  assert.equal(dup.mono, true);
+  assert.equal(R.fakeReviewHint({ rating: 4.7, reviewCount: 40, reviewDup: dup }), null);
+  assert.match(R.fakeReviewHint({ rating: 5, reviewCount: 7, reviewDup: dup }), /noch wenig aussagekräftig\. Dazu kommt/);
+  assert.ok(!R.reviewDupStats([...texts.slice(1), 'The stay was very nice and we loved it']).mono);
+});

@@ -483,6 +483,8 @@
     for (const t of texts || []) { let best = null, bs = 0; for (const [k, re] of Object.entries(LANGS)) { const n = (String(t).match(new RegExp(re.source, 'gi')) || []).length; if (n > bs) { bs = n; best = k; } } if (best && bs >= 2) seen.add(best); }
     return seen.size;
   }
+  // R7-537: viele Bewertungen, alle kurz und in derselben Sprache (grob, nur ein Zusatzhinweis)
+  const monoShort = texts => (texts || []).length >= 8 && texts.every(x => String(x).length < 80) && languages(texts) === 1;
   // Konkrete Zahlen aus Bewertungen („10 Minuten zur Metro“, „3. Stock ohne Aufzug“)
   function numberFacts(texts) {
     const out = [];
@@ -560,5 +562,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, returningGuests, reviewDate, reviewDensity, renovationOutdated, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, returningGuests, reviewDate, reviewDensity, renovationOutdated, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, keywordTrend, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);
