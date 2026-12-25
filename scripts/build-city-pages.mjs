@@ -73,7 +73,7 @@ export function rankCity(d) {
   }
   const cats = {};
   for (const p of pois) cats[p.cat] = (cats[p.cat] || 0) + 1;
-  return { areas: areas.length, eligible, pois: pois.length, cats, radius: RADIUS, top: out };
+  return { areas: areas.length, eligible, pois: pois.filter(p => p.cat !== 'lux').length, cats, radius: RADIUS, top: out };
 }
 
 

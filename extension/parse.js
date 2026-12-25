@@ -9,7 +9,7 @@
   const ROOM_LINKS = 'a[href*="/rooms/"], a[href*="/luxury/listing/"]';
 
   // Zahl: "1.234", "1 234", "12,50", "702", indisch "1,23,456" (R7)
-  const AMT = '(?:\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009 ]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?';
+  const AMT = '(?:\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009\\u2019\' ]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?';
   // Währungen; Dollar-Arten zuerst, damit "US$" nicht als "$" zählt. Wortgrenze per Lookahead (\b geht bei "ł" nicht).
   // R9: auch indische/ungarische/türkische/asiatische Zeichen und ISO-Codes („INR 4.500“, „120 Ft“).
   // R7: kein Buchstabe davor („Una casa per lei“ ist keine Währung)
@@ -25,9 +25,9 @@
   const MONTH_RE = /pro monat|per month|\/ ?(?:monat|month|mois|mese|mes|mês|maand)(?![\p{L}])|monatlich(?!\p{L}| rabatt)|\bmonthly\b(?! (?:stay )?discount)|par mois|al mese|(?:por|al) mes(?![\p{L}])|por mês|per maand|miesięcznie|za miesiąc/iu;
 
   function toNumber(s) {
-    const m = String(s).match(new RegExp(`^(\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009 ]\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?$`));
+    const m = String(s).match(new RegExp(`^(\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009\\u2019' ]\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?$`));
     if (!m) return null;
-    return +(m[1].replace(/[.,    ]/g, '') + (m[2] ? '.' + m[2] : ''));
+    return +(m[1].replace(/[.,    \u2019']/g, '') + (m[2] ? '.' + m[2] : ''));
   }
 
   function num(s) {
