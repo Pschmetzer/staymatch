@@ -85,3 +85,10 @@ test('R6-130: kein zweiter Abzug für gewerbliche Gastgeber bei Wunsch „kein G
   assert.equal(r.adjust, 0);
   assert.ok(r.warn.includes('Gewerblicher Gastgeber'));
 });
+
+test('R6-131: Vergleichszeile „Betten“ zeigt die Schlafplätze wie das Panel', () => {
+  const cell = l => R.compareRows(R.rankListings([l], { people: 4 }), { people: 4 }).find(r => r.label === 'Betten').cells[0];
+  assert.equal(cell({ id: '1', beds: 2, sleeps: 4 }), '4 Schlafplätze');
+  assert.equal(cell({ id: '2', beds: 2 }), '2');
+  assert.equal(cell({ id: '3' }), '–');
+});

@@ -665,7 +665,8 @@
       [t('rank.cmp.night'), l => l.rank.ppn?.night == null ? '–' : money(l.rank.ppn.night, l.currency)],
       ...(ctx.people > 1 ? [[t('rank.cmp.person'), l => l.rank.ppn?.person == null ? '–' : money(l.rank.ppn.person, l.currency)]] : []),
       [t('rank.cmp.stars'), l => l.rating == null ? t('rank.cmp.new') : `${I18n.dec(String(l.rating))} (${l.reviewCount || 0})`],
-      [t('rank.cmp.beds'), l => fmt(l.beds)],
+      // R6-131: wie im Panel zählen die Schlafplätze, wenn sie bekannt sind
+      [t('rank.cmp.beds'), l => l.sleeps != null ? t('rank.beds.sleeps', { n: l.sleeps }) : fmt(l.beds)],
       [t('rank.cmp.baths'), l => l.baths == null ? '–' : I18n.dec(String(l.baths))],
       [t('rank.cmp.bedrooms'), l => fmt(l.bedrooms)],
       ...(ctx.people > 2 ? [[t('rank.cmp.perBed'), l => { const n = realSleeps(l); return n && l.rank.stay != null ? money(l.rank.stay / n, l.currency) : '–'; }]] : []),
