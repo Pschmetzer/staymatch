@@ -129,6 +129,14 @@
         <select id="maxcenter">
           <option value="0">any</option><option value="2">at most 2 km</option><option value="4">at most 4 km</option><option value="6">at most 6 km</option><option value="10">at most 10 km</option>
         </select>
+        <label for="maxtransit">Distance to the nearest train</label>
+        <select id="maxtransit">
+          <option value="0">any</option><option value="300">at most 300 m</option><option value="500">at most 500 m</option><option value="1000">at most 1 km</option>
+        </select>
+        <label for="minfood">Restaurants nearby</label>
+        <select id="minfood">
+          <option value="0">any</option><option value="5">at least 5</option><option value="10">at least 10</option><option value="25">at least 25</option>
+        </select>
         <label for="anchor">Anchor point (optional)</label>
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo anchorErr">
         <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
@@ -216,6 +224,7 @@
       <span id="resSummary"></span>
       <label for="sort">Sort <select id="sort"></select></label>
       <label><input type="checkbox" id="onlyFav"> Favourites only (<span id="favCount">0</span>)</label>
+      <label id="showHiddenWrap" hidden><input type="checkbox" id="showHidden"> Show hidden (<span id="hidCount">0</span>)</label>
       <label id="exclWrap" hidden><input type="checkbox" id="showExcl"> Also show excluded (<span id="exclCount">0</span>)</label>
     </div>
     <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
@@ -228,7 +237,7 @@
 </div>
 </main>
 <footer>
-  <div class="wrap">© 2026 StayMatch · Open Source (MIT) · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Not affiliated with Airbnb. · <a hreflang="de" href="/impressum">Legal notice (German)</a> · <a hreflang="de" href="/datenschutz">Privacy policy (German)</a></div>
+  <div class="wrap">© 2026 StayMatch · Open Source (MIT) · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Not affiliated with Airbnb. · <a hreflang="de" href="/impressum">Legal notice (German)</a> · <a hreflang="de" href="/datenschutz">Privacy policy (German)</a> · Images AI-generated (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">notice</a>)</div>
 </footer>
 <script src="/app-boot.js"></script>
 <!-- Reihenfolge wichtig: core.js zuerst (klassische Skripte, gemeinsamer globaler Bereich) -->
