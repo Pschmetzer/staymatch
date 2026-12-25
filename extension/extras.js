@@ -771,7 +771,7 @@
 
   // ================= Teil 3: Popup und Verlauf =================
   // Link-Echtheit: exakt eine Airbnb-Domain aus der Liste? Nachbauten („airbnb-secure-pay.com“) erkennen
-  const OFFICIAL_EXTRA = ['abnb.me', 'airbnb.hu', 'airbnb.co.in'];
+  const OFFICIAL_EXTRA = ['abnb.me']; // Kurzlink-Domain
   function linkCheck(url, domains) {
     let u; try { u = new URL(String(url).trim()); } catch { return { ok: false, text: tr('extras.link.invalid') }; }
     const host = u.hostname.toLowerCase().replace(/^www\./, '');

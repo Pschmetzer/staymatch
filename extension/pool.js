@@ -41,7 +41,7 @@
       const drop = ids.filter(i => !cur.has(i)).sort((a, b) => age(a) - age(b)).slice(0, ids.length - MAX);
       for (const i of drop) delete items[i];
     }
-    return { key, at: now, pages, items };
+    return { key, at: now, pages, items, ...(p.hidden?.length ? { hidden: p.hidden } : {}) }; // R6-65: ausgeblendete bleiben, solange die Sammlung lebt
   }
 
   root.StayMatchPool = { poolKey, pageOf, mergePool, TTL, MAX, MAP_PARAMS };

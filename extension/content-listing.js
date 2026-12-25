@@ -9,6 +9,16 @@
 
   const reviewHints = window.StayMatchHints.reviewHints; // einzige Quelle: hints.js
 
+  // R6-142: „Name - Ferienwohnungen zur Miete in …, … - Airbnb“ → „Name“. Nur mit Airbnb am Ende wird gekürzt,
+  // und davor nur ein Teil, der nach Airbnbs Kategorie aussieht (Stichwort oder Ort mit zwei Kommas), nie ein Teil des Namens.
+  const CATEGORY_RE = /zur Miete|Ferienwohnung|Ferienunterk|for rent|rentals?\b|en alquiler|à louer|in affitto|,[^,]*,/i;
+  function cleanTitle(s) {
+    const full = String(s || '').trim(), short = full.replace(/\s+[-–—|]\s+Airbnb(?:\.[a-z.]+)?$/i, '');
+    if (short === full) return full;
+    const parts = short.split(/(\s+[-–—]\s+)/);
+    return parts.length > 1 && CATEGORY_RE.test(parts.at(-1)) ? parts.slice(0, -2).join('') : short;
+  }
+
   function roomData(id) {
     // R7: auch Objekte in „@graph“; der erste Treffer gilt (spätere Skripte überschreiben ihn nicht)
     let ld = null;
@@ -69,7 +79,7 @@
     return {
       ...found,
       id, url: location.origin + location.pathname,
-      title: ld.name || meta('og:title') || document.title,
+      title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
       photoCount: P.photoCount(document, id), // R6-29
       rating: Number.isFinite(ratingVal) ? ratingVal : null,
