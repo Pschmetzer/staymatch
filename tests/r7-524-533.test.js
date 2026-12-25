@@ -45,3 +45,11 @@ test('R7-529 Warmwasser und Dusche', () => {
     assert.deepEqual(H.reviewHints(s), ['⚠️ Warmwasser'], s);
   assert.deepEqual(H.reviewHints('Der Wasserdruck war super.'), []);
 });
+
+test('R7-530 Geruch und Feuchtigkeit wiegt schwer: vorn in der Liste und gegen den Wunsch „sauber“', () => {
+  const hints = H.reviewHintData('Es war laut. Sehr laut. Schimmel im Bad.');
+  assert.deepEqual(hints.map(e => e.key), ['Geruch/Feuchtigkeit', 'laut']);
+  assert.equal(R.reviewConflicts(hints, ['clean']).length, 1);
+  assert.deepEqual(R.reviewConflicts(H.reviewHintData('Kein Schimmel.'), ['clean']), []);
+  assert.deepEqual(H.reviewHints('Feuchttücher und Feuchtigkeitscreme lagen bereit.'), []);
+});

@@ -291,7 +291,7 @@
     // R7 E: weitere Kategorien (Runde 7 E, Bewertungs-Analyse)
     ['Matratze schlecht', /\b((matratzen?|schlafsofa|schlafcouch)\s+(?:(?:war|ist|waren|sind)\s+)?(?:(?:sehr|viel|total|echt|ziemlich|etwas)\s+)?(?:zu\s+)?(durchgelegen|alt|weich|hart|kaputt|unbequem)|durchgelegen\w*|(saggy|old|worn|lumpy|hard)\s+(mattress(es)?|sofa ?bed)|(mattress(es)?|sofa ?bed)\s+(?:(?:was|were|is|are)\s+)?(?:(?:very|really|too)\s+)?(saggy|old|worn|lumpy|hard|uncomfortable)|(mattress(es)?|sofa ?bed)\s+(was|were|is|are)\s+(too|very)\s+soft)\b/, false, false],
     ['Warmwasser', /\b(kein\w*\s+warm(es)?\s*wasser|warmwasser\s+(war\s+)?(knapp|kalt|aus)|boiler\s+(?:(?:war|ist)\s+)?(?:(?:viel|etwas|deutlich)\s+)?(?:zu\s+)?klein|(?:wenig|kaum|kein)\s+wasserdruck|wasserdruck\s+(war\s+)?(schwach|gering)|no hot water|(low|poor|weak) water pressure|hot water ran out)\b/, false, false],
-    ['Geruch/Feuchtigkeit', /\b(schimmel\w*|muffig\w*|modrig\w*|feucht\w*|rauchgeruch|roch nach (rauch|zigaretten)|mou?ld\w*|musty|damp|mildew|smelled of smoke|smell of smoke)\b/, false, true],
+    ['Geruch/Feuchtigkeit', /\b(schimmel\w*|muffig\w*|modrig\w*|feucht(?!tuch|tücher|igkeitscreme|igkeitspflege)\w*|rauchgeruch|roch nach (rauch|zigaretten)|mou?ld\w*|musty|damp|mildew|smelled of smoke|smell of smoke)\b/, false, true],
     ['neighbours', /\b(nachbarn?\s+(haben\s+sich\s+)?beschwer\w*|hausverwaltung\s+kam|neighbou?rs?\s+complained|building manager came)\b/, false, false],
     ['sichere Gegend', /\b(nachts\s+sicher|sichere\w*\s+(gegend|viertel|nachbarschaft)|felt (very )?safe|safe (area|neighbou?rhood))\b/, true, true],
     ['unsicher', /\b(unsichere\w*\s+(gegend|viertel|straße)|(fühlte\w*)\s+(mich|uns)\s+(nachts\s+)?unsicher|dunkle\w*\s+hinterhof|dunkle\w*\s+gasse|felt unsafe|unsafe (area|neighbou?rhood)|sketchy)\b/, false, false],
@@ -359,7 +359,9 @@
   const END = String.raw`(?=\s*(?:[.!?,;)]|$))`;
   const NO_PROBLEM = U(new RegExp(String.raw`^\s*(?::|–|—)?\s*(?:(?:war|ist|waren|was|is|were)\s+)?(?:(?:es|das|it|that)\s+)?(?:(?:überhaupt|gar|absolut|really)\s+)?(?:kein(?:e)?\s+(?:großes\s+)?probleme?|nicht (?:das |ein )?problem|no (?:big )?(?:problem|issue)s?|not (?:a |an )?(?:big )?(?:problem|issue))` + END));
   const NOT_AFTER = U(new RegExp(String.raw`^\s+(?:(?:it|they)\s+)?(?:war|ist|waren|sind|was|is|were|are)\s+(?:(?:es|das|er|sie)\s+)?(?:(?:leider|gar|überhaupt|really)\s+)?(?:nicht|not)(?:\s+at all)?` + END));
-  // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
+  // R7-530: was Fotos nie zeigen, wiegt beim Sortieren dreifach, damit eine einzelne Nennung nicht hinten herausfällt
+  const weight = e => (!e.pos && e.id === 'Geruch/Feuchtigkeit' ? 3 : 1) * e.n;
+  // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst, gewichtet). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
   function hintCounts(text) {
     // Zeilenumbruch beendet den Satz: sonst verneint „Mai 2026“ aus dem Kopf (italienisch „mai“ = nie) die erste Textzeile
     const sentences = String(text || '').split(/(?<=[.!?])\s+|\n+/);
@@ -384,7 +386,7 @@
         e.n++; counts.set(key, e);
       }
     }
-    return [...counts.values()].sort((a, b) => b.n - a.n);
+    return [...counts.values()].sort((a, b) => weight(b) - weight(a));
   }
   const hintText = e => e.negated && I18n.has('hints.neg.' + e.id) ? t('hints.neg.' + e.id) : e.negated ? t('hints.not', { label: t('hints.l.' + e.id) }) : t('hints.l.' + e.id);
   // R7-112: gespeichert wird { key, positive, negated?, n }, nie ein Anzeigetext. Erkannt wird über key und positive.
