@@ -61,6 +61,7 @@ function wishesChanged() {
 const areaAwards = (ranked, ppl) => SM.awards(ranked, ppl, { luxury: wishes.includes('luxury') });
 let fairness = SM.cleanFairness(store.get('sm_fair', 0.6)); // Gewicht der unzufriedensten Person (Rest: Schnitt)
 const openTune = new WeakSet(); // welche Personen haben das Regler-Feld offen
+const openExpert = new WeakSet(), openLimits = new WeakSet(); // R6-296: darin „Experte“ und „Ausschließen“
 const openWhy = new WeakSet(); // welche Personen haben das Gewichte-Fenster offen
 // Kurzbeschreibung je Typ unter dem Auswahlfeld (passend zu SM.PRESETS in core.js)
 const TYPE_D = { daily: t('Supermarkt, Bäcker und Apotheke ums Eck, für Selbstkocher.'), party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), photos: t('Aussichtspunkte und Kunstwerke im Freien (Murals, Skulpturen).'), romantic: t('Ruhige Ecken, Restaurants, Schönes zum Ansehen.'), nightowl: t('Spät unterwegs: Bars, Essen, kurze Wege zur Bahn.'), earlybird: t('Morgens ruhig: Parks, Cafés, Sport, wenig Nachtleben.'), backpacker: t('Günstig unterwegs: Bahn, Imbisse und Lokale, etwas Nachtleben.'), luxury: t('Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
@@ -234,6 +235,7 @@ function renderPeople() {
     row.children[2].onclick = () => { openTune.has(p) ? openTune.delete(p) : openTune.add(p); renderPeople(); };
     row.children[3].onclick = () => { offerUndo(t('{name} entfernt.', { name: p.name })); removePerson(i); };
     if (solo()) { row.classList.add('solo'); row.children[0].hidden = row.children[3].hidden = true; }
+    else row.classList.add(SM.personColor(i)); // R6-297: Farbstreifen am Namen, gleiche Farbe wie in den Ergebnissen
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
@@ -290,46 +292,70 @@ function typeInfo(p, n) {
   el.querySelector('button').onclick = () => { openWhy.has(p) ? openWhy.delete(p) : openWhy.add(p); renderPeople(); $('people').querySelectorAll('.tinfo button')[n].focus(); };
   return el;
 }
-// Schieberegler pro Person (-10..+10 je Kategorie) und „auf keinen Fall“ (Veto)
+// Feinjustieren pro Person (R6-296): je Kategorie ein Chip „egal → wichtig → sehr wichtig → stört“, Grenzen „lieber nicht“ → „Nie“ (R6-298).
+// Die Schieberegler (-10..+10) stehen darunter unter „Experte“; beide zeigen dieselben Gewichte.
 const vt = v => t('{n} von 10: {w}', { n: Math.round(v), w: v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal') });
+const STEPS = [[0, t('egal')], [0.5, t('wichtig')], [1, t('sehr wichtig')], [-0.7, t('stört')]];
+const stepOf = v => v < 0 ? 3 : v >= 0.8 ? 2 : v > 0 ? 1 : 0;
+const limitOf = (p, k) => (p.veto || []).includes(k) ? 2 : (p.soft || []).includes(k) ? 1 : 0;
+const LIMITS = ['–', t('lieber nicht'), t('nie')];
 function tunePanel(p, n) {
-  const neverLbl = c => t('Nie {cat} für {name}', { cat: lab(c.label), name: escapeHtml(p.name) });
-  const w = SM.weightsOf(p);
+  const who = escapeHtml(p.name), cats = Object.entries(SM.CATEGORIES);
   const el = document.createElement('div');
   el.className = 'tune';
-  el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Rechts = wichtig, links = stört. „Nie“ schließt Viertel mit viel davon ganz aus.', { name: escapeHtml(p.name) })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div><p class="warn" data-warn role="status"></p>
+  const wishLbl = t('Wünsche von {name}', { name: who }), limitLbl = t('Grenzen von {name}', { name: who });
+  el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Antippen wechselt: egal, wichtig, sehr wichtig, stört.', { name: who })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><p class="warn" data-warn role="status"></p><span class="sr" data-said role="status"></span>
+    <div class="wchips" role="group" aria-label="${wishLbl}">${cats.map(([k]) => `<button type="button" class="wchip" data-w="${k}"></button>`).join('')}</div>
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
-    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>` +
-    Object.entries(SM.CATEGORIES).map(([k, c]) => `<div class="trow">
-      <label for="t-${k}-${n}">${lab(c.label)}</label>
-      <input type="range" id="t-${k}-${n}" data-k="${k}" min="-10" max="10" step="1" value="${Math.round(w[k] * 10)}" aria-valuetext="${vt(w[k] * 10)}">
-      <output>${Math.round(w[k] * 10)}</output>
-      <label class="veto"><input type="checkbox" data-veto="${k}" aria-label="${neverLbl(c)}" ${(p.veto || []).includes(k) ? 'checked' : ''}> ${t('Nie')}</label>
-    </div>`).join('');
+    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
+    <details data-limits ${openLimits.has(p) || p.veto || p.soft ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“ oder „Nie“')}</summary>
+      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')}</p>
+      <div class="wchips" role="group" aria-label="${limitLbl}">${cats.map(([k]) => `<button type="button" class="wchip limit" data-veto="${k}"></button>`).join('')}</div></details>
+    <details data-expert ${openExpert.has(p) ? 'open' : ''}><summary>${t('Experte: Regler')}</summary>
+      <div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div>` +
+    cats.map(([k, c]) => `<div class="trow"><label for="t-${k}-${n}">${lab(c.label)}</label><input type="range" id="t-${k}-${n}" data-k="${k}" min="-10" max="10" step="1"><output></output></div>`).join('') + '</details>';
+  const paint = () => {
+    const w = SM.weightsOf(p);
+    el.querySelector('[data-cust]').hidden = !p.custom;
+    for (const [k, c] of cats) {
+      const b = el.querySelector(`[data-w="${k}"]`), i = stepOf(w[k]);
+      b.dataset.s = i; b.innerHTML = `${lab(c.label)}: <b>${STEPS[i][1]}</b>`;
+      const r = el.querySelector(`[data-k="${k}"]`), v = Math.round(w[k] * 10);
+      r.value = v; r.setAttribute('aria-valuetext', vt(v)); r.nextElementSibling.textContent = v;
+      const l = el.querySelector(`[data-veto="${k}"]`), m = limitOf(p, k);
+      l.dataset.l = m; l.innerHTML = m ? `${lab(c.label)}: <b>${LIMITS[m]}</b>` : lab(c.label);
+      l.setAttribute('aria-label', t('Grenze {cat} für {name}: {state}', { cat: lab(c.label), name: p.name, state: m ? LIMITS[m] : t('keine') }));
+    }
+    say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' '));
+  };
   if (!solo()) { // Gewicht im Schnitt (×2: Geburtstagskind)
     el.querySelector('.mix').insertAdjacentHTML('afterend', `<div class="trow mix"><label for="times-${n}">${t('Gewicht')}</label><select id="times-${n}" data-times>${[1, 2, 3].map(x => `<option value="${x}" ${(p.times || 1) === x ? 'selected' : ''}>${x === 1 ? t('zählt wie alle') : t('zählt ×{n}', { n: x })}</option>`).join('')}</select></div>`);
     el.querySelector('[data-times]').onchange = e => { +e.target.value > 1 ? p.times = +e.target.value : delete p.times; save(); };
   }
   el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.custom; save(); renderPeople(); };
-  const warn = () => { const w2 = SM.weightsOf(p); say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w2[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' ')); };
-  el.querySelectorAll('input[type=range]').forEach(r => {
-    r.oninput = () => {
-      el.querySelector('[data-cust]').hidden = false;
-      p.custom = SM.cleanWeights(Object.fromEntries([...el.querySelectorAll('input[type=range]')].map(x => [x.dataset.k, +x.value / 10])));
-      r.nextElementSibling.textContent = r.value; r.setAttribute('aria-valuetext', vt(+r.value));
-      warn(); save();
+  const setWeights = w => { p.custom = SM.cleanWeights(w); paint(); save(); };
+  el.querySelectorAll('[data-w]').forEach(b => {
+    b.onclick = () => {
+      const k = b.dataset.w;
+      setWeights({ ...SM.weightsOf(p), [k]: STEPS[(+b.dataset.s + 1) % STEPS.length][0] });
+      el.querySelector('[data-said]').textContent = b.textContent;
     };
   });
-  el.querySelectorAll('input[data-veto]').forEach(c => {
-    c.onchange = () => {
-      const set = new Set(p.veto || []); c.checked ? set.add(c.dataset.veto) : set.delete(c.dataset.veto);
-      p.veto = [...set]; if (!p.veto.length) delete p.veto;
-      warn(); save();
+  el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }); });
+  el.querySelectorAll('[data-veto]').forEach(c => {
+    c.onclick = () => {
+      const k = c.dataset.veto, next = (limitOf(p, k) + 1) % 3;
+      for (const [key, at] of [['soft', 1], ['veto', 2]]) {
+        const set = new Set(p[key] || []); next === at ? set.add(k) : set.delete(k);
+        p[key] = [...set]; if (!set.size) delete p[key];
+      }
+      paint(); save();
+      el.querySelector('[data-said]').textContent = c.getAttribute('aria-label');
     };
   });
-  const reset = el.querySelector('[data-reset]');
-  if (reset) reset.onclick = () => { delete p.custom; save(); renderPeople(); };
-  warn();
+  for (const [sel, set] of [['[data-expert]', openExpert], ['[data-limits]', openLimits]]) { const d = el.querySelector(sel); d.addEventListener('toggle', () => { d.open ? set.add(p) : set.delete(p); }); }
+  el.querySelector('[data-reset]').onclick = () => { delete p.custom; save(); renderPeople(); };
+  paint();
   return el;
 }
 function save(own = true) {
@@ -346,7 +372,7 @@ function save(own = true) {
 function syncPeople(list) {
   const next = list.length ? list : [{ name: t('Du'), type: 'sights' }];
   if (JSON.stringify(next) === JSON.stringify(people)) return;
-  next.forEach((p, i) => { for (const set of [openTune, openWhy]) if (people[i] && set.has(people[i])) set.add(p); });
+  next.forEach((p, i) => { for (const set of [openTune, openWhy, openExpert, openLimits]) if (people[i] && set.has(people[i])) set.add(p); });
   const fields = () => [...$('people').querySelectorAll('input, select, button')], at = fields().indexOf(document.activeElement);
   people = next; undoSnap = null; $('undo').hidden = true; // ein Rückgängig brächte den alten Stand zurück
   dropShareHash(); renderPeople(); rescore();
@@ -824,6 +850,7 @@ function clearResults(msg, keepHead) {
   for (const l of [layer, poiLayer]) if (l) l.remove(); // alte Kreise, Pins und Orte weg
   layer = poiLayer = null; circles = []; renderMap.key = null;
   if (!keepHead) lastView = null;
+  renderExcluded([]);
   if (msg) showAlert(msg);
   dispatchEvent(new Event('staymatch:render'));
 }
@@ -838,7 +865,7 @@ function scoreInWorker(data, r) {
         const v = (/[?&]v=([0-9a-f]+)/.exec(src('app.js')) || [])[1] || ''; // Inhalts-Hash des Builds, damit ein alter Worker nie zu neuen Skripten läuft
         scoreWorker = new Worker(`/score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
       }
-      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat })) }); scoreSent = data; }
+      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat, cafe: !!(p.tags && p.tags.amenity === 'cafe') })) }); scoreSent = data; }
       const id = ++scoreSeq, w = scoreWorker;
       const done = (e) => {
         if (!e.data || e.data.id !== id) return;
@@ -893,10 +920,11 @@ function computeRest(r) {
   ranked.forEach((a, i) => { a.delta = prev && prev.has(areaKey(a)) ? prev.get(areaKey(a)) - i : null; });
   lastView = { data: lastData, sortMode, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
     awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null };
+  const excluded = SM.sortAreas(withData.filter(a => a.vetoes.length), 'fair');
   if (!ranked.length) {
-    clearResults('', true); renderHead();
+    clearResults('', true); renderHead(); renderExcluded(excluded);
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.') : '');
-    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
+    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus oder mach daraus „lieber nicht“.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     return;
   }
@@ -908,7 +936,7 @@ function computeRest(r) {
   renderHead();
   renderWhatIf(byTotal, SM.sortAreas(withData, 'fair'), ppl);
   renderLinkFavs();
-  renderResults();
+  renderResults(); renderExcluded(excluded, byTotal[0]);
   const left = (onlyFav ? pool.length : SM.pickDiverse(pool, Infinity, minDist).length) - ranked.length; // nur, was „Mehr“ wirklich zeigen kann
   $('more').hidden = !(ranked.length >= shown && left > 0);
   $('more').textContent = t('{n} weitere Viertel anzeigen ({left} übrig)', { n: Math.min(8, left), left });
@@ -921,6 +949,25 @@ let rescoreTimer = null;
 const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); showAlert(t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.')); } }, 250); };
 $('more').onclick = () => { shown += 8; renderMap.keep = true; compute(); }; // Karte springt bei „Mehr“ nicht weg
 $('onlyFav').addEventListener('change', () => { shown = 8; compute(); });
+
+// R6-299: per „Nie“ ausgeschlossene Viertel auf Wunsch mit Grund zeigen, sonst fehlt das beste Viertel still
+const EXCL_MAX = 8;
+let excl = [[]];
+function renderExcluded(list, best) {
+  excl = [list, best];
+  const box = $('excluded');
+  $('exclWrap').hidden = !list.length; $('exclCount').textContent = String(list.length);
+  box.hidden = !list.length || !$('showExcl').checked;
+  const higher = t('Hätte eine höhere Wertung als Platz 1.'), more = t('Die {n} mit der höchsten Wertung von {all}.', { n: EXCL_MAX, all: list.length });
+  const item = a => {
+    const why = a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) })).join(', ');
+    const note = best && a.group.total > best.group.total ? `<br><span class="warn">${higher}</span>` : '';
+    return `<li><b>${escapeHtml(a.name)}</b> · ${t('{n}/100', { n: a.group.total })}<br>${escapeHtml(why)}${note}</li>`;
+  };
+  const head = t('Ausgeschlossen durch „Nie“');
+  box.innerHTML = box.hidden ? '' : `<h3>${head}</h3><ul class="excl">${list.slice(0, EXCL_MAX).map(item).join('')}</ul>` + (list.length > EXCL_MAX ? `<p class="muted">${more}</p>` : '');
+}
+$('showExcl').addEventListener('change', () => renderExcluded(...excl)); // nur diese Liste, offene Details der Karten bleiben
 
 // Kopfzeile: was wurde berechnet, Sortierung, Datenstand
 function renderHead() {
@@ -1005,7 +1052,16 @@ function renderResults() {
 
 // Karte ↔ Liste verbinden: Hover/Fokus auf Karte hebt den Kreis hervor, Klick auf Kreis springt zur Karte
 const resultsEl = $('results');
-const hi = (i, on) => { const c = circles[i]; if (c) c.setStyle({ weight: on ? 5 : 2, fillOpacity: on ? 0.3 : 0.12 }); };
+const hi = (i, on) => {
+  const c = circles[i]; if (c) c.setStyle({ weight: on ? 5 : 2, fillOpacity: on ? 0.3 : 0.12 });
+  const f = document.activeElement && document.activeElement.closest('#results article'); // Maus weg: zurück zur fokussierten Karte, sonst Platz 1
+  aimBox(on ? i : f ? +f.dataset.i : 0);
+};
+// R6-304: das gestrichelte Rechteck der Airbnb-Suche folgt der gewählten Karte
+let searchBox = null, boxAreas = [], boxR = 800;
+const boxBounds = a => { const dLat = boxR / 111320, dLon = boxR / (111320 * Math.cos(a.lat * Math.PI / 180)); return [[a.lat - dLat, a.lon - dLon], [a.lat + dLat, a.lon + dLon]]; };
+const boxTip = i => t('Airbnb-Suchausschnitt für Platz {n}', { n: i + 1 });
+function aimBox(i) { const a = boxAreas[i]; if (!searchBox || !a) return; searchBox.setBounds(boxBounds(a)); searchBox.setTooltipContent(boxTip(i)); }
 resultsEl.addEventListener('mouseover', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, true); });
 resultsEl.addEventListener('mouseout', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, false); });
 resultsEl.addEventListener('focusin', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, true); });
@@ -1044,8 +1100,9 @@ resultsEl.addEventListener('click', e => {
     if (open) { box.hidden = true; return; }
     chip.setAttribute('aria-expanded', 'true');
     const a = lastView.ranked[i], p = lastView.ppl[j];
-    const parts = SM.breakdown(a.norm, p.w);
-    box.innerHTML = t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
+    const parts = SM.breakdown(a.norm, p.w, p);
+    box.className = 'breakdown ' + SM.personColor(j);
+    box.innerHTML = SM.personBadge(p, j) + t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
       ? parts.map(x => `${lab(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') : t('Hier gibt es nichts, was diese Person sucht oder stört.'));
     box.hidden = false;
   }
@@ -1068,11 +1125,11 @@ function renderCompare() {
   const msg = t('Vergleich {a} gegen {b} geöffnet.', { a: A.name, b: B.name });
   if (renderCompare.last !== msg) { renderCompare.last = msg; $('cmpMsg').textContent = msg; }
   const cell = (v, win, side) => `<td class="${win === side ? 'win' : ''}">${v}${win === side ? ' ✓' : ''}</td>`;
-  const row = (label, x) => `<tr><th scope="row">${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
+  const row = (label, x, badge = '') => `<tr><th scope="row">${badge}${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
   el.innerHTML = `<div class="card"><table class="cmp-table"><caption>${t('Vergleich: {a} gegen {b}', { a: escapeHtml(A.name), b: escapeHtml(B.name) })}</caption>
     <thead><tr><td></td><th scope="col">${escapeHtml(A.name)}</th><th scope="col">${escapeHtml(B.name)}</th></tr></thead>
     <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c.total)}
-    ${c.persons.map(p => row(t('Zufriedenheit {name}', { name: p.name }), p)).join('')}
+    ${c.persons.map((p, j) => row(t('Zufriedenheit {name}', { name: p.name }), p, solo() ? '' : SM.personBadge(p, j))).join('')}
     ${c.cats.map(x => row(t('{label} (Anzahl)', { label: lab(x.label) }), x)).join('')}</tbody></table>
     <button type="button" class="link" id="cmpClose">${t('Vergleich schließen')}</button></div>`;
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
@@ -1203,6 +1260,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
     : t('Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).', { name: lastView.ppl[pi].name });
   if (L.Browser.mobile) $('mapLegend').textContent = t('Mit zwei Fingern bewegen.') + ' ' + $('mapLegend').textContent;
   $('mapLegend').textContent += ' ' + t('Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { r, min: SM.walkMin(r) });
+  if (pi >= 0) $('mapLegend').insertAdjacentHTML('afterbegin', SM.personBadge(lastView.ppl[pi], pi)); // R6-297: Pins in der Farbe der Person
   // Weitere bewertete Viertel als kleine Punkte (grün gut, rot schwach)
   const rest = (lastView ? lastView.okAreas : []).filter(a => !ranked.includes(a)).sort((x, y) => score(y) - score(x)).slice(0, 150);
   const on = [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi);
@@ -1219,19 +1277,19 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   // Kreis = Wertungsradius (gleich wie in der Wertung und im Airbnb-Ausschnitt)
   circles = ranked.map((a, i) => {
     const c = L.circle([a.lat, a.lon], { radius: r, color: color(a, i), weight: 2, fillOpacity: 0.12 }); // Tooltip nur am Pin
-    c.on('click', () => goto(i)); c.on('mouseover', () => mark(i, true)); c.on('mouseout', () => mark(i, false));
+    c.on('click', () => goto(i)); c.on('mouseover', () => { mark(i, true); aimBox(i); }); c.on('mouseout', () => { mark(i, false); aimBox(0); });
     return c;
   });
   const pins = ranked.map((a, i) => {
-    const m = L.marker([a.lat, a.lon], { icon: L.divIcon({ className: '', html: `<div class="numpin ${i ? 'n' : ''}">${i + 1}</div>`, iconSize: [24, 24] }), keyboard: false })
+    const m = L.marker([a.lat, a.lon], { icon: L.divIcon({ className: '', html: `<div class="numpin ${pi >= 0 ? SM.personColor(pi) : i ? 'n' : ''}">${i + 1}</div>`, iconSize: [24, 24] }), keyboard: false })
       .bindTooltip(`${i + 1}. ${escapeHtml(a.name)} (${pi < 0 ? '' : escapeHtml(lastView.ppl[pi].name) + ': '}${score(a)})`);
     m.on('click', () => goto(i)); return m;
   });
   const others = rest.map(a =>
     L.circleMarker([a.lat, a.lon], { radius: 5, weight: 1, color: `hsl(${Math.round(Math.max(0, Math.min(100, score(a))) * 1.2)},65%,45%)`, fillOpacity: 0.7 }).bindTooltip(`${escapeHtml(a.name)} (${score(a)})`));
-  // Suchausschnitt der Airbnb-Suche für Platz 1
-  const a0 = ranked[0], dLat = r / 111320, dLon = r / (111320 * Math.cos(a0.lat * Math.PI / 180));
-  const box = L.rectangle([[a0.lat - dLat, a0.lon - dLon], [a0.lat + dLat, a0.lon + dLon]], { color: col('accent'), weight: 1, dashArray: '4 4', fill: false, interactive: false }).bindTooltip(t('Airbnb-Suchausschnitt für Platz 1'));
+  // Suchausschnitt der Airbnb-Suche: Platz 1, folgt der Karte unter Maus oder Fokus (aimBox)
+  boxAreas = ranked; boxR = r;
+  const box = searchBox = L.rectangle(boxBounds(ranked[0]), { color: col('accent'), weight: 1, dashArray: '4 4', fill: false, interactive: false }).bindTooltip(boxTip(0));
   layer = L.layerGroup([...others, ...circles, box, ...pins]).addTo(map);
   // Orte als Punkte (nur in den gezeigten Vierteln, höchstens 1500)
   const dots = [], cell = r / 111320, idx = new Map(), cnt = {}; // Raster der gezeigten Viertel: nicht jede Entfernung neu rechnen
@@ -1334,11 +1392,16 @@ $('share').onclick = async () => {
   if (!anon && !initials) history.replaceState(null, '', await link); // Namen nicht unnötig in die Adresszeile (Verlauf, Lesezeichen)
 };
 // Alle lokalen Daten löschen (Namen, Gruppen, Favoriten, Reise, Städte-Cache): alles unter sm_, nach Rückfrage
+const clearStored = (keep = []) => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };
+const reloadClean = query => { history.replaceState(null, '', location.pathname + query); $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600); };
 $('wipeAll').onclick = () => {
   if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reise)? Das lässt sich nicht rückgängig machen.'))) return;
-  try { Object.keys(localStorage).filter(k => k.startsWith('sm_')).forEach(k => localStorage.removeItem(k)); } catch {}
-  history.replaceState(null, '', location.pathname + location.search);
-  $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600);
+  clearStored(); reloadClean(location.search);
+};
+// R6-295: Neu beginnen. Die Favoriten bleiben; auch ?c= fällt weg, sonst stünde die alte Stadt gleich wieder da
+$('restart').onclick = () => {
+  if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.'))) return;
+  clearStored(['sm_fav']); reloadClean('');
 };
 // Beim Hineinspringen alles markieren: die gemerkte Stadt lässt sich sofort überschreiben
 {

@@ -148,11 +148,12 @@
     <label class="hint blk"><input type="checkbox" id="shareAnon"> Ohne Namen teilen (Mitreisende erscheinen als „Person 1, 2 …“)</label>
     <label class="hint blk"><input type="checkbox" id="shareInit"> Nur Initialen teilen (aus „Anna Berg“ wird „A. B.“)</label>
     <div class="hint" id="shareMsg" role="status" aria-live="polite"></div>
+    <p class="hint"><button type="button" class="link" id="restart">Neu beginnen (Favoriten bleiben)</button></p>
     <p class="hint"><button type="button" class="link" id="wipeAll">Alle lokalen Daten löschen</button> <span id="wipeMsg" role="status" aria-live="polite"></span></p>
     <div class="hint">Daten: OpenStreetMap (Orte im Umkreis, nähere zählen mehr). Für Ortssuche, Orte und Kartenkacheln werden OpenStreetMap-Dienste angefragt. <a href="/datenschutz">Datenschutz</a>.</div>
     <details>
       <summary>Wie wird gewertet?</summary>
-      <div class="body">Standardmäßig zählt (wenn ihr mehrere seid) zu 60 % die am wenigsten zufriedene Person (ab 10: die zwei) und zu 40 % der Schnitt, so gewinnt nicht einfach die Mehrheit. Mit dem Fairness-Regler änderst du das Verhältnis. Das Budget ändert die Wertung nicht, es filtert nur die Airbnb-Suche. Die Preislage je Viertel ist eine grobe Schätzung aus Lage und Sehenswürdigkeiten. Ändern sich Reisende oder Umkreis, wird sofort neu gerechnet.</div>
+      <div class="body">Standardmäßig zählt (wenn ihr mehrere seid) zu 60 % die am wenigsten zufriedene Person (ab 10: die zwei) und zu 40 % der Schnitt, so gewinnt nicht einfach die Mehrheit. Mit dem Fairness-Regler änderst du das Verhältnis. Cafés zählen nur bis zum halben Umkreis, Sehenswürdigkeiten und Fotospots fast bis zum doppelten (bei 800 m: 400 und 1500 m). Das Budget ändert die Wertung nicht, es filtert nur die Airbnb-Suche. Die Preislage je Viertel ist eine grobe Schätzung aus Lage und Sehenswürdigkeiten. Ändern sich Reisende oder Umkreis, wird sofort neu gerechnet.</div>
     </details>
   </form>
   <section>
@@ -214,12 +215,14 @@
       <span id="resSummary"></span>
       <label for="sort">Sortieren <select id="sort"></select></label>
       <label><input type="checkbox" id="onlyFav"> Nur Favoriten (<span id="favCount">0</span>)</label>
+      <label id="exclWrap" hidden><input type="checkbox" id="showExcl"> Auch ausgeschlossene zeigen (<span id="exclCount">0</span>)</label>
     </div>
     <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
     <div id="compare"></div><p class="sr" id="cmpMsg" role="status"></p>
     <h2 class="sr">Ergebnisse</h2>
     <ol id="results" role="list" aria-busy="false"></ol>
     <button type="button" class="link" id="more" hidden>Mehr Viertel anzeigen</button>
+    <div id="excluded" hidden></div>
   </section>
 </div>
 </main>
