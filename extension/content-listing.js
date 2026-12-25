@@ -4,7 +4,7 @@
   const SMC = window.StayMatchContent, H = window.StayMatchHints, X = window.StayMatchExtras;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
-  const { getListing, saveListing, getTrip, h, panel, keys, T, copyText, SCAM_HELP_URL } = SMC;
+  const { warnText, getListing, saveListing, getTrip, h, panel, keys, T, copyText, SCAM_HELP_URL } = SMC;
   const scamHelp = () => h('a', { href: SCAM_HELP_URL, target: '_blank', rel: 'noopener' }, t('room.scamHelp'));
 
   const reviewHints = window.StayMatchHints.reviewHints; // einzige Quelle: hints.js
@@ -256,7 +256,8 @@
     // Warnungen, die schon als Konflikt mit deinen Wünschen genannt sind, nicht doppelt zeigen
     const warns = H.warnings(item.hints).filter(w => !conflicts.some(c => c.endsWith(w.replace(/^⚠️\s*/, ''))));
     const ppn = item.pricePerNight && ctx.people > 1 ? Math.round(item.pricePerNight / ctx.people) : null;
-    const note = h('textarea', { placeholder: t('room.note.placeholder'), 'aria-label': t('room.note.aria') });
+    // R6-83: sichtbare Beschriftung (der Platzhalter verschwindet beim Tippen) und verknüpfter Hilfetext
+    const note = h('textarea', { id: 'sm-note', placeholder: t('room.note.placeholder'), 'aria-describedby': 'sm-note-hint' });
     note.value = item.note || ''; // value statt innerHTML → kein Code-Einschleusen
     note.oninput = () => { clearTimeout(roomTimers.get(item.id)); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); saveListing(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
     // Etiketten („Plan A/B“): Schnellwahl plus eigene, bis zu 5; sichtbar und filterbar im Popup
@@ -312,7 +313,7 @@
     const moreOpen = !!old?.querySelector('details')?.open;
     panel('sm-room', visitsText, [
       // R7: Betrugshinweise dort, wo gebucht wird, ganz oben
-      item.scamSignals?.length ? h('div', { class: 'err', role: 'alert' }, h('b', {}, t('room.scam.head')), item.scamSignals.join(' · '), t('room.scam.tail'), scamHelp()) : null,
+      item.scamSignals?.length ? h('div', { class: 'err', role: 'alert' }, h('b', {}, warnText(t('room.scam.head'))), item.scamSignals.join(' · '), t('room.scam.tail'), scamHelp()) : null,
       ctx.place ? h('div', {}, h('b', {}, t('room.place', { rank: ctx.place.rank, of: ctx.place.of })), t('room.place.tail')) : null,
       // R7: Passt-Wert aus deiner letzten Suche, wenn du von dort kommst
       fs?.score != null ? h('div', {}, h('b', {}, t('room.score', { score: fs.score })), t('room.score.tail'), (fs.why || []).length ? ` · ${fs.why.slice(0, 2).join(' · ')}` : '') : null,
@@ -324,13 +325,13 @@
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
       days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
-      ...conflicts.map(c => h('div', { class: 'warn' }, '⚠️ ' + c)),
-      ...topWarn.map(c => h('div', { class: 'warn' }, '⚠️ ' + c)),
+      ...conflicts.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),
+      ...topWarn.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
-      item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')) + item.hints.join(' · ')) : null,
+      item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.join(' · '))) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
-      more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, x)))) : null,
+      more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, warnText(x))))) : null,
       h('div', { class: 'row' },
         h('button', { 'data-key': 'like', class: item.vote === 1 ? 'on' : '', 'aria-pressed': String(item.vote === 1), 'aria-keyshortcuts': 'Alt+Shift+L', title: 'Alt+Shift+L', onclick: () => setVote(1) }, t('room.like')),
         h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike'))),
@@ -338,7 +339,9 @@
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
         booked && ctx.people > 1 && total ? h('button', { onclick: async e => { e.target.textContent = (await copyText(advanceText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.advance')) : null),
       h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...['Plan A', 'Plan B', 'Plan C', ...tags.filter(t => !['Plan A', 'Plan B', 'Plan C'].includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
+      h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
       note,
+      h('div', { class: 'muted', id: 'sm-note-hint' }, t('room.note.hint')),
       h('div', { class: 'muted' }, t('room.keys')),
     ], { minimized, label: `StayMatch: ${short}, ${visitsText}` }); // R7: Screenreader erfahren, worum es geht
   }

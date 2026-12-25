@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Hinzugefügt (R5-158 bis R5-165)
+- Viertel-Finder: Typen Romantik, Nachteule, Frühaufsteher und Backpacker; Gewicht pro Person (×2/×3); Fairness-Streifen; Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.
+- Viertel-Finder, Karte: Punkt-Check für jede Stelle und Kompromiss-Heatmap.
+- Viertel-Finder, je Viertel: Nachtruhe, Heimweg und Alltagsorte für Alleinreisende, stufenfreie Station, Hunde und Spielplätze (soweit die Daten sie kennen).
+- Viertel-Finder: GeoJSON/KML, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief, Städtevorschläge und Tastaturkürzel.
+
 ### Plugin-Parser (R6-102 bis R6-111)
 - Fehlerbericht nennt Domain und Seitensprache; eine leere Suche zeigt „Keine Treffer“ statt eines Fehlers; die Reiter Entdeckungen und Services werden nicht mehr gelesen; Luxe-Seiten (`/luxury/listing/…`) werden erkannt.
 - Preise „zzgl. Gebühren/Steuern“ gelten nicht als „im Budget“; Ausstattung unter „Nicht verfügbar“ zählt nicht; die Stornofrist wird in Tage vor Anreise umgerechnet, mit Warnung unter 7 verbleibenden Tagen.
