@@ -928,7 +928,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Suchseite klüger
 
-674. **R7-674** 💡 **Wünsche aus einem Satz** „ruhige ganze Wohnung mit WLAN unter 120“ per Regex in Chips und Budget übersetzen, ohne KI. Gegenstück zu `parseGroup` (scoring.js) für Wünsche. (S)
+674. **R7-674** 💡 **Wünsche aus einem Satz** „ruhige ganze Wohnung mit WLAN unter 120“ per Regex in Chips und Budget übersetzen, ohne KI. Gegenstück zu `parseGroup` (scoring.js) für Wünsche. (S) [x] Status: PR – schon auf main (Satz-Feld im Panel: extras.wishesFromSentence; Viertel-Finder: scoring.parseWishes); nur abgehakt. [dc-task:4181587955]
 675. **R7-675** 💡 **Weiterblättern lohnt nicht mehr** Bringt die letzte Seite kaum noch Treffer über 70 Punkte, sagt das Panel „hier aufhören, deine Top 3 sind stabil“. Auswertung im Pool (pool.js). (S)
 676. **R7-676** 💡 **Kartenausschnitt-Tipp** Liegen die besten Treffer alle in einer Ecke der Karte, Vorschlag „Karte dorthin verschieben“. Koordinaten aus `fromState`. (S)
 677. **R7-677** 💡 **Filter-Vorschlag per Klick** „Setze mindestens 2 Schlafzimmer, das entfernt 18 unpassende“: Link mit geändertem Suchparameter, den du selbst öffnest. `searchParams` (parse.js). (S)
