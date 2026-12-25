@@ -2,7 +2,7 @@ const SM = window.StayMatch, C = window.StayMatchCore;
 const { t } = window.StayMatchI18n; // Texte: deutscher Text als Schlüssel, englisch aus i18n-en-app.js
 // Namen aus core.js (Typen, Kategorien) am Verwendungsort übersetzen; Bekanntes wird nachgeschlagen, alles andere bleibt unverändert
 const CAT_T = { party: t('Party'), chill: t('Chillen'), sights: t('Sightseeing'), food: t('Essen'), transit: t('ÖPNV'), shop: t('Einkaufen'), sport: t('Sport'), kids: t('Kinder'), arts: t('Kultur'), photo: t('Fotospots'), lux: t('Luxusorte') };
-const PRE_T = { party: t('🎉 Party'), chill: t('🌿 Chill'), sights: t('🏛️ Sightseeing'), foodie: t('🍝 Foodie'), family: t('👨‍👩‍👧 Familie'), nature: t('🌲 Natur'), shopping: t('🛍️ Shopping'), sport: t('🏃 Sport'), culture: t('🎭 Kultur'), photos: t('📸 Fotospots'), luxury: t('✨ Luxus/Komfort') };
+const PRE_T = { party: t('🎉 Party'), chill: t('🌿 Chill'), sights: t('🏛️ Sightseeing'), foodie: t('🍝 Foodie'), family: t('👨‍👩‍👧 Familie'), nature: t('🌲 Natur'), shopping: t('🛍️ Shopping'), sport: t('🏃 Sport'), culture: t('🎭 Kultur'), photos: t('📸 Fotospots'), romantic: t('🕯️ Romantik'), nightowl: t('🦉 Nachteule'), earlybird: t('🌅 Frühaufsteher'), backpacker: t('🎒 Backpacker'), luxury: t('✨ Luxus/Komfort') };
 const LBL = {};
 for (const [k, v] of Object.entries(SM.CATEGORIES)) if (CAT_T[k]) LBL[v.label] = CAT_T[k];
 for (const [k, v] of Object.entries(SM.PRESETS)) if (PRE_T[k]) LBL[v.label] = PRE_T[k];
@@ -62,7 +62,7 @@ let fairness = SM.cleanFairness(store.get('sm_fair', 0.6)); // Gewicht der unzuf
 const openTune = new WeakSet(); // welche Personen haben das Regler-Feld offen
 const openWhy = new WeakSet(); // welche Personen haben das Gewichte-Fenster offen
 // Kurzbeschreibung je Typ unter dem Auswahlfeld (passend zu SM.PRESETS in core.js)
-const TYPE_D = { party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), photos: t('Aussichtspunkte und Kunstwerke im Freien (Murals, Skulpturen).'), luxury: t('Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
+const TYPE_D = { party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), photos: t('Aussichtspunkte und Kunstwerke im Freien (Murals, Skulpturen).'), romantic: t('Ruhige Ecken, Restaurants, Schönes zum Ansehen.'), nightowl: t('Spät unterwegs: Bars, Essen, kurze Wege zur Bahn.'), earlybird: t('Morgens ruhig: Parks, Cafés, Sport, wenig Nachtleben.'), backpacker: t('Günstig unterwegs: Bahn, Imbisse und Lokale, etwas Nachtleben.'), luxury: t('Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
 let shown = 8;
 
 // ---- Rückgängig für Gruppenänderungen (Entfernen, Beispiel, Text, Vorlage) ----
@@ -258,6 +258,10 @@ function tunePanel(p, n) {
       <output>${Math.round(w[k] * 10)}</output>
       <label class="veto"><input type="checkbox" data-veto="${k}" aria-label="${neverLbl(c)}" ${(p.veto || []).includes(k) ? 'checked' : ''}> ${t('Nie')}</label>
     </div>`).join('');
+  if (!solo()) { // Gewicht im Schnitt (×2: Geburtstagskind)
+    el.querySelector('.mix').insertAdjacentHTML('afterend', `<div class="trow mix"><label for="times-${n}">${t('Gewicht')}</label><select id="times-${n}" data-times>${[1, 2, 3].map(x => `<option value="${x}" ${(p.times || 1) === x ? 'selected' : ''}>${x === 1 ? t('zählt wie alle') : t('zählt ×{n}', { n: x })}</option>`).join('')}</select></div>`);
+    el.querySelector('[data-times]').onchange = e => { +e.target.value > 1 ? p.times = +e.target.value : delete p.times; save(); };
+  }
   el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.custom; save(); renderPeople(); };
   const warn = () => { const w2 = SM.weightsOf(p); say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w2[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' ')); };
   el.querySelectorAll('input[type=range]').forEach(r => {
@@ -612,9 +616,9 @@ async function run(pick) {
     }
 
     setBusy.set(stepMsg(3, t('Bewerte Viertel')), 3, false, t('Bewerte Viertel'));
-    const { areas, pois } = SM.buildData(rows); // dieselben Orte als Punkt und Gebäude, Bahnhofseingänge: nur einmal zählen
+    const { areas, pois, extras } = SM.buildData(rows); // dieselben Orte als Punkt und Gebäude, Bahnhofseingänge: nur einmal zählen
     if (areas.length < 2) throw noRetry(t('Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.'));
-    lastData = { areas, pois, geo, q: cityId(city), qOld: normCity(city), at, meta, staleNote };
+    lastData = { areas, pois, extras, geo, q: cityId(city), qOld: normCity(city), at, meta, staleNote };
     if (!staleNote) migrateKeys(lastData); // älterer Rückfallstand darf gespeicherte Favoriten und Stimmen nicht umschreiben
     cmp = []; lastView = null; shown = 8; renderMap.key = null;
     // Hat sich die Stadt im Feld während der Suche geändert, bleibt der Hinweis „Ergebnisse gehören zur alten Stadt“
@@ -760,7 +764,7 @@ function computeRest(r) {
   const prev = lastView && lastView.data === lastData && lastView.sortMode === sortMode ? new Map(lastView.ranked.map((a, i) => [areaKey(a), i])) : null;
   ranked.forEach((a, i) => { a.delta = prev && prev.has(areaKey(a)) ? prev.get(areaKey(a)) - i : null; });
   lastView = { data: lastData, sortMode, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
-    awards: areaAwards(ranked, ppl), relevant };
+    awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null };
   if (!ranked.length) {
     clearResults('', true); renderHead();
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
@@ -949,6 +953,7 @@ function ensureMap() {
   map = L.map('map', { scrollWheelZoom: false }); // Mausrad scrollt die Seite; nach Klick in die Karte zoomt es
   map.on('click', () => map.scrollWheelZoom.enable()); map.on('mouseout', () => map.scrollWheelZoom.disable());
   syncTileAsk();
+  dispatchEvent(new CustomEvent('staymatch:map', { detail: map })); // app-more.js: Punkt-Check und Heatmap
   // Knopf: Ausschnitt der besten Viertel wiederherstellen
   const Fit = L.Control.extend({ onAdd: () => { const b = L.DomUtil.create('button', 'mapfit'); b.type = 'button'; b.textContent = '⤢'; b.title = b.ariaLabel = t('Ausschnitt zurücksetzen');
     L.DomEvent.disableClickPropagation(b); b.onclick = () => { renderMap.key = null; if (lastView) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }; return b; } });
@@ -1013,7 +1018,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   $('mapLegend').textContent = pi < 0 ? t('Nummern = beste Viertel, Platz 1 farbig. Kleine Punkte = weitere bewertete Viertel (grün gut, rot schwach). Gestrichelt: ausgewertete Fläche.')
     : t('Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).', { name: lastView.ppl[pi].name });
   $('mapLegend').textContent += ' ' + t('Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { r, min: SM.walkMin(r) });
-  const goto = i => { const el = $('area-' + i); if (el) { el.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); } };
+  const goto = i => { if (document.documentElement.dataset.pointcheck) return; const el = $('area-' + i); if (el) { el.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); } };
   const mark = (i, on) => { const el = $('area-' + i); if (el) el.classList.toggle('hl', on); };
   // Kreis = Wertungsradius (gleich wie in der Wertung und im Airbnb-Ausschnitt)
   circles = ranked.map((a, i) => {

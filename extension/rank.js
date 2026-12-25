@@ -379,7 +379,7 @@
   const sepNum = (n, d = 1) => I18n.dec(Math.round(n * 10 ** d) / 10 ** d);
 
   // R5-100: Währungen vergleichbar machen („€“ = „EUR“)
-  const CUR_ALIAS = { EUR: '€', GBP: '£', USD: '$', 'US$': '$', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', INR: '₹', TRY: '₺', RON: 'lei', JPY: '¥', AUD: 'A$', CAD: 'CA$', NZD: 'NZ$', MXN: 'MX$', BRL: 'R$' };
+  const CUR_ALIAS = { EUR: '€', GBP: '£', USD: '$', 'US$': '$', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', INR: '₹', TRY: '₺', RON: 'lei', JPY: '¥', AUD: 'A$', CAD: 'CA$', NZD: 'NZ$', MXN: 'MX$', BRL: 'R$', KRW: '₩', THB: '฿', ILS: '₪', VND: '₫', PHP: '₱', IDR: 'Rp', SGD: 'S$', HKD: 'HK$', TWD: 'NT$' };
   const normCur = c => (c ? CUR_ALIAS[String(c).trim().toUpperCase()] || String(c).trim() : null);
   // R5-170: feste, grobe Kurse (Einheiten je 1 €, Stand Ende 2026 ungeprüft gerundet), kein Netz. Stark schwankende (₺) fehlen mit Absicht.
   const PER_EUR = { '€': 1, '$': 1.1, '£': 0.86, CHF: 0.94, 'zł': 4.3, 'Kč': 24.5, Ft: 400, lei: 5, DKK: 7.46, SEK: 11, NOK: 11.7, 'CA$': 1.55, 'A$': 1.7, 'NZ$': 1.9, 'MX$': 20, 'R$': 6, '¥': 165, '₹': 95 };
