@@ -281,7 +281,7 @@
     .box.min .body { display: none; }
     .mini { display: none; font-weight: 600; margin-top: 4px; } .box.min .mini { display: block; }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    b.brand span { color: var(--accent); }
+    h2.brand { font: inherit; font-weight: 700; margin: 0; min-width: 0; } .brand span { color: var(--accent); }
     button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; cursor: pointer; }
     button.on { background: var(--accent); color: #fff; border: 2px solid var(--accent); padding: 4px 7px; font-weight: 600; }
     @media (forced-colors: active) { button.on, button[aria-pressed="true"] { background: Highlight; color: HighlightText; border: 2px solid HighlightText; forced-color-adjust: none; } }
@@ -392,7 +392,7 @@
     let styled = false;
     if (sheet) { try { root.adoptedStyleSheets = [sheet]; styled = true; } catch {} }
     box.append(...(styled ? [] : [h('style', {}, CSS)]),
-      h('div', { class: 'head' }, h('b', { class: 'brand' }, 'Stay', h('span', {}, 'Match'), ' · ', title), h('div', {}, dock, ' ', toggle, ' ', close)),
+      h('div', { class: 'head' }, h('h2', { class: 'brand' }, 'Stay', h('span', {}, 'Match'), ' · ', title), h('div', {}, dock, ' ', toggle, ' ', close)),
       opts.mini ? h('div', { class: 'mini' }, opts.mini) : '',
       h('div', { class: 'body' }, bodyNodes));
     makeDraggable(box, box.querySelector('.head'));

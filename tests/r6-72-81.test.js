@@ -32,3 +32,8 @@ test('R6-73: das Panel ist eine benannte Region, kein Dialog', { skip }, async (
   assert.equal(box.getAttribute('role'), 'region');
   assert.ok(box.getAttribute('aria-label'));
 });
+
+test('R6-74: der Panel-Titel ist eine Überschrift', { skip }, async () => {
+  const { root } = await search();
+  assert.match(root().querySelector('.box h2.brand').textContent, /^StayMatch · Top 3/);
+});
