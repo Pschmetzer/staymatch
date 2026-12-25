@@ -15,6 +15,19 @@ test('Gegenspieler: das verschiedenste Paar und das Viertel mit dem kleinsten gr
   assert.equal(I.rivals([area('X', [1, 1])], [ppl[0], ppl[2]]), null);
 });
 
+test('Punkt-Check: ein Viertelmittelpunkt bekommt denselben Wert wie das Viertel, die Viertel bleiben unverändert', () => {
+  const areas = [{ lat: 41, lon: 2 }, { lat: 41.02, lon: 2 }, { lat: 41.04, lon: 2 }];
+  const pois = areas.flatMap((a, i) => Array.from({ length: 20 * (i + 1) }, (_, j) => ({ lat: a.lat + j / 1e5, lon: a.lon, cat: j % 2 ? 'party' : 'chill' })));
+  SM.scoreAreas(areas, pois, 800);
+  const before = JSON.stringify(areas.map(a => a.norm)), ppl = [{ name: 'A', w: { party: 1, chill: 0.5 } }];
+  const [p] = I.scorePoints(areas, pois, [{ lat: 41.02, lon: 2 }], { r: 800, geo: { lat: 41, lon: 2 }, ppl, fairness: 0.6 });
+  assert.deepEqual(p.norm, areas[1].norm);
+  assert.equal(p.places, 40);
+  assert.equal(JSON.stringify(areas.map(a => a.norm)), before);
+  assert.equal(I.heatGrid([0, 0, 1, 1], 4).length, 16);
+  assert.deepEqual(I.heatGrid([1, 1, 0, 0]), []);
+});
+
 test('Gewicht ×2 zählt im Schnitt wie zwei gleiche Personen, das Minimum bleibt', () => {
   const norm = { party: 1, chill: 0 };
   const A = { name: 'A', w: { party: 1 } }, B = { name: 'B', w: { chill: 1 } };

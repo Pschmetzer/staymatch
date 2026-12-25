@@ -41,5 +41,5 @@ test('score-worker.js rechnet dasselbe wie scoreAreas im Hauptthread', () => {
   self.onmessage({ data: { type: 'score', id: 7, radius: 800 } });
   assert.equal(sent.length, 1);
   assert.equal(sent[0].type, 'scored'); assert.equal(sent[0].id, 7);
-  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].res)), JSON.parse(JSON.stringify(expected.map(a => ({ counts: a.counts, sums: a.sums, nearest: a.nearest, norm: a.norm, nearNorm: a.nearNorm })))));
+  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].res)), JSON.parse(JSON.stringify(expected.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, norm: a.norm, nearNorm: a.nearNorm })))));
 });

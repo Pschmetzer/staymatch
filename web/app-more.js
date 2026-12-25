@@ -41,7 +41,8 @@
     if (bands.length === 1) parts.push(t('Platz 1 bleibt {name}, egal wie ihr den Fairness-Regler stellt.', { name: name(b) }));
     else {
       if (up) parts.push(t('Platz 1 bleibt bis {p} % {name}, dann wechselt er zu {next}.', { p: b.to, name: name(b), next: name(up) }));
-      if (down) parts.push(t('Unter {p} % ist es {prev}.', { p: b.from, prev: name(down) }));
+      if (up && down) parts.push(t('Unter {p} % ist es {prev}.', { p: b.from, prev: name(down) }));
+      else if (down) parts.push(t('Platz 1 ist ab {p} % {name}, darunter {prev}.', { p: b.from, name: name(b), prev: name(down) }));
     }
     const bar = bands.map((x, i) => `<span style="flex:${x.to - x.from + 10};padding:2px 6px;border:1px solid var(--line);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;${i === at ? 'font-weight:600;border-color:var(--accent)' : ''}">${esc(x.area.name)} ${x.from === x.to ? x.from : `${x.from}–${x.to}`} %</span>`).join('');
     strip.innerHTML = `<p>⚖️ ${parts.join(' ')}</p><div style="display:flex;font-size:0.8125rem" aria-hidden="true">${bar}</div>`;
@@ -58,12 +59,63 @@
     duo.innerHTML = r ? '🤝 ' + t('{a} und {b} wünschen sich am Verschiedensten. Am wenigsten ärgert beide: <b>{area}</b> ({a} {x} von möglichen {bx}, {b} {y} von {by}).', { a: esc(a.name), b: esc(b.name), area: esc(r.area.name), x: a.at, bx: a.best, y: b.at, by: b.best }) : '';
   }
 
+  // ---------- Punkt-Check und Kompromiss-Heatmap (R5-161) ----------
+  let map = null, pin = null, heat = null, checking = false, heatTimer = null;
+  const tools = document.createElement('div');
+  tools.id = 'pointTools'; tools.className = 'xbox';
+  tools.innerHTML = `<button type="button" class="link" id="pointMode" aria-pressed="false">📍 ${t('Punkt-Check: auf die Karte klicken')}</button>
+    <button type="button" class="link" id="pointCentre">${t('Kartenmitte prüfen')}</button>
+    <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="heatOn" style="width:auto"> ${t('Kompromiss-Heatmap')}</label>
+    <p class="hint" id="pointOut" role="status" aria-live="polite"></p>`;
+  $('map').before(tools);
+  const out = $('pointOut');
+  const opts = v => ({ r: v.r, geo: v.geo, anchor: v.anchor, ppl: v.ppl, fairness: A.fair() });
+  const inData = (p, [s, w, n, e]) => p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e;
+  function checkPoint(ll) {
+    const v = A.view(), d = A.data(); if (!v || !d || !map) return;
+    if (pin) pin.remove(); pin = null;
+    if (!inData(ll, d.geo.bbox)) { out.textContent = t('Diese Stelle liegt außerhalb der ausgewerteten Fläche (gestrichelter Rahmen).'); return; }
+    const a = I.scorePoints(d.areas, d.pois, [{ lat: ll.lat, lon: ll.lng }], opts(v))[0];
+    const rail = a.nearest.transit != null ? t('Bahn {m} m', { m: a.nearest.transit }) : t('keine Bahn im Umkreis von 1,5 km');
+    const txt = a.places < I.MIN_PLACES ? t('Hier gibt es zu wenige Orte für eine Wertung ({n} im Umkreis).', { n: a.places })
+      : t('Diese Stelle: {total} von 100 ({verdict}), {rail}.', { total: a.group.total, verdict: SM.verdict(a.group.total), rail })
+        + (v.ppl.length > 1 ? ' ' + v.ppl.map((p, i) => `${p.name}: ${a.group.scores[i]}`).join(' · ') : '')
+        + (a.vetoes.length ? ' ' + t('Veto: {list}.', { list: a.vetoes.map(x => t('{name}: nie {label}', { name: x.name, label: x.label })).join(', ') }) : '');
+    out.textContent = txt;
+    pin = window.L.circle([a.lat, a.lon], { radius: v.r, dashArray: '2 6', weight: 2, fillOpacity: 0.05, interactive: false }).addTo(map);
+  }
+  function drawHeat() {
+    if (heat) heat.remove(); heat = null;
+    const v = A.view(), d = A.data();
+    if (!$('heatOn').checked || !v || !d || !map || !window.L) return;
+    const b = map.getBounds(), [s, w, n, e] = d.geo.bbox;
+    const grid = I.heatGrid([Math.max(s, b.getSouth()), Math.max(w, b.getWest()), Math.min(n, b.getNorth()), Math.min(e, b.getEast())]);
+    const pts = I.scorePoints(d.areas, d.pois, grid, opts(v));
+    const canvas = drawHeat.canvas = drawHeat.canvas || window.L.canvas({ padding: 0.3 });
+    heat = window.L.layerGroup(pts.flatMap((a, i) => a.places < I.MIN_PLACES || a.vetoes.length ? [] : [window.L.rectangle(grid[i].cell, { renderer: canvas, stroke: false, interactive: false, fillOpacity: 0.35, fillColor: `hsl(${Math.round(a.group.total * 1.2)},70%,45%)` })])).addTo(map);
+  }
+  const heatSoon = () => { clearTimeout(heatTimer); heatTimer = setTimeout(() => { try { drawHeat(); } catch (e) { console.debug(e); } }, 150); };
+  $('heatOn').onchange = () => { heatSoon(); out.textContent = $('heatOn').checked ? t('Grün = passt gut, rot = passt schlecht. Ohne Farbe: zu wenige Orte oder Veto.') : ''; };
+  $('pointMode').onclick = () => {
+    checking = !checking; $('pointMode').setAttribute('aria-pressed', String(checking));
+    if (checking) document.documentElement.dataset.pointcheck = '1';
+    else { delete document.documentElement.dataset.pointcheck; if (pin) pin.remove(); pin = null; out.textContent = ''; }
+  };
+  $('pointCentre').onclick = () => { if (map) checkPoint(map.getCenter()); };
+  addEventListener('staymatch:map', e => {
+    map = e.detail;
+    map.on('click', ev => { if (checking) checkPoint(ev.latlng); });
+    map.on('moveend', () => { if ($('heatOn').checked) heatSoon(); });
+  });
+
   function render() {
     const v = A.view(), d = A.data();
     if (!v || !d || !v.ranked.length || !$('results').children.length) { strip.hidden = duo.hidden = true; return; }
     decorate(v, d);
     fairness(v);
     rivals(v);
+    if (pin) pin.remove(); pin = null; out.textContent = ''; // alte Wertung gilt nach neuen Wünschen nicht mehr
+    heatSoon();
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();

@@ -40,7 +40,30 @@
     return { area, people: pair.map((i, k) => ({ name: ppl[i].name, at: area.group.scores[i], best: best[k] })) };
   }
 
-  const api = { fairnessBands, rivals };
+  // Punkt-Check (R5-161): beliebige Stellen wie Viertel bewerten. Bezug für die Normierung sind die schon bewerteten Viertel,
+  // deren Werte sich dadurch nicht ändern. o: { r, geo, anchor, ppl, fairness }. MIN_PLACES: darunter sagt die Wertung nichts.
+  const MIN_PLACES = 10;
+  function scorePoints(areas, pois, points, { r, geo, anchor, ppl, fairness }) {
+    const SM = root.StayMatch, pts = points.map(p => ({ lat: p.lat, lon: p.lon }));
+    SM.scoreAreas(pts, pois, r, areas);
+    SM.annotateCentre(pts, geo);
+    SM.annotateAnchor(pts, anchor || null);
+    for (const a of pts) {
+      a.group = SM.groupScore(a.norm, ppl, fairness);
+      a.vetoes = SM.vetoes(a.norm, ppl, a.counts);
+      a.places = Object.values(a.counts).reduce((x, y) => x + y, 0);
+    }
+    return pts;
+  }
+  // Raster über einen Ausschnitt [s, w, n, e] für die Kompromiss-Heatmap: Mittelpunkte und Zellen
+  function heatGrid([s, w, n, e], size = 24) {
+    const dy = (n - s) / size, dx = (e - w) / size, out = [];
+    if (!(dy > 0 && dx > 0)) return out;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) out.push({ lat: s + (y + 0.5) * dy, lon: w + (x + 0.5) * dx, cell: [[s + y * dy, w + x * dx], [s + (y + 1) * dy, w + (x + 1) * dx]] });
+    return out;
+  }
+
+  const api = { fairnessBands, rivals, scorePoints, heatGrid, MIN_PLACES };
   root.StayMatchInsights = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
