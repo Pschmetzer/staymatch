@@ -313,6 +313,8 @@ function budgetNums() {
 }
 const LUX_ROOM_NIGHT = 150; // darunter ist Hotel-Stil pro Nacht und Zimmer meist knapp (Schätzung)
 // Mit Luxus-Wunsch blendet die Airbnb-Suche Unterkünfte unter dem halben Budget aus
+// Zwei je Schlafzimmer; Kinder zählen mit (Babys nicht, sie sind für Airbnb keine Gäste)
+const bedroomsFor = adults => Math.max(1, Math.ceil((adults + guests().k) / 2));
 const luxMinNight = perNight => wishes.includes('luxury') ? Math.round(perNight / 2) : 0;
 function updateBudget() {
   guestWarn();
@@ -324,7 +326,7 @@ function updateBudget() {
   $('budgetInfo').innerHTML = (b.n
     ? none ? nightsTxt(b.n) : `${nightsTxt(b.n)} · ${t('{n} € pro Nacht', { n: Math.round(b.perNight) })}${solo() ? '' : ` · ${t('{n} € pro Person', { n: Math.round(b.perPerson) })} · ${t('{n} € pro Person und Nacht', { n: Math.round(b.perPersonNight) })}`}`
     : t('Zeitraum wählen')) + (luxMinNight(b.perNight) ? '<div>' + t('Mit Luxus sucht Airbnb erst ab {n} € pro Nacht.', { n: luxMinNight(b.perNight) }) + '</div>' : '') + (warn ? `<div class="warn">${warn}</div>` : '') + '<div>' + t('Das Budget filtert nur die Airbnb-Suche, die Viertel-Wertung ändert es nicht.') + '</div>';
-  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: Math.max(1, Math.ceil(people.length / 2)) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
+  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: bedroomsFor(people.length) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
 }
 // Nur Links und Kopfzeile neu setzen, wenn sich Budget/Zeitraum/Gäste ändern (die Wertung bleibt gleich)
 // Nur Airbnb-Links tauschen: offene Aufschlüsselung und Fokus bleiben erhalten
@@ -852,7 +854,7 @@ function renderWhatIf(byTotal, ppl) {
 function airbnbFor(a) {
   const { ppl, geo, r } = lastView, b = budgetNums();
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
-    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? Math.max(1, Math.ceil(ppl.length / 2)) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), radius: r });
+    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), radius: r });
 }
 function renderResults() {
   if (!lastView) return;

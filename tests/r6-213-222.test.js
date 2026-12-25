@@ -96,3 +96,8 @@ test('R6-219: ohne Eingabe kein Budget und kein Preisfilter', { skip }, async ()
   assert.equal((await boot({ storage: { sm_form: { b: 600 } } })).$('budget').value, '600');
   assert.doesNotMatch(SM.airbnbUrl({ lat: 41.4, lon: 2.16, name: 'G', city: 'B', checkin: '2030-01-07', checkout: '2030-01-11', adults: 2, priceMaxNight: 0 }), /price_max/);
 });
+
+test('R6-220: Kinder zählen bei den Mindest-Schlafzimmern mit, Babys nicht', { skip }, async () => {
+  const { $ } = await boot({ storage: { sm_people: [{ name: 'A', type: 'chill' }, { name: 'B', type: 'chill' }], sm_form: { k: 3, y: 1 } } });
+  assert.match($('bedsLabel').textContent, /Mindestens 3 Schlafzimmer/);
+});
