@@ -1,0 +1,29 @@
+# StayMatch
+
+> Findet Stadtviertel, die zu einer Reisegruppe passen, aus OpenStreetMap-Daten (ODbL). Die Werte sind Schätzungen aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden.
+
+## Seiten
+- [Viertel-Finder](https://staymatch.pro/app): eigene Gruppe und Wünsche, im Browser gerechnet
+- [Städteübersicht](https://staymatch.pro/staedte)
+- [Städtevergleich](https://staymatch.pro/vergleich)
+- [Datenschutz](https://staymatch.pro/datenschutz)
+
+## Städte (beste Viertel je Reisetyp)
+- [Amsterdam](https://staymatch.pro/staedte/amsterdam) ([English](https://staymatch.pro/en/cities/amsterdam)), Datenstand 2026-11-13
+- [Antwerpen](https://staymatch.pro/staedte/antwerpen) ([English](https://staymatch.pro/en/cities/antwerp)), Datenstand 2026-11-14
+- [Barcelona](https://staymatch.pro/staedte/barcelona) ([English](https://staymatch.pro/en/cities/barcelona)), Datenstand 2026-11-13
+- [Berlin](https://staymatch.pro/staedte/berlin) ([English](https://staymatch.pro/en/cities/berlin)), Datenstand 2026-11-13
+- [Bologna](https://staymatch.pro/staedte/bologna) ([English](https://staymatch.pro/en/cities/bologna)), Datenstand 2026-11-14
+- [Brüssel](https://staymatch.pro/staedte/brussel) ([English](https://staymatch.pro/en/cities/brussels)), Datenstand 2026-11-14
+- [Budapest](https://staymatch.pro/staedte/budapest) ([English](https://staymatch.pro/en/cities/budapest)), Datenstand 2026-11-13
+- [Lissabon](https://staymatch.pro/staedte/lissabon) ([English](https://staymatch.pro/en/cities/lisbon)), Datenstand 2026-11-13
+- [Madrid](https://staymatch.pro/staedte/madrid) ([English](https://staymatch.pro/en/cities/madrid)), Datenstand 2026-11-13
+- [Málaga](https://staymatch.pro/staedte/malaga) ([English](https://staymatch.pro/en/cities/malaga)), Datenstand 2026-11-14
+- [Palma](https://staymatch.pro/staedte/palma) ([English](https://staymatch.pro/en/cities/palma)), Datenstand 2026-11-14
+- [Paris](https://staymatch.pro/staedte/paris) ([English](https://staymatch.pro/en/cities/paris)), Datenstand 2026-11-13
+- [Prag](https://staymatch.pro/staedte/prag) ([English](https://staymatch.pro/en/cities/prague)), Datenstand 2026-11-13
+- [Rom](https://staymatch.pro/staedte/rom) ([English](https://staymatch.pro/en/cities/rome)), Datenstand 2026-11-13
+- [Salzburg](https://staymatch.pro/staedte/salzburg) ([English](https://staymatch.pro/en/cities/salzburg)), Datenstand 2026-11-14
+- [Warschau](https://staymatch.pro/staedte/warschau) ([English](https://staymatch.pro/en/cities/warsaw)), Datenstand 2026-11-14
+- [Wien](https://staymatch.pro/staedte/wien) ([English](https://staymatch.pro/en/cities/vienna)), Datenstand 2026-11-13
+- [Zürich](https://staymatch.pro/staedte/zurich) ([English](https://staymatch.pro/en/cities/zurich)), Datenstand 2026-11-14

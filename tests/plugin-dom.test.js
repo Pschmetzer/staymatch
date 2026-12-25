@@ -284,3 +284,14 @@ test('R5-129: Plakette per Tastatur, Enter öffnet die Begründung im Panel', { 
   b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item[role="status"] b'));
 });
+
+test('R5-103: Reise einer anderen Stadt wird verworfen und genannt', { skip }, async () => {
+  const paris = { ...TRIP, city: 'Paris', areas: [{ name: 'Marais', lat: 48.857, lon: 2.36, total: 80, min: 70 }] };
+  const { doc } = makePage({ body: searchBody(), chrome: chromeMock({ trip: paris }) });
+  const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  assert.match(box.textContent, /Reise passt nicht\. Deine gespeicherte Reise \(Paris\)/);
+  assert.doesNotMatch(box.textContent, /Budget 2400/);
+  const ok = makePage({ body: searchBody(), chrome: chromeMock({ trip: TRIP }) });
+  const okBox = await until(() => shadow(ok.doc, 'sm-search')?.querySelector('.box'));
+  assert.doesNotMatch(okBox.textContent, /Reise passt nicht/);
+});

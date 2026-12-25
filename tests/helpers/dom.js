@@ -91,4 +91,4 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const shadow = (doc, id) => doc.defaultView?.__STAYMATCH_TEST__?.shadow?.(id) || doc.getElementById(id)?.shadowRoot || null;
 async function until(fn, ms = 1500) { const t = Date.now(); while (Date.now() - t < ms) { const v = fn(); if (v) return v; await sleep(10); } return fn(); }
 
-module.exports = { CONTENT_SCRIPTS, track: w => open.push(w), closeAll, JSDOM, makePage, chromeMock, searchBody, cardHtml, statePage, DEFAULT, sleep, shadow, until, EXT, src };
+module.exports = { CONTENT_SCRIPTS, polyfillInnerText, track: w => open.push(w), closeAll, JSDOM, makePage, chromeMock, searchBody, cardHtml, statePage, DEFAULT, sleep, shadow, until, EXT, src };
