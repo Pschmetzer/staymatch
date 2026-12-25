@@ -76,3 +76,14 @@ test('R6-88: Schweizer Tausenderzeichen', () => {
   assert.equal(P.rating('4,9 (1’234)').count, 1234);
   assert.equal(P.rating("4,9 · 1'234 Bewertungen").count, 1234);
 });
+
+test('R6-89: „kr“ wird aus der Domain zu SEK, NOK oder DKK', { skip }, () => {
+  for (const [host, cur] of [['se', 'SEK'], ['no', 'NOK'], ['dk', 'DKK'], ['de', 'kr']]) {
+    const { w } = makePage({ url: `https://www.airbnb.${host}/s/x/homes`, scripts: ['core.js', 'parse.js'] });
+    const Q = w.StayMatchParse;
+    assert.equal(Q.priceOf('1 200 kr').currency, cur, host);
+    assert.equal(Q.priceOf('1 500 kr 1 200 kr').currency, cur, host);
+    assert.equal(Q.currency('1 200 kr'), cur, host);
+    assert.equal(Q.bookPrice('1 200 kr per night').currency, cur, host);
+  }
+});

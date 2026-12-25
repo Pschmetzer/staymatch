@@ -14,6 +14,10 @@
   // R6-87: weitere ISO-4217-Codes als Positivliste (kein beliebiges ABC; „ALL“, „TOP“, „CUP“ fehlen, weil sie Wörter sind)
   const ISO = 'AED|AMD|ARS|AZN|BAM|BDT|BHD|BOB|BWP|CLP|COP|CRC|DOP|DZD|EGP|ETB|FJD|GEL|GHS|GTQ|IDR|ILS|JMD|JOD|KES|KHR|KRW|KWD|KZT|LAK|LBP|LKR|MAD|MDL|MKD|MNT|MUR|MVR|MYR|NAD|NGN|NPR|OMR|PEN|PHP|PKR|PYG|QAR|RSD|SAR|TND|TTD|TWD|TZS|UAH|UGX|UYU|UZS|VND|XAF|XCD|XOF|XPF|ZMW';
   const CUR = '(?<![A-Za-zÀ-ÿ])(?:US\\$|CA\\$|AU\\$|NZ\\$|MX\\$|R\\$|A\\$|C\\$|€|CHF|£|¥|₹|\\$|zł|PLN|Kč|CZK|Ft|HUF|SEK|NOK|DKK|RON|lei|kr|₺|₩|₪|₴|₽|฿|₫|S\\$|HK\\$|NT\\$|Rs\\.?|Rp|лв\\.?|USD|EUR|GBP|AUD|CAD|NZD|MXN|BRL|INR|TRY|JPY|ZAR|SGD|HKD|CNY|THB|RUB|ISK|BGN|₱|₦|₲|₸|₾|₡|₮|' + ISO + ')(?![A-Za-z])';
+  // R6-89: „kr“ sind drei Währungen. Die Domain sagt welche; auf anderen Domains bleibt es „kr“. Ungeprüft live:
+  // ob airbnb.se/.no/.dk in fremder Anzeigewährung je „kr“ für eine andere Krone schreibt.
+  const KRONE = { se: 'SEK', no: 'NOK', dk: 'DKK' };
+  const iso = c => (c === 'kr' && KRONE[String(root.location?.hostname || '').match(/(?:^|\.)airbnb\.(se|no|dk)$/)?.[1]]) || c;
   const CUR_RE = new RegExp(CUR);
   const AMT_CUR = new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`);
   // Wörter, die einen Gesamtpreis (statt Preis pro Nacht) anzeigen. Ungeprüft live: welche Wörter Airbnb je Sprache nutzt.
@@ -40,7 +44,7 @@
   function currency(s) {
     const str = String(s || '');
     const c = str.match(AMT_CUR);
-    if (c) return c[2] || c[3];
+    if (c) return iso(c[2] || c[3]);
     const m = str.match(CUR_RE);
     // R7: „lei“, „kr“, „Ft“ sind auch normale Wörter: ohne Betrag nicht als Währung werten
     return m && !/^(?:lei|kr|Ft|Rp|Rs\.?)$/i.test(m[0]) ? m[0] : null;
@@ -96,7 +100,7 @@
   // R5-80: bei Rabatten steht der durchgestrichene Preis vor dem aktuellen („896 € 702 €“): der niedrigere, spätere gilt
   function priceOf(line) {
     const str = String(line || '');
-    const all = [...str.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: m[2] || m[3], i: m.index, e: m.index + m[0].length }));
+    const all = [...str.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3]), i: m.index, e: m.index + m[0].length }));
     if (all.length >= 2 && !/urspr|originally|before|avant|antes|prima|oorspr|dawniej|pierwotnie|tidigare/i.test(str)) {
       const [a, b] = all;
       if (a.c === b.c && a.v > b.v && /^[\s ·•|,;/-]*$/.test(str.slice(a.e, b.i))) return { amount: b.v, currency: b.c, discounted: true };
@@ -438,7 +442,7 @@
   const TOTAL_BEFORE = new RegExp(`${TOTAL_WORDS}[^\\d\\n]{0,24}$`, 'i');
   function bookPrice(text) {
     const t = String(text || '');
-    const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: m[2] || m[3], i: m.index, e: m.index + m[0].length }));
+    const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3]), i: m.index, e: m.index + m[0].length }));
     let night = null, total = null;
     for (const a of all) {
       if (a.v == null) continue;
