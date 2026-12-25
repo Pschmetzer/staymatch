@@ -15,6 +15,6 @@ test('Ausschlüsse treffen nicht die Suchseite oder Unterkunftsseiten', () => {
   const re = m => new RegExp('^' + m.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
   for (const url of ['https://www.airbnb.de/s/Barcelona/homes', 'https://www.airbnb.de/rooms/123', 'https://www.airbnb.de/wishlists/9'])
     assert.ok(!cs.exclude_matches.some(m => re(m).test(url)), url);
-  for (const url of ['https://www.airbnb.de/login', 'https://www.airbnb.de/signup_login', 'https://www.airbnb.de/account/payments', 'https://www.airbnb.de/reservations/1', 'https://www.airbnb.de/trips/v1'])
+  for (const url of ['https://www.airbnb.de/login', 'https://www.airbnb.de/signup_login', 'https://www.airbnb.de/account/payments', 'https://www.airbnb.de/account?locale=de', 'https://www.airbnb.de/account-settings', 'https://www.airbnb.de/reservations/1', 'https://www.airbnb.de/trips/v1'])
     assert.ok(cs.exclude_matches.some(m => re(m).test(url)), url);
 });
