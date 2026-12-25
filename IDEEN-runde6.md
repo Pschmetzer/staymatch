@@ -164,7 +164,7 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 160. **R6-160** **[Build] Fehler lässt Signatur hängen** (content-search.js:45,50-60) – Wirft ein `await`, ist `lastSig` schon gesetzt, die Seite wird nie neu bewertet; im `catch` zurücksetzen – S
 161. **R6-161** **[Build] Hintergrund-Tab rechnet weiter** (content-common.js:177-183) – Observer und 1-s-Intervall laufen auch im verdeckten Tab; bei `document.hidden` pausieren – S
 162. **R6-162** **[Build] Reise-Wechsel setzt Panel zurück** (content-common.js:65) – Jeder `trip`-Write (auch unveränderte) ruft `reset()+route()`; vergleichen, dann erst neu aufbauen – S
-163. **R6-163** **[Popup] Geschmack mit Mittelwert** (popup.js:38) – Zeigt Durchschnitt, das Ranking nutzt Median (`buildTaste`, rank.js:135); Zahlen unterscheiden sich – gleiche Funktion verwenden – S
+163. [x] **R6-163** **[Popup] Geschmack mit Mittelwert** (popup.js:38) – Zeigt Durchschnitt, das Ranking nutzt Median (`buildTaste`, rank.js:135); Zahlen unterscheiden sich – gleiche Funktion verwenden – S Status: PR – Schon auf main: profile() im Popup nimmt Preis und Mindestnote aus buildTaste (Median), ein Mittelwert wird nicht mehr angezeigt. [dc-task:3924469876]
 164. **R6-164** **[Popup] Links ohne `rel`** (popup.js:44,54) – `target="_blank"` ohne `rel="noopener"` – S
 165. **R6-165** **[Popup] Empfehlungen ohne Foto und Luxus-Marke** (popup.js:53-60, content-search.js:81) – `lastSearch.top` speichert kein Bild/Luxus-Flag; „✨“-Marke und `image` (nur CDN, Schalter aus Punkt 31) in den Top-10 – S
 166. **R6-166** **[Popup] Einstellungen karg** (popup.js:127-136, popup.html:22-24) – Nur Plaketten und Design; Anzahl Top-Treffer, Fotos, Hilfetexte, Position – S
