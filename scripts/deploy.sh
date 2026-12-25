@@ -5,13 +5,16 @@
 set -e
 cd "$(dirname "$0")/.."
 
-# Nur sauberer Stand, der nicht hinter origin/main liegt
+# Nur sauberer Stand, der genau den Commits auf origin/main entspricht (nichts fehlt, nichts Unveröffentlichtes)
 if [ -n "$(git status --porcelain)" ]; then
   echo "Abbruch: ungesicherte Änderungen. Erst committen oder verwerfen." >&2; exit 1
 fi
 git fetch -q origin
 if [ "$(git rev-list --count HEAD..origin/main)" -gt 0 ]; then
   echo "Abbruch: dieser Stand liegt hinter origin/main. Erst aktualisieren." >&2; exit 1
+fi
+if [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ]; then
+  echo "Abbruch: dieser Stand hat Commits, die nicht auf origin/main sind. Erst pushen und mergen." >&2; exit 1
 fi
 
 # CI dieses Commits muss grün sein (lokal fehlen oft die DOM-Tests). Nur im Notfall: SKIP_CI_CHECK=1
