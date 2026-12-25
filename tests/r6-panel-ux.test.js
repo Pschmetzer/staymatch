@@ -104,3 +104,10 @@ test('R6-45: per Taste eingeklappt bleibt eingeklappt und ist gespeichert, auch 
   press(w, 'KeyV');
   assert.ok(box(doc).classList.contains('min'));
 });
+
+test('R6-46: Unterkunfts-Panel öffnet eingeklappt, wenn es so gemerkt ist', { skip }, async () => {
+  const chrome = chromeMock({ 'min:sm-room': true });
+  const { doc } = makePage({ body: '<main><h1>Loft</h1></main>', url: 'https://www.airbnb.de/rooms/12345', chrome });
+  const b = await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
+  assert.ok(b.classList.contains('min'));
+});
