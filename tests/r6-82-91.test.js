@@ -87,3 +87,15 @@ test('R6-89: „kr“ wird aus der Domain zu SEK, NOK oder DKK', { skip }, () =>
     assert.equal(Q.bookPrice('1 200 kr per night').currency, cur, host);
   }
 });
+
+test('R6-90: avgRatingA11yLabel ist der Rückfall, wenn avgRatingLocalized scheitert', { skip }, () => {
+  const { w } = makePage({ scripts: ['core.js', 'parse.js'] });
+  const result = (localized, label) => ({ demandStayListing: { id: Buffer.from('DemandStayListing:7').toString('base64') }, avgRatingLocalized: localized, avgRatingA11yLabel: label });
+  const read = (localized, label) => {
+    w.document.body.innerHTML = `<script id="data-deferred-state-0" type="application/json">${JSON.stringify({ staysSearch: { results: { searchResults: [result(localized, label)] } } })}</script>`;
+    return w.StayMatchParse.parseSearch(w.document)[0];
+  };
+  assert.deepEqual([read(undefined, '4.92 out of 5 average rating, 120 reviews').rating, read(undefined, '4.92 out of 5 average rating, 120 reviews').reviewCount], [4.92, 120]);
+  assert.equal(read('4,8 (30)', '4.92 out of 5 average rating, 120 reviews').rating, 4.8);
+  assert.equal(read('Neu', 'New place to stay').rating, null);
+});

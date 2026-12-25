@@ -76,6 +76,17 @@
     const m = String(s || '').match(/(\d)[.,](\d{1,2})\s*(?:von|out of|sur|de|su|van|z|av|af|\/)\s*5/i);
     return m ? +(m[1] + '.' + m[2]) : null;
   }
+  // R6-91: Anzahl aus demselben Satz. Erst die Note samt „von 5“ entfernen, sonst zählte die 5 mit.
+  const COUNT_RE = new RegExp(`(?<![\\d.,])(\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009\\u2019' ]\\d{3})+|\\d+)\\s*(?:(?:guest|verified)\\s+)?(?:${REVIEW_WORD}|commentaire|évaluation|comentari|comentário|hodnocen|értékel)`, 'i');
+  function countFromAria(s) {
+    const m = String(s || '').replace(/\d[.,]\d{1,2}\s*(?:von|out of|sur|de|su|van|z|av|af|\/)\s*5(?:[.,]0)?/i, '|').match(COUNT_RE);
+    return m ? +m[1].replace(/\D/g, '') : null;
+  }
+  // R6-90: ganzer Satz aus einem Label („4,92 von 5, 210 Bewertungen“). Ungeprüft live: Feldname und Wortlaut.
+  function ratingFromLabel(s) {
+    const value = ratingFromAria(s);
+    return { value, count: value == null ? null : countFromAria(s) };
+  }
   // R5-85: „Neu“ ist etwas anderes als „nicht gelesen“
   const isNewLabel = s => /^\s*(?:neu|new|nouveau|nuevo|nuovo|nieuw|novo|nowy|ny|uusi|yeni|νέο)\s*$/i.test(String(s || ''));
   // R5-81: „Nicht verfügbar“ ist kein Mehrfachangebot
@@ -238,7 +249,8 @@
       const disc = pl.discountedPrice ? priceOf(pl.discountedPrice) : null;
       const px = disc && disc.amount != null ? disc : priceOf(priceLabel);
       const coord = r.demandStayListing?.location?.coordinate;
-      const rt = rating(r.avgRatingLocalized);
+      let rt = rating(r.avgRatingLocalized);
+      if (rt.value == null) rt = ratingFromLabel(r.avgRatingA11yLabel); // R6-90: Rückfall
       return {
         id, propertyId: r.propertyId || null,
         title: r.nameLocalized?.localizedStringWithTranslationPreference || r.subtitle || r.title || '',
@@ -546,7 +558,7 @@
   }
 
   root.StayMatchParse = {
-    ratingFromAria, isNewLabel, isMultiUnit, normBadge, priceOf, decodeId, findKey,
+    ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, priceOf, decodeId, findKey,
     diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
     bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
