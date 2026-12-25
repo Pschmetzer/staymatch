@@ -3,20 +3,21 @@
 // Klassisches Skript (MV3-Content-Scripts können keine ES-Module): setzt globalThis.StayMatchCore,
 // in Node zusätzlich module.exports.
 (function (root) {
-  // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare
+  // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare. Namen und Symbol stehen nur hier (R6-242):
+  // label = was jemandem wichtig ist („Chillen“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
   const CATEGORIES = {
-    party: { label: 'Party', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'nightclub'], ['amenity', 'biergarten']] },
-    chill: { label: 'Chillen', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
-    sights: { label: 'Sightseeing', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
-    food: { label: 'Essen', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
-    transit: { label: 'ÖPNV', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
-    shop: { label: 'Einkaufen', tags: [['shop', 'mall'], ['shop', 'department_store'], ['amenity', 'marketplace']] },
-    sport: { label: 'Sport', tags: [['leisure', 'fitness_centre'], ['leisure', 'sports_centre']] },
-    kids: { label: 'Kinder', tags: [['leisure', 'playground'], ['tourism', 'zoo'], ['tourism', 'theme_park']] },
+    party: { label: 'Party', short: 'Bars/Clubs', icon: '🍸', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'nightclub'], ['amenity', 'biergarten']] },
+    chill: { label: 'Chillen', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
+    sights: { label: 'Sightseeing', short: 'Sehenswürdigkeiten', icon: '🏛️', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
+    food: { label: 'Essen', short: 'Restaurants', icon: '🍝', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
+    transit: { label: 'ÖPNV', short: 'Stationen', icon: '🚇', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
+    shop: { label: 'Einkaufen', short: 'Einkaufen', icon: '🛍️', tags: [['shop', 'mall'], ['shop', 'department_store'], ['amenity', 'marketplace']] },
+    sport: { label: 'Sport', short: 'Sport', icon: '🏃', tags: [['leisure', 'fitness_centre'], ['leisure', 'sports_centre']] },
+    kids: { label: 'Kinder', short: 'Kinderorte', icon: '🧸', tags: [['leisure', 'playground'], ['tourism', 'zoo'], ['tourism', 'theme_park']] },
     // Bühnen und Kinos getrennt von Sehenswürdigkeiten (Museen, Denkmäler)
-    arts: { label: 'Kultur', tags: [['amenity', 'theatre'], ['amenity', 'cinema'], ['amenity', 'arts_centre'], ['amenity', 'music_venue']] },
+    arts: { label: 'Kultur', short: 'Kultur', icon: '🎭', tags: [['amenity', 'theatre'], ['amenity', 'cinema'], ['amenity', 'arts_centre'], ['amenity', 'music_venue']] },
     // Orte zum Fotografieren: Aussichtspunkte (zählen auch bei Sightseeing) und Kunstwerke im Freien (Murals, Skulpturen)
-    photo: { label: 'Fotospots', tags: [['tourism', 'viewpoint'], ['tourism', 'artwork']] },
+    photo: { label: 'Fotospots', short: 'Fotospots', icon: '📸', tags: [['tourism', 'viewpoint'], ['tourism', 'artwork']] },
   };
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.

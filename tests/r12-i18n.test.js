@@ -16,6 +16,9 @@ const strip = src => src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(l => {
 const CALL = /(?<![\w$.])t\(\s*('((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\$]|\\.|\$(?!\{))*)`)/g;
 const unescape_ = s => s.replace(/\\(['"`\\])/g, '$1').replace(/\\n/g, '\n');
 const keysOf = file => { const out = []; for (const m of strip(read(file)).matchAll(CALL)) out.push(unescape_(m[2] ?? m[3] ?? m[4])); return out; };
+// Kategorienamen kommen aus core.js (R6-242), stehen also nicht als Literal im Code: app.js übersetzt label, scoring.js short
+const CATS = Object.values(require('../web/core.js').CATEGORIES);
+const DYNAMIC = { app: CATS.map(c => c.label), scoring: CATS.map(c => c.short) };
 const holders = s => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort().join(',');
 
 for (const [part, files] of Object.entries(SOURCES)) {
@@ -34,7 +37,7 @@ for (const [part, files] of Object.entries(SOURCES)) {
   test(`i18n ${part}: Wörterbuch hat keine toten Einträge`, () => {
     const src = Object.fromEntries(Object.entries(SOURCES).map(([p, fs_]) => [p, new Set(fs_.flatMap(keysOf))]));
     const own = require(path.join(web, `i18n-en-${part}.js`));
-    const dead = (own && own.keys || []).filter(k => !src[part].has(k));
+    const dead = (own && own.keys || []).filter(k => !src[part].has(k) && !(DYNAMIC[part] || []).includes(k));
     assert.deepEqual(dead, []);
   });
   test(`i18n ${part}: kein deutscher Text bleibt ungewrappt`, () => {
