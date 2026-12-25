@@ -732,6 +732,15 @@ function removeVetoes() {
   people.forEach(p => delete p.veto); shown = 8;
   $('status').focus({ preventScroll: true }); save(); renderPeople();
 }
+// R6-266: öffnet das Regler-Feld der Person, deren „Nie“ Viertel ausschließt, und setzt den Fokus auf den Haken
+function openVetoes(p) {
+  const i = people.indexOf(p);
+  if (i < 0) return;
+  openTune.add(p); renderPeople();
+  if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
+  const box = $('people').children[i]?.querySelector('input[data-veto]:checked');
+  if (box) { box.focus(); box.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
+}
 function clearResults(msg, keepHead) {
   emptyActions([]);
   $('results').innerHTML = ''; $('compare').innerHTML = ''; $('whatif').innerHTML = $('whatif').smHtml = ''; if ($('linkFavs')) $('linkFavs').hidden = true; $('reshead').hidden = !keepHead; $('more').hidden = true;
@@ -813,7 +822,10 @@ function computeRest(r) {
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
       : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
-    if (!onlyFav) emptyActions([...emptyChoices(), ...(vetoed ? [[t('Vetos entfernen'), removeVetoes]] : [])]);
+    // ppl ist eine Kopie von people in gleicher Reihenfolge
+    const culprits = vetoed ? people.filter((p, i) => withData.some(a => a.vetoes.some(v => v.name === ppl[i].name))).slice(0, 3) : [];
+    if (!onlyFav) emptyActions([...culprits.map(p => [solo() ? t('Meine Vetos öffnen') : t('Vetos von {name} lösen', { name: p.name }), () => openVetoes(p)]),
+      ...emptyChoices(), ...(vetoed ? [[solo() ? t('Vetos entfernen') : t('Alle Vetos entfernen'), removeVetoes]] : [])]);
     return;
   }
   emptyActions([]);

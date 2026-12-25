@@ -234,6 +234,9 @@
     'Restaurant-Filter aufheben': 'Remove the restaurant filter',
     'Vetos entfernt.': 'Vetoes removed.',
     'Vetos entfernen': 'Remove vetoes',
+    'Alle Vetos entfernen': 'Remove all vetoes',
+    'Meine Vetos öffnen': 'Open my vetoes',
+    'Vetos von {name} lösen': 'Lift {name}’s vetoes',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
