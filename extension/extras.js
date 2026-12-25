@@ -280,6 +280,9 @@
     return 2 * Math.acos(cosH) / rad / 15;
   }
 
+  // R7-632: helle Nächte (hoher Norden bzw. tiefer Süden im Sommer): Verdunkelung vorschlagen
+  const brightNights = (lat, date) => dayLength(lat, date) > 17;
+
   // Was die Beschreibung verspricht (für „Inserat sagt X, Gäste sagen Y“)
   // [Kennung, Muster der Beschreibung, widersprechende Warnungen (Kennungen aus hints.js)]
   const CLAIMS = [['quiet', /\bruhig\w*|quiet|calme|tranquil/i, ['laut', 'thinwalls', 'Baustelle', 'earplugs', 'ruhig', 'Klimaanlage laut']],
@@ -903,7 +906,7 @@
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
     advanceText,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
-    features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength,
+    features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights,
     roomExtras, roomNotes, isColdSeason, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

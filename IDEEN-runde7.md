@@ -862,7 +862,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 629. **R7-629** 💡 **Kirchenglocken** Kirchen im Umkreis 150 m (`amenity=place_of_worship`, Glocken-Tag wie z. B. `bells=*` prüfen) als Hinweis für Langschläfer. Feld in `FIELDS` (core.js). (S)
 630. **R7-630** 💡 **Flugschneise** Liegt ein Viertel in Verlängerung einer Startbahn (`aeroway=runway`) unter 10 km, Lärmhinweis. Geometrie in `scoreAreas`. (M)
 631. **R7-631** 💡 **Ruhe-Indizien in der Beschreibung** „Schlafzimmer zum Hof“, „schallisolierte Fenster“ als Plus, „Ohrstöpsel“ oder „Klimaanlage laut“ in Bewertungen als starkes Minus. `hints.js`. (S) [x] Status: PR. Beschreibung: Zimmer zum Hof und Schallschutz als Plus (extras.js); „Ohrstöpsel“ in Bewertungen widerspricht jetzt auch dem Wunsch „ruhig“ („Klimaanlage laut“ tat das schon). [dc-task:3657012714]
-632. **R7-632** 💡 **Verdunkelung** „Verdunkelungsvorhänge“, „Rollläden“ als Schlaf-Wunsch, automatisch vorgeschlagen bei Reisen in den hohen Norden im Sommer. `AMENITIES`. (S)
+632. **R7-632** 💡 **Verdunkelung** „Verdunkelungsvorhänge“, „Rollläden“ als Schlaf-Wunsch, automatisch vorgeschlagen bei Reisen in den hohen Norden im Sommer. `AMENITIES`. (S) [x] Status: PR. Den Wunsch „Verdunkelung“ (samt Rollläden) gab es schon; neu: Bei mehr als 17 Stunden Tageslicht am Anreisetag schlägt das Suchpanel ihn vor. [dc-task:2562357687]
 
 ### Wetter, Saison und Tageslicht
 
