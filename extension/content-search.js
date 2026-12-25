@@ -9,6 +9,7 @@
   const FILTER_KEYS = ['rating', 'budget', 'beds', 'fav', 'lux', 'lowFees'];
   const filterLabel = k => ({ rating: t('search.filter.rating'), budget: t('search.filter.budget'), beds: t('search.filter.beds'), fav: t('search.filter.fav'), lux: t('search.filter.lux'), lowFees: t('search.filter.lowFees') })[k]; // Labels erst zur Anzeigezeit übersetzen
   let lastPoolJson = '';
+  const HELP_VIEWS = 5;
   let lastSig = '', lastView = null, filters = {}, quick = { budgetNight: null, wishes: [] };
   let compareMode = false, flash = '';
   let filtersOpen = false; // „Wünsche & Filter“ bleibt über Neuaufbauten und neue Suchen so, wie man es gelassen hat
@@ -168,7 +169,7 @@
     const sp = P.searchParams(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
-    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'quick', 'priceLog', 'tasteIgnore', 'friendLikes', 'stats', 'visits']), getTrip(), allListings()]);
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'quick', 'priceLog', 'tasteIgnore', 'friendLikes', 'stats', 'visits', 'hints']), getTrip(), allListings()]);
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
     const paused = settings.pauseUntil > Date.now();
@@ -249,7 +250,14 @@
     const lastYear = X && anchor ? X.lastYear(items.filter(i => i.booked && i.booked.checkin !== sp.checkin), location.pathname, anchor.median, anchor.currency) : null;
     SMC.reportStatus(P.pageStatus(/^\/wishlists\//.test(location.pathname) ? 'wishlist' : 'search', current.length, null));
     SMC.recordQuality(current);
-    lastView = { tripRejected, since, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, items, fixScope };
+    // R6-57: Hilfezeilen nur in den ersten 5 Panelaufrufen (ein Aufruf je neuer Suche) oder bis „Verstanden“
+    let help = lastView?.help;
+    if (!lastView) {
+      const seenHelp = stored.hints || {}, n = (seenHelp.n || 0) + 1;
+      help = !seenHelp.off && n <= HELP_VIEWS;
+      if (help && !paused) chrome.storage.local.set({ hints: { n } }).catch?.(() => {});
+    }
+    lastView = { help, tripRejected, since, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
     lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, listings: listings.length <= 300 ? listings : null }) : [];
@@ -509,12 +517,12 @@
           h('a', { href: `${location.origin}/rooms/${i.id}`, target: '_blank', rel: 'noopener', style: 'color:inherit;flex:1' }, cut(i.title || t('search.place'), 40)),
           h('button', { 'aria-label': t('search.second.aria', { title: i.title || t('search.place') }), onclick: async () => { await SMC.saveListing(i.id, { vote: 0, voteAt: Date.now() }); lastSig = ''; handleSearch().catch(e => console.debug('StayMatch:', e)); } }, t('search.second.back'))))) : null,
       morePage,
-      h('div', { class: 'muted' }, t('search.paging')),
       pages > 1 ? h('div', { class: 'row' }, h('button', { onclick: async () => { await chrome.storage.local.remove('pool'); lastPoolJson = ''; lastSig = ''; lastView = null; SMC.route?.(); } }, t('search.clearPool'))) : null,
-      h('div', { class: 'muted' }, t('search.keys')),
       // R7 E: Kennenlernen beim ersten Panel, danach nie wieder
       !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('b', {}, t('search.onboard.head')), t('search.onboard.text'),
         h('button', { onclick: async () => { const { settings: st = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...st, onboarded: true } }); } }, t('search.onboard.ok'))) : null,
+      lastView.help ? h('div', { class: 'muted' }, h('div', {}, t('search.paging')), h('div', {}, t('search.keys')),
+        h('button', { onclick: async () => { lastView.help = false; renderSearch(); await chrome.storage.local.set({ hints: { off: true } }); } }, t('search.help.ok'))) : null,
       !trip ? h('div', { class: 'muted' }, t('search.tip.a'), h('a', { href: window.StayMatchCore.APP_URL, target: '_blank', rel: 'noopener' }, t('search.tip.b')), t('search.tip.c')) : null,
     ], { minimized, wide: compareMode, mini: top[0] ? t('search.mini', { score: top[0].rank.score }) + (top[0].rank.ppn?.person ? ` · ${t('search.mini.pp', { p: M(top[0].rank.ppn.person, top[0]) })}` : '') : t('search.announce.none'), announce: top[0] ? t('search.announce', { title: cut(top[0].title || top[0].kind, 60), count }) + (budgetKnown ? t('search.announce.budget', { k: inBudget }) : '') + t('search.announce.best', { score: top[0].rank.score }) : t('search.announce.none') }); // R7: Ansage für Screenreader
   }

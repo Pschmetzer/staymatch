@@ -90,3 +90,20 @@ test('R6-56: Wünsche und Filter stecken eingeklappt in einem details mit Zähle
   await until(() => det().querySelector('summary').textContent.includes('2 aktiv'));
   assert.equal(det().open, true);
 });
+
+test('R6-57: Hilfezeilen verschwinden nach 5 Panelaufrufen oder mit „Verstanden“', { skip }, async () => {
+  const paging = p => p.box().textContent.includes('Blättern oder Karte verschieben');
+  const store = {};
+  for (let i = 1; i <= 5; i++) {
+    const p = await open(store);
+    assert.ok(paging(p), 'Aufruf ' + i);
+    store.hints = p.chrome.data.hints;
+    assert.equal(store.hints.n, i);
+  }
+  assert.ok(!paging(await open(store)), '6. Aufruf ohne Hilfe');
+  const p = await open();
+  [...p.box().querySelectorAll('button')].filter(b => b.textContent === 'Verstanden').at(-1).click();
+  await until(() => !paging(p));
+  assert.ok(!p.box().textContent.includes('Tasten:'));
+  assert.deepEqual(p.chrome.data.hints, { off: true });
+});
