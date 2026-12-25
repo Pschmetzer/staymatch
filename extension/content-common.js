@@ -99,6 +99,19 @@
     };
   }
 
+  // R6-86: zuletzt fokussiertes Element der Seite (nicht unseres), damit „Schließen“ den Fokus dorthin zurückgibt
+  const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
+  let pageFocus = ofPage(document.activeElement) ? document.activeElement : null;
+  document.addEventListener('focusin', e => { if (ofPage(e.target)) pageFocus = e.target; }, true);
+  function closePanel(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    // nur eingreifen, wenn der Fokus im Panel lag (oder schon verloren war): sonst schreibst du gerade auf der Seite
+    const lost = document.activeElement === el || document.activeElement === document.body;
+    el.remove();
+    if (lost && pageFocus?.isConnected) pageFocus.focus({ preventScroll: true });
+  }
+
   // ---------- kleine DOM-Helfer: Airbnb-Texte immer über textContent ----------
   const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 'srcset', 'poster', 'data']);
   const SAFE_URL = /^(https?:\/\/|blob:|#|\/(?!\/))/i;
@@ -314,7 +327,7 @@
     const min = id === 'sm-search' || id === 'sm-room' ? 'Alt+Shift+M' : null;
     const toggle = h('button', { 'aria-label': t('panel.toggle'), 'aria-keyshortcuts': min, title: min, onclick: () => { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); } }, '–');
     const dock = h('button', { 'aria-label': t('panel.dock.label'), 'aria-keyshortcuts': 'Alt+Shift+D', title: t('panel.dock.title'), onclick: dockToggle }, '⇆');
-    const close = h('button', { 'aria-label': t('panel.close'), onclick: () => document.getElementById(id)?.remove() }, '✕');
+    const close = h('button', { 'aria-label': t('panel.close'), onclick: () => closePanel(id) }, '✕');
     // CSS einmal parsen und an jeden Shadow Root hängen (statt bei jedem Panel-Neubau ein <style> neu zu parsen); Rückfall: <style>
     const sheet = sharedSheet();
     let styled = false;

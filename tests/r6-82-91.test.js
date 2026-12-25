@@ -46,3 +46,15 @@ test('R6-85: jeder Knopf mit Tastenkürzel nennt es in aria-keyshortcuts', { ski
   const room = await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
   assert.equal(keys(room), 'DLMN');
 });
+
+test('R6-86: Schließen gibt den Fokus an das zuletzt benutzte Element der Seite zurück', { skip }, async () => {
+  const { doc, w } = await search();
+  const link = doc.querySelector('main a[href*="/rooms/"]');
+  link.focus();
+  const close = [...shadow(doc, 'sm-search').querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Schließen');
+  close.focus();
+  assert.notEqual(w.document.activeElement, link);
+  close.click();
+  assert.equal(doc.getElementById('sm-search'), null);
+  assert.equal(doc.activeElement, link);
+});
