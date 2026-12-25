@@ -27,3 +27,9 @@ test('R6-337: zentrale Sätze sind wortgleich', () => {
   }
   assert.doesNotMatch(html, /Alles löschen|kein Hintergrundskript|automatische Löschung gibt es noch nicht/);
 });
+
+test('R6-337: die englische Kurzfassung behauptet nichts Gegenteiliges', () => {
+  const en = read('web/en/privacy.html');
+  for (const s of ['“Delete…”', '“Photos in the panel”', '<code>alarms</code>', '<code>notifications</code>', 'not active in incognito windows', 'The popup loads no images']) assert.ok(en.includes(s), s);
+  assert.doesNotMatch(en, /Delete all|no background script|no automatic deletion|preview images in the popup/);
+});

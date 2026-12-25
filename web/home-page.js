@@ -1,7 +1,12 @@
-  // Texte dieser Sprachversion (index.html und en.html teilen sonst dasselbe Skript)
-  const T = { nights: n => n === 1 ? '1 Nacht' : n + ' Nächte', newTab: 'Öffnet die normale Airbnb-Suche in einem neuen Tab.', toLight: 'Zu Hell wechseln', toDark: 'Zu Dunkel wechseln', copy: 'Kopieren', copied: 'Kopiert ✓', copyKey: 'Markiert: Strg+C drücken', badDates: 'Die Abreise muss nach der Anreise liegen.', afterSearch: 'Mit dem Plugin siehst du dort sofort die Top 3.', getPlugin: 'Plugin holen ↓', airbnb: 'https://www.airbnb.de', dec: ',',
-    stars: (b, p) => `Gewichtet: ${b} Sterne → ${p} von 100 Sterne-Punkten`, fair: (m, a, t) => `0,6 × ${m} (schwächster Wert) + 0,4 × ${a} (Schnitt) = ${t}`,
-    done: (n, of) => `${n} von ${of} erledigt`, lcOk: h => `✓ ${h} ist eine Airbnb-Adresse.`, lcWarn: h => `⚠ ${h} ist keine Airbnb-Adresse.`, lcBad: 'Das sieht nicht wie ein Link aus.', linkCopied: 'Link kopiert ✓' };
+// Skript beider Startseiten (index.html, en.html); die Texte wählt <html lang>.
+  const T = {
+    de: { nights: n => n === 1 ? '1 Nacht' : n + ' Nächte', newTab: d => `Öffnet die normale Suche auf ${d} in einem neuen Tab.`, toLight: 'Zu Hell wechseln', toDark: 'Zu Dunkel wechseln', copy: 'Kopieren', copied: 'Kopiert ✓', copyKey: 'Markiert: Strg+C drücken', badDates: 'Die Abreise muss nach der Anreise liegen.', afterSearch: 'Mit dem Plugin siehst du dort sofort die Top 3.', getPlugin: 'Plugin holen ↓', airbnb: 'airbnb.de', dec: ',',
+      stars: (b, p) => `Gewichtet: ${b} Sterne → ${p} von 100 Sterne-Punkten`, fair: (m, a, t) => `0,6 × ${m} (schwächster Wert) + 0,4 × ${a} (Schnitt) = ${t}`,
+      done: (n, of) => `${n} von ${of} erledigt`, lcOk: h => `✓ ${h} ist eine Airbnb-Adresse.`, lcWarn: h => `⚠ ${h} ist keine Airbnb-Adresse.`, lcBad: 'Das sieht nicht wie ein Link aus.', linkCopied: 'Link kopiert ✓' },
+    en: { nights: n => n === 1 ? '1 night' : n + ' nights', newTab: d => `Opens the regular search on ${d} in a new tab.`, toLight: 'Switch to light mode', toDark: 'Switch to dark mode', copy: 'Copy', copied: 'Copied ✓', copyKey: 'Selected: press Ctrl+C', badDates: 'Check-out must be after check-in.', afterSearch: 'With the extension you see the top 3 right there.', getPlugin: 'Get the extension ↓', airbnb: 'airbnb.com', dec: '.',
+      stars: (b, p) => `Weighted: ${b} stars → ${p} of 100 star points`, fair: (m, a, t) => `0.6 × ${m} (lowest) + 0.4 × ${a} (average) = ${t}`,
+      done: (n, of) => `${n} of ${of} done`, lcOk: h => `✓ ${h} is an Airbnb address.`, lcWarn: h => `⚠ ${h} is not an Airbnb address.`, lcBad: "That doesn't look like a link.", linkCopied: 'Link copied ✓' }
+  }[document.documentElement.lang === 'en' ? 'en' : 'de'];
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   // Hell/Dunkel: eigene Wahl merken, Beschriftung, Browserleisten-Farbe und Fotos mitziehen
@@ -34,6 +39,11 @@
   // und gibt die Eingaben an alle Viertel-Finder-Links weiter (Deeplink /app?c=…&i=…&o=…&n=…&k=…&b=…).
   (() => {
     const form = $('#quick'), ci = $('#qci'), co = $('#qco'), out = $('#qnights'), city = form.elements.query, ad = form.elements.adults;
+    // Airbnb-Domain nach der Browser-Region vorschlagen (de-AT → airbnb.at), ohne Region die der Seitensprache; wählbar
+    const dom = $('#qdom'), region = (/-([a-z]{2})\b/i.exec(navigator.language || '') || [])[1];
+    const byRegion = { DE: 'de', AT: 'at', CH: 'ch', GB: 'co.uk', US: 'com', FR: 'fr', ES: 'es', IT: 'it', NL: 'nl', PT: 'pt', PL: 'pl', BE: 'be', DK: 'dk', SE: 'se', NO: 'no', FI: 'fi', IE: 'ie', GR: 'gr', CZ: 'cz', AU: 'com.au', CA: 'ca', NZ: 'co.nz', MX: 'mx', BR: 'com.br', RO: 'com.ro', HU: 'hu', KR: 'co.kr', JP: 'jp', TR: 'com.tr', AR: 'com.ar', CL: 'cl', SG: 'com.sg', IN: 'co.in', IS: 'is', AE: 'ae' }[String(region).toUpperCase()];
+    const pick = d => { if (![...dom.options].some(o => o.value === d)) dom.add(new Option(d)); dom.value = d; };
+    pick(byRegion ? 'airbnb.' + byRegion : T.airbnb);
     const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const today = iso(new Date());
     ci.min = today; co.min = today;
@@ -46,6 +56,7 @@
       if (s.n) ad.value = s.n;
       if (s.k) form.elements.children.value = s.k;
       if (s.b) form.elements.price_max.value = s.b;
+      if (s.d && /^airbnb\.[a-z.]+$/.test(s.d)) pick(s.d);
       if (s.k || s.b) $('.qmore').open = true;
     } catch {}
     const plusDays = (v, n) => { const d = new Date(v + 'T12:00'); d.setDate(d.getDate() + n); return iso(d); };
@@ -65,8 +76,8 @@
       co.toggleAttribute('aria-invalid', bad); if (bad) co.setAttribute('aria-invalid', 'true');
       const n = ci.value && co.value && !bad ? Math.round((new Date(co.value) - new Date(ci.value)) / 864e5) : 0;
       if (bad) say('bad', T.badDates);
-      else if (n > 0) say(n, Object.assign(document.createElement('b'), { textContent: T.nights(n) }), ' · ' + T.newTab);
-      else say(0, T.newTab);
+      else if (n > 0) say(n + dom.value, Object.assign(document.createElement('b'), { textContent: T.nights(n) }), ' · ' + T.newTab(dom.value));
+      else say('0' + dom.value, T.newTab(dom.value));
       const q = new URLSearchParams(), c = city.value.trim();
       const known = $$('#cities option').some(o => o.value.toLowerCase() === c.toLowerCase());
       $('#qcityhint').hidden = !c || known;
@@ -77,7 +88,7 @@
       const kn = Math.floor(form.elements.children.value), bn = Math.floor(form.elements.price_max.value);
       if (kn > 0) q.set('k', kn); if (bn > 0) q.set('b', bn); // Kinder, Budget pro Nacht (Übernahme in app-extra.js)
       $$('a[data-app]').forEach(a => { a.href = '/app' + (q.size ? '?' + q : ''); });
-      try { sessionStorage.setItem('sm_quick', JSON.stringify({ c, i: ci.value, o: bad ? '' : co.value, n: ad.value, k: form.elements.children.value, b: form.elements.price_max.value })); } catch {}
+      try { sessionStorage.setItem('sm_quick', JSON.stringify({ c, i: ci.value, o: bad ? '' : co.value, n: ad.value, k: form.elements.children.value, b: form.elements.price_max.value, d: dom.value })); } catch {}
     };
     form.addEventListener('input', sync);
     form.addEventListener('change', sync);
@@ -94,7 +105,7 @@
       if (kids) q.set('children', kids);
       if (max > 0) { q.set('price_max', max); q.set('currency', 'EUR'); }
       // Link statt window.open: wird von Pop-up-Blockern nicht abgefangen
-      const a = Object.assign(document.createElement('a'), { href: `${T.airbnb}/s/${encodeURIComponent(city)}/homes?${q}`, target: '_blank', rel: 'noopener' });
+      const a = Object.assign(document.createElement('a'), { href: `https://www.${dom.value}/s/${encodeURIComponent(city)}/homes?${q}`, target: '_blank', rel: 'noopener' });
       a.click();
       // Wer ohne Plugin auf Airbnb landet, sieht dort keine Top 3: kurzer Hinweis
       shown = 'sent';
