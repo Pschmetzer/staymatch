@@ -98,7 +98,11 @@
         for (const q of grid.get(`${cx + dx},${cy + dy}`) || []) {
           if (q.cat !== p.cat) continue;
           if (p.cat !== 'transit' && (q.name || '') !== (p.name || '')) continue;
-          if (distM(p, q) < lim) { dup = true; break; }
+          if (distM(p, q) < lim) {
+            dup = true; // „stufenfrei“ steht oft nur an einem Eingang: beim Zusammenfassen nicht verlieren (R5-163)
+            if (p.cat === 'transit' && p.tags && p.tags.wheelchair === 'yes') q.tags = { ...q.tags, wheelchair: 'yes' };
+            break;
+          }
         }
       }
       if (dup) continue;

@@ -14,6 +14,16 @@
       const n = (d.extras || []).filter(x => x.kind === 'hostel' && SM.distM(a, x) <= v.r).length;
       if (n) rows.push(`<div class="muted">🛏️ ${n === 1 ? t('1 Hostel im Umkreis') : t('{n} Hostels im Umkreis', { n })}</div>`);
     }
+    const x = I.accessFacts(a, d.pois, v.r);
+    if (x.stepFree) {
+      const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
+      rows.push(`<div class="muted">♿ ${step}</div>`);
+    }
+    const dogs = x.dogs === 1 ? t('1 Ort, der Hunde erlaubt') : t('{n} Orte, die Hunde erlauben', { n: x.dogs });
+    if (x.dogs) rows.push(`<div class="muted">🐕 ${dogs}</div>`);
+    const kids = v.ppl.some(p => (p.w.kids || 0) > 0) || +$('kids').value > 0 || +$('babys').value > 0;
+    const spots = x.playgrounds === 1 ? t('1 Spielplatz im Umkreis') : t('{n} Spielplätze im Umkreis', { n: x.playgrounds });
+    if (kids && x.playgrounds) rows.push(`<div class="muted">🛝 ${spots}</div>`);
     if (v.ppl.length === 1) rows.push(...soloLines(I.soloFacts(a, d.pois, d.extras)));
     return rows;
   }

@@ -39,6 +39,16 @@ test('Einzelreisende: Nachtruhe, Heimweg und Alltag', () => {
   assert.equal(I.soloFacts(a, [], []).rail, null);
 });
 
+test('Stufenfrei, Hunde, Spielplätze: nur Eingetragenes; Zusammenfassen verliert „stufenfrei“ nicht', () => {
+  const a = { lat: 41, lon: 2 }, at = (m, cat, tags) => ({ lat: 41 + m / 111320, lon: 2, cat, tags });
+  const pois = SM.dedupePois([at(300, 'transit', { railway: 'station' }), at(340, 'transit', { railway: 'subway_entrance', wheelchair: 'yes' }),
+    at(50, 'chill', { leisure: 'park', dog: 'yes' }), at(60, 'kids', { leisure: 'playground' })]);
+  const x = I.accessFacts(a, pois, 800);
+  assert.deepEqual([x.stepFree.m, x.dogs, x.playgrounds], [300, 1, 1]);
+  assert.equal(I.accessFacts(a, [at(10, 'transit', { railway: 'station' })], 800).stepFree, null);
+  assert.equal(I.accessFacts(a, [at(10, 'transit', { wheelchair: 'no' })], 800).stepFree.m, null);
+});
+
 test('Gewicht ×2 zählt im Schnitt wie zwei gleiche Personen, das Minimum bleibt', () => {
   const norm = { party: 1, chill: 0 };
   const A = { name: 'A', w: { party: 1 } }, B = { name: 'B', w: { chill: 1 } };
