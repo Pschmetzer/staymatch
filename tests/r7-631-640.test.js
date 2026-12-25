@@ -74,3 +74,12 @@ test('R7-637 Dachwohnung: auch aus der Beschreibung, nur im Sommer ohne Klimaanl
   assert.ok(!attic(notes('WLAN', { checkin: '2027-01-10', lat: 48 }, desc)));
   assert.ok(!attic(notes('WLAN', { checkin: '2027-07-10', lat: 48 }, 'Keine Dachwohnung, Erdgeschoss.')));
 });
+
+test('R7-639 Ski-Chip: im Winter oder in den Bergen, sonst nicht', { skip }, async () => {
+  const has = async (lat, lon, query) => buttons(await panelBox(searchAt(lat, lon, query).doc)).some(t => /Ski/.test(t));
+  const july = 'checkin=2027-07-01&checkout=2027-07-05';
+  assert.equal(await has(41.39, 2.17, july), false);
+  assert.equal(await has(47.27, 11.39, july), true); // Innsbruck
+  assert.equal(await has(52.52, 13.4, 'checkin=2027-01-10&checkout=2027-01-14'), true);
+  assert.equal(X.inMountains(undefined, undefined), false);
+});

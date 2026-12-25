@@ -592,12 +592,14 @@
     // R7 E: Kamin und Sauna nur Oktober bis März (Monat der Anreise, sonst heute)
     const mon = +(P.searchParams(location.href).checkin || new Date().toISOString()).slice(5, 7);
     // Halbkugel: Breite der Unterkünfte, sonst Länderendung der Airbnb-Domain (Südhalbkugel: .com.au, .co.nz, .com.br …); Tropen: nie „Winter“
-    const latOf = (lastView?.ranked || []).find(l => l.lat != null)?.lat;
+    const at = (lastView?.ranked || []).find(l => l.lat != null), latOf = at?.lat;
     const hostLat = /\.(?:com\.au|co\.nz|com\.br|co\.za|com\.ar|cl|com\.pe|com\.py|co\.id)$/.test(location.hostname) ? -35 : null;
     const winter = X ? X.isColdSeason(latOf ?? hostLat, mon) : [10, 11, 12, 1, 2, 3].includes(mon);
     // R7-632: helle Nächte am Reiseziel: Wunsch „Verdunkelung“ vorschlagen (nur vorschlagen, nicht selbst setzen)
     const darkTip = XW.blackout && !quick.wishes.includes('blackout') && X.brightNights(latOf, P.searchParams(location.href).checkin)
       ? h('div', { class: 'row', style: 'align-items:center;gap:6px' }, h('span', { class: 'muted' }, t('search.darkHint')), h('button', { onclick: () => toggleWish('blackout') }, chip(t('search.darkAdd')))) : null;
+    // R7-639: Skiraum/Skibus nur im Winter oder in Bergregionen; Gewähltes bleibt immer abwählbar
+    const inSeason = (k, w) => quick.wishes.includes(k) || (w.season === 'winter' ? winter : w.season === 'snow' ? winter || X.inMountains(latOf, at?.lon) : true);
     // Eigene Gewichte: Regler 0,5 bis 2 (1 = Standard), gespeichert in quick.weights, wirken auf alle Wertungen
     const WLABEL = { price: t('search.part.price'), rating: t('search.part.rating'), area: t('search.part.area'), wishes: t('search.part.wishes'), beds: t('search.part.beds') };
     const weightsUi = h('div', { role: 'group', 'aria-label': t('search.weights.aria') }, h('div', { class: 'muted' }, t('search.weights.hint')),
@@ -611,7 +613,7 @@
     const moreWishes = X ? h('details', { open: lastView.openWishes ? '' : null, ontoggle: e => { lastView.openWishes = e.target.open; } }, h('summary', { 'data-key': 'morewishes' }, xwOn || Object.keys(quick.weights || {}).length ? t('search.moreWishesActive', { k: xwOn + Object.keys(quick.weights || {}).length }) : t('search.moreWishes')),
       h('div', { class: 'muted' }, t('search.amenityHint')),
       h('div', { class: 'chips', role: 'group', 'aria-label': t('search.profiles.aria') }, Object.entries(X.PROFILES).map(([k, p]) => h('button', { title: p.wishes.join(', '), onclick: () => setQuick({ wishes: p.wishes.filter(w => R.WISHES[w] || R.REVIEW_WISHES[w] || XW[w]), profile: k }) }, chip(p.label)))),
-      h('div', { class: 'chips', role: 'group', 'aria-label': t('search.amenities.aria') }, Object.entries(XW).filter(([k, w]) => w.season !== 'winter' || winter || quick.wishes.includes(k)).map(([k, w]) => h('button', { class: quick.wishes.includes(k) ? 'on' : '', 'aria-pressed': String(quick.wishes.includes(k)), title: t('search.source', { src: w.src }), onclick: () => toggleWish(k) }, chip(w.label)))),
+      h('div', { class: 'chips', role: 'group', 'aria-label': t('search.amenities.aria') }, Object.entries(XW).filter(([k, w]) => inSeason(k, w)).map(([k, w]) => h('button', { class: quick.wishes.includes(k) ? 'on' : '', 'aria-pressed': String(quick.wishes.includes(k)), title: t('search.source', { src: w.src }), onclick: () => toggleWish(k) }, chip(w.label)))),
       sentence,
       weightsUi,
       ctx.people ? h('div', { class: 'row', style: 'align-items:center;gap:6px' },

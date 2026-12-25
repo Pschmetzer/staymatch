@@ -872,7 +872,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 636. **R7-636** 💡 **Winter-Chips** Kamin und Sauna erscheinen als Wunsch-Chips nur von Oktober bis März. Saisonabhängige Chips in `renderSearch`. (S) [x] Bereits auf main: Kamin- und Sauna-Chip nur Oktober bis März (isColdSeason, season „winter“ in extras.js, Filter in content-search.js). [dc-task:1657920500]
 637. **R7-637** 💡 **Dachwohnung im Hochsommer** „Dachgeschoss“ plus Juli oder August ohne Klimaanlage: „wird heiß“. Regex in `details`. (S) [x] Status: PR. Den Hinweis gab es schon, aber nur für den Titel; jetzt zählt auch die Beschreibung (auch Juni, wie bisher). [dc-task:2768542728]
 638. **R7-638** 💡 **Strandausstattung** „Strandtücher“, „Sonnenschirm“, „Strandstühle“ als Chip für Badeorte. `AMENITIES`. (S) [x] Bereits auf main: Wunsch-Chip „beach“ erkennt Strandtücher, Sonnenschirm, Strandstühle und -liegen (extras.js). Er steht überall, nicht nur bei Badeorten. [dc-task:1985083977]
-639. **R7-639** 💡 **Skikeller und Skibus** Für Winterorte „Skiraum“, „Skibus vor der Tür“ als Chips, sichtbar nur in Bergregionen oder im Winter. `AMENITIES`. (S)
+639. **R7-639** 💡 **Skikeller und Skibus** Für Winterorte „Skiraum“, „Skibus vor der Tür“ als Chips, sichtbar nur in Bergregionen oder im Winter. `AMENITIES`. (S) [x] Status: PR. Den Chip gab es schon; neu: Er erscheint nur Oktober bis März oder in Alpen, Pyrenäen und Tatra (grobe Kästen). [dc-task:1952594835]
 
 ### Events und Preisspitzen
 
