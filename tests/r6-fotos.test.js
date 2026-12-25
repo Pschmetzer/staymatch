@@ -1,0 +1,30 @@
+// R6-21 bis R6-30: Fotos im Panel. Synthetische Seiten (kein echtes Airbnb).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const D = require('./helpers/dom.js');
+const skip = !D.JSDOM && 'jsdom nicht installiert (npm install --prefix tests)';
+const { chromeMock, searchBody, DEFAULT, cardHtml, shadow, until } = D;
+require('../extension/core.js');
+require('../extension/parse.js');
+const P = globalThis.StayMatchParse;
+test.after(D.closeAll);
+const pic = n => `https://a0.muscache.com/im/pictures/${n}.jpg`;
+
+test('R6-21: alle Kartenfotos, ohne Doppelte, Profilbilder und data:-Platzhalter', { skip }, () => {
+  const imgs = [pic(1), pic(2), pic(1) + '?im_w=720', 'https://a0.muscache.com/im/pictures/user/x.jpg', 'data:image/gif;base64,AAAA', pic(3)]
+    .map(u => `<picture><img src="${u}"></picture>`).join('');
+  const body = cardHtml({ id: '111', price: 600, rating: '4.9' }).replace(/<img[^>]*>/, imgs);
+  const { window } = new D.JSDOM(body);
+  const [l] = P.fromCards(window.document);
+  assert.deepEqual(l.images, [pic(1), pic(2), pic(3)]);
+  assert.equal(l.image, pic(1));
+  assert.equal(P.photoList(Array.from({ length: 20 }, (_, i) => pic(i))).length, 8);
+});
+
+test('R6-21: Fotos aus Seitendaten und Karte werden zusammengeführt', { skip }, () => {
+  const state = D.statePage([DEFAULT[0]]).replace('"propertyId":"111",', `"propertyId":"111","contextualPictures":${JSON.stringify([{ picture: pic('s1') }, { picture: pic('s2') }])},`);
+  const { window } = new D.JSDOM(state + cardHtml(DEFAULT[0]));
+  const [l] = P.parseSearch(window.document);
+  assert.deepEqual(l.images, [pic('s1'), pic('s2'), 'https://a0.muscache.com/111.jpg']);
+  assert.equal(l.image, pic('s1'));
+});

@@ -91,6 +91,14 @@
   }
   // R5-97: nur echte Bild-Adressen speichern, keine Platzhalter oder Data-URIs
   const safeImage = u => (typeof u === 'string' && /^https:\/\//i.test(u) && u.length < 500) ? u : null;
+  // R6-21: alle Fotos einer Unterkunft (höchstens MAX_IMAGES, ohne Doppelte); Profilbilder und Symbole zählen nicht
+  const MAX_IMAGES = 8;
+  const NOT_PHOTO = /\/users?\/|profile_pic|platform-assets|\.svg(?:\?|$)/i;
+  const photoList = urls => {
+    const byPic = new Map(); // gleiche Datei in anderer Größe (?im_w=…) nur einmal
+    for (const u of urls) { const s = safeImage(u); if (s && !NOT_PHOTO.test(s) && !byPic.has(s.split('?')[0])) byPic.set(s.split('?')[0], s); }
+    return [...byPic.values()].slice(0, MAX_IMAGES);
+  };
   // R5-80: bei Rabatten steht der durchgestrichene Preis vor dem aktuellen („896 € 702 €“): der niedrigere, spätere gilt
   function priceOf(line) {
     const str = String(line || '');
@@ -244,6 +252,7 @@
         ...details(lines), ...detailsExt(lines),
         badges: [...new Set((r.badges || []).map(normBadge).filter(Boolean))],
         image: safeImage(r.contextualPictures?.[0]?.picture),
+        images: photoList((r.contextualPictures || []).map(c => c?.picture)),
         source: 'state',
       };
     });
@@ -315,6 +324,8 @@
         if (aria != null) rt = { value: aria, count: null };
       }
       const isNew = rt.value == null && lines.some(isNewLabel);
+      // Ungeprüft live: Airbnb lädt weitere Bilder des Karussells erst beim Blättern, dann stehen nur die geladenen hier
+      const images = photoList([...(card.querySelectorAll?.('img') || [])].map(i => i.src));
       const px = priceOf(priceLine);
       const kind = card.querySelector('[data-testid="listing-card-title"]')?.innerText || kindFallback(card, lines);
       const name = card.querySelector('[data-testid="listing-card-name"]')?.innerText || card.querySelector('[data-testid="listing-card-subtitle"]')?.innerText || '';
@@ -326,7 +337,7 @@
         ...priceFields(priceLine, px, null),
         lat: null, lon: null, multiUnit: isMultiUnit(txt),
         ...details(lines), ...detailsExt(lines), badges: [FAV_RE.test(txt) && BADGE_FAV, /Superhost|Superanfitri/i.test(txt) && 'Superhost'].filter(Boolean),
-        image: safeImage(card.querySelector('img')?.src), source: 'dom', wishlisted: heartOf(card),
+        image: images[0] || safeImage(card.querySelector('img')?.src), images, source: 'dom', wishlisted: heartOf(card),
       };
     }).filter(x => x.id);
   }
@@ -354,6 +365,8 @@
       const empty = v => v === false || (Array.isArray(v) && !v.length);
       const fromS = Object.fromEntries(Object.entries(s).filter(([k, v]) => v != null && v !== '' && !skip.includes(k) && !(KEEP_DOM.includes(k) && empty(v) && c[k] != null && !empty(c[k]))));
       const merged = { ...c, ...fromS, id: c.id, source: 'state+dom', coordsMissing: s.lat == null || s.lon == null, priceFromDom: stale };
+      // R6-21: Fotos beider Quellen zusammen (State zuerst, er kennt meist mehr)
+      merged.images = photoList([...(s.images || []), ...(c.images || [])]);
       if (stale && !c.priceWord) merged.isTotal = s.isTotal;
       if (s.title) merged.titleFallback = false;
       // R5-98: DOM-Preis noch nicht da → der State-Preis kann nach Datumswechsel veraltet sein
@@ -542,6 +555,6 @@
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, priceOf, decodeId, findKey,
     diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, hostInfo, scamSignals, touristTax, TOTAL_RE,
+    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
