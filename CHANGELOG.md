@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Hinzugefügt (R5-158 bis R5-165)
+- Viertel-Finder: Typen Romantik, Nachteule, Frühaufsteher und Backpacker; Gewicht pro Person (×2/×3); Fairness-Streifen; Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.
+- Viertel-Finder, Karte: Punkt-Check für jede Stelle und Kompromiss-Heatmap.
+- Viertel-Finder, je Viertel: Nachtruhe, Heimweg und Alltagsorte für Alleinreisende, stufenfreie Station, Hunde und Spielplätze (soweit die Daten sie kennen).
+- Viertel-Finder: GeoJSON/KML, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief, Städtevorschläge und Tastaturkürzel.
+
 ### Hinzugefügt (R5-166 bis R5-175)
 - Stadtseiten: Häufige Fragen (mit `FAQPage`- und `WebApplication`-JSON-LD) und `llms.txt`.
 - Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.

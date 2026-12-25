@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Hinzugefügt (R5-166 bis R5-175)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Hinzugefügt (R5-158 bis R5-165)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Typen Romantik, Nachteule, Frühaufsteher und Backpacker; Gewicht pro Person (×2/×3); Fairness-Streifen; Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder, Karte: Punkt-Check für jede Stelle und Kompromiss-Heatmap.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder, je Viertel: Nachtruhe, Heimweg und Alltagsorte für Alleinreisende, stufenfreie Station, Hunde und Spielplätze (soweit die Daten sie kennen).&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: GeoJSON/KML, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief, Städtevorschläge und Tastaturkürzel.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Hinzugefügt (R5-166 bis R5-175)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Stadtseiten: Häufige Fragen (mit &lt;code&gt;FAQPage&lt;/code&gt;- und &lt;code&gt;WebApplication&lt;/code&gt;-JSON-LD) und &lt;code&gt;llms.txt&lt;/code&gt;.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.&lt;/li&gt;
