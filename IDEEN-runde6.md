@@ -175,7 +175,7 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 171. **R6-171** **[Test] Galerie per jsdom** (tests/plugin-dom.test.js) – Pfeiltasten, Fokus, Live-Region „Foto 2 von 5“, kaputtes Bild → Platzhalter – M
 172. **R6-172** **[Test] Pool behält Bilder** (pool.js:11,24) – Test, dass `image` und `images` nach `mergePool` für Treffer anderer Seiten erhalten bleiben – S
 173. [x] **R6-173** **[Test] Kontrast-Test für Farbvariablen** (content-common.js:93-95) – Skript liest die CSS-Variablen und prüft ≥ 4,5:1 für Text/Hintergrund-Paare in hell und dunkel – S Status: PR – Test über alle Paare in hell und zweimal dunkel; --warn und gewählte Knöpfe lagen unter 4,5:1 (Werte wie in #166). [dc-task:1497854920]
-174. **R6-174** **[Test] Race zwischen zwei `handleSearch`** (content-search.js:39) – Zwei überlappende Läufe mit verzögertem `storage.get` im Mock; zuletzt gestarteter muss gewinnen – M
+174. [x] **R6-174** **[Test] Race zwischen zwei `handleSearch`** (content-search.js:39) – Zwei überlappende Läufe mit verzögertem `storage.get` im Mock; zuletzt gestarteter muss gewinnen – M Status: PR – Test zeigte den Fehler: ein langsamer älterer Lauf überschrieb das neuere Ergebnis; jetzt zählt nur der zuletzt gestartete. [dc-task:1919404540]
 175. **R6-175** **[Test] Eigene DOM-Änderungen lösen keine Schleife aus** (content-common.js:177-183) – Test zählt `route`-Aufrufe nach `applyBadges` und Panelbau – S
 176. **R6-176** **[Test] Import/Export-Rundlauf** (popup.js:104-126) – Export (mit/ohne Notizen) → Import → identische Einträge, Abbruch-Dialog wirft keine Meldung – S
 177. **R6-177** **[Test] Parser-Last** (parse.js:198-224) – Benchmark 300 Karten in jsdom, Grenzwert 150 ms; schlägt bei neuer `innerText`-Nutzung an – S
