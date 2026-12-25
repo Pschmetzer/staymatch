@@ -132,6 +132,14 @@ test('R6-59: Umschalten ohne neue Eingabe verändert das Gesamtbudget nicht', { 
   assert.equal(p.chrome.data.quick.budgetTotal, 1000);
 });
 
+test('R6-59: Umschalten bei umgerechneter Währung behält Betrag und Währung', { skip }, async () => {
+  const p = await open({ quick: { budgetNight: 333, budgetTotal: 1000, budgetMode: 'night', budgetCurrency: '$', wishes: [] } }, BASE.replace('05-05', '05-04'));
+  p.box().querySelector('[data-budget-mode="total"]').click();
+  await until(() => p.chrome.data.quick.budgetMode === 'total' && p.box().querySelector('[data-budget-mode="total"].on'));
+  const { budgetNight, budgetTotal, budgetCurrency } = p.chrome.data.quick;
+  assert.deepEqual([budgetNight, budgetTotal, budgetCurrency], [333, 1000, '$']);
+});
+
 test('R6-59: ohne Nächtezahl kein Umschalter, es gilt der Wert pro Nacht', { skip }, async () => {
   const p = await open({ quick: { budgetMode: 'total', budgetNight: 120, budgetTotal: 480, budgetCurrency: '€', wishes: [] } }, 'https://www.airbnb.de/s/Barcelona/homes?adults=2');
   assert.equal(p.box().querySelector('[data-budget-mode]'), null);

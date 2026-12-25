@@ -458,10 +458,11 @@
     budgetInput.onchange = () => setQuick(budgetPatch(Math.round(Number(budgetInput.value)), ctx.budgetTotalMode));
     const setBudgetMode = async total => { // eigener Neuaufbau, damit der Fokus auf dem Umschalter bleibt
       if (total === !!ctx.budgetTotalMode) return;
-      const v = Math.round(Number(budgetInput.value));
-      // Unveränderter, gerundeter Nachtpreis: den genauen Gesamtbetrag behalten (1000 → 333 → 1000, nicht 999)
-      const keep = total && !ctx.budgetFrom && Math.round(quick.budgetTotal / ctx.nights) === v;
-      quick = { ...quick, budgetMode: total ? 'total' : 'night', ...(v > 0 && !keep ? budgetPatch(v, ctx.budgetTotalMode) : {}) };
+      // Nur aus den gespeicherten Beträgen (in ihrer Währung), nie aus dem gerundeten oder umgerechneten Feldwert:
+      // passen beide zusammen, bleiben sie; sonst rechnet sich der andere aus dem bisher gültigen
+      const { budgetNight: night, budgetTotal: sum } = quick, paired = night && sum && Math.round(sum / ctx.nights) === night;
+      const other = paired ? {} : total ? (night ? { budgetTotal: night * ctx.nights } : {}) : sum ? { budgetNight: Math.round(sum / ctx.nights) } : {};
+      quick = { ...quick, budgetMode: total ? 'total' : 'night', ...other };
       await chrome.storage.local.set({ quick });
       lastSig = '';
       await handleSearch();
