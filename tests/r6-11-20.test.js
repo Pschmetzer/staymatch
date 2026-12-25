@@ -92,3 +92,51 @@ test('R6-17: Luxus-Wunsch ohne Treffer wird gemeldet, nicht abgestraft', { skip 
   const off = await panel();
   assert.equal(off.box().querySelector('.lux-noeffect'), null);
 });
+
+const pic = n => `https://a0.muscache.com/im/pictures/${n}.jpg`;
+const GALLERY = D.searchBody([DEFAULT[0]]).replace(/<img[^>]*>/, Array.from({ length: 8 }, (_, i) => `<img src="${pic(i)}">`).join(''))
+  .replace('https://a0.muscache.com/111.jpg', pic(0));
+
+test('R6-20: Galerie mit Pfeilen, Punkten, Pfeiltasten und Wischen; höchstens 6, je ein Foto geladen', { skip }, async () => {
+  const { box, w, doc, root } = await panel({}, GALLERY);
+  const ph = box().querySelector('.item .ph');
+  assert.equal(ph.getAttribute('aria-roledescription'), 'Karussell');
+  assert.match(ph.getAttribute('aria-label'), /^Fotos: /);
+  const src = () => ph.querySelector('img').getAttribute('src');
+  const live = () => ph.querySelector('.gallery-live').textContent;
+  const on = () => [...ph.querySelectorAll('.dots span')].findIndex(d => d.classList.contains('on'));
+  assert.equal(ph.querySelectorAll('.dots span').length, 6);
+  assert.equal(live(), '', 'beim Aufbau keine Ansage');
+  const [prev, next] = ph.querySelectorAll('button.nav');
+  assert.match(prev.getAttribute('aria-label'), /^Vorheriges Foto: /);
+  next.click();
+  assert.equal(live(), 'Foto 2 von 6');
+  assert.equal(on(), 1);
+  assert.equal(ph.querySelectorAll('img').length, 1);
+  assert.equal(ph.querySelector('img').getAttribute('alt'), '');
+  const key = k => next.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  key('ArrowLeft'); key('ArrowLeft');
+  assert.equal(live(), 'Foto 6 von 6', 'läuft um');
+  const swipe = dx => {
+    const shot = ph.querySelector('button.shot');
+    const at = (type, x) => shot.dispatchEvent(new w.MouseEvent(type, { clientX: x, clientY: 0, bubbles: true, cancelable: true }));
+    at('pointerdown', 100); at('pointerup', 100 + dx); at('click', 100 + dx);
+  };
+  swipe(-80);
+  assert.equal(live(), 'Foto 1 von 6');
+  assert.equal(doc.getElementById('sm-lightbox'), null, 'Wischen öffnet nichts');
+  swipe(10);
+  assert.ok(doc.getElementById('sm-lightbox'), 'Antippen öffnet die große Ansicht');
+  shadow(doc, 'sm-lightbox').querySelector('.lb-close').click();
+  next.click(); next.click();
+  assert.match(src(), /\/2\.jpg/);
+  ph.querySelector('button.shot').click();
+  assert.equal(shadow(doc, 'sm-lightbox').querySelector('.lb-count').textContent, 'Foto 3 von 8', 'große Ansicht beginnt beim gezeigten Foto');
+  assert.ok(root());
+});
+
+test('R6-20: mit nur einem Foto keine Galerie', { skip }, async () => {
+  const { box } = await panel();
+  assert.equal(box().querySelector('.ph button.nav'), null);
+  assert.equal(box().querySelector('.ph').getAttribute('aria-roledescription'), null);
+});

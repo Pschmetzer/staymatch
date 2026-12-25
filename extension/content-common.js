@@ -307,6 +307,12 @@
     .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; }
     .item.hotel .price { margin-top: 2px; }
     .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
+    .item.hotel .ph.gallery { touch-action: pan-y; }
+    .item.hotel .ph button.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+    .item.hotel .ph button.nav.prev { left: 6px; } .item.hotel .ph button.nav.next { right: 6px; }
+    .item.hotel .ph button.nav:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #e0475b; }
+    .item.hotel .ph .dots { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 3px 5px; border-radius: 999px; background: rgba(0,0,0,.5); pointer-events: none; }
+    .item.hotel .ph .dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); } .item.hotel .ph .dots span.on { background: #fff; }
     .item.hotel .ph button.shot:focus-visible { outline: 3px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 6px #e0475b; }
     .lb { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 12px; background: rgba(10,10,12,.94); color: #fff; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }
     .lb button, .lb a { color: #fff; border: 1px solid #8a8a90; }
@@ -331,7 +337,7 @@
   // ---------- R6-27: große Fotoansicht. Eigener Shadow Root, damit ein Panel-Neuaufbau sie nicht schließt ----------
   const closeLightbox = () => document.getElementById('sm-lightbox')?.remove();
   // photos: Bild-Adressen; loadInto(url, onload, onfail) liefert das <img>; returnFocus() findet den Knopf, der geöffnet hat
-  function lightbox({ photos, title, loadInto, returnFocus, links = [] }) {
+  function lightbox({ photos, title, loadInto, returnFocus, links = [], start = 0 }) {
     closeLightbox();
     const root = host('sm-lightbox');
     const sheet = sharedSheet();
@@ -370,7 +376,7 @@
       }
     };
     root.replaceChildren(...(styled ? [] : [h('style', {}, CSS)]), dialog);
-    show(0);
+    show(start);
     closeBtn.focus();
   }
 

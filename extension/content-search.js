@@ -274,6 +274,7 @@
   };
   function openPhotos(l) {
     SMC.lightbox({
+      start: shotAt.get(l.id) || 0,
       links: [allPhotosLink(l)],
       photos: photosOf(l), title: l.title || l.kind || t('search.place'),
       loadInto: (url, onload, onfail) => { const img = image(url, 1200, { decoding: 'async' }, onfail); img.onload = onload; return img; },
@@ -287,6 +288,55 @@
     const open = h('button', { type: 'button', class: 'shot', 'data-shot': l.id, 'aria-label': t('photo.open', { title: l.title || l.kind || '' }), onclick: () => openPhotos(l) });
     const img = image(l.image, 720, { alt: '', loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
     return [tile, img, open];
+  }
+
+  // R6-20: Galerie auf der Karte (höchstens 6 Fotos): Pfeile, Punkte, Wischen und Pfeiltasten. Weitere Fotos laden erst beim Blättern (R6-26).
+  const CARD_PHOTOS = 6;
+  const shotAt = new Map(); // gezeigtes Foto je Unterkunft, übersteht den Neuaufbau des Panels
+  function gallery(ph, l) {
+    const shot = ph.querySelector('button.shot'), urls = photosOf(l).slice(0, CARD_PHOTOS);
+    if (!shot || urls.length < 2) return ph;
+    let img = ph.querySelector('img'), at = 0;
+    const live = h('span', { class: 'gallery-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
+    const dots = h('span', { class: 'dots', 'aria-hidden': 'true' }, urls.map(() => h('span', {})));
+    const mark = () => [...dots.children].forEach((d, i) => d.classList.toggle('on', i === at));
+    const show = (i, say = true) => {
+      at = (i + urls.length) % urls.length;
+      shotAt.set(l.id, at);
+      const next = image(urls[at], 720, { alt: '', decoding: 'async' });
+      img?.remove();
+      shot.before(next);
+      img = next;
+      mark();
+      if (say) live.textContent = t('photo.count', { i: at + 1, n: urls.length });
+    };
+    const nav = (cls, key, step, sign) => h('button', { type: 'button', class: `nav ${cls}`, 'aria-label': `${t(key)}: ${l.title || l.kind || ''}`, onclick: () => show(at + step) }, sign);
+    ph.classList.add('gallery');
+    ph.setAttribute('role', 'group');
+    ph.setAttribute('aria-roledescription', t('photo.carousel'));
+    ph.setAttribute('aria-label', t('photo.carousel.aria', { title: l.title || l.kind || '' }));
+    ph.append(nav('prev', 'photo.prev', -1, '‹'), nav('next', 'photo.next', 1, '›'), dots, live);
+    ph.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); e.stopPropagation(); // Airbnb soll die Pfeile hier nicht mitbekommen
+      show(at + (e.key === 'ArrowLeft' ? -1 : 1));
+    });
+    // Wischen: waagrecht ab 40 px; der folgende Klick öffnet dann nicht die große Ansicht
+    let from = null, swiped = false;
+    ph.addEventListener('pointerdown', e => { from = { x: e.clientX, y: e.clientY }; swiped = false; });
+    ph.addEventListener('pointercancel', () => { from = null; });
+    ph.addEventListener('pointerup', e => {
+      if (!from) return;
+      const dx = e.clientX - from.x, dy = e.clientY - from.y;
+      from = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      swiped = true;
+      show(at + (dx < 0 ? 1 : -1));
+    });
+    ph.addEventListener('click', e => { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    const kept = Math.min(shotAt.get(l.id) || 0, urls.length - 1);
+    if (kept) show(kept, false); else mark();
+    return ph;
   }
 
   // R6-30: Mini-Foto im Tabellenkopf; dekorativ (der Link nennt die Unterkunft), bei Blindverkostung weg
@@ -462,11 +512,11 @@
           h('tbody', {}, R.compareRows(cmp, ctx).map(r => h('tr', {}, h('th', { scope: 'row' }, r.label), r.cells.map((c, i) => h('td', {}, r.best[i] ? h('strong', { title: t('search.cmp.best'), style: 'color:var(--good)' }, c) : c)))))))
         : null,
       top.length && !compareMode ? top.map((l, i) => h('div', { class: 'item hotel' },
-        h('div', { class: 'ph' },
+        gallery(h('div', { class: 'ph' },
           photo(l),
           h('span', { class: 'rank' }, `${i + 1}`),
           h('span', { class: 'score', title: coverageText(l) ? t('search.scoreTitleCov', { cov: coverageText(l) }) : t('search.scoreTitle') }, l.rank.score),
-          l.rank.luxury?.state === true ? h('span', { class: 'lux', title: l.rank.luxury.words.join(', ') }, t('search.lux.badge') + (l.rank.luxury.words[0] ? ' · ' + l.rank.luxury.words[0] : '')) : null),
+          l.rank.luxury?.state === true ? h('span', { class: 'lux', title: l.rank.luxury.words.join(', ') }, t('search.lux.badge') + (l.rank.luxury.words[0] ? ' · ' + l.rank.luxury.words[0] : '')) : null), l),
         h('div', { class: 'meta' },
           h('a', { class: 'name', href: `${location.origin}/rooms/${l.id}${location.search}`, target: '_blank', rel: 'noopener' }, l.title || l.kind),
           h('button', { 'aria-label': t('search.showOnPage.aria', { title: l.title || l.kind }), title: t('search.showOnPage.title'), onclick: () => showOnPage(l.id) }, '📍'),
