@@ -102,3 +102,14 @@ test('R6-188: das Abzeichen erscheint und verschwindet mit dem Haken', { skip },
   await wish(w, 'luxury', false);
   assert.equal(badges(), 0);
 });
+
+test('R6-189: Wunsch-Schlüssel in app.html, app.js und extension/rank.js sind gleich', () => {
+  require('../extension/rank.js');
+  const R = globalThis.StayMatchRank;
+  const html = f => [...fs.readFileSync(path.join(web, f), 'utf8').match(/<fieldset id="wishes"[\s\S]*?<\/fieldset>/)[0].matchAll(/value="([^"]+)"/g)].map(m => m[1]).sort();
+  const app = [...fs.readFileSync(path.join(web, 'app.js'), 'utf8').match(/const WISH_KEYS = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
+  const plugin = [...Object.keys(R.WISHES), ...Object.keys(R.REVIEW_WISHES)].sort();
+  assert.deepEqual(app, plugin, 'WISH_KEYS ↔ rank.js (WISHES + REVIEW_WISHES)');
+  assert.deepEqual(html('app.html'), app, 'app.html ↔ WISH_KEYS');
+  assert.deepEqual(html('en/app.html'), app, 'en/app.html ↔ WISH_KEYS');
+});
