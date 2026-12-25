@@ -10,6 +10,17 @@ Bitte **nicht** als öffentliches Issue. Nutze stattdessen die vertrauliche Meld
 
 Hilfreich sind: betroffener Teil (Web-App oder Plugin), Schritte zum Nachstellen, mögliche Auswirkung. Es ist ein Open-Source-Projekt (MIT) in der Freizeit, ohne Vertrag. Ziel: Eingangsbestätigung binnen 7 Tagen, eine Einschätzung binnen 30 Tagen. Bitte gib uns 90 Tage bis zur Veröffentlichung, bei Bedarf stimmen wir eine Verlängerung ab. Gemeldetes wird bei Bedarf mit Nennung (auf Wunsch anonym) behoben. Maschinenlesbar: [security.txt](https://staymatch.pro/.well-known/security.txt).
 
+## Release-ZIP prüfen
+
+Jedes mit dem Release-Workflow gebaute Plugin-ZIP hat eine Prüfsumme (`.sha256`) und einen Herkunftsnachweis (Provenance). Lade beide Dateien von den [GitHub-Releases](https://github.com/Pschmetzer/staymatch/releases) in denselben Ordner und ersetze `v1.2.3` durch die Version:
+
+```bash
+shasum -a 256 -c staymatch-plugin-v1.2.3.zip.sha256
+gh attestation verify staymatch-plugin-v1.2.3.zip --repo Pschmetzer/staymatch
+```
+
+Der erste Befehl zeigt `OK`, wenn die Datei unverändert ankam. Der zweite belegt, dass der Release-Workflow dieses Repositorys sie gebaut hat; er braucht die [GitHub CLI](https://cli.github.com) mit Anmeldung. Das ZIP von staymatch.pro wird beim Deploy gebaut und hat keinen Herkunftsnachweis.
+
 ## Was zählt
 
 - Plugin: unerwartete Datenabflüsse, Codeausführung durch präparierte Seiten oder importierte Dateien, zu weite Berechtigungen.

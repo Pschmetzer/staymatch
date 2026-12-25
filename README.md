@@ -34,7 +34,7 @@ npm run dev
 Then open http://localhost:8765 (landing page) or http://localhost:8765/app (neighbourhood finder). The server sets the same headers as `web/vercel.json`; a plain `python3 -m http.server 8765 -d web` also works but does not know short addresses such as `/app`. Legal pages: `impressum.html` (placeholder, `TODO Nutzer`) and `datenschutz.html`. Hero image or video: see [LUMINA-PROMPTS.md](LUMINA-PROMPTS.md).
 
 ## Chrome extension (`extension/`)
-Download as ZIP: https://staymatch.pro/staymatch-plugin.zip (built on deploy, locally with `./scripts/build-plugin-zip.sh`).
+Download as ZIP: https://staymatch.pro/staymatch-plugin.zip (built on deploy, locally with `./scripts/build-plugin-zip.sh`). ZIPs from [GitHub releases](https://github.com/Pschmetzer/staymatch/releases) can be verified: [SECURITY.md](SECURITY.md#release-zip-prüfen) (German, with commands).
 
 1. Open `chrome://extensions`
 2. Turn on **Developer mode** (top right)

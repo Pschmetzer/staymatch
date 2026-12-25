@@ -25,7 +25,10 @@ jobs:
         with: { node-version: 22 }
       - name: Daten holen
         env: { CITIES: "${{ inputs.cities }}" }
-        run: node scripts/prefetch-cities.mjs $CITIES | tee prefetch-report.txt
+        # CITIES absichtlich ohne Anführungszeichen: mehrere Städte sind mehrere Argumente
+        run: |
+          # shellcheck disable=SC2086
+          node scripts/prefetch-cities.mjs $CITIES | tee prefetch-report.txt
       - name: Stadtseiten neu erzeugen
         run: node scripts/build-city-pages.mjs
       - name: Prüfungen

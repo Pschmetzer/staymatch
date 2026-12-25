@@ -28,16 +28,10 @@ jobs:
           fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 22, cache: npm, cache-dependency-path: tests/package-lock.json }
-      - name: Tag passt zu Manifest- und package.json-Version
+      - name: Tag passt zu allen Versionsangaben (Manifest, package.json, Startseiten)
         env:
           TAG: ${{ github.ref_name }}
-        run: |
-          v=$(node -p "require('./extension/manifest.json').version")
-          p=$(node -p "require('./package.json').version")
-          if [ "$TAG" != "v$v" ] || [ "$v" != "$p" ]; then
-            echo "Tag $TAG, Manifest v$v und package.json v$p müssen übereinstimmen" >&2
-            exit 1
-          fi
+        run: node .github/scripts/check-version.mjs "$TAG"
       - name: CHANGELOG-Abschnitt für diese Version vorhanden
         env:
           TAG: ${{ github.ref_name }}
@@ -50,6 +44,30 @@ jobs:
             if(!m||!m[1].trim()){console.error("CHANGELOG.md hat keinen Abschnitt für "+v);process.exit(1)}
             fs.writeFileSync("release-notes.md",m[1].trim()+"\n");
           ' "$v"
+      - name: Installations- und Prüfhinweis an den Release-Text anhängen
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          zip="staymatch-plugin-$TAG.zip"
+          cat >> release-notes.md <<EOF
+
+          ## Installieren
+
+          1. \`$zip\` herunterladen und entpacken.
+          2. In Chrome \`chrome://extensions\` öffnen und oben rechts den **Entwicklermodus** einschalten.
+          3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner angeben.
+
+          ## Download prüfen (optional)
+
+          ZIP und \`.sha256\`-Datei in denselben Ordner legen. Prüfsumme (macOS, Linux):
+
+              shasum -a 256 -c $zip.sha256
+
+          Herkunft: belegt, dass das ZIP vom Release-Workflow dieses Repositorys gebaut wurde (braucht die [GitHub CLI](https://cli.github.com) mit Anmeldung):
+
+              gh attestation verify $zip --repo $REPO
+          EOF
       - name: jsdom für die DOM-Tests des Plugins (ohne Install-Skripte)
         run: npm ci --prefix tests --no-audit --no-fund --ignore-scripts
       - name: jsdom ist wirklich da (sonst würden DOM-Tests still übersprungen)
