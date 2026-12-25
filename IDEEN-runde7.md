@@ -298,7 +298,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 218. **R7-218** 🟢 **Sichtbarer Text fehlt im zugänglichen Namen** (`web/app.html:345`) „Sortieren“ sichtbar, `aria-label="Sortierung"`; Airbnb-Knopf „Unterkünfte hier …“ vs. „Unterkünfte in Gràcia …“ (`app.js:600`). Sprachsteuerung findet die Knöpfe nicht (WCAG 2.5.3). Sichtbaren Text an den Anfang des Namens. (S) [x] erledigt, bereits auf main (Name beginnt mit dem sichtbaren Text) [dc-task:3157436255]
 219. **R7-219** 🟢 **Vergleich wirft still das älteste Häkchen raus** (`web/app.js:616`) Beim dritten Häkchen verschwindet ein anderes ohne Meldung. Kurze Status-Meldung „Gràcia aus dem Vergleich genommen“. (S) [x] erledigt: Meldung wurde sofort überschrieben, jetzt angesagt und sichtbar (PR) [dc-task:2874682168]
 220. **R7-220** 🟢 **Emoji in Zähl- und Lagezeilen werden vorgelesen** (`web/app.js:581`) „🚇 🍸 📍“ klingen als „U-Bahn, Cocktailglas, Reißzwecke“. In `<span aria-hidden="true">` packen. (S) [x] erledigt, bereits auf main [dc-task:2826060239]
-221. **R7-221** 🟢 **Links „In der Nähe“ öffnen neue Tabs ohne Hinweis** (`web/app.js:598`) Anders als der Airbnb-Knopf fehlt „(neuer Tab)“. Unsichtbaren Zusatz ergänzen. (S)
+221. **R7-221** 🟢 **Links „In der Nähe“ öffnen neue Tabs ohne Hinweis** (`web/app.js:598`) Anders als der Airbnb-Knopf fehlt „(neuer Tab)“. Unsichtbaren Zusatz ergänzen. (S) [x] erledigt, bereits auf main [dc-task:2392924219]
 
 ### G. Teilen, Adresse, Speicher
 
