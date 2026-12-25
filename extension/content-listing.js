@@ -185,7 +185,7 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
+    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
     ctx.unread = _missing.filter(k => k !== 'reviews' || (data.reviewCount > 0 && !data.reviewsRead));
@@ -239,14 +239,15 @@
   T.memoryOf = memoryOf;
 
   // R7 E: Bewertungen als Ganzes (Kritik-Quote, Lärmzeit, Gästemix, Sprachen, Zahlen, Trend)
-  function reviewNotes(item, people) {
+  function reviewNotes(item, people, group = {}) {
     const rt = roomTexts.get(item.id) || item.reviewTexts || [], out = { warn: [], info: [] };
     const cs = H.criticalShare?.(rt);
     if (cs) out.info.push(cs.single ? t('room.rv.single', { total: cs.total }) : t('room.rv.critical', { critical: cs.critical, total: cs.total }));
     const nz = H.noiseTimes?.(rt);
     if (nz) out.info.push(t('room.rv.noise', { when: nz }));
     const mix = H.guestMix?.(rt);
-    if (mix) out.info.push(t('room.rv.mix', { top: mix.label || mix.top }) + (people >= 4 && mix.top === 'Paare' ? t('room.rv.mixPeople', { people }) : ''));
+    const own = mix && H.ownGroup({ people, ...group });
+    if (mix) out.info.push(t('room.rv.mix', { top: mix.label || mix.top }) + (own && own.kind !== mix.top ? t('room.rv.mixOwn.' + own.key, { people: people || (own.key === 'family' ? '?' : 2) }) : ''));
     const lang = H.languages?.(rt);
     if (lang >= 3) out.info.push(t('room.rv.langs', { k: lang }));
     else if (lang === 1 && rt.length >= 8 && rt.every(x => String(x).length < 80)) out.info.push(t('room.rv.short'));
@@ -326,7 +327,7 @@
     const wishHit = xw.filter(([, r]) => r === true).map(([w]) => `✓ ${w.ok}`);
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
     const topWarnExtra = [];
-    const rv = reviewNotes(item, ctx.people);
+    const rv = reviewNotes(item, ctx.people, { children: sp.children, types: ctx.tripTypes });
     if (oldWarns.length) rv.info.push(t('room.rv.beforeRenov', { list: oldWarns.map(x => x.replace(/^⚠️\s*/, '')).join(', ') }));
     // R7 E: Teilnoten, Rabatt, Last-Minute, Gastgeber-Bilanz, Videocall-Ruhe, Kontaktdaten kopiert
     const sr = X ? X.subRatingNotes(item.subRatings, ctx.wishes) : { warn: [], info: [] };

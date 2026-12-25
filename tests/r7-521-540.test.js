@@ -35,3 +35,11 @@ test('R7-534: Renovierung schwächt nur ältere Warnungen ab', () => {
   assert.deepEqual(H.renovationOutdated(['Oktober 2026\nRenovierungsbedürftig.', old], now), []);
   assert.deepEqual(H.renovationOutdated(['Oktober 2026\nKeine neuen Matratzen.', old], now), []);
 });
+
+test('R7-535: eigene Gruppe für den Vergleich mit dem Gästemix', () => {
+  assert.equal(H.ownGroup({ people: 6 }).kind, 'Freunde');
+  assert.equal(H.ownGroup({ people: 2 }).kind, 'Paare');
+  assert.equal(H.ownGroup({ people: 4, children: 2 }).kind, 'Familien');
+  assert.equal(H.ownGroup({ people: 3, types: ['family', 'family', 'chill'] }).kind, 'Familien');
+  assert.equal(H.ownGroup({ people: 1 }), null);
+});

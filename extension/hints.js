@@ -470,6 +470,12 @@
     const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
     return top && n >= 4 && top[1] / n >= 0.5 ? { top: top[0], label: t('hints.mix.' + top[0]), share: top[1] / n, n } : null;
   }
+  // R7-535: die eigene Gruppe im selben Raster wie der Gästemix; allein oder unbekannt: kein Vergleich
+  function ownGroup({ people, children, types } = {}) {
+    if (+children > 0 || (types || []).filter(x => x === 'family').length * 2 > (types || []).length) return { kind: 'Familien', key: 'family' };
+    if (+people === 2) return { kind: 'Paare', key: 'two' };
+    return +people >= 3 ? { kind: 'Freunde', key: 'friends' } : null;
+  }
   // Sprachen der Bewertungen über häufige Füllwörter (grob, nur Hinweis)
   const LANGS = { de: /\b(und|nicht|sehr|wir|war)\b/i, en: /\b(the|and|was|very|we)\b/i, fr: /\b(et|très|nous|était|le|la)\b/i, es: /\b(muy|y|el|la|nosotros|fue)\b/i, it: /\b(molto|e|era|abbiamo|il)\b/i, nl: /\b(het|en|zeer|was|wij|erg)\b/i, pt: /\b(muito|e|foi|nós|o)\b/i, pl: /\b(nie|bardzo|jest|oraz|dla|ale|tylko)\b/i };
   function languages(texts) {
@@ -541,5 +547,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, returningGuests, reviewDate, renovationOutdated, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, returningGuests, reviewDate, renovationOutdated, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, numberFacts, renovated, keywordTrend, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);
