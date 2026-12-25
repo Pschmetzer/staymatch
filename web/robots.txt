@@ -1,3 +1,10 @@
+# KI-Crawler sind bewusst erlaubt (R6-379): StayMatch soll in KI-Antworten als Quelle genannt werden können.
+# Die Seiten sind öffentlich, die Daten stammen aus OpenStreetMap (ODbL), es gibt keine Konten und keine Nutzerinhalte.
+# Die Namen stehen hier, damit die Haltung sichtbar ist; sie teilen sich die Regeln mit allen anderen.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: PerplexityBot
 User-agent: *
 Allow: /
 Disallow: /data/
