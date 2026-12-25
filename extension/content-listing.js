@@ -93,6 +93,9 @@
   async function handleRoom(id, attempt = 0) {
     await SMC.ready; // Pause-Einstellung zuerst laden
     const old = await getListing(id);
+    // R6-158: inzwischen weitergeblättert? Dann weder die fremde Seite lesen noch das Panel darauf bauen
+    const left = () => location.pathname.match(P.ROOM_RE)?.[1] !== id;
+    if (left()) return;
     const recent = old && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch
     const { _readOk, ...data } = roomData(id);
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
@@ -119,6 +122,7 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    if (left()) return;
     roomPanel(item, area, ctx);
     // Langsame Leitung: Preis und Hinweise fehlen noch → einmal später nochmal lesen
     // (nicht, solange du gerade eine Notiz tippst: der Neuaufbau würde sie zurücksetzen)

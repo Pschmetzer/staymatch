@@ -28,3 +28,24 @@ test('R6-156/157: h() macht aus false, null und undefined weder Text noch Attrib
   assert.equal(e.textContent, '0x');
   assert.deepEqual(e.getAttributeNames(), ['data-c']);
 });
+
+const ROOM = 'https://www.airbnb.de/rooms/111';
+const ROOM_BODY = '<main><h1>Titel 111</h1></main>';
+
+test('R6-158: wer die Unterkunft schnell verlässt, bekommt kein Raum-Panel auf der Suchseite', { skip }, async () => {
+  const { w, doc, chrome, api } = makePage({ url: ROOM, body: ROOM_BODY, test: { roomDelay: 40 } });
+  await sleep(10);
+  w.history.pushState({}, '', '/s/Barcelona/homes');
+  api.route();
+  await sleep(100);
+  assert.equal(doc.getElementById('sm-room'), null);
+  assert.equal(chrome.data['l:111'], undefined, 'kein Besuch aus der falschen Seite');
+  // auch ein direkter, verspäteter Lauf tut nichts
+  await api.handleRoom('111');
+  assert.equal(doc.getElementById('sm-room'), null);
+});
+
+test('R6-158: bleibt man, kommt das Raum-Panel wie bisher', { skip }, async () => {
+  const { doc } = makePage({ url: ROOM, body: ROOM_BODY });
+  assert.ok(await until(() => shadow(doc, 'sm-room')?.querySelector('.box')));
+});
