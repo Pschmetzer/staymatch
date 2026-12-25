@@ -79,8 +79,8 @@ test('R6-186: der Ergebnis-Kopf nennt die gewählten Wünsche', { skip }, async 
 
 test('R6-187: es steht da, welche Wünsche nur das Plugin prüft (deutsch und englisch)', () => {
   const read = f => fs.readFileSync(path.join(web, f), 'utf8');
-  assert.match(read('app.html'), /Ohne Plugin wirken nur „Ganze Unterkunft“ und „Luxus“/);
-  assert.match(read('en/app.html'), /Without the plugin, only “Entire place” and “Luxury” do anything/);
+  assert.match(read('app.html'), /Ohne Plugin wirken „Ganze Unterkunft“, „Luxus“, „Superhost“/);
+  assert.match(read('en/app.html'), /Without the plugin, “Entire place”, “Luxury”, “Superhost”/);
 });
 
 test('R6-188: bei Luxus-Wunsch bekommt das beste €€€-Viertel „Gehobene Lage“', { skip }, () => {
@@ -119,7 +119,7 @@ test('R6-192: jede vorab geladene Datei hat alle Spalten aus C.FIELDS', () => {
   const dir = path.join(web, 'data');
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
     const { fields } = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-    assert.deepEqual(C.FIELDS.filter(x => !fields.includes(x)), [], f);
+    assert.deepEqual(C.FIELDS.filter(x => !C.OPTIONAL_FIELDS.includes(x) && !fields.includes(x)), [], f); // name:de/en: erst nach dem nächsten Abruf
   }
 });
 

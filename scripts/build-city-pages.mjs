@@ -56,7 +56,7 @@ const airbnb = (a, city) => SM.airbnbUrl({ lat: a.lat, lon: a.lon, name: a.name,
 export function rankCity(d) {
   // Gleiche Logik wie die Web-App (shared/core.js, web/scoring.js): nur echte Viertel, Plätze zählen als Orte,
   // Viertel mit zu wenig Orten oder zu weit vom Zentrum fallen heraus, Empfehlungen mit Mindestabstand (pickDiverse)
-  const { areas, raw } = C.splitRows(C.rowsToTags(d.fields, d.rows), SM.categoriesOf);
+  const { areas, raw } = C.splitRows(C.fileTags(d), SM.categoriesOf);
   const pois = SM.dedupePois(raw);
   SM.scoreAreas(areas, pois, RADIUS);
   SM.annotateCentre(areas, SM.fromFile(d).geo);
@@ -80,15 +80,15 @@ export function rankCity(d) {
 // ---- Ausbau der Stadtseiten (R10): alles aus den Daten, nichts erfunden ----
 const L10N = {
   de: {
-    cat: { party: 'Bars, Pubs und Clubs', food: 'Restaurants und Imbisse', chill: 'Cafés, Parks und Gärten', sights: 'Sehenswürdigkeiten', transit: 'Haltestellen und Bahnhöfe', shop: 'Einkaufsorte', sport: 'Sportorte', kids: 'Spielplätze und Kinderorte', arts: 'Theater und Kinos', photo: 'Aussichtspunkte und Kunstwerke' },
-    catUse: ['party', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKm(v), and: ' und ',
+    cat: { party: 'Bars und Pubs', clubs: 'Clubs', food: 'Restaurants und Imbisse', chill: 'Cafés, Parks und Gärten', sights: 'Sehenswürdigkeiten', transit: 'Haltestellen und Bahnhöfe', shop: 'Einkaufsorte', sport: 'Sportorte', kids: 'Spielplätze und Kinderorte', arts: 'Theater und Kinos', photo: 'Aussichtspunkte und Kunstwerke' },
+    catUse: ['party', 'clubs', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKm(v), and: ' und ',
   },
   en: {
-    cat: { party: 'bars, pubs and clubs', food: 'restaurants and takeaways', chill: 'cafés, parks and gardens', sights: 'sights', transit: 'stops and stations', shop: 'shopping places', sport: 'sports places', kids: 'playgrounds and kids’ places', arts: 'theatres and cinemas', photo: 'viewpoints and artworks' },
-    catUse: ['party', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKmEn(v), and: ' and ',
+    cat: { party: 'bars and pubs', clubs: 'clubs', food: 'restaurants and takeaways', chill: 'cafés, parks and gardens', sights: 'sights', transit: 'stops and stations', shop: 'shopping places', sport: 'sports places', kids: 'playgrounds and kids’ places', arts: 'theatres and cinemas', photo: 'viewpoints and artworks' },
+    catUse: ['party', 'clubs', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKmEn(v), and: ' and ',
   },
 };
-const EN_CAT = { party: 'Party', chill: 'Relax', sights: 'Sights', food: 'Food', transit: 'Transit', shop: 'Shopping', sport: 'Sport', kids: 'Kids', arts: 'Culture', photo: 'Photo spots' };
+const EN_CAT = { daily: 'Everyday', clubs: 'Clubs', party: 'Bars', chill: 'Relax', sights: 'Sights', food: 'Food', transit: 'Transit', shop: 'Shopping', sport: 'Sport', kids: 'Kids', arts: 'Culture', photo: 'Photo spots' };
 const nf = (n, lang) => n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
 // Zahlen je Kategorie aus den Daten (dedupePois-Ergebnis)
 function catList(r, lang) {
@@ -117,7 +117,7 @@ const SVG_CSS = '.bars{display:block;max-width:100%;height:auto;margin:10px 0}.b
 // Rechenweg: Gewichte je Reisetyp stammen aus C.PRESETS, Zahlen aus den Konstanten dieser Datei
 function weightsTable(lang) {
   const L = L10N[lang], types = lang === 'de' ? TYPES : TYPES_EN;
-  const cats = Object.keys(C.CATEGORIES).filter(c => c !== 'lux'); // die Luxusorte gewichtet hier kein gezeigter Typ
+  const cats = Object.keys(C.CATEGORIES).filter(k => types.some(([ty]) => C.PRESETS[ty].w[k])); // „Alltag“ gehört zu keinem der gezeigten Typen
   const head = `<tr><th scope="col">${lang === 'de' ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(lang === 'de' ? C.CATEGORIES[k].label : EN_CAT[k])}</th>`).join('')}</tr>`;
   const body = types.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${cats.map(c => `<td>${C.PRESETS[k].w[c] ?? 0}</td>`).join('')}</tr>`).join('');
   return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
@@ -393,7 +393,7 @@ ${nbHtml(key, ctx, 'en')}
 <footer>
 <p>Data: © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">source</a>.</p>
 <p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.</p>
-<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/datenschutz" hreflang="de">Datenschutz</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
+<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
 </footer>
 </main>
 <div class="sticky"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></div>
@@ -452,7 +452,7 @@ ${cards}
 <p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="/app" hreflang="de">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
 <footer>
 <p>${de ? 'Daten: © OpenStreetMap-Mitwirkende' : 'Data: © OpenStreetMap contributors'}, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">${de ? 'Quelle' : 'source'}</a>.</p>
-<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="/datenschutz"${de ? '' : ' hreflang="de"'}>Datenschutz</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
 </footer>
 </main>
 <script src="/staedte-filter.js" defer></script>
