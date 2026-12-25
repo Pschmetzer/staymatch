@@ -78,3 +78,10 @@ test('R6-79: Vergleichstabelle mit Beschriftung und Spalten-/Zeilenköpfen', { s
   assert.equal(heads[0].textContent, 'Merkmal');
   assert.ok([...table.querySelectorAll('tbody th')].every(th => th.getAttribute('scope') === 'row'));
 });
+
+test('R6-80: der Passt-Wert wird mit Einheit vorgelesen', { skip }, async () => {
+  const { root } = await search();
+  const score = root().querySelector('.item.hotel .score');
+  assert.equal(score.getAttribute('role'), 'img');
+  assert.equal(score.getAttribute('aria-label'), `Passt-Wert ${score.textContent} von 100`);
+});
