@@ -168,7 +168,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### Codequalität
 
-116. **R7-116** 🟢 **Toter Sammelpfad in parse.js** (`extension/parse.js:302-319`) `searchKey` und `mergeSearchResults` nutzt kein Plugin-Code mehr, seit `pool.js` sammelt; nur Tests halten sie am Leben. Entfernen. (S)
+116. [x] **R7-116** 🟢 **Toter Sammelpfad in parse.js** (`extension/parse.js:302-319`) `searchKey` und `mergeSearchResults` nutzt kein Plugin-Code mehr, seit `pool.js` sammelt; nur Tests halten sie am Leben. Entfernen. (S) Stand: schon auf main (searchKey/mergeSearchResults sind aus parse.js entfernt, Test prüft das). [dc-task:2613489291]
 117. **R7-117** 🟢 **`filterListings` doppelt zu `passes`** (`extension/rank.js:407`, `extension/content-search.js:11`) Zwei Filterfunktionen; nur die zweite kennt `lux`, nur die erste ist getestet. `passes` durch `R.filterListings` ersetzen. (S)
 118. **R7-118** 🟢 **Favoriten-Regex an drei Stellen** (`extension/rank.js:178`, `extension/rank.js:414`, `extension/content-search.js:17`) `/favorit|superhost/i` dreimal. Eine Funktion `isTrusted(l)`. (S)
 119. **R7-119** 🟢 **`median` zweimal in rank.js** (`extension/rank.js:138`, `extension/rank.js:246`) Lokale Kopie in `buildTaste` streichen. (S)
