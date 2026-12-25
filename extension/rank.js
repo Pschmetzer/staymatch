@@ -343,7 +343,7 @@
   const reviewWish = (key, keys) => { const a = [null, keys]; Object.defineProperty(a, 0, { get: () => t(key), enumerable: true }); return a; };
   // R7-112: je Wunsch die Kennungen der Warnungen aus hints.js (unabhängig von der Sprache)
   const REVIEW_WISHES = {
-    quiet: reviewWish('rank.rw.quiet', ['laut', 'thinwalls', 'Baustelle', 'ruhig', 'Klimaanlage laut']),
+    quiet: reviewWish('rank.rw.quiet', ['laut', 'thinwalls', 'Baustelle', 'earplugs', 'ruhig', 'Klimaanlage laut']),
     clean: reviewWish('rank.rw.clean', ['schmutzig', 'sauber']),
     wifi: reviewWish('rank.rw.wifi', ['WLAN', 'WLAN defekt']),
     aircon: reviewWish('rank.rw.aircon', ['noac', 'Klimaanlage laut']),
