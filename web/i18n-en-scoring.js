@@ -53,6 +53,8 @@
     'Daten dünn': 'Thin data',
     'Details': 'Details',
     'Wenig Daten in OpenStreetMap für dieses Viertel ({n} Orte im Umkreis). Die Wertung ist hier unsicher.': 'Little data in OpenStreetMap for this area ({n} places nearby). The score is uncertain here.',
+    'Budget passt zur Lage (Schätzung)': 'Budget fits this location (estimate)',
+    'Budget knapp: hier eher ab {n} € pro Nacht und Zimmer': 'Tight budget: here more like €{n} per night and room',
     'Geheimtipp': 'Hidden gem',
     '{n} Platz besser als vorher': '{n} place higher than before',
     '{n} Plätze besser als vorher': '{n} places higher than before',

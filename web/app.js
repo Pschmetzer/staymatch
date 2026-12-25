@@ -318,7 +318,8 @@ function refreshLinks() {
   saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); renderHead();
   refreshHrefs();
 }
-function refreshHrefs() { lastView.ranked.forEach((a, i) => { const l = document.querySelector(`#area-${i} a.btn`); if (l) l.href = airbnbFor(a); }); }
+const luxFit = () => wishes.includes('luxury') ? { perRoom: budgetNums().perNight / Math.max(1, Math.ceil(people.length / 2)), idx: SM.cityPriceIndex(lastData.geo) } : null;
+function refreshHrefs() { const lux = luxFit(); lastView.ranked.forEach((a, i) => { const l = document.querySelector(`#area-${i} a.btn`), b = document.querySelector(`#area-${i} .bfit`); if (l) l.href = airbnbFor(a); if (lux && b) b.outerHTML = SM.fitBadge(a, lux); }); }
 let linkTimer = null;
 ['checkin', 'checkout', 'budget', 'kids', 'babys'].forEach(id => $(id).addEventListener('input', () => { updateBudget(); clearTimeout(linkTimer); linkTimer = setTimeout(refreshLinks, 300); }));
 // Fokussiertes Zahlenfeld ändert sich sonst beim Scrollen mit dem Mausrad
@@ -842,7 +843,7 @@ function renderResults() {
   // Platzwechsel sichtbar machen (FLIP): alte Lage merken, neu zeichnen, Karten von der alten Lage an ihren Platz gleiten lassen
   const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
-  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }); }).join('');
+  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode, lux: luxFit() }); }).join('');
   if (before.size && !reduceMotion()) $('results').querySelectorAll('article').forEach(el => {
     const k = keyOf(el), was = before.get(k); if (was == null || typeof el.animate !== 'function') return;
     const dy = was - el.getBoundingClientRect().top; if (Math.abs(dy) < 4) return;

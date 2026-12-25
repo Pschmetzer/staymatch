@@ -690,6 +690,16 @@
   const mu = h => `<div class="muted">${h}</div>`;
   const sortValue = (a, mode) => mode === 'fair' ? a.group.total : mode === 'avg' ? a.group.avg : /^p:\d+$/.test(mode) ? a.group.scores[+mode.slice(2)] : null;
   // v: Ansicht (ranked, pois, ppl, r, pool, stats, medCentre, awards, minDist, relevant, byTotal); o: { url, key, fav, cmp, sortMode }
+  // Budget-Passung bei „Luxus“ (R6-317): grobe Schätzung, was eine gehobene Unterkunft je Preislage pro Nacht und Zimmer kostet
+  const LUX_NIGHT = [0, 110, 160, 230]; // € in einer mittelteuren Stadt
+  const luxNeed = (tier, idx = 0.5) => Math.round(LUX_NIGHT[tier] * (0.7 + 0.6 * idx) / 10) * 10;
+  // lux: { perRoom, idx }. Ohne Budget bleibt das Abzeichen leer, der Platz für spätere Eingaben bleibt
+  function fitBadge(a, lux) {
+    if (!(lux.perRoom > 0)) return '<span class="bfit" hidden></span>';
+    const n = luxNeed(a.tier, lux.idx), ok = lux.perRoom >= n;
+    return `<span class="bfit badge ${ok ? 'tip' : 'thin'}">${ok ? t('Budget passt zur Lage (Schätzung)') : t('Budget knapp: hier eher ab {n} € pro Nacht und Zimmer', { n })}</span>`;
+  }
+
   function cardHtml(a, i, v, o) {
     const { ranked, pois, ppl, r, pool, stats, medCentre, awards, minDist, relevant } = v, solo = ppl.length === 1;
     const best = v.byTotal[0] ? v.byTotal[0].group.total : 0;
@@ -716,10 +726,10 @@
     }).join('');
     const thin = thinData(c) ? mu(ico('ℹ️') + ' ' + t('Wenig Daten in OpenStreetMap für dieses Viertel ({n} Orte im Umkreis). Die Wertung ist hier unsicher.', { n: Object.values(c).reduce((x, y) => x + y, 0) })) : '';
     const k = escapeHtml(o.key), name = escapeHtml(a.name);
-    const tip = i > 0 && isSecretTip(a, best, medCentre);
+    const tip = !o.lux && i > 0 && isSecretTip(a, best, medCentre); // „Geheimtipp“ widerspricht dem Luxus-Wunsch
     const thinT = t('Daten dünn');
     // Ampel „Daten dünn“ (R5-63): das Zeichen steht im Text, nicht nur in der Farbe
-    const badges = [...awards[i].map(t => `<span class="badge">${escapeHtml(t)}</span>`), tip ? `<span class="badge tip">${t('Geheimtipp')}</span>` : '', thinData(c) ? `<span class="badge thin">${ico('ℹ️')} ${thinT}</span>` : ''].join('');
+    const badges = [...awards[i].map(t => `<span class="badge">${escapeHtml(t)}</span>`), tip ? `<span class="badge tip">${t('Geheimtipp')}</span>` : '', o.lux ? fitBadge(a, o.lux) : '', thinData(c) ? `<span class="badge thin">${ico('ℹ️')} ${thinT}</span>` : ''].join('');
     const dn = Math.abs(a.delta), dsr = d => d > 0 ? (dn === 1 ? t('{n} Platz besser als vorher', { n: dn }) : t('{n} Plätze besser als vorher', { n: dn })) : (dn === 1 ? t('{n} Platz schlechter als vorher', { n: dn }) : t('{n} Plätze schlechter als vorher', { n: dn }));
     const delta = a.delta ? `<span class="delta ${a.delta > 0 ? 'up' : 'down'}"><span aria-hidden="true">${a.delta > 0 ? '▲' : '▼'}${Math.abs(a.delta)}</span><span class="sr">${dsr(a.delta)}</span></span>` : '';
     const next = ranked[i + 1], sv = sortValue(a, o.sortMode);
@@ -761,7 +771,7 @@
     </article>`;
   }
 
-  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { luxNeed, fitBadge, downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

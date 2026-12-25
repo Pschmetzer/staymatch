@@ -36,3 +36,31 @@ test('R6-316: je Stadt Anzahl guter Viertel und Streuung in der Gruppe', () => {
   }
   assert.strictEqual(V.rankCities(cities, [{ name: 'Du', type: 'sights' }])[0].spread, null);
 });
+
+const SM = require('../web/scoring.js') && globalThis.StayMatch;
+function sample(n = 3) {
+  const areas = Array.from({ length: n }, (_, i) => ({ name: 'V' + i, lat: 41.38 + i * 0.03, lon: 2.17 }));
+  const pois = [];
+  areas.forEach((a, i) => { for (let k = 0; k < 40; k++) pois.push({ lat: a.lat + k * 1e-5, lon: a.lon, cat: ['food', 'chill', 'party', 'transit'][k % 4], name: `p${i}-${k}`, tags: {} }); });
+  SM.scoreAreas(areas, pois); SM.annotateCentre(areas, { lat: 41.38, lon: 2.17, name: 'Barcelona' });
+  return { areas, pois };
+}
+const card = (lux, i = 1) => {
+  const { areas, pois } = sample();
+  const ppl = [{ name: 'Du', type: 'chill' }].map(p => ({ ...p, w: SM.weightsOf(p) }));
+  for (const a of areas) a.group = SM.groupScore(a.norm, ppl);
+  const a = areas[i];
+  const v = { ranked: areas, pois, ppl, r: 800, pool: areas, byTotal: areas, stats: {}, medCentre: 0, awards: areas.map(() => []), minDist: 1200, relevant: [] };
+  a.group.total = areas[0].group.total - 5; a.norm.sights = 0; a.norm.party = 0;
+  return SM.cardHtml(a, i, v, { url: 'x', key: 'k', fav: false, cmp: false, sortMode: 'fair', lux });
+};
+
+test('R6-317: bei „Luxus“ kein Geheimtipp, dafür die Budget-Passung', () => {
+  assert.match(card(null), /Geheimtipp/);
+  const poor = card({ perRoom: 40, idx: 0.5 });
+  assert.ok(!/Geheimtipp/.test(poor));
+  assert.match(poor, /bfit badge thin/);
+  assert.match(card({ perRoom: 900, idx: 0.5 }), /bfit badge tip/);
+  assert.match(card({ perRoom: 0, idx: 0.5 }), /class="bfit" hidden/);
+  assert.ok(SM.luxNeed(3, 1) > SM.luxNeed(1, 0));
+});
