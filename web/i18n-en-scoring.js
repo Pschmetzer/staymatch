@@ -2,6 +2,8 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Link zu {name} kopieren': 'Copy link to {name}',
+    '🔗 Link': '🔗 Link',
     'Ruhig': 'Quiet',
     'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
     'Ruhe (geschätzt)': 'Quiet (estimated)',

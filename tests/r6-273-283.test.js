@@ -14,3 +14,13 @@ test('R6-273: Gruppe als Text liest sich mit parseGroup wieder gleich', () => {
 test('R6-273: Trennzeichen im Namen zerteilen keine Person', () => {
   assert.equal(SM.parseGroup(SM.groupText([{ name: 'Tom & Jerry, und Co', type: 'sport' }])).length, 1);
 });
+
+test('R6-274: Anker im Teilen-Link', () => {
+  assert.equal(SM.areaSlug('Gràcia'), 'gracia');
+  assert.equal(SM.hashAnchor('#t=abc&a=gracia'), 'gracia');
+  assert.equal(SM.hashAnchor('#a=Gr%C3%A0cia'), 'gracia');
+  assert.equal(SM.hashAnchor('#t=abc'), '');
+  assert.equal(SM.hashAnchor('#a=%'), '');
+  const t = SM.shareEncode({ c: 'Wien', fairness: 0.6, people: [{ name: 'Du', type: 'chill' }] });
+  assert.equal(SM.shareDecode(t + '&a=neubau').form.c, 'Wien');
+});

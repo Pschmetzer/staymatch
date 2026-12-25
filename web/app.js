@@ -594,12 +594,13 @@ async function run(pick) {
     if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
     await compute(); // bei großen Städten rechnet ein Worker; erst danach gibt es lastView
     // Auf dem Handy liegt das Ergebnis unter dem Formular: Formular einklappen und dorthin scrollen
+    const anchored = $('results').querySelector('article.linked'); // R6-274: dann bleibt die Seite beim verlinkten Viertel
     if (matchMedia('(max-width:900px)').matches && lastView) {
       $('formBody').classList.add('collapsed'); $('formToggle').classList.add('on'); $('formToggle').setAttribute('aria-expanded', 'false');
-      $('status').scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+      (anchored || $('status')).scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
     // Fokus auf die Zusammenfassung („8 Viertel …, Platz 1: X“), sonst bleibt er auf dem Suchknopf, der Ergebnisse aber weiter unten stehen (R5-68)
-    if (lastView) $('status').focus({ preventScroll: true });
+    if (lastView) (anchored || $('status')).focus({ preventScroll: true });
   } catch (e) {
     restoreMap();
     if (e.name === 'AbortError' || signal.aborted) $('status').textContent = t('Suche abgebrochen. Du kannst es jederzeit nochmal starten.');
@@ -750,6 +751,7 @@ function computeRest(r) {
   renderCompare();
   renderMap(ranked, geo, r, pois);
   dispatchEvent(new Event('staymatch:render'));
+  showLinked();
 }
 let rescoreTimer = null;
 const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); const st = $('status'); st.classList.remove('sr'); st.textContent = t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.'); } }, 250); };
@@ -785,6 +787,21 @@ function airbnbFor(a) {
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
     children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? Math.max(1, Math.ceil(ppl.length / 2)) : 0, priceMaxNight: b.perNight, radius: r });
 }
+// R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
+let wantArea = SM.hashAnchor(location.hash), linked = '';
+function showLinked() {
+  if (!wantArea || !lastView || !lastView.ranked.length) return;
+  const same = a => SM.areaSlug(a.name) === wantArea;
+  let i = lastView.ranked.findIndex(same);
+  if (i < 0 && lastView.pool.some(same)) { // weiter unten oder zur selben Gegend zusammengefasst
+    const a = lastView.pool.find(same), list = [...lastView.ranked, a];
+    i = list.length - 1; lastView.ranked = list; a.delta = null; lastView.awards = SM.awards(list, lastView.ppl); renderResults(); renderMap(list, lastData.geo, lastView.r, lastData.pois);
+  }
+  const slug = wantArea; wantArea = '';
+  if (i < 0) { $('status').textContent += ' ' + t('Das verlinkte Viertel „{name}“ ist in dieser Wertung nicht dabei.', { name: slug }); return; }
+  linked = areaKey(lastView.ranked[i]); renderResults();
+  const el = $('area-' + i); el.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true });
+}
 function renderResults() {
   if (!lastView) return;
   const favs = favSet();
@@ -792,6 +809,7 @@ function renderResults() {
   const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
   $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }); }).join('');
+  $('results').querySelectorAll('article').forEach((el, i) => el.classList.toggle('linked', areaKey(lastView.ranked[i]) === linked));
   if (before.size && !reduceMotion()) $('results').querySelectorAll('article').forEach(el => {
     const k = keyOf(el), was = before.get(k); if (was == null || typeof el.animate !== 'function') return;
     const dy = was - el.getBoundingClientRect().top; if (Math.abs(dy) < 4) return;
@@ -821,6 +839,8 @@ resultsEl.addEventListener('click', e => {
     if ($('onlyFav').checked) compute(); else { fav.setAttribute('aria-pressed', String(set.has(fav.dataset.fav))); fav.textContent = set.has(fav.dataset.fav) ? '♥' : '♡'; $('favCount').textContent = String(set.size); }
     return;
   }
+  const link = e.target.closest('button[data-link]');
+  if (link) { copyAreaLink(link); return; }
   const ll = e.target.closest('button[data-ll]'); // Nachbarviertel auf der Karte zeigen
   if (ll && map && !$('mapWrap').hidden) { map.setView(ll.dataset.ll.split(',').map(Number), 15); $('map').scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
   const chip = e.target.closest('button.chip[data-p]');
@@ -1044,10 +1064,24 @@ function applyShared(h) {
     return true;
   } catch { return false; }
 }
-$('share').onclick = async () => {
+// Teilen-Link; „ohne Namen“ und „nur Initialen“ gelten auch für den Link auf ein einzelnes Viertel
+function shareUrl() {
   const anon = $('shareAnon') && $('shareAnon').checked;
   const initials = !anon && !!($('shareInit') && $('shareInit').checked); // „nur Initialen“: A. B. statt Klarname; „ohne Namen“ hat Vorrang
-  const url = location.origin + location.pathname + '#t=' + SM.shareEncode({ ...shareState(), anon, initials });
+  return { anon, initials, url: location.origin + location.pathname + '#t=' + SM.shareEncode({ ...shareState(), anon, initials }) };
+}
+async function copyAreaLink(btn) {
+  const name = btn.dataset.link.split('@')[0], url = shareUrl().url + '&a=' + encodeURIComponent(SM.areaSlug(name));
+  try { await navigator.clipboard.writeText(url); btn.textContent = t('✅ Kopiert'); $('cmpMsg').textContent = t('Link zu {name} kopiert.', { name }); }
+  catch {
+    let box = btn.parentElement.querySelector('input.linkbox');
+    if (!box) { box = document.createElement('input'); box.className = 'linkbox'; box.readOnly = true; box.setAttribute('aria-label', t('Link zu {name}', { name })); btn.after(box); }
+    box.value = url; box.select(); $('cmpMsg').textContent = t('Kopieren nicht möglich. Kopiere den Link aus dem Feld.');
+  }
+}
+$('share').onclick = async () => {
+  const anon = $('shareAnon') && $('shareAnon').checked;
+  const { initials, url } = shareUrl();
   try { await navigator.clipboard.writeText(url); $('shareMsg').textContent = initials && !solo() ? t('✅ Link kopiert, mit den Initialen der Mitreisenden.') : !solo() && !anon ? t('✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.') : solo() ? t('✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.') : t('✅ Link kopiert. Schick ihn in den Gruppenchat.'); }
   catch {
     // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; die Adresszeile enthält bei „ohne Namen“ noch den benannten Link
@@ -1096,7 +1130,10 @@ function openShared() {
   } else { $('status').textContent = t('Der Link ist beschädigt oder zu alt.'); }
 }
 openShared();
-window.addEventListener('hashchange', openShared); // neuer Link in die Adresszeile des offenen Tabs eingefügt
+window.addEventListener('hashchange', () => {
+  wantArea = SM.hashAnchor(location.hash);
+  if (location.hash.startsWith('#a=')) showLinked(); else openShared(); // nur der Anker: keine neue Suche
+}); // neuer Link in die Adresszeile des offenen Tabs eingefügt
 
 // Brücke zum Plugin: alle bewerteten Viertel + Gruppe speichern, Plugin übernimmt sie
 // Namen der Mitreisenden nur speichern, wenn ein Plugin sie liest; sonst alten Stand entfernen

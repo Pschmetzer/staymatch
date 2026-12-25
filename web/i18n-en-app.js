@@ -2,6 +2,10 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Das verlinkte Viertel „{name}“ ist in dieser Wertung nicht dabei.': 'The linked neighbourhood “{name}” is not part of this ranking.',
+    '✅ Kopiert': '✅ Copied',
+    'Link zu {name} kopiert.': 'Link to {name} copied.',
+    'Link zu {name}': 'Link to {name}',
     '✅ Text kopiert. Eigene Regler und „Nie“ stehen nicht darin.': '✅ Text copied. Custom sliders and “never” rules are not included.',
     'Kopieren nicht möglich. Kopiere den Text aus dem Feld.': 'Copying failed. Copy the text from the field.',
     // Typen und Kategorien (stehen in core.js und werden am Verwendungsort übersetzt)
