@@ -276,7 +276,16 @@
   // Wünsche, die sich erst auf der Unterkunftsseite aus Bewertungs-Stichworten prüfen lassen
   // [Anzeigename, Muster]: Index 0 ist ein Getter (Sprache zur Anzeigezeit)
   const reviewWish = (key, re) => { const a = [null, re]; Object.defineProperty(a, 0, { get: () => t(key), enumerable: true }); return a; };
-  const REVIEW_WISHES = { quiet: reviewWish('rank.rw.quiet', /laut|hellhörig|Baustelle/), clean: reviewWish('rank.rw.clean', /schmutzig|nicht sauber/), wifi: reviewWish('rank.rw.wifi', /WLAN/) };
+  // R6-128: Muster passen auf die deutschen und englischen Stichworte aus hints.js (gespeichert in der Sprache des Besuchs)
+  const REVIEW_WISHES = {
+    quiet: reviewWish('rank.rw.quiet', /laut|hellhörig|Baustelle|nicht ruhig|noisy|noise|thin walls|construction|not quiet/),
+    clean: reviewWish('rank.rw.clean', /schmutzig|nicht sauber|dirty|not clean/),
+    wifi: reviewWish('rank.rw.wifi', /WLAN|Wi-Fi/),
+    aircon: reviewWish('rank.rw.aircon', /ohne Klimaanlage|Klimaanlage laut|no air conditioning|noisy air conditioning/),
+    stairs: reviewWish('rank.rw.stairs', /Treppen|kein Aufzug|stairs|no lift/),
+    bed: reviewWish('rank.rw.bed', /Bett unbequem|Matratze schlecht|uncomfortable bed|poor mattress/),
+    asListed: reviewWish('rank.rw.asListed', /anders als im Inserat|not as in the listing/),
+  };
   function reviewConflicts(hints, wishes) {
     const out = [];
     for (const k of wishes || []) {

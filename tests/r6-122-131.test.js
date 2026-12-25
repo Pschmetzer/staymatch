@@ -52,3 +52,15 @@ test('R6-127: unter 10 Bewertungen steht ein Hinweis, nicht doppelt', () => {
   assert.deepEqual(warn(4.7, 10), []);
   assert.equal(warn(5, 3).length, 1);
 });
+
+test('R6-128: Wünsche zu Klima, Treppen, Bett und Inserat greifen auf die Stichworte, deutsch und englisch', () => {
+  const I = globalThis.StayMatchI18n;
+  const cases = {
+    quiet: ['laut', 'thinwalls', 'Baustelle'], clean: ['schmutzig'], wifi: ['WLAN', 'WLAN defekt'], aircon: ['noac', 'Klimaanlage laut'],
+    stairs: ['Treppen', 'noelevator'], bed: ['Bett unbequem', 'Matratze schlecht'], asListed: ['anders als im Inserat'],
+  };
+  for (const [wish, ids] of Object.entries(cases)) for (const id of ids) for (const lang of ['de', 'en'])
+    assert.equal(R.reviewConflicts([`⚠️ ${I.DICT[lang][`hints.l.${id}`]}`], [wish]).length, 1, `${wish} ${id} ${lang}`);
+  assert.deepEqual(R.reviewConflicts(['👍 wenig Treppen'], ['stairs']), []);
+  assert.equal(R.reviewConflicts(H.reviewHints('Kein Aufzug.'), ['stairs']).length, 1);
+});
