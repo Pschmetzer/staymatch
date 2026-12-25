@@ -900,8 +900,8 @@ $('compare').addEventListener('keydown', e => { if (e.key === 'Escape' && $('cmp
 function renderCompare() {
   const el = $('compare');
   if (!lastView || cmp.length !== 2) { el.innerHTML = cmp.length === 1 ? '<p class="muted">' + t('Wähle ein zweites Viertel zum Vergleichen.') + '</p>' : ''; return; }
-  const { ranked, ppl } = lastView;
-  const A = ranked.find(a => areaKey(a) === cmp[0]), B = ranked.find(a => areaKey(a) === cmp[1]);
+  const { okAreas, ppl } = lastView; // nicht nur die angezeigten: Sortierung oder Umkreis lassen Viertel aus der Liste fallen (R6-322)
+  const A = okAreas.find(a => areaKey(a) === cmp[0]), B = okAreas.find(a => areaKey(a) === cmp[1]);
   if (!A || !B) { cmp = []; el.innerHTML = ''; return; }
   const c = SM.compareAreas(A, B, ppl);
   const msg = t('Vergleich {a} gegen {b} geöffnet.', { a: A.name, b: B.name });

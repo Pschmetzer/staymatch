@@ -89,3 +89,7 @@ test('R6-321: Vergleich nennt Bahn, Zentrum und Preislage', () => {
   assert.deepStrictEqual([f.transit.win, f.center.win, f.tier.win], [1, 2, 0]);
   assert.strictEqual(f.transit.b, null);
 });
+
+test('R6-322: der Vergleich sucht in allen passenden Vierteln, nicht nur in den angezeigten', () => {
+  assert.match(read('web/app.js'), /const A = okAreas\.find\(/);
+});
