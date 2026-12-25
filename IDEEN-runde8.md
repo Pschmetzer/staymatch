@@ -14,7 +14,7 @@ Legende:
 2. **A2** „Seit deinem letzten Besuch“: neue Karten, gesunkene Preise, verschwundene Treffer aus dem Pool-Vergleich. Datei:Zeile —. [x] schon auf main (`sinceLastVisit` in `extras.js`, Panel-Zeile und Plaketten, Test `ext-f3-since`) [dc-task:3981294175]
 3. **A3** Preisverlauf je Stadt als Median mit Zeitstempel. Datei:Zeile —. offen.
 4. **A4** Erinnerung vor Ablauf der kostenlosen Stornierung (`cancellation.until`, `chrome.alarms`) plus .ics-Export. Datei:Zeile —. offen.
-5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. offen.
+5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. [x] schon auf main (bis zu 5 Etiketten auf der Unterkunftsseite, Filter im Popup, Test `ext-f6-tags`) [dc-task:1024094609]
 6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. in Arbeit (PR folgt)
 7. **A7** Options-Seite (`options_ui`) für Import, Export, Löschen und Panel-Position. Datei:Zeile —. in Arbeit (PR folgt)
 8. **A8** Optionale Sync der Einstellungen per `chrome.storage.sync`. Datei:Zeile —. in Arbeit (PR folgt)
