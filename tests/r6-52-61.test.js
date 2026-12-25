@@ -36,3 +36,18 @@ test('R6-53: Links tragen nur Reisedaten und Gäste', { skip }, async () => {
   assert.ok(copied.includes('/rooms/111' + want));
   assert.doesNotMatch(copied, /federated_search_id|search_mode|ne_lat/);
 });
+
+test('R6-54: Alt+Shift+1/2/3 öffnet Platz 1 bis 3 in neuem Tab, nicht aus Eingabefeldern', { skip }, async () => {
+  const p = await open();
+  const opened = [];
+  p.w.open = (...a) => { opened.push(a); return null; };
+  const press = (target, code) => target.dispatchEvent(new p.w.KeyboardEvent('keydown', { code, altKey: true, shiftKey: true, bubbles: true, composed: true }));
+  const names = [...p.box().querySelectorAll('.item a.name')];
+  press(p.doc.body, 'Digit2');
+  press(p.doc.body, 'Digit3');
+  assert.deepEqual(opened.map(a => a[0]), [names[1].href, names[2].href]);
+  assert.deepEqual(opened[0].slice(1), ['_blank', 'noopener']);
+  const input = p.doc.createElement('input'); p.doc.body.append(input);
+  press(input, 'Digit1');
+  assert.equal(opened.length, 2);
+});
