@@ -61,7 +61,7 @@ Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus
 5. Nur das Format geändert (Filter, Rundung in `scripts/city-data.mjs`)? Dann ohne Abruf: `npm run data:reprocess`. Liefert ein Abruf denselben Inhalt, bleibt die Datei samt Abrufzeit unverändert (bis die Abrufzeit 60 Tage alt ist).
 6. `npm run cities` erledigt Schritt 2 und 6 in einem (einzelne Städte: `npm run cities -- Rom`). Von Hand: Stadtseiten (`web/staedte/`, `web/en/cities/`), Übersichten (`web/staedte.html`, `web/en/cities.html`) und `web/sitemap.xml` neu erzeugen: `node scripts/build-city-pages.mjs`. Neue Stadt: englischen Namen in `EN` (`scripts/build-city-pages.mjs`), Kachel in `web/index.html` und `web/en.html`, Alias in `web/404.html` und bei Bedarf Weiterleitungen in `web/vercel.json`.
 7. `npm test && npm run check` (enthält `check:data`: Schema, Viertel-Typen, Alter, Brotli-Größe, und `check:pages`: Seiten sind aktuell).
-8. PR mit dem Änderungsbericht aus Schritt 2 in der Beschreibung.
+8. PR mit dem Änderungsbericht aus Schritt 2 in der Beschreibung. Darunter steht, wenn sich die Abfrage nicht geändert hat, das Daten-Tagebuch je Stadt (neu bzw. nicht mehr in OpenStreetMap); von Hand auch mit `node scripts/city-diary.mjs alt.json neu.json [--en]`.
 
 ## Releases (für Betreuende)
 

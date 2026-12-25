@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
 import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand } from './city-data.mjs';
+import { diffCity, renderDiary } from './city-diary.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
 const require = createRequire(import.meta.url);
@@ -77,6 +78,7 @@ async function overpass(bbox) {
 const brLen = text => brotliCompressSync(Buffer.from(text), { params: { [zc.BROTLI_PARAM_QUALITY]: 5 } }).length;
 const pct = (a, b) => (b ? `${a >= b ? '+' : ''}${Math.round((a / b - 1) * 100)} %` : 'neu');
 const report = [];
+const diaries = []; // Daten-Tagebuch je Stadt (R7-732)
 function addReport(key, old, d, extra = '') {
   const o = old ? summary(old) : null, s = summary(d);
   report.push(`| ${key} | ${o ? o.rows : '–'} → ${s.rows} (${pct(s.rows, o && o.rows)}) | ${o ? o.areas : '–'} → ${s.areas} | ${o ? o.kb : '–'} → ${s.kb} | ${extra} |`);
@@ -157,6 +159,7 @@ for (const key of todo) {
     console.log(`  Brotli ${Math.round(br / 1024)} KB, Summe mit allen Dateien ${Math.round(total / 1024)} von ${Math.round(BR_TOTAL / 1024)} KB`);
     if (total > BR_TOTAL) throw new Error('Brotli-Budget überschritten, Datei wird nicht geschrieben');
     addReport(key, old, data, `${data.source ? `${data.source}, ${Math.round(data.ms / 1000)} s, ` : ''}${Math.round(br / 1024)} KB Brotli`);
+    if (!REPROCESS) diaries.push(renderDiary(diffCity(old, data)));
     if (DRY) continue;
     await writeAtomic(file, text);
     for (const a of [...aliases, norm(data.city)]) index[a] = `${key}.json`;
@@ -174,6 +177,8 @@ if (!DRY) {
   await writeNotice((await readdir(OUT)).filter(f => f.endsWith('.json') && f !== 'index.json'));
 }
 console.log(`\nÄnderungsbericht (${LICENSE}, ${ATTRIBUTION}):\n| Stadt | Zeilen | Viertel | KB | Quelle |\n| --- | --- | --- | --- | --- |\n${report.join('\n')}`);
+const diary = diaries.filter(Boolean).join('\n');
+if (diary) console.log(`\n# Daten-Tagebuch\n\n${diary}`);
 if (!DRY && !REPROCESS) console.log('\nDanach: node scripts/build-city-pages.mjs && npm test && npm run check:data');
 if (!failed && !DRY && !REPROCESS) await rm(STATE, { force: true }); // Lauf vollständig: Marker löschen
 if (failed) { console.error(`${failed} Stadt/Städte fehlgeschlagen`); process.exitCode = 1; }
