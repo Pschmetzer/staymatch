@@ -58,3 +58,11 @@ test('R6-76: weiße Schrift auf gewählten Knöpfen hat mindestens 4,5:1', () =>
   assert.match(css, /button\.on \{ background: var\(--accent-strong\); color: #fff;/);
   assert.ok(contrast('#ffffff', /--accent-strong: (#[0-9a-f]{6})/.exec(css)[1]) >= 4.5);
 });
+
+test('R6-78: Warnfarbe hat hell und dunkel mindestens 4,5:1', () => {
+  const css = panelCss();
+  const warn = [...css.matchAll(/--warn: (#[0-9a-f]{6})/g)].map(m => m[1]);
+  assert.equal(warn.length, 3); // hell, System dunkel, Einstellung dunkel
+  assert.ok(contrast(warn[0], '#ffffff') >= 4.5);
+  for (const w of warn.slice(1)) assert.ok(contrast(w, '#1e1e22') >= 4.5);
+});
