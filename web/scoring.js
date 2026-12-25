@@ -73,6 +73,12 @@
     const t = a.group.total === b.group.total ? 0 : a.group.total > b.group.total ? 1 : 2;
     return { cats, persons, total: { a: a.group.total, b: b.group.total, win: t } };
   }
+  // Reiseziel oder Straße, Strand, Sehenswürdigkeit? Nominatim nennt die Art in addresstype; ohne Angabe gilt der Treffer (R6-239)
+  const PLACE_KINDS = /^(city|town|village|hamlet|municipality|borough|suburb|quarter|neighbourhood|city_district|district|city_block|island|islet|archipelago|postcode|administrative)$/;
+  const isDestination = r => !r.addresstype || PLACE_KINDS.test(r.addresstype) || isCityState(r);
+  // Land oder Region: die Mitte der riesigen Fläche wäre irgendein Acker (R6-240). Zwergstaaten (Monaco, Singapur) bleiben ein Ziel.
+  const isRegion = r => /^(continent|country|state|state_district|region|province|county)$/.test(r.addresstype) && !isCityState(r);
+  const isCityState = r => { const [s, n, w, e] = (r.boundingbox || []).map(Number); return r.addresstype === 'country' && n - s <= 1.2 && e - w <= 1.2; };
   // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chillen UND Sightseeing)
   function categoriesOf(tags) {
     const use = isPrivateGarden(tags) ? { ...tags, leisure: '' } : tags;
@@ -711,11 +717,8 @@
 
   // ---- Ergebnis-Karte (HTML aus Vorlagen; jeder Text aus Daten geht durch escapeHtml) ----
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-  // Text je Aufruf übersetzt (Getter), damit die Sprache zur Laufzeit gilt
-  // party: Bars/Clubs aufgeteilt in Bars (party) und Clubs (clubs), Versorgung (daily) neu
-  const LABEL_TXT = { party: ['🍸', () => t('Bars')], clubs: ['🪩', () => t('Clubs')], chill: ['🌿', () => t('Parks/Cafés')], sights: ['🏛️', () => t('Sehenswürdigkeiten')], food: ['🍝', () => t('Restaurants')], transit: ['🚇', () => t('Stationen')], shop: ['🛍️', () => t('Einkaufen')], sport: ['🏃', () => t('Sport')], kids: ['🧸', () => t('Kinderorte')], arts: ['🎭', () => t('Kultur')], daily: ['🛒', () => t('Versorgung')], photo: ['📸', () => t('Fotospots')], lux: ['💎', () => t('Luxusorte')] };
-  // Neue Kategorie ohne Eintrag oben: Name aus core.js statt TypeError beim Zeichnen der Karten (R6-311)
-  const LABELS = Object.fromEntries(Object.keys(CATEGORIES).map(k => { const [e, f] = LABEL_TXT[k] || ['📍', () => cl(k)]; return [k, Object.defineProperty([e], 1, { get: f, enumerable: true })]; }));
+  // [Symbol, Kurzname] aus CATEGORIES; Text je Aufruf übersetzt (Getter), damit die Sprache zur Laufzeit gilt
+  const LABELS = Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, Object.defineProperty([c.icon || '📍'], 1, { get: () => c.short ? t(c.short) : cl(k), enumerable: true })]));
   const CORE_CATS = ['party', 'chill', 'sights', 'food', 'transit'], TIERS = ['', '€', '€€', '€€€'];
   const ico = e => `<span aria-hidden="true">${e}</span>`; // Emoji nicht vorlesen
   const dec = (v, d = 1) => v.toLocaleString(I.locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -763,12 +766,12 @@
     const delta = a.delta ? `<span class="delta ${a.delta > 0 ? 'up' : 'down'}"><span aria-hidden="true">${a.delta > 0 ? '▲' : '▼'}${Math.abs(a.delta)}</span><span class="sr">${dsr(a.delta)}</span></span>` : '';
     const next = ranked[i + 1], sv = sortValue(a, o.sortMode);
     const tie = sv != null && next && sv - sortValue(next, o.sortMode) <= 1 ? mu(t('≈ Fast gleichauf mit Platz {n} ({name}). Der Unterschied ist kleiner als die Genauigkeit der Daten.', { n: i + 2, name: escapeHtml(next.name) })) : '';
-    const mini = usedCats.map(kk => `<div><span>${LABELS[kk][1]}<span class="sr">: ${t('{n} %', { n: Math.round(a.norm[kk] * 100) })}</span></span><span class="bar" aria-hidden="true"><i style="width:${Math.round(a.norm[kk] * 100)}%"></i></span></div>`).join('');
+    const mini = usedCats.map(kk => `<div><span>${LABELS[kk][1]}<span class="sr">: ${t('{n} %', { n: Math.round(a.norm[kk] * 100) })}</span></span><span class="bar" aria-hidden="true"><i data-w="${Math.round(a.norm[kk] * 100)}"></i></span></div>`).join('');
     // Ruhe-Balken (Schätzung aus Bars/Clubs und Zentrumsnähe): nur für Chill-Typen, „Ruhig“ und bei Sortierung nach Ruhe
     const calm = o.sortMode === 'quiet' || ppl.some(p => isQuiet(p) || (!p.custom && (p.type === 'chill' || p.type2 === 'chill'))) ? quietScore(a) : null;
     const calmT = t('Ruhe (geschätzt)'), arrT = t('Ankunft mit Gepäck'), pct = n => t('{n} %', { n });
-    const calmRow = calm == null ? '' : `<div><span>${ico('🤫')} ${calmT}<span class="sr">: ${pct(calm)}</span></span><span class="bar" aria-hidden="true"><i style="width:${calm}%"></i></span></div>`;
-    const ad = a.anchorDist, arrRow = ad == null ? '' : `<div><span>${ico('🧳')} ${arrT}<span class="sr">: ${pct(arrivalScore(ad))}</span></span><span class="bar" aria-hidden="true"><i style="width:${arrivalScore(ad)}%"></i></span></div>`;
+    const calmRow = calm == null ? '' : `<div><span>${ico('🤫')} ${calmT}<span class="sr">: ${pct(calm)}</span></span><span class="bar" aria-hidden="true"><i data-w="${calm}"></i></span></div>`;
+    const ad = a.anchorDist, arrRow = ad == null ? '' : `<div><span>${ico('🧳')} ${arrT}<span class="sr">: ${pct(arrivalScore(ad))}</span></span><span class="bar" aria-hidden="true"><i data-w="${arrivalScore(ad)}"></i></span></div>`;
     const countsLine = Object.keys(CATEGORIES).filter(kk => CORE_CATS.includes(kk) || usedCats.includes(kk))
       .map(kk => `${ico(LABELS[kk][0])} ${c[kk]} ${LABELS[kk][1]}${stats[kk] ? ` ${t('(Ø {n})', { n: stats[kk] })}` : ''}`).join(' · ');
     const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m{mi}', { m: tr, mi: mi(tr) }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum{mi}', { km: dec(a.centerDist / 1000), mi: mi(a.centerDist) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { km: dec(ad / 1000), mi: mi(ad), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
@@ -779,7 +782,7 @@
       <div class="rh"><span class="rank-num"><h3 id="areah-${i}">${i + 1}. ${name}</h3> <button type="button" class="fav" data-fav="${k}" aria-pressed="${o.fav}" aria-label="${o.fav ? t('{name} als Favorit entfernen', { name }) : t('{name} als Favorit merken', { name })}">${o.fav ? '♥' : '♡'}</button>${delta}</span>
         <span><span class="sr">${t('Gesamtwert {n} von 100, {v}', { n: a.group.total, v: verdict(a.group.total) })}</span><span class="score" aria-hidden="true">${a.group.total}</span><span class="verdict" aria-hidden="true">/100 · ${verdict(a.group.total)}</span></span></div>
       ${badges ? `<div class="badges">${badges}</div>` : ''}${tip ? mu(t('Geheimtipp: fast so gut wie die Spitze, mit weniger Bars und Sehenswürdigkeiten, weiter vom Zentrum.')) : ''}
-      <div class="bar" aria-hidden="true"><i style="width:${a.group.total}%"></i></div>
+      <div class="bar" aria-hidden="true"><i data-w="${a.group.total}"></i></div>
       <div>${escapeHtml(summary(a, ppl))}</div>${tie}
       ${i < 3 && downside(a, ppl) ? mu(escapeHtml(downside(a, ppl))) : ''}
       ${chips ? `<div class="chips" role="group" aria-label="${chipsT}">${chips}</div>` : ''}${solobd}
@@ -800,7 +803,7 @@
     </article>`;
   }
 
-  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
