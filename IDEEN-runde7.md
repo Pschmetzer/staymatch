@@ -547,7 +547,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 ### Inhalte und Vertrauen
 
-395. **R7-395** 🟢 **„Code auf GitHub“ ohne Stand** (`web/index.html:396`) Neben dem Link Datum des letzten Commits (beim Build eingesetzt), zeigt Pflege. Ergänzt #35 nur als statischer Build-Wert, ohne Fremdanfrage. (S)
+395. **R7-395** 🟢 **„Code auf GitHub“ ohne Stand** (`web/index.html:396`) Neben dem Link Datum des letzten Commits (beim Build eingesetzt), zeigt Pflege. Ergänzt #35 nur als statischer Build-Wert, ohne Fremdanfrage. (S) [x] [dc-task:0946770736] Status: PR.
 396. **R7-396** 🟢 **Keine Kontaktmöglichkeit außer GitHub** (`web/index.html:582`) Für Nicht-Entwickler ist ein GitHub-Konto eine Hürde. Ein einfaches Feedback-Ziel (E-Mail) im Footer, sobald das Impressum steht. (S)
 397. **R7-397** 🟢 **„Rechnung im Code ansehen“ für Laien** (`web/index.html:462`) Ergänzt R6-335: Code-Link schreckt ab. Daneben drei Zeilen Formel in Klartext (wie bei Gruppen `:482`). (S)
 398. **R7-398** 🟢 **Plugin-Bild zeigt nur Stimmung** (`web/index.html:400`) Direkt neben den Installationsschritten erwartet man das echte Panel. Bis echte Screenshots da sind (#33): Bild hier weglassen, Schritte bekommen mehr Raum. (S)
