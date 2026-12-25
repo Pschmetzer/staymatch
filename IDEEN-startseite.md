@@ -49,7 +49,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 37. ✅🟠 Hinweis „Code prüfen“ mit Link auf die Content-Script-Datei auf GitHub für Skeptiker beim Entwicklermodus.
 38. ✅⚪ Abschnitt „Wie wir rechnen“ mit der Punkte-Formel (Sterne gewichtet, Preis, Wünsche) als aufklappbares Detail.
 39. ✅⚪ Bei Gruppen die Formel klein zeigen: „0,6 × schlechtester + 0,4 × Schnitt“ (die Beispielzahlen 52 und 76 stimmen, gerechnet geprüft).
-40. ⏭️⚪ Echte Nutzerstimmen sammeln (z. B. GitHub Discussions) und erst dann zeigen; bis dahin bleibt der ehrliche „Szenarien“-Hinweis. _(Nicht umgesetzt: es gibt noch keine echten Stimmen)_
+40. ⏭️⚪ Echte Nutzerstimmen sammeln (z. B. GitHub Discussions) und erst dann zeigen; bis dahin bleibt der ehrliche „Szenarien“-Hinweis. [rejected: es gibt keine echten Stimmen, Discussions sind aus und müsste der Betreiber einschalten; der Szenarien-Hinweis bleibt] [dc-task:3638285566]
 
 ## D. Plugin-Installation (größte Hürde)
 41. ⏭️🟠 Chrome Web Store als Ziel Nr. 1: Entwicklermodus schreckt die meisten ab. Bis dahin ein „Benachrichtige mich“-Weg (z. B. GitHub „Watch → Releases“). _(Nicht umgesetzt: externer Prozess (Chrome Web Store))_
