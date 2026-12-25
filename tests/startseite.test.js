@@ -35,6 +35,16 @@ test('index.html und en.html haben dieselben Abschnitte und Ziele', () => {
   assert.deepEqual(rest(en), rest(de));
 });
 
+test('index.html und en.html: gleich viele Aufklapper, Karten, Bilder und Stadtkacheln (R6-496)', () => {
+  // Gleiche T-Schlüssel prüft der R6-398-Test unten
+  const de = read(pages.de), en = read(pages.en);
+  for (const [what, re] of [['<details>', /<details\b/g], ['.f-Karten', /class="f(?: [^"]*)?"/g], ['<picture>', /<picture\b/g], ['Stadtkacheln', /class="city(?: [^"]*)?"/g]]) {
+    const n = (h) => (h.match(re) || []).length;
+    assert.ok(n(de) > 0, what + ': nichts gefunden');
+    assert.equal(n(en), n(de), what);
+  }
+});
+
 test('Städtekacheln mit Bild: alt nennt Stadt und KI-Bild, Linkname ohne Doppelung (R6-397)', () => {
   for (const [file, note] of [['index.html', 'Stadtstimmung (KI-Bild)'], ['en.html', 'city mood (AI image)']]) {
     const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'web', file), 'utf8');
