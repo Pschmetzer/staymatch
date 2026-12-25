@@ -56,7 +56,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 42. ✅🟠 Zu jedem der 5 Schritte ein kleines Bild/GIF (Entwicklermodus-Schalter, „Entpackt laden“). [x] _(Status: PR; echte Aufnahmen aus Chromium zu Schritt 2 bis 5. Schritt 1 (Entpacken) sieht je Betriebssystem anders aus und bleibt Text)_ [dc-task:4065428572]
 43. ✅🟠 Kopier-Knopf neben `chrome://extensions` (Link darauf ist nicht möglich).
 44. ✅🟠 Edge (`edge://extensions`) und Brave (`brave://extensions`) eigens nennen bzw. per Browser-Erkennung den richtigen Pfad zeigen.
-45. 🟡🟠 Dateigröße und Version am Download-Knopf: „Plugin herunterladen (ZIP, 120 KB, v1.4)“. _(Teilweise: Größe wird angezeigt, Version nicht)_
+45. ✅🟠 Dateigröße und Version am Download-Knopf: „Plugin herunterladen (ZIP, 120 KB, v1.4)“. [x] _(Status: PR; Version steht am Knopf, die Größe setzt der Build ein)_ [dc-task:2137361686]
 46. ✅⚪ Nach Klick auf Download die Schrittliste hervorheben/hineinscrollen.
 47. ✅⚪ Hinweis „Mac: ZIP wird oft automatisch entpackt“.
 48. ✅⚪ Browser-Hinweis erkennt Opera/Vivaldi/Arc nicht als geeignet, obwohl dort Chrome-Erweiterungen laufen. Liste erweitern.
