@@ -26,6 +26,14 @@ test('Jede Vorab-Stadt liefert für jeden Typ allein mindestens 5 Viertel (Shopp
   }
 });
 
+test('Preislage in Vorab-Städten: Barri Gòtic ist €€€, Sant Andreu am Rand € (R7-240)', () => {
+  const d = load('barcelona.json'), { areas, pois } = SM.buildData(d.rows);
+  SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, d.geo);
+  const tier = name => areas.find(a => a.name === name)?.tier;
+  assert.equal(tier('el Gòtic'), 3);
+  assert.equal(tier('Sant Andreu'), 1);
+});
+
 test('eligibleAreas: Kategorie ohne Daten in der Stadt entscheidet nicht mit und wird gemeldet', () => {
   const mk = (n, shop) => Array.from({ length: n }, (_, i) => ({ counts: { party: 5, chill: 5, sights: 5, food: 5, transit: 1, shop: i < shop ? 3 : 0, sport: 0, kids: 0 }, centerDist: 0 }));
   const ppl = withW([{ name: 'x', type: 'shopping' }]);
