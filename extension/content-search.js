@@ -12,6 +12,14 @@
   let lastSig = '', lastView = null, filters = {}, quick = { budgetNight: null, wishes: [] };
   let compareMode = false, flash = '';
 
+  // Link zur Unterkunft nur mit Reisedaten und Gästen: keine Such-ID, kein Kartenausschnitt im Gruppenchat.
+  // Die Suche schreibt checkin/checkout, die Unterkunftsseite erwartet check_in/check_out.
+  const ROOM_PARAMS = { check_in: ['check_in', 'checkin'], check_out: ['check_out', 'checkout'], adults: ['adults'], children: ['children'], infants: ['infants'], pets: ['pets'] };
+  function roomUrl(id) {
+    const from = new URLSearchParams(location.search), u = new URL(`${location.origin}/rooms/${id}`);
+    for (const [name, keys] of Object.entries(ROOM_PARAMS)) { const v = keys.map(k => from.get(k)).find(Boolean); if (v) u.searchParams.set(name, v); }
+    return u.href;
+  }
   // R7: eine Filterfunktion für Panel und Tests (rank.js); ohne bekanntes Budget sortiert „im Budget“ nichts aus
   // R5-175: Dealbreaker = gewählter Wunsch, der nachweislich nicht erfüllt ist. Unbekannt schließt nicht aus.
   const breaks = (l, k) => !!lastView && (R.WISHES[k]?.check(l, lastView.ctx) === false || (!!R.REVIEW_WISHES[k] && R.reviewConflicts(lastView.ctx.known.get(l.id)?.hints, [k]).length > 0));
@@ -95,11 +103,10 @@
   async function copyTop() {
     const top = currentTop();
     if (!top.length) return;
-    const url = l => `${location.origin}/rooms/${l.id}${location.search}`;
     const { ctx } = lastView;
     // R7 E: Kopier-Optionen aus dem Popup (ohne Preise, ohne Emojis, Markdown), Preisstand und Entscheidungsfragen
     const so = settings.share || {};
-    const text = R.shareText(top.map(l => ({ ...l, score: l.rank.score, url: url(l) })), {
+    const text = R.shareText(top.map(l => ({ ...l, score: l.rank.score, url: roomUrl(l.id) })), {
       title: ctx.people > 1 ? t('search.share.titleGroup') : t('search.share.titleSolo'),
       sub: [ctx.people && t('search.people', { n: ctx.people }), ctx.nights && t('search.nights', { n: ctx.nights }), !so.noPrices && budgetLabel(ctx)].filter(Boolean).join(' · '),
       noPrices: !!so.noPrices, noEmoji: !!so.noEmoji, markdown: !!so.markdown, stamp: Date.now(), questions: so.noQuestions ? [] : R.decisionQuestions(top),
@@ -263,7 +270,7 @@
   const photosOf = l => l.images?.length ? l.images : l.image ? [l.image] : [];
   // R6-28: Airbnbs Fototour direkt öffnen (ungeprüft live: der Parameter „modal“ kann sich ändern, dann öffnet nur die Unterkunft)
   const allPhotosLink = l => {
-    const u = new URL(`${location.origin}/rooms/${l.id}${location.search}`);
+    const u = new URL(roomUrl(l.id));
     u.searchParams.set('modal', 'PHOTO_TOUR_SCROLLABLE');
     return h('a', { href: u.href, target: '_blank', rel: 'noopener', 'aria-label': t('photo.all.aria', { title: l.title || l.kind || '' }) }, t('photo.all'));
   };
@@ -429,7 +436,7 @@
       top.length && compareMode ? cmpPick : null,
       top.length && compareMode
         // scrollbar und per Tastatur fokussierbar: bei 150 % Textgröße läuft die Tabelle sonst aus dem Panel
-        ? h('div', { class: 'cmp-scroll', role: 'region', tabindex: '0', 'aria-label': t('search.cmpTable.aria') }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), cmp.map((l, i) => h('th', {}, h('a', { href: `${location.origin}/rooms/${l.id}${location.search}`, target: '_blank', rel: 'noopener', style: 'color:inherit' }, thumb(l), `${i + 1}. ${cut(l.title || l.kind, 28)}`))))),
+        ? h('div', { class: 'cmp-scroll', role: 'region', tabindex: '0', 'aria-label': t('search.cmpTable.aria') }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), cmp.map((l, i) => h('th', {}, h('a', { href: roomUrl(l.id), target: '_blank', rel: 'noopener', style: 'color:inherit' }, thumb(l), `${i + 1}. ${cut(l.title || l.kind, 28)}`))))),
           h('tbody', {}, R.compareRows(cmp, ctx).map(r => h('tr', {}, h('th', { scope: 'row' }, r.label), r.cells.map(c => h('td', {}, c)))))))
         : null,
       top.length && !compareMode ? top.map((l, i) => h('div', { class: 'item hotel' },
@@ -439,7 +446,7 @@
           h('span', { class: 'score', title: coverageText(l) ? t('search.scoreTitleCov', { cov: coverageText(l) }) : t('search.scoreTitle') }, l.rank.score),
           l.rank.luxury?.state === true ? h('span', { class: 'lux', title: l.rank.luxury.words.join(', ') }, t('search.lux.badge') + (l.rank.luxury.words[0] ? ' · ' + l.rank.luxury.words[0] : '')) : null),
         h('div', { class: 'meta' },
-          h('a', { class: 'name', href: `${location.origin}/rooms/${l.id}${location.search}`, target: '_blank', rel: 'noopener' }, l.title || l.kind),
+          h('a', { class: 'name', href: roomUrl(l.id), target: '_blank', rel: 'noopener' }, l.title || l.kind),
           h('button', { 'aria-label': t('search.showOnPage.aria', { title: l.title || l.kind }), title: t('search.showOnPage.title'), onclick: () => showOnPage(l.id) }, '📍'),
           l.rating != null ? h('span', { class: 'stars' }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`) : null),
         h('div', { class: 'muted' }, [l.kind, l.locality].filter(Boolean).join(' · '), l.wishlisted === true ? t('search.wishlisted') : ''),

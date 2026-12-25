@@ -25,3 +25,14 @@ test('R6-52: Kopiertext nennt das Budget pro Nacht im Direkt-Modus', { skip }, a
   const p = await open({ quick: { budgetNight: 120, budgetCurrency: '€', wishes: [] } });
   assert.match(await copy(p), /Budget 120 €\/Nacht/);
 });
+
+test('R6-53: Links tragen nur Reisedaten und Gäste', { skip }, async () => {
+  const p = await open({}, BASE + '&children=1&infants=1&pets=1&federated_search_id=abc&search_mode=regular_search&ne_lat=1');
+  const want = '?check_in=2026-05-01&check_out=2026-05-05&adults=2&children=1&infants=1&pets=1';
+  const links = [...p.box().querySelectorAll('.item a.name')];
+  assert.equal(links.length, 3);
+  for (const a of links) assert.equal(new URL(a.href).search, want);
+  const copied = await copy(p);
+  assert.ok(copied.includes('/rooms/111' + want));
+  assert.doesNotMatch(copied, /federated_search_id|search_mode|ne_lat/);
+});
