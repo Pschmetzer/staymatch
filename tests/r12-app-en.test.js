@@ -123,6 +123,7 @@ test('app.js auf EN: Fehler und Statusmeldungen, Fehlerseite ohne Wiederholen, T
   assert.match(copied, /^http:\/\/localhost\/en\/app#t=/);
   assert.match($('shareMsg').textContent, /^✅ Link copied\./);
   assert.match(w.location.pathname, /^\/en\/app$/);
+  assert.equal(w.location.hash, ''); // R8-E4: der Link mit Namen kommt nicht in die Adresszeile
   // kaputter Link
   w.location.hash = '#t=kaputt'; await tick(20);
   assert.equal($('errMsg').textContent, 'The link is damaged or too old.');

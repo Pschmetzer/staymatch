@@ -88,7 +88,7 @@ Legende:
 1. **E1** CSP mit `unsafe-inline` durch eine Hash-basierte CSP ersetzen, per Build-Skript erzeugt. Datei:Zeile —. [x] `style-src 'self'` ohne `unsafe-inline`: die Inline-Stile liegen jetzt in `site.css` und `404.css`, ein Hash-Skript ist dafür nicht nötig. Status: PR [dc-task:2288453217]
 2. **E2** [BUG] Markdown-Export-Injection im Gruppenchat. Datei:Zeile —. [x] Der Gruppenchat-Export des Plugins maskiert Markdown schon; neu maskiert auch die Markdown-Tabelle der Web-App Namen und Stadt, Notizen bleiben einzeilig. Status: PR [dc-task:2246192312]
 3. **E3** [BUG] Export „ohne Notizen“ gibt `hostId`, `priceHistory` und `booked` weiter. Datei:Zeile —. [x] schon auf main (`sanitizeListings` entfernt alle drei, Test `r8-popup-common` „Teilen-Export“). [dc-task:2477200686]
-4. **E4** [BUG] Teilen-Link mit Namen in der Adresszeile. Datei:Zeile —. in Arbeit (PR folgt)
+4. **E4** [BUG] Teilen-Link mit Namen in der Adresszeile. Datei:Zeile —. [x] „Teilen“ schreibt den Link nicht mehr in die Adresszeile. Status: PR [dc-task:3730580489]
 5. **E5** [BUG] Manifest ohne Ausschluss für `/login`, `/signup`, `/account*`, `/reservation*`, `/trips*`. Datei:Zeile —. offen.
 6. **E6** [BUG] Hinweis „Agentur oder Fake?“ unterstellt Betrug. Datei:Zeile —. offen.
 7. **E7** Tag-Release außerhalb von `main`. Datei:Zeile —. in Arbeit (PR folgt)
