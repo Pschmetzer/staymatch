@@ -37,7 +37,7 @@
     rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
     beds: num, bedrooms: num, baths: num, sleeps: num, visits: num, vote: num, voteAt: num, firstSeen: num, lastSeen: num, schema: num,
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
-    hints: strs(30, 300), scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), reviewTexts: strs(30, 600), tags: strs(20, 40),
+    hints: strs(30, 300), scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
     houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
@@ -155,6 +155,8 @@
   function sanitizeListings(ls) {
     return Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v || {}).filter(([f]) => !PRIVATE_FIELDS.includes(f)))]));
   }
+  // R6-134: Bewertungstexte Dritter (mit Namen und Daten) verlassen den Browser in keinem Export, auch nicht in der vollen Sicherung
+  const dropReviews = ls => Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => { const { reviewTexts, ...rest } = v || {}; return [k, rest]; }));
   function sanitizeTrip(t) {
     if (!t) return t;
     const { checkin, checkout, savedAt, ...rest } = t;
@@ -171,5 +173,5 @@
     reise: x => x === 'trip',
   };
 
-  root.StayMatchImport = { MAX_FILE_BYTES, MAX_ENTRIES, sanitizeDeep, readFileText, isQuotaError, get QUOTA_MSG() { return quotaMsg(); }, safeSet, cleanTags, SCHEMA, FORMAT, EXPORT_VERSION, migrateListing, migrateSettings, parseImport, mergeListing, applyImport, applyExtras, sanitizeListings, sanitizeTrip, localDay, WIPE, PRIVATE_FIELDS };
+  root.StayMatchImport = { MAX_FILE_BYTES, MAX_ENTRIES, sanitizeDeep, readFileText, isQuotaError, get QUOTA_MSG() { return quotaMsg(); }, safeSet, cleanTags, SCHEMA, FORMAT, EXPORT_VERSION, migrateListing, migrateSettings, parseImport, mergeListing, applyImport, applyExtras, sanitizeListings, dropReviews, sanitizeTrip, localDay, WIPE, PRIVATE_FIELDS };
 })(typeof window !== 'undefined' ? window : globalThis);

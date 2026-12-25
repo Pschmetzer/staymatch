@@ -41,7 +41,7 @@ test('R6-143: Import übernimmt nur bekannte Felder mit passendem Typ und begren
 
 test('R6-143: ein voller eigener Eintrag übersteht Export und Import unverändert', () => {
   const full = { id: '1', url: 'u', image: 'i', title: 'Loft', locality: 'Mitte', city: 'Berlin', hostId: '9', rating: 4.9, reviewCount: 3, lat: 1, lon: 2, pricePerNight: 90, stayTotal: 360, wasPrice: 100, photoCount: 12, reviewsRead: 2, hostReviews: 40,
-    beds: 2, bedrooms: 1, baths: 1, sleeps: 4, bedKinds: { double: 1 }, visits: 3, vote: 1, voteAt: 7, firstSeen: 1, lastSeen: 2, schema: 2, currency: '€', checkin: '2026-05-01', checkout: '2026-05-05', note: 'n', hints: ['h'], scamSignals: ['s'], luxuryAmenities: ['sauna'], reviewTexts: ['r'], tags: ['Plan A'],
+    beds: 2, bedrooms: 1, baths: 1, sleeps: 4, bedKinds: { double: 1 }, visits: 3, vote: 1, voteAt: 7, firstSeen: 1, lastSeen: 2, schema: 2, currency: '€', checkin: '2026-05-01', checkout: '2026-05-05', note: 'n', hints: ['h'], scamSignals: ['s'], luxuryAmenities: ['sauna'], tags: ['Plan A'],
     houseRules: { noParties: true, quietHours: { from: 22, to: 7 } }, amenities: { ac: true }, cancellation: { kind: 'free', until: null }, hostInfo: { superhost: true }, touristTax: { mentioned: false }, extra: { features: { a: true }, rules: 3 }, subRatings: { clean: 4.8 }, lastMinute: true,
     priceHistory: [{ t: 1, p: 90, c: '€', ci: '2026-05-01', n: 4 }], booked: { at: 1, checkin: '2026-05-01', checkout: '2026-05-05', nights: 4, people: 2, total: 360, currency: '€', why: ['w'], cancel: 'ja' } };
   const r = I.parseImport(JSON.stringify({ format: 'staymatch-merkliste', version: 1, listings: { 1: full } }), { isRoomUrl: () => true, isCdnImage: () => true });

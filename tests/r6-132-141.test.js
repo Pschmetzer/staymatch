@@ -27,3 +27,16 @@ test('R6-133: Passt-Wert steht als Wort im Panel und im Vergleich', { skip }, as
   }
   assert.ok(box.querySelector('.score'));
 });
+
+test('R6-134: kein Export enthält fremde Bewertungstexte, der Import übernimmt keine', () => {
+  require('../extension/i18n.js'); require('../extension/strings.js'); require('../extension/import.js');
+  const I = globalThis.StayMatchImport;
+  const l = { 1: { id: '1', title: 'Loft', note: 'meine', reviewTexts: ['Anna, Mai 2026: toll'] } };
+  for (const out of [I.dropReviews(l), I.sanitizeListings(l)]) assert.ok(!JSON.stringify(out).includes('Anna'));
+  assert.equal(I.dropReviews(l)['1'].note, 'meine');
+  const r = I.parseImport(JSON.stringify({ format: I.FORMAT, version: 1, listings: l }));
+  assert.equal(r.entries[0].reviewTexts, undefined);
+  // beide Export-Stellen benutzen die Funktion
+  const fs = require('node:fs'), path = require('node:path');
+  for (const f of ['popup.js', 'options.js']) assert.match(fs.readFileSync(path.join(D.EXT, f), 'utf8'), /withPrivate \? I\.dropReviews\(listings\)/);
+});
