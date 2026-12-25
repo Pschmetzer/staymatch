@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const C = createRequire(import.meta.url)('../shared/core.js');
 
-export const VERSION = 1; // Feld v: Schema der Datei
+export const VERSION = 2; // Feld v: Schema der Datei (2: spaltenweise mit Wörterbuch, R6-305)
 export const MIN_ROWS = 200; // darunter gilt eine Antwort als Teilergebnis
 export const MIN_SHARE = 0.7; // neue Datei braucht mindestens 70 % der Zeilen der alten (sonst --force)
 // 5 Nachkommastellen ≈ 1 m. 4 Stellen wären kleiner, verschmelzen aber unbenannte Orte in dedupePois (8 m) und ändern Wertungen.
@@ -114,11 +114,43 @@ export function buildCity(meta, fields, rows) {
   return { data: d, stats };
 }
 
-// Eine Datenzeile pro Textzeile: Diffs eines Datenlaufs bleiben lesbar
+// Spalten, deren Werte bleiben, wie sie sind (0 = leer); alle anderen außer lat/lon bekommen ein Wörterbuch
+const PLAIN = ['name', 'wikidata'];
+const isCoord = f => f === 'lat' || f === 'lon';
+
+// Zeilen → spaltenweise Ablage (Gegenstück zu C.fileRows): häufige Werte bekommen die kleinen Codes
+function encode(fields, rows) {
+  const dict = {}, cols = {};
+  fields.forEach((f, i) => {
+    const col = rows.map(r => r[i] ?? '');
+    if (isCoord(f)) {
+      let prev = 0;
+      cols[f] = col.map(x => { const v = Math.round(x * C.COORD_SCALE), step = v - prev; prev = v; return step; });
+    } else if (PLAIN.includes(f)) cols[f] = col.map(x => (x === '' ? 0 : x));
+    else {
+      const count = new Map();
+      for (const x of col) if (x !== '') count.set(x, (count.get(x) || 0) + 1);
+      dict[f] = [...count.keys()].sort((a, b) => count.get(b) - count.get(a));
+      const code = new Map(dict[f].map((w, n) => [w, n + 1]));
+      cols[f] = col.map(x => code.get(x) || 0);
+    }
+  });
+  return { dict, cols };
+}
+
+// Eine Spalte pro Textzeile
 export function serialize(d) {
   const { rows, ...head } = d;
-  const h = JSON.stringify(head);
-  return h.slice(0, -1) + ',"rows":[\n' + rows.map(r => JSON.stringify(r)).join(',\n') + '\n]}\n';
+  const { dict, cols } = encode(d.fields, rows);
+  const h = JSON.stringify({ ...head, dict });
+  return h.slice(0, -1) + ',"cols":{\n' + d.fields.map(f => `${JSON.stringify(f)}:${JSON.stringify(cols[f])}`).join(',\n') + '\n}}\n';
+}
+
+// Geladene Datei (Format 1 oder 2) → Objekt mit rows, wie buildCity es liefert
+export function expand(file) {
+  if (!file || !file.cols) return file;
+  const { dict, cols, ...head } = file;
+  return { ...head, rows: C.fileRows(file) };
 }
 
 // Kurzbericht alt/neu je Stadt (für die PR-Beschreibung)

@@ -148,6 +148,33 @@
     });
   }
 
+  // Zeilen einer Datei aus web/data/ in fields-Reihenfolge. Format 2 (R6-305) speichert spaltenweise (cols): lat/lon als Ganzzahlen
+  // (Grad × COORD_SCALE, je Wert die Differenz zum Vorgänger), Spalten mit dict als Codes (dict[f][Code - 1]), 0 = leere Zelle.
+  // Format 1 (rows) bleibt lesbar, etwa aus dem Offline-Zwischenspeicher.
+  const COORD_SCALE = 1e5;
+  // Eine Spalte entschlüsseln: emit(Zeile, Wert) nur für belegte Zellen
+  function eachCell(d, f, n, emit) {
+    const col = d.cols[f], words = d.dict[f];
+    if (!col || col.length !== n) throw new Error('Spalte unvollständig: ' + f);
+    if (f === 'lat' || f === 'lon') for (let r = 0, sum = 0; r < n; r++) emit(r, (sum += col[r]) / COORD_SCALE);
+    else for (let r = 0; r < n; r++) { const x = col[r]; if (x !== 0) emit(r, words ? words[x - 1] : x); }
+  }
+  const rowCount = d => (d.cols ? d.cols[d.fields[0]].length : d.rows.length);
+  // Datei → Zeilen als Arrays in fields-Reihenfolge (Skripte)
+  function fileRows(d) {
+    if (!d.cols) return d.rows;
+    const n = rowCount(d), rows = Array.from({ length: n }, () => new Array(d.fields.length).fill(''));
+    d.fields.forEach((f, i) => eachCell(d, f, n, (r, x) => { rows[r][i] = x; }));
+    return rows;
+  }
+  // Datei → Tag-Objekte wie rowsToTags, ohne Umweg über Zeilen (App, Widget, Städtevergleich)
+  function fileTags(d) {
+    if (!d.cols) return rowsToTags(d.fields, d.rows);
+    const n = rowCount(d), tags = Array.from({ length: n }, () => ({}));
+    for (const f of d.fields) eachCell(d, f, n, (r, x) => { tags[r][f] = x; });
+    return tags;
+  }
+
   // Nur echte Viertel (PLACE_TYPES) mit Namen gelten als Viertel. Plätze, Inseln, Fluren (place=square, islet, locality …)
   // kommen über ihre anderen Tags als Orte in die Wertung (z. B. Platz mit tourism=attraction = Sehenswürdigkeit).
   const isArea = t => !!(t && t.name && PLACE_TYPES.includes(t.place));
@@ -212,7 +239,7 @@
 
   const api = {
     CATEGORIES, PRESETS, EXTRA_TAGS, RADIUS, PRICE_INDEX, BBOX_HALF, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, STAYMATCH_ORIGINS,
-    OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS,
+    OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount,
     distM, norm, normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
   };

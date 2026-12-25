@@ -467,7 +467,7 @@ async function prefetched(city, signal) {
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     // Datei aus älterem Format: eine fehlende Spalte zählte ihre Kategorie still als null
-    const missing = C.FIELDS.filter(f => !d.fields.includes(f));
+    const missing = C.FIELDS.filter(f => !d.fields.includes(f) && !C.OPTIONAL_FIELDS.includes(f)); // nur Anzeige-Spalten (R5-163) dürfen fehlen
     if (missing.length) throw new Error('Spalten fehlen: ' + missing.join(', '));
     return SM.fromFile(d);
   } catch (e) {
