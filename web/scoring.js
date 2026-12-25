@@ -89,22 +89,29 @@
   }
 
   // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chillen UND Sightseeing)
+  // Private und Schulgärten sind kein Ort zum Chillen (R6-229); garden:type ist nur dort bekannt, wo die Quelle es liefert
+  const PRIVATE_GARDEN = /privat|priv[ée]e?s?(?![a-z])|privad[oa]|\bschul[- ]?garten|hausgarten|vorgarten/i;
+  const isPrivateGarden = t => t.leisure === 'garden' && (t['garden:type'] === 'residential' || PRIVATE_GARDEN.test(t.name || ''));
   function categoriesOf(tags) {
-    return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(([k, v]) => tags[k] === v)).map(([key]) => key);
+    const use = isPrivateGarden(tags) ? { ...tags, leisure: '' } : tags;
+    return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(([k, v]) => use[k] === v)).map(([key]) => key);
   }
 
   // Doppelte Orte entfernen: derselbe Ort als Punkt und als Gebäude, oder viele Eingänge eines Bahnhofs
+  // Parks, Gärten und Strände liegen in OSM oft in Teilflächen: gleicher Name bis 400 m ist ein Ort (R6-228)
+  const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
   function dedupePois(pois) {
     const cell = 0.003, grid = new Map(), out = [];
     for (const p of pois) {
       const cx = Math.floor(p.lat / cell), cy = Math.floor(p.lon / cell);
       const lim = p.cat === 'transit' ? 100 : p.name ? 30 : 8; // ÖPNV: alles innerhalb 100 m ist ein Halt
       let dup = false;
-      for (let dx = -1; dx <= 1 && !dup; dx++) for (let dy = -1; dy <= 1 && !dup; dy++) {
+      const green = isGreen(p), span = green ? 2 : 1; // 400 m brauchen zwei Zellen
+      for (let dx = -span; dx <= span && !dup; dx++) for (let dy = -span; dy <= span && !dup; dy++) {
         for (const q of grid.get(`${cx + dx},${cy + dy}`) || []) {
           if (q.cat !== p.cat) continue;
           if (p.cat !== 'transit' && (q.name || '') !== (p.name || '')) continue;
-          if (distM(p, q) < lim) { dup = true; break; }
+          if (distM(p, q) < (green && isGreen(q) ? 400 : lim)) { dup = true; break; }
         }
       }
       if (dup) continue;
@@ -337,11 +344,17 @@
   }
 
   // Auszeichnungen je Viertel (Index in ranked → Liste)
-  function awards(ranked, people) {
+  function awards(ranked, people, { luxury } = {}) {
     const out = ranked.map(() => []);
     if (!ranked.length) return out;
     let b0 = 0; ranked.forEach((a, i) => { if (a.group.total > ranked[b0].group.total) b0 = i; });
     out[b0].push(people.length === 1 ? t('Beste Wahl für dich') : t('Bester Kompromiss'));
+    // Luxus-Wunsch: das bestbewertete Viertel der Preislage €€€
+    if (luxury) {
+      let li = -1;
+      ranked.forEach((a, i) => { if (a.tier === 3 && (li < 0 || a.group.total > ranked[li].group.total)) li = i; });
+      if (li >= 0) out[li].push(t('✨ Gehobene Lage'));
+    }
     const types = [...new Set(people.map(p => p.type))];
     if (types.length > 1) for (const ty of types) {
       const idx = people.map((p, i) => p.type === ty ? i : -1).filter(i => i >= 0);
@@ -417,7 +430,7 @@
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
   // Deep-Link in die Airbnb-Suche (Kartenbereich rund ums Viertel)
-  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, radius = RADIUS.area, flexMonth, flexNights }) {
+  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, priceMinNight, wholeOnly, radius = RADIUS.area, flexMonth, flexNights }) {
     const dLat = radius / 111320, dLon = radius / (111320 * Math.cos(lat * Math.PI / 180));
     const q = new URLSearchParams();
     const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -434,7 +447,11 @@
     if (ch) q.set('children', ch);
     if (cap(infants, 5)) q.set('infants', cap(infants, 5));
     if (minBedrooms) q.set('min_bedrooms', minBedrooms);
+    if (wholeOnly) q.append('room_types[]', 'Entire home/apt');
     if (priceMaxNight) q.set('price_max', Math.round(priceMaxNight));
+    // Mindestpreis (Luxus-Wunsch) nur unterhalb des Höchstpreises, sonst wäre die Karte leer
+    const min = Math.round(priceMinNight || 0);
+    if (min > 0 && min < Math.round(priceMaxNight || 0)) q.set('price_min', min);
     q.set('currency', 'EUR'); // Budget ist in Euro: sonst gilt price_max in der Kontowährung (CHF, GBP …)
     q.set('ne_lat', (lat + dLat).toFixed(5)); q.set('ne_lng', (lon + dLon).toFixed(5));
     q.set('sw_lat', (lat - dLat).toFixed(5)); q.set('sw_lng', (lon - dLon).toFixed(5));
@@ -662,7 +679,8 @@
     const countsLine = Object.keys(CATEGORIES).filter(kk => CORE_CATS.includes(kk) || usedCats.includes(kk))
       .map(kk => `${ico(LABELS[kk][0])} ${c[kk]} ${LABELS[kk][1]}${stats[kk] ? ` ${t('(Ø {n})', { n: stats[kk] })}` : ''}`).join(' · ');
     const tr = a.nearest.transit;
-    const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m', { m: tr }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum', { km: dec(a.centerDist / 1000) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{km} km zum Ankerpunkt, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { km: dec(ad / 1000), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
+    const mi = m => I.lang() === 'en' && m > 80 ? ` (${dec(m / 1609.344)} mi)` : ''; // R6-227: auf /en/app zusätzlich Meilen
+    const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m{mi}', { m: tr, mi: mi(tr) }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum{mi}', { km: dec(a.centerDist / 1000), mi: mi(a.centerDist) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { km: dec(ad / 1000), mi: mi(ad), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
     const neigh = pool.filter(x => x !== a && !ranked.includes(x) && distM(a, x) < minDist).slice(0, 3)
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;

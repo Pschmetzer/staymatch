@@ -37,7 +37,7 @@
       <a href="/en/compare">Compare cities</a>
       <a href="/en#plugin">Plugin</a>
       <a class="lang" href="/app" hreflang="de" lang="de" aria-label="German version">DE</a>
-      <button class="theme" id="theme" aria-label="Dark theme" aria-pressed="false">◐</button>
+      <button type="button" class="theme" id="theme" aria-label="Change theme">◐</button>
     </div>
   </div>
 </nav>
@@ -73,6 +73,7 @@
     </div>
     <fieldset id="wishes" class="wishes">
       <legend>What matters to you about the place itself?</legend>
+      <div class="sep">Without the plugin, only “Entire place” and “Luxury” do anything (Airbnb link and hints here). Only the plugin checks all other wishes.</div>
       <label><input type="checkbox" value="whole"> Entire place, not a room</label>
       <label><input type="checkbox" value="luxury"> Luxury <small>(hotel style, suite, villa, penthouse)</small></label>
       <label><input type="checkbox" value="private"> No commercial host</label>
@@ -174,16 +175,16 @@
     <div id="dest" aria-labelledby="destH">
       <h2 id="destH">Popular destinations</h2>
       <div class="dgrid" id="destGrid">
-        <button type="button" class="dcard" data-city="Barcelona" aria-label="Find neighbourhoods in Barcelona"><span class="ph"><img src="/media/staedte/barcelona.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Barcelona</b><span class="s">Beach, tapas, old town</span></button>
-        <button type="button" class="dcard" data-city="Lissabon" aria-label="Find neighbourhoods in Lisbon"><span class="ph"><img src="/media/staedte/lissabon.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Lisbon</b><span class="s">Hills, viewpoints, fado</span></button>
-        <button type="button" class="dcard" data-city="Rom" aria-label="Find neighbourhoods in Rome"><span class="ph"><img src="/media/staedte/rom.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Rome</b><span class="s">Piazzas, trattorias, ancient sites</span></button>
-        <button type="button" class="dcard" data-city="Wien" aria-label="Find neighbourhoods in Vienna"><span class="ph"><img src="/media/staedte/wien.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Vienna</b><span class="s">Coffee houses, parks, culture</span></button>
-        <button type="button" class="dcard" data-city="Berlin" aria-label="Find neighbourhoods in Berlin"><span class="ph"><img src="/media/staedte/berlin.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Berlin</b><span class="s">Neighbourhoods, bars, riverside</span></button>
-        <button type="button" class="dcard" data-city="Paris" aria-label="Find neighbourhoods in Paris"><span class="ph"><img src="/media/staedte/paris.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Paris</b><span class="s">Cafés, museums, the Seine</span></button>
-        <button type="button" class="dcard" data-city="Madrid" aria-label="Find neighbourhoods in Madrid"><span class="ph"><img src="/media/staedte/madrid.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Madrid</b><span class="s">Rooftop terraces, tapas, parks</span></button>
-        <button type="button" class="dcard" data-city="Prag" aria-label="Find neighbourhoods in Prague"><span class="ph"><img src="/media/staedte/prag.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Prague</b><span class="s">Old town, bridges, beer</span></button>
-        <button type="button" class="dcard" data-city="Amsterdam" aria-label="Find neighbourhoods in Amsterdam"><span class="ph"><img src="/media/staedte/amsterdam.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Amsterdam</b><span class="s">Canals, bikes, cafés</span></button>
-        <button type="button" class="dcard" data-city="Budapest" aria-label="Find neighbourhoods in Budapest"><span class="ph"><img src="/media/staedte/budapest.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Budapest</b><span class="s">Danube, thermal baths, ruin bars</span></button>
+        <button type="button" class="dcard" data-city="Barcelona" aria-label="Find neighbourhoods in Barcelona"><span class="ph"><img src="/media/staedte/barcelona.webp" srcset="/media/staedte/barcelona-340.webp 340w, /media/staedte/barcelona.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Barcelona</b><span class="s">Beach, tapas, old town</span></button>
+        <button type="button" class="dcard" data-city="Lissabon" aria-label="Find neighbourhoods in Lisbon"><span class="ph"><img src="/media/staedte/lissabon.webp" srcset="/media/staedte/lissabon-340.webp 340w, /media/staedte/lissabon.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Lisbon</b><span class="s">Hills, viewpoints, fado</span></button>
+        <button type="button" class="dcard" data-city="Rom" aria-label="Find neighbourhoods in Rome"><span class="ph"><img src="/media/staedte/rom.webp" srcset="/media/staedte/rom-340.webp 340w, /media/staedte/rom.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Rome</b><span class="s">Piazzas, trattorias, ancient sites</span></button>
+        <button type="button" class="dcard" data-city="Wien" aria-label="Find neighbourhoods in Vienna"><span class="ph"><img src="/media/staedte/wien.webp" srcset="/media/staedte/wien-340.webp 340w, /media/staedte/wien.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Vienna</b><span class="s">Coffee houses, parks, culture</span></button>
+        <button type="button" class="dcard" data-city="Berlin" aria-label="Find neighbourhoods in Berlin"><span class="ph"><img src="/media/staedte/berlin.webp" srcset="/media/staedte/berlin-340.webp 340w, /media/staedte/berlin.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Berlin</b><span class="s">Neighbourhoods, bars, riverside</span></button>
+        <button type="button" class="dcard" data-city="Paris" aria-label="Find neighbourhoods in Paris"><span class="ph"><img src="/media/staedte/paris.webp" srcset="/media/staedte/paris-340.webp 340w, /media/staedte/paris.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Paris</b><span class="s">Cafés, museums, the Seine</span></button>
+        <button type="button" class="dcard" data-city="Madrid" aria-label="Find neighbourhoods in Madrid"><span class="ph"><img src="/media/staedte/madrid.webp" srcset="/media/staedte/madrid-340.webp 340w, /media/staedte/madrid.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Madrid</b><span class="s">Rooftop terraces, tapas, parks</span></button>
+        <button type="button" class="dcard" data-city="Prag" aria-label="Find neighbourhoods in Prague"><span class="ph"><img src="/media/staedte/prag.webp" srcset="/media/staedte/prag-340.webp 340w, /media/staedte/prag.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Prague</b><span class="s">Old town, bridges, beer</span></button>
+        <button type="button" class="dcard" data-city="Amsterdam" aria-label="Find neighbourhoods in Amsterdam"><span class="ph"><img src="/media/staedte/amsterdam.webp" srcset="/media/staedte/amsterdam-340.webp 340w, /media/staedte/amsterdam.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Amsterdam</b><span class="s">Canals, bikes, cafés</span></button>
+        <button type="button" class="dcard" data-city="Budapest" aria-label="Find neighbourhoods in Budapest"><span class="ph"><img src="/media/staedte/budapest.webp" srcset="/media/staedte/budapest-340.webp 340w, /media/staedte/budapest.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Budapest</b><span class="s">Danube, thermal baths, ruin bars</span></button>
       </div>
     </div>
     <p class="muted" id="extHint" hidden>Tip: with the StayMatch plugin for Chrome, listings on Airbnb are rated for you automatically.</p>
@@ -207,7 +208,7 @@
       <label for="sort">Sort <select id="sort"></select></label>
       <label><input type="checkbox" id="onlyFav"> Favourites only (<span id="favCount">0</span>)</label>
     </div>
-    <div class="whatif" id="whatif" aria-live="polite"></div>
+    <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
     <div id="compare"></div><p class="sr" id="cmpMsg" role="status"></p>
     <h2 class="sr">Results</h2>
     <div id="results" aria-busy="false"></div>
