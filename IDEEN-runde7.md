@@ -650,7 +650,7 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 
 ### Repo-Einstellungen und Vorlagen
 
-469. **R7-469** 🟠 **Secret-Scanning, Push-Schutz und Dependabot-Sicherheitsupdates aus** (`gh api repos/...` `security_and_analysis`: alle `disabled`) Für öffentliche Repos kostenlos. Einschalten; Vercel- oder Render-Keys in Commits würden sonst nicht gestoppt. (S)
+469. [dc-task:3295400066] **R7-469** 🟠 **Secret-Scanning, Push-Schutz und Dependabot-Sicherheitsupdates aus** (`gh api repos/...` `security_and_analysis`: alle `disabled`) Für öffentliche Repos kostenlos. Einschalten; Vercel- oder Render-Keys in Commits würden sonst nicht gestoppt. (S) *(offen: nur von Hand möglich, Settings → Code security: Secret scanning, Push protection, Dependabot security updates einschalten)*
 470. **R7-470** 🟠 **Labels der Vorlagen gibt es nicht** (`.github/ISSUE_TEMPLATE/idee.yml:3`, `plugin-erkennt-seite-nicht.yml:3`) `idee` und `plugin` fehlen in der Label-Liste, Issues landen ohne Label. Labels anlegen oder auf `enhancement` umstellen. (S)
 471. **R7-471** 🟠 **„Fehler melden“ ohne Vorlage** (`extension/content-common.js:11`, `extension/content-search.js:100`, `.github/ISSUE_TEMPLATE/config.yml:1`) 🔍 Bei `blank_issues_enabled: false` geht `issues/new?title=&body=` vermutlich auf die Auswahl, der Bericht ist weg. Auf `?template=plugin-erkennt-seite-nicht.yml&version=…&console=…` (Feld-IDs) umstellen und prüfen. (S)
 472. **R7-472** 🟢 **Repo-Homepage zeigt alte Adresse** (`gh api repos/...` `homepage: staymatch-tau.vercel.app`) In den Repo-Einstellungen auf `https://staymatch.pro` setzen. (S)
