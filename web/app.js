@@ -202,6 +202,9 @@ function renderPeople() {
   let dl = $('nameSuggest');
   if (!dl) { dl = document.createElement('datalist'); dl.id = 'nameSuggest'; document.body.appendChild(dl); }
   dl.innerHTML = nameSuggestions().map(n => `<option value="${escapeHtml(n)}">`).join('');
+  // Die Liste entsteht neu: merken, welches Bedienelement den Fokus hatte (Person + Position bzw. id)
+  const act = document.activeElement, box = act?.closest('#people .pbox'), FOCUSABLE = 'input, select, button';
+  const at = box && { box: [...$('people').children].indexOf(box), id: act.id, n: [...box.querySelectorAll(FOCUSABLE)].indexOf(act) };
   $('people').innerHTML = '';
   $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: people.length });
   $('addPerson').textContent = solo() ? t('+ Mitreisende hinzufügen') : t('+ Person hinzufügen');
@@ -228,6 +231,11 @@ function renderPeople() {
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
     $('people').appendChild(box);
   });
+  const nb = at && $('people').children[at.box];
+  if (nb) {
+    const el = at.id ? document.getElementById(at.id) : nb.querySelectorAll(FOCUSABLE)[at.n];
+    (el && !el.closest('[hidden]') ? el : nb.querySelector('.tunebtn')).focus({ preventScroll: true }); // z. B. „Auf Typ zurücksetzen“ verschwindet
+  }
   updateBudget();
 }
 // Airbnb: höchstens 16 Gäste (Erwachsene + Kinder) pro Unterkunft

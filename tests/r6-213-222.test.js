@@ -108,3 +108,20 @@ test('R6-221: #peopleLabel ist kein label ohne Ziel, sondern benennt die Persone
   assert.equal($('people').getAttribute('role'), 'group');
   assert.equal($('people').getAttribute('aria-labelledby'), 'peopleLabel');
 });
+
+test('R6-222: Typwechsel und ⚙️ behalten den Fokus', { skip }, async () => {
+  const { w, $, fire } = await boot({ storage: { sm_people: [{ name: 'A', type: 'chill' }, { name: 'B', type: 'chill' }] } });
+  const row = () => $('people').querySelectorAll('.person')[1];
+  const at = () => w.document.activeElement;
+  const gear = () => row().querySelector('.tunebtn');
+  gear().focus(); gear().click();
+  assert.ok(at() === gear() && gear().getAttribute('aria-expanded') === 'true');
+  const sel = () => row().querySelector('select');
+  sel().focus(); sel().value = 'party'; fire(sel(), 'change');
+  assert.ok(at() === sel());
+  const mix = () => w.document.getElementById('mix-1');
+  mix().focus(); mix().value = 'food'; fire(mix(), 'change');
+  assert.ok(at() === mix());
+  gear().focus(); gear().click();
+  assert.ok(at() === gear() && gear().getAttribute('aria-expanded') === 'false');
+});
