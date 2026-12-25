@@ -647,12 +647,12 @@
     const delta = a.delta ? `<span class="delta ${a.delta > 0 ? 'up' : 'down'}"><span aria-hidden="true">${a.delta > 0 ? '▲' : '▼'}${Math.abs(a.delta)}</span><span class="sr">${dsr(a.delta)}</span></span>` : '';
     const next = ranked[i + 1], sv = sortValue(a, o.sortMode);
     const tie = sv != null && next && sv - sortValue(next, o.sortMode) <= 1 ? mu(t('≈ Fast gleichauf mit Platz {n} ({name}). Der Unterschied ist kleiner als die Genauigkeit der Daten.', { n: i + 2, name: escapeHtml(next.name) })) : '';
-    const mini = usedCats.map(kk => `<div><span>${LABELS[kk][1]}<span class="sr">: ${t('{n} %', { n: Math.round(a.norm[kk] * 100) })}</span></span><span class="bar" aria-hidden="true"><i style="width:${Math.round(a.norm[kk] * 100)}%"></i></span></div>`).join('');
+    const mini = usedCats.map(kk => `<div><span>${LABELS[kk][1]}<span class="sr">: ${t('{n} %', { n: Math.round(a.norm[kk] * 100) })}</span></span><span class="bar" aria-hidden="true"><i data-w="${Math.round(a.norm[kk] * 100)}"></i></span></div>`).join('');
     // Ruhe-Balken (Schätzung aus Bars/Clubs und Zentrumsnähe): nur für Chill-Typen, „Ruhig“ und bei Sortierung nach Ruhe
     const calm = o.sortMode === 'quiet' || ppl.some(p => p.type === 'chill' || p.type2 === 'chill' || isQuiet(p)) ? quietScore(a) : null;
     const calmT = t('Ruhe (geschätzt)'), arrT = t('Ankunft mit Gepäck'), pct = n => t('{n} %', { n });
-    const calmRow = calm == null ? '' : `<div><span>${ico('🤫')} ${calmT}<span class="sr">: ${pct(calm)}</span></span><span class="bar" aria-hidden="true"><i style="width:${calm}%"></i></span></div>`;
-    const ad = a.anchorDist, arrRow = ad == null ? '' : `<div><span>${ico('🧳')} ${arrT}<span class="sr">: ${pct(arrivalScore(ad))}</span></span><span class="bar" aria-hidden="true"><i style="width:${arrivalScore(ad)}%"></i></span></div>`;
+    const calmRow = calm == null ? '' : `<div><span>${ico('🤫')} ${calmT}<span class="sr">: ${pct(calm)}</span></span><span class="bar" aria-hidden="true"><i data-w="${calm}"></i></span></div>`;
+    const ad = a.anchorDist, arrRow = ad == null ? '' : `<div><span>${ico('🧳')} ${arrT}<span class="sr">: ${pct(arrivalScore(ad))}</span></span><span class="bar" aria-hidden="true"><i data-w="${arrivalScore(ad)}"></i></span></div>`;
     const countsLine = Object.keys(CATEGORIES).filter(kk => CORE_CATS.includes(kk) || usedCats.includes(kk))
       .map(kk => `${ico(LABELS[kk][0])} ${c[kk]} ${LABELS[kk][1]}${stats[kk] ? ` ${t('(Ø {n})', { n: stats[kk] })}` : ''}`).join(' · ');
     const tr = a.nearest.transit;
@@ -664,7 +664,7 @@
       <div class="rh"><span class="rank-num"><h3 id="areah-${i}">${i + 1}. ${name}</h3> <button type="button" class="fav" data-fav="${k}" aria-pressed="${o.fav}" aria-label="${o.fav ? t('{name} als Favorit entfernen', { name }) : t('{name} als Favorit merken', { name })}">${o.fav ? '♥' : '♡'}</button>${delta}</span>
         <span><span class="sr">${t('Gesamtwert {n} von 100, {v}', { n: a.group.total, v: verdict(a.group.total) })}</span><span class="score" aria-hidden="true">${a.group.total}</span><span class="verdict" aria-hidden="true">/100 · ${verdict(a.group.total)}</span></span></div>
       ${badges ? `<div class="badges">${badges}</div>` : ''}${tip ? mu(t('Geheimtipp: fast so gut wie die Spitze, mit weniger Bars und Sehenswürdigkeiten, weiter vom Zentrum.')) : ''}
-      <div class="bar" aria-hidden="true"><i style="width:${a.group.total}%"></i></div>
+      <div class="bar" aria-hidden="true"><i data-w="${a.group.total}"></i></div>
       <div>${escapeHtml(summary(a, ppl))}</div>${tie}
       ${i < 3 && downside(a, ppl) ? mu(escapeHtml(downside(a, ppl))) : ''}
       ${chips ? `<div class="chips" role="group" aria-label="${chipsT}">${chips}</div>` : ''}${solobd}

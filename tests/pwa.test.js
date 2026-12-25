@@ -40,3 +40,9 @@ test('app.html: Service Worker nur für /app und /en/app registriert, Leaflet ni
   assert.ok(app.includes('vendor/leaflet/leaflet.js') && app.includes('vendor/leaflet/leaflet.css'));
   assert.ok(!html.includes('vendor/leaflet/'), 'kein Vorladen beim Start: erst beim ersten Kartenbedarf (R6-233)');
 });
+
+test("CSP /app: style-src 'self', darum keine style=-Attribute und kein <style> in Seite und erzeugtem HTML (R6-234)", () => {
+  for (const p of ['/app', '/en/app']) assert.match(csp(p), /style-src 'self';/);
+  for (const f of ['app.html', 'en/app.html']) assert.ok(!/<style\b|<[a-z][^>]*\sstyle=/i.test(read(f)), f);
+  for (const f of ['app.js', 'app-extra.js', 'gruppe.js', 'scoring.js', 'app-ui.js', 'app-boot.js']) assert.ok(!/style=["$\\]|setAttribute\('style'|cssText/.test(read(f)), f);
+});

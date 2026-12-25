@@ -786,6 +786,7 @@ function renderResults() {
   const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
   $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }); }).join('');
+  $('results').querySelectorAll('[data-w]').forEach(el => el.style.setProperty('--w', el.dataset.w + '%')); // Balkenbreiten per CSSOM: die CSP verbietet style=
   if (before.size && !reduceMotion()) $('results').querySelectorAll('article').forEach(el => {
     const k = keyOf(el), was = before.get(k); if (was == null || typeof el.animate !== 'function') return;
     const dy = was - el.getBoundingClientRect().top; if (Math.abs(dy) < 4) return;
@@ -867,7 +868,8 @@ function buildMapBar(ppl) {
   if ([...sel.options].some(o => o.value === want)) sel.value = want;
   $('mapWhoWrap').hidden = ppl.length < 2; // allein: Auswahl ist sinnlos
   if (!$('poiToggles').children.length) {
-    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot" style="background:${POI_COLORS[k]}"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
+    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
+    $('poiToggles').querySelectorAll('.dot').forEach((d, i) => { d.style.background = POI_COLORS[Object.keys(SM.CATEGORIES)[i]]; });
     $('poiToggles').onchange = () => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
   }
   if (mapPending) { buildMapBar.seeded = true; $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = mapPending.m.includes(x.dataset.poi); }); }
@@ -1044,7 +1046,7 @@ $('share').onclick = async () => {
   catch {
     // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; die Adresszeile enthält bei „ohne Namen“ noch den benannten Link
     let box = $('shareFallback');
-    if (!box) { box = document.createElement('input'); box.id = 'shareFallback'; box.readOnly = true; box.style.cssText = 'display:block;width:100%;margin-top:6px'; box.setAttribute('aria-label', 'Link'); $('shareMsg').after(box); }
+    if (!box) { box = document.createElement('input'); box.id = 'shareFallback'; box.readOnly = true; box.setAttribute('aria-label', 'Link'); $('shareMsg').after(box); }
     box.value = url; box.select();
     $('shareMsg').textContent = t('Kopieren nicht möglich. Kopiere den Link aus dem Feld.');
   }

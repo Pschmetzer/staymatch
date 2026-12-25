@@ -41,7 +41,7 @@ test('Cache-Control: immutable nur für JS/CSS, die im Build-Ausgang mit ?v=Hash
   const val = (src) => cache.find((r) => r.source.includes(src)).headers.find((h) => h.key === 'Cache-Control').value;
   for (const r of cache) {
     const v = r.headers.find((h) => h.key === 'Cache-Control').value;
-    if (/immutable/.test(v)) assert.match(r.source, /^\/\((?:app\|app-extra\|core\|scoring|site\|legal)\)\\\.(js|css)$/, `${r.source}: immutable nur für gehashte Dateien`);
+    if (/immutable/.test(v)) assert.match(r.source, /^\/\((?:app\|app-extra\|core\|scoring|app\|site\|legal)\)\\\.(js|css)$/, `${r.source}: immutable nur für gehashte Dateien`);
   }
   assert.match(cache.find((r) => r.source === '/data/index\\.json').headers[0].value, /must-revalidate/);
   assert.ok(!new RegExp('^' + cache.find((r) => r.source.startsWith('/data/(')).source + '$').test('/data/index.json'), 'Datenregel darf index.json nicht abdecken');

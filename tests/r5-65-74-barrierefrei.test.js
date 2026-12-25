@@ -33,10 +33,10 @@ test('R5-68: nach der Suche geht der Fokus auf die Zusammenfassung', () => {
 
 test('R5-74: Kartenfilter starten mit den Kategorien der Gruppe, Karte klebt nur auf hohen breiten Fenstern', () => {
   assert.match(read('app.js'), /buildMapBar\.seeded/);
-  assert.match(read('app.html'), /@media \(min-width:901px\) and \(min-height:820px\) \{ #mapSection \{ position:sticky/);
+  assert.match(read('app.css'), /@media \(min-width:901px\) and \(min-height:820px\) \{ #mapSection \{ position:sticky/);
 });
 
 test('R5-74: geteilte Kartenfilter gelten als vorbelegt, der Sprunglink landet nicht unter der Sticky-Karte', () => {
   assert.match(read('app.js'), /if \(mapPending\) \{ buildMapBar\.seeded = true;/);
-  assert.match(read('app.html'), /#results \{ scroll-margin-top:600px; \}/);
+  assert.match(read('app.css'), /#results \{ scroll-margin-top:600px; \}/);
 });
