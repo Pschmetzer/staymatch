@@ -43,3 +43,19 @@ test('R6-410: Hero-Beispiel ist echter Text mit kurzem Namen statt einem Bild-Ab
     assert.match(stage, /<span class="sc">91<span class="vh"> (Punkte|points)<\/span>/, f);
   }
 });
+
+test('R6-411: Startseiten setzen color-scheme und theme-color je Schema, die Wahl geht vor', () => {
+  for (const f of ['index.html', 'en.html']) {
+    const h = read(f);
+    assert.match(h, /<meta name="color-scheme" content="light dark">/, f);
+    for (const s of ['light', 'dark']) assert.match(h, new RegExp(`name="theme-color" content="#[0-9a-f]{6}" media="\\(prefers-color-scheme: ${s}\\)"`), f);
+    assert.ok(h.indexOf('name="color-scheme"') < h.indexOf('src="theme-home.js"'), f);
+  }
+  for (const [saved, color] of [[null, '#ffffff'], ['dark', '#0b0b0d']]) {
+    const metas = [{}, {}], cs = {};
+    const document = { documentElement: { classList: { add() {} }, dataset: {} }, querySelector: () => cs, querySelectorAll: () => metas };
+    new Function('document', 'localStorage', 'matchMedia', read('theme-home.js'))(document, { getItem: () => saved }, () => ({ matches: true }));
+    assert.strictEqual(cs.content, saved || 'light');
+    assert.deepStrictEqual(metas.map(m => m.content), [color, color]);
+  }
+});

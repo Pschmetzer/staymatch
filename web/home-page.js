@@ -17,6 +17,7 @@
       const t = cur();
       btn.setAttribute('aria-label', t === 'light' ? T.toDark : T.toLight); btn.title = btn.getAttribute('aria-label');
       $$('meta[name="theme-color"]').forEach(m => { m.content = t === 'light' ? '#ffffff' : '#0b0b0d'; });
+      const scheme = $('meta[name="color-scheme"]'); if (scheme) scheme.content = t;
       // Helle Seite: helle Fotos (media/*-hell-*), dunkle Seite: die abendlichen Originale.
       // Das Schlussbild liegt unter einem dunklen Overlay und bleibt in beiden Modi das Original.
       $$('picture.photo').forEach(pic => $$('source, img', pic).forEach(el => {
