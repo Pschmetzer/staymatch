@@ -128,6 +128,8 @@ for (const key of todo) {
   const aliases = wanted[key];
   const file = new URL(`${key}.json`, OUT);
   let old = null; // bleibt null, wenn die alte Datei unlesbar ist (dann kein Rückfall, andere Städte laufen weiter)
+  // Pause vor jeder weiteren Stadt: so gilt sie auch für --dry-run und bei Fehlern
+  if (!REPROCESS && key !== todo[0]) await sleep(30000);
   try {
     console.log('→', key);
     old = expand(await readJson(file, null));
@@ -166,7 +168,6 @@ for (const key of todo) {
     state.done.push(key);
     if (!REPROCESS) await writeAtomic(STATE, JSON.stringify(state));
   } catch (e) { failed++; console.error('  Fehler', key, e.message); }
-  if (!REPROCESS && key !== todo[todo.length - 1]) await sleep(30000); // Pause nur zwischen zwei Städten
 }
 
 if (!DRY) {
