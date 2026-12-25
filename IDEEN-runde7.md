@@ -907,7 +907,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Teilen und Sozial
 
 658. [x] **R7-658** 💡 **Markdown-Tabelle kopieren** Top 3 oder Merkliste als Markdown-Tabelle für Notion, Obsidian oder Issues. Variante in `shareText`. (S) Status: PR – Schon auf main: Markdown in shareText, für Top 3 und Merkliste; nur abgehakt. [dc-task:0493163432]
-659. **R7-659** 💡 **Teilen ohne Preise** Kopiertext ohne Beträge, wenn andere nur Lage und Art sehen sollen. Option in `copyTop` (content-search.js). (S)
+659. [x] **R7-659** 💡 **Teilen ohne Preise** Kopiertext ohne Beträge, wenn andere nur Lage und Art sehen sollen. Option in `copyTop` (content-search.js). (S) Status: PR – Schon auf main: Option „ohne Preise“ (copyTop, shareText); nur abgehakt. [dc-task:3388968032]
 660. **R7-660** 💡 **Entscheidungsfragen im Text** Kopiertext endet mit zwei konkreten Fragen („Pool oder näher am Zentrum?“), abgeleitet aus dem größten Unterschied der Top 3 in `compareRows`. (S)
 661. **R7-661** 💡 **Preisstand im Text** Kopiertext nennt „Preise Stand 13.11., 14:20, können sich ändern“, damit niemand über alte Zahlen streitet. `shareText`. (S)
 662. **R7-662** 💡 **Screenshot-Modus** Ein Klick blendet alle StayMatch-Plaketten aus oder nur die Punkte ein, für saubere Screenshots im Gruppenchat. Klasse in `applyBadges`. (S)
