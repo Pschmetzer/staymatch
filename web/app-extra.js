@@ -41,7 +41,7 @@
     wishSum: t('Wünsche als Satz eingeben'), wishAria: esc(t('Wünsche als Satz')), wishPh: esc(t('ruhige ganze Wohnung mit WLAN unter 120 € pro Nacht')), take: t('Übernehmen'),
     intSum: t('Interessen in eigenen Worten'), intWho: esc(t('Für wen')), intPh: esc(t('Jazzbars und Flohmarkt, keine Clubs')),
     intHint: t('Erkannt werden Wörter wie Bars, Parks, Museen, Restaurants, Bahn, Shopping, Sport und Spielplatz. „keine“ davor zählt als „stört“.'),
-    plSum: t('Eigene Orte importieren'), plHint: t('GeoJSON oder KML mit Punkten, zum Beispiel aus einer gespeicherten Kartenliste. Die Datei bleibt in deinem Browser. Viertel nahe vieler eigener Orte bekommen einen Hinweis.'),
+    plSum: t('Eigene Orte importieren'), plHint: t('GeoJSON oder KML mit Punkten, zum Beispiel aus einer gespeicherten Kartenliste. Die Datei bleibt in deinem Browser. Viertel nahe eigener Orte bekommen einen Hinweis und lassen sich nach „Nah an deinen Orten“ sortieren.'),
     plAria: esc(t('Datei mit eigenen Orten')), plDel: t('Orte entfernen'),
   };
   const tools = el('div', { id: 'xformTools' }, `

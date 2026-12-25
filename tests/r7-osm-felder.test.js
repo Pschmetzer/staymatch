@@ -79,3 +79,19 @@ test('R7-720: Aufbereitung behält Plätze, sie zählen aber nicht als Viertel',
   assert.equal(rows.length, 1);
   assert.equal(D.summary({ fields: C.FIELDS, rows }).areas, 0);
 });
+
+test('R7-716: Sortierung „eigene Orte“ stellt Viertel mit mehr eigenen Orten nach oben', () => {
+  const a = (name, own, total) => ({ name, own, group: { total } });
+  assert.deepEqual(SM.sortAreas([a('A', 0, 90), a('B', 3, 50), a('C', 3, 60)], 'own').map(x => x.name), ['C', 'B', 'A']);
+});
+
+const { bootApp, until, search, hasDom, web } = require('./helpers/app-dom.js');
+test('R7-716: die App bietet die Sortierung nur mit importierten Orten an', { skip: !hasDom && 'jsdom fehlt' }, async () => {
+  for (const places of [[], [{ lat: 48.2082, lon: 16.3738, name: 'Mein Café' }]]) {
+    const w = bootApp({ storage: { sm_places: JSON.stringify(places) } });
+    w.eval(require('node:fs').readFileSync(require('node:path').join(web, 'app-extra.js'), 'utf8'));
+    await search(w, 'Wien');
+    await until(() => w.document.querySelector('#sort option'));
+    assert.equal(!!w.document.querySelector('#sort option[value="own"]'), places.length > 0);
+  }
+});

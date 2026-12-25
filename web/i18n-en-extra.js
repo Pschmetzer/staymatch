@@ -80,7 +80,7 @@
     'Jazzbars und Flohmarkt, keine Clubs': 'jazz bars and flea market, no clubs',
     'Erkannt werden Wörter wie Bars, Parks, Museen, Restaurants, Bahn, Shopping, Sport und Spielplatz. „keine“ davor zählt als „stört“.': 'Words like bars, parks, museums, restaurants, train, shopping, sport and playground are recognised. “no” in front counts as “annoying”.',
     'Eigene Orte importieren': 'Import your own places',
-    'GeoJSON oder KML mit Punkten, zum Beispiel aus einer gespeicherten Kartenliste. Die Datei bleibt in deinem Browser. Viertel nahe vieler eigener Orte bekommen einen Hinweis.': 'GeoJSON or KML with points, for example from a saved map list. The file stays in your browser. Neighbourhoods close to many of your places get a note.',
+    'GeoJSON oder KML mit Punkten, zum Beispiel aus einer gespeicherten Kartenliste. Die Datei bleibt in deinem Browser. Viertel nahe eigener Orte bekommen einen Hinweis und lassen sich nach „Nah an deinen Orten“ sortieren.': 'A GeoJSON or KML file with points, for example from a saved map list. The file stays in your browser. Neighbourhoods near your places get a note and can be sorted by “Close to your places”.',
     'Datei mit eigenen Orten': 'File with your own places',
     'Orte entfernen': 'Remove places',
     'Nichts erkannt. Beispiel: ruhige ganze Wohnung mit WLAN unter 120 € pro Nacht': 'Nothing recognised. Example: quiet entire flat with wifi under 120 € per night',
