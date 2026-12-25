@@ -393,7 +393,7 @@ ${nbHtml(key, ctx, 'en')}
 <footer>
 <p>Data: © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">source</a>.</p>
 <p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.</p>
-<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/datenschutz" hreflang="de">Datenschutz</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
+<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
 </footer>
 </main>
 <div class="sticky"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></div>
@@ -452,7 +452,7 @@ ${cards}
 <p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="/app" hreflang="de">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
 <footer>
 <p>${de ? 'Daten: © OpenStreetMap-Mitwirkende' : 'Data: © OpenStreetMap contributors'}, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">${de ? 'Quelle' : 'source'}</a>.</p>
-<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="/datenschutz"${de ? '' : ' hreflang="de"'}>Datenschutz</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
 </footer>
 </main>
 <script src="/staedte-filter.js" defer></script>
