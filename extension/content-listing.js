@@ -69,6 +69,7 @@
       hostInfo: hostText ? P.hostInfo(hostText) : null,
       touristTax: all.trim() ? P.touristTax(all) : null,
       scamSignals: descText ? P.scamSignals(descText) : null,
+      scamInfos: descText ? P.scamInfos(descText) : null, // R6-112: schwache Stufe (nur Messenger erwähnt)
       reviewDup: reviewTexts.length ? R.reviewDupStats(reviewTexts) : null,
       extra, hostId,
       // Nr. 183: Betten, Schlafzimmer, Bäder und Bettarten aus der Übersicht (ungeprüft live: Abschnittsname)
@@ -93,13 +94,14 @@
       // Nur das strukturierte Format („Art in Ort · ★…“) nutzen, kein freier Inseratsname („Penthouse am Meer“)
       locality: (ogParts.length > 1 && P.localityFromTitle(ogParts[0])) || ld.address?.addressLocality || null,
       city: ld.address?.addressLocality || null,
+      kind: ogParts.length > 1 ? ogParts[0] : null, // R6-119: Art der Unterkunft fürs Geschmacksprofil (ungeprüft live)
       pricePerNight: bp.night != null ? bp.night : bp.total != null && sp.nights ? Math.round(bp.total / sp.nights) : null,
       currency: bp.currency, stayTotal: bp.total ?? null,
       checkin: sp.checkin, checkout: sp.checkout,
       hints: reviews ? reviewHints(reviews) : [],
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)
       _missing: P.roomDiagnose(document).missing, // R6-101: nur für das Panel, wird nicht gespeichert
-      _readOk: { hints: !!reviews, scamSignals: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
+      _readOk: { hints: !!reviews, scamSignals: !!descText, scamInfos: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
     };
   }
 
@@ -362,6 +364,7 @@
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),
       ...topWarn.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),
+      item.scamInfos?.length ? h('div', { class: 'muted' }, item.scamInfos.join(' · ')) : null, // R6-112: kein Alarm
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.join(' · '))) : null,
