@@ -18,3 +18,23 @@ test('R6-325: wieder online nach „Du bist offline“ bietet die Suche an, sons
   assert.equal($('retry').hidden, false);
   w.close();
 });
+
+test('R6-326: gespeicherte Städte mit Name und Größe, einzeln löschbar', dom, async () => {
+  const entry = n => ({ t: Date.now(), n, fields: [], rows: [] });
+  const w = boot({ storage: { 'sm_osm4_1,2,3,4': entry('Zadar <b>'), 'sm_osm4_5,6,7,8': entry(undefined), sm_fair: 50 } });
+  const box = w.document.getElementById('cityStore'), rows = () => [...box.querySelectorAll('li')];
+  const open = async () => { box.open = true; box.dispatchEvent(new w.Event('toggle')); };
+  await open();
+  assert.deepEqual(rows().map(li => li.textContent.replace(/ \(.*/, '')), ['Unbenannter Ort', 'Zadar <b>']);
+  assert.match(rows()[1].textContent, /\(1 KB, /);
+  assert.equal(box.querySelector('b'), null);
+  const del = rows()[1].querySelector('button');
+  assert.equal(del.getAttribute('aria-label'), 'Zadar <b> löschen');
+  del.click();
+  assert.equal(w.localStorage.getItem('sm_osm4_1,2,3,4'), null);
+  assert.ok(w.localStorage.getItem('sm_fair'));
+  rows()[0].querySelector('button').click();
+  assert.match(box.textContent, /Keine Stadt gespeichert/);
+  assert.equal(w.document.activeElement, box.querySelector('summary'));
+  w.close();
+});
