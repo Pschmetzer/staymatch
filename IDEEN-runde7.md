@@ -980,7 +980,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 
 711. **R7-711** 💡 **Montags-Falle** Viele Museen haben montags zu: Sehenswürdigkeiten nach `opening_hours` an euren Reisetagen zählen und warnen. (M)
 712. [x] **R7-712** 💡 **Sonntag-offen-Wert** Anteil Läden, Bäckereien und Supermärkte mit Sonntagsöffnung im Viertel, wichtig bei Wochenendreisen. `opening_hours` in `FIELDS` (core.js). (M) Status: PR – Zeile „Sonntags offen: k von n Läden“ je Viertel; Vorab-Städte zeigen sie erst nach dem nächsten Datenabruf. [dc-task:3188724631]
-713. **R7-713** 💡 **Wochenmarkt an euren Tagen** Märkte und Flohmärkte (`amenity=marketplace`) mit Öffnungstag im Zeitraum als Highlight: „Samstag Markt 300 m“. (S)
+713. [x] **R7-713** 💡 **Wochenmarkt an euren Tagen** Märkte und Flohmärkte (`amenity=marketplace`) mit Öffnungstag im Zeitraum als Highlight: „Samstag Markt 300 m“. (S) Status: PR – mit Öffnungstag („Samstag: Markt 300 m“), wenn `opening_hours` vorliegt; sonst wie bisher ohne Tag. Vorab-Städte: erst nach dem nächsten Datenabruf. [dc-task:3549237455]
 714. **R7-714** 💡 **Spät-Essen-Wert** Restaurants mit Küche nach 22 Uhr, für späte Ankunft oder Länder mit späten Essenszeiten. `opening_hours`. (S)
 715. **R7-715** 💡 **Supermarkt-Preisniveau** Discounter (`brand=*`) gegen Feinkost als Signal für Selbstversorger mit kleinem Budget. Neue Kategorie in `CATEGORIES`. (S)
 716. **R7-716** 💡 **Eigene Ortsliste importieren** GeoJSON oder KML einer gespeicherten Kartenliste laden (bleibt im Browser); Viertel nahe vieler eigener Orte steigen. Anschluss `scoreAreas` (scoring.js). (M)

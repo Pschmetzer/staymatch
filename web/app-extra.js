@@ -152,7 +152,14 @@
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);
       const bd = SM.beachDistance(a, v.pois);
       if (bd != null) { const bdT = t('Strand {m} m (Luftlinie)', { m: bd }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
-      if (f.market) { const mk = t('Markt {d} m{name}, Öffnungstage bitte vor Ort prüfen', { d: f.market.d, name: f.market.name ? ` (${esc(f.market.name)})` : '' }); rows.push(`<div class="muted">🧺 ${mk}</div>`); }
+      if (f.market) {
+        const md = SM.marketDay(a, v.pois, v.r, $('checkin').value, $('checkout').value), mn = m => m.name ? ` (${esc(m.name)})` : '';
+        let mk;
+        if (md && md.closed) mk = t('Markt {d} m{name}, an euren Tagen geschlossen', { d: f.market.d, name: mn(f.market) });
+        else if (md) mk = t('{day}: Markt {d} m{name}', { day: new Date(md.date).toLocaleDateString(I.locale(), { weekday: 'long', timeZone: 'UTC' }), d: md.d, name: mn(md) });
+        else mk = t('Markt {d} m{name}, Öffnungstage bitte vor Ort prüfen', { d: f.market.d, name: mn(f.market) });
+        rows.push(`<div class="muted">🧺 ${mk}</div>`);
+      }
       if (i === 0 && sens && sens.startsWith(a.name)) rows.push(`<div>🎚️ ${esc(sens)}</div>`); // nur wenn Platz 1 der Karte auch Platz 1 der Wertung ist (andere Sortierung)
       const cf = cfOf(a, v); rows.push(`<div class="muted">${cf.level === 'low' ? '⚠️' : '📊'} ${esc(cf.text)}</div>`);
       if (v.sortMode === 'quiet' || v.ppl.some(SM.isQuiet)) {

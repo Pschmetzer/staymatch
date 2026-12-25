@@ -35,3 +35,13 @@ test('R7-712: „||“ in opening_hours verwirft die Zeile nicht', () => {
   assert.equal(r.rows[0][C.FIELDS.indexOf('opening_hours')], 'Mo 10:00-12:00 || "nach Absprache"');
   assert.equal(C.parseOverpassCsv(head + '\n' + row.replace('41.3|2.1|', '41.3|2.1|a|b|')).dropped, 1);
 });
+
+test('R7-713: Markt mit Öffnungstag im Zeitraum, sonst geschlossen oder unbekannt', () => {
+  const m = (h, dLat, name) => poi({ amenity: 'marketplace', name, ...(h ? { opening_hours: h } : {}) }, dLat);
+  const pois = [m('Tu 08:00-14:00', 0.001, 'Nah'), m('Sa 08:00-14:00', 0.003, 'Fern')];
+  const r = SM.marketDay(AREA, pois, 800, '2026-05-08', '2026-05-10'); // Fr bis So
+  assert.equal(r.name, 'Fern'); assert.equal(r.day, 5);
+  assert.deepEqual(SM.marketDay(AREA, pois, 800, '2026-05-06', '2026-05-07'), { closed: true });
+  assert.equal(SM.marketDay(AREA, [...pois, m('', 0.002, 'Ohne')], 800, '2026-05-06', '2026-05-07'), null);
+  assert.equal(SM.marketDay(AREA, pois, 800, '', ''), null);
+});

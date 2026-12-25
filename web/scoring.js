@@ -1005,6 +1005,26 @@
     return { open, known };
   }
 
+  // R7-713: nächster Markt, der an einem der Reisetage öffnet (höchstens eine Woche wird geprüft; day: 0 = Montag).
+  // null = keine Reisedaten oder kein Markt mit lesbaren Zeiten; { closed: true } = alle Märkte hier sind bekannt und an euren Tagen zu.
+  function marketDay(a, pois, radius, from, to) {
+    const start = Date.parse(from + 'T12:00:00Z'), end = Date.parse((to || from) + 'T12:00:00Z');
+    if (!Number.isFinite(start) || !(end >= start)) return null;
+    const days = [];
+    for (let x = start; x <= end && days.length < 7; x += 864e5) days.push({ date: x, day: (new Date(x).getUTCDay() + 6) % 7 });
+    let best = null, known = 0, all = 0;
+    for (const p of placesAround(a, pois, radius)) {
+      if (p.tags.amenity !== 'marketplace') continue;
+      all++;
+      const w = openingWeek(p.tags.opening_hours);
+      if (!w) continue;
+      known++;
+      const hit = days.find(x => w[x.day].length), d = Math.round(distM(a, p));
+      if (hit && (!best || d < best.d)) best = { d, name: p.name || '', date: hit.date, day: hit.day };
+    }
+    return best || (all && known === all ? { closed: true } : null);
+  }
+
   // „Chillen“ gemischt aus Parks und Cafés: hier getrennt gezählt (Anzeige, der Wert bleibt unverändert). Strand und Spa zählen nicht mit.
   function chillSplit(a, pois, radius = RADIUS.area) {
     let parks = 0, cafes = 0;
@@ -1209,7 +1229,7 @@
     return { mem: all, hint: p && ppl.some(x => x.name === p.name) && p.s < 70 ? { name: p.name, score: p.s, city: p.q, area: p.a } : null };
   }
 
-  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance, openingWeek, sundayShops,
+  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance, openingWeek, sundayShops, marketDay,
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----
