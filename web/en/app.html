@@ -149,11 +149,12 @@
     <label class="hint blk"><input type="checkbox" id="shareAnon"> Share without names (travel companions appear as “Person 1, 2 …”)</label>
     <label class="hint blk"><input type="checkbox" id="shareInit"> Share initials only (“Anna Berg” becomes “A. B.”)</label>
     <div class="hint" id="shareMsg" role="status" aria-live="polite"></div>
+    <p class="hint"><button type="button" class="link" id="restart">Start over (keeps favourites)</button></p>
     <p class="hint"><button type="button" class="link" id="wipeAll">Delete all local data</button> <span id="wipeMsg" role="status" aria-live="polite"></span></p>
     <div class="hint">Data: OpenStreetMap (places within the radius, closer ones count more). OpenStreetMap services are queried for place search, places and map tiles. <a hreflang="de" href="/datenschutz">Privacy policy (German)</a>.</div>
     <details>
       <summary>How is the score worked out?</summary>
-      <div class="body">By default (if there are several of you) the least satisfied person (from 10 people: the two least satisfied) counts for 60 % and the average for 40 %, so the majority does not simply win. Use the fairness slider to change the balance. The budget does not change the score, it only filters the Airbnb search. The price level of each neighbourhood is a rough estimate based on location and sights. If travellers or the radius change, the scores are recalculated straight away.</div>
+      <div class="body">By default (if there are several of you) the least satisfied person (from 10 people: the two least satisfied) counts for 60 % and the average for 40 %, so the majority does not simply win. Use the fairness slider to change the balance. Cafés only count up to half the radius, sights and photo spots up to almost twice the radius (at 800 m: 400 and 1500 m). The budget does not change the score, it only filters the Airbnb search. The price level of each neighbourhood is a rough estimate based on location and sights. If travellers or the radius change, the scores are recalculated straight away.</div>
     </details>
   </form>
   <section>
@@ -215,12 +216,14 @@
       <span id="resSummary"></span>
       <label for="sort">Sort <select id="sort"></select></label>
       <label><input type="checkbox" id="onlyFav"> Favourites only (<span id="favCount">0</span>)</label>
+      <label id="exclWrap" hidden><input type="checkbox" id="showExcl"> Also show excluded (<span id="exclCount">0</span>)</label>
     </div>
     <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
     <div id="compare"></div><p class="sr" id="cmpMsg" role="status"></p>
     <h2 class="sr">Results</h2>
     <ol id="results" role="list" aria-busy="false"></ol>
     <button type="button" class="link" id="more" hidden>Show more neighbourhoods</button>
+    <div id="excluded" hidden></div>
   </section>
 </div>
 </main>
