@@ -54,7 +54,7 @@ test('R6-209: Namen wie Objekt-Eigenschaften bleiben gewöhnliche Daten', () => 
   assert.deepEqual(Object.keys(v), ['__proto__', 'constructor']);
 });
 
-const { bootApp, search, tick, hasDom } = require('./helpers/app-dom.js');
+const { bootApp, search, until, tick, hasDom } = require('./helpers/app-dom.js');
 const dom = { skip: !hasDom && 'jsdom fehlt (npm ci --prefix tests)' };
 
 // Ort ohne Vorab-Datei: Nominatim und Overpass aus dem Test
@@ -83,4 +83,27 @@ test('R6-208: zwei Schreibweisen derselben Stadt teilen sich die Favoriten', dom
   assert.equal(w.document.getElementById('favCount').textContent, '1');
   assert.deepEqual(Object.keys(JSON.parse(w.localStorage.getItem('sm_fav'))), ['sevilla@37.4,-6.0']);
   assert.equal(w.document.getElementById('stale').hidden, true);
+});
+
+test('R6-210: Favoriten reisen im Link mit, ohne die eigenen zu überschreiben', () => {
+  const st = { c: 'Wien', fairness: 0.6, people: [who('A', 'party')], wishes: [], favs: ['Neubau@48.2030', 'x'.repeat(200)], anon: true };
+  assert.deepEqual(SM.shareDecode(SM.shareEncode(st)).favs, ['Neubau@48.2030']);
+  assert.deepEqual(SM.shareDecode(SM.shareEncode({ ...st, favs: undefined })).favs, []);
+});
+
+test('R6-210: Empfänger sieht die gemerkten Viertel und kann sie übernehmen', dom, async () => {
+  const sender = bootApp({ fetch: fakeOsm() });
+  await search(sender, 'Sevilla');
+  sender.document.querySelector('button[data-fav]').click();
+  let link = '';
+  Object.defineProperty(sender.navigator, 'clipboard', { value: { writeText: async u => { link = u; } } });
+  sender.document.getElementById('share').click();
+  await until(() => link);
+  const w = bootApp({ url: link, fetch: fakeOsm() });
+  const $ = id => w.document.getElementById(id);
+  await until(() => $('linkFavs') && !$('linkFavs').hidden);
+  assert.equal($('favCount').textContent, '0');
+  $('linkFavs').querySelector('button').click();
+  await until(() => $('favCount').textContent === '1');
+  assert.equal($('linkFavs').hidden, true);
 });

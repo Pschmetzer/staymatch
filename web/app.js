@@ -659,7 +659,7 @@ function migrateKeys(d) {
 }
 const favSet = () => new Set(arr(favStore()[lastData && lastData.q], 200));
 function clearResults(msg, keepHead) {
-  $('results').innerHTML = ''; $('compare').innerHTML = ''; $('whatif').innerHTML = ''; $('reshead').hidden = !keepHead; $('more').hidden = true;
+  $('results').innerHTML = ''; $('compare').innerHTML = ''; $('whatif').innerHTML = ''; if ($('linkFavs')) $('linkFavs').hidden = true; $('reshead').hidden = !keepHead; $('more').hidden = true;
   for (const l of [layer, poiLayer]) if (l) l.remove(); // alte Kreise, Pins und Orte weg
   layer = poiLayer = null; circles = []; renderMap.key = null;
   if (!keepHead) lastView = null;
@@ -744,6 +744,7 @@ function computeRest(r) {
   saveTrip(geo, byTotal, ppl);
   renderHead();
   renderWhatIf(byTotal, SM.sortAreas(withData, 'fair'), ppl);
+  renderLinkFavs();
   renderResults();
   const left = (onlyFav ? pool.length : SM.pickDiverse(pool, Infinity, minDist).length) - ranked.length; // nur, was „Mehr“ wirklich zeigen kann
   $('more').hidden = !(ranked.length >= shown && left > 0);
@@ -1019,7 +1020,25 @@ $('f').addEventListener('submit', e => { e.preventDefault(); run(); });
 
 // ---- Reise per Link teilen (alles steht im Teil nach #, wird nie an einen Server geschickt) ----
 const mapState = () => ({ m: [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi), mw: $('mapWho').value || 'g' });
-const shareState = () => ({ ...formState(), ...mapState(), fairness, people, wishes, votes: window.SMExtra && SMExtra.votes() });
+const shareState = () => ({ ...formState(), ...mapState(), fairness, people, wishes, votes: window.SMExtra && SMExtra.votes(),
+  favs: lastData && cityId($('city').value) === lastData.input ? [...favSet()] : [] });
+// Gemerkte Viertel aus einem Teilen-Link (R6-210): angezeigt, aber erst auf Knopfdruck eigene Favoriten (und damit Stimmen)
+let linkFavs = null;
+function renderLinkFavs() {
+  let el = $('linkFavs');
+  if (!el) { el = document.createElement('div'); el.id = 'linkFavs'; el.className = 'hint'; $('whatif').before(el); }
+  const here = linkFavs && lastData && cityId(linkFavs.c) === lastData.input, mine = favSet();
+  const found = here ? SM.remapKeys(linkFavs.keys, lastData.areas, areaKey).map(k => lastData.areas.find(a => areaKey(a) === k)).filter(Boolean) : [];
+  el.hidden = !found.some(a => !mine.has(areaKey(a)));
+  if (el.hidden) { el.innerHTML = ''; return; }
+  const list = found.map(a => `<b>${escapeHtml(a.name)}</b>`).join(', '), take = t('Als Favoriten übernehmen');
+  el.innerHTML = '📌 ' + t('Im Link gemerkt: {list}', { list }) + ` <button type="button" class="link">${take}</button>`;
+  el.querySelector('button').onclick = () => {
+    const all = favStore(), q = lastData.q;
+    all[q] = [...new Set([...arr(all[q], 200), ...found.map(areaKey)])].slice(0, 200);
+    store.set('sm_fav', all); compute();
+  };
+}
 let mapPending = null; // Kartenzustand aus einem Teilen-Link, wird beim ersten Zeichnen übernommen
 let sharedPast = false;
 // Eigene Gruppe nicht still verlieren: vor dem Überschreiben durch einen Teilen-Link als „Vorherige Gruppe“ unter den gespeicherten Gruppen ablegen
@@ -1038,7 +1057,7 @@ function applyShared(h) {
     people = s.people;
     if (s.wishes) { wishes = cleanWishes(s.wishes); store.set('sm_wishes', wishes); renderWishes(); } // alte Links ohne Wünsche bleiben gültig
     if (s.fairness != null) { fairness = s.fairness; store.set('sm_fair', fairness); updateFair(); }
-    applyForm(s.form); mapPending = s.map;
+    applyForm(s.form); mapPending = s.map; linkFavs = { c: s.form.c, keys: s.favs };
     if (s.form.i && s.form.i < ymd(new Date())) { sharedPast = true; $('undoMsg').textContent += ' ' + t('Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.'); } // der Hinweis bleibt im Rückgängig-Feld stehen, auch wenn die Suche die Statuszeile überschreibt
     syncMin(false);
     save(false); renderPeople(); updateBudget(); saveForm();

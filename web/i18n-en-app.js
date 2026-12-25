@@ -85,6 +85,8 @@
     'Umgerechnet: {from} € → {to} € ({mode}).': 'Converted: €{from} → €{to} ({mode}).',
     '{f} % unzufriedenste Person · {avg} % Schnitt': '{f}% least happy person · {avg}% average',
     '{f} % zwei Unzufriedenste · {avg} % Schnitt': '{f}% two least happy · {avg}% average',
+    'Im Link gemerkt: {list}': 'Saved in the link: {list}',
+    'Als Favoriten übernehmen': 'Add to my favorites',
     'Person {n}': 'Person {n}',
     'Beispiel geladen.': 'Example loaded.',
     'Kein Name erkannt. Beispiel: Lena Party, Tom Chill': 'No name recognised. Example: Lena Party, Tom Chill',
