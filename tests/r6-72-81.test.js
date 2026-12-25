@@ -25,3 +25,10 @@ test('R6-72: ohne Änderung an den Wünschen kein Hinweis', { skip }, async () =
   const { root } = await search({ trip: { savedAt: 5, wishes: ['whole'] }, quick: { wishes: ['whole'] } });
   assert.equal(root().querySelector('.sm-wishnote'), null);
 });
+
+test('R6-73: das Panel ist eine benannte Region, kein Dialog', { skip }, async () => {
+  const { root } = await search();
+  const box = root().querySelector('.box');
+  assert.equal(box.getAttribute('role'), 'region');
+  assert.ok(box.getAttribute('aria-label'));
+});
