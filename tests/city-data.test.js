@@ -34,10 +34,10 @@ test('rowsToTags: leere Zellen und null fallen weg, Zahlen bleiben', () => {
   assert.deepEqual(C.rowsToTags(['lat', 'lon', 'name', 'wikidata'], [[1.5, 2, '', 1], [3, 4, null, '']]), [{ lat: 1.5, lon: 2, wikidata: 1 }, { lat: 3, lon: 4 }]);
 });
 
-test('parseOverpassCsv: Kopfzeile weg, „|“ im Namen verwirft die Zeile und wird gezählt', () => {
-  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const ok = ['41.9', '12.5', '', 'Bar A', 'bar', '', '', '', '', '', '', '', ''].join('|');
-  const bad = ['41.9', '12.5', '', 'Bar | B', 'bar', '', '', '', '', '', '', '', ''].join('|');
+test('parseOverpassCsv: Kopfzeile weg, „|“ im Namen bleibt, falsche Spaltenzahl wird gezählt', () => {
+  const head = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t');
+  const ok = ['41.9', '12.5', '', 'Bar A', 'bar', '', '', '', '', '', '', '', ''].join('\t');
+  const bad = ['41.9', '12.5', '', 'Bar\tB', 'bar', '', '', '', '', '', '', '', ''].join('\t');
   const r = C.parseOverpassCsv([head, ok, bad, ''].join('\n'));
   assert.equal(r.rows.length, 1);
   assert.equal(r.rows[0][3], 'Bar A');
@@ -55,8 +55,8 @@ test('nominatimUrl: limit einstellbar, Standard 1', () => {
 });
 
 test('parseOverpassCsv: CSV-Anführungszeichen von Overpass werden entfernt', () => {
-  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const q = ['41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe', '', '', '', '', '', '', '', ''].join('|');
+  const head = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t');
+  const q = ['41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe', '', '', '', '', '', '', '', ''].join('\t');
   assert.equal(C.parseOverpassCsv(head + '\n' + q).rows[0][3], 'Café "De Amstel"');
   assert.equal(C.unquoteCsv('"Amstelveen, Busstation"'), 'Amstelveen, Busstation');
   assert.equal(C.unquoteCsv('Bar'), 'Bar');
@@ -163,12 +163,3 @@ test('Sitemap: lastmod der Stadtseiten = Datenstand', async () => {
   assert.match(xml, /<loc>https:\/\/staymatch\.pro\/staedte\/rom<\/loc><lastmod>2026-11-13<\/lastmod>/);
 });
 
-test('Vorabladen: Tab-Trenner, Namen mit „|“ bleiben erhalten', async () => {
-  const D = await import('../scripts/city-data.mjs');
-  const q = D.overpassQueryTab([52.4, 13.3, 52.6, 13.5]);
-  assert.ok(q.includes(';true;"\t")') && !q.includes(';true;"|")'));
-  const row = C.FIELDS.map((f, i) => (f === 'name' ? 'Bar | Café' : String(i))).join('\t');
-  const { rows, dropped } = D.parseOverpassTsv(`@lat\t@lon\n${row}\nzu\tkurz\n`);
-  assert.equal(rows.length, 1); assert.equal(dropped, 1);
-  assert.equal(rows[0][C.FIELDS.indexOf('name')], 'Bar | Café');
-});

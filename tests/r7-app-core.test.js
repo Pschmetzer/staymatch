@@ -15,7 +15,7 @@ const HIT = [{ lat: '50', lon: '10', boundingbox: ['49.95', '50.05', '9.95', '10
 
 // Zeile in FIELDS-Reihenfolge; Werte werden wie bei Overpass bei Komma/Anführungszeichen in "…" gesetzt
 const q = v => /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-function row(lat, lon, tags) { return C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : q(tags[f] || '')).join('|'); }
+function row(lat, lon, tags) { return C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : q(tags[f] || '')).join('\t'); }
 function cityRows({ transit = 0 } = {}) {
   const r = [];
   const areas = [['Nordviertel', 50.01, 10], ['Südviertel', 49.99, 10], ['Ostviertel', 50, 10.015]];
@@ -34,7 +34,7 @@ function cityRows({ transit = 0 } = {}) {
   r.push(row(50.0102, 10.0001, { amenity: 'bar', name: 'Bar, Café' }));
   r.push(row(50.0103, 10.0001, { place: 'locality', name: 'Flur' })); // Flur ohne Kategorie: weder Viertel noch Ort
   for (let i = 0; i < transit; i++) r.push(row(49.96 + i * 0.0012, 9.96 + i * 0.0012, { railway: 'tram_stop', name: `Halt ${i}` }));
-  return '@lat|@lon|' + C.FIELDS.slice(2).join('|') + '\n' + r.join('\n') + '\n';
+  return '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t') + '\n' + r.join('\n') + '\n';
 }
 // Netz: Nominatim liefert einen Treffer, Overpass die CSV oben
 const live = (csv, extra) => async (u, opt, local) => {
@@ -89,7 +89,7 @@ test('Tageszwischenspeicher: Zeilen über C.rowsToTags, keine neue Overpass-Abfr
 
 // Vorab-Datei mit eigenem Zentrum (Feld center) bzw. ohne → Mitte der Box
 function prefetchHandler(center) {
-  const csv = cityRows().trim().split('\n').slice(1).map(l => l.split('|').map(x => x.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')));
+  const csv = cityRows().trim().split('\n').slice(1).map(l => l.split('\t').map(x => x.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')));
   const file = { v: 1, t: Date.now(), city: 'Zentrumstadt', center, bbox: [49.95, 9.95, 50.05, 10.05], fields: C.FIELDS, rows: csv };
   return async u => {
     if (u === '/data/index.json') return { ok: true, status: 200, json: async () => ({ zentrumstadt: 'zentrumstadt.json' }) };

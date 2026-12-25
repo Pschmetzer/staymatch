@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { buildCity, serialize, summary, queryHash, overpassQueryTab, parseOverpassTsv, mergeDuplicates, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION } from './city-data.mjs';
+import { buildCity, serialize, summary, queryHash, mergeDuplicates, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION } from './city-data.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
 const require = createRequire(import.meta.url);
@@ -63,7 +63,7 @@ async function overpass(bbox) {
   for (let round = 0; round < 2; round++) for (const url of SERVERS) {
     try {
       const t0 = Date.now();
-      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(overpassQueryTab(bbox)), headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
+      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(C.overpassQuery(bbox)), headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
       const t = await r.text();
       if (r.ok && t.startsWith('@lat')) return { text: t, source: new URL(url).host, ms: Date.now() - t0 };
       last = new Error(`${url}: ${r.status}`);
@@ -139,7 +139,7 @@ for (const key of todo) {
         ? { name: old.city, lat: old.center[0], lon: old.center[1], bbox: old.bbox }
         : await geocode(key).then(async g => { await sleep(1500); return g; });
       const res = await overpass(geo.bbox);
-      const { rows, dropped } = parseOverpassTsv(res.text);
+      const { rows, dropped } = C.parseOverpassCsv(res.text);
       if (dropped) console.warn(`  ${dropped} Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) verworfen`);
       // Neue Städte reduziert aufbauen (Budget); vorhandene behalten ihr Format, damit sich ihre Wertung nicht ändert
       const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);

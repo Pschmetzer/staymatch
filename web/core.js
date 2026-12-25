@@ -101,7 +101,7 @@
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
       lines.push(overpassFilter(type, key, values));
     }
-    return `[out:csv(::lat,::lon,${FIELDS.slice(2).join(',')};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
+    return `[out:csv(::lat,::lon,${FIELDS.slice(2).join(',')};true;"\t")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
   }
 
   // Nominatim-Suche. lang: optional als accept-language-Parameter (Browser schickt stattdessen den Header).
@@ -113,13 +113,13 @@
   // Overpass setzt CSV-Werte mit Komma oder Anführungszeichen in "…" und verdoppelt innere ": "Café ""X""" → Café "X"
   const unquoteCsv = x => (x.length > 1 && x[0] === '"' && x[x.length - 1] === '"' ? x.slice(1, -1).replace(/""/g, '"') : x);
 
-  // Overpass-CSV (Kopfzeile + Zeilen mit „|“) → Zeilen als Arrays in FIELDS-Reihenfolge.
-  // Zeilen mit falscher Spaltenzahl (z. B. „|“ im Namen) werden verworfen und gezählt.
+  // Overpass-CSV (Kopfzeile + Zeilen mit Tabulator, damit „Bar | Lounge“ ganz bleibt) → Zeilen als Arrays in FIELDS-Reihenfolge.
+  // Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) werden verworfen und gezählt.
   function parseOverpassCsv(text) {
     const rows = []; let dropped = 0;
     for (const line of String(text).split('\n').slice(1)) {
       if (!line) continue;
-      const v = line.split('|');
+      const v = line.split('\t');
       if (v.length !== FIELDS.length) { dropped++; continue; }
       rows.push(v.map(unquoteCsv));
     }

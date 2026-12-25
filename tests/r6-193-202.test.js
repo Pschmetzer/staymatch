@@ -38,3 +38,11 @@ test('R6-197: Haltepunkte und Standseilbahnen zählen als ÖPNV und stehen in de
   for (const v of ['halt', 'funicular']) assert.deepEqual(SM.categoriesOf({ railway: v }), ['transit']);
   assert.match(C.overpassQuery([1, 2, 3, 4]), /node\["railway"~"\^\([^)]*halt\|funicular/);
 });
+
+test('R6-198: Namen mit „|“ bleiben bei Abfrage und Auswertung erhalten', () => {
+  assert.ok(C.overpassQuery([1, 2, 3, 4]).includes(';true;"\t")'));
+  const line = C.FIELDS.map(f => (f === 'name' ? 'Bar | Lounge' : '1')).join('\t');
+  const r = C.parseOverpassCsv(`@lat\t@lon\n${line}\n`);
+  assert.equal(r.dropped, 0);
+  assert.equal(r.rows[0][C.FIELDS.indexOf('name')], 'Bar | Lounge');
+});
