@@ -11,6 +11,7 @@
   let lastPoolJson = '';
   let lastSig = '', lastView = null, filters = {}, quick = { budgetNight: null, wishes: [] };
   let compareMode = false, flash = '';
+  let cache = null; // R6-43: zuletzt gelesene Seite und Speicherstand; Chips bewerten nur daraus neu
 
   // R7: eine Filterfunktion für Panel und Tests (rank.js); ohne bekanntes Budget sortiert „im Budget“ nichts aus
   const passes = l => R.filterListings([l], { minRating: !!filters.rating, inBudget: !!filters.budget, enoughBeds: !!filters.beds, favorite: !!filters.fav, lux: !!filters.lux, lowFees: !!filters.lowFees }).length === 1;
@@ -94,11 +95,27 @@
     const paused = settings.pauseUntil > Date.now();
     // Schreiblast senken: Sammlung nur schreiben, wenn sie sich wirklich geändert hat
     if (!paused) { try { const j = JSON.stringify(pool); if (j !== lastPoolJson) { lastPoolJson = j; chrome.storage.local.set({ pool }).catch?.(() => {}); } } catch {} }
+    cache = { current, sp, stored, savedTrip, items, pool };
+    evaluate();
+  }
+
+  // Bewertet den gelesenen Stand (cache) neu und zeichnet; liest weder DOM noch Speicher
+  function evaluate() {
+    const { current, sp, stored, savedTrip, items, pool } = cache;
+    const paused = settings.pauseUntil > Date.now();
     const byId = new Map(current.map(l => [l.id, l]));
     // Preis-Korrekturen gelten nur für diese Reisedaten (ein Mai-Preis darf im Dezember nicht weiterrechnen)
     const fixScope = `${sp.checkin || ''}|${sp.checkout || ''}`;
     // Preis-Korrekturen und -Ausschlüsse von Hand (quick.priceFix), gelten für diese Wertung und das Popup
     const listings = R.applyPriceFixes(Object.values(pool.items).map(p => byId.get(p.id) || p), stored.quick?.priceFix, fixScope);
+
+    // „Seit deinem letzten Besuch“: Vergleich mit dem Stand dieser Suche beim vorigen Besuch (lokal, bei Pause nichts gespeichert).
+    // Nur einmal je gelesener Seite, sonst wäre der Unterschied nach dem ersten Chip-Klick weg.
+    if (cache.since === undefined && X?.sinceLastVisit) {
+      const r = X.sinceLastVisit(stored.visits?.[pool.key], listings, pool.pages.length);
+      cache.since = r.diff;
+      if (!paused) chrome.storage.local.set({ visits: X.visitStore(stored.visits, pool.key, r.entry) }).catch?.(() => {});
+    }
 
     // Reise nur nutzen, wenn sie zu dieser Suche passt (gleiches Datum oder Unterkünfte nahe den Vierteln)
     // Vergangene Reise (Anreise liegt vor heute) gilt nicht mehr, sonst greift ein altes Budget still
@@ -136,15 +153,10 @@
     if (!(settings.pauseUntil > Date.now())) {
       const day = new Date().toISOString().slice(0, 10), st = stored.stats?.day === day ? stored.stats : { day, rated: 0, opened: 0, ids: [] };
       const seenIds = new Set(st.ids), fresh = current.filter(l => !seenIds.has(l.id)).map(l => l.id);
-      if (fresh.length) chrome.storage.local.set({ stats: { ...st, rated: st.rated + fresh.length, opened: items.filter(i => i.lastSeen && new Date(i.lastSeen).toISOString().slice(0, 10) === day).length, ids: [...st.ids, ...fresh].slice(-1000) } }).catch?.(() => {});
-    }
-
-    // „Seit deinem letzten Besuch“: Vergleich mit dem Stand dieser Suche beim vorigen Besuch (lokal, bei Pause nichts gespeichert)
-    let since = null;
-    if (X?.sinceLastVisit) {
-      const r = X.sinceLastVisit(stored.visits?.[pool.key], listings, pool.pages.length);
-      since = r.diff;
-      if (!paused) chrome.storage.local.set({ visits: X.visitStore(stored.visits, pool.key, r.entry) }).catch?.(() => {});
+      if (fresh.length) {
+        stored.stats = { ...st, rated: st.rated + fresh.length, opened: items.filter(i => i.lastSeen && new Date(i.lastSeen).toISOString().slice(0, 10) === day).length, ids: [...st.ids, ...fresh].slice(-1000) };
+        chrome.storage.local.set({ stats: stored.stats }).catch?.(() => {});
+      }
     }
 
     filters = stored.filters || {};
@@ -153,11 +165,11 @@
     const now = anchor && sp.checkin ? { path: location.pathname, ci: sp.checkin, nights, med: Math.round(anchor.median), cur: anchor.currency } : null;
     const log = (stored.priceLog || []).filter(e => e && e.path);
     const history = X && now ? X.priceHistoryNotes(log, now) : [];
-    if (now && !paused && !log.some(e => e.path === now.path && e.ci === now.ci && e.nights === now.nights)) chrome.storage.local.set({ priceLog: [...log, now].slice(-60) }).catch?.(() => {});
+    if (now && !paused && !log.some(e => e.path === now.path && e.ci === now.ci && e.nights === now.nights)) { stored.priceLog = [...log, now].slice(-60); chrome.storage.local.set({ priceLog: stored.priceLog }).catch?.(() => {}); }
     const booked = items.filter(i => i.booked && sp.checkin && i.booked.checkin === sp.checkin);
     const lastYear = X && anchor ? X.lastYear(items.filter(i => i.booked && i.booked.checkin !== sp.checkin), location.pathname, anchor.median, anchor.currency) : null;
     SMC.reportStatus(P.pageStatus(/^\/wishlists\//.test(location.pathname) ? 'wishlist' : 'search', current.length, null));
-    lastView = { since, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, items, fixScope };
+    lastView = { since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
     lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, listings: listings.length <= 300 ? listings : null }) : [];
@@ -227,7 +239,7 @@
     const lacking = q && q.n >= 3 ? [q.noPrice > q.n / 2 && t('search.lack.price'), q.noRating > q.n / 2 && t('search.lack.rating'), q.noBeds > q.n / 2 && t('search.lack.beds'), q.noTitle > q.n / 2 && t('search.lack.title')].filter(Boolean) : [];
     const af = activeFilters();
     const weightWord = (name, f) => f === 1 ? t('search.w.default') : t(f > 1 ? 'search.w.more' : 'search.w.less', { f: I18n.dec(String(f)) });
-    const resetFilters = async () => { filters = {}; await chrome.storage.local.set({ filters }); lastView.saveLast?.(); applyBadges(); renderSearch(); };
+    const resetFilters = async () => { filters = {}; if (cache) cache.stored.filters = filters; await chrome.storage.local.set({ filters }); lastView.saveLast?.(); applyBadges(); renderSearch(); };
     const cut = (s, n) => { const a = Array.from(String(s || '')); return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); }; // R7: Emoji nicht zerschneiden
     const chip = label => { const m = String(label).match(/^(\S+)\s(.+)$/); return m && /\p{Extended_Pictographic}/u.test(m[1]) ? [h('span', { 'aria-hidden': 'true' }, m[1]), ' ', m[2]] : label; }; // R7: Emoji nicht vorlesen
     // R7: Punkte aus breakdown (summieren sich zum Grundwert) plus Abzüge, statt Rohwerte der Teile
@@ -238,7 +250,7 @@
     const coverageText = l => { const c = l.rank.coverage; return c && c.have < c.of ? t('search.coverage', { have: c.have, of: c.of }) : ''; };
     const eb = R.effectiveBudget(ctx);
     const budgetKnown = !!(R.effectiveBudget(ctx) || ctx.budgetPerNight);
-    const setQuick = async patch => { quick = { ...quick, ...patch }; await chrome.storage.local.set({ quick }); lastSig = ''; handleSearch().catch(e => console.debug('StayMatch:', e)); };
+    const setQuick = async patch => { quick = { ...quick, ...patch }; if (cache) { cache.stored.quick = quick; evaluate(); } await chrome.storage.local.set({ quick }); };
     const pageCur = ctx.budgetCurrency || (X ? X.pageCurrency(lastView.listings) : null); // Währung aus der Seite statt festem „€“
     const budgetRow = trip?.budget ? null : budgetField(old, pageCur, setQuick);
     // R7 E: Zusatz-Bereiche (eingeklappt, damit das Panel übersichtlich bleibt)
@@ -336,7 +348,7 @@
         class: filters[k] ? 'on' : '', 'aria-pressed': String(!!filters[k]),
         // R7: aria-disabled statt disabled: bleibt fokussierbar, die Erklärung ist per aria-describedby erreichbar
         ...(k === 'budget' && !budgetKnown ? { 'aria-disabled': 'true', 'aria-describedby': 'sm-budget-hint', title: t('search.filter.noBudget'), style: 'opacity:.5;cursor:not-allowed' } : {}),
-        onclick: async () => { if (k === 'budget' && !budgetKnown) return; filters[k] = !filters[k]; await chrome.storage.local.set({ filters }); lastView.saveLast?.(); applyBadges(); renderSearch(); },
+        onclick: async () => { if (k === 'budget' && !budgetKnown) return; filters[k] = !filters[k]; if (cache) cache.stored.filters = filters; await chrome.storage.local.set({ filters }); lastView.saveLast?.(); applyBadges(); renderSearch(); },
       }, chip(filterLabel(k))))),
       !budgetKnown ? h('div', { class: 'muted', id: 'sm-budget-hint' }, t('search.filter.noBudgetHint')) : null,
       // R7: Filter gelten für jede Suche: sichtbar machen und mit einem Klick zurücksetzen
@@ -374,7 +386,7 @@
         : !top.length ? h('div', { class: 'muted' }, t('search.noMatch'), af.length ? h('button', { onclick: resetFilters }, t('search.filter.reset')) : null) : null,
       morePage,
       h('div', { class: 'muted' }, t('search.paging')),
-      pages > 1 ? h('div', { class: 'row' }, h('button', { onclick: async () => { await chrome.storage.local.remove('pool'); lastPoolJson = ''; lastSig = ''; lastView = null; SMC.route?.(); } }, t('search.clearPool'))) : null,
+      pages > 1 ? h('div', { class: 'row' }, h('button', { onclick: async () => { await chrome.storage.local.remove('pool'); lastPoolJson = ''; lastSig = ''; lastView = null; cache = null; SMC.route?.(); } }, t('search.clearPool'))) : null,
       h('div', { class: 'muted' }, t('search.keys')),
       // R7 E: Kennenlernen beim ersten Panel, danach nie wieder
       !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('b', {}, t('search.onboard.head')), t('search.onboard.text'),
@@ -436,8 +448,18 @@
   const open = () => !P.ROOM_RE.test(location.pathname) && lastView && !!SMC.rootOf('sm-search');
   keys.KeyV = () => { if (open()) { compareMode = !compareMode; renderSearch(); SMC.say(compareMode ? t('search.say.compareOn') : t('search.say.compareOff')); } };
   keys.KeyK = () => { if (open()) copyTop().then(() => SMC.say(flash || t('search.say.copied'))).catch(() => {}); };
+  // R6-43: Änderungen aus anderen Tabs und dem Popup in den gelesenen Stand übernehmen
+  chrome.storage.onChanged?.addListener(changes => {
+    if (!cache) return;
+    for (const [k, c] of Object.entries(changes)) {
+      if (k.startsWith('l:')) {
+        const id = k.slice(2), rest = cache.items.filter(i => i.id !== id);
+        cache.items = c.newValue ? [...rest, SMC.migrateListing(c.newValue)] : rest;
+      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'min:sm-search'].includes(k)) cache.stored[k] = c.newValue;
+    }
+  });
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen
   chrome.storage.local.get('pool').then(r => { if (r.pool && !(Date.now() - r.pool.at < POOL.TTL)) chrome.storage.local.remove('pool'); }).catch(() => {});
 
-  window.StayMatchContent.search = { handle: handleSearch, checkEmpty, reset() { lastSig = ''; lastPoolJson = ''; lastView = null; } };
+  window.StayMatchContent.search = { handle: handleSearch, checkEmpty, reset() { lastSig = ''; lastPoolJson = ''; lastView = null; cache = null; } };
 })();

@@ -56,3 +56,29 @@ test('R6-42: Budget-Feld bleibt beim Neuaufbau dasselbe Element, Fokus und Getip
   assert.equal(input.value, '99');
   assert.equal(box(doc).querySelectorAll('.head').length, 1);
 });
+
+test('R6-43: Chip-Klick bewertet aus dem Zwischenspeicher, ohne Seite und Speicher neu zu lesen', { skip }, async () => {
+  const chrome = chromeMock();
+  const { doc, w } = await open({ chrome });
+  await sleep(50);
+  let parsed = 0, full = 0;
+  const parse = w.StayMatchParse.parseSearch;
+  w.StayMatchParse.parseSearch = d => { parsed++; return parse(d); };
+  const get = chrome.storage.local.get;
+  chrome.storage.local.get = k => { if (k === null) full++; return get(k); };
+  const b = button(doc, /Ganze Unterkunft/i);
+  b.click();
+  assert.equal(button(doc, /Ganze Unterkunft/i).getAttribute('aria-pressed'), 'true', 'sofort, ohne Warten');
+  await sleep(40);
+  assert.equal(parsed + full, 0);
+});
+
+test('R6-43: ein 👎 aus einem anderen Tab wirkt beim nächsten Chip-Klick', { skip }, async () => {
+  const chrome = chromeMock();
+  const { doc } = await open({ chrome });
+  const first = box(doc).querySelector('.item a.name').textContent;
+  const id = box(doc).querySelector('.item a.name').href.match(/rooms\/(\d+)/)[1];
+  await chrome.storage.local.set({ ['l:' + id]: { id, vote: -1, schema: 2 } });
+  button(doc, /Ganze Unterkunft/i).click();
+  assert.notEqual(box(doc).querySelector('.item a.name').textContent, first);
+});
