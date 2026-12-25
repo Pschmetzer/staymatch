@@ -162,6 +162,14 @@ test('R5-92: Monatspreis wird erkannt und nicht als Nachtpreis gewertet', () => 
   assert.ok(r.warn.some(w => /pro Monat: Preis nicht bewertet/.test(w)), r.warn.join('|'));
 });
 
+test('R5-93: Höchstpreis und „ganze Unterkunft“ aus den Filtern der Suche', () => {
+  const f = P.searchFilters('https://www.airbnb.de/s/x/homes?price_max=120&room_types%5B%5D=Entire%20home%2Fapt');
+  assert.deepEqual(f, { priceMax: 120, wholeOnly: true });
+  assert.deepEqual(P.searchFilters('https://www.airbnb.de/s/x/homes?price_max=abc&room_types[]=Entire+home/apt&room_types[]=Private+room'), { priceMax: null, wholeOnly: false });
+  assert.equal(R.WISHES.whole.check({ kind: 'Loft' }, { wholeOnly: true }), true);
+  assert.equal(R.WISHES.whole.check({ kind: 'Privatzimmer in Rom' }, { wholeOnly: true }), false);
+});
+
 // ---- Ranking ----
 const L = (o = {}) => ({ id: 'a', rating: 4.8, reviewCount: 100, totalPrice: 600, currency: '€', isTotal: true, beds: 4, badges: [], ...o });
 

@@ -424,6 +424,14 @@
     return { checkin: ci, checkout: co, nights, guests, adults: n('adults'), children: n('children'), infants: n('infants'), pets: n('pets'), flexible };
   }
 
+  // R5-93: Filter, die du in der Airbnb-Suche gesetzt hast. priceMax gilt je Nacht (ungeprüft live).
+  function searchFilters(url) {
+    const q = new URL(url).searchParams;
+    const types = q.getAll('room_types[]');
+    const max = +q.get('price_max');
+    return { priceMax: max > 0 && isFinite(max) ? Math.round(max) : null, wholeOnly: types.length === 1 && types[0] === 'Entire home/apt' };
+  }
+
   // ---- Textfunktionen für die Unterkunftsseite (reiner Text rein, Befund raus) ----
   const has = (t, re) => re.test(t);
 
@@ -555,7 +563,7 @@
 
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, priceOf, decodeId, findKey,
-    diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
+    diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
     bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
