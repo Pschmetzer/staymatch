@@ -4,6 +4,21 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Plugin-Parser (R6-92 bis R6-101)
+- Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.
+- Karten-Selektoren mit Ersatz; die Fehlerdiagnose nennt, welche Felder gelesen wurden; die Unterkunftsseite nennt nicht lesbare Abschnitte.
+
+### Geändert (R6-11 bis R6-20)
+- Plugin-Panel: Fotos direkt auf der Karte durchblättern (Pfeile, Punkte, Wischen, Pfeiltasten; höchstens 6).
+- Plugin: Bei „nur Luxus“ lassen sich Unterkünfte ohne Befund zuschalten; „Nicht als Luxus erkennbar“ und ein Hinweis, wenn der Wunsch nichts erkennt.
+- Plugin: Hotel, Boutique-Hotel und Aparthotel auf der Karte; Sterne im Titel auch als Wort, „5*“ oder ⭐ (4 Sterne zählen nur schwach).
+
+### Geändert (R6-203 bis R6-212)
+- Viertel-Finder: Ab 10 Personen zählt für die Fairness das Mittel der zwei unzufriedensten; „Ohne X wäre“ lässt auch das Veto von X weg; Typ-Auszeichnungen nur für Personen, die den Typ noch haben.
+- Viertel-Finder und Stadtseiten: ÖPNV zählt nach dem Weg zur nächsten Station (voll bis 300 m, null ab 1200 m) statt nach der Anzahl.
+- Viertel-Finder: Favoriten gelten je Stadt statt je Schreibweise; Stadtnamen wie „constructor“ stören nicht mehr.
+- Viertel-Finder, Teilen-Link: enthält die gemerkten Viertel, ist gepackt und damit deutlich kürzer; überlange Links werden abgewiesen.
+
 ### Hinzugefügt (R5-158 bis R5-165)
 - Viertel-Finder: Typen Romantik, Nachteule, Frühaufsteher und Backpacker; Gewicht pro Person (×2/×3); Fairness-Streifen; Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.
 - Viertel-Finder, Karte: Punkt-Check für jede Stelle und Kompromiss-Heatmap.
@@ -28,6 +43,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Popup: Vergleich zweier Merkzettel-Einträge mit Lageskizze; „Seite prüfen“ mit Zählern über Tage.
 
 ### Geändert
+- Plugin, Panel: Fokus, Scrollstand und getipptes Budget überstehen den Neuaufbau; Chips bewerten ohne erneutes Lesen der Seite. Ein geschlossenes Panel kommt mit Alt+Shift+M zurück, Esc klappt es ein, der eingeklappte Zustand bleibt auch auf der Unterkunftsseite. Unter 520 px sitzt es als Blatt am unteren Rand. Die Top 3 zeigt ungeeignete Unterkünfte nur noch hinten mit „nicht empfohlen“; die Kopier-Meldung wird vorgelesen (R6-41 bis R6-48, R6-50, R6-51).
 - Plugin, Wunsch „Luxus“: Stufe statt Ja/Nein, Preise nahe am Budget werten am besten, „Luxe“/„Plus“-Plaketten und Ausstattung geöffneter Unterkünfte zählen, mehr Stichwörter, weniger Fehltreffer (R6-1 bis R6-10).
 - Viertel-Finder, Bedienung: Endbeschriftungen an Fairness- und Wunsch-Reglern, der Teilen-Hinweis steht sichtbar statt im `title`, nach der Suche liegt der Fokus auf der Zusammenfassung, die Kartenfilter starten mit den Kategorien der Gruppe und die Karte klebt auf hohen, breiten Fenstern oben (R5-65 bis R5-74).
 - Viertel-Finder und Stadtseiten: „stört mich“ (negative Gewichte) zählt nur im Umkreis von 200 m statt im ganzen Viertelumkreis (R5-55, 150 m ließ in Madrid das lauteste Viertel für Chill gewinnen); die Preislage (€ bis €€€) berücksichtigt einen groben Städteindex (`PRICE_INDEX` in `shared/core.js`, R5-57). `fast_food` zählt schon nur zu einem Drittel (R5-56).
@@ -147,6 +163,6 @@ Die Tags `v0.4.0` und `v0.5.0` gibt es noch nicht, die Vergleichslinks am Ende g
 ## [0.2.0] - 2026-11-09
 - Landingpage, Viertel-Finder, Plugin-ZIP zum Download.
 
-[Unveröffentlicht]: https://github.com/Pschmetzer/staymatch/compare/main...HEAD
+[Unveröffentlicht]: https://github.com/Pschmetzer/staymatch/compare/v0.5.0...HEAD
 [0.5.0]: https://github.com/Pschmetzer/staymatch/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Pschmetzer/staymatch/compare/v0.3.0...v0.4.0

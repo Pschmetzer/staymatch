@@ -51,13 +51,16 @@
     return withLock('staymatch:' + KEY(id), () => doSaveLocked(id, patch));
   }
   async function doSaveLocked(id, patch) {
+    if (!alive()) return { id, ...patch };
     const old = (await getListing(id)) || { id, firstSeen: Date.now(), visits: 0 };
     const item = { ...old, ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
+    // R6-135: früher gespeicherte Bewertungstexte beim nächsten Schreiben durch die Zählung ersetzen
+    if (item.reviewTexts) { item.reviewDup ||= window.StayMatchRank.reviewDupStats(item.reviewTexts); delete item.reviewTexts; }
     // R7 E: Spuren-Pause (Popup): nichts speichern, also auch kein „schon gesehen“. Ausnahme: was du ausdrücklich klickst (👍/👎, Notiz, gebucht)
     const explicit = patch && ('vote' in patch || 'note' in patch || 'booked' in patch || 'tags' in patch);
     if (isPaused() && !explicit) return { ...old, ...patch, id, paused: true }; // ohne neuen lastSeen
-    try { await chrome.storage.local.set({ [KEY(id)]: item }); }
-    catch (e) { console.debug('StayMatch: Speichern fehlgeschlagen (Speicher voll?)', e); SMC.saveFailed = true; storageWarning(e); }
+    try { await chrome.storage.local.set({ [KEY(id)]: item }); cacheChange(KEY(id), item); }
+    catch (e) { console.debug('StayMatch: Speichern fehlgeschlagen (Speicher voll?)', e); SMC.saveFailed = true; storageWarning(e); return { ...item, failed: true }; }
     return item;
   }
   // Seitenstatus fürs Popup (Zahlen, keine Inhalte); nur schreiben, wenn sich etwas geändert hat. Fehler still ignorieren.
@@ -97,23 +100,36 @@
       SMC.say?.(t('panel.storage.say'));
     } catch {}
   }
+  // R6-137: den ganzen Speicher nur einmal je Seite lesen; danach hält onChanged den Verlauf im Arbeitsspeicher aktuell
+  // (eigene Schreibzugriffe, andere Tabs, Popup). Ohne onChanged wird jedes Mal gelesen.
+  let listingCache = null; // Promise auf Map Schlüssel → Eintrag
+  let loaded = null; // dieselbe Map, sobald gelesen (für flushListing, das nicht warten darf)
+  function cacheChange(key, value) {
+    listingCache?.then(m => { if (value === undefined) m.delete(key); else m.set(key, value); }).catch(() => {});
+  }
+  chrome.storage.onChanged?.addListener((ch, area) => {
+    if (area && area !== 'local') return;
+    for (const [k, c] of Object.entries(ch)) if (k.startsWith('l:')) cacheChange(k, c.newValue);
+  });
   async function allListings() {
-    const all = await chrome.storage.local.get(null);
-    return Object.entries(all).filter(([k]) => k.startsWith('l:')).map(([, v]) => migrateListing(v));
+    let pending = listingCache;
+    if (!pending) {
+      pending = chrome.storage.local.get(null).then(all => (loaded = new Map(Object.entries(all).filter(([k]) => k.startsWith('l:')))));
+      if (chrome.storage.onChanged) { listingCache = pending; pending.catch(() => { listingCache = null; }); } else loaded = null;
+    }
+    return [...(await pending).values()].map(migrateListing);
+  }
+  // R6-140: beim Verlassen der Seite bleibt keine Zeit für „lesen, dann schreiben“: ein einziger Aufruf, sofort.
+  // Grundlage ist der aktuelle Stand im Arbeitsspeicher (sonst der übergebene). Nur für ausdrücklich Getipptes (Notiz).
+  function flushListing(id, patch, fallback) {
+    if (!alive()) return;
+    const base = loaded?.get(KEY(id)) || fallback || {};
+    const item = { ...migrateListing(base), ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
+    delete item.reviewTexts;
+    cacheChange(KEY(id), item);
+    chrome.storage.local.set({ [KEY(id)]: item }).catch?.(e => console.debug('StayMatch:', e));
   }
   async function getTrip() { return (await chrome.storage.local.get('trip')).trip || null; }
-
-  function tasteFrom(items) {
-    const liked = items.filter(i => i.vote === 1);
-    if (!liked.length) return null;
-    const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-    return {
-      likedCount: liked.length,
-      avgPricePerNight: avg(liked.map(i => i.pricePerNight).filter(Boolean)),
-      minRating: Math.min(...liked.map(i => i.rating).filter(Boolean), 5) - 0.05,
-      localities: [...new Set(liked.map(i => i.locality).filter(Boolean))],
-    };
-  }
 
   // R6-86: zuletzt fokussiertes Element der Seite (nicht unseres), damit „Schließen“ den Fokus dorthin zurückgibt
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
@@ -140,7 +156,7 @@
       else if (URL_ATTRS.has(k.toLowerCase()) && !SAFE_URL.test(String(v))) continue; // kein javascript:/data: aus Seitendaten
       else e.setAttribute(k, v);
     }
-    for (const k of kids.flat(Infinity)) if (k != null) e.append(k instanceof Node ? k : String(k));
+    for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
     return e;
   }
 
@@ -151,8 +167,10 @@
   const settings = { showBadges: true, theme: 'auto' };
   const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : '';
   // Panel-Position: links/rechts angedockt (panelSide) oder frei verschoben (panelPos = linke obere Ecke in px); Standard rechts unten
+  // R6-48: unter 520 px sitzt das Panel als Blatt am unteren Rand; eine gemerkte Position gilt dort nicht
+  const narrow = () => innerWidth < 520;
   function placeBox(box) {
-    const p = settings.panelPos, ok = p && Number.isFinite(p.x) && Number.isFinite(p.y);
+    const p = narrow() ? null : settings.panelPos, ok = p && Number.isFinite(p.x) && Number.isFinite(p.y);
     box.classList.toggle('left', !ok && settings.panelSide === 'left');
     for (const k of ['left', 'top', 'right', 'bottom', 'maxHeight']) box.style[k] = '';
     if (ok) { box.style.left = Math.max(0, Math.min(p.x, innerWidth - 80)) + 'px'; box.style.top = Math.max(0, Math.min(p.y, innerHeight - 40)) + 'px'; box.style.right = 'auto'; box.style.bottom = 'auto'; }
@@ -190,7 +208,7 @@
       if (!(next > bottom) || innerHeight - next < 220) return;
       bottom = next;
       box.style.bottom = bottom + 'px';
-      box.style.maxHeight = `min(80vh, calc(100vh - ${bottom + 42}px))`; // 16 px Rand oben + 26 px Innenabstand und Rahmen
+      box.style.maxHeight = `min(${narrow() ? 60 : 80}vh, calc(100vh - ${bottom + 42}px))`; // 16 px Rand oben + 26 px Innenabstand und Rahmen
     }
   }
   // Banner und Chat erscheinen oft erst nach dem Panel oder verschwinden wieder: neu messen (Scrollstand behalten)
@@ -211,7 +229,7 @@
   function makeDraggable(box, handle) {
     let drag = null;
     handle.addEventListener('pointerdown', e => {
-      if (e.button > 0 || e.target.closest?.('button, a')) return;
+      if (narrow() || e.button > 0 || e.target.closest?.('button, a')) return;
       const r = box.getBoundingClientRect();
       drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
       try { handle.setPointerCapture?.(e.pointerId); } catch {}
@@ -239,7 +257,8 @@
   chrome.storage.onChanged?.addListener(ch => {
     if (ch.settings) setSettings(ch.settings.newValue);
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
-    if (ch.trip && SMC.route) {
+    // R6-162: nur bei geänderter Reise, sonst setzt jedes erneute Schreiben desselben Stands das Panel zurück
+    if (ch.trip && SMC.route && JSON.stringify(ch.trip.oldValue) !== JSON.stringify(ch.trip.newValue)) {
       SMC.search?.reset(); SMC.route();
       // Unterkunftsseite: route() baut bei gleicher Adresse nichts neu, Viertel und Personen kämen erst nach Neuladen
       const room = location.pathname.match(P.ROOM_RE)?.[1];
@@ -284,7 +303,7 @@
   // R6-84: die reduced-motion-Regel gilt für alles im Panel, auch für Bewegung, die später dazukommt (Galerie)
   const CSS = `
     :host { all: initial; }
-    .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 62px); max-height: 80vh; overflow: auto;
+    .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; max-height: 80vh; overflow: auto;
       background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
       font: 13px/1.45 system-ui, -apple-system, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.18);
       --bg: #fff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc; --accent: #e0475b; --accent-strong: #c22f45; --good: #1f9d6b; --warn: #9a5b00; }
@@ -324,6 +343,7 @@
     .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; font-size: 22px; background: linear-gradient(135deg, #6b4a78, #b03a52); }
     .fallback .ini { font-weight: 700; font-size: 30px; letter-spacing: .04em; }
     .item.hotel .ph .score { position: absolute; top: 8px; right: 8px; float: none; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 14px; }
+    .item.hotel .ph .level { position: absolute; top: 38px; right: 8px; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
     .item.hotel .ph .rank { position: absolute; top: 8px; left: 8px; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 12px; }
     .item.hotel .ph .tags { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 4px; pointer-events: none; }
     .item.hotel .ph .tags span { pointer-events: auto; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 11px; }
@@ -342,6 +362,12 @@
     @media (forced-colors: active) { .meter .track { border: 1px solid CanvasText; } .meter .fill { background: Highlight; forced-color-adjust: none; } }
     .item.hotel .price b { display: block; font-size: 1.55em; line-height: 1.2; }
     .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
+    .item.hotel .ph.gallery { touch-action: pan-y; }
+    .item.hotel .ph button.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+    .item.hotel .ph button.nav.prev { left: 6px; } .item.hotel .ph button.nav.next { right: 6px; }
+    .item.hotel .ph button.nav:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #e0475b; }
+    .item.hotel .ph .dots { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 3px 5px; border-radius: 999px; background: rgba(0,0,0,.5); pointer-events: none; }
+    .item.hotel .ph .dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); } .item.hotel .ph .dots span.on { background: #fff; }
     .item.hotel .ph button.shot:focus-visible { outline: 3px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 6px #e0475b; }
     .lb { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 12px; background: rgba(10,10,12,.94); color: #fff; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }
     .lb button, .lb a { color: #fff; border: 1px solid #8a8a90; }
@@ -356,6 +382,10 @@
     .row { display: flex; gap: 6px; margin: 6px 0; } .row button { flex: 1; }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
+    @media (max-width: 519px) {
+      .box, .box.left, .box.wide { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; max-height: 60vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
+      .head { flex-wrap: wrap; }
+    }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   `;
 
@@ -364,10 +394,49 @@
     if (cssSheet === undefined) { try { cssSheet = new CSSStyleSheet(); cssSheet.replaceSync(CSS); } catch { cssSheet = null; } }
     return cssSheet;
   }
+  // R6-41: Ein Neuaufbau ersetzt fast alle Elemente. Die gerade bediente Stelle wird über data-key wiedergefunden
+  // (ohne data-key über Name bzw. Beschriftung), samt Cursor, Scrollstand und aufgeklappten Abschnitten.
+  const FOCUSABLE = 'button, a[href], input, textarea, select, summary, [tabindex]';
+  const focusKey = e => e.dataset.key || `${e.tagName}|${e.type || ''}|${e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.closest('label')?.textContent || e.textContent}`;
+  function remember(root, box) {
+    const a = root.activeElement, state = { scroll: box.scrollTop, open: new Map([...box.querySelectorAll('details[data-key]')].map(d => [d.dataset.key, d.open])) };
+    if (a && box.contains(a)) {
+      const key = focusKey(a);
+      state.focus = { key, nth: [...box.querySelectorAll(FOCUSABLE)].filter(e => focusKey(e) === key).indexOf(a) };
+      try { state.focus.sel = a.selectionStart == null ? null : [a.selectionStart, a.selectionEnd]; } catch {}
+    }
+    return state;
+  }
+  function restore(root, box, state) {
+    for (const d of box.querySelectorAll('details[data-key]')) if (state.open.has(d.dataset.key)) d.open = state.open.get(d.dataset.key);
+    box.scrollTop = state.scroll;
+    const f = state.focus;
+    if (!f) return;
+    const all = [...box.querySelectorAll(FOCUSABLE)].filter(e => focusKey(e) === f.key);
+    const target = all[f.nth] || all[0] || box; // Element weg (z. B. „Filter zurücksetzen“): im Panel bleiben
+    target.focus({ preventScroll: true });
+    if (f.sel && target !== box) { try { target.setSelectionRange(f.sel[0], f.sel[1]); } catch {} }
+  }
+  // R6-45: Einklappen immer merken, auch im Stand des Moduls (sonst käme beim nächsten Neuaufbau der alte zurück)
+  function setMin(box, id, min) {
+    box.classList.toggle('min', min);
+    const btn = box.querySelector('.sm-toggle');
+    if (btn) showMin(btn, min);
+    chrome.storage.local.set({ ['min:' + id]: min });
+    (id === 'sm-search' ? SMC.search : id === 'sm-room' ? SMC.room : null)?.setMin?.(min);
+  }
+  // R6-42: Kinder ersetzen, ohne Knoten anzufassen, die bleiben (Eingabefeld behält Cursor und Getipptes)
+  function patch(parent, nodes) {
+    const list = [nodes].flat(Infinity).filter(n => n != null).map(n => n instanceof Node ? n : document.createTextNode(String(n)));
+    const keep = new Set(list);
+    for (const c of [...parent.childNodes]) if (!keep.has(c)) c.remove();
+    let at = parent.firstChild;
+    for (const n of list) { if (n === at) at = at.nextSibling; else parent.insertBefore(n, at); }
+  }
   // ---------- R6-27: große Fotoansicht. Eigener Shadow Root, damit ein Panel-Neuaufbau sie nicht schließt ----------
   const closeLightbox = () => document.getElementById('sm-lightbox')?.remove();
   // photos: Bild-Adressen; loadInto(url, onload, onfail) liefert das <img>; returnFocus() findet den Knopf, der geöffnet hat
-  function lightbox({ photos, title, loadInto, returnFocus, links = [] }) {
+  function lightbox({ photos, title, loadInto, returnFocus, links = [], start = 0 }) {
     closeLightbox();
     const root = host('sm-lightbox');
     const sheet = sharedSheet();
@@ -406,7 +475,7 @@
       }
     };
     root.replaceChildren(...(styled ? [] : [h('style', {}, CSS)]), dialog);
-    show(0);
+    show(start);
     closeBtn.focus();
   }
 
@@ -419,10 +488,8 @@
     btn.textContent = min ? '+' : '–';
   }
   function toggleMin(box, id) {
-    const min = box.classList.toggle('min');
-    const btn = box.querySelector('.sm-toggle');
-    if (btn) showMin(btn, min);
-    chrome.storage.local.set({ ['min:' + id]: min });
+    const min = !box.classList.contains('min');
+    setMin(box, id, min);
     return min;
   }
 
@@ -431,14 +498,23 @@
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
-    root.replaceChildren(live);
-    if (opts.announce != null && live.textContent !== opts.announce) setTimeout(() => { live.textContent = opts.announce; }, 50);
-    const box = h('div', { class: 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : ''), role: 'region', 'aria-label': opts.label || title, lang: window.StayMatchI18n?.lang() || 'de' }); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
+    const old = root.querySelector('.box');
+    const before = old ? remember(root, old) : null;
+    if (!live.isConnected) root.append(live);
+    if (opts.announce != null && live.dataset.announce !== opts.announce) { live.dataset.announce = opts.announce; setTimeout(() => { live.textContent = opts.announce; }, 50); }
+    // R6-42: Kasten und Inhalt bleiben stehen, nur was sich ändern kann, wird ersetzt
+    // nach neuer Suche oder anderer Unterkunft (data-stale) beginnt das Panel neu und oben
+    const fresh = !old || old.hasAttribute('data-stale');
+    const box = fresh ? h('div', { role: 'region', tabindex: '-1' }) : old;
+    if (fresh && before) before.scroll = 0;
+    box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
+    box.setAttribute('aria-label', opts.label || title);
+    box.setAttribute('lang', window.StayMatchI18n?.lang() || 'de'); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
     placeBox(box);
     // R6-85: Kürzel an den Knöpfen ansagen und als Tooltip zeigen (Alt+Shift+M klappt nur Such- und Unterkunfts-Panel ein)
     const min = id === 'sm-search' || id === 'sm-room' ? 'Alt+Shift+M' : null;
-    const toggle = h('button', { class: 'sm-toggle', 'aria-keyshortcuts': min, title: min, onclick: () => toggleMin(box, id) });
+    const toggle = h('button', { class: 'sm-toggle', 'data-key': 'toggle', 'aria-keyshortcuts': min, title: min, onclick: () => toggleMin(box, id) });
     showMin(toggle, minimized);
     const dock = h('button', { 'aria-label': t('panel.dock.label'), 'aria-keyshortcuts': 'Alt+Shift+D', title: t('panel.dock.title'), onclick: dockToggle }, '⇆');
     const close = h('button', { 'aria-label': t('panel.close'), onclick: () => closePanel(id) }, '✕');
@@ -446,19 +522,58 @@
     const sheet = sharedSheet();
     let styled = false;
     if (sheet) { try { root.adoptedStyleSheets = [sheet]; styled = true; } catch {} }
-    box.append(...(styled ? [] : [h('style', {}, CSS)]),
-      h('div', { class: 'head' }, h('h2', { class: 'brand' }, 'Stay', h('span', {}, 'Match'), ' · ', title), h('div', {}, dock, ' ', toggle, ' ', close)),
-      opts.mini ? h('div', { class: 'mini' }, opts.mini) : '',
-      h('div', { class: 'body' }, bodyNodes));
-    makeDraggable(box, box.querySelector('.head'));
-    root.append(box);
+    const head = h('div', { class: 'head' }, h('h2', { class: 'brand' }, 'Stay', h('span', {}, 'Match'), ' · ', title), h('div', {}, dock, ' ', toggle, ' ', close));
+    let body = box.querySelector(':scope > .body');
+    if (!body) {
+      body = h('div', { class: 'body' });
+      box.append(...(styled ? [] : [h('style', {}, CSS)]), head, body);
+    } else box.querySelector(':scope > .head').replaceWith(head);
+    box.querySelector(':scope > .mini')?.remove();
+    if (opts.mini) box.insertBefore(h('div', { class: 'mini' }, opts.mini), body);
+    patch(body, bodyNodes);
+    makeDraggable(box, head);
+    if (fresh) {
+      old?.remove();
+      // R6-47: Esc klappt ein, aber nur, wenn der Fokus im Panel ist (sonst gehört die Taste Airbnb)
+      box.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || e.isComposing || box.classList.contains('min')) return;
+        e.preventDefault(); e.stopPropagation();
+        setMin(box, id, true);
+        box.querySelector('[data-key="toggle"]').focus({ preventScroll: true });
+        say(t('panel.say.collapsed'));
+      });
+      root.append(box);
+    }
     placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
+    if (before) restore(root, box, before);
+  }
+
+  // ---------- R6-139: nach einem Update der Erweiterung wirft jeder chrome.*-Aufruf „Extension context invalidated“ ----------
+  // Ein Wächter für alle Einstiege: beim ersten Fehlschlag alles anhalten und im Panel zum Neuladen auffordern.
+  let dead = false;
+  const stoppers = [];
+  const onStop = f => stoppers.push(f);
+  function alive() {
+    if (dead) return false;
+    if (chrome.runtime?.id) return true;
+    dead = true;
+    for (const f of stoppers.splice(0)) { try { f(); } catch {} }
+    for (const id of ['sm-search', 'sm-room']) {
+      const box = rootOf(id)?.querySelector('.box');
+      if (!box) continue;
+      // Knöpfe täten nichts mehr (außer ✕); der Notiztext bleibt lesbar und kopierbar
+      for (const e of box.querySelectorAll('.body button, .body input, .head button:not(:last-child)')) e.disabled = true;
+      for (const e of box.querySelectorAll('textarea')) e.readOnly = true;
+      box.querySelector('.body').prepend(h('div', { class: 'err', role: 'alert' }, t('panel.stale')));
+    }
+    return false;
   }
 
   // ---------- Router: Airbnb wechselt Seiten ohne Neuladen ----------
   // ---------- Tastenkürzel (Alt+Shift+Buchstabe, nicht beim Tippen in Feldern). Module tragen ihre Tasten ein. ----------
   const keys = {};
   function onKey(e) {
+    if (!alive()) return;
     if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
     if (e.repeat) return; // gehaltene Taste toggelt nicht im Dauertakt
     const t = e.composedPath?.()[0] || e.target;
@@ -475,8 +590,17 @@
   }
   const dockToggle = () => saveSetting({ panelSide: settings.panelSide === 'left' && !settings.panelPos ? undefined : 'left', panelPos: undefined }).catch(() => {});
   keys.KeyD = () => { say(settings.panelSide === 'left' && !settings.panelPos ? t('panel.say.dockedRight') : t('panel.say.dockedLeft')); dockToggle(); };
-  keys.KeyM = () => { for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { say(toggleMin(box, id) ? t('panel.say.collapsed') : t('panel.say.expanded')); } } };
+  // R6-44: ein mit ✕ geschlossenes Panel wieder aufbauen (Alt+Shift+M); true, wenn jetzt eines da ist
+  function showPanels() {
+    if (['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) return true;
+    return !!(SMC.search?.show() || SMC.room?.show());
+  }
+  keys.KeyM = () => {
+    if (!['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) { if (showPanels()) say(t('panel.say.expanded')); return; }
+    for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { say(toggleMin(box, id) ? t('panel.say.collapsed') : t('panel.say.expanded')); } }
+  };
   document.addEventListener('keydown', onKey, true);
+  onStop(() => { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', reposition); });
   // R5-124: dieselben Aktionen über chrome.commands, mit selbst gewählten Tasten (Alt+Shift wechselt bei manchen das Tastaturlayout)
   const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK' };
   chrome.runtime?.onMessage?.addListener((msg, sender) => {
@@ -491,7 +615,7 @@
   const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
     if (!SMC.search || !SMC.room) {
@@ -499,18 +623,19 @@
       if (isList(location.pathname) || P.ROOM_RE.test(location.pathname)) panel('sm-error', t('panel.incomplete.title'), [h('div', { class: 'err' }, t('panel.incomplete.text'))]);
       return;
     }
-    let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null;
+    let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null, roomTimer = null;
     const relevant = () => isList(location.pathname) || P.ROOM_RE.test(location.pathname);
     // R5-113: die Seite nur auf Trefferlisten und Unterkunftsseiten beobachten, sonst ist der Observer abgehängt.
     // Die Skripte bleiben auf der ganzen Domain geladen: Airbnb wechselt ohne Neuladen dorthin.
     let observer = null, watching = false;
     function watch() {
-      const on = relevant();
+      const on = relevant() && !document.hidden; // R6-161
       if (!observer || on === watching) return;
       watching = on;
       if (on) observer.observe(document.body, { childList: true, subtree: true }); else observer.disconnect();
     }
     function route() {
+      if (!alive()) return;
       watch();
       reposition();
       const path = location.pathname;
@@ -519,10 +644,10 @@
         const key = searchKey();
         lastUrl = location.href;
         if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => console.debug('StayMatch:', e)); return; }
-        clearTimeout(emptyTimer);
+        clearTimeout(emptyTimer); clearTimeout(roomTimer); // R6-158: kein Raum-Panel für eine schon verlassene Seite
         if (!roomId) document.getElementById('sm-room')?.remove();
         if (!isList(path)) { closeLightbox(); document.getElementById('sm-search')?.remove(); document.getElementById('sm-error')?.remove(); }
-        if (roomId) setTimeout(() => SMC.room.handle(roomId).catch(e => console.debug('StayMatch:', e)), T.roomDelay ?? 2000);
+        if (roomId) roomTimer = setTimeout(() => SMC.room.handle(roomId).catch(e => console.debug('StayMatch:', e)), T.roomDelay ?? 2000);
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
       }
       if (isList(path)) SMC.search.handle().catch(e => console.debug('StayMatch:', e));
@@ -532,6 +657,7 @@
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten
     const hook = () => {
     observer = new MutationObserver(muts => {
+      if (!alive()) return;
       // eigene Änderungen ignorieren
       const ours = n => n?.nodeType === 1 && !!n.closest('[data-staymatch]');
       if (muts.every(m => ours(m.target) || (m.addedNodes.length && [...m.addedNodes].every(ours)))) return;
@@ -539,12 +665,26 @@
     });
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
     // R7: mit Navigation API kein zusätzliches popstate (sonst lief route() bei Zurück doppelt)
-    if (window.navigation?.addEventListener) {
-      window.navigation.addEventListener('navigatesuccess', () => route());
-      window.navigation.addEventListener('currententrychange', () => watch()); // auch wenn die Navigation der Seite nicht „erfolgreich“ endet
+    const onNav = () => route(), onEntry = () => watch();
+    const hasNav = !!window.navigation?.addEventListener;
+    if (hasNav) {
+      window.navigation.addEventListener('navigatesuccess', onNav);
+      window.navigation.addEventListener('currententrychange', onEntry); // auch wenn die Navigation der Seite nicht „erfolgreich“ endet
+      onStop(() => { window.navigation.removeEventListener('navigatesuccess', onNav); window.navigation.removeEventListener('currententrychange', onEntry); });
     }
-    else { setInterval(() => { if (location.href !== lastUrl) route(); }, 1000); window.addEventListener('popstate', () => route()); }
-    route();
+    else window.addEventListener('popstate', onNav);
+    // R6-161: im verdeckten Tab weder beobachten noch abfragen; beim Zurückkommen einmal nachholen
+    let poll = null;
+    const startPoll = () => { if (!hasNav) poll = setInterval(() => { if (alive() && location.href !== lastUrl) route(); }, T.poll ?? 1000); };
+    const onVisibility = () => {
+      clearInterval(poll);
+      if (document.hidden) { clearTimeout(debounce); watch(); } else { startPoll(); route(); }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    onStop(() => { clearInterval(poll); window.removeEventListener('popstate', onNav); document.removeEventListener('visibilitychange', onVisibility); });
+    onStop(() => { observer.disconnect(); watching = false; clearTimeout(debounce); clearTimeout(emptyTimer); });
+    route(); // auch ein im Hintergrund geöffneter Tab wird einmal gelesen
+    if (!document.hidden) startPoll();
     };
     T.api = { route, handleSearch: () => SMC.search.handle(), handleRoom: id => SMC.room.handle(id), checkEmpty: () => SMC.search.checkEmpty(), onKey };
     ready.then(hook);

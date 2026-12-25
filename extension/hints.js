@@ -205,6 +205,70 @@
       String.raw`con il (?:mio|nostro) cane|con la (?:mia|nostra) cagnolina`,
     ],
   };
+  // R6-113/114: weitere Alternativen (eigene Tabelle). Niederländisch für die Labels, die es noch nicht hatten.
+  const MORE = {
+    'anders als im Inserat': [String.raw`anders dan (?:op )?de foto's|niet zoals (?:op )?de foto's|misleidende foto's`, /(?:fotos|bilder) (?:sind |waren |sehen )?(?:deutlich |viel )?besser(?: aus)? als (?:die )?(?:wirklichkeit|realität)|(?:photos|pictures) (?:look(?:ed)? |are |were )?(?:much |way )?better than (?:reality|the real (?:thing|place))/.source],
+    'neighbours': [String.raw`(?:de )?buren (?:hebben )?(?:geklaagd|klaagden)|klachten van (?:de )?buren`],
+    'sichere Gegend': [String.raw`veilige (?:buurt|wijk|omgeving)`],
+    'unsicher': [String.raw`onveilige (?:buurt|wijk|omgeving)|voelden? (?:me|ons) onveilig`],
+    'hostfixes': [String.raw`(?:meteen|direct|snel) (?:gerepareerd|opgelost|gereageerd)`],
+    'earplugs': [String.raw`oordopjes (?:nodig|aanbevolen|meenemen)`],
+    'Klimaanlage laut': [String.raw`(?:lawaaiige|luide) airco|airco (?:is |was )?(?:erg |heel )?(?:luid|lawaaiig)`],
+    'hell': [String.raw`(?<!niet )veel (?:dag)?licht|(?:heel|erg|zeer) licht (?:appartement|huis)`],
+    'dunkel': [String.raw`(?:appartement|kamer|woning) (?:is |was )?(?:erg |heel )?donker|weinig (?:dag)?licht`],
+    'wheelchair': [String.raw`met (?:mijn|onze) (?:rolstoel|rollator)`],
+    'dog': [String.raw`met (?:onze|mijn) hond|hondvriendelijk\p{L}*`],
+  };
+  // R6-113: Lob für Personal/Service und Frühstück (DE, EN, FR, ES, IT, NL); „nicht freundlich“ dreht um
+  const SERVICE = [
+    String.raw`(?:toller|super|hervorragender|ausgezeichneter|erstklassiger|aufmerksamer) service|(?:freundliches|hilfsbereites|aufmerksames|nettes) personal|personal (?:war |ist )?(?:(?:sehr|nicht|äußerst) )?(?:freundlich|hilfsbereit|aufmerksam|nett|zuvorkommend)`,
+    String.raw`(?:great|excellent|outstanding|attentive) service|(?:friendly|helpful|attentive) staff|staff (?:was|were|is) (?:(?:very|really|not) )?(?:friendly|helpful|attentive|great|lovely)`,
+    String.raw`(?:excellent|super) service|service (?:impeccable|irréprochable|excellent|attentionné)|personnel (?:très )?(?:accueillant|serviable|aimable|attentionné|sympathique)`,
+    String.raw`(?:excelente|gran) servicio|servicio (?:excelente|impecable)|personal (?:muy )?(?:amable|atento|servicial)`,
+    String.raw`(?:ottimo|eccellente) servizio|servizio (?:ottimo|eccellente|impeccabile)|personale (?:molto )?(?:gentile|disponibile|cordiale|attento)`,
+    String.raw`(?:uitstekende|geweldige|prima) service|vriendelijk personeel|personeel (?:is |was )?(?:(?:erg|heel|zeer|niet) )?(?:vriendelijk|behulpzaam|attent)`,
+  ];
+  const BREAKFAST = [
+    String.raw`(?:leckeres|tolles|super|hervorragendes|ausgezeichnetes|reichhaltiges) frühstück|frühstück (?:war |ist )?(?:(?:sehr|nicht) )?(?:lecker|toll|super|hervorragend|ausgezeichnet|reichhaltig|gut)`,
+    String.raw`(?:great|delicious|excellent|amazing|generous) breakfast|breakfast (?:was|is) (?:(?:very|really|not) )?(?:great|delicious|excellent|amazing|good)`,
+    String.raw`(?:excellent|délicieux) petit[- ]déjeuner|petit[- ]déjeuner (?:était )?(?:très )?(?:délicieux|excellent|copieux|bon)`,
+    String.raw`(?:excelente|rico) desayuno|desayuno (?:estaba |era )?(?:muy )?(?:delicioso|excelente|rico|abundante)`,
+    String.raw`(?:ottima|eccellente) colazione|colazione (?:era )?(?:molto )?(?:ottima|buona|abbondante|eccellente)`,
+    String.raw`(?:heerlijk|lekker|uitstekend) ontbijt|ontbijt (?:was )?(?:(?:erg|heel|niet) )?(?:heerlijk|lekker|uitstekend|uitgebreid)`,
+  ];
+  const alt = list => new RegExp(list.map(w).join('|'));
+  // R6-114: Luxus-Hinweise aus Bewertungen. Nur mit Lob/Tadel, die bloße Erwähnung („der Concierge“) sagt nichts.
+  // Reihenfolge je Liste: DE, EN, FR, ES, IT, NL
+  const CONCIERGE = [
+    /(?:toller|super|hilfsbereiter|freundlicher) concierge|concierge (?:war |ist )?(?:(?:sehr|nicht) )?(?:hilfsbereit|freundlich|toll|super|großartig)/.source,
+    /(?:great|helpful|friendly|excellent) concierge|concierge (?:was |is )?(?:(?:very|not) )?(?:helpful|great|amazing|friendly)/.source,
+    String.raw`concierge (?:très )?(?:serviable|efficace|aimable)|conserje (?:muy )?(?:amable|atento)|(?:portiere|concierge) (?:molto )?(?:gentile|disponibile)|behulpzame conci[eë]rge`,
+  ];
+  const VIEW = [
+    /(?:tolle[rn]?|traumhafte[rn]?|herrliche[rn]?|fantastische[rn]?|wunderschöne[rn]?|schöne[rn]?|atemberaubende[rn]?) (?:aussicht|ausblick|blick)/.source,
+    /(?:great|amazing|stunning|beautiful|wonderful|gorgeous) views?/.source,
+    String.raw`vue (?:magnifique|superbe|splendide|imprenable)|(?:magnifique|superbe|belle) vue`,
+    String.raw`vistas? (?:increíbles?|preciosas?|espectaculares?|impresionantes?)|vista (?:stupenda|mozzafiato|splendida|bellissima|magnifica)`,
+    String.raw`(?:prachtig|mooi|geweldig) uitzicht`,
+  ];
+  const PRIVACY = [
+    /(?:viel|absolute|völlige|keine) privatsphäre/.source,
+    /(?:lots of|total|complete|great|no) privacy/.source,
+    String.raw`beaucoup d'intimité|mucha privacidad|(?:molta|tanta) privacy|veel privacy`,
+  ];
+  const POOL = [
+    /(?:toller|schöner|sauberer|großartiger|super|herrlicher) pool|pool (?:war |ist )?(?:(?:sehr|nicht) )?(?:toll|schön|sauber|super|großartig|herrlich)/.source,
+    /(?:great|lovely|beautiful|amazing|clean) pool|pool (?:was |is )(?:(?:very|not) )?(?:great|lovely|beautiful|amazing|clean)/.source,
+    String.raw`(?:superbe|belle) piscine|piscine (?:est |était )?(?:très )?(?:superbe|propre|agréable)`,
+    String.raw`piscina (?:estaba |era )?(?:muy |molto )?(?:limpia|genial|preciosa|estupenda|pulita|bella|stupenda)|(?:heerlijk|mooi|schoon) zwembad`,
+  ];
+  const POOL_BAD = [
+    /pool (?:war |ist )?(?:(?:leider|sehr|zu|viel zu) )?(?:kalt|eiskalt|geschlossen|gesperrt|schmutzig|dreckig|außer betrieb|nicht nutzbar)/.source,
+    /pool (?:was |is )(?:(?:unfortunately|very|too) )?(?:cold|freezing|closed|dirty|unusable|out of (?:order|service))|(?:freezing|cold) pool/.source,
+    String.raw`piscine (?:est |était )?(?:(?:très|trop) )?(?:froide|fermée|sale)`,
+    String.raw`piscina (?:estaba |era )?(?:(?:muy|molto|troppo) )?(?:fría|cerrada|sucia|fredda|chiusa|sporca)`,
+    String.raw`zwembad (?:was |is )?(?:(?:erg|te) )?(?:koud|gesloten|dicht|vies)`,
+  ];
   // [Kennung, Muster, positiv?, Verneinung umdrehen?]. Anzeigetext: t('hints.l.<Kennung>'); bei Verneinung t('hints.neg.<Kennung>') (sonst „nicht <Text>“)
   // Negative Muster, die selbst schon "kein/ohne" enthalten, werden nicht umgedreht.
   const HINTS = [
@@ -254,7 +318,17 @@
     ['WLAN defekt', new RegExp([
       String.raw`(?:wlan|wifi|wi-fi|internet)\b[^.]{0,20}\b(?:funktionierte nicht|ging nicht|did(?:n't| not) work|not working|ne marchait pas|ne fonctionnait pas|no funcionaba|non funzionava|werkte niet|nie działał\p{L}*)`,
     ].map(w).join('|')), false, false],
-  ].map(([label, re, pos, flip]) => [label, U(EXTRA[label] ? new RegExp(re.source + '|' + EXTRA[label].map(w).join('|')) : re), pos, flip]);
+    ['service', alt(SERVICE), true, true],
+    ['breakfast', alt(BREAKFAST), true, true],
+    ['concierge', alt(CONCIERGE), true, true],
+    ['view', alt(VIEW), true, true],
+    ['privacy', alt(PRIVACY), true, true],
+    ['pool', alt(POOL), true, true],
+    ['poolbad', alt(POOL_BAD), false, false],
+  ].map(([label, re, pos, flip]) => {
+    const extra = [...(EXTRA[label] || []), ...(MORE[label] || [])];
+    return [label, U(extra.length ? new RegExp(re.source + '|' + extra.map(w).join('|')) : re), pos, flip];
+  });
   const NEG = U(/\b(nicht|kein|keine|keinen|nie|not|never|no|wasn't|isn't|pas|jamais|aucun\p{L}*|sans|nunca|sin|nada|tampoco|non|mai|senza|niente|niet|geen|nooit|zonder|bez|brak|nigdy|żadn\p{L}*)\b/);
   // Muster ohne Umdrehen: eine Verneinung direkt davor („war nicht zu heiß“, „no thin walls“) hebt den Treffer auf
   const DROP_IF_NEGATED = ['thinwalls', 'noac', 'anders als im Inserat', 'Matratze schlecht'];
@@ -280,6 +354,11 @@
   const NOT_ONLY = U(/\b(nicht nur|not only|not just|non solo|pas seulement|no solo)\b/g);
   const NOT_ONLY_G = new RegExp(NOT_ONLY.source, 'giu'); // R8: einmal bauen, nicht je Satz
 
+  // R6-115: Verneinung NACH dem Treffer, nur direkt dahinter und bis zum Ende des Teilsatzes.
+  // „Lärm: kein Problem“ → keine Warnung; „Laut war es nicht“ → umgedreht („ruhig“).
+  const END = String.raw`(?=\s*(?:[.!?,;)]|$))`;
+  const NO_PROBLEM = U(new RegExp(String.raw`^\s*(?::|–|—)?\s*(?:(?:war|ist|waren|was|is|were)\s+)?(?:(?:es|das|it|that)\s+)?(?:(?:überhaupt|gar|absolut|really)\s+)?(?:kein(?:e)?\s+(?:großes\s+)?probleme?|nicht (?:das |ein )?problem|no (?:big )?(?:problem|issue)s?|not (?:a |an )?(?:big )?(?:problem|issue))` + END));
+  const NOT_AFTER = U(new RegExp(String.raw`^\s+(?:(?:it|they)\s+)?(?:war|ist|waren|sind|was|is|were|are)\s+(?:(?:es|das|er|sie)\s+)?(?:(?:leider|gar|überhaupt|really)\s+)?(?:nicht|not)(?:\s+at all)?` + END));
   // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
   function hintCounts(text) {
     const sentences = String(text || '').split(/(?<=[.!?\n])\s+/);
@@ -290,9 +369,11 @@
       for (const [label, re, pos, flip] of HINTS) {
         const m = s.match(re);
         if (!m) continue;
+        const after = s.slice(m.index + m[0].length);
+        if (!pos && NO_PROBLEM.test(after)) continue;
         const before = s.slice(Math.max(0, m.index - 30), m.index).split(CLAUSE_G).pop();
         // R7: Verneinung auch im Treffer selbst („Gastgeber war nicht freundlich“, „WLAN war nicht schlecht“)
-        const negated = flip && (NEG.test(before) || NEG.test(m[0]));
+        const negated = flip && (NEG.test(before) || NEG.test(m[0]) || NOT_AFTER.test(after));
         const isPos = negated ? !pos : pos;
         if (DROP_IF_NEGATED.includes(label) && NEG.test(before.trim().split(/\s+/).slice(-2).join(' '))) continue;
         if (label === 'Bett unbequem' && !isPos && !BED_WORD.test(before + m[0] + s.slice(m.index + m[0].length).split(CLAUSE_G)[0])) continue;
