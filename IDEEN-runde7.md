@@ -353,7 +353,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 255. **R7-255** 🟢 **Test für `nights` mit Müll** (`tests/core.test.js:28`) `nights('x','y')`, leere Strings, gleiche Tage: immer endliche Zahl ≥ 0. (S)
 256. **R7-256** 🟢 **Test für `cleanPerson` mit Leerzeichen-Namen** (`tests/round4.test.js:22`) `'   '` wird zu „Person“. (S)
 257. [x] **R7-257** 🟢 **Test für `normCity` mit Länderzusatz** (`tests/core.test.js:92`) „Barcelona, Spanien“, „Wien (Österreich)“, „ROM “ finden die Vorab-Datei. (S) [dc-task:2095360491] Erledigt: schon auf main, Test „cityKeys“ in tests/r7-viertel.test.js.
-258. **R7-258** 🟢 **Test für Sortierung nach Personen-Index nach Löschen** (`web/scoring.js:255`) Zusammen mit dem Lösch-Fix: `sortAreas` per Personen-ID statt Index, Test mit gelöschter Person. (S)
+258. [x] **R7-258** 🟢 **Test für Sortierung nach Personen-Index nach Löschen** (`web/scoring.js:255`) Zusammen mit dem Lösch-Fix: `sortAreas` per Personen-ID statt Index, Test mit gelöschter Person. (S) [dc-task:2592181237] Erledigt: schon auf main, removePerson zieht den Index nach, Test „Person löschen“ in tests/r7-viertel.test.js.
 259. **R7-259** 🟢 **i18n-Test prüft ungenutzten Code** (`tests/core.test.js:111`) Der Test hält `t()` am Leben, obwohl die App es nicht lädt. Mit der EN-App verbinden: Test, dass jeder Schlüssel in DE und EN existiert. (S)
 
 ### M. Vendor und Auslieferung
