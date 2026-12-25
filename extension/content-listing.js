@@ -145,7 +145,10 @@
     if (!SMC.alive()) return;
     await SMC.ready; // Pause-Einstellung zuerst laden
     const old = await getListing(id);
-    const recent = old && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch
+    // R6-158: inzwischen weitergeblättert? Dann weder die fremde Seite lesen noch das Panel darauf bauen
+    const left = () => location.pathname.match(P.ROOM_RE)?.[1] !== id;
+    if (left()) return;
+    const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
     const { _readOk, reviewTexts, ...data } = roomData(id);
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
@@ -163,7 +166,7 @@
     let item;
     if (worthSaving(data)) {
       unsaved.delete(id);
-      item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1) });
+      item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1), visitAt: Date.now() });
     } else if (old) item = old; // Fehlseite überschreibt nichts und zählt nicht
     else { unsaved.set(id, clean); item = { ...clean, id, visits: 0 }; }
     const trip = await getTrip();
@@ -178,6 +181,7 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    if (left()) return;
     if (currentRoom?.item.id === id && currentRoom.copiedContact) ctx.copiedContact = true;
     // beim erneuten Lesen ein mit ✕ geschlossenes Panel nicht wieder öffnen (gespeichert wurde oben trotzdem)
     if (!again || document.getElementById('sm-room')) roomPanel(item, area, ctx);
