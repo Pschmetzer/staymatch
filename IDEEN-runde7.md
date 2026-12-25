@@ -336,7 +336,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 241. [x] **R7-241** 🟢 **Zwei Wege, die Ergebnisse zu leeren** (`web/app.js:466`) `clearResults` und der Leer-Zweig in `compute` (`app.js:500-502`) räumen Unterschiedliches (einer entfernt Kartenebenen, der andere nicht). Eine Funktion. (S) Status: PR – Der Leer-Zweig in `compute` ruft `clearResults` auf, es gibt nur noch einen Weg; nur abgehakt. [dc-task:1220646386]
 242. [x] **R7-242** 🟢 **Gemeinsamer Zustand als lose Variablen** (`web/app.js:332`) `map, layer, poiLayer, circles, cmp, lastData, lastView, sortMode, shown` werden von überall geändert. Ein Zustandsobjekt mit `setState` erleichtert Tests und Teilen-Link. (M) Status: PR – `map`, `layer`, `poiLayer`, `bboxLayer`, `circles`, `cmp`, `lastData`, `lastView`, `sortMode` und `shown` liegen in `state`, geändert wird über `setState`. [dc-task:2351323189]
 243. [x] **R7-243** 🟢 **`renderResults` liest das Formular direkt** (`web/app.js:551`) Ergebnis hängt an DOM-Werten statt an `lastView`; so kann Budget-Tippen und Rechnung auseinanderlaufen. Gäste und Budget in `lastView` übernehmen. (S) Status: PR – Gäste und Budget stehen in `lastView.stay`; `renderHead`, `renderResults` und `airbnbFor` lesen sie von dort. [dc-task:3302393145]
-244. **R7-244** 🟢 **Inline-Stile in JS-Vorlagen** (`web/app.js:129`) `style="grid-template-columns:86px 1fr"` in `tunePanel`. Klasse `.trow.mix`. (S)
+244. [x] **R7-244** 🟢 **Inline-Stile in JS-Vorlagen** (`web/app.js:129`) `style="grid-template-columns:86px 1fr"` in `tunePanel`. Klasse `.trow.mix`. (S) Status: PR – `tunePanel` nutzt die Klasse `.trow.mix` aus `app.css`, kein `style=` mehr; nur abgehakt. [dc-task:2149302259]
 
 ### L. Tests
 
