@@ -172,7 +172,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 117. **R7-117** 🟢 **`filterListings` doppelt zu `passes`** (`extension/rank.js:407`, `extension/content-search.js:11`) Zwei Filterfunktionen; nur die zweite kennt `lux`, nur die erste ist getestet. `passes` durch `R.filterListings` ersetzen. (S) [x] [dc-task:2724715573] Schon auf main: content-search.js filtert über R.filterListings.
 118. **R7-118** 🟢 **Favoriten-Regex an drei Stellen** (`extension/rank.js:178`, `extension/rank.js:414`, `extension/content-search.js:17`) `/favorit|superhost/i` dreimal. Eine Funktion `isTrusted(l)`. (S) [x] [dc-task:2168390114] Schon auf main: isTrusted() in rank.js.
 119. **R7-119** 🟢 **`median` zweimal in rank.js** (`extension/rank.js:138`, `extension/rank.js:246`) Lokale Kopie in `buildTaste` streichen. (S) [x] [dc-task:2464227094] Schon auf main: nur noch ein median in rank.js.
-120. **R7-120** 🟢 **Artikel-Entfernung doppelt** (`extension/rank.js:8`, `extension/core.js:64-65`) `core.norm` entfernt die Artikel schon, rank.js wendet dieselbe Regex erneut an. Wrapper streichen. (S)
+120. **R7-120** 🟢 **Artikel-Entfernung doppelt** (`extension/rank.js:8`, `extension/core.js:64-65`) `core.norm` entfernt die Artikel schon, rank.js wendet dieselbe Regex erneut an. Wrapper streichen. (S) [x] [dc-task:1438274952] Wrapper in rank.js gestrichen.
 121. **R7-121** 🟢 **Zwei `h()`-Helfer** (`extension/content-common.js:42`, `extension/popup.js:8`) Die Popup-Fassung kennt `class` und `false`, die Panel-Fassung nicht. Eine gemeinsame Datei. (S)
 122. **R7-122** 🟢 **Ungenutzte Merge-Felder** (`extension/parse.js:243`) `coordsMissing`, `priceFromDom`, `propertyId` liest niemand. Entfernen oder in `quality()` zählen („12 ohne Koordinaten“). (S)
 
