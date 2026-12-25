@@ -4,9 +4,9 @@ Sprachen: Die Erweiterung erscheint auf Deutsch (Airbnb .de/.at/.ch bzw. deutsch
 
 Einreichen musst du selbst (Entwicklerkonto, einmalig 5 USD): https://chrome.google.com/webstore/devconsole
 
-**Name:** StayMatch – Unterkunfts-Merkzettel (wie `name` in manifest.json; ohne „für Airbnb“ im Titel; im Text „funktioniert auf Airbnb-Seiten“, damit keine Herkunft nahegelegt wird)
+**Name:** StayMatch – passende Unterkunft finden (wie `name` in manifest.json; ohne „für Airbnb“ im Titel; im Text „funktioniert auf Airbnb-Seiten“, damit keine Herkunft nahegelegt wird)
 **Kurzbeschreibung (max. 132 Zeichen, steht auch in manifest.json):** Bewertet jede Unterkunft auf der Suchseite nach Budget, Sternen und Wünschen und zeigt die Top 3. Alles lokal.
-**Single Purpose (Pflichtfeld im Store):** Hilft bei der Auswahl einer Unterkunft: Bewertet die Unterkünfte auf der geöffneten Airbnb-Suchseite nach deinem Budget und deinen Wünschen, zeigt die besten drei mit Begründung und merkt sich auf Unterkunftsseiten deine Auswahl (👍/👎, Notizen) als lokalen Merkzettel.
+**Single Purpose (Pflichtfeld im Store):** Hilft, schneller die passende Unterkunft zu finden: Bewertet die Unterkünfte auf der geöffneten Airbnb-Suchseite nach deinem Budget und deinen Wünschen, zeigt die besten drei mit Begründung und speichert deine Auswahl (👍/👎, Notizen) lokal, damit sie in den Vergleich einfließt.
 **Kategorie:** Reisen / Produktivität
 **Datenschutz-URL:** https://staymatch.pro/datenschutz (falls die Seite dort live ist, sonst https://github.com/Pschmetzer/staymatch/blob/main/PRIVACY.md; vor dem Einreichen prüfen)
 
@@ -44,9 +44,9 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 
 You have to submit it yourself (developer account, one-time USD 5): https://chrome.google.com/webstore/devconsole. Add this block as the English listing; the German block above is the default listing.
 
-**Name:** StayMatch – Stay Shortlist (same as `extName` in `_locales/en/messages.json`; no "for Airbnb" in the title; the text says "works on Airbnb pages" so no affiliation is implied)
+**Name:** StayMatch – Find the Right Stay (same as `extName` in `_locales/en/messages.json`; no "for Airbnb" in the title; the text says "works on Airbnb pages" so no affiliation is implied)
 **Short description (max 132 characters, also in `_locales/en`):** Scores every listing on the search page by budget, stars and your wishes and shows the top 3. Everything stays local.
-**Single purpose (required field):** Helps you choose a place to stay: scores the listings on the Airbnb search page you have open by your budget and wishes, shows the best three with reasons, and keeps your picks (thumbs up/down, notes) on listing pages as a local shortlist.
+**Single purpose (required field):** Helps you find the right place to stay faster: scores the listings on the Airbnb search page you have open by your budget and wishes, shows the best three with reasons, and keeps your picks (thumbs up/down, notes) locally so you can compare them.
 **Category:** Travel / Productivity
 **Privacy policy URL:** https://staymatch.pro/datenschutz (German; check before submitting)
 
