@@ -1,4 +1,4 @@
-// Englische Texte (extra): Schlüssel = deutscher Text aus t('…') in app-extra.js und gruppe.js
+// Englische Texte (extra): Schlüssel = deutscher Text aus t('…') in app-extra.js, gruppe.js und app-more.js
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
@@ -8,6 +8,8 @@
     'Mit Bahn oder Rad: viel Auswahl, aber weiter weg.': 'By train or bike: lots of choice, but further away.',
     'Schrift größer (jetzt {p} %)': 'Larger text (now {p} %)',
     'Schrift kleiner': 'Smaller text',
+    '1 Hostel im Umkreis': '1 hostel nearby',
+    '{n} Hostels im Umkreis': '{n} hostels nearby',
     'Wünsche als Satz eingeben': 'Enter wishes as a sentence',
     'Wünsche als Satz': 'Wishes as a sentence',
     'ruhige ganze Wohnung mit WLAN unter 120 € pro Nacht': 'quiet entire flat with wifi under 120 € per night',

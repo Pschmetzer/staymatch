@@ -376,6 +376,7 @@
     ['party', /^(party|partys|parties|feier|feiern|club|clubs|clubbing|nacht|nachtleben|nightlife|nightclub|bars|partying)$/], ['chill', /^(chill|chillen|chilling|ruhe|ruhig|entspannt|entspannen|entspannung|relax|relaxed|relaxing|quiet|peaceful|calm)$/],
     ['sights', /^(sightseeing|sights|sight|besichtigung|besichtigen|sehenswuerdigkeiten|sehenswürdigkeiten|tourist|touristisch|sightseer|sightseers)$/], ['foodie', /^(food|foodie|foodies|essen|kulinarik|kulinarisch|restaurants|gourmet|dining|eating)$/],
     ['family', /^(familie|family|kinder|kids|children)$/], ['nature', /^(natur|nature|wandern|hiking|hiker|hikers|outdoor|outdoors)$/], ['shopping', /^(shopping|shoppen|einkaufen|einkauf|shopper|shoppers|shop)$/],
+    ['romantic', /^(romantik|romantisch|romantic|romance)$/], ['nightowl', /^(nachteule|nachteulen|nightowl|nightowls)$/], ['earlybird', /^(fruehaufsteher|frühaufsteher|frühaufsteherin|earlybird|earlybirds)$/], ['backpacker', /^(backpacker|backpackers|backpacking|rucksackreise)$/],
     ['sport', /^(sport|sports|fitness|laufen|running|jogging|gym|sporty)$/], ['culture', /^(kultur|culture|museum|museen|museums|theater|theatre|art|kunst|cultural)$/], ['photos', /^(foto|fotos|fotospots?|photo|photos|photography|fotografie|instagram|instagrammable)$/],
   ];
   const typeOfWord = w => { const x = w.toLowerCase().replace(/[.!?]+$/, ''); const h = TYPE_WORDS.find(([, re]) => re.test(x)); return h ? h[0] : null; };
@@ -482,8 +483,8 @@
   }
   // Zeilen → Viertel (nur PLACE_TYPES mit Namen, Plätze zählen als Orte) und Orte je Kategorie (ohne Doppelte); Logik im Kern
   function buildData(rows) {
-    const { areas, raw } = C.splitRows(rows, categoriesOf);
-    return { areas, pois: dedupePois(raw) };
+    const { areas, raw, extras } = C.splitRows(rows, categoriesOf);
+    return { areas, pois: dedupePois(raw), extras };
   }
   // Budget aufteilen: gesamt, pro Nacht, pro Person (v in Euro, m = total | pp | night)
   function budgetSplit(v, m, n, g) {

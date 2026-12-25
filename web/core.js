@@ -31,7 +31,14 @@
     sport: { label: '🏃 Sport', w: { party: -0.2, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0 } },
     culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0 } },
     photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1 } },
+    romantic: { label: '🕯️ Romantik', w: { party: -0.5, chill: 0.9, sights: 0.7, food: 0.8, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0.4, photo: 0.6 } },
+    nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0 } },
+    earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3 } },
+    backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0 } },
   };
+
+  // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
+  const EXTRA_TAGS = [['tourism', 'hostel']];
 
   // Radien in Metern
   const RADIUS = {
@@ -98,6 +105,7 @@
     for (const [key, type] of OSM_KEYS) {
       const values = [];
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
+      for (const [k, v] of EXTRA_TAGS) if (k === key && !values.includes(v)) values.push(v);
       lines.push(overpassFilter(type, key, values));
     }
     return `[out:csv(::lat,::lon,${FIELDS.slice(2).join(',')};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
@@ -154,7 +162,7 @@
   // Tag-Objekte → Viertel (gleicher Name nach norm() im Umkreis von RADIUS.match nur einmal: „Raval“ = „el Raval“) und Orte je Kategorie.
   // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
   function splitRows(tags, categoriesOf, center) {
-    const areas = [], raw = [];
+    const areas = [], raw = [], extras = [];
     let fast = 0;
     for (const t of tags) {
       const lat = +t.lat, lon = +t.lon;
@@ -168,8 +176,9 @@
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
       for (const cat of categoriesOf(t)) raw.push({ lat, lon, cat, name: t.name, tags: t });
+      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name });
     }
-    return { areas: filterAreas(areas, center).map(({ name, lat, lon }) => ({ name, lat, lon })), raw };
+    return { areas: filterAreas(areas, center).map(({ name, lat, lon }) => ({ name, lat, lon })), raw, extras };
   }
 
   // Umkreis automatisch (Stadtseiten): derselbe Standard wie in der App (800 m). Früher 1200 m ab 60 ÖPNV-Orten, das traf wegen der
@@ -196,7 +205,7 @@
   }
 
   const api = {
-    CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, BBOX_HALF, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, STAYMATCH_ORIGINS,
+    CATEGORIES, PRESETS, EXTRA_TAGS, RADIUS, PRICE_INDEX, BBOX_HALF, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, STAYMATCH_ORIGINS,
     OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS,
     distM, norm, normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,

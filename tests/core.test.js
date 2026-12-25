@@ -59,6 +59,11 @@ test('Neue Typen existieren und haben alle Kategorien', () => {
   }
 });
 
+test('Runde-5-Presets: Gewichte für jede Kategorie, aus Text erkannt', () => {
+  for (const k of ['romantic', 'nightowl', 'earlybird', 'backpacker']) assert.deepEqual(Object.keys(SM.PRESETS[k].w).sort(), Object.keys(SM.CATEGORIES).sort(), k);
+  assert.deepEqual(SM.parseGroup('Ana Romantik, Ben Nachteule, Cem Frühaufsteher, Dia Backpacker').map(p => p.type), ['romantic', 'nightowl', 'earlybird', 'backpacker']);
+});
+
 // Eingefroren: so sieht die Abfrage aus (bei neuen Kategorien bewusst anpassen, dann Städte neu vorladen)
 test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () => {
   const b = '41.3170,2.0770,41.4580,2.2280';
@@ -66,7 +71,7 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
     nwr["place"~"^(suburb|neighbourhood|quarter)$"](${b});
     nwr["amenity"~"^(bar|pub|nightclub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue)$"](${b});
     nwr["leisure"~"^(park|garden|spa|fitness_centre|sports_centre|playground)$"](${b});
-    nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork)$"](${b});
+    nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork|hostel)$"](${b});
     nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
     nwr["natural"="beach"](${b});
     node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});

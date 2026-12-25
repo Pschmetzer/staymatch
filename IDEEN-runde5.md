@@ -203,7 +203,7 @@ Dateipfade: `ext/` = `extension/`.
 ## L. Neue Features 🟢
 
 Web-App
-- R5-158 🟢 Presets: Romantik, Nachteule, Frühaufsteher, Fotografie, Budget-Backpacker (Hostels, Imbiss).
+- [x] R5-158 🟢 Presets: Romantik, Nachteule, Frühaufsteher, Fotografie, Budget-Backpacker (Hostels, Imbiss). [dc-task:3179297644] Status: PR. Fotografie gab es schon (📸 Fotospots); neu: die vier anderen. Hostels werden nur auf der Karte genannt (erst mit neu geholten Daten), nicht gewertet.
 - R5-159 🟢 Gewicht pro Person in der Gruppe (Geburtstagskind ×2), dazu Fairness-Streifen: „Platz 1 bleibt bis 80 %, dann wechselt er zu Y“.
 - R5-160 🟢 „Wer verliert am meisten“ beim Platz-1-Viertel und das Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.
 - R5-161 🟢 Punkt-Check: Klick auf einen beliebigen Kartenpunkt bewertet genau diese Stelle (Pseudo-Viertel). Daraus Kompromiss-Heatmap.
