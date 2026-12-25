@@ -151,6 +151,17 @@ test('R5-98: fehlender DOM-Preis → State-Preis als veraltet markiert', () => {
   assert.equal(l.totalPrice, 500); assert.equal(l.priceStale, true); assert.equal(l.isNew, true);
 });
 
+test('R5-92: Monatspreis wird erkannt und nicht als Nachtpreis gewertet', () => {
+  for (const x of ['1.500 € monatlich', '€1,500 per month', '1 500 € par mois', '1.500 € / Monat']) {
+    assert.equal(P.priceFields(x, P.priceOf(x), null).monthly, true, x);
+  }
+  for (const x of ['120 € pro Nacht', '900 € insgesamt · Monatsrabatt', '$900 total · monthly discount']) assert.equal(P.priceFields(x, P.priceOf(x), null).monthly, undefined, x);
+  assert.equal(P.searchParams('https://www.airbnb.de/s/x/homes?date_picker_type=monthly_stay').flexible, true);
+  const r = R.scoreListing({ id: 'm', totalPrice: 1500, currency: '€', isTotal: false, monthly: true, badges: [] }, { people: 2, nights: 30, budget: 800 });
+  assert.equal(r.parts.price, null); assert.equal(r.stay, null);
+  assert.ok(r.warn.some(w => /pro Monat: Preis nicht bewertet/.test(w)), r.warn.join('|'));
+});
+
 // ---- Ranking ----
 const L = (o = {}) => ({ id: 'a', rating: 4.8, reviewCount: 100, totalPrice: 600, currency: '€', isTotal: true, beds: 4, badges: [], ...o });
 

@@ -129,13 +129,13 @@
 
   // Preis pro Nacht der Unterkunft (aus Gesamtpreis oder Nachtpreis), null wenn nicht bestimmbar
   function perNight(l, nights) {
-    if (l.totalPrice == null) return null;
+    if (l.totalPrice == null || l.monthly) return null; // R5-92: ein Monatspreis ist kein Nachtpreis
     if (!l.isTotal) return l.totalPrice;
     return nights ? l.totalPrice / nights : null;
   }
   // Gesamtpreis für die Reise, null wenn nicht bestimmbar (Nachtpreis ohne Nächtezahl)
   function tripTotal(l, nights) {
-    if (l.totalPrice == null) return null;
+    if (l.totalPrice == null || l.monthly) return null;
     if (l.isTotal) return l.totalPrice;
     return nights ? l.totalPrice * nights : null;
   }
@@ -311,7 +311,7 @@
       if (f.exclude) return { ...l, priceImplausible: true, priceExcluded: true };
       const p = Number(f.price);
       if (!Number.isFinite(p) || p <= 0) return l;
-      const { nightPrice, allTotal, unitGuessed, priceStale, multiUnit, ...rest } = l;
+      const { nightPrice, allTotal, unitGuessed, priceStale, multiUnit, monthly, ...rest } = l;
       return { ...rest, totalPrice: p, isTotal: false, priceWord: true, priceFixed: true, priceImplausible: false, discounted: false };
     });
   }
@@ -322,7 +322,7 @@
   // Preise unter 20 % des Medians sind eher ein Lesefehler als ein Schnäppchen.
   function normalizePrices(listings, ctx) {
     const nights = ctx.nights;
-    const per = l => (l.totalPrice == null ? null : l.isTotal ? (nights ? l.totalPrice / nights : null) : l.totalPrice);
+    const per = l => (l.totalPrice == null || l.monthly ? null : l.isTotal ? (nights ? l.totalPrice / nights : null) : l.totalPrice);
     const byCur = {};
     for (const l of listings) {
       if (l.priceWord === false || l.priceExcluded) continue; // unsichere Einheit zählt nicht für den Median
@@ -373,7 +373,7 @@
       area: area ? area.total / 100 : null,
       rating: ratingScore(effectiveRating(l), l.reviewCount, ctx.ratingPrior ?? 4.6),
       // ohne Nächtezahl bei Nachtpreis: nur mit Budget pro Nacht vergleichbar (Direkt-Modus), sonst kein Preis-Teil
-      price: priceBlocked ? null : total != null ? priceScore(total, budget) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight) : null),
+      price: priceBlocked || l.monthly ? null : total != null ? priceScore(total, budget) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight) : null),
       wishes: wish.value,
       beds: solo ? null : bedScore(l, people, ctx.ownBed), // eine Person: keine Betten-Wertung
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),
@@ -425,7 +425,9 @@
       const M = v => money(v, l.currency), pp = people > 1 && total != null ? Math.round(total / people) : null;
       const unsure = l.multiUnit ? t('rank.price.unsure') : '';
       const nightLabel = total != null ? t('rank.price.nightTotal', { p: M(l.totalPrice), approx: estimate != null ? '≈ ' : '', t: M(Math.round(total)) }) : t('rank.price.night', { p: M(l.totalPrice) });
-      if (parts.price != null) {
+      if (l.monthly) {
+        warn.push(t('rank.price.month', { p: M(l.totalPrice) }));
+      } else if (parts.price != null) {
         const ok = parts.price >= 0.75;
         const label = l.isTotal ? t('rank.price.total', { p: M(l.totalPrice) }) : nightLabel;
         (ok ? why : warn).push(`${label}${pp ? t('rank.price.pp', { pp }) : ''}${ok ? '' : t('rank.price.over')}${unsure}`);
