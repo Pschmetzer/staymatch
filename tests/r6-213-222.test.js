@@ -85,7 +85,7 @@ test('R6-218: „Wohin?“ ist leer, zeigt die zuletzt gesuchte Stadt und markie
   const { $ } = await boot({ storage: { sm_form: { c: 'Lissabon' } } });
   assert.equal($('city').value, 'Lissabon');
   $('city').focus();
-  assert.deepEqual([$('city').selectionStart, $('city').selectionEnd], [0, 9]);
+  assert.equal($('city').selectionStart + '-' + $('city').selectionEnd, '0-9');
 });
 
 test('R6-219: ohne Eingabe kein Budget und kein Preisfilter', { skip }, async () => {
