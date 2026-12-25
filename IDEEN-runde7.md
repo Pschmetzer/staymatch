@@ -272,7 +272,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 198. **R7-198** 🟢 **Preislage und Geheimtipp nur per `title`** (`web/app.js:583`) Am Handy und für Tastatur nicht erreichbar. Kurzer Text oder aufklappbarer Hinweis. (S) [x] [dc-task:3761759597] Status: erledigt, bereits auf main (sichtbarer Text statt title, web/scoring.js).
 199. **R7-199** 🟢 **Platzwechsel ▲2 ohne Text** (`web/app.js:576`) Screenreader lesen „schwarzes Dreieck 2“. Unsichtbarer Text „2 Plätze besser als vorher“. (S) [x] [dc-task:3483742771] Status: erledigt, bereits auf main (unsichtbarer Text am Platzwechsel, web/scoring.js).
 200. **R7-200** 🟢 **Auswahl „Mehrere Orte gefunden“ ohne Ausweg** (`web/app.js:456`) Es gibt nur die Treffer, kein „Keiner davon, Suchbegriff ändern“. Knopf ergänzen, der das Stadtfeld fokussiert und markiert. (S) [x] [dc-task:0718998150] Status: erledigt, bereits auf main (Knopf „Keiner davon“, web/app.js).
-201. **R7-201** 🟢 **Escape schließt weder Aufschlüsselung noch Vergleich** (`web/app.js:629`) Tastaturnutzer müssen den Chip erneut finden. `keydown` Escape schließt offene `.breakdown` und gibt den Fokus an den Chip zurück. (S)
+201. **R7-201** 🟢 **Escape schließt weder Aufschlüsselung noch Vergleich** (`web/app.js:629`) Tastaturnutzer müssen den Chip erneut finden. `keydown` Escape schließt offene `.breakdown` und gibt den Fokus an den Chip zurück. (S) [x] [dc-task:0086294817] Status: erledigt, bereits auf main (Escape in Liste und Vergleich, web/app.js).
 
 ### E. Karte
 
