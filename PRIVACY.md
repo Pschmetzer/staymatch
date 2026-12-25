@@ -34,8 +34,8 @@ Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
 - Das Widget setzt keine Cookies, speichert nichts und lädt nichts von Dritten.
 
 ## Kontakt
-Fragen oder Löschwünsche: Issue im Repository https://github.com/Pschmetzer/staymatch/issues (bitte keine persönlichen Daten in öffentliche Issues schreiben).
+Datenschutzanfragen (Auskunft, Löschung) und alles mit persönlichen Daten: vertrauliche Meldung auf GitHub https://github.com/Pschmetzer/staymatch/security/advisories/new, im Titel „Datenschutzanfrage“ (GitHub-Konto nötig). Allgemeine Fragen ohne persönliche Daten: Issue im Repository https://github.com/Pschmetzer/staymatch/issues (Issues sind öffentlich).
 
-> **Hinweis:** Eine E-Mail-Adresse für Datenschutzfragen und die verantwortliche Stelle sind noch nicht angegeben und werden nicht erfunden. Bis dahin: Issue im Repository (ohne persönliche Daten) oder, für Sicherheitsfragen, die vertrauliche GitHub-Meldung (siehe SECURITY.md).
+> **Hinweis:** Eine E-Mail-Adresse für Datenschutzfragen und die verantwortliche Stelle sind noch nicht angegeben und werden nicht erfunden. Bis dahin gelten die beiden Wege oben.
 
 Hinweis: StayMatch ist ein unabhängiges Projekt und nicht mit Airbnb verbunden.
