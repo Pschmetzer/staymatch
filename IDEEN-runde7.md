@@ -552,7 +552,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 397. **R7-397** 🟢 **„Rechnung im Code ansehen“ für Laien** (`web/index.html:462`) Ergänzt R6-335: Code-Link schreckt ab. Daneben drei Zeilen Formel in Klartext (wie bei Gruppen `:482`). (S) [x] [dc-task:2804152618] Status: PR.
 398. **R7-398** 🟢 **Plugin-Bild zeigt nur Stimmung** (`web/index.html:400`) Direkt neben den Installationsschritten erwartet man das echte Panel. Bis echte Screenshots da sind (#33): Bild hier weglassen, Schritte bekommen mehr Raum. (S) [x] [dc-task:2970919596] Status: erledigt, bereits auf main (im Plugin-Abschnitt steht kein Bild mehr).
 399. **R7-399** 🟢 **„Für wen?“ ohne Familie** (`web/index.html:501-504`) Familie ist Viertel-Typ und Stadtseiten-Kategorie, fehlt aber unter den vier Szenarien. Workation oder Wochenende tauschen oder fünfte Karte. (S) [x] [dc-task:1662768983] Status: PR.
-400. **R7-400** 🟢 **Final-Abschnitt ohne Schnellsuche** (`web/index.html:563-576`) Wer bis unten liest, will oft sofort suchen. Kompakte Stadt-Eingabe oder Link „Nach oben zur Schnellsuche“. (S)
+400. **R7-400** 🟢 **Final-Abschnitt ohne Schnellsuche** (`web/index.html:563-576`) Wer bis unten liest, will oft sofort suchen. Kompakte Stadt-Eingabe oder Link „Nach oben zur Schnellsuche“. (S) [x] [dc-task:2057566656] Status: erledigt, bereits auf main (Link „Oder direkt auf Airbnb suchen ↑“ im Final-Abschnitt).
 
 ## Städtedaten, Tests, CI, Doku
 
