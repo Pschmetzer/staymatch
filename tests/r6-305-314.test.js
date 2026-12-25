@@ -36,6 +36,20 @@ test('R6-306: mit Familie in der Gruppe oder nur Babys kein Hinweis; in Gruppen 
   assert.equal(group.document.getElementById('kidsFamily').textContent, 'Ja, für Ada');
 });
 
+test('R6-306: eine „ruhige“ Person wird nicht umgestellt', { skip: !hasDom }, async () => {
+  require('../web/scoring.js');
+  const quiet = { name: 'Q', ...globalThis.StayMatch.typePerson('quiet') };
+  const w = bootApp({ storage: { sm_people: [quiet] } });
+  set(w, 'kids', '1');
+  assert.equal(w.document.getElementById('kidsHint').hidden, true);
+});
+
+test('Vorab-Stand: Favoriten, die darin fehlen, bleiben gespeichert', { skip: !hasDom }, async () => {
+  const w = bootApp({ storage: { sm_fav: { salzburg: ['Gibt es nicht@47.80000'] } } });
+  await search(w, 'Salzburg');
+  assert.ok(Object.values(JSON.parse(w.localStorage.getItem('sm_fav'))).flat().includes('Gibt es nicht@47.80000'));
+});
+
 // Minimales Leaflet: zählt nur, wie oft Schichtgruppen gebaut werden
 function fakeLeaflet(w, mobile = false) {
   const calls = { groups: 0 };
@@ -110,6 +124,7 @@ test('R6-311: eine Kategorie ohne Eintrag bekommt den Namen aus core.js', () => 
   const C = require('../web/core.js');
   C.CATEGORIES.neu = { label: 'Neuland', tags: [] };
   try {
+    delete require.cache[require.resolve('../web/scoring.js')]; // frisch laden, frühere Tests haben es schon geladen
     require('../web/scoring.js');
     const SM = globalThis.StayMatch;
     assert.deepEqual([SM.LABELS.neu[0], SM.LABELS.neu[1]], ['📍', 'Neuland']);
@@ -137,6 +152,9 @@ test('R6-313: Stärken kommen aus den größten positiven Beiträgen und sind wi
   assert.deepEqual(SM.strengths(a, ppl, { party: 11, food: 30, sights: 5 }), ['party', 'transit', 'sights'], 'Essen liegt unter dem Stadtschnitt');
   assert.deepEqual(SM.strengths({ ...a, nearest: { transit: 900 } }, ppl, { party: 11, food: 30, sights: 5 }), ['party', 'sights'], 'weite Bahn ist keine Stärke');
   assert.deepEqual(SM.strengths(a, [{ name: 'B', w: { party: -1 } }], {}), [], 'nur Abneigungen: nichts');
+  const stats = SM.cityStats([{ counts: { party: 22 } }, { counts: { party: 25 } }]); // Schnitt 23,5, angezeigt 24
+  assert.equal(stats.party, 24);
+  assert.deepEqual(SM.strengths({ ...a, counts: { ...zero(), party: 24 } }, [{ name: 'C', w: { party: 1 } }], stats), ['party']);
 });
 
 test('R6-313: die Karten nennen die Stärken (deutsch und ohne Platzhalter)', { skip: !hasDom }, async () => {

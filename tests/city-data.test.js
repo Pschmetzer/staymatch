@@ -115,6 +115,11 @@ test('Format 2: Spalten, Codes und Koordinaten-Differenzen ergeben dieselben Zei
   assert.throws(() => C.fileTags({ ...file, cols: { ...file.cols, name: [0] } }), /Spalte unvollständig/);
 });
 
+test('Format 2: unbekannter Code ist ein Fehler, kein leeres Feld', () => {
+  const d = { fields: ['shop'], dict: { shop: ['bakery'] }, cols: { shop: [2] } };
+  assert.throws(() => require('../web/core.js').fileTags(d), /Unbekannter Code/);
+});
+
 test('centreFor: beidseitig beschnittene Achse → Mitte der bbox, sonst Nominatim', async () => {
   const D = await import('../scripts/city-data.mjs');
   const h = C.BBOX_HALF, lat = 47.5, hl = h / Math.cos(lat * Math.PI / 180);

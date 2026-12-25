@@ -170,7 +170,12 @@
     const col = d.cols[f], words = d.dict[f];
     if (!col || col.length !== n) throw new Error('Spalte unvollständig: ' + f);
     if (f === 'lat' || f === 'lon') for (let r = 0, sum = 0; r < n; r++) emit(r, (sum += col[r]) / COORD_SCALE);
-    else for (let r = 0; r < n; r++) { const x = col[r]; if (x !== 0) emit(r, words ? words[x - 1] : x); }
+    else for (let r = 0; r < n; r++) {
+      const x = col[r];
+      if (x === 0) continue;
+      if (words && words[x - 1] === undefined) throw new Error('Unbekannter Code in Spalte ' + f);
+      emit(r, words ? words[x - 1] : x);
+    }
   }
   const rowCount = d => (d.cols ? d.cols[d.fields[0]].length : d.rows.length);
   // Datei → Zeilen als Arrays in fields-Reihenfolge (Skripte)

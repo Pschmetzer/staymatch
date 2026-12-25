@@ -209,8 +209,9 @@
     const keys = Object.keys(CATEGORIES), out = Object.fromEntries(keys.map(k => [k, 0]));
     if (!areas.length) return out;
     for (const a of areas) for (const k of keys) out[k] += a.counts[k] || 0;
-    for (const k of keys) out[k] = Math.round(out[k] / areas.length);
-    return out;
+    const exact = {};
+    for (const k of keys) { exact[k] = out[k] / areas.length; out[k] = Math.round(exact[k]); }
+    return Object.defineProperty(out, 'exact', { value: exact }); // ungerundet für Vergleiche (Stärken), gerundet zum Anzeigen
   }
 
   // Woran liegt es, dass eine Person unzufrieden ist? Größte Lücke bei Wichtigem oder größter Störfaktor.
@@ -652,7 +653,7 @@
   function strengths(a, ppl, stats, max = 3) {
     const sum = new Map();
     for (const p of ppl) for (const x of breakdown(a.norm, p.w || weightsOf(p))) if (x.pts > 0 && x.key !== 'anchor') sum.set(x.key, (sum.get(x.key) || 0) + x.pts * (p.times || 1));
-    const good = k => k === 'transit' && a.nearest && a.nearest.transit != null ? a.nearest.transit <= 400 : a.counts[k] > 0 && a.counts[k] >= ((stats && stats[k]) || 0);
+    const good = k => k === 'transit' && a.nearest && a.nearest.transit != null ? a.nearest.transit <= 400 : a.counts[k] > 0 && a.counts[k] >= (((stats && (stats.exact || stats)) || {})[k] || 0);
     return [...sum].sort((x, y) => y[1] - x[1]).map(([k]) => k).filter(good).slice(0, max);
   }
 

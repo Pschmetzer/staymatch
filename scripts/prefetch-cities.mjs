@@ -95,7 +95,8 @@ function logStats(stats) {
 async function writeNotice(files) {
   const rows = [];
   for (const f of files.sort()) {
-    const d = expand(await readJson(new URL(f, OUT), null));
+    let d = null;
+    try { d = expand(await readJson(new URL(f, OUT), null)); } catch (e) { console.warn(f, 'unlesbar:', e.message); }
     if (d && d.rows) rows.push(`| ${d.city} | \`${f}\` | ${new Date(d.t).toISOString().slice(0, 10)} | ${d.rows.length} |`);
   }
   const table = ['| Stadt | Datei | Abruf | Zeilen |', '| --- | --- | --- | --- |', ...rows].join('\n');
@@ -125,9 +126,10 @@ if (RESUME && state.done.length) console.log(`--resume: übersprungen (schon geh
 for (const key of todo) {
   const aliases = wanted[key];
   const file = new URL(`${key}.json`, OUT);
-  const old = expand(await readJson(file, null));
+  let old = null; // bleibt null, wenn die alte Datei unlesbar ist (dann kein Rückfall, andere Städte laufen weiter)
   try {
     console.log('→', key);
+    old = expand(await readJson(file, null));
     let built;
     if (REPROCESS) {
       if (!old) throw new Error('keine Datei zum Neuaufbereiten');
