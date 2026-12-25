@@ -17,6 +17,7 @@ const EXCEPT = [
   { datei: 'hints.js', text: 'leckeres', grund: 'Erkennungsmuster (String.raw) für Frühstücks-Lob in Bewertungen, kein Oberflächentext' },
   { datei: 'hints.js', text: 'probleme?', grund: 'Erkennungsmuster für Verneinung nach dem Stichwort, kein Oberflächentext' },
   { datei: 'hints.js', text: '(?:war|ist|waren|sind|', grund: 'Erkennungsmuster für Verneinung nach dem Stichwort, kein Oberflächentext' },
+  { datei: 'hints.js', text: 'nicht (?:so', grund: 'Erkennungsmuster (String.raw) für Entwarnungen in Bewertungstexten, kein Oberflächentext' },
 ];
 // Generierte oder gemeinsame Dateien: core.js kommt aus shared/core.js (Website und Plugin), i18n.js ist der Motor, strings.js das Wörterbuch.
 const SKIP = new Set(['i18n.js', 'strings.js', 'core.js']);

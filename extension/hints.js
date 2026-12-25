@@ -149,6 +149,61 @@
       String.raw`heel rustig|zeer rustig|erg rustig|super rustig|rustige (?:buurt|straat|locatie|omgeving|ligging)|geluidsdicht`,
       String.raw`bardzo cich[oay]|cicha okolica|cich[ae]\s+(?:okolica|ulica|dzielnica|lokalizacja)|wyciszon\p{L}*|bardzo spokojn\p{L}*|cisza`,
     ],
+    'anders als im Inserat': [
+      String.raw`pas comme (?:sur|dans) les photos|différente? des photos|photos? trompeuses?`,
+      String.raw`(?:diferente|distint[oa]) (?:a|de) las fotos|no (?:es|era) como en las fotos|fotos engañosas`,
+      String.raw`divers[oa] dalle foto|non (?:è|era) come (?:nelle|in) foto|foto ingannevoli`,
+    ],
+    'neighbours': [
+      String.raw`voisins (?:se sont plaints|se plaignent)|plaintes? des voisins`,
+      String.raw`(?:los )?vecinos (?:se quejaron|se han quejado)|quejas de (?:los )?vecinos`,
+      String.raw`(?:i )?vicini si sono lamentati|lamentele dei vicini`,
+    ],
+    'sichere Gegend': [
+      String.raw`quartier (?:très |bien )?(?:sûr|sécurisé)`,
+      String.raw`(?:barrio|zona) (?:muy |bastante )?segur[oa]`,
+      String.raw`(?:quartiere|zona) (?:molto |abbastanza )?sicur[oa]`,
+    ],
+    'unsicher': [
+      String.raw`quartier (?:peu sûr|mal famé|dangereux|qui craint)`,
+      String.raw`(?:barrio|zona) (?:poco segur[oa]|insegur[oa]|peligros[oa])`,
+      String.raw`(?:quartiere|zona) (?:poco sicur[oa]|pericolos[oa]|malfamat[oa])`,
+    ],
+    'hostfixes': [
+      String.raw`(?:a )?(?:réglé|réparé|résolu) (?:très )?(?:vite|rapidement|immédiatement|tout de suite)|a réagi (?:tout de suite|immédiatement|très vite)`,
+      String.raw`(?:solucionó|arregló|resolvió) (?:enseguida|rápidamente|de inmediato)|respondió (?:enseguida|de inmediato)`,
+      String.raw`ha risolto (?:subito|rapidamente|immediatamente)|ha risposto (?:subito|immediatamente)`,
+    ],
+    'earplugs': [
+      String.raw`boules quies|bouchons d'oreilles? (?:indispensables?|nécessaires?|recommandés?|conseillés?)`,
+      String.raw`(?:trae|lleva|llevad|traed) tapones|tapones (?:para los oídos )?(?:necesarios|imprescindibles|recomendables)`,
+      String.raw`(?:portate|portatevi|servono) (?:i )?tappi|tappi (?:per le orecchie )?(?:necessari|indispensabili|consigliati)`,
+    ],
+    'Klimaanlage laut': [
+      String.raw`(?:clim|climatisation|climatiseur) (?:est |était )?(?:très |un peu )?bruyante?`,
+      String.raw`aire acondicionado (?:es |era )?(?:muy |un poco )?ruidoso`,
+      String.raw`(?:condizionatore|aria condizionata) (?:è |era )?(?:molto |un po' )?rumoros[oa]`,
+    ],
+    'hell': [
+      String.raw`(?<!pas )très lumineu(?:x|se)|beaucoup de lumière`,
+      String.raw`(?<!no )muy luminos[oa]|mucha luz`,
+      String.raw`(?<!non )molto luminos[oa]|molta luce|tanta luce`,
+    ],
+    'dunkel': [
+      String.raw`(?:appartement|chambre|logement) (?:est |était )?(?:très |assez |un peu )?sombre|peu de lumière`,
+      String.raw`(?:apartamento|piso|habitación) (?:es |era )?(?:muy |bastante |un poco )?oscur[oa]|poca luz`,
+      String.raw`(?:appartamento|camera|stanza) (?:è |era )?(?:molto |abbastanza |un po' )?(?:buio|buia|scur[oa])|poca luce`,
+    ],
+    'wheelchair': [
+      String.raw`avec (?:mon|notre) (?:fauteuil roulant|déambulateur)`,
+      String.raw`con (?:mi|nuestr[oa]) (?:silla de ruedas|andador)`,
+      String.raw`con la (?:mia|nostra) (?:sedia a rotelle|carrozzina)|con il (?:mio|nostro) deambulatore`,
+    ],
+    'dog': [
+      String.raw`avec (?:mon|notre) chien|chiens? bienvenus?`,
+      String.raw`con (?:mi|nuestr[oa]) perr[oa]`,
+      String.raw`con il (?:mio|nostro) cane|con la (?:mia|nostra) cagnolina`,
+    ],
   };
   // R6-113/114: weitere Alternativen (eigene Tabelle). Niederländisch für die Labels, die es noch nicht hatten.
   const MORE = {
@@ -279,6 +334,18 @@
   const NO_DOUBT = new RegExp(U(/\b(sans (aucun )?doute|sin (ninguna )?duda|senza dubbio|zonder twijfel|bez wątpienia|ohne frage|without a doubt)\b/).source, 'giu');
   const CLAUSE = U(/[,;:–—]|\b(aber|und|sondern|but|and|et|mais|pero|y|maar|ma|e|ale|oraz)\b/g);
   const CLAUSE_G = new RegExp(CLAUSE.source, 'giu');
+  // R5-125: Entwarnung NACH dem Treffer („laut, aber nicht schlimm“) → keine Warnung. Nur mit Komma/„aber“ angeschlossen und mit
+  // fester Füllwort-Liste, damit „laut, aber das WLAN war kein Problem“ den Lärm nicht mit entschuldigt.
+  const BUT = 'aber|doch|jedoch|allerdings|but|though|however|mais|pero|ma|però';
+  const FILL = BUT + "|das|es|dies|war|ist|hat|uns|mich|halb|wirklich|it|that|this|was|is|did|really|ce|c'est|c'était|n'est|ça|ne|nous|a|eso|era|fue|nos|me|è|ci|mi|ha";
+  const CALM = [
+    String.raw`nicht (?:so |wirklich |allzu |weiter )?(?:schlimm|störend|gestört|dramatisch|tragisch)|kein (?:großes )?problem|störte (?:(?:uns|mich) )?(?:aber )?nicht`,
+    String.raw`not (?:too |that |so |very )?bad|not (?:a |an )?(?:big )?(?:problem|issue|deal)|no (?:big )?(?:problem|issue)|(?:didn't|did not|not) (?:bother|disturb)(?:ed)? (?:us|me)|didn't mind`,
+    String.raw`pas (?:trop |très |vraiment )?(?:grave|gênant|dérangeant|dérangés?|gênés?)|pas (?:un )?(?:gros )?(?:problème|souci)|rien de grave`,
+    String.raw`no (?:(?:es|era|fue) )?(?:(?:muy |tan )?(?:grave|molesto)|(?:un )?problema)|no (?:nos|me) (?:molestó|molestaba)|nada grave`,
+    String.raw`non (?:(?:è|era) )?(?:(?:troppo |così )?(?:grave|fastidioso)|(?:un )?problema)|non (?:ci|mi) ha (?:dato fastidio|disturbato)|niente di grave`,
+  ].join('|');
+  const CALMED = U(new RegExp(String.raw`^(?:\s+[^\s,;.!?]+){0,2}?(?:\s*[,;–—]\s*(?:(?:${BUT})\s+)?|\s+(?:${BUT})\s+)(?:(?:${FILL})\s+){0,4}(?:${CALM})\b`));
   // R7: „nicht nur sauber, sondern …“ ist keine Verneinung
   const NOT_ONLY = U(/\b(nicht nur|not only|not just|non solo|pas seulement|no solo)\b/g);
   const NOT_ONLY_G = new RegExp(NOT_ONLY.source, 'giu'); // R8: einmal bauen, nicht je Satz
@@ -304,6 +371,7 @@
         // R7: Verneinung auch im Treffer selbst („Gastgeber war nicht freundlich“, „WLAN war nicht schlecht“)
         const negated = flip && (NEG.test(before) || NEG.test(m[0]) || NOT_AFTER.test(after));
         const isPos = negated ? !pos : pos;
+        if (!isPos && CALMED.test(s.slice(m.index + m[0].length))) continue;
         const key = (isPos ? '+' : '-') + (negated ? 'n' : 'p') + label;
         const e = counts.get(key) || { pos: isPos, id: label, negated: !!negated, n: 0 };
         e.n++; counts.set(key, e);

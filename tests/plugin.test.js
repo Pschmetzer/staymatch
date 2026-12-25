@@ -84,12 +84,14 @@ test('Preis pro Nacht ohne bekannte Nächte wird nicht mit dem Gesamtbudget verg
   assert.equal(r.stay, null);
 });
 
-test('Warnstichworte aus früheren Besuchen senken die Wertung und erscheinen als Warnung', () => {
+test('R5-109: Warnstichworte aus früheren Besuchen ändern die Wertung nicht, sind aber gekennzeichnet', () => {
   const l = { ...base, totalPrice: 800, isTotal: true };
   const plain = R.scoreListing(l, { people: 4, nights: 4, budget: 2400 });
   const known = new Map([['1', { hints: ['👍 sauber', '⚠️ Treppen', '⚠️ laut (2×)'] }]]);
   const warned = R.scoreListing(l, { people: 4, nights: 4, budget: 2400, known });
-  assert.equal(warned.score, plain.score - 7); // R7: gestaffelt: Treppen 1× = 3, laut 2× = 4
+  assert.equal(warned.score, plain.score);
+  assert.deepEqual(warned.visitWarnings, ['Treppen', 'laut (2×)']);
+  assert.deepEqual(plain.visitWarnings, []);
   assert.ok(warned.warn.some(w => w.includes('Treppen')));
   assert.ok(warned.warn.some(w => w.includes('laut')));
   assert.equal(R.scoreListing(l, { people: 4, nights: 4, budget: 2400, known: new Map([['1', { hints: ['👍 sauber'] }]]) }).score, plain.score);
