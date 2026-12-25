@@ -624,7 +624,7 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 ### CI (ci.yml)
 
 448. **R7-448** 🔴 **`main` ohne Schutz, rote PRs wurden gemergt** (`gh api .../branches/main/protection` → 404, 0 Rulesets) #44 ging mit roter CI rein. Ruleset: PR Pflicht, Status `check (22)`, `check (24)` Pflicht, kein Force-Push. (S)
-449. **R7-449** 🟠 **Actions nur per Tag gepinnt** (`.github/workflows/ci.yml:22-23`, `:56-57`, `release.yml:16-17`, `:57`) `@v7`/`@v4` sind verschiebbar; der Release-Job hat Schreibrechte. Auf Commit-SHA mit Versionskommentar pinnen, Dependabot aktualisiert beides. (S)
+449. [x] [dc-task:1007275680] **R7-449** 🟠 **Actions nur per Tag gepinnt** (`.github/workflows/ci.yml:22-23`, `:56-57`, `release.yml:16-17`, `:57`) `@v7`/`@v4` sind verschiebbar; der Release-Job hat Schreibrechte. Auf Commit-SHA mit Versionskommentar pinnen, Dependabot aktualisiert beides. (S) *(schon auf main: alle `uses:` mit SHA und Versionskommentar)*
 450. **R7-450** 🟠 **`npm ci` führt Install-Skripte aus** (`.github/workflows/ci.yml:40`, `release.yml:42`) jsdom und Abhängigkeiten dürfen `postinstall` laufen lassen, im Release mit Schreib-Token. `--ignore-scripts` ergänzen. (S)
 451. **R7-451** 🟠 **Kein Dependency-Review für PRs** (`.github/workflows/ci.yml:4`) Dependabot-PRs für `tests/package-lock.json` werden ohne Prüfung auf bekannte Lücken oder Lizenzen gemergt. `actions/dependency-review-action` im PR-Lauf. (S)
 452. **R7-452** 🟠 **Wöchentlicher Lauf prüft nur Links** (`.github/workflows/ci.yml:15`, `:52`) Zeitabhängige Fehler (security.txt `Expires`, Datenalter, ablaufende Fremdlinks) fallen ohne Push nicht auf. Im Schedule auch Tests und `check:data` laufen lassen. (S)
