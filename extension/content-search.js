@@ -113,6 +113,12 @@
     if (sig === lastSig) { if (lastView) applyBadges(); return; } // Panel nicht neu bauen, aber Plaketten nach Airbnb-Neuaufbau wieder setzen
     lastSig = sig;
     const run = ++runNo;
+    // R6-160: scheitert der Lauf, Signatur freigeben, sonst würde diese Seite nie neu bewertet
+    try { await evaluate(current, run); }
+    catch (e) { if (run === runNo) lastSig = ''; throw e; }
+  }
+
+  async function evaluate(current, run) {
     document.getElementById('sm-error')?.remove();
 
     const sp = P.searchParams(location.href);

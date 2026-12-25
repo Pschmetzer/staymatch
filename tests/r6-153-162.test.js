@@ -89,3 +89,15 @@ test('R6-159: nach dem Verlassen der Suche baut ein hängender Lauf kein Panel m
   await sleep(30);
   assert.equal(doc.getElementById('sm-search'), null);
 });
+
+test('R6-160: scheitert ein Speicherzugriff, wird dieselbe Seite beim nächsten Lauf bewertet', { skip }, async () => {
+  const chrome = gatedChrome();
+  const first = chrome.hold();
+  const { doc, api } = makePage({ body: searchBody(), chrome });
+  await sleep(30);
+  first.fail(new Error('Speicher weg'));
+  await sleep(30);
+  assert.equal(shadow(doc, 'sm-search'), null);
+  await api.handleSearch();
+  assert.match(panelText(doc), /Titel 111/);
+});
