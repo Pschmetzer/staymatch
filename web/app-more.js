@@ -235,5 +235,12 @@
     heatSoon();
     ex.hidden = false; compact(v);
   }
+  // R6-325: kommt das Netz nach „Du bist offline“ zurück, die Suche anbieten (nicht ungefragt Daten an OpenStreetMap senden)
+  addEventListener('online', () => {
+    const offline = t('Fehler: {msg}', { msg: t('Du bist offline. Internet prüfen und nochmal versuchen.') });
+    if ($('retry').hidden || $('status').textContent !== offline) return;
+    $('status').textContent = t('Du bist wieder online. Mit „Nochmal versuchen“ startest du die Suche.');
+  });
+
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();
