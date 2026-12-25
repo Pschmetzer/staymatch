@@ -45,7 +45,7 @@ test('Interessen als Text → eigene Gewichte; „keine“ zählt negativ, das J
   assert.equal(r.w.party, 1); assert.equal(r.w.shop, 1); assert.equal(r.w.food, 0.3);
   const n = SM.interestsToWeights('keine Bars, viele Parks und Museen');
   assert.equal(n.w.party, -0.6); assert.equal(n.w.chill, 1); assert.equal(n.w.sights, 1);
-  assert.ok(n.hits.includes('kein Party'));
+  assert.ok(n.hits.includes('ohne Barszene'));
   assert.equal(SM.interestsToWeights('xyz'), null);
   assert.ok(SM.cleanPerson({ name: 'A', custom: n.w }).custom, 'Gewichte passen durch cleanPerson');
 });
@@ -80,7 +80,7 @@ test('Abstand zu Platz 1, schwächste Viertel, Ausreißer und einfache Sprache (
 test('Gruppe: wo ihr auseinanderliegt, robuste Empfehlung', () => {
   const ppl = withW([{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }]);
   const c = SM.groupConflicts(ppl);
-  assert.ok(c.some(x => x.text === 'Lena will Party, Tom stört es.'));
+  assert.ok(c.some(x => x.text === 'Lena will Barszene, Tom stört es.'));
   assert.deepEqual(SM.groupConflicts(withW([{ name: 'X', type: 'party' }])), []);
   const { areas } = load('wien'); const s = rank(areas, ppl);
   const r = SM.robustness(s, ppl, 0.6);
@@ -191,7 +191,7 @@ test('Viertel-Finder: Zusatzpanel, Kartenzeilen und Werkzeuge nach der Suche (Ba
   await until(() => $('extra').querySelector('.card'));
   const txt = $('extra').textContent;
   assert.match(txt, /Tageslicht am Anreisetag/);
-  assert.match(txt, /Lena will Party, Tom stört es\./);
+  assert.match(txt, /Lena will Barszene, Tom stört es\./);
   assert.match(txt, /Empfehlung|Knappe Empfehlung/);
   assert.match(txt, /Diese Viertel passen nicht/);
   assert.match(txt, /Begriffe kurz erklärt/);
@@ -216,7 +216,7 @@ test('Viertel-Finder: Wünsche als Satz und Interessen als Text übernehmen', do
   $('intText').value = 'keine Bars, Parks und Museen'; $('intGo').click();
   const p = JSON.parse(w.localStorage.getItem('sm_people'))[0];
   assert.equal(p.custom.party, -0.6); assert.equal(p.custom.chill, 1);
-  assert.match($('intMsg').textContent, /kein Party/);
+  assert.match($('intMsg').textContent, /ohne Barszene/);
   assert.equal(w.errors.length, 0, String(w.errors));
 });
 

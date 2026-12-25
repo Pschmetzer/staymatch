@@ -94,7 +94,7 @@ test('R6-230: über 1 km nennt die Karte zusätzlich die Radzeit', () => {
 });
 
 test('R6-231: Ergebniskarten ab der 9. werden erst bei Bedarf gerendert', () => {
-  for (const f of ['app.html', 'en/app.html']) assert.match(web(f), /\.result:nth-child\(n\+9\) \{ content-visibility:auto; contain-intrinsic-size:auto 560px; \}/);
+  for (const f of ['app.html', 'en/app.html']) assert.match(web(f), /#results > li:nth-child\(n\+9\) > \.result \{ content-visibility:auto; contain-intrinsic-size:auto 560px; \}/);
 });
 
 test('R6-232: Städtekacheln bieten eine 340-px-Variante an, die Dateien gibt es', () => {

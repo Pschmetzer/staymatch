@@ -85,7 +85,7 @@
         <label><span>Check-in</span><input name="checkin" type="date" id="qci"></label>
         <label><span>Check-out</span><input name="checkout" type="date" id="qco"></label>
         <label><span>Adults</span><input name="adults" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="2"></label>
-        <details class="qmore"><summary>Children and budget (optional)</summary><div><label><span>Children</span><input name="children" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0"></label><label><span>Max. € per night</span><input name="price_max" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="e.g. 140"></label></div><input type="hidden" name="currency" value="EUR"></details>
+        <details class="qmore"><summary>Children, budget, Airbnb site (optional)</summary><div><label><span>Children</span><input name="children" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0"></label><label><span>Max. € per night</span><input name="price_max" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="e.g. 140"></label><label><span>Airbnb site</span><select id="qdom"><option>airbnb.com</option><option>airbnb.co.uk</option><option>airbnb.de</option><option>airbnb.at</option><option>airbnb.ch</option></select></label></div><input type="hidden" name="currency" value="EUR"></details>
         <button class="btn primary" type="submit" aria-describedby="qnights">Search Airbnb <span aria-hidden="true">↗</span></button>
         <datalist id="cities"><option value="Amsterdam"><option value="Barcelona"><option value="Berlin"><option value="Budapest"><option value="Lisbon"><option value="Madrid"><option value="Paris"><option value="Prague"><option value="Rome"><option value="Vienna"></datalist>
       </form>
@@ -288,23 +288,23 @@
     <h2>The best neighborhoods in eighteen cities.</h2>
     <p class="intro">Scored with real places from OpenStreetMap: where to go out, relax, eat or see the sights.</p>
     <div class="cities">
-      <a class="city" href="/en/cities/amsterdam"><img src="media/staedte/amsterdam.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Amsterdam</span></a>
+      <a class="city" href="/en/cities/amsterdam"><img src="media/staedte/amsterdam.webp" width="680" height="512" alt="Amsterdam, city mood (AI image)" title="Amsterdam, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Amsterdam</span></a>
       <a class="city" href="/en/cities/antwerp"><span>Antwerp</span></a>
-      <a class="city" href="/en/cities/barcelona"><img src="media/staedte/barcelona.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Barcelona</span></a>
-      <a class="city" href="/en/cities/berlin"><img src="media/staedte/berlin.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Berlin</span></a>
+      <a class="city" href="/en/cities/barcelona"><img src="media/staedte/barcelona.webp" width="680" height="512" alt="Barcelona, city mood (AI image)" title="Barcelona, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Barcelona</span></a>
+      <a class="city" href="/en/cities/berlin"><img src="media/staedte/berlin.webp" width="680" height="512" alt="Berlin, city mood (AI image)" title="Berlin, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Berlin</span></a>
       <a class="city" href="/en/cities/bologna"><span>Bologna</span></a>
       <a class="city" href="/en/cities/brussels"><span>Brussels</span></a>
-      <a class="city" href="/en/cities/budapest"><img src="media/staedte/budapest.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Budapest</span></a>
-      <a class="city" href="/en/cities/lisbon"><img src="media/staedte/lissabon.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Lisbon</span></a>
-      <a class="city" href="/en/cities/madrid"><img src="media/staedte/madrid.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Madrid</span></a>
+      <a class="city" href="/en/cities/budapest"><img src="media/staedte/budapest.webp" width="680" height="512" alt="Budapest, city mood (AI image)" title="Budapest, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Budapest</span></a>
+      <a class="city" href="/en/cities/lisbon"><img src="media/staedte/lissabon.webp" width="680" height="512" alt="Lisbon, city mood (AI image)" title="Lisbon, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Lisbon</span></a>
+      <a class="city" href="/en/cities/madrid"><img src="media/staedte/madrid.webp" width="680" height="512" alt="Madrid, city mood (AI image)" title="Madrid, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Madrid</span></a>
       <a class="city" href="/en/cities/malaga"><span>Málaga</span></a>
       <a class="city" href="/en/cities/palma"><span>Palma</span></a>
-      <a class="city" href="/en/cities/paris"><img src="media/staedte/paris.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Paris</span></a>
-      <a class="city" href="/en/cities/prague"><img src="media/staedte/prag.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Prague</span></a>
-      <a class="city" href="/en/cities/rome"><img src="media/staedte/rom.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Rome</span></a>
+      <a class="city" href="/en/cities/paris"><img src="media/staedte/paris.webp" width="680" height="512" alt="Paris, city mood (AI image)" title="Paris, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Paris</span></a>
+      <a class="city" href="/en/cities/prague"><img src="media/staedte/prag.webp" width="680" height="512" alt="Prague, city mood (AI image)" title="Prague, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Prague</span></a>
+      <a class="city" href="/en/cities/rome"><img src="media/staedte/rom.webp" width="680" height="512" alt="Rome, city mood (AI image)" title="Rome, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Rome</span></a>
       <a class="city" href="/en/cities/salzburg"><span>Salzburg</span></a>
       <a class="city" href="/en/cities/warsaw"><span>Warsaw</span></a>
-      <a class="city" href="/en/cities/vienna"><img src="media/staedte/wien.webp" width="680" height="512" alt="" loading="lazy" decoding="async"><span>Vienna</span></a>
+      <a class="city" href="/en/cities/vienna"><img src="media/staedte/wien.webp" width="680" height="512" alt="Vienna, city mood (AI image)" title="Vienna, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Vienna</span></a>
       <a class="city" href="/en/cities/zurich"><span>Zurich</span></a>
     </div>
   </div>
@@ -397,12 +397,12 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 StayMatch · Open source (MIT) · <a href="/datenschutz" hreflang="de">Privacy policy (German)</a> · <a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Pschmetzer/staymatch/blob/main/LICENSE" target="_blank" rel="noopener">Licenses</a> · Images AI-generated (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">notice</a>)</span>
+    <span>© 2026 StayMatch · Open source (MIT) · <a href="/en/privacy">Privacy policy</a> · <a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Pschmetzer/staymatch/blob/main/LICENSE" target="_blank" rel="noopener">Licenses</a> · Images AI-generated (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">notice</a>)</span>
     <span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Not affiliated with Airbnb. Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC.</span>
   </div>
 </footer>
 
-<script src="home-en.js"></script>
+<script src="home-page.js"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"StayMatch","url":"https://staymatch.pro/en","description":"Helps you find the right Airbnb faster: scores every listing on the search page by budget, stars and your must-haves and shows the top 3. Optional neighborhood finder, also for groups.","applicationCategory":"TravelApplication","operatingSystem":"Windows, macOS, Linux, ChromeOS","inLanguage":"de","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/Pschmetzer/staymatch"],"downloadUrl":"https://staymatch.pro/staymatch-plugin.zip","softwareVersion":"0.5.0","browserRequirements":"Chrome, Edge, Brave or another Chromium browser on a computer","author":{"@id":"https://staymatch.pro/#org"},"publisher":{"@id":"https://staymatch.pro/#org"},"image":"https://staymatch.pro/og.jpg","featureList":["Scores every listing on the Airbnb search page","Shows the top 3 across all pages of a search you open, with reasons","Considers budget per night, stars and must-haves like entire place or Superhost","Optional neighborhood finder with OpenStreetMap data, also for groups","No account, no tracking, open source under the MIT license"]}
 </script>
