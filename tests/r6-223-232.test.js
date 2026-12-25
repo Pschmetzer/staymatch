@@ -85,3 +85,10 @@ test('R6-229: Privat- und Schulgärten zählen nicht als Chillen', () => {
   assert.deepEqual(SM.categoriesOf({ leisure: 'garden', 'garden:type': 'residential' }), []);
   assert.deepEqual(SM.categoriesOf({ leisure: 'garden', tourism: 'attraction', name: 'Privatgarten' }), ['sights']);
 });
+
+test('R6-230: über 1 km nennt die Karte zusätzlich die Radzeit', () => {
+  const js = web('app-extra.js');
+  const bike = new Function('return ' + /const bike = (m => [^,]+), tb/.exec(js)[1])();
+  assert.equal(bike(1000), 0); assert.equal(bike(3000), 16); assert.equal(bike(null), 0);
+  assert.match(js, /const ride = cb \? ' · 🚲 ' \+ t\('Zentrum mit dem Rad ≈ \{m\} Min\.'/);
+});
