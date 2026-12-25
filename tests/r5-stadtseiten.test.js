@@ -12,17 +12,23 @@ test('Stadtseiten sind aktuell (node scripts/build-city-pages.mjs --check)', () 
   execFileSync(process.execPath, [gen, '--check'], { stdio: 'pipe' });
 });
 
-test('Stadtseite: Titel, canonical, ODbL-Hinweis, keine Fremdhosts außer OSM-Lizenzlinks', () => {
-  const dir = path.join(root, 'web', 'staedte');
-  const pages = fs.readdirSync(dir).filter(f => f.endsWith('.html'));
-  assert.ok(pages.length >= 9);
+test('Stadtseite: Titel, canonical, ODbL-Hinweis, keine Fremdhosts außer OSM-Lizenzlinks', async () => {
+  const { rankCity } = await import('../scripts/build-city-pages.mjs');
+  const dir = path.join(root, 'web', 'staedte'), dataDir = path.join(root, 'web', 'data');
+  const pages = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort();
+  // Sollbestand aus den Datendateien: eine verlorene oder verwaiste Stadtseite fällt auf (R6-488)
+  const data = fs.readdirSync(dataDir).filter(f => f.endsWith('.json') && f !== 'index.json').sort();
+  assert.deepEqual(pages, data.map(f => f.replace('.json', '.html')), 'je web/data/*.json genau eine Stadtseite');
+  assert.equal(fs.readdirSync(path.join(root, 'web', 'en', 'cities')).filter(f => f.endsWith('.html')).length, data.length, 'je Stadt eine englische Seite');
   for (const f of pages) {
     const h = fs.readFileSync(path.join(dir, f), 'utf8');
     assert.match(h, /<title>Wo übernachten in .+\? Beste Viertel.+<\/title>/);
     assert.ok(h.includes(`rel="canonical" href="https://staymatch.pro/staedte/${f.replace('.html', '')}"`), f);
     assert.ok(h.includes('OpenStreetMap') && h.includes('ODbL'), f + ' ohne Quellenangabe');
     const n = (h.match(/<li><b>/g) || []).length; // kleine Städte (Salzburg) haben zu wenig Viertel mit Mindestabstand für volle 5
-    assert.ok(n >= 20 && n <= 25, f + `: 5 Typen × bis zu 5 Viertel, gefunden ${n}`);
+    const top = Object.values(rankCity(JSON.parse(fs.readFileSync(path.join(dataDir, f.replace('.html', '.json')), 'utf8'))).top);
+    assert.ok(top.every(list => list.length >= 3 && list.length <= 5), f + ': je Reisetyp 3 bis 5 Viertel');
+    assert.equal(n, top.reduce((sum, list) => sum + list.length, 0), f + ': Listeneinträge wie in rankCity');
     assert.ok(![...h.matchAll(/<script[^>]*>/gi)].some(m => !m[0].includes('application/ld+json') && !m[0].includes('src="/theme-legal.js"')), f + ' nur JSON-LD und das eigene Theme-Skript');
     const hosts = new Set([...h.matchAll(/https?:\/\/([^/"' ]+)/g)].map(m => m[1]));
     for (const x of hosts) assert.ok(['staymatch.pro', 'opendatacommons.org', 'www.openstreetmap.org', 'www.airbnb.de', 'schema.org'].includes(x), `${f}: Fremdhost ${x}`);
