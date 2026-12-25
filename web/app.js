@@ -467,19 +467,22 @@ const normCity = C.normCity;
 let indexPromise = null, indexData = null;
 // Kanonischer Städteschlüssel (Dateiname der Vorab-Stadt): „Rom“, „Roma“ und „Rom, Italien“ teilen Favoriten und Stimmen. Unbekannte Städte: normierter Text.
 const cityId = c => { const f = indexData && SM.cityKeys(c).map(k => indexData[k]).find(Boolean); return f ? String(f).replace(/\.json$/, '') : normCity(c); };
-const loadIndex = () => indexPromise = indexPromise || fetch('/data/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+const fetchIndex = () => fetch('/data/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const loadIndex = () => indexPromise = indexPromise || fetchIndex()
   .catch(e => { indexPromise = null; throw e; }); // beim nächsten Mal neu versuchen
 const cityFile = (idx, city) => SM.cityKeys(city).map(k => idx[k]).find(Boolean);
 // R6-241: Zeigt jemand auf eine Stadt (Maus, Fokus, Finger) oder tippt sie ein, lädt der Browser ihre Daten schon vor. Nicht im Datensparmodus.
+// Eigener Index: ein offline vorgewärmter alter Stand darf der Suche (und damit migrateKeys) nicht untergeschoben werden.
 const warmed = new Set();
+let warmIndex = null;
 async function warmCity(city) {
   if (!city || navigator.connection?.saveData) return;
   try {
-    const file = cityFile(await loadIndex(), city);
+    const file = cityFile(await (indexPromise || (warmIndex = warmIndex || fetchIndex())), city);
     if (!file || warmed.has(file)) return;
     warmed.add(file);
     document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'prefetch', href: '/data/' + file }));
-  } catch {} // nur Vorwärmen: die Suche meldet Fehler selbst
+  } catch { warmIndex = null; } // nur Vorwärmen: die Suche meldet Fehler selbst
 }
 for (const type of ['pointerover', 'focusin']) for (const id of ['destGrid', 'cityChips']) $(id).addEventListener(type, e => { const b = e.target.closest('button[data-city]'); if (b) warmCity(b.dataset.city); });
 $('city').addEventListener('change', () => warmCity($('city').value.trim()));

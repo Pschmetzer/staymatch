@@ -20,6 +20,11 @@ test('R6-241: Kachel, Schnellwahl und Eingabefeld wärmen die Stadtdaten einmal 
   q('#city').value = 'Nirgendwo'; fire(w, q('#city'), 'change');
   await new Promise(r => setTimeout(r, 30));
   assert.deepEqual(links(w), ['/data/rom.json', '/data/wien.json']);
+  // Der vorgewärmte Index (evtl. offline, alt) gilt nicht für die Suche: sie holt ihn selbst
+  const indexRequests = () => w.requests.filter(u => u.includes('index.json')).length;
+  assert.equal(indexRequests(), 1);
+  await dom.search(w, 'Rom');
+  assert.equal(indexRequests(), 2);
   w.close();
 });
 

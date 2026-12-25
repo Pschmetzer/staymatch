@@ -24,7 +24,7 @@ const holders = s => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].
 for (const [part, files] of Object.entries(SOURCES)) {
   test(`i18n ${part}: Wörterbuch vorhanden, jeder t()-Schlüssel hat EN mit gleichen Platzhaltern`, () => {
     assert.ok(fs.existsSync(path.join(web, `i18n-en-${part}.js`)), `web/i18n-en-${part}.js fehlt`);
-    const keys = files.flatMap(keysOf), miss = [], bad = [];
+    const keys = [...files.flatMap(keysOf), ...(DYNAMIC[part] || [])], miss = [], bad = [];
     for (const k of keys) {
       if (!Object.hasOwn(I.dict.en, k)) { miss.push(k); continue; }
       if (holders(k) !== holders(I.dict.en[k])) bad.push(`${k} → ${I.dict.en[k]}`);
