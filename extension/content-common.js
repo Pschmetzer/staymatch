@@ -347,7 +347,7 @@
     box.setAttribute('lang', window.StayMatchI18n?.lang() || 'de'); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
     placeBox(box);
-    const toggle = h('button', { 'aria-label': t('panel.toggle'), onclick: () => setMin(box, id, !box.classList.contains('min')) }, '–');
+    const toggle = h('button', { 'data-key': 'toggle', 'aria-label': t('panel.toggle'), onclick: () => setMin(box, id, !box.classList.contains('min')) }, '–');
     const dock = h('button', { 'aria-label': t('panel.dock.label'), title: t('panel.dock.title'), onclick: dockToggle }, '⇆');
     const close = h('button', { 'aria-label': t('panel.close'), onclick: () => document.getElementById(id)?.remove() }, '✕');
     // CSS einmal parsen und an jeden Shadow Root hängen (statt bei jedem Panel-Neubau ein <style> neu zu parsen); Rückfall: <style>
@@ -362,7 +362,17 @@
     } else box.querySelector(':scope > .head').replaceWith(head);
     patch(body, bodyNodes);
     makeDraggable(box, head);
-    if (!old) root.append(box);
+    if (!old) {
+      // R6-47: Esc klappt ein, aber nur, wenn der Fokus im Panel ist (sonst gehört die Taste Airbnb)
+      box.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || e.isComposing || box.classList.contains('min')) return;
+        e.preventDefault(); e.stopPropagation();
+        setMin(box, id, true);
+        box.querySelector('[data-key="toggle"]').focus({ preventScroll: true });
+        say(t('panel.say.collapsed'));
+      });
+      root.append(box);
+    }
     placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
     if (before) restore(root, box, before);
   }

@@ -111,3 +111,15 @@ test('R6-46: Unterkunfts-Panel öffnet eingeklappt, wenn es so gemerkt ist', { s
   const b = await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
   assert.ok(b.classList.contains('min'));
 });
+
+test('R6-47: Esc im Panel klappt ein, Esc auf der Seite nicht', { skip }, async () => {
+  const { doc, w } = await open();
+  const esc = target => target.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }));
+  esc(doc.body);
+  assert.ok(!box(doc).classList.contains('min'));
+  const b = button(doc, /Vergleich/);
+  b.focus();
+  esc(b);
+  assert.ok(box(doc).classList.contains('min'));
+  assert.equal(root(doc).activeElement.dataset.key, 'toggle');
+});
