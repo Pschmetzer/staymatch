@@ -76,3 +76,17 @@ test('R7-550 Viertel-Finder gibt Stationen und Strände mit, die Brücke prüft 
   await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(JSON.parse(JSON.stringify(data.trip.stations)), [[41.38, 2.17]]);
 });
+
+test('R7-551 Sicherheit aus Bewertungen: eigene Kategorie, Lage und Wohnung getrennt', () => {
+  const H = globalThis.StayMatchHints;
+  const s = text => H.safety(H.reviewHintData(text));
+  assert.deepEqual(s('Nachts fühlt man sich sicher.'), { area: ['👍 sichere Gegend'], flat: [] });
+  assert.deepEqual(s('Der Hinterhof war dunkel.'), { area: ['⚠️ unsicher'], flat: [] });
+  assert.deepEqual(s('Das Türschloss war kaputt.'), { area: [], flat: ['⚠️ Wohnung unsicher'] });
+  assert.deepEqual(s('Die Wohnungstür ließ sich nicht abschließen.'), { area: [], flat: ['⚠️ Wohnung unsicher'] });
+  assert.deepEqual(s('We felt unsafe in the apartment.'), { area: [], flat: ['⚠️ Wohnung unsicher'] });
+  assert.deepEqual(s('The door did not lock.'), { area: [], flat: ['⚠️ Wohnung unsicher'] });
+  assert.deepEqual(s('Die Wohnung war sehr sicher.'), { area: [], flat: ['👍 sichere Wohnung'] });
+  assert.deepEqual(s('Nachts fühlt man sich nicht sicher.'), { area: ['⚠️ Gegend unsicher'], flat: [] });
+  assert.deepEqual(s('Die Tür haben wir immer abgeschlossen.'), { area: [], flat: [] });
+});

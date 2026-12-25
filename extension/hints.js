@@ -293,8 +293,11 @@
     ['Warmwasser', /\b(kein\w*\s+warm(es)?\s*wasser|warmwasser\s+(war\s+)?(knapp|kalt|aus)|boiler\s+(zu\s+)?klein|wenig\s+wasserdruck|wasserdruck\s+(war\s+)?(schwach|gering)|no hot water|(low|poor|weak) water pressure|hot water ran out)\b/, false, false],
     ['Geruch/Feuchtigkeit', /\b(schimmel\w*|muffig\w*|modrig\w*|feucht\w*|rauchgeruch|roch nach (rauch|zigaretten)|mou?ld\w*|musty|damp|mildew|smelled of smoke|smell of smoke)\b/, false, true],
     ['neighbours', /\b(nachbarn?\s+(haben\s+sich\s+)?beschwer\w*|hausverwaltung\s+kam|neighbou?rs?\s+complained|building manager came)\b/, false, false],
-    ['sichere Gegend', /\b(nachts\s+sicher|sichere\w*\s+(gegend|viertel|nachbarschaft)|felt (very )?safe|safe (area|neighbou?rhood))\b/, true, true],
-    ['unsicher', /\b(unsichere\w*\s+(gegend|viertel|straße)|(fühlte\w*)\s+(mich|uns)\s+(nachts\s+)?unsicher|dunkle\w*\s+hinterhof|dunkle\w*\s+gasse|felt unsafe|unsafe (area|neighbou?rhood)|sketchy)\b/, false, false],
+    // R7-551: Sicherheit getrennt nach Lage („Gegend“) und Wohnung (Schloss, Tür, Haus)
+    ['sichere Gegend', /\b(nachts\s+((fühlt\w*|man|sich|wir|uns|ich|mich|es|ist|war|sehr|auch|total|absolut|völlig|immer|nicht)\s+){0,5}sicher|(gegend|viertel|nachbarschaft)\s+(ist|war|wirkt\w*)\s+(sehr\s+|absolut\s+|nicht\s+)?sicher|sichere\w*\s+(gegend|viertel|nachbarschaft)|felt (very )?safe(?! in(side)? (the|our) (apartment|flat|room|house))|safe (area|neighbou?rhood))\b/, true, true],
+    ['unsicher', /\b(unsichere\w*\s+(gegend|viertel|straße)|(fühlte\w*)\s+(mich|uns)\s+(nachts\s+)?unsicher|dunkle[rnms]?\s+hinterhof|hinterhof\s+(ist|war)\s+(sehr\s+|ziemlich\s+)?dunkel|dunkle\w*\s+gasse|felt unsafe(?! in(side)? (the|our) (apartment|flat|room|house))|unsafe (area|neighbou?rhood)|sketchy)\b/, false, false],
+    ['Wohnung sicher', /\b((wohnung|unterkunft|haus)\s+(ist|war|wirkt\w*)\s+(sehr\s+|gut\s+|nicht\s+)?(sicher|gesichert)|(gutes?|sichere[sr]?)\s+(tür)?schloss|sichere\w*\s+(wohnung|unterkunft)|secure (apartment|flat|building)|felt (very )?safe in(side)? (the|our) (apartment|flat|room|house))\b/, true, true],
+    ['Wohnung unsicher', /\b((tür)?schloss\s+(war\s+|ist\s+)?(kaputt|defekt)|(kaputtes|defektes)\s+(tür)?schloss|(wohnungs|haus|eingangs|zimmer)?tür\s+(\S+\s+){0,3}nicht\s+(richtig\s+)?(ab(ge)?(schließen|schlossen)|verschließen)|(haus|wohnungs)tür\s+(stand|war)\s+(immer\s+|ständig\s+)?offen|eingebrochen|einbruch|broken (door )?lock|lock (was )?broken|door (would not|wouldn't|did not|didn't|could not|couldn't) lock|broke(n)? into|break-?in|felt unsafe in(side)? (the|our) (apartment|flat|room|house))\b/, false, false],
     ['hostfixes', /\b(sofort\s+(reagiert|repariert|gekümmert)|schnell\s+(repariert|behoben|gelöst)|innerhalb\s+(einer|1)\s+stunde\s+(repariert|behoben|da)|fixed (it )?(right away|immediately|quickly)|responded immediately|resolved (it )?quickly)\b/, true, false],
     ['returning', /\b(zum\s+(zweiten|dritten|vierten|\d+\.)\s+mal|kommen\s+(gerne\s+)?wieder|wiederkommen|stayed here (again|before)|(second|third|fourth) (time|stay)|will (definitely )?(be back|come back|return))\b/, true, true],
     ['Gastgeber hat storniert', /\b(gastgeber\w*\s+hat\s+[^.]{0,40}storniert|host canceled|host cancelled|l'hôte a annulé|el anfitrión canceló)\b/, false, false],
@@ -411,6 +414,10 @@
   const reviewHints = text => reviewHintData(text).map(hintLabel);
 
   const warnings = hints => (hints || []).filter(x => !readHint(x).positive).map(hintLabel);
+  // R7-551: Sicherheit ist eine eigene Kategorie, getrennt nach Lage und Wohnung
+  const SAFETY = { area: ['sichere Gegend', 'unsicher'], flat: ['Wohnung sicher', 'Wohnung unsicher'] };
+  const isSafety = x => { const k = readHint(x).key; return SAFETY.area.includes(k) || SAFETY.flat.includes(k); };
+  const safety = hints => Object.fromEntries(Object.entries(SAFETY).map(([part, keys]) => [part, (hints || []).filter(x => keys.includes(readHint(x).key)).map(hintLabel)]));
   // Erste Warnung zu einer der Kennungen (angezeigt in der Sprache der Oberfläche), sonst undefined
   const findWarning = (hints, keys) => warnings((hints || []).filter(x => keys.includes(readHint(x).key)))[0];
 
@@ -498,5 +505,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, isSafety, safety, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);
