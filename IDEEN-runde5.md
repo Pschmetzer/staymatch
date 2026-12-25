@@ -197,7 +197,7 @@ Dateipfade: `ext/` = `extension/`.
 - R5-153 🟠 Die Bounding-Box umfasst bei Paris und Barcelona auch Umland und Meer. Nach Verwaltungsgrenze filtern.
 - R5-154 🟠 Daten sind 0,5–1,7 MB je Stadt (zusammen ~10 MB) und liegen im Git. Aggregat je Viertel (wenige 10 KB) oder Auslieferung außerhalb des Repos. `Cache-Control` für `/data/*` fehlt.
 - R5-155 🟠 `web/vercel.json`: `immutable` ein Jahr auf `/fonts` und `/vendor` ohne Hash im Dateinamen, ein Leaflet-Update erreicht Stammnutzer nie. `robots.txt` lässt `/data/` crawlen. Kein `preconnect` für Kacheln, Nominatim, Overpass.
-- R5-156 🟢 Monatlicher Workflow: Daten neu holen, PR mit Änderung. Frische-Anzeige „Stand der Daten“ in der App, CI-Warnung ab 12 Monaten.
+- [x] R5-156 🟢 Monatlicher Workflow: Daten neu holen, PR mit Änderung. Frische-Anzeige „Stand der Daten“ in der App, CI-Warnung ab 12 Monaten. [dc-task:2789234985] Schon auf main: `.github/workflows/prefetch-cities.yml` holt die Daten und öffnet einen PR (bewusst alle zwei Monate, wegen der freiwilligen Overpass-Server und der Git-Größe), die App zeigt „Stand …“, `check:data` warnt schon ab 90 Tagen und bricht ab 180 ab. Nur abgehakt.
 - R5-157 🟢 Weitere Städte: Hamburg, München, Köln, Frankfurt, Leipzig, Dresden, London, Rom, Mailand, Florenz, Venedig, Neapel, Porto, Sevilla, Valencia, Kopenhagen, Stockholm, Krakau, Athen, Istanbul, Dublin, Edinburgh. Ferienregionen (Algarve, Costa Brava, Gardasee, Ostsee, Mallorca) brauchen neue Kategorien (Strand, Hafen).
 
 ## L. Neue Features 🟢
