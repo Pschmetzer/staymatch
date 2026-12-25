@@ -154,6 +154,25 @@ test('setState: ändert den gemeinsamen Zustand, unbekannte Schlüssel werfen (R
   assert.throws(() => w.SMApp.setState({ lastVeiw: null }), /Unbekannter Zustand: lastVeiw/);
 });
 
+test('Gäste und Budget stehen in lastView; Kopfzeile und Airbnb-Links lesen sie von dort (R7-243)', dom, async () => {
+  const w = bootApp(), $ = id => w.document.getElementById(id);
+  await search(w, 'Wien');
+  const href = () => $('results').querySelector('a.btn').href;
+  assert.equal(w.SMApp.view().stay.k, 0);
+  $('budget').value = '4000'; $('kids').value = '3';
+  assert.equal(w.SMApp.view().stay.k, 0, 'tippen allein ändert die Ansicht nicht');
+  $('kids').dispatchEvent(new w.Event('input'));
+  await until(() => w.SMApp.view().stay.k === 3);
+  assert.equal(w.SMApp.view().stay.budget.total, 4000);
+  assert.ok(href().includes('children=3'), href());
+  assert.ok($('resSummary').textContent.includes('3 Kinder'), $('resSummary').textContent);
+  const src = fs.readFileSync(path.join(web, 'app.js'), 'utf8');
+  for (const fn of ['airbnbFor', 'renderHead', 'renderResults']) {
+    const body = src.slice(src.indexOf(`function ${fn}(`)).split('\n}\n')[0];
+    assert.doesNotMatch(body, /\b(guests|budgetNums)\(\)/, fn);
+  }
+});
+
 test('Shopping allein in Wien zeigt Viertel (Städtedaten haben jetzt die Spalte shop)', dom, async () => {
   const w = bootApp({ storage: { sm_people: [{ name: 'Du', type: 'shopping' }] } });
   await search(w, 'Wien');

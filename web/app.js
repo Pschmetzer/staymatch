@@ -66,6 +66,7 @@ function wishesChanged() {
   if (!state.lastView) return;
   saveTrip(state.lastData.geo, state.lastView.byTotal, state.lastView.ppl);
   state.lastView.awards = areaAwards(state.lastView.ranked, state.lastView.ppl);
+  state.lastView.stay = stayNow();
   renderHead(); renderResults();
 }
 const areaAwards = (ranked, ppl) => SM.awards(ranked, ppl, { luxury: wishes.includes('luxury') });
@@ -397,7 +398,9 @@ function budgetNums() {
 const LUX_ROOM_NIGHT = 150; // darunter ist Hotel-Stil pro Nacht und Zimmer meist knapp (Schätzung)
 // Mit Luxus-Wunsch blendet die Airbnb-Suche Unterkünfte unter dem halben Budget aus
 // Zwei je Schlafzimmer; Kinder zählen mit (Babys nicht, sie sind für Airbnb keine Gäste)
-const bedroomsFor = adults => Math.max(1, Math.ceil((adults + guests().k) / 2));
+const bedroomsFor = (adults, kids = guests().k) => Math.max(1, Math.ceil((adults + kids) / 2));
+// Gäste und Budget, wie sie in die Ansicht eingehen: Kopfzeile und Airbnb-Links lesen nur lastView.stay, nicht das Formular
+const stayNow = () => ({ ...guests(), budget: budgetNums() });
 const luxMinNight = perNight => wishes.includes('luxury') ? Math.round(perNight / 2) : 0;
 function updateBudget() {
   guestWarn();
@@ -416,6 +419,7 @@ function updateBudget() {
 function refreshLinks() {
   updateBudget(); saveForm(); updateDates();
   if (!state.lastView) return;
+  state.lastView.stay = stayNow();
   saveTrip(state.lastData.geo, state.lastView.byTotal, state.lastView.ppl); renderHead();
   refreshHrefs();
 }
@@ -990,7 +994,7 @@ function computeRest(r) {
   const prev = state.lastView && state.lastView.data === state.lastData && state.lastView.sortMode === state.sortMode ? new Map(state.lastView.ranked.map((a, i) => [areaKey(a), i])) : null;
   ranked.forEach((a, i) => { a.delta = prev && prev.has(areaKey(a)) ? prev.get(areaKey(a)) - i : null; });
   setState({ lastView: { data: state.lastData, sortMode: state.sortMode, better, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
-    awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null } });
+    awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null, stay: stayNow() } });
   const excluded = SM.sortAreas(withData.filter(a => a.vetoes.length), 'fair');
   if (!ranked.length) {
     clearResults('', true); renderHead(); renderExcluded(excluded);
@@ -1060,7 +1064,7 @@ $('showExcl').addEventListener('change', () => renderExcluded(...excl)); // nur 
 
 // Kopfzeile: was wurde berechnet, Sortierung, Datenstand
 function renderHead() {
-  const b = budgetNums(), { k: kids, y: babys } = guests(), g = people.length;
+  const { budget: b, k: kids, y: babys } = state.lastView.stay, g = state.lastView.ppl.length;
   const at = state.lastData && state.lastData.at ? new Date(state.lastData.at) : null;
   const stamp = at ? (at.toDateString() === new Date().toDateString() ? t('heute geladen') : t('Stand {date}', { date: at.toLocaleDateString(LOC) })) : '';
   $('resSummary').textContent = t('Für {who}{kids}, {nights}{price}. OpenStreetMap-Daten, {stamp}.', { who: g === 1 ? t('1 Person') : t('{n} Personen', { n: g }), kids: kids + babys ? ' + ' + (kids + babys > 1 ? t('{n} Kinder', { n: kids + babys }) : t('1 Kind')) : '',
@@ -1093,9 +1097,9 @@ function renderWhatIf(byTotal, all, ppl) { // all: auch die per Veto ausgeschlos
 }
 
 function airbnbFor(a) {
-  const { ppl, geo, r } = state.lastView, b = budgetNums();
+  const { ppl, geo, r, stay } = state.lastView, b = stay.budget;
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(state.lastData && state.lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
-    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
+    children: stay.k, infants: stay.y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length, stay.k) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
 }
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';
