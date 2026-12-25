@@ -99,7 +99,7 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-588 | Anschluss erwünscht | umgesetzt | c19eee0 |
 | R7-589 | Check-in im Dunkeln | übersprungen | Ankunftszeit und Ortszeitzone unbekannt |
 | R7-590 | Zeitzonen-Rechner | übersprungen | braucht Zeitzonen-Daten je Ort (nicht im Paket) |
-| R7-591 | Arbeitsplatz im Fotorundgang | übersprungen | Fotorundgang wird nicht gelesen; Arbeitsplatz über Ausstattung |
+| R7-591 | Arbeitsplatz im Fotorundgang | übersprungen | Fotorundgang wird nicht gelesen; Arbeitsplatz über Ausstattung (abgelehnt) |
 | R7-592 | Videocall-Ruhe | umgesetzt | 537a807 |
 | R7-593 | Helle Wohnung | umgesetzt | e10fe7e |
 | R7-594 | Echte Küche oder Kochnische | umgesetzt | e10fe7e |
