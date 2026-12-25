@@ -434,7 +434,7 @@
     q.set('ne_lat', (lat + dLat).toFixed(5)); q.set('ne_lng', (lon + dLon).toFixed(5));
     q.set('sw_lat', (lat - dLat).toFixed(5)); q.set('sw_lng', (lon - dLon).toFixed(5));
     q.set('search_by_map', 'true');
-    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent(`${name}, ${city}`)}/homes?${q}`;
+    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent([name, city].filter(Boolean).join(', '))}/homes?${q}`;
   }
 
   // Beste Viertel, aber keine zwei Nachbarn im Umkreis von minDist (sonst 5× dieselbe Gegend)
@@ -482,10 +482,37 @@
     const ok = Number.isFinite(+c.lat) && Number.isFinite(+c.lon) && +c.lat >= s && +c.lat <= n && +c.lon >= w && +c.lon <= e;
     return { geo: { name: d.city, bbox: d.bbox, lat: ok ? +c.lat : (s + n) / 2, lon: ok ? +c.lon : (w + e) / 2 }, rows, at: d.t, meta: { src: d.source, lic: d.license, attr: d.attribution, n: d.rows.length } };
   }
+  // Kleinstädte ohne Viertel in OpenStreetMap (R6-201): Rasterzellen um die Orte als Ersatz, benannt nach dem bekanntesten Ort.
+  // Straßennamen liefert die Abfrage nicht. Dichteste Zellen zuerst, Mittelpunkte mindestens PSEUDO_GAP auseinander.
+  const PSEUDO_CELL = 600, PSEUDO_MIN = 5, PSEUDO_GAP = 450, PSEUDO_MAX = 40;
+  function pseudoAreas(pois) {
+    if (!pois.length) return [];
+    const dy = PSEUDO_CELL / 111320, dx = dy / Math.cos(pois[0].lat * Math.PI / 180), cells = new Map();
+    for (const p of pois) {
+      const k = `${Math.floor(p.lat / dy)},${Math.floor(p.lon / dx)}`;
+      (cells.get(k) || cells.set(k, []).get(k)).push(p);
+    }
+    const mean = (c, f) => c.reduce((x, p) => x + p[f], 0) / c.length;
+    const rank = p => (p.tags && p.tags.wikidata ? 0 : 10) + ({ sights: 0, transit: 1, chill: 2 }[p.cat] ?? 3);
+    const out = [], used = new Set();
+    for (const c of [...cells.values()].filter(c => c.length >= PSEUDO_MIN).sort((a, b) => b.length - a.length)) {
+      const at = { lat: mean(c, 'lat'), lon: mean(c, 'lon') };
+      if (out.some(o => distM(o, at) < PSEUDO_GAP)) continue;
+      const known = c.filter(p => p.name && !used.has(p.name)).sort((a, b) => rank(a) - rank(b) || distM(at, a) - distM(at, b))[0];
+      if (!known) continue;
+      used.add(known.name);
+      out.push({ name: t('Rund um {name}', { name: known.name }), lat: at.lat, lon: at.lon, pseudo: true });
+      if (out.length >= PSEUDO_MAX) break;
+    }
+    return out;
+  }
   // Zeilen → Viertel (nur PLACE_TYPES mit Namen, Plätze zählen als Orte) und Orte je Kategorie (ohne Doppelte); Logik im Kern
   function buildData(rows) {
     const { areas, raw } = C.splitRows(rows, categoriesOf);
-    return { areas, pois: dedupePois(raw) };
+    const pois = dedupePois(raw);
+    if (areas.length >= 2) return { areas, pois };
+    const pseudo = pseudoAreas(pois);
+    return { areas: pseudo.length >= 2 ? pseudo : areas, pois };
   }
   // Budget aufteilen: gesamt, pro Nacht, pro Person (v in Euro, m = total | pp | night)
   function budgetSplit(v, m, n, g) {

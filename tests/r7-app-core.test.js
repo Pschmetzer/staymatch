@@ -138,3 +138,14 @@ test('R6-199: frische Vorab-Daten ohne Hinweis', dom, async () => {
   await search(w, 'Zentrumstadt');
   assert.equal(w.document.getElementById('stale').hidden, true);
 });
+
+test('R6-201: Ort ohne Viertel-Knoten: Gegenden rund um bekannte Orte statt Fehler', dom, async () => {
+  const csv = cityRows().split('\n').filter(l => !l.includes('\tsuburb\t')).join('\n');
+  const w = bootApp({ fetch: live(csv) });
+  await search(w, CITY);
+  const { areas } = w.SMApp.data();
+  assert.ok(areas.length >= 2 && areas.every(a => a.pseudo && a.name.startsWith('Rund um ')), Array.from(areas, a => a.name).join());
+  assert.match(w.document.getElementById('stale').textContent, /keine Viertel/);
+  const link = w.document.querySelector('#results a[href*="airbnb"]');
+  assert.ok(link && !link.href.includes('Rund%20um'), 'Airbnb-Suche nur mit der Stadt');
+});

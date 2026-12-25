@@ -46,3 +46,11 @@ test('R6-198: Namen mit „|“ bleiben bei Abfrage und Auswertung erhalten', ()
   assert.equal(r.dropped, 0);
   assert.equal(r.rows[0][C.FIELDS.indexOf('name')], 'Bar | Lounge');
 });
+
+test('R6-201: ohne Viertel entstehen Ersatzgegenden, zu wenige Orte bleiben ohne', () => {
+  const at = (lat, i) => row(lat + i * 0.0002, 10, { amenity: 'restaurant', name: `R ${lat} ${i}` });
+  const two = [50, 50.02].flatMap(lat => Array.from({ length: 6 }, (_, i) => at(lat, i)));
+  assert.equal(SM.buildData(two).areas.filter(a => a.pseudo).length, 2);
+  assert.deepEqual(SM.buildData(two.slice(0, 3)).areas, []);
+  assert.match(SM.airbnbUrl({ lat: 50, lon: 10, name: '', city: 'Ulm' }), /\/s\/Ulm\/homes/);
+});

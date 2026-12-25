@@ -530,12 +530,14 @@ const PRE_OLD = 120 * 864e5;
 // Hinweis über den Ergebnissen: andere Stadt im Feld, älterer Rückfallstand oder alte Vorab-Daten
 function renderStale() {
   const box = $('stale'), other = !!lastData && cityId($('city').value) !== lastData.q;
+  const age = lastData && !lastData.staleNote && lastData.oldSince ? t('Diese Daten sind vom {date} und damit über 4 Monate alt.', { date: new Date(lastData.oldSince).toLocaleDateString(LOC) }) : '';
+  const pseudo = lastData && lastData.areas.some(a => a.pseudo) ? t('OpenStreetMap kennt hier keine Viertel. Wir vergleichen stattdessen Gegenden rund um bekannte Orte.') : '';
   const text = !lastData ? '' : other ? t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: lastData.geo.name })
-    : lastData.staleNote || (lastData.oldSince ? t('Diese Daten sind vom {date} und damit über 4 Monate alt.', { date: new Date(lastData.oldSince).toLocaleDateString(LOC) }) : '');
+    : [pseudo, lastData.staleNote || age].filter(Boolean).join(' ');
   box.hidden = !text;
   if (box.dataset.text === text) return; // Live-Region: nur bei neuem Inhalt ansagen, Fokus auf dem Knopf bleibt
   box.dataset.text = text; box.textContent = text;
-  if (text && !other && !lastData.staleNote) {
+  if (age && !other) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'link'; b.textContent = t('Jetzt live laden');
     b.onclick = () => run(null, true);
@@ -790,7 +792,7 @@ function renderWhatIf(byTotal, ppl) {
 
 function airbnbFor(a) {
   const { ppl, geo, r } = lastView, b = budgetNums();
-  return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
+  return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.pseudo ? '' : a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
     children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? Math.max(1, Math.ceil(ppl.length / 2)) : 0, priceMaxNight: b.perNight, radius: r });
 }
 function renderResults() {

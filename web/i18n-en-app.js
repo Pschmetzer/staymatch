@@ -195,6 +195,7 @@
     '✅ Link kopiert. Schick ihn in den Gruppenchat.': '✅ Link copied. Send it to the group chat.',
     'Diese Daten sind vom {date} und damit über 4 Monate alt.': 'This data is from {date}, more than 4 months old.',
     'Jetzt live laden': 'Load live now',
+    'OpenStreetMap kennt hier keine Viertel. Wir vergleichen stattdessen Gegenden rund um bekannte Orte.': 'OpenStreetMap has no neighbourhoods here. We compare areas around well-known places instead.',
     'Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.': 'The results below are for “{city}”. Use “Find matching neighbourhoods” to search the new city.',
     'Vorherige Gruppe': 'Previous group',
     'Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.': 'Your previous group is saved as “Previous group” in your saved groups.',
