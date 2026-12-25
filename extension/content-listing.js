@@ -37,7 +37,8 @@
     // R7: Storno nur aus dem Storno-Abschnitt, sonst trifft „streng“ aus den Hausregeln (Rückfall: ganzer Regeltext)
     const cancelText = sec('[data-section-id*="CANCELLATION"]') || rulesText;
     const descText = sec('[data-section-id*="DESCRIPTION"]');
-    const amenText = sec('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"]');
+    // R6-110: je Abschnitt einzeln kürzen, sonst verschluckt „Nicht enthalten“ auch die folgenden Abschnitte
+    const amenText = [...document.querySelectorAll('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"]')].map(e => P.availableText(e.innerText)).join('\n').slice(0, 20000);
     const hostText = sec('[data-section-id*="MEET_YOUR_HOST"], [data-section-id*="HOST_PROFILE"]');
     const all = (descText + '\n' + rulesText);
     // R7 E: Zusatz-Hinweise aus denselben Abschnitten (Kaution, Gebühren, Betten, Ausstattung, Regeln …)

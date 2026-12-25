@@ -101,3 +101,12 @@ test('R6-108: Nettopreis gilt nicht als „im Budget“, über dem Budget bleibt
   assert.ok(over.parts.price < 0.75);
   assert.ok(over.warn.some(w => /Endpreis ist höher/.test(w)));
 });
+
+test('R6-110: Ausstattung unter „Nicht verfügbar“ zählt nicht', () => {
+  for (const text of ['WLAN\nKüche\nNicht verfügbar\nKlimaanlage\nPool', 'WLAN\nKüche\nNot included\nAir conditioning\nPool', 'WLAN\nKüche\nNicht verfügbar: Heizung, Klimaanlage, Pool']) {
+    const a = P.amenities(text);
+    assert.deepEqual([a.wifi, a.kitchen, a.ac, a.pool], [true, true, false, false], text);
+    assert.deepEqual(P.luxuryAmenities('Sauna\n' + text + '\nJacuzzi'), ['sauna']);
+  }
+  assert.equal(P.amenities('Klimaanlage\nPool nicht verfügbar im Winter\nWLAN').wifi, true);
+});

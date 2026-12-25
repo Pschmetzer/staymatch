@@ -544,8 +544,12 @@
       return false;
     });
   };
+  // R6-110: Airbnb listet unter „Nicht enthalten“ auch, was es NICHT gibt: ab dieser Überschrift (oder Zeile „Nicht verfügbar: …“)
+  // wird abgeschnitten. Ungeprüft live: Wortlaut und dass dieser Block am Ende des Abschnitts steht.
+  const UNAVAIL_HEAD = /^[ \t]*(?:nicht verfügbar|nicht enthalten|nicht inbegriffen|not included|unavailable|not available|non inclus|indisponible|no incluido|no disponible|non incluso|non disponibile|niet inbegrepen|niet beschikbaar)[ \t]*(?::|$)/im;
+  const availableText = text => String(text || '').split(UNAVAIL_HEAD)[0];
   function amenities(text) {
-    const out = {}, found = finder(text);
+    const out = {}, found = finder(availableText(text));
     for (const [k, re] of Object.entries(AMENITIES)) out[k] = found(re) || (k === 'ac' && found(AC_CASE));
     return out;
   }
@@ -563,7 +567,7 @@
     winecooler: /weinkühl|wine (?:cooler|fridge)|cave à vin|vinoteca|cantinetta/i,
   };
   function luxuryAmenities(text) {
-    const found = finder(text);
+    const found = finder(availableText(text));
     return Object.keys(LUX_AMENITIES).filter(k => found(LUX_AMENITIES[k]));
   }
 
@@ -632,6 +636,6 @@
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
+    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
