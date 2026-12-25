@@ -2,6 +2,7 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Versorgung': 'Supplies',
     'Bars': 'Bars',
     'Clubs': 'Clubs',
     '{name} vergleichen': 'Compare {name}',
@@ -166,9 +167,9 @@
   };
   // Anzeigenamen aus core.js (Kategorien, Typen): dort nicht ändern, hier nur nachschlagen (kein t('…') mit Literal, daher nicht in keys)
   const core = {
-    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places',
+    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places',
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
-    '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots',
+    '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday',
   };
   I.add('en', Object.assign({}, core, en));
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

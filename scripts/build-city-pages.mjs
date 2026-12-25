@@ -88,7 +88,7 @@ const L10N = {
     catUse: ['party', 'clubs', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKmEn(v), and: ' and ',
   },
 };
-const EN_CAT = { clubs: 'Clubs', party: 'Bars', chill: 'Relax', sights: 'Sights', food: 'Food', transit: 'Transit', shop: 'Shopping', sport: 'Sport', kids: 'Kids', arts: 'Culture', photo: 'Photo spots' };
+const EN_CAT = { daily: 'Everyday', clubs: 'Clubs', party: 'Bars', chill: 'Relax', sights: 'Sights', food: 'Food', transit: 'Transit', shop: 'Shopping', sport: 'Sport', kids: 'Kids', arts: 'Culture', photo: 'Photo spots' };
 const nf = (n, lang) => n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
 // Zahlen je Kategorie aus den Daten (dedupePois-Ergebnis)
 function catList(r, lang) {
@@ -117,7 +117,7 @@ const SVG_CSS = '.bars{display:block;max-width:100%;height:auto;margin:10px 0}.b
 // Rechenweg: Gewichte je Reisetyp stammen aus C.PRESETS, Zahlen aus den Konstanten dieser Datei
 function weightsTable(lang) {
   const L = L10N[lang], types = lang === 'de' ? TYPES : TYPES_EN;
-  const cats = Object.keys(C.CATEGORIES);
+  const cats = Object.keys(C.CATEGORIES).filter(k => types.some(([ty]) => C.PRESETS[ty].w[k])); // „Alltag“ gehört zu keinem der gezeigten Typen
   const head = `<tr><th scope="col">${lang === 'de' ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(lang === 'de' ? C.CATEGORIES[k].label : EN_CAT[k])}</th>`).join('')}</tr>`;
   const body = types.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${cats.map(c => `<td>${C.PRESETS[k].w[c] ?? 0}</td>`).join('')}</tr>`).join('');
   return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;

@@ -2,6 +2,10 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Alltag': 'Everyday',
+    '🛒 Alltag': '🛒 Everyday',
+    'Supermarkt, Bäcker und Apotheke ums Eck, für Selbstkocher.': 'Supermarket, bakery and pharmacy around the corner, for self-caterers.',
+    'Für „Alltag“ (Supermarkt, Bäcker, Apotheke) liegen hier noch keine Daten vor; das fließt nicht in die Wertung ein.': 'There is no data for “Everyday” (supermarket, bakery, pharmacy) here yet; it does not count towards the score.',
     'Barszene': 'Bar scene',
     'Clubszene': 'Club scene',
     'Das verlinkte Viertel „{name}“ ist in dieser Wertung nicht dabei.': 'The linked neighbourhood “{name}” is not part of this ranking.',

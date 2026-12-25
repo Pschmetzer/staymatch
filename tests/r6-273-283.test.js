@@ -49,3 +49,19 @@ test('R6-281: Clubs sind eine eigene Kategorie; alte Regler gelten weiter', () =
   const w = SM.shareDecode(old).people[0].custom;
   assert.deepEqual([w.party, w.chill, w.clubs], [-0.5, 1, -0.5]);
 });
+
+test('R6-282: Alltag (Supermarkt, Bäcker, Apotheke); ohne Daten zählt es nicht', () => {
+  for (const tags of [{ shop: 'supermarket' }, { shop: 'bakery' }, { amenity: 'pharmacy' }]) assert.deepEqual(SM.categoriesOf(tags), ['daily']);
+  const C = globalThis.StayMatchCore, centre = { lat: 48, lon: 16 };
+  const area = () => ({ name: 'A', lat: 48, lon: 16 }), poi = (cat) => ({ lat: 48.001, lon: 16, cat });
+  const w = { food: 1, daily: 1 };
+  const without = SM.annotateCentre(SM.scoreAreas([area()], [poi('food')]), centre)[0];
+  assert.equal(without.norm.noData, 'daily');
+  assert.equal(SM.personScore(without.norm, w), SM.personScore(without.norm, { food: 1 }));
+  assert.deepEqual(SM.breakdown(without.norm, w).map(x => x.key || x.label).length, 1);
+  const withShop = SM.annotateCentre(SM.scoreAreas([area()], [poi('food'), poi('daily')]), centre)[0];
+  assert.equal(withShop.norm.noData, null);
+  assert.match(C.overpassQuery([0, 0, 1, 1]), /supermarket\|bakery/);
+  assert.match(C.overpassQuery([0, 0, 1, 1]), /pharmacy/);
+  assert.equal(SM.parseGroup(SM.groupText([{ name: 'Mo', type: 'daily' }]))[0].type, 'daily');
+});

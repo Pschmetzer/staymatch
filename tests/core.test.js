@@ -8,7 +8,7 @@ const SM = globalThis.StayMatch;
 test('Ort zählt in mehreren Kategorien (Park mit Sehenswürdigkeit)', () => {
   assert.deepEqual(SM.categoriesOf({ leisure: 'park', tourism: 'attraction' }).sort(), ['chill', 'sights']);
   assert.deepEqual(SM.categoriesOf({ amenity: 'bar' }), ['party']);
-  assert.deepEqual(SM.categoriesOf({ shop: 'bakery' }), []);
+  assert.deepEqual(SM.categoriesOf({ shop: 'florist' }), []);
 });
 
 test('Gruppenwertung: schwächste Person zählt mit', () => {
@@ -64,14 +64,14 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
   const b = '41.3170,2.0770,41.4580,2.2280';
   const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,wikidata;true;"|")][timeout:90];(
     nwr["place"~"^(suburb|neighbourhood|quarter)$"](${b});
-    nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|nightclub)$"](${b});
+    nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|nightclub|pharmacy)$"](${b});
     nwr["leisure"~"^(park|garden|spa|fitness_centre|sports_centre|playground)$"](${b});
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork)$"](${b});
     nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
     nwr["natural"="beach"](${b});
     node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});
     node["public_transport"="station"](${b});
-    nwr["shop"~"^(mall|department_store)$"](${b});
+    nwr["shop"~"^(mall|department_store|supermarket|bakery)$"](${b});
   );out center qt;`;
   assert.equal(C.overpassQuery([41.317, 2.077, 41.458, 2.228]), old);
   assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'wikidata']);
