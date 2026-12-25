@@ -189,10 +189,15 @@
   }
 
   // "Ferienwohnung in Gràcia" → "Gràcia"; nimmt die LETZTE Präposition ("Zimmer im Zentrum in Rom" → "Rom")
+  // R6-92: auch „in der Nähe von“, „near“, „près de“ sind Präpositionen, sonst bliebe „der Nähe von Rom“ als Ort
+  const PREP = 'in|im|à|en|a|i|em|ad|bei|dans|nel|nella|w|we(?=\\s+W[rł])|na|v|ve|am|auf|σε|στο|στη|Nähe(?:\\s+(?:von|des|der|zum|zur|zu))?|near|nahe|pr[èe]s\\s+(?:de|du|des)|cerca\\s+(?:de|del)';
+  const LOCALITY_RE = new RegExp(`^(.*)(?:^|\\s)(${PREP})\\s+(.+?)\\s*$`, 'i'); // R7: w, v, am, auf, σε; R5-88: polnisch „na“, „we Wrocławiu“
+  // Nur kleingeschriebene Artikel: „Den Haag“, „La Latina“ und „The Hague“ sind Namen
+  const ARTICLE = /^(?:der|dem|den|das|die|the)\s+(?=\S)/;
   function localityFromTitle(kind) {
+    const m = String(kind || '').match(LOCALITY_RE);
     // R5-88: „Wohnung in Gràcia, Barcelona“ → „Gràcia“ (erster Teil vor dem Komma)
-    const m = String(kind || '').match(/^.*(?:^|\s)(?:in|im|à|en|a|i|em|ad|bei|dans|nel|nella|w|we(?=\s+W[rł])|na|v|ve|am|auf|σε|στο|στη)\s+(.+?)\s*$/i); // R7: w, v, am, auf, σε; R5-88: polnisch „na“, „we Wrocławiu“
-    return m ? m[1].split(',')[0].trim() || null : null;
+    return m ? m[3].split(',')[0].trim().replace(ARTICLE, '') || null : null;
   }
 
   // 1) Daten, die Airbnb beim ersten Laden in die Seite schreibt.
