@@ -175,6 +175,27 @@ function nbHtml(key, ctx, lang) {
 <p>${de ? '<a href="/vergleich">Städte vergleichen</a>: welche Stadt passt zu deiner Gruppe?' : '<a href="/en/compare">Compare cities</a>: which city fits your group?'}</p></section>`;
 }
 
+// Häufige Fragen: sichtbar auf der Seite und als FAQPage-JSON-LD, Antworten nur aus rankCity.
+// Für Paare gibt es keine eigene Gewichtung; die Antwort sagt das und nennt die Wertung, auf die sie sich stützt.
+export function faqList(name, r, lang) {
+  const de = lang === 'de', top = k => r.top[k][0];
+  const who = k => `${top(k).a.name} (${top(k).s} ${de ? 'von 100' : 'of 100'})`;
+  return (de ? [
+    ['chill', `Welches Viertel in ${name} passt für Paare?`, () => `Eine eigene Wertung für Paare gibt es nicht. Wer es ruhig mag, findet in der Wertung „Ruhe und Erholung“ dieses Viertel vorn: ${who('chill')}.`],
+    ['family', `Welches Viertel in ${name} passt für Familien?`, () => `Vorn liegt ${who('family')}. Bewertet werden Ruhe, Angebote für Kinder, Parks und Einkaufen.`],
+    ['party', `Welches Viertel in ${name} passt zum Feiern?`, () => `Vorn liegt ${who('party')}. Bewertet werden vor allem Bars und Clubs sowie die Anbindung.`],
+  ] : [
+    ['chill', `Which neighborhood in ${name} suits couples?`, () => `There is no separate score for couples. If you like it quiet, this one leads the “quiet and relaxation” score: ${who('chill')}.`],
+    ['family', `Which neighborhood in ${name} suits families?`, () => `${who('family')} comes first. The score looks at quiet, places for kids, parks and shopping.`],
+    ['party', `Which neighborhood in ${name} is best for going out?`, () => `${who('party')} comes first. The score looks mainly at bars and clubs and at transport links.`],
+  ]).filter(([k]) => top(k)).map(([, q, a]) => ({ q, a: a() }));
+}
+const faqHtml = (list, lang) => `<section id="faq"><h2>${lang === 'de' ? 'Häufige Fragen' : 'Frequently asked questions'}</h2>
+${list.map(({ q, a }) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
+</section>`;
+const faqLd = (list, url) => ({ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: list.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+const appLd = lang => ({ '@type': 'WebApplication', name: lang === 'de' ? 'StayMatch Viertel-Finder' : 'StayMatch neighborhood finder', url: `${BASE}${lang === 'de' ? '' : '/en'}/app`, inLanguage: lang, applicationCategory: 'TravelApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } });
+
 // ctx.cities: alle Stadtseiten [{ slug, name }] für die Querverlinkung
 export function renderPage(file, d, ctx = {}) {
   const key = slug(file), name = d.city, url = `${BASE}/staedte/${key}`;
@@ -194,6 +215,7 @@ ${barsSvg(r.top[k], `${label}: ${r.top[k].map(({ a, s }) => `${a.name} ${s}`).jo
 ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} von 100 · ${fmtKm(a.centerDist)} km zum Zentrum</span> <a class="bnb" href="${esc(airbnb(a, name))}" target="_blank" rel="noopener">Unterkünfte auf Airbnb <span aria-hidden="true">↗</span></a></li>`).join('\n')}
 </ol>
 </section>`).join('\n');
+  const faq = faqList(name, r, 'de');
   const jsonLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'StayMatch', item: `${BASE}/` },
@@ -201,6 +223,8 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
       { '@type': 'ListItem', position: 3, name, item: url }] },
     { '@type': 'WebPage', '@id': url, url, name: title, inLanguage: 'de', dateModified: date },
     datasetLd(d, name, url, 'de', r),
+    faqLd(faq, url),
+    appLd('de'),
     ...TYPES.map(([k, label]) => ({ '@type': 'ItemList', name: `Beste Viertel in ${name} für ${label}`, itemListOrder: 'https://schema.org/ItemListOrderDescending', numberOfItems: r.top[k].length,
       itemListElement: r.top[k].map(({ a }, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name })) })),
   ] };
@@ -238,6 +262,7 @@ ${ctaTop}
 <ul class="jump" aria-label="Sprungmarken"><li><a href="#kurz">Kurz und einfach</a></li>${TYPES.map(([k, label]) => `<li><a href="#${k}">${esc(label)}</a></li>`).join('')}<li><a href="#gerechnet">So wurde gerechnet</a></li><li><a href="#daten">Datenquelle</a></li><li><a href="#staedte">Weitere Städte</a></li></ul>
 ${simpleSection(name, r)}
 ${sections}
+${faqHtml(faq, 'de')}
 <p class="ctas"><a class="cta" href="${esc(appUrl)}">Eigene Gruppe in ${esc(name)} vergleichen</a><a class="cta alt" href="/#plugin">Unterkünfte dort bewerten: Plugin holen</a></p>
 <section id="gerechnet"><h2>So wurde gerechnet</h2>
 <ol>
@@ -294,6 +319,7 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
 </ol>
 </section>`).join('\n');
   const simple = TYPES_EN.map(([k, label]) => r.top[k][0] ? `<li>For ${esc(label.toLowerCase())}: <b>${esc(r.top[k][0].a.name)}</b>.</li>` : '').filter(Boolean).join('\n');
+  const faq = faqList(name, r, 'en');
   const jsonLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'StayMatch', item: `${BASE}/en` },
@@ -301,6 +327,8 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
       { '@type': 'ListItem', position: 3, name, item: url }] },
     { '@type': 'WebPage', '@id': url, url, name: title, inLanguage: 'en', dateModified: date },
     datasetLd(d, name, url, 'en', r),
+    faqLd(faq, url),
+    appLd('en'),
     ...TYPES_EN.map(([k, label]) => ({ '@type': 'ItemList', name: `Best neighborhoods in ${name} for ${label.toLowerCase()}`, itemListOrder: 'https://schema.org/ItemListOrderDescending', numberOfItems: r.top[k].length,
       itemListElement: r.top[k].map(({ a }, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name })) })),
   ] };
@@ -344,6 +372,7 @@ ${simple}
 <p>The points come from map data. They say nothing about prices or listings.</p>
 </section>
 ${sections}
+${faqHtml(faq, 'en')}
 <p class="ctas"><a class="cta" href="${esc(appUrl)}">Compare your own group in ${esc(name)}</a><a class="cta alt" href="/en#plugin">Rate listings there: get the plugin</a></p>
 <section id="gerechnet"><h2>How this was calculated</h2>
 <ol>
@@ -433,7 +462,8 @@ ${cards}
 
 // Sitemap mit lastmod der Stadtseiten (= Datenstand der Stadt)
 export function renderSitemap(cities) {
-  const fixed = ['', 'en', 'staedte', 'en/cities'].map(p => `  <url><loc>${BASE}/${p}</loc></url>`);
+  const newest = cities.map(c => c.date).sort().pop(); // Übersichten ändern sich mit dem jüngsten Datenstand
+  const fixed = ['', 'en', 'staedte', 'en/cities'].map(p => `  <url><loc>${BASE}/${p}</loc>${p.endsWith('staedte') || p.endsWith('cities') ? `<lastmod>${newest}</lastmod>` : ''}</url>`);
   // Viertel-Finder DE/EN, gegenseitig per hreflang verbunden
   const appAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/app"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/app"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/app"/>\n  `;
   for (const p of ['app', 'en/app']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${appAlt}</url>`);
@@ -446,6 +476,23 @@ export function renderSitemap(cities) {
     `  <url><loc>${BASE}/staedte/${c.slug}</loc><lastmod>${c.date}</lastmod>${alt(c)}</url>`,
     `  <url><loc>${BASE}/en/cities/${c.enSlug}</loc><lastmod>${c.date}</lastmod>${alt(c)}</url>`]);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...fixed, ...pages].join('\n')}\n</urlset>\n`;
+}
+
+// llms.txt: kurze Übersicht für Sprachmodelle (https://llmstxt.org), Städte aus den Daten
+export function renderLlms(cities) {
+  return `# StayMatch
+
+> Findet Stadtviertel, die zu einer Reisegruppe passen, aus OpenStreetMap-Daten (ODbL). Die Werte sind Schätzungen aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden.
+
+## Seiten
+- [Viertel-Finder](${BASE}/app): eigene Gruppe und Wünsche, im Browser gerechnet
+- [Städteübersicht](${BASE}/staedte)
+- [Städtevergleich](${BASE}/vergleich)
+- [Datenschutz](${BASE}/datenschutz)
+
+## Städte (beste Viertel je Reisetyp)
+${cities.map(c => `- [${c.name}](${BASE}/staedte/${c.slug}) ([English](${BASE}/en/cities/${c.enSlug})), Datenstand ${c.date}`).join('\n')}
+`;
 }
 
 export function build({ check = false } = {}) {
@@ -466,6 +513,7 @@ export function build({ check = false } = {}) {
   put(path.join(web, 'staedte.html'), renderOverview('de', items), 'staedte.html');
   put(path.join(web, 'en', 'cities.html'), renderOverview('en', items.slice().sort((a, b) => a.c.enName.localeCompare(b.c.enName))), 'en/cities.html');
   put(path.join(web, 'sitemap.xml'), renderSitemap(cities), 'sitemap.xml');
+  put(path.join(web, 'llms.txt'), renderLlms(cities), 'llms.txt');
   return { files: files.length, stale };
 }
 
