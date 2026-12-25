@@ -14,6 +14,10 @@
       const n = (d.extras || []).filter(x => x.kind === 'hostel' && SM.distM(a, x) <= v.r).length;
       if (n) rows.push(`<div class="muted">🛏️ ${n === 1 ? t('1 Hostel im Umkreis') : t('{n} Hostels im Umkreis', { n })}</div>`);
     }
+    // R7-599: Bibliotheken als ruhige, kostenlose Arbeitsorte (nur Anzeige; ältere Vorab-Daten kennen keine, dann steht nichts da)
+    const libs = (d.extras || []).filter(x => x.kind === 'library' && SM.distM(a, x) <= v.r).length;
+    const libText = libs === 1 ? t('1 Bibliothek im Umkreis, ruhig und kostenlos zum Arbeiten') : t('{n} Bibliotheken im Umkreis, ruhig und kostenlos zum Arbeiten', { n: libs });
+    if (libs) rows.push(`<div class="muted">📚 ${libText}</div>`);
     const x = I.accessFacts(a, d.pois, v.r);
     if (x.stepFree) {
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });

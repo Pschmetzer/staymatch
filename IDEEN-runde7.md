@@ -814,7 +814,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 596. [x] [dc-task:1747505920] **R7-596** 💡 **Beleg für Dienstreisen** Bei gewerblichem Gastgeber (`pro`) Hinweis „Rechnung mit Steuerausweis eher möglich“, als Plus wählbar. (S) Status: PR – Wunsch „Rechnung“ als Plus bei gewerblichem Gastgeber (auch aus dem Gastgeber-Abschnitt gelesen)
 597. [x] [dc-task:0711255008] **R7-597** 💡 **Wunsch-Profile Arbeit und Urlaub** Ein Klick setzt WLAN, Arbeitsplatz, ruhig und Self-Check-in, ein zweiter wechselt zu Urlaub, jedes Profil mit eigenem Geschmack aus `buildTaste` (gespeichert über `setSettings`). (S) Status: PR – Profile waren schon auf main; neu: eigener Geschmack je Profil (Stimme merkt sich das Profil, `buildTaste` filtert danach)
 598. [x] [dc-task:4226199226] **R7-598** 💡 **Steckertyp und Spannung** Land der Reise ergibt „Typ G, Adapter nötig“, aus einer kleinen Tabelle im Paket. (S) Status: PR – Hinweis in „Mehr Hinweise“, wenn EU-Stecker nicht (ganz) passen; Land aus der Unterkunftsseite, sonst bekannte Stadt
-599. **R7-599** 💡 **Bibliotheks-Wert** Viertel-Finder zählt öffentliche Bibliotheken (`amenity=library`) als ruhige, kostenlose Arbeitsorte für Remote-Arbeitende. Neuer Schlüssel in `CATEGORIES` (core.js). (S)
+599. [x] [dc-task:3336588049] **R7-599** 💡 **Bibliotheks-Wert** Viertel-Finder zählt öffentliche Bibliotheken (`amenity=library`) als ruhige, kostenlose Arbeitsorte für Remote-Arbeitende. Neuer Schlüssel in `CATEGORIES` (core.js). (S) Status: PR – Bibliotheken werden abgefragt und auf der Viertel-Karte gezählt, bewusst nicht gewertet (die Vorab-Daten haben noch keine; Vorab-Städte zeigen sie erst nach dem nächsten Datenlauf)
 
 ### Barrierefreiheit und Mobilität
 

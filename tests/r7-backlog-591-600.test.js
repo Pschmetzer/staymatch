@@ -46,3 +46,12 @@ test('R7-598: Stecker je Reiseland, Stadt nur ohne Land, unbekannt bleibt stumm'
   assert.ok(X.roomNotes(x, { country: 'United Kingdom' }).info.includes('Steckdosen Typ G, 230 V: Adapter nötig (für Stecker aus Deutschland)'));
   assert.ok(X.roomNotes(x, { city: 'Tokio' }).info.some(i => i.includes('100 V')));
 });
+
+test('R7-599: Bibliotheken werden abgefragt und gesammelt, aber nicht gewertet', () => {
+  const C = require('../shared/core.js');
+  const SM = C.splitRows ? C : globalThis.StayMatchCore;
+  const { extras, raw } = SM.splitRows([{ lat: 52.5, lon: 13.4, amenity: 'library', name: 'Stadtbibliothek' }], () => []);
+  assert.deepEqual(extras.map(x => x.kind), ['library']);
+  assert.deepEqual(raw, []);
+  assert.ok(SM.EXTRA_TAGS.some(([k, v]) => k === 'amenity' && v === 'library'));
+});
