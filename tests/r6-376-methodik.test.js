@@ -28,3 +28,8 @@ test('R6-376: Stadtseiten und „Wie wir rechnen“ verlinken die Seite', () => 
   assert.match(read('staedte/berlin.html'), /href="\/methodik"/);
   assert.match(read('en/cities/berlin.html'), /href="\/en\/methodology"/);
 });
+
+test('R6-376: jeder Reisetyp hat einen englischen Namen', async () => {
+  const { PRESET_EN } = await import('../scripts/build-city-pages.mjs');
+  assert.deepEqual(Object.keys(C.PRESETS).filter(k => !PRESET_EN[k]), []);
+});

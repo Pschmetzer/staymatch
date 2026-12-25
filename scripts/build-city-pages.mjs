@@ -461,7 +461,7 @@ ${cards}
 }
 
 // Methodik-Seite /methodik und /en/methodology (R6-376): Gewichte, Umkreise und Datenstand, alles aus Code und Daten
-const PRESET_EN = { party: 'Party', chill: 'Chill', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort' };
+export const PRESET_EN = { daily: 'Everyday', party: 'Party', chill: 'Chill', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort' };
 export const methodUrl = lang => (lang === 'de' ? `${BASE}/methodik` : `${BASE}/en/methodology`);
 export function renderMethod(lang, items) {
   const de = lang === 'de', url = methodUrl(lang);
@@ -488,7 +488,7 @@ export function renderMethod(lang, items) {
     lead: 'Diese Seite beschreibt die Punkte im Viertel-Finder und auf den Stadtseiten. Sie sind eine Schätzung aus Kartendaten, keine Preise und keine Bewertungen.',
     data: ['daten', 'Daten', `<p>Alle Orte und Viertel stammen aus OpenStreetMap (© OpenStreetMap-Mitwirkende, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a>), abgerufen über die Overpass-API. Als Viertel zählt, was dort als Stadtteil, Quartier oder Nachbarschaft eingetragen ist. Fast Food zählt nur zu einem Drittel wie ein Restaurant.</p>`],
     calc: ['rechnung', 'Rechnung', [`Je Viertel zählen die Orte jeder Kategorie im Umkreis. Ein Ort direkt am Viertelpunkt zählt 1, am Rand des Umkreises 0,5.`,
-      `Bezugswert je Kategorie ist das 95. Perzentil der Viertel einer Stadt. Bis dahin ist der Wert 0,9 × Wurzel(Summe / Bezugswert), darüber steigt er bis 1 beim höchsten Viertel.`,
+      `Bezugswert je Kategorie ist das 95. Perzentil der Viertel einer Stadt (bei Clubs mindestens 6, damit ein einzelner Club nicht schon als voll zählt). Bis dahin ist der Wert 0,9 × Wurzel(Summe / Bezugswert), darüber steigt er bis 1 beim höchsten Viertel.`,
       `ÖPNV zählt als Weg zur nächsten Station: voll bis 300 m, null ab 1200 m.`,
       `Ein Reisetyp bekommt den gewichteten Anteil seiner erfüllten Wünsche. Negative Gewichte ziehen davon etwas ab. Ergebnis: 0 bis 100.`,
       `Die Stadtseiten zeigen nur Viertel mit mindestens 10 Orten (und mindestens 2 aus den gesuchten Kategorien), höchstens ${MAX_CENTER_M / 1000} km vom Zentrum.`,
@@ -500,7 +500,7 @@ export function renderMethod(lang, items) {
     lead: 'This page describes the points in the neighborhood finder and on the city pages. They are an estimate from map data, not prices and not reviews.',
     data: ['daten', 'Data', `<p>All places and neighborhoods come from OpenStreetMap (© OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a>), fetched through the Overpass API. A neighborhood is whatever is mapped there as a suburb, quarter or neighborhood. Fast food counts as one third of a restaurant.</p>`],
     calc: ['rechnung', 'Calculation', [`For each neighborhood we count the places of every category within its radius. A place right at the neighborhood point counts 1, one at the edge 0.5.`,
-      `The reference per category is the 95th percentile of a city’s neighborhoods. Up to it the value is 0.9 × square root(sum / reference); above it rises to 1 at the highest neighborhood.`,
+      `The reference per category is the 95th percentile of a city’s neighborhoods (at least 6 for clubs, so that a single club does not count as full). Up to it the value is 0.9 × square root(sum / reference); above it rises to 1 at the highest neighborhood.`,
       `Public transport counts as the distance to the nearest station: full up to 300 m, zero from 1,200 m.`,
       `A trip type gets the weighted share of its wishes that are met. Negative weights take something off. Result: 0 to 100.`,
       `City pages only show neighborhoods with at least 10 places (and at least 2 from the wanted categories), at most ${MAX_CENTER_M / 1000} km from the center.`,
