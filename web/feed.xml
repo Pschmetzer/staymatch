@@ -20,6 +20,14 @@
 &lt;li&gt;Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.&lt;/li&gt;
 &lt;li&gt;FAQ auf 8 Fragen gekürzt, der Rest steht auf der neuen Hilfe-Seite.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Plugin: Haustiere, Rauchen, Registriernummer (R7-611 bis R7-616)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Höchstzahl an Tieren laut Hausregeln wird mit deiner Angabe verglichen.&lt;/li&gt;
+&lt;li&gt;Allergie-Hinweis erkennt auch „Gastgeber hat Hund/Katze“.&lt;/li&gt;
+&lt;li&gt;„Nicht eingezäunt“ gilt nicht mehr als eingezäunter Garten; mit Hund gibt es dann einen Hinweis zum Nachfragen.&lt;/li&gt;
+&lt;li&gt;„Rauchen erlaubt“ ist jetzt eine Warnung (außer du rauchst); Verbote wie „No smoking allowed“ lösen sie nicht mehr aus.&lt;/li&gt;
+&lt;li&gt;Warnung, wenn in einer Stadt mit Registrierpflicht (z. B. Paris, Barcelona, Berlin, Rom) im gelesenen Text keine Nummer steht.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.&lt;/li&gt;
