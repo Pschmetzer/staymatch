@@ -444,7 +444,7 @@ export function renderOverview(lang, items) {
 <div class="cards" id="cities">
 ${cards}
 </div>
-<p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="/app" hreflang="de">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
+<p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
 <footer>
 <p>${de ? 'Daten: © OpenStreetMap-Mitwirkende' : 'Data: © OpenStreetMap contributors'}, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">${de ? 'Quelle' : 'source'}</a>.</p>
 <ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>

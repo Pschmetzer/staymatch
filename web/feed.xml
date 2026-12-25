@@ -4,19 +4,29 @@
   <title>StayMatch: Änderungen</title>
   <subtitle>Neue Funktionen und Korrekturen an Plugin, Viertel-Finder und Website</subtitle>
   <id>tag:staymatch.pro,2026:changelog</id>
-  <updated>2026-11-14T00:00:00Z</updated>
+  <updated>2026-12-25T00:00:00Z</updated>
   <link rel="self" type="application/atom+xml" href="https://staymatch.pro/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://staymatch.pro/"/>
   <author><name>StayMatch</name></author>
   <icon>https://staymatch.pro/favicon.svg</icon>
   <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-11-14)</title>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-25)</title>
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-11-14T00:00:00Z</updated>
+    <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Neues Erscheinungsbild (R7-299 bis R7-301)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.&lt;/li&gt;
+&lt;li&gt;„Für wen?“ nennt jetzt auch Familien.&lt;/li&gt;
+&lt;li&gt;Neben dem GitHub-Link steht das Datum des letzten Commits.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Bewertungshinweise sprachunabhängig (R7-112)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Plugin-Parser (R6-92 bis R6-101)&lt;/h3&gt;
 &lt;ul&gt;
