@@ -76,3 +76,12 @@ test('R6-228: gleichnamige Teilflächen eines Parks zählen bis 400 m als ein Or
   assert.equal(SM.dedupePois([at(0, cafe), at(150, cafe)]).length, 2);
   assert.equal(SM.dedupePois([at(0, garden), at(150, cafe)]).length, 2);
 });
+
+test('R6-229: Privat- und Schulgärten zählen nicht als Chillen', () => {
+  require('../web/scoring.js'); const SM = globalThis.StayMatch;
+  const cats = name => SM.categoriesOf({ leisure: 'garden', name });
+  for (const n of ['Privatgarten', 'Schulgarten der Picasso Grundschule', 'Jardin privé', 'Vorgarten', 'Hausgarten']) assert.deepEqual(cats(n), [], n);
+  for (const n of ['Rosengarten', 'Hausburgpark', 'Von-der-Schulenburg-Park', '']) assert.deepEqual(cats(n), ['chill'], n);
+  assert.deepEqual(SM.categoriesOf({ leisure: 'garden', 'garden:type': 'residential' }), []);
+  assert.deepEqual(SM.categoriesOf({ leisure: 'garden', tourism: 'attraction', name: 'Privatgarten' }), ['sights']);
+});
