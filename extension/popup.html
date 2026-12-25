@@ -34,6 +34,15 @@ footer a,footer button{font-size:12px;color:#e0475b;background:none;border:0;cur
 <label style="display:block"><input type="checkbox" id="optHideUnfit"> <span data-i18n="popup.hideUnfit">Nicht passende Karten ausblenden statt abdunkeln</span></label>
 <label style="display:block"><input type="checkbox" id="optPhotos" checked> <span data-i18n="popup.photos">Fotos im Panel und Popup</span></label>
 <label style="display:block;margin-top:4px"><span data-i18n="popup.theme">Panel-Design:</span> <select id="optTheme"><option value="auto" data-i18n="popup.theme.auto">automatisch</option><option value="light" data-i18n="popup.theme.light">hell</option><option value="dark" data-i18n="popup.theme.dark">dunkel</option></select></label>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.topN">Top-Treffer im Panel:</span> <select id="optTopN"><option value="3">3</option><option value="5">5</option></select></label>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.side">Panel-Position:</span> <select id="optSide"><option value="right" data-i18n="opts.side.right">rechts unten</option><option value="left" data-i18n="opts.side.left">links unten</option><option value="free" data-i18n="popup.side.free" disabled hidden>frei verschoben</option></select></label>
+<details class="muted" style="margin:4px 0"><summary data-i18n="popup.help">Was bewirken diese Einstellungen?</summary><ul style="margin:4px 0;padding-left:18px">
+<li data-i18n="popup.help.badges">Punkte: jede Airbnb-Karte bekommt ihren Passt-Wert (0 bis 100).</li>
+<li data-i18n="popup.help.sortCards">Sortieren: die Karten auf Airbnb stehen mit dem höchsten Passt-Wert zuerst.</li>
+<li data-i18n="popup.help.hideUnfit">Ausblenden: was nicht passt, verschwindet aus der Liste, statt nur blass zu werden.</li>
+<li data-i18n="popup.help.photos">Fotos: aus lädt StayMatch keine Vorschaubilder.</li>
+<li data-i18n="popup.help.topN">Top-Treffer: so viele zeigt das Panel auf der Suchseite oben an.</li>
+<li data-i18n="popup.help.side">Position: die Ecke des Panels. Du kannst es auf Airbnb auch an der Kopfzeile verschieben.</li></ul></details>
 <button id="share" data-i18n="popup.share" style="margin-top:6px;font-size:12px;color:#e0475b;background:none;border:0;cursor:pointer;padding:0">Merkliste kopieren</button>
 <div id="backup" class="muted warn" hidden></div>
 <div id="stats" class="muted"></div>

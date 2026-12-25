@@ -377,6 +377,12 @@ $('file').onchange = async e => {
   } catch (err) { alert(err?.message || t('popup.readFail')); }
   e.target.value = ''; // R7: dieselbe Datei lässt sich erneut wählen
 };
+// R6-166: ein von Hand verschobenes Panel wird als „frei verschoben“ angezeigt; eine Ecke zu wählen dockt es wieder an
+function showSide(st) {
+  const free = !!st.panelPos, o = $('optSide').querySelector('[value="free"]');
+  o.hidden = o.disabled = !free;
+  $('optSide').value = free ? 'free' : st.panelSide === 'left' ? 'left' : 'right';
+}
 chrome.storage.local.get('settings').then(r => {
   const st = r.settings || {};
   $('optBadges').checked = st.showBadges !== false;
@@ -387,6 +393,8 @@ chrome.storage.local.get('settings').then(r => {
   $('optScoreOnly').checked = !!st.scoreOnly;
   $('optBlind').checked = !!st.blind;
   $('optPhotos').checked = st.panelPhotos !== false;
+  $('optTopN').value = st.topN === 5 ? '5' : '3';
+  showSide(st);
   $('optNoPrices').checked = !!st.share?.noPrices;
   $('optNoEmoji').checked = !!st.share?.noEmoji;
   $('optMarkdown').checked = !!st.share?.markdown;
@@ -407,6 +415,8 @@ function setSetting(patch) {
 $('optBadges').onchange = e => setSetting({ showBadges: e.target.checked });
 $('optSortCards').onchange = e => setSetting({ sortCards: e.target.checked });
 $('optHideUnfit').onchange = e => setSetting({ hideUnfit: e.target.checked });
+$('optTopN').onchange = e => setSetting({ topN: e.target.value === '5' ? 5 : undefined });
+$('optSide').onchange = async e => { await setSetting({ panelSide: e.target.value === 'left' ? 'left' : undefined, panelPos: undefined }); showSide(extraKeys.settings); };
 $('optTheme').onchange = e => setSetting({ theme: e.target.value });
 $('optScale').onchange = e => setSetting({ fontScale: +e.target.value || 1 });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });

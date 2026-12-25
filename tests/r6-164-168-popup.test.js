@@ -65,3 +65,19 @@ test('R6-165: die Suchseite speichert Bild und Luxus-Merkmal in lastSearch.top',
   assert.equal(by['111'].lux, true);
   assert.equal(by['222'].lux, false);
 });
+
+test('R6-166: Top-Treffer und Panel-Position im Popup, Hilfetexte in beiden Sprachen', { skip }, async () => {
+  const p = popup({ settings: { topN: 5, panelPos: { x: 10, y: 20 } } });
+  await until(() => p.$('optTopN').value === '5');
+  assert.equal(p.$('optSide').value, 'free');
+  const change = (id, v) => { p.$(id).value = v; p.$(id).dispatchEvent(new p.w.Event('change')); };
+  change('optSide', 'left');
+  await until(() => p.chrome.data.settings.panelSide === 'left');
+  assert.equal(p.chrome.data.settings.panelPos, undefined);
+  await until(() => p.$('optSide').querySelector('[value="free"]').hidden);
+  change('optTopN', '3');
+  await until(() => !('topN' in p.chrome.data.settings));
+  assert.equal(p.doc.querySelectorAll('[data-i18n^="popup.help."]').length, 6);
+  const en = popup({}, { lang: 'en' });
+  await until(() => en.doc.querySelector('[data-i18n="popup.help"]').textContent === 'What do these settings do?');
+});
