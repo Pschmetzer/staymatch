@@ -2,6 +2,8 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Grundwert': 'Base value',
+    'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
     'Das spricht dafür: {list}': 'In its favour: {list}',
     'Versorgung': 'Supplies',
     'Bars': 'Bars',
@@ -11,6 +13,8 @@
     '🔗 Link': '🔗 Link',
     'Ruhig': 'Quiet',
     'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
+    'Lieber nicht: {label}': 'Rather not: {label}',
+    '{name} möchte lieber nicht: {list}. −{n} Punkte.': '{name} would rather not have: {list}. −{n} points.',
     'Ruhe (geschätzt)': 'Quiet (estimated)',
     'Ankunft mit Gepäck': 'Arrival with luggage',
     '{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)': '{km} km{mi} to the anchor point, ≈ {m} min on foot with luggage (rough estimate)',
@@ -88,7 +92,8 @@
     'Gehört zur selben Gegend: {list}': 'Part of the same district: {list}',
     'Unterkünfte hier auf Airbnb ansehen: {name} (neuer Tab)': 'View stays here on Airbnb: {name} (new tab)',
     'Unterkünfte hier auf Airbnb ansehen →': 'View stays here on Airbnb →',
-    'Auf Karte ansehen: {name} (neuer Tab)': 'View on map: {name} (new tab)',
+    'Auf Karte ansehen: {name}': 'View on map: {name}',
+    'In OpenStreetMap öffnen: {name} (neuer Tab)': 'Open in OpenStreetMap: {name} (new tab)',
     'Auf Karte ansehen': 'View on map',
     'Vergleichen': 'Compare',
     '{h} Std. {m} Min.': '{h} h {m} min',

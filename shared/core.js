@@ -162,11 +162,15 @@
     return { rows, dropped };
   }
 
+  // R6-301: Namen aus OpenStreetMap, Links und Dateien ohne Steuer- und Formatzeichen (U+202E dreht die Anzeige um und fälscht Namen).
+  // ZWNJ und ZWJ bleiben: sie drehen nichts und gehören zu persischen Namen und Emoji.
+  const cleanText = s => String(s).replace(/[\t\n\r]+/g, ' ').replace(/(?![\u200C\u200D])[\p{Cc}\p{Cf}]/gu, '');
+
   // Zeilen (Arrays, Spalten laut fields) → Tag-Objekte; leere Zellen fallen weg
   function rowsToTags(fields, rows) {
     return rows.map(v => {
       const t = {};
-      fields.forEach((f, i) => { const x = v[i]; if (x !== '' && x != null) t[f] = x; });
+      fields.forEach((f, i) => { let x = v[i]; if (typeof x === 'string') x = cleanText(x); if (x !== '' && x != null) t[f] = x; });
       return t;
     });
   }
@@ -184,7 +188,8 @@
       const x = col[r];
       if (x === 0) continue;
       if (words && words[x - 1] === undefined) throw new Error('Unbekannter Code in Spalte ' + f);
-      emit(r, words ? words[x - 1] : x);
+      const v = words ? words[x - 1] : x, c = typeof v === 'string' ? cleanText(v) : v; // R6-301
+      if (c !== '') emit(r, c);
     }
   }
   const rowCount = d => (d.cols ? d.cols[d.fields[0]].length : d.rows.length);
@@ -264,7 +269,7 @@
     const m = MIN_HALF, ml = m / Math.cos(lat * Math.PI / 180);
     const widened = n - s < 2 * m - 1e-9 || e - w < 2 * ml - 1e-9;
     s = Math.min(s, lat - m); n = Math.max(n, lat + m); w = Math.min(w, lon - ml); e = Math.max(e, lon + ml);
-    const parts = String(hit.display_name || hit.name || '').split(',').map(x => x.trim());
+    const parts = cleanText(hit.display_name || hit.name || '').split(',').map(x => x.trim());
     const name = parts[0];
     return { lat, lon, bbox: [s, w, n, e], name, widened, wide: widened ? (parts[1] || name) : '' };
   }
@@ -280,7 +285,7 @@
       if (accept && !accept(r)) continue;
       const key = r.display_name.split(',').map(x => x.trim()).filter((_, i, arr) => i === 0 || i >= arr.length - 2).join('|').toLowerCase();
       if (seen.has(key)) continue;
-      seen.add(key); out.push(r);
+      seen.add(key); out.push({ ...r, display_name: cleanText(r.display_name) }); // R6-301
       if (out.length >= max) break;
     }
     return out;
@@ -304,7 +309,7 @@
   Object.assign(api, {
     isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
-    parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
+    parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });
   // @web-only-end
   root.StayMatchCore = api;

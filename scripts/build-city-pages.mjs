@@ -113,7 +113,6 @@ function barsSvg(items, label) {
   }).join('');
   return `<svg class="bars" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>${rows}</svg>`;
 }
-const SVG_CSS = '.bars{display:block;max-width:100%;height:auto;margin:10px 0}.bars .sl,.bars .sv{fill:var(--text);font:13px Inter,system-ui,sans-serif}.bars .sb{fill:var(--accent)}';
 // Rechenweg: Gewichte je Reisetyp stammen aus C.PRESETS, Zahlen aus den Konstanten dieser Datei
 function weightsTable(lang) {
   const L = L10N[lang], types = lang === 'de' ? TYPES : TYPES_EN;
@@ -122,7 +121,6 @@ function weightsTable(lang) {
   const body = types.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${cats.map(c => `<td>${C.PRESETS[k].w[c] ?? 0}</td>`).join('')}</tr>`).join('');
   return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
 }
-const TABLE_CSS = '.tw{overflow-x:auto;margin:10px 0}.tw table{border-collapse:collapse;font-size:14px}.tw caption{text-align:left;color:var(--muted);padding-bottom:4px}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--text)}.tw td{text-align:right}';
 // Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ in robots.txt gesperrt ist; Lizenz und Quelle stehen drin
 function datasetLd(d, name, url, lang, r) {
   return { '@type': 'Dataset', '@id': url + '#daten', name: lang === 'de' ? `Viertel-Wertungen ${name}` : `Neighborhood scores ${name}`,
@@ -205,7 +203,7 @@ export function renderPage(file, d, ctx = {}) {
   const picks = [['party', 'Party'], ['family', 'Familien'], ['chill', 'Ruhe']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
   const desc = `Wo übernachten in ${name}? ${picks.join(', ')}. ${r.eligible} Viertel aus OpenStreetMap-Daten verglichen, Stand ${dateDe}.`;
   const appUrl = `/app?c=${encodeURIComponent(name)}`;
-  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.png`;
+  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.jpg`;
   const others = (ctx.cities || []).filter(c => c.slug !== key);
   const sections = TYPES.map(([k, label, text]) => `<section id="${k}">
 <h2>${esc(label)}</h2>
@@ -249,9 +247,8 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
-<style>${SVG_CSS}${TABLE_CSS}.pts{color:var(--muted);font-size:14px;margin-left:6px}ol{padding-left:22px}.bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cta{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}.cta.alt{background:none;color:var(--text);border:1px solid var(--muted)}.simple{border:1px solid var(--muted);border-radius:12px;padding:4px 16px;margin:20px 0}.jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:16px 0}.jump li{margin:0}.sticky{display:none}@media(max-width:700px){main{padding-bottom:96px}.sticky{display:block;position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);text-align:center;z-index:5}.sticky .cta{display:block}}</style>
 <script type="application/ld+json">${ld}</script>
-</head><body><main>
+</head><body class="stadt"><main>
 <nav class="crumbs" aria-label="Brotkrümel"><a href="/">StayMatch</a> › <a href="/staedte">Städte</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Wo übernachten in ${esc(name)}? Beste Viertel</h1>
 <p class="stand">Stand der Daten: ${dateDe}. Bewertet werden Bars, Restaurants, Sehenswürdigkeiten, Bahnhöfe, Parks und mehr im Umkreis von ${r.radius} m um jedes Viertel (${r.areas} Viertel in den Daten, ${r.eligible} davon mit genug Orten und höchstens ${MAX_CENTER_M / 1000} km vom Zentrum; ${r.pois} Orte).</p>
@@ -308,7 +305,7 @@ export function renderPageEn(file, d, ctx = {}) {
   const picks = [['party', 'Party'], ['family', 'Families'], ['chill', 'Quiet']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
   const desc = `Where to stay in ${name}? ${picks.join(', ')}. ${r.eligible} neighborhoods compared from OpenStreetMap data, as of ${date}.`;
   const appUrl = `/en/app?c=${encodeURIComponent(name)}`;
-  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.png`;
+  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og-en.jpg`;
   const others = (ctx.cities || []).filter(c => c.slug !== key);
   const sections = TYPES_EN.map(([k, label, text]) => `<section id="${k}">
 <h2>${esc(label)}</h2>
@@ -353,9 +350,8 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
-<style>${SVG_CSS}${TABLE_CSS}.pts{color:var(--muted);font-size:14px;margin-left:6px}ol{padding-left:22px}.bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cta{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}.cta.alt{background:none;color:var(--text);border:1px solid var(--muted)}.simple{border:1px solid var(--muted);border-radius:12px;padding:4px 16px;margin:20px 0}.jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:16px 0}.jump li{margin:0}.sticky{display:none}@media(max-width:700px){main{padding-bottom:96px}.sticky{display:block;position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);text-align:center;z-index:5}.sticky .cta{display:block}}</style>
 <script type="application/ld+json">${ld}</script>
-</head><body><main>
+</head><body class="stadt"><main>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/en">StayMatch</a> › <a href="/en/cities">Cities</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Where to stay in ${esc(name)}? Best neighborhoods</h1>
 <p class="stand">Data from ${date}. We score bars, restaurants, sights, stations, parks and more within ${r.radius} m of each neighborhood (${r.areas} neighborhoods in the data, ${r.eligible} of them with enough places and at most ${MAX_CENTER_M / 1000} km from the center; ${r.pois} places).</p>
@@ -432,16 +428,15 @@ export function renderOverview(lang, items) {
 <link rel="alternate" hreflang="x-default" href="${de ? url : alt}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="${de ? 'de_DE' : 'en_US'}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${BASE}/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${BASE}/og${lang === 'en' ? '-en' : ''}.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#fbfaf8">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
-<style>.pts{color:var(--muted);font-size:14px;margin-left:6px}#filter{border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:18px 0}#filter legend{padding:0 6px;color:var(--muted);font-size:14px}#filter label{display:inline-block;margin:4px 14px 4px 0;color:var(--text);cursor:pointer}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}.card{border:1px solid var(--line);border-radius:14px;padding:4px 16px 8px;background:var(--bg2)}.card h2{margin:10px 0 0}.card .meta{font-size:13px;margin:2px 0 6px}.picks{list-style:none;padding:0;margin:0}.picks li{margin:3px 0;font-size:14px}.cards[data-f="party"] li:not([data-type="party"]),.cards[data-f="family"] li:not([data-type="family"]),.cards[data-f="chill"] li:not([data-type="chill"]),.cards[data-f="sights"] li:not([data-type="sights"]),.cards[data-f="foodie"] li:not([data-type="foodie"]){display:none}main{max-width:1000px}</style>
 <script type="application/ld+json">${ld}</script>
-</head><body><main>
+</head><body class="staedte"><main>
 <nav class="crumbs" aria-label="${de ? 'Brotkrümel' : 'Breadcrumb'}"><a href="${de ? '/' : '/en'}">StayMatch</a> › <span aria-current="page">${de ? 'Städte' : 'Cities'}</span></nav>
 <h1>${de ? 'Städte im Überblick' : 'Cities at a glance'}</h1>
 <p class="stand">${de ? `${items.length} Städte, je Reisetyp das bestplatzierte Viertel. Alles aus OpenStreetMap-Daten berechnet; die Punkte (0 bis 100) sind eine Schätzung, keine Preise und keine Bewertungen. Wähle einen Reisetyp, um die Städte danach zu ordnen.` : `${items.length} cities, the top neighborhood for each trip type. Everything is calculated from OpenStreetMap data; the points (0 to 100) are an estimate, not prices and not reviews. Pick a trip type to sort the cities by it. The city pages are available in English and German.`}</p>
@@ -449,7 +444,7 @@ export function renderOverview(lang, items) {
 <div class="cards" id="cities">
 ${cards}
 </div>
-<p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="/app" hreflang="de">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
+<p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
 <footer>
 <p>${de ? 'Daten: © OpenStreetMap-Mitwirkende' : 'Data: © OpenStreetMap contributors'}, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">${de ? 'Quelle' : 'source'}</a>.</p>
 <ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
@@ -463,7 +458,10 @@ ${cards}
 // Sitemap mit lastmod der Stadtseiten (= Datenstand der Stadt)
 export function renderSitemap(cities) {
   const newest = cities.map(c => c.date).sort().pop(); // Übersichten ändern sich mit dem jüngsten Datenstand
-  const fixed = ['', 'en', 'staedte', 'en/cities'].map(p => `  <url><loc>${BASE}/${p}</loc>${p.endsWith('staedte') || p.endsWith('cities') ? `<lastmod>${newest}</lastmod>` : ''}</url>`);
+  // Startseite DE/EN: wie in ihren <link rel="alternate">, x-default ist die deutsche
+  const homeAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/"/>\n  `;
+  const fixed = ['', 'en'].map(p => `  <url><loc>${BASE}/${p}</loc>${homeAlt}</url>`);
+  for (const p of ['staedte', 'en/cities']) fixed.push(`  <url><loc>${BASE}/${p}</loc><lastmod>${newest}</lastmod></url>`);
   // Viertel-Finder DE/EN, gegenseitig per hreflang verbunden
   const appAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/app"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/app"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/app"/>\n  `;
   for (const p of ['app', 'en/app']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${appAlt}</url>`);
