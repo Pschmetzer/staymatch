@@ -899,7 +899,7 @@ function renderCompare() {
   const cell = (v, win, side) => `<td class="${win === side ? 'win' : ''}">${v}${win === side ? ' ✓' : ''}</td>`;
   const row = (label, x) => `<tr><th scope="row">${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
   el.innerHTML = `<div class="card"><table class="cmp-table"><caption>${t('Vergleich: {a} gegen {b}', { a: escapeHtml(A.name), b: escapeHtml(B.name) })}</caption>
-    <thead><tr><th scope="col"></th><th scope="col">${escapeHtml(A.name)}</th><th scope="col">${escapeHtml(B.name)}</th></tr></thead>
+    <thead><tr><td></td><th scope="col">${escapeHtml(A.name)}</th><th scope="col">${escapeHtml(B.name)}</th></tr></thead>
     <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c.total)}
     ${c.persons.map(p => row(t('Zufriedenheit {name}', { name: p.name }), p)).join('')}
     ${c.cats.map(x => row(t('{label} (Anzahl)', { label: lab(x.label) }), x)).join('')}</tbody></table>
