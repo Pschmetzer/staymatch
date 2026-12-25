@@ -223,7 +223,12 @@
   chrome.storage.onChanged?.addListener(ch => {
     if (ch.settings) setSettings(ch.settings.newValue);
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
-    if (ch.trip && SMC.route) { SMC.search?.reset(); SMC.route(); }
+    if (ch.trip && SMC.route) {
+      SMC.search?.reset(); SMC.route();
+      // Unterkunftsseite: route() baut bei gleicher Adresse nichts neu, Viertel und Personen kämen erst nach Neuladen
+      const room = location.pathname.match(P.ROOM_RE)?.[1];
+      if (room) SMC.room?.reread(room);
+    }
   });
   // Erst wenn die Einstellungen da sind, wird geschrieben (sonst gälten kurz die Standardwerte, auch bei aktiver Pause)
   const ready = chrome.storage.local.get('settings').then(r => setSettings(r.settings)).catch(() => {});
@@ -422,6 +427,11 @@
   keys.KeyD = () => { say(settings.panelSide === 'left' && !settings.panelPos ? t('panel.say.dockedRight') : t('panel.say.dockedLeft')); dockToggle(); };
   keys.KeyM = () => { for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); say(box.classList.contains('min') ? t('panel.say.collapsed') : t('panel.say.expanded')); } } };
   document.addEventListener('keydown', onKey, true);
+  // R5-124: dieselben Aktionen über chrome.commands, mit selbst gewählten Tasten (Alt+Shift wechselt bei manchen das Tastaturlayout)
+  const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK' };
+  chrome.runtime?.onMessage?.addListener((msg, sender) => {
+    if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) keys[COMMANDS[msg.command]]?.();
+  });
 
   // Kartenverschieben und Zoomen ändert nur diese Parameter (Liste in pool.js); das ist keine neue Suche (Panel und Budgeteingabe bleiben)
   // R5-114: ändert Airbnb beim Verschieben mit (search_type=user_map_move); echte Filter haben eigene Parameter
@@ -465,6 +475,7 @@
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
       }
       if (isList(path)) SMC.search.handle().catch(e => console.debug('StayMatch:', e));
+      else if (roomId) SMC.room.refresh(roomId);
     }
     SMC.route = route;
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten

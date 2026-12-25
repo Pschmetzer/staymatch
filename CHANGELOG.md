@@ -14,6 +14,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Stadtseiten: Häufige Fragen (mit `FAQPage`- und `WebApplication`-JSON-LD) und `llms.txt`.
 - Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.
 - Plugin: Airbnb-Karten nach Passt-Wert sortieren oder Unpassende ausblenden; Budget bei Währungswechsel mit festen Kursen umrechnen; „Neu seit letzter Suche“ und „Preis gesunken“ an der Karte; Entfernung zur Kartenmitte; Mini-Leiste, Ausschlussgründe, „Zweite Chance“ und Dealbreaker im Panel.
+- Plugin: Tastenkürzel zusätzlich unter chrome://extensions/shortcuts frei belegbar; Alt+Shift+Buchstabe bleibt (R5-124).
 - Popup: Vergleich zweier Merkzettel-Einträge mit Lageskizze; „Seite prüfen“ mit Zählern über Tage.
 
 ### Geändert
