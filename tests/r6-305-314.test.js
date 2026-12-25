@@ -95,3 +95,23 @@ test('R6-310: jede ID, die app.js mit $() sucht, gibt es in app.html und en/app.
     assert.deepEqual(missing, [], `${page}: fehlende IDs`);
   }
 });
+
+test('R6-311: LABELS, POI_COLORS und Übersetzungen decken alle CATEGORIES ab', () => {
+  const { CATEGORIES } = require('../web/core.js');
+  const keys = src => [...src.matchAll(/(?:^|[{,]\s*)(\w+):/g)].map(m => m[1]);
+  const table = (file, name) => keys(new RegExp(`const ${name} = (\\{.*\\});`).exec(read(file))[1].replace(/'[^']*'/g, "''"));
+  for (const [file, name] of [['scoring.js', 'LABEL_TXT'], ['app.js', 'POI_COLORS'], ['app.js', 'CAT_T']]) {
+    const have = table(file, name);
+    assert.deepEqual(Object.keys(CATEGORIES).filter(k => !have.includes(k)), [], `${name} in ${file}`);
+  }
+});
+
+test('R6-311: eine Kategorie ohne Eintrag bekommt den Namen aus core.js', () => {
+  const C = require('../web/core.js');
+  C.CATEGORIES.neu = { label: 'Neuland', tags: [] };
+  try {
+    const SM = require('../web/scoring.js');
+    assert.deepEqual([SM.LABELS.neu[0], SM.LABELS.neu[1]], ['📍', 'Neuland']);
+    assert.equal(SM.LABELS.party[0], '🍸');
+  } finally { delete C.CATEGORIES.neu; }
+});
