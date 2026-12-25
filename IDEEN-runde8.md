@@ -12,7 +12,7 @@ Legende:
 
 1. **A1** Panel verschiebbar und andockbar, dazu Top-5-Ansicht. Datei:Zeile —. Status: PR (Verschieben und Andocken waren schon auf main, Top-5-Umschalter im Panel neu).
 2. **A2** „Seit deinem letzten Besuch“: neue Karten, gesunkene Preise, verschwundene Treffer aus dem Pool-Vergleich. Datei:Zeile —. [x] schon auf main (`sinceLastVisit`, Zeile im Panel in `content-search.js`, Test `ext-f3-since`). [dc-task:2766346459]
-3. **A3** Preisverlauf je Stadt als Median mit Zeitstempel. Datei:Zeile —. offen.
+3. **A3** Preisverlauf je Stadt als Median mit Zeitstempel. Datei:Zeile —. Status: PR (Verlauf je Stadt mit Suchtag, Median je Nacht und Anreise unter „Mehr zu dieser Seite“; das Preis-Protokoll gab es schon, aber ohne Zeitstempel und Anzeige). [dc-task:3111865091]
 4. **A4** Erinnerung vor Ablauf der kostenlosen Stornierung (`cancellation.until`, `chrome.alarms`) plus .ics-Export. Datei:Zeile —. offen.
 5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. offen.
 6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. in Arbeit (PR folgt)
