@@ -1158,6 +1158,8 @@
     "ai.note": "Vom Modell auf deinem Gerät formuliert, kann Fehler enthalten.",
     "ai.pc.label": "Pro & Contra formulieren",
     "ai.rs.label": "Begründung als Satz",
+    "ai.desc.label": "Beschreibung in 3 Stichpunkten",
+    "ai.desc.original": "Originaltext zeigen",
     //@@de@@
   });
   I.add('en', {
@@ -2314,6 +2316,8 @@
     "ai.note": "Written by the model on your device; it can be wrong.",
     "ai.pc.label": "Write pros and cons",
     "ai.rs.label": "Reasons as one sentence",
+    "ai.desc.label": "Description in 3 points",
+    "ai.desc.original": "Show original text",
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);

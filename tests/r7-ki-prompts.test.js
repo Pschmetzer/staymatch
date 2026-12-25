@@ -33,3 +33,13 @@ test('R7-692 Begründung: nur Umformulierung, keine neuen Zahlen, nur ein Satz',
   assert.equal(P.parse('Nur 5 Minuten zum Strand.', data), null);
   assert.equal(P.parse('* gut * sehr gut', data), null);
 });
+
+test('R7-693 Beschreibung: höchstens 3 Stichpunkte, Zahlen nur aus dem Text', () => {
+  const P = load('description-points.js');
+  const data = { text: 'Ruhige Wohnung, 5 Minuten zum Strand. 2 Doppelbetten. Keine Partys.' };
+  const { input, options } = P.build(data, 'en');
+  assert.equal(input, data.text); assert.equal(options.type, 'key-points'); assert.equal(options.outputLanguage, 'en');
+  assert.deepEqual(P.parse('* **Lage:** 5 Minuten zum Strand\n* 3 Doppelbetten\n* Keine Partys\n* Ruhig\n* Viertens', data), ['Lage: 5 Minuten zum Strand', 'Keine Partys', 'Ruhig']);
+  assert.equal(P.parse('\n', data), null);
+  assert.equal(P.build({ text: 'x'.repeat(9000) }, 'de').input.length, 6000);
+});

@@ -53,3 +53,24 @@ test('R7-692: Knopf je Karte macht aus den Gründen einen Satz', { skip }, async
   await D.until(() => /🤖 Die Unterkunft passt gut\./.test(root().textContent));
   assert.match(log.inputs[0], /^- /);
 });
+
+const ROOM = 'https://www.airbnb.de/rooms/111?check_in=2026-05-01&check_out=2026-05-05&adults=2';
+const DESC = 'Helle Wohnung mitten in Gràcia, ruhig zum Innenhof, zwei Minuten zum Markt. Ein Doppelbett und ein Schlafsofa. Bitte keine Partys und ab 22 Uhr Ruhe. Die Metro ist gleich um die Ecke, der Strand etwas weiter entfernt.';
+const roomBody = (extra = '') => `<main><h1>Loft</h1><div data-testid="book-it-default">100 € pro Nacht</div><div data-section-id="DESCRIPTION_DEFAULT"><p>${DESC}</p></div>${extra}</main>`;
+function roomPage(api, fake, { body = roomBody(), chrome = D.chromeMock({}) } = {}) {
+  const page = D.makePage({ url: ROOM, head: '<meta property="og:title" content="Loft">', body, chrome, scripts: [] });
+  const log = api ? fakeAI(page.w, api, fake) : null;
+  for (const f of D.CONTENT_SCRIPTS) page.w.eval(D.src(f));
+  return { ...page, log, root: () => D.shadow(page.doc, 'sm-room') };
+}
+
+test('R7-693: Beschreibung als Stichpunkte, Original einen Klick entfernt, nichts davon gespeichert', { skip }, async () => {
+  const { root, chrome, doc, w } = roomPage('Summarizer', { answer: '* Lage: Gràcia\n* Doppelbett und Schlafsofa\n* Keine Partys' });
+  await D.until(() => root() && button(root(), /3 Stichpunkten/));
+  button(root(), /3 Stichpunkten/).click();
+  await D.until(() => /Doppelbett und Schlafsofa/.test(root().textContent));
+  let shown = null; w.HTMLElement.prototype.scrollIntoView = function () { shown = this; };
+  button(root(), /Originaltext/).click();
+  assert.equal(shown, doc.querySelector('[data-section-id="DESCRIPTION_DEFAULT"]'));
+  assert.ok(!JSON.stringify(chrome.data).includes('Schlafsofa'));
+});
