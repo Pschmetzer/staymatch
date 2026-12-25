@@ -582,13 +582,14 @@
     return out;
   }
   // Robuste Empfehlung: bleibt Platz 1, wenn Preis, Sterne oder Viertel etwas mehr zählen?
-  function robustness(listings, ctx, topIds) {
+  // R7-679: bleiben die Top 3 dieselben, wenn Preis, Sterne oder Viertel etwas mehr zählen? pick = dieselbe Auswahl wie im Panel (👎, Filter)
+  function robustness(listings, ctx, topIds, pick = r => r.filter(l => !ctx.disliked?.has?.(l.id))) {
     if (!topIds?.length || listings.length < 4) return null;
-    const changed = [];
+    const top = topIds.slice(0, 3), changed = [];
     for (const k of ['price', 'rating', 'area']) {
-      const name = partName(k);
-      const r = R().rankListings(listings, { ...ctx, weightTweak: { ...ctx.weightTweak, [k]: (Number(ctx.weightTweak?.[k]) || 1) * 1.3 } }).filter(l => !ctx.disliked?.has?.(l.id)).map(l => l.id);
-      if (r[0] !== topIds[0]) changed.push(name);
+      const r = pick(R().rankListings(listings, { ...ctx, weightTweak: { ...ctx.weightTweak, [k]: (Number(ctx.weightTweak?.[k]) || 1) * 1.3 } }));
+      const now = new Set(r.slice(0, top.length).map(l => l.id));
+      if (top.some(id => !now.has(id))) changed.push(partName(k));
     }
     return changed.length ? { stable: false, text: tr('extras.robust.close', { list: changed.join(tr('extras.or')) }) } : { stable: true, text: tr('extras.robust.stable') };
   }
@@ -806,7 +807,7 @@
     (opt.history || []).forEach(add);
     add(cancelTradeoff(top, ctx.known));
     add(opt.lastYear);
-    if (opt.listings) add(robustness(opt.listings, ctx, top.map(l => l.id)));
+    if (opt.listings) add(robustness(opt.listings, ctx, top.map(l => l.id), opt.pick));
     return lines;
   }
 
