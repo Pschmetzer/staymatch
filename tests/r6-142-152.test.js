@@ -105,3 +105,36 @@ for (const [lang, rating, price] of [['de', '"4,9"', '"89,5"'], ['en', '"4.9"', 
     for (const x of [rating, price, '"Loft 2.0"']) assert.ok(text.includes(x), x + ' in ' + text);
   });
 }
+
+function bridge(local, data) {
+  const listeners = {}, sets = [];
+  const chrome = chromeMock(data);
+  const set = chrome.storage.local.set; chrome.storage.local.set = async o => { sets.push(o); return set(o); };
+  vm.runInNewContext(D.src('bridge.js'), { location: { origin: 'https://staymatch.pro' }, localStorage: { getItem: () => local.trip }, chrome, window: { addEventListener: (n, f) => { listeners[n] = f; } }, document: { documentElement: { dataset: {} } } });
+  return { chrome, listeners, sets };
+}
+const TRIP = JSON.stringify({ savedAt: 5, city: 'Rom' });
+
+test('R6-148: in der Web-App entfernte Reise verschwindet auch aus dem Plugin', async () => {
+  const local = { trip: TRIP };
+  const b = bridge(local, {});
+  await D.sleep(10); assert.equal(b.chrome.data.trip.city, 'Rom');
+  local.trip = null; b.listeners.storage({ key: 'sm_trip' }); await D.sleep(10);
+  assert.ok(!('trip' in b.chrome.data));
+  local.trip = TRIP; b.listeners['staymatch:trip'](); await D.sleep(10);
+  assert.equal(b.chrome.data.trip.city, 'Rom', 'dieselbe Reise lässt sich wieder übernehmen');
+});
+
+test('R6-148: eine Reise von woanders (zweite Adresse, Import) bleibt stehen', async () => {
+  for (const data of [{ trip: { savedAt: 1 } }, { trip: { savedAt: 1 }, tripFrom: 'https://staymatch-tau.vercel.app' }]) {
+    const b = bridge({ trip: null }, data);
+    await D.sleep(10);
+    assert.equal(b.chrome.data.trip.savedAt, 1);
+  }
+});
+
+test('R6-148/149: unveränderte Reise aus der Zeit vor dem Update wird nur markiert, nicht neu geschrieben', async () => {
+  const b = bridge({ trip: TRIP }, { trip: JSON.parse(TRIP) });
+  await D.sleep(10);
+  assert.equal(b.sets.length, 1); assert.equal(b.sets[0].tripFrom, 'https://staymatch.pro'); assert.ok(!('trip' in b.sets[0]));
+});

@@ -294,7 +294,7 @@ test('Brücke: gleiche Reise im Speicher (anderer Tab) wird nicht neu geschriebe
   const ctx = { localStorage: { getItem: () => JSON.stringify(trip) }, chrome: { storage: { local: { get: async () => ({ trip }), set: async o => { sets.push(o); } } } }, window: { addEventListener() {} }, document: { documentElement: { dataset: {} } } };
   vm.runInNewContext(D.src('bridge.js'), ctx);
   await sleep(10);
-  assert.equal(sets.length, 0);
+  assert.equal(sets.filter(o => 'trip' in o).length, 0);
 });
 
 test('Options-Seite lädt nur lokale Skripte und hat Dateifeld', () => {
