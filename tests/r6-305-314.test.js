@@ -127,3 +127,23 @@ test('R6-312: jeder Preset-Typ wird aus Text erkannt und hat genau die Gewichte 
     assert.deepEqual(Object.keys(p.w).sort(), Object.keys(CATEGORIES).sort(), `Gewichte von ${key}`);
   }
 });
+
+test('R6-313: Stärken kommen aus den größten positiven Beiträgen und sind wirklich gut', () => {
+  require('../web/scoring.js');
+  const SM = globalThis.StayMatch, { CATEGORIES } = require('../web/core.js');
+  const zero = () => Object.fromEntries(Object.keys(CATEGORIES).map(k => [k, 0]));
+  const a = { norm: { ...zero(), party: 0.9, food: 0.5, sights: 0.4, transit: 1 }, counts: { ...zero(), party: 23, food: 4, sights: 12, transit: 3 }, nearest: { transit: 180 } };
+  const ppl = [{ name: 'A', type: 'party', w: { party: 1, food: 0.4, sights: 0.1, transit: 0.4 } }];
+  assert.deepEqual(SM.strengths(a, ppl, { party: 11, food: 30, sights: 5 }), ['party', 'transit', 'sights'], 'Essen liegt unter dem Stadtschnitt');
+  assert.deepEqual(SM.strengths({ ...a, nearest: { transit: 900 } }, ppl, { party: 11, food: 30, sights: 5 }), ['party', 'sights'], 'weite Bahn ist keine Stärke');
+  assert.deepEqual(SM.strengths(a, [{ name: 'B', w: { party: -1 } }], {}), [], 'nur Abneigungen: nichts');
+});
+
+test('R6-313: die Karten nennen die Stärken (deutsch und ohne Platzhalter)', { skip: !hasDom }, async () => {
+  const w = bootApp({ storage: { sm_people: [{ name: 'Ada', type: 'party' }] } });
+  await search(w, 'Salzburg');
+  const first = w.document.querySelector('#results article').textContent;
+  assert.match(first, /Das spricht dafür: (\d+ |Bahn \d+ m)/);
+  assert.doesNotMatch(first, /\{\w+\}/);
+  assert.deepEqual(w.errors, []);
+});
