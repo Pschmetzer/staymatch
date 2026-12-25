@@ -153,7 +153,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 107. [x] **R7-107** 🟢 **Gesperrter Budgetfilter nur per `title` erklärt** (`extension/content-search.js:136`) `disabled` ist nicht fokussierbar, die Erklärung unerreichbar. `aria-disabled` plus `aria-describedby`. (S) Stand: schon auf main (aria-disabled und aria-describedby in content-search.js). [dc-task:4066045411]
 108. [x] **R7-108** 🟢 **Emoji in Chip-Namen** (`extension/content-search.js:126-133`) „🏠 ganze Unterkunft“ wird „Haus ganze Unterkunft“ vorgelesen. Emoji in `aria-hidden`-Span. (S) Stand: schon auf main (chip() versteckt das Emoji mit aria-hidden). [dc-task:0508770282]
 109. [x] **R7-109** 🟢 **Budgetfeld ohne eigene Fokusmarkierung** (`extension/content-common.js:107`) Die Fokusregel nennt `button`, `a`, `textarea`, nicht `input`. `input:focus-visible` ergänzen. (S) Stand: schon auf main (input:focus-visible in content-common.js). [dc-task:2428762796]
-110. **R7-110** 🟢 **Popup-Tabpanel nicht fokussierbar** (`extension/popup.html:21`) Bei leerem Tab springt Tab direkt in den Footer. `tabindex="0"` am Tabpanel (APG-Muster). (S)
+110. [x] **R7-110** 🟢 **Popup-Tabpanel nicht fokussierbar** (`extension/popup.html:21`) Bei leerem Tab springt Tab direkt in den Footer. `tabindex="0"` am Tabpanel (APG-Muster). (S) Stand: schon auf main (tabindex=0 am Tabpanel in popup.html). [dc-task:4053262399]
 
 ### Sprachen (i18n)
 
