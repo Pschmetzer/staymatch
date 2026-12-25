@@ -6,25 +6,27 @@ const path = require('node:path');
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
-test('og-Vorlage: Werte wie im Hero, als Beispiel gekennzeichnet (R7-299)', () => {
-  const og = read('scripts/og/og.html');
-  const hero = [...read('web/index.html').matchAll(/<b>\d\. ([^<]+)<\/b><span class="sc">(\d+)</g)].map((m) => [m[1], m[2]]);
-  const card = [...og.matchAll(/class="row"><div>([^<]+)<small>.*?<\/div><b>(\d+)<\/b>/g)].map((m) => [m[1], m[2]]);
-  assert.equal(hero.length, 3);
-  assert.deepEqual(card, hero);
-  assert.match(og, /<em>Beispiel<\/em>/);
+test('og-Vorlagen: Werte wie im Hero, als Beispiel gekennzeichnet (R7-299)', () => {
+  for (const [tpl, page, label] of [['og.html', 'index.html', 'Beispiel'], ['og-en.html', 'en.html', 'Example']]) {
+    const og = read(`scripts/og/${tpl}`);
+    const hero = [...read(`web/${page}`).matchAll(/<b>\d\. ([^<]+)<\/b><span class="sc">(\d+)</g)].map((m) => [m[1], m[2]]);
+    const card = [...og.matchAll(/class="row"><div>([^<]+)<small>.*?<\/div><b>(\d+)<\/b>/g)].map((m) => [m[1], m[2]]);
+    assert.equal(hero.length, 3, page);
+    assert.deepEqual(card, hero, tpl);
+    assert.ok(og.includes(`<em>${label}</em>`), tpl);
+  }
 });
 
 test('Ein Logo: Navigation und Vorschaubild zeigen Kreis und Haus aus favicon.svg (R7-300)', () => {
   const house = read('web/favicon.svg').match(/<path d="([^"]+)"/)[1];
   const logo = `<path d="${house}"/></svg></i>StayMatch`;
-  for (const f of ['web/index.html', 'web/en.html', 'web/app.html', 'web/en/app.html', 'web/vergleich.html', 'web/en/compare.html', 'scripts/og/og.html']) assert.ok(read(f).includes(logo), f);
+  for (const f of ['web/index.html', 'web/en.html', 'web/app.html', 'web/en/app.html', 'web/vergleich.html', 'web/en/compare.html', 'scripts/og/og.html', 'scripts/og/og-en.html']) assert.ok(read(f).includes(logo), f);
   for (const f of ['web/site.css', 'web/app.css', 'scripts/og/og.html']) assert.match(read(f), /\.logo i ?\{[^}]*border-radius: ?50%/, f);
 });
 
 test('Eine eigene Markenfarbe, keine Airbnb-Rottöne (R7-301)', () => {
   assert.match(read('web/favicon.svg'), /fill="#5b47d6"/);
-  const files = ['scripts/og/og.html'];
+  const files = ['scripts/og/og.html', 'scripts/og/og-en.html'];
   for (const dir of ['web', 'web/en', 'extension']) {
     for (const f of fs.readdirSync(path.join(__dirname, '..', dir))) if (/\.(css|html|js|svg)$/.test(f)) files.push(`${dir}/${f}`);
   }
