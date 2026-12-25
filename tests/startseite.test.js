@@ -53,3 +53,14 @@ test('DE und EN teilen ein Startseiten-Skript mit denselben Textschlüsseln (R6-
   assert.deepEqual(Object.keys(en), Object.keys(de));
   assert.notEqual(de.copy, en.copy);
 });
+
+test('Englische Datenschutz-Kurzfassung ist verlinkt und nennt dieselben Städte (R6-399)', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8');
+  const en = read('en/privacy.html');
+  assert.match(en, /<html lang="en">/);
+  assert.ok(en.includes('href="/datenschutz"'), 'Verweis auf die maßgebliche deutsche Fassung');
+  for (const f of ['en.html', 'datenschutz.html', 'en/cities.html', 'en/cities/rome.html']) assert.ok(read(f).includes('href="/en/privacy"'), f);
+  const cities = fs.readdirSync(path.join(__dirname, '..', 'web', 'staedte')).filter((f) => f.endsWith('.html')).length;
+  assert.ok(en.includes(`${cities} cities are preloaded`), 'Städtezahl');
+});
