@@ -1,6 +1,6 @@
 # Chrome Web Store: Vorbereitung (Deutsch, English below)
 
-Sprachen: Die Erweiterung erscheint auf Deutsch (Airbnb .de/.at/.ch bzw. deutsche Browsersprache) und sonst auf Englisch; in den Optionen lässt sich die Sprache festlegen. Name und Kurzbeschreibung kommen aus `extension/_locales/{de,en}/messages.json` (`default_locale: de`). Store-Texte: unten DE, danach EN (beide im Entwicklerkonto als eigene Sprachversionen eintragen).
+Sprachen: Die Erweiterung erscheint auf Deutsch (Airbnb .de/.at/.ch bzw. deutsche Browsersprache) und sonst auf Englisch; in den Optionen lässt sich die Sprache festlegen. Name und Kurzbeschreibung kommen aus `extension/_locales/{de,en}/messages.json` (`default_locale: en`). Store-Texte: unten DE, danach EN. Im Entwicklerkonto ist EN der Standard-Eintrag und DE die Übersetzung.
 
 Einreichen musst du selbst (Entwicklerkonto, einmalig 5 USD): https://chrome.google.com/webstore/devconsole
 
@@ -42,7 +42,7 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 
 # Chrome Web Store: preparation (English)
 
-You have to submit it yourself (developer account, one-time USD 5): https://chrome.google.com/webstore/devconsole. Add this block as the English listing; the German block above is the default listing.
+You have to submit it yourself (developer account, one-time USD 5): https://chrome.google.com/webstore/devconsole. This block is the default listing; add the German block above as the German translation.
 
 **Name:** StayMatch – Stay Shortlist (same as `extName` in `_locales/en/messages.json`; no "for Airbnb" in the title; the text says "works on Airbnb pages" so no affiliation is implied)
 **Short description (max 132 characters, also in `_locales/en`):** Scores every listing on the search page by budget, stars and your wishes and shows the top 3. Everything stays local.
