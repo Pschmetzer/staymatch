@@ -969,7 +969,8 @@ $('tileLoad').onclick = () => { tilesOn = true; syncTileAsk(); };
 
 function ensureMap() {
   if (!window.L || map) return !!map;
-  map = L.map('map', { scrollWheelZoom: false }); // Mausrad scrollt die Seite; nach Klick in die Karte zoomt es
+  // Mausrad scrollt die Seite; nach Klick in die Karte zoomt es. Am Handy scrollt auch ein Finger die Seite, zwei Finger bewegen die Karte (R6-314)
+  map = L.map('map', { scrollWheelZoom: false, dragging: !L.Browser.mobile });
   map.on('click', () => map.scrollWheelZoom.enable()); map.on('mouseout', () => map.scrollWheelZoom.disable());
   syncTileAsk();
   dispatchEvent(new CustomEvent('staymatch:map', { detail: map })); // app-more.js: Punkt-Check und Heatmap
@@ -1034,6 +1035,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   const color = (a, i) => pi < 0 ? (i === 0 ? col('accent') : '#888') : (score(a) >= 70 ? col('good') : score(a) < 40 ? col('warn') : '#888');
   $('mapLegend').textContent = pi < 0 ? t('Nummern = beste Viertel, Platz 1 farbig. Kleine Punkte = weitere bewertete Viertel (grün gut, rot schwach). Gestrichelt: ausgewertete Fläche.')
     : t('Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).', { name: lastView.ppl[pi].name });
+  if (L.Browser.mobile) $('mapLegend').textContent = t('Mit zwei Fingern bewegen.') + ' ' + $('mapLegend').textContent;
   $('mapLegend').textContent += ' ' + t('Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { r, min: SM.walkMin(r) });
   // Weitere bewertete Viertel als kleine Punkte (grün gut, rot schwach)
   const rest = (lastView ? lastView.okAreas : []).filter(a => !ranked.includes(a)).sort((x, y) => score(y) - score(x)).slice(0, 150);

@@ -37,11 +37,11 @@ test('R6-306: mit Familie in der Gruppe oder nur Babys kein Hinweis; in Gruppen 
 });
 
 // Minimales Leaflet: zählt nur, wie oft Schichtgruppen gebaut werden
-function fakeLeaflet(w) {
+function fakeLeaflet(w, mobile = false) {
   const calls = { groups: 0 };
   const any = () => { const o = new Proxy(function () {}, { get: (_, k) => (k === 'then' ? undefined : k === Symbol.toPrimitive ? () => 0 : o), apply: () => o, construct: () => o }); return o; };
   const stub = any();
-  w.L = new Proxy({}, { get: (_, k) => (k === 'layerGroup' ? () => { calls.groups++; return stub; } : k === 'Browser' ? { mobile: false } : k === 'Control' ? { extend: () => function () { return stub; } } : stub[k]) });
+  w.L = new Proxy({}, { get: (_, k) => (k === 'layerGroup' ? () => { calls.groups++; return stub; } : k === 'map' ? (_, o) => { calls.map = o; return stub; } : k === 'Browser' ? { mobile } : k === 'Control' ? { extend: () => function () { return stub; } } : stub[k]) });
   return calls;
 }
 
@@ -146,4 +146,15 @@ test('R6-313: die Karten nennen die Stärken (deutsch und ohne Platzhalter)', { 
   assert.match(first, /Das spricht dafür: (\d+ |Bahn \d+ m)/);
   assert.doesNotMatch(first, /\{\w+\}/);
   assert.deepEqual(w.errors, []);
+});
+
+test('R6-314: am Handy zieht ein Finger nicht die Karte, die Legende nennt zwei Finger; am Rechner wie bisher', { skip: !hasDom }, async () => {
+  for (const mobile of [true, false]) {
+    let calls;
+    const w = bootApp({ beforeScripts: x => { calls = fakeLeaflet(x, mobile); } });
+    await search(w, 'Salzburg');
+    await until(() => calls.map);
+    assert.equal(calls.map.dragging, !mobile);
+    assert.equal(/Mit zwei Fingern bewegen/.test(w.document.getElementById('mapLegend').textContent), mobile);
+  }
 });

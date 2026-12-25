@@ -50,6 +50,7 @@
     'Wer reist mit? ({n} Personen)': "Who's travelling? ({n} people)",
     '+ Mitreisende hinzufügen': '+ Add travel companions',
     '+ Person hinzufügen': '+ Add person',
+    'Mit zwei Fingern bewegen.': 'Move the map with two fingers.',
     'Kinder reisen mit, aber für niemanden zählen Spielplätze und andere Kinderorte. Soll jemand sie wichtig finden?': 'Children are coming, but playgrounds and other kids’ places count for nobody. Should someone care about them?',
     'Ja, Kinderorte berücksichtigen': 'Yes, include kids’ places',
     'Ja, für {name}': 'Yes, for {name}',
