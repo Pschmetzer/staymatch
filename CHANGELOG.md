@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Plugin-Parser (R6-92 bis R6-101)
+- Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.
+- Karten-Selektoren mit Ersatz; die Fehlerdiagnose nennt, welche Felder gelesen wurden; die Unterkunftsseite nennt nicht lesbare Abschnitte.
+
 ### Geändert (R6-11 bis R6-20)
 - Plugin-Panel: Fotos direkt auf der Karte durchblättern (Pfeile, Punkte, Wischen, Pfeiltasten; höchstens 6).
 - Plugin: Bei „nur Luxus“ lassen sich Unterkünfte ohne Befund zuschalten; „Nicht als Luxus erkennbar“ und ein Hinweis, wenn der Wunsch nichts erkennt.
