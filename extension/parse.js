@@ -271,6 +271,17 @@
   // R9: Fehlt data-testid="card-container", Karten über die Links zu /rooms/ finden: vom Link nach oben bis zum
   // ersten Vorfahren mit Preis- und Sternzeile (nie über einen Vorfahren hinaus, der Links anderer Unterkünfte enthält).
   const STAR_LINE = /(?:^|\n)\s*[★⭐☆*]?\s*\d[.,]\d{1,2}(?:\s|\(|·|•|$)/;
+  // R6-106: innerText erzwingt Layout. Je Element merken, solange der textContent gleich bleibt (ganzer Text statt Hash: kurz und ohne Kollisionen).
+  // Blendet Airbnb nur per CSS etwas um (textContent gleich), bleibt der alte Stand, bis sich der Text ändert.
+  const textCache = new WeakMap();
+  function textOf(el) {
+    if (!el) return '';
+    const raw = el.textContent, hit = textCache.get(el);
+    if (hit && hit.raw === raw) return hit.text;
+    const text = el.innerText ?? raw ?? '';
+    textCache.set(el, { raw, text });
+    return text;
+  }
   function cardEls(doc) {
     const main = [...(doc.querySelectorAll('[data-testid="card-container"]') || [])];
     if (main.length) return main;
@@ -284,7 +295,7 @@
         const ids = new Set([...up.querySelectorAll(ROOM_LINKS)].map(x => x.getAttribute('href')?.match(ROOM_RE)?.[1]).filter(Boolean));
         if (ids.size > 1) break; // schon mehrere Unterkünfte: eine Stufe zu weit
         el = up;
-        const t = el.innerText ?? el.textContent ?? '';
+        const t = textOf(el);
         if (!AMT_CUR.test(t)) continue;
         firstPrice = firstPrice || el;
         if (STAR_LINE.test(t) || /(?:^|\n)\s*(?:neu|new|nouveau|nuevo|nuovo|nieuw)\s*(?:\n|$)/i.test(t)) { found = el; break; }
@@ -299,7 +310,7 @@
     try {
       for (const el of [...(card.querySelectorAll?.('[aria-labelledby]') || [])]) {
         for (const id of String(el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)) {
-          const t = (card.querySelector?.(`[id="${id.replace(/"/g, '')}"]`)?.innerText || '').trim().split('\n')[0];
+          const t = textOf(card.querySelector?.(`[id="${id.replace(/"/g, '')}"]`)).trim().split('\n')[0];
           if (t && t.length < 120 && !CUR_RE.test(t)) return t;
         }
       }
@@ -319,11 +330,11 @@
   }
   function fromCards(doc) {
     return cardEls(doc).map(card => {
-      const a = card.querySelector(ROOM_LINKS);
+      const a = card.querySelector('a[href*="/rooms/"]') || card.querySelector('a[href*="/luxury/listing/"]');
       const id = a?.getAttribute('href')?.match(ROOM_RE)?.[1] || null;
-      const txt = card.innerText || '';
+      const txt = textOf(card);
       const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
-      const priceLine = card.querySelector('[data-testid="price-availability-row"]')?.innerText || lines.find(l => CUR_RE.test(l) && /\d/.test(l)) || '';
+      const priceLine = textOf(card.querySelector('[data-testid="price-availability-row"]')) || lines.find(l => CUR_RE.test(l) && /\d/.test(l)) || '';
       let rt = ratingFromLines(lines);
       // R5-84: Fallback über das aria-label der Sterne; R5-85: „Neu“ getrennt von „nicht gelesen“
       if (rt.value == null) {
@@ -336,8 +347,8 @@
       // Ungeprüft live: Airbnb lädt weitere Bilder des Karussells erst beim Blättern, dann stehen nur die geladenen hier
       const images = photoList([...(card.querySelectorAll?.('img') || [])].map(i => i.src));
       const px = priceOf(priceLine);
-      const kind = card.querySelector('[data-testid="listing-card-title"]')?.innerText || kindFallback(card, lines);
-      const name = card.querySelector('[data-testid="listing-card-name"]')?.innerText || card.querySelector('[data-testid="listing-card-subtitle"]')?.innerText || '';
+      const kind = textOf(card.querySelector('[data-testid="listing-card-title"]')) || kindFallback(card, lines);
+      const name = textOf(card.querySelector('[data-testid="listing-card-name"]')) || textOf(card.querySelector('[data-testid="listing-card-subtitle"]'));
       return {
         id, title: name || kind, titleFallback: !name, // R7: Rückfall auf die Art zählt quality() als noTitle
         discounted: !!px.discounted,

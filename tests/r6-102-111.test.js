@@ -64,3 +64,18 @@ test('R6-105: auf der Luxe-Seite erscheint das Unterkunfts-Panel', { skip }, asy
   const { doc } = makePage({ url: 'https://www.airbnb.de/luxury/listing/987', body: '<main><h1>Villa</h1></main>', chrome: chromeMock() });
   assert.ok(await until(() => shadow(doc, 'sm-room')?.querySelector('.box')));
 });
+
+test('R6-106: unveränderte Karten rufen innerText nicht erneut auf, geänderte schon', { skip }, () => {
+  const { w, doc } = makePage({ body: '<main>' + D.DEFAULT.map(cardHtml).join('') + '</main>', chrome: chromeMock(), scripts: ['core.js', 'parse.js'] });
+  let calls = 0;
+  const get = Object.getOwnPropertyDescriptor(w.HTMLElement.prototype, 'innerText').get;
+  Object.defineProperty(w.HTMLElement.prototype, 'innerText', { get() { calls++; return get.call(this); }, configurable: true });
+  const first = w.StayMatchParse.fromCards(doc);
+  assert.ok(calls > 0);
+  calls = 0;
+  assert.equal(JSON.stringify(w.StayMatchParse.fromCards(doc)), JSON.stringify(first));
+  assert.equal(calls, 0);
+  doc.querySelector('[data-testid="price-availability-row"]').textContent = '999 € Gesamtpreis';
+  assert.equal(w.StayMatchParse.fromCards(doc)[0].totalPrice, 999);
+  assert.ok(calls > 0 && calls <= 3, 'nur die geänderte Karte: ' + calls);
+});
