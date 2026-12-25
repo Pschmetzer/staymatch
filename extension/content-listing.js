@@ -80,6 +80,7 @@
       // Nur das strukturierte Format („Art in Ort · ★…“) nutzen, kein freier Inseratsname („Penthouse am Meer“)
       locality: (ogParts.length > 1 && P.localityFromTitle(ogParts[0])) || ld.address?.addressLocality || null,
       city: ld.address?.addressLocality || null,
+      kind: ogParts.length > 1 ? ogParts[0] : null, // R6-119: Art der Unterkunft fürs Geschmacksprofil (ungeprüft live)
       pricePerNight: bp.night != null ? bp.night : bp.total != null && sp.nights ? Math.round(bp.total / sp.nights) : null,
       currency: bp.currency, stayTotal: bp.total ?? null,
       checkin: sp.checkin, checkout: sp.checkout,

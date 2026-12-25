@@ -55,3 +55,26 @@ test('R6-115: Verneinung nach dem Treffer', () => {
   assert.deepEqual(H.reviewHints('Die Straße war laut, kein Problem mit dem WLAN.'), ['⚠️ laut']);
   assert.deepEqual(H.reviewHints('Lärm war kein Problem mit Ohrstöpseln.'), ['⚠️ laut']);
 });
+
+const L = o => ({ id: 'x', kind: 'Wohnung in Gràcia', currency: '€', isTotal: false, totalPrice: 100, locality: 'Gràcia', ...o });
+const V = (vote, o) => ({ vote, pricePerNight: 100, currency: '€', ...o });
+
+test('R6-119: 👎-Viertel, -Preisband und -Art ziehen ab', () => {
+  const liked = V(1, { locality: 'Gràcia', kind: 'Wohnung' });
+  const taste = R.buildTaste([liked, V(-1, { locality: 'Raval', kind: 'Privatzimmer', pricePerNight: 300 })]);
+  const base = R.tasteScore(L({ locality: 'Born' }), taste);
+  assert.ok(Math.abs(base - R.tasteScore(L({ locality: 'Raval' }), taste) - 0.2) < 1e-9);
+  assert.ok(Math.abs(base - R.tasteScore(L({ locality: 'Born', totalPrice: 300 }), taste) - 0.4) < 1e-9, 'Preisband −0,1 und außerhalb des gemochten Preises −0,3');
+  assert.ok(Math.abs(base - R.tasteScore(L({ locality: 'Born', kind: 'Privatzimmer' }), taste) - 0.1) < 1e-9);
+  // Auch Gemochtes zählt nicht als Abneigung
+  const same = R.buildTaste([liked, V(-1, { locality: 'gràcia', kind: 'Wohnung' })]);
+  assert.deepEqual([same.dislikedLocalities, same.dislikedKinds], [[], []]);
+  assert.equal(R.tasteScore(L(), same), R.tasteScore(L(), R.buildTaste([liked])));
+});
+
+test('R6-119: Unterkunftsseite merkt sich die Art', { skip }, async () => {
+  const chrome = chromeMock();
+  const { doc } = makePage({ body: '<meta property="og:title" content="Loft in Gràcia · ★4,9">' + room('Schön.'), url: ROOM_URL, chrome });
+  await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
+  assert.equal(chrome.data['l:12345'].kind, 'Loft in Gràcia');
+});

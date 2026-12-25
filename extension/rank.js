@@ -198,23 +198,49 @@
     return { people: adults || trip || null, source: adults ? 'airbnb' : trip ? 'trip' : null, mismatch: null };
   }
 
+  // Art einer Unterkunft fürs Geschmacksprofil: 'room' | 'villa' | 'loft' | 'whole' | null (unbekannt).
+  // Erst die Art, freier Titel nur ohne Art.
+  function kindGroup(l) {
+    const k = String(l.kind || l.title || '');
+    if (PRIVATE_ROOM.test(k) || SHARED_ROOM.test(k) || ROOM_ONLY.test(k)) return 'room';
+    if (/\bvilla\b/i.test(k)) return 'villa';
+    if (/\bloft\b/i.test(k)) return 'loft';
+    return WHOLE_PLACE.test(k) ? 'whole' : null;
+  }
+  const curOf = i => normCur(i.currency) || '€'; // R7: „EUR“ = „€“
+  const priceByCurrency = items => {
+    const out = {};
+    for (const cur of new Set(items.map(curOf))) {
+      const m = median(items.filter(i => curOf(i) === cur).map(i => i.pricePerNight).filter(Boolean));
+      if (m) out[cur] = m;
+    }
+    return out;
+  };
+
+  // R6-119: Abzüge aus 👎. Was auch bei 👍 vorkommt, zählt nicht als Abneigung.
+  function dislikeProfile(items, liked) {
+    const bad = (items || []).filter(i => i.vote === -1);
+    if (!bad.length) return {};
+    const goodPlaces = new Set(liked.map(i => norm(i.locality || ''))), goodKinds = new Set(liked.map(kindGroup));
+    return {
+      dislikedLocalities: [...new Set(bad.map(i => i.locality).filter(x => x && !goodPlaces.has(norm(x))))],
+      dislikedPricePerNightByCurrency: priceByCurrency(bad),
+      dislikedKinds: [...new Set(bad.map(kindGroup).filter(k => k && !goodKinds.has(k)))],
+    };
+  }
+
   // Geschmacksprofil aus bewerteten Unterkünften. Median statt Minimum (ein 👍 bei 4,2 senkt sonst alles).
   // items: [{ vote, rating, locality, pricePerNight, currency }]. Profil je Währung.
   function buildTaste(items) {
     const liked = (items || []).filter(i => i.vote === 1);
     if (!liked.length) return null;
-    const byCurrency = {};
-    const ck = i => normCur(i.currency) || '€'; // R7: „EUR“ = „€“
-    for (const cur of new Set(liked.map(ck))) {
-      const m = median(liked.filter(i => ck(i) === cur).map(i => i.pricePerNight).filter(Boolean));
-      if (m) byCurrency[cur] = m;
-    }
     const mr = median(liked.map(i => i.rating).filter(Boolean));
     return {
       likedCount: liked.length,
-      avgPricePerNightByCurrency: byCurrency, // R7: nur noch je Währung (das alte Feld nahm irgendeine)
+      avgPricePerNightByCurrency: priceByCurrency(liked), // R7: nur noch je Währung (das alte Feld nahm irgendeine)
       minRating: mr != null ? mr - 0.05 : null,
       localities: [...new Set(liked.map(i => i.locality).filter(Boolean))],
+      ...dislikeProfile(items, liked),
     };
   }
 
@@ -228,6 +254,12 @@
     if (ref && ppn) { const r = ppn / ref; s += r < 1.25 && r > 0.6 ? 0.2 : -0.1; }
     if (taste.localities?.length && l.locality && taste.localities.some(x => norm(x) === norm(l.locality))) s += 0.2;
     if (taste.minRating && l.rating && l.rating >= taste.minRating) s += 0.1;
+    // R6-119: 👎-Viertel, -Preisband (±15 %, nicht auch das gemochte) und -Art
+    if (l.locality && taste.dislikedLocalities?.some(x => norm(x) === norm(l.locality))) s -= 0.2;
+    const badRef = taste.dislikedPricePerNightByCurrency?.[cur];
+    const near = v => v && ppn && Math.abs(ppn / v - 1) <= 0.15;
+    if (near(badRef) && !near(ref)) s -= 0.1;
+    if (taste.dislikedKinds?.includes(kindGroup(l))) s -= 0.1;
     return Math.max(0, Math.min(1, s));
   }
 
