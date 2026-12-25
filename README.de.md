@@ -50,7 +50,7 @@ npm ci --prefix tests              # einmalig: Test-Werkzeuge (ohne jsdom bricht
 npm test                             # Tests
 npm run check                        # alle Prüfungen (Syntax, HTML, Größen, Städtedaten, Links, ZIP)
 node scripts/sync-core.mjs           # shared/ nach web/ und extension/ kopieren (nach Änderungen am Kern)
-./scripts/deploy.sh                  # ZIP bauen + nach Vercel hochladen (VERCEL_SCOPE=<team> optional)
+./scripts/deploy.sh                  # ZIP bauen + nach Vercel hochladen (VERCEL_SCOPE=<team> optional); bricht ab, solange das Impressum „TODO Nutzer“ enthält
 node scripts/prefetch-cities.mjs [Stadt ...]   # Stadtdaten vorab laden (web/data/), Ablauf in CONTRIBUTING.md
 node scripts/build-city-pages.mjs    # Stadtseiten (DE/EN), Übersichten und Sitemap neu erzeugen
 ```
