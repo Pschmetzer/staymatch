@@ -1050,6 +1050,11 @@
     return best && { ...best, count, total };
   }
 
+  // Namen der angezeigten Zusatzorte (splitRows: extras) im Umkreis, jeder Name einmal; Straßen liegen in OSM in vielen Teilstücken
+  const namedAround = (a, extras, kind, radius) => [...new Set((extras || []).filter(x => x.kind === kind && x.name && distM(a, x) <= radius).map(x => x.name))];
+  // R7-718: Fußgängerzonen im Umkreis (highway=pedestrian). Anzahl benannter Straßen und Plätze, kein Flächenanteil.
+  const pedestrianStreets = (a, extras, radius = RADIUS.area) => namedAround(a, extras, 'pedestrian', radius);
+
   // „Chillen“ gemischt aus Parks und Cafés: hier getrennt gezählt (Anzeige, der Wert bleibt unverändert). Strand und Spa zählen nicht mit.
   function chillSplit(a, pois, radius = RADIUS.area) {
     let parks = 0, cafes = 0;
@@ -1254,7 +1259,7 @@
     return { mem: all, hint: p && ppl.some(x => x.name === p.name) && p.s < 70 ? { name: p.name, score: p.s, city: p.q, area: p.a } : null };
   }
 
-  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance, openingWeek, sundayShops, marketDay, lateFood, discounters,
+  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance, openingWeek, sundayShops, marketDay, lateFood, discounters, pedestrianStreets,
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----

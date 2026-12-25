@@ -52,6 +52,7 @@ export function normalizeRows(fields, rows, bbox) {
     if ('wikidata' in I) r[I.wikidata] = r[I.wikidata] ? 1 : '';
     // R7-712: Öffnungszeiten nur dort, wo die App sie liest (Läden, Restaurants, Märkte): spart Platz
     if ('opening_hours' in I && !r[I.shop] && !['restaurant', 'fast_food', 'marketplace'].includes(r[I.amenity])) r[I.opening_hours] = '';
+    if ('highway' in I && r[I.highway] !== 'pedestrian') r[I.highway] = ''; // R7-718: andere highway-Werte liest niemand
     const isArea = 'place' in I && r[I.place] && r[I.name];
     const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`));
     if (!isArea && !hasCat) { stats.empty++; continue; }

@@ -57,3 +57,10 @@ test('R7-715: Discounter am Namen, nur ganze Wörter und nur Supermärkte', () =
   assert.equal(r.name, 'Aldi Süd'); assert.equal(r.count, 2); assert.equal(r.total, 4);
   assert.equal(SM.discounters(AREA, [s('Bonpreu', 0.001)]), null);
 });
+
+test('R7-718: Fußgängerzonen kommen als Zusatzorte an und zählen je Name einmal', () => {
+  const rows = [['pedestrian', 'Gasse', 41.3801], ['pedestrian', 'Gasse', 41.3802], ['pedestrian', 'Weit', 41.5], ['bus_stop', 'Halt', 41.38]].map(([highway, name, lat]) => ({ highway, name, lat: String(lat), lon: '2.17' }));
+  const { extras, pois } = SM.buildData(rows);
+  assert.equal(pois.length, 0);
+  assert.deepEqual(SM.pedestrianStreets(AREA, extras, 800), ['Gasse']);
+});
