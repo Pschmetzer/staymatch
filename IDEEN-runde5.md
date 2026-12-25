@@ -217,7 +217,7 @@ Web-App
 
 Plugin
 - [x] R5-169 🟢 Airbnb-Liste nach StayMatch-Wert sortieren (CSS `order`), nicht passende Karten wahlweise ausblenden statt abdunkeln. [dc-task:0355817718] Status: PR. Zwei Popup-Schalter, beide aus; nur CSS `order`, Tastatur- und Vorlesereihenfolge bleiben die von Airbnb.
-- R5-170 🟢 Budget aus dem Airbnb-Filter (`price_max`) vorschlagen, Währungswechsel erkennen und Budget umrechnen (festes Kursset, kein Netz).
+- [x] R5-170 🟢 Budget aus dem Airbnb-Filter (`price_max`) vorschlagen, Währungswechsel erkennen und Budget umrechnen (festes Kursset, kein Netz). [dc-task:3682564795] Status: PR. Währungswechsel und Umrechnung mit festen Kursen. Den Vorschlag aus `price_max` baut der offene PR #155 (R5-93), hier nicht doppelt.
 - R5-171 🟢 „Neu seit letzter Suche“ und „Preis gesunken“ direkt an der Karte, ohne Hintergrundabruf und ohne neue Rechte.
 - R5-172 🟢 Entfernung zur Kartenmitte als Lagesignal (Koordinaten aus URL und State), Passt-Wert auch auf der Unterkunftsseite.
 - R5-173 🟢 Popup: zwei Merkzettel-Einträge vergleichen, Filter nach Tag, Mini-Karte der Pins ohne Kacheln (SVG).

@@ -21,3 +21,15 @@ test('R5-169: Karten nach Passt-Wert sortiert, Nein-Karten ausgeblendet, beides 
   assert.equal(cardOf(doc, '222').style.order, '');
   assert.equal(cardOf(doc, '222').style.opacity, '0.45', 'ohne Ausblenden wird wieder abgedunkelt');
 });
+
+test('R5-170: Kurse fest, Budget wird in die Währung der Seite umgerechnet', { skip }, async () => {
+  require('../extension/rank.js');
+  const R = globalThis.StayMatchRank;
+  assert.equal(R.convertCurrency(100, 'EUR', 'CHF'), 94);
+  assert.equal(R.convertCurrency(94, 'CHF', '€'), 100);
+  assert.equal(R.convertCurrency(100, '€', 'kr'), null, 'unbekannt: nicht raten');
+  const { doc } = makePage({ body: searchBody().replace(/ €/g, ' CHF'), chrome: chromeMock({ quick: { budgetNight: 100, budgetCurrency: '€' } }) });
+  await until(() => shadow(doc, 'sm-search')?.querySelector('.item.hotel'));
+  assert.match(shadow(doc, 'sm-search').textContent, /Budget umgerechnet: 100 € ≈ 94 CHF/);
+  assert.equal(shadow(doc, 'sm-search').querySelector('input[type="number"]').value, '94');
+});
