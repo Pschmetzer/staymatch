@@ -347,7 +347,10 @@
     if (!live.isConnected) root.append(live);
     if (opts.announce != null && live.dataset.announce !== opts.announce) { live.dataset.announce = opts.announce; setTimeout(() => { live.textContent = opts.announce; }, 50); }
     // R6-42: Kasten und Inhalt bleiben stehen, nur was sich ändern kann, wird ersetzt
-    const box = old || h('div', { role: 'dialog', tabindex: '-1' });
+    // nach neuer Suche oder anderer Unterkunft (data-stale) beginnt das Panel neu und oben
+    const fresh = !old || old.hasAttribute('data-stale');
+    const box = fresh ? h('div', { role: 'dialog', tabindex: '-1' }) : old;
+    if (fresh && before) before.scroll = 0;
     box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
     box.setAttribute('aria-label', opts.label || title);
     box.setAttribute('lang', window.StayMatchI18n?.lang() || 'de'); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
@@ -368,7 +371,8 @@
     } else box.querySelector(':scope > .head').replaceWith(head);
     patch(body, bodyNodes);
     makeDraggable(box, head);
-    if (!old) {
+    if (fresh) {
+      old?.remove();
       // R6-47: Esc klappt ein, aber nur, wenn der Fokus im Panel ist (sonst gehört die Taste Airbnb)
       box.addEventListener('keydown', e => {
         if (e.key !== 'Escape' || e.isComposing || box.classList.contains('min')) return;

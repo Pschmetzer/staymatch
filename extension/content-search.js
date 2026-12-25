@@ -479,5 +479,5 @@
     return true;
   }
   const setMin = min => { if (lastView) lastView.min = min; if (cache) cache.stored['min:sm-search'] = min; };
-  window.StayMatchContent.search = { setMin, show, handle: handleSearch, checkEmpty, reset() { lastSig = ''; lastPoolJson = ''; lastView = null; cache = null; } };
+  window.StayMatchContent.search = { setMin, show, handle: handleSearch, checkEmpty, reset() { SMC.rootOf('sm-search')?.querySelector('.box')?.setAttribute('data-stale', ''); lastSig = ''; lastPoolJson = ''; lastView = null; cache = null; } };
 })();
