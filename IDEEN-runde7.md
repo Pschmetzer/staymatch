@@ -598,7 +598,7 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 
 ### Lizenz und Attribution (ODbL)
 
-429. **R7-429** 🟠 **Erzeugungsweg nicht beschrieben** (`web/data/NOTICE.md:10`) ODbL 4.6 verlangt bei öffentlich genutzten abgeleiteten Datenbanken die Datenbank oder die Methode der Änderung. NOTICE nennt nur das Skript; Abfrage (`shared/core.js:73-82`), Filter (Rundung, MIN_ROWS) und Spalten kurz beschreiben und verlinken. (S)
+429. [x] **R7-429** 🟠 **Erzeugungsweg nicht beschrieben** (`web/data/NOTICE.md:10`) ODbL 4.6 verlangt bei öffentlich genutzten abgeleiteten Datenbanken die Datenbank oder die Methode der Änderung. NOTICE nennt nur das Skript; Abfrage (`shared/core.js:73-82`), Filter (Rundung, MIN_ROWS) und Spalten kurz beschreiben und verlinken. (S) Status: erledigt, schon auf main (NOTICE.md, Abschnitt „Wie die Daten entstehen (ODbL 4.6)“). [dc-task:0877779875]
 430. **R7-430** 🟢 **JSON-Dateien ohne eingebettete Lizenz** (`web/data/*.json`, Schlüssel `t, city, bbox, fields, rows`) Wer eine Datei direkt lädt, sieht keinen Hinweis. Felder `license: "ODbL-1.0"` und `attribution: "© OpenStreetMap-Mitwirkende"` (ca. 70 Byte) ergänzen. (S)
 431. **R7-431** 🟢 **NOTICE ohne Abrufdaten je Stadt** (`web/data/NOTICE.md:10`) Nur „Feld t“. Tabelle Stadt, Abrufdatum, Zeilen beim Prefetch automatisch erzeugen. (S)
 432. **R7-432** 🟢 **NOTICE nirgends verlinkt** (`README.md:34-38`, `THIRD_PARTY.md:7`) Die Share-Alike-Erklärung liegt versteckt in `web/data/`. Aus THIRD_PARTY.md und README-Abschnitt „Data“ verlinken. (S)
