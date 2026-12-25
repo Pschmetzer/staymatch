@@ -832,7 +832,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Haustiere und Allergien
 
 610. **R7-610** 💡 **Haustiergebühr einrechnen** Gebühr für Tiere aus Beschreibung oder Preisaufschlüsselung lesen und im Endpreis zeigen. `roomData`. (S)
-611. **R7-611** 💡 **Größen- und Zahlgrenze** „nur kleine Hunde“, „max. 1 Haustier“, „keine Katzen“ aus den Hausregeln gegen deine Angabe prüfen. `houseRules`. (S)
+611. [x] [dc-task:1687910451] **R7-611** 💡 **Größen- und Zahlgrenze** „nur kleine Hunde“, „max. 1 Haustier“, „keine Katzen“ aus den Hausregeln gegen deine Angabe prüfen. `houseRules`. (S) *(teils schon auf main (petLimits in extras.js); neu: Höchstzahl wird mit der Tierzahl der Airbnb-Suche verglichen. Tierart und -größe fragt StayMatch nicht ab, die bleiben Warnung)*
 612. **R7-612** 💡 **Bewertungen mit Hund** „mit unserem Hund“ zählen: Beleg, dass Tiere dort wirklich willkommen sind. `hints.js`. (S)
 613. **R7-613** 💡 **Allergie-Warnung** „Katze lebt hier“, „Gastgeber hat Hund“, „Teppichboden“, „Federbetten“ als Warnung für Allergiker, auch ohne eigene Tiere. Wunsch „tierfrei“ in `WISHES`. (S)
 614. **R7-614** 💡 **Eingezäunter Garten** Für Hunde zählt „eingezäunt“ mehr als „Garten“. Regex neben `AMENITIES`. (S)

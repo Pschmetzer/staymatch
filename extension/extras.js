@@ -221,11 +221,14 @@
   const NO_VISITORS = /keine (?:besucher|gäste von außen|externen gäste|zusätzlichen gäste)|besuch (?:ist )?nicht (?:erlaubt|gestattet)|no (?:visitors|outside guests|unregistered guests)|visiteurs (?:non autorisés|interdits)|no se permiten visitas/i;
   function minAge(t) { const m = S(t).match(/(?:mindestalter|gäste (?:ab|über)|nur (?:gäste )?(?:ab|über)|minimum age(?: of)?|guests (?:must be )?(?:over|at least|aged)|âge minimum(?: de)?|edad mínima(?: de)?)\s*:?\s*(\d{2})/i); const v = m ? +m[1] : null; return v && v >= 16 && v <= 35 ? v : null; }
   const SMOKING_OK = /rauchen (?:ist )?(?:erlaubt|gestattet)|raucher willkommen|smoking (?:is )?allowed|smoking permitted|fumeurs autorisés|se permite fumar|è consentito fumare/i;
+  // Höchstzahl Tiere laut Regeln („max. 1 Haustier“), sonst null
+  const PET_MAX = /(?:max(?:imal|\.)?|höchstens|up to|maximum(?: of)?)\s*(\d)\s*(?:haustier\w*|hund\w*|tier\w*|pets?|dogs?|animaux)/i;
+  const petMax = t => { const m = S(t).match(PET_MAX); return m ? +m[1] : null; };
   function petLimits(t) {
     const s = S(t), out = [];
     if (/nur kleine? (?:hunde|haustiere|tiere)|small (?:dogs|pets) only|only small (?:dogs|pets)|petits chiens uniquement/i.test(s)) out.push(tr('extras.pet.small'));
-    const m = s.match(/(?:max(?:imal|\.)?|höchstens|up to|maximum(?: of)?)\s*(\d)\s*(?:haustier\w*|hund\w*|tier\w*|pets?|dogs?|animaux)/i);
-    if (m) out.push(tr('extras.pet.max', { n: +m[1] }));
+    const max = petMax(s);
+    if (max != null) out.push(tr('extras.pet.max', { n: max }));
     if (/keine katzen|no cats|pas de chats/i.test(s)) out.push(tr('extras.pet.nocats'));
     if (/keine hunde|no dogs|pas de chiens/i.test(s)) out.push(tr('extras.pet.nodogs'));
     return out;
@@ -307,7 +310,7 @@
       fees: fees(sec.book), parking: parkingInfo(all), passRoom: PASS_ROOM.test(all), hostNear: HOST_NEAR.test(all), floors: FLOORS.test(all), loft: LOFT.test(all),
       seats: diningSeats(all), dishes: dishesFor(all), bedWidth: bedWidth(all), area: area(all) || sqft(all), floor: floorInfo(sec.desc),
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)),
-      petLimits: petLimits(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
+      petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
       amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc),
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
@@ -385,7 +388,11 @@
     const partyBase = ctx.tripPeople > 0 ? ctx.tripPeople : people;
     if (ctx.noParties && ctx.partyPeople > 0 && partyBase > 0) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= partyBase ? 'warn' : 'info')));
     if (x.smokingOk) info.push(tr('extras.smokingOk'));
-    if (ctx.pets && x.petLimits?.length) warn.push(tr('extras.pets', { list: jn(x.petLimits) }));
+    if (ctx.pets && x.petLimits?.length) {
+      // Nur eine Höchstzahl, die eure Tiere einhalten: Hinweis statt Warnung
+      const over = x.petMax != null && ctx.pets > x.petMax, fits = x.petMax != null && !over && x.petLimits.length === 1;
+      (fits ? info : warn).push(tr('extras.pets', { list: jn(x.petLimits) }) + (over ? tr('extras.pets.over', { n: ctx.pets }) : ''));
+    }
     if (ctx.pets && x.petFee) info.push(tr('extras.petFee', { amount: money(x.petFee.amount, x.petFee.currency) }));
     if (x.allergy?.length) ((ctx.wishes || []).includes('petFree') ? warn : info).push(tr('extras.allergy', { list: jn(x.allergy) }));
     if (x.rules >= 15) info.push(tr('extras.longRules', { n: x.rules }));
