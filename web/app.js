@@ -81,7 +81,10 @@ function offerUndo(msg, full) {
 // Eigene Eingabe irgendwo im Formular beendet das dauerhafte Rückgängig nach einem Teilen-Link
 const endSticky = () => { if (undoSticky) { undoSticky = false; armUndo(); } };
 // Eigene Formular-Änderung: alten Teilen-Link aus der Adresszeile nehmen, sonst stellt ein Neuladen die alten Werte wieder her
-const dropShareHash = () => { if (location.hash.startsWith('#t=')) history.replaceState(null, '', location.pathname + location.search); };
+const dropShareHash = () => { // auch ein ?c= mit anderer Stadt: es gewänne sonst beim Neuladen (R7-153)
+  const c = new URLSearchParams(location.search).get('c'), q = c && c.trim() !== $('city').value.trim() ? '' : location.search, h = location.hash.startsWith('#t=') ? '' : location.hash;
+  if (q + h !== location.search + location.hash) history.replaceState(null, '', location.pathname + q + h);
+};
 const formEdit = () => { endSticky(); dropShareHash(); };
 $('f').addEventListener('input', formEdit); $('f').addEventListener('change', formEdit);
 const armUndo = () => { clearTimeout(undoTimer); if (!undoSticky) undoTimer = setTimeout(() => { $('undo').hidden = true; }, 15000); };
