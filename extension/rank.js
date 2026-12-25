@@ -396,7 +396,7 @@
       const p = Number(f.price);
       if (!Number.isFinite(p) || p <= 0) return l;
       const { nightPrice, allTotal, unitGuessed, priceStale, multiUnit, monthly, ...rest } = l;
-      return { ...rest, totalPrice: p, isTotal: false, priceWord: true, priceFixed: true, priceImplausible: false, discounted: false };
+      return { ...rest, totalPrice: p, isTotal: false, feesIncluded: undefined, priceWord: true, priceFixed: true, priceImplausible: false, discounted: false };
     });
   }
 
@@ -463,6 +463,9 @@
       beds: solo ? null : bedScore(l, people, ctx.ownBed), // eine Person: keine Betten-Wertung
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),
     };
+    // R6-108: Ein Nettopreis („zzgl. Steuern“) im Budget belegt nichts, der Endpreis ist höher. Über dem Budget zählt er weiter.
+    const netUnsure = l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
+    if (netUnsure) parts.price = null;
     const weights = weightsFor(people, ctx.wishes);
     // R7 E: Stabilitätsprüfung rechnet mit leicht geänderten Gewichten
     // und mit den Reglern aus dem Panel (ctx.weightTweak, je Teil 0,25 bis 3)
@@ -530,6 +533,7 @@
       } else {
         warn.push(t('rank.price.noNights', { p: M(l.totalPrice), unsure }));
       }
+      if (l.feesIncluded === false) warn.push(t(netUnsure ? 'rank.price.netUnsure' : 'rank.price.net'));
       if (curMismatch) warn.push(t('rank.price.curMismatch', { a: l.currency, b: ctx.budgetCurrency }));
       if (ctx.priceUnsure) warn.push(t('rank.price.flex'));
       if (l.priceExcluded) warn.push(t('rank.price.excluded'));

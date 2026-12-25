@@ -49,7 +49,8 @@
     // R7: Storno nur aus dem Storno-Abschnitt, sonst trifft „streng“ aus den Hausregeln (Rückfall: ganzer Regeltext)
     const cancelText = sec('[data-section-id*="CANCELLATION"]') || rulesText;
     const descText = sec('[data-section-id*="DESCRIPTION"]');
-    const amenText = sec('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"]');
+    // R6-110: je Abschnitt einzeln kürzen, sonst verschluckt „Nicht enthalten“ auch die folgenden Abschnitte
+    const amenText = [...document.querySelectorAll('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"]')].map(e => P.availableText(e.innerText)).join('\n').slice(0, 20000);
     const hostText = sec('[data-section-id*="MEET_YOUR_HOST"], [data-section-id*="HOST_PROFILE"]');
     const all = (descText + '\n' + rulesText);
     // R7 E: Zusatz-Hinweise aus denselben Abschnitten (Kaution, Gebühren, Betten, Ausstattung, Regeln …)
@@ -225,11 +226,21 @@
   }
   T.reviewNotes = reviewNotes;
 
+  // R6-111: Stornofrist („12. Mai“) als Datum: Tage vor der Anreise und Tage, die ab heute noch bleiben. null, wenn nicht lesbar.
+  function cancelDays(c, checkin, now = Date.now()) {
+    if (c?.kind !== 'free' || !c.until) return null;
+    const day = window.StayMatchReminders?.parseCancelDate(c.until, { checkin, at: now });
+    if (!day) return null;
+    const utc = s => Date.UTC(...s.split('-').map((v, i) => +v - (i === 1 ? 1 : 0)));
+    const d = new Date(now), today = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    return { before: /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? Math.round((utc(checkin) - utc(day)) / 864e5) : null, left: Math.round((utc(day) - today) / 864e5) };
+  }
+
   // R7: Hausregeln, Storno, Gastgeber und Kurtaxe als eine kompakte Zeile
-  function factsLine(item) {
+  function factsLine(item, days) {
     const r = item.houseRules || {}, c = item.cancellation || {}, hi = item.hostInfo || {}, tx = item.touristTax || {};
     return [
-      c.kind === 'free' ? (c.until ? t('room.fact.freeUntil', { until: c.until }) : t('room.fact.free')) : c.kind === 'nonrefundable' ? t('room.fact.nonrefundable') : c.kind === 'strict' ? t('room.fact.strict') : null,
+      c.kind === 'free' ? (c.until ? t('room.fact.freeUntil', { until: c.until }) + (days?.before >= 0 ? t('room.fact.beforeArrival', { n: days.before }) : '') : t('room.fact.free')) : c.kind === 'nonrefundable' ? t('room.fact.nonrefundable') : c.kind === 'strict' ? t('room.fact.strict') : null,
       r.noParties && t('room.fact.noParties'),
       r.quietHours && typeof r.quietHours === 'object' ? t('room.fact.quiet', { from: r.quietHours.from, to: r.quietHours.to }) : r.quietHours === true ? t('room.fact.quietHours') : null,
       r.noSmoking && t('room.fact.noSmoking'),
@@ -258,7 +269,8 @@
     const ph = item.priceHistory || [];
     const lastP = ph.at(-1), firstSame = lastP && ph.find(e => priceKey(e) === priceKey(lastP));
     const change = firstSame && firstSame !== lastP ? Math.round((lastP.p / firstSame.p - 1) * 100) : 0;
-    const facts = factsLine(item), fs = ctx.fromSearch;
+    const days = cancelDays(item.cancellation, ctx.sp?.checkin);
+    const facts = factsLine(item, days), fs = ctx.fromSearch;
     const short = String(item.title || t('search.place')).slice(0, 60);
     const visitsText = item.visits > 1 ? t('room.visits.many', { n: item.visits }) : t('room.visits.first');
     // R7 E: Zusatz-Hinweise. Wichtiges sichtbar (warn), der Rest gesammelt in „Mehr Hinweise“
@@ -314,6 +326,7 @@
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
+      days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, '⚠️ ' + c)),
       ...topWarn.map(c => h('div', { class: 'warn' }, '⚠️ ' + c)),
