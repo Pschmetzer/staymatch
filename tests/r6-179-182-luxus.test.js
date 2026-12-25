@@ -29,3 +29,20 @@ test('R6-180: Typ „Luxus/Komfort“ ist wählbar, wird aus Text erkannt und ü
   assert.ok(w.document.getElementById('results').children.length > 0);
   assert.deepEqual(w.errors, []);
 });
+
+test('R6-181: Luxus-Orte zählen als Kategorie, in der Wertung und in der Preislage', dom, async () => {
+  const w = bootApp();
+  const SM = w.StayMatch, C = w.StayMatchCore, cats = tags => [...SM.categoriesOf(tags)];
+  for (const [k, v] of [['shop', 'jewelry'], ['shop', 'fashion'], ['shop', 'boutique'], ['leisure', 'golf_course'], ['amenity', 'casino'], ['amenity', 'theatre']]) {
+    assert.ok(cats({ [k]: v }).includes('lux'), `${k}=${v}`);
+    assert.ok(C.overpassQuery([1, 2, 3, 4]).includes(v), v);
+  }
+  assert.equal(SM.PRESETS.luxury.w.lux, 0.8);
+  assert.equal(SM.PRESETS.party.w.lux, 0);
+  // gleiche Lage, nur die Luxus-Orte unterscheiden sich: die Preislage steigt
+  const centre = { name: 'Testort', lat: 0, lon: 0 };
+  const area = (lat, lux) => ({ lat, lon: 0, norm: { lux, sights: 0.6 }, counts: {}, nearest: {} });
+  const areas = [area(0.0095, 0), area(-0.0095, 1), area(0.02, 0)];
+  SM.annotateCentre(areas, centre);
+  assert.ok(areas[1].tier > areas[0].tier, `${areas[1].tier} > ${areas[0].tier}`);
+});
