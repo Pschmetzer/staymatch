@@ -163,3 +163,13 @@ test('R6-51: Kopieren-Meldung steht in der dauerhaften Live-Region, die Zusammen
   await sleep(80);
   assert.match(live.textContent, /Kopiert/);
 });
+
+test('R6-42: was direkt nach dem Bestätigen getippt wird, überschreibt der Neuaufbau nicht', { skip }, async () => {
+  const { doc } = await open();
+  const input = box(doc).querySelector('[data-key="budget"]');
+  input.value = '150';
+  input.onchange();
+  input.value = '1500'; // vor dem aufgeschobenen Neuaufbau weitergetippt
+  await sleep(60);
+  assert.equal(input.value, '1500');
+});

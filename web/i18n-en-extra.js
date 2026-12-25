@@ -146,6 +146,11 @@
     'Wer steckt zurück?': 'Who gives up the most?',
     'Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person. Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.': 'Place 1 is compared with the best neighbourhood in this city for each person. The “Fairness” slider changes how much the least satisfied count.',
     '{name}: <b>{at}</b> von {best} möglichen Punkten': '{name}: <b>{at}</b> of {best} possible points',
+    'Ortssuche': 'place search',
+    'Kartenbild': 'map image',
+    'Orte': 'places',
+    'Gerade kontaktiert: {hosts}': 'Contacting now: {hosts}',
+    'Gerade wird kein fremder Server kontaktiert.': 'No external server is being contacted right now.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

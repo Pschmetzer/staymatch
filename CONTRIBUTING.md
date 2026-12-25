@@ -4,7 +4,7 @@ Schön, dass du helfen willst! Ideen und offene Punkte stehen in [IDEEN.md](IDEE
 
 ## Lokal testen
 
-Du brauchst nur Node 22 oder neuer. Für die DOM-Tests des Plugins einmal `npm ci --prefix tests` (installiert nur jsdom), sonst kein `npm install`.
+Du brauchst nur Node 22 oder neuer (oder öffnest den Ordner im Dev-Container, `.devcontainer/`). Für die DOM-Tests des Plugins einmal `npm ci --prefix tests` (installiert nur jsdom), sonst kein `npm install`.
 
 ```bash
 npm test          # Tests (node --test tests/*.test.js)
