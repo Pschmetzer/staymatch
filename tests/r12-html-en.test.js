@@ -92,5 +92,5 @@ test('hreflang-Paare stehen in DE und EN gleich und gegenseitig', () => {
 });
 
 test('DE-Quelle bleibt unter dem Größenlimit', () => {
-  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 41500); // 41000 + Platz für Endbeschriftungen, Teilen-Hinweis und Sticky-Karte (R5-66, R5-65, R5-74)
+  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 41800); // 41000 + Platz für Endbeschriftungen, Teilen-Hinweis und Sticky-Karte (R5-66, R5-65, R5-74), Plugin-Hinweis (R6-187)
 });
