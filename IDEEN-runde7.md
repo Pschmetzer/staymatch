@@ -902,7 +902,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 654. [x] **R7-654** 💡 **Grübel-Bremse** Nach 40 angesehenen Inseraten kommt „deine Top 3 stehen seit 25 Minuten fest, fertig?“ (Zähler aus dem Verlauf). (S) Status: PR – Schon auf main: Hinweis ab 40 angesehenen Unterkünften (room.mem.many, content-listing.js); nur abgehakt. [dc-task:0310908493]
 655. [x] **R7-655** 💡 **Superlativ-Zähler** Zählt Werbewörter im Inserat („atemberaubend“, „einzigartig“, „Oase“) und zeigt den Anteil mit Augenzwinkern; viele Superlative, wenig Fakten. Regex in `roomData`. (S) Status: PR – Schon auf main: superlatives() in extras.js mit Hinweis; nur abgehakt. [dc-task:2916494820]
 656. [x] **R7-656** 💡 **Ausreißer-Vorschlag** Neben den Top 3 ein bewusst anderes Inserat außerhalb deines Geschmacks („mal was anderes: Hausboot, 4,9 Sterne“), gegen die eigene Filterblase. Auswahl aus `rankListings` mit niedrigem `tasteScore`. (S) Status: PR – Schon auf main: outlierPick() in extras.js; nur abgehakt. [dc-task:0595472255]
-657. **R7-657** 💡 **Gesparte Klicks** Lokaler Zähler „StayMatch hat dir heute 37 Inserate erspart“, nur im Popup, nie gesendet. (S)
+657. [x] **R7-657** 💡 **Gesparte Klicks** Lokaler Zähler „StayMatch hat dir heute 37 Inserate erspart“, nur im Popup, nie gesendet. (S) Status: PR – Schon auf main: Zähler „heute bewertet“ im Popup, nur lokal; nur abgehakt. [dc-task:1176688982]
 
 ### Teilen und Sozial
 
