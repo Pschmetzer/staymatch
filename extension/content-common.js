@@ -272,7 +272,9 @@
     try { await navigator.clipboard.writeText(text); return true; } catch {}
     // Rückfall, falls die Seite die Zwischenablage-Schnittstelle sperrt.
     // R7: Textfeld im eigenen (geschlossenen) Shadow Root statt in Airbnbs DOM; Fokus danach zurückgeben.
-    const prev = document.activeElement;
+    // R7-75: liegt der Fokus in einem Panel, nennt document.activeElement nur dessen Hülle: bis zum Knopf hinabsteigen
+    let prev = document.activeElement;
+    while (roots.get(prev)?.activeElement) prev = roots.get(prev).activeElement;
     let tmp = null;
     try {
       const root = host('sm-clip');
