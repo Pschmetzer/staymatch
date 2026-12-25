@@ -223,7 +223,12 @@
   chrome.storage.onChanged?.addListener(ch => {
     if (ch.settings) setSettings(ch.settings.newValue);
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
-    if (ch.trip && SMC.route) { SMC.search?.reset(); SMC.route(); }
+    if (ch.trip && SMC.route) {
+      SMC.search?.reset(); SMC.route();
+      // Unterkunftsseite: route() baut bei gleicher Adresse nichts neu, Viertel und Personen kämen erst nach Neuladen
+      const room = location.pathname.match(P.ROOM_RE)?.[1];
+      if (room) SMC.room?.handle(room).catch(e => console.debug('StayMatch:', e));
+    }
   });
   // Erst wenn die Einstellungen da sind, wird geschrieben (sonst gälten kurz die Standardwerte, auch bei aktiver Pause)
   const ready = chrome.storage.local.get('settings').then(r => setSettings(r.settings)).catch(() => {});
