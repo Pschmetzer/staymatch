@@ -32,7 +32,8 @@ const files = [];
   }
 })(web);
 const rel = f => path.relative(web, f).replace(/\\/g, '/');
-const hostsIn = text => [...text.matchAll(/https:\/\/([a-z0-9][a-z0-9.-]*[a-z0-9])/gi)].map(m => m[1].toLowerCase());
+// Die Airbnb-Domain der Schnellsuche (home-page.js) wird erst zur Laufzeit gewählt: ein Link, kein fester Host
+const hostsIn = text => [...text.replaceAll('https://www.${dom.value}', '').matchAll(/https:\/\/([a-z0-9][a-z0-9.-]*[a-z0-9])/gi)].map(m => m[1].toLowerCase());
 
 // CSP der Regel, die auf den Pfad passt
 function directive(page, name) {
