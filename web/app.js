@@ -1133,6 +1133,13 @@ $('wipeAll').onclick = () => {
   history.replaceState(null, '', location.pathname + location.search);
   $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600);
 };
+// Beim Hineinspringen alles markieren: die gemerkte Stadt lässt sich sofort überschreiben
+{
+  let first = false; // erster Klick ins Feld: die Markierung nicht durch das Loslassen der Maus aufheben
+  $('city').addEventListener('mousedown', () => { first = document.activeElement !== $('city'); });
+  $('city').addEventListener('mouseup', e => { if (first) e.preventDefault(); first = false; });
+  $('city').addEventListener('focus', () => $('city').select());
+}
 // Stadt im Feld geändert, Ergebnisse gehören aber zur alten Stadt
 $('city').addEventListener('input', () => {
   $('choices').hidden = true; saveForm();

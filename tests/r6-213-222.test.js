@@ -79,3 +79,11 @@ test('R6-217: mehrere Schritte zurück, per Knopf und Strg+Z, höchstens fünf',
   for (let i = 0; i < 7; i++) ctrlZ();
   assert.equal(count(), 3, 'nur fünf Schritte');
 });
+
+test('R6-218: „Wohin?“ ist leer, zeigt die zuletzt gesuchte Stadt und markiert sie beim Fokus', { skip }, async () => {
+  assert.equal((await boot()).$('city').value, '');
+  const { $ } = await boot({ storage: { sm_form: { c: 'Lissabon' } } });
+  assert.equal($('city').value, 'Lissabon');
+  $('city').focus();
+  assert.deepEqual([$('city').selectionStart, $('city').selectionEnd], [0, 9]);
+});
