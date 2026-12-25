@@ -113,3 +113,22 @@ test('R6-189: Wunsch-Schlüssel in app.html, app.js und extension/rank.js sind g
   assert.deepEqual(html('app.html'), app, 'app.html ↔ WISH_KEYS');
   assert.deepEqual(html('en/app.html'), app, 'en/app.html ↔ WISH_KEYS');
 });
+
+test('R6-192: jede vorab geladene Datei hat alle Spalten aus C.FIELDS', () => {
+  const C = require('../shared/core.js');
+  const dir = path.join(web, 'data');
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
+    const { fields } = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    assert.deepEqual(C.FIELDS.filter(x => !fields.includes(x)), [], f);
+  }
+});
+
+test('R6-192: fehlt eine Spalte, lädt die App live statt die Kategorie still auf null zu zählen', { skip }, async () => {
+  const stale = { city: 'Salzburg', t: Date.now(), bbox: [47.7, 13, 47.9, 13.1], center: [47.8, 13.04], fields: ['lat', 'lon', 'place', 'name'], rows: [] };
+  const w = bootApp({ fetch: async u => u.endsWith('/data/salzburg.json') ? { ok: true, status: 200, json: async () => stale } : undefined });
+  await search(w, 'Salzburg');
+  assert.ok(w.requests.some(u => u.includes('nominatim')), 'Ortssuche für die Live-Abfrage');
+  const ok = bootApp();
+  await search(ok, 'Salzburg');
+  assert.ok(!ok.requests.some(u => u.includes('nominatim')), 'vollständige Datei: keine Live-Abfrage');
+});

@@ -441,7 +441,11 @@ async function prefetched(city, signal) {
     if (!file) return null;
     const r = await fetch('/data/' + file, { signal });
     if (!r.ok) throw new Error(r.status);
-    return SM.fromFile(await r.json());
+    const d = await r.json();
+    // Datei aus älterem Format: eine fehlende Spalte zählte ihre Kategorie still als null
+    const missing = C.FIELDS.filter(f => !d.fields.includes(f));
+    if (missing.length) throw new Error('Spalten fehlen: ' + missing.join(', '));
+    return SM.fromFile(d);
   } catch (e) {
     if (signal && signal.aborted) throw e;
     console.warn('Vorab-Daten nicht lesbar, lade live', e); if (setBusy.note) setBusy.note(t('Vorab-Daten nicht lesbar, lade live.')); return null;
