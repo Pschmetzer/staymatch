@@ -9,6 +9,7 @@
   // Wie core.norm, zusätzlich Artikel weg: "l'Eixample" = "Eixample", "Vila de Gràcia" = "Gracia"
   const norm = s => C.norm(s).replace(/^(vila de|barri de|el barri de|el|la|les|els|l|los|las|le|il|lo|der|die|das)\s+/, '');
 
+  const NAME_MAX_M = 30000; // Namensabgleich: weiter weg als das ist es eine andere Stadt
   // Viertel-Wert: nächstes Viertel aus dem Viertel-Finder (Koordinaten), sonst Namensabgleich.
   // Namensabgleich: genau gleicher Name zuerst; Teilnamen nur als ganze Wörter und nur mit ≥ 4 Zeichen
   // ("sant" trifft nicht "santa"). Ein Teilname-Treffer zählt direkt, mehrere gelten als "ungefähr" (Mittelwert).
@@ -17,16 +18,23 @@
     const areas = (allAreas || []).filter(a => a && Number.isFinite(a.total));
     if (!areas.length) return null;
     if (listing.lat != null) {
-      let best = null, bd = Infinity, second = Infinity;
-      for (const a of areas) { const d = distM(listing, a); if (d < bd) { second = bd; bd = d; best = a; } else if (d < second) second = d; }
+      let best = null, bd = Infinity, next = null, second = Infinity;
+      for (const a of areas) { const d = distM(listing, a); if (d < bd) { next = best; second = bd; bd = d; best = a; } else if (d < second) { next = a; second = d; } }
       // R7 E: Airbnb zeigt die Lage nur ungefähr (±500 m): liegt ein zweites Viertel kaum weiter weg, ist der Viertelwert unscharf
-      if (best && bd <= RADIUS.match) return { ...best, dist: Math.round(bd), ...(second - bd < 250 ? { nearBorder: true } : {}) };
+      if (best && bd <= RADIUS.match) {
+        // R5-111: liegt auch das zweitnächste Viertel im Umkreis, zählt der Wert nach Abstand gewichtet (Name bleibt der des nächsten)
+        let total = best.total;
+        if (next && second <= RADIUS.match) { const a = 1 / Math.max(bd, 50), b = 1 / Math.max(second, 50); total = Math.round((best.total * a + next.total * b) / (a + b)); }
+        return { ...best, total, dist: Math.round(bd), ...(second - bd < 250 ? { nearBorder: true } : {}) };
+      }
     }
     const loc = norm(listing.locality);
     if (loc) {
-      const exact = areas.filter(a => norm(a.name) === loc);
+      // R5-111: mit Koordinaten zählt ein Namenstreffer nur in derselben Gegend (sonst trifft „Mitte“ auch eine andere Stadt)
+      const near = listing.lat == null ? areas : areas.filter(a => a.lat == null || a.lon == null || distM(listing, a) <= NAME_MAX_M);
+      const exact = near.filter(a => norm(a.name) === loc);
       const word = (hay, needle) => needle.length >= 4 && ` ${hay} `.includes(` ${needle} `);
-      const hits = exact.length ? exact : areas.filter(a => { const n = norm(a.name); return n && (word(loc, n) || word(n, loc)); });
+      const hits = exact.length ? exact : near.filter(a => { const n = norm(a.name); return n && (word(loc, n) || word(n, loc)); });
       if (hits.length === 1) return { ...hits[0], dist: null };
       if (hits.length > 1) {
         const avg = k => { const v = hits.map(a => a[k]).filter(Number.isFinite); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; };
