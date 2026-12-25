@@ -150,25 +150,25 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 105. **R7-105** 🟠 **Panel ohne `lang`** (`extension/content-common.js:132`) Auf airbnb.com ist `html lang="en"`, das deutsche Panel wird mit englischer Stimme vorgelesen. `lang="de"` an `.box`. (S)
 106. **R7-106** 🟢 **Neubewertung ohne Ansage** (`extension/content-search.js:121`) Nach Blättern, Filter oder Budget baut sich die Liste neu, ohne Meldung. Unsichtbare Live-Region „Neu bewertet, Platz 1: …“. (S)
-107. **R7-107** 🟢 **Gesperrter Budgetfilter nur per `title` erklärt** (`extension/content-search.js:136`) `disabled` ist nicht fokussierbar, die Erklärung unerreichbar. `aria-disabled` plus `aria-describedby`. (S)
-108. **R7-108** 🟢 **Emoji in Chip-Namen** (`extension/content-search.js:126-133`) „🏠 ganze Unterkunft“ wird „Haus ganze Unterkunft“ vorgelesen. Emoji in `aria-hidden`-Span. (S)
-109. **R7-109** 🟢 **Budgetfeld ohne eigene Fokusmarkierung** (`extension/content-common.js:107`) Die Fokusregel nennt `button`, `a`, `textarea`, nicht `input`. `input:focus-visible` ergänzen. (S)
-110. **R7-110** 🟢 **Popup-Tabpanel nicht fokussierbar** (`extension/popup.html:21`) Bei leerem Tab springt Tab direkt in den Footer. `tabindex="0"` am Tabpanel (APG-Muster). (S)
+107. [x] **R7-107** 🟢 **Gesperrter Budgetfilter nur per `title` erklärt** (`extension/content-search.js:136`) `disabled` ist nicht fokussierbar, die Erklärung unerreichbar. `aria-disabled` plus `aria-describedby`. (S) Stand: schon auf main (aria-disabled und aria-describedby in content-search.js). [dc-task:4066045411]
+108. [x] **R7-108** 🟢 **Emoji in Chip-Namen** (`extension/content-search.js:126-133`) „🏠 ganze Unterkunft“ wird „Haus ganze Unterkunft“ vorgelesen. Emoji in `aria-hidden`-Span. (S) Stand: schon auf main (chip() versteckt das Emoji mit aria-hidden). [dc-task:0508770282]
+109. [x] **R7-109** 🟢 **Budgetfeld ohne eigene Fokusmarkierung** (`extension/content-common.js:107`) Die Fokusregel nennt `button`, `a`, `textarea`, nicht `input`. `input:focus-visible` ergänzen. (S) Stand: schon auf main (input:focus-visible in content-common.js). [dc-task:2428762796]
+110. [x] **R7-110** 🟢 **Popup-Tabpanel nicht fokussierbar** (`extension/popup.html:21`) Bei leerem Tab springt Tab direkt in den Footer. `tabindex="0"` am Tabpanel (APG-Muster). (S) Stand: schon auf main (tabindex=0 am Tabpanel in popup.html). [dc-task:4053262399]
 
 ### Sprachen (i18n)
 
-111. **R7-111** 🟠 **rank.js liefert fertige deutsche Sätze** (`extension/rank.js:313-375`) `why`/`warn` sind Texte statt Codes, Übersetzen und Umformulieren geht nur im Rechenkern. `{code, params}` zurückgeben und im UI per `t()` rendern. (M)
-112. **R7-112** 🟠 **Emoji und deutsche Wörter als Datenkennung** (`extension/hints.js:35`, `extension/hints.js:41`, `extension/rank.js:200`, `extension/rank.js:178`) Warnungen erkennt man an `startsWith('⚠️')`, Badges an `/favorit/` auf dem deutschen Wort „Gäste-Favorit“. Jede Übersetzung bricht das Ranking. Struktur `{key, positive}` speichern, Anzeige getrennt. (M)
-113. **R7-113** 🟢 **Diagnose- und Betrugstexte fest deutsch** (`extension/parse.js:280-283`, `extension/parse.js:381-385`) Auch parse.js gibt deutsche Sätze zurück. In Schlüssel für `i18n.js` überführen. (S)
-114. **R7-114** 🟢 **Popup-HTML komplett deutsch** (`extension/popup.html:2`, `extension/popup.html:16-27`) Tabs, Optionen, Footer und `lang="de"` fest. `data-i18n`-Attribute und `chrome.i18n.getMessage`. (S)
+111. [rejected: anders gelöst, die Sätze kommen über t() aus strings.js; {code, params} wäre ein großer Umbau ohne sichtbaren Nutzen] **R7-111** 🟠 **rank.js liefert fertige deutsche Sätze** (`extension/rank.js:313-375`) `why`/`warn` sind Texte statt Codes, Übersetzen und Umformulieren geht nur im Rechenkern. `{code, params}` zurückgeben und im UI per `t()` rendern. (M)  [dc-task:1552777484]
+112. [x] **R7-112** 🟠 **Emoji und deutsche Wörter als Datenkennung** (`extension/hints.js:35`, `extension/hints.js:41`, `extension/rank.js:200`, `extension/rank.js:178`) Warnungen erkennt man an `startsWith('⚠️')`, Badges an `/favorit/` auf dem deutschen Wort „Gäste-Favorit“. Jede Übersetzung bricht das Ranking. Struktur `{key, positive}` speichern, Anzeige getrennt. (M) Stand: PR; Hinweise werden als {key, positive, negated, n} gespeichert, alte Texte beim Lesen übersetzt. [dc-task:0545696352]
+113. [x] **R7-113** 🟢 **Diagnose- und Betrugstexte fest deutsch** (`extension/parse.js:280-283`, `extension/parse.js:381-385`) Auch parse.js gibt deutsche Sätze zurück. In Schlüssel für `i18n.js` überführen. (S) Stand: schon auf main (parse.scam.* und parse.diag.* in strings.js). [dc-task:3706969967]
+114. [x] **R7-114** 🟢 **Popup-HTML komplett deutsch** (`extension/popup.html:2`, `extension/popup.html:16-27`) Tabs, Optionen, Footer und `lang="de"` fest. `data-i18n`-Attribute und `chrome.i18n.getMessage`. (S) Stand: schon auf main (data-i18n in popup.html, applyLang setzt lang). [dc-task:2497788445]
 
 ### Performance
 
-115. **R7-115** 🟢 **Luxus dreimal je Unterkunft gerechnet** (`extension/rank.js:181`, `extension/rank.js:188`, `extension/rank.js:403`) `luxuryInfo` läuft in `check`, `ok` und `rankListings`, `hits()` baut jedes Mal neue RegExp. Einmal je Listing rechnen und weiterreichen. (S)
+115. [x] **R7-115** 🟢 **Luxus dreimal je Unterkunft gerechnet** (`extension/rank.js:181`, `extension/rank.js:188`, `extension/rank.js:403`) `luxuryInfo` läuft in `check`, `ok` und `rankListings`, `hits()` baut jedes Mal neue RegExp. Einmal je Listing rechnen und weiterreichen. (S) Stand: schon auf main (LUX_MEMO und GLOBAL_RE in rank.js). [dc-task:3050734606]
 
 ### Codequalität
 
-116. **R7-116** 🟢 **Toter Sammelpfad in parse.js** (`extension/parse.js:302-319`) `searchKey` und `mergeSearchResults` nutzt kein Plugin-Code mehr, seit `pool.js` sammelt; nur Tests halten sie am Leben. Entfernen. (S)
+116. [x] **R7-116** 🟢 **Toter Sammelpfad in parse.js** (`extension/parse.js:302-319`) `searchKey` und `mergeSearchResults` nutzt kein Plugin-Code mehr, seit `pool.js` sammelt; nur Tests halten sie am Leben. Entfernen. (S) Stand: schon auf main (searchKey/mergeSearchResults sind aus parse.js entfernt, Test prüft das). [dc-task:2613489291]
 117. **R7-117** 🟢 **`filterListings` doppelt zu `passes`** (`extension/rank.js:407`, `extension/content-search.js:11`) Zwei Filterfunktionen; nur die zweite kennt `lux`, nur die erste ist getestet. `passes` durch `R.filterListings` ersetzen. (S)
 118. **R7-118** 🟢 **Favoriten-Regex an drei Stellen** (`extension/rank.js:178`, `extension/rank.js:414`, `extension/content-search.js:17`) `/favorit|superhost/i` dreimal. Eine Funktion `isTrusted(l)`. (S)
 119. **R7-119** 🟢 **`median` zweimal in rank.js** (`extension/rank.js:138`, `extension/rank.js:246`) Lokale Kopie in `buildTaste` streichen. (S)
