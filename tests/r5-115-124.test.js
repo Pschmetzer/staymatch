@@ -49,3 +49,8 @@ test('R5-119: erneutes Lesen hält das Panel eingeklappt und öffnet ein geschlo
   await D.sleep(150);
   assert.equal(p.doc.getElementById('sm-room'), null);
 });
+
+test('R5-120: Nachtpreis im Buchungsbereich auch auf Griechisch (airbnb.gr)', () => {
+  require('../extension/parse.js');
+  for (const s of ['80 € ανά νύχτα', '€ 80 ανά βράδυ']) assert.equal(globalThis.StayMatchParse.bookPrice(s).night, 80, s);
+});
