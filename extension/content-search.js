@@ -225,8 +225,15 @@
     if (P.parseSearch(document).length) return handleSearch().catch(() => {}); // R7: erst prüfen, dann (teure) Diagnose
     const d = P.diagnose(document);
     const wish = /^\/wishlists\//.test(location.pathname);
+    const none = !wish && P.noResults(d);
     SMC.reportStatus(P.pageStatus(wish ? 'wishlist' : 'search', 0, d));
     if (wish) return; // Wunschliste (Aufbau ungeprüft): still bleiben statt Fehlerseite, nur im Popup als „nicht erkannt“ vermerkt
+    const retry = () => { document.getElementById('sm-error')?.remove(); lastSig = ''; if (P.parseSearch(document).length) handleSearch().catch(() => {}); else checkEmpty(); };
+    // R6-103: leere Suche ist kein Fehler: Hinweis ohne Diagnose und ohne „Fehler melden“
+    if (none) return panel('sm-error', t('search.none.title'), [
+      h('div', {}, h('b', {}, t('search.none.head')), h('div', {}, t('search.none.text'))),
+      h('div', { class: 'row' }, h('button', { onclick: retry }, t('search.error.retry'))),
+    ]);
     const ver = chrome.runtime?.getManifest?.().version || '?';
     // R6-102: Domain und Seitensprache helfen beim Nachstellen; nur Buchstaben und Bindestrich aus html[lang]
     const lang = (document.documentElement.getAttribute('lang') || '').replace(/[^A-Za-z-]/g, '').slice(0, 15) || '?';
@@ -236,7 +243,7 @@
       h('div', { class: 'muted' }, t('search.error.stats', { note: d.stateNote, cards: d.cards, links: d.roomLinks })),
       h('div', { class: 'row' },
         // R7: lädt die Seite nur langsam, hilft ein neuer Versuch ohne auf die nächste DOM-Änderung zu warten
-        h('button', { onclick: () => { document.getElementById('sm-error')?.remove(); lastSig = ''; if (P.parseSearch(document).length) handleSearch().catch(() => {}); else checkEmpty(); } }, t('search.error.retry')),
+        h('button', { onclick: retry }, t('search.error.retry')),
         h('button', { onclick: async e => { e.target.textContent = (await copyText(report)) ? t('panel.copied') : t('panel.notPossible'); } }, t('search.error.copy')),
         h('a', { class: 'btn', href: reportUrl(ver, report), target: '_blank', rel: 'noopener' }, t('search.error.report'))),
       h('div', { class: 'muted' }, t('search.error.note')),

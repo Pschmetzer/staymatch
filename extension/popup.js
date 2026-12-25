@@ -189,6 +189,7 @@ const startText = () => t('popup.start');
 function pageStatusText(st, now = Date.now()) {
   if (!st || !Number.isFinite(st.at) || now - st.at > 30 * 60e3) return '';
   const kind = t(st.kind === 'room' ? 'popup.kind.room' : st.kind === 'wishlist' ? 'popup.kind.wishlist' : 'popup.kind.search');
+  if (st.empty) return t('popup.status.empty', { kind });
   return st.ok ? (st.kind === 'room' ? t('popup.status.ok', { kind }) : t('popup.status.okN', { kind, found: st.found })) : t('popup.status.fail', { kind });
 }
 // R5-174: Ampel je Feld für die zuletzt gelesene Seite und Zähler über Tage. Wort plus Zeichen, nicht nur Farbe.

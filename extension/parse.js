@@ -399,12 +399,15 @@
     d.roomLinks = new Set([...doc.querySelectorAll('a[href*="/rooms/"]')].map(a => a.getAttribute('href')?.match(ROOM_RE)?.[1]).filter(Boolean)).size;
     return d;
   }
+  // R6-103: Die Seitendaten sind lesbar und nennen null Treffer, und auf der Seite steht auch nichts, was wie eine Unterkunft aussieht.
+  // Ungeprüft live: ob Airbnb bei „keine Treffer“ ein leeres searchResults-Array liefert.
+  const noResults = d => d?.stateCode === 'ok' && d.stateCount === 0 && !d.cards && !d.roomLinks;
   // Seitenstatus für das Popup („Seite erkannt / nicht erkannt“): nur Zahlen und Stichworte, keine Seiteninhalte, nichts Persönliches.
   // kind: 'search' | 'wishlist' | 'room'; ok = es wurde mindestens eine Unterkunft (bzw. die Unterkunftsseite) gelesen.
   function pageStatus(kind, found, d) {
     const n = Number.isFinite(+found) && +found > 0 ? Math.floor(+found) : 0;
     return { kind: ['search', 'wishlist', 'room'].includes(kind) ? kind : 'search', ok: n > 0, found: n,
-      cards: Number.isFinite(d?.cards) ? d.cards : 0, roomLinks: Number.isFinite(d?.roomLinks) ? d.roomLinks : 0, state: typeof d?.stateNote === 'string' ? d.stateNote.slice(0, 20) : '' };
+      ...(noResults(d) ? { empty: true } : {}), cards: Number.isFinite(d?.cards) ? d.cards : 0, roomLinks: Number.isFinite(d?.roomLinks) ? d.roomLinks : 0, state: typeof d?.stateNote === 'string' ? d.stateNote.slice(0, 20) : '' };
   }
   // Wie vollständig war das Gelesene? (Airbnb ändert gern einzelne Felder)
   function quality(listings) {
@@ -607,7 +610,7 @@
 
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
-    diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
+    diagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
     bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
