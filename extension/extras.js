@@ -221,7 +221,9 @@
   const NOT_FOR_KIDS = /nicht (?:für|geeignet für) (?:kinder|kleinkinder|babys)|(?:kinder|kleinkinder)[^.\n]{0,20}nicht (?:geeignet|erlaubt|gestattet)|keine kinder|not suitable for (?:children|infants|kids)|no (?:children|kids)\b|children not allowed|ne convient pas aux enfants|no apto para niños|non adatto ai bambini/i;
   const NO_VISITORS = /keine (?:besucher|gäste von außen|externen gäste|zusätzlichen gäste)|besuch (?:ist )?nicht (?:erlaubt|gestattet)|no (?:visitors|outside guests|unregistered guests)|visiteurs (?:non autorisés|interdits)|no se permiten visitas/i;
   function minAge(t) { const m = S(t).match(/(?:mindestalter|gäste (?:ab|über)|nur (?:gäste )?(?:ab|über)|minimum age(?: of)?|guests (?:must be )?(?:over|at least|aged)|âge minimum(?: de)?|edad mínima(?: de)?)\s*:?\s*(\d{2})/i); const v = m ? +m[1] : null; return v && v >= 16 && v <= 35 ? v : null; }
-  const SMOKING_OK = /rauchen (?:ist )?(?:erlaubt|gestattet)|raucher willkommen|smoking (?:is )?allowed|smoking permitted|fumeurs autorisés|se permite fumar|è consentito fumare/i;
+  // R7-615: „no smoking allowed“, „kein Rauchen erlaubt“, „non-fumeurs“ sind Verbote
+  const SMOKING_OK = /(?<!\b(?:no|non|not|kein|keine|nicht)[ -])(?:rauchen (?:ist )?(?:erlaubt|gestattet)|raucher willkommen|smoking (?:is )?(?:allowed|permitted)|fumeurs autorisés|se permite fumar|è consentito fumare)/i;
+  const SMOKING_OUTSIDE = /(?:rauchen (?:ist )?(?:nur )?(?:erlaubt|gestattet)|smoking (?:is )?(?:only )?(?:allowed|permitted)) (?:only |nur )?(?:outside|outdoors|on the (?:balcony|terrace)|draußen|im freien|auf (?:dem balkon|der terrasse))/i;
   // Höchstzahl Tiere laut Regeln („max. 1 Haustier“), sonst null
   const PET_MAX = /(?:max(?:imal|\.)?|höchstens|up to|maximum(?: of)?)\s*(\d)\s*(?:haustier\w*|hund\w*|tier\w*|pets?|dogs?|animaux)/i;
   const petMax = t => { const m = S(t).match(PET_MAX); return m ? +m[1] : null; };
@@ -314,7 +316,7 @@
       deposit: deposit(all), extraGuest: extraGuestFee(all + '\n' + S(sec.book)), onSite: onSiteCosts(all), chores: checkoutChores(S(sec.rules) + '\n' + S(sec.desc)),
       fees: fees(sec.book), parking: parkingInfo(all), passRoom: PASS_ROOM.test(all), hostNear: HOST_NEAR.test(all), floors: FLOORS.test(all), loft: LOFT.test(all),
       seats: diningSeats(all), dishes: dishesFor(all), bedWidth: bedWidth(all), area: area(all) || sqft(all), floor: floorInfo(sec.desc),
-      notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)),
+      notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)), smokingOutside: SMOKING_OUTSIDE.test(S(sec.rules)),
       petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
       amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc),
@@ -392,7 +394,8 @@
     // Anteil an der gespeicherten Reisegruppe, aus der die Party-Zahl stammt (nicht an den Erwachsenen der Airbnb-Adresse)
     const partyBase = ctx.tripPeople > 0 ? ctx.tripPeople : people;
     if (ctx.noParties && ctx.partyPeople > 0 && partyBase > 0) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= partyBase ? 'warn' : 'info')));
-    if (x.smokingOk) info.push(tr('extras.smokingOk'));
+    // Warnung für alle, die nicht rauchen; „nur draußen“ bleibt ein Hinweis
+    if (x.smokingOk) (ctx.smoker || x.smokingOutside ? info : warn).push(tr('extras.smokingOk'));
     if (ctx.pets && x.petLimits?.length) {
       // Nur eine Höchstzahl, die eure Tiere einhalten: Hinweis statt Warnung
       const over = x.petMax != null && ctx.pets > x.petMax, fits = x.petMax != null && !over && x.petLimits.length === 1;

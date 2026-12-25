@@ -31,3 +31,12 @@ test('R7-614: eingezäunt nur ohne Verneinung, Hunde-Hinweis ohne Zaun', () => {
   assert.ok(n.info.some(w => /Zaun nicht angegeben/.test(w)));
   assert.ok(!n.plus.some(w => /Eingezäunt/.test(w)));
 });
+
+test('R7-615: Rauchen erlaubt warnt, Verbote und „nur draußen“ nicht', () => {
+  const warns = (rules, ctx = {}) => X.roomNotes(X.roomExtras({ rules }), ctx).warn.some(w => /Rauchen erlaubt/.test(w));
+  assert.equal(warns('Rauchen ist erlaubt.'), true);
+  assert.equal(warns('Smoking is allowed'), true);
+  assert.equal(warns('Rauchen ist erlaubt.', { smoker: true }), false);
+  assert.equal(warns('Smoking is allowed on the balcony'), false);
+  for (const s of ['No smoking allowed', 'Kein Rauchen erlaubt', 'Non-fumeurs autorisés uniquement', 'No se permite fumar']) assert.equal(X.roomExtras({ rules: s }).smokingOk, false, s);
+});
