@@ -202,3 +202,16 @@ test('R5-103: gleiches Datum in anderer Stadt ist nicht die Reise', () => {
   assert.equal(fits({ pathname: '/wishlists/1' }), true); // Stadt unbekannt: Datum zählt wie bisher
   assert.equal(R.tripFits({ city: 'Lissabon', checkin: '2026-05-01' }, { checkin: '2026-05-01', pathname: '/s/Lisbon--Portugal/homes' }), true);
 });
+
+test('R5-104: Noten werden an der Streuung der Seite gemessen', () => {
+  const page = [4.7, 4.8, 4.85, 4.9, 4.95].map((rating, i) => L({ id: 'n' + i, rating, reviewCount: 200 }));
+  const part = (list, id) => R.rankListings(list, { people: 2 }).find(l => l.id === id).rank.parts.rating;
+  const gap = list => part(list, 'n4') - part(list, 'n0');
+  const fixedGap = R.ratingScore(4.95, 200, 4.85) - R.ratingScore(4.7, 200, 4.85);
+  assert.ok(gap(page) > fixedGap * 1.5, `${gap(page)} vs ${fixedGap}`);
+  // fast gleiche Noten bleiben fast gleich
+  const flat = [4.9, 4.9, 4.9, 4.9, 4.91].map((rating, i) => L({ id: 'n' + i, rating, reviewCount: 200 }));
+  assert.ok(gap(flat) < 0.05, String(gap(flat)));
+  // unter 5 Noten: feste Skala
+  assert.equal(part(page.slice(0, 4), 'n0'), R.ratingScore(4.7, 200, 4.6));
+});
