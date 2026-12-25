@@ -4,7 +4,7 @@ Schön, dass du helfen willst! Ideen und offene Punkte stehen in [IDEEN.md](IDEE
 
 ## Lokal testen
 
-Du brauchst nur Node 22 oder neuer (oder öffnest den Ordner im Dev-Container, `.devcontainer/`). Für die DOM-Tests des Plugins einmal `npm ci --prefix tests` (installiert nur jsdom), sonst kein `npm install`.
+Du brauchst nur Node 22 oder neuer (oder öffnest den Ordner im Dev-Container, `.devcontainer/`). Für die DOM-Tests einmal `npm ci --prefix tests` (installiert nur die Test-Werkzeuge: jsdom, esbuild, axe-core), sonst kein `npm install`.
 
 ```bash
 npm test          # Tests (node --test tests/*.test.js)
@@ -66,7 +66,7 @@ English summary: StayMatch is a static web app (`web/`) plus a Chrome extension 
 
 ## Projektstruktur und Regeln für Mitwirkende
 
-Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Einzige Entwicklungs-Abhängigkeit: `jsdom` für die DOM-Tests des Plugins (`npm ci --prefix tests`; ohne sie werden diese Tests übersprungen).
+Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Entwicklungs-Abhängigkeiten nur in `tests/`: `jsdom` für DOM-Tests, `axe-core` für die Barrierefreiheit, `esbuild` für den Web-Build (`npm ci --prefix tests`; ohne sie werden diese Tests übersprungen).
 
 | Ordner | Inhalt |
 |---|---|
