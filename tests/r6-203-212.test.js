@@ -130,3 +130,26 @@ test('R6-211: die App teilt gepackt und öffnet den Link', dom, async () => {
   const w = bootApp({ url: link, beforeScripts: web });
   await until(() => w.document.querySelectorAll('#people .person').length === 8);
 });
+
+test('R6-212: überlange oder fremde Zeichen werden nicht dekodiert, Zip-Bomben nicht entpackt', async t => {
+  let calls = 0;
+  const real = globalThis.atob;
+  t.mock.method(globalThis, 'atob', s => { calls++; return real(s); });
+  assert.equal(SM.shareDecode('A'.repeat(1e6)), null);
+  assert.equal(await SM.shareRead('z.' + 'A'.repeat(1e6)), null);
+  assert.equal(SM.shareDecode('ab cd'), null);
+  assert.equal(SM.shareDecode(123), null);
+  assert.equal(calls, 0);
+  const bomb = require('node:zlib').deflateRawSync(JSON.stringify({ p: [['A', 'party']], x: 'a'.repeat(1e6) })).toString('base64url');
+  assert.ok(bomb.length < 16384);
+  assert.equal(await SM.shareRead('z.' + bomb), null);
+});
+
+test('R6-212: ein zu großer Link verliert die Stimmen statt unlesbar zu werden', async () => {
+  const votes = Object.fromEntries(Array.from({ length: 30 }, (_, i) => ['Person ' + i, Array.from({ length: 20 }, (_, j) => `Viertel ${require('node:crypto').randomBytes(24).toString('base64url')}@48.${1000 + j}`)]));
+  const link = await SM.shareLink({ ...bigGroup(), votes });
+  assert.ok(link.length <= 16384);
+  const back = await SM.shareRead(link);
+  assert.equal(back.people.length, 8);
+  assert.deepEqual(back.votes, {});
+});

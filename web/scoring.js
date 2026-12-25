@@ -516,7 +516,8 @@
   }
 
   // ---- Teilen-Link: Zustand ↔ Text nach #t= (Base64url aus JSON, gepackt mit „z.“ davor; alles bleibt im Link) ----
-  const MAX_JSON = 65536; // entpackter Zustand (Bytes)
+  const MAX_LINK = 16384, MAX_JSON = 65536; // Text nach #t= (Zeichen) und entpackter Zustand (Bytes)
+  const linkOk = (h, re) => typeof h === 'string' && h.length <= MAX_LINK && re.test(h); // vor dem Dekodieren (R6-212)
   const toB64 = bytes => { let s = ''; for (const c of bytes) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const fromJson = bytes => JSON.parse(new TextDecoder().decode(bytes));
@@ -537,14 +538,17 @@
   }
   // Text für den Link: gepackt, wenn der Browser das kann und es kürzer ist (R6-211)
   async function shareLink(st) {
-    const plain = shareEncode(st);
-    if (typeof CompressionStream === 'undefined') return plain;
-    const z = 'z.' + toB64(await pipe(new CompressionStream('deflate-raw'), fromB64(plain), Infinity));
-    return z.length < plain.length ? z : plain;
+    let out = shareEncode(st);
+    if (typeof CompressionStream !== 'undefined') {
+      const z = 'z.' + toB64(await pipe(new CompressionStream('deflate-raw'), fromB64(out), Infinity));
+      if (z.length < out.length) out = z;
+    }
+    return out.length > MAX_LINK && st.votes ? shareLink({ ...st, votes: undefined }) : out; // lieber ohne Stimmen als unlesbar
   }
   // Wie shareDecode, versteht auch gepackte Links
   async function shareRead(h) {
     if (typeof h !== 'string' || !h.startsWith('z.')) return shareDecode(h);
+    if (!linkOk(h, /^z\.[A-Za-z0-9_-]+$/)) return null;
     try { return fromShared(fromJson(await pipe(new DecompressionStream('deflate-raw'), fromB64(h.slice(2)), MAX_JSON))); } catch { return null; }
   }
   // „Anna Berg“ → „A. B.“ (höchstens drei Teile; leer bleibt leer)
@@ -558,6 +562,7 @@
   }
   // Nie dem Link trauen: alles prüfen und begrenzen. null = kaputt.
   function shareDecode(h) {
+    if (!linkOk(h, /^[A-Za-z0-9_-]+$/)) return null;
     try { return fromShared(b64.dec(h)); } catch { return null; }
   }
   function fromShared(s) {
