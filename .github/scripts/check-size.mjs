@@ -26,6 +26,8 @@ for (const f of js) {
 const walk = (dir) => existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]) : [];
 for (const f of walk('web/data').filter((f) => f.endsWith('.json'))) if (size(f) > 2_500_000) errors.push(`${f}: ${size(f)} > 2500000 Bytes`);
 for (const f of [...walk('web'), ].filter((f) => /\.(png|jpe?g|webp)$/.test(f) && !f.includes('/data/'))) if (size(f) > 400_000) errors.push(`${f}: ${size(f)} > 400000 Bytes`);
+// Fotos der Startseite: Regel aus LUMINA-PROMPTS.md („jede Datei unter 150 KB“)
+for (const f of walk('web/media').filter((f) => /^web\/media\/[^/]+\.(jpe?g|webp)$/.test(f))) if (size(f) >= 150_000) errors.push(`${f}: ${size(f)} >= 150000 Bytes (LUMINA-PROMPTS.md)`);
 if (total > LIMITS.jsTotal) errors.push(`web/*.js zusammen: ${total} > ${LIMITS.jsTotal} Bytes`);
 // In GitHub Actions: Größen ins Job-Summary, damit Wachstum je PR sichtbar wird
 if (process.env.GITHUB_STEP_SUMMARY) {
