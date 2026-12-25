@@ -55,6 +55,7 @@
 
   // ---- Rangliste ----
   const MAX_CENTRE = 6000; // wie in der App: Viertel weiter als 6 km vom Zentrum zählen nicht
+  const GOOD = 65; // ab hier heißt ein Viertel „gut“ (wie verdictOf)
   // Preislage-Grenze (Schätzung aus Lage und Sehenswürdigkeiten, a.tier 1 = eher günstig … 3 = zentral/teuer)
   function cityResult(city, ppl, o) {
     const f = SM.cleanFairness(o.fairness), maxTier = [1, 2, 3].includes(+o.maxTier) ? +o.maxTier : 3;
@@ -72,7 +73,9 @@
     const want = KEYS.filter(k => gw[k] > 0.25).sort((a, b) => gw[b] * bn[b] - gw[a] * bn[a]).slice(0, 2);
     const calm = KEYS.filter(k => gw[k] <= -0.3 && bn[k] < 0.35).sort((a, b) => gw[a] - gw[b]).slice(0, 1);
     const li = best.group.scores.indexOf(best.group.min);
-    return { ...base, score, best: { name: best.name, total: best.group.total, tier: best.tier, centerDist: best.centerDist },
+    const good = pool.filter(a => pt(a) >= GOOD).length; // Breite der Stadt (R6-316), gleicher Maßstab wie die Stadtwertung
+    const spread = ppl.length > 1 ? { min: best.group.min, max: Math.max(...best.group.scores) } : null; // Streuung beim besten Viertel
+    return { ...base, score, good, spread, best: { name: best.name, total: best.group.total, tier: best.tier, centerDist: best.centerDist },
       others: picks.slice(1).map(a => ({ name: a.name, total: a.group.total })), want, strong: want.length ? bn[want[0]] >= 0.6 : false, calm,
       weakest: ppl.length > 1 ? { name: ppl[li].name, score: best.group.min } : null, thin: ok.length < 8 || city.nPois < 1500 };
   }
@@ -105,6 +108,7 @@
       best: 'Bestes Viertel', also: 'Auch gut', pts: s => `${s} von 100`, open: c => `Viertel in ${c} ansehen`, center: km => `${km} km zum Zentrum`,
       strong: l => `Stark bei ${l}`, solid: l => `Solide bei ${l}`, calm: l => `ohne viel ${l}`, lead: (d, o) => d > 0 ? `${d} Punkte vor ${o}` : `gleichauf mit ${o}`, behind: (d, o) => `${d} Punkte hinter ${o}`,
       weakest: (n, s) => `Am wenigsten passt es für ${n} (${s}).`, thin: 'Hier hat OpenStreetMap wenig Daten, die Wertung ist unsicher.', relaxed: 'Kein Viertel in dieser Preislage: gezeigt ist das beste ohne Preisfilter.',
+      good: n => `${n} ${n === 1 ? 'gutes Viertel' : 'gute Viertel'} (ab 65 im Städtevergleich)`, spread: (a, b) => `Beim besten Viertel liegt eure Gruppe zwischen ${a} und ${b} Punkten`,
       empty: 'Kein Viertel passt zu den Wünschen und Ausschlüssen.', and: ' und ', tier: ['', 'eher günstig', 'mittlere Lage', 'zentral und teuer'], tierLbl: 'Preislage',
     },
     en: {
@@ -114,6 +118,7 @@
       best: 'Best area', also: 'Also good', pts: s => `${s} out of 100`, open: c => `See neighbourhoods in ${c}`, center: km => `${km} km to the centre`,
       strong: l => `Strong on ${l}`, solid: l => `Solid on ${l}`, calm: l => `without much ${l}`, lead: (d, o) => d > 0 ? `${d} points ahead of ${o}` : `level with ${o}`, behind: (d, o) => `${d} points behind ${o}`,
       weakest: (n, s) => `It fits ${n} the least (${s}).`, thin: 'OpenStreetMap has little data here, so the score is uncertain.', relaxed: 'No area in this price range: showing the best one without the price filter.',
+      good: n => `${n} good ${n === 1 ? 'area' : 'areas'} (65 or more in the city comparison)`, spread: (a, b) => `At the best area your group ranges from ${a} to ${b} points`,
       empty: 'No area fits the wishes and exclusions.', and: ' and ', tier: ['', 'rather cheap', 'mid-range location', 'central and pricey'], tierLbl: 'Price range',
     },
   };
@@ -193,6 +198,7 @@
       const why = explain(ranked, i, lang), km = (r.best.centerDist / 1000).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
       return `<li class="vcity"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
         <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(km)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
+        <p class="stats">${esc(T.good(r.good))}${r.spread ? '. ' + esc(T.spread(r.spread.min, r.spread.max)) : ''}.</p>
         <p class="why">${why.map(esc).join(' ')}</p>
         <p class="act"><a class="btn small" href="${esc(appLink(r.name, people))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
     }).join('');
