@@ -43,7 +43,7 @@
 - Die Seitenstruktur von Airbnb ändert sich oft. Die Erweiterung nutzt deshalb zuerst die URL und strukturierte Daten (JSON-LD) und lässt fehlende Felder weg.
 - Das Plugin liest nur die Suchseiten, die du selbst öffnest. Beim Blättern sammelt es deren Unterkünfte, die Top 3 gelten für alle gesehenen Seiten dieser Suche. Es läuft nur in Chrome-Browsern am Computer, nicht auf dem Handy.
 - Das Geschmacksprofil fließt nur mit kleinem Gewicht (5 %) in die Plugin-Wertung ein.
-- Die öffentlichen OpenStreetMap-Server (Overpass) sind manchmal langsam (bis ca. 1 Minute). Ergebnisse werden einen Tag im Browser zwischengespeichert. Für die zehn beliebtesten Städte liegen die Daten vorab auf der Website (`web/data/`), dort entfällt die Wartezeit ganz.
+- Die öffentlichen OpenStreetMap-Server (Overpass) sind manchmal langsam (bis ca. 1 Minute). Ergebnisse werden einen Tag im Browser zwischengespeichert. Für 18 beliebte Städte liegen die Daten vorab auf der Website (`web/data/`), dort entfällt die Wartezeit ganz.
 
 ## Ideen von bestehenden Tools
 - **CompareBNB:** Unterkünfte nebeneinander vergleichen, Gesamtpreis pro Person.
