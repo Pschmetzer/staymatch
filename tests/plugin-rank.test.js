@@ -114,3 +114,18 @@ test('R6-169: Luxus-Korpus, 80 Titel in 8 Sprachen: Fehltreffer-Quote wird nicht
   assert.ok(missed.length <= 6, list(missed));
   assert.ok(rooms.length <= 1, list(rooms));
 });
+
+test('R6-170: „slaapkamers“ und „dormitorios“ sind weder Privatzimmer noch Schlafsaal', () => {
+  const whole = kind => R.WISHES.whole.check({ kind });
+  const room = kind => R.luxuryInfo({ kind }).state === false; // PRIVATE_ROOM oder SHARED_ROOM
+  for (const kind of ['Appartement met 2 slaapkamers', 'Woning met 3 slaapkamers', 'Appartement, 1 slaapkamer', 'Piso con 3 dormitorios', 'Apartamento de 2 dormitorios', 'Casa con dormitorio principal']) {
+    assert.equal(room(kind), false, kind);
+    assert.equal(whole(kind), true, kind);
+    assert.ok(!R.scoreListing({ kind }, { people: 4, areas: [], wishes: [] }).unsuitable, kind);
+  }
+  // Gegenprobe: echte Zimmer bleiben erkannt
+  for (const kind of ['Kamer in Utrecht', 'Gedeelde kamer in Utrecht', 'Habitación privada en Sevilla', 'Habitación compartida en Sevilla', 'Dorm in Madrid']) {
+    assert.equal(room(kind), true, kind);
+    assert.equal(whole(kind), false, kind);
+  }
+});
