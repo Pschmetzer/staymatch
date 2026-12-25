@@ -33,3 +33,18 @@ test('R5-170: Kurse fest, Budget wird in die Währung der Seite umgerechnet', { 
   assert.match(shadow(doc, 'sm-search').textContent, /Budget umgerechnet: 100 € ≈ 94 CHF/);
   assert.equal(shadow(doc, 'sm-search').querySelector('input[type="number"]').value, '94');
 });
+
+test('R5-171: Karte zeigt „Neu seit letzter Suche“ und „Preis gesunken“', { skip }, async () => {
+  const chrome = chromeMock();
+  const first = makePage({ body: searchBody(DEFAULT.slice(0, 3)), chrome });
+  await until(() => chrome.data.visits && first.doc.querySelector('[data-staymatch-badge]'));
+  assert.doesNotMatch(first.doc.body.textContent, /Neu seit letzter Suche|Preis gesunken/, 'erster Besuch: nichts');
+  for (const v of Object.values(chrome.data.visits)) v.curAt -= 864e5; // der erste Besuch liegt einen Tag zurück
+  const cards = DEFAULT.map(c => c.id === '111' ? { ...c, price: 500 } : c);
+  const { doc } = makePage({ body: searchBody(cards), chrome });
+  const badge = id => cardOf(doc, id).querySelector('[data-staymatch-badge]')?.textContent || '';
+  await until(() => /Neu seit/.test(badge('444')));
+  assert.match(badge('444'), /Neu seit letzter Suche/);
+  assert.match(badge('111'), /↓ Preis gesunken \(vorher 600 €\)/);
+  assert.doesNotMatch(badge('222'), /Neu seit|gesunken/);
+});

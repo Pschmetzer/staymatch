@@ -422,6 +422,10 @@
       card.style.outlineOffset = rank >= 0 ? '-3px' : '';
       if (rank >= 0) b.dataset.top = String(rank + 1); else delete b.dataset.top;
       if (seenIds.has(l.id) && !settings.scoreOnly) b.textContent += t('search.badge.seen');
+      // R5-171: Änderungen seit dem letzten Besuch dieser Suche (nur lokaler Vergleich), als zweite Zeile
+      const cheaper = lastView.since?.cheaper.find(c => c.id === l.id);
+      const news = settings.scoreOnly ? '' : lastView.since?.fresh.includes(l.id) ? t('search.badge.fresh') : cheaper ? t('search.badge.cheaper', { p: R.money(cheaper.from, l.currency) }) : '';
+      if (news) { b.textContent += `\n${news}`; b.style.whiteSpace = 'pre-line'; b.style.borderRadius = '12px'; b.style.textAlign = 'right'; }
       card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
     }
     arrangeCards(byId);
