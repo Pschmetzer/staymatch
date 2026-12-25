@@ -603,12 +603,12 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 431. **R7-431** 🟢 **NOTICE ohne Abrufdaten je Stadt** (`web/data/NOTICE.md:10`) Nur „Feld t“. Tabelle Stadt, Abrufdatum, Zeilen beim Prefetch automatisch erzeugen. (S)
 432. **R7-432** 🟢 **NOTICE nirgends verlinkt** (`README.md:34-38`, `THIRD_PARTY.md:7`) Die Share-Alike-Erklärung liegt versteckt in `web/data/`. Aus THIRD_PARTY.md und README-Abschnitt „Data“ verlinken. (S)
 433. **R7-433** 🟢 **Stadtseiten fehlen in THIRD_PARTY** (`THIRD_PARTY.md:7`) „Wo“ nennt `web/data/` und Live-Abfragen, nicht `web/staedte/*.html` (Produced Work mit eigener Attribution). Ergänzen. (S)
-434. **R7-434** 🟢 **Herkunft von Icons und og.png nicht dokumentiert** (`THIRD_PARTY.md:3-11`, `extension/icons/*.png`, `web/og.png`, `web/favicon.svg`) Für Store-Prüfung und Lizenzklarheit „selbst erstellt“ oder Quelle nennen. (S)
-435. **R7-435** 🟢 **NOTICE nur Deutsch** (`web/data/NOTICE.md:1-10`) Datennutzer sind international. Kurze englische Fassung darunter. (S)
+434. [x] [dc-task:3849096510] **R7-434** 🟢 **Herkunft von Icons und og.png nicht dokumentiert** (`THIRD_PARTY.md:3-11`, `extension/icons/*.png`, `web/og.png`, `web/favicon.svg`) Für Store-Prüfung und Lizenzklarheit „selbst erstellt“ oder Quelle nennen. (S) — Zeile in THIRD_PARTY.md
+435. [x] [dc-task:2040100890] **R7-435** 🟢 **NOTICE nur Deutsch** (`web/data/NOTICE.md:1-10`) Datennutzer sind international. Kurze englische Fassung darunter. (S) — schon auf main: Abschnitt „English“ in web/data/NOTICE.md
 
 ### Tests
 
-436. **R7-436** 🔴 **DOM-Tests auf `main` rot, lokal unsichtbar** (`tests/plugin-dom.test.js:18`, `:33`, `:120`; CI-Lauf 12.11. 04:48) Seit #44 (Foto-Karten) erwarten drei Tests alte Panel-Texte („pro Person und Nacht“, „1. Titel 999“). Ohne jsdom werden sie lokal übersprungen. Tests an das neue Panel anpassen oder Panel-Regression beheben. (S)
+436. [x] [dc-task:0714547247] **R7-436** 🔴 **DOM-Tests auf `main` rot, lokal unsichtbar** (`tests/plugin-dom.test.js:18`, `:33`, `:120`; CI-Lauf 12.11. 04:48) Seit #44 (Foto-Karten) erwarten drei Tests alte Panel-Texte („pro Person und Nacht“, „1. Titel 999“). Ohne jsdom werden sie lokal übersprungen. Tests an das neue Panel anpassen oder Panel-Regression beheben. (S) — die drei genannten Tests waren schon angepasst; R5-129 an den Plaketten-Namen aus R6-69 angeglichen
 437. **R7-437** 🟠 **`web/app.js` (59 KB, 851 Zeilen) von keinem Test geladen** (`tests/r5-daten.test.js:56` liest es nur als Text) Coverage (ohne DOM-Tests) gesamt 94 % Zeilen, aber die größte Datei fehlt ganz. Reine Teile (Daten-Laden, Areas, Cache-Schlüssel) in Module ziehen und testen. (M)
 438. **R7-438** 🟠 **Typ-Filter für Viertel ungetestet** (`web/app.js:428`) Test: Zeile mit `place=square` wird kein Viertel, Zeile mit `place=quarter` schon; dazu ein Datentest, dass keine Top-5-Liste einen Nicht-Viertel-Typ enthält. (S)
 439. **R7-439** 🟢 **Prefetch-Parser ungetestet** (`scripts/prefetch-cities.mjs:53-54`) CSV-Zerlegung, Rundung, Spaltenzahl. In `shared/core.js` als `parseOverpassCsv` ziehen und mit Fixtures testen (auch „|“ im Namen). (S)
