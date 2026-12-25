@@ -239,6 +239,9 @@
     'Vetos von {name} lösen': 'Lift {name}’s vetoes',
     'Zentrum (Annahme)': 'Centre (assumed)',
     'Raute = Zentrum (Annahme): von dort sind Entfernung und Preislage gerechnet.': 'Diamond = centre (assumed): distance and price level are measured from there.',
+    'Vergleich geöffnet: {list}.': 'Comparison opened: {list}.',
+    'Vergleich: {list}': 'Comparison: {list}',
+    'Vergleichstabelle, seitlich scrollbar': 'Comparison table, scrolls sideways',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

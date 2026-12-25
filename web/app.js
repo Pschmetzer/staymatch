@@ -509,6 +509,7 @@ function cacheSet(k, rows) {
 // alte Versionen und abgelaufene Städte entfernen (sonst bleiben sie liegen, bis der Speicher voll ist)
 try { Object.keys(localStorage).filter(k => /^sm_osm[0-3]?_/.test(k) || (k.startsWith(CACHE) && !cacheGet(k, CACHE_KEEP))).forEach(k => localStorage.removeItem(k)); } catch {}
 
+const CMP_MAX = 4;
 let map, layer, poiLayer, bboxLayer, circles = [], cmp = [], lastData = null, lastView = null; // lastData: geladene Viertel + Orte → Neuberechnung ohne Netz
 const radius = () => +$('radius').value || 800;
 
@@ -919,7 +920,7 @@ resultsEl.addEventListener('focusin', e => { const a = e.target.closest('article
 resultsEl.addEventListener('focusout', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, false); });
 resultsEl.addEventListener('change', e => {
   const c = e.target.closest('input[data-k]'); if (!c) return;
-  if (c.checked) { cmp.push(c.dataset.k); if (cmp.length > 2) { const old = cmp.shift(); $('cmpMsg').textContent = t('{old} aus dem Vergleich genommen.', { old: old.split('@')[0] }); resultsEl.querySelectorAll('input[data-k]').forEach(x => { if (x.dataset.k === old) x.checked = false; }); } }
+  if (c.checked) { cmp.push(c.dataset.k); if (cmp.length > CMP_MAX) { const old = cmp.shift(); $('cmpMsg').textContent = t('{old} aus dem Vergleich genommen.', { old: old.split('@')[0] }); resultsEl.querySelectorAll('input[data-k]').forEach(x => { if (x.dataset.k === old) x.checked = false; }); } }
   else cmp = cmp.filter(x => x !== c.dataset.k);
   renderCompare();
 });
@@ -964,23 +965,31 @@ resultsEl.addEventListener('keydown', e => {
   if (chip) { chip.setAttribute('aria-expanded', 'false'); $('bd-' + chip.dataset.i).hidden = true; chip.focus(); }
 });
 $('compare').addEventListener('keydown', e => { if (e.key === 'Escape' && $('cmpClose')) $('cmpClose').click(); });
-// Zwei Viertel nebeneinander
+// Zwei bis vier Viertel nebeneinander (R6-271)
 function renderCompare() {
   const el = $('compare');
-  if (!lastView || cmp.length !== 2) { el.innerHTML = cmp.length === 1 ? '<p class="muted">' + t('Wähle ein zweites Viertel zum Vergleichen.') + '</p>' : ''; return; }
+  if (lastView) cmp = cmp.filter(k => lastView.ranked.some(a => areaKey(a) === k));
+  if (!lastView || cmp.length < 2) { renderCompare.last = null; el.innerHTML = cmp.length === 1 ? '<p class="muted">' + t('Wähle ein zweites Viertel zum Vergleichen.') + '</p>' : ''; return; }
   const { ranked, ppl } = lastView;
-  const A = ranked.find(a => areaKey(a) === cmp[0]), B = ranked.find(a => areaKey(a) === cmp[1]);
-  if (!A || !B) { cmp = []; el.innerHTML = ''; return; }
-  const c = SM.compareAreas(A, B, ppl);
-  const msg = t('Vergleich {a} gegen {b} geöffnet.', { a: A.name, b: B.name });
+  const areas = cmp.map(k => ranked.find(a => areaKey(a) === k)), two = areas.length === 2;
+  const pair = new Map(), vs = (i, j) => pair.get(`${i},${j}`) || pair.set(`${i},${j}`, SM.compareAreas(areas[i], areas[j], ppl)).get(`${i},${j}`);
+  const head = vs(0, 1);
+  // Eine Zeile: pick holt die Zelle aus einem Paarvergleich; ✓ bekommen alle, die mit der besten Spalte gleichauf sind (nie alle)
+  const row = (label, pick) => {
+    let best = 0;
+    areas.forEach((a, i) => { if (i && pick(vs(best, i)).win === 2) best = i; });
+    const vals = areas.map((a, i) => i ? pick(vs(0, i)).b : pick(head).a), wins = areas.map((a, i) => i === best || pick(vs(best, i)).win === 0), all = wins.every(Boolean);
+    return `<tr><th scope="row">${escapeHtml(label)}</th>${vals.map((v, i) => wins[i] && !all ? `<td class="win">${v} ✓</td>` : `<td>${v}</td>`).join('')}</tr>`;
+  };
+  const list = areas.map(a => a.name).join(', '), names = { a: areas[0].name, b: areas[1].name };
+  const msg = two ? t('Vergleich {a} gegen {b} geöffnet.', names) : t('Vergleich geöffnet: {list}.', { list });
   if (renderCompare.last !== msg) { renderCompare.last = msg; $('cmpMsg').textContent = msg; }
-  const cell = (v, win, side) => `<td class="${win === side ? 'win' : ''}">${v}${win === side ? ' ✓' : ''}</td>`;
-  const row = (label, x) => `<tr><th scope="row">${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
-  el.innerHTML = `<div class="card"><table class="cmp-table"><caption>${t('Vergleich: {a} gegen {b}', { a: escapeHtml(A.name), b: escapeHtml(B.name) })}</caption>
-    <thead><tr><th scope="col"></th><th scope="col">${escapeHtml(A.name)}</th><th scope="col">${escapeHtml(B.name)}</th></tr></thead>
-    <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c.total)}
-    ${c.persons.map(p => row(t('Zufriedenheit {name}', { name: p.name }), p)).join('')}
-    ${c.cats.map(x => row(t('{label} (Anzahl)', { label: lab(x.label) }), x)).join('')}</tbody></table>
+  const title = two ? t('Vergleich: {a} gegen {b}', { a: escapeHtml(names.a), b: escapeHtml(names.b) }) : t('Vergleich: {list}', { list: escapeHtml(list) });
+  el.innerHTML = `<div class="card"><div class="cmp-scroll" role="region" tabindex="0" aria-label="${t('Vergleichstabelle, seitlich scrollbar')}"><table class="cmp-table"><caption>${title}</caption>
+    <thead><tr><th scope="col"></th>${areas.map(a => `<th scope="col">${escapeHtml(a.name)}</th>`).join('')}</tr></thead>
+    <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c => c.total)}
+    ${head.persons.map((p, k) => row(t('Zufriedenheit {name}', { name: p.name }), c => c.persons[k])).join('')}
+    ${head.cats.map((x, k) => row(t('{label} (Anzahl)', { label: lab(x.label) }), c => c.cats[k])).join('')}</tbody></table></div>
     <button type="button" class="link" id="cmpClose">${t('Vergleich schließen')}</button></div>`;
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
 }

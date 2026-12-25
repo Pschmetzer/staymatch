@@ -106,7 +106,8 @@ input[type=range] { padding:0; border:0; background:none; accent-color:var(--acc
 .result:focus-visible { outline-offset:2px; border-radius:20px; }
 .result { scroll-margin-top:9rem; }
 .cmp-table { width:100%; border-collapse:collapse; font-size:0.875rem; margin-bottom:6px; } .cmp-table caption { text-align:left; font-weight:600; margin-bottom:8px; }
-.cmp-table th, .cmp-table td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; } .cmp-table td.win { color:var(--good); font-weight:600; }
+.cmp-scroll { overflow-x:auto; } .cmp-table tbody th { min-width:7.5rem; position:sticky; left:0; background:var(--card); }
+.cmp-table th, .cmp-table td { min-width:5.5rem; padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; } .cmp-table td.win { color:var(--good); font-weight:600; }
 @media (max-width:900px) { input, select { font-size:1rem; } button, a.btn { min-height:44px; } .trow { grid-template-columns:70px 1fr 20px auto; } #map { height:260px; } .mapbar { flex-wrap:wrap; } }
 @media (max-width:420px) { .person { grid-template-columns:1fr 1fr 40px 40px; } .wrap, .mgrid { padding-left:14px; padding-right:14px; } }
 footer { border-top:1px solid var(--line); padding:26px 0 36px; color:var(--dim); font-size:0.8125rem; }
