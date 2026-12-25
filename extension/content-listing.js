@@ -240,9 +240,9 @@
 
   // R7 E: Bewertungen als Ganzes (Kritik-Quote, Lärmzeit, Gästemix, Sprachen, Zahlen, Trend)
   function reviewNotes(item, people, group = {}) {
-    const rt = roomTexts.get(item.id) || item.reviewTexts || [], out = { warn: [], info: [] };
+    const rt = roomTexts.get(item.id) || item.reviewTexts || [], out = { quota: null, warn: [], info: [] };
     const cs = H.criticalShare?.(rt);
-    if (cs) out.info.push(cs.single ? t('room.rv.single', { total: cs.total }) : t('room.rv.critical', { critical: cs.critical, total: cs.total }));
+    if (cs) out.quota = (cs.single ? t('room.rv.single', { total: cs.total }) : t('room.rv.critical', { critical: cs.critical, total: cs.total }));
     const den = H.reviewDensity(roomAllTexts.get(item.id), item.reviewCount);
     if (den) {
       const since = new Date(den.since).toLocaleDateString(I18n.locale(), { month: '2-digit', year: 'numeric', timeZone: 'UTC' });
@@ -372,6 +372,7 @@
       // R6-101: stiller Hinweis, welche Abschnitte nicht gelesen wurden (kein Alarm: Airbnb lädt manches erst beim Scrollen)
       ctx.unread?.length ? h('div', { class: 'muted' }, t('room.unread', { list: ctx.unread.map(k => t('room.unread.' + k)).join(', ') })) : null,
       h('div', {}, item.rating ? `⭐ ${item.rating}${item.reviewCount ? ` (${item.reviewCount})` : ''}` : t('room.noStars')),
+      rv.quota ? h('div', { class: 'muted' }, rv.quota) : null, // R7-538: direkt bei den Sternen
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,

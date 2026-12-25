@@ -64,3 +64,16 @@ test('R7-537: kurze einsprachige Texte verstärken den Verdacht, allein lösen s
   assert.match(R.fakeReviewHint({ rating: 5, reviewCount: 7, reviewDup: dup }), /noch wenig aussagekräftig\. Dazu kommt/);
   assert.ok(!R.reviewDupStats([...texts.slice(1), 'The stay was very nice and we loved it']).mono);
 });
+
+test('R7-538: Kritik-Quote steht direkt unter den Sternen', async t => {
+  const D = require('./helpers/dom.js');
+  t.after(D.closeAll);
+  if (!D.JSDOM) return t.skip('jsdom fehlt');
+  const review = s => `<div data-review-id="r">${s}</div>`;
+  const body = `<script type="application/ld+json">{"name":"Testwohnung","aggregateRating":{"ratingValue":4.8,"ratingCount":50}}</script>
+    <section data-section-id="REVIEWS_DEFAULT">${['Es war schmutzig.', 'Sehr sauber.', 'Tolle Lage.', 'Gern wieder, sehr ruhig.', 'Alles gut hier.'].map(review).join('')}</section>`;
+  const { doc } = D.makePage({ url: 'https://www.airbnb.de/rooms/111', body, chrome: D.chromeMock({}) });
+  const text = () => D.shadow(doc, 'sm-room')?.textContent || '';
+  await D.until(() => text().includes('kritisch'));
+  assert.match(text(), /⭐ 4\.8 \(50\)\s*1 von 5 gelesenen Bewertungen kritisch/);
+});
