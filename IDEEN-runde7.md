@@ -8,7 +8,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### Parser Suchseite (parse.js)
 
-1. **R7-1** 🔴 **Indische Tausendergruppen** (`extension/parse.js:8`) „₹1,23,456 total“ wird zu 1,23 gelesen (geprüft), weil `AMT` nur Dreiergruppen kennt. Bei ₹ zusätzlich `\d{1,2}(?:,\d{2})+,\d{3}` zulassen. (S)
+1. [x] **R7-1** 🔴 **Indische Tausendergruppen** (`extension/parse.js:8`) „₹1,23,456 total“ wird zu 1,23 gelesen (geprüft), weil `AMT` nur Dreiergruppen kennt. Bei ₹ zusätzlich `\d{1,2}(?:,\d{2})+,\d{3}` zulassen. (S) Status: PR – Stand schon auf main (`AMT` kennt indische Gruppen, Test in r7-extension.test.js); nur abgehakt. [dc-task:4086586380]
 2. **R7-2** 🟠 **Nachtwort ohne „pro“** (`extension/parse.js:16`) `NIGHT_RE` kennt „per night“, aber nicht die kurze Form „$120 night“ oder „80 € Nacht“ (geprüft: `priceWord` false). Solche Preise fallen aus dem Median und gelten als unsichere Einheit. `\bnight\b|\bnacht\b|\bnuit\b|\bnoche\b` ergänzen. (S)
 3. **R7-3** 🟢 **„lei“ im Fließtext als Währung** (`extension/parse.js:10`) `currency('Una casa per lei')` liefert „lei“ (geprüft), es gibt nur einen Lookahead, keinen Lookbehind. `(?<!\p{L})` davor setzen und „lei“/„kr“ nur mit Betrag gelten lassen. (S)
 4. **R7-4** 🟠 **Mehrfachangebot zu breit erkannt** (`extension/parse.js:59`) `isMultiUnit` trifft jedes „available/verfügbar“, auch „Self check-in available“ oder „Sofort verfügbar“ (geprüft). Eine Zahl davor verlangen („3 Wohnungen verfügbar“). (S)
