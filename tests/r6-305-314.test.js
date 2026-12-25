@@ -73,3 +73,8 @@ test('R6-308: Gesamtwert hat eine Rückfallfarbe und bleibt beim Drucken und im 
   assert.match(css, /@media print \{ \.result \.score \{[^}]*color:#000/);
   assert.match(css, /forced-colors: active[\s\S]*?\.result \.score \{[^}]*color:CanvasText/);
 });
+
+test('R6-309: Städte-Chips scrollen am Handy waagrecht und bleiben 44 px hoch', () => {
+  const rule = /@media \(max-width:900px\) \{ \.cities \{[^}]*\} \.cities button \{[^}]*\}/.exec(read('app.html'))[0];
+  for (const want of ['flex-wrap:nowrap', 'overflow-x:auto', 'white-space:nowrap', 'min-height:44px']) assert.ok(rule.includes(want), want);
+});
