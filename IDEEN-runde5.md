@@ -121,7 +121,7 @@ Dateipfade: `ext/` = `extension/`.
 - [x] R5-95 🔴 `ext/parse.js:129,153`: Badges: State liefert Rohtext, DOM deutsche Fixlabels. Auf `loggingContext.badgeType` (`GUEST_FAVORITE`, `SUPERHOST`) normalisieren. Sonst greift der Favoriten-Bonus in FR/IT/NL/PT nie (`rank.js:176,335`). [dc-task:2156278812] Schon umgesetzt: normBadge() in extension/parse.js nutzt loggingContext.badgeType und FR/IT/NL/PT-Texte (Test R5-95).
 - [x] R5-96 🔴 `ext/parse.js:249,296,303`: Ruhezeit-Regex `[-–bisto]+` ist eine Zeichenklasse und frisst „ist“, „to“. Betrugs-Regex `signal\b` und `telegram` lösen bei harmlosen Sätzen aus. [dc-task:0221852013] Schon umgesetzt: Ruhezeit-Regex mit ganzen Wörtern, Messenger zählt erst mit Zahlungswörtern als Warnung (Test R5-96).
 - [x] R5-97 🔴 `ext/parse.js:154`: `card.querySelector('img')?.src` kann ein Platzhalter oder Data-URI sein und landet im Speicher. [dc-task:2742944372] Schon umgesetzt: safeImage() lässt nur https-Adressen durch (Test R5-97).
-- R5-98 🔴 `ext/parse.js:173-177`: Ist der DOM-Preis noch nicht geladen, gewinnt der veraltete State-Preis (nach Datumswechsel falsch). Als „unsicher“ kennzeichnen.
+- [x] R5-98 🔴 `ext/parse.js:173-177`: Ist der DOM-Preis noch nicht geladen, gewinnt der veraltete State-Preis (nach Datumswechsel falsch). Als „unsicher“ kennzeichnen. [dc-task:0805577151] Schon umgesetzt: priceStale in parseSearch(), Warnung im Ranking (Test R5-98).
 
 ## F. Plugin: Ranking 🟠
 
