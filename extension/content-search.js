@@ -50,7 +50,7 @@
       price: l.rank.stay != null ? `${l.rank.stayEstimated ? '≈ ' : ''}${R.money(l.rank.stay, l.currency)} ${t('search.unit.total')}` : l.totalPrice != null ? `${R.money(l.totalPrice, l.currency)} ${l.isTotal ? t('search.unit.total') : t('search.unit.night')}` : null,
       why: l.rank.why.slice(0, 4), warn: warnings(l).slice(0, 3), url: `${location.origin}/rooms/${l.id}` }));
     await chrome.storage.local.set({ printTop: { at: Date.now(), people: v.ctx.people || null, nights: v.ctx.nights || null, count: v.count, items } });
-    try { await chrome.runtime.sendMessage({ type: 'sm-print' }); flash = ''; } catch { flash = t('search.printFailed'); renderSearch(); }
+    try { await chrome.runtime.sendMessage({ type: 'sm-print' }); flash = ''; } catch { flash = t('search.printFailed'); renderSearch(); SMC.say(flash); }
   }
   // A1: Top 3 (Standard) oder Top 5, gespeichert in den Einstellungen (topN)
   const topCount = () => settings.topN === 5 ? 5 : 3;
@@ -80,6 +80,7 @@
     });
     flash = (await copyText(text)) ? t('search.flash.copied') : t('search.flash.copyFailed');
     renderSearch();
+    SMC.say(flash); // R6-51: Ansage über die dauerhafte Live-Region, nicht über den neu gebauten Text
     setTimeout(() => { flash = ''; if (lastView) renderSearch(); }, 3500);
   }
 
@@ -366,7 +367,7 @@
         h('button', { title: 'Alt+Shift+K', 'aria-keyshortcuts': 'Alt+Shift+K', onclick: copyTop }, t('search.copyTop', { n: tn })),
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
-      flash ? h('div', { class: 'muted', role: 'status' }, flash) : null,
+      flash ? h('div', { class: 'muted' }, flash) : null,
       whyBox,
       top.length && compareMode ? cmpPick : null,
       top.length && compareMode
@@ -456,7 +457,7 @@
   // R7: nach ✕ (Panel weg) bauen die Tasten es nicht wieder auf
   const open = () => !P.ROOM_RE.test(location.pathname) && lastView && !!SMC.rootOf('sm-search');
   keys.KeyV = () => { if (open()) { compareMode = !compareMode; renderSearch(); SMC.say(compareMode ? t('search.say.compareOn') : t('search.say.compareOff')); } };
-  keys.KeyK = () => { if (open()) copyTop().then(() => SMC.say(flash || t('search.say.copied'))).catch(() => {}); };
+  keys.KeyK = () => { if (open()) copyTop().catch(() => {}); };
   // R6-43: Änderungen aus anderen Tabs und dem Popup in den gelesenen Stand übernehmen
   chrome.storage.onChanged?.addListener(changes => {
     if (!cache) return;

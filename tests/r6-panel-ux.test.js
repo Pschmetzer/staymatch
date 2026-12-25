@@ -149,3 +149,17 @@ test('R6-50: Schlafsaal-Treffer stehen hinter geeigneten und sind als „nicht e
   const items = [...box(doc).querySelectorAll('.item.hotel')];
   assert.match(items.at(-1).textContent, /Nicht empfohlen: Schlafsaal/);
 });
+
+test('R6-51: Kopieren-Meldung steht in der dauerhaften Live-Region, die Zusammenfassung wird nicht wiederholt', { skip }, async () => {
+  const { doc, w } = await open();
+  Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true });
+  const live = root(doc).querySelector('.sr-live');
+  await sleep(80);
+  button(doc, /kopieren/).click();
+  await until(() => /Kopiert/.test(live.textContent));
+  assert.equal(root(doc).querySelector('.sr-live'), live);
+  assert.equal(box(doc).querySelectorAll('[role="status"]').length, 0);
+  button(doc, /Vergleich/).click();
+  await sleep(80);
+  assert.match(live.textContent, /Kopiert/);
+});

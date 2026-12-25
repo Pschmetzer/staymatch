@@ -345,7 +345,7 @@
     const old = root.querySelector('.box');
     const before = old ? remember(root, old) : null;
     if (!live.isConnected) root.append(live);
-    if (opts.announce != null && live.textContent !== opts.announce) setTimeout(() => { live.textContent = opts.announce; }, 50);
+    if (opts.announce != null && live.dataset.announce !== opts.announce) { live.dataset.announce = opts.announce; setTimeout(() => { live.textContent = opts.announce; }, 50); }
     // R6-42: Kasten und Inhalt bleiben stehen, nur was sich ändern kann, wird ersetzt
     const box = old || h('div', { role: 'dialog', tabindex: '-1' });
     box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
