@@ -24,6 +24,7 @@
         return [k, x <= ref[k] ? 0.9 * Math.sqrt(x / ref[k]) : top[k] > ref[k] ? 0.9 + 0.1 * (x - ref[k]) / (top[k] - ref[k]) : 0.9];
       }));
       Object.defineProperty(a.pnorm, 'noData', { value: a.norm && a.norm.noData, enumerable: false }); // Kategorie ohne Daten zählt auch hier nicht
+      a.pnorm.transit = a.norm.transit; // ÖPNV zählt nach Weg zur Station, das ist schon in jeder Stadt derselbe Maßstab (R6-206)
       Object.defineProperty(a.pnorm, 'quiet', { value: SM.quietScore({ norm: a.pnorm, centerDist: a.centerDist }) / 100, enumerable: false, configurable: true, writable: true });
     }
     return { ref, top };
