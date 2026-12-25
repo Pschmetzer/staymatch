@@ -66,3 +66,19 @@ for (const name of ['popup', 'options']) {
     assert.equal(doc.getElementById('out')?.textContent || '', '');
   });
 }
+
+test('R6-145: Menü statt Dialog: Fokus, Esc und Abbrechen ändern nichts, zweiter Klick schließt', { skip }, async () => {
+  const { w, doc, chrome } = page('popup', { 'l:1': { id: '1' } });
+  await until(() => doc.getElementById('list').children.length);
+  w.prompt = w.confirm = () => { throw new Error('Dialog benutzt'); };
+  const $ = id => doc.getElementById(id);
+  $('wipe').click();
+  assert.equal($('ask').hidden, false); assert.equal($('wipe').getAttribute('aria-expanded'), 'true'); assert.equal(doc.activeElement, $('askChoice'));
+  $('askChoice').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal($('ask').hidden, true); assert.equal(doc.activeElement, $('wipe'));
+  $('wipe').click(); $('askCancel').click(); assert.equal($('ask').hidden, true);
+  $('csv').click(); $('csv').click(); assert.equal($('ask').hidden, true); assert.equal($('csv').getAttribute('aria-expanded'), 'false');
+  $('wipe').click(); $('export').click();
+  assert.equal($('wipe').getAttribute('aria-expanded'), 'false'); assert.equal($('askBackupRow').hidden, true);
+  assert.ok(chrome.data['l:1']);
+});

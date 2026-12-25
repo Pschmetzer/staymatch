@@ -94,11 +94,11 @@ test('Popup: lädt keine Bilder (keine Anfragen an Airbnb), Tabs mit Pfeiltasten
   assert.equal(doc.getElementById('list').querySelectorAll('.item').length, 1);
 });
 
-test('Popup: Export ohne Notizen und Namen, wenn der Dialog verneint wird', { skip }, async () => {
+test('Popup: Export ohne Notizen und Namen, bei Auswahl „bereinigt“', { skip }, async () => {
   const { w, doc } = popup({ trip: { savedAt: 1, people: [{ name: 'Lena', type: 'adult' }], areas: [{ name: 'A', minName: 'Lena' }] }, 'l:1': { id: '1', title: 'Loft', note: 'geheim' } });
   await until(() => doc.getElementById('list').children.length);
   let blob = null; w.URL.createObjectURL = b => { blob = b; return 'blob:x'; }; w.HTMLAnchorElement.prototype.click = () => {};
-  w.confirm = () => false; doc.getElementById('export').click();
+  doc.getElementById('export').click(); doc.getElementById('askChoice').value = 'clean'; doc.getElementById('askOk').click();
   const text = await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(blob); });
   assert.ok(!text.includes('geheim') && !text.includes('Lena'), text);
 });
@@ -106,7 +106,7 @@ test('Popup: Export ohne Notizen und Namen, wenn der Dialog verneint wird', { sk
 test('Popup: Löschen „verlauf“ lässt Einstellungen und Reise stehen', { skip }, async () => {
   const { w, chrome, doc } = popup({ settings: { theme: 'dark' }, trip: { savedAt: 1 }, 'l:1': { id: '1' }, lastSearch: { at: 1 } });
   await until(() => doc.getElementById('list').children.length);
-  w.prompt = () => 'verlauf'; doc.getElementById('wipe').click();
+  doc.getElementById('wipe').click(); doc.getElementById('askBackup').checked = false; doc.getElementById('askOk').click();
   await until(() => !chrome.data['l:1']);
   assert.ok(chrome.data.settings && chrome.data.trip && chrome.data.lastSearch);
 });

@@ -114,13 +114,12 @@ test('R7: Popup: fremde Such-Adresse, Einklapp-Zustand löschen, CSV mit Datum o
   assert.ok(![...doc.querySelectorAll('#list a')].some(a => a.href.includes('evil')));
   assert.equal(doc.getElementById('list').getAttribute('tabindex'), '0');
   let blob = null; w.URL.createObjectURL = b => { blob = b; return 'blob:x'; }; w.HTMLAnchorElement.prototype.click = () => {};
-  w.confirm = () => false; doc.getElementById('csv').click();
+  doc.getElementById('csv').click(); doc.getElementById('askChoice').value = 'without'; doc.getElementById('askOk').click();
   const text = await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(blob); });
   assert.ok(!text.includes('geheim'));
   assert.match(text, /"2026-01-02"/);
   assert.match(text, /"Wohnung"/);
-  w.prompt = () => 'zwischenspeicher';
-  doc.getElementById('wipe').click();
+  doc.getElementById('wipe').click(); doc.getElementById('askChoice').value = 'zwischenspeicher'; doc.getElementById('askOk').click();
   await until(() => !('min:sm-search' in chrome.data));
   assert.ok(!('min:sm-search' in chrome.data));
 });
