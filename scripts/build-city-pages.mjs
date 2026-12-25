@@ -151,6 +151,17 @@ const enUrl = key => `${BASE}/en/cities/${enSlug(key)}`;
 const hasImage = key => existsSync(path.join(web, 'media', 'staedte', `${key}.webp`));
 
 
+// Antwortsatz direkt unter der Überschrift (R6-366): Platz 1 für Party; bei Gleichstand werden alle gleichauf genannt
+export function answerText(name, r, lang) {
+  const list = r.top.party;
+  if (!list.length) return '';
+  const names = list.filter(x => x.s === list[0].s).map(x => x.a.name), s = list[0].s, L = L10N[lang];
+  const joined = names.length > 1 ? names.slice(0, -1).join(', ') + L.and + names[names.length - 1] : names[0];
+  if (lang === 'de') return names.length > 1 ? `Für Party sind ${joined} in ${name} am besten bewertet, je ${s} von 100.` : `Für Party ist ${joined} in ${name} am besten bewertet, ${s} von 100.`;
+  return names.length > 1 ? `For party and nightlife, ${joined} are the top-rated neighborhoods in ${name}, ${s} out of 100 each.` : `For party and nightlife, ${joined} is the top-rated neighborhood in ${name}, ${s} out of 100.`;
+}
+const answerHtml = (name, r, lang) => (r.top.party.length ? `\n<p class="antwort">${esc(answerText(name, r, lang))}</p>` : '');
+
 // Steckbrief: nur Zahlen und Rangplätze aus rankCity
 function steckbrief(name, r, lang) {
   const L = L10N[lang], list = catList(r, lang), top = k => r.top[k][0];
@@ -249,11 +260,11 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
-<style>${SVG_CSS}${TABLE_CSS}.pts{color:var(--muted);font-size:14px;margin-left:6px}ol{padding-left:22px}.bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cta{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}.cta.alt{background:none;color:var(--text);border:1px solid var(--muted)}.simple{border:1px solid var(--muted);border-radius:12px;padding:4px 16px;margin:20px 0}.jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:16px 0}.jump li{margin:0}.sticky{display:none}@media(max-width:700px){main{padding-bottom:96px}.sticky{display:block;position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);text-align:center;z-index:5}.sticky .cta{display:block}}</style>
+<style>${SVG_CSS}${TABLE_CSS}.antwort{color:var(--text);font-size:19px;margin:12px 0;overflow-wrap:anywhere}.pts{color:var(--muted);font-size:14px;margin-left:6px}ol{padding-left:22px}.bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cta{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}.cta.alt{background:none;color:var(--text);border:1px solid var(--muted)}.simple{border:1px solid var(--muted);border-radius:12px;padding:4px 16px;margin:20px 0}.jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:16px 0}.jump li{margin:0}.sticky{display:none}@media(max-width:700px){main{padding-bottom:96px}.sticky{display:block;position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);text-align:center;z-index:5}.sticky .cta{display:block}}</style>
 <script type="application/ld+json">${ld}</script>
 </head><body><main>
 <nav class="crumbs" aria-label="Brotkrümel"><a href="/">StayMatch</a> › <a href="/staedte">Städte</a> › <span aria-current="page">${esc(name)}</span></nav>
-<h1>Wo übernachten in ${esc(name)}? Beste Viertel</h1>
+<h1>Wo übernachten in ${esc(name)}? Beste Viertel</h1>${answerHtml(name, r, 'de')}
 <p class="stand">Stand der Daten: ${dateDe}. Bewertet werden Bars, Restaurants, Sehenswürdigkeiten, Bahnhöfe, Parks und mehr im Umkreis von ${r.radius} m um jedes Viertel (${r.areas} Viertel in den Daten, ${r.eligible} davon mit genug Orten und höchstens ${MAX_CENTER_M / 1000} km vom Zentrum; ${r.pois} Orte).</p>
 <p class="stand">Punkte von 0 bis 100: 100 hieße, dass ein Viertel in allen für diesen Reisetyp wichtigen Kategorien die dichteste Auswahl der Stadt hat. <a href="#gerechnet">So wurde gerechnet</a></p>
 <section id="steckbrief"><h2>${esc(name)} im Überblick</h2>
@@ -353,11 +364,11 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
-<style>${SVG_CSS}${TABLE_CSS}.pts{color:var(--muted);font-size:14px;margin-left:6px}ol{padding-left:22px}.bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cta{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}.cta.alt{background:none;color:var(--text);border:1px solid var(--muted)}.simple{border:1px solid var(--muted);border-radius:12px;padding:4px 16px;margin:20px 0}.jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:16px 0}.jump li{margin:0}.sticky{display:none}@media(max-width:700px){main{padding-bottom:96px}.sticky{display:block;position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);text-align:center;z-index:5}.sticky .cta{display:block}}</style>
+<style>${SVG_CSS}${TABLE_CSS}.antwort{color:var(--text);font-size:19px;margin:12px 0;overflow-wrap:anywhere}.pts{color:var(--muted);font-size:14px;margin-left:6px}ol{padding-left:22px}.bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cta{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}.cta.alt{background:none;color:var(--text);border:1px solid var(--muted)}.simple{border:1px solid var(--muted);border-radius:12px;padding:4px 16px;margin:20px 0}.jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:16px 0}.jump li{margin:0}.sticky{display:none}@media(max-width:700px){main{padding-bottom:96px}.sticky{display:block;position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);text-align:center;z-index:5}.sticky .cta{display:block}}</style>
 <script type="application/ld+json">${ld}</script>
 </head><body><main>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/en">StayMatch</a> › <a href="/en/cities">Cities</a> › <span aria-current="page">${esc(name)}</span></nav>
-<h1>Where to stay in ${esc(name)}? Best neighborhoods</h1>
+<h1>Where to stay in ${esc(name)}? Best neighborhoods</h1>${answerHtml(name, r, 'en')}
 <p class="stand">Data from ${date}. We score bars, restaurants, sights, stations, parks and more within ${r.radius} m of each neighborhood (${r.areas} neighborhoods in the data, ${r.eligible} of them with enough places and at most ${MAX_CENTER_M / 1000} km from the center; ${r.pois} places).</p>
 <p class="stand">Points from 0 to 100: 100 would mean a neighborhood has the densest choice in the city in every category that matters for this kind of trip. <a href="#gerechnet">How this was calculated</a></p>
 <section id="steckbrief"><h2>${esc(name)} at a glance</h2>

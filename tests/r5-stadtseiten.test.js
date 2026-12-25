@@ -43,3 +43,13 @@ test('R5-166: FAQPage deckt sich mit dem sichtbaren Text, WebApplication, llms.t
   assert.match(fs.readFileSync(path.join(web, 'llms.txt'), 'utf8'), /staymatch\.pro\/staedte\/barcelona\)/);
   assert.match(fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/staymatch\.pro\/staedte<\/loc><lastmod>\d{4}-\d\d-\d\d</);
 });
+
+test('R6-366: Antwortsatz steht direkt unter der Überschrift, Gleichstand nennt alle', async () => {
+  const B = await import('../scripts/build-city-pages.mjs');
+  const r = list => ({ top: { party: list.map(([n, s]) => ({ a: { name: n }, s })) } });
+  assert.equal(B.answerText('Berlin', r([['X', 91], ['Y', 80]]), 'de'), 'Für Party ist X in Berlin am besten bewertet, 91 von 100.');
+  assert.equal(B.answerText('Berlin', r([['X', 95], ['Y', 95]]), 'de'), 'Für Party sind X und Y in Berlin am besten bewertet, je 95 von 100.');
+  assert.equal(B.answerText('Berlin', r([]), 'de'), '');
+  for (const f of ['../web/staedte/berlin.html', '../web/en/cities/berlin.html'])
+    assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, f), 'utf8'), /<\/h1>\n<p class="antwort">[^<]+100[^<]*<\/p>/);
+});
