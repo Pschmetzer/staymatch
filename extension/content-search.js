@@ -197,7 +197,7 @@
     const lastYear = X && anchor ? X.lastYear(items.filter(i => i.booked && i.booked.checkin !== sp.checkin), location.pathname, anchor.median, anchor.currency) : null;
     SMC.reportStatus(P.pageStatus(/^\/wishlists\//.test(location.pathname) ? 'wishlist' : 'search', current.length, null));
     SMC.recordQuality(current);
-    lastView = { tripRejected, since, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, items, fixScope };
+    lastView = { tripRejected, since, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
     lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, listings: listings.length <= 300 ? listings : null }) : [];
@@ -297,6 +297,22 @@
         l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''));
   }
 
+  // R6-35: je Karte nur die 3 wichtigsten Zeilen (eine Warnung zuerst gesichert, sonst Gründe), der Rest aufklappbar.
+  // Betrugs-Hinweise stehen unter den Warnungen vorn; die Zahl versteckter Warnungen steht am Aufklapper.
+  function splitLines(l, extra) {
+    const scam = t('rank.scam', { s: '' });
+    const warn = [...l.rank.warn].sort((a, b) => b.startsWith(scam) - a.startsWith(scam));
+    const why = l.rank.why.map(x => ({ text: x }));
+    const bad = warn.map(x => ({ text: '⚠️ ' + x, cls: 'warn' }));
+    const info = [...(l.rank.info || []), ...extra].map(x => ({ text: x, cls: 'muted' }));
+    const good = why.slice(0, 3 - Math.min(1, bad.length));
+    const top = [...good, ...bad.slice(0, 3 - good.length)];
+    top.push(...info.slice(0, 3 - top.length));
+    const rest = [...why, ...bad, ...info].filter(x => !top.includes(x));
+    return { top, rest };
+  }
+  const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null }, x.text)));
+
   function renderSearch() {
     const { ctx, trip, count, pages, quality: q } = lastView;
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
@@ -380,6 +396,16 @@
         cb.onchange = () => { const cur = quick.compare || []; setCompare(cur.includes(c.id) ? cur.filter(x => x !== c.id) : cur.length >= MAX_CMP ? cur : [...cur, c.id]); }; return h('label', { style: 'display:block' }, cb, ` ${c.history ? '👁 ' : ''}${cut(c.title, 40)}`); }),
       picked.size ? h('button', { onclick: () => setCompare([]) }, t('search.pick.back')) : null);
     const first = top[0];
+    const cardLines = (l, i) => {
+      const { top: shown, rest } = splitLines(l, i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean) : []);
+      const open = lastView.openMore, hidden = rest.filter(x => x.cls === 'warn').length;
+      return [shown.length ? lineList(shown) : null,
+        h('details', { class: 'more', open: open.has(l.id) ? '' : null, ontoggle: e => { if (e.target.open) open.add(l.id); else open.delete(l.id); } },
+          h('summary', {}, hidden ? t('search.card.moreWarn', { n: rest.length, w: hidden }) : rest.length ? t('search.card.more', { n: rest.length }) : t('search.card.details')),
+          rest.length ? lineList(rest) : null,
+          h('div', { class: 'muted' }, t('search.breakdown', { bd: bd(l) })),
+          coverageText(l) ? h('div', { class: 'muted' }, t('search.dataCoverage', { cov: coverageText(l) })) : null)];
+    };
     // „Warum nicht Platz 1?“: nach Klick auf die Plakette einer Karte
     const whyL = lastView.whyId && lastView.ranked.find(x => x.id === lastView.whyId);
     const whyOrder = lastView.ranked.filter(x => !x.rank.disliked && passes(x)).map(x => x.id);
@@ -455,11 +481,8 @@
         h('div', { class: 'muted' }, [l.kind, l.locality].filter(Boolean).join(' · '), l.wishlisted === true ? t('search.wishlisted') : ''),
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         priceBlock(l, ctx.nights),
-        h('ul', {}, l.rank.why.map(w => h('li', {}, w)), l.rank.warn.map(w => h('li', { class: 'warn' }, '⚠️ ' + w)), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
-          i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),
         priceFixUi(l),
-        h('div', { class: 'muted' }, t('search.breakdown', { bd: bd(l) })),
-        coverageText(l) ? h('div', { class: 'muted' }, t('search.dataCoverage', { cov: coverageText(l) })) : null))
+        cardLines(l, i)))
         : !top.length ? h('div', { class: 'muted' }, t('search.noMatch'), af.length ? h('button', { onclick: resetFilters }, t('search.filter.reset')) : null) : null,
       exclusionText() ? h('div', { class: 'muted' }, exclusionText()) : null,
       secondChance().length ? h('details', {}, h('summary', {}, t('search.second.head', { n: secondChance().length })), h('div', { class: 'muted' }, t('search.second.hint')),

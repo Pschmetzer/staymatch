@@ -42,3 +42,16 @@ test('R6-34: Preis pro Nacht groß, darunter „pro Nacht · … gesamt“; ohne
   assert.match(p2.querySelector('b').textContent, /^600\s€$/);
   assert.match(p2.querySelector('.muted').textContent, /^gesamt/);
 });
+
+test('R6-35: höchstens 3 Zeilen sichtbar, der Rest aufklappbar mit Zahl; offen bleibt beim Neuaufbau', { skip }, async () => {
+  const { root } = await panel();
+  for (const card of root().querySelectorAll('.item.hotel')) {
+    assert.ok(card.querySelectorAll(':scope > ul > li').length <= 3);
+    assert.match(card.querySelector('details.more summary').textContent, /^(Mehr \(\d+(, Warnungen: \d+)?\)|Zusammensetzung)$/);
+  }
+  const d = root().querySelector('.item.hotel details.more');
+  d.open = true; d.dispatchEvent(new d.ownerDocument.defaultView.Event('toggle'));
+  [...root().querySelectorAll('button')].find(b => b.textContent.includes('Vergleich')).click();
+  [...root().querySelectorAll('button')].find(b => b.textContent.includes('Vergleich')).click();
+  assert.equal(root().querySelector('.item.hotel details.more').open, true);
+});
