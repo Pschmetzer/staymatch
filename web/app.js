@@ -929,8 +929,8 @@ function renderResults() {
   const hid = hidSet(); // Knopf neben dem Herz (R6-272)
   lastView.ranked.forEach((a, i) => {
     const art = $('area-' + i), off = hid.has(areaKey(a)), b = document.createElement('button');
-    b.type = 'button'; b.className = 'link nope'; b.dataset.hide = i;
-    b.textContent = off ? t('Wieder anzeigen') : t('Nicht interessiert');
+    b.type = 'button'; b.className = 'fav nope'; b.dataset.hide = i; // Zeichen kommt aus dem CSS: der Kartenkopf behält als Text nur den Namen
+    b.title = off ? t('Wieder anzeigen') : t('Nicht interessiert');
     b.setAttribute('aria-label', off ? t('{name} wieder anzeigen', { name: a.name }) : t('{name}: nicht interessiert, ausblenden', { name: a.name }));
     art.classList.toggle('off', off); art.querySelector('.fav').after(' ', b);
   });
