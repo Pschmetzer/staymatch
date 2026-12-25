@@ -64,7 +64,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 50. ✅⚪ Fehlerhilfe: „Plugin erscheint nicht?“ als eigener FAQ-Punkt (Seite neu laden, Airbnb-Domain, Erweiterung aktiv).
 
 ## E. Inhalte und Texte
-51. 🟡🟠 Wiederholungen streichen: „Ehrliche Sterne“ kommt in Leiste, Funktionen und Vergleich vor; „40 Tabs/Inserate“ dreimal. _(Teilweise: „Ehrliche Sterne“ aus Leiste und Funktionen entfernt, „40 Tabs“ bleibt mehrfach)_
+51. ✅🟠 Wiederholungen streichen: „Ehrliche Sterne“ kommt in Leiste, Funktionen und Vergleich vor; „40 Tabs/Inserate“ dreimal. [x] _(Status: PR; „40 Tabs“ steht nur noch in der Leiste, „Ehrliche Sterne“ war schon entfernt)_ [dc-task:2284995143]
 52. ✅🟠 FAQ zusammenlegen: „Ist das Plugin von Airbnb erlaubt?“, „Durchsucht das Plugin Airbnb im Hintergrund?“ und Grenzen-Punkt 1 sagen dasselbe.
 53. 🟡🟠 FAQ von 13 auf ~8 Fragen kürzen, Rest auf eine Hilfe-Seite. _(Teilweise: zusammengelegt auf 12 (EN 13) Fragen, nicht auf 8)_
 54. ✅🟠 „Warum nur Airbnb?“ Antwort klingt technisch („Suche per Link“). Nutzerorientiert: „Weil dort die meisten Ferienwohnungen sind; Booking.com ist eine Idee für später.“
