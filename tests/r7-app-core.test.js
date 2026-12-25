@@ -140,7 +140,7 @@ test('R6-199: frische Vorab-Daten ohne Hinweis', dom, async () => {
 });
 
 test('R6-201: Ort ohne Viertel-Knoten: Gegenden rund um bekannte Orte statt Fehler', dom, async () => {
-  const csv = cityRows().split('\n').filter(l => !l.includes('\tsuburb\t')).join('\n');
+  const csv = cityRows().split('\n').filter(l => !l.includes('\tsuburb\t')).join('\n'); // je Gegend über 10 Orte
   const w = bootApp({ fetch: live(csv) });
   await search(w, CITY);
   const { areas } = w.SMApp.data();

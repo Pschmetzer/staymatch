@@ -491,7 +491,8 @@
   }
   // Kleinstädte ohne Viertel in OpenStreetMap (R6-201): Rasterzellen um die Orte als Ersatz, benannt nach dem bekanntesten Ort.
   // Straßennamen liefert die Abfrage nicht. Dichteste Zellen zuerst, Mittelpunkte mindestens PSEUDO_GAP auseinander.
-  const PSEUDO_CELL = 600, PSEUDO_MIN = 5, PSEUDO_GAP = 450, PSEUDO_MAX = 40;
+  // PSEUDO_MIN wie in eligibleAreas (10 Orte), sonst bliebe die Ergebnisliste leer.
+  const PSEUDO_CELL = 600, PSEUDO_MIN = 10, PSEUDO_GAP = 450, PSEUDO_MAX = 40;
   function pseudoAreas(pois) {
     if (!pois.length) return [];
     const dy = PSEUDO_CELL / 111320, dx = dy / Math.cos(pois[0].lat * Math.PI / 180), cells = new Map();
