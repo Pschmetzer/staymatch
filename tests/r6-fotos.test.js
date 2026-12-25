@@ -164,3 +164,20 @@ test('R6-29: „nur 8 Fotos“ nur bei Wunsch Luxus, ohne Abzug', { skip }, asyn
   assert.match(box.textContent, /nur 8 Fotos/);
   assert.equal(room.chrome.data['l:555'].photoCount, 8);
 });
+
+test('R6-30: Mini-Foto im Vergleichskopf, dekorativ; bei Blindverkostung keins', { skip }, async () => {
+  const compare = async store => {
+    const { box, root } = await panel(store);
+    [...box.querySelectorAll('button')].find(b => b.textContent.includes('Vergleich')).click();
+    return root().querySelector('.box');
+  };
+  const box = await compare();
+  const heads = [...box.querySelectorAll('thead th a')];
+  assert.equal(heads.length, 3);
+  for (const a of heads) {
+    assert.equal(a.querySelector('.thumb').getAttribute('aria-hidden'), 'true');
+    assert.equal(a.querySelector('.thumb img').getAttribute('alt'), '');
+    assert.match(a.textContent, /\d\. Titel/);
+  }
+  assert.equal((await compare({ settings: { blind: true } })).querySelectorAll('.thumb, .ph img, button.shot').length, 0);
+});
