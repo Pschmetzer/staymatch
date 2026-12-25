@@ -41,7 +41,7 @@ Tests liegen in `tests/*.test.js`, benannt nach Thema oder Runde (`r8-…`, `r9-
 
 ## Commit-Adresse
 
-Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `git config core.hooksPath .githooks` aktivierst du den Hook, der Commits ohne noreply-Adresse stoppt (`git config user.email '<id>+<name>@users.noreply.github.com'`). Bewusste Ausnahme: `ALLOW_PERSONAL_EMAIL=1 git commit …`.
+Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run setup` aktivierst du einmalig den Hook. Er prüft Syntax, `shared/`-Kopien und Stadtseiten und stoppt Commits ohne noreply-Adresse (`git config user.email '<id>+<name>@users.noreply.github.com'`). Bewusste Ausnahme: `ALLOW_PERSONAL_EMAIL=1 git commit …`.
 
 ## Pull Requests
 
