@@ -87,3 +87,12 @@ test('R6-218: „Wohin?“ ist leer, zeigt die zuletzt gesuchte Stadt und markie
   $('city').focus();
   assert.deepEqual([$('city').selectionStart, $('city').selectionEnd], [0, 9]);
 });
+
+test('R6-219: ohne Eingabe kein Budget und kein Preisfilter', { skip }, async () => {
+  const { $ } = await boot();
+  assert.equal($('budget').value, '');
+  assert.doesNotMatch($('budgetInfo').textContent, /€ pro|Budget 0/);
+  assert.equal((await boot({ storage: { sm_form: { b: 0 } } })).$('budget').value, '');
+  assert.equal((await boot({ storage: { sm_form: { b: 600 } } })).$('budget').value, '600');
+  assert.doesNotMatch(SM.airbnbUrl({ lat: 41.4, lon: 2.16, name: 'G', city: 'B', checkin: '2030-01-07', checkout: '2030-01-11', adults: 2, priceMaxNight: 0 }), /price_max/);
+});
