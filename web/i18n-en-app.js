@@ -193,6 +193,8 @@
     '✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.': '✅ Link copied, including the names of your travel companions. Anyone with the link can see them. For a link without names, tick “Share without names”.',
     '✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.': '✅ Link copied. Use it to open your search on another device.',
     '✅ Link kopiert. Schick ihn in den Gruppenchat.': '✅ Link copied. Send it to the group chat.',
+    'Diese Daten sind vom {date} und damit über 4 Monate alt.': 'This data is from {date}, more than 4 months old.',
+    'Jetzt live laden': 'Load live now',
     'Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.': 'The results below are for “{city}”. Use “Find matching neighbourhoods” to search the new city.',
     'Vorherige Gruppe': 'Previous group',
     'Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.': 'Your previous group is saved as “Previous group” in your saved groups.',

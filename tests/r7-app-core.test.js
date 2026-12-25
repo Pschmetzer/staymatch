@@ -88,9 +88,9 @@ test('Tageszwischenspeicher: Zeilen über C.rowsToTags, keine neue Overpass-Abfr
 });
 
 // Vorab-Datei mit eigenem Zentrum (Feld center) bzw. ohne → Mitte der Box
-function prefetchHandler(center) {
+function prefetchHandler(center, t = Date.now()) {
   const csv = cityRows().trim().split('\n').slice(1).map(l => l.split('\t').map(x => x.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')));
-  const file = { v: 1, t: Date.now(), city: 'Zentrumstadt', center, bbox: [49.95, 9.95, 50.05, 10.05], fields: C.FIELDS, rows: csv };
+  const file = { v: 1, t, city: 'Zentrumstadt', center, bbox: [49.95, 9.95, 50.05, 10.05], fields: C.FIELDS, rows: csv };
   return async u => {
     if (u === '/data/index.json') return { ok: true, status: 200, json: async () => ({ zentrumstadt: 'zentrumstadt.json' }) };
     if (u === '/data/zentrumstadt.json') return { ok: true, status: 200, json: async () => file };
@@ -118,4 +118,23 @@ test('Umkreis: Auswahl der Person gilt, C.autoRadius (Stadtseiten) überstimmt s
   const { pois } = w.SMApp.data();
   assert.equal(C.autoRadius(pois), 800, 'autoRadius der Stadtseiten = App-Standard, nicht die Auswahl der Person');
   assert.equal(w.SMApp.view().r, 500);
+});
+
+test('R6-199: über 120 Tage alte Vorab-Daten: Hinweis mit Knopf, der live nachlädt', dom, async () => {
+  const pre = prefetchHandler(null, Date.now() - 130 * 864e5);
+  const w = bootApp({ fetch: live(cityRows(), pre) });
+  await search(w, CITY.replace('Testhausen', 'Zentrumstadt'));
+  const box = w.document.getElementById('stale');
+  assert.equal(box.hidden, false);
+  assert.match(box.textContent, /über 4 Monate alt/);
+  box.querySelector('button').click();
+  for (let i = 0; i < 100 && !box.hidden; i++) await new Promise(r => setTimeout(r, 20));
+  assert.ok(w.requests.some(isOverpass), 'live geladen');
+  assert.equal(box.hidden, true);
+});
+
+test('R6-199: frische Vorab-Daten ohne Hinweis', dom, async () => {
+  const w = bootApp({ fetch: prefetchHandler(null) });
+  await search(w, 'Zentrumstadt');
+  assert.equal(w.document.getElementById('stale').hidden, true);
 });

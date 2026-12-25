@@ -525,7 +525,24 @@ function keepAwake() {
 
 // Schritt-Meldung für die Statuszeile; der kurze Titel steht in der Ladeanzeige
 const stepMsg = (n, title, slow) => t('Schritt {n} von 3: {txt}', { n, txt: slow ? t('{txt}, kann bis zu 2 Minuten dauern', { txt: title }) : title });
-async function run(pick) {
+// Vorab-Daten, die älter sind, bekommen einen Hinweis mit Angebot zum Live-Laden (R6-199)
+const PRE_OLD = 120 * 864e5;
+// Hinweis über den Ergebnissen: andere Stadt im Feld, älterer Rückfallstand oder alte Vorab-Daten
+function renderStale() {
+  const box = $('stale'), other = !!lastData && cityId($('city').value) !== lastData.q;
+  const text = !lastData ? '' : other ? t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: lastData.geo.name })
+    : lastData.staleNote || (lastData.oldSince ? t('Diese Daten sind vom {date} und damit über 4 Monate alt.', { date: new Date(lastData.oldSince).toLocaleDateString(LOC) }) : '');
+  box.hidden = !text;
+  if (box.dataset.text === text) return; // Live-Region: nur bei neuem Inhalt ansagen, Fokus auf dem Knopf bleibt
+  box.dataset.text = text; box.textContent = text;
+  if (text && !other && !lastData.staleNote) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'link'; b.textContent = t('Jetzt live laden');
+    b.onclick = () => run(null, true);
+    box.append(' ', b);
+  }
+}
+async function run(pick, live) {
   if ($('go').disabled) return; // läuft schon (z. B. Enter während der Suche)
   const city = $('city').value.trim();
   $('retry').hidden = true; $('choices').hidden = true; $('choices').innerHTML = '';
@@ -538,7 +555,7 @@ async function run(pick) {
   try {
     // 1) vorab geladene Stadt (sofort, ohne Anfrage an OpenStreetMap-Server)
     let geo, rows = null, at = Date.now(), staleNote = '';
-    const pre = pick ? null : await prefetched(city, signal);
+    const pre = pick || live ? null : await prefetched(city, signal);
     let meta = null;
     if (pre) { geo = pre.geo; rows = pre.rows; at = pre.at || at; meta = pre.meta; }
     // 2) sonst: Ort suchen (bei mehreren gleich wichtigen Treffern nachfragen) und Daten holen (Tageszwischenspeicher im Browser)
@@ -576,14 +593,11 @@ async function run(pick) {
     setBusy.set(stepMsg(3, t('Bewerte Viertel')), 3, false, t('Bewerte Viertel'));
     const { areas, pois } = SM.buildData(rows); // dieselben Orte als Punkt und Gebäude, Bahnhofseingänge: nur einmal zählen
     if (areas.length < 2) throw noRetry(t('Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.'));
-    lastData = { areas, pois, geo, q: cityId(city), qOld: normCity(city), at, meta, staleNote };
+    lastData = { areas, pois, geo, q: cityId(city), qOld: normCity(city), at, meta, staleNote, oldSince: pre && Date.now() - at > PRE_OLD ? at : 0 };
     if (!staleNote) migrateKeys(lastData); // älterer Rückfallstand darf gespeicherte Favoriten und Stimmen nicht umschreiben
     cmp = []; lastView = null; shown = 8; renderMap.key = null;
     // Hat sich die Stadt im Feld während der Suche geändert, bleibt der Hinweis „Ergebnisse gehören zur alten Stadt“
-    const staleNow = cityId($('city').value) !== lastData.q;
-    $('stale').hidden = !staleNow;
-    if (staleNow) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: geo.name });
-    else if (staleNote) { $('stale').hidden = false; $('stale').textContent = staleNote; }
+    renderStale();
     await resolveAnchor(true, signal);
     if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
     await compute(); // bei großen Städten rechnet ein Worker; erst danach gibt es lastView
@@ -1062,11 +1076,7 @@ $('wipeAll').onclick = () => {
 // Stadt im Feld geändert, Ergebnisse gehören aber zur alten Stadt
 $('city').addEventListener('input', () => {
   $('choices').hidden = true; saveForm();
-  const stale = lastData && cityId($('city').value) !== lastData.q;
-  const note = !stale && lastData && lastData.staleNote; // Hinweis zum älteren Stand bleibt, solange die Ergebnisse passen
-  $('stale').hidden = !stale && !note;
-  if (stale) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: lastData.geo.name });
-  else if (note) $('stale').textContent = note;
+  renderStale();
 });
 // Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2
 {
