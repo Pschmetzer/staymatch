@@ -87,17 +87,20 @@
   }
 
   // Doppelte Orte entfernen: derselbe Ort als Punkt und als Gebäude, oder viele Eingänge eines Bahnhofs
+  // Parks, Gärten und Strände liegen in OSM oft in Teilflächen: gleicher Name bis 400 m ist ein Ort (R6-228)
+  const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
   function dedupePois(pois) {
     const cell = 0.003, grid = new Map(), out = [];
     for (const p of pois) {
       const cx = Math.floor(p.lat / cell), cy = Math.floor(p.lon / cell);
       const lim = p.cat === 'transit' ? 100 : p.name ? 30 : 8; // ÖPNV: alles innerhalb 100 m ist ein Halt
       let dup = false;
-      for (let dx = -1; dx <= 1 && !dup; dx++) for (let dy = -1; dy <= 1 && !dup; dy++) {
+      const green = isGreen(p), span = green ? 2 : 1; // 400 m brauchen zwei Zellen
+      for (let dx = -span; dx <= span && !dup; dx++) for (let dy = -span; dy <= span && !dup; dy++) {
         for (const q of grid.get(`${cx + dx},${cy + dy}`) || []) {
           if (q.cat !== p.cat) continue;
           if (p.cat !== 'transit' && (q.name || '') !== (p.name || '')) continue;
-          if (distM(p, q) < lim) { dup = true; break; }
+          if (distM(p, q) < (green && isGreen(q) ? 400 : lim)) { dup = true; break; }
         }
       }
       if (dup) continue;

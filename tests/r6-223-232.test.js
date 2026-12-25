@@ -65,3 +65,14 @@ test('R6-227: Karte nennt auf Englisch zusätzlich Meilen, auf Deutsch nicht', (
   assert.match(card('en'), /2\.2 km \(1\.4 mi\) from the centre/);
   assert.doesNotMatch(card('de'), / mi\)/);
 });
+
+test('R6-228: gleichnamige Teilflächen eines Parks zählen bis 400 m als ein Ort, Cafés nicht', () => {
+  const SM = require('../web/scoring.js') && globalThis.StayMatch;
+  const at = (m, tags, name = 'Rosengarten', cat = 'chill') => ({ lat: 52.5, lon: 13.4 + m / (111320 * Math.cos(52.5 * Math.PI / 180)), cat, name, tags });
+  const garden = { leisure: 'garden' }, cafe = { amenity: 'cafe' };
+  assert.equal(SM.dedupePois([at(0, garden), at(150, garden), at(390, { leisure: 'park' })]).length, 1);
+  assert.equal(SM.dedupePois([at(0, garden), at(450, garden)]).length, 2);
+  assert.equal(SM.dedupePois([at(0, garden), at(150, garden, 'Stadtpark')]).length, 2);
+  assert.equal(SM.dedupePois([at(0, cafe), at(150, cafe)]).length, 2);
+  assert.equal(SM.dedupePois([at(0, garden), at(150, cafe)]).length, 2);
+});
