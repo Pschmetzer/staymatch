@@ -5,6 +5,7 @@
 import { cpSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { join, dirname, basename, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -56,6 +57,18 @@ for (const f of walk(OUT).filter((p) => p.endsWith('.html'))) {
     return `${attr}="${pre}${name}?v=${versions[name]}"`;
   });
   writeFileSync(f, html);
+}
+
+// R7-395: Datum des letzten Commits neben „Code auf GitHub“ (nur im Build, ohne Fremdanfrage). Ohne git bleibt die Stelle leer.
+const git = spawnSync('git', ['log', '-1', '--format=%cs'], { cwd: root, encoding: 'utf8' });
+const day = /^(\d{4})-(\d\d)-(\d\d)$/.exec((git.stdout || '').trim());
+if (day) {
+  const [iso, y, m, d] = day;
+  const en = new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  for (const [f, label, text] of [['index.html', 'Letzter Commit', `${d}.${m}.${y}`], ['en.html', 'Last commit', en]]) {
+    const p = join(OUT, f);
+    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace('<!--letzter-commit-->', `<span class="meta">${label}: <time datetime="${iso}">${text}</time></span>`));
+  }
 }
 
 // 4) Service Worker: Offline-Liste aus app.html (alles Lokale, was die App-Shell lädt) + Build-Version

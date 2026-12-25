@@ -386,12 +386,33 @@
     return [...counts.values()].sort((a, b) => b.n - a.n);
   }
   const hintText = e => e.negated && I18n.has('hints.neg.' + e.id) ? t('hints.neg.' + e.id) : e.negated ? t('hints.not', { label: t('hints.l.' + e.id) }) : t('hints.l.' + e.id);
-  // → ["👍 sauber", "⚠️ laut (2×)", …], häufigste zuerst
-  function reviewHints(text) {
-    return hintCounts(text).map(e => { const k = (e.pos ? '👍 ' : '⚠️ ') + hintText(e); return e.n > 1 ? `${k} (${e.n}×)` : k; });
+  // R7-112: gespeichert wird { key, positive, negated?, n }, nie ein Anzeigetext. Erkannt wird über key und positive.
+  const reviewHintData = text => hintCounts(text).map(e => ({ key: e.id, positive: e.pos, ...(e.negated ? { negated: true } : {}), n: e.n }));
+  // Früher gespeicherte Texte („⚠️ laut (2×)“, deutsch oder englisch) beim Lesen zurückübersetzen; Unbekanntes bleibt als Text
+  function readHint(x) {
+    if (typeof x !== 'string') return x || {};
+    const [, mark, label, n] = x.match(/^(👍|⚠️?)?\s*(.*?)(?:\s+\((\d+)×\))?$/u) || [];
+    const base = { positive: !mark?.startsWith('⚠'), n: +n || 1 };
+    for (const dict of Object.values(I18n.DICT)) {
+      const plain = HINTS.find(([id]) => dict['hints.l.' + id] === label);
+      if (plain) return { ...base, key: plain[0] };
+      const neg = HINTS.find(([id]) => (dict['hints.neg.' + id] ?? dict['hints.not']?.replace('{label}', dict['hints.l.' + id])) === label);
+      if (neg) return { ...base, key: neg[0], negated: true };
+    }
+    return { ...base, text: label ?? x };
   }
+  // → "👍 sauber", "⚠️ laut (2×)" in der Sprache der Oberfläche
+  function hintLabel(x) {
+    const e = readHint(x);
+    const k = `${e.positive ? '👍' : '⚠️'} ${e.key ? hintText({ id: e.key, negated: e.negated }) : e.text || ''}`;
+    return e.n > 1 ? `${k} (${e.n}×)` : k;
+  }
+  // → ["👍 sauber", "⚠️ laut (2×)", …], häufigste zuerst
+  const reviewHints = text => reviewHintData(text).map(hintLabel);
 
-  const warnings = hints => (hints || []).filter(x => String(x).startsWith('⚠️'));
+  const warnings = hints => (hints || []).filter(x => !readHint(x).positive).map(hintLabel);
+  // Erste Warnung zu einer der Kennungen (angezeigt in der Sprache der Oberfläche), sonst undefined
+  const findWarning = (hints, keys) => warnings((hints || []).filter(x => keys.includes(readHint(x).key)))[0];
 
   // ---------- R7 E: Auswertungen über einzelne Bewertungen (reviewTexts: je Bewertung ein Text) ----------
   // R8: je Text nur einmal rechnen (criticalShare, hostReplies fragen denselben Text mehrfach)
@@ -477,5 +498,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, warnings, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -32,7 +32,7 @@ Stand Branch `feat/r7-alles` (2026-11-13). Alles andere aus [IDEEN-runde7.md](ID
 21. **Stadtseiten immer hell**, weil ohne Skript. In Ordnung?
 22. **og.png / Markenfarbe**: Vorschaubild weicht von der Seite ab, `#ff385c` ist Airbnbs Markenfarbe. Neu erzeugen?
 23. **Herkunft von Icons, og.png, favicon** im Repo nicht belegt (für THIRD_PARTY.md).
-24. **Zeitgewichtete Bewertung** (`effectiveRating`) ist nie aktiv: Datum je Bewertung live lesen oder streichen?
+24. ~~**Zeitgewichtete Bewertung** (`effectiveRating`)~~ entschieden: gestrichen (R7-31), weil kein Datum je Bewertung gelesen wird.
 25. **Leitungswasser-Tabelle je Land**: Gesundheitsaussage, Quelle und Haftung?
 26. **Andere Plattformen und Browser**: Booking-Preisvergleich, Bookmarklet, Userscript, Orion/Safari, Firefox.
 27. **Monetarisierung und Projekt** (R7-747 bis R7-754): Spenden, Partnerlinks usw. Berührt das Versprechen „kostenlos, ohne Werbung“.

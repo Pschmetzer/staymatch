@@ -20,6 +20,39 @@ details.keys{margin:6px 0 0}details.keys summary{cursor:pointer;color:var(--text
 .todo b{color:var(--warn)}
 footer{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;font-size:14px;color:var(--muted)}
 footer p{margin:0 0 10px}footer ul.nav{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:0}footer ul.nav li{margin:0}
+/* Stadtseiten (scripts/build-city-pages.mjs): Balken, Tabellen, Knöpfe, Sprungmenü */
+.stadt .bars{display:block;max-width:100%;height:auto;margin:10px 0}
+.stadt .bars .sl,.stadt .bars .sv{fill:var(--text);font:13px Inter,system-ui,sans-serif}
+.stadt .bars .sb{fill:var(--accent)}
+.stadt .tw{overflow-x:auto;margin:10px 0}
+.stadt .tw table{border-collapse:collapse;font-size:14px}
+.stadt .tw caption{text-align:left;color:var(--muted);padding-bottom:4px}
+.stadt .tw th,.stadt .tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--text)}
+.stadt .tw td{text-align:right}
+.stadt .pts{color:var(--muted);font-size:14px;margin-left:6px}
+.stadt ol{padding-left:22px}
+.stadt .bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}
+.stadt .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.stadt .cta{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}
+.stadt .cta.alt{background:none;color:var(--text);border:1px solid var(--muted)}
+.stadt .simple{border:1px solid var(--muted);border-radius:12px;padding:4px 16px;margin:20px 0}
+.stadt .jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:16px 0}
+.stadt .jump li{margin:0}
+.stadt .sticky{display:none}
+@media(max-width:700px){.stadt main{padding-bottom:96px}.stadt .sticky{display:block;position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);text-align:center;z-index:5}.stadt .sticky .cta{display:block}}
+/* Städteübersicht */
+.staedte .pts{color:var(--muted);font-size:14px;margin-left:6px}
+.staedte #filter{border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:18px 0}
+.staedte #filter legend{padding:0 6px;color:var(--muted);font-size:14px}
+.staedte #filter label{display:inline-block;margin:4px 14px 4px 0;color:var(--text);cursor:pointer}
+.staedte .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
+.staedte .card{border:1px solid var(--line);border-radius:14px;padding:4px 16px 8px;background:var(--bg2)}
+.staedte .card h2{margin:10px 0 0}
+.staedte .card .meta{font-size:13px;margin:2px 0 6px}
+.staedte .picks{list-style:none;padding:0;margin:0}
+.staedte .picks li{margin:3px 0;font-size:14px}
+.staedte .cards[data-f="party"] li:not([data-type="party"]),.staedte .cards[data-f="family"] li:not([data-type="family"]),.staedte .cards[data-f="chill"] li:not([data-type="chill"]),.staedte .cards[data-f="sights"] li:not([data-type="sights"]),.staedte .cards[data-f="foodie"] li:not([data-type="foodie"]){display:none}
+.staedte main{max-width:1000px}
 @media print{
   :root,:root[data-theme="dark"]{color-scheme:light;--bg:#fff;--bg2:#fff;--text:#000;--muted:#222;--line:#999}
   main{max-width:none;padding:0}
