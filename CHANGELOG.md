@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Behoben (R7-219)
+- Viertel-Finder, Vergleich: Fällt beim Anhaken das älteste Viertel heraus, wird das jetzt angesagt und über der Tabelle angezeigt.
+
 ### Plugin-Parser (R6-92 bis R6-101)
 - Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.
 - Karten-Selektoren mit Ersatz; die Fehlerdiagnose nennt, welche Felder gelesen wurden; die Unterkunftsseite nennt nicht lesbare Abschnitte.

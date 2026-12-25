@@ -114,6 +114,9 @@ test('R6-271: vier Viertel nebeneinander, das fünfte verdrängt das älteste', 
   pick(4);
   assert.deepEqual([...w.document.querySelectorAll('.cmp-table thead th')].map(x => x.textContent), names.slice(1, 5));
   assert.equal(w.document.querySelector('#area-0 input[data-k]').checked, false);
+  // R7-219: die Meldung überlebt die neue Vergleichs-Meldung und steht auch sichtbar über der Tabelle
+  assert.ok($(w, 'cmpMsg').textContent.includes(`${names[0]} aus dem Vergleich genommen.`), $(w, 'cmpMsg').textContent);
+  assert.equal(w.document.querySelector('#compare .hint').textContent, `${names[0]} aus dem Vergleich genommen.`);
   assert.equal(w.document.querySelector('.cmp-scroll').getAttribute('tabindex'), '0');
 });
 
