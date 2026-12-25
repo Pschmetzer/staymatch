@@ -72,7 +72,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 ### Panel Suchseite (content-search.js)
 
 52. [x] **R7-52** 🔴 **Popup empfiehlt abgelehnte Unterkünfte** (`extension/content-search.js:82`) `lastSearch.top` speichert `ranked.slice(0, 10)` ohne 👎- und Filterprüfung. Dieselbe Auswahl wie `currentTop` speichern. (S) Status: PR – Stand schon auf main (`lastSearch.top` nutzt `shortlist` wie das Panel); nur abgehakt. [dc-task:1900970557]
-53. **R7-53** 🟠 **Budget im Kopf passt nicht zur Rechnung** (`extension/content-search.js:122`) Kopf zeigt `trip.budget` roh, gerechnet wird mit `effectiveBudget` (auf andere Nächte umgerechnet). Den genutzten Wert und die Nächte zeigen. (S)
+53. [x] **R7-53** 🟠 **Budget im Kopf passt nicht zur Rechnung** (`extension/content-search.js:122`) Kopf zeigt `trip.budget` roh, gerechnet wird mit `effectiveBudget` (auf andere Nächte umgerechnet). Den genutzten Wert und die Nächte zeigen. (S) Status: PR – Stand schon auf main (Kopf zeigt `effectiveBudget` und die Nächte); nur abgehakt. [dc-task:2719798176]
 54. **R7-54** 🟢 **Gekürzte Titel zerbrechen Emoji** (`extension/content-search.js:144`) `.slice(0, 28)` schneidet UTF-16-Paare, es entstehen „�“. `Array.from(t).slice(0, 28)` oder CSS `text-overflow`. (S)
 55. **R7-55** 🟢 **Abdunkeln bleibt hängen** (`extension/content-search.js:176`) Wird eine Karte nicht mehr gerankt (`!l`), behält sie ihre alte `opacity`. Auch in diesem Zweig zurücksetzen. (S)
 56. **R7-56** 🟢 **Kein „Filter zurücksetzen“** (`extension/content-search.js:160`) Bei „Keine Unterkunft erfüllt alle Filter“ fehlt ein Knopf, der alle Filter löscht. (S)
