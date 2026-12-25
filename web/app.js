@@ -847,8 +847,14 @@ function renderExcluded(list, best) {
   const box = $('excluded');
   $('exclWrap').hidden = !list.length; $('exclCount').textContent = String(list.length);
   box.hidden = !list.length || !$('showExcl').checked;
-  box.innerHTML = box.hidden ? '' : `<h3>${t('Ausgeschlossen durch „Nie“')}</h3><ul class="excl">${list.slice(0, EXCL_MAX).map(a => `<li><b>${escapeHtml(a.name)}</b> · ${t('{n}/100', { n: a.group.total })}<br>${escapeHtml(a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) })).join(', '))}${best && a.group.total > best.group.total ? `<br><span class="warn">${t('Hätte eine höhere Wertung als Platz 1.')}</span>` : ''}</li>`).join('')}</ul>`
-    + (list.length > EXCL_MAX ? `<p class="muted">${t('Die {n} mit der höchsten Wertung von {all}.', { n: EXCL_MAX, all: list.length })}</p>` : '');
+  const higher = t('Hätte eine höhere Wertung als Platz 1.'), more = t('Die {n} mit der höchsten Wertung von {all}.', { n: EXCL_MAX, all: list.length });
+  const item = a => {
+    const why = a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) })).join(', ');
+    const note = best && a.group.total > best.group.total ? `<br><span class="warn">${higher}</span>` : '';
+    return `<li><b>${escapeHtml(a.name)}</b> · ${t('{n}/100', { n: a.group.total })}<br>${escapeHtml(why)}${note}</li>`;
+  };
+  const head = t('Ausgeschlossen durch „Nie“');
+  box.innerHTML = box.hidden ? '' : `<h3>${head}</h3><ul class="excl">${list.slice(0, EXCL_MAX).map(item).join('')}</ul>` + (list.length > EXCL_MAX ? `<p class="muted">${more}</p>` : '');
 }
 $('showExcl').addEventListener('change', () => compute());
 
