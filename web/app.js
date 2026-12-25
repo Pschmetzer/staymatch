@@ -1160,9 +1160,10 @@ resultsEl.addEventListener('focusin', e => { const a = e.target.closest('article
 resultsEl.addEventListener('focusout', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, false); });
 resultsEl.addEventListener('change', e => {
   const c = e.target.closest('input[data-k]'); if (!c) return;
-  if (c.checked) { cmp.push(c.dataset.k); if (cmp.length > CMP_MAX) { const old = cmp.shift(); $('cmpMsg').textContent = t('{old} aus dem Vergleich genommen.', { old: old.split('@')[0] }); resultsEl.querySelectorAll('input[data-k]').forEach(x => { if (x.dataset.k === old) x.checked = false; }); } }
+  let gone = '';
+  if (c.checked) { cmp.push(c.dataset.k); if (cmp.length > CMP_MAX) { const old = cmp.shift(); gone = t('{old} aus dem Vergleich genommen.', { old: old.split('@')[0] }); resultsEl.querySelectorAll('input[data-k]').forEach(x => { if (x.dataset.k === old) x.checked = false; }); } }
   else cmp = cmp.filter(x => x !== c.dataset.k);
-  renderCompare();
+  renderCompare(gone);
 });
 function showOnMap(i) {
   if (!lastView || !lastView.ranked[i]) return;
@@ -1223,7 +1224,7 @@ resultsEl.addEventListener('keydown', e => {
 });
 $('compare').addEventListener('keydown', e => { if (e.key === 'Escape' && $('cmpClose')) $('cmpClose').click(); });
 // Zwei bis vier Viertel nebeneinander (R6-271)
-function renderCompare() {
+function renderCompare(gone = '') { // gone: welches Viertel gerade herausgefallen ist (R7-219)
   const el = $('compare');
   if (lastView) cmp = cmp.filter(k => lastView.ranked.some(a => areaKey(a) === k));
   if (!lastView || cmp.length < 2) { renderCompare.last = null; el.innerHTML = cmp.length === 1 ? '<p class="muted">' + t('Wähle ein zweites Viertel zum Vergleichen.') + '</p>' : ''; return; }
@@ -1240,9 +1241,9 @@ function renderCompare() {
   };
   const list = areas.map(a => a.name).join(', '), names = { a: areas[0].name, b: areas[1].name };
   const msg = two ? t('Vergleich {a} gegen {b} geöffnet.', names) : t('Vergleich geöffnet: {list}.', { list });
-  if (renderCompare.last !== msg) { renderCompare.last = msg; $('cmpMsg').textContent = msg; }
+  if (renderCompare.last !== msg) { renderCompare.last = msg; $('cmpMsg').textContent = gone ? `${gone} ${msg}` : msg; }
   const title = two ? t('Vergleich: {a} gegen {b}', { a: escapeHtml(names.a), b: escapeHtml(names.b) }) : t('Vergleich: {list}', { list: escapeHtml(list) });
-  el.innerHTML = `<div class="card"><div class="cmp-scroll" role="region" tabindex="0" aria-label="${t('Vergleichstabelle, seitlich scrollbar')}"><table class="cmp-table"><caption>${title}</caption>
+  el.innerHTML = `<div class="card">${gone ? `<p class="hint">${escapeHtml(gone)}</p>` : ''}<div class="cmp-scroll" role="region" tabindex="0" aria-label="${t('Vergleichstabelle, seitlich scrollbar')}"><table class="cmp-table"><caption>${title}</caption>
     <thead><tr><td></td>${areas.map(a => `<th scope="col">${escapeHtml(a.name)}</th>`).join('')}</tr></thead>
     <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c => c.total)}
     ${head.persons.map((p, k) => row(t('Zufriedenheit {name}', { name: p.name }), c => c.persons[k], solo() ? '' : SM.personBadge(p, k))).join('')}
