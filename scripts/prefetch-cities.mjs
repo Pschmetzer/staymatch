@@ -187,9 +187,17 @@ async function main(args) {
   if (!DRY) {
     if (listChanged) { await writeAtomic(LIST, JSON.stringify(list, null, 1) + '\n'); console.log('scripts/cities.json ergänzt'); }
     await writeNotice((await readdir(OUT)).filter(f => f.endsWith('.json') && f !== 'index.json'));
+    // Stadtseiten, Übersichten, Sitemap, Datalist, Kacheln, 404-Liste und Datenschutztext gleich mit erzeugen (R6-471).
+    // Erst hier laden: der Generator liest cities.json beim Import, also nach dem Schreiben oben
+    if (failed < todo.length) {
+      try {
+        const { build } = await import('./build-city-pages.mjs');
+        console.log(`${build().files} Stadtseiten, Sitemap und Städtelisten erzeugt`);
+      } catch (e) { failed++; console.error('  Fehler Stadtseiten:', e.message); }
+    }
   }
   console.log(`\nÄnderungsbericht (${LICENSE}, ${ATTRIBUTION}):\n| Stadt | Zeilen | Viertel | KB | Quelle |\n| --- | --- | --- | --- | --- |\n${report.join('\n')}`);
-  if (!DRY && !REPROCESS) console.log('\nDanach: node scripts/build-city-pages.mjs && npm test && npm run check:data');
+  if (!DRY && !REPROCESS) console.log('\nDanach: npm test && npm run check:data');
   if (!failed && !DRY && !REPROCESS) await rm(STATE, { force: true }); // Lauf vollständig: Marker löschen
   if (failed) { console.error(`${failed} Stadt/Städte fehlgeschlagen`); process.exitCode = 1; }
 }

@@ -36,12 +36,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$(git status --porcelain web scripts)" ]; then echo "Keine Änderungen."; exit 0; fi
+          if [ -z "$(git status --porcelain web scripts PRIVACY.md)" ]; then echo "Keine Änderungen."; exit 0; fi
           br="daten/auffrischung-$(date +%Y-%m-%d)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$br"
-          git add web scripts/cities.json
+          git add web scripts/cities.json PRIVACY.md
           git commit -m "Städtedaten aufgefrischt ($(date +%Y-%m-%d))"
           git push origin "$br"
           { echo "Automatische Auffrischung der OSM-Städtedaten (ODbL, siehe web/data/NOTICE.md)."; echo; echo '```'; cat prefetch-report.txt; echo '```'; echo; echo "Vor dem Merge: CI abwarten, Änderungsbericht prüfen (Zeilenzahlen), Stichprobe in der App."; } > pr-body.md

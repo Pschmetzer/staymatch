@@ -43,3 +43,30 @@ test('R5-166: FAQPage deckt sich mit dem sichtbaren Text, WebApplication, llms.t
   assert.match(fs.readFileSync(path.join(web, 'llms.txt'), 'utf8'), /staymatch\.pro\/staedte\/barcelona\)/);
   assert.match(fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/staymatch\.pro\/staedte<\/loc><lastmod>\d{4}-\d\d-\d\d</);
 });
+
+test('neue Stadt: ein Lauf ergänzt Seite, Sitemap, Datalist, Kachel, 404-Liste und Datenschutztext (R6-471)', (t) => {
+  const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sm-city-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, 'web'), path.join(tmp, 'web'), { recursive: true, filter: src => !src.startsWith(path.join(root, 'web', 'data') + path.sep) });
+  fs.mkdirSync(path.join(tmp, 'scripts'));
+  fs.copyFileSync(gen, path.join(tmp, 'scripts', 'build-city-pages.mjs'));
+  fs.copyFileSync(path.join(root, 'PRIVACY.md'), path.join(tmp, 'PRIVACY.md'));
+  const d = JSON.parse(fs.readFileSync(path.join(root, 'web', 'data', 'salzburg.json'), 'utf8'));
+  fs.writeFileSync(path.join(tmp, 'web', 'data', 'salzburg.json'), JSON.stringify(d));
+  fs.writeFileSync(path.join(tmp, 'web', 'data', 'genf.json'), JSON.stringify({ ...d, city: 'Genf' }));
+  const list = { genf: { name: { de: 'Genf', en: 'Geneva' }, country: 'CH', aliases: ['genf'] }, salzburg: { name: { de: 'Salzburg', en: 'Salzburg' }, country: 'AT', aliases: ['salzburg'] } };
+  fs.writeFileSync(path.join(tmp, 'scripts', 'cities.json'), JSON.stringify(list));
+  const script = path.join(tmp, 'scripts', 'build-city-pages.mjs');
+  execFileSync(process.execPath, [script], { stdio: 'pipe' });
+  execFileSync(process.execPath, [script, '--check'], { stdio: 'pipe' });
+  const read = f => fs.readFileSync(path.join(tmp, f), 'utf8');
+  assert.ok(fs.existsSync(path.join(tmp, 'web', 'staedte', 'genf.html')) && fs.existsSync(path.join(tmp, 'web', 'en', 'cities', 'geneva.html')));
+  assert.match(read('web/sitemap.xml'), /en\/cities\/geneva</);
+  assert.match(read('web/index.html'), /<datalist id="cities"><option value="Genf"><option value="Salzburg"><\/datalist>/);
+  assert.match(read('web/index.html'), /<a class="city" href="\/staedte\/genf"><span>Genf<\/span><\/a>/);
+  assert.match(read('web/en.html'), /<a class="city" href="\/en\/cities\/geneva"><span>Geneva<\/span><\/a>/);
+  assert.match(read('web/page404.js'), /genf: \['geneva', 'Geneva'\]/);
+  assert.match(read('web/datenschutz.html'), /Für 2 Städte \(Genf, Salzburg\) sind/);
+  assert.match(read('web/en/privacy.html'), /<li>2 cities are preloaded/);
+  assert.match(read('PRIVACY.md'), /derzeit 2\)/);
+});
