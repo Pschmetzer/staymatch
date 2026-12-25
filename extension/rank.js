@@ -497,6 +497,7 @@
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),
     };
     const weights = weightsFor(people, ctx.wishes);
+    if (parts.taste != null) weights.taste *= Math.min(1, ctx.taste.likedCount / 5); // R6-121: ein 👍 ist noch kein Geschmack
     // R7 E: Stabilitätsprüfung rechnet mit leicht geänderten Gewichten
     // und mit den Reglern aus dem Panel (ctx.weightTweak, je Teil 0,25 bis 3)
     for (const [k, f] of Object.entries(cleanTweak(ctx.weightTweak))) if (weights[k] != null) weights[k] *= f;

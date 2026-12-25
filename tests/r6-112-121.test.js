@@ -89,3 +89,10 @@ test('R6-120: Geschmack kennt Art und Luxus', () => {
   const rooms = R.buildTaste([V(1, { kind: 'Privatzimmer' })]);
   assert.ok(R.tasteScore(L({ kind: 'Privatzimmer' }), rooms) > R.tasteScore(L({ kind: 'Wohnung' }), rooms));
 });
+
+test('R6-121: Gewicht des Geschmacks wächst bis 5 Likes', () => {
+  const share = n => R.scoreListing(L({ rating: 4.8, reviewCount: 50 }), { people: 2, taste: R.buildTaste(Array.from({ length: n }, () => V(1, {}))) })
+    .breakdown.find(b => b.key === 'taste').points;
+  assert.ok(share(1) < share(3) && share(3) < share(5));
+  assert.equal(share(5), share(10));
+});
