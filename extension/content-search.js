@@ -271,7 +271,7 @@
   }
   function photo(l) {
     const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
-    if (!l.image || settings.blind) return [tile];
+    if (!l.image || settings.blind || settings.panelPhotos === false) return [tile];
     // R6-27: Klick auf das Foto öffnet die große Ansicht; ohne weitere Fotos und mit kaputtem Bild gibt es nichts zu öffnen
     const open = h('button', { type: 'button', class: 'shot', 'data-shot': l.id, 'aria-label': t('photo.open', { title: l.title || l.kind || '' }), onclick: () => openPhotos(l) });
     const img = image(l.image, 720, { alt: '', loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
@@ -280,7 +280,7 @@
 
   // R6-30: Mini-Foto im Tabellenkopf; dekorativ (der Link nennt die Unterkunft), bei Blindverkostung weg
   const thumb = l => settings.blind ? null : h('span', { class: 'thumb', 'aria-hidden': 'true' },
-    h('span', { class: 'fallback' }, typeEmoji(l.kind)), l.image ? image(l.image, 240, { alt: '', loading: 'lazy', decoding: 'async' }) : null);
+    h('span', { class: 'fallback' }, typeEmoji(l.kind)), l.image && settings.panelPhotos !== false ? image(l.image, 240, { alt: '', loading: 'lazy', decoding: 'async' }) : null);
 
   function renderSearch() {
     const { ctx, trip, count, pages, quality: q } = lastView;
