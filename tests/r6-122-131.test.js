@@ -25,3 +25,10 @@ test('R6-123: eine Preiszeile für Panel und Liste', () => {
   assert.ok(over.warn.includes(over.priceLine.text));
   assert.equal(R.scoreListing({ id: '2' }, {}).priceLine, null);
 });
+
+test('R6-125: „im Budget“ reicht bis etwa 2 % drüber', () => {
+  const inBudget = price => R.filterListings(R.rankListings([{ id: '1', totalPrice: price, isTotal: true, currency: '€' }], { budget: 1000 }), { inBudget: true }).length;
+  assert.equal(inBudget(1019), 1);
+  assert.equal(inBudget(1030), 0);
+  assert.equal(R.PRICE_OK, 0.75);
+});

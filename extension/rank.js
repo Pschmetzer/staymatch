@@ -134,6 +134,8 @@
     return (l.scamSignals || []).map(s => t('rank.scam', { s }));
   }
 
+  // R6-125: ab diesem Preis-Wert gilt „im Budget“ (Filter, Zähler, keine Warnung): das ist bis etwa 2 % über dem Budget
+  const PRICE_OK = 0.75;
   function priceScore(total, budget, lux) {
     if (total == null || !budget) return null;
     const r = total / budget;
@@ -497,7 +499,7 @@
       const unsure = l.multiUnit ? t('rank.price.unsure') : '';
       const nightLabel = total != null ? t('rank.price.nightTotal', { p: M(l.totalPrice), approx: estimate != null ? '≈ ' : '', t: M(Math.round(total)) }) : t('rank.price.night', { p: M(l.totalPrice) });
       if (parts.price != null) {
-        const ok = parts.price >= 0.75;
+        const ok = parts.price >= PRICE_OK;
         const label = l.isTotal ? t('rank.price.total', { p: M(l.totalPrice) }) : nightLabel;
         priceText(ok ? why : warn, `${label}${pp ? t('rank.price.pp', { pp }) : ''}${ok ? '' : t('rank.price.over')}${unsure}`);
         (ok ? short.why : short.warn).push(`${M(Math.round(total ?? l.totalPrice))}${total == null ? t('rank.price.nightShort') : ''}`);
@@ -628,7 +630,7 @@
       if (min && !(l.rating >= min)) return false;
       // ohne bekanntes Budget kann der Filter nichts aussortieren
       // R8: unbekannter Preis fliegt nicht still raus (wie bei Betten: unbekannt zählt als ok)
-      if (f.inBudget && l.rank?.budgetKnown && l.rank.parts.price != null && l.rank.parts.price < 0.75) return false;
+      if (f.inBudget && l.rank?.budgetKnown && l.rank.parts.price != null && l.rank.parts.price < PRICE_OK) return false;
       if (f.enoughBeds && l.rank?.parts.beds != null && l.rank.parts.beds < 1) return false; // unbekannt zählt als ok
       if (f.lux && l.rank?.luxury?.state !== true) return false;
       if (f.favorite && !isTrusted(l)) return false;
@@ -712,7 +714,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
+    rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
