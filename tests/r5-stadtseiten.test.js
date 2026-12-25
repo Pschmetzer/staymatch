@@ -61,3 +61,13 @@ test('R6-370: Stadtseiten mit Stadtbild zeigen es mit Alt-Text, andere ohne kapu
   assert.match(read('en/cities/rome.html'), /<img class="hero" src="\/media\/staedte\/rom\.webp"[^>]+alt="Illustrative view of Rome"/);
   assert.doesNotMatch(read('staedte/zurich.html'), /<img/);
 });
+
+test('R6-371: deutsche Seiten nennen den Datenstand ausgeschrieben mit <time datetime>', () => {
+  const fs = require('node:fs'), path = require('node:path'), web = path.join(__dirname, '..', 'web');
+  for (const f of ['staedte/berlin.html', 'staedte.html']) {
+    const html = fs.readFileSync(path.join(web, f), 'utf8');
+    assert.match(html, /Stand(?: der Daten:)? <time datetime="\d{4}-\d{2}-\d{2}">\d{1,2}\. [A-ZÄa-zä]+ \d{4}<\/time>/, f);
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, ' ');
+    assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{4}/, f);
+  }
+});

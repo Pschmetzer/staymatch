@@ -49,7 +49,10 @@ const MAX_CENTER_M = 6000; // Filter „Entfernung zum Zentrum“ der App, hier 
 const MIN_DIST = Math.max(C.RADIUS.diverse, RADIUS * 1.5); // wie die App: keine zwei Empfehlungen als direkte Nachbarn
 const fmtKm = m => (m / 1000).toFixed(1).replace('.', ',');
 const fmtDate = ms => new Date(ms).toISOString().slice(0, 10);
-const fmtDateDe = ms => fmtDate(ms).split('-').reverse().join('.');
+// Deutsches Datum ausgeschrieben (R6-371), in HTML mit maschinenlesbarem <time datetime>
+const DATE_DE = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const fmtDateDe = ms => DATE_DE.format(ms);
+const timeDe = ms => `<time datetime="${fmtDate(ms)}">${fmtDateDe(ms)}</time>`;
 // Airbnb-Suche für ein Viertel: gleicher Deep-Link wie die App (Kartenausschnitt um das Viertel, Radius wie die Wertung)
 const airbnb = (a, city) => SM.airbnbUrl({ lat: a.lat, lon: a.lon, name: a.name, city, radius: RADIUS });
 
@@ -268,7 +271,7 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
 </head><body><main>
 <nav class="crumbs" aria-label="Brotkrümel"><a href="/">StayMatch</a> › <a href="/staedte">Städte</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Wo übernachten in ${esc(name)}? Beste Viertel</h1>${answerHtml(name, r, 'de')}${heroHtml(key, name, 'de')}
-<p class="stand">Stand der Daten: ${dateDe}. Bewertet werden Bars, Restaurants, Sehenswürdigkeiten, Bahnhöfe, Parks und mehr im Umkreis von ${r.radius} m um jedes Viertel (${r.areas} Viertel in den Daten, ${r.eligible} davon mit genug Orten und höchstens ${MAX_CENTER_M / 1000} km vom Zentrum; ${r.pois} Orte).</p>
+<p class="stand">Stand der Daten: ${timeDe(d.t)}. Bewertet werden Bars, Restaurants, Sehenswürdigkeiten, Bahnhöfe, Parks und mehr im Umkreis von ${r.radius} m um jedes Viertel (${r.areas} Viertel in den Daten, ${r.eligible} davon mit genug Orten und höchstens ${MAX_CENTER_M / 1000} km vom Zentrum; ${r.pois} Orte).</p>
 <p class="stand">Punkte von 0 bis 100: 100 hieße, dass ein Viertel in allen für diesen Reisetyp wichtigen Kategorien die dichteste Auswahl der Stadt hat. <a href="#gerechnet">So wurde gerechnet</a></p>
 <section id="steckbrief"><h2>${esc(name)} im Überblick</h2>
 <p>${steckbrief(name, r, 'de')}</p></section>
@@ -280,7 +283,7 @@ ${faqHtml(faq, 'de')}
 <p class="ctas"><a class="cta" href="${esc(appUrl)}">Eigene Gruppe in ${esc(name)} vergleichen</a><a class="cta alt" href="/#plugin">Unterkünfte dort bewerten: Plugin holen</a></p>
 <section id="gerechnet"><h2>So wurde gerechnet</h2>
 <ol>
-<li>Daten: OpenStreetMap, abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}; ${nf(r.pois, 'de')} Orte nach dem Entfernen von Dubletten.</li>
+<li>Daten: OpenStreetMap, abgerufen am ${timeDe(d.t)}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}; ${nf(r.pois, 'de')} Orte nach dem Entfernen von Dubletten.</li>
 <li>Viertel: Einträge, die in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft stehen (${r.areas} in dieser Stadt).</li>
 <li>Zählen: Für jedes Viertel zählen die Orte je Kategorie im Umkreis von ${r.radius} m. Fast Food zählt nur zu einem Drittel wie ein Restaurant.</li>
 <li>Gewichten: Jeder Reisetyp gewichtet die Kategorien anders (Tabelle). Das Ergebnis wird auf 0 bis 100 umgerechnet, bezogen auf die dichteste Auswahl der Stadt.</li>
@@ -289,7 +292,7 @@ ${faqHtml(faq, 'de')}
 ${weightsTable('de')}
 <p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>.</p></section>
 <section id="daten"><h2>Datenquelle und Grenzen</h2>
-<p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p></section>
+<p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${timeDe(d.t)}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p></section>
 ${nbHtml(key, ctx, 'de')}
 <nav id="staedte" aria-label="Weitere Städte"><h2>Weitere Städte</h2>
 <p><a href="/staedte">Alle Städte im Überblick</a></p>
@@ -428,7 +431,7 @@ export function renderOverview(lang, items) {
     const href = de ? `/staedte/${c.slug}` : `/en/cities/${c.enSlug}`, name = de ? c.name : c.enName;
     const sc = types.map(([k]) => r.top[k][0] ? ` data-s${k}="${r.top[k][0].s}"` : '').join('');
     const lis = types.filter(([k]) => r.top[k][0]).map(([k, label]) => `<li data-type="${k}">${esc(label)}: <b>${esc(r.top[k][0].a.name)}</b> <span class="pts">${r.top[k][0].s}</span></li>`).join('');
-    return `<article class="card"${sc}><h2><a href="${href}">${esc(name)}</a></h2><p class="meta">${de ? `${r.eligible} Viertel verglichen, Stand ${fmtDateDe(Date.parse(c.date))}` : `${r.eligible} neighborhoods compared, as of ${c.date}`}</p><ul class="picks">${lis}</ul></article>`;
+    return `<article class="card"${sc}><h2><a href="${href}">${esc(name)}</a></h2><p class="meta">${de ? `${r.eligible} Viertel verglichen, Stand ${timeDe(Date.parse(c.date))}` : `${r.eligible} neighborhoods compared, as of ${c.date}`}</p><ul class="picks">${lis}</ul></article>`;
   }).join('\n');
   const radios = [['all', de ? 'Alle' : 'All'], ...types.map(([k, l]) => [k, l])].map(([k, l], i) => `<label><input type="radio" name="t" value="${k}"${i === 0 ? ' checked' : ''}> ${esc(l)}</label>`).join(' ');
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
