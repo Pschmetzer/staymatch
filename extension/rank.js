@@ -373,7 +373,8 @@
   const AM_IN_TITLE = { sauna: /sauna/i, whirlpool: /whirlpool|jacuzzi/i, seaview: /meerblick|sea view|ocean view/i, concierge: /concierge/i };
   function luxuryCalc(l, ctx) {
     const txt = `${l.kind || ''} ${l.title || ''}`;
-    if (PRIVATE_ROOM.test(txt) || SHARED_ROOM.test(txt)) return { state: false, words: [], level: 0 };
+    const room = String(l.kind || l.title || ''); // R6-118: freier Titel nur ohne Art („Hostel-Feeling“ macht keine Wohnung zum Schlafsaal)
+    if (PRIVATE_ROOM.test(room) || SHARED_ROOM.test(room)) return { state: false, words: [], level: 0 };
     const soft = hits(LUX_SOFT, txt), strong = hits(LUX_STRONG, txt), weak = hits(LUX_WEAK, txt).filter(w => !strong.some(x => x.toLowerCase().includes(w.toLowerCase()))); // „private pool“ nicht noch als „pool“ zählen
     const badge = (l.badges || []).some(b => /luxe|luxury|luxus/i.test(b));
     // R6-7: „Plus“ zählt wie ein starkes Wort, „Seltener Fund“ sagt nur etwas über die Nachfrage (wie ein Werbewort)

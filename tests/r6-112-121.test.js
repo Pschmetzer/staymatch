@@ -96,3 +96,11 @@ test('R6-121: Gewicht des Geschmacks wächst bis 5 Likes', () => {
   assert.ok(share(1) < share(3) && share(3) < share(5));
   assert.equal(share(5), share(10));
 });
+
+test('R6-118: freier Titel zählt für die Zimmerart nur ohne Art', () => {
+  const l = { kind: 'Wohnung', title: 'Penthouse mit Hostel-Feeling' };
+  assert.equal(R.luxuryInfo(l).state, true);
+  assert.equal(R.WISHES.whole.check(l), true);
+  assert.equal(R.luxuryInfo({ title: 'Hostel Penthouse' }).state, false);
+  assert.equal(R.luxuryInfo({ kind: 'Privatzimmer', title: 'Penthouse' }).state, false);
+});
