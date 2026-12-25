@@ -343,7 +343,7 @@
       clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
       roomPanel(await save(item.id, { booked: b, note: note.value }), area, ctx);
     };
-    const advInput = booked && ctx.people > 1 && total ? h('input', { type: 'text', id: 'sm-adv', 'data-key': 'advnights', maxlength: '300', placeholder: t('room.advance.placeholder'), style: 'display:block;width:100%;box-sizing:border-box;font:inherit' }) : null;
+    const advInput = booked && ctx.people > 1 && total ? h('input', { type: 'text', id: 'sm-adv', 'data-key': 'advnights', maxlength: '300', placeholder: t('room.advance.placeholder'), style: 'display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:inherit' }) : null;
     if (advInput) { advInput.value = advanceNights.get(item.id) || ''; advInput.oninput = () => advanceNights.set(item.id, advInput.value); }
     const copyAdvance = async e => {
       const btn = e.target, typed = advInput.value.trim(), stays = typed ? X.parseStays(typed) : null;

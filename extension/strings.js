@@ -1570,7 +1570,7 @@
     'popup.diff.lux.yes': 'with luxury',
     'popup.diff.lux.no': 'without luxury',
     'popup.diff.talk': 'Something to talk about:',
-    'popup.diff.line': 'You lean to {a}, your partner to {b}.',
+    'popup.diff.line': 'You: {a}. Partner: {b}.',
     'popup.diff.same': 'No big differences.',
     'popup.diff.noOwn': 'Mark some places with 👍 yourself to compare.',
     'popup.profile.from': ' (from {n} 👍): ',

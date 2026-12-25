@@ -835,7 +835,7 @@
       return h('div', { class: 'item' }, h('b', {}, i.title || t('search.place')),
         h('div', {}, `${b.checkin}${b.checkout ? t('room.booked.to') + b.checkout : ''}${b.total ? ` · ${R.money(b.total, b.currency)}` : ''}`),
         h('div', { class: 'muted' }, cancel),
-        h('a', { href: roomUrl(i.id), target: '_blank', rel: 'noopener' }, t('search.booked.open')));
+        h('a', { href: roomUrl(i.id), target: '_blank', rel: 'noopener', style: 'color:inherit;text-decoration:underline' }, t('search.booked.open')));
     });
     panel('sm-search', t('search.booked.title'), [
       h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')),
