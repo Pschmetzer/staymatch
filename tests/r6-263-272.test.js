@@ -16,15 +16,8 @@ function fakeLeaflet(w) {
   });
   w.L = chain('L');
 }
-// Vorab-Daten um fehlende Spalten ergänzen (die Dateien kennen wheelchair/dog noch nicht)
-const columns = async (u, opt, local) => {
-  if (!/data\/.+\.json/.test(u) || /index\.json/.test(u)) return undefined;
-  const d = await (await local(u.split('?')[0])).json();
-  for (const f of ['wheelchair', 'dog']) if (!d.fields.includes(f)) { d.fields.push(f); d.rows.forEach(x => x.push('')); }
-  return { ok: true, status: 200, json: async () => d };
-};
 const boot = ({ fetch: own, extra = [], ...opt } = {}) => {
-  const w = bootApp({ ...opt, beforeScripts: fakeLeaflet, fetch: async (u, o, local) => (own && await own(u, o)) || columns(u, o, local) });
+  const w = bootApp({ ...opt, beforeScripts: fakeLeaflet, fetch: own });
   for (const f of extra) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
   return w;
 };
