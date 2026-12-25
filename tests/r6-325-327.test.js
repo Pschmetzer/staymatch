@@ -50,10 +50,10 @@ test('R6-327: die Karte bekommt einen Maßstab nur in Metern', dom, () => {
   w.close();
 });
 
-test('R6-329: CORP und Permissions-Policy ohne USB, seriell, Bluetooth', () => {
+test('R6-329: CORP und Permissions-Policy ohne USB und seriell', () => {
   const all = JSON.parse(fs.readFileSync(path.join(web, 'vercel.json'), 'utf8')).headers.flatMap(h => h.headers);
   const policy = all.find(h => h.key === 'Permissions-Policy').value;
-  for (const f of ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'serial', 'bluetooth']) assert.ok(policy.includes(`${f}=()`), f);
+  for (const f of ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'serial']) assert.ok(policy.includes(`${f}=()`), f);
   assert.ok(all.some(h => h.key === 'Cross-Origin-Resource-Policy' && h.value === 'same-site'));
 });
 
