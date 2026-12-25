@@ -32,10 +32,19 @@ const solo = () => people.length === 1;
 const WISH_KEYS = ['whole', 'luxury', 'private', 'trusted', 'reviews', 'quiet', 'clean', 'wifi'];
 const cleanWishes = w => Array.isArray(w) ? WISH_KEYS.filter(k => w.includes(k)) : [];
 let wishes = cleanWishes(store.get('sm_wishes', ['whole']));
+// R6-182: Haken „Luxus“ wählt die Sortierung „Gehobene Lage“ vor, ohne eine eigene Wahl zu überschreiben
+let sortMode = 'fair', luxSorted = false;
+function syncLuxSort() {
+  const lux = wishes.includes('luxury');
+  if (lux === luxSorted) return;
+  luxSorted = lux;
+  if (lux ? sortMode === 'fair' : sortMode === 'upscale') sortMode = lux ? 'upscale' : 'fair';
+}
 function renderWishes() {
+  syncLuxSort();
   document.querySelectorAll('#wishes input[type=checkbox]').forEach(cb => {
     cb.checked = wishes.includes(cb.value);
-    cb.onchange = () => { wishes = WISH_KEYS.filter(k => document.querySelector(`#wishes input[value="${k}"]`)?.checked); store.set('sm_wishes', wishes); if (lastView) compute(); }; // R6-179: Wunsch wirkt sofort sichtbar (computeRest speichert auch die Reise)
+    cb.onchange = () => { wishes = WISH_KEYS.filter(k => document.querySelector(`#wishes input[value="${k}"]`)?.checked); store.set('sm_wishes', wishes); syncLuxSort(); if (lastView) compute(); }; // R6-179: Wunsch wirkt sofort sichtbar (computeRest speichert auch die Reise)
   });
 }
 let fairness = SM.cleanFairness(store.get('sm_fair', 0.6)); // Gewicht der unzufriedensten Person (Rest: Schnitt)
@@ -43,7 +52,7 @@ const openTune = new WeakSet(); // welche Personen haben das Regler-Feld offen
 const openWhy = new WeakSet(); // welche Personen haben das Gewichte-Fenster offen
 // Kurzbeschreibung je Typ unter dem Auswahlfeld (passend zu SM.PRESETS in core.js)
 const TYPE_D = { party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), photos: t('Aussichtspunkte und Kunstwerke im Freien (Murals, Skulpturen).'), luxury: t('Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
-let sortMode = 'fair', shown = 8;
+let shown = 8;
 
 // ---- Rückgängig für Gruppenänderungen (Entfernen, Beispiel, Text, Vorlage) ----
 let undoSnap = null, undoTimer = null, undoSticky = false;
@@ -758,7 +767,7 @@ function renderHead() {
   $('resSummary').textContent = t('Für {who}{kids}, {nights}{price}. OpenStreetMap-Daten, {stamp}.', { who: g === 1 ? t('1 Person') : t('{n} Personen', { n: g }), kids: kids + babys ? ' + ' + (kids + babys > 1 ? t('{n} Kinder', { n: kids + babys }) : t('1 Kind')) : '',
     nights: nightsTxt(b.n || '?'), price: b.perNight ? ', ' + t('{n} € pro Nacht', { n: Math.round(b.perNight) }) : '', stamp })
     + (wishes.includes('luxury') ? ' ' + t('✨ Luxus: Hier zählt nur die Lage (Schätzung). Ob die Unterkunft selbst gehoben ist, prüft erst das Plugin.') : '');
-  const opts = [['fair', solo() ? t('Beste Wertung (Standard)') : t('Fairste Wahl (Standard)')], ...(solo() ? [] : [['avg', t('Höchster Schnitt')], ...people.map((p, i) => [`p:${i}`, t('Beste für {name}', { name: p.name })])]), ['transit', t('Nächste Bahn')], ['center', t('Nah am Zentrum')], ['cheap', t('Günstigere Lage (Schätzung)')], ['quiet', t('Ruhigste Lage (Schätzung)')]];
+  const opts = [['fair', solo() ? t('Beste Wertung (Standard)') : t('Fairste Wahl (Standard)')], ...(solo() ? [] : [['avg', t('Höchster Schnitt')], ...people.map((p, i) => [`p:${i}`, t('Beste für {name}', { name: p.name })])]), ['transit', t('Nächste Bahn')], ['center', t('Nah am Zentrum')], ['cheap', t('Günstigere Lage (Schätzung)')], ['upscale', t('Gehobene Lage (Schätzung)')], ['quiet', t('Ruhigste Lage (Schätzung)')]];
   const sel = $('sort');
   if (sel.dataset.sig !== JSON.stringify(opts)) { sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join(''); sel.dataset.sig = JSON.stringify(opts); }
   sel.value = sortMode;

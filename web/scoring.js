@@ -353,7 +353,7 @@
     return out;
   }
 
-  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap
+  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap, upscale, quiet
   function sortAreas(areas, mode = 'fair') {
     const byTotal = (a, b) => b.group.total - a.group.total;
     const num = (v, none = Infinity) => v == null ? none : v;
@@ -363,6 +363,7 @@
       transit: (a, b) => num(a.nearest.transit) - num(b.nearest.transit) || byTotal(a, b),
       center: (a, b) => a.centerDist - b.centerDist || byTotal(a, b),
       cheap: (a, b) => a.tier - b.tier || byTotal(a, b),
+      upscale: (a, b) => b.tier - a.tier || byTotal(a, b),
       quiet: (a, b) => quietScore(b) - quietScore(a) || byTotal(a, b),
     }[mode];
     if (cmp) return [...areas].sort(cmp);

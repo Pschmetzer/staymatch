@@ -46,3 +46,28 @@ test('R6-181: Luxus-Orte zählen als Kategorie, in der Wertung und in der Preisl
   SM.annotateCentre(areas, centre);
   assert.ok(areas[1].tier > areas[0].tier, `${areas[1].tier} > ${areas[0].tier}`);
 });
+
+test('R6-182: Sortierung „Gehobene Lage“ (tier absteigend), bei Luxus vorgewählt, eigene Wahl bleibt', dom, async () => {
+  const w = bootApp({ storage: { sm_wishes: ['luxury'] } });
+  const SM = w.StayMatch, sel = () => w.document.getElementById('sort');
+  const area = (name, tier, total) => ({ name, tier, group: { total } });
+  assert.equal(SM.sortAreas([area('a', 1, 90), area('b', 3, 50), area('c', 3, 70)], 'upscale').map(a => a.name).join(), 'c,b,a');
+  await search(w, 'Wien');
+  assert.equal(sel().value, 'upscale');
+  assert.equal(sel().selectedOptions[0].textContent, 'Gehobene Lage (Schätzung)');
+  wish(w, false);
+  await until(() => sel().value === 'fair');
+  wish(w, true);
+  await until(() => sel().value === 'upscale');
+  sel().value = 'center'; sel().dispatchEvent(new w.Event('change'));
+  wish(w, false);
+  await until(() => !/Luxus/.test(w.document.getElementById('resSummary').textContent));
+  assert.equal(sel().value, 'center');
+  assert.deepEqual(w.errors, []);
+});
+
+test('R6-182: ohne Luxus bleibt die Standard-Sortierung', dom, async () => {
+  const w = bootApp();
+  await search(w, 'Wien');
+  assert.equal(w.document.getElementById('sort').value, 'fair');
+});

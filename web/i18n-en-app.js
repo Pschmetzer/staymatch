@@ -154,6 +154,7 @@
     '1 Person': '1 person',
     '{n} Personen': '{n} people',
     '✨ Luxus: Hier zählt nur die Lage (Schätzung). Ob die Unterkunft selbst gehoben ist, prüft erst das Plugin.': '✨ Luxury: only the location counts here (an estimate). Whether the place itself is upscale is checked by the extension.',
+    'Gehobene Lage (Schätzung)': 'Upscale area (estimate)',
     'Luxusorte': 'Luxury places',
     '✨ Luxus/Komfort': '✨ Luxury/Comfort',
     'Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.': 'Good food and shopping, sights and calm. Party noise bothers a little.',
