@@ -361,7 +361,8 @@
   const NOT_AFTER = U(new RegExp(String.raw`^\s+(?:(?:it|they)\s+)?(?:war|ist|waren|sind|was|is|were|are)\s+(?:(?:es|das|er|sie)\s+)?(?:(?:leider|gar|überhaupt|really)\s+)?(?:nicht|not)(?:\s+at all)?` + END));
   // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
   function hintCounts(text) {
-    const sentences = String(text || '').split(/(?<=[.!?\n])\s+/);
+    // Zeilenumbruch beendet den Satz: sonst verneint „Mai 2026“ aus dem Kopf (italienisch „mai“ = nie) die erste Textzeile
+    const sentences = String(text || '').split(/(?<=[.!?])\s+|\n+/);
     const counts = new Map();
     for (const raw of sentences) {
       NOT_ONLY_G.lastIndex = 0;
@@ -480,7 +481,7 @@
   // ohne opts.newestFirst (der Aufrufer muss die Sortierung kennen) gibt es keine Aussage über „zuletzt“.
   const renovated = (texts, recent = 5, opts = {}) => !!opts?.newestFirst && (texts || []).slice(0, recent).some(t => RENOV.test(t));
   // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
-  const MONTHS = ['jan', 'feb', 'mär|mar', 'apr', 'mai|may', 'jun', 'jul', 'aug', 'sep', 'okt|oct', 'nov', 'dez|dec'];
+  const MONTHS = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
   const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
   const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
   const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
@@ -488,8 +489,7 @@
     const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
     if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
     if (!abs) return null;
-    const month = MONTHS.findIndex(m => new RegExp('^(?:' + m + ')', 'i').test(abs[1]));
-    return Date.UTC(+abs[2], month, 1);
+    return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
   }
   // Stichwort-Trend: Lob in den neuesten 10 gegen ältere, je Stichwort. Airbnb sortiert nach Relevanz, darum wird nach dem
   // Datum im Bewertungskopf sortiert; fehlt eines und die Reihenfolge ist nicht bekannt (newestFirst), gibt es keine Aussage.
@@ -509,6 +509,14 @@
     }).map(id => t('hints.trend', { label: t('hints.l.' + id) }));
     return out.join(' · ') || null;
   }
+  // Höflichkeits-Bewertung: 5 Sterne im Kopf, aber der Text nennt Mängel (Antwort des Gastgebers zählt nicht mit)
+  const FIVE = /(?<!\p{L})(?:bewertung|rating)\s*[:,]?\s*5\s*(?:sterne|stars)|(?<![\d.,])5 (?:von|out of) 5 (?:sternen|stars)/iu;
+  const REPLY = /antwort (?:des|vom|von) gastgeber|response from/i;
+  function politeReviews(texts) {
+    const five = (texts || []).filter(x => FIVE.test(String(x).slice(0, 250)));
+    const polite = five.filter(x => critical(String(x).split(REPLY)[0])).length;
+    return five.length >= 5 && polite ? { polite, five: five.length } : null;
+  }
   // Gastgeber antwortet auf Kritik? Kritische Bewertungen mit Antwort, lösungsorientiert („behoben“, „ersetzt“)
   function hostReplies(texts) {
     const crit = (texts || []).filter(critical);
@@ -519,5 +527,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, reviewDate, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, reviewDate, politeReviews, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);

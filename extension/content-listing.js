@@ -240,6 +240,8 @@
     const rt = roomTexts.get(item.id) || item.reviewTexts || [], out = { warn: [], info: [] };
     const cs = H.criticalShare?.(rt);
     if (cs) out.info.push(cs.single ? t('room.rv.single', { total: cs.total }) : t('room.rv.critical', { critical: cs.critical, total: cs.total }));
+    const pr = H.politeReviews?.(rt);
+    if (pr) out.info.push(t('room.rv.polite', { polite: pr.polite, five: pr.five }));
     const nz = H.noiseTimes?.(rt);
     if (nz) out.info.push(t('room.rv.noise', { when: nz }));
     const mix = H.guestMix?.(rt);

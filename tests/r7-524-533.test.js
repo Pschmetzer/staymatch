@@ -21,3 +21,14 @@ test('R7-524 Datum aus dem Bewertungskopf', () => {
   assert.equal(H.reviewDate('Cleo\nOctober 2024', now), Date.UTC(2024, 9, 1));
   assert.equal(H.reviewDate('Ohne Datum', now), null);
 });
+
+test('R7-526 Höflichkeits-Bewertung: 5 Sterne mit Mängeln, ohne die Antwort des Gastgebers', () => {
+  const five = t => `Anna\nBewertung: 5 Sterne,\n·\nMai 2026\n${t}`;
+  const good = Array.from({ length: 4 }, () => five('Alles gut.'));
+  assert.deepEqual(H.politeReviews([...good, five('Leider schmutzig.'), 'Rating, 3 stars\nDirty.']), { polite: 1, five: 5 });
+  assert.equal(H.politeReviews([...good, five('Alles gut.\nAntwort von Gastgeber: Es war nie schmutzig.')]), null);
+});
+
+test('Datumszeile „Mai 2026“ verneint die folgende Textzeile nicht', () => {
+  assert.deepEqual(H.reviewHints('Anna\nMai 2026\nSchmutzig war es.'), ['⚠️ schmutzig']);
+});
