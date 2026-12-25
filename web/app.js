@@ -434,12 +434,27 @@ const normCity = C.normCity;
 let indexPromise = null, indexData = null;
 // Kanonischer Städteschlüssel (Dateiname der Vorab-Stadt): „Rom“, „Roma“ und „Rom, Italien“ teilen Favoriten und Stimmen. Unbekannte Städte: normierter Text.
 const cityId = c => { const f = indexData && SM.cityKeys(c).map(k => indexData[k]).find(Boolean); return f ? String(f).replace(/\.json$/, '') : normCity(c); };
+const loadIndex = () => indexPromise = indexPromise || fetch('/data/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .catch(e => { indexPromise = null; throw e; }); // beim nächsten Mal neu versuchen
+const cityFile = (idx, city) => SM.cityKeys(city).map(k => idx[k]).find(Boolean);
+// R6-241: Zeigt jemand auf eine Stadt (Maus, Fokus, Finger) oder tippt sie ein, lädt der Browser ihre Daten schon vor. Nicht im Datensparmodus.
+const warmed = new Set();
+async function warmCity(city) {
+  if (!city || navigator.connection?.saveData) return;
+  try {
+    const file = cityFile(await loadIndex(), city);
+    if (!file || warmed.has(file)) return;
+    warmed.add(file);
+    document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'prefetch', href: '/data/' + file }));
+  } catch {} // nur Vorwärmen: die Suche meldet Fehler selbst
+}
+for (const type of ['pointerover', 'focusin']) for (const id of ['destGrid', 'cityChips']) $(id).addEventListener(type, e => { const b = e.target.closest('button[data-city]'); if (b) warmCity(b.dataset.city); });
+$('city').addEventListener('change', () => warmCity($('city').value.trim()));
 async function prefetched(city, signal) {
   try {
-    indexPromise = indexPromise || fetch('/data/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    const idx = await indexPromise.catch(e => { indexPromise = null; throw e; }); // beim nächsten Mal neu versuchen
+    const idx = await loadIndex();
     indexData = idx;
-    const file = SM.cityKeys(city).map(k => idx[k]).find(Boolean);
+    const file = cityFile(idx, city);
     if (!file) return null;
     const r = await fetch('/data/' + file, { signal });
     if (!r.ok) throw new Error(r.status);
