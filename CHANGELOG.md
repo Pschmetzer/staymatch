@@ -2,7 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
-## [Unveröffentlicht] - 2026-11-14
+## [Unveröffentlicht] - 2026-12-25
+
+### Startseite (R7-395, R7-397, R7-399)
+- Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
+- „Für wen?“ nennt jetzt auch Familien.
+- Neben dem GitHub-Link steht das Datum des letzten Commits.
+
+### Bewertungshinweise sprachunabhängig (R7-112)
+- Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.
 
 ### Geändert (R7-147, R7-153)
 - Viertel-Finder: „Nie“ und „lieber nicht“ gelten ab einer festen Anzahl im Umkreis (bei 800 m: Bars 15, Clubs 5, sonst 30) statt relativ zur lautesten Ecke der Stadt; die Zahl steht im ⚙️-Feld. Dadurch fallen meist deutlich mehr Viertel weg.

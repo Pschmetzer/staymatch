@@ -88,6 +88,19 @@ for (const file of Object.values(pages)) {
     assert.equal(load(file, { lang: 'de-AT', session: { d: 'airbnb.ch' } }).d.getElementById('qdom').value, 'airbnb.ch');
   });
 
+  test(`${file}: Theme-Wechsel setzt nur Fotos mit heller Variante neu (R7-337)`, { skip }, async () => {
+    const { w, d } = load(file), seen = new Set();
+    new w.MutationObserver((list) => list.forEach((m) => seen.add(m.target.getAttribute(m.attributeName).match(/media\/([a-z]+)/)[1])))
+      .observe(d.body, { subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });
+    for (const hell of [false, true]) { // Start ist Hell (theme-home.js), also zuerst Dunkel
+      seen.clear();
+      d.getElementById('theme').click();
+      await new Promise((r) => setTimeout(r, 0));
+      assert.deepEqual([...seen].sort(), ['gepaeck', 'laptop']);
+      for (const img of d.querySelectorAll('picture.photo img[src*="laptop"], picture.photo img[src*="gepaeck"]')) assert.equal(img.getAttribute('src').includes('-hell-'), hell);
+    }
+  });
+
   test(`${file}: Sterne-Regler rechnet wie ratingScore im Plugin`, { skip }, () => {
     const { w, d } = load(file), v = d.getElementById('sd-star'), n = d.getElementById('sd-n');
     for (const s of [3, 4.2, 4.5, 4.75, 4.9, 5]) for (const c of [0, 1, 3, 20, 120, 500]) {
