@@ -44,8 +44,10 @@ test('Suchseite: Top-3-Karten umrandet, „schon angesehen“ nach Besuch, 📍 
   const cards = [...doc.querySelectorAll('[data-testid="card-container"]')];
   assert.equal(cards.filter(c => c.style.outline).length, 3, 'genau drei Top-Karten');
   const seen = cards.find(c => c.querySelector('a[href*="/rooms/222"]'));
+  assert.match(seen.querySelector('[data-staymatch-badge]').textContent, /👁/);
+  seen.querySelector('[data-staymatch-badge]').onmouseenter();
   assert.match(seen.querySelector('[data-staymatch-badge]').textContent, /schon angesehen/);
-  assert.ok(!cards.find(c => c.querySelector('a[href*="/rooms/111"]')).querySelector('[data-staymatch-badge]').textContent.includes('angesehen'));
+  assert.ok(!cards.find(c => c.querySelector('a[href*="/rooms/111"]')).querySelector('[data-staymatch-badge]').textContent.includes('👁'));
   let scrolled = null; w.HTMLElement.prototype.scrollIntoView = function () { scrolled = this; };
   const pin = [...D.shadow(doc, 'sm-search').querySelectorAll('button')].find(b => /auf der Seite zeigen/.test(b.getAttribute('aria-label') || ''));
   pin.click();
