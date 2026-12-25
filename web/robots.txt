@@ -7,5 +7,6 @@ User-agent: Google-Extended
 User-agent: PerplexityBot
 User-agent: *
 Allow: /
-Disallow: /data/
+# /data/ und das Plugin-ZIP tragen "X-Robots-Tag: noindex" (vercel.json, R6-380). Kein Disallow: nur was
+# abgerufen werden darf, zeigt dem Crawler den Header und bleibt damit sicher aus dem Index.
 Sitemap: https://staymatch.pro/sitemap.xml

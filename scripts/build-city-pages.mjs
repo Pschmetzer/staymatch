@@ -123,7 +123,7 @@ function weightsTable(lang) {
   return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
 }
 const TABLE_CSS = '.tw{overflow-x:auto;margin:10px 0}.tw table{border-collapse:collapse;font-size:14px}.tw caption{text-align:left;color:var(--muted);padding-bottom:4px}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--text)}.tw td{text-align:right}';
-// Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ in robots.txt gesperrt ist; Lizenz und Quelle stehen drin
+// Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ nicht in den Index soll (X-Robots-Tag in vercel.json); Lizenz und Quelle stehen drin
 function datasetLd(d, name, url, lang, r) {
   return { '@type': 'Dataset', '@id': url + '#daten', name: lang === 'de' ? `Viertel-Wertungen ${name}` : `Neighborhood scores ${name}`,
     description: lang === 'de' ? `${r.areas} Viertel in ${name} mit Orten je Kategorie, bewertet für fünf Reisetypen. Grundlage: OpenStreetMap, Stand ${fmtDate(d.t)}.` : `${r.areas} neighborhoods in ${name} with places per category, scored for five trip types. Based on OpenStreetMap, as of ${fmtDate(d.t)}.`,

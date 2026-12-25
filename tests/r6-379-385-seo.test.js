@@ -14,3 +14,11 @@ test('R6-379: KI-Crawler sind in robots.txt genannt, begründet und erlaubt', ()
   assert.match(r, /^#.*KI-Crawler/);
   assert.doesNotMatch(r, /^Disallow: \/$/m);
 });
+
+test('R6-380: /data/ und Plugin-ZIP sind noindex, abrufbar, damit der Header gesehen wird', () => {
+  const rules = JSON.parse(read('vercel.json')).headers.filter(r => r.headers.some(h => h.key === 'X-Robots-Tag' && h.value === 'noindex'));
+  const hit = p => rules.some(r => new RegExp(`^${r.source}$`).test(p));
+  for (const p of ['/data/index.json', '/data/berlin.json', '/staymatch-plugin.zip', '/staymatch-plugin.zip.sha256']) assert.ok(hit(p), p);
+  for (const p of ['/', '/en', '/methodik', '/staedte/berlin', '/llms.txt']) assert.ok(!hit(p), p);
+  assert.doesNotMatch(read('robots.txt'), /^Disallow:/m);
+});
