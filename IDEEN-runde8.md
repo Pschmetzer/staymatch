@@ -95,7 +95,7 @@ Legende:
 
 ## F. Tests und CI
 
-1. **F1** Playwright-Smoke mit CSP-Prüfung und axe-core. Datei:Zeile —. in Arbeit (PR folgt)
+1. **F1** Playwright-Smoke mit CSP-Prüfung und axe-core. Datei:Zeile —. [x] schon auf main (`.github/scripts/e2e-smoke.mjs` mit CSP- und axe-Prüfung, Job `e2e` in `ci.yml`) [dc-task:2120330822]
 2. **F2** Snapshot-Test „Ruhe-Platz-1 ist nicht das lauteste Viertel“. Datei:Zeile —. offen.
 3. **F3** Datenplausibilität in `check-data`. Datei:Zeile —. in Arbeit (PR folgt)
 
