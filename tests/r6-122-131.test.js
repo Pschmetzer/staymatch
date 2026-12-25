@@ -44,3 +44,11 @@ test('R6-126: Gleichstand unabhängig von der Eingangsreihenfolge', () => {
   const out = R.rankListings(rated, {});
   if (out[0].rank.score === out[1].rank.score) assert.equal(out[0].id, 'y');
 });
+
+test('R6-127: unter 10 Bewertungen steht ein Hinweis, nicht doppelt', () => {
+  const warn = (rating, reviewCount) => R.scoreListing({ id: '1', rating, reviewCount }, {}).warn.filter(x => /Bewertung/.test(x));
+  assert.deepEqual(warn(4.7, 3), ['nur 3 Bewertungen']);
+  assert.deepEqual(warn(4.7, 1), ['nur 1 Bewertung']);
+  assert.deepEqual(warn(4.7, 10), []);
+  assert.equal(warn(5, 3).length, 1);
+});

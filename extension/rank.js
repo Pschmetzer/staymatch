@@ -238,6 +238,7 @@
   const WEIGHTS = { area: 0.3, rating: 0.2, price: 0.2, wishes: 0.2, beds: 0.12, taste: 0.10 };
 
   const NO_DATA_SCORE = 40;
+  const FEW_REVIEWS = 10;
 
   // Direkt-Modus: Wünsche an die Unterkunft, die sich schon auf der Suchseite prüfen lassen.
   // check liefert true (passt), false (passt nicht) oder null (unbekannt).
@@ -490,6 +491,8 @@
     for (const x of wish.miss) { warn.push(t('rank.wish.miss', { x })); short.warn.push(x); }
     const fake = fakeReviewHint(l);
     if (fake) warn.push(fake);
+    // R6-127: wenige Bewertungen immer nennen (außer der Bestnoten-Hinweis nennt die Zahl schon)
+    if (l.rating != null && l.reviewCount > 0 && l.reviewCount < FEW_REVIEWS && fake !== t('rank.fake.top', { n: l.reviewCount })) warn.push(t('rank.rating.few', { n: l.reviewCount }));
     warn.push(...scamWarnings(l));
 
     // Preis: Beschriftung je nach Gesamt- oder Nachtpreis; Pro-Kopf immer auf die Reisesumme bezogen
