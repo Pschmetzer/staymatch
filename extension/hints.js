@@ -387,7 +387,16 @@
   }
   const hintText = e => e.negated && I18n.has('hints.neg.' + e.id) ? t('hints.neg.' + e.id) : e.negated ? t('hints.not', { label: t('hints.l.' + e.id) }) : t('hints.l.' + e.id);
   // R7-112: gespeichert wird { key, positive, negated?, n }, nie ein Anzeigetext. Erkannt wird über key und positive.
-  const reviewHintData = text => hintCounts(text).map(e => ({ key: e.id, positive: e.pos, ...(e.negated ? { negated: true } : {}), n: e.n }));
+  // R7-521: mit den einzelnen Bewertungen (texts) zählt „kamen wieder“ Gäste statt Sätze (guests: true)
+  function reviewHintData(text, texts) {
+    const data = hintCounts(text).map(e => ({ key: e.id, positive: e.pos, ...(e.negated ? { negated: true } : {}), n: e.n }));
+    if (!texts) return data;
+    const n = returningGuests(texts);
+    return data.flatMap(e => e.key === 'returning' && e.positive && !e.negated ? (n ? [{ ...e, n, guests: true }] : []) : [e]);
+  }
+  // Antwort des Gastgebers: „wir freuen uns, wenn ihr wiederkommt“ ist kein Lob eines Gastes
+  const REPLY_RE = /antwort (?:des|vom|von) gastgeber|response from|réponse de l'hôte|respuesta del anfitrión|risposta dell'host|antwoord van de gastheer|odpowiedź gospodarza/i;
+  const returningGuests = texts => (texts || []).filter(x => hintCounts(String(x).split(REPLY_RE)[0]).some(e => e.id === 'returning' && e.pos && !e.negated)).length;
   // Früher gespeicherte Texte („⚠️ laut (2×)“, deutsch oder englisch) beim Lesen zurückübersetzen; Unbekanntes bleibt als Text
   function readHint(x) {
     if (typeof x !== 'string') return x || {};
@@ -404,6 +413,7 @@
   // → "👍 sauber", "⚠️ laut (2×)" in der Sprache der Oberfläche
   function hintLabel(x) {
     const e = readHint(x);
+    if (e.guests && e.key === 'returning') return `👍 ${t('hints.returned', { n: e.n })}`;
     const k = `${e.positive ? '👍' : '⚠️'} ${e.key ? hintText({ id: e.key, negated: e.negated }) : e.text || ''}`;
     return e.n > 1 ? `${k} (${e.n}×)` : k;
   }
@@ -492,11 +502,10 @@
   function hostReplies(texts) {
     const crit = (texts || []).filter(critical);
     if (crit.length < 2) return null;
-    const RE = /antwort (?:des|vom|von) gastgeber|response from|réponse de l'hôte|respuesta del anfitrión|risposta dell'host|antwoord van de gastheer|odpowiedź gospodarza/i;
-    const replied = crit.filter(t => RE.test(t));
+    const replied = crit.filter(t => REPLY_RE.test(t));
     const fix = replied.filter(t => /behoben|repariert|ersetzt|ausgetauscht|neu gekauft|fixed|replaced|repaired|resolved|réparé|remplacé|riparato|sostituito|risolto|gerepareerd|vervangen|opgelost|naprawion|wymienion|arreglado|reparado|solucionado/i.test(t));
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);

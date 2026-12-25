@@ -98,7 +98,7 @@
       pricePerNight: bp.night != null ? bp.night : bp.total != null && sp.nights ? Math.round(bp.total / sp.nights) : null,
       currency: bp.currency, stayTotal: bp.total ?? null,
       checkin: sp.checkin, checkout: sp.checkout,
-      hints: reviews ? reviewHintData(reviews) : [],
+      hints: reviews ? reviewHintData(reviews, reviewEls.map(e => e.innerText)) : [], // R7-521
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)
       _missing: P.roomDiagnose(document).missing, // R6-101: nur für das Panel, wird nicht gespeichert
       _readOk: { hints: !!reviews, scamSignals: !!descText, scamInfos: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
