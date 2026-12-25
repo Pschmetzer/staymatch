@@ -332,6 +332,14 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
         <select id="maxcenter">
           <option value="0">any</option><option value="2">at most 2 km</option><option value="4">at most 4 km</option><option value="6">at most 6 km</option><option value="10">at most 10 km</option>
         </select>
+        <label for="maxtransit">Distance to the nearest train</label>
+        <select id="maxtransit">
+          <option value="0">any</option><option value="300">at most 300 m</option><option value="500">at most 500 m</option><option value="1000">at most 1 km</option>
+        </select>
+        <label for="minfood">Restaurants nearby</label>
+        <select id="minfood">
+          <option value="0">any</option><option value="5">at least 5</option><option value="10">at least 10</option><option value="25">at least 25</option>
+        </select>
         <label for="anchor">Anchor point (optional)</label>
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo">
         <div class="hint" id="anchorInfo" aria-live="polite"></div>
