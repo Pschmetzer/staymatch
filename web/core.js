@@ -90,6 +90,7 @@
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
   const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en'];
+  const FILE_VERSION = 2; // höchstes Format (Feld v) der Dateien in web/data/, das fileRows/fileTags lesen können
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
   const OPTIONAL_FIELDS = ['wheelchair', 'dog', 'name:de', 'name:en'];
 
@@ -307,7 +308,7 @@
   };
   // @web-only-start
   Object.assign(api, {
-    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
+    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, FILE_VERSION, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });

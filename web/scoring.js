@@ -541,6 +541,8 @@
   function cityCountry(s) { return cityKeys(s).map(k => Object.hasOwn(CITY_COUNTRY, k) ? CITY_COUNTRY[k] : null).find(Boolean) || null; }
   // Vorab-Datei (web/data/*.json) → Zeilen und Stadtzentrum. Zentrum aus der Datei, sonst Mitte der Box (ungenau).
   function fromFile(d) {
+    // Neueres Format als dieser Stand kennt: nicht raten (ohne v: altes Zeilenformat)
+    if (d.v > C.FILE_VERSION) throw new Error('Datenversion ' + d.v + ' unbekannt');
     const rows = C.fileTags(d);
     const [s, w, n, e] = d.bbox, c = Array.isArray(d.center) ? { lat: +d.center[0], lon: +d.center[1] } : d.center || {};
     const ok = Number.isFinite(+c.lat) && Number.isFinite(+c.lon) && +c.lat >= s && +c.lat <= n && +c.lon >= w && +c.lon <= e;
