@@ -152,7 +152,7 @@
   };
   // R6-113/114: weitere Alternativen (eigene Tabelle). Niederländisch für die Labels, die es noch nicht hatten.
   const MORE = {
-    'anders als im Inserat': [String.raw`anders dan (?:op )?de foto's|niet zoals (?:op )?de foto's|misleidende foto's`],
+    'anders als im Inserat': [String.raw`anders dan (?:op )?de foto's|niet zoals (?:op )?de foto's|misleidende foto's`, /(?:fotos|bilder) (?:sind |waren |sehen )?(?:deutlich |viel )?besser(?: aus)? als (?:die )?(?:wirklichkeit|realität)|(?:photos|pictures) (?:look(?:ed)? |are |were )?(?:much |way )?better than (?:reality|the real (?:thing|place))/.source],
     'neighbours': [String.raw`(?:de )?buren (?:hebben )?(?:geklaagd|klaagden)|klachten van (?:de )?buren`],
     'sichere Gegend': [String.raw`veilige (?:buurt|wijk|omgeving)`],
     'unsicher': [String.raw`onveilige (?:buurt|wijk|omgeving)|voelden? (?:me|ons) onveilig`],
@@ -182,6 +182,38 @@
     String.raw`(?:heerlijk|lekker|uitstekend) ontbijt|ontbijt (?:was )?(?:(?:erg|heel|niet) )?(?:heerlijk|lekker|uitstekend|uitgebreid)`,
   ];
   const alt = list => new RegExp(list.map(w).join('|'));
+  // R6-114: Luxus-Hinweise aus Bewertungen. Nur mit Lob/Tadel, die bloße Erwähnung („der Concierge“) sagt nichts.
+  // Reihenfolge je Liste: DE, EN, FR, ES, IT, NL
+  const CONCIERGE = [
+    /(?:toller|super|hilfsbereiter|freundlicher) concierge|concierge (?:war |ist )?(?:(?:sehr|nicht) )?(?:hilfsbereit|freundlich|toll|super|großartig)/.source,
+    /(?:great|helpful|friendly|excellent) concierge|concierge (?:was |is )?(?:(?:very|not) )?(?:helpful|great|amazing|friendly)/.source,
+    String.raw`concierge (?:très )?(?:serviable|efficace|aimable)|conserje (?:muy )?(?:amable|atento)|(?:portiere|concierge) (?:molto )?(?:gentile|disponibile)|behulpzame conci[eë]rge`,
+  ];
+  const VIEW = [
+    /(?:tolle[rn]?|traumhafte[rn]?|herrliche[rn]?|fantastische[rn]?|wunderschöne[rn]?|schöne[rn]?|atemberaubende[rn]?) (?:aussicht|ausblick|blick)/.source,
+    /(?:great|amazing|stunning|beautiful|wonderful|gorgeous) views?/.source,
+    String.raw`vue (?:magnifique|superbe|splendide|imprenable)|(?:magnifique|superbe|belle) vue`,
+    String.raw`vistas? (?:increíbles?|preciosas?|espectaculares?|impresionantes?)|vista (?:stupenda|mozzafiato|splendida|bellissima|magnifica)`,
+    String.raw`(?:prachtig|mooi|geweldig) uitzicht`,
+  ];
+  const PRIVACY = [
+    /(?:viel|absolute|völlige|keine) privatsphäre/.source,
+    /(?:lots of|total|complete|great|no) privacy/.source,
+    String.raw`beaucoup d'intimité|mucha privacidad|(?:molta|tanta) privacy|veel privacy`,
+  ];
+  const POOL = [
+    /(?:toller|schöner|sauberer|großartiger|super|herrlicher) pool|pool (?:war |ist )?(?:(?:sehr|nicht) )?(?:toll|schön|sauber|super|großartig|herrlich)/.source,
+    /(?:great|lovely|beautiful|amazing|clean) pool|pool (?:was |is )(?:(?:very|not) )?(?:great|lovely|beautiful|amazing|clean)/.source,
+    String.raw`(?:superbe|belle) piscine|piscine (?:est |était )?(?:très )?(?:superbe|propre|agréable)`,
+    String.raw`piscina (?:estaba |era )?(?:muy |molto )?(?:limpia|genial|preciosa|estupenda|pulita|bella|stupenda)|(?:heerlijk|mooi|schoon) zwembad`,
+  ];
+  const POOL_BAD = [
+    /pool (?:war |ist )?(?:(?:leider|sehr|zu|viel zu) )?(?:kalt|eiskalt|geschlossen|gesperrt|schmutzig|dreckig|außer betrieb|nicht nutzbar)/.source,
+    /pool (?:was |is )(?:(?:unfortunately|very|too) )?(?:cold|freezing|closed|dirty|unusable|out of (?:order|service))|(?:freezing|cold) pool/.source,
+    String.raw`piscine (?:est |était )?(?:(?:très|trop) )?(?:froide|fermée|sale)`,
+    String.raw`piscina (?:estaba |era )?(?:(?:muy|molto|troppo) )?(?:fría|cerrada|sucia|fredda|chiusa|sporca)`,
+    String.raw`zwembad (?:was |is )?(?:(?:erg|te) )?(?:koud|gesloten|dicht|vies)`,
+  ];
   // [Kennung, Muster, positiv?, Verneinung umdrehen?]. Anzeigetext: t('hints.l.<Kennung>'); bei Verneinung t('hints.neg.<Kennung>') (sonst „nicht <Text>“)
   // Negative Muster, die selbst schon "kein/ohne" enthalten, werden nicht umgedreht.
   const HINTS = [
@@ -233,6 +265,11 @@
     ].map(w).join('|')), false, false],
     ['service', alt(SERVICE), true, true],
     ['breakfast', alt(BREAKFAST), true, true],
+    ['concierge', alt(CONCIERGE), true, true],
+    ['view', alt(VIEW), true, true],
+    ['privacy', alt(PRIVACY), true, true],
+    ['pool', alt(POOL), true, true],
+    ['poolbad', alt(POOL_BAD), false, false],
   ].map(([label, re, pos, flip]) => {
     const extra = [...(EXTRA[label] || []), ...(MORE[label] || [])];
     return [label, U(extra.length ? new RegExp(re.source + '|' + extra.map(w).join('|')) : re), pos, flip];

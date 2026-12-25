@@ -33,3 +33,16 @@ test('R6-113: Niederländisch, Service und Frühstück', () => {
   has('El desayuno estaba muy rico.', '👍 gutes Frühstück');
   assert.deepEqual(H.reviewHints('Personal note: we arrived late. Kein Frühstück.'), []);
 });
+
+test('R6-114: Luxus-Hinweise aus Bewertungen', () => {
+  const has = (text, hint) => assert.ok(H.reviewHints(text).includes(hint), `${text} → ${H.reviewHints(text).join(', ')}`);
+  has('Toller Concierge!', '👍 guter Concierge');
+  has('Stunning views from the balcony.', '👍 schöne Aussicht');
+  has('Man hat viel Privatsphäre.', '👍 viel Privatsphäre');
+  has('Es gab keine Privatsphäre.', '⚠️ wenig Privatsphäre');
+  has('La piscine était superbe.', '👍 schöner Pool');
+  has('Der Pool war leider geschlossen.', '⚠️ Pool kalt oder geschlossen');
+  has('The pool was too cold.', '⚠️ Pool kalt oder geschlossen');
+  has('Die Fotos sehen besser aus als die Wirklichkeit.', '⚠️ anders als im Inserat');
+  assert.deepEqual(H.reviewHints('Der Concierge hat den Schlüssel. Es gibt einen Pool.'), []);
+});
