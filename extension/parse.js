@@ -390,6 +390,18 @@
     const lab = el.getAttribute('aria-label') || '';
     return HEART_ON.test(lab) ? true : HEART_OFF.test(lab) ? false : null;
   }
+  // Note einer Karte: erst die Textzeilen, sonst das aria-label der Sterne
+  function cardRating(card, lines) {
+    let rt = ratingFromLines(lines);
+    // R5-84: Fallback über das aria-label der Sterne; R5-85: „Neu“ getrennt von „nicht gelesen“
+    if (rt.value == null) {
+      // R7: nur Sterne-Elemente (role="img" oder Stern-Wort im Label), nicht Bildzähler oder Preislabels
+      const STAR = /stern|star|étoile|estrella|stell|ster|gwiazd|hvězd|αστέρ|yıldız|tähte|stjern|stjärn/i;
+      const aria = [...(card.querySelectorAll?.('[aria-label]') || [])].filter(e => e.getAttribute('role') === 'img' || STAR.test(e.getAttribute('aria-label') || '')).map(e => ratingFromAria(e.getAttribute('aria-label'))).find(v => v != null);
+      if (aria != null) rt = { value: aria, count: null };
+    }
+    return rt;
+  }
   function fromCards(doc) {
     return cardEls(doc).map(card => {
       const a = card.querySelector('a[href*="/rooms/"]');
@@ -397,14 +409,7 @@
       const txt = card.innerText || '';
       const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
       const priceLine = pick(card, 'price', x => CUR_RE.test(x) && /\d/.test(x)) || lines.find(l => CUR_RE.test(l) && /\d/.test(l)) || '';
-      let rt = ratingFromLines(lines);
-      // R5-84: Fallback über das aria-label der Sterne; R5-85: „Neu“ getrennt von „nicht gelesen“
-      if (rt.value == null) {
-        // R7: nur Sterne-Elemente (role="img" oder Stern-Wort im Label), nicht Bildzähler oder Preislabels
-        const STAR = /stern|star|étoile|estrella|stell|ster|gwiazd|hvězd|αστέρ|yıldız|tähte|stjern|stjärn/i;
-        const aria = [...(card.querySelectorAll?.('[aria-label]') || [])].filter(e => e.getAttribute('role') === 'img' || STAR.test(e.getAttribute('aria-label') || '')).map(e => ratingFromAria(e.getAttribute('aria-label'))).find(v => v != null);
-        if (aria != null) rt = { value: aria, count: null };
-      }
+      const rt = cardRating(card, lines);
       const isNew = rt.value == null && lines.some(isNewLabel);
       // Ungeprüft live: Airbnb lädt weitere Bilder des Karussells erst beim Blättern, dann stehen nur die geladenen hier
       const images = photoList([...(card.querySelectorAll?.('img') || [])].map(i => i.src));
@@ -472,6 +477,17 @@
     d.cards = cardNodes(doc).length;
     if (!d.cards) { d.cards = cardEls(doc).length; if (d.cards) d.cardsFallback = true; } // R9
     d.roomLinks = new Set([...doc.querySelectorAll('a[href*="/rooms/"]')].map(a => a.getAttribute('href')?.match(ROOM_RE)?.[1]).filter(Boolean)).size;
+    // R6-100: je Feld zählen, in wie vielen Karten der Selektor bzw. die Sterne greifen (ohne Textzeilen-Rückfall)
+    const els = cardEls(doc);
+    if (els.length) {
+      const n = f => els.filter(f).length;
+      d.fields = {
+        price: n(c => pick(c, 'price', x => CUR_RE.test(x) && /\d/.test(x))),
+        title: n(c => pick(c, 'title')),
+        name: n(c => pick(c, 'name')),
+        stars: n(c => cardRating(c, String(c.innerText || '').split('\n').map(x => x.trim()).filter(Boolean)).value != null),
+      };
+    }
     return d;
   }
   // Seitenstatus für das Popup („Seite erkannt / nicht erkannt“): nur Zahlen und Stichworte, keine Seiteninhalte, nichts Persönliches.

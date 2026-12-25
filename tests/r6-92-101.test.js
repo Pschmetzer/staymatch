@@ -82,3 +82,14 @@ test('R6-99: fehlen die bekannten Kennungen, greifen die Ersatz-Selektoren', { s
   const [l] = P.fromCards(doc);
   assert.deepEqual([l.id, l.kind, l.title, l.locality, l.totalPrice], ['9', 'Loft in Rom', 'Casa Sole', 'Rom', 90]);
 });
+
+test('R6-100: diagnose zählt je Feld, in wie vielen Karten es gelesen wird', () => {
+  const el = text => ({ innerText: text });
+  const cards = [
+    fakeCard(['4,9 (12)'], { '[data-testid="price-availability-row"]': el('90 €'), '[data-testid="listing-card-title"]': el('Loft in Rom') }),
+    fakeCard(['nichts'], { '[data-testid="listing-card-name"]': el('Casa') }),
+  ];
+  const d = P.diagnose(fakeDoc(cards));
+  assert.deepEqual({ ...d.fields }, { price: 1, title: 1, name: 1, stars: 1 });
+  assert.equal(P.diagnose(fakeDoc([])).fields, undefined);
+});
