@@ -91,3 +91,17 @@ test('R6-299: per „Nie“ ausgeschlossene Viertel lassen sich mit Grund zeigen
   assert.match($('excluded').querySelector('li').textContent, /Lena: nie Party/);
   assert.ok($('excluded').querySelectorAll('li').length <= 8);
 });
+
+test('R6-300: Cafés zählen bis 400 m, Sehenswertes bis 1500 m; Anzahlen bleiben im Umkreis', () => {
+  require('../web/scoring.js');
+  const SM = globalThis.StayMatch, at = (m, cat, amenity) => ({ lat: 48.2 + m / 111320, lon: 16.37, cat, tags: { amenity } });
+  const run = pois => SM.scoreAreas([{ lat: 48.2, lon: 16.37 }], pois, 800)[0];
+  assert.equal(run([at(600, 'chill', 'cafe')]).sums.chill, 0);
+  assert.equal(run([at(600, 'chill', 'cafe')]).counts.chill, 1);
+  assert.ok(run([at(600, 'chill')]).sums.chill > 0, 'Park zählt im ganzen Umkreis');
+  assert.ok(run([at(100, 'chill', 'cafe')]).sums.chill > run([at(350, 'chill', 'cafe')]).sums.chill);
+  const s = run([at(1300, 'sights')]);
+  assert.ok(s.sums.sights > 0);
+  assert.equal(s.counts.sights, 0);
+  assert.equal(run([at(1600, 'sights')]).sums.sights, 0);
+});
