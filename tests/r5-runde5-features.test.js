@@ -49,6 +49,17 @@ test('Stufenfrei, Hunde, Spielplätze: nur Eingetragenes; Zusammenfassen verlier
   assert.equal(I.accessFacts(a, [at(10, 'transit', { wheelchair: 'no' })], 800).stepFree.m, null);
 });
 
+test('Exporte: GeoJSON mit lon/lat, KML ist escaped', () => {
+  const a = [area('A & <B>', [], { lat: 41.5, lon: 2.5 })]; a[0].group.total = 77;
+  const g = JSON.parse(I.toGeoJSON(a, { city: 'X', radius: 800 }));
+  assert.deepEqual(g.features[0].geometry.coordinates, [2.5, 41.5]);
+  assert.deepEqual(g.features[0].properties, { name: 'A & <B>', rank: 1, score: 77, radius_m: 800 });
+  const k = I.toKML(a, { city: '"Y"' });
+  assert.match(k, /<name>1\. A &amp; &lt;B&gt;<\/name>/);
+  assert.match(k, /<coordinates>2\.5,41\.5<\/coordinates>/);
+  assert.match(k, /StayMatch &quot;Y&quot;/);
+});
+
 test('Gewicht ×2 zählt im Schnitt wie zwei gleiche Personen, das Minimum bleibt', () => {
   const norm = { party: 1, chill: 0 };
   const A = { name: 'A', w: { party: 1 } }, B = { name: 'B', w: { chill: 1 } };

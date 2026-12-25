@@ -101,7 +101,19 @@
     };
   }
 
-  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, MIN_PLACES };
+  // Exporte (R5-164): die gezeigten Viertel als Punkte für Kartenprogramme. areas: beste zuerst, mit group.total.
+  const ATTRIBUTION = '© OpenStreetMap contributors (ODbL)';
+  const xml = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+  function toGeoJSON(areas, { city, radius }) {
+    return JSON.stringify({ type: 'FeatureCollection', name: `StayMatch ${city}`, attribution: ATTRIBUTION,
+      features: areas.map((a, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] }, properties: { name: a.name, rank: i + 1, score: a.group.total, radius_m: radius } })) }, null, 1);
+  }
+  function toKML(areas, { city }) {
+    const marks = areas.map((a, i) => `<Placemark><name>${i + 1}. ${xml(a.name)}</name><description>${a.group.total}/100</description><Point><coordinates>${a.lon},${a.lat}</coordinates></Point></Placemark>`).join('\n');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xml(`StayMatch ${city}`)}</name><description>${xml(ATTRIBUTION)}</description>\n${marks}\n</Document></kml>\n`;
+  }
+
+  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, toGeoJSON, toKML, MIN_PLACES };
   root.StayMatchInsights = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

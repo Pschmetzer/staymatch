@@ -132,14 +132,73 @@
     map.on('moveend', () => { if ($('heatOn').checked) heatSoon(); });
   });
 
+  // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
+  const style = document.createElement('style');
+  style.textContent = `#results.compact { display:none } #compactTable table { width:100%; border-collapse:collapse } #compactTable th, #compactTable td { border:1px solid var(--line); padding:4px 8px; text-align:left } #compactTable { overflow-x:auto } #compactTable a { color:var(--accent) }
+    @media print {
+      :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#333; --line:#bbb }
+      body { background:#fff; color:#000 }
+      nav.top, footer, #f, #mapSection, #dest, #intro, #loader, #exports, #extra, #more, #retry, .actions, .skip { display:none !important }
+      .mgrid { display:block } article, tr { break-inside:avoid }
+    }`;
+  document.head.appendChild(style);
+  const table = document.createElement('div'); table.id = 'compactTable'; table.hidden = true;
+  $('results').before(table);
+  const ex = document.createElement('div'); ex.id = 'exports'; ex.className = 'xbox'; ex.hidden = true;
+  ex.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="compactOn" style="width:auto"> ${t('Kompakt als Tabelle')}</label>
+    <button type="button" class="link" id="exGeo">${t('GeoJSON speichern')}</button> <button type="button" class="link" id="exKml">${t('KML speichern')}</button>
+    <button type="button" class="link" id="exText">${t('Reise-Steckbrief kopieren')}</button> <button type="button" class="link" id="exPrint">${t('Drucken')}</button>
+    <p class="hint" id="exMsg" role="status" aria-live="polite"></p>
+    <textarea id="exOut" aria-label="${esc(t('Reise-Steckbrief als Text'))}" rows="8" style="width:100%" hidden readonly></textarea>`;
+  $('more').after(ex);
+  $('compactOn').checked = !!A.store.get('sm_compact', false);
+  const rail = a => a.nearest.transit != null ? `${a.nearest.transit} m` : '–';
+  const km = a => (a.centerDist / 1000).toLocaleString(window.StayMatchI18n.locale(), { maximumFractionDigits: 1 });
+  const link = i => $('area-' + i)?.querySelector('a.btn')?.href || '';
+  function compact(v) {
+    const on = $('compactOn').checked;
+    table.hidden = !on; $('results').classList.toggle('compact', on);
+    if (!on) { table.innerHTML = ''; return; }
+    const head = [t('Platz'), t('Viertel'), t('Wert'), t('Bahn'), t('Zentrum (km)'), t('Preislage'), 'Airbnb'];
+    table.innerHTML = `<table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${v.ranked.map((a, i) =>
+      `<tr tabindex="-1"><td>${i + 1}</td><th scope="row">${esc(a.name)}</th><td>${a.group.total}</td><td>${rail(a)}</td><td>${km(a)}</td><td>${'€'.repeat(a.tier)}</td><td><a href="${esc(link(i))}" target="_blank" rel="noopener">${t('ansehen')}<span class="sr"> ${esc(a.name)} ${t('(neuer Tab)')}</span></a></td></tr>`).join('')}</tbody></table>`;
+  }
+  // Nur Text, ohne Markdown und Symbole: passt in jede Notiz-App
+  function profile(v, d) {
+    const who = v.ppl.map(p => p.name).join(', ');
+    const lines = [t('Reise-Steckbrief {city}', { city: d.geo.name }), t('{from} bis {to}, für {who}', { from: $('checkin').value, to: $('checkout').value, who }), ''];
+    v.ranked.slice(0, 3).forEach((a, i) => {
+      lines.push(t('{n}. {name}: {total} von 100 ({verdict})', { n: i + 1, name: a.name, total: a.group.total, verdict: SM.verdict(a.group.total) }), SM.summary(a, v.ppl),
+        t('Bahn: {rail}, Zentrum: {km} km', { rail: rail(a), km: km(a) }), link(i), '');
+    });
+    lines.push(t('Daten: © OpenStreetMap-Mitwirkende (ODbL)'));
+    return lines.join('\n');
+  }
+  function download(name, type, text) {
+    const url = URL.createObjectURL(new Blob([text], { type })), l = document.createElement('a');
+    l.href = url; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  const file = ext => `staymatch-${A.data().geo.name.replace(/[^\p{L}\p{N}-]+/gu, '_')}.${ext}`;
+  $('compactOn').onchange = () => { A.store.set('sm_compact', $('compactOn').checked); const v = A.view(); if (v) compact(v); };
+  $('exGeo').onclick = () => { const v = A.view(); if (v) download(file('geojson'), 'application/geo+json', I.toGeoJSON(v.ranked, { city: A.data().geo.name, radius: v.r })); };
+  $('exKml').onclick = () => { const v = A.view(); if (v) download(file('kml'), 'application/vnd.google-earth.kml+xml', I.toKML(v.ranked, { city: A.data().geo.name })); };
+  $('exText').onclick = async () => {
+    const v = A.view(); if (!v) return;
+    const text = profile(v, A.data());
+    try { await navigator.clipboard.writeText(text); $('exOut').hidden = true; $('exMsg').textContent = t('Steckbrief kopiert.'); }
+    catch { $('exOut').value = text; $('exOut').hidden = false; $('exOut').select(); $('exMsg').textContent = t('Kopieren nicht möglich. Markiere den Text unten und kopiere ihn selbst.'); }
+  };
+  $('exPrint').onclick = () => window.print();
+
   function render() {
     const v = A.view(), d = A.data();
-    if (!v || !d || !v.ranked.length || !$('results').children.length) { strip.hidden = duo.hidden = true; return; }
+    if (!v || !d || !v.ranked.length || !$('results').children.length) { strip.hidden = duo.hidden = ex.hidden = table.hidden = true; return; }
     decorate(v, d);
     fairness(v);
     rivals(v);
     if (pin) pin.remove(); pin = null; out.textContent = ''; // alte Wertung gilt nach neuen Wünschen nicht mehr
     heatSoon();
+    ex.hidden = false; compact(v);
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();
