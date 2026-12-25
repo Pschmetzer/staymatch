@@ -106,7 +106,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 ### Speicher und Sammeln (pool.js)
 
 77. **R7-77** 🟠 **Überlauf wirft kleine Ids weg, nicht alte Seiten** (`extension/pool.js:33-36`) `Object.keys` stellt Ids unter 2³² numerisch sortiert vor alle anderen, „älteste zuerst“ stimmt daher nicht; alte Inserate mit kurzer Nummer fliegen immer zuerst. Nach Position von `item.page` in `pages` verwerfen. (S) [x] Status: erledigt, bereits auf main (pool.js verwirft nach Seitenreihenfolge, Test in r7-extension-w2). [dc-task:1274343602]
-78. **R7-78** 🟢 **Abgelaufener Pool bleibt liegen** (`extension/pool.js:29`) Nach 2 h wird der Pool nur bei der nächsten Suche ersetzt, sonst bleiben bis zu 300 Titel mit Preisen dauerhaft im Speicher. Beim Start abgelaufene Pools löschen. (S)
+78. **R7-78** 🟢 **Abgelaufener Pool bleibt liegen** (`extension/pool.js:29`) Nach 2 h wird der Pool nur bei der nächsten Suche ersetzt, sonst bleiben bis zu 300 Titel mit Preisen dauerhaft im Speicher. Beim Start abgelaufene Pools löschen. (S) [x] Status: erledigt, bereits auf main (content-search.js löscht abgelaufene Pools beim Start, Test in r7-extension-w3). [dc-task:1478895742]
 79. **R7-79** 🟠 **Pool in `storage.session`** (`extension/content-search.js:51-53`) Der Pool ist nur 2 h gültig, wird aber auf die Platte geschrieben. `chrome.storage.session` (Zugriff für Content-Scripts per `setAccessLevel` im Service Worker) leert sich beim Schließen des Browsers. (M)
 80. **R7-80** 🟢 **Altformat-Umzug nur im Popup** (`extension/popup.js:25-29`) Die alten `listings` werden erst umgezogen, wenn jemand das Popup öffnet; bis dahin sehen Such- und Unterkunftsseite alte Likes nicht. In `runtime.onInstalled` verschieben. (M)
 
