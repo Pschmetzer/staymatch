@@ -134,7 +134,7 @@ Dateipfade: `ext/` = `extension/`.
 - [x] R5-105 🟠 `ext/rank.js:233`: Ohne bekannte Teile gibt es 50, Konfidenz fehlt. „Datenlage 4/6“ anzeigen und unsichere Scores abwerten. Umgesetzt (Status: PR): „Datenlage: … von … Teilen“ stand schon im Panel; neu: unter 3 Teilen wird ein Wert über 50 Richtung 50 abgewertet.
 - [x] R5-106 🟠 `ext/rank.js:98-100,280-282`: 2 Personen und 1 Bett ergibt 0,65 und „1 Betten für 2“. Paare teilen ein Bett, dazu Singular/Plural. Schon umgesetzt: `bedScore` gibt Paaren mit einem Bett 1,0, Singular/Plural über `.one`/`.other` (Test „R5-106“).
 - [x] R5-107 🟠 `ext/rank.js:306,176`: Favoriten/Superhost-Bonus zählt doppelt (steckt schon in der Note). Schon umgesetzt: kein Extra-Bonus für Favorit/Superhost mehr (Test „R5-107“).
-- R5-108 🟠 `ext/rank.js:172-175,207-210`: `WHOLE_PLACE` kennt „Entire rental unit“, „Logement entier“, „Intero appartamento“ nicht.
+- [x] R5-108 🟠 `ext/rank.js:172-175,207-210`: `WHOLE_PLACE` kennt „Entire rental unit“, „Logement entier“, „Intero appartamento“ nicht. Schon umgesetzt: `WHOLE_PLACE` erkennt alle drei Formen (Test „R5-108“).
 - R5-109 🟠 `ext/rank.js:302-303`: Nur besuchte Inserate bekommen Abzüge für Warnungen, unbesuchte nicht. Überlebensverzerrung. Als getrenntes Kennzeichen zeigen.
 - R5-110 🟠 `ext/rank.js:81-88`: Preise <20 % des Seitenmedians (Lesefehler) bekommen 0,8. Als unplausibel markieren.
 - R5-111 🟠 `ext/rank.js:15-19,20-29,34-40`: Nächstes Viertel bis 1500 m statt Interpolation, Teilnamen-Treffer (`needle.length>=4`, „Mitte“) ohne Stadtbezug.
