@@ -60,7 +60,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 46. ✅⚪ Nach Klick auf Download die Schrittliste hervorheben/hineinscrollen.
 47. ✅⚪ Hinweis „Mac: ZIP wird oft automatisch entpackt“.
 48. ✅⚪ Browser-Hinweis erkennt Opera/Vivaldi/Arc nicht als geeignet, obwohl dort Chrome-Erweiterungen laufen. Liste erweitern.
-49. 🟡⚪ „Nur Chrome, Edge und Brave am Computer“ steht 4× auf der Seite. Einmal prominent reicht. _(Teilweise: Hinweis steht weiter mehrfach, nur kürzer)_
+49. ✅⚪ „Nur Chrome, Edge und Brave am Computer“ steht 4× auf der Seite. Einmal prominent reicht. [x] _(Status: PR; die Browser-Liste steht nur noch im Plugin-Abschnitt)_ [dc-task:0990437571]
 50. ✅⚪ Fehlerhilfe: „Plugin erscheint nicht?“ als eigener FAQ-Punkt (Seite neu laden, Airbnb-Domain, Erweiterung aktiv).
 
 ## E. Inhalte und Texte
