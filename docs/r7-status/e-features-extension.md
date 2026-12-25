@@ -179,7 +179,7 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-668 | Grill | umgesetzt | c19eee0 |
 | R7-669 | Kühlschrank statt Minikühlschrank | umgesetzt | e10fe7e |
 | R7-670 | Zweiter Bildschirm | umgesetzt | 537a807 |
-| R7-671 | Sprachen des Gastgebers | umgesetzt | e10fe7e – Sprachen werden angezeigt; Abgleich mit Sprachen der Gruppe fehlt (unbekannt) |
+| R7-671 | Sprachen des Gastgebers | umgesetzt | e10fe7e zeigt die Sprachen; Vergleich mit den Browser-Sprachen ergänzt |
 | R7-672 | Antwortzeit gegen Anreise | umgesetzt | e10fe7e |
 | R7-673 | Regel-Dichte | umgesetzt | e10fe7e |
 | R7-674 | Wünsche aus einem Satz | umgesetzt | c19eee0 |

@@ -922,7 +922,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 668. **R7-668** 💡 **Grill** Grill als Gruppen-Chip, im Sommer automatisch vorgeschlagen. `AMENITIES`. (S)
 669. **R7-669** 💡 **Kühlschrank statt Minikühlschrank** „Minikühlschrank“ gegen „Kühlschrank“ und „Gefrierfach“ unterscheiden, für Gruppen und Selbstversorger wichtig (`AMENITIES`). (S)
 670. **R7-670** 💡 **Zweiter Bildschirm** „Monitor“ in der Ausstattung als Chip für Remote-Arbeit. `AMENITIES`. (S)
-671. **R7-671** 💡 **Sprachen des Gastgebers** „Spricht Deutsch, Englisch“ lesen und mit den Sprachen der Gruppe vergleichen. `hostInfo` (parse.js). (S)
+671. **R7-671** 💡 **Sprachen des Gastgebers** „Spricht Deutsch, Englisch“ lesen und mit den Sprachen der Gruppe vergleichen. `hostInfo` (parse.js). (S) [x] Status: PR – Sprachen wurden schon gelesen (extras.hostExtra); neu: Vergleich mit den Browser-Sprachen (die Gruppe hat keine Sprachangaben), Warnung ohne Übereinstimmung. [dc-task:0664542768]
 672. **R7-672** 💡 **Antwortzeit gegen Anreise** Gastgeber antwortet „innerhalb eines Tages“, die Anreise ist morgen: Hinweis, Sofortbuchung bevorzugen. `hostInfo` plus `checkin`. (S)
 673. **R7-673** 💡 **Regel-Dichte** Sehr lange Hausregel-Listen als Signal „strenger Gastgeber“ zeigen, neutral formuliert. Länge aus `houseRules`. (S)
 

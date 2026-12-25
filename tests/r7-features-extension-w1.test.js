@@ -180,3 +180,15 @@ test('R7E Unterkunftsseite: wichtige Hinweise sichtbar, Rest unter „Mehr Hinwe
   assert.ok(m.warn.some(x => /neu eingestellt/.test(x)));
   assert.ok(m.info.some(x => /Zeit zu entscheiden/.test(x)));
 });
+
+test('R7-671: Sprachen des Gastgebers gegen die Browser-Sprachen', () => {
+  const notes = (languages, myLangs) => X.roomNotes({ host: { languages } }, { myLangs });
+  const gap = notes(['Français', 'Italiano'], ['de-DE', 'de', 'en-US']);
+  assert.ok(gap.warn.some(w => /keine deiner Browser-Sprachen \(Deutsch, Englisch\)/.test(w)));
+  assert.ok(!gap.info.some(w => /Gastgeber spricht/.test(w)), 'keine zweite Zeile');
+  for (const [host, mine] of [[['Französisch', 'English'], ['en-GB']], [['Norwegisch'], ['nb-NO']], [['Klingonisch', 'Französisch'], ['de']], [['Französisch'], []], [['Französisch'], undefined]]) {
+    const n = notes(host, mine);
+    assert.ok(!n.warn.some(w => /Browser-Sprachen/.test(w)), `${host} / ${mine}`);
+    assert.ok(n.info.some(w => /Gastgeber spricht/.test(w)));
+  }
+});
