@@ -439,6 +439,8 @@
   }
   // Wann ist es laut? Uhrzeiten in Sätzen mit Lärm-Wörtern
   const NOISE = U(/\b(laut(?!\s+(?:der|dem|den|des|beschreibung))|\p{L}*lärm(?:(?:end|ig|belästigung|belastung|pegel|quelle|emission)\p{L}*)?|noisy|noise|müllabfuhr|garbage truck|party|feiern|bars?|bruits?|bruyant\p{L}*|ruidos?|ruidos[oa]s?|rumore|rumori|lawaai|hałas\p{L}*|głośn\p{L}*)\b/);
+  // „um 6 Müllabfuhr“, „ab 2 laut“: Stunde ohne „Uhr“, nur nach ab/um/gegen und vor Lärm-Wort, Tageszeit oder Satzende
+  const BARE_HOUR = /(?<![\p{L}])(?:ab|um|gegen)\s+(\d{1,2})(?:[:.](\d{2}))?(?=\s*(?:$|[.,;!?)](?!\d)|(?:die )?müllabfuhr|laut|lärm|morgens|nachts|früh))/giu;
   function noiseTimes(texts) {
     let night = 0, morning = 0;
     for (const s of String((texts || []).join('\n')).split(/(?<=[.!?\n])\s+/)) {
@@ -449,6 +451,7 @@
         if (ap.startsWith('p') && h < 12) h += 12; if (ap.startsWith('a') && h === 12) h = 0;
         if (h >= 22 || h <= 4) night++; else if (h >= 5 && h <= 9) morning++;
       }
+      for (const m of s.matchAll(BARE_HOUR)) { const h = +m[1]; if (h >= 22 && h <= 24 || h <= 4) night++; else if (h >= 5 && h <= 9) morning++; }
       if (/nachts|in der nacht|at night|all night|bis spät|la nuit|toute la nuit|de nuit|de noche|por la noche|toda la noche|di notte|tutta la notte|'s nachts|snachts|de hele nacht|w nocy|całą noc|nocą/i.test(s)) night++;
       if (/morgens|früh am morgen|in the morning|early morning|le matin|por la mañana|di mattina|al mattino|'s ochtends|vroeg in de ochtend|rano\b|wcześnie rano/i.test(s)) morning++;
     }

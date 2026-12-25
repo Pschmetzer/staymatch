@@ -53,3 +53,10 @@ test('R7-530 Geruch und Feuchtigkeit wiegt schwer: vorn in der Liste und gegen d
   assert.deepEqual(R.reviewConflicts(H.reviewHintData('Kein Schimmel.'), ['clean']), []);
   assert.deepEqual(H.reviewHints('Feuchttücher und Feuchtigkeitscreme lagen bereit.'), []);
 });
+
+test('R7-532 Lärm-Zeitfenster auch ohne „Uhr“', () => {
+  assert.equal(H.noiseTimes(['Um 6 Müllabfuhr, laut.']), 'meist morgens');
+  assert.equal(H.noiseTimes(['Ab 2 laut.']), 'meist nachts');
+  assert.equal(H.noiseTimes(['Laut war es ab 23:30.']), 'meist nachts');
+  assert.equal(H.noiseTimes(['Laut war es nur um 2 Ecken.', 'Ab 2 Personen laut.', 'Es wurde um 3.5 Grad laut.']), null);
+});
