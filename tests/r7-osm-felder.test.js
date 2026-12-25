@@ -95,3 +95,30 @@ test('R7-716: die App bietet die Sortierung nur mit importierten Orten an', { sk
     assert.equal(!!w.document.querySelector('#sort option[value="own"]'), places.length > 0);
   }
 });
+
+test('R7-712 bis R7-720: die neuen Zeilen stehen nach einer Live-Suche auf der Karte', { skip: !hasDom && 'jsdom fehlt' }, async () => {
+  const row = (lat, tags) => C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? 10 : tags[f] || '').join('|');
+  const rows = [];
+  for (const [area, lat] of [['Nordviertel', 50.02], ['Südviertel', 49.98]]) {
+    rows.push(row(lat, { place: 'suburb', name: area }));
+    for (let i = 1; i <= 6; i++) {
+      rows.push(row(lat + i * 0.0003, { shop: 'bakery', name: `${area} Bäcker ${i}`, opening_hours: 'Mo-Su 07:00-12:00' }));
+      rows.push(row(lat - i * 0.0003, { amenity: 'restaurant', name: `${area} Lokal ${i}`, opening_hours: 'Mo-Su 12:00-23:00' }));
+    }
+    rows.push(row(lat + 0.001, { shop: 'supermarket', name: 'Lidl' }), row(lat - 0.001, { amenity: 'pharmacy', name: `${area} Apotheke` }));
+    rows.push(row(lat + 0.0011, { amenity: 'marketplace', name: 'Markthalle', opening_hours: 'Sa 08:00-14:00' }));
+    rows.push(row(lat + 0.0012, { highway: 'pedestrian', name: 'Gasse' }), row(lat + 0.0013, { place: 'square', name: 'Domplatz' }));
+  }
+  const csv = '@lat|@lon|' + C.FIELDS.slice(2).join('|') + '\n' + rows.join('\n') + '\n';
+  const hit = [{ lat: '50', lon: '10', boundingbox: ['49.95', '50.05', '9.95', '10.05'], display_name: 'Testhausen, Land', importance: 0.6 }];
+  const w = bootApp({ fetch: async u => u.startsWith('https://nominatim.openstreetmap.org/') ? { ok: true, status: 200, json: async () => hit }
+    : C.OVERPASS_SERVERS.includes(u) ? { ok: true, status: 200, text: async () => csv } : undefined });
+  w.eval(require('node:fs').readFileSync(require('node:path').join(web, 'app-extra.js'), 'utf8'));
+  w.document.getElementById('checkin').value = '2027-05-07'; // Fr bis So
+  w.document.getElementById('checkout').value = '2027-05-09';
+  await search(w, 'Testhausen');
+  await until(() => w.document.querySelector('#area-0 .xcard'));
+  const txt = w.document.querySelector('#area-0 .xcard').textContent;
+  for (const re of [/Sonntags offen: 6 von 6 Läden/, /Samstag: Markt \d+ m \(Markthalle\)/, /Nach 22 Uhr offen: 6 von 6 Restaurants/, /Discounter \d+ m \(Lidl\), 1 von 1 Supermärkten/, /Fußgängerzonen im Umkreis: 1\./, /Plätze im Umkreis: 1 \(Domplatz\)/]) assert.match(txt, re);
+  assert.equal(w.errors.length, 0, String(w.errors));
+});
