@@ -197,20 +197,20 @@ Dateipfade: `ext/` = `extension/`.
 - R5-153 🟠 Die Bounding-Box umfasst bei Paris und Barcelona auch Umland und Meer. Nach Verwaltungsgrenze filtern.
 - R5-154 🟠 Daten sind 0,5–1,7 MB je Stadt (zusammen ~10 MB) und liegen im Git. Aggregat je Viertel (wenige 10 KB) oder Auslieferung außerhalb des Repos. `Cache-Control` für `/data/*` fehlt.
 - R5-155 🟠 `web/vercel.json`: `immutable` ein Jahr auf `/fonts` und `/vendor` ohne Hash im Dateinamen, ein Leaflet-Update erreicht Stammnutzer nie. `robots.txt` lässt `/data/` crawlen. Kein `preconnect` für Kacheln, Nominatim, Overpass.
-- R5-156 🟢 Monatlicher Workflow: Daten neu holen, PR mit Änderung. Frische-Anzeige „Stand der Daten“ in der App, CI-Warnung ab 12 Monaten.
+- [x] R5-156 🟢 Monatlicher Workflow: Daten neu holen, PR mit Änderung. Frische-Anzeige „Stand der Daten“ in der App, CI-Warnung ab 12 Monaten. [dc-task:2789234985] Schon auf main: `.github/workflows/prefetch-cities.yml` holt die Daten und öffnet einen PR (bewusst alle zwei Monate, wegen der freiwilligen Overpass-Server und der Git-Größe), die App zeigt „Stand …“, `check:data` warnt schon ab 90 Tagen und bricht ab 180 ab. Nur abgehakt.
 - R5-157 🟢 Weitere Städte: Hamburg, München, Köln, Frankfurt, Leipzig, Dresden, London, Rom, Mailand, Florenz, Venedig, Neapel, Porto, Sevilla, Valencia, Kopenhagen, Stockholm, Krakau, Athen, Istanbul, Dublin, Edinburgh. Ferienregionen (Algarve, Costa Brava, Gardasee, Ostsee, Mallorca) brauchen neue Kategorien (Strand, Hafen).
 
 ## L. Neue Features 🟢
 
 Web-App
-- R5-158 🟢 Presets: Romantik, Nachteule, Frühaufsteher, Fotografie, Budget-Backpacker (Hostels, Imbiss).
-- R5-159 🟢 Gewicht pro Person in der Gruppe (Geburtstagskind ×2), dazu Fairness-Streifen: „Platz 1 bleibt bis 80 %, dann wechselt er zu Y“.
-- R5-160 🟢 „Wer verliert am meisten“ beim Platz-1-Viertel und das Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.
-- R5-161 🟢 Punkt-Check: Klick auf einen beliebigen Kartenpunkt bewertet genau diese Stelle (Pseudo-Viertel). Daraus Kompromiss-Heatmap.
-- R5-162 🟢 Einzelreisende: Heimweg-Wert (Bars bis zur nächsten Station oder zum Nachtbus), Alltagszeile (Wäscherei, Apotheke, Geldautomat), „Nachtruhe“ als eigener Balken (Bars im 150-m-Nahbereich).
-- R5-163 🟢 Stufenfrei zur Bahn (`wheelchair=*`), Hunde und Familie (`dog=yes`, `playground`), Lärmschicht für Städte mit offenen Lärmkarten.
-- R5-164 🟢 Exporte: GeoJSON/KML der Top-Viertel, Druckansicht (`@media print`), Kompaktmodus als Tabelle, Reise-Steckbrief als reiner Text.
-- R5-165 🟢 Städte per `<datalist>` aus `index.json` vorschlagen (ohne Nominatim-Autocomplete, das verboten ist). Tastaturkürzel (`/`, `J/K`, `F`).
+- [x] R5-158 🟢 Presets: Romantik, Nachteule, Frühaufsteher, Fotografie, Budget-Backpacker (Hostels, Imbiss). [dc-task:3179297644] Status: PR. Fotografie gab es schon (📸 Fotospots); neu: die vier anderen. Hostels werden nur auf der Karte genannt (erst mit neu geholten Daten), nicht gewertet.
+- [x] R5-159 🟢 Gewicht pro Person in der Gruppe (Geburtstagskind ×2), dazu Fairness-Streifen: „Platz 1 bleibt bis 80 %, dann wechselt er zu Y“. [dc-task:4285280385] Status: PR. Das Gewicht wirkt im Schnitt (×2 zählt wie zwei gleiche Personen), Regler am ⚙️ der Person.
+- [x] R5-160 🟢 „Wer verliert am meisten“ beim Platz-1-Viertel und das Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert. [dc-task:2158256707] Status: PR. „Wer steckt zurück?“ gab es schon; neu: das Gegenspieler-Paar.
+- [x] R5-161 🟢 Punkt-Check: Klick auf einen beliebigen Kartenpunkt bewertet genau diese Stelle (Pseudo-Viertel). Daraus Kompromiss-Heatmap. [dc-task:3354367491] Status: PR.
+- [x] R5-162 🟢 Einzelreisende: Heimweg-Wert (Bars bis zur nächsten Station oder zum Nachtbus), Alltagszeile (Wäscherei, Apotheke, Geldautomat), „Nachtruhe“ als eigener Balken (Bars im 150-m-Nahbereich). [dc-task:0345330718] Status: PR. Ohne Nachtbus (nicht in den Daten). Die Alltagszeile erscheint bei Live-Suchen; vorab geladene Städte erst nach dem nächsten Datenlauf.
+- [x] R5-163 🟢 Stufenfrei zur Bahn (`wheelchair=*`), Hunde und Familie (`dog=yes`, `playground`), Lärmschicht für Städte mit offenen Lärmkarten. [dc-task:1295877068] Status: PR, ohne Lärmschicht. [rejected: Lärmschicht braucht je Stadt fremde Kartendienste mit eigener Lizenz, neue Fremdhosts in CSP und Datenschutztext]. Stufenfrei und Hunde: Live-Suchen sofort, vorab geladene Städte erst nach dem nächsten Datenlauf.
+- [x] R5-164 🟢 Exporte: GeoJSON/KML der Top-Viertel, Druckansicht (`@media print`), Kompaktmodus als Tabelle, Reise-Steckbrief als reiner Text. [dc-task:3242455833] Status: PR.
+- [x] R5-165 🟢 Städte per `<datalist>` aus `index.json` vorschlagen (ohne Nominatim-Autocomplete, das verboten ist). Tastaturkürzel (`/`, `J/K`, `F`). [dc-task:0117654381] Status: PR.
 - [x] R5-166 🟢 Statische Stadtseiten `/staedte/barcelona` aus `data/*.json` per Skript („Beste Viertel für Paare/Familien/Party“), `FAQPage`- und `WebApplication`-JSON-LD, `llms.txt`, `lastmod` in `sitemap.xml`. [dc-task:1971208950] Status: PR. Stadtseiten und lastmod gab es schon; neu: sichtbare FAQ mit FAQPage-JSON-LD, WebApplication, llms.txt, lastmod der Übersichten. Paare: keine eigene Gewichtung, die Antwort sagt das.
 - [x] R5-167 🟢 Overpass-Zwischenstand: veraltete Daten (`stale-if-error`) mit Hinweis „Stand TT.MM.“ anzeigen, statt nichts. [dc-task:1248416752] Schon auf main: bei Serverausfall zeigt die App bis zu 30 Tage alte gespeicherte Orte mit Datum (`run`, app.js; Test r5-28-30-suche). Nur abgehakt.
 - [x] R5-168 🟢 „Alle sehen, was drin steckt“: Live-Badge in der App, welche Hosts gerade kontaktiert werden (Nominatim, Overpass, Kacheln). [dc-task:4056115211] Status: PR. Zeile unter dem Status der App nennt laufende fremde Abrufe (app-extra.js, Kacheln über app.js).
