@@ -56,7 +56,7 @@ const airbnb = (a, city) => SM.airbnbUrl({ lat: a.lat, lon: a.lon, name: a.name,
 export function rankCity(d) {
   // Gleiche Logik wie die Web-App (shared/core.js, web/scoring.js): nur echte Viertel, Plätze zählen als Orte,
   // Viertel mit zu wenig Orten oder zu weit vom Zentrum fallen heraus, Empfehlungen mit Mindestabstand (pickDiverse)
-  const { areas, raw } = C.splitRows(C.rowsToTags(d.fields, d.rows), SM.categoriesOf);
+  const { areas, raw } = C.splitRows(C.fileTags(d), SM.categoriesOf);
   const pois = SM.dedupePois(raw);
   SM.scoreAreas(areas, pois, RADIUS);
   SM.annotateCentre(areas, SM.fromFile(d).geo);
@@ -80,15 +80,15 @@ export function rankCity(d) {
 // ---- Ausbau der Stadtseiten (R10): alles aus den Daten, nichts erfunden ----
 const L10N = {
   de: {
-    cat: { party: 'Bars, Pubs und Clubs', food: 'Restaurants und Imbisse', chill: 'Cafés, Parks und Gärten', sights: 'Sehenswürdigkeiten', transit: 'Haltestellen und Bahnhöfe', shop: 'Einkaufsorte', sport: 'Sportorte', kids: 'Spielplätze und Kinderorte', arts: 'Theater und Kinos', photo: 'Aussichtspunkte und Kunstwerke' },
-    catUse: ['party', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKm(v), and: ' und ',
+    cat: { party: 'Bars und Pubs', clubs: 'Clubs', food: 'Restaurants und Imbisse', chill: 'Cafés, Parks und Gärten', sights: 'Sehenswürdigkeiten', transit: 'Haltestellen und Bahnhöfe', shop: 'Einkaufsorte', sport: 'Sportorte', kids: 'Spielplätze und Kinderorte', arts: 'Theater und Kinos', photo: 'Aussichtspunkte und Kunstwerke' },
+    catUse: ['party', 'clubs', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKm(v), and: ' und ',
   },
   en: {
-    cat: { party: 'bars, pubs and clubs', food: 'restaurants and takeaways', chill: 'cafés, parks and gardens', sights: 'sights', transit: 'stops and stations', shop: 'shopping places', sport: 'sports places', kids: 'playgrounds and kids’ places', arts: 'theatres and cinemas', photo: 'viewpoints and artworks' },
-    catUse: ['party', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKmEn(v), and: ' and ',
+    cat: { party: 'bars and pubs', clubs: 'clubs', food: 'restaurants and takeaways', chill: 'cafés, parks and gardens', sights: 'sights', transit: 'stops and stations', shop: 'shopping places', sport: 'sports places', kids: 'playgrounds and kids’ places', arts: 'theatres and cinemas', photo: 'viewpoints and artworks' },
+    catUse: ['party', 'clubs', 'food', 'chill', 'sights', 'transit', 'kids'], km: v => fmtKmEn(v), and: ' and ',
   },
 };
-const EN_CAT = { party: 'Party', chill: 'Relax', sights: 'Sights', food: 'Food', transit: 'Transit', shop: 'Shopping', sport: 'Sport', kids: 'Kids', arts: 'Culture', photo: 'Photo spots' };
+const EN_CAT = { daily: 'Everyday', clubs: 'Clubs', party: 'Bars', chill: 'Relax', sights: 'Sights', food: 'Food', transit: 'Transit', shop: 'Shopping', sport: 'Sport', kids: 'Kids', arts: 'Culture', photo: 'Photo spots' };
 const nf = (n, lang) => n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
 // Zahlen je Kategorie aus den Daten (dedupePois-Ergebnis)
 function catList(r, lang) {
@@ -117,7 +117,7 @@ const SVG_CSS = '.bars{display:block;max-width:100%;height:auto;margin:10px 0}.b
 // Rechenweg: Gewichte je Reisetyp stammen aus C.PRESETS, Zahlen aus den Konstanten dieser Datei
 function weightsTable(lang) {
   const L = L10N[lang], types = lang === 'de' ? TYPES : TYPES_EN;
-  const cats = Object.keys(C.CATEGORIES).filter(c => c !== 'lux'); // die Luxusorte gewichtet hier kein gezeigter Typ
+  const cats = Object.keys(C.CATEGORIES).filter(k => types.some(([ty]) => C.PRESETS[ty].w[k])); // „Alltag“ gehört zu keinem der gezeigten Typen
   const head = `<tr><th scope="col">${lang === 'de' ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(lang === 'de' ? C.CATEGORIES[k].label : EN_CAT[k])}</th>`).join('')}</tr>`;
   const body = types.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${cats.map(c => `<td>${C.PRESETS[k].w[c] ?? 0}</td>`).join('')}</tr>`).join('');
   return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
