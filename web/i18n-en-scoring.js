@@ -2,6 +2,7 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    '{name} vergleichen': 'Compare {name}',
     'Link zu {name} kopieren': 'Copy link to {name}',
     '🔗 Link': '🔗 Link',
     'Ruhig': 'Quiet',

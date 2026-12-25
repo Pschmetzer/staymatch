@@ -34,3 +34,7 @@ test('R6-278: Ergebnisse sind eine geordnete Liste', () => {
 test('R6-279: Fehlerzeilen mit role=alert', () => {
   for (const f of ['app.html', 'en/app.html']) for (const id of ['errMsg', 'anchorErr']) assert.match(read(f), new RegExp(`id="${id}" role="alert"`));
 });
+
+test('R6-280: jede Vergleichen-Checkbox nennt ihr Viertel', () => {
+  assert.match(read('scoring.js'), /data-k="\$\{k\}" aria-label="\$\{t\('\{name\} vergleichen', \{ name \}\)\}"/);
+});

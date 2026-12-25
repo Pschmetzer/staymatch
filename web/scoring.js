@@ -694,7 +694,7 @@
       <div class="actions"><a class="btn" href="${o.url}" target="_blank" rel="noopener" aria-label="${abnbT}">${t('Unterkünfte hier auf Airbnb ansehen →')}</a>
       <a class="sub2" href="${osm}" target="_blank" rel="noopener" aria-label="${t('Auf Karte ansehen: {name} (neuer Tab)', { name })}">${t('Auf Karte ansehen')}</a>
       <button type="button" class="link" data-link="${k}" aria-label="${t('Link zu {name} kopieren', { name })}">${t('🔗 Link')}</button>
-      <label class="cmp"><input type="checkbox" data-k="${k}" ${o.cmp ? 'checked' : ''}> ${t('Vergleichen')}</label></div>
+      <label class="cmp"><input type="checkbox" data-k="${k}" aria-label="${t('{name} vergleichen', { name })}" ${o.cmp ? 'checked' : ''}> ${t('Vergleichen')}</label></div>
     </article>`;
   }
 
