@@ -29,3 +29,17 @@ test('build-plugin-zip.sh: ZIP ohne localhost, check-zip.mjs schlägt sonst an',
   execFileSync('zip', ['-qr', '-X', bad, '.', '-x', '.*', '-x', '*/.*'], { cwd: path.join(root, 'extension') });
   assert.throws(() => check(bad), e => /localhost.*manifest\.json/.test(String(e.stderr)));
 });
+
+// R5-141: derselbe Stand ergibt dasselbe ZIP, auch zu anderer Zeit und in anderer Zeitzone
+test('build-plugin-zip.sh: zwei Bauten sind Byte für Byte gleich', { skip }, async t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-zip-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const build = (name, TZ) => {
+    const zip = path.join(tmp, name);
+    execFileSync('sh', [path.join(root, 'scripts', 'build-plugin-zip.sh'), zip], { stdio: 'ignore', env: { ...process.env, TZ } });
+    return fs.readFileSync(zip);
+  };
+  const a = build('a.zip', 'UTC');
+  await new Promise(r => setTimeout(r, 2100)); // ZIP-Zeitstempel haben eine Auflösung von 2 Sekunden
+  assert.ok(a.equals(build('b.zip', 'Asia/Tokyo')));
+});
