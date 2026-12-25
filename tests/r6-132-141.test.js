@@ -21,10 +21,7 @@ test('R6-133: Passt-Wert steht als Wort im Panel und im Vergleich', { skip }, as
   assert.deepEqual([80, 75, 74, 55, 54].map(R.scoreWord), ['Gut', 'Gut', 'Mittel', 'Mittel', 'Schwach']);
   const { doc } = makePage({ body: searchBody(), chrome: chromeMock() });
   const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
-  for (const el of box.querySelectorAll('.score')) {
-    const [n, word] = el.textContent.split(' · ');
-    assert.equal(word, R.scoreWord(+n));
-  }
+  for (const el of box.querySelectorAll('.score')) assert.equal(el.parentElement.querySelector('.level').textContent, R.scoreWord(+el.textContent));
   assert.ok(box.querySelector('.score'));
 });
 
