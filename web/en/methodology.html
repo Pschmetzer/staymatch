@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology: how StayMatch scores neighborhoods · StayMatch</title>
+<meta name="description" content="How neighborhood points are calculated: weights per trip type, 800 m radius, OpenStreetMap data and its date for each city.">
+<link rel="canonical" href="https://staymatch.pro/en/methodology">
+<link rel="alternate" hreflang="de" href="https://staymatch.pro/methodik">
+<link rel="alternate" hreflang="en" href="https://staymatch.pro/en/methodology">
+<link rel="alternate" hreflang="x-default" href="https://staymatch.pro/methodik">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="Methodology: how StayMatch scores neighborhoods · StayMatch"><meta property="og:description" content="How neighborhood points are calculated: weights per trip type, 800 m radius, OpenStreetMap data and its date for each city."><meta property="og:url" content="https://staymatch.pro/en/methodology">
+<meta property="og:image" content="https://staymatch.pro/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/legal.css?v=f4fed9e0">
+<script src="/theme-legal.js"></script>
+<style>.tw{overflow-x:auto;margin:10px 0}.tw table{border-collapse:collapse;font-size:14px}.tw caption{text-align:left;color:var(--muted);padding-bottom:4px}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--text)}.tw td{text-align:right}ol{padding-left:22px}.tw:focus-visible{outline:2px solid var(--accent)}time{white-space:nowrap}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"StayMatch","item":"https://staymatch.pro/en"},{"@type":"ListItem","position":2,"name":"Methodology","item":"https://staymatch.pro/en/methodology"}]},{"@type":"WebPage","@id":"https://staymatch.pro/en/methodology","url":"https://staymatch.pro/en/methodology","name":"Methodology: how StayMatch scores neighborhoods · StayMatch","inLanguage":"en","dateModified":"2026-11-14"}]}</script>
+</head><body><main>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/en">StayMatch</a> › <span aria-current="page">Methodology</span></nav>
+<h1>Methodology: how StayMatch scores neighborhoods</h1>
+<p>This page describes the points in the neighborhood finder and on the city pages. They are an estimate from map data, not prices and not reviews.</p>
+<section id="daten"><h2>Data</h2>
+<p>All places and neighborhoods come from OpenStreetMap (© OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a>), fetched through the Overpass API. A neighborhood is whatever is mapped there as a suburb, quarter or neighborhood. Fast food counts as one third of a restaurant.</p></section>
+<section id="rechnung"><h2>Calculation</h2>
+<ol>
+<li>For each neighborhood we count the places of every category within its radius. A place right at the neighborhood point counts 1, one at the edge 0.5.</li>
+<li>The reference per category is the 95th percentile of a city’s neighborhoods. Up to it the value is 0.9 × square root(sum / reference); above it rises to 1 at the highest neighborhood.</li>
+<li>Public transport counts as the distance to the nearest station: full up to 300 m, zero from 1,200 m.</li>
+<li>A trip type gets the weighted share of its wishes that are met. Negative weights take something off. Result: 0 to 100.</li>
+<li>City pages only show neighborhoods with at least 10 places (and at least 2 from the wanted categories), at most 6 km from the center.</li>
+<li>In the neighborhood finder a group score is 60% the least satisfied person and 40% the average (adjustable; from 10 people, the mean of the two lowest). Wishes such as quiet or an anchor point can shift the values further.</li>
+</ol></section>
+<section id="radius"><h2>Radii</h2>
+<ul>
+<li>Radius of a neighborhood (places counted): <b>800 m</b></li>
+<li>Radius for drawbacks (negative weights): <b>200 m</b></li>
+<li>Minimum distance between two recommendations on the city pages: <b>1,200 m</b></li>
+</ul></section>
+<section id="gewichte"><h2>Weights per trip type</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Weights per trip type"><table><caption>Weights per trip type (negative = a drawback)</caption><tr><th scope="col">Trip type</th><th scope="col">Party</th><th scope="col">Relax</th><th scope="col">Sights</th><th scope="col">Food</th><th scope="col">Transit</th><th scope="col">Shopping</th><th scope="col">Sport</th><th scope="col">Kids</th><th scope="col">Culture</th><th scope="col">Photo spots</th><th scope="col">Luxury places</th></tr><tr><th scope="row">Party</th><td>1</td><td>0.1</td><td>0.1</td><td>0.4</td><td>0.4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Chill</th><td>-1</td><td>1</td><td>0.2</td><td>0.5</td><td>0.2</td><td>0.1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Sightseeing</th><td>0.1</td><td>0.2</td><td>1</td><td>0.4</td><td>0.7</td><td>0.1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Foodie</th><td>0.2</td><td>0.2</td><td>0.2</td><td>1</td><td>0.3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Family</th><td>-0.8</td><td>1</td><td>0.6</td><td>0.6</td><td>0.5</td><td>0.2</td><td>0.1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Nature</th><td>-0.3</td><td>1</td><td>0.4</td><td>0.3</td><td>0.2</td><td>0</td><td>0.2</td><td>0.2</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Shopping</th><td>0</td><td>0.2</td><td>0.2</td><td>0.4</td><td>0.4</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Sport</th><td>-0.2</td><td>0.5</td><td>0.1</td><td>0.3</td><td>0.3</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Culture</th><td>-0.1</td><td>0.3</td><td>0.6</td><td>0.5</td><td>0.6</td><td>0.1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><th scope="row">Photo spots</th><td>0</td><td>0.3</td><td>0.4</td><td>0.3</td><td>0.4</td><td>0</td><td>0</td><td>0</td><td>0.2</td><td>1</td><td>0</td></tr><tr><th scope="row">Romance</th><td>-0.5</td><td>0.9</td><td>0.7</td><td>0.8</td><td>0.3</td><td>0</td><td>0</td><td>0</td><td>0.4</td><td>0.6</td><td>0</td></tr><tr><th scope="row">Night owl</th><td>1</td><td>0</td><td>0</td><td>0.7</td><td>0.8</td><td>0</td><td>0</td><td>0</td><td>0.3</td><td>0</td><td>0</td></tr><tr><th scope="row">Early bird</th><td>-0.7</td><td>0.8</td><td>0.6</td><td>0.3</td><td>0.6</td><td>0</td><td>0.4</td><td>0</td><td>0</td><td>0.3</td><td>0</td></tr><tr><th scope="row">Backpacker</th><td>0.5</td><td>0.3</td><td>0.5</td><td>0.8</td><td>1</td><td>0.2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Luxury/Comfort</th><td>-0.2</td><td>0.5</td><td>0.6</td><td>0.8</td><td>0.2</td><td>0.7</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.8</td></tr></table></div></section>
+<section id="stand"><h2>Data date</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Data date per city"><table><caption>Data date per city</caption><tr><th scope="col">City</th><th scope="col">Date</th><th scope="col">Neighborhoods</th><th scope="col">Places</th></tr>
+<tr><th scope="row"><a href="/en/cities/amsterdam">Amsterdam</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>184</td><td>15,848</td></tr>
+<tr><th scope="row"><a href="/en/cities/antwerp">Antwerp</a></th><td><time datetime="2026-11-14">2026-11-14</time></td><td>112</td><td>3,210</td></tr>
+<tr><th scope="row"><a href="/en/cities/barcelona">Barcelona</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>118</td><td>15,082</td></tr>
+<tr><th scope="row"><a href="/en/cities/berlin">Berlin</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>250</td><td>17,678</td></tr>
+<tr><th scope="row"><a href="/en/cities/bologna">Bologna</a></th><td><time datetime="2026-11-14">2026-11-14</time></td><td>64</td><td>2,913</td></tr>
+<tr><th scope="row"><a href="/en/cities/brussels">Brussels</a></th><td><time datetime="2026-11-14">2026-11-14</time></td><td>121</td><td>5,853</td></tr>
+<tr><th scope="row"><a href="/en/cities/budapest">Budapest</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>248</td><td>7,882</td></tr>
+<tr><th scope="row"><a href="/en/cities/lisbon">Lisbon</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>167</td><td>7,211</td></tr>
+<tr><th scope="row"><a href="/en/cities/madrid">Madrid</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>172</td><td>24,983</td></tr>
+<tr><th scope="row"><a href="/en/cities/malaga">Málaga</a></th><td><time datetime="2026-11-14">2026-11-14</time></td><td>245</td><td>2,385</td></tr>
+<tr><th scope="row"><a href="/en/cities/palma">Palma</a></th><td><time datetime="2026-11-14">2026-11-14</time></td><td>151</td><td>2,506</td></tr>
+<tr><th scope="row"><a href="/en/cities/paris">Paris</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>107</td><td>24,352</td></tr>
+<tr><th scope="row"><a href="/en/cities/prague">Prague</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>117</td><td>12,326</td></tr>
+<tr><th scope="row"><a href="/en/cities/rome">Rome</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>148</td><td>9,477</td></tr>
+<tr><th scope="row"><a href="/en/cities/salzburg">Salzburg</a></th><td><time datetime="2026-11-14">2026-11-14</time></td><td>23</td><td>1,372</td></tr>
+<tr><th scope="row"><a href="/en/cities/warsaw">Warsaw</a></th><td><time datetime="2026-11-14">2026-11-14</time></td><td>206</td><td>6,959</td></tr>
+<tr><th scope="row"><a href="/en/cities/vienna">Vienna</a></th><td><time datetime="2026-11-13">2026-11-13</time></td><td>216</td><td>11,757</td></tr>
+<tr><th scope="row"><a href="/en/cities/zurich">Zurich</a></th><td><time datetime="2026-11-14">2026-11-14</time></td><td>128</td><td>4,985</td></tr></table></div></section>
+<section id="plugin"><h2>Stays in the extension</h2>
+<p>The extension scores individual stays differently, see <a href="/en#rechnen">How we score</a>.</p></section>
+<footer>
+<p><a href="/en/cities">All cities at a glance</a> · <a href="/en/app">Neighborhood finder</a></p>
+<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/methodik" hreflang="de">Deutsch</a></li><li><a href="/datenschutz" hreflang="de">Datenschutz</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
+</footer>
+</main>
+</body></html>
