@@ -193,6 +193,7 @@
     if (sig === lastSig) { if (lastView) applyBadges(); return; } // Panel nicht neu bauen, aber Plaketten nach Airbnb-Neuaufbau wieder setzen
     lastSig = sig;
     if (sig !== dataSig) { dataSig = sig; dataAt = Date.now(); }
+    const run = ++runNo; // R6-159, R6-174
     // R6-160: scheitert der Lauf, Signatur freigeben, sonst würde diese Seite nie neu bewertet
     try { await evaluate(current, run); }
     catch (e) { if (run === runNo) lastSig = ''; throw e; }
@@ -213,11 +214,11 @@
     if (!paused && !unchanged(stored.pool, pool)) chrome.storage.local.set({ pool }).catch?.(() => {});
     cache = { current, sp, sf, stored, savedTrip, items, pool };
     SMC.recordQuality(current); // R5-174: nur beim Lesen der Seite, nicht bei jedem Chip-Klick
-    evaluate();
+    rescore();
   }
 
   // Bewertet den gelesenen Stand (cache) neu und zeichnet; liest weder DOM noch Speicher
-  function evaluate() {
+  function rescore() {
     const { current, sp, sf, stored, savedTrip, items, pool } = cache;
     const paused = settings.pauseUntil > Date.now();
     const byId = new Map(current.map(l => [l.id, l]));
@@ -324,7 +325,7 @@
     // Auch bei Filteränderungen neu schreiben (lastView.saveLast), sonst empfiehlt das Popup weiter ausgefilterte Unterkünfte
     let savedLast = stored.lastSearch;
     lastView.saveLast = () => {
-      const next = { at: Date.now(), url: location.href, nights, people, order: shortlist(ranked, disliked).slice(0, 300).map(l => l.id), scores: shortlist(ranked, disliked).slice(0, 300).map(l => l.rank.score), centre, top: shortlist(ranked, disliked).slice(0, 10).map(l => ({ id: l.id, title: l.title, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, totalPrice: l.totalPrice, currency: l.currency, isTotal: !!l.isTotal, monthly: !!l.monthly, score: l.rank.score, why: l.rank.why, warn: warnings(l), stay: l.rank.stay, ppnPerson: l.rank.ppn?.person ?? null, url: `${location.origin}/rooms/${l.id}` })) };
+      const next = { at: Date.now(), url: location.href, nights, people, order: shortlist(ranked, disliked).slice(0, 300).map(l => l.id), scores: shortlist(ranked, disliked).slice(0, 300).map(l => l.rank.score), centre, top: shortlist(ranked, disliked).slice(0, 10).map(l => ({ id: l.id, title: l.title, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, totalPrice: l.totalPrice, currency: l.currency, isTotal: !!l.isTotal, monthly: !!l.monthly, score: l.rank.score, why: l.rank.why, warn: warnings(l), stay: l.rank.stay, ppnPerson: l.rank.ppn?.person ?? null, image: l.image || null, lux: l.rank.luxury?.state === true, url: `${location.origin}/rooms/${l.id}` })) };
       if (paused || unchanged(savedLast, next)) return;
       savedLast = next;
       chrome.storage.local.set({ lastSearch: next });
@@ -562,7 +563,7 @@
     const coverageText = l => { const c = l.rank.coverage; return c && c.have < c.of ? t('search.coverage', { have: c.have, of: c.of }) : ''; };
     const eb = R.effectiveBudget(ctx);
     const budgetKnown = !!(R.effectiveBudget(ctx) || ctx.budgetPerNight);
-    const setQuick = async patch => { if (patch.wishes) wishNote = false; quick = { ...quick, ...patch }; if (cache) { cache.stored.quick = quick; evaluate(); } await chrome.storage.local.set({ quick }); };
+    const setQuick = async patch => { if (patch.wishes) wishNote = false; quick = { ...quick, ...patch }; if (cache) { cache.stored.quick = quick; rescore(); } await chrome.storage.local.set({ quick }); };
     // R6-42: „change“ kommt mitten im Tab-Wechsel; erst neu bauen, wenn der Fokus angekommen ist
     const setQuickLater = patch => setTimeout(() => setQuick(patch));
     const pageCur = ctx.budgetCurrency || (X ? X.pageCurrency(lastView.listings) : null); // Währung aus der Seite statt festem „€“

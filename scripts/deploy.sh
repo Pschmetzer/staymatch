@@ -2,6 +2,7 @@
 # Prüft, baut das Plugin-ZIP und lädt den Build (dist/, aus web/) nach Vercel hoch (Auto-Deploy ist bewusst aus).
 # Benötigt: Node, vercel-CLI (angemeldet). Optional: VERCEL_SCOPE=<team> für Team-Projekte,
 # SITE_URL=<Adresse> für den Smoke-Test (Standard: https://staymatch.pro).
+# Bricht ab, solange web/impressum.html „TODO Nutzer“ enthält.
 set -e
 cd "$(dirname "$0")/.."
 
@@ -15,6 +16,11 @@ if [ "$(git rev-list --count HEAD..origin/main)" -gt 0 ]; then
 fi
 if [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ]; then
   echo "Abbruch: dieser Stand hat Commits, die nicht auf origin/main sind. Erst pushen und mergen." >&2; exit 1
+fi
+
+# Kein Platzhalter-Impressum veröffentlichen. Nur im Notfall: SKIP_IMPRESSUM_CHECK=1
+if [ -z "$SKIP_IMPRESSUM_CHECK" ] && grep -q 'TODO Nutzer' web/impressum.html; then
+  echo "Abbruch: web/impressum.html enthält noch „TODO Nutzer“. Impressum ausfüllen (im Notfall: SKIP_IMPRESSUM_CHECK=1)." >&2; exit 1
 fi
 
 # CI dieses Commits muss grün sein (lokal fehlen oft die DOM-Tests). Nur im Notfall: SKIP_CI_CHECK=1
