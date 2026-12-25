@@ -489,7 +489,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 ### Dark und Light
 
-355. **R7-355** 🟠 **Systemdunkel wird ignoriert** (`web/index.html:283` `let t = 'light'`) Ohne gespeicherte Wahl bekommt jede Person Hell, obwohl die CSS (`:49-54`) dem System folgen könnte; R6-336 kritisiert nur den Kommentar. Entscheidung treffen: entweder `t` leer lassen und System folgen oder Kommentar und Legal-/Stadtseiten auf Hell angleichen. (S)
+355. **R7-355** 🟠 **Systemdunkel wird ignoriert** (`web/index.html:283` `let t = 'light'`) Ohne gespeicherte Wahl bekommt jede Person Hell, obwohl die CSS (`:49-54`) dem System folgen könnte; R6-336 kritisiert nur den Kommentar. Entscheidung treffen: entweder `t` leer lassen und System folgen oder Kommentar und Legal-/Stadtseiten auf Hell angleichen. (S) [x] Auf main entschieden: Hell als Standard, Kommentare in theme-home.js und legal.css angeglichen. [dc-task:2609865296]
 356. **R7-356** 🟢 **Favicon ohne Dunkel-Variante** (`web/favicon.svg:1`) SVG-Favicons können `@media (prefers-color-scheme: dark)` enthalten; Kreis bekommt im dunklen Tab-Leiste einen hellen Rand. (S)
 357. **R7-357** 🟢 **theme-color nur ein Wert im HTML** (`web/index.html:8`) Zwei Meta-Tags mit `media="(prefers-color-scheme: dark)"` setzen Farbe schon vor JavaScript richtig. (S)
 358. **R7-358** 🟢 **Rechtsseiten ohne Umschalter** (`web/legal.css:1-2`) Wer auf der Startseite Dunkel wählt, landet auf Impressum im System-Modus. `sm_theme` per 3-Zeilen-Skript lesen (CSP erlaubt Inline) oder bewusst dokumentieren. (S)
