@@ -123,7 +123,7 @@ function weightsTable(lang) {
   return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
 }
 const TABLE_CSS = '.tw{overflow-x:auto;margin:10px 0}.tw table{border-collapse:collapse;font-size:14px}.tw caption{text-align:left;color:var(--muted);padding-bottom:4px}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--text)}.tw td{text-align:right}';
-// Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ in robots.txt gesperrt ist; Lizenz und Quelle stehen drin
+// Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ nicht in den Index soll (X-Robots-Tag in vercel.json); Lizenz und Quelle stehen drin
 function datasetLd(d, name, url, lang, r) {
   return { '@type': 'Dataset', '@id': url + '#daten', name: lang === 'de' ? `Viertel-Wertungen ${name}` : `Neighborhood scores ${name}`,
     description: lang === 'de' ? `${r.areas} Viertel in ${name} mit Orten je Kategorie, bewertet für fünf Reisetypen. Grundlage: OpenStreetMap, Stand ${fmtDate(d.t)}.` : `${r.areas} neighborhoods in ${name} with places per category, scored for five trip types. Based on OpenStreetMap, as of ${fmtDate(d.t)}.`,
@@ -273,7 +273,7 @@ ${faqHtml(faq, 'de')}
 <li>Filtern: Viertel mit zu wenig Orten und Viertel weiter als ${MAX_CENTER_M / 1000} km vom Zentrum fallen heraus (${r.eligible} bleiben). Zwei Empfehlungen liegen mindestens ${fmtKm(MIN_DIST)} km auseinander.</li>
 </ol>
 ${weightsTable('de')}
-<p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>.</p></section>
+<p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>. Alle Regeln und Gewichte: <a href="/methodik">Methodik</a>.</p></section>
 <section id="daten"><h2>Datenquelle und Grenzen</h2>
 <p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p></section>
 ${nbHtml(key, ctx, 'de')}
@@ -383,7 +383,7 @@ ${faqHtml(faq, 'en')}
 <li>Filtering: neighborhoods with too few places and those further than ${MAX_CENTER_M / 1000} km from the center drop out (${r.eligible} remain). Two recommendations are at least ${fmtKmEn(MIN_DIST)} km apart.</li>
 </ol>
 ${weightsTable('en')}
-<p>The same calculation powers the <a href="/en/app?c=${encodeURIComponent(name)}">neighborhood finder</a>, with a group and your own wishes. To weigh several cities side by side: <a href="/en/compare">compare cities</a>.</p></section>
+<p>The same calculation powers the <a href="/en/app?c=${encodeURIComponent(name)}">neighborhood finder</a>, with a group and your own wishes. To weigh several cities side by side: <a href="/en/compare">compare cities</a>. All rules and weights: <a href="/en/methodology">Methodology</a>.</p></section>
 <section id="daten"><h2>Data source and limits</h2>
 <p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p></section>
 ${nbHtml(key, ctx, 'en')}
@@ -460,6 +460,93 @@ ${cards}
 `;
 }
 
+// Methodik-Seite /methodik und /en/methodology (R6-376): Gewichte, Umkreise und Datenstand, alles aus Code und Daten
+export const PRESET_EN = { daily: 'Everyday', party: 'Party', chill: 'Chill', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort' };
+export const methodUrl = lang => (lang === 'de' ? `${BASE}/methodik` : `${BASE}/en/methodology`);
+export function renderMethod(lang, items) {
+  const de = lang === 'de', url = methodUrl(lang);
+  const title = de ? 'Methodik: wie StayMatch Viertel bewertet · StayMatch' : 'Methodology: how StayMatch scores neighborhoods · StayMatch';
+  const desc = de ? `So entstehen die Viertel-Punkte: Gewichte der Reisetypen, Umkreis von ${RADIUS} m, Daten aus OpenStreetMap und ihr Stand je Stadt.`
+    : `How neighborhood points are calculated: weights per trip type, ${RADIUS} m radius, OpenStreetMap data and its date for each city.`;
+  const newest = items.map(i => i.c.date).sort().pop();
+  const day = iso => (de ? iso.split('-').reverse().join('.') : iso);
+  const cats = Object.keys(C.CATEGORIES);
+  const catLabel = k => (de ? C.CATEGORIES[k].label : EN_CAT[k] || 'Luxury places');
+  const presets = Object.entries(C.PRESETS);
+  const weights = `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Gewichte je Reisetyp' : 'Weights per trip type'}"><table><caption>${de ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption><tr><th scope="col">${de ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(catLabel(k))}</th>`).join('')}</tr>${presets.map(([k, p]) => `<tr><th scope="row">${esc(de ? p.label.replace(/^\P{L}+/u, '') : PRESET_EN[k] || k)}</th>${cats.map(c => `<td>${p.w[c] ?? 0}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const radii = (de ? [['Umkreis eines Viertels (Orte zählen)', C.RADIUS.area], ['Umkreis für Störendes (negative Gewichte)', C.RADIUS.disturb], ['Mindestabstand zweier Empfehlungen auf den Stadtseiten', MIN_DIST]]
+    : [['Radius of a neighborhood (places counted)', C.RADIUS.area], ['Radius for drawbacks (negative weights)', C.RADIUS.disturb], ['Minimum distance between two recommendations on the city pages', MIN_DIST]])
+    .map(([l, m]) => `<li>${l}: <b>${nf(m, lang)} m</b></li>`).join('\n');
+  const rows = items.map(({ c, r }) => `<tr><th scope="row"><a href="${de ? `/staedte/${c.slug}` : `/en/cities/${c.enSlug}`}">${esc(de ? c.name : c.enName)}</a></th><td><time datetime="${c.date}">${day(c.date)}</time></td><td>${nf(r.areas, lang)}</td><td>${nf(r.pois, lang)}</td></tr>`).join('\n');
+  const state = `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Datenstand je Stadt' : 'Data date per city'}"><table><caption>${de ? 'Datenstand je Stadt' : 'Data date per city'}</caption><tr><th scope="col">${de ? 'Stadt' : 'City'}</th><th scope="col">${de ? 'Stand' : 'Date'}</th><th scope="col">${de ? 'Viertel' : 'Neighborhoods'}</th><th scope="col">${de ? 'Orte' : 'Places'}</th></tr>\n${rows}</table></div>`;
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'StayMatch', item: de ? `${BASE}/` : `${BASE}/en` }, { '@type': 'ListItem', position: 2, name: de ? 'Methodik' : 'Methodology', item: url }] },
+    { '@type': 'WebPage', '@id': url, url, name: title, inLanguage: lang, dateModified: newest },
+  ] }).replace(/</g, '\\u003c');
+  const text = de ? {
+    h1: 'Methodik: wie StayMatch Viertel bewertet',
+    lead: 'Diese Seite beschreibt die Punkte im Viertel-Finder und auf den Stadtseiten. Sie sind eine Schätzung aus Kartendaten, keine Preise und keine Bewertungen.',
+    data: ['daten', 'Daten', `<p>Alle Orte und Viertel stammen aus OpenStreetMap (© OpenStreetMap-Mitwirkende, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a>), abgerufen über die Overpass-API. Als Viertel zählt, was dort als Stadtteil, Quartier oder Nachbarschaft eingetragen ist. Fast Food zählt nur zu einem Drittel wie ein Restaurant.</p>`],
+    calc: ['rechnung', 'Rechnung', [`Je Viertel zählen die Orte jeder Kategorie im Umkreis. Ein Ort direkt am Viertelpunkt zählt 1, am Rand des Umkreises 0,5.`,
+      `Bezugswert je Kategorie ist das 95. Perzentil der Viertel einer Stadt (bei Clubs mindestens 6, damit ein einzelner Club nicht schon als voll zählt). Bis dahin ist der Wert 0,9 × Wurzel(Summe / Bezugswert), darüber steigt er bis 1 beim höchsten Viertel.`,
+      `ÖPNV zählt als Weg zur nächsten Station: voll bis 300 m, null ab 1200 m.`,
+      `Ein Reisetyp bekommt den gewichteten Anteil seiner erfüllten Wünsche. Negative Gewichte ziehen davon etwas ab. Ergebnis: 0 bis 100.`,
+      `Die Stadtseiten zeigen nur Viertel mit mindestens 10 Orten (und mindestens 2 aus den gesuchten Kategorien), höchstens ${MAX_CENTER_M / 1000} km vom Zentrum.`,
+      `Im Viertel-Finder zählt für Gruppen zu 60 % die am wenigsten zufriedene Person und zu 40 % der Schnitt (änderbar; ab 10 Personen das Mittel der zwei niedrigsten Werte). Wünsche wie Ruhe oder ein Ankerpunkt können die Werte zusätzlich verschieben.`]],
+    radii: ['radius', 'Umkreise'], weights: ['gewichte', 'Gewichte der Reisetypen'], state: ['stand', 'Datenstand'],
+    plugin: ['plugin', 'Unterkünfte im Plugin', `<p>Die Punkte für einzelne Unterkünfte rechnet das Plugin anders, siehe <a href="/#rechnen">Wie wir rechnen</a>.</p>`],
+  } : {
+    h1: 'Methodology: how StayMatch scores neighborhoods',
+    lead: 'This page describes the points in the neighborhood finder and on the city pages. They are an estimate from map data, not prices and not reviews.',
+    data: ['daten', 'Data', `<p>All places and neighborhoods come from OpenStreetMap (© OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a>), fetched through the Overpass API. A neighborhood is whatever is mapped there as a suburb, quarter or neighborhood. Fast food counts as one third of a restaurant.</p>`],
+    calc: ['rechnung', 'Calculation', [`For each neighborhood we count the places of every category within its radius. A place right at the neighborhood point counts 1, one at the edge 0.5.`,
+      `The reference per category is the 95th percentile of a city’s neighborhoods (at least 6 for clubs, so that a single club does not count as full). Up to it the value is 0.9 × square root(sum / reference); above it rises to 1 at the highest neighborhood.`,
+      `Public transport counts as the distance to the nearest station: full up to 300 m, zero from 1,200 m.`,
+      `A trip type gets the weighted share of its wishes that are met. Negative weights take something off. Result: 0 to 100.`,
+      `City pages only show neighborhoods with at least 10 places (and at least 2 from the wanted categories), at most ${MAX_CENTER_M / 1000} km from the center.`,
+      `In the neighborhood finder a group score is 60% the least satisfied person and 40% the average (adjustable; from 10 people, the mean of the two lowest). Wishes such as quiet or an anchor point can shift the values further.`]],
+    radii: ['radius', 'Radii'], weights: ['gewichte', 'Weights per trip type'], state: ['stand', 'Data date'],
+    plugin: ['plugin', 'Stays in the extension', `<p>The extension scores individual stays differently, see <a href="/en#rechnen">How we score</a>.</p>`],
+  };
+  const sec = ([id, head, body]) => `<section id="${id}"><h2>${head}</h2>\n${body}</section>`;
+  return `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="de" href="${methodUrl('de')}">
+<link rel="alternate" hreflang="en" href="${methodUrl('en')}">
+<link rel="alternate" hreflang="x-default" href="${methodUrl('de')}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="${de ? 'de_DE' : 'en_US'}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${BASE}/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/legal.css?v=${CSS_V}">
+<script src="/theme-legal.js"></script>
+<style>${TABLE_CSS}ol{padding-left:22px}.tw:focus-visible{outline:2px solid var(--accent)}time{white-space:nowrap}</style>
+<script type="application/ld+json">${ld}</script>
+</head><body><main>
+<nav class="crumbs" aria-label="${de ? 'Brotkrümel' : 'Breadcrumb'}"><a href="${de ? '/' : '/en'}">StayMatch</a> › <span aria-current="page">${de ? 'Methodik' : 'Methodology'}</span></nav>
+<h1>${text.h1}</h1>
+<p>${text.lead}</p>
+${sec(text.data)}
+${sec([text.calc[0], text.calc[1], `<ol>\n${text.calc[2].map(x => `<li>${x}</li>`).join('\n')}\n</ol>`])}
+${sec([...text.radii, `<ul>\n${radii}\n</ul>`])}
+${sec([...text.weights, weights])}
+${sec([...text.state, state])}
+${sec(text.plugin)}
+<footer>
+<p><a href="${de ? '/staedte' : '/en/cities'}">${de ? 'Alle Städte im Überblick' : 'All cities at a glance'}</a> · <a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
+<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/en/methodology' : '/methodik'}" hreflang="${de ? 'en' : 'de'}">${de ? 'English' : 'Deutsch'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+</footer>
+</main>
+</body></html>
+`;
+}
+
 // Sitemap mit lastmod der Stadtseiten (= Datenstand der Stadt)
 export function renderSitemap(cities) {
   const newest = cities.map(c => c.date).sort().pop(); // Übersichten ändern sich mit dem jüngsten Datenstand
@@ -470,6 +557,8 @@ export function renderSitemap(cities) {
   // Städtevergleich (von Hand gepflegte Seiten DE/EN), gegenseitig per hreflang verbunden
   const cmpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/vergleich"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/compare"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/vergleich"/>\n  `;
   for (const p of ['vergleich', 'en/compare']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${cmpAlt}</url>`);
+  const methodAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${methodUrl('de')}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${methodUrl('en')}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${methodUrl('de')}"/>\n  `;
+  for (const l of ['de', 'en']) fixed.push(`  <url><loc>${methodUrl(l)}</loc><lastmod>${newest}</lastmod>${methodAlt}</url>`);
   // Je Stadt deutsche und englische Seite, gegenseitig per hreflang verbunden (Sitemap-Form der Alternativen)
   const alt = c => `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/staedte/${c.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/cities/${c.enSlug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/staedte/${c.slug}"/>\n  `;
   const pages = cities.flatMap(c => [
@@ -484,8 +573,17 @@ export function renderLlms(cities) {
 
 > Findet Stadtviertel, die zu einer Reisegruppe passen, aus OpenStreetMap-Daten (ODbL). Die Werte sind Schätzungen aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden.
 
+StayMatch ist kostenlos, Open Source (MIT) und ohne Konto: eine Chrome-Erweiterung, die Unterkünfte auf der Airbnb-Suchseite bewertet, und ein Viertel-Finder im Browser.
+
+## Zahlen
+- Städte mit vorberechneten Daten: ${cities.length}
+- Reisetypen auf den Stadtseiten: ${TYPES.length}; im Viertel-Finder wählbar: ${Object.keys(C.PRESETS).length}
+- Umkreis je Viertel: ${RADIUS} m
+
 ## Seiten
 - [Viertel-Finder](${BASE}/app): eigene Gruppe und Wünsche, im Browser gerechnet
+- [Methodik](${methodUrl('de')}) ([English](${methodUrl('en')})): Gewichte, Umkreise, Datenstand
+- [Chrome-Erweiterung als ZIP](${BASE}/staymatch-plugin.zip)
 - [Städteübersicht](${BASE}/staedte)
 - [Städtevergleich](${BASE}/vergleich)
 - [Datenschutz](${BASE}/datenschutz)
@@ -512,6 +610,8 @@ export function build({ check = false } = {}) {
   const items = data.map(([f, d], i) => ({ c: cities[i], r: rankCity(d), date: cities[i].date }));
   put(path.join(web, 'staedte.html'), renderOverview('de', items), 'staedte.html');
   put(path.join(web, 'en', 'cities.html'), renderOverview('en', items.slice().sort((a, b) => a.c.enName.localeCompare(b.c.enName))), 'en/cities.html');
+  put(path.join(web, 'methodik.html'), renderMethod('de', items), 'methodik.html');
+  put(path.join(web, 'en', 'methodology.html'), renderMethod('en', items), 'en/methodology.html');
   put(path.join(web, 'sitemap.xml'), renderSitemap(cities), 'sitemap.xml');
   put(path.join(web, 'llms.txt'), renderLlms(cities), 'llms.txt');
   return { files: files.length, stale };

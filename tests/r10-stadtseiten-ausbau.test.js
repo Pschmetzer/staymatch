@@ -39,9 +39,9 @@ test('Dataset-JSON-LD: ODbL-Lizenz, OSM als Quelle, kein Download-Link in das ge
     assert.ok(ds, f);
     assert.equal(ds.license, 'https://opendatacommons.org/licenses/odbl/1-0/');
     assert.match(ds.citation, /OpenStreetMap/);
-    assert.ok(!('distribution' in ds) && !h.includes('/data/'), f + ': /data/ steht in robots.txt auf Disallow');
+    assert.ok(!('distribution' in ds) && !h.includes('/data/'), f + ': /data/ soll nicht in den Index');
   }
-  assert.match(read('robots.txt'), /Disallow: \/data\//);
+  assert.match(read('vercel.json'), /data\/\.\*.*X-Robots-Tag", "value": "noindex"/);
 });
 
 test('Übersichtsseiten /staedte und /en/cities: alle Städte, Typ-Filter, hreflang, Sitemap', () => {

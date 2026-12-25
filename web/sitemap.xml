@@ -24,6 +24,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en/compare"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://staymatch.pro/vergleich"/>
   </url>
+  <url><loc>https://staymatch.pro/methodik</loc><lastmod>2026-11-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://staymatch.pro/methodik"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en/methodology"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://staymatch.pro/methodik"/>
+  </url>
+  <url><loc>https://staymatch.pro/en/methodology</loc><lastmod>2026-11-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://staymatch.pro/methodik"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en/methodology"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://staymatch.pro/methodik"/>
+  </url>
   <url><loc>https://staymatch.pro/staedte/amsterdam</loc><lastmod>2026-11-13</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://staymatch.pro/staedte/amsterdam"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en/cities/amsterdam"/>
