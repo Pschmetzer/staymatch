@@ -64,3 +64,16 @@ test('R6-128: Wünsche zu Klima, Treppen, Bett und Inserat greifen auf die Stich
   assert.deepEqual(R.reviewConflicts(['👍 wenig Treppen'], ['stairs']), []);
   assert.equal(R.reviewConflicts(H.reviewHints('Kein Aufzug.'), ['stairs']).length, 1);
 });
+
+test('R6-129: Wünsche Haustiere und Aufzug aus der Unterkunftsseite', () => {
+  const { pets, elevator } = X.EXTRA_WISHES;
+  assert.equal(pets.check(X.roomExtras({ rules: 'Haustiere erlaubt' })), true);
+  assert.equal(pets.check(X.roomExtras({ rules: 'Keine Haustiere erlaubt' })), false);
+  assert.equal(pets.check(X.roomExtras({ rules: 'No pets' })), false);
+  assert.equal(pets.check(X.roomExtras({ rules: 'Check-in ab 15 Uhr' })), null);
+  assert.equal(pets.check(null), null);
+  assert.equal(elevator.check(X.roomExtras({ amen: 'Aufzug\nWLAN' })), true);
+  assert.equal(elevator.check(X.roomExtras({ amen: 'WLAN' })), false);
+  assert.deepEqual(X.wishesFromSentence('mit Hund und Aufzug').wishes.sort(), ['elevator', 'pets']);
+  assert.ok(!X.wishesFromSentence('haustierfrei').wishes.includes('pets'));
+});
