@@ -66,10 +66,13 @@ const TYPE_D = { party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('
 let shown = 8;
 
 // ---- Rückgängig für Gruppenänderungen (Entfernen, Beispiel, Text, Vorlage) ----
-let undoSnap = null, undoTimer = null, undoSticky = false;
+// Stapel der letzten Schritte (neuester am Ende); Strg+Z bzw. ⌘Z nimmt sie nacheinander zurück
+const UNDO_MAX = 5, undoStack = [];
+let undoTimer = null, undoSticky = false;
 // full: auch Wünsche, Fairness und Formular sichern (Teilen-Link); bleibt dann bis zur nächsten eigenen Änderung
 function offerUndo(msg, full) {
-  undoSnap = { people: clone(people), ...(full && { wishes: [...wishes], fairness, form: formState() }) };
+  undoStack.push({ msg, people: clone(people), ...(full && { wishes: [...wishes], fairness, form: formState() }) });
+  if (undoStack.length > UNDO_MAX) undoStack.shift();
   undoSticky = !!full; $('undoMsg').textContent = msg; $('undo').hidden = false;
   armUndo();
 }
@@ -83,9 +86,12 @@ const armUndo = () => { clearTimeout(undoTimer); if (!undoSticky) undoTimer = se
 // Toast bleibt, solange Maus oder Fokus darauf liegen (WCAG 2.2.1)
 $('undo').addEventListener('mouseenter', () => clearTimeout(undoTimer)); $('undo').addEventListener('focusin', () => clearTimeout(undoTimer));
 $('undo').addEventListener('mouseleave', armUndo); $('undo').addEventListener('focusout', armUndo);
-$('undoBtn').onclick = () => {
-  if (!undoSnap) return;
-  const u = undoSnap; undoSnap = null; undoSticky = false; $('undo').hidden = true;
+function undo() {
+  const u = undoStack.pop();
+  if (!u) return false;
+  // Gibt es noch einen Schritt davor, bleibt der Hinweis mit dessen Text stehen
+  const prev = undoStack[undoStack.length - 1];
+  undoSticky = false; $('undo').hidden = !prev; if (prev) { $('undoMsg').textContent = prev.msg; armUndo(); }
   people = u.people.map(SM.cleanPerson).filter(Boolean);
   if (u.form) {
     wishes = u.wishes; store.set('sm_wishes', wishes); renderWishes();
@@ -93,7 +99,15 @@ $('undoBtn').onclick = () => {
     applyForm(u.form); syncMin(false); saveForm(); updateBudget();
   }
   save(); renderPeople();
-};
+  return true;
+}
+$('undoBtn').onclick = undo;
+// In Textfeldern bleibt Strg+Z beim Browser (Tippen zurücknehmen)
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+  if (e.target.matches?.('textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=button])')) return;
+  if (undo()) e.preventDefault();
+});
 
 // Standard-Zeitraum: in 4 Wochen, 4 Nächte
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -286,6 +300,7 @@ function tunePanel(p, n) {
 }
 function save(own = true) {
   if (own) endSticky();
+  if (own && $('undo').hidden) undoStack.length = 0; // Hinweis abgelaufen und neu geändert: Strg+Z soll das nicht überschreiben
   store.set('sm_people', people);
   rescore();
   // Änderungen gelten ab jetzt: alten Teilen-Link aus der Adresszeile nehmen, sonst überschreibt ein Neuladen die Eingaben

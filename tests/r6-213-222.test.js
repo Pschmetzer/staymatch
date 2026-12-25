@@ -60,3 +60,22 @@ test('R6-216: 20 Auswahlen bleiben, die 21. meldet, welche wegfällt', { skip },
   assert.match($('tplMsg').textContent, /„G0“ wurde dafür entfernt \(höchstens 20\)/);
   assert.equal(JSON.parse(w.localStorage.getItem('sm_groups')).length, 20);
 });
+
+test('R6-217: mehrere Schritte zurück, per Knopf und Strg+Z, höchstens fünf', { skip }, async () => {
+  const { w, $ } = await boot();
+  const count = () => w.SMApp.people().length;
+  const ctrlZ = (target = w.document.body) => target.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true }));
+  const add = i => { $('paste').value = 'P' + i; $('pasteAdd').click(); };
+  add(1); add(2);
+  $('undoBtn').click();
+  assert.equal(count(), 2);
+  assert.equal($('undo').hidden, false, 'der Schritt davor bleibt angeboten');
+  ctrlZ($('paste'));
+  assert.equal(count(), 2, 'im Textfeld gehört Strg+Z dem Browser');
+  ctrlZ();
+  assert.equal(count(), 1);
+  assert.equal($('undo').hidden, true);
+  for (let i = 0; i < 7; i++) add(i);
+  for (let i = 0; i < 7; i++) ctrlZ();
+  assert.equal(count(), 3, 'nur fünf Schritte');
+});
