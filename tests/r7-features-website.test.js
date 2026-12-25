@@ -183,7 +183,8 @@ test('404: englischer Text für nicht-deutsche Browser und /en-Pfade, sonst deut
   const en = run('https://staymatch.pro/staedte/lisbon', 'en-US');
   assert.equal(en.documentElement.lang, 'en');
   assert.equal(en.getElementById('home').getAttribute('href'), '/en');
-  assert.match(en.getElementById('guess').textContent, /^Did you mean Lissabon\?$/);
+  assert.match(en.getElementById('guess').textContent, /^Did you mean Lisbon\?$/);
+  assert.equal(en.querySelector('#guess a').getAttribute('href'), '/en/cities/lisbon');
   const enPath = run('https://staymatch.pro/en/xyz', 'de-DE');
   assert.equal(enPath.documentElement.lang, 'en');
   assert.equal(run('https://staymatch.pro/entdecken', 'de-DE').documentElement.lang, 'de');
@@ -191,6 +192,19 @@ test('404: englischer Text für nicht-deutsche Browser und /en-Pfade, sonst deut
   assert.equal(de.documentElement.lang, 'de');
   assert.equal(de.getElementById('home').getAttribute('href'), '/');
   assert.match(de.getElementById('guess').textContent, /^Meintest du Lissabon\?$/);
+});
+
+test('404: Links zu allen Stadtseiten, deutsch wie englisch auf vorhandene Dateien (R6-401)', { skip }, () => {
+  for (const [lang, dir] of [['de-DE', 'staedte'], ['en-US', 'en/cities']]) {
+    const d = new JSDOM(read('404.html'), {
+      url: 'https://staymatch.pro/nix', runScripts: 'dangerously',
+      beforeParse(w) { Object.defineProperty(w.navigator, 'language', { value: lang }); },
+    }).window.document;
+    const hrefs = [...d.querySelectorAll('#cities a')].map((a) => a.getAttribute('href'));
+    assert.equal(hrefs.pop(), '/' + dir);
+    const files = fs.readdirSync(path.join(web, dir)).filter((f) => f.endsWith('.html')).map((f) => `/${dir}/${f.slice(0, -5)}`);
+    assert.deepEqual(hrefs.sort(), files.sort(), lang);
+  }
 });
 
 test('Datenschutz: Selbst-nachprüfen-Abschnitt, neue Schnellsuch-Felder und Startseiten-Werkzeuge genannt', () => {
