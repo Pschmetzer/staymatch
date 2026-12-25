@@ -64,3 +64,10 @@ test('Englische Datenschutz-Kurzfassung ist verlinkt und nennt dieselben Städte
   const cities = fs.readdirSync(path.join(__dirname, '..', 'web', 'staedte')).filter((f) => f.endsWith('.html')).length;
   assert.ok(en.includes(`${cities} cities are preloaded`), 'Städtezahl');
 });
+
+test('en.html: Links auf deutschsprachige Ziele tragen hreflang="de" (R7-394)', () => {
+  const links = [...read('en.html').matchAll(/<a\b[^>]*>/g)].map((m) => m[0])
+    .filter((a) => /\shref="\/(datenschutz|impressum|app|staedte)(?=["/?#])/.test(a));
+  assert.ok(links.length >= 8, 'Links gefunden');
+  for (const a of links) assert.match(a, /\shreflang="de"/, a);
+});

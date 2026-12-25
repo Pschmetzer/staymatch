@@ -543,7 +543,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 391. **R7-391** 🟢 **Kein Test für `rel="noopener"` bei `target="_blank"`** (`web/index.html:396`, `:462`, `:582`) Heute korrekt; ein Test über alle HTML-Dateien hält es so. (S)
 392. **R7-392** 🟢 **Kein Test auf `width`/`height` bei Bildern** (`web/index.html:378`, `:515`) Ergänzt R6-462 als Test statt Skript: jede `<img>` in Startseiten hat beide Attribute (CLS). (S)
 393. **R7-393** 🟢 **Kein Test, dass `data-app`-Links aktualisiert werden** (`web/index.html:637`) Ein jsdom-Test tippt Stadt und prüft alle `a[data-app]`; R6-499 prüft den Roundtrip mit der App, nicht die Anzahl der Links. (S)
-394. **R7-394** 🟢 **EN-Footer-Links ohne Test** (`web/en.html:584-585`) Dass alle deutschsprachigen Ziele `hreflang="de"` tragen, ist nur Konvention. Test: jeder Link von en.html auf `/datenschutz|/impressum|/app|/staedte` hat `hreflang="de"`. (S)
+394. **R7-394** 🟢 **EN-Footer-Links ohne Test** (`web/en.html:584-585`) Dass alle deutschsprachigen Ziele `hreflang="de"` tragen, ist nur Konvention. Test: jeder Link von en.html auf `/datenschutz|/impressum|/app|/staedte` hat `hreflang="de"`. (S) [x] [dc-task:3389978256] Status: PR.
 
 ### Inhalte und Vertrauen
 
