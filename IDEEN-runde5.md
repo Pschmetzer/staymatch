@@ -125,7 +125,7 @@ Dateipfade: `ext/` = `extension/`.
 
 ## F. Plugin: Ranking 🟠
 
-- R5-99 🔴 `ext/parse.js:247-320`: `houseRules`, `amenities`, `cancellation`, `hostInfo`, `scamSignals`, `touristTax` werden von keinem Content-Skript aufgerufen. `l.reviews`, `l.reviewTexts`, `l.scamSignals` werden nirgends gesetzt. `effectiveRating`, Duplikat-Hinweis und `scamWarnings` im Ranking sind damit im Plugin wirkungslos. Größter Hebel: einmal in `roomData()` verdrahten.
+- [x] R5-99 🔴 `ext/parse.js:247-320`: `houseRules`, `amenities`, `cancellation`, `hostInfo`, `scamSignals`, `touristTax` werden von keinem Content-Skript aufgerufen. `l.reviews`, `l.reviewTexts`, `l.scamSignals` werden nirgends gesetzt. `effectiveRating`, Duplikat-Hinweis und `scamWarnings` im Ranking sind damit im Plugin wirkungslos. Größter Hebel: einmal in `roomData()` verdrahten. [dc-task:3259769574] Schon umgesetzt: content-listing.js ruft die Textparser auf, das Ranking liest sie über ctx.known. Ausnahme [rejected: l.reviews (datierte Einzelnoten) bleibt ungesetzt, Aufbau der Bewertungsblöcke ist nicht an echtem Airbnb geprüft; effectiveRating nutzt daher die Gesamtnote].
 - R5-100 🔴 `ext/rank.js:224`: `priceScore` prüft `l.currency` nie, ein €-Budget wird mit £, CHF, zł verglichen. Währung beim Budget speichern, bei Abweichung Preisteil aussetzen.
 - R5-101 🔴 `ext/content-search.js:63`: `ctx.adults` wird nie gesetzt, `resolvePeople` (Vorrang der Airbnb-Gästezahl, Mismatch-Warnung `rank.js:300`) ist im Plugin tot.
 - R5-102 🔴 `ext/content-common.js:28-38`: `tasteFrom` (Mittel, ohne Währung) statt des besseren `R.buildTaste` (Median je Währung) im Einsatz.
