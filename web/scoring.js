@@ -33,7 +33,7 @@
     const p = { name: raw.name.trim().slice(0, 40) || t('Person'), type: Object.hasOwn(PRESETS, raw.type) ? raw.type : 'chill' }; // hasOwn: „__proto__“ aus einem Link ist kein Typ
     if (Object.hasOwn(PRESETS, raw.type2) && raw.type2 !== p.type) p.type2 = raw.type2;
     const c = cleanWeights(raw.custom); if (c) p.custom = c;
-    const v = Array.isArray(raw.veto) ? [...new Set(raw.veto.filter(k => CATEGORIES[k]))] : [];
+    const v = Array.isArray(raw.veto) ? [...new Set(raw.veto.filter(k => Object.hasOwn(CATEGORIES, k)))] : [];
     if (v.length) p.veto = v;
     return p;
   }
@@ -484,7 +484,7 @@
   }
   // Land (Kleinbuchstaben-ISO) der Vorab-Städte für die Airbnb-Domain
   const CITY_COUNTRY = { wien: 'at', vienna: 'at', barcelona: 'es', madrid: 'es', lissabon: 'pt', lisboa: 'pt', lisbon: 'pt', berlin: 'de', prag: 'cz', praha: 'cz', prague: 'cz', amsterdam: 'nl', paris: 'fr', budapest: 'hu', rom: 'it', roma: 'it', rome: 'it' };
-  function cityCountry(s) { return cityKeys(s).map(k => CITY_COUNTRY[k]).find(Boolean) || null; }
+  function cityCountry(s) { return cityKeys(s).map(k => Object.hasOwn(CITY_COUNTRY, k) ? CITY_COUNTRY[k] : null).find(Boolean) || null; }
   // Vorab-Datei (web/data/*.json) → Zeilen und Stadtzentrum. Zentrum aus der Datei, sonst Mitte der Box (ungenau).
   function fromFile(d) {
     const rows = C.rowsToTags(d.fields, d.rows);
@@ -543,7 +543,7 @@
         veto: v || undefined,
       })).filter(Boolean);
       if (!people.length) return null;
-      const map = { m: Array.isArray(s.m) ? s.m.filter(k => typeof k === 'string' && CATEGORIES[k]) : [], mw: /^(g|\d{1,2})$/.test(s.mw) ? s.mw : 'g' };
+      const map = { m: Array.isArray(s.m) ? s.m.filter(k => typeof k === 'string' && Object.hasOwn(CATEGORIES, k)) : [], mw: /^(g|\d{1,2})$/.test(s.mw) ? s.mw : 'g' };
       return { people, map, votes: s.v ? root.StayMatch.cleanVotes(s.v) : {}, wishes: Array.isArray(s.w) ? s.w.filter(x => typeof x === 'string' && x.length <= 30).slice(0, 30) : null, fairness: s.f != null ? cleanFairness(+s.f / 100) : null,
         form: { c: str(s.c, 80), i: day(s.i), o: day(s.o), b: Math.max(0, Math.min(1e6, +s.b || 0)), bm: str(s.bm, 10), r: shortVal(s.r), mc: shortVal(s.mc), an: str(s.an, 80), k: Math.max(0, Math.min(10, Math.floor(+s.k) || 0)), y: Math.max(0, Math.min(5, Math.floor(+s.y) || 0)), bd: s.bd === true || s.bd === 1 } };
     } catch { return null; }
@@ -937,14 +937,14 @@
   // Gruppen-Abstimmung per Link: { Name: [Viertel-Schlüssel] }, nie dem Link trauen
   const VOTE_KEY = /^[^@]{1,80}@-?\d{1,3}\.\d{4}$/;
   function cleanVotes(v) {
-    const out = {};
-    if (!v || typeof v !== 'object') return out;
+    const out = [];
+    if (!v || typeof v !== 'object') return {};
     for (const [n, keys] of (Array.isArray(v) ? v : Object.entries(v)).slice(0, 30)) {
       const name = typeof n === 'string' ? n.trim().slice(0, 40) : '';
       const ks = Array.isArray(keys) ? [...new Set(keys.filter(k => typeof k === 'string' && VOTE_KEY.test(k)))].slice(0, 20) : [];
-      if (name && ks.length) out[name] = ks;
+      if (name && ks.length) out.push([name, ks]);
     }
-    return out;
+    return Object.fromEntries(out); // auch „__proto__“ als Name bleibt ein eigener Eintrag
   }
   function tallyVotes(votes) {
     const m = new Map();

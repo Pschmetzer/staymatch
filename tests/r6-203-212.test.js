@@ -46,3 +46,41 @@ test('R6-206: ÖPNV-Wert folgt der Entfernung zur nächsten Station, nicht der A
   assert.equal(score([at(1300)]), 0);
   assert.equal(score([]), 0);
 });
+
+test('R6-209: Namen wie Objekt-Eigenschaften bleiben gewöhnliche Daten', () => {
+  assert.equal(SM.cityCountry('constructor'), null);
+  assert.equal(SM.cleanPerson({ name: 'x', type: 'chill', veto: ['constructor', '__proto__'] }).veto, undefined);
+  const v = SM.cleanVotes(JSON.parse('{"__proto__":["A@1.0000"],"constructor":["B@1.0000"]}'));
+  assert.deepEqual(Object.keys(v), ['__proto__', 'constructor']);
+});
+
+const { bootApp, search, tick, hasDom } = require('./helpers/app-dom.js');
+const dom = { skip: !hasDom && 'jsdom fehlt (npm ci --prefix tests)' };
+
+// Ort ohne Vorab-Datei: Nominatim und Overpass aus dem Test
+function fakeOsm() {
+  const C = globalThis.StayMatchCore;
+  const row = o => C.FIELDS.map(f => o[f] ?? '').join('|');
+  const rows = [];
+  for (const [i, name] of ['Alfa', 'Beta'].entries()) {
+    const lat = 37.39 + i * 0.02, lon = -5.99;
+    rows.push(row({ lat, lon, place: 'suburb', name }));
+    for (let j = 0; j < 15; j++) rows.push(row({ lat: lat + j * 0.0002, lon, name: `M${i}-${j}`, tourism: 'museum' }));
+  }
+  const csv = ['@lat|@lon', ...rows].join('\n');
+  return async u => {
+    if (u.includes('nominatim')) { const hit = [{ lat: '37.39', lon: '-5.99', display_name: 'Sevilla, España', boundingbox: ['37.3', '37.5', '-6.1', '-5.9'], importance: 0.7 }]; return { ok: true, status: 200, json: async () => hit, text: async () => JSON.stringify(hit) }; }
+    if (u.includes('interpreter')) return { ok: true, status: 200, text: async () => csv };
+  };
+}
+
+test('R6-208: zwei Schreibweisen derselben Stadt teilen sich die Favoriten', dom, async () => {
+  const w = bootApp({ fetch: fakeOsm() });
+  await search(w, 'Sevilla');
+  w.document.querySelector('button[data-fav]').click();
+  await search(w, 'sevilla, spanien');
+  await tick(50);
+  assert.equal(w.document.getElementById('favCount').textContent, '1');
+  assert.deepEqual(Object.keys(JSON.parse(w.localStorage.getItem('sm_fav'))), ['sevilla@37.4,-6.0']);
+  assert.equal(w.document.getElementById('stale').hidden, true);
+});

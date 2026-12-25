@@ -98,9 +98,10 @@
   const qNow = () => (A.data() && A.data().q) || A.cityId($('city').value);
   // Wer bin ich? Gespeicherter Name, sonst die erste Person. Liegen fremde Stimmen vor, erst nachfragen, statt eine fremde Stimme zu überschreiben.
   const me = () => { const n = st.get('sm_me', ''), ppl = A.people(); return ppl.some(p => p.name === n) ? n : Object.keys(SM.cleanVotes(allVotes()[qNow()])).length ? '' : ppl[0].name; };
-  const allVotes = () => { const v = st.get('sm_votes', {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+  const allVotes = () => { const v = st.get('sm_votes', {}); return Object.assign(Object.create(null), v && typeof v === 'object' && !Array.isArray(v) ? v : null); };
+  const favsOf = q => { const v = st.get('sm_fav', null); return v && Object.hasOwn(v, q) && Array.isArray(v[q]) ? v[q] : []; };
   function votesFor(q) {
-    const own = (st.get('sm_fav', {})[q] || []).slice(0, 20), out = { ...SM.cleanVotes(allVotes()[q]) };
+    const own = favsOf(q).slice(0, 20), out = { ...SM.cleanVotes(allVotes()[q]) };
     const m = me(); if (m) { delete out[m]; if (own.length) out[m] = own; }
     return SM.cleanVotes(out);
   }
@@ -335,7 +336,7 @@
     else if (btn.id === 'storyGo') storyImage();
     else if (btn.id === 'voteClear') { const all = allVotes(); delete all[d.q]; st.set('sm_votes', all); render(); }
     else if (btn.id === 'legAdd') {
-      const fav = new Set(st.get('sm_fav', {})[d.q] || []), pick = v.ranked.find(a => fav.has(A.areaKey(a))) || v.ranked[0];
+      const fav = new Set(favsOf(d.q)), pick = v.ranked.find(a => fav.has(A.areaKey(a))) || v.ranked[0];
       const leg = { c: d.geo.name, i: $('checkin').value, o: $('checkout').value, a: pick.name, t: pick.group.total };
       const legs = SM.cleanLegs(st.get('sm_legs', [])).filter(l => !(l.c === leg.c && l.i === leg.i));
       if (legs.length >= 12) { msg(t('Höchstens 12 Etappen. Entferne zuerst eine.')); return; }
