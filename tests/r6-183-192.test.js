@@ -56,3 +56,14 @@ test('R6-184: airbnbUrl ohne Budget oder mit unsinnigem Mindestpreis lässt pric
   assert.equal(q({ priceMaxNight: 100, priceMinNight: 100 }).get('price_min'), null);
   assert.equal(q({ priceMaxNight: 101, priceMinNight: 50.4 }).get('price_min'), '50');
 });
+
+test('R6-185: „Ganze Unterkunft“ setzt room_types[] im Airbnb-Link, das Plugin liest ihn wieder', { skip }, async () => {
+  const w = await booted();
+  assert.deepEqual(link(w).searchParams.getAll('room_types[]'), []);
+  await wish(w, 'whole');
+  assert.deepEqual(link(w).searchParams.getAll('room_types[]'), ['Entire home/apt']);
+  require('../extension/parse.js');
+  assert.equal(globalThis.StayMatchParse.searchFilters(link(w).href).wholeOnly, true);
+  await wish(w, 'whole', false);
+  assert.deepEqual(link(w).searchParams.getAll('room_types[]'), []);
+});
