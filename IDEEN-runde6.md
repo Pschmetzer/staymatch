@@ -41,8 +41,8 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 37. **R6-37** **[Foto] Entfernung zum Viertelzentrum nennen** (rank.js:18,291) – `areaFor` liefert `dist`, die Zeile zeigt nur Score; „850 m vom Zentrum von Gràcia“ ist als Hotel-Lagezeile ideal – S
 38. **R6-38** **[Foto] Plakette „Superhost/Favorit“ auf dem Foto** (content-common.js:118-120, content-search.js:146-150) – Badges stehen nur im Text; als zweite Plakette unten rechts am Foto – S
 39. **R6-39** **[Foto] Platz für 5 statt 3 Fotos-Karten wählbar** (content-search.js:22) – Fest `.slice(0, 3)`; Einstellung 3/5, passend bei Luxus-Suche mit wenigen Treffern – S
-40. **R6-40** **[UX] Panel springt nach Klick nach oben** (content-common.js:131,138) – `root.replaceChildren()` baut alles neu; `scrollTop` des `.box` merken und wiederherstellen – S
-41. **R6-41** **[UX] Fokus geht nach Klick verloren** (content-search.js:115,135, content-common.js:131) – Neuaufbau zerstört die gedrückte Taste; Tastaturnutzer fangen oben an; Fokus über `data-key` wiederherstellen – M
+40. **R6-40** **[UX] Panel springt nach Klick nach oben** (content-common.js:131,138) – `root.replaceChildren()` baut alles neu; `scrollTop` des `.box` merken und wiederherstellen – S [x] (mit R6-41 erledigt)
+41. **R6-41** **[UX] Fokus geht nach Klick verloren** (content-search.js:115,135, content-common.js:131) – Neuaufbau zerstört die gedrückte Taste; Tastaturnutzer fangen oben an; Fokus über `data-key` wiederherstellen – M [x] [dc-task:1216976612]
 42. **R6-42** **[UX] Budget-Eingabe verliert Fokus** (content-search.js:116-119) – `onchange` löst `handleSearch` und Neuaufbau aus; Cursor weg, Chips zittern – nur betroffene Teile aktualisieren – M
 43. **R6-43** **[UX] Chip-Klick parst die ganze Seite neu** (content-search.js:115) – `lastSig=''` + `handleSearch()` liest DOM, State, den gesamten Speicher; aus zwischengespeichertem `listings` nur neu bewerten – M
 44. **R6-44** **[UX] Panel kann nie wieder geöffnet werden** (content-common.js:134) – Nach ✕ ist es bis zum Neuladen weg; Popup-Knopf „Panel anzeigen“ per `chrome.tabs.sendMessage` oder Wiedereinblenden bei Alt+Shift+M – M

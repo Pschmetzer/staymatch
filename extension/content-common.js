@@ -294,14 +294,39 @@
     if (cssSheet === undefined) { try { cssSheet = new CSSStyleSheet(); cssSheet.replaceSync(CSS); } catch { cssSheet = null; } }
     return cssSheet;
   }
+  // R6-41: Ein Neuaufbau ersetzt fast alle Elemente. Die gerade bediente Stelle wird über data-key wiedergefunden
+  // (ohne data-key über Name bzw. Beschriftung), samt Cursor, Scrollstand und aufgeklappten Abschnitten.
+  const FOCUSABLE = 'button, a[href], input, textarea, select, summary, [tabindex]';
+  const focusKey = e => e.dataset.key || `${e.tagName}|${e.type || ''}|${e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.closest('label')?.textContent || e.textContent}`;
+  function remember(root, box) {
+    const a = root.activeElement, state = { scroll: box.scrollTop, open: new Map([...box.querySelectorAll('details[data-key]')].map(d => [d.dataset.key, d.open])) };
+    if (a && box.contains(a)) {
+      const key = focusKey(a);
+      state.focus = { key, nth: [...box.querySelectorAll(FOCUSABLE)].filter(e => focusKey(e) === key).indexOf(a) };
+      try { state.focus.sel = a.selectionStart == null ? null : [a.selectionStart, a.selectionEnd]; } catch {}
+    }
+    return state;
+  }
+  function restore(root, box, state) {
+    for (const d of box.querySelectorAll('details[data-key]')) if (state.open.has(d.dataset.key)) d.open = state.open.get(d.dataset.key);
+    box.scrollTop = state.scroll;
+    const f = state.focus;
+    if (!f) return;
+    const all = [...box.querySelectorAll(FOCUSABLE)].filter(e => focusKey(e) === f.key);
+    const target = all[f.nth] || all[0] || box; // Element weg (z. B. „Filter zurücksetzen“): im Panel bleiben
+    target.focus({ preventScroll: true });
+    if (f.sel && target !== box) { try { target.setSelectionRange(f.sel[0], f.sel[1]); } catch {} }
+  }
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
+    const old = root.querySelector('.box');
+    const before = old ? remember(root, old) : null;
     root.replaceChildren(live);
     if (opts.announce != null && live.textContent !== opts.announce) setTimeout(() => { live.textContent = opts.announce; }, 50);
-    const box = h('div', { class: 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : ''), role: 'dialog', 'aria-label': opts.label || title, lang: window.StayMatchI18n?.lang() || 'de' }); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
+    const box = h('div', { class: 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : ''), role: 'dialog', tabindex: '-1', 'aria-label': opts.label || title, lang: window.StayMatchI18n?.lang() || 'de' }); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
     placeBox(box);
     const toggle = h('button', { 'aria-label': t('panel.toggle'), onclick: () => { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); } }, '–');
@@ -317,6 +342,7 @@
     makeDraggable(box, box.querySelector('.head'));
     root.append(box);
     placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
+    if (before) restore(root, box, before);
   }
 
   // ---------- Router: Airbnb wechselt Seiten ohne Neuladen ----------
