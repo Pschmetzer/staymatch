@@ -195,7 +195,7 @@ test('Viertel-Finder: Zusatzpanel, Kartenzeilen und Werkzeuge nach der Suche (Ba
   assert.match(txt, /Empfehlung|Knappe Empfehlung/);
   assert.match(txt, /Diese Viertel passen nicht/);
   assert.match(txt, /Begriffe kurz erklärt/);
-  assert.match($('area-1').textContent, /Bis Platz 1 fehlen/);
+  assert.ok([1, 2, 3].some(i => /Bis Platz 1 fehlen/.test($('area-' + i).textContent)), 'Abstand zu Platz 1 (bei Gleichstand erst ab dem nächsten Platz)');
   // Einfache Sprache an
   $('plain').checked = true; $('plain').dispatchEvent(new w.Event('change', { bubbles: true }));
   assert.match($('area-0').querySelector('.xplain').textContent, /^(Sehr gut|Gut|Geht so|Passt eher nicht)\./);
