@@ -253,6 +253,27 @@
   const ruleCount = t => S(t).split(/\n|(?<=[.!])\s+/).map(x => x.trim()).filter(x => x.length >= 6).length;
 
   // ---------- Gastgeber ----------
+  // R7-671: Sprachnamen (wie Airbnb sie je Seitensprache schreibt) → Kennung, aus Intl statt eigener Liste
+  const LANG_CODES = 'de en fr es it pt nl pl ru uk tr ar zh ja ko da sv no fi cs sk hu el he hi ro bg hr sr sl ca'.split(' ');
+  const baseLang = c => S(c).toLowerCase().split('-')[0].replace(/^n[bn]$/, 'no');
+  let langNames;
+  function langCode(name) {
+    if (!langNames) {
+      langNames = new Map([['mandarin', 'zh'], ['kantonesisch', 'zh'], ['cantonese', 'zh']]);
+      for (const loc of ['de', 'en', 'fr', 'es', 'it', 'pt', 'nl', 'pl', 'da', 'sv', 'nb', 'fi', 'cs', 'el', 'tr']) {
+        const dn = new Intl.DisplayNames([loc], { type: 'language' });
+        for (const c of LANG_CODES) langNames.set(dn.of(c).toLowerCase(), c);
+      }
+    }
+    return langNames.get(S(name).trim().toLowerCase()) || null;
+  }
+  // Nur wenn JEDE Gastgeber-Sprache erkannt ist und keine zu deinen passt (Unbekanntes könnte passen). null = keine Aussage
+  function hostLangGap(host, mine) {
+    const codes = (host || []).map(langCode), own = [...new Set((mine || []).map(baseLang).filter(Boolean))];
+    if (!codes.length || !own.length || codes.some(c => !c || own.includes(c))) return null;
+    const dn = new Intl.DisplayNames([I18n.lang()], { type: 'language' });
+    return jn(own.map(c => dn.of(c)));
+  }
   function hostExtra(t) {
     const s = S(t);
     const listings = s.match(/(\d{1,4})\s*(?:unterkünfte|inserate|listings|annonces|alojamientos|annunci)\b/i);
@@ -343,7 +364,7 @@
     return (lat < 0 ? [4, 5, 6, 7, 8, 9] : [10, 11, 12, 1, 2, 3]).includes(month);
   }
   // Aus den gelesenen Merkmalen werden Hinweise für deine Reise.
-  // ctx: { people, children, infants, pets, nights, checkin (YYYY-MM-DD), lat, wishes, total (Reisepreis), currency, pro, superhost, responseTime, ownBed }
+  // ctx: { people, children, infants, pets, nights, checkin (YYYY-MM-DD), lat, wishes, total (Reisepreis), currency, pro, superhost, responseTime, ownBed, myLangs (Browser-Sprachen) }
   // → { warn: [] (wichtig, sichtbar), info: [] (in „Mehr Hinweise“), plus: [] }
   function roomNotes(x, ctx = {}) {
     const warn = [], info = [], plus = [];
@@ -449,8 +470,12 @@
     if (hx.listings != null && hx.listings >= 5) info.push(tr('extras.host.listings', { n: hx.listings }));
     if (hx.listings >= 10 && ctx.hostSince && +ctx.hostSince >= new Date().getFullYear() - 1) warn.push(tr('extras.host.newMany', { n: hx.listings }));
     if (hx.livesIn) info.push(tr('extras.host.livesIn', { place: hx.livesIn }));
-    if (hx.languages?.length) info.push(tr('extras.host.speaks', { list: jn(hx.languages) }));
-    if (ctx.responseTime === 'day' && ctx.checkin) { const days = (Date.parse(ctx.checkin) - (ctx.now || Date.now())) / 864e5; if (days >= 0 && days < 2) warn.push(tr('extras.host.slow')); }
+    if (hx.languages?.length) {
+      const gap = hostLangGap(hx.languages, ctx.myLangs);
+      if (gap) warn.push(tr('extras.host.langGap', { list: jn(hx.languages), mine: gap }));
+      else info.push(tr('extras.host.speaks', { list: jn(hx.languages) }));
+    }
+    if (ctx.responseTime === 'day' && ctx.checkin) { const days = (Date.parse(ctx.checkin) - (ctx.now || Date.now())) / 864e5; if (days > -1 && days < 2) warn.push(tr('extras.host.slow')); } // days > -1: Anreise heute zählt mit
     // Sonstiges
     if (x.license) info.push(tr('extras.license', { n: x.license }));
     else {
@@ -584,13 +609,14 @@
     return out;
   }
   // Robuste Empfehlung: bleibt Platz 1, wenn Preis, Sterne oder Viertel etwas mehr zählen?
-  function robustness(listings, ctx, topIds) {
+  // R7-679: bleiben die Top 3 dieselben, wenn Preis, Sterne oder Viertel etwas mehr zählen? pick = dieselbe Auswahl wie im Panel (👎, Filter)
+  function robustness(listings, ctx, topIds, pick = r => r.filter(l => !ctx.disliked?.has?.(l.id))) {
     if (!topIds?.length || listings.length < 4) return null;
-    const changed = [];
+    const top = topIds.slice(0, 3), changed = [];
     for (const k of ['price', 'rating', 'area']) {
-      const name = partName(k);
-      const r = R().rankListings(listings, { ...ctx, weightTweak: { ...ctx.weightTweak, [k]: (Number(ctx.weightTweak?.[k]) || 1) * 1.3 } }).filter(l => !ctx.disliked?.has?.(l.id)).map(l => l.id);
-      if (r[0] !== topIds[0]) changed.push(name);
+      const r = pick(R().rankListings(listings, { ...ctx, weightTweak: { ...ctx.weightTweak, [k]: (Number(ctx.weightTweak?.[k]) || 1) * 1.3 } }));
+      const now = new Set(r.slice(0, top.length).map(l => l.id));
+      if (top.some(id => !now.has(id))) changed.push(partName(k));
     }
     return changed.length ? { stable: false, text: tr('extras.robust.close', { list: changed.join(tr('extras.or')) }) } : { stable: true, text: tr('extras.robust.stable') };
   }
@@ -828,7 +854,7 @@
     (opt.history || []).forEach(add);
     add(cancelTradeoff(top, ctx.known));
     add(opt.lastYear);
-    if (opt.listings) add(robustness(opt.listings, ctx, top.map(l => l.id)));
+    if (opt.listings) add(robustness(opt.listings, ctx, top.map(l => l.id), opt.pick));
     return lines;
   }
 
