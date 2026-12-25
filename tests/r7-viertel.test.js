@@ -26,6 +26,14 @@ test('Jede Vorab-Stadt liefert für jeden Typ allein mindestens 5 Viertel (Shopp
   }
 });
 
+test('Preislage in Vorab-Städten: Barri Gòtic ist €€€, Sant Andreu am Rand € (R7-240)', () => {
+  const d = load('barcelona.json'), { areas, pois } = SM.buildData(d.rows);
+  SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, d.geo);
+  const tier = name => areas.find(a => a.name === name)?.tier;
+  assert.equal(tier('el Gòtic'), 3);
+  assert.equal(tier('Sant Andreu'), 1);
+});
+
 test('eligibleAreas: Kategorie ohne Daten in der Stadt entscheidet nicht mit und wird gemeldet', () => {
   const mk = (n, shop) => Array.from({ length: n }, (_, i) => ({ counts: { party: 5, chill: 5, sights: 5, food: 5, transit: 1, shop: i < shop ? 3 : 0, sport: 0, kids: 0 }, centerDist: 0 }));
   const ppl = withW([{ name: 'x', type: 'shopping' }]);
@@ -136,6 +144,33 @@ test('App startet mit kaputtem localStorage (Vorlagen, Personen, Formular)', dom
   await search(w, 'Wien');
   assert.ok($('results').children.length > 0, $('status').textContent);
   assert.deepEqual(w.errors, []);
+});
+
+test('setState: ändert den gemeinsamen Zustand, unbekannte Schlüssel werfen (R7-242)', dom, () => {
+  const w = bootApp();
+  const view = { ranked: [] };
+  w.SMApp.setState({ lastView: view });
+  assert.equal(w.SMApp.view(), view);
+  assert.throws(() => w.SMApp.setState({ lastVeiw: null }), /Unbekannter Zustand: lastVeiw/);
+});
+
+test('Gäste und Budget stehen in lastView; Kopfzeile und Airbnb-Links lesen sie von dort (R7-243)', dom, async () => {
+  const w = bootApp(), $ = id => w.document.getElementById(id);
+  await search(w, 'Wien');
+  const href = () => $('results').querySelector('a.btn').href;
+  assert.equal(w.SMApp.view().stay.k, 0);
+  $('budget').value = '4000'; $('kids').value = '3';
+  assert.equal(w.SMApp.view().stay.k, 0, 'tippen allein ändert die Ansicht nicht');
+  $('kids').dispatchEvent(new w.Event('input'));
+  await until(() => w.SMApp.view().stay.k === 3);
+  assert.equal(w.SMApp.view().stay.budget.total, 4000);
+  assert.ok(href().includes('children=3'), href());
+  assert.ok($('resSummary').textContent.includes('3 Kinder'), $('resSummary').textContent);
+  const src = fs.readFileSync(path.join(web, 'app.js'), 'utf8');
+  for (const fn of ['airbnbFor', 'renderHead', 'renderResults']) {
+    const body = src.slice(src.indexOf(`function ${fn}(`)).split('\n}\n')[0];
+    assert.doesNotMatch(body, /\b(guests|budgetNums)\(\)/, fn);
+  }
 });
 
 test('Shopping allein in Wien zeigt Viertel (Städtedaten haben jetzt die Spalte shop)', dom, async () => {
