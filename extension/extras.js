@@ -928,7 +928,9 @@
     // Nur wenn die abgefragte Fläche den ganzen Umkreis abdeckt, kann nichts Näheres außerhalb liegen
     const limit = Math.max(1400, c.walk + 1000), [s, w, n, e] = trip.bbox || [];
     const dLat = limit / 111320, dLon = dLat / Math.cos(listing.lat * Math.PI / 180);
-    if (!(listing.lat - dLat >= s && listing.lat + dLat <= n && listing.lon - dLon >= w && listing.lon + dLon <= e)) return null;
+    // Gespeicherte Orte können aus einer um bis zu 0,001° anderen Fläche stammen (Cache-Schlüssel auf 3, Abfrage auf 4 Stellen gerundet)
+    const PAD = 0.0011;
+    if (!(listing.lat - dLat >= s + PAD && listing.lat + dLat <= n - PAD && listing.lon - dLon >= w + PAD && listing.lon + dLon <= e - PAD)) return null;
     let m = Infinity;
     for (const [lat, lon] of points) m = Math.min(m, root.StayMatchCore.distM(listing, { lat, lon }));
     if (!Number.isFinite(m) || m <= limit) return null;

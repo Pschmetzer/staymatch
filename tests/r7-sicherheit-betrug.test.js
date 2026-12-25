@@ -135,6 +135,9 @@ test('R7 Review: Verneinungen, zusammengesetzte Dauer, Datenfläche, Strände, S
   assert.equal(claim('1h 5 min to beach'), null);
   assert.equal(claim('Am Strand', { ...trip, bbox: [41.375, 2.1, 41.46, 2.24] }), null, 'Rand der Abfrage');
   assert.equal(claim('Am Strand', { ...trip, bbox: undefined }), null);
+  // Radius 1500 m = 0,01347°: knapp innerhalb der gespeicherten Fläche reicht nicht, sie kann aus dem Cache verschoben sein
+  assert.equal(claim('Am Strand', { ...trip, bbox: [41.366, 2.1, 41.46, 2.24] }), null, 'Cache-Rundung');
+  assert.ok(claim('Am Strand', { ...trip, bbox: [41.365, 2.1, 41.46, 2.24] }));
   require('../web/core.js'); require('../web/scoring.js');
   const spot = (natural, extra) => ({ lat: 41.4, lon: 2.17, name: 'Mar', ...extra, ...(natural ? { natural } : {}) });
   assert.equal(globalThis.StayMatch.buildData([spot('', { leisure: 'park' }), spot('beach')]).beaches.length, 1);
