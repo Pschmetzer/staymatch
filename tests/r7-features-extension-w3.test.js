@@ -61,8 +61,7 @@ test('R7E Popup: Geschmack korrigieren, Link-Prüfung, Datenauskunft, offenes Ex
   let blob = null;
   w.URL.createObjectURL = b => { blob = b; return 'blob:x'; };
   w.HTMLAnchorElement.prototype.click = () => {};
-  w.confirm = () => false;
-  doc.getElementById('export').click();
+  doc.getElementById('export').click(); doc.getElementById('askChoice').value = 'clean'; doc.getElementById('askOk').click();
   const j = JSON.parse(await blob.text());
   assert.equal(j.format, 'staymatch-merkliste');
   assert.equal(j.version, 1);

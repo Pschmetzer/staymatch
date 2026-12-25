@@ -25,17 +25,30 @@
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
   }
   let lastJson = '';
+  // R6-148: „tripFrom“ merkt, welche Website-Adresse die Reise geschrieben hat. Nur sie darf sie auch wieder löschen,
+  // sonst räumte ein Besuch der zweiten Adresse (ohne Reise) die Reise oder eine importierte Sicherung weg.
+  const here = typeof location !== 'undefined' ? location.origin : '';
+  const failed = () => { lastJson = ''; };
+  function forget(store) {
+    lastJson = '';
+    if (typeof store.get !== 'function') return;
+    Promise.resolve(store.get(['trip', 'tripFrom'])).then(r => { if (r?.trip && r.tripFrom === here) return store.remove(['trip', 'tripFrom']); }).catch(failed);
+  }
   function sync() {
     try {
-      const trip = clean(JSON.parse(localStorage.getItem('sm_trip') || 'null'));
+      const raw = localStorage.getItem('sm_trip'), store = chrome.storage.local;
+      if (raw === null) return forget(store); // in der Web-App entfernt, gelöscht oder abgelaufen
+      const trip = clean(JSON.parse(raw));
       if (!trip) return;
-      // Nur schreiben, wenn sich etwas geändert hat: jedes set() löst in allen Airbnb-Tabs onChanged und eine Neuberechnung aus
+      // Nur schreiben, wenn sich etwas geändert hat: jedes set() der Reise löst in allen Airbnb-Tabs eine Neuberechnung aus
       const json = JSON.stringify(trip);
       if (json === lastJson) return;
       lastJson = json;
-      const store = chrome.storage.local;
-      if (typeof store.get !== 'function') { store.set({ trip }); return; }
-      Promise.resolve(store.get('trip')).then(r => { if (JSON.stringify(r?.trip ?? null) !== json) return store.set({ trip }); }).catch(() => { lastJson = ''; });
+      if (typeof store.get !== 'function') { store.set({ trip, tripFrom: here }); return; }
+      Promise.resolve(store.get(['trip', 'tripFrom'])).then(r => {
+        if (JSON.stringify(r?.trip ?? null) !== json) return store.set({ trip, tripFrom: here });
+        if (r.tripFrom !== here) return store.set({ tripFrom: here });
+      }).catch(failed);
     } catch {}
   }
   sync();

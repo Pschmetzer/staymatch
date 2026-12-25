@@ -22,7 +22,8 @@ test('Klick auf die Plakette einer Karte öffnet „Warum nicht Platz 1?“ ohne
   await D.until(() => doc.querySelectorAll('[data-staymatch-badge]').length >= 4);
   const badge = [...doc.querySelectorAll('[data-staymatch-badge]')].find(b => !b.dataset.top);
   assert.ok(badge, 'Karte außerhalb der Top 3');
-  assert.equal(badge.getAttribute('tabindex'), '0', 'per Tastatur erreichbar');
+  assert.equal(badge.getAttribute('role'), 'button');
+  assert.equal(badge.getAttribute('tabindex'), '0', 'kein unfokussierbarer „Button“');
   const ev = new w.MouseEvent('click', { bubbles: true, cancelable: true }); badge.dispatchEvent(ev);
   assert.ok(ev.defaultPrevented, 'Link der Karte nicht ausgelöst');
   await D.until(() => /Warum nicht Platz 1\?/.test(D.shadow(doc, 'sm-search')?.textContent || ''));

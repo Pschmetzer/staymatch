@@ -27,6 +27,19 @@ test('Suchseite: Panel mit Top 3, Plaketten an den Karten, Preis pro Person und 
   assert.match(box.querySelector('.item a.name').textContent, /^Titel 111/);
 });
 
+test('R5-93: Höchstpreis aus dem Airbnb-Filter wird als Budget vorgeschlagen und übernommen', { skip }, async () => {
+  const chrome = chromeMock();
+  const { doc } = makePage({ body: searchBody(), chrome, url: 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=4&price_max=150' });
+  const find = () => [...(shadow(doc, 'sm-search')?.querySelectorAll('button') || [])].find(b => b.textContent.includes('aus deinem Airbnb-Filter'));
+  const btn = await until(find);
+  assert.ok(btn, 'Vorschlag fehlt');
+  assert.match(btn.textContent, /^150 €/);
+  btn.click();
+  await until(() => !find());
+  assert.equal(find(), undefined);
+  assert.match(txt(doc, 'sm-search'), /des Budgets/); // der Preis wird jetzt am Budget gemessen
+});
+
 test('Suchseite: Texte der Seite werden nie als HTML eingesetzt', { skip }, async () => {
   const evil = '<img src=x onerror="window.pwned=1">';
   const cards = [{ id: '111', price: 600, rating: '4.9', count: 100, title: '&lt;img src=x onerror=window.pwned=1&gt;' }];
@@ -274,6 +287,17 @@ test('Ohne Reise: Hinweis spricht Einzelreisende an, nicht „Mit Freunden“', 
   assert.ok(box, 'Panel fehlt');
   assert.match(box.textContent, /Tipp: Im Viertel-Finder findest du vorher das Viertel, das zu dir passt/);
   assert.doesNotMatch(box.textContent, /Mit Freunden/);
+});
+
+test('R5-129: Plakette per Tastatur, Enter öffnet die Begründung im Panel', { skip }, async () => {
+  const { doc, w } = D.makePage({ body: D.searchBody() });
+  await D.until(() => doc.querySelector('[data-staymatch-badge][aria-label]'));
+  const b = doc.querySelector('[data-staymatch-badge]');
+  assert.equal(b.getAttribute('role'), 'button');
+  assert.equal(b.getAttribute('tabindex'), '0');
+  assert.ok(b.getAttribute('aria-label').startsWith(b.textContent));
+  b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item[role="status"] b'));
 });
 
 test('R5-103: Reise einer anderen Stadt wird verworfen und genannt', { skip }, async () => {

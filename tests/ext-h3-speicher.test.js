@@ -58,12 +58,12 @@ test('Speicher voll: sichtbare Meldung statt stillem Verlust', { skip }, async (
 });
 
 test('Import: Prototyp-Verschmutzung wird entfernt, Object.prototype bleibt sauber', async () => {
-  const text = `{"format":"staymatch-merkliste","version":1,"listings":{"a":{"id":"1","title":"X","__proto__":{"polluted":"ja"},"constructor":{"prototype":{"polluted2":"ja"}},"nested":{"__proto__":{"p3":1},"ok":1}}},"friendLikes":{"__proto__":{"p4":1},"5":["A"]},"trip":{"__proto__":{"p5":1},"savedAt":1,"city":"X"}}`;
+  const text = `{"format":"staymatch-merkliste","version":1,"listings":{"a":{"id":"1","title":"X","__proto__":{"polluted":"ja"},"constructor":{"prototype":{"polluted2":"ja"}},"extra":{"__proto__":{"p3":1},"ok":1}}},"friendLikes":{"__proto__":{"p4":1},"5":["A"]},"trip":{"__proto__":{"p5":1},"savedAt":1,"city":"X"}}`;
   const parsed = I.parseImport(text);
   assert.equal(parsed.entries.length, 1);
   const e = parsed.entries[0];
   assert.equal(Object.getPrototypeOf(e), Object.prototype); assert.ok(!Object.keys(e).includes('__proto__') && !Object.keys(e).includes('constructor'));
-  assert.deepEqual(e.nested, { ok: 1 });
+  assert.deepEqual(e.extra, { ok: 1 });
   assert.ok(!Object.keys(parsed.friendLikes).includes('__proto__')); assert.ok(!Object.keys(parsed.trip).includes('__proto__'));
   const store = {}, local = { get: async () => ({}), set: async o => Object.assign(store, JSON.parse(JSON.stringify(o))) };
   await I.applyImport(local, parsed.entries); await I.applyExtras({ ...local, get: async () => ({}) }, parsed);
@@ -81,9 +81,9 @@ test('Import: riesige oder tief verschachtelte Dateien werden begrenzt', async (
   const many = Object.fromEntries(Array.from({ length: I.MAX_ENTRIES + 1 }, (_, i) => [i, { id: String(i + 1) }]));
   assert.throws(() => I.parseImport(JSON.stringify({ listings: many })), /zu viele/);
   const deep = '['.repeat(3000) + ']'.repeat(3000);
-  const p = I.parseImport(`{"listings":{"a":{"id":"1","deep":${deep},"long":"${'y'.repeat(100000)}","list":${JSON.stringify(Array(1000).fill(1))}}}}`);
+  const p = I.parseImport(`{"listings":{"a":{"id":"1","extra":{"deep":${deep},"list":${JSON.stringify(Array(1000).fill(1))}},"note":"${'y'.repeat(100000)}"}}}`);
   const e = p.entries[0];
-  assert.ok(JSON.stringify(e.deep ?? []).length < 200, 'Tiefe begrenzt'); assert.equal(e.long.length, 5000); assert.equal(e.list.length, 200);
+  assert.ok(JSON.stringify(e.extra.deep ?? []).length < 200, 'Tiefe begrenzt'); assert.equal(e.note.length, 5000); assert.equal(e.extra.list.length, 200);
   assert.deepEqual(I.sanitizeDeep({ a: NaN, b: Infinity, c: () => 1, d: undefined, e: 1n === 1n ? 'ok' : 0 }), { e: 'ok' });
 });
 
