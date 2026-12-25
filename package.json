@@ -9,6 +9,7 @@
   "scripts": {
     "setup": "git config core.hooksPath .githooks",
     "dev": "node scripts/dev-server.mjs",
+    "pretest": "node scripts/check-test-deps.mjs",
     "test": "node --test tests/*.test.js",
     "build": "./scripts/build-plugin-zip.sh",
     "check:airbnb": "node scripts/check-airbnb-live.mjs",
