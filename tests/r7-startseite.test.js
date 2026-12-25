@@ -19,7 +19,17 @@ try { ({ JSDOM } = require('jsdom')); } catch {}
 test('Keine Alt-Domain staymatch-tau in Seiten, Texten und XML unter web/', () => {
   // Bewusste Ausnahme: web/core.js (Kopie von shared/core.js) hält APP_URL und Bridge-Origins der Extension.
   const files = walk(web).filter((f) => /\.(html|txt|xml|json)$/.test(f) && !f.includes(`${path.sep}data${path.sep}`));
-  for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').includes('staymatch-tau'), `${path.relative(root, f)} nennt noch staymatch-tau`);
+  // Ausnahme in vercel.json: die Host-Bedingung, mit der die alte Adresse erkannt wird (noindex)
+  const hostRule = '{"type": "host", "value": "staymatch-tau.vercel.app"}';
+  for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').replaceAll(hostRule, '').includes('staymatch-tau'), `${path.relative(root, f)} nennt noch staymatch-tau`);
+});
+
+test('vercel.json: noindex nur für die alte Adresse staymatch-tau.vercel.app', () => {
+  const robots = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag'));
+  assert.equal(robots.length, 1);
+  assert.equal(robots[0].source, '/(.*)');
+  assert.deepEqual(robots[0].has, [{ type: 'host', value: 'staymatch-tau.vercel.app' }]); // ohne has wäre auch staymatch.pro aus dem Index
+  assert.deepEqual(robots[0].headers, [{ key: 'X-Robots-Tag', value: 'noindex' }]);
 });
 
 test('security.txt: Canonical zeigt auf staymatch.pro', () => {
