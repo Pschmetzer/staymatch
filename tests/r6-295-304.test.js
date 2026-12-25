@@ -126,3 +126,22 @@ test('R6-302: Formularspalte klebt nur am Desktop und scrollt selbst', () => {
 test('R6-303: Balkenbeschriftung wächst mit dem längsten Namen', () => {
   assert.match(read('web/app.html'), /\.mini div \{ display:grid; grid-template-columns:minmax\(9\.5em, max-content\) minmax\(40px, 1fr\);/);
 });
+
+test('R6-304: Airbnb-Suchausschnitt springt zur Karte unter Maus oder Fokus', dom, async () => {
+  const boxes = [];
+  // Leaflet-Attrappe: jede Methode gibt wieder die Attrappe zurück, das Rechteck merkt sich Lage und Hinweis
+  const any = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : any(), apply: () => any(), construct: () => any() });
+  const rect = bounds => { const o = { bounds, tip: '', bindTooltip(x) { o.tip = x; return o; }, setBounds(b) { o.bounds = b; return o; }, setTooltipContent(x) { o.tip = x; return o; }, addTo: () => o, remove() {} }; boxes.push(o); return o; };
+  const L = new Proxy({ rectangle: rect }, { get: (o, k) => o[k] || any() });
+  const w = bootApp({ storage: { sm_people: two }, fetch: withCols, beforeScripts: win => { win.L = L; } });
+  await search(w, 'Wien');
+  const box = () => boxes.filter(b => b.tip).at(-1), card = w.document.getElementById('area-2');
+  const first = String(box().bounds);
+  card.dispatchEvent(new w.MouseEvent('mouseover', { bubbles: true }));
+  assert.match(box().tip, /Platz 3$/);
+  assert.notEqual(String(box().bounds), first);
+  card.dispatchEvent(new w.MouseEvent('mouseout', { bubbles: true }));
+  assert.equal(String(box().bounds), first);
+  card.focus();
+  assert.match(box().tip, /Platz 3$/);
+});

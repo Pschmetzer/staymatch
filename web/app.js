@@ -910,7 +910,16 @@ function renderResults() {
 
 // Karte ↔ Liste verbinden: Hover/Fokus auf Karte hebt den Kreis hervor, Klick auf Kreis springt zur Karte
 const resultsEl = $('results');
-const hi = (i, on) => { const c = circles[i]; if (c) c.setStyle({ weight: on ? 5 : 2, fillOpacity: on ? 0.3 : 0.12 }); };
+const hi = (i, on) => {
+  const c = circles[i]; if (c) c.setStyle({ weight: on ? 5 : 2, fillOpacity: on ? 0.3 : 0.12 });
+  const f = document.activeElement && document.activeElement.closest('#results article'); // Maus weg: zurück zur fokussierten Karte, sonst Platz 1
+  aimBox(on ? i : f ? +f.dataset.i : 0);
+};
+// R6-304: das gestrichelte Rechteck der Airbnb-Suche folgt der gewählten Karte
+let searchBox = null, boxAreas = [], boxR = 800;
+const boxBounds = a => { const dLat = boxR / 111320, dLon = boxR / (111320 * Math.cos(a.lat * Math.PI / 180)); return [[a.lat - dLat, a.lon - dLon], [a.lat + dLat, a.lon + dLon]]; };
+const boxTip = i => t('Airbnb-Suchausschnitt für Platz {n}', { n: i + 1 });
+function aimBox(i) { const a = boxAreas[i]; if (!searchBox || !a) return; searchBox.setBounds(boxBounds(a)); searchBox.setTooltipContent(boxTip(i)); }
 resultsEl.addEventListener('mouseover', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, true); });
 resultsEl.addEventListener('mouseout', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, false); });
 resultsEl.addEventListener('focusin', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, true); });
@@ -1091,7 +1100,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   // Kreis = Wertungsradius (gleich wie in der Wertung und im Airbnb-Ausschnitt)
   circles = ranked.map((a, i) => {
     const c = L.circle([a.lat, a.lon], { radius: r, color: color(a, i), weight: 2, fillOpacity: 0.12 }); // Tooltip nur am Pin
-    c.on('click', () => goto(i)); c.on('mouseover', () => mark(i, true)); c.on('mouseout', () => mark(i, false));
+    c.on('click', () => goto(i)); c.on('mouseover', () => { mark(i, true); aimBox(i); }); c.on('mouseout', () => { mark(i, false); aimBox(0); });
     return c;
   });
   const pins = ranked.map((a, i) => {
@@ -1102,9 +1111,9 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   // Weitere bewertete Viertel als kleine Punkte (grün gut, rot schwach)
   const others = (lastView ? lastView.okAreas : []).filter(a => !ranked.includes(a)).sort((x, y) => score(y) - score(x)).slice(0, 150).map(a =>
     L.circleMarker([a.lat, a.lon], { radius: 5, weight: 1, color: `hsl(${Math.round(Math.max(0, Math.min(100, score(a))) * 1.2)},65%,45%)`, fillOpacity: 0.7 }).bindTooltip(`${escapeHtml(a.name)} (${score(a)})`));
-  // Suchausschnitt der Airbnb-Suche für Platz 1
-  const a0 = ranked[0], dLat = r / 111320, dLon = r / (111320 * Math.cos(a0.lat * Math.PI / 180));
-  const box = L.rectangle([[a0.lat - dLat, a0.lon - dLon], [a0.lat + dLat, a0.lon + dLon]], { color: col('accent'), weight: 1, dashArray: '4 4', fill: false, interactive: false }).bindTooltip(t('Airbnb-Suchausschnitt für Platz 1'));
+  // Suchausschnitt der Airbnb-Suche: Platz 1, folgt der Karte unter Maus oder Fokus (aimBox)
+  boxAreas = ranked; boxR = r;
+  const box = searchBox = L.rectangle(boxBounds(ranked[0]), { color: col('accent'), weight: 1, dashArray: '4 4', fill: false, interactive: false }).bindTooltip(boxTip(0));
   layer = L.layerGroup([...others, ...circles, box, ...pins]).addTo(map);
   // Orte als Punkte (nur in den gezeigten Vierteln, höchstens 1500)
   const on = [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi);
