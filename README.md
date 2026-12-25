@@ -17,7 +17,7 @@ Your helper for finding the right Airbnb faster. The Chrome extension scores eve
 
 ## Features
 - **Extension:** options page (panel side, import, export, delete), toolbar badge with the number of matches, “since your last visit” (new, cheaper and vanished results), reminder before free cancellation ends with `.ics` export, a movable and dockable panel, labels per listing (“plan A/B”), a compare table for 2 to 4 listings, wishlist reading, top 3 as a printable page.
-- **Neighbourhood finder:** 18 cities prefetched (data from OpenStreetMap), and **offline** afterwards (installable web app with a service worker). Deep link `?t=` for the trip type, confidence per neighbourhood, a note on how stable first place is, a quiet type, walking time, a shareable image card.
+- **Neighbourhood finder:** 18 cities prefetched (data from OpenStreetMap), and **offline** afterwards (installable web app with a service worker). Deep link `?t=party,chill&w=luxury` for trip types and wishes, confidence per neighbourhood, a note on how stable first place is, a quiet type, walking time, a shareable image card.
 - **Group voting:** travel companions send their wishes as a link (in the `#p=` part of the address); there is no server and nothing is uploaded.
 - **City comparison:** [staymatch.pro/en/compare](https://staymatch.pro/en/compare) (German: `/vergleich`) scores all prefetched cities with your wishes and shows the best neighbourhood per city.
 - **City pages:** [staymatch.pro/en/cities](https://staymatch.pro/en/cities) (German: `/staedte`) with a profile, the best neighbourhoods per trip type and how it was calculated, without tracking.
@@ -52,7 +52,7 @@ License: code MIT, map data ODbL (see [THIRD_PARTY.md](THIRD_PARTY.md))
 
 ## Development
 ```bash
-npm ci --prefix tests              # once: jsdom for the extension DOM tests (skipped otherwise)
+npm ci --prefix tests              # once: test tools (npm test stops without jsdom)
 npm test                             # tests
 npm run check                        # all checks (syntax, HTML, sizes, city data, links, ZIP)
 node scripts/sync-core.mjs           # copy shared/ to web/ and extension/ (after changing the core)

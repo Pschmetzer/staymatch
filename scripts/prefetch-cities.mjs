@@ -8,6 +8,7 @@
 //   --no-reduce  neue Stadt ohne Datenreduktion (sonst fehlen unbenannte Gärten, siehe Feld reduced und city-data.mjs)
 //   --reprocess  nichts holen: vorhandene Dateien neu aufbereiten (Format, Filter) und Index/NOTICE neu schreiben
 // Rücksicht auf die freiwilligen Server: eine Stadt nach der anderen, Pause dazwischen.
+// Danach müssen die Stadtseiten neu erzeugt werden (scripts/build-city-pages.mjs); beides in einem: npm run cities
 // Ablauf einer Datenauffrischung: CONTRIBUTING.md, Abschnitt „Städtedaten aktualisieren“.
 import { writeFile, readFile, rename, mkdir, readdir, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';

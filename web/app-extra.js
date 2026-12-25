@@ -302,7 +302,7 @@
         <button type="button" class="link" id="duelGo">${X.duelGo}</button>
       </div>
       <p class="hint" id="xMsg" role="status" aria-live="polite"></p>
-      <textarea id="cpOut" aria-label="${X.cpAria}" rows="6" style="width:100%" hidden readonly></textarea>
+      <textarea id="cpOut" aria-label="${X.cpAria}" rows="6" hidden readonly></textarea>
       <div id="duelBox"></div>
       ${legsHtml}
       <details><summary>${X.terms}</summary><dl>
