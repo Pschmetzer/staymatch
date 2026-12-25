@@ -286,7 +286,7 @@
   }
 
   function roomPanel(item, area, ctx = {}) {
-    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
+    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); const { quick = {} } = await chrome.storage.local.get('quick'); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), tasteProfile: quick.profile || null, note: note.value }), area, ctx); }; // R7-597 // 2. Klick hebt auf
     if (currentRoom && currentRoom.item.id !== item.id) SMC.rootOf('sm-room')?.querySelector('.box')?.setAttribute('data-stale', '');
     currentRoom = { item, ctx, setVote, copiedContact: ctx.copiedContact, redraw: () => roomPanel(item, area, ctx), warnContact: () => { if (!ctx.copiedContact) roomPanel({ ...item, note: note.value }, area, { ...ctx, copiedContact: true }); } };
     const conflicts = R.reviewConflicts(item.hints, ctx.wishes);

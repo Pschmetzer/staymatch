@@ -25,3 +25,14 @@ test('R7-596: Rechnung ist ein wählbares Plus nur bei gewerblichem Gastgeber', 
   assert.equal(R.wishScore({ id: '1' }, ['invoice'], {}).value, null);
   assert.ok(X.wishesFromSentence('Dienstreise, ich brauche eine Rechnung').wishes.includes('invoice'));
 });
+
+test('R7-597: eigener Geschmack je Wunsch-Profil', () => {
+  const items = [
+    { vote: 1, locality: 'Mitte', tasteProfile: 'work' },
+    { vote: 1, locality: 'Strand', tasteProfile: 'holiday' },
+    { vote: 1, locality: 'Altstadt' },
+  ];
+  assert.deepEqual(R.buildTaste(items, 'work').localities, ['Mitte', 'Altstadt']);
+  assert.deepEqual(R.buildTaste(items, 'holiday').localities, ['Strand', 'Altstadt']);
+  assert.equal(R.buildTaste(items).likedCount, 3);
+});
