@@ -1,8 +1,10 @@
 // GENERIERT aus shared/core.js – nicht bearbeiten! Änderungen in shared/core.js, dann: node scripts/sync-core.mjs | StayMatch – gemeinsamer Kern für Web-App, Plugin und Skripte.
 // NUR HIER bearbeiten, danach `node scripts/sync-core.mjs` (kopiert nach web/ und extension/).
+// Das Plugin bekommt nur, was es braucht: Blöcke zwischen @web-only-start und @web-only-end fehlen in extension/core.js.
 // Klassisches Skript (MV3-Content-Scripts können keine ES-Module): setzt globalThis.StayMatchCore,
 // in Node zusätzlich module.exports.
 (function (root) {
+  // @web-only-start
   // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare
   const CATEGORIES = {
     party: { label: 'Party', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'nightclub'], ['amenity', 'biergarten']] },
@@ -40,6 +42,7 @@
     luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8 } },
   };
 
+  // @web-only-end
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
   const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry']];
 
@@ -50,6 +53,7 @@
     disturb: 200, // Umkreis für „stört mich“ (negative Gewichte): Lärm zählt nur in Hörweite, nicht im ganzen Viertel. 150 m ließ in Madrid das lauteste Viertel (Sol) für Chill gewinnen: der Viertelpunkt liegt selten genau an der Barstraße
     match: 1500, // gleiches Viertel / Unterkunft gehört noch zum Viertel
   };
+  // @web-only-start
   // Grober Preisindex je Vorab-Stadt (0 = günstig … 1 = teuer, 0,5 = mittel; Schlüssel wie die Dateinamen in web/data/). Eine Schätzung aus
   // allgemeinem Wissen über Unterkunftspreise, keine Messung: er verschiebt nur die €-Stufen eines Viertels (Prag und Paris haben nicht dieselbe
   // Verteilung), nie die Reihenfolge der Viertel. Unbekannte Städte rechnen mit 0,5. Liegt hier und nicht in index.json, weil dort
@@ -61,6 +65,7 @@
   const MAX_AREA_DIST = 8000;
   // Fast Food zählt nur zu einem Drittel wie ein Restaurant (deterministisch: jedes dritte Lokal), die Abfrage bleibt gleich
   const FAST_FOOD_WEIGHT = 1 / 3;
+  // @web-only-end
   const VISIT_WINDOW_MS = 30 * 60 * 1000; // Reload innerhalb von 30 Min. ≠ neuer Besuch
 
   const APP_URL = 'https://staymatch.pro/app';
@@ -69,6 +74,7 @@
     'airbnb.pl', 'airbnb.be', 'airbnb.dk', 'airbnb.se', 'airbnb.no', 'airbnb.fi', 'airbnb.ie', 'airbnb.gr', 'airbnb.cz', 'airbnb.com.au', 'airbnb.ca',
     'airbnb.co.nz', 'airbnb.mx', 'airbnb.com.br',
     'airbnb.com.ro', 'airbnb.hu', 'airbnb.co.kr', 'airbnb.jp', 'airbnb.com.tr', 'airbnb.com.ar', 'airbnb.cl', 'airbnb.com.sg', 'airbnb.co.in', 'airbnb.is', 'airbnb.ae'];
+  // @web-only-start
   const STAYMATCH_ORIGINS = ['https://staymatch.pro', 'https://staymatch-tau.vercel.app', 'http://localhost:8765'];
 
   const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
@@ -80,6 +86,7 @@
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
   const OPTIONAL_FIELDS = ['wheelchair', 'dog'];
 
+  // @web-only-end
   function distM(a, b) {
     const R = 6371000, toR = Math.PI / 180;
     const dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
@@ -87,6 +94,11 @@
     return 2 * R * Math.asin(Math.sqrt(x));
   }
 
+  // Parks, Gärten und Strände liegen in OSM oft in Teilflächen: gleicher Name bis 400 m ist ein Ort (R6-228)
+  const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
+  // Private und Schulgärten sind kein Ort zum Chillen (R6-229); garden:type ist nur dort bekannt, wo die Quelle es liefert
+  const PRIVATE_GARDEN = /privat|priv[ée]e?s?(?![a-z])|privad[oa]|\bschul[- ]?garten|hausgarten|vorgarten/i;
+  const isPrivateGarden = t => t.leisure === 'garden' && (t['garden:type'] === 'residential' || PRIVATE_GARDEN.test(t.name || ''));
   // Buchstaben, die NFD nicht in Grundbuchstabe + Akzent zerlegt
   const FOLD = { 'ß': 'ss', 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i', 'ħ': 'h' };
   const ARTICLE = /^(vila de|barri de|el barri de|el|la|les|els|l|los|las|le|il|lo|der|die|das)\s+/;
@@ -97,6 +109,7 @@
     for (let prev; prev !== t;) { prev = t; t = t.replace(ARTICLE, ''); } // "la vila de gracia" → "vila de gracia" → "gracia"
     return t;
   }
+  // @web-only-start
   // Stadtname für den Index der vorab geladenen Städte: klein, ohne Akzente, Satzzeichen bleiben
   const normCity = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
@@ -212,12 +225,17 @@
     return { lat, lon, bbox: [s, w, n, e], name, widened, wide: widened ? (parts[1] || name) : '' };
   }
 
+  // @web-only-end
   const api = {
-    CATEGORIES, PRESETS, EXTRA_TAGS, RADIUS, PRICE_INDEX, BBOX_HALF, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, STAYMATCH_ORIGINS,
-    OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS,
-    distM, norm, normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
-    parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
+    isGreen, isPrivateGarden, EXTRA_TAGS, RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
   };
+  // @web-only-start
+  Object.assign(api, {
+    CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS,
+    normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
+    parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
+  });
+  // @web-only-end
   root.StayMatchCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

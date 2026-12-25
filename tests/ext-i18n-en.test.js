@@ -46,7 +46,7 @@ test('Unterkunftsseite auf Englisch: Panel mit Notiz-Feld ohne Deutsch', { skip 
 test('Speicher voll auf Englisch', { skip }, async () => {
   const chrome = D.chromeMock(); const real = chrome.storage.local.set;
   chrome.storage.local.set = async o => { if (Object.keys(o).some(k => k.startsWith('l:'))) throw new Error('QUOTA_BYTES quota exceeded'); return real(o); };
-  const { doc } = D.makePage({ body: `<script type="application/ld+json">${JSON.stringify({ name: 'Loft' })}</script>`, url: 'https://www.airbnb.com/rooms/4242', lang: '', chrome });
+  const { doc } = D.makePage({ body: `<script type="application/ld+json">${JSON.stringify({ name: 'Loft', aggregateRating: { ratingValue: '4.8', ratingCount: 5 } })}</script>`, url: 'https://www.airbnb.com/rooms/4242', lang: '', chrome });
   const root = await D.until(() => D.shadow(doc, 'sm-storage'));
   assert.ok(root); noGerman(textOf(root), 'Speicher-voll');
 });

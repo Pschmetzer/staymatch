@@ -272,7 +272,7 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
 <nav class="crumbs" aria-label="Brotkrümel"><a href="/">StayMatch</a> › <a href="/staedte">Städte</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Wo übernachten in ${esc(name)}? Beste Viertel</h1>${answerHtml(name, r, 'de')}${heroHtml(key, name, 'de')}
 <p class="stand">Stand der Daten: ${timeDe(d.t)}. Bewertet werden Bars, Restaurants, Sehenswürdigkeiten, Bahnhöfe, Parks und mehr im Umkreis von ${r.radius} m um jedes Viertel (${r.areas} Viertel in den Daten, ${r.eligible} davon mit genug Orten und höchstens ${MAX_CENTER_M / 1000} km vom Zentrum; ${r.pois} Orte).</p>
-<p class="stand">Punkte von 0 bis 100: 100 hieße, dass ein Viertel in allen für diesen Reisetyp wichtigen Kategorien die dichteste Auswahl der Stadt hat. <a href="#gerechnet">So wurde gerechnet</a></p>
+<p class="stand">Punkte von 0 bis 100: 100 hieße, dass ein Viertel in allen für diesen Reisetyp wichtigen Kategorien die dichteste Auswahl der Stadt hat (beim ÖPNV: eine Station in höchstens 300 m). <a href="#gerechnet">So wurde gerechnet</a></p>
 <section id="steckbrief"><h2>${esc(name)} im Überblick</h2>
 <p>${steckbrief(name, r, 'de')}</p></section>
 ${ctaTop}
@@ -286,7 +286,7 @@ ${faqHtml(faq, 'de')}
 <li>Daten: OpenStreetMap, abgerufen am ${timeDe(d.t)}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}; ${nf(r.pois, 'de')} Orte nach dem Entfernen von Dubletten.</li>
 <li>Viertel: Einträge, die in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft stehen (${r.areas} in dieser Stadt).</li>
 <li>Zählen: Für jedes Viertel zählen die Orte je Kategorie im Umkreis von ${r.radius} m. Fast Food zählt nur zu einem Drittel wie ein Restaurant.</li>
-<li>Gewichten: Jeder Reisetyp gewichtet die Kategorien anders (Tabelle). Das Ergebnis wird auf 0 bis 100 umgerechnet, bezogen auf die dichteste Auswahl der Stadt.</li>
+<li>Gewichten: Jeder Reisetyp gewichtet die Kategorien anders (Tabelle). Das Ergebnis wird auf 0 bis 100 umgerechnet, bezogen auf die dichteste Auswahl der Stadt. Beim ÖPNV zählt nicht die Anzahl, sondern der Weg zur nächsten Station: voll bis 300 m, null ab 1200 m.</li>
 <li>Filtern: Viertel mit zu wenig Orten und Viertel weiter als ${MAX_CENTER_M / 1000} km vom Zentrum fallen heraus (${r.eligible} bleiben). Zwei Empfehlungen liegen mindestens ${fmtKm(MIN_DIST)} km auseinander.</li>
 </ol>
 ${weightsTable('de')}
@@ -376,7 +376,7 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/en">StayMatch</a> › <a href="/en/cities">Cities</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Where to stay in ${esc(name)}? Best neighborhoods</h1>${answerHtml(name, r, 'en')}${heroHtml(key, name, 'en')}
 <p class="stand">Data from ${date}. We score bars, restaurants, sights, stations, parks and more within ${r.radius} m of each neighborhood (${r.areas} neighborhoods in the data, ${r.eligible} of them with enough places and at most ${MAX_CENTER_M / 1000} km from the center; ${r.pois} places).</p>
-<p class="stand">Points from 0 to 100: 100 would mean a neighborhood has the densest choice in the city in every category that matters for this kind of trip. <a href="#gerechnet">How this was calculated</a></p>
+<p class="stand">Points from 0 to 100: 100 would mean a neighborhood has the densest choice in the city in every category that matters for this kind of trip (for public transport: a station within 300 m). <a href="#gerechnet">How this was calculated</a></p>
 <section id="steckbrief"><h2>${esc(name)} at a glance</h2>
 <p>${steckbrief(name, r, 'en')}</p></section>
 ${cta}
@@ -396,7 +396,7 @@ ${faqHtml(faq, 'en')}
 <li>Data: OpenStreetMap, retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}; ${nf(r.pois, 'en')} places after removing duplicates.</li>
 <li>Neighborhoods: entries that OpenStreetMap lists as a suburb, quarter or neighbourhood (${r.areas} in this city).</li>
 <li>Counting: for each neighborhood we count the places per category within ${r.radius} m. Fast food counts one third as much as a restaurant.</li>
-<li>Weighting: each trip type weighs the categories differently (table). The result is scaled to 0 to 100, relative to the densest choice in the city.</li>
+<li>Weighting: each trip type weighs the categories differently (table). The result is scaled to 0 to 100, relative to the densest choice in the city. For public transport the distance to the nearest station counts, not the number: full up to 300 m, zero from 1200 m.</li>
 <li>Filtering: neighborhoods with too few places and those further than ${MAX_CENTER_M / 1000} km from the center drop out (${r.eligible} remain). Two recommendations are at least ${fmtKmEn(MIN_DIST)} km apart.</li>
 </ol>
 ${weightsTable('en')}
