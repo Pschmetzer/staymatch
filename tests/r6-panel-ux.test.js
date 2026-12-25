@@ -94,3 +94,13 @@ test('R6-44: nach ✕ holt Alt+Shift+M das Panel aufgeklappt zurück', { skip },
   assert.ok(box(doc).querySelector('.item'));
   assert.ok(!box(doc).classList.contains('min'));
 });
+
+test('R6-45: per Taste eingeklappt bleibt eingeklappt und ist gespeichert, auch nach Neuaufbau', { skip }, async () => {
+  const chrome = chromeMock();
+  const { doc, w } = await open({ chrome });
+  press(w, 'KeyM');
+  assert.ok(box(doc).classList.contains('min'));
+  assert.equal((await chrome.storage.local.get('min:sm-search'))['min:sm-search'], true);
+  press(w, 'KeyV');
+  assert.ok(box(doc).classList.contains('min'));
+});

@@ -317,6 +317,12 @@
     target.focus({ preventScroll: true });
     if (f.sel && target !== box) { try { target.setSelectionRange(f.sel[0], f.sel[1]); } catch {} }
   }
+  // R6-45: Einklappen immer merken, auch im Stand des Moduls (sonst käme beim nächsten Neuaufbau der alte zurück)
+  function setMin(box, id, min) {
+    box.classList.toggle('min', min);
+    chrome.storage.local.set({ ['min:' + id]: min });
+    (id === 'sm-search' ? SMC.search : id === 'sm-room' ? SMC.room : null)?.setMin?.(min);
+  }
   // R6-42: Kinder ersetzen, ohne Knoten anzufassen, die bleiben (Eingabefeld behält Cursor und Getipptes)
   function patch(parent, nodes) {
     const list = [nodes].flat(Infinity).filter(n => n != null).map(n => n instanceof Node ? n : document.createTextNode(String(n)));
@@ -341,7 +347,7 @@
     box.setAttribute('lang', window.StayMatchI18n?.lang() || 'de'); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
     placeBox(box);
-    const toggle = h('button', { 'aria-label': t('panel.toggle'), onclick: () => { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); } }, '–');
+    const toggle = h('button', { 'aria-label': t('panel.toggle'), onclick: () => setMin(box, id, !box.classList.contains('min')) }, '–');
     const dock = h('button', { 'aria-label': t('panel.dock.label'), title: t('panel.dock.title'), onclick: dockToggle }, '⇆');
     const close = h('button', { 'aria-label': t('panel.close'), onclick: () => document.getElementById(id)?.remove() }, '✕');
     // CSS einmal parsen und an jeden Shadow Root hängen (statt bei jedem Panel-Neubau ein <style> neu zu parsen); Rückfall: <style>
@@ -388,7 +394,7 @@
   }
   keys.KeyM = () => {
     if (!['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) { if (showPanels()) say(t('panel.say.expanded')); return; }
-    for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); say(box.classList.contains('min') ? t('panel.say.collapsed') : t('panel.say.expanded')); } }
+    for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { setMin(box, id, !box.classList.contains('min')); say(box.classList.contains('min') ? t('panel.say.collapsed') : t('panel.say.expanded')); } }
   };
   document.addEventListener('keydown', onKey, true);
 
@@ -397,7 +403,7 @@
   // Trefferlisten: Suche (/s/…) und Wunschliste (/wishlists/<id>), beide werden gelesen und bewertet
   const isList = path => /^\/s\//.test(path) || /^\/wishlists\/[^/]+/.test(path);
   const searchKey = () => { const u = new URL(location.href); MAP_PARAMS.forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { setMin, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
     if (!SMC.search || !SMC.room) {

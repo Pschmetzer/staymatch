@@ -46,7 +46,7 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 42. **R6-42** **[UX] Budget-Eingabe verliert Fokus** (content-search.js:116-119) – `onchange` löst `handleSearch` und Neuaufbau aus; Cursor weg, Chips zittern – nur betroffene Teile aktualisieren – M [x] [dc-task:0626879232]
 43. **R6-43** **[UX] Chip-Klick parst die ganze Seite neu** (content-search.js:115) – `lastSig=''` + `handleSearch()` liest DOM, State, den gesamten Speicher; aus zwischengespeichertem `listings` nur neu bewerten – M [x] [dc-task:3611613805]
 44. **R6-44** **[UX] Panel kann nie wieder geöffnet werden** (content-common.js:134) – Nach ✕ ist es bis zum Neuladen weg; Popup-Knopf „Panel anzeigen“ per `chrome.tabs.sendMessage` oder Wiedereinblenden bei Alt+Shift+M – M [x] [dc-task:0694031942]
-45. **R6-45** **[UX] Minimieren wird nicht gemerkt** (content-common.js:151) – `keys.KeyM` schaltet nur die Klasse, schreibt `min:` nicht; Zustand geht beim nächsten Neuaufbau mit altem `lastView.min` zurück – S
+45. **R6-45** **[UX] Minimieren wird nicht gemerkt** (content-common.js:151) – `keys.KeyM` schaltet nur die Klasse, schreibt `min:` nicht; Zustand geht beim nächsten Neuaufbau mit altem `lastView.min` zurück – S [x] [dc-task:2385430203]
 46. **R6-46** **[UX] Unterkunfts-Panel liest `min:sm-room` nie** (content-listing.js:85) – `panel()` ohne `minimized`; Merken des Einklappens wirkt dort nicht – S
 47. **R6-47** **[UX] Esc minimiert das Panel** (content-common.js:144-152) – Kein Escape-Handler; Standardgeste für „weg damit“, ohne Alt+Shift+M – S
 48. **R6-48** **[UX] Panel ist 360 px fix** (content-common.js:90) – Auf schmalen Fenstern/Splitscreen verdeckt es Karte und Listing; `max-width:calc(100vw - 32px)`, auf < 520 px als Unterblatt – S
