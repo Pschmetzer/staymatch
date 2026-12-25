@@ -163,6 +163,15 @@
     return Math.max(0, 0.8 - (r - 1) * 2.5);
   }
 
+  // R6-61: ohne Budget zählt die Lage im Seitenpreis (Nachtpreise derselben Währung, aufsteigend sortiert):
+  // günstigste 1, teuerste 0,3. Gleiche Preise bekommen denselben Wert, auch am Rand.
+  function quantileScore(price, sorted) {
+    if (price == null || !sorted) return null;
+    const below = sorted.filter(v => v < price).length, above = sorted.filter(v => v > price).length;
+    const q = below + above ? below / (below + above) : 0.5;
+    return 1 - 0.7 * q;
+  }
+
   // Schlafplätze: getypte Betten (Doppelbett = 2) wenn bekannt, sonst Bettenzahl. Schlafzimmer zählen NICHT als Betten.
   // R7 E: ownBed = jede Person will ein eigenes Bett (Freundesgruppen): dann zählt die Bettenzahl, Doppelbett = 1
   function bedScore(l, people, ownBed) {
@@ -463,17 +472,20 @@
     const curMismatch = !!(ctx.budgetCurrency && l.currency && normCur(l.currency) !== normCur(ctx.budgetCurrency));
     const priceBlocked = curMismatch || !!ctx.priceUnsure || !!l.priceImplausible;
     const lux = (ctx.wishes || []).includes('luxury');
+    // Nur ohne jedes Budget; bei „Luxus“ nicht, sonst würde ausgerechnet günstig belohnt
+    const noBudget = !budget && !ctx.budgetPerNight;
+    const relative = noBudget && !priceBlocked && !lux ? quantileScore(perNight(l, ctx.nights), ctx.pagePrices?.[normCur(l.currency) || '€']) : null;
     const parts = {
       area: area ? area.total / 100 : null,
       rating: ratingScore(effectiveRating(l), l.reviewCount, ctx.ratingPrior ?? 4.6, ctx.ratingSpread),
       // ohne Nächtezahl bei Nachtpreis: nur mit Budget pro Nacht vergleichbar (Direkt-Modus), sonst kein Preis-Teil
-      price: priceBlocked || l.monthly ? null : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
+      price: priceBlocked || l.monthly ? null : noBudget ? relative : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
       wishes: wish.value,
       beds: solo ? null : bedScore(l, people, ctx.ownBed), // eine Person: keine Betten-Wertung
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),
     };
     // R6-108: Ein Nettopreis („zzgl. Steuern“) im Budget belegt nichts, der Endpreis ist höher. Über dem Budget zählt er weiter.
-    const netUnsure = l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
+    const netUnsure = !noBudget && l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
     if (netUnsure) parts.price = null;
     const weights = weightsFor(people, ctx.wishes);
     // R7 E: Stabilitätsprüfung rechnet mit leicht geänderten Gewichten
@@ -535,7 +547,7 @@
       if (l.monthly) {
         // R5-92 (main): Monatspreis wird als Warnung genannt; über priceText bleibt es die eine Preiszeile
         priceText(warn, t('rank.price.month', { p: M(l.totalPrice) }));
-      } else if (parts.price != null) {
+      } else if (parts.price != null && !noBudget) { // Seitenvergleich: kein „über Budget“, keine Warnung
         const ok = parts.price >= PRICE_OK;
         const label = l.isTotal ? t('rank.price.total', { p: M(l.totalPrice) }) : nightLabel;
         priceText(ok ? why : warn, `${label}${pp ? t('rank.price.pp', { pp }) : ''}${ok ? '' : t('rank.price.over')}${unsure}`);
@@ -640,11 +652,20 @@
     return n > 0 ? n : null;
   }
 
+  // Nachtpreise je Währung; R6-61 vergleicht ab 3 Preisen, aufsteigend sortiert
+  function nightPrices(norm, nights) {
+    const byCur = {};
+    for (const l of norm) { const v = l.priceImplausible ? null : perNight(l, nights); if (v) (byCur[normCur(l.currency) || '€'] ||= []).push(v); }
+    return byCur;
+  }
+  const sortedPrices = byCur => Object.fromEntries(Object.entries(byCur).filter(([, v]) => v.length >= 3).map(([c, v]) => [c, [...v].sort((a, b) => a - b)]));
+  const pagePricesOf = (listings, ctx) => sortedPrices(nightPrices(normalizePrices(listings || [], ctx), ctx.nights));
+
   function rankListings(listings, ctx) {
     const norm = normalizePrices(listings, ctx);
-    const byCur = {};
-    for (const l of norm) { const v = l.priceImplausible ? null : perNight(l, ctx.nights); if (v) (byCur[normCur(l.currency) || '€'] ||= []).push(v); }
-    const medianNight = {};
+    const byCur = nightPrices(norm, ctx.nights);
+    // einzeln nachgerechnete Unterkünfte (Vergleich aus dem Verlauf) bringen die Preise der Seite mit
+    const medianNight = {}, pagePrices = ctx.pagePrices ?? sortedPrices(byCur);
     for (const [c, v] of Object.entries(byCur)) if (v.length >= 5) medianNight[c] = median(v);
     // R7: Bayes-Prior aus dem Notenmedian der Seite (ab 5 Noten, begrenzt auf 4,4–4,9)
     const ratings = norm.map(l => l.rating).filter(v => v != null && isFinite(v));
@@ -655,7 +676,7 @@
     // Gebührenanteil der Seite: Median über Karten, die Nacht- und Gesamtpreis zeigen (ab 3 Karten)
     const fs = ctx.nights ? norm.map(l => feeShareOf(l, ctx.nights)).filter(v => v != null) : [];
     const feeMedian = ctx.feeMedian ?? (fs.length >= 3 ? median(fs) : null);
-    const ctx2 = { ...ctx, feeMedian, medianNight, ratingPrior, ratingSpread, ratingMedian: ratings.length >= 5 ? median(ratings) : null };
+    const ctx2 = { ...ctx, feeMedian, medianNight, pagePrices, ratingPrior, ratingSpread, ratingMedian: ratings.length >= 5 ? median(ratings) : null };
     // R7: Gleichstand: mit Wunsch „Luxus“ die luxuriösere, sonst die günstigere zuerst (unbekannter Preis zuletzt)
     const wantsLux = (ctx.wishes || []).includes('luxury');
     const pn = l => { const v = perNight(l, ctx.nights); return v == null ? Infinity : v; };
@@ -772,7 +793,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
+    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

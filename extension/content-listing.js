@@ -145,7 +145,7 @@
     if (!SMC.alive()) return;
     await SMC.ready; // Pause-Einstellung zuerst laden
     const old = await getListing(id);
-    const recent = old && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch
+    const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
     const { _readOk, reviewTexts, ...data } = roomData(id);
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
@@ -163,7 +163,7 @@
     let item;
     if (worthSaving(data)) {
       unsaved.delete(id);
-      item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1) });
+      item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1), visitAt: Date.now() });
     } else if (old) item = old; // Fehlseite überschreibt nichts und zählt nicht
     else { unsaved.set(id, clean); item = { ...clean, id, visits: 0 }; }
     const trip = await getTrip();
