@@ -28,16 +28,10 @@ jobs:
           fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 22, cache: npm, cache-dependency-path: tests/package-lock.json }
-      - name: Tag passt zu Manifest- und package.json-Version
+      - name: Tag passt zu allen Versionsangaben (Manifest, package.json, Startseiten)
         env:
           TAG: ${{ github.ref_name }}
-        run: |
-          v=$(node -p "require('./extension/manifest.json').version")
-          p=$(node -p "require('./package.json').version")
-          if [ "$TAG" != "v$v" ] || [ "$v" != "$p" ]; then
-            echo "Tag $TAG, Manifest v$v und package.json v$p müssen übereinstimmen" >&2
-            exit 1
-          fi
+        run: node .github/scripts/check-version.mjs "$TAG"
       - name: CHANGELOG-Abschnitt für diese Version vorhanden
         env:
           TAG: ${{ github.ref_name }}
