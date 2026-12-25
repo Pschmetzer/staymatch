@@ -12,3 +12,10 @@ test('R6-407: Kopieren-Knopf hat einen eindeutigen Namen, auch für Edge und Bra
   assert.ok(read('home-page.js').includes("setAttribute('aria-label', T.copyName(b[1]))"));
   for (const f of ['index.html', 'en.html']) assert.match(read(f), /role="status" id="copystatus"/);
 });
+
+test('R6-408: Pfeile „←“ und „↓“ in Links sind vor Screenreadern versteckt', () => {
+  for (const f of ['impressum.html', 'datenschutz.html', 'en/privacy.html', 'index.html', 'en.html']) {
+    const offen = read(f).replace(/<span aria-hidden="true">[←↓]<\/span>/g, '').match(/<a [^>]*>[^<]*[←↓][^<]*<\/a>/g);
+    assert.strictEqual(offen, null, `${f}: ${offen}`);
+  }
+});

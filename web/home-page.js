@@ -1,6 +1,6 @@
 // Skript beider Startseiten (index.html, en.html); die Texte wählt <html lang>.
   const T = {
-    de: { nights: n => n === 1 ? '1 Nacht' : n + ' Nächte', newTab: d => `Öffnet die normale Suche auf ${d} in einem neuen Tab.`, toLight: 'Zu Hell wechseln', toDark: 'Zu Dunkel wechseln', copy: 'Kopieren', copyName: u => u + ' kopieren', copied: 'Kopiert ✓', copyKey: 'Markiert: Strg+C drücken', badDates: 'Die Abreise muss nach der Anreise liegen.', afterSearch: 'Mit dem Plugin siehst du dort sofort die Top 3.', getPlugin: 'Plugin holen ↓', airbnb: 'airbnb.de', dec: ',',
+    de: { nights: n => n === 1 ? '1 Nacht' : n + ' Nächte', newTab: d => `Öffnet die normale Suche auf ${d} in einem neuen Tab.`, toLight: 'Zu Hell wechseln', toDark: 'Zu Dunkel wechseln', copy: 'Kopieren', copyName: u => u + ' kopieren', copied: 'Kopiert ✓', copyKey: 'Markiert: Strg+C drücken', badDates: 'Die Abreise muss nach der Anreise liegen.', afterSearch: 'Mit dem Plugin siehst du dort sofort die Top 3.', getPlugin: 'Plugin holen', airbnb: 'airbnb.de', dec: ',',
       stars: (b, p) => `Gewichtet: ${b} Sterne → ${p} von 100 Sterne-Punkten`, fair: (m, a, t) => `0,6 × ${m} (schwächster Wert) + 0,4 × ${a} (Schnitt) = ${t}`,
       done: (n, of) => `${n} von ${of} erledigt`, lcOk: h => `✓ ${h} ist eine Airbnb-Adresse.`, lcWarn: h => `⚠ ${h} ist keine Airbnb-Adresse.`, lcBad: 'Das sieht nicht wie ein Link aus.', linkCopied: 'Link kopiert ✓' },
     en: { nights: n => n === 1 ? '1 night' : n + ' nights', newTab: d => `Opens the regular search on ${d} in a new tab.`, toLight: 'Switch to light mode', toDark: 'Switch to dark mode', copy: 'Copy', copyName: u => 'Copy ' + u, copied: 'Copied ✓', copyKey: 'Selected: press Ctrl+C', badDates: 'Check-out must be after check-in.', afterSearch: 'With the extension you see the top 3 right there.', getPlugin: 'Get the extension ↓', airbnb: 'airbnb.com', dec: '.',
@@ -109,7 +109,10 @@
       a.click();
       // Wer ohne Plugin auf Airbnb landet, sieht dort keine Top 3: kurzer Hinweis
       shown = 'sent';
-      out.replaceChildren(T.afterSearch + ' ', Object.assign(document.createElement('a'), { href: '#plugin', textContent: T.getPlugin }));
+      const get = Object.assign(document.createElement('a'), { href: '#plugin', textContent: T.getPlugin + ' ' });
+      get.append(Object.assign(document.createElement('span'), { textContent: '↓' }));
+      get.lastChild.setAttribute('aria-hidden', 'true');
+      out.replaceChildren(T.afterSearch + ' ', get);
     });
     sync();
   })();
