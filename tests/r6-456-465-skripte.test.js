@@ -67,3 +67,14 @@ test('check-links: prüft href/src in web/*.html und Markdown unter web/', (t) =
   assert.equal(bad.status, 1);
   for (const re of [/Ziel fehlt: \/weg/, /Anker nicht gefunden: \/app#weg/, /Ziel fehlt: weg\.png/, /NOTICE\.md: Datei nicht gefunden: weg\.txt/]) assert.match(bad.stderr, re);
 });
+
+test('check-size: Grenzen für og.png und web/media zusammen', (t) => {
+  const dir = tmpDir(t, { 'web/og.png': Buffer.alloc(200_001), 'web/staedte/a.html': '', 'web/en/cities/a.html': '' });
+  for (const f of ['index.html', 'en.html', 'app.html', 'en/app.html', '404.html', 'datenschutz.html', 'impressum.html']) fs.writeFileSync(path.join(dir, 'web', f), '');
+  fs.mkdirSync(path.join(dir, 'web', 'media', 'staedte'), { recursive: true });
+  for (let i = 0; i < 15; i++) fs.writeFileSync(path.join(dir, 'web', 'media', 'staedte', `${i}.webp`), Buffer.alloc(390_000));
+  const r = run('check-size.mjs', dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /web\/og\.png: 200001 > 200000/);
+  assert.match(r.stderr, /web\/media zusammen: 5850000 > 5500000/);
+});
