@@ -87,3 +87,24 @@ test('R6-137: der ganze Speicher wird nur einmal gelesen, Änderungen kommen tro
   assert.equal((await SMC.allListings()).find(x => x.id === '1').note, 'neu');
   assert.equal(full, 1);
 });
+
+test('R6-138: Neuaufbau ohne Änderung schreibt weder Sammlung noch letzte Suche', { skip }, async () => {
+  const chrome = chromeMock();
+  const set = chrome.storage.local.set;
+  const writes = [];
+  chrome.storage.local.set = o => { writes.push(...Object.keys(o)); return set(o); };
+  const { w, api } = makePage({ body: searchBody(), chrome });
+  await until(() => shadow(w.document, 'sm-search')?.querySelector('.box'));
+  await until(() => chrome.data.lastSearch);
+  assert.equal(writes.filter(k => k === 'pool').length, 1);
+  assert.equal(writes.filter(k => k === 'lastSearch').length, 1);
+  writes.length = 0;
+  w.StayMatchContent.search.reset(); // wie ein Neuaufbau mit denselben Daten
+  await api.handleSearch();
+  assert.deepEqual(writes.filter(k => k === 'pool' || k === 'lastSearch'), []);
+  // älter als 5 Minuten: wird aufgefrischt, sonst liefe die Sammlung ab
+  chrome.data.pool.at -= 6 * 60e3; chrome.data.lastSearch.at -= 6 * 60e3;
+  w.StayMatchContent.search.reset();
+  await api.handleSearch();
+  assert.deepEqual(writes.filter(k => k === 'pool' || k === 'lastSearch').sort(), ['lastSearch', 'pool']);
+});
