@@ -9,6 +9,13 @@
   // Wie core.norm, zusätzlich Artikel weg: "l'Eixample" = "Eixample", "Vila de Gràcia" = "Gracia"
   const norm = s => C.norm(s).replace(/^(vila de|barri de|el barri de|el|la|les|els|l|los|las|le|il|lo|der|die|das)\s+/, '');
 
+  // R5-88: polnischer Ortsfall („w Krakowie“, „na Kazimierzu“, „w Warszawie“) passt zum Grundnamen. Nur für Titel
+  // mit polnischer Präposition. Formen mit Lautwechsel („na Starym Mieście“) erkennt das nicht.
+  const plMatch = (title, loc, name) => {
+    if (!/(?:^|\s)(?:w|we|na)\s/i.test(title || '')) return false;
+    const stem = loc.replace(/(?:iu|ie|u|e)$/, '');
+    return stem !== loc && stem.length >= 4 && stem === name.replace(/[aeo]$/, '');
+  };
   const NAME_MAX_M = 30000; // Namensabgleich: weiter weg als das ist es eine andere Stadt
   // Viertel-Wert: nächstes Viertel aus dem Viertel-Finder (Koordinaten), sonst Namensabgleich.
   // Namensabgleich: genau gleicher Name zuerst; Teilnamen nur als ganze Wörter und nur mit ≥ 4 Zeichen
@@ -34,7 +41,7 @@
       const near = listing.lat == null ? areas : areas.filter(a => a.lat == null || a.lon == null || distM(listing, a) <= NAME_MAX_M);
       const exact = near.filter(a => norm(a.name) === loc);
       const word = (hay, needle) => needle.length >= 4 && ` ${hay} `.includes(` ${needle} `);
-      const hits = exact.length ? exact : near.filter(a => { const n = norm(a.name); return n && (word(loc, n) || word(n, loc)); });
+      const hits = exact.length ? exact : near.filter(a => { const n = norm(a.name); return n && (word(loc, n) || word(n, loc) || plMatch(listing.kind, loc, n)); });
       if (hits.length === 1) return { ...hits[0], dist: null };
       if (hits.length > 1) {
         const avg = k => { const v = hits.map(a => a[k]).filter(Number.isFinite); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; };
@@ -180,13 +187,13 @@
 
   // Preis pro Nacht der Unterkunft (aus Gesamtpreis oder Nachtpreis), null wenn nicht bestimmbar
   function perNight(l, nights) {
-    if (l.totalPrice == null) return null;
+    if (l.totalPrice == null || l.monthly) return null; // R5-92: ein Monatspreis ist kein Nachtpreis
     if (!l.isTotal) return l.totalPrice;
     return nights ? l.totalPrice / nights : null;
   }
   // Gesamtpreis für die Reise, null wenn nicht bestimmbar (Nachtpreis ohne Nächtezahl)
   function tripTotal(l, nights) {
-    if (l.totalPrice == null) return null;
+    if (l.totalPrice == null || l.monthly) return null;
     if (l.isTotal) return l.totalPrice;
     return nights ? l.totalPrice * nights : null;
   }
@@ -247,9 +254,9 @@
   // check liefert true (passt), false (passt nicht) oder null (unbekannt).
   // Labels als Getter: Sprache gilt erst zur Anzeigezeit (nicht beim Laden des Moduls)
   const WISHES = {
-    whole: { get label() { return t('rank.wish.whole.label'); }, get ok() { return t('rank.wish.whole.ok'); }, get no() { return t('rank.wish.whole.no'); }, check: l => {
+    whole: { get label() { return t('rank.wish.whole.label'); }, get ok() { return t('rank.wish.whole.ok'); }, get no() { return t('rank.wish.whole.no'); }, check: (l, ctx) => {
       const k = l.kind || l.title || ''; // erst die Art, freier Titel nur ohne Art („2 Schlafzimmer in …“)
-      return PRIVATE_ROOM.test(k) || SHARED_ROOM.test(k) || ROOM_ONLY.test(k) ? false : WHOLE_PLACE.test(k) ? true : null;
+      return PRIVATE_ROOM.test(k) || SHARED_ROOM.test(k) || ROOM_ONLY.test(k) ? false : WHOLE_PLACE.test(k) || ctx?.wholeOnly ? true : null; // R5-93: die Suche filtert schon auf ganze Unterkünfte
     } },
     trusted: { get label() { return t('rank.wish.trusted.label'); }, get ok() { return t('rank.wish.trusted.ok'); }, get no() { return t('rank.wish.trusted.no'); }, check: l => isTrusted(l) },
     reviews: { get label() { return t('rank.wish.reviews.label'); }, get ok() { return t('rank.wish.reviews.ok'); }, get no() { return t('rank.wish.reviews.no'); }, check: l => l.reviewCount == null ? null : l.reviewCount >= 20 },
@@ -383,8 +390,8 @@
       if (f.exclude) return { ...l, priceImplausible: true, priceExcluded: true };
       const p = Number(f.price);
       if (!Number.isFinite(p) || p <= 0) return l;
-      const { nightPrice, allTotal, unitGuessed, priceStale, multiUnit, ...rest } = l;
-      return { ...rest, totalPrice: p, isTotal: false, priceWord: true, priceFixed: true, priceImplausible: false, discounted: false };
+      const { nightPrice, allTotal, unitGuessed, priceStale, multiUnit, monthly, ...rest } = l;
+      return { ...rest, totalPrice: p, isTotal: false, feesIncluded: undefined, priceWord: true, priceFixed: true, priceImplausible: false, discounted: false };
     });
   }
 
@@ -394,7 +401,7 @@
   // Preise unter 20 % des Medians sind eher ein Lesefehler als ein Schnäppchen.
   function normalizePrices(listings, ctx) {
     const nights = ctx.nights;
-    const per = l => (l.totalPrice == null ? null : l.isTotal ? (nights ? l.totalPrice / nights : null) : l.totalPrice);
+    const per = l => (l.totalPrice == null || l.monthly ? null : l.isTotal ? (nights ? l.totalPrice / nights : null) : l.totalPrice);
     const byCur = {};
     for (const l of listings) {
       if (l.priceWord === false || l.priceExcluded) continue; // unsichere Einheit zählt nicht für den Median
@@ -446,11 +453,14 @@
       area: area ? area.total / 100 : null,
       rating: ratingScore(effectiveRating(l), l.reviewCount, ctx.ratingPrior ?? 4.6, ctx.ratingSpread),
       // ohne Nächtezahl bei Nachtpreis: nur mit Budget pro Nacht vergleichbar (Direkt-Modus), sonst kein Preis-Teil
-      price: priceBlocked ? null : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
+      price: priceBlocked || l.monthly ? null : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
       wishes: wish.value,
       beds: solo ? null : bedScore(l, people, ctx.ownBed), // eine Person: keine Betten-Wertung
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),
     };
+    // R6-108: Ein Nettopreis („zzgl. Steuern“) im Budget belegt nichts, der Endpreis ist höher. Über dem Budget zählt er weiter.
+    const netUnsure = l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
+    if (netUnsure) parts.price = null;
     const weights = weightsFor(people, ctx.wishes);
     // R7 E: Stabilitätsprüfung rechnet mit leicht geänderten Gewichten
     // und mit den Reglern aus dem Panel (ctx.weightTweak, je Teil 0,25 bis 3)
@@ -502,7 +512,9 @@
       const M = v => money(v, l.currency), pp = people > 1 && total != null ? Math.round(total / people) : null;
       const unsure = l.multiUnit ? t('rank.price.unsure') : '';
       const nightLabel = total != null ? t('rank.price.nightTotal', { p: M(l.totalPrice), approx: estimate != null ? '≈ ' : '', t: M(Math.round(total)) }) : t('rank.price.night', { p: M(l.totalPrice) });
-      if (parts.price != null) {
+      if (l.monthly) {
+        warn.push(t('rank.price.month', { p: M(l.totalPrice) }));
+      } else if (parts.price != null) {
         const ok = parts.price >= 0.75;
         const label = l.isTotal ? t('rank.price.total', { p: M(l.totalPrice) }) : nightLabel;
         (ok ? why : warn).push(`${label}${pp ? t('rank.price.pp', { pp }) : ''}${ok ? '' : t('rank.price.over')}${unsure}`);
@@ -516,6 +528,7 @@
       } else {
         warn.push(t('rank.price.noNights', { p: M(l.totalPrice), unsure }));
       }
+      if (l.feesIncluded === false) warn.push(t(netUnsure ? 'rank.price.netUnsure' : 'rank.price.net'));
       if (curMismatch) warn.push(t('rank.price.curMismatch', { a: l.currency, b: ctx.budgetCurrency }));
       if (ctx.priceUnsure) warn.push(t('rank.price.flex'));
       if (l.priceExcluded) warn.push(t('rank.price.excluded'));

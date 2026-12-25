@@ -28,7 +28,7 @@ function h(tag, attrs = {}, ...kids) {
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const parseUrl = u => { try { return new URL(String(u || '')); } catch { return null; } };
 // Nur echte Airbnb-Unterkunftsseiten (Host exakt aus der Domainliste, nicht per Regex)
-const isRoomUrl = u => { const x = parseUrl(u); const d = StayMatchCore.AIRBNB_DOMAINS; return !!x && x.protocol === 'https:' && d.some(h => x.hostname === h || x.hostname === 'www.' + h) && x.pathname.startsWith('/rooms/'); };
+const isRoomUrl = u => { const x = parseUrl(u); const d = StayMatchCore.AIRBNB_DOMAINS; return !!x && x.protocol === 'https:' && d.some(h => x.hostname === h || x.hostname === 'www.' + h) && /^\/(?:rooms|luxury\/listing)\//.test(x.pathname); };
 const safeUrl = u => isRoomUrl(u) ? u : '#';
 // Bilder nur vom Airbnb-CDN (verhindert Tracking-Pixel über importierte Dateien)
 const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'https:' && (x.hostname === 'muscache.com' || x.hostname.endsWith('.muscache.com')); };
@@ -118,6 +118,7 @@ function itemRow(i) {
 // R7: Einheit aus der Suche; ältere Einträge ohne isTotal: Reisesumme (stay) falls bekannt, sonst ohne Einheit
 function topPrice(l) {
   const M = v => window.StayMatchRank.money(v, l.currency);
+  if (l.monthly) return `${M(l.totalPrice)} ${t('search.unit.month')}`;
   if (l.isTotal === true) return t('popup.price.total', { p: M(l.totalPrice) });
   if (l.isTotal === false) return t('popup.price.night', { p: M(l.totalPrice) });
   return l.stay != null ? t('popup.price.total', { p: M(l.stay) }) : M(l.totalPrice);
@@ -189,6 +190,7 @@ const startText = () => t('popup.start');
 function pageStatusText(st, now = Date.now()) {
   if (!st || !Number.isFinite(st.at) || now - st.at > 30 * 60e3) return '';
   const kind = t(st.kind === 'room' ? 'popup.kind.room' : st.kind === 'wishlist' ? 'popup.kind.wishlist' : 'popup.kind.search');
+  if (st.empty) return t('popup.status.empty', { kind });
   return st.ok ? (st.kind === 'room' ? t('popup.status.ok', { kind }) : t('popup.status.okN', { kind, found: st.found })) : t('popup.status.fail', { kind });
 }
 // R5-174: Ampel je Feld für die zuletzt gelesene Seite und Zähler über Tage. Wort plus Zeichen, nicht nur Farbe.
@@ -368,6 +370,7 @@ chrome.storage.local.get('settings').then(r => {
   $('optScale').value = String(st.fontScale || 1);
   $('optScoreOnly').checked = !!st.scoreOnly;
   $('optBlind').checked = !!st.blind;
+  $('optPhotos').checked = st.panelPhotos !== false;
   $('optNoPrices').checked = !!st.share?.noPrices;
   $('optNoEmoji').checked = !!st.share?.noEmoji;
   $('optMarkdown').checked = !!st.share?.markdown;
@@ -392,6 +395,7 @@ $('optTheme').onchange = e => setSetting({ theme: e.target.value });
 $('optScale').onchange = e => setSetting({ fontScale: +e.target.value || 1 });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });
 $('optBlind').onchange = e => setSetting({ blind: e.target.checked });
+$('optPhotos').onchange = e => setSetting({ panelPhotos: e.target.checked });
 // Sprache: speichern ('auto' = Schlüssel entfernen), dann Seite neu beschriften und rendern
 $('optLang').onchange = async e => {
   const v = e.target.value;
