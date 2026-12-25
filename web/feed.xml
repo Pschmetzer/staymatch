@@ -19,6 +19,7 @@
 &lt;li&gt;Stadtseiten: Häufige Fragen (mit &lt;code&gt;FAQPage&lt;/code&gt;- und &lt;code&gt;WebApplication&lt;/code&gt;-JSON-LD) und &lt;code&gt;llms.txt&lt;/code&gt;.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.&lt;/li&gt;
 &lt;li&gt;Plugin: Airbnb-Karten nach Passt-Wert sortieren oder Unpassende ausblenden; Budget bei Währungswechsel mit festen Kursen umrechnen; „Neu seit letzter Suche“ und „Preis gesunken“ an der Karte; Entfernung zur Kartenmitte; Mini-Leiste, Ausschlussgründe, „Zweite Chance“ und Dealbreaker im Panel.&lt;/li&gt;
+&lt;li&gt;Plugin: Tastenkürzel zusätzlich unter chrome://extensions/shortcuts frei belegbar; Alt+Shift+Buchstabe bleibt (R5-124).&lt;/li&gt;
 &lt;li&gt;Popup: Vergleich zweier Merkzettel-Einträge mit Lageskizze; „Seite prüfen“ mit Zählern über Tage.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Geändert&lt;/h3&gt;

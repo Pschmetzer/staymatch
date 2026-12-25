@@ -94,3 +94,16 @@ test('R5-123: Überlauf verwirft die am längsten nicht gesehene Seite, Bild und
   assert.ok(ids.some(i => i.startsWith('a-')) && !ids.some(i => i.startsWith('b-')), 'b ist am ältesten');
   assert.ok(pool.items['a-0'].image && pool.items['a-0'].propertyId);
 });
+
+test('R5-124: ein chrome.commands-Kürzel löst dieselbe Aktion aus, fremde Absender nicht', { skip }, async () => {
+  const chrome = D.chromeMock();
+  let onMessage;
+  chrome.runtime.id = 'sm';
+  chrome.runtime.onMessage = { addListener: f => { onMessage = f; } };
+  const p = await room({ chrome });
+  onMessage({ type: 'sm-command', command: 'like' }, { id: 'fremd' });
+  await D.sleep(30);
+  assert.ok(!stored(p).vote);
+  onMessage({ type: 'sm-command', command: 'like' }, { id: 'sm' });
+  assert.ok(await D.until(() => stored(p).vote === 1));
+});

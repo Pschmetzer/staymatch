@@ -153,7 +153,7 @@ Dateipfade: `ext/` = `extension/`.
 - [x] R5-121 🟠 `ext/content-listing.js:45-47,66`: Preisverlauf mischt Reisedaten, „seit erstem Besuch“ ist nach `slice(-30)` nicht mehr der erste Besuch. Datum je Preis speichern, nur gleiche Daten vergleichen. [dc-task:2612593766] Datum je Preis und Vergleich nur gleicher Reisen gab es schon; jetzt behält das Kürzen auf 30 den ersten Preis je Reise (Test R5-121, Status: PR).
 - [x] R5-122 🟠 `ext/content-listing.js:56-64`: Nach 👍/👎 wird das Panel neu gebaut, das Notizfeld geht verloren. [dc-task:3365375518] Bei 👍/👎 und Etiketten ging die Notiz schon mit; jetzt auch bei „Gebucht“ und beim Kopier-Hinweis (Test R5-122, Status: PR).
 - [x] R5-123 🟠 `ext/pool.js:32-36`: Überlauf-Logik wirft nach Einfügereihenfolge statt Alter weg. `KEEP` lässt Bild und `propertyId` weg. [dc-task:3750298139] Bild, Bilder und propertyId standen schon in KEEP; eine erneut geöffnete Seite zählt jetzt wieder als jüngste (Test R5-123, Status: PR).
-- R5-124 🟠 `ext/content-common.js:129-135`: Tastenkürzel `Alt+Shift+Buchstabe` kollidiert unter Windows/Linux mit dem Layoutwechsel. Über `chrome.commands` konfigurierbar machen.
+- [x] R5-124 🟠 `ext/content-common.js:129-135`: Tastenkürzel `Alt+Shift+Buchstabe` kollidiert unter Windows/Linux mit dem Layoutwechsel. Über `chrome.commands` konfigurierbar machen. [dc-task:0450894602] Sechs chrome.commands ohne Vorbelegung, frei belegbar unter chrome://extensions/shortcuts; Alt+Shift bleibt als Voreinstellung (Test R5-124, Status: PR). Nicht im echten Browser geprüft, besonders das Kopieren per eigenem Kürzel.
 - R5-125 🟠 `ext/hints.js:23-34`: Verneinung nur 30 Zeichen davor, „laut, aber nicht schlimm“ zählt als Warnung. Muster nur DE/EN, FR/ES/IT fehlen.
 
 ## H. Plugin: Popup und Store 🟠
