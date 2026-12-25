@@ -80,3 +80,12 @@ test('R6-320: Fairness-Regler steckt in #fairBox und ist allein ausgeblendet', (
   for (const f of ['web/app.html', 'web/en/app.html']) assert.match(read(f), /<div id="fairBox">\s*<label for="fair">[\s\S]*?id="fairOut"><\/div>\s*<\/div>/);
   assert.match(read('web/app.js'), /\$\('fairBox'\)\.hidden = solo\(\)/);
 });
+
+test('R6-321: Vergleich nennt Bahn, Zentrum und Preislage', () => {
+  const g = { scores: [50], total: 50 };
+  const a = { counts: {}, group: g, nearest: { transit: 180 }, centerDist: 3000, tier: 3 };
+  const b = { counts: {}, group: g, nearest: { transit: null }, centerDist: 900, tier: 1 };
+  const f = SM.compareAreas(a, b, [{ name: 'Du', type: 'sights' }]).facts;
+  assert.deepStrictEqual([f.transit.win, f.center.win, f.tier.win], [1, 2, 0]);
+  assert.strictEqual(f.transit.b, null);
+});

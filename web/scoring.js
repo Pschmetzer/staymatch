@@ -66,7 +66,11 @@
     const cats = Object.keys(CATEGORIES).filter(k => people.some(p => (p.w || weightsOf(p))[k])).map(k => { const d = ((a.counts[k] || 0) - (b.counts[k] || 0)) * sign(k); return { key: k, label: cl(k), a: a.counts[k], b: b.counts[k], win: d === 0 ? 0 : d > 0 ? 1 : 2 }; });
     const persons = people.map((p, i) => { const x = a.group.scores[i], y = b.group.scores[i]; return { name: p.name, a: x, b: y, win: x === y ? 0 : x > y ? 1 : 2 }; });
     const t = a.group.total === b.group.total ? 0 : a.group.total > b.group.total ? 1 : 2;
-    return { cats, persons, total: { a: a.group.total, b: b.group.total, win: t } };
+    // Lage-Fakten (R6-321): näher gewinnt; bei der Preislage gibt es keinen Sieger, das hängt am Budget
+    const far = x => x.nearest && x.nearest.transit != null ? x.nearest.transit : null;
+    const nearer = (x, y) => x === y ? 0 : y == null || (x != null && x < y) ? 1 : 2;
+    const facts = { transit: { a: far(a), b: far(b), win: nearer(far(a), far(b)) }, center: { a: a.centerDist, b: b.centerDist, win: nearer(a.centerDist, b.centerDist) }, tier: { a: a.tier, b: b.tier, win: 0 } };
+    return { cats, persons, facts, total: { a: a.group.total, b: b.group.total, win: t } };
   }
   // Nominatim-Treffer → eindeutige, ähnlich wichtige Orte (Paris, Frankreich vs. Paris, Texas). Mehr als einer = nachfragen.
   function placeChoices(results, max = 4) {

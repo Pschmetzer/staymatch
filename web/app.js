@@ -908,11 +908,15 @@ function renderCompare() {
   if (renderCompare.last !== msg) { renderCompare.last = msg; $('cmpMsg').textContent = msg; }
   const cell = (v, win, side) => `<td class="${win === side ? 'win' : ''}">${v}${win === side ? ' ✓' : ''}</td>`;
   const row = (label, x) => `<tr><th scope="row">${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
+  const f = c.facts, fact = (label, x, fmt) => row(label, { ...x, a: fmt(x.a), b: fmt(x.b) });
+  const factRows = fact(t('Nächste Bahn'), f.transit, m => m == null ? t('keine bis 1,5 km') : `${m} m`)
+    + fact(t('Entfernung zum Zentrum'), f.center, m => `${(m / 1000).toLocaleString(LOC, { maximumFractionDigits: 1 })} km`)
+    + fact(t('Preislage (Schätzung)'), f.tier, n => '€'.repeat(n));
   el.innerHTML = `<div class="card"><table class="cmp-table"><caption>${t('Vergleich: {a} gegen {b}', { a: escapeHtml(A.name), b: escapeHtml(B.name) })}</caption>
     <thead><tr><th scope="col"></th><th scope="col">${escapeHtml(A.name)}</th><th scope="col">${escapeHtml(B.name)}</th></tr></thead>
     <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c.total)}
     ${c.persons.map(p => row(t('Zufriedenheit {name}', { name: p.name }), p)).join('')}
-    ${c.cats.map(x => row(t('{label} (Anzahl)', { label: lab(x.label) }), x)).join('')}</tbody></table>
+    ${c.cats.map(x => row(t('{label} (Anzahl)', { label: lab(x.label) }), x)).join('')}${factRows}</tbody></table>
     <button type="button" class="link" id="cmpClose">${t('Vergleich schließen')}</button></div>`;
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
 }
