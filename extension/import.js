@@ -82,7 +82,7 @@
     const [old, cur] = (a.lastSeen || 0) > (b.lastSeen || 0) ? [b, a] : [a, b]; // cur = neuer
     const out = { ...old };
     for (const [k, v] of Object.entries(cur)) if (!BAD_KEYS.has(k) && v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) out[k] = v;
-    for (const k of ['note', 'booked']) if (!cur[k] && old[k]) out[k] = old[k];
+    for (const k of ['note', 'booked', 'review']) if (!cur[k] && old[k]) out[k] = old[k];
     if (!cur.vote && old.vote) out.vote = old.vote; // 0/fehlt = keine Stimme
     out.visits = Math.max(+a.visits || 0, +b.visits || 0) || 1;
     out.firstSeen = Math.min(...[a.firstSeen, b.firstSeen].filter(Boolean)) || cur.firstSeen || old.firstSeen;
@@ -125,7 +125,7 @@
 
   // Teilen-Export: alles Persönliche raus (Notiz, Gastgeber-Kennung, Preisverlauf mit Reisedaten, Buchung,
   // Reisedaten, Besuchsspuren, fremde Bewertungstexte).
-  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'endPrice', 'wasPrice', 'tags'];
+  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'endPrice', 'review', 'wasPrice', 'tags'];
   function sanitizeListings(ls) {
     return Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v || {}).filter(([f]) => !PRIVATE_FIELDS.includes(f)))]));
   }

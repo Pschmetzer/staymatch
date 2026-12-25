@@ -250,7 +250,7 @@
     const booked = item.booked;
     const setBooked = async () => {
       const b = booked ? null : { at: Date.now(), checkin: sp.checkin || null, checkout: sp.checkout || null, nights, people: ctx.people || null, total, currency: item.currency || null,
-        why: (fs?.why || []).slice(0, 3), cancel: item.cancellation?.kind === 'free' ? item.cancellation.until || 'ja' : null }; // Entscheidungsnotiz: die drei Hauptgründe aus der Suche
+        why: (fs?.why || []).slice(0, 3), score: fs?.score ?? null, cancel: item.cancellation?.kind === 'free' ? item.cancellation.until || 'ja' : null }; // Entscheidungsnotiz: die drei Hauptgründe aus der Suche
       roomPanel(await saveListing(item.id, { booked: b }), area, ctx);
     };
     const advanceText = () => X?.advanceText?.(total, ctx.people, item.currency, item.cancellation);

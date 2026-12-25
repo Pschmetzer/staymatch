@@ -2039,6 +2039,11 @@
     'search.endPrice': 'Endpreis laut Detailseite: {p}',
     'search.endPrice.check': 'Endpreis auf Detailseite prüfen',
     'popup.endPrice': 'Endpreis laut Detailseite: {p} ({from} bis {to})',
+    'popup.review.ask': 'Wie war „{title}“?',
+    'popup.review.score': 'Passt-Wert vor der Reise: {score}. Stimmte der?',
+    'popup.review.yes': 'Ja, passte', 'popup.review.better': 'Besser als gedacht', 'popup.review.worse': 'Schlechter',
+    'popup.review.saved': 'Rückblick für „{title}“ gespeichert.', 'popup.review.undo': 'Rückgängig',
+    'popup.review.line': 'Rückblick: {verdict}',
   });
   I.add('en', {
     'hints.l.street': 'noisy street', 'hints.neg.street': 'no street noise', 'hints.l.nightclub': 'nightclub nearby', 'hints.neg.nightclub': 'no nightclub',
@@ -2046,5 +2051,10 @@
     'search.endPrice': 'Final price on the listing page: {p}',
     'search.endPrice.check': 'Check the final price on the listing page',
     'popup.endPrice': 'Final price on the listing page: {p} ({from} to {to})',
+    'popup.review.ask': 'How was “{title}”?',
+    'popup.review.score': 'Match score before the trip: {score}. Was it right?',
+    'popup.review.yes': 'Yes, it fit', 'popup.review.better': 'Better than expected', 'popup.review.worse': 'Worse',
+    'popup.review.saved': 'Review for “{title}” saved.', 'popup.review.undo': 'Undo',
+    'popup.review.line': 'Review: {verdict}',
   });
 })(typeof window !== 'undefined' ? window : globalThis);

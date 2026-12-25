@@ -52,3 +52,35 @@ test('R5-177: Entwarnung und harmlose Sätze zählen nicht als Warnung', () => {
   for (const s of ['Kein Straßenlärm.', 'Late check-in was no problem.', 'Parkplatz direkt vor der Tür.', 'Die Straße ist hübsch.'])
     assert.ok(!H.reviewHints(s).some(x => /⚠️ (laute Straße|Check-in spät|Parkplatz)/.test(x)), s);
 });
+
+require('../extension/rank.js');
+const R = globalThis.StayMatchRank;
+
+test('R5-178: Rückblick fließt ins Geschmacksprofil ein', () => {
+  const booked = (id, verdict, vote = 0) => ({ id, vote, locality: id, pricePerNight: 100, currency: '€', ...(verdict ? { review: { verdict } } : {}) });
+  const taste = R.buildTaste([booked('A', 'yes'), booked('B', 'better'), booked('C', 'worse', 1), booked('D', null, 1), booked('E', 'yes', -1)]);
+  assert.deepEqual(taste.localities, ['A', 'B', 'D']);
+  assert.equal(Imp.sanitizeListings({ a: { id: '1', review: { verdict: 'yes' } } }).a.review, undefined);
+});
+
+test('R5-178: Popup fragt nur nach vergangenen Buchungen, speichert die Antwort und macht sie rückgängig', { skip }, async () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const chrome = chromeMock({
+    'l:1': { id: '1', title: 'Alt', booked: { checkout: '2020-05-05', score: 87 } },
+    'l:2': { id: '2', title: 'Zukunft', booked: { checkout: '2999-05-05' } },
+  });
+  const dom = new D.JSDOM(fs.readFileSync(path.join(D.EXT, 'popup.html'), 'utf8').replace(/<script[^>]*><\/script>/g, ''), { runScripts: 'outside-only', url: 'chrome-extension://x/popup.html' });
+  const w = dom.window; w.chrome = chrome; D.track(w);
+  for (const f of ['core.js', 'rank.js', 'extras.js', 'import.js', 'popup.js']) w.eval(D.src(f));
+  const box = () => w.document.getElementById('review');
+  await until(() => !box().hidden);
+  assert.match(box().textContent, /Wie war „Alt“\?.*87/);
+  assert.doesNotMatch(box().textContent, /Zukunft/);
+  box().querySelector('[data-verdict="worse"]').click();
+  await until(() => chrome.data['l:1'].review);
+  assert.equal(chrome.data['l:1'].review.verdict, 'worse');
+  await until(() => /Rückgängig/.test(box().textContent));
+  box().querySelector('button').click();
+  await until(() => !chrome.data['l:1'].review);
+  assert.equal(chrome.data['l:1'].review, undefined);
+});

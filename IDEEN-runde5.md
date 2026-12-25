@@ -225,7 +225,7 @@ Plugin
 - [x] R5-175 🟢 Panel: kompakter Modus (Mini-Leiste „Top 1: 87 · 54 €/Pers.“), Gründe zeigen („12 von 40 ausgeschlossen, weil …“), „Zweite Chance“-Liste für 👎 nach 14 Tagen, Dealbreaker als harter Ausschluss. [dc-task:0923860194] Status: PR. Mini-Leiste im eingeklappten Panel, Ausschlussgründe, „Zweite Chance“, Dealbreaker je gewähltem Wunsch (nur nachweislich Verfehltes schließt aus).
 - [x] R5-176 🟢 Endpreis inklusive Gebühren aus dem Buchungsbereich lesen und für Shortlist-Einträge speichern, in der Suche „Endpreis auf Detailseite prüfen“. [dc-task:3064858660] Status: PR. Endpreis wird aus dem Buchungsbereich gelesen (auch mit Beschriftung in eigener Zeile) und mit den Reisedaten gespeichert; Popup und Panel zeigen ihn, sonst steht im Panel „Endpreis auf Detailseite prüfen“. Nicht auf echtem Airbnb geprüft.
 - [x] R5-177 🟢 Mehr Hinweiskategorien (Straße, Nachtclub, Heizung, Check-in spät, Parkplatz) und Hinweise in Fremdsprachen. [dc-task:2558067778] Status: PR. Neu: laute Straße, Nachtclub, Check-in spät, Parkplatz (DE/EN/FR/ES/IT/NL/PL); „Heizung defekt“ gab es schon. FR/ES/IT für die älteren Kategorien ohne Fremdsprache baut der offene PR #156, hier nicht doppelt.
-- R5-178 🟢 Rückblick nach der Reise („Stimmte der Score?“), lokal gespeichert, speist das Geschmacksprofil.
+- [x] R5-178 🟢 Rückblick nach der Reise („Stimmte der Score?“), lokal gespeichert, speist das Geschmacksprofil. [dc-task:3664729218] Status: PR. Im Popup fragt ein Rückblick nach vergangenen gebuchten Aufenthalten (passte, besser, schlechter; mit Rückgängig); die Antwort bestimmt, was ins Geschmacksprofil zählt.
 
 ## M. Wachstum, Geschäft, Marketing 📈
 

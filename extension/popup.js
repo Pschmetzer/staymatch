@@ -78,8 +78,37 @@ async function load() {
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
 }
 
+// R5-178: Rückblick nach der Reise („Stimmte der Score?“). Nur gebuchte Aufenthalte, deren Abreise vorbei ist; bleibt auf dem Gerät.
+const VERDICTS = ['yes', 'better', 'worse'];
+let lastReview = null; // id der zuletzt bewerteten Unterkunft, für „Rückgängig“
+async function setReview(id, verdict) {
+  const key = 'l:' + id, cur = (await chrome.storage.local.get(key))[key];
+  if (!cur) return;
+  const { review, ...rest } = cur;
+  const next = verdict ? { ...rest, review: { verdict, at: Date.now() } } : rest;
+  await chrome.storage.local.set({ [key]: next });
+  listings[id] = I.migrateListing(next);
+  lastReview = verdict ? id : null;
+  render();
+  $('review').querySelector('button')?.focus(); // der geklickte Knopf ist weg: Fokus nicht verlieren
+}
+function renderReview(items) {
+  const today = I.localDay();
+  const open = items.filter(i => i.booked?.checkout && i.booked.checkout < today && !i.review).sort((a, b) => b.booked.checkout.localeCompare(a.booked.checkout));
+  const i = open[0], done = lastReview && listings[lastReview];
+  const name = x => x.title || t('popup.stay');
+  $('review').replaceChildren(...[
+    done?.review ? h('div', { class: 'muted', role: 'status' }, t('popup.review.saved', { title: name(done) }), h('button', { onclick: () => setReview(done.id, null) }, t('popup.review.undo'))) : null,
+    i ? h('div', { role: 'group', 'aria-labelledby': 'reviewQ' },
+      h('b', { id: 'reviewQ' }, t('popup.review.ask', { title: name(i) })),
+      i.booked.score != null ? h('div', { class: 'muted' }, t('popup.review.score', { score: i.booked.score })) : null,
+      h('div', {}, VERDICTS.map(v => h('button', { 'data-verdict': v, onclick: () => setReview(i.id, v) }, t('popup.review.' + v))))) : null,
+  ].filter(Boolean));
+  $('review').hidden = !i && !done?.review;
+}
+
 function profile(items) {
-  const liked = items.filter(i => i.vote === 1);
+  const liked = items.filter(window.StayMatchRank.likedForTaste);
   if (!liked.length) return [t('popup.profile.empty')];
   // R7: Preis je Währung (wie im Ranking), nicht € und $ gemischt
   const byCur = window.StayMatchRank.buildTaste(items)?.avgPricePerNightByCurrency || {};
@@ -110,6 +139,7 @@ function itemRow(i) {
       h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && I18n.date(i.lastSeen)].filter(Boolean).join(' · ')),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
+      i.review ? h('div', { class: 'muted' }, t('popup.review.line', { verdict: t('popup.review.' + i.review.verdict) })) : null,
       i.endPrice?.total ? h('div', { class: 'muted' }, t('popup.endPrice', { p: window.StayMatchRank.money(i.endPrice.total, i.endPrice.currency), from: I.dayLabel(i.endPrice.checkin), to: I.dayLabel(i.endPrice.checkout) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, i.hints.slice(0, 4).join(' · ')) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
@@ -225,6 +255,7 @@ $('checkPage').onclick = async () => {
 function render() {
   $('pageStatus').textContent = pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+  renderReview(items);
   $('profile').replaceChildren(h('span', {}, profile(items)));
   $('trip').replaceChildren(trip
     ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget || '?', areas: trip.areas?.length || 0 })
