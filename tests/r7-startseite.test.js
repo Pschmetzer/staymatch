@@ -185,7 +185,8 @@ for (const file of Object.values(pages)) {
     form.elements.checkout.value = '2099-05-04';
     form.elements.adults.value = '3';
     form.dispatchEvent(new w.Event('input', { bubbles: true }));
-    for (const a of links) assert.equal(a.getAttribute('href'), '/app?c=Lissabon&i=2099-05-01&o=2099-05-04&n=3');
+    const app = d.documentElement.lang === 'en' ? '/en/app' : '/app'; // EN-Startseite bleibt auf der englischen App (R7-230)
+    for (const a of links) assert.equal(a.getAttribute('href'), app + '?c=Lissabon&i=2099-05-01&o=2099-05-04&n=3');
     assert.match(d.getElementById('qnights').textContent, /3/);
   });
 
@@ -217,4 +218,9 @@ test('Sprachhinweis: DE-Seite zeigt ihn nur für nicht-deutsche Browser', { skip
   assert.equal(load('index.html', { lang: 'en-US' }).document.querySelector('.langhint').hidden, false);
   assert.equal(load('index.html', { lang: 'de-DE' }).document.querySelector('.langhint').hidden, true);
   assert.equal(load('en.html', { lang: 'de-AT' }).document.querySelector('.langhint').hidden, false);
+});
+
+test('R7-230: englische Seiten verlinken die englische App, nicht die deutsche', () => {
+  for (const f of ['en.html', 'en/cities.html', 'en/compare.html']) assert.doesNotMatch(read(f), /href="\/app["?#]/, f);
+  assert.doesNotMatch(read('en.html'), /currently in German/);
 });

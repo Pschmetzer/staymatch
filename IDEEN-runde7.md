@@ -316,7 +316,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 
 ### I. Englische App und Sprache
 
-230. **R7-230** 🟠 **EN-Startseite schickt auf die deutsche App** (`web/en.html`, 5× `href="/app"`; `web/i18n.js:6`) `i18n.js` liegt in `web/`, wird von `app.html` aber nicht geladen, alle Texte stehen fest in `app.js`. Erster Schritt: `t()` laden, `?lang=en` bzw. `/en/app` erkennen und die rund 40 Statusmeldungen aus `app.js` in das Wörterbuch ziehen. (L)
+230. **R7-230** 🟠 **EN-Startseite schickt auf die deutsche App** (`web/en.html`, 5× `href="/app"`; `web/i18n.js:6`) `i18n.js` liegt in `web/`, wird von `app.html` aber nicht geladen, alle Texte stehen fest in `app.js`. Erster Schritt: `t()` laden, `?lang=en` bzw. `/en/app` erkennen und die rund 40 Statusmeldungen aus `app.js` in das Wörterbuch ziehen. (L) [x] erledigt: App und /en/app waren schon englisch; EN-Seiten verlinken jetzt /en/app (PR) [dc-task:1391081417]
 231. **R7-231** 🟢 **Datums- und Zahlformate fest auf Deutsch** (`web/app.js:75`) `de-DE` in `wd`, `toLocaleDateString('de-DE')` (`app.js:528`) und `replace('.', ',')` (`app.js:582`). Über `Intl` mit der Seitensprache. (S)
 232. **R7-232** 🟢 **Ortssuche fest mit `Accept-Language: de`** (`web/app.js:246`) Englische Nutzer bekommen „Rom“, „Lissabon“ als Stadtname im Airbnb-Link. Sprache der Seite übergeben. (S)
 233. **R7-233** 🟢 **Plural von Hand** (`web/app.js:175`) „Nacht/Nächte“, „Kind/Kinder“ (`app.js:177`, `529`) sind Einzelfälle. `Intl.PluralRules` im Wörterbuch (`i18n.js:13`) unterstützen. (S)
