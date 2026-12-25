@@ -51,3 +51,29 @@ test('R6-54: Alt+Shift+1/2/3 öffnet Platz 1 bis 3 in neuem Tab, nicht aus Einga
   press(input, 'Digit1');
   assert.equal(opened.length, 2);
 });
+
+test('R6-55: 👎 im Panel speichert mit Suchdaten, blendet sofort aus und lässt sich zurücknehmen', { skip }, async () => {
+  const p = await open();
+  const names = () => [...p.box().querySelectorAll('.item a.name')].map(a => a.textContent);
+  const first = names()[0];
+  const id = p.box().querySelector('[data-vote]').getAttribute('data-vote').split(':')[0];
+  p.box().querySelector(`[data-vote="${id}:-1"]`).click();
+  await until(() => !names().includes(first) && p.box().querySelector('[data-undo]'));
+  const saved = p.chrome.data['l:' + id];
+  assert.equal(saved.vote, -1);
+  assert.equal(saved.title, first);
+  assert.equal(saved.visits, 0);
+  assert.ok(saved.pricePerNight > 0 && saved.currency === '€' && saved.rating > 0);
+  p.box().querySelector('[data-undo]').click();
+  await until(() => names().includes(first));
+  assert.equal(p.chrome.data['l:' + id].vote, 0);
+  assert.ok(!p.box().textContent.includes('schon angesehen'), 'nur bewertet ist nicht angesehen');
+});
+
+test('R6-55: 👍 bleibt gedrückt und überschreibt Daten der Unterkunftsseite nicht', { skip }, async () => {
+  const p = await open({ 'l:111': { id: '111', schema: 2, visits: 1, lastSeen: 1, title: 'Von der Unterkunftsseite' } });
+  p.box().querySelector('[data-vote="111:1"]').click();
+  await until(() => p.box().querySelector('[data-vote="111:1"][aria-pressed="true"]'));
+  assert.equal(p.chrome.data['l:111'].title, 'Von der Unterkunftsseite');
+  assert.equal(p.chrome.data['l:111'].vote, 1);
+});

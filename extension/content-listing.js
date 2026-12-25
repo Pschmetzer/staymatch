@@ -93,7 +93,7 @@
   async function handleRoom(id, attempt = 0) {
     await SMC.ready; // Pause-Einstellung zuerst laden
     const old = await getListing(id);
-    const recent = old && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch
+    const recent = old && old.visits !== 0 && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // visits 0: nur im Suchpanel bewertet // Reload ≠ neuer Besuch
     const { _readOk, ...data } = roomData(id);
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
     SMC.recordQuality([data]);

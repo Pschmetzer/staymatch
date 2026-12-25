@@ -11,6 +11,7 @@
   let lastPoolJson = '';
   let lastSig = '', lastView = null, filters = {}, quick = { budgetNight: null, wishes: [] };
   let compareMode = false, flash = '';
+  let rejected = null; // zuletzt im Panel abgelehnt (für „Rückgängig“)
 
   // Link zur Unterkunft nur mit Reisedaten und Gästen: keine Such-ID, kein Kartenausschnitt im Gruppenchat.
   // Die Suche schreibt checkin/checkout, die Unterkunftsseite erwartet check_in/check_out.
@@ -100,6 +101,43 @@
     if (ctx.budget) return t('search.budgetN', { v: v(R.effectiveBudget(ctx)) });
     return ctx.budgetPerNight ? t('search.share.budgetNight', { v: v(ctx.budgetPerNight) }) : null;
   }
+  // R6-55: 👍/👎 direkt im Panel, mit den Daten der Suchkarte. Was die Unterkunftsseite schon genauer weiß, bleibt stehen.
+  function searchData(l) {
+    const night = l.priceImplausible ? null : R.perNight(l, lastView.ctx.nights);
+    const data = { title: l.title || l.kind, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, image: l.image,
+      pricePerNight: night == null ? null : Math.round(night), currency: night == null ? null : l.currency, lat: l.lat, lon: l.lon,
+      beds: l.beds, bedrooms: l.bedrooms, baths: l.baths, badges: l.badges?.length ? l.badges : null, url: `${location.origin}/rooms/${l.id}` };
+    const old = lastView.items.find(i => i.id === l.id);
+    return Object.fromEntries(Object.entries(data).filter(([k, v]) => v != null && old?.[k] == null));
+  }
+  async function vote(id, value, data = {}) {
+    await SMC.saveListing(id, { ...data, vote: value, voteAt: Date.now() });
+    lastSig = '';
+    await handleSearch();
+  }
+  // Der Panel-Neuaufbau verliert den Fokus: danach wieder auf den passenden Knopf setzen
+  const focusIn = sel => SMC.rootOf('sm-search')?.querySelector(sel)?.focus();
+  async function voteFromPanel(l, value) {
+    const old = lastView.items.find(i => i.id === l.id)?.vote || 0, next = old === value ? 0 : value; // 2. Klick hebt auf
+    const title = l.title || l.kind || t('search.place');
+    rejected = next === -1 ? { id: l.id, title, before: old } : null;
+    await vote(l.id, next, searchData(l));
+    SMC.say(t(next === -1 ? 'room.say.dislikeSet' : next === 1 ? 'room.say.likeSet' : 'room.say.likeRemoved'));
+    focusIn(next === -1 ? '[data-undo]' : `[data-vote="${l.id}:${value}"]`);
+  }
+  async function undoReject() {
+    const r = rejected;
+    if (!r) return;
+    rejected = null;
+    await vote(r.id, r.before);
+    SMC.say(t('room.say.dislikeRemoved'));
+    focusIn(`[data-vote="${r.id}:-1"]`);
+  }
+  const voteButtons = l => h('div', { class: 'row' }, [[1, 'room.like', 'search.vote.like'], [-1, 'room.dislike', 'search.vote.dislike']].map(([v, label, aria]) => {
+    const on = lastView.items.find(i => i.id === l.id)?.vote === v;
+    return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': t(aria, { title: l.title || l.kind || t('search.place') }), 'data-vote': `${l.id}:${v}`,
+      onclick: () => voteFromPanel(l, v).catch(e => console.debug('StayMatch:', e)) }, t(label));
+  }));
   async function copyTop() {
     const top = currentTop();
     if (!top.length) return;
@@ -147,7 +185,7 @@
     // R5-103: gleiches Datum allein reicht nicht, die Stadt muss passen. Eine verworfene Reise wird im Panel genannt.
     const trip = savedTrip && !tripStale && R.tripFits(savedTrip, { checkin: sp.checkin, listings: Object.values(pool.items).map(p => byId.get(p.id) || p), pathname: location.pathname }) ? savedTrip : null;
     const tripRejected = savedTrip && !tripStale && !trip ? savedTrip : null;
-    const seen = new Set(items.map(i => i.id));
+    const seen = new Set(items.filter(i => i.visits !== 0).map(i => i.id)); // nur im Panel bewertet (visits 0) ist nicht „angesehen“
     const disliked = new Set(items.filter(i => i.vote === -1).map(i => i.id));
     const known = new Map(items.map(i => [i.id, i]));
     // R7 E: Teilnehmer ±1 im Panel (Absage, Plus-Eins) ohne neue Suche
@@ -188,7 +226,7 @@
     if (!(settings.pauseUntil > Date.now())) {
       const day = new Date().toISOString().slice(0, 10), st = stored.stats?.day === day ? stored.stats : { day, rated: 0, opened: 0, ids: [] };
       const seenIds = new Set(st.ids), fresh = current.filter(l => !seenIds.has(l.id)).map(l => l.id);
-      if (fresh.length) chrome.storage.local.set({ stats: { ...st, rated: st.rated + fresh.length, opened: items.filter(i => i.lastSeen && new Date(i.lastSeen).toISOString().slice(0, 10) === day).length, ids: [...st.ids, ...fresh].slice(-1000) } }).catch?.(() => {});
+      if (fresh.length) chrome.storage.local.set({ stats: { ...st, rated: st.rated + fresh.length, opened: items.filter(i => i.visits !== 0 && i.lastSeen && new Date(i.lastSeen).toISOString().slice(0, 10) === day).length, ids: [...st.ids, ...fresh].slice(-1000) } }).catch?.(() => {});
     }
 
     // „Seit deinem letzten Besuch“: Vergleich mit dem Stand dieser Suche beim vorigen Besuch (lokal, bei Pause nichts gespeichert)
@@ -432,6 +470,8 @@
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
       flash ? h('div', { class: 'muted', role: 'status' }, flash) : null,
+      rejected ? h('div', { class: 'row', style: 'align-items:center' }, h('span', { class: 'muted' }, t('search.vote.rejected', { title: cut(rejected.title, 40) })),
+        h('button', { 'data-undo': '1', onclick: () => undoReject().catch(e => console.debug('StayMatch:', e)) }, t('search.vote.undo'))) : null,
       whyBox,
       top.length && compareMode ? cmpPick : null,
       top.length && compareMode
@@ -454,6 +494,7 @@
         l.totalPrice != null ? h('div', { class: 'price' }, h('b', {}, M(l.totalPrice, l)), ' ' + (l.isTotal ? t('search.unit.total') : t('search.unit.night')), l.rank.ppn?.person ? ` · ${t('search.perPerson', { p: M(l.rank.ppn.person, l) })}` : '', l.discounted ? t('search.discount') : '') : null,
         h('ul', {}, l.rank.why.map(w => h('li', {}, w)), l.rank.warn.map(w => h('li', { class: 'warn' }, '⚠️ ' + w)), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
           i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),
+        voteButtons(l),
         priceFixUi(l),
         h('div', { class: 'muted' }, t('search.breakdown', { bd: bd(l) })),
         coverageText(l) ? h('div', { class: 'muted' }, t('search.dataCoverage', { cov: coverageText(l) })) : null))
@@ -565,5 +606,5 @@
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen
   chrome.storage.local.get('pool').then(r => { if (r.pool && !(Date.now() - r.pool.at < POOL.TTL)) chrome.storage.local.remove('pool'); }).catch(() => {});
 
-  window.StayMatchContent.search = { handle: handleSearch, checkEmpty, reset() { lastSig = ''; lastPoolJson = ''; lastView = null; } };
+  window.StayMatchContent.search = { handle: handleSearch, checkEmpty, reset() { lastSig = ''; lastPoolJson = ''; lastView = null; rejected = null; } };
 })();
