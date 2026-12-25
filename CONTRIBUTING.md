@@ -1,6 +1,6 @@
 # Mitmachen bei StayMatch
 
-Schön, dass du helfen willst! Ideen und offene Punkte stehen in [IDEEN.md](IDEEN.md), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
+Schön, dass du helfen willst! Was als Nächstes ansteht, steht in der [ROADMAP.md](ROADMAP.md); Fehler und Vorschläge bitte als [Issue](https://github.com/Pschmetzer/staymatch/issues). Das Konzept steht in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
 
 ## Lokal testen
 
@@ -31,7 +31,7 @@ Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `git confi
 
 ## Pull Requests
 
-- Kleine, thematisch getrennte PRs. Bitte die Nummern der Ideen nennen, mit Datei-Präfix, weil sich Nummern zwischen den Dateien wiederholen: `I-123` (IDEEN.md), `R4-`, `R5-`, `R6-` (IDEEN-runde4/5/6), `S-` (IDEEN-startseite.md).
+- Kleine, thematisch getrennte PRs. Bitte das Issue oder den Roadmap-Punkt nennen. Wer doch auf eine alte Idee verweist, nennt sie mit Datei-Präfix, weil sich Nummern zwischen den Dateien wiederholen: `I-123` (IDEEN.md), `R4-`, `R5-`, `R6-` (IDEEN-runde4/5/6), `S-` (IDEEN-startseite.md).
 - Keine neuen Abhängigkeiten ohne guten Grund. Neue Fremdhosts nur zusammen mit Anpassung der CSP in `web/vercel.json` und `PRIVACY.md`.
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.

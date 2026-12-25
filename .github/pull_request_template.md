@@ -1,6 +1,6 @@
 ## Was ändert sich und warum?
 
-## Nummern aus IDEEN.md (falls zutreffend)
+## Issue oder Roadmap-Punkt (falls zutreffend)
 
 ## Geprüft
 Dieselben Befehle wie in `.github/workflows/ci.yml` (Kurzform: `npm test` und `npm run check`):
