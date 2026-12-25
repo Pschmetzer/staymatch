@@ -28,6 +28,7 @@ test('R6-3: mehr Hinweise geben eine höhere Stufe und eine höhere Wertung', ()
   const villa = { id: 'v', kind: 'Unterkunft', title: 'Villa' };
   assert.ok(R.luxuryInfo(pent).level > R.luxuryInfo(villa).level);
   assert.equal(R.luxuryInfo(villa).level, 0.7);
+  assert.equal(lux('Private Pool').level, 0.7, 'ein Merkmal zählt einmal');
   assert.ok(R.luxuryInfo(pent).level <= 1);
   const v = l => R.wishScore(l, ['luxury'], {}).value;
   assert.ok(v(pent) > v(villa) && v(villa) >= 0.85);
