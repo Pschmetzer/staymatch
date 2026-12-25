@@ -6,7 +6,7 @@ StayMatch ist kostenlos, Open Source (MIT) und ohne Konto: eine Chrome-Erweiteru
 
 ## Zahlen
 - Städte mit vorberechneten Daten: 18
-- Reisetypen auf den Stadtseiten: 5; im Viertel-Finder wählbar: 15
+- Reisetypen auf den Stadtseiten: 5; im Viertel-Finder wählbar: 16
 - Umkreis je Viertel: 800 m
 
 ## Seiten

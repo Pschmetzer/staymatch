@@ -23,6 +23,7 @@
         const x = a.sums[k];
         return [k, x <= ref[k] ? 0.9 * Math.sqrt(x / ref[k]) : top[k] > ref[k] ? 0.9 + 0.1 * (x - ref[k]) / (top[k] - ref[k]) : 0.9];
       }));
+      Object.defineProperty(a.pnorm, 'noData', { value: a.norm && a.norm.noData, enumerable: false }); // Kategorie ohne Daten zählt auch hier nicht
       a.pnorm.transit = a.norm.transit; // ÖPNV zählt nach Weg zur Station, das ist schon in jeder Stadt derselbe Maßstab (R6-206)
       Object.defineProperty(a.pnorm, 'quiet', { value: SM.quietScore({ norm: a.pnorm, centerDist: a.centerDist }) / 100, enumerable: false, configurable: true, writable: true });
     }
@@ -69,8 +70,8 @@
     const score = Math.round(0.7 * pt(best) + 0.3 * (picks.reduce((x, a) => x + pt(a), 0) / picks.length)); // Spitze zählt, Breite etwas
     const gw = Object.fromEntries(KEYS.map(k => [k, ppl.reduce((x, p) => x + (p.w[k] || 0), 0) / ppl.length]));
     const bn = best.pnorm || best.norm; // „stark/ruhig“ gilt im Vergleich aller Städte
-    const want = KEYS.filter(k => gw[k] > 0.25).sort((a, b) => gw[b] * bn[b] - gw[a] * bn[a]).slice(0, 2);
-    const calm = KEYS.filter(k => gw[k] <= -0.3 && bn[k] < 0.35).sort((a, b) => gw[a] - gw[b]).slice(0, 1);
+    const want = KEYS.filter(k => k !== bn.noData && gw[k] > 0.25).sort((a, b) => gw[b] * bn[b] - gw[a] * bn[a]).slice(0, 2);
+    const calm = KEYS.filter(k => k !== bn.noData && gw[k] <= -0.3 && bn[k] < 0.35).sort((a, b) => gw[a] - gw[b]).slice(0, 1);
     const li = best.group.scores.indexOf(best.group.min);
     return { ...base, score, best: { name: best.name, total: best.group.total, tier: best.tier, centerDist: best.centerDist },
       others: picks.slice(1).map(a => ({ name: a.name, total: a.group.total })), want, strong: want.length ? bn[want[0]] >= 0.6 : false, calm,
@@ -94,9 +95,9 @@
 
   // ---- Texte (DE/EN) ----
   const EN_CITY = { lissabon: 'Lisbon', prag: 'Prague', rom: 'Rome', wien: 'Vienna', warschau: 'Warsaw', brussel: 'Brussels', antwerpen: 'Antwerp', zurich: 'Zurich', malaga: 'Málaga' };
-  const EN_CAT = { party: 'nightlife', chill: 'parks, cafés', sights: 'sightseeing', food: 'restaurants', transit: 'public transport', shop: 'shopping', sport: 'sports', kids: 'things for kids', arts: 'theatre and cinema', photo: 'photo spots' };
-  const DE_CAT = { party: 'Party', chill: 'Parks, Cafés', sights: 'Sehenswürdigkeiten', food: 'Essen', transit: 'ÖPNV', shop: 'Einkaufen', sport: 'Sport', kids: 'Kinder', arts: 'Kultur', photo: 'Fotospots' };
-  const EN_TYPE = { party: 'Party', chill: 'Relaxed', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort', quiet: 'Quiet', custom: 'Custom (from the app)' };
+  const EN_CAT = { daily: 'groceries and pharmacy', clubs: 'clubs', party: 'bars', chill: 'parks, cafés', sights: 'sightseeing', food: 'restaurants', transit: 'public transport', shop: 'shopping', sport: 'sports', kids: 'things for kids', arts: 'theatre and cinema', photo: 'photo spots', lux: 'luxury places' };
+  const DE_CAT = { daily: 'Versorgung', clubs: 'Clubszene', party: 'Barszene', chill: 'Parks, Cafés', sights: 'Sehenswürdigkeiten', food: 'Essen', transit: 'ÖPNV', shop: 'Einkaufen', sport: 'Sport', kids: 'Kinder', arts: 'Kultur', photo: 'Fotospots', lux: 'Luxusorte' };
+  const EN_TYPE = { daily: 'Everyday', party: 'Party', chill: 'Relaxed', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort', quiet: 'Quiet', custom: 'Custom (from the app)' };
   const TX = {
     de: {
       you: 'Du', person: 'Person', remove: 'Person entfernen', add: '+ Person', quiet: 'Ruhig', custom: 'Eigene Regler (aus der App)', verdict: ['passt kaum', 'schwach', 'okay', 'gut', 'sehr gut'],

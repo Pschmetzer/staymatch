@@ -34,7 +34,7 @@ const cleanName = s => String(s).replace(/\s+/g, ' ').trim();
 // - Zeilen ohne Viertel und ohne Kategorie verwerfen (zählen nirgends)
 export function normalizeRows(fields, rows, bbox) {
   const I = Object.fromEntries(fields.map((f, i) => [f, i]));
-  const tagCols = fields.map((f, i) => i).filter(i => i > 1 && fields[i] !== 'name' && fields[i] !== 'wikidata');
+  const tagCols = fields.map((f, i) => i).filter(i => i > 1 && !fields[i].startsWith('name') && fields[i] !== 'wikidata');
   const known = new Set([...Object.values(C.CATEGORIES).flatMap(c => c.tags), ...C.EXTRA_TAGS].map(([k, v]) => `${k}=${v}`));
   const [s, w, n, e] = bbox, m = BBOX_MARGIN;
   const stats = { in: rows.length, outside: 0, empty: 0, placeCleared: 0, longNames: [] };
@@ -46,6 +46,8 @@ export function normalizeRows(fields, rows, bbox) {
     if (!(lat >= s - m && lat <= n + m && lon >= w - m && lon <= e + m)) { stats.outside++; continue; }
     r[0] = lat; r[1] = lon;
     if ('name' in I) r[I.name] = cleanName(r[I.name]);
+    // Übersetzte Namen nur behalten, wenn sie etwas anderes sagen (spart Platz)
+    for (const f of ['name:de', 'name:en']) if (f in I) { const x = cleanName(r[I[f]]); r[I[f]] = x === r[I.name] ? '' : x; }
     if ('place' in I && r[I.place] && !C.PLACE_TYPES.includes(r[I.place])) { r[I.place] = ''; stats.placeCleared++; }
     if ('wikidata' in I) r[I.wikidata] = r[I.wikidata] ? 1 : '';
     const isArea = 'place' in I && r[I.place] && r[I.name];
