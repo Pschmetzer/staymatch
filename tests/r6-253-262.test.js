@@ -29,7 +29,7 @@ test('R6-255: Deeplink übernimmt mehrere Typen und Wünsche', dom, () => {
   assert.ok(p[2].custom, '„quiet“ bringt die Ruhe-Regler mit');
   assert.deepEqual(saved(w, 'sm_wishes'), ['whole', 'luxury', 'quiet']);
   assert.equal(w.document.querySelector('#wishes input[value="luxury"]').checked, true);
-  assert.equal(w.location.search, '');
+  assert.equal(w.location.search, '?c=Lissabon');
 });
 
 test('R6-255: unbekannte Typen und Wünsche werden verworfen, n bleibt gültig', dom, () => {

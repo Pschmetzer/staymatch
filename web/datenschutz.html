@@ -36,7 +36,7 @@
 <h2 id="plugin">Plugin (Chrome-Erweiterung)</h2>
 <ul>
 <li>Liest nur Airbnb-Seiten, die du selbst öffnest. Es stellt keine eigenen Anfragen an Airbnb und fängt keine Netzwerkdaten ab.</li>
-<li>Gespeichert wird lokal im Speicher der Erweiterung: angesehene Unterkünfte (Titel, Preis, Bewertung, Lage, Bild-Adresse), deine 👍/👎, Notizen, Preisverlauf und die Reise (Personen, Wünsche, Budget, bewertete Viertel), die zuletzt geöffnete Such-Adresse, Filter, Schnellwahl, Einstellungen und ob die Box ein- oder ausgeklappt ist.
+<li>Gespeichert wird lokal im Speicher der Erweiterung: angesehene oder in den Suchergebnissen bewertete Unterkünfte (Titel, Preis, Bewertung, Lage, Bild-Adresse), deine 👍/👎, Notizen, Preisverlauf und die Reise (Personen, Wünsche, Budget, bewertete Viertel), die zuletzt geöffnete Such-Adresse, Filter, Schnellwahl, wie oft die Hilfezeilen im Panel schon zu sehen waren, Einstellungen und ob die Box ein- oder ausgeklappt ist.
 <details class="keys"><summary>Technische Schlüssel</summary>
 <p>Speicherort <code>chrome.storage.local</code>. Such-Adresse: <code>lastSearch</code>, Filter: <code>filters</code>, Schnellwahl: <code>quick</code>, Einstellungen: <code>settings</code>, Ein-/Ausklapp-Zustand: <code>min:*</code>.</p>
 </details></li>
@@ -48,7 +48,7 @@
 
 <h2 id="viertel-finder">Viertel-Finder (Website)</h2>
 <ul>
-<li>Personen, Wünsche, Reisedaten und Budget bleiben im Browser (<code>localStorage</code>) und in einem Teilen-Link, den du selbst erzeugst. Der Teil nach <code>#</code> wird von Browsern nicht an Server gesendet. Der Link ist nur kodiert, nicht verschlüsselt: Wer ihn hat, kann die Namen und Angaben lesen. Teile ihn nur mit Leuten, die ihn sehen sollen.</li>
+<li>Personen, Wünsche, Reisedaten und Budget bleiben im Browser (<code>localStorage</code>) und in einem Teilen-Link, den du selbst erzeugst. Der Teil nach <code>#</code> wird von Browsern nicht an Server gesendet. Er enthält auch die gemerkten Viertel. Der Link ist nur gepackt und kodiert, nicht verschlüsselt: Wer ihn hat, kann die Namen und Angaben lesen. Teile ihn nur mit Leuten, die ihn sehen sollen.</li>
 <li>Der eingegebene Ortsname und deine IP-Adresse gehen an
   <ul>
   <li>Nominatim (OpenStreetMap Foundation) für die Ortssuche,</li>
@@ -59,7 +59,7 @@
 <li>Für 18 Städte (Amsterdam, Antwerpen, Barcelona, Berlin, Bologna, Brüssel, Budapest, Lissabon, Madrid, Málaga, Palma, Paris, Prag, Rom, Salzburg, Warschau, Wien, Zürich) sind die Orte vorab geladen und liegen auf der eigenen Seite. Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick. Nur wenn du in den Einstellungen einen Ankerpunkt eingibst, geht dieser Text zusammen mit dem Stadtnamen auch bei diesen Städten an Nominatim.</li>
 <li>Schrift (Inter) und Karten-Bibliothek (Leaflet) werden von der eigenen Seite geladen, nicht von Google oder unpkg.</li>
 <li>Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Adresse).</li>
-<li>Ausnahme vom Teil nach <code>#</code>: Der Schnellstart auf der Startseite gibt Stadt, Reisedaten, Personenzahl und, wenn du sie angibst, Kinderzahl und Budget pro Nacht als Adress-Parameter an den Viertel-Finder weiter (<code>/app?c=…&amp;i=…&amp;o=…&amp;n=…&amp;k=…&amp;b=…</code>). Diese Adresse erreicht den Server und kann so in den Server-Protokollen von Vercel stehen.</li>
+<li>Ausnahme vom Teil nach <code>#</code>: Der Schnellstart auf der Startseite gibt Stadt, Reisedaten, Personenzahl und, wenn du sie angibst, Kinderzahl und Budget pro Nacht als Adress-Parameter an den Viertel-Finder weiter (<code>/app?c=…&amp;i=…&amp;o=…&amp;n=…&amp;k=…&amp;b=…</code>). Diese Adresse erreicht den Server und kann so in den Server-Protokollen von Vercel stehen. Nach einer Suche schreibt der Viertel-Finder die Stadt als <code>?c=…</code> in die Adresse (für Lesezeichen); beim Neuladen oder Öffnen des Lesezeichens erreicht sie ebenfalls den Server.</li>
 </ul>
 
 <h2 id="startseite">Startseite und Stadtseiten</h2>

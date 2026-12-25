@@ -98,16 +98,21 @@
   const qNow = () => (A.data() && A.data().q) || A.cityId($('city').value);
   // Wer bin ich? Gespeicherter Name, sonst die erste Person. Liegen fremde Stimmen vor, erst nachfragen, statt eine fremde Stimme zu überschreiben.
   const me = () => { const n = st.get('sm_me', ''), ppl = A.people(); return ppl.some(p => p.name === n) ? n : Object.keys(SM.cleanVotes(allVotes()[qNow()])).length ? '' : ppl[0].name; };
-  const allVotes = () => { const v = st.get('sm_votes', {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+  const allVotes = () => { const v = st.get('sm_votes', {}); return Object.assign(Object.create(null), v && typeof v === 'object' && !Array.isArray(v) ? v : null); };
+  const favsOf = q => { const v = st.get('sm_fav', null); return v && Object.hasOwn(v, q) && Array.isArray(v[q]) ? v[q] : []; };
   function votesFor(q) {
-    const own = (st.get('sm_fav', {})[q] || []).slice(0, 20), out = { ...SM.cleanVotes(allVotes()[q]) };
+    const own = favsOf(q).slice(0, 20), out = { ...SM.cleanVotes(allVotes()[q]) };
     const m = me(); if (m) { delete out[m]; if (own.length) out[m] = own; }
     return SM.cleanVotes(out);
   }
   window.SMExtra = { votes: () => votesFor(qNow()) };
   function takeVotes() { // Stimmen aus einem geöffneten Link übernehmen (eigener Name wird nicht überschrieben)
     if (!location.hash.startsWith('#t=')) return;
-    const s = SM.shareDecode(location.hash.slice(3));
+    const h = location.hash.slice(3).split('&')[0];
+    if (!h.startsWith('z.')) keepVotes(SM.shareDecode(h));
+    else SM.shareRead(h).then(s => { keepVotes(s); if (A.view()) dispatchEvent(new Event('staymatch:render')); });
+  }
+  function keepVotes(s) {
     if (!s || !s.votes || !Object.keys(s.votes).length) return;
     const q = A.cityId(s.form.c), all = allVotes(), cur = SM.cleanVotes(all[q]);
     for (const [n, ks] of Object.entries(s.votes)) if (n !== st.get('sm_me', '')) cur[n] = ks;
@@ -338,7 +343,7 @@
     else if (btn.id === 'storyGo') storyImage();
     else if (btn.id === 'voteClear') { const all = allVotes(); delete all[d.q]; st.set('sm_votes', all); render(); }
     else if (btn.id === 'legAdd') {
-      const fav = new Set(st.get('sm_fav', {})[d.q] || []), pick = v.ranked.find(a => fav.has(A.areaKey(a))) || v.ranked[0];
+      const fav = new Set(favsOf(d.q)), pick = v.ranked.find(a => fav.has(A.areaKey(a))) || v.ranked[0];
       const leg = { c: d.geo.name, i: $('checkin').value, o: $('checkout').value, a: pick.name, t: pick.group.total };
       const legs = SM.cleanLegs(st.get('sm_legs', [])).filter(l => !(l.c === leg.c && l.i === leg.i));
       if (legs.length >= 12) { msg(t('Höchstens 12 Etappen. Entferne zuerst eine.')); return; }
@@ -399,6 +404,45 @@
   });
   $('radius').addEventListener('change', window.syncRadiusSeg);
   window.syncRadiusSeg();
+
+  // ---------- R6-291: zwei offene Tabs teilen sich die Gruppe ----------
+  addEventListener('storage', e => {
+    if (e.key !== 'sm_people' && e.key !== null) return; // null: Speicher ganz geleert
+    const v = st.get('sm_people', null);
+    A.syncPeople((Array.isArray(v) ? v.slice(0, 30) : []).map(SM.cleanPerson).filter(Boolean));
+  });
+
+  // ---------- R6-289: Tab-Titel und Adresse folgen der Suche (Lesezeichen) ----------
+  addEventListener('staymatch:render', () => {
+    const d = A.data();
+    if (!d || !A.view()) return;
+    document.title = t('Viertel in {city} – StayMatch', { city: d.geo.name });
+    const url = `${location.pathname}?c=${encodeURIComponent(d.label)}${location.hash}`;
+    if (location.pathname + location.search + location.hash !== url) history.replaceState(null, '', url);
+  });
+
+  // ---------- R6-288: Server überlastet (429/504): einmal nach 60 s von selbst neu versuchen ----------
+  // Retry-After kommt wegen CORS nicht an, darum eine feste Wartezeit. Der Countdown selbst steht nicht in einer Live-Region.
+  const RETRY_S = 60;
+  let retryTimer = null;
+  const waitBox = el('div', { class: 'xbox', id: 'retryWait' }, `<p class="hint"></p><button type="button" class="link">${esc(t('Nicht automatisch wiederholen'))}</button>`);
+  waitBox.hidden = true;
+  $('retry').after(waitBox);
+  const stopRetry = () => { clearInterval(retryTimer); waitBox.hidden = true; };
+  addEventListener('staymatch:run', stopRetry);
+  $('city').addEventListener('input', stopRetry);
+  waitBox.querySelector('button').onclick = () => { stopRetry(); $('retry').focus(); };
+  addEventListener('staymatch:busy', () => {
+    stopRetry();
+    const at = Date.now() + RETRY_S * 1000;
+    const draw = () => {
+      const s = Math.ceil((at - Date.now()) / 1000);
+      if (s > 0) waitBox.firstChild.textContent = t('Neuer Versuch in {s} s.', { s });
+      else { stopRetry(); A.run(); }
+    };
+    waitBox.hidden = false; draw(); retryTimer = setInterval(draw, 1000);
+    $('status').textContent += ' ' + t('Wir versuchen es in einer Minute automatisch noch einmal.');
+  });
 })();
 
 // R5-168: Zeigt unter dem Status, welche fremden Server gerade angefragt werden. Kacheln meldet app.js über window.netTrack.

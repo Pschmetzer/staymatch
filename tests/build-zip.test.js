@@ -18,7 +18,7 @@ test('build-plugin-zip.sh: ZIP ohne localhost, check-zip.mjs schlägt sonst an',
   const read = f => execFileSync('unzip', ['-p', zip, f], { encoding: 'utf8' });
   for (const f of ['manifest.json', 'core.js']) assert.ok(!read(f).includes('localhost'), f);
   assert.deepEqual(JSON.parse(read('manifest.json')).content_scripts[1].matches, ['https://staymatch.pro/*', 'https://staymatch-tau.vercel.app/*']);
-  assert.match(read('core.js'), /STAYMATCH_ORIGINS = \['https:\/\/staymatch\.pro', 'https:\/\/staymatch-tau\.vercel\.app'\];/);
+  assert.doesNotMatch(read('core.js'), /STAYMATCH_ORIGINS/); // R6-153: die Brücken-Adressen stehen nur im Manifest
   // Quelle unverändert
   assert.ok(fs.readFileSync(path.join(root, 'extension', 'manifest.json'), 'utf8').includes('http://localhost:8765/*'));
 

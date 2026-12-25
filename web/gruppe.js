@@ -22,7 +22,7 @@
     try {
       const s = b64.dec(tok);
       if (!s || typeof s !== 'object' || Array.isArray(s) || typeof s.n !== 'string') return null;
-      const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
+      const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.slice(0, s.c.length).map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
       return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, custom: c, veto: Array.isArray(s.v) ? s.v : undefined, must: s.m });
     } catch { return null; }
   }
@@ -89,7 +89,7 @@
       const bs = base.group.scores, out = bs.map((v, i) => x.group.scores[i] - v >= GAIN ? i : -1).filter(i => i >= 0);
       if (!out.length || out.length === ppl.length) continue;
       const s = bs.map((v, i) => out.includes(i) ? x.group.scores[i] : v);
-      const total = Math.round(f * Math.min(...s) + (1 - f) * s.reduce((a, b, i) => a + b * (ppl[i].times || 1), 0) / ppl.reduce((n, p) => n + (p.times || 1), 0)); // Gewicht je Person wie groupScore
+      const total = Math.round(f * SM.lowScore(s) + (1 - f) * s.reduce((a, b, i) => a + b * (ppl[i].times || 1), 0) / ppl.reduce((n, p) => n + (p.times || 1), 0)); // Gewicht je Person wie groupScore
       if (total < top[0].group.total + BETTER || (best && total <= best.total)) continue;
       const time = tripTime(base, x);
       if (time) best = { base, trip: x, total, ...time, who: out.map(i => ({ name: ppl[i].name, at: bs[i], there: x.group.scores[i] })) };
@@ -108,7 +108,7 @@
     return also ? main + ' ' + also : main;
   }
 
-  root.StayMatchGroup = { encodePerson, decodePerson, tokensFrom, mergePeople, giveUp, giveUpText, dominators, baseAndTrip, tripTime, MAX_PEOPLE };
+  root.StayMatchGroup = { encodePerson, decodePerson, tokensFrom, mergePeople, giveUp, giveUpText, dominators, onlyPareto: () => onlyBox.checked, baseAndTrip, tripTime, MAX_PEOPLE };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.StayMatchGroup;
 
   // ---------- Oberfläche (nur in der App) ----------
@@ -178,7 +178,7 @@
       const line = t('{name}: <b>{at}</b> von {best} möglichen Punkten', { name: esc(r.name), at: r.at, best: r.best });
       return `<li>${line}${r.loss > SMALL ? ` <span class="muted">(−${r.loss})</span>` : ''}</li>`;
     }).join('');
-    box.innerHTML = `<h3>${head}</h3><p>${esc(giveUpText(rows))}</p><ul>${items}</ul>
+    box.innerHTML = `<h2>${head}</h2><p>${esc(giveUpText(rows))}</p><ul>${items}</ul>
       <p class="hint">${note}</p>`;
   }
   // Schalter „dominierte ausblenden“ (app.js filtert) und der Hinweis auf jeder überholten Karte
@@ -187,7 +187,8 @@
   const onlyLbl = t('Nur Viertel ohne für alle bessere Alternative');
   only.innerHTML = `<input type="checkbox" id="onlyPareto"> ${onlyLbl}`;
   $('onlyFav').closest('label').after(only);
-  $('onlyPareto').addEventListener('change', () => A.rescore());
+  const onlyBox = only.querySelector('input');
+  onlyBox.addEventListener('change', () => A.rescore());
   function renderPareto() {
     const v = A.view();
     only.hidden = !v || v.ppl.length < 2;
