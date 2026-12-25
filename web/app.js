@@ -88,9 +88,13 @@ const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value 
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
 function formState() {
   return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: +$('budget').value || 0, bm: $('budgetMode').value,
-    r: $('radius').value, mc: $('maxcenter').value, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: $('mapWrap').hidden };
+    r: $('radius').value, mc: $('maxcenter').value, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
 }
 const saveForm = () => store.set('sm_form', formState());
+// R6-277: am Handy (≤ 900 px) ist die Karte zu, bis jemand „Karte“ wählt (sm_mapm). Am Desktop gilt wie bisher „Karte ausblenden“.
+const narrowMq = matchMedia('(max-width:900px)');
+let deskMapHidden = false;
+const syncMapPref = () => setMapHidden(narrowMq.matches ? store.get('sm_mapm', false) !== true : deskMapHidden);
 let bmPrev = $('budgetMode').value; // Einheit, aus der „Pro Nacht / Gesamt“ umgerechnet wird; applyForm hält sie synchron
 function applyForm(f, { dates = true } = {}) {
   if (!f || typeof f !== 'object') return;
@@ -106,7 +110,7 @@ function applyForm(f, { dates = true } = {}) {
   $('beds').checked = !!f.bd;
   window.syncRadiusSeg?.();
   if (typeof f.fx === 'string' && [...$('flexMonth').options].some(o => o.value === f.fx)) { $('flexMonth').value = f.fx; $('flexOn').checked = true; setFlex(); }
-  if (typeof f.mh === 'boolean') setMapHidden(f.mh); // „Karte ausblenden“ merken
+  if (typeof f.mh === 'boolean') { deskMapHidden = f.mh; syncMapPref(); } // „Karte ausblenden“ merken
 }
 // „Flexible Daten“: Monatsliste ab heute, der Wert ist der englische Monatsname für Airbnb
 const FLEX = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -116,6 +120,8 @@ function setFlex() { $('flexMonth').hidden = !$('flexOn').checked; }
 $('flexOn').addEventListener('change', () => { setFlex(); refreshLinks(); });
 $('flexMonth').addEventListener('change', refreshLinks);
 applyForm(store.get('sm_form', null));
+syncMapPref();
+if (narrowMq.addEventListener) narrowMq.addEventListener('change', () => { syncMapPref(); redrawMap(); });
 
 const LANG = document.documentElement.lang || 'de'; // Sprache der Seite für Ortsnamen (Nominatim) und Airbnb
 const LOC = window.StayMatchI18n.locale(); // Zahlen und Datum: 'de' bzw. 'en-GB'
@@ -600,7 +606,8 @@ async function run(pick) {
       (anchored || $('status')).scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
     // Fokus auf die Zusammenfassung („8 Viertel …, Platz 1: X“), sonst bleibt er auf dem Suchknopf, der Ergebnisse aber weiter unten stehen (R5-68)
-    if (lastView) (anchored || $('status')).focus({ preventScroll: true });
+    if (lastView) $('status').focus({ preventScroll: true });
+    if (anchored) anchored.focus({ preventScroll: true });
   } catch (e) {
     restoreMap();
     if (e.name === 'AbortError' || signal.aborted) $('status').textContent = t('Suche abgebrochen. Du kannst es jederzeit nochmal starten.');
@@ -842,7 +849,15 @@ resultsEl.addEventListener('click', e => {
   const link = e.target.closest('button[data-link]');
   if (link) { copyAreaLink(link); return; }
   const ll = e.target.closest('button[data-ll]'); // Nachbarviertel auf der Karte zeigen
-  if (ll && map && !$('mapWrap').hidden) { map.setView(ll.dataset.ll.split(',').map(Number), 15); $('map').scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
+  if (ll) { // eine zugeklappte Karte geht dafür auf
+    if ($('mapWrap').hidden) chooseMap(false);
+    loadLeaflet().then(() => {
+      if (!lastView) return;
+      renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
+      map.setView(ll.dataset.ll.split(',').map(Number), 15); $('map').scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }).catch(e => console.debug(e));
+    return;
+  }
   const chip = e.target.closest('button.chip[data-p]');
   if (chip && lastView) {
     const i = +chip.dataset.i, j = +chip.dataset.p, box = $('bd-' + i), open = chip.getAttribute('aria-expanded') === 'true';
@@ -908,11 +923,22 @@ $('mapWho').addEventListener('change', () => lastView && renderMap(lastView.rank
 function setMapHidden(hide) { // nur DOM: läuft schon beim Start (applyForm), bevor die Karte existiert
   $('mapWrap').hidden = hide;
   $('mapToggle').textContent = hide ? t('Karte einblenden') : t('Karte ausblenden'); $('mapToggle').setAttribute('aria-expanded', String(!hide));
+  $('mapSection').classList.toggle('closed', hide);
+  $('viewList').setAttribute('aria-pressed', String(hide)); $('viewMap').setAttribute('aria-pressed', String(!hide));
 }
-$('mapToggle').onclick = () => {
-  const hide = !$('mapWrap').hidden; setMapHidden(hide); saveForm();
-  if (!hide && map) setTimeout(() => { map.invalidateSize(); renderMap.key = null; if (lastView) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }, 0);
-};
+// Sichtbar gewordene Karte neu zeichnen (Größe und Ausschnitt stimmen erst jetzt)
+function redrawMap() {
+  if ($('mapWrap').hidden) return;
+  setTimeout(() => { if (map) map.invalidateSize(); renderMap.key = null; if (lastView && !$('mapWrap').hidden) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }, 0);
+}
+function chooseMap(hide) {
+  setMapHidden(hide);
+  if (narrowMq.matches) store.set('sm_mapm', !hide); else { deskMapHidden = hide; saveForm(); }
+  redrawMap();
+}
+$('mapToggle').onclick = () => chooseMap(!$('mapWrap').hidden);
+$('viewList').onclick = () => chooseMap(true);
+$('viewMap').onclick = () => chooseMap(false);
 
 // R5-11: Kacheln (IP an OSM) erst nach Klick; gilt bis zum Neuladen, wird nicht gespeichert.
 let tilesOn = false, tileLayer = null, tilesDone = null; // tilesDone: Anzeige R5-168
@@ -968,6 +994,8 @@ function loadLeaflet() {
   return leafletP;
 }
 function renderMap(ranked, geo, r = 800, pois = []) {
+  // Zugeklappte Karte: nur die Leiste zeigen, Leaflet und Kreise erst beim Öffnen (R6-277)
+  if ($('mapWrap').hidden) { $('mapSection').hidden = false; buildMapBar(lastView ? lastView.ppl : []); return; }
   if (!window.L) { loadLeaflet().then(() => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois)).catch(() => { $('tileMsg').hidden = false; }); return; }
   $('mapSection').hidden = false;
   buildMapBar(lastView ? lastView.ppl : []);
