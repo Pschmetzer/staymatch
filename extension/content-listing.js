@@ -52,6 +52,7 @@
     // R6-110: je Abschnitt einzeln kürzen, sonst verschluckt „Nicht enthalten“ auch die folgenden Abschnitte
     const amenText = [...document.querySelectorAll('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"]')].map(e => P.availableText(e.innerText)).join('\n').slice(0, 20000);
     const hostText = sec('[data-section-id*="MEET_YOUR_HOST"], [data-section-id*="HOST_PROFILE"]');
+    const safetyText = sec('[data-section-id*="SAFETY"]');
     const all = (descText + '\n' + rulesText);
     // R7 E: Zusatz-Hinweise aus denselben Abschnitten (Kaution, Gebühren, Betten, Ausstattung, Regeln …)
     const hostLink = document.querySelector('[data-section-id*="MEET_YOUR_HOST"] a[href*="/users/show/"], [data-section-id*="HOST_PROFILE"] a[href*="/users/show/"]');
@@ -59,7 +60,7 @@
     const reviewSec = sec('[data-section-id*="REVIEWS"]');
     const ovLines = sec('[data-section-id*="OVERVIEW"], [data-section-id*="SLEEPING"], [data-section-id*="BEDROOM"]').split(/\n|\s[·•]\s/).map(x => x.trim()).filter(Boolean);
     const bookText = book?.innerText || '';
-    const extra = X ? X.roomExtras({ desc: descText, rules: rulesText, amen: amenText, host: hostText, book: book?.innerText || '' }) : null;
+    const extra = X ? X.roomExtras({ desc: descText, rules: rulesText, amen: amenText, safety: safetyText, host: hostText, book: book?.innerText || '' }) : null;
     const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
     const found = {
       houseRules: rulesText ? P.houseRules(rulesText) : null,
@@ -314,7 +315,7 @@
     const total = item.stayTotal ?? (item.pricePerNight && nights ? item.pricePerNight * nights : null);
     const notes = X ? X.roomNotes(item.extra, { people: ctx.people, children: sp.children, infants: sp.infants, pets: sp.pets, nights, checkin: sp.checkin, lat: item.lat, wishes: ctx.wishes,
       beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, noParties: item.houseRules?.noParties, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker,
-      text: `${item.title || ''}` }) : { warn: [], info: [], plus: [] };
+      text: `${item.title || ''}` }) : { warn: [], show: [], info: [], plus: [] };
     const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k]).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
     const wishMiss = xw.filter(([w, r]) => r === false && w.no).map(([w]) => t('room.wishMiss', { ok: w.ok, no: w.no }));
     const wishHit = xw.filter(([, r]) => r === true).map(([w]) => `✓ ${w.ok}`);
@@ -365,6 +366,7 @@
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),
       ...topWarn.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),
+      ...(notes.show || []).map(x => h('div', {}, warnText('ℹ️ ' + x))),
       item.scamInfos?.length ? h('div', { class: 'muted' }, item.scamInfos.join(' · ')) : null, // R6-112: kein Alarm
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,

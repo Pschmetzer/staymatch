@@ -63,7 +63,7 @@ test('R7E Ausstattung: „Nicht verfügbar“ zählt nicht, Küche in Stufen, Ka
   assert.ok(n.info.some(w => /Nicht angegeben: Rauchmelder, CO-Melder, Feuerlöscher/.test(w)));
   assert.ok(n.info.some(w => /Baby an Bord: ✓ Kinderbett · fehlt: Hochstuhl/.test(w)));
   assert.ok(n.plus.some(w => /stufenlos, Haltegriffe/.test(w)));
-  assert.ok(n.info.some(w => /Außenkamera/.test(w)));
+  assert.ok(n.show.some(w => /Außenkamera/.test(w)));
 });
 
 test('R7E Hausregeln: Kinder, Mindestalter, Besucher, Haustiere, Allergie, Regel-Dichte, Rauchen', () => {

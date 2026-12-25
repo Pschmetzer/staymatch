@@ -169,7 +169,7 @@
     extinguisher: /feuerlöscher|fire extinguisher|extincteur|extintor/i,
     firstAid: /erste[- ]hilfe|first aid|premiers secours|botiquín/i,
     camera: /(?:außen|überwachungs|sicherheits)kamera\w*|(?:security|exterior|outdoor) cameras?|caméras? de surveillance/i,
-    noiseSensor: /lärmmess\w*|lärmsensor\w*|geräuschmess\w*|schallpegel\w*|noise (?:decibel )?monitor\w*|noise sensor|décibelmètre|sonomètre/i,
+    noiseSensor: /lärmmess\w*|lärmsensor\w*|geräuschmess\w*|schallpegel\w*|noise (?:decibel )?monitor\w*|noise sensor|dezibel[\w-]*mess\w*|decibel meter|décibelmètre|sonomètre/i,
     washer: /waschmaschine|washing machine|(?<!dish)washer|lave-linge|lavadora|lavatrice/i,
     dryer: /trockner|dryer|sèche-linge|secadora|asciugatrice/i,
     ac: /klimaanlage|air conditioning|climatisation|aire acondicionado|aria condizionata/i,
@@ -297,10 +297,13 @@
   }
 
   // ---------- Alles auf einmal für die Unterkunftsseite ----------
-  // sec: { desc, rules, amen, host, book }  (reine Texte)
+  // sec: { desc, rules, amen, safety, host, book }  (reine Texte)
   function roomExtras(sec = {}) {
     const all = [sec.desc, sec.rules, sec.amen].map(S).join('\n');
     const f = features(S(sec.amen) + '\n' + S(sec.desc));
+    // Außenkamera und Lärmsensor stehen oft nur unter „Sicherheit“ oder in den Hausregeln
+    const safety = all + '\n' + S(sec.safety);
+    for (const k of ['camera', 'noiseSensor']) if (present(safety, FEATURES[k])) f[k] = true;
     return {
       features: f, kitchen: kitchenLevel(f, all), coffee: coffee(all),
       deposit: deposit(all), extraGuest: extraGuestFee(all + '\n' + S(sec.book)), onSite: onSiteCosts(all), chores: checkoutChores(S(sec.rules) + '\n' + S(sec.desc)),
@@ -328,10 +331,10 @@
   }
   // Aus den gelesenen Merkmalen werden Hinweise für deine Reise.
   // ctx: { people, children, infants, pets, nights, checkin (YYYY-MM-DD), lat, wishes, total (Reisepreis), currency, pro, superhost, responseTime, ownBed }
-  // → { warn: [] (wichtig, sichtbar), info: [] (in „Mehr Hinweise“), plus: [] }
+  // → { warn: [] (wichtig, sichtbar), show: [] (sichtbar, ohne Warnung), info: [] (in „Mehr Hinweise“), plus: [] }
   function roomNotes(x, ctx = {}) {
-    const warn = [], info = [], plus = [];
-    if (!x) return { warn, info, plus };
+    const warn = [], show = [], info = [], plus = [];
+    if (!x) return { warn, show, info, plus };
     const f = x.features || {};
     const people = ctx.people || 0, kids = (ctx.children || 0) + (ctx.infants || 0);
     const month = ctx.checkin ? +String(ctx.checkin).slice(5, 7) : null;
@@ -396,7 +399,8 @@
       const miss = [!f.smoke && tr('extras.safety.smoke'), !f.co && tr('extras.safety.co'), !f.extinguisher && tr('extras.safety.extinguisher')].filter(Boolean);
       if (miss.length) info.push(tr('extras.safety.missing', { list: jn(miss) }));
     }
-    if (f.camera || f.noiseSensor) info.push(tr('extras.cam.line', { list: [f.camera && tr('extras.cam.camera'), f.noiseSensor && tr('extras.cam.noise')].filter(Boolean).join(tr('extras.and')) }));
+    // Kamera und Lärmsensor immer sichtbar; mit Typ Party in der Gruppe als Warnung
+    if (f.camera || f.noiseSensor) (ctx.partyPeople > 0 ? warn : show).push(tr(ctx.partyPeople > 0 ? 'extras.cam.party' : 'extras.cam.line', { list: [f.camera && tr('extras.cam.camera'), f.noiseSensor && tr('extras.cam.noise')].filter(Boolean).join(tr('extras.and')) }));
     // Familie
     if (kids) {
       const baby = [['crib', tr('extras.baby.crib')], ['highchair', tr('extras.baby.highchair')], ['babyBath', tr('extras.baby.bath')], ['toys', tr('extras.baby.toys')]];
@@ -441,7 +445,7 @@
     if (f.freezer) plus.push(tr('extras.freezer'));
     const access = [f.stepFree && tr('extras.access.stepFree'), f.wideDoor && tr('extras.access.wideDoor'), f.showerSeat && tr('extras.access.showerSeat'), f.grabBars && tr('extras.access.grabBars')].filter(Boolean);
     if (access.length) plus.push(tr('extras.access.line', { list: jn(access) }));
-    return { warn, info, plus };
+    return { warn, show, info, plus };
   }
 
   // ---------- Wünsche, die erst die Unterkunftsseite prüfen kann (Ausstattung) ----------
