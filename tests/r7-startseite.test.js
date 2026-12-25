@@ -106,7 +106,7 @@ test('vercel.json: Sicherheitsheader für alle Pfade und von keiner späteren Re
   const need = ['X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy', 'X-Frame-Options', 'Cross-Origin-Opener-Policy', 'Cross-Origin-Resource-Policy'];
   // Alle Pfade außer /widget (das darf in fremde Seiten eingebettet werden) bekommen jeden Header genau einmal
   const headersOf = (p) => vercel.headers.filter((r) => new RegExp(`^${r.source}$`).test(p)).flatMap((r) => r.headers);
-  for (const p of ['/', '/app', '/en/app', '/impressum', '/vergleich', '/widget.js', '/widgets', '/en/widget']) {
+  for (const p of ['/', '/app', '/en/app', '/impressum', '/datenschutz', '/en/privacy', '/vergleich', '/widget.js', '/widgets', '/en/widget']) {
     for (const k of need) assert.equal(headersOf(p).filter((h) => h.key === k).length, 1, `${p}: ${k}`);
     assert.equal(headersOf(p).filter((h) => h.key === 'Content-Security-Policy').length, 1, `${p}: CSP`);
     assert.equal(headersOf(p).find((h) => h.key === 'X-Frame-Options').value, 'DENY', p);
