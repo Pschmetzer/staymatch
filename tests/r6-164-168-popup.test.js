@@ -81,3 +81,16 @@ test('R6-166: Top-Treffer und Panel-Position im Popup, Hilfetexte in beiden Spra
   const en = popup({}, { lang: 'en' });
   await until(() => en.doc.querySelector('[data-i18n="popup.help"]').textContent === 'What do these settings do?');
 });
+
+test('R6-167: Verlauf zeigt relative Zeit, Älteres mit Datum und Uhrzeit', { skip }, async () => {
+  const now = Date.now(), at = min => now - min * 60000;
+  const p = popup(Object.fromEntries([['a', 0], ['b', 5], ['c', 185], ['d', 3 * 24 * 60]].map(([id, min]) => ['l:' + id, { id, title: id, lastSeen: at(min) }])));
+  await ready(p);
+  p.$('tab-all').click();
+  const times = [...p.doc.querySelectorAll('#list time')];
+  assert.equal(times[0].textContent, 'jetzt');
+  assert.match(times[1].textContent, /^vor 5 Min/);
+  assert.match(times[2].textContent, /^vor 3 Std/);
+  assert.match(times[2].title, /\d{2}:\d{2}/);
+  assert.match(times[3].textContent, /\d{4}.*\d{2}:\d{2}/);
+});

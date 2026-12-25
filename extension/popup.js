@@ -106,11 +106,21 @@ function roomLink(i) {
   return x.href;
 }
 
+// R6-167: in den letzten 24 Stunden relativ („vor 3 Std.“), davor Datum mit Uhrzeit, damit mehrere Besuche am Tag unterscheidbar sind
+function seenAt(ts, now = Date.now()) {
+  const full = I18n.dateTime(ts, { dateStyle: 'medium', timeStyle: 'short' });
+  const min = Math.floor(Math.max(0, now - ts) / 60000);
+  if (min >= 24 * 60) return h('time', { datetime: new Date(ts).toISOString() }, full);
+  const f = new Intl.RelativeTimeFormat(I18n.locale(), { numeric: 'auto', style: 'short' });
+  const rel = min < 1 ? f.format(0, 'second') : min < 60 ? f.format(-min, 'minute') : f.format(-Math.floor(min / 60), 'hour');
+  return h('time', { datetime: new Date(ts).toISOString(), title: full }, rel);
+}
+
 function itemRow(i) {
   return h('a', { class: 'item', href: roomLink(i), target: '_blank', rel: 'noopener' },
     h('div', {},
       h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
-      h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && I18n.date(i.lastSeen)].filter(Boolean).join(' · ')),
+      h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
