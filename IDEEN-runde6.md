@@ -178,7 +178,7 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 174. [x] **R6-174** **[Test] Race zwischen zwei `handleSearch`** (content-search.js:39) – Zwei überlappende Läufe mit verzögertem `storage.get` im Mock; zuletzt gestarteter muss gewinnen – M Status: PR – Test zeigte den Fehler: ein langsamer älterer Lauf überschrieb das neuere Ergebnis; jetzt zählt nur der zuletzt gestartete. [dc-task:1919404540]
 175. [x] **R6-175** **[Test] Eigene DOM-Änderungen lösen keine Schleife aus** (content-common.js:177-183) – Test zählt `route`-Aufrufe nach `applyBadges` und Panelbau – S Status: PR – Test zählt route()-Läufe nach Plaketten und Panelbau; keine Schleife. [dc-task:2097781986]
 176. [x] **R6-176** **[Test] Import/Export-Rundlauf** (popup.js:104-126) – Export (mit/ohne Notizen) → Import → identische Einträge, Abbruch-Dialog wirft keine Meldung – S Status: PR – Rundlauf-Test für Popup und Optionen; eine abgebrochene Dateiauswahl meldet nichts mehr. [dc-task:3412696821]
-177. **R6-177** **[Test] Parser-Last** (parse.js:198-224) – Benchmark 300 Karten in jsdom, Grenzwert 150 ms; schlägt bei neuer `innerText`-Nutzung an – S
+177. [x] **R6-177** **[Test] Parser-Last** (parse.js:198-224) – Benchmark 300 Karten in jsdom, Grenzwert 150 ms; schlägt bei neuer `innerText`-Nutzung an – S Status: PR – Benchmark: 300 Karten unter 150 ms (bester von 5) und höchstens 4× innerText je Karte. [dc-task:1163621008]
 178. **R6-178** **[Test] Fixtures je Domain mit echten Preiszeilen** (tests/) – `CHF 1’234`, `1 234,50 €`, `R$ 1.234,50`, `kr 1 234`, `฿ 3,500` als Tabelle für `priceOf/num/currency` – S
 
 ## Viertel-Finder (Web-App)
