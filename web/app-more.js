@@ -105,7 +105,7 @@
     const txt = a.places < I.MIN_PLACES ? t('Hier gibt es zu wenige Orte für eine Wertung ({n} im Umkreis).', { n: a.places })
       : t('Diese Stelle: {total} von 100 ({verdict}), {rail}.', { total: a.group.total, verdict: SM.verdict(a.group.total), rail })
         + (v.ppl.length > 1 ? ' ' + v.ppl.map((p, i) => `${p.name}: ${a.group.scores[i]}`).join(' · ') : '')
-        + (a.vetoes.length ? ' ' + t('Veto: {list}.', { list: a.vetoes.map(x => t('{name}: nie {label}', { name: x.name, label: x.label })).join(', ') }) : '');
+        + (a.vetoes.length ? ' ' + t('Veto: {list}.', { list: a.vetoes.map(x => x.must ? t('{name}: ohne {label} in 500 m', x) : t('{name}: nie {label}', x)).join(', ') }) : '');
     out.textContent = txt;
     pin = window.L.circle([a.lat, a.lon], { radius: v.r, dashArray: '2 6', weight: 2, fillOpacity: 0.05, interactive: false }).addTo(map);
   }

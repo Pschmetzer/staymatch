@@ -297,8 +297,8 @@ function typeInfo(p, n) {
 const vt = v => t('{n} von 10: {w}', { n: Math.round(v), w: v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal') });
 const STEPS = [[0, t('egal')], [0.5, t('wichtig')], [1, t('sehr wichtig')], [-0.7, t('stört')]];
 const stepOf = v => v < 0 ? 3 : v >= 0.8 ? 2 : v > 0 ? 1 : 0;
-const limitOf = (p, k) => (p.veto || []).includes(k) ? 2 : (p.soft || []).includes(k) ? 1 : 0;
-const LIMITS = ['–', t('lieber nicht'), t('nie')];
+const limitOf = (p, k) => (p.must || []).includes(k) ? 3 : (p.veto || []).includes(k) ? 2 : (p.soft || []).includes(k) ? 1 : 0;
+const LIMITS = ['–', t('lieber nicht'), t('nie'), t('Muss')];
 function tunePanel(p, n) {
   const who = escapeHtml(p.name), cats = Object.entries(SM.CATEGORIES);
   const el = document.createElement('div');
@@ -308,8 +308,8 @@ function tunePanel(p, n) {
     <div class="wchips" role="group" aria-label="${wishLbl}">${cats.map(([k]) => `<button type="button" class="wchip" data-w="${k}"></button>`).join('')}</div>
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
     <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
-    <details data-limits ${openLimits.has(p) || p.veto || p.soft ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“ oder „Nie“')}</summary>
-      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')}</p>
+    <details data-limits ${openLimits.has(p) || p.veto || p.soft || p.must ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“, „Nie“ oder „Muss“')}</summary>
+      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')} ${t('„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.')}</p>
       <div class="wchips" role="group" aria-label="${limitLbl}">${cats.map(([k]) => `<button type="button" class="wchip limit" data-veto="${k}"></button>`).join('')}</div></details>
     <details data-expert ${openExpert.has(p) ? 'open' : ''}><summary>${t('Experte: Regler')}</summary>
       <div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div>` +
@@ -342,10 +342,11 @@ function tunePanel(p, n) {
     };
   });
   el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }); });
+  // Eine Kategorie hat höchstens eine Grenze: –, „lieber nicht“, „Nie“, „Muss“ (der Reihe nach angetippt)
   el.querySelectorAll('[data-veto]').forEach(c => {
     c.onclick = () => {
-      const k = c.dataset.veto, next = (limitOf(p, k) + 1) % 3;
-      for (const [key, at] of [['soft', 1], ['veto', 2]]) {
+      const k = c.dataset.veto, next = (limitOf(p, k) + 1) % LIMITS.length;
+      for (const [key, at] of [['soft', 1], ['veto', 2], ['must', 3]]) {
         const set = new Set(p[key] || []); next === at ? set.add(k) : set.delete(k);
         p[key] = [...set]; if (!set.size) delete p[key];
       }
@@ -899,32 +900,33 @@ function computeRest(r) {
   SM.annotateCentre(areas, geo);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
-  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts); }
+  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const { withData, relevant, empty } = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000);
   const emptyNote = empty.length ? ' ' + t('Für {cats} hat OpenStreetMap hier kaum Daten; das zählt beim Ausblenden nicht mit.', { cats: empty.map(k => lab(SM.CATEGORIES[k].label)).join(', ') }) : '';
   const noDaily = areas[0]?.norm.noData && ppl.some(p => p.w.daily) ? ' ' + t('Für „Alltag“ (Supermarkt, Bäcker, Apotheke) liegen hier noch keine Daten vor; das fließt nicht in die Wertung ein.') : '';
   const okAreas = withData.filter(a => !a.vetoes.length);
   const vetoed = withData.length - okAreas.length;
-  const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) }))))].slice(0, 3).join(', ') }) : '';
-  const thinNote = SM.thinShare(withData) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
+  const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => (v.must ? t('{name}: ohne {label} in 500 m', { name: v.name, label: lab(v.label) }) : t('{name}: nie {label}', { name: v.name, label: lab(v.label) })))))].slice(0, 3).join(', ') }) : '';
+  const thinNote = SM.thinShare(withData, r) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
   const byTotal = SM.sortAreas(okAreas, 'fair');
   if ((/^p:(\d+)$/.test(sortMode) && +sortMode.slice(2) >= ppl.length) || (ppl.length === 1 && /^(avg|p:)/.test(sortMode))) sortMode = 'fair';
   const sorted = SM.sortAreas(okAreas, sortMode);
   const favs = favSet(), onlyFav = $('onlyFav').checked;
-  const pool = onlyFav ? sorted.filter(a => favs.has(areaKey(a))) : sorted;
+  const better = window.StayMatchGroup && ppl.length > 1 ? window.StayMatchGroup.dominators(okAreas) : null; // R6-261, gruppe.js
+  const pool = onlyFav ? sorted.filter(a => favs.has(areaKey(a))) : better && window.StayMatchGroup.onlyPareto() ? sorted.filter(a => !better.has(a)) : sorted;
   const minDist = Math.max(1200, r * 1.5);
   const ranked = onlyFav ? pool.slice(0, shown) : SM.pickDiverse(pool, shown, minDist); // Favoriten nicht zusammenfassen
   // Platzwechsel gegenüber der letzten Rechnung (nur bei gleichen Daten)
   const prev = lastView && lastView.data === lastData && lastView.sortMode === sortMode ? new Map(lastView.ranked.map((a, i) => [areaKey(a), i])) : null;
   ranked.forEach((a, i) => { a.delta = prev && prev.has(areaKey(a)) ? prev.get(areaKey(a)) - i : null; });
-  lastView = { data: lastData, sortMode, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
+  lastView = { data: lastData, sortMode, better, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
     awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null };
   const excluded = SM.sortAreas(withData.filter(a => a.vetoes.length), 'fair');
   if (!ranked.length) {
     clearResults('', true); renderHead(); renderExcluded(excluded);
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.') : '');
-    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus oder mach daraus „lieber nicht“.')
+    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ oder „Muss“ heraus oder mach daraus „lieber nicht“.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     return;
   }
@@ -1100,7 +1102,7 @@ resultsEl.addEventListener('click', e => {
     if (open) { box.hidden = true; return; }
     chip.setAttribute('aria-expanded', 'true');
     const a = lastView.ranked[i], p = lastView.ppl[j];
-    const parts = SM.breakdown(a.norm, p.w, p);
+    const parts = SM.breakdown(a.norm, p.w, a.group.scores[j], p);
     box.className = 'breakdown ' + SM.personColor(j);
     box.innerHTML = SM.personBadge(p, j) + t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
       ? parts.map(x => `${lab(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') : t('Hier gibt es nichts, was diese Person sucht oder stört.'));
@@ -1419,13 +1421,18 @@ $('city').addEventListener('input', () => {
   if (stale) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: lastData.geo.name });
   else if (note) $('stale').textContent = note;
 });
-// Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2
+// Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2&t=party,chill&w=luxury
 {
   const q = new URLSearchParams(location.search), n = Math.floor(+q.get('n'));
   if (!location.hash.startsWith('#t=') && q.get('c')) {
     applyForm({ c: q.get('c'), i: q.get('i'), o: q.get('o') }); syncMin(false);
-    const tp = SM.typePerson(q.get('t')); if (tp) people[0] = SM.cleanPerson({ name: people[0].name, ...tp }) || people[0]; // ?t=party oder quiet: Typ der ersten Person
-    if (n > 1 && n <= 16 && people.length === 1) people = Array.from({ length: n }, (_, i) => i ? { name: t('Person {n}', { n: i + 1 }), type: 'chill' } : people[0]);
+    // ?t=party,chill: je ein Typ pro Person (auch „quiet“), Unbekanntes fällt weg; ?w=luxury,quiet: Wünsche zusätzlich anhaken
+    const list = k => String(q.get(k) || '').split(',');
+    const tps = list('t').map(SM.typePerson).filter(Boolean).slice(0, 16), count = Math.max(n > 1 && n <= 16 ? n : 1, tps.length);
+    if (tps[0]) people[0] = SM.cleanPerson({ name: people[0].name, ...tps[0] }) || people[0];
+    if (count > 1 && people.length === 1) people = Array.from({ length: count }, (_, i) => i ? SM.cleanPerson({ name: t('Person {n}', { n: i + 1 }), ...tps[i] }) : people[0]);
+    const extra = cleanWishes(list('w'));
+    if (extra.length) { wishes = cleanWishes([...wishes, ...extra]); store.set('sm_wishes', wishes); }
     saveForm(); store.set('sm_people', people);
   }
   window.SMDeepLink = q; // k (Kinder) und b (Budget pro Nacht) übernimmt app-extra.js
