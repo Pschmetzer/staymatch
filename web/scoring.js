@@ -397,6 +397,16 @@
     return out;
   }
 
+  // Gegenstück zu parseGroup: „Lena Party, Mia Chill“. Enthält der Name selbst ein Typwort („Party 1“), steht der Typ vorn,
+  // denn parseGroup nimmt das erste Typwort. Trennzeichen im Namen würden die Person zerteilen und werden ersetzt.
+  function groupText(people) {
+    return (people || []).map(cleanPerson).filter(Boolean).map(p => {
+      const name = p.name.replace(/[\n,;&+:()–]+|\s+(?:und|and)(?=\s)/gi, ' ').replace(/\s+/g, ' ').trim();
+      const type = root.StayMatch.isQuiet(p) ? t('Ruhig') : t(PRESETS[p.type].label).replace(/^\P{L}+/u, '');
+      return name.split(' ').some(typeOfWord) || /^\d/.test(name) ? `${type} ${name}` : `${name} ${type}`;
+    }).join(', ');
+  }
+
   function nights(checkin, checkout) {
     if (!checkin || !checkout) return 0;
     const n = Math.round((new Date(checkout) - new Date(checkin)) / 86400000);
@@ -683,7 +693,7 @@
     </article>`;
   }
 
-  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
+  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

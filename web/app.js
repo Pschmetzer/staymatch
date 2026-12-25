@@ -340,6 +340,12 @@ $('pasteGo').onclick = () => {
   $('pasteMsg').textContent = '';
   offerUndo(t('{n} Personen aus dem Text übernommen.', { n: list.length })); people = list; $('paste').value = ''; save(); renderPeople();
 };
+// R6-273: Gegenstück zum Einfügen. Ohne Zwischenablage landet der Text markiert im Feld.
+$('pasteCopy').onclick = async () => {
+  const text = SM.groupText(people);
+  try { await navigator.clipboard.writeText(text); $('pasteMsg').textContent = t('✅ Text kopiert. Eigene Regler und „Nie“ stehen nicht darin.'); }
+  catch { $('paste').value = text; $('paste').select(); $('pasteMsg').textContent = t('Kopieren nicht möglich. Kopiere den Text aus dem Feld.'); }
+};
 // ---- Gespeicherte Gruppen ----
 // Gespeicherte Vorlagen nie blind benutzen: kaputte Einträge verwerfen, sonst steht die ganze App
 const groups = () => arr(store.get('sm_groups', []), 8).filter(g => g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson));

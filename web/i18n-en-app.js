@@ -2,6 +2,8 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    '✅ Text kopiert. Eigene Regler und „Nie“ stehen nicht darin.': '✅ Text copied. Custom sliders and “never” rules are not included.',
+    'Kopieren nicht möglich. Kopiere den Text aus dem Feld.': 'Copying failed. Copy the text from the field.',
     // Typen und Kategorien (stehen in core.js und werden am Verwendungsort übersetzt)
     'Party': 'Nightlife',
     'Chillen': 'Chill spots',
