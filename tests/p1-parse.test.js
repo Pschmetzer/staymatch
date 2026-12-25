@@ -137,7 +137,7 @@ test('parseSearch: frischer State bleibt maßgeblich, "gesamt" geht nicht verlor
   assert.equal(l.totalPrice, 702); assert.equal(l.isTotal, true);
   // veralteter State, Karte ohne Wort: Betrag vom DOM, Einheit vom State
   const stale = P.parseSearch(fakeDoc(stateJson([row('11', '999 € Gesamtpreis', 41.4)]), [mk('702 €')]))[0];
-  assert.equal(stale.totalPrice, 702); assert.equal(stale.isTotal, true); assert.equal(stale.priceFromDom, true);
+  assert.equal(stale.totalPrice, 702); assert.equal(stale.isTotal, true);
   // Karte sagt ausdrücklich "pro Nacht": das gilt
   assert.equal(P.parseSearch(fakeDoc(stateJson([row('11', '999 € Gesamtpreis', 41.4)]), [mk('90 € pro Nacht')]))[0].isTotal, false);
 });

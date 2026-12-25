@@ -490,7 +490,7 @@
       const KEEP_DOM = ['badges', 'pro', 'multiUnit'];
       const empty = v => v === false || (Array.isArray(v) && !v.length);
       const fromS = Object.fromEntries(Object.entries(s).filter(([k, v]) => v != null && v !== '' && !skip.includes(k) && !(KEEP_DOM.includes(k) && empty(v) && c[k] != null && !empty(c[k]))));
-      const merged = { ...c, ...fromS, id: c.id, source: 'state+dom', coordsMissing: s.lat == null || s.lon == null, priceFromDom: stale };
+      const merged = { ...c, ...fromS, id: c.id, source: 'state+dom', coordsMissing: s.lat == null || s.lon == null };
       // R6-21: Fotos beider Quellen zusammen (State zuerst, er kennt meist mehr)
       merged.images = photoList([...(s.images || []), ...(c.images || [])]);
       if (stale && !c.priceWord) merged.isTotal = s.isTotal;
