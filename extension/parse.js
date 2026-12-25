@@ -329,8 +329,8 @@
       if (rt.value == null) {
         // R7: nur Sterne-Elemente (role="img" oder Stern-Wort im Label), nicht Bildzähler oder Preislabels
         const STAR = /stern|star|étoile|estrella|stell|ster|gwiazd|hvězd|αστέρ|yıldız|tähte|stjern|stjärn/i;
-        const aria = [...(card.querySelectorAll?.('[aria-label]') || [])].filter(e => e.getAttribute('role') === 'img' || STAR.test(e.getAttribute('aria-label') || '')).map(e => ratingFromAria(e.getAttribute('aria-label'))).find(v => v != null);
-        if (aria != null) rt = { value: aria, count: null };
+        const aria = [...(card.querySelectorAll?.('[aria-label]') || [])].filter(e => e.getAttribute('role') === 'img' || STAR.test(e.getAttribute('aria-label') || '')).map(e => ratingFromLabel(e.getAttribute('aria-label'))).filter(r => r.value != null);
+        if (aria.length) rt = aria.find(r => r.count != null) || aria[0]; // R6-91: möglichst mit Anzahl
       }
       const isNew = rt.value == null && lines.some(isNewLabel);
       const px = priceOf(priceLine);

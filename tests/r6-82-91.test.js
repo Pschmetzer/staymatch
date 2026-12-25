@@ -99,3 +99,13 @@ test('R6-90: avgRatingA11yLabel ist der Rückfall, wenn avgRatingLocalized schei
   assert.equal(read('4,8 (30)', '4.92 out of 5 average rating, 120 reviews').rating, 4.8);
   assert.equal(read('Neu', 'New place to stay').rating, null);
 });
+
+test('R6-91: die Anzahl der Bewertungen kommt aus dem aria-label, nicht die Skala „5“', { skip }, () => {
+  const { w } = makePage({ scripts: ['core.js', 'parse.js'] });
+  const P2 = w.StayMatchParse;
+  for (const [label, count] of [['4,92 von 5 Sternen, 210 Bewertungen', 210], ['Rated 4.92 out of 5 from 1,234 reviews', 1234], ['4,92 sur 5, 87 commentaires', 87],
+    ['4,9 von 5 · 1’234 Bewertungen', 1234], ['4.9 out of 5, 12 verified reviews', 12], ['4,92 von 5 Sternen', null], ['Bewertung 4,92 von 5', null]]) assert.equal(P2.ratingFromLabel(label).count, count, label);
+  w.document.body.innerHTML = '<div data-testid="card-container"><a href="/rooms/7">x</a><div>Wohnung</div><span role="img" aria-label="4,92 von 5 Sternen, 210 Bewertungen"></span></div>';
+  const [card] = P2.fromCards(w.document);
+  assert.deepEqual([card.rating, card.reviewCount], [4.92, 210]);
+});
