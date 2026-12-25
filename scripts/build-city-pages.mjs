@@ -540,7 +540,7 @@ ${sec([...text.state, state])}
 ${sec(text.plugin)}
 <footer>
 <p><a href="${de ? '/staedte' : '/en/cities'}">${de ? 'Alle Städte im Überblick' : 'All cities at a glance'}</a> · <a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
-<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/en/methodology' : '/methodik'}" hreflang="${de ? 'en' : 'de'}">${de ? 'English' : 'Deutsch'}</a></li><li><a href="/datenschutz"${de ? '' : ' hreflang="de"'}>Datenschutz</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/en/methodology' : '/methodik'}" hreflang="${de ? 'en' : 'de'}">${de ? 'English' : 'Deutsch'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
 </footer>
 </main>
 </body></html>
