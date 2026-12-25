@@ -234,7 +234,7 @@
   // R6-326: die im Browser gespeicherten Städte (app.js: sm_osm…) zeigen und einzeln löschen
   const cities = document.createElement('details'); cities.id = 'cityStore';
   const citiesTitle = t('Gespeicherte Städte');
-  cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul style="padding-left:0;list-style:none;overflow-wrap:anywhere"></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
+  cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
   $('wipeAll').closest('p').after(cities);
   const cityList = cities.querySelector('ul'), cityMsg = cities.querySelector('p');
   function savedCities() {
@@ -252,7 +252,7 @@
     const none = t('Keine Stadt gespeichert. Hier stehen Städte, die live aus OpenStreetMap geladen wurden.');
     cityList.innerHTML = list.map(c => {
       const del = t('{name} löschen', { name: c.name }), date = c.at ? ', ' + new Date(c.at).toLocaleDateString(loc) : '';
-      return `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${esc(c.name)} (${mb(c.size)}${date})</span><button type="button" class="link" data-key="${esc(c.key)}" aria-label="${esc(del)}">✕</button></li>`;
+      return `<li><span>${esc(c.name)} (${mb(c.size)}${date})</span><button type="button" class="link" data-key="${esc(c.key)}" aria-label="${esc(del)}">✕</button></li>`;
     }).join('') || `<li class="hint">${none}</li>`;
   }
   cities.addEventListener('toggle', () => { if (cities.open) { cityMsg.textContent = ''; drawCities(); } });

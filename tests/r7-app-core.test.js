@@ -137,3 +137,8 @@ test('Ladeanzeige: empfangene Datenmenge statt geschätzter Restzeit [dc-task:09
   finish();
   await done;
 });
+
+test('Gespeicherte Städte: eigenes Markup übersteht die Trusted-Types-Regel (sonst Fehlerhinweis bei jedem Start)', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'web', 'app-more.js'), 'utf8');
+  assert.doesNotMatch(src, /<[a-z][^<>`]*\sstyle=/i);
+});
