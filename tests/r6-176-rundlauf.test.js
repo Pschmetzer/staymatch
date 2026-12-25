@@ -67,6 +67,6 @@ for (const [name, open] of [['Popup', popup], ['Optionen', options]]) {
     await input.onchange({ target: input });
     assert.deepEqual(p.alerts, []);
     assert.equal(p.doc.body.textContent, before);
-    assert.deepEqual(p.chrome.data, {});
+    assert.deepEqual(stored(p.chrome), {});
   });
 }
