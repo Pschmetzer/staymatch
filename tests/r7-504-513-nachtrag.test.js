@@ -45,3 +45,11 @@ test('R7-508 Preisanker steht im Panel-Kopf, ab 8 Preisen', { skip }, async () =
   assert.equal(box.textContent.split('Preisrahmen pro Nacht').length, 2);
   assert.equal((await panel(CARDS(false, 5))).querySelector('.sm-anchor'), null);
 });
+
+test('R7-513 Putzliste-Warnung nur bei hoher Reinigungsgebühr', () => {
+  const x = { fees: { cleaning: 40, currency: '€' }, chores: ['Geschirr', 'Müll'] };
+  const warns = total => X.roomNotes(x, { total }).warn.some(w => /Putzliste/.test(w));
+  assert.equal(warns(400), true);
+  assert.equal(warns(401), false);
+  assert.equal(warns(null), true);
+});
