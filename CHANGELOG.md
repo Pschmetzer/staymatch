@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Plugin-Parser (R6-102 bis R6-111)
+- Fehlerbericht nennt Domain und Seitensprache; eine leere Suche zeigt „Keine Treffer“ statt eines Fehlers; die Reiter Entdeckungen und Services werden nicht mehr gelesen; Luxe-Seiten (`/luxury/listing/…`) werden erkannt.
+- Preise „zzgl. Gebühren/Steuern“ gelten nicht als „im Budget“; Ausstattung unter „Nicht verfügbar“ zählt nicht; die Stornofrist wird in Tage vor Anreise umgerechnet, mit Warnung unter 7 verbleibenden Tagen.
+
 ### Hinzugefügt (R5-166 bis R5-175)
 - Stadtseiten: Häufige Fragen (mit `FAQPage`- und `WebApplication`-JSON-LD) und `llms.txt`.
 - Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.

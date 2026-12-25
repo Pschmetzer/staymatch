@@ -14,7 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Hinzugefügt (R5-166 bis R5-175)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin-Parser (R6-102 bis R6-111)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Fehlerbericht nennt Domain und Seitensprache; eine leere Suche zeigt „Keine Treffer“ statt eines Fehlers; die Reiter Entdeckungen und Services werden nicht mehr gelesen; Luxe-Seiten (&lt;code&gt;/luxury/listing/…&lt;/code&gt;) werden erkannt.&lt;/li&gt;
+&lt;li&gt;Preise „zzgl. Gebühren/Steuern“ gelten nicht als „im Budget“; Ausstattung unter „Nicht verfügbar“ zählt nicht; die Stornofrist wird in Tage vor Anreise umgerechnet, mit Warnung unter 7 verbleibenden Tagen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Hinzugefügt (R5-166 bis R5-175)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Stadtseiten: Häufige Fragen (mit &lt;code&gt;FAQPage&lt;/code&gt;- und &lt;code&gt;WebApplication&lt;/code&gt;-JSON-LD) und &lt;code&gt;llms.txt&lt;/code&gt;.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.&lt;/li&gt;
