@@ -1,4 +1,4 @@
-## Fotos der Startseite (media/*.webp, media/*.jpg)
+## Fotos der Startseite (media/*.webp)
 KI-generiert mit BytePlus Lumina (GPT Image 2.5), November 2026. Reine Stimmungsbilder ohne erkennbare Personen, Marken oder Schrift. Prompts: LUMINA-PROMPTS.md im Repo.
 
 ## Städtebilder (media/staedte/)
