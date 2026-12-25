@@ -40,3 +40,16 @@ test('R7-615: Rauchen erlaubt warnt, Verbote und „nur draußen“ nicht', () =
   assert.equal(warns('Smoking is allowed on the balcony'), false);
   for (const s of ['No smoking allowed', 'Kein Rauchen erlaubt', 'Non-fumeurs autorisés uniquement', 'No se permite fumar']) assert.equal(X.roomExtras({ rules: s }).smokingOk, false, s);
 });
+
+test('R7-616: fehlende Registriernummer warnt nur in Pflicht-Städten', () => {
+  const miss = (sec, ctx) => X.roomNotes(X.roomExtras(sec), ctx).warn.some(w => /Registriernummer/.test(w));
+  const desc = 'Helle Wohnung im Zentrum.';
+  assert.equal(miss({ desc }, { city: ['Paris, Île-de-France', 'Marais'] }), true);
+  assert.equal(miss({ desc }, { city: ['Hamburg', null] }), false);
+  assert.equal(miss({ desc }, { city: ['Parisot'] }), false);
+  assert.equal(miss({}, { city: ['Paris'] }), false); // nichts gelesen = keine Aussage
+  assert.equal(miss({ desc }, { city: ['Paris'], nights: 30 }), false);
+  assert.equal(miss({ desc }, { city: ['Rom'], kind: 'Hotelzimmer in Rom' }), false);
+  for (const s of ['Registriernummer: 01/Z/AZ/012345-22', 'HUTB-012345', 'Alojamento 12345/AL', 'Registration details\n0363 ABCD 1234 5678 90AB', 'CIN: IT058091C2ABCDEFGH']) assert.equal(miss({ desc: s }, { city: ['Berlin'] }), false, s);
+  assert.equal(X.license('Medicine cabinet 2024'), null);
+});

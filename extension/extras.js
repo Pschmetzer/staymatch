@@ -267,8 +267,14 @@
   }
 
   // ---------- Sonstiges ----------
-  const LICENSE = /(?:registriernummer|registrierungsnummer|lizenz(?:nummer)?|genehmigungsnummer|registration (?:number|no\.?)|licen[cs]e (?:number|no\.?)|policy number|numéro d'enregistrement|número de registro|n(?:úmero)? de licencia|codice identificativo|CIN|CIR)\s*[:#]?\s*([A-Z0-9][A-Z0-9/._-]{3,30})/i;
-  const license = t => { const m = S(t).match(LICENSE); return m && /\d/.test(m[1]) ? m[1] : null; };
+  const LICENSE = /(?:registriernummer|registrierungsnummer|lizenz(?:nummer)?|genehmigungsnummer|registration (?:number|no\.?)|licen[cs]e (?:number|no\.?)|policy number|numéro d['’]enregistrement|número de registro|n(?:úmero)? de licencia|codice identificativo|registrierungsdaten|registration details|(?<![A-Za-z])(?:CIN|CIR|AMA)(?![A-Za-z]))\s*[:#]?\s*([A-Z0-9][A-Z0-9/._-]{3,30})/i;
+  // Nummern, die oft ohne Stichwort dastehen: Barcelona (HUTB), Lissabon/Porto (…/AL), Berlin, Amsterdam
+  const LICENSE_BARE = /\b(HUTB-?\d{4,6}|\d{1,6}\/AL|\d{2}\/Z\/(?:AZ|NA)\/\d{4,6}(?:-\d{2})?|0363(?: ?[0-9A-F]{4}){4})\b/i;
+  const license = t => { const m = S(t).match(LICENSE); return m && /\d/.test(m[1]) ? m[1] : S(t).match(LICENSE_BARE)?.[1] || null; };
+  // R7-616: Städte mit Registrierpflicht für Kurzzeitvermietung (Stand 2026-12, ohne Gewähr; bei Änderungen hier pflegen)
+  const LICENSE_CITIES = /^(?:paris|barcelona|amsterdam|berlin|lisbon|lisboa|lissabon|porto|oporto|rom|rome|roma|florence|florenz|firenze|venice|venedig|venezia|milan|mailand|milano|athens|athen|athina)$/i;
+  // Stadtname aus dem Inserat („Paris, Île-de-France“), sonst null
+  const licenseCity = names => [].concat(names || []).map(n => S(n).split(',')[0].trim()).find(n => LICENSE_CITIES.test(n)) || null;
   const GREEN = [[/ökostrom|grüner strom|green (?:energy|electricity)|renewable energy|énergie verte/i, 'extras.green.power'], [/solar\w*|photovoltaik|solar panels?|panneaux solaires/i, 'extras.green.solar'],
     [/wärmepumpe|heat pump|pompe à chaleur/i, 'extras.green.heatpump'], [/mülltrennung|recycling|tri sélectif|reciclaje/i, 'extras.green.recycling']];
   const greenClaims = t => GREEN.filter(([re]) => re.test(S(t))).map(([, k]) => tr(k));
@@ -319,7 +325,7 @@
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)), smokingOutside: SMOKING_OUTSIDE.test(S(sec.rules)),
       petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
-      amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc),
+      amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc),
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
     };
   }
@@ -447,6 +453,11 @@
     if (ctx.responseTime === 'day' && ctx.checkin) { const days = (Date.parse(ctx.checkin) - (ctx.now || Date.now())) / 864e5; if (days >= 0 && days < 2) warn.push(tr('extras.host.slow')); }
     // Sonstiges
     if (x.license) info.push(tr('extras.license', { n: x.license }));
+    else {
+      // nur, wenn die Beschreibung gelesen wurde; Hotels und Monatsmieten sind meist ausgenommen
+      const city = x.descRead && !((ctx.nights || 0) >= 30) && !/hotel|hostel/i.test(S(ctx.kind)) ? licenseCity(ctx.city) : null;
+      if (city) warn.push(tr('extras.licenseMissing', { city }));
+    }
     if (x.green?.length) info.push(tr('extras.green', { list: jn(x.green) }));
     if (x.superlatives?.count >= 4 && x.superlatives.share >= 0.03) info.push(tr('extras.superlatives', { n: x.superlatives.count }));
     if (x.kitchen === 'basic') info.push(tr('extras.kitchen.basic'));

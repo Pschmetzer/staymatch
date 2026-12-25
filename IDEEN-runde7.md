@@ -840,7 +840,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Nachhaltigkeit und faire Vermietung
 
-616. **R7-616** 💡 **Lizenznummer prüfen** Viele Städte verlangen eine Registriernummer; StayMatch zeigt die Nummer und warnt, wenn sie in einer Pflicht-Stadt fehlt. Kleine Regeltabelle je Stadt, Text aus `roomData`. (M)
+616. [x] [dc-task:1554639233] **R7-616** 💡 **Lizenznummer prüfen** Viele Städte verlangen eine Registriernummer; StayMatch zeigt die Nummer und warnt, wenn sie in einer Pflicht-Stadt fehlt. Kleine Regeltabelle je Stadt, Text aus `roomData`. (M) *(teils schon auf main: Nummer wird angezeigt; neu: Städtetabelle LICENSE_CITIES in extras.js und Warnung, wenn die Beschreibung gelesen wurde und keine Nummer enthält)*
 617. **R7-617** 💡 **Grüne Selbstauskunft** Ökostrom, Solar, Wärmepumpe, Mülltrennung als „laut Gastgeber“ zeigen, nie als geprüft. Regex in `roomData`. (S)
 618. **R7-618** 💡 **Ladestation fürs E-Auto** „Ladestation“, „EV charger“, „Wallbox“ als Wunsch-Chip. `AMENITIES`. (S)
 619. **R7-619** 💡 **Fahrradkeller** „Fahrradabstellraum“, „Fahrräder inklusive“ als Chip für Radreisende. `AMENITIES`. (S)
