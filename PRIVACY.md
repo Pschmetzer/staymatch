@@ -1,6 +1,6 @@
 # Datenschutz bei StayMatch
 
-Stand: 13.11.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat kein Konto, keinen eigenen Server mit Datenbank und kein Tracking.
+Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat kein Konto, keinen eigenen Server mit Datenbank und kein Tracking.
 
 ## Plugin (Chrome-Erweiterung)
 - Liest nur Airbnb-Seiten, die du selbst öffnest. Es fragt keine Seiten oder Daten bei Airbnb ab und fängt keine Netzwerkdaten ab.
@@ -17,9 +17,12 @@ Stand: 13.11.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
 ## Viertel-Finder (Website)
 - Personen, Wünsche, Reisedaten und Budget bleiben im Browser (`localStorage`) und in einem Teilen-Link, den du selbst erzeugst. Der Teil nach `#` wird von Browsern nicht an Server gesendet. Er enthält auch die gemerkten Viertel. Der Link ist nur gepackt und kodiert, nicht verschlüsselt: Wer ihn hat, kann Namen und Angaben lesen.
 - Der eingegebene Ortsname und deine IP-Adresse gehen an
-  - Nominatim (OpenStreetMap Foundation) für die Ortssuche,
-  - einen der Overpass-Server (`overpass-api.de`, `overpass.kumi.systems`, `overpass.private.coffee`) für die Orte,
-  - die OpenStreetMap-Kartenkacheln (`tile.openstreetmap.org`) für die Karte. Die Kacheln werden erst geladen, wenn du in der Karte auf „Kartenbild von OpenStreetMap laden“ klickst; ohne Klick geht dorthin nichts, und die Karte zeigt nur Viertel und Orte.
+  - Nominatim für die Ortssuche (Betreiber: OpenStreetMap Foundation, registriert in England und Wales, Vereinigtes Königreich; [Datenschutzhinweise](https://osmfoundation.org/wiki/Privacy_Policy)),
+  - die Overpass-Server für die Orte (meist einen; antwortet er langsam oder nicht, zusätzlich den nächsten):
+    - `overpass-api.de`: Hauptserver des Overpass-Projekts, getragen vom FOSSGIS e.V., Deutschland ([Anbieterseite](https://overpass-api.de/)),
+    - `overpass.kumi.systems`: Kumi Systems, Österreich ([Anbieterseite](https://kumi.systems/)),
+    - `overpass.private.coffee`: Verein Private.coffee, Österreich ([Anbieterseite](https://private.coffee/)),
+  - die OpenStreetMap-Kartenkacheln (`tile.openstreetmap.org`, OpenStreetMap Foundation) für die Karte. Die Kacheln werden erst geladen, wenn du in der Karte auf „Kartenbild von OpenStreetMap laden“ klickst; ohne Klick geht dorthin nichts, und die Karte zeigt nur Viertel und Orte.
   Deren Datenschutzhinweise gelten dort.
 - Vorab geladene Städte (`web/data/`, Skript `scripts/prefetch-cities.mjs`, derzeit 18): Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick.
 - Schrift (Inter) und Karten-Bibliothek (Leaflet) werden von der eigenen Seite geladen, nicht von Google oder unpkg.
