@@ -71,3 +71,19 @@ test('R6-135: beim Update werden gespeicherte Texte ersetzt', async () => {
   assert.equal(data['l:1'].reviewTexts, undefined);
   assert.equal(data['l:1'].reviewDup.dup, 5);
 });
+
+test('R6-137: der ganze Speicher wird nur einmal gelesen, Änderungen kommen trotzdem an', { skip }, async () => {
+  const chrome = chromeMock({ 'l:1': { id: '1', vote: 1, schema: 2 } });
+  const get = chrome.storage.local.get;
+  let full = 0;
+  chrome.storage.local.get = k => { if (k === null) full++; return get(k); };
+  const { w } = makePage({ body: searchBody(), chrome });
+  const SMC = w.StayMatchContent;
+  await until(() => shadow(w.document, 'sm-search')?.querySelector('.box'));
+  await chrome.storage.local.set({ 'l:2': { id: '2', vote: -1, schema: 2 } }); // wie aus einem anderen Tab
+  const all = await SMC.allListings();
+  assert.deepEqual(all.map(x => x.id).sort().join(), '1,2');
+  await SMC.saveListing('1', { note: 'neu' });
+  assert.equal((await SMC.allListings()).find(x => x.id === '1').note, 'neu');
+  assert.equal(full, 1);
+});

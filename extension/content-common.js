@@ -58,7 +58,7 @@
     // R7 E: Spuren-Pause (Popup): nichts speichern, also auch kein „schon gesehen“. Ausnahme: was du ausdrücklich klickst (👍/👎, Notiz, gebucht)
     const explicit = patch && ('vote' in patch || 'note' in patch || 'booked' in patch || 'tags' in patch);
     if (isPaused() && !explicit) return { ...old, ...patch, id, paused: true }; // ohne neuen lastSeen
-    try { await chrome.storage.local.set({ [KEY(id)]: item }); }
+    try { await chrome.storage.local.set({ [KEY(id)]: item }); cacheChange(KEY(id), item); }
     catch (e) { console.debug('StayMatch: Speichern fehlgeschlagen (Speicher voll?)', e); SMC.saveFailed = true; storageWarning(e); }
     return item;
   }
@@ -99,9 +99,23 @@
       SMC.say?.(t('panel.storage.say'));
     } catch {}
   }
+  // R6-137: den ganzen Speicher nur einmal je Seite lesen; danach hält onChanged den Verlauf im Arbeitsspeicher aktuell
+  // (eigene Schreibzugriffe, andere Tabs, Popup). Ohne onChanged wird jedes Mal gelesen.
+  let listingCache = null; // Promise auf Map Schlüssel → Eintrag
+  function cacheChange(key, value) {
+    listingCache?.then(m => { if (value === undefined) m.delete(key); else m.set(key, value); }).catch(() => {});
+  }
+  chrome.storage.onChanged?.addListener((ch, area) => {
+    if (area && area !== 'local') return;
+    for (const [k, c] of Object.entries(ch)) if (k.startsWith('l:')) cacheChange(k, c.newValue);
+  });
   async function allListings() {
-    const all = await chrome.storage.local.get(null);
-    return Object.entries(all).filter(([k]) => k.startsWith('l:')).map(([, v]) => migrateListing(v));
+    let pending = listingCache;
+    if (!pending) {
+      pending = chrome.storage.local.get(null).then(all => new Map(Object.entries(all).filter(([k]) => k.startsWith('l:'))));
+      if (chrome.storage.onChanged) { listingCache = pending; pending.catch(() => { listingCache = null; }); }
+    }
+    return [...(await pending).values()].map(migrateListing);
   }
   async function getTrip() { return (await chrome.storage.local.get('trip')).trip || null; }
 
