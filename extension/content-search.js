@@ -14,7 +14,7 @@
   const REWRITE_MS = 5 * 60e3;
   const stable = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
   const unchanged = (old, next) => !!old && next.at - old.at < REWRITE_MS && stable({ ...old, at: 0 }) === stable({ ...next, at: 0 });
-  let runNo = 0; // R6-174: nur der zuletzt gestartete Lauf darf rendern
+  let runNo = 0; // R6-159, R6-174: nur der jüngste (zuletzt gestartete) Lauf darf Ergebnisse übernehmen
   let lastSig = '', lastView = null, filters = {}, quick = { budgetNight: null, wishes: [] };
   let compareMode = false, flash = '';
   let filtersOpen = false; // „Wünsche & Filter“ bleibt über Neuaufbauten und neue Suchen so, wie man es gelassen hat
@@ -70,7 +70,7 @@
   // Vergleich: eigene Auswahl (2 bis 4, auch aus dem Verlauf) oder die Top 3
   const MAX_CMP = 4;
   const fromItem = i => ({ id: i.id, title: i.title, kind: i.kind || null, locality: i.locality || null, rating: i.rating ?? null, reviewCount: i.reviewCount ?? null,
-    totalPrice: i.pricePerNight ?? null, isTotal: false, currency: i.currency || null, lat: i.lat ?? null, lon: i.lon ?? null, beds: i.beds ?? null, sleeps: i.sleeps ?? null, bedrooms: i.bedrooms ?? null, baths: i.baths ?? null, badges: i.badges || [], image: i.image || null });
+    totalPrice: i.pricePerNight ?? null, isTotal: false, currency: i.currency || null, lat: i.lat ?? null, lon: i.lon ?? null, beds: i.beds ?? null, sleeps: i.sleeps ?? null, bedrooms: i.bedrooms ?? null, baths: i.baths ?? null, maxGuests: i.maxGuests ?? null, badges: i.badges || [], image: i.image || null });
   function compareList() {
     const top = currentTop();
     const ids = (quick.compare || []).filter(Boolean);
@@ -183,15 +183,20 @@
     const sig = SMC.searchKey() + '|' + current.map(l => [l.id, l.totalPrice ?? '', l.isTotal ? 'T' : 'N', l.rating ?? ''].join(':')).join(',');
     if (sig === lastSig) { if (lastView) applyBadges(); return; } // Panel nicht neu bauen, aber Plaketten nach Airbnb-Neuaufbau wieder setzen
     lastSig = sig;
-    const run = ++runNo;
     if (sig !== dataSig) { dataSig = sig; dataAt = Date.now(); }
+    // R6-160: scheitert der Lauf, Signatur freigeben, sonst würde diese Seite nie neu bewertet
+    try { await evaluate(current, run); }
+    catch (e) { if (run === runNo) lastSig = ''; throw e; }
+  }
+
+  async function evaluate(current, run) {
     document.getElementById('sm-error')?.remove();
 
     const sp = P.searchParams(location.href), sf = P.searchFilters(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
     const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'friendLikes', 'stats', 'visits', 'hints']), getTrip(), allListings()]);
-    if (run !== runNo) return; // inzwischen läuft ein neuerer Lauf (oder die Suche wurde zurückgesetzt)
+    if (run !== runNo) return; // R6-159: inzwischen läuft ein neuerer Lauf oder die Suche wurde verlassen (oder zurückgesetzt)
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
     const paused = settings.pauseUntil > Date.now();
@@ -337,10 +342,12 @@
     const ver = chrome.runtime?.getManifest?.().version || '?';
     // R6-102: Domain und Seitensprache helfen beim Nachstellen; nur Buchstaben und Bindestrich aus html[lang]
     const lang = (document.documentElement.getAttribute('lang') || '').replace(/[^A-Za-z-]/g, '').slice(0, 15) || '?';
-    const report = t('search.report.text', { ver, domain: location.hostname, lang, note: d.stateCode || d.stateNote, count: d.stateCount, cards: d.cards, links: d.roomLinks }); // ohne URL und ohne Seiteninhalt
+    const report = t('search.report.text', { ver, domain: location.hostname, lang, note: d.stateCode || d.stateNote, count: d.stateCount, cards: d.cards, links: d.roomLinks }) + (d.fields ? '\n' + t('search.error.fields', { ...d.fields, cards: d.cards }) : ''); // ohne URL und ohne Seiteninhalt
     panel('sm-error', t('search.error.title'), [
       h('div', { class: 'err' }, h('b', {}, t('search.error.head')), h('div', {}, P.diagnosisText(d))),
       h('div', { class: 'muted' }, t('search.error.stats', { note: d.stateNote, cards: d.cards, links: d.roomLinks })),
+      // R6-100: welche Felder in den Karten noch gefunden werden
+      d.fields ? h('div', { class: 'muted' }, t('search.error.fields', { ...d.fields, cards: d.cards })) : null,
       h('div', { class: 'row' },
         // R7: lädt die Seite nur langsam, hilft ein neuer Versuch ohne auf die nächste DOM-Änderung zu warten
         h('button', { onclick: retry }, t('search.error.retry')),
@@ -755,7 +762,7 @@
   // Punkte direkt an den Karten (abschaltbar im Popup). Markiert, damit der MutationObserver sie ignoriert.
   // Klick im Panel: zur Karte auf der Airbnb-Seite scrollen (kurz blinken, ohne Bewegung bei „weniger Bewegung“)
   function showOnPage(id) {
-    for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
+    for (const card of P.cardNodes(document)) {
       if (card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1] !== id) continue;
       const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       card.scrollIntoView?.({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
@@ -781,7 +788,7 @@
     const tr = lastView.trip || {};
     const topIds = new Set(currentTop().map(l => l.id)), seenIds = lastView.seenIds || new Set();
     const privateNames = [...(tr.people || []).map(p => p?.name), ...(tr.areas || []).map(a => a?.minName)].filter(n => typeof n === 'string' && n.trim().length >= 2).map(n => n.trim());
-    for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
+    for (const card of P.cardNodes(document)) {
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id);
       let b = card.querySelector('[data-staymatch-badge]');
@@ -837,18 +844,18 @@
     }
     arrangeCards(byId);
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)
-    for (const img of document.querySelectorAll('[data-testid="card-container"] img')) img.style.visibility = settings.blind ? 'hidden' : '';
+    for (const img of P.cardNodes(document).flatMap(c => [...c.querySelectorAll('img')])) img.style.visibility = settings.blind ? 'hidden' : '';
   }
   // R5-169: Treffer in Airbnbs Raster nach Passt-Wert sortieren (nur CSS order, das DOM bleibt) und Unpassende ausblenden.
   // Listenelement = Kind des ersten Vorfahren, der mehrere Karten enthält.
   function listItem(card) {
     for (let el = card; el.parentElement && el !== document.body; el = el.parentElement)
-      if (el.parentElement.querySelectorAll('[data-testid="card-container"]').length > 1) return el;
+      if (P.cardNodes(el.parentElement).length > 1) return el;
     return card;
   }
   function arrangeCards(byId) {
     const place = new Map(lastView.ranked.map((l, i) => [l.id, i]));
-    for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
+    for (const card of P.cardNodes(document)) {
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id), item = listItem(card);
       const hide = !!(settings.hideUnfit && l && (l.rank.disliked || !passes(l)));

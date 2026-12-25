@@ -25,7 +25,7 @@ test('data/*.json: jede Datei ist im Index erreichbar (keine Waisen)', () => {
 for (const file of files.filter(f => fs.existsSync(path.join(dataDir, f)))) {
   test(`data/${file}: Felder, Zeilenlänge, Bounding-Box, Viertel-Typen`, async () => {
     const D = await import('../scripts/city-data.mjs');
-    const d = JSON.parse(fs.readFileSync(path.join(dataDir, file), 'utf8'));
+    const d = D.expand(JSON.parse(fs.readFileSync(path.join(dataDir, file), 'utf8')));
     assert.equal(d.v, D.VERSION, 'Schema-Version v');
     assert.equal(typeof d.city, 'string');
     assert.equal(d.license, 'ODbL-1.0');
