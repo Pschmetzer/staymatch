@@ -13,8 +13,27 @@
   let compareMode = false, flash = '';
 
   // R7: eine Filterfunktion für Panel und Tests (rank.js); ohne bekanntes Budget sortiert „im Budget“ nichts aus
-  const passes = l => R.filterListings([l], { minRating: !!filters.rating, inBudget: !!filters.budget, enoughBeds: !!filters.beds, favorite: !!filters.fav, lux: !!filters.lux, lowFees: !!filters.lowFees }).length === 1;
+  // R5-175: Dealbreaker = gewählter Wunsch, der nachweislich nicht erfüllt ist. Unbekannt schließt nicht aus.
+  const breaks = (l, k) => !!lastView && (R.WISHES[k]?.check(l, lastView.ctx) === false || (!!R.REVIEW_WISHES[k] && R.reviewConflicts(lastView.ctx.known.get(l.id)?.hints, [k]).length > 0));
+  const musts = () => (quick.must || []).filter(k => quick.wishes.includes(k));
+  const passes = l => !musts().some(k => breaks(l, k)) && passesFilters(l, filters);
+  const passesFilters = (l, filters) => R.filterListings([l], { minRating: !!filters.rating, inBudget: !!filters.budget, enoughBeds: !!filters.beds, favorite: !!filters.fav, lux: !!filters.lux, lowFees: !!filters.lowFees }).length === 1;
   // R7 E: woran StayMatch einen Wunsch erkennt (Tooltip an den Chips)
+  const wishName = k => String(R.WISHES[k]?.label || R.REVIEW_WISHES[k]?.[0] || k).replace(/^\p{Extended_Pictographic}\S*\s/u, '');
+  // „3 von 40 ausgeschlossen, weil …“: je Grund gezählt (eine Unterkunft kann mehrere haben)
+  function exclusionText() {
+    const all = lastView.ranked, out = all.filter(l => lastView.disliked.has(l.id) || !passes(l));
+    if (!out.length) return '';
+    const reasons = [[t('search.excluded.disliked'), l => lastView.disliked.has(l.id)],
+      ...activeFilters().map(k => [filterLabel(k).replace(/^\S+\s/, ''), l => !passesFilters(l, { [k]: true })]),
+      ...musts().map(k => [t('search.excluded.must', { w: wishName(k) }), l => breaks(l, k)])]
+      .map(([name, f]) => [name, out.filter(f).length]).filter(([, n]) => n);
+    return t('search.excluded', { k: out.length, n: all.length, why: reasons.map(([name, n]) => `${name} (${n})`).join(', ') });
+  }
+  // Zweite Chance: 👎, die mindestens 14 Tage alt sind (ohne voteAt zählt der letzte Besuch)
+  const SECOND_MS = 14 * 864e5;
+  const secondChance = () => (lastView.items || []).filter(i => i.vote === -1 && Date.now() - (i.voteAt || i.lastSeen || Date.now()) >= SECOND_MS)
+    .sort((a, b) => (a.voteAt || a.lastSeen) - (b.voteAt || b.lastSeen)).slice(0, 5);
   const WISH_SRC = k => ({ whole: () => t('search.wishSrc.whole'), trusted: () => t('search.wishSrc.trusted'), reviews: () => t('search.wishSrc.reviews'), luxury: () => t('search.wishSrc.luxury'), private: () => t('search.wishSrc.private') })[k]?.() || '';
   const activeFilters = () => FILTER_KEYS.filter(k => filters[k]);
 
@@ -340,6 +359,8 @@
         onclick: () => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] }),
       }, chip(`${{ quiet: '🤫', clean: '🧽', wifi: '📶' }[k]} ${w[0]}`)))),
       moreWishes,
+      quick.wishes.some(k => R.WISHES[k] || R.REVIEW_WISHES[k]) ? h('div', { role: 'group', 'aria-label': t('search.must.aria'), class: 'muted' }, t('search.must.label'),
+        quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]).map(k => { const cb = h('input', { type: 'checkbox', checked: musts().includes(k) ? '' : null }); cb.onchange = () => setQuick({ must: cb.checked ? [...musts(), k] : musts().filter(x => x !== k) }); return h('label', { style: 'display:inline-block;margin-left:8px' }, cb, ' ', wishName(k)); })) : null,
       h('div', { class: 'chips', role: 'group', 'aria-label': t('search.filters.aria') }, FILTER_KEYS.map(k => h('button', {
         class: filters[k] ? 'on' : '', 'aria-pressed': String(!!filters[k]),
         // R7: aria-disabled statt disabled: bleibt fokussierbar, die Erklärung ist per aria-describedby erreichbar
@@ -380,6 +401,11 @@
         h('div', { class: 'muted' }, t('search.breakdown', { bd: bd(l) })),
         coverageText(l) ? h('div', { class: 'muted' }, t('search.dataCoverage', { cov: coverageText(l) })) : null))
         : !top.length ? h('div', { class: 'muted' }, t('search.noMatch'), af.length ? h('button', { onclick: resetFilters }, t('search.filter.reset')) : null) : null,
+      exclusionText() ? h('div', { class: 'muted' }, exclusionText()) : null,
+      secondChance().length ? h('details', {}, h('summary', {}, t('search.second.head', { n: secondChance().length })), h('div', { class: 'muted' }, t('search.second.hint')),
+        secondChance().map(i => h('div', { class: 'row', style: 'align-items:center' },
+          h('a', { href: `${location.origin}/rooms/${i.id}`, target: '_blank', rel: 'noopener', style: 'color:inherit;flex:1' }, cut(i.title || t('search.place'), 40)),
+          h('button', { 'aria-label': t('search.second.aria', { title: i.title || t('search.place') }), onclick: async () => { await SMC.saveListing(i.id, { vote: 0, voteAt: Date.now() }); lastSig = ''; handleSearch().catch(e => console.debug('StayMatch:', e)); } }, t('search.second.back'))))) : null,
       morePage,
       h('div', { class: 'muted' }, t('search.paging')),
       pages > 1 ? h('div', { class: 'row' }, h('button', { onclick: async () => { await chrome.storage.local.remove('pool'); lastPoolJson = ''; lastSig = ''; lastView = null; SMC.route?.(); } }, t('search.clearPool'))) : null,
@@ -388,7 +414,7 @@
       !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('b', {}, t('search.onboard.head')), t('search.onboard.text'),
         h('button', { onclick: async () => { const { settings: st = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...st, onboarded: true } }); } }, t('search.onboard.ok'))) : null,
       !trip ? h('div', { class: 'muted' }, t('search.tip.a'), h('a', { href: window.StayMatchCore.APP_URL, target: '_blank', rel: 'noopener' }, t('search.tip.b')), t('search.tip.c')) : null,
-    ], { minimized, wide: compareMode, announce: top[0] ? t('search.announce', { title: cut(top[0].title || top[0].kind, 60), count }) + (budgetKnown ? t('search.announce.budget', { k: inBudget }) : '') + t('search.announce.best', { score: top[0].rank.score }) : t('search.announce.none') }); // R7: Ansage für Screenreader
+    ], { minimized, wide: compareMode, mini: top[0] ? t('search.mini', { score: top[0].rank.score }) + (top[0].rank.ppn?.person ? ` · ${t('search.mini.pp', { p: M(top[0].rank.ppn.person, top[0]) })}` : '') : t('search.announce.none'), announce: top[0] ? t('search.announce', { title: cut(top[0].title || top[0].kind, 60), count }) + (budgetKnown ? t('search.announce.budget', { k: inBudget }) : '') + t('search.announce.best', { score: top[0].rank.score }) : t('search.announce.none') }); // R7: Ansage für Screenreader
   }
 
   // Punkte direkt an den Karten (abschaltbar im Popup). Markiert, damit der MutationObserver sie ignoriert.

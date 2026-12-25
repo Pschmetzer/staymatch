@@ -101,3 +101,22 @@ test('R5-174: Suchseite zählt Lücken, „Seite prüfen“ zeigt Ampel und warn
   assert.match($('checkOut').textContent, /Sterne: 1 von 4 gelesen \(fehlt meist\)/);
   assert.match($('checkOut').querySelector('[role="alert"]').textContent, /als sonst: Preis\./);
 });
+
+test('R5-175: Mini-Leiste, Gründe, Dealbreaker und Zweite Chance', { skip }, async () => {
+  const chrome = chromeMock({ quick: { wishes: ['trusted'], must: ['trusted'] }, 'l:222': { id: '222', title: 'Alt', vote: -1, voteAt: Date.now() - 20 * 864e5 }, 'l:333': { id: '333', title: 'Frisch', vote: -1, voteAt: Date.now() } });
+  const { doc } = makePage({ body: searchBody(), chrome });
+  const box = () => shadow(doc, 'sm-search')?.querySelector('.box');
+  await until(() => box()?.querySelector('.mini'));
+  assert.match(box().querySelector('.mini').textContent, /^Top 1: \d+ · \d+ € \/?|^Top 1: \d+ · .*\/Pers\./);
+  assert.match(box().textContent, /ausgeschlossen, weil: .*von dir abgelehnt \(2\)/);
+  assert.match(box().textContent, /Dealbreaker „/);
+  assert.match(box().textContent, /Zweite Chance \(1\)/);
+  const back = [...box().querySelectorAll('button')].find(b => b.textContent === 'Wieder zulassen');
+  back.click();
+  await until(() => chrome.data['l:222'].vote === 0 && !/Zweite Chance/.test(box().textContent));
+  assert.doesNotMatch(box().textContent, /Zweite Chance/);
+  const cb = box().querySelector('[role="group"] input[type="checkbox"]');
+  cb.checked = false; cb.dispatchEvent(new doc.defaultView.Event('change'));
+  await until(() => !/Dealbreaker „/.test(box().textContent));
+  assert.deepEqual(chrome.data.quick.must, []);
+});
