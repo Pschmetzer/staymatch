@@ -372,6 +372,9 @@
       else if (sleeps == null && ctx.beds != null && ctx.beds < Math.ceil(people / 2)) warn.push(tr('extras.bed.fewBeds', { beds: ctx.beds, people }));
       else if (kinds && kinds.sofa && sleeps != null && sleeps - kinds.sofa < people) info.push(tr('extras.bed.sofa', { people, list: jn(list) }));
     }
+    // R7-569: zwei Paare (nur bei vier Personen)
+    const gap = ctx.couples && people === 4 ? R().couplesGap(ctx) : null;
+    if (gap) warn.push(tr('extras.couples.' + gap));
     if (x.bedWidth && people === 2 && x.bedWidth <= 140) info.push(tr('extras.bedWidth', { w: x.bedWidth }));
     if (x.area && people) { const pp = x.area / people; (pp < 10 ? warn : info).push(tr(pp < 10 ? 'extras.areaTight' : 'extras.area', { area: x.area, pp: sep(pp, 0) })); }
     if (x.floor && !x.floor.ground && x.floor.floor >= 2 && !f.elevator) info.push(tr('extras.floor', { floor: x.floor.floor }));
