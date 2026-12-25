@@ -1177,6 +1177,7 @@
     "rank.ai.flag": "🤖 Dein Warnwort in Bewertungen: {words} (ändert keine Punkte)",
     "opts.ai.points": "KI-Hinweise dürfen Punkte ändern",
     "opts.ai.pointsNote": "Aus: Treffer deiner Warnwörter werden nur angezeigt. An: je Wort 3 Punkte Abzug, höchstens 6. Das trifft nur Unterkünfte, die du schon geöffnet hast.",
+    "ai.partly": "Einige KI-Funktionen: auf diesem Gerät nicht verfügbar",
     //@@de@@
   });
   I.add('en', {
@@ -2352,6 +2353,7 @@
     "rank.ai.flag": "🤖 Your warning word in reviews: {words} (no effect on points)",
     "opts.ai.points": "AI hints may change points",
     "opts.ai.pointsNote": "Off: matches of your warning words are only shown. On: minus 3 points per word, 6 at most. This only affects listings you have already opened.",
+    "ai.partly": "Some AI features: not available on this device",
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -121,3 +121,18 @@ test('R7-696: Schalter in den Optionen ist aus, speichert aiPoints; Warnwörter 
   doc.querySelector('#warnWords button').click();
   await D.until(() => chrome.data.myWarnWords.length === 0);
 });
+
+test('R7-697: beide Panels sagen, wenn die KI hier fehlt; mit KI keine Zeile', { skip }, async () => {
+  const search = D.makePage({ body: D.searchBody(), chrome: D.chromeMock({}) });
+  await D.until(() => /🤖 KI-Funktionen: auf diesem Gerät nicht verfügbar/.test(D.shadow(search.doc, 'sm-search')?.textContent));
+  assert.match(D.shadow(search.doc, 'sm-search').textContent, /KI-Funktionen: auf diesem Gerät nicht verfügbar/);
+  const partly = roomPage('Summarizer', { answer: 'x' });
+  await D.until(() => /Einige KI-Funktionen/.test(partly.root()?.textContent));
+  assert.match(partly.root().textContent, /Einige KI-Funktionen/);
+  const both = D.makePage({ body: D.searchBody(), chrome: D.chromeMock({}), scripts: [] });
+  fakeAI(both.w, 'Summarizer', { answer: 'x' }); fakeAI(both.w, 'LanguageModel', { state: 'downloadable', answer: 'x' });
+  for (const f of D.CONTENT_SCRIPTS) both.w.eval(D.src(f));
+  await D.until(() => D.shadow(both.doc, 'sm-search'));
+  await D.sleep(50);
+  assert.doesNotMatch(D.shadow(both.doc, 'sm-search').textContent, /nicht verfügbar/);
+});

@@ -448,6 +448,7 @@
       note,
       h('div', { class: 'muted', id: 'sm-note-hint' }, t('room.note.hint')),
       tagSuggest(item, note, acceptTag),
+      AI?.notice(h),
       h('div', { class: 'muted' }, t('room.keys')),
     ], { minimized, label: `StayMatch: ${short}, ${visitsText}` }); // R7: Screenreader erfahren, worum es geht
   }

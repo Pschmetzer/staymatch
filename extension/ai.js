@@ -64,8 +64,27 @@
     paint();
     return el;
   }
-  // Eine Zeile statt einer stillen Lücke (R7-697); null, wenn alle genannten Schnittstellen da sind
-  const notice = (h, apis) => apis.every(supported) ? null : h('div', { class: 'muted sm-ai-none' }, `${MARK} ${t('ai.none')}`);
+  // R7-697: eine Zeile statt einer stillen Lücke. Fragt beide Schnittstellen nach ihrem Stand (lädt nichts);
+  // bleibt leer und unsichtbar, solange alles geht oder sich laden lässt.
+  const known = new Map(); // Schnittstelle|Sprache → Stand, damit das Neuzeichnen nicht jedes Mal fragt
+  function notice(h) {
+    const C = root.StayMatchPrompts?.common, lang = I18n.lang();
+    const el = h('div', { class: 'muted sm-ai-none' });
+    const checks = [['LanguageModel', () => C.modelOptions(lang)], ['Summarizer', () => C.summaryOptions(lang, 'key-points', '')]];
+    const state = ([api, options]) => {
+      const key = `${api}|${lang}`;
+      if (!known.has(key)) known.set(key, availability(api, options()));
+      return known.get(key);
+    };
+    el.hidden = true;
+    Promise.all(checks.map(state)).then(all => {
+      const gone = all.filter(x => x === 'unavailable').length;
+      if (!gone) return;
+      el.textContent = `${MARK} ${t(gone === all.length ? 'ai.none' : 'ai.partly')}`;
+      el.hidden = false;
+    });
+    return el;
+  }
 
   root.StayMatchAI = { MARK, supported, availability, ask, box, notice };
   if (typeof module === 'object' && module.exports) module.exports = root.StayMatchAI;
