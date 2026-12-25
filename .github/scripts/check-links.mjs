@@ -2,11 +2,11 @@
 // Immer: relative Dateien und #Anker. Mit --online zusätzlich externe Links (nur 404/410 zählen als Fehler).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { anchorsIn } from './anchors.mjs';
 
 const online = process.argv.includes('--online');
 const files = readdirSync('.').filter((f) => f.endsWith('.md'));
-const slug = (h) => h.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
-const anchors = (file) => new Set([...readFileSync(file, 'utf8').matchAll(/^#{1,6}\s+(.+?)\s*#*$/gm)].map((m) => slug(m[1].replace(/[`*_]/g, ''))));
+const anchors = (file) => anchorsIn(readFileSync(file, 'utf8'));
 const errors = [];
 const external = new Map();
 
