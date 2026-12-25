@@ -577,7 +577,14 @@
     const diff = Object.keys({ ...a, ...b }).map(k => [k, (a[k] || 0) - (b[k] || 0)]).filter(([, d]) => d <= -1).sort((x, y) => x[1] - y[1]).slice(0, 2);
     const gap = first.rank.score - l.rank.score;
     if (gap <= 0) return null;
-    return tr('extras.gap', { n: gap, detail: diff.length ? tr('extras.gap.detail', { list: diff.map(([k, d]) => `${partName(k)} ${Math.round(d)}`).join(', ') }) : '' });
+    const line = tr('extras.gap', { n: gap, detail: diff.length ? tr('extras.gap.detail', { list: diff.map(([k, d]) => `${partName(k)} ${Math.round(d)}`).join(', ') }) : '' });
+    // R7-700: dazu in Sternen und Geld, nur wo diese Karte wirklich zurückliegt (Preis nur in gleicher Währung)
+    const raw = [];
+    const stars = first.rating != null && l.rating != null ? Math.round((first.rating - l.rating) * 100) / 100 : 0;
+    if (stars > 0) raw.push(tr('extras.gap.stars', { d: sep(stars, 2) }));
+    const more = l.rank.stay != null && first.rank.stay != null && curOf(l) === curOf(first) ? Math.round(l.rank.stay - first.rank.stay) : 0;
+    if (more >= 1) raw.push(tr('extras.gap.price', { diff: money(more, l.currency) }));
+    return raw.length ? `${line} · ${raw.join(tr('extras.and'))}` : line;
   }
   // „Warum nicht Platz 1?“: Rang, Punkteabstand, die Teile mit dem größten Rückstand, Preisunterschied, eigene Warnungen
   function whyNotFirst(l, first, pos = {}) {

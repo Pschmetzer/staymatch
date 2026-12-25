@@ -961,7 +961,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 
 ### Barrierearme Erklärungen
 
-700. **R7-700** 💡 **Abstand zu Platz 1** Für jede Karte: „bis Platz 1 fehlen 0,1 Sterne und 12 €“. Differenz der Teilwerte aus `scoreListing`. (S)
+700. [x] **R7-700** 💡 **Abstand zu Platz 1** Für jede Karte: „bis Platz 1 fehlen 0,1 Sterne und 12 €“. Differenz der Teilwerte aus `scoreListing`. (S) Status: PR – Punkte-Abstand stand schon auf main (c19eee0); ergänzt um „0,1 Sterne weniger und 12 € teurer“ [dc-task:2170997257]
 701. **R7-701** 💡 **Glossar an Ort und Stelle** Kurze Erklärungen für „Bayes-Sterne“, „Gäste-Favorit“, „gewerblicher Gastgeber“, „Fairness-Wertung“ als Tooltip. Wörterbuch in `shared/`. (S)
 702. **R7-702** 💡 **Woran StayMatch etwas erkennt** Bei jedem Wunsch-Chip steht die Quelle („Superhost: Plakette auf der Karte“, „ruhig: Bewertungstexte, die du geöffnet hast“). Text an `WISHES`. (S)
 703. **R7-703** 💡 **Quellen-Symbol je Grund** Jede Begründungszeile trägt ein kleines Symbol: Suchseite, Unterkunftsseite, deine Notiz, Viertel-Finder. Feld in `scoreListing`. (S)

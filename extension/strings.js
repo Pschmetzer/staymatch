@@ -1178,6 +1178,8 @@
     "opts.ai.points": "KI-Hinweise dürfen Punkte ändern",
     "opts.ai.pointsNote": "Aus: Treffer deiner Warnwörter werden nur angezeigt. An: je Wort 3 Punkte Abzug, höchstens 6. Das trifft nur Unterkünfte, die du schon geöffnet hast.",
     "ai.partly": "Einige KI-Funktionen: auf diesem Gerät nicht verfügbar",
+    "extras.gap.stars": "{d} Sterne weniger",
+    "extras.gap.price": "{diff} teurer",
     //@@de@@
   });
   I.add('en', {
@@ -2354,6 +2356,8 @@
     "opts.ai.points": "AI hints may change points",
     "opts.ai.pointsNote": "Off: matches of your warning words are only shown. On: minus 3 points per word, 6 at most. This only affects listings you have already opened.",
     "ai.partly": "Some AI features: not available on this device",
+    "extras.gap.stars": "{d} fewer stars",
+    "extras.gap.price": "{diff} more expensive",
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);
