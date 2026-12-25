@@ -3,6 +3,7 @@
   const P = window.StayMatchParse, R = window.StayMatchRank, POOL = window.StayMatchPool, X = window.StayMatchExtras;
   const SMC = window.StayMatchContent;
   const { getTrip, allListings, h, panel, copyText, settings, keys, REPORT_URL } = SMC;
+  const AI = window.StayMatchAI;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
 
@@ -506,6 +507,15 @@
       h('div', { class: 'muted' }, [perNight != null ? t('search.unit.night') : l.monthly ? t('search.unit.month') : t('search.unit.total'), total,
         l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''));
   }
+  const cut = (s, n) => { const a = Array.from(String(s || '')); return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); }; // R7: Emoji nicht zerschneiden
+  // R7-691: Pro und Contra der ersten zwei Spalten; das Modell sieht nur die Zeilen der Vergleichstabelle
+  function prosConsBox(pair, ctx) {
+    if (!AI) return null;
+    const data = { titles: pair.map(l => cut(l.title || l.kind, 40)), rows: R.compareRows(pair, ctx).map(r => ({ label: r.label, a: r.cells[0], b: r.cells[1] })) };
+    const list = (mark, points) => points.map(p => h('li', {}, `${mark} ${p.text}`));
+    return AI.box({ h, id: 'ai-proscons', label: t('ai.pc.label'), prompt: window.StayMatchPrompts.prosCons, data,
+      view: sides => sides.map((s, i) => h('div', {}, h('b', {}, data.titles[i]), h('ul', {}, list('+', s.pro), list('−', s.con)))) });
+  }
 
   // R6-35: je Karte nur die 3 wichtigsten Zeilen (eine Warnung zuerst gesichert, sonst Gründe), der Rest aufklappbar.
   // Betrugs-Hinweise stehen unter den Warnungen vorn; die Zahl versteckter Warnungen steht am Aufklapper.
@@ -546,7 +556,6 @@
     const af = activeFilters();
     const weightWord = (name, f) => f === 1 ? t('search.w.default') : t(f > 1 ? 'search.w.more' : 'search.w.less', { f: I18n.dec(String(f)) });
     const resetFilters = async () => { filters = {}; if (cache) cache.stored.filters = filters; await chrome.storage.local.set({ filters }); lastView.saveLast?.(); applyBadges(); renderSearch(); };
-    const cut = (s, n) => { const a = Array.from(String(s || '')); return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); }; // R7: Emoji nicht zerschneiden
     const chip = label => { const m = String(label).match(/^(\S+)\s(.+)$/); return m && /\p{Extended_Pictographic}/u.test(m[1]) ? [h('span', { 'aria-hidden': 'true' }, m[1]), ' ', m[2]] : label; }; // R7: Emoji nicht vorlesen
     // R7: Punkte aus breakdown (summieren sich zum Grundwert) plus Abzüge, statt Rohwerte der Teile
     const partName = k => ({ area: t('search.part.area'), rating: t('search.part.rating'), price: t('search.part.price'), wishes: t('search.part.wishes'), beds: t('search.part.beds'), taste: t('search.part.taste') })[k] || k;
@@ -734,6 +743,7 @@
         ? h('div', { class: 'cmp-scroll', role: 'region', tabindex: '0', 'aria-label': t('search.cmpTable.aria') }, h('table', {}, h('caption', { class: 'sr' }, t('search.cmpTable.caption')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, h('span', { class: 'sr' }, t('search.cmpTable.feature'))), cmp.map((l, i) => h('th', { scope: 'col' }, h('a', { href: roomUrl(l.id), target: '_blank', rel: 'noopener', style: 'color:inherit' }, thumb(l), `${place(l)}${cut(l.title || l.kind, 28)}`), l.rank.unsuitable ? h('div', { class: 'warn' }, t('search.notRecommended.short')) : null)))),
           h('tbody', {}, R.compareRows(cmp, ctx).map(r => h('tr', {}, h('th', { scope: 'row' }, r.label), r.cells.map((c, i) => h('td', {}, r.best[i] ? h('strong', { title: t('search.cmp.best'), style: 'color:var(--good)' }, c) : c)))))))
         : null,
+      top.length && compareMode && cmp.length >= 2 ? prosConsBox(cmp.slice(0, 2), ctx) : null,
       top.length && !compareMode ? top.map((l, i) => h('div', { class: 'item hotel' },
         gallery(h('div', { class: 'ph' },
           photo(l),

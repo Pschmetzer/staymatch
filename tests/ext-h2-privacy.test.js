@@ -7,7 +7,7 @@ const path = require('node:path');
 const EXT = path.join(__dirname, '..', 'extension');
 const read = f => fs.readFileSync(path.join(EXT, f), 'utf8');
 const mf = JSON.parse(read('manifest.json'));
-const files = fs.readdirSync(EXT).filter(f => /\.(js|html)$/.test(f));
+const files = [...fs.readdirSync(EXT), ...fs.readdirSync(path.join(EXT, 'prompts')).map(f => 'prompts/' + f)].filter(f => /\.(js|html)$/.test(f));
 
 test('Berechtigungen eingefroren: nur storage fest; alarms und notifications optional', () => {
   assert.deepEqual(mf.permissions, ['storage']);

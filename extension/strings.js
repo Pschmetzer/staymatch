@@ -1148,6 +1148,15 @@
     'room.fact.pets': 'Haustiere erlaubt',
     'room.fact.replyHour': 'antwortet meist binnen 1 Std.',
     'room.fact.tax': 'Kurtaxe vor Ort',
+    "ai.working": "arbeitet auf deinem Gerät …",
+    "ai.none": "KI-Funktionen: auf diesem Gerät nicht verfügbar",
+    "ai.unavailableFor": "{label}: auf diesem Gerät nicht verfügbar",
+    "ai.download": "Chrome lädt dafür einmal ein Modell (mehrere GB) herunter.",
+    "ai.downloadOk": "Herunterladen und fortfahren",
+    "ai.failed": "Keine brauchbare Antwort vom Modell.",
+    "ai.retry": "Noch einmal",
+    "ai.note": "Vom Modell auf deinem Gerät formuliert, kann Fehler enthalten.",
+    "ai.pc.label": "Pro & Contra formulieren",
     //@@de@@
   });
   I.add('en', {
@@ -2294,6 +2303,15 @@
     'room.fact.pets': 'Pets allowed',
     'room.fact.replyHour': 'usually replies within 1 hr',
     'room.fact.tax': 'Tourist tax payable on site',
+    "ai.working": "working on your device …",
+    "ai.none": "AI features: not available on this device",
+    "ai.unavailableFor": "{label}: not available on this device",
+    "ai.download": "Chrome downloads a model once for this (several GB).",
+    "ai.downloadOk": "Download and continue",
+    "ai.failed": "No usable answer from the model.",
+    "ai.retry": "Try again",
+    "ai.note": "Written by the model on your device; it can be wrong.",
+    "ai.pc.label": "Write pros and cons",
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);

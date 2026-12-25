@@ -102,6 +102,9 @@
         "extras.js",
         "pool.js",
         "reminders.js",
+        "ai.js",
+        "prompts/common.js",
+        "prompts/pros-cons.js",
         "content-common.js",
         "content-search.js",
         "content-listing.js"

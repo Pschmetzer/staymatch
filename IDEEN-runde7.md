@@ -949,7 +949,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 688. **R7-688** 💡 **Alt-Texte für Fotos** Kurze Bildbeschreibungen der Top-3-Fotos für blinde Nutzer. Konflikt: als „automatisch erzeugt“ kennzeichnen. (M)
 689. **R7-689** 💡 **Freitext-Interesse zu OSM-Kategorien** Viertel-Finder: „Jazzbars und Flohmarkt“ wird lokal zu Kategorien und Gewichten für `weightsOf` (scoring.js). Sonst Auswahlliste. (M)
 690. **R7-690** 💡 **Widersprüchliche Bewertungen finden** Prompt API sucht Bewertungspaare, die sich widersprechen („laut“ und „ruhig“), und zeigt beide nebeneinander. Konflikt: nur als Lesehilfe, keine Punkte. (M)
-691. **R7-691** 💡 **Pro und Contra zweier Inserate** Aus `compareRows` formuliert das Modell drei Pro- und Contra-Punkte in ganzen Sätzen, ohne neue Fakten. Konflikt: darf nur vorhandene Daten nutzen. (S)
+691. [x] **R7-691** 💡 **Pro und Contra zweier Inserate** Aus `compareRows` formuliert das Modell drei Pro- und Contra-Punkte in ganzen Sätzen, ohne neue Fakten. Konflikt: darf nur vorhandene Daten nutzen. (S) Status: PR – Knopf unter der Vergleichstabelle; Prompt API auf dem Gerät, nur Tabellenzeilen als Eingabe [dc-task:0740730806]
 692. **R7-692** 💡 **Begründung natürlich formulieren** Summarizer API macht aus den Gründen von `scoreListing` einen Satz. Konflikt: nur Umformulierung, Prüftest im Repo. (S)
 693. **R7-693** 💡 **Lange Beschreibung kürzen** Summarizer API kürzt die Inseratsbeschreibung auf 3 Stichpunkte zu Lage, Betten und Regeln. Konflikt: Original bleibt einen Klick entfernt. (S)
 694. **R7-694** 💡 **Notizen automatisch verschlagworten** Freie Notiz („zu weit vom Strand, Bad alt“) wird lokal zu Schlagworten für Filter im Popup. Konflikt: nur Vorschlag, du bestätigst. (S)
