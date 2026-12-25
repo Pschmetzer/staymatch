@@ -89,7 +89,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### Panel Unterkunftsseite (content-listing.js)
 
-67. **R7-67** 🔴 **Betrugshinweise fehlen dort, wo man bucht** (`extension/content-listing.js:36`, `extension/content-listing.js:85-98`) `scamSignals` werden gelesen und gespeichert, aber nur auf der Suchseite gezeigt. Als deutliche Zeile oben ins Unterkunfts-Panel. (S)
+67. **R7-67** 🔴 **Betrugshinweise fehlen dort, wo man bucht** (`extension/content-listing.js:36`, `extension/content-listing.js:85-98`) `scamSignals` werden gelesen und gespeichert, aber nur auf der Suchseite gezeigt. Als deutliche Zeile oben ins Unterkunfts-Panel. (S) [x] Status: PR – schon auf main (roomPanel zeigt scamSignals als Warnzeile ganz oben); nur abgehakt. [dc-task:0656761917]
 68. **R7-68** 🟠 **Hausregeln, Gastgeber, Kurtaxe nie gezeigt** (`extension/content-listing.js:31-35`) `houseRules`, `hostInfo`, `touristTax` landen nur im Speicher. Kompakte Zeile („Keine Partys · Ruhe ab 22 Uhr · Kurtaxe vor Ort“) oder gar nicht erst lesen. (S)
 69. **R7-69** 🟠 **Passt-Wert der Suche fehlt hier** (`extension/content-listing.js:85`) Wer aus den Top 3 klickt, sieht weder Score noch Gründe, obwohl `lastSearch`/`pool` sie kennen. Wert und zwei Gründe übernehmen. (S)
 70. **R7-70** 🟢 **Personenzahl ohne Airbnb-Gäste** (`extension/content-listing.js:69`, `extension/content-listing.js:79`) Hier zählt nur `trip.people`, auf der Suchseite haben `adults` Vorrang; ohne Reise heißt es „für dich“ auch bei `adults=4`. `R.resolvePeople` mit `sp.adults` nutzen. (S)
