@@ -66,3 +66,15 @@ test('R6-78: Warnfarbe hat hell und dunkel mindestens 4,5:1', () => {
   assert.ok(contrast(warn[0], '#ffffff') >= 4.5);
   for (const w of warn.slice(1)) assert.ok(contrast(w, '#1e1e22') >= 4.5);
 });
+
+test('R6-79: Vergleichstabelle mit Beschriftung und Spalten-/Zeilenköpfen', { skip }, async () => {
+  const { root } = await search();
+  [...root().querySelectorAll('button')].find(b => /Vergleich/.test(b.textContent)).click();
+  await D.until(() => root().querySelector('.cmp-scroll'));
+  const table = root().querySelector('.cmp-scroll table');
+  assert.equal(table.querySelector('caption').textContent, 'Vergleich der Unterkünfte');
+  const heads = [...table.querySelectorAll('thead th')];
+  assert.ok(heads.length > 2 && heads.every(th => th.getAttribute('scope') === 'col'));
+  assert.equal(heads[0].textContent, 'Merkmal');
+  assert.ok([...table.querySelectorAll('tbody th')].every(th => th.getAttribute('scope') === 'row'));
+});

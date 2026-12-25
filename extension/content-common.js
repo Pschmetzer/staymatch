@@ -280,6 +280,7 @@
     a.btn { display: inline-block; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; text-decoration: none; }
     .box.min .body { display: none; }
     .mini { display: none; font-weight: 600; margin-top: 4px; } .box.min .mini { display: block; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     h2.brand { font: inherit; font-weight: 700; margin: 0; min-width: 0; } .brand span { color: var(--accent); }
     button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; cursor: pointer; }
