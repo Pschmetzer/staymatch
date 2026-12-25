@@ -35,6 +35,7 @@ $('lang').onchange = async e => {
   for (const id of ['panelInfo', 'remInfo', 'wipeOut', 'out']) $(id).textContent = '';
 };
 $('file').onchange = async e => {
+  if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
   try {
     const parsed = I.parseImport(await I.readFileText(e.target.files[0]), { isRoomUrl: roomOk, isCdnImage: cdnOk });
     const { entries, skipped } = parsed;

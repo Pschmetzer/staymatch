@@ -316,6 +316,7 @@ $('import').onclick = () => {
 };
 $('options').onclick = () => { try { chrome.runtime.openOptionsPage(); } catch { $('import').click(); } };
 $('file').onchange = async e => {
+  if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
   try {
     const parsed = I.parseImport(await I.readFileText(e.target.files[0]), { isRoomUrl, isCdnImage });
     const { entries, skipped } = parsed;

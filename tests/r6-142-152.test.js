@@ -47,3 +47,22 @@ test('R6-143: ein voller eigener Eintrag übersteht Export und Import unverände
   const r = I.parseImport(JSON.stringify({ format: 'staymatch-merkliste', version: 1, listings: { 1: full } }), { isRoomUrl: () => true, isCdnImage: () => true });
   assert.deepEqual(JSON.parse(JSON.stringify(r.entries[0])), full);
 });
+
+function page(name, data) {
+  const chrome = chromeMock(data);
+  const dom = new D.JSDOM(fs.readFileSync(path.join(D.EXT, name + '.html'), 'utf8').replace(/<script[^>]*><\/script>/g, ''), { runScripts: 'outside-only', url: `chrome-extension://x/${name}.html` });
+  const w = dom.window; w.chrome = chrome; D.track(w);
+  const src = [...fs.readFileSync(path.join(D.EXT, name + '.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+  for (const f of src) w.eval(D.src(f));
+  return { w, chrome, doc: w.document };
+}
+for (const name of ['popup', 'options']) {
+  test(`R6-144: ${name}: abgebrochener Dateidialog meldet nichts, danach ist eine Datei wählbar`, { skip }, async () => {
+    const { w, doc } = page(name);
+    const input = doc.getElementById('file'), said = []; w.alert = m => said.push(m);
+    Object.defineProperty(input, 'files', { value: [], configurable: true });
+    await input.onchange({ target: input });
+    assert.deepEqual(said, []);
+    assert.equal(doc.getElementById('out')?.textContent || '', '');
+  });
+}
