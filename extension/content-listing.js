@@ -51,6 +51,7 @@
     const found = {
       houseRules: rulesText ? P.houseRules(rulesText) : null,
       amenities: amenText ? P.amenities(amenText) : null,
+      luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : null, // R6-9: merkt sich die Suche über `known`
       cancellation: cancelText ? P.cancellation(cancelText) : null,
       hostInfo: hostText ? P.hostInfo(hostText) : null,
       touristTax: all.trim() ? P.touristTax(all) : null,
@@ -82,7 +83,7 @@
       checkin: sp.checkin, checkout: sp.checkout,
       hints: reviews ? reviewHints(reviews) : [],
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)
-      _readOk: { hints: !!reviews, scamSignals: !!descText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
+      _readOk: { hints: !!reviews, scamSignals: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
     };
   }
 
