@@ -129,11 +129,15 @@
   $('pointCentre').onclick = () => { if (map) checkPoint(map.getCenter()); };
   addEventListener('staymatch:map', e => {
     map = e.detail;
+    window.L.control.scale({ imperial: false }).addTo(map); // R6-327: Größe des Umkreises einordnen
     map.on('click', ev => { if (checking) checkPoint(ev.latlng); });
     map.on('moveend', () => { if ($('heatOn').checked) heatSoon(); });
   });
 
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
+  const style = document.createElement('style');
+  style.textContent = `#map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }`;
+  document.head.appendChild(style);
   const table = document.createElement('div'); table.id = 'compactTable'; table.hidden = true;
   $('results').before(table);
   const ex = document.createElement('div'); ex.id = 'exports'; ex.className = 'xbox'; ex.hidden = true;
@@ -227,5 +231,48 @@
     heatSoon();
     ex.hidden = false; compact(v);
   }
+  // R6-326: die im Browser gespeicherten Städte (app.js: sm_osm…) zeigen und einzeln löschen
+  const cities = document.createElement('details'); cities.id = 'cityStore';
+  const citiesTitle = t('Gespeicherte Städte');
+  cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul style="padding-left:0;list-style:none;overflow-wrap:anywhere"></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
+  $('wipeAll').closest('p').after(cities);
+  const cityList = cities.querySelector('ul'), cityMsg = cities.querySelector('p');
+  function savedCities() {
+    try {
+      return Object.keys(localStorage).filter(k => /^sm_osm\d*_/.test(k)).map(key => {
+        const v = localStorage.getItem(key); let c = {}; try { c = JSON.parse(v) || {}; } catch {}
+        return { key, at: c.t, size: v.length, name: c.n || t('Unbenannter Ort') };
+      }).sort((a, b) => a.name.localeCompare(b.name));
+    } catch { return []; }
+  }
+  function drawCities() {
+    const loc = window.StayMatchI18n.locale();
+    const mb = n => n < 1e5 ? `${Math.max(1, Math.round(n / 1e3))} KB` : `${(n / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 })} MB`;
+    const list = savedCities();
+    const none = t('Keine Stadt gespeichert. Hier stehen Städte, die live aus OpenStreetMap geladen wurden.');
+    cityList.innerHTML = list.map(c => {
+      const del = t('{name} löschen', { name: c.name }), date = c.at ? ', ' + new Date(c.at).toLocaleDateString(loc) : '';
+      return `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${esc(c.name)} (${mb(c.size)}${date})</span><button type="button" class="link" data-key="${esc(c.key)}" aria-label="${esc(del)}">✕</button></li>`;
+    }).join('') || `<li class="hint">${none}</li>`;
+  }
+  cities.addEventListener('toggle', () => { if (cities.open) { cityMsg.textContent = ''; drawCities(); } });
+  cityList.onclick = e => {
+    const b = e.target.closest('button[data-key]'); if (!b) return;
+    const at = [...cityList.querySelectorAll('button')].indexOf(b), c = savedCities().find(x => x.key === b.dataset.key);
+    try { localStorage.removeItem(b.dataset.key); sessionStorage.removeItem(b.dataset.key); } catch {}
+    drawCities();
+    if (c) cityMsg.textContent = t('{name} gelöscht.', { name: c.name });
+    const rest = cityList.querySelectorAll('button');
+    (rest[Math.min(at, rest.length - 1)] || cities.querySelector('summary')).focus();
+  };
+  addEventListener('staymatch:render', () => { if (cities.open) drawCities(); });
+
+  // R6-325: kommt das Netz nach „Du bist offline“ zurück, die Suche anbieten (nicht ungefragt Daten an OpenStreetMap senden)
+  addEventListener('online', () => {
+    const offline = t('Fehler: {msg}', { msg: t('Du bist offline. Internet prüfen und nochmal versuchen.') });
+    if ($('retry').hidden || $('status').textContent !== offline) return;
+    $('status').textContent = t('Du bist wieder online. Mit „Nochmal versuchen“ startest du die Suche.');
+  });
+
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();

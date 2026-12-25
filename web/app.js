@@ -627,8 +627,8 @@ function cacheGet(k, maxAge = CACHE_FRESH) {
     return c && Date.now() - c.t < maxAge && Array.isArray(c.rows) ? { t: c.t, rows: C.rowsToTags(c.fields, c.rows) } : null;
   } catch { return null; }
 }
-function cacheSet(k, rows) {
-  const v = JSON.stringify({ t: Date.now(), fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) });
+function cacheSet(k, rows, n) {
+  const v = JSON.stringify({ t: Date.now(), n, fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) });
   for (let i = 0; i < 4; i++) {
     try { localStorage.setItem(k, v); return; } catch {
       // älteste Stadt löschen (sm_trip bleibt), dann erneut versuchen
@@ -641,7 +641,6 @@ function cacheSet(k, rows) {
   try { sessionStorage.setItem(k, v); } catch {}
 }
 
-// alte Cache-Versionen entfernen
 // alte Versionen und abgelaufene Städte entfernen (sonst bleiben sie liegen, bis der Speicher voll ist)
 try { Object.keys(localStorage).filter(k => /^sm_osm[0-3]?_/.test(k) || (k.startsWith(CACHE) && !cacheGet(k, CACHE_KEEP))).forEach(k => localStorage.removeItem(k)); } catch {}
 
@@ -756,7 +755,7 @@ async function run(pick, auto) {
           rows = oldHit.rows; at = oldHit.t;
         }
         finally { release(); }
-        if (!oldHit) { cacheSet(cacheKey, rows); at = Date.now(); }
+        if (!oldHit) { cacheSet(cacheKey, rows, geo.name); at = Date.now(); }
         else staleNote = t('Die Server sind gerade nicht erreichbar. Wir zeigen gespeicherte Daten vom {date}.', { date: new Date(at).toLocaleDateString(LOC) });
       }
     }
