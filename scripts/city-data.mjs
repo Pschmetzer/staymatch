@@ -56,7 +56,7 @@ export function normalizeRows(fields, rows, bbox) {
     if (r[I.name] && r[I.name].length > NAME_WARN) stats.longNames.push(r[I.name]);
     out.push(r);
   }
-  // Reihenfolge bleibt wie von Overpass geliefert: splitRows und dedupePois behalten bei Dubletten die erste Zeile,
+  // Reihenfolge bleibt wie von Overpass geliefert: splitRows behält bei doppelten Vierteln die erste Zeile,
   // Sortieren würde Viertel-Orte und Zählungen verschieben (gemessen: bis zu 21 abweichende Top-Einträge je Stadt).
   stats.out = out.length;
   return { rows: out, stats };
