@@ -68,7 +68,7 @@ test('Domain: staymatch.pro ist App-Adresse und erste Brücken-Herkunft, tau ble
 
 test('Chill: Platz 1 ist in keiner vorab geladenen Stadt das lauteste Viertel', () => {
   const dir = path.join(__dirname, '..', 'web', 'data');
-  assert.equal(C.PRESETS.chill.w.party, -1);
+  assert.equal(C.PRESETS.chill.w.party, -0.8); // R6-281: Bars stören weniger als vorher, Clubs zählen eigens
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
     const { geo, rows } = SM.fromFile(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
     const { areas, pois } = SM.buildData(rows);

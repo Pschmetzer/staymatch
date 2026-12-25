@@ -8,7 +8,7 @@ test('cleanWeights: begrenzt, rundet, ergänzt fehlende Kategorien, verwirft Mü
   assert.equal(SM.cleanWeights(null), null);
   assert.equal(SM.cleanWeights('x'), null);
   const w = SM.cleanWeights({ party: 5, chill: -9, sights: 'abc', food: 0.34, evil: 1 });
-  assert.deepEqual(w, { party: 1, chill: -1, sights: 0, food: 0.3, transit: 0, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0 });
+  assert.deepEqual(w, { party: 1, chill: -1, sights: 0, food: 0.3, transit: 0, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, clubs: 1 }); // clubs fehlt: wie party (R6-281)
   assert.ok(!('evil' in w));
 });
 
@@ -65,7 +65,7 @@ test('Veto: greift ab Schwelle, nennt Person und Kategorie', () => {
   const v = SM.vetoes({ party: SM.VETO_LIMIT }, ppl);
   assert.equal(v.length, 1);
   assert.equal(v[0].name, 'Sara');
-  assert.equal(v[0].label, 'Party');
+  assert.equal(v[0].label, 'Barszene');
   assert.deepEqual(SM.vetoes({}, ppl), []);
 });
 
@@ -78,7 +78,7 @@ test('compareAreas: Gewinner je Kategorie, je Person und gesamt', () => {
   const A = { counts: { party: 10, chill: 3, sights: 5, food: 8, transit: 1 }, group: { total: 70, scores: [80, 60] } };
   const B = { counts: { party: 4, chill: 3, sights: 9, food: 8, transit: 2 }, group: { total: 55, scores: [50, 60] } };
   const c = SM.compareAreas(A, B, [{ name: 'L', type: 'party' }, { name: 'M', type: 'party' }]);
-  assert.deepEqual(c.cats.map(x => x.win), [1, 0, 2, 0, 2], 'R7: Einkaufen, Sport, Kinder sind dem Party-Typ egal und fehlen');
+  assert.deepEqual(c.cats.map(x => x.win), [1, 0, 2, 0, 2, 0], 'R7: Einkaufen, Sport, Kinder sind dem Party-Typ egal und fehlen');
   const neg = SM.compareAreas(A, B, [{ name: 'L', type: 'chill' }]); // Chill-Typ: mehr Party ist kein Sieg (R5-35)
   assert.equal(neg.cats[0].win, 2);
   assert.deepEqual(c.persons.map(x => x.win), [1, 0]);

@@ -80,7 +80,7 @@ test('app.js auf EN: Gruppe, Typen, Regler, Rückgängig, Vergleich, Kartenleist
   $('people').querySelectorAll('.tunebtn')[0].click();
   const tune = $('people').textContent;
   assert.match(tune, /What matters to You\? Right = important, left = annoying\./);
-  assert.match(tune, /Nightlife/);
+  assert.match(tune, /Bar scene/);
   assert.doesNotMatch(tune, /\{\w+\}/);
   // Entfernen (aria-Label englisch) + Rückgängig
   assert.match($('people').querySelector('.person button[title="Remove"]').getAttribute('aria-label'), /^Remove /);

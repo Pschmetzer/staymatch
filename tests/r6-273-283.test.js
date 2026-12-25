@@ -38,3 +38,14 @@ test('R6-279: Fehlerzeilen mit role=alert', () => {
 test('R6-280: jede Vergleichen-Checkbox nennt ihr Viertel', () => {
   assert.match(read('scoring.js'), /data-k="\$\{k\}" aria-label="\$\{t\('\{name\} vergleichen', \{ name \}\)\}"/);
 });
+
+test('R6-281: Clubs sind eine eigene Kategorie; alte Regler gelten weiter', () => {
+  assert.deepEqual(SM.categoriesOf({ amenity: 'nightclub' }), ['clubs']);
+  assert.deepEqual(SM.categoriesOf({ amenity: 'bar' }), ['party']);
+  assert.equal(SM.cleanWeights({ party: -0.5 }).clubs, -0.5, 'vorher gespeichert: Clubs zählten als Party');
+  assert.equal(SM.cleanWeights({ party: -0.5, clubs: -1 }).clubs, -1);
+  // Teilen-Link von vor R6-281: zehn Regler in fester Reihenfolge
+  const old = Buffer.from(JSON.stringify({ c: 'Wien', p: [['A', 'chill', [-5, 10, 0, 0, 0, 0, 0, 0, 0, 0]]] })).toString('base64url');
+  const w = SM.shareDecode(old).people[0].custom;
+  assert.deepEqual([w.party, w.chill, w.clubs], [-0.5, 1, -0.5]);
+});

@@ -216,7 +216,7 @@ test('Regler: „Eigene Werte“ erscheint sofort, Widerspruch Nie + wichtig wir
   const r = $('people').querySelector('input[type=range]'); r.value = '3'; r.dispatchEvent(new w.Event('input'));
   assert.equal(cust.hidden, false);
   const v = $('people').querySelector('input[data-veto="party"]'); v.checked = true; v.dispatchEvent(new w.Event('change'));
-  assert.match($('people').querySelector('[data-warn]').textContent, /Party ist wichtig und zugleich „Nie“/);
+  assert.match($('people').querySelector('[data-warn]').textContent, /Barszene ist wichtig und zugleich „Nie“/);
 });
 
 test('Ergebnisse: Wert und Balken für Screenreader als Text, Vergleich ohne aria-live, Pflichtlinks im Fuß', dom, async () => {

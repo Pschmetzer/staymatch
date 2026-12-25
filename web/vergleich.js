@@ -93,8 +93,8 @@
 
   // ---- Texte (DE/EN) ----
   const EN_CITY = { lissabon: 'Lisbon', prag: 'Prague', rom: 'Rome', wien: 'Vienna', warschau: 'Warsaw', brussel: 'Brussels', antwerpen: 'Antwerp', zurich: 'Zurich', malaga: 'Málaga' };
-  const EN_CAT = { party: 'nightlife', chill: 'parks, cafés', sights: 'sightseeing', food: 'restaurants', transit: 'public transport', shop: 'shopping', sport: 'sports', kids: 'things for kids', arts: 'theatre and cinema', photo: 'photo spots' };
-  const DE_CAT = { party: 'Party', chill: 'Parks, Cafés', sights: 'Sehenswürdigkeiten', food: 'Essen', transit: 'ÖPNV', shop: 'Einkaufen', sport: 'Sport', kids: 'Kinder', arts: 'Kultur', photo: 'Fotospots' };
+  const EN_CAT = { clubs: 'clubs', party: 'bars', chill: 'parks, cafés', sights: 'sightseeing', food: 'restaurants', transit: 'public transport', shop: 'shopping', sport: 'sports', kids: 'things for kids', arts: 'theatre and cinema', photo: 'photo spots' };
+  const DE_CAT = { clubs: 'Clubszene', party: 'Barszene', chill: 'Parks, Cafés', sights: 'Sehenswürdigkeiten', food: 'Essen', transit: 'ÖPNV', shop: 'Einkaufen', sport: 'Sport', kids: 'Kinder', arts: 'Kultur', photo: 'Fotospots' };
   const EN_TYPE = { party: 'Party', chill: 'Relaxed', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', quiet: 'Quiet', custom: 'Custom (from the app)' };
   const TX = {
     de: {

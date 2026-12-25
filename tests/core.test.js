@@ -49,7 +49,7 @@ test('Erklärung: was fehlt oder stört', () => {
   const missing = SM.weakness(norm, counts, SM.PRESETS.nature.w);
   assert.equal(missing.kind, 'missing'); assert.match(missing.label, /Chillen/);
   const toomuch = SM.weakness({ ...norm, chill: 1 }, counts, { party: -1, chill: 0.2 });
-  assert.equal(toomuch.kind, 'toomuch'); assert.match(toomuch.label, /Party/);
+  assert.equal(toomuch.kind, 'toomuch'); assert.match(toomuch.label, /Barszene/);
 });
 
 test('Neue Typen existieren und haben alle Kategorien', () => {
@@ -64,7 +64,7 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
   const b = '41.3170,2.0770,41.4580,2.2280';
   const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,wikidata;true;"|")][timeout:90];(
     nwr["place"~"^(suburb|neighbourhood|quarter)$"](${b});
-    nwr["amenity"~"^(bar|pub|nightclub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue)$"](${b});
+    nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|nightclub)$"](${b});
     nwr["leisure"~"^(park|garden|spa|fitness_centre|sports_centre|playground)$"](${b});
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork)$"](${b});
     nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
