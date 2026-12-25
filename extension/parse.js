@@ -456,7 +456,8 @@
   const NIGHT_AFTER = /^\s*(?:\/\s*|pro\s+|per\s+|par\s+|por\s+|a\s+|za\s+|na\s+)?(?:nacht|night|nuit|noche|noite|notte|noc|natt|nat|yö|gece)(?![\p{L}])/iu;
   const TOTAL_WORDS = /(?:insgesamt|gesamt\w*|total|totaal|totalt|totale|łącznie|razem|celkem|i alt)/.source;
   const TOTAL_AFTER = new RegExp(`^\\s*${TOTAL_WORDS}(?![\\p{L}])`, 'iu');
-  const TOTAL_BEFORE = new RegExp(`${TOTAL_WORDS}[^\\d\\n]{0,24}$`, 'i');
+  // R5-176: in der Aufstellung steht die Beschriftung oft in einer eigenen Zeile („Gesamtbetrag“ / „702 €“), dann muss sie die Zeile allein füllen
+  const TOTAL_BEFORE = new RegExp(`(?:${TOTAL_WORDS}[^\\d\\n]{0,24}|(?:^|\\n)[ \\t]*${TOTAL_WORDS}[^\\d\\n]{0,24}\\n\\s*)$`, 'i');
   function bookPrice(text) {
     const t = String(text || '');
     const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: m[2] || m[3], i: m.index, e: m.index + m[0].length }));

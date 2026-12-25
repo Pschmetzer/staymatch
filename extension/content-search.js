@@ -282,6 +282,13 @@
   const thumb = l => settings.blind ? null : h('span', { class: 'thumb', 'aria-hidden': 'true' },
     h('span', { class: 'fallback' }, typeEmoji(l.kind)), l.image ? image(l.image, 240, { alt: '', loading: 'lazy', decoding: 'async' }) : null);
 
+  // R5-176: Endpreis von der Unterkunftsseite, wenn er für diese Reisedaten gelesen wurde; sonst sagen, wo er steht
+  function endPriceLine(l) {
+    const sp = P.searchParams(location.href), e = lastView.items?.find(i => i.id === l.id)?.endPrice;
+    if (e?.total && e.checkin === sp.checkin && e.checkout === sp.checkout) return h('div', { class: 'muted' }, t('search.endPrice', { p: R.money(e.total, e.currency) }));
+    return l.isTotal ? null : h('div', { class: 'muted' }, t('search.endPrice.check'));
+  }
+
   function renderSearch() {
     const { ctx, trip, count, pages, quality: q } = lastView;
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
@@ -439,6 +446,7 @@
         h('div', { class: 'muted' }, [l.kind, l.locality].filter(Boolean).join(' · '), l.wishlisted === true ? t('search.wishlisted') : ''),
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         l.totalPrice != null ? h('div', { class: 'price' }, h('b', {}, M(l.totalPrice, l)), ' ' + (l.isTotal ? t('search.unit.total') : t('search.unit.night')), l.rank.ppn?.person ? ` · ${t('search.perPerson', { p: M(l.rank.ppn.person, l) })}` : '', l.discounted ? t('search.discount') : '') : null,
+        endPriceLine(l),
         h('ul', {}, l.rank.why.map(w => h('li', {}, w)), l.rank.warn.map(w => h('li', { class: 'warn' }, '⚠️ ' + w)), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
           i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),
         priceFixUi(l),

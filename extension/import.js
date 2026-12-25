@@ -125,7 +125,7 @@
 
   // Teilen-Export: alles Persönliche raus (Notiz, Gastgeber-Kennung, Preisverlauf mit Reisedaten, Buchung,
   // Reisedaten, Besuchsspuren, fremde Bewertungstexte).
-  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'wasPrice', 'tags'];
+  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'endPrice', 'wasPrice', 'tags'];
   function sanitizeListings(ls) {
     return Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v || {}).filter(([f]) => !PRIVATE_FIELDS.includes(f)))]));
   }
@@ -138,6 +138,9 @@
   // Lokales Datum (nicht UTC): Tagesgrenze um Mitternacht des Nutzers
   const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+  // „2026-05-01“ → „01.05.2026“ in der Sprache der Oberfläche; Unlesbares bleibt, wie es ist
+  const dayLabel = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? (root.StayMatchI18n?.date(iso + 'T12:00:00', { day: '2-digit', month: '2-digit', year: 'numeric' }) ?? iso) : String(iso || '');
+
   // Welche Schlüssel gehören zu welcher Löschart? (persönliche Spuren vollständig)
   const WIPE = {
     verlauf: x => x.startsWith('l:') || ['listings', 'friendLikes', 'stats', 'tasteIgnore', 'priceLog', 'visits', 'remindDone', 'pageStatus', 'pageQuality', 'parserHealth'].includes(x),
@@ -145,5 +148,5 @@
     reise: x => x === 'trip',
   };
 
-  root.StayMatchImport = { MAX_FILE_BYTES, MAX_ENTRIES, sanitizeDeep, readFileText, isQuotaError, get QUOTA_MSG() { return quotaMsg(); }, safeSet, cleanTags, SCHEMA, FORMAT, EXPORT_VERSION, migrateListing, migrateSettings, parseImport, mergeListing, applyImport, applyExtras, sanitizeListings, sanitizeTrip, localDay, WIPE, PRIVATE_FIELDS };
+  root.StayMatchImport = { MAX_FILE_BYTES, MAX_ENTRIES, sanitizeDeep, readFileText, isQuotaError, get QUOTA_MSG() { return quotaMsg(); }, safeSet, cleanTags, SCHEMA, FORMAT, EXPORT_VERSION, migrateListing, migrateSettings, parseImport, mergeListing, applyImport, applyExtras, sanitizeListings, sanitizeTrip, localDay, dayLabel, WIPE, PRIVATE_FIELDS };
 })(typeof window !== 'undefined' ? window : globalThis);

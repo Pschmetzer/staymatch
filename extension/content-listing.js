@@ -81,6 +81,8 @@
       city: ld.address?.addressLocality || null,
       pricePerNight: bp.night != null ? bp.night : bp.total != null && sp.nights ? Math.round(bp.total / sp.nights) : null,
       currency: bp.currency, stayTotal: bp.total ?? null,
+      // R5-176: Endpreis inklusive Gebühren, nur zusammen mit den Daten, für die er gilt
+      endPrice: bp.total != null && sp.checkin && sp.checkout ? { total: bp.total, currency: bp.currency, checkin: sp.checkin, checkout: sp.checkout } : null,
       checkin: sp.checkin, checkout: sp.checkout,
       hints: reviews ? reviewHints(reviews) : [],
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)

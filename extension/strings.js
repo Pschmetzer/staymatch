@@ -2032,4 +2032,15 @@
     'room.fact.tax': 'Tourist tax payable on site',
     //@@en@@
   });
+  // R5-176 bis R5-178
+  I.add('de', {
+    'search.endPrice': 'Endpreis laut Detailseite: {p}',
+    'search.endPrice.check': 'Endpreis auf Detailseite prüfen',
+    'popup.endPrice': 'Endpreis laut Detailseite: {p} ({from} bis {to})',
+  });
+  I.add('en', {
+    'search.endPrice': 'Final price on the listing page: {p}',
+    'search.endPrice.check': 'Check the final price on the listing page',
+    'popup.endPrice': 'Final price on the listing page: {p} ({from} to {to})',
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
