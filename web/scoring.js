@@ -339,12 +339,15 @@
     if (!ranked.length) return out;
     let b0 = 0; ranked.forEach((a, i) => { if (a.group.total > ranked[b0].group.total) b0 = i; });
     out[b0].push(people.length === 1 ? t('Beste Wahl für dich') : t('Bester Kompromiss'));
-    const types = [...new Set(people.map(p => p.type))];
-    if (types.length > 1) for (const ty of types) {
-      const idx = people.map((p, i) => p.type === ty ? i : -1).filter(i => i >= 0);
+    // Nur wer den Typ wirklich noch hat: eigene Regler und Mischtypen zählen zu keinem, „Ruhig“ (eigene Regler im Kern) als solcher (R6-205)
+    const typeOf = p => isQuiet(p) ? 'quiet' : p.custom || (p.type2 && p.type2 !== p.type) ? null : p.type;
+    const types = [...new Set(people.map(typeOf))].filter(Boolean);
+    for (const ty of types) {
+      const idx = people.map((p, i) => typeOf(p) === ty ? i : -1).filter(i => i >= 0);
+      if (idx.length === people.length) continue; // alle gleich: dasselbe wie „Bester Kompromiss“
       let bi = 0, bv = -1;
       ranked.forEach((a, i) => { const v = idx.reduce((x, j) => x + a.group.scores[j], 0) / idx.length; if (v > bv) { bv = v; bi = i; } });
-      if (bi !== b0 && out[bi].length < 2) out[bi].push(t('Beste Wahl für {type}', { type: t((PRESETS[ty] || {}).label || ty) }));
+      if (bi !== b0 && out[bi].length < 2) out[bi].push(t('Beste Wahl für {type}', { type: ty === 'quiet' ? t('🤫 Ruhig') : t((PRESETS[ty] || {}).label || ty) }));
     }
     let ti = -1, tv = Infinity;
     ranked.forEach((a, i) => { const d = a.nearest && a.nearest.transit; if (d != null && d < tv) { tv = d; ti = i; } });
@@ -653,7 +656,7 @@
     const tie = sv != null && next && sv - sortValue(next, o.sortMode) <= 1 ? mu(t('≈ Fast gleichauf mit Platz {n} ({name}). Der Unterschied ist kleiner als die Genauigkeit der Daten.', { n: i + 2, name: escapeHtml(next.name) })) : '';
     const mini = usedCats.map(kk => `<div><span>${LABELS[kk][1]}<span class="sr">: ${t('{n} %', { n: Math.round(a.norm[kk] * 100) })}</span></span><span class="bar" aria-hidden="true"><i style="width:${Math.round(a.norm[kk] * 100)}%"></i></span></div>`).join('');
     // Ruhe-Balken (Schätzung aus Bars/Clubs und Zentrumsnähe): nur für Chill-Typen, „Ruhig“ und bei Sortierung nach Ruhe
-    const calm = o.sortMode === 'quiet' || ppl.some(p => p.type === 'chill' || p.type2 === 'chill' || isQuiet(p)) ? quietScore(a) : null;
+    const calm = o.sortMode === 'quiet' || ppl.some(p => isQuiet(p) || (!p.custom && (p.type === 'chill' || p.type2 === 'chill'))) ? quietScore(a) : null;
     const calmT = t('Ruhe (geschätzt)'), arrT = t('Ankunft mit Gepäck'), pct = n => t('{n} %', { n });
     const calmRow = calm == null ? '' : `<div><span>${ico('🤫')} ${calmT}<span class="sr">: ${pct(calm)}</span></span><span class="bar" aria-hidden="true"><i style="width:${calm}%"></i></span></div>`;
     const ad = a.anchorDist, arrRow = ad == null ? '' : `<div><span>${ico('🧳')} ${arrT}<span class="sr">: ${pct(arrivalScore(ad))}</span></span><span class="bar" aria-hidden="true"><i style="width:${arrivalScore(ad)}%"></i></span></div>`;

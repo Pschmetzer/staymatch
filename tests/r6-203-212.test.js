@@ -25,3 +25,14 @@ test('R6-204: „ohne Tom“ sieht auch Viertel, die nur Toms Veto ausschließt'
   const out = SM.whatIfWithout([quiet, bars], ppl, 0.6, quiet);
   assert.deepEqual(out.map(x => [x.name, x.area]), [['Tom', 'Bars']]);
 });
+
+test('R6-205: „Beste Wahl für {Typ}“ nur für Personen, die den Typ noch haben', () => {
+  const area = (name, total, scores) => ({ name, group: { total, scores }, nearest: {}, norm: norm({}) });
+  const ranked = [area('A', 90, [50, 50]), area('B', 40, [90, 10])];
+  const texts = ppl => SM.awards(ranked, ppl)[1].join(' ');
+  assert.match(texts([who('a', 'party'), who('b', 'chill')]), /Party/);
+  assert.match(texts([who('a', 'party'), who('b', 'chill', { custom: { food: 1 } })]), /Party/);
+  assert.doesNotMatch(texts([who('a', 'party', { custom: { food: 1 } }), who('b', 'chill')]), /Party/);
+  assert.doesNotMatch(texts([who('a', 'party', { type2: 'sights' }), who('b', 'chill')]), /Party/);
+  assert.match(texts([who('a', SM.typePerson('quiet').type, SM.typePerson('quiet')), who('b', 'party')]), /Ruhig/);
+});
