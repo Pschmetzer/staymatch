@@ -28,7 +28,7 @@ function h(tag, attrs = {}, ...kids) {
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const parseUrl = u => { try { return new URL(String(u || '')); } catch { return null; } };
 // Nur echte Airbnb-Unterkunftsseiten (Host exakt aus der Domainliste, nicht per Regex)
-const isRoomUrl = u => { const x = parseUrl(u); const d = StayMatchCore.AIRBNB_DOMAINS; return !!x && x.protocol === 'https:' && d.some(h => x.hostname === h || x.hostname === 'www.' + h) && x.pathname.startsWith('/rooms/'); };
+const isRoomUrl = u => { const x = parseUrl(u); const d = StayMatchCore.AIRBNB_DOMAINS; return !!x && x.protocol === 'https:' && d.some(h => x.hostname === h || x.hostname === 'www.' + h) && /^\/(?:rooms|luxury\/listing)\//.test(x.pathname); };
 const safeUrl = u => isRoomUrl(u) ? u : '#';
 // Bilder nur vom Airbnb-CDN (verhindert Tracking-Pixel über importierte Dateien)
 const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'https:' && (x.hostname === 'muscache.com' || x.hostname.endsWith('.muscache.com')); };
@@ -190,6 +190,7 @@ const startText = () => t('popup.start');
 function pageStatusText(st, now = Date.now()) {
   if (!st || !Number.isFinite(st.at) || now - st.at > 30 * 60e3) return '';
   const kind = t(st.kind === 'room' ? 'popup.kind.room' : st.kind === 'wishlist' ? 'popup.kind.wishlist' : 'popup.kind.search');
+  if (st.empty) return t('popup.status.empty', { kind });
   return st.ok ? (st.kind === 'room' ? t('popup.status.ok', { kind }) : t('popup.status.okN', { kind, found: st.found })) : t('popup.status.fail', { kind });
 }
 // R5-174: Ampel je Feld für die zuletzt gelesene Seite und Zähler über Tage. Wort plus Zeichen, nicht nur Farbe.
