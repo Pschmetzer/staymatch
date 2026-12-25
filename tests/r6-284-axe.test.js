@@ -14,7 +14,7 @@ const dom = { skip: (!hasDom || !axeSource) && 'jsdom oder axe-core fehlt (npm c
 const wins = [];
 test.after(() => wins.forEach(w => w.close()));
 
-const row = (lat, lon, tags) => C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : tags[f] || '').join('|');
+const row = (lat, lon, tags) => C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : tags[f] || '').join('\t');
 function cityCsv() {
   const r = [];
   for (const [name, lat, lon] of [['Nordviertel', 50.01, 10], ['Südviertel', 49.99, 10], ['Ostviertel', 50, 10.015]]) {
@@ -25,7 +25,7 @@ function cityCsv() {
         row(lat - d, lon, { leisure: 'park', name: `${name} Park ${i}` }), row(lat, lon - d, { tourism: 'museum', name: `${name} Museum ${i}` }));
     }
   }
-  return '@lat|@lon|' + C.FIELDS.slice(2).join('|') + '\n' + r.join('\n') + '\n';
+  return '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t') + '\n' + r.join('\n') + '\n';
 }
 const HIT = [{ lat: '50', lon: '10', boundingbox: ['49.95', '50.05', '9.95', '10.05'], display_name: 'Testhausen, Land', importance: 0.6 }];
 const fakeNet = async u => {

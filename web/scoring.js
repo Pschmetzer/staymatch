@@ -69,8 +69,10 @@
   }
   // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chillen UND Sightseeing)
   function categoriesOf(tags) {
+    // public_transport=station tragen auch Fähranleger und Busbahnhöfe: als Bahn nur, wenn die Zeile auch railway nennt
+    const counts = ([k, v]) => tags[k] === v && (k !== 'public_transport' || !!tags.railway);
     const use = isPrivateGarden(tags) ? { ...tags, leisure: '' } : tags;
-    return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(([k, v]) => use[k] === v)).map(([key]) => key);
+    return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(([k, v]) => counts([k, v]) && use[k] === v)).map(([key]) => key);
   }
 
   // Doppelte Orte entfernen: derselbe Ort als Punkt und als Gebäude, oder viele Eingänge eines Bahnhofs
@@ -260,6 +262,9 @@
     return Math.max(0, Math.min(100, Math.round((sp / t) * (1 - pen) * 100)));
   }
 
+  const hasWishes = p => Object.values(p.w || weightsOf(p)).some(Boolean);
+  // Index der unzufriedensten Person unter denen mit Wünschen (sonst der ersten)
+  const weakest = (ppl, scores) => scores.reduce((m, x, i) => hasWishes(ppl[i] || {}) && (m < 0 || x < scores[m]) ? i : m, -1);
   // Fairness: 60 % schwächste Person (Maximin) + 40 % Durchschnitt.
   // Ab BIG_GROUP Personen zählt statt der einen schwächsten das Mittel der zwei schwächsten, sonst entscheidet ein einzelner Ausreißer (R6-203).
   const BIG_GROUP = 10;
@@ -270,11 +275,14 @@
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
     const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); return norm.anchor != null ? Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor) : s; });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
-    const min = Math.min(...scores);
+    // Wer nichts gewählt hat (alle Regler 0), sagt nichts über das Viertel aus: zählt nicht in Minimum und Schnitt
+    const voting = scores.map((_, i) => i).filter(i => hasWishes(people[i]));
+    const counted = voting.length ? voting : scores.map((_, i) => i);
+    const min = Math.min(...counted.map(i => scores[i]));
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
-    const n = people.reduce((x, p) => x + (p.times || 1), 0);
-    const avg = scores.reduce((x, s, i) => x + s * (people[i].times || 1), 0) / n;
-    return { total: Math.round(f * lowScore(scores) + (1 - f) * avg), scores, min, avg: Math.round(avg) };
+    const n = counted.reduce((x, i) => x + (people[i].times || 1), 0);
+    const avg = counted.reduce((x, i) => x + scores[i] * (people[i].times || 1), 0) / n;
+    return { total: Math.round(f * lowScore(counted.map(i => scores[i])) + (1 - f) * avg), scores, min, avg: Math.round(avg) };
   }
 
   // Wort zur Zahl
@@ -290,11 +298,12 @@
       const w = min < 60 ? weakness(a.norm, a.counts, people[0].w || weightsOf(people[0])) : null;
       return !w ? t('Solide für dich.') : w.kind === 'missing' ? t('Dir fehlt hier etwas {label}.', { label: w.label }) : t('Hier gibt es dir zu viel {label}.', { label: w.label });
     }
-    if (scores.every(x => x >= 70)) return t('Passt für alle gut.');
-    const lowIdx = scores.indexOf(min), low = people[lowIdx];
+    const counts = scores.filter((_, i) => hasWishes(people[i])); // ohne Wünsche keine Aussage über diese Person
+    if (counts.every(x => x >= 70)) return t('Passt für alle gut.');
+    const low = people[weakest(people, scores)];
     const weak = low && min < 60 ? weakness(a.norm, a.counts, low.w || weightsOf(low)) : null;
     if (!weak) return t('Solide für die ganze Gruppe.');
-    const who = people.filter((_, i) => scores[i] < 60).length;
+    const who = counts.filter(x => x < 60).length;
     const lead = who > 1 ? t('Für {n} Personen knapp', { n: who }) : people.length > 2 ? t('Gut für die meisten') : t('Nicht für beide ideal'), o = { lead, name: low.name, min, label: weak.label };
     return weak.kind === 'missing' ? t('{lead}: {name} ({min}) vermisst {label}.', o) : t('{lead}: {name} ({min}) stört sich an viel {label}.', o);
   }
@@ -462,7 +471,7 @@
     q.set('ne_lat', (lat + dLat).toFixed(5)); q.set('ne_lng', (lon + dLon).toFixed(5));
     q.set('sw_lat', (lat - dLat).toFixed(5)); q.set('sw_lng', (lon - dLon).toFixed(5));
     q.set('search_by_map', 'true');
-    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent(`${name}, ${city}`)}/homes?${q}`;
+    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent([name, city].filter(Boolean).join(', '))}/homes?${q}`;
   }
 
   // Beste Viertel, aber keine zwei Nachbarn im Umkreis von minDist (sonst 5× dieselbe Gegend)
@@ -511,10 +520,38 @@
     const ok = Number.isFinite(+c.lat) && Number.isFinite(+c.lon) && +c.lat >= s && +c.lat <= n && +c.lon >= w && +c.lon <= e;
     return { geo: { name: d.city, bbox: d.bbox, lat: ok ? +c.lat : (s + n) / 2, lon: ok ? +c.lon : (w + e) / 2 }, rows, at: d.t, meta: { src: d.source, lic: d.license, attr: d.attribution, n: rows.length } };
   }
+  // Kleinstädte ohne Viertel in OpenStreetMap (R6-201): Rasterzellen um die Orte als Ersatz, benannt nach dem bekanntesten Ort.
+  // Straßennamen liefert die Abfrage nicht. Dichteste Zellen zuerst, Mittelpunkte mindestens PSEUDO_GAP auseinander.
+  // PSEUDO_MIN wie in eligibleAreas (10 Orte), sonst bliebe die Ergebnisliste leer.
+  const PSEUDO_CELL = 600, PSEUDO_MIN = 10, PSEUDO_GAP = 450, PSEUDO_MAX = 40;
+  function pseudoAreas(pois) {
+    if (!pois.length) return [];
+    const dy = PSEUDO_CELL / 111320, dx = dy / Math.cos(pois[0].lat * Math.PI / 180), cells = new Map();
+    for (const p of pois) {
+      const k = `${Math.floor(p.lat / dy)},${Math.floor(p.lon / dx)}`;
+      (cells.get(k) || cells.set(k, []).get(k)).push(p);
+    }
+    const mean = (c, f) => c.reduce((x, p) => x + p[f], 0) / c.length;
+    const rank = p => (p.tags && p.tags.wikidata ? 0 : 10) + ({ sights: 0, transit: 1, chill: 2 }[p.cat] ?? 3);
+    const out = [], used = new Set();
+    for (const c of [...cells.values()].filter(c => c.length >= PSEUDO_MIN).sort((a, b) => b.length - a.length)) {
+      const at = { lat: mean(c, 'lat'), lon: mean(c, 'lon') };
+      if (out.some(o => distM(o, at) < PSEUDO_GAP)) continue;
+      const known = c.filter(p => p.name && !used.has(p.name)).sort((a, b) => rank(a) - rank(b) || distM(at, a) - distM(at, b))[0];
+      if (!known) continue;
+      used.add(known.name);
+      out.push({ name: t('Rund um {name}', { name: known.name }), lat: at.lat, lon: at.lon, pseudo: true });
+      if (out.length >= PSEUDO_MAX) break;
+    }
+    return out;
+  }
   // Zeilen → Viertel (nur PLACE_TYPES mit Namen, Plätze zählen als Orte) und Orte je Kategorie (ohne Doppelte); Logik im Kern
   function buildData(rows) {
     const { areas, raw, extras } = C.splitRows(rows, categoriesOf);
-    return { areas, pois: dedupePois(raw), extras };
+    const pois = dedupePois(raw);
+    if (areas.length >= 2) return { areas, pois, extras };
+    const pseudo = pseudoAreas(pois);
+    return { areas: pseudo.length >= 2 ? pseudo : areas, pois, extras };
   }
   // Budget aufteilen: gesamt, pro Nacht, pro Person (v in Euro, m = total | pp | night)
   function budgetSplit(v, m, n, g) {
@@ -673,7 +710,7 @@
   function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas }) {
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
       areas: areas.map(a => {
-        const j = a.group.scores.indexOf(a.group.min);
+        const j = weakest(ppl, a.group.scores);
         return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };
       }) };
   }
@@ -819,7 +856,7 @@
   // Diese Viertel passen nicht: die schwächsten mit Grund (für wen, was fehlt oder stört)
   function worstAreas(areas, ppl, n = 3) {
     return [...areas].sort((a, b) => a.group.total - b.group.total).slice(0, n).map(a => {
-      const i = a.group.scores.indexOf(Math.min(...a.group.scores)), p = ppl[i] || ppl[0];
+      const i = weakest(ppl, a.group.scores), p = ppl[i] || ppl[0];
       const w = p ? weakness(a.norm, a.counts, wOf(p)) : null;
       const o = { label: w && w.label, who: ppl.length === 1 ? t('dich') : p.name };
       return { name: a.name, total: a.group.total, reason: !w ? t('kaum etwas, was ihr sucht') : w.kind === 'missing' ? t('wenig {label} für {who}', o) : t('zu viel {label} für {who}', o) };
@@ -879,7 +916,7 @@
     const tr = a.nearest && a.nearest.transit;
     s.push(tr == null ? t('Keine Bahn in der Nähe.') : tr <= 400 ? t('Bahn ganz nah.') : tr <= 900 ? t('Bahn zu Fuß gut erreichbar.') : t('Bahn etwas weiter weg.'));
     if (a.centerDist != null) s.push(a.centerDist <= 2000 ? t('Nah am Zentrum.') : a.centerDist <= 5000 ? t('Etwas außerhalb.') : t('Weit vom Zentrum.'));
-    if (ppl.length > 1 && Math.min(...a.group.scores) < 50) s.push(t('Nicht für alle gut.'));
+    if (ppl.length > 1 && a.group.scores[weakest(ppl, a.group.scores)] < 50) s.push(t('Nicht für alle gut.'));
     return s.join(' ');
   }
 
@@ -1088,7 +1125,7 @@
     if (ppl.length < 2 || !best) return { mem, hint: null };
     const all = mem && typeof mem === 'object' && !Array.isArray(mem) ? { ...mem } : {}, sig = groupSig(ppl);
     const e = all[sig] && typeof all[sig] === 'object' ? { ...all[sig] } : {};
-    const i = best.group.scores.indexOf(Math.min(...best.group.scores));
+    const i = Math.max(0, weakest(ppl, best.group.scores));
     const now = { q: String(q).slice(0, 80), name: ppl[i].name, s: best.group.scores[i], a: best.name };
     if (e.last && e.last.q !== now.q) e.prev = e.last;
     e.last = now; all[sig] = e;

@@ -11,7 +11,7 @@
     chill: { label: 'Chillen', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
     sights: { label: 'Sightseeing', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
     food: { label: 'Essen', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
-    transit: { label: 'ÖPNV', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
+    transit: { label: 'ÖPNV', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['railway', 'halt'], ['railway', 'funicular'], ['public_transport', 'station']] },
     shop: { label: 'Einkaufen', tags: [['shop', 'mall'], ['shop', 'department_store'], ['amenity', 'marketplace']] },
     sport: { label: 'Sport', tags: [['leisure', 'fitness_centre'], ['leisure', 'sports_centre']] },
     kids: { label: 'Kinder', tags: [['leisure', 'playground'], ['tourism', 'zoo'], ['tourism', 'theme_park']] },
@@ -136,7 +136,7 @@
       lines.push(overpassFilter(type, key, values));
     }
     const cols = FIELDS.slice(2).map(f => (f.includes(':') ? `"${f}"` : f)).join(','); // Spalten mit „:“ brauchen Anführungszeichen
-    return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
+    return `[out:csv(::lat,::lon,${cols};true;"\t")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
   }
 
   // Nominatim-Suche. lang: optional als accept-language-Parameter (Browser schickt stattdessen den Header).
@@ -148,13 +148,13 @@
   // Overpass setzt CSV-Werte mit Komma oder Anführungszeichen in "…" und verdoppelt innere ": "Café ""X""" → Café "X"
   const unquoteCsv = x => (x.length > 1 && x[0] === '"' && x[x.length - 1] === '"' ? x.slice(1, -1).replace(/""/g, '"') : x);
 
-  // Overpass-CSV (Kopfzeile + Zeilen mit „|“) → Zeilen als Arrays in FIELDS-Reihenfolge.
-  // Zeilen mit falscher Spaltenzahl (z. B. „|“ im Namen) werden verworfen und gezählt.
+  // Overpass-CSV (Kopfzeile + Zeilen mit Tabulator, damit „Bar | Lounge“ ganz bleibt) → Zeilen als Arrays in FIELDS-Reihenfolge.
+  // Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) werden verworfen und gezählt.
   function parseOverpassCsv(text) {
     const rows = []; let dropped = 0;
     for (const line of String(text).split(/\r?\n/).slice(1)) {
       if (!line) continue;
-      const v = line.split('|');
+      const v = line.split('\t');
       if (v.length !== FIELDS.length) { dropped++; continue; }
       rows.push(v.map(unquoteCsv));
     }
@@ -212,6 +212,20 @@
     return areas.filter(a => distM(a, center) <= maxDist);
   }
 
+  // Freizeitparks tragen ihre Themenbereiche oft als place=neighbourhood („Nickelodeon Land“, „Naturaleza“). Overpass liefert vom
+  // Park nur den Mittelpunkt, keine Fläche: erst ab PARK_MIN verschiedenen „Vierteln“ im Umkreis von PARK_NEAR gelten sie als
+  // Parkbereiche. Zoos bleiben außen vor, um sie herum liegen oft mehrere echte Viertel (Amsterdam, Antwerpen, Málaga).
+  const PARK_NEAR = 300, PARK_MIN = 3;
+  function parkSections(tags) {
+    const places = tags.filter(isArea), out = new Set();
+    for (const p of tags) {
+      if (p.tourism !== 'theme_park') continue;
+      const at = { lat: +p.lat, lon: +p.lon }, near = places.filter(a => distM(at, { lat: +a.lat, lon: +a.lon }) <= PARK_NEAR);
+      if (new Set(near.map(a => norm(a.name))).size >= PARK_MIN) near.forEach(a => out.add(a));
+    }
+    return out;
+  }
+
   // Gleicher Schlüssel oder der kürzere (≥ 5 Zeichen) steht als ganze Wörter im längeren: „Eixample“ in „Dreta de l'Eixample“
   const sameAreaKey = (a, b) => {
     if (a === b) return true;
@@ -223,11 +237,12 @@
   // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
   function splitRows(tags, categoriesOf, center) {
     const areas = [], raw = [], extras = [];
+    const inPark = parkSections(tags);
     let fast = 0;
     for (const t of tags) {
       const lat = +t.lat, lon = +t.lon;
       if (!lat) continue;
-      if (isArea(t)) {
+      if (isArea(t) && !inPark.has(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
         if (!dup) areas.push({ name: t.name, lat, lon, key });

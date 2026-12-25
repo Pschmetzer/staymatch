@@ -15,7 +15,7 @@ const HIT = [{ lat: '50', lon: '10', boundingbox: ['49.95', '50.05', '9.95', '10
 
 // Zeile in FIELDS-Reihenfolge; Werte werden wie bei Overpass bei Komma/Anführungszeichen in "…" gesetzt
 const q = v => /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-function row(lat, lon, tags) { return C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : q(tags[f] || '')).join('|'); }
+function row(lat, lon, tags) { return C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : q(tags[f] || '')).join('\t'); }
 function cityRows({ transit = 0 } = {}) {
   const r = [];
   const areas = [['Nordviertel', 50.01, 10], ['Südviertel', 49.99, 10], ['Ostviertel', 50, 10.015]];
@@ -34,7 +34,7 @@ function cityRows({ transit = 0 } = {}) {
   r.push(row(50.0102, 10.0001, { amenity: 'bar', name: 'Bar, Café' }));
   r.push(row(50.0103, 10.0001, { place: 'locality', name: 'Flur' })); // Flur ohne Kategorie: weder Viertel noch Ort
   for (let i = 0; i < transit; i++) r.push(row(49.96 + i * 0.0012, 9.96 + i * 0.0012, { railway: 'tram_stop', name: `Halt ${i}` }));
-  return '@lat|@lon|' + C.FIELDS.slice(2).join('|') + '\n' + r.join('\n') + '\n';
+  return '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t') + '\n' + r.join('\n') + '\n';
 }
 // Netz: Nominatim liefert einen Treffer, Overpass die CSV oben
 const live = (csv, extra) => async (u, opt, local) => {
@@ -88,9 +88,9 @@ test('Tageszwischenspeicher: Zeilen über C.rowsToTags, keine neue Overpass-Abfr
 });
 
 // Vorab-Datei mit eigenem Zentrum (Feld center) bzw. ohne → Mitte der Box
-function prefetchHandler(center) {
-  const csv = cityRows().trim().split('\n').slice(1).map(l => l.split('|').map(x => x.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')));
-  const file = { v: 1, t: Date.now(), city: 'Zentrumstadt', center, bbox: [49.95, 9.95, 50.05, 10.05], fields: C.FIELDS, rows: csv };
+function prefetchHandler(center, t = Date.now()) {
+  const csv = cityRows().trim().split('\n').slice(1).map(l => l.split('\t').map(x => x.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')));
+  const file = { v: 1, t, city: 'Zentrumstadt', center, bbox: [49.95, 9.95, 50.05, 10.05], fields: C.FIELDS, rows: csv };
   return async u => {
     if (u === '/data/index.json') return { ok: true, status: 200, json: async () => ({ zentrumstadt: 'zentrumstadt.json' }) };
     if (u === '/data/zentrumstadt.json') return { ok: true, status: 200, json: async () => file };
@@ -118,4 +118,34 @@ test('Umkreis: Auswahl der Person gilt, C.autoRadius (Stadtseiten) überstimmt s
   const { pois } = w.SMApp.data();
   assert.equal(C.autoRadius(pois), 800, 'autoRadius der Stadtseiten = App-Standard, nicht die Auswahl der Person');
   assert.equal(w.SMApp.view().r, 500);
+});
+
+test('R6-199: über 120 Tage alte Vorab-Daten: Hinweis mit Knopf, der live nachlädt', dom, async () => {
+  const pre = prefetchHandler(null, Date.now() - 130 * 864e5);
+  const w = bootApp({ fetch: live(cityRows(), pre) });
+  await search(w, CITY.replace('Testhausen', 'Zentrumstadt'));
+  const box = w.document.getElementById('stale');
+  assert.equal(box.hidden, false);
+  assert.match(box.textContent, /über 4 Monate alt/);
+  box.querySelector('button').click();
+  for (let i = 0; i < 100 && !box.hidden; i++) await new Promise(r => setTimeout(r, 20));
+  assert.ok(w.requests.some(isOverpass), 'live geladen');
+  assert.equal(box.hidden, true);
+});
+
+test('R6-199: frische Vorab-Daten ohne Hinweis', dom, async () => {
+  const w = bootApp({ fetch: prefetchHandler(null) });
+  await search(w, 'Zentrumstadt');
+  assert.equal(w.document.getElementById('stale').hidden, true);
+});
+
+test('R6-201: Ort ohne Viertel-Knoten: Gegenden rund um bekannte Orte statt Fehler', dom, async () => {
+  const csv = cityRows().split('\n').filter(l => !l.includes('\tsuburb\t')).join('\n'); // je Gegend über 10 Orte
+  const w = bootApp({ fetch: live(csv) });
+  await search(w, CITY);
+  const { areas } = w.SMApp.data();
+  assert.ok(areas.length >= 2 && areas.every(a => a.pseudo && a.name.startsWith('Rund um ')), Array.from(areas, a => a.name).join());
+  assert.match(w.document.getElementById('stale').textContent, /keine Viertel/);
+  const link = w.document.querySelector('#results a[href*="airbnb"]');
+  assert.ok(link && !link.href.includes('Rund%20um'), 'Airbnb-Suche nur mit der Stadt');
 });
