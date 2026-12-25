@@ -200,10 +200,12 @@
   };
   function wishScore(l, wishes, ctx) {
     const hit = [], miss = [];
+    let less = 0; // Abzug von den Treffern: Luxus zählt nach Stufe (0,85 bis 1), nicht nur ja/nein
     for (const k of (wishes || []).filter(k => WISHES[k])) {
       const r = WISHES[k].check(l, ctx);
       const ok = typeof WISHES[k].ok === 'function' ? WISHES[k].ok(l, ctx) : WISHES[k].ok;
-      if (r === true && ok) hit.push(ok); else if (r === false) miss.push(WISHES[k].no);
+      if (r === true && ok) { hit.push(ok); if (k === 'luxury') less += 0.5 - luxuryInfo(l, ctx).level / 2; }
+      else if (r === false) miss.push(WISHES[k].no);
     }
     // R7 E: Ausstattungs-Wünsche (extras.js) zählen nur für Unterkünfte, deren Seite du geöffnet hast
     const XW = root.StayMatchExtras?.EXTRA_WISHES || {};
@@ -213,7 +215,7 @@
       if (r === true) hit.push(XW[k].ok); else if (r === false && XW[k].no) miss.push(XW[k].no);
     }
     const known = hit.length + miss.length;
-    return { value: known ? hit.length / known : null, hit, miss };
+    return { value: known ? (hit.length - less) / known : null, hit, miss };
   }
   // Wünsche, die sich erst auf der Unterkunftsseite aus Bewertungs-Stichworten prüfen lassen
   // [Anzeigename, Muster]: Index 0 ist ein Getter (Sprache zur Anzeigezeit)
@@ -275,8 +277,12 @@
     const words = [...(badge ? [t('rank.lux.luxe')] : []), ...strong, ...weak, ...soft];
     if (pricey) words.push(t('rank.lux.pricey'));
     if (bath) words.push(t('rank.lux.baths', { b: sepNum(l.baths) }));
-    // Stufe 0–1: stark 1, sonst Summe aus schwachen Hinweisen
-    const level = badge || strong.length ? 1 : Math.min(1, weak.length * 0.45 + soft.length * 0.2 + (pricey ? 0.35 : 0) + (bath ? 0.25 : 0));
+    // Stufe 0–1 als Punktesumme. Stark: ab 0,7 (Luxe-Kennzeichnung ab 0,9), jeder weitere Hinweis hebt.
+    // Ohne starkes Wort zählen schwache Hinweise; erst zusammen ab 0,7 gilt es als Luxus.
+    const points = badge || strong.length
+      ? (badge ? 0.9 : 0.7) + Math.max(0, strong.length - 1) * 0.1 + weak.length * 0.1 + soft.length * 0.05 + (pricey ? 0.15 : 0) + (bath ? 0.1 : 0)
+      : weak.length * 0.45 + soft.length * 0.2 + (pricey ? 0.35 : 0) + (bath ? 0.25 : 0);
+    const level = Math.min(1, Math.round(points * 100) / 100);
     return { state: level >= 0.7 ? true : null, words, level };
   }
   const ROOM_ONLY = /^\s*(?:chambre|habitaci[oó]n|camera|stanza|pok[oó]j|quarto|slaapkamer)\b|\b(?:chambre|camera|stanza|quarto)\s+(?:dans|chez|in|presso|em|no|na)\b|\bpok[oó]j\s+(?:w|u)\b|chambres? d'hôtes?|\bzimmer in\b|hotelzimmer|\broom in\b|hotel room|chambre d'hôtel|habitación en|stanza in/i;
