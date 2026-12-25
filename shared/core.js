@@ -19,23 +19,33 @@
     arts: { label: 'Kultur', tags: [['amenity', 'theatre'], ['amenity', 'cinema'], ['amenity', 'arts_centre'], ['amenity', 'music_venue']] },
     // Orte zum Fotografieren: Aussichtspunkte (zählen auch bei Sightseeing) und Kunstwerke im Freien (Murals, Skulpturen)
     photo: { label: 'Fotospots', tags: [['tourism', 'viewpoint'], ['tourism', 'artwork']] },
+    // Orte, die für eine gehobene Gegend sprechen (R6-181); Theater zählen auch bei Kultur
+    lux: { label: 'Luxusorte', tags: [['shop', 'jewelry'], ['shop', 'fashion'], ['shop', 'boutique'], ['leisure', 'golf_course'], ['amenity', 'casino'], ['amenity', 'theatre']] },
   };
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
   const PRESETS = {
-    party: { label: '🎉 Party', w: { party: 1, chill: 0.1, sights: 0.1, food: 0.4, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0 } },
-    chill: { label: '🌿 Chill', w: { party: -1, chill: 1, sights: 0.2, food: 0.5, transit: 0.2, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0 } },
-    sights: { label: '🏛️ Sightseeing', w: { party: 0.1, chill: 0.2, sights: 1, food: 0.4, transit: 0.7, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0 } },
-    foodie: { label: '🍝 Foodie', w: { party: 0.2, chill: 0.2, sights: 0.2, food: 1, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0 } },
-    family: { label: '👨‍👩‍👧 Familie', w: { party: -0.8, chill: 1, sights: 0.6, food: 0.6, transit: 0.5, shop: 0.2, sport: 0.1, kids: 1, arts: 0, photo: 0 } },
-    nature: { label: '🌲 Natur', w: { party: -0.3, chill: 1, sights: 0.4, food: 0.3, transit: 0.2, shop: 0, sport: 0.2, kids: 0.2, arts: 0, photo: 0 } },
-    shopping: { label: '🛍️ Shopping', w: { party: 0, chill: 0.2, sights: 0.2, food: 0.4, transit: 0.4, shop: 1, sport: 0, kids: 0, arts: 0, photo: 0 } },
-    sport: { label: '🏃 Sport', w: { party: -0.2, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0 } },
-    culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0 } },
-    photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1 } },
+    party: { label: '🎉 Party', w: { party: 1, chill: 0.1, sights: 0.1, food: 0.4, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
+    chill: { label: '🌿 Chill', w: { party: -1, chill: 1, sights: 0.2, food: 0.5, transit: 0.2, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
+    sights: { label: '🏛️ Sightseeing', w: { party: 0.1, chill: 0.2, sights: 1, food: 0.4, transit: 0.7, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
+    foodie: { label: '🍝 Foodie', w: { party: 0.2, chill: 0.2, sights: 0.2, food: 1, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
+    family: { label: '👨‍👩‍👧 Familie', w: { party: -0.8, chill: 1, sights: 0.6, food: 0.6, transit: 0.5, shop: 0.2, sport: 0.1, kids: 1, arts: 0, photo: 0, lux: 0 } },
+    nature: { label: '🌲 Natur', w: { party: -0.3, chill: 1, sights: 0.4, food: 0.3, transit: 0.2, shop: 0, sport: 0.2, kids: 0.2, arts: 0, photo: 0, lux: 0 } },
+    shopping: { label: '🛍️ Shopping', w: { party: 0, chill: 0.2, sights: 0.2, food: 0.4, transit: 0.4, shop: 1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
+    sport: { label: '🏃 Sport', w: { party: -0.2, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0, lux: 0 } },
+    culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0, lux: 0 } },
+    photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1, lux: 0 } },
+    romantic: { label: '🕯️ Romantik', w: { party: -0.5, chill: 0.9, sights: 0.7, food: 0.8, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0.4, photo: 0.6, lux: 0 } },
+    nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0 } },
+    earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0 } },
+    backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
+    luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8 } },
   };
 
   // @web-only-end
+  // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
+  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry']];
+
   // Radien in Metern
   const RADIUS = {
     area: 800, // Umkreis eines Viertels (Orte zählen, Airbnb-Kartenausschnitt, Highlights)
@@ -72,7 +82,9 @@
   const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'nwr'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr']];
   const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wikidata'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata'];
+  // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
+  const OPTIONAL_FIELDS = ['wheelchair', 'dog'];
 
   // @web-only-end
   function distM(a, b) {
@@ -82,6 +94,11 @@
     return 2 * R * Math.asin(Math.sqrt(x));
   }
 
+  // Parks, Gärten und Strände liegen in OSM oft in Teilflächen: gleicher Name bis 400 m ist ein Ort (R6-228)
+  const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
+  // Private und Schulgärten sind kein Ort zum Chillen (R6-229); garden:type ist nur dort bekannt, wo die Quelle es liefert
+  const PRIVATE_GARDEN = /privat|priv[ée]e?s?(?![a-z])|privad[oa]|\bschul[- ]?garten|hausgarten|vorgarten/i;
+  const isPrivateGarden = t => t.leisure === 'garden' && (t['garden:type'] === 'residential' || PRIVATE_GARDEN.test(t.name || ''));
   // Buchstaben, die NFD nicht in Grundbuchstabe + Akzent zerlegt
   const FOLD = { 'ß': 'ss', 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i', 'ħ': 'h' };
   const ARTICLE = /^(vila de|barri de|el barri de|el|la|les|els|l|los|las|le|il|lo|der|die|das)\s+/;
@@ -107,6 +124,7 @@
     for (const [key, type] of OSM_KEYS) {
       const values = [];
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
+      for (const [k, v] of EXTRA_TAGS) if (k === key && !values.includes(v)) values.push(v);
       lines.push(overpassFilter(type, key, values));
     }
     return `[out:csv(::lat,::lon,${FIELDS.slice(2).join(',')};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
@@ -163,7 +181,7 @@
   // Tag-Objekte → Viertel (gleicher Name nach norm() im Umkreis von RADIUS.match nur einmal: „Raval“ = „el Raval“) und Orte je Kategorie.
   // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
   function splitRows(tags, categoriesOf, center) {
-    const areas = [], raw = [];
+    const areas = [], raw = [], extras = [];
     let fast = 0;
     for (const t of tags) {
       const lat = +t.lat, lon = +t.lon;
@@ -177,8 +195,9 @@
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
       for (const cat of categoriesOf(t)) raw.push({ lat, lon, cat, name: t.name, tags: t });
+      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name });
     }
-    return { areas: filterAreas(areas, center).map(({ name, lat, lon }) => ({ name, lat, lon })), raw };
+    return { areas: filterAreas(areas, center).map(({ name, lat, lon }) => ({ name, lat, lon })), raw, extras };
   }
 
   // Umkreis automatisch (Stadtseiten): derselbe Standard wie in der App (800 m). Früher 1200 m ab 60 ÖPNV-Orten, das traf wegen der
@@ -206,11 +225,11 @@
 
   // @web-only-end
   const api = {
-    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
+    isGreen, isPrivateGarden, EXTRA_TAGS, RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
   };
   // @web-only-start
   Object.assign(api, {
-    CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS,
+    CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
   });

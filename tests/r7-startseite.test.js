@@ -146,8 +146,10 @@ test('vercel.json: Umleitungen zeigen auf vorhandene Seiten', () => {
 
 test('Stadtkacheln der Startseite zusammen unter 900 KB', () => {
   const dir = path.join(web, 'media', 'staedte');
-  const total = fs.readdirSync(dir).filter((f) => f.endsWith('.webp')).reduce((s, f) => s + fs.statSync(path.join(dir, f)).size, 0);
-  assert.ok(total < 900_000, `${total} Bytes`);
+  // je Kachel lädt der Browser nur eine Größe (R6-232: -340 per srcset), darum getrennt zählen
+  const sum = (small) => fs.readdirSync(dir).filter((f) => f.endsWith('.webp') && f.endsWith('-340.webp') === small).reduce((s, f) => s + fs.statSync(path.join(dir, f)).size, 0);
+  assert.ok(sum(false) < 900_000, `${sum(false)} Bytes`);
+  assert.ok(sum(true) < 300_000, `${sum(true)} Bytes (340 px)`);
 });
 
 test('Sitemap enthält nur indexierbare Seiten, keine Rechtsseiten', () => {
