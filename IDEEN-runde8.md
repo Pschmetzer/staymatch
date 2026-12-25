@@ -31,7 +31,7 @@ Legende:
 19. **A19** Export der Top 3 als Bild oder druckbare Seite. Datei:Zeile —. [x] schon auf main (`printTop`, `print.html`/`print.js`, Test `ext-g8-export-wunschliste`). [dc-task:3698436977]
 20. **A20** Notizvorlagen. Datei:Zeile —. [x] Vorlagen-Knöpfe unter der Notiz auf der Unterkunftsseite (`content-listing.js`, Test `ext-i1-notizvorlagen`). [dc-task:2797513354]
 21. **A21** Wunschliste-Herz lesen und `/wishlists/<id>` unterstützen. Datei:Zeile —. [x] schon auf main (`heartOf` in `parse.js`, `/wishlists/<id>` in `content-common.js`, Test `ext-g8-export-wunschliste`). [dc-task:1019435525]
-22. **A22** Top-3-Karten auf der Airbnb-Seite hervorheben und per Klick dorthin scrollen. Datei:Zeile —. offen.
+22. **A22** Top-3-Karten auf der Airbnb-Seite hervorheben und per Klick dorthin scrollen. Datei:Zeile —. [x] schon auf main (Rahmen um die Top-Karten, 📍-Knopf mit `showOnPage` in `content-search.js`, Test `ext-f5-panel`). [dc-task:3731224529]
 23. **A23** „Schon angesehen“-Marker und Filter. Datei:Zeile —. offen.
 24. **A24** Bei Grenzlage „zwischen Gràcia (82) und Eixample (64)“ anzeigen. Datei:Zeile —. in Arbeit (PR folgt)
 25. **A25** „Platz 4 von 38“ auf der Unterkunftsseite. Datei:Zeile —. offen.
