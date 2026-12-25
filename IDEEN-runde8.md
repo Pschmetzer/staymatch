@@ -61,11 +61,11 @@ Legende:
 ## C. Neue Städte
 
 1. **C1** Neue Städte: Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Bratislava, Ljubljana, Zagreb, Tallinn, Riga, Helsinki, Palma, Málaga, Nizza, Bologna, Dubrovnik/Split, Marrakesch. Datei:Zeile —. offen.
-2. **C2** Hinweis zum Budget: Das Brotli-Budget liegt bei 1843 von 2500 KB. Es reicht für etwa 3 Städte. Danach ist R7-414 (Datenreduktion) nötig. Datei:Zeile —. offen.
+2. **C2** Hinweis zum Budget: Das Brotli-Budget liegt bei 1843 von 2500 KB. Es reicht für etwa 3 Städte. Danach ist R7-414 (Datenreduktion) nötig. Datei:Zeile —. [x] Hinweis, kein eigener Code: `check-data` erzwingt das Budget. Stand jetzt 1681 von 2500 KB (18 Städte), nach den reduzierten neuen Städten ist wieder Platz. [dc-task:4010876845]
 
 ## D. Datenqualität
 
-1. **D1** [BUG] Barcelona Eixample hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
+1. **D1** [BUG] Barcelona Eixample hat 5 Namen. Datei:Zeile —. Status: PR (`l'Eixample` und `Eixample Sud` entfallen über `scripts/areas-extra.json`; es bleiben Dreta, Antiga und Nova Esquerra). [dc-task:3238949562]
 2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
 3. **D3** [BUG] Paris mischt Arrondissements, Quartiers und Vororte. Datei:Zeile —. in Arbeit (PR folgt)
 4. **D4** [BUG] Paris: Quartier Latin und Canal Saint-Martin fehlen. Datei:Zeile —. in Arbeit (PR folgt)
