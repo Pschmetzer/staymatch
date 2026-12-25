@@ -45,7 +45,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### Stichworte aus Bewertungen (hints.js)
 
-32. **R7-32** 🔴 **Wortgrenze an Umlauten** (`extension/hints.js:19-20`) `\b` vor „ü“ und nach „ß“ greift in JS nicht: „zu heiß“, „Überteuerte Reinigungsgebühr“ und „Gebühr war überteuert“ ergeben nichts (geprüft). Unicode-Grenzen `(?<!\p{L})…(?!\p{L})` mit Flag `u`. (S)
+32. [x] [dc-task:2513590283] **R7-32** 🔴 **Wortgrenze an Umlauten** (`extension/hints.js:19-20`) `\b` vor „ü“ und nach „ß“ greift in JS nicht: „zu heiß“, „Überteuerte Reinigungsgebühr“ und „Gebühr war überteuert“ ergeben nichts (geprüft). Unicode-Grenzen `(?<!\p{L})…(?!\p{L})` mit Flag `u`. (S) *(schon auf main, kein neuer Code)*
 33. **R7-33** 🔴 **Verneinung innerhalb des Treffers** (`extension/hints.js:9`, `extension/hints.js:16`, `extension/hints.js:32`) „Der Gastgeber war nicht freundlich“ ergibt „👍 Gastgeber“ (geprüft), weil `NEG` nur die 30 Zeichen davor prüft. Gleiches bei „WLAN war nicht schlecht“. Auch `m[0]` auf Verneinung prüfen. (S)
 34. **R7-34** 🟠 **„laut“ als Präposition** (`extension/hints.js:10`) „Laut Beschreibung gibt es WLAN“ ergibt „⚠️ laut“ (geprüft) und kostet Punkte. „laut“ vor Artikel oder Substantiv („laut der“, „laut Beschreibung“) ausschließen. (S)
 35. **R7-35** 🟠 **„Nicht nur sauber“ wird Warnung** (`extension/hints.js:23`, `extension/hints.js:33`) ergibt „⚠️ nicht sauber“ (geprüft). „nicht nur“, „not only“, „non solo“ vor dem Verneinungstest entfernen. (S)
