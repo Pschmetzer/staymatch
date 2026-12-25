@@ -13,7 +13,7 @@ Dein Helfer, um schneller ein passendes Airbnb zu finden. Die Chrome-Erweiterung
 
 ## Funktionen
 - **Erweiterung:** Optionsseite (Panel-Seite, Import, Export, Löschen), Toolbar-Badge mit der Trefferzahl, „Seit deinem letzten Besuch“ (neue, günstigere und verschwundene Treffer), Erinnerung vor Ablauf der kostenlosen Stornierung mit `.ics`-Export, Panel verschiebbar und andockbar, Etiketten je Unterkunft („Plan A/B“), Vergleichstabelle für 2 bis 4 Unterkünfte, Wunschliste lesen, Top 3 als druckbare Seite.
-- **Viertel-Finder:** 18 Städte vorab geladen (die Daten kommen aus OpenStreetMap), danach auch **offline** nutzbar (installierbare Web-App mit Service Worker). Deeplink `?t=` für den Reisetyp, Konfidenz je Viertel, Hinweis, wie stabil Platz 1 ist, Ruhe-Typ, Gehzeit, Bildkarte zum Teilen.
+- **Viertel-Finder:** 18 Städte vorab geladen (die Daten kommen aus OpenStreetMap), danach auch **offline** nutzbar (installierbare Web-App mit Service Worker). Deeplink `?t=party,chill&w=luxury` für Reisetypen und Wünsche, Konfidenz je Viertel, Hinweis, wie stabil Platz 1 ist, Ruhe-Typ, Gehzeit, Bildkarte zum Teilen.
 - **Gruppen-Abstimmung:** Mitreisende schicken ihre Wünsche als Link (im `#p=`-Teil der Adresse); es gibt keinen Server, nichts wird hochgeladen.
 - **Städtevergleich:** [staymatch.pro/vergleich](https://staymatch.pro/vergleich) (englisch: `/en/compare`) rechnet alle vorab geladenen Städte mit deinen Wünschen und zeigt das beste Viertel je Stadt.
 - **Stadtseiten:** [staymatch.pro/staedte](https://staymatch.pro/staedte) (englisch: `/en/cities`) mit Steckbrief, den besten Vierteln je Reisetyp und dem Rechenweg, ohne Tracking.

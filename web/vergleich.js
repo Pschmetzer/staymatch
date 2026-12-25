@@ -59,7 +59,7 @@
   // Preislage-Grenze (Schätzung aus Lage und Sehenswürdigkeiten, a.tier 1 = eher günstig … 3 = zentral/teuer)
   function cityResult(city, ppl, o) {
     const f = SM.cleanFairness(o.fairness), maxTier = [1, 2, 3].includes(+o.maxTier) ? +o.maxTier : 3;
-    for (const a of city.areas) { a.group = SM.groupScore(a.norm, ppl, f); a.vetoes = SM.vetoes(a.norm, ppl, a.counts); }
+    for (const a of city.areas) { a.group = SM.groupScore(a.norm, ppl, f); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest); }
     const ok = SM.eligibleAreas(city.areas, ppl, MAX_CENTRE).withData.filter(a => !a.vetoes.length);
     let pool = ok.filter(a => a.tier <= maxTier), relaxed = false;
     if (!pool.length && ok.length) { pool = ok; relaxed = true; } // nichts in der Preislage: lieber ehrlich ohne Filter zeigen
@@ -77,7 +77,7 @@
       others: picks.slice(1).map(a => ({ name: a.name, total: a.group.total })), want, strong: want.length ? bn[want[0]] >= 0.6 : false, calm,
       weakest: ppl.length > 1 ? { name: ppl[li].name, score: best.group.min } : null, thin: ok.length < 8 || city.nPois < 1500 };
   }
-  // cities: Ergebnis von loadCities; ppl: [{name, type, custom?, veto?}]; o: { fairness 0..1, maxTier 1..3 }
+  // cities: Ergebnis von loadCities; ppl: [{name, type, custom?, veto?, must?}]; o: { fairness 0..1, maxTier 1..3 }
   function rankCities(cities, people, o = {}) {
     const ppl = people.map(SM.cleanPerson).filter(Boolean).map(p => ({ ...p, w: SM.weightsOf(p) }));
     if (!ppl.length) return [];
@@ -86,11 +86,11 @@
     return res;
   }
   // Link in die App: Stadt, Typ der ersten Person; weitere Personen reisen als Wunsch-Link im Fragment (nicht in der Query)
-  function appLink(name, people) {
+  function appLink(name, people, lang = 'de') {
     const ps = people.map(SM.cleanPerson).filter(Boolean), p = ps[0], G = root.StayMatchGroup;
     const t = !p ? '' : SM.isQuiet(p) ? 'quiet' : p.custom ? '' : p.type;
     const toks = G && ps.length > 1 ? ps.slice(1, 10).map(G.encodePerson).filter(Boolean) : [];
-    return `/app?c=${encodeURIComponent(name)}${t ? '&t=' + t : ''}${toks.length ? '#p=' + toks.join('.') : ''}`;
+    return `${lang === 'en' ? '/en/app' : '/app'}?c=${encodeURIComponent(name)}${t ? '&t=' + t : ''}${toks.length ? '#p=' + toks.join('.') : ''}`;
   }
 
   // ---- Texte (DE/EN) ----
@@ -172,7 +172,7 @@
   $('rows').addEventListener('input', e => {
     const i = +e.target.dataset.i; if (!people[i]) return;
     if (e.target.tagName === 'INPUT') { people[i] = { ...people[i], name: e.target.value.slice(0, 40) || `${T.person} ${i + 1}` }; } else {
-      const v = e.target.value, p = { name: people[i].name, veto: people[i].veto, soft: people[i].soft };
+      const v = e.target.value, p = { name: people[i].name, veto: people[i].veto, must: people[i].must, soft: people[i].soft };
       people[i] = SM.cleanPerson(v === 'quiet' ? { ...p, type: 'chill', custom: SM.QUIET_W } : v === 'custom' ? people[i] : { ...p, type: v }) || people[i];
     }
     refresh();
@@ -195,7 +195,7 @@
       return `<li class="vcity"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
         <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(km)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
         <p class="why">${why.map(esc).join(' ')}</p>
-        <p class="act"><a class="btn small" href="${esc(appLink(r.name, people))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
+        <p class="act"><a class="btn small" href="${esc(appLink(r.name, people, lang))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
     }).join('');
     $('out').hidden = false;
     const fail = loaded.failed.length ? ' ' + T.failed(loaded.failed.length) : '';
@@ -203,7 +203,7 @@
   }
   // Wer zur App wechselt, nimmt die hier zusammengestellte Gruppe mit (gleiche Schlüssel wie app.js), sonst bliebe dort eine alte Gruppe stehen
   $('out').addEventListener('click', e => {
-    if (!e.target.closest('a[href^="/app"]')) return;
+    if (!e.target.closest('a[href^="/app"], a[href^="/en/app"]')) return;
     store.set('sm_people', people.map(SM.cleanPerson).filter(Boolean)); store.set('sm_fair', fairness);
   });
   let timer = null;
