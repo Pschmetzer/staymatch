@@ -14,7 +14,6 @@ const ROWS = [
   ['airbnb.fr', '1 234,50 €', 1234.5, '€'],
   ['airbnb.fr', '1\u202f234,50\u00a0€ au total', 1234.5, '€'],
   ['airbnb.de', '1.234 € Gesamtpreis', 1234, '€'],
-  ['airbnb.de', '896 € 702 € Gesamtpreis', 702, '€'],
   ['airbnb.com.br', 'R$ 1.234,50', 1234.5, 'R$'],
   ['airbnb.com.br', 'R$1.234 no total', 1234, 'R$'],
   ['airbnb.se', '1 234 kr totalt', 1234, 'kr'],
@@ -35,3 +34,8 @@ for (const [domain, line, amount, cur] of ROWS) {
     assert.deepEqual([p.amount, p.currency], [amount, cur], 'priceOf');
   });
 }
+
+test('R6-178: durchgestrichener Preis: priceOf nimmt den aktuellen', () => {
+  assert.deepEqual(P.priceOf('896 € 702 € Gesamtpreis'), { amount: 702, currency: '€', discounted: true });
+  assert.equal(P.priceOf('CHF 1’500 CHF 1’234').amount, 1234);
+});
