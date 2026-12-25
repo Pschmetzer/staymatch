@@ -36,3 +36,13 @@ test('R7-597: eigener Geschmack je Wunsch-Profil', () => {
   assert.deepEqual(R.buildTaste(items, 'holiday').localities, ['Strand', 'Altstadt']);
   assert.equal(R.buildTaste(items).likedCount, 3);
 });
+
+test('R7-598: Stecker je Reiseland, Stadt nur ohne Land, unbekannt bleibt stumm', () => {
+  assert.deepEqual(X.plugInfo('GB'), { type: 'G', volt: 230, adapter: 'yes' });
+  assert.equal(X.plugInfo(null, 'Rom').adapter, 'flat');
+  assert.equal(X.plugInfo('Germany', 'London'), null);
+  assert.equal(X.plugInfo(null, 'Berlin'), null);
+  const x = X.roomExtras({});
+  assert.ok(X.roomNotes(x, { country: 'United Kingdom' }).info.includes('Steckdosen Typ G, 230 V: Adapter nötig (für Stecker aus Deutschland)'));
+  assert.ok(X.roomNotes(x, { city: 'Tokio' }).info.some(i => i.includes('100 V')));
+});

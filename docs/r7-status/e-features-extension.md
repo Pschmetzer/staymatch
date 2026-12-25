@@ -106,7 +106,7 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-595 | Ab 28 Nächten andere Regeln | umgesetzt | e10fe7e |
 | R7-596 | Beleg für Dienstreisen | umgesetzt | Wunsch „Rechnung“ als Plus, vorsichtig formuliert („eher möglich“) |
 | R7-597 | Wunsch-Profile Arbeit und Urlaub | umgesetzt | c19eee0 – Profile Arbeiten/Urlaub/Allein/Familie setzen Wünsche; eigener Geschmack je Profil nachgezogen |
-| R7-598 | Steckertyp und Spannung | übersprungen | Tabelle braucht belegte Quelle (keine erfundenen Daten) |
+| R7-598 | Steckertyp und Spannung | umgesetzt | kleine Tabelle in extras.js, nur übereinstimmend belegte Länder (Sekundärquellen) |
 | R7-599 | Bibliotheks-Wert | anderer Bereich | core.js/Viertel-Finder (anderer Agent) |
 | R7-600 | Airbnb-Barrierefreiheitsmerkmale lesen | umgesetzt | e10fe7e |
 | R7-601 | Erdgeschoss-Wunsch | umgesetzt | e10fe7e |
