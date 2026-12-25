@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Gebucht, Vorkasse, Partner-Geschmack, Familien (R7-562, R7-563, R7-574 bis R7-579)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Ist die Anreise schon gebucht, rankt das Panel nicht mehr und zeigt die Reise; „Trotzdem weiter suchen“ hebt das auf.&lt;/li&gt;
+&lt;li&gt;Der Vorkasse-Text teilt auf Wunsch nach Nächten je Person und nennt den nächsten Freitag als Zahltag.&lt;/li&gt;
+&lt;li&gt;Popup: JSON-Export des Partners laden, gemeinsamer Geschmack und „Wo ihr auseinanderliegt“.&lt;/li&gt;
+&lt;li&gt;Warnung bei Pool ohne Zaun und Balkon ohne Gitter mit Kindern; „Baby an Bord“ zeigt, was fehlt; bei „eigenes Bett“ teilen sich zwei Kinder ein Doppelbett.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.&lt;/li&gt;
 &lt;li&gt;„Für wen?“ nennt jetzt auch Familien.&lt;/li&gt;
@@ -23,6 +30,10 @@
 &lt;h3&gt;Bewertungshinweise sprachunabhängig (R7-112)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Neues Erscheinungsbild (R7-299 bis R7-301)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Plugin-Parser (R6-92 bis R6-101)&lt;/h3&gt;
 &lt;ul&gt;
