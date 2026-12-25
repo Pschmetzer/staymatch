@@ -133,7 +133,7 @@ Dateipfade: `ext/` = `extension/`.
 - R5-104 🟠 `ext/rank.js:37`: Bayes-Prior fest `C=4.6`, `m=20`. Prior aus dem Median der Seite oder des Pools. `rank.js:39`: Skala `(bay-4.2)/0.75` drückt alle 4,7–4,95 zusammen, Perzentile der Seite nutzen.
 - [x] R5-105 🟠 `ext/rank.js:233`: Ohne bekannte Teile gibt es 50, Konfidenz fehlt. „Datenlage 4/6“ anzeigen und unsichere Scores abwerten. Umgesetzt (Status: PR): „Datenlage: … von … Teilen“ stand schon im Panel; neu: unter 3 Teilen wird ein Wert über 50 Richtung 50 abgewertet.
 - [x] R5-106 🟠 `ext/rank.js:98-100,280-282`: 2 Personen und 1 Bett ergibt 0,65 und „1 Betten für 2“. Paare teilen ein Bett, dazu Singular/Plural. Schon umgesetzt: `bedScore` gibt Paaren mit einem Bett 1,0, Singular/Plural über `.one`/`.other` (Test „R5-106“).
-- R5-107 🟠 `ext/rank.js:306,176`: Favoriten/Superhost-Bonus zählt doppelt (steckt schon in der Note).
+- [x] R5-107 🟠 `ext/rank.js:306,176`: Favoriten/Superhost-Bonus zählt doppelt (steckt schon in der Note). Schon umgesetzt: kein Extra-Bonus für Favorit/Superhost mehr (Test „R5-107“).
 - R5-108 🟠 `ext/rank.js:172-175,207-210`: `WHOLE_PLACE` kennt „Entire rental unit“, „Logement entier“, „Intero appartamento“ nicht.
 - R5-109 🟠 `ext/rank.js:302-303`: Nur besuchte Inserate bekommen Abzüge für Warnungen, unbesuchte nicht. Überlebensverzerrung. Als getrenntes Kennzeichen zeigen.
 - R5-110 🟠 `ext/rank.js:81-88`: Preise <20 % des Seitenmedians (Lesefehler) bekommen 0,8. Als unplausibel markieren.
