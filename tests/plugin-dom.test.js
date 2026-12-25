@@ -297,7 +297,7 @@ test('R5-129: Plakette per Tastatur, Enter öffnet die Begründung im Panel', { 
   const b = doc.querySelector('[data-staymatch-badge]');
   assert.equal(b.getAttribute('role'), 'button');
   assert.equal(b.getAttribute('tabindex'), '0');
-  assert.ok(b.getAttribute('aria-label').startsWith(b.textContent));
+  assert.ok(b.getAttribute('aria-label').includes(b.textContent), 'sichtbare Zahl steht im Namen (R6-68/69)');
   b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item[role="status"] b'));
 });

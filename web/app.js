@@ -892,13 +892,14 @@ function removeVetoes() {
   people.forEach(p => delete p.veto); shown = 8;
   $('status').focus({ preventScroll: true }); save(); renderPeople();
 }
-// R6-266: öffnet das Regler-Feld der Person, deren „Nie“ Viertel ausschließt, und setzt den Fokus auf den Haken
+// R6-266: öffnet das Regler-Feld der Person, deren „Nie“ Viertel ausschließt, und setzt den Fokus auf den Grenz-Knopf
 function openVetoes(p) {
   const i = people.indexOf(p);
   if (i < 0) return;
   openTune.add(p); renderPeople();
   if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
-  const box = $('people').children[i]?.querySelector('input[data-veto]:checked');
+  const el = $('people').children[i];
+  const box = el?.querySelector('[data-veto][data-l="2"]') || el?.querySelector('[data-veto][data-l="3"]'); // „Nie“ vor „Muss“
   if (box) { box.focus(); box.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
 }
 function clearResults(msg, keepHead) {
