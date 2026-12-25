@@ -89,7 +89,7 @@ Legende:
 2. **E2** [BUG] Markdown-Export-Injection im Gruppenchat. Datei:Zeile —. in Arbeit (PR folgt)
 3. **E3** [BUG] Export „ohne Notizen“ gibt `hostId`, `priceHistory` und `booked` weiter. Datei:Zeile —. in Arbeit (PR folgt)
 4. **E4** [BUG] Teilen-Link mit Namen in der Adresszeile. Datei:Zeile —. in Arbeit (PR folgt)
-5. **E5** [BUG] Manifest ohne Ausschluss für `/login`, `/signup`, `/account*`, `/reservation*`, `/trips*`. Datei:Zeile —. offen.
+5. **E5** [BUG] Manifest ohne Ausschluss für `/login`, `/signup`, `/account*`, `/reservation*`, `/trips*`. Datei:Zeile —. [x] Ausschlüsse waren schon auf main; Lücke `/account?…` geschlossen (`https://*/account*`, Test `ext-g9-manifest`) [dc-task:1371380635]
 6. **E6** [BUG] Hinweis „Agentur oder Fake?“ unterstellt Betrug. Datei:Zeile —. offen.
 7. **E7** Tag-Release außerhalb von `main`. Datei:Zeile —. in Arbeit (PR folgt)
 
