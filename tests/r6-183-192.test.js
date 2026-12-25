@@ -26,3 +26,33 @@ test('R6-183: mit Luxus-Wunsch warnt ein knappes Budget pro Nacht und Zimmer', {
   await budget(w, 120);
   assert.doesNotMatch($(w, 'budgetInfo').textContent, /Hotel-Stil/);
 });
+
+// Ergebnisse für eine vorab geladene Stadt (Daten aus web/data, ohne Netz)
+async function booted(storage) {
+  const w = bootApp({ storage: { sm_wishes: [], ...storage } });
+  await search(w, 'Salzburg');
+  return w;
+}
+const link = w => new URL(w.document.querySelector('#results a.btn').href);
+
+test('R6-184: bei Luxus-Wunsch setzt der Airbnb-Link einen Mindestpreis', { skip }, async () => {
+  const w = await booted();
+  await budget(w, 300);
+  await tick(350); // Links werden verzögert erneuert
+  assert.equal(link(w).searchParams.get('price_min'), null);
+  await wish(w, 'luxury');
+  assert.equal(link(w).searchParams.get('price_min'), '150');
+  assert.equal(link(w).searchParams.get('price_max'), '300');
+  assert.match($(w, 'budgetInfo').textContent, /Mit Luxus sucht Airbnb erst ab 150 € pro Nacht/);
+  await wish(w, 'luxury', false);
+  assert.equal(link(w).searchParams.get('price_min'), null);
+  assert.doesNotMatch($(w, 'budgetInfo').textContent, /Mit Luxus/);
+});
+
+test('R6-184: airbnbUrl ohne Budget oder mit unsinnigem Mindestpreis lässt price_min weg', { skip }, () => {
+  const w = bootApp();
+  const q = o => new URL(w.StayMatch.airbnbUrl({ lat: 47.8, lon: 13.04, name: 'A', city: 'B', ...o })).searchParams;
+  assert.equal(q({ priceMinNight: 100 }).get('price_min'), null);
+  assert.equal(q({ priceMaxNight: 100, priceMinNight: 100 }).get('price_min'), null);
+  assert.equal(q({ priceMaxNight: 101, priceMinNight: 50.4 }).get('price_min'), '50');
+});
