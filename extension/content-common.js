@@ -119,8 +119,10 @@
   const settings = { showBadges: true, theme: 'auto' };
   const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : '';
   // Panel-Position: links/rechts angedockt (panelSide) oder frei verschoben (panelPos = linke obere Ecke in px); Standard rechts unten
+  // R6-48: unter 520 px sitzt das Panel als Blatt am unteren Rand; eine gemerkte Position gilt dort nicht
+  const narrow = () => innerWidth < 520;
   function placeBox(box) {
-    const p = settings.panelPos, ok = p && Number.isFinite(p.x) && Number.isFinite(p.y);
+    const p = narrow() ? null : settings.panelPos, ok = p && Number.isFinite(p.x) && Number.isFinite(p.y);
     box.classList.toggle('left', !ok && settings.panelSide === 'left');
     for (const k of ['left', 'top', 'right', 'bottom', 'maxHeight']) box.style[k] = '';
     if (ok) { box.style.left = Math.max(0, Math.min(p.x, innerWidth - 80)) + 'px'; box.style.top = Math.max(0, Math.min(p.y, innerHeight - 40)) + 'px'; box.style.right = 'auto'; box.style.bottom = 'auto'; }
@@ -158,7 +160,7 @@
       if (!(next > bottom) || innerHeight - next < 220) return;
       bottom = next;
       box.style.bottom = bottom + 'px';
-      box.style.maxHeight = `min(80vh, calc(100vh - ${bottom + 42}px))`; // 16 px Rand oben + 26 px Innenabstand und Rahmen
+      box.style.maxHeight = `min(${narrow() ? 60 : 80}vh, calc(100vh - ${bottom + 42}px))`; // 16 px Rand oben + 26 px Innenabstand und Rahmen
     }
   }
   // Banner und Chat erscheinen oft erst nach dem Panel oder verschwinden wieder: neu messen (Scrollstand behalten)
@@ -179,7 +181,7 @@
   function makeDraggable(box, handle) {
     let drag = null;
     handle.addEventListener('pointerdown', e => {
-      if (e.button > 0 || e.target.closest?.('button, a')) return;
+      if (narrow() || e.button > 0 || e.target.closest?.('button, a')) return;
       const r = box.getBoundingClientRect();
       drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
       try { handle.setPointerCapture?.(e.pointerId); } catch {}
@@ -246,7 +248,7 @@
 
   const CSS = `
     :host { all: initial; }
-    .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 62px); max-height: 80vh; overflow: auto;
+    .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; max-height: 80vh; overflow: auto;
       background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
       font: 13px/1.45 system-ui, -apple-system, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.18);
       --bg: #fff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc; --accent: #e0475b; --good: #1f9d6b; --warn: #b86e00; }
@@ -287,6 +289,10 @@
     .row { display: flex; gap: 6px; margin: 6px 0; } .row button { flex: 1; }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
+    @media (max-width: 519px) {
+      .box, .box.left, .box.wide { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; max-height: 60vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
+      .head { flex-wrap: wrap; }
+    }
   `;
 
   let cssSheet;

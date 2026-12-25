@@ -123,3 +123,12 @@ test('R6-47: Esc im Panel klappt ein, Esc auf der Seite nicht', { skip }, async 
   assert.ok(box(doc).classList.contains('min'));
   assert.equal(root(doc).activeElement.dataset.key, 'toggle');
 });
+
+test('R6-48: auf schmalen Fenstern gilt die gemerkte Position nicht', { skip }, async () => {
+  const chrome = chromeMock({ settings: { panelPos: { x: 200, y: 100 } } });
+  const { doc, w } = await open({ chrome });
+  assert.equal(box(doc).style.left, '200px');
+  w.innerWidth = 400;
+  w.dispatchEvent(new w.Event('resize'));
+  assert.equal(box(doc).style.left, '');
+});
