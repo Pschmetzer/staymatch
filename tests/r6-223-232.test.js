@@ -20,3 +20,11 @@ test('R6-224: #status und Veto-Warnung werden nur bei neuem Inhalt beschrieben',
   assert.match(js, /say\(\$\('status'\), t\('\{a\} Viertel und \{p\} Orte ausgewertet\.'/);
   assert.match(js, /say\(el\.querySelector\('\[data-warn\]'\)/);
 });
+
+test('R6-225: Kontrastmodus macht Balken, Punkte und Plaketten sichtbar', () => {
+  for (const f of ['app.html', 'en/app.html']) {
+    const css = /@media \(forced-colors: active\) \{[\s\S]*?\.result \.score[^}]*\} \}/.exec(web(f))[0];
+    assert.match(css, /\.bar i \{ forced-color-adjust:none; background:Highlight !important; \}/);
+    for (const sel of ['.bar {', '.badge {', '.chip.low', '.dot']) assert.ok(css.includes(sel), sel);
+  }
+});
