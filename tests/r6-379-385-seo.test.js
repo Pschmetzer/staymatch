@@ -34,3 +34,8 @@ test('R6-381: JSON-LD mit WebSite, Organization und passender Sprache', () => {
     assert.doesNotMatch(app.operatingSystem, /Chrome(?!OS)|Edge|Brave|Web/, f);
   }
 });
+
+test('R6-382: softwareVersion im JSON-LD ist die Version aus dem Manifest', () => {
+  const { version } = JSON.parse(fs.readFileSync(path.join(root, 'extension', 'manifest.json'), 'utf8'));
+  for (const f of ['index.html', 'en.html']) assert.equal(ldOf(f).find(x => x['@type'] === 'SoftwareApplication').softwareVersion, version, f);
+});
