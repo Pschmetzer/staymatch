@@ -618,7 +618,12 @@
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
   const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  let started = false;
+  // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
+  const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
   function start() {
+    started = true;
+    clearTimeout(startGuard);
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
     if (!SMC.search || !SMC.room) {
       console.debug('StayMatch: Modul fehlt', { search: !!SMC.search, room: !!SMC.room });

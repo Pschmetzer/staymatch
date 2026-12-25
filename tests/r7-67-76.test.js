@@ -17,3 +17,11 @@ test('R7-75: Kopier-Rückfall gibt den Fokus an den Knopf im Panel zurück', { s
   assert.equal(shadow(doc, 'sm-search').activeElement, button);
   assert.equal(doc.getElementById('sm-clip'), null);
 });
+
+for (const missing of ['content-search.js', 'content-listing.js']) {
+  test(`R7-76: ohne ${missing} erscheint ein Hinweis statt Stille`, { skip }, async () => {
+    const { doc } = makePage({ body: searchBody(), scripts: CONTENT_SCRIPTS.filter(f => f !== missing), test: { startGuard: 20 } });
+    const box = await until(() => shadow(doc, 'sm-error')?.querySelector('.box'));
+    assert.match(box.textContent, /Plugin unvollständig/);
+  });
+}
