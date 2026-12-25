@@ -772,7 +772,6 @@
     const lines = [];
     const add = x => { if (x) lines.push(typeof x === 'string' ? x : x.text); };
     add(mixedUnits(opt.pool));
-    add(priceAnchor(list, ctx));
     add(budgetRest(top[0], ctx));
     add(budgetLever(list, ctx));
     cheapTwins(top, list).forEach(add);

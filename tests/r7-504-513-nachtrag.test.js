@@ -36,3 +36,12 @@ test('R7-506 Verschiebe-Links: Mediane bei Anreise ±1 Tag werden verglichen', (
   assert.match(notes([e('2026-05-06', 101)])[0], /etwa wie/);
   assert.deepEqual(notes([e('2026-05-07', 90), e('2026-05-04', 90, 5), { ...e('2026-05-04', 90), path: '/s/Y' }]), []);
 });
+
+test('R7-508 Preisanker steht im Panel-Kopf, ab 8 Preisen', { skip }, async () => {
+  const box = await panel(CARDS(false, 9));
+  const anchor = box.querySelector('.sm-anchor');
+  assert.match(anchor.textContent, /Preisrahmen pro Nacht/);
+  assert.equal(anchor.closest('details'), null);
+  assert.equal(box.textContent.split('Preisrahmen pro Nacht').length, 2);
+  assert.equal((await panel(CARDS(false, 5))).querySelector('.sm-anchor'), null);
+});
