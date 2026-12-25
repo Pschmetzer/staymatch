@@ -107,7 +107,7 @@ function roomLink(i) {
 }
 
 function itemRow(i) {
-  return h('a', { class: 'item', href: roomLink(i), target: '_blank' },
+  return h('a', { class: 'item', href: roomLink(i), target: '_blank', rel: 'noopener' },
     h('div', {},
       h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && I18n.date(i.lastSeen)].filter(Boolean).join(' · ')),
@@ -127,7 +127,7 @@ function topPrice(l) {
 }
 
 function topRow(l, n) {
-  return h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', style: 'display:block' },
+  return h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener', style: 'display:block' },
     h('span', { class: 'score' }, l.score),
     h('div', {}, `${n}. ${l.title || l.kind || t('popup.stay')}`),
     h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
@@ -157,7 +157,7 @@ function miniMap(entries) {
     const [x, y] = at(n), url = safeUrl(i.url), name = i.title || t('popup.stay');
     const num = svg('text', { x, y: y + 3.5, 'text-anchor': 'middle' }); num.textContent = String(n + 1);
     const title = svg('title'); title.textContent = `${n + 1}. ${name}`;
-    map.append(svg('a', { ...(url === '#' ? {} : { href: url, target: '_blank' }), class: cmpIds.includes(i.id) ? 'on' : '', 'aria-label': `${n + 1}. ${name}` }, title, svg('circle', { cx: x, cy: y, r: 9 }), num));
+    map.append(svg('a', { ...(url === '#' ? {} : { href: url, target: '_blank', rel: 'noopener' }), class: cmpIds.includes(i.id) ? 'on' : '', 'aria-label': `${n + 1}. ${name}` }, title, svg('circle', { cx: x, cy: y, r: 9 }), num));
   });
   return [map, h('ol', {}, pts.map(i => h('li', {}, i.title || t('popup.stay'))))];
 }
