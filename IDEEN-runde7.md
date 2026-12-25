@@ -113,7 +113,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 ### Brücke zur Web-App (bridge.js)
 
 81. **R7-81** 🟠 **Zweiter Tab der Web-App wird nicht übernommen** (`extension/bridge.js:30`) Nur das eigene Event zählt; rechnet man in einem anderen Tab, kommt die Reise erst nach Neuladen an. Zusätzlich `storage`-Event auf `sm_trip` hören. (S) [x] Status: erledigt, bereits auf main (bridge.js hört auf das storage-Event, Test in r7-extension-w2). [dc-task:3872129429]
-82. **R7-82** 🟠 **Nur die ersten 60 Viertel** (`extension/bridge.js:16`) Die Web-App schreibt deutlich mehr Viertel, die Brücke nimmt die ersten 60. Unterkünfte in den übrigen bekommen ein entfernteres oder gar kein Viertel. Grenze anheben oder nach Lage statt Reihenfolge auswählen. (S)
+82. **R7-82** 🟠 **Nur die ersten 60 Viertel** (`extension/bridge.js:16`) Die Web-App schreibt deutlich mehr Viertel, die Brücke nimmt die ersten 60. Unterkünfte in den übrigen bekommen ein entfernteres oder gar kein Viertel. Grenze anheben oder nach Lage statt Reihenfolge auswählen. (S) [x] Status: erledigt, bereits auf main (Grenze 300, die größte mitgelieferte Stadt hat 250 Viertel). [dc-task:0499897262]
 83. **R7-83** 🟢 **`num` akzeptiert `true`** (`extension/bridge.js:6`) `+true` ist 1, `nights: true` würde 1 Nacht. Nur Zahl oder String zulassen. (S)
 84. **R7-84** 🟢 **Wünsche und Typen ungeprüft** (`extension/bridge.js:14-15`) Beliebige Strings werden gespeichert, erst content-search filtert. Gleich gegen die Schlüssel von `WISHES` und `PRESETS` prüfen. (S)
 
