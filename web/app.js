@@ -402,7 +402,7 @@ const errorText = e => {
   return t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.');
 };
 const GEOCODE_MS = 15000; // R6-238: hängt Nominatim, bliebe sonst „Schritt 1 von 3“ stehen (ohne AbortSignal.any: ältere Browser)
-async function geocode(city, signal) {
+async function geocode(city, signal, accept) { // accept: nur solche Treffer (Reiseziel); der Ankerpunkt sucht auch Bahnhöfe
   const ctrl = new AbortController(), stop = () => ctrl.abort();
   let late = false;
   const timer = setTimeout(() => { late = true; stop(); }, GEOCODE_MS);
@@ -416,8 +416,8 @@ async function geocode(city, signal) {
     if (late) throw SM.failure('server', t('Die Ortssuche antwortet nicht – bitte gleich nochmal versuchen.'));
     netFail(e);
   } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', stop); }
-  const choices = SM.placeChoices(results);
-  if (!choices.length) throw noRetry(t('Stadt nicht gefunden'));
+  const choices = SM.placeChoices(results, 4, accept);
+  if (!choices.length) throw noRetry(SM.placeChoices(results).length ? t('Bitte eine Stadt eingeben. „{name}“ ist eine Straße oder ein einzelner Ort.', { name: city }) : t('Stadt nicht gefunden'));
   return choices;
 }
 // Zentrum und Suchfläche: Logik und Mindestgröße stehen in shared/core.js
@@ -557,7 +557,7 @@ async function run(pick) {
     if (!rows) {
       let res = pick;
       if (!res) {
-        const choices = await geocode(city, signal);
+        const choices = await geocode(city, signal, SM.isDestination);
         if (choices.length > 1) { showChoices(choices); return; }
         res = choices[0];
       }

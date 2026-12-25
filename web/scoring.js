@@ -65,14 +65,18 @@
     const t = a.group.total === b.group.total ? 0 : a.group.total > b.group.total ? 1 : 2;
     return { cats, persons, total: { a: a.group.total, b: b.group.total, win: t } };
   }
+  // Reiseziel oder Straße, Strand, Sehenswürdigkeit? Nominatim nennt die Art in addresstype; ohne Angabe gilt der Treffer (R6-239)
+  const PLACE_KINDS = /^(city|town|village|hamlet|municipality|borough|suburb|quarter|neighbourhood|city_district|district|city_block|island|islet|archipelago|postcode|administrative)$/;
+  const isDestination = r => !r.addresstype || PLACE_KINDS.test(r.addresstype);
   // Nominatim-Treffer → eindeutige, ähnlich wichtige Orte (Paris, Frankreich vs. Paris, Texas). Mehr als einer = nachfragen.
-  function placeChoices(results, max = 4) {
+  function placeChoices(results, max = 4, accept) {
     if (!Array.isArray(results)) return [];
     const ok = results.filter(r => r && r.boundingbox && r.display_name && Number.isFinite(+r.lat) && Number.isFinite(+r.lon));
     const top = Math.max(0, ...ok.map(r => +r.importance || 0));
     const seen = new Set(), out = [];
     for (const r of ok) {
-      if (top && (+r.importance || 0) < top * 0.5) continue;
+      if (top && (+r.importance || 0) < top * 0.5) continue; // Schwelle vor accept: sonst rückt ein unwichtiger Namensvetter an die Stelle des Aussortierten
+      if (accept && !accept(r)) continue;
       const key = r.display_name.split(',').map(x => x.trim()).filter((_, i, arr) => i === 0 || i >= arr.length - 2).join('|').toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key); out.push(r);
@@ -683,7 +687,7 @@
     </article>`;
   }
 
-  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
+  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, isDestination, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

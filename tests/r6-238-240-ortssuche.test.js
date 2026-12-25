@@ -18,3 +18,33 @@ test('R6-238: hängt Nominatim, kommt nach dem Zeitlimit eine Meldung mit „Noc
   assert.equal($('retry').hidden, false);
   w.close();
 });
+
+const hit = (addresstype, name, extra) => ({ addresstype, display_name: name, lat: '41.9', lon: '12.5', importance: 0.8, boundingbox: ['41.8', '42.0', '12.4', '12.6'], ...extra });
+async function searchFor(results, term) {
+  let overpass = 0;
+  const w = dom.bootApp({ fetch: async u => {
+    if (u.includes('nominatim')) return { ok: true, status: 200, json: async () => results };
+    if (/overpass/.test(u)) overpass++;
+    return undefined;
+  } });
+  const $ = id => w.document.getElementById(id);
+  $('city').value = term;
+  $('f').dispatchEvent(new w.Event('submit', { cancelable: true }));
+  await dom.until(() => !$('go').disabled && (/Fehler:|Mehrere/.test($('status').textContent) || overpass));
+  const out = { status: $('status').textContent, retry: !$('retry').hidden, overpass };
+  w.close();
+  return out;
+}
+
+test('R6-239: Straße oder Strand ist kein Reiseziel', { skip: !dom }, async () => {
+  const r = await searchFor([hit('road', 'Hauptstraße, Irgendwo'), hit('beach', 'Strand, Anderswo')], 'Hauptstraße 9x');
+  assert.match(r.status, /Bitte eine Stadt eingeben. „Hauptstraße 9x“/);
+  assert.equal(r.overpass, 0);
+  assert.equal(r.retry, false);
+});
+
+test('R6-239: Orte und Stadtteile gelten, Treffer ohne Angabe auch', () => {
+  const SM = require('../web/scoring.js') && globalThis.StayMatch;
+  for (const k of ['city', 'town', 'village', 'municipality', 'borough', 'suburb', 'island', undefined]) assert.ok(SM.isDestination({ addresstype: k }), String(k));
+  for (const k of ['road', 'beach', 'railway', 'amenity', 'tourism', 'house']) assert.ok(!SM.isDestination({ addresstype: k }), k);
+});
