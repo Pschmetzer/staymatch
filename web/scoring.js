@@ -319,14 +319,15 @@
     return out.filter(x => x.pts).sort((x, y) => Math.abs(y.pts) - Math.abs(x.pts));
   }
 
-  // „Ohne Tom wäre …“: für jede Person das beste Viertel, wenn sie nicht dabei wäre (nur wenn es sich ändert)
+  // „Ohne Tom wäre …“: für jede Person das beste Viertel, wenn sie nicht dabei wäre (nur wenn es sich ändert).
+  // areas mit den per Veto ausgeschlossenen übergeben: ohne Tom gilt auch Toms Veto nicht (R6-204).
   function whatIfWithout(areas, people, fairness, bestName) {
     if (people.length < 2 || !areas.length) return [];
     const out = [];
     people.forEach((p, i) => {
       const rest = people.filter((_, j) => j !== i);
       let best = null, bt = -1;
-      for (const a of areas) { const t = groupScore(a.norm, rest, fairness).total; if (t > bt) { bt = t; best = a; } }
+      for (const a of areas) { if (vetoes(a.norm, rest, a.counts).length) continue; const t = groupScore(a.norm, rest, fairness).total; if (t > bt) { bt = t; best = a; } }
       if (best && (typeof bestName === 'object' ? best !== bestName : best.name !== bestName)) out.push({ name: p.name, area: best.name, total: bt });
     });
     return out;

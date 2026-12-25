@@ -737,7 +737,7 @@ function computeRest(r) {
   if (document.documentElement.dataset.staymatchExtension) extText();
   saveTrip(geo, byTotal, ppl);
   renderHead();
-  renderWhatIf(byTotal, ppl);
+  renderWhatIf(byTotal, SM.sortAreas(withData, 'fair'), ppl);
   renderResults();
   const left = (onlyFav ? pool.length : SM.pickDiverse(pool, Infinity, minDist).length) - ranked.length; // nur, was „Mehr“ wirklich zeigen kann
   $('more').hidden = !(ranked.length >= shown && left > 0);
@@ -768,10 +768,10 @@ function renderHead() {
 $('sort').addEventListener('change', () => { sortMode = $('sort').value; shown = 8; compute(); });
 
 // „Ohne Tom wäre …“: zeigt, wo der Kompromiss steckt
-function renderWhatIf(byTotal, ppl) {
+function renderWhatIf(byTotal, all, ppl) { // all: auch die per Veto ausgeschlossenen
   const el = $('whatif');
   if (ppl.length < 2 || !byTotal.length) { el.innerHTML = ''; return; }
-  const list = SM.whatIfWithout(byTotal.slice(0, 250), ppl, fairness, byTotal[0]).slice(0, 3);
+  const list = SM.whatIfWithout(all, ppl, fairness, byTotal[0]).slice(0, 3);
   el.innerHTML = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
 }
 

@@ -16,3 +16,12 @@ test('R6-203: ab 10 Personen zählen die zwei schwächsten, darunter die eine', 
   assert.equal(ten.total, 50);
   assert.equal(ten.min, 0, 'min bleibt der wirklich schwächste Wert (Begründungstexte)');
 });
+
+test('R6-204: „ohne Tom“ sieht auch Viertel, die nur Toms Veto ausschließt', () => {
+  const counts = party => ({ party, chill: 0 });
+  const quiet = { name: 'Ruhig', norm: norm({ sights: 0.6 }), counts: counts(0) };
+  const bars = { name: 'Bars', norm: norm({ sights: 1, party: 1 }), counts: counts(100) };
+  const ppl = [who('Lena', 'sights'), who('Tom', 'sights', { veto: ['party'] })];
+  const out = SM.whatIfWithout([quiet, bars], ppl, 0.6, quiet);
+  assert.deepEqual(out.map(x => [x.name, x.area]), [['Tom', 'Bars']]);
+});
