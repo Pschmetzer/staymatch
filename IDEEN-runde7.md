@@ -190,7 +190,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 132. [x] **R7-132** 🟢 **Keine Personennamen im Airbnb-DOM** (`tests/plugin-dom.test.js:12`) Reise mit `minName` laden und prüfen, dass außerhalb des Shadow kein Name steht. (S) Status: PR – Test „R7-132“ in plugin-dom.test.js: außerhalb des Shadow Root steht kein Personenname. [dc-task:0013203544]
 133. [x] **R7-133** 🟢 **Unterkunftsfelder im DOM-Pfad** (`tests/plugin-dom.test.js:145-153`) `houseRules`, `cancellation`, `scamSignals` über `roomData` ungetestet, nur die reinen Funktionen. (S) Status: PR – Stand schon auf main (`houseRules`/`cancellation` über die Unterkunftsseite in r7-extension-w2.test.js, `scamSignals` in r7-extension.test.js); nur abgehakt. [dc-task:1240505312]
 134. [x] **R7-134** 🟢 **Ruhezeit mit am/pm** (`tests/r5-parser.test.js:92-93`) Nur 24-Stunden-Formate geprüft. (S) Status: PR – Stand schon auf main (am/pm-Fälle in r7-extension-w2.test.js); nur abgehakt. [dc-task:1287432622]
-135. **R7-135** 🟢 **Singular-Schlafzimmer und w/v im Titel** (`tests/r5-parser.test.js`, `extension/parse.js:104`, `extension/parse.js:122`) „1 habitación“, „1 camera da letto“, „Apartament w Krakowie“ als Fälle. (S)
+135. [x] **R7-135** 🟢 **Singular-Schlafzimmer und w/v im Titel** (`tests/r5-parser.test.js`, `extension/parse.js:104`, `extension/parse.js:122`) „1 habitación“, „1 camera da letto“, „Apartament w Krakowie“ als Fälle. (S) Status: PR – Stand schon auf main („1 habitación“, „1 camera da letto“, „Apartament w Krakowie“ in r7-extension-w2.test.js); nur abgehakt. [dc-task:4155184816]
 
 ## Viertel-Finder (Web-App)
 
