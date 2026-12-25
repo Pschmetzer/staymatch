@@ -1019,10 +1019,11 @@
     const points = (c.beach ? trip.beaches : trip.stations) || [];
     // Nur wenn die abgefragte Fläche den ganzen Umkreis abdeckt, kann nichts Näheres außerhalb liegen
     const limit = Math.max(1400, c.walk + 1000), [s, w, n, e] = trip.bbox || [];
-    const dLat = limit / 111320, dLon = dLat / Math.cos(listing.lat * Math.PI / 180);
+    const lat0 = +listing.lat, lon0 = +listing.lon; // JSON-LD liefert Koordinaten auch als Text
+    const dLat = limit / 111320, dLon = dLat / Math.cos(lat0 * Math.PI / 180);
     // Gespeicherte Orte können aus einer um bis zu 0,001° anderen Fläche stammen (Cache-Schlüssel auf 3, Abfrage auf 4 Stellen gerundet)
     const PAD = 0.0011;
-    if (!(listing.lat - dLat >= s + PAD && listing.lat + dLat <= n - PAD && listing.lon - dLon >= w + PAD && listing.lon + dLon <= e - PAD)) return null;
+    if (!(lat0 - dLat >= s + PAD && lat0 + dLat <= n - PAD && lon0 - dLon >= w + PAD && lon0 + dLon <= e - PAD)) return null;
     let m = Infinity;
     for (const [lat, lon] of points) m = Math.min(m, root.StayMatchCore.distM(listing, { lat, lon }));
     if (!Number.isFinite(m) || m <= limit) return null;

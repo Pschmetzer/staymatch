@@ -128,13 +128,14 @@
   let currentRoom = null;
   // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
   let seen = null;
-  const pageState = () => ({ sections: 3 - P.roomDiagnose(document).missing.length, reviews: outer(REVIEWS).reduce((n, e) => n + e.textContent.length, 0), book: document.querySelector(BOOK)?.textContent || '' });
+  const pageState = () => ({ sections: 3 - P.roomDiagnose(document).missing.length, reviews: outer(REVIEWS).reduce((n, e) => n + e.textContent.length, 0), book: document.querySelector(BOOK)?.textContent || '',
+    text: outer('[data-section-id*="SAFETY"], [data-section-id*="MEET_YOUR_HOST"], [data-section-id*="HOST_PROFILE"]').reduce((n, e) => n + e.textContent.length, 0) });
   const MAX_REREADS = 10;
   // Nach DOM-Änderungen (Router): nur neu lesen, wenn mehr Bewertungstext oder ein anderer Preis da ist
   function refreshRoom(id) {
     if (seen?.id !== id || seen.rereads >= MAX_REREADS) return;
     const now = pageState();
-    if (!(now.sections > seen.sections || now.reviews > seen.reviews || (now.book && now.book !== seen.book))) return;
+    if (!(now.sections > seen.sections || now.reviews > seen.reviews || now.text > seen.text || (now.book && now.book !== seen.book))) return;
     seen.rereads++;
     reread(id);
   }

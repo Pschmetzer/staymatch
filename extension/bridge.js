@@ -16,7 +16,8 @@
       people: list(t.people, 30, p => p && typeof p === 'object' ? { name: str(p.name, 40) || '', type: str(p.type, 20) || '' } : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined),
       wishes: list(t.wishes, 30, w => typeof w === 'string' ? w.slice(0, 40) : undefined),
       // R7-550: Stationen und Strände aus dem Viertel-Finder, nur Koordinaten
-      stations: list(t.stations, 4000, point), beaches: list(t.beaches, 500, point),
+      // zu lange Listen ganz weglassen: ein gekürzter Teil ergäbe falsche „zu weit“-Warnungen
+      stations: t.stations?.length > 4000 ? undefined : list(t.stations, 4000, point), beaches: t.beaches?.length > 500 ? undefined : list(t.beaches, 500, point),
       bbox: Array.isArray(t.bbox) && t.bbox.length === 4 && t.bbox.every(x => num(x, -180, 180) !== undefined) ? t.bbox.map(Number) : undefined,
       // R7: ohne Wert (total) ist ein Viertel nutzlos und machte den Passt-Wert NaN
       areas: list(t.areas, 300, a => a && typeof a === 'object' && num(a.total, 0, 100) !== undefined ? Object.fromEntries(Object.entries({

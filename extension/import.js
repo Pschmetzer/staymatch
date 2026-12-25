@@ -47,7 +47,7 @@
     booked: v => isObj(v) ? pick(BOOKED, v) : undefined,
   };
   // R7-550: Stationen, Strände und abgefragte Fläche der Reise überstehen die Sicherung
-  const coords = max => v => Array.isArray(v) ? v.slice(0, max).filter(p => Array.isArray(p) && p.length === 2 && p.every(x => num(x) !== undefined)).map(p => p.map(Number)) : undefined;
+  const coords = max => v => Array.isArray(v) && v.length <= max ? v.filter(p => Array.isArray(p) && p.length === 2 && p.every(x => num(x) !== undefined)).map(p => p.map(Number)) : undefined;
   const TRIP_FIELDS = {
     stations: coords(4000), beaches: coords(500), bbox: v => Array.isArray(v) && v.length === 4 && v.every(x => num(x) !== undefined) ? v.map(Number) : undefined,
     savedAt: num, city: str(80), checkin: str(10), checkout: str(10), nights: num, budget: num, wishes: strs(30, 40),

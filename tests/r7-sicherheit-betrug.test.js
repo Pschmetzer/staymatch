@@ -160,3 +160,22 @@ test('R7 Review: Popup zeigt Zeile und Hilfe einer gespeicherten Suche mit Betru
   assert.match(doc.getElementById('list').textContent, /Loft Mitte/);
   assert.doesNotMatch(doc.getElementById('list').textContent, /\[object/);
 });
+
+test('R7 Review 2: Schloss ohne Defekt, verkürzte Verneinung, zu lange Listen, Koordinaten als Text', () => {
+  const H = globalThis.StayMatchHints, flat = x => H.safety(H.reviewHintData(x)).flat;
+  for (const x of ['Die Wohnungstür mussten wir nicht abschließen. Sie verriegelt automatisch.', "There wasn't a break-in.", "We didn't have a break-in."]) assert.deepEqual(flat(x), [], x);
+  for (const x of ['Wir konnten die Wohnungstür nicht abschließen.', 'Die Tür konnten wir nicht abschließen.']) assert.deepEqual(flat(x), ['⚠️ Wohnung unsicher'], x);
+  const points = Array.from({ length: 501 }, () => [1, 2]);
+  const back = globalThis.StayMatchImport.parseImport(JSON.stringify({ listings: {}, trip: { savedAt: 1, beaches: points, stations: [[1, 2]] } })).trip;
+  assert.deepEqual([back.beaches, back.stations], [undefined, [[1, 2]]]);
+  const trip = { areas: [{ name: 'A', lat: 41.38, lon: 2.17, total: 80 }], beaches: [[41.41, 2.17]], bbox: [41.3, 2.1, 41.46, 2.24] };
+  assert.ok(X.locationClaim({ title: 'Am Strand', lat: '41.38', lon: '2.17' }, trip));
+});
+
+test('R7 Review 2: spät geladener Sicherheits-Abschnitt wird nachgelesen', { skip }, async () => {
+  const body = `<script type="application/ld+json">${JSON.stringify({ name: 'Loft', aggregateRating: { ratingValue: '4.8', ratingCount: '55' } })}</script>`;
+  const { doc } = makePage({ body, url: 'https://www.airbnb.de/rooms/782', chrome: chromeMock() });
+  await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
+  doc.body.insertAdjacentHTML('beforeend', '<div data-section-id="SAFETY_DEFAULT">Außenkamera vorhanden</div>');
+  assert.ok(await until(() => /kamera/i.test(shadow(doc, 'sm-room')?.textContent || ''), 8000), 'Kamera fehlt');
+});
