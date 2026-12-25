@@ -460,6 +460,9 @@
         b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') b.onclick(e); };
       }
       show();
+      // R6-69: Rolle und Name, sonst liest der Screenreader nur eine Zahl ohne Zusammenhang (anklickbar: button, sonst note)
+      b.setAttribute('role', settings.scoreOnly ? 'note' : 'button');
+      b.setAttribute('aria-label', [t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', b.title])].filter(Boolean).join('. '));
       card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
     }
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)

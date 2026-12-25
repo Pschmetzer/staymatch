@@ -91,3 +91,15 @@ test('R6-68: Plakette kurz, lang bei Fokus und Hover, Enter öffnet die Begründ
   await D.until(() => /Warum /.test(box(doc).textContent));
   assert.ok(box(doc).querySelector('.item[role="status"]'));
 });
+
+test('R6-69: Plakette hat Rolle und sprechenden Namen', { skip }, async () => {
+  const { doc } = await boot();
+  const b = doc.querySelector('[data-staymatch-badge]');
+  assert.equal(b.getAttribute('role'), 'button');
+  assert.match(b.getAttribute('aria-label'), /^StayMatch Passt-Wert \d+ von 100\. /);
+  const shot = await boot({ chrome: D.chromeMock({ settings: { scoreOnly: true } }) });
+  const n = shot.doc.querySelector('[data-staymatch-badge]');
+  assert.equal(n.getAttribute('role'), 'note');
+  assert.match(n.getAttribute('aria-label'), /^StayMatch Passt-Wert \d+ von 100$/);
+  assert.equal(n.getAttribute('tabindex'), null);
+});
