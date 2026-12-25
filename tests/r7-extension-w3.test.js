@@ -76,12 +76,10 @@ test('R7: Ranking: Preise gruppiert, Gleichstand ohne Luxus-Wunsch günstiger zu
   assert.ok(R.shareText([{ title: 'X', note: 'geheim' }], { notes: true }).includes('geheim'));
   const area = R.areaFor({ locality: 'Sant Gervasi' }, [{ name: 'Sant Gervasi Galvany', lat: 41.40, lon: 2.14, total: 80 }, { name: 'Sant Gervasi Bonanova', lat: 41.42, lon: 2.12, total: 60 }]);
   assert.ok(Math.abs(area.lat - 41.41) < 1e-9 && Math.abs(area.lon - 2.13) < 1e-9);
-  // gestaffelte Abzüge
+  // R5-109: Besuchs-Warnungen kosten keine Punkte (auch nicht gestaffelt)
   const base = { id: '1', rating: 4.8, reviewCount: 50 };
   const s0 = R.scoreListing(base, {}).score;
-  const once = R.scoreListing(base, { known: new Map([['1', { hints: ['⚠️ laut'] }]]) }).score;
-  const often = R.scoreListing(base, { known: new Map([['1', { hints: ['⚠️ laut (10×)'] }]]) }).score;
-  assert.ok(s0 - once < s0 - often);
+  assert.equal(R.scoreListing(base, { known: new Map([['1', { hints: ['⚠️ laut (10×)'] }]]) }).score, s0);
   // Prior aus der Seite: ein Markt mit Median 4,85
   const many = Array.from({ length: 6 }, (_, i) => ({ id: 'm' + i, rating: 4.85, reviewCount: 100 }));
   const few = { id: 'f', rating: 5.0, reviewCount: 3 };
