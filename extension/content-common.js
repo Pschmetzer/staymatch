@@ -413,7 +413,9 @@
   document.addEventListener('keydown', onKey, true);
 
     // Kartenverschieben und Zoomen ändert nur diese Parameter; das ist keine neue Suche (Panel und Budgeteingabe bleiben)
-  const MAP_PARAMS = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng', 'zoom', 'zoom_level', 'center_lat', 'center_lng', 'search_by_map', 'map_toggle', 'viewport_width', 'viewport_height', 'update_selected_filters'];
+  const MAP_PARAMS = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng', 'zoom', 'zoom_level', 'center_lat', 'center_lng', 'search_by_map', 'map_toggle', 'viewport_width', 'viewport_height', 'update_selected_filters',
+    // R5-114: ändert Airbnb beim Verschieben mit (search_type=user_map_move); echte Filter haben eigene Parameter
+    'search_type', 'bbox', 'screen_size', 'federated_search_session_id'];
   // Trefferlisten: Suche (/s/…) und Wunschliste (/wishlists/<id>), beide werden gelesen und bewertet
   const isList = path => /^\/s\//.test(path) || /^\/wishlists\/[^/]+/.test(path);
   const searchKey = () => { const u = new URL(location.href); MAP_PARAMS.forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
@@ -427,7 +429,17 @@
     }
     let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null, roomTimer = null;
     const relevant = () => isList(location.pathname) || P.ROOM_RE.test(location.pathname);
+    // R5-113: die Seite nur auf Trefferlisten und Unterkunftsseiten beobachten, sonst ist der Observer abgehängt.
+    // Die Skripte bleiben auf der ganzen Domain geladen: Airbnb wechselt ohne Neuladen dorthin.
+    let observer = null, watching = false;
+    function watch() {
+      const on = relevant() && !document.hidden; // R6-161
+      if (!observer || on === watching) return;
+      watching = on;
+      if (on) observer.observe(document.body, { childList: true, subtree: true }); else observer.disconnect();
+    }
     function route() {
+      watch();
       reposition();
       const path = location.pathname;
       const roomId = path.match(P.ROOM_RE)?.[1];
@@ -446,28 +458,29 @@
     SMC.route = route;
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten
     const hook = () => {
-    const observer = new MutationObserver(muts => {
+    observer = new MutationObserver(muts => {
       // eigene Änderungen ignorieren
       const ours = n => n?.nodeType === 1 && !!n.closest('[data-staymatch]');
-      if (!relevant() && location.href === lastUrl) return; // andere Airbnb-Seiten: nichts tun
       if (muts.every(m => ours(m.target) || (m.addedNodes.length && [...m.addedNodes].every(ours)))) return;
       clearTimeout(debounce); debounce = setTimeout(route, T.debounce ?? 700);
     });
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
     // R7: mit Navigation API kein zusätzliches popstate (sonst lief route() bei Zurück doppelt)
     const hasNav = !!window.navigation?.addEventListener;
-    if (hasNav) window.navigation.addEventListener('navigatesuccess', () => route());
+    if (hasNav) {
+      window.navigation.addEventListener('navigatesuccess', () => route());
+      window.navigation.addEventListener('currententrychange', () => watch()); // auch wenn die Navigation der Seite nicht „erfolgreich“ endet
+    }
     else window.addEventListener('popstate', () => route());
     // R6-161: im verdeckten Tab weder beobachten noch abfragen; beim Zurückkommen einmal nachholen
     let poll = null;
-    const resume = () => {
-      observer.observe(document.body, { childList: true, subtree: true });
-      if (!hasNav) poll = setInterval(() => { if (location.href !== lastUrl) route(); }, 1000);
-    };
-    const pause = () => { observer.disconnect(); clearInterval(poll); clearTimeout(debounce); };
-    document.addEventListener('visibilitychange', () => { pause(); if (!document.hidden) { resume(); route(); } });
+    const startPoll = () => { if (!hasNav) poll = setInterval(() => { if (location.href !== lastUrl) route(); }, 1000); };
+    document.addEventListener('visibilitychange', () => {
+      clearInterval(poll);
+      if (document.hidden) { clearTimeout(debounce); watch(); } else { startPoll(); route(); }
+    });
     route(); // auch ein im Hintergrund geöffneter Tab wird einmal gelesen
-    if (!document.hidden) resume();
+    if (!document.hidden) startPoll();
     };
     T.api = { route, handleSearch: () => SMC.search.handle(), handleRoom: id => SMC.room.handle(id), checkEmpty: () => SMC.search.checkEmpty(), onKey };
     ready.then(hook);

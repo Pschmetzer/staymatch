@@ -58,7 +58,18 @@
         "https://www.airbnb.ca/*",
         "https://www.airbnb.co.nz/*",
         "https://www.airbnb.mx/*",
-        "https://www.airbnb.com.br/*"
+        "https://www.airbnb.com.br/*",
+        "https://www.airbnb.com.ro/*",
+        "https://www.airbnb.hu/*",
+        "https://www.airbnb.co.kr/*",
+        "https://www.airbnb.jp/*",
+        "https://www.airbnb.com.tr/*",
+        "https://www.airbnb.com.ar/*",
+        "https://www.airbnb.cl/*",
+        "https://www.airbnb.com.sg/*",
+        "https://www.airbnb.co.in/*",
+        "https://www.airbnb.is/*",
+        "https://www.airbnb.ae/*"
       ],
       "exclude_matches": [
         "https://*/book/*",
