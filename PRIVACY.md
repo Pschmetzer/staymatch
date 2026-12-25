@@ -27,12 +27,26 @@ Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
   Deren Datenschutzhinweise gelten dort.
 - Vorab geladene Städte (`web/data/`, Skript `scripts/prefetch-cities.mjs`, derzeit 18): Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick. Nur wenn du über der Karte „Hotels (★)“ einschaltest, geht auch für sie eine Anfrage an einen Overpass-Server.
 - Schrift (Inter) und Karten-Bibliothek (Leaflet) werden von der eigenen Seite geladen, nicht von Google oder unpkg.
-- Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Datei). Nach einer Suche steht die Stadt als `?c=…` in der Adresse des Viertel-Finders (für Lesezeichen); beim Neuladen oder Öffnen eines solchen Lesezeichens erreicht sie so den Server.
+- Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Datei). Anbieter ist Vercel Inc., USA; die Protokolle können also in die USA übermittelt werden. Vercel gibt an, unter dem EU-US Data Privacy Framework zertifiziert zu sein (Art. 45 DSGVO). Vercel bietet außerdem einen Auftragsverarbeitungsvertrag (Art. 28 DSGVO) mit EU-Standardvertragsklauseln an; ob er für den hier genutzten Tarif gilt, ist noch nicht bestätigt. Die einsehbaren Laufzeit-Protokolle hält Vercel je nach Tarif zwischen 1 Stunde und 30 Tagen vor; wie lange Vercel selbst IP-Adressen speichert, richtet sich nach den [Datenschutzhinweisen von Vercel](https://vercel.com/legal/privacy-notice). Nach einer Suche steht die Stadt als `?c=…` in der Adresse des Viertel-Finders (für Lesezeichen); beim Neuladen oder Öffnen eines solchen Lesezeichens erreicht sie so den Server.
 - Keine Cookies. `localStorage` wird nur für eigene Funktionen genutzt: Personen, Wünsche, Reise, Design, das zuletzt ausgefüllte Formular (`sm_form`), der Fairness-Regler (`sm_fair`), gespeicherte Gruppen mit den Namen der Personen (`sm_groups`, bis zu 8 Gruppen), gemerkte und ausgeblendete Viertel je Stadt (`sm_fav`, `sm_hidden`) und der Zwischenspeicher der Stadtdaten (24 Stunden). Gruppennamen und Personennamen sind persönliche Angaben; sie bleiben im Browser und lassen sich über die Browser-Einstellungen (Website-Daten löschen) entfernen. `sessionStorage` hält Stadtdaten bis der Tab schließt, wenn der dauerhafte Speicher voll ist. Beides wird nicht gesendet. Darum ist kein Cookie-Banner nötig.
 
 ## Widget auf anderen Seiten
 - Reiseblogs können `staymatch.pro/widget` als iframe einbinden. Beim Öffnen so einer Seite lädt der Browser das Widget von uns; bei Vercel fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Adresse mit Stadt und Viertel, gegebenenfalls die Domain der einbindenden Seite).
 - Das Widget setzt keine Cookies, speichert nichts und lädt nichts von Dritten.
+
+## Verantwortlich und Rechtsgrundlagen
+- Verantwortlich im Sinne der DSGVO ist die im Impressum (https://staymatch.pro/impressum) genannte Person. Die Angaben dort fehlen noch.
+- Server-Protokolle beim Hosting (auch beim Widget): Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: die Website ausliefern, sicher und störungsfrei betreiben).
+- Ortssuche, Orte-Abfrage und Kartenbild bei den OpenStreetMap-Diensten: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: die aufgerufene Suche und Karte liefern). Das Kartenbild wird erst nach deinem Klick geladen.
+- Deine Anfragen an uns: Art. 6 Abs. 1 lit. f DSGVO, bei der Ausübung deiner Rechte lit. c. Auf eine Einwilligung (lit. a) oder einen Vertrag (lit. b) stützen wir zurzeit keine Verarbeitung.
+- Speicher im Browser und im Plugin: Die Daten bleiben auf deinem Gerät. Der Zugriff darauf ist für die Funktionen nötig, die du nutzt (§ 25 Abs. 2 Nr. 2 TDDDG).
+- Du bist nicht verpflichtet, Daten anzugeben. Ohne Abruf der Seite oder ohne Ortsnamen funktionieren die Seite bzw. die Suche aber nicht. Es gibt keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO.
+
+## Deine Rechte
+- Soweit wir personenbezogene Daten über dich verarbeiten: Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18) und, soweit die Voraussetzungen vorliegen, Datenübertragbarkeit (Art. 20).
+- **Widerspruch (Art. 21):** Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen.
+- **Beschwerde (Art. 77):** bei einer Datenschutz-Aufsichtsbehörde, insbesondere dort, wo du wohnst oder arbeitest oder wo du den Verstoß vermutest.
+- Was nur auf deinem Gerät gespeichert ist, kannst du selbst ansehen und löschen.
 
 ## Kontakt
 Datenschutzanfragen (Auskunft, Löschung) und alles mit persönlichen Daten: vertrauliche Meldung auf GitHub https://github.com/Pschmetzer/staymatch/security/advisories/new, im Titel „Datenschutzanfrage“ (GitHub-Konto nötig). Allgemeine Fragen ohne persönliche Daten: Issue im Repository https://github.com/Pschmetzer/staymatch/issues (Issues sind öffentlich).
