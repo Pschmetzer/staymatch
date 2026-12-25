@@ -74,3 +74,20 @@ test('R7-693: Beschreibung als Stichpunkte, Original einen Klick entfernt, nicht
   assert.equal(shown, doc.querySelector('[data-section-id="DESCRIPTION_DEFAULT"]'));
   assert.ok(!JSON.stringify(chrome.data).includes('Schlafsofa'));
 });
+
+test('R7-694: Vorschlag aus der Notiz wird erst nach Klick ein Etikett; Modell-Etiketten tragen 🤖', { skip }, async () => {
+  const { root, chrome } = roomPage('LanguageModel', { answer: '{"tags":["weit vom Meer"]}' });
+  await D.until(() => root() && button(root(), /Schlagworte aus der Notiz/));
+  const note = root().querySelector('#sm-note');
+  note.value = 'zu weit vom Strand, Bad alt';
+  button(root(), /Schlagworte aus der Notiz/).click();
+  await D.until(() => button(root(), /＋ Bad alt/));
+  assert.equal(chrome.data['l:111']?.tags, undefined, 'ohne Klick kein Etikett');
+  button(root(), /Schlagworte vom Modell/).click();
+  await D.until(() => button(root(), /＋ 🤖 weit vom Meer/));
+  button(root(), /＋ 🤖 weit vom Meer/).click();
+  await D.until(() => chrome.data['l:111']?.tags);
+  assert.deepEqual(chrome.data['l:111'].tags, ['weit vom Meer']);
+  assert.deepEqual(chrome.data['l:111'].aiTags, ['weit vom Meer']);
+  await D.until(() => button(root(), /^🤖 weit vom Meer/));
+});

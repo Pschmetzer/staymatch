@@ -43,3 +43,12 @@ test('R7-693 Beschreibung: höchstens 3 Stichpunkte, Zahlen nur aus dem Text', (
   assert.equal(P.parse('\n', data), null);
   assert.equal(P.build({ text: 'x'.repeat(9000) }, 'de').input.length, 6000);
 });
+
+test('R7-694 Notiz: Regeln ohne KI, Modellantwort gekürzt und bereinigt', () => {
+  const P = load('note-tags.js');
+  assert.deepEqual(P.split('zu weit vom Strand, Bad alt'), ['weit vom Strand', 'Bad alt']);
+  assert.deepEqual(P.split('ok'), []);
+  assert.match(P.build({ note: 'Bad alt' }, 'de').options.initialPrompts[0].content, /in German/);
+  assert.deepEqual(P.parse('{"tags":["<b>Bad alt","Bad alt","x","viel zu langes Schlagwort hier",7]}'), ['bBad alt', 'Bad alt']);
+  assert.equal(P.parse('kein JSON'), null);
+});

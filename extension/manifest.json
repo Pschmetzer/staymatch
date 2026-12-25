@@ -107,6 +107,7 @@
         "prompts/pros-cons.js",
         "prompts/reason-sentence.js",
         "prompts/description-points.js",
+        "prompts/note-tags.js",
         "content-common.js",
         "content-search.js",
         "content-listing.js"

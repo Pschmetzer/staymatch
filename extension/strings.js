@@ -1160,6 +1160,10 @@
     "ai.rs.label": "Begründung als Satz",
     "ai.desc.label": "Beschreibung in 3 Stichpunkten",
     "ai.desc.original": "Originaltext zeigen",
+    "ai.tags.rules": "Schlagworte aus der Notiz vorschlagen",
+    "ai.tags.model": "Schlagworte vom Modell",
+    "ai.tags.add": "{tag} als Etikett übernehmen",
+    "ai.tags.none": "Kein Vorschlag aus dieser Notiz.",
     //@@de@@
   });
   I.add('en', {
@@ -2318,6 +2322,10 @@
     "ai.rs.label": "Reasons as one sentence",
     "ai.desc.label": "Description in 3 points",
     "ai.desc.original": "Show original text",
+    "ai.tags.rules": "Suggest tags from the note",
+    "ai.tags.model": "Tags from the model",
+    "ai.tags.add": "Add tag {tag}",
+    "ai.tags.none": "No suggestion from this note.",
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -297,6 +297,28 @@
       view: points => h('div', {}, h('ul', {}, points.map(p => h('li', {}, p))), h('button', { onclick: original }, t('ai.desc.original'))) });
   }
 
+  // R7-694: Schlagworte aus deiner Notiz vorschlagen. Etikett wird erst, was du anklickst (höchstens 5, wie von Hand)
+  const tagNotes = new Map(); // je Unterkunft: Stand der Notiz beim Klick auf „vorschlagen“
+  const tagMark = (item, tag) => (Array.isArray(item.aiTags) && item.aiTags.includes(tag) ? AI?.MARK || '🤖' : '🏷');
+  function tagSuggest(item, note, accept) {
+    const N = window.StayMatchPrompts?.noteTags;
+    if (!N) return null;
+    const out = h('div', { class: 'sm-tagsuggest' });
+    const chips = (tags, fromModel) => h('div', { class: 'chips' }, tags.filter(x => !(item.tags || []).includes(x)).map(x =>
+      h('button', { 'aria-label': t('ai.tags.add', { tag: x }), onclick: () => accept(x, fromModel) }, `＋ ${fromModel ? AI.MARK + ' ' : ''}${x}`)));
+    const fill = () => {
+      const text = tagNotes.get(item.id);
+      if (text == null) return;
+      const rules = N.split(text);
+      out.replaceChildren(...[
+        rules.length ? chips(rules, false) : h('div', { class: 'muted', role: 'status' }, t('ai.tags.none')),
+        AI?.supported('LanguageModel') && text.trim() ? AI.box({ h, id: `ai-tags-${item.id}`, label: t('ai.tags.model'), prompt: N, data: { note: text }, view: tags => chips(tags, true) }) : null,
+      ].filter(Boolean));
+    };
+    fill();
+    return h('div', {}, h('button', { 'data-key': 'tagsuggest', onclick: () => { tagNotes.set(item.id, note.value); fill(); } }, t('ai.tags.rules')), out);
+  }
+
   function roomPanel(item, area, ctx = {}) {
     const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
     if (currentRoom && currentRoom.item.id !== item.id) SMC.rootOf('sm-room')?.querySelector('.box')?.setAttribute('data-stale', '');
@@ -311,7 +333,11 @@
     note.oninput = () => { clearTimeout(roomTimers.get(item.id)); pendingNotes.set(item.id, { note, item }); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); pendingNotes.delete(item.id); save(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
     // Etiketten („Plan A/B“): Schnellwahl plus eigene, bis zu 5; sichtbar und filterbar im Popup
     const tags = item.tags || [];
-    const setTags = async next => roomPanel(await save(item.id, { tags: next.slice(0, 5), note: note.value }), area, ctx);
+    const setTags = async (next, extra = {}) => roomPanel(await save(item.id, { tags: next.slice(0, 5), note: note.value, ...extra }), area, ctx);
+    const acceptTag = (tag, fromModel) => {
+      if (tags.includes(tag) || tags.length >= 5) return;
+      setTags([...tags, tag], fromModel ? { aiTags: [...new Set([...(item.aiTags || []), tag])].slice(-20) } : {});
+    };
     const tagInput = h('input', { type: 'text', maxlength: '20', placeholder: t('room.tag.placeholder'), 'aria-label': t('room.tag.aria'), style: 'width:110px;font:inherit' });
     tagInput.onkeydown = e => { if (e.key === 'Enter') { const t = tagInput.value.replace(/[<>]/g, '').trim().slice(0, 20); if (t && !tags.includes(t)) setTags([...tags, t]); } };
     const ph = item.priceHistory || [];
@@ -391,10 +417,11 @@
       h('div', { class: 'row' },
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
         booked && ctx.people > 1 && total ? h('button', { onclick: async e => { e.target.textContent = (await copyText(advanceText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.advance')) : null),
-      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...['Plan A', 'Plan B', 'Plan C', ...tags.filter(t => !['Plan A', 'Plan B', 'Plan C'].includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
+      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...['Plan A', 'Plan B', 'Plan C', ...tags.filter(t => !['Plan A', 'Plan B', 'Plan C'].includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, `${tagMark(item, t)} ${t}`)), tagInput),
       h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
       note,
       h('div', { class: 'muted', id: 'sm-note-hint' }, t('room.note.hint')),
+      tagSuggest(item, note, acceptTag),
       h('div', { class: 'muted' }, t('room.keys')),
     ], { minimized, label: `StayMatch: ${short}, ${visitsText}` }); // R7: Screenreader erfahren, worum es geht
   }

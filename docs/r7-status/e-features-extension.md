@@ -202,7 +202,7 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-691 | Pro und Contra zweier Inserate | umgesetzt | Knopf unter der Vergleichstabelle; Prompt API auf dem Gerät, nur Tabellenzeilen als Eingabe |
 | R7-692 | Begründung natürlich formulieren | umgesetzt | Knopf je Karte (Summarizer, nur auf Klick); Antwort mit neuen Zahlen wird verworfen; Prüftest tests/r7-ki-prompts.test.js |
 | R7-693 | Lange Beschreibung kürzen | umgesetzt | Unterkunftsseite, Summarizer nur auf Klick; Beschreibung wird nicht gespeichert, Knopf springt zum Original |
-| R7-694 | Notizen automatisch verschlagworten | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
+| R7-694 | Notizen automatisch verschlagworten | umgesetzt | Vorschläge unter der Notiz (Regeln überall, Modell zusätzlich auf Klick); Etikett erst nach Klick, filterbar im Popup |
 | R7-695 | Neue Warnwörter vorschlagen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
 | R7-696 | KI-Kennzeichnung als Regel | braucht Entscheidung | erst sinnvoll, wenn ein KI-Feature freigegeben ist |
 | R7-697 | Verfügbarkeit ehrlich anzeigen | umgesetzt | df82a34 – nur Erkennung im Popup, kein Download |
