@@ -1,10 +1,9 @@
 const SM = window.StayMatch, C = window.StayMatchCore;
 const { t } = window.StayMatchI18n; // Texte: deutscher Text als Schlüssel, englisch aus i18n-en-app.js
 // Namen aus core.js (Typen, Kategorien) am Verwendungsort übersetzen; Bekanntes wird nachgeschlagen, alles andere bleibt unverändert
-const CAT_T = { daily: t('Alltag'), clubs: t('Clubszene'), party: t('Barszene'), chill: t('Chillen'), sights: t('Sightseeing'), food: t('Essen'), transit: t('ÖPNV'), shop: t('Einkaufen'), sport: t('Sport'), kids: t('Kinder'), arts: t('Kultur'), photo: t('Fotospots'), lux: t('Luxusorte') };
 const PRE_T = { daily: t('🛒 Alltag'), party: t('🎉 Party'), chill: t('🌿 Chill'), sights: t('🏛️ Sightseeing'), foodie: t('🍝 Foodie'), family: t('👨‍👩‍👧 Familie'), nature: t('🌲 Natur'), shopping: t('🛍️ Shopping'), sport: t('🏃 Sport'), culture: t('🎭 Kultur'), photos: t('📸 Fotospots'), romantic: t('🕯️ Romantik'), nightowl: t('🦉 Nachteule'), earlybird: t('🌅 Frühaufsteher'), backpacker: t('🎒 Backpacker'), luxury: t('✨ Luxus/Komfort') };
 const LBL = {};
-for (const [k, v] of Object.entries(SM.CATEGORIES)) if (CAT_T[k]) LBL[v.label] = CAT_T[k];
+for (const v of Object.values(SM.CATEGORIES)) LBL[v.label] = t(v.label);
 for (const [k, v] of Object.entries(SM.PRESETS)) if (PRE_T[k]) LBL[v.label] = PRE_T[k];
 const lab = l => Object.hasOwn(LBL, l) ? LBL[l] : l;
 const nightsTxt = n => n === 1 ? t('1 Nacht') : t('{n} Nächte', { n });
@@ -520,11 +519,27 @@ const errorText = e => {
   if (cspBlock && Date.now() - cspBlock.at < 60000) return t('Der Browser hat einen Abruf blockiert (Sicherheitsrichtlinie, {host}). Das ist kein Netzfehler. Bitte melde es uns.', { host: cspBlock.host || '?' });
   return t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.');
 };
-async function geocode(city, signal) {
-  const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal }).catch(netFail);
-  if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
-  const choices = SM.placeChoices(await r.json());
-  if (!choices.length) throw noRetry(t('Stadt nicht gefunden'));
+const GEOCODE_MS = 15000; // R6-238: hängt Nominatim, bliebe sonst „Schritt 1 von 3“ stehen (ohne AbortSignal.any: ältere Browser)
+async function geocode(city, signal, accept) { // accept: nur solche Treffer (Reiseziel); der Ankerpunkt sucht auch Bahnhöfe
+  const ctrl = new AbortController(), stop = () => ctrl.abort();
+  let late = false;
+  const timer = setTimeout(() => { late = true; stop(); }, GEOCODE_MS);
+  if (signal) { if (signal.aborted) stop(); signal.addEventListener('abort', stop); }
+  let results;
+  try {
+    const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal: ctrl.signal });
+    if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
+    results = await r.json();
+  } catch (e) {
+    if (late) throw SM.failure('server', t('Die Ortssuche antwortet nicht – bitte gleich nochmal versuchen.'));
+    netFail(e);
+  } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', stop); }
+  const choices = SM.placeChoices(results, 4, accept);
+  if (!choices.length) {
+    const [top] = SM.placeChoices(results);
+    throw noRetry(!top ? t('Stadt nicht gefunden') : SM.isRegion(top) ? t('Bitte eine Stadt eingeben. „{name}“ ist ein ganzes Land oder eine Region.', { name: city })
+      : t('Bitte eine Stadt eingeben. „{name}“ ist eine Straße oder ein einzelner Ort.', { name: city }));
+  }
   return choices;
 }
 // Zentrum und Suchfläche: Logik und Mindestgröße stehen in shared/core.js
@@ -539,10 +554,27 @@ let indexPromise = null, indexData = null;
 // hasOwn: ein Stadtname wie „constructor“ darf keine Objekt-Eigenschaft treffen (R6-209)
 const cityFile = (idx, c) => SM.cityKeys(c).map(k => Object.hasOwn(idx, k) ? idx[k] : null).find(Boolean);
 const cityId = c => { const f = indexData && cityFile(indexData, c); return f ? String(f).replace(/\.json$/, '') : normCity(c); };
+const fetchIndex = () => fetch('/data/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const loadIndex = () => indexPromise = indexPromise || fetchIndex()
+  .catch(e => { indexPromise = null; throw e; }); // beim nächsten Mal neu versuchen
+// R6-241: Zeigt jemand auf eine Stadt (Maus, Fokus, Finger) oder tippt sie ein, lädt der Browser ihre Daten schon vor. Nicht im Datensparmodus.
+// Eigener Index: ein offline vorgewärmter alter Stand darf der Suche (und damit migrateKeys) nicht untergeschoben werden.
+const warmed = new Set();
+let warmIndex = null;
+async function warmCity(city) {
+  if (!city || navigator.connection?.saveData) return;
+  try {
+    const file = cityFile(await (indexPromise || (warmIndex = warmIndex || fetchIndex())), city);
+    if (!file || warmed.has(file)) return;
+    warmed.add(file);
+    document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'prefetch', href: '/data/' + file }));
+  } catch { warmIndex = null; } // nur Vorwärmen: die Suche meldet Fehler selbst
+}
+for (const type of ['pointerover', 'focusin']) for (const id of ['destGrid', 'cityChips']) $(id).addEventListener(type, e => { const b = e.target.closest('button[data-city]'); if (b) warmCity(b.dataset.city); });
+$('city').addEventListener('change', () => warmCity($('city').value.trim()));
 async function prefetched(city, signal) {
   try {
-    indexPromise = indexPromise || fetch('/data/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    const idx = await indexPromise.catch(e => { indexPromise = null; throw e; }); // beim nächsten Mal neu versuchen
+    const idx = await loadIndex();
     indexData = idx;
     const file = cityFile(idx, city);
     if (!file) return null;
@@ -674,7 +706,7 @@ async function run(pick, auto) {
     if (!rows) {
       let res = pick;
       if (!res) {
-        const choices = await geocode(city, signal);
+        const choices = await geocode(city, signal, SM.isDestination);
         if (choices.length > 1) { showChoices(choices); return; }
         res = choices[0];
       }
@@ -802,9 +834,9 @@ function scoreInWorker(data, r) {
   return new Promise((resolve, reject) => {
     try {
       if (!scoreWorker) {
-        const src = n => { const el = document.querySelector(`script[src^="${n}"]`); return el ? el.src : new URL(n, document.baseURI).href; };
+        const src = n => { const el = document.querySelector(`script[src^="${n}"], script[src^="/${n}"]`); return el ? el.src : new URL('/' + n, document.baseURI).href; }; // /en/app bindet mit führendem „/“ ein
         const v = (/[?&]v=([0-9a-f]+)/.exec(src('app.js')) || [])[1] || ''; // Inhalts-Hash des Builds, damit ein alter Worker nie zu neuen Skripten läuft
-        scoreWorker = new Worker(`score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
+        scoreWorker = new Worker(`/score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
       }
       if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat })) }); scoreSent = data; }
       const id = ++scoreSeq, w = scoreWorker;
@@ -960,6 +992,7 @@ function renderResults() {
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
   const focused = document.activeElement && document.activeElement.matches('#results article') ? document.activeElement.querySelector('input[data-k]').dataset.k : '';
   $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }) + '</li>'; }).join('');
+  $('results').querySelectorAll('[data-w]').forEach(el => el.style.setProperty('--w', el.dataset.w + '%')); // Balkenbreiten per CSSOM: die CSP verbietet style=
   $('results').querySelectorAll('article').forEach((el, i) => el.classList.toggle('linked', areaKey(lastView.ranked[i]) === linked));
   // Neuzeichnen nimmt der fokussierten Karte (Kartenpin, Anker-Link) sonst den Fokus
   if (focused) { const i = lastView.ranked.findIndex(a => areaKey(a) === focused); if (i >= 0) $('area-' + i).focus({ preventScroll: true }); }
@@ -1055,7 +1088,8 @@ function buildMapBar(ppl) {
   if ([...sel.options].some(o => o.value === want)) sel.value = want;
   $('mapWhoWrap').hidden = ppl.length < 2; // allein: Auswahl ist sinnlos
   if (!$('poiToggles').children.length) {
-    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot" style="background:${poiColor(k)}"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
+    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
+    $('poiToggles').querySelectorAll('.dot').forEach((d, i) => { d.style.background = poiColor(Object.keys(SM.CATEGORIES)[i]); });
     $('poiToggles').onchange = () => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
   }
   if (mapPending) { buildMapBar.seeded = true; $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = mapPending.m.includes(x.dataset.poi); }); }
@@ -1119,7 +1153,8 @@ function drawBBox(geo) {
 }
 // Schon während des Ladens die Stadt zeigen (die Orte brauchen bis zu 2 Minuten)
 function previewMap(geo) {
-  if (!window.L) return;
+  if ($('mapWrap').hidden) return; // zugeklappte Karte: auch bei der Live-Suche kein Leaflet laden (R6-233, R6-277)
+  if (!window.L) { const ctrl = runCtrl; loadLeaflet().then(() => { if (ctrl && runCtrl === ctrl) previewMap(geo); }).catch(() => {}); return; } // Suche schon vorbei: renderMap/restoreMap zeigen den richtigen Stand
   $('mapSection').hidden = false;
   if (!ensureMap()) return;
   map.invalidateSize(); drawBBox(geo);
@@ -1132,23 +1167,18 @@ function restoreMap() {
   if (lastView) { renderMap.key = null; renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }
   else if (bboxLayer) { bboxLayer.remove(); bboxLayer = null; }
 }
-// Leaflet erst nach dem ersten Ergebnis laden (spart beim Start Skript und Stylesheet)
+// Leaflet erst beim ersten Kartenbedarf laden (spart beim Start Skript und Stylesheet). Erst fertig, wenn auch das Stylesheet da ist, sonst misst die Karte falsch.
 let leafletP = null;
 function loadLeaflet() {
   if (window.L) return Promise.resolve();
-  leafletP = leafletP || new Promise((ok, no) => {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/vendor/leaflet/leaflet.css'; document.head.appendChild(l);
-    // Nur EIN Skript-Element (auch app-boot.js lädt vor): ein zweites ersetzt window.L unter der fertigen Karte
-    const old = document.querySelector('script[src="/vendor/leaflet/leaflet.js"]'), sc = old || document.createElement('script');
-    sc.addEventListener('load', ok); sc.addEventListener('error', () => { sc.remove(); leafletP = null; no(new Error('Leaflet')); });
-    if (!old) { sc.src = '/vendor/leaflet/leaflet.js'; document.head.appendChild(sc); }
-  });
+  const add = (tag, props) => new Promise((ok, no) => { const el = Object.assign(document.createElement(tag), props, { onload: ok, onerror: () => { el.remove(); no(new Error('Leaflet')); } }); document.head.appendChild(el); });
+  leafletP = leafletP || Promise.all([add('link', { rel: 'stylesheet', href: '/vendor/leaflet/leaflet.css' }), add('script', { src: '/vendor/leaflet/leaflet.js' })]).catch(e => { leafletP = null; throw e; });
   return leafletP;
 }
 function renderMap(ranked, geo, r = 800, pois = []) {
   // Zugeklappte Karte: nur die Leiste zeigen, Leaflet und Kreise erst beim Öffnen (R6-277)
   if ($('mapWrap').hidden) { $('mapSection').hidden = false; buildMapBar(lastView ? lastView.ppl : []); return; }
-  if (!window.L) { loadLeaflet().then(() => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois)).catch(() => { $('tileMsg').hidden = false; }); return; }
+  if (!window.L) { loadLeaflet().then(() => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois)).catch(() => { $('mapSection').hidden = false; $('tileAsk').hidden = true; $('tileMsg').hidden = false; }); return; }
   $('mapSection').hidden = false;
   buildMapBar(lastView ? lastView.ppl : []);
   ensureMap();
@@ -1297,7 +1327,7 @@ $('share').onclick = async () => {
   catch {
     // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; die Adresszeile enthält bei „ohne Namen“ noch den benannten Link
     let box = $('shareFallback');
-    if (!box) { box = document.createElement('input'); box.id = 'shareFallback'; box.readOnly = true; box.style.cssText = 'display:block;width:100%;margin-top:6px'; box.setAttribute('aria-label', 'Link'); $('shareMsg').after(box); }
+    if (!box) { box = document.createElement('input'); box.id = 'shareFallback'; box.readOnly = true; box.setAttribute('aria-label', 'Link'); $('shareMsg').after(box); }
     box.value = await link; box.select();
     $('shareMsg').textContent = t('Kopieren nicht möglich. Kopiere den Link aus dem Feld.');
   }
