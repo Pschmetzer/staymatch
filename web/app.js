@@ -35,7 +35,7 @@ let wishes = cleanWishes(store.get('sm_wishes', ['whole']));
 function renderWishes() {
   document.querySelectorAll('#wishes input[type=checkbox]').forEach(cb => {
     cb.checked = wishes.includes(cb.value);
-    cb.onchange = () => { wishes = WISH_KEYS.filter(k => document.querySelector(`#wishes input[value="${k}"]`)?.checked); store.set('sm_wishes', wishes); if (lastView) saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); };
+    cb.onchange = () => { wishes = WISH_KEYS.filter(k => document.querySelector(`#wishes input[value="${k}"]`)?.checked); store.set('sm_wishes', wishes); if (lastView) compute(); }; // R6-179: Wunsch wirkt sofort sichtbar (computeRest speichert auch die Reise)
   });
 }
 let fairness = SM.cleanFairness(store.get('sm_fair', 0.6)); // Gewicht der unzufriedensten Person (Rest: Schnitt)
@@ -756,7 +756,8 @@ function renderHead() {
   const at = lastData && lastData.at ? new Date(lastData.at) : null;
   const stamp = at ? (at.toDateString() === new Date().toDateString() ? t('heute geladen') : t('Stand {date}', { date: at.toLocaleDateString(LOC) })) : '';
   $('resSummary').textContent = t('Für {who}{kids}, {nights}{price}. OpenStreetMap-Daten, {stamp}.', { who: g === 1 ? t('1 Person') : t('{n} Personen', { n: g }), kids: kids + babys ? ' + ' + (kids + babys > 1 ? t('{n} Kinder', { n: kids + babys }) : t('1 Kind')) : '',
-    nights: nightsTxt(b.n || '?'), price: b.perNight ? ', ' + t('{n} € pro Nacht', { n: Math.round(b.perNight) }) : '', stamp });
+    nights: nightsTxt(b.n || '?'), price: b.perNight ? ', ' + t('{n} € pro Nacht', { n: Math.round(b.perNight) }) : '', stamp })
+    + (wishes.includes('luxury') ? ' ' + t('✨ Luxus: Hier zählt nur die Lage (Schätzung). Ob die Unterkunft selbst gehoben ist, prüft erst das Plugin.') : '');
   const opts = [['fair', solo() ? t('Beste Wertung (Standard)') : t('Fairste Wahl (Standard)')], ...(solo() ? [] : [['avg', t('Höchster Schnitt')], ...people.map((p, i) => [`p:${i}`, t('Beste für {name}', { name: p.name })])]), ['transit', t('Nächste Bahn')], ['center', t('Nah am Zentrum')], ['cheap', t('Günstigere Lage (Schätzung)')], ['quiet', t('Ruhigste Lage (Schätzung)')]];
   const sel = $('sort');
   if (sel.dataset.sig !== JSON.stringify(opts)) { sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join(''); sel.dataset.sig = JSON.stringify(opts); }
@@ -1123,4 +1124,4 @@ renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
 window.SMApp = { view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, setFair(f) { fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
-  setWishes(w) { wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); } };
+  setWishes(w) { wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); if (lastView) compute(); } };

@@ -153,6 +153,7 @@
     'Für {who}{kids}, {nights}{price}. OpenStreetMap-Daten, {stamp}.': 'For {who}{kids}, {nights}{price}. OpenStreetMap data, {stamp}.',
     '1 Person': '1 person',
     '{n} Personen': '{n} people',
+    '✨ Luxus: Hier zählt nur die Lage (Schätzung). Ob die Unterkunft selbst gehoben ist, prüft erst das Plugin.': '✨ Luxury: only the location counts here (an estimate). Whether the place itself is upscale is checked by the extension.',
     '{n} Kinder': '{n} children',
     '1 Kind': '1 child',
     'Beste Wertung (Standard)': 'Best score (default)',
