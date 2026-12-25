@@ -501,7 +501,7 @@
   // Punkte direkt an den Karten (abschaltbar im Popup). Markiert, damit der MutationObserver sie ignoriert.
   // Klick im Panel: zur Karte auf der Airbnb-Seite scrollen (kurz blinken, ohne Bewegung bei „weniger Bewegung“)
   function showOnPage(id) {
-    for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
+    for (const card of P.cardNodes(document)) {
       if (card.querySelector('a[href*="/rooms/"]')?.getAttribute('href')?.match(P.ROOM_RE)?.[1] !== id) continue;
       const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       card.scrollIntoView?.({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
@@ -526,7 +526,7 @@
     const tr = lastView.trip || {};
     const topIds = new Set(currentTop().map(l => l.id)), seenIds = lastView.seenIds || new Set();
     const privateNames = [...(tr.people || []).map(p => p?.name), ...(tr.areas || []).map(a => a?.minName)].filter(n => typeof n === 'string' && n.trim().length >= 2).map(n => n.trim());
-    for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
+    for (const card of P.cardNodes(document)) {
       const id = card.querySelector('a[href*="/rooms/"]')?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id);
       let b = card.querySelector('[data-staymatch-badge]');
@@ -582,18 +582,18 @@
     }
     arrangeCards(byId);
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)
-    for (const img of document.querySelectorAll('[data-testid="card-container"] img')) img.style.visibility = settings.blind ? 'hidden' : '';
+    for (const img of P.cardNodes(document).flatMap(c => [...c.querySelectorAll('img')])) img.style.visibility = settings.blind ? 'hidden' : '';
   }
   // R5-169: Treffer in Airbnbs Raster nach Passt-Wert sortieren (nur CSS order, das DOM bleibt) und Unpassende ausblenden.
   // Listenelement = Kind des ersten Vorfahren, der mehrere Karten enthält.
   function listItem(card) {
     for (let el = card; el.parentElement && el !== document.body; el = el.parentElement)
-      if (el.parentElement.querySelectorAll('[data-testid="card-container"]').length > 1) return el;
+      if (P.cardNodes(el.parentElement).length > 1) return el;
     return card;
   }
   function arrangeCards(byId) {
     const place = new Map(lastView.ranked.map((l, i) => [l.id, i]));
-    for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
+    for (const card of P.cardNodes(document)) {
       const id = card.querySelector('a[href*="/rooms/"]')?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id), item = listItem(card);
       const hide = !!(settings.hideUnfit && l && (l.rank.disliked || !passes(l)));

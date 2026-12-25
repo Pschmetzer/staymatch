@@ -72,3 +72,13 @@ test('R6-98: nur Bilder von Airbnbs Bild-Server', () => {
   for (const u of ['https://ads.example/x.jpg', 'https://muscache.com.evil.example/x.jpg', 'https://evil.example/?u=https://a0.muscache.com/x.jpg', 'http://a0.muscache.com/x.jpg', 'data:image/png;base64,x'])
     assert.equal(P.safeImage(u), null, u);
 });
+
+test('R6-99: fehlen die bekannten Kennungen, greifen die Ersatz-Selektoren', { skip }, () => {
+  const win = new JSDOM(`<nav><ol><li itemprop="itemListElement">Start</li></ol></nav>
+    <div itemprop="itemListElement"><a href="/rooms/9">x</a><div id="title_9">Loft in Rom</div><div id="subtitle_9">Casa Sole</div><div data-testid="price-item">90 € pro Nacht</div></div>`).window;
+  Object.defineProperty(win.HTMLElement.prototype, 'innerText', { get() { return [...this.childNodes].map(n => n.textContent.trim()).filter(Boolean).join('\n'); }, configurable: true });
+  const doc = win.document;
+  assert.equal(P.cardNodes(doc).length, 1);
+  const [l] = P.fromCards(doc);
+  assert.deepEqual([l.id, l.kind, l.title, l.locality, l.totalPrice], ['9', 'Loft in Rom', 'Casa Sole', 'Rom', 90]);
+});

@@ -317,11 +317,35 @@
   }
 
   // 2) Karten im DOM (nach Blättern oder Karte verschieben ist der State veraltet)
+  // R6-99: Karten-Selektoren an einer Stelle, je Feld mit Ersatz (erster Treffer gewinnt). Nur die jeweils ersten sind
+  // aus dem bisherigen Code bekannt; die Ersatz-Selektoren sind ungeprüft live.
+  const SELECTORS = {
+    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]'],
+    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]'],
+    title: ['[data-testid="listing-card-title"]', '[id^="title_"]'],
+    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]'],
+  };
+  function cardNodes(doc) {
+    const [known, ...others] = SELECTORS.card;
+    const main = [...(doc.querySelectorAll(known) || [])];
+    if (main.length) return main;
+    // Ersatz nur mit Link zu einer Unterkunft: „itemListElement“ tragen auch Brotkrumen
+    for (const sel of others) {
+      const list = [...(doc.querySelectorAll(sel) || [])].filter(e => e.querySelector?.('a[href*="/rooms/"]'));
+      if (list.length) return list;
+    }
+    return [];
+  }
+  // Text des ersten Selektors, der etwas Brauchbares liefert, sonst ''
+  function pick(card, key, ok = Boolean) {
+    for (const sel of SELECTORS[key]) { const text = card.querySelector(sel)?.innerText; if (text && ok(text)) return text; }
+    return '';
+  }
   // R9: Fehlt data-testid="card-container", Karten über die Links zu /rooms/ finden: vom Link nach oben bis zum
   // ersten Vorfahren mit Preis- und Sternzeile (nie über einen Vorfahren hinaus, der Links anderer Unterkünfte enthält).
   const STAR_LINE = /(?:^|\n)\s*[★⭐☆*]?\s*\d[.,]\d{1,2}(?:\s|\(|·|•|$)/;
   function cardEls(doc) {
-    const main = [...(doc.querySelectorAll('[data-testid="card-container"]') || [])];
+    const main = cardNodes(doc);
     if (main.length) return main;
     const byId = new Map(), claimed = new Set();
     for (const a of [...(doc.querySelectorAll('a[href*="/rooms/"]') || [])]) {
@@ -372,7 +396,7 @@
       const id = a?.getAttribute('href')?.match(ROOM_RE)?.[1] || null;
       const txt = card.innerText || '';
       const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
-      const priceLine = card.querySelector('[data-testid="price-availability-row"]')?.innerText || lines.find(l => CUR_RE.test(l) && /\d/.test(l)) || '';
+      const priceLine = pick(card, 'price', x => CUR_RE.test(x) && /\d/.test(x)) || lines.find(l => CUR_RE.test(l) && /\d/.test(l)) || '';
       let rt = ratingFromLines(lines);
       // R5-84: Fallback über das aria-label der Sterne; R5-85: „Neu“ getrennt von „nicht gelesen“
       if (rt.value == null) {
@@ -385,8 +409,8 @@
       // Ungeprüft live: Airbnb lädt weitere Bilder des Karussells erst beim Blättern, dann stehen nur die geladenen hier
       const images = photoList([...(card.querySelectorAll?.('img') || [])].map(i => i.src));
       const px = priceOf(priceLine);
-      const kind = card.querySelector('[data-testid="listing-card-title"]')?.innerText || kindFallback(card, lines);
-      const name = card.querySelector('[data-testid="listing-card-name"]')?.innerText || card.querySelector('[data-testid="listing-card-subtitle"]')?.innerText || '';
+      const kind = pick(card, 'title') || kindFallback(card, lines);
+      const name = pick(card, 'name');
       return {
         id, title: name || kind, titleFallback: !name, // R7: Rückfall auf die Art zählt quality() als noTitle
         discounted: !!px.discounted,
@@ -445,7 +469,7 @@
   function diagnose(doc) {
     stateResults(doc); // nutzt den Cache
     const d = { stateFound: stateCache.note === 'ok', stateCount: stateCache.count, stateNote: tx('parse.state.' + stateCache.note), stateCode: stateCache.note, cards: 0, roomLinks: 0 };
-    d.cards = doc.querySelectorAll('[data-testid="card-container"]').length;
+    d.cards = cardNodes(doc).length;
     if (!d.cards) { d.cards = cardEls(doc).length; if (d.cards) d.cardsFallback = true; } // R9
     d.roomLinks = new Set([...doc.querySelectorAll('a[href*="/rooms/"]')].map(a => a.getAttribute('href')?.match(ROOM_RE)?.[1]).filter(Boolean)).size;
     return d;
@@ -669,6 +693,6 @@
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
+    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
