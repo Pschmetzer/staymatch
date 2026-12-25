@@ -91,3 +91,18 @@ test('R7-694: Vorschlag aus der Notiz wird erst nach Klick ein Etikett; Modell-E
   assert.deepEqual(chrome.data['l:111'].aiTags, ['weit vom Meer']);
   await D.until(() => button(root(), /^🤖 weit vom Meer/));
 });
+
+const REVIEW = 'Jeden Morgen Bohren von nebenan, das war schade.';
+
+test('R7-695: übernommenes Warnwort landet in der lokalen Liste und warnt; Bewertungstext wird nicht gespeichert', { skip }, async () => {
+  const { root, chrome } = roomPage('LanguageModel', { answer: '{"words":["Bohren"]}' }, { body: roomBody(`<div data-review-id="1">${REVIEW}</div>`) });
+  await D.until(() => root() && button(root(), /Neue Warnwörter/));
+  button(root(), /Neue Warnwörter/).click();
+  await D.until(() => button(root(), /＋ 🤖 Bohren/));
+  assert.equal(chrome.data.myWarnWords, undefined);
+  button(root(), /＋ 🤖 Bohren/).click();
+  await D.until(() => /Dein Warnwort in Bewertungen: Bohren/.test(root().textContent));
+  assert.deepEqual(chrome.data.myWarnWords, ['Bohren']);
+  assert.deepEqual(chrome.data['l:111'].aiWords, ['Bohren']);
+  assert.ok(!JSON.stringify(chrome.data).includes('Jeden Morgen'));
+});

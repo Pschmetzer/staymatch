@@ -52,3 +52,19 @@ test('R7-694 Notiz: Regeln ohne KI, Modellantwort gekürzt und bereinigt', () =>
   assert.deepEqual(P.parse('{"tags":["<b>Bad alt","Bad alt","x","viel zu langes Schlagwort hier",7]}'), ['bBad alt', 'Bad alt']);
   assert.equal(P.parse('kein JSON'), null);
 });
+
+test('R7-695 Warnwörter: nur Wörter aus den Bewertungen, die hints.js noch nicht kennt', () => {
+  const P = load('warn-words.js');
+  const data = { reviews: ['Im Bad war Schimmelpilz und ständig Bohren von nebenan.', 'Sehr laut. Kein Ungeziefer.'] };
+  assert.match(P.build(data, 'de').input, /Bohren von nebenan\.\n---\nSehr laut/);
+  const out = P.parse(JSON.stringify({ words: ['Bohren', 'bohren', 'laut', 'Ratten', 'Schimmelpilz', 'ab'] }), data);
+  assert.ok(out.includes('Bohren') && !out.includes('laut') && !out.includes('Ratten') && !out.includes('ab'), String(out));
+  assert.equal(out.filter(w => /bohren/i.test(w)).length, 1);
+  assert.equal(P.parse('{}', data), null);
+});
+
+test('R7-695 wordHits: ganze Wörter, Verneinung zählt nicht', () => {
+  require('../extension/hints.js');
+  const H = globalThis.StayMatchHints;
+  assert.deepEqual(H.wordHits(['Bohren', 'Lärm', 'a+b'], ['Ständiges Bohren.', 'Kein Lärm, Lärmschutz gut']), ['Bohren']);
+});

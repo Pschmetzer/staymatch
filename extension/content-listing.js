@@ -170,6 +170,10 @@
     const entry = { t: Date.now(), p: data.pricePerNight, c: data.currency || null, ci: sp.checkin || null, n: sp.nights || null };
     const last = priceHistory.at(-1);
     if (data.pricePerNight && !(last && last.p === entry.p && priceKey(last) === priceKey(entry))) priceHistory.push(entry);
+    // R7-695: Treffer deiner Warnwörter merken (nur die Wörter, keine Bewertungstexte)
+    const { myWarnWords = [] } = await chrome.storage.local.get('myWarnWords');
+    if (left()) return;
+    if (myWarnWords.length && reviewTexts.length) clean.aiWords = H.wordHits(myWarnWords, reviewTexts);
     let item;
     if (worthSaving(data)) {
       unsaved.delete(id);
@@ -188,6 +192,7 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    ctx.aiWords = myWarnWords;
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
     ctx.unread = _missing.filter(k => k !== 'reviews' || (data.reviewCount > 0 && !data.reviewsRead));
     if (left()) return;
@@ -319,6 +324,24 @@
     return h('div', {}, h('button', { 'data-key': 'tagsuggest', onclick: () => { tagNotes.set(item.id, note.value); fill(); } }, t('ai.tags.rules')), out);
   }
 
+  // R7-695: das Modell schlägt Wörter aus den gelesenen Bewertungen vor; in deine Liste kommt nur, was du anklickst
+  const MAX_WARN_WORDS = 100;
+  function warnWordsBox(item, ctx, area) {
+    const reviews = roomTexts.get(item.id);
+    if (!AI?.supported('LanguageModel') || !reviews?.length) return null;
+    const accept = async word => {
+      const { myWarnWords = [] } = await chrome.storage.local.get('myWarnWords');
+      const words = [...new Set([...myWarnWords, word])].slice(-MAX_WARN_WORDS);
+      await chrome.storage.local.set({ myWarnWords: words });
+      ctx.aiWords = words;
+      roomPanel(await save(item.id, { aiWords: H.wordHits(words, reviews) }), area, ctx);
+    };
+    const view = words => h('div', { class: 'chips' }, words.map(w => (ctx.aiWords || []).some(x => x.toLowerCase() === w.toLowerCase())
+      ? h('span', { class: 'muted' }, `✓ ${AI.MARK} ${w}`)
+      : h('button', { 'aria-label': t('ai.words.add', { word: w }), onclick: () => accept(w) }, `＋ ${AI.MARK} ${w}`)));
+    return AI.box({ h, id: `ai-words-${item.id}`, label: t('ai.words.label'), prompt: window.StayMatchPrompts.warnWords, data: { reviews }, view });
+  }
+
   function roomPanel(item, area, ctx = {}) {
     const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
     if (currentRoom && currentRoom.item.id !== item.id) SMC.rootOf('sm-room')?.querySelector('.box')?.setAttribute('data-stale', '');
@@ -372,6 +395,8 @@
     if (ctx.copiedContact) topWarnExtra.push(t('room.copiedContact'));
     // R6-29: wenige Fotos nur bei Wunsch „Luxus“ melden
     if (R.fewPhotos(item.photoCount, ctx.wishes)) topWarnExtra.push(t('rank.photos.few', { n: item.photoCount }));
+    const own = H.wordHits(ctx.aiWords, roomTexts.get(item.id));
+    if (own.length) topWarnExtra.push(t('ai.words.hit', { words: own.join(', ') }));
     const topWarn = [...topWarnExtra, ...wishMiss, ...notes.warn, ...mem.warn, ...rv.warn];
     const more = [...wishHit, ...notes.plus.map(x => '👍 ' + x), ...mem.plus.map(x => '👍 ' + x), ...notes.info, ...mem.info, ...rv.info];
     const booked = item.booked;
@@ -409,6 +434,7 @@
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
       descriptionBox(item),
+      warnWordsBox(item, ctx, area),
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, warnText(x))))) : null,
       h('div', { class: 'row' },

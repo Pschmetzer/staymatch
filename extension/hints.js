@@ -498,5 +498,17 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  // R7-695: eigene Warnwörter (vom Modell vorgeschlagen, von dir übernommen) als ganze Wörter in Bewertungen suchen.
+  // „kein Schimmel“ und „no mold“ zählen nicht.
+  function wordHits(words, texts) {
+    const all = (texts || []).join('\n');
+    return (words || []).filter(word => {
+      const esc = String(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (!esc.trim()) return false;
+      const re = new RegExp(`(?<![0-9${LET}])(?<!(?<![0-9${LET}])(?:kein|keine|keinen|keiner|ohne|nie|no|not|without)\\s+)${esc}(?![0-9${LET}])`, 'iu');
+      return re.test(all);
+    });
+  }
+
+  root.StayMatchHints = { wordHits, reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);

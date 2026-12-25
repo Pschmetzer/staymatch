@@ -1164,6 +1164,15 @@
     "ai.tags.model": "Schlagworte vom Modell",
     "ai.tags.add": "{tag} als Etikett übernehmen",
     "ai.tags.none": "Kein Vorschlag aus dieser Notiz.",
+    "ai.words.label": "Neue Warnwörter vorschlagen",
+    "ai.words.add": "{word} in deine Warnwörter übernehmen",
+    "ai.words.hit": "🤖 Dein Warnwort in Bewertungen: {words}",
+    "opts.ai.h": "KI auf dem Gerät",
+    "opts.ai.note": "Chromes eingebaute KI läuft nur auf Klick und nur auf diesem Gerät. Alles aus dem Modell trägt 🤖.",
+    "opts.ai.words": "Deine Warnwörter",
+    "opts.ai.empty": "Noch keine. Vorschläge gibt es auf der Unterkunftsseite.",
+    "opts.ai.del": "Entfernen",
+    "opts.ai.delAria": "Warnwort {word} entfernen",
     //@@de@@
   });
   I.add('en', {
@@ -2326,6 +2335,15 @@
     "ai.tags.model": "Tags from the model",
     "ai.tags.add": "Add tag {tag}",
     "ai.tags.none": "No suggestion from this note.",
+    "ai.words.label": "Suggest new warning words",
+    "ai.words.add": "Add {word} to your warning words",
+    "ai.words.hit": "🤖 Your warning word in reviews: {words}",
+    "opts.ai.h": "On-device AI",
+    "opts.ai.note": "Chrome's built-in AI runs only when you click and only on this device. Everything from the model is marked 🤖.",
+    "opts.ai.words": "Your warning words",
+    "opts.ai.empty": "None yet. Suggestions appear on the listing page.",
+    "opts.ai.del": "Remove",
+    "opts.ai.delAria": "Remove warning word {word}",
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);
