@@ -16,3 +16,10 @@ test('R7-611: Höchstzahl an Tieren gegen die Reise', () => {
   assert.ok(fits.info.some(w => w === 'Haustiere: höchstens 1 Tier'));
   assert.ok(X.roomNotes(X.roomExtras({ rules: 'Keine Katzen, max. 2 Tiere.' }), { pets: 1 }).warn.some(w => /keine Katzen/.test(w)));
 });
+
+test('R7-613: „Gastgeber hat Hund“ zählt, „keinen Hund“ nicht', () => {
+  assert.deepEqual(X.allergy('Der Gastgeber hat einen Hund.'), ['Hund lebt in der Unterkunft']);
+  assert.deepEqual(X.allergy('The host has two cats.'), ['Katze lebt in der Unterkunft']);
+  assert.deepEqual(X.allergy('Gastgeberin hat Hund'), ['Hund lebt in der Unterkunft']);
+  for (const s of ['Der Gastgeber hat keinen Hund.', 'We have a dog bed for your pet.', 'Wir haben ein Hundebett.', 'Host has no cats.']) assert.deepEqual(X.allergy(s), [], s);
+});

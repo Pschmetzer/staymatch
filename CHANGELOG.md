@@ -6,6 +6,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ### Plugin: Haustiere, Rauchen, Registriernummer (R7-611 bis R7-616)
 - Höchstzahl an Tieren laut Hausregeln wird mit deiner Angabe verglichen.
+- Allergie-Hinweis erkennt auch „Gastgeber hat Hund/Katze“.
 
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.

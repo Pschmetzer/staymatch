@@ -235,13 +235,18 @@
   }
   const petFee = t => amountAfter(t, /haustiergebühr|gebühr für (?:haus)?tiere|tierpauschale|pet fee|pet cleaning fee|frais (?:pour )?animaux|tarifa (?:por )?mascota/i, 40);
   // Allergie: Tiere leben in der Unterkunft, Teppich, Federbetten
+  // „Gastgeber hat Hund“, „we have two cats“ („keinen Hund“ passt nicht, „Hundebett“ auch nicht)
+  const OWNS = '(?:(?:gastgeber(?:in)?|host) (?:hat|has)|(?:wir haben|ich habe|we have|i have)) (?:(?:auch|also) )?(?:(?:einen?|zwei|drei|a|an|two|three|\\d) )?';
+  const OWNS_CAT = new RegExp(OWNS + '(?:katzen?|kater|cats?)\\b(?![ -](?:bed|bowl|flap))', 'i');
+  const OWNS_DOG = new RegExp(OWNS + '(?:hunde?|hündin|dogs?)\\b(?![ -](?:bed|bowl|friendly))', 'i');
   const ALLERGY = [
     [/(?:katze|kater)\s+(?:lebt|wohnt)|(?:unsere?|meine?)\s+katzen?\b|cat lives|resident cat|(?:our|my) cats?\b|chat vit/i, 'extras.allergy.cat'],
     [/(?:hund)\s+(?:lebt|wohnt)|(?:unser|mein)\s+hund\b|dog lives|resident dog|(?:our|my) dogs?\b|chien vit/i, 'extras.allergy.dog'],
     [/teppichboden|teppiche\b|carpet(?:ed|ing)?\b|moquette/i, 'extras.allergy.carpet'],
     [/federbett\w*|daunen\w*|feather (?:duvet|pillows?)|down (?:duvet|comforter|pillows?)|couette en plumes/i, 'extras.allergy.feather'],
   ];
-  const allergy = t => ALLERGY.filter(([re]) => re.test(S(t))).map(([, k]) => tr(k));
+  const OWNED = { 'extras.allergy.cat': OWNS_CAT, 'extras.allergy.dog': OWNS_DOG };
+  const allergy = t => ALLERGY.filter(([re, k]) => re.test(S(t)) || OWNED[k]?.test(S(t))).map(([, k]) => tr(k));
   // Regel-Dichte: Zeilen bzw. Sätze der Hausregeln
   const ruleCount = t => S(t).split(/\n|(?<=[.!])\s+/).map(x => x.trim()).filter(x => x.length >= 6).length;
 
