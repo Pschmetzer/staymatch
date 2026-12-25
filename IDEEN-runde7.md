@@ -304,7 +304,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 
 222. **R7-222** 🟢 **Teilen-Link entfernt sich beim Öffnen sofort aus der Adresse** (`web/app.js:792`) `applyShared` ruft `save()`, das den `#t=`-Hash löscht. Lesezeichen auf die geöffnete Seite enthalten den Link nicht mehr. Hash erst bei der ersten eigenen Änderung entfernen. (S) [x] erledigt, bereits auf main [dc-task:3026321059]
 223. **R7-223** 🟢 **`sm_trip` mit Namen wird auch ohne Plugin gespeichert** (`web/app.js:511`) Namen der Mitreisenden liegen dauerhaft im Browser, obwohl kein Plugin sie liest. Nur speichern, wenn `data-staymatch-extension` gesetzt ist, sonst beim Erkennen nachholen. (S) [x] erledigt, bereits auf main [dc-task:3599017091]
-224. **R7-224** 🟢 **Plugin-Hinweis schließt Edge und Opera aus** (`web/app.js:510`) `Edg|OPR` werden herausgefiltert, beide installieren Chrome-Erweiterungen. Nur Mobilgeräte und Firefox/Safari ausschließen. (S)
+224. **R7-224** 🟢 **Plugin-Hinweis schließt Edge und Opera aus** (`web/app.js:510`) `Edg|OPR` werden herausgefiltert, beide installieren Chrome-Erweiterungen. Nur Mobilgeräte und Firefox/Safari ausschließen. (S) [x] erledigt, bereits auf main [dc-task:3144403974]
 225. **R7-225** 🟢 **Teilen-Link enthält Kartenzustand nicht** (`web/app.js:769`) Gewählte Orte-Schichten und „Karte zeigt: Person“ gehen verloren. Zwei kurze Felder ergänzen. (S)
 
 ### H. Seite, Recht, Datenschutz, Sicherheit
