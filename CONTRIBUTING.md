@@ -31,7 +31,7 @@ Weitere Skripte aus `package.json`: `npm run check:pages` (Stadtseiten, Übersic
 
 Tests liegen in `tests/*.test.js`, benannt nach Thema oder Runde (`r8-…`, `r9-…`, `r10-…`, `ext-…` für die Erweiterung). Wichtig für die Daten und Seiten: `city-data.test.js` (Format und Aufbereitung), `r10-areas-extra.test.js` (Ergänzungen, Filter, Datenreduktion), `r10-stadtseiten-ausbau.test.js` (Stadtseiten, Übersichten, Dataset-JSON-LD, Typ-Filter), `r5-stadtseiten.test.js`, `dev-server.test.js` und `infra.test.js` (Header und Weiterleitungen aus `web/vercel.json`).
 
-`npm run check:links` prüft lokale Links. Mit `node .github/scripts/check-links.mjs --online` werden auch externe Links geprüft (CI macht das).
+`npm run check:links` prüft lokale Links. Mit `node .github/scripts/check-links.mjs --online` werden auch externe Links geprüft. Die CI macht das nur wöchentlich und beim Start von Hand (Job `links` in `.github/workflows/ci.yml`), nicht im Pull Request; dort laufen keine Online-Prüfungen der Links.
 
 ## Plugin ausprobieren
 
@@ -86,8 +86,8 @@ Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt 
 |---|---|
 | `shared/` | **Einzige Quelle** für gemeinsamen Code: `core.js` (Kategorien, Typen, Entfernung, Text-Normalisierung, Overpass-/Nominatim-Abfragen, Zeilen dekodieren, Viertel erkennen, Konstanten, Domains) und `i18n.js` (`t(key, vars)`, deutsches Wörterbuch, noch ungenutzt, nur ins Plugin kopiert). |
 | `web/` | Statische Web-App (Vercel lädt nur diesen Ordner hoch). `scoring.js` = Viertel-Bewertung; Viertel-Finder in `app.js`. |
-| `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts: `core.js` → `parse.js` → `rank.js` → `content-common.js` → `content-search.js` → `content-listing.js`. |
-| `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (Städtedaten), `build-city-pages.mjs` (Stadtseiten DE/EN, Übersichten, Sitemap), `build-web.mjs` (minifiziertes `dist/`), `build-feed.mjs` (Atom-Feed), `dev-server.mjs`, ZIP-Bau, Deploy. |
+| `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts in der Reihenfolge des Manifests: `core.js` → `i18n.js` → `strings.js` → `parse.js` → `rank.js` → `hints.js` → `extras.js` → `pool.js` → `reminders.js` → `content-common.js` → `content-search.js` → `content-listing.js`; `bridge.js` läuft getrennt nur auf der StayMatch-Seite. |
+| `scripts/` | Bau-, Daten- und Prüfskripte, siehe [Skripte](#skripte). |
 | `tests/` | `node --test tests/*.test.js` |
 
 Regeln:
@@ -97,3 +97,27 @@ Regeln:
 3. **Klassische Skripte, Reihenfolge zählt.** Die Reihenfolge steht in `web/app.html` (`core.js` zuerst, `app.js` zuletzt) und in `extension/manifest.json` (`core.js` zuerst, `content-listing.js` zuletzt, startet den Router). Alle Skripte teilen sich den globalen Bereich: jeden globalen Namen nur einmal deklarieren.
 4. **Domains** (Airbnb-Seiten, StayMatch-Herkunft) in `shared/core.js` und `extension/manifest.json` gleich halten; ein Test prüft das.
 5. Vor dem Pull Request: `npm test && npm run check` (enthält Syntax, `sync-core --check`, Städtedaten und den ZIP-Bau).
+
+## Skripte
+
+| Skript | Aufgabe |
+|---|---|
+| `scripts/dev-server.mjs` | Lokaler Server mit den Headern aus `web/vercel.json` (`npm run dev`). |
+| `scripts/sync-core.mjs` | Kopiert `shared/` nach `web/` und `extension/`; `--check` prüft nur. |
+| `scripts/prefetch-cities.mjs`, `scripts/city-data.mjs` | Städtedaten abrufen und aufbereiten. |
+| `scripts/cities.json`, `scripts/areas-extra.json` | Liste der vorab geladenen Städte; Ergänzungen und Ausschlüsse je Viertel. |
+| `scripts/check-data.mjs` | Städtedaten prüfen: Schema, Viertel-Typen, Alter, Größe (`npm run check:data`). |
+| `scripts/build-city-pages.mjs` | Stadtseiten (DE/EN), Übersichten und Sitemap; `--check` = `npm run check:pages`. |
+| `scripts/build-app-en.mjs`, `scripts/i18n-html-en.json` | Erzeugt `web/en/app.html` aus `web/app.html` (`npm run check:appen`). |
+| `scripts/build-feed.mjs` | Atom-Feed aus dem CHANGELOG (`npm run feed`). |
+| `scripts/build-web.mjs` | Minifiziertes `dist/` (`npm run build:web`). |
+| `scripts/build-plugin-zip.sh`, `scripts/build-safari.sh` | Plugin-ZIP (`npm run build`); Safari-Projekt (nur macOS). |
+| `scripts/check-syntax.mjs` | Syntax aller JavaScript-Dateien (`npm run check:js`). |
+| `scripts/bump-version.mjs` | Neue Versionsnummer an allen Stellen setzen und den CHANGELOG-Kopf anlegen. |
+| `scripts/check-test-deps.mjs` | Läuft vor `npm test`: bricht ab, wenn jsdom fehlt (sonst würden DOM-Tests still übersprungen). |
+| `scripts/check-airbnb-live.mjs` | Liest der Parser eine echte Suchseite noch? Von Hand, nicht in der CI. |
+| `scripts/deploy.sh` | Auslieferung nach Vercel (nur Projektinhaberin bzw. -inhaber). |
+| `scripts/og/` | Vorlage für das Vorschaubild beim Teilen. |
+| `.github/scripts/check-html.mjs`, `check-domains.mjs`, `check-size.mjs`, `check-links.mjs` | HTML, Manifest-Domains, Größengrenzen, Links in Markdown. |
+| `.github/scripts/check-zip.mjs`, `check-vendor.mjs` | Inhalt des Plugin-ZIPs; Version des gebündelten Leaflet (braucht Netz). |
+| `.github/scripts/e2e-smoke.mjs`, `gh-annotate.mjs` | Browser-Rauchtest in der CI; Test-Reporter für GitHub-Annotationen. |

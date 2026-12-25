@@ -29,9 +29,11 @@
 <li>Reads only Airbnb pages that you open yourself. It makes no requests of its own to Airbnb and does not intercept network data.</li>
 <li>Stored locally in the extension’s storage (<code>chrome.storage.local</code>): listings you viewed or that were scored in search results (title, price, rating, location, image address), your 👍/👎, notes, price history, your trip (people, wishes, budget, scored neighborhoods), the last search address, filters, quick choices, settings and panel state.</li>
 <li>Search pages you open one after another are collected locally so they can be scored together (2 hours, restarting with each new page).</li>
-<li>None of this is sent to us or to third parties. The data stays until you delete it: popup → “Delete all”, or remove the extension. There is no automatic deletion yet.</li>
+<li>None of this is sent to us or to third parties. You delete it in the popup → “Delete…” (history, cache, trip or everything), or by removing the extension. The data stays until you delete it. You can have old history deleted automatically (options: never, after 6 or after 12 months from the last visit; liked and booked stays are kept). The default is never.</li>
 <li>It writes to the clipboard only when you click “Copy”. “Report a problem” opens a GitHub form with the version number and counts (no address, no page content); nothing is sent until you submit it there.</li>
-<li>Permissions: <code>storage</code>, access to Airbnb pages (to read the open page) and to the StayMatch website (to take over your trip). The extension has no background script and makes no network calls in its code; preview images in the popup load from Airbnb’s image server (<code>muscache.com</code>).</li>
+<li>Images: the top 3 cards in the panel show preview images of the listings, and more photos of a listing load when you open the large view. Your browser loads them from Airbnb’s image server (<code>muscache.com</code>) without a referrer; Airbnb sees your IP address, as with any image. You can turn them off in the popup under “Photos in the panel”. The popup loads no images and makes no network requests.</li>
+<li>Permissions: <code>storage</code>, access to Airbnb pages (to read the open page) and to the StayMatch website (to take over your trip). Only if you turn on the reminder in the options: <code>alarms</code> and <code>notifications</code>. A background service handles the toolbar badge, reminders and keyboard shortcuts; it makes no network requests.</li>
+<li>The extension is not active in incognito windows and does not run on booking, account, hosting, messaging or payment pages.</li>
 </ul>
 
 <h2 id="finder">Neighborhood finder (website)</h2>
