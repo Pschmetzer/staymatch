@@ -117,6 +117,13 @@ test('R7E Wünsche aus der Ausstattung, Profile, Wünsche aus einem Satz', () =>
   assert.ok(X.PROFILES.work.wishes.includes('workspace'));
   assert.deepEqual(X.wishesFromSentence('ruhige ganze Wohnung mit WLAN unter 120'), { wishes: ['quiet', 'wifi', 'whole'], budgetNight: 120 });
   assert.equal(X.advanceText(1240, 5, '€', { kind: 'free', until: '3. Mai' }), 'Ich zahle die Unterkunft: 1.240 €. Bitte je 248 € an mich (5 Personen). Kostenlos stornierbar bis 3. Mai.');
+  // R7-562: Teilbeträge nach Anwesenheitsnächten, Zahltag am nächsten Freitag
+  const stays = X.parseStays('Ana 5, Ben: 3 Nächte; 2');
+  assert.deepEqual(stays, [{ name: 'Ana', nights: 5 }, { name: 'Ben', nights: 3 }, { name: 'Person 3', nights: 2 }]);
+  assert.equal(X.parseStays('Ana, Ben 3'), null);
+  assert.equal(X.parseStays('4'), null);
+  assert.equal(X.payBy(new Date(2026, 11, 25)).getDate(), 1); // von einem Freitag aus: der nächste
+  assert.equal(X.advanceText(1000, 4, '€', null, { stays, due: new Date(2027, 0, 1) }), 'Ich zahle die Unterkunft: 1.000 €. Anteile nach Nächten, bitte bis Freitag, 1.1. an mich: Ana (5 Nächte) 500 €; Ben (3 Nächte) 300 €; Person 3 (2 Nächte) 200 €.');
 });
 
 test('R7E Bewertungen: neue Kategorien mit Verneinung', () => {
@@ -173,6 +180,7 @@ test('R7E Unterkunftsseite: wichtige Hinweise sichtbar, Rest unter „Mehr Hinwe
   assert.equal(b.total, 540);
   const box2 = await until(() => /Vorkasse/.test(shadow(doc, 'sm-room')?.querySelector('.box')?.textContent || '') && shadow(doc, 'sm-room').querySelector('.box'));
   assert.match(box2.textContent, /Warum: Viertel 80/);
+  assert.match(box2.querySelector('label[for="sm-adv"]').textContent, /Nächte je Person/);
   // Gedächtnis: Superhost weg, neu eingestellt?, Grübel-Bremse
   const m = w.__STAYMATCH_TEST__.memoryOf({ id: 'n', title: 'Schöne Wohnung am Park', hostInfo: { superhost: false } }, { hostInfo: { superhost: true }, lastSeen: Date.parse('2026-01-02') },
     [{ id: 'o', title: 'Schöne  Wohnung am Park', rating: 4.1 }, ...Array.from({ length: 40 }, (_, i) => ({ id: 'x' + i, lastSeen: 1000 }))], 2000);

@@ -114,6 +114,7 @@
     return saveListing(id, data ? { ...data, visits: 1, ...patch } : patch);
   }
   const roomTimers = new Map(); // ein Timer pro Unterkunft
+  const advanceNights = new Map(); // R7-562: getippte Nächte je Unterkunft, nur solange die Seite offen ist
   const pendingNotes = new Map(); // noch nicht gespeicherte Notiz je Unterkunft (R6-140)
   function flushNotes() {
     for (const [id, p] of pendingNotes) {
@@ -342,7 +343,13 @@
       clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
       roomPanel(await save(item.id, { booked: b, note: note.value }), area, ctx);
     };
-    const advanceText = () => X?.advanceText?.(total, ctx.people, item.currency, item.cancellation);
+    const advInput = booked && ctx.people > 1 && total ? h('input', { type: 'text', id: 'sm-adv', 'data-key': 'advnights', maxlength: '300', placeholder: t('room.advance.placeholder'), style: 'display:block;width:100%;box-sizing:border-box;font:inherit' }) : null;
+    if (advInput) { advInput.value = advanceNights.get(item.id) || ''; advInput.oninput = () => advanceNights.set(item.id, advInput.value); }
+    const copyAdvance = async e => {
+      const btn = e.target, typed = advInput.value.trim(), stays = typed ? X.parseStays(typed) : null;
+      if (typed && !stays) { btn.textContent = t('room.advance.bad'); return; }
+      btn.textContent = (await copyText(X.advanceText(total, ctx.people, item.currency, item.cancellation, { due: X.payBy(), stays }))) ? t('panel.copied') : t('panel.notPossible');
+    };
     // eingeklappt und „Mehr Hinweise“ offen bleiben beim Neuaufbau erhalten
     const old = SMC.rootOf('sm-room');
     const minimized = old?.querySelector('.box')?.classList.contains('min') ?? !!ctx.min;
@@ -376,7 +383,8 @@
         h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike'))),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
-        booked && ctx.people > 1 && total ? h('button', { onclick: async e => { e.target.textContent = (await copyText(advanceText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.advance')) : null),
+        advInput && X ? h('button', { onclick: copyAdvance }, t('room.advance')) : null),
+      advInput && X ? h('label', { for: 'sm-adv', class: 'muted', style: 'display:block' }, t('room.advance.nights'), advInput) : null,
       h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...['Plan A', 'Plan B', 'Plan C', ...tags.filter(t => !['Plan A', 'Plan B', 'Plan C'].includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
       h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
       note,

@@ -509,11 +509,33 @@
   }
 
   // Vorkasse-Text für die Gruppe: wer bucht, streckt vor
-  function advanceText(total, people, cur, cancel) {
-    if (!total || !people || people < 2) return '';
-    const each = Math.ceil(total / people);
+  // Anwesenheit je Person aus „Ana 5, Ben 3“ oder „5, 5, 3“; null, wenn etwas nicht lesbar ist
+  function parseStays(text) {
+    const parts = S(text).split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+    const out = parts.map((x, i) => {
+      const m = x.match(/^(?:(.*?\D)[\s:=]+)?(\d{1,3})(?:\s*(?:nächte|nacht|nights?|n))?$/i);
+      return m ? { name: (m[1] || '').replace(/[\s:=]+$/, '').slice(0, 30) || tr('extras.adv.person', { i: i + 1 }), nights: +m[2] } : null;
+    });
+    return out.length >= 2 && out.every(Boolean) && out.some(o => o.nights > 0) ? out : null;
+  }
+  // Nächster Freitag nach heute
+  function payBy(now = new Date()) {
+    const d = new Date(now);
+    d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7));
+    return d;
+  }
+  // opts: { due: Date, stays: parseStays(…) }
+  function advanceText(total, people, cur, cancel, opts = {}) {
+    const stays = opts.stays;
+    if (!total || (!stays && (!people || people < 2))) return '';
     const c = cancel?.kind === 'free' ? (cancel.until ? tr('extras.adv.freeUntil', { until: cancel.until }) : tr('extras.adv.free')) : cancel?.kind === 'nonrefundable' ? tr('extras.adv.nonref') : '';
-    return tr('extras.adv.line', { total: money(total, cur), each: money(each, cur), people, c });
+    const due = opts.due ? tr('extras.adv.due', { date: root.StayMatchI18n.date(opts.due, { weekday: 'long', day: 'numeric', month: 'numeric' }) }) : '';
+    if (stays) {
+      const sum = stays.reduce((n, s) => n + s.nights, 0);
+      const list = stays.filter(s => s.nights > 0).map(s => tr('extras.adv.share', { n: s.nights, name: s.name, amount: money(Math.ceil(total * s.nights / sum), cur) })).join('; ');
+      return tr('extras.adv.byNights', { total: money(total, cur), due, list, c });
+    }
+    return tr('extras.adv.line', { total: money(total, cur), each: money(Math.ceil(total / people), cur), due, people, c });
   }
 
   // ================= Teil 2: Suchseite (über alle bewerteten Karten) =================
@@ -892,7 +914,7 @@
     linkCheck, friendIds, tripsText, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
-    advanceText,
+    advanceText, parseStays, payBy,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength,
     roomExtras, roomNotes, isColdSeason, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
