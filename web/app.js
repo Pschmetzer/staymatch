@@ -20,6 +20,8 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { if (!store.warned) { store.warned = 1; const m = document.getElementById('shareMsg'); if (m) m.textContent = t('Dein Browser speichert gerade nichts (privater Modus?). Nutze den Teilen-Link, um deine Eingaben zu behalten.'); } return false; } },
 };
 const clone = o => JSON.parse(JSON.stringify(o));
+// R6-224: Live-Regionen nur bei neuem Inhalt beschreiben, sonst liest der Screenreader denselben Satz nach jedem Regler-Zug
+const say = (el, txt) => { if (el.textContent !== txt) el.textContent = txt; };
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const { escapeHtml } = SM;
 
@@ -164,6 +166,14 @@ function nameSuggestions() {
   }));
   return out.slice(0, 20);
 }
+// R6-223: Beim Tippen eines Namens bleibt #whatif stumm (sonst Ansage je Buchstabe); beim Verlassen des Felds einmal ansagen
+let typingName = false;
+function nameDone() {
+  if (!typingName) return;
+  typingName = false;
+  const el = $('whatif'); el.setAttribute('aria-live', 'polite');
+  if (el.smMissed) setTimeout(() => { el.smMissed = false; el.innerHTML = el.innerHTML; }, 150);
+}
 function renderPeople() {
   let dl = $('nameSuggest');
   if (!dl) { dl = document.createElement('datalist'); dl.id = 'nameSuggest'; document.body.appendChild(dl); }
@@ -181,7 +191,8 @@ function renderPeople() {
       <select aria-label="${t('Typ von {name}', { name: escapeHtml(p.name) })}">${Object.entries(SM.PRESETS).map(([k, v]) => `<option value="${k}" ${k === p.type && !SM.isQuiet(p) ? 'selected' : ''}>${lab(v.label)}</option>`).join('')}<option value="quiet" ${SM.isQuiet(p) ? 'selected' : ''}>${t('🤫 Ruhig')}</option></select>
       <button type="button" class="tunebtn" aria-expanded="${openTune.has(p)}" aria-label="${tuneLbl}" title="${tuneTitle}">⚙️</button>
       <button type="button" title="${t('Entfernen')}" aria-label="${t('{name} entfernen', { name: escapeHtml(p.name) })}">✕</button>`;
-    row.children[0].oninput = e => { p.name = e.target.value; save(); };
+    row.children[0].oninput = e => { p.name = e.target.value; typingName = true; save(); };
+    row.children[0].onblur = nameDone;
     // Enter im Namensfeld: neue Person darunter, Fokus dorthin
     row.children[0].onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addPerson(); } };
     row.children[1].onchange = e => { const q = SM.typePerson(e.target.value); p.type = q.type; if (p.type2 === p.type) delete p.type2; delete p.custom; if (q.custom) p.custom = q.custom; save(); renderPeople(); };
@@ -239,7 +250,7 @@ function tunePanel(p, n) {
       <label class="veto"><input type="checkbox" data-veto="${k}" aria-label="${neverLbl(c)}" ${(p.veto || []).includes(k) ? 'checked' : ''}> ${t('Nie')}</label>
     </div>`).join('');
   el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.custom; save(); renderPeople(); };
-  const warn = () => { const w2 = SM.weightsOf(p); el.querySelector('[data-warn]').textContent = (p.veto || []).filter(k => w2[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' '); };
+  const warn = () => { const w2 = SM.weightsOf(p); say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w2[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' ')); };
   el.querySelectorAll('input[type=range]').forEach(r => {
     r.oninput = () => {
       el.querySelector('[data-cust]').hidden = false;
@@ -670,7 +681,7 @@ function migrateKeys(d) {
 }
 const favSet = () => new Set((favStore()[lastData && lastData.q] || []));
 function clearResults(msg, keepHead) {
-  $('results').innerHTML = ''; $('compare').innerHTML = ''; $('whatif').innerHTML = ''; $('reshead').hidden = !keepHead; $('more').hidden = true;
+  $('results').innerHTML = ''; $('compare').innerHTML = ''; $('whatif').innerHTML = $('whatif').smHtml = ''; $('reshead').hidden = !keepHead; $('more').hidden = true;
   for (const l of [layer, poiLayer]) if (l) l.remove(); // alte Kreise, Pins und Orte weg
   layer = poiLayer = null; circles = []; renderMap.key = null;
   if (!keepHead) lastView = null;
@@ -743,12 +754,12 @@ function computeRest(r) {
     awards: areaAwards(ranked, ppl), relevant };
   if (!ranked.length) {
     clearResults('', true); renderHead();
-    $('status').textContent = onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
+    say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
       : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
-      : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.');
+      : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     return;
   }
-  $('status').textContent = t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:'));
+  say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
   if (document.documentElement.dataset.staymatchExtension) extText();
@@ -790,9 +801,12 @@ $('sort').addEventListener('change', () => { sortMode = $('sort').value; shown =
 // „Ohne Tom wäre …“: zeigt, wo der Kompromiss steckt
 function renderWhatIf(byTotal, ppl) {
   const el = $('whatif');
-  if (ppl.length < 2 || !byTotal.length) { el.innerHTML = ''; return; }
+  if (ppl.length < 2 || !byTotal.length) { el.innerHTML = el.smHtml = ''; return; }
   const list = SM.whatIfWithout(byTotal.slice(0, 250), ppl, fairness, byTotal[0]).slice(0, 3);
-  el.innerHTML = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
+  const html = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
+  if (el.smHtml === html && el.innerHTML) return; // gleicher Text: nicht neu setzen, sonst wird er erneut vorgelesen
+  el.setAttribute('aria-live', typingName ? 'off' : 'polite'); el.smMissed = typingName;
+  el.innerHTML = el.smHtml = html;
 }
 
 function airbnbFor(a) {

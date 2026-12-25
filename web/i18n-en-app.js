@@ -3,6 +3,9 @@
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
     // Typen und Kategorien (stehen in core.js und werden am Verwendungsort übersetzt)
+    'Design: Hell (weiter zu Dunkel)': 'Theme: light (next: dark)',
+    'Design: Dunkel (weiter zu System)': 'Theme: dark (next: system)',
+    'Design: System (weiter zu Hell)': 'Theme: system (next: light)',
     'Party': 'Nightlife',
     'Chillen': 'Chill spots',
     'Sightseeing': 'Sightseeing',
