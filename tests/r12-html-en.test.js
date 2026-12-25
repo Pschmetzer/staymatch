@@ -92,5 +92,5 @@ test('hreflang-Paare stehen in DE und EN gleich und gegenseitig', () => {
 });
 
 test('DE-Quelle bleibt unter dem Größenlimit', () => {
-  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 45000); // wie check-size.mjs (gleiche Grenze wie PR #179): Listen-Umschalter, Ergebnisliste, Fehlerzeile
+  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 45300); // wie check-size.mjs: Platz für Kontrastmodus (R6-225), srcset (R6-232) und Plugin-Hinweis (R6-187)
 });

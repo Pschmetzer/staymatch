@@ -79,6 +79,8 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 #map { height:340px; border-radius:20px; border:1px solid var(--line); margin-bottom:16px; }
 #results { list-style:none; margin:0; padding:0; }
 .result { display:grid; gap:9px; margin-bottom:14px; }
+/* R6-231: nach „Mehr anzeigen“ erst rendern, was sichtbar wird; die ersten 8 bleiben normal, damit beim Neuzeichnen nichts springt */
+.result:nth-child(n+9) { content-visibility:auto; contain-intrinsic-size:auto 560px; }
 .rh h3 { display:inline; font:inherit; margin:0; }
 .result .rh { margin:0; display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-weight:500; font-size:1.1875rem; }
 .score { font-size:1.625rem; font-weight:700; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -174,7 +176,12 @@ form#f { border-radius:16px; padding:24px; box-shadow:var(--shadow); }
 .seg label { margin:0; font-size:0.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
 .seg input, .seg select { border:0; background:transparent; padding:2px 0 0; border-radius:0; font-size:0.9375rem; outline:none; }
 .seg input[type=search]::-webkit-search-cancel-button { display:none; }
-@media (forced-colors: active) { .seg .cell:focus-within, :focus-visible { outline:2px solid CanvasText; outline-offset:2px; } }
+@media (forced-colors: active) { .seg .cell:focus-within, :focus-visible { outline:2px solid CanvasText; outline-offset:2px; }
+  /* R6-225: Füllungen sind Hintergründe und verschwinden sonst im Kontrastmodus */
+  .bar { border:1px solid CanvasText; } .bar i { forced-color-adjust:none; background:Highlight !important; }
+  .dot, .numpin, .steps li.ok::before { forced-color-adjust:none; }
+  .badge { border:1px solid CanvasText; } .chip.low { border-style:dashed; } .chip.high { border-width:3px; }
+  .result .score { background:none; color:CanvasText; } }
 .seg .cell:focus-within { z-index:1; box-shadow:0 0 0 2px var(--text); border-color:transparent; border-radius:10px; background:var(--card); }
 .cities { gap:8px; margin-top:12px; }
 .cities button { font-size:0.8125rem; padding:6px 14px; border-radius:999px; background:var(--card); border:1px solid var(--line); transition:border-color .15s, box-shadow .15s; }
@@ -241,7 +248,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
       <a href="/vergleich">Städte vergleichen</a>
       <a href="/#plugin">Plugin</a>
       <a class="lang" href="/en/app" hreflang="en" lang="en" aria-label="English version">EN</a>
-      <button class="theme" id="theme" aria-label="Dunkles Design" aria-pressed="false">◐</button>
+      <button type="button" class="theme" id="theme" aria-label="Design wechseln">◐</button>
     </div>
   </div>
 </nav>
@@ -277,6 +284,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     </div>
     <fieldset id="wishes" class="wishes">
       <legend>Was ist dir bei der Unterkunft wichtig?</legend>
+      <div class="sep">Ohne Plugin wirken nur „Ganze Unterkunft“ und „Luxus“ (Airbnb-Link und Hinweise hier). Alle anderen Wünsche prüft nur das Plugin.</div>
       <label><input type="checkbox" value="whole"> Ganze Unterkunft, kein Zimmer</label>
       <label><input type="checkbox" value="luxury"> Luxus <small>(Hotel-Stil, Suite, Villa, Penthouse)</small></label>
       <label><input type="checkbox" value="private"> Kein gewerblicher Anbieter</label>
@@ -379,16 +387,16 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div id="dest" aria-labelledby="destH">
       <h2 id="destH">Beliebte Ziele</h2>
       <div class="dgrid" id="destGrid">
-        <button type="button" class="dcard" data-city="Barcelona" aria-label="Viertel in Barcelona finden"><span class="ph"><img src="media/staedte/barcelona.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Barcelona</b><span class="s">Strand, Tapas, Altstadt</span></button>
-        <button type="button" class="dcard" data-city="Lissabon" aria-label="Viertel in Lissabon finden"><span class="ph"><img src="media/staedte/lissabon.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Lissabon</b><span class="s">Hügel, Aussichtspunkte, Fado</span></button>
-        <button type="button" class="dcard" data-city="Rom" aria-label="Viertel in Rom finden"><span class="ph"><img src="media/staedte/rom.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Rom</b><span class="s">Piazzas, Trattorien, Antike</span></button>
-        <button type="button" class="dcard" data-city="Wien" aria-label="Viertel in Wien finden"><span class="ph"><img src="media/staedte/wien.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Wien</b><span class="s">Kaffeehäuser, Parks, Kultur</span></button>
-        <button type="button" class="dcard" data-city="Berlin" aria-label="Viertel in Berlin finden"><span class="ph"><img src="media/staedte/berlin.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Berlin</b><span class="s">Kieze, Bars, Spreeufer</span></button>
-        <button type="button" class="dcard" data-city="Paris" aria-label="Viertel in Paris finden"><span class="ph"><img src="media/staedte/paris.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Paris</b><span class="s">Cafés, Museen, Seine</span></button>
-        <button type="button" class="dcard" data-city="Madrid" aria-label="Viertel in Madrid finden"><span class="ph"><img src="media/staedte/madrid.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Madrid</b><span class="s">Dachterrassen, Tapas, Parks</span></button>
-        <button type="button" class="dcard" data-city="Prag" aria-label="Viertel in Prag finden"><span class="ph"><img src="media/staedte/prag.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Prag</b><span class="s">Altstadt, Brücken, Bier</span></button>
-        <button type="button" class="dcard" data-city="Amsterdam" aria-label="Viertel in Amsterdam finden"><span class="ph"><img src="media/staedte/amsterdam.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Amsterdam</b><span class="s">Grachten, Fahrrad, Cafés</span></button>
-        <button type="button" class="dcard" data-city="Budapest" aria-label="Viertel in Budapest finden"><span class="ph"><img src="media/staedte/budapest.webp" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Budapest</b><span class="s">Donau, Thermen, Ruinenbars</span></button>
+        <button type="button" class="dcard" data-city="Barcelona" aria-label="Viertel in Barcelona finden"><span class="ph"><img src="media/staedte/barcelona.webp" srcset="/media/staedte/barcelona-340.webp 340w, /media/staedte/barcelona.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Barcelona</b><span class="s">Strand, Tapas, Altstadt</span></button>
+        <button type="button" class="dcard" data-city="Lissabon" aria-label="Viertel in Lissabon finden"><span class="ph"><img src="media/staedte/lissabon.webp" srcset="/media/staedte/lissabon-340.webp 340w, /media/staedte/lissabon.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Lissabon</b><span class="s">Hügel, Aussichtspunkte, Fado</span></button>
+        <button type="button" class="dcard" data-city="Rom" aria-label="Viertel in Rom finden"><span class="ph"><img src="media/staedte/rom.webp" srcset="/media/staedte/rom-340.webp 340w, /media/staedte/rom.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Rom</b><span class="s">Piazzas, Trattorien, Antike</span></button>
+        <button type="button" class="dcard" data-city="Wien" aria-label="Viertel in Wien finden"><span class="ph"><img src="media/staedte/wien.webp" srcset="/media/staedte/wien-340.webp 340w, /media/staedte/wien.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Wien</b><span class="s">Kaffeehäuser, Parks, Kultur</span></button>
+        <button type="button" class="dcard" data-city="Berlin" aria-label="Viertel in Berlin finden"><span class="ph"><img src="media/staedte/berlin.webp" srcset="/media/staedte/berlin-340.webp 340w, /media/staedte/berlin.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Berlin</b><span class="s">Kieze, Bars, Spreeufer</span></button>
+        <button type="button" class="dcard" data-city="Paris" aria-label="Viertel in Paris finden"><span class="ph"><img src="media/staedte/paris.webp" srcset="/media/staedte/paris-340.webp 340w, /media/staedte/paris.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Paris</b><span class="s">Cafés, Museen, Seine</span></button>
+        <button type="button" class="dcard" data-city="Madrid" aria-label="Viertel in Madrid finden"><span class="ph"><img src="media/staedte/madrid.webp" srcset="/media/staedte/madrid-340.webp 340w, /media/staedte/madrid.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Madrid</b><span class="s">Dachterrassen, Tapas, Parks</span></button>
+        <button type="button" class="dcard" data-city="Prag" aria-label="Viertel in Prag finden"><span class="ph"><img src="media/staedte/prag.webp" srcset="/media/staedte/prag-340.webp 340w, /media/staedte/prag.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Prag</b><span class="s">Altstadt, Brücken, Bier</span></button>
+        <button type="button" class="dcard" data-city="Amsterdam" aria-label="Viertel in Amsterdam finden"><span class="ph"><img src="media/staedte/amsterdam.webp" srcset="/media/staedte/amsterdam-340.webp 340w, /media/staedte/amsterdam.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Amsterdam</b><span class="s">Grachten, Fahrrad, Cafés</span></button>
+        <button type="button" class="dcard" data-city="Budapest" aria-label="Viertel in Budapest finden"><span class="ph"><img src="media/staedte/budapest.webp" srcset="/media/staedte/budapest-340.webp 340w, /media/staedte/budapest.webp 680w" sizes="(max-width:900px) 43vw, (max-width:1100px) 320px, 240px" alt="" width="680" height="512" loading="lazy" decoding="async"></span><b>Budapest</b><span class="s">Donau, Thermen, Ruinenbars</span></button>
       </div>
     </div>
     <p class="muted" id="extHint" hidden>Tipp: Mit dem StayMatch-Plugin für Chrome werden die Unterkünfte auf Airbnb automatisch für dich bewertet.</p>
@@ -413,7 +421,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
       <label for="sort">Sortieren <select id="sort"></select></label>
       <label><input type="checkbox" id="onlyFav"> Nur Favoriten (<span id="favCount">0</span>)</label>
     </div>
-    <div class="whatif" id="whatif" aria-live="polite"></div>
+    <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
     <div id="compare"></div><p class="sr" id="cmpMsg" role="status"></p>
     <h2 class="sr">Ergebnisse</h2>
     <ol id="results" role="list" aria-busy="false"></ol>
