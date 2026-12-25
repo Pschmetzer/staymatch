@@ -105,7 +105,9 @@
     return String(txt).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').trim().slice(0, 40) || null;
   }
   // R5-97: nur echte Bild-Adressen speichern, keine Platzhalter oder Data-URIs
-  const safeImage = u => (typeof u === 'string' && /^https:\/\//i.test(u) && u.length < 500) ? u : null;
+  // R6-98: und nur von Airbnbs Bild-Server (wie isCdnImage im Popup), sonst landet Werbung der Seite im Speicher
+  const CDN_HOST = /^https:\/\/(?:[a-z0-9-]+\.)*muscache\.com(?::443)?\//i;
+  const safeImage = u => (typeof u === 'string' && CDN_HOST.test(u) && u.length < 500) ? u : null;
   // R6-25: passende Bildbreite anfordern. Nur Airbnbs Bild-Server und nur, wenn die Adresse schon ein „im_w“ trägt (ungeprüft live);
   // alles andere bleibt, wie es ist.
   const CDN_SIZED = /^https:\/\/[a-z0-9-]+\.muscache\.com\/[^#]*[?&]im_w=\d+/i;

@@ -66,3 +66,9 @@ test('R6-97: Titel wie „Superhost-Apartment“ erzeugen keine Plakette', () =>
   assert.deepEqual(badgesOf(['Gäste-Favorit', 'Superhost · Privat', '100 € pro Nacht']), ['Gäste-Favorit', 'Superhost']);
   assert.deepEqual(badgesOf(['Wohnung in Rom'], { '[data-testid*="badge"]': [{ innerText: 'Superhost seit 2019' }] }), ['Superhost']);
 });
+
+test('R6-98: nur Bilder von Airbnbs Bild-Server', () => {
+  for (const u of ['https://a0.muscache.com/im/pictures/x.jpg?im_w=720', 'https://muscache.com/x.jpg']) assert.equal(P.safeImage(u), u);
+  for (const u of ['https://ads.example/x.jpg', 'https://muscache.com.evil.example/x.jpg', 'https://evil.example/?u=https://a0.muscache.com/x.jpg', 'http://a0.muscache.com/x.jpg', 'data:image/png;base64,x'])
+    assert.equal(P.safeImage(u), null, u);
+});
