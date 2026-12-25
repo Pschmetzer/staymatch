@@ -107,3 +107,25 @@ test('R6-57: Hilfezeilen verschwinden nach 5 Panelaufrufen oder mit „Verstande
   assert.ok(!p.box().textContent.includes('Tasten:'));
   assert.deepEqual(p.chrome.data.hints, { off: true });
 });
+
+test('R6-59: Umschalter Gesamtbudget rechnet mit den Nächten und wertet gegen den Gesamtpreis', { skip }, async () => {
+  const p = await open({ quick: { budgetNight: 120, budgetCurrency: '€', wishes: [] } });
+  const input = () => p.box().querySelector('input[type=number][aria-label^="Budget"]');
+  p.box().querySelector('[data-budget-mode="total"]').click();
+  await until(() => input().getAttribute('aria-label') === 'Budget gesamt in €');
+  assert.equal(input().value, '480');
+  assert.match(p.box().textContent, /Budget 480 € für 4 Nächte/);
+  assert.match(await copy(p), /Budget 480 €(?!\/)/);
+  const i = input(); i.value = '1000'; i.onchange();
+  await until(() => /Budget 1000 € für 4 Nächte/.test(p.box().textContent));
+  assert.equal(p.chrome.data.quick.budgetNight, 250);
+  p.box().querySelector('[data-budget-mode="night"]').click();
+  await until(() => input().getAttribute('aria-label') === 'Budget pro Nacht in €');
+  assert.equal(input().value, '250');
+});
+
+test('R6-59: ohne Nächtezahl kein Umschalter, es gilt der Wert pro Nacht', { skip }, async () => {
+  const p = await open({ quick: { budgetMode: 'total', budgetNight: 120, budgetTotal: 480, budgetCurrency: '€', wishes: [] } }, 'https://www.airbnb.de/s/Barcelona/homes?adults=2');
+  assert.equal(p.box().querySelector('[data-budget-mode]'), null);
+  assert.equal(p.box().querySelector('input[type=number][aria-label^="Budget pro Nacht"]').value, '120');
+});

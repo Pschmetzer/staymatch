@@ -212,12 +212,14 @@
     // R5-170: Budget steht in einer anderen Währung als die Seite (Reise-Budget ist in €, das eigene in der Währung beim Eintippen): umrechnen
     const pageCurrency = X ? X.pageCurrency(listings) : null;
     const ownCur = trip?.budget ? trip.currency || '€' : quick.budgetCurrency;
-    const ownValue = trip?.budget || quick.budgetNight;
+    // R6-59: eigenes Budget gesamt statt pro Nacht (nur mit bekannter Nächtezahl, sonst gilt wieder der Wert pro Nacht)
+    const totalMode = !trip?.budget && !!nights && quick.budgetMode === 'total';
+    const ownValue = trip?.budget || (totalMode ? quick.budgetTotal : quick.budgetNight);
     const converted = ownValue && ownCur && pageCurrency && R.normCur(ownCur) !== R.normCur(pageCurrency) ? R.convertCurrency(ownValue, ownCur, pageCurrency) : null;
-    const tripBudget = trip?.budget ? converted ?? trip.budget : null;
-    const nightBudget = !trip?.budget && converted != null ? converted : quick.budgetNight;
+    const tripBudget = trip?.budget ? converted ?? trip.budget : totalMode ? converted ?? quick.budgetTotal ?? null : null;
+    const nightBudget = !trip?.budget && !totalMode && converted != null ? converted : quick.budgetNight;
     const budgetCur = ownValue ? (converted != null ? pageCurrency : ownCur || pageCurrency || null) : null;
-    const ctx = { ownBed: !!quick.ownBed, people, adults: delta ? people : sp.adults || null, nights, tripNights: trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, budgetPerNight: trip?.budget ? null : nightBudget, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems), seen, disliked, known, wishes: quick.wishes };
+    const ctx = { ownBed: !!quick.ownBed, people, adults: delta ? people : sp.adults || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems), seen, disliked, known, wishes: quick.wishes };
     const ranked = R.rankListings(listings, ctx);
     // R7 E: Merklisten von Freunden („Lena mag das“), nur aus dem, was du im Popup eingefügt hast
     const fl = stored.friendLikes || {};
@@ -365,15 +367,30 @@
     const budgetKnown = !!(R.effectiveBudget(ctx) || ctx.budgetPerNight);
     const setQuick = async patch => { quick = { ...quick, ...patch }; await chrome.storage.local.set({ quick }); lastSig = ''; handleSearch().catch(e => console.debug('StayMatch:', e)); };
     const pageCur = ctx.budgetCurrency || (X ? X.pageCurrency(lastView.listings) : null); // Währung aus der Seite statt festem „€“
-    const budgetInput = h('input', { type: 'number', min: '0', step: '1', inputmode: 'numeric', placeholder: t('search.budget.placeholder'), 'aria-label': pageCur ? t('search.budget.ariaCur', { cur: pageCur }) : t('search.budget.aria'),
+    const budgetInput = h('input', { type: 'number', min: '0', step: '1', inputmode: 'numeric', placeholder: t('search.budget.placeholder'), 'aria-label': pageCur ? t(ctx.budgetTotalMode ? 'search.budget.ariaTotalCur' : 'search.budget.ariaCur', { cur: pageCur }) : t(ctx.budgetTotalMode ? 'search.budget.ariaTotal' : 'search.budget.aria'),
       style: 'width:90px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:12px system-ui' });
-    budgetInput.value = (ctx.budgetFrom ? ctx.budgetPerNight : quick.budgetNight) || '';
-    budgetInput.onchange = () => { const v = Math.round(Number(budgetInput.value)); setQuick({ budgetNight: v > 0 ? v : null, budgetCurrency: v > 0 ? pageCur : null }); };
+    budgetInput.value = (ctx.budgetTotalMode ? (ctx.budgetFrom ? ctx.budget : quick.budgetTotal) : (ctx.budgetFrom ? ctx.budgetPerNight : quick.budgetNight)) || '';
+    // Beide Werte mitschreiben: der andere rechnet sich aus den Nächten, auch für Suchen ohne Daten
+    const budgetPatch = (v, total) => ({ budgetNight: v > 0 ? (total ? Math.round(v / ctx.nights) : v) : null,
+      budgetTotal: v > 0 && ctx.nights ? (total ? v : v * ctx.nights) : null, budgetCurrency: v > 0 ? pageCur : null });
+    budgetInput.onchange = () => setQuick(budgetPatch(Math.round(Number(budgetInput.value)), ctx.budgetTotalMode));
+    const setBudgetMode = async total => { // eigener Neuaufbau, damit der Fokus auf dem Umschalter bleibt
+      if (total === !!ctx.budgetTotalMode) return;
+      const v = Math.round(Number(budgetInput.value));
+      quick = { ...quick, budgetMode: total ? 'total' : 'night', ...(v > 0 ? budgetPatch(v, ctx.budgetTotalMode) : {}) };
+      await chrome.storage.local.set({ quick });
+      lastSig = '';
+      await handleSearch();
+      focusIn(`[data-budget-mode="${total ? 'total' : 'night'}"]`);
+    };
+    const budgetModeUi = ctx.nights ? h('div', { class: 'chips', role: 'group', 'aria-label': t('search.budget.mode'), style: 'margin:0' }, [false, true].map(total =>
+      h('button', { class: total === !!ctx.budgetTotalMode ? 'on' : '', 'aria-pressed': String(total === !!ctx.budgetTotalMode), 'data-budget-mode': total ? 'total' : 'night',
+        onclick: () => setBudgetMode(total) }, t(total ? 'search.unit.total' : 'search.unit.night')))) : null;
     // R7 E: Zusatz-Bereiche (eingeklappt, damit das Panel übersichtlich bleibt)
     const toggleWish = k => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] });
     const XW = X?.EXTRA_WISHES || {};
     const sentence = h('input', { type: 'text', placeholder: t('search.sentence.placeholder'), 'aria-label': t('search.sentence.aria'), style: 'width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:12px system-ui' });
-    sentence.onchange = () => { const r = X.wishesFromSentence(sentence.value); setQuick({ wishes: [...new Set([...quick.wishes, ...r.wishes])], ...(r.budgetNight && !trip?.budget ? { budgetNight: r.budgetNight, budgetCurrency: pageCur } : {}) }); };
+    sentence.onchange = () => { const r = X.wishesFromSentence(sentence.value); setQuick({ wishes: [...new Set([...quick.wishes, ...r.wishes])], ...(r.budgetNight && !trip?.budget ? { budgetNight: r.budgetNight, budgetMode: 'night', budgetCurrency: pageCur } : {}) }); };
     const xwOn = quick.wishes.filter(k => XW[k]).length;
     // R7 E: Kamin und Sauna nur Oktober bis März (Monat der Anreise, sonst heute)
     const mon = +(P.searchParams(location.href).checkin || new Date().toISOString()).slice(5, 7);
@@ -451,8 +468,8 @@
       lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
       lastView.tripRejected ? h('div', { class: 'err muted', role: 'status' }, h('b', {}, t('search.tripMismatch.head')), ' ', t('search.tripMismatch.body', { city: cut(lastView.tripRejected.city || '?', 40) })) : null,
       lacking.length ? h('div', { class: 'err muted' }, t('search.lacking', { list: lacking.join(', ') })) : null,
-      !trip?.budget ? h('div', { class: 'row', style: 'align-items:center;gap:8px' }, h('span', { class: 'muted' }, pageCur ? t('search.budget.labelCur', { cur: pageCur }) : t('search.budget.label')), budgetInput) : null,
-      ctx.budgetFrom ? h('div', { class: 'muted' }, t('search.budget.converted', { from: R.money(ctx.budgetFrom.value, ctx.budgetFrom.currency), to: R.money(trip?.budget ? ctx.budget : ctx.budgetPerNight, ctx.budgetCurrency) })) : null,
+      !trip?.budget ? h('div', { class: 'row', style: 'align-items:center;gap:8px;flex-wrap:wrap' }, h('span', { class: 'muted' }, pageCur ? t(ctx.budgetTotalMode ? 'search.budget.labelTotalCur' : 'search.budget.labelCur', { cur: pageCur }) : t(ctx.budgetTotalMode ? 'search.budget.labelTotal' : 'search.budget.label')), budgetInput, budgetModeUi) : null,
+      ctx.budgetFrom ? h('div', { class: 'muted' }, t('search.budget.converted', { from: R.money(ctx.budgetFrom.value, ctx.budgetFrom.currency), to: R.money(ctx.budget || ctx.budgetPerNight, ctx.budgetCurrency) })) : null,
       h('details', { open: filtersOpen ? '' : null, ontoggle: e => { filtersOpen = e.target.open; } },
         h('summary', {}, activeCount ? t('search.filtersBox.active', { k: activeCount }) : t('search.filtersBox')),
         h('div', { class: 'chips', role: 'group', 'aria-label': t('search.wishes.aria') }, Object.entries(R.WISHES).map(([k, w]) => h('button', {
