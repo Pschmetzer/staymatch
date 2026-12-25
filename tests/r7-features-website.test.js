@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+require('../web/core.js'); // zuerst der volle Kern: rank.js aus dem Plugin brächte sonst seinen schlanken mit (R6-153)
 require('../extension/rank.js');
 require('../web/scoring.js');
 const R = globalThis.StayMatchRank, SM = globalThis.StayMatch;

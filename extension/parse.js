@@ -8,12 +8,18 @@
   const ROOM_RE = /\/(?:rooms\/(?:[a-z]+\/)?|luxury\/listing\/)(\d+)/;
   const ROOM_LINKS = 'a[href*="/rooms/"], a[href*="/luxury/listing/"]';
 
-  // Zahl: "1.234", "1 234", "12,50", "702", indisch "1,23,456" (R7)
-  const AMT = '(?:\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009 ]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?';
+  // Zahl: "1.234", "1 234", "12,50", "702", indisch "1,23,456" (R7), Schweiz "1’234" / "1'234" (R6-88)
+  const AMT = '(?:\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009\\u2019\' ]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?';
   // Währungen; Dollar-Arten zuerst, damit "US$" nicht als "$" zählt. Wortgrenze per Lookahead (\b geht bei "ł" nicht).
   // R9: auch indische/ungarische/türkische/asiatische Zeichen und ISO-Codes („INR 4.500“, „120 Ft“).
-  // R7: kein Buchstabe davor („Una casa per lei“ ist keine Währung)
-  const CUR = '(?<![A-Za-zÀ-ÿ])(?:US\\$|CA\\$|AU\\$|NZ\\$|MX\\$|R\\$|A\\$|C\\$|€|CHF|£|¥|₹|\\$|zł|PLN|Kč|CZK|Ft|HUF|SEK|NOK|DKK|RON|lei|kr|₺|₩|₪|₴|₽|฿|₫|S\\$|HK\\$|NT\\$|Rs\\.?|Rp|лв\\.?|USD|EUR|GBP|AUD|CAD|NZD|MXN|BRL|INR|TRY|JPY|ZAR|SGD|HKD|CNY|THB|RUB|ISK|BGN)(?![A-Za-z])';
+ // R7: kein Buchstabe davor („Una casa per lei“ ist keine Währung)
+  // R6-87: weitere ISO-4217-Codes als Positivliste (kein beliebiges ABC; „ALL“, „TOP“, „CUP“ fehlen, weil sie Wörter sind)
+  const ISO = 'AED|AMD|ARS|AZN|BAM|BDT|BHD|BOB|BWP|CLP|COP|CRC|DOP|DZD|EGP|ETB|FJD|GEL|GHS|GTQ|IDR|ILS|JMD|JOD|KES|KHR|KRW|KWD|KZT|LAK|LBP|LKR|MAD|MDL|MKD|MNT|MUR|MVR|MYR|NAD|NGN|NPR|OMR|PEN|PHP|PKR|PYG|QAR|RSD|SAR|TND|TTD|TWD|TZS|UAH|UGX|UYU|UZS|VND|XAF|XCD|XOF|XPF|ZMW';
+  const CUR = '(?<![A-Za-zÀ-ÿ])(?:US\\$|CA\\$|AU\\$|NZ\\$|MX\\$|R\\$|A\\$|C\\$|€|CHF|£|¥|₹|\\$|zł|PLN|Kč|CZK|Ft|HUF|SEK|NOK|DKK|RON|lei|kr|₺|₩|₪|₴|₽|฿|₫|S\\$|HK\\$|NT\\$|Rs\\.?|Rp|лв\\.?|USD|EUR|GBP|AUD|CAD|NZD|MXN|BRL|INR|TRY|JPY|ZAR|SGD|HKD|CNY|THB|RUB|ISK|BGN|₱|₦|₲|₸|₾|₡|₮|' + ISO + ')(?![A-Za-z])';
+  // R6-89: „kr“ sind drei Währungen. Die Domain sagt welche; auf anderen Domains bleibt es „kr“. Ungeprüft live:
+  // ob airbnb.se/.no/.dk in fremder Anzeigewährung je „kr“ für eine andere Krone schreibt.
+  const KRONE = { se: 'SEK', no: 'NOK', dk: 'DKK' };
+  const iso = c => (c === 'kr' && KRONE[String(root.location?.hostname || '').match(/(?:^|\.)airbnb\.(se|no|dk)$/)?.[1]]) || c;
   const CUR_RE = new RegExp(CUR);
   const AMT_CUR = new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`);
   // Wörter, die einen Gesamtpreis (statt Preis pro Nacht) anzeigen. Ungeprüft live: welche Wörter Airbnb je Sprache nutzt.
@@ -25,9 +31,9 @@
   const MONTH_RE = /pro monat|per month|\/ ?(?:monat|month|mois|mese|mes|mês|maand)(?![\p{L}])|monatlich(?!\p{L}| rabatt)|\bmonthly\b(?! (?:stay )?discount)|par mois|al mese|(?:por|al) mes(?![\p{L}])|por mês|per maand|miesięcznie|za miesiąc/iu;
 
   function toNumber(s) {
-    const m = String(s).match(new RegExp(`^(\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009 ]\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?$`));
+    const m = String(s).match(new RegExp(`^(\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009\\u2019' ]\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?$`));
     if (!m) return null;
-    return +(m[1].replace(/[.,    ]/g, '') + (m[2] ? '.' + m[2] : ''));
+    return +(m[1].replace(/[.,    \u2019']/g, '') + (m[2] ? '.' + m[2] : ''));
   }
 
   function num(s) {
@@ -43,7 +49,7 @@
   function currency(s) {
     const str = String(s || '');
     const c = str.match(AMT_CUR);
-    if (c) return c[2] || c[3];
+    if (c) return iso(c[2] || c[3]);
     const m = str.match(CUR_RE);
     // R7: „lei“, „kr“, „Ft“ sind auch normale Wörter: ohne Betrag nicht als Währung werten
     return m && !/^(?:lei|kr|Ft|Rp|Rs\.?)$/i.test(m[0]) ? m[0] : null;
@@ -53,8 +59,8 @@
   function rating(s) {
     // "4,59 (800)" | "4,9 · 12 Bewertungen" | "4.9 (12 reviews)" | "4,92 (1 234)" (NBSP) | "Neu" | undefined
     const str = String(s || '');
-    let m = str.match(/(\d)[.,](\d{1,2})\s*\((\d[\d.,    ]*)(?:\s*[A-Za-zÀ-ÿ]+)?\)/);
-    if (!m) m = str.match(new RegExp(`(\\d)[.,](\\d{1,2})\\s*(?:[·•|,–-]\\s*)?(\\d[\\d.,\\u00a0\\u202f\\u2009 ]*)\\s*${REVIEW_WORD}`, 'i'));
+    let m = str.match(/(\d)[.,](\d{1,2})\s*\((\d[\d.,    ’']*)(?:\s*[A-Za-zÀ-ÿ]+)?\)/);
+    if (!m) m = str.match(new RegExp(`(\\d)[.,](\\d{1,2})\\s*(?:[·•|,–-]\\s*)?(\\d[\\d.,\\u00a0\\u202f\\u2009\\u2019' ]*)\\s*${REVIEW_WORD}`, 'i'));
     return m ? { value: +(m[1] + '.' + m[2]), count: +m[3].replace(/\D/g, '') } : { value: null, count: null };
   }
   // R8: „4,92“ und „(123)“ in zwei Zeilen, oder „★ 4,92 (123)“: Note + Anzahl über aufeinanderfolgende Zeilen suchen
@@ -74,6 +80,17 @@
   function ratingFromAria(s) {
     const m = String(s || '').match(/(\d)[.,](\d{1,2})\s*(?:von|out of|sur|de|su|van|z|av|af|\/)\s*5/i);
     return m ? +(m[1] + '.' + m[2]) : null;
+  }
+  // R6-91: Anzahl aus demselben Satz. Erst die Note samt „von 5“ entfernen, sonst zählte die 5 mit.
+  const COUNT_RE = new RegExp(`(?<![\\d.,])(\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009\\u2019' ]\\d{3})+|\\d+)\\s*(?:(?:guest|verified)\\s+)?(?:${REVIEW_WORD}|commentaire|évaluation|comentari|comentário|hodnocen|értékel)`, 'i');
+  function countFromAria(s) {
+    const m = String(s || '').replace(/\d[.,]\d{1,2}\s*(?:von|out of|sur|de|su|van|z|av|af|\/)\s*5(?:[.,]0)?/i, '|').match(COUNT_RE);
+    return m ? +m[1].replace(/\D/g, '') : null;
+  }
+  // R6-90: ganzer Satz aus einem Label („4,92 von 5, 210 Bewertungen“). Ungeprüft live: Feldname und Wortlaut.
+  function ratingFromLabel(s) {
+    const value = ratingFromAria(s);
+    return { value, count: value == null ? null : countFromAria(s) };
   }
   // R5-85: „Neu“ ist etwas anderes als „nicht gelesen“
   const isNewLabel = s => /^\s*(?:neu|new|nouveau|nuevo|nuovo|nieuw|novo|nowy|ny|uusi|yeni|νέο)\s*$/i.test(String(s || ''));
@@ -125,7 +142,7 @@
   // R5-80: bei Rabatten steht der durchgestrichene Preis vor dem aktuellen („896 € 702 €“): der niedrigere, spätere gilt
   function priceOf(line) {
     const str = String(line || '');
-    const all = [...str.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: m[2] || m[3], i: m.index, e: m.index + m[0].length }));
+    const all = [...str.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3]), i: m.index, e: m.index + m[0].length }));
     if (all.length >= 2 && !/urspr|originally|before|avant|antes|prima|oorspr|dawniej|pierwotnie|tidigare/i.test(str)) {
       const [a, b] = all;
       if (a.c === b.c && a.v > b.v && /^[\s ·•|,;/-]*$/.test(str.slice(a.e, b.i))) return { amount: b.v, currency: b.c, discounted: true };
@@ -306,7 +323,8 @@
       const disc = pl.discountedPrice ? priceOf(pl.discountedPrice) : null;
       const px = disc && disc.amount != null ? disc : priceOf(priceLabel);
       const coord = r.demandStayListing?.location?.coordinate;
-      const rt = rating(r.avgRatingLocalized);
+      let rt = rating(r.avgRatingLocalized);
+      if (rt.value == null) rt = ratingFromLabel(r.avgRatingA11yLabel); // R6-90: Rückfall
       return {
         id, propertyId: r.propertyId || null,
         title: r.nameLocalized?.localizedStringWithTranslationPreference || r.subtitle || r.title || '',
@@ -416,8 +434,8 @@
     if (rt.value == null) {
       // R7: nur Sterne-Elemente (role="img" oder Stern-Wort im Label), nicht Bildzähler oder Preislabels
       const STAR = /stern|star|étoile|estrella|stell|ster|gwiazd|hvězd|αστέρ|yıldız|tähte|stjern|stjärn/i;
-      const aria = [...(card.querySelectorAll?.('[aria-label]') || [])].filter(e => e.getAttribute('role') === 'img' || STAR.test(e.getAttribute('aria-label') || '')).map(e => ratingFromAria(e.getAttribute('aria-label'))).find(v => v != null);
-      if (aria != null) rt = { value: aria, count: null };
+      const aria = [...(card.querySelectorAll?.('[aria-label]') || [])].filter(e => e.getAttribute('role') === 'img' || STAR.test(e.getAttribute('aria-label') || '')).map(e => ratingFromLabel(e.getAttribute('aria-label'))).filter(r => r.value != null);
+      if (aria.length) rt = aria.find(r => r.count != null) || aria[0]; // R6-91: möglichst mit Anzahl
     }
     return rt;
   }
@@ -590,7 +608,7 @@
   const TOTAL_BEFORE = new RegExp(`${TOTAL_WORDS}[^\\d\\n]{0,24}$`, 'i');
   function bookPrice(text) {
     const t = String(text || '');
-    const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: m[2] || m[3], i: m.index, e: m.index + m[0].length }));
+    const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3]), i: m.index, e: m.index + m[0].length }));
     let night = null, total = null;
     for (const a of all) {
       if (a.v == null) continue;
@@ -741,7 +759,7 @@
   }
 
   root.StayMatchParse = {
-    ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
+    ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, roomDiagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
     bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
   };

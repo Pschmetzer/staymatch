@@ -131,16 +131,16 @@
     return wr ? (l.rating + wr.value) / 2 : l.rating;
   }
 
+  // R6-135: gespeichert wird nur, wie viele Bewertungstexte gelesen wurden und wie viele davon doppelt sind
+  const reviewDupStats = texts => ({ n: texts.length, dup: texts.length - new Set(texts.map(x => norm(x))).size });
+
   // Nr. 201: grobe Heuristik, KEIN Beweis. Nur ein Hinweis zum Gegenprüfen.
   function fakeReviewHint(l) {
     if (l.rating == null) return null;
     const n = l.reviewCount || 0;
     if (l.rating >= 4.95 && n > 0 && n < 8) return t('rank.fake.top', { n });
-    if (Array.isArray(l.reviewTexts) && l.reviewTexts.length >= 6) {
-      const norm2 = l.reviewTexts.map(x => norm(x));
-      const dup = norm2.length - new Set(norm2).size;
-      if (dup / norm2.length >= 0.3) return t('rank.fake.dup');
-    }
+    const s = Array.isArray(l.reviewTexts) ? reviewDupStats(l.reviewTexts) : l.reviewDup;
+    if (s && s.n >= 6 && s.dup / s.n >= 0.3) return t('rank.fake.dup');
     return null;
   }
 
@@ -149,6 +149,8 @@
     return (l.scamSignals || []).map(s => t('rank.scam', { s }));
   }
 
+  // R6-125: ab diesem Preis-Wert gilt „im Budget“ (Filter, Zähler, keine Warnung): das ist bis etwa 2 % über dem Budget
+  const PRICE_OK = 0.75;
   function priceScore(total, budget, lux) {
     if (total == null || !budget) return null;
     const r = total / budget;
@@ -159,6 +161,15 @@
     if (r <= 0.5) return 0.8 + 0.4 * r;
     if (r <= 1) return 1 - (r - 0.5) * 0.4;
     return Math.max(0, 0.8 - (r - 1) * 2.5);
+  }
+
+  // R6-61: ohne Budget zählt die Lage im Seitenpreis (Nachtpreise derselben Währung, aufsteigend sortiert):
+  // günstigste 1, teuerste 0,3. Gleiche Preise bekommen denselben Wert, auch am Rand.
+  function quantileScore(price, sorted) {
+    if (price == null || !sorted) return null;
+    const below = sorted.filter(v => v < price).length, above = sorted.filter(v => v > price).length;
+    const q = below + above ? below / (below + above) : 0.5;
+    return 1 - 0.7 * q;
   }
 
   // Schlafplätze: getypte Betten (Doppelbett = 2) wenn bekannt, sonst Bettenzahl. Schlafzimmer zählen NICHT als Betten.
@@ -255,6 +266,9 @@
   // bei 5 % bewegte er die Wertung höchstens ±2,5 Punkte (Nr. 547). Jetzt bis ca. ±5.
   const WEIGHTS = { area: 0.3, rating: 0.2, price: 0.2, wishes: 0.2, beds: 0.12, taste: 0.10 };
 
+  const NO_DATA_SCORE = 40;
+  const FEW_REVIEWS = 10;
+
   // Direkt-Modus: Wünsche an die Unterkunft, die sich schon auf der Suchseite prüfen lassen.
   // check liefert true (passt), false (passt nicht) oder null (unbekannt).
   // Labels als Getter: Sprache gilt erst zur Anzeigezeit (nicht beim Laden des Moduls)
@@ -291,7 +305,16 @@
   // Wünsche, die sich erst auf der Unterkunftsseite aus Bewertungs-Stichworten prüfen lassen
   // [Anzeigename, Muster]: Index 0 ist ein Getter (Sprache zur Anzeigezeit)
   const reviewWish = (key, re) => { const a = [null, re]; Object.defineProperty(a, 0, { get: () => t(key), enumerable: true }); return a; };
-  const REVIEW_WISHES = { quiet: reviewWish('rank.rw.quiet', /laut|hellhörig|Baustelle/), clean: reviewWish('rank.rw.clean', /schmutzig|nicht sauber/), wifi: reviewWish('rank.rw.wifi', /WLAN/) };
+  // R6-128: Muster passen auf die deutschen und englischen Stichworte aus hints.js (gespeichert in der Sprache des Besuchs)
+  const REVIEW_WISHES = {
+    quiet: reviewWish('rank.rw.quiet', /laut|hellhörig|Baustelle|nicht ruhig|noisy|noise|thin walls|construction|not quiet/),
+    clean: reviewWish('rank.rw.clean', /schmutzig|nicht sauber|dirty|not clean/),
+    wifi: reviewWish('rank.rw.wifi', /WLAN|Wi-Fi/),
+    aircon: reviewWish('rank.rw.aircon', /ohne Klimaanlage|Klimaanlage laut|no air conditioning|noisy air conditioning/),
+    stairs: reviewWish('rank.rw.stairs', /Treppen|kein Aufzug|stairs|no lift/),
+    bed: reviewWish('rank.rw.bed', /Bett unbequem|Matratze schlecht|uncomfortable bed|poor mattress/),
+    asListed: reviewWish('rank.rw.asListed', /anders als im Inserat|not as in the listing/),
+  };
   function reviewConflicts(hints, wishes) {
     const out = [];
     for (const k of wishes || []) {
@@ -310,10 +333,19 @@
   }
 
   // Luxus: starke Stichwörter genügen allein, schwache zählen erst zu zweit oder mit hoher Preislage
-  const LUX_STRONG = /luxus|luxur|lujo|lusso|luxueux|penthouse|\bvilla\b|mansion|manoir|herrenhaus|\briad\b|palazzo|schloss|ch[aâ]teau|yacht|boutique[- ]?hotel|infinity|rooftop|dachterrasse|privatpool|private pool|piscine priv|whirlpool|jacuzzi|butler|concierge|5[- ]?sterne|f[üu]nf[- ]?sterne|5[- ]?stars?\b|5\s?\*|beachfront|oceanfront|seafront|strandnah|meerblick|seeblick|sea view|ocean view|[áa]tico|attico|ski-in\b|ski in[ /&-]+(?:ski[- ]?)?out/i;
+  const LUX_STRONG = /luxus|luxur|lujo|lusso|luxueux|penthouse|\bvilla\b|mansion|manoir|herrenhaus|\briad\b|palazzo|schloss|ch[aâ]teau|yacht|boutique[- ]?hotel|infinity|rooftop|dachterrasse|privatpool|private pool|piscine priv|whirlpool|jacuzzi|butler|concierge|beachfront|oceanfront|seafront|strandnah|meerblick|seeblick|sea view|ocean view|[áa]tico|attico|ski-in\b|ski in[ /&-]+(?:ski[- ]?)?out/i;
   // „manor“, „estate“, „finca“, „chef“ sind mehrdeutig (Straßenname, ital. „Sommer“, Landhaus, „der Chef“): nur schwach
   const LUX_WEAK = /\bmanor\b|(?<!real )\bestate\b|\bfinca\b|\bchef\b|\bresort\b|\bboutique\b(?![- ]?hotel)|\bsuite\b|\bspa\b|sauna|\bpool\b|duplex|maisonette/i;
   const LUX_SOFT = /premium|designer|exklusiv|exclusive|prestige|skyline|panorama|k[üu]stenlage|waterfront/i; // Werbewörter, auch bei billigen Zimmern
+  // R6-14: Sterne-Zahl im Titel (Ziffer, Zahlwort, „5*“ oder ⭐-Reihe). „5-Sterne-Bewertung“ oder „5-star host“ meint keine Hotel-Klasse.
+  const STAR_WORD = { drei: 3, three: 3, trois: 3, tres: 3, tre: 3, vier: 4, four: 4, quatre: 4, cuatro: 4, quattro: 4, 'f\u00fcnf': 5, fuenf: 5, five: 5, cinq: 5, cinco: 5, cinque: 5 };
+  const STAR_RE = new RegExp(`(?<![\\p{L}\\d.,])(?:([3-5])(?:\\s?\\*(?![\\d*])|[- ]?(?=[sée]))|(${Object.keys(STAR_WORD).join('|')})[- ](?=[sée]))(?:(?<=\\*)|(?:sterne|stars?|étoiles?|estrellas?|estrelas?|stelle)(?![\\p{L}]))(?![- ]?(?:bewert|review|rating|rated|host|gastgeber|note))|(?:(?:⭐|★)\\uFE0F?){3,}`, 'iu');
+  function titleStars(txt) {
+    const m = String(txt || '').match(STAR_RE);
+    if (!m) return null;
+    const n = m[1] ? +m[1] : m[2] ? STAR_WORD[m[2].toLowerCase()] : (m[0].match(/⭐|★/gu) || []).length;
+    return n >= 3 && n <= 5 ? { n, word: m[0].trim() } : null;
+  }
   // Treffer-Wörter für die Anzeige, ohne Doppelungen und in Originalschreibweise des Titels
   // R7: eine Stelle für „Superhost oder Gäste-Favorit“ (vorher dreimal dieselbe Regex)
   // Plakette zur Anzeige: „Gäste-Favorit“ ist die interne Kennung, angezeigt wird sie in der Sprache der Oberfläche
@@ -344,6 +376,9 @@
     const soft = hits(LUX_SOFT, txt), strong = hits(LUX_STRONG, txt), weak = hits(LUX_WEAK, txt).filter(w => !strong.some(x => x.toLowerCase().includes(w.toLowerCase()))); // „private pool“ nicht noch als „pool“ zählen
     const badge = (l.badges || []).some(b => /luxe|luxury|luxus/i.test(b));
     // R6-7: „Plus“ zählt wie ein starkes Wort, „Seltener Fund“ sagt nur etwas über die Nachfrage (wie ein Werbewort)
+    // R6-14: 5 Sterne genügen allein, 4 Sterne zählen wie ein schwaches Wort
+    const stars = titleStars(txt);
+    if (stars?.n === 5) strong.push(stars.word); else if (stars?.n === 4) weak.push(stars.word);
     if ((l.badges || []).some(b => /^(?:airbnb )?plus$/i.test(b)) && !strong.includes('Plus')) strong.push('Plus');
     if ((l.badges || []).some(b => /^(?:seltener fund|rare find)$/i.test(b))) soft.push(t('rank.badge.rare'));
     const med = ctx?.medianNight?.[normCur(l.currency) || '€'];
@@ -363,6 +398,14 @@
     const level = Math.min(1, Math.round(points * 100) / 100);
     return { state: level >= 0.7 ? true : null, words, level };
   }
+  // R6-13: Hotels sind eine eigene Art, weder „Luxus“ noch „einfach“. „nahe Hotel Arts“ ist kein Hotel.
+  const NEAR_HOTEL = /(?:\b(?:near|next to|close to|behind|opposite|nahe|neben|bei|beim|gegenüber(?: vom)?|unweit)\b|près d[eu]|cerca del?|vicino (?:a|all['’]))\s*(?:(?:the|the|dem|der|vom|l['’])\s*)?(?:[\p{L}]+[- ])?(?:hotel|hôtel)/giu;
+  function hotelInfo(l) {
+    const txt = `${l.kind || ''} | ${l.title || ''}`.replace(NEAR_HOTEL, ' ');
+    const type = /apart[- ]?h[oô]tel/i.test(txt) ? 'apart' : /boutique[- ]?h[oô]tel/i.test(txt) ? 'boutique' : /\bh[oô]tel(?:s\b|\b|zimmer)/i.test(txt) ? 'hotel' : null;
+    if (!type) return null;
+    return { type, stars: titleStars(txt)?.n ?? null };
+  }
   const ROOM_ONLY = /^\s*(?:chambre|habitaci[oó]n|camera|stanza|pok[oó]j|quarto|slaapkamer)\b|\b(?:chambre|camera|stanza|quarto)\s+(?:dans|chez|in|presso|em|no|na)\b|\bpok[oó]j\s+(?:w|u)\b|chambres? d'hôtes?|\bzimmer in\b|hotelzimmer|\broom in\b|hotel room|chambre d'hôtel|habitación en|stanza in/i;
   const WHOLE_PLACE = /inteir[oa]s?\b|entière?s?\b|cał[aey]\b|całą|\bgîte\b|dépendance|cabaña|mieszkanie|domek|\bwoning\b|\bhuis\b|casa vacanze|wohnung|apartment|appartement|apartamento|appartamento|entire|entero|logement entier|intero|hele |ganze|alojamento inteiro|cały|haus\b|\bpiso\b|vivienda|\bflat\b|\bcabin\b|h[üu]tte|\bhome\b|\bhouse\b|loft|studio|villa|ferienwohnung|condo|bungalow|cottage|chalet|townhouse|casa|maison/i;
   const PRIVATE_ROOM = /pok[oó]j prywatny|prywatny pok[oó]j|quarto privado|privat(?:e)? (?:værelse|rum|rom|soverom)|privatrum|yksityinen huone|soukrom[a-zà-ž]* pokoj|privatzimmer|private room|chambre privée|habitación privada|camera privata|\bkamer\b/i;
@@ -370,7 +413,7 @@
   const sepNum = (n, d = 1) => I18n.dec(Math.round(n * 10 ** d) / 10 ** d);
 
   // R5-100: Währungen vergleichbar machen („€“ = „EUR“)
-  const CUR_ALIAS = { EUR: '€', GBP: '£', USD: '$', 'US$': '$', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', INR: '₹', TRY: '₺', RON: 'lei', JPY: '¥', AUD: 'A$', CAD: 'CA$', NZD: 'NZ$', MXN: 'MX$', BRL: 'R$' };
+  const CUR_ALIAS = { EUR: '€', GBP: '£', USD: '$', 'US$': '$', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', INR: '₹', TRY: '₺', RON: 'lei', JPY: '¥', AUD: 'A$', CAD: 'CA$', NZD: 'NZ$', MXN: 'MX$', BRL: 'R$', KRW: '₩', THB: '฿', ILS: '₪', VND: '₫', PHP: '₱', IDR: 'Rp', SGD: 'S$', HKD: 'HK$', TWD: 'NT$' };
   const normCur = c => (c ? CUR_ALIAS[String(c).trim().toUpperCase()] || String(c).trim() : null);
   // R5-170: feste, grobe Kurse (Einheiten je 1 €, Stand Ende 2026 ungeprüft gerundet), kein Netz. Stark schwankende (₺) fehlen mit Absicht.
   const PER_EUR = { '€': 1, '$': 1.1, '£': 0.86, CHF: 0.94, 'zł': 4.3, 'Kč': 24.5, Ft: 400, lei: 5, DKK: 7.46, SEK: 11, NOK: 11.7, 'CA$': 1.55, 'A$': 1.7, 'NZ$': 1.9, 'MX$': 20, 'R$': 6, '¥': 165, '₹': 95 };
@@ -438,7 +481,7 @@
     const pe = resolvePeople(ctx), people = pe.people, solo = people === 1;
     // R5-99: Befunde von der Unterkunftsseite (Betrugs-Signale, Bewertungstexte, datierte Bewertungen) gelten auch in der Suche
     const kn = ctx.known?.get?.(l.id);
-    if (kn) l = { ...l, scamSignals: l.scamSignals || kn.scamSignals, reviewTexts: l.reviewTexts || kn.reviewTexts, reviews: l.reviews || kn.reviews };
+    if (kn) l = { ...l, scamSignals: l.scamSignals || kn.scamSignals, reviewTexts: l.reviewTexts || kn.reviewTexts, reviewDup: l.reviewDup || kn.reviewDup, reviews: l.reviews || kn.reviews };
     const wish = wishScore(l, ctx.wishes, ctx);
     const area = areaFor(l, ctx.areas);
     const budget = effectiveBudget(ctx);
@@ -454,17 +497,20 @@
     const curMismatch = !!(ctx.budgetCurrency && l.currency && normCur(l.currency) !== normCur(ctx.budgetCurrency));
     const priceBlocked = curMismatch || !!ctx.priceUnsure || !!l.priceImplausible;
     const lux = (ctx.wishes || []).includes('luxury');
+    // Nur ohne jedes Budget; bei „Luxus“ nicht, sonst würde ausgerechnet günstig belohnt
+    const noBudget = !budget && !ctx.budgetPerNight;
+    const relative = noBudget && !priceBlocked && !lux ? quantileScore(perNight(l, ctx.nights), ctx.pagePrices?.[normCur(l.currency) || '€']) : null;
     const parts = {
       area: area ? area.total / 100 : null,
       rating: ratingScore(effectiveRating(l), l.reviewCount, ctx.ratingPrior ?? 4.6, ctx.ratingSpread),
       // ohne Nächtezahl bei Nachtpreis: nur mit Budget pro Nacht vergleichbar (Direkt-Modus), sonst kein Preis-Teil
-      price: priceBlocked || l.monthly ? null : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
+      price: priceBlocked || l.monthly ? null : noBudget ? relative : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
       wishes: wish.value,
       beds: solo ? null : bedScore(l, people, ctx.ownBed), // eine Person: keine Betten-Wertung
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),
     };
     // R6-108: Ein Nettopreis („zzgl. Steuern“) im Budget belegt nichts, der Endpreis ist höher. Über dem Budget zählt er weiter.
-    const netUnsure = l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
+    const netUnsure = !noBudget && l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
     if (netUnsure) parts.price = null;
     const weights = weightsFor(people, ctx.wishes);
     // R7 E: Stabilitätsprüfung rechnet mit leicht geänderten Gewichten
@@ -473,7 +519,8 @@
     // fehlende Teile weglassen und Gewichte neu verteilen
     let s = 0, w = 0;
     for (const [k, v] of Object.entries(parts)) if (v != null) { s += v * weights[k]; w += weights[k]; }
-    const base = w ? (s / w) * 100 : 50;
+    // R6-122: ist gar nichts bekannt, darf das Inserat keine bekannten mittelmäßigen Werte schlagen
+    const base = w ? (s / w) * 100 : NO_DATA_SCORE;
     // Nr. 402: Anteile je Teil (Punkte summieren sich auf den Grundwert vor den Zu-/Abschlägen)
     const breakdown = Object.entries(parts).filter(([, v]) => v != null).map(([k, v]) => ({
       key: k, value: v, share: +(weights[k] / w).toFixed(3), points: +((v * weights[k] / w) * 100).toFixed(1),
@@ -485,6 +532,9 @@
 
     const why = [], warn = [], info = [], unsuitableReasons = [], short = { why: [], warn: [] };
     let adjust = 0;
+    // R6-123: die eine Preiszeile (steht in why oder warn); das Panel zeigt genau diese als Preis
+    let priceLine = null;
+    const priceText = (list, text) => { priceLine = { text, warn: list === warn }; list.push(text); };
     // R5-105: bei weniger als 3 Teilen ist ein hoher Wert unsicher und rückt Richtung 50; niedrige Werte bleiben
     const thin = w && breakdown.length < 3 && base > 50 ? Math.round((base - 50) * (1 - breakdown.length / 3)) : 0;
     if (thin) { adjust -= thin; info.push(t('rank.thin', { have: breakdown.length, of: solo ? 5 : 6, n: thin })); }
@@ -509,6 +559,8 @@
     for (const x of wish.miss) { warn.push(t('rank.wish.miss', { x })); short.warn.push(x); }
     const fake = fakeReviewHint(l);
     if (fake) warn.push(fake);
+    // R6-127: wenige Bewertungen immer nennen (außer der Bestnoten-Hinweis nennt die Zahl schon)
+    if (l.rating != null && l.reviewCount > 0 && l.reviewCount < FEW_REVIEWS && fake !== t('rank.fake.top', { n: l.reviewCount })) warn.push(t('rank.rating.few', { n: l.reviewCount }));
     warn.push(...scamWarnings(l));
 
     // Preis: Beschriftung je nach Gesamt- oder Nachtpreis; Pro-Kopf immer auf die Reisesumme bezogen
@@ -518,20 +570,21 @@
       const unsure = l.multiUnit ? t('rank.price.unsure') : '';
       const nightLabel = total != null ? t('rank.price.nightTotal', { p: M(l.totalPrice), approx: estimate != null ? '≈ ' : '', t: M(Math.round(total)) }) : t('rank.price.night', { p: M(l.totalPrice) });
       if (l.monthly) {
-        warn.push(t('rank.price.month', { p: M(l.totalPrice) }));
-      } else if (parts.price != null) {
-        const ok = parts.price >= 0.75;
+        // R5-92 (main): Monatspreis wird als Warnung genannt; über priceText bleibt es die eine Preiszeile
+        priceText(warn, t('rank.price.month', { p: M(l.totalPrice) }));
+      } else if (parts.price != null && !noBudget) { // Seitenvergleich: kein „über Budget“, keine Warnung
+        const ok = parts.price >= PRICE_OK;
         const label = l.isTotal ? t('rank.price.total', { p: M(l.totalPrice) }) : nightLabel;
-        (ok ? why : warn).push(`${label}${pp ? t('rank.price.pp', { pp }) : ''}${ok ? '' : t('rank.price.over')}${unsure}`);
+        priceText(ok ? why : warn, `${label}${pp ? t('rank.price.pp', { pp }) : ''}${ok ? '' : t('rank.price.over')}${unsure}`);
         (ok ? short.why : short.warn).push(`${M(Math.round(total ?? l.totalPrice))}${total == null ? t('rank.price.nightShort') : ''}`);
         if (parts.price < 0.3) unsuitableReasons.push(t('rank.price.wayOver'));
       } else if (l.isTotal) {
-        why.push(`${t('rank.price.total', { p: M(l.totalPrice) })}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}`);
+        priceText(why, `${t('rank.price.total', { p: M(l.totalPrice) })}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}`);
       } else if (ctx.nights) {
         // R7: normaler Nachtpreis ohne Budget ist keine Warnung
-        why.push(`${nightLabel}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}`);
+        priceText(why, `${nightLabel}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}`);
       } else {
-        warn.push(t('rank.price.noNights', { p: M(l.totalPrice), unsure }));
+        priceText(warn, t('rank.price.noNights', { p: M(l.totalPrice), unsure }));
       }
       if (l.feesIncluded === false) warn.push(t(netUnsure ? 'rank.price.netUnsure' : 'rank.price.net'));
       if (curMismatch) warn.push(t('rank.price.curMismatch', { a: l.currency, b: ctx.budgetCurrency }));
@@ -565,7 +618,8 @@
 
     if (SHARED_ROOM.test(kind)) { warn.push(t('rank.room.shared')); short.warn.push(t('rank.room.sharedShort')); adjust -= 10; if (people >= 2) unsuitableReasons.push(t('rank.room.sharedShort')); }
     else if (PRIVATE_ROOM.test(kind) && people >= 3) { warn.push(t('rank.room.privOnly', { people })); short.warn.push(t('rank.room.privShort')); adjust -= 8; unsuitableReasons.push(t('rank.room.privReason', { people })); }
-    if (l.pro) { warn.push(t('rank.proHost')); adjust -= 2; }
+    // R6-130: mit Wunsch „kein Gewerbe“ zählt schon der verfehlte Wunsch, nicht noch ein Abzug
+    if (l.pro) { warn.push(t('rank.proHost')); if (!(ctx.wishes || []).includes('private')) adjust -= 2; }
 
     if (l.badges?.length) why.push(l.badges.map(badgeLabel).join(' · '));
     // R7: neutrale Infos (kein Vorzug, keine Warnung)
@@ -599,7 +653,7 @@
     const night = perNight(l, ctx.nights);
     const ppn = { night: night == null ? null : Math.round(night), person: night != null && people > 1 ? Math.round(night / people) : null };
     return {
-      score, parts, area, why, warn, info, ppn, stay: total == null ? null : Math.round(total), stayEstimated: estimate != null, assumption,
+      score, parts, area, why, warn, info, priceLine, ppn, stay: total == null ? null : Math.round(total), stayEstimated: estimate != null, assumption,
       disliked, unsuitable, unsuitableReasons, badgeReason,
       breakdown, adjust, people, peopleMismatch: pe.mismatch,
       visitWarnings: hintWarn,
@@ -626,11 +680,20 @@
     return n > 0 ? n : null;
   }
 
+  // Nachtpreise je Währung; R6-61 vergleicht ab 3 Preisen, aufsteigend sortiert
+  function nightPrices(norm, nights) {
+    const byCur = {};
+    for (const l of norm) { const v = l.priceImplausible ? null : perNight(l, nights); if (v) (byCur[normCur(l.currency) || '€'] ||= []).push(v); }
+    return byCur;
+  }
+  const sortedPrices = byCur => Object.fromEntries(Object.entries(byCur).filter(([, v]) => v.length >= 3).map(([c, v]) => [c, [...v].sort((a, b) => a - b)]));
+  const pagePricesOf = (listings, ctx) => sortedPrices(nightPrices(normalizePrices(listings || [], ctx), ctx.nights));
+
   function rankListings(listings, ctx) {
     const norm = normalizePrices(listings, ctx);
-    const byCur = {};
-    for (const l of norm) { const v = l.priceImplausible ? null : perNight(l, ctx.nights); if (v) (byCur[normCur(l.currency) || '€'] ||= []).push(v); }
-    const medianNight = {};
+    const byCur = nightPrices(norm, ctx.nights);
+    // einzeln nachgerechnete Unterkünfte (Vergleich aus dem Verlauf) bringen die Preise der Seite mit
+    const medianNight = {}, pagePrices = ctx.pagePrices ?? sortedPrices(byCur);
     for (const [c, v] of Object.entries(byCur)) if (v.length >= 5) medianNight[c] = median(v);
     // R7: Bayes-Prior aus dem Notenmedian der Seite (ab 5 Noten, begrenzt auf 4,4–4,9)
     const ratings = norm.map(l => l.rating).filter(v => v != null && isFinite(v));
@@ -641,12 +704,14 @@
     // Gebührenanteil der Seite: Median über Karten, die Nacht- und Gesamtpreis zeigen (ab 3 Karten)
     const fs = ctx.nights ? norm.map(l => feeShareOf(l, ctx.nights)).filter(v => v != null) : [];
     const feeMedian = ctx.feeMedian ?? (fs.length >= 3 ? median(fs) : null);
-    const ctx2 = { ...ctx, feeMedian, medianNight, ratingPrior, ratingSpread, ratingMedian: ratings.length >= 5 ? median(ratings) : null };
+    const ctx2 = { ...ctx, feeMedian, medianNight, pagePrices, ratingPrior, ratingSpread, ratingMedian: ratings.length >= 5 ? median(ratings) : null };
     // R7: Gleichstand: mit Wunsch „Luxus“ die luxuriösere, sonst die günstigere zuerst (unbekannter Preis zuletzt)
     const wantsLux = (ctx.wishes || []).includes('luxury');
     const pn = l => { const v = perNight(l, ctx.nights); return v == null ? Infinity : v; };
-    return norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2) } }))
-      .sort((a, b) => b.rank.score - a.rank.score || (wantsLux ? b.rank.luxury.level - a.rank.luxury.level : pn(a) - pn(b)));
+    // R6-126: danach Note × Anzahl, zuletzt die Id: die Reihenfolge der Sammlung (je nach geöffneter Seite) entscheidet nichts
+    const proof = l => (l.rating || 0) * (l.reviewCount || 0);
+    return norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2), hotel: hotelInfo(l) } }))
+      .sort((a, b) => b.rank.score - a.rank.score || (wantsLux ? b.rank.luxury.level - a.rank.luxury.level : pn(a) - pn(b)) || proof(b) - proof(a) || String(a.id).localeCompare(String(b.id)));
   }
 
   // Nr. 399: Filter. minRating: Zahl oder true (= 4,7). Reihenfolge der Liste bleibt.
@@ -657,9 +722,10 @@
       if (min && !(l.rating >= min)) return false;
       // ohne bekanntes Budget kann der Filter nichts aussortieren
       // R8: unbekannter Preis fliegt nicht still raus (wie bei Betten: unbekannt zählt als ok)
-      if (f.inBudget && l.rank?.budgetKnown && l.rank.parts.price != null && l.rank.parts.price < 0.75) return false;
+      if (f.inBudget && l.rank?.budgetKnown && l.rank.parts.price != null && l.rank.parts.price < PRICE_OK) return false;
       if (f.enoughBeds && l.rank?.parts.beds != null && l.rank.parts.beds < 1) return false; // unbekannt zählt als ok
-      if (f.lux && l.rank?.luxury?.state !== true) return false;
+      // R6-11: „nur Luxus“; mit luxUnknown bleiben Unterkünfte ohne Befund (null) drin, klar einfache (false) nie
+      if (f.lux && l.rank?.luxury?.state !== true && !(f.luxUnknown && l.rank?.luxury?.state !== false)) return false;
       if (f.favorite && !isTrusted(l)) return false;
       if (f.lowFees && l.rank?.feeShare != null && l.rank.feeShare > 0.25) return false; // R7 E: unbekannte Gebühren bleiben drin
       return true;
@@ -670,13 +736,15 @@
   function compareRows(top, ctx = {}) {
     const fmt = (v, u = '') => v == null ? '–' : `${v}${u}`;
     const rows = [
-      [t('rank.cmp.score'), l => `${l.rank.score}/100`, [1, l => l.rank.score]],
+      [t('rank.cmp.score'), l => `${l.rank.score}/100 · ${scoreWord(l.rank.score)}`, [1, l => l.rank.score]],
+      [t('rank.cmp.coverage'), l => l.rank.coverage ? `${l.rank.coverage.have}/${l.rank.coverage.of}` : '–'],
       [t('rank.cmp.area'), l => l.rank.area ? `${l.rank.area.name} (${l.rank.area.total})` : (l.locality || '–'), [1, l => l.rank.area?.total]],
       [t('rank.cmp.total'), l => l.rank.stay == null ? '–' : `${l.rank.stayEstimated ? '≈ ' : ''}${money(l.rank.stay, l.currency)}`, [-1, l => l.rank.stay, true]],
       [t('rank.cmp.night'), l => l.rank.ppn?.night == null ? '–' : money(l.rank.ppn.night, l.currency), [-1, l => l.rank.ppn?.night, true]],
       ...(ctx.people > 1 ? [[t('rank.cmp.person'), l => l.rank.ppn?.person == null ? '–' : money(l.rank.ppn.person, l.currency), [-1, l => l.rank.ppn?.person, true]]] : []),
       [t('rank.cmp.stars'), l => l.rating == null ? t('rank.cmp.new') : `${I18n.dec(String(l.rating))} (${l.reviewCount || 0})`, [1, l => l.rating]],
-      [t('rank.cmp.beds'), l => fmt(l.beds), [1, l => l.beds]],
+      // R6-131: wie im Panel zählen die Schlafplätze, wenn sie bekannt sind
+      [t('rank.cmp.beds'), l => l.sleeps != null ? t('rank.beds.sleeps', { n: l.sleeps }) : fmt(l.beds), [1, l => l.sleeps ?? l.beds]],
       [t('rank.cmp.baths'), l => l.baths == null ? '–' : I18n.dec(String(l.baths)), [1, l => l.baths]],
       [t('rank.cmp.bedrooms'), l => fmt(l.bedrooms), [1, l => l.bedrooms]],
       ...(ctx.people > 2 ? [[t('rank.cmp.perBed'), l => { const n = realSleeps(l); return n && l.rank.stay != null ? money(l.rank.stay / n, l.currency) : '–'; }, [-1, l => { const n = realSleeps(l); return n && l.rank.stay != null ? l.rank.stay / n : null; }, true]]] : []),
@@ -684,6 +752,8 @@
       [t('rank.cmp.cancel'), l => { const c = ctx.known?.get?.(l.id)?.cancellation; return !c || !c.kind ? '–' : c.kind === 'free' ? (c.until ? t('rank.cmp.freeUntil', { d: c.until }) : t('rank.cmp.free')) : c.kind === 'nonrefundable' ? t('rank.cmp.nonref') : t('rank.cmp.strict'); }],
       [t('rank.cmp.dist'), l => l.rank.area?.dist == null ? '–' : l.rank.area.dist >= 1000 ? `${I18n.dec((l.rank.area.dist / 1000).toFixed(1))} km` : `${l.rank.area.dist} m`, [-1, l => l.rank.area?.dist]],
       [t('rank.cmp.wish'), l => l.wishlisted === true ? t('rank.cmp.yes') : l.wishlisted === false ? t('rank.cmp.no') : '–'], // Herz auf der Karte, nur gelesen
+      // R6-132: Trefferwörter, an denen Luxus erkannt wurde; Zeile nur, wenn mindestens eine Unterkunft als Luxus gilt
+      ...(top.some(l => l.rank.luxury?.state === true) ? [[t('rank.cmp.lux'), l => l.rank.luxury?.state === true ? l.rank.luxury.words.slice(0, 3).join(', ') : '–', [1, l => l.rank.luxury?.level]]] : []),
       [t('rank.cmp.badge'), l => (l.badges || []).map(badgeLabel).join(', ') || '–'], // R7: „Gäste-Favorit“ ist keine Gastgeber-Eigenschaft
       [t('rank.cmp.warn'), l => l.rank.warn.length ? String(l.rank.warn.length) + ': ' + l.rank.warn.slice(0, 2).join('; ') : t('rank.cmp.none')],
     ];
@@ -697,6 +767,10 @@
     };
     return rows.map(([label, f, best]) => ({ label, cells: top.map(f), best: bestOf(best) }));
   }
+
+  // R6-133: Passt-Wert als Wort (gleiche Schwellen wie die Plakettenfarbe), damit die Farbe nicht allein trägt
+  const scoreLevel = s => (s >= 75 ? 'good' : s >= 55 ? 'mid' : 'weak');
+  const scoreWord = s => t(`rank.level.${scoreLevel(s)}`);
 
   // Text für den Gruppenchat. Nur Titel, Eckdaten und der Link, den die Gruppe selbst öffnet.
   // R7 E: meta.noPrices (ohne Beträge), meta.noEmoji (für Screenreader), meta.markdown (Tabelle), meta.stamp (Preisstand), meta.questions
@@ -748,7 +822,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
+    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

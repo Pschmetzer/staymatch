@@ -98,16 +98,21 @@
   const qNow = () => (A.data() && A.data().q) || A.cityId($('city').value);
   // Wer bin ich? Gespeicherter Name, sonst die erste Person. Liegen fremde Stimmen vor, erst nachfragen, statt eine fremde Stimme zu überschreiben.
   const me = () => { const n = st.get('sm_me', ''), ppl = A.people(); return ppl.some(p => p.name === n) ? n : Object.keys(SM.cleanVotes(allVotes()[qNow()])).length ? '' : ppl[0].name; };
-  const allVotes = () => { const v = st.get('sm_votes', {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+  const allVotes = () => { const v = st.get('sm_votes', {}); return Object.assign(Object.create(null), v && typeof v === 'object' && !Array.isArray(v) ? v : null); };
+  const favsOf = q => { const v = st.get('sm_fav', null); return v && Object.hasOwn(v, q) && Array.isArray(v[q]) ? v[q] : []; };
   function votesFor(q) {
-    const own = (st.get('sm_fav', {})[q] || []).slice(0, 20), out = { ...SM.cleanVotes(allVotes()[q]) };
+    const own = favsOf(q).slice(0, 20), out = { ...SM.cleanVotes(allVotes()[q]) };
     const m = me(); if (m) { delete out[m]; if (own.length) out[m] = own; }
     return SM.cleanVotes(out);
   }
   window.SMExtra = { votes: () => votesFor(qNow()) };
   function takeVotes() { // Stimmen aus einem geöffneten Link übernehmen (eigener Name wird nicht überschrieben)
     if (!location.hash.startsWith('#t=')) return;
-    const s = SM.shareDecode(location.hash.slice(3));
+    const h = location.hash.slice(3);
+    if (!h.startsWith('z.')) keepVotes(SM.shareDecode(h));
+    else SM.shareRead(h).then(s => { keepVotes(s); if (A.view()) dispatchEvent(new Event('staymatch:render')); });
+  }
+  function keepVotes(s) {
     if (!s || !s.votes || !Object.keys(s.votes).length) return;
     const q = A.cityId(s.form.c), all = allVotes(), cur = SM.cleanVotes(all[q]);
     for (const [n, ks] of Object.entries(s.votes)) if (n !== st.get('sm_me', '')) cur[n] = ks;
@@ -152,8 +157,11 @@
         const quiet = t('Ruhe-Schätzung {q}/100 aus Bars und Clubs im Umkreis und Nähe zum Zentrum. Straßen- und Bahnlärm kennen wir nicht.', { q: SM.quietScore(a) }), q35 = v.ppl.some(SM.isQuiet) ? ' ' + t('Beim Ruhig-Typ zählt sie zu 35 % in den Wert.') : '';
         rows.push(`<div class="muted">🤫 ${quiet}${q35}</div>`);
       }
-      const rail = a.nearest.transit != null ? t('Bahn ≈ {m} Min.', { m: SM.walkMin(a.nearest.transit) }) + ', ' : '', walk = t('Zentrum ≈ {m} Min. zu Fuß (Luftlinie × 1,3; Flüsse und Bahntrassen nicht berücksichtigt)', { m: SM.walkMin(a.centerDist) });
-      rows.push(`<div class="muted">🚶 ${rail}${walk}</div>`);
+      // R6-230: über 1 km zusätzlich die Radzeit (Luftlinie × 1,3 bei 250 m/min, rund 15 km/h)
+      const bike = m => m > 1000 ? Math.round(m * 1.3 / 250) : 0, tb = bike(a.nearest.transit), cb = bike(a.centerDist);
+      const rail = a.nearest.transit != null ? t('Bahn ≈ {m} Min.', { m: SM.walkMin(a.nearest.transit) }) + (tb ? ' ' + t('(Rad ≈ {m} Min.)', { m: tb }) : '') + ', ' : '', walk = t('Zentrum ≈ {m} Min. zu Fuß (Luftlinie × 1,3; Flüsse und Bahntrassen nicht berücksichtigt)', { m: SM.walkMin(a.centerDist) });
+      const ride = cb ? ' · 🚲 ' + t('Zentrum mit dem Rad ≈ {m} Min.', { m: cb }) : '';
+      rows.push(`<div class="muted">🚶 ${rail}${walk}${ride}</div>`);
       const imgBtn = t('🖼️ Bild für den Gruppenchat'), osmLnk = t('Fehlt ein Viertel? Im OSM-Editor ergänzen'), newTab = t('(neuer Tab)');
       rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a></div>`);
       if (rows.length) art.querySelector('.actions')?.before(el('div', { class: 'xcard' }, rows.join('')));
@@ -335,7 +343,7 @@
     else if (btn.id === 'storyGo') storyImage();
     else if (btn.id === 'voteClear') { const all = allVotes(); delete all[d.q]; st.set('sm_votes', all); render(); }
     else if (btn.id === 'legAdd') {
-      const fav = new Set(st.get('sm_fav', {})[d.q] || []), pick = v.ranked.find(a => fav.has(A.areaKey(a))) || v.ranked[0];
+      const fav = new Set(favsOf(d.q)), pick = v.ranked.find(a => fav.has(A.areaKey(a))) || v.ranked[0];
       const leg = { c: d.geo.name, i: $('checkin').value, o: $('checkout').value, a: pick.name, t: pick.group.total };
       const legs = SM.cleanLegs(st.get('sm_legs', [])).filter(l => !(l.c === leg.c && l.i === leg.i));
       if (legs.length >= 12) { msg(t('Höchstens 12 Etappen. Entferne zuerst eine.')); return; }

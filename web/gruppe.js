@@ -42,7 +42,7 @@
       const p = decodePerson(tok);
       if (!p) { bad++; continue; }
       const i = people.findIndex(x => x.name.toLowerCase() === p.name.toLowerCase());
-      if (i >= 0) { people[i] = p; updated.push(p.name); } else if (people.length < MAX_PEOPLE) { people.push(p); added.push(p.name); } else full++;
+      if (i >= 0) { people[i] = people[i].times ? { ...p, times: people[i].times } : p; updated.push(p.name); } else if (people.length < MAX_PEOPLE) { people.push(p); added.push(p.name); } else full++;
     }
     return { people, added, updated, bad, full };
   }
