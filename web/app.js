@@ -124,7 +124,7 @@ const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value 
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
 function formState() {
   return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: +$('budget').value || 0, bm: $('budgetMode').value,
-    r: $('radius').value, mc: $('maxcenter').value, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
+    r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, so: sortMode, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
 }
 const saveForm = () => store.set('sm_form', formState());
 // R6-277: am Handy (≤ 900 px) ist die Karte zu, bis jemand „Karte“ wählt (sm_mapm). Am Desktop gilt wie bisher „Karte ausblenden“.
@@ -142,7 +142,10 @@ function applyForm(f, { dates = true } = {}) {
   pick($('budgetMode'), f.bm, v => [...$('budgetMode').options].some(o => o.value === v));
   bmPrev = $('budgetMode').value;
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
+  ['maxtransit', 'minfood'].forEach((id, j) => pick($(id), j ? f.mf : f.mt, v => [...$(id).options].some(o => o.value === String(v))));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
+  // R6-267: gewählte Sortierung; sie gilt auch dann, wenn der Luxus-Wunsch eine andere vorwählen würde
+  if (/^(fair|avg|transit|center|cheap|upscale|quiet|p:\d{1,2})$/.test(f.so)) { sortMode = f.so; luxSorted = wishes.includes('luxury'); }
   if (typeof f.an === 'string') $('anchor').value = f.an.slice(0, 80);
   $('beds').checked = !!f.bd;
   window.syncRadiusSeg?.();
@@ -273,7 +276,7 @@ function guestWarn() {
 // Indizes hinter der gelöschten Person rücken nach: „Beste für Lena“ und „Karte zeigt: Lena“ bleiben bei Lena
 function removePerson(i) {
   const shift = v => v === i ? null : v > i ? v - 1 : v;
-  const m = /^p:(\d+)$/.exec(sortMode); if (m) { const k = shift(+m[1]); sortMode = k == null ? 'fair' : `p:${k}`; }
+  const m = /^p:(\d+)$/.exec(sortMode); if (m) { const k = shift(+m[1]); sortMode = k == null ? 'fair' : `p:${k}`; saveForm(); }
   const mw = $('mapWho'), k = /^\d+$/.test(mw.value) ? shift(+mw.value) : null;
   if (/^\d+$/.test(mw.value)) mw.innerHTML = `<option value="${k == null ? 'g' : k}"></option>`; // buildMapBar übernimmt den Wert
   people.splice(i, 1); save(); renderPeople();
@@ -297,8 +300,8 @@ function typeInfo(p, n) {
 const vt = v => t('{n} von 10: {w}', { n: Math.round(v), w: v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal') });
 const STEPS = [[0, t('egal')], [0.5, t('wichtig')], [1, t('sehr wichtig')], [-0.7, t('stört')]];
 const stepOf = v => v < 0 ? 3 : v >= 0.8 ? 2 : v > 0 ? 1 : 0;
-const limitOf = (p, k) => (p.veto || []).includes(k) ? 2 : (p.soft || []).includes(k) ? 1 : 0;
-const LIMITS = ['–', t('lieber nicht'), t('nie')];
+const limitOf = (p, k) => (p.must || []).includes(k) ? 3 : (p.veto || []).includes(k) ? 2 : (p.soft || []).includes(k) ? 1 : 0;
+const LIMITS = ['–', t('lieber nicht'), t('nie'), t('Muss')];
 function tunePanel(p, n) {
   const who = escapeHtml(p.name), cats = Object.entries(SM.CATEGORIES);
   const el = document.createElement('div');
@@ -308,8 +311,8 @@ function tunePanel(p, n) {
     <div class="wchips" role="group" aria-label="${wishLbl}">${cats.map(([k]) => `<button type="button" class="wchip" data-w="${k}"></button>`).join('')}</div>
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
     <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
-    <details data-limits ${openLimits.has(p) || p.veto || p.soft ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“ oder „Nie“')}</summary>
-      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')}</p>
+    <details data-limits ${openLimits.has(p) || p.veto || p.soft || p.must ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“, „Nie“ oder „Muss“')}</summary>
+      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')} ${t('„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.')}</p>
       <div class="wchips" role="group" aria-label="${limitLbl}">${cats.map(([k]) => `<button type="button" class="wchip limit" data-veto="${k}"></button>`).join('')}</div></details>
     <details data-expert ${openExpert.has(p) ? 'open' : ''}><summary>${t('Experte: Regler')}</summary>
       <div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div>` +
@@ -342,10 +345,11 @@ function tunePanel(p, n) {
     };
   });
   el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }); });
+  // Eine Kategorie hat höchstens eine Grenze: –, „lieber nicht“, „Nie“, „Muss“ (der Reihe nach angetippt)
   el.querySelectorAll('[data-veto]').forEach(c => {
     c.onclick = () => {
-      const k = c.dataset.veto, next = (limitOf(p, k) + 1) % 3;
-      for (const [key, at] of [['soft', 1], ['veto', 2]]) {
+      const k = c.dataset.veto, next = (limitOf(p, k) + 1) % LIMITS.length;
+      for (const [key, at] of [['soft', 1], ['veto', 2], ['must', 3]]) {
         const set = new Set(p[key] || []); next === at ? set.add(k) : set.delete(k);
         p[key] = [...set]; if (!set.size) delete p[key];
       }
@@ -419,7 +423,7 @@ $('budgetMode').addEventListener('change', () => {
 });
 $('beds').addEventListener('change', refreshLinks);
 $('radius').addEventListener('change', () => { saveForm(); rescore(); });
-$('maxcenter').addEventListener('change', () => { saveForm(); shown = 8; rescore(); });
+['maxcenter', 'maxtransit', 'minfood'].forEach(id => $(id).addEventListener('change', () => { saveForm(); shown = 8; rescore(); }));
 // Ankerpunkt (optional, z. B. „Hauptbahnhof“ oder „Flughafen“): wird in der gesuchten Stadt gesucht; die Nähe zählt zu 20 % in die Wertung,
 // dazu der Ankunftswert mit Gepäck. Ohne Treffer bleibt er aus (Hinweis), die Suche selbst scheitert nie daran.
 let anchorPt = null, anchorCtrl = null;
@@ -626,8 +630,8 @@ function cacheGet(k, maxAge = CACHE_FRESH) {
     return c && Date.now() - c.t < maxAge && Array.isArray(c.rows) ? { t: c.t, rows: C.rowsToTags(c.fields, c.rows) } : null;
   } catch { return null; }
 }
-function cacheSet(k, rows) {
-  const v = JSON.stringify({ t: Date.now(), fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) });
+function cacheSet(k, rows, n) {
+  const v = JSON.stringify({ t: Date.now(), n, fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) });
   for (let i = 0; i < 4; i++) {
     try { localStorage.setItem(k, v); return; } catch {
       // älteste Stadt löschen (sm_trip bleibt), dann erneut versuchen
@@ -640,10 +644,10 @@ function cacheSet(k, rows) {
   try { sessionStorage.setItem(k, v); } catch {}
 }
 
-// alte Cache-Versionen entfernen
 // alte Versionen und abgelaufene Städte entfernen (sonst bleiben sie liegen, bis der Speicher voll ist)
 try { Object.keys(localStorage).filter(k => /^sm_osm[0-3]?_/.test(k) || (k.startsWith(CACHE) && !cacheGet(k, CACHE_KEEP))).forEach(k => localStorage.removeItem(k)); } catch {}
 
+const CMP_MAX = 4;
 let map, layer, poiLayer, bboxLayer, circles = [], cmp = [], lastData = null, lastView = null; // lastData: geladene Viertel + Orte → Neuberechnung ohne Netz
 const radius = () => +$('radius').value || 800;
 
@@ -755,7 +759,7 @@ async function run(pick, auto) {
           rows = oldHit.rows; at = oldHit.t;
         }
         finally { release(); }
-        if (!oldHit) { cacheSet(cacheKey, rows); at = Date.now(); }
+        if (!oldHit) { cacheSet(cacheKey, rows, geo.name); at = Date.now(); }
         else staleNote = t('Die Server sind gerade nicht erreichbar. Wir zeigen gespeicherte Daten vom {date}.', { date: new Date(at).toLocaleDateString(LOC) });
       }
     }
@@ -829,11 +833,11 @@ function migrateKeys(d) {
   try {
     const own = new Set(d.areas.map(areaKey));
     const fix = ks => SM.remapKeys(ks, d.areas, areaKey).filter(k => d.snapshot || own.has(k)); // Schlüssel, die es nicht mehr gibt, fallen weg; ein Vorab-Stand kann älter sein und löscht nichts
-    for (const name of ['sm_fav', 'sm_votes']) {
+    for (const name of ['sm_fav', 'sm_hidden', 'sm_votes']) {
       const all = dict(store.get(name, null));
       const srcs = [...new Set([d.q, d.input, d.qOld, ...Object.keys(all).filter(k => cityId(k) === d.input)])].filter(q => all[q]);
       if (!srcs.length) continue;
-      if (name === 'sm_fav') all[d.q] = [...new Set(srcs.flatMap(q => fix(all[q])))].slice(0, 200);
+      if (name !== 'sm_votes') all[d.q] = [...new Set(srcs.flatMap(q => fix(all[q])))].slice(0, 200);
       else {
         const out = Object.create(null);
         for (const q of srcs) for (const [n, ks] of Object.entries(SM.cleanVotes(all[q]))) out[n] = [...new Set([...(out[n] || []), ...fix(ks)])].slice(0, 20);
@@ -845,7 +849,60 @@ function migrateKeys(d) {
   } catch (e) { console.debug(e); }
 }
 const favSet = () => new Set(arr(favStore()[lastData && lastData.q], 200));
+// R6-272: „Nicht interessiert“, je Stadt, nur in diesem Browser (nicht im Teilen-Link)
+const hidStore = () => dict(store.get('sm_hidden', null));
+const hidSet = () => new Set(arr(hidStore()[lastData && lastData.q], 200));
+function toggleHidden(i) {
+  const a = lastView && lastView.ranked[i];
+  if (!a) return;
+  const all = hidStore(), q = lastData.q, set = new Set(arr(all[q], 200)), k = areaKey(a), hide = !set.has(k);
+  if (hide) set.add(k); else set.delete(k);
+  all[q] = [...set].slice(-200); store.set('sm_hidden', all);
+  $('cmpMsg').textContent = hide ? t('{name} ausgeblendet. Mit „Ausgeblendete zeigen“ holst du es zurück.', { name: a.name }) : t('{name} wird wieder gezeigt.', { name: a.name });
+  Promise.resolve(compute()).then(() => ($('area-' + Math.min(i, lastView.ranked.length - 1)) || $('status')).focus({ preventScroll: true }));
+}
+// R6-265: Knöpfe unter der Meldung zur leeren Liste; ohne Einträge verschwindet der Block
+function emptyActions(list) {
+  let box = $('emptyActions');
+  if (!list.length) { box?.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'emptyActions'; box.className = 'choices'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('Vorschläge')); $('errMsg').after(box); }
+  box.innerHTML = '';
+  for (const [label, act] of list) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    b.onclick = () => act();
+    box.appendChild(b);
+  }
+}
+// Ein Knopf ändert eine Einstellung: wie eine eigene Eingabe behandeln, Fokus auf die neue Meldung (der Knopf ist gleich weg)
+function loosen(id, value) {
+  $(id).value = value; window.syncRadiusSeg?.(); formEdit(); saveForm(); shown = 8;
+  $('status').focus({ preventScroll: true }); compute();
+}
+function emptyChoices() {
+  const r = radius(), out = [];
+  const wider = [1200, 2000].find(x => x > r);
+  if (wider) out.push([wider === 1200 ? t('Umkreis 1,2 km') : t('Umkreis 2 km'), () => loosen('radius', String(wider))]);
+  if (+$('maxcenter').value) out.push([t('Zentrumsfilter aufheben'), () => loosen('maxcenter', '0')]);
+  if (+$('maxtransit').value) out.push([t('Bahn-Filter aufheben'), () => loosen('maxtransit', '0')]);
+  if (+$('minfood').value) out.push([t('Restaurant-Filter aufheben'), () => loosen('minfood', '0')]);
+  return out;
+}
+function removeVetoes() {
+  offerUndo(t('Vetos entfernt.'));
+  people.forEach(p => delete p.veto); shown = 8;
+  $('status').focus({ preventScroll: true }); save(); renderPeople();
+}
+// R6-266: öffnet das Regler-Feld der Person, deren „Nie“ Viertel ausschließt, und setzt den Fokus auf den Haken
+function openVetoes(p) {
+  const i = people.indexOf(p);
+  if (i < 0) return;
+  openTune.add(p); renderPeople();
+  if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
+  const box = $('people').children[i]?.querySelector('input[data-veto]:checked');
+  if (box) { box.focus(); box.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
+}
 function clearResults(msg, keepHead) {
+  emptyActions([]);
   $('results').innerHTML = ''; $('compare').innerHTML = ''; $('whatif').innerHTML = $('whatif').smHtml = ''; if ($('linkFavs')) $('linkFavs').hidden = true; $('reshead').hidden = !keepHead; $('more').hidden = true;
   for (const l of [layer, poiLayer]) if (l) l.remove(); // alte Kreise, Pins und Orte weg
   layer = poiLayer = null; circles = []; renderMap.key = null;
@@ -899,42 +956,58 @@ function computeRest(r) {
   SM.annotateCentre(areas, geo);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
-  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts); }
+  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
-  const { withData, relevant, empty } = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000);
+  const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;
+  // Harte Filter (R6-264): ohne Bahn im Messbereich fällt ein Viertel beim Bahn-Filter weg
+  const maxT = +$('maxtransit').value, minF = +$('minfood').value;
+  const withData = eligible.withData.filter(a => (!maxT || (a.nearest.transit != null && a.nearest.transit <= maxT)) && a.counts.food >= minF);
   const emptyNote = empty.length ? ' ' + t('Für {cats} hat OpenStreetMap hier kaum Daten; das zählt beim Ausblenden nicht mit.', { cats: empty.map(k => lab(SM.CATEGORIES[k].label)).join(', ') }) : '';
   const noDaily = areas[0]?.norm.noData && ppl.some(p => p.w.daily) ? ' ' + t('Für „Alltag“ (Supermarkt, Bäcker, Apotheke) liegen hier noch keine Daten vor; das fließt nicht in die Wertung ein.') : '';
-  const okAreas = withData.filter(a => !a.vetoes.length);
-  const vetoed = withData.length - okAreas.length;
-  const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) }))))].slice(0, 3).join(', ') }) : '';
-  const thinNote = SM.thinShare(withData) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
+  const okAll = withData.filter(a => !a.vetoes.length);
+  const vetoed = withData.length - okAll.length;
+  const hid = hidSet(), seen = a => $('showHidden').checked || !hid.has(areaKey(a));
+  const okAreas = okAll.filter(seen);
+  const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => (v.must ? t('{name}: ohne {label} in 500 m', { name: v.name, label: lab(v.label) }) : t('{name}: nie {label}', { name: v.name, label: lab(v.label) })))))].slice(0, 3).join(', ') }) : '';
+  const thinNote = SM.thinShare(withData, r) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
   const byTotal = SM.sortAreas(okAreas, 'fair');
   if ((/^p:(\d+)$/.test(sortMode) && +sortMode.slice(2) >= ppl.length) || (ppl.length === 1 && /^(avg|p:)/.test(sortMode))) sortMode = 'fair';
   const sorted = SM.sortAreas(okAreas, sortMode);
   const favs = favSet(), onlyFav = $('onlyFav').checked;
-  const pool = onlyFav ? sorted.filter(a => favs.has(areaKey(a))) : sorted;
+  const better = window.StayMatchGroup && ppl.length > 1 ? window.StayMatchGroup.dominators(okAreas) : null; // R6-261, gruppe.js
+  const pool = onlyFav ? sorted.filter(a => favs.has(areaKey(a))) : better && window.StayMatchGroup.onlyPareto() ? sorted.filter(a => !better.has(a)) : sorted;
   const minDist = Math.max(1200, r * 1.5);
   const ranked = onlyFav ? pool.slice(0, shown) : SM.pickDiverse(pool, shown, minDist); // Favoriten nicht zusammenfassen
   // Platzwechsel gegenüber der letzten Rechnung (nur bei gleichen Daten)
   const prev = lastView && lastView.data === lastData && lastView.sortMode === sortMode ? new Map(lastView.ranked.map((a, i) => [areaKey(a), i])) : null;
   ranked.forEach((a, i) => { a.delta = prev && prev.has(areaKey(a)) ? prev.get(areaKey(a)) - i : null; });
-  lastView = { data: lastData, sortMode, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
+  lastView = { data: lastData, sortMode, better, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
     awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null };
   const excluded = SM.sortAreas(withData.filter(a => a.vetoes.length), 'fair');
   if (!ranked.length) {
     clearResults('', true); renderHead(); renderExcluded(excluded);
+    if (okAll.length && !okAreas.length) { // nur noch Ausgeblendete übrig
+      say($('status'), t('Alle passenden Viertel sind ausgeblendet.'));
+      emptyActions([[t('Ausgeblendete zeigen'), () => { $('showHidden').checked = true; shown = 8; $('status').focus({ preventScroll: true }); compute(); }]]);
+      return;
+    }
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.') : '');
-    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus oder mach daraus „lieber nicht“.')
+    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ oder „Muss“ heraus oder mach daraus „lieber nicht“.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
+    // ppl ist eine Kopie von people in gleicher Reihenfolge
+    const culprits = vetoed ? people.filter((p, i) => withData.some(a => a.vetoes.some(v => v.name === ppl[i].name))).slice(0, 3) : [];
+    if (!onlyFav) emptyActions([...culprits.map(p => [solo() ? t('Meine Vetos öffnen') : t('Vetos von {name} lösen', { name: p.name }), () => openVetoes(p)]),
+      ...emptyChoices(), ...(vetoed ? [[solo() ? t('Vetos entfernen') : t('Alle Vetos entfernen'), removeVetoes]] : [])]);
     return;
   }
+  emptyActions([]);
   say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + noDaily + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
   if (document.documentElement.dataset.staymatchExtension) extText();
   saveTrip(geo, byTotal, ppl);
   renderHead();
-  renderWhatIf(byTotal, SM.sortAreas(withData, 'fair'), ppl);
+  renderWhatIf(byTotal, SM.sortAreas(withData.filter(seen), 'fair'), ppl);
   renderLinkFavs();
   renderResults(); renderExcluded(excluded, byTotal[0]);
   const left = (onlyFav ? pool.length : SM.pickDiverse(pool, Infinity, minDist).length) - ranked.length; // nur, was „Mehr“ wirklich zeigen kann
@@ -947,8 +1020,16 @@ function computeRest(r) {
 }
 let rescoreTimer = null;
 const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); showAlert(t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.')); } }, 250); };
-$('more').onclick = () => { shown += 8; renderMap.keep = true; compute(); }; // Karte springt bei „Mehr“ nicht weg
-$('onlyFav').addEventListener('change', () => { shown = 8; compute(); });
+$('more').onclick = () => {
+  const first = lastView ? lastView.ranked.length : 0;
+  shown += 8; renderMap.keep = true; // Karte springt bei „Mehr“ nicht weg
+  // R6-268: die Karten werden neu gezeichnet; Fokus und Blick auf die erste neue (compute rechnet ggf. erst im Worker)
+  Promise.resolve(compute()).then(() => {
+    const el = $('area-' + first); if (!el) return;
+    el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  });
+};
+['onlyFav', 'showHidden'].forEach(id => $(id).addEventListener('change', () => { shown = 8; compute(); }));
 
 // R6-299: per „Nie“ ausgeschlossene Viertel auf Wunsch mit Grund zeigen, sonst fehlt das beste Viertel still
 const EXCL_MAX = 8;
@@ -985,9 +1066,12 @@ function renderHead() {
   if (sel.dataset.sig !== JSON.stringify(opts)) { sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join(''); sel.dataset.sig = JSON.stringify(opts); }
   sel.value = sortMode;
   $('favCount').textContent = String(favSet().size);
+  const n = hidSet().size;
+  $('hidCount').textContent = String(n); $('showHiddenWrap').hidden = !n;
+  if (!n) $('showHidden').checked = false;
   $('reshead').hidden = false;
 }
-$('sort').addEventListener('change', () => { sortMode = $('sort').value; shown = 8; compute(); });
+$('sort').addEventListener('change', () => { sortMode = $('sort').value; formEdit(); saveForm(); shown = 8; compute(); });
 
 // „Ohne Tom wäre …“: zeigt, wo der Kompromiss steckt
 function renderWhatIf(byTotal, all, ppl) { // all: auch die per Veto ausgeschlossenen
@@ -1043,6 +1127,14 @@ function renderResults() {
   $('results').querySelectorAll('article').forEach((el, i) => el.classList.toggle('linked', areaKey(lastView.ranked[i]) === linked));
   // Neuzeichnen nimmt der fokussierten Karte (Kartenpin, Anker-Link) sonst den Fokus
   if (focused) { const i = lastView.ranked.findIndex(a => areaKey(a) === focused); if (i >= 0) $('area-' + i).focus({ preventScroll: true }); }
+  const hid = hidSet(); // Knopf neben dem Herz (R6-272)
+  lastView.ranked.forEach((a, i) => {
+    const art = $('area-' + i), off = hid.has(areaKey(a)), b = document.createElement('button');
+    b.type = 'button'; b.className = 'fav nope'; b.dataset.hide = i; // Zeichen kommt aus dem CSS: der Kartenkopf behält als Text nur den Namen
+    b.title = off ? t('Wieder anzeigen') : t('Nicht interessiert');
+    b.setAttribute('aria-label', off ? t('{name} wieder anzeigen', { name: a.name }) : t('{name}: nicht interessiert, ausblenden', { name: a.name }));
+    art.classList.toggle('off', off); art.querySelector('.fav').after(' ', b);
+  });
   if (before.size && !reduceMotion()) $('results').querySelectorAll('article').forEach(el => {
     const k = keyOf(el), was = before.get(k); if (was == null || typeof el.animate !== 'function') return;
     const dy = was - el.getBoundingClientRect().top; if (Math.abs(dy) < 4) return;
@@ -1068,10 +1160,22 @@ resultsEl.addEventListener('focusin', e => { const a = e.target.closest('article
 resultsEl.addEventListener('focusout', e => { const a = e.target.closest('article'); if (a) hi(+a.dataset.i, false); });
 resultsEl.addEventListener('change', e => {
   const c = e.target.closest('input[data-k]'); if (!c) return;
-  if (c.checked) { cmp.push(c.dataset.k); if (cmp.length > 2) { const old = cmp.shift(); $('cmpMsg').textContent = t('{old} aus dem Vergleich genommen.', { old: old.split('@')[0] }); resultsEl.querySelectorAll('input[data-k]').forEach(x => { if (x.dataset.k === old) x.checked = false; }); } }
+  if (c.checked) { cmp.push(c.dataset.k); if (cmp.length > CMP_MAX) { const old = cmp.shift(); $('cmpMsg').textContent = t('{old} aus dem Vergleich genommen.', { old: old.split('@')[0] }); resultsEl.querySelectorAll('input[data-k]').forEach(x => { if (x.dataset.k === old) x.checked = false; }); } }
   else cmp = cmp.filter(x => x !== c.dataset.k);
   renderCompare();
 });
+function showOnMap(i) {
+  if (!lastView || !lastView.ranked[i]) return;
+  const a = lastView.ranked[i];
+  if ($('mapWrap').hidden) chooseMap(false); // auch die am Handy zugeklappte Karte geht dafür auf
+  loadLeaflet().then(() => {
+    if (!lastView) return;
+    renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
+    const reduce = reduceMotion(), box = map.getContainer();
+    box.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); box.focus({ preventScroll: true });
+    if (reduce) map.setView([a.lat, a.lon], 15, { animate: false }); else map.flyTo([a.lat, a.lon], 15);
+  }).catch(e => console.debug(e)); // ohne Leaflet bleibt der OSM-Link daneben
+}
 resultsEl.addEventListener('click', e => {
   const fav = e.target.closest('button[data-fav]');
   if (fav) {
@@ -1081,8 +1185,12 @@ resultsEl.addEventListener('click', e => {
     if ($('onlyFav').checked) compute(); else { fav.setAttribute('aria-pressed', String(set.has(fav.dataset.fav))); fav.textContent = set.has(fav.dataset.fav) ? '♥' : '♡'; $('favCount').textContent = String(set.size); }
     return;
   }
+  const nope = e.target.closest('button[data-hide]');
+  if (nope) { toggleHidden(+nope.dataset.hide); return; }
   const link = e.target.closest('button[data-link]');
   if (link) { copyAreaLink(link); return; }
+  const on = e.target.closest('button[data-map]'); // R6-269: Viertel auf der eigenen Karte zeigen
+  if (on) { showOnMap(+on.dataset.map); return; }
   const ll = e.target.closest('button[data-ll]'); // Nachbarviertel auf der Karte zeigen
   if (ll) { // eine zugeklappte Karte geht dafür auf
     if ($('mapWrap').hidden) chooseMap(false);
@@ -1100,7 +1208,7 @@ resultsEl.addEventListener('click', e => {
     if (open) { box.hidden = true; return; }
     chip.setAttribute('aria-expanded', 'true');
     const a = lastView.ranked[i], p = lastView.ppl[j];
-    const parts = SM.breakdown(a.norm, p.w, p);
+    const parts = SM.breakdown(a.norm, p.w, a.group.scores[j], p);
     box.className = 'breakdown ' + SM.personColor(j);
     box.innerHTML = SM.personBadge(p, j) + t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
       ? parts.map(x => `${lab(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') : t('Hier gibt es nichts, was diese Person sucht oder stört.'));
@@ -1114,23 +1222,31 @@ resultsEl.addEventListener('keydown', e => {
   if (chip) { chip.setAttribute('aria-expanded', 'false'); $('bd-' + chip.dataset.i).hidden = true; chip.focus(); }
 });
 $('compare').addEventListener('keydown', e => { if (e.key === 'Escape' && $('cmpClose')) $('cmpClose').click(); });
-// Zwei Viertel nebeneinander
+// Zwei bis vier Viertel nebeneinander (R6-271)
 function renderCompare() {
   const el = $('compare');
-  if (!lastView || cmp.length !== 2) { el.innerHTML = cmp.length === 1 ? '<p class="muted">' + t('Wähle ein zweites Viertel zum Vergleichen.') + '</p>' : ''; return; }
+  if (lastView) cmp = cmp.filter(k => lastView.ranked.some(a => areaKey(a) === k));
+  if (!lastView || cmp.length < 2) { renderCompare.last = null; el.innerHTML = cmp.length === 1 ? '<p class="muted">' + t('Wähle ein zweites Viertel zum Vergleichen.') + '</p>' : ''; return; }
   const { ranked, ppl } = lastView;
-  const A = ranked.find(a => areaKey(a) === cmp[0]), B = ranked.find(a => areaKey(a) === cmp[1]);
-  if (!A || !B) { cmp = []; el.innerHTML = ''; return; }
-  const c = SM.compareAreas(A, B, ppl);
-  const msg = t('Vergleich {a} gegen {b} geöffnet.', { a: A.name, b: B.name });
+  const areas = cmp.map(k => ranked.find(a => areaKey(a) === k)), two = areas.length === 2;
+  const pair = new Map(), vs = (i, j) => pair.get(`${i},${j}`) || pair.set(`${i},${j}`, SM.compareAreas(areas[i], areas[j], ppl)).get(`${i},${j}`);
+  const head = vs(0, 1);
+  // Eine Zeile: pick holt die Zelle aus einem Paarvergleich; ✓ bekommen alle, die mit der besten Spalte gleichauf sind (nie alle)
+  const row = (label, pick, badge = '') => {
+    let best = 0;
+    areas.forEach((a, i) => { if (i && pick(vs(best, i)).win === 2) best = i; });
+    const vals = areas.map((a, i) => i ? pick(vs(0, i)).b : pick(head).a), wins = areas.map((a, i) => i === best || pick(vs(best, i)).win === 0), all = wins.every(Boolean);
+    return `<tr><th scope="row">${badge}${escapeHtml(label)}</th>${vals.map((v, i) => wins[i] && !all ? `<td class="win">${v} ✓</td>` : `<td>${v}</td>`).join('')}</tr>`;
+  };
+  const list = areas.map(a => a.name).join(', '), names = { a: areas[0].name, b: areas[1].name };
+  const msg = two ? t('Vergleich {a} gegen {b} geöffnet.', names) : t('Vergleich geöffnet: {list}.', { list });
   if (renderCompare.last !== msg) { renderCompare.last = msg; $('cmpMsg').textContent = msg; }
-  const cell = (v, win, side) => `<td class="${win === side ? 'win' : ''}">${v}${win === side ? ' ✓' : ''}</td>`;
-  const row = (label, x, badge = '') => `<tr><th scope="row">${badge}${escapeHtml(label)}</th>${cell(x.a, x.win, 1)}${cell(x.b, x.win, 2)}</tr>`;
-  el.innerHTML = `<div class="card"><table class="cmp-table"><caption>${t('Vergleich: {a} gegen {b}', { a: escapeHtml(A.name), b: escapeHtml(B.name) })}</caption>
-    <thead><tr><td></td><th scope="col">${escapeHtml(A.name)}</th><th scope="col">${escapeHtml(B.name)}</th></tr></thead>
-    <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c.total)}
-    ${c.persons.map((p, j) => row(t('Zufriedenheit {name}', { name: p.name }), p, solo() ? '' : SM.personBadge(p, j))).join('')}
-    ${c.cats.map(x => row(t('{label} (Anzahl)', { label: lab(x.label) }), x)).join('')}</tbody></table>
+  const title = two ? t('Vergleich: {a} gegen {b}', { a: escapeHtml(names.a), b: escapeHtml(names.b) }) : t('Vergleich: {list}', { list: escapeHtml(list) });
+  el.innerHTML = `<div class="card"><div class="cmp-scroll" role="region" tabindex="0" aria-label="${t('Vergleichstabelle, seitlich scrollbar')}"><table class="cmp-table"><caption>${title}</caption>
+    <thead><tr><td></td>${areas.map(a => `<th scope="col">${escapeHtml(a.name)}</th>`).join('')}</tr></thead>
+    <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c => c.total)}
+    ${head.persons.map((p, k) => row(t('Zufriedenheit {name}', { name: p.name }), c => c.persons[k], solo() ? '' : SM.personBadge(p, k))).join('')}
+    ${head.cats.map((x, k) => row(t('{label} (Anzahl)', { label: lab(x.label) }), c => c.cats[k])).join('')}</tbody></table></div>
     <button type="button" class="link" id="cmpClose">${t('Vergleich schließen')}</button></div>`;
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
 }
@@ -1169,6 +1285,8 @@ function redrawMap() {
   if ($('mapWrap').hidden) return;
   setTimeout(() => { if (map) map.invalidateSize(); renderMap.key = null; if (lastView && !$('mapWrap').hidden) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }, 0);
 }
+// Theme gewechselt: Karte in den neuen Farben zeichnen (der Ausschnitt bleibt)
+new MutationObserver(() => { if (map && lastView && !$('mapWrap').hidden) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 function chooseMap(hide) {
   setMapHidden(hide);
   if (narrowMq.matches) store.set('sm_mapm', !hide); else { deskMapHidden = hide; saveForm(); }
@@ -1259,6 +1377,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   $('mapLegend').textContent = pi < 0 ? t('Nummern = beste Viertel, Platz 1 farbig. Kleine Punkte = weitere bewertete Viertel (grün gut, rot schwach). Gestrichelt: ausgewertete Fläche.')
     : t('Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).', { name: lastView.ppl[pi].name });
   if (L.Browser.mobile) $('mapLegend').textContent = t('Mit zwei Fingern bewegen.') + ' ' + $('mapLegend').textContent;
+  $('mapLegend').textContent += ' ' + t('Raute = Zentrum (Annahme): von dort sind Entfernung und Preislage gerechnet.');
   $('mapLegend').textContent += ' ' + t('Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { r, min: SM.walkMin(r) });
   if (pi >= 0) $('mapLegend').insertAdjacentHTML('afterbegin', SM.personBadge(lastView.ppl[pi], pi)); // R6-297: Pins in der Farbe der Person
   // Weitere bewertete Viertel als kleine Punkte (grün gut, rot schwach)
@@ -1266,7 +1385,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   const on = [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi);
   // R6-307: Schichten nur neu bauen, wenn sich etwas Gezeichnetes ändert, nicht bei jeder Neuberechnung (z. B. Tippen im Namensfeld)
   const mark4 = a => [a.name, a.lat, a.lon, score(a)];
-  const sig = JSON.stringify([r, pi < 0 ? '' : lastView.ppl[pi].name, pi, on, col('accent'), col('good'), col('warn'), ranked.map(mark4), rest.map(mark4)]);
+  const sig = JSON.stringify([geo.lat, geo.lon, r, pi < 0 ? '' : lastView.ppl[pi].name, pi, on, col('accent'), col('good'), col('warn'), ranked.map(mark4), rest.map(mark4)]);
   if (layer && sig === renderMap.sig && pois === renderMap.pois) return;
   renderMap.sig = sig; renderMap.pois = pois;
   if (layer) layer.remove();
@@ -1290,7 +1409,10 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   // Suchausschnitt der Airbnb-Suche: Platz 1, folgt der Karte unter Maus oder Fokus (aimBox)
   boxAreas = ranked; boxR = r;
   const box = searchBox = L.rectangle(boxBounds(ranked[0]), { color: col('accent'), weight: 1, dashArray: '4 4', fill: false, interactive: false }).bindTooltip(boxTip(0));
-  layer = L.layerGroup([...others, ...circles, box, ...pins]).addTo(map);
+  // R6-270: der Punkt, von dem „km zum Zentrum“ und die Preislage ausgehen (Ortssuche bzw. Vorab-Datei, also eine Annahme)
+  const centre = L.marker([geo.lat, geo.lon], { icon: L.divIcon({ className: '', html: '<div class="centrepin"></div>', iconSize: [16, 16] }), keyboard: false, interactive: false, zIndexOffset: 1000 })
+    .bindTooltip(t('Zentrum (Annahme)'), { permanent: true, direction: 'bottom', offset: [0, 6], className: 'centretip' });
+  layer = L.layerGroup([...others, ...circles, box, ...pins, centre]).addTo(map);
   // Orte als Punkte (nur in den gezeigten Vierteln, höchstens 1500)
   const dots = [], cell = r / 111320, idx = new Map(), cnt = {}; // Raster der gezeigten Viertel: nicht jede Entfernung neu rechnen
   for (const a of ranked) { const k = `${Math.floor(a.lat / cell)},${Math.floor(a.lon / cell)}`; (idx.get(k) || idx.set(k, []).get(k)).push(a); }
@@ -1419,13 +1541,18 @@ $('city').addEventListener('input', () => {
   if (stale) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: lastData.geo.name });
   else if (note) $('stale').textContent = note;
 });
-// Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2
+// Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2&t=party,chill&w=luxury
 {
   const q = new URLSearchParams(location.search), n = Math.floor(+q.get('n'));
   if (!location.hash.startsWith('#t=') && q.get('c')) {
     applyForm({ c: q.get('c'), i: q.get('i'), o: q.get('o') }); syncMin(false);
-    const tp = SM.typePerson(q.get('t')); if (tp) people[0] = SM.cleanPerson({ name: people[0].name, ...tp }) || people[0]; // ?t=party oder quiet: Typ der ersten Person
-    if (n > 1 && n <= 16 && people.length === 1) people = Array.from({ length: n }, (_, i) => i ? { name: t('Person {n}', { n: i + 1 }), type: 'chill' } : people[0]);
+    // ?t=party,chill: je ein Typ pro Person (auch „quiet“), Unbekanntes fällt weg; ?w=luxury,quiet: Wünsche zusätzlich anhaken
+    const list = k => String(q.get(k) || '').split(',');
+    const tps = list('t').map(SM.typePerson).filter(Boolean).slice(0, 16), count = Math.max(n > 1 && n <= 16 ? n : 1, tps.length);
+    if (tps[0]) people[0] = SM.cleanPerson({ name: people[0].name, ...tps[0] }) || people[0];
+    if (count > 1 && people.length === 1) people = Array.from({ length: count }, (_, i) => i ? SM.cleanPerson({ name: t('Person {n}', { n: i + 1 }), ...tps[i] }) : people[0]);
+    const extra = cleanWishes(list('w'));
+    if (extra.length) { wishes = cleanWishes([...wishes, ...extra]); store.set('sm_wishes', wishes); }
     saveForm(); store.set('sm_people', people);
   }
   window.SMDeepLink = q; // k (Kinder) und b (Budget pro Nacht) übernimmt app-extra.js

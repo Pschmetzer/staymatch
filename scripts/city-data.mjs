@@ -56,7 +56,7 @@ export function normalizeRows(fields, rows, bbox) {
     if (r[I.name] && r[I.name].length > NAME_WARN) stats.longNames.push(r[I.name]);
     out.push(r);
   }
-  // Reihenfolge bleibt wie von Overpass geliefert: splitRows und dedupePois behalten bei Dubletten die erste Zeile,
+  // Reihenfolge bleibt wie von Overpass geliefert: splitRows behält bei doppelten Vierteln die erste Zeile,
   // Sortieren würde Viertel-Orte und Zählungen verschieben (gemessen: bis zu 21 abweichende Top-Einträge je Stadt).
   stats.out = out.length;
   return { rows: out, stats };
@@ -146,6 +146,19 @@ export function serialize(d) {
   const { dict, cols } = encode(d.fields, rows);
   const h = JSON.stringify({ ...head, dict });
   return h.slice(0, -1) + ',"cols":{\n' + d.fields.map(f => `${JSON.stringify(f)}:${JSON.stringify(cols[f])}`).join(',\n') + '\n}}\n';
+}
+
+// Neuer Abruf, gleicher Inhalt: alten Stand (t, source, ms) behalten, damit Datei, Git-Diff und Browser-Cache gleich bleiben.
+// Nur bis STAMP_DAYS: danach neu stempeln, sonst gälten frisch geholte Daten als veraltet (check-data ab 90, App ab 120 Tagen).
+export const STAMP_DAYS = 60;
+export function serializeKeepingStamp(data, oldText, now = Date.now()) {
+  let old = null;
+  try { old = JSON.parse(oldText); } catch {}
+  if (old && now - old.t < STAMP_DAYS * 864e5) {
+    const same = serialize({ ...data, t: old.t, source: old.source, ms: old.ms });
+    if (same === oldText) return same;
+  }
+  return serialize(data);
 }
 
 // Geladene Datei (Format 1 oder 2) → Objekt mit rows, wie buildCity es liefert

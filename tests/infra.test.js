@@ -41,12 +41,13 @@ test('Cache-Control: immutable nur für JS/CSS, die im Build-Ausgang mit ?v=Hash
   const val = (src) => cache.find((r) => r.source.includes(src)).headers.find((h) => h.key === 'Cache-Control').value;
   for (const r of cache) {
     const v = r.headers.find((h) => h.key === 'Cache-Control').value;
-    if (/immutable/.test(v)) assert.match(r.source, /^\/\((?:app\|app-extra\|core\|scoring|app\|site\|legal)\)\\\.(js|css)$/, `${r.source}: immutable nur für gehashte Dateien`);
+    if (/immutable/.test(v)) assert.match(r.source, /^\/\((?:app\|app-extra\|core\|scoring|theme-home\|home-page|app\|site\|legal)\)\\\.(js|css)$/, `${r.source}: immutable nur für gehashte Dateien`);
   }
   assert.match(cache.find((r) => r.source === '/data/index\\.json').headers[0].value, /must-revalidate/);
   assert.ok(!new RegExp('^' + cache.find((r) => r.source.startsWith('/data/(')).source + '$').test('/data/index.json'), 'Datenregel darf index.json nicht abdecken');
-  for (const s of ['/(fonts|vendor)', '/media/', '/data/', 'og\\.png']) assert.match(val(s), /max-age=\d{5,}/, s);
+  for (const s of ['/(fonts|vendor)', '/media/', '/data/', 'og(-en)?']) assert.match(val(s), /max-age=\d{5,}/, s);
   assert.match(val('(app|app-extra'), /max-age=31536000, immutable/); // Build hängt ?v=Hash an
+  assert.match(val('(theme-home|home-page)'), /max-age=31536000, immutable/); // Skripte der Startseiten (R6-426)
 });
 
 test('Alle Pfade außer /app: CSP ohne Fremddienste; Regeln überschneiden sich nicht', () => {
