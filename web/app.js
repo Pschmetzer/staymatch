@@ -1062,7 +1062,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
       if (!on.includes(p.cat) || dots.length >= 1500) continue;
       if (!near(p)) continue;
       const m = L.circleMarker([p.lat, p.lon], { renderer: canvas, radius: 4, color: POI_COLORS[p.cat], weight: 1, fillOpacity: 0.8 });
-      if (p.name) m.bindTooltip(escapeHtml(p.name));
+      if (p.name) m.bindTooltip(escapeHtml(SM.placeName(p)));
       dots.push(m);
     }
     poiLayer = L.layerGroup(dots).addTo(map);

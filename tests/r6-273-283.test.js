@@ -65,3 +65,13 @@ test('R6-282: Alltag (Supermarkt, Bäcker, Apotheke); ohne Daten zählt es nicht
   assert.match(C.overpassQuery([0, 0, 1, 1]), /pharmacy/);
   assert.equal(SM.parseGroup(SM.groupText([{ name: 'Mo', type: 'daily' }]))[0].type, 'daily');
 });
+
+test('R6-283: Ortsnamen in der Sprache der Seite', () => {
+  const C = globalThis.StayMatchCore;
+  assert.match(C.overpassQuery([0, 0, 1, 1]), /,"name:de","name:en";true/);
+  const p = { name: 'Staroměstské náměstí', tags: { 'name:de': 'Altstädter Ring', 'name:en': 'Old Town Square' } };
+  assert.equal(SM.placeName(p), 'Altstädter Ring');
+  globalThis.SM_LANG = 'en';
+  try { assert.equal(SM.placeName(p), 'Old Town Square'); assert.equal(SM.placeName({ name: 'X', tags: { 'name:de': 'Y' } }), 'X'); } finally { delete globalThis.SM_LANG; }
+  assert.equal(SM.placeName({ name: 'X' }), 'X');
+});

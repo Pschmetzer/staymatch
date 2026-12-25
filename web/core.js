@@ -71,7 +71,8 @@
   const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'nwr'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr']];
   const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wikidata'];
+  // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wikidata', 'name:de', 'name:en'];
 
   function distM(a, b) {
     const R = 6371000, toR = Math.PI / 180;
@@ -106,7 +107,8 @@
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
       lines.push(overpassFilter(type, key, values));
     }
-    return `[out:csv(::lat,::lon,${FIELDS.slice(2).join(',')};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
+    const cols = FIELDS.slice(2).map(f => (f.includes(':') ? `"${f}"` : f)).join(','); // Spalten mit „:“ brauchen Anführungszeichen
+    return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
   }
 
   // Nominatim-Suche. lang: optional als accept-language-Parameter (Browser schickt stattdessen den Header).
