@@ -522,6 +522,8 @@
   function mainCurrency(list) { const c = {}; for (const l of list) { const k = curOf(l); c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || '€'; }
   // Währung der Seite: die der meisten Karten mit gelesener Währung (kein „€“ erfinden: ohne Karten mit Währung null)
   function pageCurrency(list) { const c = {}; for (const l of list || []) { const k = R().normCur(l.currency); if (k) c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || null; }
+  // R7-41: mainCurrency gruppiert Karten ohne Währung zu „€“; angezeigt wird nur eine wirklich gelesene Währung
+  const readCurrency = (list, cur) => pageCurrency(list.filter(l => curOf(l) === cur));
   const night = (l, nights) => (l.priceImplausible ? null : R().perNight(l, nights));
   const PRIVATE = /privatzimmer|private room|chambre privée|habitación privada|camera privata/i;
 
@@ -530,7 +532,8 @@
     const cur = mainCurrency(list);
     const v = list.filter(l => curOf(l) === cur).map(l => night(l, ctx.nights)).filter(x => x != null);
     if (v.length < 8) return null;
-    return { p10: qt(v, 0.1), median: med(v), p90: qt(v, 0.9), currency: cur, text: tr('extras.priceAnchor', { p10: money(qt(v, 0.1), cur), med: money(med(v), cur), p90: money(qt(v, 0.9), cur) }) };
+    const shown = readCurrency(list, cur);
+    return { p10: qt(v, 0.1), median: med(v), p90: qt(v, 0.9), currency: shown, text: tr('extras.priceAnchor', { p10: money(qt(v, 0.1), shown), med: money(med(v), shown), p90: money(qt(v, 0.9), shown) }) };
   }
   // Budget-Hebel: was brächten 10 % mehr Budget?
   function budgetLever(list, ctx = {}) {
@@ -674,7 +677,7 @@
     const sxx = pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0), sxy = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0);
     if (sxx < 0.01) return null;
     const per01 = sxy / sxx * 0.1;
-    return per01 >= 1 ? tr('extras.starPrice', { amount: money(per01, cur) }) : null;
+    return per01 >= 1 ? tr('extras.starPrice', { amount: money(per01, readCurrency(list, cur)) }) : null;
   }
   // Gesamtpreis-Schalter: Airbnb zeigt Nachtpreise ohne Gebühren
   function totalSwitchHint(list, nights) {

@@ -85,7 +85,10 @@ function profile(items) {
   if (!liked.length) return [t('popup.profile.empty')];
   // R7: Preis je Währung (wie im Ranking), nicht € und $ gemischt
   const byCur = window.StayMatchRank.buildTaste(items)?.avgPricePerNightByCurrency || {};
-  const prices = Object.entries(byCur).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c }));
+  // R7-41: „€“ ist in byCur auch die Gruppe ohne gelesene Währung: nur anzeigen, was wirklich gelesen wurde
+  const { money, normCur } = window.StayMatchRank;
+  const read = c => liked.some(i => normCur(i.currency) === c);
+  const prices = Object.entries(byCur).map(([c, v]) => t('popup.perNight', { p: money(v, read(c) ? c : null) }));
   // Ab welcher Note das Ranking 👍 erwartet: Median minus 0,05 (rank.js buildTaste), nicht der Durchschnitt
   const r = window.StayMatchRank.buildTaste(items)?.minRating;
   // R7 E: Geschmack korrigieren: Orte einzeln streichen (zählen dann nicht mehr für den Geschmack)
