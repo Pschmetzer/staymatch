@@ -306,7 +306,14 @@
       petLimits: petLimits(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
       amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc),
+      pets: petsOk(S(sec.rules) + '\n' + S(sec.amen)),
     };
+  }
+
+  // R6-129: Haustiere erlaubt? Verbot zuerst („keine Haustiere erlaubt“ passt auf beide Muster); nichts gesagt = unbekannt
+  function petsOk(text) {
+    const r = P.houseRules(text);
+    return r.noPets ? false : r.petsAllowed ? true : null;
   }
 
   const TROPIC_LAT = 30;
@@ -467,6 +474,8 @@
     beach: wish('beach', { check: x => (x?.features?.beach ? true : null), src: 'amen' }),
     ski: wish('ski', { check: x => (x?.features?.ski ? true : null), src: 'amenDesc' }),
     petFree: wish('petFree', { check: x => (x?.allergy?.length ? false : null), src: 'descRules' }),
+    elevator: wish('elevator', { check: has('elevator'), src: 'amen' }),
+    pets: wish('pets', { check: x => x?.pets ?? null, src: 'descRules' }),
     hostOnSite: wish('hostOnSite', { check: (x, l) => (x?.hostNear || /privatzimmer|private room|chambre privée/i.test(S(l?.kind)) ? true : null), src: 'kindDesc', noText: false }),
   };
   // Profile: ein Klick setzt mehrere Wünsche
@@ -484,6 +493,7 @@
     [/aussicht|blick|view/i, 'view'], [/waschmaschine|washer/i, 'washer'], [/klima|\bac\b|air ?con/i, 'ac'], [/parkplatz|parken|parking/i, 'parking'],
     [/self[- ]?check|schlüsselbox/i, 'selfCheckin'], [/grill|bbq/i, 'grill'], [/garten|garden/i, 'garden'], [/kinderbett|baby/i, 'baby'], [/stufenlos|rollstuhl|barrierefrei/i, 'stepFree'],
     [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/kein gewerbe|privat/i, 'private'],
+    [/aufzug|fahrstuhl|elevator|with (?:a )?lift/i, 'elevator'], [/\bhund|mit haustier|haustierfreundlich|\bdogs?\b|pet[- ]friendly|with (?:a |my |our )?pet/i, 'pets'],
   ];
   function wishesFromSentence(t) {
     const s = S(t);

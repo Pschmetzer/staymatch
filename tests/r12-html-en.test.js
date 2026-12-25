@@ -50,7 +50,7 @@ test('ids der EN-Seite == ids der DE-Seite', () => {
 
 test('Skripte, Stylesheets, Bilder und Verweise zeigen auf existierende Dateien', () => {
   const scripts = [...en.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map(m => m[1]);
-  const expectOrder = ['/core.js', '/i18n.js', '/i18n-en-scoring.js', '/i18n-en-app.js', '/i18n-en-extra.js', '/scoring.js', '/app.js', '/app-extra.js', '/gruppe.js'];
+  const expectOrder = ['/core.js', '/i18n.js', '/i18n-en-scoring.js', '/i18n-en-app.js', '/i18n-en-extra.js', '/scoring.js', '/app.js', '/app-extra.js', '/gruppe.js', '/insights.js', '/app-more.js'];
   const deferred = scripts.filter(s => expectOrder.includes(s));
   assert.deepStrictEqual(deferred, expectOrder);
   for (const t of ['/theme-app.js', '/app-boot.js', '/app-ui.js']) assert.ok(scripts.includes(t), t);
@@ -92,5 +92,5 @@ test('hreflang-Paare stehen in DE und EN gleich und gegenseitig', () => {
 });
 
 test('DE-Quelle bleibt unter dem Größenlimit', () => {
-  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 45300); // wie check-size.mjs: Platz für Kontrastmodus (R6-225), srcset (R6-232) und Plugin-Hinweis (R6-187)
+  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 45300); // 41000 + Platz für Endbeschriftungen, Teilen-Hinweis und Sticky-Karte (R5-66, R5-65, R5-74); wie check-size.mjs: Kontrastmodus (R6-225), srcset (R6-232) und Plugin-Hinweis (R6-187)
 });

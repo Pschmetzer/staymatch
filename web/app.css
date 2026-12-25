@@ -217,3 +217,17 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
 #shareFallback { display:block; width:100%; margin-top:6px; }
 #cpOut { width:100%; }
 .bar i { width:var(--w, 0); }
+/* Runde 5 (app-more.js) */
+.fairbar { display:flex; font-size:0.8125rem; }
+.fairbar span { padding:2px 6px; border:1px solid var(--line); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.fairbar span.at { font-weight:600; border-color:var(--accent); }
+.xcheck { display:inline-flex; align-items:center; gap:6px; }
+.xcheck input, #keysOn { width:auto; }
+#exOut { width:100%; }
+#results.compact { display:none } #compactTable table { width:100%; border-collapse:collapse } #compactTable th, #compactTable td { border:1px solid var(--line); padding:4px 8px; text-align:left } #compactTable { overflow-x:auto } #compactTable a { color:var(--accent) }
+@media print {
+  :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#333; --line:#bbb }
+  body { background:#fff; color:#000 }
+  nav.top, footer, #f, #mapSection, #dest, #intro, #loader, #exports, #extra, #more, #retry, .actions, .skip { display:none !important }
+  .mgrid { display:block } article, tr { break-inside:avoid }
+}
