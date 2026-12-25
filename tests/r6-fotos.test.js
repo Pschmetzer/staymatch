@@ -80,3 +80,17 @@ test('R6-25: scheitert die kleinere Fassung, wird die ursprüngliche geladen, er
   img.dispatchEvent(new w.Event('error'));
   assert.equal(box.querySelector('.ph img'), null);
 });
+
+const withPics = n => D.statePage(DEFAULT).replace(/"propertyId":"(\d+)",/g, (m, id) => `${m}"contextualPictures":${JSON.stringify(Array.from({ length: n }, (_, i) => ({ picture: pic(`${id}-${i}`) })))},`)
+  + `<main>${DEFAULT.map(cardHtml).join('')}</main>`;
+
+test('R6-26: je Karte nur ein Foto, asynchron und mit niedriger Priorität', { skip }, async () => {
+  const { box } = await panel({}, withPics(5));
+  for (const ph of box.querySelectorAll('.item .ph')) {
+    const imgs = ph.querySelectorAll('img');
+    assert.equal(imgs.length, 1);
+    assert.equal(imgs[0].getAttribute('decoding'), 'async');
+    assert.equal(imgs[0].getAttribute('fetchpriority'), 'low');
+    assert.match(imgs[0].getAttribute('src'), /-0\.jpg/);
+  }
+});

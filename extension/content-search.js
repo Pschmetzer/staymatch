@@ -206,6 +206,7 @@
     [/haus|villa|house|cottage|chalet|finca|maison|casa|huis|dom\b/i, '🏡']];
   const typeEmoji = kind => { const k = String(kind || '').split(/\s(?:in|à|en|a|w)\s/)[0]; return (TYPES.find(([re]) => re.test(k)) || [null, '🏢'])[1]; };
   const initials = l => (String(l.title || l.kind || '').match(/[\p{L}\p{N}]+/gu) || []).slice(0, 2).map(w => Array.from(w)[0].toUpperCase()).join('');
+  // R6-26: je Karte wird nur das erste Foto geladen (lazy, niedrige Priorität); weitere erst in der großen Ansicht beim Blättern
   // R6-24: alt="" (dekorativ): den Namen sagt schon der Link direkt darunter
   // R6-25: 720 px reicht für 360 px Panelbreite bei doppelter Pixeldichte; scheitert die kleinere Fassung, gilt die ursprüngliche Adresse
   function image(url, width, attrs = {}) {
@@ -215,7 +216,7 @@
   }
   function photo(l) {
     const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
-    const img = l.image && !settings.blind ? image(l.image, 720, { alt: '', loading: 'lazy' }) : null;
+    const img = l.image && !settings.blind ? image(l.image, 720, { alt: '', loading: 'lazy', decoding: 'async', fetchpriority: 'low' }) : null;
     return [tile, img];
   }
 
