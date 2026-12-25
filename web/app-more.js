@@ -68,8 +68,9 @@
       if (up && down) parts.push(t('Unter {p} % ist es {prev}.', { p: b.from, prev: name(down) }));
       else if (down) parts.push(t('Platz 1 ist ab {p} % {name}, darunter {prev}.', { p: b.from, name: name(b), prev: name(down) }));
     }
-    const bar = bands.map((x, i) => `<span style="flex:${x.to - x.from + 10};padding:2px 6px;border:1px solid var(--line);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;${i === at ? 'font-weight:600;border-color:var(--accent)' : ''}">${esc(x.area.name)} ${x.from === x.to ? x.from : `${x.from}–${x.to}`} %</span>`).join('');
-    strip.innerHTML = `<p>⚖️ ${parts.join(' ')}</p><div style="display:flex;font-size:0.8125rem" aria-hidden="true">${bar}</div>`;
+    const bar = bands.map((x, i) => `<span data-flex="${x.to - x.from + 10}" class="${i === at ? 'at' : ''}">${esc(x.area.name)} ${x.from === x.to ? x.from : `${x.from}–${x.to}`} %</span>`).join('');
+    strip.innerHTML = `<p>⚖️ ${parts.join(' ')}</p><div class="fairbar" aria-hidden="true">${bar}</div>`;
+    for (const e of strip.querySelectorAll('[data-flex]')) e.style.flex = e.dataset.flex; // CSP: kein style-Attribut
   }
 
   // Gegenspieler-Paar und ihr Viertel (R5-160); „Wer steckt zurück?“ (gruppe.js) nennt schon, wer bei Platz 1 am meisten verliert
@@ -89,7 +90,7 @@
   tools.id = 'pointTools'; tools.className = 'xbox';
   tools.innerHTML = `<button type="button" class="link" id="pointMode" aria-pressed="false">📍 ${t('Punkt-Check: auf die Karte klicken')}</button>
     <button type="button" class="link" id="pointCentre">${t('Kartenmitte prüfen')}</button>
-    <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="heatOn" style="width:auto"> ${t('Kompromiss-Heatmap')}</label>
+    <label class="xcheck"><input type="checkbox" id="heatOn"> ${t('Kompromiss-Heatmap')}</label>
     <p class="hint" id="pointOut" role="status" aria-live="polite"></p>`;
   $('map').before(tools);
   const out = $('pointOut');
@@ -133,23 +134,14 @@
   });
 
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
-  const style = document.createElement('style');
-  style.textContent = `#results.compact { display:none } #compactTable table { width:100%; border-collapse:collapse } #compactTable th, #compactTable td { border:1px solid var(--line); padding:4px 8px; text-align:left } #compactTable { overflow-x:auto } #compactTable a { color:var(--accent) }
-    @media print {
-      :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#333; --line:#bbb }
-      body { background:#fff; color:#000 }
-      nav.top, footer, #f, #mapSection, #dest, #intro, #loader, #exports, #extra, #more, #retry, .actions, .skip { display:none !important }
-      .mgrid { display:block } article, tr { break-inside:avoid }
-    }`;
-  document.head.appendChild(style);
   const table = document.createElement('div'); table.id = 'compactTable'; table.hidden = true;
   $('results').before(table);
   const ex = document.createElement('div'); ex.id = 'exports'; ex.className = 'xbox'; ex.hidden = true;
-  ex.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="compactOn" style="width:auto"> ${t('Kompakt als Tabelle')}</label>
+  ex.innerHTML = `<label class="xcheck"><input type="checkbox" id="compactOn"> ${t('Kompakt als Tabelle')}</label>
     <button type="button" class="link" id="exGeo">${t('GeoJSON speichern')}</button> <button type="button" class="link" id="exKml">${t('KML speichern')}</button>
     <button type="button" class="link" id="exText">${t('Reise-Steckbrief kopieren')}</button> <button type="button" class="link" id="exPrint">${t('Drucken')}</button>
     <p class="hint" id="exMsg" role="status" aria-live="polite"></p>
-    <textarea id="exOut" aria-label="${esc(t('Reise-Steckbrief als Text'))}" rows="8" style="width:100%" hidden readonly></textarea>`;
+    <textarea id="exOut" aria-label="${esc(t('Reise-Steckbrief als Text'))}" rows="8" hidden readonly></textarea>`;
   $('more').after(ex);
   $('compactOn').checked = !!A.store.get('sm_compact', false);
   const rail = a => a.nearest.transit != null ? `${a.nearest.transit} m` : '–';
@@ -203,7 +195,7 @@
 
   // „/“ Stadtfeld, J/K nächstes/voriges Viertel, F Favorit. Abschaltbar (WCAG 2.1.4: Kürzel aus einzelnen Zeichen).
   const keysLbl = t('Tastaturkürzel: „/“ Stadt, J/K nächstes und voriges Viertel, F Favorit');
-  ex.insertAdjacentHTML('beforeend', `<label class="hint" style="display:block"><input type="checkbox" id="keysOn" style="width:auto"> ${keysLbl}</label>`);
+  ex.insertAdjacentHTML('beforeend', `<label class="hint blk"><input type="checkbox" id="keysOn"> ${keysLbl}</label>`);
   $('keysOn').checked = A.store.get('sm_keys', true) !== false;
   $('keysOn').onchange = () => A.store.set('sm_keys', $('keysOn').checked);
   const items = () => [...document.querySelectorAll(table.hidden ? '#results article' : '#compactTable tbody tr')];

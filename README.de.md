@@ -27,7 +27,7 @@ Statisch, ohne Backend und ohne API-Keys.
 ```bash
 npm run dev
 ```
-Dann http://localhost:8765 öffnen (Landingpage) bzw. http://localhost:8765/app (Viertel-Finder). Der Server setzt dieselben Header wie `web/vercel.json`; ein einfacher `python3 -m http.server 8765 -d web` geht auch, kennt aber keine Kurz-Adressen wie `/app`. Seiten für Recht: `impressum.html` (Platzhalter, `TODO Nutzer`) und `datenschutz.html`. Hero-Bild oder -Video: siehe [LUMINA-PROMPTS.md](LUMINA-PROMPTS.md).
+Dann http://localhost:8765 öffnen (Landingpage) bzw. http://localhost:8765/app (Viertel-Finder). Der Server setzt dieselben Header wie `web/vercel.json`; ein einfacher `python3 -m http.server 8765 -d web` geht auch, kennt aber keine Kurz-Adressen wie `/app`. Seiten für Recht: `impressum.html` (Platzhalter, `TODO Nutzer`) und `datenschutz.html`. Prompts für die Fotos der Startseite: [LUMINA-PROMPTS.md](LUMINA-PROMPTS.md).
 
 ## Chrome-Erweiterung (`extension/`)
 Download als ZIP: https://staymatch.pro/staymatch-plugin.zip (wird beim Deploy gebaut, lokal mit `./scripts/build-plugin-zip.sh`).
@@ -40,17 +40,17 @@ Alle Daten bleiben lokal in `chrome.storage.local`. Das Plugin liest nur Seiten,
 
 ## Daten und Hinweise
 - Orte und Viertel: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende (ODbL), über Nominatim und Overpass. Vorab geladene Städtedaten und ihre Entstehung: [web/data/NOTICE.md](web/data/NOTICE.md).
-- Kein offizielles Produkt und nicht mit Airbnb verbunden. Die Erweiterung liest nur Seiten, die du selbst öffnest.
+- Kein offizielles Produkt und nicht mit Airbnb verbunden.
 
 Lizenz: Code MIT, Kartendaten ODbL (siehe [THIRD_PARTY.md](THIRD_PARTY.md))
 
 ## Entwickeln
 ```bash
-npm ci --prefix tests              # einmalig: jsdom für die DOM-Tests (sonst werden sie übersprungen)
+npm ci --prefix tests              # einmalig: Test-Werkzeuge (ohne jsdom bricht npm test ab)
 npm test                             # Tests
 npm run check                        # alle Prüfungen (Syntax, HTML, Größen, Städtedaten, Links, ZIP)
 node scripts/sync-core.mjs           # shared/ nach web/ und extension/ kopieren (nach Änderungen am Kern)
-./scripts/deploy.sh                  # ZIP bauen + nach Vercel hochladen (VERCEL_SCOPE=<team> optional)
+./scripts/deploy.sh                  # ZIP bauen + nach Vercel hochladen (VERCEL_SCOPE=<team> optional); bricht ab, solange das Impressum „TODO Nutzer“ enthält
 node scripts/prefetch-cities.mjs [Stadt ...]   # Stadtdaten vorab laden (web/data/), Ablauf in CONTRIBUTING.md
 node scripts/build-city-pages.mjs    # Stadtseiten (DE/EN), Übersichten und Sitemap neu erzeugen
 ```

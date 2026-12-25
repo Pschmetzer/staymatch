@@ -26,6 +26,12 @@ jobs:
             echo "Der Commit $GITHUB_SHA von $GITHUB_REF_NAME liegt nicht in main. Release nur von main aus taggen." >&2
             exit 1
           fi
+      - name: Impressum ist ausgefüllt (kein Release mit Platzhalter)
+        run: |
+          if grep -q 'TODO Nutzer' web/impressum.html; then
+            echo "web/impressum.html enthält noch „TODO Nutzer“. Impressum ausfüllen, dann neu taggen." >&2
+            exit 1
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 22, cache: npm, cache-dependency-path: tests/package-lock.json }
       - name: Tag passt zu Manifest- und package.json-Version

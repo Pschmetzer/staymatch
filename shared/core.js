@@ -5,26 +5,27 @@
 // in Node zusätzlich module.exports.
 (function (root) {
   // @web-only-start
-  // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare
+  // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare. Namen und Symbol stehen nur hier (R6-242):
+  // label = was jemandem wichtig ist („Chillen“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
   const CATEGORIES = {
-    party: { label: 'Barszene', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'biergarten']] },
-    chill: { label: 'Chillen', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
-    sights: { label: 'Sightseeing', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
-    food: { label: 'Essen', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
-    transit: { label: 'ÖPNV', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
-    shop: { label: 'Einkaufen', tags: [['shop', 'mall'], ['shop', 'department_store'], ['amenity', 'marketplace']] },
-    sport: { label: 'Sport', tags: [['leisure', 'fitness_centre'], ['leisure', 'sports_centre']] },
-    kids: { label: 'Kinder', tags: [['leisure', 'playground'], ['tourism', 'zoo'], ['tourism', 'theme_park']] },
+    party: { label: 'Barszene', short: 'Bars', icon: '🍸', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'biergarten']] },
+    chill: { label: 'Chillen', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
+    sights: { label: 'Sightseeing', short: 'Sehenswürdigkeiten', icon: '🏛️', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
+    food: { label: 'Essen', short: 'Restaurants', icon: '🍝', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
+    transit: { label: 'ÖPNV', short: 'Stationen', icon: '🚇', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
+    shop: { label: 'Einkaufen', short: 'Einkaufen', icon: '🛍️', tags: [['shop', 'mall'], ['shop', 'department_store'], ['amenity', 'marketplace']] },
+    sport: { label: 'Sport', short: 'Sport', icon: '🏃', tags: [['leisure', 'fitness_centre'], ['leisure', 'sports_centre']] },
+    kids: { label: 'Kinder', short: 'Kinderorte', icon: '🧸', tags: [['leisure', 'playground'], ['tourism', 'zoo'], ['tourism', 'theme_park']] },
     // Bühnen und Kinos getrennt von Sehenswürdigkeiten (Museen, Denkmäler)
-    arts: { label: 'Kultur', tags: [['amenity', 'theatre'], ['amenity', 'cinema'], ['amenity', 'arts_centre'], ['amenity', 'music_venue']] },
+    arts: { label: 'Kultur', short: 'Kultur', icon: '🎭', tags: [['amenity', 'theatre'], ['amenity', 'cinema'], ['amenity', 'arts_centre'], ['amenity', 'music_venue']] },
     // Orte zum Fotografieren: Aussichtspunkte (zählen auch bei Sightseeing) und Kunstwerke im Freien (Murals, Skulpturen)
-    photo: { label: 'Fotospots', tags: [['tourism', 'viewpoint'], ['tourism', 'artwork']] },
+    photo: { label: 'Fotospots', short: 'Fotospots', icon: '📸', tags: [['tourism', 'viewpoint'], ['tourism', 'artwork']] },
     // Orte, die für eine gehobene Gegend sprechen (R6-181); Theater zählen auch bei Kultur
-    lux: { label: 'Luxusorte', tags: [['shop', 'jewelry'], ['shop', 'fashion'], ['shop', 'boutique'], ['leisure', 'golf_course'], ['amenity', 'casino'], ['amenity', 'theatre']] },
+    lux: { label: 'Luxusorte', short: 'Luxusorte', icon: '💎', tags: [['shop', 'jewelry'], ['shop', 'fashion'], ['shop', 'boutique'], ['leisure', 'golf_course'], ['amenity', 'casino'], ['amenity', 'theatre']] },
     // Laute Clubs getrennt von Bars (R6-281). Neue Kategorien nur HINTEN anhängen: Teilen-Links speichern eigene Regler der Reihe nach
-    clubs: { label: 'Clubszene', tags: [['amenity', 'nightclub']] },
+    clubs: { label: 'Clubszene', short: 'Clubs', icon: '🪩', tags: [['amenity', 'nightclub']] },
     // Versorgung für Selbstkocher und Familien (R6-282)
-    daily: { label: 'Alltag', tags: [['shop', 'supermarket'], ['shop', 'bakery'], ['amenity', 'pharmacy']] },
+    daily: { label: 'Alltag', short: 'Versorgung', icon: '🛒', tags: [['shop', 'supermarket'], ['shop', 'bakery'], ['amenity', 'pharmacy']] },
   };
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
@@ -161,11 +162,15 @@
     return { rows, dropped };
   }
 
+  // R6-301: Namen aus OpenStreetMap, Links und Dateien ohne Steuer- und Formatzeichen (U+202E dreht die Anzeige um und fälscht Namen).
+  // ZWNJ und ZWJ bleiben: sie drehen nichts und gehören zu persischen Namen und Emoji.
+  const cleanText = s => String(s).replace(/[\t\n\r]+/g, ' ').replace(/(?![\u200C\u200D])[\p{Cc}\p{Cf}]/gu, '');
+
   // Zeilen (Arrays, Spalten laut fields) → Tag-Objekte; leere Zellen fallen weg
   function rowsToTags(fields, rows) {
     return rows.map(v => {
       const t = {};
-      fields.forEach((f, i) => { const x = v[i]; if (x !== '' && x != null) t[f] = x; });
+      fields.forEach((f, i) => { let x = v[i]; if (typeof x === 'string') x = cleanText(x); if (x !== '' && x != null) t[f] = x; });
       return t;
     });
   }
@@ -183,7 +188,8 @@
       const x = col[r];
       if (x === 0) continue;
       if (words && words[x - 1] === undefined) throw new Error('Unbekannter Code in Spalte ' + f);
-      emit(r, words ? words[x - 1] : x);
+      const v = words ? words[x - 1] : x, c = typeof v === 'string' ? cleanText(v) : v; // R6-301
+      if (c !== '') emit(r, c);
     }
   }
   const rowCount = d => (d.cols ? d.cols[d.fields[0]].length : d.rows.length);
@@ -263,22 +269,23 @@
     const m = MIN_HALF, ml = m / Math.cos(lat * Math.PI / 180);
     const widened = n - s < 2 * m - 1e-9 || e - w < 2 * ml - 1e-9;
     s = Math.min(s, lat - m); n = Math.max(n, lat + m); w = Math.min(w, lon - ml); e = Math.max(e, lon + ml);
-    const parts = String(hit.display_name || hit.name || '').split(',').map(x => x.trim());
+    const parts = cleanText(hit.display_name || hit.name || '').split(',').map(x => x.trim());
     const name = parts[0];
     return { lat, lon, bbox: [s, w, n, e], name, widened, wide: widened ? (parts[1] || name) : '' };
   }
 
   // Nominatim-Treffer → eindeutige, ähnlich wichtige Orte (Paris, Frankreich vs. Paris, Texas). Mehr als einer = nachfragen.
-  function placeChoices(results, max = 4) {
+  function placeChoices(results, max = 4, accept) {
     if (!Array.isArray(results)) return [];
     const ok = results.filter(r => r && r.boundingbox && r.display_name && Number.isFinite(+r.lat) && Number.isFinite(+r.lon));
     const top = Math.max(0, ...ok.map(r => +r.importance || 0));
     const seen = new Set(), out = [];
     for (const r of ok) {
-      if (top && (+r.importance || 0) < top * 0.5) continue;
+      if (top && (+r.importance || 0) < top * 0.5) continue; // Schwelle vor accept: sonst rückt ein unwichtiger Namensvetter an die Stelle des Aussortierten
+      if (accept && !accept(r)) continue;
       const key = r.display_name.split(',').map(x => x.trim()).filter((_, i, arr) => i === 0 || i >= arr.length - 2).join('|').toLowerCase();
       if (seen.has(key)) continue;
-      seen.add(key); out.push(r);
+      seen.add(key); out.push({ ...r, display_name: cleanText(r.display_name) }); // R6-301
       if (out.length >= max) break;
     }
     return out;
@@ -302,7 +309,7 @@
   Object.assign(api, {
     isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
-    parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
+    parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });
   // @web-only-end
   root.StayMatchCore = api;
