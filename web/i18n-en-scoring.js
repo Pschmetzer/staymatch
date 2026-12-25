@@ -2,6 +2,7 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Das spricht dafür: {list}': 'In its favour: {list}',
     'Versorgung': 'Supplies',
     'Bars': 'Bars',
     'Clubs': 'Clubs',

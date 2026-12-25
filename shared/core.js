@@ -168,6 +168,38 @@
     });
   }
 
+  // Zeilen einer Datei aus web/data/ in fields-Reihenfolge. Format 2 (R6-305) speichert spaltenweise (cols): lat/lon als Ganzzahlen
+  // (Grad × COORD_SCALE, je Wert die Differenz zum Vorgänger), Spalten mit dict als Codes (dict[f][Code - 1]), 0 = leere Zelle.
+  // Format 1 (rows) bleibt lesbar, etwa aus dem Offline-Zwischenspeicher.
+  const COORD_SCALE = 1e5;
+  // Eine Spalte entschlüsseln: emit(Zeile, Wert) nur für belegte Zellen
+  function eachCell(d, f, n, emit) {
+    const col = d.cols[f], words = d.dict[f];
+    if (!col || col.length !== n) throw new Error('Spalte unvollständig: ' + f);
+    if (f === 'lat' || f === 'lon') for (let r = 0, sum = 0; r < n; r++) emit(r, (sum += col[r]) / COORD_SCALE);
+    else for (let r = 0; r < n; r++) {
+      const x = col[r];
+      if (x === 0) continue;
+      if (words && words[x - 1] === undefined) throw new Error('Unbekannter Code in Spalte ' + f);
+      emit(r, words ? words[x - 1] : x);
+    }
+  }
+  const rowCount = d => (d.cols ? d.cols[d.fields[0]].length : d.rows.length);
+  // Datei → Zeilen als Arrays in fields-Reihenfolge (Skripte)
+  function fileRows(d) {
+    if (!d.cols) return d.rows;
+    const n = rowCount(d), rows = Array.from({ length: n }, () => new Array(d.fields.length).fill(''));
+    d.fields.forEach((f, i) => eachCell(d, f, n, (r, x) => { rows[r][i] = x; }));
+    return rows;
+  }
+  // Datei → Tag-Objekte wie rowsToTags, ohne Umweg über Zeilen (App, Widget, Städtevergleich)
+  function fileTags(d) {
+    if (!d.cols) return rowsToTags(d.fields, d.rows);
+    const n = rowCount(d), tags = Array.from({ length: n }, () => ({}));
+    for (const f of d.fields) eachCell(d, f, n, (r, x) => { tags[r][f] = x; });
+    return tags;
+  }
+
   // Nur echte Viertel (PLACE_TYPES) mit Namen gelten als Viertel. Plätze, Inseln, Fluren (place=square, islet, locality …)
   // kommen über ihre anderen Tags als Orte in die Wertung (z. B. Platz mit tourism=attraction = Sehenswürdigkeit).
   const isArea = t => !!(t && t.name && PLACE_TYPES.includes(t.place));
@@ -234,13 +266,39 @@
     return { lat, lon, bbox: [s, w, n, e], name, widened, wide: widened ? (parts[1] || name) : '' };
   }
 
+  // Nominatim-Treffer → eindeutige, ähnlich wichtige Orte (Paris, Frankreich vs. Paris, Texas). Mehr als einer = nachfragen.
+  function placeChoices(results, max = 4) {
+    if (!Array.isArray(results)) return [];
+    const ok = results.filter(r => r && r.boundingbox && r.display_name && Number.isFinite(+r.lat) && Number.isFinite(+r.lon));
+    const top = Math.max(0, ...ok.map(r => +r.importance || 0));
+    const seen = new Set(), out = [];
+    for (const r of ok) {
+      if (top && (+r.importance || 0) < top * 0.5) continue;
+      const key = r.display_name.split(',').map(x => x.trim()).filter((_, i, arr) => i === 0 || i >= arr.length - 2).join('|').toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key); out.push(r);
+      if (out.length >= max) break;
+    }
+    return out;
+  }
+
+  // Alte Schlüssel („Name@Breite“) auf die der aktuellen Viertel abbilden: gleicher Name und höchstens 600 m Abstand. Unbekannte bleiben unverändert.
+  function remapKeys(keys, areas, keyOf) {
+    const by = new Map();
+    for (const a of areas) (by.get(a.name) || by.set(a.name, []).get(a.name)).push(a);
+    return (keys || []).map(k => {
+      const i = String(k).lastIndexOf('@'), name = String(k).slice(0, i), lat = parseFloat(String(k).slice(i + 1));
+      const c = (by.get(name) || []).filter(a => Math.abs(a.lat - lat) < 0.0054).sort((x, y) => Math.abs(x.lat - lat) - Math.abs(y.lat - lat))[0];
+      return c ? keyOf(c) : k;
+    });
+  }
   // @web-only-end
   const api = {
     isGreen, isPrivateGarden, EXTRA_TAGS, RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
   };
   // @web-only-start
   Object.assign(api, {
-    CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS,
+    CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
   });
