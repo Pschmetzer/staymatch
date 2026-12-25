@@ -159,7 +159,7 @@ Die Liste wurde gegen den neueren Code geprüft. **Schon vorher da** (nicht neu 
 **Nicht umgesetzt, mit Grund:**
 - 945 (Umkreis „automatisch“): [rejected: bewusst abgelehnt, Grund bei der Zeile oben] [dc-task:4144059371]
 - 922 (Typ als Chips), 931 (ein Datumsfeld): [rejected: reine Optik, bewusst zurückgestellt; 931 Grund bei der Zeile oben]. 932 (flexible Daten) und 950 (animierte Umsortierung) sind inzwischen umgesetzt (Status PR, siehe Zeilen oben). [dc-task:3633775921]
-- 941, 942: brauchen einen zusätzlichen Dienst bzw. Standort (Content-Security-Policy und `Permissions-Policy` blockieren das heute).
+- [rejected: beide oben einzeln abgelehnt (941: Autovervollständigung bräuchte einen neuen Fremddienst; 942: Standort ist per Permissions-Policy gesperrt), ohne Entscheidung der Inhaberin nicht zu bauen] [dc-task:2112342597] 941, 942: brauchen einen zusätzlichen Dienst bzw. Standort (Content-Security-Policy und `Permissions-Policy` blockieren das heute).
 - 985–991, 993, 995, 997, 998: brauchen neue OSM-Felder oder Daten (Öffnungszeiten, Fläche, Barrierefreiheit, Coworking) und eine eigene Prüfung der Datenmenge.
 - 1002: `web/data/index.json` bleibt leer. Vorladen belastet die freiwilligen Overpass-Server (10 Städte, je 30 s Pause) und sollte bewusst von Hand laufen: `node scripts/prefetch-cities.mjs`. Hinweis: Die Abfrage hat jetzt eine Spalte mehr (`shop`).
 - 1003 (app.js teilen): In einer anderen Arbeit wird `app.js` gerade in `app-*.js` aufgeteilt. Das hier nicht doppelt tun. [rejected: Teile liegen schon in `app-boot.js`, `app-ui.js`, `app-extra.js`; eine weitere Teilung von `app.js` braucht eine eigene Entscheidung, Grund bei Zeile 1003] [dc-task:2658036244]
