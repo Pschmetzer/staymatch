@@ -171,7 +171,7 @@
   $('rows').addEventListener('input', e => {
     const i = +e.target.dataset.i; if (!people[i]) return;
     if (e.target.tagName === 'INPUT') { people[i] = { ...people[i], name: e.target.value.slice(0, 40) || `${T.person} ${i + 1}` }; } else {
-      const v = e.target.value, p = { name: people[i].name, veto: people[i].veto };
+      const v = e.target.value, p = { name: people[i].name, veto: people[i].veto, soft: people[i].soft };
       people[i] = SM.cleanPerson(v === 'quiet' ? { ...p, type: 'chill', custom: SM.QUIET_W } : v === 'custom' ? people[i] : { ...p, type: v }) || people[i];
     }
     refresh();

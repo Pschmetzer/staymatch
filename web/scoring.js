@@ -35,6 +35,8 @@
     const c = cleanWeights(raw.custom); if (c) p.custom = c;
     const v = Array.isArray(raw.veto) ? [...new Set(raw.veto.filter(k => Object.hasOwn(CATEGORIES, k)))] : [];
     if (v.length) p.veto = v;
+    const l = Array.isArray(raw.soft) ? [...new Set(raw.soft.filter(k => Object.hasOwn(CATEGORIES, k) && !v.includes(k)))] : []; // „Nie“ geht vor
+    if (l.length) p.soft = l;
     if (raw.times === 2 || raw.times === 3) p.times = raw.times; // Gewicht im Schnitt (R5-159), z. B. Geburtstagskind ×2
     return p;
   }
@@ -58,6 +60,10 @@
   // Stadt-Ampel (R5-63): Anteil der Viertel mit dünner Datenlage; ab 40 % ist die ganze Wertung der Stadt wackelig
   function thinShare(areas) { return areas.length ? areas.filter(a => thinData(a.counts)).length / areas.length : 0; }
   // Zwei Viertel nebeneinander: je Kategorie Anzahl und wer vorn liegt
+  // R6-298: „lieber nicht“ schließt nichts aus, zieht aber bei „zu viel“ Punkte ab. „Zu viel“ wie beim Veto: norm.crowd (Anzahlen, setzt annotateCentre)
+  const SOFT_POINTS = 15, SOFT_MAX = 30;
+  const softHits = (norm, p) => ((p && p.soft) || []).filter(k => (norm[k] || 0) >= VETO_LIMIT && (!norm.crowd || (norm.crowd[k] || 0) >= VETO_MIN));
+  const softPenalty = (norm, p) => Math.min(SOFT_MAX, softHits(norm, p).length * SOFT_POINTS);
   function compareAreas(a, b, people) {
     // Wer insgesamt etwas nicht will (Summe der Gewichte < 0), für den ist weniger davon der Sieg
     const sign = k => people.reduce((x, p) => x + ((p.w || weightsOf(p))[k] || 0), 0) < 0 ? -1 : 1;
@@ -189,6 +195,7 @@
     for (const a of areas) {
       a.centerDist = Math.round(distM(a, centre));
       if (a.nearNorm) Object.defineProperty(a.norm, 'near', { value: a.nearNorm, enumerable: false, configurable: true, writable: true }); // „stört mich“ aus dem engen Umkreis
+      if (a.counts) Object.defineProperty(a.norm, 'crowd', { value: a.counts, enumerable: false, configurable: true, writable: true });
       Object.defineProperty(a.norm, 'quiet', { value: quietScore(a) / 100, enumerable: false, configurable: true, writable: true });
       // Luxusorte heben die Preislage höchstens um 0,1 (R6-181)
       const s = 0.65 * (1 - Math.min(1, a.centerDist / dmax)) + 0.35 * ((a.norm && a.norm.sights) || 0) + 0.1 * ((a.norm && a.norm.lux) || 0) + shift;
@@ -287,7 +294,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); return norm.anchor != null ? Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor) : s; });
+    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.max(0, s - softPenalty(norm, p)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -319,8 +326,9 @@
   }
 
   // Wie setzt sich der Wert einer Person zusammen? Punkte je Kategorie (positiv hilft, negativ stört). Summe ≈ personScore (ohne Begrenzung auf 0..100).
+  const softLabel = k => t('Lieber nicht: {label}', { label: cl(k) });
   const anchorLabel = () => t('Nähe zum Ankerpunkt'); // außerhalb von breakdown, dort heißt eine Variable t
-  function breakdown(norm, weights) {
+  function breakdown(norm, weights, person) {
     let t = 0, neg = 0, sp = 0;
     for (const [k, w] of Object.entries(weights)) { if (w > 0) { t += w; sp += w * (norm[k] || 0); } else if (w < 0) neg -= w; }
     const f = t ? sp / t : 0; // erfüllter Anteil der Wünsche; Abneigungen mindern ihn nur im Verhältnis ihres Gewichts
@@ -331,7 +339,11 @@
       return { key: k, label: cl(k), pts: Math.round(pts * 100 * sc) };
     });
     if (norm.anchor != null) out.push({ key: 'anchor', label: anchorLabel(), pts: Math.round(100 * ANCHOR_SHARE * norm.anchor) });
-    return out.filter(x => x.pts).sort((x, y) => Math.abs(y.pts) - Math.abs(x.pts));
+    const parts = out.filter(x => x.pts).sort((x, y) => Math.abs(y.pts) - Math.abs(x.pts));
+    // „lieber nicht“ (R6-298) als eigene Zeile je Kategorie, damit die Summe zum Wert passt
+    let left = softPenalty(norm, person);
+    for (const k of softHits(norm, person)) { const pts = Math.min(SOFT_POINTS, left); if (!pts) break; left -= pts; parts.push({ cat: k, label: softLabel(k), pts: -pts }); }
+    return parts;
   }
 
   // „Ohne Tom wäre …“: für jede Person das beste Viertel, wenn sie nicht dabei wäre (nur wenn es sich ändert).
@@ -581,11 +593,11 @@
   // R6-297: feste Farbe je Platz in der Gruppe (CSS .pc0–.pc7), immer mit Initialen, also nicht nur über Farbe erkennbar
   const PERSON_COLORS = 8, personColor = j => 'pc' + j % PERSON_COLORS;
   const shortName = name => { const w = String(name || '').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? [...w[0]][0] + [...w[w.length - 1]][0] : [...(w[0] || '?')].slice(0, 2).join('')).toUpperCase(); };
-  const personBadge = (name, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${escapeHtml(shortName(name))}</span>`;
+  const personBadge = (person, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${escapeHtml(shortName(person.name))}</span>`;
   function shareEncode(st) {
     const { c, i, o, b, bm, r, mc, k, y, bd, m, mw, an } = st;
     return b64.enc({ c, i, o, b, bm, r, mc, k, y, bd, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
-      p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.times ? [p.times] : [])]), w: st.wishes,
+      p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.soft ? [p.times || 1, p.soft] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
       fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined }); // fv: gemerkte Viertel, ohne Namen (R6-210)
   }
@@ -601,8 +613,8 @@
       const shortVal = v => (typeof v === 'string' || typeof v === 'number') && String(v).length <= 8 ? String(v) : ''; // Auswahlwerte: kurz, nur Text/Zahl
       if (!s || !Array.isArray(s.p) || !s.p.length || s.p.length > 30) return null;
       const keys = Object.keys(CATEGORIES);
-      const people = s.p.filter(Array.isArray).map(([n, ty, c, v, t2, times]) => cleanPerson({
-        times,
+      const people = s.p.filter(Array.isArray).map(([n, ty, c, v, t2, times, soft]) => cleanPerson({
+        times, soft,
         name: str(n, 40) || t('Person'), type: ty, type2: t2 || undefined,
         custom: Array.isArray(c) ? Object.fromEntries(keys.map((k, i) => [k, (+c[i] || 0) / 10])) : undefined,
         veto: v || undefined,
@@ -703,18 +715,21 @@
     // Chips nicht nur über Farbe: Symbol dazu. Anklicken zeigt, woraus der Wert besteht. Allein: Aufschlüsselung direkt.
     const chips = solo ? '' : ppl.map((p, j) => {
       const s = a.group.scores[j];
-      return `<button type="button" class="chip btn2 ${s < 40 ? 'low' : s >= 70 ? 'high' : ''}" data-i="${i}" data-p="${j}" aria-expanded="false" aria-controls="bd-${i}">${personBadge(p.name, j)}${s < 40 ? '⚠ ' : s >= 70 ? '✓ ' : ''}${escapeHtml(p.name)}: ${s}</button>`;
+      return `<button type="button" class="chip btn2 ${s < 40 ? 'low' : s >= 70 ? 'high' : ''}" data-i="${i}" data-p="${j}" aria-expanded="false" aria-controls="bd-${i}">${personBadge(p, j)}${s < 40 ? '⚠ ' : s >= 70 ? '✓ ' : ''}${escapeHtml(p.name)}: ${s}</button>`;
     }).join('');
     const abnbT = t('Unterkünfte hier auf Airbnb ansehen: {name} (neuer Tab)', { name: escapeHtml(a.name) }), chipsT = t('Zufriedenheit je Person. Anklicken zeigt die Zusammensetzung.');
-    const parts = solo ? breakdown(a.norm, ppl[0].w) : [];
+    const parts = solo ? breakdown(a.norm, ppl[0].w, ppl[0]) : [];
     const solobd = solo && parts.length ? mu(t('So setzt sich der Wert zusammen: {parts}', { parts: parts.map(x => `${escapeHtml(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') })) : '';
     const c = a.counts;
     // Alle Personen unter 60 erklären, nicht nur die schwächste
     const whys = ppl.map((p, j) => ({ p, j, s: a.group.scores[j] })).filter(x => x.s < 60).sort((x, y) => x.s - y.s).slice(0, 3).map(({ p, j, s }) => {
       const weak = weakness(a.norm, a.counts, p.w);
       const wt = !weak ? '' : weak.kind === 'missing' ? t('vermisst hier: {label} (nur {count} im Umkreis)', weak) : t('stört: viel {label} ({count} im Umkreis)', weak);
-      return weak ? mu(`${ico('⚠️')} ${solo ? '' : personBadge(p.name, j)}${escapeHtml(p.name)} (${s}) ${wt}`) : '';
+      return weak ? mu(`${ico('⚠️')} ${solo ? '' : personBadge(p, j)}${escapeHtml(p.name)} (${s}) ${wt}`) : '';
     }).join('');
+    const softs = ppl.map((p, j) => { const hit = softHits(a.norm, p); if (!hit.length) return '';
+      const txt = t('{name} möchte lieber nicht: {list}. −{n} Punkte.', { name: p.name, list: hit.map(ll).join(', '), n: softPenalty(a.norm, p) });
+      return mu(`${solo ? '' : personBadge(p, j)}${escapeHtml(txt)}`); }).join('');
     const thin = thinData(c) ? mu(ico('ℹ️') + ' ' + t('Wenig Daten in OpenStreetMap für dieses Viertel ({n} Orte im Umkreis). Die Wertung ist hier unsicher.', { n: Object.values(c).reduce((x, y) => x + y, 0) })) : '';
     const k = escapeHtml(o.key), name = escapeHtml(a.name);
     const tip = i > 0 && isSecretTip(a, best, medCentre);
@@ -748,7 +763,7 @@
       ${i < 3 && downside(a, ppl) ? mu(escapeHtml(downside(a, ppl))) : ''}
       ${chips ? `<div class="chips" role="group" aria-label="${chipsT}">${chips}</div>` : ''}${solobd}
       <div class="breakdown" id="bd-${i}" hidden></div>
-      ${whys}${thin}
+      ${whys}${softs}${thin}
       <details class="more"><summary>${t('Details')}</summary>
       <div class="mini"><span class="sr">${t('Stärke je Kategorie:')}</span>${mini}${calmRow}${arrRow}</div>
       ${mu(countsLine)}

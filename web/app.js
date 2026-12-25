@@ -247,22 +247,25 @@ function typeInfo(p, n) {
   el.querySelector('button').onclick = () => { openWhy.has(p) ? openWhy.delete(p) : openWhy.add(p); renderPeople(); $('people').querySelectorAll('.tinfo button')[n].focus(); };
   return el;
 }
-// Feinjustieren pro Person (R6-296): je Kategorie ein Chip „egal → wichtig → sehr wichtig → stört“, „Nie“ als Umschalter.
+// Feinjustieren pro Person (R6-296): je Kategorie ein Chip „egal → wichtig → sehr wichtig → stört“, Grenzen „lieber nicht“ → „Nie“ (R6-298).
 // Die Schieberegler (-10..+10) stehen darunter unter „Experte“; beide zeigen dieselben Gewichte.
 const vt = v => t('{n} von 10: {w}', { n: Math.round(v), w: v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal') });
 const STEPS = [[0, t('egal')], [0.5, t('wichtig')], [1, t('sehr wichtig')], [-0.7, t('stört')]];
 const stepOf = v => v < 0 ? 3 : v >= 0.8 ? 2 : v > 0 ? 1 : 0;
+const limitOf = (p, k) => (p.veto || []).includes(k) ? 2 : (p.soft || []).includes(k) ? 1 : 0;
+const LIMITS = ['–', t('lieber nicht'), t('nie')];
 function tunePanel(p, n) {
   const who = escapeHtml(p.name), cats = Object.entries(SM.CATEGORIES);
   const el = document.createElement('div');
   el.className = 'tune';
+  const wishLbl = t('Wünsche von {name}', { name: who }), limitLbl = t('Grenzen von {name}', { name: who });
   el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Antippen wechselt: egal, wichtig, sehr wichtig, stört.', { name: who })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><p class="warn" data-warn role="status"></p><span class="sr" data-said role="status"></span>
-    <div class="wchips" role="group" aria-label="${t('Wünsche von {name}', { name: who })}">${cats.map(([k]) => `<button type="button" class="wchip" data-w="${k}"></button>`).join('')}</div>
+    <div class="wchips" role="group" aria-label="${wishLbl}">${cats.map(([k]) => `<button type="button" class="wchip" data-w="${k}"></button>`).join('')}</div>
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
     <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
-    <details data-limits ${openLimits.has(p) || (p.veto || []).length ? 'open' : ''}><summary>${t('Ausschließen („Nie“)')}</summary>
-      <p class="muted">${t('„Nie“ schließt Viertel mit viel davon ganz aus.')}</p>
-      <div class="wchips" role="group" aria-label="${t('Ausschlüsse von {name}', { name: who })}">${cats.map(([k, c]) => `<button type="button" class="wchip limit" data-veto="${k}" aria-pressed="${(p.veto || []).includes(k)}" aria-label="${t('Nie {cat} für {name}', { cat: lab(c.label), name: who })}">${lab(c.label)}</button>`).join('')}</div></details>
+    <details data-limits ${openLimits.has(p) || p.veto || p.soft ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“ oder „Nie“')}</summary>
+      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')}</p>
+      <div class="wchips" role="group" aria-label="${limitLbl}">${cats.map(([k]) => `<button type="button" class="wchip limit" data-veto="${k}"></button>`).join('')}</div></details>
     <details data-expert ${openExpert.has(p) ? 'open' : ''}><summary>${t('Experte: Regler')}</summary>
       <div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div>` +
     cats.map(([k, c]) => `<div class="trow"><label for="t-${k}-${n}">${lab(c.label)}</label><input type="range" id="t-${k}-${n}" data-k="${k}" min="-10" max="10" step="1"><output></output></div>`).join('') + '</details>';
@@ -274,6 +277,9 @@ function tunePanel(p, n) {
       b.dataset.s = i; b.innerHTML = `${lab(c.label)}: <b>${STEPS[i][1]}</b>`;
       const r = el.querySelector(`[data-k="${k}"]`), v = Math.round(w[k] * 10);
       r.value = v; r.setAttribute('aria-valuetext', vt(v)); r.nextElementSibling.textContent = v;
+      const l = el.querySelector(`[data-veto="${k}"]`), m = limitOf(p, k);
+      l.dataset.l = m; l.innerHTML = m ? `${lab(c.label)}: <b>${LIMITS[m]}</b>` : lab(c.label);
+      l.setAttribute('aria-label', t('Grenze {cat} für {name}: {state}', { cat: lab(c.label), name: p.name, state: m ? LIMITS[m] : t('keine') }));
     }
     say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' '));
   };
@@ -293,9 +299,13 @@ function tunePanel(p, n) {
   el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }); });
   el.querySelectorAll('[data-veto]').forEach(c => {
     c.onclick = () => {
-      const set = new Set(p.veto || []), k = c.dataset.veto; set.has(k) ? set.delete(k) : set.add(k);
-      p.veto = [...set]; if (!p.veto.length) delete p.veto;
-      c.setAttribute('aria-pressed', String(set.has(k))); paint(); save();
+      const k = c.dataset.veto, next = (limitOf(p, k) + 1) % 3;
+      for (const [key, at] of [['soft', 1], ['veto', 2]]) {
+        const set = new Set(p[key] || []); next === at ? set.add(k) : set.delete(k);
+        p[key] = [...set]; if (!set.size) delete p[key];
+      }
+      paint(); save();
+      el.querySelector('[data-said]').textContent = c.getAttribute('aria-label');
     };
   });
   for (const [sel, set] of [['[data-expert]', openExpert], ['[data-limits]', openLimits]]) { const d = el.querySelector(sel); d.addEventListener('toggle', () => { d.open ? set.add(p) : set.delete(p); }); }
@@ -804,7 +814,7 @@ function computeRest(r) {
   if (!ranked.length) {
     clearResults('', true); renderHead();
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
-      : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
+      : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus oder mach daraus „lieber nicht“.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     return;
   }
@@ -910,9 +920,9 @@ resultsEl.addEventListener('click', e => {
     if (open) { box.hidden = true; return; }
     chip.setAttribute('aria-expanded', 'true');
     const a = lastView.ranked[i], p = lastView.ppl[j];
-    const parts = SM.breakdown(a.norm, p.w);
+    const parts = SM.breakdown(a.norm, p.w, p);
     box.className = 'breakdown ' + SM.personColor(j);
-    box.innerHTML = SM.personBadge(p.name, j) + t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
+    box.innerHTML = SM.personBadge(p, j) + t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
       ? parts.map(x => `${lab(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') : t('Hier gibt es nichts, was diese Person sucht oder stört.'));
     box.hidden = false;
   }
@@ -939,7 +949,7 @@ function renderCompare() {
   el.innerHTML = `<div class="card"><table class="cmp-table"><caption>${t('Vergleich: {a} gegen {b}', { a: escapeHtml(A.name), b: escapeHtml(B.name) })}</caption>
     <thead><tr><td></td><th scope="col">${escapeHtml(A.name)}</th><th scope="col">${escapeHtml(B.name)}</th></tr></thead>
     <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c.total)}
-    ${c.persons.map((p, j) => row(t('Zufriedenheit {name}', { name: p.name }), p, solo() ? '' : SM.personBadge(p.name, j))).join('')}
+    ${c.persons.map((p, j) => row(t('Zufriedenheit {name}', { name: p.name }), p, solo() ? '' : SM.personBadge(p, j))).join('')}
     ${c.cats.map(x => row(t('{label} (Anzahl)', { label: lab(x.label) }), x)).join('')}</tbody></table>
     <button type="button" class="link" id="cmpClose">${t('Vergleich schließen')}</button></div>`;
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
@@ -1056,7 +1066,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   $('mapLegend').textContent = pi < 0 ? t('Nummern = beste Viertel, Platz 1 farbig. Kleine Punkte = weitere bewertete Viertel (grün gut, rot schwach). Gestrichelt: ausgewertete Fläche.')
     : t('Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).', { name: lastView.ppl[pi].name });
   $('mapLegend').textContent += ' ' + t('Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { r, min: SM.walkMin(r) });
-  if (pi >= 0) $('mapLegend').insertAdjacentHTML('afterbegin', SM.personBadge(lastView.ppl[pi].name, pi)); // R6-297: Pins in der Farbe der Person
+  if (pi >= 0) $('mapLegend').insertAdjacentHTML('afterbegin', SM.personBadge(lastView.ppl[pi], pi)); // R6-297: Pins in der Farbe der Person
   const goto = i => { if (document.documentElement.dataset.pointcheck) return; const el = $('area-' + i); if (el) { el.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); } };
   const mark = (i, on) => { const el = $('area-' + i); if (el) el.classList.toggle('hl', on); };
   // Kreis = Wertungsradius (gleich wie in der Wertung und im Airbnb-Ausschnitt)

@@ -30,7 +30,8 @@ test('R6-296: Chips schalten egal → wichtig → sehr wichtig → stört, Regle
   assert.equal(JSON.parse(w.localStorage.getItem('sm_people'))[0].custom.sport, 0.5);
   range.value = '-3'; range.dispatchEvent(new w.Event('input'));
   assert.match(chip.textContent, /stört/);
-  $('people').querySelector('[data-veto="party"]').click();
+  $('people').querySelector('[data-veto="party"]').click(); // lieber nicht
+  $('people').querySelector('[data-veto="party"]').click(); // nie
   assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_people'))[0].veto, ['party']);
 });
 
@@ -58,4 +59,22 @@ test('R6-297: feste Personenfarbe mit Initialen in Chips, Aufschlüsselung, Verg
   const boxes = $('results').querySelectorAll('input[data-k]');
   for (const b of [boxes[0], boxes[1]]) { b.checked = true; b.dispatchEvent(new w.Event('change', { bubbles: true })); }
   assert.ok($('compare').querySelector('th .pbadge.pc0'));
+});
+
+test('R6-298: „lieber nicht“ zieht Punkte ab statt auszuschließen, übersteht Speichern und Links', () => {
+  require('../web/scoring.js');
+  const SM = globalThis.StayMatch;
+  const norm = { party: 0.9, food: 1 }, base = { name: 'A', type: 'foodie', w: { party: 0, food: 1 } }, soft = { ...base, soft: ['party'] };
+  const a = SM.groupScore(norm, [base]).total, b = SM.groupScore(norm, [soft]).total;
+  assert.equal(a - b, 15);
+  assert.deepEqual(SM.vetoes(norm, [soft]), []);
+  assert.equal(SM.breakdown(norm, soft.w, soft).reduce((x, p) => x + p.pts, 0), b);
+  assert.deepEqual(SM.cleanPerson({ name: 'A', type: 'chill', veto: ['party'], soft: ['party', 'shop', 'bogus'] }).soft, ['shop']);
+  for (const times of [undefined, 2]) {
+    const s = SM.shareDecode(SM.shareEncode({ people: [{ name: 'A', type: 'chill', soft: ['shop'], times }], fairness: 0.6, wishes: [] }));
+    assert.deepEqual([s.people[0].soft, s.people[0].times], [['shop'], times]);
+  }
+  require('../web/gruppe.js');
+  const G = globalThis.StayMatchGroup;
+  assert.deepEqual(G.decodePerson(G.encodePerson({ name: 'A', type: 'chill', soft: ['shop'] })).soft, ['shop']);
 });

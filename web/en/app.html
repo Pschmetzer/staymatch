@@ -103,7 +103,7 @@ input[type=range] { padding:0; border:0; background:none; accent-color:var(--acc
 .wchips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
 .wchip { font-size:0.8125rem; padding:5px 11px; border-radius:999px; background:var(--card); }
 .wchip[data-s="0"] { color:var(--muted); } .wchip[data-s="1"] { border-color:var(--good); } .wchip[data-s="2"] { border:2px solid var(--good); background:color-mix(in srgb, var(--good) 16%, var(--card)); } .wchip[data-s="3"] { border:1px dashed var(--warn); color:var(--warn); }
-.wchip.limit[aria-pressed=true] { border:2px solid var(--warn); color:var(--warn); font-weight:700; text-decoration:line-through; }
+.wchip.limit[data-l="1"] { border:1px dashed var(--warn); color:var(--warn); } .wchip.limit[data-l="2"] { border:2px solid var(--warn); color:var(--warn); background:color-mix(in srgb, var(--warn) 16%, var(--card)); }
 .tune details { margin-top:6px; }
 .choices { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
 .mapbar { display:flex; gap:10px; align-items:center; margin-bottom:8px; } .mapbar label { margin:0; } .mapbar select { width:auto; } .mapbar .link { margin-left:auto; }

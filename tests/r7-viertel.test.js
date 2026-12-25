@@ -215,7 +215,8 @@ test('Regler: „Eigene Werte“ erscheint sofort, Widerspruch Nie + wichtig wir
   assert.equal(cust.hidden, true);
   const r = $('people').querySelector('input[type=range]'); r.value = '3'; r.dispatchEvent(new w.Event('input'));
   assert.equal(cust.hidden, false);
-  $('people').querySelector('[data-veto="party"]').click();
+  $('people').querySelector('[data-veto="party"]').click(); // lieber nicht
+  $('people').querySelector('[data-veto="party"]').click(); // nie
   assert.match($('people').querySelector('[data-warn]').textContent, /Party ist wichtig und zugleich „Nie“/);
 });
 
