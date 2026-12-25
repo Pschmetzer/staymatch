@@ -65,7 +65,7 @@ test('R6-119: 👎-Viertel, -Preisband und -Art ziehen ab', () => {
   const base = R.tasteScore(L({ locality: 'Born' }), taste);
   assert.ok(Math.abs(base - R.tasteScore(L({ locality: 'Raval' }), taste) - 0.2) < 1e-9);
   assert.ok(Math.abs(base - R.tasteScore(L({ locality: 'Born', totalPrice: 300 }), taste) - 0.4) < 1e-9, 'Preisband −0,1 und außerhalb des gemochten Preises −0,3');
-  assert.ok(Math.abs(base - R.tasteScore(L({ locality: 'Born', kind: 'Privatzimmer' }), taste) - 0.1) < 1e-9);
+  assert.ok(Math.abs(base - R.tasteScore(L({ locality: 'Born', kind: 'Privatzimmer' }), taste) - 0.3) < 1e-9, '👎-Art −0,1, dazu seit R6-120 Zimmer statt Wohnung −0,2');
   // Auch Gemochtes zählt nicht als Abneigung
   const same = R.buildTaste([liked, V(-1, { locality: 'gràcia', kind: 'Wohnung' })]);
   assert.deepEqual([same.dislikedLocalities, same.dislikedKinds], [[], []]);
@@ -77,4 +77,15 @@ test('R6-119: Unterkunftsseite merkt sich die Art', { skip }, async () => {
   const { doc } = makePage({ body: '<meta property="og:title" content="Loft in Gràcia · ★4,9">' + room('Schön.'), url: ROOM_URL, chrome });
   await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
   assert.equal(chrome.data['l:12345'].kind, 'Loft in Gràcia');
+});
+
+test('R6-120: Geschmack kennt Art und Luxus', () => {
+  const taste = R.buildTaste([V(1, { kind: 'Villa', title: 'Villa mit Pool' }), V(1, { kind: 'Wohnung' })]);
+  assert.deepEqual(taste.kinds, { villa: 1, whole: 1 });
+  assert.equal(taste.luxShare, 0.5);
+  const at = kind => R.tasteScore(L({ kind, locality: null, totalPrice: null }), taste);
+  assert.ok(at('Villa') > at('Wohnung'), 'gelikte Villen heben Villen');
+  assert.ok(at('Wohnung') > at('Privatzimmer'), 'ganze Unterkunft vor Zimmer');
+  const rooms = R.buildTaste([V(1, { kind: 'Privatzimmer' })]);
+  assert.ok(R.tasteScore(L({ kind: 'Privatzimmer' }), rooms) > R.tasteScore(L({ kind: 'Wohnung' }), rooms));
 });

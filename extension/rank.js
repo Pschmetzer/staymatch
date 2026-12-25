@@ -229,6 +229,25 @@
     };
   }
 
+  // R6-120: Arten der 👍-Unterkünfte und Anteil mit Luxus (aus Art, Titel, Plaketten)
+  function kindProfile(liked) {
+    const kinds = {};
+    for (const i of liked) { const k = kindGroup(i); if (k) kinds[k] = (kinds[k] || 0) + 1; }
+    return { kinds, luxShare: liked.filter(i => luxuryCalc(i).state === true).length / liked.length };
+  }
+  // Zimmer gegen ganze Unterkunft (±0,1), dazu +0,1 für gemochte Villen/Lofts und für Luxus
+  function kindScore(l, taste) {
+    let s = 0;
+    const g = kindGroup(l), known = Object.values(taste.kinds || {}).reduce((a, b) => a + b, 0);
+    if (g && known) {
+      const rooms = taste.kinds.room || 0, same = (g === 'room' ? rooms : known - rooms) / known;
+      if (same >= 0.6) s += 0.1; else if (!same) s -= 0.1;
+      if ((g === 'villa' || g === 'loft') && (taste.kinds[g] || 0) / known >= 0.3) s += 0.1;
+    }
+    if (taste.luxShare >= 0.5 && luxuryCalc(l).state === true) s += 0.1;
+    return s;
+  }
+
   // Geschmacksprofil aus bewerteten Unterkünften. Median statt Minimum (ein 👍 bei 4,2 senkt sonst alles).
   // items: [{ vote, rating, locality, pricePerNight, currency }]. Profil je Währung.
   function buildTaste(items) {
@@ -240,6 +259,7 @@
       avgPricePerNightByCurrency: priceByCurrency(liked), // R7: nur noch je Währung (das alte Feld nahm irgendeine)
       minRating: mr != null ? mr - 0.05 : null,
       localities: [...new Set(liked.map(i => i.locality).filter(Boolean))],
+      ...kindProfile(liked),
       ...dislikeProfile(items, liked),
     };
   }
@@ -254,6 +274,7 @@
     if (ref && ppn) { const r = ppn / ref; s += r < 1.25 && r > 0.6 ? 0.2 : -0.1; }
     if (taste.localities?.length && l.locality && taste.localities.some(x => norm(x) === norm(l.locality))) s += 0.2;
     if (taste.minRating && l.rating && l.rating >= taste.minRating) s += 0.1;
+    s += kindScore(l, taste);
     // R6-119: 👎-Viertel, -Preisband (±15 %, nicht auch das gemochte) und -Art
     if (l.locality && taste.dislikedLocalities?.some(x => norm(x) === norm(l.locality))) s -= 0.2;
     const badRef = taste.dislikedPricePerNightByCurrency?.[cur];
