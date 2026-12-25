@@ -45,3 +45,11 @@ test('R6-383: noindex-Seiten ohne canonical', () => {
   assert.match(h, /name="robots" content="noindex"/);
   assert.doesNotMatch(h, /rel="canonical"/);
 });
+
+test('R6-384: llms.txt nennt Kurzbeschreibung, Zahlen und die Links', () => {
+  const t = read('llms.txt');
+  const cities = fs.readdirSync(path.join(root, 'web', 'data')).filter(n => n.endsWith('.json') && n !== 'index.json').length;
+  assert.match(t, /^# StayMatch\n\n> /);
+  assert.ok(t.includes(`Städte mit vorberechneten Daten: ${cities}\n`));
+  for (const u of ['/methodik', '/en/methodology', '/staymatch-plugin.zip', '/staedte', '/staedte/berlin']) assert.ok(t.includes(`(https://staymatch.pro${u})`), u);
+});

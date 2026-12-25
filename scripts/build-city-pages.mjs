@@ -573,8 +573,17 @@ export function renderLlms(cities) {
 
 > Findet Stadtviertel, die zu einer Reisegruppe passen, aus OpenStreetMap-Daten (ODbL). Die Werte sind Schätzungen aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden.
 
+StayMatch ist kostenlos, Open Source (MIT) und ohne Konto: eine Chrome-Erweiterung, die Unterkünfte auf der Airbnb-Suchseite bewertet, und ein Viertel-Finder im Browser.
+
+## Zahlen
+- Städte mit vorberechneten Daten: ${cities.length}
+- Reisetypen auf den Stadtseiten: ${TYPES.length}; im Viertel-Finder wählbar: ${Object.keys(C.PRESETS).length}
+- Umkreis je Viertel: ${RADIUS} m
+
 ## Seiten
 - [Viertel-Finder](${BASE}/app): eigene Gruppe und Wünsche, im Browser gerechnet
+- [Methodik](${methodUrl('de')}) ([English](${methodUrl('en')})): Gewichte, Umkreise, Datenstand
+- [Chrome-Erweiterung als ZIP](${BASE}/staymatch-plugin.zip)
 - [Städteübersicht](${BASE}/staedte)
 - [Städtevergleich](${BASE}/vergleich)
 - [Datenschutz](${BASE}/datenschutz)
