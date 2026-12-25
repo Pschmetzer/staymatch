@@ -172,3 +172,26 @@ test('Vorabladen: Tab-Trenner, Namen mit „|“ bleiben erhalten', async () => 
   assert.equal(rows.length, 1); assert.equal(dropped, 1);
   assert.equal(rows[0][C.FIELDS.indexOf('name')], 'Bar | Café');
 });
+
+// R6-285: Zeilenenden und leere Felder
+test('parseOverpassCsv: \\r\\n hängt kein \\r an das letzte Feld, leere Zeilen zählen nicht als verworfen', () => {
+  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
+  const row = C.FIELDS.map((f, i) => 'w' + i).join('|');
+  const r = C.parseOverpassCsv([head, row, row, ''].join('\r\n'));
+  assert.equal(r.dropped, 0);
+  assert.equal(r.rows.length, 2);
+  assert.equal(r.rows[0][C.FIELDS.length - 1], 'w' + (C.FIELDS.length - 1));
+});
+
+test('parseOverpassCsv: leere Felder bleiben an ihrer Stelle und fallen erst in rowsToTags weg', () => {
+  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
+  const cells = C.FIELDS.map(f => f === 'lat' ? '50.1' : f === 'lon' ? '14.4' : '');
+  const r = C.parseOverpassCsv(head + '\n' + cells.join('|') + '\n');
+  assert.equal(r.dropped, 0);
+  assert.equal(r.rows[0].length, C.FIELDS.length);
+  assert.deepEqual(C.rowsToTags(C.FIELDS, r.rows), [{ lat: '50.1', lon: '14.4' }]);
+});
+
+test('parseOverpassCsv: nur die Kopfzeile oder nichts ergibt keine Zeilen', () => {
+  for (const text of ['', '@lat|@lon', '@lat|@lon\r\n']) assert.deepEqual(C.parseOverpassCsv(text), { rows: [], dropped: 0 });
+});
