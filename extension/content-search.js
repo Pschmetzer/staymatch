@@ -183,7 +183,6 @@
     const sig = SMC.searchKey() + '|' + current.map(l => [l.id, l.totalPrice ?? '', l.isTotal ? 'T' : 'N', l.rating ?? ''].join(':')).join(',');
     if (sig === lastSig) { if (lastView) applyBadges(); return; } // Panel nicht neu bauen, aber Plaketten nach Airbnb-Neuaufbau wieder setzen
     lastSig = sig;
-    const run = ++runNo;
     if (sig !== dataSig) { dataSig = sig; dataAt = Date.now(); }
     // R6-160: scheitert der Lauf, Signatur freigeben, sonst würde diese Seite nie neu bewertet
     try { await evaluate(current, run); }
