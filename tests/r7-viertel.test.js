@@ -146,6 +146,14 @@ test('App startet mit kaputtem localStorage (Vorlagen, Personen, Formular)', dom
   assert.deepEqual(w.errors, []);
 });
 
+test('setState: ändert den gemeinsamen Zustand, unbekannte Schlüssel werfen (R7-242)', dom, () => {
+  const w = bootApp();
+  const view = { ranked: [] };
+  w.SMApp.setState({ lastView: view });
+  assert.equal(w.SMApp.view(), view);
+  assert.throws(() => w.SMApp.setState({ lastVeiw: null }), /Unbekannter Zustand: lastVeiw/);
+});
+
 test('Shopping allein in Wien zeigt Viertel (Städtedaten haben jetzt die Spalte shop)', dom, async () => {
   const w = bootApp({ storage: { sm_people: [{ name: 'Du', type: 'shopping' }] } });
   await search(w, 'Wien');

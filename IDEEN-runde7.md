@@ -334,7 +334,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 ### K. Code-Qualität
 
 241. [x] **R7-241** 🟢 **Zwei Wege, die Ergebnisse zu leeren** (`web/app.js:466`) `clearResults` und der Leer-Zweig in `compute` (`app.js:500-502`) räumen Unterschiedliches (einer entfernt Kartenebenen, der andere nicht). Eine Funktion. (S) Status: PR – Der Leer-Zweig in `compute` ruft `clearResults` auf, es gibt nur noch einen Weg; nur abgehakt. [dc-task:1220646386]
-242. **R7-242** 🟢 **Gemeinsamer Zustand als lose Variablen** (`web/app.js:332`) `map, layer, poiLayer, circles, cmp, lastData, lastView, sortMode, shown` werden von überall geändert. Ein Zustandsobjekt mit `setState` erleichtert Tests und Teilen-Link. (M)
+242. [x] **R7-242** 🟢 **Gemeinsamer Zustand als lose Variablen** (`web/app.js:332`) `map, layer, poiLayer, circles, cmp, lastData, lastView, sortMode, shown` werden von überall geändert. Ein Zustandsobjekt mit `setState` erleichtert Tests und Teilen-Link. (M) Status: PR – `map`, `layer`, `poiLayer`, `bboxLayer`, `circles`, `cmp`, `lastData`, `lastView`, `sortMode` und `shown` liegen in `state`, geändert wird über `setState`. [dc-task:2351323189]
 243. **R7-243** 🟢 **`renderResults` liest das Formular direkt** (`web/app.js:551`) Ergebnis hängt an DOM-Werten statt an `lastView`; so kann Budget-Tippen und Rechnung auseinanderlaufen. Gäste und Budget in `lastView` übernehmen. (S)
 244. **R7-244** 🟢 **Inline-Stile in JS-Vorlagen** (`web/app.js:129`) `style="grid-template-columns:86px 1fr"` in `tunePanel`. Klasse `.trow.mix`. (S)
 
