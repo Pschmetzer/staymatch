@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Geändert (R6-203 bis R6-212)
+- Viertel-Finder: Ab 10 Personen zählt für die Fairness das Mittel der zwei unzufriedensten; „Ohne X wäre“ lässt auch das Veto von X weg; Typ-Auszeichnungen nur für Personen, die den Typ noch haben.
+- Viertel-Finder und Stadtseiten: ÖPNV zählt nach dem Weg zur nächsten Station (voll bis 300 m, null ab 1200 m) statt nach der Anzahl.
+- Viertel-Finder: Favoriten gelten je Stadt statt je Schreibweise; Stadtnamen wie „constructor“ stören nicht mehr.
+- Viertel-Finder, Teilen-Link: enthält die gemerkten Viertel, ist gepackt und damit deutlich kürzer; überlange Links werden abgewiesen.
+
 ### Geändert (R6-142 bis R6-151)
 - Plugin-Popup: Auswahlmenü mit Bestätigungsknopf für CSV, JSON und Löschen statt Browser-Dialogen.
 - Plugin: CSV mit Dezimalkomma auf Deutsch; Titel ohne Airbnb-Zusatz; Import übernimmt nur bekannte Felder; abgebrochener Dateidialog bleibt still.
