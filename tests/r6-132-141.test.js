@@ -143,3 +143,22 @@ for (const how of ['pagehide', 'visibilitychange']) {
     assert.equal(chrome.data['l:111'].title, 'Loft Mitte');
   });
 }
+
+test('R6-141: 404 oder Login-Wand zählt nicht als Besuch, ein Klick speichert trotzdem', { skip }, async () => {
+  const chrome = chromeMock();
+  const { w, doc } = makePage({ url: ROOM, head: '<title>Airbnb</title>', body: '<h1>404</h1>', chrome });
+  const panel = await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
+  await sleep(30);
+  assert.equal(chrome.data['l:111'], undefined);
+  [...panel.querySelectorAll('button')].find(b => b.textContent.includes('👍')).click();
+  await until(() => chrome.data['l:111']);
+  assert.equal(chrome.data['l:111'].vote, 1);
+  assert.equal(chrome.data['l:111'].visits, 1);
+
+  // Fehlseite zu einer bekannten Unterkunft: nichts überschreiben
+  const known = chromeMock({ 'l:111': { id: '111', title: 'Loft Mitte', visits: 2, lastSeen: 1, schema: 2 } });
+  const b = makePage({ url: ROOM, head: '<title>Airbnb</title>', body: '<h1>404</h1>', chrome: known });
+  await until(() => shadow(b.doc, 'sm-room')?.querySelector('.box'));
+  await sleep(30);
+  assert.deepEqual({ ...known.data['l:111'] }, { id: '111', title: 'Loft Mitte', visits: 2, lastSeen: 1, schema: 2 });
+});

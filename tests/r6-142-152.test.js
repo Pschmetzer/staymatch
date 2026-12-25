@@ -15,7 +15,7 @@ for (const [og, want] of [
 ]) {
   test(`R6-142: Titel „${og}“`, { skip }, async () => {
     const chrome = chromeMock();
-    makePage({ head: `<meta property="og:title" content="${og}">`, body: `<meta property="og:title" content="${og}"><main></main>`, url: 'https://www.airbnb.de/rooms/12345', chrome });
+    makePage({ head: `<meta property="og:title" content="${og}">`, body: `<meta property="og:title" content="${og}"><main></main><script type="application/ld+json">{"aggregateRating":{"ratingValue":"4.8","ratingCount":5}}</script>`, url: 'https://www.airbnb.de/rooms/12345', chrome });
     await until(() => chrome.data['l:12345']);
     assert.equal(chrome.data['l:12345'].title, want);
   });
