@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Preise auf der Suchseite (R7-505, R7-506, R7-508, R7-513)
+- Plugin: Preisrahmen der Seite und der Hinweis auf fehlende Gebühren („Gesamtpreis“ aus) stehen sichtbar im Panel-Kopf.
+- Plugin: Nach einer Suche mit Anreise ±1 Tag vergleicht das Panel die mittleren Nachtpreise.
+- Plugin: Die Putzlisten-Warnung erscheint erst, wenn die Reinigungsgebühr mindestens 10 % des Reisepreises ausmacht.
+
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
 - „Für wen?“ nennt jetzt auch Familien.

@@ -14,7 +14,13 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Preise auf der Suchseite (R7-505, R7-506, R7-508, R7-513)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Preisrahmen der Seite und der Hinweis auf fehlende Gebühren („Gesamtpreis“ aus) stehen sichtbar im Panel-Kopf.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach einer Suche mit Anreise ±1 Tag vergleicht das Panel die mittleren Nachtpreise.&lt;/li&gt;
+&lt;li&gt;Plugin: Die Putzlisten-Warnung erscheint erst, wenn die Reinigungsgebühr mindestens 10 % des Reisepreises ausmacht.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.&lt;/li&gt;
 &lt;li&gt;„Für wen?“ nennt jetzt auch Familien.&lt;/li&gt;
