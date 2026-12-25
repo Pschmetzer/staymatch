@@ -144,7 +144,7 @@
   }
   const FEATURES = {
     bathtub: /badewanne|bathtub|baignoire|bañera|vasca da bagno/i,
-    view: /meerblick|seeblick|bergblick|stadtblick|aussicht|blick (?:über|auf)|panoramablick|sea view|ocean view|city view|mountain view|lake view|skyline view|vue sur|vista al mar|vista sul/i,
+    view: /meerblick|seeblick|bergblick|stadtblick|aussicht|blick (?:über|auf)|panoramablick|dachterrasse|roof[- ]?(?:top )?terrace|toit[- ]terrasse|sea view|ocean view|city view|mountain view|lake view|skyline view|vue sur|vista al mar|vista sul/i,
     workspace: /arbeitsplatz|schreibtisch|arbeitsbereich|dedicated workspace|workspace|(?<!front )(?<!reception )(?<!help )(?<!service )(?<!information )desk\b|espace de travail|escritorio|scrivania/i,
     monitor: /\bmonitor\b|zweiter bildschirm|external (?:monitor|screen)|écran externe/i,
     selfCheckin: /self[- ]check[- ]?in|selbst einchecken|schlüsselbox|schlüsselsafe|smart ?lock|keypad|lockbox|key ?safe|boîte à clés|caja de seguridad/i,

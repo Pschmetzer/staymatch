@@ -37,3 +37,9 @@ test('R7-569: zwei Paare brauchen zwei Doppelbetten in zwei Schlafzimmern', () =
   assert.ok(X.roomNotes(x, { people: 4, couples: true, ...oneDouble }).warn.some(w => /keine zwei Doppelbetten/.test(w)));
   assert.ok(!X.roomNotes(x, { people: 4, ...oneDouble }).warn.some(w => /Zwei Paare/.test(w)));
 });
+
+test('R7-572: Dachterrasse zählt als Aussicht, eine verneinte nicht', () => {
+  for (const s of ['Große Dachterrasse', 'Private rooftop terrace', 'Roof terrace']) assert.equal(X.features(s).view, true, s);
+  assert.equal(X.features('Keine Dachterrasse').view, undefined);
+  assert.equal(X.EXTRA_WISHES.view.check(X.roomExtras({ desc: 'Einfache Wohnung mit Dachterrasse.' })), true);
+});
