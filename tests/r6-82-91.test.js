@@ -68,3 +68,11 @@ test('R6-87: weitere Währungen werden mit Betrag gelesen', () => {
   }
   assert.equal(P.currency('ALL INCLUSIVE'), null);
 });
+
+test('R6-88: Schweizer Tausenderzeichen', () => {
+  for (const [line, amount] of [['CHF 1’234', 1234], ["CHF 1'234", 1234], ['1’234.50 CHF', 1234.5], ['CHF 12’345 Gesamtpreis', 12345]]) assert.equal(P.num(line), amount, line);
+  assert.equal(P.priceOf('CHF 1’500 CHF 1’234').amount, 1234);
+  assert.equal(P.bookPrice('CHF 1’234 pro Nacht').night, 1234);
+  assert.equal(P.rating('4,9 (1’234)').count, 1234);
+  assert.equal(P.rating("4,9 · 1'234 Bewertungen").count, 1234);
+});

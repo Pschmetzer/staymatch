@@ -6,8 +6,8 @@
   const tx = (k, v) => I18n.t(k, v); // lokal tx statt t: mehrere Funktionen haben eine Variable t
   const ROOM_RE = /\/rooms\/(?:[a-z]+\/)?(\d+)/;
 
-  // Zahl: "1.234", "1 234", "12,50", "702", indisch "1,23,456" (R7)
-  const AMT = '(?:\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009 ]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?';
+  // Zahl: "1.234", "1 234", "12,50", "702", indisch "1,23,456" (R7), Schweiz "1’234" / "1'234" (R6-88)
+  const AMT = '(?:\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009\\u2019\' ]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?';
   // Währungen; Dollar-Arten zuerst, damit "US$" nicht als "$" zählt. Wortgrenze per Lookahead (\b geht bei "ł" nicht).
   // R9: auch indische/ungarische/türkische/asiatische Zeichen und ISO-Codes („INR 4.500“, „120 Ft“).
  // R7: kein Buchstabe davor („Una casa per lei“ ist keine Währung)
@@ -22,9 +22,9 @@
   const NIGHT_RE = /pro nacht|per night|par nuit|por noche|por noite|a notte|per nacht|za noc|na noc|natt\b|pr\.? nat\b|per nat\b|\/ ?nat\b|\/ ?yö\b|gecelik|gece başına|ανά βράδυ|ανά νύχτα|\bnight\b|\bnacht\b|\bnuit\b|\bnoche\b|\bnotte\b/i; // R7: auch „$120 night“, „80 € Nacht“
 
   function toNumber(s) {
-    const m = String(s).match(new RegExp(`^(\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009 ]\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?$`));
+    const m = String(s).match(new RegExp(`^(\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009\\u2019' ]\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?$`));
     if (!m) return null;
-    return +(m[1].replace(/[.,    ]/g, '') + (m[2] ? '.' + m[2] : ''));
+    return +(m[1].replace(/[.,    \u2019']/g, '') + (m[2] ? '.' + m[2] : ''));
   }
 
   function num(s) {
@@ -50,8 +50,8 @@
   function rating(s) {
     // "4,59 (800)" | "4,9 · 12 Bewertungen" | "4.9 (12 reviews)" | "4,92 (1 234)" (NBSP) | "Neu" | undefined
     const str = String(s || '');
-    let m = str.match(/(\d)[.,](\d{1,2})\s*\((\d[\d.,    ]*)(?:\s*[A-Za-zÀ-ÿ]+)?\)/);
-    if (!m) m = str.match(new RegExp(`(\\d)[.,](\\d{1,2})\\s*(?:[·•|,–-]\\s*)?(\\d[\\d.,\\u00a0\\u202f\\u2009 ]*)\\s*${REVIEW_WORD}`, 'i'));
+    let m = str.match(/(\d)[.,](\d{1,2})\s*\((\d[\d.,    ’']*)(?:\s*[A-Za-zÀ-ÿ]+)?\)/);
+    if (!m) m = str.match(new RegExp(`(\\d)[.,](\\d{1,2})\\s*(?:[·•|,–-]\\s*)?(\\d[\\d.,\\u00a0\\u202f\\u2009\\u2019' ]*)\\s*${REVIEW_WORD}`, 'i'));
     return m ? { value: +(m[1] + '.' + m[2]), count: +m[3].replace(/\D/g, '') } : { value: null, count: null };
   }
   // R8: „4,92“ und „(123)“ in zwei Zeilen, oder „★ 4,92 (123)“: Note + Anzahl über aufeinanderfolgende Zeilen suchen
