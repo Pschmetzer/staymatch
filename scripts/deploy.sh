@@ -6,13 +6,16 @@
 set -e
 cd "$(dirname "$0")/.."
 
-# Nur sauberer Stand, der nicht hinter origin/main liegt
+# Nur sauberer Stand, der genau den Commits auf origin/main entspricht (nichts fehlt, nichts Unveröffentlichtes)
 if [ -n "$(git status --porcelain)" ]; then
   echo "Abbruch: ungesicherte Änderungen. Erst committen oder verwerfen." >&2; exit 1
 fi
 git fetch -q origin
 if [ "$(git rev-list --count HEAD..origin/main)" -gt 0 ]; then
   echo "Abbruch: dieser Stand liegt hinter origin/main. Erst aktualisieren." >&2; exit 1
+fi
+if [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ]; then
+  echo "Abbruch: dieser Stand hat Commits, die nicht auf origin/main sind. Erst pushen und mergen." >&2; exit 1
 fi
 
 # Kein Platzhalter-Impressum veröffentlichen. Nur im Notfall: SKIP_IMPRESSUM_CHECK=1
@@ -54,7 +57,7 @@ fail() {
 }
 
 echo "→ Smoke-Test $SITE"
-for p in / /en /app /en/app /datenschutz /impressum /staedte/rom /sitemap.xml /robots.txt /staymatch-plugin.zip.sha256; do
+for p in / /en /app /en/app /datenschutz /impressum /staedte/rom /staedte/berlin /sitemap.xml /robots.txt /.well-known/security.txt /staymatch-plugin.zip.sha256; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$p") || code=000
   [ "$code" = 200 ] || fail "$p liefert $code (erwartet 200)"
 done
