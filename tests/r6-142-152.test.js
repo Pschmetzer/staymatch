@@ -20,3 +20,30 @@ for (const [og, want] of [
     assert.equal(chrome.data['l:12345'].title, want);
   });
 }
+
+const vm = require('node:vm');
+const ctx = {}; vm.createContext(ctx);
+for (const f of ['i18n.js', 'strings.js', 'import.js']) vm.runInContext(D.src(f), ctx);
+const I = ctx.StayMatchImport;
+
+test('R6-143: Import übernimmt nur bekannte Felder mit passendem Typ und begrenzter Länge', () => {
+  const file = { format: 'staymatch-merkliste', version: 1, trip: { savedAt: 5, city: 'R'.repeat(500), muell: 'x', people: [{ name: 'A', type: 'adult', muell: 1 }] },
+    listings: { a: { id: '5', title: 'T'.repeat(9000), rating: 'viel', hints: 'kein Feld', muell: 'x'.repeat(100), pricePerNight: '80', note: 'n', booked: { at: 1, why: 'nein', muell: 2 }, priceHistory: [{ t: 1, p: 2, muell: 3 }, 'x'], extra: { kitchen: 2 } } } };
+  const r = I.parseImport(JSON.stringify(file));
+  const e = JSON.parse(JSON.stringify(r.entries[0]));
+  assert.equal(e.title.length, 300);
+  for (const k of ['rating', 'hints', 'muell']) assert.ok(!(k in e), k);
+  assert.equal(e.pricePerNight, 80); assert.equal(e.note, 'n'); assert.deepEqual(e.extra, { kitchen: 2 });
+  assert.deepEqual(e.booked, { at: 1 }); assert.deepEqual(e.priceHistory, [{ t: 1, p: 2 }]);
+  const trip = JSON.parse(JSON.stringify(r.trip));
+  assert.equal(trip.city.length, 80); assert.ok(!('muell' in trip)); assert.deepEqual(trip.people, [{ name: 'A', type: 'adult' }]);
+});
+
+test('R6-143: ein voller eigener Eintrag übersteht Export und Import unverändert', () => {
+  const full = { id: '1', url: 'u', image: 'i', title: 'Loft', locality: 'Mitte', city: 'Berlin', hostId: '9', rating: 4.9, reviewCount: 3, lat: 1, lon: 2, pricePerNight: 90, stayTotal: 360, wasPrice: 100, photoCount: 12, reviewsRead: 2, hostReviews: 40,
+    beds: 2, bedrooms: 1, baths: 1, sleeps: 4, bedKinds: { double: 1 }, visits: 3, vote: 1, voteAt: 7, firstSeen: 1, lastSeen: 2, schema: 2, currency: '€', checkin: '2026-05-01', checkout: '2026-05-05', note: 'n', hints: ['h'], scamSignals: ['s'], luxuryAmenities: ['sauna'], reviewTexts: ['r'], tags: ['Plan A'],
+    houseRules: { noParties: true, quietHours: { from: 22, to: 7 } }, amenities: { ac: true }, cancellation: { kind: 'free', until: null }, hostInfo: { superhost: true }, touristTax: { mentioned: false }, extra: { features: { a: true }, rules: 3 }, subRatings: { clean: 4.8 }, lastMinute: true,
+    priceHistory: [{ t: 1, p: 90, c: '€', ci: '2026-05-01', n: 4 }], booked: { at: 1, checkin: '2026-05-01', checkout: '2026-05-05', nights: 4, people: 2, total: 360, currency: '€', why: ['w'], cancel: 'ja' } };
+  const r = I.parseImport(JSON.stringify({ format: 'staymatch-merkliste', version: 1, listings: { 1: full } }), { isRoomUrl: () => true, isCdnImage: () => true });
+  assert.deepEqual(JSON.parse(JSON.stringify(r.entries[0])), full);
+});
