@@ -78,3 +78,19 @@ test('R5-122: „Gebucht“ verliert die gerade getippte Notiz nicht', { skip },
   assert.ok(await D.until(() => box().querySelector('textarea') !== note));
   assert.equal(box().querySelector('textarea').value, 'Balkon zur Straße');
 });
+
+test('R5-123: Überlauf verwirft die am längsten nicht gesehene Seite, Bild und propertyId bleiben', () => {
+  require('../extension/pool.js');
+  const { mergePool, MAX } = globalThis.StayMatchPool;
+  const url = n => `https://www.airbnb.de/s/X/homes?items_offset=${n}`;
+  const page = (p, n) => Array.from({ length: n }, (_, i) => ({ id: `${p}-${i}`, image: 'https://a0.muscache.com/x.jpg', propertyId: 'p' }));
+  let pool = mergePool(null, url(0), page('a', MAX / 3), 1);
+  pool = mergePool(pool, url(1), page('b', MAX / 3), 2);
+  pool = mergePool(pool, url(2), page('c', MAX / 3), 3);
+  pool = mergePool(pool, url(0), page('a', MAX / 3), 4); // zurückgeblättert: Seite a ist wieder frisch
+  pool = mergePool(pool, url(3), page('d', MAX / 3), 5);
+  const ids = Object.keys(pool.items);
+  assert.equal(ids.length, MAX);
+  assert.ok(ids.some(i => i.startsWith('a-')) && !ids.some(i => i.startsWith('b-')), 'b ist am ältesten');
+  assert.ok(pool.items['a-0'].image && pool.items['a-0'].propertyId);
+});

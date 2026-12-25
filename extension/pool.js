@@ -30,7 +30,8 @@
     let p = pool && pool.key === key && now - pool.at < TTL ? pool : { key, at: now, pages: [], items: {} };
     const items = { ...p.items };
     for (const l of listings) if (l.id) items[l.id] = { ...slim(l), page };
-    const pages = p.pages.includes(page) ? p.pages : [...p.pages, page];
+    // R5-123: eine erneut geöffnete Seite ist wieder die jüngste, nicht die mit dem ersten Einfügen
+    const pages = [...p.pages.filter(x => x !== page), page];
     // bei Überlauf die ältesten Seiten zuerst verwerfen. R7: nach Seitenreihenfolge, nicht nach Object.keys
     // (das sortiert kurze, numerische Ids immer nach vorn)
     const ids = Object.keys(items);
