@@ -134,6 +134,67 @@
     map.on('moveend', () => { if ($('heatOn').checked) heatSoon(); });
   });
 
+  // ---------- Karten-Schicht „Hotels (★)“ (R6-263): nur Orientierung auf der Karte, zählt nie in die Wertung ----------
+  // Eigene Abfrage erst beim Einschalten: Vorab-Daten und normale Suche kennen keine Hotels, und ohne Haken fragt niemand danach.
+  const hotelBox = document.createElement('span');
+  hotelBox.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="hotelsOn" style="width:auto" aria-describedby="hotelOut"> ${t('Hotels (★)')}</label>
+    <button type="button" class="link" id="hotelRetry" hidden>${t('Hotels erneut laden')}</button>`;
+  $('pointOut').before(hotelBox);
+  const hotelOut = document.createElement('p'); hotelOut.className = 'hint'; hotelOut.id = 'hotelOut'; hotelOut.setAttribute('role', 'status');
+  $('pointOut').before(hotelOut);
+  const hotelCache = new Map();
+  let hotelLayer = null, hotelShown = '', hotelRun = 0;
+  async function loadHotels(bbox) {
+    const q = `[out:json][timeout:25];nwr["tourism"="hotel"]["stars"](${bbox.map(x => x.toFixed(4)).join(',')});out center 3000;`;
+    let err;
+    for (const url of window.StayMatchCore.OVERPASS_SERVERS) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (j.remark && !(j.elements || []).length) throw new Error(j.remark); // Zeitlimit auf dem Server: 200 mit leerer Liste
+        return (j.elements || []).map(e => ({ lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon, name: e.tags?.name || '', stars: parseInt(e.tags?.stars, 10) }))
+          .filter(h => Number.isFinite(h.lat) && Number.isFinite(h.lon) && h.stars >= 1 && h.stars <= 5);
+      } catch (e) { err = e; } finally { clearTimeout(timer); }
+    }
+    throw err;
+  }
+  const removeHotels = () => { if (hotelLayer) hotelLayer.remove(); hotelLayer = null; hotelShown = ''; };
+  async function drawHotels() {
+    const v = A.view(), d = A.data(), run = ++hotelRun;
+    $('hotelRetry').hidden = true;
+    if (!$('hotelsOn').checked || !v || !d || !map || !window.L) { removeHotels(); hotelOut.textContent = ''; return; }
+    const key = d.geo.bbox.join();
+    if (hotelShown === key) return;
+    removeHotels();
+    let list = hotelCache.get(key);
+    if (!list) {
+      hotelOut.textContent = t('Hotels werden aus OpenStreetMap geladen …');
+      try { list = await loadHotels(d.geo.bbox); hotelCache.set(key, list); }
+      catch (e) {
+        if (run !== hotelRun) return;
+        console.debug(e); hotelOut.textContent = t('Hotels konnten nicht geladen werden.'); $('hotelRetry').hidden = false; return;
+      }
+      if (run !== hotelRun) return; // inzwischen abgeschaltet oder andere Stadt
+    }
+    hotelShown = key;
+    const five = list.filter(h => h.stars === 5).length;
+    hotelOut.textContent = list.length ? t('{n} Hotels mit Sterne-Angabe, davon {five} mit 5 Sternen (laut OpenStreetMap, keine Wertung).', { n: list.length, five })
+      : t('OpenStreetMap nennt hier keine Hotels mit Sterne-Angabe.');
+    const canvas = drawHotels.canvas = drawHotels.canvas || window.L.canvas({ padding: 0.3 });
+    hotelLayer = window.L.layerGroup(list.map(h => {
+      const tip = `${esc(h.name || t('Hotel'))} ${'★'.repeat(h.stars)}`;
+      const m = h.stars === 5
+        ? window.L.marker([h.lat, h.lon], { icon: window.L.divIcon({ className: '', html: '<div style="font:700 0.75rem/1.4 system-ui;background:#111;color:#ffd700;border:1px solid #ffd700;border-radius:8px;width:30px;text-align:center">5★</div>', iconSize: [30, 18] }), keyboard: false })
+        : window.L.circleMarker([h.lat, h.lon], { renderer: canvas, radius: 2 + h.stars, color: '#111', weight: 1, fillColor: '#ffd700', fillOpacity: 0.3 + h.stars * 0.15 });
+      return m.bindTooltip(tip);
+    })).addTo(map);
+  }
+  $('hotelsOn').onchange = drawHotels;
+  $('hotelRetry').onclick = () => { $('hotelsOn').focus(); drawHotels(); };
+  addEventListener('staymatch:render', () => { drawHotels().catch(e => console.debug(e)); });
+
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
   const style = document.createElement('style');
   style.textContent = `#map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }`;
