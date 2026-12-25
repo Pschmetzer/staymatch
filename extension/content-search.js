@@ -86,6 +86,12 @@
     return lastView.ranked.filter(l => !lastView.disliked.has(l.id) && passes(l)).slice(0, topCount());
   }
 
+  // Budget im Kopiertext: Gesamtbetrag (Reise oder eigenes Gesamtbudget), sonst das Budget pro Nacht aus dem Panel
+  function budgetLabel(ctx) {
+    const v = n => `${Math.round(n)}${ctx.budgetCurrency ? ' ' + ctx.budgetCurrency : ''}`;
+    if (ctx.budget) return t('search.budgetN', { v: v(R.effectiveBudget(ctx)) });
+    return ctx.budgetPerNight ? t('search.share.budgetNight', { v: v(ctx.budgetPerNight) }) : null;
+  }
   async function copyTop() {
     const top = currentTop();
     if (!top.length) return;
@@ -95,7 +101,7 @@
     const so = settings.share || {};
     const text = R.shareText(top.map(l => ({ ...l, score: l.rank.score, url: url(l) })), {
       title: ctx.people > 1 ? t('search.share.titleGroup') : t('search.share.titleSolo'),
-      sub: [ctx.people && t('search.people', { n: ctx.people }), ctx.nights && t('search.nights', { n: ctx.nights }), !so.noPrices && ctx.budget && t('search.budgetN', { v: `${Math.round(R.effectiveBudget(ctx))}${ctx.budgetCurrency ? ' ' + ctx.budgetCurrency : ''}` })].filter(Boolean).join(' · '),
+      sub: [ctx.people && t('search.people', { n: ctx.people }), ctx.nights && t('search.nights', { n: ctx.nights }), !so.noPrices && budgetLabel(ctx)].filter(Boolean).join(' · '),
       noPrices: !!so.noPrices, noEmoji: !!so.noEmoji, markdown: !!so.markdown, stamp: Date.now(), questions: so.noQuestions ? [] : R.decisionQuestions(top),
     });
     flash = (await copyText(text)) ? t('search.flash.copied') : t('search.flash.copyFailed');
