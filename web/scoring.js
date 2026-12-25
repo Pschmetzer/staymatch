@@ -30,7 +30,7 @@
   // Eine Person aus gespeicherten oder per Link gelieferten Rohdaten (nie dem Wert trauen)
   function cleanPerson(raw) {
     if (!raw || typeof raw.name !== 'string') return null;
-    const p = { name: raw.name.trim().slice(0, 40) || t('Person'), type: Object.hasOwn(PRESETS, raw.type) ? raw.type : 'chill' }; // hasOwn: „__proto__“ aus einem Link ist kein Typ
+    const p = { name: C.cleanText(raw.name).trim().slice(0, 40) || t('Person'), type: Object.hasOwn(PRESETS, raw.type) ? raw.type : 'chill' }; // hasOwn: „__proto__“ aus einem Link ist kein Typ
     if (Object.hasOwn(PRESETS, raw.type2) && raw.type2 !== p.type) p.type2 = raw.type2;
     const c = cleanWeights(raw.custom); if (c) p.custom = c;
     const v = Array.isArray(raw.veto) ? [...new Set(raw.veto.filter(k => Object.hasOwn(CATEGORIES, k)))] : [];
@@ -82,7 +82,7 @@
       if (top && (+r.importance || 0) < top * 0.5) continue;
       const key = r.display_name.split(',').map(x => x.trim()).filter((_, i, arr) => i === 0 || i >= arr.length - 2).join('|').toLowerCase();
       if (seen.has(key)) continue;
-      seen.add(key); out.push(r);
+      seen.add(key); out.push({ ...r, display_name: C.cleanText(r.display_name) }); // R6-301
       if (out.length >= max) break;
     }
     return out;
@@ -614,7 +614,7 @@
   }
   function fromShared(s) {
     try {
-      const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+      const str = (v, n) => typeof v === 'string' ? C.cleanText(v).slice(0, n) : '';
       const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
       const shortVal = v => (typeof v === 'string' || typeof v === 'number') && String(v).length <= 8 ? String(v) : ''; // Auswahlwerte: kurz, nur Text/Zahl
       if (!s || !Array.isArray(s.p) || !s.p.length || s.p.length > 30) return null;
@@ -1003,7 +1003,7 @@
   // Eigene Ortsliste (GeoJSON oder KML, z. B. aus einer gespeicherten Kartenliste). Nur Punkte, höchstens 500.
   function parsePlaces(text) {
     const s = String(text || '').trim(), out = [];
-    const add = (lat, lon, name) => { lat = +lat; lon = +lon; if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && out.length < 500) out.push({ lat, lon, name: String(name || '').slice(0, 80) }); };
+    const add = (lat, lon, name) => { lat = +lat; lon = +lon; if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && out.length < 500) out.push({ lat, lon, name: C.cleanText(name || '').slice(0, 80) }); };
     if (/^[[{]/.test(s)) {
       let j; try { j = JSON.parse(s); } catch { return []; }
       const feats = Array.isArray(j) ? j : j.type === 'FeatureCollection' ? j.features : [j];
@@ -1029,7 +1029,7 @@
     const out = [];
     if (!v || typeof v !== 'object') return {};
     for (const [n, keys] of (Array.isArray(v) ? v : Object.entries(v)).slice(0, 30)) {
-      const name = typeof n === 'string' ? n.trim().slice(0, 40) : '';
+      const name = typeof n === 'string' ? C.cleanText(n).trim().slice(0, 40) : '';
       const ks = Array.isArray(keys) ? [...new Set(keys.filter(k => typeof k === 'string' && VOTE_KEY.test(k)))].slice(0, 20) : [];
       if (name && ks.length) out.push([name, ks]);
     }

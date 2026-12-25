@@ -105,3 +105,16 @@ test('R6-300: Cafés zählen bis 400 m, Sehenswertes bis 1500 m; Anzahlen bleibe
   assert.equal(s.counts.sights, 0);
   assert.equal(run([at(1600, 'sights')]).sums.sights, 0);
 });
+
+test('R6-301: Bidi- und Steuerzeichen fallen beim Einlesen weg, ZWJ/ZWNJ bleiben', () => {
+  require('../web/scoring.js');
+  const SM = globalThis.StayMatch, C = require('../shared/core.js'), bad = '\u202Eder\u2066\u0007 Ort\u200F';
+  assert.equal(C.rowsToTags(['name'], [[bad]])[0].name, 'der Ort');
+  assert.equal(C.cleanText('می\u200Cشود 👨\u200D👩'), 'می\u200Cشود 👨\u200D👩');
+  assert.equal(C.geoFromNominatim({ lat: '1', lon: '2', display_name: bad + ', Land' }).name, 'der Ort');
+  assert.equal(SM.cleanPerson({ name: bad }).name, 'der Ort');
+  assert.equal(SM.parsePlaces(JSON.stringify({ type: 'Point', coordinates: [2, 1] })).length, 1);
+  assert.equal(SM.parsePlaces(JSON.stringify([{ type: 'Point', coordinates: [2, 1], properties: { name: bad } }]))[0].name, 'der Ort');
+  assert.equal(SM.placeChoices([{ lat: '1', lon: '2', boundingbox: [], display_name: bad + ', X' }])[0].display_name, 'der Ort, X');
+  assert.ok(Object.hasOwn(SM.cleanVotes({ [bad]: ['A@48.2000'] }), 'der Ort'));
+});
