@@ -244,3 +244,33 @@ test('R5-102: buildTaste rechnet je Währung', () => {
   const t = R.buildTaste([{ vote: 1, pricePerNight: 100, currency: '€' }, { vote: 1, pricePerNight: 900, currency: 'kr' }]);
   assert.equal(t.avgPricePerNightByCurrency['€'], 100); assert.equal(t.avgPricePerNightByCurrency.kr, 900);
 });
+
+test('R5-103: gleiches Datum in anderer Stadt ist nicht die Reise', () => {
+  const trip = { city: 'Barcelona', checkin: '2026-05-01', areas: [{ name: 'Gràcia', lat: 41.4, lon: 2.16 }] };
+  const fits = (o) => R.tripFits(trip, { checkin: '2026-05-01', listings: [], pathname: '/s/homes', ...o });
+  // mit Koordinaten entscheidet die Lage, nicht die Schreibweise in der Adresse
+  assert.equal(fits({ listings: [{ lat: 48.86, lon: 2.35 }] }), false);
+  assert.equal(fits({ listings: [{ lat: 41.401, lon: 2.161 }], checkin: '2026-07-01' }), true);
+  assert.equal(fits({ listings: [{ lat: 41.36, lon: 2.11 }] }), true); // gleiche Stadt, außerhalb der Viertel, gleiches Datum
+  assert.equal(fits({ listings: [{ lat: 41.36, lon: 2.11 }], checkin: '2026-07-01' }), false);
+  // ohne Koordinaten: Datum und Stadt
+  assert.equal(fits({ pathname: '/s/Barcelona--Spanien/homes' }), true);
+  assert.equal(fits({ pathname: '/s/Gr%C3%A0cia--Barcelona/homes' }), true);
+  assert.equal(fits({ pathname: '/s/Paris/homes' }), false);
+  assert.equal(fits({ pathname: '/s/Barcelona/homes', checkin: null }), false);
+  assert.equal(fits({ pathname: '/wishlists/1' }), true); // Stadt unbekannt: Datum zählt wie bisher
+  assert.equal(R.tripFits({ city: 'Lissabon', checkin: '2026-05-01' }, { checkin: '2026-05-01', pathname: '/s/Lisbon--Portugal/homes' }), true);
+});
+
+test('R5-104: Noten werden an der Streuung der Seite gemessen', () => {
+  const page = [4.7, 4.8, 4.85, 4.9, 4.95].map((rating, i) => L({ id: 'n' + i, rating, reviewCount: 200 }));
+  const part = (list, id) => R.rankListings(list, { people: 2 }).find(l => l.id === id).rank.parts.rating;
+  const gap = list => part(list, 'n4') - part(list, 'n0');
+  const fixedGap = R.ratingScore(4.95, 200, 4.85) - R.ratingScore(4.7, 200, 4.85);
+  assert.ok(gap(page) > fixedGap * 1.5, `${gap(page)} vs ${fixedGap}`);
+  // fast gleiche Noten bleiben fast gleich
+  const flat = [4.9, 4.9, 4.9, 4.9, 4.91].map((rating, i) => L({ id: 'n' + i, rating, reviewCount: 200 }));
+  assert.ok(gap(flat) < 0.05, String(gap(flat)));
+  // unter 5 Noten: feste Skala
+  assert.equal(part(page.slice(0, 4), 'n0'), R.ratingScore(4.7, 200, 4.6));
+});

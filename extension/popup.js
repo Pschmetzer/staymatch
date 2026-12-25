@@ -37,7 +37,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -72,7 +72,7 @@ async function load() {
   }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
-  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null };
+  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) await restoreUi();
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
@@ -133,6 +133,57 @@ function topRow(l, n) {
     (l.warn || []).length ? h('div', { class: 'muted warn' }, '⚠️ ' + l.warn.slice(0, 2).join(' · ')) : null);
 }
 
+// R5-173: „Gefällt mir“: zwei Einträge vergleichen und eine Lageskizze der Pins (SVG, keine Kacheln, kein Netz)
+let cmpIds = ['', ''];
+function svg(tag, attrs = {}, ...kids) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+}
+const PINS = 20;
+function miniMap(entries) {
+  const pts = entries.filter(i => Number.isFinite(i.lat) && Number.isFinite(i.lon)).slice(0, PINS);
+  if (!pts.length) return [h('div', { class: 'muted' }, t('popup.map.none'))];
+  const k = Math.cos(avg(pts.map(i => i.lat)) * Math.PI / 180);
+  const xs = pts.map(i => i.lon * k), ys = pts.map(i => -i.lat);
+  const W = 300, H = 160, M = 14, x0 = Math.min(...xs), y0 = Math.min(...ys), dx = Math.max(...xs) - x0, dy = Math.max(...ys) - y0;
+  const f = Math.min((W - 2 * M) / (dx || 1), (H - 2 * M) / (dy || 1));
+  const at = i => [dx ? W / 2 + (xs[i] - x0 - dx / 2) * f : W / 2, dy ? H / 2 + (ys[i] - y0 - dy / 2) * f : H / 2];
+  const map = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': t('popup.map.aria', { n: pts.length }) });
+  pts.forEach((i, n) => {
+    const [x, y] = at(n), url = safeUrl(i.url), name = i.title || t('popup.stay');
+    const num = svg('text', { x, y: y + 3.5, 'text-anchor': 'middle' }); num.textContent = String(n + 1);
+    const title = svg('title'); title.textContent = `${n + 1}. ${name}`;
+    map.append(svg('a', { ...(url === '#' ? {} : { href: url, target: '_blank' }), class: cmpIds.includes(i.id) ? 'on' : '', 'aria-label': `${n + 1}. ${name}` }, title, svg('circle', { cx: x, cy: y, r: 9 }), num));
+  });
+  return [map, h('ol', {}, pts.map(i => h('li', {}, i.title || t('popup.stay'))))];
+}
+function compareTable(a, b) {
+  const money = i => i.pricePerNight ? window.StayMatchRank.money(i.pricePerNight, i.currency) : '–';
+  const rows = [['popup.cmp.price', money], ['popup.cmp.rating', i => i.rating ? `${I18n.dec(String(i.rating))}${i.reviewCount ? ` (${i.reviewCount})` : ''}` : '–'],
+    ['popup.cmp.place', i => i.locality || '–'], ['popup.cmp.beds', i => i.beds ?? '–'], ['popup.cmp.bedrooms', i => i.bedrooms ?? '–'],
+    ['popup.cmp.tags', i => (i.tags || []).join(', ') || '–'], ['popup.cmp.note', i => i.note || '–']];
+  return h('table', {}, h('tr', {}, h('td', {}), [a, b].map(i => h('th', { scope: 'col' }, i.title || t('popup.stay')))),
+    rows.map(([key, f]) => h('tr', {}, h('th', { scope: 'row' }, t(key)), h('td', {}, String(f(a))), h('td', {}, String(f(b))))));
+}
+function renderLikedTools(shown) {
+  const box = $('likedTools');
+  box.hidden = tab !== 'liked' || !Object.values(listings).some(i => i.vote === 1);
+  if (box.hidden) return;
+  const liked = Object.values(listings).filter(i => i.vote === 1);
+  cmpIds = cmpIds.map(id => liked.some(i => i.id === id) ? id : '');
+  const [a, b] = cmpIds.map(id => liked.find(i => i.id === id));
+  const open = !!box.querySelector('details')?.open; // Aufklappzustand über den Neuaufbau retten
+  const pick = n => h('select', { id: 'cmp' + n, 'aria-label': t('popup.cmp.pick', { n: n + 1 }), onchange: e => { cmpIds[n] = e.target.value; render(); $('cmp' + n).focus(); } },
+    h('option', { value: '' }, t('popup.cmp.choose')), liked.map(i => h('option', { value: i.id }, i.title || t('popup.stay'))));
+  const picks = [pick(0), pick(1)];
+  box.replaceChildren(h('details', {}, h('summary', {}, t('popup.cmp.summary')),
+    ...picks, a && b && a !== b ? compareTable(a, b) : h('div', { class: 'muted' }, t('popup.cmp.hint')), ...miniMap(shown)));
+  picks.forEach((s, n) => { s.value = cmpIds[n]; });
+  box.firstChild.open = open;
+}
+
 // R7: ein Einstiegstext, Direktweg zuerst
 const startText = () => t('popup.start');
 // Diagnose: hat die zuletzt geöffnete Airbnb-Seite etwas ergeben? Nur Zahlen; älter als 30 Minuten gilt als unbekannt.
@@ -141,6 +192,36 @@ function pageStatusText(st, now = Date.now()) {
   const kind = t(st.kind === 'room' ? 'popup.kind.room' : st.kind === 'wishlist' ? 'popup.kind.wishlist' : 'popup.kind.search');
   return st.ok ? (st.kind === 'room' ? t('popup.status.ok', { kind }) : t('popup.status.okN', { kind, found: st.found })) : t('popup.status.fail', { kind });
 }
+// R5-174: Ampel je Feld für die zuletzt gelesene Seite und Zähler über Tage. Wort plus Zeichen, nicht nur Farbe.
+const FIELDS = ['price', 'stars', 'beds', 'coords'];
+const light = share => (share >= 0.8 ? ['🟢', 'good'] : share >= 0.5 ? ['🟡', 'part'] : ['🔴', 'bad']);
+// Einbruch: der jüngste Tag liest ein Feld mindestens 30 Prozentpunkte seltener als die Tage davor (genug Fälle auf beiden Seiten)
+function healthDrops(days) {
+  const keys = Object.keys(days || {}).sort(), last = days?.[keys.at(-1)], before = keys.slice(0, -1).map(k => days[k]);
+  const n = before.reduce((a, d) => a + d.n, 0);
+  if (!last || last.n < 10 || n < 30) return [];
+  return FIELDS.filter(f => before.reduce((a, d) => a + d[f], 0) / n + 0.3 <= last[f] / last.n);
+}
+function renderCheck(now = Date.now()) {
+  if ($('checkPage').getAttribute('aria-expanded') !== 'true') { $('checkOut').replaceChildren(); return; }
+  const q = extraKeys.pageQuality, days = extraKeys.parserHealth?.days || {}, drops = healthDrops(days);
+  const fresh = q?.n > 0 && now - q.at <= 30 * 60e3;
+  const week = Object.keys(days).sort().slice(-7).reverse();
+  $('checkOut').replaceChildren(
+    fresh ? h('ul', { style: 'list-style:none;padding:0;margin:4px 0' }, FIELDS.map(f => { const have = q.n - q[f], [icon, word] = light(have / q.n);
+      return h('li', {}, h('span', { 'aria-hidden': 'true' }, icon + ' '), t('popup.check.line', { field: t('popup.check.' + f), have, n: q.n, state: t('popup.check.' + word) })); }))
+      : h('div', { class: 'muted' }, t('popup.check.none')),
+    drops.length ? h('div', { class: 'warn', role: 'alert' }, '⚠️ ' + t('popup.check.drop', { fields: drops.map(f => t('popup.check.' + f)).join(', ') })) : null,
+    week.length ? h('details', {}, h('summary', {}, t('popup.check.history')), h('ul', {}, week.map(d => h('li', {}, t('popup.check.day', { d: I18n.date(Date.parse(d)), n: days[d].n,
+      gaps: FIELDS.map(f => `${t('popup.check.' + f)} ${days[d][f]}`).join(', ') }))))) : null);
+}
+$('checkPage').onclick = async () => {
+  const open = $('checkPage').getAttribute('aria-expanded') !== 'true';
+  $('checkPage').setAttribute('aria-expanded', String(open));
+  if (open) { const r = await chrome.storage.local.get(['pageQuality', 'parserHealth']); extraKeys.pageQuality = r.pageQuality || null; extraKeys.parserHealth = r.parserHealth || null; }
+  renderCheck();
+};
+
 function render() {
   $('pageStatus').textContent = pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
@@ -148,7 +229,7 @@ function render() {
   $('trip').replaceChildren(trip
     ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget || '?', areas: trip.areas?.length || 0 })
     : startText());
-  let rows;
+  let rows, likedShown = [];
   if (tab === 'top') {
     rows = lastSearch?.top?.length
       ? [h('div', { class: 'item muted', style: 'display:block' }, t('popup.lastSearch', { d: I18n.dateTime(lastSearch.at) }),
@@ -159,6 +240,7 @@ function render() {
     const SORTS = { seen: (a, b) => (b.lastSeen || 0) - (a.lastSeen || 0), price: (a, b) => (a.pricePerNight ?? Infinity) - (b.pricePerNight ?? Infinity), rating: (a, b) => (b.rating || 0) - (a.rating || 0), booked: (a, b) => (b.booked?.at || 0) - (a.booked?.at || 0) };
     const shown = items.filter(i => (tab === 'all' || (tab === 'liked' ? i.vote === 1 : i.vote === -1)) && (!onlyBooked || i.booked) && (!tagFilter || (i.tags || []).includes(tagFilter)) &&
       (!q || [i.title, i.locality, i.note, ...(i.tags || [])].some(s => (s || '').toLowerCase().includes(q)))).sort(SORTS[sortBy] || SORTS.seen);
+    likedShown = shown;
     rows = shown.length ? shown.slice(0, LIMIT).map(itemRow) : [h('div', { class: 'item muted' }, t('popup.nothing'))];
     if (shown.length > LIMIT) rows.push(h('div', { class: 'item muted' }, t('popup.moreRows', { n: shown.length - LIMIT })));
   }
@@ -168,6 +250,7 @@ function render() {
   $('tagFilter').value = tagFilter; $('tagFilter').parentElement.hidden = !allTags.length;
   $('search').hidden = tab === 'top'; $('sortbar').hidden = tab === 'top';
   $('list').replaceChildren(...rows);
+  renderLikedTools(likedShown);
   renderExtras(items);
   renderFriends();
 }
@@ -248,6 +331,8 @@ $('file').onchange = async e => {
 chrome.storage.local.get('settings').then(r => {
   const st = r.settings || {};
   $('optBadges').checked = st.showBadges !== false;
+  $('optSortCards').checked = !!st.sortCards;
+  $('optHideUnfit').checked = !!st.hideUnfit;
   $('optTheme').value = st.theme || 'auto';
   $('optScale').value = String(st.fontScale || 1);
   $('optScoreOnly').checked = !!st.scoreOnly;
@@ -270,6 +355,8 @@ function setSetting(patch) {
   return (settingsQueue = settingsQueue.then(run, run));
 }
 $('optBadges').onchange = e => setSetting({ showBadges: e.target.checked });
+$('optSortCards').onchange = e => setSetting({ sortCards: e.target.checked });
+$('optHideUnfit').onchange = e => setSetting({ hideUnfit: e.target.checked });
 $('optTheme').onchange = e => setSetting({ theme: e.target.value });
 $('optScale').onchange = e => setSetting({ fontScale: +e.target.value || 1 });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });

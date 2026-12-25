@@ -397,3 +397,36 @@
   $('radius').addEventListener('change', window.syncRadiusSeg);
   window.syncRadiusSeg();
 })();
+
+// R5-168: Zeigt unter dem Status, welche fremden Server gerade angefragt werden. Kacheln meldet app.js über window.netTrack.
+(function () {
+  const status = document.getElementById('status');
+  if (!status) return;
+  const t = window.StayMatchI18n ? window.StayMatchI18n.t : (s, p) => s.replace(/\{(\w+)\}/g, (m, k) => p[k]);
+  const box = document.createElement('p'), open = new Map();
+  box.id = 'netBadge'; box.className = 'hint';
+  status.after(box);
+  const what = h => h.startsWith('nominatim') ? t('Ortssuche') : h.startsWith('tile') ? t('Kartenbild') : h.includes('overpass') ? t('Orte') : '';
+  const draw = () => {
+    const hosts = [...open.keys()].map(h => what(h) ? `${h} (${what(h)})` : h);
+    box.textContent = hosts.length ? t('Gerade kontaktiert: {hosts}', { hosts: hosts.join(', ') }) : t('Gerade wird kein fremder Server kontaktiert.');
+  };
+  // Liefert die Funktion zum Abmelden; der Host bleibt kurz stehen, damit schnelle Abrufe lesbar sind
+  window.netTrack = host => {
+    open.set(host, (open.get(host) || 0) + 1); draw();
+    let done = false;
+    return () => {
+      if (done) return; done = true;
+      setTimeout(() => { const n = open.get(host) - 1; if (n) open.set(host, n); else open.delete(host); draw(); }, 1500);
+    };
+  };
+  const orig = window.fetch;
+  if (orig) window.fetch = (input, init) => {
+    let url; try { url = new URL(input.url || input, location.href); } catch { return orig(input, init); }
+    if (url.origin === location.origin || !/^https?:$/.test(url.protocol)) return orig(input, init);
+    const end = window.netTrack(url.host);
+    // erst fertig, wenn auch der Inhalt da ist (Overpass lädt nach den Kopfzeilen noch lange)
+    return orig(input, init).then(r => { if (r.clone) r.clone().arrayBuffer().then(end, end); else end(); return r; }, e => { end(); throw e; });
+  };
+  draw();
+})();

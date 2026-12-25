@@ -40,8 +40,20 @@ node -e '
   const core = dir + "/core.js";
   fs.writeFileSync(core, fs.readFileSync(core, "utf8").replace(/, \x27http:\/\/localhost:\d+\x27/g, ""));
 ' "$TMP"
-# Versteckte Dateien (.DS_Store, .git*) auf jeder Ebene sowie Tests und Editor-Reste ausschließen.
-(cd "$TMP" && zip -qr -X "$ABS" . \
+# Gleicher Stand, gleiches ZIP (Byte für Byte): feste Zeitstempel (SOURCE_DATE_EPOCH, sonst Zeit des letzten Commits),
+# feste Rechte, sortierte Reihenfolge und TZ=UTC (ZIP speichert Ortszeit).
+EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || true)}"
+node -e '
+  const fs = require("fs"), path = require("path"), t = +process.argv[2] || 315619200; // Rückfall: 02.01.1980
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) walk(p);
+    else { fs.chmodSync(p, 0o644); fs.utimesSync(p, t, t); }
+  });
+  walk(process.argv[1]);
+' "$TMP" "$EPOCH"
+# Nur Dateien, keine Ordner-Einträge. Versteckte Dateien (.DS_Store, .git*) auf jeder Ebene sowie Tests und Editor-Reste ausschließen.
+(cd "$TMP" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | TZ=UTC zip -q -X "$ABS" -@ \
   -x '.*' -x '*/.*' -x '__MACOSX/*' -x '*.test.js' -x '*.map' -x '*~' -x '*.swp')
 # SHA-256 neben das ZIP schreiben (Prüfsumme für Nutzer und Release)
 if command -v sha256sum >/dev/null 2>&1; then SUM=$(sha256sum "$ABS" | cut -d' ' -f1); else SUM=$(shasum -a 256 "$ABS" | cut -d' ' -f1); fi

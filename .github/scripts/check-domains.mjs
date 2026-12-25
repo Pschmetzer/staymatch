@@ -1,4 +1,5 @@
-// Prüft, dass Manifest, bridge.js und APP_URL (extension/core.js, früher popup.js) zusammenpassen und alle Dateien existieren.
+// Prüft, dass Manifest, bridge.js und APP_URL (extension/core.js, früher popup.js) zusammenpassen und alle Dateien existieren,
+// und dass Seiten und Texte nur die Website-Adresse aus APP_URL nennen.
 // Mit --store zusätzlich die Regeln für die Einreichung im Chrome Web Store (localhost ist dann ein Fehler).
 // Aufruf: node .github/scripts/check-domains.mjs [--store] [ordner|paket.zip]   (Standard: extension; .zip braucht "unzip")
 import { readFileSync, existsSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
@@ -53,6 +54,23 @@ for (const f of new Set(files)) if (!existsSync(join(dir, f))) errors.push(`Im M
 if (!/^\d+\.\d+\.\d+$/.test(manifest.version || '')) errors.push(`Manifest-Version "${manifest.version}" ist nicht x.y.z`);
 
 if (store) checkStore();
+if (appHost && !args.some((a) => !a.startsWith('--'))) checkSiteUrls();
+
+// R5-144: Die Adresse der Website steht fest in vielen Seiten und Texten. Zentrale Konstante ist APP_URL (shared/core.js):
+// Jede andere StayMatch-Adresse ist ein Fehler, außer der alten dort, wo die Bridge sie noch braucht.
+function checkSiteUrls() {
+  const legacyOk = /(^|\/)(core\.js|manifest\.json|check-domains\.mjs)$/;
+  const skip = /^(IDEEN|ENTSCHEIDUNGEN)/; // Backlog und Protokolle nennen alte Adressen zu Recht
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? (['vendor', 'data', 'media', 'node_modules'].includes(e.name) ? [] : walk(`${d}/${e.name}`)) : [`${d}/${e.name}`]);
+  const all = [...['web', 'extension', 'shared', 'scripts', '.github', 'docs'].filter((d) => existsSync(d)).flatMap(walk),
+    ...readdirSync('.').filter((f) => f.endsWith('.md') && !skip.test(f))];
+  for (const f of all.filter((n) => /\.(html|js|mjs|json|sh|md|xml|txt|yml|webmanifest)$/.test(n))) {
+    for (const [, host] of readFileSync(f, 'utf8').matchAll(/https?:\/\/([a-z0-9.-]*staymatch[a-z0-9-]*\.[a-z][a-z0-9.-]*[a-z])/gi)) {
+      if (host !== appHost && !(host === LEGACY_HOST && legacyOk.test(f))) errors.push(`${f}: Adresse ${host} statt ${appHost} (APP_URL)`);
+    }
+  }
+}
 
 // Regeln aus STORE.md: kein localhost, Name ≤75 und Kurzbeschreibung ≤132 Zeichen (in jeder Sprache), Icons 16/48/128
 function checkStore() {
