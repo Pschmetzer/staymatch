@@ -358,6 +358,15 @@
     const level = Math.min(1, Math.round(points * 100) / 100);
     return { state: level >= 0.7 ? true : null, words, level };
   }
+  // R6-13: Hotels sind eine eigene Art, weder „Luxus“ noch „einfach“. „nahe Hotel Arts“ ist kein Hotel.
+  const NEAR_HOTEL = /(?:\b(?:near|next to|close to|behind|opposite|nahe|neben|bei|beim|gegenüber(?: vom)?|unweit)\b|près d[eu]|cerca del?|vicino (?:a|all['’]))\s*(?:(?:the|the|dem|der|vom|l['’])\s*)?(?:[\p{L}]+[- ])?(?:hotel|hôtel)/giu;
+  function hotelInfo(l) {
+    const txt = `${l.kind || ''} | ${l.title || ''}`.replace(NEAR_HOTEL, ' ');
+    const type = /apart[- ]?h[oô]tel/i.test(txt) ? 'apart' : /boutique[- ]?h[oô]tel/i.test(txt) ? 'boutique' : /\bh[oô]tel(?:s\b|\b|zimmer)/i.test(txt) ? 'hotel' : null;
+    if (!type) return null;
+    const m = txt.match(/(?<![\d.,])([3-5])[- ]?(?:sterne|stars?\b)/i);
+    return { type, stars: m ? +m[1] : null };
+  }
   const ROOM_ONLY = /^\s*(?:chambre|habitaci[oó]n|camera|stanza|pok[oó]j|quarto|slaapkamer)\b|\b(?:chambre|camera|stanza|quarto)\s+(?:dans|chez|in|presso|em|no|na)\b|\bpok[oó]j\s+(?:w|u)\b|chambres? d'hôtes?|\bzimmer in\b|hotelzimmer|\broom in\b|hotel room|chambre d'hôtel|habitación en|stanza in/i;
   const WHOLE_PLACE = /inteir[oa]s?\b|entière?s?\b|cał[aey]\b|całą|\bgîte\b|dépendance|cabaña|mieszkanie|domek|\bwoning\b|\bhuis\b|casa vacanze|wohnung|apartment|appartement|apartamento|appartamento|entire|entero|logement entier|intero|hele |ganze|alojamento inteiro|cały|haus\b|\bpiso\b|vivienda|\bflat\b|\bcabin\b|h[üu]tte|\bhome\b|\bhouse\b|loft|studio|villa|ferienwohnung|condo|bungalow|cottage|chalet|townhouse|casa|maison/i;
   const PRIVATE_ROOM = /pok[oó]j prywatny|prywatny pok[oó]j|quarto privado|privat(?:e)? (?:værelse|rum|rom|soverom)|privatrum|yksityinen huone|soukrom[a-zà-ž]* pokoj|privatzimmer|private room|chambre privée|habitación privada|camera privata|\bkamer\b/i;
@@ -633,7 +642,7 @@
     // R7: Gleichstand: mit Wunsch „Luxus“ die luxuriösere, sonst die günstigere zuerst (unbekannter Preis zuletzt)
     const wantsLux = (ctx.wishes || []).includes('luxury');
     const pn = l => { const v = perNight(l, ctx.nights); return v == null ? Infinity : v; };
-    return norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2) } }))
+    return norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2), hotel: hotelInfo(l) } }))
       .sort((a, b) => b.rank.score - a.rank.score || (wantsLux ? b.rank.luxury.level - a.rank.luxury.level : pn(a) - pn(b)));
   }
 
@@ -737,7 +746,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
+    rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -51,3 +51,19 @@ test('R6-12: ohne Befund steht eine graue Zeile, nur wenn nach Luxus gefragt ist
   const off = await panel({}, MIXED);
   assert.deepEqual(lines(off.box), []);
 });
+
+test('R6-13: Hotel, Boutique-Hotel und Aparthotel als eigene Art mit Sternen', () => {
+  const h = (title, kind = 'Zimmer') => R.hotelInfo({ kind, title });
+  assert.deepEqual(h('4-Sterne Hotel Mitte'), { type: 'hotel', stars: 4 });
+  assert.deepEqual(h('Boutique-Hotel am See'), { type: 'boutique', stars: null });
+  assert.deepEqual(h('Aparthotel Sol'), { type: 'apart', stars: null });
+  assert.equal(h('Hotelzimmer mit Balkon').type, 'hotel');
+  assert.equal(h('Schön', 'Hotel in Rom').type, 'hotel');
+  for (const t of ['Studio nahe Hotel Arts', 'Flat near the hotel', 'Wohnung beim Hotel', 'Wohnung']) assert.equal(h(t), null, t);
+  assert.equal(R.luxuryInfo({ kind: 'Wohnung', title: 'Aparthotel Sol' }).state, null, 'Hotel allein ist kein Luxus');
+});
+
+test('R6-13: die Karte nennt Art und Sterne', { skip }, async () => {
+  const { box } = await panel({}, searchBody([{ ...DEFAULT[0], title: '4-Sterne Hotel Mitte' }, DEFAULT[1]]));
+  assert.deepEqual([...box().querySelectorAll('.hotel-class')].map(e => e.textContent), ['🏨 Hotel · 4 Sterne laut Titel']);
+});
