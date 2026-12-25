@@ -304,7 +304,8 @@
     .item.hotel .ph .lux { position: absolute; left: 8px; bottom: 8px; background: linear-gradient(135deg,#d4af37,#f3dc8a); color: #4a3a00; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 11px; }
     .item.hotel .name { display: block; font-size: 14px; }
     .item.hotel .meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 2px; }
-    .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; }
+    .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; text-align: right; }
+    .item.hotel .stars .word { display: block; font-weight: 400; font-size: .92em; color: var(--muted); }
     .item.hotel .price { margin-top: 2px; }
     .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
     .item.hotel .ph button.shot:focus-visible { outline: 3px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 6px #e0475b; }

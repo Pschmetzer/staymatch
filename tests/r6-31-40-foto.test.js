@@ -24,3 +24,10 @@ test('R6-31: „Fotos im Panel“ aus lädt keine Bilder, Vergleich inklusive; S
   assert.ok(off.root().querySelector('table'));
   assert.equal(off.root().querySelectorAll('img').length, 0);
 });
+
+test('R6-33: Note in Worten (4,8 / 4,6 / 4,3), darunter ohne Wort', { skip }, async () => {
+  for (const [rating, word] of [['4.8', 'Hervorragend'], ['4.6', 'Sehr gut'], ['4.3', 'Gut'], ['4.29', null]]) {
+    const { root } = await panel({}, [{ id: '111', price: 600, rating, count: 90, beds: 5 }]);
+    assert.equal(root().querySelector('.stars .word')?.textContent ?? null, word, rating);
+  }
+});

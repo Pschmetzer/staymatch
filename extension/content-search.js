@@ -282,6 +282,9 @@
   const thumb = l => settings.blind ? null : h('span', { class: 'thumb', 'aria-hidden': 'true' },
     h('span', { class: 'fallback' }, typeEmoji(l.kind)), l.image && settings.panelPhotos !== false ? image(l.image, 240, { alt: '', loading: 'lazy', decoding: 'async' }) : null);
 
+  // R6-33: Note in Worten; auf Airbnb liegt fast alles über 4,5, darum enge Schwellen. Unter 4,3 kein Wort.
+  const ratingWord = r => r >= 4.8 ? t('search.rating.great') : r >= 4.6 ? t('search.rating.veryGood') : r >= 4.3 ? t('search.rating.good') : '';
+
   function renderSearch() {
     const { ctx, trip, count, pages, quality: q } = lastView;
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
@@ -435,7 +438,8 @@
         h('div', { class: 'meta' },
           h('a', { class: 'name', href: `${location.origin}/rooms/${l.id}${location.search}`, target: '_blank', rel: 'noopener' }, l.title || l.kind),
           h('button', { 'aria-label': t('search.showOnPage.aria', { title: l.title || l.kind }), title: t('search.showOnPage.title'), onclick: () => showOnPage(l.id) }, '📍'),
-          l.rating != null ? h('span', { class: 'stars' }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`) : null),
+          l.rating != null ? h('span', { class: 'stars' }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`,
+            ratingWord(l.rating) ? h('span', { class: 'word' }, ratingWord(l.rating)) : null) : null),
         h('div', { class: 'muted' }, [l.kind, l.locality].filter(Boolean).join(' · '), l.wishlisted === true ? t('search.wishlisted') : ''),
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         l.totalPrice != null ? h('div', { class: 'price' }, h('b', {}, M(l.totalPrice, l)), ' ' + (l.isTotal ? t('search.unit.total') : t('search.unit.night')), l.rank.ppn?.person ? ` · ${t('search.perPerson', { p: M(l.rank.ppn.person, l) })}` : '', l.discounted ? t('search.discount') : '') : null,
