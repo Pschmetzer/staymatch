@@ -5,10 +5,11 @@
 <meta name="theme-color" content="#fbfaf8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/legal.css?v=f4fed9e0">
+<link rel="stylesheet" href="/legal.css?v=2d33b4f7">
 <script src="/theme-legal.js"></script>
 <style>
-main{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+body{display:flex;flex-direction:column;min-height:100vh}
+main{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;text-align:center}
 h1{font-size:clamp(56px,14vw,88px);margin:0;line-height:1}
 .lead{margin:10px 0 26px}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -18,7 +19,10 @@ h1{font-size:clamp(56px,14vw,88px);margin:0;line-height:1}
 #guess{margin:0 0 22px;color:var(--text)}
 footer{text-align:center}
 #cities h2{font-size:16px;margin:34px 0 10px}#cities ul{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;list-style:none;margin:0;padding:0}#cities li{margin:0}#cities a{display:inline-block;padding:4px 0}
-</style></head><body><main>
+</style></head><body>
+<a class="skip" href="#inhalt" id="skip">Zum Inhalt springen</a>
+<header class="site"><nav aria-label="Hauptnavigation" id="mainnav"><a class="logo" href="/" id="logo"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="/app" id="nav-finder">Viertel-Finder</a></li><li><a href="/staedte" id="nav-cities">Städte</a></li></ul></nav></header>
+<main id="inhalt">
 <h1>404</h1>
 <p class="lead" id="lead">Dieses Viertel gibt es hier nicht.</p>
 <p id="guess" hidden></p>
@@ -27,7 +31,7 @@ footer{text-align:center}
 <h2 id="cities-head">Viertel nach Stadt</h2>
 <ul><li><a href="/staedte" id="allcities">Alle Städte</a></li></ul>
 </nav>
-<footer><a href="/impressum" id="imprint">Impressum</a> · <a href="/datenschutz" id="privacy">Datenschutz</a></footer>
 </main>
+<footer><a href="/impressum" id="imprint">Impressum</a> · <a href="/datenschutz" id="privacy">Datenschutz</a></footer>
 <script src="/page404.js"></script>
 </body></html>
