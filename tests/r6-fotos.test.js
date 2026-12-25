@@ -159,7 +159,7 @@ test('R6-29: „nur 8 Fotos“ nur bei Wunsch Luxus, ohne Abzug', { skip }, asyn
 
   // Unterkunftsseite liest die Zahl, speichert sie und meldet sie
   const room = D.makePage({ url: 'https://www.airbnb.de/rooms/555', chrome: chromeMock({ quick: { wishes: ['luxury'] } }),
-    body: '<main><h1>Loft</h1><button>Alle 8 Fotos anzeigen</button></main>' });
+    head: '<title>Loft</title>', body: '<main><h1>Loft</h1><button>Alle 8 Fotos anzeigen</button></main><div data-testid="book-it-default">90 € pro Nacht</div>' });
   const box = await until(() => shadow(room.doc, 'sm-room')?.querySelector('.box'));
   assert.match(box.textContent, /nur 8 Fotos/);
   assert.equal(room.chrome.data['l:555'].photoCount, 8);

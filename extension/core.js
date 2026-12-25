@@ -1,47 +1,9 @@
 // GENERIERT aus shared/core.js – nicht bearbeiten! Änderungen in shared/core.js, dann: node scripts/sync-core.mjs | StayMatch – gemeinsamer Kern für Web-App, Plugin und Skripte.
 // NUR HIER bearbeiten, danach `node scripts/sync-core.mjs` (kopiert nach web/ und extension/).
+// Das Plugin bekommt nur, was es braucht: Blöcke zwischen @web-only-start und @web-only-end fehlen in extension/core.js.
 // Klassisches Skript (MV3-Content-Scripts können keine ES-Module): setzt globalThis.StayMatchCore,
 // in Node zusätzlich module.exports.
 (function (root) {
-  // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare
-  const CATEGORIES = {
-    party: { label: 'Party', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'nightclub'], ['amenity', 'biergarten']] },
-    chill: { label: 'Chillen', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
-    sights: { label: 'Sightseeing', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
-    food: { label: 'Essen', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
-    transit: { label: 'ÖPNV', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['railway', 'halt'], ['railway', 'funicular'], ['public_transport', 'station']] },
-    shop: { label: 'Einkaufen', tags: [['shop', 'mall'], ['shop', 'department_store'], ['amenity', 'marketplace']] },
-    sport: { label: 'Sport', tags: [['leisure', 'fitness_centre'], ['leisure', 'sports_centre']] },
-    kids: { label: 'Kinder', tags: [['leisure', 'playground'], ['tourism', 'zoo'], ['tourism', 'theme_park']] },
-    // Bühnen und Kinos getrennt von Sehenswürdigkeiten (Museen, Denkmäler)
-    arts: { label: 'Kultur', tags: [['amenity', 'theatre'], ['amenity', 'cinema'], ['amenity', 'arts_centre'], ['amenity', 'music_venue']] },
-    // Orte zum Fotografieren: Aussichtspunkte (zählen auch bei Sightseeing) und Kunstwerke im Freien (Murals, Skulpturen)
-    photo: { label: 'Fotospots', tags: [['tourism', 'viewpoint'], ['tourism', 'artwork']] },
-    // Orte, die für eine gehobene Gegend sprechen (R6-181); Theater zählen auch bei Kultur
-    lux: { label: 'Luxusorte', tags: [['shop', 'jewelry'], ['shop', 'fashion'], ['shop', 'boutique'], ['leisure', 'golf_course'], ['amenity', 'casino'], ['amenity', 'theatre']] },
-  };
-
-  // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
-  const PRESETS = {
-    party: { label: '🎉 Party', w: { party: 1, chill: 0.1, sights: 0.1, food: 0.4, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    chill: { label: '🌿 Chill', w: { party: -1, chill: 1, sights: 0.2, food: 0.5, transit: 0.2, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    sights: { label: '🏛️ Sightseeing', w: { party: 0.1, chill: 0.2, sights: 1, food: 0.4, transit: 0.7, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    foodie: { label: '🍝 Foodie', w: { party: 0.2, chill: 0.2, sights: 0.2, food: 1, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    family: { label: '👨‍👩‍👧 Familie', w: { party: -0.8, chill: 1, sights: 0.6, food: 0.6, transit: 0.5, shop: 0.2, sport: 0.1, kids: 1, arts: 0, photo: 0, lux: 0 } },
-    nature: { label: '🌲 Natur', w: { party: -0.3, chill: 1, sights: 0.4, food: 0.3, transit: 0.2, shop: 0, sport: 0.2, kids: 0.2, arts: 0, photo: 0, lux: 0 } },
-    shopping: { label: '🛍️ Shopping', w: { party: 0, chill: 0.2, sights: 0.2, food: 0.4, transit: 0.4, shop: 1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    sport: { label: '🏃 Sport', w: { party: -0.2, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0, lux: 0 } },
-    photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1, lux: 0 } },
-    romantic: { label: '🕯️ Romantik', w: { party: -0.5, chill: 0.9, sights: 0.7, food: 0.8, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0.4, photo: 0.6, lux: 0 } },
-    nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0 } },
-    earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0 } },
-    backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 } },
-    luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8 } },
-  };
-
-  // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
-  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry']];
 
   // Radien in Metern
   const RADIUS = {
@@ -50,17 +12,6 @@
     disturb: 200, // Umkreis für „stört mich“ (negative Gewichte): Lärm zählt nur in Hörweite, nicht im ganzen Viertel. 150 m ließ in Madrid das lauteste Viertel (Sol) für Chill gewinnen: der Viertelpunkt liegt selten genau an der Barstraße
     match: 1500, // gleiches Viertel / Unterkunft gehört noch zum Viertel
   };
-  // Grober Preisindex je Vorab-Stadt (0 = günstig … 1 = teuer, 0,5 = mittel; Schlüssel wie die Dateinamen in web/data/). Eine Schätzung aus
-  // allgemeinem Wissen über Unterkunftspreise, keine Messung: er verschiebt nur die €-Stufen eines Viertels (Prag und Paris haben nicht dieselbe
-  // Verteilung), nie die Reihenfolge der Viertel. Unbekannte Städte rechnen mit 0,5. Liegt hier und nicht in index.json, weil dort
-  // jeder Eintrag ein Dateiname sein muss (Service Worker, Städtevergleich, Build, Datenprüfung lesen ihn so).
-  const PRICE_INDEX = { zurich: 0.95, paris: 0.85, amsterdam: 0.85, palma: 0.75, barcelona: 0.7, rom: 0.7, wien: 0.65, salzburg: 0.65, berlin: 0.6, madrid: 0.6, bologna: 0.6, antwerpen: 0.6, brussel: 0.6, lissabon: 0.55, malaga: 0.55, budapest: 0.35, prag: 0.35, warschau: 0.3 };
-  const MIN_HALF = 0.04; // Mindestgröße der Suchfläche (Grad, ca. 4,4 km vom Zentrum)
-  const BBOX_HALF = 0.075; // Große Städte auf ca. 16 × 16 km um das Zentrum begrenzen (Overpass-Last)
-  // Viertel weiter als das vom Zentrum der Stadt sind meist eigene Nachbargemeinden (Diemen, Meudon, Budaörs), kein Ziel für die Reise
-  const MAX_AREA_DIST = 8000;
-  // Fast Food zählt nur zu einem Drittel wie ein Restaurant (deterministisch: jedes dritte Lokal), die Abfrage bleibt gleich
-  const FAST_FOOD_WEIGHT = 1 / 3;
   const VISIT_WINDOW_MS = 30 * 60 * 1000; // Reload innerhalb von 30 Min. ≠ neuer Besuch
 
   const APP_URL = 'https://staymatch.pro/app';
@@ -69,17 +20,6 @@
     'airbnb.pl', 'airbnb.be', 'airbnb.dk', 'airbnb.se', 'airbnb.no', 'airbnb.fi', 'airbnb.ie', 'airbnb.gr', 'airbnb.cz', 'airbnb.com.au', 'airbnb.ca',
     'airbnb.co.nz', 'airbnb.mx', 'airbnb.com.br',
     'airbnb.com.ro', 'airbnb.hu', 'airbnb.co.kr', 'airbnb.jp', 'airbnb.com.tr', 'airbnb.com.ar', 'airbnb.cl', 'airbnb.com.sg', 'airbnb.co.in', 'airbnb.is', 'airbnb.ae'];
-  const STAYMATCH_ORIGINS = ['https://staymatch.pro', 'https://staymatch-tau.vercel.app', 'http://localhost:8765'];
-
-  const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-  // OSM-Schlüssel der Abfrage in fester Reihenfolge, mit Elementtyp. Die Werte kommen aus CATEGORIES.
-  const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'nwr'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr']];
-  const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
-  // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata'];
-  // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['wheelchair', 'dog'];
-
   function distM(a, b) {
     const R = 6371000, toR = Math.PI / 180;
     const dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
@@ -97,139 +37,8 @@
     for (let prev; prev !== t;) { prev = t; t = t.replace(ARTICLE, ''); } // "la vila de gracia" → "vila de gracia" → "gracia"
     return t;
   }
-  // Stadtname für den Index der vorab geladenen Städte: klein, ohne Akzente, Satzzeichen bleiben
-  const normCity = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-
-  function overpassFilter(type, key, values) {
-    return values.length === 1 ? `${type}["${key}"="${values[0]}"]` : `${type}["${key}"~"^(${values.join('|')})$"]`;
-  }
-
-  // Overpass-Abfrage (CSV, ca. 6x kleiner als JSON) aus CATEGORIES erzeugt
-  function overpassQuery(bbox) {
-    const b = bbox.map(x => x.toFixed(4)).join(',');
-    const lines = [overpassFilter('nwr', 'place', PLACE_TYPES)];
-    for (const [key, type] of OSM_KEYS) {
-      const values = [];
-      for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
-      for (const [k, v] of EXTRA_TAGS) if (k === key && !values.includes(v)) values.push(v);
-      lines.push(overpassFilter(type, key, values));
-    }
-    return `[out:csv(::lat,::lon,${FIELDS.slice(2).join(',')};true;"\t")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
-  }
-
-  // Nominatim-Suche. lang: optional als accept-language-Parameter (Browser schickt stattdessen den Header).
-  // limit: Anzahl Treffer (App und Vorabladen: 5, dann StayMatch.placeChoices)
-  function nominatimUrl(q, lang, limit = 1) {
-    return `https://nominatim.openstreetmap.org/search?format=json&limit=${limit}${lang ? `&accept-language=${lang}` : ''}&q=${encodeURIComponent(q)}`;
-  }
-
-  // Overpass setzt CSV-Werte mit Komma oder Anführungszeichen in "…" und verdoppelt innere ": "Café ""X""" → Café "X"
-  const unquoteCsv = x => (x.length > 1 && x[0] === '"' && x[x.length - 1] === '"' ? x.slice(1, -1).replace(/""/g, '"') : x);
-
-  // Overpass-CSV (Kopfzeile + Zeilen mit Tabulator, damit „Bar | Lounge“ ganz bleibt) → Zeilen als Arrays in FIELDS-Reihenfolge.
-  // Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) werden verworfen und gezählt.
-  function parseOverpassCsv(text) {
-    const rows = []; let dropped = 0;
-    for (const line of String(text).split('\n').slice(1)) {
-      if (!line) continue;
-      const v = line.split('\t');
-      if (v.length !== FIELDS.length) { dropped++; continue; }
-      rows.push(v.map(unquoteCsv));
-    }
-    return { rows, dropped };
-  }
-
-  // Zeilen (Arrays, Spalten laut fields) → Tag-Objekte; leere Zellen fallen weg
-  function rowsToTags(fields, rows) {
-    return rows.map(v => {
-      const t = {};
-      fields.forEach((f, i) => { const x = v[i]; if (x !== '' && x != null) t[f] = x; });
-      return t;
-    });
-  }
-
-  // Nur echte Viertel (PLACE_TYPES) mit Namen gelten als Viertel. Plätze, Inseln, Fluren (place=square, islet, locality …)
-  // kommen über ihre anderen Tags als Orte in die Wertung (z. B. Platz mit tourism=attraction = Sehenswürdigkeit).
-  const isArea = t => !!(t && t.name && PLACE_TYPES.includes(t.place));
-
-  // Viertel außerhalb von MAX_AREA_DIST ums Zentrum weglassen (center: {lat, lon}; ohne Zentrum bleibt alles)
-  function filterAreas(areas, center, maxDist = MAX_AREA_DIST) {
-    if (!center || !Number.isFinite(+center.lat) || !Number.isFinite(+center.lon)) return areas;
-    return areas.filter(a => distM(a, center) <= maxDist);
-  }
-
-  // Freizeitparks tragen ihre Themenbereiche oft als place=neighbourhood („Nickelodeon Land“, „Naturaleza“). Overpass liefert vom
-  // Park nur den Mittelpunkt, keine Fläche: erst ab PARK_MIN verschiedenen „Vierteln“ im Umkreis von PARK_NEAR gelten sie als
-  // Parkbereiche. Zoos bleiben außen vor, um sie herum liegen oft mehrere echte Viertel (Amsterdam, Antwerpen, Málaga).
-  const PARK_NEAR = 300, PARK_MIN = 3;
-  function parkSections(tags) {
-    const places = tags.filter(isArea), out = new Set();
-    for (const p of tags) {
-      if (p.tourism !== 'theme_park') continue;
-      const at = { lat: +p.lat, lon: +p.lon }, near = places.filter(a => distM(at, { lat: +a.lat, lon: +a.lon }) <= PARK_NEAR);
-      if (new Set(near.map(a => norm(a.name))).size >= PARK_MIN) near.forEach(a => out.add(a));
-    }
-    return out;
-  }
-
-  // Gleicher Schlüssel oder der kürzere (≥ 5 Zeichen) steht als ganze Wörter im längeren: „Eixample“ in „Dreta de l'Eixample“
-  const sameAreaKey = (a, b) => {
-    if (a === b) return true;
-    const [s, l] = a.length <= b.length ? [a, b] : [b, a];
-    return s.length >= 5 && (' ' + l + ' ').includes(' ' + s + ' ');
-  };
-
-  // Tag-Objekte → Viertel (gleicher Name nach norm() im Umkreis von RADIUS.match nur einmal: „Raval“ = „el Raval“) und Orte je Kategorie.
-  // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
-  function splitRows(tags, categoriesOf, center) {
-    const areas = [], raw = [], extras = [];
-    const inPark = parkSections(tags);
-    let fast = 0;
-    for (const t of tags) {
-      const lat = +t.lat, lon = +t.lon;
-      if (!lat) continue;
-      if (isArea(t) && !inPark.has(t)) {
-        const key = norm(t.name) || t.name;
-        const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
-        if (!dup) areas.push({ name: t.name, lat, lon, key });
-        else if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
-        // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
-      }
-      if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
-      for (const cat of categoriesOf(t)) raw.push({ lat, lon, cat, name: t.name, tags: t });
-      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name });
-    }
-    return { areas: filterAreas(areas, center).map(({ name, lat, lon }) => ({ name, lat, lon })), raw, extras };
-  }
-
-  // Umkreis automatisch (Stadtseiten): derselbe Standard wie in der App (800 m). Früher 1200 m ab 60 ÖPNV-Orten, das traf wegen der
-  // großen Suchfläche auf alle Städte zu und wich von der App ab.
-  const autoRadius = () => RADIUS.area;
-
-  // Erster Nominatim-Treffer → Zentrum, begrenzte Bbox [s, w, n, e], Kurzname
-  function geoFromNominatim(hit) {
-    const lat = +(hit && hit.lat), lon = +(hit && hit.lon);
-    if (!hit || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-    const bb = Array.isArray(hit.boundingbox) ? hit.boundingbox.map(Number) : [];
-    // Ohne (brauchbare) Bounding-Box: Fläche um das Zentrum
-    let [s, n, w, e] = bb.length === 4 && bb.every(Number.isFinite) ? bb : [lat, lat, lon, lon];
-    const h = BBOX_HALF, hl = h / Math.cos(lat * Math.PI / 180);
-    s = Math.max(s, lat - h); n = Math.min(n, lat + h);
-    w = Math.max(w, lon - hl); e = Math.min(e, lon + hl);
-    // Winzige Treffer (ein Viertel statt einer Stadt) auf mindestens ca. 9 × 9 km aufweiten, sonst finden wir keine Nachbarviertel
-    const m = MIN_HALF, ml = m / Math.cos(lat * Math.PI / 180);
-    const widened = n - s < 2 * m - 1e-9 || e - w < 2 * ml - 1e-9;
-    s = Math.min(s, lat - m); n = Math.max(n, lat + m); w = Math.min(w, lon - ml); e = Math.max(e, lon + ml);
-    const parts = String(hit.display_name || hit.name || '').split(',').map(x => x.trim());
-    const name = parts[0];
-    return { lat, lon, bbox: [s, w, n, e], name, widened, wide: widened ? (parts[1] || name) : '' };
-  }
-
   const api = {
-    CATEGORIES, PRESETS, EXTRA_TAGS, RADIUS, PRICE_INDEX, BBOX_HALF, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, STAYMATCH_ORIGINS,
-    OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS,
-    distM, norm, normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
-    parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
+    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
   };
   root.StayMatchCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
