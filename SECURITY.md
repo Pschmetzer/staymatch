@@ -19,4 +19,4 @@ Das Plugin nutzt fest nur die Berechtigung `storage` (optional, erst auf Klick: 
 
 ## Unterstützte Versionen
 
-Nur der aktuelle Stand auf `main` und das neueste Plugin-Release.
+Nur der aktuelle Stand auf `main`.

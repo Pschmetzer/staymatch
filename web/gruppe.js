@@ -22,7 +22,7 @@
     try {
       const s = b64.dec(tok);
       if (!s || typeof s !== 'object' || Array.isArray(s) || typeof s.n !== 'string') return null;
-      const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
+      const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.slice(0, s.c.length).map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
       return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, custom: c, veto: Array.isArray(s.v) ? s.v : undefined, soft: s.s });
     } catch { return null; }
   }

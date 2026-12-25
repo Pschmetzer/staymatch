@@ -150,7 +150,7 @@ test('„Barcelona, Spanien“ nutzt die Vorab-Datei; ein Index-Fehler wird nich
   let fail = true;
   const w = bootApp({ fetch: async u => { if (u.endsWith('index.json') && fail) { fail = false; return { ok: false, status: 503, json: async () => ({}) }; } } });
   await search(w, 'Barcelona, Spanien'); // erster Versuch: Index kaputt → live (im Test: kein Netz)
-  assert.match(w.document.getElementById('status').textContent, /Fehler/);
+  assert.match(w.document.getElementById('errMsg').textContent, /Fehler/); // R6-279: Fehler in role=alert
   await search(w, 'Barcelona, Spanien');
   assert.ok(w.document.getElementById('results').children.length > 0, w.document.getElementById('status').textContent);
   assert.ok(w.requests.includes('/data/barcelona.json'));
@@ -217,7 +217,7 @@ test('Regler: „Eigene Werte“ erscheint sofort, Widerspruch Nie + wichtig wir
   assert.equal(cust.hidden, false);
   $('people').querySelector('[data-veto="party"]').click(); // lieber nicht
   $('people').querySelector('[data-veto="party"]').click(); // nie
-  assert.match($('people').querySelector('[data-warn]').textContent, /Party ist wichtig und zugleich „Nie“/);
+  assert.match($('people').querySelector('[data-warn]').textContent, /Barszene ist wichtig und zugleich „Nie“/);
 });
 
 test('Ergebnisse: Wert und Balken für Screenreader als Text, Vergleich ohne aria-live, Pflichtlinks im Fuß', dom, async () => {

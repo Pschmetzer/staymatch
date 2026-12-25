@@ -36,8 +36,8 @@ test('rowsToTags: leere Zellen und null fallen weg, Zahlen bleiben', () => {
 
 test('parseOverpassCsv: Kopfzeile weg, „|“ im Namen verwirft die Zeile und wird gezählt', () => {
   const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const ok = ['41.9', '12.5', '', 'Bar A', 'bar', '', '', '', '', '', '', '', '', '', ''].join('|');
-  const bad = ['41.9', '12.5', '', 'Bar | B', 'bar', '', '', '', '', '', '', '', '', '', ''].join('|');
+  const ok = ['41.9', '12.5', '', 'Bar A', 'bar', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
+  const bad = ['41.9', '12.5', '', 'Bar | B', 'bar', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
   const r = C.parseOverpassCsv([head, ok, bad, ''].join('\n'));
   assert.equal(r.rows.length, 1);
   assert.equal(r.rows[0][3], 'Bar A');
@@ -56,7 +56,7 @@ test('nominatimUrl: limit einstellbar, Standard 1', () => {
 
 test('parseOverpassCsv: CSV-Anführungszeichen von Overpass werden entfernt', () => {
   const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const q = ['41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe', '', '', '', '', '', '', '', '', '', ''].join('|');
+  const q = ['41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
   assert.equal(C.parseOverpassCsv(head + '\n' + q).rows[0][3], 'Café "De Amstel"');
   assert.equal(C.unquoteCsv('"Amstelveen, Busstation"'), 'Amstelveen, Busstation');
   assert.equal(C.unquoteCsv('Bar'), 'Bar');
@@ -96,9 +96,28 @@ test('buildCity + serialize: Pflichtfelder, eine Zeile pro Datensatz, wiederholb
   assert.deepEqual(data.bbox, [41.81832, 12.38, 41.97, 12.58]);
   assert.deepEqual(data.center, [41.89331, 12.48293]);
   const text = D.serialize(data);
-  assert.deepEqual(JSON.parse(text), data);
-  assert.equal(text.split('\n').length, data.rows.length + 3, 'Kopf, je Zeile eine Textzeile, Ende');
+  assert.deepEqual(D.expand(JSON.parse(text)), data);
+  assert.equal(text.split('\n').length, data.fields.length + 3, 'Kopf, je Spalte eine Textzeile, Ende');
   assert.equal(D.serialize(D.buildCity(data, data.fields, data.rows).data), text, 'zweimal aufbereiten ändert nichts');
+});
+
+// R6-305: spaltenweise Ablage mit Wörterbuch; Leser bekommen dieselben Tags wie aus dem Zeilenformat
+test('Format 2: Spalten, Codes und Koordinaten-Differenzen ergeben dieselben Zeilen und Tags', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const F = ['lat', 'lon', 'name', 'amenity', 'wikidata'];
+  const rows = [[41.9, 12.5, 'A', 'bar', 1], [-33.86785, -0.00001, '', 'restaurant', ''], [41.91234, 12.5, 'C', 'bar', ''], [0, 0, '', '', '']];
+  const file = JSON.parse(D.serialize({ v: D.VERSION, fields: F, rows }));
+  assert.deepEqual(file.dict, { amenity: ['bar', 'restaurant'] });
+  assert.deepEqual(file.cols.amenity, [1, 2, 1, 0]);
+  assert.deepEqual(C.fileRows(file), rows);
+  assert.deepEqual(C.fileTags(file), C.rowsToTags(F, rows));
+  assert.deepEqual(C.fileTags({ fields: F, rows }), C.rowsToTags(F, rows), 'Zeilenformat bleibt lesbar');
+  assert.throws(() => C.fileTags({ ...file, cols: { ...file.cols, name: [0] } }), /Spalte unvollständig/);
+});
+
+test('Format 2: unbekannter Code ist ein Fehler, kein leeres Feld', () => {
+  const d = { fields: ['shop'], dict: { shop: ['bakery'] }, cols: { shop: [2] } };
+  assert.throws(() => require('../web/core.js').fileTags(d), /Unbekannter Code/);
 });
 
 test('centreFor: beidseitig beschnittene Achse → Mitte der bbox, sonst Nominatim', async () => {
@@ -111,7 +130,7 @@ test('centreFor: beidseitig beschnittene Achse → Mitte der bbox, sonst Nominat
 test('Stadtseiten: kein Platz/keine Insel in den Top-5-Listen', async () => {
   const { rankCity } = await import('../scripts/build-city-pages.mjs');
   for (const f of fs.readdirSync(dataDir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
-    const d = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8'));
+    const d = (await import('../scripts/city-data.mjs')).expand(JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8')));
     const iP = d.fields.indexOf('place'), iN = d.fields.indexOf('name');
     const areaNames = new Set(d.rows.filter(r => C.PLACE_TYPES.includes(r[iP])).map(r => r[iN]));
     for (const list of Object.values(rankCity(d).top)) for (const { a } of list)

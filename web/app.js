@@ -1,8 +1,8 @@
 const SM = window.StayMatch, C = window.StayMatchCore;
 const { t } = window.StayMatchI18n; // Texte: deutscher Text als Schlüssel, englisch aus i18n-en-app.js
 // Namen aus core.js (Typen, Kategorien) am Verwendungsort übersetzen; Bekanntes wird nachgeschlagen, alles andere bleibt unverändert
-const CAT_T = { party: t('Party'), chill: t('Chillen'), sights: t('Sightseeing'), food: t('Essen'), transit: t('ÖPNV'), shop: t('Einkaufen'), sport: t('Sport'), kids: t('Kinder'), arts: t('Kultur'), photo: t('Fotospots'), lux: t('Luxusorte') };
-const PRE_T = { party: t('🎉 Party'), chill: t('🌿 Chill'), sights: t('🏛️ Sightseeing'), foodie: t('🍝 Foodie'), family: t('👨‍👩‍👧 Familie'), nature: t('🌲 Natur'), shopping: t('🛍️ Shopping'), sport: t('🏃 Sport'), culture: t('🎭 Kultur'), photos: t('📸 Fotospots'), romantic: t('🕯️ Romantik'), nightowl: t('🦉 Nachteule'), earlybird: t('🌅 Frühaufsteher'), backpacker: t('🎒 Backpacker'), luxury: t('✨ Luxus/Komfort') };
+const CAT_T = { daily: t('Alltag'), clubs: t('Clubszene'), party: t('Barszene'), chill: t('Chillen'), sights: t('Sightseeing'), food: t('Essen'), transit: t('ÖPNV'), shop: t('Einkaufen'), sport: t('Sport'), kids: t('Kinder'), arts: t('Kultur'), photo: t('Fotospots'), lux: t('Luxusorte') };
+const PRE_T = { daily: t('🛒 Alltag'), party: t('🎉 Party'), chill: t('🌿 Chill'), sights: t('🏛️ Sightseeing'), foodie: t('🍝 Foodie'), family: t('👨‍👩‍👧 Familie'), nature: t('🌲 Natur'), shopping: t('🛍️ Shopping'), sport: t('🏃 Sport'), culture: t('🎭 Kultur'), photos: t('📸 Fotospots'), romantic: t('🕯️ Romantik'), nightowl: t('🦉 Nachteule'), earlybird: t('🌅 Frühaufsteher'), backpacker: t('🎒 Backpacker'), luxury: t('✨ Luxus/Komfort') };
 const LBL = {};
 for (const [k, v] of Object.entries(SM.CATEGORIES)) if (CAT_T[k]) LBL[v.label] = CAT_T[k];
 for (const [k, v] of Object.entries(SM.PRESETS)) if (PRE_T[k]) LBL[v.label] = PRE_T[k];
@@ -65,14 +65,17 @@ const openTune = new WeakSet(); // welche Personen haben das Regler-Feld offen
 const openExpert = new WeakSet(), openLimits = new WeakSet(); // R6-296: darin „Experte“ und „Ausschließen“
 const openWhy = new WeakSet(); // welche Personen haben das Gewichte-Fenster offen
 // Kurzbeschreibung je Typ unter dem Auswahlfeld (passend zu SM.PRESETS in core.js)
-const TYPE_D = { party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), photos: t('Aussichtspunkte und Kunstwerke im Freien (Murals, Skulpturen).'), romantic: t('Ruhige Ecken, Restaurants, Schönes zum Ansehen.'), nightowl: t('Spät unterwegs: Bars, Essen, kurze Wege zur Bahn.'), earlybird: t('Morgens ruhig: Parks, Cafés, Sport, wenig Nachtleben.'), backpacker: t('Günstig unterwegs: Bahn, Imbisse und Lokale, etwas Nachtleben.'), luxury: t('Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
+const TYPE_D = { daily: t('Supermarkt, Bäcker und Apotheke ums Eck, für Selbstkocher.'), party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), photos: t('Aussichtspunkte und Kunstwerke im Freien (Murals, Skulpturen).'), romantic: t('Ruhige Ecken, Restaurants, Schönes zum Ansehen.'), nightowl: t('Spät unterwegs: Bars, Essen, kurze Wege zur Bahn.'), earlybird: t('Morgens ruhig: Parks, Cafés, Sport, wenig Nachtleben.'), backpacker: t('Günstig unterwegs: Bahn, Imbisse und Lokale, etwas Nachtleben.'), luxury: t('Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
 let shown = 8;
 
 // ---- Rückgängig für Gruppenänderungen (Entfernen, Beispiel, Text, Vorlage) ----
-let undoSnap = null, undoTimer = null, undoSticky = false;
+// Stapel der letzten Schritte (neuester am Ende); Strg+Z bzw. ⌘Z nimmt sie nacheinander zurück
+const UNDO_MAX = 5, undoStack = [];
+let undoTimer = null, undoSticky = false;
 // full: auch Wünsche, Fairness und Formular sichern (Teilen-Link); bleibt dann bis zur nächsten eigenen Änderung
 function offerUndo(msg, full) {
-  undoSnap = { people: clone(people), ...(full && { wishes: [...wishes], fairness, form: formState() }) };
+  undoStack.push({ msg, people: clone(people), ...(full && { wishes: [...wishes], fairness, form: formState() }) });
+  if (undoStack.length > UNDO_MAX) undoStack.shift();
   undoSticky = !!full; $('undoMsg').textContent = msg; $('undo').hidden = false;
   armUndo();
 }
@@ -86,9 +89,12 @@ const armUndo = () => { clearTimeout(undoTimer); if (!undoSticky) undoTimer = se
 // Toast bleibt, solange Maus oder Fokus darauf liegen (WCAG 2.2.1)
 $('undo').addEventListener('mouseenter', () => clearTimeout(undoTimer)); $('undo').addEventListener('focusin', () => clearTimeout(undoTimer));
 $('undo').addEventListener('mouseleave', armUndo); $('undo').addEventListener('focusout', armUndo);
-$('undoBtn').onclick = () => {
-  if (!undoSnap) return;
-  const u = undoSnap; undoSnap = null; undoSticky = false; $('undo').hidden = true;
+function undo() {
+  const u = undoStack.pop();
+  if (!u) return false;
+  // Gibt es noch einen Schritt davor, bleibt der Hinweis mit dessen Text stehen
+  const prev = undoStack[undoStack.length - 1];
+  undoSticky = false; $('undo').hidden = !prev; if (prev) { $('undoMsg').textContent = prev.msg; armUndo(); }
   people = u.people.map(SM.cleanPerson).filter(Boolean);
   if (u.form) {
     wishes = u.wishes; store.set('sm_wishes', wishes); renderWishes();
@@ -96,7 +102,15 @@ $('undoBtn').onclick = () => {
     applyForm(u.form); syncMin(false); saveForm(); updateBudget();
   }
   save(); renderPeople();
-};
+  return true;
+}
+$('undoBtn').onclick = undo;
+// In Textfeldern bleibt Strg+Z beim Browser (Tippen zurücknehmen)
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+  if (e.target.matches?.('textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=button])')) return;
+  if (undo()) e.preventDefault();
+});
 
 // Standard-Zeitraum: in 4 Wochen, 4 Nächte
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -111,9 +125,13 @@ const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value 
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
 function formState() {
   return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: +$('budget').value || 0, bm: $('budgetMode').value,
-    r: $('radius').value, mc: $('maxcenter').value, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: $('mapWrap').hidden };
+    r: $('radius').value, mc: $('maxcenter').value, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
 }
 const saveForm = () => store.set('sm_form', formState());
+// R6-277: am Handy (≤ 900 px) ist die Karte zu, bis jemand „Karte“ wählt (sm_mapm). Am Desktop gilt wie bisher „Karte ausblenden“.
+const narrowMq = matchMedia('(max-width:900px)');
+let deskMapHidden = false;
+const syncMapPref = () => setMapHidden(narrowMq.matches ? store.get('sm_mapm', false) !== true : deskMapHidden);
 let bmPrev = $('budgetMode').value; // Einheit, aus der „Pro Nacht / Gesamt“ umgerechnet wird; applyForm hält sie synchron
 function applyForm(f, { dates = true } = {}) {
   if (!f || typeof f !== 'object') return;
@@ -121,7 +139,8 @@ function applyForm(f, { dates = true } = {}) {
   if (typeof f.c === 'string' && f.c) $('city').value = f.c.slice(0, 80);
   // Gespeicherte Daten nur, wenn sie nicht in der Vergangenheit liegen
   if (dates && /^\d{4}-\d{2}-\d{2}$/.test(f.i) && /^\d{4}-\d{2}-\d{2}$/.test(f.o) && f.i >= ymd(new Date()) && f.o > f.i) { $('checkin').value = f.i; $('checkout').value = f.o; }
-  pick($('budget'), f.b, v => Number.isFinite(+v)); pick($('budgetMode'), f.bm, v => [...$('budgetMode').options].some(o => o.value === v));
+  if (f.b != null && Number.isFinite(+f.b)) $('budget').value = +f.b > 0 ? f.b : ''; // 0 = nichts eingetragen: Feld bleibt leer
+  pick($('budgetMode'), f.bm, v => [...$('budgetMode').options].some(o => o.value === v));
   bmPrev = $('budgetMode').value;
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
@@ -129,7 +148,7 @@ function applyForm(f, { dates = true } = {}) {
   $('beds').checked = !!f.bd;
   window.syncRadiusSeg?.();
   if (typeof f.fx === 'string' && [...$('flexMonth').options].some(o => o.value === f.fx)) { $('flexMonth').value = f.fx; $('flexOn').checked = true; setFlex(); }
-  if (typeof f.mh === 'boolean') setMapHidden(f.mh); // „Karte ausblenden“ merken
+  if (typeof f.mh === 'boolean') { deskMapHidden = f.mh; syncMapPref(); } // „Karte ausblenden“ merken
 }
 // „Flexible Daten“: Monatsliste ab heute, der Wert ist der englische Monatsname für Airbnb
 const FLEX = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -139,6 +158,8 @@ function setFlex() { $('flexMonth').hidden = !$('flexOn').checked; }
 $('flexOn').addEventListener('change', () => { setFlex(); refreshLinks(); });
 $('flexMonth').addEventListener('change', refreshLinks);
 applyForm(store.get('sm_form', null));
+syncMapPref();
+if (narrowMq.addEventListener) narrowMq.addEventListener('change', () => { syncMapPref(); redrawMap(); });
 
 const LANG = document.documentElement.lang || 'de'; // Sprache der Seite für Ortsnamen (Nominatim) und Airbnb
 const LOC = window.StayMatchI18n.locale(); // Zahlen und Datum: 'de' bzw. 'en-GB'
@@ -190,6 +211,9 @@ function renderPeople() {
   let dl = $('nameSuggest');
   if (!dl) { dl = document.createElement('datalist'); dl.id = 'nameSuggest'; document.body.appendChild(dl); }
   dl.innerHTML = nameSuggestions().map(n => `<option value="${escapeHtml(n)}">`).join('');
+  // Die Liste entsteht neu: merken, welches Bedienelement den Fokus hatte (Person + Position bzw. id)
+  const act = document.activeElement, box = act?.closest('#people .pbox'), FOCUSABLE = 'input, select, button';
+  const at = box && { box: [...$('people').children].indexOf(box), id: act.id, n: [...box.querySelectorAll(FOCUSABLE)].indexOf(act) };
   $('people').innerHTML = '';
   updateFair();
   $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: people.length });
@@ -218,10 +242,32 @@ function renderPeople() {
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
     $('people').appendChild(box);
   });
+  const nb = at && $('people').children[at.box];
+  if (nb) {
+    const el = at.id ? document.getElementById(at.id) : nb.querySelectorAll(FOCUSABLE)[at.n];
+    (el && !el.closest('[hidden]') ? el : nb.querySelector('.tunebtn')).focus({ preventScroll: true }); // z. B. „Auf Typ zurücksetzen“ verschwindet
+  }
   updateBudget();
 }
+// R6-306: Kinder reisen mit, aber für niemanden zählen Spielplätze: Hinweis mit Knopf
+const kidsCandidate = () => guests().k && !people.some(p => SM.weightsOf(p).kids >= 0.5) && people.find(p => !(p.veto || []).includes('kids') && !SM.isQuiet(p)); // „Ruhig“ bliebe sonst nicht ruhig
+function kidsHint() {
+  const p = kidsCandidate(), box = $('kidsHint');
+  box.hidden = !p;
+  if (!p) return;
+  say(box.querySelector('span'), t('Kinder reisen mit, aber für niemanden zählen Spielplätze und andere Kinderorte. Soll jemand sie wichtig finden?'));
+  say($('kidsFamily'), solo() ? t('Ja, Kinderorte berücksichtigen') : t('Ja, für {name}', { name: p.name }));
+}
+$('kidsFamily').onclick = () => {
+  const p = kidsCandidate(); if (!p) return;
+  offerUndo(solo() ? t('Kinderorte zählen jetzt mit.') : t('Kinderorte zählen jetzt für {name}.', { name: p.name }));
+  p.custom = { ...SM.weightsOf(p), kids: 1 }; // nur dieses Gewicht, der Rest bleibt
+  save(); renderPeople();
+  $('people').querySelectorAll('.tunebtn')[people.indexOf(p)]?.focus(); // der Knopf selbst ist jetzt weg
+};
 // Airbnb: höchstens 16 Gäste (Erwachsene + Kinder) pro Unterkunft
 function guestWarn() {
+  kidsHint();
   const g = people.length + guests().k;
   $('peopleWarn').textContent = g > 16 ? t('{n} Gäste: Airbnb erlaubt meist nur 16 pro Unterkunft. Sucht dann zwei Unterkünfte nebeneinander.', { n: g }) : '';
 }
@@ -315,7 +361,9 @@ function tunePanel(p, n) {
 }
 function save(own = true) {
   if (own) endSticky();
+  if (own && $('undo').hidden) undoStack.length = 0; // Hinweis abgelaufen und neu geändert: Strg+Z soll das nicht überschreiben
   store.set('sm_people', people);
+  kidsHint();
   rescore();
   // Änderungen gelten ab jetzt: alten Teilen-Link aus der Adresszeile nehmen, sonst überschreibt ein Neuladen die Eingaben
   if (own && location.hash.startsWith('#t=')) history.replaceState(null, '', location.pathname + location.search);
@@ -336,17 +384,20 @@ function budgetNums() {
 }
 const LUX_ROOM_NIGHT = 150; // darunter ist Hotel-Stil pro Nacht und Zimmer meist knapp (Schätzung)
 // Mit Luxus-Wunsch blendet die Airbnb-Suche Unterkünfte unter dem halben Budget aus
+// Zwei je Schlafzimmer; Kinder zählen mit (Babys nicht, sie sind für Airbnb keine Gäste)
+const bedroomsFor = adults => Math.max(1, Math.ceil((adults + guests().k) / 2));
 const luxMinNight = perNight => wishes.includes('luxury') ? Math.round(perNight / 2) : 0;
 function updateBudget() {
   guestWarn();
   const b = budgetNums(), { k: kids, y: babys } = guests();
-  const warn = !b.n ? '' : b.total === 0 ? t('Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.')
+  const none = $('budget').value === ''; // nichts eingetragen: weder Rechnung noch Warnung
+  const warn = !b.n || none ? '' : b.total === 0 ? t('Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.')
     : b.perPersonNight < 25 ? t('⚠ Unter 25 € pro Person und Nacht wird es in den meisten Städten knapp.')
     : wishes.includes('luxury') && b.perNight / Math.max(1, Math.ceil(people.length / 2)) < LUX_ROOM_NIGHT ? t('⚠ Für Hotel-Stil knapp: unter {n} € pro Nacht und Zimmer.', { n: LUX_ROOM_NIGHT }) : '';
   $('budgetInfo').innerHTML = (b.n
-    ? `${nightsTxt(b.n)} · ${t('{n} € pro Nacht', { n: Math.round(b.perNight) })}${solo() ? '' : ` · ${t('{n} € pro Person', { n: Math.round(b.perPerson) })} · ${t('{n} € pro Person und Nacht', { n: Math.round(b.perPersonNight) })}`}`
+    ? none ? nightsTxt(b.n) : `${nightsTxt(b.n)} · ${t('{n} € pro Nacht', { n: Math.round(b.perNight) })}${solo() ? '' : ` · ${t('{n} € pro Person', { n: Math.round(b.perPerson) })} · ${t('{n} € pro Person und Nacht', { n: Math.round(b.perPersonNight) })}`}`
     : t('Zeitraum wählen')) + (luxMinNight(b.perNight) ? '<div>' + t('Mit Luxus sucht Airbnb erst ab {n} € pro Nacht.', { n: luxMinNight(b.perNight) }) + '</div>' : '') + (warn ? `<div class="warn">${warn}</div>` : '') + '<div>' + t('Das Budget filtert nur die Airbnb-Suche, die Viertel-Wertung ändert es nicht.') + '</div>';
-  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: Math.max(1, Math.ceil(people.length / 2)) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
+  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: bedroomsFor(people.length) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
 }
 // Nur Links und Kopfzeile neu setzen, wenn sich Budget/Zeitraum/Gäste ändern (die Wertung bleibt gleich)
 // Nur Airbnb-Links tauschen: offene Aufschlüsselung und Fokus bleiben erhalten
@@ -376,7 +427,8 @@ let anchorPt = null, anchorCtrl = null;
 const anchorKey = () => lastData ? `${lastData.q}|${(+lastData.geo.lat).toFixed(2)},${(+lastData.geo.lon).toFixed(2)}` : ''; // Stadtname und gewählter Treffer
 const anchorOk = () => !!anchorPt && anchorPt.k === anchorKey() && anchorPt.text === $('anchor').value.trim();
 async function resolveAnchor(quiet, outer) {
-  const txt = $('anchor').value.trim(), info = $('anchorInfo');
+  const txt = $('anchor').value.trim(), info = $('anchorInfo'), err = $('anchorErr');
+  err.textContent = '';
   if (anchorCtrl) anchorCtrl.abort();
   if (!txt || !lastData) { anchorPt = null; info.textContent = txt ? t('Gilt ab der nächsten Suche.') : ''; if (!quiet) rescore(); return; }
   if (anchorOk()) { if (!quiet) rescore(); return; }
@@ -387,11 +439,12 @@ async function resolveAnchor(quiet, outer) {
     const hits = (await geocode(`${txt}, ${lastData.geo.name}`, ctrl.signal)).map(h => C.geoFromNominatim(h)).filter(Boolean);
     const near = hits.find(h => C.distM(h, lastData.geo) < 40000) || null; // nur Treffer in der Nähe der Stadt
     anchorPt = near ? { k: anchorKey(), text: txt, lat: near.lat, lon: near.lon, name: near.name } : null;
-    info.textContent = near ? t('Ankerpunkt: {name}', { name: near.name }) : t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
+    info.textContent = near ? t('Ankerpunkt: {name}', { name: near.name }) : '';
+    if (!near) err.textContent = t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
   } catch (e) {
     if (outer && outer.aborted) return; // Suche abgebrochen: nichts mehr tun
     if (ctrl !== anchorCtrl) return; // eine neuere Abfrage hat übernommen
-    anchorPt = null; info.textContent = t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
+    anchorPt = null; info.textContent = ''; err.textContent = t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
   } finally { clearTimeout(timer); if (outer) outer.removeEventListener('abort', stop); }
   if (!quiet) rescore();
 }
@@ -411,15 +464,28 @@ $('example').onclick = () => {
   people = [{ name: 'Party 1', type: 'party' }, { name: 'Party 2', type: 'party' }, { name: 'Chill 1', type: 'chill' }, { name: 'Chill 2', type: 'chill' }, { name: 'Sights', type: 'sights' }];
   save(); renderPeople();
 };
-$('pasteGo').onclick = () => {
+// add = an die Gruppe anhängen statt sie zu ersetzen; mehr als 30 passen nicht in einen Teilen-Link
+function takePaste(add) {
   const list = SM.parseGroup($('paste').value).map(SM.cleanPerson).filter(Boolean);
   if (!list.length) { $('pasteMsg').textContent = t('Kein Name erkannt. Beispiel: Lena Party, Tom Chill'); return; }
-  $('pasteMsg').textContent = '';
-  offerUndo(t('{n} Personen aus dem Text übernommen.', { n: list.length })); people = list; $('paste').value = ''; save(); renderPeople();
+  const taken = add ? list.slice(0, Math.max(0, 30 - people.length)) : list, left = list.length - taken.length;
+  $('pasteMsg').textContent = left ? t('{n} Personen passen nicht mehr dazu (höchstens 30).', { n: left }) : '';
+  if (!taken.length) return;
+  offerUndo(add ? t('{n} Personen aus dem Text hinzugefügt.', { n: taken.length }) : t('{n} Personen aus dem Text übernommen.', { n: taken.length }));
+  people = add ? [...people, ...taken] : taken; $('paste').value = ''; save(); renderPeople();
+}
+$('pasteGo').onclick = () => takePaste(false);
+$('pasteAdd').onclick = () => takePaste(true);
+// R6-273: Gegenstück zum Einfügen. Ohne Zwischenablage landet der Text markiert im Feld.
+$('pasteCopy').onclick = async () => {
+  const text = SM.groupText(people);
+  try { await navigator.clipboard.writeText(text); $('pasteMsg').textContent = t('✅ Text kopiert. Eigene Regler und „Nie“ stehen nicht darin.'); }
+  catch { $('paste').value = text; $('paste').select(); $('pasteMsg').textContent = t('Kopieren nicht möglich. Kopiere den Text aus dem Feld.'); }
 };
 // ---- Gespeicherte Gruppen ----
 // Gespeicherte Vorlagen nie blind benutzen: kaputte Einträge verwerfen, sonst steht die ganze App
-const groups = () => arr(store.get('sm_groups', []), 8).filter(g => g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson));
+const TPL_MAX = 20; // gespeicherte Auswahlen; die älteste fällt heraus, mit Hinweis
+const groups = () => arr(store.get('sm_groups', []), TPL_MAX).filter(g => g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson));
 // Automatische Sicherung der eigenen Gruppe (vor einem Teilen-Link) liegt getrennt von den selbst verwalteten Gruppen: kein Verdrängen, kein Überschreiben
 const prevGroup = () => { const g = store.get('sm_prevgroup', null); return g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson) ? g : null; };
 function renderTpl() {
@@ -444,8 +510,10 @@ $('tplSave').onclick = () => {
   const name = ($('tplName').value.trim() || people.slice(0, 3).map(p => p.name).join(', ')).slice(0, 40);
   const l = groups(), same = l.findIndex(g => g.name === name);
   if (same >= 0) l.splice(same, 1); // gleicher Name: ersetzen statt doppelt anlegen
-  store.set('sm_groups', [...l, { name, people: clone(people) }].slice(-8)); renderTpl();
-  $('tplName').value = ''; $('tplMsg').textContent = same >= 0 ? t('„{name}“ ersetzt.', { name }) : t('„{name}“ gespeichert.', { name });
+  const next = [...l, { name, people: clone(people) }], gone = next.splice(0, Math.max(0, next.length - TPL_MAX));
+  store.set('sm_groups', next); renderTpl();
+  $('tplName').value = ''; $('tplMsg').textContent = (same >= 0 ? t('„{name}“ ersetzt.', { name }) : t('„{name}“ gespeichert.', { name }))
+    + (gone.length ? ' ' + t('Die älteste Auswahl „{name}“ wurde dafür entfernt (höchstens {n}).', { name: gone[0].name, n: TPL_MAX }) : '');
 };
 $('tplDel').onclick = () => {
   // Ohne confirm(): erster Klick fragt nach, zweiter löscht die zuletzt geladene Auswahl
@@ -462,8 +530,8 @@ $('typeInfo').innerHTML = '<ul>' + SM.typeSummary().map(([l, d]) => `<li><b>${l}
 // Schnellwahl beliebter Ziele
 // Städte stehen einmal in app.html (Kacheln), die Schnellwahl entsteht daraus
 $('cityChips').innerHTML = [...document.querySelectorAll('#destGrid .dcard')].map(b => `<button type="button" data-city="${escapeHtml(b.dataset.city)}">${escapeHtml((b.querySelector('b') || b).textContent.trim() || b.dataset.city)}</button>`).join('');
-$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; saveForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); run(); } };
-$('cityChips').onclick = e => { const b = e.target.closest('button'); if (b) { $('city').value = b.dataset.city || b.textContent; saveForm(); run(); } };
+$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; dropShareHash(); saveForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); run(); } };
+$('cityChips').onclick = e => { const b = e.target.closest('button'); if (b) { $('city').value = b.dataset.city || b.textContent; dropShareHash(); saveForm(); run(); } };
 
 // Fehler, bei denen „Nochmal versuchen“ nichts bringt (sprachunabhängig markiert, nicht am Text erkannt)
 const noRetry = m => SM.failure('empty', m, { noRetry: true });
@@ -508,7 +576,7 @@ async function prefetched(city, signal) {
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     // Datei aus älterem Format: eine fehlende Spalte zählte ihre Kategorie still als null
-    const missing = C.FIELDS.filter(f => !d.fields.includes(f));
+    const missing = C.FIELDS.filter(f => !d.fields.includes(f) && !C.OPTIONAL_FIELDS.includes(f)); // nur Anzeige-Spalten (R5-163) dürfen fehlen
     if (missing.length) throw new Error('Spalten fehlen: ' + missing.join(', '));
     return SM.fromFile(d);
   } catch (e) {
@@ -591,7 +659,9 @@ function setBusy(on, msg, ttl0) {
   }, 400);
 }
 $('cancel').onclick = () => { if (runCtrl) runCtrl.abort(); };
-function showError(msg, retry = true) { $('status').textContent = t('Fehler: {msg}', { msg }); $('retry').hidden = !retry; }
+// R6-279: Fehler und „nicht gefunden“ stehen in der role=alert-Zeile (sofort vorgelesen); die Statuszeile wird dabei leer
+function showAlert(msg) { $('errMsg').textContent = msg; if (msg) { const st = $('status'); st.classList.remove('sr'); st.textContent = ''; } }
+function showError(msg, retry = true) { showAlert(t('Fehler: {msg}', { msg })); $('retry').hidden = !retry; }
 
 // Bildschirm anlassen, solange live geladen wird (R6-290): im Hintergrund hält das Handy den Abruf an.
 // Beim Verlassen des Tabs gibt der Browser die Sperre selbst frei, darum bei der Rückkehr neu anfordern. Ohne Wake Lock passiert nichts.
@@ -612,7 +682,8 @@ async function run(pick, auto) {
   if ($('go').disabled) return; // läuft schon (z. B. Enter während der Suche)
   const city = $('city').value.trim();
   $('retry').hidden = true; $('choices').hidden = true; $('choices').innerHTML = '';
-  if (!city || !people.length) { $('status').textContent = t('Bitte Stadt und mindestens eine Person angeben.'); return; }
+  showAlert('');
+  if (!city || !people.length) { showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); return; }
   saveForm();
   dispatchEvent(new Event('staymatch:run'));
   runCtrl = new AbortController();
@@ -662,7 +733,7 @@ async function run(pick, auto) {
     if (areas.length < 2) throw noRetry(t('Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.'));
     // Speicherschlüssel je Stadt, nicht je Eingabe (R6-208): Datei der Vorab-Stadt, sonst gefundener Ortsname mit Lage („Paris, Texas“ bleibt getrennt)
     const q = indexData && cityFile(indexData, city) ? cityId(city) : `${normCity(geo.name)}@${(+geo.lat).toFixed(1)},${(+geo.lon).toFixed(1)}`;
-    lastData = { areas, pois, extras, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote };
+    lastData = { areas, pois, extras, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote, snapshot: !!pre };
     if (!staleNote) migrateKeys(lastData); // älterer Rückfallstand darf gespeicherte Favoriten und Stimmen nicht umschreiben
     cmp = []; lastView = null; shown = 8; renderMap.key = null;
     // Hat sich die Stadt im Feld während der Suche geändert, bleibt der Hinweis „Ergebnisse gehören zur alten Stadt“
@@ -674,12 +745,15 @@ async function run(pick, auto) {
     if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
     await compute(); // bei großen Städten rechnet ein Worker; erst danach gibt es lastView
     // Auf dem Handy liegt das Ergebnis unter dem Formular: Formular einklappen und dorthin scrollen
+    const anchored = $('results').querySelector('article.linked'); // R6-274: dann bleibt die Seite beim verlinkten Viertel
     if (matchMedia('(max-width:900px)').matches && lastView) {
       $('formBody').classList.add('collapsed'); $('formToggle').classList.add('on'); $('formToggle').setAttribute('aria-expanded', 'false');
-      $('status').scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+      if (anchored) resultsEl.querySelectorAll('article').forEach(x => x.getAnimations && x.getAnimations().forEach(a => a.cancel()));
+      (anchored || $('status')).scrollIntoView({ block: 'start', behavior: anchored || reduceMotion() ? 'auto' : 'smooth' });
     }
     // Fokus auf die Zusammenfassung („8 Viertel …, Platz 1: X“), sonst bleibt er auf dem Suchknopf, der Ergebnisse aber weiter unten stehen (R5-68)
     if (lastView) $('status').focus({ preventScroll: true });
+    if (anchored) { $('results').inert = false; anchored.focus({ preventScroll: true }); } // während der Suche ist die Liste inert
   } catch (e) {
     restoreMap();
     if (e.name === 'AbortError' || signal.aborted) $('status').textContent = t('Suche abgebrochen. Du kannst es jederzeit nochmal starten.');
@@ -722,7 +796,7 @@ const favStore = () => dict(store.get('sm_fav', null));
 function migrateKeys(d) {
   try {
     const own = new Set(d.areas.map(areaKey));
-    const fix = ks => SM.remapKeys(ks, d.areas, areaKey).filter(k => own.has(k)); // Schlüssel, die es nicht mehr gibt, fallen weg
+    const fix = ks => SM.remapKeys(ks, d.areas, areaKey).filter(k => d.snapshot || own.has(k)); // Schlüssel, die es nicht mehr gibt, fallen weg; ein Vorab-Stand kann älter sein und löscht nichts
     for (const name of ['sm_fav', 'sm_votes']) {
       const all = dict(store.get(name, null));
       const srcs = [...new Set([d.q, d.input, d.qOld, ...Object.keys(all).filter(k => cityId(k) === d.input)])].filter(q => all[q]);
@@ -745,7 +819,7 @@ function clearResults(msg, keepHead) {
   layer = poiLayer = null; circles = []; renderMap.key = null;
   if (!keepHead) lastView = null;
   renderExcluded([]);
-  if (msg) $('status').textContent = msg;
+  if (msg) showAlert(msg);
   dispatchEvent(new Event('staymatch:render'));
 }
 // scoreAreas im Web Worker, nur bei großen Städten (Viertel × Orte) und nur, wo es Worker gibt; sonst und bei jedem Fehler wie bisher im Hauptthread.
@@ -785,10 +859,11 @@ function compute() {
   $('status').textContent = t('Bewerte Viertel');
   return scoreInWorker(data, r).then(() => { data.scoredR = r; }, (e) => { console.error(e); SM.scoreAreas(data.areas, data.pois, r); data.scoredR = r; })
     .then(() => { if (token === computeToken && data === lastData) computeRest(r); })
-    .catch((e) => { console.error(e); const st = $('status'); st.classList.remove('sr'); st.textContent = t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.'); });
+    .catch((e) => { console.error(e); showAlert(t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.')); });
 }
 function computeRest(r) {
   const { areas, pois, geo } = lastData;
+  showAlert('');
   SM.annotateCentre(areas, geo);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
@@ -796,6 +871,7 @@ function computeRest(r) {
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const { withData, relevant, empty } = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000);
   const emptyNote = empty.length ? ' ' + t('Für {cats} hat OpenStreetMap hier kaum Daten; das zählt beim Ausblenden nicht mit.', { cats: empty.map(k => lab(SM.CATEGORIES[k].label)).join(', ') }) : '';
+  const noDaily = areas[0]?.norm.noData && ppl.some(p => p.w.daily) ? ' ' + t('Für „Alltag“ (Supermarkt, Bäcker, Apotheke) liegen hier noch keine Daten vor; das fließt nicht in die Wertung ein.') : '';
   const okAreas = withData.filter(a => !a.vetoes.length);
   const vetoed = withData.length - okAreas.length;
   const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) }))))].slice(0, 3).join(', ') }) : '';
@@ -815,12 +891,12 @@ function computeRest(r) {
   const excluded = SM.sortAreas(withData.filter(a => a.vetoes.length), 'fair');
   if (!ranked.length) {
     clearResults('', true); renderHead(); renderExcluded(excluded);
-    say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
-      : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus oder mach daraus „lieber nicht“.')
+    say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.') : '');
+    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus oder mach daraus „lieber nicht“.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     return;
   }
-  say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
+  say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + noDaily + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
   if (document.documentElement.dataset.staymatchExtension) extText();
@@ -835,9 +911,10 @@ function computeRest(r) {
   renderCompare();
   renderMap(ranked, geo, r, pois);
   dispatchEvent(new Event('staymatch:render'));
+  showLinked();
 }
 let rescoreTimer = null;
-const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); const st = $('status'); st.classList.remove('sr'); st.textContent = t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.'); } }, 250); };
+const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); showAlert(t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.')); } }, 250); };
 $('more').onclick = () => { shown += 8; renderMap.keep = true; compute(); }; // Karte springt bei „Mehr“ nicht weg
 $('onlyFav').addEventListener('change', () => { shown = 8; compute(); });
 
@@ -894,7 +971,33 @@ function renderWhatIf(byTotal, all, ppl) { // all: auch die per Veto ausgeschlos
 function airbnbFor(a) {
   const { ppl, geo, r } = lastView, b = budgetNums();
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
-    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? Math.max(1, Math.ceil(ppl.length / 2)) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
+    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
+}
+// R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
+let wantArea = SM.hashAnchor(location.hash), linked = '';
+function showLinked() {
+  if (!wantArea || !lastView || !lastView.ranked.length) return;
+  const same = a => SM.areaSlug(a.name) === wantArea;
+  let i = lastView.ranked.findIndex(same);
+  if (i < 0 && lastView.pool.some(same)) { // weiter unten oder zur selben Gegend zusammengefasst
+    const a = lastView.pool.find(same), list = [...lastView.ranked, a];
+    i = list.length - 1; lastView.ranked = list; a.delta = null; lastView.awards = areaAwards(list, lastView.ppl); renderResults(); renderMap(list, lastData.geo, lastView.r, lastData.pois);
+  }
+  const slug = wantArea; wantArea = '';
+  if (i < 0) { $('status').textContent += ' ' + t('Das verlinkte Viertel „{name}“ ist in dieser Wertung nicht dabei.', { name: slug }); return; }
+  linked = areaKey(lastView.ranked[i]); renderResults();
+  const el = $('area-' + i);
+  // Ohne Animationen springen: verschobene Karten (Platzwechsel) und sanftes Scrollen würden das Ziel verfehlen
+  const jump = () => {
+    const card = resultsEl.querySelector('article.linked'); if (!card) return; // jedes Mal neu suchen: Neuzeichnen ersetzt die Karten
+    resultsEl.querySelectorAll('article').forEach(x => x.getAnimations && x.getAnimations().forEach(a => a.cancel())); card.scrollIntoView({ block: 'start' });
+  };
+  jump(); el.focus({ preventScroll: true });
+  // Kurz nachführen, solange sich darüber noch etwas aufbaut (Karte, Zusatzfelder); jede eigene Eingabe beendet das sofort
+  if (typeof ResizeObserver !== 'function') return;
+  const ro = new ResizeObserver(jump), events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  const stop = () => { ro.disconnect(); events.forEach(e => removeEventListener(e, stop, true)); };
+  events.forEach(e => addEventListener(e, stop, true)); ro.observe(document.body); setTimeout(stop, 4000);
 }
 function renderResults() {
   if (!lastView) return;
@@ -902,7 +1005,11 @@ function renderResults() {
   // Platzwechsel sichtbar machen (FLIP): alte Lage merken, neu zeichnen, Karten von der alten Lage an ihren Platz gleiten lassen
   const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
-  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }); }).join('');
+  const focused = document.activeElement && document.activeElement.matches('#results article') ? document.activeElement.querySelector('input[data-k]').dataset.k : '';
+  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }) + '</li>'; }).join('');
+  $('results').querySelectorAll('article').forEach((el, i) => el.classList.toggle('linked', areaKey(lastView.ranked[i]) === linked));
+  // Neuzeichnen nimmt der fokussierten Karte (Kartenpin, Anker-Link) sonst den Fokus
+  if (focused) { const i = lastView.ranked.findIndex(a => areaKey(a) === focused); if (i >= 0) $('area-' + i).focus({ preventScroll: true }); }
   if (before.size && !reduceMotion()) $('results').querySelectorAll('article').forEach(el => {
     const k = keyOf(el), was = before.get(k); if (was == null || typeof el.animate !== 'function') return;
     const dy = was - el.getBoundingClientRect().top; if (Math.abs(dy) < 4) return;
@@ -941,8 +1048,18 @@ resultsEl.addEventListener('click', e => {
     if ($('onlyFav').checked) compute(); else { fav.setAttribute('aria-pressed', String(set.has(fav.dataset.fav))); fav.textContent = set.has(fav.dataset.fav) ? '♥' : '♡'; $('favCount').textContent = String(set.size); }
     return;
   }
+  const link = e.target.closest('button[data-link]');
+  if (link) { copyAreaLink(link); return; }
   const ll = e.target.closest('button[data-ll]'); // Nachbarviertel auf der Karte zeigen
-  if (ll && map && !$('mapWrap').hidden) { map.setView(ll.dataset.ll.split(',').map(Number), 15); $('map').scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
+  if (ll) { // eine zugeklappte Karte geht dafür auf
+    if ($('mapWrap').hidden) chooseMap(false);
+    loadLeaflet().then(() => {
+      if (!lastView) return;
+      renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
+      map.setView(ll.dataset.ll.split(',').map(Number), 15); $('map').scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }).catch(e => console.debug(e));
+    return;
+  }
   const chip = e.target.closest('button.chip[data-p]');
   if (chip && lastView) {
     const i = +chip.dataset.i, j = +chip.dataset.p, box = $('bd-' + i), open = chip.getAttribute('aria-expanded') === 'true';
@@ -985,7 +1102,8 @@ function renderCompare() {
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
 }
 
-const POI_COLORS = { party: '#e0475b', chill: '#2fbf85', sights: '#7c6cf0', food: '#e6a23c', transit: '#4aa3df', shop: '#d36bd0', sport: '#3fb6b2', kids: '#f2c230', arts: '#c2562d', photo: '#e0709a', lux: '#b8860b' };
+const POI_COLORS = { party: '#e0475b', chill: '#2fbf85', sights: '#7c6cf0', food: '#e6a23c', transit: '#4aa3df', shop: '#d36bd0', sport: '#3fb6b2', kids: '#f2c230', arts: '#c2562d', photo: '#e0709a', lux: '#b8860b', clubs: '#9b2fae', daily: '#8a6d3b' };
+const poiColor = k => POI_COLORS[k] || '#888'; // neue Kategorie ohne Farbe: grau statt unsichtbar (R6-311)
 // Kartenfilter (Person, Orte) einmal aufbauen
 function buildMapBar(ppl) {
   const sel = $('mapWho'), keep = sel.value;
@@ -994,7 +1112,7 @@ function buildMapBar(ppl) {
   if ([...sel.options].some(o => o.value === want)) sel.value = want;
   $('mapWhoWrap').hidden = ppl.length < 2; // allein: Auswahl ist sinnlos
   if (!$('poiToggles').children.length) {
-    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot" style="background:${POI_COLORS[k]}"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
+    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot" style="background:${poiColor(k)}"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
     $('poiToggles').onchange = () => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
   }
   if (mapPending) { buildMapBar.seeded = true; $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = mapPending.m.includes(x.dataset.poi); }); }
@@ -1009,11 +1127,22 @@ $('mapWho').addEventListener('change', () => lastView && renderMap(lastView.rank
 function setMapHidden(hide) { // nur DOM: läuft schon beim Start (applyForm), bevor die Karte existiert
   $('mapWrap').hidden = hide;
   $('mapToggle').textContent = hide ? t('Karte einblenden') : t('Karte ausblenden'); $('mapToggle').setAttribute('aria-expanded', String(!hide));
+  $('mapSection').classList.toggle('closed', hide);
+  $('viewList').setAttribute('aria-pressed', String(hide)); $('viewMap').setAttribute('aria-pressed', String(!hide));
 }
-$('mapToggle').onclick = () => {
-  const hide = !$('mapWrap').hidden; setMapHidden(hide); saveForm();
-  if (!hide && map) setTimeout(() => { map.invalidateSize(); renderMap.key = null; if (lastView) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }, 0);
-};
+// Sichtbar gewordene Karte neu zeichnen (Größe und Ausschnitt stimmen erst jetzt)
+function redrawMap() {
+  if ($('mapWrap').hidden) return;
+  setTimeout(() => { if (map) map.invalidateSize(); renderMap.key = null; if (lastView && !$('mapWrap').hidden) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }, 0);
+}
+function chooseMap(hide) {
+  setMapHidden(hide);
+  if (narrowMq.matches) store.set('sm_mapm', !hide); else { deskMapHidden = hide; saveForm(); }
+  redrawMap();
+}
+$('mapToggle').onclick = () => chooseMap(!$('mapWrap').hidden);
+$('viewList').onclick = () => chooseMap(true);
+$('viewMap').onclick = () => chooseMap(false);
 
 // R5-11: Kacheln (IP an OSM) erst nach Klick; gilt bis zum Neuladen, wird nicht gespeichert.
 let tilesOn = false, tileLayer = null, tilesDone = null; // tilesDone: Anzeige R5-168
@@ -1028,7 +1157,8 @@ $('tileLoad').onclick = () => { tilesOn = true; syncTileAsk(); };
 
 function ensureMap() {
   if (!window.L || map) return !!map;
-  map = L.map('map', { scrollWheelZoom: false }); // Mausrad scrollt die Seite; nach Klick in die Karte zoomt es
+  // Mausrad scrollt die Seite; nach Klick in die Karte zoomt es. Am Handy scrollt auch ein Finger die Seite, zwei Finger bewegen die Karte (R6-314)
+  map = L.map('map', { scrollWheelZoom: false, dragging: !L.Browser.mobile });
   map.on('click', () => map.scrollWheelZoom.enable()); map.on('mouseout', () => map.scrollWheelZoom.disable());
   syncTileAsk();
   dispatchEvent(new CustomEvent('staymatch:map', { detail: map })); // app-more.js: Punkt-Check und Heatmap
@@ -1065,11 +1195,16 @@ function loadLeaflet() {
   if (window.L) return Promise.resolve();
   leafletP = leafletP || new Promise((ok, no) => {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/vendor/leaflet/leaflet.css'; document.head.appendChild(l);
-    const sc = document.createElement('script'); sc.src = '/vendor/leaflet/leaflet.js'; sc.onload = ok; sc.onerror = () => { leafletP = null; no(new Error('Leaflet')); }; document.head.appendChild(sc);
+    // Nur EIN Skript-Element (auch app-boot.js lädt vor): ein zweites ersetzt window.L unter der fertigen Karte
+    const old = document.querySelector('script[src="/vendor/leaflet/leaflet.js"]'), sc = old || document.createElement('script');
+    sc.addEventListener('load', ok); sc.addEventListener('error', () => { sc.remove(); leafletP = null; no(new Error('Leaflet')); });
+    if (!old) { sc.src = '/vendor/leaflet/leaflet.js'; document.head.appendChild(sc); }
   });
   return leafletP;
 }
 function renderMap(ranked, geo, r = 800, pois = []) {
+  // Zugeklappte Karte: nur die Leiste zeigen, Leaflet und Kreise erst beim Öffnen (R6-277)
+  if ($('mapWrap').hidden) { $('mapSection').hidden = false; buildMapBar(lastView ? lastView.ppl : []); return; }
   if (!window.L) { loadLeaflet().then(() => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois)).catch(() => { $('tileMsg').hidden = false; }); return; }
   $('mapSection').hidden = false;
   buildMapBar(lastView ? lastView.ppl : []);
@@ -1087,16 +1222,26 @@ function renderMap(ranked, geo, r = 800, pois = []) {
     if (ranked.length > 3 && bounds.getNorthEast().distanceTo(bounds.getSouthWest()) > 12000) bounds = L.latLngBounds(ranked.slice(0, 3).map(a => [a.lat, a.lon]));
     map.fitBounds(bounds.pad(0.3), { maxZoom: 14 });
   }
-  if (layer) layer.remove();
-  if (poiLayer) poiLayer.remove();
   const who = $('mapWho').value, pi = who === 'g' ? -1 : +who;
   const score = a => pi < 0 ? a.group.total : a.group.scores[pi];
   const css = getComputedStyle(document.documentElement), col = k => css.getPropertyValue('--' + k).trim() || '#888'; // Farben aus dem Theme
   const color = (a, i) => pi < 0 ? (i === 0 ? col('accent') : '#888') : (score(a) >= 70 ? col('good') : score(a) < 40 ? col('warn') : '#888');
   $('mapLegend').textContent = pi < 0 ? t('Nummern = beste Viertel, Platz 1 farbig. Kleine Punkte = weitere bewertete Viertel (grün gut, rot schwach). Gestrichelt: ausgewertete Fläche.')
     : t('Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).', { name: lastView.ppl[pi].name });
+  if (L.Browser.mobile) $('mapLegend').textContent = t('Mit zwei Fingern bewegen.') + ' ' + $('mapLegend').textContent;
   $('mapLegend').textContent += ' ' + t('Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { r, min: SM.walkMin(r) });
   if (pi >= 0) $('mapLegend').insertAdjacentHTML('afterbegin', SM.personBadge(lastView.ppl[pi], pi)); // R6-297: Pins in der Farbe der Person
+  // Weitere bewertete Viertel als kleine Punkte (grün gut, rot schwach)
+  const rest = (lastView ? lastView.okAreas : []).filter(a => !ranked.includes(a)).sort((x, y) => score(y) - score(x)).slice(0, 150);
+  const on = [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi);
+  // R6-307: Schichten nur neu bauen, wenn sich etwas Gezeichnetes ändert, nicht bei jeder Neuberechnung (z. B. Tippen im Namensfeld)
+  const mark4 = a => [a.name, a.lat, a.lon, score(a)];
+  const sig = JSON.stringify([r, pi < 0 ? '' : lastView.ppl[pi].name, pi, on, col('accent'), col('good'), col('warn'), ranked.map(mark4), rest.map(mark4)]);
+  if (layer && sig === renderMap.sig && pois === renderMap.pois) return;
+  renderMap.sig = sig; renderMap.pois = pois;
+  if (layer) layer.remove();
+  if (poiLayer) poiLayer.remove();
+  poiLayer = null;
   const goto = i => { if (document.documentElement.dataset.pointcheck) return; const el = $('area-' + i); if (el) { el.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); } };
   const mark = (i, on) => { const el = $('area-' + i); if (el) el.classList.toggle('hl', on); };
   // Kreis = Wertungsradius (gleich wie in der Wertung und im Airbnb-Ausschnitt)
@@ -1110,15 +1255,13 @@ function renderMap(ranked, geo, r = 800, pois = []) {
       .bindTooltip(`${i + 1}. ${escapeHtml(a.name)} (${pi < 0 ? '' : escapeHtml(lastView.ppl[pi].name) + ': '}${score(a)})`);
     m.on('click', () => goto(i)); return m;
   });
-  // Weitere bewertete Viertel als kleine Punkte (grün gut, rot schwach)
-  const others = (lastView ? lastView.okAreas : []).filter(a => !ranked.includes(a)).sort((x, y) => score(y) - score(x)).slice(0, 150).map(a =>
+  const others = rest.map(a =>
     L.circleMarker([a.lat, a.lon], { radius: 5, weight: 1, color: `hsl(${Math.round(Math.max(0, Math.min(100, score(a))) * 1.2)},65%,45%)`, fillOpacity: 0.7 }).bindTooltip(`${escapeHtml(a.name)} (${score(a)})`));
   // Suchausschnitt der Airbnb-Suche: Platz 1, folgt der Karte unter Maus oder Fokus (aimBox)
   boxAreas = ranked; boxR = r;
   const box = searchBox = L.rectangle(boxBounds(ranked[0]), { color: col('accent'), weight: 1, dashArray: '4 4', fill: false, interactive: false }).bindTooltip(boxTip(0));
   layer = L.layerGroup([...others, ...circles, box, ...pins]).addTo(map);
   // Orte als Punkte (nur in den gezeigten Vierteln, höchstens 1500)
-  const on = [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi);
   const dots = [], cell = r / 111320, idx = new Map(), cnt = {}; // Raster der gezeigten Viertel: nicht jede Entfernung neu rechnen
   for (const a of ranked) { const k = `${Math.floor(a.lat / cell)},${Math.floor(a.lon / cell)}`; (idx.get(k) || idx.set(k, []).get(k)).push(a); }
   const near = p => { const y = Math.floor(p.lat / cell), x = Math.floor(p.lon / cell); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) for (const a of idx.get(`${y + dy},${x + dx}`) || []) if (SM.distM(a, p) <= r) return true; return false; };
@@ -1129,8 +1272,8 @@ function renderMap(ranked, geo, r = 800, pois = []) {
     for (const p of pois) {
       if (!on.includes(p.cat) || dots.length >= 1500) continue;
       if (!near(p)) continue;
-      const m = L.circleMarker([p.lat, p.lon], { renderer: canvas, radius: 4, color: POI_COLORS[p.cat], weight: 1, fillOpacity: 0.8 });
-      if (p.name) m.bindTooltip(escapeHtml(p.name));
+      const m = L.circleMarker([p.lat, p.lon], { renderer: canvas, radius: 4, color: poiColor(p.cat), weight: 1, fillOpacity: 0.8 });
+      if (p.name) m.bindTooltip(escapeHtml(SM.placeName(p)));
       dots.push(m);
     }
     poiLayer = L.layerGroup(dots).addTo(map);
@@ -1184,16 +1327,31 @@ function applyShared(s) {
     return true;
   } catch { return false; }
 }
-$('share').onclick = async () => {
+// Teilen-Link; „ohne Namen“ und „nur Initialen“ gelten auch für den Link auf ein einzelnes Viertel
+function shareUrl() {
   const anon = $('shareAnon') && $('shareAnon').checked;
   const initials = !anon && !!($('shareInit') && $('shareInit').checked); // „nur Initialen“: A. B. statt Klarname; „ohne Namen“ hat Vorrang
   const link = SM.shareLink({ ...shareState(), anon, initials }).then(h => location.origin + location.pathname + '#t=' + h);
-  // Safari erlaubt das Kopieren nur direkt im Klick: die Zwischenablage darf auf den Text warten
-  const copy = async () => {
-    if (window.ClipboardItem && navigator.clipboard.write) try { return await navigator.clipboard.write([new ClipboardItem({ 'text/plain': link.then(u => new Blob([u], { type: 'text/plain' })) })]); } catch {}
-    await navigator.clipboard.writeText(await link);
-  };
-  try { await copy(); $('shareMsg').textContent = initials && !solo() ? t('✅ Link kopiert, mit den Initialen der Mitreisenden.') : !solo() && !anon ? t('✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.') : solo() ? t('✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.') : t('✅ Link kopiert. Schick ihn in den Gruppenchat.'); }
+  return { anon, initials, link };
+}
+// Safari erlaubt das Kopieren nur direkt im Klick: die Zwischenablage darf auf den Text warten
+async function copyWhenReady(text) {
+  if (window.ClipboardItem && navigator.clipboard.write) try { return await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then(u => new Blob([u], { type: 'text/plain' })) })]); } catch {}
+  await navigator.clipboard.writeText(await text);
+}
+async function copyAreaLink(btn) {
+  const name = btn.dataset.link.split('@')[0], link = shareUrl().link.then(u => u + '&a=' + encodeURIComponent(SM.areaSlug(name)));
+  try { await copyWhenReady(link); btn.textContent = t('✅ Kopiert'); $('cmpMsg').textContent = t('Link zu {name} kopiert.', { name }); }
+  catch {
+    const url = await link;
+    let box = btn.parentElement.querySelector('input.linkbox');
+    if (!box) { box = document.createElement('input'); box.className = 'linkbox'; box.readOnly = true; box.setAttribute('aria-label', t('Link zu {name}', { name })); btn.after(box); }
+    box.value = url; box.select(); $('cmpMsg').textContent = t('Kopieren nicht möglich. Kopiere den Link aus dem Feld.');
+  }
+}
+$('share').onclick = async () => {
+  const { anon, initials, link } = shareUrl();
+  try { await copyWhenReady(link); $('shareMsg').textContent = initials && !solo() ? t('✅ Link kopiert, mit den Initialen der Mitreisenden.') : !solo() && !anon ? t('✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.') : solo() ? t('✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.') : t('✅ Link kopiert. Schick ihn in den Gruppenchat.'); }
   catch {
     // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; die Adresszeile enthält bei „ohne Namen“ noch den benannten Link
     let box = $('shareFallback');
@@ -1215,6 +1373,13 @@ $('restart').onclick = () => {
   if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.'))) return;
   clearStored(['sm_fav']); reloadClean('');
 };
+// Beim Hineinspringen alles markieren: die gemerkte Stadt lässt sich sofort überschreiben
+{
+  let first = false; // erster Klick ins Feld: die Markierung nicht durch das Loslassen der Maus aufheben
+  $('city').addEventListener('mousedown', () => { first = document.activeElement !== $('city'); });
+  $('city').addEventListener('mouseup', e => { if (first) e.preventDefault(); first = false; });
+  $('city').addEventListener('focus', () => $('city').select());
+}
 // Stadt im Feld geändert, Ergebnisse gehören aber zur alten Stadt
 $('city').addEventListener('input', () => {
   $('choices').hidden = true; saveForm();
@@ -1239,20 +1404,24 @@ $('city').addEventListener('input', () => {
 }
 function openShared() {
   if (!location.hash.startsWith('#t=')) return;
-  const h = location.hash.slice(3);
+  const token = () => location.hash.slice(3).split('&')[0], h = token(); // „&a=…“ ist der Anker auf ein Viertel
   if (!h.startsWith('z.')) return showShared(SM.shareDecode(h)); // ungepackt (alte Links): sofort
-  SM.shareRead(h).then(s => { if (location.hash.slice(3) === h) showShared(s); }); // inzwischen geändert: nicht mehr anwenden
+  SM.shareRead(h).then(s => { if (token() === h) showShared(s); }); // inzwischen geändert: nicht mehr anwenden
 }
 function showShared(s) {
   sharedPast = false;
   if (applyShared(s)) {
+    showAlert('');
     $('status').textContent = t('Reise aus dem Link geladen. Die Suche startet gleich, du kannst dich danach selbst eintragen.');
     if (sharedPast) $('status').textContent += ' ' + t('Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.');
     if ($('city').value.trim()) setTimeout(() => run(), 0);
-  } else { $('status').textContent = t('Der Link ist beschädigt oder zu alt.'); }
+  } else { showAlert(t('Der Link ist beschädigt oder zu alt.')); }
 }
 openShared();
-window.addEventListener('hashchange', openShared); // neuer Link in die Adresszeile des offenen Tabs eingefügt
+window.addEventListener('hashchange', () => {
+  wantArea = SM.hashAnchor(location.hash);
+  if (location.hash.startsWith('#a=')) showLinked(); else openShared(); // nur der Anker: keine neue Suche
+}); // neuer Link in die Adresszeile des offenen Tabs eingefügt
 
 // Brücke zum Plugin: alle bewerteten Viertel + Gruppe speichern, Plugin übernimmt sie
 // Namen der Mitreisenden nur speichern, wenn ein Plugin sie liest; sonst alten Stand entfernen
@@ -1284,5 +1453,5 @@ renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
 window.SMApp = { run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
-  setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
-  setWishes(w) { wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
+  setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
+  setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };

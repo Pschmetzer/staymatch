@@ -79,8 +79,8 @@ test('app.js auf EN: Gruppe, Typen, Regler, Rückgängig, Vergleich, Kartenleist
   assert.ok([...$('people').querySelector('select').options].some(o => o.textContent === '🤫 Quiet'));
   $('people').querySelectorAll('.tunebtn')[0].click();
   const tune = $('people').textContent;
-  assert.match(tune, /What matters to You\? Right = important, left = annoying\./);
-  assert.match(tune, /Nightlife/);
+  assert.match(tune, /What matters to You\? Tap to switch: don't care, important, very important, annoying\./);
+  assert.match(tune, /Bar scene/);
   assert.doesNotMatch(tune, /\{\w+\}/);
   // Entfernen (aria-Label englisch) + Rückgängig
   assert.match($('people').querySelector('.person button[title="Remove"]').getAttribute('aria-label'), /^Remove /);
@@ -111,10 +111,10 @@ test('app.js auf EN: Fehler und Statusmeldungen, Fehlerseite ohne Wiederholen, T
   const w = bootApp('en', { url: 'http://localhost/en/app' }), $ = id => w.document.getElementById(id);
   $('city').value = '';
   $('f').dispatchEvent(new w.Event('submit', { cancelable: true }));
-  assert.equal($('status').textContent, 'Please enter a city and at least one person.');
+  assert.equal($('errMsg').textContent, 'Please enter a city and at least one person.');
   // unbekannte Stadt: kein Netz → Verbindungsfehler mit „Error:“
   await search(w, 'Nirgendwostadt');
-  assert.match($('status').textContent, /^Error: /);
+  assert.match($('errMsg').textContent, /^Error: /); // R6-279: Fehler in role=alert
   assert.doesNotMatch($('status').textContent, GERMAN);
   // Teilen-Link
   let copied = null;
@@ -125,7 +125,7 @@ test('app.js auf EN: Fehler und Statusmeldungen, Fehlerseite ohne Wiederholen, T
   assert.match(w.location.pathname, /^\/en\/app$/);
   // kaputter Link
   w.location.hash = '#t=kaputt'; await tick(20);
-  assert.equal($('status').textContent, 'The link is damaged or too old.');
+  assert.equal($('errMsg').textContent, 'The link is damaged or too old.');
   assert.equal(w.location.pathname, '/en/app');
 });
 

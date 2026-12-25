@@ -35,14 +35,7 @@ test('R6-296: Chips schalten egal → wichtig → sehr wichtig → stört, Regle
   assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_people'))[0].veto, ['party']);
 });
 
-// Vorab-Dateien ohne die neuen Spalten: auf dem Hauptzweig verwirft app.js sie noch (behoben in PR #183/#196), darum hier ergänzen
-const withCols = async (u, opt, local) => {
-  if (!/data\/(?!index)\w+\.json$/.test(u)) return undefined;
-  const d = await (await local(u)).json(), add = ['wheelchair', 'dog'].filter(f => !d.fields.includes(f));
-  const out = { ...d, fields: [...d.fields, ...add], rows: d.rows.map(r => [...r, ...add.map(() => '')]) };
-  return { ok: true, status: 200, json: async () => out };
-};
-const boot = (people, more = {}) => bootApp({ storage: { sm_people: people, ...more }, fetch: withCols });
+const boot = (people, more = {}) => bootApp({ storage: { sm_people: people, ...more } });
 const two = [{ name: 'Lena', type: 'party' }, { name: 'Tom Berg', type: 'chill' }];
 
 test('R6-297: feste Personenfarbe mit Initialen in Chips, Aufschlüsselung, Vergleich und Formular', dom, async () => {
@@ -90,7 +83,7 @@ test('R6-299: per „Nie“ ausgeschlossene Viertel lassen sich mit Grund zeigen
   $('showExcl').checked = true; $('showExcl').dispatchEvent(new w.Event('change'));
   assert.equal($('results').querySelector('article'), card, 'Karten werden nicht neu gebaut');
   assert.equal($('excluded').hidden, false);
-  assert.match($('excluded').querySelector('li').textContent, /Lena: nie Party/);
+  assert.match($('excluded').querySelector('li').textContent, /Lena: nie Barszene/);
   assert.ok($('excluded').querySelectorAll('li').length <= 8);
 });
 
@@ -112,6 +105,8 @@ test('R6-301: Bidi- und Steuerzeichen fallen beim Einlesen weg, ZWJ/ZWNJ bleiben
   require('../web/scoring.js');
   const SM = globalThis.StayMatch, C = require('../shared/core.js'), bad = '\u202Eder\u2066\u0007 Ort\u200F';
   assert.equal(C.rowsToTags(['name'], [[bad]])[0].name, 'der Ort');
+  const file = { fields: ['lat', 'lon', 'name'], dict: {}, cols: { lat: [1], lon: [2], name: [bad] } };
+  assert.equal(C.fileTags(file)[0].name, 'der Ort', 'auch die spaltenweisen Städtedateien');
   assert.equal(C.cleanText('می\u200Cشود 👨\u200D👩'), 'می\u200Cشود 👨\u200D👩');
   assert.equal(C.geoFromNominatim({ lat: '1', lon: '2', display_name: bad + ', Land' }).name, 'der Ort');
   assert.equal(SM.cleanPerson({ name: bad }).name, 'der Ort');
@@ -119,6 +114,7 @@ test('R6-301: Bidi- und Steuerzeichen fallen beim Einlesen weg, ZWJ/ZWNJ bleiben
   assert.equal(SM.parsePlaces(JSON.stringify([{ type: 'Point', coordinates: [2, 1], properties: { name: bad } }]))[0].name, 'der Ort');
   assert.equal(SM.placeChoices([{ lat: '1', lon: '2', boundingbox: [], display_name: bad + ', X' }])[0].display_name, 'der Ort, X');
   assert.ok(Object.hasOwn(SM.cleanVotes({ [bad]: ['A@48.2000'] }), 'der Ort'));
+  assert.match(C.placeChoices([{ lat: '1', lon: '2', boundingbox: [], display_name: bad }])[0].display_name, /^der Ort$/);
 });
 
 test('R6-302: Formularspalte klebt nur am Desktop und scrollt selbst', () => {
@@ -135,7 +131,7 @@ test('R6-304: Airbnb-Suchausschnitt springt zur Karte unter Maus oder Fokus', do
   const any = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : any(), apply: () => any(), construct: () => any() });
   const rect = bounds => { const o = { bounds, tip: '', bindTooltip(x) { o.tip = x; return o; }, setBounds(b) { o.bounds = b; return o; }, setTooltipContent(x) { o.tip = x; return o; }, addTo: () => o, remove() {} }; boxes.push(o); return o; };
   const L = new Proxy({ rectangle: rect }, { get: (o, k) => o[k] || any() });
-  const w = bootApp({ storage: { sm_people: two }, fetch: withCols, beforeScripts: win => { win.L = L; } });
+  const w = bootApp({ storage: { sm_people: two }, beforeScripts: win => { win.L = L; } });
   await search(w, 'Wien');
   const box = () => boxes.filter(b => b.tip).at(-1), card = w.document.getElementById('area-2');
   const first = String(box().bounds);
