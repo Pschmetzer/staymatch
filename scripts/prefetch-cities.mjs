@@ -52,12 +52,12 @@ async function writeAtomic(u, text) { const tmp = new URL(u.href + '.tmp'); awai
 // Wie die App: bis zu 5 Treffer, StayMatch.placeChoices wählt; Vorabladen nimmt den ersten und warnt bei mehreren
 async function geocode(city) {
   for (let i = 0; i < 3; i++) {
-    const r = await fetch(C.nominatimUrl(city, 'de', 5), { headers: { 'User-Agent': UA } });
+    const r = await fetch(C.nominatimUrl(city, 'de', 5) + '&addressdetails=1', { headers: { 'User-Agent': UA } });
     if (r.ok) {
       const choices = SM.placeChoices(await r.json());
       if (!choices.length) throw new Error('nicht gefunden: ' + city);
       if (choices.length > 1) console.warn(`  Hinweis: ${choices.length} Orte für „${city}“, nehme ${choices[0].display_name}`);
-      return C.geoFromNominatim(choices[0]);
+      return { ...C.geoFromNominatim(choices[0]), country: (choices[0].address?.country_code || '').toUpperCase() };
     }
     console.warn(`  Nominatim antwortet ${r.status}, neuer Versuch in 10 s`);
     await sleep(10000);
@@ -127,7 +127,8 @@ async function main(args) {
   }
   const index = await readJson(new URL('index.json', OUT), {});
   await mkdir(OUT, { recursive: true });
-  const wanted = names.length ? Object.fromEntries(names.map(c => [slug(c), list[slug(c)] || [norm(c)]])) : list;
+  const wanted = names.length ? Object.fromEntries(names.map(c => [slug(c), list[slug(c)]?.aliases || [norm(c)]]))
+    : Object.fromEntries(Object.entries(list).map(([k, c]) => [k, c.aliases]));
   let failed = 0, listChanged = false;
   // Wiederaufnahme-Marker: erledigte Städte des laufenden Datenlaufs (liegt im Temp-Ordner, nie im Repo)
   const STATE = new URL('file://' + path.join(tmpdir(), 'staymatch-prefetch-state.json'));
@@ -142,14 +143,14 @@ async function main(args) {
     try {
       console.log('→', key);
       old = expand(await readJson(file, null));
-      let built;
+      let built, geo;
       if (REPROCESS) {
         if (!old) throw new Error('keine Datei zum Neuaufbereiten');
         built = buildCity({ ...old, key, extras: extras[key], queryHash: old.queryHash }, old.fields, old.rows);
       } else {
         // Vorhandene Stadt: gespeicherte Suchfläche und Zentrum behalten (Nominatim verschiebt Treffer mitunter,
         // z. B. Budapest), neu suchen nur mit --geocode
-        const geo = old && old.center && old.bbox && !GEOCODE
+        geo = old && old.center && old.bbox && !GEOCODE
           ? { name: old.city, lat: old.center[0], lon: old.center[1], bbox: old.bbox }
           : await geocode(key).then(async g => { await sleep(1500); return g; });
         const res = await overpass(geo.bbox);
@@ -172,7 +173,11 @@ async function main(args) {
       mergeIndex(index, key, aliases, data.city);
       await writeAtomic(new URL('index.json', OUT), JSON.stringify(index, null, 1) + '\n');
       // Per Argument geholte Städte in die Standardliste aufnehmen, sonst frischt sie der nächste Lauf nie auf
-      if (!list[key]) { list[key] = aliases; listChanged = true; }
+      if (!list[key]) {
+        list[key] = { name: { de: data.city, en: data.city }, country: geo?.country || '', aliases };
+        listChanged = true;
+        console.warn(`  Neu in scripts/cities.json: englischen Namen und Ländercode von „${key}“ prüfen`);
+      }
       state.done.push(key);
       if (!REPROCESS) await writeAtomic(STATE, JSON.stringify(state));
     } catch (e) { failed++; console.error('  Fehler', key, e.message); }

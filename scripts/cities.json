@@ -1,99 +1,225 @@
 {
- "barcelona": [
-  "barcelona",
-  "barcelone",
-  "barcellona"
- ],
- "lissabon": [
-  "lissabon",
-  "lisboa",
-  "lisbon",
-  "lisbonne",
-  "lisbona"
- ],
- "berlin": [
-  "berlin",
-  "berlino",
-  "berlijn"
- ],
- "prag": [
-  "prag",
-  "praha",
-  "prague",
-  "praga",
-  "praag"
- ],
- "amsterdam": [
-  "amsterdam"
- ],
- "rom": [
-  "rom",
-  "roma",
-  "rome"
- ],
- "wien": [
-  "wien",
-  "vienna",
-  "viena",
-  "vienne",
-  "wenen"
- ],
- "paris": [
-  "paris",
-  "parigi",
-  "parijs",
-  "paryz"
- ],
- "madrid": [
-  "madrid",
-  "madri"
- ],
- "budapest": [
-  "budapest",
-  "budapeste",
-  "boedapest"
- ],
- "warschau": [
-  "warschau",
-  "warszawa",
-  "warsaw",
-  "varsovie",
-  "varsavia"
- ],
- "salzburg": [
-  "salzburg"
- ],
- "antwerpen": [
-  "antwerpen",
-  "anvers",
-  "antwerp",
-  "anversa"
- ],
- "palma": [
-  "palma",
-  "palma de mallorca",
-  "palma di maiorca"
- ],
- "malaga": [
-  "malaga"
- ],
- "bologna": [
-  "bologna",
-  "bologne",
-  "bolonia"
- ],
- "brussel": [
-  "brussel",
-  "bruessel",
-  "bruxelles",
-  "brussels",
-  "bruselas",
-  "bruxelas"
- ],
- "zurich": [
-  "zurich",
-  "zuerich",
-  "zurigo",
-  "zurych"
- ]
+ "barcelona": {
+  "name": {
+   "de": "Barcelona",
+   "en": "Barcelona"
+  },
+  "country": "ES",
+  "aliases": [
+   "barcelona",
+   "barcelone",
+   "barcellona"
+  ]
+ },
+ "lissabon": {
+  "name": {
+   "de": "Lissabon",
+   "en": "Lisbon"
+  },
+  "country": "PT",
+  "aliases": [
+   "lissabon",
+   "lisboa",
+   "lisbon",
+   "lisbonne",
+   "lisbona"
+  ]
+ },
+ "berlin": {
+  "name": {
+   "de": "Berlin",
+   "en": "Berlin"
+  },
+  "country": "DE",
+  "aliases": [
+   "berlin",
+   "berlino",
+   "berlijn"
+  ]
+ },
+ "prag": {
+  "name": {
+   "de": "Prag",
+   "en": "Prague"
+  },
+  "country": "CZ",
+  "aliases": [
+   "prag",
+   "praha",
+   "prague",
+   "praga",
+   "praag"
+  ]
+ },
+ "amsterdam": {
+  "name": {
+   "de": "Amsterdam",
+   "en": "Amsterdam"
+  },
+  "country": "NL",
+  "aliases": [
+   "amsterdam"
+  ]
+ },
+ "rom": {
+  "name": {
+   "de": "Rom",
+   "en": "Rome"
+  },
+  "country": "IT",
+  "aliases": [
+   "rom",
+   "roma",
+   "rome"
+  ]
+ },
+ "wien": {
+  "name": {
+   "de": "Wien",
+   "en": "Vienna"
+  },
+  "country": "AT",
+  "aliases": [
+   "wien",
+   "vienna",
+   "viena",
+   "vienne",
+   "wenen"
+  ]
+ },
+ "paris": {
+  "name": {
+   "de": "Paris",
+   "en": "Paris"
+  },
+  "country": "FR",
+  "aliases": [
+   "paris",
+   "parigi",
+   "parijs",
+   "paryz"
+  ]
+ },
+ "madrid": {
+  "name": {
+   "de": "Madrid",
+   "en": "Madrid"
+  },
+  "country": "ES",
+  "aliases": [
+   "madrid",
+   "madri"
+  ]
+ },
+ "budapest": {
+  "name": {
+   "de": "Budapest",
+   "en": "Budapest"
+  },
+  "country": "HU",
+  "aliases": [
+   "budapest",
+   "budapeste",
+   "boedapest"
+  ]
+ },
+ "warschau": {
+  "name": {
+   "de": "Warschau",
+   "en": "Warsaw"
+  },
+  "country": "PL",
+  "aliases": [
+   "warschau",
+   "warszawa",
+   "warsaw",
+   "varsovie",
+   "varsavia"
+  ]
+ },
+ "salzburg": {
+  "name": {
+   "de": "Salzburg",
+   "en": "Salzburg"
+  },
+  "country": "AT",
+  "aliases": [
+   "salzburg"
+  ]
+ },
+ "antwerpen": {
+  "name": {
+   "de": "Antwerpen",
+   "en": "Antwerp"
+  },
+  "country": "BE",
+  "aliases": [
+   "antwerpen",
+   "anvers",
+   "antwerp",
+   "anversa"
+  ]
+ },
+ "palma": {
+  "name": {
+   "de": "Palma",
+   "en": "Palma"
+  },
+  "country": "ES",
+  "aliases": [
+   "palma",
+   "palma de mallorca",
+   "palma di maiorca"
+  ]
+ },
+ "malaga": {
+  "name": {
+   "de": "Málaga",
+   "en": "Málaga"
+  },
+  "country": "ES",
+  "aliases": [
+   "malaga"
+  ]
+ },
+ "bologna": {
+  "name": {
+   "de": "Bologna",
+   "en": "Bologna"
+  },
+  "country": "IT",
+  "aliases": [
+   "bologna",
+   "bologne",
+   "bolonia"
+  ]
+ },
+ "brussel": {
+  "name": {
+   "de": "Brüssel",
+   "en": "Brussels"
+  },
+  "country": "BE",
+  "aliases": [
+   "brussel",
+   "bruessel",
+   "bruxelles",
+   "brussels",
+   "bruselas",
+   "bruxelas"
+  ]
+ },
+ "zurich": {
+  "name": {
+   "de": "Zürich",
+   "en": "Zurich"
+  },
+  "country": "CH",
+  "aliases": [
+   "zurich",
+   "zuerich",
+   "zurigo",
+   "zurych"
+  ]
+ }
 }

@@ -139,11 +139,13 @@ const LEVEL_NOTES = {
   budapest: 'Ein großer Teil der Einträge sind Wohnsiedlungen (Lakótelep) und Stadtteile am Rand, die kaum Orte für Reisende haben.',
   lissabon: 'Lissabon ist in OpenStreetMap sehr fein in kleine Freguesias unterteilt; eine Gegend kann daher mehrfach auftauchen.',
 };
-// Englische Seiten: Name und Adresse je Stadt (die Daten selbst sind sprachneutral). Schlüssel = Dateiname in web/data.
-export const EN = {
-  lissabon: ['Lisbon', 'lisbon'], prag: ['Prague', 'prague'], rom: ['Rome', 'rome'], wien: ['Vienna', 'vienna'],
-  warschau: ['Warsaw', 'warsaw'], brussel: ['Brussels', 'brussels'], zurich: ['Zurich', 'zurich'], antwerpen: ['Antwerp', 'antwerp'], malaga: ['Málaga', 'malaga'],
-};
+// Anzeigenamen je Stadt aus scripts/cities.json (R6-475). Schlüssel = Dateiname in web/data.
+export const CITIES = JSON.parse(readFileSync(path.join(root, 'scripts', 'cities.json'), 'utf8'));
+// Englische Seiten: Name und Adresse, nur wo sie abweichen (die Daten selbst sind sprachneutral)
+const fileName = n => n.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, '-');
+export const EN = Object.fromEntries(Object.entries(CITIES)
+  .filter(([key, c]) => c.name.en !== c.name.de || fileName(c.name.en) !== key)
+  .map(([key, c]) => [key, [c.name.en, fileName(c.name.en)]]));
 export const enName = (key, d) => (EN[key] ? EN[key][0] : d.city);
 export const enSlug = key => (EN[key] ? EN[key][1] : key);
 const enUrl = key => `${BASE}/en/cities/${enSlug(key)}`;
