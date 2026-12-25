@@ -132,7 +132,7 @@
   // ---------- Ausstattung (Wunsch-Merkmale; true nur bei Treffer, sonst unbekannt) ----------
   // „Nicht verfügbar: Rauchmelder“ oder „Kein Rauchmelder“ ist kein Treffer
   const NOT_AVAIL = /(?:nicht verfügbar|nicht vorhanden|unavailable|not included|non disponible|no disponible)\s*:?\s*$/i;
-  const NO_WORD = /(?:kein\w*|ohne|no|sans|sin|senza)\s+$/i;
+  const NO_WORD = /(?:kein\w*|ohne|no|sans|sin|senza)\s+(?:(?:exterior|outdoor|indoor|security|zusätzlichen?)\s+)*$/i;
   function present(t, re) {
     const s = S(t);
     const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
@@ -886,6 +886,7 @@
   function placeClaim(title) {
     const s = S(title);
     let m = s.match(MIN_TO);
+    if (m && /\d\s*(?:h|std\.?|stunden?|hours?|hrs?)\s*(?:(?:und|and)\s+)?$/i.test(s.slice(0, m.index))) return null; // „1h 5 min“ sind nicht 5 Minuten
     if (m && !BY_VEHICLE.test(s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 12))) return { beach: /strand|beach/i.test(m[2]), claim: m[0], walk: +m[1] * 80 };
     if ((m = s.match(AT_BEACH))) return { beach: true, claim: m[0], walk: 500 };
     if ((m = s.match(AT_METRO))) return { beach: false, claim: m[0], walk: 400 };
@@ -897,9 +898,13 @@
     const c = placeClaim(listing?.title);
     if (!c || listing.lat == null || listing.lon == null || R().areaFor(listing, trip?.areas)?.dist == null) return null;
     const points = (c.beach ? trip.beaches : trip.stations) || [];
+    // Nur wenn die abgefragte Fläche den ganzen Umkreis abdeckt, kann nichts Näheres außerhalb liegen
+    const limit = Math.max(1400, c.walk + 1000), [s, w, n, e] = trip.bbox || [];
+    const dLat = limit / 111320, dLon = dLat / Math.cos(listing.lat * Math.PI / 180);
+    if (!(listing.lat - dLat >= s && listing.lat + dLat <= n && listing.lon - dLon >= w && listing.lon + dLon <= e)) return null;
     let m = Infinity;
     for (const [lat, lon] of points) m = Math.min(m, root.StayMatchCore.distM(listing, { lat, lon }));
-    if (!Number.isFinite(m) || m <= Math.max(1400, c.walk + 1000)) return null;
+    if (!Number.isFinite(m) || m <= limit) return null;
     return tr(c.beach ? 'extras.loc.beach' : 'extras.loc.station', { claim: c.claim, km: sep(m / 1000) });
   }
   // Storno-Preis-Abwägung: zwei fast gleich gute Top-Inserate, eines kostenlos stornierbar (von der Unterkunftsseite bekannt)

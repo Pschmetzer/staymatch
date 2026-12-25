@@ -47,7 +47,7 @@ test('R7-549 neues Inserat: erfahrener Gastgeber statt Risiko, schwache Gesamtno
 
 test('R7-550 Lage-Behauptung im Titel gegen Strände und Stationen', () => {
   const at = km => [41.38 + km / 111.32, 2.17];
-  const trip = { areas: [{ name: 'A', lat: 41.38, lon: 2.17, total: 80 }], stations: [at(3)], beaches: [at(3)] };
+  const trip = { areas: [{ name: 'A', lat: 41.38, lon: 2.17, total: 80 }], stations: [at(3)], beaches: [at(3)], bbox: [41.3, 2.1, 41.46, 2.24] };
   const claim = (title, t = trip) => X.locationClaim({ title, lat: 41.38, lon: 2.17 }, t);
   assert.match(claim('Loft, 5 Min. zur Metro'), /„5 Min\. zur Metro“.*Station.*3 km/);
   assert.match(claim('Flat 3 min walk to the beach'), /nächster Strand/);
@@ -107,11 +107,11 @@ test('R7-552 jede Betrugswarnung verlinkt die Schritte, auf Englisch die englisc
   // neues Konto mit vielen Inseraten
   const host = `<div data-section-id="MEET_YOUR_HOST">Gastgeber seit 2 Monaten\n15 Inserate</div>`;
   const many = makePage({ body: roomBody(host), url: 'https://www.airbnb.de/rooms/780', chrome: chromeMock() });
-  await until(() => link(many.doc));
+  assert.ok(await until(() => link(many.doc)), 'Konto-Warnung ohne Link');
   // Suchseite: Karte mit Betrugs-Befund aus einem früheren Besuch
-  const known = { id: '101', url: 'u', scamSignals: ['Test'], lastSeen: Date.now(), visits: 1 };
-  const search = makePage({ body: searchBody(), chrome: chromeMock({ 'listing:101': known }) });
-  await until(() => shadow(search.doc, 'sm-search')?.querySelector('li a[href*="#verdacht"]'));
+  const known = Object.fromEntries(['111', '222', '333', '444'].map(id => ['l:' + id, { id, url: 'u', scamSignals: ['Test'], lastSeen: Date.now(), visits: 1 }]));
+  const search = makePage({ body: searchBody(), chrome: chromeMock(known) });
+  assert.ok(await until(() => shadow(search.doc, 'sm-search')?.querySelector('li a[href*="#verdacht"]')), 'Suchkarte ohne Link');
 });
 
 test('R7-553 Unterkunftsseite nennt die unscharfe Lage nahe einer Viertelgrenze', { skip }, async () => {
@@ -123,4 +123,37 @@ test('R7-553 Unterkunftsseite nennt die unscharfe Lage nahe einer Viertelgrenze'
   };
   assert.match(await panel([area('A', 2.171), area('B', 2.1685)]), /±500 m genau, nahe einer Viertelgrenze/);
   assert.doesNotMatch(await panel([area('A', 2.171), area('B', 2.19)]), /Viertelgrenze/);
+});
+
+test('R7 Review: Verneinungen, zusammengesetzte Dauer, Datenfläche, Strände, Sicherung, Warnung in anderer Sprache', () => {
+  for (const safety of ['No exterior security cameras on property', 'No noise decibel monitors']) assert.deepEqual(X.roomNotes(X.roomExtras({ safety }), {}).show, [], safety);
+  const H = globalThis.StayMatchHints;
+  for (const x of ['There was no break-in.', 'Zum Glück gab es keinen Einbruch.', 'Es wurde nie eingebrochen.']) assert.deepEqual(H.safety(H.reviewHintData(x)).flat, [], x);
+  assert.deepEqual(H.safety(H.reviewHintData('Bei uns wurde eingebrochen.')).flat, ['⚠️ Wohnung unsicher']);
+  const trip = { areas: [{ name: 'A', lat: 41.38, lon: 2.17, total: 80 }], beaches: [[41.41, 2.17]], bbox: [41.3, 2.1, 41.46, 2.24] };
+  const claim = (title, t = trip) => X.locationClaim({ title, lat: 41.38, lon: 2.17 }, t);
+  assert.equal(claim('1h 5 min to beach'), null);
+  assert.equal(claim('Am Strand', { ...trip, bbox: [41.375, 2.1, 41.46, 2.24] }), null, 'Rand der Abfrage');
+  assert.equal(claim('Am Strand', { ...trip, bbox: undefined }), null);
+  require('../web/core.js'); require('../web/scoring.js');
+  const spot = (natural, extra) => ({ lat: 41.4, lon: 2.17, name: 'Mar', ...extra, ...(natural ? { natural } : {}) });
+  assert.equal(globalThis.StayMatch.buildData([spot('', { leisure: 'park' }), spot('beach')]).beaches.length, 1);
+  require('../extension/import.js');
+  const back = globalThis.StayMatchImport.parseImport(JSON.stringify({ listings: {}, trip: { savedAt: 1, ...trip, stations: [[1, 2], ['x', 1]] } })).trip;
+  assert.deepEqual([back.stations, back.beaches, back.bbox], [[[1, 2]], trip.beaches, trip.bbox]);
+  const R = globalThis.StayMatchRank;
+  assert.ok(R.isScamWarning('Hinweis (kein Beweis): x') && R.isScamWarning('Hint (not proof): x') && !R.isScamWarning('laut'));
+});
+
+test('R7 Review: Popup zeigt Zeile und Hilfe einer gespeicherten Suche mit Betrugswarnung', { skip }, async () => {
+  const chrome = chromeMock({ settings: { lang: 'en' }, lastSearch: { at: Date.now(), url: 'https://www.airbnb.de/s/x/homes', top: [{ id: '1', title: 'Loft Mitte', score: 70, why: [], warn: ['Hinweis (kein Beweis): x'], url: 'https://www.airbnb.de/rooms/1' }] } });
+  const html = fs.readFileSync(path.join(D.EXT, 'popup.html'), 'utf8');
+  const dom = new D.JSDOM(html.replace(/<script[^>]*><\/script>/g, ''), { runScripts: 'outside-only', url: 'chrome-extension://x/popup.html' });
+  dom.window.chrome = chrome; D.track(dom.window);
+  for (const [, f] of html.matchAll(/<script src="([^"]+)"><\/script>/g)) dom.window.eval(D.src(f));
+  const doc = dom.window.document;
+  const a = await until(() => doc.querySelector('#list a[href*="#verdacht"]'));
+  assert.ok(a, 'Link fehlt');
+  assert.match(doc.getElementById('list').textContent, /Loft Mitte/);
+  assert.doesNotMatch(doc.getElementById('list').textContent, /\[object/);
 });

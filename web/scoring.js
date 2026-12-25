@@ -549,7 +549,7 @@
   // Zeilen → Viertel (nur PLACE_TYPES mit Namen, Plätze zählen als Orte) und Orte je Kategorie (ohne Doppelte); Logik im Kern
   function buildData(rows) {
     const { areas, raw, extras } = C.splitRows(rows, categoriesOf);
-    return { areas, pois: dedupePois(raw), extras };
+    return { areas, pois: dedupePois(raw), extras, beaches: raw.filter(p => p.tags?.natural === 'beach') }; // Strände vor dem Zusammenfassen: sonst geht einer im Park daneben auf
   }
   // Budget aufteilen: gesamt, pro Nacht, pro Person (v in Euro, m = total | pp | night)
   function budgetSplit(v, m, n, g) {
@@ -716,9 +716,9 @@
     for (const p of pois || []) if (match(p)) cells.set(`${p.lat.toFixed(3)},${p.lon.toFixed(3)}`, [+p.lat.toFixed(4), +p.lon.toFixed(4)]);
     return cells.size && cells.size <= max ? [...cells.values()] : undefined;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois }) {
+  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois, beaches, bbox }) {
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
-      stations: tripPoints(pois, p => p.cat === 'transit', 4000), beaches: tripPoints(pois, p => p.tags?.natural === 'beach', 500),
+      stations: tripPoints(pois, p => p.cat === 'transit', 4000), beaches: tripPoints(beaches || pois, p => p.tags?.natural === 'beach', 500), bbox,
       areas: areas.map(a => {
         const j = a.group.scores.indexOf(a.group.min);
         return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };

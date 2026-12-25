@@ -161,7 +161,7 @@ function topRow(l, n) {
       h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
       (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null));
   // Die Zeile ist selbst ein Link, darum steht die Hilfe darunter
-  return (l.warn || []).some(w => w.startsWith(t('rank.scam', { s: '' }))) ? [row, h('div', { class: 'item muted' }, scamLink('room.scamHelp'))] : row;
+  return (l.warn || []).some(window.StayMatchRank.isScamWarning) ? [row, h('div', { class: 'item muted' }, scamLink('room.scamHelp'))] : row;
 }
 
 // R5-173: „Gefällt mir“: zwei Einträge vergleichen und eine Lageskizze der Pins (SVG, keine Kacheln, kein Netz)
@@ -281,7 +281,7 @@ function render() {
   $('tagFilter').replaceChildren(h('option', { value: '' }, t('popup.tag.all')), ...allTags.map(g => h('option', { value: g }, g)));
   $('tagFilter').value = tagFilter; $('tagFilter').parentElement.hidden = !allTags.length;
   $('search').hidden = tab === 'top'; $('sortbar').hidden = tab === 'top';
-  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
+  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows.flat()); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
   renderLikedTools(likedShown);
   renderExtras(items);
   renderFriends();

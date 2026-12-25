@@ -510,10 +510,10 @@
   // R6-35: je Karte nur die 3 wichtigsten Zeilen (eine Warnung zuerst gesichert, sonst Gründe), der Rest aufklappbar.
   // Betrugs-Hinweise stehen unter den Warnungen vorn; die Zahl versteckter Warnungen steht am Aufklapper.
   function splitLines(l, extra) {
-    const scam = t('rank.scam', { s: '' });
-    const warn = noPrice(l, l.rank.warn).sort((a, b) => b.startsWith(scam) - a.startsWith(scam));
+    const scam = R.isScamWarning;
+    const warn = noPrice(l, l.rank.warn).sort((a, b) => scam(b) - scam(a));
     const why = noPrice(l, l.rank.why).map(x => ({ text: x }));
-    const bad = warn.map(x => ({ text: '⚠️ ' + x, cls: 'warn', scam: x.startsWith(scam) }));
+    const bad = warn.map(x => ({ text: '⚠️ ' + x, cls: 'warn', scam: scam(x) }));
     const info = [...(l.rank.info || []), ...extra].map(x => ({ text: x, cls: 'muted' }));
     const good = why.slice(0, 3 - Math.min(1, bad.length));
     const top = [...good, ...bad.slice(0, 3 - good.length)];
