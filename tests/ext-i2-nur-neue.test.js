@@ -20,4 +20,5 @@ test('„nur neue“: angesehene Unterkunft fällt aus den Top 3, Ausschluss wir
   assert.equal(chrome.data.filters.unseen, true);
   [...root().querySelectorAll('button')].find(b => /zurücksetzen/i.test(b.textContent)).click();
   await D.until(() => names().includes('111'));
+  assert.ok(names().includes('111'));
 });

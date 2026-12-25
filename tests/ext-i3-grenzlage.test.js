@@ -21,7 +21,9 @@ test('areaFor: border nennt beide Viertel mit eigenem Wert, sonst fehlt es', () 
 
 test('Unterkunftsseite zeigt die Grenzlage', { skip }, async () => {
   const chrome = D.chromeMock({ trip: { city: 'Barcelona', areas, people: [{}, {}], savedAt: Date.now() } });
-  const ld = JSON.stringify({ name: 'Loft', latitude: spot.lat, longitude: spot.lon });
+  const ld = JSON.stringify({ name: 'Loft', geo: { latitude: spot.lat, longitude: spot.lon } });
   const r = D.makePage({ body: `<main><script type="application/ld+json">${ld}</script></main>`, url: 'https://www.airbnb.de/rooms/12345', chrome });
-  await D.until(() => /zwischen Gràcia \(82\) und Eixample \(64\)/.test(D.shadow(r.doc, 'sm-room')?.textContent || ''));
+  const text = () => D.shadow(r.doc, 'sm-room')?.textContent || '';
+  await D.until(() => /zwischen Gràcia/.test(text()));
+  assert.match(text(), /zwischen Gràcia \(82\) und Eixample \(64\)/);
 });
