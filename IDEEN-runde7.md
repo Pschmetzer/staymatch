@@ -773,7 +773,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Paare
 
-567. **R7-567** 💡 **Doppelbett-Garantie** Für 2 Personen prüfen, ob es ein Doppelbett gibt und nicht nur zwei Einzelbetten, sonst Warnung „2 Einzelbetten“ (`BED_KINDS`, parse.js, und `bedScore`). (S)
+567. [x] [dc-task:1079575330] **R7-567** 💡 **Doppelbett-Garantie** Für 2 Personen prüfen, ob es ein Doppelbett gibt und nicht nur zwei Einzelbetten, sonst Warnung „2 Einzelbetten“ (`BED_KINDS`, parse.js, und `bedScore`). (S) *(schon auf main: rank.singles auf der Suchseite für zwei Personen, kein neuer Code)*
 568. **R7-568** 💡 **Bettbreite** „140 cm“ oder „Queensize“ lesen und bei 140 cm für zwei Erwachsene „eher schmal“ sagen. Regex in `details`. (S)
 569. **R7-569** 💡 **Zwei-Paare-Check** Zwei Paare brauchen zwei Doppelbetten in zwei Räumen mit Tür; Prüfung über Schlafzimmerzahl und Bettenarten. `bedScore`. (S)
 570. **R7-570** 💡 **Gastgeber wohnt nebenan** Auch bei ganzer Unterkunft: „wir wohnen im Erdgeschoss“, „Einliegerwohnung“, „gemeinsamer Eingang“ als Privatsphäre-Hinweis. `roomData`. (S)
