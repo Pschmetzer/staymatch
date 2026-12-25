@@ -653,7 +653,7 @@ const radius = () => +$('radius').value || 800;
 
 let runCtrl = null, tick = null, ldShow = null, ldPrev = null;
 const LD_TIPS = [...$('ldTips').children].map(li => li.textContent);
-const LD_EST = 75; // grobe Schätzung für das Laden aus OpenStreetMap in Sekunden
+const LD_SLOW = 75; // ab so vielen Sekunden ohne Daten: Hinweis, dass OpenStreetMap ausgelastet ist
 function setBusy(on, msg, ttl0) {
   $('go').disabled = on; $('cancel').hidden = !on; clearInterval(tick); clearTimeout(ldShow);
   $('results').setAttribute('aria-busy', String(on)); $('results').classList.toggle('dim', on && !!$('results').innerHTML); $('results').inert = on;
@@ -662,9 +662,12 @@ function setBusy(on, msg, ttl0) {
     if (ldPrev && !$('results').innerHTML.trim()) { $('intro').hidden = ldPrev[0]; $('dest').hidden = ldPrev[1]; }
     ldPrev = null; return;
   }
-  const t0 = Date.now(); let base = msg, title = ttl0 || msg, step = 1, t2 = 0, slow = false, tipI = Math.floor(Math.random() * LD_TIPS.length);
+  const t0 = Date.now(); let base = msg, title = ttl0 || msg, step = 1, t2 = 0, slow = false, got = 0, tipI = Math.floor(Math.random() * LD_TIPS.length);
   setBusy.set = (m, n, live, ttl) => { base = m; title = ttl || m; if (n && n !== step) { step = n; if (n === 2) { t2 = Date.now(); slow = !!live; } } draw(); };
   setBusy.note = m => { $('ldNote').textContent = m; };
+  // Empfangene Bytes statt geschätzter Restzeit. Maximum: parallel gefragte Server zählen jeder für sich
+  setBusy.bytes = n => { got = Math.max(got, n); if (step === 2 && slow) amount(); };
+  const amount = () => { $('ldTime').textContent = `${(got / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 })} MB`; $('ldUnit').textContent = t('empfangen'); };
   $('ldNote').textContent = '';
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const draw = () => {
@@ -674,16 +677,12 @@ function setBusy(on, msg, ttl0) {
     if ($('status').textContent !== st) $('status').textContent = st;
     $('ldTitle').textContent = title;
     [...$('ldSteps').children].forEach((li, i) => { li.className = i + 1 < step ? 'ok' : i + 1 === step ? 'on' : ''; });
-    let p, time, unit;
-    if (step === 2 && slow) {
-      const e = (Date.now() - t2) / 1000;
-      p = 12 + 80 * (1 - Math.exp(-e / 35)); // nähert sich an, erreicht 100 % erst, wenn die Daten da sind
-      const left = Math.round(LD_EST - e);
-      if (left > 0) { time = fmt(left); unit = t('noch ca.'); }
-      else { time = t('gleich'); unit = t('dauert länger als sonst'); if (!$('ldNote').textContent) $('ldNote').textContent = t('OpenStreetMap ist gerade gut ausgelastet. Die Daten kommen gleich.'); }
-    } else { p = step === 1 ? 6 : step === 2 ? 50 : 95; time = fmt(s); unit = t('vergangen'); }
-    $('ldRing').style.strokeDashoffset = String(100 - Math.min(p, 99));
-    $('ldTime').textContent = time; $('ldUnit').textContent = unit;
+    const live = step === 2 && slow; // Dauer unbekannt: der Ring dreht sich, statt Fortschritt vorzutäuschen
+    $('ldRing').classList.toggle('spin', live);
+    $('ldRing').style.strokeDashoffset = String(100 - (live ? 25 : step === 1 ? 6 : step === 2 ? 50 : 95));
+    if (live && got) amount();
+    else { $('ldTime').textContent = fmt(s); $('ldUnit').textContent = t('vergangen'); }
+    if (live && !got && !$('ldNote').textContent && Date.now() - t2 >= LD_SLOW * 1000) $('ldNote').textContent = t('OpenStreetMap ist gerade gut ausgelastet. Die Daten kommen gleich.');
     if (s % 7 === 0) { const el = $('ldTip'); el.textContent = '💡 ' + LD_TIPS[tipI++ % LD_TIPS.length]; }
   };
   draw(); tick = setInterval(draw, 1000);
@@ -751,7 +750,7 @@ async function run(pick, auto) {
       setBusy.set(stepMsg(2, t2, !rows), 2, !rows, t2);
       if (!rows) {
         const release = keepAwake();
-        try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.note && setBusy.note(t('{mb} MB empfangen', { mb: (n / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 }) }))); }
+        try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.bytes(n)); }
         catch (e) {
           // Server nicht erreichbar: lieber ältere gespeicherte Daten mit Hinweis als gar nichts (abgebrochen heißt abgebrochen)
           oldHit = signal.aborted || e.name === 'AbortError' ? null : cacheGet(cacheKey, CACHE_KEEP);

@@ -39,6 +39,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ### Bewertungshinweise sprachunabhängig (R7-112)
 - Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.
 
+### Geändert (R7-170)
+- Viertel-Finder: Beim Laden aus OpenStreetMap steht statt einer geschätzten Restzeit die empfangene Datenmenge (davor die verstrichene Zeit).
+
 ### Neues Erscheinungsbild (R7-299 bis R7-301)
 - Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.
 
