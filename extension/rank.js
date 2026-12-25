@@ -388,6 +388,9 @@
 
     const why = [], warn = [], info = [], unsuitableReasons = [], short = { why: [], warn: [] };
     let adjust = 0;
+    // R5-105: bei weniger als 3 Teilen ist ein hoher Wert unsicher und rückt Richtung 50; niedrige Werte bleiben
+    const thin = w && breakdown.length < 3 && base > 50 ? Math.round((base - 50) * (1 - breakdown.length / 3)) : 0;
+    if (thin) { adjust -= thin; info.push(t('rank.thin', { have: breakdown.length, of: solo ? 5 : 6, n: thin })); }
     const disliked = !!ctx.disliked?.has(l.id);
 
     if (area) { why.push(t('rank.area.why', { name: area.name, total: area.total, who: t(solo ? 'rank.area.you' : 'rank.area.group'), approx: area.approx ? t('rank.area.approxSuffix') : '' })); short.why.push(t('rank.area.short', { total: area.total })); }

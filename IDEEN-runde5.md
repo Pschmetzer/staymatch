@@ -131,7 +131,7 @@ Dateipfade: `ext/` = `extension/`.
 - R5-102 🔴 `ext/content-common.js:28-38`: `tasteFrom` (Mittel, ohne Währung) statt des besseren `R.buildTaste` (Median je Währung) im Einsatz.
 - R5-103 🔴 `ext/content-search.js:57-58`: Reise-Zuordnung über gleiches Datum reicht aus, auch bei anderer Stadt. Stadt zusätzlich vergleichen. Wird die Reise verworfen, lautlos: Warnung „Reise passt nicht“ zeigen.
 - R5-104 🟠 `ext/rank.js:37`: Bayes-Prior fest `C=4.6`, `m=20`. Prior aus dem Median der Seite oder des Pools. `rank.js:39`: Skala `(bay-4.2)/0.75` drückt alle 4,7–4,95 zusammen, Perzentile der Seite nutzen.
-- R5-105 🟠 `ext/rank.js:233`: Ohne bekannte Teile gibt es 50, Konfidenz fehlt. „Datenlage 4/6“ anzeigen und unsichere Scores abwerten.
+- [x] R5-105 🟠 `ext/rank.js:233`: Ohne bekannte Teile gibt es 50, Konfidenz fehlt. „Datenlage 4/6“ anzeigen und unsichere Scores abwerten. Umgesetzt (Status: PR): „Datenlage: … von … Teilen“ stand schon im Panel; neu: unter 3 Teilen wird ein Wert über 50 Richtung 50 abgewertet.
 - R5-106 🟠 `ext/rank.js:98-100,280-282`: 2 Personen und 1 Bett ergibt 0,65 und „1 Betten für 2“. Paare teilen ein Bett, dazu Singular/Plural.
 - R5-107 🟠 `ext/rank.js:306,176`: Favoriten/Superhost-Bonus zählt doppelt (steckt schon in der Note).
 - R5-108 🟠 `ext/rank.js:172-175,207-210`: `WHOLE_PLACE` kennt „Entire rental unit“, „Logement entier“, „Intero appartamento“ nicht.
