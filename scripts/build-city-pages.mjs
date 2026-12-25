@@ -14,7 +14,7 @@ const web = path.join(root, 'web');
 const C = require(path.join(web, 'core.js'));
 require(path.join(web, 'scoring.js'));
 const SM = globalThis.StayMatch;
-// Öffentliche Adresse der Website (Plugin-APP_URL in shared/core.js zeigt noch auf die alte Vercel-Adresse)
+// Öffentliche Adresse der Website
 const BASE = 'https://staymatch.pro';
 
 // Reisetypen: Schlüssel in core.js PRESETS, Überschrift, Kurzbeschreibung
