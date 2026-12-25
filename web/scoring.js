@@ -83,7 +83,9 @@
 
   // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chillen UND Sightseeing)
   function categoriesOf(tags) {
-    return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(([k, v]) => tags[k] === v)).map(([key]) => key);
+    // public_transport=station tragen auch Fähranleger und Busbahnhöfe: als Bahn nur, wenn die Zeile auch railway nennt
+    const counts = ([k, v]) => tags[k] === v && (k !== 'public_transport' || !!tags.railway);
+    return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(counts)).map(([key]) => key);
   }
 
   // Doppelte Orte entfernen: derselbe Ort als Punkt und als Gebäude, oder viele Eingänge eines Bahnhofs

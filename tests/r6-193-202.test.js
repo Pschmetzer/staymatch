@@ -27,3 +27,9 @@ test('R6-194: Knoten und Fläche desselben Orts werden beim Abruf eine Zeile', a
   assert.equal(r.rows[0][F.indexOf('wikidata')], 'Q1');
   assert.equal(rows[0][F.indexOf('wikidata')], '', 'Eingabe bleibt unverändert');
 });
+
+test('R6-196: Fähr- und Busbahnhöfe zählen nicht als Bahn', () => {
+  assert.deepEqual(SM.categoriesOf({ amenity: 'ferry_terminal', public_transport: 'station' }), []);
+  assert.deepEqual(SM.categoriesOf({ amenity: 'bus_station', public_transport: 'station' }), []);
+  assert.deepEqual(SM.categoriesOf({ railway: 'station', public_transport: 'station' }), ['transit']);
+});
