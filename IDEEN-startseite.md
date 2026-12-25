@@ -53,7 +53,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 
 ## D. Plugin-Installation (größte Hürde)
 41. ✅🟠 Chrome Web Store als Ziel Nr. 1: Entwicklermodus schreckt die meisten ab. Bis dahin ein „Benachrichtige mich“-Weg (z. B. GitHub „Watch → Releases“). [x] _(Status: PR; „Watch → Releases“-Weg unter dem Download. Der Eintrag im Chrome Web Store selbst bleibt Sache des Betreibers, siehe STORE.md)_ [dc-task:2904359015]
-42. ⏭️🟠 Zu jedem der 5 Schritte ein kleines Bild/GIF (Entwicklermodus-Schalter, „Entpackt laden“). _(Nicht umgesetzt: braucht echte Screenshots der Erweiterungs-Seite)_
+42. ✅🟠 Zu jedem der 5 Schritte ein kleines Bild/GIF (Entwicklermodus-Schalter, „Entpackt laden“). [x] _(Status: PR; echte Aufnahmen aus Chromium zu Schritt 2 bis 5. Schritt 1 (Entpacken) sieht je Betriebssystem anders aus und bleibt Text)_ [dc-task:4065428572]
 43. ✅🟠 Kopier-Knopf neben `chrome://extensions` (Link darauf ist nicht möglich).
 44. ✅🟠 Edge (`edge://extensions`) und Brave (`brave://extensions`) eigens nennen bzw. per Browser-Erkennung den richtigen Pfad zeigen.
 45. 🟡🟠 Dateigröße und Version am Download-Knopf: „Plugin herunterladen (ZIP, 120 KB, v1.4)“. _(Teilweise: Größe wird angezeigt, Version nicht)_
