@@ -49,3 +49,10 @@ test('R6-327: die Karte bekommt einen Maßstab nur in Metern', dom, () => {
   assert.equal(got[0][1], map);
   w.close();
 });
+
+test('R6-329: CORP und Permissions-Policy ohne USB, seriell, Bluetooth', () => {
+  const all = JSON.parse(fs.readFileSync(path.join(web, 'vercel.json'), 'utf8')).headers.flatMap(h => h.headers);
+  const policy = all.find(h => h.key === 'Permissions-Policy').value;
+  for (const f of ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'serial', 'bluetooth']) assert.ok(policy.includes(`${f}=()`), f);
+  assert.ok(all.some(h => h.key === 'Cross-Origin-Resource-Policy' && h.value === 'same-site'));
+});
