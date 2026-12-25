@@ -193,7 +193,7 @@
 
   function roomPanel(item, area, ctx = {}) {
     const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomPanel(await saveListing(item.id, { vote: item.vote === v ? 0 : v, note: note.value }), area, ctx); }; // 2. Klick hebt auf
-    currentRoom = { item, setVote, warnContact: () => { if (!ctx.copiedContact) roomPanel(item, area, { ...ctx, copiedContact: true }); } };
+    currentRoom = { item, setVote, redraw: () => roomPanel(item, area, ctx), warnContact: () => { if (!ctx.copiedContact) roomPanel(item, area, { ...ctx, copiedContact: true }); } };
     const conflicts = R.reviewConflicts(item.hints, ctx.wishes);
     // Warnungen, die schon als Konflikt mit deinen Wünschen genannt sind, nicht doppelt zeigen
     const warns = H.warnings(item.hints).filter(w => !conflicts.some(c => c.endsWith(w.replace(/^⚠️\s*/, ''))));
@@ -283,6 +283,13 @@
   }, true);
   keys.KeyL = () => { if (P.ROOM_RE.test(location.pathname) && currentRoom) { SMC.say(currentRoom.item.vote === 1 ? t('room.say.likeRemoved') : t('room.say.likeSet')); currentRoom.setVote(1); } };
   keys.KeyN = () => { if (P.ROOM_RE.test(location.pathname) && currentRoom) { SMC.say(currentRoom.item.vote === -1 ? t('room.say.dislikeRemoved') : t('room.say.dislikeSet')); currentRoom.setVote(-1); } };
-  window.StayMatchContent.room = { handle: handleRoom };
+  // R6-44: nach ✕ wieder aufbauen, mit frisch gelesenem Eintrag (Notiz inzwischen gespeichert)
+  function show() {
+    const cur = currentRoom;
+    if (!cur || location.pathname.match(P.ROOM_RE)?.[1] !== cur.item.id) return false;
+    cur.redraw();
+    return true;
+  }
+  window.StayMatchContent.room = { handle: handleRoom, show };
   window.StayMatchContent.start(); // letzte content-*.js-Datei: jetzt sind alle Module da
 })();

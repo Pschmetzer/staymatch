@@ -461,5 +461,12 @@
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen
   chrome.storage.local.get('pool').then(r => { if (r.pool && !(Date.now() - r.pool.at < POOL.TTL)) chrome.storage.local.remove('pool'); }).catch(() => {});
 
-  window.StayMatchContent.search = { handle: handleSearch, checkEmpty, reset() { lastSig = ''; lastPoolJson = ''; lastView = null; cache = null; } };
+  // R6-44: nach ✕ aus dem gelesenen Stand wieder aufbauen, aufgeklappt
+  function show() {
+    if (!lastView || !SMC.isList(location.pathname)) return false;
+    lastView.min = false; chrome.storage.local.set({ 'min:sm-search': false });
+    renderSearch();
+    return true;
+  }
+  window.StayMatchContent.search = { show, handle: handleSearch, checkEmpty, reset() { lastSig = ''; lastPoolJson = ''; lastView = null; cache = null; } };
 })();
