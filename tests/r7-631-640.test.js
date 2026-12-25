@@ -65,3 +65,12 @@ test('R7-633 Klima je Reisemonat: Sevilla im Juli ohne Klimaanlage, Prag im Janu
   assert.equal(X.climateNeed(0, 0, 7), null);
   assert.equal(X.climateNeed(undefined, undefined, 7), null);
 });
+
+test('R7-637 Dachwohnung: auch aus der Beschreibung, nur im Sommer ohne Klimaanlage', () => {
+  const attic = n => n.warn.some(w => /Dachgeschoss im Hochsommer/.test(w));
+  const desc = 'Gemütliche Dachwohnung im 4. Stock.';
+  assert.ok(attic(notes('WLAN', { checkin: '2027-07-10', lat: 48 }, desc)));
+  assert.ok(!attic(notes('Klimaanlage', { checkin: '2027-07-10', lat: 48 }, desc)));
+  assert.ok(!attic(notes('WLAN', { checkin: '2027-01-10', lat: 48 }, desc)));
+  assert.ok(!attic(notes('WLAN', { checkin: '2027-07-10', lat: 48 }, 'Keine Dachwohnung, Erdgeschoss.')));
+});

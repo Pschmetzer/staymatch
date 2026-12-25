@@ -307,6 +307,8 @@
   ];
   const quietSigns = t => QUIET_SIGNS.filter(([, re]) => present(t, re)).map(([id]) => id);
 
+  const ATTIC = /dachgeschoss|dachwohnung|\battic\b|top[- ]floor|sous les toits|\bático\b|mansarda/i; // R7-637
+
   // ---------- Alles auf einmal für die Unterkunftsseite ----------
   // sec: { desc, rules, amen, host, book }  (reine Texte)
   function roomExtras(sec = {}) {
@@ -320,7 +322,7 @@
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)),
       petLimits: petLimits(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
-      amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc), quiet: quietSigns(sec.desc),
+      amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc), quiet: quietSigns(sec.desc), attic: present(sec.desc, ATTIC),
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
     };
   }
@@ -450,7 +452,7 @@
     if (need === 'ac' && !f.ac) warn.push(tr('extras.climate.ac'));
     if (need === 'heating' && !f.heating) info.push(tr('extras.climate.heating'));
     if (f.pool && winter) info.push(tr('extras.poolWinter'));
-    if (summer && !f.ac && /dachgeschoss|dachwohnung|attic|top floor|sous les toits|ático|mansarda/i.test(ctx.text || '')) warn.push(tr('extras.attic'));
+    if (summer && !f.ac && (x.attic || present(ctx.text, ATTIC))) warn.push(tr('extras.attic'));
     if (month && ctx.checkin) {
       const md = String(ctx.checkin).slice(5, 10), nights = ctx.nights || 1;
       const end = new Date(Date.parse(ctx.checkin) + nights * 864e5).toISOString().slice(5, 10);
