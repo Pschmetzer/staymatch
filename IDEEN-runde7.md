@@ -434,7 +434,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 309. **R7-309** 🟢 **EN „Privacy policy (German)“ ohne Kurzfassung** (`web/en.html:584`) Bis R6-399 umgesetzt ist: drei englische Sätze im EN-FAQ „What happens to my data?“ verlinken mit Anker auf die deutschen Abschnitte. (S)
 310. **R7-310** 🟢 **EN-Hinweis „in German“ dreimal** (`web/en.html:335`, `:399`, `:536`) Hero-Notiz, Plugin-Meta und FAQ sagen dasselbe. Hero und FAQ reichen. (S)
 311. **R7-311** 🟢 **Parität der Zahlen nicht getestet** (`tests/startseite.test.js:35-41`) Ein Test, der alle Ziffernfolgen im sichtbaren Text von DE und EN vergleicht (91, 86, 79, 140, 0,6/0.6), fängt vergessene Änderungen an einem Beispiel. (S)
-312. **R7-312** 🟢 **Kein Parität-Test für head-Metadaten** (`web/index.html:6-29`, `web/en.html:6-29`) Gleiche Anzahl und Art an `meta property`, `og:image:*`, `twitter:*` prüfen. (S)
+312. **R7-312** 🟢 **Kein Parität-Test für head-Metadaten** (`web/index.html:6-29`, `web/en.html:6-29`) Gleiche Anzahl und Art an `meta property`, `og:image:*`, `twitter:*` prüfen. (S) [x] erledigt, bereits auf main (tests/r7-startseite.test.js: „gleiche Kopf-Metadaten (Art und Anzahl)“) [dc-task:0650341405]
 
 ### SEO und strukturierte Daten
 
