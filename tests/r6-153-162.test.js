@@ -49,3 +49,43 @@ test('R6-158: bleibt man, kommt das Raum-Panel wie bisher', { skip }, async () =
   const { doc } = makePage({ url: ROOM, body: ROOM_BODY });
   assert.ok(await until(() => shadow(doc, 'sm-room')?.querySelector('.box')));
 });
+
+// Speicherzugriffe anhalten: hold() lässt den nächsten Lese-Zugriff der Suchseite warten
+function gatedChrome(initial) {
+  const chrome = chromeMock(initial), get = chrome.storage.local.get;
+  let gate = null;
+  chrome.storage.local.get = async k => {
+    if (gate && Array.isArray(k) && k.includes('pool')) { const g = gate; gate = null; const r = await get(k); await g; return r; }
+    return get(k);
+  };
+  chrome.hold = () => { let release, fail; gate = new Promise((res, rej) => { release = res; fail = rej; }); return { release, fail }; };
+  return chrome;
+}
+const panelText = doc => shadow(doc, 'sm-search')?.querySelector('.box')?.textContent || '';
+const card = (id, price) => ({ id, price, rating: '4.9', count: 100 });
+
+test('R6-159: ein langsamer älterer Lauf überschreibt das Ergebnis des neueren nicht', { skip }, async () => {
+  const chrome = gatedChrome();
+  const slow = chrome.hold();
+  const { doc, api } = makePage({ body: searchBody([card('111', 600)], false), chrome });
+  await sleep(30); // erster Lauf hängt
+  doc.body.innerHTML = searchBody([card('222', 450)], false);
+  await api.handleSearch();
+  assert.match(panelText(doc), /Titel 222/);
+  const before = chrome.data.lastSearch.order.join();
+  slow.release();
+  await sleep(30);
+  assert.equal(chrome.data.lastSearch.order.join(), before);
+});
+
+test('R6-159: nach dem Verlassen der Suche baut ein hängender Lauf kein Panel mehr', { skip }, async () => {
+  const chrome = gatedChrome();
+  const slow = chrome.hold();
+  const { w, doc, api } = makePage({ body: searchBody(), chrome });
+  await sleep(30);
+  w.history.pushState({}, '', '/rooms/111');
+  api.route();
+  slow.release();
+  await sleep(30);
+  assert.equal(doc.getElementById('sm-search'), null);
+});
