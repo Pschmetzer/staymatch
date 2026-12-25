@@ -28,3 +28,12 @@ test('R6-21: Fotos aus Seitendaten und Karte werden zusammengeführt', { skip },
   assert.deepEqual(l.images, [pic('s1'), pic('s2'), 'https://a0.muscache.com/111.jpg']);
   assert.equal(l.image, pic('s1'));
 });
+
+test('R6-22: der Pool behält Bild, die ersten 3 Fotos und propertyId', () => {
+  require('../extension/pool.js');
+  const l = { id: '1', propertyId: 'p1', image: pic(1), images: [1, 2, 3, 4, 5].map(pic) };
+  const item = globalThis.StayMatchPool.mergePool(null, 'https://www.airbnb.de/s/x', [l]).items['1'];
+  assert.equal(item.image, pic(1));
+  assert.equal(item.propertyId, 'p1');
+  assert.deepEqual(item.images, [1, 2, 3].map(pic));
+});
