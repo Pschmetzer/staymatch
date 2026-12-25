@@ -69,7 +69,7 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork)$"](${b});
     nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
     nwr["natural"="beach"](${b});
-    node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});
+    node["railway"~"^(station|subway_entrance|tram_stop|halt|funicular)$"](${b});
     node["public_transport"="station"](${b});
     nwr["shop"~"^(mall|department_store)$"](${b});
   );out center qt;`;

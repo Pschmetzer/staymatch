@@ -33,3 +33,8 @@ test('R6-196: Fähr- und Busbahnhöfe zählen nicht als Bahn', () => {
   assert.deepEqual(SM.categoriesOf({ amenity: 'bus_station', public_transport: 'station' }), []);
   assert.deepEqual(SM.categoriesOf({ railway: 'station', public_transport: 'station' }), ['transit']);
 });
+
+test('R6-197: Haltepunkte und Standseilbahnen zählen als ÖPNV und stehen in der Abfrage', () => {
+  for (const v of ['halt', 'funicular']) assert.deepEqual(SM.categoriesOf({ railway: v }), ['transit']);
+  assert.match(C.overpassQuery([1, 2, 3, 4]), /node\["railway"~"\^\([^)]*halt\|funicular/);
+});
