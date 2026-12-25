@@ -81,7 +81,10 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 .result:nth-child(n+9) { content-visibility:auto; contain-intrinsic-size:auto 560px; }
 .rh h3 { display:inline; font:inherit; margin:0; }
 .result .rh { margin:0; display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-weight:500; font-size:1.1875rem; }
-.score { font-size:1.625rem; font-weight:700; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.score { font-size:1.625rem; font-weight:700; color:var(--accent); }
+/* R6-308: durchsichtige Schrift nur, wo der Verlauf in den Text geschnitten wird; beim Drucken fehlen Hintergründe */
+@supports ((-webkit-background-clip:text) or (background-clip:text)) { .score { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; } }
+@media print { .result .score { background:none; color:#000; } }
 .bar { height:6px; background:var(--bg2); border-radius:3px; overflow:hidden; } .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
 .chips { display:flex; flex-wrap:wrap; gap:6px; }
 .chip { font-size:0.75rem; padding:3px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg2); }

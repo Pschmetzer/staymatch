@@ -65,3 +65,11 @@ test('R6-307: Karte baut Schichten nur bei geänderter Rangliste oder Karten-Opt
   assert.ok(calls.groups > m, 'anderer Umkreis: neu gezeichnet');
   assert.deepEqual(w.errors, []);
 });
+
+test('R6-308: Gesamtwert hat eine Rückfallfarbe und bleibt beim Drucken und im Kontrastmodus sichtbar', () => {
+  const css = read('app.html');
+  assert.match(css, /\.score \{[^}]*color:var\(--accent\)/);
+  assert.match(css, /@supports[^\n]*\.score \{[^}]*color:transparent/);
+  assert.match(css, /@media print \{ \.result \.score \{[^}]*color:#000/);
+  assert.match(css, /forced-colors: active[\s\S]*?\.result \.score \{[^}]*color:CanvasText/);
+});
