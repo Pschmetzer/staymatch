@@ -71,6 +71,7 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 .wishes legend { font-size:0.8125rem; color:var(--muted); padding:0; margin-bottom:4px; }
 .wishes label { display:flex; gap:8px; align-items:flex-start; margin:0; font-size:0.875rem; color:var(--text); cursor:pointer; }
 .wishes input { width:auto; margin-top:4px; }
+#suiteHint { margin:0; }
 .wishes small, .wishes .sep { color:var(--muted); font-size:0.75rem; }
 .hint { font-size:0.8125rem; color:var(--dim); margin-top:10px; } .hint a { color:var(--muted); }
 #status { color:var(--muted); margin:6px 0 12px; }
@@ -285,6 +286,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
       <div class="sep">Without the plugin, “Entire place”, “Luxury”, “Superhost” (Airbnb filter for Superhosts only) and “Good Wi-Fi” (Airbnb Wi-Fi filter) work. Only the plugin checks everything else.</div>
       <label><input type="checkbox" value="whole"> Entire place, not a room</label>
       <label><input type="checkbox" value="luxury"> Luxury <small>(hotel style, suite, villa, penthouse)</small></label>
+      <p class="hint" id="suiteHint" role="status"></p>
       <label><input type="checkbox" value="private"> No commercial host</label>
       <label><input type="checkbox" value="trusted"> Superhost or Guest favourite</label>
       <label><input type="checkbox" value="reviews"> At least 20 reviews</label>

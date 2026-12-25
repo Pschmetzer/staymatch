@@ -70,6 +70,7 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 .wishes legend { font-size:0.8125rem; color:var(--muted); padding:0; margin-bottom:4px; }
 .wishes label { display:flex; gap:8px; align-items:flex-start; margin:0; font-size:0.875rem; color:var(--text); cursor:pointer; }
 .wishes input { width:auto; margin-top:4px; }
+#suiteHint { margin:0; }
 .wishes small, .wishes .sep { color:var(--muted); font-size:0.75rem; }
 .hint { font-size:0.8125rem; color:var(--dim); margin-top:10px; } .hint a { color:var(--muted); }
 #status { color:var(--muted); margin:6px 0 12px; }
@@ -284,6 +285,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
       <div class="sep">Ohne Plugin wirken „Ganze Unterkunft“, „Luxus“, „Superhost“ (Airbnb-Filter nur auf Superhosts) und „Gutes WLAN“ (Airbnb-Filter WLAN). Alles andere prüft nur das Plugin.</div>
       <label><input type="checkbox" value="whole"> Ganze Unterkunft, kein Zimmer</label>
       <label><input type="checkbox" value="luxury"> Luxus <small>(Hotel-Stil, Suite, Villa, Penthouse)</small></label>
+      <p class="hint" id="suiteHint" role="status"></p>
       <label><input type="checkbox" value="private"> Kein gewerblicher Anbieter</label>
       <label><input type="checkbox" value="trusted"> Superhost oder Gäste-Favorit</label>
       <label><input type="checkbox" value="reviews"> Mindestens 20 Bewertungen</label>

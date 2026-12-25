@@ -119,6 +119,7 @@
     // Suche und Laden
     'Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.': 'Place search is not available right now ({status}). Please try again in a moment.',
     'Stadt nicht gefunden': 'City not found',
+    'Hotel-Suiten zählen auf Airbnb als Zimmer. Mit „Ganze Unterkunft“ fallen sie heraus.': 'Airbnb counts hotel suites as rooms. “Entire place” filters them out.',
     'Gilt ab der nächsten Suche.': 'Applies from the next search.',
     'Suche Ankerpunkt …': 'Looking up anchor point …',
     'Ankerpunkt: {name}': 'Anchor point: {name}',
