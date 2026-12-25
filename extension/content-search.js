@@ -201,6 +201,17 @@
     ]);
   }
 
+  // R6-23: Kachel mit Initialen und Art-Emoji. Sie liegt unter dem Foto und bleibt sichtbar, wenn es fehlt, noch lädt oder kaputt ist.
+  const TYPES = [[/hotel|hostel|bed (?:and|&) breakfast|pension/i, '🏨'], [/zimmer|room|chambre|habitaci|stanza|quarto|kamer|pokój/i, '🛏️'],
+    [/haus|villa|house|cottage|chalet|finca|maison|casa|huis|dom\b/i, '🏡']];
+  const typeEmoji = kind => { const k = String(kind || '').split(/\s(?:in|à|en|a|w)\s/)[0]; return (TYPES.find(([re]) => re.test(k)) || [null, '🏢'])[1]; };
+  const initials = l => (String(l.title || l.kind || '').match(/[\p{L}\p{N}]+/gu) || []).slice(0, 2).map(w => Array.from(w)[0].toUpperCase()).join('');
+  function photo(l) {
+    const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
+    const img = l.image && !settings.blind ? h('img', { alt: l.title || l.kind || '', loading: 'lazy', referrerpolicy: 'no-referrer', src: l.image, onerror: e => e.target.remove() }) : null;
+    return [tile, img];
+  }
+
   function renderSearch() {
     const { ctx, trip, count, pages, quality: q } = lastView;
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
@@ -343,7 +354,7 @@
         : null,
       top.length && !compareMode ? top.map((l, i) => h('div', { class: 'item hotel' },
         h('div', { class: 'ph' },
-          l.image && !settings.blind ? h('img', { src: l.image, alt: l.title || l.kind || '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : null,
+          photo(l),
           h('span', { class: 'rank' }, `${i + 1}`),
           h('span', { class: 'score', title: coverageText(l) ? t('search.scoreTitleCov', { cov: coverageText(l) }) : t('search.scoreTitle') }, l.rank.score),
           l.rank.luxury?.state === true ? h('span', { class: 'lux', title: l.rank.luxury.words.join(', ') }, t('search.lux.badge') + (l.rank.luxury.words[0] ? ' · ' + l.rank.luxury.words[0] : '')) : null),

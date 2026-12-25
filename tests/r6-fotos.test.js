@@ -37,3 +37,23 @@ test('R6-22: der Pool behält Bild, die ersten 3 Fotos und propertyId', () => {
   assert.equal(item.propertyId, 'p1');
   assert.deepEqual(item.images, [1, 2, 3].map(pic));
 });
+
+const TRIP = { savedAt: 1, city: 'Barcelona', people: ['a', 'b'], nights: 4, budget: 2400, checkin: '2026-05-01', areas: [{ name: 'Gràcia', lat: 41.4, lon: 2.16, total: 82, min: 70, minName: 'Lena' }] };
+async function panel(store = {}, body = searchBody(), opts = {}) {
+  const env = D.makePage({ body, chrome: chromeMock({ trip: TRIP, ...store }), ...opts });
+  const box = await until(() => shadow(env.doc, 'sm-search')?.querySelector('.box'));
+  assert.ok(box, 'Panel fehlt');
+  return { ...env, box, root: () => shadow(env.doc, 'sm-search') };
+}
+
+test('R6-23: Kachel mit Initialen und Emoji; kaputtes Foto wird entfernt', { skip }, async () => {
+  const { box, w } = await panel();
+  const ph = box.querySelector('.item .ph');
+  assert.equal(ph.querySelector('.fallback .ini').textContent, 'T1');
+  assert.match(ph.querySelector('.fallback').textContent, /🏢/);
+  assert.equal(ph.querySelector('.fallback').getAttribute('aria-hidden'), 'true');
+  const img = ph.querySelector('img');
+  img.dispatchEvent(new w.Event('error'));
+  assert.equal(ph.querySelector('img'), null);
+  assert.ok(ph.querySelector('.fallback'));
+});
