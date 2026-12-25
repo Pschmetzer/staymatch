@@ -381,18 +381,11 @@
   }
   const dockToggle = () => saveSetting({ panelSide: settings.panelSide === 'left' && !settings.panelPos ? undefined : 'left', panelPos: undefined }).catch(() => {});
   keys.KeyD = () => { say(settings.panelSide === 'left' && !settings.panelPos ? t('panel.say.dockedRight') : t('panel.say.dockedLeft')); dockToggle(); };
-  // R6-44: ein mit ✕ geschlossenes Panel wieder aufbauen (Alt+Shift+M oder Knopf im Popup); true, wenn jetzt eines da ist
+  // R6-44: ein mit ✕ geschlossenes Panel wieder aufbauen (Alt+Shift+M); true, wenn jetzt eines da ist
   function showPanels() {
     if (['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) return true;
     return !!(SMC.search?.show() || SMC.room?.show());
   }
-  chrome.runtime?.onMessage?.addListener((msg, sender, reply) => {
-    if (msg?.type !== 'sm-show' || sender?.id !== chrome.runtime.id) return;
-    const shown = showPanels();
-    // schon offen, aber eingeklappt: aufklappen
-    for (const id of ['sm-search', 'sm-room']) rootOf(id)?.querySelector('.box')?.classList.remove('min');
-    reply({ shown });
-  });
   keys.KeyM = () => {
     if (!['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) { if (showPanels()) say(t('panel.say.expanded')); return; }
     for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); say(box.classList.contains('min') ? t('panel.say.collapsed') : t('panel.say.expanded')); } }

@@ -86,20 +86,11 @@ test('R6-43: ein 👎 aus einem anderen Tab wirkt beim nächsten Chip-Klick', { 
 const press = (w, code) => w.document.body.dispatchEvent(new w.KeyboardEvent('keydown', { code, altKey: true, shiftKey: true, bubbles: true, composed: true }));
 const closeBtn = doc => box(doc).querySelector('.head button:last-child');
 
-test('R6-44: nach ✕ holt Alt+Shift+M oder die Popup-Nachricht das Panel zurück', { skip }, async () => {
-  const chrome = chromeMock();
-  const messages = [];
-  chrome.runtime.id = 'x';
-  chrome.runtime.onMessage = { addListener: f => messages.push(f) };
-  const { doc, w } = await open({ chrome });
+test('R6-44: nach ✕ holt Alt+Shift+M das Panel aufgeklappt zurück', { skip }, async () => {
+  const { doc, w } = await open();
   closeBtn(doc).click();
   assert.equal(doc.getElementById('sm-search'), null);
   press(w, 'KeyM');
   assert.ok(box(doc).querySelector('.item'));
   assert.ok(!box(doc).classList.contains('min'));
-  closeBtn(doc).click();
-  let reply;
-  messages.forEach(f => f({ type: 'sm-show' }, { id: 'x' }, r => { reply = r; }));
-  assert.equal(reply.shown, true);
-  assert.ok(box(doc));
 });

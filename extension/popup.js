@@ -231,13 +231,6 @@ $('import').onclick = () => {
   const url = chrome.runtime?.getURL?.('options.html');
   if (url) window.open(url, '_blank'); else $('file').click(); // window.open: keine zusätzliche Berechtigung nötig
 };
-// R6-44: geschlossenes Panel im aktiven Tab wieder einblenden (ohne tabs-Berechtigung: nur die Tab-Nummer)
-$('showPanel').onclick = async () => {
-  let shown = false;
-  try { const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); shown = !!(await chrome.tabs.sendMessage(tab.id, { type: 'sm-show' }))?.shown; } catch {}
-  $('showPanelInfo').textContent = shown ? '' : t('popup.showPanel.none');
-  if (shown) window.close();
-};
 $('options').onclick = () => { try { chrome.runtime.openOptionsPage(); } catch { $('import').click(); } };
 $('file').onchange = async e => {
   try {
