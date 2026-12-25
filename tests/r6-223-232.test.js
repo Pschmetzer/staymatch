@@ -92,3 +92,7 @@ test('R6-230: über 1 km nennt die Karte zusätzlich die Radzeit', () => {
   assert.equal(bike(1000), 0); assert.equal(bike(3000), 16); assert.equal(bike(null), 0);
   assert.match(js, /const ride = cb \? ' · 🚲 ' \+ t\('Zentrum mit dem Rad ≈ \{m\} Min\.'/);
 });
+
+test('R6-231: Ergebniskarten ab der 9. werden erst bei Bedarf gerendert', () => {
+  for (const f of ['app.html', 'en/app.html']) assert.match(web(f), /\.result:nth-child\(n\+9\) \{ content-visibility:auto; contain-intrinsic-size:auto 560px; \}/);
+});

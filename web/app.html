@@ -76,6 +76,8 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 @media (min-width:901px) and (min-height:820px) { #mapSection { position:sticky; top:72px; z-index:4; background:var(--bg); } #results { scroll-margin-top:600px; } }
 #map { height:340px; border-radius:20px; border:1px solid var(--line); margin-bottom:16px; }
 .result { display:grid; gap:9px; margin-bottom:14px; }
+/* R6-231: nach „Mehr anzeigen“ erst rendern, was sichtbar wird; die ersten 8 bleiben normal, damit beim Neuzeichnen nichts springt */
+.result:nth-child(n+9) { content-visibility:auto; contain-intrinsic-size:auto 560px; }
 .rh h3 { display:inline; font:inherit; margin:0; }
 .result .rh { margin:0; display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-weight:500; font-size:1.1875rem; }
 .score { font-size:1.625rem; font-weight:700; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
