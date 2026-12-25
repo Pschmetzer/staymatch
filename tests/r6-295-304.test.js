@@ -78,3 +78,16 @@ test('R6-298: „lieber nicht“ zieht Punkte ab statt auszuschließen, überste
   const G = globalThis.StayMatchGroup;
   assert.deepEqual(G.decodePerson(G.encodePerson({ name: 'A', type: 'chill', soft: ['shop'] })).soft, ['shop']);
 });
+
+test('R6-299: per „Nie“ ausgeschlossene Viertel lassen sich mit Grund zeigen', dom, async () => {
+  const w = boot([{ name: 'Lena', type: 'sights', veto: ['party'] }]);
+  const $ = id => w.document.getElementById(id);
+  await search(w, 'Wien');
+  assert.equal($('exclWrap').hidden, false);
+  assert.ok(+$('exclCount').textContent > 0);
+  assert.equal($('excluded').hidden, true);
+  $('showExcl').checked = true; $('showExcl').dispatchEvent(new w.Event('change'));
+  assert.equal($('excluded').hidden, false);
+  assert.match($('excluded').querySelector('li').textContent, /Lena: nie Party/);
+  assert.ok($('excluded').querySelectorAll('li').length <= 8);
+});

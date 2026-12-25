@@ -744,6 +744,7 @@ function clearResults(msg, keepHead) {
   for (const l of [layer, poiLayer]) if (l) l.remove(); // alte Kreise, Pins und Orte weg
   layer = poiLayer = null; circles = []; renderMap.key = null;
   if (!keepHead) lastView = null;
+  renderExcluded([]);
   if (msg) $('status').textContent = msg;
   dispatchEvent(new Event('staymatch:render'));
 }
@@ -811,8 +812,9 @@ function computeRest(r) {
   ranked.forEach((a, i) => { a.delta = prev && prev.has(areaKey(a)) ? prev.get(areaKey(a)) - i : null; });
   lastView = { data: lastData, sortMode, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
     awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null };
+  const excluded = SM.sortAreas(withData.filter(a => a.vetoes.length), 'fair');
   if (!ranked.length) {
-    clearResults('', true); renderHead();
+    clearResults('', true); renderHead(); renderExcluded(excluded);
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
       : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus oder mach daraus „lieber nicht“.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
@@ -826,7 +828,7 @@ function computeRest(r) {
   renderHead();
   renderWhatIf(byTotal, SM.sortAreas(withData, 'fair'), ppl);
   renderLinkFavs();
-  renderResults();
+  renderResults(); renderExcluded(excluded, byTotal[0]);
   const left = (onlyFav ? pool.length : SM.pickDiverse(pool, Infinity, minDist).length) - ranked.length; // nur, was „Mehr“ wirklich zeigen kann
   $('more').hidden = !(ranked.length >= shown && left > 0);
   $('more').textContent = t('{n} weitere Viertel anzeigen ({left} übrig)', { n: Math.min(8, left), left });
@@ -838,6 +840,17 @@ let rescoreTimer = null;
 const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); const st = $('status'); st.classList.remove('sr'); st.textContent = t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.'); } }, 250); };
 $('more').onclick = () => { shown += 8; renderMap.keep = true; compute(); }; // Karte springt bei „Mehr“ nicht weg
 $('onlyFav').addEventListener('change', () => { shown = 8; compute(); });
+
+// R6-299: per „Nie“ ausgeschlossene Viertel auf Wunsch mit Grund zeigen, sonst fehlt das beste Viertel still
+const EXCL_MAX = 8;
+function renderExcluded(list, best) {
+  const box = $('excluded');
+  $('exclWrap').hidden = !list.length; $('exclCount').textContent = String(list.length);
+  box.hidden = !list.length || !$('showExcl').checked;
+  box.innerHTML = box.hidden ? '' : `<h3>${t('Ausgeschlossen durch „Nie“')}</h3><ul class="excl">${list.slice(0, EXCL_MAX).map(a => `<li><b>${escapeHtml(a.name)}</b> · ${t('{n}/100', { n: a.group.total })}<br>${escapeHtml(a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) })).join(', '))}${best && a.group.total > best.group.total ? `<br><span class="warn">${t('Hätte eine höhere Wertung als Platz 1.')}</span>` : ''}</li>`).join('')}</ul>`
+    + (list.length > EXCL_MAX ? `<p class="muted">${t('Die {n} mit der höchsten Wertung von {all}.', { n: EXCL_MAX, all: list.length })}</p>` : '');
+}
+$('showExcl').addEventListener('change', () => compute());
 
 // Kopfzeile: was wurde berechnet, Sortierung, Datenstand
 function renderHead() {

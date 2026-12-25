@@ -76,6 +76,7 @@
   "Ohne Namen teilen (Mitreisende erscheinen als „Person 1, 2 …“)": "Share without names (travel companions appear as “Person 1, 2 …”)",
   "Nur Initialen teilen (aus „Anna Berg“ wird „A. B.“)": "Share initials only (“Anna Berg” becomes “A. B.”)",
   "Alle lokalen Daten löschen": "Delete all local data",
+  "Auch ausgeschlossene zeigen (<span id=\"exclCount\">0</span>)": "Also show excluded (<span id=\"exclCount\">0</span>)",
   "Neu beginnen (Favoriten bleiben)": "Start over (keeps favourites)",
   "Mit dem Link öffnest du deine Suche auf einem anderen Gerät oder teilst sie mit Mitreisenden. Die Daten stehen nur im Link.": "Use the link to open your search on another device or share it with your travel companions. The data is stored only in the link.",
   "Daten: OpenStreetMap (Orte im Umkreis, nähere zählen mehr). Für Ortssuche, Orte und Kartenkacheln werden OpenStreetMap-Dienste angefragt. <a href=\"/datenschutz\">Datenschutz</a>.": "Data: OpenStreetMap (places within the radius, closer ones count more). OpenStreetMap services are queried for place search, places and map tiles. <a href=\"/datenschutz\">Privacy policy (German)</a>.",

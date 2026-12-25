@@ -100,6 +100,8 @@ a.btn { display:inline-block; background:var(--btn); color:var(--btnText); text-
 .trow output { font-size:0.75rem; color:var(--muted); text-align:right; } .trow .veto { display:flex; gap:4px; align-items:center; font-size:0.75rem; }
 .trow .veto input { width:auto; }
 input[type=range] { padding:0; border:0; background:none; accent-color:var(--accent); }
+.excl { list-style:none; margin:0; padding:0; display:grid; gap:8px; } .excl li { border:1px dashed var(--line); border-radius:14px; padding:10px 14px; color:var(--muted); background:var(--bg2); overflow-wrap:anywhere; }
+#excluded h3 { font-size:1rem; margin:18px 0 8px; }
 .wchips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
 .wchip { font-size:0.8125rem; padding:5px 11px; border-radius:999px; background:var(--card); }
 .wchip[data-s="0"] { color:var(--muted); } .wchip[data-s="1"] { border-color:var(--good); } .wchip[data-s="2"] { border:2px solid var(--good); background:color-mix(in srgb, var(--good) 16%, var(--card)); } .wchip[data-s="3"] { border:1px dashed var(--warn); color:var(--warn); }
@@ -429,12 +431,14 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
       <span id="resSummary"></span>
       <label for="sort">Sort <select id="sort"></select></label>
       <label><input type="checkbox" id="onlyFav"> Favourites only (<span id="favCount">0</span>)</label>
+      <label id="exclWrap" hidden><input type="checkbox" id="showExcl"> Also show excluded (<span id="exclCount">0</span>)</label>
     </div>
     <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
     <div id="compare"></div><p class="sr" id="cmpMsg" role="status"></p>
     <h2 class="sr">Results</h2>
     <div id="results" aria-busy="false"></div>
     <button type="button" class="link" id="more" hidden>Show more neighbourhoods</button>
+    <div id="excluded" hidden></div>
   </section>
 </div>
 </main>
