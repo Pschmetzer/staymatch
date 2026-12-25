@@ -226,6 +226,14 @@
     'Der Link ist beschädigt oder zu alt.': 'The link is damaged or too old.',
     '✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für dich.': '✅ Plugin connected: on the Airbnb page you will see the top 3 for you right away.',
     '✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für euch.': '✅ Plugin connected: on the Airbnb page you will see the top 3 for you all right away.',
+    'Vorschläge': 'Suggestions',
+    'Umkreis 1,2 km': 'Radius 1.2 km',
+    'Umkreis 2 km': 'Radius 2 km',
+    'Zentrumsfilter aufheben': 'Remove the centre filter',
+    'Bahn-Filter aufheben': 'Remove the train filter',
+    'Restaurant-Filter aufheben': 'Remove the restaurant filter',
+    'Vetos entfernt.': 'Vetoes removed.',
+    'Vetos entfernen': 'Remove vetoes',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

@@ -701,7 +701,39 @@ function migrateKeys(d) {
   } catch (e) { console.debug(e); }
 }
 const favSet = () => new Set(arr(favStore()[lastData && lastData.q], 200));
+// R6-265: Knöpfe unter der Meldung zur leeren Liste; ohne Einträge verschwindet der Block
+function emptyActions(list) {
+  let box = $('emptyActions');
+  if (!list.length) { box?.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'emptyActions'; box.className = 'choices'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('Vorschläge')); $('status').after(box); }
+  box.innerHTML = '';
+  for (const [label, act] of list) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    b.onclick = () => act();
+    box.appendChild(b);
+  }
+}
+// Ein Knopf ändert eine Einstellung: wie eine eigene Eingabe behandeln, Fokus auf die neue Meldung (der Knopf ist gleich weg)
+function loosen(id, value) {
+  $(id).value = value; window.syncRadiusSeg?.(); formEdit(); saveForm(); shown = 8;
+  $('status').focus({ preventScroll: true }); compute();
+}
+function emptyChoices() {
+  const r = radius(), out = [];
+  const wider = [1200, 2000].find(x => x > r);
+  if (wider) out.push([wider === 1200 ? t('Umkreis 1,2 km') : t('Umkreis 2 km'), () => loosen('radius', String(wider))]);
+  if (+$('maxcenter').value) out.push([t('Zentrumsfilter aufheben'), () => loosen('maxcenter', '0')]);
+  if (+$('maxtransit').value) out.push([t('Bahn-Filter aufheben'), () => loosen('maxtransit', '0')]);
+  if (+$('minfood').value) out.push([t('Restaurant-Filter aufheben'), () => loosen('minfood', '0')]);
+  return out;
+}
+function removeVetoes() {
+  offerUndo(t('Vetos entfernt.'));
+  people.forEach(p => delete p.veto); shown = 8;
+  $('status').focus({ preventScroll: true }); save(); renderPeople();
+}
 function clearResults(msg, keepHead) {
+  emptyActions([]);
   $('results').innerHTML = ''; $('compare').innerHTML = ''; $('whatif').innerHTML = $('whatif').smHtml = ''; if ($('linkFavs')) $('linkFavs').hidden = true; $('reshead').hidden = !keepHead; $('more').hidden = true;
   for (const l of [layer, poiLayer]) if (l) l.remove(); // alte Kreise, Pins und Orte weg
   layer = poiLayer = null; circles = []; renderMap.key = null;
@@ -781,8 +813,10 @@ function computeRest(r) {
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
       : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
+    if (!onlyFav) emptyActions([...emptyChoices(), ...(vetoed ? [[t('Vetos entfernen'), removeVetoes]] : [])]);
     return;
   }
+  emptyActions([]);
   say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
