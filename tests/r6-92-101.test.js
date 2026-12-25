@@ -15,3 +15,10 @@ test('R6-92: „in der Nähe von“, „near“, „près de“ gehören nicht z
     ['Zimmer in der Altstadt', 'Altstadt'], ['Kamer in Den Haag', 'Den Haag'], ['Piso en La Latina', 'La Latina'],
   ]) assert.equal(P.localityFromTitle(title), place, title);
 });
+
+test('R6-93: nach „bei“ nur ein Ort, keine Gastgeber', () => {
+  for (const [title, place] of [
+    ['Zimmer bei Anna in Berlin', 'Berlin'], ['Zimmer bei Familie Müller', null], ['Zimmer in Berlin bei Familie Müller', 'Berlin'],
+    ['Privatzimmer bei Anna', null], ['Wohnung bei Frau Huber', null], ['Ferienwohnung bei uns', null], ['Ferienwohnung bei Salzburg', 'Salzburg'],
+  ]) assert.equal(P.localityFromTitle(title), place, title);
+});

@@ -194,10 +194,20 @@
   const LOCALITY_RE = new RegExp(`^(.*)(?:^|\\s)(${PREP})\\s+(.+?)\\s*$`, 'i'); // R7: w, v, am, auf, σε; R5-88: polnisch „na“, „we Wrocławiu“
   // Nur kleingeschriebene Artikel: „Den Haag“, „La Latina“ und „The Hague“ sind Namen
   const ARTICLE = /^(?:der|dem|den|das|die|the)\s+(?=\S)/;
+  // R6-93: nach „bei“ steht oft die Gastgeberin („Zimmer bei Familie Müller“). Als Ort zählt es nur groß geschrieben,
+  // ohne Anrede und nicht bei Zimmern (dort ist „bei Anna“ von „bei Bonn“ nicht zu unterscheiden: lieber kein Ort als ein falscher).
+  const HOST_WORD = /^(?:(?:der|dem|den|einer?|einem|uns)(?![\p{L}])|(?:Familie|Fam\.|Frau|Herrn?|Oma|Opa|Freunden)(?![\p{L}]))/u;
+  const placeAfterBei = (rest, before) => /^\p{Lu}/u.test(rest) && !HOST_WORD.test(rest) && !/zimmer(?![\p{L}])/iu.test(before);
   function localityFromTitle(kind) {
-    const m = String(kind || '').match(LOCALITY_RE);
-    // R5-88: „Wohnung in Gràcia, Barcelona“ → „Gràcia“ (erster Teil vor dem Komma)
-    return m ? m[3].split(',')[0].trim().replace(ARTICLE, '') || null : null;
+    let text = String(kind || '');
+    for (;;) {
+      const m = text.match(LOCALITY_RE);
+      if (!m) return null;
+      // abgelehntes „bei …“ abschneiden und davor weitersuchen („Zimmer in Berlin bei Familie Müller“ → „Berlin“)
+      if (m[2].toLowerCase() === 'bei' && !placeAfterBei(m[3], m[1])) { text = m[1]; continue; }
+      // R5-88: „Wohnung in Gràcia, Barcelona“ → „Gràcia“ (erster Teil vor dem Komma)
+      return m[3].split(',')[0].trim().replace(ARTICLE, '') || null;
+    }
   }
 
   // 1) Daten, die Airbnb beim ersten Laden in die Seite schreibt.
