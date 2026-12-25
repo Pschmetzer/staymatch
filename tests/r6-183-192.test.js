@@ -76,3 +76,9 @@ test('R6-186: der Ergebnis-Kopf nennt die gewählten Wünsche', { skip }, async 
   await wish(w, 'luxury', false); await wish(w, 'whole', false); await wish(w, 'quiet', false);
   assert.doesNotMatch($(w, 'resSummary').textContent, /Wünsche/);
 });
+
+test('R6-187: es steht da, welche Wünsche nur das Plugin prüft (deutsch und englisch)', () => {
+  const read = f => fs.readFileSync(path.join(web, f), 'utf8');
+  assert.match(read('app.html'), /Ohne Plugin wirken nur „Ganze Unterkunft“ und „Luxus“/);
+  assert.match(read('en/app.html'), /Without the plugin, only “Entire place” and “Luxury” do anything/);
+});
