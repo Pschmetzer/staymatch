@@ -2034,11 +2034,15 @@
   });
   // R5-176 bis R5-178
   I.add('de', {
+    'hints.l.street': 'laute Straße', 'hints.neg.street': 'kein Straßenlärm', 'hints.l.nightclub': 'Nachtclub in der Nähe', 'hints.neg.nightclub': 'kein Nachtclub',
+    'hints.l.latecheckin': 'Check-in spät', 'hints.l.parking': 'Parkplatz schwierig',
     'search.endPrice': 'Endpreis laut Detailseite: {p}',
     'search.endPrice.check': 'Endpreis auf Detailseite prüfen',
     'popup.endPrice': 'Endpreis laut Detailseite: {p} ({from} bis {to})',
   });
   I.add('en', {
+    'hints.l.street': 'noisy street', 'hints.neg.street': 'no street noise', 'hints.l.nightclub': 'nightclub nearby', 'hints.neg.nightclub': 'no nightclub',
+    'hints.l.latecheckin': 'late check-in', 'hints.l.parking': 'parking is difficult',
     'search.endPrice': 'Final price on the listing page: {p}',
     'search.endPrice.check': 'Check the final price on the listing page',
     'popup.endPrice': 'Final price on the listing page: {p} ({from} to {to})',

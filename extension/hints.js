@@ -199,6 +199,37 @@
     ['WLAN defekt', new RegExp([
       String.raw`(?:wlan|wifi|wi-fi|internet)\b[^.]{0,20}\b(?:funktionierte nicht|ging nicht|did(?:n't| not) work|not working|ne marchait pas|ne fonctionnait pas|no funcionaba|non funzionava|werkte niet|nie działał\p{L}*)`,
     ].map(w).join('|')), false, false],
+    // R5-177: Straße, Nachtclub, später Check-in, Parkplatz (DE/EN/FR/ES/IT/NL/PL). Heizung gibt es schon („Heizung defekt“).
+    ['street', new RegExp([
+      String.raw`(?:laute[nrs]?|vielbefahrene[nrs]?|stark befahrene[nrs]?)\s+(?:haupt)?stra(?:ß|ss)e`,
+      String.raw`(?:busy|noisy|loud) (?:main )?(?:road|street)|(?:street|road|traffic) noise`,
+      String.raw`rue (?:très )?(?:bruyante|passante|fréquentée)|bruit de la (?:rue|circulation)`,
+      String.raw`calle (?:muy )?(?:ruidosa|transitada)|ruido (?:de la calle|del tráfico)`,
+      String.raw`strada (?:molto )?(?:rumorosa|trafficata)|rumore (?:della strada|del traffico)`,
+      String.raw`(?:drukke|lawaaierige) (?:straat|weg)|straatlawaai|verkeerslawaai`,
+      String.raw`(?:ruchliw\p{L}*|głośn\p{L}*) ulic\p{L}*|hałas (?:z|od) ulicy`,
+    ].map(w).join('|')), false, true],
+    ['nightclub', new RegExp([
+      String.raw`nachtclubs?|diskothek\p{L}*|disco|night ?clubs?|boîtes? de nuit|discotecas?|discotec[ah]e|discotheek|klub\p{L}* nocn\p{L}*|dyskotek\p{L}*`,
+    ].map(w).join('|')), false, true],
+    ['latecheckin', new RegExp([
+      String.raw`check-?in (?:war |ging |klappte )?(?:erst (?:sehr )?spät|verspätet)|(?:lange )?auf (?:den schlüssel|die schlüssel|den check-?in) (?:ge)?warte[nt]`,
+      String.raw`check-?in was (?:very )?(?:late|delayed)|had to wait (?:\p{L}+ )?(?:to check ?in|for (?:the )?keys?)`,
+      String.raw`(?:arrivée|check-?in) (?:très )?retardée?|attendre (?:longtemps )?(?:les clés|pour entrer)`,
+      String.raw`check-?in (?:se )?retras\p{L}*|esperar (?:mucho )?(?:las llaves|para entrar)`,
+      String.raw`check-?in (?:in ritardo|ritardato)|aspettare (?:a lungo )?(?:le chiavi|per entrare)`,
+      String.raw`check-?in was (?:erg )?(?:laat|vertraagd)|lang (?:moeten )?wachten op de sleutels?`,
+      String.raw`opóźnion\p{L}* zameldowani\p{L}*|długo czeka\p{L}* na klucz\p{L}*`,
+    ].map(w).join('|')), false, false],
+    ['parking', new RegExp([
+      String.raw`(?:keine?n?) parkpl(?:a|ä)tz\p{L}*|parkplatz(?:suche|situation)? (?:ist |war )?(?:sehr )?(?:schwierig|schwer|ein problem|katastrophal)|schwer (?:zu parken|einen parkplatz)`,
+      String.raw`no parking|parking (?:is |was )?(?:very )?(?:difficult|hard|a nightmare|a problem|expensive)|(?:hard|difficult) to park`,
+      String.raw`pas de parking|difficile de se garer|stationnement (?:très )?(?:difficile|compliqué)`,
+      String.raw`sin aparcamiento|no hay (?:aparcamiento|parking)|difícil (?:aparcar|estacionar)`,
+      String.raw`senza parcheggio|niente parcheggio|difficile (?:parcheggiare|trovare parcheggio)`,
+      String.raw`geen parkeerplaats\p{L}*|parkeren (?:is |was )?(?:erg )?(?:lastig|moeilijk|duur)`,
+      String.raw`brak (?:parkingu|miejsc parkingowych)|trudno zaparkować|problem z (?:parkowaniem|parkingiem)`,
+    ].map(w).join('|')), false, false],
   ].map(([label, re, pos, flip]) => [label, U(EXTRA[label] ? new RegExp(re.source + '|' + EXTRA[label].map(w).join('|')) : re), pos, flip]);
   const NEG = U(/\b(nicht|kein|keine|keinen|nie|not|never|no|wasn't|isn't|pas|jamais|aucun\p{L}*|sans|nunca|sin|nada|tampoco|non|mai|senza|niente|niet|geen|nooit|zonder|bez|brak|nigdy|żadn\p{L}*)\b/);
   // R9: „sans doute“, „sin duda“ … sind keine Verneinung; Verneinung gilt nur im selben Teilsatz

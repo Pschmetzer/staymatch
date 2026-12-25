@@ -12,6 +12,9 @@ const EXT = path.join(__dirname, '..', 'extension');
 const EXCEPT = [
   { datei: 'parse.js', text: 'Gäste-Favorit', grund: 'interne Kennung der Plakette in gespeicherten Daten; angezeigt wird sie über rank.badgeLabel()' },
   { datei: 'hints.js', text: 'heizung', grund: 'Erkennungsmuster (String.raw) für deutsche Bewertungstexte, kein Oberflächentext' },
+  { datei: 'hints.js', text: 'vielbefahrene', grund: 'Erkennungsmuster (String.raw) für deutsche Bewertungstexte, kein Oberflächentext' },
+  { datei: 'hints.js', text: 'verspätet', grund: 'Erkennungsmuster (String.raw) für deutsche Bewertungstexte, kein Oberflächentext' },
+  { datei: 'hints.js', text: 'parkplatz', grund: 'Erkennungsmuster (String.raw) für deutsche Bewertungstexte, kein Oberflächentext' },
   { datei: 'hints.js', text: 'wlan|wifi', grund: 'Erkennungsmuster (String.raw) für deutsche Bewertungstexte, kein Oberflächentext' },
 ];
 // Generierte oder gemeinsame Dateien: core.js kommt aus shared/core.js (Website und Plugin), i18n.js ist der Motor, strings.js das Wörterbuch.
