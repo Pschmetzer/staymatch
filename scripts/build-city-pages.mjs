@@ -205,7 +205,7 @@ export function renderPage(file, d, ctx = {}) {
   const picks = [['party', 'Party'], ['family', 'Familien'], ['chill', 'Ruhe']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
   const desc = `Wo übernachten in ${name}? ${picks.join(', ')}. ${r.eligible} Viertel aus OpenStreetMap-Daten verglichen, Stand ${dateDe}.`;
   const appUrl = `/app?c=${encodeURIComponent(name)}`;
-  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.png`;
+  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.jpg`;
   const others = (ctx.cities || []).filter(c => c.slug !== key);
   const sections = TYPES.map(([k, label, text]) => `<section id="${k}">
 <h2>${esc(label)}</h2>
@@ -308,7 +308,7 @@ export function renderPageEn(file, d, ctx = {}) {
   const picks = [['party', 'Party'], ['family', 'Families'], ['chill', 'Quiet']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
   const desc = `Where to stay in ${name}? ${picks.join(', ')}. ${r.eligible} neighborhoods compared from OpenStreetMap data, as of ${date}.`;
   const appUrl = `/en/app?c=${encodeURIComponent(name)}`;
-  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.png`;
+  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.jpg`;
   const others = (ctx.cities || []).filter(c => c.slug !== key);
   const sections = TYPES_EN.map(([k, label, text]) => `<section id="${k}">
 <h2>${esc(label)}</h2>
@@ -432,7 +432,7 @@ export function renderOverview(lang, items) {
 <link rel="alternate" hreflang="x-default" href="${de ? url : alt}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="${de ? 'de_DE' : 'en_US'}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${BASE}/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${BASE}/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#fbfaf8">
