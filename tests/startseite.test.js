@@ -43,3 +43,13 @@ test('Städtekacheln mit Bild: alt nennt Stadt und KI-Bild, Linkname ohne Doppel
     for (const [, alt, hidden, name] of tiles) { assert.equal(alt, `${name}, ${note}`, file); assert.ok(hidden, name); }
   }
 });
+
+test('DE und EN teilen ein Startseiten-Skript mit denselben Textschlüsseln (R6-398)', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8');
+  for (const f of ['index.html', 'en.html']) assert.match(read(f), /<script src="home-page\.js"><\/script>/, f);
+  const T = new Function('document', read('home-page.js').split('  const $ = ')[0] + '; return T;');
+  const de = T({ documentElement: { lang: 'de' } }), en = T({ documentElement: { lang: 'en' } });
+  assert.deepEqual(Object.keys(en), Object.keys(de));
+  assert.notEqual(de.copy, en.copy);
+});

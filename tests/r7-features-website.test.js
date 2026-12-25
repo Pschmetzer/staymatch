@@ -154,23 +154,16 @@ test('Link-Prüfung nutzt genau die Airbnb-Domains aus shared/core.js', () => {
   }
 });
 
-test('DE und EN: Skript außer den Texten (T) und CSS sind identisch', () => {
-  const script = (h) => h.slice(h.lastIndexOf('<script>\n  // Texte'), h.indexOf('</script>', h.lastIndexOf('<script>\n  // Texte')))
-    .replace(/const T = \{[\s\S]*?\};\n/, '');
-  const de = read('index.html'), en = read('en.html');
-  assert.ok(script(de).length > 5000);
-  assert.equal(script(en), script(de));
-  for (const h of [de, en]) assert.ok(h.includes('<link rel="stylesheet" href="site.css">') && !h.includes('<style>'), 'CSS kommt aus der gemeinsamen site.css');
+test('DE und EN: CSS kommt aus der gemeinsamen site.css (Skript: home-page.js, siehe startseite.test.js)', () => {
+  for (const f of Object.values(pages)) {
+    const h = read(f);
+    assert.ok(h.includes('<link rel="stylesheet" href="site.css">') && !h.includes('<style>'), f);
+  }
 });
 
 test('DE und EN: dieselben IDs, Formularfelder und Anker', () => {
   const ids = (h) => [...h.matchAll(/\b(?:id|name)="([\w-]+)"|href="#([\w-]+)"/g)].map((m) => m[0]).sort();
   assert.deepEqual(ids(read('en.html')), ids(read('index.html')));
-});
-
-test('DE und EN: T hat dieselben Schlüssel', () => {
-  const keys = (h) => [.../const T = \{([\s\S]*?)\};\n/.exec(h)[1].matchAll(/(?:^|[,{]\s*)(\w+):/g)].map((m) => m[1]).sort();
-  assert.deepEqual(keys(read('en.html')), keys(read('index.html')));
 });
 
 test('Startseite: neue Werkzeuge wecken keine Erwartungen an Dienste Dritter', () => {
