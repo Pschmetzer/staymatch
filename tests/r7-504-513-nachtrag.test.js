@@ -25,3 +25,14 @@ test('R7-505 Nachtpreise ohne Gebühren: Hinweis steht sichtbar im Panel, nicht 
   assert.equal(box.textContent.split('Gesamtpreis anzeigen').length, 2);
   assert.equal((await panel(CARDS(false))).querySelector('.sm-totalswitch'), null);
 });
+
+test('R7-506 Verschiebe-Links: Mediane bei Anreise ±1 Tag werden verglichen', () => {
+  const e = (ci, med, nights = 3) => ({ path: '/s/X', ci, nights, med, cur: '€' });
+  const now = e('2026-05-05', 100);
+  const notes = log => X.priceHistoryNotes(log, now).filter(t => t.startsWith('Anreise'));
+  assert.deepEqual(notes([e('2026-05-04', 90), e('2026-05-06', 120)]), [
+    'Anreise 2026-05-04: Mitte 90 € pro Nacht, 10 % günstiger als bei dieser Suche',
+    'Anreise 2026-05-06: Mitte 120 € pro Nacht, 20 % teurer als bei dieser Suche']);
+  assert.match(notes([e('2026-05-06', 101)])[0], /etwa wie/);
+  assert.deepEqual(notes([e('2026-05-07', 90), e('2026-05-04', 90, 5), { ...e('2026-05-04', 90), path: '/s/Y' }]), []);
+});
