@@ -1,0 +1,18 @@
+'use strict';
+// R7-591 bis R7-600
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+require('../extension/i18n.js'); require('../extension/strings.js'); require('../extension/core.js');
+require('../extension/parse.js'); require('../extension/rank.js'); require('../extension/hints.js'); require('../extension/extras.js');
+const R = globalThis.StayMatchRank, H = globalThis.StayMatchHints, X = globalThis.StayMatchExtras;
+
+test('R7-593: Souterrain zählt als dunkel, nur mit Wohnbezug', () => {
+  const found = t => H.reviewHintData(t).some(h => JSON.stringify(h).includes('dunkel'));
+  assert.ok(found('Die Wohnung liegt im Souterrain.'));
+  assert.ok(found('It is a basement apartment.'));
+  assert.ok(!found('Die Waschmaschine steht im Souterrain.'));
+  const x = X.roomExtras({ desc: 'Gemütliche Souterrainwohnung' });
+  assert.equal(x.basement, true);
+  assert.ok(X.roomNotes(x, { wishes: ['workspace'] }).warn.some(w => w.startsWith('Souterrain')));
+  assert.ok(X.roomNotes(x, {}).info.some(w => w.startsWith('Souterrain')));
+});
