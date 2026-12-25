@@ -468,6 +468,10 @@
     const med = ctx.medianNight?.[normCur(l.currency) || '€'];
     if (med && l.nightPrice != null && ctx.nights && l.allTotal != null && l.nightPrice < med && l.allTotal / ctx.nights > med * 1.05) { warn.push(t('rank.lure')); short.warn.push(t('rank.lureShort')); }
     else if (fees != null && fees >= 0.25) warn.push(t('rank.fees', { pct: Math.round(fees * 100) }));
+    // R6-62: Nachtpreis im Vergleich zum Median der bewerteten Unterkünfte (gleiche Währung), auch ohne Budget nützlich
+    const night = l.priceImplausible || ctx.priceUnsure ? null : perNight(l, ctx.nights);
+    const offPct = med && night != null ? Math.round((night / med - 1) * 100) : 0;
+    if (Math.abs(offPct) >= 5) info.push(t(offPct < 0 ? 'rank.price.belowMedian' : 'rank.price.aboveMedian', { pct: Math.abs(offPct) }));
     if (ctx.ratingMedian && l.rating != null && (l.reviewCount || 0) >= 5 && l.rating < ctx.ratingMedian - 0.1) info.push(t('rank.rating.below', { r: sepNum(l.rating, 2), m: sepNum(ctx.ratingMedian, 2) }));
     if (people === 2 && l.bedKinds && !l.bedKinds.double && (l.bedKinds.single || 0) >= 2) { warn.push(t('rank.singles')); short.warn.push(t('rank.singlesShort')); }
     if (assumption) info.push(assumption);

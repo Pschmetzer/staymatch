@@ -63,7 +63,7 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 59. **R6-59** **[UX] Budget „gesamt“ statt „pro Nacht“** (content-search.js:116-119) – Direkt-Modus nur pro Nacht; Umschalter Gesamtbudget (rechnet mit `nights`) wie im Viertel-Finder – S
 60. **R6-60** **[UX] Kinder und Babys zählen nicht mit** (content-search.js:64, parse.js:295) – `people` nimmt `adults` oder Reisegruppe; `children` (Betten) werden ignoriert, `infants` nicht – S
 61. **R6-61** **[UX] Preis ohne Budget nicht bewertet** (rank.js:81,269) – Ohne Budget ist `price` immer `null`, Top 3 enthalten oft die teuersten; als Ersatz Position im Seitenmedian (Quantil) – M
-62. **R6-62** **[UX] Preis relativ zur Seite zeigen** (rank.js:364-365, content-search.js:155) – „18 % unter dem Median dieser Seite“ als Kontext, ohne Budget nützlich – S
+62. **R6-62** **[UX] Preis relativ zur Seite zeigen** (rank.js:364-365, content-search.js:155) – „18 % unter dem Median dieser Seite“ als Kontext, ohne Budget nützlich – S. Status: PR (Info-Zeile „… % unter/über dem Median dieser Suche“ ab 5 % Abstand und 5 Preisen) [dc-task:1398730112]
 63. **R6-63** **[UX] Zeit seit der Auswertung** (content-search.js:78,121) – Nach langem Offenbleiben sind Preise veraltet; „Stand vor 12 Min.“ und sanfte Neuberechnung beim Wiedereinblenden des Tabs (`visibilitychange`) – S
 64. **R6-64** **[UX] Panel-Titel „Top 3 auf dieser Seite“ bei Pool** (content-search.js:120) – Heißt auch bei mehreren Seiten so; „Top 3 aus 54 (3 Seiten)“ – S
 65. **R6-65** **[UX] Einzelnen Eintrag aus dem Pool ausschließen** (content-search.js:160, pool.js:27) – Nur „Sammlung leeren“, nicht „diese Unterkunft ausblenden“ ohne 👎 – S

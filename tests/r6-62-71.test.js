@@ -1,0 +1,19 @@
+// R6-62 bis R6-71: Preis zum Median, Stand der Auswertung, Titel bei Sammlung, Ausblenden, Plakette
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const D = require('./helpers/dom.js');
+const skip = !D.JSDOM && 'jsdom fehlt';
+require('../extension/core.js');
+require('../extension/i18n.js');
+require('../extension/parse.js');
+require('../extension/rank.js');
+const R = globalThis.StayMatchRank;
+
+test('R6-62: Preis relativ zum Median, auch ohne Budget', () => {
+  const list = [60, 80, 100, 101, 140].map((p, i) => ({ id: String(i), totalPrice: p, isTotal: false, currency: '€' }));
+  const info = Object.fromEntries(R.rankListings(list, {}).map(l => [l.id, l.rank.info.join(' | ')]));
+  assert.match(info[0], /40 % unter dem Median dieser Suche/);
+  assert.match(info[4], /40 % über dem Median dieser Suche/);
+  assert.doesNotMatch(info[3], /Median dieser Suche/); // 1 % Abstand ist Rauschen
+  for (const l of R.rankListings(list.slice(0, 4), {})) assert.doesNotMatch(l.rank.info.join(), /Median dieser Suche/); // zu wenige Preise
+});
