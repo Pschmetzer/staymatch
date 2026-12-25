@@ -764,7 +764,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 558. **R7-558** 💡 **Esstisch für alle** „Esstisch für 8“ oder Sitzplätze aus Beschreibung lesen und mit der Gästezahl vergleichen. `roomData`. (S)
 559. **R7-559** 💡 **Teilnehmer-Änderung** Absage oder Plus-Eins: Knopf ±1 im Panel rechnet Betten, Preis pro Kopf und Top 3 sofort neu. `resolvePeople` (rank.js). (S)
 560. **R7-560** 💡 **Bett teilen?** Schalter „jede Person eigenes Bett“ für Freundesgruppen: Doppelbetten zählen dann als 1. `bedScore` (rank.js). (S)
-561. **R7-561** 💡 **Zwei Wohnungen nebeneinander** Für große Gruppen prüfen, ob zwei kleinere Inserate auf der Seite nah beieinander (unter 200 m) zusammen günstiger sind als eine große Wohnung. Koordinaten aus `fromState`. (M)
+561. **R7-561** 💡 **Zwei Wohnungen nebeneinander** Für große Gruppen prüfen, ob zwei kleinere Inserate auf der Seite nah beieinander (unter 200 m) zusammen günstiger sind als eine große Wohnung. Koordinaten aus `fromState`. (M) [x] Bereits auf main: `twoFlats` (extension/extras.js), Test in tests/r7-features-extension-w2.test.js. [dc-task:0277591804]
 562. **R7-562** 💡 **Vorkasse-Text** Wer bucht, streckt vor: fertiger Text „Ich zahle 1.240 €, bitte je 248 € bis Freitag, kostenlos stornierbar bis 3.5.“, Teilbeträge nach Anwesenheitsnächten. `tripTotal` und `cancellation`. (S)
 563. **R7-563** 💡 **Gebucht-Status** Inserat als „gebucht“ markieren: Das Panel hört auf zu ranken, zeigt die Reise und warnt, wenn du aus Versehen weiter suchst. Feld in `saveListing`. (S)
 564. **R7-564** 💡 **Raucher in der Gruppe** Rauchverbot in den Hausregeln plus Balkon oder Terrasse: „Rauchen nur draußen möglich“; ohne Außenfläche Warnung. `houseRules` plus `AMENITIES`. (S)
