@@ -849,7 +849,15 @@ function computeRest(r) {
 }
 let rescoreTimer = null;
 const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); const st = $('status'); st.classList.remove('sr'); st.textContent = t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.'); } }, 250); };
-$('more').onclick = () => { shown += 8; renderMap.keep = true; compute(); }; // Karte springt bei „Mehr“ nicht weg
+$('more').onclick = () => {
+  const first = lastView ? lastView.ranked.length : 0;
+  shown += 8; renderMap.keep = true; // Karte springt bei „Mehr“ nicht weg
+  // R6-268: die Karten werden neu gezeichnet; Fokus und Blick auf die erste neue (compute rechnet ggf. erst im Worker)
+  Promise.resolve(compute()).then(() => {
+    const el = $('area-' + first); if (!el) return;
+    el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  });
+};
 $('onlyFav').addEventListener('change', () => { shown = 8; compute(); });
 
 // Kopfzeile: was wurde berechnet, Sortierung, Datenstand
