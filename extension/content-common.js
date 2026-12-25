@@ -103,18 +103,6 @@
   }
   async function getTrip() { return (await chrome.storage.local.get('trip')).trip || null; }
 
-  function tasteFrom(items) {
-    const liked = items.filter(i => i.vote === 1);
-    if (!liked.length) return null;
-    const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-    return {
-      likedCount: liked.length,
-      avgPricePerNight: avg(liked.map(i => i.pricePerNight).filter(Boolean)),
-      minRating: Math.min(...liked.map(i => i.rating).filter(Boolean), 5) - 0.05,
-      localities: [...new Set(liked.map(i => i.locality).filter(Boolean))],
-    };
-  }
-
   // ---------- kleine DOM-Helfer: Airbnb-Texte immer über textContent ----------
   const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 'srcset', 'poster', 'data']);
   const SAFE_URL = /^(https?:\/\/|blob:|#|\/(?!\/))/i;
@@ -428,7 +416,7 @@
   // Trefferlisten: Suche (/s/…) und Wunschliste (/wishlists/<id>), beide werden gelesen und bewertet
   const isList = path => /^\/s\//.test(path) || /^\/wishlists\/[^/]+/.test(path);
   const searchKey = () => { const u = new URL(location.href); MAP_PARAMS.forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
     if (!SMC.search || !SMC.room) {
