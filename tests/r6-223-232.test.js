@@ -96,3 +96,14 @@ test('R6-230: über 1 km nennt die Karte zusätzlich die Radzeit', () => {
 test('R6-231: Ergebniskarten ab der 9. werden erst bei Bedarf gerendert', () => {
   for (const f of ['app.html', 'en/app.html']) assert.match(web(f), /\.result:nth-child\(n\+9\) \{ content-visibility:auto; contain-intrinsic-size:auto 560px; \}/);
 });
+
+test('R6-232: Städtekacheln bieten eine 340-px-Variante an, die Dateien gibt es', () => {
+  for (const f of ['app.html', 'en/app.html']) {
+    const sets = [...web(f).matchAll(/srcset="([^"]+)" sizes="/g)].map(m => m[1]);
+    assert.equal(sets.length, 10, f);
+    for (const url of sets.flatMap(s => s.split(', ').map(x => x.split(' ')[0]))) {
+      assert.ok(url.startsWith('/media/'), url); // relativ ginge auf /en/app ins Leere
+      assert.ok(fs.existsSync(path.join(__dirname, '..', 'web', url)), url);
+    }
+  }
+});
