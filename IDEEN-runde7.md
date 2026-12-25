@@ -169,7 +169,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 ### Codequalität
 
 116. **R7-116** 🟢 **Toter Sammelpfad in parse.js** (`extension/parse.js:302-319`) `searchKey` und `mergeSearchResults` nutzt kein Plugin-Code mehr, seit `pool.js` sammelt; nur Tests halten sie am Leben. Entfernen. (S)
-117. **R7-117** 🟢 **`filterListings` doppelt zu `passes`** (`extension/rank.js:407`, `extension/content-search.js:11`) Zwei Filterfunktionen; nur die zweite kennt `lux`, nur die erste ist getestet. `passes` durch `R.filterListings` ersetzen. (S)
+117. **R7-117** 🟢 **`filterListings` doppelt zu `passes`** (`extension/rank.js:407`, `extension/content-search.js:11`) Zwei Filterfunktionen; nur die zweite kennt `lux`, nur die erste ist getestet. `passes` durch `R.filterListings` ersetzen. (S) [x] [dc-task:2724715573] Schon auf main: content-search.js filtert über R.filterListings.
 118. **R7-118** 🟢 **Favoriten-Regex an drei Stellen** (`extension/rank.js:178`, `extension/rank.js:414`, `extension/content-search.js:17`) `/favorit|superhost/i` dreimal. Eine Funktion `isTrusted(l)`. (S)
 119. **R7-119** 🟢 **`median` zweimal in rank.js** (`extension/rank.js:138`, `extension/rank.js:246`) Lokale Kopie in `buildTaste` streichen. (S)
 120. **R7-120** 🟢 **Artikel-Entfernung doppelt** (`extension/rank.js:8`, `extension/core.js:64-65`) `core.norm` entfernt die Artikel schon, rank.js wendet dieselbe Regex erneut an. Wrapper streichen. (S)
