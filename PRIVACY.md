@@ -23,7 +23,7 @@ Stand: 13.11.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
   Deren Datenschutzhinweise gelten dort.
 - Vorab geladene Städte (`web/data/`, Skript `scripts/prefetch-cities.mjs`, derzeit 18): Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick. Nur wenn du über der Karte „Hotels (★)“ einschaltest, geht auch für sie eine Anfrage an einen Overpass-Server.
 - Schrift (Inter) und Karten-Bibliothek (Leaflet) werden von der eigenen Seite geladen, nicht von Google oder unpkg.
-- Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Datei).
+- Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Datei). Nach einer Suche steht die Stadt als `?c=…` in der Adresse des Viertel-Finders (für Lesezeichen); beim Neuladen oder Öffnen eines solchen Lesezeichens erreicht sie so den Server.
 - Keine Cookies. `localStorage` wird nur für eigene Funktionen genutzt: Personen, Wünsche, Reise, Design, das zuletzt ausgefüllte Formular (`sm_form`), der Fairness-Regler (`sm_fair`), gespeicherte Gruppen mit den Namen der Personen (`sm_groups`, bis zu 8 Gruppen), gemerkte und ausgeblendete Viertel je Stadt (`sm_fav`, `sm_hidden`) und der Zwischenspeicher der Stadtdaten (24 Stunden). Gruppennamen und Personennamen sind persönliche Angaben; sie bleiben im Browser und lassen sich über die Browser-Einstellungen (Website-Daten löschen) entfernen. `sessionStorage` hält Stadtdaten bis der Tab schließt, wenn der dauerhafte Speicher voll ist. Beides wird nicht gesendet. Darum ist kein Cookie-Banner nötig.
 
 ## Widget auf anderen Seiten

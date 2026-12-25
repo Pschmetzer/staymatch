@@ -72,12 +72,12 @@ test('R6-265/266: leere Liste bietet Knöpfe; „Vetos lösen“ fokussiert den 
   // Jedes „Nie“ schließt hier jedes Viertel aus (die echte Schwelle hängt an den Daten)
   w.StayMatch.vetoes = (norm, ppl) => ppl.flatMap(p => (p.veto || []).map(cat => ({ name: p.name, cat, label: 'Party' })));
   await search(w, 'Wien');
-  assert.match($(w, 'status').textContent, /durch ein Veto/);
+  assert.match($(w, 'errMsg').textContent, /durch ein Veto/);
   const labels = buttons(w).map(b => b.textContent);
   for (const l of ['Vetos von Tom lösen', 'Umkreis 1,2 km', 'Zentrumsfilter aufheben', 'Bahn-Filter aufheben', 'Restaurant-Filter aufheben', 'Alle Vetos entfernen']) assert.ok(labels.includes(l), l);
   assert.ok(!labels.includes('Vetos von Lena lösen'));
   buttons(w)[0].click();
-  assert.equal(w.document.activeElement.getAttribute('aria-label'), 'Nie Party für Tom');
+  assert.match(w.document.activeElement.getAttribute('aria-label'), /^Nie .+ für Tom$/);
   buttons(w).find(b => b.textContent === 'Alle Vetos entfernen').click();
   await until(() => titles(w).length);
   assert.equal($(w, 'emptyActions'), null);
@@ -106,7 +106,7 @@ test('R6-268/269/270: Fokus nach „Mehr“, Knopf zur eigenen Karte, Zentrum ei
   const btn = w.document.querySelector('#area-2 button[data-map]');
   assert.ok(w.document.querySelector('#area-2 a.sub2[href*="openstreetmap.org/?mlat"]'));
   w.calls.length = 0; btn.click();
-  assert.ok(w.calls.some(([n]) => n.endsWith('.flyTo')));
+  await until(() => w.calls.some(([n]) => n.endsWith('.flyTo')));
   set(w, 'maxcenter', '10');
   await until(() => w.calls.some(([n, a]) => n.endsWith('.bindTooltip') && a[0] === 'Zentrum (Annahme)'));
 });
@@ -117,9 +117,9 @@ test('R6-271: vier Viertel nebeneinander, das fünfte verdrängt das älteste', 
   const names = titles(w).map(x => x.replace(/^\d+\. /, ''));
   const pick = i => check(w, w.document.querySelector(`#area-${i} input[data-k]`));
   [0, 1, 2, 3].forEach(pick);
-  assert.equal(w.document.querySelectorAll('.cmp-table thead th').length, 5);
+  assert.equal(w.document.querySelectorAll('.cmp-table thead th').length, 4);
   pick(4);
-  assert.deepEqual([...w.document.querySelectorAll('.cmp-table thead th')].slice(1).map(x => x.textContent), names.slice(1, 5));
+  assert.deepEqual([...w.document.querySelectorAll('.cmp-table thead th')].map(x => x.textContent), names.slice(1, 5));
   assert.equal(w.document.querySelector('#area-0 input[data-k]').checked, false);
   assert.equal(w.document.querySelector('.cmp-scroll').getAttribute('tabindex'), '0');
 });

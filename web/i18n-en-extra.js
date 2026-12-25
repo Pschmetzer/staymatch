@@ -223,6 +223,10 @@
     '{n} Hotels mit Sterne-Angabe, davon {five} mit 5 Sternen (laut OpenStreetMap, keine Wertung).': '{n} hotels with a star rating, {five} of them with 5 stars (from OpenStreetMap, not a score).',
     'OpenStreetMap nennt hier keine Hotels mit Sterne-Angabe.': 'OpenStreetMap lists no hotels with a star rating here.',
     'Hotel': 'Hotel',
+    'Viertel in {city} – StayMatch': 'Neighbourhoods in {city} – StayMatch',
+    'Nicht automatisch wiederholen': 'Don’t retry automatically',
+    'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
+    'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

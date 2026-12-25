@@ -2,11 +2,22 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Alltag': 'Everyday',
+    '🛒 Alltag': '🛒 Everyday',
+    'Supermarkt, Bäcker und Apotheke ums Eck, für Selbstkocher.': 'Supermarket, bakery and pharmacy around the corner, for self-caterers.',
+    'Für „Alltag“ (Supermarkt, Bäcker, Apotheke) liegen hier noch keine Daten vor; das fließt nicht in die Wertung ein.': 'There is no data for “Everyday” (supermarket, bakery, pharmacy) here yet; it does not count towards the score.',
+    'Barszene': 'Bar scene',
+    'Clubszene': 'Club scene',
+    'Das verlinkte Viertel „{name}“ ist in dieser Wertung nicht dabei.': 'The linked neighbourhood “{name}” is not part of this ranking.',
+    '✅ Kopiert': '✅ Copied',
+    'Link zu {name} kopiert.': 'Link to {name} copied.',
+    'Link zu {name}': 'Link to {name}',
+    '✅ Text kopiert. Eigene Regler und „Nie“ stehen nicht darin.': '✅ Text copied. Custom sliders and “never” rules are not included.',
+    'Kopieren nicht möglich. Kopiere den Text aus dem Feld.': 'Copying failed. Copy the text from the field.',
     // Typen und Kategorien (stehen in core.js und werden am Verwendungsort übersetzt)
     'Design: Hell (weiter zu Dunkel)': 'Theme: light (next: dark)',
     'Design: Dunkel (weiter zu System)': 'Theme: dark (next: system)',
     'Design: System (weiter zu Hell)': 'Theme: system (next: light)',
-    'Party': 'Nightlife',
     'Chillen': 'Chill spots',
     'Sightseeing': 'Sightseeing',
     'Essen': 'Food',
@@ -122,6 +133,7 @@
     // Suche und Laden
     'Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.': 'Place search is not available right now ({status}). Please try again in a moment.',
     'Stadt nicht gefunden': 'City not found',
+    'Hotel-Suiten zählen auf Airbnb als Zimmer. Mit „Ganze Unterkunft“ fallen sie heraus.': 'Airbnb counts hotel suites as rooms. “Entire place” filters them out.',
     'Gilt ab der nächsten Suche.': 'Applies from the next search.',
     'Suche Ankerpunkt …': 'Looking up anchor point …',
     'Ankerpunkt: {name}': 'Anchor point: {name}',

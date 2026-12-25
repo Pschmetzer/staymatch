@@ -22,7 +22,7 @@
     try {
       const s = b64.dec(tok);
       if (!s || typeof s !== 'object' || Array.isArray(s) || typeof s.n !== 'string') return null;
-      const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
+      const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.slice(0, s.c.length).map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
       return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, custom: c, veto: Array.isArray(s.v) ? s.v : undefined });
     } catch { return null; }
   }
@@ -137,7 +137,7 @@
       const line = t('{name}: <b>{at}</b> von {best} möglichen Punkten', { name: esc(r.name), at: r.at, best: r.best });
       return `<li>${line}${r.loss > SMALL ? ` <span class="muted">(−${r.loss})</span>` : ''}</li>`;
     }).join('');
-    box.innerHTML = `<h3>${head}</h3><p>${esc(giveUpText(rows))}</p><ul>${items}</ul>
+    box.innerHTML = `<h2>${head}</h2><p>${esc(giveUpText(rows))}</p><ul>${items}</ul>
       <p class="hint">${note}</p>`;
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
