@@ -177,6 +177,7 @@
     const trip = await getTrip();
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
     const { quick = {}, lastSearch, 'min:sm-room': min } = await chrome.storage.local.get(['quick', 'lastSearch', 'min:sm-room']);
+    const locClaim = X ? X.locationClaim(item, trip) : null; // R7-550
     // R7: Personen wie auf der Suchseite: Gästezahl der Airbnb-Adresse hat Vorrang
     const pe = R.resolvePeople({ people: trip?.people?.length || null, adults: sp.guests || null });
     // R5-172: Passt-Wert auch für Plätze hinter den ersten zehn
@@ -184,7 +185,7 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
+    const ctx = { locClaim, min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
     ctx.unread = _missing.filter(k => k !== 'reviews' || (data.reviewCount > 0 && !data.reviewsRead));
@@ -334,6 +335,7 @@
     const newExperienced = !item.reviewCount && item.hostReviews >= 50 && (item.hostRating == null || R.experiencedHost(item.hostReviews, item.hostRating))
       ? t('room.newListing', { k: item.hostReviews }) : null;
     if ((ctx.wishes || []).includes('workspace') && H.findWarning(item.hints, ['Baustelle', 'laut', 'Klimaanlage laut'])) rv.warn.push(t('room.workspaceNoise'));
+    if (ctx.locClaim) topWarnExtra.push(ctx.locClaim);
     if (ctx.copiedContact) topWarnExtra.push(t('room.copiedContact'));
     // R6-29: wenige Fotos nur bei Wunsch „Luxus“ melden
     if (R.fewPhotos(item.photoCount, ctx.wishes)) topWarnExtra.push(t('rank.photos.few', { n: item.photoCount }));

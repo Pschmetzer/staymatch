@@ -709,8 +709,16 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas }) {
+  // R7-550: Stationen und Strände als [lat, lon] fürs Plugin (es prüft damit Lageangaben im Titel). Je Rasterfeld
+  // (~100 m) ein Punkt; sind es zu viele, fehlt die Liste ganz, denn eine gekürzte ergäbe falsche „weit weg“-Hinweise.
+  function tripPoints(pois, match, max) {
+    const cells = new Map();
+    for (const p of pois || []) if (match(p)) cells.set(`${p.lat.toFixed(3)},${p.lon.toFixed(3)}`, [+p.lat.toFixed(4), +p.lon.toFixed(4)]);
+    return cells.size && cells.size <= max ? [...cells.values()] : undefined;
+  }
+  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois }) {
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
+      stations: tripPoints(pois, p => p.cat === 'transit', 4000), beaches: tripPoints(pois, p => p.tags?.natural === 'beach', 500),
       areas: areas.map(a => {
         const j = a.group.scores.indexOf(a.group.min);
         return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };

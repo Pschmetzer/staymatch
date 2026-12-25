@@ -874,6 +874,32 @@
   function hostReviewCount(t) { const m = S(t).match(/(\d{1,3}(?:[.,]\d{3})*|\d+)\s*(?:bewertungen|reviews|commentaires|evaluaciones|reseñas|recensioni)/i); return m ? +m[1].replace(/[.,]/g, '') : null; }
   // Gesamtnote des Gastgebers („4,9 ★“, „4,90 Bewertung“); nur mit Nachkommastelle, „1 Bewertung“ ist eine Anzahl
   function hostRating(t) { const m = S(t).match(/(?<![\d.,])([1-4][.,]\d{1,2}|5[.,]0{1,2})\s*(?:★|(?:von|out of)\s+5|sterne|stars|bewertung(?!en)|rating|durchschnittsbewertung)/i); return m ? +m[1].replace(',', '.') : null; }
+  // R7-550: Behauptet der Titel „am Strand“ oder „5 Min. zur Metro“? Dann gegen Strände und Stationen aus dem Viertel-Finder rechnen.
+  const PLACE = '(strand|beach|metro|u-?bahn|s-?bahn|subway|tube|tram|station|bahnhof|métro|metropolitana)(?![\\p{L}])';
+  const MIN = '(?<!\\d)(\\d{1,2})\\s*(?:min(?:uten|utes|ute|s)?(?![\\p{L}])\\.?|[\'′])';
+  const MIN_TO = new RegExp(`${MIN}\\s*(?:(?:zu fuß|walk(?:ing)?|à pied)\\s+)?(?:(?:zur|zum|zu|bis zur|bis zum|von der|vom|to|from|à la|du|al|del|a la)\\s+)?(?:(?:the|der|dem)\\s+)?${PLACE}`, 'iu');
+  const AT_BEACH = /(?<![\p{L}])(?:am strand|strandnah\w*|strandlage|direkt am meer|beachfront|on the beach|near (?:the )?beach|steps (?:to|from) (?:the )?beach)(?![\p{L}])/iu;
+  const AT_METRO = /(?<![\p{L}])(?:nahe|near|next to|direkt an der)\s+(?:der\s+|the\s+)?(?:metro|u-?bahn|subway)(?![\p{L}])/iu;
+  const BY_VEHICLE = /(?<![\p{L}])(?:auto|car|drive|driving|fahrt|fahrminuten|bus|taxi|rad|fahrrad|bike)(?![\p{L}])/iu;
+  function placeClaim(title) {
+    const s = S(title);
+    let m = s.match(MIN_TO);
+    if (m && !BY_VEHICLE.test(s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 12))) return { beach: /strand|beach/i.test(m[2]), claim: m[0], walk: +m[1] * 80 };
+    if ((m = s.match(AT_BEACH))) return { beach: true, claim: m[0], walk: 500 };
+    if ((m = s.match(AT_METRO))) return { beach: false, claim: m[0], walk: 400 };
+    return null;
+  }
+  // Airbnb zeigt die Lage nur auf ±500 m, dazu 500 m Spielraum: erst deutlich weiter gilt als Widerspruch.
+  // Nur nahe an einem Viertel der Reise, sonst fehlen dort die Daten und alles wirkte weit weg.
+  function locationClaim(listing, trip) {
+    const c = placeClaim(listing?.title);
+    if (!c || listing.lat == null || listing.lon == null || R().areaFor(listing, trip?.areas)?.dist == null) return null;
+    const points = (c.beach ? trip.beaches : trip.stations) || [];
+    let m = Infinity;
+    for (const [lat, lon] of points) m = Math.min(m, root.StayMatchCore.distM(listing, { lat, lon }));
+    if (!Number.isFinite(m) || m <= Math.max(1400, c.walk + 1000)) return null;
+    return tr(c.beach ? 'extras.loc.beach' : 'extras.loc.station', { claim: c.claim, km: sep(m / 1000) });
+  }
   // Storno-Preis-Abwägung: zwei fast gleich gute Top-Inserate, eines kostenlos stornierbar (von der Unterkunftsseite bekannt)
   function cancelTradeoff(top, known) {
     const k = l => known?.get?.(l.id)?.cancellation?.kind || null;
@@ -895,7 +921,7 @@
   }
 
   root.StayMatchExtras = {
-    claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, hostRating, cancelTradeoff, lastYear,
+    claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, locationClaim, hostReviewCount, hostRating, cancelTradeoff, lastYear,
     linkCheck, friendIds, tripsText, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,

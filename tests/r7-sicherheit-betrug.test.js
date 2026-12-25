@@ -44,3 +44,35 @@ test('R7-549 neues Inserat: erfahrener Gastgeber statt Risiko, schwache Gesamtno
   assert.ok(!score(4.9).warn.includes('neu, noch keine Bewertungen'));
   assert.ok(score(3.9).warn.includes('neu, noch keine Bewertungen'));
 });
+
+test('R7-550 Lage-Behauptung im Titel gegen Strände und Stationen', () => {
+  const at = km => [41.38 + km / 111.32, 2.17];
+  const trip = { areas: [{ name: 'A', lat: 41.38, lon: 2.17, total: 80 }], stations: [at(3)], beaches: [at(3)] };
+  const claim = (title, t = trip) => X.locationClaim({ title, lat: 41.38, lon: 2.17 }, t);
+  assert.match(claim('Loft, 5 Min. zur Metro'), /„5 Min\. zur Metro“.*Station.*3 km/);
+  assert.match(claim('Flat 3 min walk to the beach'), /nächster Strand/);
+  assert.match(claim('Wohnung am Strand'), /„am Strand“/);
+  assert.equal(claim('Am Strandweg 3'), null, 'Straßenname');
+  assert.equal(claim('10 min drive to beach'), null, 'Auto');
+  assert.equal(claim('Ruhiges Loft'), null);
+  assert.equal(claim('Am Strand', { ...trip, beaches: [at(0.8)] }), null, 'Airbnb-Unschärfe');
+  assert.equal(claim('Am Strand', { ...trip, beaches: undefined }), null, 'keine Daten');
+  assert.equal(claim('Am Strand', { ...trip, areas: [{ name: 'B', lat: 48, lon: 11, total: 80 }] }), null, 'andere Stadt');
+});
+
+test('R7-550 Viertel-Finder gibt Stationen und Strände mit, die Brücke prüft sie', async () => {
+  require('../web/core.js'); require('../web/scoring.js');
+  const poi = (lat, cat, tags = {}) => ({ lat, lon: 2.17, cat, tags });
+  const t = globalThis.StayMatch.tripOf({ city: 'B', ppl: [], wishes: [], areas: [], pois: [poi(41.38001, 'transit'), poi(41.38002, 'transit'), poi(41.39, 'chill', { natural: 'beach' }), poi(41.4, 'food')] });
+  assert.deepEqual(t.stations, [[41.38, 2.17]]);
+  assert.deepEqual(t.beaches, [[41.39, 2.17]]);
+  const vm = require('node:vm');
+  const data = {};
+  const store = { get: async () => ({}), set: async o => Object.assign(data, o) };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../extension/bridge.js'), 'utf8'), {
+    chrome: { storage: { local: store } }, location: { origin: 'https://staymatch.pro' }, window: { addEventListener() {} }, document: { documentElement: { dataset: {} } },
+    localStorage: { getItem: () => JSON.stringify({ ...t, stations: [...t.stations, ['x', 1], [999, 1]] }) },
+  });
+  await new Promise(r => setTimeout(r, 10));
+  assert.deepEqual(JSON.parse(JSON.stringify(data.trip.stations)), [[41.38, 2.17]]);
+});
