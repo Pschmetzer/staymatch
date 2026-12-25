@@ -20,3 +20,21 @@ test('R6-213: ein ungültiger Teilen-Link bietet kein Rückgängig an', { skip }
   assert.equal($('undo').hidden, true);
   assert.match($('status').textContent, /beschädigt/);
 });
+
+test('R6-214: jede eigene Änderung nimmt den #t=-Link aus der Adresszeile', { skip }, async () => {
+  const acts = {
+    'Umkreis-Knopf': ({ w, $ }) => [...$('radiusSeg').querySelectorAll('button')].find(b => b.dataset.v !== $('radius').value).click(),
+    'Fairness-Regler': ({ $, fire }) => { $('fair').value = 80; fire($('fair'), 'input'); },
+    'Budget': ({ $, fire }) => { $('budget').value = 500; fire($('budget'), 'input'); },
+    'Wunsch-Haken': ({ w }) => w.document.querySelector('#wishes input').click(),
+    'Wünsche per Modul': ({ w }) => w.SMApp.setWishes(['wifi']),
+    'Fairness per Modul': ({ w }) => w.SMApp.setFair(0.8),
+    'Schnellwahl Stadt': ({ $ }) => $('cityChips').querySelector('button').click(),
+  };
+  for (const [name, act] of Object.entries(acts)) {
+    const app = await boot({ url: link() });
+    assert.match(app.w.location.hash, /^#t=/, name);
+    act(app);
+    assert.equal(app.w.location.hash, '', name);
+  }
+});
