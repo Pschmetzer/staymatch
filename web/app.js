@@ -417,7 +417,11 @@ async function geocode(city, signal, accept) { // accept: nur solche Treffer (Re
     netFail(e);
   } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', stop); }
   const choices = SM.placeChoices(results, 4, accept);
-  if (!choices.length) throw noRetry(SM.placeChoices(results).length ? t('Bitte eine Stadt eingeben. „{name}“ ist eine Straße oder ein einzelner Ort.', { name: city }) : t('Stadt nicht gefunden'));
+  if (!choices.length) {
+    const [top] = SM.placeChoices(results);
+    throw noRetry(!top ? t('Stadt nicht gefunden') : SM.isRegion(top) ? t('Bitte eine Stadt eingeben. „{name}“ ist ein ganzes Land oder eine Region.', { name: city })
+      : t('Bitte eine Stadt eingeben. „{name}“ ist eine Straße oder ein einzelner Ort.', { name: city }));
+  }
   return choices;
 }
 // Zentrum und Suchfläche: Logik und Mindestgröße stehen in shared/core.js

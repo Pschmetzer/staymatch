@@ -102,6 +102,7 @@
     // Suche und Laden
     'Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.': 'Place search is not available right now ({status}). Please try again in a moment.',
     'Stadt nicht gefunden': 'City not found',
+    'Bitte eine Stadt eingeben. „{name}“ ist ein ganzes Land oder eine Region.': 'Please enter a city. “{name}” is a whole country or region.',
     'Bitte eine Stadt eingeben. „{name}“ ist eine Straße oder ein einzelner Ort.': 'Please enter a city. “{name}” is a street or a single place.',
     'Die Ortssuche antwortet nicht – bitte gleich nochmal versuchen.': 'The place search is not responding. Please try again in a moment.',
     'Gilt ab der nächsten Suche.': 'Applies from the next search.',

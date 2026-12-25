@@ -67,7 +67,10 @@
   }
   // Reiseziel oder Straße, Strand, Sehenswürdigkeit? Nominatim nennt die Art in addresstype; ohne Angabe gilt der Treffer (R6-239)
   const PLACE_KINDS = /^(city|town|village|hamlet|municipality|borough|suburb|quarter|neighbourhood|city_district|district|city_block|island|islet|archipelago|postcode|administrative)$/;
-  const isDestination = r => !r.addresstype || PLACE_KINDS.test(r.addresstype);
+  const isDestination = r => !r.addresstype || PLACE_KINDS.test(r.addresstype) || isCityState(r);
+  // Land oder Region: die Mitte der riesigen Fläche wäre irgendein Acker (R6-240). Zwergstaaten (Monaco, Singapur) bleiben ein Ziel.
+  const isRegion = r => /^(continent|country|state|state_district|region|province|county)$/.test(r.addresstype) && !isCityState(r);
+  const isCityState = r => { const [s, n, w, e] = (r.boundingbox || []).map(Number); return r.addresstype === 'country' && n - s <= 1.2 && e - w <= 1.2; };
   // Nominatim-Treffer → eindeutige, ähnlich wichtige Orte (Paris, Frankreich vs. Paris, Texas). Mehr als einer = nachfragen.
   function placeChoices(results, max = 4, accept) {
     if (!Array.isArray(results)) return [];
@@ -687,7 +690,7 @@
     </article>`;
   }
 
-  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, isDestination, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
+  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

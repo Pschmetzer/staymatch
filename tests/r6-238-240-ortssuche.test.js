@@ -48,3 +48,17 @@ test('R6-239: Orte und Stadtteile gelten, Treffer ohne Angabe auch', () => {
   for (const k of ['city', 'town', 'village', 'municipality', 'borough', 'suburb', 'island', undefined]) assert.ok(SM.isDestination({ addresstype: k }), String(k));
   for (const k of ['road', 'beach', 'railway', 'amenity', 'tourism', 'house']) assert.ok(!SM.isDestination({ addresstype: k }), k);
 });
+
+test('R6-240: Land oder Bundesland bricht ab, statt irgendeine Mitte zu bewerten', { skip: !dom }, async () => {
+  for (const [type, name] of [['country', 'Italien'], ['state', 'Bayern']]) {
+    const r = await searchFor([hit(type, name, { boundingbox: ['36.0', '47.0', '6.6', '18.5'] })], name);
+    assert.match(r.status, new RegExp(`„${name}“ ist ein ganzes Land oder eine Region`));
+    assert.equal(r.overpass, 0);
+  }
+});
+
+test('R6-240: Zwergstaaten bleiben ein Ziel', () => {
+  const SM = require('../web/scoring.js') && globalThis.StayMatch;
+  const monaco = { addresstype: 'country', boundingbox: ['43.51', '43.75', '7.40', '7.59'] };
+  assert.ok(SM.isDestination(monaco) && !SM.isRegion(monaco));
+});
