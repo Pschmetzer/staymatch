@@ -158,7 +158,7 @@ Dateipfade: `ext/` = `extension/`.
 
 ## H. Plugin: Popup und Store 🟠
 
-- R5-126 🟠 `ext/popup.js:87-95`: Import überschreibt Einträge ohne Zusammenführung (`visits`, neuere Notiz gehen verloren), ignoriert `trip`, meldet „N importiert“ nicht.
+- [x] R5-126 🟠 `ext/popup.js:87-95`: Import überschreibt Einträge ohne Zusammenführung (`visits`, neuere Notiz gehen verloren), ignoriert `trip`, meldet „N importiert“ nicht. [dc-task:3026826526] Schon umgesetzt: `applyImport`/`mergeListing` in `extension/import.js` führen zusammen (Besuche, neuere Notiz), `applyExtras` übernimmt `trip`, wenn keine Reise gespeichert ist, Popup und Optionen melden die Zahl.
 - R5-127 🟠 `ext/popup.js:56-70`: Verlauf ohne Suche, Sortierung und Limit, jedes Bild lädt. „Suche wieder öffnen“ fehlt, obwohl `lastSearch.url` gespeichert wird. Warnbadge für veraltete Preise (>24 h).
 - R5-128 🟠 `ext/popup.js:115-118`: „Alles löschen“ leert auch Einstellungen. Getrennt: Verlauf, Zwischenspeicher, Reise.
 - R5-129 ♿ `ext/popup.html:19`: Tabs ohne `tabpanel`, `aria-controls`, Pfeiltasten. Dunkelmodus deckt Buttons, Selects und Rahmen nur teilweise ab. Plakette: `title` nur per Hover, Kontrast `#d68a00` auf Weiß ~2,7:1.
