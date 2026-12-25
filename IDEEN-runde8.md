@@ -28,7 +28,7 @@ Legende:
 16. **A16** Vergleichstabelle um Bäder, Storno-Art, Viertelabstand und freie Auswahl von 2 bis 4 Unterkünften erweitern. Datei:Zeile —. [x] schon auf main (`compareRows`, Auswahl im Panel, Test `ext-g4-vergleich`); Einschränkung: zur Auswahl stehen nur die ersten 12 nicht abgelehnten Ergebnisse plus besuchte Unterkünfte (`compareCandidates`), unbesuchte ab Rang 13 lassen sich nicht wählen.
 17. **A17** „Warum nicht Platz 1?“ beim Anklicken. Datei:Zeile —. [x] schon auf main (`whyNotFirst` in `extras.js`, Klick auf die Plakette in `content-search.js`, Test `ext-g5-platz`). [dc-task:2953255931]
 18. **A18** Panel-Statusfeld im Popup. Datei:Zeile —. [x] schon auf main (Statuszeile `#pageStatus` in `popup.js`, `pageStatus` in `parse.js`, Test `ext-h1-dom-tolerant`). [dc-task:3002635913]
-19. **A19** Export der Top 3 als Bild oder druckbare Seite. Datei:Zeile —. offen.
+19. **A19** Export der Top 3 als Bild oder druckbare Seite. Datei:Zeile —. [x] schon auf main (`printTop`, `print.html`/`print.js`, Test `ext-g8-export-wunschliste`). [dc-task:3698436977]
 20. **A20** Notizvorlagen. Datei:Zeile —. offen.
 21. **A21** Wunschliste-Herz lesen und `/wishlists/<id>` unterstützen. Datei:Zeile —. offen.
 22. **A22** Top-3-Karten auf der Airbnb-Seite hervorheben und per Klick dorthin scrollen. Datei:Zeile —. offen.
