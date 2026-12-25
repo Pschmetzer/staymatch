@@ -14,3 +14,10 @@ test('og-Vorlage: Werte wie im Hero, als Beispiel gekennzeichnet (R7-299)', () =
   assert.deepEqual(card, hero);
   assert.match(og, /<em>Beispiel<\/em>/);
 });
+
+test('Ein Logo: Navigation und Vorschaubild zeigen Kreis und Haus aus favicon.svg (R7-300)', () => {
+  const house = read('web/favicon.svg').match(/<path d="([^"]+)"/)[1];
+  const logo = `<path d="${house}"/></svg></i>StayMatch`;
+  for (const f of ['web/index.html', 'web/en.html', 'web/app.html', 'web/en/app.html', 'web/vergleich.html', 'web/en/compare.html', 'scripts/og/og.html']) assert.ok(read(f).includes(logo), f);
+  for (const f of ['web/site.css', 'web/app.css', 'scripts/og/og.html']) assert.match(read(f), /\.logo i ?\{[^}]*border-radius: ?50%/, f);
+});

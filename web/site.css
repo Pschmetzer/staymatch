@@ -37,8 +37,8 @@ a { color: inherit; }
 nav.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 nav.top .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; text-decoration: none; }
-.logo i { width: 34px; height: 34px; border-radius: 10px; background: #ff385c; display: grid; place-items: center; }
-.logo i svg { width: 18px; height: 18px; }
+.logo i { width: 34px; height: 34px; border-radius: 50%; background: #e0475b; display: grid; place-items: center; }
+.logo i svg { width: 100%; height: 100%; }
 .links { display: flex; gap: 26px; }
 .links a { color: var(--muted); text-decoration: none; font-size: 15px; white-space: nowrap; padding: 8px 4px; }
 .links a:hover { color: var(--text); }
