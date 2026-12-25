@@ -229,7 +229,10 @@
         <label><span>Reviews</span><input type="range" id="sd-n" min="0" max="500" value="12"><output id="sd-nv">12</output></label>
         <p id="sd-out" aria-live="polite"></p>
       </div>
-      <p class="intro" style="margin:22px 0 0">Together that makes a score from 0 to 100. It's a good starting point, not a verdict. <a href="https://github.com/Pschmetzer/staymatch/blob/main/shared/core.js" target="_blank" rel="noopener">See the scoring in the code</a></p>
+      <p class="intro" style="margin:22px 0 0">Together that makes a score from 0 to 100. It's a good starting point, not a verdict. <a href="https://github.com/Pschmetzer/staymatch/blob/main/extension/rank.js" target="_blank" rel="noopener">See the scoring in the code</a></p>
+      <p class="formula">Score = weighted average: neighborhood 30, stars 20, price 20, must-haves 20, beds 12, taste up to 10.<br>
+      Whatever is missing is left out. Group size (beds) and the “luxury” wish shift the weights.<br>
+      Then deductions, such as −10 for a shared room. With fewer than three facts, a high score moves toward 50.</p>
     </div>
     <picture class="photo"><img src="media/sterne-1280.webp" srcset="media/sterne-640.webp 640w, media/sterne-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
   </div>

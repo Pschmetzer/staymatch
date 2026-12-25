@@ -228,7 +228,10 @@
         <label><span>Bewertungen</span><input type="range" id="sd-n" min="0" max="500" value="12"><output id="sd-nv">12</output></label>
         <p id="sd-out" aria-live="polite"></p>
       </div>
-      <p class="intro" style="margin:22px 0 0">Daraus entsteht ein Wert von 0 bis 100. Er ist ein guter Startpunkt, kein Urteil. <a href="https://github.com/Pschmetzer/staymatch/blob/main/shared/core.js" target="_blank" rel="noopener">Rechnung im Code ansehen</a></p>
+      <p class="intro" style="margin:22px 0 0">Daraus entsteht ein Wert von 0 bis 100. Er ist ein guter Startpunkt, kein Urteil. <a href="https://github.com/Pschmetzer/staymatch/blob/main/extension/rank.js" target="_blank" rel="noopener">Rechnung im Code ansehen</a></p>
+      <p class="formula">Wert = gewichteter Schnitt: Viertel 30, Sterne 20, Preis 20, Wünsche 20, Betten 12, Geschmack bis 10.<br>
+      Was fehlt, fällt heraus. Gruppengröße (Betten) und der Wunsch „Luxus“ verschieben die Gewichte.<br>
+      Danach Abzüge, etwa −10 fürs Gemeinschaftszimmer. Bei weniger als drei Angaben rückt ein hoher Wert Richtung 50.</p>
     </div>
     <picture class="photo"><img src="media/sterne-1280.webp" srcset="media/sterne-640.webp 640w, media/sterne-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
   </div>
