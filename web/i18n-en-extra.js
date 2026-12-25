@@ -96,6 +96,7 @@
     'Stimme': 'vote',
     'Stimmen': 'votes',
     '{n} deiner Orte im Umkreis': '{n} of your places nearby',
+    'Sonntags offen: {k} von {n} Läden mit bekannten Zeiten': 'Open on Sundays: {k} of {n} shops with known hours',
     '{p} Parks und Gärten, {c} Cafés (getrennt gezählt)': '{p} parks and gardens, {c} cafés (counted separately)',
     'Viele Cafés, aber kein Park im Umkreis': 'Many cafés, but no park nearby',
     'Strand {m} m (Luftlinie)': 'Beach {m} m (straight line)',

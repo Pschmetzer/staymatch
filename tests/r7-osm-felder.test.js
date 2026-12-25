@@ -1,0 +1,37 @@
+// R7-712 bis R7-720: Werte aus zusätzlichen OpenStreetMap-Feldern (Rechnung in scoring.js, Anzeige in app-extra.js)
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const C = require('../shared/core.js');
+require('../web/scoring.js');
+const SM = globalThis.StayMatch;
+
+const AREA = { lat: 41.38, lon: 2.17 };
+const poi = (tags, dLat = 0, dLon = 0) => ({ lat: AREA.lat + dLat, lon: AREA.lon + dLon, name: tags.name || '', tags });
+
+test('R7-712: opening_hours liest die übliche Wochenform, alles andere ist unbekannt', () => {
+  const w = SM.openingWeek('Mo-Fr 09:00-18:00; Sa 10:00-14:00; Su off');
+  assert.deepEqual(w[0], [[540, 1080]]);
+  assert.deepEqual(w[5], [[600, 840]]);
+  assert.deepEqual(w[6], []);
+  assert.deepEqual(SM.openingWeek('24/7')[6], [[0, 1440]]);
+  assert.deepEqual(SM.openingWeek('18:00-02:00')[2], [[1080, 1560]]);
+  assert.deepEqual(SM.openingWeek('Fr-Mo 10:00-12:00, 14:00-16:00; PH off')[0], [[600, 720], [840, 960]]);
+  assert.deepEqual(SM.openingWeek('Mo-Fr 10:00-18:00, Sa 10:00-13:00')[5], [[600, 780]]);
+  for (const x of ['', undefined, 'Apr-Oct: 10:00-18:00', 'by appointment', 'Mo[1] 10:00-12:00', 'sunrise-sunset']) assert.equal(SM.openingWeek(x), null, String(x));
+});
+
+test('R7-712: Sonntagsläden zählen nur Läden mit lesbaren Zeiten, je Ort einmal', () => {
+  const shop = (h, i) => poi({ shop: 'bakery', opening_hours: h }, i * 1e-4);
+  const a = shop('Mo-Su 08:00-14:00', 1);
+  const r = SM.sundayShops(AREA, [a, a, shop('Mo-Sa 08:00-20:00', 2), shop('nach Lust', 3), poi({ amenity: 'bar', opening_hours: '24/7' }), shop('24/7', 500)]);
+  assert.deepEqual(r, { open: 1, known: 2 });
+});
+
+test('R7-712: „||“ in opening_hours verwirft die Zeile nicht', () => {
+  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
+  const row = C.FIELDS.map(f => f === 'lat' ? '41.3' : f === 'lon' ? '2.1' : f === 'opening_hours' ? 'Mo 10:00-12:00 || "nach Absprache"' : '').join('|');
+  const r = C.parseOverpassCsv(head + '\n' + row);
+  assert.equal(r.dropped, 0);
+  assert.equal(r.rows[0][C.FIELDS.indexOf('opening_hours')], 'Mo 10:00-12:00 || "nach Absprache"');
+  assert.equal(C.parseOverpassCsv(head + '\n' + row.replace('41.3|2.1|', '41.3|2.1|a|b|')).dropped, 1);
+});
