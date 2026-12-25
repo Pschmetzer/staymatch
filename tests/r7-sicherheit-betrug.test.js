@@ -113,3 +113,14 @@ test('R7-552 jede Betrugswarnung verlinkt die Schritte, auf Englisch die englisc
   const search = makePage({ body: searchBody(), chrome: chromeMock({ 'listing:101': known }) });
   await until(() => shadow(search.doc, 'sm-search')?.querySelector('li a[href*="#verdacht"]'));
 });
+
+test('R7-553 Unterkunftsseite nennt die unscharfe Lage nahe einer Viertelgrenze', { skip }, async () => {
+  const body = `<script type="application/ld+json">${JSON.stringify({ name: 'Loft', geo: { latitude: 41.38, longitude: 2.17 }, aggregateRating: { ratingValue: '4.8', ratingCount: '55' } })}</script>`;
+  const area = (name, lon) => ({ name, lat: 41.38, lon, total: 80 });
+  const panel = async areas => {
+    const { doc } = makePage({ body, url: 'https://www.airbnb.de/rooms/781', chrome: chromeMock({ trip: { savedAt: Date.now(), city: 'Barcelona', areas } }) });
+    return (await until(() => shadow(doc, 'sm-room')?.querySelector('.box'))).textContent;
+  };
+  assert.match(await panel([area('A', 2.171), area('B', 2.1685)]), /±500 m genau, nahe einer Viertelgrenze/);
+  assert.doesNotMatch(await panel([area('A', 2.171), area('B', 2.19)]), /Viertelgrenze/);
+});
