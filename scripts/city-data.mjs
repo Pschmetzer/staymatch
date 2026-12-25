@@ -148,6 +148,19 @@ export function serialize(d) {
   return h.slice(0, -1) + ',"cols":{\n' + d.fields.map(f => `${JSON.stringify(f)}:${JSON.stringify(cols[f])}`).join(',\n') + '\n}}\n';
 }
 
+// Neuer Abruf, gleicher Inhalt: alten Stand (t, source, ms) behalten, damit Datei, Git-Diff und Browser-Cache gleich bleiben.
+// Nur bis STAMP_DAYS: danach neu stempeln, sonst gälten frisch geholte Daten als veraltet (check-data ab 90, App ab 120 Tagen).
+export const STAMP_DAYS = 60;
+export function serializeKeepingStamp(data, oldText, now = Date.now()) {
+  let old = null;
+  try { old = JSON.parse(oldText); } catch {}
+  if (old && now - old.t < STAMP_DAYS * 864e5) {
+    const same = serialize({ ...data, t: old.t, source: old.source, ms: old.ms });
+    if (same === oldText) return same;
+  }
+  return serialize(data);
+}
+
 // Geladene Datei (Format 1 oder 2) → Objekt mit rows, wie buildCity es liefert
 export function expand(file) {
   if (!file || !file.cols) return file;
