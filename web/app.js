@@ -666,9 +666,9 @@ function scoreInWorker(data, r) {
   return new Promise((resolve, reject) => {
     try {
       if (!scoreWorker) {
-        const src = n => { const el = document.querySelector(`script[src^="${n}"]`); return el ? el.src : new URL(n, document.baseURI).href; };
+        const src = n => { const el = document.querySelector(`script[src^="${n}"], script[src^="/${n}"]`); return el ? el.src : new URL('/' + n, document.baseURI).href; }; // /en/app bindet mit führendem „/“ ein
         const v = (/[?&]v=([0-9a-f]+)/.exec(src('app.js')) || [])[1] || ''; // Inhalts-Hash des Builds, damit ein alter Worker nie zu neuen Skripten läuft
-        scoreWorker = new Worker(`score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
+        scoreWorker = new Worker(`/score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
       }
       if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat })) }); scoreSent = data; }
       const id = ++scoreSeq, w = scoreWorker;
