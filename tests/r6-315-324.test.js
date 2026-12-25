@@ -75,3 +75,8 @@ test('R6-318: Wunsch „Ruhig“ gewichtet Nachtleben bei allen leicht negativ',
 test('R6-319: die Mini-Balken sagen, wie sie zu lesen sind', () => {
   assert.match(card(null), /nicht linear: Ein halber Balken/);
 });
+
+test('R6-320: Fairness-Regler steckt in #fairBox und ist allein ausgeblendet', () => {
+  for (const f of ['web/app.html', 'web/en/app.html']) assert.match(read(f), /<div id="fairBox">\s*<label for="fair">[\s\S]*?id="fairOut"><\/div>\s*<\/div>/);
+  assert.match(read('web/app.js'), /\$\('fairBox'\)\.hidden = solo\(\)/);
+});

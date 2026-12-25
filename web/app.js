@@ -188,6 +188,7 @@ function renderPeople() {
   if (!dl) { dl = document.createElement('datalist'); dl.id = 'nameSuggest'; document.body.appendChild(dl); }
   dl.innerHTML = nameSuggestions().map(n => `<option value="${escapeHtml(n)}">`).join('');
   $('people').innerHTML = '';
+  $('fairBox').hidden = solo(); // allein ohne Wirkung (R6-320)
   updateFair();
   $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: people.length });
   $('addPerson').textContent = solo() ? t('+ Mitreisende hinzufügen') : t('+ Person hinzufügen');

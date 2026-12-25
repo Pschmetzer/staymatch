@@ -336,10 +336,12 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
         <label for="anchor">Anchor point (optional)</label>
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo">
         <div class="hint" id="anchorInfo" aria-live="polite"></div>
+        <div id="fairBox">
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
         <div class="ends" aria-hidden="true"><span>average only</span><span>least happy person only</span></div>
         <div class="hint" id="fairOut"></div>
+        </div>
       </div>
     </details>
     </div>
