@@ -39,7 +39,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -66,12 +66,6 @@ function saveUi() {
 async function load() {
   await langReady;
   const all = await readStore();
-  // Umzug vom alten Format (v0.1: ein großes Objekt "listings")
-  if (all.listings) {
-    const moved = Object.fromEntries(Object.entries(all.listings).map(([id, v]) => ['l:' + id, { ...v, id }]));
-    await chrome.storage.local.set(moved); await chrome.storage.local.remove('listings');
-    Object.assign(all, moved);
-  }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
   extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };

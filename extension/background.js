@@ -32,6 +32,18 @@ async function slimReviews() {
     if (Object.keys(out).length) await chrome.storage.local.set(out);
   } catch {}
 }
+// R7-80: Umzug vom alten Format (v0.1: ein großes Objekt „listings“) beim Update, nicht erst beim Öffnen des Popups.
+// Schon vorhandene l:-Einträge sind neuer und gewinnen Feld für Feld. Scheitert das Schreiben, bleibt „listings“ liegen.
+async function migrateOldListings() {
+  try {
+    const { listings } = await chrome.storage.local.get('listings');
+    if (!listings) return;
+    const have = await chrome.storage.local.get(Object.keys(listings).map(id => 'l:' + id));
+    const moved = Object.fromEntries(Object.entries(listings).map(([id, v]) => ['l:' + id, { ...v, ...have['l:' + id], id }]));
+    await chrome.storage.local.set(moved);
+    await chrome.storage.local.remove('listings');
+  } catch {}
+}
 // Wecker abgleichen: nur für gebuchte Unterkünfte mit kostenloser Stornierung, nur wenn die Erinnerung eingeschaltet ist
 async function syncAlarms() {
   try {
@@ -99,6 +111,6 @@ chrome.storage.onChanged.addListener(ch => {
   if (ch.lastSearch || ch.settings) refresh();
   if (ch.settings || Object.keys(ch).some(k => k.startsWith('l:'))) syncAlarms();
 });
-chrome.runtime.onStartup.addListener(() => { pruneHistory(); refresh(); syncAlarms(); });
-chrome.runtime.onInstalled.addListener(() => { pruneHistory().then(slimReviews); refresh(); syncAlarms(); });
+chrome.runtime.onStartup.addListener(() => { migrateOldListings().then(pruneHistory); refresh(); syncAlarms(); });
+chrome.runtime.onInstalled.addListener(() => { migrateOldListings().then(pruneHistory).then(slimReviews); refresh(); syncAlarms(); });
 pruneHistory(); refresh(); syncAlarms();
