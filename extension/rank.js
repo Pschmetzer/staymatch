@@ -38,6 +38,40 @@
     return null;
   }
 
+  // R5-103: Gehört die gespeicherte Reise zu dieser Suche? Mit Koordinaten entscheidet die Lage, sonst Datum UND Stadt.
+  const OTHER_CITY_M = 30000; // weiter als 30 km von allen Vierteln der Reise: andere Stadt
+  // Airbnb und Viertel-Finder schreiben Städte je nach Sprache verschieden (nur die Vorab-Städte mit abweichendem Namen)
+  const CITY_ALIAS = { lisbon: 'lissabon', lisboa: 'lissabon', rome: 'rom', roma: 'rom', prague: 'prag', praha: 'prag', vienna: 'wien', warsaw: 'warschau', warszawa: 'warschau', brussels: 'brussel', bruxelles: 'brussel', bruessel: 'brussel', antwerp: 'antwerpen', zuerich: 'zurich' };
+  const cityName = s => { const n = C.norm(s).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim(); return CITY_ALIAS[n] || n; };
+  // Ortsteile aus der Adresse der Suche: /s/Gràcia--Barcelona--Spanien/homes → ['Gràcia', 'Barcelona', 'Spanien']
+  function searchPlaces(pathname) {
+    const m = String(pathname || '').match(/^\/s\/([^/]+)\//);
+    if (!m || m[1] === 'homes') return [];
+    let slug = m[1];
+    try { slug = decodeURIComponent(slug); } catch {}
+    return slug.split(/--|,|~/).map(x => x.replace(/[-_+]+/g, ' ').trim()).filter(Boolean);
+  }
+  // true = gleiche Stadt, false = andere, null = nicht erkennbar (kein Ort in der Adresse oder in der Reise)
+  function sameCity(trip, places) {
+    const own = [String(trip.city || '').split(/[,(]/)[0], ...(trip.areas || []).map(a => a?.name || '')].map(cityName).filter(Boolean);
+    if (!trip.city || !places.length) return null;
+    const word = (a, b) => ` ${a} `.includes(` ${b} `);
+    return places.map(cityName).some(p => own.some(o => p === o || word(p, o) || word(o, p)));
+  }
+  function tripFits(trip, { checkin, listings, pathname } = {}) {
+    if (!trip) return false;
+    const sameDate = !!checkin && checkin === trip.checkin;
+    const areas = (trip.areas || []).filter(a => a && Number.isFinite(a.lat) && Number.isFinite(a.lon));
+    const points = (listings || []).filter(l => l.lat != null && l.lon != null);
+    if (areas.length && points.length) {
+      let nearest = Infinity;
+      for (const p of points) for (const a of areas) nearest = Math.min(nearest, distM(p, a));
+      if (nearest <= RADIUS.match) return true;
+      return nearest <= OTHER_CITY_M && sameDate;
+    }
+    return sameDate && sameCity(trip, searchPlaces(pathname)) !== false;
+  }
+
   // Bayes-Mittel: 5,0 bei 3 Bewertungen zählt weniger als 4,9 bei 300
   // R7: Prior = Notenmedian der Seite (rankListings), sonst 4,6
   function ratingScore(value, count, prior = 4.6) {
@@ -625,6 +659,6 @@
 
   root.StayMatchRank = {
     rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
