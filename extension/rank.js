@@ -131,16 +131,16 @@
     return wr ? (l.rating + wr.value) / 2 : l.rating;
   }
 
+  // R6-135: gespeichert wird nur, wie viele Bewertungstexte gelesen wurden und wie viele davon doppelt sind
+  const reviewDupStats = texts => ({ n: texts.length, dup: texts.length - new Set(texts.map(x => norm(x))).size });
+
   // Nr. 201: grobe Heuristik, KEIN Beweis. Nur ein Hinweis zum Gegenprüfen.
   function fakeReviewHint(l) {
     if (l.rating == null) return null;
     const n = l.reviewCount || 0;
     if (l.rating >= 4.95 && n > 0 && n < 8) return t('rank.fake.top', { n });
-    if (Array.isArray(l.reviewTexts) && l.reviewTexts.length >= 6) {
-      const norm2 = l.reviewTexts.map(x => norm(x));
-      const dup = norm2.length - new Set(norm2).size;
-      if (dup / norm2.length >= 0.3) return t('rank.fake.dup');
-    }
+    const s = Array.isArray(l.reviewTexts) ? reviewDupStats(l.reviewTexts) : l.reviewDup;
+    if (s && s.n >= 6 && s.dup / s.n >= 0.3) return t('rank.fake.dup');
     return null;
   }
 
@@ -433,7 +433,7 @@
     const pe = resolvePeople(ctx), people = pe.people, solo = people === 1;
     // R5-99: Befunde von der Unterkunftsseite (Betrugs-Signale, Bewertungstexte, datierte Bewertungen) gelten auch in der Suche
     const kn = ctx.known?.get?.(l.id);
-    if (kn) l = { ...l, scamSignals: l.scamSignals || kn.scamSignals, reviewTexts: l.reviewTexts || kn.reviewTexts, reviews: l.reviews || kn.reviews };
+    if (kn) l = { ...l, scamSignals: l.scamSignals || kn.scamSignals, reviewTexts: l.reviewTexts || kn.reviewTexts, reviewDup: l.reviewDup || kn.reviewDup, reviews: l.reviews || kn.reviews };
     const wish = wishScore(l, ctx.wishes, ctx);
     const area = areaFor(l, ctx.areas);
     const budget = effectiveBudget(ctx);
@@ -743,6 +743,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -38,7 +38,7 @@
     beds: num, bedrooms: num, baths: num, sleeps: num, visits: num, vote: num, voteAt: num, firstSeen: num, lastSeen: num, schema: num,
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
     hints: strs(30, 300), scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
-    houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
+    reviewDup: obj, houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
     booked: v => isObj(v) ? pick(BOOKED, v) : undefined,

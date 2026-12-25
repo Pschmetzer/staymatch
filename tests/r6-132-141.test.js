@@ -40,3 +40,34 @@ test('R6-134: kein Export enthält fremde Bewertungstexte, der Import übernimmt
   const fs = require('node:fs'), path = require('node:path');
   for (const f of ['popup.js', 'options.js']) assert.match(fs.readFileSync(path.join(D.EXT, f), 'utf8'), /withPrivate \? I\.dropReviews\(listings\)/);
 });
+
+const ROOM = 'https://www.airbnb.de/rooms/111';
+const ROOM_LD = '<script type="application/ld+json">{"name":"Loft Mitte","aggregateRating":{"ratingValue":"4.9","ratingCount":30}}</script>';
+const REVIEW_BODY = '<div data-section-id="REVIEWS_DEFAULT">' + Array(6).fill('<div role="listitem">Anna sagt: tolle Lage hier</div>').join('') + '</div>';
+
+test('R6-135: Bewertungstexte landen nicht im Speicher, die Dubletten-Warnung bleibt', { skip }, async () => {
+  const chrome = chromeMock({ 'l:111': { id: '111', visits: 1, lastSeen: 1, reviewTexts: ['alt'] } });
+  makePage({ url: ROOM, head: ROOM_LD, body: REVIEW_BODY, chrome });
+  const saved = await until(() => chrome.data['l:111']?.reviewDup && chrome.data['l:111']);
+  assert.ok(saved, 'nicht gespeichert');
+  assert.equal(saved.reviewTexts, undefined);
+  assert.ok(!JSON.stringify(saved).includes('Anna'));
+  assert.deepEqual({ ...saved.reviewDup }, { n: 6, dup: 5 });
+  assert.match(R.fakeReviewHint({ rating: 4.8, reviewCount: 30, reviewDup: saved.reviewDup }), /./);
+  assert.equal(R.fakeReviewHint({ rating: 4.8, reviewCount: 30, reviewDup: { n: 6, dup: 0 } }), null);
+});
+
+test('R6-135: beim Update werden gespeicherte Texte ersetzt', async () => {
+  const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+  const data = { 'l:1': { id: '1', title: 'x', reviewTexts: Array(6).fill('Anna: toll') }, settings: {} };
+  let installed;
+  const local = { get: async () => structuredClone(data), set: async o => Object.assign(data, o), remove: async () => {} };
+  const chrome = { storage: { local, onChanged: { addListener() {} } }, runtime: { onStartup: { addListener() {} }, onInstalled: { addListener: f => { installed = f; } } }, action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} } };
+  const ctx = vm.createContext({ chrome, importScripts: (...n) => n.forEach(f => vm.runInContext(fs.readFileSync(path.join(D.EXT, f), 'utf8'), ctx)) });
+  ctx.self = ctx;
+  vm.runInContext(fs.readFileSync(path.join(D.EXT, 'background.js'), 'utf8'), ctx);
+  installed();
+  await until(() => !data['l:1'].reviewTexts);
+  assert.equal(data['l:1'].reviewTexts, undefined);
+  assert.equal(data['l:1'].reviewDup.dup, 5);
+});
