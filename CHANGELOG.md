@@ -4,6 +4,21 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Plugin-Parser (R6-92 bis R6-101)
+- Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.
+- Karten-Selektoren mit Ersatz; die Fehlerdiagnose nennt, welche Felder gelesen wurden; die Unterkunftsseite nennt nicht lesbare Abschnitte.
+
+### Geändert (R6-11 bis R6-20)
+- Plugin-Panel: Fotos direkt auf der Karte durchblättern (Pfeile, Punkte, Wischen, Pfeiltasten; höchstens 6).
+- Plugin: Bei „nur Luxus“ lassen sich Unterkünfte ohne Befund zuschalten; „Nicht als Luxus erkennbar“ und ein Hinweis, wenn der Wunsch nichts erkennt.
+- Plugin: Hotel, Boutique-Hotel und Aparthotel auf der Karte; Sterne im Titel auch als Wort, „5*“ oder ⭐ (4 Sterne zählen nur schwach).
+
+### Geändert (R6-203 bis R6-212)
+- Viertel-Finder: Ab 10 Personen zählt für die Fairness das Mittel der zwei unzufriedensten; „Ohne X wäre“ lässt auch das Veto von X weg; Typ-Auszeichnungen nur für Personen, die den Typ noch haben.
+- Viertel-Finder und Stadtseiten: ÖPNV zählt nach dem Weg zur nächsten Station (voll bis 300 m, null ab 1200 m) statt nach der Anzahl.
+- Viertel-Finder: Favoriten gelten je Stadt statt je Schreibweise; Stadtnamen wie „constructor“ stören nicht mehr.
+- Viertel-Finder, Teilen-Link: enthält die gemerkten Viertel, ist gepackt und damit deutlich kürzer; überlange Links werden abgewiesen.
+
 ### Hinzugefügt (R5-158 bis R5-165)
 - Viertel-Finder: Typen Romantik, Nachteule, Frühaufsteher und Backpacker; Gewicht pro Person (×2/×3); Fairness-Streifen; Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.
 - Viertel-Finder, Karte: Punkt-Check für jede Stelle und Kompromiss-Heatmap.

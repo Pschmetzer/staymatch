@@ -71,17 +71,24 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 .wishes legend { font-size:0.8125rem; color:var(--muted); padding:0; margin-bottom:4px; }
 .wishes label { display:flex; gap:8px; align-items:flex-start; margin:0; font-size:0.875rem; color:var(--text); cursor:pointer; }
 .wishes input { width:auto; margin-top:4px; }
+#suiteHint { margin:0; }
 .wishes small, .wishes .sep { color:var(--muted); font-size:0.75rem; }
 .hint { font-size:0.8125rem; color:var(--dim); margin-top:10px; } .hint a { color:var(--muted); }
-#status { color:var(--muted); margin:6px 0 12px; }
+#status { color:var(--muted); margin:6px 0 12px; } #status:empty, #errMsg:empty, #anchorErr:empty { margin:0; }
 @media (min-width:901px) and (min-height:820px) { #mapSection { position:sticky; top:72px; z-index:4; background:var(--bg); } #results { scroll-margin-top:600px; } }
+.viewsw { display:none; }
+@media (max-width:900px) { .viewsw { display:inline-flex; border:1px solid var(--line); border-radius:12px; overflow:hidden; } .viewsw button { border:0; border-radius:0; min-height:44px; padding:0 20px; } .viewsw button[aria-pressed=true] { background:var(--btn); color:var(--btnText); } #mapToggle, #mapSection.closed #mapWhoWrap { display:none; } }
 #map { height:340px; border-radius:20px; border:1px solid var(--line); margin-bottom:16px; }
+#results { list-style:none; margin:0; padding:0; }
 .result { display:grid; gap:9px; margin-bottom:14px; }
 /* R6-231: nach „Mehr anzeigen“ erst rendern, was sichtbar wird; die ersten 8 bleiben normal, damit beim Neuzeichnen nichts springt */
-.result:nth-child(n+9) { content-visibility:auto; contain-intrinsic-size:auto 560px; }
+#results > li:nth-child(n+9) > .result { content-visibility:auto; contain-intrinsic-size:auto 560px; }
 .rh h3 { display:inline; font:inherit; margin:0; }
 .result .rh { margin:0; display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-weight:500; font-size:1.1875rem; }
-.score { font-size:1.625rem; font-weight:700; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.score { font-size:1.625rem; font-weight:700; color:var(--accent); }
+/* R6-308: durchsichtige Schrift nur, wo der Verlauf in den Text geschnitten wird; beim Drucken fehlen Hintergründe */
+@supports ((-webkit-background-clip:text) or (background-clip:text)) { .score { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; } }
+@media print { .result .score { background:none; color:#000; } }
 .bar { height:6px; background:var(--bg2); border-radius:3px; overflow:hidden; } .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
 .chips { display:flex; flex-wrap:wrap; gap:6px; }
 .chip { font-size:0.75rem; padding:3px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg2); }
@@ -143,7 +150,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .mini .bar { height:5px; }
 .fav { background:none; border:0; font-size:1.125rem; padding:0 4px; line-height:1; } .fav[aria-pressed=true] { color:var(--accent); }
 .rank-num { min-width:0; overflow-wrap:anywhere; } /* lange Viertelnamen umbrechen statt die Seite zu verbreitern */
-.result.hl { outline:2px solid var(--accent); }
+.result.hl, .result.linked { outline:2px solid var(--accent); }
 .result a.sub2 { color:var(--muted); font-size:0.8125rem; }
 .numpin { background:var(--accent); color:#fff; border:2px solid #fff; border-radius:50%; width:24px !important; height:24px !important; display:grid; place-items:center; font-size:0.75rem; font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .numpin.n { background:#666; }
@@ -184,6 +191,8 @@ form#f { border-radius:16px; padding:24px; box-shadow:var(--shadow); }
 .cities { gap:8px; margin-top:12px; }
 .cities button { font-size:0.8125rem; padding:6px 14px; border-radius:999px; background:var(--card); border:1px solid var(--line); transition:border-color .15s, box-shadow .15s; }
 .cities button:hover { border-color:var(--text); box-shadow:0 2px 6px rgba(0,0,0,.18); }
+/* R6-309: am Handy eine Zeile zum Wischen statt hoher Umbruch-Blöcke; Innenabstand, damit Fokusrahmen nicht abgeschnitten werden */
+@media (max-width:900px) { .cities { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; padding:6px; margin:6px -6px 0; scroll-padding-inline:6px; } .cities button { flex:0 0 auto; white-space:nowrap; min-height:44px; } }
 p.sec, .wishes legend { display:block; font-size:1rem; font-weight:600; color:var(--text); margin:22px 0 10px; padding-top:20px; border-top:1px solid var(--line); width:100%; }
 .wishes { margin-top:0; gap:8px; }
 .wishes label { padding:2px 0; } .wishes input, .cmp input { accent-color:var(--text); width:18px; height:18px; margin-top:2px; }
@@ -223,7 +232,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
 .dcard b { display:block; font-weight:600; font-size:0.9375rem; margin-top:8px; color:var(--text); }
 .dcard span.s { display:block; font-size:0.8125rem; color:var(--muted); }
 /* Zusatzfunktionen (app-extra.js) */
-.xbox { margin:10px 0; } .xbox ul { margin:6px 0; padding-left:20px; } .xbox li { margin:3px 0; }
+.xbox { margin:10px 0; } .xbox h2 { font-size:1.17em; } .xbox ul { margin:6px 0; padding-left:20px; } .xbox li { margin:3px 0; }
 .xtools { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:8px; }
 .xtools select, .xform input[type=text], .xform select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card, transparent); color:inherit; max-width:100%; }
 .xform { display:flex; flex-wrap:wrap; gap:6px; align-items:center; } .xform input[type=text] { flex:1 1 200px; min-width:0; }
@@ -261,10 +270,10 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div id="formBody">
     <div class="seg">
       <div class="cell full"><label for="city">Where to?</label>
-        <input id="city" type="search" spellcheck="false" autocapitalize="words" enterkeyhint="search" placeholder="Search for a destination" value="Barcelona" autocomplete="off"></div>
+        <input id="city" type="search" spellcheck="false" autocapitalize="words" enterkeyhint="search" placeholder="Search for a destination" autocomplete="off"></div>
       <div class="cell"><label for="checkin">Check-in</label><input id="checkin" type="date"></div>
       <div class="cell"><label for="checkout">Check-out</label><input id="checkout" type="date"></div>
-      <div class="cell"><label for="budget">Budget (€)</label><input id="budget" type="number" inputmode="numeric" min="0" step="50" value="800"></div>
+      <div class="cell"><label for="budget">Budget (€)</label><input id="budget" type="number" inputmode="numeric" min="0" step="50" placeholder="e.g. 800"></div>
       <div class="cell"><label for="budgetMode">Budget applies</label><select id="budgetMode"><option value="total">in total</option><option value="pp">per person</option><option value="night">per night</option></select></div>
     </div>
     <div class="hint" id="dateInfo" role="status" aria-live="polite"></div>
@@ -276,15 +285,17 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <p id="peopleLabel" class="sec">What matters to you about the area?</p>
     <div id="people" role="group" aria-labelledby="peopleLabel"></div>
     <p class="hint warn" id="peopleWarn" role="status"></p>
+    <p class="hint" id="kidsHint" role="status" hidden><span></span> <button type="button" class="link" id="kidsFamily"></button></p>
     <div class="tools">
       <button type="button" class="link" id="addPerson">+ Add person</button>
       <button type="button" class="link" id="example">Load an example with travel companions</button>
     </div>
     <fieldset id="wishes" class="wishes">
       <legend>What matters to you about the place itself?</legend>
-      <div class="sep">Without the plugin, only “Entire place” and “Luxury” do anything (Airbnb link and hints here). Only the plugin checks all other wishes.</div>
+      <div class="sep">Without the plugin, “Entire place”, “Luxury”, “Superhost” (Airbnb filter for Superhosts only) and “Good Wi-Fi” (Airbnb Wi-Fi filter) work. Only the plugin checks everything else.</div>
       <label><input type="checkbox" value="whole"> Entire place, not a room</label>
       <label><input type="checkbox" value="luxury"> Luxury <small>(hotel style, suite, villa, penthouse)</small></label>
+      <p class="hint" id="suiteHint" role="status"></p>
       <label><input type="checkbox" value="private"> No commercial host</label>
       <label><input type="checkbox" value="trusted"> Superhost or Guest favourite</label>
       <label><input type="checkbox" value="reviews"> At least 20 reviews</label>
@@ -296,7 +307,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div class="undo" id="undo" role="status" hidden><span id="undoMsg"></span><button type="button" class="link" id="undoBtn">Undo</button></div>
     <details>
       <summary>Paste travellers from text</summary>
-      <div class="body"><textarea id="paste" aria-label="Travellers as text" placeholder="Lena Party, Mia Chill, Tom Sightseeing"></textarea><button type="button" class="link" id="pasteGo">Apply</button><p class="hint warn" id="pasteMsg" role="status"></p></div>
+      <div class="body"><textarea id="paste" aria-label="Travellers as text" placeholder="Lena Party, Mia Chill, Tom Sightseeing"></textarea><button type="button" class="link" id="pasteGo">Replace group</button> <button type="button" class="link" id="pasteAdd">Add to group</button> <button type="button" class="link" id="pasteCopy">Copy travellers as text</button><p class="hint" id="pasteMsg" role="status"></p></div>
     </details>
     <details>
       <summary>Saved travellers</summary>
@@ -333,8 +344,8 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
           <option value="0">any</option><option value="2">at most 2 km</option><option value="4">at most 4 km</option><option value="6">at most 6 km</option><option value="10">at most 10 km</option>
         </select>
         <label for="anchor">Anchor point (optional)</label>
-        <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo">
-        <div class="hint" id="anchorInfo" aria-live="polite"></div>
+        <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo anchorErr">
+        <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
         <div class="ends" aria-hidden="true"><span>average only</span><span>least happy person only</span></div>
@@ -356,12 +367,13 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div class="hint">Data: OpenStreetMap (places within the radius, closer ones count more). OpenStreetMap services are queried for place search, places and map tiles. <a hreflang="de" href="/datenschutz">Privacy policy (German)</a>.</div>
     <details>
       <summary>How is the score worked out?</summary>
-      <div class="body">By default (if there are several of you) the least satisfied person counts for 60 % and the average for 40 %, so the majority does not simply win. Use the fairness slider to change the balance. The budget does not change the score, it only filters the Airbnb search. The price level of each neighbourhood is a rough estimate based on location and sights. If travellers or the radius change, the scores are recalculated straight away.</div>
+      <div class="body">By default (if there are several of you) the least satisfied person (from 10 people: the two least satisfied) counts for 60 % and the average for 40 %, so the majority does not simply win. Use the fairness slider to change the balance. The budget does not change the score, it only filters the Airbnb search. The price level of each neighbourhood is a rough estimate based on location and sights. If travellers or the radius change, the scores are recalculated straight away.</div>
     </details>
   </form>
   <section>
     <p class="warn" id="crash" role="alert" hidden>Something went wrong. Please reload the page. If that does not help: <button type="button" class="link">reset saved inputs and reload</button></p>
     <p id="status" role="status" aria-live="polite" tabindex="-1">Enter a city, dates, budget and your wishes.</p>
+    <p class="warn" id="errMsg" role="alert"></p>
     <div id="choices" class="choices" role="group" aria-label="Several places found" hidden></div>
     <button class="link" id="retry" hidden>↻ Try again</button>
     <div class="card loader" id="loader" hidden>
@@ -400,6 +412,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div id="mapSection" hidden>
       <div class="mapbar">
         <span id="mapWhoWrap"><label for="mapWho">Map shows</label><select id="mapWho"></select></span>
+        <div class="viewsw" role="group" aria-label="Choose view"><button type="button" id="viewList" aria-pressed="false">List</button><button type="button" id="viewMap" aria-pressed="true">Map</button></div>
         <button type="button" class="link" id="mapToggle" aria-expanded="true" aria-controls="mapWrap">Hide map</button>
       </div>
       <div id="mapWrap">
@@ -420,7 +433,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
     <div id="compare"></div><p class="sr" id="cmpMsg" role="status"></p>
     <h2 class="sr">Results</h2>
-    <div id="results" aria-busy="false"></div>
+    <ol id="results" role="list" aria-busy="false"></ol>
     <button type="button" class="link" id="more" hidden>Show more neighbourhoods</button>
   </section>
 </div>

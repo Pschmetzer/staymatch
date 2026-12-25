@@ -56,7 +56,7 @@ test('R7E Unterkunftsseite: Teilnoten-Konflikt, Last-Minute, Kopier-Warnung bei 
     <div data-section-id="REVIEWS_DEFAULT">Sauberkeit 4,3</div>
     <div data-section-id="DESCRIPTION_DEFAULT"><span id="tel">Ruf an: +49 170 1234567</span></div>`;
   const chrome = chromeMock({ quick: { wishes: ['clean'] } });
-  const { doc, w } = makePage({ body, url: 'https://www.airbnb.de/rooms/88?checkin=2026-05-01&checkout=2026-05-03', chrome });
+  const { doc, w } = makePage({ head: '<title>Loft</title>', body, url: 'https://www.airbnb.de/rooms/88?checkin=2026-05-01&checkout=2026-05-03', chrome });
   const box = await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
   assert.match(box.textContent, /Sauberkeit nur 4,3/);
   assert.match(box.querySelector('details')?.textContent || '', /Last-Minute/);

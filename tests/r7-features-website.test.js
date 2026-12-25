@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+require('../web/core.js'); // zuerst der volle Kern: rank.js aus dem Plugin brächte sonst seinen schlanken mit (R6-153)
 require('../extension/rank.js');
 require('../web/scoring.js');
 const R = globalThis.StayMatchRank, SM = globalThis.StayMatch;
@@ -73,6 +74,20 @@ for (const file of Object.values(pages)) {
     assert.equal(href.searchParams.get('price_max'), null);
   });
 
+  test(`${file}: Airbnb-Domain folgt der Browser-Region, ist wählbar und steht im Hinweis`, { skip }, () => {
+    const fallback = file === 'en.html' ? 'airbnb.com' : 'airbnb.de';
+    for (const [lang, host] of [['de-AT', 'airbnb.at'], ['de-CH', 'airbnb.ch'], ['en-GB', 'airbnb.co.uk'], ['en-AU', 'airbnb.com.au'], ['de', fallback], ['zh-Hant-TW', fallback]]) {
+      const { d } = load(file, { lang });
+      assert.equal(d.getElementById('qdom').value, host, lang);
+      assert.ok(d.getElementById('qnights').textContent.includes(host), lang);
+    }
+    const { w, d, opened } = load(file, { lang: 'de-AT' }), f = d.getElementById('quick');
+    d.getElementById('qdom').value = 'airbnb.ch'; fire(w, d.getElementById('qdom'), 'change');
+    f.elements.query.value = 'Rom'; f.requestSubmit();
+    assert.equal(new URL(opened[0]).hostname, 'www.airbnb.ch');
+    assert.equal(load(file, { lang: 'de-AT', session: { d: 'airbnb.ch' } }).d.getElementById('qdom').value, 'airbnb.ch');
+  });
+
   test(`${file}: Sterne-Regler rechnet wie ratingScore im Plugin`, { skip }, () => {
     const { w, d } = load(file), v = d.getElementById('sd-star'), n = d.getElementById('sd-n');
     for (const s of [3, 4.2, 4.5, 4.75, 4.9, 5]) for (const c of [0, 1, 3, 20, 120, 500]) {
@@ -140,23 +155,16 @@ test('Link-Prüfung nutzt genau die Airbnb-Domains aus shared/core.js', () => {
   }
 });
 
-test('DE und EN: Skript außer den Texten (T) und CSS sind identisch', () => {
-  const script = (h) => h.slice(h.lastIndexOf('<script>\n  // Texte'), h.indexOf('</script>', h.lastIndexOf('<script>\n  // Texte')))
-    .replace(/const T = \{[\s\S]*?\};\n/, '');
-  const de = read('index.html'), en = read('en.html');
-  assert.ok(script(de).length > 5000);
-  assert.equal(script(en), script(de));
-  for (const h of [de, en]) assert.ok(h.includes('<link rel="stylesheet" href="site.css">') && !h.includes('<style>'), 'CSS kommt aus der gemeinsamen site.css');
+test('DE und EN: CSS kommt aus der gemeinsamen site.css (Skript: home-page.js, siehe startseite.test.js)', () => {
+  for (const f of Object.values(pages)) {
+    const h = read(f);
+    assert.ok(h.includes('<link rel="stylesheet" href="site.css">') && !h.includes('<style>'), f);
+  }
 });
 
 test('DE und EN: dieselben IDs, Formularfelder und Anker', () => {
   const ids = (h) => [...h.matchAll(/\b(?:id|name)="([\w-]+)"|href="#([\w-]+)"/g)].map((m) => m[0]).sort();
   assert.deepEqual(ids(read('en.html')), ids(read('index.html')));
-});
-
-test('DE und EN: T hat dieselben Schlüssel', () => {
-  const keys = (h) => [.../const T = \{([\s\S]*?)\};\n/.exec(h)[1].matchAll(/(?:^|[,{]\s*)(\w+):/g)].map((m) => m[1]).sort();
-  assert.deepEqual(keys(read('en.html')), keys(read('index.html')));
 });
 
 test('Startseite: neue Werkzeuge wecken keine Erwartungen an Dienste Dritter', () => {
@@ -176,7 +184,8 @@ test('404: englischer Text für nicht-deutsche Browser und /en-Pfade, sonst deut
   const en = run('https://staymatch.pro/staedte/lisbon', 'en-US');
   assert.equal(en.documentElement.lang, 'en');
   assert.equal(en.getElementById('home').getAttribute('href'), '/en');
-  assert.match(en.getElementById('guess').textContent, /^Did you mean Lissabon\?$/);
+  assert.match(en.getElementById('guess').textContent, /^Did you mean Lisbon\?$/);
+  assert.equal(en.querySelector('#guess a').getAttribute('href'), '/en/cities/lisbon');
   const enPath = run('https://staymatch.pro/en/xyz', 'de-DE');
   assert.equal(enPath.documentElement.lang, 'en');
   assert.equal(run('https://staymatch.pro/entdecken', 'de-DE').documentElement.lang, 'de');
@@ -184,6 +193,19 @@ test('404: englischer Text für nicht-deutsche Browser und /en-Pfade, sonst deut
   assert.equal(de.documentElement.lang, 'de');
   assert.equal(de.getElementById('home').getAttribute('href'), '/');
   assert.match(de.getElementById('guess').textContent, /^Meintest du Lissabon\?$/);
+});
+
+test('404: Links zu allen Stadtseiten, deutsch wie englisch auf vorhandene Dateien (R6-401)', { skip }, () => {
+  for (const [lang, dir] of [['de-DE', 'staedte'], ['en-US', 'en/cities']]) {
+    const d = new JSDOM(read('404.html'), {
+      url: 'https://staymatch.pro/nix', runScripts: 'dangerously',
+      beforeParse(w) { Object.defineProperty(w.navigator, 'language', { value: lang }); },
+    }).window.document;
+    const hrefs = [...d.querySelectorAll('#cities a')].map((a) => a.getAttribute('href'));
+    assert.equal(hrefs.pop(), '/' + dir);
+    const files = fs.readdirSync(path.join(web, dir)).filter((f) => f.endsWith('.html')).map((f) => `/${dir}/${f.slice(0, -5)}`);
+    assert.deepEqual(hrefs.sort(), files.sort(), lang);
+  }
 });
 
 test('Datenschutz: Selbst-nachprüfen-Abschnitt, neue Schnellsuch-Felder und Startseiten-Werkzeuge genannt', () => {
