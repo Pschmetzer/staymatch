@@ -8,6 +8,13 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.
 - Mit importierten eigenen Orten lässt sich nach „Nah an deinen Orten“ sortieren.
 
+### Plugin: Haustiere, Rauchen, Registriernummer (R7-611 bis R7-616)
+- Höchstzahl an Tieren laut Hausregeln wird mit deiner Angabe verglichen.
+- Allergie-Hinweis erkennt auch „Gastgeber hat Hund/Katze“.
+- „Nicht eingezäunt“ gilt nicht mehr als eingezäunter Garten; mit Hund gibt es dann einen Hinweis zum Nachfragen.
+- „Rauchen erlaubt“ ist jetzt eine Warnung (außer du rauchst); Verbote wie „No smoking allowed“ lösen sie nicht mehr aus.
+- Warnung, wenn in einer Stadt mit Registrierpflicht (z. B. Paris, Barcelona, Berlin, Rom) im gelesenen Text keine Nummer steht.
+
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
 - „Für wen?“ nennt jetzt auch Familien.
