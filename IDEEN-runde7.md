@@ -26,7 +26,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### Parser Unterkunftsseite (content-listing.js und Textfunktionen)
 
-16. **R7-16** 🔴 **Preis mit Währung vorn wird nicht gelesen** (`extension/content-listing.js:19-20`) `nightM`/`totalM` verlangen „Zahl, dann Währung“. „$120 night“, „£95 night“, „CHF 140“ ergeben auf .com, .co.uk und .ch gar keinen Preis. `P.priceOf` und `AMT_CUR` statt eigener Regex nutzen. (S)
+16. [x] **R7-16** 🔴 **Preis mit Währung vorn wird nicht gelesen** (`extension/content-listing.js:19-20`) `nightM`/`totalM` verlangen „Zahl, dann Währung“. „$120 night“, „£95 night“, „CHF 140“ ergeben auf .com, .co.uk und .ch gar keinen Preis. `P.priceOf` und `AMT_CUR` statt eigener Regex nutzen. (S) Status: PR – Stand schon auf main (Unterkunftsseite nutzt `P.bookPrice`, Währung vorn wird gelesen); nur abgehakt. [dc-task:1562251219]
 17. **R7-17** 🟠 **Eigene Mini-Währungsliste und Rabattfalle** (`extension/content-listing.js:19`) Nur €, CHF, £, $; zł, kr, R$, ¥ aus parse.js fehlen, und der erste (durchgestrichene) Preis gewinnt. Auf `P.priceOf`, `P.TOTAL_RE` und `NIGHT_RE` umstellen. (S)
 18. **R7-18** 🟠 **Bewertungen doppelt gezählt** (`extension/content-listing.js:21`) `[data-review-id]` und `[data-section-id*="REVIEWS"] [role="listitem"]` treffen oft verschachtelte Knoten derselben Bewertung, Stichworte erscheinen als „(2×)“ und drücken die Wertung doppelt. Nur äußerste Treffer behalten. (S)
 19. **R7-19** 🔴 **„Nicht erstattungsfähig“ schlägt kostenlose Frist** (`extension/parse.js:357`) „Kostenlose Stornierung vor dem 12. Mai. Danach nicht erstattungsfähig.“ ergibt `nonrefundable` (geprüft). Erst die kostenlose Frist suchen, dann den Rest. (S)
