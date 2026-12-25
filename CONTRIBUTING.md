@@ -1,5 +1,7 @@
 # Mitmachen bei StayMatch
 
+🇬🇧 [English](CONTRIBUTING.en.md) · 🇩🇪 Deutsch
+
 Schön, dass du helfen willst! Was als Nächstes ansteht, steht in der [ROADMAP.md](ROADMAP.md); Fehler und Vorschläge bitte als [Issue](https://github.com/Pschmetzer/staymatch/issues). Das Konzept steht in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
 
 ## Lokal testen
@@ -62,7 +64,7 @@ Version in `extension/manifest.json` und `package.json` erhöhen, in [CHANGELOG.
 
 Datenfluss: Web-App → `bridge.js` (nur auf der StayMatch-Seite) → `chrome.storage.local` → `rank.js` im Plugin. Es gibt keinen Server dazwischen.
 
-English summary: StayMatch is a static web app (`web/`) plus a Chrome extension (`extension/`); shared code lives only in `shared/` and is copied with `node scripts/sync-core.mjs`. Run `npm test` and `npm run check` before opening a pull request. Contributions in German or English are welcome.
+For international contributors there is an English version: [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 
 ## Projektstruktur und Regeln für Mitwirkende
 
