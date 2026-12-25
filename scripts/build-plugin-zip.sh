@@ -1,6 +1,8 @@
 #!/bin/sh
 # Packt extension/ als ZIP für den Download auf der Website (web/staymatch-plugin.zip).
 # Optional: Zieldatei als erstes Argument (z. B. fürs Release). Benötigt das Programm "zip".
+# Die node-Programme stehen in einfachen Anführungszeichen, damit die Shell ${...} darin nicht ersetzt.
+# shellcheck disable=SC2016
 set -e
 cd "$(dirname "$0")/.."
 

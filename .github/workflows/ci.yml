@@ -70,6 +70,26 @@ jobs:
         if: matrix.node == 24
         with: { name: staymatch-plugin, path: "web/staymatch-plugin.zip*", retention-days: 14 }
 
+  lint:
+    # Syntax- und Skriptfehler in Workflows (actionlint, prüft auch die run-Blöcke) und in scripts/*.sh (shellcheck) vor dem Lauf finden.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: actionlint laden (feste Version, Prüfsumme)
+        env:
+          VERSION: "1.7.12"
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/actionlint.tar.gz" "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+      - name: Workflows prüfen (actionlint)
+        run: '"$RUNNER_TEMP/actionlint" -color'
+      - name: Shell-Skripte prüfen (shellcheck, auf ubuntu-latest vorinstalliert)
+        run: shellcheck scripts/*.sh
+
   dependency-review:
     # Neue oder geänderte Abhängigkeiten (tests/package-lock.json, Actions) auf bekannte Lücken prüfen
     if: github.event_name == 'pull_request'
