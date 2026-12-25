@@ -464,6 +464,9 @@
 
     const why = [], warn = [], info = [], unsuitableReasons = [], short = { why: [], warn: [] };
     let adjust = 0;
+    // R6-123: die eine Preiszeile (steht in why oder warn); das Panel zeigt genau diese als Preis
+    let priceLine = null;
+    const priceText = (list, text) => { priceLine = { text, warn: list === warn }; list.push(text); };
     const disliked = !!ctx.disliked?.has(l.id);
 
     if (area) { why.push(t('rank.area.why', { name: area.name, total: area.total, who: t(solo ? 'rank.area.you' : 'rank.area.group'), approx: area.approx ? t('rank.area.approxSuffix') : '' })); short.why.push(t('rank.area.short', { total: area.total })); }
@@ -496,16 +499,16 @@
       if (parts.price != null) {
         const ok = parts.price >= 0.75;
         const label = l.isTotal ? t('rank.price.total', { p: M(l.totalPrice) }) : nightLabel;
-        (ok ? why : warn).push(`${label}${pp ? t('rank.price.pp', { pp }) : ''}${ok ? '' : t('rank.price.over')}${unsure}`);
+        priceText(ok ? why : warn, `${label}${pp ? t('rank.price.pp', { pp }) : ''}${ok ? '' : t('rank.price.over')}${unsure}`);
         (ok ? short.why : short.warn).push(`${M(Math.round(total ?? l.totalPrice))}${total == null ? t('rank.price.nightShort') : ''}`);
         if (parts.price < 0.3) unsuitableReasons.push(t('rank.price.wayOver'));
       } else if (l.isTotal) {
-        why.push(`${t('rank.price.total', { p: M(l.totalPrice) })}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}`);
+        priceText(why, `${t('rank.price.total', { p: M(l.totalPrice) })}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}`);
       } else if (ctx.nights) {
         // R7: normaler Nachtpreis ohne Budget ist keine Warnung
-        why.push(`${nightLabel}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}`);
+        priceText(why, `${nightLabel}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}`);
       } else {
-        warn.push(t('rank.price.noNights', { p: M(l.totalPrice), unsure }));
+        priceText(warn, t('rank.price.noNights', { p: M(l.totalPrice), unsure }));
       }
       if (curMismatch) warn.push(t('rank.price.curMismatch', { a: l.currency, b: ctx.budgetCurrency }));
       if (ctx.priceUnsure) warn.push(t('rank.price.flex'));
@@ -568,7 +571,7 @@
     const night = perNight(l, ctx.nights);
     const ppn = { night: night == null ? null : Math.round(night), person: night != null && people > 1 ? Math.round(night / people) : null };
     return {
-      score, parts, area, why, warn, info, ppn, stay: total == null ? null : Math.round(total), stayEstimated: estimate != null, assumption,
+      score, parts, area, why, warn, info, priceLine, ppn, stay: total == null ? null : Math.round(total), stayEstimated: estimate != null, assumption,
       disliked, unsuitable, unsuitableReasons, badgeReason,
       breakdown, adjust, people, peopleMismatch: pe.mismatch,
       // Datenlage: auf wie vielen Teilen der Passt-Wert beruht (eine Person: Betten zählen nicht mit)
