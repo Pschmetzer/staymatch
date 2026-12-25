@@ -50,6 +50,10 @@
 &lt;ul&gt;
 &lt;li&gt;Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Geändert (R7-170)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Beim Laden aus OpenStreetMap steht statt einer geschätzten Restzeit die empfangene Datenmenge (davor die verstrichene Zeit).&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Neues Erscheinungsbild (R7-299 bis R7-301)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.&lt;/li&gt;
