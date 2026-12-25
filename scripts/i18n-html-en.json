@@ -42,7 +42,7 @@
   "Beispiel mit Mitreisenden laden": "Load an example with travel companions",
   "Was ist dir bei der Unterkunft wichtig?": "What matters to you about the place itself?",
   "Ganze Unterkunft, kein Zimmer": "Entire place, not a room",
-  "Ohne Plugin wirken nur „Ganze Unterkunft“ und „Luxus“ (Airbnb-Link und Hinweise hier). Alle anderen Wünsche prüft nur das Plugin.": "Without the plugin, only “Entire place” and “Luxury” do anything (Airbnb link and hints here). Only the plugin checks all other wishes.",
+  "Ohne Plugin wirken „Ganze Unterkunft“, „Luxus“, „Superhost“ (Airbnb-Filter nur auf Superhosts) und „Gutes WLAN“ (Airbnb-Filter WLAN). Alles andere prüft nur das Plugin.": "Without the plugin, “Entire place”, “Luxury”, “Superhost” (Airbnb filter for Superhosts only) and “Good Wi-Fi” (Airbnb Wi-Fi filter) work. Only the plugin checks everything else.",
   "Luxus <small>(Hotel-Stil, Suite, Villa, Penthouse)</small>": "Luxury <small>(hotel style, suite, villa, penthouse)</small>",
   "Kein gewerblicher Anbieter": "No commercial host",
   "Superhost oder Gäste-Favorit": "Superhost or Guest favourite",

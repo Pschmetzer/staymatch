@@ -184,10 +184,10 @@ test('Teilen-Link: zweiter Link im selben Tab wird übernommen, Rückgängig hol
   assert.ok(w.document.querySelector('#wishes input[value="wifi"]').checked);
 });
 
-test('Deeplink ?c= wird übernommen und danach aus der Adresse genommen', dom, async () => {
+test('Deeplink ?c= wird übernommen und nur ?c= bleibt in der Adresse', dom, async () => {
   const w = bootApp({ url: 'http://localhost/app?c=Lissabon&n=3' });
   assert.equal(w.document.getElementById('city').value, 'Lissabon');
-  assert.equal(w.location.search, '');
+  assert.equal(w.location.search, '?c=Lissabon');
   assert.equal(w.document.getElementById('people').querySelectorAll('.person').length, 3);
   assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).c, 'Lissabon');
 });
