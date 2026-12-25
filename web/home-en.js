@@ -163,7 +163,7 @@
     $('#ck-print').addEventListener('click', () => { document.documentElement.classList.add('pc'); print(); });
     addEventListener('afterprint', () => document.documentElement.classList.remove('pc'));
     // Link-Prüfung lokal gegen AIRBNB_DOMAINS (shared/core.js), nichts wird gesendet
-    const D = 'de com at ch co.uk fr es it nl pt pl be dk se no fi ie gr cz com.au ca co.nz mx com.br'.split(' ').map(t => 'airbnb.' + t), lc = $('#lc-out');
+    const D = 'de com at ch co.uk fr es it nl pt pl be dk se no fi ie gr cz com.au ca co.nz mx com.br com.ro hu co.kr jp com.tr com.ar cl com.sg co.in is ae'.split(' ').map(t => 'airbnb.' + t), lc = $('#lc-out');
     $('#lc-in').addEventListener('input', e => {
       const v = e.target.value.trim(); let h = '';
       try { h = new URL(/^[a-z][\w+.-]*:\/\//i.test(v) ? v : 'https://' + v).hostname; } catch {}

@@ -96,8 +96,7 @@ test('R7E Popup: „diese reise“ löscht nur Reise, Sammlung, letzte Suche und
   assert.match(doc.getElementById('aiInfo').textContent, /nicht verfügbar/);
   assert.match(w.aiStatus({ Summarizer: 1 }), /Summarizer vorhanden/);
   await until(() => doc.getElementById('trip').textContent.includes('Rom'));
-  w.prompt = () => 'diese reise';
-  doc.getElementById('wipe').click();
+  doc.getElementById('wipe').click(); doc.getElementById('askChoice').value = 'diese reise'; doc.getElementById('askOk').click();
   await until(() => !('trip' in chrome.data));
   for (const k of ['trip', 'pool', 'lastSearch', 'l:1']) assert.ok(!(k in chrome.data), k);
   for (const k of ['l:2', 'l:3', 'settings']) assert.ok(k in chrome.data, k);

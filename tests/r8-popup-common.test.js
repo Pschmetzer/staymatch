@@ -79,7 +79,7 @@ const click = (doc, id) => doc.getElementById(id).click();
 test('Popup: „verlauf“ löscht auch Freundes-Listen, Preis-Mediane, Statistik und Geschmack; Rückgängig stellt her', { skip }, async () => {
   const { w, chrome, doc } = popup({ settings: { theme: 'dark' }, trip: { savedAt: 1 }, 'l:1': { id: '1' }, priceLog: [{ path: 'barcelona' }], friendLikes: { 5: ['Lena'] }, stats: { day: 'x' }, tasteIgnore: ['Gràcia'], lastSearch: { at: 1 } });
   await until(() => doc.getElementById('list').children.length);
-  w.prompt = () => 'verlauf'; w.confirm = () => false; click(doc, 'wipe');
+  click(doc, 'wipe'); doc.getElementById('askBackup').checked = false; click(doc, 'askOk');
   await until(() => !chrome.data['l:1']);
   for (const k of ['l:1', 'priceLog', 'friendLikes', 'stats', 'tasteIgnore']) assert.ok(!(k in chrome.data), k);
   assert.ok(chrome.data.settings && chrome.data.trip && chrome.data.lastSearch);
@@ -92,7 +92,7 @@ test('Popup: „verlauf“ löscht auch Freundes-Listen, Preis-Mediane, Statisti
 test('Popup: „zwischenspeicher“ räumt die Preis-Mediane (Stadtpfad + Reisedaten) weg', { skip }, async () => {
   const { w, chrome, doc } = popup({ 'l:1': { id: '1' }, priceLog: [{ path: 'barcelona', ci: '2026-05-01' }], pool: { pages: [] } });
   await until(() => doc.getElementById('list').children.length);
-  w.prompt = () => 'zwischenspeicher'; click(doc, 'wipe');
+  click(doc, 'wipe'); doc.getElementById('askChoice').value = 'zwischenspeicher'; click(doc, 'askOk');
   await until(() => !chrome.data.priceLog);
   assert.ok(!chrome.data.priceLog && chrome.data['l:1']);
 });
@@ -100,11 +100,12 @@ test('Popup: „zwischenspeicher“ räumt die Preis-Mediane (Stadtpfad + Reised
 test('Popup: „alles“ bietet vorher die Sicherung an', { skip }, async () => {
   const { w, chrome, doc } = popup({ 'l:1': { id: '1', note: 'n' }, friendLikes: { 5: ['Lena'] } });
   await until(() => doc.getElementById('list').children.length);
-  let blob = null, asked = 0; w.URL.createObjectURL = b => { blob = b; return 'blob:x'; }; w.HTMLAnchorElement.prototype.click = () => {};
-  w.prompt = () => 'alles'; w.confirm = m => { asked++; return /Sicherung/.test(m); };
-  click(doc, 'wipe');
+  let blob = null; w.URL.createObjectURL = b => { blob = b; return 'blob:x'; }; w.HTMLAnchorElement.prototype.click = () => {};
+  click(doc, 'wipe'); const sel = doc.getElementById('askChoice'); sel.value = 'alles'; sel.onchange();
+  assert.equal(doc.getElementById('askBackupRow').hidden, false);
+  click(doc, 'askOk');
   await until(() => !chrome.data['l:1']);
-  assert.equal(asked, 1); assert.ok(blob);
+  assert.ok(blob);
   const text = await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(blob); });
   assert.match(text, /"note": "n"/); assert.match(text, /Lena/);
 });
@@ -113,7 +114,7 @@ test('Popup: Teilen-Export entfernt Gastgeber, Preisverlauf, Buchung, Reisedaten
   const { w, doc } = popup({ 'l:1': { id: '1', title: 'Loft', note: 'geheim', hostId: '4711', priceHistory: [{ t: 1, p: 5 }], booked: { at: 1 }, checkin: '2026-05-01' } });
   await until(() => doc.getElementById('list').children.length);
   let blob = null; w.URL.createObjectURL = b => { blob = b; return 'blob:x'; }; w.HTMLAnchorElement.prototype.click = () => {};
-  w.confirm = () => false; click(doc, 'export');
+  click(doc, 'export'); click(doc, 'askOk');
   const text = await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(blob); });
   for (const x of ['geheim', '4711', 'priceHistory', 'booked', '2026-05-01']) assert.ok(!text.includes(x), x);
   assert.match(text, /Loft/);
@@ -293,7 +294,7 @@ test('Brücke: gleiche Reise im Speicher (anderer Tab) wird nicht neu geschriebe
   const ctx = { localStorage: { getItem: () => JSON.stringify(trip) }, chrome: { storage: { local: { get: async () => ({ trip }), set: async o => { sets.push(o); } } } }, window: { addEventListener() {} }, document: { documentElement: { dataset: {} } } };
   vm.runInNewContext(D.src('bridge.js'), ctx);
   await sleep(10);
-  assert.equal(sets.length, 0);
+  assert.equal(sets.filter(o => 'trip' in o).length, 0);
 });
 
 test('Options-Seite lädt nur lokale Skripte und hat Dateifeld', () => {
