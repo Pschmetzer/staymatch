@@ -28,3 +28,22 @@ test('R6-225: Kontrastmodus macht Balken, Punkte und Plaketten sichtbar', () => 
     for (const sel of ['.bar {', '.badge {', '.chip.low', '.dot']) assert.ok(css.includes(sel), sel);
   }
 });
+
+test('R6-226: Theme Hell, Dunkel oder System mit theme-color je Modus', () => {
+  const run = (stored, systemDark) => {
+    const meta = {}, root = { dataset: {} }, ls = new Map(stored ? [['sm_theme', stored]] : []), listeners = [];
+    const media = { matches: systemDark, addEventListener: (e, f) => listeners.push(f) };
+    const window = { matchMedia: () => media };
+    new Function('window', 'matchMedia', 'document', 'localStorage', web('theme-app.js'))(window, window.matchMedia,
+      { documentElement: root, querySelector: () => meta }, { getItem: k => ls.get(k) ?? null, setItem: (k, v) => ls.set(k, v) });
+    return { window, root, meta, ls, flip: v => { media.matches = v; listeners.forEach(f => f()); } };
+  };
+  assert.equal(run(null, true).root.dataset.theme, 'light'); // Standard bleibt Hell
+  assert.equal(run('dark', false).meta.content, '#0b0b0d');
+  const s = run('system', true);
+  assert.equal(s.root.dataset.theme, 'dark');
+  s.flip(false);
+  assert.equal(s.root.dataset.theme, 'light'); assert.equal(s.meta.content, '#ffffff');
+  s.window.smTheme.set('dark');
+  assert.equal(s.ls.get('sm_theme'), 'dark'); s.flip(false); assert.equal(s.root.dataset.theme, 'dark');
+});
