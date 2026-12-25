@@ -71,10 +71,13 @@ $('wipe').onclick = async () => {
   const k = $('wipeKind').value;
   const pick = { verlauf: I.WIPE.verlauf, zwischenspeicher: I.WIPE.zwischenspeicher, reise: I.WIPE.reise, alles: x => x !== 'settings' }[k];
   const del = Object.keys(await chrome.storage.local.get(null)).filter(pick);
-  if (!del.length) { $('wipeOut').textContent = t('opts.nothing'); return; }
-  if (!confirm(t('opts.confirm', { n: del.length, kind: t('opts.kind.' + k) }))) return;
+  // R7-79: die Sammlung der Suchseiten liegt in storage.session
+  const pooled = pick('pool') && (await chrome.storage.session?.get('pool'))?.pool ? 1 : 0, n = del.length + pooled;
+  if (!n) { $('wipeOut').textContent = t('opts.nothing'); return; }
+  if (!confirm(t('opts.confirm', { n, kind: t('opts.kind.' + k) }))) return;
   await chrome.storage.local.remove(del);
-  $('wipeOut').textContent = t('opts.deleted', { n: del.length });
+  if (pooled) await chrome.storage.session.remove('pool');
+  $('wipeOut').textContent = t('opts.deleted', { n });
 };
 
 // Erinnerung (Opt-in): Berechtigung „notifications“ erst jetzt anfragen, beim Klick

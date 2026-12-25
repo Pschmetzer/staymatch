@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Geändert (R7-79, R7-80, R7-84)
+- Plugin: Die gesammelten Suchseiten liegen im Sitzungsspeicher und verschwinden beim Schließen des Browsers.
+- Plugin: Likes aus dem alten Speicherformat werden beim Update umgezogen, nicht erst beim Öffnen des Popups.
+- Plugin: Aus dem Viertel-Finder werden nur bekannte Wünsche und Typen übernommen.
+
 ### Plugin-Parser (R6-92 bis R6-101)
 - Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.
 - Karten-Selektoren mit Ersatz; die Fehlerdiagnose nennt, welche Felder gelesen wurden; die Unterkunftsseite nennt nicht lesbare Abschnitte.

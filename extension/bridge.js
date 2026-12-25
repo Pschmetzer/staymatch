@@ -6,14 +6,19 @@
   // R7: nur Zahl oder Zahl-Text (true wäre sonst 1)
   const num = (v, lo, hi) => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v) && +v >= lo && +v <= hi ? +v : undefined;
   const list = (v, max, fn) => Array.isArray(v) ? v.slice(0, max).map(fn).filter(x => x !== undefined) : undefined;
+  // R7-84: nur bekannte Typen und Wünsche. Die Listen stehen hier, weil die Brücke ohne core.js und rank.js läuft;
+  // tests/r7-bridge-listen.test.js hält sie gleich mit PRESETS (shared/core.js) und WISHES/REVIEW_WISHES (rank.js).
+  const TYPES = ['party', 'chill', 'sights', 'foodie', 'family', 'nature', 'shopping', 'sport', 'culture', 'photos', 'daily', 'romantic', 'nightowl', 'earlybird', 'backpacker', 'luxury'];
+  const WISHES = ['whole', 'trusted', 'reviews', 'luxury', 'private', 'quiet', 'clean', 'wifi', 'aircon', 'stairs', 'bed', 'asListed'];
+  const type = v => TYPES.includes(v) ? v : '';
   function clean(t) {
     if (!t || typeof t !== 'object' || !num(t.savedAt, 1, 1e14)) return null;
     const out = {
       savedAt: +t.savedAt, city: str(t.city, 80), checkin: /^\d{4}-\d{2}-\d{2}$/.test(t.checkin || '') ? t.checkin : undefined,
       nights: num(t.nights, 1, 365), budget: num(t.budget, 0, 1e6),
       checkout: /^\d{4}-\d{2}-\d{2}$/.test(t.checkout || '') ? t.checkout : undefined,
-      people: list(t.people, 30, p => p && typeof p === 'object' ? { name: str(p.name, 40) || '', type: str(p.type, 20) || '' } : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined),
-      wishes: list(t.wishes, 30, w => typeof w === 'string' ? w.slice(0, 40) : undefined),
+      people: list(t.people, 30, p => p && typeof p === 'object' ? { name: str(p.name, 40) || '', type: type(p.type) } : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined),
+      wishes: list(t.wishes, 30, w => WISHES.includes(w) ? w : undefined),
       // R7: ohne Wert (total) ist ein Viertel nutzlos und machte den Passt-Wert NaN
       areas: list(t.areas, 300, a => a && typeof a === 'object' && num(a.total, 0, 100) !== undefined ? Object.fromEntries(Object.entries({
         name: str(a.name, 80), lat: num(a.lat, -90, 90), lon: num(a.lon, -180, 180),
