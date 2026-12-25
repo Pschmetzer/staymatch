@@ -49,3 +49,19 @@ test('R5-166: FAQPage deckt sich mit dem sichtbaren Text, WebApplication, llms.t
   assert.match(fs.readFileSync(path.join(web, 'llms.txt'), 'utf8'), /staymatch\.pro\/staedte\/barcelona\)/);
   assert.match(fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/staymatch\.pro\/staedte<\/loc><lastmod>\d{4}-\d\d-\d\d</);
 });
+
+test('R6-490: Stadtseiten-Titel höchstens 60, Beschreibung höchstens 160 Zeichen, alle verschieden', () => {
+  const web = path.join(root, 'web');
+  const text = s => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const pages = ['staedte', 'en/cities'].flatMap(d => fs.readdirSync(path.join(web, d)).filter(f => f.endsWith('.html')).map(f => `${d}/${f}`));
+  const seen = { Titel: new Set(), Beschreibung: new Set() };
+  for (const f of pages) {
+    const h = fs.readFileSync(path.join(web, f), 'utf8');
+    for (const [what, re, max] of [['Titel', /<title>([^<]*)<\/title>/, 60], ['Beschreibung', /<meta name="description" content="([^"]*)"/, 160]]) {
+      const v = text(re.exec(h)[1]);
+      assert.ok(v.length > 0 && v.length <= max, `${f}: ${what} hat ${v.length} Zeichen (höchstens ${max}): ${v}`);
+      assert.ok(!seen[what].has(v), `${f}: ${what} doppelt: ${v}`);
+      seen[what].add(v);
+    }
+  }
+});
