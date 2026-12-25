@@ -85,3 +85,9 @@ test('R6-80: der Passt-Wert wird mit Einheit vorgelesen', { skip }, async () => 
   assert.equal(score.getAttribute('role'), 'img');
   assert.equal(score.getAttribute('aria-label'), `Passt-Wert ${score.textContent} von 100`);
 });
+
+test('R6-81: Sterne werden in Worten vorgelesen', { skip }, async () => {
+  const { root } = await search();
+  const labels = [...root().querySelectorAll('.item.hotel .stars')].map(e => { assert.equal(e.getAttribute('role'), 'img'); return e.getAttribute('aria-label'); });
+  assert.ok(labels.includes('4,92 von 5 Sternen, 210 Bewertungen'), labels.join(' | '));
+});
