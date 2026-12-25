@@ -22,3 +22,15 @@ test('R6-380: /data/ und Plugin-ZIP sind noindex, abrufbar, damit der Header ges
   for (const p of ['/', '/en', '/methodik', '/staedte/berlin', '/llms.txt']) assert.ok(!hit(p), p);
   assert.doesNotMatch(read('robots.txt'), /^Disallow:/m);
 });
+
+const ldOf = f => [...read(f).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const j = JSON.parse(m[1]); return j['@graph'] || [j]; });
+
+test('R6-381: JSON-LD mit WebSite, Organization und passender Sprache', () => {
+  for (const [f, lang] of [['index.html', 'de'], ['en.html', 'en']]) {
+    const ld = ldOf(f), app = ld.find(x => x['@type'] === 'SoftwareApplication'), site = ld.find(x => x['@type'] === 'WebSite');
+    assert.ok(ld.some(x => x['@type'] === 'Organization'), f);
+    assert.ok(site.publisher && site.inLanguage.includes(lang), f);
+    assert.equal(app.inLanguage, lang, f);
+    assert.doesNotMatch(app.operatingSystem, /Chrome(?!OS)|Edge|Brave|Web/, f);
+  }
+});
