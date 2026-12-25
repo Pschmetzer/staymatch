@@ -94,3 +94,36 @@ test('R6-167: Verlauf zeigt relative Zeit, Älteres mit Datum und Uhrzeit', { sk
   assert.match(times[2].title, /\d{2}:\d{2}/);
   assert.match(times[3].textContent, /\d{4}.*\d{2}:\d{2}/);
 });
+
+function sessionMock() {
+  const data = {};
+  return { data, get: async k => (k in data ? { [k]: data[k] } : {}), set: async o => Object.assign(data, JSON.parse(JSON.stringify(o))), remove: async k => { delete data[k]; } };
+}
+const undoButton = p => [...p.doc.querySelectorAll('#list button')].find(b => b.textContent === 'Rückgängig');
+
+test('R6-168: Rückgängig übersteht Tab-Wechsel und erneutes Öffnen des Popups', { skip }, async () => {
+  const session = sessionMock();
+  const p = popup({ 'l:1': { id: '1', title: 'Loft' } }, { session });
+  await ready(p);
+  p.$('wipe').click(); p.$('askBackup').checked = false; p.$('askOk').click();
+  await until(() => undoButton(p));
+  assert.ok(session.data.wipeUndo.until - Date.now() <= 10000);
+  p.$('tab-all').click();
+  assert.ok(undoButton(p), 'Knopf nach Tab-Wechsel noch da');
+  // zweites Popup mit demselben Speicher: wie erneut geöffnet
+  const q = popup(p.chrome.data, { session });
+  await until(() => undoButton(q));
+  undoButton(q).click();
+  await until(() => q.chrome.data['l:1'] && !undoButton(q));
+  assert.equal(q.chrome.data['l:1'].title, 'Loft');
+  assert.equal(session.data.wipeUndo, undefined);
+});
+
+test('R6-168: nach 10 Sekunden bietet ein neu geöffnetes Popup nichts mehr an und verwirft die Kopie', { skip }, async () => {
+  const session = sessionMock();
+  session.data.wipeUndo = { snap: { 'l:1': { id: '1' } }, until: Date.now() - 1 };
+  const p = popup({}, { session });
+  await ready(p);
+  await until(() => !session.data.wipeUndo);
+  assert.equal(undoButton(p), undefined);
+});

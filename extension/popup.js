@@ -75,7 +75,7 @@ async function load() {
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
   extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
-  if (!uiRestored) await restoreUi();
+  if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
 }
@@ -276,7 +276,7 @@ function render() {
   $('tagFilter').replaceChildren(h('option', { value: '' }, t('popup.tag.all')), ...allTags.map(g => h('option', { value: g }, g)));
   $('tagFilter').value = tagFilter; $('tagFilter').parentElement.hidden = !allTags.length;
   $('search').hidden = tab === 'top'; $('sortbar').hidden = tab === 'top';
-  $('list').replaceChildren(...rows);
+  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
   renderLikedTools(likedShown);
   renderExtras(items);
   renderFriends();
@@ -498,8 +498,28 @@ $('share').onclick = async () => {
   setTimeout(() => { $('share').textContent = t('popup.share'); }, 2500);
 };
 // Löschen getrennt nach Art; Einstellungen bleiben immer erhalten
-// Vor „verlauf“ und „alles“ Sicherung anbieten; danach ein Rückgängig-Knopf, solange das Popup offen ist
+// Vor „verlauf“ und „alles“ Sicherung anbieten; danach ein Rückgängig-Knopf, solange das Popup offen ist.
+// R6-168: schließt sich das Popup, bietet es innerhalb von 10 Sekunden beim erneuten Öffnen weiter an. Die Zwischenkopie
+// liegt nur im Sitzungsspeicher (Arbeitsspeicher), nie auf der Platte; ohne ihn bleibt es beim Knopf im offenen Popup.
 let undoSnap = null;
+const UNDO_MS = 10000;
+const undoCopy = async (op, arg) => { try { return await chrome.storage.session?.[op](arg); } catch {} };
+async function restoreUndo() {
+  const u = (await undoCopy('get', 'wipeUndo'))?.wipeUndo;
+  if (!u) return;
+  const left = u.until - Date.now();
+  if (!(left > 0)) return undoCopy('remove', 'wipeUndo');
+  undoSnap = u.snap;
+  setTimeout(() => { if (undoSnap !== u.snap) return; undoSnap = null; undoCopy('remove', 'wipeUndo'); render(); }, left);
+}
+function undoRow() {
+  return h('div', { class: 'item muted', role: 'status' }, t('popup.wipe.done', { n: Object.keys(undoSnap).length }), h('button', { class: 'lnk', onclick: async () => {
+    const snap = undoSnap;
+    if (!snap) return;
+    undoSnap = null;
+    await chrome.storage.local.set(snap); await undoCopy('remove', 'wipeUndo'); await load();
+  } }, t('popup.undo')));
+}
 $('wipe').onclick = () => openAsk('wipe', { title: t('popup.ask.wipe'), ok: t('popup.ask.delete'),
   choices: [['verlauf', t('opts.wipe.verlauf')], ['zwischenspeicher', t('opts.wipe.zwischenspeicher')], ['reise', t('opts.wipe.reise')], ['diese reise', t('popup.ask.wipe.this')], ['alles', t('opts.wipe.alles')]],
   hint: k => k === 'diese reise' ? t('popup.ask.wipe.thisHint') : '', backup: k => k === 'verlauf' || k === 'alles', run: wipe });
@@ -517,9 +537,10 @@ async function wipe(k, backup) {
   const del = keys.filter(pick);
   if (!del.length) return;
   if (backup) exportJson(true);
-  undoSnap = Object.fromEntries(del.map(x => [x, all[x]]));
-  await chrome.storage.local.remove(del); await load();
-  $('list').prepend(h('div', { class: 'item muted', role: 'status' }, t('popup.wipe.done', { n: del.length }), h('button', { class: 'lnk', onclick: async () => { if (undoSnap) { await chrome.storage.local.set(undoSnap); undoSnap = null; await load(); } } }, t('popup.undo'))));
+  const snap = Object.fromEntries(del.map(x => [x, all[x]]));
+  await undoCopy('set', { wipeUndo: { snap, until: Date.now() + UNDO_MS } });
+  await chrome.storage.local.remove(del);
+  undoSnap = snap; await load();
 }
 // R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download; StayMatch nutzt sie nicht)
 function aiStatus(g) {
