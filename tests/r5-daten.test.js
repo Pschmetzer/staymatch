@@ -119,6 +119,18 @@ test('sitemap.xml: Startseite DE/EN mit denselben hreflang-Angaben wie die Seite
   }
 });
 
+test('sitemap.xml: jede indexierbare Seite steht drin (Rechtsseiten ausgenommen)', () => {
+  const xml = fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8');
+  const pages = fs.readdirSync(web, { recursive: true }).map(String).filter(f => f.endsWith('.html'));
+  for (const f of pages) {
+    const html = fs.readFileSync(path.join(web, f), 'utf8');
+    if (/<meta name="robots"[^>]*noindex/.test(html) || /^(datenschutz|impressum)\.html$/.test(f)) continue;
+    const m = /<link rel="canonical" href="([^"]+)"/.exec(html);
+    assert.ok(m, `${f}: canonical fehlt`);
+    assert.ok(xml.includes(`<loc>${m[1]}</loc>`), `${f}: ${m[1]} fehlt in der Sitemap`);
+  }
+});
+
 test('CSP in vercel.json erlaubt alle Overpass-Server aus core.js', () => {
   const v = JSON.parse(fs.readFileSync(path.join(web, 'vercel.json'), 'utf8'));
   const csp = v.headers.find(h => h.source === '/app').headers.find(h => h.key === 'Content-Security-Policy').value;
