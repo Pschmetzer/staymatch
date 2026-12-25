@@ -32,3 +32,14 @@ test('R6-409: Rechts-, Stadt- und 404-Seiten haben Skip-Link, Kopfzeile mit Logo
     assert.ok(h.indexOf('</main>') < h.lastIndexOf('<footer>'), `${f}: footer liegt in main (keine contentinfo-Landmarke)`);
   }
 });
+
+test('R6-410: Hero-Beispiel ist echter Text mit kurzem Namen statt einem Bild-Absatz', () => {
+  for (const f of ['index.html', 'en.html']) {
+    const h = read(f), a = h.indexOf('<div class="stage"'), stage = h.slice(a, h.indexOf('</header>', a));
+    const label = /^<div class="stage" role="group" aria-label="([^"]+)">/.exec(stage)?.[1];
+    assert.ok(label && label.length < 60, f);
+    assert.doesNotMatch(stage, /role="img"/, f);
+    assert.match(stage, /class="mapcard" aria-hidden="true"/, f);
+    assert.match(stage, /<span class="sc">91<span class="vh"> (Punkte|points)<\/span>/, f);
+  }
+});
