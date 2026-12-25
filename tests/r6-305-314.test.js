@@ -116,3 +116,14 @@ test('R6-311: eine Kategorie ohne Eintrag bekommt den Namen aus core.js', () => 
     assert.equal(SM.LABELS.party[0], '🍸');
   } finally { delete C.CATEGORIES.neu; }
 });
+
+// R6-312: ein neuer Typ ohne Eintrag in TYPE_WORDS würde von „Text einfügen“ nie erkannt
+test('R6-312: jeder Preset-Typ wird aus Text erkannt und hat genau die Gewichte der CATEGORIES', () => {
+  require('../web/scoring.js');
+  const { CATEGORIES, PRESETS } = require('../web/core.js');
+  for (const [key, p] of Object.entries(PRESETS)) {
+    const word = p.label.replace(/^[^\p{L}]+/u, '').split('/')[0]; // „✨ Luxus/Komfort“ → „Luxus“
+    assert.equal(globalThis.StayMatch.parseGroup(`Ada ${word}`)[0].type, key, `„${word}“ fehlt in TYPE_WORDS (scoring.js)`);
+    assert.deepEqual(Object.keys(p.w).sort(), Object.keys(CATEGORIES).sort(), `Gewichte von ${key}`);
+  }
+});
