@@ -326,6 +326,8 @@
     h2.brand { font: inherit; font-weight: 700; margin: 0; min-width: 0; } .brand span { color: var(--accent); }
     button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; cursor: pointer; }
     button.on { background: var(--accent-strong); color: #fff; border: 2px solid var(--accent-strong); padding: 4px 7px; font-weight: 600; }
+    .box.dark button.on { border-color: var(--accent); }
+    @media (prefers-color-scheme: dark) { .box:not(.light) button.on { border-color: var(--accent); } }
     @media (forced-colors: active) { button.on, button[aria-pressed="true"] { background: Highlight; color: HighlightText; border: 2px solid HighlightText; forced-color-adjust: none; } }
     button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .muted { color: var(--muted); font-size: 12px; }

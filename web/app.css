@@ -198,13 +198,13 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
 .ring { position:relative; width:120px; height:120px; }
 .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
 .ring circle { fill:none; stroke-width:7; } .ring .trk { stroke:var(--line); }
-.ring .val { stroke:var(--cta1); stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset 1s linear; }
+.ring .val { stroke:var(--accent); stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset 1s linear; }
 .ring .ctr { position:absolute; inset:0; display:grid; place-content:center; text-align:center; line-height:1.15; }
 .ring .ctr b { font-size:1.625rem; font-weight:700; font-variant-numeric:tabular-nums; } .ring .ctr small { font-size:0.6875rem; color:var(--muted); }
 .ldbody > b { display:block; font-size:1.0625rem; font-weight:600; margin-bottom:8px; }
 .steps { list-style:none; margin:0 0 8px; padding:0; display:grid; gap:4px; font-size:0.875rem; color:var(--dim); }
 .steps li { display:flex; align-items:center; gap:8px; } .steps li::before { content:""; width:16px; height:16px; border-radius:50%; border:2px solid var(--line); flex:none; box-sizing:border-box; }
-.steps li.on { color:var(--text); font-weight:600; } .steps li.on::before { border-color:var(--cta1); border-top-color:transparent; animation:spin .8s linear infinite; }
+.steps li.on { color:var(--text); font-weight:600; } .steps li.on::before { border-color:var(--accent); border-top-color:transparent; animation:spin .8s linear infinite; }
 .steps li.ok { color:var(--muted); } .steps li.ok::before { content:"✓"; border:0; background:var(--good); color:#fff; font-size:0.6875rem; font-weight:700; display:grid; place-items:center; }
 @keyframes spin { to { transform:rotate(360deg); } }
 .ldnote { margin:0 0 6px; font-size:0.8125rem; color:var(--warn); } .ldnote:empty { display:none; }
