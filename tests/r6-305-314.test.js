@@ -78,3 +78,20 @@ test('R6-309: Städte-Chips scrollen am Handy waagrecht und bleiben 44 px hoch',
   const rule = /@media \(max-width:900px\) \{ \.cities \{[^}]*\} \.cities button \{[^}]*\}/.exec(read('app.html'))[0];
   for (const want of ['flex-wrap:nowrap', 'overflow-x:auto', 'white-space:nowrap', 'min-height:44px']) assert.ok(rule.includes(want), want);
 });
+
+// R6-310: fehlt nach einem Umbau eine ID, wirft app.js beim Laden und die ganze Seite ist tot
+test('R6-310: jede ID, die app.js mit $() sucht, gibt es in app.html und en/app.html', () => {
+  const js = read('app.js'), made = js + read('scoring.js');
+  const used = new Set([...js.matchAll(/\$\('([\w-]+)'\)/g)].map(m => m[1]));
+  for (const m of js.matchAll(/\[((?:'[\w-]+',?\s*)+)\]\.forEach\(id =>/g)) for (const [, id] of m[1].matchAll(/'([\w-]+)'/g)) used.add(id); // ['kids', …].forEach(id => $(id))
+  assert.ok(used.size > 60, `nur ${used.size} IDs gefunden, Suchmuster veraltet?`);
+  // Erst zur Laufzeit erzeugt: die Stelle muss es noch geben
+  const dynamic = ['cmpClose', 'nameSuggest', 'shareFallback'];
+  for (const id of dynamic) assert.match(made, new RegExp(`id="${id}"|\\.id = '${id}'`), `${id} wird nirgends erzeugt`);
+  for (const m of js.matchAll(/\$\('([\w-]+-)' \+/g)) assert.ok(made.includes(`id="${m[1]}\${`), `${m[1]}… wird nirgends erzeugt`); // area-0, bd-0
+  for (const page of ['app.html', 'en/app.html']) {
+    const have = new Set([...read(page).matchAll(/\sid="([\w-]+)"/g)].map(m => m[1]));
+    const missing = [...used].filter(id => !have.has(id) && !dynamic.includes(id) && !id.endsWith('-'));
+    assert.deepEqual(missing, [], `${page}: fehlende IDs`);
+  }
+});
