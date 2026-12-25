@@ -748,10 +748,30 @@
     const prev = same.at(-1);
     if (prev && now.med / prev.med >= 1.5) out.push(tr('extras.hist.dear', { x: sep(now.med / prev.med), ci: prev.ci }));
     const wk = e => { const d = new Date(e.ci + 'T12:00:00Z').getUTCDay(); return (d === 5 || d === 6) && e.nights <= 3; };
-    const all = [...same, now].filter(e => e.ci && e.nights);
+    // je Anreise und Nächte nur die letzte Beobachtung, sonst zählt eine oft geöffnete Suche mehrfach
+    const all = [...new Map([...same, now].filter(e => e.ci && e.nights).map(e => [e.ci + '|' + e.nights, e])).values()];
     const we = med(all.filter(wk).map(e => e.med)), wd = med(all.filter(e => !wk(e) && e.nights <= 4).map(e => e.med));
     if (we && wd && we / wd >= 1.1) out.push(tr('extras.hist.weekend', { pct: Math.round((we / wd - 1) * 100) }));
     return out;
+  }
+  // A3: Preisverlauf je Stadt. Je Suche (Stadt, Anreise, Nächte, Währung) und Tag ein Eintrag, der letzte des Tages zählt.
+  // Gibt das neue Protokoll zurück oder null, wenn sich nichts geändert hat.
+  const PRICE_LOG_MAX = 60;
+  function logPrice(log, entry) {
+    const day = ms => new Date(ms).toDateString();
+    const same = e => e.path === entry.path && e.ci === entry.ci && e.nights === entry.nights && e.cur === entry.cur;
+    const old = (log || []).find(e => same(e) && e.at && day(e.at) === day(entry.at));
+    if (old && old.med === entry.med) return null;
+    // Einträge ohne Zeitstempel (frühere Version) ersetzt die neue Beobachtung derselben Suche
+    return [...(log || []).filter(e => !(same(e) && (!e.at || e === old))), entry].slice(-PRICE_LOG_MAX);
+  }
+  // Die letzten fünf Beobachtungen dieser Stadt: Suchtag, Median je Nacht, Anreise (ohne Anreise sind Mediane nicht vergleichbar)
+  function priceTimeline(log, now) {
+    if (!now) return null;
+    const pts = (log || []).filter(e => e.path === now.path && e.cur === now.cur && e.at && e.med && e.ci).sort((a, b) => a.at - b.at).slice(-5);
+    if (pts.length < 2) return null;
+    const day = d => I18n.date(d, { day: 'numeric', month: 'short' });
+    return tr('extras.hist.line', { points: pts.map(e => tr('extras.hist.point', { at: day(e.at), med: money(e.med, e.cur), ci: day(e.ci + 'T12:00:00') })).join(' · ') });
   }
   // Alles für den Abschnitt „Mehr zu dieser Seite“
 
@@ -918,7 +938,7 @@
     claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
     linkCheck, friendIds, tripsText, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
-    budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
+    budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
     advanceText,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength,
