@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { buildCity, serialize, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION } from './city-data.mjs';
+import { buildCity, serialize, summary, queryHash, overpassQueryTab, parseOverpassTsv, mergeDuplicates, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION } from './city-data.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
 const require = createRequire(import.meta.url);
@@ -143,7 +143,7 @@ for (const key of todo) {
       if (dropped) console.warn(`  ${dropped} Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) verworfen`);
       // Neue Städte reduziert aufbauen (Budget); vorhandene behalten ihr Format, damit sich ihre Wertung nicht ändert
       const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);
-      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced }, FIELDS, rows);
+      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced }, FIELDS, mergeDuplicates(FIELDS, rows).rows);
     }
     const { data, stats } = built;
     logStats(stats);

@@ -90,6 +90,26 @@ export function applyAreasExtra(fields, rows, extras, center) {
   return { rows: out, stats };
 }
 
+// Overpass liefert denselben Ort oft als Knoten und als Fläche: Zeilen mit gleichem Namen und gleichen Tags im Umkreis von
+// MERGE_NEAR werden eine (die erste bleibt, „hat Wikidata“ wandert mit). Unbenannte Zeilen bleiben. Nur beim Abruf, damit
+// --reprocess vorhandene Dateien und ihre Wertung nicht verändert; ältere Dateien sind nach dem nächsten Datenlauf bereinigt.
+const MERGE_NEAR = 30;
+export function mergeDuplicates(fields, rows) {
+  const iN = fields.indexOf('name'), iW = fields.indexOf('wikidata');
+  const seen = new Map(), out = [];
+  for (const r of rows) {
+    const name = String(r[iN] || '').replace(/\s+/g, ' ').trim();
+    if (!name) { out.push(r); continue; }
+    const key = JSON.stringify([name, ...r.filter((_, i) => i > 1 && i !== iN && i !== iW)]);
+    const same = seen.get(key) || seen.set(key, []).get(key);
+    const at = { lat: +r[0], lon: +r[1] };
+    const i = same.find(j => C.distM(at, { lat: +out[j][0], lon: +out[j][1] }) < MERGE_NEAR);
+    if (i === undefined) { same.push(out.length); out.push(r.slice()); }
+    else if (iW >= 0 && r[iW]) out[i][iW] = r[iW];
+  }
+  return { rows: out, merged: rows.length - out.length };
+}
+
 // Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced? }
 // reduced: ['unnamedGarden'] lässt unbenannte Gärten weg (meist private Gärten, bis zu 60 % der Zeilen; spart Platz im Brotli-Budget)
 export function buildCity(meta, fields, rows) {

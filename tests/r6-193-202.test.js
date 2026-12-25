@@ -15,3 +15,15 @@ test('R6-193: Themenbereiche eines Freizeitparks sind keine Viertel', () => {
   assert.equal(names([park, ...inside.slice(0, 2)]).length, 2, 'zwei Viertel neben einem Park bleiben');
   assert.equal(names([row(40.41148, -3.74973, { tourism: 'zoo' }), ...inside]).length, 3, 'Zoo: Viertel bleiben');
 });
+
+test('R6-194: Knoten und Fläche desselben Orts werden beim Abruf eine Zeile', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const F = C.FIELDS, mk = (lat, o) => F.map(f => f === 'lat' ? lat : f === 'lon' ? 12.5 : o[f] || '');
+  const cafe = { name: 'Bar A', amenity: 'cafe' };
+  const rows = [mk(41.9, cafe), mk(41.90015, { ...cafe, wikidata: 'Q1' }), mk(41.9, { name: 'Bar A', amenity: 'bar' }),
+    mk(41.901, cafe), mk(41.9, { amenity: 'cafe' }), mk(41.9, { amenity: 'cafe' })];
+  const r = D.mergeDuplicates(F, rows);
+  assert.equal(r.merged, 1);
+  assert.equal(r.rows[0][F.indexOf('wikidata')], 'Q1');
+  assert.equal(rows[0][F.indexOf('wikidata')], '', 'Eingabe bleibt unverändert');
+});
