@@ -215,8 +215,25 @@ function renderPeople() {
   });
   updateBudget();
 }
+// R6-306: Kinder reisen mit, aber für niemanden zählen Spielplätze: Hinweis mit Knopf
+const kidsCandidate = () => guests().k && !people.some(p => SM.weightsOf(p).kids >= 0.5) && people.find(p => !(p.veto || []).includes('kids'));
+function kidsHint() {
+  const p = kidsCandidate(), box = $('kidsHint');
+  box.hidden = !p;
+  if (!p) return;
+  say(box.querySelector('span'), t('Kinder reisen mit, aber für niemanden zählen Spielplätze und andere Kinderorte. Soll jemand sie wichtig finden?'));
+  say($('kidsFamily'), solo() ? t('Ja, Kinderorte berücksichtigen') : t('Ja, für {name}', { name: p.name }));
+}
+$('kidsFamily').onclick = () => {
+  const p = kidsCandidate(); if (!p) return;
+  offerUndo(solo() ? t('Kinderorte zählen jetzt mit.') : t('Kinderorte zählen jetzt für {name}.', { name: p.name }));
+  p.custom = { ...SM.weightsOf(p), kids: 1 }; // nur dieses Gewicht, der Rest bleibt
+  save(); renderPeople();
+  $('people').querySelectorAll('.tunebtn')[people.indexOf(p)]?.focus(); // der Knopf selbst ist jetzt weg
+};
 // Airbnb: höchstens 16 Gäste (Erwachsene + Kinder) pro Unterkunft
 function guestWarn() {
+  kidsHint();
   const g = people.length + guests().k;
   $('peopleWarn').textContent = g > 16 ? t('{n} Gäste: Airbnb erlaubt meist nur 16 pro Unterkunft. Sucht dann zwei Unterkünfte nebeneinander.', { n: g }) : '';
 }
@@ -287,6 +304,7 @@ function tunePanel(p, n) {
 function save(own = true) {
   if (own) endSticky();
   store.set('sm_people', people);
+  kidsHint();
   rescore();
   // Änderungen gelten ab jetzt: alten Teilen-Link aus der Adresszeile nehmen, sonst überschreibt ein Neuladen die Eingaben
   if (own && location.hash.startsWith('#t=')) history.replaceState(null, '', location.pathname + location.search);
