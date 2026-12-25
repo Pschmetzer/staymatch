@@ -198,19 +198,25 @@
     catch (e) { if (run === runNo) lastSig = ''; throw e; }
   }
 
+  // R7-79: die Sammlung liegt in storage.session (leert sich beim Schließen des Browsers). Den Zugriff gibt background.js
+  // frei; ohne ihn (Safari ohne setAccessLevel, Service Worker noch nicht gelaufen) bleibt storage.local.
+  const poolArea = async () => { try { await chrome.storage.session.get('pool'); return chrome.storage.session; } catch { return chrome.storage.local; } };
+
   async function evaluate(current, run) {
     document.getElementById('sm-error')?.remove();
 
     const sp = P.searchParams(location.href), sf = P.searchFilters(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
-    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'friendLikes', 'stats', 'visits', 'hints']), getTrip(), allListings()]);
+    const area = await poolArea();
+    const [stored, savedTrip, items, kept] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'friendLikes', 'stats', 'visits', 'hints']), getTrip(), allListings(), area.get('pool')]);
     if (run !== runNo) return; // R6-159: inzwischen läuft ein neuerer Lauf oder die Suche wurde verlassen (oder zurückgesetzt)
+    stored.pool = kept.pool;
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
     const paused = settings.pauseUntil > Date.now();
     // Schreiblast senken: Sammlung nur schreiben, wenn sie sich wirklich geändert hat
-    if (!paused && !unchanged(stored.pool, pool)) chrome.storage.local.set({ pool }).catch?.(() => {});
+    if (!paused && !unchanged(stored.pool, pool)) area.set({ pool }).catch?.(() => {});
     cache = { current, sp, sf, stored, savedTrip, items, pool };
     SMC.recordQuality(current); // R5-174: nur beim Lesen der Seite, nicht bei jedem Chip-Klick
     evaluate();
@@ -633,7 +639,7 @@
     const setHidden = async ids => {
       memHidden = { key: lastView.pool.key, ids };
       focusAfter = ids.length ? 'restore' : 'hide';
-      if (!lastView.paused) await chrome.storage.local.set({ pool: { ...lastView.pool, hidden: ids } });
+      if (!lastView.paused) await (await poolArea()).set({ pool: { ...lastView.pool, hidden: ids } });
       lastSig = '';
       await handleSearch();
     };
@@ -772,7 +778,7 @@
           h('a', { href: `${location.origin}/rooms/${i.id}`, target: '_blank', rel: 'noopener', style: 'color:inherit;flex:1' }, cut(i.title || t('search.place'), 40)),
           h('button', { 'aria-label': t('search.second.aria', { title: i.title || t('search.place') }), onclick: async () => { await SMC.saveListing(i.id, { vote: 0, voteAt: Date.now() }); lastSig = ''; handleSearch().catch(e => console.debug('StayMatch:', e)); } }, t('search.second.back'))))) : null,
       morePage,
-      pages > 1 ? h('div', { class: 'row' }, h('button', { onclick: async () => { await chrome.storage.local.remove('pool'); lastSig = ''; lastView = null; cache = null; SMC.route?.(); } }, t('search.clearPool'))) : null,
+      pages > 1 ? h('div', { class: 'row' }, h('button', { onclick: async () => { await (await poolArea()).remove('pool'); lastSig = ''; lastView = null; cache = null; SMC.route?.(); } }, t('search.clearPool'))) : null,
       // R7 E: Kennenlernen beim ersten Panel, danach nie wieder
       !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('b', {}, t('search.onboard.head')), t('search.onboard.text'),
         h('button', { onclick: async () => { const { settings: st = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...st, onboarded: true } }); } }, t('search.onboard.ok'))) : null,
@@ -920,7 +926,12 @@
     }
   });
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen
-  chrome.storage.local.get('pool').then(r => { if (r.pool && !(Date.now() - r.pool.at < POOL.TTL)) chrome.storage.local.remove('pool'); }).catch(() => {});
+  // R7-79: eine noch auf der Platte liegende Sammlung (ältere Version) wird dabei entfernt
+  poolArea().then(async area => {
+    if (area !== chrome.storage.local) await chrome.storage.local.remove('pool');
+    const r = await area.get('pool');
+    if (r.pool && !(Date.now() - r.pool.at < POOL.TTL)) await area.remove('pool');
+  }).catch(() => {});
 
   // R6-63: Tab wieder sichtbar → neu auswerten, was die Seite inzwischen zeigt, und das Alter des Stands aktualisieren
   async function onVisible() {

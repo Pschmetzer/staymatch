@@ -451,7 +451,9 @@ $('ics').onclick = () => {
   if (!text) { $('ics').textContent = t('popup.ics.none'); setTimeout(() => { $('ics').textContent = t('popup.ics'); }, 2500); return; }
   download('staymatch-etappen.ics', text, 'text/calendar;charset=utf-8');
 };
-$('dataInfo').onclick = async () => { const all = await chrome.storage.local.get(null); $('dataOut').replaceChildren(...(X ? X.storageSummary(all) : []).map(s => h('div', {}, s))); };
+// R7-79: die Sammlung der Suchseiten liegt in storage.session
+const sessionPool = async () => { try { return (await chrome.storage.session?.get('pool')) || {}; } catch { return {}; } };
+$('dataInfo').onclick = async () => { const all = { ...await chrome.storage.local.get(null), ...await sessionPool() }; $('dataOut').replaceChildren(...(X ? X.storageSummary(all) : []).map(s => h('div', {}, s))); };
 // Merkliste (👍) als Text zum Teilen (Preis pro Person nur, wenn mehrere reisen)
 $('share').onclick = async () => {
   const liked = Object.values(listings).filter(i => i.vote === 1).sort((a, b) => (b.rating || 0) - (a.rating || 0));
@@ -481,11 +483,13 @@ async function wipe(k, backup) {
     alles: x => x !== 'settings',
   }[k];
   const del = keys.filter(pick);
-  if (!del.length) return;
+  const pooled = pick('pool') && (await sessionPool()).pool ? 1 : 0;
+  if (pooled) await chrome.storage.session.remove('pool'); // R7-79: nur Zwischenstand, ohne Rückgängig
+  if (!del.length && !pooled) return;
   if (backup) exportJson(true);
   undoSnap = Object.fromEntries(del.map(x => [x, all[x]]));
   await chrome.storage.local.remove(del); await load();
-  $('list').prepend(h('div', { class: 'item muted', role: 'status' }, t('popup.wipe.done', { n: del.length }), h('button', { class: 'lnk', onclick: async () => { if (undoSnap) { await chrome.storage.local.set(undoSnap); undoSnap = null; await load(); } } }, t('popup.undo'))));
+  $('list').prepend(h('div', { class: 'item muted', role: 'status' }, t('popup.wipe.done', { n: del.length + pooled }), h('button', { class: 'lnk', onclick: async () => { if (undoSnap) { await chrome.storage.local.set(undoSnap); undoSnap = null; await load(); } } }, t('popup.undo'))));
 }
 // R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download; StayMatch nutzt sie nicht)
 function aiStatus(g) {

@@ -85,7 +85,7 @@ Summe: 117 umgesetzt, 6 übersprungen, 12 braucht Entscheidung.
 - 🟢 Fehlendes Modul bricht stumm (S) → umgesetzt (5bb533e)
 - 🟠 Überlauf wirft kleine Ids weg, nicht alte Seiten (S) → umgesetzt (8ab7c41)
 - 🟢 Abgelaufener Pool bleibt liegen (S) → umgesetzt (5bb533e)
-- 🟠 Pool in `storage.session` (M) → braucht Entscheidung: storage.session braucht einen Service Worker (background.js, setAccessLevel). Zusammen mit chrome.commands und onInstalled-Umzug einführen?
+- 🟠 Pool in `storage.session` (M) → umgesetzt (Service Worker gibt den Zugriff frei, sonst Rückfall auf storage.local)
 - 🟢 Altformat-Umzug nur im Popup (M) → braucht Entscheidung: onInstalled braucht denselben neuen Service Worker wie storage.session/commands
 - 🟠 Zweiter Tab der Web-App wird nicht übernommen (S) → umgesetzt (8ab7c41)
 - 🟠 Nur die ersten 60 Viertel (S) → umgesetzt (8ab7c41)

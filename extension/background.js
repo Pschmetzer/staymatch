@@ -82,6 +82,8 @@ async function handleAlarm(al) {
     await chrome.storage.local.set({ remindDone: { ...done, [id]: p.day } });
   } catch {}
 }
+// R7-79: die Sammlung der Suchseiten liegt in storage.session, die Content-Scripts brauchen dafür die Freigabe
+try { chrome.storage.session?.setAccessLevel?.({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' })?.catch?.(() => {}); } catch {}
 hookAlarms();
 chrome.permissions?.onAdded?.addListener(() => { hookAlarms(); syncAlarms(); });
 chrome.permissions?.onRemoved?.addListener(() => { try { chrome.alarms?.clearAll?.(); } catch {} });
