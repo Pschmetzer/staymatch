@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairness worksheet: maximin on a school trip · StayMatch</title>
+<meta name="description" content="Maths teaching material: average, maximin and a weighted mix using a school trip, with solutions.">
+<link rel="canonical" href="https://staymatch.pro/en/worksheet">
+<link rel="alternate" hreflang="en" href="https://staymatch.pro/en/worksheet">
+<link rel="alternate" hreflang="de" href="https://staymatch.pro/arbeitsblatt">
+<link rel="alternate" hreflang="x-default" href="https://staymatch.pro/arbeitsblatt">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="Fairness worksheet: maximin on a school trip · StayMatch"><meta property="og:description" content="Maths teaching material: average, maximin and a weighted mix using a school trip, with solutions."><meta property="og:url" content="https://staymatch.pro/en/worksheet">
+<meta property="og:image" content="https://staymatch.pro/og-en.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/legal.css?v=79f69158">
+<script src="/theme-legal.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://staymatch.pro/en/worksheet","url":"https://staymatch.pro/en/worksheet","name":"Fairness worksheet: maximin on a school trip · StayMatch","inLanguage":"en"}]}</script>
+</head><body class="stadt"><main>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/en">StayMatch</a> › <span aria-current="page">Worksheet</span></nav>
+<h1>Deciding fairly: maximin on a school trip</h1>
+<p class="stand">Maths from about year 8 · 45 minutes · print it out</p>
+<p>Class 8b is planning a school trip. Everyone stays in the same area, but not everyone wants the same: one group wants sport, one wants quiet, one wants museums. Which area is <b>fair</b>?</p>
+<p>Name: ______________________ &nbsp; Class: ________</p>
+<div class="tw" tabindex="0" role="region" aria-label="Satisfaction per group (0 to 100, made-up values)"><table><caption>Satisfaction per group (0 to 100, made-up values)</caption><tr><th scope="col">Area</th><th scope="col">Sport</th><th scope="col">Quiet</th><th scope="col">Museums</th><th scope="col">Average</th><th scope="col">Minimum</th><th scope="col">Mix</th></tr>
+<tr><th scope="row">Harbour</th><td>95</td><td>90</td><td>25</td><td></td><td></td><td></td></tr>
+<tr><th scope="row">Old town</th><td>60</td><td>70</td><td>95</td><td></td><td></td><td></td></tr>
+<tr><th scope="row">Park quarter</th><td>75</td><td>65</td><td>70</td><td></td><td></td><td></td></tr>
+<tr><th scope="row">Station quarter</th><td>85</td><td>40</td><td>85</td><td></td><td></td><td></td></tr>
+</table></div>
+<h2>1. Average</h2>
+<p>Work out the average of the three values for each area. Which area wins?</p>
+<h2>2. Maximin</h2>
+<p>Find the smallest value (minimum) for each area. Pick the area where that smallest value is largest. This method is called <b>maximin</b>: maximise the minimum. Is it the same winner as in task 1?</p>
+<h2>3. The mix</h2>
+<p>The StayMatch neighborhood finder calculates: score = 0.6 × minimum + 0.4 × average. Fill in the last column (rounded to whole numbers). Which area wins now?</p>
+<h2>4. The tipping point (for the quick ones)</h2>
+<p>Replace 0.6 with a number f and 0.4 with 1 − f. For which f do the old town and the park quarter get the same score? What happens below it, and above?</p>
+<h2>5. Discuss</h2>
+<p>Which do you find fairest: average, maximin or the mix? Invent an area where maximin makes a choice you think is unfair.</p>
+<h2>Try it with real cities</h2>
+<p>The neighborhood finder at <a href="/en/app">staymatch.pro/en/app</a> uses map data: add three travellers with different wishes and compare the areas. (From ten people on it takes the mean of the two smallest values instead of the smallest.)</p>
+<details><summary>Solutions for teachers</summary>
+<div class="tw" tabindex="0" role="region" aria-label="Solution"><table><caption>Solution</caption><tr><th scope="col">Area</th><th scope="col">Sport</th><th scope="col">Quiet</th><th scope="col">Museums</th><th scope="col">Average</th><th scope="col">Minimum</th><th scope="col">Mix</th></tr>
+<tr><th scope="row">Harbour</th><td>95</td><td>90</td><td>25</td><td>70</td><td>25</td><td>43</td></tr>
+<tr><th scope="row">Old town</th><td>60</td><td>70</td><td>95</td><td>75</td><td>60</td><td>66</td></tr>
+<tr><th scope="row">Park quarter</th><td>75</td><td>65</td><td>70</td><td>70</td><td>65</td><td>67</td></tr>
+<tr><th scope="row">Station quarter</th><td>85</td><td>40</td><td>85</td><td>70</td><td>40</td><td>52</td></tr>
+</table></div>
+<ol>
+<li>Old town (average 75).</li>
+<li>Park quarter (minimum 65). It is not the same area as with the average.</li>
+<li>Park quarter (67), just ahead of the old town (66).</li>
+<li>f · 60 + (1 − f) · 75 = f · 65 + (1 − f) · 70 gives f = 0.5. Below that the old town wins, above it the park quarter.</li>
+<li>Open. Example: by maximin, an area with 66, 66, 66 beats one with 65, 100, 100.</li>
+</ol>
+</details>
+<footer>
+<p>Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.</p>
+<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li><li><a href="/arbeitsblatt" hreflang="de" lang="de">Deutsch</a></li></ul>
+</footer>
+</main>
+</body></html>

@@ -7,6 +7,7 @@
 - [Städteübersicht](https://staymatch.pro/staedte)
 - [Städtevergleich](https://staymatch.pro/vergleich)
 - [Datenschutz](https://staymatch.pro/datenschutz)
+- [Arbeitsblatt Fairness (Maximin)](https://staymatch.pro/arbeitsblatt) ([English](https://staymatch.pro/en/worksheet))
 
 ## Städte (beste Viertel je Reisetyp)
 - [Amsterdam](https://staymatch.pro/staedte/amsterdam) ([English](https://staymatch.pro/en/cities/amsterdam)), Datenstand 2026-11-13

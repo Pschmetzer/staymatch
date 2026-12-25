@@ -1010,7 +1010,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 734. **R7-734** 💡 **Transparenz-Bericht** Vierteljährlich: Store-Nutzerzahl, Fehlerberichte, null gesammelte Daten, Spenden und Ausgaben. Statische Seite. (S)
 735. **R7-735** 💡 **Fediverse statt Tracking-Kanäle** Projektkonto auf Mastodon für Neuigkeiten, ohne Werbe-Pixel. (S)
 736. **R7-736** 💡 **Ehrlicher Werkzeugvergleich** Seite mit anderen Unterkunfts-Erweiterungen: was sie können und was sie laut eigener Angabe sammeln. Konflikt: fair und belegt formulieren. (S)
-737. **R7-737** 💡 **Unterrichtsmaterial Fairness** Arbeitsblatt für den Matheunterricht: Maximin am Beispiel Klassenfahrt, mit Link zum Viertel-Finder. (S)
+737. **R7-737** 💡 **Unterrichtsmaterial Fairness** Arbeitsblatt für den Matheunterricht: Maximin am Beispiel Klassenfahrt, mit Link zum Viertel-Finder. (S) [x] Status: PR – /arbeitsblatt und /en/worksheet (Aufgaben, Lösungen, druckbar), verlinkt im Gruppen-Abschnitt der Startseite. [dc-task:0579742882]
 738. **R7-738** 💡 **Fallstudie mit Zahlen** Beitrag „200 Inserate in Lissabon gerankt: so viel machen Gebühren aus“, aus einer eigenen Testsuche. Konflikt: nur Summen, keine Inseratsdaten veröffentlichen. (S)
 739. **R7-739** 💡 **Saison-Kalender je Stadt** Statische Seite mit bester Reisezeit aus Klimatabelle und Feiertagen, verlinkt aus den Stadtseiten. (S)
 740. **R7-740** 💡 **Airbnb-Begriffe erklärt** Glossar-Seite (Gäste-Favorit, Sofortbuchung, Servicegebühr), gut auffindbar und für KI-Antworten zitierbar. (S)

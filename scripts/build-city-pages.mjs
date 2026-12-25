@@ -472,6 +472,11 @@ ${cards}
 `;
 }
 
+// Inhaltsseiten [deutsch, englisch, Titel für llms.txt]
+const CONTENT_PAGES = [
+  ['arbeitsblatt', 'en/worksheet', 'Arbeitsblatt Fairness (Maximin)'],
+];
+
 // Sitemap mit lastmod der Stadtseiten (= Datenstand der Stadt)
 export function renderSitemap(cities) {
   const newest = cities.map(c => c.date).sort().pop(); // Übersichten ändern sich mit dem jüngsten Datenstand
@@ -485,6 +490,11 @@ export function renderSitemap(cities) {
   // Städtevergleich (von Hand gepflegte Seiten DE/EN), gegenseitig per hreflang verbunden
   const cmpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/vergleich"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/compare"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/vergleich"/>\n  `;
   for (const p of ['vergleich', 'en/compare']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${cmpAlt}</url>`);
+  // Von Hand gepflegte Inhaltsseiten DE/EN
+  for (const [de, en] of CONTENT_PAGES) {
+    const a = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/${de}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/${en}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/${de}"/>\n  `;
+    for (const p of [de, en]) fixed.push(`  <url><loc>${BASE}/${p}</loc>${a}</url>`);
+  }
   // Je Stadt deutsche und englische Seite, gegenseitig per hreflang verbunden (Sitemap-Form der Alternativen)
   const alt = c => `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/staedte/${c.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/cities/${c.enSlug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/staedte/${c.slug}"/>\n  `;
   const pages = cities.flatMap(c => [
@@ -504,6 +514,7 @@ export function renderLlms(cities) {
 - [Städteübersicht](${BASE}/staedte)
 - [Städtevergleich](${BASE}/vergleich)
 - [Datenschutz](${BASE}/datenschutz)
+${CONTENT_PAGES.map(([de, en, t]) => `- [${t}](${BASE}/${de}) ([English](${BASE}/${en}))`).join('\n')}
 
 ## Städte (beste Viertel je Reisetyp)
 ${cities.map(c => `- [${c.name}](${BASE}/staedte/${c.slug}) ([English](${BASE}/en/cities/${c.enSlug})), Datenstand ${c.date}`).join('\n')}
