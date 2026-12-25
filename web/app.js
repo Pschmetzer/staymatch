@@ -710,7 +710,7 @@ function computeRest(r) {
   const okAreas = withData.filter(a => !a.vetoes.length);
   const vetoed = withData.length - okAreas.length;
   const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) }))))].slice(0, 3).join(', ') }) : '';
-  const thinNote = SM.thinShare(withData) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
+  const thinNote = SM.thinShare(withData, r) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
   const byTotal = SM.sortAreas(okAreas, 'fair');
   if ((/^p:(\d+)$/.test(sortMode) && +sortMode.slice(2) >= ppl.length) || (ppl.length === 1 && /^(avg|p:)/.test(sortMode))) sortMode = 'fair';
   const sorted = SM.sortAreas(okAreas, sortMode);

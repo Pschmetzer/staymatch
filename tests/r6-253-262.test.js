@@ -38,3 +38,13 @@ test('R6-255: unbekannte Typen und Wünsche werden verworfen, n bleibt gültig',
   assert.equal(saved(w, 'sm_wishes'), null);
   assert.deepEqual(w.errors, []);
 });
+
+test('R6-256: „Wenig Daten“-Schwelle wächst mit der Fläche', () => {
+  assert.deepEqual([500, 800, 1200, 2000].map(SM.thinMin), [12, 30, 68, 188]);
+  const a = { counts: { food: 20 } };
+  assert.equal(SM.thinShare([a], 500), 0);
+  assert.equal(SM.thinShare([a]), 1, 'ohne Umkreis gilt 800 m');
+  const pois = Array.from({ length: 20 }, (_, i) => poi('Ort ' + i, 'food'));
+  assert.equal(SM.confidence({ ...at }, pois, 500).level, 'mid');
+  assert.equal(SM.confidence({ ...at }, pois, 800).level, 'low');
+});
