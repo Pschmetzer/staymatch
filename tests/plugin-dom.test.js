@@ -180,7 +180,7 @@ test('Unterkunftsseite: Warnhinweise aus Bewertungen, Preis pro Person, Speicher
   assert.match(box.textContent, /Achtung aus den Bewertungen: .*Treppen.*kein Aufzug.*laut/);
   assert.match(box.textContent, /50 € pro Person und Nacht/);
   assert.match(box.textContent, /Viertel Gràcia: 82/);
-  assert.ok(chrome.data['l:12345'].hints.includes('⚠️ Treppen'));
+  assert.ok(chrome.data['l:12345'].hints.some(h => h.key === 'Treppen' && h.positive === false));
 });
 
 test('Unterkunftsseite: Alt+Shift+L vergibt 👍, zweiter Druck nimmt zurück, Alt+Shift+N 👎', { skip }, async () => {

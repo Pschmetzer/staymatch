@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://staymatch.pro/</loc></url>
-  <url><loc>https://staymatch.pro/en</loc></url>
+  <url><loc>https://staymatch.pro/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://staymatch.pro/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://staymatch.pro/"/>
+  </url>
+  <url><loc>https://staymatch.pro/en</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://staymatch.pro/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://staymatch.pro/"/>
+  </url>
   <url><loc>https://staymatch.pro/staedte</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://staymatch.pro/en/cities</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://staymatch.pro/app</loc>

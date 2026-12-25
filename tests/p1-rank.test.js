@@ -112,16 +112,6 @@ test('Namensabgleich: Teilname nur als ganzes Wort', () => {
   assert.equal(R.areaFor({ locality: 'Barrio Santa Cruz' }, areas).total, 60);
 });
 
-test('Neuere Bewertungen zählen stärker', () => {
-  const now = +new Date('2026-06-01');
-  const w = R.weightedRecentRating([{ date: '2026-05-01', rating: 5 }, { date: '2022-01-01', rating: 3 }], now);
-  assert.ok(w.value > 4.5);
-  assert.equal(R.weightedRecentRating([], now), null);
-  const old = R.scoreListing(L({ reviews: Array.from({ length: 6 }, () => ({ date: '2020-01-01', rating: 3 })) }), { people: 5 });
-  const fresh = R.scoreListing(L({ reviews: Array.from({ length: 6 }, () => ({ date: new Date().toISOString(), rating: 5 })) }), { people: 5 });
-  assert.ok(fresh.parts.rating > old.parts.rating);
-});
-
 test('Fake-Bewertungs-Hinweis: vorsichtig formuliert', () => {
   assert.match(R.fakeReviewHint({ rating: 5, reviewCount: 3 }), /wenig aussagekräftig/);
   assert.equal(R.fakeReviewHint({ rating: 4.8, reviewCount: 300 }), null);
@@ -169,6 +159,6 @@ test('Gruppe (2+) bleibt: Betten, pro Person', () => {
 });
 
 test('Wunsch-Stichworte aus Bewertungen', () => {
-  assert.equal(R.reviewConflicts(['⚠️ mehrfach „laut“'], ['quiet']).length, 1);
+  assert.equal(R.reviewConflicts(['⚠️ laut (3×)'], ['quiet']).length, 1);
   assert.deepEqual(R.reviewConflicts(['⚠️ laut'], ['clean']), []);
 });

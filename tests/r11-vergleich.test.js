@@ -129,6 +129,7 @@ test('explain: Deutsch und Englisch, keine leeren Platzhalter, Vorsprung nach Pl
 
 test('appLink: /app?c=<Stadt>&t=<Typ>, Gruppe im Fragment (nie in der Query)', () => {
   assert.equal(V.appLink('Rom', [P('party')]), '/app?c=Rom&t=party');
+  assert.equal(V.appLink('Rom', [P('party')], 'en'), '/en/app?c=Rom&t=party'); // R7-230: /en/compare bleibt englisch
   assert.equal(V.appLink('Zürich', [{ name: 'A', ...SM.typePerson('quiet') }]), '/app?c=Z%C3%BCrich&t=quiet');
   assert.equal(V.appLink('Rom', [{ name: 'A', type: 'chill', custom: { party: 1, chill: 0, sights: 0, food: 0, transit: 0, shop: 0, sport: 0, kids: 0 } }]), '/app?c=Rom');
   const l = V.appLink('Lissabon', [P('party', 'Lena'), P('chill', 'Mia'), P('family', 'Tom')]);
@@ -163,7 +164,7 @@ for (const [file, lang] of [['vergleich.html', 'de'], ['en/compare.html', 'en']]
     assert.ok(items.length >= 18);
     assert.match(items[0].textContent, /\d+\/100/);
     const href = items[0].querySelector('a').getAttribute('href');
-    assert.match(href, /^\/app\?c=[^&#]+&t=party#p=/);
+    assert.match(href, lang === 'en' ? /^\/en\/app\?c=[^&#]+&t=party#p=/ : /^\/app\?c=[^&#]+&t=party#p=/);
     assert.ok(items[0].querySelector('h2') && $('out').getAttribute('aria-label'));
     // Fairness live ändern: Liste wird neu geschrieben (ohne neues Laden)
     const before = items.map(li => li.textContent).join();

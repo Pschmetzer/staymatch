@@ -23,7 +23,8 @@
         for (const a of ['srcset', 'src']) {
           const v = el.getAttribute(a); if (!v) continue;
           const plain = v.replace(/media\/(laptop|gepaeck)-hell-/g, 'media/$1-');
-          el.setAttribute(a, t === 'light' ? plain.replace(/media\/(laptop|gepaeck)-/g, 'media/$1-hell-') : plain);
+          const next = t === 'light' ? plain.replace(/media\/(laptop|gepaeck)-/g, 'media/$1-hell-') : plain;
+          if (next !== v) el.setAttribute(a, next); // auch ein gleicher Wert stößt die Bildauswahl neu an
         }
       }));
     };
@@ -34,6 +35,20 @@
     });
     paint();
   })();
+
+  // Adresse der Airbnb-Suche aus dem Schnellstart, ohne Seite prüfbar (R6-500). Ohne Stadt null.
+  // Wie airbnbUrl (scoring.js): 1 bis 16 Gäste insgesamt, Budget in Euro. Abreise nur, wenn sie nach der Anreise liegt.
+  function airbnbSearchUrl({ domain, city, checkin, checkout, adults, children, maxPrice }) {
+    const place = String(city || '').trim(); if (!place) return null;
+    const q = new URLSearchParams(), ad = Math.max(1, Math.min(16, Math.floor(Number(adults)) || 1));
+    if (checkin) q.set('checkin', checkin);
+    if (checkout && (!checkin || checkout > checkin)) q.set('checkout', checkout);
+    q.set('adults', ad);
+    const kids = Math.max(0, Math.min(16 - ad, Math.floor(Number(children)) || 0)), max = Math.min(99999, Math.floor(Number(maxPrice)) || 0);
+    if (kids) q.set('children', kids);
+    if (max > 0) { q.set('price_max', max); q.set('currency', 'EUR'); }
+    return `https://www.${domain}/s/${encodeURIComponent(place)}/homes?${q}`;
+  }
 
   // Schnellstart: öffnet die normale Airbnb-Suche (URL-Format nicht offiziell dokumentiert)
   // und gibt die Eingaben an alle Viertel-Finder-Links weiter (Deeplink /app?c=…&i=…&o=…&n=…&k=…&b=…).
@@ -87,25 +102,18 @@
       if (Number(ad.value) > 1) q.set('n', String(ad.value));
       const kn = Math.floor(form.elements.children.value), bn = Math.floor(form.elements.price_max.value);
       if (kn > 0) q.set('k', kn); if (bn > 0) q.set('b', bn); // Kinder, Budget pro Nacht (Übernahme in app-extra.js)
-      $$('a[data-app]').forEach(a => { a.href = '/app' + (q.size ? '?' + q : ''); });
+      $$('a[data-app]').forEach(a => { a.href = (document.documentElement.lang === 'en' ? '/en/app' : '/app') + (q.size ? '?' + q : ''); });
       try { sessionStorage.setItem('sm_quick', JSON.stringify({ c, i: ci.value, o: bad ? '' : co.value, n: ad.value, k: form.elements.children.value, b: form.elements.price_max.value, d: dom.value })); } catch {}
     };
     form.addEventListener('input', sync);
     form.addEventListener('change', sync);
     form.addEventListener('submit', e => {
       e.preventDefault();
-      const f = new FormData(form), q = new URLSearchParams();
-      const city = String(f.get('query') || '').trim(); if (!city) return;
-      const ad = Math.max(1, Math.min(16, Number(f.get('adults')) || 1));
-      if (ci.value) q.set('checkin', ci.value);
-      if (co.value && (!ci.value || co.value > ci.value)) q.set('checkout', co.value);
-      q.set('adults', ad);
-      // wie airbnbUrl (scoring.js): max. 16 Gäste, Budget in Euro
-      const kids = Math.max(0, Math.min(16 - ad, Math.floor(Number(f.get('children'))) || 0)), max = Math.min(99999, Math.floor(Number(f.get('price_max'))) || 0);
-      if (kids) q.set('children', kids);
-      if (max > 0) { q.set('price_max', max); q.set('currency', 'EUR'); }
+      const f = new FormData(form);
+      const href = airbnbSearchUrl({ domain: dom.value, city: f.get('query'), checkin: ci.value, checkout: co.value, adults: f.get('adults'), children: f.get('children'), maxPrice: f.get('price_max') });
+      if (!href) return;
       // Link statt window.open: wird von Pop-up-Blockern nicht abgefangen
-      const a = Object.assign(document.createElement('a'), { href: `https://www.${dom.value}/s/${encodeURIComponent(city)}/homes?${q}`, target: '_blank', rel: 'noopener' });
+      const a = Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener' });
       a.click();
       // Wer ohne Plugin auf Airbnb landet, sieht dort keine Top 3: kurzer Hinweis
       shown = 'sent';
