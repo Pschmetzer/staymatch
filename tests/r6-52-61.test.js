@@ -136,3 +136,20 @@ test('R6-60: Kinder zählen als Gäste, Babys nicht', { skip }, async () => {
   const solo = await open({}, 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=1&infants=2');
   assert.match(solo.box().textContent, /1 Person(?!en)/);
 });
+
+test('R6-61: ohne Budget zählt die Lage im Seitenpreis, ohne „über Budget“-Warnung', () => {
+  require('../extension/core.js');
+  require('../extension/rank.js');
+  const R = globalThis.StayMatchRank;
+  const list = [300, 100, 200, 500].map((p, i) => ({ id: String(i), title: 'T' + p, totalPrice: p, isTotal: false, currency: '€', rating: 4.8, reviewCount: 50 }));
+  const ranked = R.rankListings(list, { nights: 2 });
+  assert.deepEqual(ranked.map(l => l.totalPrice), [100, 200, 300, 500]);
+  assert.equal(ranked[0].rank.parts.price, 1);
+  assert.ok(Math.abs(ranked[3].rank.parts.price - 0.3) < 1e-9);
+  assert.ok(ranked.every(l => !l.rank.unsuitable && !l.rank.warn.some(w => /Budget/.test(w))));
+  // mit Budget oder Wunsch „Luxus“ gilt die alte Regel
+  assert.equal(R.rankListings(list, { nights: 2, budgetPerNight: 200 }).find(l => l.totalPrice === 100).rank.parts.price, R.priceScore(200, 400));
+  assert.ok(R.rankListings(list, { nights: 2, wishes: ['luxury'] }).every(l => l.rank.parts.price == null));
+  // zu wenige Preise: kein Vergleich
+  assert.ok(R.rankListings(list.slice(0, 2), { nights: 2 }).every(l => l.rank.parts.price == null));
+});
