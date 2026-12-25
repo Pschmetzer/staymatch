@@ -774,7 +774,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Paare
 
 567. [x] [dc-task:1079575330] **R7-567** 💡 **Doppelbett-Garantie** Für 2 Personen prüfen, ob es ein Doppelbett gibt und nicht nur zwei Einzelbetten, sonst Warnung „2 Einzelbetten“ (`BED_KINDS`, parse.js, und `bedScore`). (S) *(schon auf main: rank.singles auf der Suchseite für zwei Personen, kein neuer Code)*
-568. **R7-568** 💡 **Bettbreite** „140 cm“ oder „Queensize“ lesen und bei 140 cm für zwei Erwachsene „eher schmal“ sagen. Regex in `details`. (S)
+568. [x] [dc-task:0892903524] **R7-568** 💡 **Bettbreite** „140 cm“ oder „Queensize“ lesen und bei 140 cm für zwei Erwachsene „eher schmal“ sagen. Regex in `details`. (S) *(schon auf main: bedWidth in extras.js, extras.bedWidth bei bis zu 140 cm; Queensize ist breiter und braucht keinen Hinweis, kein neuer Code)*
 569. **R7-569** 💡 **Zwei-Paare-Check** Zwei Paare brauchen zwei Doppelbetten in zwei Räumen mit Tür; Prüfung über Schlafzimmerzahl und Bettenarten. `bedScore`. (S)
 570. **R7-570** 💡 **Gastgeber wohnt nebenan** Auch bei ganzer Unterkunft: „wir wohnen im Erdgeschoss“, „Einliegerwohnung“, „gemeinsamer Eingang“ als Privatsphäre-Hinweis. `roomData`. (S)
 571. **R7-571** 💡 **Badewanne** Wunsch-Chip „Badewanne“ (nicht nur Dusche) aus Ausstattung und Beschreibung, auch für Familien mit Kleinkind. Neuer Eintrag in `AMENITIES` und `WISHES` (rank.js:173). (S)
