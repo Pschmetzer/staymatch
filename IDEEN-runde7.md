@@ -528,7 +528,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 ### Impressum und Datenschutz: Form
 
 381. **R7-381** 🟢 **Datenschutz ohne Inhaltsverzeichnis** (`web/datenschutz.html:10-14`) Vier Abschnitte, aber auf dem Handy lang. Sprungliste oben. (S) [x] Status: erledigt, bereits auf main (Sprungliste oben in web/datenschutz.html). [dc-task:0817405556]
-382. **R7-382** 🟢 **Code-Namen im Fließtext** (`web/datenschutz.html:17`) `lastSearch`, `filters`, `quick`, `min:*` sind für Laien unverständlich. In eine aufklappbare Tabelle „Technische Schlüssel“ verschieben. (S)
+382. **R7-382** 🟢 **Code-Namen im Fließtext** (`web/datenschutz.html:17`) `lastSearch`, `filters`, `quick`, `min:*` sind für Laien unverständlich. In eine aufklappbare Tabelle „Technische Schlüssel“ verschieben. (S) [x] Status: erledigt, bereits auf main (aufklappbarer Block „Technische Schlüssel“). [dc-task:0311551850]
 383. **R7-383** 🟢 **Rechtsseiten ohne `meta description` (Impressum)** (`web/impressum.html:2-7`) Für Konsistenz und Teilen eine Beschreibung ergänzen, auch wenn `noindex`. (S)
 384. **R7-384** 🟢 **Rechtsseiten ohne og-Tags** (`web/datenschutz.html:2-7`) Wer die Datenschutzseite teilt (z. B. Store-Prüfung), bekommt keine Vorschau. `og:title`, `og:image`. (S)
 385. **R7-385** 🟢 **Drucklayout fehlt** (`web/legal.css:1-16`) Datenschutz wird oft gedruckt oder als PDF gespeichert; `@media print` mit schwarzem Text auf Weiß und sichtbaren Link-URLs. (S)
