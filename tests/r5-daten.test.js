@@ -109,6 +109,18 @@ test('sitemap.xml: jede Adresse hat eine Seite, canonical stimmt', () => {
   }
 });
 
+// R6-487: Gegenrichtung zum Test oben. Dass jede indexierbare Seite in der Sitemap steht, prüft PR #195 (R6-356).
+test('sitemap.xml: keine noindex-Seite steht drin', () => {
+  const xml = fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8');
+  const noindex = fs.readdirSync(web, { recursive: true }).map(String).filter(f => f.endsWith('.html'))
+    .filter(f => /<meta name="robots"[^>]*noindex/.test(fs.readFileSync(path.join(web, f), 'utf8')));
+  assert.ok(noindex.length, 'keine noindex-Seite gefunden (404.html sollte eine sein)');
+  for (const f of noindex) {
+    const url = 'https://staymatch.pro/' + f.split(path.sep).join('/').replace(/\.html$/, '').replace(/(^|\/)index$/, '');
+    assert.ok(!xml.includes(`<loc>${url}</loc>`), `${f} ist noindex, steht aber als ${url} in der Sitemap`);
+  }
+});
+
 test('CSP in vercel.json erlaubt alle Overpass-Server aus core.js', () => {
   const v = JSON.parse(fs.readFileSync(path.join(web, 'vercel.json'), 'utf8'));
   const csp = v.headers.find(h => h.source === '/app').headers.find(h => h.key === 'Content-Security-Policy').value;

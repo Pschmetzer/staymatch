@@ -26,6 +26,14 @@ test('security.txt: Canonical zeigt auf staymatch.pro', () => {
   assert.match(read('.well-known/security.txt'), /^Canonical: https:\/\/staymatch\.pro\/\.well-known\/security\.txt$/m);
 });
 
+// R6-492: security.txt verfällt still. 60 Tage Vorlauf zum Verlängern (der wöchentliche CI-Lauf meldet es)
+test('security.txt: Expires liegt mindestens 60 Tage in der Zukunft', () => {
+  const m = /^Expires: (\S+)$/m.exec(read('.well-known/security.txt'));
+  assert.ok(m, 'Expires fehlt');
+  const days = (Date.parse(m[1]) - Date.now()) / 86400000;
+  assert.ok(days >= 60, `Expires ${m[1]}: nur noch ${Math.floor(days)} Tage, in web/.well-known/security.txt verlängern`);
+});
+
 test('Jeder Link mit target="_blank" hat rel="noopener"', () => {
   for (const f of htmlFiles()) {
     for (const m of read(f).matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) assert.match(m[0], /rel="[^"]*noopener/, `${f}: ${m[0]}`);

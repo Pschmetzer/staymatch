@@ -196,14 +196,21 @@ ${list.map(({ q, a }) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
 const faqLd = (list, url) => ({ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: list.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const appLd = lang => ({ '@type': 'WebApplication', name: lang === 'de' ? 'StayMatch Viertel-Finder' : 'StayMatch neighborhood finder', url: `${BASE}${lang === 'de' ? '' : '/en'}/app`, inLanguage: lang, applicationCategory: 'TravelApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } });
 
+// Suchmaschinen schneiden Beschreibungen nach etwa 160 Zeichen ab (R6-490): erst die Frage weglassen (steht im Titel), dann Viertel von hinten
+function fitDesc(question, picks, tail) {
+  const make = (q, n) => `${q}${picks.slice(0, n).join(', ')}. ${tail}`;
+  const tries = [make(question, picks.length), ...picks.map((_, i) => make('', picks.length - i))];
+  return tries.find(t => t.length <= 160) || tail;
+}
+
 // ctx.cities: alle Stadtseiten [{ slug, name }] für die Querverlinkung
 export function renderPage(file, d, ctx = {}) {
   const key = slug(file), name = d.city, url = `${BASE}/staedte/${key}`;
   const r = rankCity(d);
   const date = fmtDate(d.t), dateDe = fmtDateDe(d.t);
-  const title = `Wo übernachten in ${name}? Beste Viertel (Stand ${dateDe}) · StayMatch`;
+  const title = `Wo übernachten in ${name}? Beste Viertel · StayMatch`;
   const picks = [['party', 'Party'], ['family', 'Familien'], ['chill', 'Ruhe']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
-  const desc = `Wo übernachten in ${name}? ${picks.join(', ')}. ${r.eligible} Viertel aus OpenStreetMap-Daten verglichen, Stand ${dateDe}.`;
+  const desc = fitDesc(`Wo übernachten in ${name}? `, picks, `${r.eligible} Viertel aus OpenStreetMap-Daten verglichen, Stand ${dateDe}.`);
   const appUrl = `/app?c=${encodeURIComponent(name)}`;
   const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.png`;
   const others = (ctx.cities || []).filter(c => c.slug !== key);
@@ -304,9 +311,9 @@ export function renderPageEn(file, d, ctx = {}) {
   const key = slug(file), name = enName(key, d), url = enUrl(key), deUrl = `${BASE}/staedte/${key}`;
   const r = rankCity(d);
   const date = fmtDate(d.t);
-  const title = `Where to stay in ${name}? Best neighborhoods (data from ${date}) · StayMatch`;
+  const title = `Where to stay in ${name}? Best neighborhoods · StayMatch`;
   const picks = [['party', 'Party'], ['family', 'Families'], ['chill', 'Quiet']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
-  const desc = `Where to stay in ${name}? ${picks.join(', ')}. ${r.eligible} neighborhoods compared from OpenStreetMap data, as of ${date}.`;
+  const desc = fitDesc(`Where to stay in ${name}? `, picks, `${r.eligible} neighborhoods compared from OpenStreetMap data, as of ${date}.`);
   const appUrl = `/en/app?c=${encodeURIComponent(name)}`;
   const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.png`;
   const others = (ctx.cities || []).filter(c => c.slug !== key);
