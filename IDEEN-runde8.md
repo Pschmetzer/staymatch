@@ -77,7 +77,7 @@ Legende:
 10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. in Arbeit (PR folgt)
 11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. in Arbeit (PR folgt)
 12. **D12** [BUG] Rom: 149 Viertel inklusive Vororte. Datei:Zeile —. [x] Vororte über 6 km zählen nicht mehr (`maxKm` in `areas-extra.json`, 145 → 70 Viertelnamen). Status: PR [dc-task:1738343392]
-13. **D13** [BUG] Rom: Rioni-Ebene fehlt. Datei:Zeile —. in Arbeit (PR folgt)
+13. **D13** [BUG] Rom: Rioni-Ebene fehlt. Datei:Zeile —. [x] schon erledigt: alle 22 Rioni stehen in `web/data/rom.json` (Test `r10-areas-extra`). [dc-task:2596102428]
 14. **D14** [BUG] Amsterdam: 10.146 von 10.222 Gärten sind unbenannt. Datei:Zeile —. in Arbeit (PR folgt)
 15. **D15** [BUG] Spielplätze sind überwiegend unbenannte Teilflächen. Datei:Zeile —. in Arbeit (PR folgt)
 16. **D16** [BUG] Generische Namen wie „Gartenstadt“, „Centre-Ville“, „Bellevue“. Datei:Zeile —. in Arbeit (PR folgt)
