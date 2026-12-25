@@ -646,7 +646,7 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 465. [x] [dc-task:3380334078] **R7-465** 🟢 **Prüfsumme doppelt erzeugt** (`.github/workflows/release.yml:55`, `scripts/build-plugin-zip.sh:22-23`) Das Skript schreibt `$ABS.sha256` schon; die Release-Zeile überschreibt sie. Zeile 55 streichen. (S) *(schon auf main, kein neuer Code)*
 466. [x] [dc-task:1278406785] **R7-466** 🟢 **Keine Concurrency im Release** (`.github/workflows/release.yml:1-11`) Zwei Tags kurz nacheinander laufen parallel. `concurrency: release` ohne Abbruch. (S) *(schon auf main, kein neuer Code)*
 467. [x] [dc-task:1549755452] **R7-467** 🟢 **`deploy.sh` prüft nicht die CI des Commits** (`scripts/deploy.sh:17-19`) Lokal fehlen oft die DOM-Tests (heute 24 übersprungen), CI ist rot. Vor dem Deploy `gh run list --commit $(git rev-parse HEAD)` auf Erfolg prüfen. (S) *(schon auf main, kein neuer Code)*
-468. **R7-468** 🟢 **ZIP im Release doppelt gebaut** (`.github/workflows/release.yml:48`, `:53`) `npm run check` baut `web/staymatch-plugin.zip`, danach erneut das Release-ZIP. `check:zip` mit Pfadargument nutzen und nur einmal bauen. (S)
+468. [x] [dc-task:2046587743] **R7-468** 🟢 **ZIP im Release doppelt gebaut** (`.github/workflows/release.yml:48`, `:53`) `npm run check` baut `web/staymatch-plugin.zip`, danach erneut das Release-ZIP. `check:zip` mit Pfadargument nutzen und nur einmal bauen. (S) *(schon auf main, kein neuer Code)*
 
 ### Repo-Einstellungen und Vorlagen
 
