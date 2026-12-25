@@ -108,6 +108,20 @@ jobs:
       - name: Leaflet-Version gegen npm prüfen
         run: node .github/scripts/check-vendor.mjs
 
+  deps:
+    # Neu bekannt gewordene Lücken in den Test-Werkzeugen (tests/package-lock.json) wöchentlich melden. Blockiert keine PRs.
+    # Die Tests auf dem aktuellen Node-LTS (26) laufen im Cron-Lauf schon mit: der Job check hat keine if-Bedingung.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22 }
+      - name: npm audit (tests/)
+        run: npm audit --prefix tests --package-lock-only --audit-level=moderate
+
   e2e:
     # Browser-Rauchtest gegen den lokalen Server (mit den echten Headern aus vercel.json): Startseite und /app ohne CSP-Verstöße.
     # Eigener Job, weil Playwright und Chromium gebraucht werden; nur im Job installiert, nicht im Repo (keine Abhängigkeit des Plugins).
