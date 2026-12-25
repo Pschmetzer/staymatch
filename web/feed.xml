@@ -14,8 +14,10 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Plugin: Haustiere, Rauchen, Registriernummer (R7-611 bis R7-616)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: Haustiere, Rauchen, Registriernummer (R7-611 bis R7-616) und Preisverlauf (R7-753)&lt;/h3&gt;
 &lt;ul&gt;
+&lt;li&gt;Plugin: Unter „Mehr zu dieser Seite“ steht der Preisverlauf der Stadt aus deinen eigenen Suchen (Suchtag, Median je Nacht, Anreise). Alles bleibt lokal.&lt;/li&gt;
+&lt;li&gt;README und Startseite versprechen: Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung.&lt;/li&gt;
 &lt;li&gt;Höchstzahl an Tieren laut Hausregeln wird mit deiner Angabe verglichen.&lt;/li&gt;
 &lt;li&gt;Allergie-Hinweis erkennt auch „Gastgeber hat Hund/Katze“.&lt;/li&gt;
 &lt;li&gt;„Nicht eingezäunt“ gilt nicht mehr als eingezäunter Garten; mit Hund gibt es dann einen Hinweis zum Nachfragen.&lt;/li&gt;

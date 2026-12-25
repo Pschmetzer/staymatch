@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Preisverlauf und Kernversprechen (R7-753)
+- Plugin: Unter „Mehr zu dieser Seite“ steht der Preisverlauf der Stadt aus deinen eigenen Suchen (Suchtag, Median je Nacht, Anreise). Alles bleibt lokal.
+- README und Startseite versprechen: Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung.
+
 ### Plugin: Haustiere, Rauchen, Registriernummer (R7-611 bis R7-616)
 - Höchstzahl an Tieren laut Hausregeln wird mit deiner Angabe verglichen.
 - Allergie-Hinweis erkennt auch „Gastgeber hat Hund/Katze“.
