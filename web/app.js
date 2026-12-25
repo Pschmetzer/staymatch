@@ -108,7 +108,7 @@ const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value 
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
 function formState() {
   return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: +$('budget').value || 0, bm: $('budgetMode').value,
-    r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: $('mapWrap').hidden };
+    r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, so: sortMode, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: $('mapWrap').hidden };
 }
 const saveForm = () => store.set('sm_form', formState());
 let bmPrev = $('budgetMode').value; // Einheit, aus der „Pro Nacht / Gesamt“ umgerechnet wird; applyForm hält sie synchron
@@ -123,6 +123,8 @@ function applyForm(f, { dates = true } = {}) {
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
   ['maxtransit', 'minfood'].forEach((id, j) => pick($(id), j ? f.mf : f.mt, v => [...$(id).options].some(o => o.value === String(v))));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
+  // R6-267: gewählte Sortierung; sie gilt auch dann, wenn der Luxus-Wunsch eine andere vorwählen würde
+  if (/^(fair|avg|transit|center|cheap|upscale|quiet|p:\d{1,2})$/.test(f.so)) { sortMode = f.so; luxSorted = wishes.includes('luxury'); }
   if (typeof f.an === 'string') $('anchor').value = f.an.slice(0, 80);
   $('beds').checked = !!f.bd;
   window.syncRadiusSeg?.();
@@ -225,7 +227,7 @@ function guestWarn() {
 // Indizes hinter der gelöschten Person rücken nach: „Beste für Lena“ und „Karte zeigt: Lena“ bleiben bei Lena
 function removePerson(i) {
   const shift = v => v === i ? null : v > i ? v - 1 : v;
-  const m = /^p:(\d+)$/.exec(sortMode); if (m) { const k = shift(+m[1]); sortMode = k == null ? 'fair' : `p:${k}`; }
+  const m = /^p:(\d+)$/.exec(sortMode); if (m) { const k = shift(+m[1]); sortMode = k == null ? 'fair' : `p:${k}`; saveForm(); }
   const mw = $('mapWho'), k = /^\d+$/.test(mw.value) ? shift(+mw.value) : null;
   if (/^\d+$/.test(mw.value)) mw.innerHTML = `<option value="${k == null ? 'g' : k}"></option>`; // buildMapBar übernimmt den Wert
   people.splice(i, 1); save(); renderPeople();
@@ -868,7 +870,7 @@ function renderHead() {
   $('favCount').textContent = String(favSet().size);
   $('reshead').hidden = false;
 }
-$('sort').addEventListener('change', () => { sortMode = $('sort').value; shown = 8; compute(); });
+$('sort').addEventListener('change', () => { sortMode = $('sort').value; formEdit(); saveForm(); shown = 8; compute(); });
 
 // „Ohne Tom wäre …“: zeigt, wo der Kompromiss steckt
 function renderWhatIf(byTotal, all, ppl) { // all: auch die per Veto ausgeschlossenen
