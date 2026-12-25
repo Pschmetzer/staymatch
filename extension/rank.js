@@ -110,27 +110,6 @@
     return sorted[lo] + (sorted[Math.ceil(i)] - sorted[lo]) * (i - lo);
   };
 
-  // Nr. 189: neuere Bewertungen zählen stärker (Halbwertszeit 18 Monate).
-  // reviews: [{ date: 'YYYY-MM-DD' | Date, rating: 1..5 }] – kommt nur von der Unterkunftsseite (ungeprüft live).
-  function weightedRecentRating(reviews, now = Date.now(), halfLifeDays = 540) {
-    let s = 0, w = 0;
-    for (const r of reviews || []) {
-      const t = +new Date(r.date), v = +r.rating;
-      if (!isFinite(t) || !isFinite(v)) continue;
-      const age = Math.max(0, (now - t) / 864e5), wt = Math.pow(0.5, age / halfLifeDays);
-      s += v * wt; w += wt;
-    }
-    return w ? { value: s / w, n: (reviews || []).length } : null;
-  }
-
-  // Hat die Unterkunft einzelne Bewertungen mit Datum (l.reviews, nur von der Unterkunftsseite), zählt der
-  // Mittelwert aus Gesamtnote und zeitgewichteter Note.
-  function effectiveRating(l) {
-    if (l.rating == null || !Array.isArray(l.reviews) || l.reviews.length < 5) return l.rating;
-    const wr = weightedRecentRating(l.reviews);
-    return wr ? (l.rating + wr.value) / 2 : l.rating;
-  }
-
   // R6-135: gespeichert wird nur, wie viele Bewertungstexte gelesen wurden und wie viele davon doppelt sind
   const reviewDupStats = texts => ({ n: texts.length, dup: texts.length - new Set(texts.map(x => norm(x))).size });
 
@@ -535,7 +514,7 @@
     const pe = resolvePeople(ctx), people = pe.people, solo = people === 1;
     // R5-99: Befunde von der Unterkunftsseite (Betrugs-Signale, Bewertungstexte, datierte Bewertungen) gelten auch in der Suche
     const kn = ctx.known?.get?.(l.id);
-    if (kn) l = { ...l, scamSignals: l.scamSignals || kn.scamSignals, reviewTexts: l.reviewTexts || kn.reviewTexts, reviewDup: l.reviewDup || kn.reviewDup, reviews: l.reviews || kn.reviews };
+    if (kn) l = { ...l, scamSignals: l.scamSignals || kn.scamSignals, reviewTexts: l.reviewTexts || kn.reviewTexts, reviewDup: l.reviewDup || kn.reviewDup };
     const wish = wishScore(l, ctx.wishes, ctx);
     const area = areaFor(l, ctx.areas);
     const budget = effectiveBudget(ctx);
@@ -556,7 +535,7 @@
     const relative = noBudget && !priceBlocked && !lux ? quantileScore(perNight(l, ctx.nights), ctx.pagePrices?.[normCur(l.currency) || '€']) : null;
     const parts = {
       area: area ? area.total / 100 : null,
-      rating: ratingScore(effectiveRating(l), l.reviewCount, ctx.ratingPrior ?? 4.6, ctx.ratingSpread),
+      rating: ratingScore(l.rating, l.reviewCount, ctx.ratingPrior ?? 4.6, ctx.ratingSpread),
       // ohne Nächtezahl bei Nachtpreis: nur mit Budget pro Nacht vergleichbar (Direkt-Modus), sonst kein Preis-Teil
       price: priceBlocked || l.monthly ? null : noBudget ? relative : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
       wishes: wish.value,
@@ -755,7 +734,7 @@
     const ratings = norm.map(l => l.rating).filter(v => v != null && isFinite(v));
     const ratingPrior = ctx.ratingPrior ?? (ratings.length >= 5 ? Math.max(4.4, Math.min(4.9, median(ratings))) : 4.6);
     // R5-104: Streuung der Noten auf der Seite (ab 5 Noten)
-    const bays = norm.filter(l => l.rating != null && isFinite(l.rating)).map(l => bayes(effectiveRating(l), l.reviewCount, ratingPrior)).sort((a, b) => a - b);
+    const bays = norm.filter(l => l.rating != null && isFinite(l.rating)).map(l => bayes(l.rating, l.reviewCount, ratingPrior)).sort((a, b) => a - b);
     const ratingSpread = bays.length >= 5 ? { lo: percentile(bays, 0.1), hi: percentile(bays, 0.9) } : null;
     // Gebührenanteil der Seite: Median über Karten, die Nacht- und Gesamtpreis zeigen (ab 3 Karten)
     const fs = ctx.nights ? norm.map(l => feeShareOf(l, ctx.nights)).filter(v => v != null) : [];
@@ -879,6 +858,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
