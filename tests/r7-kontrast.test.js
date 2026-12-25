@@ -70,3 +70,7 @@ test('Weißer Text auf Akzentflächen (404-Knopf, .cta der Stadtseiten) hat 4,5:
     assert.ok(ratio('#fff', color) >= 4.5, `${name}: weiß auf ${color} nur ${ratio('#fff', color).toFixed(2)}:1`);
   }
 });
+
+test('favicon.svg bekommt in dunklen Tab-Leisten einen hellen Rand (R7-356)', () => {
+  assert.match(read('favicon.svg'), /@media \(prefers-color-scheme: dark\)\{circle\{stroke:#fff/);
+});
