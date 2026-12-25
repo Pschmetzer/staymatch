@@ -17,3 +17,24 @@ test('R6-254: „In der Nähe“ wird je Viertel, Umkreis und Kategorien nur ein
   assert.deepEqual(SM.highlights(a, pois, ['party'], 100).map(p => p.name), ['Bar A'], 'anderer Umkreis: neu gesucht');
   assert.deepEqual(SM.highlights(a, [], ['party'], 100), [], 'neue Daten: neu gesucht');
 });
+
+const { bootApp, hasDom } = require('./helpers/app-dom.js');
+const dom = { skip: !hasDom && 'jsdom fehlt (npm ci --prefix tests)' };
+const saved = (w, k) => JSON.parse(w.localStorage.getItem(k));
+
+test('R6-255: Deeplink übernimmt mehrere Typen und Wünsche', dom, () => {
+  const w = bootApp({ url: 'http://localhost/app?c=Lissabon&t=party,chill,quiet&w=luxury,quiet' });
+  const p = saved(w, 'sm_people');
+  assert.deepEqual(p.map(x => x.type), ['party', 'chill', 'chill']);
+  assert.ok(p[2].custom, '„quiet“ bringt die Ruhe-Regler mit');
+  assert.deepEqual(saved(w, 'sm_wishes'), ['whole', 'luxury', 'quiet']);
+  assert.equal(w.document.querySelector('#wishes input[value="luxury"]').checked, true);
+  assert.equal(w.location.search, '');
+});
+
+test('R6-255: unbekannte Typen und Wünsche werden verworfen, n bleibt gültig', dom, () => {
+  const w = bootApp({ url: 'http://localhost/app?c=Lissabon&n=3&t=__proto__,foodie&w=pool,<script>' });
+  assert.deepEqual(saved(w, 'sm_people').map(x => x.type), ['foodie', 'chill', 'chill']);
+  assert.equal(saved(w, 'sm_wishes'), null);
+  assert.deepEqual(w.errors, []);
+});

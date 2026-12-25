@@ -1068,13 +1068,18 @@ $('city').addEventListener('input', () => {
   if (stale) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: lastData.geo.name });
   else if (note) $('stale').textContent = note;
 });
-// Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2
+// Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2&t=party,chill&w=luxury
 {
   const q = new URLSearchParams(location.search), n = Math.floor(+q.get('n'));
   if (!location.hash.startsWith('#t=') && q.get('c')) {
     applyForm({ c: q.get('c'), i: q.get('i'), o: q.get('o') }); syncMin(false);
-    const tp = SM.typePerson(q.get('t')); if (tp) people[0] = SM.cleanPerson({ name: people[0].name, ...tp }) || people[0]; // ?t=party oder quiet: Typ der ersten Person
-    if (n > 1 && n <= 16 && people.length === 1) people = Array.from({ length: n }, (_, i) => i ? { name: t('Person {n}', { n: i + 1 }), type: 'chill' } : people[0]);
+    // ?t=party,chill: je ein Typ pro Person (auch „quiet“), Unbekanntes fällt weg; ?w=luxury,quiet: Wünsche zusätzlich anhaken
+    const list = k => String(q.get(k) || '').split(',');
+    const tps = list('t').map(SM.typePerson).filter(Boolean).slice(0, 16), count = Math.max(n > 1 && n <= 16 ? n : 1, tps.length);
+    if (tps[0]) people[0] = SM.cleanPerson({ name: people[0].name, ...tps[0] }) || people[0];
+    if (count > 1 && people.length === 1) people = Array.from({ length: count }, (_, i) => i ? SM.cleanPerson({ name: t('Person {n}', { n: i + 1 }), ...tps[i] }) : people[0]);
+    const extra = cleanWishes(list('w'));
+    if (extra.length) { wishes = cleanWishes([...wishes, ...extra]); store.set('sm_wishes', wishes); }
     saveForm(); store.set('sm_people', people);
   }
   window.SMDeepLink = q; // k (Kinder) und b (Budget pro Nacht) übernimmt app-extra.js
