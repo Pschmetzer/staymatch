@@ -16,3 +16,14 @@ test('R6-132: Vergleich nennt die Luxus-Trefferwörter, ohne Luxus keine Zeile',
   assert.ok(lux.Luxus.cells.includes('–'));
   assert.equal(rows([{ id: '2', title: 'Wohnung', totalPrice: 100 }]).Luxus, undefined);
 });
+
+test('R6-133: Passt-Wert steht als Wort im Panel und im Vergleich', { skip }, async () => {
+  assert.deepEqual([80, 75, 74, 55, 54].map(R.scoreWord), ['Gut', 'Gut', 'Mittel', 'Mittel', 'Schwach']);
+  const { doc } = makePage({ body: searchBody(), chrome: chromeMock() });
+  const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  for (const el of box.querySelectorAll('.score')) {
+    const [n, word] = el.textContent.split(' · ');
+    assert.equal(word, R.scoreWord(+n));
+  }
+  assert.ok(box.querySelector('.score'));
+});
