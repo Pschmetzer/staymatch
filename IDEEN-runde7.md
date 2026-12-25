@@ -1014,7 +1014,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 738. **R7-738** 💡 **Fallstudie mit Zahlen** Beitrag „200 Inserate in Lissabon gerankt: so viel machen Gebühren aus“, aus einer eigenen Testsuche. Konflikt: nur Summen, keine Inseratsdaten veröffentlichen. (S)
 739. **R7-739** 💡 **Saison-Kalender je Stadt** Statische Seite mit bester Reisezeit aus Klimatabelle und Feiertagen, verlinkt aus den Stadtseiten. (S)
 740. **R7-740** 💡 **Airbnb-Begriffe erklärt** Glossar-Seite (Gäste-Favorit, Sofortbuchung, Servicegebühr), gut auffindbar und für KI-Antworten zitierbar. (S)
-741. **R7-741** 💡 **Checkliste vor der Buchung** Druckbare Seite mit 10 Fragen (Betten, Gebühren, Storno, Hausregeln), passend zu den Prüfungen des Plugins. (S)
+741. **R7-741** 💡 **Checkliste vor der Buchung** Druckbare Seite mit 10 Fragen (Betten, Gebühren, Storno, Hausregeln), passend zu den Prüfungen des Plugins. (S) [x] Status: PR – schon auf main (Startseite #vorbereiten DE/EN: 10 Fragen, Druckansicht nur der Liste); nur abgehakt. [dc-task:2865534240]
 742. **R7-742** 💡 **Stadtseiten in einfacher Sprache** Jede Stadtseite zusätzlich als Kurzfassung in einfacher Sprache. Build-Schritt in `build-city-pages.mjs`. (M)
 743. **R7-743** 💡 **Selbst gehostete Kurzvideos** Anleitungsvideos direkt auf staymatch.pro statt über Videoportale mit Tracking. (S)
 744. **R7-744** 💡 **Sterne-Spielplatz** Interaktive Seite: Regler für Sterne und Anzahl zeigen live, wie die Bayes-Gewichtung den Wert ändert. Nutzt `ratingScore` im Browser. (S)
