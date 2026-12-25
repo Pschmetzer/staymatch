@@ -164,7 +164,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### Performance
 
-115. **R7-115** 🟢 **Luxus dreimal je Unterkunft gerechnet** (`extension/rank.js:181`, `extension/rank.js:188`, `extension/rank.js:403`) `luxuryInfo` läuft in `check`, `ok` und `rankListings`, `hits()` baut jedes Mal neue RegExp. Einmal je Listing rechnen und weiterreichen. (S)
+115. [x] **R7-115** 🟢 **Luxus dreimal je Unterkunft gerechnet** (`extension/rank.js:181`, `extension/rank.js:188`, `extension/rank.js:403`) `luxuryInfo` läuft in `check`, `ok` und `rankListings`, `hits()` baut jedes Mal neue RegExp. Einmal je Listing rechnen und weiterreichen. (S) Stand: schon auf main (LUX_MEMO und GLOBAL_RE in rank.js). [dc-task:3050734606]
 
 ### Codequalität
 
