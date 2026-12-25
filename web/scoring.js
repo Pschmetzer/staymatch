@@ -2,7 +2,7 @@
 (function (root) {
   // Kern (Kategorien, Typen, Entfernung) aus core.js: im Browser vorher geladen, in Node per require
   const C = root.StayMatchCore || (typeof require === 'function' ? require('./core.js') : null);
-  const { CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, distM, isGreen, isPrivateGarden, placeChoices, remapKeys } = C;
+  const { CATEGORIES, NOTABLE_ONLY, PRESETS, RADIUS, PRICE_INDEX, distM, isGreen, isPrivateGarden, placeChoices, remapKeys } = C;
   // Sprache: t() mit deutschem Text als Schlüssel (i18n.js); ohne i18n.js bleibt alles deutsch
   const I = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : { t: (s, p) => s.replace(/\{(\w+)\}/g, (m, k) => p && k in p ? p[k] : m), lang: () => 'de', locale: () => 'de' }), { t } = I;
   const cl = k => t(CATEGORIES[k].label), ll = k => I.lang() === 'en' ? cl(k).toLowerCase() : cl(k); // Kategorie: Anzeigename / mitten im Satz
@@ -84,7 +84,8 @@
   const isCityState = r => { const [s, n, w, e] = (r.boundingbox || []).map(Number); return r.addresstype === 'country' && n - s <= 1.2 && e - w <= 1.2; };
   // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chillen UND Sightseeing)
   function categoriesOf(tags) {
-    const use = isPrivateGarden(tags) ? { ...tags, leisure: '' } : tags;
+    let use = isPrivateGarden(tags) ? { ...tags, leisure: '' } : tags;
+    if (!use.wikidata) for (const [k, v] of NOTABLE_ONLY) if (use[k] === v) use = { ...use, [k]: '' };
     return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(([k, v]) => use[k] === v)).map(([key]) => key);
   }
 

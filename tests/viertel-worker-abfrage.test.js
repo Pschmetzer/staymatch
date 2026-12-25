@@ -43,3 +43,13 @@ test('score-worker.js rechnet dasselbe wie scoreAreas im Hauptthread', () => {
   assert.equal(sent[0].type, 'scored'); assert.equal(sent[0].id, 7);
   assert.deepEqual(JSON.parse(JSON.stringify(sent[0].res)), JSON.parse(JSON.stringify(expected.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, norm: a.norm, nearNorm: a.nearNorm })))));
 });
+
+test('Kirchen und Paläste: Gotteshäuser zählen nur mit Wikidata, abgefragt werden nur diese; Paläste zählen immer', () => {
+  assert.deepEqual(SM.categoriesOf({ amenity: 'place_of_worship', wikidata: 1 }), ['sights']);
+  assert.deepEqual(SM.categoriesOf({ amenity: 'place_of_worship' }), []);
+  assert.deepEqual(SM.categoriesOf({ amenity: 'place_of_worship', tourism: 'attraction' }), ['sights']);
+  assert.deepEqual(SM.categoriesOf({ historic: 'palace' }), ['sights']);
+  const q = C.overpassQuery([1, 2, 3, 4]);
+  assert.match(q, /nwr\["amenity"="place_of_worship"\]\["wikidata"\]\(/);
+  assert.equal(q.match(/place_of_worship/g).length, 1);
+});
