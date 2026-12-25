@@ -2,6 +2,11 @@
   const en = /^\/en(\/|$)/.test(location.pathname) || !/^de\b/i.test(navigator.language || '');
   if (en) {
     document.documentElement.lang = 'en'; document.title = 'Page not found · StayMatch';
+    document.getElementById('skip').textContent = 'Skip to content';
+    document.getElementById('mainnav').setAttribute('aria-label', 'Main navigation');
+    document.getElementById('logo').setAttribute('href', '/en');
+    Object.assign(document.getElementById('nav-finder'), { href: '/en/app', textContent: 'Neighborhood finder' });
+    Object.assign(document.getElementById('nav-cities'), { href: '/en/cities', textContent: 'Cities' });
     document.getElementById('lead').textContent = 'This neighborhood doesn’t exist here.';
     Object.assign(document.getElementById('home'), { href: '/en', textContent: 'Go to home page' });
     Object.assign(document.getElementById('finder'), { href: '/en/app', textContent: 'Neighborhood finder' });
