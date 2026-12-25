@@ -29,6 +29,9 @@
   const str = n => v => typeof v === 'string' ? v.slice(0, n) : undefined;
   const strs = (max, n) => v => Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, max).map(x => x.slice(0, n)) : undefined;
   const obj = v => isObj(v) ? sanitizeDeep(v) : undefined;
+  // R7-112: Bewertungshinweise als { key, positive, negated, n }; ältere Dateien enthalten noch Texte
+  const hintList = v => Array.isArray(v) ? v.map(x => typeof x === 'string' ? x.slice(0, 300)
+    : isObj(x) && typeof x.positive === 'boolean' ? pick({ key: str(60), text: str(300), positive: flag, negated: flag, n: num }, x) : undefined).filter(x => x !== undefined).slice(0, 30) : undefined;
   const pick = (spec, v) => Object.fromEntries(Object.entries(spec).map(([k, f]) => [k, Object.hasOwn(v, k) ? f(v[k]) : undefined]).filter(([, x]) => x !== undefined));
   const PRICE_POINT = { t: num, p: num, c: str(10), ci: str(10), n: num };
   const BOOKED = { at: num, checkin: str(10), checkout: str(10), nights: num, people: num, total: num, currency: str(10), why: strs(5, 300), cancel: str(60) };
@@ -37,7 +40,7 @@
     rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
     beds: num, bedrooms: num, baths: num, sleeps: num, maxGuests: num, visits: num, vote: num, voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
-    hints: strs(30, 300), scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
+    hints: hintList, scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
     reviewDup: obj, houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
