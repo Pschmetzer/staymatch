@@ -378,11 +378,13 @@
     if (x.floor?.ground) plus.push(tr('extras.ground'));
     // Hausregeln
     if (x.notForKids && kids) warn.push(tr('extras.notForKids'));
-    if (x.minAge) info.push(tr('extras.minAge', { age: x.minAge }));
-    if (x.noVisitors) info.push(tr('extras.noVisitors'));
-    // Hausregel „keine Partys“ (Nr. 186): für eine Party-Gruppe eine Warnung, sonst nur ein Hinweis in „Mehr Hinweise“
     // Anteil an der gespeicherten Reisegruppe, aus der die Party-Zahl stammt (nicht an den Erwachsenen der Airbnb-Adresse)
     const partyBase = ctx.tripPeople > 0 ? ctx.tripPeople : people;
+    // R7-565: junge Gruppen / Gruppen, die Freunde treffen (mindestens die Hälfte „Party“): Altersgrenze und Besucherverbot warnen
+    const social = partyBase > 0 && (ctx.partyPeople || 0) * 2 >= partyBase ? warn : info;
+    if (x.minAge) social.push(tr('extras.minAge', { age: x.minAge }));
+    if (x.noVisitors) social.push(tr('extras.noVisitors'));
+    // Hausregel „keine Partys“ (Nr. 186): für eine Party-Gruppe eine Warnung, sonst nur ein Hinweis in „Mehr Hinweise“
     if (ctx.noParties && ctx.partyPeople > 0 && partyBase > 0) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= partyBase ? 'warn' : 'info')));
     if (x.smokingOk) info.push(tr('extras.smokingOk'));
     if (ctx.pets && x.petLimits?.length) warn.push(tr('extras.pets', { list: jn(x.petLimits) }));
