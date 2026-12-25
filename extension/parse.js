@@ -154,6 +154,14 @@
     };
   }
 
+  // R6-94: „4 Gäste“ = höchstens so viele Personen. Nur ein Abschnitt, der aus der Angabe allein besteht:
+  // „Von 30 Gästen geliebt“ oder „12 guest reviews“ zählen nicht. Ungeprüft live: wie Airbnb die Zeile je Sprache schreibt.
+  const GUESTS_RE = /^(?:(?:max\.?|maximal|bis zu|up to|jusqu['’]à|hasta|fino a|até)\s*)?(\d{1,2})\+?\s*(?:gäste|gast|guests?|voyageurs?|huésped(?:es)?|ospit[ei]|hóspedes?|gasten|gości|goście|gäster|gäst|gjester|gjest|gæster|gæst|vierasta|vieras|hosté|hostů|misafir|επισκέπτ\p{L}*)(?:\s*max(?:\.|imum|imal)?)?$/iu;
+  function guestsOf(lines) {
+    for (const part of lines.join(' | ').split(/[|·•]/)) { const n = +(part.trim().match(GUESTS_RE)?.[1] || 0); if (n > 0) return n; }
+    return null;
+  }
+
   // Erweiterte Angaben (eigene Funktion, damit die Form von details() unverändert bleibt)
   // R7 E: Bettarten einzeln (Doppel, Einzel, Sofa, Etage) für Paar-Check und Preis pro echtem Schlafplatz
   const BED_KEYS = ['double', 'single', 'sofa', 'bunk'];
@@ -162,12 +170,13 @@
     let sleeps = 0, typed = false;
     const kinds = {};
     BED_KINDS.forEach((k, i) => { for (const m of t.matchAll(k.re)) { sleeps += k.per * +m[1]; typed = true; kinds[BED_KEYS[i]] = (kinds[BED_KEYS[i]] || 0) + +m[1]; } });
-    if (!typed) return { sleeps: null };
+    const g = guestsOf(lines), guests = g ? { maxGuests: g } : {};
+    if (!typed) return { sleeps: null, ...guests };
     // R5-87: „2 Betten · 1 Schlafsofa“: das Sofa kommt zu den Betten ohne Bettart hinzu, es ersetzt sie nicht.
     // Ohne bedKinds, weil die Art der 2 Betten unbekannt ist.
     const plain = t.match(BEDS_RE);
-    if (plain && Object.keys(kinds).every(k => k === 'sofa')) return { sleeps: +plain[1] + sleeps };
-    return { sleeps, bedKinds: kinds };
+    if (plain && Object.keys(kinds).every(k => k === 'sofa')) return { sleeps: +plain[1] + sleeps, ...guests };
+    return { sleeps, bedKinds: kinds, ...guests };
   }
   // R7 E: Nacht- UND Gesamtpreis, wenn beide in der Preiszeile stehen („120 € pro Nacht · 480 € gesamt“)
   function bothPrices(line) {
@@ -190,8 +199,7 @@
 
   // "Ferienwohnung in Gràcia" → "Gràcia"; nimmt die LETZTE Präposition ("Zimmer im Zentrum in Rom" → "Rom")
   // R6-92: auch „in der Nähe von“, „near“, „près de“ sind Präpositionen, sonst bliebe „der Nähe von Rom“ als Ort
-  const PREP = 'in|im|à|en|a|i|em|ad|bei|dans|nel|nella|w|we(?=\\s+W[rł])|na|v|ve|am|auf|σε|στο|στη|Nähe(?:\\s+(?:von|des|der|zum|zur|zu))?|near|nahe|pr[èe]s\\s+(?:de|du|des)|cerca\\s+(?:de|del)';
-  const LOCALITY_RE = new RegExp(`^(.*)(?:^|\\s)(${PREP})\\s+(.+?)\\s*$`, 'i'); // R7: w, v, am, auf, σε; R5-88: polnisch „na“, „we Wrocławiu“
+  const LOCALITY_RE = /^(.*)(?:^|\s)(in|im|à|en|a|i|em|ad|bei|dans|nel|nella|w|we(?=\s+W[rł])|na|v|ve|am|auf|σε|στο|στη|Nähe(?:\s+(?:von|des|der|zum|zur|zu))?|near|nahe|pr[èe]s\s+(?:de|du|des)|cerca\s+(?:de|del))\s+(.+?)\s*$/i; // R7: w, v, am, auf, σε; R5-88: polnisch „na“, „we Wrocławiu“
   // Nur kleingeschriebene Artikel: „Den Haag“, „La Latina“ und „The Hague“ sind Namen
   const ARTICLE = /^(?:der|dem|den|das|die|the)\s+(?=\S)/;
   // R6-93: nach „bei“ steht oft die Gastgeberin („Zimmer bei Familie Müller“). Als Ort zählt es nur groß geschrieben,

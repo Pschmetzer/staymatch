@@ -10,7 +10,7 @@
   const PAGING = [...MAP_PARAMS, 'items_offset', 'cursor', 'pagination_search', 'section_offset', 'federated_search_session_id', 'search_type',
     'screen_size', 'page', 'federated_search_id', 'tab_id', 'source', 'search_mode', 'bbox', '_set_bev_on_new_domain'];
   const KEEP = ['id', 'title', 'kind', 'locality', 'rating', 'reviewCount', 'totalPrice', 'currency', 'isTotal',
-    'lat', 'lon', 'multiUnit', 'beds', 'bedrooms', 'baths', 'badges', 'pro', 'sleeps', 'priceWord', 'isNew', 'priceStale', 'image', 'images', 'propertyId', 'discounted', 'nightPrice', 'allTotal', 'bedKinds', 'wishlisted', 'monthly'];
+    'lat', 'lon', 'multiUnit', 'beds', 'bedrooms', 'baths', 'badges', 'pro', 'sleeps', 'priceWord', 'isNew', 'priceStale', 'image', 'images', 'propertyId', 'discounted', 'nightPrice', 'allTotal', 'bedKinds', 'wishlisted', 'monthly', 'maxGuests'];
 
   function poolKey(url) {
     const u = new URL(url);

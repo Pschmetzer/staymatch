@@ -165,6 +165,11 @@
   // R7 E: ownBed = jede Person will ein eigenes Bett (Freundesgruppen): dann zählt die Bettenzahl, Doppelbett = 1
   function bedScore(l, people, ownBed) {
     if (!people) return null;
+    // R6-94: die Höchstzahl an Gästen ist die Obergrenze; reichen die Gäste und sind die Betten unbekannt, passt es
+    if (l.maxGuests != null && l.maxGuests < people) return 0.25;
+    return byBeds(l, people, ownBed) ?? (l.maxGuests >= people && !(ownBed && people >= 2) ? 1 : null);
+  }
+  function byBeds(l, people, ownBed) {
     if (ownBed && people >= 2) {
       // R8: Schlafsofa zählt überall halb (wie realSleeps)
       const n = l.bedKinds ? Object.entries(l.bedKinds).reduce((s, [k, v]) => s + (k === 'bunk' ? 2 : k === 'sofa' ? 0.5 : 1) * v, 0) : l.beds;
@@ -537,9 +542,11 @@
 
     // Betten
     if (parts.beds != null) {
-      const cap = l.sleeps != null ? t('rank.beds.sleeps', { n: l.sleeps }) : t('rank.beds.beds', { n: l.beds });
+      // R6-94: begrenzt die Gästezahl (oder ist sie alles, was wir wissen), nennt die Begründung sie
+      const byGuests = l.maxGuests != null && (l.maxGuests < people || (l.sleeps == null && l.beds == null));
+      const cap = byGuests ? t('rank.beds.guests', { n: l.maxGuests }) : l.sleeps != null ? t('rank.beds.sleeps', { n: l.sleeps }) : t('rank.beds.beds', { n: l.beds });
       (parts.beds >= 1 ? why : warn).push(t('rank.beds.line', { cap, br: l.bedrooms != null ? t('rank.beds.bedrooms', { n: l.bedrooms }) : '', people }));
-      if (parts.beds < 1) short.warn.push(t('rank.beds.short', { n: l.sleeps ?? l.beds, people }));
+      if (parts.beds < 1) short.warn.push(byGuests ? cap : t('rank.beds.short', { n: l.sleeps ?? l.beds, people }));
       if (parts.beds <= 0.25) unsuitableReasons.push(t('rank.beds.unsuitable', { people }));
     } else if (!solo && people && l.bedrooms != null && l.bedrooms * 3 < people) {
       warn.push(t('rank.beds.bedroomsOnly', { n: l.bedrooms, people }));

@@ -22,3 +22,16 @@ test('R6-93: nach „bei“ nur ein Ort, keine Gastgeber', () => {
     ['Privatzimmer bei Anna', null], ['Wohnung bei Frau Huber', null], ['Ferienwohnung bei uns', null], ['Ferienwohnung bei Salzburg', 'Salzburg'],
   ]) assert.equal(P.localityFromTitle(title), place, title);
 });
+
+test('R6-94: Höchstzahl an Gästen wird gelesen und begrenzt die Betten-Wertung', () => {
+  for (const [line, n] of [['4 Gäste · 2 Schlafzimmer · 3 Betten', 4], ['1 guest', 1], ['Bis zu 6 Gäste', 6], ['16+ guests', 16], ['8 voyageurs', 8]])
+    assert.equal(P.detailsExt([line]).maxGuests, n, line);
+  for (const line of ['Von 30 Gästen geliebt', '12 guest reviews', 'Loved by 40 guests', 'Gäste-Favorit'])
+    assert.equal(P.detailsExt([line]).maxGuests, undefined, line);
+  assert.equal(R.bedScore({ beds: 6, maxGuests: 4 }, 6), 0.25);
+  assert.equal(R.bedScore({ beds: null, maxGuests: 6 }, 5), 1);
+  assert.equal(R.bedScore({ beds: null, maxGuests: 6 }, 5, true), null);
+  assert.equal(R.bedScore({ beds: 1, maxGuests: 6 }, 5), 0.25);
+  const r = R.scoreListing({ id: '1', title: 'A', maxGuests: 4, beds: null, rating: 4.8, reviewCount: 50 }, { people: 6 });
+  assert.match(r.warn.join(' | '), /max\. 4 Gäste für 6/);
+});
