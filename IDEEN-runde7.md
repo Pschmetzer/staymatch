@@ -256,7 +256,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 185. **R7-185** 🟢 **Fairness-Regler ohne sprechenden Wert** (`web/app.html:288`) Screenreader sagen „60“. `aria-valuetext` „60 % unzufriedenste Person, 40 % Schnitt“ in `updateFair` setzen. (S)
 186. **R7-186** 🟢 **Personen-Labels in 10 px Großbuchstaben** (`web/app.html:153`) „WOHIN?“, „ANREISE“ in 10 px sind am Handy schwer lesbar. Mindestens 12 px. (S)
 187. **R7-187** 🟢 **Speichern im privaten Modus scheitert still** (`web/app.js:5`) `store.set` schluckt jeden Fehler. Einmalig melden „Dein Browser speichert nichts, nutze den Teilen-Link“. (S) [x] [dc-task:0510341123] Status: erledigt, bereits auf main (einmaliger Hinweis bei Speicherfehler, store.set in web/app.js).
-188. **R7-188** 🟢 **Namensfelder nach Löschen: Fokus springt immer auf „+ Person“** (`web/app.js:114`) Bei langen Listen verliert man die Stelle. Fokus auf das ✕ der nächsten Zeile oder den vorherigen Namen. (S)
+188. **R7-188** 🟢 **Namensfelder nach Löschen: Fokus springt immer auf „+ Person“** (`web/app.js:114`) Bei langen Listen verliert man die Stelle. Fokus auf das ✕ der nächsten Zeile oder den vorherigen Namen. (S) [x] [dc-task:3328726484] Status: erledigt, bereits auf main (Fokus auf das ✕ der nächsten bzw. vorigen Zeile, removePerson in web/app.js).
 
 ### D. Ergebnisse und Erklärung
 
