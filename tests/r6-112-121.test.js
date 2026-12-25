@@ -46,3 +46,12 @@ test('R6-114: Luxus-Hinweise aus Bewertungen', () => {
   has('Die Fotos sehen besser aus als die Wirklichkeit.', '⚠️ anders als im Inserat');
   assert.deepEqual(H.reviewHints('Der Concierge hat den Schlüssel. Es gibt einen Pool.'), []);
 });
+
+test('R6-115: Verneinung nach dem Treffer', () => {
+  for (const t of ['Lärm: kein Problem.', 'Der Lärm war überhaupt kein Problem', 'Noise was not an issue.']) assert.deepEqual(H.reviewHints(t), [], t);
+  assert.deepEqual(H.reviewHints('Laut war es nicht.'), ['👍 ruhig']);
+  assert.deepEqual(H.reviewHints('Sauber war es nicht.'), ['⚠️ nicht sauber']);
+  assert.deepEqual(H.reviewHints('Lage war ok, aber nicht laut.'), ['👍 ruhig']);
+  assert.deepEqual(H.reviewHints('Die Straße war laut, kein Problem mit dem WLAN.'), ['⚠️ laut']);
+  assert.deepEqual(H.reviewHints('Lärm war kein Problem mit Ohrstöpseln.'), ['⚠️ laut']);
+});

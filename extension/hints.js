@@ -283,6 +283,11 @@
   const NOT_ONLY = U(/\b(nicht nur|not only|not just|non solo|pas seulement|no solo)\b/g);
   const NOT_ONLY_G = new RegExp(NOT_ONLY.source, 'giu'); // R8: einmal bauen, nicht je Satz
 
+  // R6-115: Verneinung NACH dem Treffer, nur direkt dahinter und bis zum Ende des Teilsatzes.
+  // „Lärm: kein Problem“ → keine Warnung; „Laut war es nicht“ → umgedreht („ruhig“).
+  const END = String.raw`(?=\s*(?:[.!?,;)]|$))`;
+  const NO_PROBLEM = U(new RegExp(String.raw`^\s*(?::|–|—)?\s*(?:(?:war|ist|waren|was|is|were)\s+)?(?:(?:es|das|it|that)\s+)?(?:(?:überhaupt|gar|absolut|really)\s+)?(?:kein(?:e)?\s+(?:großes\s+)?probleme?|nicht (?:das |ein )?problem|no (?:big )?(?:problem|issue)s?|not (?:a |an )?(?:big )?(?:problem|issue))` + END));
+  const NOT_AFTER = U(new RegExp(String.raw`^\s+(?:(?:it|they)\s+)?(?:war|ist|waren|sind|was|is|were|are)\s+(?:(?:es|das|er|sie)\s+)?(?:(?:leider|gar|überhaupt|really)\s+)?(?:nicht|not)(?:\s+at all)?` + END));
   // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
   function hintCounts(text) {
     const sentences = String(text || '').split(/(?<=[.!?\n])\s+/);
@@ -293,9 +298,11 @@
       for (const [label, re, pos, flip] of HINTS) {
         const m = s.match(re);
         if (!m) continue;
+        const after = s.slice(m.index + m[0].length);
+        if (!pos && NO_PROBLEM.test(after)) continue;
         const before = s.slice(Math.max(0, m.index - 30), m.index).split(CLAUSE_G).pop();
         // R7: Verneinung auch im Treffer selbst („Gastgeber war nicht freundlich“, „WLAN war nicht schlecht“)
-        const negated = flip && (NEG.test(before) || NEG.test(m[0]));
+        const negated = flip && (NEG.test(before) || NEG.test(m[0]) || NOT_AFTER.test(after));
         const isPos = negated ? !pos : pos;
         const key = (isPos ? '+' : '-') + (negated ? 'n' : 'p') + label;
         const e = counts.get(key) || { pos: isPos, id: label, negated: !!negated, n: 0 };
