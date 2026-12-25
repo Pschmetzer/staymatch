@@ -129,6 +129,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - `scripts/cities.json` (Städteliste), `scripts/check-syntax.mjs`, `scripts/dev-server.mjs` (setzt die Header aus `web/vercel.json`), `.nvmrc`, `.editorconfig`, `.githooks/`, `THIRD_PARTY.md`.
 
 ### Geändert
+- Abhängigkeiten der Werkzeuge: Tests laufen mit jsdom 31, der Release-Workflow nutzt `actions/attest-build-provenance` v4.
 - Weiß als Standard, Lade-Karte mit Countdown und Schritten im Viertel-Finder, helle Varianten der Startseiten-Fotos (#41).
 - Website-Adresse in canonical, Open Graph, hreflang, Sitemap, `robots.txt` und Stadtseiten ist jetzt `https://staymatch.pro` (das Plugin nutzt weiter die alte Vercel-Adresse). Sitemap enthält die Stadtseiten.
 - Startseite: Plugin-Abschnitt direkt nach „So geht's“, Schnellstart mit sichtbaren Feldnamen und Städte-Vorschlägen, FAQ zusammengelegt, Hero-Beispiel ohne verdecktes Viertel-Label, Navigation auf dem Handy kompakter. Hero-Platzhalter `sm-lumina` entfernt.
