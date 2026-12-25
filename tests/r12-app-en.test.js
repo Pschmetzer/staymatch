@@ -111,10 +111,10 @@ test('app.js auf EN: Fehler und Statusmeldungen, Fehlerseite ohne Wiederholen, T
   const w = bootApp('en', { url: 'http://localhost/en/app' }), $ = id => w.document.getElementById(id);
   $('city').value = '';
   $('f').dispatchEvent(new w.Event('submit', { cancelable: true }));
-  assert.equal($('status').textContent, 'Please enter a city and at least one person.');
+  assert.equal($('errMsg').textContent, 'Please enter a city and at least one person.');
   // unbekannte Stadt: kein Netz → Verbindungsfehler mit „Error:“
   await search(w, 'Nirgendwostadt');
-  assert.match($('status').textContent, /^Error: /);
+  assert.match($('errMsg').textContent, /^Error: /); // R6-279: Fehler in role=alert
   assert.doesNotMatch($('status').textContent, GERMAN);
   // Teilen-Link
   let copied = null;

@@ -73,7 +73,7 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 .wishes input { width:auto; margin-top:4px; }
 .wishes small, .wishes .sep { color:var(--muted); font-size:0.75rem; }
 .hint { font-size:0.8125rem; color:var(--dim); margin-top:10px; } .hint a { color:var(--muted); }
-#status { color:var(--muted); margin:6px 0 12px; }
+#status { color:var(--muted); margin:6px 0 12px; } #status:empty, #errMsg:empty, #anchorErr:empty { margin:0; }
 @media (min-width:901px) and (min-height:820px) { #mapSection { position:sticky; top:72px; z-index:4; background:var(--bg); } #results { scroll-margin-top:600px; } }
 .viewsw { display:none; }
 @media (max-width:900px) { .viewsw { display:inline-flex; border:1px solid var(--line); border-radius:12px; overflow:hidden; } .viewsw button { border:0; border-radius:0; min-height:44px; padding:0 20px; } .viewsw button[aria-pressed=true] { background:var(--btn); color:var(--btnText); } #mapToggle, #mapSection.closed #mapWhoWrap { display:none; } }
@@ -328,8 +328,8 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
           <option value="0">any</option><option value="2">at most 2 km</option><option value="4">at most 4 km</option><option value="6">at most 6 km</option><option value="10">at most 10 km</option>
         </select>
         <label for="anchor">Anchor point (optional)</label>
-        <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo">
-        <div class="hint" id="anchorInfo" aria-live="polite"></div>
+        <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo anchorErr">
+        <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
         <div class="ends" aria-hidden="true"><span>average only</span><span>least happy person only</span></div>
@@ -357,6 +357,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
   <section>
     <p class="warn" id="crash" role="alert" hidden>Something went wrong. Please reload the page. If that does not help: <button type="button" class="link">reset saved inputs and reload</button></p>
     <p id="status" role="status" aria-live="polite" tabindex="-1">Enter a city, dates, budget and your wishes.</p>
+    <p class="warn" id="errMsg" role="alert"></p>
     <div id="choices" class="choices" role="group" aria-label="Several places found" hidden></div>
     <button class="link" id="retry" hidden>↻ Try again</button>
     <div class="card loader" id="loader" hidden>

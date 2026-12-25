@@ -305,7 +305,8 @@ let anchorPt = null, anchorCtrl = null;
 const anchorKey = () => lastData ? `${lastData.q}|${(+lastData.geo.lat).toFixed(2)},${(+lastData.geo.lon).toFixed(2)}` : ''; // Stadtname und gewählter Treffer
 const anchorOk = () => !!anchorPt && anchorPt.k === anchorKey() && anchorPt.text === $('anchor').value.trim();
 async function resolveAnchor(quiet, outer) {
-  const txt = $('anchor').value.trim(), info = $('anchorInfo');
+  const txt = $('anchor').value.trim(), info = $('anchorInfo'), err = $('anchorErr');
+  err.textContent = '';
   if (anchorCtrl) anchorCtrl.abort();
   if (!txt || !lastData) { anchorPt = null; info.textContent = txt ? t('Gilt ab der nächsten Suche.') : ''; if (!quiet) rescore(); return; }
   if (anchorOk()) { if (!quiet) rescore(); return; }
@@ -316,11 +317,12 @@ async function resolveAnchor(quiet, outer) {
     const hits = (await geocode(`${txt}, ${lastData.geo.name}`, ctrl.signal)).map(h => C.geoFromNominatim(h)).filter(Boolean);
     const near = hits.find(h => C.distM(h, lastData.geo) < 40000) || null; // nur Treffer in der Nähe der Stadt
     anchorPt = near ? { k: anchorKey(), text: txt, lat: near.lat, lon: near.lon, name: near.name } : null;
-    info.textContent = near ? t('Ankerpunkt: {name}', { name: near.name }) : t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
+    info.textContent = near ? t('Ankerpunkt: {name}', { name: near.name }) : '';
+    if (!near) err.textContent = t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
   } catch (e) {
     if (outer && outer.aborted) return; // Suche abgebrochen: nichts mehr tun
     if (ctrl !== anchorCtrl) return; // eine neuere Abfrage hat übernommen
-    anchorPt = null; info.textContent = t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
+    anchorPt = null; info.textContent = ''; err.textContent = t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
   } finally { clearTimeout(timer); if (outer) outer.removeEventListener('abort', stop); }
   if (!quiet) rescore();
 }
@@ -520,7 +522,9 @@ function setBusy(on, msg, ttl0) {
   }, 400);
 }
 $('cancel').onclick = () => { if (runCtrl) runCtrl.abort(); };
-function showError(msg, retry = true) { $('status').textContent = t('Fehler: {msg}', { msg }); $('retry').hidden = !retry; }
+// R6-279: Fehler und „nicht gefunden“ stehen in der role=alert-Zeile (sofort vorgelesen); die Statuszeile wird dabei leer
+function showAlert(msg) { $('errMsg').textContent = msg; if (msg) { const st = $('status'); st.classList.remove('sr'); st.textContent = ''; } }
+function showError(msg, retry = true) { showAlert(t('Fehler: {msg}', { msg })); $('retry').hidden = !retry; }
 
 // Bildschirm anlassen, solange live geladen wird (R6-290): im Hintergrund hält das Handy den Abruf an.
 // Beim Verlassen des Tabs gibt der Browser die Sperre selbst frei, darum bei der Rückkehr neu anfordern. Ohne Wake Lock passiert nichts.
@@ -541,7 +545,8 @@ async function run(pick) {
   if ($('go').disabled) return; // läuft schon (z. B. Enter während der Suche)
   const city = $('city').value.trim();
   $('retry').hidden = true; $('choices').hidden = true; $('choices').innerHTML = '';
-  if (!city || !people.length) { $('status').textContent = t('Bitte Stadt und mindestens eine Person angeben.'); return; }
+  showAlert('');
+  if (!city || !people.length) { showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); return; }
   saveForm();
   runCtrl = new AbortController();
   const signal = runCtrl.signal;
@@ -670,7 +675,7 @@ function clearResults(msg, keepHead) {
   for (const l of [layer, poiLayer]) if (l) l.remove(); // alte Kreise, Pins und Orte weg
   layer = poiLayer = null; circles = []; renderMap.key = null;
   if (!keepHead) lastView = null;
-  if (msg) $('status').textContent = msg;
+  if (msg) showAlert(msg);
   dispatchEvent(new Event('staymatch:render'));
 }
 // scoreAreas im Web Worker, nur bei großen Städten (Viertel × Orte) und nur, wo es Worker gibt; sonst und bei jedem Fehler wie bisher im Hauptthread.
@@ -710,10 +715,11 @@ function compute() {
   $('status').textContent = t('Bewerte Viertel');
   return scoreInWorker(data, r).then(() => { data.scoredR = r; }, (e) => { console.error(e); SM.scoreAreas(data.areas, data.pois, r); data.scoredR = r; })
     .then(() => { if (token === computeToken && data === lastData) computeRest(r); })
-    .catch((e) => { console.error(e); const st = $('status'); st.classList.remove('sr'); st.textContent = t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.'); });
+    .catch((e) => { console.error(e); showAlert(t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.')); });
 }
 function computeRest(r) {
   const { areas, pois, geo } = lastData;
+  showAlert('');
   SM.annotateCentre(areas, geo);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
@@ -739,9 +745,9 @@ function computeRest(r) {
     awards: SM.awards(ranked, ppl), relevant };
   if (!ranked.length) {
     clearResults('', true); renderHead();
-    $('status').textContent = onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
-      : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
-      : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.');
+    if (onlyFav) $('status').textContent = t('Noch keine Favoriten. Markiere Viertel mit dem Herz.');
+    else showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
+      : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     return;
   }
   $('status').textContent = t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:'));
@@ -761,7 +767,7 @@ function computeRest(r) {
   showLinked();
 }
 let rescoreTimer = null;
-const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); const st = $('status'); st.classList.remove('sr'); st.textContent = t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.'); } }, 250); };
+const rescore = () => { clearTimeout(rescoreTimer); rescoreTimer = setTimeout(() => { try { compute(); } catch (e) { console.error(e); showAlert(t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.')); } }, 250); };
 $('more').onclick = () => { shown += 8; renderMap.keep = true; compute(); }; // Karte springt bei „Mehr“ nicht weg
 $('onlyFav').addEventListener('change', () => { shown = 8; compute(); });
 
@@ -1152,10 +1158,11 @@ function openShared() {
   if (!location.hash.startsWith('#t=')) return;
   sharedPast = false;
   if (applyShared(location.hash.slice(3))) {
+    showAlert('');
     $('status').textContent = t('Reise aus dem Link geladen. Die Suche startet gleich, du kannst dich danach selbst eintragen.');
     if (sharedPast) $('status').textContent += ' ' + t('Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.');
     if ($('city').value.trim()) setTimeout(() => run(), 0);
-  } else { $('status').textContent = t('Der Link ist beschädigt oder zu alt.'); }
+  } else { showAlert(t('Der Link ist beschädigt oder zu alt.')); }
 }
 openShared();
 window.addEventListener('hashchange', () => {

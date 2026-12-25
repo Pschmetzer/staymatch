@@ -30,3 +30,7 @@ test('R6-278: Ergebnisse sind eine geordnete Liste', () => {
   for (const f of ['app.html', 'en/app.html']) assert.match(read(f), /<ol id="results" role="list"/);
   assert.match(read('app.js'), /'<li>' \+ SM\.cardHtml\(/);
 });
+
+test('R6-279: Fehlerzeilen mit role=alert', () => {
+  for (const f of ['app.html', 'en/app.html']) for (const id of ['errMsg', 'anchorErr']) assert.match(read(f), new RegExp(`id="${id}" role="alert"`));
+});
