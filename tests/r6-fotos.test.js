@@ -123,3 +123,18 @@ test('R6-27: große Ansicht mit Pfeilen, Esc, Fokusfalle; lädt nur das gezeigte
   assert.equal(doc.getElementById('sm-lightbox'), null);
   assert.equal(root().activeElement, box.querySelector('.ph button.shot'), 'Fokus zurück auf das Foto');
 });
+
+test('R6-28: Link „Alle Fotos“ öffnet die Fototour, im Panel und in der großen Ansicht', { skip }, async () => {
+  const { box, doc } = await panel();
+  const check = a => {
+    const u = new URL(a.href);
+    assert.match(u.pathname, /^\/rooms\/\d+$/);
+    assert.equal(u.searchParams.get('modal'), 'PHOTO_TOUR_SCROLLABLE');
+    assert.equal(u.searchParams.get('adults'), '4');
+    assert.equal(a.textContent, 'Alle Fotos');
+    assert.equal(a.getAttribute('rel'), 'noopener');
+  };
+  check(box.querySelector('.item .all-photos a'));
+  box.querySelector('.ph button.shot').click();
+  check(shadow(doc, 'sm-lightbox').querySelector('.lb-foot a'));
+});
