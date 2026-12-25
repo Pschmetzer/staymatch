@@ -237,9 +237,35 @@
     return { lat, lon, bbox: [s, w, n, e], name, widened, wide: widened ? (parts[1] || name) : '' };
   }
 
+  // Nominatim-Treffer → eindeutige, ähnlich wichtige Orte (Paris, Frankreich vs. Paris, Texas). Mehr als einer = nachfragen.
+  function placeChoices(results, max = 4) {
+    if (!Array.isArray(results)) return [];
+    const ok = results.filter(r => r && r.boundingbox && r.display_name && Number.isFinite(+r.lat) && Number.isFinite(+r.lon));
+    const top = Math.max(0, ...ok.map(r => +r.importance || 0));
+    const seen = new Set(), out = [];
+    for (const r of ok) {
+      if (top && (+r.importance || 0) < top * 0.5) continue;
+      const key = r.display_name.split(',').map(x => x.trim()).filter((_, i, arr) => i === 0 || i >= arr.length - 2).join('|').toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key); out.push(r);
+      if (out.length >= max) break;
+    }
+    return out;
+  }
+
+  // Alte Schlüssel („Name@Breite“) auf die der aktuellen Viertel abbilden: gleicher Name und höchstens 600 m Abstand. Unbekannte bleiben unverändert.
+  function remapKeys(keys, areas, keyOf) {
+    const by = new Map();
+    for (const a of areas) (by.get(a.name) || by.set(a.name, []).get(a.name)).push(a);
+    return (keys || []).map(k => {
+      const i = String(k).lastIndexOf('@'), name = String(k).slice(0, i), lat = parseFloat(String(k).slice(i + 1));
+      const c = (by.get(name) || []).filter(a => Math.abs(a.lat - lat) < 0.0054).sort((x, y) => Math.abs(x.lat - lat) - Math.abs(y.lat - lat))[0];
+      return c ? keyOf(c) : k;
+    });
+  }
   const api = {
     CATEGORIES, PRESETS, EXTRA_TAGS, RADIUS, PRICE_INDEX, BBOX_HALF, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, STAYMATCH_ORIGINS,
-    OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount,
+    OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     distM, norm, normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, rowsToTags, isArea, splitRows, autoRadius,
   };
