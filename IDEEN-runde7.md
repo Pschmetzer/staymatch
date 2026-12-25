@@ -896,7 +896,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Spiel und Spaß
 
-651. **R7-651** 💡 **Rate den Preis** Spielmodus blendet Preise aus, du schätzt, StayMatch zeigt die Abweichung und schult so das Gefühl für den Markt (Ansicht in `applyBadges`). (S)
+651. [x] **R7-651** 💡 **Rate den Preis** Spielmodus blendet Preise aus, du schätzt, StayMatch zeigt die Abweichung und schult so das Gefühl für den Markt (Ansicht in `applyBadges`). (S) Status: PR – Spiel „Rate den Preis“ als Vollbild-Dialog (extension/games.js), Test r7-651-653-spiele. [dc-task:2828413527]
 652. **R7-652** 💡 **Blindverkostung** Fotos ausblenden und nur nach Fakten ranken, dann aufdecken: Wie oft hätten die Fotos dich umgestimmt? CSS-Klasse auf den Karten. (S)
 653. **R7-653** 💡 **Paarweises Duell** Zehn Runden lang zwei Inserate nebeneinander; aus deinen Entscheidungen schätzt StayMatch deine Gewichte für Preis, Sterne und Lage. Anpassung von `weightsFor` (rank.js). (M)
 654. **R7-654** 💡 **Grübel-Bremse** Nach 40 angesehenen Inseraten kommt „deine Top 3 stehen seit 25 Minuten fest, fertig?“ (Zähler aus dem Verlauf). (S)

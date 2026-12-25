@@ -382,6 +382,16 @@
     .lb-msg { position: absolute; color: #d0d0d6; }
     .lb-prev, .lb-next { font-size: 24px; min-width: 40px; min-height: 44px; }
     .row { display: flex; gap: 6px; margin: 6px 0; } .row button { flex: 1; }
+    .game { position: fixed; inset: 0; z-index: 2147483647; overflow: auto; box-sizing: border-box; padding: 12px; background: #141418; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }
+    .game-card { max-width: 720px; margin: 0 auto; box-sizing: border-box; padding: 14px; border-radius: 14px; overflow-wrap: anywhere; --bg: #fff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc; --accent: #e0475b; --accent-strong: #c22f45; background: var(--bg); color: var(--fg); }
+    @media (prefers-color-scheme: dark) { .game-card:not(.light) { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; } }
+    .game-card.dark { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; }
+    .game-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; } .game-head h2 { font-size: 1.2em; margin: 0; min-width: 0; }
+    .game-close { flex: none; min-width: 40px; min-height: 40px; }
+    .game-cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; } .game-item { flex: 1 1 240px; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+    .game-item img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
+    .game-item button { width: 100%; min-height: 40px; margin-top: 6px; }
+    .game input[type=number] { font: inherit; width: 9em; max-width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--bg); color: var(--fg); }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
     @media (max-width: 519px) {
@@ -436,7 +446,7 @@
     for (const n of list) { if (n === at) at = at.nextSibling; else parent.insertBefore(n, at); }
   }
   // ---------- R6-27: große Fotoansicht. Eigener Shadow Root, damit ein Panel-Neuaufbau sie nicht schließt ----------
-  const closeLightbox = () => document.getElementById('sm-lightbox')?.remove();
+  const closeLightbox = () => { for (const id of ['sm-lightbox', 'sm-game']) document.getElementById(id)?.remove(); };
   // photos: Bild-Adressen; loadInto(url, onload, onfail) liefert das <img>; returnFocus() findet den Knopf, der geöffnet hat
   function lightbox({ photos, title, loadInto, returnFocus, links = [], start = 0 }) {
     closeLightbox();
@@ -479,6 +489,33 @@
     root.replaceChildren(...(styled ? [] : [h('style', {}, CSS)]), dialog);
     show(start);
     closeBtn.focus();
+  }
+
+  // R7-651/653: Vollbild-Dialog für die Spiele (games.js). Er ist undurchsichtig, damit die Preise der Seite nicht durchscheinen.
+  function overlay(label, returnFocus) {
+    closeLightbox();
+    const root = host('sm-game');
+    const sheet = sharedSheet();
+    let styled = false;
+    if (sheet) { try { root.adoptedStyleSheets = [sheet]; styled = true; } catch {} }
+    const close = () => { closeLightbox(); returnFocus?.()?.focus?.(); };
+    const body = h('div', { class: 'game-body' });
+    const closeBtn = h('button', { class: 'game-close', 'aria-label': t('game.close'), onclick: close }, '✕');
+    const card = h('div', { class: 'game-card' + themeClass() }, h('div', { class: 'game-head' }, h('h2', {}, label), closeBtn), body);
+    const dialog = h('div', { class: 'game', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, lang: window.StayMatchI18n?.lang() || 'de' }, card);
+    dialog.style.setProperty('--sm-scale', String(scale()));
+    dialog.onkeydown = e => {
+      e.stopPropagation(); // Airbnbs Tastenkürzel sollen hier nicht greifen
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'Tab') { // Fokusfalle
+        const els = [...dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href]')], i = els.indexOf(root.activeElement);
+        e.preventDefault();
+        els[i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + els.length) % els.length]?.focus();
+      }
+    };
+    root.replaceChildren(...(styled ? [] : [h('style', {}, CSS)]), dialog);
+    closeBtn.focus();
+    return { body, close };
   }
 
   // R6-75: Einklappen-Knopf sagt seinen Zustand (aria-expanded) und was ein Klick tut
@@ -617,7 +654,7 @@
   const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);

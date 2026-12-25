@@ -159,7 +159,7 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-648 | Vorjahresvergleich | umgesetzt | 537a807 – aus gebuchten Unterkünften derselben Stadt |
 | R7-649 | Stammwohnung im Blick | übersprungen | zurückgestellt (weiterer Knopf im Panel) |
 | R7-650 | Geschmack korrigieren | umgesetzt | 1de1446 |
-| R7-651 | Rate den Preis | übersprungen | Spielmodus, zurückgestellt |
+| R7-651 | Rate den Preis | umgesetzt | Spiel als Dialog (games.js) |
 | R7-652 | Blindverkostung | umgesetzt | 1de1446 |
 | R7-653 | Paarweises Duell | übersprungen | M; zurückgestellt |
 | R7-654 | Grübel-Bremse | umgesetzt | e10fe7e |
