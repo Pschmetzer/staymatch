@@ -213,7 +213,7 @@ Web-App
 - R5-165 🟢 Städte per `<datalist>` aus `index.json` vorschlagen (ohne Nominatim-Autocomplete, das verboten ist). Tastaturkürzel (`/`, `J/K`, `F`).
 - [x] R5-166 🟢 Statische Stadtseiten `/staedte/barcelona` aus `data/*.json` per Skript („Beste Viertel für Paare/Familien/Party“), `FAQPage`- und `WebApplication`-JSON-LD, `llms.txt`, `lastmod` in `sitemap.xml`. [dc-task:1971208950] Status: PR. Stadtseiten und lastmod gab es schon; neu: sichtbare FAQ mit FAQPage-JSON-LD, WebApplication, llms.txt, lastmod der Übersichten. Paare: keine eigene Gewichtung, die Antwort sagt das.
 - [x] R5-167 🟢 Overpass-Zwischenstand: veraltete Daten (`stale-if-error`) mit Hinweis „Stand TT.MM.“ anzeigen, statt nichts. [dc-task:1248416752] Schon auf main: bei Serverausfall zeigt die App bis zu 30 Tage alte gespeicherte Orte mit Datum (`run`, app.js; Test r5-28-30-suche). Nur abgehakt.
-- R5-168 🟢 „Alle sehen, was drin steckt“: Live-Badge in der App, welche Hosts gerade kontaktiert werden (Nominatim, Overpass, Kacheln).
+- [x] R5-168 🟢 „Alle sehen, was drin steckt“: Live-Badge in der App, welche Hosts gerade kontaktiert werden (Nominatim, Overpass, Kacheln). [dc-task:4056115211] Status: PR. Zeile unter dem Status der App nennt laufende fremde Abrufe (app-extra.js, Kacheln über app.js).
 
 Plugin
 - R5-169 🟢 Airbnb-Liste nach StayMatch-Wert sortieren (CSS `order`), nicht passende Karten wahlweise ausblenden statt abdunkeln.
