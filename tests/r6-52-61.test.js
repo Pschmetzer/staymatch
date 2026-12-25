@@ -129,3 +129,10 @@ test('R6-59: ohne Nächtezahl kein Umschalter, es gilt der Wert pro Nacht', { sk
   assert.equal(p.box().querySelector('[data-budget-mode]'), null);
   assert.equal(p.box().querySelector('input[type=number][aria-label^="Budget pro Nacht"]').value, '120');
 });
+
+test('R6-60: Kinder zählen als Gäste, Babys nicht', { skip }, async () => {
+  const p = await open({}, BASE + '&children=2&infants=1');
+  assert.match(p.box().textContent, /4 Personen/);
+  const solo = await open({}, 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=1&infants=2');
+  assert.match(solo.box().textContent, /1 Person(?!en)/);
+});
