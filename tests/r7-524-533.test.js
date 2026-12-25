@@ -1,0 +1,23 @@
+// R7-524 bis R7-533: Bewertungs-Analyse. Synthetische Texte (keine Airbnb-Kopien).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+require('../extension/rank.js');
+require('../extension/hints.js');
+const { StayMatchHints: H, StayMatchRank: R } = globalThis;
+
+test('R7-524 Stichwort-Trend sortiert nach dem Datum der Bewertung, auch bei Relevanz-Reihenfolge', () => {
+  const neu = Array.from({ length: 10 }, () => 'Anna\nvor 2 Wochen\nAlles okay.');
+  const alt = Array.from({ length: 10 }, () => 'Ben\nMärz 2021\nSehr sauber und sehr ruhig.');
+  const mixed = neu.flatMap((x, i) => [alt[i], x]);
+  assert.equal(H.keywordTrend(mixed), '„sauber“ früher oft gelobt, zuletzt selten · „ruhig“ früher oft gelobt, zuletzt selten');
+  assert.equal(H.keywordTrend([...neu, ...alt.map(x => x.replace('März 2021', ''))]), null, 'ohne Datum keine Aussage');
+  assert.equal(H.keywordTrend(Array(20).fill('Cleo\nMai 2025\nSehr sauber.')), null);
+});
+
+test('R7-524 Datum aus dem Bewertungskopf', () => {
+  const now = Date.UTC(2026, 5, 15);
+  assert.equal(H.reviewDate('Anna\nMärz 2025\nvor 2 Jahren waren wir schon da', now), Date.UTC(2025, 2, 1));
+  assert.equal(H.reviewDate('Ben\n3 weeks ago\nIn May 2020 …', now), now - 21 * 864e5);
+  assert.equal(H.reviewDate('Cleo\nOctober 2024', now), Date.UTC(2024, 9, 1));
+  assert.equal(H.reviewDate('Ohne Datum', now), null);
+});

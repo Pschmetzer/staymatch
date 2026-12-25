@@ -479,14 +479,35 @@
   // R8: „jüngste“ stimmt nur, wenn die Texte neueste zuerst kommen. Airbnb sortiert standardmäßig nach Relevanz:
   // ohne opts.newestFirst (der Aufrufer muss die Sortierung kennen) gibt es keine Aussage über „zuletzt“.
   const renovated = (texts, recent = 5, opts = {}) => !!opts?.newestFirst && (texts || []).slice(0, recent).some(t => RENOV.test(t));
-  // Stichwort-Trend: Lob „sauber“ in den neuesten 10 gegen ältere (Reihenfolge wie auf der Seite: neueste zuerst)
-  function keywordTrend(texts, label = 'sauber', opts = {}) {
-    if (!opts?.newestFirst) return null; // R8: Reihenfolge unbekannt (Relevanz-Sortierung) → kein Trend behaupten
-    const list = texts || []; if (list.length < 16) return null;
-    const rate = a => a.filter(x => hintCounts(x).some(e => e.pos && e.id === label)).length / a.length;
-    const neu = rate(list.slice(0, 10)), alt = rate(list.slice(10));
-    if (alt >= 0.3 && neu <= alt / 2) return t('hints.trend', { label: t('hints.l.' + label) });
-    return null;
+  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
+  const MONTHS = ['jan', 'feb', 'mär|mar', 'apr', 'mai|may', 'jun', 'jul', 'aug', 'sep', 'okt|oct', 'nov', 'dez|dec'];
+  const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
+  const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
+  const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
+  function reviewDate(text, now = Date.now()) {
+    const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
+    if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
+    if (!abs) return null;
+    const month = MONTHS.findIndex(m => new RegExp('^(?:' + m + ')', 'i').test(abs[1]));
+    return Date.UTC(+abs[2], month, 1);
+  }
+  // Stichwort-Trend: Lob in den neuesten 10 gegen ältere, je Stichwort. Airbnb sortiert nach Relevanz, darum wird nach dem
+  // Datum im Bewertungskopf sortiert; fehlt eines und die Reihenfolge ist nicht bekannt (newestFirst), gibt es keine Aussage.
+  const TREND = ['sauber', 'ruhig', 'location', 'Gastgeber', 'breakfast'];
+  function keywordTrend(texts, label, opts = {}) {
+    let list = texts || []; if (list.length < 16) return null;
+    if (!opts?.newestFirst) {
+      const dated = list.map(x => [reviewDate(x), x]);
+      if (dated.some(([d]) => d == null)) return null;
+      list = dated.sort((a, b) => b[0] - a[0]).map(([, x]) => x);
+    }
+    const found = list.map(x => new Set(hintCounts(x).filter(e => e.pos && !e.negated).map(e => e.id)));
+    const out = (label ? [label] : TREND).filter(id => {
+      const rate = a => a.filter(s => s.has(id)).length / a.length;
+      const alt = rate(found.slice(10));
+      return alt >= 0.3 && rate(found.slice(0, 10)) <= alt / 2;
+    }).map(id => t('hints.trend', { label: t('hints.l.' + id) }));
+    return out.join(' · ') || null;
   }
   // Gastgeber antwortet auf Kritik? Kritische Bewertungen mit Antwort, lösungsorientiert („behoben“, „ersetzt“)
   function hostReplies(texts) {
@@ -498,5 +519,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, reviewDate, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);

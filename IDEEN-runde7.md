@@ -721,7 +721,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 521. **R7-521** 💡 **Wiederkehrer-Signal** „zum dritten Mal hier“, „kommen wieder“ zählen und als „3 Gäste kamen wieder“ zeigen, ein schwer fälschbares Lob (Muster in `hints.js`). (S)
 522. **R7-522** 💡 **Gastgeber reagiert auf Kritik** Wie viele kritische Bewertungen haben eine Antwort, und klingt sie lösungsorientiert („behoben“, „ersetzt“)? Zählung in `hints.js`. (M)
 523. **R7-523** 💡 **Problemlöser-Signal** „Gastgeber hat sofort reagiert“, „innerhalb einer Stunde repariert“ als Plus, wichtig bei Wohnungen mit kleinen Mängeln. `hints.js`. (S)
-524. **R7-524** 💡 **Stichwort-Trend** Letzte 10 Bewertungen gegen ältere je Stichwort: „‚sauber‘ früher oft, zuletzt selten“. Ergänzt den Zahlentrend aus `weightedRecentRating` um Text. (M)
+524. [x] [dc-task:4147240471] **R7-524** 💡 **Stichwort-Trend** Letzte 10 Bewertungen gegen ältere je Stichwort: „‚sauber‘ früher oft, zuletzt selten“. Ergänzt den Zahlentrend aus `weightedRecentRating` um Text. (M) *(Status: PR; sortiert jetzt nach dem Datum der Bewertung (vorher nie aktiv), prüft fünf Stichworte)*
 525. **R7-525** 💡 **Beschreibung gegen Bewertungen** Verspricht die Beschreibung „ruhig“ oder „schnelles WLAN“ und Gäste schreiben das Gegenteil: Zeile „Inserat sagt X, Gäste sagen Y“. Abgleich Beschreibung mit `hints.js`. (M)
 526. **R7-526** 💡 **Sterne-Text-Widerspruch** 5 Sterne, aber der Text nennt Mängel: als „Höflichkeits-Bewertung“ zählen und im Schnitt leicht abwerten. Abgleich je Bewertung, Anschluss `effectiveRating`. (M)
 527. **R7-527** 💡 **Einzelner Ausreißer** Eine sehr schlechte unter 80 guten Bewertungen als „Einzelfall“ kennzeichnen, damit sie nicht wie ein Muster wirkt. Zählung in `hints.js`. (S)
