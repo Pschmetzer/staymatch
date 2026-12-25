@@ -116,6 +116,18 @@ test('R7-576 Baby an Bord: Chip listet, was da ist und fehlt', () => {
   assert.equal(line('', { wishes: ['baby'] }), undefined); // nichts gelesen
 });
 
+test('R7-577 Pool ohne Zaun und Balkon ohne Gitter warnen nur mit Kindern', () => {
+  const x = X.roomExtras({ desc: 'Der Pool ist nicht eingezäunt. Balkon ohne Geländer.', amen: 'Pool' });
+  const n = X.roomNotes(x, { infants: 1 });
+  assert.ok(n.warn.some(w => /Pool ohne Zaun/.test(w)) && n.warn.some(w => /ohne Gitter/.test(w)));
+  assert.ok(!n.info.some(w => /Zaun nicht erwähnt/.test(w)));
+  assert.ok(!X.roomNotes(x, { people: 2 }).warn.some(w => /Kleinkinder/.test(w)));
+  const en = X.roomExtras({ rules: 'Pool/hot tub without a gate or lock\nHeights without rails or protection' });
+  assert.ok(en.openPool && en.openBalcony);
+  const ok = X.roomExtras({ desc: 'Balkon mit Geländer, Pool eingezäunt.' });
+  assert.ok(!ok.openPool && !ok.openBalcony);
+});
+
 test('R7E Wünsche aus der Ausstattung, Profile, Wünsche aus einem Satz', () => {
   const x = X.roomExtras({ amen: 'Badewanne\nSchreibtisch' });
   assert.equal(X.EXTRA_WISHES.bathtub.check(x), true);
