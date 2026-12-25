@@ -27,7 +27,7 @@
   const deep = window.SMDeepLink;
   if (deep && !location.hash.startsWith('#t=')) {
     const k = Math.floor(+deep.get('k')), b = Math.floor(+deep.get('b'));
-    const fire = (id, ev) => $(id).dispatchEvent(new Event(ev));
+    const fire = (id, ev) => $(id).dispatchEvent(new Event(ev, { bubbles: true }));
     if (k > 0) { $('kids').value = Math.min(10, k); fire('kids', 'change'); fire('kids', 'input'); }
     if (b > 0 && b <= 99999) { // wie wishGo: erst 0, dann Modus, dann Betrag, sonst rechnet der Modus-Wechsel um
       $('budget').value = 0; $('budgetMode').value = 'night'; fire('budgetMode', 'change');
@@ -66,8 +66,8 @@
     A.offerUndo(t('Wünsche aus dem Satz übernommen.'));
     if (r.wishes.length) A.setWishes(r.wishes);
     if (r.budget != null) { // erst 0, dann Modus, dann Betrag: sonst rechnet der Modus-Wechsel den alten Betrag um
-      $('budget').value = 0; $('budgetMode').value = r.mode; $('budgetMode').dispatchEvent(new Event('change'));
-      $('budget').value = r.budget; $('budget').dispatchEvent(new Event('input'));
+      $('budget').value = 0; $('budgetMode').value = r.mode; $('budgetMode').dispatchEvent(new Event('change', { bubbles: true }));
+      $('budget').value = r.budget; $('budget').dispatchEvent(new Event('input', { bubbles: true }));
     }
     const names = r.wishes.map(k => document.querySelector(`#wishes input[value="${k}"]`)?.parentElement.textContent.trim().split('(')[0].trim()).filter(Boolean);
     const bud = r.budget != null ? t('Budget {b} € {mode}', { b: r.budget, mode: $('budgetMode').selectedOptions[0].text }) : '';
@@ -400,7 +400,7 @@
   };
   $('radiusSeg').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]'); if (!b || $('radius').value === b.dataset.v) return;
-    $('radius').value = b.dataset.v; $('radius').dispatchEvent(new Event('change'));
+    $('radius').value = b.dataset.v; $('radius').dispatchEvent(new Event('change', { bubbles: true }));
   });
   $('radius').addEventListener('change', window.syncRadiusSeg);
   window.syncRadiusSeg();

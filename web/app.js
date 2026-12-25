@@ -30,7 +30,7 @@ let people = arr(store.get('sm_people', null)).map(SM.cleanPerson).filter(Boolea
 if (!people.length) people = [{ name: t('Du'), type: 'sights' }];
 const solo = () => people.length === 1;
 // Wünsche an die Unterkunft (Schlüssel wie extension/rank.js: WISHES und REVIEW_WISHES)
-const WISH_KEYS = ['whole', 'luxury', 'private', 'trusted', 'reviews', 'quiet', 'clean', 'wifi'];
+const WISH_KEYS = ['whole', 'luxury', 'private', 'trusted', 'reviews', 'quiet', 'clean', 'wifi', 'aircon', 'stairs', 'bed', 'asListed'];
 const cleanWishes = w => Array.isArray(w) ? WISH_KEYS.filter(k => w.includes(k)) : [];
 let wishes = cleanWishes(store.get('sm_wishes', ['whole']));
 // R6-182: Haken „Luxus“ wählt die Sortierung „Gehobene Lage“ vor, ohne eine eigene Wahl zu überschreiben
@@ -67,10 +67,13 @@ const TYPE_D = { daily: t('Supermarkt, Bäcker und Apotheke ums Eck, für Selbst
 let shown = 8;
 
 // ---- Rückgängig für Gruppenänderungen (Entfernen, Beispiel, Text, Vorlage) ----
-let undoSnap = null, undoTimer = null, undoSticky = false;
+// Stapel der letzten Schritte (neuester am Ende); Strg+Z bzw. ⌘Z nimmt sie nacheinander zurück
+const UNDO_MAX = 5, undoStack = [];
+let undoTimer = null, undoSticky = false;
 // full: auch Wünsche, Fairness und Formular sichern (Teilen-Link); bleibt dann bis zur nächsten eigenen Änderung
 function offerUndo(msg, full) {
-  undoSnap = { people: clone(people), ...(full && { wishes: [...wishes], fairness, form: formState() }) };
+  undoStack.push({ msg, people: clone(people), ...(full && { wishes: [...wishes], fairness, form: formState() }) });
+  if (undoStack.length > UNDO_MAX) undoStack.shift();
   undoSticky = !!full; $('undoMsg').textContent = msg; $('undo').hidden = false;
   armUndo();
 }
@@ -84,9 +87,12 @@ const armUndo = () => { clearTimeout(undoTimer); if (!undoSticky) undoTimer = se
 // Toast bleibt, solange Maus oder Fokus darauf liegen (WCAG 2.2.1)
 $('undo').addEventListener('mouseenter', () => clearTimeout(undoTimer)); $('undo').addEventListener('focusin', () => clearTimeout(undoTimer));
 $('undo').addEventListener('mouseleave', armUndo); $('undo').addEventListener('focusout', armUndo);
-$('undoBtn').onclick = () => {
-  if (!undoSnap) return;
-  const u = undoSnap; undoSnap = null; undoSticky = false; $('undo').hidden = true;
+function undo() {
+  const u = undoStack.pop();
+  if (!u) return false;
+  // Gibt es noch einen Schritt davor, bleibt der Hinweis mit dessen Text stehen
+  const prev = undoStack[undoStack.length - 1];
+  undoSticky = false; $('undo').hidden = !prev; if (prev) { $('undoMsg').textContent = prev.msg; armUndo(); }
   people = u.people.map(SM.cleanPerson).filter(Boolean);
   if (u.form) {
     wishes = u.wishes; store.set('sm_wishes', wishes); renderWishes();
@@ -94,7 +100,15 @@ $('undoBtn').onclick = () => {
     applyForm(u.form); syncMin(false); saveForm(); updateBudget();
   }
   save(); renderPeople();
-};
+  return true;
+}
+$('undoBtn').onclick = undo;
+// In Textfeldern bleibt Strg+Z beim Browser (Tippen zurücknehmen)
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+  if (e.target.matches?.('textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=button])')) return;
+  if (undo()) e.preventDefault();
+});
 
 // Standard-Zeitraum: in 4 Wochen, 4 Nächte
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -123,7 +137,8 @@ function applyForm(f, { dates = true } = {}) {
   if (typeof f.c === 'string' && f.c) $('city').value = f.c.slice(0, 80);
   // Gespeicherte Daten nur, wenn sie nicht in der Vergangenheit liegen
   if (dates && /^\d{4}-\d{2}-\d{2}$/.test(f.i) && /^\d{4}-\d{2}-\d{2}$/.test(f.o) && f.i >= ymd(new Date()) && f.o > f.i) { $('checkin').value = f.i; $('checkout').value = f.o; }
-  pick($('budget'), f.b, v => Number.isFinite(+v)); pick($('budgetMode'), f.bm, v => [...$('budgetMode').options].some(o => o.value === v));
+  if (f.b != null && Number.isFinite(+f.b)) $('budget').value = +f.b > 0 ? f.b : ''; // 0 = nichts eingetragen: Feld bleibt leer
+  pick($('budgetMode'), f.bm, v => [...$('budgetMode').options].some(o => o.value === v));
   bmPrev = $('budgetMode').value;
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
@@ -194,6 +209,9 @@ function renderPeople() {
   let dl = $('nameSuggest');
   if (!dl) { dl = document.createElement('datalist'); dl.id = 'nameSuggest'; document.body.appendChild(dl); }
   dl.innerHTML = nameSuggestions().map(n => `<option value="${escapeHtml(n)}">`).join('');
+  // Die Liste entsteht neu: merken, welches Bedienelement den Fokus hatte (Person + Position bzw. id)
+  const act = document.activeElement, box = act?.closest('#people .pbox'), FOCUSABLE = 'input, select, button';
+  const at = box && { box: [...$('people').children].indexOf(box), id: act.id, n: [...box.querySelectorAll(FOCUSABLE)].indexOf(act) };
   $('people').innerHTML = '';
   updateFair();
   $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: people.length });
@@ -221,6 +239,11 @@ function renderPeople() {
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
     $('people').appendChild(box);
   });
+  const nb = at && $('people').children[at.box];
+  if (nb) {
+    const el = at.id ? document.getElementById(at.id) : nb.querySelectorAll(FOCUSABLE)[at.n];
+    (el && !el.closest('[hidden]') ? el : nb.querySelector('.tunebtn')).focus({ preventScroll: true }); // z. B. „Auf Typ zurücksetzen“ verschwindet
+  }
   updateBudget();
 }
 // R6-306: Kinder reisen mit, aber für niemanden zählen Spielplätze: Hinweis mit Knopf
@@ -311,6 +334,7 @@ function tunePanel(p, n) {
 }
 function save(own = true) {
   if (own) endSticky();
+  if (own && $('undo').hidden) undoStack.length = 0; // Hinweis abgelaufen und neu geändert: Strg+Z soll das nicht überschreiben
   store.set('sm_people', people);
   kidsHint();
   rescore();
@@ -333,17 +357,20 @@ function budgetNums() {
 }
 const LUX_ROOM_NIGHT = 150; // darunter ist Hotel-Stil pro Nacht und Zimmer meist knapp (Schätzung)
 // Mit Luxus-Wunsch blendet die Airbnb-Suche Unterkünfte unter dem halben Budget aus
+// Zwei je Schlafzimmer; Kinder zählen mit (Babys nicht, sie sind für Airbnb keine Gäste)
+const bedroomsFor = adults => Math.max(1, Math.ceil((adults + guests().k) / 2));
 const luxMinNight = perNight => wishes.includes('luxury') ? Math.round(perNight / 2) : 0;
 function updateBudget() {
   guestWarn();
   const b = budgetNums(), { k: kids, y: babys } = guests();
-  const warn = !b.n ? '' : b.total === 0 ? t('Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.')
+  const none = $('budget').value === ''; // nichts eingetragen: weder Rechnung noch Warnung
+  const warn = !b.n || none ? '' : b.total === 0 ? t('Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.')
     : b.perPersonNight < 25 ? t('⚠ Unter 25 € pro Person und Nacht wird es in den meisten Städten knapp.')
     : wishes.includes('luxury') && b.perNight / Math.max(1, Math.ceil(people.length / 2)) < LUX_ROOM_NIGHT ? t('⚠ Für Hotel-Stil knapp: unter {n} € pro Nacht und Zimmer.', { n: LUX_ROOM_NIGHT }) : '';
   $('budgetInfo').innerHTML = (b.n
-    ? `${nightsTxt(b.n)} · ${t('{n} € pro Nacht', { n: Math.round(b.perNight) })}${solo() ? '' : ` · ${t('{n} € pro Person', { n: Math.round(b.perPerson) })} · ${t('{n} € pro Person und Nacht', { n: Math.round(b.perPersonNight) })}`}`
+    ? none ? nightsTxt(b.n) : `${nightsTxt(b.n)} · ${t('{n} € pro Nacht', { n: Math.round(b.perNight) })}${solo() ? '' : ` · ${t('{n} € pro Person', { n: Math.round(b.perPerson) })} · ${t('{n} € pro Person und Nacht', { n: Math.round(b.perPersonNight) })}`}`
     : t('Zeitraum wählen')) + (luxMinNight(b.perNight) ? '<div>' + t('Mit Luxus sucht Airbnb erst ab {n} € pro Nacht.', { n: luxMinNight(b.perNight) }) + '</div>' : '') + (warn ? `<div class="warn">${warn}</div>` : '') + '<div>' + t('Das Budget filtert nur die Airbnb-Suche, die Viertel-Wertung ändert es nicht.') + '</div>';
-  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: Math.max(1, Math.ceil(people.length / 2)) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
+  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: bedroomsFor(people.length) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
 }
 // Nur Links und Kopfzeile neu setzen, wenn sich Budget/Zeitraum/Gäste ändern (die Wertung bleibt gleich)
 // Nur Airbnb-Links tauschen: offene Aufschlüsselung und Fokus bleiben erhalten
@@ -410,12 +437,18 @@ $('example').onclick = () => {
   people = [{ name: 'Party 1', type: 'party' }, { name: 'Party 2', type: 'party' }, { name: 'Chill 1', type: 'chill' }, { name: 'Chill 2', type: 'chill' }, { name: 'Sights', type: 'sights' }];
   save(); renderPeople();
 };
-$('pasteGo').onclick = () => {
+// add = an die Gruppe anhängen statt sie zu ersetzen; mehr als 30 passen nicht in einen Teilen-Link
+function takePaste(add) {
   const list = SM.parseGroup($('paste').value).map(SM.cleanPerson).filter(Boolean);
   if (!list.length) { $('pasteMsg').textContent = t('Kein Name erkannt. Beispiel: Lena Party, Tom Chill'); return; }
-  $('pasteMsg').textContent = '';
-  offerUndo(t('{n} Personen aus dem Text übernommen.', { n: list.length })); people = list; $('paste').value = ''; save(); renderPeople();
-};
+  const taken = add ? list.slice(0, Math.max(0, 30 - people.length)) : list, left = list.length - taken.length;
+  $('pasteMsg').textContent = left ? t('{n} Personen passen nicht mehr dazu (höchstens 30).', { n: left }) : '';
+  if (!taken.length) return;
+  offerUndo(add ? t('{n} Personen aus dem Text hinzugefügt.', { n: taken.length }) : t('{n} Personen aus dem Text übernommen.', { n: taken.length }));
+  people = add ? [...people, ...taken] : taken; $('paste').value = ''; save(); renderPeople();
+}
+$('pasteGo').onclick = () => takePaste(false);
+$('pasteAdd').onclick = () => takePaste(true);
 // R6-273: Gegenstück zum Einfügen. Ohne Zwischenablage landet der Text markiert im Feld.
 $('pasteCopy').onclick = async () => {
   const text = SM.groupText(people);
@@ -424,7 +457,8 @@ $('pasteCopy').onclick = async () => {
 };
 // ---- Gespeicherte Gruppen ----
 // Gespeicherte Vorlagen nie blind benutzen: kaputte Einträge verwerfen, sonst steht die ganze App
-const groups = () => arr(store.get('sm_groups', []), 8).filter(g => g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson));
+const TPL_MAX = 20; // gespeicherte Auswahlen; die älteste fällt heraus, mit Hinweis
+const groups = () => arr(store.get('sm_groups', []), TPL_MAX).filter(g => g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson));
 // Automatische Sicherung der eigenen Gruppe (vor einem Teilen-Link) liegt getrennt von den selbst verwalteten Gruppen: kein Verdrängen, kein Überschreiben
 const prevGroup = () => { const g = store.get('sm_prevgroup', null); return g && typeof g.name === 'string' && Array.isArray(g.people) && g.people.some(SM.cleanPerson) ? g : null; };
 function renderTpl() {
@@ -449,8 +483,10 @@ $('tplSave').onclick = () => {
   const name = ($('tplName').value.trim() || people.slice(0, 3).map(p => p.name).join(', ')).slice(0, 40);
   const l = groups(), same = l.findIndex(g => g.name === name);
   if (same >= 0) l.splice(same, 1); // gleicher Name: ersetzen statt doppelt anlegen
-  store.set('sm_groups', [...l, { name, people: clone(people) }].slice(-8)); renderTpl();
-  $('tplName').value = ''; $('tplMsg').textContent = same >= 0 ? t('„{name}“ ersetzt.', { name }) : t('„{name}“ gespeichert.', { name });
+  const next = [...l, { name, people: clone(people) }], gone = next.splice(0, Math.max(0, next.length - TPL_MAX));
+  store.set('sm_groups', next); renderTpl();
+  $('tplName').value = ''; $('tplMsg').textContent = (same >= 0 ? t('„{name}“ ersetzt.', { name }) : t('„{name}“ gespeichert.', { name }))
+    + (gone.length ? ' ' + t('Die älteste Auswahl „{name}“ wurde dafür entfernt (höchstens {n}).', { name: gone[0].name, n: TPL_MAX }) : '');
 };
 $('tplDel').onclick = () => {
   // Ohne confirm(): erster Klick fragt nach, zweiter löscht die zuletzt geladene Auswahl
@@ -467,8 +503,8 @@ $('typeInfo').innerHTML = '<ul>' + SM.typeSummary().map(([l, d]) => `<li><b>${l}
 // Schnellwahl beliebter Ziele
 // Städte stehen einmal in app.html (Kacheln), die Schnellwahl entsteht daraus
 $('cityChips').innerHTML = [...document.querySelectorAll('#destGrid .dcard')].map(b => `<button type="button" data-city="${escapeHtml(b.dataset.city)}">${escapeHtml((b.querySelector('b') || b).textContent.trim() || b.dataset.city)}</button>`).join('');
-$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; saveForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); run(); } };
-$('cityChips').onclick = e => { const b = e.target.closest('button'); if (b) { $('city').value = b.dataset.city || b.textContent; saveForm(); run(); } };
+$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; dropShareHash(); saveForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); run(); } };
+$('cityChips').onclick = e => { const b = e.target.closest('button'); if (b) { $('city').value = b.dataset.city || b.textContent; dropShareHash(); saveForm(); run(); } };
 
 // Fehler, bei denen „Nochmal versuchen“ nichts bringt (sprachunabhängig markiert, nicht am Text erkannt)
 const noRetry = m => SM.failure('empty', m, { noRetry: true });
@@ -920,7 +956,7 @@ function renderWhatIf(byTotal, all, ppl) { // all: auch die per Veto ausgeschlos
 function airbnbFor(a) {
   const { ppl, geo, r } = lastView, b = budgetNums();
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
-    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? Math.max(1, Math.ceil(ppl.length / 2)) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
+    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
 }
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';
@@ -1303,6 +1339,13 @@ $('wipeAll').onclick = () => {
   history.replaceState(null, '', location.pathname + location.search);
   $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600);
 };
+// Beim Hineinspringen alles markieren: die gemerkte Stadt lässt sich sofort überschreiben
+{
+  let first = false; // erster Klick ins Feld: die Markierung nicht durch das Loslassen der Maus aufheben
+  $('city').addEventListener('mousedown', () => { first = document.activeElement !== $('city'); });
+  $('city').addEventListener('mouseup', e => { if (first) e.preventDefault(); first = false; });
+  $('city').addEventListener('focus', () => $('city').select());
+}
 // Stadt im Feld geändert, Ergebnisse gehören aber zur alten Stadt
 $('city').addEventListener('input', () => {
   $('choices').hidden = true; saveForm();
@@ -1376,5 +1419,5 @@ renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
 window.SMApp = { run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
-  setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
-  setWishes(w) { wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
+  setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
+  setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
