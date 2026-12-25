@@ -28,3 +28,18 @@ test('Stadtseite: Titel, canonical, ODbL-Hinweis, keine Fremdhosts außer OSM-Li
     for (const x of hosts) assert.ok(['staymatch.pro', 'opendatacommons.org', 'www.openstreetmap.org', 'www.airbnb.de', 'schema.org'].includes(x), `${f}: Fremdhost ${x}`);
   }
 });
+
+test('R5-166: FAQPage deckt sich mit dem sichtbaren Text, WebApplication, llms.txt und lastmod', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const web = path.join(__dirname, '..', 'web');
+  for (const f of ['staedte/barcelona.html', 'en/cities/barcelona.html']) {
+    const h = fs.readFileSync(path.join(web, f), 'utf8');
+    const graph = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    const faq = graph.find(n => n['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, 3, f);
+    for (const q of faq.mainEntity) assert.ok(h.includes(`<h3>${q.name}</h3>`), q.name);
+    assert.ok(graph.some(n => n['@type'] === 'WebApplication'), f);
+  }
+  assert.match(fs.readFileSync(path.join(web, 'llms.txt'), 'utf8'), /staymatch\.pro\/staedte\/barcelona\)/);
+  assert.match(fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/staymatch\.pro\/staedte<\/loc><lastmod>\d{4}-\d\d-\d\d</);
+});

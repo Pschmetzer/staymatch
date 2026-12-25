@@ -211,18 +211,18 @@ Web-App
 - R5-163 🟢 Stufenfrei zur Bahn (`wheelchair=*`), Hunde und Familie (`dog=yes`, `playground`), Lärmschicht für Städte mit offenen Lärmkarten.
 - R5-164 🟢 Exporte: GeoJSON/KML der Top-Viertel, Druckansicht (`@media print`), Kompaktmodus als Tabelle, Reise-Steckbrief als reiner Text.
 - R5-165 🟢 Städte per `<datalist>` aus `index.json` vorschlagen (ohne Nominatim-Autocomplete, das verboten ist). Tastaturkürzel (`/`, `J/K`, `F`).
-- R5-166 🟢 Statische Stadtseiten `/staedte/barcelona` aus `data/*.json` per Skript („Beste Viertel für Paare/Familien/Party“), `FAQPage`- und `WebApplication`-JSON-LD, `llms.txt`, `lastmod` in `sitemap.xml`.
-- R5-167 🟢 Overpass-Zwischenstand: veraltete Daten (`stale-if-error`) mit Hinweis „Stand TT.MM.“ anzeigen, statt nichts.
-- R5-168 🟢 „Alle sehen, was drin steckt“: Live-Badge in der App, welche Hosts gerade kontaktiert werden (Nominatim, Overpass, Kacheln).
+- [x] R5-166 🟢 Statische Stadtseiten `/staedte/barcelona` aus `data/*.json` per Skript („Beste Viertel für Paare/Familien/Party“), `FAQPage`- und `WebApplication`-JSON-LD, `llms.txt`, `lastmod` in `sitemap.xml`. [dc-task:1971208950] Status: PR. Stadtseiten und lastmod gab es schon; neu: sichtbare FAQ mit FAQPage-JSON-LD, WebApplication, llms.txt, lastmod der Übersichten. Paare: keine eigene Gewichtung, die Antwort sagt das.
+- [x] R5-167 🟢 Overpass-Zwischenstand: veraltete Daten (`stale-if-error`) mit Hinweis „Stand TT.MM.“ anzeigen, statt nichts. [dc-task:1248416752] Schon auf main: bei Serverausfall zeigt die App bis zu 30 Tage alte gespeicherte Orte mit Datum (`run`, app.js; Test r5-28-30-suche). Nur abgehakt.
+- [x] R5-168 🟢 „Alle sehen, was drin steckt“: Live-Badge in der App, welche Hosts gerade kontaktiert werden (Nominatim, Overpass, Kacheln). [dc-task:4056115211] Status: PR. Zeile unter dem Status der App nennt laufende fremde Abrufe (app-extra.js, Kacheln über app.js).
 
 Plugin
-- R5-169 🟢 Airbnb-Liste nach StayMatch-Wert sortieren (CSS `order`), nicht passende Karten wahlweise ausblenden statt abdunkeln.
-- R5-170 🟢 Budget aus dem Airbnb-Filter (`price_max`) vorschlagen, Währungswechsel erkennen und Budget umrechnen (festes Kursset, kein Netz).
-- R5-171 🟢 „Neu seit letzter Suche“ und „Preis gesunken“ direkt an der Karte, ohne Hintergrundabruf und ohne neue Rechte.
-- R5-172 🟢 Entfernung zur Kartenmitte als Lagesignal (Koordinaten aus URL und State), Passt-Wert auch auf der Unterkunftsseite.
-- R5-173 🟢 Popup: zwei Merkzettel-Einträge vergleichen, Filter nach Tag, Mini-Karte der Pins ohne Kacheln (SVG).
-- R5-174 🟢 Popup-Knopf „Seite prüfen“ mit Ampel je Feld (Preis, Sterne, Betten, Koordinaten) und lokale Parser-Gesundheit (Zähler über Tage, Warnung bei Einbruch, kein Versand).
-- R5-175 🟢 Panel: kompakter Modus (Mini-Leiste „Top 1: 87 · 54 €/Pers.“), Gründe zeigen („12 von 40 ausgeschlossen, weil …“), „Zweite Chance“-Liste für 👎 nach 14 Tagen, Dealbreaker als harter Ausschluss.
+- [x] R5-169 🟢 Airbnb-Liste nach StayMatch-Wert sortieren (CSS `order`), nicht passende Karten wahlweise ausblenden statt abdunkeln. [dc-task:0355817718] Status: PR. Zwei Popup-Schalter, beide aus; nur CSS `order`, Tastatur- und Vorlesereihenfolge bleiben die von Airbnb.
+- [x] R5-170 🟢 Budget aus dem Airbnb-Filter (`price_max`) vorschlagen, Währungswechsel erkennen und Budget umrechnen (festes Kursset, kein Netz). [dc-task:3682564795] Status: PR. Währungswechsel und Umrechnung mit festen Kursen. Den Vorschlag aus `price_max` baut der offene PR #155 (R5-93), hier nicht doppelt.
+- [x] R5-171 🟢 „Neu seit letzter Suche“ und „Preis gesunken“ direkt an der Karte, ohne Hintergrundabruf und ohne neue Rechte. [dc-task:2596372540] Status: PR. Zweite Zeile an der Plakette, Vergleich nur mit dem lokalen Stand des letzten Besuchs.
+- [x] R5-172 🟢 Entfernung zur Kartenmitte als Lagesignal (Koordinaten aus URL und State), Passt-Wert auch auf der Unterkunftsseite. [dc-task:2385577127] Status: PR. Entfernung als Hinweis (ändert die Wertung nicht); Passt-Wert auf der Unterkunftsseite jetzt für alle Plätze der letzten Suche.
+- [x] R5-173 🟢 Popup: zwei Merkzettel-Einträge vergleichen, Filter nach Tag, Mini-Karte der Pins ohne Kacheln (SVG). [dc-task:3632963608] Status: PR. Vergleich zweier „Gefällt mir“-Einträge und SVG-Lageskizze im Popup; den Etikett-Filter gab es schon.
+- [x] R5-174 🟢 Popup-Knopf „Seite prüfen“ mit Ampel je Feld (Preis, Sterne, Betten, Koordinaten) und lokale Parser-Gesundheit (Zähler über Tage, Warnung bei Einbruch, kein Versand). [dc-task:2019520056] Status: PR. „Seite prüfen“ zeigt die zuletzt gelesene Seite (ohne neue Rechte), dazu Zähler über 14 Tage mit Warnung bei Einbruch.
+- [x] R5-175 🟢 Panel: kompakter Modus (Mini-Leiste „Top 1: 87 · 54 €/Pers.“), Gründe zeigen („12 von 40 ausgeschlossen, weil …“), „Zweite Chance“-Liste für 👎 nach 14 Tagen, Dealbreaker als harter Ausschluss. [dc-task:0923860194] Status: PR. Mini-Leiste im eingeklappten Panel, Ausschlussgründe, „Zweite Chance“, Dealbreaker je gewähltem Wunsch (nur nachweislich Verfehltes schließt aus).
 - R5-176 🟢 Endpreis inklusive Gebühren aus dem Buchungsbereich lesen und für Shortlist-Einträge speichern, in der Suche „Endpreis auf Detailseite prüfen“.
 - R5-177 🟢 Mehr Hinweiskategorien (Straße, Nachtclub, Heizung, Check-in spät, Parkplatz) und Hinweise in Fremdsprachen.
 - R5-178 🟢 Rückblick nach der Reise („Stimmte der Score?“), lokal gespeichert, speist das Geschmacksprofil.

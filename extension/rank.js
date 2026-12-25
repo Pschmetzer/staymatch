@@ -335,6 +335,13 @@
   // R5-100: Währungen vergleichbar machen („€“ = „EUR“)
   const CUR_ALIAS = { EUR: '€', GBP: '£', USD: '$', 'US$': '$', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', INR: '₹', TRY: '₺', RON: 'lei', JPY: '¥', AUD: 'A$', CAD: 'CA$', NZD: 'NZ$', MXN: 'MX$', BRL: 'R$' };
   const normCur = c => (c ? CUR_ALIAS[String(c).trim().toUpperCase()] || String(c).trim() : null);
+  // R5-170: feste, grobe Kurse (Einheiten je 1 €, Stand Ende 2026 ungeprüft gerundet), kein Netz. Stark schwankende (₺) fehlen mit Absicht.
+  const PER_EUR = { '€': 1, '$': 1.1, '£': 0.86, CHF: 0.94, 'zł': 4.3, 'Kč': 24.5, Ft: 400, lei: 5, DKK: 7.46, SEK: 11, NOK: 11.7, 'CA$': 1.55, 'A$': 1.7, 'NZ$': 1.9, 'MX$': 20, 'R$': 6, '¥': 165, '₹': 95 };
+  // Betrag in eine andere Währung; null, wenn eine der beiden unbekannt ist
+  const convertCurrency = (v, from, to) => {
+    const a = PER_EUR[normCur(from)], b = PER_EUR[normCur(to)];
+    return a && b && Number.isFinite(+v) ? Math.round(v / a * b) : null;
+  };
   // R7: Betrag mit Währung; ohne gelesene Währung nur die Zahl (nicht still „€“)
   // R7: Zahlen gerundet und gruppiert („1.235“ statt „1234.5“)
   const fmtNum = v => (typeof v === 'number' && Number.isFinite(v) ? I18n.num(Math.round(v)) : String(v));
@@ -675,6 +682,7 @@
   }
 
   root.StayMatchRank = {
+    convertCurrency,
     rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
