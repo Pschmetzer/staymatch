@@ -9,6 +9,17 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: Der Hinweis „antwortet erst innerhalb eines Tages“ erscheint auch, wenn die Anreise heute ist.
 - Plugin: „Empfehlung stabil/knapp“ prüft die ganze Top 3 (vorher nur Platz 1) und berücksichtigt aktive Filter.
 
+### Preisverlauf und Kernversprechen (R7-753)
+- Plugin: Unter „Mehr zu dieser Seite“ steht der Preisverlauf der Stadt aus deinen eigenen Suchen (Suchtag, Median je Nacht, Anreise). Alles bleibt lokal.
+- README und Startseite versprechen: Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung.
+
+### Plugin: Haustiere, Rauchen, Registriernummer (R7-611 bis R7-616)
+- Höchstzahl an Tieren laut Hausregeln wird mit deiner Angabe verglichen.
+- Allergie-Hinweis erkennt auch „Gastgeber hat Hund/Katze“.
+- „Nicht eingezäunt“ gilt nicht mehr als eingezäunter Garten; mit Hund gibt es dann einen Hinweis zum Nachfragen.
+- „Rauchen erlaubt“ ist jetzt eine Warnung (außer du rauchst); Verbote wie „No smoking allowed“ lösen sie nicht mehr aus.
+- Warnung, wenn in einer Stadt mit Registrierpflicht (z. B. Paris, Barcelona, Berlin, Rom) im gelesenen Text keine Nummer steht.
+
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
 - „Für wen?“ nennt jetzt auch Familien.

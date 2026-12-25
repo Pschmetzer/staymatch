@@ -832,19 +832,19 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Haustiere und Allergien
 
 610. **R7-610** 💡 **Haustiergebühr einrechnen** Gebühr für Tiere aus Beschreibung oder Preisaufschlüsselung lesen und im Endpreis zeigen. `roomData`. (S)
-611. **R7-611** 💡 **Größen- und Zahlgrenze** „nur kleine Hunde“, „max. 1 Haustier“, „keine Katzen“ aus den Hausregeln gegen deine Angabe prüfen. `houseRules`. (S)
-612. **R7-612** 💡 **Bewertungen mit Hund** „mit unserem Hund“ zählen: Beleg, dass Tiere dort wirklich willkommen sind. `hints.js`. (S)
-613. **R7-613** 💡 **Allergie-Warnung** „Katze lebt hier“, „Gastgeber hat Hund“, „Teppichboden“, „Federbetten“ als Warnung für Allergiker, auch ohne eigene Tiere. Wunsch „tierfrei“ in `WISHES`. (S)
-614. **R7-614** 💡 **Eingezäunter Garten** Für Hunde zählt „eingezäunt“ mehr als „Garten“. Regex neben `AMENITIES`. (S)
-615. **R7-615** 💡 **Rauchfrei für Asthmatiker** „Rauchen erlaubt“ in Hausregeln oder „Rauchgeruch“ in Bewertungen als Warnung. `houseRules` plus `hints.js`. (S)
+611. [x] [dc-task:1687910451] **R7-611** 💡 **Größen- und Zahlgrenze** „nur kleine Hunde“, „max. 1 Haustier“, „keine Katzen“ aus den Hausregeln gegen deine Angabe prüfen. `houseRules`. (S) *(teils schon auf main (petLimits in extras.js); neu: Höchstzahl wird mit der Tierzahl der Airbnb-Suche verglichen. Tierart und -größe fragt StayMatch nicht ab, die bleiben Warnung)*
+612. [x] [dc-task:2652894138] **R7-612** 💡 **Bewertungen mit Hund** „mit unserem Hund“ zählen: Beleg, dass Tiere dort wirklich willkommen sind. `hints.js`. (S) *(schon auf main: Stichwort „dog“ in hints.js zählt „mit unserem Hund“ und zeigt „👍 mit Hund da (n×)“; kein neuer Code)*
+613. [x] [dc-task:2419382433] **R7-613** 💡 **Allergie-Warnung** „Katze lebt hier“, „Gastgeber hat Hund“, „Teppichboden“, „Federbetten“ als Warnung für Allergiker, auch ohne eigene Tiere. Wunsch „tierfrei“ in `WISHES`. (S) *(teils schon auf main: Katze/Hund lebt hier, Teppich, Federbetten und der Wunsch „tierfrei“ (extras.js), Warnung mit diesem Wunsch, sonst Hinweis; neu: „Gastgeber hat Hund/Katze“)*
+614. [x] [dc-task:1385244379] **R7-614** 💡 **Eingezäunter Garten** Für Hunde zählt „eingezäunt“ mehr als „Garten“. Regex neben `AMENITIES`. (S) *(schon auf main: Merkmal fencedGarden mit „gut für Hunde“; neu: „nicht eingezäunt“ zählt nicht mehr, Garten ohne Zaunangabe wird mit Hund genannt)*
+615. [x] [dc-task:2345784751] **R7-615** 💡 **Rauchfrei für Asthmatiker** „Rauchen erlaubt“ in Hausregeln oder „Rauchgeruch“ in Bewertungen als Warnung. `houseRules` plus `hints.js`. (S) *(teils schon auf main: Rauchgeruch in Bewertungen warnt über „Geruch/Feuchtigkeit“ (hints.js); neu: „Rauchen erlaubt“ warnt statt nur Hinweis, Verbote zählen nicht mehr als Erlaubnis)*
 
 ### Nachhaltigkeit und faire Vermietung
 
-616. **R7-616** 💡 **Lizenznummer prüfen** Viele Städte verlangen eine Registriernummer; StayMatch zeigt die Nummer und warnt, wenn sie in einer Pflicht-Stadt fehlt. Kleine Regeltabelle je Stadt, Text aus `roomData`. (M)
-617. **R7-617** 💡 **Grüne Selbstauskunft** Ökostrom, Solar, Wärmepumpe, Mülltrennung als „laut Gastgeber“ zeigen, nie als geprüft. Regex in `roomData`. (S)
-618. **R7-618** 💡 **Ladestation fürs E-Auto** „Ladestation“, „EV charger“, „Wallbox“ als Wunsch-Chip. `AMENITIES`. (S)
-619. **R7-619** 💡 **Fahrradkeller** „Fahrradabstellraum“, „Fahrräder inklusive“ als Chip für Radreisende. `AMENITIES`. (S)
-620. **R7-620** 💡 **Größe des Vermieters** Zahl der Inserate des Gastgebers zeigen („vermietet 48 Wohnungen“), damit man bewusst privat oder Agentur wählen kann. `hostInfo` (parse.js). (S)
+616. [x] [dc-task:1554639233] **R7-616** 💡 **Lizenznummer prüfen** Viele Städte verlangen eine Registriernummer; StayMatch zeigt die Nummer und warnt, wenn sie in einer Pflicht-Stadt fehlt. Kleine Regeltabelle je Stadt, Text aus `roomData`. (M) *(teils schon auf main: Nummer wird angezeigt; neu: Städtetabelle LICENSE_CITIES in extras.js und Warnung, wenn die Beschreibung gelesen wurde und keine Nummer enthält)*
+617. [x] [dc-task:0985779426] **R7-617** 💡 **Grüne Selbstauskunft** Ökostrom, Solar, Wärmepumpe, Mülltrennung als „laut Gastgeber“ zeigen, nie als geprüft. Regex in `roomData`. (S) *(schon auf main: greenClaims in extras.js, Anzeige „Laut Gastgeber (nicht geprüft)“; kein neuer Code)*
+618. [x] [dc-task:4043747759] **R7-618** 💡 **Ladestation fürs E-Auto** „Ladestation“, „EV charger“, „Wallbox“ als Wunsch-Chip. `AMENITIES`. (S) *(schon auf main: Wunsch-Chip „ev“ in extras.js (Ladestation, EV charger, Wallbox); kein neuer Code)*
+619. [x] [dc-task:3832618558] **R7-619** 💡 **Fahrradkeller** „Fahrradabstellraum“, „Fahrräder inklusive“ als Chip für Radreisende. `AMENITIES`. (S) *(schon auf main: Wunsch-Chip „bike“ in extras.js (Fahrradkeller, Abstellraum, Fahrräder inklusive); kein neuer Code)*
+620. [x] [dc-task:0299530705] **R7-620** 💡 **Größe des Vermieters** Zahl der Inserate des Gastgebers zeigen („vermietet 48 Wohnungen“), damit man bewusst privat oder Agentur wählen kann. `hostInfo` (parse.js). (S) *(schon auf main: hostExtra in extras.js, „Gastgeber vermietet n Unterkünfte“ ab 5 Inseraten; kein neuer Code)*
 621. **R7-621** 💡 **Gastgeber lebt vor Ort** „Lebt in Lissabon“ aus der Gastgeber-Box zeigen, im Gegensatz zu Vermietern aus dem Ausland; neutral als Info (`hostInfo`, parse.js). (S)
 622. **R7-622** 💡 **Leitungswasser trinkbar** Kleine Tabelle je Land: „Leitungswasser trinkbar, Flasche mitnehmen“ spart Plastik. Statisch im Paket. (S)
 
@@ -1028,6 +1028,6 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 749. **R7-749** 💡 **Spendenbitte erst nach Erfolg** Einmalig nach dem Gebucht-Status ein leiser Hinweis „StayMatch hat geholfen? Hier kannst du unterstützen“, nie wieder danach und rein lokal. (S)
 750. **R7-750** 💡 **Unterstützer-Code ohne Konto** Wer spendet, bekommt einen signierten Code, der lokal ein Dankes-Design freischaltet und offline geprüft wird. (M)
 751. **R7-751** 💡 **Gedrucktes Viertel-Quartett** Kartenspiel der Städte als Druckprodukt, ohne Nutzerdaten. Konflikt: ODbL-Hinweis auf jeder Karte nötig. (M)
-752. **R7-752** 💡 **Workshops für Vereine** Bezahlte Kurzworkshops „Gruppenreisen fair planen“ für Vereine und Schulen, Werkzeug bleibt kostenlos. (S)
-753. **R7-753** 💡 **Kernversprechen schriftlich** README und Website versprechen: Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung. (S)
-754. **R7-754** 💡 **Datenpflege durch Städte** Tourismusämter finanzieren die Datenpflege ihrer Stadtseite. Konflikt: Unabhängigkeit; nur „Daten geprüft mit“, nie Einfluss auf Wertung, offen ausgewiesen. (M)
+752. **R7-752** 💡 **Workshops für Vereine** Bezahlte Kurzworkshops „Gruppenreisen fair planen“ für Vereine und Schulen, Werkzeug bleibt kostenlos. (S) [rejected: kein Code; ein bezahltes Angebot braucht eine Person, die es hält, Preis, Termine und eine Kontaktadresse, und im Projekt ist nichts davon hinterlegt (Impressum noch „TODO Nutzer“)] [dc-task:1937985391]
+753. [x] **R7-753** 💡 **Kernversprechen schriftlich** README und Website versprechen: Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung. (S) Status: PR (Versprechen in README, README.de und in der Kosten-Frage der Startseite DE/EN) [dc-task:1030099483]
+754. **R7-754** 💡 **Datenpflege durch Städte** Tourismusämter finanzieren die Datenpflege ihrer Stadtseite. Konflikt: Unabhängigkeit; nur „Daten geprüft mit“, nie Einfluss auf Wertung, offen ausgewiesen. (M) [rejected: es gibt kein Tourismusamt als Partner; ein Label „Daten geprüft mit“ ohne Prüfer wäre leer. Erst mit einer echten Zusage neu anlegen, dann ohne Einfluss auf die Wertung (siehe Versprechen R7-753)] [dc-task:0203583499]
