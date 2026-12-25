@@ -65,3 +65,27 @@ test('R6-257: die Punkte im Chip ergeben genau den Wert (auch Ruhe, Ankerpunkt, 
   }
   assert.deepEqual(SM.breakdown({}, {}, 0, { name: 'A', type: 'chill' }), [], 'nichts gewählt: keine Zeilen');
 });
+
+test('R6-258: „Muss“ schließt Viertel ohne den Ort in 500 m aus und reist in Links mit', () => {
+  const ppl = [{ name: 'Mia', must: ['transit', 'chill'] }];
+  assert.deepEqual(SM.vetoes({}, ppl, {}, { transit: 500, chill: 120 }), []);
+  assert.deepEqual(SM.vetoes({}, ppl, {}, { transit: 501, chill: null }).map(v => [v.cat, v.must]), [['transit', true], ['chill', true]]);
+  assert.deepEqual(SM.cleanPerson({ name: 'X', must: ['transit', 'transit', '__proto__', 'nix'] }).must, ['transit']);
+  assert.equal(SM.cleanPerson({ name: 'X', must: 'transit' }).must, undefined);
+  const st = { c: 'Rom', fairness: 0.6, people: [{ name: 'Mia', type: 'chill', must: ['transit'] }], wishes: [] };
+  assert.deepEqual(SM.shareDecode(SM.shareEncode(st)).people[0].must, ['transit']);
+  require('../web/gruppe.js');
+  const G = globalThis.StayMatchGroup;
+  assert.deepEqual(G.decodePerson(G.encodePerson(st.people[0])).must, ['transit']);
+});
+
+test('R6-258: Häkchen „Muss“ in den Wünschen, „Nie“ derselben Kategorie geht aus', dom, () => {
+  const w = bootApp({ storage: { sm_people: [{ name: 'Mia', type: 'chill', veto: ['kids'] }] } });
+  const $ = s => w.document.querySelector(s);
+  $('.tunebtn').click();
+  const must = $('input[data-must="kids"]');
+  must.checked = true; must.dispatchEvent(new w.Event('change'));
+  assert.deepEqual(saved(w, 'sm_people')[0].must, ['kids']);
+  assert.equal(saved(w, 'sm_people')[0].veto, undefined);
+  assert.equal($('input[data-veto="kids"]').checked, false);
+});
