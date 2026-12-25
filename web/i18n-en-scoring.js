@@ -11,6 +11,8 @@
     '🔗 Link': '🔗 Link',
     'Ruhig': 'Quiet',
     'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
+    'Lieber nicht: {label}': 'Rather not: {label}',
+    '{name} möchte lieber nicht: {list}. −{n} Punkte.': '{name} would rather not have: {list}. −{n} points.',
     'Ruhe (geschätzt)': 'Quiet (estimated)',
     'Ankunft mit Gepäck': 'Arrival with luggage',
     '{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)': '{km} km{mi} to the anchor point, ≈ {m} min on foot with luggage (rough estimate)',

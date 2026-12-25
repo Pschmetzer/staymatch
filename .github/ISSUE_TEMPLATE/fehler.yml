@@ -6,7 +6,7 @@ body:
     id: where
     attributes:
       label: Wo?
-      options: [Viertel-Finder (Web), Plugin, Landingpage, Anderes]
+      options: [Viertel-Finder (Web), Plugin, Landingpage, Stadtseiten, Impressum oder Datenschutz, Anderes]
     validations: { required: true }
   - type: textarea
     id: steps
@@ -24,6 +24,12 @@ body:
     attributes:
       label: Browser und Gerät
       placeholder: Chrome 130, Windows 11
+  - type: input
+    id: version
+    attributes:
+      label: Version oder Seite
+      description: "Plugin: Die Version steht unter chrome://extensions bei StayMatch. Website: Adresse der Seite ohne alles ab dem Fragezeichen und dem #, dazu das Datum."
+      placeholder: Plugin 0.5.0 oder /staedte/rom am 03.01.2027
   - type: markdown
     attributes:
       value: Bitte keine persönlichen Daten (Namen der Gruppe, Adressen, Reisedaten) eintragen.

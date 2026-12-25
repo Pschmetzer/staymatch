@@ -14,7 +14,7 @@
   // Eine Person → kurzer Text für den Link (nur Name, Typ(en), eigene Regler, Vetos; keine Reisedaten, keine Stadt)
   function encodePerson(p) {
     const q = SM.cleanPerson(p); if (!q) return '';
-    return b64.enc({ n: q.name, t: q.type, t2: q.type2 || 0, c: q.custom ? KEYS.map(k => Math.round(q.custom[k] * 10)) : 0, v: q.veto || 0 });
+    return b64.enc({ n: q.name, t: q.type, t2: q.type2 || 0, c: q.custom ? KEYS.map(k => Math.round(q.custom[k] * 10)) : 0, v: q.veto || 0, s: q.soft });
   }
   // Nie dem Link trauen: Länge begrenzen, alles prüfen (cleanPerson). null = kaputt.
   function decodePerson(tok) {
@@ -23,7 +23,7 @@
       const s = b64.dec(tok);
       if (!s || typeof s !== 'object' || Array.isArray(s) || typeof s.n !== 'string') return null;
       const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.slice(0, s.c.length).map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
-      return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, custom: c, veto: Array.isArray(s.v) ? s.v : undefined });
+      return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, custom: c, veto: Array.isArray(s.v) ? s.v : undefined, soft: s.s });
     } catch { return null; }
   }
   // Alle Wunsch-Texte aus eingefügtem Text finden: ganze Links (…#p=abc), mehrere in einem Link (#p=abc.def) oder nackte Texte
