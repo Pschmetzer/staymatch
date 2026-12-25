@@ -120,3 +120,9 @@ test('i18n: t() ersetzt Platzhalter, unbekannter Schlüssel bleibt', () => {
   assert.equal(I.t('x.test', { n: 3 }), '3 Viertel');
   delete I.DICT.de['x.test'];
 });
+
+test('R6-374: „kiez“ wird großgeschrieben, richtige Kleinschreibung bleibt', () => {
+  const C = require('../web/core.js');
+  const tags = ['Reichenberger kiez', 'el Gòtic'].map((name, i) => ({ lat: 52 + i, lon: 13, place: 'neighbourhood', name }));
+  assert.deepEqual(C.splitRows(tags, () => []).areas.map(a => a.name), ['Reichenberger Kiez', 'el Gòtic']);
+});

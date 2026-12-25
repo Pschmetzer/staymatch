@@ -174,10 +174,12 @@
       const lat = +t.lat, lon = +t.lon;
       if (!lat) continue;
       if (isArea(t)) {
-        const key = norm(t.name) || t.name;
+        // OSM-Schreibfehler „Reichenberger kiez“ (R6-374). Nur dieses deutsche Wort: „el Gòtic“ oder „sídliště“ sind richtig klein.
+        const name = String(t.name).replace(/([ -])kiez$/, '$1Kiez');
+        const key = norm(name) || name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
-        if (!dup) areas.push({ name: t.name, lat, lon, key });
-        else if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
+        if (!dup) areas.push({ name, lat, lon, key });
+        else if (key.length < dup.key.length) Object.assign(dup, { name, key }); // kürzerer Name gewinnt
         // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
