@@ -77,6 +77,15 @@ function checkStore() {
   for (const f of ['manifest.json', 'core.js']) {
     if (existsSync(join(dir, f)) && /localhost|127\.0\.0\.1/.test(readFileSync(join(dir, f), 'utf8'))) errors.push(`Entwicklungs-Adresse (localhost) in ${f}: das gebaute ZIP einreichen, nicht den Ordner`);
   }
+  // R6-479: feste Datenschutz-URLs, kein „falls live, sonst …“
+  if (existsSync('STORE.md')) {
+    const doc = readFileSync('STORE.md', 'utf8');
+    for (const [label, path] of [['Datenschutz-URL', '/datenschutz'], ['Privacy policy URL', '/en/privacy']]) {
+      const got = new RegExp(`^\\*\\*${label}:\\*\\*(.*)$`, 'm').exec(doc)?.[1].trim();
+      const want = `https://${appHost}${path}`;
+      if (got !== want) errors.push(`STORE.md: „${label}“ muss genau ${want} sein (ist: ${got ?? 'fehlt'})`);
+    }
+  }
   const root = join(dir, '_locales');
   const locales = existsSync(root) ? readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : [];
   if (manifest.default_locale && !locales.includes(manifest.default_locale)) errors.push(`default_locale "${manifest.default_locale}" fehlt in _locales`);

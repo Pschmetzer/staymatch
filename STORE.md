@@ -8,7 +8,7 @@ Einreichen musst du selbst (Entwicklerkonto, einmalig 5 USD): https://chrome.goo
 **Kurzbeschreibung (max. 132 Zeichen, steht auch in manifest.json):** Bewertet jede Unterkunft auf der Suchseite nach Budget, Sternen und Wünschen und zeigt die Top 3. Alles lokal.
 **Single Purpose (Pflichtfeld im Store):** Hilft bei der Auswahl einer Unterkunft: Bewertet die Unterkünfte auf der geöffneten Airbnb-Suchseite nach deinem Budget und deinen Wünschen, zeigt die besten drei mit Begründung und merkt sich auf Unterkunftsseiten deine Auswahl (👍/👎, Notizen) als lokalen Merkzettel.
 **Kategorie:** Reisen / Produktivität
-**Datenschutz-URL:** https://staymatch.pro/datenschutz (falls die Seite dort live ist, sonst https://github.com/Pschmetzer/staymatch/blob/main/PRIVACY.md; vor dem Einreichen prüfen)
+**Datenschutz-URL:** https://staymatch.pro/datenschutz
 
 **Beschreibung:**
 Finde schneller die passende Unterkunft, statt 40 Inserate einzeln anzuklicken. Öffne eine normale Airbnb-Suche, und StayMatch bewertet jede Unterkunft auf der Seite: Sterne mit Gewichtung nach Anzahl der Bewertungen, Gesamtpreis gegen dein Budget pro Nacht, Betten und deine Wünsche (ganze Unterkunft, Superhost/Gäste-Favorit, viele Bewertungen, kein gewerblicher Anbieter). Die besten drei erscheinen mit Begründung, jede Karte bekommt einen Punktwert.
@@ -34,8 +34,8 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 
 **Vor dem Einreichen:**
 1. Plugin auf echten Airbnb-Seiten laden und testen (Suchseite UND Unterkunftsseite).
-2. Bilder: Screenshots 1280×800 (Panel auf Suchseite, Popup, Viertel-Finder), kleine Werbekachel 440×280 (Pflicht) und optional große Kachel 1400×560. Echte Screenshots mit „Beispiel“ kennzeichnen.
-3. Länderliste (24 Domains) in `extension/manifest.json` auf getestete Domains kürzen.
+2. Bilder: liegen fertig in `store/de/` und `store/en/` (Screenshots 1280×800: Panel auf der Suchseite, Popup, Viertel-Finder; Werbekachel 440×280 (Pflicht) und 1400×560), erzeugt aus der Erweiterung auf einer selbst gebauten Beispielseite und mit „Beispiel“ gekennzeichnet. Neu rendern nach sichtbaren Änderungen: `NODE_PATH=$(npm root -g) node scripts/store-images.mjs` (braucht Playwright).
+3. Länderliste (35 Domains) in `extension/manifest.json` auf getestete Domains kürzen. Getestet ist, was in [docs/GETESTETE-DOMAINS.md](docs/GETESTETE-DOMAINS.md) ein Datum hat (bisher: keine).
 4. `npm run check:store` → baut `web/staymatch-plugin.zip` (ohne `http://localhost` in Manifest und `core.js`) und prüft das Paket: kein `localhost`, Name ≤75 und Kurzbeschreibung ≤132 Zeichen in jeder Sprache, Icons 16/48/128. Dieses ZIP hochladen.
 
 ---
@@ -48,7 +48,7 @@ You have to submit it yourself (developer account, one-time USD 5): https://chro
 **Short description (max 132 characters, also in `_locales/en`):** Scores every listing on the search page by budget, stars and your wishes and shows the top 3. Everything stays local.
 **Single purpose (required field):** Helps you choose a place to stay: scores the listings on the Airbnb search page you have open by your budget and wishes, shows the best three with reasons, and keeps your picks (thumbs up/down, notes) on listing pages as a local shortlist.
 **Category:** Travel / Productivity
-**Privacy policy URL:** https://staymatch.pro/en/privacy (English summary; check that it is live before submitting)
+**Privacy policy URL:** https://staymatch.pro/en/privacy
 
 **Description:**
 Find the right place faster instead of clicking through 40 listings one by one. Open a normal Airbnb search and StayMatch scores every listing on the page: stars weighted by number of reviews, total price against your budget per night, beds and your wishes (entire place, Superhost/guest favourite, many reviews, not a commercial host). The best three appear in a panel with reasons and warnings; every card gets a score badge.
