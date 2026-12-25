@@ -24,3 +24,11 @@ test('mergeTaste: beide 👍-Listen, Doppeltes einmal, eigene Liste unverändert
   assert.deepEqual(taste.localities, ['Altstadt', 'Hafen']);
   assert.equal(R.buildTaste(R.mergeTaste(own, null)).likedCount, 1);
 });
+
+test('tasteDiff: Orte, Preis, Art und Luxus; gleiche Profile ohne Unterschiede', () => {
+  const a = R.buildTaste([{ id: '1', vote: 1, locality: 'Altstadt', pricePerNight: 80, currency: '€', kind: 'Wohnung in X' }]);
+  const b = R.buildTaste([{ id: '2', vote: 1, locality: 'Hafen', pricePerNight: 200, currency: '€', kind: 'Villa in X', title: 'Luxusvilla mit privatem Pool' }]);
+  assert.deepEqual(R.tasteDiff(a, b).map(d => d.key), ['places', 'price', 'kind', 'lux']);
+  assert.deepEqual(R.tasteDiff(a, a), []);
+  assert.deepEqual(R.tasteDiff(a, null), []);
+});

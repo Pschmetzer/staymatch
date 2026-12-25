@@ -283,6 +283,24 @@
     return [...(own || []), ...(partner || []).filter(i => i.vote === 1 && !mine.has(i.id))];
   }
 
+  // R7-575: Wo zwei Profile (buildTaste) auseinanderliegen. Je Merkmal { key, a, b }: a = was nur/eher für a gilt, b für b.
+  // Orte: nur die, die im anderen Profil fehlen. Preis: ab 25 % Abstand in derselben Währung. Art: die häufigste. Luxus: nur eine Seite überwiegend.
+  const topKind = p => Object.entries(p.kinds || {}).sort((x, y) => y[1] - x[1])[0]?.[0] || null;
+  function tasteDiff(a, b) {
+    if (!a || !b) return [];
+    const out = [], only = (x, y) => x.localities.filter(l => !y.localities.some(m => norm(m) === norm(l))).slice(0, 3);
+    const pa = only(a, b), pb = only(b, a);
+    if (pa.length && pb.length) out.push({ key: 'places', a: pa, b: pb });
+    for (const [cur, v] of Object.entries(a.avgPricePerNightByCurrency)) {
+      const w = b.avgPricePerNightByCurrency[cur];
+      if (w && Math.max(v, w) / Math.min(v, w) >= 1.25) out.push({ key: 'price', cur, a: Math.round(v), b: Math.round(w) });
+    }
+    const ka = topKind(a), kb = topKind(b);
+    if (ka && kb && ka !== kb) out.push({ key: 'kind', a: ka, b: kb });
+    if ((a.luxShare >= 0.5) !== (b.luxShare >= 0.5)) out.push({ key: 'lux', a: a.luxShare >= 0.5, b: b.luxShare >= 0.5 });
+    return out;
+  }
+
   // Preisanteil: Nachtpreis vergleichen, nicht doppelt durch Nächte teilen; je Währung
   function tasteScore(l, taste) {
     if (!taste || !taste.likedCount) return null;
@@ -869,6 +887,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, partnerItems, mergeTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

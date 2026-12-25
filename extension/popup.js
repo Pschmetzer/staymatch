@@ -413,7 +413,38 @@ function renderPartner(items) {
     ...(liked.length ? [h('div', {}, t('popup.partner.loaded', { n: liked.length, all: R.mergeTaste(own, liked).filter(i => i.vote === 1).length }))] : []),
     h('button', { class: 'lnk', onclick: () => file.click() }, t(liked.length ? 'popup.partner.replace' : 'popup.partner.load')), file,
     ...(liked.length ? [' · ', h('button', { class: 'lnk', onclick: remove }, t('popup.partner.remove'))] : []),
-    ...(partnerMsg ? [h('div', { class: 'warn', role: 'alert' }, partnerMsg)] : []));
+    ...(partnerMsg ? [h('div', { class: 'warn', role: 'alert' }, partnerMsg)] : []),
+    ...(liked.length ? [tasteCompare(items, liked)] : []));
+}
+// R7-575: beide Geschmacksprofile nebeneinander, die Unterschiede als Gesprächsstart
+let compareOpen = false;
+function tasteCompare(items, liked) {
+  const R = window.StayMatchRank, ign = new Set((extraKeys.tasteIgnore || []).map(x => String(x).toLowerCase()));
+  const clean = list => list.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i);
+  const a = R.buildTaste(clean(items)), b = R.buildTaste(clean(liked));
+  const kind = k => k ? t('popup.diff.kind.' + k) : '–';
+  const price = p => Object.entries(p.avgPricePerNightByCurrency).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c })).join(', ') || '–';
+  const rows = a && b ? [
+    ['places', p => p.localities.slice(0, 4).join(', ') || '–'],
+    ['price', price],
+    ['rating', p => p.minRating != null ? I18n.dec(p.minRating.toFixed(2)) : '–'],
+    ['kind', p => kind(R.topKind(p))],
+    ['lux', p => Math.round(p.luxShare * 100) + ' %'],
+  ] : [];
+  const value = (d, side) => d.key === 'places' ? d[side].join(', ') : d.key === 'price' ? t('popup.perNight', { n: d[side], c: d.cur }) : d.key === 'kind' ? kind(d[side]) : t(d[side] ? 'popup.diff.lux.yes' : 'popup.diff.lux.no');
+  const diffs = R.tasteDiff(a, b);
+  const body = !a ? [h('div', { class: 'muted' }, t('popup.diff.noOwn'))] : [
+    h('table', { style: 'width:100%;table-layout:fixed;overflow-wrap:anywhere;text-align:left' },
+      h('thead', {}, h('tr', {}, h('td', {}), h('th', { scope: 'col' }, t('popup.diff.you')), h('th', { scope: 'col' }, t('popup.diff.partner')))),
+      h('tbody', {}, rows.map(([k, f]) => h('tr', {}, h('th', { scope: 'row' }, t('popup.diff.row.' + k)), h('td', {}, f(a)), h('td', {}, f(b)))))),
+    diffs.length
+      ? h('div', {}, h('b', {}, t('popup.diff.talk')), h('ul', { style: 'margin:4px 0;padding-left:18px' }, diffs.map(d => h('li', {}, t('popup.diff.line', { a: value(d, 'a'), b: value(d, 'b') })))))
+      : h('div', { class: 'muted' }, t('popup.diff.same')),
+  ];
+  const el = h('details', {}, h('summary', {}, t('popup.diff.title')), ...body);
+  el.open = compareOpen;
+  el.ontoggle = () => { compareOpen = el.open; };
+  return el;
 }
 // R6-166: ein von Hand verschobenes Panel wird als „frei verschoben“ angezeigt; eine Ecke zu wählen dockt es wieder an
 function showSide(st) {
