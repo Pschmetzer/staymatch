@@ -146,12 +146,18 @@ test('CSP erlaubt jede Fremdadresse, die Viertel-Finder und Kern abfragen', () =
 });
 
 test('vercel.json: Umleitungen zeigen auf vorhandene Seiten', () => {
-  for (const r of vercel.redirects) {
+  for (const r of vercel.redirects.filter((x) => !x.has)) {
     const p = r.destination.split('#')[0].replace(/^\//, '');
     const f = p === '' ? 'index.html' : fs.existsSync(path.join(web, p)) ? p : p + '.html';
     assert.ok(fs.existsSync(path.join(web, f)), `${r.source} → ${r.destination}: Ziel fehlt`);
     assert.equal(r.permanent, true);
   }
+});
+
+test('vercel.json: www leitet zuerst und mit Pfad auf staymatch.pro', () => {
+  // erste Regel, damit www nicht erst über eine Kurz-Umleitung läuft
+  assert.deepEqual(vercel.redirects[0], { source: '/:path*', has: [{ type: 'host', value: 'www.staymatch.pro' }], destination: 'https://staymatch.pro/:path*', permanent: true });
+  assert.equal(vercel.redirects.filter((r) => r.has).length, 1);
 });
 
 test('Stadtkacheln der Startseite zusammen unter 900 KB', () => {
