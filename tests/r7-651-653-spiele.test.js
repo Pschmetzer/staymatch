@@ -44,3 +44,18 @@ test('R7-651 Spiel: ohne Preise, Tipp zeigt Abweichung, Esc schließt', { skip }
   dialog.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal(doc.getElementById('sm-game'), null);
 });
+
+test('R7-652 Blindverkostung: Stimme ohne Fotos wird gemerkt und bleibt beim späteren Umentscheiden', { skip }, async () => {
+  const chrome = chromeMock({ settings: { blind: true } });
+  const { doc } = await openPanel(chrome);
+  const id = shadow(doc, 'sm-search').querySelector('[data-vote$=":1"]').getAttribute('data-vote').split(':')[0];
+  const press = v => shadow(doc, 'sm-search').querySelector(`[data-vote="${id}:${v}"]`).click();
+  press(1);
+  await until(() => chrome.data['l:' + id]?.vote === 1);
+  assert.equal(chrome.data['l:' + id].blindVote, 1);
+  await chrome.storage.local.set({ settings: { blind: false } });
+  await D.sleep(100);
+  press(-1);
+  await until(() => chrome.data['l:' + id]?.vote === -1);
+  assert.equal(chrome.data['l:' + id].blindVote, 1);
+});
