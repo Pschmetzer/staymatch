@@ -3,13 +3,14 @@
 // Reine Funktionen ohne chrome.*, der Speicher liegt in content-search.js.
 (function (root) {
   const TTL = 2 * 3600e3, MAX = 300;
-  // Diese Parameter ändern nur Seite oder Kartenausschnitt, nicht die Suche selbst
-  const PAGING = ['items_offset', 'cursor', 'pagination_search', 'section_offset', 'federated_search_session_id', 'search_type',
-    'ne_lat', 'ne_lng', 'sw_lat', 'sw_lng', 'zoom', 'zoom_level', 'search_by_map', 'map_toggle', 'screen_size',
-    // R5-94: gleiche Liste wie in parse.js (searchKey), damit sich der Pool-Schlüssel beim Blättern nicht ändert
-    'page', 'federated_search_id', 'tab_id', 'source', 'search_mode', 'bbox', '_set_bev_on_new_domain'];
+  // R5-94: die eine Liste dieser Parameter (content-common.js nutzt MAP_PARAMS mit).
+  // Kartenverschieben und Zoomen: keine neue Suche, das Panel bleibt
+  const MAP_PARAMS = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng', 'zoom', 'zoom_level', 'center_lat', 'center_lng', 'search_by_map', 'map_toggle', 'viewport_width', 'viewport_height', 'update_selected_filters'];
+  // Sammlung: auch Blättern und Sitzungskennungen ändern die Suche selbst nicht
+  const PAGING = [...MAP_PARAMS, 'items_offset', 'cursor', 'pagination_search', 'section_offset', 'federated_search_session_id', 'search_type',
+    'screen_size', 'page', 'federated_search_id', 'tab_id', 'source', 'search_mode', 'bbox', '_set_bev_on_new_domain'];
   const KEEP = ['id', 'title', 'kind', 'locality', 'rating', 'reviewCount', 'totalPrice', 'currency', 'isTotal',
-    'lat', 'lon', 'multiUnit', 'beds', 'bedrooms', 'baths', 'badges', 'pro', 'sleeps', 'priceWord', 'isNew', 'priceStale', 'image', 'images', 'propertyId', 'discounted', 'nightPrice', 'allTotal', 'bedKinds', 'wishlisted'];
+    'lat', 'lon', 'multiUnit', 'beds', 'bedrooms', 'baths', 'badges', 'pro', 'sleeps', 'priceWord', 'isNew', 'priceStale', 'image', 'images', 'propertyId', 'discounted', 'nightPrice', 'allTotal', 'bedKinds', 'wishlisted', 'monthly'];
 
   function poolKey(url) {
     const u = new URL(url);
@@ -41,8 +42,8 @@
       const drop = ids.filter(i => !cur.has(i)).sort((a, b) => age(a) - age(b)).slice(0, ids.length - MAX);
       for (const i of drop) delete items[i];
     }
-    return { key, at: now, pages, items };
+    return { key, at: now, pages, items, ...(p.hidden?.length ? { hidden: p.hidden } : {}) }; // R6-65: ausgeblendete bleiben, solange die Sammlung lebt
   }
 
-  root.StayMatchPool = { poolKey, pageOf, mergePool, TTL, MAX };
+  root.StayMatchPool = { poolKey, pageOf, mergePool, TTL, MAX, MAP_PARAMS };
 })(typeof window !== 'undefined' ? window : globalThis);

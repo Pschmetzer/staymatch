@@ -13,6 +13,16 @@
   // R7: verschachtelte Treffer derselben Bewertung nur einmal (nur die äußersten Elemente)
   const outer = sel => { const els = [...document.querySelectorAll(sel)]; return els.filter(e => !els.some(o => o !== e && o.contains(e))); };
 
+  // R6-142: „Name - Ferienwohnungen zur Miete in …, … - Airbnb“ → „Name“. Nur mit Airbnb am Ende wird gekürzt,
+  // und davor nur ein Teil, der nach Airbnbs Kategorie aussieht (Stichwort oder Ort mit zwei Kommas), nie ein Teil des Namens.
+  const CATEGORY_RE = /zur Miete|Ferienwohnung|Ferienunterk|for rent|rentals?\b|en alquiler|à louer|in affitto|,[^,]*,/i;
+  function cleanTitle(s) {
+    const full = String(s || '').trim(), short = full.replace(/\s+[-–—|]\s+Airbnb(?:\.[a-z.]+)?$/i, '');
+    if (short === full) return full;
+    const parts = short.split(/(\s+[-–—]\s+)/);
+    return parts.length > 1 && CATEGORY_RE.test(parts.at(-1)) ? parts.slice(0, -2).join('') : short;
+  }
+
   function roomData(id) {
     // R7: auch Objekte in „@graph“; der erste Treffer gilt (spätere Skripte überschreiben ihn nicht)
     let ld = null;
@@ -71,7 +81,7 @@
     return {
       ...found,
       id, url: location.origin + location.pathname,
-      title: ld.name || meta('og:title') || document.title,
+      title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
       photoCount: P.photoCount(document, id), // R6-29
       rating: Number.isFinite(ratingVal) ? ratingVal : null,
@@ -132,7 +142,7 @@
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
     const { quick = {}, lastSearch } = await chrome.storage.local.get(['quick', 'lastSearch']);
     // R7: Personen wie auf der Suchseite: Gästezahl der Airbnb-Adresse hat Vorrang
-    const pe = R.resolvePeople({ people: trip?.people?.length || null, adults: sp.adults || null });
+    const pe = R.resolvePeople({ people: trip?.people?.length || null, adults: sp.guests || null });
     // R5-172: Passt-Wert auch für Plätze hinter den ersten zehn
     const at = (lastSearch?.order || []).indexOf(id);
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);

@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Geändert (R6-142 bis R6-151)
+- Plugin-Popup: Auswahlmenü mit Bestätigungsknopf für CSV, JSON und Löschen statt Browser-Dialogen.
+- Plugin: CSV mit Dezimalkomma auf Deutsch; Titel ohne Airbnb-Zusatz; Import übernimmt nur bekannte Felder; abgebrochener Dateidialog bleibt still.
+- Plugin: Eine in der Web-App entfernte Reise verschwindet auch aus dem Plugin.
+- Plugin: elf weitere Airbnb-Domains (u. a. Japan, Südkorea, Türkei, Ungarn, Rumänien). Chrome fragt beim Update nach den neuen Zugriffsrechten.
+
 ### Hinzugefügt (R5-166 bis R5-175)
 - Stadtseiten: Häufige Fragen (mit `FAQPage`- und `WebApplication`-JSON-LD) und `llms.txt`.
 - Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.
