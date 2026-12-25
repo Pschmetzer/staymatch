@@ -306,7 +306,8 @@
     .item.hotel .meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 2px; }
     .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; text-align: right; }
     .item.hotel .stars .word { display: block; font-weight: 400; font-size: .92em; color: var(--muted); }
-    .item.hotel .price { margin-top: 2px; }
+    .item.hotel .price { margin-top: 4px; }
+    .item.hotel .price b { display: block; font-size: 1.55em; line-height: 1.2; }
     .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
     .item.hotel .ph button.shot:focus-visible { outline: 3px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 6px #e0475b; }
     .lb { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 12px; background: rgba(10,10,12,.94); color: #fff; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }

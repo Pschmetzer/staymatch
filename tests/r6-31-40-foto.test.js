@@ -7,9 +7,9 @@ const { makePage, chromeMock, searchBody, shadow, until } = D;
 test.after(D.closeAll);
 const TRIP = { savedAt: 1, city: 'Barcelona', people: ['a', 'b', 'c', 'd'], nights: 4, budget: 2400, checkin: '2026-05-01', areas: [{ name: 'Gràcia', lat: 41.4, lon: 2.16, total: 82, min: 70, minName: 'Lena' }] };
 
-async function panel(store = {}, cards) {
+async function panel(store = {}, cards, url) {
   const chrome = chromeMock({ trip: TRIP, ...store });
-  const page = makePage({ body: searchBody(cards), chrome });
+  const page = makePage({ body: searchBody(cards), chrome, ...(url ? { url } : {}) });
   await until(() => shadow(page.doc, 'sm-search')?.querySelector('.item.hotel'));
   return { ...page, chrome, root: () => shadow(page.doc, 'sm-search') };
 }
@@ -30,4 +30,15 @@ test('R6-33: Note in Worten (4,8 / 4,6 / 4,3), darunter ohne Wort', { skip }, as
     const { root } = await panel({}, [{ id: '111', price: 600, rating, count: 90, beds: 5 }]);
     assert.equal(root().querySelector('.stars .word')?.textContent ?? null, word, rating);
   }
+});
+
+test('R6-34: Preis pro Nacht groß, darunter „pro Nacht · … gesamt“; ohne Nächte steht der Gesamtpreis groß', { skip }, async () => {
+  const { root } = await panel({}, [{ id: '111', price: 600, rating: '4.9', count: 90, beds: 5 }]);
+  const price = root().querySelector('.item.hotel .price');
+  assert.match(price.querySelector('b').textContent, /^150\s€$/);
+  assert.match(price.querySelector('.muted').textContent, /^pro Nacht · 600\s€ gesamt · \d+\s€ p\. P\.\/Nacht$/);
+  const { root: r2 } = await panel({ trip: null }, [{ id: '111', price: 600, rating: '4.9', count: 90, beds: 5 }], 'https://www.airbnb.de/s/Barcelona/homes?adults=4');
+  const p2 = r2().querySelector('.item.hotel .price');
+  assert.match(p2.querySelector('b').textContent, /^600\s€$/);
+  assert.match(p2.querySelector('.muted').textContent, /^gesamt/);
 });

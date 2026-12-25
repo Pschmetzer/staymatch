@@ -285,6 +285,18 @@
   // R6-33: Note in Worten; auf Airbnb liegt fast alles über 4,5, darum enge Schwellen. Unter 4,3 kein Wort.
   const ratingWord = r => r >= 4.8 ? t('search.rating.great') : r >= 4.6 ? t('search.rating.veryGood') : r >= 4.3 ? t('search.rating.good') : '';
 
+  // R6-34: große Zahl = Preis pro Nacht (aus dem Gesamtpreis geteilt durch die Nächte), klein darunter Gesamtpreis und pro Person.
+  // Nur ein Gesamtpreis ohne Nächtezahl: dann steht der groß da.
+  function priceBlock(l, nights) {
+    if (l.totalPrice == null) return null;
+    const M = v => R.money(v, l.currency);
+    const perNight = !l.isTotal ? l.totalPrice : nights ? Math.round(l.totalPrice / nights) : null;
+    const total = perNight != null && l.rank.stay != null && (l.isTotal || nights) ? `${l.rank.stayEstimated ? '≈ ' : ''}${M(l.rank.stay)} ${t('search.unit.total')}` : null;
+    return h('div', { class: 'price' }, h('b', {}, M(perNight ?? l.totalPrice)),
+      h('div', { class: 'muted' }, [perNight != null ? t('search.unit.night') : t('search.unit.total'), total,
+        l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''));
+  }
+
   function renderSearch() {
     const { ctx, trip, count, pages, quality: q } = lastView;
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
@@ -442,7 +454,7 @@
             ratingWord(l.rating) ? h('span', { class: 'word' }, ratingWord(l.rating)) : null) : null),
         h('div', { class: 'muted' }, [l.kind, l.locality].filter(Boolean).join(' · '), l.wishlisted === true ? t('search.wishlisted') : ''),
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
-        l.totalPrice != null ? h('div', { class: 'price' }, h('b', {}, M(l.totalPrice, l)), ' ' + (l.isTotal ? t('search.unit.total') : t('search.unit.night')), l.rank.ppn?.person ? ` · ${t('search.perPerson', { p: M(l.rank.ppn.person, l) })}` : '', l.discounted ? t('search.discount') : '') : null,
+        priceBlock(l, ctx.nights),
         h('ul', {}, l.rank.why.map(w => h('li', {}, w)), l.rank.warn.map(w => h('li', { class: 'warn' }, '⚠️ ' + w)), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
           i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),
         priceFixUi(l),
