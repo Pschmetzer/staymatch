@@ -37,3 +37,14 @@ test('R6-74: der Panel-Titel ist eine Überschrift', { skip }, async () => {
   const { root } = await search();
   assert.match(root().querySelector('.box h2.brand').textContent, /^StayMatch · Top 3/);
 });
+
+test('R6-75: Einklappen-Knopf nennt Zustand und Aktion, auch per Tastenkürzel', { skip }, async () => {
+  const { root, doc, w } = await search();
+  const btn = () => root().querySelector('.sm-toggle');
+  const state = () => [btn().getAttribute('aria-expanded'), btn().getAttribute('aria-label'), btn().textContent];
+  assert.deepEqual(state(), ['true', 'Panel einklappen', '–']);
+  btn().click();
+  assert.deepEqual(state(), ['false', 'Panel ausklappen', '+']);
+  doc.body.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'KeyM', altKey: true, shiftKey: true, bubbles: true }));
+  assert.deepEqual(state(), ['true', 'Panel einklappen', '–']);
+});
