@@ -82,6 +82,7 @@
         "hints.js",
         "extras.js",
         "pool.js",
+        "reminders.js",
         "content-common.js",
         "content-search.js",
         "content-listing.js"

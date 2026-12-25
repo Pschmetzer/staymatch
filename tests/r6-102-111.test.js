@@ -110,3 +110,25 @@ test('R6-110: Ausstattung unter „Nicht verfügbar“ zählt nicht', () => {
   }
   assert.equal(P.amenities('Klimaanlage\nPool nicht verfügbar im Winter\nWLAN').wifi, true);
 });
+
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const inDays = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+async function roomWithDeadline(left, lang = 'de') {
+  const u = inDays(left), until = `${u.getDate()}.${u.getMonth() + 1}.${u.getFullYear()}`;
+  const url = `https://www.airbnb.de/rooms/42?checkin=${iso(inDays(left + 10))}&checkout=${iso(inDays(left + 14))}`;
+  const body = `<main><h1>Haus</h1><div data-section-id="CANCELLATION_POLICY_DEFAULT">${lang === 'de' ? 'Kostenlos stornierbar bis' : 'Free cancellation before'} ${until}.</div></main>`;
+  const { doc } = makePage({ url, body, chrome: chromeMock(), lang });
+  return (await until_(() => shadow(doc, 'sm-room')?.querySelector('.box'))).textContent;
+}
+const until_ = D.until;
+
+test('R6-111: Frist als Tage vor Anreise, Warnung unter 7 Tagen', { skip }, async () => {
+  const soon = await roomWithDeadline(3);
+  assert.match(soon, /\(10 Tage vor Anreise\)/);
+  assert.match(soon, /Nur noch 3 Tage kostenlos stornierbar/);
+  assert.match(await roomWithDeadline(0), /Stornierung endet heute/);
+  assert.match(await roomWithDeadline(1, 'en'), /Only 1 day left to cancel for free/);
+  const later = await roomWithDeadline(30);
+  assert.match(later, /10 Tage vor Anreise/);
+  assert.doesNotMatch(later, /Nur noch|endet heute/);
+});
