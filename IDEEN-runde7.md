@@ -535,7 +535,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 ### Tests
 
-386. **R7-386** 🟢 **FAQ-Test hängt an exaktem Markup** (`tests/startseite.test.js:20-21`) Regex verlangt `<section class="block tight" id="faq">` und `<summary>…</summary><p>`; eine zweite Klasse oder ein zweiter Absatz bricht den Test mit unklarer Meldung. Mit jsdom (ohnehin da) parsen. (S)
+386. **R7-386** 🟢 **FAQ-Test hängt an exaktem Markup** (`tests/startseite.test.js:20-21`) Regex verlangt `<section class="block tight" id="faq">` und `<summary>…</summary><p>`; eine zweite Klasse oder ein zweiter Absatz bricht den Test mit unklarer Meldung. Mit jsdom (ohnehin da) parsen. (S) [x] Status: erledigt, bereits auf main (tests/r7-startseite.test.js prüft die FAQ per jsdom statt per Regex). [dc-task:1382682019]
 387. **R7-387** 🟢 **Bilder-Test prüft die Hell-Varianten nicht** (`tests/startseite.test.js:25-28`) Ergänzend zu R6-497: der Test liest nur `src/srcset`, die per Regex erzeugten `*-hell-*`-Pfade (`index.html:604-605`) werden nie geprüft. Pfadliste aus dem Regex ableiten und Existenz testen. (S)
 388. **R7-388** 🟢 **Stadtseiten-Test prüft Fußzeilen-Links nicht** (`tests/r5-stadtseiten.test.js:15-28`) Pflichtlinks Impressum, Datenschutz, Startseite in jeder Stadtseite testen. (S)
 389. **R7-389** 🟢 **CSP gegen Code-Hosts nicht getestet** (`web/vercel.json:12`, `shared/core.js:48`, `:86`) Kommt ein vierter Overpass-Spiegel in `core.js`, blockiert die CSP ihn still. Test: jede `https://`-Adresse in `core.js`/`app.js` steht in `connect-src` oder `img-src`. (S)
