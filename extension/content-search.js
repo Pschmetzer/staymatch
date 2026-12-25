@@ -11,6 +11,7 @@
   let lastPoolJson = '';
   let lastSig = '', lastView = null, filters = {}, quick = { budgetNight: null, wishes: [] };
   let compareMode = false, flash = '';
+  let filtersOpen = false; // „Wünsche & Filter“ bleibt über Neuaufbauten und neue Suchen so, wie man es gelassen hat
   let rejected = null; // zuletzt im Panel abgelehnt (für „Rückgängig“)
 
   // Link zur Unterkunft nur mit Reisedaten und Gästen: keine Such-ID, kein Kartenausschnitt im Gruppenchat.
@@ -434,6 +435,7 @@
       typeof speechSynthesis !== 'undefined' && top.length ? h('span', {}, h('button', { onclick: speak }, t('search.speak.start')), ' ', h('button', { onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null) : null;
     const inBudget = lastView.ranked.filter(l => l.rank.parts.price != null && l.rank.parts.price >= 0.75).length;
     const tn = topCount();
+    const activeCount = quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k] || XW[k]).length + af.length;
     panel('sm-search', trip && ctx.people > 1 ? t('search.title.group', { n: tn }) : ctx.people === 1 ? t('search.title.solo', { n: tn }) : (/^\/wishlists\//.test(location.pathname) ? t('search.title.wishlist', { n: tn }) : t('search.title.page', { n: tn })), [
       h('div', { class: 'muted' }, `${pages > 1 ? t('search.status.pages', { count, pages }) : t('search.status.page', { count })}${ctx.people ? ` · ${t('search.people', { n: ctx.people })}${lastView.delta ? t('search.status.adjusted') : ''}` : ''}${ctx.nights ? ` · ${t('search.nights', { n: ctx.nights })}` : ''}${ctx.budget && eb ? ` · ${t('search.budgetN', { v: `${Math.round(eb)}${ctx.budgetCurrency ? ' ' + ctx.budgetCurrency : ''}` })}${ctx.nights ? t('search.forNights', { n: ctx.nights }) : ''}` : ''}`),
       quick.wishes.includes('luxury') ? h('div', { class: 'muted' }, t('search.lux.found', { k: lastView.ranked.filter(l => l.rank.luxury?.state === true).length, count }) + (lastView.ranked.some(l => l.rank.luxury?.state === true) ? '' : t('search.lux.none'))) : null,
@@ -443,25 +445,27 @@
       lacking.length ? h('div', { class: 'err muted' }, t('search.lacking', { list: lacking.join(', ') })) : null,
       !trip?.budget ? h('div', { class: 'row', style: 'align-items:center;gap:8px' }, h('span', { class: 'muted' }, pageCur ? t('search.budget.labelCur', { cur: pageCur }) : t('search.budget.label')), budgetInput) : null,
       ctx.budgetFrom ? h('div', { class: 'muted' }, t('search.budget.converted', { from: R.money(ctx.budgetFrom.value, ctx.budgetFrom.currency), to: R.money(trip?.budget ? ctx.budget : ctx.budgetPerNight, ctx.budgetCurrency) })) : null,
-      h('div', { class: 'chips', role: 'group', 'aria-label': t('search.wishes.aria') }, Object.entries(R.WISHES).map(([k, w]) => h('button', {
-        class: quick.wishes.includes(k) ? 'on' : '', 'aria-pressed': String(quick.wishes.includes(k)),
-        onclick: () => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] }),
-        title: WISH_SRC(k),
-      }, chip(w.label))), Object.entries(R.REVIEW_WISHES).map(([k, w]) => h('button', {
-        class: quick.wishes.includes(k) ? 'on' : '', 'aria-pressed': String(quick.wishes.includes(k)),
-        title: t('search.reviewWish.title'),
-        onclick: () => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] }),
-      }, chip(`${{ quiet: '🤫', clean: '🧽', wifi: '📶' }[k]} ${w[0]}`)))),
-      moreWishes,
-      quick.wishes.some(k => R.WISHES[k] || R.REVIEW_WISHES[k]) ? h('div', { role: 'group', 'aria-label': t('search.must.aria'), class: 'muted' }, t('search.must.label'),
-        quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]).map(k => { const cb = h('input', { type: 'checkbox', checked: musts().includes(k) ? '' : null }); cb.onchange = () => setQuick({ must: cb.checked ? [...musts(), k] : musts().filter(x => x !== k) }); return h('label', { style: 'display:inline-block;margin-left:8px' }, cb, ' ', wishName(k)); })) : null,
-      h('div', { class: 'chips', role: 'group', 'aria-label': t('search.filters.aria') }, FILTER_KEYS.map(k => h('button', {
-        class: filters[k] ? 'on' : '', 'aria-pressed': String(!!filters[k]),
-        // R7: aria-disabled statt disabled: bleibt fokussierbar, die Erklärung ist per aria-describedby erreichbar
-        ...(k === 'budget' && !budgetKnown ? { 'aria-disabled': 'true', 'aria-describedby': 'sm-budget-hint', title: t('search.filter.noBudget'), style: 'opacity:.5;cursor:not-allowed' } : {}),
-        onclick: async () => { if (k === 'budget' && !budgetKnown) return; filters[k] = !filters[k]; await chrome.storage.local.set({ filters }); lastView.saveLast?.(); applyBadges(); renderSearch(); },
-      }, chip(filterLabel(k))))),
-      !budgetKnown ? h('div', { class: 'muted', id: 'sm-budget-hint' }, t('search.filter.noBudgetHint')) : null,
+      h('details', { open: filtersOpen ? '' : null, ontoggle: e => { filtersOpen = e.target.open; } },
+        h('summary', {}, activeCount ? t('search.filtersBox.active', { k: activeCount }) : t('search.filtersBox')),
+        h('div', { class: 'chips', role: 'group', 'aria-label': t('search.wishes.aria') }, Object.entries(R.WISHES).map(([k, w]) => h('button', {
+          class: quick.wishes.includes(k) ? 'on' : '', 'aria-pressed': String(quick.wishes.includes(k)),
+          onclick: () => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] }),
+          title: WISH_SRC(k),
+        }, chip(w.label))), Object.entries(R.REVIEW_WISHES).map(([k, w]) => h('button', {
+          class: quick.wishes.includes(k) ? 'on' : '', 'aria-pressed': String(quick.wishes.includes(k)),
+          title: t('search.reviewWish.title'),
+          onclick: () => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] }),
+        }, chip(`${{ quiet: '🤫', clean: '🧽', wifi: '📶' }[k]} ${w[0]}`)))),
+        moreWishes,
+        quick.wishes.some(k => R.WISHES[k] || R.REVIEW_WISHES[k]) ? h('div', { role: 'group', 'aria-label': t('search.must.aria'), class: 'muted' }, t('search.must.label'),
+          quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]).map(k => { const cb = h('input', { type: 'checkbox', checked: musts().includes(k) ? '' : null }); cb.onchange = () => setQuick({ must: cb.checked ? [...musts(), k] : musts().filter(x => x !== k) }); return h('label', { style: 'display:inline-block;margin-left:8px' }, cb, ' ', wishName(k)); })) : null,
+        h('div', { class: 'chips', role: 'group', 'aria-label': t('search.filters.aria') }, FILTER_KEYS.map(k => h('button', {
+          class: filters[k] ? 'on' : '', 'aria-pressed': String(!!filters[k]),
+          // R7: aria-disabled statt disabled: bleibt fokussierbar, die Erklärung ist per aria-describedby erreichbar
+          ...(k === 'budget' && !budgetKnown ? { 'aria-disabled': 'true', 'aria-describedby': 'sm-budget-hint', title: t('search.filter.noBudget'), style: 'opacity:.5;cursor:not-allowed' } : {}),
+          onclick: async () => { if (k === 'budget' && !budgetKnown) return; filters[k] = !filters[k]; await chrome.storage.local.set({ filters }); lastView.saveLast?.(); applyBadges(); renderSearch(); },
+        }, chip(filterLabel(k))))),
+        !budgetKnown ? h('div', { class: 'muted', id: 'sm-budget-hint' }, t('search.filter.noBudgetHint')) : null),
       // R7: Filter gelten für jede Suche: sichtbar machen und mit einem Klick zurücksetzen
       af.length ? h('div', { class: 'muted' }, t('search.filter.active', { list: af.map(k => filterLabel(k).replace(/^\S+\s/, '')).join(', ') }), h('button', { onclick: resetFilters }, t('search.filter.reset'))) : null,
       top.length ? h('div', { class: 'row' },

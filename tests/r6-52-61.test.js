@@ -77,3 +77,16 @@ test('R6-55: 👍 bleibt gedrückt und überschreibt Daten der Unterkunftsseite 
   assert.equal(p.chrome.data['l:111'].title, 'Von der Unterkunftsseite');
   assert.equal(p.chrome.data['l:111'].vote, 1);
 });
+
+test('R6-56: Wünsche und Filter stecken eingeklappt in einem details mit Zähler und bleiben nach dem Klick offen', { skip }, async () => {
+  const p = await open({ quick: { wishes: ['whole', 'wifi'] }, filters: { rating: true } });
+  const det = () => [...p.box().querySelectorAll('details')].find(d => /^Wünsche & Filter/.test(d.querySelector('summary').textContent));
+  assert.equal(det().querySelector('summary').textContent, 'Wünsche & Filter · 3 aktiv');
+  assert.equal(det().open, false);
+  assert.ok([...det().querySelectorAll('button')].some(b => b.textContent.includes('ab 4,7')));
+  det().open = true;
+  await sleep(20);
+  p.btn('ab 4,7').click();
+  await until(() => det().querySelector('summary').textContent.includes('2 aktiv'));
+  assert.equal(det().open, true);
+});
