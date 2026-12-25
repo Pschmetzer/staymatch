@@ -73,6 +73,10 @@ async function handleAlarm(al) {
 hookAlarms();
 chrome.permissions?.onAdded?.addListener(() => { hookAlarms(); syncAlarms(); });
 chrome.permissions?.onRemoved?.addListener(() => { try { chrome.alarms?.clearAll?.(); } catch {} });
+// R5-124: frei belegbare Tastenkürzel (chrome://extensions/shortcuts) an den Airbnb-Tab weiterreichen, in dem sie gedrückt wurden
+chrome.commands?.onCommand.addListener((command, tab) => {
+  if (tab?.id != null) chrome.tabs.sendMessage(tab.id, { type: 'sm-command', command }).catch(() => {}); // Tab ohne StayMatch: nichts tun
+});
 // Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen)
 chrome.runtime.onMessage?.addListener((msg, sender) => {
   if (msg && msg.type === 'sm-print' && sender.id === chrome.runtime.id) chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });

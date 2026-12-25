@@ -27,6 +27,19 @@ test('Suchseite: Panel mit Top 3, Plaketten an den Karten, Preis pro Person und 
   assert.match(box.querySelector('.item a.name').textContent, /^Titel 111/);
 });
 
+test('R5-93: Höchstpreis aus dem Airbnb-Filter wird als Budget vorgeschlagen und übernommen', { skip }, async () => {
+  const chrome = chromeMock();
+  const { doc } = makePage({ body: searchBody(), chrome, url: 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=4&price_max=150' });
+  const find = () => [...(shadow(doc, 'sm-search')?.querySelectorAll('button') || [])].find(b => b.textContent.includes('aus deinem Airbnb-Filter'));
+  const btn = await until(find);
+  assert.ok(btn, 'Vorschlag fehlt');
+  assert.match(btn.textContent, /^150 €/);
+  btn.click();
+  await until(() => !find());
+  assert.equal(find(), undefined);
+  assert.match(txt(doc, 'sm-search'), /des Budgets/); // der Preis wird jetzt am Budget gemessen
+});
+
 test('Suchseite: Texte der Seite werden nie als HTML eingesetzt', { skip }, async () => {
   const evil = '<img src=x onerror="window.pwned=1">';
   const cards = [{ id: '111', price: 600, rating: '4.9', count: 100, title: '&lt;img src=x onerror=window.pwned=1&gt;' }];
@@ -93,7 +106,9 @@ test('Seitenaufbau unbekannt: klare Fehlermeldung statt leerem Panel, nur Zahlen
   assert.match(a.href, /^https:\/\/github\.com\/pschmetzer\/staymatch\/issues\/new\?/i);
   const body2 = decodeURIComponent(a.href);
   assert.match(body2, new RegExp(`StayMatch ${require('../extension/manifest.json').version.replace(/\./g, '\\.')}`));
-  assert.ok(!body2.includes('airbnb.de'), 'keine Adresse im Bericht');
+  // R6-102: Domain und Sprache stehen drin, aber weder Pfad noch Suchparameter
+  assert.match(body2, /Domain: www\.airbnb\.de\nSprache: de\n/);
+  assert.ok(!body2.includes('Barcelona') && !body2.includes('checkin'), 'keine Adresse im Bericht');
   // Issue-Formular: Vorlage und nur Feld-IDs, die es in der Vorlage gibt (Textfelder; „body“ ignoriert GitHub bei Formularen)
   const q = new URL(a.href).searchParams;
   const tpl = q.get('template');
@@ -195,7 +210,7 @@ test('Manifest: Version 0.5.0, keine neuen Berechtigungen, alle Skripte vorhande
   assert.deepEqual(m.permissions, ['storage']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
   assert.equal(m.host_permissions, undefined);
   const js = m.content_scripts[0].js;
-  assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'parse.js', 'rank.js', 'hints.js', 'extras.js', 'pool.js', 'content-common.js', 'content-search.js', 'content-listing.js']);
+  assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'parse.js', 'rank.js', 'hints.js', 'extras.js', 'pool.js', 'reminders.js', 'content-common.js', 'content-search.js', 'content-listing.js']);
   for (const f of m.content_scripts.flatMap(c => c.js)) assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'extension', f)), f);
 });
 
@@ -274,6 +289,17 @@ test('Ohne Reise: Hinweis spricht Einzelreisende an, nicht „Mit Freunden“', 
   assert.ok(box, 'Panel fehlt');
   assert.match(box.textContent, /Tipp: Im Viertel-Finder findest du vorher das Viertel, das zu dir passt/);
   assert.doesNotMatch(box.textContent, /Mit Freunden/);
+});
+
+test('R5-129: Plakette per Tastatur, Enter öffnet die Begründung im Panel', { skip }, async () => {
+  const { doc, w } = D.makePage({ body: D.searchBody() });
+  await D.until(() => doc.querySelector('[data-staymatch-badge][aria-label]'));
+  const b = doc.querySelector('[data-staymatch-badge]');
+  assert.equal(b.getAttribute('role'), 'button');
+  assert.equal(b.getAttribute('tabindex'), '0');
+  assert.ok(b.getAttribute('aria-label').startsWith(b.textContent));
+  b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item[role="status"] b'));
 });
 
 test('R5-103: Reise einer anderen Stadt wird verworfen und genannt', { skip }, async () => {

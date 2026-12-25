@@ -2,7 +2,7 @@
 // Manifest: "options_ui": { "page": "options.html", "open_in_tab": true }
 const { AIRBNB_DOMAINS } = window.StayMatchCore, I = window.StayMatchImport;
 const host = u => { try { return new URL(String(u || '')); } catch { return null; } };
-const roomOk = u => { const x = host(u); return !!x && x.protocol === 'https:' && AIRBNB_DOMAINS.some(d => x.hostname === d || x.hostname === 'www.' + d) && x.pathname.startsWith('/rooms/'); };
+const roomOk = u => { const x = host(u); return !!x && x.protocol === 'https:' && AIRBNB_DOMAINS.some(d => x.hostname === d || x.hostname === 'www.' + d) && /^\/(?:rooms|luxury\/listing)\//.test(x.pathname); };
 const cdnOk = u => { const x = host(u); return !!x && x.protocol === 'https:' && (x.hostname === 'muscache.com' || x.hostname.endsWith('.muscache.com')); };
 const $ = id => document.getElementById(id);
 const I18n = window.StayMatchI18n;
@@ -35,6 +35,7 @@ $('lang').onchange = async e => {
   for (const id of ['panelInfo', 'remInfo', 'wipeOut', 'out']) $(id).textContent = '';
 };
 $('file').onchange = async e => {
+  if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
   try {
     const parsed = I.parseImport(await I.readFileText(e.target.files[0]), { isRoomUrl: roomOk, isCdnImage: cdnOk });
     const { entries, skipped } = parsed;
@@ -45,6 +46,12 @@ $('file').onchange = async e => {
   e.target.value = '';
 };
 
+// R6-146: ein Weg für beide Downloads; die Blob-Adresse nach dem Start wieder freigeben
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL?.(url), 1000);
+}
 async function readAll() {
   const all = await chrome.storage.local.get(null);
   const listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
@@ -53,8 +60,7 @@ async function readAll() {
 async function exportJson(withPrivate) {
   const { all, listings } = await readAll();
   const body = { format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: withPrivate ? listings : I.sanitizeListings(listings), trip: withPrivate ? all.trip || null : I.sanitizeTrip(all.trip || null), ...(withPrivate ? { friendLikes: all.friendLikes || {} } : {}) };
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(body, null, 2)], { type: 'application/json' })); a.download = 'staymatch.json'; a.click();
+  download('staymatch.json', JSON.stringify(body, null, 2), 'application/json');
   if (withPrivate) await setSetting({ lastBackup: Date.now() });
   $('wipeOut').textContent = withPrivate ? t('opts.backupDone') : t('opts.cleanDone');
 }
@@ -86,8 +92,7 @@ $('icsBtn').onclick = async () => {
   const { listings } = await readAll();
   const text = window.StayMatchReminders.ics(listings);
   if (!text) { $('remInfo').textContent = t('opts.ics.none'); return; }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' })); a.download = 'staymatch-etappen.ics'; a.click();
+  download('staymatch-etappen.ics', text, 'text/calendar;charset=utf-8');
   $('remInfo').textContent = t('opts.ics.saved');
 };
 

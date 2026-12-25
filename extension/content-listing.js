@@ -8,6 +8,20 @@
   const scamHelp = () => h('a', { href: SCAM_HELP_URL, target: '_blank', rel: 'noopener' }, t('room.scamHelp'));
 
   const reviewHints = window.StayMatchHints.reviewHints; // einzige Quelle: hints.js
+  const BOOK = '[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"]';
+  const REVIEWS = '[data-review-id], [data-testid^="review-"], [data-section-id*="REVIEWS"] [role="listitem"]';
+  // R7: verschachtelte Treffer derselben Bewertung nur einmal (nur die äußersten Elemente)
+  const outer = sel => { const els = [...document.querySelectorAll(sel)]; return els.filter(e => !els.some(o => o !== e && o.contains(e))); };
+
+  // R6-142: „Name - Ferienwohnungen zur Miete in …, … - Airbnb“ → „Name“. Nur mit Airbnb am Ende wird gekürzt,
+  // und davor nur ein Teil, der nach Airbnbs Kategorie aussieht (Stichwort oder Ort mit zwei Kommas), nie ein Teil des Namens.
+  const CATEGORY_RE = /zur Miete|Ferienwohnung|Ferienunterk|for rent|rentals?\b|en alquiler|à louer|in affitto|,[^,]*,/i;
+  function cleanTitle(s) {
+    const full = String(s || '').trim(), short = full.replace(/\s+[-–—|]\s+Airbnb(?:\.[a-z.]+)?$/i, '');
+    if (short === full) return full;
+    const parts = short.split(/(\s+[-–—]\s+)/);
+    return parts.length > 1 && CATEGORY_RE.test(parts.at(-1)) ? parts.slice(0, -2).join('') : short;
+  }
 
   function roomData(id) {
     // R7: auch Objekte in „@graph“; der erste Treffer gilt (spätere Skripte überschreiben ihn nicht)
@@ -22,14 +36,12 @@
     const sp = P.searchParams(location.href);
     const ogParts = String(meta('og:title') || '').split(/\s[·•|]\s/);
     // Preis nur aus dem Buchungsbereich, nicht aus "ähnliche Unterkünfte"
-    const book = document.querySelector('[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"]');
+    const book = document.querySelector(BOOK);
     // R7: Währung vorn oder hinten, alle Währungen aus parse.js, bei Rabatt der aktuelle Preis
     const bp = P.bookPrice(book?.innerText || '');
-    // R7: verschachtelte Treffer derselben Bewertung nur einmal (nur die äußersten Elemente)
-    const outer = sel => { const els = [...document.querySelectorAll(sel)]; return els.filter(e => !els.some(o => o !== e && o.contains(e))); };
     // Nur echte Bewertungs-Blöcke: [data-testid*="review"] traf auch Überschrift, Histogramm und Knöpfe. Darum Tags und Mindestlänge prüfen.
     const isReviewBlock = e => !/^(H[1-6]|BUTTON|A|SVG|INPUT)$/i.test(e.tagName) && !e.closest('button, [role="progressbar"], [role="heading"]') && (e.innerText || '').trim().split(/\s+/).length >= 2;
-    const reviewEls = outer('[data-review-id], [data-testid^="review-"], [data-section-id*="REVIEWS"] [role="listitem"]').filter(isReviewBlock);
+    const reviewEls = outer(REVIEWS).filter(isReviewBlock);
     const reviews = reviewEls.map(e => e.innerText).join('\n');
     // R5-99: fertige Textparser aus parse.js anwenden (ungeprüft live: wo diese Abschnitte im echten Seitenaufbau stehen)
     const sec = sel => [...document.querySelectorAll(sel)].map(e => e.innerText || '').join('\n').slice(0, 20000);
@@ -37,7 +49,8 @@
     // R7: Storno nur aus dem Storno-Abschnitt, sonst trifft „streng“ aus den Hausregeln (Rückfall: ganzer Regeltext)
     const cancelText = sec('[data-section-id*="CANCELLATION"]') || rulesText;
     const descText = sec('[data-section-id*="DESCRIPTION"]');
-    const amenText = sec('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"]');
+    // R6-110: je Abschnitt einzeln kürzen, sonst verschluckt „Nicht enthalten“ auch die folgenden Abschnitte
+    const amenText = [...document.querySelectorAll('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"]')].map(e => P.availableText(e.innerText)).join('\n').slice(0, 20000);
     const hostText = sec('[data-section-id*="MEET_YOUR_HOST"], [data-section-id*="HOST_PROFILE"]');
     const all = (descText + '\n' + rulesText);
     // R7 E: Zusatz-Hinweise aus denselben Abschnitten (Kaution, Gebühren, Betten, Ausstattung, Regeln …)
@@ -69,7 +82,7 @@
     return {
       ...found,
       id, url: location.origin + location.pathname,
-      title: ld.name || meta('og:title') || document.title,
+      title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
       photoCount: P.photoCount(document, id), // R6-29
       rating: Number.isFinite(ratingVal) ? ratingVal : null,
@@ -90,11 +103,30 @@
 
   const roomTimers = new Map(); // ein Timer pro Unterkunft
   let currentRoom = null;
-  async function handleRoom(id, attempt = 0) {
+  // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
+  let seen = null;
+  const pageState = () => ({ reviews: outer(REVIEWS).reduce((n, e) => n + e.textContent.length, 0), book: document.querySelector(BOOK)?.textContent || '' });
+  const MAX_REREADS = 10;
+  // Nach DOM-Änderungen (Router): nur neu lesen, wenn mehr Bewertungstext oder ein anderer Preis da ist
+  function refreshRoom(id) {
+    if (seen?.id !== id || seen.rereads >= MAX_REREADS) return;
+    const now = pageState();
+    if (!(now.reviews > seen.reviews || (now.book && now.book !== seen.book))) return;
+    seen.rereads++;
+    reread(id);
+  }
+  // Neu lesen und Panel neu bauen; nicht, solange jemand im Panel arbeitet (der Neuaufbau nähme Fokus und Eingabe mit)
+  function reread(id) {
+    if (!location.pathname.includes(id)) return;
+    if (roomTimers.has(id) || SMC.rootOf('sm-room')?.activeElement) return setTimeout(() => reread(id), 1500);
+    handleRoom(id, 1, true).catch(e => console.debug('StayMatch:', e));
+  }
+  async function handleRoom(id, attempt = 0, again = false) {
     await SMC.ready; // Pause-Einstellung zuerst laden
     const old = await getListing(id);
     const recent = old && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch
     const { _readOk, ...data } = roomData(id);
+    seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
     SMC.recordQuality([data]);
     // fehlende Felder nicht mit null überschreiben. Ausnahme: war der Abschnitt lesbar und ist das Ergebnis leer, wird das Alte ersetzt
@@ -106,12 +138,12 @@
     const entry = { t: Date.now(), p: data.pricePerNight, c: data.currency || null, ci: sp.checkin || null, n: sp.nights || null };
     const last = priceHistory.at(-1);
     if (data.pricePerNight && !(last && last.p === entry.p && priceKey(last) === priceKey(entry))) priceHistory.push(entry);
-    const item = await saveListing(id, { ...clean, priceHistory: priceHistory.slice(-30), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1) });
+    const item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1) });
     const trip = await getTrip();
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
     const { quick = {}, lastSearch, 'min:sm-room': min } = await chrome.storage.local.get(['quick', 'lastSearch', 'min:sm-room']);
     // R7: Personen wie auf der Suchseite: Gästezahl der Airbnb-Adresse hat Vorrang
-    const pe = R.resolvePeople({ people: trip?.people?.length || null, adults: sp.adults || null });
+    const pe = R.resolvePeople({ people: trip?.people?.length || null, adults: sp.guests || null });
     // R5-172: Passt-Wert auch für Plätze hinter den ersten zehn
     const at = (lastSearch?.order || []).indexOf(id);
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
@@ -119,19 +151,28 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
-    roomPanel(item, area, ctx);
+    if (currentRoom?.item.id === id && currentRoom.copiedContact) ctx.copiedContact = true;
+    // beim erneuten Lesen ein mit ✕ geschlossenes Panel nicht wieder öffnen (gespeichert wurde oben trotzdem)
+    if (!again || document.getElementById('sm-room')) roomPanel(item, area, ctx);
     // Langsame Leitung: Preis und Hinweise fehlen noch → einmal später nochmal lesen
     // (nicht, solange du gerade eine Notiz tippst: der Neuaufbau würde sie zurücksetzen)
     if (attempt < 1 && (!data.pricePerNight || !data.hints?.length) && P.ROOM_RE.test(location.pathname) && location.pathname.includes(id)) {
-      const again = () => {
-        if (!location.pathname.includes(id)) return;
-        if (roomTimers.has(id) || SMC.rootOf('sm-room')?.activeElement?.tagName === 'TEXTAREA') return setTimeout(again, 1500); // Notiz in Arbeit: später
-        handleRoom(id, attempt + 1).catch(e => console.debug('StayMatch:', e));
-      };
-      setTimeout(again, T.roomRetry ?? 4000);
+      setTimeout(() => reread(id), T.roomRetry ?? 4000);
     }
   }
   const priceKey = e => [e.c || '', e.ci || '', e.n || ''].join('|');
+  // R5-121: auf 30 kürzen, ohne den ersten Preis je Reise zu verlieren („seit dem ersten Besuch“ bliebe sonst nicht wahr)
+  function trimHistory(history, max = 30) {
+    const out = [...history];
+    while (out.length > max) {
+      const first = new Set();
+      // ältesten Folgepreis verwerfen; gibt es nur erste Preise, die älteste Reise
+      const i = out.findIndex(e => { const k = priceKey(e); if (first.has(k)) return true; first.add(k); return false; });
+      out.splice(i >= 0 && i < out.length - 1 ? i : 0, 1);
+    }
+    return out;
+  }
+  T.trimHistory = trimHistory;
 
   // R7 E: was StayMatch aus deinem eigenen Verlauf weiß (Gastgeber-Gedächtnis, Plakette weg, neu eingestellt?, Grübel-Bremse)
   async function memoryFor(item, old) {
@@ -182,11 +223,21 @@
   }
   T.reviewNotes = reviewNotes;
 
+  // R6-111: Stornofrist („12. Mai“) als Datum: Tage vor der Anreise und Tage, die ab heute noch bleiben. null, wenn nicht lesbar.
+  function cancelDays(c, checkin, now = Date.now()) {
+    if (c?.kind !== 'free' || !c.until) return null;
+    const day = window.StayMatchReminders?.parseCancelDate(c.until, { checkin, at: now });
+    if (!day) return null;
+    const utc = s => Date.UTC(...s.split('-').map((v, i) => +v - (i === 1 ? 1 : 0)));
+    const d = new Date(now), today = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    return { before: /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? Math.round((utc(checkin) - utc(day)) / 864e5) : null, left: Math.round((utc(day) - today) / 864e5) };
+  }
+
   // R7: Hausregeln, Storno, Gastgeber und Kurtaxe als eine kompakte Zeile
-  function factsLine(item) {
+  function factsLine(item, days) {
     const r = item.houseRules || {}, c = item.cancellation || {}, hi = item.hostInfo || {}, tx = item.touristTax || {};
     return [
-      c.kind === 'free' ? (c.until ? t('room.fact.freeUntil', { until: c.until }) : t('room.fact.free')) : c.kind === 'nonrefundable' ? t('room.fact.nonrefundable') : c.kind === 'strict' ? t('room.fact.strict') : null,
+      c.kind === 'free' ? (c.until ? t('room.fact.freeUntil', { until: c.until }) + (days?.before >= 0 ? t('room.fact.beforeArrival', { n: days.before }) : '') : t('room.fact.free')) : c.kind === 'nonrefundable' ? t('room.fact.nonrefundable') : c.kind === 'strict' ? t('room.fact.strict') : null,
       r.noParties && t('room.fact.noParties'),
       r.quietHours && typeof r.quietHours === 'object' ? t('room.fact.quiet', { from: r.quietHours.from, to: r.quietHours.to }) : r.quietHours === true ? t('room.fact.quietHours') : null,
       r.noSmoking && t('room.fact.noSmoking'),
@@ -198,9 +249,9 @@
   }
 
   function roomPanel(item, area, ctx = {}) {
-    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomPanel(await saveListing(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
+    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); roomPanel(await saveListing(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
     if (currentRoom && currentRoom.item.id !== item.id) SMC.rootOf('sm-room')?.querySelector('.box')?.setAttribute('data-stale', '');
-    currentRoom = { item, ctx, setVote, redraw: () => roomPanel(item, area, ctx), warnContact: () => { if (!ctx.copiedContact) roomPanel(item, area, { ...ctx, copiedContact: true }); } };
+    currentRoom = { item, ctx, setVote, copiedContact: ctx.copiedContact, redraw: () => roomPanel(item, area, ctx), warnContact: () => { if (!ctx.copiedContact) roomPanel({ ...item, note: note.value }, area, { ...ctx, copiedContact: true }); } };
     const conflicts = R.reviewConflicts(item.hints, ctx.wishes);
     // Warnungen, die schon als Konflikt mit deinen Wünschen genannt sind, nicht doppelt zeigen
     const warns = H.warnings(item.hints).filter(w => !conflicts.some(c => c.endsWith(w.replace(/^⚠️\s*/, ''))));
@@ -216,7 +267,8 @@
     const ph = item.priceHistory || [];
     const lastP = ph.at(-1), firstSame = lastP && ph.find(e => priceKey(e) === priceKey(lastP));
     const change = firstSame && firstSame !== lastP ? Math.round((lastP.p / firstSame.p - 1) * 100) : 0;
-    const facts = factsLine(item), fs = ctx.fromSearch;
+    const days = cancelDays(item.cancellation, ctx.sp?.checkin);
+    const facts = factsLine(item, days), fs = ctx.fromSearch;
     const short = String(item.title || t('search.place')).slice(0, 60);
     const visitsText = item.visits > 1 ? t('room.visits.many', { n: item.visits }) : t('room.visits.first');
     // R7 E: Zusatz-Hinweise. Wichtiges sichtbar (warn), der Rest gesammelt in „Mehr Hinweise“
@@ -250,9 +302,14 @@
     const setBooked = async () => {
       const b = booked ? null : { at: Date.now(), checkin: sp.checkin || null, checkout: sp.checkout || null, nights, people: ctx.people || null, total, currency: item.currency || null,
         why: (fs?.why || []).slice(0, 3), cancel: item.cancellation?.kind === 'free' ? item.cancellation.until || 'ja' : null }; // Entscheidungsnotiz: die drei Hauptgründe aus der Suche
-      roomPanel(await saveListing(item.id, { booked: b }), area, ctx);
+      clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
+      roomPanel(await saveListing(item.id, { booked: b, note: note.value }), area, ctx);
     };
     const advanceText = () => X?.advanceText?.(total, ctx.people, item.currency, item.cancellation);
+    // eingeklappt und „Mehr Hinweise“ offen bleiben beim Neuaufbau erhalten
+    const old = SMC.rootOf('sm-room');
+    const minimized = old?.querySelector('.box')?.classList.contains('min') ?? !!ctx.min;
+    const moreOpen = !!old?.querySelector('details')?.open;
     panel('sm-room', visitsText, [
       // R7: Betrugshinweise dort, wo gebucht wird, ganz oben
       item.scamSignals?.length ? h('div', { class: 'err', role: 'alert' }, h('b', {}, t('room.scam.head')), item.scamSignals.join(' · '), t('room.scam.tail'), scamHelp()) : null,
@@ -265,6 +322,7 @@
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
+      days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, '⚠️ ' + c)),
       ...topWarn.map(c => h('div', { class: 'warn' }, '⚠️ ' + c)),
@@ -272,7 +330,7 @@
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')) + item.hints.join(' · ')) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
-      more.length ? h('details', { 'data-key': 'more' }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, x)))) : null,
+      more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, x)))) : null,
       h('div', { class: 'row' },
         h('button', { 'data-key': 'like', class: item.vote === 1 ? 'on' : '', 'aria-pressed': String(item.vote === 1), 'aria-keyshortcuts': 'Alt+Shift+L', title: 'Alt+Shift+L', onclick: () => setVote(1) }, t('room.like')),
         h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike'))),
@@ -282,7 +340,7 @@
       h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...['Plan A', 'Plan B', 'Plan C', ...tags.filter(t => !['Plan A', 'Plan B', 'Plan C'].includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
       note,
       h('div', { class: 'muted' }, t('room.keys')),
-    ], { minimized: SMC.rootOf('sm-room')?.querySelector('.box')?.classList.contains('min') ?? !!ctx.min, label: `StayMatch: ${short}, ${visitsText}` }); // R7: Screenreader erfahren, worum es geht
+    ], { minimized, label: `StayMatch: ${short}, ${visitsText}` }); // R7: Screenreader erfahren, worum es geht
   }
 
   // R7 E: Kopier-Warnung, wenn auf der Unterkunftsseite Telefonnummer oder Mailadresse markiert und kopiert wird
@@ -302,6 +360,6 @@
     return true;
   }
   const setMin = min => { if (currentRoom) currentRoom.ctx.min = min; };
-  window.StayMatchContent.room = { handle: handleRoom, show, setMin };
+  window.StayMatchContent.room = { handle: handleRoom, refresh: refreshRoom, reread, show, setMin };
   window.StayMatchContent.start(); // letzte content-*.js-Datei: jetzt sind alle Module da
 })();
