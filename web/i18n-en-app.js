@@ -242,6 +242,14 @@
     'Vergleich geöffnet: {list}.': 'Comparison opened: {list}.',
     'Vergleich: {list}': 'Comparison: {list}',
     'Vergleichstabelle, seitlich scrollbar': 'Comparison table, scrolls sideways',
+    '{name} ausgeblendet. Mit „Ausgeblendete zeigen“ holst du es zurück.': '{name} hidden. Bring it back with “Show hidden”.',
+    '{name} wird wieder gezeigt.': '{name} is shown again.',
+    'Alle passenden Viertel sind ausgeblendet.': 'All matching neighbourhoods are hidden.',
+    'Ausgeblendete zeigen': 'Show hidden',
+    'Wieder anzeigen': 'Show again',
+    'Nicht interessiert': 'Not interested',
+    '{name} wieder anzeigen': 'Show {name} again',
+    '{name}: nicht interessiert, ausblenden': '{name}: not interested, hide',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

@@ -130,7 +130,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .dim { opacity:.55; transition:opacity .2s; }
 .reshead { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin:0 0 12px; font-size:0.8125rem; color:var(--muted); }
 .reshead select { width:auto; padding:6px 10px; } .reshead label { margin:0; display:flex; gap:6px; align-items:center; } .reshead input[type=checkbox] { width:auto; }
-.reshead[hidden], #more[hidden], #intro[hidden], #extHint[hidden] { display:none; }
+.reshead[hidden], #showHiddenWrap[hidden], #more[hidden], #intro[hidden], #extHint[hidden] { display:none; }
 .whatif { margin:0 0 14px; font-size:0.875rem; } .whatif b { font-weight:600; }
 .badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:-4px; }
 .badge { font-size:0.75rem; padding:2px 9px; border-radius:8px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:color-mix(in srgb, var(--accent) 65%, var(--text)); font-weight:600; }
@@ -144,6 +144,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .mini div { display:grid; grid-template-columns:76px 1fr; gap:6px; align-items:center; font-size:0.75rem; color:var(--muted); }
 .mini .bar { height:5px; }
 .fav { background:none; border:0; font-size:1.125rem; padding:0 4px; line-height:1; } .fav[aria-pressed=true] { color:var(--accent); }
+.result.off { border-style:dashed; } .nope { font-size:0.75rem; }
 .rank-num { min-width:0; overflow-wrap:anywhere; } /* lange Viertelnamen umbrechen statt die Seite zu verbreitern */
 .result.hl { outline:2px solid var(--accent); }
 .result a.sub2 { color:var(--muted); font-size:0.8125rem; }
@@ -428,6 +429,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
       <span id="resSummary"></span>
       <label for="sort">Sort <select id="sort"></select></label>
       <label><input type="checkbox" id="onlyFav"> Favourites only (<span id="favCount">0</span>)</label>
+      <label id="showHiddenWrap" hidden><input type="checkbox" id="showHidden"> Show hidden (<span id="hidCount">0</span>)</label>
     </div>
     <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
     <div id="compare"></div><p class="sr" id="cmpMsg" role="status"></p>

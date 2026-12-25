@@ -131,6 +131,7 @@
   "Nummern = beste Viertel, kleine Punkte = weitere bewertete Viertel (grün gut, rot schwach). Gestrichelt: ausgewertete Fläche.": "Numbers = best neighbourhoods, small dots = other rated neighbourhoods (green good, red weak). Dashed: area analysed.",
   "Sortieren": "Sort",
   "Nur Favoriten (<span id=\"favCount\">0</span>)": "Favourites only (<span id=\"favCount\">0</span>)",
+  "Ausgeblendete zeigen (<span id=\"hidCount\">0</span>)": "Show hidden (<span id=\"hidCount\">0</span>)",
   "Ergebnisse": "Results",
   "Mehr Viertel anzeigen": "Show more neighbourhoods",
   "© 2026 StayMatch · Open Source (MIT) · <a href=\"https://github.com/Pschmetzer/staymatch\" target=\"_blank\" rel=\"noopener\">GitHub</a> · Kartendaten © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a>-Mitwirkende · Nicht mit Airbnb verbunden. · <a href=\"/impressum\">Impressum</a> · <a href=\"/datenschutz\">Datenschutz</a>": "© 2026 StayMatch · Open Source (MIT) · <a href=\"https://github.com/Pschmetzer/staymatch\" target=\"_blank\" rel=\"noopener\">GitHub</a> · Map data © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> contributors · Not affiliated with Airbnb. · <a href=\"/impressum\">Legal notice (German)</a> · <a href=\"/datenschutz\">Privacy policy (German)</a>",

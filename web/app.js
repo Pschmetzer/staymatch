@@ -688,11 +688,11 @@ function migrateKeys(d) {
   try {
     const own = new Set(d.areas.map(areaKey));
     const fix = ks => SM.remapKeys(ks, d.areas, areaKey).filter(k => own.has(k)); // Schlüssel, die es nicht mehr gibt, fallen weg
-    for (const name of ['sm_fav', 'sm_votes']) {
+    for (const name of ['sm_fav', 'sm_hidden', 'sm_votes']) {
       const all = dict(store.get(name, null));
       const srcs = [...new Set([d.q, d.input, d.qOld, ...Object.keys(all).filter(k => cityId(k) === d.input)])].filter(q => all[q]);
       if (!srcs.length) continue;
-      if (name === 'sm_fav') all[d.q] = [...new Set(srcs.flatMap(q => fix(all[q])))].slice(0, 200);
+      if (name !== 'sm_votes') all[d.q] = [...new Set(srcs.flatMap(q => fix(all[q])))].slice(0, 200);
       else {
         const out = Object.create(null);
         for (const q of srcs) for (const [n, ks] of Object.entries(SM.cleanVotes(all[q]))) out[n] = [...new Set([...(out[n] || []), ...fix(ks)])].slice(0, 20);
@@ -704,6 +704,18 @@ function migrateKeys(d) {
   } catch (e) { console.debug(e); }
 }
 const favSet = () => new Set(arr(favStore()[lastData && lastData.q], 200));
+// R6-272: „Nicht interessiert“, je Stadt, nur in diesem Browser (nicht im Teilen-Link)
+const hidStore = () => dict(store.get('sm_hidden', null));
+const hidSet = () => new Set(arr(hidStore()[lastData && lastData.q], 200));
+function toggleHidden(i) {
+  const a = lastView && lastView.ranked[i];
+  if (!a) return;
+  const all = hidStore(), q = lastData.q, set = new Set(arr(all[q], 200)), k = areaKey(a), hide = !set.has(k);
+  if (hide) set.add(k); else set.delete(k);
+  all[q] = [...set].slice(-200); store.set('sm_hidden', all);
+  $('cmpMsg').textContent = hide ? t('{name} ausgeblendet. Mit „Ausgeblendete zeigen“ holst du es zurück.', { name: a.name }) : t('{name} wird wieder gezeigt.', { name: a.name });
+  Promise.resolve(compute()).then(() => ($('area-' + Math.min(i, lastView.ranked.length - 1)) || $('status')).focus({ preventScroll: true }));
+}
 // R6-265: Knöpfe unter der Meldung zur leeren Liste; ohne Einträge verschwindet der Block
 function emptyActions(list) {
   let box = $('emptyActions');
@@ -804,8 +816,10 @@ function computeRest(r) {
   const maxT = +$('maxtransit').value, minF = +$('minfood').value;
   const withData = eligible.withData.filter(a => (!maxT || (a.nearest.transit != null && a.nearest.transit <= maxT)) && a.counts.food >= minF);
   const emptyNote = empty.length ? ' ' + t('Für {cats} hat OpenStreetMap hier kaum Daten; das zählt beim Ausblenden nicht mit.', { cats: empty.map(k => lab(SM.CATEGORIES[k].label)).join(', ') }) : '';
-  const okAreas = withData.filter(a => !a.vetoes.length);
-  const vetoed = withData.length - okAreas.length;
+  const okAll = withData.filter(a => !a.vetoes.length);
+  const vetoed = withData.length - okAll.length;
+  const hid = hidSet(), seen = a => $('showHidden').checked || !hid.has(areaKey(a));
+  const okAreas = okAll.filter(seen);
   const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => t('{name}: nie {label}', { name: v.name, label: lab(v.label) }))))].slice(0, 3).join(', ') }) : '';
   const thinNote = SM.thinShare(withData) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
   const byTotal = SM.sortAreas(okAreas, 'fair');
@@ -822,6 +836,11 @@ function computeRest(r) {
     awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null };
   if (!ranked.length) {
     clearResults('', true); renderHead();
+    if (okAll.length && !okAreas.length) { // nur noch Ausgeblendete übrig
+      say($('status'), t('Alle passenden Viertel sind ausgeblendet.'));
+      emptyActions([[t('Ausgeblendete zeigen'), () => { $('showHidden').checked = true; shown = 8; $('status').focus({ preventScroll: true }); compute(); }]]);
+      return;
+    }
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
       : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
@@ -838,7 +857,7 @@ function computeRest(r) {
   if (document.documentElement.dataset.staymatchExtension) extText();
   saveTrip(geo, byTotal, ppl);
   renderHead();
-  renderWhatIf(byTotal, SM.sortAreas(withData, 'fair'), ppl);
+  renderWhatIf(byTotal, SM.sortAreas(withData.filter(seen), 'fair'), ppl);
   renderLinkFavs();
   renderResults();
   const left = (onlyFav ? pool.length : SM.pickDiverse(pool, Infinity, minDist).length) - ranked.length; // nur, was „Mehr“ wirklich zeigen kann
@@ -859,7 +878,7 @@ $('more').onclick = () => {
     el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
   });
 };
-$('onlyFav').addEventListener('change', () => { shown = 8; compute(); });
+['onlyFav', 'showHidden'].forEach(id => $(id).addEventListener('change', () => { shown = 8; compute(); }));
 
 // Kopfzeile: was wurde berechnet, Sortierung, Datenstand
 function renderHead() {
@@ -877,6 +896,9 @@ function renderHead() {
   if (sel.dataset.sig !== JSON.stringify(opts)) { sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join(''); sel.dataset.sig = JSON.stringify(opts); }
   sel.value = sortMode;
   $('favCount').textContent = String(favSet().size);
+  const n = hidSet().size;
+  $('hidCount').textContent = String(n); $('showHiddenWrap').hidden = !n;
+  if (!n) $('showHidden').checked = false;
   $('reshead').hidden = false;
 }
 $('sort').addEventListener('change', () => { sortMode = $('sort').value; formEdit(); saveForm(); shown = 8; compute(); });
@@ -904,6 +926,14 @@ function renderResults() {
   const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
   $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }); }).join('');
+  const hid = hidSet(); // Knopf neben dem Herz (R6-272)
+  lastView.ranked.forEach((a, i) => {
+    const art = $('area-' + i), off = hid.has(areaKey(a)), b = document.createElement('button');
+    b.type = 'button'; b.className = 'link nope'; b.dataset.hide = i;
+    b.textContent = off ? t('Wieder anzeigen') : t('Nicht interessiert');
+    b.setAttribute('aria-label', off ? t('{name} wieder anzeigen', { name: a.name }) : t('{name}: nicht interessiert, ausblenden', { name: a.name }));
+    art.classList.toggle('off', off); art.querySelector('.fav').after(' ', b);
+  });
   if (before.size && !reduceMotion()) $('results').querySelectorAll('article').forEach(el => {
     const k = keyOf(el), was = before.get(k); if (was == null || typeof el.animate !== 'function') return;
     const dy = was - el.getBoundingClientRect().top; if (Math.abs(dy) < 4) return;
@@ -941,6 +971,8 @@ resultsEl.addEventListener('click', e => {
     if ($('onlyFav').checked) compute(); else { fav.setAttribute('aria-pressed', String(set.has(fav.dataset.fav))); fav.textContent = set.has(fav.dataset.fav) ? '♥' : '♡'; $('favCount').textContent = String(set.size); }
     return;
   }
+  const nope = e.target.closest('button[data-hide]');
+  if (nope) { toggleHidden(+nope.dataset.hide); return; }
   const on = e.target.closest('button[data-map]'); // R6-269: Viertel auf der eigenen Karte zeigen
   if (on) { showOnMap(+on.dataset.map); return; }
   const ll = e.target.closest('button[data-ll]'); // Nachbarviertel auf der Karte zeigen
