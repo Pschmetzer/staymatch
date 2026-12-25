@@ -29,7 +29,7 @@ Legende:
 17. **A17** „Warum nicht Platz 1?“ beim Anklicken. Datei:Zeile —. [x] schon auf main (`whyNotFirst` in `extras.js`, Klick auf die Plakette in `content-search.js`, Test `ext-g5-platz`). [dc-task:2953255931]
 18. **A18** Panel-Statusfeld im Popup. Datei:Zeile —. [x] schon auf main (Statuszeile `#pageStatus` in `popup.js`, `pageStatus` in `parse.js`, Test `ext-h1-dom-tolerant`). [dc-task:3002635913]
 19. **A19** Export der Top 3 als Bild oder druckbare Seite. Datei:Zeile —. [x] schon auf main (`printTop`, `print.html`/`print.js`, Test `ext-g8-export-wunschliste`). [dc-task:3698436977]
-20. **A20** Notizvorlagen. Datei:Zeile —. offen.
+20. **A20** Notizvorlagen. Datei:Zeile —. [x] Vorlagen-Knöpfe unter der Notiz auf der Unterkunftsseite (`content-listing.js`, Test `ext-i1-notizvorlagen`). [dc-task:2797513354]
 21. **A21** Wunschliste-Herz lesen und `/wishlists/<id>` unterstützen. Datei:Zeile —. offen.
 22. **A22** Top-3-Karten auf der Airbnb-Seite hervorheben und per Klick dorthin scrollen. Datei:Zeile —. offen.
 23. **A23** „Schon angesehen“-Marker und Filter. Datei:Zeile —. offen.
