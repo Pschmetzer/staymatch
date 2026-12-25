@@ -39,3 +39,9 @@ test('R7-528 Bett-Qualität: Matratze und Schlafsofa, Verneinung hebt auf', () =
   for (const s of ['Die Matratze war nicht durchgelegen.', 'Die Matratze war überhaupt nicht hart.', 'The mattress was not hard.', 'The mattress was soft and comfy.'])
     assert.ok(!H.reviewHintData(s).some(e => e.key === 'Matratze schlecht'), s);
 });
+
+test('R7-529 Warmwasser und Dusche', () => {
+  for (const s of ['Es gab kein warmes Wasser.', 'Der Boiler ist zu klein.', 'Der Boiler war viel zu klein für sechs.', 'Kaum Wasserdruck.', 'Der Wasserdruck war schwach.'])
+    assert.deepEqual(H.reviewHints(s), ['⚠️ Warmwasser'], s);
+  assert.deepEqual(H.reviewHints('Der Wasserdruck war super.'), []);
+});
