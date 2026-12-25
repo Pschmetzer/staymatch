@@ -313,6 +313,13 @@
   }
   const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null }, x.text)));
 
+  // R6-37: Lagezeile wie bei Hotels. Nur mit Koordinaten (sonst dist null); Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
+  function distanceLine(area) {
+    if (area?.dist == null) return null;
+    const m = Math.round(area.dist / 50) * 50;
+    return h('div', { class: 'muted dist' }, t('search.distance', { d: m >= 1000 ? `${I18n.dec((area.dist / 1000).toFixed(1))} km` : `${m} m`, name: area.name }));
+  }
+
   function renderSearch() {
     const { ctx, trip, count, pages, quality: q } = lastView;
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
@@ -486,6 +493,7 @@
           l.rating != null ? h('span', { class: 'stars' }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`,
             ratingWord(l.rating) ? h('span', { class: 'word' }, ratingWord(l.rating)) : null) : null),
         h('div', { class: 'muted' }, [l.kind, l.locality].filter(Boolean).join(' · '), l.wishlisted === true ? t('search.wishlisted') : ''),
+        distanceLine(l.rank.area),
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         priceBlock(l, ctx.nights),
         priceFixUi(l),

@@ -68,3 +68,11 @@ test('R6-36: Zusammensetzung als Balken mit role="meter", Namen und Werten', { s
     assert.match(m.querySelector('.num').textContent, /^\d+\/\d+$/);
   }
 });
+
+test('R6-37: Entfernung zum Viertelzentrum, gerundet; ohne Viertel keine Zeile', { skip }, async () => {
+  const near = { ...TRIP, areas: [{ ...TRIP.areas[0], lat: 41.4 + 0.0076 }] }; // ≈ 845 m nördlich
+  const { root } = await panel({ trip: near });
+  assert.equal(root().querySelector('.item.hotel .dist').textContent, '≈ 850 m vom Zentrum von Gràcia');
+  const none = await panel({ trip: null });
+  assert.equal(none.root().querySelector('.item.hotel .dist'), null);
+});
