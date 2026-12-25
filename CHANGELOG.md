@@ -4,7 +4,14 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Hinzugefügt (R5-166 bis R5-175)
+- Stadtseiten: Häufige Fragen (mit `FAQPage`- und `WebApplication`-JSON-LD) und `llms.txt`.
+- Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.
+- Plugin: Airbnb-Karten nach Passt-Wert sortieren oder Unpassende ausblenden; Budget bei Währungswechsel mit festen Kursen umrechnen; „Neu seit letzter Suche“ und „Preis gesunken“ an der Karte; Entfernung zur Kartenmitte; Mini-Leiste, Ausschlussgründe, „Zweite Chance“ und Dealbreaker im Panel.
+- Popup: Vergleich zweier Merkzettel-Einträge mit Lageskizze; „Seite prüfen“ mit Zählern über Tage.
+
 ### Geändert
+- Plugin, Wunsch „Luxus“: Stufe statt Ja/Nein, Preise nahe am Budget werten am besten, „Luxe“/„Plus“-Plaketten und Ausstattung geöffneter Unterkünfte zählen, mehr Stichwörter, weniger Fehltreffer (R6-1 bis R6-10).
 - Viertel-Finder, Bedienung: Endbeschriftungen an Fairness- und Wunsch-Reglern, der Teilen-Hinweis steht sichtbar statt im `title`, nach der Suche liegt der Fokus auf der Zusammenfassung, die Kartenfilter starten mit den Kategorien der Gruppe und die Karte klebt auf hohen, breiten Fenstern oben (R5-65 bis R5-74).
 - Viertel-Finder und Stadtseiten: „stört mich“ (negative Gewichte) zählt nur im Umkreis von 200 m statt im ganzen Viertelumkreis (R5-55, 150 m ließ in Madrid das lauteste Viertel für Chill gewinnen); die Preislage (€ bis €€€) berücksichtigt einen groben Städteindex (`PRICE_INDEX` in `shared/core.js`, R5-57). `fast_food` zählt schon nur zu einem Drittel (R5-56).
 - Viertel-Finder und Stadtseiten: Viertel unter zwei Namen („Eixample“ und „Dreta de l'Eixample“) zählen nur einmal; ein Viertel mit Ort-Tag (z. B. Sehenswürdigkeit) zählt auch als Ort (R5-49).
