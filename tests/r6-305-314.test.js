@@ -81,7 +81,7 @@ test('R6-307: Karte baut Schichten nur bei geänderter Rangliste oder Karten-Opt
 });
 
 test('R6-308: Gesamtwert hat eine Rückfallfarbe und bleibt beim Drucken und im Kontrastmodus sichtbar', () => {
-  const css = read('app.html');
+  const css = read('app.css'); // CSS liegt seit R6-234 in app.css
   assert.match(css, /\.score \{[^}]*color:var\(--accent\)/);
   assert.match(css, /@supports[^\n]*\.score \{[^}]*color:transparent/);
   assert.match(css, /@media print \{ \.result \.score \{[^}]*color:#000/);
@@ -89,7 +89,7 @@ test('R6-308: Gesamtwert hat eine Rückfallfarbe und bleibt beim Drucken und im 
 });
 
 test('R6-309: Städte-Chips scrollen am Handy waagrecht und bleiben 44 px hoch', () => {
-  const rule = /@media \(max-width:900px\) \{ \.cities \{[^}]*\} \.cities button \{[^}]*\}/.exec(read('app.html'))[0];
+  const rule = /@media \(max-width:900px\) \{ \.cities \{[^}]*\} \.cities button \{[^}]*\}/.exec(read('app.css'))[0];
   for (const want of ['flex-wrap:nowrap', 'overflow-x:auto', 'white-space:nowrap', 'min-height:44px']) assert.ok(rule.includes(want), want);
 });
 
@@ -114,7 +114,9 @@ test('R6-311: LABELS, POI_COLORS und Übersetzungen decken alle CATEGORIES ab', 
   const { CATEGORIES } = require('../web/core.js');
   const keys = src => [...src.matchAll(/(?:^|[{,]\s*)(\w+):/g)].map(m => m[1]);
   const table = (file, name) => keys(new RegExp(`const ${name} = (\\{.*\\});`).exec(read(file))[1].replace(/'[^']*'/g, "''"));
-  for (const [file, name] of [['scoring.js', 'LABEL_TXT'], ['app.js', 'POI_COLORS'], ['app.js', 'CAT_T']]) {
+  // R6-242: Namen und Symbole stehen nur in core.js (keine Listen LABEL_TXT und CAT_T mehr)
+  for (const [k, c] of Object.entries(CATEGORIES)) assert.ok(c.label && c.short && c.icon, k);
+  for (const [file, name] of [['app.js', 'POI_COLORS']]) {
     const have = table(file, name);
     assert.deepEqual(Object.keys(CATEGORIES).filter(k => !have.includes(k)), [], `${name} in ${file}`);
   }

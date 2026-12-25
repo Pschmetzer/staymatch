@@ -46,7 +46,7 @@ Lizenz: Code MIT, Kartendaten ODbL (siehe [THIRD_PARTY.md](THIRD_PARTY.md))
 
 ## Entwickeln
 ```bash
-npm ci --prefix tests              # einmalig: jsdom für die DOM-Tests (sonst werden sie übersprungen)
+npm ci --prefix tests              # einmalig: Test-Werkzeuge (ohne jsdom bricht npm test ab)
 npm test                             # Tests
 npm run check                        # alle Prüfungen (Syntax, HTML, Größen, Städtedaten, Links, ZIP)
 node scripts/sync-core.mjs           # shared/ nach web/ und extension/ kopieren (nach Änderungen am Kern)

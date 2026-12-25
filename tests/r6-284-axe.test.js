@@ -65,8 +65,8 @@ test('axe: Gruppe mit offenem Regler-Feld und Ergebnisliste ohne Befunde', dom, 
   assert.deepEqual(await violations(w), []);
 });
 
-// ---- Kontrast der Theme-Farben in app.html: Text auf Hintergrund mindestens 4,5:1 ----
-const html = fs.readFileSync(path.join(web, 'app.html'), 'utf8');
+// ---- Kontrast der Theme-Farben in app.css: Text auf Hintergrund mindestens 4,5:1 ----
+const html = fs.readFileSync(path.join(web, 'app.css'), 'utf8'); // CSS liegt seit R6-234 in app.css
 const vars = re => { const m = re.exec(html); assert.ok(m, `CSS-Block fehlt: ${re}`); return Object.fromEntries([...m[1].matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b/g)].map(x => [x[1], x[2]])); };
 const lum = hex => {
   let h = hex.slice(1);
