@@ -48,3 +48,18 @@ test('R5-171: Karte zeigt „Neu seit letzter Suche“ und „Preis gesunken“'
   assert.match(badge('111'), /↓ Preis gesunken \(vorher 600 €\)/);
   assert.doesNotMatch(badge('222'), /Neu seit|gesunken/);
 });
+
+test('R5-172: Entfernung zur Kartenmitte und Passt-Wert auf der Unterkunftsseite auch ab Platz 11', { skip }, async () => {
+  const url = 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=4&ne_lat=41.42&sw_lat=41.40&ne_lng=2.16&sw_lng=2.16';
+  const chrome = chromeMock();
+  const { doc } = makePage({ body: searchBody(), url, chrome });
+  await until(() => chrome.data.lastSearch && shadow(doc, 'sm-search')?.querySelector('.item.hotel'));
+  assert.match(shadow(doc, 'sm-search').textContent, /1,1 km von der Mitte deiner Karte/);
+  const last = chrome.data.lastSearch;
+  assert.equal(last.scores.length, last.order.length);
+  assert.deepEqual(last.centre, { lat: 41.41, lon: 2.16 });
+
+  const room = makePage({ body: '<h1>Loft</h1>', url: 'https://www.airbnb.de/rooms/999', chrome: chromeMock({ lastSearch: { order: ['1', '999'], scores: [90, 63], top: [], centre: null } }) });
+  await until(() => /Passt-Wert 63\/100/.test(shadow(room.doc, 'sm-room')?.textContent || ''));
+  assert.match(shadow(room.doc, 'sm-room').textContent, /Passt-Wert 63\/100/);
+});
