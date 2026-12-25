@@ -71,7 +71,7 @@
   // Vergleich: eigene Auswahl (2 bis 4, auch aus dem Verlauf) oder die Top 3
   const MAX_CMP = 4;
   const fromItem = i => ({ id: i.id, title: i.title, kind: i.kind || null, locality: i.locality || null, rating: i.rating ?? null, reviewCount: i.reviewCount ?? null,
-    totalPrice: i.pricePerNight ?? null, isTotal: false, currency: i.currency || null, lat: i.lat ?? null, lon: i.lon ?? null, beds: i.beds ?? null, sleeps: i.sleeps ?? null, bedrooms: i.bedrooms ?? null, baths: i.baths ?? null, maxGuests: i.maxGuests ?? null, badges: i.badges || [], image: i.image || null });
+    totalPrice: i.pricePerNight ?? null, isTotal: false, currency: i.currency || null, lat: i.lat ?? null, lon: i.lon ?? null, beds: i.beds ?? null, sleeps: i.sleeps ?? null, bedKinds: i.bedKinds || null, bedrooms: i.bedrooms ?? null, baths: i.baths ?? null, maxGuests: i.maxGuests ?? null, badges: i.badges || [], image: i.image || null });
   function compareList() {
     const top = currentTop();
     const ids = (quick.compare || []).filter(Boolean);
@@ -510,8 +510,8 @@
   // Betrugs-Hinweise stehen unter den Warnungen vorn; die Zahl versteckter Warnungen steht am Aufklapper.
   function splitLines(l, extra) {
     const scam = t('rank.scam', { s: '' });
-    const warn = [...l.rank.warn].sort((a, b) => b.startsWith(scam) - a.startsWith(scam));
-    const why = l.rank.why.map(x => ({ text: x }));
+    const warn = noPrice(l, l.rank.warn).sort((a, b) => b.startsWith(scam) - a.startsWith(scam));
+    const why = noPrice(l, l.rank.why).map(x => ({ text: x }));
     const bad = warn.map(x => ({ text: '⚠️ ' + x, cls: 'warn' }));
     const info = [...(l.rank.info || []), ...extra].map(x => ({ text: x, cls: 'muted' }));
     const good = why.slice(0, 3 - Math.min(1, bad.length));
@@ -520,7 +520,7 @@
     const rest = [...why, ...bad, ...info].filter(x => !top.includes(x));
     return { top, rest };
   }
-  const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null }, x.text)));
+  const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null }, SMC.warnText(x.text))));
 
   // R6-37: Lagezeile wie bei Hotels. Nur mit Koordinaten (sonst dist null); Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
   function distanceLine(area) {
@@ -761,8 +761,6 @@
         (quick.wishes.includes('luxury') || filters.lux) && l.rank.luxury?.state === null ? h('div', { class: 'muted lux-unknown' }, t('search.lux.unknown')) : null,
         voteButtons(l),
         l.rank.priceLine?.warn ? h('div', { class: 'warn' }, SMC.warnText('⚠️ ' + l.rank.priceLine.text)) : null,
-        h('ul', {}, noPrice(l, l.rank.why).map(w => h('li', {}, w)), noPrice(l, l.rank.warn).map(w => h('li', { class: 'warn' }, SMC.warnText('⚠️ ' + w))), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
-          i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),
         priceFixUi(l),
         cardLines(l, i),
         h('button', { 'data-sm': 'hide', 'aria-label': t('search.hide.aria', { title: l.title || l.kind }), onclick: () => setHidden([...lastView.hidden, l.id]).catch(e => console.debug('StayMatch:', e)) }, t('search.hide'))))
