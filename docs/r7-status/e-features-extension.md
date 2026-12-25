@@ -186,7 +186,7 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-675 | Weiterblättern lohnt nicht mehr | umgesetzt | c19eee0 |
 | R7-676 | Kartenausschnitt-Tipp | umgesetzt | c19eee0 |
 | R7-677 | Filter-Vorschlag per Klick | umgesetzt | c19eee0 |
-| R7-678 | Karten-Pins färben | übersprungen | M; fremde Karten-Selektoren, hohes Bruchrisiko |
+| R7-678 | Karten-Pins färben | verworfen | Pins ohne Kennung der Unterkunft, kein echter Aufbau zum Prüfen; Zuordnung wäre geraten |
 | R7-679 | Robuste Empfehlung | umgesetzt | c19eee0 |
 | R7-680 | Entscheidungsnotiz automatisch | umgesetzt | e10fe7e |
 | R7-681 | Bewertungen lokal übersetzen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
