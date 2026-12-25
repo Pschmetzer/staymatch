@@ -96,6 +96,7 @@
     'Stimme': 'vote',
     'Stimmen': 'votes',
     '{n} deiner Orte im Umkreis': '{n} of your places nearby',
+    'Discounter {d} m ({name}), {k} von {n} Supermärkten im Umkreis': 'Discount store {d} m ({name}), {k} of {n} supermarkets nearby',
     'Nach 22 Uhr offen: {k} von {n} Restaurants mit bekannten Zeiten (Küche kann früher schließen)': 'Open after 10 pm: {k} of {n} restaurants with known hours (the kitchen may close earlier)',
     '{day}: Markt {d} m{name}': '{day}: market {d} m{name}',
     'Markt {d} m{name}, an euren Tagen geschlossen': 'Market {d} m{name}, closed on your days',

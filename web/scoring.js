@@ -1035,6 +1035,21 @@
     return { late, known };
   }
 
+  // R7-715: Discounter am Namen erkannt (die Marke selbst wird nicht geladen). Liste bekannter Ketten in den Vorab-Städten.
+  const DISCOUNTER = /(?<!\p{L})(aldi|lidl|penny|netto|norma|hofer|denner|biedronka|eurospin|todis|dia|día|minipre[cç]o|leader price)(?!\p{L})/iu;
+  // { d, name } des nächsten Discounters, count von total Supermärkten; null = kein Discounter im Umkreis
+  function discounters(a, pois, radius = RADIUS.area) {
+    let best = null, count = 0, total = 0;
+    for (const p of placesAround(a, pois, radius)) {
+      if (p.tags.shop !== 'supermarket') continue;
+      total++;
+      if (!DISCOUNTER.test(p.name || '')) continue;
+      count++;
+      const d = Math.round(distM(a, p)); if (!best || d < best.d) best = { d, name: p.name };
+    }
+    return best && { ...best, count, total };
+  }
+
   // „Chillen“ gemischt aus Parks und Cafés: hier getrennt gezählt (Anzeige, der Wert bleibt unverändert). Strand und Spa zählen nicht mit.
   function chillSplit(a, pois, radius = RADIUS.area) {
     let parks = 0, cafes = 0;
@@ -1239,7 +1254,7 @@
     return { mem: all, hint: p && ppl.some(x => x.name === p.name) && p.s < 70 ? { name: p.name, score: p.s, city: p.q, area: p.a } : null };
   }
 
-  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance, openingWeek, sundayShops, marketDay, lateFood,
+  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance, openingWeek, sundayShops, marketDay, lateFood, discounters,
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----

@@ -50,3 +50,10 @@ test('R7-714: Spät offen zählt Restaurants nach 22 Uhr, auch über Mitternacht
   const r = (h, i) => poi({ amenity: 'restaurant', opening_hours: h }, i * 1e-4);
   assert.deepEqual(SM.lateFood(AREA, [r('Mo-Su 12:00-22:00', 1), r('Mo-Sa 19:00-23:30', 2), r('18:00-01:00', 3), r('', 4), poi({ amenity: 'bar', opening_hours: '24/7' })]), { late: 2, known: 3 });
 });
+
+test('R7-715: Discounter am Namen, nur ganze Wörter und nur Supermärkte', () => {
+  const s = (name, dLat) => poi({ shop: 'supermarket', name }, dLat);
+  const r = SM.discounters(AREA, [s('Lidl', 0.002), s('Aldi Süd', 0.001), s('Diagonal Gourmet', 0.0005), s('Bonpreu', 0.003), poi({ shop: 'bakery', name: 'Penny' })]);
+  assert.equal(r.name, 'Aldi Süd'); assert.equal(r.count, 2); assert.equal(r.total, 4);
+  assert.equal(SM.discounters(AREA, [s('Bonpreu', 0.001)]), null);
+});
