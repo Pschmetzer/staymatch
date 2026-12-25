@@ -77,3 +77,11 @@ test('R6-129: Wünsche Haustiere und Aufzug aus der Unterkunftsseite', () => {
   assert.deepEqual(X.wishesFromSentence('mit Hund und Aufzug').wishes.sort(), ['elevator', 'pets']);
   assert.ok(!X.wishesFromSentence('haustierfrei').wishes.includes('pets'));
 });
+
+test('R6-130: kein zweiter Abzug für gewerbliche Gastgeber bei Wunsch „kein Gewerbe“', () => {
+  const l = { id: '1', pro: true, rating: 4.8, reviewCount: 50 };
+  assert.equal(R.scoreListing(l, {}).adjust, -2);
+  const r = R.scoreListing(l, { wishes: ['private'] });
+  assert.equal(r.adjust, 0);
+  assert.ok(r.warn.includes('Gewerblicher Gastgeber'));
+});
