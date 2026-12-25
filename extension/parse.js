@@ -83,7 +83,7 @@
   const MULTI_RE = /\d+\s+[\p{L} -]{0,30}?(?:verfügbar|available|disponibles?|beschikbaar|disponibili|disponíve(?:l|is)|dostępn\p{L}*)/giu;
   const isMultiUnit = t => [...String(t || '').replace(NOT_AVAIL, '').matchAll(MULTI_RE)].some(m => !TIME_UNIT.test(m[0]));
   // R5-95: Badge-Art vereinheitlichen, egal in welcher Sprache Airbnb den Text liefert
-  const FAV_RE = /Gäste-?Favorit|Guest favou?rite|Coup de c(?:œ|oe)ur|Préféré des voyageurs|Preferito dagli ospiti|Gasten-?favoriet|Favorito (?:dos hóspedes|entre huéspedes)|Ulubione/i;
+  const FAV_RE = /Gäste-?Favorit|Guest favou?rite|Coup de c(?:œ|oe)ur|Préféré des voyageurs|Preferito dagli ospiti|Gasten-?favoriet|Favorito (?:dos hóspedes|entre huéspedes)|Ulubione(?: (?:u|wśród) gości)?|Gästfavorit|Gæstefavorit|Gjestefavoritt|Vieraiden suosikki|Oblíbené u hostů|Misafirlerin favorisi|Αγαπημέν[οη] (?:των )?επισκεπτών/i; // R6-96: Wortlaut der weiteren Sprachen ungeprüft live
   const BADGE_FAV = 'Gäste-Favorit'; // interne Kennung (gespeicherte Daten, Vergleiche); angezeigt wird sie über rank.badgeLabel
   // R6-7: Qualitäts-Kennzeichen auf der Karte, nur als ganze Zeile (Titel wie „Luxe Loft“ zählen nicht). Ungeprüft live.
   const TIERS = [[/^(?:airbnb )?luxe$/i, 'Luxe'], [/^(?:airbnb )?plus$/i, 'Plus'], [/^(?:seltener fund|rare find)$/i, 'Seltener Fund']];

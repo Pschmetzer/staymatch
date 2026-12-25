@@ -46,3 +46,8 @@ test('R6-95: „Studio“ heißt 0 Schlafzimmer', () => {
   assert.match(warn(4), /Studio ohne eigenes Schlafzimmer für 4/);
   assert.doesNotMatch(warn(2), /Schlafzimmer/);
 });
+
+test('R6-96: Gäste-Favorit in weiteren Sprachen', () => {
+  for (const text of ['Gästfavorit', 'Gæstefavorit', 'Gjestefavoritt', 'Vieraiden suosikki', 'Oblíbené u hostů', 'Misafirlerin favorisi', 'Αγαπημένο των επισκεπτών', 'Ulubione wśród gości'])
+    assert.equal(P.normBadge({ text }), 'Gäste-Favorit', text);
+});
