@@ -144,7 +144,7 @@ test('R7: Unterkunftsseite: Regeln/Storno-Zeile, Passt-Wert aus der Suche, Ort g
   const l = chrome.data['l:4242'];
   assert.equal(l.locality, 'Gràcia');
   assert.equal(l.city, 'Barcelona');
-  assert.equal(JSON.stringify(l.hints), '["⚠️ laut"]');
+  assert.equal(JSON.stringify(l.hints), '[{"key":"laut","positive":false,"n":1}]');
   assert.equal(l.priceHistory.at(-1).ci, '2026-05-01');
   assert.ok(box.getAttribute('aria-label').includes('Loft'));
 });
