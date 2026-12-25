@@ -59,7 +59,7 @@
   // Preislage-Grenze (Schätzung aus Lage und Sehenswürdigkeiten, a.tier 1 = eher günstig … 3 = zentral/teuer)
   function cityResult(city, ppl, o) {
     const f = SM.cleanFairness(o.fairness), maxTier = [1, 2, 3].includes(+o.maxTier) ? +o.maxTier : 3;
-    for (const a of city.areas) { a.group = SM.groupScore(a.norm, ppl, f); a.vetoes = SM.vetoes(a.norm, ppl, a.counts); }
+    for (const a of city.areas) { a.group = SM.groupScore(a.norm, ppl, f); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest); }
     const ok = SM.eligibleAreas(city.areas, ppl, MAX_CENTRE).withData.filter(a => !a.vetoes.length);
     let pool = ok.filter(a => a.tier <= maxTier), relaxed = false;
     if (!pool.length && ok.length) { pool = ok; relaxed = true; } // nichts in der Preislage: lieber ehrlich ohne Filter zeigen
@@ -77,7 +77,7 @@
       others: picks.slice(1).map(a => ({ name: a.name, total: a.group.total })), want, strong: want.length ? bn[want[0]] >= 0.6 : false, calm,
       weakest: ppl.length > 1 ? { name: ppl[li].name, score: best.group.min } : null, thin: ok.length < 8 || city.nPois < 1500 };
   }
-  // cities: Ergebnis von loadCities; ppl: [{name, type, custom?, veto?}]; o: { fairness 0..1, maxTier 1..3 }
+  // cities: Ergebnis von loadCities; ppl: [{name, type, custom?, veto?, must?}]; o: { fairness 0..1, maxTier 1..3 }
   function rankCities(cities, people, o = {}) {
     const ppl = people.map(SM.cleanPerson).filter(Boolean).map(p => ({ ...p, w: SM.weightsOf(p) }));
     if (!ppl.length) return [];
@@ -172,7 +172,7 @@
   $('rows').addEventListener('input', e => {
     const i = +e.target.dataset.i; if (!people[i]) return;
     if (e.target.tagName === 'INPUT') { people[i] = { ...people[i], name: e.target.value.slice(0, 40) || `${T.person} ${i + 1}` }; } else {
-      const v = e.target.value, p = { name: people[i].name, veto: people[i].veto };
+      const v = e.target.value, p = { name: people[i].name, veto: people[i].veto, must: people[i].must, soft: people[i].soft };
       people[i] = SM.cleanPerson(v === 'quiet' ? { ...p, type: 'chill', custom: SM.QUIET_W } : v === 'custom' ? people[i] : { ...p, type: v }) || people[i];
     }
     refresh();
