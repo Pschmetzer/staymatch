@@ -490,6 +490,12 @@
     }
     return d;
   }
+  // R6-101: Welche Abschnitte der Unterkunftsseite sind lesbar? Ohne sie bleiben Hinweise stumm aus.
+  const ROOM_SECTIONS = { description: '[data-section-id*="DESCRIPTION"]', amenities: '[data-section-id*="AMENITIES"]', reviews: '[data-section-id*="REVIEWS"]' };
+  function roomDiagnose(doc) {
+    const found = Object.fromEntries(Object.entries(ROOM_SECTIONS).map(([k, sel]) => [k, [...doc.querySelectorAll(sel)].some(e => (e.innerText || '').trim())]));
+    return { found, missing: Object.keys(found).filter(k => !found[k]) };
+  }
   // Seitenstatus für das Popup („Seite erkannt / nicht erkannt“): nur Zahlen und Stichworte, keine Seiteninhalte, nichts Persönliches.
   // kind: 'search' | 'wishlist' | 'room'; ok = es wurde mindestens eine Unterkunft (bzw. die Unterkunftsseite) gelesen.
   function pageStatus(kind, found, d) {
@@ -708,7 +714,7 @@
 
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
-    diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
+    diagnose, roomDiagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
     bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

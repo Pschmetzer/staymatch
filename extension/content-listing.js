@@ -96,6 +96,7 @@
       checkin: sp.checkin, checkout: sp.checkout,
       hints: reviews ? reviewHints(reviews) : [],
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)
+      _missing: P.roomDiagnose(document).missing, // R6-101: nur für das Panel, wird nicht gespeichert
       _readOk: { hints: !!reviews, scamSignals: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
     };
   }
@@ -104,13 +105,13 @@
   let currentRoom = null;
   // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
   let seen = null;
-  const pageState = () => ({ reviews: outer(REVIEWS).reduce((n, e) => n + e.textContent.length, 0), book: document.querySelector(BOOK)?.textContent || '' });
+  const pageState = () => ({ sections: 3 - P.roomDiagnose(document).missing.length, reviews: outer(REVIEWS).reduce((n, e) => n + e.textContent.length, 0), book: document.querySelector(BOOK)?.textContent || '' });
   const MAX_REREADS = 10;
   // Nach DOM-Änderungen (Router): nur neu lesen, wenn mehr Bewertungstext oder ein anderer Preis da ist
   function refreshRoom(id) {
     if (seen?.id !== id || seen.rereads >= MAX_REREADS) return;
     const now = pageState();
-    if (!(now.reviews > seen.reviews || (now.book && now.book !== seen.book))) return;
+    if (!(now.sections > seen.sections || now.reviews > seen.reviews || (now.book && now.book !== seen.book))) return;
     seen.rereads++;
     reread(id);
   }
@@ -124,7 +125,7 @@
     await SMC.ready; // Pause-Einstellung zuerst laden
     const old = await getListing(id);
     const recent = old && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch
-    const { _readOk, ...data } = roomData(id);
+    const { _readOk, _missing, ...data } = roomData(id);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
     SMC.recordQuality([data]);
@@ -150,6 +151,8 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
+    ctx.unread = _missing.filter(k => k !== 'reviews' || (data.reviewCount > 0 && !data.reviewsRead));
     if (currentRoom?.item.id === id && currentRoom.copiedContact) ctx.copiedContact = true;
     // beim erneuten Lesen ein mit ✕ geschlossenes Panel nicht wieder öffnen (gespeichert wurde oben trotzdem)
     if (!again || document.getElementById('sm-room')) roomPanel(item, area, ctx);
@@ -305,6 +308,8 @@
       fs?.score != null ? h('div', {}, h('b', {}, t('room.score', { score: fs.score })), t('room.score.tail'), (fs.why || []).length ? ` · ${fs.why.slice(0, 2).join(' · ')}` : '') : null,
       ctx.centreM != null ? h('div', { class: 'muted' }, t('search.mapDistance', { km: I18n.dec((ctx.centreM / 1000).toFixed(1)) })) : null,
       ctx.paused ? h('div', { class: 'muted', role: 'status' }, t('room.paused')) : null,
+      // R6-101: stiller Hinweis, welche Abschnitte nicht gelesen wurden (kein Alarm: Airbnb lädt manches erst beim Scrollen)
+      ctx.unread?.length ? h('div', { class: 'muted' }, t('room.unread', { list: ctx.unread.map(k => t('room.unread.' + k)).join(', ') })) : null,
       h('div', {}, item.rating ? `⭐ ${item.rating}${item.reviewCount ? ` (${item.reviewCount})` : ''}` : t('room.noStars')),
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,

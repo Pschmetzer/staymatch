@@ -93,3 +93,20 @@ test('R6-100: diagnose zählt je Feld, in wie vielen Karten es gelesen wird', ()
   assert.deepEqual({ ...d.fields }, { price: 1, title: 1, name: 1, stars: 1 });
   assert.equal(P.diagnose(fakeDoc([])).fields, undefined);
 });
+
+test('R6-101: roomDiagnose nennt fehlende Abschnitte', { skip }, () => {
+  const win = new JSDOM('<div data-section-id="DESCRIPTION_DEFAULT">Text</div><div data-section-id="AMENITIES_DEFAULT"> </div>').window;
+  Object.defineProperty(win.HTMLElement.prototype, 'innerText', { get() { return this.textContent; }, configurable: true });
+  assert.deepEqual(P.roomDiagnose(win.document).missing, ['amenities', 'reviews']);
+});
+
+test('R6-101: das Panel der Unterkunft nennt nicht lesbare Abschnitte', { skip }, async t => {
+  const D = require('./helpers/dom.js');
+  t.after(D.closeAll);
+  const page = body => D.makePage({ url: 'https://www.airbnb.de/rooms/1', body: `<h1>Loft</h1>${body}` });
+  const panelText = async ({ doc }) => (await D.until(() => D.shadow(doc, 'sm-room')?.textContent || null)) || '';
+  const bare = await page('');
+  assert.match(await panelText(bare), /Bewertungs-Hinweise nicht lesbar: Beschreibung, Ausstattung\./);
+  const full = await page('<div data-section-id="DESCRIPTION_DEFAULT">Ruhig</div><div data-section-id="AMENITIES_DEFAULT">WLAN</div>');
+  assert.doesNotMatch(await panelText(full), /nicht lesbar/);
+});
