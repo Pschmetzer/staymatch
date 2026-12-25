@@ -20,6 +20,8 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { if (!store.warned) { store.warned = 1; const m = document.getElementById('shareMsg'); if (m) m.textContent = t('Dein Browser speichert gerade nichts (privater Modus?). Nutze den Teilen-Link, um deine Eingaben zu behalten.'); } return false; } },
 };
 const clone = o => JSON.parse(JSON.stringify(o));
+// R6-224: Live-Regionen nur bei neuem Inhalt beschreiben, sonst liest der Screenreader denselben Satz nach jedem Regler-Zug
+const say = (el, txt) => { if (el.textContent !== txt) el.textContent = txt; };
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const { escapeHtml } = SM;
 
@@ -239,7 +241,7 @@ function tunePanel(p, n) {
       <label class="veto"><input type="checkbox" data-veto="${k}" aria-label="${neverLbl(c)}" ${(p.veto || []).includes(k) ? 'checked' : ''}> ${t('Nie')}</label>
     </div>`).join('');
   el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.custom; save(); renderPeople(); };
-  const warn = () => { const w2 = SM.weightsOf(p); el.querySelector('[data-warn]').textContent = (p.veto || []).filter(k => w2[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' '); };
+  const warn = () => { const w2 = SM.weightsOf(p); say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w2[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' ')); };
   el.querySelectorAll('input[type=range]').forEach(r => {
     r.oninput = () => {
       el.querySelector('[data-cust]').hidden = false;
@@ -734,12 +736,12 @@ function computeRest(r) {
     awards: SM.awards(ranked, ppl), relevant };
   if (!ranked.length) {
     clearResults('', true); renderHead();
-    $('status').textContent = onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
+    say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')
       : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ heraus.')
-      : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.');
+      : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     return;
   }
-  $('status').textContent = t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:'));
+  say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
   if (document.documentElement.dataset.staymatchExtension) extText();
