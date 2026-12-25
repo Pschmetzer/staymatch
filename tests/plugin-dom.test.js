@@ -106,7 +106,9 @@ test('Seitenaufbau unbekannt: klare Fehlermeldung statt leerem Panel, nur Zahlen
   assert.match(a.href, /^https:\/\/github\.com\/pschmetzer\/staymatch\/issues\/new\?/i);
   const body2 = decodeURIComponent(a.href);
   assert.match(body2, new RegExp(`StayMatch ${require('../extension/manifest.json').version.replace(/\./g, '\\.')}`));
-  assert.ok(!body2.includes('airbnb.de'), 'keine Adresse im Bericht');
+  // R6-102: Domain und Sprache stehen drin, aber weder Pfad noch Suchparameter
+  assert.match(body2, /Domain: www\.airbnb\.de\nSprache: de\n/);
+  assert.ok(!body2.includes('Barcelona') && !body2.includes('checkin'), 'keine Adresse im Bericht');
   // Issue-Formular: Vorlage und nur Feld-IDs, die es in der Vorlage gibt (Textfelder; „body“ ignoriert GitHub bei Formularen)
   const q = new URL(a.href).searchParams;
   const tpl = q.get('template');
@@ -208,7 +210,7 @@ test('Manifest: Version 0.5.0, keine neuen Berechtigungen, alle Skripte vorhande
   assert.deepEqual(m.permissions, ['storage']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
   assert.equal(m.host_permissions, undefined);
   const js = m.content_scripts[0].js;
-  assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'parse.js', 'rank.js', 'hints.js', 'extras.js', 'pool.js', 'content-common.js', 'content-search.js', 'content-listing.js']);
+  assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'parse.js', 'rank.js', 'hints.js', 'extras.js', 'pool.js', 'reminders.js', 'content-common.js', 'content-search.js', 'content-listing.js']);
   for (const f of m.content_scripts.flatMap(c => c.js)) assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'extension', f)), f);
 });
 
