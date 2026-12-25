@@ -45,3 +45,21 @@ test('R5-113: außerhalb von Suche und Unterkunft wird die Seite nicht beobachte
   w.history.pushState({}, '', '/experiences'); api.route();
   assert.equal(observed, 0);
 });
+
+test('R5-114: Kartenverschieben behält das Panel; getippter Betrag übersteht einen Neuaufbau', { skip }, async () => {
+  const { doc, w, api, chrome } = makePage({ body: searchBody(), chrome: chromeMock() });
+  const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  w.history.pushState({}, '', '/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=4&search_type=user_map_move&ne_lat=41.5&zoom_level=13&search_by_map=true');
+  api.route(); await sleep(80);
+  assert.equal(shadow(doc, 'sm-search').querySelector('.box'), box, 'Panel wurde neu gebaut');
+  const input = () => shadow(doc, 'sm-search').querySelector('input[data-sm="budget"]');
+  input().focus(); input().value = '12';
+  doc.querySelector('main').insertAdjacentHTML('beforeend', D.cardHtml({ id: '555', price: 480, rating: '4.7' }));
+  await api.handleSearch();
+  assert.notEqual(shadow(doc, 'sm-search').querySelector('.box'), box, 'neue Treffer bauen das Panel neu');
+  assert.equal(input().value, '12');
+  assert.equal(shadow(doc, 'sm-search').activeElement, input());
+  assert.equal(chrome.data.quick?.budgetNight ?? null, null, 'noch nicht gespeichert');
+  input().blur();
+  assert.ok(await until(() => chrome.data.quick?.budgetNight === 12));
+});

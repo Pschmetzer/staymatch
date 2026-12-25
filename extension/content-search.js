@@ -228,6 +228,14 @@
       style: 'width:90px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:12px system-ui' });
     budgetInput.value = quick.budgetNight || '';
     budgetInput.onchange = () => { const v = Math.round(Number(budgetInput.value)); setQuick({ budgetNight: v > 0 ? v : null }); };
+    budgetInput.dataset.sm = 'budget';
+    // R5-114: tippst du gerade, während neue Treffer das Panel neu bauen, bleiben Eingabe und Fokus erhalten
+    const oldRoot = SMC.rootOf('sm-search'), typing = oldRoot?.activeElement?.dataset?.sm === 'budget' ? oldRoot.activeElement : null;
+    if (typing) {
+      typing.onchange = typing.onblur = null; // das Entfernen des alten Felds darf den halben Betrag nicht speichern
+      budgetInput.value = typing.value;
+      budgetInput.onblur = () => { if ((Math.round(Number(budgetInput.value)) || null) !== (quick.budgetNight || null)) budgetInput.onchange(); };
+    }
     // R7 E: Zusatz-Bereiche (eingeklappt, damit das Panel übersichtlich bleibt)
     const toggleWish = k => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] });
     const XW = X?.EXTRA_WISHES || {};
@@ -369,6 +377,7 @@
         h('button', { onclick: async () => { const { settings: st = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...st, onboarded: true } }); } }, t('search.onboard.ok'))) : null,
       !trip ? h('div', { class: 'muted' }, t('search.tip.a'), h('a', { href: window.StayMatchCore.APP_URL, target: '_blank', rel: 'noopener' }, t('search.tip.b')), t('search.tip.c')) : null,
     ], { minimized, wide: compareMode, announce: top[0] ? t('search.announce', { title: cut(top[0].title || top[0].kind, 60), count }) + (budgetKnown ? t('search.announce.budget', { k: inBudget }) : '') + t('search.announce.best', { score: top[0].rank.score }) : t('search.announce.none') }); // R7: Ansage für Screenreader
+    if (typing) budgetInput.focus({ preventScroll: true });
   }
 
   // Punkte direkt an den Karten (abschaltbar im Popup). Markiert, damit der MutationObserver sie ignoriert.
