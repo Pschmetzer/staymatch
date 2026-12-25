@@ -9,6 +9,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: Bei „nur Luxus“ lassen sich Unterkünfte ohne Befund zuschalten; „Nicht als Luxus erkennbar“ und ein Hinweis, wenn der Wunsch nichts erkennt.
 - Plugin: Hotel, Boutique-Hotel und Aparthotel auf der Karte; Sterne im Titel auch als Wort, „5*“ oder ⭐ (4 Sterne zählen nur schwach).
 
+### Plugin-Parser (R6-102 bis R6-111)
+- Fehlerbericht nennt Domain und Seitensprache; eine leere Suche zeigt „Keine Treffer“ statt eines Fehlers; die Reiter Entdeckungen und Services werden nicht mehr gelesen; Luxe-Seiten (`/luxury/listing/…`) werden erkannt.
+- Preise „zzgl. Gebühren/Steuern“ gelten nicht als „im Budget“; Ausstattung unter „Nicht verfügbar“ zählt nicht; die Stornofrist wird in Tage vor Anreise umgerechnet, mit Warnung unter 7 verbleibenden Tagen.
+
 ### Geändert (R6-142 bis R6-151)
 - Plugin-Popup: Auswahlmenü mit Bestätigungsknopf für CSV, JSON und Löschen statt Browser-Dialogen.
 - Plugin: CSV mit Dezimalkomma auf Deutsch; Titel ohne Airbnb-Zusatz; Import übernimmt nur bekannte Felder; abgebrochener Dateidialog bleibt still.

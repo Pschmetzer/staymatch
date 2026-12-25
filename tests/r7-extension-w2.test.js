@@ -118,7 +118,7 @@ test('R7: Suchseite: Zusammensetzung in Punkten, Budget im Kopf wie gerechnet, k
   const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
   assert.equal(box.getAttribute('lang'), 'de');
   assert.match(box.textContent, /Budget 1200 € für 4 Nächte/);
-  assert.match(box.textContent, /Zusammensetzung \(Punkte\): Viertel \d+/);
+  assert.match(box.textContent, /Zusammensetzung \(Punkte\)Viertel\d+\/\d+/);
   assert.match(box.textContent, /Lena/, 'Warnung zu Mitreisenden fehlt im eigenen Panel');
   for (const b of doc.querySelectorAll('[data-staymatch-badge]')) assert.ok(!/Lena/.test(b.title + b.textContent), b.title);
 });

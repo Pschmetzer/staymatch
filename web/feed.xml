@@ -20,6 +20,11 @@
 &lt;li&gt;Plugin: Bei „nur Luxus“ lassen sich Unterkünfte ohne Befund zuschalten; „Nicht als Luxus erkennbar“ und ein Hinweis, wenn der Wunsch nichts erkennt.&lt;/li&gt;
 &lt;li&gt;Plugin: Hotel, Boutique-Hotel und Aparthotel auf der Karte; Sterne im Titel auch als Wort, „5*“ oder ⭐ (4 Sterne zählen nur schwach).&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Plugin-Parser (R6-102 bis R6-111)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Fehlerbericht nennt Domain und Seitensprache; eine leere Suche zeigt „Keine Treffer“ statt eines Fehlers; die Reiter Entdeckungen und Services werden nicht mehr gelesen; Luxe-Seiten (&lt;code&gt;/luxury/listing/…&lt;/code&gt;) werden erkannt.&lt;/li&gt;
+&lt;li&gt;Preise „zzgl. Gebühren/Steuern“ gelten nicht als „im Budget“; Ausstattung unter „Nicht verfügbar“ zählt nicht; die Stornofrist wird in Tage vor Anreise umgerechnet, mit Warnung unter 7 verbleibenden Tagen.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Geändert (R6-142 bis R6-151)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin-Popup: Auswahlmenü mit Bestätigungsknopf für CSV, JSON und Löschen statt Browser-Dialogen.&lt;/li&gt;
