@@ -17,3 +17,21 @@ test('R6-62: Preis relativ zum Median, auch ohne Budget', () => {
   assert.doesNotMatch(info[3], /Median dieser Suche/); // 1 % Abstand ist Rauschen
   for (const l of R.rankListings(list.slice(0, 4), {})) assert.doesNotMatch(l.rank.info.join(), /Median dieser Suche/); // zu wenige Preise
 });
+
+const box = doc => D.shadow(doc, 'sm-search')?.querySelector('.box');
+const boot = async (opt = {}) => {
+  const p = D.makePage({ body: D.searchBody(), ...opt });
+  await D.until(() => box(p.doc));
+  return p;
+};
+test.afterEach(() => D.closeAll());
+
+test('R6-63: Alter des Stands erscheint beim Wiedereinblenden', { skip }, async () => {
+  const { w, doc } = await boot();
+  assert.doesNotMatch(box(doc).textContent, /Stand vor/);
+  const real = w.Date.now;
+  w.Date.now = () => real() + 12 * 60000;
+  doc.dispatchEvent(new w.Event('visibilitychange'));
+  await D.until(() => /Stand vor 12 Min\./.test(box(doc).textContent));
+  assert.match(box(doc).textContent, /Stand vor 12 Min\./);
+});
