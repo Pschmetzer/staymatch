@@ -29,3 +29,18 @@ test('R7-548 „seit 2 Monaten, 15 Inserate“ warnt, evtl. Agentur', () => {
   }
   assert.equal(P.hostInfo('Gastgeber seit 2016 · Mindestaufenthalt 2 Monate').months, null);
 });
+
+test('R7-549 neues Inserat: erfahrener Gastgeber statt Risiko, schwache Gesamtnote nicht', () => {
+  const R = globalThis.StayMatchRank;
+  assert.equal(X.hostRating('900\nBewertungen\n4,9 ★\nBewertung'), 4.9);
+  assert.equal(X.hostRating('4.9\nRating\n2 years hosting'), 4.9);
+  assert.equal(X.hostRating('1 Bewertung'), null);
+  assert.equal(R.experiencedHost(900, 4.9), true);
+  assert.equal(R.experiencedHost(900, 3.9), false);
+  assert.equal(R.experiencedHost(null, null), false);
+  const l = { id: '1', isNew: true, rating: null, title: 'Loft' };
+  const score = hostRating => R.scoreListing(l, { people: 2, known: new Map([['1', { hostReviews: 900, hostRating }]]) });
+  assert.ok(score(4.9).why.includes('neu, Gastgeber erfahren'));
+  assert.ok(!score(4.9).warn.includes('neu, noch keine Bewertungen'));
+  assert.ok(score(3.9).warn.includes('neu, noch keine Bewertungen'));
+});

@@ -78,6 +78,7 @@
       // R7 E: Teilnoten, Gastgeber-Bewertungen, Last-Minute-Hinweis, Normalpreis bei Rabatt
       subRatings: X && reviewSec ? X.subRatings(reviewSec) : null,
       hostReviews: X && hostText ? X.hostReviewCount(hostText) : null,
+      hostRating: X && hostText ? X.hostRating(hostText) : null,
       lastMinute: X ? X.lastMinute(bookText) : null,
       wasPrice: bp.was ?? null,
     };
@@ -329,7 +330,9 @@
     const hist = (item.priceHistory || []).slice(0, -1), cur0 = (item.priceHistory || []).at(-1);
     const dh = X && cur0 ? X.discountHonesty(item.wasPrice, item.pricePerNight, hist, e => priceKey(e) === priceKey(cur0)) : null;
     if (dh) rv.warn.push(dh);
-    if (!item.reviewCount && item.hostReviews >= 50) rv.info.push(t('room.newListing', { k: item.hostReviews }));
+    // R7-549: ohne eigene Bewertungen zählt die Bilanz des Gastgebers; eine bekannte schwache Gesamtnote nimmt die Entwarnung zurück
+    const newExperienced = !item.reviewCount && item.hostReviews >= 50 && (item.hostRating == null || R.experiencedHost(item.hostReviews, item.hostRating))
+      ? t('room.newListing', { k: item.hostReviews }) : null;
     if ((ctx.wishes || []).includes('workspace') && H.findWarning(item.hints, ['Baustelle', 'laut', 'Klimaanlage laut'])) rv.warn.push(t('room.workspaceNoise'));
     if (ctx.copiedContact) topWarnExtra.push(t('room.copiedContact'));
     // R6-29: wenige Fotos nur bei Wunsch „Luxus“ melden
@@ -366,6 +369,7 @@
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),
       ...topWarn.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),
+      newExperienced ? h('div', {}, warnText('👍 ' + newExperienced)) : null,
       ...(notes.show || []).map(x => h('div', {}, warnText('ℹ️ ' + x))),
       item.scamInfos?.length ? h('div', { class: 'muted' }, item.scamInfos.join(' · ')) : null, // R6-112: kein Alarm
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,

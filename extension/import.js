@@ -37,7 +37,7 @@
   const BOOKED = { at: num, checkin: str(10), checkout: str(10), nights: num, people: num, total: num, currency: str(10), why: strs(5, 300), cancel: str(60) };
   const LISTING_FIELDS = {
     title: str(300), kind: str(120), locality: str(120), city: str(120), hostId: str(20),
-    rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
+    rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num, hostRating: num,
     beds: num, bedrooms: num, baths: num, sleeps: num, maxGuests: num, visits: num, vote: num, voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
     hints: hintList, scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),

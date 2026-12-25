@@ -872,6 +872,8 @@
   const contactLike = t => /[\w.+-]+@[\w-]+\.[a-z]{2,}|(?:\+|00)\d[\d\s()/-]{7,}\d|(?<![\w.\-/])0[1-9]\d{1,4}[\s/-]?\d{6,}(?!\d)/i.test(S(t));
   // Gastgeber hat viele Bewertungen (Bilanz für neue Inserate)
   function hostReviewCount(t) { const m = S(t).match(/(\d{1,3}(?:[.,]\d{3})*|\d+)\s*(?:bewertungen|reviews|commentaires|evaluaciones|reseñas|recensioni)/i); return m ? +m[1].replace(/[.,]/g, '') : null; }
+  // Gesamtnote des Gastgebers („4,9 ★“, „4,90 Bewertung“); nur mit Nachkommastelle, „1 Bewertung“ ist eine Anzahl
+  function hostRating(t) { const m = S(t).match(/(?<![\d.,])([1-4][.,]\d{1,2}|5[.,]0{1,2})\s*(?:★|(?:von|out of)\s+5|sterne|stars|bewertung(?!en)|rating|durchschnittsbewertung)/i); return m ? +m[1].replace(',', '.') : null; }
   // Storno-Preis-Abwägung: zwei fast gleich gute Top-Inserate, eines kostenlos stornierbar (von der Unterkunftsseite bekannt)
   function cancelTradeoff(top, known) {
     const k = l => known?.get?.(l.id)?.cancellation?.kind || null;
@@ -893,7 +895,7 @@
   }
 
   root.StayMatchExtras = {
-    claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
+    claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, hostRating, cancelTradeoff, lastYear,
     linkCheck, friendIds, tripsText, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,

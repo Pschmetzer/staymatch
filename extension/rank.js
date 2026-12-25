@@ -105,6 +105,8 @@
     const rel = clamp01(0.5 + (bay - (spread.lo + spread.hi) / 2) / Math.max(MIN_SPREAD, spread.hi - spread.lo));
     return (fixed + rel) / 2;
   }
+  // R7-549: viele Bewertungen beim Gastgeber und insgesamt gute Note (z. B. 900 mit 4,9)
+  const experiencedHost = (reviews, rating) => reviews >= 50 && ratingScore(rating, reviews) >= 0.6;
   const percentile = (sorted, q) => {
     const i = (sorted.length - 1) * q, lo = Math.floor(i);
     return sorted[lo] + (sorted[Math.ceil(i)] - sorted[lo]) * (i - lo);
@@ -589,7 +591,8 @@
       const txt = l.reviewCount != null ? t('rank.rating.count', { r: sepNum(l.rating, 2), n: l.reviewCount }) : t('rank.rating.nocount', { r: sepNum(l.rating, 2) });
       (parts.rating >= 0.7 ? why : parts.rating < 0.35 ? warn : why).push(txt);
       (parts.rating < 0.35 ? short.warn : short.why).push(`⭐ ${sepNum(l.rating, 2)}`);
-    } else if (l.isNew) { warn.push(t('rank.rating.new')); short.warn.push(t('rank.rating.newShort')); }
+    } else if (l.isNew && experiencedHost(kn?.hostReviews, kn?.hostRating)) { why.push(t('rank.rating.newExperienced')); short.why.push(t('rank.rating.newShort')); }
+    else if (l.isNew) { warn.push(t('rank.rating.new')); short.warn.push(t('rank.rating.newShort')); }
     else { warn.push(t('rank.rating.unread')); short.warn.push(t('rank.rating.unreadShort')); }
     for (const x of wish.hit) why.push(`✓ ${x}`);
     for (const x of wish.miss) { warn.push(t('rank.wish.miss', { x })); short.warn.push(x); }
@@ -859,7 +862,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
+    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, experiencedHost, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
