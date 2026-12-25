@@ -43,3 +43,31 @@ test('R5-166: FAQPage deckt sich mit dem sichtbaren Text, WebApplication, llms.t
   assert.match(fs.readFileSync(path.join(web, 'llms.txt'), 'utf8'), /staymatch\.pro\/staedte\/barcelona\)/);
   assert.match(fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/staymatch\.pro\/staedte<\/loc><lastmod>\d{4}-\d\d-\d\d</);
 });
+
+test('R6-366: Antwortsatz steht direkt unter der Überschrift, Gleichstand nennt alle', async () => {
+  const B = await import('../scripts/build-city-pages.mjs');
+  const r = list => ({ top: { party: list.map(([n, s]) => ({ a: { name: n }, s })) } });
+  assert.equal(B.answerText('Berlin', r([['X', 91], ['Y', 80]]), 'de'), 'Für Party ist X in Berlin am besten bewertet, 91 von 100.');
+  assert.equal(B.answerText('Berlin', r([['X', 95], ['Y', 95]]), 'de'), 'Für Party sind X und Y in Berlin am besten bewertet, je 95 von 100.');
+  assert.equal(B.answerText('Berlin', r([]), 'de'), '');
+  for (const f of ['../web/staedte/berlin.html', '../web/en/cities/berlin.html'])
+    assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, f), 'utf8'), /<\/h1>\n<p class="antwort">[^<]+100[^<]*<\/p>/);
+});
+
+test('R6-370: Stadtseiten mit Stadtbild zeigen es mit Alt-Text, andere ohne kaputtes Bild', () => {
+  const fs = require('node:fs'), path = require('node:path'), web = path.join(__dirname, '..', 'web');
+  const read = f => fs.readFileSync(path.join(web, f), 'utf8');
+  assert.match(read('staedte/berlin.html'), /<img class="hero" src="\/media\/staedte\/berlin\.webp"[^>]+alt="Stimmungsbild Berlin"/);
+  assert.match(read('en/cities/rome.html'), /<img class="hero" src="\/media\/staedte\/rom\.webp"[^>]+alt="Illustrative view of Rome"/);
+  assert.doesNotMatch(read('staedte/zurich.html'), /<img/);
+});
+
+test('R6-371: deutsche Seiten nennen den Datenstand ausgeschrieben mit <time datetime>', () => {
+  const fs = require('node:fs'), path = require('node:path'), web = path.join(__dirname, '..', 'web');
+  for (const f of ['staedte/berlin.html', 'staedte.html']) {
+    const html = fs.readFileSync(path.join(web, f), 'utf8');
+    assert.match(html, /Stand(?: der Daten:)? <time datetime="\d{4}-\d{2}-\d{2}">\d{1,2}\. [A-ZÄa-zä]+ \d{4}<\/time>/, f);
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, ' ');
+    assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{4}/, f);
+  }
+});

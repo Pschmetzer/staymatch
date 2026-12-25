@@ -113,7 +113,7 @@ test('Stadtseiten: kein Platz/keine Insel in den Top-5-Listen', async () => {
   for (const f of fs.readdirSync(dataDir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
     const d = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8'));
     const iP = d.fields.indexOf('place'), iN = d.fields.indexOf('name');
-    const areaNames = new Set(d.rows.filter(r => C.PLACE_TYPES.includes(r[iP])).map(r => r[iN]));
+    const areaNames = new Set(d.rows.filter(r => C.PLACE_TYPES.includes(r[iP])).map(r => r[iN].replace(/([ -])kiez$/, '$1Kiez'))); // R6-374
     for (const list of Object.values(rankCity(d).top)) for (const { a } of list)
       assert.ok(areaNames.has(a.name), `${f}: „${a.name}“ ist kein Viertel laut PLACE_TYPES`);
   }
@@ -152,7 +152,7 @@ test('Stadtseiten: Canonical, hreflang, JSON-LD, og-Tags, CTA mit Stadt, Sprungm
   assert.ok((html.match(/href="\/app\?c=Berlin"/g) || []).length >= 3, 'CTA oben, unten und als Leiste');
   assert.match(html, /href="\/staedte\/rom"/);
   assert.ok(!html.includes('href="/staedte/berlin"'), 'keine Selbstverlinkung');
-  assert.match(html, /id="daten"[\s\S]*abgerufen am \d\d\.\d\d\.\d{4}/);
+  assert.match(html, /id="daten"[\s\S]*abgerufen am <time datetime="\d{4}-\d\d-\d\d">\d{1,2}\. \S+ \d{4}<\/time>/);
   assert.match(html, /bis zu|ne_lat=/, 'Airbnb-Link mit Kartenausschnitt');
   assert.ok(!html.includes('Restaurants und Cafés'), 'Text passt zur Kategorie food');
 });
