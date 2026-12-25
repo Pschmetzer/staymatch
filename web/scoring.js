@@ -515,11 +515,38 @@
     return Math.round(to === 'pp' ? total / g : to === 'night' ? total / n : total);
   }
 
-  // ---- Teilen-Link: Zustand ↔ Text nach #t= (Base64url aus JSON, alles bleibt im Link) ----
-  const b64 = {
-    enc: o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
-    dec: s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))),
-  };
+  // ---- Teilen-Link: Zustand ↔ Text nach #t= (Base64url aus JSON, gepackt mit „z.“ davor; alles bleibt im Link) ----
+  const MAX_JSON = 65536; // entpackter Zustand (Bytes)
+  const toB64 = bytes => { let s = ''; for (const c of bytes) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const fromJson = bytes => JSON.parse(new TextDecoder().decode(bytes));
+  const b64 = { enc: o => toB64(new TextEncoder().encode(JSON.stringify(o))), dec: s => fromJson(fromB64(s)) };
+  // Bytes durch (De)CompressionStream; bricht ab, sobald das Ergebnis über max wächst
+  async function pipe(stream, bytes, max) {
+    const w = stream.writable.getWriter(), rd = stream.readable.getReader(), out = [];
+    w.write(bytes).catch(() => {}); w.close().catch(() => {}); // Fehler meldet der Leser
+    let n = 0;
+    for (let c = await rd.read(); !c.done; c = await rd.read()) {
+      n += c.value.length;
+      if (n > max) { rd.cancel().catch(() => {}); throw new Error('zu groß'); }
+      out.push(c.value);
+    }
+    const all = new Uint8Array(n); let at = 0;
+    for (const c of out) { all.set(c, at); at += c.length; }
+    return all;
+  }
+  // Text für den Link: gepackt, wenn der Browser das kann und es kürzer ist (R6-211)
+  async function shareLink(st) {
+    const plain = shareEncode(st);
+    if (typeof CompressionStream === 'undefined') return plain;
+    const z = 'z.' + toB64(await pipe(new CompressionStream('deflate-raw'), fromB64(plain), Infinity));
+    return z.length < plain.length ? z : plain;
+  }
+  // Wie shareDecode, versteht auch gepackte Links
+  async function shareRead(h) {
+    if (typeof h !== 'string' || !h.startsWith('z.')) return shareDecode(h);
+    try { return fromShared(fromJson(await pipe(new DecompressionStream('deflate-raw'), fromB64(h.slice(2)), MAX_JSON))); } catch { return null; }
+  }
   // „Anna Berg“ → „A. B.“ (höchstens drei Teile; leer bleibt leer)
   const initialsOf = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 3).map(w => [...w][0].toUpperCase() + '.').join(' ');
   function shareEncode(st) {
@@ -531,8 +558,10 @@
   }
   // Nie dem Link trauen: alles prüfen und begrenzen. null = kaputt.
   function shareDecode(h) {
+    try { return fromShared(b64.dec(h)); } catch { return null; }
+  }
+  function fromShared(s) {
     try {
-      const s = b64.dec(h);
       const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
       const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
       const shortVal = v => (typeof v === 'string' || typeof v === 'number') && String(v).length <= 8 ? String(v) : ''; // Auswahlwerte: kurz, nur Text/Zahl
@@ -697,7 +726,7 @@
     </article>`;
   }
 
-  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { downside, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinShare, compareAreas, placeChoices, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

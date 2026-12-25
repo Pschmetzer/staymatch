@@ -1048,9 +1048,8 @@ function keepOwnGroup(incoming) {
   if (people.length < 2 || JSON.stringify(people) === JSON.stringify(incoming)) return; // eine einzelne Standardperson ist nichts Eigenes
   keptOwn = store.set('sm_prevgroup', { name: t('Vorherige Gruppe'), people: clone(people) }); renderTpl();
 }
-function applyShared(h) {
+function applyShared(s) {
   try {
-    const s = SM.shareDecode(h);
     if (!s) return false;
     keepOwnGroup(s.people);
     offerUndo(t('Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.') + (keptOwn ? ' ' + t('Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.') : ''), true); // ganzer Zustand, bis zur nächsten eigenen Änderung
@@ -1067,16 +1066,21 @@ function applyShared(h) {
 $('share').onclick = async () => {
   const anon = $('shareAnon') && $('shareAnon').checked;
   const initials = !anon && !!($('shareInit') && $('shareInit').checked); // „nur Initialen“: A. B. statt Klarname; „ohne Namen“ hat Vorrang
-  const url = location.origin + location.pathname + '#t=' + SM.shareEncode({ ...shareState(), anon, initials });
-  try { await navigator.clipboard.writeText(url); $('shareMsg').textContent = initials && !solo() ? t('✅ Link kopiert, mit den Initialen der Mitreisenden.') : !solo() && !anon ? t('✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.') : solo() ? t('✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.') : t('✅ Link kopiert. Schick ihn in den Gruppenchat.'); }
+  const link = SM.shareLink({ ...shareState(), anon, initials }).then(h => location.origin + location.pathname + '#t=' + h);
+  // Safari erlaubt das Kopieren nur direkt im Klick: die Zwischenablage darf auf den Text warten
+  const copy = async () => {
+    if (window.ClipboardItem && navigator.clipboard.write) try { return await navigator.clipboard.write([new ClipboardItem({ 'text/plain': link.then(u => new Blob([u], { type: 'text/plain' })) })]); } catch {}
+    await navigator.clipboard.writeText(await link);
+  };
+  try { await copy(); $('shareMsg').textContent = initials && !solo() ? t('✅ Link kopiert, mit den Initialen der Mitreisenden.') : !solo() && !anon ? t('✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.') : solo() ? t('✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.') : t('✅ Link kopiert. Schick ihn in den Gruppenchat.'); }
   catch {
     // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; die Adresszeile enthält bei „ohne Namen“ noch den benannten Link
     let box = $('shareFallback');
     if (!box) { box = document.createElement('input'); box.id = 'shareFallback'; box.readOnly = true; box.style.cssText = 'display:block;width:100%;margin-top:6px'; box.setAttribute('aria-label', 'Link'); $('shareMsg').after(box); }
-    box.value = url; box.select();
+    box.value = await link; box.select();
     $('shareMsg').textContent = t('Kopieren nicht möglich. Kopiere den Link aus dem Feld.');
   }
-  if (!anon && !initials) history.replaceState(null, '', url); // Namen nicht unnötig in die Adresszeile (Verlauf, Lesezeichen)
+  if (!anon && !initials) history.replaceState(null, '', await link); // Namen nicht unnötig in die Adresszeile (Verlauf, Lesezeichen)
 };
 // Alle lokalen Daten löschen (Namen, Gruppen, Favoriten, Reise, Städte-Cache): alles unter sm_, nach Rückfrage
 $('wipeAll').onclick = () => {
@@ -1108,8 +1112,13 @@ $('city').addEventListener('input', () => {
 }
 function openShared() {
   if (!location.hash.startsWith('#t=')) return;
+  const h = location.hash.slice(3);
+  if (!h.startsWith('z.')) return showShared(SM.shareDecode(h)); // ungepackt (alte Links): sofort
+  SM.shareRead(h).then(s => { if (location.hash.slice(3) === h) showShared(s); }); // inzwischen geändert: nicht mehr anwenden
+}
+function showShared(s) {
   sharedPast = false;
-  if (applyShared(location.hash.slice(3))) {
+  if (applyShared(s)) {
     $('status').textContent = t('Reise aus dem Link geladen. Die Suche startet gleich, du kannst dich danach selbst eintragen.');
     if (sharedPast) $('status').textContent += ' ' + t('Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.');
     if ($('city').value.trim()) setTimeout(() => run(), 0);

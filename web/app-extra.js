@@ -108,7 +108,11 @@
   window.SMExtra = { votes: () => votesFor(qNow()) };
   function takeVotes() { // Stimmen aus einem geöffneten Link übernehmen (eigener Name wird nicht überschrieben)
     if (!location.hash.startsWith('#t=')) return;
-    const s = SM.shareDecode(location.hash.slice(3));
+    const h = location.hash.slice(3);
+    if (!h.startsWith('z.')) keepVotes(SM.shareDecode(h));
+    else SM.shareRead(h).then(s => { keepVotes(s); if (A.view()) dispatchEvent(new Event('staymatch:render')); });
+  }
+  function keepVotes(s) {
     if (!s || !s.votes || !Object.keys(s.votes).length) return;
     const q = A.cityId(s.form.c), all = allVotes(), cur = SM.cleanVotes(all[q]);
     for (const [n, ks] of Object.entries(s.votes)) if (n !== st.get('sm_me', '')) cur[n] = ks;

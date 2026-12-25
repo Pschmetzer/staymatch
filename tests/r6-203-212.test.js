@@ -107,3 +107,26 @@ test('R6-210: Empfänger sieht die gemerkten Viertel und kann sie übernehmen', 
   await until(() => $('favCount').textContent === '1');
   assert.equal($('linkFavs').hidden, true);
 });
+
+const bigGroup = () => ({ c: 'Wien', fairness: 0.6, wishes: ['whole'], people: Array.from({ length: 8 }, (_, i) => who('Person ' + i, 'party', { custom: { party: 1, chill: -0.5, food: 0.3 }, veto: ['shop'] })) });
+
+test('R6-211: gepackter Link ist viel kürzer und liest sich gleich; alte Links gelten weiter', async () => {
+  const st = bigGroup(), plain = SM.shareEncode(st), packed = await SM.shareLink(st);
+  assert.match(packed, /^z\.[A-Za-z0-9_-]+$/);
+  assert.ok(packed.length < plain.length / 2, `${packed.length} statt ${plain.length}`);
+  assert.deepEqual(await SM.shareRead(packed), SM.shareDecode(plain));
+  assert.deepEqual(await SM.shareRead(plain), SM.shareDecode(plain));
+  for (const bad of ['z.', 'z.AAAA', 'z.%%%', packed.slice(0, 20)]) assert.equal(await SM.shareRead(bad), null, bad);
+});
+
+test('R6-211: die App teilt gepackt und öffnet den Link', dom, async () => {
+  const web = w => { Object.assign(w, { CompressionStream, DecompressionStream, TextEncoder, TextDecoder }); };
+  const sender = bootApp({ storage: { sm_people: bigGroup().people }, beforeScripts: web });
+  let link = '';
+  Object.defineProperty(sender.navigator, 'clipboard', { value: { writeText: async u => { link = u; } } });
+  sender.document.getElementById('share').click();
+  await until(() => link);
+  assert.match(link, /#t=z\./);
+  const w = bootApp({ url: link, beforeScripts: web });
+  await until(() => w.document.querySelectorAll('#people .person').length === 8);
+});
