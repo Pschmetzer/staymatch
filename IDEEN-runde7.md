@@ -861,22 +861,22 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 629. **R7-629** 💡 **Kirchenglocken** Kirchen im Umkreis 150 m (`amenity=place_of_worship`, Glocken-Tag wie z. B. `bells=*` prüfen) als Hinweis für Langschläfer. Feld in `FIELDS` (core.js). (S)
 630. **R7-630** 💡 **Flugschneise** Liegt ein Viertel in Verlängerung einer Startbahn (`aeroway=runway`) unter 10 km, Lärmhinweis. Geometrie in `scoreAreas`. (M)
-631. **R7-631** 💡 **Ruhe-Indizien in der Beschreibung** „Schlafzimmer zum Hof“, „schallisolierte Fenster“ als Plus, „Ohrstöpsel“ oder „Klimaanlage laut“ in Bewertungen als starkes Minus. `hints.js`. (S)
-632. **R7-632** 💡 **Verdunkelung** „Verdunkelungsvorhänge“, „Rollläden“ als Schlaf-Wunsch, automatisch vorgeschlagen bei Reisen in den hohen Norden im Sommer. `AMENITIES`. (S)
+631. **R7-631** 💡 **Ruhe-Indizien in der Beschreibung** „Schlafzimmer zum Hof“, „schallisolierte Fenster“ als Plus, „Ohrstöpsel“ oder „Klimaanlage laut“ in Bewertungen als starkes Minus. `hints.js`. (S) [x] Status: PR. Beschreibung: Zimmer zum Hof und Schallschutz als Plus (extras.js); „Ohrstöpsel“ in Bewertungen widerspricht jetzt auch dem Wunsch „ruhig“ („Klimaanlage laut“ tat das schon). [dc-task:3657012714]
+632. **R7-632** 💡 **Verdunkelung** „Verdunkelungsvorhänge“, „Rollläden“ als Schlaf-Wunsch, automatisch vorgeschlagen bei Reisen in den hohen Norden im Sommer. `AMENITIES`. (S) [x] Status: PR. Den Wunsch „Verdunkelung“ (samt Rollläden) gab es schon; neu: Bei mehr als 17 Stunden Tageslicht am Anreisetag schlägt das Suchpanel ihn vor. [dc-task:2562357687]
 
 ### Wetter, Saison und Tageslicht
 
-633. **R7-633** 💡 **Klima-Ausstattung je Reisemonat** Kleine Klimatabelle je Stadt: im Juli in Sevilla ohne Klimaanlage Warnung, im Januar in Prag ohne Heizung Hinweis. `AMENITIES.ac`/`heating` plus Anreisedatum. (M)
-634. **R7-634** 💡 **Tageslicht-Rechner** Sonnenauf- und -untergang für Stadt und Daten lokal berechnet: „Oslo im Dezember: 6 Stunden Licht“. Formel ohne API, Anzeige in `renderHead` (app.js). (S)
-635. **R7-635** 💡 **Außenpool-Saison** Außenpool im März: Hinweis „meist kalt oder geschlossen, Gastgeber fragen“. `AMENITIES.pool` plus Monat. (S)
-636. **R7-636** 💡 **Winter-Chips** Kamin und Sauna erscheinen als Wunsch-Chips nur von Oktober bis März. Saisonabhängige Chips in `renderSearch`. (S)
-637. **R7-637** 💡 **Dachwohnung im Hochsommer** „Dachgeschoss“ plus Juli oder August ohne Klimaanlage: „wird heiß“. Regex in `details`. (S)
-638. **R7-638** 💡 **Strandausstattung** „Strandtücher“, „Sonnenschirm“, „Strandstühle“ als Chip für Badeorte. `AMENITIES`. (S)
-639. **R7-639** 💡 **Skikeller und Skibus** Für Winterorte „Skiraum“, „Skibus vor der Tür“ als Chips, sichtbar nur in Bergregionen oder im Winter. `AMENITIES`. (S)
+633. **R7-633** 💡 **Klima-Ausstattung je Reisemonat** Kleine Klimatabelle je Stadt: im Juli in Sevilla ohne Klimaanlage Warnung, im Januar in Prag ohne Heizung Hinweis. `AMENITIES.ac`/`heating` plus Anreisedatum. (M) [x] Status: PR. Kleine Klimatabelle (Richtwerte) in extras.js; Warnung bzw. Hinweis auf der Unterkunftsseite, nur wenn die Ausstattung gelesen wurde. [dc-task:1217700937]
+634. **R7-634** 💡 **Tageslicht-Rechner** Sonnenauf- und -untergang für Stadt und Daten lokal berechnet: „Oslo im Dezember: 6 Stunden Licht“. Formel ohne API, Anzeige in `renderHead` (app.js). (S) [x] Bereits auf main: dayLength/daylightText (web/scoring.js) rechnet ohne API; die Seite zeigt „Tageslicht am Anreisetag“ in den Hinweisen zur Reise (web/app-extra.js) statt in renderHead, das Plugin auf der Unterkunftsseite. [dc-task:0575066353]
+635. **R7-635** 💡 **Außenpool-Saison** Außenpool im März: Hinweis „meist kalt oder geschlossen, Gastgeber fragen“. `AMENITIES.pool` plus Monat. (S) [x] Bereits auf main: Hinweis „extras.poolWinter“ (extension/extras.js) bei Pool und Anreise November bis März (Südhalbkugel entsprechend, nicht in den Tropen). [dc-task:0538285591]
+636. **R7-636** 💡 **Winter-Chips** Kamin und Sauna erscheinen als Wunsch-Chips nur von Oktober bis März. Saisonabhängige Chips in `renderSearch`. (S) [x] Bereits auf main: Kamin- und Sauna-Chip nur Oktober bis März (isColdSeason, season „winter“ in extras.js, Filter in content-search.js). [dc-task:1657920500]
+637. **R7-637** 💡 **Dachwohnung im Hochsommer** „Dachgeschoss“ plus Juli oder August ohne Klimaanlage: „wird heiß“. Regex in `details`. (S) [x] Status: PR. Den Hinweis gab es schon, aber nur für den Titel; jetzt zählt auch die Beschreibung (auch Juni, wie bisher). [dc-task:2768542728]
+638. **R7-638** 💡 **Strandausstattung** „Strandtücher“, „Sonnenschirm“, „Strandstühle“ als Chip für Badeorte. `AMENITIES`. (S) [x] Bereits auf main: Wunsch-Chip „beach“ erkennt Strandtücher, Sonnenschirm, Strandstühle und -liegen (extras.js). Er steht überall, nicht nur bei Badeorten. [dc-task:1985083977]
+639. **R7-639** 💡 **Skikeller und Skibus** Für Winterorte „Skiraum“, „Skibus vor der Tür“ als Chips, sichtbar nur in Bergregionen oder im Winter. `AMENITIES`. (S) [x] Status: PR. Den Chip gab es schon; neu: Er erscheint nur Oktober bis März oder in Alpen, Pyrenäen und Tatra (grobe Kästen). [dc-task:1952594835]
 
 ### Events und Preisspitzen
 
-640. **R7-640** 💡 **Ungewöhnlich teuer erkannt** Liegt der Seitenmedian deutlich über deinen früheren Suchen in derselben Stadt: „heute 1,8× teurer als bei deiner letzten Suche, vielleicht ein Event“. Pool und Verlauf (pool.js). (M)
+640. **R7-640** 💡 **Ungewöhnlich teuer erkannt** Liegt der Seitenmedian deutlich über deinen früheren Suchen in derselben Stadt: „heute 1,8× teurer als bei deiner letzten Suche, vielleicht ein Event“. Pool und Verlauf (pool.js). (M) [x] Bereits auf main: priceHistoryNotes (extension/extras.js) meldet ab dem 1,5-Fachen der letzten Suche in derselben Stadt „… vielleicht ein Event oder Feiertag“ (Verlauf in priceLog, content-search.js). [dc-task:0362118773]
 641. **R7-641** 💡 **Silvester und Feiertage** Um Silvester Hausregeln strenger lesen (Partyverbot, Kaution, Mindestnächte) und gesammelt zeigen. `houseRules`. (S)
 
 ### Mehrere Städte und Roadtrip
