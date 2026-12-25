@@ -58,7 +58,7 @@ function chromeMock(initial = {}) {
       onChanged: { addListener: f => listeners.push(f) },
     },
     i18n: { getUILanguage: () => 'de' }, // Erweiterungsseiten bleiben in Tests deutsch, der Englisch-Test überschreibt das
-    runtime: { getManifest: () => ({ version: JSON.parse(src('manifest.json')).version }) },
+    runtime: { id: 'staymatch-test', getManifest: () => ({ version: JSON.parse(src('manifest.json')).version }) },
   };
 }
 
@@ -74,8 +74,8 @@ function polyfillInnerText(win) {
 const open = [];
 function closeAll() { for (const w of open.splice(0)) try { w.close(); } catch {} } // content-common.js startet einen Intervall-Timer
 
-function makePage({ body = '', url = 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=4', chrome = chromeMock(), scripts = CONTENT_SCRIPTS, test = {}, lang = 'de' } = {}) {
-  const dom = new JSDOM(`<!doctype html><html lang="${lang}"><head></head><body>${body}</body></html>`, { url, runScripts: 'outside-only', pretendToBeVisual: true });
+function makePage({ head = '', body = '', url = 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=4', chrome = chromeMock(), scripts = CONTENT_SCRIPTS, test = {}, lang = 'de' } = {}) {
+  const dom = new JSDOM(`<!doctype html><html lang="${lang}"><head>${head}</head><body>${body}</body></html>`, { url, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   open.push(w);
   polyfillInnerText(w);
