@@ -101,3 +101,14 @@ test('R6-260: jede Karte zeigt bei Gruppen die Spannweite, allein nicht', () => 
   assert.ok(two.html.includes(`Zufriedenheit in der Gruppe: ${Math.min(...two.a.group.scores)}–${Math.max(...two.a.group.scores)}`));
   assert.ok(!card([{ name: 'A', type: 'party' }]).html.includes('Zufriedenheit in der Gruppe'));
 });
+
+require('../web/gruppe.js');
+const G = globalThis.StayMatchGroup;
+const scored = (name, ...scores) => ({ name, group: { scores } });
+
+test('R6-261: dominierte Viertel werden mit einem besseren genannt, Gleichstand nicht', () => {
+  const areas = [scored('Eixample', 50, 50), scored('Gràcia', 70, 55), scored('Born', 90, 30), scored('Zwilling', 70, 55), scored('Sants', 40, 50)];
+  const d = G.dominators(areas);
+  assert.deepEqual([...d].map(([a, b]) => [a.name, b.name]).sort(), [['Eixample', 'Gràcia'], ['Sants', 'Gràcia']]);
+  assert.equal(G.dominators([]).size, 0);
+});

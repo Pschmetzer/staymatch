@@ -56,6 +56,17 @@
       return { name: p.name, best, at, loss: Math.max(0, best - at) };
     }).sort((a, b) => b.loss - a.loss || a.name.localeCompare(b.name));
   }
+  // Pareto (R6-261): Viertel → ein anderes, das für niemanden schlechter und für mindestens eine Person besser ist.
+  // Nach Punktsumme sortiert genügt der Vergleich mit den bisher unübertroffenen Vierteln (Überlegenheit ist transitiv).
+  function dominators(areas) {
+    const out = new Map(), front = [], sum = a => a.group.scores.reduce((x, y) => x + y, 0);
+    for (const a of [...areas].sort((x, y) => sum(y) - sum(x))) {
+      const s = a.group.scores, b = front.find(f => f.group.scores.every((v, i) => v >= s[i]) && f.group.scores.some((v, i) => v > s[i]));
+      if (b) out.set(a, b); else front.push(a);
+    }
+    return out;
+  }
+
   const SMALL = 8; // bis zu diesem Verlust gilt es als „kaum Verzicht“
   function giveUpText(rows) {
     if (!rows.length) return '';
@@ -67,7 +78,7 @@
     return also ? main + ' ' + also : main;
   }
 
-  root.StayMatchGroup = { encodePerson, decodePerson, tokensFrom, mergePeople, giveUp, giveUpText, MAX_PEOPLE };
+  root.StayMatchGroup = { encodePerson, decodePerson, tokensFrom, mergePeople, giveUp, giveUpText, dominators, MAX_PEOPLE };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.StayMatchGroup;
 
   // ---------- Oberfläche (nur in der App) ----------
@@ -140,6 +151,26 @@
     box.innerHTML = `<h3>${head}</h3><p>${esc(giveUpText(rows))}</p><ul>${items}</ul>
       <p class="hint">${note}</p>`;
   }
-  addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
+  // Schalter „dominierte ausblenden“ (app.js filtert) und der Hinweis auf jeder überholten Karte
+  const only = document.createElement('label');
+  only.hidden = true;
+  const onlyLbl = t('Nur Viertel ohne für alle bessere Alternative');
+  only.innerHTML = `<input type="checkbox" id="onlyPareto"> ${onlyLbl}`;
+  $('onlyFav').closest('label').after(only);
+  $('onlyPareto').addEventListener('change', () => A.rescore());
+  function renderPareto() {
+    const v = A.view();
+    only.hidden = !v || v.ppl.length < 2;
+    if (!v || !v.better) return;
+    v.ranked.forEach((a, i) => {
+      const art = $('area-' + i), b = v.better.get(a);
+      if (!art || !b || art.querySelector('.pareto')) return;
+      const line = document.createElement('div');
+      line.className = 'muted pareto';
+      line.textContent = '↗ ' + t('{name} ist für niemanden schlechter und für mindestens eine Person besser.', { name: b.name });
+      art.querySelector('.actions').before(line);
+    });
+  }
+  addEventListener('staymatch:render', () => { try { render(); renderPareto(); } catch (e) { console.debug(e); } });
   render();
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -144,6 +144,8 @@
     '{n} kaputte Links übersprungen.': '{n} broken links skipped.',
     '{n} passten nicht mehr in die Gruppe (höchstens {max}).': '{n} no longer fit in the group ({max} at most).',
     'Wer steckt zurück?': 'Who gives up the most?',
+    'Nur Viertel ohne für alle bessere Alternative': 'Only neighbourhoods with no alternative that is better for everyone',
+    '{name} ist für niemanden schlechter und für mindestens eine Person besser.': '{name} is worse for nobody and better for at least one person.',
     'Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person. Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.': 'Place 1 is compared with the best neighbourhood in this city for each person. The “Fairness” slider changes how much the least satisfied count.',
     '{name}: <b>{at}</b> von {best} möglichen Punkten': '{name}: <b>{at}</b> of {best} possible points',
     'Ortssuche': 'place search',
