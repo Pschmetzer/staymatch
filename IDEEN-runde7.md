@@ -136,7 +136,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 96. **R7-96** 🟠 **Offener Shadow Root** (`extension/content-common.js:82`) `mode: 'open'` erlaubt Airbnbs Skripten, Notiz, Budget und Gründe über `el.shadowRoot` zu lesen. `mode: 'closed'`, Referenz intern halten, Tests über `T`. (S)
 97. **R7-97** 🟠 **Namen der Mitreisenden im Airbnb-DOM** (`extension/content-search.js:187`, `extension/rank.js:315`) Das `title`-Attribut der Plakette enthält alle `why`/`warn`, also z. B. „Lena wäre dort eher unzufrieden“. Seitenskripte können das lesen. Im `title` nur Score und Preis, Details im Shadow-Panel. (S) [x] [dc-task:1483055545]
 98. **R7-98** 🟢 **Kopier-Rückfall legt Text in Airbnbs DOM** (`extension/content-common.js:72`) Das Textfeld hängt an `document.body`, Seitenskripte sehen den kopierten Text samt Notizen. Im eigenen Shadow Root anlegen. (S) [x] [dc-task:3146148070]
-99. **R7-99** 🟠 **Keine eigene CSP für Erweiterungsseiten** (`extension/manifest.json:1-81`) Eine strenge `content_security_policy.extension_pages` mit `img-src 'self'; connect-src 'none'; object-src 'none'` würde „lädt nichts nach“ für das Popup technisch erzwingen. (S)
+99. **R7-99** 🟠 **Keine eigene CSP für Erweiterungsseiten** (`extension/manifest.json:1-81`) Eine strenge `content_security_policy.extension_pages` mit `img-src 'self'; connect-src 'none'; object-src 'none'` würde „lädt nichts nach“ für das Popup technisch erzwingen. (S) [x] [dc-task:4198080251]
 
 ### MV3 und Manifest
 
