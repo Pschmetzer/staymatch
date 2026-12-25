@@ -118,6 +118,7 @@ function itemRow(i) {
 // R7: Einheit aus der Suche; ältere Einträge ohne isTotal: Reisesumme (stay) falls bekannt, sonst ohne Einheit
 function topPrice(l) {
   const M = v => window.StayMatchRank.money(v, l.currency);
+  if (l.monthly) return `${M(l.totalPrice)} ${t('search.unit.month')}`;
   if (l.isTotal === true) return t('popup.price.total', { p: M(l.totalPrice) });
   if (l.isTotal === false) return t('popup.price.night', { p: M(l.totalPrice) });
   return l.stay != null ? t('popup.price.total', { p: M(l.stay) }) : M(l.totalPrice);

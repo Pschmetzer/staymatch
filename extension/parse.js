@@ -19,6 +19,9 @@
 
   const NIGHT_RE = /pro nacht|per night|par nuit|por noche|por noite|a notte|per nacht|za noc|na noc|natt\b|pr\.? nat\b|per nat\b|\/ ?nat\b|\/ ?yö\b|gecelik|gece başına|ανά βράδυ|ανά νύχτα|\bnight\b|\bnacht\b|\bnuit\b|\bnoche\b|\bnotte\b/i; // R7: auch „$120 night“, „80 € Nacht“
 
+  // R5-92: Monatspreis in der Preiszeile (lange Aufenthalte). Ein Monatsrabatt ist kein Monatspreis.
+  const MONTH_RE = /pro monat|per month|\/ ?(?:monat|month|mois|mese|mes|mês|maand)(?![\p{L}])|monatlich(?!\p{L}| rabatt)|\bmonthly\b(?! (?:stay )?discount)|par mois|al mese|(?:por|al) mes(?![\p{L}])|por mês|per maand|miesięcznie|za miesiąc/iu;
+
   function toNumber(s) {
     const m = String(s).match(new RegExp(`^(\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009 ]\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?$`));
     if (!m) return null;
@@ -122,18 +125,21 @@
   const BED_KINDS = [
     { re: /(\d+)\s*(?:Doppelbett(?:en)?|(?:Queen|King)[- ]?size[- ]?Bett(?:en)?|double beds?|queen(?:-size)?(?: beds?)?|king(?:-size)?(?: beds?)?|lits? doubles?|camas? (?:dobles?|matrimoniales?)|letti? matrimoniali?|camas? de casal|dubbelbedden?|łóżk\w* podwójn\w*|dobbeltseng\w*|dubbelsäng\w*)/gi, per: 2 },
     { re: /(\d+)\s*(?:Einzelbett(?:en)?|single beds?|lits? simples?|camas? individuales?|letti? singol[io]|camas? de solteiro|eenpersoonsbedden?|łóżk\w* pojedyncz\w*|enkeltseng\w*|enkelsäng\w*)/gi, per: 1 },
-    { re: /(\d+)\s*(?:Schlafsofas?|Sofabett(?:en)?|sofa beds?|couch(?:es)?|canapés?-lits?|sofás? cama)/gi, per: 1 },
+    { re: /(\d+)\s*(?:Schlafsofas?|Sofabett(?:en)?|Bettsofas?|Ausziehsofas?|Schlafcouch(?:es|en)?|(?:Boden|Luft)matratzen?|(?:floor|air) mattress(?:es)?|sofa beds?|couch(?:es)?|canapés?-lits?|sofás? cama)/gi, per: 1 },
     { re: /(\d+)\s*(?:Etagenbett(?:en)?|bunk beds?|lits? superposés?|literas?|letti? a castello)/gi, per: 2 },
   ];
   // R5-87: Kinderbetten zählen weder als Bett noch als Schlafplatz für Erwachsene
   const CRIB_RE = /(\d+)\s*(?:Kinderbett(?:en)?|Babybett(?:en)?|Reisebett(?:en)?|cribs?|baby cots?|cots?|lits? bébé|lits? parapluie|cunas?|culle?)/gi;
 
+  // Bettenzahl ohne Bettart („3 Betten“)
+  const BEDS_RE = /(\d+)\s*(?:Betten|Bett|beds?|lits?|camas?|letti|letto|bedden|bed|łóżka|łóżko|łóżek|sängar|säng|senger|senge|seng|vuodetta|vuode|κρεβάτια|κρεβάτι|postele|postelí|postel|lůžka|lůžko|lůžek|yatak)(?![\p{L}])/iu;
+
   function details(lines) {
     const t = lines.join(' | ').replace(CRIB_RE, '');
     const g = re => { const m = t.match(re); return m ? +m[1] : null; };
     // R5-86: auch „1 gemeinsames Bad“, „1 Privatbad“, „1 shared bath“ und weitere Sprachen
-    const bath = t.match(/(\d+(?:[.,]5)?)\s*(?:[\p{L}-]+\s+)?(?:Badezimmer|Bäder|Privatbad|Bad|baths?|bathrooms?|salles? de bains?|salle d'eau|baños?|bagni|bagno|badkamers?|banheiros?|banhos?|łazienk\w*|badeværelser?|badrum|badrom|kylpyhuone\w*|μπάνι\w*|koupeln\w*|banyo)(?![\p{L}])/iu);
-    let beds = g(/(\d+)\s*(?:Betten|Bett|beds?|lits?|camas?|letti|letto|bedden|bed|łóżka|łóżko|łóżek|sängar|säng|senge|seng|vuodetta|vuode|κρεβάτια|κρεβάτι|postele|postel|yatak)(?![\p{L}])/iu);
+    const bath = t.match(/(\d+(?:[.,]5)?)\s*(?:[\p{L}-]+\s+)?(?:Badezimmer|Bäder|Privatbad|Bad|baths?|bathrooms?|salles? de bains?|salle d'eau|baños?|bagni|bagno|badkamers?|casas? de banho|banheiros?|banhos?|łazien(?:k\p{L}*|ek)|badeværelser?|badrum|badrom|kylpyhuone\p{L}*|μπάνι\p{L}*|koupel(?:n\p{L}*|en)|banyo)(?![\p{L}])/iu);
+    let beds = g(BEDS_RE);
     if (beds == null) { // nur typisierte Betten ("2 Doppelbetten")
       let n = 0, any = false;
       for (const k of BED_KINDS) for (const m of t.matchAll(k.re)) { n += +m[1]; any = true; }
@@ -156,7 +162,12 @@
     let sleeps = 0, typed = false;
     const kinds = {};
     BED_KINDS.forEach((k, i) => { for (const m of t.matchAll(k.re)) { sleeps += k.per * +m[1]; typed = true; kinds[BED_KEYS[i]] = (kinds[BED_KEYS[i]] || 0) + +m[1]; } });
-    return typed ? { sleeps, bedKinds: kinds } : { sleeps: null };
+    if (!typed) return { sleeps: null };
+    // R5-87: „2 Betten · 1 Schlafsofa“: das Sofa kommt zu den Betten ohne Bettart hinzu, es ersetzt sie nicht.
+    // Ohne bedKinds, weil die Art der 2 Betten unbekannt ist.
+    const plain = t.match(BEDS_RE);
+    if (plain && Object.keys(kinds).every(k => k === 'sofa')) return { sleeps: +plain[1] + sleeps };
+    return { sleeps, bedKinds: kinds };
   }
   // R7 E: Nacht- UND Gesamtpreis, wenn beide in der Preiszeile stehen („120 € pro Nacht · 480 € gesamt“)
   function bothPrices(line) {
@@ -166,6 +177,7 @@
   // R8: Zeile mit Nacht- UND Gesamtpreis: die Einheit gilt für den ERSTEN Betrag („120 € pro Nacht · 480 € insgesamt“ → 120 je Nacht,
   // „480 € insgesamt · 120 € pro Nacht“ → 480 gesamt), nicht für die ganze Zeile.
   function priceFields(line, px, fallbackCur) {
+    if (MONTH_RE.test(line)) return { totalPrice: px.amount, currency: px.currency || fallbackCur || null, isTotal: false, priceWord: true, monthly: true };
     const both = bothPrices(line);
     const cur = px.currency || fallbackCur || null;
     if (both.allTotal != null) {
@@ -179,7 +191,7 @@
   // "Ferienwohnung in Gràcia" → "Gràcia"; nimmt die LETZTE Präposition ("Zimmer im Zentrum in Rom" → "Rom")
   function localityFromTitle(kind) {
     // R5-88: „Wohnung in Gràcia, Barcelona“ → „Gràcia“ (erster Teil vor dem Komma)
-    const m = String(kind || '').match(/^.*(?:^|\s)(?:in|im|à|en|a|i|em|ad|bei|dans|nel|nella|w|v|ve|am|auf|σε|στο|στη)\s+(.+?)\s*$/i); // R7: w, v, am, auf, σε
+    const m = String(kind || '').match(/^.*(?:^|\s)(?:in|im|à|en|a|i|em|ad|bei|dans|nel|nella|w|we(?=\s+W[rł])|na|v|ve|am|auf|σε|στο|στη)\s+(.+?)\s*$/i); // R7: w, v, am, auf, σε; R5-88: polnisch „na“, „we Wrocławiu“
     return m ? m[1].split(',')[0].trim() || null : null;
   }
 
@@ -349,7 +361,7 @@
     }).filter(x => x.id);
   }
 
-  const PRICE_KEYS = ['totalPrice', 'currency', 'isTotal', 'priceWord', 'discounted', 'nightPrice', 'allTotal'];
+  const PRICE_KEYS = ['totalPrice', 'currency', 'isTotal', 'priceWord', 'discounted', 'nightPrice', 'allTotal', 'monthly'];
   // Zusammenführen: State liefert Koordinaten/Details, DOM sagt, was gerade sichtbar ist.
   // Preis: Stimmt der DOM-Betrag mit dem State überein, gilt der State (er kennt "Gesamtpreis" sicher).
   // Weicht er ab (State veraltet, z. B. Seite 2 oder anderer Zeitraum), gilt der DOM-Betrag; "gesamt" nur,
@@ -429,8 +441,18 @@
     const nights = raw != null && isFinite(raw) ? Math.max(0, raw) : null;
     const n = k => +(q.get(k) || 0) || null;
     // R5-92: flexible Daten und Monatsmiete: Preise sind dann nicht je Nacht vergleichbar
-    const flexible = !!(q.get('date_picker_type') === 'flexible_dates' || q.getAll('flexible_trip_lengths[]').length || q.get('monthly_length') || q.get('monthly_start_date'));
-    return { checkin: ci, checkout: co, nights, adults: n('adults'), children: n('children'), infants: n('infants'), pets: n('pets'), flexible };
+    const flexible = !!(q.get('date_picker_type') === 'flexible_dates' || q.get('date_picker_type') === 'monthly_stay' || q.getAll('flexible_trip_lengths[]').length || q.get('monthly_length') || q.get('monthly_start_date'));
+    // R5-91: Gäste, die ein Bett brauchen: Erwachsene und Kinder (Babys nicht)
+    const guests = n('adults') ? n('adults') + (n('children') || 0) : null;
+    return { checkin: ci, checkout: co, nights, guests, adults: n('adults'), children: n('children'), infants: n('infants'), pets: n('pets'), flexible };
+  }
+
+  // R5-93: Filter, die du in der Airbnb-Suche gesetzt hast. priceMax gilt je Nacht (ungeprüft live).
+  function searchFilters(url) {
+    const q = new URL(url).searchParams;
+    const types = q.getAll('room_types[]');
+    const max = +q.get('price_max');
+    return { priceMax: max > 0 && isFinite(max) ? Math.round(max) : null, wholeOnly: types.length === 1 && types[0] === 'Entire home/apt' };
   }
 
   // ---- Textfunktionen für die Unterkunftsseite (reiner Text rein, Befund raus) ----
@@ -607,7 +629,7 @@
 
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
-    diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
+    diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
     bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

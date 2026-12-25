@@ -350,10 +350,8 @@
     if (x.floors && (kids || people >= 4)) info.push(tr('extras.floors'));
     if (x.loft) (kids ? warn : info).push(tr('extras.loft'));
     // Betten-Check (Nr. 183/184): genug Schlafplätze für die Gruppe? Nur mit gelesenen Betten, Kinderbetten zählen nicht.
-    // Zählt die Gästezahl aus der Airbnb-Adresse (Erwachsene), kommen die Kinder dazu; Babys brauchen kein eigenes Bett
-    const bedPeople = people + (ctx.peopleSource === 'airbnb' ? (ctx.children || 0) : 0);
-    if (bedPeople >= 2) {
-      const people = bedPeople;
+    // Die Personenzahl enthält die Kinder der Airbnb-Suche schon (parse.searchParams.guests); Babys brauchen kein eigenes Bett
+    if (people >= 2) {
       const kinds = ctx.bedKinds && typeof ctx.bedKinds === 'object' ? ctx.bedKinds : null;
       const list = kinds ? ['double', 'single', 'sofa', 'bunk'].filter(k => kinds[k]).map(k => tr('extras.bed.kind.' + k, { n: kinds[k] })) : [];
       // Nur ein Teil der Betten einer Bettart zugeordnet (z. B. 4 Betten, 1 Doppelbett erkannt): Kapazität unvollständig, nur die Bettenzahl prüfen
