@@ -26,6 +26,11 @@ for (const f of js) {
 const walk = (dir) => existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]) : [];
 for (const f of walk('web/data').filter((f) => f.endsWith('.json'))) if (size(f) > 2_500_000) errors.push(`${f}: ${size(f)} > 2500000 Bytes`);
 for (const f of [...walk('web'), ].filter((f) => /\.(png|jpe?g|webp)$/.test(f) && !f.includes('/data/'))) if (size(f) > 400_000) errors.push(`${f}: ${size(f)} > 400000 Bytes`);
+// Fotos der Startseite: Regel aus LUMINA-PROMPTS.md („jede Datei unter 150 KB“)
+for (const f of walk('web/media').filter((f) => /^web\/media\/[^/]+\.(jpe?g|webp)$/.test(f))) if (size(f) >= 150_000) errors.push(`${f}: ${size(f)} >= 150000 Bytes (LUMINA-PROMPTS.md)`);
+// Städtekacheln in voller Größe (680 px, ohne die -340-Fassungen): Gesamtbudget aller zehn (R7-331)
+const tiles = walk('web/media/staedte').filter((f) => f.endsWith('.webp') && !f.endsWith('-340.webp')).reduce((n, f) => n + size(f), 0);
+if (tiles > 820_000) errors.push(`web/media/staedte (680 px) zusammen: ${tiles} > 820000 Bytes`);
 if (total > LIMITS.jsTotal) errors.push(`web/*.js zusammen: ${total} > ${LIMITS.jsTotal} Bytes`);
 // In GitHub Actions: Größen ins Job-Summary, damit Wachstum je PR sichtbar wird
 if (process.env.GITHUB_STEP_SUMMARY) {

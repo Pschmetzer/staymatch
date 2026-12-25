@@ -43,3 +43,11 @@ test('R5-166: FAQPage deckt sich mit dem sichtbaren Text, WebApplication, llms.t
   assert.match(fs.readFileSync(path.join(web, 'llms.txt'), 'utf8'), /staymatch\.pro\/staedte\/barcelona\)/);
   assert.match(fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/staymatch\.pro\/staedte<\/loc><lastmod>\d{4}-\d\d-\d\d</);
 });
+
+test('Stadtseiten und Übersicht: kein Inline-<style>, Regeln stehen in legal.css (R6-432)', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const web = path.join(__dirname, '..', 'web');
+  const pages = ['staedte', 'en/cities'].flatMap((d) => fs.readdirSync(path.join(web, d)).map((f) => `${d}/${f}`)).concat('staedte.html', 'en/cities.html');
+  for (const f of pages) assert.doesNotMatch(fs.readFileSync(path.join(web, f), 'utf8'), /<style|\sstyle=/, f);
+  assert.match(fs.readFileSync(path.join(web, 'legal.css'), 'utf8'), /\.stadt \.bars\{/);
+});
