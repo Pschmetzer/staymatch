@@ -154,7 +154,7 @@ Dateipfade: `ext/` = `extension/`.
 - R5-122 🟠 `ext/content-listing.js:56-64`: Nach 👍/👎 wird das Panel neu gebaut, das Notizfeld geht verloren.
 - R5-123 🟠 `ext/pool.js:32-36`: Überlauf-Logik wirft nach Einfügereihenfolge statt Alter weg. `KEEP` lässt Bild und `propertyId` weg.
 - R5-124 🟠 `ext/content-common.js:129-135`: Tastenkürzel `Alt+Shift+Buchstabe` kollidiert unter Windows/Linux mit dem Layoutwechsel. Über `chrome.commands` konfigurierbar machen.
-- R5-125 🟠 `ext/hints.js:23-34`: Verneinung nur 30 Zeichen davor, „laut, aber nicht schlimm“ zählt als Warnung. Muster nur DE/EN, FR/ES/IT fehlen.
+- [x] R5-125 🟠 `ext/hints.js:23-34`: Verneinung nur 30 Zeichen davor, „laut, aber nicht schlimm“ zählt als Warnung. Muster nur DE/EN, FR/ES/IT fehlen. [dc-task:3872586721] Status: PR. Entwarnung nach dem Treffer („laut, aber nicht schlimm“) zählt nicht mehr als Warnung; alle Stichworte haben jetzt auch FR/ES/IT. Das Fenster von 30 Zeichen für Verneinungen davor bleibt (Grenze ist der Teilsatz).
 
 ## H. Plugin: Popup und Store 🟠
 
