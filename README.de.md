@@ -40,7 +40,7 @@ Alle Daten bleiben lokal in `chrome.storage.local`. Das Plugin liest nur Seiten,
 
 ## Daten und Hinweise
 - Orte und Viertel: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende (ODbL), über Nominatim und Overpass. Vorab geladene Städtedaten und ihre Entstehung: [web/data/NOTICE.md](web/data/NOTICE.md).
-- Kein offizielles Produkt und nicht mit Airbnb verbunden. Die Erweiterung liest nur Seiten, die du selbst öffnest.
+- Kein offizielles Produkt und nicht mit Airbnb verbunden.
 
 Lizenz: Code MIT, Kartendaten ODbL (siehe [THIRD_PARTY.md](THIRD_PARTY.md))
 

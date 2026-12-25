@@ -46,7 +46,7 @@ All data stays local in `chrome.storage.local`. The extension only reads pages y
 
 ## Data and notes
 - Places and neighbourhoods: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), via Nominatim and Overpass. Prefetched city data and how it is built: [web/data/NOTICE.md](web/data/NOTICE.md).
-- Not an official product and not affiliated with Airbnb. The extension only reads pages you open yourself.
+- Not an official product and not affiliated with Airbnb.
 
 License: code MIT, map data ODbL (see [THIRD_PARTY.md](THIRD_PARTY.md))
 
