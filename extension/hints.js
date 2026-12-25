@@ -489,6 +489,40 @@
   // R8: „jüngste“ stimmt nur, wenn die Texte neueste zuerst kommen. Airbnb sortiert standardmäßig nach Relevanz:
   // ohne opts.newestFirst (der Aufrufer muss die Sortierung kennen) gibt es keine Aussage über „zuletzt“.
   const renovated = (texts, recent = 5, opts = {}) => !!opts?.newestFirst && (texts || []).slice(0, recent).some(t => RENOV.test(t));
+  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
+  const MONTHS = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
+  const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
+  const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
+  const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
+  function reviewDate(text, now = Date.now()) {
+    const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
+    if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
+    if (!abs) return null;
+    return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
+  }
+  // R7-534: Renovierung oder neue Matratzen in Bewertungen des letzten Jahres entwerten ältere Warnungen dazu.
+  // Nur wenn jede Bewertung mit dieser Warnung datiert und älter ist; eine neuere Klage hebt das auf.
+  // „renovierungsbedürftig“ oder „keine neuen Matratzen“ zählen nicht.
+  const NEW_BED = U(/\b(neuen?\s+matratzen?|new\s+mattress(es)?)\b/);
+  const NEW_FLAT = U(/\b((neu|frisch|kürzlich)\s+renovierte?[nrs]?|(newly|freshly|recently|just)\s+renovated)\b/);
+  const BED_IDS = ['Matratze schlecht', 'Bett unbequem'], FLAT_IDS = [...BED_IDS, 'Geruch/Feuchtigkeit', 'Warmwasser'];
+  const says = (text, re) => String(text).split(/(?<=[.!?])\s+|\n+/).some(s => { const m = s.match(re); return !!m && !NEG.test(s.slice(0, m.index).split(CLAUSE_G).pop()); });
+  function renovationOutdated(texts, now = Date.now()) {
+    const list = (texts || []).map(x => ({ x: String(x).split(REPLY_RE)[0], d: reviewDate(x, now) }));
+    const newest = Math.max(...list.map(r => r.d ?? -Infinity));
+    const since = new Map(); // Kennung → frühestes Datum einer jüngeren Bewertung, die Neues meldet
+    for (const r of list) {
+      if (r.d == null || newest - r.d > 365 * 864e5) continue;
+      const ids = says(r.x, NEW_FLAT) ? FLAT_IDS : says(r.x, NEW_BED) ? BED_IDS : [];
+      for (const id of ids) since.set(id, Math.min(since.get(id) ?? Infinity, r.d));
+    }
+    if (!since.size) return [];
+    const found = list.map(r => ({ d: r.d, ids: new Set(hintCounts(r.x).filter(e => !e.pos).map(e => e.id)) }));
+    return [...since].filter(([id, d]) => {
+      const complaints = found.filter(r => r.ids.has(id));
+      return complaints.length && complaints.every(r => r.d != null && r.d < d);
+    }).map(([id]) => id);
+  }
   // Stichwort-Trend: Lob „sauber“ in den neuesten 10 gegen ältere (Reihenfolge wie auf der Seite: neueste zuerst)
   function keywordTrend(texts, label = 'sauber', opts = {}) {
     if (!opts?.newestFirst) return null; // R8: Reihenfolge unbekannt (Relevanz-Sortierung) → kein Trend behaupten
@@ -507,5 +541,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, returningGuests, reviewDate, renovationOutdated, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);

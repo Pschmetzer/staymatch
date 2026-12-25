@@ -731,7 +731,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 531. **R7-531** 💡 **Nachbarn-Ärger** „Nachbarn beschwerten sich“, „Hausverwaltung kam“ als Warnung für Gruppen. `hints.js`. (S)
 532. **R7-532** 💡 **Lärm-Zeitfenster** Uhrzeiten aus Bewertungen sammeln („ab 2 Uhr laut“, „um 6 Müllabfuhr“) und als „laut meist nachts“ oder „morgens“ zeigen. `hints.js`. (S)
 533. **R7-533** 💡 **Konkrete Zahlen zitieren** „10 Minuten zur Metro“, „3. Stock ohne Aufzug“ als kurze Faktenzitate im Panel. Regex Zahl plus Einheit in `hints.js`. (M)
-534. **R7-534** 💡 **Renovierung entwertet alte Kritik** „neu renoviert“, „neue Matratzen“ in jüngsten Bewertungen: ältere Warnungen zu diesem Thema abschwächen. `hints.js` plus Datum. (M)
+534. [x] **R7-534** 💡 **Renovierung entwertet alte Kritik** „neu renoviert“, „neue Matratzen“ in jüngsten Bewertungen: ältere Warnungen zu diesem Thema abschwächen. `hints.js` plus Datum. (M) Status: PR – gebaut: meldet eine datierte Bewertung Renovierung oder neue Matratzen, rücken ältere Warnungen dazu nach „Mehr Hinweise“ („evtl. überholt“). [dc-task:4245859946]
 535. **R7-535** 💡 **Gästemix** Grob zählen, wer dort war (Paare, Familien, Dienstreisen, Freunde), und mit deiner Reiseart vergleichen: „meist Paare, ihr seid 6 Freunde“. `hints.js`. (M)
 536. **R7-536** 💡 **Bewertungsdichte** Bewertungen pro Monat seit Start: sehr viele heißt beliebt und viel Verschleiß, eine Lücke von 8 Monaten heißt Pause oder Problem. Daten aus `roomData`. (S)
 537. **R7-537** 💡 **Sprachvielfalt als Echtheitszeichen** Bewertungen in vielen Sprachen sprechen für echte internationale Gäste; nur eine Sprache plus kurze Texte verstärkt `fakeReviewHint` (rank.js). (S)

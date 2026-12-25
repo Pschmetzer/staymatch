@@ -83,6 +83,7 @@
     return {
       ...found,
       reviewTexts, // R6-135: nur für die Auswertung auf dieser Seite, wird nicht gespeichert
+      allTexts: reviewEls.map(e => e.innerText || ''),
       id, url: location.origin + location.pathname,
       title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
@@ -124,6 +125,7 @@
     pendingNotes.clear();
   }
   const roomTexts = new Map(); // Bewertungstexte je Unterkunft, nur solange die Seite offen ist (R6-135)
+  const roomAllTexts = new Map(); // dasselbe ungekürzt und vollzählig (R7-534), auch nie gespeichert
   let currentRoom = null;
   // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
   let seen = null;
@@ -152,8 +154,9 @@
     const left = () => location.pathname.match(P.ROOM_RE)?.[1] !== id;
     if (left()) return;
     const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
-    const { _readOk, _missing, reviewTexts, ...data } = roomData(id);
+    const { _readOk, _missing, reviewTexts, allTexts, ...data } = roomData(id);
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
+    if (allTexts.length) roomAllTexts.set(id, allTexts);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
     SMC.recordQuality([data]);
@@ -249,7 +252,6 @@
     else if (lang === 1 && rt.length >= 8 && rt.every(x => String(x).length < 80)) out.info.push(t('room.rv.short'));
     const nf = H.numberFacts?.(rt) || [];
     if (nf.length) out.info.push(t('room.rv.facts', { list: nf.map(x => t('room.rv.quote', { x })).join(', ') }));
-    if (H.renovated?.(rt)) out.info.push(t('room.rv.renovated'));
     for (const c of X?.claimConflicts(item.extra?.claims, item.hints) || []) out.warn.push(c);
     const hr = H.hostReplies?.(rt);
     if (hr) out.info.push(hr.replied ? t('room.rv.replied', { replied: hr.replied, critical: hr.critical }) + (hr.fixing ? t('room.rv.fixing', { fixing: hr.fixing }) : '') : t('room.rv.noReply', { critical: hr.critical }));
@@ -288,9 +290,13 @@
     const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
     if (currentRoom && currentRoom.item.id !== item.id) SMC.rootOf('sm-room')?.querySelector('.box')?.setAttribute('data-stale', '');
     currentRoom = { item, ctx, setVote, copiedContact: ctx.copiedContact, redraw: () => roomPanel(item, area, ctx), warnContact: () => { if (!ctx.copiedContact) roomPanel({ ...item, note: note.value }, area, { ...ctx, copiedContact: true }); } };
-    const conflicts = R.reviewConflicts(item.hints, ctx.wishes);
+    // R7-534: Warnungen, die älter als eine gemeldete Renovierung sind, wandern abgeschwächt nach „Mehr Hinweise“
+    const outdated = H.renovationOutdated(roomAllTexts.get(item.id) || []);
+    const isOld = x => { const e = H.readHint(x); return !e.positive && outdated.includes(e.key); };
+    const oldWarns = H.warnings((item.hints || []).filter(isOld)), hints = (item.hints || []).filter(x => !isOld(x));
+    const conflicts = R.reviewConflicts(hints, ctx.wishes);
     // Warnungen, die schon als Konflikt mit deinen Wünschen genannt sind, nicht doppelt zeigen
-    const warns = H.warnings(item.hints).filter(w => !conflicts.some(c => c.endsWith(w.replace(/^⚠️\s*/, ''))));
+    const warns = H.warnings(hints).filter(w => !conflicts.some(c => c.endsWith(w.replace(/^⚠️\s*/, ''))));
     const ppn = item.pricePerNight && ctx.people > 1 ? Math.round(item.pricePerNight / ctx.people) : null;
     // R6-83: sichtbare Beschriftung (der Platzhalter verschwindet beim Tippen) und verknüpfter Hilfetext
     const note = h('textarea', { id: 'sm-note', placeholder: t('room.note.placeholder'), 'aria-describedby': 'sm-note-hint' });
@@ -321,6 +327,7 @@
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
     const topWarnExtra = [];
     const rv = reviewNotes(item, ctx.people);
+    if (oldWarns.length) rv.info.push(t('room.rv.beforeRenov', { list: oldWarns.map(x => x.replace(/^⚠️\s*/, '')).join(', ') }));
     // R7 E: Teilnoten, Rabatt, Last-Minute, Gastgeber-Bilanz, Videocall-Ruhe, Kontaktdaten kopiert
     const sr = X ? X.subRatingNotes(item.subRatings, ctx.wishes) : { warn: [], info: [] };
     rv.warn.push(...sr.warn); rv.info.push(...sr.info);
