@@ -10,6 +10,8 @@ Your helper for finding the right Airbnb faster. The Chrome extension scores eve
 
 **Live:** https://staymatch.pro · Concept and roadmap: [KONZEPT.md](KONZEPT.md) (German)
 
+**Our promise:** the ranking stays free, with no ads and no paid placement.
+
 ## How it works
 1. **Directly:** Open an Airbnb search and choose your budget per night and wishes in the StayMatch panel (entire place, no commercial hosts, Superhost, 20+ reviews, quiet/clean/Wi-Fi).
 2. **Optionally first:** Enter city, dates, budget, interests and wishes in the neighbourhood finder → matching neighbourhoods. “See stays here” opens the search with dates, guests, price limit and map area; your wishes and budget are passed to the extension.

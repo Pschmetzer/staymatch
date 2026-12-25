@@ -1029,5 +1029,5 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 750. **R7-750** 💡 **Unterstützer-Code ohne Konto** Wer spendet, bekommt einen signierten Code, der lokal ein Dankes-Design freischaltet und offline geprüft wird. (M)
 751. **R7-751** 💡 **Gedrucktes Viertel-Quartett** Kartenspiel der Städte als Druckprodukt, ohne Nutzerdaten. Konflikt: ODbL-Hinweis auf jeder Karte nötig. (M)
 752. **R7-752** 💡 **Workshops für Vereine** Bezahlte Kurzworkshops „Gruppenreisen fair planen“ für Vereine und Schulen, Werkzeug bleibt kostenlos. (S)
-753. **R7-753** 💡 **Kernversprechen schriftlich** README und Website versprechen: Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung. (S)
+753. [x] **R7-753** 💡 **Kernversprechen schriftlich** README und Website versprechen: Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung. (S) Status: PR (Versprechen in README, README.de und in der Kosten-Frage der Startseite DE/EN) [dc-task:1030099483]
 754. **R7-754** 💡 **Datenpflege durch Städte** Tourismusämter finanzieren die Datenpflege ihrer Stadtseite. Konflikt: Unabhängigkeit; nur „Daten geprüft mit“, nie Einfluss auf Wertung, offen ausgewiesen. (M)
