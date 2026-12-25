@@ -2,7 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const D = require('./helpers/dom.js');
-const R = require('../extension/rank.js');
+require('../extension/rank.js');
+const R = globalThis.StayMatchRank;
 const { makePage, chromeMock, searchBody, shadow, until, sleep } = D;
 const skip = !D.JSDOM && 'jsdom nicht installiert (npm install --prefix tests)';
 test.after(D.closeAll);
