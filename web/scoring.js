@@ -268,6 +268,9 @@
     return Math.max(0, Math.min(100, Math.round((sp / t) * (1 - pen) * 100)));
   }
 
+  const hasWishes = p => Object.values(p.w || weightsOf(p)).some(Boolean);
+  // Index der unzufriedensten Person unter denen mit Wünschen (sonst der ersten)
+  const weakest = (ppl, scores) => scores.reduce((m, x, i) => hasWishes(ppl[i] || {}) && (m < 0 || x < scores[m]) ? i : m, -1);
   // Fairness: 60 % schwächste Person (Maximin) + 40 % Durchschnitt
   function groupScore(norm, people, fairness = 0.6) {
     const f = cleanFairness(fairness);
@@ -275,8 +278,11 @@
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
     const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); return norm.anchor != null ? Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor) : s; });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
-    const min = Math.min(...scores);
-    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+    // Wer nichts gewählt hat (alle Regler 0), sagt nichts über das Viertel aus: zählt nicht in Minimum und Schnitt
+    const voting = scores.filter((_, i) => hasWishes(people[i]));
+    const counted = voting.length ? voting : scores;
+    const min = Math.min(...counted);
+    const avg = counted.reduce((a, b) => a + b, 0) / counted.length;
     return { total: Math.round(f * min + (1 - f) * avg), scores, min, avg: Math.round(avg) };
   }
 
@@ -293,11 +299,12 @@
       const w = min < 60 ? weakness(a.norm, a.counts, people[0].w || weightsOf(people[0])) : null;
       return !w ? t('Solide für dich.') : w.kind === 'missing' ? t('Dir fehlt hier etwas {label}.', { label: w.label }) : t('Hier gibt es dir zu viel {label}.', { label: w.label });
     }
-    if (scores.every(x => x >= 70)) return t('Passt für alle gut.');
-    const lowIdx = scores.indexOf(min), low = people[lowIdx];
+    const counts = scores.filter((_, i) => hasWishes(people[i])); // ohne Wünsche keine Aussage über diese Person
+    if (counts.every(x => x >= 70)) return t('Passt für alle gut.');
+    const low = people[weakest(people, scores)];
     const weak = low && min < 60 ? weakness(a.norm, a.counts, low.w || weightsOf(low)) : null;
     if (!weak) return t('Solide für die ganze Gruppe.');
-    const who = people.filter((_, i) => scores[i] < 60).length;
+    const who = counts.filter(x => x < 60).length;
     const lead = who > 1 ? t('Für {n} Personen knapp', { n: who }) : people.length > 2 ? t('Gut für die meisten') : t('Nicht für beide ideal'), o = { lead, name: low.name, min, label: weak.label };
     return weak.kind === 'missing' ? t('{lead}: {name} ({min}) vermisst {label}.', o) : t('{lead}: {name} ({min}) stört sich an viel {label}.', o);
   }
@@ -625,7 +632,7 @@
   function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas }) {
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
       areas: areas.map(a => {
-        const j = a.group.scores.indexOf(a.group.min);
+        const j = weakest(ppl, a.group.scores);
         return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };
       }) };
   }
@@ -756,7 +763,7 @@
   // Diese Viertel passen nicht: die schwächsten mit Grund (für wen, was fehlt oder stört)
   function worstAreas(areas, ppl, n = 3) {
     return [...areas].sort((a, b) => a.group.total - b.group.total).slice(0, n).map(a => {
-      const i = a.group.scores.indexOf(Math.min(...a.group.scores)), p = ppl[i] || ppl[0];
+      const i = weakest(ppl, a.group.scores), p = ppl[i] || ppl[0];
       const w = p ? weakness(a.norm, a.counts, wOf(p)) : null;
       const o = { label: w && w.label, who: ppl.length === 1 ? t('dich') : p.name };
       return { name: a.name, total: a.group.total, reason: !w ? t('kaum etwas, was ihr sucht') : w.kind === 'missing' ? t('wenig {label} für {who}', o) : t('zu viel {label} für {who}', o) };
@@ -816,7 +823,7 @@
     const tr = a.nearest && a.nearest.transit;
     s.push(tr == null ? t('Keine Bahn in der Nähe.') : tr <= 400 ? t('Bahn ganz nah.') : tr <= 900 ? t('Bahn zu Fuß gut erreichbar.') : t('Bahn etwas weiter weg.'));
     if (a.centerDist != null) s.push(a.centerDist <= 2000 ? t('Nah am Zentrum.') : a.centerDist <= 5000 ? t('Etwas außerhalb.') : t('Weit vom Zentrum.'));
-    if (ppl.length > 1 && Math.min(...a.group.scores) < 50) s.push(t('Nicht für alle gut.'));
+    if (ppl.length > 1 && a.group.scores[weakest(ppl, a.group.scores)] < 50) s.push(t('Nicht für alle gut.'));
     return s.join(' ');
   }
 
@@ -1022,7 +1029,7 @@
     if (ppl.length < 2 || !best) return { mem, hint: null };
     const all = mem && typeof mem === 'object' && !Array.isArray(mem) ? { ...mem } : {}, sig = groupSig(ppl);
     const e = all[sig] && typeof all[sig] === 'object' ? { ...all[sig] } : {};
-    const i = best.group.scores.indexOf(Math.min(...best.group.scores));
+    const i = Math.max(0, weakest(ppl, best.group.scores));
     const now = { q: String(q).slice(0, 80), name: ppl[i].name, s: best.group.scores[i], a: best.name };
     if (e.last && e.last.q !== now.q) e.prev = e.last;
     e.last = now; all[sig] = e;

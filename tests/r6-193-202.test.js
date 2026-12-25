@@ -54,3 +54,15 @@ test('R6-201: ohne Viertel entstehen Ersatzgegenden, zu wenige Orte bleiben ohne
   assert.deepEqual(SM.buildData(two.slice(0, 3)).areas, []);
   assert.match(SM.airbnbUrl({ lat: 50, lon: 10, name: '', city: 'Ulm' }), /\/s\/Ulm\/homes/);
 });
+
+test('R6-202: eine Person ohne Wünsche zieht die Gruppe nicht auf 0', () => {
+  const norm = { party: 1, chill: 0.2 };
+  const zero = { name: 'Null', custom: Object.fromEntries(Object.keys(C.CATEGORIES).map(k => [k, 0])) };
+  const tom = { name: 'Tom', type: 'party' };
+  const alone = SM.groupScore(norm, [tom]), both = SM.groupScore(norm, [zero, tom]);
+  assert.equal(both.total, alone.total);
+  assert.deepEqual(both.scores, [0, alone.scores[0]]);
+  const s = SM.summary({ norm, counts: {}, group: both }, [zero, tom]);
+  assert.ok(!s.includes('Null'), s);
+  assert.equal(SM.groupScore(norm, [zero]).total, 0, 'niemand hat gewählt: wie bisher 0');
+});
