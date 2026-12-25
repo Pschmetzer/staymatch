@@ -1025,6 +1025,16 @@
     return best || (all && known === all ? { closed: true } : null);
   }
 
+  // R7-714: Restaurants mit bekannten Zeiten und wie viele an mindestens einem Tag nach 22 Uhr offen haben (Küche kann früher schließen)
+  function lateFood(a, pois, radius = RADIUS.area) {
+    let late = 0, known = 0;
+    for (const p of placesAround(a, pois, radius)) {
+      const w = p.tags.amenity === 'restaurant' && openingWeek(p.tags.opening_hours);
+      if (w) { known++; if (w.some(day => day.some(([, to]) => to > 22 * 60))) late++; }
+    }
+    return { late, known };
+  }
+
   // „Chillen“ gemischt aus Parks und Cafés: hier getrennt gezählt (Anzeige, der Wert bleibt unverändert). Strand und Spa zählen nicht mit.
   function chillSplit(a, pois, radius = RADIUS.area) {
     let parks = 0, cafes = 0;
@@ -1229,7 +1239,7 @@
     return { mem: all, hint: p && ppl.some(x => x.name === p.name) && p.s < 70 ? { name: p.name, score: p.s, city: p.q, area: p.a } : null };
   }
 
-  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance, openingWeek, sundayShops, marketDay,
+  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance, openingWeek, sundayShops, marketDay, lateFood,
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----

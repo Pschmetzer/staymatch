@@ -147,6 +147,8 @@
       if (kidsWanted && f.pairs) { const fam = f.pairs === 1 ? t('{n} Spielplatz mit Café daneben', { n: f.pairs }) : t('{n} Spielplätze mit Café daneben', { n: f.pairs }); rows.push(`<div>🛝 ${fam}</div>`); }
       const su = SM.sundayShops(a, v.pois, v.r);
       if (su.known >= 5) { const suT = t('Sonntags offen: {k} von {n} Läden mit bekannten Zeiten', { k: su.open, n: su.known }); rows.push(`<div class="muted">📅 ${suT}</div>`); }
+      const lf = SM.lateFood(a, v.pois, v.r);
+      if (lf.known >= 5) { const lfT = t('Nach 22 Uhr offen: {k} von {n} Restaurants mit bekannten Zeiten (Küche kann früher schließen)', { k: lf.late, n: lf.known }); rows.push(`<div class="muted">🌙 ${lfT}</div>`); }
       const cs = SM.chillSplit(a, v.pois, v.r);
       const csT = t('{p} Parks und Gärten, {c} Cafés (getrennt gezählt)', { p: cs.parks, c: cs.cafes }), csHint = cs.cafesOnly ? ' · ' + t('Viele Cafés, aber kein Park im Umkreis') : '';
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);

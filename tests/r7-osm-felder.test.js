@@ -45,3 +45,8 @@ test('R7-713: Markt mit Öffnungstag im Zeitraum, sonst geschlossen oder unbekan
   assert.equal(SM.marketDay(AREA, [...pois, m('', 0.002, 'Ohne')], 800, '2026-05-06', '2026-05-07'), null);
   assert.equal(SM.marketDay(AREA, pois, 800, '', ''), null);
 });
+
+test('R7-714: Spät offen zählt Restaurants nach 22 Uhr, auch über Mitternacht', () => {
+  const r = (h, i) => poi({ amenity: 'restaurant', opening_hours: h }, i * 1e-4);
+  assert.deepEqual(SM.lateFood(AREA, [r('Mo-Su 12:00-22:00', 1), r('Mo-Sa 19:00-23:30', 2), r('18:00-01:00', 3), r('', 4), poi({ amenity: 'bar', opening_hours: '24/7' })]), { late: 2, known: 3 });
+});
