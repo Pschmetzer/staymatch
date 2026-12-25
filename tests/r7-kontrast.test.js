@@ -61,3 +61,12 @@ test('legal.css: Text-Token erfüllen 4,5:1 in Hell und Dunkel', () => {
 });
 
 module.exports = { ratio };
+
+test('Weißer Text auf Akzentflächen (404-Knopf, .cta der Stadtseiten) hat 4,5:1 in Hell und Dunkel (R6-405)', () => {
+  const css = read('legal.css'), page = read('404.html');
+  const light = vars(/:root\{([^}]*)\}/.exec(css)[1]).accent;
+  const bg = (src, re) => re.exec(src)[1];
+  for (const [name, color] of [['hell', light], ['404 dunkel', bg(page, /\[data-theme="dark"\] \.row a\.main\{background:(#\w+)/)], ['.cta dunkel', bg(css, /\[data-theme="dark"\] \.cta:not\(\.alt\)\{background:(#\w+)/)]]) {
+    assert.ok(ratio('#fff', color) >= 4.5, `${name}: weiß auf ${color} nur ${ratio('#fff', color).toFixed(2)}:1`);
+  }
+});
