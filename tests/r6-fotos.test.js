@@ -57,3 +57,9 @@ test('R6-23: Kachel mit Initialen und Emoji; kaputtes Foto wird entfernt', { ski
   assert.equal(ph.querySelector('img'), null);
   assert.ok(ph.querySelector('.fallback'));
 });
+
+test('R6-24: das Kartenfoto ist dekorativ, der Name steht nur im Link', { skip }, async () => {
+  const { box } = await panel();
+  for (const img of box.querySelectorAll('.ph img')) assert.equal(img.getAttribute('alt'), '');
+  assert.ok(box.querySelector('.item a.name').textContent);
+});

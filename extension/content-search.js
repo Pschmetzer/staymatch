@@ -206,9 +206,10 @@
     [/haus|villa|house|cottage|chalet|finca|maison|casa|huis|dom\b/i, '🏡']];
   const typeEmoji = kind => { const k = String(kind || '').split(/\s(?:in|à|en|a|w)\s/)[0]; return (TYPES.find(([re]) => re.test(k)) || [null, '🏢'])[1]; };
   const initials = l => (String(l.title || l.kind || '').match(/[\p{L}\p{N}]+/gu) || []).slice(0, 2).map(w => Array.from(w)[0].toUpperCase()).join('');
+  // R6-24: alt="" (dekorativ): den Namen sagt schon der Link direkt darunter
   function photo(l) {
     const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
-    const img = l.image && !settings.blind ? h('img', { alt: l.title || l.kind || '', loading: 'lazy', referrerpolicy: 'no-referrer', src: l.image, onerror: e => e.target.remove() }) : null;
+    const img = l.image && !settings.blind ? h('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', src: l.image, onerror: e => e.target.remove() }) : null;
     return [tile, img];
   }
 
