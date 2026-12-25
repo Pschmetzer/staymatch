@@ -241,6 +241,47 @@
     ]);
   }
 
+  // R6-23: Kachel mit Initialen und Art-Emoji. Sie liegt unter dem Foto und bleibt sichtbar, wenn es fehlt, noch lädt oder kaputt ist.
+  const TYPES = [[/hotel|hostel|bed (?:and|&) breakfast|pension/i, '🏨'], [/zimmer|room|chambre|habitaci|stanza|quarto|kamer|pokój/i, '🛏️'],
+    [/haus|villa|house|cottage|chalet|finca|maison|casa|huis|dom\b/i, '🏡']];
+  const typeEmoji = kind => { const k = String(kind || '').split(/\s(?:in|à|en|a|w)\s/)[0]; return (TYPES.find(([re]) => re.test(k)) || [null, '🏢'])[1]; };
+  const initials = l => (String(l.title || l.kind || '').match(/[\p{L}\p{N}]+/gu) || []).slice(0, 2).map(w => Array.from(w)[0].toUpperCase()).join('');
+  // R6-26: je Karte wird nur das erste Foto geladen (lazy, niedrige Priorität); weitere erst in der großen Ansicht beim Blättern
+  // R6-24: alt="" (dekorativ): den Namen sagt schon der Link direkt darunter
+  // R6-25: 720 px reicht für 360 px Panelbreite bei doppelter Pixeldichte; scheitert die kleinere Fassung, gilt die ursprüngliche Adresse
+  function image(url, width, attrs = {}, onFail) {
+    const img = h('img', { ...attrs, referrerpolicy: 'no-referrer', src: P.sizedImage(url, width) });
+    img.onerror = () => { if (img.getAttribute('src') !== url) img.setAttribute('src', url); else { img.remove(); onFail?.(); } };
+    return img;
+  }
+  const photosOf = l => l.images?.length ? l.images : l.image ? [l.image] : [];
+  // R6-28: Airbnbs Fototour direkt öffnen (ungeprüft live: der Parameter „modal“ kann sich ändern, dann öffnet nur die Unterkunft)
+  const allPhotosLink = l => {
+    const u = new URL(`${location.origin}/rooms/${l.id}${location.search}`);
+    u.searchParams.set('modal', 'PHOTO_TOUR_SCROLLABLE');
+    return h('a', { href: u.href, target: '_blank', rel: 'noopener', 'aria-label': t('photo.all.aria', { title: l.title || l.kind || '' }) }, t('photo.all'));
+  };
+  function openPhotos(l) {
+    SMC.lightbox({
+      links: [allPhotosLink(l)],
+      photos: photosOf(l), title: l.title || l.kind || t('search.place'),
+      loadInto: (url, onload, onfail) => { const img = image(url, 1200, { decoding: 'async' }, onfail); img.onload = onload; return img; },
+      returnFocus: () => [...(SMC.rootOf('sm-search')?.querySelectorAll('[data-shot]') || [])].find(b => b.getAttribute('data-shot') === String(l.id)),
+    });
+  }
+  function photo(l) {
+    const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
+    if (!l.image || settings.blind) return [tile];
+    // R6-27: Klick auf das Foto öffnet die große Ansicht; ohne weitere Fotos und mit kaputtem Bild gibt es nichts zu öffnen
+    const open = h('button', { type: 'button', class: 'shot', 'data-shot': l.id, 'aria-label': t('photo.open', { title: l.title || l.kind || '' }), onclick: () => openPhotos(l) });
+    const img = image(l.image, 720, { alt: '', loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
+    return [tile, img, open];
+  }
+
+  // R6-30: Mini-Foto im Tabellenkopf; dekorativ (der Link nennt die Unterkunft), bei Blindverkostung weg
+  const thumb = l => settings.blind ? null : h('span', { class: 'thumb', 'aria-hidden': 'true' },
+    h('span', { class: 'fallback' }, typeEmoji(l.kind)), l.image ? image(l.image, 240, { alt: '', loading: 'lazy', decoding: 'async' }) : null);
+
   function renderSearch() {
     const { ctx, trip, count, pages, quality: q } = lastView;
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
@@ -382,12 +423,12 @@
       top.length && compareMode ? cmpPick : null,
       top.length && compareMode
         // scrollbar und per Tastatur fokussierbar: bei 150 % Textgröße läuft die Tabelle sonst aus dem Panel
-        ? h('div', { class: 'cmp-scroll', role: 'region', tabindex: '0', 'aria-label': t('search.cmpTable.aria') }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), cmp.map((l, i) => h('th', {}, h('a', { href: `${location.origin}/rooms/${l.id}${location.search}`, target: '_blank', rel: 'noopener', style: 'color:inherit' }, `${i + 1}. ${cut(l.title || l.kind, 28)}`))))),
+        ? h('div', { class: 'cmp-scroll', role: 'region', tabindex: '0', 'aria-label': t('search.cmpTable.aria') }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), cmp.map((l, i) => h('th', {}, h('a', { href: `${location.origin}/rooms/${l.id}${location.search}`, target: '_blank', rel: 'noopener', style: 'color:inherit' }, thumb(l), `${i + 1}. ${cut(l.title || l.kind, 28)}`))))),
           h('tbody', {}, R.compareRows(cmp, ctx).map(r => h('tr', {}, h('th', { scope: 'row' }, r.label), r.cells.map(c => h('td', {}, c)))))))
         : null,
       top.length && !compareMode ? top.map((l, i) => h('div', { class: 'item hotel' },
         h('div', { class: 'ph' },
-          l.image && !settings.blind ? h('img', { src: l.image, alt: l.title || l.kind || '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : null,
+          photo(l),
           h('span', { class: 'rank' }, `${i + 1}`),
           h('span', { class: 'score', title: coverageText(l) ? t('search.scoreTitleCov', { cov: coverageText(l) }) : t('search.scoreTitle') }, l.rank.score),
           l.rank.luxury?.state === true ? h('span', { class: 'lux', title: l.rank.luxury.words.join(', ') }, t('search.lux.badge') + (l.rank.luxury.words[0] ? ' · ' + l.rank.luxury.words[0] : '')) : null),
@@ -396,6 +437,7 @@
           h('button', { 'aria-label': t('search.showOnPage.aria', { title: l.title || l.kind }), title: t('search.showOnPage.title'), onclick: () => showOnPage(l.id) }, '📍'),
           l.rating != null ? h('span', { class: 'stars' }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`) : null),
         h('div', { class: 'muted' }, [l.kind, l.locality].filter(Boolean).join(' · '), l.wishlisted === true ? t('search.wishlisted') : ''),
+        h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         l.totalPrice != null ? h('div', { class: 'price' }, h('b', {}, M(l.totalPrice, l)), ' ' + (l.isTotal ? t('search.unit.total') : t('search.unit.night')), l.rank.ppn?.person ? ` · ${t('search.perPerson', { p: M(l.rank.ppn.person, l) })}` : '', l.discounted ? t('search.discount') : '') : null,
         h('ul', {}, l.rank.why.map(w => h('li', {}, w)), l.rank.warn.map(w => h('li', { class: 'warn' }, '⚠️ ' + w)), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
           i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),

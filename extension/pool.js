@@ -9,7 +9,7 @@
     // R5-94: gleiche Liste wie in parse.js (searchKey), damit sich der Pool-Schlüssel beim Blättern nicht ändert
     'page', 'federated_search_id', 'tab_id', 'source', 'search_mode', 'bbox', '_set_bev_on_new_domain'];
   const KEEP = ['id', 'title', 'kind', 'locality', 'rating', 'reviewCount', 'totalPrice', 'currency', 'isTotal',
-    'lat', 'lon', 'multiUnit', 'beds', 'bedrooms', 'baths', 'badges', 'pro', 'sleeps', 'priceWord', 'isNew', 'priceStale', 'image', 'discounted', 'nightPrice', 'allTotal', 'bedKinds', 'wishlisted'];
+    'lat', 'lon', 'multiUnit', 'beds', 'bedrooms', 'baths', 'badges', 'pro', 'sleeps', 'priceWord', 'isNew', 'priceStale', 'image', 'images', 'propertyId', 'discounted', 'nightPrice', 'allTotal', 'bedKinds', 'wishlisted'];
 
   function poolKey(url) {
     const u = new URL(url);
@@ -21,7 +21,8 @@
     const q = new URL(url).searchParams;
     return q.get('items_offset') || q.get('cursor') || q.get('page') || '0';
   }
-  const slim = l => Object.fromEntries(KEEP.filter(k => l[k] != null).map(k => [k, l[k]]));
+  const MAX_POOL_IMAGES = 3; // R6-22: Speicher schonen
+  const slim = l => Object.fromEntries(KEEP.filter(k => l[k] != null).map(k => [k, k === 'images' ? l[k].slice(0, MAX_POOL_IMAGES) : l[k]]));
 
   // pool: { key, at, pages: [..], items: { id: slim } } oder null → neuer Stand
   function mergePool(pool, url, listings, now = Date.now()) {

@@ -71,6 +71,7 @@
       id, url: location.origin + location.pathname,
       title: ld.name || meta('og:title') || document.title,
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
+      photoCount: P.photoCount(document, id), // R6-29
       rating: Number.isFinite(ratingVal) ? ratingVal : null,
       reviewCount: +(ld.aggregateRating?.ratingCount || ld.aggregateRating?.reviewCount || 0) || null,
       lat: ld.geo?.latitude ?? null, lon: ld.geo?.longitude ?? null,
@@ -240,6 +241,8 @@
     if (!item.reviewCount && item.hostReviews >= 50) rv.info.push(t('room.newListing', { k: item.hostReviews }));
     if ((ctx.wishes || []).includes('workspace') && (item.hints || []).some(x => /⚠️ (Baustelle|laut|construction|loud|noisy|noise)/i.test(x))) rv.warn.push(t('room.workspaceNoise'));
     if (ctx.copiedContact) topWarnExtra.push(t('room.copiedContact'));
+    // R6-29: wenige Fotos nur bei Wunsch „Luxus“ melden
+    if (R.fewPhotos(item.photoCount, ctx.wishes)) topWarnExtra.push(t('rank.photos.few', { n: item.photoCount }));
     const topWarn = [...topWarnExtra, ...wishMiss, ...notes.warn, ...mem.warn, ...rv.warn];
     const more = [...wishHit, ...notes.plus.map(x => '👍 ' + x), ...mem.plus.map(x => '👍 ' + x), ...notes.info, ...mem.info, ...rv.info];
     const booked = item.booked;

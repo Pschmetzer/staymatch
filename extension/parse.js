@@ -94,6 +94,18 @@
   }
   // R5-97: nur echte Bild-Adressen speichern, keine Platzhalter oder Data-URIs
   const safeImage = u => (typeof u === 'string' && /^https:\/\//i.test(u) && u.length < 500) ? u : null;
+  // R6-25: passende Bildbreite anfordern. Nur Airbnbs Bild-Server und nur, wenn die Adresse schon ein „im_w“ trägt (ungeprüft live);
+  // alles andere bleibt, wie es ist.
+  const CDN_SIZED = /^https:\/\/[a-z0-9-]+\.muscache\.com\/[^#]*[?&]im_w=\d+/i;
+  const sizedImage = (u, width) => CDN_SIZED.test(String(u)) ? String(u).replace(/([?&]im_w=)\d+/i, `$1${width}`) : u;
+  // R6-21: alle Fotos einer Unterkunft (höchstens MAX_IMAGES, ohne Doppelte); Profilbilder und Symbole zählen nicht
+  const MAX_IMAGES = 8;
+  const NOT_PHOTO = /\/users?\/|profile_pic|platform-assets|\.svg(?:\?|$)/i;
+  const photoList = urls => {
+    const byPic = new Map(); // gleiche Datei in anderer Größe (?im_w=…) nur einmal
+    for (const u of urls) { const s = safeImage(u); if (s && !NOT_PHOTO.test(s) && !byPic.has(s.split('?')[0])) byPic.set(s.split('?')[0], s); }
+    return [...byPic.values()].slice(0, MAX_IMAGES);
+  };
   // R5-80: bei Rabatten steht der durchgestrichene Preis vor dem aktuellen („896 € 702 €“): der niedrigere, spätere gilt
   function priceOf(line) {
     const str = String(line || '');
@@ -247,6 +259,7 @@
         ...details(lines), ...detailsExt(lines),
         badges: [...new Set((r.badges || []).map(normBadge).filter(Boolean))],
         image: safeImage(r.contextualPictures?.[0]?.picture),
+        images: photoList((r.contextualPictures || []).map(c => c?.picture)),
         source: 'state',
       };
     });
@@ -318,6 +331,8 @@
         if (aria != null) rt = { value: aria, count: null };
       }
       const isNew = rt.value == null && lines.some(isNewLabel);
+      // Ungeprüft live: Airbnb lädt weitere Bilder des Karussells erst beim Blättern, dann stehen nur die geladenen hier
+      const images = photoList([...(card.querySelectorAll?.('img') || [])].map(i => i.src));
       const px = priceOf(priceLine);
       const kind = card.querySelector('[data-testid="listing-card-title"]')?.innerText || kindFallback(card, lines);
       const name = card.querySelector('[data-testid="listing-card-name"]')?.innerText || card.querySelector('[data-testid="listing-card-subtitle"]')?.innerText || '';
@@ -329,7 +344,7 @@
         ...priceFields(priceLine, px, null),
         lat: null, lon: null, multiUnit: isMultiUnit(txt),
         ...details(lines), ...detailsExt(lines), badges: [FAV_RE.test(txt) && BADGE_FAV, /Superhost|Superanfitri/i.test(txt) && 'Superhost', ...tierBadges(lines)].filter(Boolean),
-        image: safeImage(card.querySelector('img')?.src), source: 'dom', wishlisted: heartOf(card),
+        image: images[0] || safeImage(card.querySelector('img')?.src), images, source: 'dom', wishlisted: heartOf(card),
       };
     }).filter(x => x.id);
   }
@@ -357,6 +372,8 @@
       const empty = v => v === false || (Array.isArray(v) && !v.length);
       const fromS = Object.fromEntries(Object.entries(s).filter(([k, v]) => v != null && v !== '' && !skip.includes(k) && !(KEEP_DOM.includes(k) && empty(v) && c[k] != null && !empty(c[k]))));
       const merged = { ...c, ...fromS, id: c.id, source: 'state+dom', coordsMissing: s.lat == null || s.lon == null, priceFromDom: stale };
+      // R6-21: Fotos beider Quellen zusammen (State zuerst, er kennt meist mehr)
+      merged.images = photoList([...(s.images || []), ...(c.images || [])]);
       if (stale && !c.priceWord) merged.isTotal = s.isTotal;
       // R6-7: ein Kennzeichen von der Karte geht nicht verloren, wenn der State andere Plaketten hat
       const tiers = (c.badges || []).filter(b => TIERS.some(([, x]) => x === b));
@@ -453,6 +470,29 @@
     const k = night ? all.indexOf(night) : -1, prev = k > 0 ? all[k - 1] : null;
     const was = prev && prev.c === night.c && prev.v > night.v && /^[\s ·•|,;/-]*$/.test(t.slice(prev.e, night.i)) ? prev.v : null;
     return { night: night ? night.v : null, total: total ? total.v : null, currency: (night || total)?.c || null, was };
+  }
+
+  // R6-29: Zahl der Fotos auf der Unterkunftsseite, nur wenn sie belegt ist, sonst null (ungeprüft live: Knopftext und Feldname).
+  // 1. Knopf „Alle 23 Fotos anzeigen“. 2. Fototour in den Seitendaten („mediaItems“), nur wenn das Skript diese Unterkunft nennt
+  // (nach einem Seitenwechsel ohne Neuladen stehen dort noch die Daten der vorigen Seite).
+  const PHOTO_BUTTON = /(?<![\p{L}])(?:alle|all|les|las|as|tutte le)\s+(\d{1,3})\s+(?:fotos|foto's|photos|foto|bilder|zdjęć|zdjęcia)(?![\p{L}])/iu;
+  function photoCount(doc, id) {
+    for (const el of [...(doc.querySelectorAll?.('button, a') || [])]) {
+      const m = `${el.getAttribute?.('aria-label') || ''} | ${el.textContent || ''}`.match(PHOTO_BUTTON);
+      if (m) return +m[1];
+    }
+    const marks = id ? [`"${id}"`, ...['StayListing:', 'DemandStayListing:'].map(p => btoa(p + id).replace(/=+$/, ''))] : [];
+    let best = 0;
+    const walk = (o, depth) => {
+      if (!o || typeof o !== 'object' || depth > 12) return;
+      if (Array.isArray(o.mediaItems)) best = Math.max(best, o.mediaItems.filter(x => x?.baseUrl).length);
+      for (const v of Object.values(o)) walk(v, depth + 1);
+    };
+    for (const e of [...(doc.querySelectorAll?.('script[id^="data-deferred-state"]') || [])]) {
+      if (!marks.some(k => e.textContent.includes(k))) continue;
+      try { walk(JSON.parse(e.textContent), 0); } catch {}
+    }
+    return best || null;
   }
 
   // Nr. 182 Ausstattung
@@ -568,6 +608,6 @@
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, hostInfo, scamSignals, touristTax, TOTAL_RE,
+    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
