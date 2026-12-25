@@ -216,6 +216,13 @@
     'Orte': 'places',
     'Gerade kontaktiert: {hosts}': 'Contacting now: {hosts}',
     'Gerade wird kein fremder Server kontaktiert.': 'No external server is being contacted right now.',
+    'Hotels (★)': 'Hotels (★)',
+    'Hotels erneut laden': 'Load hotels again',
+    'Hotels werden aus OpenStreetMap geladen …': 'Loading hotels from OpenStreetMap …',
+    'Hotels konnten nicht geladen werden.': 'Could not load hotels.',
+    '{n} Hotels mit Sterne-Angabe, davon {five} mit 5 Sternen (laut OpenStreetMap, keine Wertung).': '{n} hotels with a star rating, {five} of them with 5 stars (from OpenStreetMap, not a score).',
+    'OpenStreetMap nennt hier keine Hotels mit Sterne-Angabe.': 'OpenStreetMap lists no hotels with a star rating here.',
+    'Hotel': 'Hotel',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
