@@ -134,22 +134,22 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 ### Sicherheit und Datenschutz
 
 96. **R7-96** 🟠 **Offener Shadow Root** (`extension/content-common.js:82`) `mode: 'open'` erlaubt Airbnbs Skripten, Notiz, Budget und Gründe über `el.shadowRoot` zu lesen. `mode: 'closed'`, Referenz intern halten, Tests über `T`. (S)
-97. **R7-97** 🟠 **Namen der Mitreisenden im Airbnb-DOM** (`extension/content-search.js:187`, `extension/rank.js:315`) Das `title`-Attribut der Plakette enthält alle `why`/`warn`, also z. B. „Lena wäre dort eher unzufrieden“. Seitenskripte können das lesen. Im `title` nur Score und Preis, Details im Shadow-Panel. (S)
-98. **R7-98** 🟢 **Kopier-Rückfall legt Text in Airbnbs DOM** (`extension/content-common.js:72`) Das Textfeld hängt an `document.body`, Seitenskripte sehen den kopierten Text samt Notizen. Im eigenen Shadow Root anlegen. (S)
-99. **R7-99** 🟠 **Keine eigene CSP für Erweiterungsseiten** (`extension/manifest.json:1-81`) Eine strenge `content_security_policy.extension_pages` mit `img-src 'self'; connect-src 'none'; object-src 'none'` würde „lädt nichts nach“ für das Popup technisch erzwingen. (S)
+97. **R7-97** 🟠 **Namen der Mitreisenden im Airbnb-DOM** (`extension/content-search.js:187`, `extension/rank.js:315`) Das `title`-Attribut der Plakette enthält alle `why`/`warn`, also z. B. „Lena wäre dort eher unzufrieden“. Seitenskripte können das lesen. Im `title` nur Score und Preis, Details im Shadow-Panel. (S) [x] [dc-task:1483055545]
+98. **R7-98** 🟢 **Kopier-Rückfall legt Text in Airbnbs DOM** (`extension/content-common.js:72`) Das Textfeld hängt an `document.body`, Seitenskripte sehen den kopierten Text samt Notizen. Im eigenen Shadow Root anlegen. (S) [x] [dc-task:3146148070]
+99. **R7-99** 🟠 **Keine eigene CSP für Erweiterungsseiten** (`extension/manifest.json:1-81`) Eine strenge `content_security_policy.extension_pages` mit `img-src 'self'; connect-src 'none'; object-src 'none'` würde „lädt nichts nach“ für das Popup technisch erzwingen. (S) [x] [dc-task:4198080251]
 
 ### MV3 und Manifest
 
-100. **R7-100** 🟠 **Tastenkürzel über `chrome.commands`** (`extension/content-common.js:144-152`) Die eigene Alt+Shift-Abfrage ist nicht änderbar und kollidiert mit Tastaturbelegungen. `commands` erscheinen unter chrome://extensions/shortcuts und lassen sich frei belegen (braucht kleinen Service Worker zum Weiterreichen). (M)
-101. **R7-101** 🟠 **Panel in Chromes Seitenleiste** (`extension/content-common.js:90`) Die `sidePanel`-API zeigt Top 3 und Vergleich neben der Seite, ohne Karten, Kalender oder Galerie zu verdecken. Overlay als Option behalten. (L)
-102. **R7-102** 🟠 **Weitere Domains per optionaler Berechtigung** (`extension/manifest.json:21-46`) Jede neue Airbnb-Domain braucht heute ein Release. `optional_host_permissions` plus `chrome.scripting.registerContentScripts` erlauben „Auf dieser Seite aktivieren“. (M)
-103. **R7-103** 🟢 **Icon 32 px fehlt** (`extension/manifest.json:14-17`) Für Retina und Windows-HiDPI rechnet Chrome 48 px herunter, das wirkt unscharf. `"32"` ergänzen. (S)
-104. **R7-104** 🟢 **Kein `_locales`** (`extension/manifest.json:3`, `extension/manifest.json:5`) Name und Beschreibung sind nur deutsch, auch im Store auf .com und .fr. `__MSG_name__` mit `_locales/de` und `en`. (S)
+100. **R7-100** 🟠 **Tastenkürzel über `chrome.commands`** (`extension/content-common.js:144-152`) Die eigene Alt+Shift-Abfrage ist nicht änderbar und kollidiert mit Tastaturbelegungen. `commands` erscheinen unter chrome://extensions/shortcuts und lassen sich frei belegen (braucht kleinen Service Worker zum Weiterreichen). (M) [x] (bereits mit R5-124 gebaut: chrome.commands, Service Worker reicht weiter; Alt+Shift bleibt als Vorbelegung) [dc-task:1407631815]
+101. **R7-101** 🟠 **Panel in Chromes Seitenleiste** (`extension/content-common.js:90`) Die `sidePanel`-API zeigt Top 3 und Vergleich neben der Seite, ohne Karten, Kalender oder Galerie zu verdecken. Overlay als Option behalten. (L) [rejected: vorerst nicht gebaut, braucht die neue Berechtigung sidePanel (Web-Store-Neuprüfung), Freigabe offen in ENTSCHEIDUNGEN-runde7.md Nr. 10] [dc-task:3421586984]
+102. **R7-102** 🟠 **Weitere Domains per optionaler Berechtigung** (`extension/manifest.json:21-46`) Jede neue Airbnb-Domain braucht heute ein Release. `optional_host_permissions` plus `chrome.scripting.registerContentScripts` erlauben „Auf dieser Seite aktivieren“. (M) [rejected: vorerst nicht gebaut, braucht optional_host_permissions, scripting und Zugriff auf die Tab-Adresse, Freigabe offen in ENTSCHEIDUNGEN-runde7.md Nr. 10] [dc-task:1379084917]
+103. **R7-103** 🟢 **Icon 32 px fehlt** (`extension/manifest.json:14-17`) Für Retina und Windows-HiDPI rechnet Chrome 48 px herunter, das wirkt unscharf. `"32"` ergänzen. (S) [x] [dc-task:1510918719]
+104. **R7-104** 🟢 **Kein `_locales`** (`extension/manifest.json:3`, `extension/manifest.json:5`) Name und Beschreibung sind nur deutsch, auch im Store auf .com und .fr. `__MSG_name__` mit `_locales/de` und `en`. (S) [x] [dc-task:3039223841]
 
 ### Barrierefreiheit
 
-105. **R7-105** 🟠 **Panel ohne `lang`** (`extension/content-common.js:132`) Auf airbnb.com ist `html lang="en"`, das deutsche Panel wird mit englischer Stimme vorgelesen. `lang="de"` an `.box`. (S)
-106. **R7-106** 🟢 **Neubewertung ohne Ansage** (`extension/content-search.js:121`) Nach Blättern, Filter oder Budget baut sich die Liste neu, ohne Meldung. Unsichtbare Live-Region „Neu bewertet, Platz 1: …“. (S)
+105. **R7-105** 🟠 **Panel ohne `lang`** (`extension/content-common.js:132`) Auf airbnb.com ist `html lang="en"`, das deutsche Panel wird mit englischer Stimme vorgelesen. `lang="de"` an `.box`. (S) [x] [dc-task:2570995165]
+106. **R7-106** 🟢 **Neubewertung ohne Ansage** (`extension/content-search.js:121`) Nach Blättern, Filter oder Budget baut sich die Liste neu, ohne Meldung. Unsichtbare Live-Region „Neu bewertet, Platz 1: …“. (S) [x] [dc-task:3831725735]
 107. **R7-107** 🟢 **Gesperrter Budgetfilter nur per `title` erklärt** (`extension/content-search.js:136`) `disabled` ist nicht fokussierbar, die Erklärung unerreichbar. `aria-disabled` plus `aria-describedby`. (S)
 108. **R7-108** 🟢 **Emoji in Chip-Namen** (`extension/content-search.js:126-133`) „🏠 ganze Unterkunft“ wird „Haus ganze Unterkunft“ vorgelesen. Emoji in `aria-hidden`-Span. (S)
 109. **R7-109** 🟢 **Budgetfeld ohne eigene Fokusmarkierung** (`extension/content-common.js:107`) Die Fokusregel nennt `button`, `a`, `textarea`, nicht `input`. `input:focus-visible` ergänzen. (S)

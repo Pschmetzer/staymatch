@@ -201,7 +201,8 @@ test('Frühere Warnstichworte erscheinen als Warnung auf der Suchseite', { skip 
   const { doc } = makePage({ body: searchBody(), chrome });
   await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
   const b = [...doc.querySelectorAll('[data-testid="card-container"]')].find(c => c.querySelector('a[href*="/rooms/222"]')).querySelector('[data-staymatch-badge]');
-  assert.match(b.title, /Treppen/);
+  assert.match(shadow(doc, 'sm-search').querySelector('.box').textContent, /Treppen/);
+  assert.doesNotMatch(b.title + b.getAttribute('aria-label'), /Treppen/); // R7-97: nicht in Airbnbs DOM
 });
 
 test('Manifest: Version wie package.json, keine neuen Berechtigungen, alle Skripte vorhanden', () => {
