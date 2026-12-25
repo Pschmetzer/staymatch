@@ -34,7 +34,7 @@ Legende:
 22. **A22** Top-3-Karten auf der Airbnb-Seite hervorheben und per Klick dorthin scrollen. Datei:Zeile —. [x] schon auf main (Rahmen um die Top-Karten, 📍-Knopf mit `showOnPage` in `content-search.js`, Test `ext-f5-panel`). [dc-task:3731224529]
 23. **A23** „Schon angesehen“-Marker und Filter. Datei:Zeile —. [x] Marker 👁 war schon auf main; Filter „nur neue“ ergänzt (`content-search.js`, Test `ext-i2-nur-neue`). [dc-task:3617479861]
 24. **A24** Bei Grenzlage „zwischen Gràcia (82) und Eixample (64)“ anzeigen. Datei:Zeile —. [x] beide Viertel mit Wert bei Grenzlage (`border` in `rank.js`, Suchpanel und Unterkunftsseite, Test `ext-i3-grenzlage`). [dc-task:0900308365]
-25. **A25** „Platz 4 von 38“ auf der Unterkunftsseite. Datei:Zeile —. offen.
+25. **A25** „Platz 4 von 38“ auf der Unterkunftsseite. Datei:Zeile —. [x] schon auf main (`room.place` in `content-listing.js`, Test `ext-g5-platz`). [dc-task:0015976548]
 26. **A26** Hinweis „aus 6 von 212 Bewertungen“. Datei:Zeile —. in Arbeit (PR folgt)
 27. **A27** Hinweise für FR, ES, IT, NL, PL. HINTS gibt es nur für DE und EN, obwohl 24 Domains unterstützt werden. Datei:Zeile —. in Arbeit (PR folgt)
 28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. in Arbeit (PR folgt)
