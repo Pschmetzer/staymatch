@@ -76,3 +76,10 @@ test('R6-37: Entfernung zum Viertelzentrum, gerundet; ohne Viertel keine Zeile',
   const none = await panel({ trip: null });
   assert.equal(none.root().querySelector('.item.hotel .dist'), null);
 });
+
+test('R6-38: Plakette Superhost/Gäste-Favorit auf dem Foto, nur wenn vorhanden', { skip }, async () => {
+  const { root } = await panel();
+  const card = id => [...root().querySelectorAll('.item.hotel')].find(c => c.querySelector('.name').textContent.includes(id));
+  assert.equal(card('111').querySelector('.ph .trust').textContent, 'Gäste-Favorit');
+  assert.equal(card('222').querySelector('.ph .trust'), null);
+});
