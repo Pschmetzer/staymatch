@@ -292,6 +292,16 @@ function save(own = true) {
   if (own && location.hash.startsWith('#t=')) history.replaceState(null, '', location.pathname + location.search);
 }
 
+// R6-291: Gruppe aus einem anderen Tab übernehmen, ohne sie zurückzuschreiben (leer = dort gelöscht)
+function syncPeople(list) {
+  const next = list.length ? list : [{ name: t('Du'), type: 'sights' }];
+  if (JSON.stringify(next) === JSON.stringify(people)) return;
+  next.forEach((p, i) => { for (const set of [openTune, openWhy]) if (people[i] && set.has(people[i])) set.add(p); });
+  const fields = () => [...$('people').querySelectorAll('input, select, button')], at = fields().indexOf(document.activeElement);
+  people = next; undoSnap = null; $('undo').hidden = true; // ein Rückgängig brächte den alten Stand zurück
+  dropShareHash(); renderPeople(); rescore();
+  if (at >= 0) fields()[at]?.focus();
+}
 function budgetNums() {
   return SM.budgetSplit(Math.max(0, +$('budget').value || 0), $('budgetMode').value, SM.nights($('checkin').value, $('checkout').value), people.length);
 }
@@ -1174,5 +1184,5 @@ renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
 window.SMApp = { run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
-  setPeople(p) { people = p; save(); renderPeople(); }, setFair(f) { fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
+  setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };

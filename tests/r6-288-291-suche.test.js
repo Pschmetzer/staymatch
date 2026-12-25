@@ -78,3 +78,37 @@ test('Nach der Suche: Tab-Titel und ?c= nennen die Stadt; ein Fehlschlag lässt 
   assert.equal(w.location.search, '?c=Testhausen');
   w.document.querySelector('#retryWait button').click();
 });
+
+// Schreiben in einem anderen Tab nachstellen: Wert ablegen, dann das storage-Ereignis wie der Browser auslösen
+const otherTab = (w, value) => {
+  if (value === null) w.localStorage.removeItem('sm_people'); else w.localStorage.setItem('sm_people', JSON.stringify(value));
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'sm_people' }));
+};
+const names = w => [...w.document.querySelectorAll('#people .person input')].map(x => x.value);
+
+test('Zwei Tabs: die Gruppe aus dem anderen Tab wird übernommen und nicht zurückgeschrieben', dom, () => {
+  const w = boot({ storage: { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Mia', type: 'chill' }] } });
+  w.document.querySelector('.tunebtn').click();
+  w.document.querySelector('#people input').focus();
+  let writes = 0;
+  const set = w.Storage.prototype.setItem;
+  const group = [{ name: 'Lena', type: 'party' }, { name: 'Mia', type: 'chill' }, { name: 'Tom', type: 'sights' }];
+  otherTab(w, group);
+  w.Storage.prototype.setItem = function (k, v) { if (k === 'sm_people') writes++; return set.call(this, k, v); };
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'sm_people' }));
+  assert.deepEqual(names(w), ['Lena', 'Mia', 'Tom']);
+  assert.equal(w.SMApp.people().length, 3);
+  assert.ok(w.document.querySelector('.tune'), 'Regler-Feld bleibt offen');
+  assert.equal(w.document.activeElement, w.document.querySelector('#people input'), 'Fokus bleibt');
+  assert.equal(writes, 0);
+});
+
+test('Zwei Tabs: im anderen Tab gelöscht → Standardperson; fremde Schlüssel ändern nichts', dom, () => {
+  const w = boot({ storage: { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Mia', type: 'chill' }] } });
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'sm_fav' }));
+  assert.deepEqual(names(w), ['Lena', 'Mia']);
+  otherTab(w, null);
+  assert.equal(w.SMApp.people().length, 1);
+  assert.equal(w.SMApp.people()[0].name, 'Du');
+  assert.equal(w.localStorage.getItem('sm_people'), null);
+});

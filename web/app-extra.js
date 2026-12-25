@@ -400,6 +400,13 @@
   $('radius').addEventListener('change', window.syncRadiusSeg);
   window.syncRadiusSeg();
 
+  // ---------- R6-291: zwei offene Tabs teilen sich die Gruppe ----------
+  addEventListener('storage', e => {
+    if (e.key !== 'sm_people' && e.key !== null) return; // null: Speicher ganz geleert
+    const v = st.get('sm_people', null);
+    A.syncPeople((Array.isArray(v) ? v.slice(0, 30) : []).map(SM.cleanPerson).filter(Boolean));
+  });
+
   // ---------- R6-289: Tab-Titel und Adresse folgen der Suche (Lesezeichen) ----------
   addEventListener('staymatch:render', () => {
     const d = A.data();
