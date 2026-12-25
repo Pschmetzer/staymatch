@@ -10,10 +10,21 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Viertel-Finder, je Viertel: Nachtruhe, Heimweg und Alltagsorte für Alleinreisende, stufenfreie Station, Hunde und Spielplätze (soweit die Daten sie kennen).
 - Viertel-Finder: GeoJSON/KML, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief, Städtevorschläge und Tastaturkürzel.
 
+### Plugin-Parser (R6-102 bis R6-111)
+- Fehlerbericht nennt Domain und Seitensprache; eine leere Suche zeigt „Keine Treffer“ statt eines Fehlers; die Reiter Entdeckungen und Services werden nicht mehr gelesen; Luxe-Seiten (`/luxury/listing/…`) werden erkannt.
+- Preise „zzgl. Gebühren/Steuern“ gelten nicht als „im Budget“; Ausstattung unter „Nicht verfügbar“ zählt nicht; die Stornofrist wird in Tage vor Anreise umgerechnet, mit Warnung unter 7 verbleibenden Tagen.
+
+### Geändert (R6-142 bis R6-151)
+- Plugin-Popup: Auswahlmenü mit Bestätigungsknopf für CSV, JSON und Löschen statt Browser-Dialogen.
+- Plugin: CSV mit Dezimalkomma auf Deutsch; Titel ohne Airbnb-Zusatz; Import übernimmt nur bekannte Felder; abgebrochener Dateidialog bleibt still.
+- Plugin: Eine in der Web-App entfernte Reise verschwindet auch aus dem Plugin.
+- Plugin: elf weitere Airbnb-Domains (u. a. Japan, Südkorea, Türkei, Ungarn, Rumänien). Chrome fragt beim Update nach den neuen Zugriffsrechten.
+
 ### Hinzugefügt (R5-166 bis R5-175)
 - Stadtseiten: Häufige Fragen (mit `FAQPage`- und `WebApplication`-JSON-LD) und `llms.txt`.
 - Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.
 - Plugin: Airbnb-Karten nach Passt-Wert sortieren oder Unpassende ausblenden; Budget bei Währungswechsel mit festen Kursen umrechnen; „Neu seit letzter Suche“ und „Preis gesunken“ an der Karte; Entfernung zur Kartenmitte; Mini-Leiste, Ausschlussgründe, „Zweite Chance“ und Dealbreaker im Panel.
+- Plugin: Tastenkürzel zusätzlich unter chrome://extensions/shortcuts frei belegbar; Alt+Shift+Buchstabe bleibt (R5-124).
 - Popup: Vergleich zweier Merkzettel-Einträge mit Lageskizze; „Seite prüfen“ mit Zählern über Tage.
 
 ### Geändert

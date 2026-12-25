@@ -306,7 +306,14 @@
       petLimits: petLimits(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
       amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc),
+      pets: petsOk(S(sec.rules) + '\n' + S(sec.amen)),
     };
+  }
+
+  // R6-129: Haustiere erlaubt? Verbot zuerst („keine Haustiere erlaubt“ passt auf beide Muster); nichts gesagt = unbekannt
+  function petsOk(text) {
+    const r = P.houseRules(text);
+    return r.noPets ? false : r.petsAllowed ? true : null;
   }
 
   const TROPIC_LAT = 30;
@@ -350,10 +357,8 @@
     if (x.floors && (kids || people >= 4)) info.push(tr('extras.floors'));
     if (x.loft) (kids ? warn : info).push(tr('extras.loft'));
     // Betten-Check (Nr. 183/184): genug Schlafplätze für die Gruppe? Nur mit gelesenen Betten, Kinderbetten zählen nicht.
-    // Zählt die Gästezahl aus der Airbnb-Adresse (Erwachsene), kommen die Kinder dazu; Babys brauchen kein eigenes Bett
-    const bedPeople = people + (ctx.peopleSource === 'airbnb' ? (ctx.children || 0) : 0);
-    if (bedPeople >= 2) {
-      const people = bedPeople;
+    // Die Personenzahl enthält die Kinder der Airbnb-Suche schon (parse.searchParams.guests); Babys brauchen kein eigenes Bett
+    if (people >= 2) {
       const kinds = ctx.bedKinds && typeof ctx.bedKinds === 'object' ? ctx.bedKinds : null;
       const list = kinds ? ['double', 'single', 'sofa', 'bunk'].filter(k => kinds[k]).map(k => tr('extras.bed.kind.' + k, { n: kinds[k] })) : [];
       // Nur ein Teil der Betten einer Bettart zugeordnet (z. B. 4 Betten, 1 Doppelbett erkannt): Kapazität unvollständig, nur die Bettenzahl prüfen
@@ -469,6 +474,8 @@
     beach: wish('beach', { check: x => (x?.features?.beach ? true : null), src: 'amen' }),
     ski: wish('ski', { check: x => (x?.features?.ski ? true : null), src: 'amenDesc' }),
     petFree: wish('petFree', { check: x => (x?.allergy?.length ? false : null), src: 'descRules' }),
+    elevator: wish('elevator', { check: has('elevator'), src: 'amen' }),
+    pets: wish('pets', { check: x => x?.pets ?? null, src: 'descRules' }),
     hostOnSite: wish('hostOnSite', { check: (x, l) => (x?.hostNear || /privatzimmer|private room|chambre privée/i.test(S(l?.kind)) ? true : null), src: 'kindDesc', noText: false }),
   };
   // Profile: ein Klick setzt mehrere Wünsche
@@ -486,6 +493,7 @@
     [/aussicht|blick|view/i, 'view'], [/waschmaschine|washer/i, 'washer'], [/klima|\bac\b|air ?con/i, 'ac'], [/parkplatz|parken|parking/i, 'parking'],
     [/self[- ]?check|schlüsselbox/i, 'selfCheckin'], [/grill|bbq/i, 'grill'], [/garten|garden/i, 'garden'], [/kinderbett|baby/i, 'baby'], [/stufenlos|rollstuhl|barrierefrei/i, 'stepFree'],
     [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/kein gewerbe|privat/i, 'private'],
+    [/aufzug|fahrstuhl|elevator|with (?:a )?lift/i, 'elevator'], [/\bhund|mit haustier|haustierfreundlich|\bdogs?\b|pet[- ]friendly|with (?:a |my |our )?pet/i, 'pets'],
   ];
   function wishesFromSentence(t) {
     const s = S(t);
@@ -773,7 +781,7 @@
 
   // ================= Teil 3: Popup und Verlauf =================
   // Link-Echtheit: exakt eine Airbnb-Domain aus der Liste? Nachbauten („airbnb-secure-pay.com“) erkennen
-  const OFFICIAL_EXTRA = ['abnb.me', 'airbnb.hu', 'airbnb.co.in'];
+  const OFFICIAL_EXTRA = ['abnb.me']; // Kurzlink-Domain
   function linkCheck(url, domains) {
     let u; try { u = new URL(String(url).trim()); } catch { return { ok: false, text: tr('extras.link.invalid') }; }
     const host = u.hostname.toLowerCase().replace(/^www\./, '');
@@ -783,7 +791,7 @@
     return { ok: false, text: tr('extras.link.foreign', { host }) };
   }
   // Merkliste eines Freundes (Text aus „Merkliste kopieren“): Unterkunfts-Ids einsammeln
-  function friendIds(text) { return [...new Set([...S(text).matchAll(/\/rooms\/(?:[a-z]+\/)?(\d+)/g)].map(m => m[1]))]; }
+  function friendIds(text) { return [...new Set([...S(text).matchAll(/\/(?:rooms\/(?:[a-z]+\/)?|luxury\/listing\/)(\d+)/g)].map(m => m[1]))]; }
   // Gebuchte Etappen als Text: Reihenfolge, Daten, Preis pro Kopf, Storno-Kette, Wechselkosten (Reinigung)
   function tripsText(items) {
     const b = (items || []).filter(i => i.booked).sort((a, c) => S(a.booked.checkin).localeCompare(S(c.booked.checkin)));

@@ -6,5 +6,29 @@
   "extDesc": {
     "message": "Bewertet jede Unterkunft auf der Suchseite nach Budget, Sternen und Wünschen und zeigt die Top 3. Alles lokal.",
     "description": "Kurzbeschreibung (max. 132 Zeichen)"
+  },
+  "cmdLike": {
+    "message": "Unterkunft: 👍 Gefällt mir",
+    "description": "Tastenkürzel: like"
+  },
+  "cmdDislike": {
+    "message": "Unterkunft: 👎 Nicht für mich",
+    "description": "Tastenkürzel: dislike"
+  },
+  "cmdMinimize": {
+    "message": "Panel ein-/ausklappen",
+    "description": "Tastenkürzel: minimize"
+  },
+  "cmdDock": {
+    "message": "Panel links/rechts andocken",
+    "description": "Tastenkürzel: dock"
+  },
+  "cmdCompare": {
+    "message": "Suche: Vergleich ein/aus",
+    "description": "Tastenkürzel: compare"
+  },
+  "cmdCopy": {
+    "message": "Suche: Empfehlungen kopieren",
+    "description": "Tastenkürzel: copy"
   }
 }

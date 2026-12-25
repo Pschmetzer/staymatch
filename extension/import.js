@@ -23,6 +23,32 @@
     }
     return undefined;
   }
+  // R6-143: Feld-Whitelist. Nur was das Plugin selbst speichert, mit passendem Typ; alles andere in der Datei wird verworfen.
+  const num = v => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v) ? +v : undefined;
+  const flag = v => typeof v === 'boolean' ? v : undefined;
+  const str = n => v => typeof v === 'string' ? v.slice(0, n) : undefined;
+  const strs = (max, n) => v => Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, max).map(x => x.slice(0, n)) : undefined;
+  const obj = v => isObj(v) ? sanitizeDeep(v) : undefined;
+  const pick = (spec, v) => Object.fromEntries(Object.entries(spec).map(([k, f]) => [k, Object.hasOwn(v, k) ? f(v[k]) : undefined]).filter(([, x]) => x !== undefined));
+  const PRICE_POINT = { t: num, p: num, c: str(10), ci: str(10), n: num };
+  const BOOKED = { at: num, checkin: str(10), checkout: str(10), nights: num, people: num, total: num, currency: str(10), why: strs(5, 300), cancel: str(60) };
+  const LISTING_FIELDS = {
+    title: str(300), kind: str(120), locality: str(120), city: str(120), hostId: str(20),
+    rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
+    beds: num, bedrooms: num, baths: num, sleeps: num, visits: num, vote: num, voteAt: num, firstSeen: num, lastSeen: num, schema: num,
+    currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
+    hints: strs(30, 300), scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), reviewTexts: strs(30, 600), tags: strs(20, 40),
+    houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
+    lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
+    priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
+    booked: v => isObj(v) ? pick(BOOKED, v) : undefined,
+  };
+  const TRIP_FIELDS = {
+    savedAt: num, city: str(80), checkin: str(10), checkout: str(10), nights: num, budget: num, wishes: strs(30, 40),
+    people: v => Array.isArray(v) ? v.slice(0, 30).map(p => isObj(p) ? pick({ name: str(40), type: str(20) }, p) : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined).filter(Boolean) : undefined,
+    areas: v => Array.isArray(v) ? v.filter(isObj).slice(0, 300).map(a => pick({ name: str(80), lat: num, lon: num, total: num, min: num, minName: str(40), scores: x => Array.isArray(x) && x.length <= 30 && x.every(n => num(n) !== undefined) ? x.map(Number) : undefined }, a)).filter(a => a.total !== undefined) : undefined,
+  };
+
   // Datei vor dem Lesen auf Größe prüfen (File.size), dann Text liefern
   async function readFileText(file) {
     if (!file) throw new Error(t('imp.noFile'));
@@ -71,8 +97,8 @@
     const all = Object.values(src);
     if (all.length > MAX_ENTRIES) throw new Error(t('imp.tooMany', { max: MAX_ENTRIES }));
     const entries = all.filter(v => isObj(v) && /^\d{1,20}$/.test(String(v.id ?? '')))
-      .map(v => migrateListing({ ...sanitizeDeep(v), id: String(v.id), image: isCdnImage(v.image) ? v.image : undefined, url: isRoomUrl(v.url) ? v.url : undefined }));
-    return { entries, skipped: all.length - entries.length, friendLikes: isObj(j.friendLikes) ? sanitizeDeep(j.friendLikes) : null, trip: isObj(j.trip) ? sanitizeDeep(j.trip) : null };
+      .map(v => migrateListing({ ...pick(LISTING_FIELDS, v), id: String(v.id), ...(isCdnImage(v.image) ? { image: String(v.image).slice(0, 1000) } : {}), ...(isRoomUrl(v.url) ? { url: String(v.url).slice(0, 1000) } : {}) }));
+    return { entries, skipped: all.length - entries.length, friendLikes: isObj(j.friendLikes) ? sanitizeDeep(j.friendLikes) : null, trip: isObj(j.trip) ? pick(TRIP_FIELDS, j.trip) : null };
   }
 
   // Zwei Stände derselben Unterkunft zusammenführen: der Eintrag mit neuerem lastSeen liefert die Felder,
