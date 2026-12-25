@@ -39,7 +39,7 @@ Commits: 21ddfa1 (Welle 1), ba09b28 (Welle 2), 9519544 (Welle 3), 69da61b (Nacht
 - Eine CSP für alle Seiten (eigene CSP je Route) → braucht Entscheidung: Vorrang überlappender header-Regeln bei Vercel lokal nicht prüfbar (dev-server wendet nur /(.*) an); Fehler würde /app oder OSM-Kacheln brechen. Soll ich das splitten und auf einem Preview prüfen?
 - CSP upgrade-insecure-requests/frame-src/worker-src/manifest-src → umgesetzt (app.js/app.html nutzen keine Worker, geprüft)
 - CSP form-action für Airbnb → umgesetzt (zusammen mit No-JS-Formular)
-- Schriften 1 Jahr Cache mit Versionsnamen → übersprungen: web/app.html (tabu) referenziert fonts/inter-latin.woff2, Umbenennen bräche den Viertel-Finder
+- Schriften 1 Jahr Cache mit Versionsnamen → umgesetzt (inter-4.001-latin*.woff2, immutable; neue Schriftfassung = neuer Dateiname)
 - legal.css Cache → umgesetzt (?v=sha256-Präfix, max-age 1 Jahr immutable, Test prüft Version)
 - Plugin-ZIP Dateiname mit Version → umgesetzt (download="staymatch-0.5.0.zip", Test gegen manifest.json; 69da61b: Hero-Knopf liest Namen aus dem Link)
 - ZIP Cache-Verhalten → übersprungen: Datei behält festen Namen, max-age=0 bleibt richtig (Entscheidung hier dokumentiert)
