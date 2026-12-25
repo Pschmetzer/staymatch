@@ -658,7 +658,7 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 
 ### Geteilter Code: Drift außerhalb von shared/
 
-474. **R7-474** 🟠 **Zeilen-Dekodierung und Viertel-Erkennung doppelt** (`web/app.js:306` = `scripts/build-city-pages.mjs:33`; `web/app.js:428` = `build-city-pages.mjs:38`) Der Platz-Fehler oben steckt in beiden Kopien. `rowsToTags` und `areasFromRows` nach `shared/core.js`, beide Stellen nutzen sie. (S)
+474. [x] **R7-474** 🟠 **Zeilen-Dekodierung und Viertel-Erkennung doppelt** (`web/app.js:306` = `scripts/build-city-pages.mjs:33`; `web/app.js:428` = `build-city-pages.mjs:38`) Der Platz-Fehler oben steckt in beiden Kopien. `rowsToTags` und `areasFromRows` nach `shared/core.js`, beide Stellen nutzen sie. (S) Stand: schon auf main: `C.rowsToTags`/`C.fileTags` und `C.splitRows` (statt `areasFromRows`) in `shared/core.js`, genutzt von App, Wertung und `build-city-pages.mjs`. [dc-task:2371318861]
 475. **R7-475** 🟢 **Radius-Regel doppelt** (`web/app.js:335` = `scripts/build-city-pages.mjs:42`) „≥ 60 ÖPNV-Orte → 1200 m“ steht zweimal. Als `C.autoRadius(pois)` teilen. (S)
 476. **R7-476** 🟢 **App baut eigene Nominatim-URL** (`web/app.js:246` vs. `shared/core.js:85-87`) `nominatimUrl` nutzt nur noch das Prefetch-Skript. Parameter `limit` ergänzen und in der App verwenden. (S)
 477. **R7-477** 🟢 **`i18n.js` auch in `web/` totes Gepäck** (`web/i18n.js`, von keiner HTML-Datei geladen; ergänzt R6-152) 970 Byte werden ausgeliefert, `DICT.de` ist leer (`shared/i18n.js:6-8`). Bis zur Nutzung aus `TARGETS` für web nehmen (`scripts/sync-core.mjs:8`). (S)
