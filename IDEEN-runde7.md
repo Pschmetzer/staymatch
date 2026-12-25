@@ -97,7 +97,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### Router und gemeinsame Teile (content-common.js)
 
-72. **R7-72** 🟢 **Zwei Routen-Aufrufe bei Zurück** (`extension/content-common.js:185`, `extension/content-common.js:187`) `navigatesuccess` und `popstate` feuern beide, `route()` läuft doppelt. Mit Navigation API `popstate` weglassen. (S)
+72. **R7-72** 🟢 **Zwei Routen-Aufrufe bei Zurück** (`extension/content-common.js:185`, `extension/content-common.js:187`) `navigatesuccess` und `popstate` feuern beide, `route()` läuft doppelt. Mit Navigation API `popstate` weglassen. (S) [x] Status: PR – schon auf main (popstate nur ohne Navigation API); nur abgehakt. [dc-task:1403877256]
 73. **R7-73** 🟢 **Toter Intervall-Rückfall** (`extension/content-common.js:186`) Mit `minimum_chrome_version: 110` gibt es die Navigation API immer. Zweig entfernen. (S)
 74. **R7-74** 🟢 **CSS bei jedem Neuaufbau neu geparst** (`extension/content-common.js:135`) Jeder `panel()`-Aufruf erzeugt ein neues `<style>` mit rund 40 Regeln. Einmal `new CSSStyleSheet()` und `adoptedStyleSheets`. (S)
 75. **R7-75** 🟢 **Fokus nach Kopier-Rückfall weg** (`extension/content-common.js:72-74`) Das Hilfs-Textfeld nimmt den Fokus und gibt ihn nicht zurück. Vorheriges Fokusziel merken und wiederherstellen. (S)
