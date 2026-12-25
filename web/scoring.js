@@ -89,9 +89,12 @@
   }
 
   // Doppelte Orte entfernen: derselbe Ort als Punkt und als Gebäude, oder viele Eingänge eines Bahnhofs
+  // Wer bleibt, entscheidet nicht die Reihenfolge der Antwort: erst Orte mit Wikidata, dann mit Name, bei Gleichstand die Lage (R7-236)
+  const rank = p => (p.tags && p.tags.wikidata ? 2 : 0) + (p.name ? 1 : 0);
+  const byRank = (a, b) => rank(b) - rank(a) || a.lat - b.lat || a.lon - b.lon || String(a.name || '').localeCompare(String(b.name || ''));
   function dedupePois(pois) {
-    const cell = 0.003, grid = new Map(), out = [];
-    for (const p of pois) {
+    const cell = 0.003, grid = new Map(), out = new Set();
+    for (const p of [...pois].sort(byRank)) {
       const cx = Math.floor(p.lat / cell), cy = Math.floor(p.lon / cell);
       const lim = p.cat === 'transit' ? 100 : p.name ? 30 : 8; // ÖPNV: alles innerhalb 100 m ist ein Halt
       let dup = false;
@@ -108,10 +111,10 @@
         }
       }
       if (dup) continue;
-      out.push(p);
+      out.add(p);
       const k = `${cx},${cy}`; (grid.get(k) || grid.set(k, []).get(k)).push(p);
     }
-    return out;
+    return pois.filter(p => out.has(p)); // Reihenfolge der Eingabe bleibt
   }
 
   const REF_MIN = { clubs: 6 }; // seltene Kategorie: ein einzelner Club ist noch nicht „voll davon“
