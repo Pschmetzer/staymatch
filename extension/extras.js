@@ -172,8 +172,8 @@
     noiseSensor: /lärmmess\w*|lärmsensor\w*|geräuschmess\w*|schallpegel\w*|noise (?:decibel )?monitor\w*|noise sensor|décibelmètre|sonomètre/i,
     washer: /waschmaschine|washing machine|(?<!dish)washer|lave-linge|lavadora|lavatrice/i,
     dryer: /trockner|dryer|sèche-linge|secadora|asciugatrice/i,
-    ac: /klimaanlage|air conditioning|climatisation|aire acondicionado|aria condizionata/i,
-    heating: /heizung|heating|chauffage|calefacción|riscaldamento/i,
+    ac: /klimaanlage|air conditioning|climatisation|aire acondicionado|aria condizionata|\bairco/i,
+    heating: /heizung|heating|chauffage|calefacción|riscaldamento|verwarming/i,
     elevator: /aufzug|fahrstuhl|elevator|(?<![\p{L}])(?<!ski[\s-])lift(?![\p{L}])|ascenseur|ascensor|ascensore/iu,
     pool: /\bpool\b(?!\s*(?:table|tisch|billard))|schwimmbad|piscine|piscina/i,
     fireplace: /kamin|fireplace|cheminée|chimenea|caminetto/i,
@@ -205,6 +205,7 @@
   function features(t) {
     const out = {};
     for (const [k, re] of Object.entries(FEATURES)) if (present(t, re)) out[k] = true;
+    if (present(t, /(?<![\p{L}\p{N}])A\/?C(?![\p{L}\p{N}])/u)) out.ac = true; // „AC“ nur großgeschrieben, wie in parse.js
     return out;
   }
   const coffee = t => { const s = S(t); const hit = COFFEE.find(([re]) => re.test(s)); return hit ? tr(hit[1]) : null; };
@@ -336,6 +337,29 @@
     if (!month || lat == null || Math.abs(lat) <= TROPIC_LAT) return lat == null ? [10, 11, 12, 1, 2, 3].includes(month) : false;
     return (lat < 0 ? [4, 5, 6, 7, 8, 9] : [10, 11, 12, 1, 2, 3]).includes(month);
   }
+  // R7-633: grobe Klimatabelle [Breite, Länge, heiße Monate, kalte Monate] (Richtwerte, keine Messdaten).
+  // heiß: Tageshöchstwert im Mittel etwa ab 28 °C (Klimaanlage wichtig), kalt: etwa bis 10 °C (Heizung wichtig)
+  const HOT = { south: [6, 7, 8, 9], summer: [6, 7, 8], peak: [7, 8] }, COLD = { short: [12, 1], mid: [12, 1, 2], long: [11, 12, 1, 2], north: [11, 12, 1, 2, 3], far: [10, 11, 12, 1, 2, 3, 4] };
+  const CLIMATE = [
+    [37.39, -5.99, HOT.south], [37.89, -4.78, HOT.south], [37.98, 23.73, HOT.south], // Sevilla, Córdoba, Athen
+    [40.42, -3.70, HOT.summer, COLD.short], [41.90, 12.50, HOT.summer], [43.77, 11.25, HOT.summer], [44.49, 11.34, HOT.summer, COLD.short], // Madrid, Rom, Florenz, Bologna
+    [41.39, 2.17, HOT.peak], [39.47, -0.38, HOT.peak], [36.72, -4.42, HOT.peak], [39.57, 2.65, HOT.peak], [38.72, -9.14, HOT.peak], // Barcelona, Valencia, Málaga, Palma, Lissabon
+    [40.85, 14.27, HOT.peak], [43.30, 5.37, HOT.peak], [43.70, 7.27, HOT.peak], [42.65, 18.09, HOT.peak], // Neapel, Marseille, Nizza, Dubrovnik
+    [45.46, 9.19, HOT.peak, COLD.short], [45.44, 12.32, HOT.peak, COLD.short], [41.01, 28.98, HOT.peak, [1, 2]], [47.50, 19.04, HOT.peak, COLD.long], // Mailand, Venedig, Istanbul, Budapest
+    [48.86, 2.35, [], COLD.mid], [51.51, -0.13, [], COLD.mid], [50.94, 6.96, [], COLD.mid], // Paris, London, Köln
+    [48.21, 16.37, [], COLD.long], [47.38, 8.54, [], COLD.long], [50.85, 4.35, [], COLD.long], [51.22, 4.40, [], COLD.long], // Wien, Zürich, Brüssel, Antwerpen
+    [50.08, 14.44, [], COLD.north], [52.52, 13.40, [], COLD.north], [53.55, 9.99, [], COLD.north], [48.14, 11.58, [], COLD.north], // Prag, Berlin, Hamburg, München
+    [52.23, 21.01, [], COLD.north], [50.06, 19.94, [], COLD.north], [47.81, 13.04, [], COLD.north], [52.37, 4.90, [], COLD.north], // Warschau, Krakau, Salzburg, Amsterdam
+    [53.35, -6.26, [], COLD.north], [55.95, -3.19, [], COLD.north], // Dublin, Edinburgh
+    [55.68, 12.57, [], COLD.far], [59.33, 18.07, [], COLD.far], [59.91, 10.75, [], COLD.far], [60.17, 24.94, [], COLD.far], // Kopenhagen, Stockholm, Oslo, Helsinki
+  ];
+  // → 'ac' (heißer Monat), 'heating' (kalter Monat) oder null; nur im Umkreis von 30 km um eine Stadt der Tabelle
+  function climateNeed(lat, lon, month) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || !month) return null;
+    const c = CLIMATE.find(([a, o]) => distM({ lat, lon }, { lat: a, lon: o }) <= 30e3);
+    return c?.[2]?.includes(month) ? 'ac' : c?.[3]?.includes(month) ? 'heating' : null;
+  }
+
   // Aus den gelesenen Merkmalen werden Hinweise für deine Reise.
   // ctx: { people, children, infants, pets, nights, checkin (YYYY-MM-DD), lat, wishes, total (Reisepreis), currency, pro, superhost, responseTime, ownBed }
   // → { warn: [] (wichtig, sichtbar), info: [] (in „Mehr Hinweise“), plus: [] }
@@ -421,6 +445,10 @@
     // Ruhe
     if (x.quiet?.length) plus.push(tr('extras.quiet.line', { list: jn(x.quiet.map(k => tr('extras.quiet.' + k))) }));
     // Saison
+    // R7-633: nur wenn die Ausstattung gelesen wurde, sonst ist „fehlt“ nicht belegt
+    const need = x.amenRead ? climateNeed(ctx.lat, ctx.lon, month) : null;
+    if (need === 'ac' && !f.ac) warn.push(tr('extras.climate.ac'));
+    if (need === 'heating' && !f.heating) info.push(tr('extras.climate.heating'));
     if (f.pool && winter) info.push(tr('extras.poolWinter'));
     if (summer && !f.ac && /dachgeschoss|dachwohnung|attic|top floor|sous les toits|ático|mansarda/i.test(ctx.text || '')) warn.push(tr('extras.attic'));
     if (month && ctx.checkin) {
@@ -906,7 +934,7 @@
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
     advanceText,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
-    features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights,
+    features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed,
     roomExtras, roomNotes, isColdSeason, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

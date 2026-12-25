@@ -49,3 +49,19 @@ test('R7-632 Verdunkelung: Knopf im Suchpanel setzt den Wunsch', { skip }, async
   const south = searchAt(41.39, 2.17, 'checkin=2027-06-20&checkout=2027-06-24');
   assert.ok(!buttons(await panelBox(south.doc)).some(t => /Verdunkelung wünschen/.test(t)));
 });
+
+const notes = (amen, ctx, desc) => X.roomNotes(X.roomExtras({ amen, desc }), ctx);
+const SEVILLA = { lat: 37.39, lon: -5.99 }, PRAG = { lat: 50.08, lon: 14.44 };
+
+test('R7-633 Klima je Reisemonat: Sevilla im Juli ohne Klimaanlage, Prag im Januar ohne Heizung', () => {
+  const hot = n => n.warn.some(w => /sehr heiß, Klimaanlage/.test(w)), cold = n => n.info.some(w => /kalt, Heizung/.test(w));
+  assert.ok(hot(notes('WLAN', { ...SEVILLA, checkin: '2027-07-10' })));
+  assert.ok(!hot(notes('Klimaanlage', { ...SEVILLA, checkin: '2027-07-10' })));
+  assert.ok(!hot(notes('AC - Split-Gerät', { ...SEVILLA, checkin: '2027-07-10' })));
+  assert.ok(!hot(notes('WLAN', { ...SEVILLA, checkin: '2027-01-10' })));
+  assert.ok(!hot(notes('', { ...SEVILLA, checkin: '2027-07-10' })), 'ohne gelesene Ausstattung keine Aussage');
+  assert.ok(cold(notes('WLAN', { ...PRAG, checkin: '2027-01-10' })));
+  assert.ok(!cold(notes('Zentralheizung', { ...PRAG, checkin: '2027-01-10' })));
+  assert.equal(X.climateNeed(0, 0, 7), null);
+  assert.equal(X.climateNeed(undefined, undefined, 7), null);
+});

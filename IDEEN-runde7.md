@@ -866,7 +866,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Wetter, Saison und Tageslicht
 
-633. **R7-633** 💡 **Klima-Ausstattung je Reisemonat** Kleine Klimatabelle je Stadt: im Juli in Sevilla ohne Klimaanlage Warnung, im Januar in Prag ohne Heizung Hinweis. `AMENITIES.ac`/`heating` plus Anreisedatum. (M)
+633. **R7-633** 💡 **Klima-Ausstattung je Reisemonat** Kleine Klimatabelle je Stadt: im Juli in Sevilla ohne Klimaanlage Warnung, im Januar in Prag ohne Heizung Hinweis. `AMENITIES.ac`/`heating` plus Anreisedatum. (M) [x] Status: PR. Kleine Klimatabelle (Richtwerte) in extras.js; Warnung bzw. Hinweis auf der Unterkunftsseite, nur wenn die Ausstattung gelesen wurde. [dc-task:1217700937]
 634. **R7-634** 💡 **Tageslicht-Rechner** Sonnenauf- und -untergang für Stadt und Daten lokal berechnet: „Oslo im Dezember: 6 Stunden Licht“. Formel ohne API, Anzeige in `renderHead` (app.js). (S)
 635. **R7-635** 💡 **Außenpool-Saison** Außenpool im März: Hinweis „meist kalt oder geschlossen, Gastgeber fragen“. `AMENITIES.pool` plus Monat. (S)
 636. **R7-636** 💡 **Winter-Chips** Kamin und Sauna erscheinen als Wunsch-Chips nur von Oktober bis März. Saisonabhängige Chips in `renderSearch`. (S)
