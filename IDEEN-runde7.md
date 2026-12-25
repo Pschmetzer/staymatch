@@ -53,7 +53,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### Ranking (rank.js)
 
-37. **R7-37** 🔴 **Viertel ohne `total` macht den Passt-Wert NaN** (`extension/rank.js:288`, `extension/bridge.js:18`) Die Brücke lässt Viertel ohne `total` durch, `area.total / 100` wird NaN und damit der ganze Score (geprüft). In der Brücke `total` Pflicht machen, in `areaFor` und im Mittel (Zeile 27) nur Viertel mit Zahl nutzen. (S)
+37. **R7-37** 🔴 **Viertel ohne `total` macht den Passt-Wert NaN** (`extension/rank.js:288`, `extension/bridge.js:18`) Die Brücke lässt Viertel ohne `total` durch, `area.total / 100` wird NaN und damit der ganze Score (geprüft). In der Brücke `total` Pflicht machen, in `areaFor` und im Mittel (Zeile 27) nur Viertel mit Zahl nutzen. (S) [x] Status: erledigt, bereits auf main. [dc-task:3257152606]
 38. **R7-38** 🟠 **Geschmack übersieht Währungs-Aliase** (`extension/rank.js:140`, `extension/rank.js:158`) `buildTaste` und `tasteScore` vergleichen roh: Profil in „€“, Angebot in „EUR“ gibt keinen Preisbonus (geprüft 0,5 statt 0,7). Beide Seiten durch `normCur`. (S)
 39. **R7-39** 🟠 **„bei 0 Bewertungen“ bei unbekannter Anzahl** (`extension/rank.js:317`) Kommt die Note aus dem aria-label, ist `reviewCount` null und der Text sagt „⭐ 4,9 bei 0 Bewertungen“ (geprüft). Bei null „Anzahl unbekannt“. (S)
 40. **R7-40** 🟠 **Normaler Nachtpreis steht unter Warnungen** (`extension/rank.js:341`) Ohne Budget, aber mit bekannten Nächten, landet „80 € pro Nacht“ als ⚠️ (geprüft), ein Gesamtpreis im selben Fall dagegen unter Gründen. Neutral zeigen, Warnung nur bei fehlender Nächtezahl. (S)
