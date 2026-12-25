@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-11-14
 
+### Kompakt-Tabelle und Maßstabsleiste
+- Viertel-Finder: Auf schmalen Bildschirmen scrollt die Kompakt-Tabelle jetzt in sich, statt die ganze Seite zu verbreitern. Die Maßstabsleiste der Karte folgt wieder dem gewählten Design.
+
 ### Bewertungshinweise sprachunabhängig (R7-112)
 - Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.
 
