@@ -71,3 +71,7 @@ test('R6-318: Wunsch „Ruhig“ gewichtet Nachtleben bei allen leicht negativ',
   assert.strictEqual(SM.quietWish({ party: -0.8 }).party, -1);
   assert.match(read('web/app.js'), /wishes\.includes\('quiet'\) \? SM\.quietWish\(w\) : w/);
 });
+
+test('R6-319: die Mini-Balken sagen, wie sie zu lesen sind', () => {
+  assert.match(card(null), /nicht linear: Ein halber Balken/);
+});

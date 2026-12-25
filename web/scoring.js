@@ -762,6 +762,7 @@
       ${whys}${thin}
       <details class="more"><summary>${t('Details')}</summary>
       <div class="mini"><span class="sr">${t('Stärke je Kategorie:')}</span>${mini}${calmRow}${arrRow}</div>
+      ${mu(t('Die Balken je Kategorie vergleichen mit den besten Vierteln der Stadt, nicht linear: Ein halber Balken heißt etwa ein Viertel so viele Orte. Beim ÖPNV zählt der Weg zur Station.'))}
       ${mu(countsLine)}
       ${mu(where)}
       ${hl.length ? mu(t('In der Nähe: {list}', { list: hl.map(p => `<a class="sub2" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}" target="_blank" rel="noopener">${escapeHtml(p.name)}<span class="sr"> ${t('(neuer Tab)')}</span></a>`).join(', ') })) : ''}
