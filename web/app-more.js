@@ -192,9 +192,7 @@
 
   // ---------- Städte vorschlagen und Tastaturkürzel (R5-165) ----------
   // Nur die vorab geladenen Städte aus der eigenen index.json: kein Autocomplete bei Nominatim (dort verboten)
-  const CITY_NAMES = window.StayMatchI18n.lang() === 'en'
-    ? { lissabon: 'Lisbon', prag: 'Prague', rom: 'Rome', wien: 'Vienna', warschau: 'Warsaw', brussel: 'Brussels', zurich: 'Zurich', antwerpen: 'Antwerp', malaga: 'Málaga' }
-    : { zurich: 'Zürich', brussel: 'Brüssel', malaga: 'Málaga' };
+  const CITY_NAMES = { lissabon: t('Lissabon'), prag: t('Prag'), rom: t('Rom'), wien: t('Wien'), warschau: t('Warschau'), brussel: t('Brüssel'), zurich: t('Zürich'), antwerpen: t('Antwerpen'), malaga: t('Málaga') };
   fetch('/data/index.json').then(r => (r.ok ? r.json() : {})).then(idx => {
     const names = [...new Set(Object.values(idx).map(f => String(f).split('.json')[0]))]
       .map(k => CITY_NAMES[k] || k.replace(/(^|[ -])\p{L}/gu, c => c.toUpperCase())).sort((a, b) => a.localeCompare(b));
