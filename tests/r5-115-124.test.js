@@ -65,3 +65,16 @@ test('R5-121: Kürzen behält den ersten Preis je Reisedatum und den neuesten', 
   const manyTrips = Array.from({ length: 35 }, (_, i) => e('trip' + i, i));
   assert.deepEqual([...p.w.__STAYMATCH_TEST__.trimHistory(manyTrips)].map(x => x.p), manyTrips.slice(5).map(x => x.p));
 });
+
+test('R5-122: „Gebucht“ verliert die gerade getippte Notiz nicht', { skip }, async () => {
+  const p = await room({ test: { noteDelay: 5000, roomRetry: 100000 } });
+  const box = () => D.shadow(p.doc, 'sm-room');
+  const note = box().querySelector('textarea');
+  note.value = 'Balkon zur Straße'; note.oninput();
+  const booked = [...box().querySelectorAll('button')].find(b => b.textContent.includes('gebucht'));
+  booked.click();
+  assert.ok(await D.until(() => stored(p).booked));
+  assert.equal(stored(p).note, 'Balkon zur Straße');
+  assert.ok(await D.until(() => box().querySelector('textarea') !== note));
+  assert.equal(box().querySelector('textarea').value, 'Balkon zur Straße');
+});
