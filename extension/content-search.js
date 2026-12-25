@@ -360,7 +360,8 @@
       h('div', {}, h('b', {}, t('search.none.head')), h('div', {}, t('search.none.text'))),
       h('div', { class: 'row' }, h('button', { onclick: retry }, t('search.error.retry'))),
     ]);
-    const ver = chrome.runtime?.getManifest?.().version || '?';
+    const manifest = chrome.runtime?.getManifest?.();
+    const ver = manifest?.version_name || manifest?.version || '?'; // R7-464: Bau zwischen Releases zeigt den Commit
     // R6-102: Domain und Seitensprache helfen beim Nachstellen; nur Buchstaben und Bindestrich aus html[lang]
     const lang = (document.documentElement.getAttribute('lang') || '').replace(/[^A-Za-z-]/g, '').slice(0, 15) || '?';
     const report = t('search.report.text', { ver, domain: location.hostname, lang, note: d.stateCode || d.stateNote, count: d.stateCount, cards: d.cards, links: d.roomLinks }) + (d.fields ? '\n' + t('search.error.fields', { ...d.fields, cards: d.cards }) : ''); // ohne URL und ohne Seiteninhalt
