@@ -1,6 +1,20 @@
 # Mitmachen bei StayMatch
 
-Schön, dass du helfen willst! Ideen und offene Punkte stehen in [IDEEN.md](IDEEN.md), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
+Schön, dass du helfen willst! Ideen und offene Punkte stehen in mehreren Dateien ([Übersicht](#ideen-dateien)), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
+
+## Ideen-Dateien
+
+Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix, z. B. `R6-448`.
+
+| Datei | Präfix |
+|---|---|
+| [IDEEN.md](IDEEN.md) | `I-` |
+| [IDEEN-runde4-viertel-finder.md](IDEEN-runde4-viertel-finder.md) | `R4-` |
+| [IDEEN-runde5.md](IDEEN-runde5.md) | `R5-` |
+| [IDEEN-runde6.md](IDEEN-runde6.md) | `R6-` |
+| [IDEEN-runde7.md](IDEEN-runde7.md) | `R7-` |
+| [IDEEN-runde8.md](IDEEN-runde8.md) | `R8-` (z. B. `R8-A1`) |
+| [IDEEN-startseite.md](IDEEN-startseite.md) | `S-` |
 
 ## Lokal testen
 
@@ -31,7 +45,7 @@ Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `git confi
 
 ## Pull Requests
 
-- Kleine, thematisch getrennte PRs. Bitte die Nummern der Ideen nennen, mit Datei-Präfix, weil sich Nummern zwischen den Dateien wiederholen: `I-123` (IDEEN.md), `R4-`, `R5-`, `R6-` (IDEEN-runde4/5/6), `S-` (IDEEN-startseite.md).
+- Kleine, thematisch getrennte PRs. Bitte die Nummern der Ideen mit Datei-Präfix nennen ([Ideen-Dateien](#ideen-dateien)).
 - Keine neuen Abhängigkeiten ohne guten Grund. Neue Fremdhosts nur zusammen mit Anpassung der CSP in `web/vercel.json` und `PRIVACY.md`.
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.

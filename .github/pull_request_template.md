@@ -1,6 +1,7 @@
 ## Was ändert sich und warum?
 
-## Nummern aus IDEEN.md (falls zutreffend)
+## Ideen-Nummern (falls zutreffend)
+<!-- Mit Datei-Präfix, z. B. R6-447: die Nummern wiederholen sich zwischen den IDEEN*.md-Dateien (Liste in CONTRIBUTING.md). -->
 
 ## Geprüft
 Dieselben Befehle wie in `.github/workflows/ci.yml` (Kurzform: `npm test` und `npm run check`):
