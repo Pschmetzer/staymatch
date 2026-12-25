@@ -157,7 +157,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 
 ### Sprachen (i18n)
 
-111. **R7-111** 🟠 **rank.js liefert fertige deutsche Sätze** (`extension/rank.js:313-375`) `why`/`warn` sind Texte statt Codes, Übersetzen und Umformulieren geht nur im Rechenkern. `{code, params}` zurückgeben und im UI per `t()` rendern. (M)
+111. [rejected: anders gelöst, die Sätze kommen über t() aus strings.js; {code, params} wäre ein großer Umbau ohne sichtbaren Nutzen] **R7-111** 🟠 **rank.js liefert fertige deutsche Sätze** (`extension/rank.js:313-375`) `why`/`warn` sind Texte statt Codes, Übersetzen und Umformulieren geht nur im Rechenkern. `{code, params}` zurückgeben und im UI per `t()` rendern. (M)  [dc-task:1552777484]
 112. **R7-112** 🟠 **Emoji und deutsche Wörter als Datenkennung** (`extension/hints.js:35`, `extension/hints.js:41`, `extension/rank.js:200`, `extension/rank.js:178`) Warnungen erkennt man an `startsWith('⚠️')`, Badges an `/favorit/` auf dem deutschen Wort „Gäste-Favorit“. Jede Übersetzung bricht das Ranking. Struktur `{key, positive}` speichern, Anzeige getrennt. (M)
 113. **R7-113** 🟢 **Diagnose- und Betrugstexte fest deutsch** (`extension/parse.js:280-283`, `extension/parse.js:381-385`) Auch parse.js gibt deutsche Sätze zurück. In Schlüssel für `i18n.js` überführen. (S)
 114. **R7-114** 🟢 **Popup-HTML komplett deutsch** (`extension/popup.html:2`, `extension/popup.html:16-27`) Tabs, Optionen, Footer und `lang="de"` fest. `data-i18n`-Attribute und `chrome.i18n.getMessage`. (S)
