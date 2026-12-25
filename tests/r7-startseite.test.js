@@ -84,10 +84,12 @@ test('legal.css: Version im Link passt zum Inhalt (Datei wird ein Jahr gecacht)'
   for (const f of users) assert.ok(read(f).includes(`href="/legal.css?v=${v}"`), `${f}: legal.css?v=${v} erwartet (nach Änderung an legal.css Seiten und Stadtseiten-Generator nachziehen)`);
 });
 
-test('Stadtseiten: Fußzeile verlinkt Startseite, Datenschutz und Impressum', () => {
-  for (const f of fs.readdirSync(path.join(web, 'staedte'))) {
-    const foot = /<footer>[\s\S]*<\/footer>/.exec(read(`staedte/${f}`))[0];
-    for (const href of ['/', '/datenschutz', '/impressum']) assert.ok(foot.includes(`href="${href}"`), `${f}: ${href} fehlt in der Fußzeile`);
+test('Stadtseiten (DE/EN): Fußzeile verlinkt Startseite, Datenschutz und Impressum', () => {
+  for (const [dir, links] of [['staedte', ['/', '/datenschutz', '/impressum']], ['en/cities', ['/en', '/en/privacy', '/impressum']]]) {
+    for (const f of fs.readdirSync(path.join(web, dir))) {
+      const foot = /<footer>[\s\S]*<\/footer>/.exec(read(`${dir}/${f}`))[0];
+      for (const href of links) assert.ok(foot.includes(`href="${href}"`), `${dir}/${f}: ${href} fehlt in der Fußzeile`);
+    }
   }
 });
 
