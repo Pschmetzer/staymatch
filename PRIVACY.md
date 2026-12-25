@@ -1,6 +1,6 @@
 # Datenschutz bei StayMatch
 
-Stand: 13.11.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat kein Konto, keinen eigenen Server mit Datenbank und kein Tracking.
+Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat kein Konto, keinen eigenen Server mit Datenbank und kein Tracking.
 
 ## Plugin (Chrome-Erweiterung)
 - Liest nur Airbnb-Seiten, die du selbst öffnest. Es fragt keine Seiten oder Daten bei Airbnb ab und fängt keine Netzwerkdaten ab.
@@ -29,6 +29,14 @@ Stand: 13.11.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
 ## Widget auf anderen Seiten
 - Reiseblogs können `staymatch.pro/widget` als iframe einbinden. Beim Öffnen so einer Seite lädt der Browser das Widget von uns; bei Vercel fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Adresse mit Stadt und Viertel, gegebenenfalls die Domain der einbindenden Seite).
 - Das Widget setzt keine Cookies, speichert nichts und lädt nichts von Dritten.
+
+## Verantwortlich und Rechtsgrundlagen
+- Verantwortlich im Sinne der DSGVO ist die im Impressum (https://staymatch.pro/impressum) genannte Person. Die Angaben dort fehlen noch.
+- Server-Protokolle beim Hosting (auch beim Widget): Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: die Website ausliefern, sicher und störungsfrei betreiben).
+- Ortssuche, Orte-Abfrage und Kartenbild bei den OpenStreetMap-Diensten: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: die aufgerufene Suche und Karte liefern). Das Kartenbild wird erst nach deinem Klick geladen.
+- Deine Anfragen an uns: Art. 6 Abs. 1 lit. f DSGVO, bei der Ausübung deiner Rechte lit. c. Auf eine Einwilligung (lit. a) oder einen Vertrag (lit. b) stützen wir zurzeit keine Verarbeitung.
+- Speicher im Browser und im Plugin: Die Daten bleiben auf deinem Gerät. Der Zugriff darauf ist für die Funktionen nötig, die du nutzt (§ 25 Abs. 2 Nr. 2 TDDDG).
+- Du bist nicht verpflichtet, Daten anzugeben. Ohne Abruf der Seite oder ohne Ortsnamen funktionieren die Seite bzw. die Suche aber nicht. Es gibt keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO.
 
 ## Kontakt
 Fragen oder Löschwünsche: Issue im Repository https://github.com/Pschmetzer/staymatch/issues (bitte keine persönlichen Daten in öffentliche Issues schreiben).
