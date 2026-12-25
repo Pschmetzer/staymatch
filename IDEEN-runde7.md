@@ -415,7 +415,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 ### Texte und Konsistenz
 
-296. **R7-296** 🟢 **„Parc Güell“ in DE, „Park Güell“ in EN** (`web/index.html:357`, `web/en.html:358`) Einheitlich die offizielle Schreibung „Park Güell“. (S)
+296. **R7-296** 🟢 **„Parc Güell“ in DE, „Park Güell“ in EN** (`web/index.html:357`, `web/en.html:358`) Einheitlich die offizielle Schreibung „Park Güell“. (S) [x] Auf main: „Park Güell“ in index.html und en.html. [dc-task:0212699685]
 297. **R7-297** 🟢 **Gruppen-Balken: „(2)“ unerklärt** (`web/index.html:479-480`, `:486-487`) Dass zwei Personen Party wählen, steht nirgends. „Party (2 Personen)“ oder Legende. (S)
 298. **R7-298** 🟢 **Gruppenbeispiel nennt nur Typen, nicht Personen** (`web/index.html:473`, `:478`) „wem es am schlechtesten ginge“ ist pro Person gemeint, die Balken zeigen aber Typen. Satz anpassen: „welcher Typ am schlechtesten wegkommt“. (S)
 299. **R7-299** 🟢 **og.png zeigt andere Werte und kein „Beispiel“** (`web/og.png`) Vorschau zeigt 94/88/85, Hero 91/86/79, ohne Kennzeichnung als Beispiel; der Satz „Sag uns … Wir zeigen dir“ klingt nach Dienst mit Server. Werte angleichen, „Beispiel“ einblenden. (S)
