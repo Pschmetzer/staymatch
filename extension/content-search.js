@@ -13,6 +13,7 @@
   let compareMode = false, flash = '';
   // R6-63: wann die Preise dieser Seite zuletzt gelesen wurden (neu nur, wenn sich die gelesenen Daten ändern)
   let dataSig = '', dataAt = 0, shownAge = '';
+  let memHidden = { key: '', ids: [] }, focusAfter = ''; // R6-65: ausgeblendete Unterkünfte (bei Spuren-Pause nur hier)
   const ageText = () => { const min = Math.floor((Date.now() - dataAt) / 60000); return min < 1 ? '' : min < 60 ? t('search.status.age', { n: min }) : t('search.status.ageH', { n: Math.floor(min / 60) }); };
 
   // R7: eine Filterfunktion für Panel und Tests (rank.js); ohne bekanntes Budget sortiert „im Budget“ nichts aus
@@ -102,7 +103,11 @@
     // Preis-Korrekturen gelten nur für diese Reisedaten (ein Mai-Preis darf im Dezember nicht weiterrechnen)
     const fixScope = `${sp.checkin || ''}|${sp.checkout || ''}`;
     // Preis-Korrekturen und -Ausschlüsse von Hand (quick.priceFix), gelten für diese Wertung und das Popup
-    const listings = R.applyPriceFixes(Object.values(pool.items).map(p => byId.get(p.id) || p), stored.quick?.priceFix, fixScope);
+    const allSeen = R.applyPriceFixes(Object.values(pool.items).map(p => byId.get(p.id) || p), stored.quick?.priceFix, fixScope);
+    // R6-65: von dir ausgeblendete zählen nicht mit (kein 👎, kein Einfluss auf den Geschmack)
+    const hidden = new Set(paused && memHidden.key === pool.key ? memHidden.ids : pool.hidden || []);
+    const listings = allSeen.filter(l => !hidden.has(l.id));
+    const hiddenCount = allSeen.length - listings.length;
 
     // Reise nur nutzen, wenn sie zu dieser Suche passt (gleiches Datum oder Unterkünfte nahe den Vierteln)
     // Vergangene Reise (Anreise liegt vor heute) gilt nicht mehr, sonst greift ein altes Budget still
@@ -146,7 +151,7 @@
     // „Seit deinem letzten Besuch“: Vergleich mit dem Stand dieser Suche beim vorigen Besuch (lokal, bei Pause nichts gespeichert)
     let since = null;
     if (X?.sinceLastVisit) {
-      const r = X.sinceLastVisit(stored.visits?.[pool.key], listings, pool.pages.length);
+      const r = X.sinceLastVisit(stored.visits?.[pool.key], allSeen, pool.pages.length);
       since = r.diff;
       if (!paused) chrome.storage.local.set({ visits: X.visitStore(stored.visits, pool.key, r.entry) }).catch?.(() => {});
     }
@@ -161,7 +166,7 @@
     const booked = items.filter(i => i.booked && sp.checkin && i.booked.checkin === sp.checkin);
     const lastYear = X && anchor ? X.lastYear(items.filter(i => i.booked && i.booked.checkin !== sp.checkin), location.pathname, anchor.median, anchor.currency) : null;
     SMC.reportStatus(P.pageStatus(/^\/wishlists\//.test(location.pathname) ? 'wishlist' : 'search', current.length, null));
-    lastView = { since, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, items, fixScope };
+    lastView = { paused, hidden: [...hidden], hiddenCount, since, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
     lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, listings: listings.length <= 300 ? listings : null }) : [];
@@ -280,6 +285,14 @@
         h('div', { class: 'row', style: 'align-items:center' }, h('span', { class: 'muted' }, t('search.fix.label')), inp, h('button', { onclick: ok }, t('search.fix.apply'))),
         h('div', { class: 'row' }, h('button', { onclick: () => setFix(l.id, { exclude: true }) }, t('search.fix.exclude')), fx ? h('button', { onclick: () => setFix(l.id, null) }, t('search.fix.reset')) : null));
     };
+    // R6-65: einzelne Unterkunft aus der Sammlung ausblenden bzw. alle wieder einblenden
+    const setHidden = async ids => {
+      memHidden = { key: lastView.pool.key, ids };
+      focusAfter = ids.length ? 'restore' : 'hide';
+      if (!lastView.paused) await chrome.storage.local.set({ pool: { ...lastView.pool, hidden: ids } });
+      lastPoolJson = ''; lastSig = '';
+      await handleSearch();
+    };
     const cmp = compareMode ? compareList() : top;
     const picked = new Set(quick.compare || []);
     const setCompare = ids => setQuick({ compare: ids });
@@ -362,9 +375,11 @@
         h('ul', {}, l.rank.why.map(w => h('li', {}, w)), l.rank.warn.map(w => h('li', { class: 'warn' }, '⚠️ ' + w)), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
           i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),
         priceFixUi(l),
+        h('button', { 'data-sm': 'hide', 'aria-label': t('search.hide.aria', { title: l.title || l.kind }), onclick: () => setHidden([...lastView.hidden, l.id]).catch(e => console.debug('StayMatch:', e)) }, t('search.hide')),
         h('div', { class: 'muted' }, t('search.breakdown', { bd: bd(l) })),
         coverageText(l) ? h('div', { class: 'muted' }, t('search.dataCoverage', { cov: coverageText(l) })) : null))
         : !top.length ? h('div', { class: 'muted' }, t('search.noMatch'), af.length ? h('button', { onclick: resetFilters }, t('search.filter.reset')) : null) : null,
+      lastView.hiddenCount ? h('div', { class: 'muted' }, t('search.hidden', { n: lastView.hiddenCount }), ' ', h('button', { 'data-sm': 'restore', onclick: () => setHidden([]).catch(e => console.debug('StayMatch:', e)) }, t('search.hidden.restore'))) : null,
       morePage,
       h('div', { class: 'muted' }, t('search.paging')),
       pages > 1 ? h('div', { class: 'row' }, h('button', { onclick: async () => { await chrome.storage.local.remove('pool'); lastPoolJson = ''; lastSig = ''; lastView = null; SMC.route?.(); } }, t('search.clearPool'))) : null,
@@ -374,6 +389,8 @@
         h('button', { onclick: async () => { const { settings: st = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...st, onboarded: true } }); } }, t('search.onboard.ok'))) : null,
       !trip ? h('div', { class: 'muted' }, t('search.tip.a'), h('a', { href: window.StayMatchCore.APP_URL, target: '_blank', rel: 'noopener' }, t('search.tip.b')), t('search.tip.c')) : null,
     ], { minimized, wide: compareMode, announce: top[0] ? t('search.announce', { title: cut(top[0].title || top[0].kind, 60), count }) + (budgetKnown ? t('search.announce.budget', { k: inBudget }) : '') + t('search.announce.best', { score: top[0].rank.score }) : t('search.announce.none') }); // R7: Ansage für Screenreader
+    // Tastatur: nach dem Neuaufbau nicht an den Seitenanfang zurückfallen
+    if (focusAfter) { SMC.rootOf('sm-search')?.querySelector(`[data-sm="${focusAfter}"]`)?.focus({ preventScroll: true }); focusAfter = ''; }
   }
 
   // Punkte direkt an den Karten (abschaltbar im Popup). Markiert, damit der MutationObserver sie ignoriert.

@@ -50,3 +50,19 @@ test('R6-64: Titel nennt bei mehreren Seiten die Sammlung', { skip }, async () =
   const two = await boot({ chrome: withPool() });
   assert.match(box(two.doc).querySelector('.head').textContent, /Top 3 aus 5 \(2 Seiten\)/);
 });
+
+test('R6-65: einzelne Unterkunft ausblenden und wieder einblenden, ohne 👎', { skip }, async () => {
+  const { doc, chrome } = await boot();
+  const names = () => [...box(doc).querySelectorAll('.item.hotel .name')].map(a => a.textContent);
+  const first = names()[0];
+  box(doc).querySelector('[data-sm="hide"]').click();
+  await D.until(() => !names().includes(first));
+  assert.ok(!names().includes(first));
+  assert.match(box(doc).textContent, /1 Unterkunft ausgeblendet/);
+  assert.equal(chrome.data.pool.hidden.length, 1);
+  assert.ok(!Object.keys(chrome.data).some(k => chrome.data[k]?.vote === -1), 'kein 👎 gespeichert');
+  box(doc).querySelector('[data-sm="restore"]').click();
+  await D.until(() => names().includes(first));
+  assert.ok(names().includes(first));
+  assert.ok(!chrome.data.pool.hidden?.length);
+});
