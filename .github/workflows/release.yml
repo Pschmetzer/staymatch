@@ -44,23 +44,17 @@ jobs:
             echo "Tag $TAG, Manifest v$v und package.json v$p müssen übereinstimmen" >&2
             exit 1
           fi
-      - name: CHANGELOG-Abschnitt für diese Version vorhanden
+      - name: CHANGELOG-Abschnitt für diese Version vorhanden (mit Datum, nicht leer)
         env:
           TAG: ${{ github.ref_name }}
-        run: |
-          v="${TAG#v}"
-          node -e '
-            const fs=require("fs"),v=process.argv[1];
-            const t=fs.readFileSync("CHANGELOG.md","utf8");
-            const m=t.match(new RegExp("^## \\[" + v.replace(/\./g,"\\.") + "\\][^\\n]*\\n([\\s\\S]*?)(?=^## \\[|(?![\\s\\S]))","m"));
-            if(!m||!m[1].trim()){console.error("CHANGELOG.md hat keinen Abschnitt für "+v);process.exit(1)}
-            fs.writeFileSync("release-notes.md",m[1].trim()+"\n");
-          ' "$v"
+        run: node scripts/release-check.mjs "$TAG"
       - name: jsdom für die DOM-Tests des Plugins (ohne Install-Skripte)
         run: npm ci --prefix tests --no-audit --no-fund --ignore-scripts
       - name: jsdom ist wirklich da (sonst würden DOM-Tests still übersprungen)
         run: node -e "require('./tests/node_modules/jsdom')"
-      - name: Tests
+      - name: Tests (ein Platzhalter im Impressum ist hier ein Fehler)
+        env:
+          IMPRESSUM_STRICT: "1"
         run: npm test
       - name: Prüfungen ohne ZIP (das Release-ZIP wird unten genau einmal gebaut)
         run: npm run check:static
