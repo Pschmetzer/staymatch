@@ -650,7 +650,7 @@
     kitchen: /küche|kitchen|cuisine|cocina|cucina/i,
     ac: /klimaanlage|air conditioning|climatisation|aire acondicionado|aria condizionata/i, // „AC“/„A/C“ nur großgeschrieben, siehe AC_CASE
     parking: /parkplatz|parking|stellplatz|garage|aparcamiento|parcheggio/i,
-    pool: /\bpool\b(?!\s*(?:table|tisch|billard))|schwimmbad|piscine|piscina|swimming/i, // R7: nicht „Pool table“
+    pool: /(?<!billi?ards?[ \t-])\bpool\b(?!\s*(?:table|tisch)|[ \t-]*billi?ard)|schwimmbad|piscine|piscina|swimming/i, // R7: nicht „Pool table“
     washer: /waschmaschine|(?<!dish)washer|washing machine|lave-linge|lavadora|lavatrice/i,
     dishwasher: /geschirrspüler|spülmaschine|dishwasher|lave-vaisselle|lavavajillas|lavastoviglie|vaatwasser/i, // R7: eigenes Merkmal
     heating: /heizung|heating|chauffage|calefacción|riscaldamento/i,
