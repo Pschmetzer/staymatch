@@ -179,7 +179,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 ### Tests
 
 123. **R7-123** 🟠 **Umlaut-Grenzen und Verneinung im Treffer** (`tests/plugin.test.js`, `extension/hints.js:19`, `extension/hints.js:32`) Fälle „zu heiß“, „überteuert“, „Gastgeber war nicht freundlich“, „Laut Beschreibung“, „nicht nur sauber“ fehlen; alle schlagen heute fehl. (S) [x] [dc-task:3004241393] Code und vier Fälle waren schon auf main; „Laut Beschreibung“ in plugin.test.js ergänzt.
-124. **R7-124** 🟠 **Stornoreihenfolge** (`tests/p1-parse.test.js:124-127`) Kein Text mit kostenloser Frist und späterer Nicht-Erstattung, kein „streng verboten“ als Negativfall. (S)
+124. **R7-124** 🟠 **Stornoreihenfolge** (`tests/p1-parse.test.js:124-127`) Kein Text mit kostenloser Frist und späterer Nicht-Erstattung, kein „streng verboten“ als Negativfall. (S) [x] [dc-task:1549999250] Schon auf main: tests/r7-extension.test.js (kostenlose Frist, „streng verboten“).
 125. **R7-125** 🟠 **Unterkunftspreis mit Währung vorn** (`tests/plugin-dom.test.js:145`) Die Unterkunftsseite wird nur mit „€ hinten“ geprüft; „$120 night“ und „£95 night“ fehlen. (S)
 126. **R7-126** 🟠 **Viertel ohne `total`** (`tests/r5-plugin.test.js:24`, `extension/rank.js:288`) Brücke und Ranking mit einem Viertel ohne Wert; der Score muss eine Zahl bleiben. (S)
 127. **R7-127** 🟢 **Merge überschreibt DOM-Badges** (`tests/p1-parse.test.js`, `extension/parse.js:242`) Karte mit Superhost im DOM, State mit `badges: []`. (S)
