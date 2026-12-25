@@ -309,7 +309,7 @@ function tunePanel(p, n) {
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
     <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
     <details data-limits ${openLimits.has(p) || p.veto || p.soft || p.must ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“, „Nie“ oder „Muss“')}</summary>
-      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')} ${t('„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.')}</p>
+      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')} ${t('„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.')} ${t('„Ab“ zählt die Orte im Umkreis.')}</p>
       <div class="wchips" role="group" aria-label="${limitLbl}">${cats.map(([k]) => `<button type="button" class="wchip limit" data-veto="${k}"></button>`).join('')}</div></details>
     <details data-expert ${openExpert.has(p) ? 'open' : ''}><summary>${t('Experte: Regler')}</summary>
       <div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div>` +
@@ -322,9 +322,9 @@ function tunePanel(p, n) {
       b.dataset.s = i; b.innerHTML = `${lab(c.label)}: <b>${STEPS[i][1]}</b>`;
       const r = el.querySelector(`[data-k="${k}"]`), v = Math.round(w[k] * 10);
       r.value = v; r.setAttribute('aria-valuetext', vt(v)); r.nextElementSibling.textContent = v;
-      const l = el.querySelector(`[data-veto="${k}"]`), m = limitOf(p, k);
-      l.dataset.l = m; l.innerHTML = m ? `${lab(c.label)}: <b>${LIMITS[m]}</b>` : lab(c.label);
-      l.setAttribute('aria-label', t('Grenze {cat} für {name}: {state}', { cat: lab(c.label), name: p.name, state: m ? LIMITS[m] : t('keine') }));
+      const l = el.querySelector(`[data-veto="${k}"]`), m = limitOf(p, k), state = m === 1 || m === 2 ? t('{state} (ab {n})', { state: LIMITS[m], n: SM.vetoLimit(k, radius()) }) : LIMITS[m];
+      l.dataset.l = m; l.innerHTML = m ? `${lab(c.label)}: <b>${state}</b>` : lab(c.label);
+      l.setAttribute('aria-label', t('Grenze {cat} für {name}: {state}', { cat: lab(c.label), name: p.name, state: m ? state : t('keine') }));
     }
     say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' '));
   };
@@ -419,7 +419,7 @@ $('budgetMode').addEventListener('change', () => {
   if (v) $('budgetInfo').insertAdjacentHTML('afterbegin', `<div class="warn">${t('Umgerechnet: {from} € → {to} € ({mode}).', { from: v, to: $('budget').value, mode: $('budgetMode').selectedOptions[0].text })}</div>`);
 });
 $('beds').addEventListener('change', refreshLinks);
-$('radius').addEventListener('change', () => { saveForm(); rescore(); });
+$('radius').addEventListener('change', () => { saveForm(); renderPeople(); rescore(); }); // die Grenzen im ⚙️-Feld hängen am Umkreis
 $('maxcenter').addEventListener('change', () => { saveForm(); shown = 8; rescore(); });
 // Ankerpunkt (optional, z. B. „Hauptbahnhof“ oder „Flughafen“): wird in der gesuchten Stadt gesucht; die Nähe zählt zu 20 % in die Wertung,
 // dazu der Ankunftswert mit Gepäck. Ohne Treffer bleibt er aus (Hinweis), die Suche selbst scheitert nie daran.
@@ -896,10 +896,10 @@ function compute() {
 function computeRest(r) {
   const { areas, pois, geo } = lastData;
   showAlert('');
-  SM.annotateCentre(areas, geo);
+  SM.annotateCentre(areas, geo, r);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
-  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest); }
+  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const { withData, relevant, empty } = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000);
   const emptyNote = empty.length ? ' ' + t('Für {cats} hat OpenStreetMap hier kaum Daten; das zählt beim Ausblenden nicht mit.', { cats: empty.map(k => lab(SM.CATEGORIES[k].label)).join(', ') }) : '';
@@ -935,7 +935,7 @@ function computeRest(r) {
   if (document.documentElement.dataset.staymatchExtension) extText();
   saveTrip(geo, byTotal, ppl);
   renderHead();
-  renderWhatIf(byTotal, SM.sortAreas(withData, 'fair'), ppl);
+  renderWhatIf(byTotal, SM.sortAreas(withData, 'fair'), ppl, r);
   renderLinkFavs();
   renderResults(); renderExcluded(excluded, byTotal[0]);
   const left = (onlyFav ? pool.length : SM.pickDiverse(pool, Infinity, minDist).length) - ranked.length; // nur, was „Mehr“ wirklich zeigen kann
@@ -991,10 +991,10 @@ function renderHead() {
 $('sort').addEventListener('change', () => { sortMode = $('sort').value; shown = 8; compute(); });
 
 // „Ohne Tom wäre …“: zeigt, wo der Kompromiss steckt
-function renderWhatIf(byTotal, all, ppl) { // all: auch die per Veto ausgeschlossenen
+function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgeschlossenen
   const el = $('whatif');
   if (ppl.length < 2 || !byTotal.length) { el.innerHTML = el.smHtml = ''; return; }
-  const list = SM.whatIfWithout(all, ppl, fairness, byTotal[0]).slice(0, 3);
+  const list = SM.whatIfWithout(all, ppl, fairness, byTotal[0], r).slice(0, 3);
   const html = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
   if (el.smHtml === html && el.innerHTML) return; // gleicher Text: nicht neu setzen, sonst wird er erneut vorgelesen
   el.setAttribute('aria-live', typingName ? 'off' : 'polite'); el.smMissed = typingName;

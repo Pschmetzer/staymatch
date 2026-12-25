@@ -187,6 +187,8 @@
     '{name} braucht {cat} in 500 m': '{name} needs {cat} within 500 m',
     '{name}: ohne {label} in 500 m': '{name}: no {label} within 500 m',
     '„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.': '“Must” rules out neighbourhoods without such a place within 500 m.',
+    '„Ab“ zählt die Orte im Umkreis.': '“From” counts the places within the radius.',
+    '{state} (ab {n})': '{state} (from {n})',
     'Grenzen: „lieber nicht“, „Nie“ oder „Muss“': 'Limits: “rather not”, “Never” or “Must”',
     'Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.': 'No suitable neighbourhoods with enough places found. Try a bigger city, a larger radius, a looser distance to the centre or a different place name.',
     '{a} Viertel und {p} Orte ausgewertet.': 'Scored {a} neighbourhoods and {p} places.',
