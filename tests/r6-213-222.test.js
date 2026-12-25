@@ -101,3 +101,10 @@ test('R6-220: Kinder zählen bei den Mindest-Schlafzimmern mit, Babys nicht', { 
   const { $ } = await boot({ storage: { sm_people: [{ name: 'A', type: 'chill' }, { name: 'B', type: 'chill' }], sm_form: { k: 3, y: 1 } } });
   assert.match($('bedsLabel').textContent, /Mindestens 3 Schlafzimmer/);
 });
+
+test('R6-221: #peopleLabel ist kein label ohne Ziel, sondern benennt die Personenliste', { skip }, async () => {
+  const { $ } = await boot();
+  assert.notEqual($('peopleLabel').tagName, 'LABEL');
+  assert.equal($('people').getAttribute('role'), 'group');
+  assert.equal($('people').getAttribute('aria-labelledby'), 'peopleLabel');
+});
