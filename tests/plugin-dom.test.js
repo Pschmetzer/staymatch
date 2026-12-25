@@ -313,6 +313,38 @@ test('R5-103: Reise einer anderen Stadt wird verworfen und genannt', { skip }, a
   assert.doesNotMatch(okBox.textContent, /Reise passt nicht/);
 });
 
+test('R6-171: Galerie mit 5 Fotos: Pfeiltasten, Fokus, Live-Region, kaputtes Bild → Platzhalter', { skip }, async () => {
+  const pics = [1, 2, 3, 4].map(n => ({ picture: `https://a0.muscache.com/im/pictures/g${n}.jpg` }));
+  const body = D.statePage([DEFAULT[0]]).replace('"propertyId":"111",', `"propertyId":"111","contextualPictures":${JSON.stringify(pics)},`) + `<main>${D.cardHtml(DEFAULT[0])}</main>`;
+  const { doc, w } = makePage({ body, chrome: chromeMock({ trip: TRIP }) });
+  const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  const open = box.querySelector('.ph button.shot');
+  open.click();
+  const root = shadow(doc, 'sm-lightbox'), live = root.querySelector('.lb-count');
+  assert.equal(live.getAttribute('role'), 'status');
+  assert.equal(live.getAttribute('aria-live'), 'polite');
+  assert.equal(root.activeElement, root.querySelector('.lb-close'));
+  const key = k => root.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  assert.equal(live.textContent, 'Foto 1 von 5');
+  key('ArrowRight');
+  assert.equal(live.textContent, 'Foto 2 von 5');
+  assert.equal(root.querySelector('.lb-count'), live, 'dieselbe Live-Region, sonst sagt der Screenreader nichts an');
+  assert.equal(root.activeElement, root.querySelector('.lb-close'), 'Fokus bleibt beim Blättern');
+  root.querySelector('.lb-next').focus();
+  key('ArrowRight');
+  assert.equal(root.activeElement, root.querySelector('.lb-next'));
+  root.querySelector('.lb-stage img').dispatchEvent(new w.Event('error'));
+  assert.equal(root.querySelector('.lb-stage img'), null);
+  assert.match(root.querySelector('.lb-stage .lb-msg').textContent, /lässt sich nicht laden/);
+  key('Escape');
+  assert.equal(doc.getElementById('sm-lightbox'), null);
+  // auf der Karte selbst: Kachel mit Initialen statt kaputtem Bild
+  const ph = shadow(doc, 'sm-search').querySelector('.item .ph');
+  ph.querySelector('img').dispatchEvent(new w.Event('error'));
+  assert.equal(ph.querySelector('img'), null);
+  assert.ok(ph.querySelector('.fallback .ini').textContent);
+});
+
 test('R7-132: Reise mit minName: außerhalb des Shadow Root steht kein Personenname im Airbnb-DOM', { skip }, async () => {
   const names = ['Quendolin', 'Xaverine', 'Ottokar', 'Philippa'];
   const trip = { ...TRIP, people: names.map(name => ({ name, type: 'chill' })), areas: [{ ...TRIP.areas[0], min: 20, minName: names[0] }] };
