@@ -752,7 +752,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 549. [x] [dc-task:2391326698] **R7-549** 💡 **Gastgeber-Bilanz für neue Inserate** Neues Inserat ohne Bewertungen, aber Gastgeber mit 900 Bewertungen und 4,9 insgesamt: „neu, Gastgeber erfahren“ statt Risiko (`hostInfo` plus `ratingScore`). (S) *(Panel-Zeile war da; jetzt mit Gastgeber-Note, auch auf der Suchseite)*
 550. [x] [dc-task:1669205127] **R7-550** 💡 **Lage-Behauptungen nachrechnen** Titel sagt „am Strand“ oder „5 Min. zur Metro“, die Koordinate liegt 3 km entfernt: „Lageangabe prüfen“. Viertel- und Stationsdaten über `bridge.js` (sync). (M) *(neu gebaut)*
 551. [x] [dc-task:1136535193] **R7-551** 💡 **Sicherheitsgefühl aus Bewertungen** „nachts sicher“, „dunkler Hinterhof“ als eigene Kategorie, getrennt nach Lage und Wohnung. `hints.js`. (S) *(Lage-Stichworte waren da; jetzt mehr Formulierungen, Wohnung getrennt, eigene Zeile im Panel)*
-552. **R7-552** 💡 **Was tun bei Verdacht?** Jede Betrugswarnung verlinkt auf eine kurze statische Seite auf staymatch.pro mit Schritten (melden, nicht überweisen). Kein Tracking. (S)
+552. [x] [dc-task:3679053620] **R7-552** 💡 **Was tun bei Verdacht?** Jede Betrugswarnung verlinkt auf eine kurze statische Seite auf staymatch.pro mit Schritten (melden, nicht überweisen). Kein Tracking. (S) *(Schritte standen schon unter staymatch.pro/#verdacht; jetzt auch von der Suchseite, dem Popup-Verlauf und der Konto-Warnung verlinkt, EN auf /en)*
 553. **R7-553** 💡 **Ungenaue Karte ehrlich sagen** Airbnb zeigt die Lage nur ungefähr; Panel-Hinweis „Lage ±500 m, Viertelwert unscharf“, wenn die Koordinate nahe einer Viertelgrenze liegt. `areaFor` (rank.js). (S)
 
 ### Gruppenreisen

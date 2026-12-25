@@ -4,8 +4,7 @@
   const SMC = window.StayMatchContent, H = window.StayMatchHints, X = window.StayMatchExtras;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
-  const { warnText, getListing, saveListing, getTrip, h, panel, keys, T, copyText, SCAM_HELP_URL } = SMC;
-  const scamHelp = () => h('a', { href: SCAM_HELP_URL, target: '_blank', rel: 'noopener' }, t('room.scamHelp'));
+  const { warnText, getListing, saveListing, getTrip, h, panel, keys, T, copyText, scamHelp } = SMC;
 
   const reviewHintData = window.StayMatchHints.reviewHintData; // einzige Quelle: hints.js
   const BOOK = '[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"]';
@@ -376,7 +375,7 @@
       newExperienced ? h('div', {}, warnText('👍 ' + newExperienced)) : null,
       ...(notes.show || []).map(x => h('div', {}, warnText('ℹ️ ' + x))),
       item.scamInfos?.length ? h('div', { class: 'muted' }, item.scamInfos.join(' · ')) : null, // R6-112: kein Alarm
-      ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
+      (ctx.copiedContact || notes.fraud) && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       safeLine ? h('div', { class: [...safe.area, ...safe.flat].some(x => x.startsWith('⚠️')) ? 'warn' : 'muted' }, h('b', {}, t('room.safety.head')), warnText(safeLine)) : null,
       otherHints.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(otherHints.map(H.hintLabel).join(' · '))) : null,

@@ -430,7 +430,8 @@
     if (hx.notVerified) warn.push(tr('extras.host.unverified'));
     if (hx.listings != null && hx.listings >= 5) info.push(tr('extras.host.listings', { n: hx.listings }));
     const young = (ctx.hostMonths != null && ctx.hostMonths <= 12) || (ctx.hostSince && +ctx.hostSince >= new Date().getFullYear() - 1);
-    if (hx.listings >= 10 && young) warn.push(tr('extras.host.newMany', { n: hx.listings }));
+    const fraud = hx.listings >= 10 && !!young; // R7-552: dazu verlinkt das Panel die Schritte bei Verdacht
+    if (fraud) warn.push(tr('extras.host.newMany', { n: hx.listings }));
     if (hx.livesIn) info.push(tr('extras.host.livesIn', { place: hx.livesIn }));
     if (hx.languages?.length) info.push(tr('extras.host.speaks', { list: jn(hx.languages) }));
     if (ctx.responseTime === 'day' && ctx.checkin) { const days = (Date.parse(ctx.checkin) - (ctx.now || Date.now())) / 864e5; if (days >= 0 && days < 2) warn.push(tr('extras.host.slow')); }
@@ -446,7 +447,7 @@
     if (f.freezer) plus.push(tr('extras.freezer'));
     const access = [f.stepFree && tr('extras.access.stepFree'), f.wideDoor && tr('extras.access.wideDoor'), f.showerSeat && tr('extras.access.showerSeat'), f.grabBars && tr('extras.access.grabBars')].filter(Boolean);
     if (access.length) plus.push(tr('extras.access.line', { list: jn(access) }));
-    return { warn, show, info, plus };
+    return { warn, show, info, plus, fraud };
   }
 
   // ---------- Wünsche, die erst die Unterkunftsseite prüfen kann (Ausstattung) ----------
@@ -875,9 +876,10 @@
   // Gesamtnote des Gastgebers („4,9 ★“, „4,90 Bewertung“); nur mit Nachkommastelle, „1 Bewertung“ ist eine Anzahl
   function hostRating(t) { const m = S(t).match(/(?<![\d.,])([1-4][.,]\d{1,2}|5[.,]0{1,2})\s*(?:★|(?:von|out of)\s+5|sterne|stars|bewertung(?!en)|rating|durchschnittsbewertung)/i); return m ? +m[1].replace(',', '.') : null; }
   // R7-550: Behauptet der Titel „am Strand“ oder „5 Min. zur Metro“? Dann gegen Strände und Stationen aus dem Viertel-Finder rechnen.
-  const PLACE = '(strand|beach|metro|u-?bahn|s-?bahn|subway|tube|tram|station|bahnhof|métro|metropolitana)(?![\\p{L}])';
-  const MIN = '(?<!\\d)(\\d{1,2})\\s*(?:min(?:uten|utes|ute|s)?(?![\\p{L}])\\.?|[\'′])';
-  const MIN_TO = new RegExp(`${MIN}\\s*(?:(?:zu fuß|walk(?:ing)?|à pied)\\s+)?(?:(?:zur|zum|zu|bis zur|bis zum|von der|vom|to|from|à la|du|al|del|a la)\\s+)?(?:(?:the|der|dem)\\s+)?${PLACE}`, 'iu');
+  const PLACE = /(strand|beach|metro|u-?bahn|s-?bahn|subway|tube|tram|station|bahnhof|métro|metropolitana)(?![\p{L}])/.source;
+  const MIN = /(?<!\d)(\d{1,2})\s*(?:min(?:uten|utes|ute|s)?(?![\p{L}])\.?|['′])/.source;
+  const FILL = /\s*(?:(?:zu fuß|walk(?:ing)?|à pied)\s+)?(?:(?:zur|zum|zu|bis zur|bis zum|von der|vom|to|from|à la|du|al|del|a la)\s+)?(?:(?:the|der|dem)\s+)?/.source;
+  const MIN_TO = new RegExp(MIN + FILL + PLACE, 'iu');
   const AT_BEACH = /(?<![\p{L}])(?:am strand|strandnah\w*|strandlage|direkt am meer|beachfront|on the beach|near (?:the )?beach|steps (?:to|from) (?:the )?beach)(?![\p{L}])/iu;
   const AT_METRO = /(?<![\p{L}])(?:nahe|near|next to|direkt an der)\s+(?:der\s+|the\s+)?(?:metro|u-?bahn|subway)(?![\p{L}])/iu;
   const BY_VEHICLE = /(?<![\p{L}])(?:auto|car|drive|driving|fahrt|fahrminuten|bus|taxi|rad|fahrrad|bike)(?![\p{L}])/iu;

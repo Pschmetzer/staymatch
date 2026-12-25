@@ -90,3 +90,26 @@ test('R7-551 Sicherheit aus Bewertungen: eigene Kategorie, Lage und Wohnung getr
   assert.deepEqual(s('Nachts fühlt man sich nicht sicher.'), { area: ['⚠️ Gegend unsicher'], flat: [] });
   assert.deepEqual(s('Die Tür haben wir immer abgeschlossen.'), { area: [], flat: [] });
 });
+
+const D = require('./helpers/dom.js');
+const skip = !D.JSDOM && 'jsdom nicht installiert (npm install --prefix tests)';
+const { makePage, chromeMock, searchBody, shadow, until } = D;
+test.after(D.closeAll);
+
+test('R7-552 jede Betrugswarnung verlinkt die Schritte, auf Englisch die englische Seite', { skip }, async () => {
+  const roomBody = text => `<script type="application/ld+json">${JSON.stringify({ name: 'Loft', aggregateRating: { ratingValue: '4.8', ratingCount: '55' } })}</script>${text}`;
+  const link = doc => shadow(doc, 'sm-room')?.querySelector('a[href*="#verdacht"]');
+  const scam = '<div data-section-id="DESCRIPTION_DEFAULT">Zahlung außerhalb von Airbnb ist günstiger.</div>';
+  const en = makePage({ body: roomBody(scam), url: 'https://www.airbnb.de/rooms/779', chrome: chromeMock({ settings: { lang: 'en' } }) });
+  const a = await until(() => link(en.doc));
+  assert.equal(a.getAttribute('href'), 'https://staymatch.pro/en#verdacht');
+  assert.equal(a.getAttribute('referrerpolicy'), 'no-referrer');
+  // neues Konto mit vielen Inseraten
+  const host = `<div data-section-id="MEET_YOUR_HOST">Gastgeber seit 2 Monaten\n15 Inserate</div>`;
+  const many = makePage({ body: roomBody(host), url: 'https://www.airbnb.de/rooms/780', chrome: chromeMock() });
+  await until(() => link(many.doc));
+  // Suchseite: Karte mit Betrugs-Befund aus einem früheren Besuch
+  const known = { id: '101', url: 'u', scamSignals: ['Test'], lastSeen: Date.now(), visits: 1 };
+  const search = makePage({ body: searchBody(), chrome: chromeMock({ 'listing:101': known }) });
+  await until(() => shadow(search.doc, 'sm-search')?.querySelector('li a[href*="#verdacht"]'));
+});
