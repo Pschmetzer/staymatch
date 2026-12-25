@@ -23,7 +23,8 @@
         for (const a of ['srcset', 'src']) {
           const v = el.getAttribute(a); if (!v) continue;
           const plain = v.replace(/media\/(laptop|gepaeck)-hell-/g, 'media/$1-');
-          el.setAttribute(a, t === 'light' ? plain.replace(/media\/(laptop|gepaeck)-/g, 'media/$1-hell-') : plain);
+          const next = t === 'light' ? plain.replace(/media\/(laptop|gepaeck)-/g, 'media/$1-hell-') : plain;
+          if (next !== v) el.setAttribute(a, next); // auch ein gleicher Wert stößt die Bildauswahl neu an
         }
       }));
     };
