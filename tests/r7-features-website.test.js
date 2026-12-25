@@ -73,6 +73,20 @@ for (const file of Object.values(pages)) {
     assert.equal(href.searchParams.get('price_max'), null);
   });
 
+  test(`${file}: Airbnb-Domain folgt der Browser-Region, ist wählbar und steht im Hinweis`, { skip }, () => {
+    const fallback = file === 'en.html' ? 'airbnb.com' : 'airbnb.de';
+    for (const [lang, host] of [['de-AT', 'airbnb.at'], ['de-CH', 'airbnb.ch'], ['en-GB', 'airbnb.co.uk'], ['en-AU', 'airbnb.com.au'], ['de', fallback], ['zh-Hant-TW', fallback]]) {
+      const { d } = load(file, { lang });
+      assert.equal(d.getElementById('qdom').value, host, lang);
+      assert.ok(d.getElementById('qnights').textContent.includes(host), lang);
+    }
+    const { w, d, opened } = load(file, { lang: 'de-AT' }), f = d.getElementById('quick');
+    d.getElementById('qdom').value = 'airbnb.ch'; fire(w, d.getElementById('qdom'), 'change');
+    f.elements.query.value = 'Rom'; f.requestSubmit();
+    assert.equal(new URL(opened[0]).hostname, 'www.airbnb.ch');
+    assert.equal(load(file, { lang: 'de-AT', session: { d: 'airbnb.ch' } }).d.getElementById('qdom').value, 'airbnb.ch');
+  });
+
   test(`${file}: Sterne-Regler rechnet wie ratingScore im Plugin`, { skip }, () => {
     const { w, d } = load(file), v = d.getElementById('sd-star'), n = d.getElementById('sd-n');
     for (const s of [3, 4.2, 4.5, 4.75, 4.9, 5]) for (const c of [0, 1, 3, 20, 120, 500]) {
