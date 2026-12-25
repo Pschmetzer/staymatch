@@ -126,13 +126,27 @@ function topPrice(l) {
   return l.stay != null ? t('popup.price.total', { p: M(l.stay) }) : M(l.totalPrice);
 }
 
+// R6-165: Vorschaubild nur vom Airbnb-CDN und nur, wenn Fotos an sind (bei Blindverkostung nie); kaputt → weg
+function topPhoto(l) {
+  const st = extraKeys.settings || {};
+  if (st.panelPhotos === false || st.blind || !isCdnImage(l.image)) return null;
+  const u = new URL(l.image);
+  if (u.searchParams.has('im_w')) u.searchParams.set('im_w', '240'); // 56 px breit: kleine Fassung genügt
+  const img = h('img', { alt: '', width: 56, height: 56, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', class: 'pic', src: u.href });
+  img.onerror = () => img.remove();
+  return img;
+}
+
 function topRow(l, n) {
-  return h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener', style: 'display:block' },
-    h('span', { class: 'score' }, l.score),
-    h('div', {}, `${n}. ${l.title || l.kind || t('popup.stay')}`),
-    h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
-    h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
-    (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null);
+  return h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener' },
+    topPhoto(l),
+    h('div', { class: 'body' },
+      h('span', { class: 'score' }, l.score),
+      h('div', {}, `${n}. ${l.title || l.kind || t('popup.stay')}`),
+      l.lux ? h('div', { class: 'lux' }, t('search.lux.badge')) : null,
+      h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
+      h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
+      (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null));
 }
 
 // R5-173: „Gefällt mir“: zwei Einträge vergleichen und eine Lageskizze der Pins (SVG, keine Kacheln, kein Netz)
@@ -396,8 +410,8 @@ $('optHideUnfit').onchange = e => setSetting({ hideUnfit: e.target.checked });
 $('optTheme').onchange = e => setSetting({ theme: e.target.value });
 $('optScale').onchange = e => setSetting({ fontScale: +e.target.value || 1 });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });
-$('optBlind').onchange = e => setSetting({ blind: e.target.checked });
-$('optPhotos').onchange = e => setSetting({ panelPhotos: e.target.checked });
+$('optBlind').onchange = async e => { await setSetting({ blind: e.target.checked }); render(); };
+$('optPhotos').onchange = async e => { await setSetting({ panelPhotos: e.target.checked }); render(); };
 // Sprache: speichern ('auto' = Schlüssel entfernen), dann Seite neu beschriften und rendern
 $('optLang').onchange = async e => {
   const v = e.target.value;

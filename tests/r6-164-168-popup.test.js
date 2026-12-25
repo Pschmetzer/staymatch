@@ -30,3 +30,38 @@ test('R6-164: jeder Link in neuem Tab hat rel=noopener', { skip }, async () => {
   assert.ok(p.doc.querySelector('#likedTools svg a[target="_blank"]'), 'Pin in der Lageskizze');
   check();
 });
+
+const pic = 'https://a0.muscache.com/im/pictures/1.jpg';
+test('R6-165: Empfehlungen mit Luxus-Marke und Foto (nur Airbnb-CDN, abschaltbar)', { skip }, async () => {
+  const top = [{ ...TOP.top[0], image: pic + '?im_w=1200', lux: true }, { id: '2', title: 'Zimmer', score: 40, url: room(2), image: 'https://evil.example/x.jpg' }];
+  const p = popup({ lastSearch: { ...TOP, top } });
+  await ready(p);
+  const rows = [...p.doc.querySelectorAll('#list a.item')];
+  const img = rows[0].querySelector('img');
+  assert.equal(img.getAttribute('src'), pic + '?im_w=240');
+  assert.equal(img.getAttribute('alt'), '');
+  assert.equal(img.getAttribute('referrerpolicy'), 'no-referrer');
+  assert.equal(rows[0].querySelector('.lux').textContent, '✨ Luxus');
+  assert.equal(rows[1].querySelector('img'), null, 'fremder Host wird nicht geladen');
+  assert.equal(rows[1].querySelector('.lux'), null);
+  img.dispatchEvent(new p.w.Event('error'));
+  assert.equal(rows[0].querySelector('img'), null, 'kaputtes Bild verschwindet');
+  const opt = p.$('optPhotos'); opt.checked = false; opt.dispatchEvent(new p.w.Event('change'));
+  await until(() => p.chrome.data.settings?.panelPhotos === false && !p.doc.querySelector('#list img'));
+  assert.equal(p.doc.querySelector('#list img'), null);
+  for (const settings of [{ panelPhotos: false }, { blind: true }]) {
+    const q = popup({ lastSearch: { ...TOP, top }, settings });
+    await ready(q);
+    assert.equal(q.doc.querySelectorAll('#list img').length, 0, JSON.stringify(settings));
+  }
+});
+
+test('R6-165: die Suchseite speichert Bild und Luxus-Merkmal in lastSearch.top', { skip }, async () => {
+  const chrome = chromeMock();
+  D.makePage({ body: D.searchBody([{ ...D.DEFAULT[0], title: 'Penthouse mit Pool' }, D.DEFAULT[1]]), chrome });
+  await until(() => chrome.data.lastSearch);
+  const by = Object.fromEntries(chrome.data.lastSearch.top.map(l => [l.id, l]));
+  assert.equal(by['111'].image, 'https://a0.muscache.com/111.jpg');
+  assert.equal(by['111'].lux, true);
+  assert.equal(by['222'].lux, false);
+});
