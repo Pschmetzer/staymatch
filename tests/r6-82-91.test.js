@@ -33,3 +33,7 @@ test('R6-83: Notizfeld hat eine sichtbare Beschriftung und einen verknüpften Hi
   assert.equal(root.querySelector(`label[for="${note.id}"]`).textContent, 'Notiz');
   assert.match(root.querySelector('#' + note.getAttribute('aria-describedby')).textContent, /nur auf diesem Gerät/);
 });
+
+test('R6-84: das Panel-CSS schaltet bei „weniger Bewegung“ Animationen ab', () => {
+  assert.match(D.src('content-common.js'), /prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ animation: none !important; transition: none !important; scroll-behavior: auto !important;/);
+});

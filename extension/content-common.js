@@ -291,6 +291,8 @@
     .row { display: flex; gap: 6px; margin: 6px 0; } .row button { flex: 1; }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
+    /* R6-84: gilt für alles im Panel, auch für Bewegung, die später dazukommt (Galerie) */
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   `;
 
   let cssSheet;
