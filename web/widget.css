@@ -1,6 +1,6 @@
 /* Einbettbares Widget: eigenes, kleines Stylesheet (läuft in fremden Seiten im iframe) */
-:root { --bg:#fff; --text:#222; --muted:#5e5e5e; --line:#ddd; --accent:#d70466; color-scheme:light; }
-:root[data-theme="dark"] { --bg:#141417; --text:#f2f2f4; --muted:#b4b4bc; --line:#33333a; --accent:#ff5c8a; color-scheme:dark; }
+:root { --bg:#fff; --text:#222; --muted:#5e5e5e; --line:#ddd; --accent:#5b47d6; color-scheme:light; }
+:root[data-theme="dark"] { --bg:#141417; --text:#f2f2f4; --muted:#b4b4bc; --line:#33333a; --accent:#a99bff; color-scheme:dark; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { border:1px solid var(--line); border-radius:14px; padding:14px 16px; overflow-wrap:anywhere; }

@@ -812,7 +812,7 @@
       if (card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1] !== id) continue;
       const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       card.scrollIntoView?.({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-      card.style.boxShadow = '0 0 0 6px rgba(224,71,91,.45)'; setTimeout(() => { card.style.boxShadow = ''; }, 1600);
+      card.style.boxShadow = '0 0 0 6px rgba(91,71,214,.45)'; setTimeout(() => { card.style.boxShadow = ''; }, 1600);
       return true;
     }
     return false;
@@ -865,7 +865,7 @@
       }
       // Top-3 hervorgehoben, „schon angesehen“ (du hast die Unterkunftsseite geöffnet) als Zusatz an der Plakette
       const rank = [...topIds].indexOf(l.id);
-      card.style.outline = rank >= 0 && !settings.scoreOnly ? '3px solid #e0475b' : '';
+      card.style.outline = rank >= 0 && !settings.scoreOnly ? '3px solid #5b47d6' : '';
       card.style.outlineOffset = rank >= 0 ? '-3px' : '';
       if (rank >= 0) b.dataset.top = String(rank + 1); else delete b.dataset.top;
       // R5-171: Änderungen seit dem letzten Besuch dieser Suche (nur lokaler Vergleich), als zweite Zeile
