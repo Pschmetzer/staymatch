@@ -282,7 +282,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 205. **R7-205** 🟢 **Doppelte Tooltips an Kreis und Nummer** (`web/app.js:728`) Kreis und Pin tragen fast denselben Text, beim Überfahren erscheinen zwei. Nur am Pin. (S)
 206. **R7-206** 🟢 **Gesperrte Kacheln ergeben eine graue Fläche ohne Hinweis** (`web/app.js:684`) Bei `tileerror` (OSM-Sperre, offline) zeigt die Karte nichts. Einmal „Kartenbild nicht verfügbar, Liste unten gilt“ einblenden. (S)
 207. **R7-207** 🟢 **Kartenfarben fest im Code statt aus dem Theme** (`web/app.js:662`) Kreis Platz 1 ist `#e0475b`, das helle Theme nutzt `#d70466`. Farben aus `getComputedStyle` lesen. (S) [x] behoben: die Karte liest die Farben aus dem Theme und zeichnet nach einem Theme-Wechsel neu [dc-task:3230567093]
-208. **R7-208** 🟢 **Orte-Punkte rechnen jede Entfernung neu** (`web/app.js:751`) Für 25 000 Orte × 8 Viertel Haversine bei jedem Umschalten. Raster aus `scoreAreas` mitgeben oder `counts`-Zuordnung speichern. (S)
+208. **R7-208** 🟢 **Orte-Punkte rechnen jede Entfernung neu** (`web/app.js:751`) Für 25 000 Orte × 8 Viertel Haversine bei jedem Umschalten. Raster aus `scoreAreas` mitgeben oder `counts`-Zuordnung speichern. (S) [x] erledigt, bereits auf main (Raster der gezeigten Viertel statt aller Entfernungen) [dc-task:2253768878]
 209. **R7-209** 🟢 **„Karte ausblenden“ wird nicht gemerkt** (`web/app.js:675`) Wer die Karte am Handy ausblendet, bekommt sie bei jeder Suche wieder. Zustand in `sm_form` mitspeichern. (S)
 
 ### F. Barrierefreiheit
