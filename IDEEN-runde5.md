@@ -138,7 +138,7 @@ Dateipfade: `ext/` = `extension/`.
 - [x] R5-109 🟠 `ext/rank.js:302-303`: Nur besuchte Inserate bekommen Abzüge für Warnungen, unbesuchte nicht. Überlebensverzerrung. Als getrenntes Kennzeichen zeigen. Umgesetzt (Status: PR): Besuchs-Warnungen ändern den Passt-Wert nicht mehr, sondern stehen als eigenes Kennzeichen (`visitWarnings`) an der Karte.
 - [x] R5-110 🟠 `ext/rank.js:81-88`: Preise <20 % des Seitenmedians (Lesefehler) bekommen 0,8. Als unplausibel markieren. Schon umgesetzt: `normalizePrices` setzt `priceImplausible` unter 20 % des Medians, der Preis wird nicht bewertet (Test „R5-110“).
 - [x] R5-111 🟠 `ext/rank.js:15-19,20-29,34-40`: Nächstes Viertel bis 1500 m statt Interpolation, Teilnamen-Treffer (`needle.length>=4`, „Mitte“) ohne Stadtbezug. Umgesetzt (Status: PR): Wert zwischen den zwei nächsten Vierteln nach Abstand gewichtet; Namenstreffer bei bekannten Koordinaten nur bis 30 km. Ohne Koordinaten bleibt der Abgleich ohne Stadtbezug.
-- R5-112 🟠 `ext/rank.js:328-337` und `ext/content-search.js:11-18`: `filterListings` und `passes` doppelt gepflegt. `compareRows` ohne Hervorhebung des Besten, ohne Bäder, ohne Link.
+- [x] R5-112 🟠 `ext/rank.js:328-337` und `ext/content-search.js:11-18`: `filterListings` und `passes` doppelt gepflegt. `compareRows` ohne Hervorhebung des Besten, ohne Bäder, ohne Link. Umgesetzt (Status: PR): `passes` ruft schon `filterListings` auf, Bäder und Link standen schon; neu: der beste Wert je Vergleichszeile ist hervorgehoben.
 
 ## G. Plugin: Robustheit, Navigation, Speicher 🟠
 

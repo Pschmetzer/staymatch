@@ -17,3 +17,14 @@ test('R5-111: zwischen zwei Vierteln wird nach Abstand gewichtet, weit weg zähl
   assert.equal(R.areaFor({ lat: 48.137, lon: 11.575, locality: 'Mitte' }, areas), null); // München, Berliner Reise
   assert.equal(R.areaFor({ locality: 'Mitte' }, areas).total, 80); // ohne Koordinaten bleibt der Namensabgleich
 });
+
+test('R5-112: Vergleich markiert den besten Wert je Zeile, nicht bei Gleichstand oder gemischter Währung', () => {
+  const L = (id, o) => ({ id, rating: 4.8, reviewCount: 50, currency: '€', isTotal: true, badges: [], ...o });
+  const rows = l => Object.fromEntries(R.compareRows(R.rankListings(l, { people: 2, nights: 4 }), { people: 2 }).map(r => [r.label, r]));
+  const two = [L('a', { totalPrice: 400, baths: 1 }), L('b', { totalPrice: 600, baths: 2 })];
+  const r = rows(two), a = R.rankListings(two, { people: 2, nights: 4 }).map(l => l.id);
+  assert.deepEqual(r.Gesamtpreis.best, a.map(id => id === 'a'));
+  assert.deepEqual(r['Bäder'].best, a.map(id => id === 'b'));
+  assert.deepEqual(r.Sterne.best, [false, false]);
+  assert.deepEqual(rows([two[0], { ...two[1], currency: '£' }]).Gesamtpreis.best, [false, false]);
+});

@@ -565,24 +565,32 @@
   function compareRows(top, ctx = {}) {
     const fmt = (v, u = '') => v == null ? '–' : `${v}${u}`;
     const rows = [
-      [t('rank.cmp.score'), l => `${l.rank.score}/100`],
-      [t('rank.cmp.area'), l => l.rank.area ? `${l.rank.area.name} (${l.rank.area.total})` : (l.locality || '–')],
-      [t('rank.cmp.total'), l => l.rank.stay == null ? '–' : `${l.rank.stayEstimated ? '≈ ' : ''}${money(l.rank.stay, l.currency)}`],
-      [t('rank.cmp.night'), l => l.rank.ppn?.night == null ? '–' : money(l.rank.ppn.night, l.currency)],
-      ...(ctx.people > 1 ? [[t('rank.cmp.person'), l => l.rank.ppn?.person == null ? '–' : money(l.rank.ppn.person, l.currency)]] : []),
-      [t('rank.cmp.stars'), l => l.rating == null ? t('rank.cmp.new') : `${I18n.dec(String(l.rating))} (${l.reviewCount || 0})`],
-      [t('rank.cmp.beds'), l => fmt(l.beds)],
-      [t('rank.cmp.baths'), l => l.baths == null ? '–' : I18n.dec(String(l.baths))],
-      [t('rank.cmp.bedrooms'), l => fmt(l.bedrooms)],
-      ...(ctx.people > 2 ? [[t('rank.cmp.perBed'), l => { const n = realSleeps(l); return n && l.rank.stay != null ? money(l.rank.stay / n, l.currency) : '–'; }]] : []),
+      [t('rank.cmp.score'), l => `${l.rank.score}/100`, [1, l => l.rank.score]],
+      [t('rank.cmp.area'), l => l.rank.area ? `${l.rank.area.name} (${l.rank.area.total})` : (l.locality || '–'), [1, l => l.rank.area?.total]],
+      [t('rank.cmp.total'), l => l.rank.stay == null ? '–' : `${l.rank.stayEstimated ? '≈ ' : ''}${money(l.rank.stay, l.currency)}`, [-1, l => l.rank.stay, true]],
+      [t('rank.cmp.night'), l => l.rank.ppn?.night == null ? '–' : money(l.rank.ppn.night, l.currency), [-1, l => l.rank.ppn?.night, true]],
+      ...(ctx.people > 1 ? [[t('rank.cmp.person'), l => l.rank.ppn?.person == null ? '–' : money(l.rank.ppn.person, l.currency), [-1, l => l.rank.ppn?.person, true]]] : []),
+      [t('rank.cmp.stars'), l => l.rating == null ? t('rank.cmp.new') : `${I18n.dec(String(l.rating))} (${l.reviewCount || 0})`, [1, l => l.rating]],
+      [t('rank.cmp.beds'), l => fmt(l.beds), [1, l => l.beds]],
+      [t('rank.cmp.baths'), l => l.baths == null ? '–' : I18n.dec(String(l.baths)), [1, l => l.baths]],
+      [t('rank.cmp.bedrooms'), l => fmt(l.bedrooms), [1, l => l.bedrooms]],
+      ...(ctx.people > 2 ? [[t('rank.cmp.perBed'), l => { const n = realSleeps(l); return n && l.rank.stay != null ? money(l.rank.stay / n, l.currency) : '–'; }, [-1, l => { const n = realSleeps(l); return n && l.rank.stay != null ? l.rank.stay / n : null; }, true]]] : []),
       // Storno kennt StayMatch nur nach einem Besuch der Unterkunftsseite
       [t('rank.cmp.cancel'), l => { const c = ctx.known?.get?.(l.id)?.cancellation; return !c || !c.kind ? '–' : c.kind === 'free' ? (c.until ? t('rank.cmp.freeUntil', { d: c.until }) : t('rank.cmp.free')) : c.kind === 'nonrefundable' ? t('rank.cmp.nonref') : t('rank.cmp.strict'); }],
-      [t('rank.cmp.dist'), l => l.rank.area?.dist == null ? '–' : l.rank.area.dist >= 1000 ? `${I18n.dec((l.rank.area.dist / 1000).toFixed(1))} km` : `${l.rank.area.dist} m`],
+      [t('rank.cmp.dist'), l => l.rank.area?.dist == null ? '–' : l.rank.area.dist >= 1000 ? `${I18n.dec((l.rank.area.dist / 1000).toFixed(1))} km` : `${l.rank.area.dist} m`, [-1, l => l.rank.area?.dist]],
       [t('rank.cmp.wish'), l => l.wishlisted === true ? t('rank.cmp.yes') : l.wishlisted === false ? t('rank.cmp.no') : '–'], // Herz auf der Karte, nur gelesen
       [t('rank.cmp.badge'), l => (l.badges || []).map(badgeLabel).join(', ') || '–'], // R7: „Gäste-Favorit“ ist keine Gastgeber-Eigenschaft
       [t('rank.cmp.warn'), l => l.rank.warn.length ? String(l.rank.warn.length) + ': ' + l.rank.warn.slice(0, 2).join('; ') : t('rank.cmp.none')],
     ];
-    return rows.map(([label, f]) => ({ label, cells: top.map(f) }));
+    // R5-112: beste Zelle je Zeile. Nur bei mindestens zwei Werten, die sich unterscheiden; Beträge nur in gleicher Währung
+    const oneCur = new Set(top.map(l => normCur(l.currency))).size <= 1;
+    const bestOf = ([dir, val, isMoney] = []) => {
+      if (!dir || (isMoney && !oneCur)) return top.map(() => false);
+      const v = top.map(l => { const x = val(l); return Number.isFinite(x) ? x * dir : null; });
+      const known = v.filter(x => x != null), max = Math.max(...known);
+      return v.map(x => new Set(known).size > 1 && x === max);
+    };
+    return rows.map(([label, f, best]) => ({ label, cells: top.map(f), best: bestOf(best) }));
   }
 
   // Text für den Gruppenchat. Nur Titel, Eckdaten und der Link, den die Gruppe selbst öffnet.
