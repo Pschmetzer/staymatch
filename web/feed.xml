@@ -14,7 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Plugin-Parser (R6-102 bis R6-111)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin-Parser (R6-92 bis R6-101)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.&lt;/li&gt;
+&lt;li&gt;Karten-Selektoren mit Ersatz; die Fehlerdiagnose nennt, welche Felder gelesen wurden; die Unterkunftsseite nennt nicht lesbare Abschnitte.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin-Parser (R6-102 bis R6-111)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Fehlerbericht nennt Domain und Seitensprache; eine leere Suche zeigt „Keine Treffer“ statt eines Fehlers; die Reiter Entdeckungen und Services werden nicht mehr gelesen; Luxe-Seiten (&lt;code&gt;/luxury/listing/…&lt;/code&gt;) werden erkannt.&lt;/li&gt;
 &lt;li&gt;Preise „zzgl. Gebühren/Steuern“ gelten nicht als „im Budget“; Ausstattung unter „Nicht verfügbar“ zählt nicht; die Stornofrist wird in Tage vor Anreise umgerechnet, mit Warnung unter 7 verbleibenden Tagen.&lt;/li&gt;
