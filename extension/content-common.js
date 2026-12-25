@@ -426,7 +426,8 @@
     // Kartenverschieben und Zoomen ändert nur diese Parameter; das ist keine neue Suche (Panel und Budgeteingabe bleiben)
   const MAP_PARAMS = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng', 'zoom', 'zoom_level', 'center_lat', 'center_lng', 'search_by_map', 'map_toggle', 'viewport_width', 'viewport_height', 'update_selected_filters'];
   // Trefferlisten: Suche (/s/…) und Wunschliste (/wishlists/<id>), beide werden gelesen und bewertet
-  const isList = path => /^\/s\//.test(path) || /^\/wishlists\/[^/]+/.test(path);
+  // R6-104: Die Reiter „Entdeckungen“ und „Services“ (/s/…/experiences, /s/…/services) sind keine Unterkunftssuche
+  const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   const searchKey = () => { const u = new URL(location.href); MAP_PARAMS.forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
   const SMC = window.StayMatchContent = { recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {

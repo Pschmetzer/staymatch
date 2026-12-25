@@ -25,3 +25,24 @@ test('R6-103: keine Daten oder Links zu Unterkünften bleiben ein Fehler', { ski
     assert.match(box.textContent, /nicht \(mehr\)|Ich verstehe diese Seite nicht/);
   }
 });
+
+test('R6-104: Erlebnisse und Services werden nicht als Unterkunftssuche gelesen', { skip }, async () => {
+  for (const tab of ['experiences', 'services']) {
+    const { doc, w, api } = makePage({ url: `https://www.airbnb.de/s/Barcelona/${tab}?adults=2`, body: '<main></main>', chrome: chromeMock() });
+    await D.sleep(150);
+    assert.equal(doc.getElementById('sm-error'), null, tab);
+    assert.equal(doc.getElementById('sm-search'), null, tab);
+    const isList = w.StayMatchContent.isList;
+    for (const p of ['/s/homes', '/s/Barcelona/homes', '/s/Services--Land/homes', '/wishlists/123']) assert.ok(isList(p), p);
+    for (const p of [`/s/${tab}`, `/s/Barcelona--Spanien/${tab}/`]) assert.ok(!isList(p), p);
+    assert.ok(api);
+  }
+});
+
+test('R6-104: Wechsel vom Reiter Unterkünfte zu Erlebnissen räumt das Panel weg', { skip }, async () => {
+  const { doc, w, api } = makePage({ body: D.searchBody(), chrome: chromeMock() });
+  await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  w.history.pushState({}, '', '/s/Barcelona/experiences');
+  api.route();
+  assert.equal(doc.getElementById('sm-search'), null);
+});
