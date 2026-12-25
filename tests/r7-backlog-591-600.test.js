@@ -16,3 +16,12 @@ test('R7-593: Souterrain zählt als dunkel, nur mit Wohnbezug', () => {
   assert.ok(X.roomNotes(x, { wishes: ['workspace'] }).warn.some(w => w.startsWith('Souterrain')));
   assert.ok(X.roomNotes(x, {}).info.some(w => w.startsWith('Souterrain')));
 });
+
+test('R7-596: Rechnung ist ein wählbares Plus nur bei gewerblichem Gastgeber', () => {
+  const w = X.EXTRA_WISHES.invoice;
+  assert.equal(w.check(null, { pro: true }), true);
+  assert.equal(w.check(null, { pro: false }), null);
+  assert.deepEqual(R.wishScore({ id: '1', pro: true }, ['invoice'], {}).hit, [w.ok]);
+  assert.equal(R.wishScore({ id: '1' }, ['invoice'], {}).value, null);
+  assert.ok(X.wishesFromSentence('Dienstreise, ich brauche eine Rechnung').wishes.includes('invoice'));
+});

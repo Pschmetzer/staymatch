@@ -72,6 +72,7 @@
       scamInfos: descText ? P.scamInfos(descText) : null, // R6-112: schwache Stufe (nur Messenger erwähnt)
       reviewDup: reviewTexts.length ? R.reviewDupStats(reviewTexts) : null,
       extra, hostId,
+      pro: hostText && P.details([hostText]).pro ? true : null, // R7-596: gewerblich laut Gastgeber-Abschnitt
       // Nr. 183: Betten, Schlafzimmer, Bäder und Bettarten aus der Übersicht (ungeprüft live: Abschnittsname)
       ...(ovLines.length ? (([d, e]) => ({ beds: d.beds, bedrooms: d.bedrooms, baths: d.baths, sleeps: e.sleeps ?? null, bedKinds: e.bedKinds || null, maxGuests: e.maxGuests ?? null }))([P.details(ovLines), P.detailsExt(ovLines)]) : {}),
       // R7 E: Teilnoten, Gastgeber-Bewertungen, Last-Minute-Hinweis, Normalpreis bei Rabatt

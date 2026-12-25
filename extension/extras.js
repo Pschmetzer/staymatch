@@ -484,6 +484,8 @@
     elevator: wish('elevator', { check: has('elevator'), src: 'amen' }),
     pets: wish('pets', { check: x => x?.pets ?? null, src: 'descRules' }),
     hostOnSite: wish('hostOnSite', { check: (x, l) => (x?.hostNear || /privatzimmer|private room|chambre privée/i.test(S(l?.kind)) ? true : null), src: 'kindDesc', noText: false }),
+    // R7-596: nur ein Plus. Ob wirklich eine Rechnung kommt, sagt das Inserat nicht; privat ist kein Fehlschlag
+    invoice: wish('invoice', { check: (x, l) => (l?.pro === true ? true : null), src: 'host', noText: false }),
   };
   // Profile: ein Klick setzt mehrere Wünsche
   const profile = (k, wishes) => ({ get label() { return tr('extras.profile.' + k); }, wishes });
@@ -499,7 +501,7 @@
     [/superhost|favorit/i, 'trusted'], [/luxus|luxur/i, 'luxury'], [/arbeitsplatz|schreibtisch|homeoffice|workspace|desk/i, 'workspace'], [/badewanne|bathtub/i, 'bathtub'],
     [/aussicht|blick|view/i, 'view'], [/waschmaschine|washer/i, 'washer'], [/klima|\bac\b|air ?con/i, 'ac'], [/parkplatz|parken|parking/i, 'parking'],
     [/self[- ]?check|schlüsselbox/i, 'selfCheckin'], [/grill|bbq/i, 'grill'], [/garten|garden/i, 'garden'], [/kinderbett|baby/i, 'baby'], [/stufenlos|rollstuhl|barrierefrei/i, 'stepFree'],
-    [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/kein gewerbe|privat/i, 'private'],
+    [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/rechnung|invoice|dienstreise|business trip/i, 'invoice'], [/kein gewerbe|privat/i, 'private'],
     // R6-129: „ohne Hund“, „kein Aufzug“ wünschen nichts; „hundert“ ist kein Hund, „Skilift“ kein Aufzug
     [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:aufzug|fahrstuhl|elevator|(?<!ski[\s-])\blift\b)/i, 'elevator'],
     [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:\bhund(?:e|en)?\b|mit haustier|haustierfreundlich|\bdogs?\b|pet[- ]friendly|with (?:a |my |our )?pet)/i, 'pets'],

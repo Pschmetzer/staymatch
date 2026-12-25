@@ -126,7 +126,7 @@
     const night = l.priceImplausible ? null : R.perNight(l, lastView.ctx.nights);
     const data = { title: l.title || l.kind, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, image: l.image,
       pricePerNight: night == null ? null : Math.round(night), currency: night == null ? null : l.currency, lat: l.lat, lon: l.lon,
-      beds: l.beds, bedrooms: l.bedrooms, baths: l.baths, badges: l.badges?.length ? l.badges : null, url: `${location.origin}/rooms/${l.id}` };
+      beds: l.beds, bedrooms: l.bedrooms, baths: l.baths, badges: l.badges?.length ? l.badges : null, pro: l.pro || null, url: `${location.origin}/rooms/${l.id}` };
     const old = lastView.items.find(i => i.id === l.id);
     return Object.fromEntries(Object.entries(data).filter(([k, v]) => v != null && old?.[k] == null));
   }
