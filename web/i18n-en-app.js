@@ -105,6 +105,8 @@
     'Beispiel geladen.': 'Example loaded.',
     'Kein Name erkannt. Beispiel: Lena Party, Tom Chill': 'No name recognised. Example: Lena Party, Tom Chill',
     '{n} Personen aus dem Text übernommen.': 'People imported from the text: {n}.',
+    '{n} Personen aus dem Text hinzugefügt.': 'People added from the text: {n}.',
+    '{n} Personen passen nicht mehr dazu (höchstens 30).': 'No room for {n} more people (30 at most).',
     // Gespeicherte Gruppen
     'Auswahl …': 'Choose …',
     'Auswahl löschen': 'Delete selection',

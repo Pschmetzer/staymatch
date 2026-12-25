@@ -38,3 +38,14 @@ test('R6-214: jede eigene Änderung nimmt den #t=-Link aus der Adresszeile', { s
     assert.equal(app.w.location.hash, '', name);
   }
 });
+
+test('R6-215: Personen aus Text lassen sich hinzufügen, „Du“ bleibt', { skip }, async () => {
+  const { w, $ } = await boot();
+  const names = () => w.SMApp.people().map(p => p.name);
+  $('paste').value = 'Lena Party, Tom Chill'; $('pasteAdd').click();
+  assert.deepEqual(names(), ['Du', 'Lena', 'Tom']);
+  $('undoBtn').click();
+  assert.deepEqual(names(), ['Du']);
+  $('paste').value = 'Mia Chill'; $('pasteGo').click();
+  assert.deepEqual(names(), ['Mia']);
+});
