@@ -21,3 +21,31 @@ test('R5-116: neue Reise wirkt auf der offenen Unterkunftsseite ohne Neuladen', 
   await p.chrome.storage.local.set({ trip: { savedAt: Date.now(), people: [{ name: 'A' }, { name: 'B' }], areas: [{ name: 'Testviertel', lat: 41.4, lon: 2.15, total: 88 }] } });
   assert.ok(await D.until(() => text(p.w, p.doc).includes('Testviertel')), 'Viertel steht im Panel');
 });
+
+const REVIEW = '<div data-review-id="1">Sehr laut in der Nacht, die Straße ist extrem laut gewesen.</div>';
+const late = (p, html) => { const d = p.doc.createElement('div'); d.innerHTML = html; p.doc.body.appendChild(d); };
+const stored = p => p.chrome.data['l:4242'];
+
+test('R5-119: später nachgeladene Bewertungen werden noch gelesen', { skip }, async () => {
+  const p = await room({ test: { roomRetry: 20 } });
+  await D.sleep(150); // der einmalige zweite Versuch ist vorbei
+  assert.ok(!stored(p).hints?.length);
+  late(p, REVIEW);
+  assert.ok(await D.until(() => stored(p).hints?.length), 'Stichworte gespeichert');
+  assert.ok(await D.until(() => text(p.w, p.doc).includes(stored(p).hints[0])), 'im Panel');
+  assert.equal(stored(p).visits, 1, 'kein zweiter Besuch');
+});
+
+test('R5-119: erneutes Lesen hält das Panel eingeklappt und öffnet ein geschlossenes nicht', { skip }, async () => {
+  const p = await room({ test: { roomRetry: 20 } });
+  await D.sleep(150);
+  D.shadow(p.doc, 'sm-room').querySelector('.box').classList.add('min');
+  late(p, REVIEW);
+  assert.ok(await D.until(() => stored(p).hints?.length));
+  await D.sleep(50);
+  assert.ok(D.shadow(p.doc, 'sm-room').querySelector('.box').classList.contains('min'));
+  p.doc.getElementById('sm-room').remove();
+  late(p, REVIEW.replace('data-review-id="1"', 'data-review-id="2"'));
+  await D.sleep(150);
+  assert.equal(p.doc.getElementById('sm-room'), null);
+});

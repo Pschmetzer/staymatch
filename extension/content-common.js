@@ -227,7 +227,7 @@
       SMC.search?.reset(); SMC.route();
       // Unterkunftsseite: route() baut bei gleicher Adresse nichts neu, Viertel und Personen kämen erst nach Neuladen
       const room = location.pathname.match(P.ROOM_RE)?.[1];
-      if (room) SMC.room?.handle(room).catch(e => console.debug('StayMatch:', e));
+      if (room) SMC.room?.reread(room);
     }
   });
   // Erst wenn die Einstellungen da sind, wird geschrieben (sonst gälten kurz die Standardwerte, auch bei aktiver Pause)
@@ -458,6 +458,7 @@
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
       }
       if (isList(path)) SMC.search.handle().catch(e => console.debug('StayMatch:', e));
+      else if (roomId) SMC.room.refresh(roomId);
     }
     SMC.route = route;
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten
