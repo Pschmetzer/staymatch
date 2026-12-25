@@ -100,7 +100,7 @@ test('R6-310: jede ID, die app.js mit $() sucht, gibt es in app.html und en/app.
   for (const m of js.matchAll(/\[((?:'[\w-]+',?\s*)+)\]\.forEach\(id =>/g)) for (const [, id] of m[1].matchAll(/'([\w-]+)'/g)) used.add(id); // ['kids', …].forEach(id => $(id))
   assert.ok(used.size > 60, `nur ${used.size} IDs gefunden, Suchmuster veraltet?`);
   // Erst zur Laufzeit erzeugt: die Stelle muss es noch geben
-  const dynamic = ['cmpClose', 'linkFavs', 'nameSuggest', 'shareFallback'];
+  const dynamic = ['cmpClose', 'emptyActions', 'linkFavs', 'nameSuggest', 'shareFallback'];
   for (const id of dynamic) assert.match(made, new RegExp(`id="${id}"|\\.id = '${id}'`), `${id} wird nirgends erzeugt`);
   for (const m of js.matchAll(/\$\('([\w-]+-)' \+/g)) assert.ok(made.includes(`id="${m[1]}\${`), `${m[1]}… wird nirgends erzeugt`); // area-0, bd-0
   for (const page of ['app.html', 'en/app.html']) {
@@ -177,4 +177,19 @@ test('R6-314: am Handy zieht ein Finger nicht die Karte, die Legende nennt zwei 
     assert.equal(calls.map.dragging, !mobile);
     assert.equal(/Mit zwei Fingern bewegen/.test(w.document.getElementById('mapLegend').textContent), mobile);
   }
+});
+
+test('R7-207: nach dem Theme-Wechsel zeichnet die Karte in den neuen Farben', { skip: !hasDom }, async () => {
+  let calls;
+  const w = bootApp({ beforeScripts: x => { calls = fakeLeaflet(x); } });
+  const root = w.document.documentElement;
+  let accent = '#d70466';
+  w.getComputedStyle = () => ({ getPropertyValue: n => (n === '--accent' ? accent : '') }); // jsdom löst keine CSS-Variablen auf
+  await search(w, 'Salzburg');
+  await until(() => calls.groups > 0);
+  const n = calls.groups;
+  accent = '#ee6074'; root.dataset.theme = 'dark';
+  await tick(20);
+  assert.ok(calls.groups > n, 'neu gezeichnet');
+  assert.deepEqual(w.errors, []);
 });

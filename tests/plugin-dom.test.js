@@ -180,7 +180,7 @@ test('Unterkunftsseite: Warnhinweise aus Bewertungen, Preis pro Person, Speicher
   assert.match(box.textContent, /Achtung aus den Bewertungen: .*Treppen.*kein Aufzug.*laut/);
   assert.match(box.textContent, /50 € pro Person und Nacht/);
   assert.match(box.textContent, /Viertel Gràcia: 82/);
-  assert.ok(chrome.data['l:12345'].hints.includes('⚠️ Treppen'));
+  assert.ok(chrome.data['l:12345'].hints.some(h => h.key === 'Treppen' && h.positive === false));
 });
 
 test('Unterkunftsseite: Alt+Shift+L vergibt 👍, zweiter Druck nimmt zurück, Alt+Shift+N 👎', { skip }, async () => {
@@ -343,4 +343,18 @@ test('R6-171: Galerie mit 5 Fotos: Pfeiltasten, Fokus, Live-Region, kaputtes Bil
   ph.querySelector('img').dispatchEvent(new w.Event('error'));
   assert.equal(ph.querySelector('img'), null);
   assert.ok(ph.querySelector('.fallback .ini').textContent);
+});
+
+test('R7-132: Reise mit minName: außerhalb des Shadow Root steht kein Personenname im Airbnb-DOM', { skip }, async () => {
+  const names = ['Quendolin', 'Xaverine', 'Ottokar', 'Philippa'];
+  const trip = { ...TRIP, people: names.map(name => ({ name, type: 'chill' })), areas: [{ ...TRIP.areas[0], min: 20, minName: names[0] }] };
+  const { doc } = makePage({ body: searchBody(), chrome: chromeMock({ trip }) });
+  const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  await until(() => doc.querySelectorAll('[data-staymatch-badge]').length === 4);
+  assert.match(box.textContent, /Quendolin/, 'ohne Namen im eigenen Panel prüft der Test nichts');
+  const check = () => { for (const name of names) assert.ok(!doc.documentElement.outerHTML.includes(name), name); };
+  check();
+  // auch die lange Form der Plakette (Maus) bleibt ohne Namen
+  for (const b of doc.querySelectorAll('[data-staymatch-badge]')) b.onmouseenter();
+  check();
 });

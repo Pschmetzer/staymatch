@@ -25,13 +25,14 @@ for (const [lang, file] of Object.entries(pages)) {
 
 test('index.html und en.html haben dieselben Abschnitte und Ziele', () => {
   const ids = (h) => [...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
-  const anchors = (h) => [...h.matchAll(/href="(#[^"]+|\/staedte\/[^"]+|staymatch-plugin\.zip|\/app)"/g)].map((m) => m[1]);
+  const anchors = (h) => [...h.matchAll(/href="(#[^"]+|\/staedte\/[^"]+|staymatch-plugin\.zip|(?:\/en)?\/app)"/g)].map((m) => m[1]);
   const de = read(pages.de), en = read(pages.en);
   assert.deepEqual(ids(en), ids(de));
   // Städtekacheln: deutsche Startseite → /staedte/<stadt>, englische → /en/cities/<stadt> (gleiche Städte, gleiche Reihenfolge)
   const cities = (h, re) => [...h.matchAll(re)].length;
   assert.equal(cities(en, /href="\/en\/cities\/[a-z-]+"/g), cities(de, /href="\/staedte\/[a-z-]+"/g));
-  const rest = (h) => anchors(h).filter((a) => !a.startsWith('/staedte/'));
+  // /en/app ist auf der englischen Seite das Gegenstück zu /app (R7-230)
+  const rest = (h) => anchors(h).filter((a) => !a.startsWith('/staedte/')).map((a) => a === '/en/app' ? '/app' : a);
   assert.deepEqual(rest(en), rest(de));
 });
 
@@ -63,4 +64,11 @@ test('Englische Datenschutz-Kurzfassung ist verlinkt und nennt dieselben Städte
   for (const f of ['en.html', 'datenschutz.html', 'en/cities.html', 'en/cities/rome.html']) assert.ok(read(f).includes('href="/en/privacy"'), f);
   const cities = fs.readdirSync(path.join(__dirname, '..', 'web', 'staedte')).filter((f) => f.endsWith('.html')).length;
   assert.ok(en.includes(`${cities} cities are preloaded`), 'Städtezahl');
+});
+
+test('en.html: Links auf deutschsprachige Ziele tragen hreflang="de" (R7-394)', () => {
+  const links = [...read('en.html').matchAll(/<a\b[^>]*>/g)].map((m) => m[0])
+    .filter((a) => /\shref="\/(datenschutz|impressum|app|staedte)(?=["/?#])/.test(a));
+  assert.ok(links.length >= 4, 'Links gefunden');
+  for (const a of links) assert.match(a, /\shreflang="de"/, a);
 });

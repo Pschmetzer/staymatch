@@ -129,11 +129,76 @@
   $('pointCentre').onclick = () => { if (map) checkPoint(map.getCenter()); };
   addEventListener('staymatch:map', e => {
     map = e.detail;
+    window.L.control.scale({ imperial: false }).addTo(map); // R6-327: Größe des Umkreises einordnen
     map.on('click', ev => { if (checking) checkPoint(ev.latlng); });
     map.on('moveend', () => { if ($('heatOn').checked) heatSoon(); });
   });
 
+  // ---------- Karten-Schicht „Hotels (★)“ (R6-263): nur Orientierung auf der Karte, zählt nie in die Wertung ----------
+  // Eigene Abfrage erst beim Einschalten: Vorab-Daten und normale Suche kennen keine Hotels, und ohne Haken fragt niemand danach.
+  const hotelBox = document.createElement('span');
+  hotelBox.innerHTML = `<label class="xcheck"><input type="checkbox" id="hotelsOn" aria-describedby="hotelOut"> ${t('Hotels (★)')}</label>
+    <button type="button" class="link" id="hotelRetry" hidden>${t('Hotels erneut laden')}</button>`;
+  $('pointOut').before(hotelBox);
+  const hotelOut = document.createElement('p'); hotelOut.className = 'hint'; hotelOut.id = 'hotelOut'; hotelOut.setAttribute('role', 'status');
+  $('pointOut').before(hotelOut);
+  const hotelCache = new Map();
+  let hotelLayer = null, hotelShown = '', hotelRun = 0;
+  async function loadHotels(bbox) {
+    const q = `[out:json][timeout:25];nwr["tourism"="hotel"]["stars"](${bbox.map(x => x.toFixed(4)).join(',')});out center 3000;`;
+    let err;
+    for (const url of window.StayMatchCore.OVERPASS_SERVERS) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (j.remark && !(j.elements || []).length) throw new Error(j.remark); // Zeitlimit auf dem Server: 200 mit leerer Liste
+        return (j.elements || []).map(e => ({ lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon, name: e.tags?.name || '', stars: parseInt(e.tags?.stars, 10) }))
+          .filter(h => Number.isFinite(h.lat) && Number.isFinite(h.lon) && h.stars >= 1 && h.stars <= 5);
+      } catch (e) { err = e; } finally { clearTimeout(timer); }
+    }
+    throw err;
+  }
+  const removeHotels = () => { if (hotelLayer) hotelLayer.remove(); hotelLayer = null; hotelShown = ''; };
+  async function drawHotels() {
+    const v = A.view(), d = A.data(), run = ++hotelRun;
+    $('hotelRetry').hidden = true;
+    if (!$('hotelsOn').checked || !v || !d || !map || !window.L) { removeHotels(); hotelOut.textContent = ''; return; }
+    const key = d.geo.bbox.join();
+    if (hotelShown === key) return;
+    removeHotels();
+    let list = hotelCache.get(key);
+    if (!list) {
+      hotelOut.textContent = t('Hotels werden aus OpenStreetMap geladen …');
+      try { list = await loadHotels(d.geo.bbox); hotelCache.set(key, list); }
+      catch (e) {
+        if (run !== hotelRun) return;
+        console.debug(e); hotelOut.textContent = t('Hotels konnten nicht geladen werden.'); $('hotelRetry').hidden = false; return;
+      }
+      if (run !== hotelRun) return; // inzwischen abgeschaltet oder andere Stadt
+    }
+    hotelShown = key;
+    const five = list.filter(h => h.stars === 5).length;
+    hotelOut.textContent = list.length ? t('{n} Hotels mit Sterne-Angabe, davon {five} mit 5 Sternen (laut OpenStreetMap, keine Wertung).', { n: list.length, five })
+      : t('OpenStreetMap nennt hier keine Hotels mit Sterne-Angabe.');
+    const canvas = drawHotels.canvas = drawHotels.canvas || window.L.canvas({ padding: 0.3 });
+    hotelLayer = window.L.layerGroup(list.map(h => {
+      const tip = `${esc(h.name || t('Hotel'))} ${'★'.repeat(h.stars)}`;
+      const m = h.stars === 5
+        ? window.L.marker([h.lat, h.lon], { icon: window.L.divIcon({ className: '', html: '<div class="xstar">5★</div>', iconSize: [30, 18] }), keyboard: false })
+        : window.L.circleMarker([h.lat, h.lon], { renderer: canvas, radius: 2 + h.stars, color: '#111', weight: 1, fillColor: '#ffd700', fillOpacity: 0.3 + h.stars * 0.15 });
+      return m.bindTooltip(tip);
+    })).addTo(map);
+  }
+  $('hotelsOn').onchange = drawHotels;
+  $('hotelRetry').onclick = () => { $('hotelsOn').focus(); drawHotels(); };
+  addEventListener('staymatch:render', () => { drawHotels().catch(e => console.debug(e)); });
+
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
+  const style = document.createElement('style');
+  style.textContent = `#map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }`;
+  document.head.appendChild(style);
   const table = document.createElement('div'); table.id = 'compactTable'; table.hidden = true;
   $('results').before(table);
   const ex = document.createElement('div'); ex.id = 'exports'; ex.className = 'xbox'; ex.hidden = true;
@@ -227,5 +292,48 @@
     heatSoon();
     ex.hidden = false; compact(v);
   }
+  // R6-326: die im Browser gespeicherten Städte (app.js: sm_osm…) zeigen und einzeln löschen
+  const cities = document.createElement('details'); cities.id = 'cityStore';
+  const citiesTitle = t('Gespeicherte Städte');
+  cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul class="xlist"></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
+  $('wipeAll').closest('p').after(cities);
+  const cityList = cities.querySelector('ul'), cityMsg = cities.querySelector('p');
+  function savedCities() {
+    try {
+      return Object.keys(localStorage).filter(k => /^sm_osm\d*_/.test(k)).map(key => {
+        const v = localStorage.getItem(key); let c = {}; try { c = JSON.parse(v) || {}; } catch {}
+        return { key, at: c.t, size: v.length, name: c.n || t('Unbenannter Ort') };
+      }).sort((a, b) => a.name.localeCompare(b.name));
+    } catch { return []; }
+  }
+  function drawCities() {
+    const loc = window.StayMatchI18n.locale();
+    const mb = n => n < 1e5 ? `${Math.max(1, Math.round(n / 1e3))} KB` : `${(n / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 })} MB`;
+    const list = savedCities();
+    const none = t('Keine Stadt gespeichert. Hier stehen Städte, die live aus OpenStreetMap geladen wurden.');
+    cityList.innerHTML = list.map(c => {
+      const del = t('{name} löschen', { name: c.name }), date = c.at ? ', ' + new Date(c.at).toLocaleDateString(loc) : '';
+      return `<li class="xrow"><span>${esc(c.name)} (${mb(c.size)}${date})</span><button type="button" class="link" data-key="${esc(c.key)}" aria-label="${esc(del)}">✕</button></li>`;
+    }).join('') || `<li class="hint">${none}</li>`;
+  }
+  cities.addEventListener('toggle', () => { if (cities.open) { cityMsg.textContent = ''; drawCities(); } });
+  cityList.onclick = e => {
+    const b = e.target.closest('button[data-key]'); if (!b) return;
+    const at = [...cityList.querySelectorAll('button')].indexOf(b), c = savedCities().find(x => x.key === b.dataset.key);
+    try { localStorage.removeItem(b.dataset.key); sessionStorage.removeItem(b.dataset.key); } catch {}
+    drawCities();
+    if (c) cityMsg.textContent = t('{name} gelöscht.', { name: c.name });
+    const rest = cityList.querySelectorAll('button');
+    (rest[Math.min(at, rest.length - 1)] || cities.querySelector('summary')).focus();
+  };
+  addEventListener('staymatch:render', () => { if (cities.open) drawCities(); });
+
+  // R6-325: kommt das Netz nach „Du bist offline“ zurück, die Suche anbieten (nicht ungefragt Daten an OpenStreetMap senden)
+  addEventListener('online', () => {
+    const offline = t('Fehler: {msg}', { msg: t('Du bist offline. Internet prüfen und nochmal versuchen.') });
+    if ($('retry').hidden || $('status').textContent !== offline) return;
+    $('status').textContent = t('Du bist wieder online. Mit „Nochmal versuchen“ startest du die Suche.');
+  });
+
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();
