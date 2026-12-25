@@ -128,3 +128,18 @@ test('R6-139: nach einem Erweiterungsupdate ruhen Beobachter und Tasten, das Pan
   await sleep(30);
   assert.equal(calls, 0);
 });
+
+for (const how of ['pagehide', 'visibilitychange']) {
+  test(`R6-140: ${how} speichert die getippte Notiz sofort`, { skip }, async () => {
+    const chrome = chromeMock();
+    const { w, doc } = makePage({ url: ROOM, head: ROOM_LD, body: '<p></p>', chrome, test: { noteDelay: 60000 } });
+    const ta = await until(() => shadow(doc, 'sm-room')?.querySelector('textarea'));
+    await until(() => chrome.data['l:111']);
+    ta.value = 'Balkon fehlt';
+    ta.dispatchEvent(new w.Event('input'));
+    if (how === 'visibilitychange') { Object.defineProperty(doc, 'visibilityState', { value: 'hidden', configurable: true }); doc.dispatchEvent(new w.Event(how)); }
+    else w.dispatchEvent(new w.Event(how));
+    assert.equal(chrome.data['l:111'].note, 'Balkon fehlt'); // ohne zu warten
+    assert.equal(chrome.data['l:111'].title, 'Loft Mitte');
+  });
+}

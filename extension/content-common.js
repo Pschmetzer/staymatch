@@ -103,6 +103,7 @@
   // R6-137: den ganzen Speicher nur einmal je Seite lesen; danach hält onChanged den Verlauf im Arbeitsspeicher aktuell
   // (eigene Schreibzugriffe, andere Tabs, Popup). Ohne onChanged wird jedes Mal gelesen.
   let listingCache = null; // Promise auf Map Schlüssel → Eintrag
+  let loaded = null; // dieselbe Map, sobald gelesen (für flushListing, das nicht warten darf)
   function cacheChange(key, value) {
     listingCache?.then(m => { if (value === undefined) m.delete(key); else m.set(key, value); }).catch(() => {});
   }
@@ -113,10 +114,20 @@
   async function allListings() {
     let pending = listingCache;
     if (!pending) {
-      pending = chrome.storage.local.get(null).then(all => new Map(Object.entries(all).filter(([k]) => k.startsWith('l:'))));
-      if (chrome.storage.onChanged) { listingCache = pending; pending.catch(() => { listingCache = null; }); }
+      pending = chrome.storage.local.get(null).then(all => (loaded = new Map(Object.entries(all).filter(([k]) => k.startsWith('l:')))));
+      if (chrome.storage.onChanged) { listingCache = pending; pending.catch(() => { listingCache = null; }); } else loaded = null;
     }
     return [...(await pending).values()].map(migrateListing);
+  }
+  // R6-140: beim Verlassen der Seite bleibt keine Zeit für „lesen, dann schreiben“: ein einziger Aufruf, sofort.
+  // Grundlage ist der aktuelle Stand im Arbeitsspeicher (sonst der übergebene). Nur für ausdrücklich Getipptes (Notiz).
+  function flushListing(id, patch, fallback) {
+    if (!alive()) return;
+    const base = loaded?.get(KEY(id)) || fallback || {};
+    const item = { ...migrateListing(base), ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
+    delete item.reviewTexts;
+    cacheChange(KEY(id), item);
+    chrome.storage.local.set({ [KEY(id)]: item }).catch?.(e => console.debug('StayMatch:', e));
   }
   async function getTrip() { return (await chrome.storage.local.get('trip')).trip || null; }
 
@@ -480,7 +491,7 @@
   const isList = path => /^\/s\//.test(path) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { alive, onStop, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { alive, onStop, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
     if (!SMC.search || !SMC.room) {

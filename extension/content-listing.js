@@ -102,6 +102,15 @@
   }
 
   const roomTimers = new Map(); // ein Timer pro Unterkunft
+  const pendingNotes = new Map(); // noch nicht gespeicherte Notiz je Unterkunft (R6-140)
+  function flushNotes() {
+    for (const [id, p] of pendingNotes) {
+      if (!roomTimers.has(id)) continue; // schon gespeichert oder durch einen Klick (👍, gebucht …) mitgeschrieben
+      clearTimeout(roomTimers.get(id)); roomTimers.delete(id);
+      SMC.flushListing(id, { note: p.note.value }, p.item);
+    }
+    pendingNotes.clear();
+  }
   const roomTexts = new Map(); // Bewertungstexte je Unterkunft, nur solange die Seite offen ist (R6-135)
   let currentRoom = null;
   // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
@@ -251,7 +260,7 @@
     const ppn = item.pricePerNight && ctx.people > 1 ? Math.round(item.pricePerNight / ctx.people) : null;
     const note = h('textarea', { placeholder: t('room.note.placeholder'), 'aria-label': t('room.note.aria') });
     note.value = item.note || ''; // value statt innerHTML → kein Code-Einschleusen
-    note.oninput = () => { clearTimeout(roomTimers.get(item.id)); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); saveListing(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
+    note.oninput = () => { clearTimeout(roomTimers.get(item.id)); pendingNotes.set(item.id, { note, item }); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); pendingNotes.delete(item.id); saveListing(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
     // Etiketten („Plan A/B“): Schnellwahl plus eigene, bis zu 5; sichtbar und filterbar im Popup
     const tags = item.tags || [];
     const setTags = async next => roomPanel(await saveListing(item.id, { tags: next.slice(0, 5), note: note.value }), area, ctx);
@@ -341,6 +350,10 @@
     if (X.contactLike(sel)) currentRoom.warnContact();
   };
   document.addEventListener('copy', onCopy, true);
+  const onHide = () => { if (document.visibilityState === 'hidden') flushNotes(); };
+  window.addEventListener('pagehide', flushNotes);
+  document.addEventListener('visibilitychange', onHide);
+  SMC.onStop(() => { window.removeEventListener('pagehide', flushNotes); document.removeEventListener('visibilitychange', onHide); });
   SMC.onStop(() => { document.removeEventListener('copy', onCopy, true); for (const id of roomTimers.values()) clearTimeout(id); roomTimers.clear(); });
   keys.KeyL = () => { if (P.ROOM_RE.test(location.pathname) && currentRoom) { SMC.say(currentRoom.item.vote === 1 ? t('room.say.likeRemoved') : t('room.say.likeSet')); currentRoom.setVote(1); } };
   keys.KeyN = () => { if (P.ROOM_RE.test(location.pathname) && currentRoom) { SMC.say(currentRoom.item.vote === -1 ? t('room.say.dislikeRemoved') : t('room.say.dislikeSet')); currentRoom.setVote(-1); } };
