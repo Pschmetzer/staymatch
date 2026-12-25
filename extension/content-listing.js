@@ -51,6 +51,7 @@
     const found = {
       houseRules: rulesText ? P.houseRules(rulesText) : null,
       amenities: amenText ? P.amenities(amenText) : null,
+      luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : null, // R6-9: merkt sich die Suche über `known`
       cancellation: cancelText ? P.cancellation(cancelText) : null,
       hostInfo: hostText ? P.hostInfo(hostText) : null,
       touristTax: all.trim() ? P.touristTax(all) : null,
@@ -83,7 +84,7 @@
       checkin: sp.checkin, checkout: sp.checkout,
       hints: reviews ? reviewHints(reviews) : [],
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)
-      _readOk: { hints: !!reviews, scamSignals: !!descText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
+      _readOk: { hints: !!reviews, scamSignals: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
     };
   }
 
@@ -95,6 +96,7 @@
     const recent = old && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch
     const { _readOk, ...data } = roomData(id);
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
+    SMC.recordQuality([data]);
     // fehlende Felder nicht mit null überschreiben. Ausnahme: war der Abschnitt lesbar und ist das Ergebnis leer, wird das Alte ersetzt
     // (ein verschwundener Hinweis bleibt sonst ewig im Verlauf)
     const clean = Object.fromEntries(Object.entries(data).filter(([k, v]) => (v != null && !(Array.isArray(v) && !v.length)) || (_readOk[k] && Array.isArray(v) && old?.[k]?.length)));
@@ -110,9 +112,12 @@
     const { quick = {}, lastSearch } = await chrome.storage.local.get(['quick', 'lastSearch']);
     // R7: Personen wie auf der Suchseite: Gästezahl der Airbnb-Adresse hat Vorrang
     const pe = R.resolvePeople({ people: trip?.people?.length || null, adults: sp.adults || null });
-    const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || null;
+    // R5-172: Passt-Wert auch für Plätze hinter den ersten zehn
+    const at = (lastSearch?.order || []).indexOf(id);
+    const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
-    const ctx = { partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
+    const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
+    const ctx = { centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     roomPanel(item, area, ctx);
     // Langsame Leitung: Preis und Hinweise fehlen noch → einmal später nochmal lesen
@@ -193,7 +198,7 @@
   }
 
   function roomPanel(item, area, ctx = {}) {
-    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomPanel(await saveListing(item.id, { vote: item.vote === v ? 0 : v, note: note.value }), area, ctx); }; // 2. Klick hebt auf
+    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomPanel(await saveListing(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
     currentRoom = { item, setVote, warnContact: () => { if (!ctx.copiedContact) roomPanel(item, area, { ...ctx, copiedContact: true }); } };
     const conflicts = R.reviewConflicts(item.hints, ctx.wishes);
     // Warnungen, die schon als Konflikt mit deinen Wünschen genannt sind, nicht doppelt zeigen
@@ -253,6 +258,7 @@
       ctx.place ? h('div', {}, h('b', {}, t('room.place', { rank: ctx.place.rank, of: ctx.place.of })), t('room.place.tail')) : null,
       // R7: Passt-Wert aus deiner letzten Suche, wenn du von dort kommst
       fs?.score != null ? h('div', {}, h('b', {}, t('room.score', { score: fs.score })), t('room.score.tail'), (fs.why || []).length ? ` · ${fs.why.slice(0, 2).join(' · ')}` : '') : null,
+      ctx.centreM != null ? h('div', { class: 'muted' }, t('search.mapDistance', { km: I18n.dec((ctx.centreM / 1000).toFixed(1)) })) : null,
       ctx.paused ? h('div', { class: 'muted', role: 'status' }, t('room.paused')) : null,
       h('div', {}, item.rating ? `⭐ ${item.rating}${item.reviewCount ? ` (${item.reviewCount})` : ''}` : t('room.noStars')),
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,

@@ -82,6 +82,9 @@
   // R5-95: Badge-Art vereinheitlichen, egal in welcher Sprache Airbnb den Text liefert
   const FAV_RE = /Gäste-?Favorit|Guest favou?rite|Coup de c(?:œ|oe)ur|Préféré des voyageurs|Preferito dagli ospiti|Gasten-?favoriet|Favorito (?:dos hóspedes|entre huéspedes)|Ulubione/i;
   const BADGE_FAV = 'Gäste-Favorit'; // interne Kennung (gespeicherte Daten, Vergleiche); angezeigt wird sie über rank.badgeLabel
+  // R6-7: Qualitäts-Kennzeichen auf der Karte, nur als ganze Zeile (Titel wie „Luxe Loft“ zählen nicht). Ungeprüft live.
+  const TIERS = [[/^(?:airbnb )?luxe$/i, 'Luxe'], [/^(?:airbnb )?plus$/i, 'Plus'], [/^(?:seltener fund|rare find)$/i, 'Seltener Fund']];
+  const tierBadges = lines => TIERS.filter(([re]) => lines.some(l => re.test(l))).map(([, b]) => b);
   function normBadge(b) {
     const t = b?.loggingContext?.badgeType, txt = b?.text || '';
     if (/GUEST_FAVOU?RITE/i.test(t || '') || FAV_RE.test(txt)) return BADGE_FAV;
@@ -299,7 +302,7 @@
         }
       }
     } catch {}
-    return lines.find(l => l.length >= 4 && l.length < 120 && /\p{L}{3}/u.test(l) && !/^[★⭐☆*\s]*\d/.test(l) && !CUR_RE.test(l) && !FAV_RE.test(l) && !isNewLabel(l)) || '';
+    return lines.find(l => l.length >= 4 && l.length < 120 && /\p{L}{3}/u.test(l) && !/^[★⭐☆*\s]*\d/.test(l) && !CUR_RE.test(l) && !FAV_RE.test(l) && !isNewLabel(l) && !tierBadges([l]).length) || '';
   }
   // Wunschliste-Herz einer Karte nur LESEN (nichts wird geklickt): true = gespeichert, false = nicht, null = Herz nicht erkannt
   const HEART_ON = /entfernen|gespeichert|remove|\bsaved\b|retirer|enregistré|eliminar|guardad[oa]|rimuovi|salvat[oa]|verwijder|opgeslagen|usuń|zapisan/i;
@@ -340,7 +343,7 @@
         rating: rt.value, reviewCount: rt.count, isNew,
         ...priceFields(priceLine, px, null),
         lat: null, lon: null, multiUnit: isMultiUnit(txt),
-        ...details(lines), ...detailsExt(lines), badges: [FAV_RE.test(txt) && BADGE_FAV, /Superhost|Superanfitri/i.test(txt) && 'Superhost'].filter(Boolean),
+        ...details(lines), ...detailsExt(lines), badges: [FAV_RE.test(txt) && BADGE_FAV, /Superhost|Superanfitri/i.test(txt) && 'Superhost', ...tierBadges(lines)].filter(Boolean),
         image: images[0] || safeImage(card.querySelector('img')?.src), images, source: 'dom', wishlisted: heartOf(card),
       };
     }).filter(x => x.id);
@@ -372,6 +375,9 @@
       // R6-21: Fotos beider Quellen zusammen (State zuerst, er kennt meist mehr)
       merged.images = photoList([...(s.images || []), ...(c.images || [])]);
       if (stale && !c.priceWord) merged.isTotal = s.isTotal;
+      // R6-7: ein Kennzeichen von der Karte geht nicht verloren, wenn der State andere Plaketten hat
+      const tiers = (c.badges || []).filter(b => TIERS.some(([, x]) => x === b));
+      if (tiers.length) merged.badges = [...new Set([...(merged.badges || []), ...tiers])];
       if (s.title) merged.titleFallback = false;
       // R5-98: DOM-Preis noch nicht da → der State-Preis kann nach Datumswechsel veraltet sein
       if (c.totalPrice == null && s.totalPrice != null) merged.priceStale = true;
@@ -505,16 +511,36 @@
   const AC_CASE = /(?<![\p{L}\p{N}])A\/?C(?![\p{L}\p{N}])/u; // R8: „ac“ in Fremdtext ist keine Klimaanlage
   const AM_NEG_BEFORE = /(?<![\p{L}])(?:kein\w*|ohne|nicht|no|not|without|sin|sans|senza|geen|pas de|non)(?![\p{L}])[^,;.\n|·•]{0,25}$/iu;
   const AM_NEG_AFTER = /^\s*(?:ist |sind |is |are )?(?:nicht|not|no)\s+(?:vorhanden|verfügbar|available|included|inklusive|enthalten)|^\s*:?\s*(?:nein|no)\b/i;
-  function amenities(text) {
-    const out = {};
+  // „kommt im Text vor und ist nicht verneint“
+  const finder = text => {
     const clauses = String(text || '').split(/[,;.\n|·•]+/);
-    const found = re => clauses.some(c => {
+    return re => clauses.some(c => {
       const g = new RegExp(re.source, re.flags + 'g');
       for (const m of c.matchAll(g)) if (!AM_NEG_BEFORE.test(c.slice(0, m.index)) && !AM_NEG_AFTER.test(c.slice(m.index + m[0].length))) return true;
       return false;
     });
+  };
+  function amenities(text) {
+    const out = {}, found = finder(text);
     for (const [k, re] of Object.entries(AMENITIES)) out[k] = found(re) || (k === 'ac' && found(AC_CASE));
     return out;
+  }
+
+  // R6-9: Ausstattung, die für Luxus spricht (Schlüssel = rank.lux.am.*). Ungeprüft live.
+  const LUX_AMENITIES = {
+    sauna: /sauna/i,
+    whirlpool: /whirlpool|jacuzzi|hot ?tub|bain à remous|idromassaggio|bañera de hidromasaje/i,
+    fireplace: /(?:innen)?kamin(?!kehr)|fireplace|cheminée|chimenea|caminetto/i,
+    gym: /fitness(?:raum|studio| room| cent(?:er|re))|(?<![\p{L}])gym(?![\p{L}])|salle de sport|gimnasio|palestra/iu,
+    seaview: /meerblick|sea view|ocean view|vue sur la mer|vista al mar|vista mare/i,
+    aircon: /klimaanlage in jedem (?:raum|zimmer)|zentrale klimaanlage|central air|air conditioning in (?:every|each|all) rooms?/i,
+    beach: /privatstrand|privater strand(?:zugang)?|private beach|plage privée|playa privada|spiaggia privata/i,
+    concierge: /concierge|conserje|portineria/i,
+    winecooler: /weinkühl|wine (?:cooler|fridge)|cave à vin|vinoteca|cantinetta/i,
+  };
+  function luxuryAmenities(text) {
+    const found = finder(text);
+    return Object.keys(LUX_AMENITIES).filter(k => found(LUX_AMENITIES[k]));
   }
 
   // Nr. 185/409 Stornobedingung
@@ -580,8 +606,8 @@
   }
 
   root.StayMatchParse = {
-    ratingFromAria, isNewLabel, isMultiUnit, normBadge, priceOf, decodeId, findKey,
+    ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
+    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
