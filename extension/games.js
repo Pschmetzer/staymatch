@@ -1,4 +1,4 @@
-// StayMatch – Spiele auf der Suchseite (R7-651 „Rate den Preis“). Rechenteil ohne DOM, Oberfläche über SMC.overlay.
+// StayMatch – Spiele auf der Suchseite (R7-651 „Rate den Preis“, R7-653 „Paarweises Duell“). Rechenteil ohne DOM, Oberfläche über SMC.overlay.
 // Alles lokal; nichts wird gesendet.
 (root => {
   const I18n = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : null);
@@ -29,6 +29,88 @@
       l.bedrooms != null && t('game.bedrooms', { n: l.bedrooms }), l.beds != null && t('game.beds', { n: l.beds }),
       l.rating != null && `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`].filter(Boolean);
     return [h('b', {}, l.title || l.kind || t('search.place')), h('div', { class: 'muted' }, bits.join(' · '))];
+  }
+
+  // ---------- R7-653: Duell. Aus den Entscheidungen werden die Gewichte für Preis, Sterne und Lage geschätzt ----------
+  const KEYS = ['price', 'rating', 'area'];
+  const EPS = 0.05; // kleinere Unterschiede eines Teils sagen nichts aus
+  const diff = (a, b) => KEYS.map(k => (a[k] != null && b[k] != null ? a[k] - b[k] : 0));
+
+  // Zehn Paare, bevorzugt mit Zielkonflikt (jeder ist irgendwo besser); jede Unterkunft höchstens dreimal
+  function duelPairs(list, rng = Math.random) {
+    const usable = shuffle(list.filter(l => !l.rank.disliked && l.rank.parts.price != null && l.rank.parts.rating != null).slice(0, 30), rng);
+    const all = [];
+    for (let i = 0; i < usable.length; i++) for (let j = i + 1; j < usable.length; j++) {
+      const d = diff(usable[i].rank.parts, usable[j].rank.parts);
+      if (d.some(x => Math.abs(x) > EPS)) all.push({ pair: [usable[i], usable[j]], conflict: Math.max(...d) > EPS && Math.min(...d) < -EPS });
+    }
+    const uses = new Map(), out = [];
+    for (const { pair } of shuffle(all, rng).sort((a, b) => b.conflict - a.conflict)) {
+      if (out.length >= ROUNDS) break;
+      if (pair.some(l => (uses.get(l.id) || 0) >= 3)) continue;
+      for (const l of pair) uses.set(l.id, (uses.get(l.id) || 0) + 1);
+      out.push(shuffle(pair, rng));
+    }
+    return out.length >= MIN_ITEMS ? out : [];
+  }
+
+  // picks: [{ win: parts, lose: parts }] → Regler-Faktoren 0,5 bis 2 (wie im Panel) oder null, wenn zu wenig Aussagekraft.
+  // Kleine logistische Regression: Welche Gewichte erklären die Wahl am besten?
+  function estimateWeights(picks, base) {
+    const data = picks.map(p => diff(p.win, p.lose));
+    const used = KEYS.map((_, i) => data.filter(d => Math.abs(d[i]) > EPS).length >= 2);
+    const w = [0, 0, 0];
+    for (let step = 0; step < 500; step++) {
+      const grad = w.map(x => -0.1 * x);
+      for (const d of data) {
+        const miss = 1 / (1 + Math.exp(d.reduce((s, x, i) => s + x * w[i], 0)));
+        d.forEach((x, i) => { grad[i] += miss * x; });
+      }
+      grad.forEach((g, i) => { if (used[i]) w[i] += 0.5 * g; });
+    }
+    const pos = w.map(x => Math.max(0, x)), sum = pos.reduce((a, b) => a + b, 0);
+    if (used.filter(Boolean).length < 2 || !sum) return null;
+    const baseSum = KEYS.reduce((s, k, i) => s + (used[i] ? base[k] : 0), 0);
+    return Object.fromEntries(KEYS.map((k, i) => [k, used[i] ? Math.round(Math.max(0.5, Math.min(2, (pos[i] / sum) / (base[k] / baseSum))) * 4) / 4 : null])
+      .filter(([, f]) => f != null));
+  }
+
+  // { list, nights, perNight, money, photo, returnFocus, base, apply(factors) }
+  function openDuel({ list, nights, perNight, money, photo, returnFocus, base, apply, rng }) {
+    const SMC = root.StayMatchContent, h = SMC.h;
+    const { body, close } = SMC.overlay(t('game.duel.title'), returnFocus);
+    const pairs = duelPairs(list, rng), picks = [];
+    if (!pairs.length) { body.replaceChildren(h('p', {}, t('game.duel.empty'))); return; }
+    const card = (l, choose) => {
+      const night = perNight(l, nights);
+      return h('div', { class: 'game-item' }, photo?.(l), facts(l, h),
+        night != null ? h('div', {}, t('game.duel.night', { p: money(night, l.currency) })) : null,
+        l.rank.area ? h('div', { class: 'muted' }, t('game.duel.area', { name: l.rank.area.name, s: Math.round(l.rank.area.total) })) : null,
+        h('button', { 'data-pick': l.id, 'aria-label': t('game.duel.pick.aria', { title: l.title || l.kind || t('search.place') }), onclick: choose }, t('game.duel.pick')));
+    };
+    const show = i => {
+      if (i >= pairs.length) return end();
+      const [a, b] = pairs[i];
+      const pick = (win, lose) => () => { picks.push({ win: win.rank.parts, lose: lose.rank.parts }); show(i + 1); };
+      body.replaceChildren(h('div', { class: 'muted', role: 'status' }, t('game.round', { i: i + 1, n: pairs.length })),
+        h('div', { class: 'game-cards' }, card(a, pick(a, b)), card(b, pick(b, a))),
+        h('button', { 'data-skip': '1', onclick: () => show(i + 1) }, t('game.duel.skip')));
+      body.querySelector('[data-pick]').focus();
+    };
+    const end = () => {
+      const factors = estimateWeights(picks, base);
+      if (!factors) {
+        const done = h('button', { onclick: close }, t('game.done'));
+        body.replaceChildren(h('p', { role: 'status' }, t('game.duel.unclear')), done);
+        return done.focus();
+      }
+      const use = h('button', { 'data-apply': '1', onclick: () => { close(); apply(factors); } }, t('game.duel.apply'));
+      body.replaceChildren(h('p', { role: 'status' }, t('game.duel.result')),
+        h('ul', {}, KEYS.map(k => h('li', {}, `${t(`search.part.${k}`)}: ${factors[k] != null ? `× ${I18n.dec(String(factors[k]))}` : t('game.duel.noData')}`))),
+        h('p', { class: 'muted' }, t('game.duel.hint')), use, ' ', h('button', { onclick: close }, t('game.duel.discard')));
+      use.focus();
+    };
+    show(0);
   }
 
   // { list, nights, perNight, money, photo(l) → img | null, returnFocus }
@@ -70,5 +152,5 @@
     show(0);
   }
 
-  root.StayMatchGames = { shuffle, priceRounds, deviation, summary, openPriceGame };
+  root.StayMatchGames = { shuffle, priceRounds, deviation, summary, openPriceGame, duelPairs, estimateWeights, openDuel };
 })(typeof window !== 'undefined' ? window : globalThis);

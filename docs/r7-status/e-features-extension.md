@@ -161,7 +161,7 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-650 | Geschmack korrigieren | umgesetzt | 1de1446 |
 | R7-651 | Rate den Preis | umgesetzt | Spiel als Dialog (games.js) |
 | R7-652 | Blindverkostung | umgesetzt | 1de1446 |
-| R7-653 | Paarweises Duell | übersprungen | M; zurückgestellt |
+| R7-653 | Paarweises Duell | umgesetzt | Duell (games.js), schreibt quick.weights |
 | R7-654 | Grübel-Bremse | umgesetzt | e10fe7e |
 | R7-655 | Superlativ-Zähler | umgesetzt | e10fe7e |
 | R7-656 | Ausreißer-Vorschlag | umgesetzt | c19eee0 |
