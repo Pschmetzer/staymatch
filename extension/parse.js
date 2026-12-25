@@ -85,6 +85,15 @@
   // R5-95: Badge-Art vereinheitlichen, egal in welcher Sprache Airbnb den Text liefert
   const FAV_RE = /Gäste-?Favorit|Guest favou?rite|Coup de c(?:œ|oe)ur|Préféré des voyageurs|Preferito dagli ospiti|Gasten-?favoriet|Favorito (?:dos hóspedes|entre huéspedes)|Ulubione(?: (?:u|wśród) gości)?|Gästfavorit|Gæstefavorit|Gjestefavoritt|Vieraiden suosikki|Oblíbené u hostů|Misafirlerin favorisi|Αγαπημέν[οη] (?:των )?επισκεπτών/i; // R6-96: Wortlaut der weiteren Sprachen ungeprüft live
   const BADGE_FAV = 'Gäste-Favorit'; // interne Kennung (gespeicherte Daten, Vergleiche); angezeigt wird sie über rank.badgeLabel
+  // R6-97: Plaketten auf der Karte nur aus Plaketten-Elementen oder als ganzer Abschnitt, nicht aus Titel oder Fließtext
+  // („Superhost-Apartment“). Ungeprüft live: ob Airbnbs Plaketten „badge“ in data-testid tragen.
+  const FAV_ONLY = new RegExp(`^(?:${FAV_RE.source})$`, 'i');
+  const HOST_RE = /superhost|superanfitri/i, HOST_ONLY = /^(?:superhost|superanfitri(?:ón|ona|ão|ã)?|superhôte)$/i;
+  function cardBadges(card, lines) {
+    const parts = lines.join(' | ').split(/[|·•]/).map(p => p.trim());
+    const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(e => e.innerText || '').join('\n');
+    return [(FAV_RE.test(inBadge) || parts.some(p => FAV_ONLY.test(p))) && BADGE_FAV, (HOST_RE.test(inBadge) || parts.some(p => HOST_ONLY.test(p))) && 'Superhost'].filter(Boolean);
+  }
   // R6-7: Qualitäts-Kennzeichen auf der Karte, nur als ganze Zeile (Titel wie „Luxe Loft“ zählen nicht). Ungeprüft live.
   const TIERS = [[/^(?:airbnb )?luxe$/i, 'Luxe'], [/^(?:airbnb )?plus$/i, 'Plus'], [/^(?:seltener fund|rare find)$/i, 'Seltener Fund']];
   const tierBadges = lines => TIERS.filter(([re]) => lines.some(l => re.test(l))).map(([, b]) => b);
@@ -383,7 +392,7 @@
         rating: rt.value, reviewCount: rt.count, isNew,
         ...priceFields(priceLine, px, null),
         lat: null, lon: null, multiUnit: isMultiUnit(txt),
-        ...details(lines), ...detailsExt(lines), badges: [FAV_RE.test(txt) && BADGE_FAV, /Superhost|Superanfitri/i.test(txt) && 'Superhost', ...tierBadges(lines)].filter(Boolean),
+        ...details(lines), ...detailsExt(lines), badges: [...cardBadges(card, lines), ...tierBadges(lines)],
         image: images[0] || safeImage(card.querySelector('img')?.src), images, source: 'dom', wishlisted: heartOf(card),
       };
     }).filter(x => x.id);

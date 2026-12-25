@@ -51,3 +51,18 @@ test('R6-96: Gäste-Favorit in weiteren Sprachen', () => {
   for (const text of ['Gästfavorit', 'Gæstefavorit', 'Gjestefavoritt', 'Vieraiden suosikki', 'Oblíbené u hostů', 'Misafirlerin favorisi', 'Αγαπημένο των επισκεπτών', 'Ulubione wśród gości'])
     assert.equal(P.normBadge({ text }), 'Gäste-Favorit', text);
 });
+
+// Karte als Attrappe: nur das, was fromCards liest
+const fakeCard = (lines, extra = {}) => ({
+  innerText: lines.join('\n'),
+  querySelector: sel => (sel.startsWith('a[') ? { getAttribute: () => '/rooms/1' } : extra[sel] || null),
+  querySelectorAll: sel => extra[sel] || [],
+});
+const fakeDoc = cards => ({ querySelectorAll: sel => (sel === '[data-testid="card-container"]' ? cards : []), getElementById: () => null });
+const badgesOf = (lines, extra) => [...P.fromCards(fakeDoc([fakeCard(lines, extra)]))[0].badges];
+
+test('R6-97: Titel wie „Superhost-Apartment“ erzeugen keine Plakette', () => {
+  assert.deepEqual(badgesOf(['Wohnung in Rom', 'Superhost-Apartment', 'Nahe Gäste-Favorit-Café', '100 € pro Nacht']), []);
+  assert.deepEqual(badgesOf(['Gäste-Favorit', 'Superhost · Privat', '100 € pro Nacht']), ['Gäste-Favorit', 'Superhost']);
+  assert.deepEqual(badgesOf(['Wohnung in Rom'], { '[data-testid*="badge"]': [{ innerText: 'Superhost seit 2019' }] }), ['Superhost']);
+});
