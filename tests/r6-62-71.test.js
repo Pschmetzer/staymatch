@@ -66,3 +66,15 @@ test('R6-65: einzelne Unterkunft ausblenden und wieder einblenden, ohne 👎', {
   assert.ok(names().includes(first));
   assert.ok(!chrome.data.pool.hidden?.length);
 });
+
+test('R6-67: Plakette sitzt links unten am Foto, nicht oben rechts', { skip }, async () => {
+  const { w, doc } = await boot();
+  const b = doc.querySelector('[data-staymatch-badge]'), card = b.parentElement;
+  assert.equal(b.style.left, '12px');
+  assert.equal(b.style.right, '');
+  card.querySelector('img').getBoundingClientRect = () => ({ height: 200, bottom: 300 });
+  card.getBoundingClientRect = () => ({ top: 100 });
+  w.dispatchEvent(new w.Event('resize'));
+  await D.until(() => b.style.top === '188px');
+  assert.equal(b.style.top, '188px');
+});
