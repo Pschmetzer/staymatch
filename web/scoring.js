@@ -82,22 +82,29 @@
   }
 
   // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chillen UND Sightseeing)
+  // Private und Schulgärten sind kein Ort zum Chillen (R6-229); garden:type ist nur dort bekannt, wo die Quelle es liefert
+  const PRIVATE_GARDEN = /privat|priv[ée]e?s?(?![a-z])|privad[oa]|\bschul[- ]?garten|hausgarten|vorgarten/i;
+  const isPrivateGarden = t => t.leisure === 'garden' && (t['garden:type'] === 'residential' || PRIVATE_GARDEN.test(t.name || ''));
   function categoriesOf(tags) {
-    return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(([k, v]) => tags[k] === v)).map(([key]) => key);
+    const use = isPrivateGarden(tags) ? { ...tags, leisure: '' } : tags;
+    return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(([k, v]) => use[k] === v)).map(([key]) => key);
   }
 
   // Doppelte Orte entfernen: derselbe Ort als Punkt und als Gebäude, oder viele Eingänge eines Bahnhofs
+  // Parks, Gärten und Strände liegen in OSM oft in Teilflächen: gleicher Name bis 400 m ist ein Ort (R6-228)
+  const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
   function dedupePois(pois) {
     const cell = 0.003, grid = new Map(), out = [];
     for (const p of pois) {
       const cx = Math.floor(p.lat / cell), cy = Math.floor(p.lon / cell);
       const lim = p.cat === 'transit' ? 100 : p.name ? 30 : 8; // ÖPNV: alles innerhalb 100 m ist ein Halt
       let dup = false;
-      for (let dx = -1; dx <= 1 && !dup; dx++) for (let dy = -1; dy <= 1 && !dup; dy++) {
+      const green = isGreen(p), span = green ? 2 : 1; // 400 m brauchen zwei Zellen
+      for (let dx = -span; dx <= span && !dup; dx++) for (let dy = -span; dy <= span && !dup; dy++) {
         for (const q of grid.get(`${cx + dx},${cy + dy}`) || []) {
           if (q.cat !== p.cat) continue;
           if (p.cat !== 'transit' && (q.name || '') !== (p.name || '')) continue;
-          if (distM(p, q) < lim) { dup = true; break; }
+          if (distM(p, q) < (green && isGreen(q) ? 400 : lim)) { dup = true; break; }
         }
       }
       if (dup) continue;
@@ -178,7 +185,8 @@
       a.centerDist = Math.round(distM(a, centre));
       if (a.nearNorm) Object.defineProperty(a.norm, 'near', { value: a.nearNorm, enumerable: false, configurable: true, writable: true }); // „stört mich“ aus dem engen Umkreis
       Object.defineProperty(a.norm, 'quiet', { value: quietScore(a) / 100, enumerable: false, configurable: true, writable: true });
-      const s = 0.65 * (1 - Math.min(1, a.centerDist / dmax)) + 0.35 * ((a.norm && a.norm.sights) || 0) + shift;
+      // Luxusorte heben die Preislage höchstens um 0,1 (R6-181)
+      const s = 0.65 * (1 - Math.min(1, a.centerDist / dmax)) + 0.35 * ((a.norm && a.norm.sights) || 0) + 0.1 * ((a.norm && a.norm.lux) || 0) + shift;
       a.tier = s > 0.6 ? 3 : s > 0.35 ? 2 : 1;
     }
     return areas;
@@ -358,7 +366,7 @@
     return out;
   }
 
-  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap
+  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap, upscale, quiet
   function sortAreas(areas, mode = 'fair') {
     const byTotal = (a, b) => b.group.total - a.group.total;
     const num = (v, none = Infinity) => v == null ? none : v;
@@ -368,6 +376,7 @@
       transit: (a, b) => num(a.nearest.transit) - num(b.nearest.transit) || byTotal(a, b),
       center: (a, b) => a.centerDist - b.centerDist || byTotal(a, b),
       cheap: (a, b) => a.tier - b.tier || byTotal(a, b),
+      upscale: (a, b) => b.tier - a.tier || byTotal(a, b),
       quiet: (a, b) => quietScore(b) - quietScore(a) || byTotal(a, b),
     }[mode];
     if (cmp) return [...areas].sort(cmp);
@@ -383,6 +392,7 @@
     ['sights', /^(sightseeing|sights|sight|besichtigung|besichtigen|sehenswuerdigkeiten|sehenswürdigkeiten|tourist|touristisch|sightseer|sightseers)$/], ['foodie', /^(food|foodie|foodies|essen|kulinarik|kulinarisch|restaurants|gourmet|dining|eating)$/],
     ['family', /^(familie|family|kinder|kids|children)$/], ['nature', /^(natur|nature|wandern|hiking|hiker|hikers|outdoor|outdoors)$/], ['shopping', /^(shopping|shoppen|einkaufen|einkauf|shopper|shoppers|shop)$/],
     ['sport', /^(sport|sports|fitness|laufen|running|jogging|gym|sporty)$/], ['culture', /^(kultur|culture|museum|museen|museums|theater|theatre|art|kunst|cultural)$/], ['photos', /^(foto|fotos|fotospots?|photo|photos|photography|fotografie|instagram|instagrammable)$/],
+    ['luxury', /^(luxus|luxury|luxuriös|luxurious|komfort|comfort)$/],
   ];
   const typeOfWord = w => { const x = w.toLowerCase().replace(/[.!?]+$/, ''); const h = TYPE_WORDS.find(([, re]) => re.test(x)); return h ? h[0] : null; };
   function parseGroup(text) {
@@ -614,7 +624,7 @@
   // ---- Ergebnis-Karte (HTML aus Vorlagen; jeder Text aus Daten geht durch escapeHtml) ----
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   // Text je Aufruf übersetzt (Getter), damit die Sprache zur Laufzeit gilt
-  const LABEL_TXT = { party: ['🍸', () => t('Bars/Clubs')], chill: ['🌿', () => t('Parks/Cafés')], sights: ['🏛️', () => t('Sehenswürdigkeiten')], food: ['🍝', () => t('Restaurants')], transit: ['🚇', () => t('Stationen')], shop: ['🛍️', () => t('Einkaufen')], sport: ['🏃', () => t('Sport')], kids: ['🧸', () => t('Kinderorte')], arts: ['🎭', () => t('Kultur')], photo: ['📸', () => t('Fotospots')] };
+  const LABEL_TXT = { party: ['🍸', () => t('Bars/Clubs')], chill: ['🌿', () => t('Parks/Cafés')], sights: ['🏛️', () => t('Sehenswürdigkeiten')], food: ['🍝', () => t('Restaurants')], transit: ['🚇', () => t('Stationen')], shop: ['🛍️', () => t('Einkaufen')], sport: ['🏃', () => t('Sport')], kids: ['🧸', () => t('Kinderorte')], arts: ['🎭', () => t('Kultur')], photo: ['📸', () => t('Fotospots')], lux: ['💎', () => t('Luxusorte')] };
   const LABELS = Object.fromEntries(Object.entries(LABEL_TXT).map(([k, [e, f]]) => [k, Object.defineProperty([e], 1, { get: f, enumerable: true })]));
   const CORE_CATS = ['party', 'chill', 'sights', 'food', 'transit'], TIERS = ['', '€', '€€', '€€€'];
   const ico = e => `<span aria-hidden="true">${e}</span>`; // Emoji nicht vorlesen
@@ -666,7 +676,8 @@
     const countsLine = Object.keys(CATEGORIES).filter(kk => CORE_CATS.includes(kk) || usedCats.includes(kk))
       .map(kk => `${ico(LABELS[kk][0])} ${c[kk]} ${LABELS[kk][1]}${stats[kk] ? ` ${t('(Ø {n})', { n: stats[kk] })}` : ''}`).join(' · ');
     const tr = a.nearest.transit;
-    const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m', { m: tr }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum', { km: dec(a.centerDist / 1000) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{km} km zum Ankerpunkt, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { km: dec(ad / 1000), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
+    const mi = m => I.lang() === 'en' && m > 80 ? ` (${dec(m / 1609.344)} mi)` : ''; // R6-227: auf /en/app zusätzlich Meilen
+    const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m{mi}', { m: tr, mi: mi(tr) }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum{mi}', { km: dec(a.centerDist / 1000), mi: mi(a.centerDist) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { km: dec(ad / 1000), mi: mi(ad), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
     const neigh = pool.filter(x => x !== a && !ranked.includes(x) && distM(a, x) < minDist).slice(0, 3)
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
@@ -863,6 +874,7 @@
     sport: /sport|fitness|gym|laufen|running|joggen|jogging|schwimm|swim|kletter|climbing|yoga/,
     kids: /kind|kids?\b|children|spielpl|playground|zoo|familie|family|freizeitpark|theme\s+park/,
     arts: /kultur|culture|theat|kino|cinema|konzert|concert|\boper\b|opera|musical|bühne/,
+    lux: /casino|golf|juwel|jewel|luxusgesch|designer/,
     photo: /foto|photo|instagram|mural|street\s*art|graffiti|skulptur|sculpture|aussichtspunkt|viewpoint|panorama/,
   };
   function interestsToWeights(text) {
@@ -1016,7 +1028,7 @@
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----
-  const QUIET_W = { party: -1, chill: 1, sights: 0.1, food: 0.4, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0 }; // „Ruhig“: wie Chill, aber ohne Nachtleben und mit etwas Bahn
+  const QUIET_W = { party: -1, chill: 1, sights: 0.1, food: 0.4, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 }; // „Ruhig“: wie Chill, aber ohne Nachtleben und mit etwas Bahn
   // ?t= im Link: Typschlüssel (oder „quiet“) → Person-Felder; unbekannt = null
   const typePerson = t => t === 'quiet' ? { type: 'chill', custom: { ...QUIET_W } } : typeof t === 'string' && Object.hasOwn(PRESETS, t) ? { type: t } : null;
   const isQuiet = p => !!p && p.type === 'chill' && !!p.custom && KEYS.every(k => (p.custom[k] || 0) === QUIET_W[k]);

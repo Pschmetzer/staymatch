@@ -3,6 +3,9 @@
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
     // Typen und Kategorien (stehen in core.js und werden am Verwendungsort übersetzt)
+    'Design: Hell (weiter zu Dunkel)': 'Theme: light (next: dark)',
+    'Design: Dunkel (weiter zu System)': 'Theme: dark (next: system)',
+    'Design: System (weiter zu Hell)': 'Theme: system (next: light)',
     'Party': 'Nightlife',
     'Chillen': 'Chill spots',
     'Sightseeing': 'Sightseeing',
@@ -156,6 +159,11 @@
     'Für {who}{kids}, {nights}{price}. OpenStreetMap-Daten, {stamp}.': 'For {who}{kids}, {nights}{price}. OpenStreetMap data, {stamp}.',
     '1 Person': '1 person',
     '{n} Personen': '{n} people',
+    '✨ Luxus: Hier zählt nur die Lage (Schätzung). Ob die Unterkunft selbst gehoben ist, prüft erst das Plugin.': '✨ Luxury: only the location counts here (an estimate). Whether the place itself is upscale is checked by the extension.',
+    'Gehobene Lage (Schätzung)': 'Upscale area (estimate)',
+    'Luxusorte': 'Luxury places',
+    '✨ Luxus/Komfort': '✨ Luxury/Comfort',
+    'Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.': 'Good food and shopping, sights and calm. Party noise bothers a little.',
     '{n} Kinder': '{n} children',
     '1 Kind': '1 child',
     'Beste Wertung (Standard)': 'Best score (default)',

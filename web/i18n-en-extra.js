@@ -42,6 +42,8 @@
     'Ruhe-Schätzung {q}/100 aus Bars und Clubs im Umkreis und Nähe zum Zentrum. Straßen- und Bahnlärm kennen wir nicht.': 'Quietness estimate {q}/100 based on bars and clubs nearby and distance to the centre. We do not know about road and rail noise.',
     'Beim Ruhig-Typ zählt sie zu 35 % in den Wert.': 'For the quiet type it counts for 35 % of the score.',
     'Bahn ≈ {m} Min.': 'Station ≈ {m} min',
+    '(Rad ≈ {m} Min.)': '(bike ≈ {m} min)',
+    'Zentrum mit dem Rad ≈ {m} Min.': 'Centre by bike ≈ {m} min',
     'Zentrum ≈ {m} Min. zu Fuß (Luftlinie × 1,3; Flüsse und Bahntrassen nicht berücksichtigt)': 'Centre ≈ {m} min on foot (straight line × 1.3; rivers and railway lines not taken into account)',
     '🖼️ Bild für den Gruppenchat': '🖼️ Image for the group chat',
     'Fehlt ein Viertel? Im OSM-Editor ergänzen': 'Missing a neighbourhood? Add it in the OSM editor',

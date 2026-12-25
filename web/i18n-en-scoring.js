@@ -5,7 +5,7 @@
     'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
     'Ruhe (geschätzt)': 'Quiet (estimated)',
     'Ankunft mit Gepäck': 'Arrival with luggage',
-    '{km} km zum Ankerpunkt, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)': '{km} km to the anchor point, ≈ {m} min on foot with luggage (rough estimate)',
+    '{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)': '{km} km{mi} to the anchor point, ≈ {m} min on foot with luggage (rough estimate)',
     'Person': 'Person',
     'Person {n}': 'Person {n}',
     'sehr gut': 'very good',
@@ -61,9 +61,9 @@
     '≈ Fast gleichauf mit Platz {n} ({name}). Der Unterschied ist kleiner als die Genauigkeit der Daten.': '≈ Almost level with place {n} ({name}). The difference is smaller than the accuracy of the data.',
     '{n} %': '{n}%',
     '(Ø {n})': '(avg {n})',
-    'Bahn {m} m': 'Station {m} m',
+    'Bahn {m} m{mi}': 'Station {m} m{mi}',
     'keine Bahn im Umkreis von 1,5 km': 'no station within 1.5 km',
-    '{km} km zum Zentrum': '{km} km from the centre',
+    '{km} km zum Zentrum{mi}': '{km} km{mi} from the centre',
     'Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)': 'Price level {tier} (rough estimate from location and sights, not real prices)',
     '{name} ({n}) auf der Karte zeigen': 'Show {name} ({n}) on the map',
     '{name} als Favorit entfernen': 'Remove {name} from favourites',
@@ -162,9 +162,9 @@
   };
   // Anzeigenamen aus core.js (Kategorien, Typen): dort nicht ändern, hier nur nachschlagen (kein t('…') mit Literal, daher nicht in keys)
   const core = {
-    'Party': 'Nightlife', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places',
+    'Party': 'Nightlife', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
-    '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots',
+    '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
   };
   I.add('en', Object.assign({}, core, en));
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
