@@ -361,7 +361,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 260. [x] **R7-260** 🟢 **Leaflet-Bilder und Ebenen-Steuerung ungenutzt** (`web/vendor/leaflet/images`) Marker-Icons und `layers.png` werden nie geladen (nur `divIcon`). Aus dem Repo nehmen oder im NOTICE vermerken, dass sie Teil des Pakets bleiben. (S) [dc-task:3893388521] Erledigt: in THIRD_PARTY.md vermerkt, die Bilder bleiben Teil des Pakets.
 261. [x] **R7-261** 🟢 **Leaflet und App-Skripte blockierend am Seitenende ohne `defer`** (`web/app.html:358`) Vier klassische Skripte nacheinander. `defer` auf alle vier erhält die Reihenfolge und lässt den Parser weiterlaufen. (S) [dc-task:4254117787] Erledigt: schon auf main, die App-Skripte in web/app.html und web/en/app.html laden mit defer, Leaflet erst bei Bedarf.
 262. [x] **R7-262** 🟢 **Vorab-Dateien ohne Inhalts-Hash im Namen** (`web/data/index.json:2`) `index.json` und `*.json` können bis 1 h + 1 Tag auseinanderlaufen (`vercel.json` `max-age=3600, swr=86400`). Dateinamen mit Datum (`wien-20261110.json`), dann sind beide immer stimmig. (S) [dc-task:2256059501] Erledigt: schon auf main, scripts/build-web.mjs hängt in index.json ?v=<Inhalts-Hash> an jede Datei.
-1. Shopping-Typ ergibt in 9 von 10 Vorab-Städten keine Ergebnisse.
+1. [x] Shopping-Typ ergibt in 9 von 10 Vorab-Städten keine Ergebnisse. [dc-task:0100846342] Erledigt: schon auf main (eligibleAreas), alle 18 Vorab-Städte liefern Viertel.
 2. Zentrum der Vorab-Städte liegt 1,5 bis 3 km daneben (Filter, Preislage, Geheimtipp falsch).
 3. Eine kaputte Vorlage in `sm_groups` legt die ganze App lahm.
 4. Sortierung und Karten-Person springen nach dem Löschen auf eine andere Person.
