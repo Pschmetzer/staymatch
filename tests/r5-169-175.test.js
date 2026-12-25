@@ -85,3 +85,19 @@ test('R5-173: zwei Merkzettel-Einträge vergleichen, Lageskizze folgt dem Etiket
   $('tagFilter').value = 'Meer'; $('tagFilter').dispatchEvent(new w.Event('change'));
   assert.equal($('likedTools').querySelectorAll('svg circle').length, 1);
 });
+
+test('R5-174: Suchseite zählt Lücken, „Seite prüfen“ zeigt Ampel und warnt bei Einbruch', { skip }, async () => {
+  const chrome = chromeMock();
+  makePage({ body: searchBody(DEFAULT.map((c, i) => ({ ...c, rating: i < 3 ? '' : c.rating }))), chrome });
+  await until(() => chrome.data.parserHealth);
+  const day = Object.values(chrome.data.parserHealth.days)[0];
+  assert.equal(day.n, 4); assert.equal(day.stars, 3); assert.equal(day.price, 0);
+  chrome.data.parserHealth.days = { '2026-01-01': { n: 40, price: 0, stars: 2, beds: 0, coords: 0 }, '2026-01-02': { n: 20, price: 18, stars: 1, beds: 0, coords: 0 } };
+  const w = popup(chrome), $ = id => w.document.getElementById(id);
+  await until(() => $('list').children.length);
+  $('checkPage').click();
+  await until(() => $('checkOut').textContent);
+  assert.match($('checkOut').textContent, /Preis: 4 von 4 gelesen \(gut\)/);
+  assert.match($('checkOut').textContent, /Sterne: 1 von 4 gelesen \(fehlt meist\)/);
+  assert.match($('checkOut').querySelector('[role="alert"]').textContent, /als sonst: Preis\./);
+});

@@ -37,7 +37,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -72,7 +72,7 @@ async function load() {
   }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
-  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null };
+  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) await restoreUi();
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
@@ -191,6 +191,36 @@ function pageStatusText(st, now = Date.now()) {
   const kind = t(st.kind === 'room' ? 'popup.kind.room' : st.kind === 'wishlist' ? 'popup.kind.wishlist' : 'popup.kind.search');
   return st.ok ? (st.kind === 'room' ? t('popup.status.ok', { kind }) : t('popup.status.okN', { kind, found: st.found })) : t('popup.status.fail', { kind });
 }
+// R5-174: Ampel je Feld für die zuletzt gelesene Seite und Zähler über Tage. Wort plus Zeichen, nicht nur Farbe.
+const FIELDS = ['price', 'stars', 'beds', 'coords'];
+const light = share => (share >= 0.8 ? ['🟢', 'good'] : share >= 0.5 ? ['🟡', 'part'] : ['🔴', 'bad']);
+// Einbruch: der jüngste Tag liest ein Feld mindestens 30 Prozentpunkte seltener als die Tage davor (genug Fälle auf beiden Seiten)
+function healthDrops(days) {
+  const keys = Object.keys(days || {}).sort(), last = days?.[keys.at(-1)], before = keys.slice(0, -1).map(k => days[k]);
+  const n = before.reduce((a, d) => a + d.n, 0);
+  if (!last || last.n < 10 || n < 30) return [];
+  return FIELDS.filter(f => before.reduce((a, d) => a + d[f], 0) / n + 0.3 <= last[f] / last.n);
+}
+function renderCheck(now = Date.now()) {
+  if ($('checkPage').getAttribute('aria-expanded') !== 'true') { $('checkOut').replaceChildren(); return; }
+  const q = extraKeys.pageQuality, days = extraKeys.parserHealth?.days || {}, drops = healthDrops(days);
+  const fresh = q?.n > 0 && now - q.at <= 30 * 60e3;
+  const week = Object.keys(days).sort().slice(-7).reverse();
+  $('checkOut').replaceChildren(
+    fresh ? h('ul', { style: 'list-style:none;padding:0;margin:4px 0' }, FIELDS.map(f => { const have = q.n - q[f], [icon, word] = light(have / q.n);
+      return h('li', {}, h('span', { 'aria-hidden': 'true' }, icon + ' '), t('popup.check.line', { field: t('popup.check.' + f), have, n: q.n, state: t('popup.check.' + word) })); }))
+      : h('div', { class: 'muted' }, t('popup.check.none')),
+    drops.length ? h('div', { class: 'warn', role: 'alert' }, '⚠️ ' + t('popup.check.drop', { fields: drops.map(f => t('popup.check.' + f)).join(', ') })) : null,
+    week.length ? h('details', {}, h('summary', {}, t('popup.check.history')), h('ul', {}, week.map(d => h('li', {}, t('popup.check.day', { d: I18n.date(Date.parse(d)), n: days[d].n,
+      gaps: FIELDS.map(f => `${t('popup.check.' + f)} ${days[d][f]}`).join(', ') }))))) : null);
+}
+$('checkPage').onclick = async () => {
+  const open = $('checkPage').getAttribute('aria-expanded') !== 'true';
+  $('checkPage').setAttribute('aria-expanded', String(open));
+  if (open) { const r = await chrome.storage.local.get(['pageQuality', 'parserHealth']); extraKeys.pageQuality = r.pageQuality || null; extraKeys.parserHealth = r.parserHealth || null; }
+  renderCheck();
+};
+
 function render() {
   $('pageStatus').textContent = pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));

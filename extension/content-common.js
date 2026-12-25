@@ -69,6 +69,22 @@
       chrome.storage.local.set({ pageStatus: { ...st, at: Date.now() } }).catch?.(() => {});
     } catch {}
   }
+  // R5-174: Wie vollständig wurde gelesen? Nur Zahlen, nur lokal: letzte Seite (pageQuality) und je Tag (parserHealth, 14 Tage).
+  // Fehlende Felder je Unterkunft als Bitmaske; ein erneutes Lesen am selben Tag überschreibt sie (nachgeladene Preise zählen dann).
+  const HEALTH_DAYS = 14;
+  async function recordQuality(rows) {
+    if (isPaused() || !rows.length) return;
+    try {
+      const gaps = l => [l.totalPrice ?? l.pricePerNight, l.rating, l.beds ?? l.bedrooms, l.lat].reduce((m, v, i) => m | (v == null ? 1 << i : 0), 0);
+      const sum = masks => ({ n: masks.length, price: masks.filter(m => m & 1).length, stars: masks.filter(m => m & 2).length, beds: masks.filter(m => m & 4).length, coords: masks.filter(m => m & 8).length });
+      const at = Date.now(), day = new Date(at).toISOString().slice(0, 10);
+      const { parserHealth: h0 } = await chrome.storage.local.get('parserHealth');
+      const ids = h0?.today?.day === day ? { ...h0.today.ids } : {};
+      for (const l of rows) if (l.id && (l.id in ids || Object.keys(ids).length < 1000)) ids[l.id] = gaps(l);
+      const days = Object.fromEntries(Object.entries({ ...(h0?.days || {}), [day]: sum(Object.values(ids)) }).sort().slice(-HEALTH_DAYS));
+      await chrome.storage.local.set({ pageQuality: { at, ...sum(rows.map(gaps)) }, parserHealth: { today: { day, ids }, days } });
+    } catch {}
+  }
   const isPaused = () => settings.pauseUntil > Date.now();
   // Sichtbare Meldung (einmal je Seite), wenn Speichern scheitert: sonst glaubt man, Notiz oder 👍 seien gesichert
   let warned = false;
@@ -347,7 +363,7 @@
   // Trefferlisten: Suche (/s/…) und Wunschliste (/wishlists/<id>), beide werden gelesen und bewertet
   const isList = path => /^\/s\//.test(path) || /^\/wishlists\/[^/]+/.test(path);
   const searchKey = () => { const u = new URL(location.href); MAP_PARAMS.forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
     if (!SMC.search || !SMC.room) {
