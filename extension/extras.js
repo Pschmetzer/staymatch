@@ -453,7 +453,7 @@
       if (gap) warn.push(tr('extras.host.langGap', { list: jn(hx.languages), mine: gap }));
       else info.push(tr('extras.host.speaks', { list: jn(hx.languages) }));
     }
-    if (ctx.responseTime === 'day' && ctx.checkin) { const days = (Date.parse(ctx.checkin) - (ctx.now || Date.now())) / 864e5; if (days > -1 && days < 2) warn.push(tr('extras.host.slow')); // > -1: Anreise heute zählt mit }
+    if (ctx.responseTime === 'day' && ctx.checkin) { const days = (Date.parse(ctx.checkin) - (ctx.now || Date.now())) / 864e5; if (days > -1 && days < 2) warn.push(tr('extras.host.slow')); } // days > -1: Anreise heute zählt mit
     // Sonstiges
     if (x.license) info.push(tr('extras.license', { n: x.license }));
     if (x.green?.length) info.push(tr('extras.green', { list: jn(x.green) }));
