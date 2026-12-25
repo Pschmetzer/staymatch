@@ -503,7 +503,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 ### Rechtliches und Datenschutz
 
-363. **R7-363** 🟠 **Markenhinweis fehlt** (`web/index.html:583`, `web/en.html:585`, `web/staedte/berlin.html:59`) Neben „Nicht mit Airbnb verbunden“: „Airbnb ist eine Marke der Airbnb, Inc. Chrome ist eine Marke der Google LLC.“ Gilt auch für Stadtseiten und og.png-Seiten. (S)
+363. **R7-363** 🟠 **Markenhinweis fehlt** (`web/index.html:583`, `web/en.html:585`, `web/staedte/berlin.html:59`) Neben „Nicht mit Airbnb verbunden“: „Airbnb ist eine Marke der Airbnb, Inc. Chrome ist eine Marke der Google LLC.“ Gilt auch für Stadtseiten und og.png-Seiten. (S) [x] Stadtseiten, Viertel-Finder und Datenschutz ergänzt (Start, Impressum hatten den Hinweis); og.jpg/og.png zeigen keinen Verbunden-Hinweis und bleiben. [dc-task:1412919337]
 364. **R7-364** 🟠 **Deeplink trägt Reisedaten in der Query** (`web/index.html:637` `/app?c=…&i=…&o=…&n=…`, `web/datenschutz.html:26`) Datenschutz sagt, Reisedaten liegen nur im Browser und hinter `#`. Der Schnellstart-Link schickt Stadt, Daten und Personenzahl als Query an Vercel (Server-Log). Auf `#c=…` umstellen oder im Datenschutz nennen. (S)
 365. **R7-365** 🟠 **Weitergabe an Airbnb nicht erwähnt** (`web/index.html:641-652`, `web/datenschutz.html:24-37`) Die Schnellsuche öffnet Airbnb mit Stadt, Daten und Gästen; dort gelten Airbnbs Cookies und Datenschutz, der Referrer verrät `staymatch.pro`. Einen Absatz „Startseite: Schnellsuche öffnet Airbnb“ ergänzen. (S)
 366. **R7-366** 🟠 **GitHub als Empfänger fehlt** (`web/datenschutz.html:18`, `:43`) „Fehler melden“ und Issues laufen über GitHub (Microsoft, USA). Als Empfänger mit Drittland-Hinweis nennen, nicht nur als Link. (S)
