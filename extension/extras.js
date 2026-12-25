@@ -847,6 +847,7 @@
       all?.pool ? tr('extras.store.pool', { c: (all.pool.pages || []).length }) : null,
       all?.priceLog?.length ? tr('extras.store.priceLog', { c: all.priceLog.length }) : null,
       all?.friendLikes ? tr('extras.store.friends', { c: Object.keys(all.friendLikes).length }) : null,
+      all?.partnerTaste ? tr('extras.store.partner', { c: (all.partnerTaste.items || []).length }) : null,
       tr('extras.store.local'),
     ].filter(Boolean);
   }

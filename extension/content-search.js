@@ -208,7 +208,7 @@
     const sp = P.searchParams(location.href), sf = P.searchFilters(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
-    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'friendLikes', 'stats', 'visits', 'hints']), getTrip(), allListings()]);
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints']), getTrip(), allListings()]);
     if (run !== runNo) return; // R6-159: inzwischen läuft ein neuerer Lauf oder die Suche wurde verlassen (oder zurückgesetzt)
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
@@ -272,7 +272,9 @@
     // R7: tripNights, damit effectiveBudget das Reisebudget auf die Nächte dieser Suche umrechnet (Kopf und Rechnung gleich)
     // R7 E: Geschmack ohne Orte, die du im Popup gestrichen hast
     const ign = new Set((stored.tasteIgnore || []).map(x => String(x).toLowerCase()));
-    const tasteItems = ign.size ? items.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i) : items;
+    // R7-574: die 👍-Liste eines Partners (im Popup geladen) zählt für den Geschmack mit
+    const both = R.mergeTaste(items, stored.partnerTaste?.items);
+    const tasteItems = ign.size ? both.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i) : both;
     // R5-170: Budget steht in einer anderen Währung als die Seite (Reise-Budget ist in €, das eigene in der Währung beim Eintippen): umrechnen
     const pageCurrency = X ? X.pageCurrency(listings) : null;
     const ownCur = trip?.budget ? trip.currency || '€' : quick.budgetCurrency;
@@ -950,7 +952,7 @@
         cache.items = c.newValue ? [...rest, SMC.migrateListing(c.newValue)] : rest;
         // R7-563: in einem anderen Tab gebucht oder zurückgenommen
         if (!c.newValue?.booked !== !c.oldValue?.booked) rescore();
-      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'min:sm-search'].includes(k)) cache.stored[k] = c.newValue;
+      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'partnerTaste', 'min:sm-search'].includes(k)) cache.stored[k] = c.newValue;
     }
   });
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen

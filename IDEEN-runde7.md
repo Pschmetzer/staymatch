@@ -780,7 +780,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 571. **R7-571** 💡 **Badewanne** Wunsch-Chip „Badewanne“ (nicht nur Dusche) aus Ausstattung und Beschreibung, auch für Familien mit Kleinkind. Neuer Eintrag in `AMENITIES` und `WISHES` (rank.js:173). (S)
 572. **R7-572** 💡 **Aussicht-Wunsch** Chip „Aussicht“ (Meerblick, Blick über die Stadt, Dachterrasse) getrennt von Luxus, weil auch einfache Wohnungen Aussicht haben. Wörter teils schon in `luxuryInfo`. (S)
 573. **R7-573** 💡 **Spuren-Pause** Schalter „1 Stunde ohne Verlauf“ für Überraschungsplanung am geteilten Rechner: kein Verlauf, keine Markierung „schon gesehen“. Flag vor `saveListing`. (S)
-574. **R7-574** 💡 **Paar-Geschmack mischen** JSON-Export des Partners importieren und beide 👍-Listen zu einem gemeinsamen Geschmack verbinden, ohne die eigene Liste zu überschreiben. `buildTaste` über beide Listen. (M)
+574. **R7-574** 💡 **Paar-Geschmack mischen** JSON-Export des Partners importieren und beide 👍-Listen zu einem gemeinsamen Geschmack verbinden, ohne die eigene Liste zu überschreiben. `buildTaste` über beide Listen. (M) [x] Umgesetzt: Popup lädt den JSON-Export des Partners; beide 👍-Listen bilden den Geschmack, die eigene Liste bleibt unverändert. [dc-task:3024083947]
 575. **R7-575** 💡 **Wo ihr auseinanderliegt** Vergleich zweier Geschmacksprofile: „sie mag Altbau im Zentrum, er Neubau mit Pool“, als Gesprächsstart. Zwei `buildTaste`-Profile nebeneinander. (S)
 
 ### Familien mit Kindern

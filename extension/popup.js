@@ -39,7 +39,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -74,7 +74,7 @@ async function load() {
   }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
-  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
+  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, partnerTaste: all.partnerTaste || null, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
@@ -253,6 +253,7 @@ function render() {
   $('pageStatus').textContent = pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   $('profile').replaceChildren(h('span', {}, profile(items)));
+  renderPartner(items);
   $('trip').replaceChildren(trip
     ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget || '?', areas: trip.areas?.length || 0 })
     : startText());
@@ -387,6 +388,33 @@ $('file').onchange = async e => {
   } catch (err) { alert(err?.message || t('popup.readFail')); }
   e.target.value = ''; // R7: dieselbe Datei lässt sich erneut wählen
 };
+// R7-574: Export eines Partners laden; liegt getrennt unter „partnerTaste“, die eigene Liste bleibt unberührt
+let partnerMsg = '';
+function renderPartner(items) {
+  const R = window.StayMatchRank, p = extraKeys.partnerTaste;
+  const liked = p?.items || [], own = items.filter(i => i.vote === 1);
+  const file = h('input', { type: 'file', accept: 'application/json,.json', id: 'partnerFile', hidden: '' });
+  file.onchange = async () => {
+    const f = file.files?.[0];
+    if (!f) return;
+    partnerMsg = '';
+    try {
+      const got = R.partnerItems(I.parseImport(await I.readFileText(f), { isRoomUrl, isCdnImage }).entries);
+      if (!got.length) partnerMsg = t('popup.partner.none');
+      else {
+        extraKeys.partnerTaste = { items: got, at: Date.now() };
+        await chrome.storage.local.set({ partnerTaste: extraKeys.partnerTaste });
+      }
+    } catch (err) { partnerMsg = err?.message || t('popup.readFail'); }
+    render();
+  };
+  const remove = async () => { await chrome.storage.local.remove('partnerTaste'); extraKeys.partnerTaste = null; partnerMsg = ''; render(); };
+  $('partner').replaceChildren(
+    ...(liked.length ? [h('div', {}, t('popup.partner.loaded', { n: liked.length, all: R.mergeTaste(own, liked).filter(i => i.vote === 1).length }))] : []),
+    h('button', { class: 'lnk', onclick: () => file.click() }, t(liked.length ? 'popup.partner.replace' : 'popup.partner.load')), file,
+    ...(liked.length ? [' · ', h('button', { class: 'lnk', onclick: remove }, t('popup.partner.remove'))] : []),
+    ...(partnerMsg ? [h('div', { class: 'warn', role: 'alert' }, partnerMsg)] : []));
+}
 // R6-166: ein von Hand verschobenes Panel wird als „frei verschoben“ angezeigt; eine Ecke zu wählen dockt es wieder an
 function showSide(st) {
   const free = !!st.panelPos, o = $('optSide').querySelector('[value="free"]');

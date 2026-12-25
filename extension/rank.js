@@ -274,6 +274,15 @@
     };
   }
 
+  // R7-574: Geschmack eines Partners aus dessen JSON-Export. Nur 👍 und nur die Felder, die buildTaste liest.
+  const TASTE_FIELDS = ['id', 'vote', 'rating', 'locality', 'pricePerNight', 'currency', 'kind', 'title', 'badges'];
+  const partnerItems = entries => (entries || []).filter(i => i.vote === 1).slice(0, 500).map(i => Object.fromEntries(TASTE_FIELDS.filter(f => i[f] != null).map(f => [f, i[f]])));
+  // Beide 👍-Listen für ein gemeinsames Profil; die eigene Liste bleibt unverändert. Was beide mögen, zählt einmal.
+  function mergeTaste(own, partner) {
+    const mine = new Set((own || []).filter(i => i.vote === 1).map(i => i.id));
+    return [...(own || []), ...(partner || []).filter(i => i.vote === 1 && !mine.has(i.id))];
+  }
+
   // Preisanteil: Nachtpreis vergleichen, nicht doppelt durch Nächte teilen; je Währung
   function tasteScore(l, taste) {
     if (!taste || !taste.likedCount) return null;
@@ -860,6 +869,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, partnerItems, mergeTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
