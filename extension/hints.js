@@ -506,6 +506,19 @@
     if (!abs) return null;
     return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
   }
+  // R7-536: Bewertungen je Monat und längste Lücke. Nur wenn ALLE Bewertungen gelesen und auf den Monat datiert sind:
+  // Airbnb zeigt nach Relevanz eine Auswahl, daraus folgt weder ein Beginn noch eine Lücke. „vor 2 Jahren“ ist zu grob.
+  const MONTH_MS = 30.44 * 864e5;
+  function reviewDensity(texts, total, now = Date.now()) {
+    const list = texts || [];
+    if (!total || total < 5 || list.length < total) return null;
+    if (list.some(x => /(?<!\p{L})(jahren?|years?\s+ago)(?!\p{L})/iu.test(String(x).slice(0, 80)))) return null;
+    const dates = list.map(x => reviewDate(x, now));
+    if (dates.some(d => d == null)) return null;
+    dates.sort((a, b) => a - b);
+    const gap = Math.max(...dates.map((d, i) => Math.floor(((dates[i + 1] ?? now) - d) / MONTH_MS)));
+    return { perMonth: Math.round(list.length / Math.max(1, (now - dates[0]) / MONTH_MS) * 10) / 10, since: dates[0], gap: gap >= 8 ? gap : null };
+  }
   // R7-534: Renovierung oder neue Matratzen in Bewertungen des letzten Jahres entwerten ältere Warnungen dazu.
   // Nur wenn jede Bewertung mit dieser Warnung datiert und älter ist; eine neuere Klage hebt das auf.
   // „renovierungsbedürftig“ oder „keine neuen Matratzen“ zählen nicht.
@@ -547,5 +560,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, returningGuests, reviewDate, renovationOutdated, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, returningGuests, reviewDate, reviewDensity, renovationOutdated, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, numberFacts, renovated, keywordTrend, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);

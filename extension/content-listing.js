@@ -243,6 +243,12 @@
     const rt = roomTexts.get(item.id) || item.reviewTexts || [], out = { warn: [], info: [] };
     const cs = H.criticalShare?.(rt);
     if (cs) out.info.push(cs.single ? t('room.rv.single', { total: cs.total }) : t('room.rv.critical', { critical: cs.critical, total: cs.total }));
+    const den = H.reviewDensity(roomAllTexts.get(item.id), item.reviewCount);
+    if (den) {
+      const since = new Date(den.since).toLocaleDateString(I18n.locale(), { month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+      out.info.push(t('room.rv.density', { k: I18n.dec(String(den.perMonth)), since }) + (den.perMonth >= 6 ? t('room.rv.densityHigh') : ''));
+      if (den.gap) out.warn.push(t('room.rv.gap', { n: den.gap }));
+    }
     const nz = H.noiseTimes?.(rt);
     if (nz) out.info.push(t('room.rv.noise', { when: nz }));
     const mix = H.guestMix?.(rt);

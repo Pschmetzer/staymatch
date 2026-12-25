@@ -43,3 +43,14 @@ test('R7-535: eigene Gruppe für den Vergleich mit dem Gästemix', () => {
   assert.equal(H.ownGroup({ people: 3, types: ['family', 'family', 'chill'] }).kind, 'Familien');
   assert.equal(H.ownGroup({ people: 1 }), null);
 });
+
+test('R7-536: Dichte und Lücke nur, wenn alle Bewertungen datiert gelesen sind', () => {
+  const now = Date.UTC(2026, 11, 1);
+  const texts = ['Januar 2025\nGut.', 'Februar 2025\nGut.', 'März 2025\nGut.', 'Oktober 2026\nGut.', 'November 2026\nGut.'];
+  const d = H.reviewDensity(texts, 5, now);
+  assert.equal(d.gap, 19);
+  assert.equal(d.perMonth, 0.2);
+  assert.equal(H.reviewDensity(texts, 80, now), null); // nur eine Auswahl gelesen
+  assert.equal(H.reviewDensity([...texts.slice(1), 'Gut.'], 5, now), null);
+  assert.equal(H.reviewDensity([...texts.slice(1), 'Anna\nvor 2 Jahren\nGut.'], 5, now), null);
+});
