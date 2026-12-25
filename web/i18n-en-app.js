@@ -237,6 +237,8 @@
     'Alle Vetos entfernen': 'Remove all vetoes',
     'Meine Vetos öffnen': 'Open my vetoes',
     'Vetos von {name} lösen': 'Lift {name}’s vetoes',
+    'Zentrum (Annahme)': 'Centre (assumed)',
+    'Raute = Zentrum (Annahme): von dort sind Entfernung und Preislage gerechnet.': 'Diamond = centre (assumed): distance and price level are measured from there.',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
