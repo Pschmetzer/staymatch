@@ -13,6 +13,14 @@
     "alarms",
     "notifications"
   ],
+  "commands": {
+    "like": { "description": "__MSG_cmdLike__" },
+    "dislike": { "description": "__MSG_cmdDislike__" },
+    "minimize": { "description": "__MSG_cmdMinimize__" },
+    "dock": { "description": "__MSG_cmdDock__" },
+    "compare": { "description": "__MSG_cmdCompare__" },
+    "copy": { "description": "__MSG_cmdCopy__" }
+  },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self'; connect-src 'none'"
   },
@@ -58,7 +66,18 @@
         "https://www.airbnb.ca/*",
         "https://www.airbnb.co.nz/*",
         "https://www.airbnb.mx/*",
-        "https://www.airbnb.com.br/*"
+        "https://www.airbnb.com.br/*",
+        "https://www.airbnb.com.ro/*",
+        "https://www.airbnb.hu/*",
+        "https://www.airbnb.co.kr/*",
+        "https://www.airbnb.jp/*",
+        "https://www.airbnb.com.tr/*",
+        "https://www.airbnb.com.ar/*",
+        "https://www.airbnb.cl/*",
+        "https://www.airbnb.com.sg/*",
+        "https://www.airbnb.co.in/*",
+        "https://www.airbnb.is/*",
+        "https://www.airbnb.ae/*"
       ],
       "exclude_matches": [
         "https://*/book/*",
@@ -82,6 +101,7 @@
         "hints.js",
         "extras.js",
         "pool.js",
+        "reminders.js",
         "content-common.js",
         "content-search.js",
         "content-listing.js"

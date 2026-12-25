@@ -12,9 +12,12 @@ const files = fs.readdirSync(EXT).filter(f => /\.(js|html)$/.test(f));
 test('Berechtigungen eingefroren: nur storage fest; alarms und notifications optional', () => {
   assert.deepEqual(mf.permissions, ['storage']);
   assert.deepEqual([...mf.optional_permissions].sort(), ['alarms', 'notifications']);
-  for (const k of ['host_permissions', 'optional_host_permissions', 'externally_connectable', 'web_accessible_resources', 'declarative_net_request', 'commands', 'oauth2', 'key'])
+  for (const k of ['host_permissions', 'optional_host_permissions', 'externally_connectable', 'web_accessible_resources', 'declarative_net_request', 'oauth2', 'key'])
     assert.equal(mf[k], undefined, k + ' darf nicht gesetzt sein');
   assert.equal(mf.incognito, 'not_allowed');
+  // R5-124: Tastenkürzel ohne Vorbelegung; sie brauchen keine Berechtigung
+  assert.deepEqual(Object.keys(mf.commands), ['like', 'dislike', 'minimize', 'dock', 'compare', 'copy']);
+  for (const c of Object.values(mf.commands)) assert.deepEqual(Object.keys(c), ['description']);
 });
 
 test('Seiten-Zugriff eingefroren: nur Airbnb-Domains (https) und die StayMatch-Seite für die Reise-Übergabe', () => {
@@ -40,14 +43,16 @@ test('CSP: Erweiterungsseiten ohne Netz, ohne Inline-Skripte, ohne fremde Quelle
 });
 
 test('Code: keine Netzwerkanfragen, kein Nachladen, kein Tracking-Aufbau', () => {
-  const BAD = /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|navigator\.connection|new\s+Image\s*\(|\beval\s*\(|new\s+Function\s*\(|importScripts\s*\(\s*['"`]https?:|document\.write|\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|chrome\.(webRequest|cookies|history|bookmarks|identity|scripting|declarativeNetRequest|topSites|management|downloads|webNavigation|tabs\.(executeScript|sendMessage))|\bgtag\b|analytics|google-analytics|sentry/i;
+  const BAD = /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|navigator\.connection|new\s+Image\s*\(|\beval\s*\(|new\s+Function\s*\(|importScripts\s*\(\s*['"`]https?:|document\.write|\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|chrome\.(webRequest|cookies|history|bookmarks|identity|scripting|declarativeNetRequest|topSites|management|downloads|webNavigation|tabs\.executeScript)|\bgtag\b|analytics|google-analytics|sentry/i;
   for (const f of files.filter(f => f.endsWith('.js'))) assert.doesNotMatch(read(f), BAD, f);
 });
 
-test('tabs.create nur für die eigene Druckseite (Nachricht des eigenen Plugins)', () => {
+test('tabs: create nur für die Druckseite, sendMessage nur für Tastenkürzel', () => {
   const hits = files.filter(f => f.endsWith('.js')).flatMap(f => (read(f).match(/chrome\.tabs\.\w+/g) || []).map(m => f + ':' + m));
-  assert.deepEqual(hits, ['background.js:chrome.tabs.create']);
+  assert.deepEqual(hits, ['background.js:chrome.tabs.sendMessage', 'background.js:chrome.tabs.create']);
   assert.match(read('background.js'), /sender\.id === chrome\.runtime\.id/);
+  assert.match(read('background.js'), /sendMessage\(tab\.id, \{ type: 'sm-command', command \}\)/, 'nur der Name des Kürzels');
+  assert.match(read('content-common.js'), /sender\.id === chrome\.runtime\.id/);
 });
 
 test('Wecker und Benachrichtigungen werden nur mit Opt-in und erteilter Berechtigung genutzt', () => {
