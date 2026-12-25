@@ -157,8 +157,11 @@
         const quiet = t('Ruhe-Schätzung {q}/100 aus Bars und Clubs im Umkreis und Nähe zum Zentrum. Straßen- und Bahnlärm kennen wir nicht.', { q: SM.quietScore(a) }), q35 = v.ppl.some(SM.isQuiet) ? ' ' + t('Beim Ruhig-Typ zählt sie zu 35 % in den Wert.') : '';
         rows.push(`<div class="muted">🤫 ${quiet}${q35}</div>`);
       }
-      const rail = a.nearest.transit != null ? t('Bahn ≈ {m} Min.', { m: SM.walkMin(a.nearest.transit) }) + ', ' : '', walk = t('Zentrum ≈ {m} Min. zu Fuß (Luftlinie × 1,3; Flüsse und Bahntrassen nicht berücksichtigt)', { m: SM.walkMin(a.centerDist) });
-      rows.push(`<div class="muted">🚶 ${rail}${walk}</div>`);
+      // R6-230: über 1 km zusätzlich die Radzeit (Luftlinie × 1,3 bei 250 m/min, rund 15 km/h)
+      const bike = m => m > 1000 ? Math.round(m * 1.3 / 250) : 0, tb = bike(a.nearest.transit), cb = bike(a.centerDist);
+      const rail = a.nearest.transit != null ? t('Bahn ≈ {m} Min.', { m: SM.walkMin(a.nearest.transit) }) + (tb ? ' ' + t('(Rad ≈ {m} Min.)', { m: tb }) : '') + ', ' : '', walk = t('Zentrum ≈ {m} Min. zu Fuß (Luftlinie × 1,3; Flüsse und Bahntrassen nicht berücksichtigt)', { m: SM.walkMin(a.centerDist) });
+      const ride = cb ? ' · 🚲 ' + t('Zentrum mit dem Rad ≈ {m} Min.', { m: cb }) : '';
+      rows.push(`<div class="muted">🚶 ${rail}${walk}${ride}</div>`);
       const imgBtn = t('🖼️ Bild für den Gruppenchat'), osmLnk = t('Fehlt ein Viertel? Im OSM-Editor ergänzen'), newTab = t('(neuer Tab)');
       rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a></div>`);
       if (rows.length) art.querySelector('.actions')?.before(el('div', { class: 'xcard' }, rows.join('')));
