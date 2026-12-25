@@ -170,6 +170,14 @@ test('R5-93: Höchstpreis und „ganze Unterkunft“ aus den Filtern der Suche',
   assert.equal(R.WISHES.whole.check({ kind: 'Privatzimmer in Rom' }, { wholeOnly: true }), false);
 });
 
+test('R5-94: Karte verschieben oder Blättern ändert den Sammlungs-Schlüssel nicht', () => {
+  require('../extension/pool.js');
+  const POOL = globalThis.StayMatchPool;
+  const base = 'https://www.airbnb.de/s/x/homes?adults=2';
+  for (const k of [...POOL.MAP_PARAMS, 'cursor', 'items_offset', 'page']) assert.equal(POOL.poolKey(`${base}&${k}=1`), POOL.poolKey(base), k);
+  assert.notEqual(POOL.poolKey(`${base}&price_max=90`), POOL.poolKey(base));
+});
+
 // ---- Ranking ----
 const L = (o = {}) => ({ id: 'a', rating: 4.8, reviewCount: 100, totalPrice: 600, currency: '€', isTotal: true, beds: 4, badges: [], ...o });
 
