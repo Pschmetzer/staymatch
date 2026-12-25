@@ -1,5 +1,5 @@
 {
- "_hinweis": "Ergänzungen und Filter für die Viertel je Stadt (Schlüssel = Dateiname in web/data). add: fehlende Viertel mit Koordinate (zählen wie OSM-Viertel, ein echter OSM-Eintrag gleichen Namens im Umkreis von 800 m hat Vorrang). drop: Viertel entfernen (Name, optional mit Koordinate, damit nur der eine Eintrag fällt). maxKm: Viertel weiter als das vom Stadtzentrum entfallen (Vororte). Wirkt beim Abruf und bei --reprocess, nur in den Daten, nicht in der App.",
+ "_hinweis": "Ergänzungen und Filter für die Viertel je Stadt (Schlüssel = Dateiname in web/data). add: fehlende Viertel mit Koordinate (zählen wie OSM-Viertel, ein echter OSM-Eintrag gleichen Namens im Umkreis von 800 m hat Vorrang). drop: Viertel entfernen (Name, optional mit Koordinate, damit nur der eine Eintrag fällt). maxKm: Viertel weiter als das vom Stadtzentrum entfallen (Vororte). reduce: [\"unnamedGarden\"] lässt unbenannte Gärten weg. Wirkt beim Abruf und bei --reprocess, nur in den Daten, nicht in der App.",
  "lissabon": { "add": [
   { "name": "Príncipe Real", "lat": 38.7160, "lon": -9.1495 },
   { "name": "Belém", "lat": 38.6967, "lon": -9.2060 },
@@ -31,7 +31,7 @@
   { "name": "Piazza Navona", "lat": 41.8992, "lon": 12.4731 },
   { "name": "Ghetto", "lat": 41.8925, "lon": 12.4763 }
  ] },
- "amsterdam": { "add": [
+ "amsterdam": { "reduce": ["unnamedGarden"], "add": [
   { "name": "Westerpark", "lat": 52.3880, "lon": 4.8750 },
   { "name": "Haarlemmerbuurt", "lat": 52.3825, "lon": 4.8900 },
   { "name": "Negen Straatjes", "lat": 52.3704, "lon": 4.8855 },

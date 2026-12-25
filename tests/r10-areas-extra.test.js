@@ -69,3 +69,11 @@ test('Rom (R8-D12, R8-D13): keine Vororte über 6 km, alle 22 Rioni vorhanden', 
     'Ripa', 'Trastevere', 'Borgo', 'Esquilino', 'Ludovisi', 'Sallustiano', 'Castro Pretorio', 'Celio', 'Testaccio', 'San Saba', 'Prati'];
   assert.deepEqual(rioni.filter(r => !have.has(r)), []);
 });
+
+test('reduce (R8-D14): unbenannte Gärten fallen auch bei Städten weg, die ohne Reduktion gespeichert waren', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const rows = [area('Nah', 41.9, 12.5), row({ lat: 41.901, lon: 12.5, leisure: 'garden' }), row({ lat: 41.902, lon: 12.5, leisure: 'garden', name: 'Hortus' })];
+  const { data } = D.buildCity(meta({ reduce: ['unnamedGarden'] }), F, rows);
+  assert.deepEqual(data.reduced, ['unnamedGarden']);
+  assert.equal(data.rows.filter(r => r[F.indexOf('leisure')] === 'garden').length, 1);
+});
