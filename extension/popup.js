@@ -14,6 +14,8 @@ const LIMIT = 100, STALE_MS = 24 * 3600 * 1000;
 const safeSearchUrl = u => { const x = parseUrl(u); const d = StayMatchCore.AIRBNB_DOMAINS; return x && x.protocol === 'https:' && d.some(h => x.hostname === h || x.hostname === 'www.' + h) && x.pathname.startsWith('/s/') ? u : null; };
 
 const $ = id => document.getElementById(id);
+// R6-82: „⚠️“ nicht vorlesen, dafür „Warnung:“ nur für Screenreader
+const warnText = s => String(s).split(/⚠️?\s*/).flatMap((part, i) => (i ? [h('span', { 'aria-hidden': 'true' }, '⚠️ '), h('span', { class: 'sr' }, I18n.t('panel.warnPrefix')), part] : part ? [part] : []));
 function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -110,7 +112,7 @@ function itemRow(i) {
       h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && I18n.date(i.lastSeen)].filter(Boolean).join(' · ')),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
-      i.hints?.length ? h('div', { class: 'muted' }, i.hints.slice(0, 4).join(' · ')) : null,
+      i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
       i.note ? h('div', { class: 'muted' }, '📝 ' + i.note) : null));
 }
@@ -130,7 +132,7 @@ function topRow(l, n) {
     h('div', {}, `${n}. ${l.title || l.kind || t('popup.stay')}`),
     h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
     h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
-    (l.warn || []).length ? h('div', { class: 'muted warn' }, '⚠️ ' + l.warn.slice(0, 2).join(' · ')) : null);
+    (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null);
 }
 
 // R5-173: „Gefällt mir“: zwei Einträge vergleichen und eine Lageskizze der Pins (SVG, keine Kacheln, kein Netz)
@@ -212,7 +214,7 @@ function renderCheck(now = Date.now()) {
     fresh ? h('ul', { style: 'list-style:none;padding:0;margin:4px 0' }, FIELDS.map(f => { const have = q.n - q[f], [icon, word] = light(have / q.n);
       return h('li', {}, h('span', { 'aria-hidden': 'true' }, icon + ' '), t('popup.check.line', { field: t('popup.check.' + f), have, n: q.n, state: t('popup.check.' + word) })); }))
       : h('div', { class: 'muted' }, t('popup.check.none')),
-    drops.length ? h('div', { class: 'warn', role: 'alert' }, '⚠️ ' + t('popup.check.drop', { fields: drops.map(f => t('popup.check.' + f)).join(', ') })) : null,
+    drops.length ? h('div', { class: 'warn', role: 'alert' }, warnText('⚠️ ' + t('popup.check.drop', { fields: drops.map(f => t('popup.check.' + f)).join(', ') }))) : null,
     week.length ? h('details', {}, h('summary', {}, t('popup.check.history')), h('ul', {}, week.map(d => h('li', {}, t('popup.check.day', { d: I18n.date(Date.parse(d)), n: days[d].n,
       gaps: FIELDS.map(f => `${t('popup.check.' + f)} ${days[d][f]}`).join(', ') }))))) : null);
 }
@@ -325,7 +327,7 @@ $('export').onclick = () => openAsk('export', { title: t('popup.ask.json'), ok: 
   hint: v => t(v === 'full' ? 'popup.ask.json.fullHint' : 'popup.ask.json.cleanHint'), run: v => exportJson(v === 'full') });
 // Notizen, Namen, Reisedaten, Preisverlauf, Buchungen und Gastgeber-Kennungen sind persönlich: nur auf Wunsch mitnehmen
 function exportJson(withPrivate) {
-  const ls = withPrivate ? listings : I.sanitizeListings(listings);
+  const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
   download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');

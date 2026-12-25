@@ -1,1 +1,1 @@
-try { if (localStorage.getItem('sm_theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+try { const s = localStorage.getItem('sm_theme'); if (s === 'dark' || (s === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch {}
