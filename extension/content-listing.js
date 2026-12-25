@@ -124,7 +124,7 @@
   async function handleRoom(id, attempt = 0, again = false) {
     await SMC.ready; // Pause-Einstellung zuerst laden
     const old = await getListing(id);
-    const recent = old && old.visits !== 0 && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
+    const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
     const { _readOk, ...data } = roomData(id);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
@@ -138,7 +138,7 @@
     const entry = { t: Date.now(), p: data.pricePerNight, c: data.currency || null, ci: sp.checkin || null, n: sp.nights || null };
     const last = priceHistory.at(-1);
     if (data.pricePerNight && !(last && last.p === entry.p && priceKey(last) === priceKey(entry))) priceHistory.push(entry);
-    const item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1) });
+    const item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1), visitAt: Date.now() });
     const trip = await getTrip();
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
     const { quick = {}, lastSearch } = await chrome.storage.local.get(['quick', 'lastSearch']);

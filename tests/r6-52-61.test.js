@@ -76,6 +76,7 @@ test('R6-55: 👍 bleibt gedrückt und überschreibt Daten der Unterkunftsseite 
   await until(() => p.box().querySelector('[data-vote="111:1"][aria-pressed="true"]'));
   assert.equal(p.chrome.data['l:111'].title, 'Von der Unterkunftsseite');
   assert.equal(p.chrome.data['l:111'].vote, 1);
+  assert.equal(p.chrome.data['l:111'].visitAt, 1, 'eine Stimme im Panel ist kein neuer Besuch');
 });
 
 test('R6-56: Wünsche und Filter stecken eingeklappt in einem details mit Zähler und bleiben nach dem Klick offen', { skip }, async () => {
@@ -124,6 +125,13 @@ test('R6-59: Umschalter Gesamtbudget rechnet mit den Nächten und wertet gegen d
   assert.equal(input().value, '250');
 });
 
+test('R6-59: Umschalten ohne neue Eingabe verändert das Gesamtbudget nicht', { skip }, async () => {
+  const p = await open({ quick: { budgetNight: 333, budgetTotal: 1000, budgetMode: 'night', budgetCurrency: '€', wishes: [] } }, BASE.replace('05-05', '05-04'));
+  p.box().querySelector('[data-budget-mode="total"]').click();
+  await until(() => p.chrome.data.quick.budgetMode === 'total' && p.box().querySelector('[data-budget-mode="total"].on'));
+  assert.equal(p.chrome.data.quick.budgetTotal, 1000);
+});
+
 test('R6-59: ohne Nächtezahl kein Umschalter, es gilt der Wert pro Nacht', { skip }, async () => {
   const p = await open({ quick: { budgetMode: 'total', budgetNight: 120, budgetTotal: 480, budgetCurrency: '€', wishes: [] } }, 'https://www.airbnb.de/s/Barcelona/homes?adults=2');
   assert.equal(p.box().querySelector('[data-budget-mode]'), null);
@@ -152,4 +160,19 @@ test('R6-61: ohne Budget zählt die Lage im Seitenpreis, ohne „über Budget“
   assert.ok(R.rankListings(list, { nights: 2, wishes: ['luxury'] }).every(l => l.rank.parts.price == null));
   // zu wenige Preise: kein Vergleich
   assert.ok(R.rankListings(list.slice(0, 2), { nights: 2 }).every(l => l.rank.parts.price == null));
+});
+
+test('R6-61 Review: Gleichstände am Rand bekommen die Endwerte; Seitenpreise gehen an Einzelrechnungen mit', () => {
+  require('../extension/rank.js');
+  const R = globalThis.StayMatchRank;
+  const l = (id, p) => ({ id, totalPrice: p, isTotal: false, currency: '€' });
+  const price = list => Object.fromEntries(R.rankListings(list, {}).map(x => [x.id, x.rank.parts.price]));
+  const low = price([l('a', 100), l('b', 100), l('c', 200)]), high = price([l('a', 100), l('b', 200), l('c', 200)]);
+  assert.strictEqual(low.a, 1);
+  assert.ok(Math.abs(high.b - 0.3) < 1e-9);
+  const pagePrices = R.pagePricesOf([l('a', 100), l('b', 200), l('c', 300)], {});
+  assert.ok(Math.abs(R.rankListings([l('old', 300)], { pagePrices })[0].rank.parts.price - 0.3) < 1e-9);
+  // ohne Budget entfernt der Netto-Vorbehalt die Lage im Seitenpreis nicht
+  const net = R.rankListings([{ ...l('a', 100), feesIncluded: false }, l('b', 200), l('c', 300)], {});
+  assert.strictEqual(net.find(x => x.id === 'a').rank.parts.price, 1);
 });

@@ -330,11 +330,17 @@
   }
 
   // Auszeichnungen je Viertel (Index in ranked → Liste)
-  function awards(ranked, people) {
+  function awards(ranked, people, { luxury } = {}) {
     const out = ranked.map(() => []);
     if (!ranked.length) return out;
     let b0 = 0; ranked.forEach((a, i) => { if (a.group.total > ranked[b0].group.total) b0 = i; });
     out[b0].push(people.length === 1 ? t('Beste Wahl für dich') : t('Bester Kompromiss'));
+    // Luxus-Wunsch: das bestbewertete Viertel der Preislage €€€
+    if (luxury) {
+      let li = -1;
+      ranked.forEach((a, i) => { if (a.tier === 3 && (li < 0 || a.group.total > ranked[li].group.total)) li = i; });
+      if (li >= 0) out[li].push(t('✨ Gehobene Lage'));
+    }
     const types = [...new Set(people.map(p => p.type))];
     if (types.length > 1) for (const ty of types) {
       const idx = people.map((p, i) => p.type === ty ? i : -1).filter(i => i >= 0);
@@ -410,7 +416,7 @@
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
   // Deep-Link in die Airbnb-Suche (Kartenbereich rund ums Viertel)
-  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, radius = RADIUS.area, flexMonth, flexNights }) {
+  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, priceMinNight, wholeOnly, radius = RADIUS.area, flexMonth, flexNights }) {
     const dLat = radius / 111320, dLon = radius / (111320 * Math.cos(lat * Math.PI / 180));
     const q = new URLSearchParams();
     const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -427,7 +433,11 @@
     if (ch) q.set('children', ch);
     if (cap(infants, 5)) q.set('infants', cap(infants, 5));
     if (minBedrooms) q.set('min_bedrooms', minBedrooms);
+    if (wholeOnly) q.append('room_types[]', 'Entire home/apt');
     if (priceMaxNight) q.set('price_max', Math.round(priceMaxNight));
+    // Mindestpreis (Luxus-Wunsch) nur unterhalb des Höchstpreises, sonst wäre die Karte leer
+    const min = Math.round(priceMinNight || 0);
+    if (min > 0 && min < Math.round(priceMaxNight || 0)) q.set('price_min', min);
     q.set('currency', 'EUR'); // Budget ist in Euro: sonst gilt price_max in der Kontowährung (CHF, GBP …)
     q.set('ne_lat', (lat + dLat).toFixed(5)); q.set('ne_lng', (lon + dLon).toFixed(5));
     q.set('sw_lat', (lat - dLat).toFixed(5)); q.set('sw_lng', (lon - dLon).toFixed(5));

@@ -74,6 +74,9 @@
     // Budget
     'Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.': 'Budget 0: the Airbnb search will then have no price filter.',
     '⚠ Unter 25 € pro Person und Nacht wird es in den meisten Städten knapp.': '⚠ Under €25 per person per night gets tight in most cities.',
+    '⚠ Für Hotel-Stil knapp: unter {n} € pro Nacht und Zimmer.': '⚠ Tight for hotel style: under €{n} per night and room.',
+    'Mit Luxus sucht Airbnb erst ab {n} € pro Nacht.': 'With Luxury, the Airbnb search starts at €{n} per night.',
+    'Wünsche: {list}.': 'Wishes: {list}.',
     '{n} € pro Nacht': '€{n} per night',
     '{n} € pro Person': '€{n} per person',
     '{n} € pro Person und Nacht': '€{n} per person per night',

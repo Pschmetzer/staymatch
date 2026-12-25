@@ -162,11 +162,11 @@
   }
 
   // R6-61: ohne Budget zählt die Lage im Seitenpreis (Nachtpreise derselben Währung, aufsteigend sortiert):
-  // günstigste 1, teuerste 0,3. Gleiche Preise bekommen denselben Wert (mittlerer Rang).
+  // günstigste 1, teuerste 0,3. Gleiche Preise bekommen denselben Wert, auch am Rand.
   function quantileScore(price, sorted) {
     if (price == null || !sorted) return null;
-    const below = sorted.filter(v => v < price).length, same = sorted.filter(v => v === price).length;
-    const q = Math.max(0, Math.min(1, (below + Math.max(0, same - 1) / 2) / (sorted.length - 1)));
+    const below = sorted.filter(v => v < price).length, above = sorted.filter(v => v > price).length;
+    const q = below + above ? below / (below + above) : 0.5;
     return 1 - 0.7 * q;
   }
 
@@ -471,7 +471,7 @@
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),
     };
     // R6-108: Ein Nettopreis („zzgl. Steuern“) im Budget belegt nichts, der Endpreis ist höher. Über dem Budget zählt er weiter.
-    const netUnsure = l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
+    const netUnsure = !noBudget && l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
     if (netUnsure) parts.price = null;
     const weights = weightsFor(people, ctx.wishes);
     // R7 E: Stabilitätsprüfung rechnet mit leicht geänderten Gewichten
@@ -630,12 +630,20 @@
     return n > 0 ? n : null;
   }
 
+  // Nachtpreise je Währung; R6-61 vergleicht ab 3 Preisen, aufsteigend sortiert
+  function nightPrices(norm, nights) {
+    const byCur = {};
+    for (const l of norm) { const v = l.priceImplausible ? null : perNight(l, nights); if (v) (byCur[normCur(l.currency) || '€'] ||= []).push(v); }
+    return byCur;
+  }
+  const sortedPrices = byCur => Object.fromEntries(Object.entries(byCur).filter(([, v]) => v.length >= 3).map(([c, v]) => [c, [...v].sort((a, b) => a - b)]));
+  const pagePricesOf = (listings, ctx) => sortedPrices(nightPrices(normalizePrices(listings || [], ctx), ctx.nights));
+
   function rankListings(listings, ctx) {
     const norm = normalizePrices(listings, ctx);
-    const byCur = {};
-    for (const l of norm) { const v = l.priceImplausible ? null : perNight(l, ctx.nights); if (v) (byCur[normCur(l.currency) || '€'] ||= []).push(v); }
-    const medianNight = {}, pagePrices = {};
-    for (const [c, v] of Object.entries(byCur)) if (v.length >= 3) pagePrices[c] = [...v].sort((a, b) => a - b);
+    const byCur = nightPrices(norm, ctx.nights);
+    // einzeln nachgerechnete Unterkünfte (Vergleich aus dem Verlauf) bringen die Preise der Seite mit
+    const medianNight = {}, pagePrices = ctx.pagePrices ?? sortedPrices(byCur);
     for (const [c, v] of Object.entries(byCur)) if (v.length >= 5) medianNight[c] = median(v);
     // R7: Bayes-Prior aus dem Notenmedian der Seite (ab 5 Noten, begrenzt auf 4,4–4,9)
     const ratings = norm.map(l => l.rating).filter(v => v != null && isFinite(v));
@@ -753,7 +761,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
+    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
