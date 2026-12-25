@@ -310,7 +310,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 ### H. Seite, Recht, Datenschutz, Sicherheit
 
 226. **R7-226** 🔴 **App-Fußzeile ohne Impressum und Datenschutz** (`web/app.html:356`) Nur GitHub und OSM; die Pflichtlinks müssen von jeder Seite direkt erreichbar sein. `/impressum` und `/datenschutz` in den Footer. (S)
-227. **R7-227** 🔴 **Datenschutz-Link der App zeigt noch auf GitHub** (`web/app.html:300`) Auf der Startseite ist das behoben, hier geht `PRIVACY.md` auf GitHub statt `/datenschutz`. Intern verlinken. (S)
+227. **R7-227** 🔴 **Datenschutz-Link der App zeigt noch auf GitHub** (`web/app.html:300`) Auf der Startseite ist das behoben, hier geht `PRIVACY.md` auf GitHub statt `/datenschutz`. Intern verlinken. (S) [x] erledigt, bereits auf main (Formular und Fußzeile verlinken /datenschutz) [dc-task:0132233541]
 228. **R7-228** 🟠 **App-Seite ohne `og:image`** (`web/app.html:10`) Geteilte `#t=`-Links zeigen in WhatsApp nur Text, `twitter:card` ist `summary` ohne Bild. `og:image`, `og:url` und `twitter:image` wie auf der Startseite. (S)
 229. **R7-229** 🟢 **Lint-Test für `innerHTML`-Vorlagen** (`web/app.js:554`) Die App setzt an rund 20 Stellen HTML aus Vorlagen; heute ist alles mit `escapeHtml` versehen, ein neuer Platzhalter ohne Escape fiele nicht auf. Test, der jede `${…name…}`-Stelle in `innerHTML`-Vorlagen auf `escapeHtml(` prüft. (S)
 
