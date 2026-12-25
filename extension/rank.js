@@ -9,6 +9,7 @@
   // Wie core.norm, zusätzlich Artikel weg: "l'Eixample" = "Eixample", "Vila de Gràcia" = "Gracia"
   const norm = s => C.norm(s).replace(/^(vila de|barri de|el barri de|el|la|les|els|l|los|las|le|il|lo|der|die|das)\s+/, '');
 
+  const NAME_MAX_M = 30000; // Namensabgleich: weiter weg als das ist es eine andere Stadt
   // Viertel-Wert: nächstes Viertel aus dem Viertel-Finder (Koordinaten), sonst Namensabgleich.
   // Namensabgleich: genau gleicher Name zuerst; Teilnamen nur als ganze Wörter und nur mit ≥ 4 Zeichen
   // ("sant" trifft nicht "santa"). Ein Teilname-Treffer zählt direkt, mehrere gelten als "ungefähr" (Mittelwert).
@@ -17,16 +18,23 @@
     const areas = (allAreas || []).filter(a => a && Number.isFinite(a.total));
     if (!areas.length) return null;
     if (listing.lat != null) {
-      let best = null, bd = Infinity, second = Infinity;
-      for (const a of areas) { const d = distM(listing, a); if (d < bd) { second = bd; bd = d; best = a; } else if (d < second) second = d; }
+      let best = null, bd = Infinity, next = null, second = Infinity;
+      for (const a of areas) { const d = distM(listing, a); if (d < bd) { next = best; second = bd; bd = d; best = a; } else if (d < second) { next = a; second = d; } }
       // R7 E: Airbnb zeigt die Lage nur ungefähr (±500 m): liegt ein zweites Viertel kaum weiter weg, ist der Viertelwert unscharf
-      if (best && bd <= RADIUS.match) return { ...best, dist: Math.round(bd), ...(second - bd < 250 ? { nearBorder: true } : {}) };
+      if (best && bd <= RADIUS.match) {
+        // R5-111: liegt auch das zweitnächste Viertel im Umkreis, zählt der Wert nach Abstand gewichtet (Name bleibt der des nächsten)
+        let total = best.total;
+        if (next && second <= RADIUS.match) { const a = 1 / Math.max(bd, 50), b = 1 / Math.max(second, 50); total = Math.round((best.total * a + next.total * b) / (a + b)); }
+        return { ...best, total, dist: Math.round(bd), ...(second - bd < 250 ? { nearBorder: true } : {}) };
+      }
     }
     const loc = norm(listing.locality);
     if (loc) {
-      const exact = areas.filter(a => norm(a.name) === loc);
+      // R5-111: mit Koordinaten zählt ein Namenstreffer nur in derselben Gegend (sonst trifft „Mitte“ auch eine andere Stadt)
+      const near = listing.lat == null ? areas : areas.filter(a => a.lat == null || a.lon == null || distM(listing, a) <= NAME_MAX_M);
+      const exact = near.filter(a => norm(a.name) === loc);
       const word = (hay, needle) => needle.length >= 4 && ` ${hay} `.includes(` ${needle} `);
-      const hits = exact.length ? exact : areas.filter(a => { const n = norm(a.name); return n && (word(loc, n) || word(n, loc)); });
+      const hits = exact.length ? exact : near.filter(a => { const n = norm(a.name); return n && (word(loc, n) || word(n, loc)); });
       if (hits.length === 1) return { ...hits[0], dist: null };
       if (hits.length > 1) {
         const avg = k => { const v = hits.map(a => a[k]).filter(Number.isFinite); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; };
@@ -455,12 +463,16 @@
     const breakdown = Object.entries(parts).filter(([, v]) => v != null).map(([k, v]) => ({
       key: k, value: v, share: +(weights[k] / w).toFixed(3), points: +((v * weights[k] / w) * 100).toFixed(1),
     }));
-    // Nr. 10: Warnungen aus Bewertungen, die du auf der Unterkunftsseite schon gesehen hast (⚠️ …), drücken die Wertung leicht
+    // Nr. 10 / R5-109: Warnungen aus Bewertungen, die du auf der Unterkunftsseite schon gesehen hast (⚠️ …).
+    // Sie ändern den Passt-Wert nicht: nur besuchte Inserate hätten Abzüge, unbesuchte sähen besser aus. Eigenes Kennzeichen: visitWarnings
     const known = ctx.known?.get?.(l.id);
     const hintWarn = (known?.hints || []).filter(x => String(x).startsWith('⚠️')).map(x => String(x).replace(/^⚠️\s*/, ''));
 
     const why = [], warn = [], info = [], unsuitableReasons = [], short = { why: [], warn: [] };
     let adjust = 0;
+    // R5-105: bei weniger als 3 Teilen ist ein hoher Wert unsicher und rückt Richtung 50; niedrige Werte bleiben
+    const thin = w && breakdown.length < 3 && base > 50 ? Math.round((base - 50) * (1 - breakdown.length / 3)) : 0;
+    if (thin) { adjust -= thin; info.push(t('rank.thin', { have: breakdown.length, of: solo ? 5 : 6, n: thin })); }
     const disliked = !!ctx.disliked?.has(l.id);
 
     if (area) { why.push(t('rank.area.why', { name: area.name, total: area.total, who: t(solo ? 'rank.area.you' : 'rank.area.group'), approx: area.approx ? t('rank.area.approxSuffix') : '' })); short.why.push(t('rank.area.short', { total: area.total })); }
@@ -554,9 +566,6 @@
     if (pe.mismatch) warn.push(t('rank.people', { airbnb: pe.mismatch.airbnb, trip: pe.mismatch.trip }));
 
     for (const x of hintWarn) warn.push(t('rank.hintWarn', { x }));
-    // R7: nach Häufigkeit staffeln: einmal 3 Punkte, „(4×)“ bis 6 Punkte; zusammen höchstens 10
-    const hintCost = x => 3 + Math.min(3, (+(String(x).match(/\((\d+)×\)\s*$/)?.[1] || 1)) - 1);
-    if (hintWarn.length) adjust -= Math.min(10, hintWarn.reduce((s, x) => s + hintCost(x), 0));
 
     let score = Math.round(base) + adjust;
     // R5-107: kein Extra-Bonus für Favorit/Superhost: steckt schon in der Note und würde doppelt zählen
@@ -572,6 +581,7 @@
       score, parts, area, why, warn, info, ppn, stay: total == null ? null : Math.round(total), stayEstimated: estimate != null, assumption,
       disliked, unsuitable, unsuitableReasons, badgeReason,
       breakdown, adjust, people, peopleMismatch: pe.mismatch,
+      visitWarnings: hintWarn,
       // Datenlage: auf wie vielen Teilen der Passt-Wert beruht (eine Person: Betten zählen nicht mit)
       coverage: { have: breakdown.length, of: solo ? 5 : 6 },
       budgetKnown: !!(budget || ctx.budgetPerNight), tripTotal: total, priceUncertain: !!l.multiUnit, feeShare: fees,
@@ -639,24 +649,32 @@
   function compareRows(top, ctx = {}) {
     const fmt = (v, u = '') => v == null ? '–' : `${v}${u}`;
     const rows = [
-      [t('rank.cmp.score'), l => `${l.rank.score}/100`],
-      [t('rank.cmp.area'), l => l.rank.area ? `${l.rank.area.name} (${l.rank.area.total})` : (l.locality || '–')],
-      [t('rank.cmp.total'), l => l.rank.stay == null ? '–' : `${l.rank.stayEstimated ? '≈ ' : ''}${money(l.rank.stay, l.currency)}`],
-      [t('rank.cmp.night'), l => l.rank.ppn?.night == null ? '–' : money(l.rank.ppn.night, l.currency)],
-      ...(ctx.people > 1 ? [[t('rank.cmp.person'), l => l.rank.ppn?.person == null ? '–' : money(l.rank.ppn.person, l.currency)]] : []),
-      [t('rank.cmp.stars'), l => l.rating == null ? t('rank.cmp.new') : `${I18n.dec(String(l.rating))} (${l.reviewCount || 0})`],
-      [t('rank.cmp.beds'), l => fmt(l.beds)],
-      [t('rank.cmp.baths'), l => l.baths == null ? '–' : I18n.dec(String(l.baths))],
-      [t('rank.cmp.bedrooms'), l => fmt(l.bedrooms)],
-      ...(ctx.people > 2 ? [[t('rank.cmp.perBed'), l => { const n = realSleeps(l); return n && l.rank.stay != null ? money(l.rank.stay / n, l.currency) : '–'; }]] : []),
+      [t('rank.cmp.score'), l => `${l.rank.score}/100`, [1, l => l.rank.score]],
+      [t('rank.cmp.area'), l => l.rank.area ? `${l.rank.area.name} (${l.rank.area.total})` : (l.locality || '–'), [1, l => l.rank.area?.total]],
+      [t('rank.cmp.total'), l => l.rank.stay == null ? '–' : `${l.rank.stayEstimated ? '≈ ' : ''}${money(l.rank.stay, l.currency)}`, [-1, l => l.rank.stay, true]],
+      [t('rank.cmp.night'), l => l.rank.ppn?.night == null ? '–' : money(l.rank.ppn.night, l.currency), [-1, l => l.rank.ppn?.night, true]],
+      ...(ctx.people > 1 ? [[t('rank.cmp.person'), l => l.rank.ppn?.person == null ? '–' : money(l.rank.ppn.person, l.currency), [-1, l => l.rank.ppn?.person, true]]] : []),
+      [t('rank.cmp.stars'), l => l.rating == null ? t('rank.cmp.new') : `${I18n.dec(String(l.rating))} (${l.reviewCount || 0})`, [1, l => l.rating]],
+      [t('rank.cmp.beds'), l => fmt(l.beds), [1, l => l.beds]],
+      [t('rank.cmp.baths'), l => l.baths == null ? '–' : I18n.dec(String(l.baths)), [1, l => l.baths]],
+      [t('rank.cmp.bedrooms'), l => fmt(l.bedrooms), [1, l => l.bedrooms]],
+      ...(ctx.people > 2 ? [[t('rank.cmp.perBed'), l => { const n = realSleeps(l); return n && l.rank.stay != null ? money(l.rank.stay / n, l.currency) : '–'; }, [-1, l => { const n = realSleeps(l); return n && l.rank.stay != null ? l.rank.stay / n : null; }, true]]] : []),
       // Storno kennt StayMatch nur nach einem Besuch der Unterkunftsseite
       [t('rank.cmp.cancel'), l => { const c = ctx.known?.get?.(l.id)?.cancellation; return !c || !c.kind ? '–' : c.kind === 'free' ? (c.until ? t('rank.cmp.freeUntil', { d: c.until }) : t('rank.cmp.free')) : c.kind === 'nonrefundable' ? t('rank.cmp.nonref') : t('rank.cmp.strict'); }],
-      [t('rank.cmp.dist'), l => l.rank.area?.dist == null ? '–' : l.rank.area.dist >= 1000 ? `${I18n.dec((l.rank.area.dist / 1000).toFixed(1))} km` : `${l.rank.area.dist} m`],
+      [t('rank.cmp.dist'), l => l.rank.area?.dist == null ? '–' : l.rank.area.dist >= 1000 ? `${I18n.dec((l.rank.area.dist / 1000).toFixed(1))} km` : `${l.rank.area.dist} m`, [-1, l => l.rank.area?.dist]],
       [t('rank.cmp.wish'), l => l.wishlisted === true ? t('rank.cmp.yes') : l.wishlisted === false ? t('rank.cmp.no') : '–'], // Herz auf der Karte, nur gelesen
       [t('rank.cmp.badge'), l => (l.badges || []).map(badgeLabel).join(', ') || '–'], // R7: „Gäste-Favorit“ ist keine Gastgeber-Eigenschaft
       [t('rank.cmp.warn'), l => l.rank.warn.length ? String(l.rank.warn.length) + ': ' + l.rank.warn.slice(0, 2).join('; ') : t('rank.cmp.none')],
     ];
-    return rows.map(([label, f]) => ({ label, cells: top.map(f) }));
+    // R5-112: beste Zelle je Zeile. Nur bei mindestens zwei Werten, die sich unterscheiden; Beträge nur in gleicher Währung
+    const oneCur = new Set(top.map(l => normCur(l.currency))).size <= 1;
+    const bestOf = ([dir, val, isMoney] = []) => {
+      if (!dir || (isMoney && !oneCur)) return top.map(() => false);
+      const v = top.map(l => { const x = val(l); return Number.isFinite(x) ? x * dir : null; });
+      const known = v.filter(x => x != null), max = Math.max(...known);
+      return v.map(x => new Set(known).size > 1 && x === max);
+    };
+    return rows.map(([label, f, best]) => ({ label, cells: top.map(f), best: bestOf(best) }));
   }
 
   // Text für den Gruppenchat. Nur Titel, Eckdaten und der Link, den die Gruppe selbst öffnet.

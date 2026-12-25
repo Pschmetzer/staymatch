@@ -30,3 +30,13 @@ test('Panel zeigt „Datenlage: … von … Teilen“', { skip: !D.JSDOM && 'jsd
   assert.match(D.shadow(doc, 'sm-search').querySelector('.score').title, /beruht auf \d von 6 Teilen/);
 });
 test.after(D.closeAll);
+
+test('R5-105: unter 3 Teilen wird ein hoher Wert abgewertet, ab 3 nicht', () => {
+  const thin = R.scoreListing({ id: '1', rating: 4.95, reviewCount: 300 }, {});
+  assert.ok(thin.score > 50 && thin.score < 70, String(thin.score));
+  assert.ok(thin.info.some(x => /Datenlage 1\/6/.test(x)), thin.info.join('|'));
+  const low = R.scoreListing({ id: '2', rating: 4.3, reviewCount: 300 }, {});
+  assert.equal(low.adjust, 0); // niedrige Werte steigen nicht Richtung 50
+  const full = R.scoreListing({ id: '3', rating: 4.95, reviewCount: 300, totalPrice: 500, isTotal: true, beds: 4 }, { people: 4, budget: 1000 });
+  assert.equal(full.adjust, 0);
+});
