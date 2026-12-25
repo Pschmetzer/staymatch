@@ -45,7 +45,7 @@ test('Cache-Control: immutable nur für JS/CSS, die im Build-Ausgang mit ?v=Hash
   }
   assert.match(cache.find((r) => r.source === '/data/index\\.json').headers[0].value, /must-revalidate/);
   assert.ok(!new RegExp('^' + cache.find((r) => r.source.startsWith('/data/(')).source + '$').test('/data/index.json'), 'Datenregel darf index.json nicht abdecken');
-  for (const s of ['/(fonts|vendor)', '/media/', '/data/', 'og\\.jpg']) assert.match(val(s), /max-age=\d{5,}/, s);
+  for (const s of ['/(fonts|vendor)', '/media/', '/data/', 'og(-en)?']) assert.match(val(s), /max-age=\d{5,}/, s);
   assert.match(val('(app|app-extra'), /max-age=31536000, immutable/); // Build hängt ?v=Hash an
   assert.match(val('(theme-home|home-page)'), /max-age=31536000, immutable/); // Skripte der Startseiten (R6-426)
 });
