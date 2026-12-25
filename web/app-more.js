@@ -1,8 +1,8 @@
 // StayMatch Viertel-Finder: weitere Funktionen (Runde 5, R5-158 bis R5-165). Eigenes Modul, weil app.js an der Größengrenze liegt.
 // Zugriff auf den App-Zustand nur über window.SMApp. Kein Netz, alles bleibt im Browser.
 (function () {
-  const SM = window.StayMatch, A = window.SMApp;
-  if (!SM || !A || !document.getElementById('results')) return;
+  const SM = window.StayMatch, A = window.SMApp, I = window.StayMatchInsights;
+  if (!SM || !A || !I || !document.getElementById('results')) return;
   const { t } = window.StayMatchI18n;
   const $ = id => document.getElementById(id), esc = SM.escapeHtml;
 
@@ -27,10 +27,31 @@
     });
   }
 
+  // Fairness-Streifen: wer ist bei welcher Reglerstellung Platz 1? (R5-159)
+  const strip = document.createElement('div');
+  strip.id = 'fairStrip'; strip.className = 'xbox'; strip.hidden = true;
+  $('whatif').before(strip);
+  function fairness(v) {
+    const bands = v.ppl.length > 1 && v.sortMode === 'fair' ? I.fairnessBands(v.okAreas, v.ppl) : [];
+    strip.hidden = !bands.length;
+    if (!bands.length) { strip.innerHTML = ''; return; }
+    const cur = Math.round(A.fair() * 100), at = Math.max(0, bands.findIndex(b => cur <= b.to));
+    const b = bands[at], down = bands[at - 1], up = bands[at + 1], parts = [];
+    const name = x => `<b>${esc(x.area.name)}</b>`;
+    if (bands.length === 1) parts.push(t('Platz 1 bleibt {name}, egal wie ihr den Fairness-Regler stellt.', { name: name(b) }));
+    else {
+      if (up) parts.push(t('Platz 1 bleibt bis {p} % {name}, dann wechselt er zu {next}.', { p: b.to, name: name(b), next: name(up) }));
+      if (down) parts.push(t('Unter {p} % ist es {prev}.', { p: b.from, prev: name(down) }));
+    }
+    const bar = bands.map((x, i) => `<span style="flex:${x.to - x.from + 10};padding:2px 6px;border:1px solid var(--line);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;${i === at ? 'font-weight:600;border-color:var(--accent)' : ''}">${esc(x.area.name)} ${x.from === x.to ? x.from : `${x.from}–${x.to}`} %</span>`).join('');
+    strip.innerHTML = `<p>⚖️ ${parts.join(' ')}</p><div style="display:flex;font-size:0.8125rem" aria-hidden="true">${bar}</div>`;
+  }
+
   function render() {
     const v = A.view(), d = A.data();
-    if (!v || !d || !v.ranked.length || !$('results').children.length) return;
+    if (!v || !d || !v.ranked.length || !$('results').children.length) { strip.hidden = true; return; }
     decorate(v, d);
+    fairness(v);
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();
