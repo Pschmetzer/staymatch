@@ -36,7 +36,7 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 <!-- staedte:start -->
 | Stadt | Datei | Abruf | Zeilen |
 | --- | --- | --- | --- |
-| Amsterdam | `amsterdam.json` | 2026-11-13 | 18064 |
+| Amsterdam | `amsterdam.json` | 2026-11-13 | 7918 |
 | Antwerpen | `antwerpen.json` | 2026-11-14 | 3851 |
 | Barcelona | `barcelona.json` | 2026-11-13 | 16484 |
 | Berlin | `berlin.json` | 2026-11-13 | 20573 |
@@ -49,7 +49,7 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 | Palma | `palma.json` | 2026-11-14 | 2765 |
 | Paris | `paris.json` | 2026-11-13 | 28175 |
 | Prag | `prag.json` | 2026-11-13 | 13494 |
-| Rom | `rom.json` | 2026-11-13 | 10644 |
+| Rom | `rom.json` | 2026-11-13 | 10556 |
 | Salzburg | `salzburg.json` | 2026-11-14 | 1403 |
 | Warschau | `warschau.json` | 2026-11-14 | 8437 |
 | Wien | `wien.json` | 2026-11-13 | 13815 |

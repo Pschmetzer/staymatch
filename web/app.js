@@ -1505,13 +1505,13 @@ $('share').onclick = async () => {
   const { anon, initials, link } = shareUrl();
   try { await copyWhenReady(link); $('shareMsg').textContent = initials && !solo() ? t('✅ Link kopiert, mit den Initialen der Mitreisenden.') : !solo() && !anon ? t('✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.') : solo() ? t('✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.') : t('✅ Link kopiert. Schick ihn in den Gruppenchat.'); }
   catch {
-    // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; die Adresszeile enthält bei „ohne Namen“ noch den benannten Link
+    // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; er kommt nicht in die Adresszeile
     let box = $('shareFallback');
     if (!box) { box = document.createElement('input'); box.id = 'shareFallback'; box.readOnly = true; box.setAttribute('aria-label', 'Link'); $('shareMsg').after(box); }
     box.value = await link; box.select();
     $('shareMsg').textContent = t('Kopieren nicht möglich. Kopiere den Link aus dem Feld.');
   }
-  if (!anon && !initials) history.replaceState(null, '', await link); // Namen nicht unnötig in die Adresszeile (Verlauf, Lesezeichen)
+  // R8-E4: der Link kommt nie in die Adresszeile, sonst stünden die Namen in Verlauf, Lesezeichen und Bildschirmfotos
 };
 // Alle lokalen Daten löschen (Namen, Gruppen, Favoriten, Reise, Städte-Cache): alles unter sm_, nach Rückfrage
 const clearStored = (keep = []) => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };

@@ -195,7 +195,7 @@ test('Viertel-Finder: Zusatzpanel, Kartenzeilen und Werkzeuge nach der Suche (Ba
   assert.match(txt, /Empfehlung|Knappe Empfehlung/);
   assert.match(txt, /Diese Viertel passen nicht/);
   assert.match(txt, /Begriffe kurz erklärt/);
-  assert.match($('area-1').textContent, /Bis Platz 1 fehlen/);
+  assert.ok([1, 2, 3].some(i => /Bis Platz 1 fehlen/.test($('area-' + i).textContent)), 'Abstand zu Platz 1 (bei Gleichstand erst ab dem nächsten Platz)');
   // Einfache Sprache an
   $('plain').checked = true; $('plain').dispatchEvent(new w.Event('change', { bubbles: true }));
   assert.match($('area-0').querySelector('.xplain').textContent, /^(Sehr gut|Gut|Geht so|Passt eher nicht)\./);
@@ -264,4 +264,11 @@ test('Viertel-Finder: eigene Orte erscheinen an den Karten, Vorlesen nur mit lok
   $('speak').click();
   assert.match($('xMsg').textContent, /Keine deutsche Stimme/);
   assert.equal(w.errors.length, 0, String(w.errors));
+});
+
+test('R8-E2: Viertel-Kopiertext als Markdown baut aus Namen weder Links noch neue Zeilen', () => {
+  const area = name => ({ name, group: { total: 80 }, norm: {}, centerDist: 900, nearest: { transit: 100 } });
+  const md = SM.areasText([area('[Klick](https://evil.example)\n| 9 | x |'), area('B')], { city: '[c](https://evil.example)', md: true });
+  assert.ok(!/(^|[^\\])\]\(/.test(md), 'kein unmaskierter Markdown-Link: ' + md);
+  assert.equal(md.split('\n').filter(l => l.startsWith('| ')).length, 4, 'Kopf, Trennzeile und zwei Plätze');
 });

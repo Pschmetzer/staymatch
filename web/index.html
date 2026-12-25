@@ -97,15 +97,15 @@
 
     <div class="stage" aria-label="Beispielbild mit erfundenen Werten: Wünsche ganze Wohnung, Superhost, ruhig, bis 140 Euro pro Nacht; passendes Viertel Gràcia mit 84 Punkten; Top 3 Unterkünfte mit 91, 86 und 79 Punkten und Begründung" role="img">
       <div class="mapcard">
-        <div class="road" style="left:-10%;top:40%;width:130%;height:14px;transform:rotate(-14deg)"></div>
-        <div class="road" style="left:55%;top:-10%;width:12px;height:130%;transform:rotate(18deg)"></div>
-        <div class="road" style="left:-10%;top:76%;width:80%;height:9px;transform:rotate(8deg)"></div>
+        <div class="road r1"></div>
+        <div class="road r2"></div>
+        <div class="road r3"></div>
         <div class="zone z1"><span>Gràcia · 84</span></div>
         <div class="zone z2"><span>Gòtic · 61</span></div>
         <div class="zone z3"><span>Poblenou · 54</span></div>
-        <i class="dot d-c" style="left:28%;top:18%"></i><i class="dot d-c" style="left:39%;top:23%"></i><i class="dot d-c" style="left:25%;top:32%"></i>
-        <i class="dot d-s" style="left:32%;top:14%"></i><i class="dot d-s" style="left:43%;top:30%"></i><i class="dot d-s" style="left:14%;top:56%"></i>
-        <i class="dot d-p" style="left:18%;top:62%"></i><i class="dot d-p" style="left:24%;top:70%"></i><i class="dot d-c" style="left:74%;top:66%"></i>
+        <i class="dot d-c p1"></i><i class="dot d-c p2"></i><i class="dot d-c p3"></i>
+        <i class="dot d-s p4"></i><i class="dot d-s p5"></i><i class="dot d-s p6"></i>
+        <i class="dot d-p p7"></i><i class="dot d-p p8"></i><i class="dot d-c p9"></i>
       </div>
       <div class="group">
         <span class="lbl">Deine Wünsche</span>
@@ -113,7 +113,7 @@
       </div>
       <div class="panel">
         <p class="ptitle">Stay<span>Match</span> · Top 3 für dich</p>
-        <div class="sub"><b style="color:var(--accent)">BEISPIEL</b> · 24 Unterkünfte bewertet · 4 Nächte</div>
+        <div class="sub"><b class="accent-t">BEISPIEL</b> · 24 Unterkünfte bewertet · 4 Nächte</div>
         <div class="li"><b>1. Wohnung in Gràcia</b><span class="sc">91</span><small>⭐ 4,86 · 212 Bewertungen · 132 €/Nacht</small><span class="why">✓ ganze Unterkunft · ✓ Superhost · ✓ ruhig laut Gästen</span></div>
         <div class="li"><b>2. Studio nahe Park Güell</b><span class="sc">86</span><small>⭐ 4,82 · 94 Bewertungen · 118 €/Nacht</small><span class="why">✓ ganze Unterkunft · ✓ im Budget</span><span class="why w">⚠ Superhost und ruhig: keine Angabe</span></div>
         <div class="li"><b>3. Altbau mit Balkon</b><span class="sc">79</span><small>⭐ 4,71 · 58 Bewertungen · 139 €/Nacht</small><span class="why w">⚠ kein Superhost</span></div>
@@ -152,7 +152,7 @@
       <div>
         <span class="eyebrow">Chrome-Plugin</span>
         <h2>Die Top 3 erscheinen von selbst.</h2>
-        <p class="intro" style="margin-bottom:28px">Öffne eine beliebige Airbnb-Suche. Das Plugin setzt einen Punktwert an jede Karte und zeigt die drei besten mit Begründung. Blätterst du weiter, sammelt es die Unterkünfte aller Seiten dieser Suche, und die Top 3 gelten für alles, was du gesehen hast.</p>
+        <p class="intro mb28">Öffne eine beliebige Airbnb-Suche. Das Plugin setzt einen Punktwert an jede Karte und zeigt die drei besten mit Begründung. Blätterst du weiter, sammelt es die Unterkünfte aller Seiten dieser Suche, und die Top 3 gelten für alles, was du gesehen hast.</p>
         <div class="ctas">
           <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Plugin herunterladen <span aria-hidden="true">↓</span></a>
           <a class="btn ghost" href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">Code auf GitHub</a>
@@ -228,7 +228,7 @@
         <label><span>Bewertungen</span><input type="range" id="sd-n" min="0" max="500" value="12"><output id="sd-nv">12</output></label>
         <p id="sd-out" aria-live="polite"></p>
       </div>
-      <p class="intro" style="margin:22px 0 0">Daraus entsteht ein Wert von 0 bis 100. Er ist ein guter Startpunkt, kein Urteil. <a href="https://github.com/Pschmetzer/staymatch/blob/main/extension/rank.js" target="_blank" rel="noopener">Rechnung im Code ansehen</a></p>
+      <p class="intro mt22">Daraus entsteht ein Wert von 0 bis 100. Er ist ein guter Startpunkt, kein Urteil. <a href="https://github.com/Pschmetzer/staymatch/blob/main/extension/rank.js" target="_blank" rel="noopener">Rechnung im Code ansehen</a></p>
       <p class="formula">Wert = gewichteter Schnitt: Viertel 30, Sterne 20, Preis 20, Wünsche 20, Betten 12, Geschmack bis 10.<br>
       Was fehlt, fällt heraus. Gruppengröße (Betten) und der Wunsch „Luxus“ verschieben die Gewichte.<br>
       Danach Abzüge, etwa −10 fürs Gemeinschaftszimmer. Bei weniger als drei Angaben rückt ein hoher Wert Richtung 50.</p>
@@ -242,25 +242,25 @@
     <div>
       <span class="eyebrow">Auch für Gruppen</span>
       <h2>Mit Freunden unterwegs? Dann fair für alle.</h2>
-      <p class="intro" style="margin-bottom:0">Füg im Viertel-Finder Mitreisende hinzu, jede Person wählt ihren Typ. StayMatch schaut dann zuerst, welcher Typ am schlechtesten wegkommt (60 %), und nimmt den Schnitt dazu (40 %). So landet die Gruppe nicht automatisch auf der Partymeile, nur weil zwei feiern wollen. Die Zahl in Klammern zeigt, wie viele Personen den Typ gewählt haben.</p>
+      <p class="intro mb0">Füg im Viertel-Finder Mitreisende hinzu, jede Person wählt ihren Typ. StayMatch schaut dann zuerst, welcher Typ am schlechtesten wegkommt (60 %), und nimmt den Schnitt dazu (40 %). So landet die Gruppe nicht automatisch auf der Partymeile, nur weil zwei feiern wollen. Die Zahl in Klammern zeigt, wie viele Personen den Typ gewählt haben.</p>
       <picture class="photo side"><img src="media/gepaeck-hell-1280.webp" srcset="media/gepaeck-hell-640.webp 640w, media/gepaeck-hell-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
     </div>
     <div class="vs">
       <div class="bars">
         <h3 class="ex">Gòtic <span class="muted">(Beispiel, erfundene Werte)</span></h3><div class="muted">Durchschnitt 72 · StayMatch-Wertung 52</div>
-        <div class="row"><span><span aria-hidden="true">🎉</span> Party (2)</span><div class="bar"><i style="width:96%"></i></div><b>96</b></div>
-        <div class="row"><span><span aria-hidden="true">🌿</span> Chill (2)</span><div class="bar"><i style="width:38%"></i></div><b>38</b></div>
-        <div class="row"><span><span aria-hidden="true">🏛️</span> Sightseeing</span><div class="bar"><i style="width:91%"></i></div><b>91</b></div>
+        <div class="row"><span><span aria-hidden="true">🎉</span> Party (2)</span><div class="bar"><i class="w96"></i></div><b>96</b></div>
+        <div class="row"><span><span aria-hidden="true">🌿</span> Chill (2)</span><div class="bar"><i class="w38"></i></div><b>38</b></div>
+        <div class="row"><span><span aria-hidden="true">🏛️</span> Sightseeing</span><div class="bar"><i class="w91"></i></div><b>91</b></div>
         <p class="formula">0,6 × 38 (schwächster Wert) + 0,4 × 72 (Schnitt) = 52</p>
       </div>
       <div class="bars">
         <h3 class="ex">Gràcia <span class="muted">(Beispiel, erfundene Werte)</span></h3><div class="muted">Durchschnitt 78 · StayMatch-Wertung 76</div>
-        <div class="row"><span><span aria-hidden="true">🎉</span> Party (2)</span><div class="bar"><i class="g" style="width:82%"></i></div><b>82</b></div>
-        <div class="row"><span><span aria-hidden="true">🌿</span> Chill (2)</span><div class="bar"><i class="g" style="width:74%"></i></div><b>74</b></div>
-        <div class="row"><span><span aria-hidden="true">🏛️</span> Sightseeing</span><div class="bar"><i class="g" style="width:80%"></i></div><b>80</b></div>
+        <div class="row"><span><span aria-hidden="true">🎉</span> Party (2)</span><div class="bar"><i class="g w82"></i></div><b>82</b></div>
+        <div class="row"><span><span aria-hidden="true">🌿</span> Chill (2)</span><div class="bar"><i class="g w74"></i></div><b>74</b></div>
+        <div class="row"><span><span aria-hidden="true">🏛️</span> Sightseeing</span><div class="bar"><i class="g w80"></i></div><b>80</b></div>
         <p class="formula">0,6 × 74 (schwächster Wert) + 0,4 × 78 (Schnitt) = 76</p>
       </div>
-      <div class="bars" id="fair-demo" style="grid-column:1/-1">
+      <div class="bars span-all" id="fair-demo">
         <h3>Selbst ausprobieren</h3><div class="muted">Drei Personen, ein Viertel. 0,6 ist der Standard, im Viertel-Finder einstellbar.</div>
         <label class="row"><span>Person A</span><input type="range" min="0" max="100" value="90"><b>90</b></label>
         <label class="row"><span>Person B</span><input type="range" min="0" max="100" value="70"><b>70</b></label>
@@ -376,7 +376,7 @@
       <details><summary>Die Seitenstruktur von Airbnb ändert sich</summary><p>Das Plugin nutzt zuerst die Adresse und strukturierte Daten und lässt fehlende Felder weg. Es kann also vorkommen, dass eine Karte keinen Wert bekommt.</p></details>
       <details><summary>Die Kartenserver sind manchmal langsam</summary><p>Die öffentlichen OpenStreetMap-Server brauchen für eine neue Stadt bis zu etwa einer Minute. Ergebnisse bleiben einen Tag im Browser.</p></details>
     </div>
-    <p class="intro" style="margin:28px 0 0">Etwas klappt nicht? <a href="https://github.com/Pschmetzer/staymatch/issues" target="_blank" rel="noopener">Fehler auf GitHub melden</a> oder <a href="#plugin">das Plugin trotzdem ausprobieren</a>.</p>
+    <p class="intro mt28">Etwas klappt nicht? <a href="https://github.com/Pschmetzer/staymatch/issues" target="_blank" rel="noopener">Fehler auf GitHub melden</a> oder <a href="#plugin">das Plugin trotzdem ausprobieren</a>.</p>
   </div>
 </section>
 
@@ -386,12 +386,12 @@
   </picture>
   <div class="wrap">
     <h2>Weniger klicken, schneller buchen.</h2>
-    <p class="intro" style="margin:0 auto 34px">Plugin laden, Airbnb öffnen, Top 3 nehmen. Kostenlos und ohne Konto.</p>
+    <p class="intro mxa34">Plugin laden, Airbnb öffnen, Top 3 nehmen. Kostenlos und ohne Konto.</p>
     <div class="ctas">
       <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Plugin herunterladen <span aria-hidden="true">↓</span></a>
       <a class="btn ghost" href="/app" data-app>Erst Viertel finden <span aria-hidden="true">→</span></a>
     </div>
-    <p style="margin:22px 0 0"><a href="#quick-head">Oder direkt auf Airbnb suchen ↑</a> · <button type="button" class="linkbtn" id="share">Seite teilen</button> <span id="share-out" aria-live="polite"></span></p>
+    <p class="mt22"><a href="#quick-head">Oder direkt auf Airbnb suchen ↑</a> · <button type="button" class="linkbtn" id="share">Seite teilen</button> <span id="share-out" aria-live="polite"></span></p>
   </div>
 </section>
 

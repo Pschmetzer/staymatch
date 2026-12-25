@@ -87,6 +87,14 @@ test('Altadresse staymatch-tau.vercel.app: Anzahl in web/ und Skripten (Warnung,
   assert.deepEqual(wl, [], 'staymatch-tau nur noch im Kern (core.js) erlaubt, bis dort umgestellt ist');
 });
 
+test("CSP: style-src ohne 'unsafe-inline' (R8-E1); keine Seite hat <style> oder style=-Attribute", () => {
+  for (const r of vercel.headers) for (const h of r.headers) {
+    if (h.key === 'Content-Security-Policy') assert.equal(/style-src ([^;]+)/.exec(h.value)[1], "'self'", r.source);
+  }
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'vendor' ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]);
+  for (const f of walk(web).filter((p) => p.endsWith('.html'))) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /<style\b|<[a-z][^>]*\sstyle=/i, path.relative(web, f));
+});
+
 test("CSP: script-src ohne 'unsafe-inline'; keine Seite hat Inline-Skript oder Inline-Ereignisattribute", () => {
   for (const r of vercel.headers) for (const h of r.headers) {
     if (h.key !== 'Content-Security-Policy') continue;

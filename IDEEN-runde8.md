@@ -76,19 +76,19 @@ Legende:
 9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. in Arbeit (PR folgt)
 10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. in Arbeit (PR folgt)
 11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. in Arbeit (PR folgt)
-12. **D12** [BUG] Rom: 149 Viertel inklusive Vororte. Datei:Zeile —. in Arbeit (PR folgt)
-13. **D13** [BUG] Rom: Rioni-Ebene fehlt. Datei:Zeile —. in Arbeit (PR folgt)
-14. **D14** [BUG] Amsterdam: 10.146 von 10.222 Gärten sind unbenannt. Datei:Zeile —. in Arbeit (PR folgt)
-15. **D15** [BUG] Spielplätze sind überwiegend unbenannte Teilflächen. Datei:Zeile —. in Arbeit (PR folgt)
-16. **D16** [BUG] Generische Namen wie „Gartenstadt“, „Centre-Ville“, „Bellevue“. Datei:Zeile —. in Arbeit (PR folgt)
+12. **D12** [BUG] Rom: 149 Viertel inklusive Vororte. Datei:Zeile —. [x] Vororte über 6 km zählen nicht mehr (`maxKm` in `areas-extra.json`, 145 → 70 Viertelnamen). Status: PR [dc-task:1738343392]
+13. **D13** [BUG] Rom: Rioni-Ebene fehlt. Datei:Zeile —. [x] schon erledigt: alle 22 Rioni stehen in `web/data/rom.json` (Test `r10-areas-extra`). [dc-task:2596102428]
+14. **D14** [BUG] Amsterdam: 10.146 von 10.222 Gärten sind unbenannt. Datei:Zeile —. [x] Amsterdam ohne unbenannte Gärten (`reduce` in `areas-extra.json`, 18064 → 7918 Zeilen). Status: PR [dc-task:0121245057]
+15. **D15** [BUG] Spielplätze sind überwiegend unbenannte Teilflächen. Datei:Zeile —. [x] Namenlose Spielplatz-Teilflächen im Umkreis von 50 m zählen einmal (`dedupePois`). Status: PR [dc-task:2592982750]
+16. **D16** [BUG] Generische Namen wie „Gartenstadt“, „Centre-Ville“, „Bellevue“. Datei:Zeile —. [rejected: in den 18 Städtedateien gibt es weder „Centre-Ville“ noch „Bellevue“, „Gartenstadt“ (Berlin) ist der echte OSM-Name; die Airbnb-Links suchen über den Kartenausschnitt, nicht über den Namen] [dc-task:0079171045]
 17. **D17** [BUG] Namen nur in der Ortssprache. Datei:Zeile —. in Arbeit (PR folgt)
 
 ## E. Sicherheit und Datenschutz
 
-1. **E1** CSP mit `unsafe-inline` durch eine Hash-basierte CSP ersetzen, per Build-Skript erzeugt. Datei:Zeile —. in Arbeit (PR folgt)
-2. **E2** [BUG] Markdown-Export-Injection im Gruppenchat. Datei:Zeile —. in Arbeit (PR folgt)
-3. **E3** [BUG] Export „ohne Notizen“ gibt `hostId`, `priceHistory` und `booked` weiter. Datei:Zeile —. in Arbeit (PR folgt)
-4. **E4** [BUG] Teilen-Link mit Namen in der Adresszeile. Datei:Zeile —. in Arbeit (PR folgt)
+1. **E1** CSP mit `unsafe-inline` durch eine Hash-basierte CSP ersetzen, per Build-Skript erzeugt. Datei:Zeile —. [x] `style-src 'self'` ohne `unsafe-inline`: die Inline-Stile liegen jetzt in `site.css` und `404.css`, ein Hash-Skript ist dafür nicht nötig. Status: PR [dc-task:2288453217]
+2. **E2** [BUG] Markdown-Export-Injection im Gruppenchat. Datei:Zeile —. [x] Der Gruppenchat-Export des Plugins maskiert Markdown schon; neu maskiert auch die Markdown-Tabelle der Web-App Namen und Stadt, Notizen bleiben einzeilig. Status: PR [dc-task:2246192312]
+3. **E3** [BUG] Export „ohne Notizen“ gibt `hostId`, `priceHistory` und `booked` weiter. Datei:Zeile —. [x] schon auf main (`sanitizeListings` entfernt alle drei, Test `r8-popup-common` „Teilen-Export“). [dc-task:2477200686]
+4. **E4** [BUG] Teilen-Link mit Namen in der Adresszeile. Datei:Zeile —. [x] „Teilen“ schreibt den Link nicht mehr in die Adresszeile. Status: PR [dc-task:3730580489]
 5. **E5** [BUG] Manifest ohne Ausschluss für `/login`, `/signup`, `/account*`, `/reservation*`, `/trips*`. Datei:Zeile —. offen.
 6. **E6** [BUG] Hinweis „Agentur oder Fake?“ unterstellt Betrug. Datei:Zeile —. offen.
 7. **E7** Tag-Release außerhalb von `main`. Datei:Zeile —. in Arbeit (PR folgt)

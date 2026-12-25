@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Datenqualität und Datenschutz (R8-D12 bis R8-E4)
+- Viertel-Finder: Rom ohne Vororte über 6 km, Amsterdam ohne unbenannte Gärten, namenlose Spielplatz-Teilflächen zählen nur einmal. Dadurch ändern sich Wertungen und Stadtseiten.
+- Viertelkarten zeigen neben dem Namen die deutsche oder englische Schreibweise, wenn OpenStreetMap eine liefert (bisher nur bei live geladenen Orten).
+- „Teilen“ schreibt den Link nicht mehr in die Adresszeile; die Markdown-Tabelle maskiert Namen.
+- Website: CSP ohne 'unsafe-inline' auch für Stile.
+
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
 - „Für wen?“ nennt jetzt auch Familien.

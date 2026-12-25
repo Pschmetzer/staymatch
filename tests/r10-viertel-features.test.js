@@ -148,3 +148,21 @@ test('App: Bildkarte ohne Canvas meldet sich, mit Canvas wird ein PNG gebaut; Ty
   d.getElementById('typeLink').click(); await new Promise(r => setTimeout(r, 10));
   assert.match(copied, /^https:\/\/staymatch\.pro\/app\?c=Rom&t=party&/);
 });
+
+test('dedupePois (R8-D15): namenlose Spielplatz-Teilflächen zählen nicht einzeln', () => {
+  require('../web/scoring.js');
+  const play = (lat, name) => ({ lat, lon: 16.37, cat: 'kids', name, tags: { leisure: 'playground' } });
+  const out = globalThis.StayMatch.dedupePois([play(48.2), play(48.20030), play(48.2002, 'Abenteuerspielplatz'), play(48.202),
+    { lat: 48.2001, lon: 16.37, cat: 'kids', tags: { tourism: 'zoo' } }]);
+  assert.deepEqual(out.map(p => p.lat).sort(), [48.2001, 48.2002, 48.202], 'Teilflächen neben dem benannten Platz fallen weg, weiter entfernte und der Zoo bleiben');
+});
+
+test('Viertel behalten name:de/name:en, angezeigt wird nur eine abweichende Schreibweise (R8-D17)', () => {
+  require('../web/scoring.js');
+  const C = require('../shared/core.js'), SM = globalThis.StayMatch;
+  const { areas } = C.splitRows([{ lat: 50.08, lon: 14.42, place: 'quarter', name: 'Staré Město', 'name:de': 'Altstadt', 'name:en': 'Old Town' },
+    { lat: 50.1, lon: 14.45, place: 'quarter', name: 'Karlín', 'name:en': 'Karlín' }], SM.categoriesOf);
+  assert.equal(areas[0].name, 'Staré Město');
+  assert.equal(SM.areaAlt(areas[0]), 'Altstadt');
+  assert.equal(SM.areaAlt(areas[1]), '');
+});

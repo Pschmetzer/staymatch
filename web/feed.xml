@@ -14,9 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Neues Erscheinungsbild (R7-299 bis R7-301)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Datenqualität und Datenschutz (R8-D12 bis R8-E4)&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Rom ohne Vororte über 6 km, Amsterdam ohne unbenannte Gärten, namenlose Spielplatz-Teilflächen zählen nur einmal. Dadurch ändern sich Wertungen und Stadtseiten.&lt;/li&gt;
+&lt;li&gt;Viertelkarten zeigen neben dem Namen die deutsche oder englische Schreibweise, wenn OpenStreetMap eine liefert (bisher nur bei live geladenen Orten).&lt;/li&gt;
+&lt;li&gt;„Teilen“ schreibt den Link nicht mehr in die Adresszeile; die Markdown-Tabelle maskiert Namen.&lt;/li&gt;
+&lt;li&gt;Website: CSP ohne &apos;unsafe-inline&apos; auch für Stile.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;
@@ -27,6 +30,10 @@
 &lt;h3&gt;Bewertungshinweise sprachunabhängig (R7-112)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Neues Erscheinungsbild (R7-299 bis R7-301)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Plugin-Parser (R6-92 bis R6-101)&lt;/h3&gt;
 &lt;ul&gt;
