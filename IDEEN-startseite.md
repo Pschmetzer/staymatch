@@ -52,7 +52,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 40. ⏭️⚪ Echte Nutzerstimmen sammeln (z. B. GitHub Discussions) und erst dann zeigen; bis dahin bleibt der ehrliche „Szenarien“-Hinweis. [rejected: es gibt keine echten Stimmen, Discussions sind aus und müsste der Betreiber einschalten; der Szenarien-Hinweis bleibt] [dc-task:3638285566]
 
 ## D. Plugin-Installation (größte Hürde)
-41. ⏭️🟠 Chrome Web Store als Ziel Nr. 1: Entwicklermodus schreckt die meisten ab. Bis dahin ein „Benachrichtige mich“-Weg (z. B. GitHub „Watch → Releases“). _(Nicht umgesetzt: externer Prozess (Chrome Web Store))_
+41. ✅🟠 Chrome Web Store als Ziel Nr. 1: Entwicklermodus schreckt die meisten ab. Bis dahin ein „Benachrichtige mich“-Weg (z. B. GitHub „Watch → Releases“). [x] _(Status: PR; „Watch → Releases“-Weg unter dem Download. Der Eintrag im Chrome Web Store selbst bleibt Sache des Betreibers, siehe STORE.md)_ [dc-task:2904359015]
 42. ⏭️🟠 Zu jedem der 5 Schritte ein kleines Bild/GIF (Entwicklermodus-Schalter, „Entpackt laden“). _(Nicht umgesetzt: braucht echte Screenshots der Erweiterungs-Seite)_
 43. ✅🟠 Kopier-Knopf neben `chrome://extensions` (Link darauf ist nicht möglich).
 44. ✅🟠 Edge (`edge://extensions`) und Brave (`brave://extensions`) eigens nennen bzw. per Browser-Erkennung den richtigen Pfad zeigen.
