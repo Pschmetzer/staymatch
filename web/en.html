@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StayMatch – the right Airbnb in 2 minutes</title>
 <meta name="description" content="StayMatch is a free Chrome extension that scores every listing on your Airbnb search by budget, stars and your must-haves and shows the top 3 right away. No account.">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://staymatch.pro/en">
 <link rel="alternate" hreflang="de" href="https://staymatch.pro/">
@@ -95,8 +97,9 @@
       <p class="qplug">On Airbnb, the <a href="#plugin">extension</a> shows you the top 3 right away.</p>
           </div>
 
-    <div class="stage" aria-label="Example with made-up values: must-haves entire place, Superhost, quiet, up to 140 euros a night; matching neighborhood Gràcia with 84 points; top 3 listings scoring 91, 86 and 79, with reasons" role="img">
-      <div class="mapcard">
+    <div class="stage" role="group" aria-label="Example with made-up values">
+      <p class="vh">Matching neighborhoods: Gràcia with 84, Gòtic with 61 and Poblenou with 54 out of 100 points.</p>
+      <div class="mapcard" aria-hidden="true">
         <div class="road" style="left:-10%;top:40%;width:130%;height:14px;transform:rotate(-14deg)"></div>
         <div class="road" style="left:55%;top:-10%;width:12px;height:130%;transform:rotate(18deg)"></div>
         <div class="road" style="left:-10%;top:76%;width:80%;height:9px;transform:rotate(8deg)"></div>
@@ -109,14 +112,14 @@
       </div>
       <div class="group">
         <span class="lbl">Your must-haves</span>
-        <span class="chip ok">🏠 Entire place</span><span class="chip ok">🏅 Superhost</span><span class="chip ok">🤫 Quiet</span><span class="chip ok">💶 up to €140/night</span>
+        <span class="chip ok"><span aria-hidden="true">🏠</span> Entire place</span><span class="chip ok"><span aria-hidden="true">🏅</span> Superhost</span><span class="chip ok"><span aria-hidden="true">🤫</span> Quiet</span><span class="chip ok"><span aria-hidden="true">💶</span> up to €140/night</span>
       </div>
       <div class="panel">
         <p class="ptitle">Stay<span>Match</span> · Your top 3</p>
         <div class="sub"><b style="color:var(--accent)">EXAMPLE</b> · 24 listings scored · 4 nights</div>
-        <div class="li"><b>1. Apartment in Gràcia</b><span class="sc">91</span><small>⭐ 4.86 · 212 reviews · €132/night</small><span class="why">✓ entire place · ✓ Superhost · ✓ quiet per guests</span></div>
-        <div class="li"><b>2. Studio near Park Güell</b><span class="sc">86</span><small>⭐ 4.82 · 94 reviews · €118/night</small><span class="why">✓ entire place · ✓ within budget</span><span class="why w">⚠ Superhost and quiet: not stated</span></div>
-        <div class="li"><b>3. Period flat with balcony</b><span class="sc">79</span><small>⭐ 4.71 · 58 reviews · €139/night</small><span class="why w">⚠ not a Superhost</span></div>
+        <div class="li"><b>1. Apartment in Gràcia</b><span class="sc">91<span class="vh"> points</span></span><small>⭐ 4.86 · 212 reviews · €132/night</small><span class="why">✓ entire place · ✓ Superhost · ✓ quiet per guests</span></div>
+        <div class="li"><b>2. Studio near Park Güell</b><span class="sc">86<span class="vh"> points</span></span><small>⭐ 4.82 · 94 reviews · €118/night</small><span class="why">✓ entire place · ✓ within budget</span><span class="why w">⚠ Superhost and quiet: not stated</span></div>
+        <div class="li"><b>3. Period flat with balcony</b><span class="sc">79<span class="vh"> points</span></span><small>⭐ 4.71 · 58 reviews · €139/night</small><span class="why w">⚠ not a Superhost</span></div>
       </div>
     </div>
   </div>
@@ -165,7 +168,7 @@
       </div>
       <ol id="steps">
         <li><span>Download the ZIP and unzip it. On a Mac, a double-click is enough.</span></li>
-        <li><span>In <span id="extbrowser">Chrome</span>, type <code id="extpath">chrome://extensions</code> into the address bar.<button class="copy" type="button" id="extcopy" data-copy="chrome://extensions">Copy</button><span class="vh" role="status" id="copystatus"></span></span><img src="media/demo/schritt2-en.webp" width="360" height="44" alt="Address bar with chrome://extensions" loading="lazy" decoding="async"></li>
+        <li><span>In <span id="extbrowser">Chrome</span>, type <code id="extpath">chrome://extensions</code> into the address bar.<button class="copy" type="button" id="extcopy" data-copy="chrome://extensions" aria-label="Copy chrome://extensions">Copy</button><span class="vh" role="status" id="copystatus"></span></span><img src="media/demo/schritt2-en.webp" width="360" height="44" alt="Address bar with chrome://extensions" loading="lazy" decoding="async"></li>
         <li><span>Turn on <b>Developer mode</b> in the top right.</span><img src="media/demo/schritt3-en.webp" width="360" height="56" alt="“Developer mode” switch at the top right, turned on" loading="lazy" decoding="async"></li>
         <li><span>Click <b>Load unpacked</b> and choose the unzipped folder.</span><img src="media/demo/schritt4-en.webp" width="560" height="58" alt="“Load unpacked” button at the top left of the extensions page" loading="lazy" decoding="async"></li>
         <li><span>Open an Airbnb search and set your budget and must-haves in the panel. Done.</span><img src="media/demo/schritt5-en.webp" width="360" height="250" alt="StayMatch panel with budget field and the first pick, on a sample page" loading="lazy" decoding="async"></li>
@@ -282,9 +285,9 @@
     <h2>For anyone who doesn't want to search for hours.</h2>
     <p class="intro">Five examples. Not real user quotes, just scenarios.</p>
     <div class="grid two">
-      <div class="f"><picture><img src="media/allein-1280.webp" srcset="media/allein-640.webp 640w, media/allein-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Solo city break</h3><p>Entire place, quiet, close to cafés and transit, €120 a night max. StayMatch shows the three that tick every box.</p><p class="more"><a href="#plugin">Get the extension ↓</a></p></div></div>
-      <div class="f"><picture><img src="media/zuzweit-1280.webp" srcset="media/zuzweit-640.webp 640w, media/zuzweit-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Weekend for two</h3><p>Superhost, lots of good reviews, no hotel room. You only compare three, with reasons.</p><p class="more"><a href="#plugin">Get the extension ↓</a></p></div></div>
-      <div class="f"><picture><img src="media/workation-1280.webp" srcset="media/workation-640.webp 640w, media/workation-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Workation</h3><p>Good Wi-Fi and peace and quiet matter more than the party strip. StayMatch warns you when other guests complain about Wi-Fi or noise.</p><p class="more"><a href="#plugin">Get the extension ↓</a></p></div></div>
+      <div class="f"><picture><img src="media/allein-1280.webp" srcset="media/allein-640.webp 640w, media/allein-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Solo city break</h3><p>Entire place, quiet, close to cafés and transit, €120 a night max. StayMatch shows the three that tick every box.</p><p class="more"><a href="#plugin">Get the extension <span aria-hidden="true">↓</span></a></p></div></div>
+      <div class="f"><picture><img src="media/zuzweit-1280.webp" srcset="media/zuzweit-640.webp 640w, media/zuzweit-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Weekend for two</h3><p>Superhost, lots of good reviews, no hotel room. You only compare three, with reasons.</p><p class="more"><a href="#plugin">Get the extension <span aria-hidden="true">↓</span></a></p></div></div>
+      <div class="f"><picture><img src="media/workation-1280.webp" srcset="media/workation-640.webp 640w, media/workation-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Workation</h3><p>Good Wi-Fi and peace and quiet matter more than the party strip. StayMatch warns you when other guests complain about Wi-Fi or noise.</p><p class="more"><a href="#plugin">Get the extension <span aria-hidden="true">↓</span></a></p></div></div>
       <div class="f"><picture><img src="media/gruppe-1280.webp" srcset="media/gruppe-640.webp 640w, media/gruppe-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>With friends</h3><p>Half the group wants to party, the rest wants quiet. The neighborhood finder looks for the area where everyone is happy and checks the beds.</p><p class="more"><a href="/en/app" data-app>Find a neighborhood for the group →</a></p></div></div>
       <div class="f wide"><div class="txt"><h3>Family with kids</h3><p>Enough real beds for everyone and playgrounds nearby. The extension warns about too few beds, the neighborhood finder has a Family type.</p><p class="more"><a href="/en/app" data-app>Find a neighborhood for the family →</a></p></div></div>
     </div>
