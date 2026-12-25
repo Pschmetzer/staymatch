@@ -18,7 +18,7 @@ const link = () => 'http://localhost/app#t=' + SM.shareEncode({ c: '', people: [
 test('R6-213: ein ungültiger Teilen-Link bietet kein Rückgängig an', { skip }, async () => {
   const { $ } = await boot({ url: 'http://localhost/app#t=abc' });
   assert.equal($('undo').hidden, true);
-  assert.match($('status').textContent, /beschädigt/);
+  assert.match($('errMsg').textContent, /beschädigt/);
 });
 
 test('R6-214: jede eigene Änderung nimmt den #t=-Link aus der Adresszeile', { skip }, async () => {
