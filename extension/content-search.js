@@ -399,7 +399,7 @@
         card.appendChild(b);
       }
       const s = l.rank.score;
-      const bg = s >= 75 ? '#1f9d6b' : s >= 55 ? '#d68a00' : '#9a9aa0';
+      const bg = s >= 75 ? '#157a52' : s >= 55 ? '#9a5b00' : '#6b6b70'; // weiße Schrift: mindestens 4,5:1
       b.style.cssText = `position:absolute;right:52px;top:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
       if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.whyId = l.id; SMC.rootOf('sm-search')?.querySelector('.box')?.classList.remove('min'); chrome.storage.local.set({ 'min:sm-search': false }); renderSearch(); }; // nur Maus-Abkürzung: das Panel zeigt dieselben Infos
       const pp = l.rank.ppn?.person;
@@ -407,12 +407,19 @@
       b.textContent = settings.scoreOnly ? String(s) : `StayMatch ${s}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}`;
       // R7: Airbnbs Skripte können das title-Attribut lesen: keine Namen der Mitreisenden hinein
       b.title = settings.scoreOnly ? '' : [t('search.badge.click'), ...(l.rank.coverage && l.rank.coverage.have < l.rank.coverage.of ? [t('search.badge.parts', { have: l.rank.coverage.have, of: l.rank.coverage.of })] : []), ...l.rank.why, ...l.rank.warn].filter(x => !privateNames.some(n => x.includes(n) || /mag das|mögen das|likes this|like this/.test(x))).join(' · ');
+      // R5-129: ohne Maus erreichbar; Enter/Leertaste öffnet die Begründung im Panel (title gibt es nur beim Überfahren)
+      if (settings.scoreOnly) { for (const n of ['role', 'tabindex', 'aria-label']) b.removeAttribute(n); b.onclick = b.onkeydown = null; }
+      else {
+        b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0');
+        b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') b.onclick(e); };
+      }
       // Top-3 hervorgehoben, „schon angesehen“ (du hast die Unterkunftsseite geöffnet) als Zusatz an der Plakette
       const rank = [...topIds].indexOf(l.id);
       card.style.outline = rank >= 0 && !settings.scoreOnly ? '3px solid #e0475b' : '';
       card.style.outlineOffset = rank >= 0 ? '-3px' : '';
       if (rank >= 0) b.dataset.top = String(rank + 1); else delete b.dataset.top;
       if (seenIds.has(l.id) && !settings.scoreOnly) b.textContent += t('search.badge.seen');
+      if (!settings.scoreOnly) b.setAttribute('aria-label', `${b.textContent}. ${b.title}`);
       card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
     }
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)

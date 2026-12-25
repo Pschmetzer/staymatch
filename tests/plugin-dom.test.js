@@ -273,3 +273,14 @@ test('Ohne Reise: Hinweis spricht Einzelreisende an, nicht „Mit Freunden“', 
   assert.match(box.textContent, /Tipp: Im Viertel-Finder findest du vorher das Viertel, das zu dir passt/);
   assert.doesNotMatch(box.textContent, /Mit Freunden/);
 });
+
+test('R5-129: Plakette per Tastatur, Enter öffnet die Begründung im Panel', { skip }, async () => {
+  const { doc, w } = D.makePage({ body: D.searchBody() });
+  await D.until(() => doc.querySelector('[data-staymatch-badge][aria-label]'));
+  const b = doc.querySelector('[data-staymatch-badge]');
+  assert.equal(b.getAttribute('role'), 'button');
+  assert.equal(b.getAttribute('tabindex'), '0');
+  assert.ok(b.getAttribute('aria-label').startsWith(b.textContent));
+  b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item[role="status"] b'));
+});
