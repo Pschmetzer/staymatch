@@ -102,6 +102,7 @@
     // Suche und Laden
     'Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.': 'Place search is not available right now ({status}). Please try again in a moment.',
     'Stadt nicht gefunden': 'City not found',
+    'Die Ortssuche antwortet nicht – bitte gleich nochmal versuchen.': 'The place search is not responding. Please try again in a moment.',
     'Gilt ab der nächsten Suche.': 'Applies from the next search.',
     'Suche Ankerpunkt …': 'Looking up anchor point …',
     'Ankerpunkt: {name}': 'Anchor point: {name}',

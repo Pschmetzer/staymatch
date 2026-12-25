@@ -401,10 +401,22 @@ const errorText = e => {
   if (cspBlock && Date.now() - cspBlock.at < 60000) return t('Der Browser hat einen Abruf blockiert (Sicherheitsrichtlinie, {host}). Das ist kein Netzfehler. Bitte melde es uns.', { host: cspBlock.host || '?' });
   return t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.');
 };
+const GEOCODE_MS = 15000; // R6-238: hängt Nominatim, bliebe sonst „Schritt 1 von 3“ stehen (ohne AbortSignal.any: ältere Browser)
 async function geocode(city, signal) {
-  const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal }).catch(netFail);
-  if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
-  const choices = SM.placeChoices(await r.json());
+  const ctrl = new AbortController(), stop = () => ctrl.abort();
+  let late = false;
+  const timer = setTimeout(() => { late = true; stop(); }, GEOCODE_MS);
+  if (signal) { if (signal.aborted) stop(); signal.addEventListener('abort', stop); }
+  let results;
+  try {
+    const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal: ctrl.signal });
+    if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
+    results = await r.json();
+  } catch (e) {
+    if (late) throw SM.failure('server', t('Die Ortssuche antwortet nicht – bitte gleich nochmal versuchen.'));
+    netFail(e);
+  } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', stop); }
+  const choices = SM.placeChoices(results);
   if (!choices.length) throw noRetry(t('Stadt nicht gefunden'));
   return choices;
 }
