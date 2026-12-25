@@ -89,3 +89,15 @@ test('R6-258: Häkchen „Muss“ in den Wünschen, „Nie“ derselben Kategori
   assert.equal(saved(w, 'sm_people')[0].veto, undefined);
   assert.equal($('input[data-veto="kids"]').checked, false);
 });
+
+test('R6-260: jede Karte zeigt bei Gruppen die Spannweite, allein nicht', () => {
+  const card = ppl => {
+    const a = { name: 'X', lat: 48, lon: 11, centerDist: 500, tier: 2, nearest: { transit: 100 }, counts: Object.fromEntries(Object.keys(SM.CATEGORIES).map(k => [k, 10])),
+      norm: { party: 1, chill: 0.2, food: 0.5, transit: 0.5, sights: 0.2 } };
+    a.group = SM.groupScore(a.norm, ppl);
+    return { a, html: SM.cardHtml(a, 0, { ranked: [a], pois: [], ppl: ppl.map(p => ({ ...p, w: SM.weightsOf(p) })), r: 800, pool: [a], stats: {}, medCentre: 0, awards: [[]], minDist: 1200, relevant: [], byTotal: [a] }, { url: '#', key: 'X', sortMode: 'fair' }) };
+  };
+  const two = card([{ name: 'A', type: 'party' }, { name: 'B', type: 'chill' }]);
+  assert.ok(two.html.includes(`Zufriedenheit in der Gruppe: ${Math.min(...two.a.group.scores)}–${Math.max(...two.a.group.scores)}`));
+  assert.ok(!card([{ name: 'A', type: 'party' }]).html.includes('Zufriedenheit in der Gruppe'));
+});

@@ -646,6 +646,8 @@
       return `<button type="button" class="chip btn2 ${s < 40 ? 'low' : s >= 70 ? 'high' : ''}" data-i="${i}" data-p="${j}" aria-expanded="false" aria-controls="bd-${i}">${s < 40 ? '⚠ ' : s >= 70 ? '✓ ' : ''}${escapeHtml(p.name)}: ${s}</button>`;
     }).join('');
     const abnbT = t('Unterkünfte hier auf Airbnb ansehen: {name} (neuer Tab)', { name: escapeHtml(a.name) }), chipsT = t('Zufriedenheit je Person. Anklicken zeigt die Zusammensetzung.');
+    // Spannweite (R6-260): wie ungleich sich das Viertel verteilt, auch bei gleichem Gesamtwert
+    const spread = solo ? '' : mu(t('Zufriedenheit in der Gruppe: {min}–{max}', { min: a.group.min, max: Math.max(...a.group.scores) }));
     const parts = solo ? breakdown(a.norm, ppl[0].w, a.group.total, ppl[0]) : [];
     const solobd = solo && parts.length ? mu(t('So setzt sich der Wert zusammen: {parts}', { parts: parts.map(x => `${escapeHtml(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') })) : '';
     const c = a.counts;
@@ -685,7 +687,7 @@
       <div class="bar" aria-hidden="true"><i style="width:${a.group.total}%"></i></div>
       <div>${escapeHtml(summary(a, ppl))}</div>${tie}
       ${i < 3 && downside(a, ppl) ? mu(escapeHtml(downside(a, ppl))) : ''}
-      ${chips ? `<div class="chips" role="group" aria-label="${chipsT}">${chips}</div>` : ''}${solobd}
+      ${chips ? `<div class="chips" role="group" aria-label="${chipsT}">${chips}</div>` : ''}${spread}${solobd}
       <div class="breakdown" id="bd-${i}" hidden></div>
       ${whys}${thin}
       <details class="more"><summary>${t('Details')}</summary>
