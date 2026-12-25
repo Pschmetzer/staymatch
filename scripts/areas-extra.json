@@ -26,7 +26,7 @@
   { "name": "Huertas", "lat": 40.4130, "lon": -3.6985 },
   { "name": "Moncloa", "lat": 40.4350, "lon": -3.7190 }
  ] },
- "rom": { "add": [
+ "rom": { "maxKm": 6, "add": [
   { "name": "Campo de' Fiori", "lat": 41.8956, "lon": 12.4722 },
   { "name": "Piazza Navona", "lat": 41.8992, "lon": 12.4731 },
   { "name": "Ghetto", "lat": 41.8925, "lon": 12.4763 }
