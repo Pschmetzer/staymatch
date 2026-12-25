@@ -256,6 +256,10 @@
     ].map(w).join('|')), false, false],
   ].map(([label, re, pos, flip]) => [label, U(EXTRA[label] ? new RegExp(re.source + '|' + EXTRA[label].map(w).join('|')) : re), pos, flip]);
   const NEG = U(/\b(nicht|kein|keine|keinen|nie|not|never|no|wasn't|isn't|pas|jamais|aucun\p{L}*|sans|nunca|sin|nada|tampoco|non|mai|senza|niente|niet|geen|nooit|zonder|bez|brak|nigdy|żadn\p{L}*)\b/);
+  // Muster ohne Umdrehen: eine Verneinung direkt davor („war nicht zu heiß“, „no thin walls“) hebt den Treffer auf
+  const DROP_IF_NEGATED = ['thinwalls', 'noac', 'anders als im Inserat', 'Matratze schlecht'];
+  // „unbequem“ zählt nur fürs Bett, wenn im selben Teilsatz eines vorkommt (nicht „unbequeme Stühle“)
+  const BED_WORD = U(/bett|matratze|schlafsofa|schlafcouch|kissen|\bbeds?\b|mattress|pillow|\blit\b|matelas|\bcama\b|colch[oó]n|\bletto\b|materass|matras|łóżk|materac/);
   // R9: „sans doute“, „sin duda“ … sind keine Verneinung; Verneinung gilt nur im selben Teilsatz
   const NO_DOUBT = new RegExp(U(/\b(sans (aucun )?doute|sin (ninguna )?duda|senza dubbio|zonder twijfel|bez wątpienia|ohne frage|without a doubt)\b/).source, 'giu');
   const CLAUSE = U(/[,;:–—]|\b(aber|und|sondern|but|and|et|mais|pero|y|maar|ma|e|ale|oraz)\b/g);
@@ -290,6 +294,8 @@
         // R7: Verneinung auch im Treffer selbst („Gastgeber war nicht freundlich“, „WLAN war nicht schlecht“)
         const negated = flip && (NEG.test(before) || NEG.test(m[0]));
         const isPos = negated ? !pos : pos;
+        if (DROP_IF_NEGATED.includes(label) && NEG.test(before.trim().split(/\s+/).slice(-2).join(' '))) continue;
+        if (label === 'Bett unbequem' && !isPos && !BED_WORD.test(before + m[0] + s.slice(m.index + m[0].length).split(CLAUSE_G)[0])) continue;
         if (!isPos && CALMED.test(s.slice(m.index + m[0].length))) continue;
         const key = (isPos ? '+' : '-') + (negated ? 'n' : 'p') + label;
         const e = counts.get(key) || { pos: isPos, id: label, negated: !!negated, n: 0 };
