@@ -51,3 +51,19 @@ test('check-html: indexierbare Seite braucht canonical, description, genau ein h
   assert.equal(bad.status, 1);
   for (const re of [/canonical/, /description/, /2 <h1>/, /width\/height/]) assert.match(bad.stderr, re);
 });
+
+test('check-links: prüft href/src in web/*.html und Markdown unter web/', (t) => {
+  const dir = tmpDir(t, {
+    'web/index.html': '<a href="/app#karte">a</a><a href="/plugin">p</a><a href="staymatch-plugin.zip">z</a><script src="/app.js"></script>',
+    'web/app.html': '<h2 id="karte">k</h2><a href="index.html">s</a>',
+    'web/app.js': '',
+    'web/vercel.json': '{"redirects":[{"source":"/plugin","destination":"/"}]}',
+  });
+  const ok = run('check-links.mjs', dir);
+  assert.equal(ok.status, 0, ok.stderr);
+  fs.writeFileSync(path.join(dir, 'web', 'kaputt.html'), '<a href="/weg">a</a><a href="/app#weg">b</a><img src="weg.png">');
+  fs.writeFileSync(path.join(dir, 'web', 'NOTICE.md'), '[x](weg.txt)');
+  const bad = run('check-links.mjs', dir);
+  assert.equal(bad.status, 1);
+  for (const re of [/Ziel fehlt: \/weg/, /Anker nicht gefunden: \/app#weg/, /Ziel fehlt: weg\.png/, /NOTICE\.md: Datei nicht gefunden: weg\.txt/]) assert.match(bad.stderr, re);
+});
