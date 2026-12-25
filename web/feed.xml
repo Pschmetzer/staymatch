@@ -161,6 +161,7 @@
 &lt;/ul&gt;
 &lt;h3&gt;Geändert&lt;/h3&gt;
 &lt;ul&gt;
+&lt;li&gt;Plugin-Panel: Bei 1 bis 2 Nächten steht der Anteil der Fixgebühren an jeder Karte, kleine Fixgebühren sind hervorgehoben (R7-496). Zeigt die Karte einen Gesamtpreis, rechnet die Wertung mit diesem.&lt;/li&gt;
 &lt;li&gt;Abhängigkeiten der Werkzeuge: Tests laufen mit jsdom 31, der Release-Workflow nutzt &lt;code&gt;actions/attest-build-provenance&lt;/code&gt; v4.&lt;/li&gt;
 &lt;li&gt;Weiß als Standard, Lade-Karte mit Countdown und Schritten im Viertel-Finder, helle Varianten der Startseiten-Fotos (#41).&lt;/li&gt;
 &lt;li&gt;Website-Adresse in canonical, Open Graph, hreflang, Sitemap, &lt;code&gt;robots.txt&lt;/code&gt; und Stadtseiten ist jetzt &lt;code&gt;https://staymatch.pro&lt;/code&gt; (das Plugin nutzt weiter die alte Vercel-Adresse). Sitemap enthält die Stadtseiten.&lt;/li&gt;

@@ -524,8 +524,10 @@
     // Die Annahme steht sichtbar in info/assumption; ohne Gebührenwerte der Seite bleibt es bei Nächte × Preis.
     const total0 = tripTotal(l, ctx.nights);
     const estimate = total0 != null && !l.isTotal && l.allTotal == null && ctx.feeMedian ? total0 / (1 - ctx.feeMedian) : null;
-    const total = estimate ?? total0;
-    const assumption = total0 != null && !l.isTotal && l.totalPrice != null
+    // R7-496: zeigt die Karte auch den Gesamtpreis (mit Gebühren), gilt der statt der Rechnung Nächte × Nachtpreis
+    const shown = total0 != null && !l.isTotal && feeShareOf(l, ctx.nights) != null ? l.allTotal : null;
+    const total = shown ?? estimate ?? total0;
+    const assumption = total0 != null && shown == null && !l.isTotal && l.totalPrice != null
       ? (estimate != null ? t('rank.assume.fees', { n: ctx.nights, price: money(l.totalPrice, l.currency), pct: Math.round(ctx.feeMedian * 100) }) : t('rank.assume.nofees', { n: ctx.nights, price: money(l.totalPrice, l.currency) }))
       : null;
     // R5-100: Budget und Preis nur vergleichen, wenn die Währung stimmt. R5-92: nicht bei flexiblen Daten / Monatsmiete.
