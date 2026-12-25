@@ -168,7 +168,7 @@ Dateipfade: `ext/` = `extension/`.
 ## I. Tests, CI, Release 🟠
 
 - [x] R5-132 🔴 `.github/workflows/release.yml`: kein `npm ci --prefix tests`. Die 21 DOM-Tests in `plugin-dom.test.js` werden still übersprungen, der Job bleibt grün. In CI bei fehlendem jsdom hart scheitern (`CI=1`). [dc-task:3262967406] Schon umgesetzt: `release.yml` und `ci.yml` führen `npm ci --prefix tests` aus und brechen ab, wenn jsdom nicht ladbar ist.
-- R5-133 🟠 `release.yml`: nur Node 22, nur `node --test`, nicht `npm run check`. Kein Abgleich `package.json`-Version gegen `manifest.json`. `--generate-notes` statt CHANGELOG-Abschnitt. Es gibt noch kein Tag, der Workflow wurde nie ausprobiert.
+- [x] R5-133 🟠 `release.yml`: nur Node 22, nur `node --test`, nicht `npm run check`. Kein Abgleich `package.json`-Version gegen `manifest.json`. `--generate-notes` statt CHANGELOG-Abschnitt. Es gibt noch kein Tag, der Workflow wurde nie ausprobiert. [dc-task:2367590647] Schon umgesetzt: `release.yml` prüft Tag gegen Manifest und `package.json`, nimmt den CHANGELOG-Abschnitt, läuft mit `npm test`, `check:static` und ZIP-Prüfung. Node 22 reicht hier, die Matrix 22/24/26 läuft in `ci.yml`. Mit einem echten Tag ausprobiert ist der Workflow noch nicht.
 - R5-134 🟠 `ci.yml`: Online-Linkcheck bei jedem Push, kann an fremden 5xx scheitern (besser wöchentlich), kein `timeout-minutes`, kein npm-Cache. Actions nur per Tag, nicht per SHA gepinnt.
 - R5-135 🟠 `.github/dependabot.yml`: nur `github-actions`, `tests/` (jsdom) fehlt.
 - R5-136 🟠 `.github/scripts/check-size.mjs`: `web/app.js` hat 52 KB bei 60 KB Grenze, Frühwarnung ab 90 %. `web/data/` und Bilder fehlen im Check.
