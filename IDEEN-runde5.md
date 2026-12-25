@@ -188,7 +188,7 @@ Dateipfade: `ext/` = `extension/`.
 - [x] R5-147 🟠 `LUMINA-PROMPTS.md`: offene „TODO Nutzer“-Prompts, `web/media/` leer, „Lumina“ ist nirgends erklärt. Umsetzen oder entfernen. [dc-task:3887209748] Erledigt: keine offenen Prompts, `web/media/` ist gefüllt; Lumina erklärt, veralteter Hero-Verweis in beiden READMEs ersetzt.
 - [x] R5-148 🟠 `IDEEN.md` ist über 1000 Nummern lang und wird neu nummeriert. `check-domains.mjs` und die PR-Vorlage verweisen auf Nummern (z. B. 595). Besser Issues als Quelle oder eine kurze `ROADMAP.md` mit ~10 Punkten. [dc-task:3989551152] Status: PR; `ROADMAP.md` angelegt, Nummernverweise in `check-domains.mjs`, PR-Vorlage und CONTRIBUTING ersetzt.
 - [x] R5-149 🟠 `CONTRIBUTING.md`: Satz zum Vercel-Auto-Deploy für Außenstehende unverständlich. Glossar (Viertel, Typ, Direkt-Modus, Pool) und Datenflussskizze Web → `bridge.js` → `chrome.storage` → `rank.js`. Englische Fassung für internationale Beiträge. [dc-task:1322846750] Status: PR; Deploy-Satz, Glossar und Datenfluss standen schon auf main, neu `CONTRIBUTING.en.md`.
-- R5-150 🟠 `README.md` und `README.de.md` ohne Abgleich der Abschnitte. `shared/i18n.js` ist ein leeres Gerüst, `t()` wird nirgends aufgerufen, wird aber in Web und Plugin mitkopiert.
+- [x] R5-150 🟠 `README.md` und `README.de.md` ohne Abgleich der Abschnitte. `shared/i18n.js` ist ein leeres Gerüst, `t()` wird nirgends aufgerufen, wird aber in Web und Plugin mitkopiert. [dc-task:2930101616] Status: PR; READMEs abgeglichen (Safari-Absatz, Test dafür). `shared/i18n.js` ist inzwischen genutzt (Plugin, `extension/strings.js`) und wird nicht mehr ins Web kopiert.
 
 ## K. Daten und Städte 🟢
 

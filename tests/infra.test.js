@@ -100,3 +100,14 @@ test("CSP: script-src ohne 'unsafe-inline'; keine Seite hat Inline-Skript oder I
     assert.ok(!/href="javascript:/i.test(html), `${path.relative(web, f)}: javascript:-Adresse`);
   }
 });
+
+// R5-150: README und CONTRIBUTING gibt es in zwei Sprachen; die Abschnitte dürfen nicht auseinanderlaufen
+test('README und README.de haben gleich viele Abschnitte, Codeblöcke und Skriptverweise', () => {
+  const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+  const shape = (f) => ({
+    abschnitte: (read(f).match(/^## /gm) || []).length,
+    bloecke: (read(f).match(/^\s*```/gm) || []).length,
+    skripte: [...new Set(read(f).match(/scripts\/[\w.-]+/g))].sort(),
+  });
+  assert.deepEqual(shape('README.md'), shape('README.de.md'));
+});

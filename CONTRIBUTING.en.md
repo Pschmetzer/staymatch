@@ -61,7 +61,7 @@ There is no server in between.
 
 | Folder | Content |
 |---|---|
-| `shared/` | **Only source** of shared code: `core.js` (copied to web and extension) and `i18n.js` (translation engine, copied to the extension; its dictionaries are in `extension/strings.js`). |
+| `shared/` | **Only source** of shared code: `core.js` (copied to web and extension) and `i18n.js` (translation engine, copied to the extension only; its dictionaries are in `extension/strings.js`, the website has its own `web/i18n.js`). |
 | `web/` | Static web app (only this folder is uploaded to Vercel). `scoring.js` scores neighbourhoods, `app.js` is the neighbourhood finder. |
 | `extension/` | Chrome extension (MV3, loadable unpacked). |
 | `scripts/` | City data, city pages, build, dev server, ZIP, deploy. |
