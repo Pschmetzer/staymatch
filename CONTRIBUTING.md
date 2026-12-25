@@ -53,6 +53,16 @@ Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus
 
 Version in `extension/manifest.json` und `package.json` erhöhen, ebenso `softwareVersion` im JSON-LD von `web/index.html` und `web/en.html` (ein Test prüft das), in [CHANGELOG.md](CHANGELOG.md) eintragen, dann Tag setzen (`git tag v0.5.1 && git push origin v0.5.1`). Der Release-Workflow baut das ZIP und legt ein Release als **Entwurf** an; veröffentlichen von Hand auf GitHub. Builds zwischen zwei Releases tragen im Manifest `version_name` mit Commit-Kurz-SHA. Der Tag muss zur Manifest-Version passen.
 
+## Suchmaschinen-Verifizierung (für Betreuende)
+
+Google Search Console und Bing Webmaster Tools zeigen Indexierungsfehler der Domain erst nach der Verifizierung. Einmalig, mit den eigenen Konten:
+
+1. Google: in der Search Console die Property vom Typ **Domain** `staymatch.pro` anlegen und den angezeigten TXT-Eintrag beim DNS-Anbieter setzen. Kein Meta-Tag: DNS gilt für alle Unterseiten und Protokolle und bleibt bei Umbauten der Seite erhalten.
+2. Bing: in den Webmaster Tools die Website aus der Search Console importieren (oder per DNS-Eintrag bestätigen).
+3. In beiden `https://staymatch.pro/sitemap.xml` einreichen.
+
+Den TXT-Eintrag im DNS stehen lassen, sonst verfällt die Verifizierung.
+
 ## Begriffe und Datenfluss
 
 - **Viertel**: Stadtteil, den die App nach Orten in der Nähe (Cafés, Haltestellen, Parks …) bewertet.
