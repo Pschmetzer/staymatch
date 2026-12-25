@@ -38,3 +38,14 @@ test('R6-326: gespeicherte Städte mit Name und Größe, einzeln löschbar', dom
   assert.equal(w.document.activeElement, box.querySelector('summary'));
   w.close();
 });
+
+test('R6-327: die Karte bekommt einen Maßstab nur in Metern', dom, () => {
+  const w = boot(), got = [];
+  w.L = { control: { scale: o => ({ addTo: m => got.push([o.imperial, m]) }) } };
+  const map = { on() {} };
+  w.dispatchEvent(new w.CustomEvent('staymatch:map', { detail: map }));
+  assert.equal(got.length, 1);
+  assert.equal(got[0][0], false);
+  assert.equal(got[0][1], map);
+  w.close();
+});

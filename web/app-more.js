@@ -128,6 +128,7 @@
   $('pointCentre').onclick = () => { if (map) checkPoint(map.getCenter()); };
   addEventListener('staymatch:map', e => {
     map = e.detail;
+    window.L.control.scale({ imperial: false }).addTo(map); // R6-327: Größe des Umkreises einordnen
     map.on('click', ev => { if (checking) checkPoint(ev.latlng); });
     map.on('moveend', () => { if ($('heatOn').checked) heatSoon(); });
   });
@@ -135,6 +136,7 @@
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
   const style = document.createElement('style');
   style.textContent = `#results.compact { display:none } #compactTable table { width:100%; border-collapse:collapse } #compactTable th, #compactTable td { border:1px solid var(--line); padding:4px 8px; text-align:left } #compactTable { overflow-x:auto } #compactTable a { color:var(--accent) }
+    #map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }
     @media print {
       :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#333; --line:#bbb }
       body { background:#fff; color:#000 }
