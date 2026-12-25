@@ -636,7 +636,7 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 458. [x] **R7-458** 🟢 **Fehler ohne Annotation** (`.github/workflows/ci.yml:44`) Testfehler stehen nur im Log. `--test-reporter=spec --test-reporter-destination=stdout` plus JUnit-Datei, oder einen GitHub-Reporter, damit Fehler an der Zeile im PR erscheinen. (S) Status: PR; schon auf main (.github/scripts/gh-annotate.mjs meldet Fehler als Annotation), nur abgehakt. [dc-task:1370345517]
 459. [x] **R7-459** 🟢 **Job-Summary ohne Größen** (`.github/scripts/check-size.mjs:24`) Größen (app.js, Daten Brotli, ZIP) nach `$GITHUB_STEP_SUMMARY` schreiben; Wachstum je PR wird sichtbar. (S) Status: PR; Seiten- und Skriptgrößen standen schon auf main, dazu kommen jetzt Städtedaten (Brotli) und Plugin-ZIP. [dc-task:4115181816]
 460. [x] **R7-460** 🟢 **Dependabot ohne Abkühlzeit** (`.github/dependabot.yml:5`, `:9`) Frisch veröffentlichte, evtl. kompromittierte Versionen kommen sofort. `cooldown: { default-days: 7 }`. (S) Status: PR; schon auf main (cooldown mit 7 Tagen in .github/dependabot.yml), nur abgehakt. [dc-task:4063015358]
-461. **R7-461** 🟢 **Keine CODEOWNERS** (`.github/`) Für `.github/workflows/`, `shared/`, `web/data/` Pflicht-Review durch die Inhaberin bzw. den Inhaber festlegen (wirkt mit Ruleset). (S)
+461. [x] **R7-461** 🟢 **Keine CODEOWNERS** (`.github/`) Für `.github/workflows/`, `shared/`, `web/data/` Pflicht-Review durch die Inhaberin bzw. den Inhaber festlegen (wirkt mit Ruleset). (S) Status: PR; .github/CODEOWNERS angelegt, zur Pflicht wird es erst mit dem Ruleset (R7-448). [dc-task:2045055309]
 
 ### Release (release.yml, build-plugin-zip.sh, deploy.sh)
 
