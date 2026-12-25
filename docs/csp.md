@@ -1,6 +1,6 @@
 # Content-Security-Policy (web/)
 
-- `script-src 'self'`: kein `unsafe-inline`. Seitenskripte liegen in `web/theme-*.js`, `home-de.js`, `home-en.js`, `app-boot.js`, `app-ui.js`, `page404.js`
+- `script-src 'self'`: kein `unsafe-inline`. Seitenskripte liegen in `web/theme-*.js`, `home-page.js` (beide Startseiten), `app-boot.js`, `app-ui.js`, `page404.js`
   (der Build minifiziert sie und hängt `?v=Hash` an). Ein Test in `tests/infra.test.js` schlägt an, wenn eine Seite wieder ein Inline-Skript
   oder ein Ereignisattribut (`onclick=…`) bekommt; JSON-LD (`type="application/ld+json"`) ist Daten und nicht betroffen.
   Hashes in `vercel.json` waren nicht nötig, weil es so keine Inline-Skripte mehr gibt (Hashes pro Route hätten die Header-Regeln vervielfacht).

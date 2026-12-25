@@ -56,7 +56,7 @@ test('R5-114: Kartenverschieben behält das Panel; getippter Betrag übersteht e
   input().focus(); input().value = '12';
   doc.querySelector('main').insertAdjacentHTML('beforeend', D.cardHtml({ id: '555', price: 480, rating: '4.7' }));
   await api.handleSearch();
-  assert.notEqual(shadow(doc, 'sm-search').querySelector('.box'), box, 'neue Treffer bauen das Panel neu');
+  assert.match(shadow(doc, 'sm-search').querySelector('.box').textContent, /5 Unterkünfte/, 'neue Treffer zeichnen das Panel neu'); // seit R6-42 bleibt der Kasten selbst stehen
   assert.equal(input().value, '12');
   assert.equal(shadow(doc, 'sm-search').activeElement, input());
   assert.equal(chrome.data.quick?.budgetNight ?? null, null, 'noch nicht gespeichert');

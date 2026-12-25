@@ -14,7 +14,7 @@ const web = path.join(root, 'web');
 const C = require(path.join(web, 'core.js'));
 require(path.join(web, 'scoring.js'));
 const SM = globalThis.StayMatch;
-// Öffentliche Adresse der Website (Plugin-APP_URL in shared/core.js zeigt noch auf die alte Vercel-Adresse)
+// Öffentliche Adresse der Website
 const BASE = 'https://staymatch.pro';
 
 // Reisetypen: Schlüssel in core.js PRESETS, Überschrift, Kurzbeschreibung
@@ -56,7 +56,7 @@ const airbnb = (a, city) => SM.airbnbUrl({ lat: a.lat, lon: a.lon, name: a.name,
 export function rankCity(d) {
   // Gleiche Logik wie die Web-App (shared/core.js, web/scoring.js): nur echte Viertel, Plätze zählen als Orte,
   // Viertel mit zu wenig Orten oder zu weit vom Zentrum fallen heraus, Empfehlungen mit Mindestabstand (pickDiverse)
-  const { areas, raw } = C.splitRows(C.rowsToTags(d.fields, d.rows), SM.categoriesOf);
+  const { areas, raw } = C.splitRows(C.fileTags(d), SM.categoriesOf);
   const pois = SM.dedupePois(raw);
   SM.scoreAreas(areas, pois, RADIUS);
   SM.annotateCentre(areas, SM.fromFile(d).geo);
@@ -393,7 +393,7 @@ ${nbHtml(key, ctx, 'en')}
 <footer>
 <p>Data: © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">source</a>.</p>
 <p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.</p>
-<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/datenschutz" hreflang="de">Datenschutz</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
+<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
 </footer>
 </main>
 <div class="sticky"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></div>
@@ -452,7 +452,7 @@ ${cards}
 <p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="/app" hreflang="de">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
 <footer>
 <p>${de ? 'Daten: © OpenStreetMap-Mitwirkende' : 'Data: © OpenStreetMap contributors'}, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">${de ? 'Quelle' : 'source'}</a>.</p>
-<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="/datenschutz"${de ? '' : ' hreflang="de"'}>Datenschutz</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
 </footer>
 </main>
 <script src="/staedte-filter.js" defer></script>

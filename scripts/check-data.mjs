@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, appendFileSync } from 'node:fs';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { createRequire } from 'node:module';
-import { VERSION, MIN_ROWS, BBOX_MARGIN, NAME_WARN, LICENSE, queryHash } from './city-data.mjs';
+import { VERSION, MIN_ROWS, BBOX_MARGIN, NAME_WARN, LICENSE, queryHash, expand } from './city-data.mjs';
 
 const require = createRequire(import.meta.url);
 const C = require('../shared/core.js');
@@ -45,7 +45,7 @@ for (const f of files) {
   if (br > BR_EACH) errors.push(`${f}: ${br} Bytes Brotli > ${BR_EACH}`);
   const err = m => errors.push(`${f}: ${m}`), warn = m => warnings.push(`${f}: ${m}`);
   let d;
-  try { d = JSON.parse(buf); } catch (e) { err('kein gültiges JSON: ' + e.message); continue; }
+  try { d = expand(JSON.parse(buf)); } catch (e) { err('kein gültiges JSON: ' + e.message); continue; }
   if (!Object.values(index).includes(f)) err('steht nicht in index.json');
   if (d.v !== VERSION) err(`Schema-Version v=${d.v}, erwartet ${VERSION}`);
   if (d.license !== LICENSE || !String(d.attribution).includes('OpenStreetMap')) err('license/attribution fehlt');
