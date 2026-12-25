@@ -10,6 +10,6 @@ for (const file of ['app.html', 'en/app.html']) {
     assert.match(h, /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/);
     assert.match(h, /\.stickybar \{ position:sticky; bottom:0;[^}]*calc\(8px \+ env\(safe-area-inset-bottom\)\)/);
     assert.match(h, /\bbody \{[^}]*env\(safe-area-inset-right\)[^}]*env\(safe-area-inset-left\)/);
-    assert.match(h, /\.stickybar \{ position:static; padding-bottom:8px; \}/); // nicht klebend: keine Lücke im Formular
+    assert.match(h, /\.stickybar\.kb \{ position:static; padding-bottom:8px; \}/); // R6-315: nur bei offener Tastatur nicht klebend, dann ohne Lücke im Formular
   });
 }

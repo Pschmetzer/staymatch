@@ -152,7 +152,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 #formToggle { display:none; width:100%; margin-bottom:10px; }
 /* Personenzeilen kompakt (Desktop): niedrigere Felder, engerer Abstand; am Handy bleiben 44 px Tippfläche */
 @media (min-width:901px) { .person input, .person select { padding:5px 9px; border-radius:10px; font-size:0.875rem; } .person { gap:4px; } .person button { min-height:32px; } .pbox { margin-bottom:4px; } }
-@media (max-width:900px) { #formToggle.on { display:block; } #formBody.collapsed { display:none; } .stickybar.kb { position:static; } html { scroll-padding-bottom:96px; } }
+@media (max-width:900px) { #formToggle.on { display:block; } #formBody.collapsed { display:none; } .stickybar.kb { position:static; padding-bottom:8px; } html { scroll-padding-bottom:96px; } }
 @media (max-height:480px) { .stickybar { position:static; } html { scroll-padding-bottom:0; } }
 
 /* Suchformular im Stil einer Buchungskarte */
@@ -285,7 +285,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     </div>
     <fieldset id="wishes" class="wishes">
       <legend>Was ist dir bei der Unterkunft wichtig?</legend>
-      <div class="sep">Ohne Plugin wirken nur „Ganze Unterkunft“, „Luxus“ (Airbnb-Link und Hinweise hier) und „Ruhig“ (Viertel-Wertung). Alle anderen Wünsche prüft nur das Plugin.</div>
+      <div class="sep">Ohne Plugin wirken nur „Ganze Unterkunft“ und „Luxus“ (Airbnb-Link und Hinweise hier) sowie „Ruhig“ (Viertel-Wertung). Alle anderen Wünsche prüft nur das Plugin.</div>
       <label><input type="checkbox" value="whole"> Ganze Unterkunft, kein Zimmer</label>
       <label><input type="checkbox" value="luxury"> Luxus <small>(Hotel-Stil, Suite, Villa, Penthouse)</small></label>
       <label><input type="checkbox" value="private"> Kein gewerblicher Anbieter</label>

@@ -703,7 +703,8 @@
   function fitBadge(a, lux) {
     if (!(lux.perRoom > 0)) return '<span class="bfit" hidden></span>';
     const n = luxNeed(a.tier, lux.idx), ok = lux.perRoom >= n;
-    return `<span class="bfit badge ${ok ? 'tip' : 'thin'}">${ok ? t('Budget passt zur Lage (Schätzung)') : t('Budget knapp: hier eher ab {n} € pro Nacht und Zimmer', { n })}</span>`;
+    const text = ok ? t('Budget passt zur Lage (Schätzung)') : t('Budget knapp: hier eher ab {n} € pro Nacht und Zimmer', { n });
+    return `<span class="bfit badge ${ok ? 'tip' : 'thin'}">${text}</span>`;
   }
 
   function cardHtml(a, i, v, o) {
