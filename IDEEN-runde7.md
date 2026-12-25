@@ -255,7 +255,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 184. **R7-184** 🟢 **Zahlenfelder ändern sich beim Scrollen mit dem Mausrad** (`web/app.html:226`) Fokussiertes `type=number` reagiert in Chrome auf das Rad, das Budget springt um 50. `type=text` mit `inputmode=numeric` oder `wheel` abfangen. (S)
 185. **R7-185** 🟢 **Fairness-Regler ohne sprechenden Wert** (`web/app.html:288`) Screenreader sagen „60“. `aria-valuetext` „60 % unzufriedenste Person, 40 % Schnitt“ in `updateFair` setzen. (S)
 186. **R7-186** 🟢 **Personen-Labels in 10 px Großbuchstaben** (`web/app.html:153`) „WOHIN?“, „ANREISE“ in 10 px sind am Handy schwer lesbar. Mindestens 12 px. (S)
-187. **R7-187** 🟢 **Speichern im privaten Modus scheitert still** (`web/app.js:5`) `store.set` schluckt jeden Fehler. Einmalig melden „Dein Browser speichert nichts, nutze den Teilen-Link“. (S)
+187. **R7-187** 🟢 **Speichern im privaten Modus scheitert still** (`web/app.js:5`) `store.set` schluckt jeden Fehler. Einmalig melden „Dein Browser speichert nichts, nutze den Teilen-Link“. (S) [x] [dc-task:0510341123] Status: erledigt, bereits auf main (einmaliger Hinweis bei Speicherfehler, store.set in web/app.js).
 188. **R7-188** 🟢 **Namensfelder nach Löschen: Fokus springt immer auf „+ Person“** (`web/app.js:114`) Bei langen Listen verliert man die Stelle. Fokus auf das ✕ der nächsten Zeile oder den vorherigen Namen. (S)
 
 ### D. Ergebnisse und Erklärung
