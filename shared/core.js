@@ -145,6 +145,20 @@
     return areas.filter(a => distM(a, center) <= maxDist);
   }
 
+  // Freizeitparks tragen ihre Themenbereiche oft als place=neighbourhood („Nickelodeon Land“, „Naturaleza“). Overpass liefert vom
+  // Park nur den Mittelpunkt, keine Fläche: erst ab PARK_MIN verschiedenen „Vierteln“ im Umkreis von PARK_NEAR gelten sie als
+  // Parkbereiche. Zoos bleiben außen vor, um sie herum liegen oft mehrere echte Viertel (Amsterdam, Antwerpen, Málaga).
+  const PARK_NEAR = 300, PARK_MIN = 3;
+  function parkSections(tags) {
+    const places = tags.filter(isArea), out = new Set();
+    for (const p of tags) {
+      if (p.tourism !== 'theme_park') continue;
+      const at = { lat: +p.lat, lon: +p.lon }, near = places.filter(a => distM(at, { lat: +a.lat, lon: +a.lon }) <= PARK_NEAR);
+      if (new Set(near.map(a => norm(a.name))).size >= PARK_MIN) near.forEach(a => out.add(a));
+    }
+    return out;
+  }
+
   // Gleicher Schlüssel oder der kürzere (≥ 5 Zeichen) steht als ganze Wörter im längeren: „Eixample“ in „Dreta de l'Eixample“
   const sameAreaKey = (a, b) => {
     if (a === b) return true;
@@ -156,11 +170,12 @@
   // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
   function splitRows(tags, categoriesOf, center) {
     const areas = [], raw = [];
+    const inPark = parkSections(tags);
     let fast = 0;
     for (const t of tags) {
       const lat = +t.lat, lon = +t.lon;
       if (!lat) continue;
-      if (isArea(t)) {
+      if (isArea(t) && !inPark.has(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
         if (!dup) areas.push({ name: t.name, lat, lon, key });
