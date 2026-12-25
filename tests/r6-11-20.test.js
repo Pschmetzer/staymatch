@@ -67,3 +67,17 @@ test('R6-13: die Karte nennt Art und Sterne', { skip }, async () => {
   const { box } = await panel({}, searchBody([{ ...DEFAULT[0], title: '4-Sterne Hotel Mitte' }, DEFAULT[1]]));
   assert.deepEqual([...box().querySelectorAll('.hotel-class')].map(e => e.textContent), ['🏨 Hotel · 4 Sterne laut Titel']);
 });
+
+test('R6-14: Sterne als Ziffer, Wort, „5*“ und Emoji; 4 und 5 verschieden gewichtet', () => {
+  const n = t => R.titleStars(t)?.n ?? null;
+  for (const t of ['5-Sterne Lage', 'Fünf-Sterne-Haus', '5* Suite', 'Hotel 5*', '⭐⭐⭐⭐⭐ Loft', '★★★★★', 'Five-star flat', '5 stars', 'cinq étoiles', '5 estrellas', '5 stelle', 'cinco estrelas']) assert.equal(n(t), 5, t);
+  assert.equal(n('4-Sterne Hotel'), 4);
+  assert.equal(n('Vier Sterne'), 4);
+  assert.equal(n('⭐️⭐️⭐️⭐️'), 4);
+  for (const t of ['4,95 ★', '95* sauber', '5-Sterne-Bewertungen', '5-star host', '5 Betten', '⭐ Top', '2-Sterne', '15 stars', '5 min zum Stern']) assert.equal(n(t), null, t);
+  const lux = title => R.luxuryInfo({ kind: 'Wohnung', title });
+  assert.equal(lux('Fünf-Sterne-Apartment').state, true);
+  assert.equal(lux('4-Sterne Apartment').state, null);
+  assert.ok(lux('4-Sterne Apartment').level > 0);
+  assert.equal(lux('4* mit Pool').state, true);
+});
