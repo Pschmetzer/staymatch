@@ -163,7 +163,7 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 159. **R6-159** **[Build] Zwei Läufe überschneiden sich** (content-search.js:39-85) – `handleSearch` ist asynchron, `lastSig` wird vor den `await`s gesetzt; ein langsamer älterer Lauf überschreibt `lastView` des neueren (Race) – Laufnummer prüfen – M. Status: PR [dc-task:3894274554]
 160. **R6-160** **[Build] Fehler lässt Signatur hängen** (content-search.js:45,50-60) – Wirft ein `await`, ist `lastSig` schon gesetzt, die Seite wird nie neu bewertet; im `catch` zurücksetzen – S. Status: PR [dc-task:2474671714]
 161. **R6-161** **[Build] Hintergrund-Tab rechnet weiter** (content-common.js:177-183) – Observer und 1-s-Intervall laufen auch im verdeckten Tab; bei `document.hidden` pausieren – S. Status: PR [dc-task:1427177516]
-162. **R6-162** **[Build] Reise-Wechsel setzt Panel zurück** (content-common.js:65) – Jeder `trip`-Write (auch unveränderte) ruft `reset()+route()`; vergleichen, dann erst neu aufbauen – S
+162. **R6-162** **[Build] Reise-Wechsel setzt Panel zurück** (content-common.js:65) – Jeder `trip`-Write (auch unveränderte) ruft `reset()+route()`; vergleichen, dann erst neu aufbauen – S. Status: PR [dc-task:2074575196]
 163. **R6-163** **[Popup] Geschmack mit Mittelwert** (popup.js:38) – Zeigt Durchschnitt, das Ranking nutzt Median (`buildTaste`, rank.js:135); Zahlen unterscheiden sich – gleiche Funktion verwenden – S
 164. **R6-164** **[Popup] Links ohne `rel`** (popup.js:44,54) – `target="_blank"` ohne `rel="noopener"` – S
 165. **R6-165** **[Popup] Empfehlungen ohne Foto und Luxus-Marke** (popup.js:53-60, content-search.js:81) – `lastSearch.top` speichert kein Bild/Luxus-Flag; „✨“-Marke und `image` (nur CDN, Schalter aus Punkt 31) in den Top-10 – S

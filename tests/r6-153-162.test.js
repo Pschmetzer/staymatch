@@ -129,3 +129,18 @@ test('R6-161: ein im Hintergrund geöffneter Tab wird einmal gelesen', { skip },
   first.release();
   assert.ok(await until(() => /Titel 111/.test(panelText(doc))));
 });
+
+test('R6-162: dieselbe Reise noch einmal gespeichert lässt das Panel stehen, eine geänderte baut es neu', { skip }, async () => {
+  const trip = { savedAt: 1, city: 'Barcelona', people: ['a', 'b'], nights: 4, budget: 2400, checkin: '2026-05-01', areas: [] };
+  const chrome = chromeMock({ trip });
+  const { doc } = makePage({ body: searchBody(), chrome, test: { diagDelay: 60_000 } });
+  const box = () => shadow(doc, 'sm-search')?.querySelector('.box');
+  assert.ok(await until(box));
+  await sleep(30);
+  const current = box();
+  await chrome.storage.local.set({ trip: { ...trip } });
+  await sleep(30);
+  assert.equal(box(), current, 'unveränderte Reise: kein Neuaufbau');
+  await chrome.storage.local.set({ trip: { ...trip, savedAt: 2, budget: 1800 } });
+  assert.ok(await until(() => box() && box() !== current));
+});
