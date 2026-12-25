@@ -86,9 +86,12 @@
     return (l.scamSignals || []).map(s => t('rank.scam', { s }));
   }
 
-  function priceScore(total, budget) {
+  function priceScore(total, budget, lux) {
     if (total == null || !budget) return null;
     const r = total / budget;
+    // R6-5: Wunsch „Luxus“: am besten bei 80–100 % des Budgets, günstig bleibt ab 0,75 (also nie „über Budget“);
+    // drüber fällt sie steil auf die normale Kurve zurück
+    if (lux) return r <= 0.8 ? 0.75 + 0.25 * (r / 0.8) ** 2 : r <= 1 ? 1 : Math.max(priceScore(total, budget), 1 - (r - 1) * 10);
     // stetig: sehr günstig 0,8 (evtl. Haken) → ideal bei 50 % → 0,8 am Budget → drüber schnell schlechter
     if (r <= 0.5) return 0.8 + 0.4 * r;
     if (r <= 1) return 1 - (r - 0.5) * 0.4;
@@ -368,11 +371,12 @@
     // R5-100: Budget und Preis nur vergleichen, wenn die Währung stimmt. R5-92: nicht bei flexiblen Daten / Monatsmiete.
     const curMismatch = !!(ctx.budgetCurrency && l.currency && normCur(l.currency) !== normCur(ctx.budgetCurrency));
     const priceBlocked = curMismatch || !!ctx.priceUnsure || !!l.priceImplausible;
+    const lux = (ctx.wishes || []).includes('luxury');
     const parts = {
       area: area ? area.total / 100 : null,
       rating: ratingScore(effectiveRating(l), l.reviewCount, ctx.ratingPrior ?? 4.6),
       // ohne Nächtezahl bei Nachtpreis: nur mit Budget pro Nacht vergleichbar (Direkt-Modus), sonst kein Preis-Teil
-      price: priceBlocked ? null : total != null ? priceScore(total, budget) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight) : null),
+      price: priceBlocked ? null : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
       wishes: wish.value,
       beds: solo ? null : bedScore(l, people, ctx.ownBed), // eine Person: keine Betten-Wertung
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),

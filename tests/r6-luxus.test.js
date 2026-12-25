@@ -34,3 +34,17 @@ test('R6-3: mehr Hinweise geben eine höhere Stufe und eine höhere Wertung', ()
   assert.equal(R.luxuryInfo({ title: 'Neu', badges: ['Luxe'] }).level, 0.9);
   assert.equal(R.wishScore({ title: 'Studio' }, ['luxury'], {}).value, null, 'unbekannt bleibt unbekannt');
 });
+
+test('R6-5: im Luxus-Modus ist nahe am Budget am besten', () => {
+  const p = r => R.priceScore(r * 1000, 1000, true);
+  assert.equal(p(0.8), 1);
+  assert.equal(p(1), 1);
+  assert.ok(p(0.5) < p(0.8));
+  assert.ok(p(0.1) >= 0.75, 'günstig gilt nicht als „über Budget“');
+  for (let r = 1.03; r < 1.6; r += 0.01) assert.equal(p(r), R.priceScore(r * 1000, 1000), `über Budget unverändert bei ${r}`);
+  let prev = p(0);
+  for (let r = 0.01; r < 1.6; r += 0.01) { assert.ok(Math.abs(p(r) - prev) <= 0.11, `Sprung bei ${r}`); prev = p(r); }
+  const l = { totalPrice: 90, isTotal: false };
+  const ctx = { budgetPerNight: 100, areas: [] };
+  assert.ok(R.scoreListing(l, { ...ctx, wishes: ['luxury'] }).parts.price > R.scoreListing(l, ctx).parts.price);
+});
