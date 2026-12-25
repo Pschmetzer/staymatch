@@ -211,7 +211,7 @@ Web-App
 - R5-163 🟢 Stufenfrei zur Bahn (`wheelchair=*`), Hunde und Familie (`dog=yes`, `playground`), Lärmschicht für Städte mit offenen Lärmkarten.
 - R5-164 🟢 Exporte: GeoJSON/KML der Top-Viertel, Druckansicht (`@media print`), Kompaktmodus als Tabelle, Reise-Steckbrief als reiner Text.
 - R5-165 🟢 Städte per `<datalist>` aus `index.json` vorschlagen (ohne Nominatim-Autocomplete, das verboten ist). Tastaturkürzel (`/`, `J/K`, `F`).
-- R5-166 🟢 Statische Stadtseiten `/staedte/barcelona` aus `data/*.json` per Skript („Beste Viertel für Paare/Familien/Party“), `FAQPage`- und `WebApplication`-JSON-LD, `llms.txt`, `lastmod` in `sitemap.xml`.
+- [x] R5-166 🟢 Statische Stadtseiten `/staedte/barcelona` aus `data/*.json` per Skript („Beste Viertel für Paare/Familien/Party“), `FAQPage`- und `WebApplication`-JSON-LD, `llms.txt`, `lastmod` in `sitemap.xml`. [dc-task:1971208950] Status: PR. Stadtseiten und lastmod gab es schon; neu: sichtbare FAQ mit FAQPage-JSON-LD, WebApplication, llms.txt, lastmod der Übersichten. Paare: keine eigene Gewichtung, die Antwort sagt das.
 - R5-167 🟢 Overpass-Zwischenstand: veraltete Daten (`stale-if-error`) mit Hinweis „Stand TT.MM.“ anzeigen, statt nichts.
 - R5-168 🟢 „Alle sehen, was drin steckt“: Live-Badge in der App, welche Hosts gerade kontaktiert werden (Nominatim, Overpass, Kacheln).
 
