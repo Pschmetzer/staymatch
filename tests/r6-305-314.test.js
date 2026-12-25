@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { bootApp, tick, hasDom, web } = require('./helpers/app-dom.js');
+const { bootApp, tick, until, search, hasDom, web } = require('./helpers/app-dom.js');
 
 const read = f => fs.readFileSync(path.join(web, f), 'utf8');
 const set = (w, id, v) => { const el = w.document.getElementById(id); el.value = v; el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); };
@@ -34,4 +34,34 @@ test('R6-306: mit Familie in der Gruppe oder nur Babys kein Hinweis; in Gruppen 
   assert.equal(group.document.getElementById('kidsHint').hidden, true, 'Babys brauchen keine Spielplätze');
   set(group, 'kids', '1');
   assert.equal(group.document.getElementById('kidsFamily').textContent, 'Ja, für Ada');
+});
+
+// Minimales Leaflet: zählt nur, wie oft Schichtgruppen gebaut werden
+function fakeLeaflet(w) {
+  const calls = { groups: 0 };
+  const any = () => { const o = new Proxy(function () {}, { get: (_, k) => (k === 'then' ? undefined : k === Symbol.toPrimitive ? () => 0 : o), apply: () => o, construct: () => o }); return o; };
+  const stub = any();
+  w.L = new Proxy({}, { get: (_, k) => (k === 'layerGroup' ? () => { calls.groups++; return stub; } : k === 'Browser' ? { mobile: false } : k === 'Control' ? { extend: () => function () { return stub; } } : stub[k]) });
+  return calls;
+}
+
+test('R6-307: Karte baut Schichten nur bei geänderter Rangliste oder Karten-Option neu', { skip: !hasDom }, async () => {
+  let calls;
+  const w = bootApp({ storage: { sm_people: [{ name: 'Ada', type: 'party' }, { name: 'Ben', type: 'chill' }] }, beforeScripts: x => { calls = fakeLeaflet(x); } });
+  const $ = id => w.document.getElementById(id);
+  await search(w, 'Salzburg');
+  await until(() => calls.groups > 0);
+  const n = calls.groups;
+  const name = w.document.querySelector('#people input');
+  name.value = 'Adele'; name.dispatchEvent(new w.Event('input', { bubbles: true }));
+  await tick(400);
+  assert.equal(calls.groups, n, 'neuer Name: nichts neu gezeichnet');
+  assert.match($('results').textContent, /Adele/, 'gerechnet wurde trotzdem');
+  $('mapWho').value = '0'; $('mapWho').dispatchEvent(new w.Event('change'));
+  assert.ok(calls.groups > n, 'andere Person auf der Karte: neu gezeichnet');
+  const m = calls.groups;
+  $('radius').value = '1200'; $('radius').dispatchEvent(new w.Event('change'));
+  await tick(500);
+  assert.ok(calls.groups > m, 'anderer Umkreis: neu gezeichnet');
+  assert.deepEqual(w.errors, []);
 });
