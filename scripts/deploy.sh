@@ -61,6 +61,12 @@ done
 code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/diese-seite-gibt-es-nicht") || code=000
 [ "$code" = 404 ] || fail "unbekannte Seite liefert $code (erwartet 404)"
 
+# Live muss die Hauptdomain nennen, sonst liegt ein alter Stand online (Suchmaschinen folgen canonical, robots, sitemap).
+# Gilt auch mit SITE_URL: Die Verweise zeigen immer auf staymatch.pro.
+curl -s "$SITE/" | grep -q 'canonical" href="https://staymatch\.pro/"' || fail "Startseite: canonical zeigt nicht auf https://staymatch.pro/"
+curl -s "$SITE/robots.txt" | grep -q '^Sitemap: https://staymatch\.pro/sitemap\.xml' || fail "robots.txt: Sitemap zeigt nicht auf https://staymatch.pro"
+curl -s "$SITE/sitemap.xml" | grep -q '<loc>https://staymatch\.pro/</loc>' || fail "sitemap.xml nennt https://staymatch.pro/ nicht"
+
 # Header: nosniff überall, CSP je Route (nur /app darf Fremddienste, Startseite nicht)
 hdr() { curl -sI "$SITE$1" | tr -d '\r' | grep -i "^$2:" || true; }
 for p in / /en /app /staedte/rom; do

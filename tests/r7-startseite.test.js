@@ -160,6 +160,13 @@ test('vercel.json: www leitet zuerst und mit Pfad auf staymatch.pro', () => {
   assert.equal(vercel.redirects.filter((r) => r.has).length, 1);
 });
 
+test('deploy.sh: Die Host-Prüfungen im Smoke-Test treffen auf den Stand im Repo zu', () => {
+  const sh = fs.readFileSync(path.join(root, 'scripts', 'deploy.sh'), 'utf8');
+  const checks = [...sh.matchAll(/^curl -s "\$SITE(\/[\w.]*)" \| grep -q '([^']*staymatch[^']*)' \|\| fail /gm)];
+  assert.deepEqual(checks.map((c) => c[1]), ['/', '/robots.txt', '/sitemap.xml']);
+  for (const [, p, rx] of checks) assert.match(read(p === '/' ? 'index.html' : p.slice(1)), new RegExp(rx, 'm'), p);
+});
+
 test('Stadtkacheln der Startseite zusammen unter 900 KB', () => {
   const dir = path.join(web, 'media', 'staedte');
   // je Kachel lädt der Browser nur eine Größe (R6-232: -340 per srcset), darum getrennt zählen
