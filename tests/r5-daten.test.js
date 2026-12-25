@@ -109,6 +109,16 @@ test('sitemap.xml: jede Adresse hat eine Seite, canonical stimmt', () => {
   }
 });
 
+test('sitemap.xml: Startseite DE/EN mit denselben hreflang-Angaben wie die Seiten', () => {
+  const xml = fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8');
+  const html = fs.readFileSync(path.join(web, 'index.html'), 'utf8');
+  const want = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(m => `${m[1]} ${m[2]}`);
+  for (const loc of ['https://staymatch.pro/', 'https://staymatch.pro/en']) {
+    const entry = xml.split('<url>').find(u => u.includes(`<loc>${loc}</loc>`));
+    assert.deepEqual([...entry.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(m => `${m[1]} ${m[2]}`), want, loc);
+  }
+});
+
 test('CSP in vercel.json erlaubt alle Overpass-Server aus core.js', () => {
   const v = JSON.parse(fs.readFileSync(path.join(web, 'vercel.json'), 'utf8'));
   const csp = v.headers.find(h => h.source === '/app').headers.find(h => h.key === 'Content-Security-Policy').value;
