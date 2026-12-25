@@ -325,7 +325,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 
 ### J. Bewertungslogik
 
-236. **R7-236** 🟢 **Dedupe hängt von der Reihenfolge ab** (`web/scoring.js:84`) Kette A–B 25 m, B–C 25 m, A–C 50 m: Reihenfolge A,B,C behält A und C, Reihenfolge B,A,C nur B. Vor dem Dedupe nach Wichtigkeit (Name, Wikidata) sortieren, dann ist das Ergebnis stabil. (S)
+236. **R7-236** 🟢 **Dedupe hängt von der Reihenfolge ab** (`web/scoring.js:84`) Kette A–B 25 m, B–C 25 m, A–C 50 m: Reihenfolge A,B,C behält A und C, Reihenfolge B,A,C nur B. Vor dem Dedupe nach Wichtigkeit (Name, Wikidata) sortieren, dann ist das Ergebnis stabil. (S) [x] erledigt: dedupePois wählt nach Wikidata, Name, Lage (PR) [dc-task:0845485839]
 237. **R7-237** 🟢 **Schwellen der Viertel-Auswahl stehen in `app.js`** (`web/app.js:480`) „10 Orte“, „2 relevante“, „Gewicht ≥ 0,3“ sind ungetestet und nur im UI-Code. Als `eligibleAreas()` nach `scoring.js` ziehen, dann sind Fehler wie beim Shopping-Typ testbar. (S)
 238. **R7-238** 🟢 **Leere Kategorie zählt in `relevant` mit** (`web/app.js:480`) Allgemeiner Fall des Shopping-Fehlers: Hat die Stadt in einer Kategorie 0 Orte (Sport in Lissabon live meist nur wenige), sollte sie nicht über das Ausblenden entscheiden. Nur Kategorien mit Stadtsumme > 0 nehmen. (S)
 239. **R7-239** 🟢 **Gleichstand-Hinweis nur bei fairer Sortierung** (`web/app.js:578`) Bei „Höchster Schnitt“ oder „Beste für Lena“ fehlt „fast gleichauf“. Auf den jeweiligen Sortierwert anwenden. (S)
