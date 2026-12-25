@@ -78,3 +78,16 @@ test('R6-67: Plakette sitzt links unten am Foto, nicht oben rechts', { skip }, a
   await D.until(() => b.style.top === '188px');
   assert.equal(b.style.top, '188px');
 });
+
+test('R6-68: Plakette kurz, lang bei Fokus und Hover, Enter öffnet die Begründung', { skip }, async () => {
+  const { w, doc } = await boot();
+  const b = doc.querySelector('[data-staymatch-badge]');
+  assert.match(b.textContent, /^\d+$/);
+  b.focus();
+  assert.match(b.textContent, /^StayMatch \d+ · /);
+  b.blur();
+  assert.match(b.textContent, /^\d+$/);
+  b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await D.until(() => /Warum /.test(box(doc).textContent));
+  assert.ok(box(doc).querySelector('.item[role="status"]'));
+});

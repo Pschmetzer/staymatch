@@ -438,7 +438,10 @@
       if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.whyId = l.id; SMC.rootOf('sm-search')?.querySelector('.box')?.classList.remove('min'); chrome.storage.local.set({ 'min:sm-search': false }); renderSearch(); }; // nur Maus-Abkürzung: das Panel zeigt dieselben Infos
       const pp = l.rank.ppn?.person;
       // R7 E: Screenshot-Modus: nur die Punkte, ohne Preis und ohne Tooltip
-      b.textContent = settings.scoreOnly ? String(s) : `StayMatch ${s}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}`;
+      const seen = seenIds.has(l.id) && !settings.scoreOnly;
+      // R6-68: kurz nur der Wert, damit wenig Foto verdeckt ist; die lange Form beim Überfahren oder mit Tastaturfokus
+      const short = `${s}${seen ? ' 👁' : ''}`;
+      const full = settings.scoreOnly ? short : `StayMatch ${s}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}${seen ? t('search.badge.seen') : ''}`;
       // R7: Airbnbs Skripte können das title-Attribut lesen: keine Namen der Mitreisenden hinein
       b.title = settings.scoreOnly ? '' : [t('search.badge.click'), ...(l.rank.coverage && l.rank.coverage.have < l.rank.coverage.of ? [t('search.badge.parts', { have: l.rank.coverage.have, of: l.rank.coverage.of })] : []), ...l.rank.why, ...l.rank.warn].filter(x => !privateNames.some(n => x.includes(n) || /mag das|mögen das|likes this|like this/.test(x))).join(' · ');
       // Top-3 hervorgehoben, „schon angesehen“ (du hast die Unterkunftsseite geöffnet) als Zusatz an der Plakette
@@ -446,7 +449,17 @@
       card.style.outline = rank >= 0 && !settings.scoreOnly ? '3px solid #e0475b' : '';
       card.style.outlineOffset = rank >= 0 ? '-3px' : '';
       if (rank >= 0) b.dataset.top = String(rank + 1); else delete b.dataset.top;
-      if (seenIds.has(l.id) && !settings.scoreOnly) b.textContent += t('search.badge.seen');
+      // Tastatur: Fokus zeigt die lange Form, Enter/Leertaste öffnet die Begründung im Panel
+      const show = () => { b.textContent = b.matches(':focus') || b.dataset.hover ? full : short; };
+      if (settings.scoreOnly) { b.removeAttribute('tabindex'); delete b.dataset.hover; b.onmouseenter = b.onmouseleave = b.onfocus = b.onblur = b.onkeydown = b.onclick = null; }
+      else {
+        b.setAttribute('tabindex', '0');
+        b.onmouseenter = () => { b.dataset.hover = '1'; show(); };
+        b.onmouseleave = () => { delete b.dataset.hover; show(); };
+        b.onfocus = b.onblur = show;
+        b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') b.onclick(e); };
+      }
+      show();
       card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
     }
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)

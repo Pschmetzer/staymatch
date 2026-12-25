@@ -19,6 +19,8 @@ test('Suchseite: Panel mit Top 3, Plaketten an den Karten, Preis pro Person und 
   assert.match(box.textContent, /\d+ € p\. P\.\/Nacht/); // seit #44: Hotel-Karte mit Kurzform
   const badges = [...doc.querySelectorAll('[data-staymatch-badge]')];
   assert.equal(badges.length, 4);
+  assert.match(badges[0].textContent, /^\d+$/); // R6-68: Kurzform
+  badges[0].onmouseenter();
   assert.match(badges[0].textContent, /^StayMatch \d+ · \d+ € p\. P\.\/Nacht$/);
   // Gast-Favorit 111 (4,92 bei 210, 5 Betten) steht vorne
   assert.equal(box.querySelector('.item .rank').textContent, '1');
