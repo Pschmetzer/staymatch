@@ -835,7 +835,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 611. [x] [dc-task:1687910451] **R7-611** 💡 **Größen- und Zahlgrenze** „nur kleine Hunde“, „max. 1 Haustier“, „keine Katzen“ aus den Hausregeln gegen deine Angabe prüfen. `houseRules`. (S) *(teils schon auf main (petLimits in extras.js); neu: Höchstzahl wird mit der Tierzahl der Airbnb-Suche verglichen. Tierart und -größe fragt StayMatch nicht ab, die bleiben Warnung)*
 612. [x] [dc-task:2652894138] **R7-612** 💡 **Bewertungen mit Hund** „mit unserem Hund“ zählen: Beleg, dass Tiere dort wirklich willkommen sind. `hints.js`. (S) *(schon auf main: Stichwort „dog“ in hints.js zählt „mit unserem Hund“ und zeigt „👍 mit Hund da (n×)“; kein neuer Code)*
 613. [x] [dc-task:2419382433] **R7-613** 💡 **Allergie-Warnung** „Katze lebt hier“, „Gastgeber hat Hund“, „Teppichboden“, „Federbetten“ als Warnung für Allergiker, auch ohne eigene Tiere. Wunsch „tierfrei“ in `WISHES`. (S) *(teils schon auf main: Katze/Hund lebt hier, Teppich, Federbetten und der Wunsch „tierfrei“ (extras.js), Warnung mit diesem Wunsch, sonst Hinweis; neu: „Gastgeber hat Hund/Katze“)*
-614. **R7-614** 💡 **Eingezäunter Garten** Für Hunde zählt „eingezäunt“ mehr als „Garten“. Regex neben `AMENITIES`. (S)
+614. [x] [dc-task:1385244379] **R7-614** 💡 **Eingezäunter Garten** Für Hunde zählt „eingezäunt“ mehr als „Garten“. Regex neben `AMENITIES`. (S) *(schon auf main: Merkmal fencedGarden mit „gut für Hunde“; neu: „nicht eingezäunt“ zählt nicht mehr, Garten ohne Zaunangabe wird mit Hund genannt)*
 615. **R7-615** 💡 **Rauchfrei für Asthmatiker** „Rauchen erlaubt“ in Hausregeln oder „Rauchgeruch“ in Bewertungen als Warnung. `houseRules` plus `hints.js`. (S)
 
 ### Nachhaltigkeit und faire Vermietung

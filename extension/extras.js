@@ -156,7 +156,8 @@
     beach: /strandtücher|sonnenschirm|strandstühle|strandliegen|beach towels|beach umbrella|beach chairs|serviettes de plage/i,
     ski: /skiraum|skikeller|skiaufbewahrung|skibus|ski[- ]in|ski storage|ski room|local à skis/i,
     garden: /garten|innenhof|hinterhof|garden|backyard|patio|jardin|jardín|giardino/i,
-    fencedGarden: /eingezäunt\w*|umzäunt\w*|fenced|clôturé/i,
+    // „nicht eingezäunt“, „not fully fenced“, „unfenced“ sind kein Zaun
+    fencedGarden: /(?<!(?:\bnicht|\bnot|n't|\bnon|\bpas|\bun)[ -]?(?:(?:komplett|vollständig|ganz|fully|completely|entièrement) )?)(?:eingezäunt\w*|umzäunt\w*|\bfenced|clôturé)/i,
     balcony: /balkon|terrasse|balcony|terrace|balcon|terraza|balcone|terrazza/i,
     crib: /kinderbett|babybett|reisebett|\bcrib\b|baby cot|travel cot|lit bébé|cuna/i,
     highchair: /hochstuhl|high ?chair|chaise haute|trona|seggiolone/i,
@@ -418,6 +419,7 @@
       if (f.garden) plus.push(tr(f.fencedGarden ? 'extras.garden.fenced' : 'extras.garden.plain'));
     }
     if (ctx.pets && f.fencedGarden) plus.push(tr('extras.garden.dogs'));
+    else if (ctx.pets && f.garden) info.push(tr('extras.garden.open'));
     if ((kids || (ctx.nights || 0) >= 5) && f.washer) plus.push(tr('extras.washer'));
     else if ((ctx.nights || 0) >= 7 && x.amenRead && !f.washer) info.push(tr('extras.noWasher'));
     // Saison

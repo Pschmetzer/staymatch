@@ -23,3 +23,11 @@ test('R7-613: „Gastgeber hat Hund“ zählt, „keinen Hund“ nicht', () => {
   assert.deepEqual(X.allergy('Gastgeberin hat Hund'), ['Hund lebt in der Unterkunft']);
   for (const s of ['Der Gastgeber hat keinen Hund.', 'We have a dog bed for your pet.', 'Wir haben ein Hundebett.', 'Host has no cats.']) assert.deepEqual(X.allergy(s), [], s);
 });
+
+test('R7-614: eingezäunt nur ohne Verneinung, Hunde-Hinweis ohne Zaun', () => {
+  for (const s of ['Eingezäunter Garten', 'Fully fenced garden']) assert.equal(X.features(s).fencedGarden, true, s);
+  for (const s of ['Der Garten ist nicht eingezäunt.', 'The garden is not fully fenced.', "The yard isn't fenced.", 'Unfenced garden']) assert.equal(X.features(s).fencedGarden, undefined, s);
+  const n = X.roomNotes(X.roomExtras({ desc: 'Garten, nicht eingezäunt.' }), { pets: 1 });
+  assert.ok(n.info.some(w => /Zaun nicht angegeben/.test(w)));
+  assert.ok(!n.plus.some(w => /Eingezäunt/.test(w)));
+});
