@@ -129,7 +129,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 92. **R7-92** 🟢 **Zwei widersprüchliche Einstiegstexte** (`extension/popup.js:67`, `extension/popup.js:73`) Kopf sagt „Öffne einfach eine Airbnb-Suche“, der leere Tab „Öffne im Viertel-Finder …“. Ein Text, Direktweg zuerst. (S) [x] Status: erledigt, bereits auf main (Kopf und leerer Tab nutzen denselben Text popup.start, Airbnb-Suche zuerst). [dc-task:2748355267]
 93. **R7-93** 🟢 **`safeSearchUrl` nur per Regex** (`extension/popup.js:5`) Erlaubt `https://www.airbnb.evil.com/s/…`, während `isRoomUrl` gegen `AIRBNB_DOMAINS` prüft. Gleiche Hostprüfung nutzen. (S) [x] Status: erledigt, bereits auf main (safeSearchUrl prüft gegen AIRBNB_DOMAINS, Test in r7-extension-w3). [dc-task:1123003260]
 94. **R7-94** 🟢 **Popup lädt den ganzen Speicher** (`extension/popup.js:23`) `get(null)` zieht auch `reviewTexts`, Pool und `lastSearch`. Schlüssel zuerst holen (`getKeys`) und nur `l:*` lesen. (M) [x] Status: erledigt, bereits auf main (popup.js readStore liest mit getKeys nur l:* und benötigte Schlüssel, ohne getKeys weiter alles). [dc-task:1444614370]
-95. **R7-95** 🟢 **„zwischenspeicher“ lässt Einklapp-Zustand stehen** (`extension/popup.js:154`) `min:sm-search`/`min:sm-room` bleiben, das Panel bleibt nach Zurücksetzen eingeklappt. In die Liste aufnehmen. (S)
+95. **R7-95** 🟢 **„zwischenspeicher“ lässt Einklapp-Zustand stehen** (`extension/popup.js:154`) `min:sm-search`/`min:sm-room` bleiben, das Panel bleibt nach Zurücksetzen eingeklappt. In die Liste aufnehmen. (S) [x] Status: erledigt, bereits auf main (I.WIPE.zwischenspeicher löscht min:*, Test in r7-extension-w3). [dc-task:4043256736]
 
 ### Sicherheit und Datenschutz
 
