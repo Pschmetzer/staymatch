@@ -17,7 +17,7 @@ Weitere Skripte aus `package.json`: `npm run check:pages` (Stadtseiten, Übersic
 
 Tests liegen in `tests/*.test.js`, benannt nach Thema oder Runde (`r8-…`, `r9-…`, `r10-…`, `ext-…` für die Erweiterung). Wichtig für die Daten und Seiten: `city-data.test.js` (Format und Aufbereitung), `r10-areas-extra.test.js` (Ergänzungen, Filter, Datenreduktion), `r10-stadtseiten-ausbau.test.js` (Stadtseiten, Übersichten, Dataset-JSON-LD, Typ-Filter), `r5-stadtseiten.test.js`, `dev-server.test.js` und `infra.test.js` (Header und Weiterleitungen aus `web/vercel.json`).
 
-`npm run check:links` prüft lokale Links. Mit `node .github/scripts/check-links.mjs --online` werden auch externe Links geprüft (CI macht das).
+`npm run check:links` prüft lokale Links. Mit `node .github/scripts/check-links.mjs --online` werden auch externe Links geprüft. Die CI macht das nur wöchentlich und beim Start von Hand (Job `links` in `.github/workflows/ci.yml`), nicht im Pull Request; dort laufen keine Online-Prüfungen der Links.
 
 ## Plugin ausprobieren
 
