@@ -120,7 +120,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 ### Popup
 
 85. **R7-85** 🔴 **„gesamt“ auch bei Nachtpreisen** (`extension/popup.js:57`) `topRow` schreibt immer „… gesamt“, `lastSearch` speichert `isTotal` nicht. Das schon gespeicherte `stay` zeigen oder `isTotal` mitschreiben. (S) [x] Status: erledigt, bereits auf main (popup.js topPrice unterscheidet Nacht, Monat und gesamt, Test in r7-extension). [dc-task:0560205151]
-86. **R7-86** 🟠 **Geschmack mittelt über Währungen** (`extension/popup.js:38`, `extension/popup.js:40`) Likes in € und $ werden gemittelt und als „€/Nacht“ gezeigt. `R.buildTaste` (ist geladen) je Währung nutzen. (S)
+86. **R7-86** 🟠 **Geschmack mittelt über Währungen** (`extension/popup.js:38`, `extension/popup.js:40`) Likes in € und $ werden gemittelt und als „€/Nacht“ gezeigt. `R.buildTaste` (ist geladen) je Währung nutzen. (S) [x] Status: erledigt, bereits auf main (popup.js profile nutzt buildTaste je Währung). [dc-task:0115841733]
 87. **R7-87** 🟠 **Unterkunft ohne gemerkte Daten öffnen** (`extension/popup.js:44`) `checkin`/`checkout` sind gespeichert (`content-listing.js:50`), der Link öffnet nur `/rooms/ID` ohne Preis und Verfügbarkeit. Daten als Parameter anhängen. (S)
 88. **R7-88** 🟢 **Gleiche Datei nicht zweimal importierbar** (`extension/popup.js:117`) `file.value` bleibt gesetzt, ein zweites `change` kommt nicht. Danach `e.target.value = ''`. (S)
 89. **R7-89** 🟢 **Import ohne Rückmeldung** (`extension/popup.js:123-124`) Nur die Liste ändert sich. „12 übernommen, 3 übersprungen“ anzeigen. (S)
