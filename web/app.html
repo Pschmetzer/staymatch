@@ -233,6 +233,8 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
 .xfs { background:none; border:1px solid var(--line); color:var(--muted); border-radius:10px; height:38px; padding:0 9px; cursor:pointer; font:inherit; font-size:0.875rem; }
 #reshead label, #reshead select { max-width:100%; }
 @media (max-width:520px) { .xduel { grid-template-columns:1fr; } }
+/* Trefferflächen am Handy (R6-323): Haken-Zeilen und summary wie die Knöpfe mindestens 44 px */
+@media (max-width:900px) { summary { min-height:44px; padding:12px 0; } .wishes label, .cmp, .poitog label, .reshead label, label.hint, .trow .veto { min-height:44px; align-items:center; } label.hint { display:flex !important; gap:6px; } label.hint input { width:auto; } .trow .veto { min-width:44px; } .wishes { gap:0; } }
 </style>
 <script src="theme-app.js"></script>
 </head>

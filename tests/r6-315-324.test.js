@@ -93,3 +93,7 @@ test('R6-321: Vergleich nennt Bahn, Zentrum und Preislage', () => {
 test('R6-322: der Vergleich sucht in allen passenden Vierteln, nicht nur in den angezeigten', () => {
   assert.match(read('web/app.js'), /const A = okAreas\.find\(/);
 });
+
+test('R6-323: Haken-Zeilen und summary sind am Handy mindestens 44 px hoch', () => {
+  for (const f of ['web/app.html', 'web/en/app.html']) assert.match(read(f), /@media \(max-width:900px\) \{ summary \{ min-height:44px;[^\n]*\.wishes label, \.cmp,[^\n]*\{ min-height:44px/);
+});
