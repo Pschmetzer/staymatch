@@ -1,0 +1,42 @@
+// Backlog R6-11 bis R6-20: Luxus-Filter, Hinweise, Hotel, Sterne, Galerie. Synthetische Seiten (kein echtes Airbnb).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const D = require('./helpers/dom.js');
+const skip = !D.JSDOM && 'jsdom nicht installiert (npm install --prefix tests)';
+const { chromeMock, searchBody, DEFAULT, shadow, until } = D;
+require('../extension/core.js');
+require('../extension/rank.js');
+const R = globalThis.StayMatchRank;
+test.after(D.closeAll);
+
+const TRIP = { savedAt: 1, city: 'Barcelona', people: ['a', 'b'], nights: 4, budget: 2400, checkin: '2026-05-01', areas: [{ name: 'Gràcia', lat: 41.4, lon: 2.16, total: 82, min: 70, minName: 'Lena' }] };
+async function panel(store = {}, body = searchBody(), opts = {}) {
+  const env = D.makePage({ body, chrome: chromeMock({ trip: TRIP, ...store }), ...opts });
+  const root = () => shadow(env.doc, 'sm-search');
+  const box = () => root()?.querySelector('.box');
+  assert.ok(await until(box), 'Panel fehlt');
+  return { ...env, box, root };
+}
+const names = box => [...box().querySelectorAll('.item.hotel .name')].map(a => a.textContent);
+// eine Luxus-Unterkunft, ein Zimmer (klar kein Luxus), zwei ohne Befund
+const MIXED = searchBody([
+  { ...DEFAULT[0], title: 'Penthouse am Park' },
+  { ...DEFAULT[1], kind: 'Privatzimmer in Gràcia', title: 'Zimmer B' },
+  { ...DEFAULT[2], title: 'Studio C' },
+  { ...DEFAULT[3], title: 'Wohnung D' },
+]);
+
+test('R6-11: „nur Luxus“ blendet Unbekannte aus, sie sind getrennt zuschaltbar', { skip }, async () => {
+  const f = [true, null, false].map(state => ({ rank: { luxury: { state } } }));
+  assert.equal(R.filterListings(f, { lux: true }).length, 1);
+  assert.equal(R.filterListings(f, { lux: true, luxUnknown: true }).length, 2);
+  assert.equal(R.filterListings(f, { luxUnknown: true }).length, 3, 'ohne „nur Luxus“ wirkungslos');
+
+  const { box, chrome } = await panel({ filters: { lux: true } }, MIXED);
+  assert.deepEqual(names(box), ['Penthouse am Park']);
+  const label = () => [...box().querySelectorAll('label')].find(l => /ohne Luxus-Befund/.test(l.textContent));
+  label().querySelector('input').click();
+  await until(() => names(box).length === 3);
+  assert.ok(!names(box).includes('Zimmer B'), 'klar einfache bleiben draußen');
+  assert.equal(chrome.data.filters.luxUnknown, true);
+});

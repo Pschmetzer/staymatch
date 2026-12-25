@@ -647,7 +647,8 @@
       // R8: unbekannter Preis fliegt nicht still raus (wie bei Betten: unbekannt zählt als ok)
       if (f.inBudget && l.rank?.budgetKnown && l.rank.parts.price != null && l.rank.parts.price < 0.75) return false;
       if (f.enoughBeds && l.rank?.parts.beds != null && l.rank.parts.beds < 1) return false; // unbekannt zählt als ok
-      if (f.lux && l.rank?.luxury?.state !== true) return false;
+      // R6-11: „nur Luxus“; mit luxUnknown bleiben Unterkünfte ohne Befund (null) drin, klar einfache (false) nie
+      if (f.lux && l.rank?.luxury?.state !== true && !(f.luxUnknown && l.rank?.luxury?.state !== false)) return false;
       if (f.favorite && !isTrusted(l)) return false;
       if (f.lowFees && l.rank?.feeShare != null && l.rank.feeShare > 0.25) return false; // R7 E: unbekannte Gebühren bleiben drin
       return true;
