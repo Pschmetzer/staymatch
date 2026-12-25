@@ -92,6 +92,8 @@
   // Wer bleibt, entscheidet nicht die Reihenfolge der Antwort: erst Orte mit Wikidata, dann mit Name, bei Gleichstand die Lage (R7-236)
   const rank = p => (p.tags && p.tags.wikidata ? 2 : 0) + (p.name ? 1 : 0);
   const byRank = (a, b) => rank(b) - rank(a) || a.lat - b.lat || a.lon - b.lon || String(a.name || '').localeCompare(String(b.name || ''));
+  // R8-D15: OSM kartiert einen Spielplatz oft als mehrere namenlose Teilflächen (Sand, Geräte): die zählen nicht einzeln
+  const PLAY_PART = 50, isPlay = p => !!(p.tags && p.tags.leisure === 'playground');
   function dedupePois(pois) {
     const cell = 0.003, grid = new Map(), out = new Set();
     for (const p of [...pois].sort(byRank)) {
@@ -102,8 +104,9 @@
       for (let dx = -span; dx <= span && !dup; dx++) for (let dy = -span; dy <= span && !dup; dy++) {
         for (const q of grid.get(`${cx + dx},${cy + dy}`) || []) {
           if (q.cat !== p.cat) continue;
-          if (p.cat !== 'transit' && (q.name || '') !== (p.name || '')) continue;
-          if (distM(p, q) < (green && isGreen(q) ? 400 : lim)) {
+          const part = !p.name && isPlay(p) && isPlay(q);
+          if (p.cat !== 'transit' && !part && (q.name || '') !== (p.name || '')) continue;
+          if (distM(p, q) < (part ? PLAY_PART : green && isGreen(q) ? 400 : lim)) {
             dup = true; // „stufenfrei“ steht oft nur an einem Eingang: beim Zusammenfassen nicht verlieren (R5-163)
             if (p.cat === 'transit' && p.tags && p.tags.wheelchair === 'yes') q.tags = { ...q.tags, wheelchair: 'yes' };
             break;
