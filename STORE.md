@@ -34,7 +34,7 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 
 **Vor dem Einreichen:**
 1. Plugin auf echten Airbnb-Seiten laden und testen (Suchseite UND Unterkunftsseite).
-2. Bilder: Screenshots 1280×800 (Panel auf Suchseite, Popup, Viertel-Finder), kleine Werbekachel 440×280 (Pflicht) und optional große Kachel 1400×560. Echte Screenshots mit „Beispiel“ kennzeichnen.
+2. Bilder: liegen fertig in `store/de/` und `store/en/` (Screenshots 1280×800: Panel auf der Suchseite, Popup, Viertel-Finder; Werbekachel 440×280 (Pflicht) und 1400×560), erzeugt aus der Erweiterung auf einer selbst gebauten Beispielseite und mit „Beispiel“ gekennzeichnet. Neu rendern nach sichtbaren Änderungen: `NODE_PATH=$(npm root -g) node scripts/store-images.mjs` (braucht Playwright).
 3. Länderliste (24 Domains) in `extension/manifest.json` auf getestete Domains kürzen.
 4. `npm run check:store` → baut `web/staymatch-plugin.zip` (ohne `http://localhost` in Manifest und `core.js`) und prüft das Paket: kein `localhost`, Name ≤75 und Kurzbeschreibung ≤132 Zeichen in jeder Sprache, Icons 16/48/128. Dieses ZIP hochladen.
 
