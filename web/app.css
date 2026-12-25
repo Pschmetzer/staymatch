@@ -1,10 +1,10 @@
 /* Viertel-Finder (/app und /en/app). Ausgelagert aus app.html, damit die CSP ohne 'unsafe-inline' auskommt (R6-234). */
 @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-:root { --bg:#0b0b0d; --bg2:#121216; --card:#17171c; --line:#26262d; --text:#f4f4f6; --muted:#9a9aa4; --dim:#8f8f9a; --accent:#ee6074; --accent2:#ff8a5c; --good:#2fbf85; --warn:#e6a23c; --btn:#f4f4f6; --btnText:#0b0b0d; }
+:root { --bg:#0b0b0d; --bg2:#121216; --card:#17171c; --line:#26262d; --text:#f4f4f6; --muted:#9a9aa4; --dim:#8f8f9a; --accent:#9d8cff; --accent2:#c084fc; --good:#2fbf85; --warn:#e6a23c; --btn:#f4f4f6; --btnText:#0b0b0d; }
 :root { color-scheme:dark; }
-:root[data-theme="light"] { color-scheme:light; --bg:#fff; --bg2:#f7f7f7; --card:#fff; --line:#ebebeb; --text:#222; --muted:#6a6a6a; --dim:#717171; --accent:#d70466; --good:#008a05; --warn:#b4560b; --btn:#222; --btnText:#fff; }
-:root { --brand:#e0475b; }
+:root[data-theme="light"] { color-scheme:light; --bg:#fff; --bg2:#f7f7f7; --card:#fff; --line:#ebebeb; --text:#222; --muted:#6a6a6a; --dim:#717171; --accent:#5b47d6; --good:#008a05; --warn:#b4560b; --btn:#222; --btnText:#fff; }
+:root { --brand:#5b47d6; }
 .skip { position:absolute; left:-999px; top:8px; z-index:50; background:var(--btn); color:var(--btnText); padding:8px 14px; border-radius:8px; } .skip:focus { left:8px; }
 .fav { min-width:28px; min-height:28px; }
 .trow.mix { grid-template-columns:86px 1fr; }
@@ -141,7 +141,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .rank-num { min-width:0; overflow-wrap:anywhere; } /* lange Viertelnamen umbrechen statt die Seite zu verbreitern */
 .result.hl, .result.linked { outline:2px solid var(--accent); }
 .result a.sub2 { color:var(--muted); font-size:0.8125rem; }
-.numpin { background:var(--accent); color:#fff; border:2px solid #fff; border-radius:50%; width:24px !important; height:24px !important; display:grid; place-items:center; font-size:0.75rem; font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+.numpin { background:var(--brand); color:#fff; border:2px solid #fff; border-radius:50%; width:24px !important; height:24px !important; display:grid; place-items:center; font-size:0.75rem; font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .numpin.n { background:#666; }
 :root:not([data-theme="light"]) .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
 #intro ol { margin:8px 0 0; padding-left:20px; color:var(--muted); } #intro li { margin-bottom:6px; }
@@ -151,8 +151,8 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 @media (max-width:900px) { #formToggle.on { display:block; } #formBody.collapsed { display:none; } .stickybar { position:static; padding-bottom:8px; } }
 
 /* Suchformular im Stil einer Buchungskarte */
-:root { --shadow:0 6px 16px rgba(0,0,0,.35); --cta1:#d1344a; --cta2:#c2185b; }
-:root[data-theme="light"] { --shadow:0 6px 16px rgba(0,0,0,.12); --cta1:#e61e4d; --cta2:#d70466; }
+:root { --shadow:0 6px 16px rgba(0,0,0,.35); --cta1:#5b47d6; --cta2:#7a3ec4; }
+:root[data-theme="light"] { --shadow:0 6px 16px rgba(0,0,0,.12); --cta1:#5b47d6; --cta2:#7a3ec4; }
 :root[data-theme="light"] nav.top { background:#fff; backdrop-filter:none; }
 :root[data-theme="light"] .logo { color:var(--accent); font-weight:700; letter-spacing:-.02em; }
 :root[data-theme="light"] h1 { font-weight:600; color:#222; }

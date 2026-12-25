@@ -21,3 +21,15 @@ test('Ein Logo: Navigation und Vorschaubild zeigen Kreis und Haus aus favicon.sv
   for (const f of ['web/index.html', 'web/en.html', 'web/app.html', 'web/en/app.html', 'web/vergleich.html', 'web/en/compare.html', 'scripts/og/og.html']) assert.ok(read(f).includes(logo), f);
   for (const f of ['web/site.css', 'web/app.css', 'scripts/og/og.html']) assert.match(read(f), /\.logo i ?\{[^}]*border-radius: ?50%/, f);
 });
+
+test('Eine eigene Markenfarbe, keine Airbnb-Rottöne (R7-301)', () => {
+  assert.match(read('web/favicon.svg'), /fill="#5b47d6"/);
+  const files = ['scripts/og/og.html'];
+  for (const dir of ['web', 'web/en', 'extension']) {
+    for (const f of fs.readdirSync(path.join(__dirname, '..', dir))) if (/\.(css|html|js|svg)$/.test(f)) files.push(`${dir}/${f}`);
+  }
+  for (const f of files) {
+    const s = read(f).replace(/const POI_COLORS = \{[^}]*\};/, ''); // Kategoriefarbe der Karten-Punkte, nicht die Marke
+    assert.doesNotMatch(s, /(#|%23)(ff385c|d70466|e61e4d|e0475b|ee6074|ff5a5f|c22f45|c2334f|c9354f|d1344a|c2185b|ff5c8a)\b/i, f);
+  }
+});
