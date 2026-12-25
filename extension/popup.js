@@ -289,7 +289,8 @@ $('sort').onchange = e => { sortBy = e.target.value; render(); saveUi(); };
 $('onlyBooked').onchange = e => { onlyBooked = e.target.checked; render(); saveUi(); };
 $('list').addEventListener('scroll', saveUi, { passive: true });
 function download(name, text, type) {
-  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click();
+  const url = URL.createObjectURL(new Blob([text], { type })), a = h('a', { href: url, download: name }); a.click();
+  setTimeout(() => URL.revokeObjectURL?.(url), 1000); // R6-146: erst nach dem Start des Downloads freigeben
 }
 // R6-145: Auswahlmenü mit Bestätigungsknopf statt confirm/prompt. Ein Feld für CSV, JSON und Löschen; Esc oder „Abbrechen“ schließt.
 let askFor = null;

@@ -82,3 +82,15 @@ test('R6-145: Menü statt Dialog: Fokus, Esc und Abbrechen ändern nichts, zweit
   assert.equal($('wipe').getAttribute('aria-expanded'), 'false'); assert.equal($('askBackupRow').hidden, true);
   assert.ok(chrome.data['l:1']);
 });
+
+for (const [name, button] of [['popup', 'export'], ['options', 'exportClean']]) {
+  test(`R6-146: ${name}: die Blob-Adresse wird nach dem Download freigegeben`, { skip }, async () => {
+    const { w, doc } = page(name, { 'l:1': { id: '1' } });
+    const freed = [];
+    w.URL.createObjectURL = () => 'blob:x'; w.URL.revokeObjectURL = u => freed.push(u); w.HTMLAnchorElement.prototype.click = () => {};
+    doc.getElementById(button).click();
+    if (name === 'popup') doc.getElementById('askOk').click();
+    await until(() => freed.length, 3000);
+    assert.deepEqual(freed, ['blob:x']);
+  });
+}
