@@ -6,6 +6,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ### Unterkunftsseite und Empfehlung (R7-671, R7-672, R7-679)
 - Plugin: Warnung, wenn der Gastgeber keine deiner Browser-Sprachen spricht.
+- Plugin: Der Hinweis „antwortet erst innerhalb eines Tages“ erscheint auch, wenn die Anreise heute ist.
 
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.

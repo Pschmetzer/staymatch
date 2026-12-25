@@ -17,6 +17,7 @@
     <content type="html">&lt;h3&gt;Unterkunftsseite und Empfehlung (R7-671, R7-672, R7-679)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Warnung, wenn der Gastgeber keine deiner Browser-Sprachen spricht.&lt;/li&gt;
+&lt;li&gt;Plugin: Der Hinweis „antwortet erst innerhalb eines Tages“ erscheint auch, wenn die Anreise heute ist.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;

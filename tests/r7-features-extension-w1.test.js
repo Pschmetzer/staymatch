@@ -105,6 +105,9 @@ test('R7E Gastgeber, Lizenz, Selbstauskunft, Werbewörter, Tageslicht, Saison, S
   assert.ok(X.roomNotes(x, { nights: 30 }).info.some(w => /28 Nächten/.test(w)));
   const soon = X.roomNotes(x, { checkin: '2026-05-02', responseTime: 'day', now: Date.parse('2026-05-01') });
   assert.ok(soon.warn.some(w => /Sofortbuchung/.test(w)));
+  const slow = now => X.roomNotes(x, { checkin: '2026-05-02', responseTime: 'day', now: Date.parse(now) }).warn.some(w => /Sofortbuchung/.test(w));
+  assert.equal(slow('2026-05-02T15:00:00Z'), true, 'Anreise heute');
+  assert.equal(slow('2026-05-03T01:00:00Z'), false, 'Anreise vorbei');
   assert.ok(X.roomNotes(X.roomExtras({ amen: 'WLAN' }), { checkin: '2026-07-20', lat: 41, text: 'Dachgeschoss mit Blick' }).warn.some(w => /Dachgeschoss/.test(w)));
 });
 
