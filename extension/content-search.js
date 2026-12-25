@@ -55,7 +55,7 @@
   // Vergleich: eigene Auswahl (2 bis 4, auch aus dem Verlauf) oder die Top 3
   const MAX_CMP = 4;
   const fromItem = i => ({ id: i.id, title: i.title, kind: i.kind || null, locality: i.locality || null, rating: i.rating ?? null, reviewCount: i.reviewCount ?? null,
-    totalPrice: i.pricePerNight ?? null, isTotal: false, currency: i.currency || null, lat: i.lat ?? null, lon: i.lon ?? null, beds: i.beds ?? null, bedrooms: i.bedrooms ?? null, baths: i.baths ?? null, badges: i.badges || [], image: i.image || null });
+    totalPrice: i.pricePerNight ?? null, isTotal: false, currency: i.currency || null, lat: i.lat ?? null, lon: i.lon ?? null, beds: i.beds ?? null, sleeps: i.sleeps ?? null, bedrooms: i.bedrooms ?? null, baths: i.baths ?? null, badges: i.badges || [], image: i.image || null });
   function compareList() {
     const top = currentTop();
     const ids = (quick.compare || []).filter(Boolean);
@@ -350,6 +350,8 @@
 
   const trustLabel = l => (l.badges || []).filter(b => R.isTrusted({ badges: [b] })).map(R.badgeLabel).join(' · ');
 
+  const noPrice = (l, list) => list.filter(x => x !== l.rank.priceLine?.text);
+
   function renderSearch() {
     const { ctx, trip, count, pages, quality: q } = lastView;
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
@@ -484,7 +486,7 @@
       h('ul', {}, insights.map(x => h('li', {}, x))),
       shifts.length || fsug ? h('div', { class: 'muted' }, t('search.more.open'), ...shifts.flatMap(x => [h('a', { href: x.url, target: '_blank', rel: 'noopener' }, x.label), ' · ']), fsug ? h('a', { href: fsug.url, target: '_blank', rel: 'noopener' }, fsug.text) : null) : null,
       typeof speechSynthesis !== 'undefined' && top.length ? h('span', {}, h('button', { onclick: speak }, t('search.speak.start')), ' ', h('button', { onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null) : null;
-    const inBudget = lastView.ranked.filter(l => l.rank.parts.price != null && l.rank.parts.price >= 0.75).length;
+    const inBudget = lastView.ranked.filter(l => l.rank.parts.price != null && l.rank.parts.price >= R.PRICE_OK).length;
     const tn = topCount();
     // R6-64: Sammlung über mehrere Seiten → „dieser Seite“ wäre falsch
     panel('sm-search', pages > 1 ? t('search.title.pool', { n: tn, count, pages }) : trip && ctx.people > 1 ? t('search.title.group', { n: tn }) : ctx.people === 1 ? t('search.title.solo', { n: tn }) : (/^\/wishlists\//.test(location.pathname) ? t('search.title.wishlist', { n: tn }) : t('search.title.page', { n: tn })), [
@@ -506,14 +508,14 @@
         class: quick.wishes.includes(k) ? 'on' : '', 'aria-pressed': String(quick.wishes.includes(k)),
         title: t('search.reviewWish.title'),
         onclick: () => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] }),
-      }, chip(`${{ quiet: '🤫', clean: '🧽', wifi: '📶' }[k]} ${w[0]}`)))),
+      }, chip(`${{ quiet: '🤫', clean: '🧽', wifi: '📶', aircon: '🌬️', stairs: '🪜', bed: '🛌', asListed: '📸' }[k]} ${w[0]}`)))),
       moreWishes,
       quick.wishes.some(k => R.WISHES[k] || R.REVIEW_WISHES[k]) ? h('div', { role: 'group', 'aria-label': t('search.must.aria'), class: 'muted' }, t('search.must.label'),
         quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]).map(k => { const cb = h('input', { type: 'checkbox', checked: musts().includes(k) ? '' : null }); cb.onchange = () => setQuick({ must: cb.checked ? [...musts(), k] : musts().filter(x => x !== k) }); return h('label', { style: 'display:inline-block;margin-left:8px' }, cb, ' ', wishName(k)); })) : null,
       h('div', { class: 'chips', role: 'group', 'aria-label': t('search.filters.aria') }, FILTER_KEYS.map(k => h('button', {
         class: filters[k] ? 'on' : '', 'aria-pressed': String(!!filters[k]),
         // R7: aria-disabled statt disabled: bleibt fokussierbar, die Erklärung ist per aria-describedby erreichbar
-        ...(k === 'budget' && !budgetKnown ? { 'aria-disabled': 'true', 'aria-describedby': 'sm-budget-hint', title: t('search.filter.noBudget'), style: 'opacity:.5;cursor:not-allowed' } : {}),
+        ...(k === 'budget' && !budgetKnown ? { 'aria-disabled': 'true', 'aria-describedby': 'sm-budget-hint', title: t('search.filter.noBudget'), style: 'opacity:.5;cursor:not-allowed' } : k === 'budget' ? { title: t('search.filter.budgetTitle') } : {}),
         onclick: async () => { if (k === 'budget' && !budgetKnown) return; filters[k] = !filters[k]; await chrome.storage.local.set({ filters }); lastView.saveLast?.(); applyBadges(); renderSearch(); },
       }, chip(filterLabel(k))))),
       !budgetKnown ? h('div', { class: 'muted', id: 'sm-budget-hint' }, t('search.filter.noBudgetHint')) : null,
@@ -550,7 +552,11 @@
         distanceLine(l.rank.area),
         l.rank.visitWarnings.length ? h('div', { class: 'warn visit-flag' }, t('search.visitFlag', { n: l.rank.visitWarnings.length })) : null,
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
+        // R6-34 (main): großer Preis pro Nacht; R6-123: der Preistext der Wertung steht nur hier, nicht doppelt in der Liste
         priceBlock(l, ctx.nights),
+        l.rank.priceLine?.warn ? h('div', { class: 'warn' }, '⚠️ ' + l.rank.priceLine.text) : null,
+        h('ul', {}, noPrice(l, l.rank.why).map(w => h('li', {}, w)), noPrice(l, l.rank.warn).map(w => h('li', { class: 'warn' }, '⚠️ ' + w)), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
+          i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),
         priceFixUi(l),
         cardLines(l, i),
         h('button', { 'data-sm': 'hide', 'aria-label': t('search.hide.aria', { title: l.title || l.kind }), onclick: () => setHidden([...lastView.hidden, l.id]).catch(e => console.debug('StayMatch:', e)) }, t('search.hide'))))
