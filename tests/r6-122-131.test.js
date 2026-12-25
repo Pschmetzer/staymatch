@@ -32,3 +32,15 @@ test('R6-125: „im Budget“ reicht bis etwa 2 % drüber', () => {
   assert.equal(inBudget(1030), 0);
   assert.equal(R.PRICE_OK, 0.75);
 });
+
+test('R6-126: Gleichstand unabhängig von der Eingangsreihenfolge', () => {
+  const mk = (id, rating, reviewCount) => ({ id, rating, reviewCount });
+  // gleiche Punkte, Preis unbekannt: mehr Belege zuerst, sonst nach Id
+  const list = [mk('c', null, null), mk('b', null, null), mk('a', null, null)];
+  const ids = l => R.rankListings(l, {}).map(x => x.id).join('');
+  assert.equal(ids(list), 'abc');
+  assert.equal(ids([...list].reverse()), 'abc');
+  const rated = [mk('x', 5, 1000), mk('y', 5, 2000)];
+  const out = R.rankListings(rated, {});
+  if (out[0].rank.score === out[1].rank.score) assert.equal(out[0].id, 'y');
+});
