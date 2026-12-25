@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Arbeiten und Urlaub (R7-593, R7-596 bis R7-599)
+- Plugin: Souterrain wird als „wenig Tageslicht“ erkannt; neuer Wunsch „Rechnung“ bei gewerblichen Gastgebern; jedes Wunsch-Profil hat eigenen Geschmack; Hinweis auf Steckertyp und Spannung in einigen Reiseländern.
+- Viertel-Finder: Karte nennt öffentliche Bibliotheken im Umkreis (nur mit passenden Daten).
+
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
 - „Für wen?“ nennt jetzt auch Familien.
