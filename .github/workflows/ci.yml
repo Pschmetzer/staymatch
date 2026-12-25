@@ -34,6 +34,8 @@ jobs:
         run: node .github/scripts/check-html.mjs
       - name: Manifest-Domains passen zu bridge.js und APP_URL
         run: node .github/scripts/check-domains.mjs
+      - name: Lokale Links und Anker in Markdown
+        run: npm run check:links
       - name: Größengrenzen für web/*.js und index.html
         run: node .github/scripts/check-size.mjs
       - name: Stadtseiten sind aktuell (aus web/data erzeugt)
