@@ -608,7 +608,7 @@
       const busy = codes.some(c => c === '429' || c === '504' || c === '503'), bad = codes.find(c => /^4\d\d$/.test(c) && c !== '429');
       throw failure('server', busy ? t('Die kostenlosen OpenStreetMap-Server sind gerade überlastet (Fehler 429/504). Das passiert zu Stoßzeiten. Meist klappt es nach 1–2 Minuten.')
         : bad ? t('Die OpenStreetMap-Server haben die Abfrage abgelehnt (Fehler {code}). Bitte später nochmal versuchen oder eine andere Stadt wählen.', { code: bad })
-        : t('Die OpenStreetMap-Server haben nicht rechtzeitig geantwortet (Zeitüberschreitung nach ca. 2 Minuten). Bitte nochmal versuchen. Große Städte brauchen länger.'));
+        : t('Die OpenStreetMap-Server haben nicht rechtzeitig geantwortet (Zeitüberschreitung nach ca. 2 Minuten). Bitte nochmal versuchen. Große Städte brauchen länger.'), busy ? { busy: true } : undefined);
     } finally {
       clearTimeout(timeout); ctrl.abort();
       if (outer) outer.removeEventListener('abort', stop); // sonst hängt der Listener nach Erfolg weiter am Signal

@@ -399,6 +399,29 @@
   });
   $('radius').addEventListener('change', window.syncRadiusSeg);
   window.syncRadiusSeg();
+
+  // ---------- R6-288: Server überlastet (429/504): einmal nach 60 s von selbst neu versuchen ----------
+  // Retry-After kommt wegen CORS nicht an, darum eine feste Wartezeit. Der Countdown selbst steht nicht in einer Live-Region.
+  const RETRY_S = 60;
+  let retryTimer = null;
+  const waitBox = el('div', { class: 'xbox', id: 'retryWait' }, `<p class="hint"></p><button type="button" class="link">${esc(t('Nicht automatisch wiederholen'))}</button>`);
+  waitBox.hidden = true;
+  $('retry').after(waitBox);
+  const stopRetry = () => { clearInterval(retryTimer); waitBox.hidden = true; };
+  addEventListener('staymatch:run', stopRetry);
+  $('city').addEventListener('input', stopRetry);
+  waitBox.querySelector('button').onclick = () => { stopRetry(); $('retry').focus(); };
+  addEventListener('staymatch:busy', () => {
+    stopRetry();
+    const at = Date.now() + RETRY_S * 1000;
+    const draw = () => {
+      const s = Math.ceil((at - Date.now()) / 1000);
+      if (s > 0) waitBox.firstChild.textContent = t('Neuer Versuch in {s} s.', { s });
+      else { stopRetry(); A.run(); }
+    };
+    waitBox.hidden = false; draw(); retryTimer = setInterval(draw, 1000);
+    $('status').textContent += ' ' + t('Wir versuchen es in einer Minute automatisch noch einmal.');
+  });
 })();
 
 // R5-168: Zeigt unter dem Status, welche fremden Server gerade angefragt werden. Kacheln meldet app.js über window.netTrack.
