@@ -146,3 +146,9 @@ test('R6-261/262: Schalter und Hinweise erscheinen in der App', dom, async () =>
   assert.equal($('results').querySelector('.pareto'), null, 'ausgeblendet: keine überholte Karte mehr');
   assert.deepEqual(w.errors, []);
 });
+
+test('R6-258: Teilen-Link trägt „Muss“ und Personengewicht nebeneinander', () => {
+  const st = { c: 'Rom', fairness: 0.6, wishes: [], people: [{ name: 'A', type: 'chill', must: ['transit'], times: 2 }, { name: 'B', type: 'party', times: 3 }, { name: 'C', type: 'chill', must: ['kids'] }] };
+  const back = SM.shareDecode(SM.shareEncode(st)).people;
+  assert.deepEqual(back.map(p => [p.times, p.must]), [[2, ['transit']], [3, undefined], [undefined, ['kids']]]);
+});

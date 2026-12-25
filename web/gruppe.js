@@ -42,7 +42,7 @@
       const p = decodePerson(tok);
       if (!p) { bad++; continue; }
       const i = people.findIndex(x => x.name.toLowerCase() === p.name.toLowerCase());
-      if (i >= 0) { people[i] = p; updated.push(p.name); } else if (people.length < MAX_PEOPLE) { people.push(p); added.push(p.name); } else full++;
+      if (i >= 0) { people[i] = people[i].times ? { ...p, times: people[i].times } : p; updated.push(p.name); } else if (people.length < MAX_PEOPLE) { people.push(p); added.push(p.name); } else full++;
     }
     return { people, added, updated, bad, full };
   }
@@ -89,7 +89,7 @@
       const bs = base.group.scores, out = bs.map((v, i) => x.group.scores[i] - v >= GAIN ? i : -1).filter(i => i >= 0);
       if (!out.length || out.length === ppl.length) continue;
       const s = bs.map((v, i) => out.includes(i) ? x.group.scores[i] : v);
-      const total = Math.round(f * Math.min(...s) + (1 - f) * s.reduce((a, b) => a + b, 0) / s.length);
+      const total = Math.round(f * Math.min(...s) + (1 - f) * s.reduce((a, b, i) => a + b * (ppl[i].times || 1), 0) / ppl.reduce((n, p) => n + (p.times || 1), 0)); // Gewicht je Person wie groupScore
       if (total < top[0].group.total + BETTER || (best && total <= best.total)) continue;
       const time = tripTime(base, x);
       if (time) best = { base, trip: x, total, ...time, who: out.map(i => ({ name: ppl[i].name, at: bs[i], there: x.group.scores[i] })) };
