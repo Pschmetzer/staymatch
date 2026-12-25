@@ -81,8 +81,8 @@ test('scoring: englische Typ-, Wunsch- und Interessenwörter', () => {
 });
 
 test('scoring: LABELS und Kategorien folgen der Sprache', () => {
-  lang('de'); assert.deepEqual(SM.LABELS.party, ['🍸', 'Bars/Clubs']);
-  lang('en'); assert.deepEqual([...SM.LABELS.party], ['🍸', 'Bars/clubs']);
-  assert.equal(SM.breakdown({ party: 1 }, { party: 1 })[0].label, 'Nightlife');
-  lang('de'); assert.equal(SM.breakdown({ party: 1 }, { party: 1 })[0].label, 'Party');
+  lang('de'); assert.deepEqual(SM.LABELS.party, ['🍸', 'Bars']);
+  lang('en'); assert.deepEqual([...SM.LABELS.party], ['🍸', 'Bars']);
+  assert.equal(SM.breakdown({ party: 1 }, { party: 1 })[0].label, 'Bar scene');
+  lang('de'); assert.equal(SM.breakdown({ party: 1 }, { party: 1 })[0].label, 'Barszene');
 });

@@ -13,7 +13,7 @@ test('R6-238: hängt Nominatim, kommt nach dem Zeitlimit eine Meldung mit „Noc
   const $ = id => w.document.getElementById(id);
   $('city').value = 'Nirgendwohausen';
   $('f').dispatchEvent(new w.Event('submit', { cancelable: true }));
-  await dom.until(() => $('status').textContent.includes('antwortet nicht'));
+  await dom.until(() => $('errMsg').textContent.includes('antwortet nicht')); // Fehlermeldungen stehen in #errMsg (role=alert)
   assert.equal(limit, 15000);
   assert.equal($('retry').hidden, false);
   w.close();
@@ -30,8 +30,8 @@ async function searchFor(results, term) {
   const $ = id => w.document.getElementById(id);
   $('city').value = term;
   $('f').dispatchEvent(new w.Event('submit', { cancelable: true }));
-  await dom.until(() => !$('go').disabled && (/Fehler:|Mehrere/.test($('status').textContent) || overpass));
-  const out = { status: $('status').textContent, retry: !$('retry').hidden, overpass };
+  await dom.until(() => !$('go').disabled && (/Fehler:|Mehrere/.test($('status').textContent + $('errMsg').textContent) || overpass));
+  const out = { status: $('status').textContent + $('errMsg').textContent, retry: !$('retry').hidden, overpass };
   w.close();
   return out;
 }

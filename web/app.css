@@ -49,12 +49,15 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 #suiteHint { margin:0; }
 .wishes small, .wishes .sep { color:var(--muted); font-size:0.75rem; }
 .hint { font-size:0.8125rem; color:var(--dim); margin-top:10px; } .hint a { color:var(--muted); }
-#status { color:var(--muted); margin:6px 0 12px; }
+#status { color:var(--muted); margin:6px 0 12px; } #status:empty, #errMsg:empty, #anchorErr:empty { margin:0; }
 @media (min-width:901px) and (min-height:820px) { #mapSection { position:sticky; top:72px; z-index:4; background:var(--bg); } #results { scroll-margin-top:600px; } }
+.viewsw { display:none; }
+@media (max-width:900px) { .viewsw { display:inline-flex; border:1px solid var(--line); border-radius:12px; overflow:hidden; } .viewsw button { border:0; border-radius:0; min-height:44px; padding:0 20px; } .viewsw button[aria-pressed=true] { background:var(--btn); color:var(--btnText); } #mapToggle, #mapSection.closed #mapWhoWrap { display:none; } }
 #map { height:340px; border-radius:20px; border:1px solid var(--line); margin-bottom:16px; }
+#results { list-style:none; margin:0; padding:0; }
 .result { display:grid; gap:9px; margin-bottom:14px; }
 /* R6-231: nach „Mehr anzeigen“ erst rendern, was sichtbar wird; die ersten 8 bleiben normal, damit beim Neuzeichnen nichts springt */
-.result:nth-child(n+9) { content-visibility:auto; contain-intrinsic-size:auto 560px; }
+#results > li:nth-child(n+9) > .result { content-visibility:auto; contain-intrinsic-size:auto 560px; }
 .rh h3 { display:inline; font:inherit; margin:0; }
 .result .rh { margin:0; display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-weight:500; font-size:1.1875rem; }
 .score { font-size:1.625rem; font-weight:700; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -119,7 +122,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .mini .bar { height:5px; }
 .fav { background:none; border:0; font-size:1.125rem; padding:0 4px; line-height:1; } .fav[aria-pressed=true] { color:var(--accent); }
 .rank-num { min-width:0; overflow-wrap:anywhere; } /* lange Viertelnamen umbrechen statt die Seite zu verbreitern */
-.result.hl { outline:2px solid var(--accent); }
+.result.hl, .result.linked { outline:2px solid var(--accent); }
 .result a.sub2 { color:var(--muted); font-size:0.8125rem; }
 .numpin { background:var(--accent); color:#fff; border:2px solid #fff; border-radius:50%; width:24px !important; height:24px !important; display:grid; place-items:center; font-size:0.75rem; font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .numpin.n { background:#666; }

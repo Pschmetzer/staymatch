@@ -28,7 +28,8 @@ test('loadCities: alle Vorab-Städte, einheitlicher Maßstab (Normwerte 0..1, Sp
   for (const c of cs) { assert.ok(c.id && c.name && c.areas.length > 5, c.id); }
   const norms = cs.flatMap(c => c.areas.map(a => a.pnorm));
   assert.ok(norms.every(n => Object.values(n).every(v => v >= 0 && v <= 1)));
-  for (const k of Object.keys(SM.CATEGORIES)) if (k !== 'shop') assert.ok(Math.max(...norms.map(n => n[k])) > 0.99, k + ' erreicht die gemeinsame Spitze');
+  for (const k of Object.keys(SM.CATEGORIES)) if (k !== 'shop' && !(k === 'daily' && norms.every(n => !n[k]))) assert.ok( // „Alltag“: Vorab-Daten erst nach dem nächsten Abruf
+    Math.max(...norms.map(n => n[k])) > 0.99, k + ' erreicht die gemeinsame Spitze');
   // gleicher Maßstab: Paris hat mehr Party-Orte als Salzburg, also höhere Normwerte
   const top = id => Math.max(...cs.find(c => c.id === id).areas.map(a => a.pnorm.party));
   assert.ok(top('paris') > top('salzburg'));

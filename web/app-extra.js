@@ -108,7 +108,7 @@
   window.SMExtra = { votes: () => votesFor(qNow()) };
   function takeVotes() { // Stimmen aus einem geöffneten Link übernehmen (eigener Name wird nicht überschrieben)
     if (!location.hash.startsWith('#t=')) return;
-    const h = location.hash.slice(3);
+    const h = location.hash.slice(3).split('&')[0];
     if (!h.startsWith('z.')) keepVotes(SM.shareDecode(h));
     else SM.shareRead(h).then(s => { keepVotes(s); if (A.view()) dispatchEvent(new Event('staymatch:render')); });
   }

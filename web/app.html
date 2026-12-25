@@ -87,7 +87,7 @@
     <div class="undo" id="undo" role="status" hidden><span id="undoMsg"></span><button type="button" class="link" id="undoBtn">Rückgängig</button></div>
     <details>
       <summary>Reisende aus Text einfügen</summary>
-      <div class="body"><textarea id="paste" aria-label="Reisende als Text" placeholder="Lena Party, Mia Chill, Tom Sightseeing"></textarea><button type="button" class="link" id="pasteGo">Übernehmen</button><p class="hint warn" id="pasteMsg" role="status"></p></div>
+      <div class="body"><textarea id="paste" aria-label="Reisende als Text" placeholder="Lena Party, Mia Chill, Tom Sightseeing"></textarea><button type="button" class="link" id="pasteGo">Übernehmen</button> <button type="button" class="link" id="pasteCopy">Reisende als Text kopieren</button><p class="hint" id="pasteMsg" role="status"></p></div>
     </details>
     <details>
       <summary>Gespeicherte Reisende</summary>
@@ -124,8 +124,8 @@
           <option value="0">egal</option><option value="2">höchstens 2 km</option><option value="4">höchstens 4 km</option><option value="6">höchstens 6 km</option><option value="10">höchstens 10 km</option>
         </select>
         <label for="anchor">Ankerpunkt (optional)</label>
-        <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="z. B. Hauptbahnhof oder Flughafen" aria-describedby="anchorInfo">
-        <div class="hint" id="anchorInfo" aria-live="polite"></div>
+        <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="z. B. Hauptbahnhof oder Flughafen" aria-describedby="anchorInfo anchorErr">
+        <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
         <div class="ends" aria-hidden="true"><span>nur Schnitt</span><span>nur unzufriedenste Person</span></div>
@@ -153,6 +153,7 @@
   <section>
     <p class="warn" id="crash" role="alert" hidden>Etwas ging schief. Bitte die Seite neu laden. Hilft das nicht: <button type="button" class="link">gespeicherte Eingaben zurücksetzen und neu laden</button></p>
     <p id="status" role="status" aria-live="polite" tabindex="-1">Stadt, Zeitraum, Budget und deine Wünsche eingeben.</p>
+    <p class="warn" id="errMsg" role="alert"></p>
     <div id="choices" class="choices" role="group" aria-label="Mehrere Orte gefunden" hidden></div>
     <button class="link" id="retry" hidden>↻ Nochmal versuchen</button>
     <div class="card loader" id="loader" hidden>
@@ -191,6 +192,7 @@
     <div id="mapSection" hidden>
       <div class="mapbar">
         <span id="mapWhoWrap"><label for="mapWho">Karte zeigt</label><select id="mapWho"></select></span>
+        <div class="viewsw" role="group" aria-label="Ansicht wählen"><button type="button" id="viewList" aria-pressed="false">Liste</button><button type="button" id="viewMap" aria-pressed="true">Karte</button></div>
         <button type="button" class="link" id="mapToggle" aria-expanded="true" aria-controls="mapWrap">Karte ausblenden</button>
       </div>
       <div id="mapWrap">
@@ -211,7 +213,7 @@
     <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
     <div id="compare"></div><p class="sr" id="cmpMsg" role="status"></p>
     <h2 class="sr">Ergebnisse</h2>
-    <div id="results" aria-busy="false"></div>
+    <ol id="results" role="list" aria-busy="false"></ol>
     <button type="button" class="link" id="more" hidden>Mehr Viertel anzeigen</button>
   </section>
 </div>
