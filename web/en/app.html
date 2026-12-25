@@ -74,12 +74,15 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 #suiteHint { margin:0; }
 .wishes small, .wishes .sep { color:var(--muted); font-size:0.75rem; }
 .hint { font-size:0.8125rem; color:var(--dim); margin-top:10px; } .hint a { color:var(--muted); }
-#status { color:var(--muted); margin:6px 0 12px; }
+#status { color:var(--muted); margin:6px 0 12px; } #status:empty, #errMsg:empty, #anchorErr:empty { margin:0; }
 @media (min-width:901px) and (min-height:820px) { #mapSection { position:sticky; top:72px; z-index:4; background:var(--bg); } #results { scroll-margin-top:600px; } }
+.viewsw { display:none; }
+@media (max-width:900px) { .viewsw { display:inline-flex; border:1px solid var(--line); border-radius:12px; overflow:hidden; } .viewsw button { border:0; border-radius:0; min-height:44px; padding:0 20px; } .viewsw button[aria-pressed=true] { background:var(--btn); color:var(--btnText); } #mapToggle, #mapSection.closed #mapWhoWrap { display:none; } }
 #map { height:340px; border-radius:20px; border:1px solid var(--line); margin-bottom:16px; }
+#results { list-style:none; margin:0; padding:0; }
 .result { display:grid; gap:9px; margin-bottom:14px; }
 /* R6-231: nach „Mehr anzeigen“ erst rendern, was sichtbar wird; die ersten 8 bleiben normal, damit beim Neuzeichnen nichts springt */
-.result:nth-child(n+9) { content-visibility:auto; contain-intrinsic-size:auto 560px; }
+#results > li:nth-child(n+9) > .result { content-visibility:auto; contain-intrinsic-size:auto 560px; }
 .rh h3 { display:inline; font:inherit; margin:0; }
 .result .rh { margin:0; display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-weight:500; font-size:1.1875rem; }
 .score { font-size:1.625rem; font-weight:700; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -144,7 +147,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .mini .bar { height:5px; }
 .fav { background:none; border:0; font-size:1.125rem; padding:0 4px; line-height:1; } .fav[aria-pressed=true] { color:var(--accent); }
 .rank-num { min-width:0; overflow-wrap:anywhere; } /* lange Viertelnamen umbrechen statt die Seite zu verbreitern */
-.result.hl { outline:2px solid var(--accent); }
+.result.hl, .result.linked { outline:2px solid var(--accent); }
 .result a.sub2 { color:var(--muted); font-size:0.8125rem; }
 .numpin { background:var(--accent); color:#fff; border:2px solid #fff; border-radius:50%; width:24px !important; height:24px !important; display:grid; place-items:center; font-size:0.75rem; font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .numpin.n { background:#666; }
@@ -298,7 +301,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div class="undo" id="undo" role="status" hidden><span id="undoMsg"></span><button type="button" class="link" id="undoBtn">Undo</button></div>
     <details>
       <summary>Paste travellers from text</summary>
-      <div class="body"><textarea id="paste" aria-label="Travellers as text" placeholder="Lena Party, Mia Chill, Tom Sightseeing"></textarea><button type="button" class="link" id="pasteGo">Apply</button><p class="hint warn" id="pasteMsg" role="status"></p></div>
+      <div class="body"><textarea id="paste" aria-label="Travellers as text" placeholder="Lena Party, Mia Chill, Tom Sightseeing"></textarea><button type="button" class="link" id="pasteGo">Apply</button> <button type="button" class="link" id="pasteCopy">Copy travellers as text</button><p class="hint" id="pasteMsg" role="status"></p></div>
     </details>
     <details>
       <summary>Saved travellers</summary>
@@ -335,8 +338,8 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
           <option value="0">any</option><option value="2">at most 2 km</option><option value="4">at most 4 km</option><option value="6">at most 6 km</option><option value="10">at most 10 km</option>
         </select>
         <label for="anchor">Anchor point (optional)</label>
-        <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo">
-        <div class="hint" id="anchorInfo" aria-live="polite"></div>
+        <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo anchorErr">
+        <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
         <div class="ends" aria-hidden="true"><span>average only</span><span>least happy person only</span></div>
@@ -364,6 +367,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
   <section>
     <p class="warn" id="crash" role="alert" hidden>Something went wrong. Please reload the page. If that does not help: <button type="button" class="link">reset saved inputs and reload</button></p>
     <p id="status" role="status" aria-live="polite" tabindex="-1">Enter a city, dates, budget and your wishes.</p>
+    <p class="warn" id="errMsg" role="alert"></p>
     <div id="choices" class="choices" role="group" aria-label="Several places found" hidden></div>
     <button class="link" id="retry" hidden>↻ Try again</button>
     <div class="card loader" id="loader" hidden>
@@ -402,6 +406,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div id="mapSection" hidden>
       <div class="mapbar">
         <span id="mapWhoWrap"><label for="mapWho">Map shows</label><select id="mapWho"></select></span>
+        <div class="viewsw" role="group" aria-label="Choose view"><button type="button" id="viewList" aria-pressed="false">List</button><button type="button" id="viewMap" aria-pressed="true">Map</button></div>
         <button type="button" class="link" id="mapToggle" aria-expanded="true" aria-controls="mapWrap">Hide map</button>
       </div>
       <div id="mapWrap">
@@ -422,7 +427,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div class="whatif" id="whatif" aria-live="polite" aria-atomic="true"></div>
     <div id="compare"></div><p class="sr" id="cmpMsg" role="status"></p>
     <h2 class="sr">Results</h2>
-    <div id="results" aria-busy="false"></div>
+    <ol id="results" role="list" aria-busy="false"></ol>
     <button type="button" class="link" id="more" hidden>Show more neighbourhoods</button>
   </section>
 </div>

@@ -32,6 +32,13 @@
 &lt;li&gt;Viertel-Finder: Favoriten gelten je Stadt statt je Schreibweise; Stadtnamen wie „constructor“ stören nicht mehr.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder, Teilen-Link: enthält die gemerkten Viertel, ist gepackt und damit deutlich kürzer; überlange Links werden abgewiesen.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Hinzugefügt (R5-158 bis R5-165)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Typen Romantik, Nachteule, Frühaufsteher und Backpacker; Gewicht pro Person (×2/×3); Fairness-Streifen; Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder, Karte: Punkt-Check für jede Stelle und Kompromiss-Heatmap.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder, je Viertel: Nachtruhe, Heimweg und Alltagsorte für Alleinreisende, stufenfreie Station, Hunde und Spielplätze (soweit die Daten sie kennen).&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: GeoJSON/KML, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief, Städtevorschläge und Tastaturkürzel.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Plugin-Parser (R6-102 bis R6-111)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Fehlerbericht nennt Domain und Seitensprache; eine leere Suche zeigt „Keine Treffer“ statt eines Fehlers; die Reiter Entdeckungen und Services werden nicht mehr gelesen; Luxe-Seiten (&lt;code&gt;/luxury/listing/…&lt;/code&gt;) werden erkannt.&lt;/li&gt;
@@ -43,13 +50,6 @@
 &lt;li&gt;Plugin: CSV mit Dezimalkomma auf Deutsch; Titel ohne Airbnb-Zusatz; Import übernimmt nur bekannte Felder; abgebrochener Dateidialog bleibt still.&lt;/li&gt;
 &lt;li&gt;Plugin: Eine in der Web-App entfernte Reise verschwindet auch aus dem Plugin.&lt;/li&gt;
 &lt;li&gt;Plugin: elf weitere Airbnb-Domains (u. a. Japan, Südkorea, Türkei, Ungarn, Rumänien). Chrome fragt beim Update nach den neuen Zugriffsrechten.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Hinzugefügt (R5-158 bis R5-165)&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;Viertel-Finder: Typen Romantik, Nachteule, Frühaufsteher und Backpacker; Gewicht pro Person (×2/×3); Fairness-Streifen; Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.&lt;/li&gt;
-&lt;li&gt;Viertel-Finder, Karte: Punkt-Check für jede Stelle und Kompromiss-Heatmap.&lt;/li&gt;
-&lt;li&gt;Viertel-Finder, je Viertel: Nachtruhe, Heimweg und Alltagsorte für Alleinreisende, stufenfreie Station, Hunde und Spielplätze (soweit die Daten sie kennen).&lt;/li&gt;
-&lt;li&gt;Viertel-Finder: GeoJSON/KML, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief, Städtevorschläge und Tastaturkürzel.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Hinzugefügt (R5-166 bis R5-175)&lt;/h3&gt;
 &lt;ul&gt;
