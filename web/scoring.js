@@ -756,7 +756,8 @@
       ${neigh.length ? mu(t('Gehört zur selben Gegend: {list}', { list: neigh.join(', ') })) : ''}
       </details>
       <div class="actions"><a class="btn" href="${o.url}" target="_blank" rel="noopener" aria-label="${abnbT}">${t('Unterkünfte hier auf Airbnb ansehen →')}</a>
-      <a class="sub2" href="${osm}" target="_blank" rel="noopener" aria-label="${t('Auf Karte ansehen: {name} (neuer Tab)', { name })}">${t('Auf Karte ansehen')}</a>
+      <button type="button" class="link" data-map="${i}" aria-label="${t('Auf Karte ansehen: {name}', { name })}">${t('Auf Karte ansehen')}</button>
+      <a class="sub2" href="${osm}" target="_blank" rel="noopener" aria-label="${t('In OpenStreetMap öffnen: {name} (neuer Tab)', { name })}">OSM ↗</a>
       <label class="cmp"><input type="checkbox" data-k="${k}" ${o.cmp ? 'checked' : ''}> ${t('Vergleichen')}</label></div>
     </article>`;
   }

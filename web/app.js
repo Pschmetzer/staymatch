@@ -923,6 +923,14 @@ resultsEl.addEventListener('change', e => {
   else cmp = cmp.filter(x => x !== c.dataset.k);
   renderCompare();
 });
+function showOnMap(i) {
+  const a = lastView && lastView.ranked[i];
+  if (!a || !map) return; // ohne Leaflet bleibt der OSM-Link daneben
+  if ($('mapWrap').hidden) { setMapHidden(false); saveForm(); map.invalidateSize(); renderMap.key = lastView.ranked.map(x => x.name).join('|'); }
+  const reduce = reduceMotion(), box = map.getContainer();
+  box.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); box.focus({ preventScroll: true });
+  if (reduce) map.setView([a.lat, a.lon], 15, { animate: false }); else map.flyTo([a.lat, a.lon], 15);
+}
 resultsEl.addEventListener('click', e => {
   const fav = e.target.closest('button[data-fav]');
   if (fav) {
@@ -932,6 +940,8 @@ resultsEl.addEventListener('click', e => {
     if ($('onlyFav').checked) compute(); else { fav.setAttribute('aria-pressed', String(set.has(fav.dataset.fav))); fav.textContent = set.has(fav.dataset.fav) ? '♥' : '♡'; $('favCount').textContent = String(set.size); }
     return;
   }
+  const on = e.target.closest('button[data-map]'); // R6-269: Viertel auf der eigenen Karte zeigen
+  if (on) { showOnMap(+on.dataset.map); return; }
   const ll = e.target.closest('button[data-ll]'); // Nachbarviertel auf der Karte zeigen
   if (ll && map && !$('mapWrap').hidden) { map.setView(ll.dataset.ll.split(',').map(Number), 15); $('map').scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
   const chip = e.target.closest('button.chip[data-p]');
