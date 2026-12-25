@@ -270,10 +270,10 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
     <div id="formBody">
     <div class="seg">
       <div class="cell full"><label for="city">Where to?</label>
-        <input id="city" type="search" spellcheck="false" autocapitalize="words" enterkeyhint="search" placeholder="Search for a destination" value="Barcelona" autocomplete="off"></div>
+        <input id="city" type="search" spellcheck="false" autocapitalize="words" enterkeyhint="search" placeholder="Search for a destination" autocomplete="off"></div>
       <div class="cell"><label for="checkin">Check-in</label><input id="checkin" type="date"></div>
       <div class="cell"><label for="checkout">Check-out</label><input id="checkout" type="date"></div>
-      <div class="cell"><label for="budget">Budget (€)</label><input id="budget" type="number" inputmode="numeric" min="0" step="50" value="800"></div>
+      <div class="cell"><label for="budget">Budget (€)</label><input id="budget" type="number" inputmode="numeric" min="0" step="50" placeholder="e.g. 800"></div>
       <div class="cell"><label for="budgetMode">Budget applies</label><select id="budgetMode"><option value="total">in total</option><option value="pp">per person</option><option value="night">per night</option></select></div>
     </div>
     <div class="hint" id="dateInfo" role="status" aria-live="polite"></div>
@@ -303,11 +303,15 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
       <label><input type="checkbox" value="quiet"> Quiet <small>(warns about “noisy”)</small></label>
       <label><input type="checkbox" value="clean"> Clean <small>(warns about “dirty”)</small></label>
       <label><input type="checkbox" value="wifi"> Good Wi-Fi <small>(warns about poor Wi-Fi)</small></label>
+      <label><input type="checkbox" value="aircon"> Air con ok <small>(warns about “no air conditioning”)</small></label>
+      <label><input type="checkbox" value="stairs"> Few stairs <small>(warns about “stairs”)</small></label>
+      <label><input type="checkbox" value="bed"> Good bed <small>(warns about “uncomfortable”)</small></label>
+      <label><input type="checkbox" value="asListed"> As in the listing <small>(warns about “not as shown”)</small></label>
     </fieldset>
     <div class="undo" id="undo" role="status" hidden><span id="undoMsg"></span><button type="button" class="link" id="undoBtn">Undo</button></div>
     <details>
       <summary>Paste travellers from text</summary>
-      <div class="body"><textarea id="paste" aria-label="Travellers as text" placeholder="Lena Party, Mia Chill, Tom Sightseeing"></textarea><button type="button" class="link" id="pasteGo">Apply</button> <button type="button" class="link" id="pasteCopy">Copy travellers as text</button><p class="hint" id="pasteMsg" role="status"></p></div>
+      <div class="body"><textarea id="paste" aria-label="Travellers as text" placeholder="Lena Party, Mia Chill, Tom Sightseeing"></textarea><button type="button" class="link" id="pasteGo">Replace group</button> <button type="button" class="link" id="pasteAdd">Add to group</button> <button type="button" class="link" id="pasteCopy">Copy travellers as text</button><p class="hint" id="pasteMsg" role="status"></p></div>
     </details>
     <details>
       <summary>Saved travellers</summary>
