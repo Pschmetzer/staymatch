@@ -120,7 +120,7 @@ function itemRow(i) {
   return h('a', { class: 'item', href: roomLink(i), target: '_blank', rel: 'noopener' },
     h('div', {},
       h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
-      h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
+      h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
@@ -351,7 +351,7 @@ $('export').onclick = () => openAsk('export', { title: t('popup.ask.json'), ok: 
   hint: v => t(v === 'full' ? 'popup.ask.json.fullHint' : 'popup.ask.json.cleanHint'), run: v => exportJson(v === 'full') });
 // Notizen, Namen, Reisedaten, Preisverlauf, Buchungen und Gastgeber-Kennungen sind persönlich: nur auf Wunsch mitnehmen
 function exportJson(withPrivate) {
-  const ls = withPrivate ? listings : I.sanitizeListings(listings);
+  const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
   download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
