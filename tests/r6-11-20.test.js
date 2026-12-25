@@ -81,3 +81,14 @@ test('R6-14: Sterne als Ziffer, Wort, „5*“ und Emoji; 4 und 5 verschieden ge
   assert.ok(lux('4-Sterne Apartment').level > 0);
   assert.equal(lux('4* mit Pool').state, true);
 });
+
+test('R6-17: Luxus-Wunsch ohne Treffer wird gemeldet, nicht abgestraft', { skip }, async () => {
+  const l = { kind: 'Wohnung', title: 'Studio' };
+  assert.equal(R.scoreListing(l, { areas: [], wishes: ['luxury'] }).parts.wishes ?? null, null, 'kein Abzug für „unbekannt“');
+  const none = await panel({ quick: { wishes: ['luxury'] } });
+  assert.match(none.box().querySelector('.lux-noeffect').textContent, /wirkt hier kaum/);
+  const some = await panel({ quick: { wishes: ['luxury'] } }, MIXED);
+  assert.equal(some.box().querySelector('.lux-noeffect'), null);
+  const off = await panel();
+  assert.equal(off.box().querySelector('.lux-noeffect'), null);
+});
