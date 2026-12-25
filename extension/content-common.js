@@ -145,20 +145,7 @@
   }
 
   // ---------- kleine DOM-Helfer: Airbnb-Texte immer über textContent ----------
-  const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 'srcset', 'poster', 'data']);
-  const SAFE_URL = /^(https?:\/\/|blob:|#|\/(?!\/))/i;
-  function h(tag, attrs = {}, ...kids) {
-    const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      if (v == null || v === false) continue; // null heißt „Attribut weglassen“ (sonst würde disabled="null" gelten)
-      if (k === 'style') e.style.cssText = v;
-      else if (k.startsWith('on')) { if (typeof v === 'function') e[k] = v; } // nie Text als Handler
-      else if (URL_ATTRS.has(k.toLowerCase()) && !SAFE_URL.test(String(v))) continue; // kein javascript:/data: aus Seitendaten
-      else e.setAttribute(k, v);
-    }
-    for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
-    return e;
-  }
+  const { h } = window.StayMatchDom;
 
   // R6-82: „⚠️“ liest der Screenreader als Emoji-Namen vor: Zeichen verstecken, dafür „Warnung:“ nur für Screenreader
   const warnText = s => String(s).split(/⚠️?\s*/).flatMap((part, i) => (i ? [h('span', { 'aria-hidden': 'true' }, '⚠️ '), h('span', { class: 'sr' }, t('panel.warnPrefix')), part] : part ? [part] : []));

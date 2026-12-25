@@ -6,8 +6,7 @@
   const { distM, RADIUS } = C;
   const I18n = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : null);
   const t = (k, v) => I18n.t(k, v);
-  // Wie core.norm, zusätzlich Artikel weg: "l'Eixample" = "Eixample", "Vila de Gràcia" = "Gracia"
-  const norm = s => C.norm(s).replace(/^(vila de|barri de|el barri de|el|la|les|els|l|los|las|le|il|lo|der|die|das)\s+/, '');
+  const norm = C.norm; // Artikel entfernt core.norm selbst: "l'Eixample" = "Eixample"
 
   // R5-88: polnischer Ortsfall („w Krakowie“, „na Kazimierzu“, „w Warszawie“) passt zum Grundnamen. Nur für Titel
   // mit polnischer Präposition. Formen mit Lautwechsel („na Starym Mieście“) erkennt das nicht.

@@ -169,19 +169,19 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 ### Codequalität
 
 116. **R7-116** 🟢 **Toter Sammelpfad in parse.js** (`extension/parse.js:302-319`) `searchKey` und `mergeSearchResults` nutzt kein Plugin-Code mehr, seit `pool.js` sammelt; nur Tests halten sie am Leben. Entfernen. (S)
-117. **R7-117** 🟢 **`filterListings` doppelt zu `passes`** (`extension/rank.js:407`, `extension/content-search.js:11`) Zwei Filterfunktionen; nur die zweite kennt `lux`, nur die erste ist getestet. `passes` durch `R.filterListings` ersetzen. (S)
-118. **R7-118** 🟢 **Favoriten-Regex an drei Stellen** (`extension/rank.js:178`, `extension/rank.js:414`, `extension/content-search.js:17`) `/favorit|superhost/i` dreimal. Eine Funktion `isTrusted(l)`. (S)
-119. **R7-119** 🟢 **`median` zweimal in rank.js** (`extension/rank.js:138`, `extension/rank.js:246`) Lokale Kopie in `buildTaste` streichen. (S)
-120. **R7-120** 🟢 **Artikel-Entfernung doppelt** (`extension/rank.js:8`, `extension/core.js:64-65`) `core.norm` entfernt die Artikel schon, rank.js wendet dieselbe Regex erneut an. Wrapper streichen. (S)
-121. **R7-121** 🟢 **Zwei `h()`-Helfer** (`extension/content-common.js:42`, `extension/popup.js:8`) Die Popup-Fassung kennt `class` und `false`, die Panel-Fassung nicht. Eine gemeinsame Datei. (S)
-122. **R7-122** 🟢 **Ungenutzte Merge-Felder** (`extension/parse.js:243`) `coordsMissing`, `priceFromDom`, `propertyId` liest niemand. Entfernen oder in `quality()` zählen („12 ohne Koordinaten“). (S)
+117. **R7-117** 🟢 **`filterListings` doppelt zu `passes`** (`extension/rank.js:407`, `extension/content-search.js:11`) Zwei Filterfunktionen; nur die zweite kennt `lux`, nur die erste ist getestet. `passes` durch `R.filterListings` ersetzen. (S) [x] [dc-task:2724715573] Schon auf main: content-search.js filtert über R.filterListings.
+118. **R7-118** 🟢 **Favoriten-Regex an drei Stellen** (`extension/rank.js:178`, `extension/rank.js:414`, `extension/content-search.js:17`) `/favorit|superhost/i` dreimal. Eine Funktion `isTrusted(l)`. (S) [x] [dc-task:2168390114] Schon auf main: isTrusted() in rank.js.
+119. **R7-119** 🟢 **`median` zweimal in rank.js** (`extension/rank.js:138`, `extension/rank.js:246`) Lokale Kopie in `buildTaste` streichen. (S) [x] [dc-task:2464227094] Schon auf main: nur noch ein median in rank.js.
+120. **R7-120** 🟢 **Artikel-Entfernung doppelt** (`extension/rank.js:8`, `extension/core.js:64-65`) `core.norm` entfernt die Artikel schon, rank.js wendet dieselbe Regex erneut an. Wrapper streichen. (S) [x] [dc-task:1438274952] Wrapper in rank.js gestrichen.
+121. **R7-121** 🟢 **Zwei `h()`-Helfer** (`extension/content-common.js:42`, `extension/popup.js:8`) Die Popup-Fassung kennt `class` und `false`, die Panel-Fassung nicht. Eine gemeinsame Datei. (S) [x] [dc-task:2821117725] h() liegt in extension/dom.js.
+122. **R7-122** 🟢 **Ungenutzte Merge-Felder** (`extension/parse.js:243`) `coordsMissing`, `priceFromDom`, `propertyId` liest niemand. Entfernen oder in `quality()` zählen („12 ohne Koordinaten“). (S) [x] [dc-task:1087027749] priceFromDom entfernt; coordsMissing zählt quality(), propertyId nutzen parseSearch und Pool.
 
 ### Tests
 
-123. **R7-123** 🟠 **Umlaut-Grenzen und Verneinung im Treffer** (`tests/plugin.test.js`, `extension/hints.js:19`, `extension/hints.js:32`) Fälle „zu heiß“, „überteuert“, „Gastgeber war nicht freundlich“, „Laut Beschreibung“, „nicht nur sauber“ fehlen; alle schlagen heute fehl. (S)
-124. **R7-124** 🟠 **Stornoreihenfolge** (`tests/p1-parse.test.js:124-127`) Kein Text mit kostenloser Frist und späterer Nicht-Erstattung, kein „streng verboten“ als Negativfall. (S)
-125. **R7-125** 🟠 **Unterkunftspreis mit Währung vorn** (`tests/plugin-dom.test.js:145`) Die Unterkunftsseite wird nur mit „€ hinten“ geprüft; „$120 night“ und „£95 night“ fehlen. (S)
-126. **R7-126** 🟠 **Viertel ohne `total`** (`tests/r5-plugin.test.js:24`, `extension/rank.js:288`) Brücke und Ranking mit einem Viertel ohne Wert; der Score muss eine Zahl bleiben. (S)
+123. **R7-123** 🟠 **Umlaut-Grenzen und Verneinung im Treffer** (`tests/plugin.test.js`, `extension/hints.js:19`, `extension/hints.js:32`) Fälle „zu heiß“, „überteuert“, „Gastgeber war nicht freundlich“, „Laut Beschreibung“, „nicht nur sauber“ fehlen; alle schlagen heute fehl. (S) [x] [dc-task:3004241393] Code und vier Fälle waren schon auf main; „Laut Beschreibung“ in plugin.test.js ergänzt.
+124. **R7-124** 🟠 **Stornoreihenfolge** (`tests/p1-parse.test.js:124-127`) Kein Text mit kostenloser Frist und späterer Nicht-Erstattung, kein „streng verboten“ als Negativfall. (S) [x] [dc-task:1549999250] Schon auf main: tests/r7-extension.test.js (kostenlose Frist, „streng verboten“).
+125. **R7-125** 🟠 **Unterkunftspreis mit Währung vorn** (`tests/plugin-dom.test.js:145`) Die Unterkunftsseite wird nur mit „€ hinten“ geprüft; „$120 night“ und „£95 night“ fehlen. (S) [x] [dc-task:1371665772] Schon auf main: tests/r7-extension.test.js ($120 night, £95 night, Unterkunftsseite).
+126. **R7-126** 🟠 **Viertel ohne `total`** (`tests/r5-plugin.test.js:24`, `extension/rank.js:288`) Brücke und Ranking mit einem Viertel ohne Wert; der Score muss eine Zahl bleiben. (S) [x] [dc-task:0370402089] Schon auf main: tests/r7-extension.test.js (Brücke und Ranking ohne total).
 127. **R7-127** 🟢 **Merge überschreibt DOM-Badges** (`tests/p1-parse.test.js`, `extension/parse.js:242`) Karte mit Superhost im DOM, State mit `badges: []`. (S)
 128. **R7-128** 🟢 **Pool-Überlauf mit gemischten Id-Längen** (`tests/plugin.test.js`, `extension/pool.js:33`) Ids `12345` und `1234567890123456789` mischen und prüfen, dass die älteste Seite fliegt. (S)
 129. **R7-129** 🟢 **Popup-Empfehlung: Einheit und 👎** (`tests/r5-plugin.test.js:76`, `extension/popup.js:57`) Prüft nicht, ob „gesamt“ stimmt und ob abgelehnte fehlen. (S)

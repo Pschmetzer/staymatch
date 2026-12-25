@@ -1,5 +1,6 @@
 const { APP_URL } = window.StayMatchCore;
 const I18n = window.StayMatchI18n;
+const { h } = window.StayMatchDom;
 const t = (k, v) => I18n.t(k, v);
 // Sprache aus den Einstellungen ('auto' = Airbnb-Seite bzw. Browser), statische Texte per data-i18n
 function applyLang(l) { I18n.setLang(l); I18n.apply(document); document.documentElement.lang = I18n.lang(); }
@@ -16,17 +17,6 @@ const safeSearchUrl = u => { const x = parseUrl(u); const d = StayMatchCore.AIRB
 const $ = id => document.getElementById(id);
 // R6-82: „⚠️“ nicht vorlesen, dafür „Warnung:“ nur für Screenreader
 const warnText = s => String(s).split(/⚠️?\s*/).flatMap((part, i) => (i ? [h('span', { 'aria-hidden': 'true' }, '⚠️ '), h('span', { class: 'sr' }, I18n.t('panel.warnPrefix')), part] : part ? [part] : []));
-function h(tag, attrs = {}, ...kids) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') e.className = v;
-    else if (k.startsWith('on')) { if (typeof v === 'function') e[k] = v; }
-    else if (['href', 'src', 'action', 'formaction', 'srcset', 'poster', 'data'].includes(k.toLowerCase()) && !/^(https?:\/\/|blob:|#|\/(?!\/))/i.test(String(v))) continue; // kein javascript:/data:
-    else e.setAttribute(k, v);
-  }
-  for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
-  return e;
-}
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const parseUrl = u => { try { return new URL(String(u || '')); } catch { return null; } };
 // Nur echte Airbnb-Unterkunftsseiten (Host exakt aus der Domainliste, nicht per Regex)
