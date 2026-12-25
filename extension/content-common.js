@@ -317,6 +317,14 @@
     target.focus({ preventScroll: true });
     if (f.sel && target !== box) { try { target.setSelectionRange(f.sel[0], f.sel[1]); } catch {} }
   }
+  // R6-42: Kinder ersetzen, ohne Knoten anzufassen, die bleiben (Eingabefeld behält Cursor und Getipptes)
+  function patch(parent, nodes) {
+    const list = [nodes].flat(Infinity).filter(n => n != null).map(n => n instanceof Node ? n : document.createTextNode(String(n)));
+    const keep = new Set(list);
+    for (const c of [...parent.childNodes]) if (!keep.has(c)) c.remove();
+    let at = parent.firstChild;
+    for (const n of list) { if (n === at) at = at.nextSibling; else parent.insertBefore(n, at); }
+  }
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
     const root = host(id);
@@ -324,9 +332,13 @@
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
     const old = root.querySelector('.box');
     const before = old ? remember(root, old) : null;
-    root.replaceChildren(live);
+    if (!live.isConnected) root.append(live);
     if (opts.announce != null && live.textContent !== opts.announce) setTimeout(() => { live.textContent = opts.announce; }, 50);
-    const box = h('div', { class: 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : ''), role: 'dialog', tabindex: '-1', 'aria-label': opts.label || title, lang: window.StayMatchI18n?.lang() || 'de' }); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
+    // R6-42: Kasten und Inhalt bleiben stehen, nur was sich ändern kann, wird ersetzt
+    const box = old || h('div', { role: 'dialog', tabindex: '-1' });
+    box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
+    box.setAttribute('aria-label', opts.label || title);
+    box.setAttribute('lang', window.StayMatchI18n?.lang() || 'de'); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
     placeBox(box);
     const toggle = h('button', { 'aria-label': t('panel.toggle'), onclick: () => { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); } }, '–');
@@ -336,11 +348,15 @@
     const sheet = sharedSheet();
     let styled = false;
     if (sheet) { try { root.adoptedStyleSheets = [sheet]; styled = true; } catch {} }
-    box.append(...(styled ? [] : [h('style', {}, CSS)]),
-      h('div', { class: 'head' }, h('b', { class: 'brand' }, 'Stay', h('span', {}, 'Match'), ' · ', title), h('div', {}, dock, ' ', toggle, ' ', close)),
-      h('div', { class: 'body' }, bodyNodes));
-    makeDraggable(box, box.querySelector('.head'));
-    root.append(box);
+    const head = h('div', { class: 'head' }, h('b', { class: 'brand' }, 'Stay', h('span', {}, 'Match'), ' · ', title), h('div', {}, dock, ' ', toggle, ' ', close));
+    let body = box.querySelector(':scope > .body');
+    if (!body) {
+      body = h('div', { class: 'body' });
+      box.append(...(styled ? [] : [h('style', {}, CSS)]), head, body);
+    } else box.querySelector(':scope > .head').replaceWith(head);
+    patch(body, bodyNodes);
+    makeDraggable(box, head);
+    if (!old) root.append(box);
     placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
     if (before) restore(root, box, before);
   }

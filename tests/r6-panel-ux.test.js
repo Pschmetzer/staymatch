@@ -39,3 +39,20 @@ test('R6-41: verschwindet der gedrückte Knopf, bleibt der Fokus im Panel', { sk
   await until(() => !button(doc, /Filter zurücksetzen/));
   assert.ok(box(doc).contains(root(doc).activeElement) || root(doc).activeElement === box(doc));
 });
+
+test('R6-42: Budget-Feld bleibt beim Neuaufbau dasselbe Element, Fokus und Getipptes bleiben', { skip }, async () => {
+  const { doc, chrome } = await open();
+  const input = box(doc).querySelector('[data-key="budget"]');
+  input.focus();
+  input.value = '150';
+  input.onchange();
+  await sleep(80);
+  assert.equal(box(doc).querySelector('[data-key="budget"]'), input);
+  assert.equal(root(doc).activeElement, input);
+  assert.equal(input.value, '150');
+  assert.equal((await chrome.storage.local.get('quick')).quick.budgetNight, 150);
+  input.value = '99'; // noch nicht bestätigt
+  button(doc, /Vergleich/).click();
+  assert.equal(input.value, '99');
+  assert.equal(box(doc).querySelectorAll('.head').length, 1);
+});
