@@ -542,7 +542,7 @@ async function wipe(k, backup) {
   await chrome.storage.local.remove(del);
   undoSnap = snap; await load();
 }
-// R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download; StayMatch nutzt sie nicht)
+// R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download)
 function aiStatus(g) {
   const apis = ['LanguageModel', 'Summarizer', 'Translator', 'LanguageDetector'].filter(k => k in g);
   return apis.length ? t('popup.ai.yes', { apis: apis.join(', ') }) : t('popup.ai.no');
