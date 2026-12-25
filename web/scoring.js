@@ -330,11 +330,17 @@
   }
 
   // Auszeichnungen je Viertel (Index in ranked → Liste)
-  function awards(ranked, people) {
+  function awards(ranked, people, { luxury } = {}) {
     const out = ranked.map(() => []);
     if (!ranked.length) return out;
     let b0 = 0; ranked.forEach((a, i) => { if (a.group.total > ranked[b0].group.total) b0 = i; });
     out[b0].push(people.length === 1 ? t('Beste Wahl für dich') : t('Bester Kompromiss'));
+    // Luxus-Wunsch: das bestbewertete Viertel der Preislage €€€
+    if (luxury) {
+      let li = -1;
+      ranked.forEach((a, i) => { if (a.tier === 3 && (li < 0 || a.group.total > ranked[li].group.total)) li = i; });
+      if (li >= 0) out[li].push(t('✨ Gehobene Lage'));
+    }
     const types = [...new Set(people.map(p => p.type))];
     if (types.length > 1) for (const ty of types) {
       const idx = people.map((p, i) => p.type === ty ? i : -1).filter(i => i >= 0);

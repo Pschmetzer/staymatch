@@ -43,8 +43,10 @@ function wishesChanged() {
   updateBudget();
   if (!lastView) return;
   saveTrip(lastData.geo, lastView.byTotal, lastView.ppl);
-  renderHead(); refreshHrefs();
+  lastView.awards = areaAwards(lastView.ranked, lastView.ppl);
+  renderHead(); renderResults();
 }
+const areaAwards = (ranked, ppl) => SM.awards(ranked, ppl, { luxury: wishes.includes('luxury') });
 let fairness = SM.cleanFairness(store.get('sm_fair', 0.6)); // Gewicht der unzufriedensten Person (Rest: Schnitt)
 const openTune = new WeakSet(); // welche Personen haben das Regler-Feld offen
 const openWhy = new WeakSet(); // welche Personen haben das Gewichte-Fenster offen
@@ -734,7 +736,7 @@ function computeRest(r) {
   const prev = lastView && lastView.data === lastData && lastView.sortMode === sortMode ? new Map(lastView.ranked.map((a, i) => [areaKey(a), i])) : null;
   ranked.forEach((a, i) => { a.delta = prev && prev.has(areaKey(a)) ? prev.get(areaKey(a)) - i : null; });
   lastView = { data: lastData, sortMode, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
-    awards: SM.awards(ranked, ppl), relevant };
+    awards: areaAwards(ranked, ppl), relevant };
   if (!ranked.length) {
     clearResults('', true); renderHead();
     $('status').textContent = onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.')

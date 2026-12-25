@@ -82,3 +82,23 @@ test('R6-187: es steht da, welche Wünsche nur das Plugin prüft (deutsch und en
   assert.match(read('app.html'), /Ohne Plugin wirken nur „Ganze Unterkunft“ und „Luxus“/);
   assert.match(read('en/app.html'), /Without the plugin, only “Entire place” and “Luxury” do anything/);
 });
+
+test('R6-188: bei Luxus-Wunsch bekommt das beste €€€-Viertel „Gehobene Lage“', { skip }, () => {
+  const w = bootApp();
+  const area = (name, total, tier) => ({ name, tier, group: { total, scores: [total] }, nearest: {}, centerDist: 100 });
+  const ranked = [area('A', 90, 2), area('B', 70, 3), area('C', 80, 3)];
+  const marked = opts => w.StayMatch.awards(ranked, [{ type: 'chill' }], opts).map(x => x.includes('✨ Gehobene Lage'));
+  assert.deepEqual([...marked({ luxury: true })], [false, false, true]);
+  assert.deepEqual([...marked()], [false, false, false]);
+  assert.ok([...w.StayMatch.awards([area('A', 90, 1)], [{ type: 'chill' }], { luxury: true })[0]].every(x => !x.includes('Gehobene')));
+});
+
+test('R6-188: das Abzeichen erscheint und verschwindet mit dem Haken', { skip }, async () => {
+  const w = await booted();
+  const badges = () => [...w.document.querySelectorAll('#results .badge')].filter(b => b.textContent === '✨ Gehobene Lage').length;
+  assert.equal(badges(), 0);
+  await wish(w, 'luxury');
+  assert.equal(badges(), 1);
+  await wish(w, 'luxury', false);
+  assert.equal(badges(), 0);
+});
