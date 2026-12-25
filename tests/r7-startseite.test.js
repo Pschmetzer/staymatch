@@ -37,13 +37,15 @@ for (const file of Object.values(pages)) {
     for (const m of read(file).matchAll(/<img\b[^>]*>/g)) assert.ok(/\bwidth="\d+"/.test(m[0]) && /\bheight="\d+"/.test(m[0]), `${file}: ${m[0].slice(0, 90)}`);
   });
 
-  test(`${file}: helle Fotovarianten (media/*-hell-*) existieren für alle getauschten Bilder`, () => {
+  test(`${file}: helle Fotos stehen schon im HTML, beide Varianten existieren`, () => {
     const html = read(file);
-    // dieselbe Regel wie im Skript der Seite: laptop und gepaeck bekommen im Hellmodus -hell-
-    const rx = /media\/(laptop|gepaeck)-(\d+)\.(webp|jpg)/g;
-    const refs = new Set([...html.matchAll(rx)].map((m) => `media/${m[1]}-hell-${m[2]}.${m[3]}`));
-    assert.ok(refs.size >= 4, 'keine tauschbaren Fotos gefunden');
-    for (const r of refs) assert.ok(fs.existsSync(path.join(web, r)), `${file}: ${r} fehlt`);
+    // Standard ist Hell: das HTML lädt ohne Skript die -hell-Fotos, erst Dunkel tauscht auf die Originale
+    const refs = [...html.matchAll(/media\/(laptop|gepaeck)(-hell)?-(\d+)\.(webp|jpg)/g)];
+    assert.ok(refs.length >= 4, 'keine tauschbaren Fotos gefunden');
+    for (const [m, name, hell, w, ext] of refs) {
+      assert.ok(hell, `${file}: ${m} ist die dunkle Variante`);
+      for (const r of [m, `media/${name}-${w}.${ext}`]) assert.ok(fs.existsSync(path.join(web, r)), `${file}: ${r} fehlt`);
+    }
     assert.match(html, /\(laptop\|gepaeck\)-hell-/, 'Tausch-Regel im Skript geändert, Test anpassen');
   });
 

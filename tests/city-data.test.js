@@ -214,3 +214,16 @@ test('parseOverpassCsv: leere Felder bleiben an ihrer Stelle und fallen erst in 
 test('parseOverpassCsv: nur die Kopfzeile oder nichts ergibt keine Zeilen', () => {
   for (const text of ['', '@lat|@lon', '@lat|@lon\r\n']) assert.deepEqual(C.parseOverpassCsv(text), { rows: [], dropped: 0 });
 });
+
+test('Gleicher Inhalt behält den alten Zeitstempel, Änderungen und alte Stände nicht (R6-434)', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const F = ['lat', 'lon', 'name', 'place'];
+  const day = 864e5, now = Date.parse('2026-06-01');
+  const d = { v: D.VERSION, t: now - 10 * day, city: 'X', fields: F, source: 'a', ms: 5, rows: [['1.00000', '2.00000', 'A', 'suburb']].map((r) => [1, 2, r[2], r[3]]) };
+  const oldText = D.serialize(d);
+  const fresh = { ...d, t: now, source: 'b', ms: 9 };
+  assert.equal(D.serializeKeepingStamp(fresh, oldText, now), oldText);
+  assert.equal(D.serializeKeepingStamp({ ...fresh, rows: [[1, 2, 'B', 'suburb']] }, oldText, now), D.serialize({ ...fresh, rows: [[1, 2, 'B', 'suburb']] }));
+  assert.equal(D.serializeKeepingStamp(fresh, oldText, now + D.STAMP_DAYS * day), D.serialize(fresh), 'alter Stand wird neu gestempelt');
+  assert.equal(D.serializeKeepingStamp(fresh, '', now), D.serialize(fresh), 'neue Stadt');
+});
