@@ -66,7 +66,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 ## E. Inhalte und Texte
 51. ✅🟠 Wiederholungen streichen: „Ehrliche Sterne“ kommt in Leiste, Funktionen und Vergleich vor; „40 Tabs/Inserate“ dreimal. [x] _(Status: PR; „40 Tabs“ steht nur noch in der Leiste, „Ehrliche Sterne“ war schon entfernt)_ [dc-task:2284995143]
 52. ✅🟠 FAQ zusammenlegen: „Ist das Plugin von Airbnb erlaubt?“, „Durchsucht das Plugin Airbnb im Hintergrund?“ und Grenzen-Punkt 1 sagen dasselbe.
-53. 🟡🟠 FAQ von 13 auf ~8 Fragen kürzen, Rest auf eine Hilfe-Seite. _(Teilweise: zusammengelegt auf 12 (EN 13) Fragen, nicht auf 8)_
+53. ✅🟠 FAQ von 13 auf ~8 Fragen kürzen, Rest auf eine Hilfe-Seite. [x] _(Status: PR; 8 Fragen auf der Startseite (DE und EN), 4 auf /hilfe und /en/help, alte Anker leiten weiter)_ [dc-task:0416332258]
 54. ✅🟠 „Warum nur Airbnb?“ Antwort klingt technisch („Suche per Link“). Nutzerorientiert: „Weil dort die meisten Ferienwohnungen sind; Booking.com ist eine Idee für später.“
 55. ✅⚪ Neuer Abschnitt „Beliebte Städte“ mit Links auf die 9 vorhandenen `staedte/`-Seiten (heute von der Startseite nicht verlinkt; gut für SEO und Nutzer).
 56. ⏭️⚪ Funktionen-Karte „Merkt sich, was du gesehen hast“ mit Mini-Beispiel „Preis −12 € seit Montag“. _(Nicht umgesetzt: offen, klein)_

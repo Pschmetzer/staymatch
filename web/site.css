@@ -130,6 +130,7 @@ input[type=range] { accent-color: var(--accent); width: 100%; min-height: 32px; 
 .li .why { grid-column: 1 / -1; color: var(--good); font-size: 12px; } .li .why.w { color: var(--warn); }
 .group .lbl { width: 100%; font-size: 12px; color: var(--dim); margin-left: 4px; }
 .demo { max-width: 960px; margin: 40px auto 0; } .demo video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 18px; } .demo figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.faq-mehr { color: var(--muted); margin-top: 18px; }
 .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 760px) { .cmp { grid-template-columns: 1fr; } }
 .cmp .f ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 15px; } .cmp .f li { margin: 6px 0; }
