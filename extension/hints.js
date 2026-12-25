@@ -150,6 +150,38 @@
       String.raw`bardzo cich[oay]|cicha okolica|cich[ae]\s+(?:okolica|ulica|dzielnica|lokalizacja)|wyciszon\p{L}*|bardzo spokojn\p{L}*|cisza`,
     ],
   };
+  // R6-113/114: weitere Alternativen (eigene Tabelle). Niederländisch für die Labels, die es noch nicht hatten.
+  const MORE = {
+    'anders als im Inserat': [String.raw`anders dan (?:op )?de foto's|niet zoals (?:op )?de foto's|misleidende foto's`],
+    'neighbours': [String.raw`(?:de )?buren (?:hebben )?(?:geklaagd|klaagden)|klachten van (?:de )?buren`],
+    'sichere Gegend': [String.raw`veilige (?:buurt|wijk|omgeving)`],
+    'unsicher': [String.raw`onveilige (?:buurt|wijk|omgeving)|voelden? (?:me|ons) onveilig`],
+    'hostfixes': [String.raw`(?:meteen|direct|snel) (?:gerepareerd|opgelost|gereageerd)`],
+    'earplugs': [String.raw`oordopjes (?:nodig|aanbevolen|meenemen)`],
+    'Klimaanlage laut': [String.raw`(?:lawaaiige|luide) airco|airco (?:is |was )?(?:erg |heel )?(?:luid|lawaaiig)`],
+    'hell': [String.raw`(?<!niet )veel (?:dag)?licht|(?:heel|erg|zeer) licht (?:appartement|huis)`],
+    'dunkel': [String.raw`(?:appartement|kamer|woning) (?:is |was )?(?:erg |heel )?donker|weinig (?:dag)?licht`],
+    'wheelchair': [String.raw`met (?:mijn|onze) (?:rolstoel|rollator)`],
+    'dog': [String.raw`met (?:onze|mijn) hond|hondvriendelijk\p{L}*`],
+  };
+  // R6-113: Lob für Personal/Service und Frühstück (DE, EN, FR, ES, IT, NL); „nicht freundlich“ dreht um
+  const SERVICE = [
+    String.raw`(?:toller|super|hervorragender|ausgezeichneter|erstklassiger|aufmerksamer) service|(?:freundliches|hilfsbereites|aufmerksames|nettes) personal|personal (?:war |ist )?(?:(?:sehr|nicht|äußerst) )?(?:freundlich|hilfsbereit|aufmerksam|nett|zuvorkommend)`,
+    String.raw`(?:great|excellent|outstanding|attentive) service|(?:friendly|helpful|attentive) staff|staff (?:was|were|is) (?:(?:very|really|not) )?(?:friendly|helpful|attentive|great|lovely)`,
+    String.raw`(?:excellent|super) service|service (?:impeccable|irréprochable|excellent|attentionné)|personnel (?:très )?(?:accueillant|serviable|aimable|attentionné|sympathique)`,
+    String.raw`(?:excelente|gran) servicio|servicio (?:excelente|impecable)|personal (?:muy )?(?:amable|atento|servicial)`,
+    String.raw`(?:ottimo|eccellente) servizio|servizio (?:ottimo|eccellente|impeccabile)|personale (?:molto )?(?:gentile|disponibile|cordiale|attento)`,
+    String.raw`(?:uitstekende|geweldige|prima) service|vriendelijk personeel|personeel (?:is |was )?(?:(?:erg|heel|zeer|niet) )?(?:vriendelijk|behulpzaam|attent)`,
+  ];
+  const BREAKFAST = [
+    String.raw`(?:leckeres|tolles|super|hervorragendes|ausgezeichnetes|reichhaltiges) frühstück|frühstück (?:war |ist )?(?:(?:sehr|nicht) )?(?:lecker|toll|super|hervorragend|ausgezeichnet|reichhaltig|gut)`,
+    String.raw`(?:great|delicious|excellent|amazing|generous) breakfast|breakfast (?:was|is) (?:(?:very|really|not) )?(?:great|delicious|excellent|amazing|good)`,
+    String.raw`(?:excellent|délicieux) petit[- ]déjeuner|petit[- ]déjeuner (?:était )?(?:très )?(?:délicieux|excellent|copieux|bon)`,
+    String.raw`(?:excelente|rico) desayuno|desayuno (?:estaba |era )?(?:muy )?(?:delicioso|excelente|rico|abundante)`,
+    String.raw`(?:ottima|eccellente) colazione|colazione (?:era )?(?:molto )?(?:ottima|buona|abbondante|eccellente)`,
+    String.raw`(?:heerlijk|lekker|uitstekend) ontbijt|ontbijt (?:was )?(?:(?:erg|heel|niet) )?(?:heerlijk|lekker|uitstekend|uitgebreid)`,
+  ];
+  const alt = list => new RegExp(list.map(w).join('|'));
   // [Kennung, Muster, positiv?, Verneinung umdrehen?]. Anzeigetext: t('hints.l.<Kennung>'); bei Verneinung t('hints.neg.<Kennung>') (sonst „nicht <Text>“)
   // Negative Muster, die selbst schon "kein/ohne" enthalten, werden nicht umgedreht.
   const HINTS = [
@@ -199,7 +231,12 @@
     ['WLAN defekt', new RegExp([
       String.raw`(?:wlan|wifi|wi-fi|internet)\b[^.]{0,20}\b(?:funktionierte nicht|ging nicht|did(?:n't| not) work|not working|ne marchait pas|ne fonctionnait pas|no funcionaba|non funzionava|werkte niet|nie działał\p{L}*)`,
     ].map(w).join('|')), false, false],
-  ].map(([label, re, pos, flip]) => [label, U(EXTRA[label] ? new RegExp(re.source + '|' + EXTRA[label].map(w).join('|')) : re), pos, flip]);
+    ['service', alt(SERVICE), true, true],
+    ['breakfast', alt(BREAKFAST), true, true],
+  ].map(([label, re, pos, flip]) => {
+    const extra = [...(EXTRA[label] || []), ...(MORE[label] || [])];
+    return [label, U(extra.length ? new RegExp(re.source + '|' + extra.map(w).join('|')) : re), pos, flip];
+  });
   const NEG = U(/\b(nicht|kein|keine|keinen|nie|not|never|no|wasn't|isn't|pas|jamais|aucun\p{L}*|sans|nunca|sin|nada|tampoco|non|mai|senza|niente|niet|geen|nooit|zonder|bez|brak|nigdy|żadn\p{L}*)\b/);
   // R9: „sans doute“, „sin duda“ … sind keine Verneinung; Verneinung gilt nur im selben Teilsatz
   const NO_DOUBT = new RegExp(U(/\b(sans (aucun )?doute|sin (ninguna )?duda|senza dubbio|zonder twijfel|bez wątpienia|ohne frage|without a doubt)\b/).source, 'giu');

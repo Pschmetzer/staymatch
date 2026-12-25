@@ -21,3 +21,15 @@ for (const [desc, strong] of [['Fragen gern per WhatsApp.', false], ['Zahlung bi
     assert.equal(/meist harmlos/.test(box.textContent), !strong);
   });
 }
+
+test('R6-113: Niederländisch, Service und Frühstück', () => {
+  const has = (text, hint) => assert.ok(H.reviewHints(text).includes(hint), `${text} → ${H.reviewHints(text).join(', ')}`);
+  has('Anders dan op de foto\'s.', '⚠️ anders als im Inserat');
+  has('Het appartement was erg donker.', '⚠️ dunkel');
+  has('Das Personal war sehr freundlich.', '👍 guter Service');
+  has('Le personnel très accueillant.', '👍 guter Service');
+  has('The staff were not friendly.', '⚠️ Service nicht gut');
+  has('Heerlijk ontbijt.', '👍 gutes Frühstück');
+  has('El desayuno estaba muy rico.', '👍 gutes Frühstück');
+  assert.deepEqual(H.reviewHints('Personal note: we arrived late. Kein Frühstück.'), []);
+});
