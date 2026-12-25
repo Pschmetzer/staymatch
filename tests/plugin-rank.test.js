@@ -112,7 +112,8 @@ test('R6-169: Luxus-Korpus, 80 Titel in 8 Sprachen: Fehltreffer-Quote wird nicht
   const list = xs => xs.map(x => `${x.lang}: „${x.title}“ → ${x.got}`).join('\n');
   assert.ok(falseLux.length <= 7, list(falseLux));
   assert.ok(missed.length <= 6, list(missed));
-  assert.ok(rooms.length <= 1, list(rooms));
+  // 7 seit R6-118 (#172): mit Art zählt der Titel nicht mehr, „Room · Bed in 6-bed dorm“ bleibt unbekannt (vorher 1)
+  assert.ok(rooms.length <= 7, list(rooms));
 });
 
 test('R6-170: „slaapkamers“ und „dormitorios“ sind weder Privatzimmer noch Schlafsaal', () => {

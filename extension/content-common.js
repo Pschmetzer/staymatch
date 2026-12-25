@@ -131,18 +131,6 @@
   }
   async function getTrip() { return (await chrome.storage.local.get('trip')).trip || null; }
 
-  function tasteFrom(items) {
-    const liked = items.filter(i => i.vote === 1);
-    if (!liked.length) return null;
-    const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-    return {
-      likedCount: liked.length,
-      avgPricePerNight: avg(liked.map(i => i.pricePerNight).filter(Boolean)),
-      minRating: Math.min(...liked.map(i => i.rating).filter(Boolean), 5) - 0.05,
-      localities: [...new Set(liked.map(i => i.locality).filter(Boolean))],
-    };
-  }
-
   // R6-86: zuletzt fokussiertes Element der Seite (nicht unseres), damit „Schließen“ den Fokus dorthin zurückgibt
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
   let pageFocus = ofPage(document.activeElement) ? document.activeElement : null;
@@ -168,7 +156,7 @@
       else if (URL_ATTRS.has(k.toLowerCase()) && !SAFE_URL.test(String(v))) continue; // kein javascript:/data: aus Seitendaten
       else e.setAttribute(k, v);
     }
-    for (const k of kids.flat(Infinity)) if (k != null) e.append(k instanceof Node ? k : String(k));
+    for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
     return e;
   }
 
@@ -267,7 +255,8 @@
   chrome.storage.onChanged?.addListener(ch => {
     if (ch.settings) setSettings(ch.settings.newValue);
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
-    if (ch.trip && SMC.route) {
+    // R6-162: nur bei geänderter Reise, sonst setzt jedes erneute Schreiben desselben Stands das Panel zurück
+    if (ch.trip && SMC.route && JSON.stringify(ch.trip.oldValue) !== JSON.stringify(ch.trip.newValue)) {
       SMC.search?.reset(); SMC.route();
       // Unterkunftsseite: route() baut bei gleicher Adresse nichts neu, Viertel und Personen kämen erst nach Neuladen
       const room = location.pathname.match(P.ROOM_RE)?.[1];
@@ -371,6 +360,12 @@
     @media (forced-colors: active) { .meter .track { border: 1px solid CanvasText; } .meter .fill { background: Highlight; forced-color-adjust: none; } }
     .item.hotel .price b { display: block; font-size: 1.55em; line-height: 1.2; }
     .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
+    .item.hotel .ph.gallery { touch-action: pan-y; }
+    .item.hotel .ph button.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+    .item.hotel .ph button.nav.prev { left: 6px; } .item.hotel .ph button.nav.next { right: 6px; }
+    .item.hotel .ph button.nav:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #e0475b; }
+    .item.hotel .ph .dots { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 3px 5px; border-radius: 999px; background: rgba(0,0,0,.5); pointer-events: none; }
+    .item.hotel .ph .dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); } .item.hotel .ph .dots span.on { background: #fff; }
     .item.hotel .ph button.shot:focus-visible { outline: 3px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 6px #e0475b; }
     .lb { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 12px; background: rgba(10,10,12,.94); color: #fff; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }
     .lb button, .lb a { color: #fff; border: 1px solid #8a8a90; }
@@ -396,7 +391,7 @@
   // ---------- R6-27: große Fotoansicht. Eigener Shadow Root, damit ein Panel-Neuaufbau sie nicht schließt ----------
   const closeLightbox = () => document.getElementById('sm-lightbox')?.remove();
   // photos: Bild-Adressen; loadInto(url, onload, onfail) liefert das <img>; returnFocus() findet den Knopf, der geöffnet hat
-  function lightbox({ photos, title, loadInto, returnFocus, links = [] }) {
+  function lightbox({ photos, title, loadInto, returnFocus, links = [], start = 0 }) {
     closeLightbox();
     const root = host('sm-lightbox');
     const sheet = sharedSheet();
@@ -435,7 +430,7 @@
       }
     };
     root.replaceChildren(...(styled ? [] : [h('style', {}, CSS)]), dialog);
-    show(0);
+    show(start);
     closeBtn.focus();
   }
 
@@ -543,7 +538,7 @@
   const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { alive, onStop, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { alive, onStop, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
     if (!SMC.search || !SMC.room) {
@@ -551,13 +546,13 @@
       if (isList(location.pathname) || P.ROOM_RE.test(location.pathname)) panel('sm-error', t('panel.incomplete.title'), [h('div', { class: 'err' }, t('panel.incomplete.text'))]);
       return;
     }
-    let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null;
+    let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null, roomTimer = null;
     const relevant = () => isList(location.pathname) || P.ROOM_RE.test(location.pathname);
     // R5-113: die Seite nur auf Trefferlisten und Unterkunftsseiten beobachten, sonst ist der Observer abgehängt.
     // Die Skripte bleiben auf der ganzen Domain geladen: Airbnb wechselt ohne Neuladen dorthin.
     let observer = null, watching = false;
     function watch() {
-      const on = relevant();
+      const on = relevant() && !document.hidden; // R6-161
       if (!observer || on === watching) return;
       watching = on;
       if (on) observer.observe(document.body, { childList: true, subtree: true }); else observer.disconnect();
@@ -572,10 +567,10 @@
         const key = searchKey();
         lastUrl = location.href;
         if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => console.debug('StayMatch:', e)); return; }
-        clearTimeout(emptyTimer);
+        clearTimeout(emptyTimer); clearTimeout(roomTimer); // R6-158: kein Raum-Panel für eine schon verlassene Seite
         if (!roomId) document.getElementById('sm-room')?.remove();
         if (!isList(path)) { closeLightbox(); document.getElementById('sm-search')?.remove(); document.getElementById('sm-error')?.remove(); }
-        if (roomId) setTimeout(() => SMC.room.handle(roomId).catch(e => console.debug('StayMatch:', e)), T.roomDelay ?? 2000);
+        if (roomId) roomTimer = setTimeout(() => SMC.room.handle(roomId).catch(e => console.debug('StayMatch:', e)), T.roomDelay ?? 2000);
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
       }
       if (isList(path)) SMC.search.handle().catch(e => console.debug('StayMatch:', e));
@@ -594,18 +589,25 @@
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
     // R7: mit Navigation API kein zusätzliches popstate (sonst lief route() bei Zurück doppelt)
     const onNav = () => route(), onEntry = () => watch();
-    if (window.navigation?.addEventListener) {
+    const hasNav = !!window.navigation?.addEventListener;
+    if (hasNav) {
       window.navigation.addEventListener('navigatesuccess', onNav);
       window.navigation.addEventListener('currententrychange', onEntry); // auch wenn die Navigation der Seite nicht „erfolgreich“ endet
       onStop(() => { window.navigation.removeEventListener('navigatesuccess', onNav); window.navigation.removeEventListener('currententrychange', onEntry); });
     }
-    else {
-      const poll = setInterval(() => { if (alive() && location.href !== lastUrl) route(); }, T.poll ?? 1000);
-      window.addEventListener('popstate', onNav);
-      onStop(() => { clearInterval(poll); window.removeEventListener('popstate', onNav); });
-    }
+    else window.addEventListener('popstate', onNav);
+    // R6-161: im verdeckten Tab weder beobachten noch abfragen; beim Zurückkommen einmal nachholen
+    let poll = null;
+    const startPoll = () => { if (!hasNav) poll = setInterval(() => { if (alive() && location.href !== lastUrl) route(); }, T.poll ?? 1000); };
+    const onVisibility = () => {
+      clearInterval(poll);
+      if (document.hidden) { clearTimeout(debounce); watch(); } else { startPoll(); route(); }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    onStop(() => { clearInterval(poll); window.removeEventListener('popstate', onNav); document.removeEventListener('visibilitychange', onVisibility); });
     onStop(() => { observer.disconnect(); watching = false; clearTimeout(debounce); clearTimeout(emptyTimer); });
-    route();
+    route(); // auch ein im Hintergrund geöffneter Tab wird einmal gelesen
+    if (!document.hidden) startPoll();
     };
     T.api = { route, handleSearch: () => SMC.search.handle(), handleRoom: id => SMC.room.handle(id), checkEmpty: () => SMC.search.checkEmpty(), onKey };
     ready.then(hook);
