@@ -370,6 +370,7 @@ chrome.storage.local.get('settings').then(r => {
   $('optScale').value = String(st.fontScale || 1);
   $('optScoreOnly').checked = !!st.scoreOnly;
   $('optBlind').checked = !!st.blind;
+  $('optPhotos').checked = st.panelPhotos !== false;
   $('optNoPrices').checked = !!st.share?.noPrices;
   $('optNoEmoji').checked = !!st.share?.noEmoji;
   $('optMarkdown').checked = !!st.share?.markdown;
@@ -394,6 +395,7 @@ $('optTheme').onchange = e => setSetting({ theme: e.target.value });
 $('optScale').onchange = e => setSetting({ fontScale: +e.target.value || 1 });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });
 $('optBlind').onchange = e => setSetting({ blind: e.target.checked });
+$('optPhotos').onchange = e => setSetting({ panelPhotos: e.target.checked });
 // Sprache: speichern ('auto' = Schlüssel entfernen), dann Seite neu beschriften und rendern
 $('optLang').onchange = async e => {
   const v = e.target.value;
