@@ -155,6 +155,14 @@ function nameSuggestions() {
   }));
   return out.slice(0, 20);
 }
+// R6-223: Beim Tippen eines Namens bleibt #whatif stumm (sonst Ansage je Buchstabe); beim Verlassen des Felds einmal ansagen
+let typingName = false;
+function nameDone() {
+  if (!typingName) return;
+  typingName = false;
+  const el = $('whatif'); el.setAttribute('aria-live', 'polite');
+  if (el.smMissed) setTimeout(() => { el.smMissed = false; el.innerHTML = el.innerHTML; }, 150);
+}
 function renderPeople() {
   let dl = $('nameSuggest');
   if (!dl) { dl = document.createElement('datalist'); dl.id = 'nameSuggest'; document.body.appendChild(dl); }
@@ -172,7 +180,8 @@ function renderPeople() {
       <select aria-label="${t('Typ von {name}', { name: escapeHtml(p.name) })}">${Object.entries(SM.PRESETS).map(([k, v]) => `<option value="${k}" ${k === p.type && !SM.isQuiet(p) ? 'selected' : ''}>${lab(v.label)}</option>`).join('')}<option value="quiet" ${SM.isQuiet(p) ? 'selected' : ''}>${t('🤫 Ruhig')}</option></select>
       <button type="button" class="tunebtn" aria-expanded="${openTune.has(p)}" aria-label="${tuneLbl}" title="${tuneTitle}">⚙️</button>
       <button type="button" title="${t('Entfernen')}" aria-label="${t('{name} entfernen', { name: escapeHtml(p.name) })}">✕</button>`;
-    row.children[0].oninput = e => { p.name = e.target.value; save(); };
+    row.children[0].oninput = e => { p.name = e.target.value; typingName = true; save(); };
+    row.children[0].onblur = nameDone;
     // Enter im Namensfeld: neue Person darunter, Fokus dorthin
     row.children[0].onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addPerson(); } };
     row.children[1].onchange = e => { const q = SM.typePerson(e.target.value); p.type = q.type; if (p.type2 === p.type) delete p.type2; delete p.custom; if (q.custom) p.custom = q.custom; save(); renderPeople(); };
@@ -652,7 +661,7 @@ function migrateKeys(d) {
 }
 const favSet = () => new Set((favStore()[lastData && lastData.q] || []));
 function clearResults(msg, keepHead) {
-  $('results').innerHTML = ''; $('compare').innerHTML = ''; $('whatif').innerHTML = ''; $('reshead').hidden = !keepHead; $('more').hidden = true;
+  $('results').innerHTML = ''; $('compare').innerHTML = ''; $('whatif').innerHTML = $('whatif').smHtml = ''; $('reshead').hidden = !keepHead; $('more').hidden = true;
   for (const l of [layer, poiLayer]) if (l) l.remove(); // alte Kreise, Pins und Orte weg
   layer = poiLayer = null; circles = []; renderMap.key = null;
   if (!keepHead) lastView = null;
@@ -769,9 +778,12 @@ $('sort').addEventListener('change', () => { sortMode = $('sort').value; shown =
 // „Ohne Tom wäre …“: zeigt, wo der Kompromiss steckt
 function renderWhatIf(byTotal, ppl) {
   const el = $('whatif');
-  if (ppl.length < 2 || !byTotal.length) { el.innerHTML = ''; return; }
+  if (ppl.length < 2 || !byTotal.length) { el.innerHTML = el.smHtml = ''; return; }
   const list = SM.whatIfWithout(byTotal.slice(0, 250), ppl, fairness, byTotal[0]).slice(0, 3);
-  el.innerHTML = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
+  const html = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
+  if (el.smHtml === html && el.innerHTML) return; // gleicher Text: nicht neu setzen, sonst wird er erneut vorgelesen
+  el.setAttribute('aria-live', typingName ? 'off' : 'polite'); el.smMissed = typingName;
+  el.innerHTML = el.smHtml = html;
 }
 
 function airbnbFor(a) {
