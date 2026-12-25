@@ -81,6 +81,16 @@ test('R5-88: Viertel auch mit Komma im Titel', () => {
   assert.equal(P.localityFromTitle('Zimmer im Zentrum in Rom'), 'Rom');
 });
 
+test('R5-88: polnischer Ortsfall passt zum Grundnamen', () => {
+  assert.equal(P.localityFromTitle('Apartament na Kazimierzu'), 'Kazimierzu');
+  assert.equal(P.localityFromTitle('Mieszkanie we Wrocławiu'), 'Wrocławiu');
+  for (const [title, name] of [['Mieszkanie w Krakowie', 'Kraków'], ['Apartament na Kazimierzu', 'Kazimierz'], ['Pokój w Warszawie', 'Warszawa'], ['Mieszkanie we Wrocławiu', 'Wrocław']]) {
+    const a = R.areaFor({ kind: title, locality: P.localityFromTitle(title) }, [{ name, total: 70 }]);
+    assert.equal(a?.name, name, title);
+  }
+  assert.equal(R.areaFor({ kind: 'Flat in Portu', locality: 'Portu' }, [{ name: 'Port', total: 70 }]), null);
+});
+
 test('R5-89/90: State rekursiv in beliebigem Block, Base64URL ohne Padding', () => {
   const id = Buffer.from('DemandStayListing:12345').toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   assert.equal(P.decodeId(id), '12345');

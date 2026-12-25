@@ -9,6 +9,14 @@
   // Wie core.norm, zusätzlich Artikel weg: "l'Eixample" = "Eixample", "Vila de Gràcia" = "Gracia"
   const norm = s => C.norm(s).replace(/^(vila de|barri de|el barri de|el|la|les|els|l|los|las|le|il|lo|der|die|das)\s+/, '');
 
+  // R5-88: polnischer Ortsfall („w Krakowie“, „na Kazimierzu“, „w Warszawie“) passt zum Grundnamen. Nur für Titel
+  // mit polnischer Präposition. Formen mit Lautwechsel („na Starym Mieście“) erkennt das nicht.
+  const plMatch = (title, loc, name) => {
+    if (!/(?:^|\s)(?:w|we|na)\s/i.test(title || '')) return false;
+    const stem = loc.replace(/(?:iu|ie|u|e)$/, '');
+    return stem !== loc && stem.length >= 4 && stem === name.replace(/[aeo]$/, '');
+  };
+
   // Viertel-Wert: nächstes Viertel aus dem Viertel-Finder (Koordinaten), sonst Namensabgleich.
   // Namensabgleich: genau gleicher Name zuerst; Teilnamen nur als ganze Wörter und nur mit ≥ 4 Zeichen
   // ("sant" trifft nicht "santa"). Ein Teilname-Treffer zählt direkt, mehrere gelten als "ungefähr" (Mittelwert).
@@ -26,7 +34,7 @@
     if (loc) {
       const exact = areas.filter(a => norm(a.name) === loc);
       const word = (hay, needle) => needle.length >= 4 && ` ${hay} `.includes(` ${needle} `);
-      const hits = exact.length ? exact : areas.filter(a => { const n = norm(a.name); return n && (word(loc, n) || word(n, loc)); });
+      const hits = exact.length ? exact : areas.filter(a => { const n = norm(a.name); return n && (word(loc, n) || word(n, loc) || plMatch(listing.kind, loc, n)); });
       if (hits.length === 1) return { ...hits[0], dist: null };
       if (hits.length > 1) {
         const avg = k => { const v = hits.map(a => a[k]).filter(Number.isFinite); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; };
