@@ -767,7 +767,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 561. **R7-561** 💡 **Zwei Wohnungen nebeneinander** Für große Gruppen prüfen, ob zwei kleinere Inserate auf der Seite nah beieinander (unter 200 m) zusammen günstiger sind als eine große Wohnung. Koordinaten aus `fromState`. (M)
 562. **R7-562** 💡 **Vorkasse-Text** Wer bucht, streckt vor: fertiger Text „Ich zahle 1.240 €, bitte je 248 € bis Freitag, kostenlos stornierbar bis 3.5.“, Teilbeträge nach Anwesenheitsnächten. `tripTotal` und `cancellation`. (S)
 563. **R7-563** 💡 **Gebucht-Status** Inserat als „gebucht“ markieren: Das Panel hört auf zu ranken, zeigt die Reise und warnt, wenn du aus Versehen weiter suchst. Feld in `saveListing`. (S)
-564. **R7-564** 💡 **Raucher in der Gruppe** Rauchverbot in den Hausregeln plus Balkon oder Terrasse: „Rauchen nur draußen möglich“; ohne Außenfläche Warnung. `houseRules` plus `AMENITIES`. (S)
+564. [x] [dc-task:1289267007] **R7-564** 💡 **Raucher in der Gruppe** Rauchverbot in den Hausregeln plus Balkon oder Terrasse: „Rauchen nur draußen möglich“; ohne Außenfläche Warnung. `houseRules` plus `AMENITIES`. (S) *(schon auf main: Chip „Raucher dabei“, extras.smokeOutside/smokeNoOutdoor, kein neuer Code)*
 565. **R7-565** 💡 **Mindestalter und Besucherverbot** „Gäste ab 25“ oder „keine Besucher“ erkennen und für junge Gruppen oder Leute, die Freunde treffen, warnen. `houseRules`. (S)
 566. **R7-566** 💡 **Etagen-Verteilung** „Schlafzimmer auf zwei Etagen“ oder „Zimmer im Nebengebäude“ erkennen; wichtig für Familien mit Kleinkind und Gruppen mit Großeltern. Regex in `roomData`. (S)
 
