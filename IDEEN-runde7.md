@@ -818,7 +818,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Barrierefreiheit und Mobilität
 
-600. **R7-600** 💡 **Airbnb-Barrierefreiheitsmerkmale lesen** Stufenloser Zugang, Türbreite, Duschsitz, Haltegriffe aus dem eigenen Abschnitt der Unterkunftsseite lesen und gegen einen Wunsch „stufenlos“ prüfen. `roomData` plus `WISHES`. (M)
+600. [x] [dc-task:2968303440] **R7-600** 💡 **Airbnb-Barrierefreiheitsmerkmale lesen** Stufenloser Zugang, Türbreite, Duschsitz, Haltegriffe aus dem eigenen Abschnitt der Unterkunftsseite lesen und gegen einen Wunsch „stufenlos“ prüfen. `roomData` plus `WISHES`. (M) Status: PR – schon auf main (Abschnitt „Barrierefreiheit“ wird gelesen; stufenlos, Türbreite, Duschsitz, Haltegriffe; Wunsch „stufenlos“), kein neuer Code
 601. **R7-601** 💡 **Erdgeschoss-Wunsch** „Erdgeschoss“, „ground floor“, „planta baja“ erkennen, sonst Stockwerk aus Text („3. Stock“) mit `AMENITIES.elevator` verbinden. (S)
 602. **R7-602** 💡 **Bewertungen von Rollstuhlnutzern** Treffer wie „mit Rollstuhl“, „mit Rollator“ zeigen als Beleg, dass es wirklich geht. `hints.js`. (S)
 603. **R7-603** 💡 **Assistenzhund ist kein Haustier** Mit Wunsch „Assistenzhund“ erklärt das Panel mit Link zur Airbnb-Richtlinie, dass Assistenztiere laut dieser auch bei „keine Haustiere“ erlaubt sind, statt zu warnen (Ausnahme in `reviewConflicts`). (S)
