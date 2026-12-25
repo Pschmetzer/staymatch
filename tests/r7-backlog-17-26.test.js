@@ -1,0 +1,9 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+require('../extension/parse.js');
+const P = globalThis.StayMatchParse;
+
+test('R7-17: Gesamt- und Nachtwörter wie auf der Suchseite (fi, hu, tr, el)', () => {
+  for (const s of ['€750 yhteensä', '€750 összesen', '750 € toplam', 'Σύνολο 750 €', '750 € συνολικά']) assert.equal(P.bookPrice(s).total, 750, s);
+  assert.equal(P.bookPrice('75 € gecelik').night, 75);
+});
