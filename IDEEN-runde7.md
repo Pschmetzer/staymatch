@@ -457,7 +457,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 ### Performance und Medien
 
-329. **R7-329** 🟠 **WebP kaum kleiner als JPG** (`web/media/zuzweit-1280.webp` 131 KB vs. JPG 142 KB, `allein-1280.webp` 124 vs. 139 KB, `workation-1280.webp` 116 vs. 141 KB) Die WebP sind mit zu hoher Qualität kodiert. Mit `cwebp -q 72` neu erzeugen, Ziel unter 70 KB je 1280er. (S)
+329. **R7-329** 🟠 **WebP kaum kleiner als JPG** (`web/media/zuzweit-1280.webp` 131 KB vs. JPG 142 KB, `allein-1280.webp` 124 vs. 139 KB, `workation-1280.webp` 116 vs. 141 KB) Die WebP sind mit zu hoher Qualität kodiert. Mit `cwebp -q 72` neu erzeugen, Ziel unter 70 KB je 1280er. (S) [x] Status: PR – die acht 1280er über 70 KB aus den JPG-Originalen neu kodiert (`cwebp -m 6`, q 35 bis 72 je Bild), jetzt alle unter 70 KB [dc-task:0314533229]
 330. **R7-330** 🟢 **Hintergrundbild unter 80 % Overlay in voller Qualität** (`web/media/wohnung-hell-1280.webp` 138 KB, `web/index.html:565-566`) Hinter dem dunklen Verlauf reicht `-q 45` oder 960 px Breite; spart über 80 KB. (S)
 331. **R7-331** 🟢 **Stadtkacheln auf Handy zu groß** (`web/index.html:515-524`) Kacheln 680 px für 170 px Anzeige; R6-425 fordert zweite Größe. Ergänzend: Gesamtbudget aller zehn (820 KB) als Wert in check-size. (S)
 332. **R7-332** 🟢 **`content-visibility: auto` für Abschnitte unter dem Falz** (`web/index.html:155`) Die zehn Abschnitte nach dem Hero mit `content-visibility:auto; contain-intrinsic-size: auto 900px` rendern erst beim Scrollen; R6-231 betrifft nur die App-Ergebnisse. (S)
