@@ -94,3 +94,32 @@ test('R6-26: je Karte nur ein Foto, asynchron und mit niedriger Priorität', { s
     assert.match(imgs[0].getAttribute('src'), /-0\.jpg/);
   }
 });
+
+test('R6-27: große Ansicht mit Pfeilen, Esc, Fokusfalle; lädt nur das gezeigte Foto', { skip }, async () => {
+  const { box, w, doc, root } = await panel({}, withPics(3));
+  const open = box.querySelector('.ph button.shot');
+  assert.match(open.getAttribute('aria-label'), /^Foto vergrößern: Titel /);
+  open.click();
+  const lb = () => shadow(doc, 'sm-lightbox');
+  const dialog = lb().querySelector('[role="dialog"]');
+  assert.equal(dialog.getAttribute('aria-modal'), 'true');
+  assert.equal(lb().activeElement, dialog.querySelector('.lb-close'), 'Fokus auf Schließen');
+  const count = () => dialog.querySelector('.lb-count').textContent;
+  const key = (k, extra = {}) => lb().activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...extra }));
+  assert.equal(count(), 'Foto 1 von 4');
+  assert.equal(dialog.querySelectorAll('img').length, 1);
+  key('ArrowRight');
+  assert.equal(count(), 'Foto 2 von 4');
+  assert.match(dialog.querySelector('img').getAttribute('src'), /-1\.jpg/);
+  key('ArrowLeft'); key('ArrowLeft');
+  assert.equal(count(), 'Foto 4 von 4', 'läuft um');
+  // Tab bleibt im Dialog, auch rückwärts
+  for (let i = 0; i < 6; i++) { key('Tab'); assert.ok(dialog.contains(lb().activeElement)); }
+  key('Tab', { shiftKey: true });
+  assert.ok(dialog.contains(lb().activeElement));
+  dialog.querySelector('img').dispatchEvent(new w.Event('error'));
+  assert.match(dialog.textContent, /lässt sich nicht laden/);
+  key('Escape');
+  assert.equal(doc.getElementById('sm-lightbox'), null);
+  assert.equal(root().activeElement, box.querySelector('.ph button.shot'), 'Fokus zurück auf das Foto');
+});

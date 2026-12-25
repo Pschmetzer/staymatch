@@ -286,6 +286,18 @@
     .item.hotel .meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 2px; }
     .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; }
     .item.hotel .price { margin-top: 2px; }
+    .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
+    .item.hotel .ph button.shot:focus-visible { outline: 3px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 6px #e0475b; }
+    .lb { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 12px; background: rgba(10,10,12,.94); color: #fff; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }
+    .lb button, .lb a { color: #fff; border: 1px solid #8a8a90; }
+    .lb button:focus-visible, .lb a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .lb-head, .lb-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .lb-head { flex-wrap: nowrap; align-items: flex-start; } .lb-head b { min-width: 0; overflow-wrap: anywhere; } .lb-close { flex: none; min-width: 40px; min-height: 40px; }
+    .lb-body { flex: 1; min-height: 0; display: flex; align-items: center; gap: 8px; }
+    .lb-stage { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .lb-msg { position: absolute; color: #d0d0d6; }
+    .lb-prev, .lb-next { font-size: 24px; min-width: 40px; min-height: 44px; }
     .row { display: flex; gap: 6px; margin: 6px 0; } .row button { flex: 1; }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
@@ -296,6 +308,52 @@
     if (cssSheet === undefined) { try { cssSheet = new CSSStyleSheet(); cssSheet.replaceSync(CSS); } catch { cssSheet = null; } }
     return cssSheet;
   }
+  // ---------- R6-27: große Fotoansicht. Eigener Shadow Root, damit ein Panel-Neuaufbau sie nicht schließt ----------
+  const closeLightbox = () => document.getElementById('sm-lightbox')?.remove();
+  // photos: Bild-Adressen; loadInto(url, onload, onfail) liefert das <img>; returnFocus() findet den Knopf, der geöffnet hat
+  function lightbox({ photos, title, loadInto, returnFocus, links = [] }) {
+    closeLightbox();
+    const root = host('sm-lightbox');
+    const sheet = sharedSheet();
+    let styled = false;
+    if (sheet) { try { root.adoptedStyleSheets = [sheet]; styled = true; } catch {} }
+    let at = 0;
+    const stage = h('div', { class: 'lb-stage' });
+    const counter = h('div', { class: 'lb-count', role: 'status', 'aria-live': 'polite' });
+    const show = i => {
+      at = (i + photos.length) % photos.length;
+      const n = { i: at + 1, n: photos.length };
+      counter.textContent = t('photo.count', n);
+      const msg = h('div', { class: 'lb-msg' }, t('photo.loading'));
+      // Nur das gezeigte Foto wird geladen (R6-26)
+      const img = loadInto(photos[at], () => msg.remove(), () => { msg.textContent = t('photo.failed'); });
+      img.setAttribute('alt', `${t('photo.count', n)}: ${title}`);
+      stage.replaceChildren(msg, img);
+    };
+    const close = () => { closeLightbox(); returnFocus?.()?.focus?.(); };
+    const closeBtn = h('button', { class: 'lb-close', 'aria-label': t('photo.close'), onclick: close }, '✕');
+    const nav = (cls, key, step, sign) => photos.length > 1 ? h('button', { class: cls, 'aria-label': t(key), onclick: () => show(at + step) }, sign) : null;
+    const dialog = h('div', { class: 'lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('photo.dialog', { title }), tabindex: '-1', lang: window.StayMatchI18n?.lang() || 'de' },
+      h('div', { class: 'lb-head' }, h('b', {}, title), closeBtn),
+      h('div', { class: 'lb-body' }, nav('lb-prev', 'photo.prev', -1, '‹'), stage, nav('lb-next', 'photo.next', 1, '›')),
+      h('div', { class: 'lb-foot' }, counter, ...links));
+    dialog.style.setProperty('--sm-scale', String(scale()));
+    dialog.onclick = e => { if (e.target === dialog || e.target === stage || e.target.className === 'lb-body') close(); }; // Klick neben das Foto
+    dialog.onkeydown = e => {
+      e.stopPropagation(); // Airbnb soll Pfeile und Esc hier nicht mitbekommen
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && photos.length > 1) { e.preventDefault(); show(at + (e.key === 'ArrowLeft' ? -1 : 1)); }
+      else if (e.key === 'Tab') { // Fokusfalle
+        const els = [...dialog.querySelectorAll('button, a[href]')], i = els.indexOf(root.activeElement);
+        e.preventDefault();
+        els[i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + els.length) % els.length].focus();
+      }
+    };
+    root.replaceChildren(...(styled ? [] : [h('style', {}, CSS)]), dialog);
+    show(0);
+    closeBtn.focus();
+  }
+
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
     const root = host(id);
@@ -349,7 +407,7 @@
   // Trefferlisten: Suche (/s/…) und Wunschliste (/wishlists/<id>), beide werden gelesen und bewertet
   const isList = path => /^\/s\//.test(path) || /^\/wishlists\/[^/]+/.test(path);
   const searchKey = () => { const u = new URL(location.href); MAP_PARAMS.forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
     if (!SMC.search || !SMC.room) {
@@ -366,10 +424,10 @@
       if (location.href !== lastUrl) {
         const key = searchKey();
         lastUrl = location.href;
-        if (key !== lastKey) { lastKey = key; SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => console.debug('StayMatch:', e)); return; }
+        if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => console.debug('StayMatch:', e)); return; }
         clearTimeout(emptyTimer);
         if (!roomId) document.getElementById('sm-room')?.remove();
-        if (!isList(path)) { document.getElementById('sm-search')?.remove(); document.getElementById('sm-error')?.remove(); }
+        if (!isList(path)) { closeLightbox(); document.getElementById('sm-search')?.remove(); document.getElementById('sm-error')?.remove(); }
         if (roomId) setTimeout(() => SMC.room.handle(roomId).catch(e => console.debug('StayMatch:', e)), T.roomDelay ?? 2000);
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
       }

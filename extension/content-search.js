@@ -209,15 +209,26 @@
   // R6-26: je Karte wird nur das erste Foto geladen (lazy, niedrige Priorität); weitere erst in der großen Ansicht beim Blättern
   // R6-24: alt="" (dekorativ): den Namen sagt schon der Link direkt darunter
   // R6-25: 720 px reicht für 360 px Panelbreite bei doppelter Pixeldichte; scheitert die kleinere Fassung, gilt die ursprüngliche Adresse
-  function image(url, width, attrs = {}) {
+  function image(url, width, attrs = {}, onFail) {
     const img = h('img', { ...attrs, referrerpolicy: 'no-referrer', src: P.sizedImage(url, width) });
-    img.onerror = () => { if (img.getAttribute('src') !== url) img.setAttribute('src', url); else img.remove(); };
+    img.onerror = () => { if (img.getAttribute('src') !== url) img.setAttribute('src', url); else { img.remove(); onFail?.(); } };
     return img;
+  }
+  const photosOf = l => l.images?.length ? l.images : l.image ? [l.image] : [];
+  function openPhotos(l) {
+    SMC.lightbox({
+      photos: photosOf(l), title: l.title || l.kind || t('search.place'),
+      loadInto: (url, onload, onfail) => { const img = image(url, 1200, { decoding: 'async' }, onfail); img.onload = onload; return img; },
+      returnFocus: () => [...(SMC.rootOf('sm-search')?.querySelectorAll('[data-shot]') || [])].find(b => b.getAttribute('data-shot') === String(l.id)),
+    });
   }
   function photo(l) {
     const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
-    const img = l.image && !settings.blind ? image(l.image, 720, { alt: '', loading: 'lazy', decoding: 'async', fetchpriority: 'low' }) : null;
-    return [tile, img];
+    if (!l.image || settings.blind) return [tile];
+    // R6-27: Klick auf das Foto öffnet die große Ansicht; ohne weitere Fotos und mit kaputtem Bild gibt es nichts zu öffnen
+    const open = h('button', { type: 'button', class: 'shot', 'data-shot': l.id, 'aria-label': t('photo.open', { title: l.title || l.kind || '' }), onclick: () => openPhotos(l) });
+    const img = image(l.image, 720, { alt: '', loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
+    return [tile, img, open];
   }
 
   function renderSearch() {
