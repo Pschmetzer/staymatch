@@ -246,7 +246,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 ### C. Formular und Gruppe
 
 177. [x] **R7-177** 🟠 **Vorlagen per `prompt()` und `confirm()`** (`web/app.js:222`) In In-App-Browsern (Instagram, WhatsApp, manche Android-WebViews) sind die Dialoge unterdrückt, Speichern geht dann nicht. Kleines Eingabefeld im `details`-Block. (S) Status: PR – Stand schon auf main (Eingabefeld `tplName` statt `prompt()`, Löschen mit zweitem Klick statt `confirm()`); nur abgehakt. [dc-task:0263720887]
-178. **R7-178** 🟢 **Vorlage mit gleichem Namen wird doppelt angelegt** (`web/app.js:224`) Kein Überschreiben, die Liste füllt sich mit Dubletten bis zum stillen Verdrängen. Bei gleichem Namen ersetzen. (S)
+178. [x] **R7-178** 🟢 **Vorlage mit gleichem Namen wird doppelt angelegt** (`web/app.js:224`) Kein Überschreiben, die Liste füllt sich mit Dubletten bis zum stillen Verdrängen. Bei gleichem Namen ersetzen. (S) Status: PR – Stand schon auf main (gleicher Name ersetzt die gespeicherte Auswahl und meldet das); nur abgehakt. [dc-task:3552299608]
 179. **R7-179** 🟢 **Dieselbe Vorlage lässt sich nicht zweimal laden** (`web/app.js:214`) Die Auswahl bleibt gesetzt, erneutes Wählen löst kein `change` aus. Nach dem Laden auf „Auswahl …“ zurückstellen. (S)
 180. **R7-180** 🟢 **„Übernehmen“ ohne erkannten Namen tut nichts** (`web/app.js:206`) Leeres Ergebnis endet still. Hinweis „Kein Name erkannt, Beispiel: Lena Party, Tom Chill“. (S)
 181. **R7-181** 🟢 **Text einfügen kennt keine Mengen** (`web/scoring.js:276`) „3 Party, 2 Chill“ ergibt Personen namens „3“ und „2“. Führende Zahl als Anzahl lesen und „Party 1..3“ anlegen. (S)
