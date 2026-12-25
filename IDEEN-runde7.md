@@ -182,7 +182,7 @@ Stand: origin/main `8c4930b`. Abgeglichen mit `prior-ideas.txt` (Runde 1 bis 6).
 124. **R7-124** 🟠 **Stornoreihenfolge** (`tests/p1-parse.test.js:124-127`) Kein Text mit kostenloser Frist und späterer Nicht-Erstattung, kein „streng verboten“ als Negativfall. (S)
 125. **R7-125** 🟠 **Unterkunftspreis mit Währung vorn** (`tests/plugin-dom.test.js:145`) Die Unterkunftsseite wird nur mit „€ hinten“ geprüft; „$120 night“ und „£95 night“ fehlen. (S)
 126. **R7-126** 🟠 **Viertel ohne `total`** (`tests/r5-plugin.test.js:24`, `extension/rank.js:288`) Brücke und Ranking mit einem Viertel ohne Wert; der Score muss eine Zahl bleiben. (S)
-127. **R7-127** 🟢 **Merge überschreibt DOM-Badges** (`tests/p1-parse.test.js`, `extension/parse.js:242`) Karte mit Superhost im DOM, State mit `badges: []`. (S)
+127. [x] **R7-127** 🟢 **Merge überschreibt DOM-Badges** (`tests/p1-parse.test.js`, `extension/parse.js:242`) Karte mit Superhost im DOM, State mit `badges: []`. (S) Status: PR – Stand schon auf main (`KEEP_DOM` in `parseSearch`, Test „R7: Merge“ in r7-extension-w2.test.js); nur abgehakt. [dc-task:3791637600]
 128. **R7-128** 🟢 **Pool-Überlauf mit gemischten Id-Längen** (`tests/plugin.test.js`, `extension/pool.js:33`) Ids `12345` und `1234567890123456789` mischen und prüfen, dass die älteste Seite fliegt. (S)
 129. **R7-129** 🟢 **Popup-Empfehlung: Einheit und 👎** (`tests/r5-plugin.test.js:76`, `extension/popup.js:57`) Prüft nicht, ob „gesamt“ stimmt und ob abgelehnte fehlen. (S)
 130. **R7-130** 🟢 **Zufallstest für Preiszeilen** (`tests/r5-parser.test.js`, `extension/parse.js:71`) Generator aus Betrag × Währung × Reihenfolge × Trennzeichen (NBSP, ’, Punkt, indische Gruppen) gegen Sollwert. (M)
