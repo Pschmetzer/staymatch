@@ -1,4 +1,4 @@
-// R6-407 bis R6-411: Barrierefreiheit der Startseiten und Unterseiten
+// R6-407 bis R6-415: Barrierefreiheit der Seiten und Pflichtangaben im Datenschutztext
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -57,5 +57,11 @@ test('R6-411: Startseiten setzen color-scheme und theme-color je Schema, die Wah
     new Function('document', 'localStorage', 'matchMedia', read('theme-home.js'))(document, { getItem: () => saved }, () => ({ matches: true }));
     assert.strictEqual(cs.content, saved || 'light');
     assert.deepStrictEqual(metas.map(m => m.content), [color, color]);
+  }
+});
+
+test('R6-413 bis R6-415: Datenschutz DE, EN und PRIVACY.md nennen Rechtsgrundlagen, Rechte und Hosting-Übermittlung', () => {
+  for (const s of [read('datenschutz.html'), read('en/privacy.html'), read('../PRIVACY.md')]) {
+    for (const re of [/Art\. 6( Abs\. 1 lit\. f|\(1\)\(f\))/, /Art\. 15/, /Art\. 21/, /Art\. 77/, /Vercel Inc\./, /Data Privacy Framework/]) assert.match(s, re);
   }
 });
