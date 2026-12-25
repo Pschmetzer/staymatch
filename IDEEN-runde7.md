@@ -619,7 +619,7 @@ Stand älterer Punkte (keine neuen Einträge): R6-195 ist überholt, 0 % der Zei
 444. [x] [dc-task:0167367951] **R7-444** 🟢 **Erwartete Fehler im Testlog** (`tests/r5-plugin.test.js:67`, CI-Log „QUOTA_BYTES quota exceeded“) Der Speicher-voll-Test druckt einen Stacktrace, der bei echten Fehlern verwirrt. `console.error` im Test abfangen und prüfen. (S) *(erledigt: Meldung wird in allen Speicher-voll-Tests abgefangen und geprüft)*
 445. [x] [dc-task:4021171971] **R7-445** 🟢 **check-zip prüft Manifest von der Platte** (`.github/scripts/check-zip.mjs:23`) Ein altes ZIP besteht, solange `extension/manifest.json` passt. Manifest per `unzip -p` aus dem ZIP lesen und Version vergleichen. (S) *(schon auf main: `unzip -p` und Versionsvergleich)*
 446. [x] [dc-task:0994781738] **R7-446** 🟢 **dev-server stürzt bei kaputter URL ab** (`scripts/dev-server.mjs:15`) `decodeURIComponent('%E0%A4%A')` wirft außerhalb von `try`, der Server beendet sich. In `try` ziehen, 400 antworten; Test dazu. (S) *(schon auf main, Test in tests/dev-server.test.js)*
-447. **R7-447** 🟢 **dev-server lauscht im ganzen Netz** (`scripts/dev-server.mjs:31`) `listen(PORT)` bindet an alle Schnittstellen; im Café-WLAN sieht jeder die Dev-Seite. `listen(PORT, '127.0.0.1')`. (S)
+447. [x] [dc-task:3535800680] **R7-447** 🟢 **dev-server lauscht im ganzen Netz** (`scripts/dev-server.mjs:31`) `listen(PORT)` bindet an alle Schnittstellen; im Café-WLAN sieht jeder die Dev-Seite. `listen(PORT, '127.0.0.1')`. (S) *(schon auf main: HOST Standard 127.0.0.1)*
 
 ### CI (ci.yml)
 
