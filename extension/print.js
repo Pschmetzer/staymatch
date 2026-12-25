@@ -16,7 +16,7 @@
       list.append(el('article', {},
         el('h2', {}, el('span', { class: 'rank' }, it.rank), it.title || t('print.stay'), el('span', { class: 'score' }, `${it.score}/100`)),
         el('div', { class: 'muted' }, [it.kind, it.locality, it.rating != null ? `★ ${I18n.dec(it.rating)}${it.reviewCount ? ` (${it.reviewCount})` : ''}` : null, it.price].filter(Boolean).join(' · ')),
-        (it.why || []).length || (it.warn || []).length ? el('ul', {}, (it.why || []).map(w => el('li', {}, w)), (it.warn || []).map(w => el('li', { class: 'warn' }, '⚠ ' + w))) : null,
+        (it.why || []).length || (it.warn || []).length ? el('ul', {}, (it.why || []).map(w => el('li', {}, w)), (it.warn || []).map(w => el('li', { class: 'warn' }, el('span', { 'aria-hidden': 'true' }, '⚠ '), el('span', { class: 'sr' }, t('panel.warnPrefix')), w))) : null,
         url ? el('div', { class: 'muted' }, el('a', { href: url, rel: 'noopener' }, url)) : null));
     }
   }

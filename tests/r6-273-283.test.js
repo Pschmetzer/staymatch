@@ -80,8 +80,11 @@ test('R6-282: einzelne Bäcker aus alten Daten zählen nicht als erhobene Versor
   const C = globalThis.StayMatchCore, row = o => ({ lat: 48, lon: 16, ...o });
   const old = C.splitRows([row({ amenity: 'cafe', shop: 'bakery' })], SM.categoriesOf).raw.map(p => p.cat);
   assert.deepEqual(old, ['chill']);
-  const neu = C.splitRows([row({ amenity: 'cafe', shop: 'bakery' }), row({ amenity: 'pharmacy' })], SM.categoriesOf).raw.map(p => p.cat);
-  assert.deepEqual(neu, ['chill', 'daily', 'daily']);
+  // Apotheken allein (fragt die App auch zur Anzeige ab) heißen noch nicht, dass „Alltag“ erhoben wurde
+  const onlyPharmacy = C.splitRows([row({ amenity: 'pharmacy' })], SM.categoriesOf).raw.map(p => p.cat);
+  assert.deepEqual(onlyPharmacy, []);
+  const neu = C.splitRows([row({ amenity: 'cafe', shop: 'bakery' }), row({ amenity: 'pharmacy' }), row({ shop: 'supermarket' })], SM.categoriesOf).raw.map(p => p.cat);
+  assert.deepEqual(neu, ['chill', 'daily', 'daily', 'daily']);
 });
 
 test('R6-282: Städtevergleich zählt „Alltag“ ohne Daten nicht mit', () => {
@@ -96,4 +99,12 @@ test('R6-282: Städtevergleich zählt „Alltag“ ohne Daten nicht mit', () => 
 test('R6-277: app.js und app-boot.js hängen Leaflet nur einmal ein', () => {
   const fs = require('node:fs'), path = require('node:path');
   for (const f of ['app.js', 'app-boot.js']) assert.match(fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8'), /querySelector\('script\[src="\/vendor\/leaflet\/leaflet\.js"\]'\)/, f);
+});
+
+test('R6-273: auch die englischen Typnamen liest parseGroup wieder', () => {
+  require('../web/i18n.js'); require('../web/i18n-en-app.js'); require('../web/i18n-en-scoring.js');
+  globalThis.SM_LANG = 'en';
+  try {
+    for (const type of Object.keys(SM.PRESETS)) assert.deepEqual(SM.parseGroup(SM.groupText([{ name: 'Lena', type }])).map(p => [p.name, p.type]), [['Lena', type]], type);
+  } finally { delete globalThis.SM_LANG; }
 });
