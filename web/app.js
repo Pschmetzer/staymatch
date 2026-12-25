@@ -62,6 +62,7 @@ function wishesChanged() {
 const areaAwards = (ranked, ppl) => SM.awards(ranked, ppl, { luxury: wishes.includes('luxury') });
 let fairness = SM.cleanFairness(store.get('sm_fair', 0.6)); // Gewicht der unzufriedensten Person (Rest: Schnitt)
 const openTune = new WeakSet(); // welche Personen haben das Regler-Feld offen
+const openExpert = new WeakSet(), openLimits = new WeakSet(); // R6-296: darin „Experte“ und „Ausschließen“
 const openWhy = new WeakSet(); // welche Personen haben das Gewichte-Fenster offen
 // Kurzbeschreibung je Typ unter dem Auswahlfeld (passend zu SM.PRESETS in core.js)
 const TYPE_D = { party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), photos: t('Aussichtspunkte und Kunstwerke im Freien (Murals, Skulpturen).'), romantic: t('Ruhige Ecken, Restaurants, Schönes zum Ansehen.'), nightowl: t('Spät unterwegs: Bars, Essen, kurze Wege zur Bahn.'), earlybird: t('Morgens ruhig: Parks, Cafés, Sport, wenig Nachtleben.'), backpacker: t('Günstig unterwegs: Bahn, Imbisse und Lokale, etwas Nachtleben.'), luxury: t('Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
@@ -245,46 +246,60 @@ function typeInfo(p, n) {
   el.querySelector('button').onclick = () => { openWhy.has(p) ? openWhy.delete(p) : openWhy.add(p); renderPeople(); $('people').querySelectorAll('.tinfo button')[n].focus(); };
   return el;
 }
-// Schieberegler pro Person (-10..+10 je Kategorie) und „auf keinen Fall“ (Veto)
+// Feinjustieren pro Person (R6-296): je Kategorie ein Chip „egal → wichtig → sehr wichtig → stört“, „Nie“ als Umschalter.
+// Die Schieberegler (-10..+10) stehen darunter unter „Experte“; beide zeigen dieselben Gewichte.
 const vt = v => t('{n} von 10: {w}', { n: Math.round(v), w: v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal') });
+const STEPS = [[0, t('egal')], [0.5, t('wichtig')], [1, t('sehr wichtig')], [-0.7, t('stört')]];
+const stepOf = v => v < 0 ? 3 : v >= 0.8 ? 2 : v > 0 ? 1 : 0;
 function tunePanel(p, n) {
-  const neverLbl = c => t('Nie {cat} für {name}', { cat: lab(c.label), name: escapeHtml(p.name) });
-  const w = SM.weightsOf(p);
+  const who = escapeHtml(p.name), cats = Object.entries(SM.CATEGORIES);
   const el = document.createElement('div');
   el.className = 'tune';
-  el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Rechts = wichtig, links = stört. „Nie“ schließt Viertel mit viel davon ganz aus.', { name: escapeHtml(p.name) })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div><p class="warn" data-warn role="status"></p>
+  el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Antippen wechselt: egal, wichtig, sehr wichtig, stört.', { name: who })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><p class="warn" data-warn role="status"></p><span class="sr" data-said role="status"></span>
+    <div class="wchips" role="group" aria-label="${t('Wünsche von {name}', { name: who })}">${cats.map(([k]) => `<button type="button" class="wchip" data-w="${k}"></button>`).join('')}</div>
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
-    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>` +
-    Object.entries(SM.CATEGORIES).map(([k, c]) => `<div class="trow">
-      <label for="t-${k}-${n}">${lab(c.label)}</label>
-      <input type="range" id="t-${k}-${n}" data-k="${k}" min="-10" max="10" step="1" value="${Math.round(w[k] * 10)}" aria-valuetext="${vt(w[k] * 10)}">
-      <output>${Math.round(w[k] * 10)}</output>
-      <label class="veto"><input type="checkbox" data-veto="${k}" aria-label="${neverLbl(c)}" ${(p.veto || []).includes(k) ? 'checked' : ''}> ${t('Nie')}</label>
-    </div>`).join('');
+    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
+    <details data-limits ${openLimits.has(p) || (p.veto || []).length ? 'open' : ''}><summary>${t('Ausschließen („Nie“)')}</summary>
+      <p class="muted">${t('„Nie“ schließt Viertel mit viel davon ganz aus.')}</p>
+      <div class="wchips" role="group" aria-label="${t('Ausschlüsse von {name}', { name: who })}">${cats.map(([k, c]) => `<button type="button" class="wchip limit" data-veto="${k}" aria-pressed="${(p.veto || []).includes(k)}" aria-label="${t('Nie {cat} für {name}', { cat: lab(c.label), name: who })}">${lab(c.label)}</button>`).join('')}</div></details>
+    <details data-expert ${openExpert.has(p) ? 'open' : ''}><summary>${t('Experte: Regler')}</summary>
+      <div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div>` +
+    cats.map(([k, c]) => `<div class="trow"><label for="t-${k}-${n}">${lab(c.label)}</label><input type="range" id="t-${k}-${n}" data-k="${k}" min="-10" max="10" step="1"><output></output></div>`).join('') + '</details>';
+  const paint = () => {
+    const w = SM.weightsOf(p);
+    el.querySelector('[data-cust]').hidden = !p.custom;
+    for (const [k, c] of cats) {
+      const b = el.querySelector(`[data-w="${k}"]`), i = stepOf(w[k]);
+      b.dataset.s = i; b.innerHTML = `${lab(c.label)}: <b>${STEPS[i][1]}</b>`;
+      const r = el.querySelector(`[data-k="${k}"]`), v = Math.round(w[k] * 10);
+      r.value = v; r.setAttribute('aria-valuetext', vt(v)); r.nextElementSibling.textContent = v;
+    }
+    say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' '));
+  };
   if (!solo()) { // Gewicht im Schnitt (×2: Geburtstagskind)
     el.querySelector('.mix').insertAdjacentHTML('afterend', `<div class="trow mix"><label for="times-${n}">${t('Gewicht')}</label><select id="times-${n}" data-times>${[1, 2, 3].map(x => `<option value="${x}" ${(p.times || 1) === x ? 'selected' : ''}>${x === 1 ? t('zählt wie alle') : t('zählt ×{n}', { n: x })}</option>`).join('')}</select></div>`);
     el.querySelector('[data-times]').onchange = e => { +e.target.value > 1 ? p.times = +e.target.value : delete p.times; save(); };
   }
   el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.custom; save(); renderPeople(); };
-  const warn = () => { const w2 = SM.weightsOf(p); say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w2[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' ')); };
-  el.querySelectorAll('input[type=range]').forEach(r => {
-    r.oninput = () => {
-      el.querySelector('[data-cust]').hidden = false;
-      p.custom = SM.cleanWeights(Object.fromEntries([...el.querySelectorAll('input[type=range]')].map(x => [x.dataset.k, +x.value / 10])));
-      r.nextElementSibling.textContent = r.value; r.setAttribute('aria-valuetext', vt(+r.value));
-      warn(); save();
+  const setWeights = w => { p.custom = SM.cleanWeights(w); paint(); save(); };
+  el.querySelectorAll('[data-w]').forEach(b => {
+    b.onclick = () => {
+      const k = b.dataset.w;
+      setWeights({ ...SM.weightsOf(p), [k]: STEPS[(+b.dataset.s + 1) % STEPS.length][0] });
+      el.querySelector('[data-said]').textContent = b.textContent;
     };
   });
-  el.querySelectorAll('input[data-veto]').forEach(c => {
-    c.onchange = () => {
-      const set = new Set(p.veto || []); c.checked ? set.add(c.dataset.veto) : set.delete(c.dataset.veto);
+  el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }); });
+  el.querySelectorAll('[data-veto]').forEach(c => {
+    c.onclick = () => {
+      const set = new Set(p.veto || []), k = c.dataset.veto; set.has(k) ? set.delete(k) : set.add(k);
       p.veto = [...set]; if (!p.veto.length) delete p.veto;
-      warn(); save();
+      c.setAttribute('aria-pressed', String(set.has(k))); paint(); save();
     };
   });
-  const reset = el.querySelector('[data-reset]');
-  if (reset) reset.onclick = () => { delete p.custom; save(); renderPeople(); };
-  warn();
+  for (const [sel, set] of [['[data-expert]', openExpert], ['[data-limits]', openLimits]]) { const d = el.querySelector(sel); d.addEventListener('toggle', () => { d.open ? set.add(p) : set.delete(p); }); }
+  el.querySelector('[data-reset]').onclick = () => { delete p.custom; save(); renderPeople(); };
+  paint();
   return el;
 }
 function save(own = true) {
@@ -299,7 +314,7 @@ function save(own = true) {
 function syncPeople(list) {
   const next = list.length ? list : [{ name: t('Du'), type: 'sights' }];
   if (JSON.stringify(next) === JSON.stringify(people)) return;
-  next.forEach((p, i) => { for (const set of [openTune, openWhy]) if (people[i] && set.has(people[i])) set.add(p); });
+  next.forEach((p, i) => { for (const set of [openTune, openWhy, openExpert, openLimits]) if (people[i] && set.has(people[i])) set.add(p); });
   const fields = () => [...$('people').querySelectorAll('input, select, button')], at = fields().indexOf(document.activeElement);
   people = next; undoSnap = null; $('undo').hidden = true; // ein Rückgängig brächte den alten Stand zurück
   dropShareHash(); renderPeople(); rescore();

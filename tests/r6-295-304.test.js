@@ -15,3 +15,21 @@ test('R6-295: „Neu beginnen“ fragt nach und behält nur die Favoriten', dom,
   assert.deepEqual(Object.keys(w.localStorage).sort(), ['other', 'sm_fav']);
   assert.equal(w.location.search, '');
 });
+
+test('R6-296: Chips schalten egal → wichtig → sehr wichtig → stört, Regler nur unter „Experte“', dom, () => {
+  const w = bootApp({ storage: { sm_people: [{ name: 'Du', type: 'chill' }] } });
+  const $ = id => w.document.getElementById(id);
+  $('people').querySelector('.tunebtn').click();
+  const chip = $('people').querySelector('[data-w="sport"]'), range = $('people').querySelector('[data-k="sport"]');
+  assert.equal(range.closest('details').open, false);
+  const seen = [chip.textContent];
+  for (let i = 0; i < 4; i++) { chip.click(); seen.push(chip.textContent); }
+  assert.deepEqual(seen.map(x => x.split(': ')[1]), ['egal', 'wichtig', 'sehr wichtig', 'stört', 'egal']);
+  chip.click(); // wichtig
+  assert.equal(range.value, '5');
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_people'))[0].custom.sport, 0.5);
+  range.value = '-3'; range.dispatchEvent(new w.Event('input'));
+  assert.match(chip.textContent, /stört/);
+  $('people').querySelector('[data-veto="party"]').click();
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_people'))[0].veto, ['party']);
+});
