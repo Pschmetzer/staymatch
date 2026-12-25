@@ -127,7 +127,7 @@
     const entry = { t: Date.now(), p: data.pricePerNight, c: data.currency || null, ci: sp.checkin || null, n: sp.nights || null };
     const last = priceHistory.at(-1);
     if (data.pricePerNight && !(last && last.p === entry.p && priceKey(last) === priceKey(entry))) priceHistory.push(entry);
-    const item = await saveListing(id, { ...clean, priceHistory: priceHistory.slice(-30), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1) });
+    const item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1) });
     const trip = await getTrip();
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
     const { quick = {}, lastSearch } = await chrome.storage.local.get(['quick', 'lastSearch']);
@@ -150,6 +150,18 @@
     }
   }
   const priceKey = e => [e.c || '', e.ci || '', e.n || ''].join('|');
+  // R5-121: auf 30 kürzen, ohne den ersten Preis je Reise zu verlieren („seit dem ersten Besuch“ bliebe sonst nicht wahr)
+  function trimHistory(history, max = 30) {
+    const out = [...history];
+    while (out.length > max) {
+      const first = new Set();
+      // ältesten Folgepreis verwerfen; gibt es nur erste Preise, die älteste Reise
+      const i = out.findIndex(e => { const k = priceKey(e); if (first.has(k)) return true; first.add(k); return false; });
+      out.splice(i >= 0 && i < out.length - 1 ? i : 0, 1);
+    }
+    return out;
+  }
+  T.trimHistory = trimHistory;
 
   // R7 E: was StayMatch aus deinem eigenen Verlauf weiß (Gastgeber-Gedächtnis, Plakette weg, neu eingestellt?, Grübel-Bremse)
   async function memoryFor(item, old) {

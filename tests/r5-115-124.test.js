@@ -54,3 +54,14 @@ test('R5-120: Nachtpreis im Buchungsbereich auch auf Griechisch (airbnb.gr)', ()
   require('../extension/parse.js');
   for (const s of ['80 € ανά νύχτα', '€ 80 ανά βράδυ']) assert.equal(globalThis.StayMatchParse.bookPrice(s).night, 80, s);
 });
+
+test('R5-121: Kürzen behält den ersten Preis je Reisedatum und den neuesten', { skip }, async () => {
+  const p = await room();
+  const e = (ci, price) => ({ p: price, c: '€', ci, n: 4 });
+  const history = [e('2026-05-01', 100), e('2026-07-01', 200), ...Array.from({ length: 40 }, (_, i) => e('2026-05-01', 101 + i))];
+  const out = p.w.__STAYMATCH_TEST__.trimHistory(history);
+  assert.equal(out.length, 30);
+  assert.deepEqual([out[0].p, out[1].p, out.at(-1).p], [100, 200, 140]);
+  const manyTrips = Array.from({ length: 35 }, (_, i) => e('trip' + i, i));
+  assert.deepEqual([...p.w.__STAYMATCH_TEST__.trimHistory(manyTrips)].map(x => x.p), manyTrips.slice(5).map(x => x.p));
+});
