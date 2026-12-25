@@ -52,7 +52,7 @@ License: code MIT, map data ODbL (see [THIRD_PARTY.md](THIRD_PARTY.md))
 
 ## Development
 ```bash
-npm ci --prefix tests              # once: jsdom for the extension DOM tests (skipped otherwise)
+npm ci --prefix tests              # once: test tools (npm test stops without jsdom)
 npm test                             # tests
 npm run check                        # all checks (syntax, HTML, sizes, city data, links, ZIP)
 node scripts/sync-core.mjs           # copy shared/ to web/ and extension/ (after changing the core)

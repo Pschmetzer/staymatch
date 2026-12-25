@@ -38,8 +38,14 @@
 
 <h2 id="finder">Neighborhood finder (website)</h2>
 <ul>
-<li>People, wishes, dates and budget stay in your browser (<code>localStorage</code>) and in a share link that you create. Browsers do not send the part after <code>#</code> to servers. The link is only compressed and encoded, not encrypted: anyone who has it can read the names and details.</li>
-<li>The place name you enter and your IP address go to Nominatim (OpenStreetMap Foundation) for the place search, to one of the Overpass servers (<code>overpass-api.de</code>, <code>overpass.kumi.systems</code>, <code>overpass.private.coffee</code>) for places, and, only after you click to load the map image, to <code>tile.openstreetmap.org</code>. Their privacy policies apply there.</li>
+<li>People, wishes, dates and budget stay in your browser (<code>localStorage</code>) and in a share link that you create. Browsers do not send the part after <code>#</code> to servers. The link is only compressed and encoded, not encrypted: anyone who has it can read the names and details. Names and details of fellow travellers are third-party data: share the link only with the consent of the people named. Without it, tick “Ohne Namen teilen” (share without names) or “Nur Initialen teilen” (initials only) when sharing; wishes, dates and budget stay in the link. A link you have sent lives on in chats, email and browser history. It does not expire, and deleting your browser data does not change that. Delete the message containing the link after the trip, for everyone in the chat if possible.</li>
+<li>The place name you enter and your IP address go to:
+  <ul>
+  <li>Nominatim for the place search (operator: OpenStreetMap Foundation, registered in England and Wales, United Kingdom; <a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noopener">privacy policy</a>),</li>
+  <li>the Overpass servers for places (usually one; if it is slow or fails, also the next): <code>overpass-api.de</code> (main server of the Overpass project, supported by FOSSGIS e.V., Germany; <a href="https://overpass-api.de/" rel="noopener">provider page</a>), <code>overpass.kumi.systems</code> (Kumi Systems, Austria; <a href="https://kumi.systems/" rel="noopener">provider page</a>) and <code>overpass.private.coffee</code> (Private.coffee association, Austria; <a href="https://private.coffee/" rel="noopener">provider page</a>),</li>
+  <li><code>tile.openstreetmap.org</code> (OpenStreetMap Foundation), only after you click to load the map image.</li>
+  </ul>
+  Their privacy policies apply there.</li>
 <li>18 cities are preloaded on our own site, so Nominatim and Overpass are not needed for them (an anchor point you enter yourself is still looked up at Nominatim).</li>
 <li>The font (Inter) and map library (Leaflet) are served by our own site.</li>
 </ul>
@@ -72,8 +78,8 @@
 <p>See <a href="#contact">Contact</a> for how to reach us. What is stored only on your device you can view and delete yourself.</p>
 
 <h2 id="contact">Contact</h2>
-<p>Questions or deletion requests: <a href="https://github.com/Pschmetzer/staymatch/issues" rel="noopener">open an issue in the repository</a>. Please do not put personal data in public issues.</p>
-<div class="todo" role="note"><b>Note:</b> An email address for privacy questions and the responsible party are not given here yet. Until then, use an issue in the repository (without personal data) or, for security matters, GitHub’s private vulnerability report. See the <a href="/impressum" hreflang="de">legal notice (German)</a>.</div>
+<p>Privacy requests (access, deletion) and anything with personal data: <a href="https://github.com/Pschmetzer/staymatch/security/advisories/new" rel="noopener">confidential report on GitHub</a>, with “Datenschutzanfrage” (privacy request) in the title; a GitHub account is required. General questions without personal data: <a href="https://github.com/Pschmetzer/staymatch/issues" rel="noopener">open an issue in the repository</a>. Issues are public.</p>
+<div class="todo" role="note"><b>Note:</b> An email address for privacy questions and the responsible party are not given here yet. Until then, use the two routes above. See the <a href="/impressum" hreflang="de">legal notice (German)</a>.</div>
 
 <p>StayMatch is an independent project and not affiliated with Airbnb. Airbnb is a trademark of Airbnb, Inc.</p>
 </main>
