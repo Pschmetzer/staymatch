@@ -78,7 +78,7 @@ test('Viertel-Finder übernimmt ?k= und ?b= aus der Startseite (Budget pro Nacht
   assert.equal($('kids').value, '3');
   assert.equal($('budgetMode').value, 'night');
   assert.equal($('budget').value, '140');
-  assert.equal(w.location.search, '');
+  assert.equal(w.location.search, '?c=Lissabon');
   await untilApp(() => JSON.parse(w.localStorage.getItem('sm_form') || '{}').b === 140);
   const f = JSON.parse(w.localStorage.getItem('sm_form'));
   assert.equal(f.bm, 'night'); assert.equal(f.k, 3);

@@ -48,7 +48,7 @@ You have to submit it yourself (developer account, one-time USD 5): https://chro
 **Short description (max 132 characters, also in `_locales/en`):** Scores every listing on the search page by budget, stars and your wishes and shows the top 3. Everything stays local.
 **Single purpose (required field):** Helps you choose a place to stay: scores the listings on the Airbnb search page you have open by your budget and wishes, shows the best three with reasons, and keeps your picks (thumbs up/down, notes) on listing pages as a local shortlist.
 **Category:** Travel / Productivity
-**Privacy policy URL:** https://staymatch.pro/datenschutz (German; check before submitting)
+**Privacy policy URL:** https://staymatch.pro/en/privacy (English summary; check that it is live before submitting)
 
 **Description:**
 Find the right place faster instead of clicking through 40 listings one by one. Open a normal Airbnb search and StayMatch scores every listing on the page: stars weighted by number of reviews, total price against your budget per night, beds and your wishes (entire place, Superhost/guest favourite, many reviews, not a commercial host). The best three appear in a panel with reasons and warnings; every card gets a score badge.
