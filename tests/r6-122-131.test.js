@@ -80,8 +80,10 @@ test('R6-129: Wünsche Haustiere und Aufzug aus der Unterkunftsseite', () => {
 
 test('R6-130: kein zweiter Abzug für gewerbliche Gastgeber bei Wunsch „kein Gewerbe“', () => {
   const l = { id: '1', pro: true, rating: 4.8, reviewCount: 50 };
-  assert.equal(R.scoreListing(l, {}).adjust, -2);
-  const r = R.scoreListing(l, { wishes: ['private'] });
+  // Preis und Betten dazu: unter 3 Teilen käme die Abwertung aus R5-105 in adjust dazu
+  const full = { ...l, totalPrice: 100, isTotal: true, beds: 2 }, ctx = { budget: 200, people: 2 };
+  assert.equal(R.scoreListing(full, ctx).adjust, -2);
+  const r = R.scoreListing(full, { ...ctx, wishes: ['private'] });
   assert.equal(r.adjust, 0);
   assert.ok(r.warn.includes('Gewerblicher Gastgeber'));
 });

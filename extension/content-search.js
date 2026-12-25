@@ -329,8 +329,8 @@
   // Betrugs-Hinweise stehen unter den Warnungen vorn; die Zahl versteckter Warnungen steht am Aufklapper.
   function splitLines(l, extra) {
     const scam = t('rank.scam', { s: '' });
-    const warn = [...l.rank.warn].sort((a, b) => b.startsWith(scam) - a.startsWith(scam));
-    const why = l.rank.why.map(x => ({ text: x }));
+    const warn = noPrice(l, l.rank.warn).sort((a, b) => b.startsWith(scam) - a.startsWith(scam));
+    const why = noPrice(l, l.rank.why).map(x => ({ text: x }));
     const bad = warn.map(x => ({ text: '⚠️ ' + x, cls: 'warn' }));
     const info = [...(l.rank.info || []), ...extra].map(x => ({ text: x, cls: 'muted' }));
     const good = why.slice(0, 3 - Math.min(1, bad.length));
@@ -555,8 +555,6 @@
         // R6-34 (main): großer Preis pro Nacht; R6-123: der Preistext der Wertung steht nur hier, nicht doppelt in der Liste
         priceBlock(l, ctx.nights),
         l.rank.priceLine?.warn ? h('div', { class: 'warn' }, '⚠️ ' + l.rank.priceLine.text) : null,
-        h('ul', {}, noPrice(l, l.rank.why).map(w => h('li', {}, w)), noPrice(l, l.rank.warn).map(w => h('li', { class: 'warn' }, '⚠️ ' + w)), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
-          i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),
         priceFixUi(l),
         cardLines(l, i),
         h('button', { 'data-sm': 'hide', 'aria-label': t('search.hide.aria', { title: l.title || l.kind }), onclick: () => setHidden([...lastView.hidden, l.id]).catch(e => console.debug('StayMatch:', e)) }, t('search.hide'))))
