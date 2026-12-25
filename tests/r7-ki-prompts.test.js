@@ -83,3 +83,21 @@ test('R7-696 Regel in scoreListing: KI-Hinweise sind mit 🤖 markiert und ände
   assert.ok(on.warn.some(x => /^🤖 .*−6/.test(x)));
   assert.equal(R.scoreListing(l, { people: 2, known, aiWords: [], aiPoints: true }).score, base.score, 'entfernte Wörter zählen nicht');
 });
+
+test('R7-698: jeder Prompt ist eine eigene Datei, im Manifest, dokumentiert und getestet; ai.js und die Panels enthalten keinen', () => {
+  const fs = require('node:fs');
+  const root = path.join(__dirname, '..');
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const js = JSON.parse(read('extension/manifest.json')).content_scripts[0].js;
+  const files = fs.readdirSync(path.join(root, 'extension', 'prompts'));
+  for (const f of files) {
+    assert.ok(js.includes(`prompts/${f}`), 'Manifest: ' + f);
+    if (f === 'common.js') continue;
+    const p = load(f);
+    assert.match(p.api, /^(LanguageModel|Summarizer)$/, f);
+    assert.ok((p.SYSTEM || p.CONTEXT).length > 50 && typeof p.build === 'function' && typeof p.parse === 'function', f);
+    assert.ok(read('docs/ki-prompts.md').includes('`' + f + '`'), 'docs/ki-prompts.md: ' + f);
+    assert.ok(read('tests/r7-ki-prompts.test.js').includes(`load('${f}')`), 'Test: ' + f);
+  }
+  for (const f of ['ai.js', 'content-search.js', 'content-listing.js']) assert.doesNotMatch(read('extension/' + f), /initialPrompts|sharedContext|systemPrompt/, f);
+});
