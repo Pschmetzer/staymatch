@@ -81,3 +81,10 @@ test('R6-9: Luxus-Ausstattung von der Unterkunftsseite zählt in der Suche', () 
   const sauna = { id: '1', kind: 'Wohnung', title: 'Mit Sauna' };
   assert.equal(R.luxuryInfo(sauna, known(['sauna'])).level, R.luxuryInfo(sauna, {}).level, 'Titel und Seite nicht doppelt');
 });
+
+test('R6-10: viele Bäder je Schlafzimmer sind ein Luxus-Hinweis', () => {
+  const flat = { kind: 'Wohnung', title: 'Suite' };
+  assert.equal(R.luxuryInfo({ ...flat, baths: 3, bedrooms: 3 }).state, true);
+  assert.equal(R.luxuryInfo({ ...flat, baths: 2, bedrooms: 2 }).state, null);
+  assert.equal(R.luxuryInfo({ ...flat, baths: 3, bedrooms: 4 }).state, null);
+});
