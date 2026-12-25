@@ -11,6 +11,7 @@
     'Platz 1 bleibt {name}, egal wie ihr den Fairness-Regler stellt.': '{name} stays first however you set the fairness slider.',
     'Platz 1 bleibt bis {p} % {name}, dann wechselt er zu {next}.': '{name} stays first up to {p}%, then {next} takes over.',
     'Unter {p} % ist es {prev}.': 'Below {p}% it is {prev}.',
+    '{a} und {b} wünschen sich am Verschiedensten. Am wenigsten ärgert beide: <b>{area}</b> ({a} {x} von möglichen {bx}, {b} {y} von {by}).': '{a} and {b} want the most different things. <b>{area}</b> bothers both the least ({a} {x} of a possible {bx}, {b} {y} of {by}).',
     '1 Hostel im Umkreis': '1 hostel nearby',
     '{n} Hostels im Umkreis': '{n} hostels nearby',
     'Wünsche als Satz eingeben': 'Enter wishes as a sentence',

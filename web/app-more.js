@@ -47,11 +47,23 @@
     strip.innerHTML = `<p>⚖️ ${parts.join(' ')}</p><div style="display:flex;font-size:0.8125rem" aria-hidden="true">${bar}</div>`;
   }
 
+  // Gegenspieler-Paar und ihr Viertel (R5-160); „Wer steckt zurück?“ (gruppe.js) nennt schon, wer bei Platz 1 am meisten verliert
+  const duo = document.createElement('p');
+  duo.id = 'rivals'; duo.className = 'xbox'; duo.hidden = true;
+  $('whatif').before(duo);
+  function rivals(v) {
+    const r = I.rivals(v.okAreas, v.ppl);
+    duo.hidden = !r;
+    const [a, b] = r ? r.people : [];
+    duo.innerHTML = r ? '🤝 ' + t('{a} und {b} wünschen sich am Verschiedensten. Am wenigsten ärgert beide: <b>{area}</b> ({a} {x} von möglichen {bx}, {b} {y} von {by}).', { a: esc(a.name), b: esc(b.name), area: esc(r.area.name), x: a.at, bx: a.best, y: b.at, by: b.best }) : '';
+  }
+
   function render() {
     const v = A.view(), d = A.data();
-    if (!v || !d || !v.ranked.length || !$('results').children.length) { strip.hidden = true; return; }
+    if (!v || !d || !v.ranked.length || !$('results').children.length) { strip.hidden = duo.hidden = true; return; }
     decorate(v, d);
     fairness(v);
+    rivals(v);
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();

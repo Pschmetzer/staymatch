@@ -205,7 +205,7 @@ Dateipfade: `ext/` = `extension/`.
 Web-App
 - [x] R5-158 🟢 Presets: Romantik, Nachteule, Frühaufsteher, Fotografie, Budget-Backpacker (Hostels, Imbiss). [dc-task:3179297644] Status: PR. Fotografie gab es schon (📸 Fotospots); neu: die vier anderen. Hostels werden nur auf der Karte genannt (erst mit neu geholten Daten), nicht gewertet.
 - [x] R5-159 🟢 Gewicht pro Person in der Gruppe (Geburtstagskind ×2), dazu Fairness-Streifen: „Platz 1 bleibt bis 80 %, dann wechselt er zu Y“. [dc-task:4285280385] Status: PR. Das Gewicht wirkt im Schnitt (×2 zählt wie zwei gleiche Personen), Regler am ⚙️ der Person.
-- R5-160 🟢 „Wer verliert am meisten“ beim Platz-1-Viertel und das Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert.
+- [x] R5-160 🟢 „Wer verliert am meisten“ beim Platz-1-Viertel und das Gegenspieler-Paar mit dem Viertel, das beide am wenigsten ärgert. [dc-task:2158256707] Status: PR. „Wer steckt zurück?“ gab es schon; neu: das Gegenspieler-Paar.
 - R5-161 🟢 Punkt-Check: Klick auf einen beliebigen Kartenpunkt bewertet genau diese Stelle (Pseudo-Viertel). Daraus Kompromiss-Heatmap.
 - R5-162 🟢 Einzelreisende: Heimweg-Wert (Bars bis zur nächsten Station oder zum Nachtbus), Alltagszeile (Wäscherei, Apotheke, Geldautomat), „Nachtruhe“ als eigener Balken (Bars im 150-m-Nahbereich).
 - R5-163 🟢 Stufenfrei zur Bahn (`wheelchair=*`), Hunde und Familie (`dog=yes`, `playground`), Lärmschicht für Städte mit offenen Lärmkarten.

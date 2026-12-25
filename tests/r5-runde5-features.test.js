@@ -7,6 +7,14 @@ const SM = globalThis.StayMatch;
 
 const area = (name, scores, extra = {}) => ({ name, group: { scores }, ...extra });
 
+test('Gegenspieler: das verschiedenste Paar und das Viertel mit dem kleinsten größten Verlust', () => {
+  const ppl = [{ name: 'Party', w: { party: 1 } }, { name: 'Ruhe', w: { party: -1, chill: 1 } }, { name: 'Party 2', w: { party: 1 } }];
+  const r = I.rivals([area('Laut', [90, 10, 90]), area('Still', [10, 90, 10]), area('Mitte', [70, 60, 70])], ppl);
+  assert.equal(r.area.name, 'Mitte');
+  assert.deepEqual(r.people.map(p => [p.name, p.at, p.best]), [['Party', 70, 90], ['Ruhe', 60, 90]]);
+  assert.equal(I.rivals([area('X', [1, 1])], [ppl[0], ppl[2]]), null);
+});
+
 test('Gewicht ×2 zählt im Schnitt wie zwei gleiche Personen, das Minimum bleibt', () => {
   const norm = { party: 1, chill: 0 };
   const A = { name: 'A', w: { party: 1 } }, B = { name: 'B', w: { chill: 1 } };
