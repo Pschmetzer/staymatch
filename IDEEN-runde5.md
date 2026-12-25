@@ -182,7 +182,7 @@ Dateipfade: `ext/` = `extension/`.
 ## J. Doku und Lizenzen 🟠
 
 - [x] R5-143 🟠 `CHANGELOG.md`: 0.5.0 mit doppelten Überschriften, Version 0.4.0 fehlt, kein Datum, kein Vergleichslink. `CONTRIBUTING.md`: Beispiel `git tag v0.3.1` bei Version 0.5.0. [dc-task:0121607614] Erledigt (schon auf main): 0.5.0 ohne doppelte Überschriften, 0.4.0 mit Datum, Vergleichslinks (gelten nach dem Taggen, steht dort), CONTRIBUTING.md nennt v0.5.1.
-- R5-144 🟠 `README.md`: Befehle `node --test` statt `npm test`, jsdom-Hinweis fehlt. Hartkodierte Live-URL in mehr als 8 Dateien, zentrale Konstante mit Check.
+- [x] R5-144 🟠 `README.md`: Befehle `node --test` statt `npm test`, jsdom-Hinweis fehlt. Hartkodierte Live-URL in mehr als 8 Dateien, zentrale Konstante mit Check. [dc-task:2191523072] Erledigt: README war schon auf main aktuell; check-domains.mjs prüft jetzt jede Website-Adresse gegen APP_URL, alter Link in SECURITY.md ersetzt (Status: PR).
 - R5-145 🟠 `SECURITY.md`: „privates Projekt“ bei öffentlichem MIT-Repo. Reaktionsziel und Offenlegungsfrist fehlen.
 - R5-146 🟠 `web/data/NOTICE.md`: 3 Zeilen, „(falls vorhanden)“ überholt, ODbL Share-Alike fehlt. `THIRD_PARTY.md` für Inter (OFL), Leaflet (BSD-2), OSM-Kacheln und Nominatim-Regeln. README: „Daten ODbL, Code MIT“.
 - R5-147 🟠 `LUMINA-PROMPTS.md`: offene „TODO Nutzer“-Prompts, `web/media/` leer, „Lumina“ ist nirgends erklärt. Umsetzen oder entfernen.
