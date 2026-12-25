@@ -13,6 +13,7 @@ import { writeFile, readFile, rename, mkdir, readdir, rm } from 'node:fs/promise
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
 import { buildCity, serialize, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand } from './city-data.mjs';
 
@@ -29,14 +30,20 @@ const EXTRAS = new URL('areas-extra.json', import.meta.url);
 const BR_TOTAL = 2_500_000; // wie scripts/check-data.mjs
 const FIELDS = C.FIELDS, SERVERS = C.OVERPASS_SERVERS;
 const UA = 'StayMatch-prefetch (+https://github.com/Pschmetzer/staymatch)';
-const args = process.argv.slice(2);
-const flag = f => args.includes(f);
-const DRY = flag('--dry-run'), FORCE = flag('--force'), REPROCESS = flag('--reprocess'), RESUME = flag('--resume'), GEOCODE = flag('--geocode');
-const NO_REDUCE = flag('--no-reduce');
-const names = args.filter(a => !a.startsWith('--'));
 
 const norm = C.normCity; // muss zur Suche in der Web-App passen
-const slug = c => norm(c).replace(/\s+/g, '-');
+export const slug = c => norm(c).replace(/\s+/g, '-');
+// Index (Suchbegriff → Datei): alle Aliase und der Name aus den Daten zeigen auf die Datei der Stadt
+export function mergeIndex(index, key, aliases, cityName) {
+  for (const a of [...aliases, norm(cityName)]) index[a] = `${key}.json`;
+  return index;
+}
+// Warum eine neue Datei nicht geschrieben wird (null = in Ordnung): zu wenig Zeilen oder deutlich weniger als bisher
+export function rowsProblem(rows, oldRows, { force = false, reprocess = false } = {}) {
+  if (rows < MIN_ROWS) return `nur ${rows} Zeilen (Minimum ${MIN_ROWS}), Datei bleibt unverändert`;
+  if (!reprocess && oldRows && rows < oldRows * MIN_SHARE && !force) return `nur ${rows} statt bisher ${oldRows} Zeilen (unter ${MIN_SHARE * 100} %), Teilantwort? Mit --force trotzdem schreiben`;
+  return null;
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const readJson = async (u, d) => JSON.parse(await readFile(u, 'utf8').catch(() => JSON.stringify(d)));
 // Erst in eine Nachbardatei schreiben, dann umbenennen: ein Abbruch hinterlässt nie halbes JSON
@@ -105,74 +112,82 @@ async function writeNotice(files) {
   if (next !== text) await writeAtomic(NOTICE, next);
 }
 
-const list = await readJson(LIST, {});
-const extras = await readJson(EXTRAS, {});
-// Brotli-Summe der vorhandenen Dateien (ohne die Stadt, die gerade neu geschrieben wird): zeigt vor dem Schreiben, ob das Budget reicht
-async function brotliOthers(skip) {
-  let sum = 0;
-  for (const f of (await readdir(OUT)).filter(f => f.endsWith('.json') && f !== 'index.json' && f !== skip)) sum += brLen(await readFile(new URL(f, OUT)));
-  return sum;
-}
-const index = await readJson(new URL('index.json', OUT), {});
-await mkdir(OUT, { recursive: true });
-const wanted = names.length ? Object.fromEntries(names.map(c => [slug(c), list[slug(c)] || [norm(c)]])) : list;
-let failed = 0, listChanged = false;
-// Wiederaufnahme-Marker: erledigte Städte des laufenden Datenlaufs (liegt im Temp-Ordner, nie im Repo)
-const STATE = new URL('file://' + path.join(tmpdir(), 'staymatch-prefetch-state.json'));
-const state = RESUME ? await readJson(STATE, { done: [] }) : { done: [] };
-const todo = Object.keys(wanted).filter(k => !state.done.includes(k));
-if (RESUME && state.done.length) console.log(`--resume: übersprungen (schon geholt): ${state.done.filter(k => k in wanted).join(', ') || '–'}`);
+async function main(args) {
+  const flag = f => args.includes(f);
+  const DRY = flag('--dry-run'), FORCE = flag('--force'), REPROCESS = flag('--reprocess'), RESUME = flag('--resume'), GEOCODE = flag('--geocode');
+  const NO_REDUCE = flag('--no-reduce');
+  const names = args.filter(a => !a.startsWith('--'));
+  const list = await readJson(LIST, {});
+  const extras = await readJson(EXTRAS, {});
+  // Brotli-Summe der vorhandenen Dateien (ohne die Stadt, die gerade neu geschrieben wird): zeigt vor dem Schreiben, ob das Budget reicht
+  async function brotliOthers(skip) {
+    let sum = 0;
+    for (const f of (await readdir(OUT)).filter(f => f.endsWith('.json') && f !== 'index.json' && f !== skip)) sum += brLen(await readFile(new URL(f, OUT)));
+    return sum;
+  }
+  const index = await readJson(new URL('index.json', OUT), {});
+  await mkdir(OUT, { recursive: true });
+  const wanted = names.length ? Object.fromEntries(names.map(c => [slug(c), list[slug(c)] || [norm(c)]])) : list;
+  let failed = 0, listChanged = false;
+  // Wiederaufnahme-Marker: erledigte Städte des laufenden Datenlaufs (liegt im Temp-Ordner, nie im Repo)
+  const STATE = new URL('file://' + path.join(tmpdir(), 'staymatch-prefetch-state.json'));
+  const state = RESUME ? await readJson(STATE, { done: [] }) : { done: [] };
+  const todo = Object.keys(wanted).filter(k => !state.done.includes(k));
+  if (RESUME && state.done.length) console.log(`--resume: übersprungen (schon geholt): ${state.done.filter(k => k in wanted).join(', ') || '–'}`);
 
-for (const key of todo) {
-  const aliases = wanted[key];
-  const file = new URL(`${key}.json`, OUT);
-  let old = null; // bleibt null, wenn die alte Datei unlesbar ist (dann kein Rückfall, andere Städte laufen weiter)
-  try {
-    console.log('→', key);
-    old = expand(await readJson(file, null));
-    let built;
-    if (REPROCESS) {
-      if (!old) throw new Error('keine Datei zum Neuaufbereiten');
-      built = buildCity({ ...old, key, extras: extras[key], queryHash: old.queryHash }, old.fields, old.rows);
-    } else {
-      // Vorhandene Stadt: gespeicherte Suchfläche und Zentrum behalten (Nominatim verschiebt Treffer mitunter,
-      // z. B. Budapest), neu suchen nur mit --geocode
-      const geo = old && old.center && old.bbox && !GEOCODE
-        ? { name: old.city, lat: old.center[0], lon: old.center[1], bbox: old.bbox }
-        : await geocode(key).then(async g => { await sleep(1500); return g; });
-      const res = await overpass(geo.bbox);
-      const { rows, dropped } = parseOverpassTsv(res.text);
-      if (dropped) console.warn(`  ${dropped} Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) verworfen`);
-      // Neue Städte reduziert aufbauen (Budget); vorhandene behalten ihr Format, damit sich ihre Wertung nicht ändert
-      const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);
-      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced }, FIELDS, rows);
-    }
-    const { data, stats } = built;
-    logStats(stats);
-    if (data.rows.length < MIN_ROWS) throw new Error(`nur ${data.rows.length} Zeilen (Minimum ${MIN_ROWS}), Datei bleibt unverändert`);
-    if (!REPROCESS && old && old.rows && data.rows.length < old.rows.length * MIN_SHARE && !FORCE)
-      throw new Error(`nur ${data.rows.length} statt bisher ${old.rows.length} Zeilen (unter ${MIN_SHARE * 100} %), Teilantwort? Mit --force trotzdem schreiben`);
-    const text = serialize(data), br = brLen(text), total = (await brotliOthers(`${key}.json`)) + br;
-    console.log(`  Brotli ${Math.round(br / 1024)} KB, Summe mit allen Dateien ${Math.round(total / 1024)} von ${Math.round(BR_TOTAL / 1024)} KB`);
-    if (total > BR_TOTAL) throw new Error('Brotli-Budget überschritten, Datei wird nicht geschrieben');
-    addReport(key, old, data, `${data.source ? `${data.source}, ${Math.round(data.ms / 1000)} s, ` : ''}${Math.round(br / 1024)} KB Brotli`);
-    if (DRY) continue;
-    await writeAtomic(file, text);
-    for (const a of [...aliases, norm(data.city)]) index[a] = `${key}.json`;
-    await writeAtomic(new URL('index.json', OUT), JSON.stringify(index, null, 1) + '\n');
-    // Per Argument geholte Städte in die Standardliste aufnehmen, sonst frischt sie der nächste Lauf nie auf
-    if (!list[key]) { list[key] = aliases; listChanged = true; }
-    state.done.push(key);
-    if (!REPROCESS) await writeAtomic(STATE, JSON.stringify(state));
-  } catch (e) { failed++; console.error('  Fehler', key, e.message); }
-  if (!REPROCESS && key !== todo[todo.length - 1]) await sleep(30000); // Pause nur zwischen zwei Städten
+  for (const key of todo) {
+    const aliases = wanted[key];
+    const file = new URL(`${key}.json`, OUT);
+    let old = null; // bleibt null, wenn die alte Datei unlesbar ist (dann kein Rückfall, andere Städte laufen weiter)
+    try {
+      console.log('→', key);
+      old = expand(await readJson(file, null));
+      let built;
+      if (REPROCESS) {
+        if (!old) throw new Error('keine Datei zum Neuaufbereiten');
+        built = buildCity({ ...old, key, extras: extras[key], queryHash: old.queryHash }, old.fields, old.rows);
+      } else {
+        // Vorhandene Stadt: gespeicherte Suchfläche und Zentrum behalten (Nominatim verschiebt Treffer mitunter,
+        // z. B. Budapest), neu suchen nur mit --geocode
+        const geo = old && old.center && old.bbox && !GEOCODE
+          ? { name: old.city, lat: old.center[0], lon: old.center[1], bbox: old.bbox }
+          : await geocode(key).then(async g => { await sleep(1500); return g; });
+        const res = await overpass(geo.bbox);
+        const { rows, dropped } = parseOverpassTsv(res.text);
+        if (dropped) console.warn(`  ${dropped} Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) verworfen`);
+        // Neue Städte reduziert aufbauen (Budget); vorhandene behalten ihr Format, damit sich ihre Wertung nicht ändert
+        const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);
+        built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced }, FIELDS, rows);
+      }
+      const { data, stats } = built;
+      logStats(stats);
+      const problem = rowsProblem(data.rows.length, old?.rows?.length, { force: FORCE, reprocess: REPROCESS });
+      if (problem) throw new Error(problem);
+      const text = serialize(data), br = brLen(text), total = (await brotliOthers(`${key}.json`)) + br;
+      console.log(`  Brotli ${Math.round(br / 1024)} KB, Summe mit allen Dateien ${Math.round(total / 1024)} von ${Math.round(BR_TOTAL / 1024)} KB`);
+      if (total > BR_TOTAL) throw new Error('Brotli-Budget überschritten, Datei wird nicht geschrieben');
+      addReport(key, old, data, `${data.source ? `${data.source}, ${Math.round(data.ms / 1000)} s, ` : ''}${Math.round(br / 1024)} KB Brotli`);
+      if (DRY) continue;
+      await writeAtomic(file, text);
+      mergeIndex(index, key, aliases, data.city);
+      await writeAtomic(new URL('index.json', OUT), JSON.stringify(index, null, 1) + '\n');
+      // Per Argument geholte Städte in die Standardliste aufnehmen, sonst frischt sie der nächste Lauf nie auf
+      if (!list[key]) { list[key] = aliases; listChanged = true; }
+      state.done.push(key);
+      if (!REPROCESS) await writeAtomic(STATE, JSON.stringify(state));
+    } catch (e) { failed++; console.error('  Fehler', key, e.message); }
+    if (!REPROCESS && key !== todo[todo.length - 1]) await sleep(30000); // Pause nur zwischen zwei Städten
+  }
+
+  if (!DRY) {
+    if (listChanged) { await writeAtomic(LIST, JSON.stringify(list, null, 1) + '\n'); console.log('scripts/cities.json ergänzt'); }
+    await writeNotice((await readdir(OUT)).filter(f => f.endsWith('.json') && f !== 'index.json'));
+  }
+  console.log(`\nÄnderungsbericht (${LICENSE}, ${ATTRIBUTION}):\n| Stadt | Zeilen | Viertel | KB | Quelle |\n| --- | --- | --- | --- | --- |\n${report.join('\n')}`);
+  if (!DRY && !REPROCESS) console.log('\nDanach: node scripts/build-city-pages.mjs && npm test && npm run check:data');
+  if (!failed && !DRY && !REPROCESS) await rm(STATE, { force: true }); // Lauf vollständig: Marker löschen
+  if (failed) { console.error(`${failed} Stadt/Städte fehlgeschlagen`); process.exitCode = 1; }
 }
 
-if (!DRY) {
-  if (listChanged) { await writeAtomic(LIST, JSON.stringify(list, null, 1) + '\n'); console.log('scripts/cities.json ergänzt'); }
-  await writeNotice((await readdir(OUT)).filter(f => f.endsWith('.json') && f !== 'index.json'));
-}
-console.log(`\nÄnderungsbericht (${LICENSE}, ${ATTRIBUTION}):\n| Stadt | Zeilen | Viertel | KB | Quelle |\n| --- | --- | --- | --- | --- |\n${report.join('\n')}`);
-if (!DRY && !REPROCESS) console.log('\nDanach: node scripts/build-city-pages.mjs && npm test && npm run check:data');
-if (!failed && !DRY && !REPROCESS) await rm(STATE, { force: true }); // Lauf vollständig: Marker löschen
-if (failed) { console.error(`${failed} Stadt/Städte fehlgeschlagen`); process.exitCode = 1; }
+// nur beim direkten Aufruf, nicht beim Import (Tests)
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));
