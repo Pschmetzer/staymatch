@@ -281,15 +281,19 @@
   }
 
   // Was die Beschreibung verspricht (für „Inserat sagt X, Gäste sagen Y“)
-  const CLAIMS = [['quiet', /\bruhig\w*|quiet|calme|tranquil/i, /⚠️ (laut|hellhörig|Baustelle|Ohrstöpsel|noisy|thin walls|construction|earplugs)/], ['wifi', /schnell\w* (wlan|internet|wifi)|fast (wifi|internet)|glasfaser|fibre|fiber/i, /⚠️ (WLAN|Wi-Fi)/],
-    ['clean', /blitzsauber|sehr sauber|spotless|impeccably clean/i, /⚠️ (schmutzig|Geruch|Ungeziefer|dirty|smell|pests)/], ['bright', /lichtdurchflutet|sehr hell|bright|lumineux|luminoso/i, /⚠️ (dunkel|dark)/]];
+  // [Kennung, Muster der Beschreibung, widersprechende Warnungen (Kennungen aus hints.js)]
+  const CLAIMS = [['quiet', /\bruhig\w*|quiet|calme|tranquil/i, ['laut', 'thinwalls', 'Baustelle', 'earplugs', 'ruhig', 'Klimaanlage laut']],
+    ['wifi', /schnell\w* (wlan|internet|wifi)|fast (wifi|internet)|glasfaser|fibre|fiber/i, ['WLAN', 'WLAN defekt']],
+    ['clean', /blitzsauber|sehr sauber|spotless|impeccably clean/i, ['schmutzig', 'Geruch/Feuchtigkeit', 'Ungeziefer', 'sauber']],
+    ['bright', /lichtdurchflutet|sehr hell|bright|lumineux|luminoso/i, ['dunkel']]];
+  const hintsApi = () => root.StayMatchHints || (require('./hints.js'), root.StayMatchHints);
   const claimLabel = id => tr('extras.claim.' + id);
   const claims = t => CLAIMS.filter(([, re]) => re.test(S(t))).map(([id]) => claimLabel(id));
   // Abgleich mit den Bewertungs-Stichworten
   function claimConflicts(cl, hints) {
     // gespeicherte Labels können in der anderen Sprache entstanden sein: Id oder Label (de/en) erkennen
     const find = l => CLAIMS.find(x => x[0] === l || claimLabel(x[0]) === l || I18n.DICT.de['extras.claim.' + x[0]] === l || I18n.DICT.en['extras.claim.' + x[0]] === l);
-    return (cl || []).map(l => { const c = find(l); const bad = c && (hints || []).find(x => c[2].test(x)); return bad ? tr('extras.claimConflict', { claim: l, guests: bad.replace(/^⚠️\s*/, '') }) : null; }).filter(Boolean);
+    return (cl || []).map(l => { const c = find(l); const bad = c && hints?.length ? hintsApi().findWarning(hints, c[2]) : null; return bad ? tr('extras.claimConflict', { claim: l, guests: bad.replace(/^⚠️\s*/, '') }) : null; }).filter(Boolean);
   }
 
   // ---------- Alles auf einmal für die Unterkunftsseite ----------

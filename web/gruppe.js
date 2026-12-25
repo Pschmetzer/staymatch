@@ -11,10 +11,10 @@
     dec: s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))),
   };
 
-  // Eine Person → kurzer Text für den Link (nur Name, Typ(en), eigene Regler, Vetos; keine Reisedaten, keine Stadt)
+  // Eine Person → kurzer Text für den Link (nur Name, Typ(en), eigene Regler, „Nie“ und „Muss“; keine Reisedaten, keine Stadt)
   function encodePerson(p) {
     const q = SM.cleanPerson(p); if (!q) return '';
-    return b64.enc({ n: q.name, t: q.type, t2: q.type2 || 0, c: q.custom ? KEYS.map(k => Math.round(q.custom[k] * 10)) : 0, v: q.veto || 0, s: q.soft });
+    return b64.enc({ n: q.name, t: q.type, t2: q.type2 || 0, c: q.custom ? KEYS.map(k => Math.round(q.custom[k] * 10)) : 0, v: q.veto || 0, m: q.must, s: q.soft });
   }
   // Nie dem Link trauen: Länge begrenzen, alles prüfen (cleanPerson). null = kaputt.
   function decodePerson(tok) {
@@ -23,7 +23,7 @@
       const s = b64.dec(tok);
       if (!s || typeof s !== 'object' || Array.isArray(s) || typeof s.n !== 'string') return null;
       const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.slice(0, s.c.length).map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
-      return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, custom: c, veto: Array.isArray(s.v) ? s.v : undefined, soft: s.s });
+      return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, custom: c, veto: Array.isArray(s.v) ? s.v : undefined, must: s.m, soft: s.s });
     } catch { return null; }
   }
   // Alle Wunsch-Texte aus eingefügtem Text finden: ganze Links (…#p=abc), mehrere in einem Link (#p=abc.def) oder nackte Texte
@@ -56,6 +56,47 @@
       return { name: p.name, best, at, loss: Math.max(0, best - at) };
     }).sort((a, b) => b.loss - a.loss || a.name.localeCompare(b.name));
   }
+  // Pareto (R6-261): Viertel → ein anderes, das für niemanden schlechter und für mindestens eine Person besser ist.
+  // Nach Punktsumme sortiert genügt der Vergleich mit den bisher unübertroffenen Vierteln (Überlegenheit ist transitiv).
+  function dominators(areas) {
+    const out = new Map(), front = [], sum = a => a.group.scores.reduce((x, y) => x + y, 0);
+    for (const a of [...areas].sort((x, y) => sum(y) - sum(x))) {
+      const s = a.group.scores, b = front.find(f => f.group.scores.every((v, i) => v >= s[i]) && f.group.scores.some((v, i) => v > s[i]));
+      if (b) out.set(a, b); else front.push(a);
+    }
+    return out;
+  }
+
+  // Basislager plus Ausflug (R6-262): schlafen, wo es für die einen passt, und ein nahes Viertel für die anderen.
+  // Ohne Fahrplandaten ist die Zeit eine Schätzung aus der Luftlinie: zu Fuß, sonst Bahn (beidseits höchstens 600 m zur Station,
+  // 4 Min. Warten, 400 m je Minute Fahrt, Umweg 1,3). Mehr als 15 Minuten = zu weit.
+  const GAIN = 15, BETTER = 10, TRIP_MAX = 15, APART = 800;
+  function tripTime(a, b) {
+    const d = SM.distM(a, b), walk = SM.walkMin(d), ta = a.nearest && a.nearest.transit, tb = b.nearest && b.nearest.transit;
+    if (walk <= TRIP_MAX) return { min: walk, rail: false };
+    if (ta == null || tb == null || ta > 600 || tb > 600) return null;
+    const min = Math.round(SM.walkMin(ta) + 4 + d * 1.3 / 400 + SM.walkMin(tb));
+    return min <= TRIP_MAX ? { min, rail: true } : null;
+  }
+  // Nur bei gegensätzlichen Wünschen (einer will, was eine andere stört). Wer am Ausflugsziel mindestens 15 Punkte gewinnt,
+  // geht mit; die Gruppe (Basis für die einen, Ziel für die anderen) muss gegenüber dem besten Viertel mindestens 10 gewinnen.
+  function baseAndTrip(areas, ppl, fairness = 0.6) {
+    if (ppl.length < 2 || !areas.length || !SM.groupConflicts(ppl).length) return null;
+    const top = [...areas].sort((a, b) => b.group.total - a.group.total).slice(0, 20), f = SM.cleanFairness(fairness);
+    let best = null;
+    for (const base of top) for (const x of areas) {
+      if (x === base || SM.distM(base, x) < APART) continue;
+      const bs = base.group.scores, out = bs.map((v, i) => x.group.scores[i] - v >= GAIN ? i : -1).filter(i => i >= 0);
+      if (!out.length || out.length === ppl.length) continue;
+      const s = bs.map((v, i) => out.includes(i) ? x.group.scores[i] : v);
+      const total = Math.round(f * SM.lowScore(s) + (1 - f) * s.reduce((a, b, i) => a + b * (ppl[i].times || 1), 0) / ppl.reduce((n, p) => n + (p.times || 1), 0)); // Gewicht je Person wie groupScore
+      if (total < top[0].group.total + BETTER || (best && total <= best.total)) continue;
+      const time = tripTime(base, x);
+      if (time) best = { base, trip: x, total, ...time, who: out.map(i => ({ name: ppl[i].name, at: bs[i], there: x.group.scores[i] })) };
+    }
+    return best;
+  }
+
   const SMALL = 8; // bis zu diesem Verlust gilt es als „kaum Verzicht“
   function giveUpText(rows) {
     if (!rows.length) return '';
@@ -67,7 +108,7 @@
     return also ? main + ' ' + also : main;
   }
 
-  root.StayMatchGroup = { encodePerson, decodePerson, tokensFrom, mergePeople, giveUp, giveUpText, MAX_PEOPLE };
+  root.StayMatchGroup = { encodePerson, decodePerson, tokensFrom, mergePeople, giveUp, giveUpText, dominators, onlyPareto: () => onlyBox.checked, baseAndTrip, tripTime, MAX_PEOPLE };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.StayMatchGroup;
 
   // ---------- Oberfläche (nur in der App) ----------
@@ -140,6 +181,39 @@
     box.innerHTML = `<h2>${head}</h2><p>${esc(giveUpText(rows))}</p><ul>${items}</ul>
       <p class="hint">${note}</p>`;
   }
-  addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
+  // Schalter „dominierte ausblenden“ (app.js filtert) und der Hinweis auf jeder überholten Karte
+  const only = document.createElement('label');
+  only.hidden = true;
+  const onlyLbl = t('Nur Viertel ohne für alle bessere Alternative');
+  only.innerHTML = `<input type="checkbox" id="onlyPareto"> ${onlyLbl}`;
+  $('onlyFav').closest('label').after(only);
+  const onlyBox = only.querySelector('input');
+  onlyBox.addEventListener('change', () => A.rescore());
+  function renderPareto() {
+    const v = A.view();
+    only.hidden = !v || v.ppl.length < 2;
+    if (!v || !v.better) return;
+    v.ranked.forEach((a, i) => {
+      const art = $('area-' + i), b = v.better.get(a);
+      if (!art || !b || art.querySelector('.pareto')) return;
+      const line = document.createElement('div');
+      line.className = 'muted pareto';
+      line.textContent = '↗ ' + t('{name} ist für niemanden schlechter und für mindestens eine Person besser.', { name: b.name });
+      art.querySelector('.actions').before(line);
+    });
+  }
+  const camp = document.createElement('p');
+  camp.id = 'basecamp'; camp.className = 'xbox'; camp.hidden = true;
+  $('whatif').before(camp);
+  function renderCamp() {
+    const v = A.view(), r = v && v.ranked.length ? baseAndTrip(v.okAreas, v.ppl, A.fair()) : null;
+    camp.hidden = !r;
+    if (!r) { camp.textContent = ''; return; }
+    const o = { base: r.base.name, trip: r.trip.name, min: r.min, who: r.who.map(p => t('{name} ({there} statt {at})', p)).join(', ') };
+    camp.textContent = '🏕️ ' + t('Basislager plus Ausflug: Schlaft in {base}.', o) + ' '
+      + (r.rail ? t('Für {who} liegt {trip} etwa {min} Min. mit der Bahn entfernt.', o) : t('Für {who} liegt {trip} etwa {min} Min. zu Fuß entfernt.', o))
+      + ' ' + t('Die Zeit ist aus der Luftlinie geschätzt, ohne Fahrplan.');
+  }
+  addEventListener('staymatch:render', () => { try { render(); renderPareto(); renderCamp(); } catch (e) { console.debug(e); } });
   render();
 })(typeof window !== 'undefined' ? window : globalThis);
