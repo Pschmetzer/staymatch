@@ -397,7 +397,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 ### Hero und Conversion
 
 280. [x] **R7-280** 🟠 **Hero-Knopf „Plugin holen“ springt nur** (`web/index.html:318`) Auf Chromium am Computer lädt ein Klick erst nach Scrollen; direkt herunterladen und gleichzeitig zu `#steps` springen spart einen Schritt. Auf anderen Geräten weiter Sprung. (S) [dc-task:3001416583]
-281. **R7-281** 🟠 **„Daten bleiben im Browser“ stimmt so nicht** (`web/index.html:322`, `:369`, `web/en.html:321`) Der Viertel-Finder schickt Ortsname und IP an OSM-Dienste (eigene FAQ `index.html:539`). Ehrlicher: „Kein Konto, kein Tracking“ bzw. „Keine StayMatch-Datenbank“. (S)
+281. [x] **R7-281** 🟠 **„Daten bleiben im Browser“ stimmt so nicht** (`web/index.html:322`, `:369`, `web/en.html:321`) Der Viertel-Finder schickt Ortsname und IP an OSM-Dienste (eigene FAQ `index.html:539`). Ehrlicher: „Kein Konto, kein Tracking“ bzw. „Keine StayMatch-Datenbank“. (S) [dc-task:1266207904]
 282. **R7-282** 🟠 **Beispiel-Panel Platz 2 erfüllt die Wünsche nicht sichtbar** (`web/index.html:357`, `web/en.html:358`) Gewünscht sind Superhost und ruhig, Platz 2 zeigt dazu weder ✓ noch ⚠, Platz 3 schon. Ergänzen („⚠ ruhig unbekannt“), sonst wirkt die Begründung lückenhaft. (S)
 283. **R7-283** 🟠 **Hauptknopf „Suchen“ ist mehrdeutig** (`web/index.html:330`, `web/en.html:330`) Er sucht auf Airbnb, nicht in StayMatch. „Auf Airbnb suchen ↗“ mit Symbol für neuen Tab. (S)
 284. **R7-284** 🟢 **„Gäste“ wird als Erwachsene übergeben** (`web/index.html:329`, `:648`) Kinder und Babys zählen auf Airbnb anders; Feld „Erwachsene“ nennen oder ein Kinder-Feld ergänzen (die App-Variante ist R6-60/933, die Startseite nicht). (S)
