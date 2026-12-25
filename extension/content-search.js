@@ -303,7 +303,10 @@
     const now = anchor && sp.checkin ? { path: location.pathname, ci: sp.checkin, nights, med: Math.round(anchor.median), cur: anchor.currency } : null;
     const log = (stored.priceLog || []).filter(e => e && e.path);
     const history = X && now ? X.priceHistoryNotes(log, now) : [];
-    if (now && !paused && !log.some(e => e.path === now.path && e.ci === now.ci && e.nights === now.nights)) { stored.priceLog = [...log, now].slice(-60); chrome.storage.local.set({ priceLog: stored.priceLog }).catch?.(() => {}); }
+    const nextLog = X && now && !paused ? X.logPrice(log, { ...now, at: Date.now() }) : null;
+    if (nextLog) { stored.priceLog = nextLog; chrome.storage.local.set({ priceLog: nextLog }).catch?.(() => {}); }
+    const timeline = X?.priceTimeline(nextLog || log, now);
+    if (timeline) history.push(timeline);
     const booked = items.filter(i => i.booked && sp.checkin && i.booked.checkin === sp.checkin);
     const lastYear = X && anchor ? X.lastYear(items.filter(i => i.booked && i.booked.checkin !== sp.checkin), location.pathname, anchor.median, anchor.currency) : null;
     SMC.reportStatus(P.pageStatus(/^\/wishlists\//.test(location.pathname) ? 'wishlist' : 'search', current.length, null));
@@ -319,7 +322,7 @@
     lastView = { help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
-    lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, listings: listings.length <= 300 ? listings : null }) : [];
+    lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, listings: listings.length <= 300 ? listings : null, pick: r => shortlist(r, disliked) }) : [];
 
     // Empfehlungen für das Popup merken (nur die eigene Auswahl, lokal). R7: dieselbe Auswahl wie im Panel (ohne 👎, mit Filtern), Einheit dabei
     // Auch bei Filteränderungen neu schreiben (lastView.saveLast), sonst empfiehlt das Popup weiter ausgefilterte Unterkünfte

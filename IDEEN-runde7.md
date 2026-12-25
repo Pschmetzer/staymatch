@@ -832,19 +832,19 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Haustiere und Allergien
 
 610. **R7-610** 💡 **Haustiergebühr einrechnen** Gebühr für Tiere aus Beschreibung oder Preisaufschlüsselung lesen und im Endpreis zeigen. `roomData`. (S)
-611. **R7-611** 💡 **Größen- und Zahlgrenze** „nur kleine Hunde“, „max. 1 Haustier“, „keine Katzen“ aus den Hausregeln gegen deine Angabe prüfen. `houseRules`. (S)
-612. **R7-612** 💡 **Bewertungen mit Hund** „mit unserem Hund“ zählen: Beleg, dass Tiere dort wirklich willkommen sind. `hints.js`. (S)
-613. **R7-613** 💡 **Allergie-Warnung** „Katze lebt hier“, „Gastgeber hat Hund“, „Teppichboden“, „Federbetten“ als Warnung für Allergiker, auch ohne eigene Tiere. Wunsch „tierfrei“ in `WISHES`. (S)
-614. **R7-614** 💡 **Eingezäunter Garten** Für Hunde zählt „eingezäunt“ mehr als „Garten“. Regex neben `AMENITIES`. (S)
-615. **R7-615** 💡 **Rauchfrei für Asthmatiker** „Rauchen erlaubt“ in Hausregeln oder „Rauchgeruch“ in Bewertungen als Warnung. `houseRules` plus `hints.js`. (S)
+611. [x] [dc-task:1687910451] **R7-611** 💡 **Größen- und Zahlgrenze** „nur kleine Hunde“, „max. 1 Haustier“, „keine Katzen“ aus den Hausregeln gegen deine Angabe prüfen. `houseRules`. (S) *(teils schon auf main (petLimits in extras.js); neu: Höchstzahl wird mit der Tierzahl der Airbnb-Suche verglichen. Tierart und -größe fragt StayMatch nicht ab, die bleiben Warnung)*
+612. [x] [dc-task:2652894138] **R7-612** 💡 **Bewertungen mit Hund** „mit unserem Hund“ zählen: Beleg, dass Tiere dort wirklich willkommen sind. `hints.js`. (S) *(schon auf main: Stichwort „dog“ in hints.js zählt „mit unserem Hund“ und zeigt „👍 mit Hund da (n×)“; kein neuer Code)*
+613. [x] [dc-task:2419382433] **R7-613** 💡 **Allergie-Warnung** „Katze lebt hier“, „Gastgeber hat Hund“, „Teppichboden“, „Federbetten“ als Warnung für Allergiker, auch ohne eigene Tiere. Wunsch „tierfrei“ in `WISHES`. (S) *(teils schon auf main: Katze/Hund lebt hier, Teppich, Federbetten und der Wunsch „tierfrei“ (extras.js), Warnung mit diesem Wunsch, sonst Hinweis; neu: „Gastgeber hat Hund/Katze“)*
+614. [x] [dc-task:1385244379] **R7-614** 💡 **Eingezäunter Garten** Für Hunde zählt „eingezäunt“ mehr als „Garten“. Regex neben `AMENITIES`. (S) *(schon auf main: Merkmal fencedGarden mit „gut für Hunde“; neu: „nicht eingezäunt“ zählt nicht mehr, Garten ohne Zaunangabe wird mit Hund genannt)*
+615. [x] [dc-task:2345784751] **R7-615** 💡 **Rauchfrei für Asthmatiker** „Rauchen erlaubt“ in Hausregeln oder „Rauchgeruch“ in Bewertungen als Warnung. `houseRules` plus `hints.js`. (S) *(teils schon auf main: Rauchgeruch in Bewertungen warnt über „Geruch/Feuchtigkeit“ (hints.js); neu: „Rauchen erlaubt“ warnt statt nur Hinweis, Verbote zählen nicht mehr als Erlaubnis)*
 
 ### Nachhaltigkeit und faire Vermietung
 
-616. **R7-616** 💡 **Lizenznummer prüfen** Viele Städte verlangen eine Registriernummer; StayMatch zeigt die Nummer und warnt, wenn sie in einer Pflicht-Stadt fehlt. Kleine Regeltabelle je Stadt, Text aus `roomData`. (M)
-617. **R7-617** 💡 **Grüne Selbstauskunft** Ökostrom, Solar, Wärmepumpe, Mülltrennung als „laut Gastgeber“ zeigen, nie als geprüft. Regex in `roomData`. (S)
-618. **R7-618** 💡 **Ladestation fürs E-Auto** „Ladestation“, „EV charger“, „Wallbox“ als Wunsch-Chip. `AMENITIES`. (S)
-619. **R7-619** 💡 **Fahrradkeller** „Fahrradabstellraum“, „Fahrräder inklusive“ als Chip für Radreisende. `AMENITIES`. (S)
-620. **R7-620** 💡 **Größe des Vermieters** Zahl der Inserate des Gastgebers zeigen („vermietet 48 Wohnungen“), damit man bewusst privat oder Agentur wählen kann. `hostInfo` (parse.js). (S)
+616. [x] [dc-task:1554639233] **R7-616** 💡 **Lizenznummer prüfen** Viele Städte verlangen eine Registriernummer; StayMatch zeigt die Nummer und warnt, wenn sie in einer Pflicht-Stadt fehlt. Kleine Regeltabelle je Stadt, Text aus `roomData`. (M) *(teils schon auf main: Nummer wird angezeigt; neu: Städtetabelle LICENSE_CITIES in extras.js und Warnung, wenn die Beschreibung gelesen wurde und keine Nummer enthält)*
+617. [x] [dc-task:0985779426] **R7-617** 💡 **Grüne Selbstauskunft** Ökostrom, Solar, Wärmepumpe, Mülltrennung als „laut Gastgeber“ zeigen, nie als geprüft. Regex in `roomData`. (S) *(schon auf main: greenClaims in extras.js, Anzeige „Laut Gastgeber (nicht geprüft)“; kein neuer Code)*
+618. [x] [dc-task:4043747759] **R7-618** 💡 **Ladestation fürs E-Auto** „Ladestation“, „EV charger“, „Wallbox“ als Wunsch-Chip. `AMENITIES`. (S) *(schon auf main: Wunsch-Chip „ev“ in extras.js (Ladestation, EV charger, Wallbox); kein neuer Code)*
+619. [x] [dc-task:3832618558] **R7-619** 💡 **Fahrradkeller** „Fahrradabstellraum“, „Fahrräder inklusive“ als Chip für Radreisende. `AMENITIES`. (S) *(schon auf main: Wunsch-Chip „bike“ in extras.js (Fahrradkeller, Abstellraum, Fahrräder inklusive); kein neuer Code)*
+620. [x] [dc-task:0299530705] **R7-620** 💡 **Größe des Vermieters** Zahl der Inserate des Gastgebers zeigen („vermietet 48 Wohnungen“), damit man bewusst privat oder Agentur wählen kann. `hostInfo` (parse.js). (S) *(schon auf main: hostExtra in extras.js, „Gastgeber vermietet n Unterkünfte“ ab 5 Inseraten; kein neuer Code)*
 621. **R7-621** 💡 **Gastgeber lebt vor Ort** „Lebt in Lissabon“ aus der Gastgeber-Box zeigen, im Gegensatz zu Vermietern aus dem Ausland; neutral als Info (`hostInfo`, parse.js). (S)
 622. **R7-622** 💡 **Leitungswasser trinkbar** Kleine Tabelle je Land: „Leitungswasser trinkbar, Flasche mitnehmen“ spart Plastik. Statisch im Paket. (S)
 
@@ -922,19 +922,19 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 668. **R7-668** 💡 **Grill** Grill als Gruppen-Chip, im Sommer automatisch vorgeschlagen. `AMENITIES`. (S)
 669. **R7-669** 💡 **Kühlschrank statt Minikühlschrank** „Minikühlschrank“ gegen „Kühlschrank“ und „Gefrierfach“ unterscheiden, für Gruppen und Selbstversorger wichtig (`AMENITIES`). (S)
 670. **R7-670** 💡 **Zweiter Bildschirm** „Monitor“ in der Ausstattung als Chip für Remote-Arbeit. `AMENITIES`. (S)
-671. **R7-671** 💡 **Sprachen des Gastgebers** „Spricht Deutsch, Englisch“ lesen und mit den Sprachen der Gruppe vergleichen. `hostInfo` (parse.js). (S)
-672. **R7-672** 💡 **Antwortzeit gegen Anreise** Gastgeber antwortet „innerhalb eines Tages“, die Anreise ist morgen: Hinweis, Sofortbuchung bevorzugen. `hostInfo` plus `checkin`. (S)
-673. **R7-673** 💡 **Regel-Dichte** Sehr lange Hausregel-Listen als Signal „strenger Gastgeber“ zeigen, neutral formuliert. Länge aus `houseRules`. (S)
+671. **R7-671** 💡 **Sprachen des Gastgebers** „Spricht Deutsch, Englisch“ lesen und mit den Sprachen der Gruppe vergleichen. `hostInfo` (parse.js). (S) [x] Status: PR – Sprachen wurden schon gelesen (extras.hostExtra); neu: Vergleich mit den Browser-Sprachen (die Gruppe hat keine Sprachangaben), Warnung ohne Übereinstimmung. [dc-task:0664542768]
+672. **R7-672** 💡 **Antwortzeit gegen Anreise** Gastgeber antwortet „innerhalb eines Tages“, die Anreise ist morgen: Hinweis, Sofortbuchung bevorzugen. `hostInfo` plus `checkin`. (S) [x] Status: PR – schon auf main (extras.roomNotes warnt bei kurzfristiger Anreise und empfiehlt Sofortbuchung); hier nur der Fall „Anreise heute“ nachgezogen. [dc-task:1098932540]
+673. **R7-673** 💡 **Regel-Dichte** Sehr lange Hausregel-Listen als Signal „strenger Gastgeber“ zeigen, neutral formuliert. Länge aus `houseRules`. (S) [x] Status: PR – schon auf main (ab 15 Punkten „Lange Hausregel-Liste“, neutral formuliert); nur abgehakt. [dc-task:4245436920]
 
 ### Suchseite klüger
 
-674. **R7-674** 💡 **Wünsche aus einem Satz** „ruhige ganze Wohnung mit WLAN unter 120“ per Regex in Chips und Budget übersetzen, ohne KI. Gegenstück zu `parseGroup` (scoring.js) für Wünsche. (S)
-675. **R7-675** 💡 **Weiterblättern lohnt nicht mehr** Bringt die letzte Seite kaum noch Treffer über 70 Punkte, sagt das Panel „hier aufhören, deine Top 3 sind stabil“. Auswertung im Pool (pool.js). (S)
-676. **R7-676** 💡 **Kartenausschnitt-Tipp** Liegen die besten Treffer alle in einer Ecke der Karte, Vorschlag „Karte dorthin verschieben“. Koordinaten aus `fromState`. (S)
-677. **R7-677** 💡 **Filter-Vorschlag per Klick** „Setze mindestens 2 Schlafzimmer, das entfernt 18 unpassende“: Link mit geändertem Suchparameter, den du selbst öffnest. `searchParams` (parse.js). (S)
-678. **R7-678** 💡 **Karten-Pins färben** Airbnbs Preis-Pins auf der Karte bekommen einen farbigen Rand nach StayMatch-Wert. Anschluss an `applyBadges`, Selektoren mit Ersatz. (M)
-679. **R7-679** 💡 **Robuste Empfehlung** Prüft, ob die Top 3 gleich bleiben, wenn Preis oder Sterne etwas mehr zählen, und sagt „Empfehlung stabil“ oder „knapp“. Mehrfachlauf von `rankListings` mit leicht geänderten `WEIGHTS`. (S)
-680. **R7-680** 💡 **Entscheidungsnotiz automatisch** Beim Gebucht-Status speichert StayMatch die drei Hauptgründe, damit du später weißt, warum du so entschieden hast. Gründe aus `scoreListing`. (S)
+674. **R7-674** 💡 **Wünsche aus einem Satz** „ruhige ganze Wohnung mit WLAN unter 120“ per Regex in Chips und Budget übersetzen, ohne KI. Gegenstück zu `parseGroup` (scoring.js) für Wünsche. (S) [x] Status: PR – schon auf main (Satz-Feld im Panel: extras.wishesFromSentence; Viertel-Finder: scoring.parseWishes); nur abgehakt. [dc-task:4181587955]
+675. **R7-675** 💡 **Weiterblättern lohnt nicht mehr** Bringt die letzte Seite kaum noch Treffer über 70 Punkte, sagt das Panel „hier aufhören, deine Top 3 sind stabil“. Auswertung im Pool (pool.js). (S) [x] Status: PR – schon auf main (extras.stopPaging in den Seiten-Hinweisen); nur abgehakt. [dc-task:2582983862]
+676. **R7-676** 💡 **Kartenausschnitt-Tipp** Liegen die besten Treffer alle in einer Ecke der Karte, Vorschlag „Karte dorthin verschieben“. Koordinaten aus `fromState`. (S) [x] Status: PR – schon auf main (extras.mapCorner in den Seiten-Hinweisen); nur abgehakt. [dc-task:3343120517]
+677. **R7-677** 💡 **Filter-Vorschlag per Klick** „Setze mindestens 2 Schlafzimmer, das entfernt 18 unpassende“: Link mit geändertem Suchparameter, den du selbst öffnest. `searchParams` (parse.js). (S) [x] Status: PR – schon auf main (extras.filterSuggestion als Link mit min_bedrooms); nur abgehakt. [dc-task:3122828071]
+678. **R7-678** 💡 **Karten-Pins färben** Airbnbs Preis-Pins auf der Karte bekommen einen farbigen Rand nach StayMatch-Wert. Anschluss an `applyBadges`, Selektoren mit Ersatz. (M) [rejected: nicht verlässlich zuzuordnen] – Die Preis-Pins der Karte tragen nach bisherigem Stand keinen Link zur Unterkunft, und es liegt kein echter Kartenaufbau zum Prüfen vor: eine Zuordnung über den Preistext wäre geraten und könnte den falschen Pin färben. Neu aufnehmen, wenn ein gespeicherter Pin-Aufbau eine Kennung zeigt. Die Werte stehen schon an den Karten. [dc-task:2062251556]
+679. **R7-679** 💡 **Robuste Empfehlung** Prüft, ob die Top 3 gleich bleiben, wenn Preis oder Sterne etwas mehr zählen, und sagt „Empfehlung stabil“ oder „knapp“. Mehrfachlauf von `rankListings` mit leicht geänderten `WEIGHTS`. (S) [x] Status: PR – Grundfunktion war auf main (extras.robustness), prüfte aber nur Platz 1; jetzt die ganze Top 3 mit Filtern wie im Panel. [dc-task:2015607289]
+680. **R7-680** 💡 **Entscheidungsnotiz automatisch** Beim Gebucht-Status speichert StayMatch die drei Hauptgründe, damit du später weißt, warum du so entschieden hast. Gründe aus `scoreListing`. (S) [x] Status: PR – schon auf main (beim Gebucht-Status werden drei Gründe aus der letzten Suche gespeichert und angezeigt; ohne Gründe ab Platz 11 oder ohne vorherige Suche); nur abgehakt. [dc-task:3873338474]
 
 ### Lokale KI im Browser (Chrome Built-in AI)
 
@@ -1028,6 +1028,6 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 749. **R7-749** 💡 **Spendenbitte erst nach Erfolg** Einmalig nach dem Gebucht-Status ein leiser Hinweis „StayMatch hat geholfen? Hier kannst du unterstützen“, nie wieder danach und rein lokal. (S)
 750. **R7-750** 💡 **Unterstützer-Code ohne Konto** Wer spendet, bekommt einen signierten Code, der lokal ein Dankes-Design freischaltet und offline geprüft wird. (M)
 751. **R7-751** 💡 **Gedrucktes Viertel-Quartett** Kartenspiel der Städte als Druckprodukt, ohne Nutzerdaten. Konflikt: ODbL-Hinweis auf jeder Karte nötig. (M)
-752. **R7-752** 💡 **Workshops für Vereine** Bezahlte Kurzworkshops „Gruppenreisen fair planen“ für Vereine und Schulen, Werkzeug bleibt kostenlos. (S)
-753. **R7-753** 💡 **Kernversprechen schriftlich** README und Website versprechen: Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung. (S)
-754. **R7-754** 💡 **Datenpflege durch Städte** Tourismusämter finanzieren die Datenpflege ihrer Stadtseite. Konflikt: Unabhängigkeit; nur „Daten geprüft mit“, nie Einfluss auf Wertung, offen ausgewiesen. (M)
+752. **R7-752** 💡 **Workshops für Vereine** Bezahlte Kurzworkshops „Gruppenreisen fair planen“ für Vereine und Schulen, Werkzeug bleibt kostenlos. (S) [rejected: kein Code; ein bezahltes Angebot braucht eine Person, die es hält, Preis, Termine und eine Kontaktadresse, und im Projekt ist nichts davon hinterlegt (Impressum noch „TODO Nutzer“)] [dc-task:1937985391]
+753. [x] **R7-753** 💡 **Kernversprechen schriftlich** README und Website versprechen: Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung. (S) Status: PR (Versprechen in README, README.de und in der Kosten-Frage der Startseite DE/EN) [dc-task:1030099483]
+754. **R7-754** 💡 **Datenpflege durch Städte** Tourismusämter finanzieren die Datenpflege ihrer Stadtseite. Konflikt: Unabhängigkeit; nur „Daten geprüft mit“, nie Einfluss auf Wertung, offen ausgewiesen. (M) [rejected: es gibt kein Tourismusamt als Partner; ein Label „Daten geprüft mit“ ohne Prüfer wäre leer. Erst mit einer echten Zusage neu anlegen, dann ohne Einfluss auf die Wertung (siehe Versprechen R7-753)] [dc-task:0203583499]
