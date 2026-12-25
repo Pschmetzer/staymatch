@@ -108,6 +108,14 @@ test('R7E Gastgeber, Lizenz, Selbstauskunft, Werbewörter, Tageslicht, Saison, S
   assert.ok(X.roomNotes(X.roomExtras({ amen: 'WLAN' }), { checkin: '2026-07-20', lat: 41, text: 'Dachgeschoss mit Blick' }).warn.some(w => /Dachgeschoss/.test(w)));
 });
 
+test('R7-576 Baby an Bord: Chip listet, was da ist und fehlt', () => {
+  const line = (amen, ctx) => X.roomNotes(X.roomExtras({ amen }), ctx).info.find(w => /Baby an Bord/.test(w));
+  assert.match(line('Kinderbett\nHochstuhl', { wishes: ['baby'] }), /✓ Kinderbett.*Hochstuhl.*fehlt: Babybadewanne.*Spielzeug/);
+  assert.match(line('WLAN', { wishes: ['baby'] }), /nichts angegeben.*fehlt: Kinderbett/);
+  assert.equal(line('WLAN', {}), undefined);
+  assert.equal(line('', { wishes: ['baby'] }), undefined); // nichts gelesen
+});
+
 test('R7E Wünsche aus der Ausstattung, Profile, Wünsche aus einem Satz', () => {
   const x = X.roomExtras({ amen: 'Badewanne\nSchreibtisch' });
   assert.equal(X.EXTRA_WISHES.bathtub.check(x), true);

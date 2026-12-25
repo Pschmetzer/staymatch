@@ -785,7 +785,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Familien mit Kindern
 
-576. **R7-576** 💡 **Baby an Bord** Ein Chip prüft Kinderbett (`CRIB_RE`, parse.js:90), Hochstuhl, Babybadewanne, Spielzeug und Kinderbücher zusammen und zeigt, was fehlt. (S)
+576. **R7-576** 💡 **Baby an Bord** Ein Chip prüft Kinderbett (`CRIB_RE`, parse.js:90), Hochstuhl, Babybadewanne, Spielzeug und Kinderbücher zusammen und zeigt, was fehlt. (S) [x] Ergänzt: Auch der Chip zeigt jetzt alle vier Merkmale und was fehlt. [dc-task:2282021845]
 577. **R7-577** 💡 **Kindersicherheit** „Treppenschutzgitter“, „Steckdosenschutz“, „Pool ohne Zaun“, „Balkon ohne Gitter“ aus Ausstattung und Text; Warnung, wenn Kleinkinder mitreisen. (S)
 578. **R7-578** 💡 **Hochbett und Leiter** „Hochbett“, „Galerie mit Leiter“, „Mezzanine“ als Hinweis: für Kleinkinder gefährlich, für Großeltern unpraktisch. Regex in `details`. (S)
 579. **R7-579** 💡 **Kinder teilen Betten** Bettencheck mit Familienlogik: zwei Kinder unter 10 zählen auf einem Doppelbett, Erwachsene nicht. `bedScore` mit Kinderzahl aus `searchParams`. (S)
