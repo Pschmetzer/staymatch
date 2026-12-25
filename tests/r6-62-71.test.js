@@ -35,3 +35,18 @@ test('R6-63: Alter des Stands erscheint beim Wiedereinblenden', { skip }, async 
   await D.until(() => /Stand vor 12 Min\./.test(box(doc).textContent));
   assert.match(box(doc).textContent, /Stand vor 12 Min\./);
 });
+
+const otherPage = () => ({ key: null, pages: ['18'], items: { 999: { id: '999', title: 'Von Seite 2', totalPrice: 700, isTotal: true, currency: '€', rating: 4.7, reviewCount: 30, beds: 4, page: '18' } } });
+const URL1 = 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=4';
+const withPool = () => {
+  require('../extension/pool.js');
+  return D.chromeMock({ pool: { ...otherPage(), key: globalThis.StayMatchPool.poolKey(URL1), at: Date.now() } });
+};
+
+test('R6-64: Titel nennt bei mehreren Seiten die Sammlung', { skip }, async () => {
+  const one = await boot();
+  assert.match(box(one.doc).querySelector('.head').textContent, /Top 3 /);
+  assert.doesNotMatch(box(one.doc).querySelector('.head').textContent, /Seiten\)/);
+  const two = await boot({ chrome: withPool() });
+  assert.match(box(two.doc).querySelector('.head').textContent, /Top 3 aus 5 \(2 Seiten\)/);
+});
