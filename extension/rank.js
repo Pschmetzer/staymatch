@@ -835,7 +835,7 @@
       items.forEach((l, i) => {
         const bits = [l.locality && one(l.locality), l.rating != null && `${star}${I18n.dec(String(l.rating))}`, l.score != null && `${l.score}/100`, ...price(l)].filter(Boolean);
         lines.push('', `${i + 1}. ${one(l.title || l.kind || t('rank.share.place'))}${bits.length ? ' – ' + bits.join(' · ') : ''}`);
-        if (l.note && meta.notes) lines.push(`   ${t('rank.share.note', { note: l.note })}`); // R7: private Notizen nur auf Wunsch
+        if (l.note && meta.notes) lines.push(`   ${t('rank.share.note', { note: one(l.note) })}`); // R7: private Notizen nur auf Wunsch
         if (l.url) lines.push(`   ${l.url}`);
       });
       if (stamp) lines.push('', stamp);

@@ -265,3 +265,10 @@ test('Viertel-Finder: eigene Orte erscheinen an den Karten, Vorlesen nur mit lok
   assert.match($('xMsg').textContent, /Keine deutsche Stimme/);
   assert.equal(w.errors.length, 0, String(w.errors));
 });
+
+test('R8-E2: Viertel-Kopiertext als Markdown baut aus Namen weder Links noch neue Zeilen', () => {
+  const area = name => ({ name, group: { total: 80 }, norm: {}, centerDist: 900, nearest: { transit: 100 } });
+  const md = SM.areasText([area('[Klick](https://evil.example)\n| 9 | x |'), area('B')], { city: '[c](https://evil.example)', md: true });
+  assert.ok(!/(^|[^\\])\]\(/.test(md), 'kein unmaskierter Markdown-Link: ' + md);
+  assert.equal(md.split('\n').filter(l => l.startsWith('| ')).length, 4, 'Kopf, Trennzeile und zwei Plätze');
+});

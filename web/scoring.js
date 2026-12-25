@@ -1130,10 +1130,12 @@
   function areasText(list, { city = '', ppl = [], md = false, emoji = true, questions = true, stamp = '' } = {}) {
     const km = a => a.centerDist != null ? `${dc((a.centerDist / 1000).toFixed(1))} km` : '?';
     const tr = a => a.nearest && a.nearest.transit != null ? `${a.nearest.transit} m` : t('weit');
-    const head = (emoji ? '🏘️ ' : '') + (city ? t('Passende Viertel in {city}', { city }) : t('Passende Viertel')) + (ppl.length > 1 ? ' ' + t('für {n} Personen', { n: ppl.length }) : '');
-    const rows = list.slice(0, 5);
+    // R8-E2: Namen aus OpenStreetMap und die eingegebene Stadt dürfen im Markdown weder Links noch Zeilen oder Spalten bilden
+    const esc = v => md ? String(v ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/[\\|[\]()<>*_`~]/g, '\\$&') : v;
+    const head = (emoji ? '🏘️ ' : '') + (city ? t('Passende Viertel in {city}', { city: esc(city) }) : t('Passende Viertel')) + (ppl.length > 1 ? ' ' + t('für {n} Personen', { n: ppl.length }) : '');
+    const rows = list.slice(0, 5).map(a => ({ ...a, name: esc(a.name) }));
     const body = md
-      ? [t('| Platz | Viertel | Wert | Bahn | Zentrum |'), '| --- | --- | --- | --- | --- |', ...rows.map((a, i) => `| ${i + 1} | ${String(a.name).replace(/\|/g, '/')} | ${a.group.total}/100 | ${tr(a)} | ${km(a)} |`)].join('\n')
+      ? [t('| Platz | Viertel | Wert | Bahn | Zentrum |'), '| --- | --- | --- | --- | --- |', ...rows.map((a, i) => `| ${i + 1} | ${a.name} | ${a.group.total}/100 | ${tr(a)} | ${km(a)} |`)].join('\n')
       : rows.map((a, i) => t('{n}. {name}: {total}/100 ({v}), Bahn {tr}, {km} zum Zentrum', { n: i + 1, name: a.name, total: a.group.total, v: verdict(a.group.total), tr: tr(a), km: km(a) })).join('\n');
     const qs = questions ? decisionQuestions(rows[0], rows[1]) : [];
     return [md ? `**${head}**` : head, body, qs.length ? `${emoji ? '🤔 ' : ''}${t('Zum Entscheiden:')}\n${qs.map(q => `- ${q}`).join('\n')}` : '',
