@@ -91,6 +91,10 @@
   }
   // R5-97: nur echte Bild-Adressen speichern, keine Platzhalter oder Data-URIs
   const safeImage = u => (typeof u === 'string' && /^https:\/\//i.test(u) && u.length < 500) ? u : null;
+  // R6-25: passende Bildbreite anfordern. Nur Airbnbs Bild-Server und nur, wenn die Adresse schon ein „im_w“ trägt (ungeprüft live);
+  // alles andere bleibt, wie es ist.
+  const CDN_SIZED = /^https:\/\/[a-z0-9-]+\.muscache\.com\/[^#]*[?&]im_w=\d+/i;
+  const sizedImage = (u, width) => CDN_SIZED.test(String(u)) ? String(u).replace(/([?&]im_w=)\d+/i, `$1${width}`) : u;
   // R6-21: alle Fotos einer Unterkunft (höchstens MAX_IMAGES, ohne Doppelte); Profilbilder und Symbole zählen nicht
   const MAX_IMAGES = 8;
   const NOT_PHOTO = /\/users?\/|profile_pic|platform-assets|\.svg(?:\?|$)/i;
@@ -555,6 +559,6 @@
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, priceOf, decodeId, findKey,
     diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, hostInfo, scamSignals, touristTax, TOTAL_RE,
+    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

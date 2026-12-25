@@ -63,3 +63,20 @@ test('R6-24: das Kartenfoto ist dekorativ, der Name steht nur im Link', { skip }
   for (const img of box.querySelectorAll('.ph img')) assert.equal(img.getAttribute('alt'), '');
   assert.ok(box.querySelector('.item a.name').textContent);
 });
+
+test('R6-25: Bildbreite nur bei Airbnb-Adressen mit im_w umschreiben', () => {
+  assert.equal(P.sizedImage(pic(1) + '?im_w=1200', 720), pic(1) + '?im_w=720');
+  assert.equal(P.sizedImage(pic(1) + '?a=1&im_w=240&b=2', 720), pic(1) + '?a=1&im_w=720&b=2');
+  for (const u of [pic(1), 'https://evil.example/x.jpg?im_w=1200', 'https://muscache.com.evil.example/x.jpg?im_w=1200']) assert.equal(P.sizedImage(u, 720), u);
+});
+
+test('R6-25: scheitert die kleinere Fassung, wird die ursprüngliche geladen, erst dann die Kachel', { skip }, async () => {
+  const body = searchBody([DEFAULT[0]], false).replace('111.jpg', '111.jpg?im_w=1200');
+  const { box, w } = await panel({}, body);
+  const img = box.querySelector('.ph img');
+  assert.match(img.getAttribute('src'), /im_w=720$/);
+  img.dispatchEvent(new w.Event('error'));
+  assert.match(img.getAttribute('src'), /im_w=1200$/);
+  img.dispatchEvent(new w.Event('error'));
+  assert.equal(box.querySelector('.ph img'), null);
+});

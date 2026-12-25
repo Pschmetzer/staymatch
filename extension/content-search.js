@@ -207,9 +207,15 @@
   const typeEmoji = kind => { const k = String(kind || '').split(/\s(?:in|à|en|a|w)\s/)[0]; return (TYPES.find(([re]) => re.test(k)) || [null, '🏢'])[1]; };
   const initials = l => (String(l.title || l.kind || '').match(/[\p{L}\p{N}]+/gu) || []).slice(0, 2).map(w => Array.from(w)[0].toUpperCase()).join('');
   // R6-24: alt="" (dekorativ): den Namen sagt schon der Link direkt darunter
+  // R6-25: 720 px reicht für 360 px Panelbreite bei doppelter Pixeldichte; scheitert die kleinere Fassung, gilt die ursprüngliche Adresse
+  function image(url, width, attrs = {}) {
+    const img = h('img', { ...attrs, referrerpolicy: 'no-referrer', src: P.sizedImage(url, width) });
+    img.onerror = () => { if (img.getAttribute('src') !== url) img.setAttribute('src', url); else img.remove(); };
+    return img;
+  }
   function photo(l) {
     const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
-    const img = l.image && !settings.blind ? h('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', src: l.image, onerror: e => e.target.remove() }) : null;
+    const img = l.image && !settings.blind ? image(l.image, 720, { alt: '', loading: 'lazy' }) : null;
     return [tile, img];
   }
 
