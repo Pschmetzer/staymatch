@@ -64,3 +64,10 @@ test('R6-317: bei „Luxus“ kein Geheimtipp, dafür die Budget-Passung', () =>
   assert.match(card({ perRoom: 0, idx: 0.5 }), /class="bfit" hidden/);
   assert.ok(SM.luxNeed(3, 1) > SM.luxNeed(1, 0));
 });
+
+test('R6-318: Wunsch „Ruhig“ gewichtet Nachtleben bei allen leicht negativ', () => {
+  assert.strictEqual(SM.quietWish({ party: 0, chill: 1 }).party, -0.3);
+  assert.strictEqual(SM.quietWish({ party: 1 }).party, 0.7);
+  assert.strictEqual(SM.quietWish({ party: -0.8 }).party, -1);
+  assert.match(read('web/app.js'), /wishes\.includes\('quiet'\) \? SM\.quietWish\(w\) : w/);
+});

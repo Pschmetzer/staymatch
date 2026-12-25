@@ -752,7 +752,7 @@ function computeRest(r) {
   const { areas, pois, geo } = lastData;
   SM.annotateCentre(areas, geo);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
-  const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
+  const ppl = people.map(p => { const w = SM.stayWeights(p, SM.weightsOf(p), budgetNums().n); return { ...p, w: wishes.includes('quiet') ? SM.quietWish(w) : w }; }); // Kurztrip/lange Reise und „Ruhig“ passen Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const { withData, relevant, empty } = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000);
