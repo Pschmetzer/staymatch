@@ -165,17 +165,23 @@
     const b = bookPrice(line);
     return b.night != null && b.total != null && b.total > b.night ? { nightPrice: b.night, allTotal: b.total } : {};
   }
+  // R6-108: Sagt die Preiszeile, ob Gebühren und Steuern enthalten sind? „zzgl.“ gewinnt („inkl. Gebühren, zzgl. Steuern“).
+  // null = nicht erwähnt. Ungeprüft live: welche Wörter Airbnb je Sprache nutzt.
+  const FEES_EXCL = /(?<![\p{L}])(?:zzgl\.?|zuzüglich|exkl\.?|exklusive|excl\.?|excluding|before|plus|hors|sin|escluse?|esclusi)\s*(?:all(?:e[rn]?)?\s+)?(?:steuern|gebühren|taxes|fees|frais|impuestos|cargos|tasse|costi)|(?:steuern|gebühren|taxes|fees|frais)\s+(?:not included|nicht enthalten|non comprises?)/iu;
+  const FEES_INCL = /(?<![\p{L}])(?:inkl\.?|inklusive|einschließlich|incl\.?|including|includes|incluye|incluidos?|inclusi)\s*(?:all(?:e[rn]?)?\s+)?(?:steuern|gebühren|taxes|fees|frais|impuestos|cargos|tasse|costi)|(?:steuern|gebühren|taxes|fees|frais)(?:\s+(?:and|et|und|&)\s+(?:taxes|fees|frais|gebühren|steuern))?\s+(?:included|inclus\w*|compris\w*|enthalten)/iu;
+  const feesIncluded = text => (FEES_EXCL.test(text) ? false : FEES_INCL.test(text) ? true : null);
   // R8: Zeile mit Nacht- UND Gesamtpreis: die Einheit gilt für den ERSTEN Betrag („120 € pro Nacht · 480 € insgesamt“ → 120 je Nacht,
   // „480 € insgesamt · 120 € pro Nacht“ → 480 gesamt), nicht für die ganze Zeile.
   function priceFields(line, px, fallbackCur) {
+    const fee = feesIncluded(String(line || '')), fees = fee == null ? {} : { feesIncluded: fee };
     const both = bothPrices(line);
     const cur = px.currency || fallbackCur || null;
     if (both.allTotal != null) {
       const firstV = [...line.matchAll(new RegExp(AMT_CUR.source, 'g'))].map(m => toNumber(m[1] || m[4])).find(v => v === both.nightPrice || v === both.allTotal);
       const lead = px.discounted ? both.nightPrice : firstV;
-      return { totalPrice: px.amount, currency: cur, isTotal: lead === both.allTotal, priceWord: true, ...both };
+      return { totalPrice: px.amount, currency: cur, isTotal: lead === both.allTotal, priceWord: true, ...both, ...fees };
     }
-    return { totalPrice: px.amount, currency: cur, isTotal: TOTAL_RE.test(line), priceWord: TOTAL_RE.test(line) || NIGHT_RE.test(line) };
+    return { totalPrice: px.amount, currency: cur, isTotal: TOTAL_RE.test(line), priceWord: TOTAL_RE.test(line) || NIGHT_RE.test(line), ...fees };
   }
 
   // "Ferienwohnung in Gràcia" → "Gràcia"; nimmt die LETZTE Präposition ("Zimmer im Zentrum in Rom" → "Rom")
@@ -349,12 +355,14 @@
       const px = priceOf(priceLine);
       const kind = textOf(card.querySelector('[data-testid="listing-card-title"]')) || kindFallback(card, lines);
       const name = textOf(card.querySelector('[data-testid="listing-card-name"]')) || textOf(card.querySelector('[data-testid="listing-card-subtitle"]'));
+      const feeLines = lines.filter(l => l !== priceLine && l.length < 60 && feesIncluded(l) != null);
+      const fee = feesIncluded([priceLine, ...feeLines].join('\n'));
       return {
         id, title: name || kind, titleFallback: !name, // R7: Rückfall auf die Art zählt quality() als noTitle
         discounted: !!px.discounted,
         kind, locality: localityFromTitle(kind),
         rating: rt.value, reviewCount: rt.count, isNew,
-        ...priceFields(priceLine, px, null),
+        ...priceFields(priceLine, px, null), ...(fee == null ? {} : { feesIncluded: fee }),
         lat: null, lon: null, multiUnit: isMultiUnit(txt),
         ...details(lines), ...detailsExt(lines), badges: [FAV_RE.test(txt) && BADGE_FAV, /Superhost|Superanfitri/i.test(txt) && 'Superhost', ...tierBadges(lines)].filter(Boolean),
         image: images[0] || safeImage(card.querySelector('img')?.src), images, source: 'dom', wishlisted: heartOf(card),
@@ -362,7 +370,7 @@
     }).filter(x => x.id);
   }
 
-  const PRICE_KEYS = ['totalPrice', 'currency', 'isTotal', 'priceWord', 'discounted', 'nightPrice', 'allTotal'];
+  const PRICE_KEYS = ['totalPrice', 'currency', 'isTotal', 'priceWord', 'discounted', 'nightPrice', 'allTotal', 'feesIncluded'];
   // Zusammenführen: State liefert Koordinaten/Details, DOM sagt, was gerade sichtbar ist.
   // Preis: Stimmt der DOM-Betrag mit dem State überein, gilt der State (er kennt "Gesamtpreis" sicher).
   // Weicht er ab (State veraltet, z. B. Seite 2 oder anderer Zeitraum), gilt der DOM-Betrag; "gesamt" nur,

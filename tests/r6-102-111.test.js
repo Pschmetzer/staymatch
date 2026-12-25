@@ -79,3 +79,25 @@ test('R6-106: unveränderte Karten rufen innerText nicht erneut auf, geänderte 
   assert.equal(w.StayMatchParse.fromCards(doc)[0].totalPrice, 999);
   assert.ok(calls > 0 && calls <= 3, 'nur die geänderte Karte: ' + calls);
 });
+
+test('R6-108: Preiszeile sagt, ob Gebühren und Steuern enthalten sind', () => {
+  const f = line => P.priceFields(line, P.priceOf(line), '€').feesIncluded;
+  for (const l of ['480 € Gesamtpreis zzgl. Steuern', '$480 total before taxes', '480 € inkl. Gebühren, zzgl. Steuern', '$90 night, taxes not included']) assert.equal(f(l), false, l);
+  for (const l of ['480 € Gesamtpreis inkl. Gebühren', '480 € inklusive aller Gebühren', '$480 total, includes all fees', '480 € taxes et frais compris']) assert.equal(f(l), true, l);
+  for (const l of ['480 € Gesamtpreis', '120 € pro Nacht']) assert.equal(f(l), undefined, l);
+});
+
+test('R6-108: Nettopreis gilt nicht als „im Budget“, über dem Budget bleibt er Warnung', () => {
+  require('../extension/rank.js');
+  const R = globalThis.StayMatchRank;
+  const base = { id: '1', title: 'A', kind: 'Wohnung', totalPrice: 400, currency: '€', isTotal: true, rating: 4.8, reviewCount: 50 };
+  const ctx = { nights: 4, budget: 500, budgetCurrency: '€', people: 1, areas: [], known: new Map(), seen: new Set(), disliked: new Set() };
+  const run = l => R.rankListings([l], ctx)[0].rank;
+  assert.ok(run(base).parts.price >= 0.75);
+  const net = run({ ...base, feesIncluded: false });
+  assert.equal(net.parts.price, null);
+  assert.ok(net.warn.some(w => /nicht sicher im Budget/.test(w)));
+  const over = run({ ...base, totalPrice: 900, feesIncluded: false });
+  assert.ok(over.parts.price < 0.75);
+  assert.ok(over.warn.some(w => /Endpreis ist höher/.test(w)));
+});
