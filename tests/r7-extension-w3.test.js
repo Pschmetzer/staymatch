@@ -164,3 +164,16 @@ test('R7: Suchseite: abgelaufene Sammlung wird beim Start gelöscht', { skip }, 
   await until(() => !('pool' in chrome.data));
   assert.ok(!('pool' in chrome.data));
 });
+
+test('R7-56: „Filter zurücksetzen“ hebt auch Dealbreaker auf, wenn sie die Liste leeren', { skip }, async () => {
+  const chrome = chromeMock({ quick: { wishes: ['trusted'], must: ['trusted'] } });
+  const { doc } = makePage({ body: searchBody(D.DEFAULT.filter(c => !c.fav)), chrome });
+  const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  assert.match(box.textContent, /Keine Unterkunft erfüllt alle Filter/);
+  const reset = [...box.querySelectorAll('button')].find(b => b.textContent === 'Filter zurücksetzen');
+  assert.ok(reset);
+  reset.click();
+  await until(() => shadow(doc, 'sm-search').querySelector('.box .item'));
+  assert.deepEqual([...chrome.data.quick.must], []);
+  assert.deepEqual([...chrome.data.quick.wishes], ['trusted']); // der Wunsch selbst bleibt
+});
