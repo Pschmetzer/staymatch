@@ -140,6 +140,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .mini { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px 14px; }
 .mini div { display:grid; grid-template-columns:76px 1fr; gap:6px; align-items:center; font-size:0.75rem; color:var(--muted); }
 .mini .bar { height:5px; }
+.mini div > span:first-child { min-width:0; overflow-wrap:anywhere; hyphens:auto; } /* „Sehenswürdigkeiten“ lief in den Balken */
 .fav { background:none; border:0; font-size:1.125rem; padding:0 4px; line-height:1; } .fav[aria-pressed=true] { color:var(--accent); }
 .rank-num { min-width:0; overflow-wrap:anywhere; } /* lange Viertelnamen umbrechen statt die Seite zu verbreitern */
 .result.hl { outline:2px solid var(--accent); }
