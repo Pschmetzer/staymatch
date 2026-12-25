@@ -237,8 +237,8 @@
   }
 
   // Luxus: starke Stichwörter genügen allein, schwache zählen erst zu zweit oder mit hoher Preislage
-  const LUX_STRONG = /luxus|luxur|lujo|lusso|luxueux|penthouse|\bvilla\b|mansion|manoir|herrenhaus|riad|palazzo|schloss|ch[aâ]teau|yacht|boutique[- ]?hotel|resort|infinity|rooftop|dachterrasse|privatpool|private pool|piscine priv|whirlpool|jacuzzi|butler|concierge|5[- ]?sterne|f[üu]nf[- ]?sterne|5[- ]?stars?\b|5\s?\*|beachfront|oceanfront|seafront|strandnah|meerblick|seeblick|sea view|ocean view|[áa]tico|attico/i;
-  const LUX_WEAK = /\bsuite\b|\bspa\b|sauna|\bpool\b|duplex|maisonette/i;
+  const LUX_STRONG = /luxus|luxur|lujo|lusso|luxueux|penthouse|\bvilla\b|mansion|manoir|herrenhaus|\briad\b|palazzo|schloss|ch[aâ]teau|yacht|boutique[- ]?hotel|infinity|rooftop|dachterrasse|privatpool|private pool|piscine priv|whirlpool|jacuzzi|butler|concierge|5[- ]?sterne|f[üu]nf[- ]?sterne|5[- ]?stars?\b|5\s?\*|beachfront|oceanfront|seafront|strandnah|meerblick|seeblick|sea view|ocean view|[áa]tico|attico/i;
+  const LUX_WEAK = /\bresort\b|\bboutique\b(?![- ]?hotel)|\bsuite\b|\bspa\b|sauna|\bpool\b|duplex|maisonette/i;
   const LUX_SOFT = /premium|designer|exklusiv|exclusive|prestige|skyline|panorama|k[üu]stenlage|waterfront/i; // Werbewörter, auch bei billigen Zimmern
   // Treffer-Wörter für die Anzeige, ohne Doppelungen und in Originalschreibweise des Titels
   // R7: eine Stelle für „Superhost oder Gäste-Favorit“ (vorher dreimal dieselbe Regex)
