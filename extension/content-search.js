@@ -185,7 +185,6 @@
     lastSig = sig;
     const run = ++runNo;
     if (sig !== dataSig) { dataSig = sig; dataAt = Date.now(); }
-    const run = ++runNo;
     // R6-160: scheitert der Lauf, Signatur freigeben, sonst würde diese Seite nie neu bewertet
     try { await evaluate(current, run); }
     catch (e) { if (run === runNo) lastSig = ''; throw e; }

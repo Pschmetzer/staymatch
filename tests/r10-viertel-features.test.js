@@ -33,7 +33,7 @@ test('Sensitivität: Schwelle liegt unter dem aktuellen Gewicht, Platz 1 hält d
   const ranked = rank(areas, ppl), s = SM.sensitivity(ranked, ppl, 0.6);
   assert.equal(s.top, ranked[0].name); assert.equal(s.key, 'party');
   assert.ok(s.min <= s.cur && s.min >= 0);
-  assert.match(SM.sensitivityText(s), /Party/);
+  assert.match(SM.sensitivityText(s), /Barszene/);
   if (!s.always && !s.tight) {
     const pp = ppl.map(p => ({ ...p, w: { ...p.w, party: s.min } }));
     assert.equal(rank(areas, pp)[0].name, s.top); // an der Schwelle bleibt Platz 1
@@ -117,7 +117,7 @@ test('App: Karten zeigen Sensitivität, Konfidenz, Gehzeit, Bild- und OSM-Editor
   await search(w, 'Rom');
   const d = w.document, first = d.querySelector('#area-0 .xcard');
   assert.ok(first, 'Zusatzzeilen fehlen');
-  assert.match(first.textContent, /Party/); assert.match(first.textContent, /Datenlage/); assert.match(first.textContent, /Min\. zu Fuß/);
+  assert.match(first.textContent, /Barszene/); assert.match(first.textContent, /Datenlage/); assert.match(first.textContent, /Min\. zu Fuß/);
   assert.ok(first.querySelector('button[data-xcard="0"]'));
   assert.match(first.querySelector('a[href*="openstreetmap.org/edit"]').href, /presets=place\/neighbourhood/);
   assert.doesNotMatch(d.querySelector('#area-1 .xcard').textContent, /bleibt vorn|liegt knapp vorn/); // nur Platz 1

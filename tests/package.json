@@ -3,6 +3,7 @@
   "private": true,
   "description": "Nur für die DOM-Tests des Plugins (jsdom). Das Plugin selbst hat keine Abhängigkeiten.",
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "jsdom": "^31.0.0"
   }
