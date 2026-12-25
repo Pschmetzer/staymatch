@@ -471,16 +471,36 @@
   const AC_CASE = /(?<![\p{L}\p{N}])A\/?C(?![\p{L}\p{N}])/u; // R8: „ac“ in Fremdtext ist keine Klimaanlage
   const AM_NEG_BEFORE = /(?<![\p{L}])(?:kein\w*|ohne|nicht|no|not|without|sin|sans|senza|geen|pas de|non)(?![\p{L}])[^,;.\n|·•]{0,25}$/iu;
   const AM_NEG_AFTER = /^\s*(?:ist |sind |is |are )?(?:nicht|not|no)\s+(?:vorhanden|verfügbar|available|included|inklusive|enthalten)|^\s*:?\s*(?:nein|no)\b/i;
-  function amenities(text) {
-    const out = {};
+  // „kommt im Text vor und ist nicht verneint“
+  const finder = text => {
     const clauses = String(text || '').split(/[,;.\n|·•]+/);
-    const found = re => clauses.some(c => {
+    return re => clauses.some(c => {
       const g = new RegExp(re.source, re.flags + 'g');
       for (const m of c.matchAll(g)) if (!AM_NEG_BEFORE.test(c.slice(0, m.index)) && !AM_NEG_AFTER.test(c.slice(m.index + m[0].length))) return true;
       return false;
     });
+  };
+  function amenities(text) {
+    const out = {}, found = finder(text);
     for (const [k, re] of Object.entries(AMENITIES)) out[k] = found(re) || (k === 'ac' && found(AC_CASE));
     return out;
+  }
+
+  // R6-9: Ausstattung, die für Luxus spricht (Schlüssel = rank.lux.am.*). Ungeprüft live.
+  const LUX_AMENITIES = {
+    sauna: /sauna/i,
+    whirlpool: /whirlpool|jacuzzi|hot ?tub|bain à remous|idromassaggio|bañera de hidromasaje/i,
+    fireplace: /(?:innen)?kamin(?!kehr)|fireplace|cheminée|chimenea|caminetto/i,
+    gym: /fitness(?:raum|studio| room| cent(?:er|re))|(?<![\p{L}])gym(?![\p{L}])|salle de sport|gimnasio|palestra/iu,
+    seaview: /meerblick|sea view|ocean view|vue sur la mer|vista al mar|vista mare/i,
+    aircon: /klimaanlage in jedem (?:raum|zimmer)|zentrale klimaanlage|central air|air conditioning in (?:every|each|all) rooms?/i,
+    beach: /privatstrand|privater strand(?:zugang)?|private beach|plage privée|playa privada|spiaggia privata/i,
+    concierge: /concierge|conserje|portineria/i,
+    winecooler: /weinkühl|wine (?:cooler|fridge)|cave à vin|vinoteca|cantinetta/i,
+  };
+  function luxuryAmenities(text) {
+    const found = finder(text);
+    return Object.keys(LUX_AMENITIES).filter(k => found(LUX_AMENITIES[k]));
   }
 
   // Nr. 185/409 Stornobedingung
@@ -548,6 +568,6 @@
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, hostInfo, scamSignals, touristTax, TOTAL_RE,
+    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -65,3 +65,19 @@ test('R6-7: Luxe, Plus und „Seltener Fund“ als Kennzeichnung', () => {
   assert.equal(lux('Suite', { badges: ['Seltener Fund'] }).state, null);
   assert.ok(lux('Neu', { badges: ['Plus'] }).words.includes('Plus'));
 });
+
+test('R6-9: Luxus-Ausstattung von der Unterkunftsseite zählt in der Suche', () => {
+  require('../extension/parse.js');
+  const P = globalThis.StayMatchParse;
+  assert.deepEqual(P.luxuryAmenities('Sauna\nWhirlpool\nInnenkamin\nFitnessraum\nMeerblick\nKlimaanlage in jedem Raum\nPrivatstrand\nConcierge\nWeinkühlschrank'),
+    ['sauna', 'whirlpool', 'fireplace', 'gym', 'seaview', 'aircon', 'beach', 'concierge', 'winecooler']);
+  assert.deepEqual(P.luxuryAmenities('Kein Whirlpool · Sauna nicht vorhanden · Strandzugang · Klimaanlage'), []);
+  const known = a => ({ known: new Map([['1', { id: '1', luxuryAmenities: a }]]) });
+  const l = { id: '1', kind: 'Wohnung', title: 'Neu' };
+  assert.equal(R.luxuryInfo(l, known(['gym'])).state, null, 'ein Merkmal allein reicht nicht');
+  const four = R.luxuryInfo(l, known(['whirlpool', 'gym', 'concierge', 'winecooler']));
+  assert.equal(four.state, true);
+  assert.ok(four.words.length === 4);
+  const sauna = { id: '1', kind: 'Wohnung', title: 'Mit Sauna' };
+  assert.equal(R.luxuryInfo(sauna, known(['sauna'])).level, R.luxuryInfo(sauna, {}).level, 'Titel und Seite nicht doppelt');
+});

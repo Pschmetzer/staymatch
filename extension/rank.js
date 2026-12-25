@@ -262,12 +262,14 @@
     let byId = LUX_MEMO.get(ctx);
     if (!byId) LUX_MEMO.set(ctx, byId = { ids: new Map(), objs: new WeakMap() });
     const hit = l.id != null ? byId.ids.get(l.id) : byId.objs.get(l);
-    if (hit && hit.k === `${l.kind}|${l.title}|${(l.badges || []).join()}|${l.totalPrice}|${l.isTotal}`) return hit.v;
+    const k = `${l.kind}|${l.title}|${(l.badges || []).join()}|${l.totalPrice}|${l.isTotal}|${(ctx.known?.get?.(l.id)?.luxuryAmenities || []).join()}`;
+    if (hit && hit.k === k) return hit.v;
     const v = luxuryCalc(l, ctx);
-    const rec = { k: `${l.kind}|${l.title}|${(l.badges || []).join()}|${l.totalPrice}|${l.isTotal}`, v };
+    const rec = { k, v };
     if (l.id != null) byId.ids.set(l.id, rec); else byId.objs.set(l, rec);
     return v;
   }
+  const AM_IN_TITLE = { sauna: /sauna/i, whirlpool: /whirlpool|jacuzzi/i, seaview: /meerblick|sea view|ocean view/i, concierge: /concierge/i };
   function luxuryCalc(l, ctx) {
     const txt = `${l.kind || ''} ${l.title || ''}`;
     if (PRIVATE_ROOM.test(txt) || SHARED_ROOM.test(txt)) return { state: false, words: [], level: 0 };
@@ -280,14 +282,16 @@
     const pn = perNight(l, ctx?.nights ?? l.nights);
     const pricey = !!(med && pn && pn >= med * 1.8);
     const bath = l.baths != null && l.baths >= 3 && l.bedrooms != null && l.baths >= l.bedrooms;
-    const words = [...(badge ? [t('rank.lux.luxe')] : []), ...strong, ...weak, ...soft];
+    // R6-9: Ausstattung von der geöffneten Unterkunftsseite; was schon im Titel steht, zählt nicht doppelt
+    const am = (ctx?.known?.get?.(l.id)?.luxuryAmenities || []).filter(k => !AM_IN_TITLE[k]?.test(txt));
+    const words = [...(badge ? [t('rank.lux.luxe')] : []), ...strong, ...weak, ...soft, ...am.map(k => t(`rank.lux.am.${k}`))];
     if (pricey) words.push(t('rank.lux.pricey'));
     if (bath) words.push(t('rank.lux.baths', { b: sepNum(l.baths) }));
     // Stufe 0–1 als Punktesumme. Stark: ab 0,7 (Luxe-Kennzeichnung ab 0,9), jeder weitere Hinweis hebt.
     // Ohne starkes Wort zählen schwache Hinweise; erst zusammen ab 0,7 gilt es als Luxus.
     const points = badge || strong.length
-      ? (badge ? 0.9 : 0.7) + Math.max(0, strong.length - 1) * 0.1 + weak.length * 0.1 + soft.length * 0.05 + (pricey ? 0.15 : 0) + (bath ? 0.1 : 0)
-      : weak.length * 0.45 + soft.length * 0.2 + (pricey ? 0.35 : 0) + (bath ? 0.25 : 0);
+      ? (badge ? 0.9 : 0.7) + Math.max(0, strong.length - 1) * 0.1 + weak.length * 0.1 + soft.length * 0.05 + (pricey ? 0.15 : 0) + (bath ? 0.1 : 0) + am.length * 0.05
+      : weak.length * 0.45 + soft.length * 0.2 + (pricey ? 0.35 : 0) + (bath ? 0.25 : 0) + am.length * 0.2;
     const level = Math.min(1, Math.round(points * 100) / 100);
     return { state: level >= 0.7 ? true : null, words, level };
   }
