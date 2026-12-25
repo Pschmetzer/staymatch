@@ -46,3 +46,21 @@ test('R6-104: Wechsel vom Reiter Unterkünfte zu Erlebnissen räumt das Panel we
   api.route();
   assert.equal(doc.getElementById('sm-search'), null);
 });
+
+test('R6-105: /luxury/listing/ID gilt als Unterkunft', () => {
+  assert.equal('/luxury/listing/987'.match(P.ROOM_RE)?.[1], '987');
+  assert.equal('/rooms/plus/55'.match(P.ROOM_RE)?.[1], '55');
+  assert.equal('/luxury/987'.match(P.ROOM_RE), null);
+});
+
+test('R6-105: Karten mit Luxe-Link werden gelesen und bekommen eine Plakette', { skip }, async () => {
+  const body = '<main>' + D.DEFAULT.map(c => cardHtml(c).replace(`/rooms/${c.id}`, `/luxury/listing/${c.id}`)).join('') + '</main>';
+  const { doc } = makePage({ body, chrome: chromeMock() });
+  await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  assert.equal(doc.querySelectorAll('[data-staymatch-badge]').length, 4);
+});
+
+test('R6-105: auf der Luxe-Seite erscheint das Unterkunfts-Panel', { skip }, async () => {
+  const { doc } = makePage({ url: 'https://www.airbnb.de/luxury/listing/987', body: '<main><h1>Villa</h1></main>', chrome: chromeMock() });
+  assert.ok(await until(() => shadow(doc, 'sm-room')?.querySelector('.box')));
+});

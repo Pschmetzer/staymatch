@@ -783,7 +783,7 @@
     return { ok: false, text: tr('extras.link.foreign', { host }) };
   }
   // Merkliste eines Freundes (Text aus „Merkliste kopieren“): Unterkunfts-Ids einsammeln
-  function friendIds(text) { return [...new Set([...S(text).matchAll(/\/rooms\/(?:[a-z]+\/)?(\d+)/g)].map(m => m[1]))]; }
+  function friendIds(text) { return [...new Set([...S(text).matchAll(/\/(?:rooms\/(?:[a-z]+\/)?|luxury\/listing\/)(\d+)/g)].map(m => m[1]))]; }
   // Gebuchte Etappen als Text: Reihenfolge, Daten, Preis pro Kopf, Storno-Kette, Wechselkosten (Reinigung)
   function tripsText(items) {
     const b = (items || []).filter(i => i.booked).sort((a, c) => S(a.booked.checkin).localeCompare(S(c.booked.checkin)));

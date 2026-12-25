@@ -474,7 +474,7 @@
   // Klick im Panel: zur Karte auf der Airbnb-Seite scrollen (kurz blinken, ohne Bewegung bei „weniger Bewegung“)
   function showOnPage(id) {
     for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
-      if (card.querySelector('a[href*="/rooms/"]')?.getAttribute('href')?.match(P.ROOM_RE)?.[1] !== id) continue;
+      if (card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1] !== id) continue;
       const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       card.scrollIntoView?.({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
       card.style.boxShadow = '0 0 0 6px rgba(224,71,91,.45)'; setTimeout(() => { card.style.boxShadow = ''; }, 1600);
@@ -489,7 +489,7 @@
     const topIds = new Set(currentTop().map(l => l.id)), seenIds = lastView.seenIds || new Set();
     const privateNames = [...(tr.people || []).map(p => p?.name), ...(tr.areas || []).map(a => a?.minName)].filter(n => typeof n === 'string' && n.trim().length >= 2).map(n => n.trim());
     for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
-      const id = card.querySelector('a[href*="/rooms/"]')?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
+      const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id);
       let b = card.querySelector('[data-staymatch-badge]');
       if (!l || !settings.showBadges) { b?.remove(); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
@@ -533,7 +533,7 @@
   function arrangeCards(byId) {
     const place = new Map(lastView.ranked.map((l, i) => [l.id, i]));
     for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
-      const id = card.querySelector('a[href*="/rooms/"]')?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
+      const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id), item = listItem(card);
       const hide = !!(settings.hideUnfit && l && (l.rank.disliked || !passes(l)));
       // nur zurücknehmen, was wir selbst gesetzt haben

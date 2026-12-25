@@ -4,7 +4,9 @@
 (function (root) {
   const I18n = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : null);
   const tx = (k, v) => I18n.t(k, v); // lokal tx statt t: mehrere Funktionen haben eine Variable t
-  const ROOM_RE = /\/rooms\/(?:[a-z]+\/)?(\d+)/;
+  // R6-105: auch Luxe-Seiten (/luxury/listing/ID). Ungeprüft live.
+  const ROOM_RE = /\/(?:rooms\/(?:[a-z]+\/)?|luxury\/listing\/)(\d+)/;
+  const ROOM_LINKS = 'a[href*="/rooms/"], a[href*="/luxury/listing/"]';
 
   // Zahl: "1.234", "1 234", "12,50", "702", indisch "1,23,456" (R7)
   const AMT = '(?:\\d{1,2}(?:,\\d{2})+,\\d{3}|\\d{1,3}(?:[.,\\u00a0\\u202f\\u2009 ]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?';
@@ -273,13 +275,13 @@
     const main = [...(doc.querySelectorAll('[data-testid="card-container"]') || [])];
     if (main.length) return main;
     const byId = new Map(), claimed = new Set();
-    for (const a of [...(doc.querySelectorAll('a[href*="/rooms/"]') || [])]) {
+    for (const a of [...(doc.querySelectorAll(ROOM_LINKS) || [])]) {
       const id = a.getAttribute?.('href')?.match(ROOM_RE)?.[1];
       if (!id || byId.has(id)) continue;
       let el = a, found = null, firstPrice = null;
       for (let i = 0; i < 8 && el?.parentElement; i++) {
         const up = el.parentElement;
-        const ids = new Set([...up.querySelectorAll('a[href*="/rooms/"]')].map(x => x.getAttribute('href')?.match(ROOM_RE)?.[1]).filter(Boolean));
+        const ids = new Set([...up.querySelectorAll(ROOM_LINKS)].map(x => x.getAttribute('href')?.match(ROOM_RE)?.[1]).filter(Boolean));
         if (ids.size > 1) break; // schon mehrere Unterkünfte: eine Stufe zu weit
         el = up;
         const t = el.innerText ?? el.textContent ?? '';
@@ -317,7 +319,7 @@
   }
   function fromCards(doc) {
     return cardEls(doc).map(card => {
-      const a = card.querySelector('a[href*="/rooms/"]');
+      const a = card.querySelector(ROOM_LINKS);
       const id = a?.getAttribute('href')?.match(ROOM_RE)?.[1] || null;
       const txt = card.innerText || '';
       const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
@@ -396,7 +398,7 @@
     const d = { stateFound: stateCache.note === 'ok', stateCount: stateCache.count, stateNote: tx('parse.state.' + stateCache.note), stateCode: stateCache.note, cards: 0, roomLinks: 0 };
     d.cards = doc.querySelectorAll('[data-testid="card-container"]').length;
     if (!d.cards) { d.cards = cardEls(doc).length; if (d.cards) d.cardsFallback = true; } // R9
-    d.roomLinks = new Set([...doc.querySelectorAll('a[href*="/rooms/"]')].map(a => a.getAttribute('href')?.match(ROOM_RE)?.[1]).filter(Boolean)).size;
+    d.roomLinks = new Set([...doc.querySelectorAll(ROOM_LINKS)].map(a => a.getAttribute('href')?.match(ROOM_RE)?.[1]).filter(Boolean)).size;
     return d;
   }
   // R6-103: Die Seitendaten sind lesbar und nennen null Treffer, und auf der Seite steht auch nichts, was wie eine Unterkunft aussieht.
@@ -610,7 +612,7 @@
 
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
-    diagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
+    diagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
     bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

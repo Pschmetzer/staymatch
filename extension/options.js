@@ -2,7 +2,7 @@
 // Manifest: "options_ui": { "page": "options.html", "open_in_tab": true }
 const { AIRBNB_DOMAINS } = window.StayMatchCore, I = window.StayMatchImport;
 const host = u => { try { return new URL(String(u || '')); } catch { return null; } };
-const roomOk = u => { const x = host(u); return !!x && x.protocol === 'https:' && AIRBNB_DOMAINS.some(d => x.hostname === d || x.hostname === 'www.' + d) && x.pathname.startsWith('/rooms/'); };
+const roomOk = u => { const x = host(u); return !!x && x.protocol === 'https:' && AIRBNB_DOMAINS.some(d => x.hostname === d || x.hostname === 'www.' + d) && /^\/(?:rooms|luxury\/listing)\//.test(x.pathname); };
 const cdnOk = u => { const x = host(u); return !!x && x.protocol === 'https:' && (x.hostname === 'muscache.com' || x.hostname.endsWith('.muscache.com')); };
 const $ = id => document.getElementById(id);
 const I18n = window.StayMatchI18n;
