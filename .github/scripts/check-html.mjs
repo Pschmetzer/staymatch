@@ -1,5 +1,6 @@
 // Einfache HTML-Prüfung ohne Abhängigkeiten (kein html-validate nötig).
-// Prüft: Doctype, lang, title, charset, viewport, richtig geschachtelte Tags, doppelte IDs, <img alt>.
+// Prüft: Doctype, lang, title, charset, viewport, richtig geschachtelte Tags, doppelte IDs, <img alt/width/height>.
+// Indexierbare Seiten (ohne noindex) brauchen außerdem canonical, description und genau einen <h1>.
 // Aufruf: node .github/scripts/check-html.mjs [Datei ...]   (Standard: web/**/*.html ohne vendor/data/media und extension/popup.html)
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 
@@ -29,6 +30,7 @@ function check(file) {
       if (name === 'meta' && /\bcharset\b/i.test(attrs)) hasCharset = true;
       if (name === 'meta' && /name\s*=\s*["']?viewport/i.test(attrs)) hasViewport = true;
       if (name === 'img' && !/\balt\s*=/i.test(attrs)) err(m.index, '<img> ohne alt-Attribut');
+      if (name === 'img' && !(/\swidth\s*=/i.test(attrs) && /\sheight\s*=/i.test(attrs))) err(m.index, '<img> ohne width/height (Layout springt beim Laden)');
       const id = /\bid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs);
       if (id) {
         const v = id[1] ?? id[2] ?? id[3];
@@ -62,8 +64,22 @@ function check(file) {
   if (!hasTitle && !file.endsWith('popup.html')) err(0, '<title> fehlt oder ist leer');
   if (!hasCharset) err(0, '<meta charset> fehlt');
   if (!hasViewport && !file.endsWith('popup.html')) err(0, '<meta name="viewport"> fehlt');
+  if (!file.endsWith('popup.html')) indexable(src, err);
   errors.push(...links(file, src, ids, err));
   return errors;
+}
+
+// Seiten ohne noindex landen in Suchmaschinen: canonical, description und genau ein <h1>
+function indexable(src, err) {
+  const bare = src.replace(/<!--[\s\S]*?-->|<(script|style|template|textarea)\b[\s\S]*?<\/\1>/gi, '');
+  const tags = (name) => bare.match(new RegExp(`<${name}\\b(?:"[^"]*"|'[^']*'|[^'">])*>`, 'gi')) || [];
+  const attr = (tag, a) => { const m = new RegExp(`\\s${a}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(tag); return (m?.[1] ?? m?.[2] ?? m?.[3] ?? '').trim(); };
+  const meta = (n) => tags('meta').filter((t) => attr(t, 'name').toLowerCase() === n);
+  if (meta('robots').some((t) => /noindex/i.test(attr(t, 'content')))) return;
+  if (!tags('link').some((t) => attr(t, 'rel').toLowerCase() === 'canonical' && attr(t, 'href'))) err(0, '<link rel="canonical"> fehlt');
+  if (!meta('description').some((t) => attr(t, 'content'))) err(0, '<meta name="description"> fehlt oder ist leer');
+  const h1 = tags('h1').length;
+  if (h1 !== 1) err(0, `${h1} <h1> statt genau einem`);
 }
 
 // Interne Anker (#id, /seite#id) und lokale Bildpfade (src, srcset, og:image) müssen existieren

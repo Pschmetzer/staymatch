@@ -34,3 +34,20 @@ test('deploy.sh bricht bei einem Commit ab, der nicht auf origin/main liegt', { 
   assert.equal(r.status, 1);
   assert.match(r.stderr, /nicht auf origin\/main/);
 });
+
+const run = (script, cwd, args = []) => spawnSync(process.execPath, [path.join(root, '.github', 'scripts', script), ...args], { cwd, encoding: 'utf8' });
+const page = (head = '', body = '<h1>x</h1>') => `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>t</title><meta name="viewport" content="width=device-width">${head}</head><body>${body}</body></html>`;
+const SEO = '<link rel="canonical" href="https://staymatch.pro/"><meta name="description" content="d">';
+
+test('check-html: indexierbare Seite braucht canonical, description, genau ein h1 und Bildmaße', (t) => {
+  const dir = tmpDir(t, {
+    'gut.html': page(SEO, '<h1>x</h1><!-- <h1> --><img src="data:," alt="" width="1" height="1">'),
+    'noindex.html': page('<meta name="robots" content="noindex">', ''),
+    'schlecht.html': page('', '<h1>a</h1><h1>b</h1><img src="data:," alt="">'),
+  });
+  const ok = run('check-html.mjs', dir, ['gut.html', 'noindex.html']);
+  assert.equal(ok.status, 0, ok.stderr);
+  const bad = run('check-html.mjs', dir, ['schlecht.html']);
+  assert.equal(bad.status, 1);
+  for (const re of [/canonical/, /description/, /2 <h1>/, /width\/height/]) assert.match(bad.stderr, re);
+});
