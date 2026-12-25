@@ -153,18 +153,20 @@
 
   // Schlafplätze: getypte Betten (Doppelbett = 2) wenn bekannt, sonst Bettenzahl. Schlafzimmer zählen NICHT als Betten.
   // R7 E: ownBed = jede Person will ein eigenes Bett (Freundesgruppen): dann zählt die Bettenzahl, Doppelbett = 1
-  function bedScore(l, people, ownBed) {
+  // R7-579: kids = Kinder der Airbnb-Suche (dort 2 bis 12 Jahre): zwei dürfen sich auch bei „eigenes Bett“ ein Doppelbett teilen
+  function bedScore(l, people, ownBed, kids) {
     if (!people) return null;
     // R6-94: die Höchstzahl an Gästen ist die Obergrenze; reichen die Gäste und sind die Betten unbekannt, passt es
     if (l.maxGuests != null && l.maxGuests < people) return 0.25;
-    return byBeds(l, people, ownBed) ?? (l.maxGuests >= people && !(ownBed && people >= 2) ? 1 : null);
+    return byBeds(l, people, ownBed, kids) ?? (l.maxGuests >= people && !(ownBed && people >= 2) ? 1 : null);
   }
-  function byBeds(l, people, ownBed) {
+  function byBeds(l, people, ownBed, kids) {
     if (ownBed && people >= 2) {
       // R8: Schlafsofa zählt überall halb (wie realSleeps)
       const n = l.bedKinds ? Object.entries(l.bedKinds).reduce((s, [k, v]) => s + (k === 'bunk' ? 2 : k === 'sofa' ? 0.5 : 1) * v, 0) : l.beds;
       if (n == null) return null;
-      return n >= people ? 1 : n * 1.5 >= people ? 0.65 : 0.25;
+      const places = n + Math.min(+l.bedKinds?.double || 0, Math.floor((kids || 0) / 2));
+      return places >= people ? 1 : places * 1.5 >= people ? 0.65 : 0.25;
     }
     // R5-106: ein Paar teilt sich ein Bett
     // R8: nur ohne bekannte Bettarten; „1 Einzelbett“ für zwei ist kein volles Bett
@@ -568,7 +570,7 @@
       // ohne Nächtezahl bei Nachtpreis: nur mit Budget pro Nacht vergleichbar (Direkt-Modus), sonst kein Preis-Teil
       price: priceBlocked || l.monthly ? null : noBudget ? relative : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
       wishes: wish.value,
-      beds: solo ? null : bedScore(l, people, ctx.ownBed), // eine Person: keine Betten-Wertung
+      beds: solo ? null : bedScore(l, people, ctx.ownBed, ctx.children), // eine Person: keine Betten-Wertung
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),
     };
     // R6-108: Ein Nettopreis („zzgl. Steuern“) im Budget belegt nichts, der Endpreis ist höher. Über dem Budget zählt er weiter.
