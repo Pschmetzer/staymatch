@@ -466,6 +466,29 @@
     return { night: night ? night.v : null, total: total ? total.v : null, currency: (night || total)?.c || null, was };
   }
 
+  // R6-29: Zahl der Fotos auf der Unterkunftsseite, nur wenn sie belegt ist, sonst null (ungeprüft live: Knopftext und Feldname).
+  // 1. Knopf „Alle 23 Fotos anzeigen“. 2. Fototour in den Seitendaten („mediaItems“), nur wenn das Skript diese Unterkunft nennt
+  // (nach einem Seitenwechsel ohne Neuladen stehen dort noch die Daten der vorigen Seite).
+  const PHOTO_BUTTON = /(?<![\p{L}])(?:alle|all|les|las|as|tutte le)\s+(\d{1,3})\s+(?:fotos|foto's|photos|foto|bilder|zdjęć|zdjęcia)(?![\p{L}])/iu;
+  function photoCount(doc, id) {
+    for (const el of [...(doc.querySelectorAll?.('button, a') || [])]) {
+      const m = `${el.getAttribute?.('aria-label') || ''} | ${el.textContent || ''}`.match(PHOTO_BUTTON);
+      if (m) return +m[1];
+    }
+    const marks = id ? [`"${id}"`, ...['StayListing:', 'DemandStayListing:'].map(p => btoa(p + id).replace(/=+$/, ''))] : [];
+    let best = 0;
+    const walk = (o, depth) => {
+      if (!o || typeof o !== 'object' || depth > 12) return;
+      if (Array.isArray(o.mediaItems)) best = Math.max(best, o.mediaItems.filter(x => x?.baseUrl).length);
+      for (const v of Object.values(o)) walk(v, depth + 1);
+    };
+    for (const e of [...(doc.querySelectorAll?.('script[id^="data-deferred-state"]') || [])]) {
+      if (!marks.some(k => e.textContent.includes(k))) continue;
+      try { walk(JSON.parse(e.textContent), 0); } catch {}
+    }
+    return best || null;
+  }
+
   // Nr. 182 Ausstattung
   const AMENITIES = {
     wifi: /w-?lan|wifi|wi-fi|internet/i,
@@ -559,6 +582,6 @@
   root.StayMatchParse = {
     ratingFromAria, isNewLabel, isMultiUnit, normBadge, priceOf, decodeId, findKey,
     diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, hostInfo, scamSignals, touristTax, TOTAL_RE,
+    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

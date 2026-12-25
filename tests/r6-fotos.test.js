@@ -138,3 +138,29 @@ test('R6-28: Link „Alle Fotos“ öffnet die Fototour, im Panel und in der gro
   box.querySelector('.ph button.shot').click();
   check(shadow(doc, 'sm-lightbox').querySelector('.lb-foot a'));
 });
+
+test('R6-29: Fotoanzahl nur aus Knopf oder passenden Seitendaten', { skip }, () => {
+  const doc = html => new D.JSDOM(html).window.document;
+  assert.equal(P.photoCount(doc('<button>Alle 8 Fotos anzeigen</button>'), '5'), 8);
+  assert.equal(P.photoCount(doc('<button>Show all 23 photos</button>'), '5'), 23);
+  assert.equal(P.photoCount(doc('<button aria-label="Afficher les 12 photos"></button>'), '5'), 12);
+  assert.equal(P.photoCount(doc('<button>Alle Fotos anzeigen</button><p>all 3 photos</p><button>Add 3 photos</button>'), '5'), null);
+  const state = id => `<script id="data-deferred-state-0" type="application/json">{"id":"${id}","a":{"mediaItems":[{"baseUrl":"x"},{"baseUrl":"y"}]}}</script>`;
+  assert.equal(P.photoCount(doc(state('5')), '5'), 2);
+  assert.equal(P.photoCount(doc(state('999')), '5'), null, 'Daten einer anderen Unterkunft');
+});
+
+test('R6-29: „nur 8 Fotos“ nur bei Wunsch Luxus, ohne Abzug', { skip }, async () => {
+  const visited = { 'l:111': { id: '111', photoCount: 8, visits: 1, lastSeen: Date.now() } };
+  const plain = await panel(visited);
+  assert.doesNotMatch(plain.box.textContent, /nur 8 Fotos/);
+  const lux = await panel({ ...visited, quick: { wishes: ['luxury'], tripAt: 2 } });
+  assert.match(lux.box.textContent, /nur 8 Fotos \(wenig für eine Luxus-Unterkunft\)/);
+
+  // Unterkunftsseite liest die Zahl, speichert sie und meldet sie
+  const room = D.makePage({ url: 'https://www.airbnb.de/rooms/555', chrome: chromeMock({ quick: { wishes: ['luxury'] } }),
+    body: '<main><h1>Loft</h1><button>Alle 8 Fotos anzeigen</button></main>' });
+  const box = await until(() => shadow(room.doc, 'sm-room')?.querySelector('.box'));
+  assert.match(box.textContent, /nur 8 Fotos/);
+  assert.equal(room.chrome.data['l:555'].photoCount, 8);
+});

@@ -453,6 +453,7 @@
 
     // Bäder, Unterkunftsart, gewerblicher Gastgeber (Nr. 573–575). Kleine Abzüge, keine Teile der Gewichtung.
     if (people && l.baths != null && people / l.baths > 4) { warn.push(t('rank.baths.few', { n: l.baths, b: sepNum(l.baths), people })); short.warn.push(t('rank.baths.fewShort')); adjust -= 4; }
+    if (fewPhotos(known?.photoCount, ctx.wishes)) warn.push(t('rank.photos.few', { n: known.photoCount })); // R6-29: nur Hinweis, kein Abzug
     const kind = String(l.kind || '');
     // Bei einer Person bleiben Hinweise zur Art, aber „Privatzimmer für 1“ ist kein Mangel
 
@@ -506,6 +507,9 @@
     const f = (l.allTotal - l.nightPrice * nights) / l.allTotal;
     return f > 0 && f < 0.9 ? f : null;
   }
+  // R6-29: wenige Fotos sind nur bei Wunsch „Luxus“ eine Meldung wert, und nur wenn die Zahl auf der Unterkunftsseite gelesen wurde
+  const FEW_PHOTOS = 10;
+  const fewPhotos = (count, wishes) => (wishes || []).includes('luxury') && Number.isFinite(count) && count > 0 && count < FEW_PHOTOS;
   // R7 E: echte Schlafplätze (Schlafsofa halb), für „Preis pro Schlafplatz“
   function realSleeps(l) {
     const k = l.bedKinds;
@@ -625,6 +629,6 @@
 
   root.StayMatchRank = {
     rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
