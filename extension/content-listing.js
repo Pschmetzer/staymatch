@@ -61,7 +61,14 @@
     const bookText = book?.innerText || '';
     const extra = X ? X.roomExtras({ desc: descText, rules: rulesText, amen: amenText, host: hostText, book: book?.innerText || '' }) : null;
     const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
+    // R7-540: Plaketten dieser Seite; null = nicht lesbar (ungeprüft live: wo Airbnb „Gäste-Favorit“ zeigt)
+    const favText = sec('[data-section-id*="OVERVIEW"], [data-section-id*="TITLE"], [data-section-id*="GUEST_FAVORITE"]') + '\n' + reviewSec;
+    const roomBadges = {
+      superhost: hostText ? P.hostInfo(hostText).superhost : null,
+      favorite: P.normBadge({ text: favText }) === P.BADGE_FAV ? true : reviewSec ? false : null,
+    };
     const found = {
+      roomBadges,
       houseRules: rulesText ? P.houseRules(rulesText) : null,
       amenities: amenText ? P.amenities(amenText) : null,
       luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : null, // R6-9: merkt sich die Suche über `known`
@@ -226,7 +233,9 @@
       if (same.some(o => o.vote === -1)) out.warn.push(t('room.mem.hostDown'));
       else if (same.some(o => o.vote === 1)) out.plus.push(t('room.mem.hostUp'));
     }
-    if (old?.hostInfo?.superhost && item.hostInfo && !item.hostInfo.superhost) out.info.push(t('room.mem.superhostGone', { date: I18n.date(old.lastSeen) }));
+    const lost = item.badgeLost;
+    if (lost) out.warn.push(t('room.mem.badgeGone', { date: I18n.date(lost.at), badges: lost.names.map(b => R.badgeLabel(b)).join(', ') }));
+    else if (old?.hostInfo?.superhost && item.hostInfo && !item.hostInfo.superhost) out.info.push(t('room.mem.superhostGone', { date: I18n.date(old.lastSeen) }));
     const nt = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
     if (!item.reviewCount && item.rating == null && nt(item.title).length >= 8) {
       const twin = others.find(o => nt(o.title) === nt(item.title) && o.rating != null && o.rating < 4.6);

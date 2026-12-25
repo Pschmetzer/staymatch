@@ -50,10 +50,31 @@
     await SMC.ready; // Einstellungen (Pause!) sind geladen, bevor irgendetwas geschrieben wird
     return withLock('staymatch:' + KEY(id), () => doSaveLocked(id, patch));
   }
+  // R7-540: Superhost oder Gäste-Favorit vorhanden und jetzt nicht mehr → badgeLost { names, at: erstmals bemerkt }.
+  // roomBadges kommt nur von der Unterkunftsseite; null = Abschnitt nicht lesbar, dann bleibt der alte Stand.
+  // Gäste-Favorit nur Seite gegen Seite (die Suchkarte schreibt ihn anders), Superhost auch gegen die Suchkarte.
+  function trackBadges(old, item) {
+    const was = {
+      superhost: old.roomBadges?.superhost ?? (old.hostInfo?.superhost || old.badges?.includes('Superhost')),
+      favorite: old.roomBadges?.favorite,
+    };
+    const lost = new Set(old.badgeLost?.names || []);
+    const now = {};
+    for (const [k, name] of [['superhost', 'Superhost'], ['favorite', window.StayMatchParse.BADGE_FAV]]) {
+      const v = item.roomBadges[k];
+      if (v === false && was[k]) lost.add(name);
+      if (v === true) lost.delete(name);
+      now[k] = v ?? was[k] ?? null;
+    }
+    item.roomBadges = now;
+    if (lost.size) item.badgeLost = { names: [...lost], at: old.badgeLost?.at || Date.now() };
+    else delete item.badgeLost;
+  }
   async function doSaveLocked(id, patch) {
     if (!alive()) return { id, ...patch };
     const old = (await getListing(id)) || { id, firstSeen: Date.now(), visits: 0 };
     const item = { ...old, ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
+    if (patch.roomBadges) trackBadges(old, item);
     // R6-135: früher gespeicherte Bewertungstexte beim nächsten Schreiben durch die Zählung ersetzen
     if (item.reviewTexts) { item.reviewDup ||= window.StayMatchRank.reviewDupStats(item.reviewTexts); delete item.reviewTexts; }
     // R7 E: Spuren-Pause (Popup): nichts speichern, also auch kein „schon gesehen“. Ausnahme: was du ausdrücklich klickst (👍/👎, Notiz, gebucht)

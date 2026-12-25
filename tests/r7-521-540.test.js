@@ -77,3 +77,19 @@ test('R7-538: Kritik-Quote steht direkt unter den Sternen', async t => {
   await D.until(() => text().includes('kritisch'));
   assert.match(text(), /⭐ 4\.8 \(50\)\s*1 von 5 gelesenen Bewertungen kritisch/);
 });
+
+test('R7-540: Plakette weg wird beim Speichern gemerkt und wieder gelöscht', async t => {
+  const D = require('./helpers/dom.js');
+  t.after(D.closeAll);
+  if (!D.JSDOM) return t.skip('jsdom fehlt');
+  const chrome = D.chromeMock({ 'l:9': { id: '9', visits: 1, badges: ['Gäste-Favorit'], hostInfo: { superhost: true }, roomBadges: { superhost: true, favorite: true } } });
+  const { w } = D.makePage({ url: 'https://www.airbnb.de/rooms/111', body: '<p></p>', chrome });
+  const save = patch => w.StayMatchContent.saveListing('9', patch);
+  const a = await save({ roomBadges: { superhost: false, favorite: null } });
+  assert.deepEqual([...a.badgeLost.names], ['Superhost']); // nicht lesbar ≠ weg
+  const b = await save({ roomBadges: { superhost: false, favorite: false } });
+  assert.deepEqual([...b.badgeLost.names], ['Superhost', 'Gäste-Favorit']);
+  assert.equal(b.badgeLost.at, a.badgeLost.at);
+  const c = await save({ roomBadges: { superhost: true, favorite: true } });
+  assert.equal(c.badgeLost, undefined);
+});
