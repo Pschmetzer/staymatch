@@ -10,7 +10,7 @@
 
 ### 1. Web-App „Viertel-Finder“ (`web/`)
 - Stadt, Zeitraum, Gesamtbudget und Interessen eingeben (Typen: Party, Chill, Sightseeing, Foodie, Familie, Natur, Shopping, Sport, Kultur; je Person mit ⚙️ einzeln einstellbar oder aus zwei Typen gemischt). Standard ist eine Person, Mitreisende sind optional.
-- Wünsche an die Unterkunft: ganze Unterkunft, kein gewerblicher Anbieter, Superhost/Gäste-Favorit, mind. 20 Bewertungen (prüft das Plugin auf der Suchseite) sowie ruhig, sauber, gutes WLAN (prüft das Plugin auf der Unterkunftsseite anhand der Bewertungs-Stichworte).
+- Wünsche an die Unterkunft: ganze Unterkunft, kein gewerblicher Anbieter, Superhost/Gäste-Favorit, mind. 20 Bewertungen, Luxus (prüft das Plugin auf der Suchseite) sowie ruhig, sauber, gutes WLAN (prüft das Plugin auf der Unterkunftsseite anhand der Bewertungs-Stichworte).
 - Die App holt aus OpenStreetMap alle Viertel und Orte der Stadt (Bars, Clubs, Parks, Cafés, Sehenswürdigkeiten, Restaurants, ÖPNV, Einkaufen, Sport, Kinder).
 - Jedes Viertel bekommt pro Person einen Wert von 0 bis 100. Bei Gruppen setzt sich die Wertung standardmäßig zu **60 % aus der am wenigsten zufriedenen Person** und zu 40 % aus dem Schnitt zusammen; der Anteil ist mit dem Fairness-Regler einstellbar. So gewinnt nicht einfach die Mehrheit.
 - Budget wird umgerechnet: pro Nacht und pro Person.
