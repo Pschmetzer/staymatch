@@ -106,16 +106,25 @@ test('R7E Suchseite: Mehr Wünsche, Mehr zu dieser Seite, ±1 Person, Gebühren-
   const chrome = chromeMock({ quick: { wishes: ['bathtub'], budgetNight: 150 }, 'l:222': { id: '222', title: 'Gebuchte', extra: { features: { bathtub: true }, amenRead: true }, booked: { checkin: '2026-05-01' } } });
   const { doc } = makePage({ body: searchBody(), chrome });
   const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
-  const t = box.textContent;
+  // R7-563: gebucht heißt: kein Ranking, nur die Reise, bis du ausdrücklich weiter suchst
+  assert.match(box.textContent, /Für diese Daten hast du schon gebucht: Gebuchte/);
+  assert.match(box.textContent, /2026-05-01/);
+  assert.doesNotMatch(box.textContent, /Mehr Wünsche/);
+  assert.equal(doc.querySelectorAll('[data-staymatch-badge]').length, 0);
+  assert.equal(chrome.data.lastSearch, undefined);
+  [...box.querySelectorAll('button')].find(b => b.textContent === 'Trotzdem weiter suchen').click();
+  const full = await until(() => /Mehr Wünsche/.test(shadow(doc, 'sm-search')?.querySelector('.box')?.textContent || '') && shadow(doc, 'sm-search').querySelector('.box'));
+  assert.ok(doc.querySelectorAll('[data-staymatch-badge]').length > 0);
+  const t = full.textContent;
   assert.match(t, /Für diese Daten hast du schon gebucht: Gebuchte/);
   assert.match(t, /Mehr Wünsche und Gruppe \(1 aktiv\)/);
   assert.match(t, /niedrige Gebühren/);
   assert.match(t, /Mehr zu dieser Seite/);
   assert.match(t, /Anreise einen Tag früher/);
   // Wunsch Badewanne: 222 erfüllt ihn (Seite schon geöffnet)
-  const items = [...box.querySelectorAll('.item')].map(x => x.textContent);
+  const items = [...full.querySelectorAll('.item')].map(x => x.textContent);
   assert.ok(items.some(x => /T?itel 222|222/.test(x) && /✓ Badewanne/.test(x)) || /✓ Badewanne/.test(t));
-  const plus = [...box.querySelectorAll('button')].find(b => b.textContent === '+1');
+  const plus = [...full.querySelectorAll('button')].find(b => b.textContent === '+1');
   plus.click();
   await until(() => chrome.data.quick.peopleDelta === 1);
   const box2 = await until(() => /Personen: 5 \(Airbnb: 4\)/.test(shadow(doc, 'sm-search')?.querySelector('.box')?.textContent || '') && shadow(doc, 'sm-search').querySelector('.box'));

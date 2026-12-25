@@ -110,6 +110,9 @@
   };
   const notRecommended = l => l.rank.unsuitable && !l.rank.disliked ? t('search.notRecommended', { why: l.rank.unsuitableReasons[0] }) : null;
   const warnings = l => [notRecommended(l), ...l.rank.warn].filter(Boolean);
+  // R7-563: Für diese Anreise schon gebucht: nicht weiter ranken, bis du es ausdrücklich willst (gilt je Suche)
+  let searchAnywayKey = null;
+  const stopped = () => !!lastView?.booked?.length && searchAnywayKey !== lastView.deltaKey;
   function currentTop() {
     if (!lastView) return [];
     return shortlist(lastView.ranked, lastView.disliked).slice(0, topCount());
@@ -326,7 +329,7 @@
     let savedLast = stored.lastSearch;
     lastView.saveLast = () => {
       const next = { at: Date.now(), url: location.href, nights, people, order: shortlist(ranked, disliked).slice(0, 300).map(l => l.id), scores: shortlist(ranked, disliked).slice(0, 300).map(l => l.rank.score), centre, top: shortlist(ranked, disliked).slice(0, 10).map(l => ({ id: l.id, title: l.title, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, totalPrice: l.totalPrice, currency: l.currency, isTotal: !!l.isTotal, monthly: !!l.monthly, score: l.rank.score, why: l.rank.why, warn: warnings(l), stay: l.rank.stay, ppnPerson: l.rank.ppn?.person ?? null, image: l.image || null, lux: l.rank.luxury?.state === true, url: `${location.origin}/rooms/${l.id}` })) };
-      if (paused || unchanged(savedLast, next)) return;
+      if (paused || stopped() || unchanged(savedLast, next)) return;
       savedLast = next;
       chrome.storage.local.set({ lastSearch: next });
     };
@@ -535,6 +538,7 @@
   const noPrice = (l, list) => list.filter(x => x !== l.rank.priceLine?.text);
 
   function renderSearch() {
+    if (stopped()) return renderBooked();
     const { ctx, trip, count, pages, quality: q } = lastView;
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
     const minimized = old ? old.classList.contains('min') : lastView.min;
@@ -811,8 +815,35 @@
   let resizeFrame = 0;
   const onResize = () => { if (!SMC.alive()) return; cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(applyBadges); };
   window.addEventListener('resize', onResize);
+  // Alles zurücknehmen, was die Wertung an den Karten verändert hat
+  function clearCards() {
+    for (const card of P.cardNodes(document)) {
+      card.querySelector('[data-staymatch-badge]')?.remove();
+      card.style.opacity = ''; card.style.outline = '';
+      for (const img of card.querySelectorAll('img')) img.style.visibility = '';
+      const item = listItem(card);
+      if (item.dataset.smHidden) { item.style.display = ''; delete item.dataset.smHidden; }
+      if (item.dataset.smSorted) { item.style.order = ''; delete item.dataset.smSorted; }
+    }
+  }
+  function renderBooked() {
+    const old = SMC.rootOf('sm-search')?.querySelector('.box');
+    const trips = lastView.booked.map(i => {
+      const b = i.booked, cancel = b.cancel ? (b.cancel === 'ja' ? t('search.booked.free') : t('search.booked.freeUntil', { d: b.cancel })) : t('search.booked.notFree');
+      return h('div', { class: 'item' }, h('b', {}, i.title || t('search.place')),
+        h('div', {}, `${b.checkin}${b.checkout ? t('room.booked.to') + b.checkout : ''}${b.total ? ` · ${R.money(b.total, b.currency)}` : ''}`),
+        h('div', { class: 'muted' }, cancel),
+        h('a', { href: roomUrl(i.id), target: '_blank', rel: 'noopener' }, t('search.booked.open')));
+    });
+    panel('sm-search', t('search.booked.title'), [
+      h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')),
+      ...trips,
+      h('button', { 'data-key': 'anyway', onclick: () => { searchAnywayKey = lastView.deltaKey; lastView.saveLast?.(); applyBadges(); renderSearch(); } }, t('search.booked.anyway')),
+    ], { minimized: old ? old.classList.contains('min') : lastView.min });
+  }
   function applyBadges() {
     if (!lastView) return;
+    if (stopped()) { clearCards(); return; }
     const byId = new Map(lastView.ranked.map(l => [l.id, l]));
     const tr = lastView.trip || {};
     const topIds = new Set(currentTop().map(l => l.id)), seenIds = lastView.seenIds || new Set();
@@ -900,7 +931,7 @@
   }
   SMC.settingsListeners.push(() => { applyBadges(); if (lastView && SMC.rootOf("sm-search")) renderSearch(); });
   // R7: nach ✕ (Panel weg) bauen die Tasten es nicht wieder auf
-  const open = () => !P.ROOM_RE.test(location.pathname) && lastView && !!SMC.rootOf('sm-search');
+  const open = () => !P.ROOM_RE.test(location.pathname) && lastView && !stopped() && !!SMC.rootOf('sm-search');
   keys.KeyV = () => { if (open()) { compareMode = !compareMode; renderSearch(); SMC.say(compareMode ? t('search.say.compareOn') : t('search.say.compareOff')); } };
   keys.KeyK = () => { if (open()) copyTop().catch(() => {}); };
   // R6-54: Alt+Shift+1/2/3 öffnet Platz 1 bis 3 in einem neuen Tab
@@ -917,6 +948,8 @@
       if (k.startsWith('l:')) {
         const id = k.slice(2), rest = cache.items.filter(i => i.id !== id);
         cache.items = c.newValue ? [...rest, SMC.migrateListing(c.newValue)] : rest;
+        // R7-563: in einem anderen Tab gebucht oder zurückgenommen
+        if (!c.newValue?.booked !== !c.oldValue?.booked) rescore();
       } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'min:sm-search'].includes(k)) cache.stored[k] = c.newValue;
     }
   });
