@@ -12,6 +12,10 @@
   let runNo = 0; // R6-159: nur der jüngste Lauf darf Ergebnisse übernehmen
   let lastSig = '', lastView = null, filters = {}, quick = { budgetNight: null, wishes: [] };
   let compareMode = false, flash = '';
+  // R6-63: wann die Preise dieser Seite zuletzt gelesen wurden (neu nur, wenn sich die gelesenen Daten ändern)
+  let dataSig = '', dataAt = 0, shownAge = '';
+  let memHidden = { key: '', ids: [] }, focusAfter = ''; // R6-65: ausgeblendete Unterkünfte (bei Spuren-Pause nur hier)
+  const ageText = () => { const min = Math.floor((Date.now() - dataAt) / 60000); return min < 1 ? '' : min < 60 ? t('search.status.age', { n: min }) : t('search.status.ageH', { n: Math.floor(min / 60) }); };
 
   // R7: eine Filterfunktion für Panel und Tests (rank.js); ohne bekanntes Budget sortiert „im Budget“ nichts aus
   // R5-175: Dealbreaker = gewählter Wunsch, der nachweislich nicht erfüllt ist. Unbekannt schließt nicht aus.
@@ -112,6 +116,7 @@
     const sig = SMC.searchKey() + '|' + current.map(l => [l.id, l.totalPrice ?? '', l.isTotal ? 'T' : 'N', l.rating ?? ''].join(':')).join(',');
     if (sig === lastSig) { if (lastView) applyBadges(); return; } // Panel nicht neu bauen, aber Plaketten nach Airbnb-Neuaufbau wieder setzen
     lastSig = sig;
+    if (sig !== dataSig) { dataSig = sig; dataAt = Date.now(); }
     const run = ++runNo;
     // R6-160: scheitert der Lauf, Signatur freigeben, sonst würde diese Seite nie neu bewertet
     try { await evaluate(current, run); }
@@ -135,7 +140,11 @@
     // Preis-Korrekturen gelten nur für diese Reisedaten (ein Mai-Preis darf im Dezember nicht weiterrechnen)
     const fixScope = `${sp.checkin || ''}|${sp.checkout || ''}`;
     // Preis-Korrekturen und -Ausschlüsse von Hand (quick.priceFix), gelten für diese Wertung und das Popup
-    const listings = R.applyPriceFixes(Object.values(pool.items).map(p => byId.get(p.id) || p), stored.quick?.priceFix, fixScope);
+    const allSeen = R.applyPriceFixes(Object.values(pool.items).map(p => byId.get(p.id) || p), stored.quick?.priceFix, fixScope);
+    // R6-65: von dir ausgeblendete zählen nicht mit (kein 👎, kein Einfluss auf den Geschmack)
+    const hidden = new Set(paused && memHidden.key === pool.key ? memHidden.ids : pool.hidden || []);
+    const listings = allSeen.filter(l => !hidden.has(l.id));
+    const hiddenCount = allSeen.length - listings.length;
 
     // Reise nur nutzen, wenn sie zu dieser Suche passt (gleiches Datum oder Unterkünfte nahe den Vierteln)
     // Vergangene Reise (Anreise liegt vor heute) gilt nicht mehr, sonst greift ein altes Budget still
@@ -190,7 +199,7 @@
     // „Seit deinem letzten Besuch“: Vergleich mit dem Stand dieser Suche beim vorigen Besuch (lokal, bei Pause nichts gespeichert)
     let since = null;
     if (X?.sinceLastVisit) {
-      const r = X.sinceLastVisit(stored.visits?.[pool.key], listings, pool.pages.length);
+      const r = X.sinceLastVisit(stored.visits?.[pool.key], allSeen, pool.pages.length);
       since = r.diff;
       if (!paused) chrome.storage.local.set({ visits: X.visitStore(stored.visits, pool.key, r.entry) }).catch?.(() => {});
     }
@@ -206,7 +215,7 @@
     const lastYear = X && anchor ? X.lastYear(items.filter(i => i.booked && i.booked.checkin !== sp.checkin), location.pathname, anchor.median, anchor.currency) : null;
     SMC.reportStatus(P.pageStatus(/^\/wishlists\//.test(location.pathname) ? 'wishlist' : 'search', current.length, null));
     SMC.recordQuality(current);
-    lastView = { tripRejected, since, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, items, fixScope };
+    lastView = { paused, hidden: [...hidden], hiddenCount, tripRejected, since, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
     lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, listings: listings.length <= 300 ? listings : null }) : [];
@@ -296,6 +305,7 @@
     const old = SMC.rootOf('sm-search')?.querySelector('.box');
     const minimized = old ? old.classList.contains('min') : lastView.min;
     const top = currentTop();
+    shownAge = ageText();
     const M = (v, l) => R.money(v, l.currency); // R7: keine erfundene „€“-Angabe
     // Teilweise erkannt? Dann ehrlich sagen, was fehlt.
     const lacking = q && q.n >= 3 ? [q.noPrice > q.n / 2 && t('search.lack.price'), q.noRating > q.n / 2 && t('search.lack.rating'), q.noBeds > q.n / 2 && t('search.lack.beds'), q.noTitle > q.n / 2 && t('search.lack.title')].filter(Boolean) : [];
@@ -365,6 +375,14 @@
         h('div', { class: 'row', style: 'align-items:center' }, h('span', { class: 'muted' }, t('search.fix.label')), inp, h('button', { onclick: ok }, t('search.fix.apply'))),
         h('div', { class: 'row' }, h('button', { onclick: () => setFix(l.id, { exclude: true }) }, t('search.fix.exclude')), fx ? h('button', { onclick: () => setFix(l.id, null) }, t('search.fix.reset')) : null));
     };
+    // R6-65: einzelne Unterkunft aus der Sammlung ausblenden bzw. alle wieder einblenden
+    const setHidden = async ids => {
+      memHidden = { key: lastView.pool.key, ids };
+      focusAfter = ids.length ? 'restore' : 'hide';
+      if (!lastView.paused) await chrome.storage.local.set({ pool: { ...lastView.pool, hidden: ids } });
+      lastPoolJson = ''; lastSig = '';
+      await handleSearch();
+    };
     const cmp = compareMode ? compareList() : top;
     const picked = new Set(quick.compare || []);
     const setCompare = ids => setQuick({ compare: ids });
@@ -392,8 +410,9 @@
       typeof speechSynthesis !== 'undefined' && top.length ? h('span', {}, h('button', { onclick: speak }, t('search.speak.start')), ' ', h('button', { onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null) : null;
     const inBudget = lastView.ranked.filter(l => l.rank.parts.price != null && l.rank.parts.price >= 0.75).length;
     const tn = topCount();
-    panel('sm-search', trip && ctx.people > 1 ? t('search.title.group', { n: tn }) : ctx.people === 1 ? t('search.title.solo', { n: tn }) : (/^\/wishlists\//.test(location.pathname) ? t('search.title.wishlist', { n: tn }) : t('search.title.page', { n: tn })), [
-      h('div', { class: 'muted' }, `${pages > 1 ? t('search.status.pages', { count, pages }) : t('search.status.page', { count })}${ctx.people ? ` · ${t('search.people', { n: ctx.people })}${lastView.delta ? t('search.status.adjusted') : ''}` : ''}${ctx.nights ? ` · ${t('search.nights', { n: ctx.nights })}` : ''}${ctx.budget && eb ? ` · ${t('search.budgetN', { v: `${Math.round(eb)}${ctx.budgetCurrency ? ' ' + ctx.budgetCurrency : ''}` })}${ctx.nights ? t('search.forNights', { n: ctx.nights }) : ''}` : ''}`),
+    // R6-64: Sammlung über mehrere Seiten → „dieser Seite“ wäre falsch
+    panel('sm-search', pages > 1 ? t('search.title.pool', { n: tn, count, pages }) : trip && ctx.people > 1 ? t('search.title.group', { n: tn }) : ctx.people === 1 ? t('search.title.solo', { n: tn }) : (/^\/wishlists\//.test(location.pathname) ? t('search.title.wishlist', { n: tn }) : t('search.title.page', { n: tn })), [
+      h('div', { class: 'muted' }, `${pages > 1 ? t('search.status.pages', { count, pages }) : t('search.status.page', { count })}${ctx.people ? ` · ${t('search.people', { n: ctx.people })}${lastView.delta ? t('search.status.adjusted') : ''}` : ''}${ctx.nights ? ` · ${t('search.nights', { n: ctx.nights })}` : ''}${ctx.budget && eb ? ` · ${t('search.budgetN', { v: `${Math.round(eb)}${ctx.budgetCurrency ? ' ' + ctx.budgetCurrency : ''}` })}${ctx.nights ? t('search.forNights', { n: ctx.nights }) : ''}` : ''}${shownAge}`),
       quick.wishes.includes('luxury') ? h('div', { class: 'muted' }, t('search.lux.found', { k: lastView.ranked.filter(l => l.rank.luxury?.state === true).length, count }) + (lastView.ranked.some(l => l.rank.luxury?.state === true) ? '' : t('search.lux.none'))) : null,
       X?.visitText(lastView.since) ? h('div', { class: 'muted', role: 'status' }, X.visitText(lastView.since), (lastView.since.cheaper || []).slice(0, 3).map(c => { const l = lastView.ranked.find(x => x.id === c.id); return l ? h('div', {}, '↓ ', cut(l.title || l.kind, 34), ` ${M(c.from, l)} → ${M(c.to, l)}`) : null; })) : null,
       lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
@@ -451,9 +470,11 @@
         h('ul', {}, l.rank.why.map(w => h('li', {}, w)), l.rank.warn.map(w => h('li', { class: 'warn' }, '⚠️ ' + w)), (l.rank.info || []).map(w => h('li', { class: 'muted' }, w)),
           i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean).map(w => h('li', { class: 'muted' }, w)) : null),
         priceFixUi(l),
+        h('button', { 'data-sm': 'hide', 'aria-label': t('search.hide.aria', { title: l.title || l.kind }), onclick: () => setHidden([...lastView.hidden, l.id]).catch(e => console.debug('StayMatch:', e)) }, t('search.hide')),
         h('div', { class: 'muted' }, t('search.breakdown', { bd: bd(l) })),
         coverageText(l) ? h('div', { class: 'muted' }, t('search.dataCoverage', { cov: coverageText(l) })) : null))
         : !top.length ? h('div', { class: 'muted' }, t('search.noMatch'), af.length ? h('button', { onclick: resetFilters }, t('search.filter.reset')) : null) : null,
+      lastView.hiddenCount ? h('div', { class: 'muted' }, t('search.hidden', { n: lastView.hiddenCount }), ' ', h('button', { 'data-sm': 'restore', onclick: () => setHidden([]).catch(e => console.debug('StayMatch:', e)) }, t('search.hidden.restore'))) : null,
       exclusionText() ? h('div', { class: 'muted' }, exclusionText()) : null,
       secondChance().length ? h('details', {}, h('summary', {}, t('search.second.head', { n: secondChance().length })), h('div', { class: 'muted' }, t('search.second.hint')),
         secondChance().map(i => h('div', { class: 'row', style: 'align-items:center' },
@@ -468,6 +489,8 @@
         h('button', { onclick: async () => { const { settings: st = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...st, onboarded: true } }); } }, t('search.onboard.ok'))) : null,
       !trip ? h('div', { class: 'muted' }, t('search.tip.a'), h('a', { href: window.StayMatchCore.APP_URL, target: '_blank', rel: 'noopener' }, t('search.tip.b')), t('search.tip.c')) : null,
     ], { minimized, wide: compareMode, mini: top[0] ? t('search.mini', { score: top[0].rank.score }) + (top[0].rank.ppn?.person ? ` · ${t('search.mini.pp', { p: M(top[0].rank.ppn.person, top[0]) })}` : '') : t('search.announce.none'), announce: top[0] ? t('search.announce', { title: cut(top[0].title || top[0].kind, 60), count }) + (budgetKnown ? t('search.announce.budget', { k: inBudget }) : '') + t('search.announce.best', { score: top[0].rank.score }) : t('search.announce.none') }); // R7: Ansage für Screenreader
+    // Tastatur: nach dem Neuaufbau nicht an den Seitenanfang zurückfallen
+    if (focusAfter) { SMC.rootOf('sm-search')?.querySelector(`[data-sm="${focusAfter}"]`)?.focus({ preventScroll: true }); focusAfter = ''; }
   }
 
   // Punkte direkt an den Karten (abschaltbar im Popup). Markiert, damit der MutationObserver sie ignoriert.
@@ -482,6 +505,16 @@
     }
     return false;
   }
+  // R6-67: links unten am Foto, nicht auf Herz und „Gäste-Favorit“ (oben). Ohne messbares Foto unter deren Zeile.
+  function placeBadge(card, b) {
+    const img = card.querySelector('img'), r = img?.getBoundingClientRect();
+    if (img && !img.complete) img.addEventListener('load', () => { if (b.isConnected) placeBadge(card, b); }, { once: true });
+    const measured = r && r.height > 0;
+    b.style.top = measured ? `${Math.round(r.bottom - card.getBoundingClientRect().top - 12)}px` : '48px';
+    b.style.transform = measured ? 'translateY(-100%)' : '';
+  }
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(applyBadges); });
   function applyBadges() {
     if (!lastView) return;
     const byId = new Map(lastView.ranked.map(l => [l.id, l]));
@@ -500,11 +533,15 @@
       }
       const s = l.rank.score;
       const bg = s >= 75 ? '#1f9d6b' : s >= 55 ? '#d68a00' : '#9a9aa0';
-      b.style.cssText = `position:absolute;right:52px;top:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
+      b.style.cssText = `position:absolute;left:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
+      placeBadge(card, b);
       if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.whyId = l.id; SMC.rootOf('sm-search')?.querySelector('.box')?.classList.remove('min'); chrome.storage.local.set({ 'min:sm-search': false }); renderSearch(); }; // nur Maus-Abkürzung: das Panel zeigt dieselben Infos
       const pp = l.rank.ppn?.person;
       // R7 E: Screenshot-Modus: nur die Punkte, ohne Preis und ohne Tooltip
-      b.textContent = settings.scoreOnly ? String(s) : `StayMatch ${s}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}`;
+      const seen = seenIds.has(l.id) && !settings.scoreOnly;
+      // R6-68: kurz nur der Wert, damit wenig Foto verdeckt ist; die lange Form beim Überfahren oder mit Tastaturfokus
+      const short = `${s}${seen ? ' 👁' : ''}`;
+      const full = settings.scoreOnly ? short : `StayMatch ${s}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}${seen ? t('search.badge.seen') : ''}`;
       // R7: Airbnbs Skripte können das title-Attribut lesen: keine Namen der Mitreisenden hinein
       b.title = settings.scoreOnly ? '' : [t('search.badge.click'), ...(l.rank.coverage && l.rank.coverage.have < l.rank.coverage.of ? [t('search.badge.parts', { have: l.rank.coverage.have, of: l.rank.coverage.of })] : []), ...l.rank.why, ...l.rank.warn].filter(x => !privateNames.some(n => x.includes(n) || /mag das|mögen das|likes this|like this/.test(x))).join(' · ');
       // Top-3 hervorgehoben, „schon angesehen“ (du hast die Unterkunftsseite geöffnet) als Zusatz an der Plakette
@@ -512,11 +549,24 @@
       card.style.outline = rank >= 0 && !settings.scoreOnly ? '3px solid #e0475b' : '';
       card.style.outlineOffset = rank >= 0 ? '-3px' : '';
       if (rank >= 0) b.dataset.top = String(rank + 1); else delete b.dataset.top;
-      if (seenIds.has(l.id) && !settings.scoreOnly) b.textContent += t('search.badge.seen');
       // R5-171: Änderungen seit dem letzten Besuch dieser Suche (nur lokaler Vergleich), als zweite Zeile
       const cheaper = lastView.since?.cheaper.find(c => c.id === l.id);
       const news = settings.scoreOnly ? '' : lastView.since?.fresh.includes(l.id) ? t('search.badge.fresh') : cheaper ? t('search.badge.cheaper', { p: R.money(cheaper.from, l.currency) }) : '';
-      if (news) { b.textContent += `\n${news}`; b.style.whiteSpace = 'pre-line'; b.style.borderRadius = '12px'; b.style.textAlign = 'right'; }
+      if (news) { b.style.whiteSpace = 'pre-line'; b.style.borderRadius = '12px'; }
+      // Tastatur: Fokus zeigt die lange Form, Enter/Leertaste öffnet die Begründung im Panel
+      const show = () => { b.textContent = (b.matches(':focus') || b.dataset.hover ? full : short) + (news ? `\n${news}` : ''); };
+      if (settings.scoreOnly) { b.removeAttribute('tabindex'); delete b.dataset.hover; b.onmouseenter = b.onmouseleave = b.onfocus = b.onblur = b.onkeydown = b.onclick = null; }
+      else {
+        b.setAttribute('tabindex', '0');
+        b.onmouseenter = () => { b.dataset.hover = '1'; show(); };
+        b.onmouseleave = () => { delete b.dataset.hover; show(); };
+        b.onfocus = b.onblur = show;
+        b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') b.onclick(e); };
+      }
+      show();
+      // R6-69: Rolle und Name, sonst liest der Screenreader nur eine Zahl ohne Zusammenhang (anklickbar: button, sonst note)
+      b.setAttribute('role', settings.scoreOnly ? 'note' : 'button');
+      b.setAttribute('aria-label', [t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
       card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
     }
     arrangeCards(byId);
@@ -553,6 +603,16 @@
   keys.KeyK = () => { if (open()) copyTop().then(() => SMC.say(flash || t('search.say.copied'))).catch(() => {}); };
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen
   chrome.storage.local.get('pool').then(r => { if (r.pool && !(Date.now() - r.pool.at < POOL.TTL)) chrome.storage.local.remove('pool'); }).catch(() => {});
+
+  // R6-63: Tab wieder sichtbar → neu auswerten, was die Seite inzwischen zeigt, und das Alter des Stands aktualisieren
+  async function onVisible() {
+    if (document.visibilityState !== 'visible' || !open()) return;
+    if (Date.now() - dataAt >= POOL.TTL) lastSig = ''; // Sammlung abgelaufen: alles neu rechnen
+    await handleSearch();
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(SMC.rootOf('sm-search')?.activeElement?.tagName || '');
+    if (open() && !typing && ageText() !== shownAge) renderSearch();
+  }
+  document.addEventListener('visibilitychange', () => { onVisible().catch(e => console.debug('StayMatch:', e)); });
 
   window.StayMatchContent.search = { handle: handleSearch, checkEmpty, reset() { runNo++; lastSig = ''; lastPoolJson = ''; lastView = null; } };
 })();
