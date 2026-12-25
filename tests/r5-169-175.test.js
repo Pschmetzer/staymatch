@@ -63,3 +63,25 @@ test('R5-172: Entfernung zur Kartenmitte und Passt-Wert auf der Unterkunftsseite
   await until(() => /Passt-Wert 63\/100/.test(shadow(room.doc, 'sm-room')?.textContent || ''));
   assert.match(shadow(room.doc, 'sm-room').textContent, /Passt-Wert 63\/100/);
 });
+
+const fs = require('node:fs'), path = require('node:path');
+function popup(chrome) {
+  const dom = new D.JSDOM(fs.readFileSync(path.join(D.EXT, 'popup.html'), 'utf8').replace(/<script[^>]*><\/script>/g, ''), { runScripts: 'outside-only', url: 'chrome-extension://x/popup.html' });
+  const w = dom.window; w.chrome = chrome; D.track(w);
+  for (const f of ['core.js', 'parse.js', 'rank.js', 'import.js', 'popup.js']) w.eval(D.src(f));
+  return w;
+}
+
+test('R5-173: zwei Merkzettel-Einträge vergleichen, Lageskizze folgt dem Etikett-Filter', { skip }, async () => {
+  const item = (id, extra) => ({ id, title: 'Loft ' + id, vote: 1, pricePerNight: 100 + +id, currency: '€', url: 'https://www.airbnb.de/rooms/' + id, lat: 41.4 + +id / 1000, lon: 2.16, ...extra });
+  const w = popup(chromeMock({ 'l:1': item('1', { tags: ['Meer'] }), 'l:2': item('2') }));
+  const $ = id => w.document.getElementById(id);
+  await until(() => $('list').children.length);
+  assert.equal($('likedTools').hidden, true, 'nur im Reiter „Gefällt mir“');
+  $('tab-liked').click();
+  assert.equal($('likedTools').querySelectorAll('svg circle').length, 2);
+  for (const [n, id] of [[0, '1'], [1, '2']]) { const s = $('cmp' + n); s.value = id; s.dispatchEvent(new w.Event('change')); }
+  assert.match($('likedTools').querySelector('table').textContent, /101 €.*102 €/);
+  $('tagFilter').value = 'Meer'; $('tagFilter').dispatchEvent(new w.Event('change'));
+  assert.equal($('likedTools').querySelectorAll('svg circle').length, 1);
+});
