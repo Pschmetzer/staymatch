@@ -56,7 +56,7 @@
 - Mehrere Interessen pro Person: umgesetzt (⚙️ je Person, Regler je Kategorie oder Mischung aus zwei Typen). Offen: diese Einstellung auch im Plugin-Popup ändern.
 - Weitere Wünsche, sobald die Daten sie sicher hergeben: Küche, Arbeitsplatz, Self-Check-in, Haustiere (Ausstattung steht erst auf der Unterkunftsseite).
 - Wünsche direkt im Plugin-Popup ändern, ohne zurück auf die Website.
-- Vergleichsansicht der gemerkten 👍-Unterkünfte nebeneinander.
+- Vergleichsansicht im Plugin: umgesetzt (Top 3 oder 2 bis 4 selbst gewählte Unterkünfte, auch aus dem Verlauf). Offen: gezielt nur die 👍-Unterkünfte nebeneinander.
 - Preisalarm: Hinweis, wenn eine gemerkte Unterkunft günstiger wird (Preisverlauf ist schon da).
 
 **Gruppen (Zusatz):**
