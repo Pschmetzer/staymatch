@@ -84,7 +84,7 @@ Aus dem Code abgeleitet (Stand `origin/main`, 2026-11-10). Gegen IDEEN.md, IDEEN
 80. **R6-80** **[A11y] Score ohne Einheit** (content-search.js:149) – Vorgelesen als „87“; `aria-label="Passt-Wert 87 von 100"` – S
 81. **R6-81** **[A11y] Sterne nur als Text** (content-search.js:153) – „★ 4,9 (123)“ wird als „Schwarzer Stern“ gelesen; `aria-label="4,9 von 5 Sternen, 123 Bewertungen"` – S
 82. [x] **R6-82** **[A11y] Warnungen nur durch Farbe + Emoji** (content-search.js:156) – „⚠️“ wird vorgelesen; `aria-hidden` auf Emoji, Text „Warnung:“ als `visually-hidden` – S [dc-task:1860891546] Erledigt: Zeichen mit aria-hidden, „Warnung:“ nur für Screenreader (Panel, Popup, Druckansicht).
-83. **R6-83** **[A11y] Notizfeld ohne sichtbare Beschriftung** (content-listing.js:80) – `placeholder` ist kein Label; `aria-label` ist da, aber Hilfetext ist nicht verknüpft – S
+83. [x] **R6-83** **[A11y] Notizfeld ohne sichtbare Beschriftung** (content-listing.js:80) – `placeholder` ist kein Label; `aria-label` ist da, aber Hilfetext ist nicht verknüpft – S [dc-task:1534085472] Erledigt: sichtbare Beschriftung „Notiz“ und Hilfetext per aria-describedby.
 84. **R6-84** **[A11y] Reduzierte Bewegung** (content-common.js:88-126) – Keine Animationen heute; für die kommende Galerie `prefers-reduced-motion` von Anfang an berücksichtigen – S
 85. **R6-85** **[A11y] Tastenkürzel sind nicht auffindbar** (content-search.js:161, content-listing.js:97) – Nur Text am Panelende; `aria-keyshortcuts` an den Knöpfen – S
 86. **R6-86** **[A11y] Fokus beim Schließen** (content-common.js:134) – `remove()` lässt Fokus auf `body`; Fokus zurück auf das zuletzt fokussierte Element der Seite – S

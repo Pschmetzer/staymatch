@@ -25,3 +25,11 @@ test('R6-82: Warnzeichen wird nicht vorgelesen, „Warnung:“ steht für den Sc
   const walk = box.ownerDocument.createTreeWalker(box, 4);
   for (let n; (n = walk.nextNode());) if (n.textContent.includes('⚠') && n.parentElement.tagName !== 'STYLE') assert.ok(n.parentElement.closest('[aria-hidden="true"]'), n.textContent);
 });
+
+test('R6-83: Notizfeld hat eine sichtbare Beschriftung und einen verknüpften Hilfetext', { skip }, async () => {
+  const { doc } = roomPage();
+  const note = await until(() => shadow(doc, 'sm-room')?.querySelector('textarea'));
+  const root = shadow(doc, 'sm-room');
+  assert.equal(root.querySelector(`label[for="${note.id}"]`).textContent, 'Notiz');
+  assert.match(root.querySelector('#' + note.getAttribute('aria-describedby')).textContent, /nur auf diesem Gerät/);
+});
