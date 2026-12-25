@@ -54,6 +54,8 @@ h1 { font-size:clamp(28px,4vw,40px); letter-spacing:-.03em; font-weight:500; mar
 .sub { color:var(--muted); margin:0 0 22px; max-width:640px; }
 .mgrid { max-width:1180px; margin:0 auto; padding:0 20px 56px; display:grid; gap:18px; grid-template-columns:380px 1fr; align-items:start; }
 @media (max-width:900px) { .mgrid { grid-template-columns:1fr; } }
+/* R6-302: Formularspalte bleibt beim Scrollen durch lange Ergebnislisten stehen und scrollt selbst */
+@media (min-width:901px) { form#f { position:sticky; top:72px; max-height:calc(100vh - 88px); overflow:auto; scroll-padding-bottom:90px; } }
 .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; }
 label { display:block; font-size:0.8125rem; color:var(--muted); margin:12px 0 5px; }
 input, select, button { font:inherit; color:inherit; }

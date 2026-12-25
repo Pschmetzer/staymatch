@@ -118,3 +118,7 @@ test('R6-301: Bidi- und Steuerzeichen fallen beim Einlesen weg, ZWJ/ZWNJ bleiben
   assert.equal(SM.placeChoices([{ lat: '1', lon: '2', boundingbox: [], display_name: bad + ', X' }])[0].display_name, 'der Ort, X');
   assert.ok(Object.hasOwn(SM.cleanVotes({ [bad]: ['A@48.2000'] }), 'der Ort'));
 });
+
+test('R6-302: Formularspalte klebt nur am Desktop und scrollt selbst', () => {
+  assert.match(read('web/app.html'), /@media \(min-width:901px\) \{ form#f \{ position:sticky; top:72px; max-height:calc\(100vh - 88px\); overflow:auto;/);
+});
