@@ -50,6 +50,30 @@ jobs:
             if(!m||!m[1].trim()){console.error("CHANGELOG.md hat keinen Abschnitt für "+v);process.exit(1)}
             fs.writeFileSync("release-notes.md",m[1].trim()+"\n");
           ' "$v"
+      - name: Installations- und Prüfhinweis an den Release-Text anhängen
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          zip="staymatch-plugin-$TAG.zip"
+          cat >> release-notes.md <<EOF
+
+          ## Installieren
+
+          1. \`$zip\` herunterladen und entpacken.
+          2. In Chrome \`chrome://extensions\` öffnen und oben rechts den **Entwicklermodus** einschalten.
+          3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner angeben.
+
+          ## Download prüfen (optional)
+
+          ZIP und \`.sha256\`-Datei in denselben Ordner legen. Prüfsumme (macOS, Linux):
+
+              shasum -a 256 -c $zip.sha256
+
+          Herkunft: belegt, dass das ZIP vom Release-Workflow dieses Repositorys gebaut wurde (braucht die [GitHub CLI](https://cli.github.com) mit Anmeldung):
+
+              gh attestation verify $zip --repo $REPO
+          EOF
       - name: jsdom für die DOM-Tests des Plugins (ohne Install-Skripte)
         run: npm ci --prefix tests --no-audit --no-fund --ignore-scripts
       - name: jsdom ist wirklich da (sonst würden DOM-Tests still übersprungen)
