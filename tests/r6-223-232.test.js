@@ -47,3 +47,21 @@ test('R6-226: Theme Hell, Dunkel oder System mit theme-color je Modus', () => {
   s.window.smTheme.set('dark');
   assert.equal(s.ls.get('sm_theme'), 'dark'); s.flip(false); assert.equal(s.root.dataset.theme, 'dark');
 });
+
+test('R6-227: Karte nennt auf Englisch zusätzlich Meilen, auf Deutsch nicht', () => {
+  const card = lang => {
+    const vm = require('node:vm'), ctx = { SM_LANG: lang, console, URL, URLSearchParams, Intl };
+    ctx.window = ctx; vm.createContext(ctx);
+    for (const f of ['core.js', 'i18n.js', 'i18n-en-scoring.js', 'scoring.js']) vm.runInContext(web(f), ctx, { filename: f });
+    const SM = ctx.StayMatch;
+    const areas = [{ name: 'A', lat: 52.5, lon: 13.4 }];
+    const pois = [{ lat: 52.5037, lon: 13.4, cat: 'transit', tags: {} }];
+    SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, { lat: 52.52, lon: 13.4 });
+    const ppl = [{ name: 'Du', type: 'sights', w: SM.PRESETS.sights.w }];
+    areas[0].group = SM.groupScore(areas[0].norm, ppl, 0.6); areas[0].vetoes = [];
+    return SM.cardHtml(areas[0], 0, { ranked: areas, byTotal: areas, pool: areas, ppl, relevant: [], awards: SM.awards(areas, ppl), stats: {}, medCentre: 3000, minDist: 1200, pois, r: 800 }, { url: '#', key: 'a', sortMode: 'fair' });
+  };
+  assert.match(card('en'), /Station 411 m \(0\.3 mi\)/);
+  assert.match(card('en'), /2\.2 km \(1\.4 mi\) from the centre/);
+  assert.doesNotMatch(card('de'), / mi\)/);
+});
