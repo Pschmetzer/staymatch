@@ -56,6 +56,19 @@ test('R5-86/87: Bäder, Betten, mehr Sprachen, Kinderbett zählt nicht', () => {
   assert.equal(P.details(['2 Betten', '1 Kinderbett']).beds, 2);
 });
 
+test('R5-86: Zimmer, Betten, Bäder in den weiteren Sprachen, Einzahl und Mehrzahl', () => {
+  const rows = [
+    ['2 slaapkamers', '3 bedden', '2 badkamers'], ['2 quartos', '3 camas', '2 casas de banho'], ['5 sypialni', '5 łóżek', '5 łazienek'],
+    ['2 soveværelser', '3 senge', '2 badeværelser'], ['2 sovrum', '3 sängar', '2 badrum'], ['2 soverom', '3 senger', '2 bad'],
+    ['2 makuuhuonetta', '3 vuodetta', '2 kylpyhuonetta'], ['2 υπνοδωμάτια', '3 κρεβάτια', '2 μπάνια'], ['1 υπνοδωμάτιο', '1 κρεβάτι', '1 μπάνιο'],
+    ['5 ložnic', '5 postelí', '5 koupelen'], ['1 ložnice', '1 lůžko', '1 koupelna'],
+  ];
+  for (const r of rows) {
+    const d = P.details(r);
+    assert.deepEqual([d.bedrooms, d.beds, d.baths], r.map(x => parseInt(x, 10)), r.join(' · '));
+  }
+});
+
 test('R5-88: Viertel auch mit Komma im Titel', () => {
   assert.equal(P.localityFromTitle('Wohnung in Gràcia, Barcelona'), 'Gràcia');
   assert.equal(P.localityFromTitle('Zimmer im Zentrum in Rom'), 'Rom');

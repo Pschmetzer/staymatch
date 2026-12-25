@@ -117,8 +117,8 @@
     const t = lines.join(' | ').replace(CRIB_RE, '');
     const g = re => { const m = t.match(re); return m ? +m[1] : null; };
     // R5-86: auch „1 gemeinsames Bad“, „1 Privatbad“, „1 shared bath“ und weitere Sprachen
-    const bath = t.match(/(\d+(?:[.,]5)?)\s*(?:[\p{L}-]+\s+)?(?:Badezimmer|Bäder|Privatbad|Bad|baths?|bathrooms?|salles? de bains?|salle d'eau|baños?|bagni|bagno|badkamers?|banheiros?|banhos?|łazienk\w*|badeværelser?|badrum|badrom|kylpyhuone\w*|μπάνι\w*|koupeln\w*|banyo)(?![\p{L}])/iu);
-    let beds = g(/(\d+)\s*(?:Betten|Bett|beds?|lits?|camas?|letti|letto|bedden|bed|łóżka|łóżko|łóżek|sängar|säng|senge|seng|vuodetta|vuode|κρεβάτια|κρεβάτι|postele|postel|yatak)(?![\p{L}])/iu);
+    const bath = t.match(/(\d+(?:[.,]5)?)\s*(?:[\p{L}-]+\s+)?(?:Badezimmer|Bäder|Privatbad|Bad|baths?|bathrooms?|salles? de bains?|salle d'eau|baños?|bagni|bagno|badkamers?|casas? de banho|banheiros?|banhos?|łazien(?:k\p{L}*|ek)|badeværelser?|badrum|badrom|kylpyhuone\p{L}*|μπάνι\p{L}*|koupel(?:n\p{L}*|en)|banyo)(?![\p{L}])/iu);
+    let beds = g(/(\d+)\s*(?:Betten|Bett|beds?|lits?|camas?|letti|letto|bedden|bed|łóżka|łóżko|łóżek|sängar|säng|senger|senge|seng|vuodetta|vuode|κρεβάτια|κρεβάτι|postele|postelí|postel|lůžka|lůžko|lůžek|yatak)(?![\p{L}])/iu);
     if (beds == null) { // nur typisierte Betten ("2 Doppelbetten")
       let n = 0, any = false;
       for (const k of BED_KINDS) for (const m of t.matchAll(k.re)) { n += +m[1]; any = true; }
