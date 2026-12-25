@@ -270,7 +270,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 196. **R7-196** 🟢 **„Mehr Viertel anzeigen“ zoomt die Karte neu** (`web/app.js:711`) Der Schlüssel ändert sich mit jeder neuen Karte, die Ansicht springt weg. Bei „Mehr“ Ausschnitt behalten. (S)
 197. **R7-197** 🟢 **Knopf „Mehr“ nennt keine Anzahl** (`web/app.html:352`) „8 weitere Viertel anzeigen (24 übrig)“ hilft beim Entscheiden. (S) [x] [dc-task:3824579777] Status: erledigt, bereits auf main (Knopf nennt Anzahl und Rest, web/app.js).
 198. **R7-198** 🟢 **Preislage und Geheimtipp nur per `title`** (`web/app.js:583`) Am Handy und für Tastatur nicht erreichbar. Kurzer Text oder aufklappbarer Hinweis. (S) [x] [dc-task:3761759597] Status: erledigt, bereits auf main (sichtbarer Text statt title, web/scoring.js).
-199. **R7-199** 🟢 **Platzwechsel ▲2 ohne Text** (`web/app.js:576`) Screenreader lesen „schwarzes Dreieck 2“. Unsichtbarer Text „2 Plätze besser als vorher“. (S)
+199. **R7-199** 🟢 **Platzwechsel ▲2 ohne Text** (`web/app.js:576`) Screenreader lesen „schwarzes Dreieck 2“. Unsichtbarer Text „2 Plätze besser als vorher“. (S) [x] [dc-task:3483742771] Status: erledigt, bereits auf main (unsichtbarer Text am Platzwechsel, web/scoring.js).
 200. **R7-200** 🟢 **Auswahl „Mehrere Orte gefunden“ ohne Ausweg** (`web/app.js:456`) Es gibt nur die Treffer, kein „Keiner davon, Suchbegriff ändern“. Knopf ergänzen, der das Stadtfeld fokussiert und markiert. (S)
 201. **R7-201** 🟢 **Escape schließt weder Aufschlüsselung noch Vergleich** (`web/app.js:629`) Tastaturnutzer müssen den Chip erneut finden. `keydown` Escape schließt offene `.breakdown` und gibt den Fokus an den Chip zurück. (S)
 
