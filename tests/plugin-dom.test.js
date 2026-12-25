@@ -273,3 +273,14 @@ test('Ohne Reise: Hinweis spricht Einzelreisende an, nicht „Mit Freunden“', 
   assert.match(box.textContent, /Tipp: Im Viertel-Finder findest du vorher das Viertel, das zu dir passt/);
   assert.doesNotMatch(box.textContent, /Mit Freunden/);
 });
+
+test('R5-103: Reise einer anderen Stadt wird verworfen und genannt', { skip }, async () => {
+  const paris = { ...TRIP, city: 'Paris', areas: [{ name: 'Marais', lat: 48.857, lon: 2.36, total: 80, min: 70 }] };
+  const { doc } = makePage({ body: searchBody(), chrome: chromeMock({ trip: paris }) });
+  const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  assert.match(box.textContent, /Reise passt nicht\. Deine gespeicherte Reise \(Paris\)/);
+  assert.doesNotMatch(box.textContent, /Budget 2400/);
+  const ok = makePage({ body: searchBody(), chrome: chromeMock({ trip: TRIP }) });
+  const okBox = await until(() => shadow(ok.doc, 'sm-search')?.querySelector('.box'));
+  assert.doesNotMatch(okBox.textContent, /Reise passt nicht/);
+});

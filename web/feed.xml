@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Geändert&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Hinzugefügt (R5-166 bis R5-175)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Stadtseiten: Häufige Fragen (mit &lt;code&gt;FAQPage&lt;/code&gt;- und &lt;code&gt;WebApplication&lt;/code&gt;-JSON-LD) und &lt;code&gt;llms.txt&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: zeigt, welche fremden Server gerade angefragt werden.&lt;/li&gt;
+&lt;li&gt;Plugin: Airbnb-Karten nach Passt-Wert sortieren oder Unpassende ausblenden; Budget bei Währungswechsel mit festen Kursen umrechnen; „Neu seit letzter Suche“ und „Preis gesunken“ an der Karte; Entfernung zur Kartenmitte; Mini-Leiste, Ausschlussgründe, „Zweite Chance“ und Dealbreaker im Panel.&lt;/li&gt;
+&lt;li&gt;Popup: Vergleich zweier Merkzettel-Einträge mit Lageskizze; „Seite prüfen“ mit Zählern über Tage.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Geändert&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin, Wunsch „Luxus“: Stufe statt Ja/Nein, Preise nahe am Budget werten am besten, „Luxe“/„Plus“-Plaketten und Ausstattung geöffneter Unterkünfte zählen, mehr Stichwörter, weniger Fehltreffer (R6-1 bis R6-10).&lt;/li&gt;
 &lt;li&gt;Viertel-Finder, Bedienung: Endbeschriftungen an Fairness- und Wunsch-Reglern, der Teilen-Hinweis steht sichtbar statt im &lt;code&gt;title&lt;/code&gt;, nach der Suche liegt der Fokus auf der Zusammenfassung, die Kartenfilter starten mit den Kategorien der Gruppe und die Karte klebt auf hohen, breiten Fenstern oben (R5-65 bis R5-74).&lt;/li&gt;
