@@ -53,3 +53,11 @@ test('R6-366: Antwortsatz steht direkt unter der Überschrift, Gleichstand nennt
   for (const f of ['../web/staedte/berlin.html', '../web/en/cities/berlin.html'])
     assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, f), 'utf8'), /<\/h1>\n<p class="antwort">[^<]+100[^<]*<\/p>/);
 });
+
+test('R6-370: Stadtseiten mit Stadtbild zeigen es mit Alt-Text, andere ohne kaputtes Bild', () => {
+  const fs = require('node:fs'), path = require('node:path'), web = path.join(__dirname, '..', 'web');
+  const read = f => fs.readFileSync(path.join(web, f), 'utf8');
+  assert.match(read('staedte/berlin.html'), /<img class="hero" src="\/media\/staedte\/berlin\.webp"[^>]+alt="Stimmungsbild Berlin"/);
+  assert.match(read('en/cities/rome.html'), /<img class="hero" src="\/media\/staedte\/rom\.webp"[^>]+alt="Illustrative view of Rome"/);
+  assert.doesNotMatch(read('staedte/zurich.html'), /<img/);
+});
