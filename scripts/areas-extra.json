@@ -19,7 +19,7 @@
   ] },
  "barcelona": {
   "maxKm": 6.5,
-  "drop": [{ "name": "Eixample Sud" }, { "name": "Ciutat Vella" }, { "name": "Sants-Montjuïc" }, { "name": "Sant Martí" }, { "name": "Sarrià - Sant Gervasi" }, { "name": "Horta-Guinardó" }, { "name": "Nou Barris" }],
+  "drop": [{ "name": "Eixample Sud" }, { "name": "l'Eixample" }, { "name": "Ciutat Vella" }, { "name": "Sants-Montjuïc" }, { "name": "Sant Martí" }, { "name": "Sarrià - Sant Gervasi" }, { "name": "Horta-Guinardó" }, { "name": "Nou Barris" }],
   "add": [{ "name": "El Born", "lat": 41.3850, "lon": 2.1833 }]
  },
  "madrid": { "add": [

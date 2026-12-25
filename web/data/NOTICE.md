@@ -23,7 +23,7 @@ Ablage (`v: 2`): spaltenweise statt Zeile für Zeile. `cols` hat je Feld aus `fi
 
 Als Viertel gilt, was in OpenStreetMap als `place=suburb`, `neighbourhood` oder `quarter` mit Namen eingetragen ist. Welche Ebene Mitwirkende wählen, ist je Stadt verschieden; StayMatch gleicht das nicht aus:
 
-- **Barcelona:** Der Eixample steht in fünf Namen (Eixample Sud, Dreta, Antiga und Nova Esquerra, l'Eixample); sie können nebeneinander auftauchen.
+- **Barcelona:** Der Eixample erscheint als seine drei Teilviertel (Dreta, Antiga und Nova Esquerra); die übergeordneten Einträge l'Eixample und Eixample Sud entfallen (`scripts/areas-extra.json`).
 - **Budapest:** 155 von 257 Einträgen sind `suburb`, darunter viele Wohnsiedlungen (Lakótelep) und Randgebiete ohne Orte für Reisende.
 - **Lissabon:** sehr feine Unterteilung in kleine Freguesias.
 - **Paris:** Arrondissements, Quartiers und kleine Inseln (Îlots) stehen gemischt.
@@ -38,7 +38,7 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 | --- | --- | --- | --- |
 | Amsterdam | `amsterdam.json` | 2026-11-13 | 18064 |
 | Antwerpen | `antwerpen.json` | 2026-11-14 | 3851 |
-| Barcelona | `barcelona.json` | 2026-11-13 | 16484 |
+| Barcelona | `barcelona.json` | 2026-11-13 | 16483 |
 | Berlin | `berlin.json` | 2026-11-13 | 20573 |
 | Bologna | `bologna.json` | 2026-11-14 | 3165 |
 | Brüssel | `brussel.json` | 2026-11-14 | 7115 |

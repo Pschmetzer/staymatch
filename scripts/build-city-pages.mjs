@@ -133,7 +133,7 @@ function datasetLd(d, name, url, lang, r) {
 
 // Hinweise zur Viertel-Ebene je Stadt (OSM trägt je Stadt unterschiedlich feine Ebenen ein; siehe web/data/NOTICE.md)
 const LEVEL_NOTES = {
-  barcelona: 'Der Eixample ist in OpenStreetMap in mehrere Teilviertel zerlegt (Dreta, Antiga und Nova Esquerra); sie können nebeneinander in einer Liste stehen.',
+  barcelona: 'Der Eixample erscheint hier als seine drei Teilviertel (Dreta, Antiga und Nova Esquerra); sie können nebeneinander in einer Liste stehen.',
   budapest: 'Ein großer Teil der Einträge sind Wohnsiedlungen (Lakótelep) und Stadtteile am Rand, die kaum Orte für Reisende haben.',
   lissabon: 'Lissabon ist in OpenStreetMap sehr fein in kleine Freguesias unterteilt; eine Gegend kann daher mehrfach auftauchen.',
 };
