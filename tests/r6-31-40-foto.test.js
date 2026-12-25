@@ -83,3 +83,13 @@ test('R6-38: Plakette Superhost/Gäste-Favorit auf dem Foto, nur wenn vorhanden'
   assert.equal(card('111').querySelector('.ph .trust').textContent, 'Gäste-Favorit');
   assert.equal(card('222').querySelector('.ph .trust'), null);
 });
+
+test('R6-34: ein Monatspreis bleibt „pro Monat“ und wird nicht auf Nächte umgerechnet', { skip }, async () => {
+  const body = searchBody([{ id: '111', price: 600, rating: '4.9', count: 90, beds: 5 }], false).replace('600 € Gesamtpreis', '1.800 € pro Monat');
+  const chrome = chromeMock({ trip: null });
+  const { doc } = makePage({ body, chrome });
+  await until(() => shadow(doc, 'sm-search')?.querySelector('.item.hotel'));
+  const price = shadow(doc, 'sm-search').querySelector('.item.hotel .price');
+  assert.match(price.querySelector('b').textContent, /^1\.?800\s€$/);
+  assert.match(price.querySelector('.muted').textContent, /^pro Monat/);
+});

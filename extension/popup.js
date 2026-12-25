@@ -118,6 +118,7 @@ function itemRow(i) {
 // R7: Einheit aus der Suche; ältere Einträge ohne isTotal: Reisesumme (stay) falls bekannt, sonst ohne Einheit
 function topPrice(l) {
   const M = v => window.StayMatchRank.money(v, l.currency);
+  if (l.monthly) return `${M(l.totalPrice)} ${t('search.unit.month')}`;
   if (l.isTotal === true) return t('popup.price.total', { p: M(l.totalPrice) });
   if (l.isTotal === false) return t('popup.price.night', { p: M(l.totalPrice) });
   return l.stay != null ? t('popup.price.total', { p: M(l.stay) }) : M(l.totalPrice);
@@ -259,7 +260,7 @@ function renderExtras(items) {
   const st = extraKeys.settings || {};
   const due = items.length >= 5 && Date.now() - (st.lastBackup || st.firstUse || 0) > BACKUP_MS && st.firstUse;
   $('backup').hidden = !due;
-  if (due) $('backup').replaceChildren(t('popup.backup'), h('button', { class: 'lnk', onclick: () => $('export').click() }, t('popup.backupBtn')));
+  if (due) $('backup').replaceChildren(t('popup.backup'), h('button', { class: 'lnk', onclick: () => exportJson(true) }, t('popup.backupBtn')));
   if (!st.firstUse) setSetting({ firstUse: Date.now() });
   const today = I.localDay(), stt = extraKeys.stats;
   $('stats').textContent = stt?.day === today && stt.rated ? t('popup.stats', { rated: stt.rated, opened: stt.opened || 0 }) : '';
@@ -289,9 +290,38 @@ $('sort').onchange = e => { sortBy = e.target.value; render(); saveUi(); };
 $('onlyBooked').onchange = e => { onlyBooked = e.target.checked; render(); saveUi(); };
 $('list').addEventListener('scroll', saveUi, { passive: true });
 function download(name, text, type) {
-  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click();
+  const url = URL.createObjectURL(new Blob([text], { type })), a = h('a', { href: url, download: name }); a.click();
+  setTimeout(() => URL.revokeObjectURL?.(url), 1000); // R6-146: erst nach dem Start des Downloads freigeben
 }
-$('export').onclick = () => exportJson(confirm(t('popup.exportConfirm')));
+// R6-145: Auswahlmenü mit Bestätigungsknopf statt confirm/prompt. Ein Feld für CSV, JSON und Löschen; Esc oder „Abbrechen“ schließt.
+let askFor = null;
+function closeAsk(focus) {
+  const b = askFor && $(askFor.id);
+  askFor = null; $('ask').hidden = true; b?.setAttribute('aria-expanded', 'false'); if (focus) b?.focus();
+}
+function openAsk(id, { title, ok, choices, hint = () => '', backup = () => false, run }) {
+  const again = askFor?.id === id;
+  closeAsk();
+  if (again) return;
+  askFor = { id, run, backup };
+  const sel = $('askChoice'), update = () => { $('askHint').textContent = hint(sel.value); $('askBackupRow').hidden = !backup(sel.value); };
+  $('askTitle').textContent = title; $('askOk').textContent = ok;
+  sel.replaceChildren(...choices.map(([value, label]) => h('option', { value }, label)));
+  sel.value = choices[0][0]; sel.onchange = update; update();
+  $('askBackup').checked = true; $('ask').hidden = false;
+  $(id).setAttribute('aria-expanded', 'true'); sel.focus();
+}
+$('askOk').onclick = async () => {
+  if (!askFor) return;
+  const { run, backup } = askFor, v = $('askChoice').value, save = backup(v) && $('askBackup').checked;
+  closeAsk(true);
+  await run(v, save);
+};
+$('askCancel').onclick = () => closeAsk(true);
+$('ask').onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); closeAsk(true); } }; // preventDefault: Chrome schlösse sonst das Popup
+$('export').onclick = () => openAsk('export', { title: t('popup.ask.json'), ok: t('popup.ask.download'),
+  choices: [['clean', t('popup.ask.json.clean')], ['full', t('popup.ask.json.full')]],
+  hint: v => t(v === 'full' ? 'popup.ask.json.fullHint' : 'popup.ask.json.cleanHint'), run: v => exportJson(v === 'full') });
 // Notizen, Namen, Reisedaten, Preisverlauf, Buchungen und Gastgeber-Kennungen sind persönlich: nur auf Wunsch mitnehmen
 function exportJson(withPrivate) {
   const ls = withPrivate ? listings : I.sanitizeListings(listings);
@@ -300,15 +330,17 @@ function exportJson(withPrivate) {
   download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };
-$('csv').onclick = () => {
-  // R7: wie beim JSON-Export nach Notizen fragen; Datum und Art als eigene Spalten (ISO-Datum)
-  const withNotes = confirm(t('popup.csvConfirm'));
+$('csv').onclick = () => openAsk('csv', { title: t('popup.ask.csv'), ok: t('popup.ask.download'),
+  choices: [['without', t('popup.ask.csv.without')], ['with', t('popup.ask.csv.with')]], run: v => exportCsv(v === 'with') });
+// R7: wie beim JSON-Export Notizen nur auf Wunsch; Datum und Art als eigene Spalten (ISO-Datum)
+function exportCsv(withNotes) {
   const iso = ts => ts ? I.localDay(new Date(ts)) : '';
   const cols = ['title', 'kind', 'locality', 'rating', 'reviewCount', 'pricePerNight', 'currency', 'checkin', 'checkout', 'lastSeen', 'vote', 'visits', ...(withNotes ? ['note'] : []), 'url'];
   const esc = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
-  const val = (i, c) => c === 'lastSeen' ? iso(i.lastSeen) : i[c];
+  // R6-147: deutsches Excel liest „4.9“ als Datum oder Text: Zahlen mit dem Dezimalzeichen der Sprache
+  const val = (i, c) => c === 'lastSeen' ? iso(i.lastSeen) : ['rating', 'pricePerNight'].includes(c) && typeof i[c] === 'number' ? I18n.dec(i[c]) : i[c];
   download('staymatch.csv', '\ufeff' + [cols.join(';'), ...Object.values(listings).map(i => cols.map(c => esc(val(i, c))).join(';'))].join('\n'), 'text/csv;charset=utf-8');
-};
+}
 // Chrome schließt das Popup oft, sobald der Dateidialog aufgeht: Import läuft in einem eigenen Tab (options.html).
 $('import').onclick = () => {
   const url = chrome.runtime?.getURL?.('options.html');
@@ -316,6 +348,7 @@ $('import').onclick = () => {
 };
 $('options').onclick = () => { try { chrome.runtime.openOptionsPage(); } catch { $('import').click(); } };
 $('file').onchange = async e => {
+  if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
   try {
     const parsed = I.parseImport(await I.readFileText(e.target.files[0]), { isRoomUrl, isCdnImage });
     const { entries, skipped } = parsed;
@@ -430,11 +463,10 @@ $('share').onclick = async () => {
 // Löschen getrennt nach Art; Einstellungen bleiben immer erhalten
 // Vor „verlauf“ und „alles“ Sicherung anbieten; danach ein Rückgängig-Knopf, solange das Popup offen ist
 let undoSnap = null;
-$('wipe').onclick = async () => {
-  const kind = prompt(t('popup.wipe.prompt'), t('popup.wipe.default'));
-  if (!kind) return;
-  const ALIAS = { history: 'verlauf', cache: 'zwischenspeicher', trip: 'reise', 'this trip': 'diese reise', all: 'alles', everything: 'alles' };
-  const k0 = kind.trim().toLowerCase(), k = ALIAS[k0] || k0;
+$('wipe').onclick = () => openAsk('wipe', { title: t('popup.ask.wipe'), ok: t('popup.ask.delete'),
+  choices: [['verlauf', t('opts.wipe.verlauf')], ['zwischenspeicher', t('opts.wipe.zwischenspeicher')], ['reise', t('opts.wipe.reise')], ['diese reise', t('popup.ask.wipe.this')], ['alles', t('opts.wipe.alles')]],
+  hint: k => k === 'diese reise' ? t('popup.ask.wipe.thisHint') : '', backup: k => k === 'verlauf' || k === 'alles', run: wipe });
+async function wipe(k, backup) {
   const all = await chrome.storage.local.get(null);
   const keys = Object.keys(all);
   const pick = {
@@ -445,14 +477,13 @@ $('wipe').onclick = async () => {
     'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || x === 'priceLog' || x === 'visits' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
     alles: x => x !== 'settings',
   }[k];
-  if (!pick) { alert(t('popup.wipe.bad')); return; }
   const del = keys.filter(pick);
   if (!del.length) return;
-  if ((k === 'verlauf' || k === 'alles') && confirm(t('popup.wipe.backup'))) exportJson(true);
+  if (backup) exportJson(true);
   undoSnap = Object.fromEntries(del.map(x => [x, all[x]]));
   await chrome.storage.local.remove(del); await load();
   $('list').prepend(h('div', { class: 'item muted', role: 'status' }, t('popup.wipe.done', { n: del.length }), h('button', { class: 'lnk', onclick: async () => { if (undoSnap) { await chrome.storage.local.set(undoSnap); undoSnap = null; await load(); } } }, t('popup.undo'))));
-};
+}
 // R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download; StayMatch nutzt sie nicht)
 function aiStatus(g) {
   const apis = ['LanguageModel', 'Summarizer', 'Translator', 'LanguageDetector'].filter(k => k in g);
