@@ -51,6 +51,7 @@
     return withLock('staymatch:' + KEY(id), () => doSaveLocked(id, patch));
   }
   async function doSaveLocked(id, patch) {
+    if (!alive()) return { id, ...patch };
     const old = (await getListing(id)) || { id, firstSeen: Date.now(), visits: 0 };
     const item = { ...old, ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
     // R6-135: früher gespeicherte Bewertungstexte beim nächsten Schreiben durch die Zählung ersetzen
@@ -421,10 +422,32 @@
     placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
   }
 
+  // ---------- R6-139: nach einem Update der Erweiterung wirft jeder chrome.*-Aufruf „Extension context invalidated“ ----------
+  // Ein Wächter für alle Einstiege: beim ersten Fehlschlag alles anhalten und im Panel zum Neuladen auffordern.
+  let dead = false;
+  const stoppers = [];
+  const onStop = f => stoppers.push(f);
+  function alive() {
+    if (dead) return false;
+    if (chrome.runtime?.id) return true;
+    dead = true;
+    for (const f of stoppers.splice(0)) { try { f(); } catch {} }
+    for (const id of ['sm-search', 'sm-room']) {
+      const box = rootOf(id)?.querySelector('.box');
+      if (!box) continue;
+      // Knöpfe täten nichts mehr (außer ✕); der Notiztext bleibt lesbar und kopierbar
+      for (const e of box.querySelectorAll('.body button, .body input, .head button:not(:last-child)')) e.disabled = true;
+      for (const e of box.querySelectorAll('textarea')) e.readOnly = true;
+      box.querySelector('.body').prepend(h('div', { class: 'err', role: 'alert' }, t('panel.stale')));
+    }
+    return false;
+  }
+
   // ---------- Router: Airbnb wechselt Seiten ohne Neuladen ----------
   // ---------- Tastenkürzel (Alt+Shift+Buchstabe, nicht beim Tippen in Feldern). Module tragen ihre Tasten ein. ----------
   const keys = {};
   function onKey(e) {
+    if (!alive()) return;
     if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
     if (e.repeat) return; // gehaltene Taste toggelt nicht im Dauertakt
     const t = e.composedPath?.()[0] || e.target;
@@ -443,6 +466,7 @@
   keys.KeyD = () => { say(settings.panelSide === 'left' && !settings.panelPos ? t('panel.say.dockedRight') : t('panel.say.dockedLeft')); dockToggle(); };
   keys.KeyM = () => { for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); say(box.classList.contains('min') ? t('panel.say.collapsed') : t('panel.say.expanded')); } } };
   document.addEventListener('keydown', onKey, true);
+  onStop(() => { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', reposition); });
   // R5-124: dieselben Aktionen über chrome.commands, mit selbst gewählten Tasten (Alt+Shift wechselt bei manchen das Tastaturlayout)
   const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK' };
   chrome.runtime?.onMessage?.addListener((msg, sender) => {
@@ -456,7 +480,7 @@
   const isList = path => /^\/s\//.test(path) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { alive, onStop, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
     if (!SMC.search || !SMC.room) {
@@ -476,6 +500,7 @@
       if (on) observer.observe(document.body, { childList: true, subtree: true }); else observer.disconnect();
     }
     function route() {
+      if (!alive()) return;
       watch();
       reposition();
       const path = location.pathname;
@@ -497,6 +522,7 @@
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten
     const hook = () => {
     observer = new MutationObserver(muts => {
+      if (!alive()) return;
       // eigene Änderungen ignorieren
       const ours = n => n?.nodeType === 1 && !!n.closest('[data-staymatch]');
       if (muts.every(m => ours(m.target) || (m.addedNodes.length && [...m.addedNodes].every(ours)))) return;
@@ -504,11 +530,18 @@
     });
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
     // R7: mit Navigation API kein zusätzliches popstate (sonst lief route() bei Zurück doppelt)
+    const onNav = () => route(), onEntry = () => watch();
     if (window.navigation?.addEventListener) {
-      window.navigation.addEventListener('navigatesuccess', () => route());
-      window.navigation.addEventListener('currententrychange', () => watch()); // auch wenn die Navigation der Seite nicht „erfolgreich“ endet
+      window.navigation.addEventListener('navigatesuccess', onNav);
+      window.navigation.addEventListener('currententrychange', onEntry); // auch wenn die Navigation der Seite nicht „erfolgreich“ endet
+      onStop(() => { window.navigation.removeEventListener('navigatesuccess', onNav); window.navigation.removeEventListener('currententrychange', onEntry); });
     }
-    else { setInterval(() => { if (location.href !== lastUrl) route(); }, 1000); window.addEventListener('popstate', () => route()); }
+    else {
+      const poll = setInterval(() => { if (alive() && location.href !== lastUrl) route(); }, T.poll ?? 1000);
+      window.addEventListener('popstate', onNav);
+      onStop(() => { clearInterval(poll); window.removeEventListener('popstate', onNav); });
+    }
+    onStop(() => { observer.disconnect(); watching = false; clearTimeout(debounce); clearTimeout(emptyTimer); });
     route();
     };
     T.api = { route, handleSearch: () => SMC.search.handle(), handleRoom: id => SMC.room.handle(id), checkEmpty: () => SMC.search.checkEmpty(), onKey };

@@ -112,6 +112,7 @@
   }
 
   async function handleSearch() {
+    if (!SMC.alive()) return;
     const current = P.parseSearch(document);
     if (!current.length) return; // leeres Ergebnis meldet checkEmpty() nach einer Wartezeit
     // Signatur: auch nachgeladene Preise und Sterne ändern sie, sonst bleibt das Panel veraltet
@@ -242,6 +243,7 @@
 
   // Nach einer Wartezeit noch keine Unterkünfte gelesen → klare Meldung statt leerem Panel
   function checkEmpty() {
+    if (!SMC.alive()) return;
     if (!SMC.isList(location.pathname) || lastView) return;
     if (P.parseSearch(document).length) return handleSearch().catch(() => {}); // R7: erst prüfen, dann (teure) Diagnose
     const d = P.diagnose(document);
@@ -529,7 +531,8 @@
     b.style.transform = measured ? 'translateY(-100%)' : '';
   }
   let resizeFrame = 0;
-  window.addEventListener('resize', () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(applyBadges); });
+  const onResize = () => { if (!SMC.alive()) return; cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(applyBadges); };
+  window.addEventListener('resize', onResize);
   function applyBadges() {
     if (!lastView) return;
     const byId = new Map(lastView.ranked.map(l => [l.id, l]));
@@ -627,7 +630,13 @@
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(SMC.rootOf('sm-search')?.activeElement?.tagName || '');
     if (open() && !typing && ageText() !== shownAge) renderSearch();
   }
-  document.addEventListener('visibilitychange', () => { onVisible().catch(e => console.debug('StayMatch:', e)); });
+  const onVisibility = () => { if (SMC.alive()) onVisible().catch(e => console.debug('StayMatch:', e)); };
+  document.addEventListener('visibilitychange', onVisibility);
+  SMC.onStop(() => {
+    window.removeEventListener('resize', onResize);
+    document.removeEventListener('visibilitychange', onVisibility);
+    for (const b of document.querySelectorAll('[data-staymatch-badge]')) b.remove(); // Klick darauf liefe ins Leere
+  });
 
   window.StayMatchContent.search = { handle: handleSearch, checkEmpty, reset() { lastSig = ''; lastView = null; } };
 })();

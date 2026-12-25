@@ -118,11 +118,13 @@
   }
   // Neu lesen und Panel neu bauen; nicht, solange jemand im Panel arbeitet (der Neuaufbau nähme Fokus und Eingabe mit)
   function reread(id) {
+    if (!SMC.alive()) return;
     if (!location.pathname.includes(id)) return;
     if (roomTimers.has(id) || SMC.rootOf('sm-room')?.activeElement) return setTimeout(() => reread(id), 1500);
     handleRoom(id, 1, true).catch(e => console.debug('StayMatch:', e));
   }
   async function handleRoom(id, attempt = 0, again = false) {
+    if (!SMC.alive()) return;
     await SMC.ready; // Pause-Einstellung zuerst laden
     const old = await getListing(id);
     const recent = old && Date.now() - old.lastSeen < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch
@@ -333,11 +335,13 @@
   }
 
   // R7 E: Kopier-Warnung, wenn auf der Unterkunftsseite Telefonnummer oder Mailadresse markiert und kopiert wird
-  document.addEventListener('copy', () => {
-    if (!currentRoom || !P.ROOM_RE.test(location.pathname) || !X) return;
+  const onCopy = () => {
+    if (!SMC.alive() || !currentRoom || !P.ROOM_RE.test(location.pathname) || !X) return;
     const sel = String(document.getSelection?.() || '');
     if (X.contactLike(sel)) currentRoom.warnContact();
-  }, true);
+  };
+  document.addEventListener('copy', onCopy, true);
+  SMC.onStop(() => { document.removeEventListener('copy', onCopy, true); for (const id of roomTimers.values()) clearTimeout(id); roomTimers.clear(); });
   keys.KeyL = () => { if (P.ROOM_RE.test(location.pathname) && currentRoom) { SMC.say(currentRoom.item.vote === 1 ? t('room.say.likeRemoved') : t('room.say.likeSet')); currentRoom.setVote(1); } };
   keys.KeyN = () => { if (P.ROOM_RE.test(location.pathname) && currentRoom) { SMC.say(currentRoom.item.vote === -1 ? t('room.say.dislikeRemoved') : t('room.say.dislikeSet')); currentRoom.setVote(-1); } };
   window.StayMatchContent.room = { handle: handleRoom, refresh: refreshRoom, reread };

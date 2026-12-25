@@ -108,3 +108,23 @@ test('R6-138: Neuaufbau ohne Änderung schreibt weder Sammlung noch letzte Suche
   await api.handleSearch();
   assert.deepEqual(writes.filter(k => k === 'pool' || k === 'lastSearch').sort(), ['lastSearch', 'pool']);
 });
+
+test('R6-139: nach einem Erweiterungsupdate ruhen Beobachter und Tasten, das Panel bittet ums Neuladen', { skip }, async () => {
+  const chrome = chromeMock();
+  const { w, doc, api } = makePage({ body: searchBody(), chrome });
+  await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  delete chrome.runtime.id;
+  let calls = 0;
+  for (const k of ['get', 'set', 'remove']) chrome.storage.local[k] = () => { calls++; throw new Error('Extension context invalidated.'); };
+  doc.body.append(doc.createElement('div'));
+  await until(() => /neu/.test(shadow(doc, 'sm-search').textContent) && !doc.querySelector('[data-staymatch-badge]'));
+  const box = shadow(doc, 'sm-search').querySelector('.box');
+  assert.match(box.textContent, /Lade die Seite neu/);
+  assert.ok([...box.querySelectorAll('.body button')].every(b => b.disabled));
+  assert.equal(doc.querySelectorAll('[data-staymatch-badge]').length, 0);
+  await api.handleSearch();
+  api.route();
+  doc.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'KeyV', altKey: true, shiftKey: true, bubbles: true }));
+  await sleep(30);
+  assert.equal(calls, 0);
+});

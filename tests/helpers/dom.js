@@ -58,7 +58,7 @@ function chromeMock(initial = {}) {
       onChanged: { addListener: f => listeners.push(f) },
     },
     i18n: { getUILanguage: () => 'de' }, // Erweiterungsseiten bleiben in Tests deutsch, der Englisch-Test überschreibt das
-    runtime: { getManifest: () => ({ version: JSON.parse(src('manifest.json')).version }) },
+    runtime: { id: 'staymatch-test', getManifest: () => ({ version: JSON.parse(src('manifest.json')).version }) },
   };
 }
 
