@@ -17,7 +17,7 @@ Stand Branch `feat/r7-alles` (2026-11-13). Alles andere aus [IDEEN-runde7.md](ID
 
 ## Produkt-Entscheidungen
 10. **Neue Rechte im Plugin** (Web-Store-Neuprüfung): `alarms` (Nachschau-Erinnerung), `sidePanel` (Seitenleiste), `activeTab` (fremde Unterkunft merken), `optional_host_permissions` für weitere Airbnb-Domains, Service Worker für Tastenkürzel und Datenumzug.
-11. **Chrome Built-in AI**: Bewertungs-Zusammenfassung usw. ohne Server möglich, aber Modell-Download mehrerer GB. Bisher nur Erkennung im Popup gebaut.
+11. **Chrome Built-in AI**: Bewertungs-Zusammenfassung usw. ohne Server möglich, aber Modell-Download mehrerer GB. Stand 25.12.2026: R7-691 bis R7-698 sind gebaut (nur auf Klick, Modell-Download erst nach Zustimmung; bitte mit dem PR bestätigen), R7-699 abgelehnt. R7-681 bis R7-690 sind offen.
 12. **Fehler melden ohne GitHub-Konto**: Empfänger und Datenschutztext?
 13. **Übersetzung des Plugins**: Texte als Schlüssel in `i18n.js`, Speicherformat ändert sich (Umzug alter Merklisten nötig). Englische Store-Texte festlegen.
 14. **sm_trip nur mit Plugin**: Viertel-Finder schreibt `sm_trip` nur noch, wenn das Plugin erkannt wird. Behalten?
