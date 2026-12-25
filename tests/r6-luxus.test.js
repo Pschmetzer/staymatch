@@ -53,3 +53,15 @@ test('R6-6: Wünsche wiegen mit „Luxus“ mehr', () => {
   assert.equal(R.weightsFor(2, ['luxury']).wishes, 0.3);
   assert.equal(R.weightsFor(2, ['quiet']).wishes, 0.2);
 });
+
+test('R6-7: Luxe, Plus und „Seltener Fund“ als Kennzeichnung', () => {
+  require('../extension/parse.js');
+  const P = globalThis.StayMatchParse;
+  assert.deepEqual(P.tierBadges(['Airbnb Luxe', 'Rare find', 'Wohnung mit Plus-Ausstattung']), ['Luxe', 'Seltener Fund']);
+  assert.deepEqual(P.tierBadges(['Plus']), ['Plus']);
+  assert.equal(lux('Neu', { badges: ['Luxe'] }).level, 0.9);
+  assert.equal(lux('Neu', { badges: ['Plus'] }).state, true);
+  assert.equal(lux('Neu', { badges: ['Seltener Fund'] }).state, null, 'selten heißt nicht Luxus');
+  assert.equal(lux('Suite', { badges: ['Seltener Fund'] }).state, null);
+  assert.ok(lux('Neu', { badges: ['Plus'] }).words.includes('Plus'));
+});

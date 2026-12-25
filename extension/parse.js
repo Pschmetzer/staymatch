@@ -82,6 +82,9 @@
   // R5-95: Badge-Art vereinheitlichen, egal in welcher Sprache Airbnb den Text liefert
   const FAV_RE = /Gäste-?Favorit|Guest favou?rite|Coup de c(?:œ|oe)ur|Préféré des voyageurs|Preferito dagli ospiti|Gasten-?favoriet|Favorito (?:dos hóspedes|entre huéspedes)|Ulubione/i;
   const BADGE_FAV = 'Gäste-Favorit'; // interne Kennung (gespeicherte Daten, Vergleiche); angezeigt wird sie über rank.badgeLabel
+  // R6-7: Qualitäts-Kennzeichen auf der Karte, nur als ganze Zeile (Titel wie „Luxe Loft“ zählen nicht). Ungeprüft live.
+  const TIERS = [[/^(?:airbnb )?luxe$/i, 'Luxe'], [/^(?:airbnb )?plus$/i, 'Plus'], [/^(?:seltener fund|rare find)$/i, 'Seltener Fund']];
+  const tierBadges = lines => TIERS.filter(([re]) => lines.some(l => re.test(l))).map(([, b]) => b);
   function normBadge(b) {
     const t = b?.loggingContext?.badgeType, txt = b?.text || '';
     if (/GUEST_FAVOU?RITE/i.test(t || '') || FAV_RE.test(txt)) return BADGE_FAV;
@@ -286,7 +289,7 @@
         }
       }
     } catch {}
-    return lines.find(l => l.length >= 4 && l.length < 120 && /\p{L}{3}/u.test(l) && !/^[★⭐☆*\s]*\d/.test(l) && !CUR_RE.test(l) && !FAV_RE.test(l) && !isNewLabel(l)) || '';
+    return lines.find(l => l.length >= 4 && l.length < 120 && /\p{L}{3}/u.test(l) && !/^[★⭐☆*\s]*\d/.test(l) && !CUR_RE.test(l) && !FAV_RE.test(l) && !isNewLabel(l) && !tierBadges([l]).length) || '';
   }
   // Wunschliste-Herz einer Karte nur LESEN (nichts wird geklickt): true = gespeichert, false = nicht, null = Herz nicht erkannt
   const HEART_ON = /entfernen|gespeichert|remove|\bsaved\b|retirer|enregistré|eliminar|guardad[oa]|rimuovi|salvat[oa]|verwijder|opgeslagen|usuń|zapisan/i;
@@ -325,7 +328,7 @@
         rating: rt.value, reviewCount: rt.count, isNew,
         ...priceFields(priceLine, px, null),
         lat: null, lon: null, multiUnit: isMultiUnit(txt),
-        ...details(lines), ...detailsExt(lines), badges: [FAV_RE.test(txt) && BADGE_FAV, /Superhost|Superanfitri/i.test(txt) && 'Superhost'].filter(Boolean),
+        ...details(lines), ...detailsExt(lines), badges: [FAV_RE.test(txt) && BADGE_FAV, /Superhost|Superanfitri/i.test(txt) && 'Superhost', ...tierBadges(lines)].filter(Boolean),
         image: safeImage(card.querySelector('img')?.src), source: 'dom', wishlisted: heartOf(card),
       };
     }).filter(x => x.id);
@@ -355,6 +358,9 @@
       const fromS = Object.fromEntries(Object.entries(s).filter(([k, v]) => v != null && v !== '' && !skip.includes(k) && !(KEEP_DOM.includes(k) && empty(v) && c[k] != null && !empty(c[k]))));
       const merged = { ...c, ...fromS, id: c.id, source: 'state+dom', coordsMissing: s.lat == null || s.lon == null, priceFromDom: stale };
       if (stale && !c.priceWord) merged.isTotal = s.isTotal;
+      // R6-7: ein Kennzeichen von der Karte geht nicht verloren, wenn der State andere Plaketten hat
+      const tiers = (c.badges || []).filter(b => TIERS.some(([, x]) => x === b));
+      if (tiers.length) merged.badges = [...new Set([...(merged.badges || []), ...tiers])];
       if (s.title) merged.titleFallback = false;
       // R5-98: DOM-Preis noch nicht da → der State-Preis kann nach Datumswechsel veraltet sein
       if (c.totalPrice == null && s.totalPrice != null) merged.priceStale = true;
@@ -540,7 +546,7 @@
   }
 
   root.StayMatchParse = {
-    ratingFromAria, isNewLabel, isMultiUnit, normBadge, priceOf, decodeId, findKey,
+    ratingFromAria, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE,
     bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, cancellation, bookPrice, NIGHT_RE, safeImage, hostInfo, scamSignals, touristTax, TOTAL_RE,
   };

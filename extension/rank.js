@@ -249,7 +249,7 @@
   // Treffer-Wörter für die Anzeige, ohne Doppelungen und in Originalschreibweise des Titels
   // R7: eine Stelle für „Superhost oder Gäste-Favorit“ (vorher dreimal dieselbe Regex)
   // Plakette zur Anzeige: „Gäste-Favorit“ ist die interne Kennung, angezeigt wird sie in der Sprache der Oberfläche
-  const badgeLabel = b => (/^g[äa]ste-?favorit$/i.test(String(b)) ? t('rank.badge.fav') : b);
+  const badgeLabel = b => (/^g[äa]ste-?favorit$/i.test(String(b)) ? t('rank.badge.fav') : /^(?:seltener fund|rare find)$/i.test(String(b)) ? t('rank.badge.rare') : b);
   const isTrusted = l => (l.badges || []).some(b => /favorit|superhost/i.test(b));
   const GLOBAL_RE = new Map(); // R7: globale Fassung je Muster nur einmal bauen
   const hits = (re, txt) => { let g = GLOBAL_RE.get(re); if (!g) GLOBAL_RE.set(re, g = new RegExp(re.source, 'gi')); g.lastIndex = 0; const out = []; for (const m of txt.matchAll(g)) { const w = m[0].trim(); if (w && !out.some(x => x.toLowerCase() === w.toLowerCase())) out.push(w); } return out; };
@@ -273,6 +273,9 @@
     if (PRIVATE_ROOM.test(txt) || SHARED_ROOM.test(txt)) return { state: false, words: [], level: 0 };
     const soft = hits(LUX_SOFT, txt), strong = hits(LUX_STRONG, txt), weak = hits(LUX_WEAK, txt).filter(w => !strong.some(x => x.toLowerCase() === w.toLowerCase()));
     const badge = (l.badges || []).some(b => /luxe|luxury|luxus/i.test(b));
+    // R6-7: „Plus“ zählt wie ein starkes Wort, „Seltener Fund“ sagt nur etwas über die Nachfrage (wie ein Werbewort)
+    if ((l.badges || []).some(b => /^(?:airbnb )?plus$/i.test(b)) && !strong.includes('Plus')) strong.push('Plus');
+    if ((l.badges || []).some(b => /^(?:seltener fund|rare find)$/i.test(b))) soft.push(t('rank.badge.rare'));
     const med = ctx?.medianNight?.[normCur(l.currency) || '€'];
     const pn = perNight(l, ctx?.nights ?? l.nights);
     const pricey = !!(med && pn && pn >= med * 1.8);
