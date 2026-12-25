@@ -274,3 +274,34 @@ test('R5-104: Noten werden an der Streuung der Seite gemessen', () => {
   // unter 5 Noten: feste Skala
   assert.equal(part(page.slice(0, 4), 'n0'), R.ratingScore(4.7, 200, 4.6));
 });
+
+test('R7-130: Preiszeilen aus Betrag × Währung × Reihenfolge × Trennzeichen ergeben den Sollwert', () => {
+  // fester Startwert: ein Fehlschlag lässt sich wiederholen
+  let seed = 130; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const amounts = [7, 99, 702, 1000, 1234, 9999, 12500, 123456, 1234567];
+  for (let i = 0; i < 20; i++) amounts.push(1 + Math.floor(rnd() * 10 ** (1 + Math.floor(rnd() * 6))));
+  const group = (n, sep) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  const indian = n => { const s = String(n); return s.length <= 3 ? s : s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + s.slice(-3); };
+  // [Schreibweise der ganzen Zahl, Dezimalzeichen]
+  const styles = [
+    [n => String(n), ','], [n => String(n), '.'],
+    [n => group(n, '.'), ','], [n => group(n, ','), '.'], [indian, '.'],
+    ...[' ', '\u00a0', '\u202f', '\u2009', '\u2019', "'"].flatMap(sep => [[n => group(n, sep), ','], [n => group(n, sep), '.']]),
+  ];
+  const currencies = ['€', '$', 'US$', 'CA$', 'R$', 'MX$', '£', '¥', '₹', 'CHF', 'zł', 'Kč', 'Ft', 'SEK', 'lei', 'kr'];
+  const orders = [(a, c, gap) => a + gap + c, (a, c, gap) => c + gap + a];
+  const wraps = [x => x, x => `${x} pro Nacht`, x => `${x} Gesamtpreis`, x => `4 Nächte: ${x}`];
+  const bad = [];
+  let count = 0;
+  for (const amount of amounts) for (const cur of currencies) for (const order of orders) for (const [fmt, dec] of styles) {
+    const cents = rnd() < 0.3 ? 1 + Math.floor(rnd() * 99) : null;
+    const want = cents == null ? amount : Number(`${amount}.${String(cents).padStart(2, '0')}`);
+    const text = fmt(amount) + (cents == null ? '' : dec + String(cents).padStart(2, '0'));
+    const line = wraps[count % wraps.length](order(text, cur, ['', ' ', '\u00a0', '\u202f'][Math.floor(rnd() * 4)]));
+    const got = P.priceOf(line);
+    count++;
+    if (got.amount !== want || got.currency !== cur) bad.push(`${JSON.stringify(line)} → ${got.amount} ${got.currency}, erwartet ${want} ${cur}`);
+  }
+  assert.ok(count > 10000, String(count));
+  assert.deepEqual(bad.slice(0, 10), [], `${bad.length} von ${count} falsch`);
+});
