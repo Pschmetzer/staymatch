@@ -135,7 +135,7 @@ Dateipfade: `ext/` = `extension/`.
 - [x] R5-106 🟠 `ext/rank.js:98-100,280-282`: 2 Personen und 1 Bett ergibt 0,65 und „1 Betten für 2“. Paare teilen ein Bett, dazu Singular/Plural. Schon umgesetzt: `bedScore` gibt Paaren mit einem Bett 1,0, Singular/Plural über `.one`/`.other` (Test „R5-106“).
 - [x] R5-107 🟠 `ext/rank.js:306,176`: Favoriten/Superhost-Bonus zählt doppelt (steckt schon in der Note). Schon umgesetzt: kein Extra-Bonus für Favorit/Superhost mehr (Test „R5-107“).
 - [x] R5-108 🟠 `ext/rank.js:172-175,207-210`: `WHOLE_PLACE` kennt „Entire rental unit“, „Logement entier“, „Intero appartamento“ nicht. Schon umgesetzt: `WHOLE_PLACE` erkennt alle drei Formen (Test „R5-108“).
-- R5-109 🟠 `ext/rank.js:302-303`: Nur besuchte Inserate bekommen Abzüge für Warnungen, unbesuchte nicht. Überlebensverzerrung. Als getrenntes Kennzeichen zeigen.
+- [x] R5-109 🟠 `ext/rank.js:302-303`: Nur besuchte Inserate bekommen Abzüge für Warnungen, unbesuchte nicht. Überlebensverzerrung. Als getrenntes Kennzeichen zeigen. Umgesetzt (Status: PR): Besuchs-Warnungen ändern den Passt-Wert nicht mehr, sondern stehen als eigenes Kennzeichen (`visitWarnings`) an der Karte.
 - R5-110 🟠 `ext/rank.js:81-88`: Preise <20 % des Seitenmedians (Lesefehler) bekommen 0,8. Als unplausibel markieren.
 - R5-111 🟠 `ext/rank.js:15-19,20-29,34-40`: Nächstes Viertel bis 1500 m statt Interpolation, Teilnamen-Treffer (`needle.length>=4`, „Mitte“) ohne Stadtbezug.
 - R5-112 🟠 `ext/rank.js:328-337` und `ext/content-search.js:11-18`: `filterListings` und `passes` doppelt gepflegt. `compareRows` ohne Hervorhebung des Besten, ohne Bäder, ohne Link.
