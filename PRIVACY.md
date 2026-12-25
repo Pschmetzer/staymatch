@@ -38,6 +38,12 @@ Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
 - Speicher im Browser und im Plugin: Die Daten bleiben auf deinem Gerät. Der Zugriff darauf ist für die Funktionen nötig, die du nutzt (§ 25 Abs. 2 Nr. 2 TDDDG).
 - Du bist nicht verpflichtet, Daten anzugeben. Ohne Abruf der Seite oder ohne Ortsnamen funktionieren die Seite bzw. die Suche aber nicht. Es gibt keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO.
 
+## Deine Rechte
+- Soweit wir personenbezogene Daten über dich verarbeiten: Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18) und, soweit die Voraussetzungen vorliegen, Datenübertragbarkeit (Art. 20).
+- **Widerspruch (Art. 21):** Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen.
+- **Beschwerde (Art. 77):** bei einer Datenschutz-Aufsichtsbehörde, insbesondere dort, wo du wohnst oder arbeitest oder wo du den Verstoß vermutest.
+- Was nur auf deinem Gerät gespeichert ist, kannst du selbst ansehen und löschen.
+
 ## Kontakt
 Fragen oder Löschwünsche: Issue im Repository https://github.com/Pschmetzer/staymatch/issues (bitte keine persönlichen Daten in öffentliche Issues schreiben).
 
