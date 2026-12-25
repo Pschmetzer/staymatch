@@ -35,7 +35,7 @@ const cleanName = s => String(s).replace(/\s+/g, ' ').trim();
 export function normalizeRows(fields, rows, bbox) {
   const I = Object.fromEntries(fields.map((f, i) => [f, i]));
   const tagCols = fields.map((f, i) => i).filter(i => i > 1 && fields[i] !== 'name' && fields[i] !== 'wikidata');
-  const known = new Set(Object.values(C.CATEGORIES).flatMap(c => c.tags.map(([k, v]) => `${k}=${v}`)));
+  const known = new Set([...Object.values(C.CATEGORIES).flatMap(c => c.tags), ...C.EXTRA_TAGS].map(([k, v]) => `${k}=${v}`));
   const [s, w, n, e] = bbox, m = BBOX_MARGIN;
   const stats = { in: rows.length, outside: 0, empty: 0, placeCleared: 0, longNames: [] };
   const out = [];
