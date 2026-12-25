@@ -548,8 +548,9 @@
       (parts.beds >= 1 ? why : warn).push(t('rank.beds.line', { cap, br: l.bedrooms != null ? t('rank.beds.bedrooms', { n: l.bedrooms }) : '', people }));
       if (parts.beds < 1) short.warn.push(byGuests ? cap : t('rank.beds.short', { n: l.sleeps ?? l.beds, people }));
       if (parts.beds <= 0.25) unsuitableReasons.push(t('rank.beds.unsuitable', { people }));
-    } else if (!solo && people && l.bedrooms != null && l.bedrooms * 3 < people) {
-      warn.push(t('rank.beds.bedroomsOnly', { n: l.bedrooms, people }));
+    } else if (!solo && people && l.bedrooms != null && l.bedrooms * 3 < people && (l.bedrooms > 0 || people > 2)) {
+      // R6-95: ein Studio (0 Schlafzimmer) ist für ein Paar normal, erst ab 3 Personen ein Hinweis
+      warn.push(l.bedrooms ? t('rank.beds.bedroomsOnly', { n: l.bedrooms, people }) : t('rank.beds.studio', { people }));
     }
 
     // Bäder, Unterkunftsart, gewerblicher Gastgeber (Nr. 573–575). Kleine Abzüge, keine Teile der Gewichtung.

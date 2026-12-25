@@ -134,6 +134,11 @@
   // Bettenzahl ohne Bettart („3 Betten“)
   const BEDS_RE = /(\d+)\s*(?:Betten|Bett|beds?|lits?|camas?|letti|letto|bedden|bed|łóżka|łóżko|łóżek|sängar|säng|senger|senge|seng|vuodetta|vuode|κρεβάτια|κρεβάτι|postele|postelí|postel|lůžka|lůžko|lůžek|yatak)(?![\p{L}])/iu;
 
+  // R6-95: „Studio“ = kein eigenes Schlafzimmer (0, nicht „unbekannt“). Nur ein Abschnitt, der die Art nennt
+  // („Studio“, „Studio in Rom“, „Ganzes Studio“), nicht „Fitness-Studio“ oder ein Name wie „Studio Ghibli Loft“.
+  const STUDIO_RE = /^(?:(?:ganzes|entire|gesamtes) )?(?:studio(?:[- ](?:apartment|wohnung|flat))?|monolocale|estudio|estúdio)(?:$| (?:in|im|à|en|a|em|w|na)\s)/iu;
+  const isStudio = lines => lines.join(' | ').split(/[|·•]/).some(p => STUDIO_RE.test(p.trim()));
+
   function details(lines) {
     const t = lines.join(' | ').replace(CRIB_RE, '');
     const g = re => { const m = t.match(re); return m ? +m[1] : null; };
@@ -146,7 +151,7 @@
       beds = any ? n : null;
     }
     return {
-      bedrooms: g(/(\d+)\s*(?:Schlafzimmer|bedrooms?|chambres?|dormitorios?|habitaci(?:ón|ones)|camere|camera da letto|slaapkamers?|quartos?|sypialni\w*|soveværelser?|sovrum|soverom|makuuhuonetta|makuuhuone\w*|υπνοδωμάτι\w*|ložnic\w*|yatak odası)/i),
+      bedrooms: g(/(\d+)\s*(?:Schlafzimmer|bedrooms?|chambres?|dormitorios?|habitaci(?:ón|ones)|camere|camera da letto|slaapkamers?|quartos?|sypialni\w*|soveværelser?|sovrum|soverom|makuuhuonetta|makuuhuone\w*|υπνοδωμάτι\w*|ložnic\w*|yatak odası)/i) ?? (isStudio(lines) ? 0 : null),
       beds,
       baths: bath ? +bath[1].replace(',', '.') : null,
       // R7: alle Sprachen der Manifest-Domains

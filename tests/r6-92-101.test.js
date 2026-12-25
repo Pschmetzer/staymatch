@@ -35,3 +35,14 @@ test('R6-94: Höchstzahl an Gästen wird gelesen und begrenzt die Betten-Wertung
   const r = R.scoreListing({ id: '1', title: 'A', maxGuests: 4, beds: null, rating: 4.8, reviewCount: 50 }, { people: 6 });
   assert.match(r.warn.join(' | '), /max\. 4 Gäste für 6/);
 });
+
+test('R6-95: „Studio“ heißt 0 Schlafzimmer', () => {
+  for (const lines of [['Studio', '1 Bett'], ['2 Gäste · Studio · 1 Bett · 1 Bad'], ['Studio in Rom'], ['Ganzes Studio'], ['Studio-Apartment in Wien'], ['Monolocale a Roma']])
+    assert.equal(P.details(lines).bedrooms, 0, lines.join());
+  for (const lines of [['Fitness-Studio im Haus'], ['Studio Ghibli Loft'], ['Wohnung in Rom']])
+    assert.equal(P.details(lines).bedrooms, null, lines.join());
+  assert.equal(P.details(['Studio in Rom', '1 Schlafzimmer']).bedrooms, 1);
+  const warn = people => R.scoreListing({ id: '1', title: 'A', bedrooms: 0, beds: null, rating: 4.8, reviewCount: 50 }, { people }).warn.join(' | ');
+  assert.match(warn(4), /Studio ohne eigenes Schlafzimmer für 4/);
+  assert.doesNotMatch(warn(2), /Schlafzimmer/);
+});
