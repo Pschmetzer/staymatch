@@ -112,3 +112,37 @@ test('R6-261: dominierte Viertel werden mit einem besseren genannt, Gleichstand 
   assert.deepEqual([...d].map(([a, b]) => [a.name, b.name]).sort(), [['Eixample', 'Gràcia'], ['Sants', 'Gràcia']]);
   assert.equal(G.dominators([]).size, 0);
 });
+
+const place = (name, dLat, scores, transit = 200) => ({ name, lat: 48 + dLat, lon: 11, nearest: { transit }, group: { scores, min: Math.min(...scores), total: Math.round(0.6 * Math.min(...scores) + 0.4 * (scores[0] + scores[1]) / 2) } });
+const duo = [{ name: 'Ana', type: 'chill' }, { name: 'Ben', type: 'party' }];
+
+test('R6-262: gespaltene Gruppe bekommt Basislager und nahes Ausflugsviertel', () => {
+  const base = place('Ruheviertel', 0, [90, 30]), bars = place('Kneipen', 0.015, [20, 85]), far = place('Weit', 0.1, [20, 99]);
+  const r = G.baseAndTrip([base, bars, far], duo, 0.6);
+  assert.equal(r.base.name, 'Ruheviertel'); assert.equal(r.trip.name, 'Kneipen'); assert.equal(r.rail, true); assert.ok(r.min <= 15);
+  assert.deepEqual(r.who, [{ name: 'Ben', at: 30, there: 85 }]);
+});
+
+test('R6-262: kein Vorschlag ohne Gegensatz, ohne Gewinn, ohne Bahn oder allein', () => {
+  const base = place('Ruheviertel', 0, [90, 30]), bars = place('Kneipen', 0.015, [20, 85]);
+  assert.equal(G.baseAndTrip([base, place('Kneipen', 0.015, [20, 85], null)], duo), null, 'ohne Bahn zu weit zu Fuß');
+  assert.equal(G.baseAndTrip([place('Gut', 0, [80, 75]), place('Nebenan', 0.015, [70, 80])], duo), null, 'kein deutlicher Gewinn');
+  assert.equal(G.baseAndTrip([base, bars], [duo[0], { name: 'Cem', type: 'chill' }]), null, 'kein Gegensatz');
+  assert.equal(G.baseAndTrip([base], [duo[0]]), null);
+});
+
+test('R6-261/262: Schalter und Hinweise erscheinen in der App', dom, async () => {
+  const { search, until } = require('./helpers/app-dom.js');
+  const w = bootApp({ storage: { sm_people: [{ name: 'Ana', type: 'party' }, { name: 'Ben', type: 'family' }] } });
+  w.eval(require('node:fs').readFileSync(require('node:path').join(__dirname, '../web/gruppe.js'), 'utf8'));
+  await search(w, 'Wien');
+  const $ = id => w.document.getElementById(id);
+  await until(() => $('results').querySelector('article'));
+  const only = $('onlyPareto');
+  assert.equal(only.closest('label').hidden, false);
+  only.checked = true; only.dispatchEvent(new w.Event('change'));
+  await new Promise(r => setTimeout(r, 600));
+  assert.ok($('results').querySelector('article'));
+  assert.equal($('results').querySelector('.pareto'), null, 'ausgeblendet: keine überholte Karte mehr');
+  assert.deepEqual(w.errors, []);
+});

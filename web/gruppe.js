@@ -67,6 +67,36 @@
     return out;
   }
 
+  // Basislager plus Ausflug (R6-262): schlafen, wo es für die einen passt, und ein nahes Viertel für die anderen.
+  // Ohne Fahrplandaten ist die Zeit eine Schätzung aus der Luftlinie: zu Fuß, sonst Bahn (beidseits höchstens 600 m zur Station,
+  // 4 Min. Warten, 400 m je Minute Fahrt, Umweg 1,3). Mehr als 15 Minuten = zu weit.
+  const GAIN = 15, BETTER = 10, TRIP_MAX = 15, APART = 800;
+  function tripTime(a, b) {
+    const d = SM.distM(a, b), walk = SM.walkMin(d), ta = a.nearest && a.nearest.transit, tb = b.nearest && b.nearest.transit;
+    if (walk <= TRIP_MAX) return { min: walk, rail: false };
+    if (ta == null || tb == null || ta > 600 || tb > 600) return null;
+    const min = Math.round(SM.walkMin(ta) + 4 + d * 1.3 / 400 + SM.walkMin(tb));
+    return min <= TRIP_MAX ? { min, rail: true } : null;
+  }
+  // Nur bei gegensätzlichen Wünschen (einer will, was eine andere stört). Wer am Ausflugsziel mindestens 15 Punkte gewinnt,
+  // geht mit; die Gruppe (Basis für die einen, Ziel für die anderen) muss gegenüber dem besten Viertel mindestens 10 gewinnen.
+  function baseAndTrip(areas, ppl, fairness = 0.6) {
+    if (ppl.length < 2 || !areas.length || !SM.groupConflicts(ppl).length) return null;
+    const top = [...areas].sort((a, b) => b.group.total - a.group.total).slice(0, 20), f = SM.cleanFairness(fairness);
+    let best = null;
+    for (const base of top) for (const x of areas) {
+      if (x === base || SM.distM(base, x) < APART) continue;
+      const bs = base.group.scores, out = bs.map((v, i) => x.group.scores[i] - v >= GAIN ? i : -1).filter(i => i >= 0);
+      if (!out.length || out.length === ppl.length) continue;
+      const s = bs.map((v, i) => out.includes(i) ? x.group.scores[i] : v);
+      const total = Math.round(f * Math.min(...s) + (1 - f) * s.reduce((a, b) => a + b, 0) / s.length);
+      if (total < top[0].group.total + BETTER || (best && total <= best.total)) continue;
+      const time = tripTime(base, x);
+      if (time) best = { base, trip: x, total, ...time, who: out.map(i => ({ name: ppl[i].name, at: bs[i], there: x.group.scores[i] })) };
+    }
+    return best;
+  }
+
   const SMALL = 8; // bis zu diesem Verlust gilt es als „kaum Verzicht“
   function giveUpText(rows) {
     if (!rows.length) return '';
@@ -78,7 +108,7 @@
     return also ? main + ' ' + also : main;
   }
 
-  root.StayMatchGroup = { encodePerson, decodePerson, tokensFrom, mergePeople, giveUp, giveUpText, dominators, MAX_PEOPLE };
+  root.StayMatchGroup = { encodePerson, decodePerson, tokensFrom, mergePeople, giveUp, giveUpText, dominators, baseAndTrip, tripTime, MAX_PEOPLE };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.StayMatchGroup;
 
   // ---------- Oberfläche (nur in der App) ----------
@@ -171,6 +201,18 @@
       art.querySelector('.actions').before(line);
     });
   }
-  addEventListener('staymatch:render', () => { try { render(); renderPareto(); } catch (e) { console.debug(e); } });
+  const camp = document.createElement('p');
+  camp.id = 'basecamp'; camp.className = 'xbox'; camp.hidden = true;
+  $('whatif').before(camp);
+  function renderCamp() {
+    const v = A.view(), r = v && v.ranked.length ? baseAndTrip(v.okAreas, v.ppl, A.fair()) : null;
+    camp.hidden = !r;
+    if (!r) { camp.textContent = ''; return; }
+    const o = { base: r.base.name, trip: r.trip.name, min: r.min, who: r.who.map(p => t('{name} ({there} statt {at})', p)).join(', ') };
+    camp.textContent = '🏕️ ' + t('Basislager plus Ausflug: Schlaft in {base}.', o) + ' '
+      + (r.rail ? t('Für {who} liegt {trip} etwa {min} Min. mit der Bahn entfernt.', o) : t('Für {who} liegt {trip} etwa {min} Min. zu Fuß entfernt.', o))
+      + ' ' + t('Die Zeit ist aus der Luftlinie geschätzt, ohne Fahrplan.');
+  }
+  addEventListener('staymatch:render', () => { try { render(); renderPareto(); renderCamp(); } catch (e) { console.debug(e); } });
   render();
 })(typeof window !== 'undefined' ? window : globalThis);
