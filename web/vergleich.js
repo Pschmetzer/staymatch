@@ -23,6 +23,7 @@
         const x = a.sums[k];
         return [k, x <= ref[k] ? 0.9 * Math.sqrt(x / ref[k]) : top[k] > ref[k] ? 0.9 + 0.1 * (x - ref[k]) / (top[k] - ref[k]) : 0.9];
       }));
+      Object.defineProperty(a.pnorm, 'noData', { value: a.norm && a.norm.noData, enumerable: false }); // Kategorie ohne Daten zählt auch hier nicht
       Object.defineProperty(a.pnorm, 'quiet', { value: SM.quietScore({ norm: a.pnorm, centerDist: a.centerDist }) / 100, enumerable: false, configurable: true, writable: true });
     }
     return { ref, top };
@@ -68,8 +69,8 @@
     const score = Math.round(0.7 * pt(best) + 0.3 * (picks.reduce((x, a) => x + pt(a), 0) / picks.length)); // Spitze zählt, Breite etwas
     const gw = Object.fromEntries(KEYS.map(k => [k, ppl.reduce((x, p) => x + (p.w[k] || 0), 0) / ppl.length]));
     const bn = best.pnorm || best.norm; // „stark/ruhig“ gilt im Vergleich aller Städte
-    const want = KEYS.filter(k => gw[k] > 0.25).sort((a, b) => gw[b] * bn[b] - gw[a] * bn[a]).slice(0, 2);
-    const calm = KEYS.filter(k => gw[k] <= -0.3 && bn[k] < 0.35).sort((a, b) => gw[a] - gw[b]).slice(0, 1);
+    const want = KEYS.filter(k => k !== bn.noData && gw[k] > 0.25).sort((a, b) => gw[b] * bn[b] - gw[a] * bn[a]).slice(0, 2);
+    const calm = KEYS.filter(k => k !== bn.noData && gw[k] <= -0.3 && bn[k] < 0.35).sort((a, b) => gw[a] - gw[b]).slice(0, 1);
     const li = best.group.scores.indexOf(best.group.min);
     return { ...base, score, best: { name: best.name, total: best.group.total, tier: best.tier, centerDist: best.centerDist },
       others: picks.slice(1).map(a => ({ name: a.name, total: a.group.total })), want, strong: want.length ? bn[want[0]] >= 0.6 : false, calm,

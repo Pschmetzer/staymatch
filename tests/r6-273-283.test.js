@@ -75,3 +75,20 @@ test('R6-283: Ortsnamen in der Sprache der Seite', () => {
   try { assert.equal(SM.placeName(p), 'Old Town Square'); assert.equal(SM.placeName({ name: 'X', tags: { 'name:de': 'Y' } }), 'X'); } finally { delete globalThis.SM_LANG; }
   assert.equal(SM.placeName({ name: 'X' }), 'X');
 });
+
+test('R6-282: einzelne Bäcker aus alten Daten zählen nicht als erhobene Versorgung', () => {
+  const C = globalThis.StayMatchCore, row = o => ({ lat: 48, lon: 16, ...o });
+  const old = C.splitRows([row({ amenity: 'cafe', shop: 'bakery' })], SM.categoriesOf).raw.map(p => p.cat);
+  assert.deepEqual(old, ['chill']);
+  const neu = C.splitRows([row({ amenity: 'cafe', shop: 'bakery' }), row({ amenity: 'pharmacy' })], SM.categoriesOf).raw.map(p => p.cat);
+  assert.deepEqual(neu, ['chill', 'daily', 'daily']);
+});
+
+test('R6-282: Städtevergleich zählt „Alltag“ ohne Daten nicht mit', () => {
+  const V = require('../web/vergleich.js');
+  const area = daily => { const sums = Object.fromEntries(Object.keys(globalThis.StayMatch.CATEGORIES).map(k => [k, k === 'daily' ? daily : 5]));
+    const norm = { ...sums }; Object.defineProperty(norm, 'noData', { value: daily ? null : 'daily' }); return { sums, norm, counts: sums, centerDist: 0 }; };
+  const cities = [{ areas: [area(0)] }];
+  V.poolNorms(cities);
+  assert.equal(cities[0].areas[0].pnorm.noData, 'daily');
+});

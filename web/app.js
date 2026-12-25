@@ -612,7 +612,7 @@ async function run(pick) {
     }
     // Fokus auf die Zusammenfassung („8 Viertel …, Platz 1: X“), sonst bleibt er auf dem Suchknopf, der Ergebnisse aber weiter unten stehen (R5-68)
     if (lastView) $('status').focus({ preventScroll: true });
-    if (anchored) anchored.focus({ preventScroll: true });
+    if (anchored) { $('results').inert = false; anchored.focus({ preventScroll: true }); } // während der Suche ist die Liste inert
   } catch (e) {
     restoreMap();
     if (e.name === 'AbortError' || signal.aborted) $('status').textContent = t('Suche abgebrochen. Du kannst es jederzeit nochmal starten.');
@@ -814,7 +814,7 @@ function showLinked() {
   const slug = wantArea; wantArea = '';
   if (i < 0) { $('status').textContent += ' ' + t('Das verlinkte Viertel „{name}“ ist in dieser Wertung nicht dabei.', { name: slug }); return; }
   linked = areaKey(lastView.ranked[i]); renderResults();
-  const el = $('area-' + i); el.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true });
+  const el = $('area-' + i); el.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true });
 }
 function renderResults() {
   if (!lastView) return;
@@ -822,8 +822,11 @@ function renderResults() {
   // Platzwechsel sichtbar machen (FLIP): alte Lage merken, neu zeichnen, Karten von der alten Lage an ihren Platz gleiten lassen
   const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
+  const focused = document.activeElement && document.activeElement.matches('#results article') ? document.activeElement.querySelector('input[data-k]').dataset.k : '';
   $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }) + '</li>'; }).join('');
   $('results').querySelectorAll('article').forEach((el, i) => el.classList.toggle('linked', areaKey(lastView.ranked[i]) === linked));
+  // Neuzeichnen nimmt der fokussierten Karte (Kartenpin, Anker-Link) sonst den Fokus
+  if (focused) { const i = lastView.ranked.findIndex(a => areaKey(a) === focused); if (i >= 0) $('area-' + i).focus({ preventScroll: true }); }
   if (before.size && !reduceMotion()) $('results').querySelectorAll('article').forEach(el => {
     const k = keyOf(el), was = before.get(k); if (was == null || typeof el.animate !== 'function') return;
     const dy = was - el.getBoundingClientRect().top; if (Math.abs(dy) < 4) return;
