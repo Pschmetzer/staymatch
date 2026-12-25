@@ -296,6 +296,13 @@
     return (cl || []).map(l => { const c = find(l); const bad = c && hints?.length ? hintsApi().findWarning(hints, c[2]) : null; return bad ? tr('extras.claimConflict', { claim: l, guests: bad.replace(/^⚠️\s*/, '') }) : null; }).filter(Boolean);
   }
 
+  // R7-631: Ruhe-Indizien in der Beschreibung (Plus). Verneinungen fängt present() ab.
+  const QUIET_SIGNS = [
+    ['yard', /(?:schlafzimmer|zimmer)[^.\n]{0,30}?(?:zum|in den|zur)\s+(?:\w+\s+)?(?:innen|hinter)?hof|hofseitig|(?:bedrooms?|rooms?)[^.\n]{0,30}?(?:courtyard|back of the building)|courtyard[- ]facing|chambre[^.\n]{0,20}?(?:sur|côté) (?:la )?cour|habitación[^.\n]{0,20}?(?:al|que da al) patio|camera[^.\n]{0,30}?cortile/i],
+    ['windows', /schallisoliert\w*|schallschutz\w*|schalldicht\w*|soundproof\w*|sound[- ]insulated|insonoris\w*|insonorizad\w*|insonorizzat\w*|geluidsdicht\w*/i],
+  ];
+  const quietSigns = t => QUIET_SIGNS.filter(([, re]) => present(t, re)).map(([id]) => id);
+
   // ---------- Alles auf einmal für die Unterkunftsseite ----------
   // sec: { desc, rules, amen, host, book }  (reine Texte)
   function roomExtras(sec = {}) {
@@ -309,7 +316,7 @@
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)),
       petLimits: petLimits(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
-      amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc),
+      amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc), quiet: quietSigns(sec.desc),
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
     };
   }
@@ -408,6 +415,8 @@
     if (ctx.pets && f.fencedGarden) plus.push(tr('extras.garden.dogs'));
     if ((kids || (ctx.nights || 0) >= 5) && f.washer) plus.push(tr('extras.washer'));
     else if ((ctx.nights || 0) >= 7 && x.amenRead && !f.washer) info.push(tr('extras.noWasher'));
+    // Ruhe
+    if (x.quiet?.length) plus.push(tr('extras.quiet.line', { list: jn(x.quiet.map(k => tr('extras.quiet.' + k))) }));
     // Saison
     if (f.pool && winter) info.push(tr('extras.poolWinter'));
     if (summer && !f.ac && /dachgeschoss|dachwohnung|attic|top floor|sous les toits|ático|mansarda/i.test(ctx.text || '')) warn.push(tr('extras.attic'));
