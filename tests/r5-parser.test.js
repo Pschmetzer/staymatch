@@ -56,9 +56,39 @@ test('R5-86/87: Bäder, Betten, mehr Sprachen, Kinderbett zählt nicht', () => {
   assert.equal(P.details(['2 Betten', '1 Kinderbett']).beds, 2);
 });
 
+test('R5-86: Zimmer, Betten, Bäder in den weiteren Sprachen, Einzahl und Mehrzahl', () => {
+  const rows = [
+    ['2 slaapkamers', '3 bedden', '2 badkamers'], ['2 quartos', '3 camas', '2 casas de banho'], ['5 sypialni', '5 łóżek', '5 łazienek'],
+    ['2 soveværelser', '3 senge', '2 badeværelser'], ['2 sovrum', '3 sängar', '2 badrum'], ['2 soverom', '3 senger', '2 bad'],
+    ['2 makuuhuonetta', '3 vuodetta', '2 kylpyhuonetta'], ['2 υπνοδωμάτια', '3 κρεβάτια', '2 μπάνια'], ['1 υπνοδωμάτιο', '1 κρεβάτι', '1 μπάνιο'],
+    ['5 ložnic', '5 postelí', '5 koupelen'], ['1 ložnice', '1 lůžko', '1 koupelna'],
+  ];
+  for (const r of rows) {
+    const d = P.details(r);
+    assert.deepEqual([d.bedrooms, d.beds, d.baths], r.map(x => parseInt(x, 10)), r.join(' · '));
+  }
+});
+
+test('R5-87: Schlafcouch und Matratzen zählen, ein Sofa ersetzt keine Betten', () => {
+  for (const x of ['1 Schlafcouch', '1 Ausziehsofa', '1 Bodenmatratze', '1 air mattress']) assert.equal(P.detailsExt([x]).sleeps, 1, x);
+  assert.equal(P.detailsExt(['1 Kingsize-Bett', '1 Couch']).sleeps, 3);
+  assert.deepEqual(P.detailsExt(['2 Betten', '1 Schlafsofa']), { sleeps: 3 });
+  assert.equal(R.bedScore({ beds: 2, ...P.detailsExt(['2 Betten', '1 Schlafsofa']) }, 3), 1);
+});
+
 test('R5-88: Viertel auch mit Komma im Titel', () => {
   assert.equal(P.localityFromTitle('Wohnung in Gràcia, Barcelona'), 'Gràcia');
   assert.equal(P.localityFromTitle('Zimmer im Zentrum in Rom'), 'Rom');
+});
+
+test('R5-88: polnischer Ortsfall passt zum Grundnamen', () => {
+  assert.equal(P.localityFromTitle('Apartament na Kazimierzu'), 'Kazimierzu');
+  assert.equal(P.localityFromTitle('Mieszkanie we Wrocławiu'), 'Wrocławiu');
+  for (const [title, name] of [['Mieszkanie w Krakowie', 'Kraków'], ['Apartament na Kazimierzu', 'Kazimierz'], ['Pokój w Warszawie', 'Warszawa'], ['Mieszkanie we Wrocławiu', 'Wrocław']]) {
+    const a = R.areaFor({ kind: title, locality: P.localityFromTitle(title) }, [{ name, total: 70 }]);
+    assert.equal(a?.name, name, title);
+  }
+  assert.equal(R.areaFor({ kind: 'Flat in Portu', locality: 'Portu' }, [{ name: 'Port', total: 70 }]), null);
 });
 
 test('R5-89/90: State rekursiv in beliebigem Block, Base64URL ohne Padding', () => {
@@ -76,6 +106,8 @@ test('R5-91/92: Suchparameter ohne NaN, Kinder, flexible Daten', () => {
   const sp = P.searchParams('https://www.airbnb.de/s/x/homes?checkin=kaputt&checkout=2026-12-11&adults=2&children=2&infants=1&pets=1');
   assert.equal(sp.nights, null);
   assert.deepEqual([sp.children, sp.infants, sp.pets], [2, 1, 1]);
+  assert.equal(sp.guests, 4); // Kinder brauchen ein Bett, Babys nicht
+  assert.equal(P.searchParams('https://www.airbnb.de/s/x/homes?children=2').guests, null);
   assert.equal(P.searchParams('https://www.airbnb.de/s/x/homes?monthly_length=3&monthly_start_date=2026-12-01').flexible, true);
   assert.equal(P.searchParams('https://www.airbnb.de/s/x/homes?date_picker_type=flexible_dates').flexible, true);
 });
@@ -117,6 +149,33 @@ test('R5-98: fehlender DOM-Preis → State-Preis als veraltet markiert', () => {
   const doc = { querySelectorAll: s => (s.startsWith('script') ? [state] : s === '[data-testid="card-container"]' ? [card] : []), getElementById: () => null };
   const l = P.parseSearch(doc)[0];
   assert.equal(l.totalPrice, 500); assert.equal(l.priceStale, true); assert.equal(l.isNew, true);
+});
+
+test('R5-92: Monatspreis wird erkannt und nicht als Nachtpreis gewertet', () => {
+  for (const x of ['1.500 € monatlich', '€1,500 per month', '1 500 € par mois', '1.500 € / Monat']) {
+    assert.equal(P.priceFields(x, P.priceOf(x), null).monthly, true, x);
+  }
+  for (const x of ['120 € pro Nacht', '900 € insgesamt · Monatsrabatt', '$900 total · monthly discount']) assert.equal(P.priceFields(x, P.priceOf(x), null).monthly, undefined, x);
+  assert.equal(P.searchParams('https://www.airbnb.de/s/x/homes?date_picker_type=monthly_stay').flexible, true);
+  const r = R.scoreListing({ id: 'm', totalPrice: 1500, currency: '€', isTotal: false, monthly: true, badges: [] }, { people: 2, nights: 30, budget: 800 });
+  assert.equal(r.parts.price, null); assert.equal(r.stay, null);
+  assert.ok(r.warn.some(w => /pro Monat: Preis nicht bewertet/.test(w)), r.warn.join('|'));
+});
+
+test('R5-93: Höchstpreis und „ganze Unterkunft“ aus den Filtern der Suche', () => {
+  const f = P.searchFilters('https://www.airbnb.de/s/x/homes?price_max=120&room_types%5B%5D=Entire%20home%2Fapt');
+  assert.deepEqual(f, { priceMax: 120, wholeOnly: true });
+  assert.deepEqual(P.searchFilters('https://www.airbnb.de/s/x/homes?price_max=abc&room_types[]=Entire+home/apt&room_types[]=Private+room'), { priceMax: null, wholeOnly: false });
+  assert.equal(R.WISHES.whole.check({ kind: 'Loft' }, { wholeOnly: true }), true);
+  assert.equal(R.WISHES.whole.check({ kind: 'Privatzimmer in Rom' }, { wholeOnly: true }), false);
+});
+
+test('R5-94: Karte verschieben oder Blättern ändert den Sammlungs-Schlüssel nicht', () => {
+  require('../extension/pool.js');
+  const POOL = globalThis.StayMatchPool;
+  const base = 'https://www.airbnb.de/s/x/homes?adults=2';
+  for (const k of [...POOL.MAP_PARAMS, 'cursor', 'items_offset', 'page']) assert.equal(POOL.poolKey(`${base}&${k}=1`), POOL.poolKey(base), k);
+  assert.notEqual(POOL.poolKey(`${base}&price_max=90`), POOL.poolKey(base));
 });
 
 // ---- Ranking ----
