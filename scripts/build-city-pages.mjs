@@ -73,7 +73,7 @@ export function rankCity(d) {
   }
   const cats = {};
   for (const p of pois) cats[p.cat] = (cats[p.cat] || 0) + 1;
-  return { areas: areas.length, eligible, pois: pois.length, cats, radius: RADIUS, top: out };
+  return { areas: areas.length, eligible, pois: pois.filter(p => p.cat !== 'lux').length, cats, radius: RADIUS, top: out };
 }
 
 
@@ -117,7 +117,7 @@ const SVG_CSS = '.bars{display:block;max-width:100%;height:auto;margin:10px 0}.b
 // Rechenweg: Gewichte je Reisetyp stammen aus C.PRESETS, Zahlen aus den Konstanten dieser Datei
 function weightsTable(lang) {
   const L = L10N[lang], types = lang === 'de' ? TYPES : TYPES_EN;
-  const cats = Object.keys(C.CATEGORIES);
+  const cats = Object.keys(C.CATEGORIES).filter(c => c !== 'lux'); // die Luxusorte gewichtet hier kein gezeigter Typ
   const head = `<tr><th scope="col">${lang === 'de' ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(lang === 'de' ? C.CATEGORIES[k].label : EN_CAT[k])}</th>`).join('')}</tr>`;
   const body = types.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${cats.map(c => `<td>${C.PRESETS[k].w[c] ?? 0}</td>`).join('')}</tr>`).join('');
   return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;

@@ -239,7 +239,12 @@
   chrome.storage.onChanged?.addListener(ch => {
     if (ch.settings) setSettings(ch.settings.newValue);
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
-    if (ch.trip && SMC.route) { SMC.search?.reset(); SMC.route(); }
+    if (ch.trip && SMC.route) {
+      SMC.search?.reset(); SMC.route();
+      // Unterkunftsseite: route() baut bei gleicher Adresse nichts neu, Viertel und Personen kämen erst nach Neuladen
+      const room = location.pathname.match(P.ROOM_RE)?.[1];
+      if (room) SMC.room?.reread(room);
+    }
   });
   // Erst wenn die Einstellungen da sind, wird geschrieben (sonst gälten kurz die Standardwerte, auch bei aktiver Pause)
   const ready = chrome.storage.local.get('settings').then(r => setSettings(r.settings)).catch(() => {});
@@ -282,9 +287,9 @@
     .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 62px); max-height: 80vh; overflow: auto;
       background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
       font: 13px/1.45 system-ui, -apple-system, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.18);
-      --bg: #fff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc; --accent: #e0475b; --good: #1f9d6b; --warn: #b86e00; }
-    @media (prefers-color-scheme: dark) { .box:not(.light) { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; } }
-    .box.dark { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; }
+      --bg: #fff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc; --accent: #e0475b; --accent-strong: #c22f45; --good: #1f9d6b; --warn: #9a5b00; }
+    @media (prefers-color-scheme: dark) { .box:not(.light) { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; --warn: #e0a040; } }
+    .box.dark { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; --warn: #e0a040; }
     .box.left { right: auto; left: 16px; }
     .box.wide { width: min(560px, calc(100vw - 32px)); }
     .cmp-scroll { overflow-x: auto; max-width: 100%; } .cmp-scroll:focus-visible { outline: 2px solid var(--accent, #e0475b); } .cmp-scroll table { min-width: max-content; }
@@ -297,10 +302,11 @@
     a.btn { display: inline-block; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; text-decoration: none; }
     .box.min .body { display: none; }
     .mini { display: none; font-weight: 600; margin-top: 4px; } .box.min .mini { display: block; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    b.brand span { color: var(--accent); }
+    h2.brand { font: inherit; font-weight: 700; margin: 0; min-width: 0; } .brand span { color: var(--accent); }
     button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; cursor: pointer; }
-    button.on { background: var(--accent); color: #fff; border: 2px solid var(--accent); padding: 4px 7px; font-weight: 600; }
+    button.on { background: var(--accent-strong); color: #fff; border: 2px solid var(--accent-strong); padding: 4px 7px; font-weight: 600; }
     @media (forced-colors: active) { button.on, button[aria-pressed="true"] { background: Highlight; color: HighlightText; border: 2px solid HighlightText; forced-color-adjust: none; } }
     button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .muted { color: var(--muted); font-size: 12px; }
@@ -319,11 +325,22 @@
     .fallback .ini { font-weight: 700; font-size: 30px; letter-spacing: .04em; }
     .item.hotel .ph .score { position: absolute; top: 8px; right: 8px; float: none; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 14px; }
     .item.hotel .ph .rank { position: absolute; top: 8px; left: 8px; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 12px; }
-    .item.hotel .ph .lux { position: absolute; left: 8px; bottom: 8px; background: linear-gradient(135deg,#d4af37,#f3dc8a); color: #4a3a00; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 11px; }
+    .item.hotel .ph .tags { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 4px; pointer-events: none; }
+    .item.hotel .ph .tags span { pointer-events: auto; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 11px; }
+    .item.hotel .ph .trust { margin-left: auto; background: rgba(0,0,0,.72); color: #fff; }
+    .item.hotel .ph .lux { background: linear-gradient(135deg,#d4af37,#f3dc8a); color: #4a3a00; }
     .item.hotel .name { display: block; font-size: 14px; }
     .item.hotel .meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 2px; }
-    .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; }
-    .item.hotel .price { margin-top: 2px; }
+    .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; text-align: right; }
+    .item.hotel .stars .word { display: block; font-weight: 400; font-size: .92em; color: var(--muted); }
+    .item.hotel .price { margin-top: 4px; }
+    .meters { font-size: 12px; margin-top: 4px; }
+    .meter { display: grid; grid-template-columns: 7em 1fr auto; align-items: center; gap: 8px; margin-top: 2px; }
+    .meter .track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .meter .fill { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--accent); }
+    .meter .num { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
+    @media (forced-colors: active) { .meter .track { border: 1px solid CanvasText; } .meter .fill { background: Highlight; forced-color-adjust: none; } }
+    .item.hotel .price b { display: block; font-size: 1.55em; line-height: 1.2; }
     .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
     .item.hotel .ph button.shot:focus-visible { outline: 3px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 6px #e0475b; }
     .lb { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 12px; background: rgba(10,10,12,.94); color: #fff; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }
@@ -393,6 +410,22 @@
     closeBtn.focus();
   }
 
+  // R6-75: Einklappen-Knopf sagt seinen Zustand (aria-expanded) und was ein Klick tut
+  function showMin(btn, min) {
+    const label = t(min ? 'panel.expand' : 'panel.collapse');
+    btn.setAttribute('aria-expanded', String(!min));
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+    btn.textContent = min ? '+' : '–';
+  }
+  function toggleMin(box, id) {
+    const min = box.classList.toggle('min');
+    const btn = box.querySelector('.sm-toggle');
+    if (btn) showMin(btn, min);
+    chrome.storage.local.set({ ['min:' + id]: min });
+    return min;
+  }
+
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
     const root = host(id);
@@ -400,12 +433,13 @@
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
     root.replaceChildren(live);
     if (opts.announce != null && live.textContent !== opts.announce) setTimeout(() => { live.textContent = opts.announce; }, 50);
-    const box = h('div', { class: 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : ''), role: 'dialog', 'aria-label': opts.label || title, lang: window.StayMatchI18n?.lang() || 'de' }); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
+    const box = h('div', { class: 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : ''), role: 'region', 'aria-label': opts.label || title, lang: window.StayMatchI18n?.lang() || 'de' }); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
     placeBox(box);
     // R6-85: Kürzel an den Knöpfen ansagen und als Tooltip zeigen (Alt+Shift+M klappt nur Such- und Unterkunfts-Panel ein)
     const min = id === 'sm-search' || id === 'sm-room' ? 'Alt+Shift+M' : null;
-    const toggle = h('button', { 'aria-label': t('panel.toggle'), 'aria-keyshortcuts': min, title: min, onclick: () => { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); } }, '–');
+    const toggle = h('button', { class: 'sm-toggle', 'aria-keyshortcuts': min, title: min, onclick: () => toggleMin(box, id) });
+    showMin(toggle, minimized);
     const dock = h('button', { 'aria-label': t('panel.dock.label'), 'aria-keyshortcuts': 'Alt+Shift+D', title: t('panel.dock.title'), onclick: dockToggle }, '⇆');
     const close = h('button', { 'aria-label': t('panel.close'), onclick: () => closePanel(id) }, '✕');
     // CSS einmal parsen und an jeden Shadow Root hängen (statt bei jedem Panel-Neubau ein <style> neu zu parsen); Rückfall: <style>
@@ -413,7 +447,7 @@
     let styled = false;
     if (sheet) { try { root.adoptedStyleSheets = [sheet]; styled = true; } catch {} }
     box.append(...(styled ? [] : [h('style', {}, CSS)]),
-      h('div', { class: 'head' }, h('b', { class: 'brand' }, 'Stay', h('span', {}, 'Match'), ' · ', title), h('div', {}, dock, ' ', toggle, ' ', close)),
+      h('div', { class: 'head' }, h('h2', { class: 'brand' }, 'Stay', h('span', {}, 'Match'), ' · ', title), h('div', {}, dock, ' ', toggle, ' ', close)),
       opts.mini ? h('div', { class: 'mini' }, opts.mini) : '',
       h('div', { class: 'body' }, bodyNodes));
     makeDraggable(box, box.querySelector('.head'));
@@ -441,14 +475,22 @@
   }
   const dockToggle = () => saveSetting({ panelSide: settings.panelSide === 'left' && !settings.panelPos ? undefined : 'left', panelPos: undefined }).catch(() => {});
   keys.KeyD = () => { say(settings.panelSide === 'left' && !settings.panelPos ? t('panel.say.dockedRight') : t('panel.say.dockedLeft')); dockToggle(); };
-  keys.KeyM = () => { for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { box.classList.toggle('min'); chrome.storage.local.set({ ['min:' + id]: box.classList.contains('min') }); say(box.classList.contains('min') ? t('panel.say.collapsed') : t('panel.say.expanded')); } } };
+  keys.KeyM = () => { for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { say(toggleMin(box, id) ? t('panel.say.collapsed') : t('panel.say.expanded')); } } };
   document.addEventListener('keydown', onKey, true);
+  // R5-124: dieselben Aktionen über chrome.commands, mit selbst gewählten Tasten (Alt+Shift wechselt bei manchen das Tastaturlayout)
+  const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK' };
+  chrome.runtime?.onMessage?.addListener((msg, sender) => {
+    if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) keys[COMMANDS[msg.command]]?.();
+  });
 
-    // Kartenverschieben und Zoomen ändert nur diese Parameter; das ist keine neue Suche (Panel und Budgeteingabe bleiben)
-  const MAP_PARAMS = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng', 'zoom', 'zoom_level', 'center_lat', 'center_lng', 'search_by_map', 'map_toggle', 'viewport_width', 'viewport_height', 'update_selected_filters'];
+  // Kartenverschieben und Zoomen ändert nur diese Parameter (Liste in pool.js); das ist keine neue Suche (Panel und Budgeteingabe bleiben)
+  // R5-114: ändert Airbnb beim Verschieben mit (search_type=user_map_move); echte Filter haben eigene Parameter
+  const MAP_PARAMS_EXTRA = ['search_type', 'bbox', 'screen_size', 'federated_search_session_id'];
   // Trefferlisten: Suche (/s/…) und Wunschliste (/wishlists/<id>), beide werden gelesen und bewertet
-  const isList = path => /^\/s\//.test(path) || /^\/wishlists\/[^/]+/.test(path);
-  const searchKey = () => { const u = new URL(location.href); MAP_PARAMS.forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
+  // R6-104: Die Reiter „Entdeckungen“ und „Services“ (/s/…/experiences, /s/…/services) sind keine Unterkunftssuche
+  const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
+  // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
+  const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
   const SMC = window.StayMatchContent = { warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, allListings, getTrip, tasteFrom, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   function start() {
     // R7: fehlt ein Seiten-Modul (Syntaxfehler, halbes Update), nicht in jedem route() stumm werfen
@@ -459,7 +501,17 @@
     }
     let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null;
     const relevant = () => isList(location.pathname) || P.ROOM_RE.test(location.pathname);
+    // R5-113: die Seite nur auf Trefferlisten und Unterkunftsseiten beobachten, sonst ist der Observer abgehängt.
+    // Die Skripte bleiben auf der ganzen Domain geladen: Airbnb wechselt ohne Neuladen dorthin.
+    let observer = null, watching = false;
+    function watch() {
+      const on = relevant();
+      if (!observer || on === watching) return;
+      watching = on;
+      if (on) observer.observe(document.body, { childList: true, subtree: true }); else observer.disconnect();
+    }
     function route() {
+      watch();
       reposition();
       const path = location.pathname;
       const roomId = path.match(P.ROOM_RE)?.[1];
@@ -474,20 +526,23 @@
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
       }
       if (isList(path)) SMC.search.handle().catch(e => console.debug('StayMatch:', e));
+      else if (roomId) SMC.room.refresh(roomId);
     }
     SMC.route = route;
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten
     const hook = () => {
-    new MutationObserver(muts => {
+    observer = new MutationObserver(muts => {
       // eigene Änderungen ignorieren
       const ours = n => n?.nodeType === 1 && !!n.closest('[data-staymatch]');
-      if (!relevant() && location.href === lastUrl) return; // andere Airbnb-Seiten: nichts tun
       if (muts.every(m => ours(m.target) || (m.addedNodes.length && [...m.addedNodes].every(ours)))) return;
       clearTimeout(debounce); debounce = setTimeout(route, T.debounce ?? 700);
-    }).observe(document.body, { childList: true, subtree: true });
+    });
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
     // R7: mit Navigation API kein zusätzliches popstate (sonst lief route() bei Zurück doppelt)
-    if (window.navigation?.addEventListener) window.navigation.addEventListener('navigatesuccess', () => route());
+    if (window.navigation?.addEventListener) {
+      window.navigation.addEventListener('navigatesuccess', () => route());
+      window.navigation.addEventListener('currententrychange', () => watch()); // auch wenn die Navigation der Seite nicht „erfolgreich“ endet
+    }
     else { setInterval(() => { if (location.href !== lastUrl) route(); }, 1000); window.addEventListener('popstate', () => route()); }
     route();
     };

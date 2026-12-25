@@ -90,3 +90,31 @@ test('Sprachen: sieben Sprachen werden erkannt', () => {
   const pl = 'Mieszkanie jest bardzo ładne, nie było problemu.';
   assert.equal(H.languages([pl, 'Très bien et nous étions contents.', 'Muy bonito y fue genial.']), 3);
 });
+
+test('R5-125: Entwarnung nach dem Treffer ist keine Warnung', () => {
+  const { reviewHints } = globalThis.StayMatchHints;
+  for (const s of ['Es war laut, aber nicht schlimm.', 'Etwas laut, das hat uns aber nicht gestört.', 'It was noisy but not too bad.',
+    "C'était bruyant, mais ce n'est pas grave.", 'Era ruidoso, pero no nos molestó.', 'Era rumoroso, ma niente di grave.'])
+    assert.deepEqual(reviewHints(s).filter(x => x.startsWith('⚠️')), [], s);
+  for (const s of ['Es war laut, aber das WLAN war kein Problem.', 'Sehr laut und nachts nicht auszuhalten.', 'Laut. Nicht schlimm war nur der Flur.'])
+    assert.ok(reviewHints(s).includes('⚠️ laut'), s);
+});
+
+test('R5-125: die restlichen Stichworte gibt es auch auf FR, ES und IT', () => {
+  const { reviewHints } = globalThis.StayMatchHints;
+  const cases = {
+    '⚠️ anders als im Inserat': ['Pas comme sur les photos.', 'Diferente a las fotos.', 'Diverso dalle foto.'],
+    '⚠️ Nachbarn-Ärger': ['Les voisins se sont plaints.', 'Los vecinos se quejaron.', 'I vicini si sono lamentati.'],
+    '👍 sichere Gegend': ['Quartier très sûr.', 'Un barrio muy seguro.', 'Una zona molto sicura.'],
+    '⚠️ unsicher': ['Quartier mal famé.', 'Barrio peligroso.', 'Zona pericolosa.'],
+    '👍 Gastgeber löst Probleme': ['Il a réglé rapidement.', 'Lo solucionó enseguida.', 'Ha risolto subito.'],
+    '⚠️ Ohrstöpsel nötig': ['Prévoyez des boules Quies.', 'Lleva tapones.', 'Portate i tappi.'],
+    '⚠️ Klimaanlage laut': ['La clim est très bruyante.', 'El aire acondicionado es muy ruidoso.', 'Il condizionatore era molto rumoroso.'],
+    '👍 hell': ['Très lumineux.', 'Muy luminoso.', 'Molto luminoso.'],
+    '⚠️ dunkel': ["L'appartement est très sombre.", 'El piso es muy oscuro.', "L'appartamento era molto buio."],
+    '👍 mit Rollstuhl/Rollator': ['Avec mon fauteuil roulant.', 'Con mi silla de ruedas.', 'Con la mia carrozzina.'],
+    '👍 mit Hund da': ['Avec notre chien.', 'Con nuestro perro.', 'Con il nostro cane.'],
+  };
+  for (const [hint, texts] of Object.entries(cases)) for (const s of texts) assert.ok(reviewHints(s).includes(hint), `${hint}: ${s} → ${reviewHints(s)}`);
+  for (const s of ['Pas très lumineux.', 'No muy luminoso.']) assert.ok(!reviewHints(s).includes('👍 hell'), s);
+});

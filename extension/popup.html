@@ -8,8 +8,9 @@ nav{display:flex;border-bottom:1px solid #eee} nav button{color:inherit;flex:1;b
 .muted{color:#6b6b70;font-size:12px}
 #trip{padding:8px 14px;font-size:12px;border-bottom:1px solid #eee}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.score{float:right;font-weight:700}.warn{color:#9a5b00}#search{box-sizing:border-box;width:calc(100% - 28px);margin:6px 14px;padding:5px 8px;font:inherit}#search[hidden]{display:none}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #e0475b;outline-offset:2px}
-@media (prefers-color-scheme: dark){body{background:#1e1e22;color:#f2f2f4}.muted{color:#a0a0a8}.warn{color:#e0a040}select,input[type=search]{background:#26262b;color:inherit;border:1px solid #34343a}#opts{border-color:#34343a!important}#profile{background:#26262b!important}header,nav,.item,#trip{border-color:#34343a!important}}
+@media (prefers-color-scheme: dark){body{background:#1e1e22;color:#f2f2f4}.muted{color:#a0a0a8}.warn{color:#e0a040}select,textarea,input[type=search],input[type=url]{background:#26262b;color:inherit;border:1px solid #34343a}:root{color-scheme:dark}#opts,#wishProfile{border-color:#34343a!important}#profile{background:#26262b!important}header,nav,.item,#trip{border-color:#34343a!important}}
 #likedTools table{border-collapse:collapse;width:100%;table-layout:fixed;overflow-wrap:anywhere}#likedTools th,#likedTools td{border-top:1px solid #8884;padding:3px 4px;text-align:left;vertical-align:top}#likedTools select{max-width:48%}#likedTools svg{display:block;width:100%;height:auto;border:1px solid #8884;border-radius:8px;margin-top:6px}#likedTools svg circle{fill:#c2334f}#likedTools svg a.on circle{fill:#1d6fb8}#likedTools svg text{fill:#fff;font:700 10px system-ui}#likedTools ol{margin:4px 0 0;padding-left:20px}
+#ask{padding:8px 14px;font-size:12px;border-top:1px solid #eee}#ask select{max-width:100%;width:100%;font:inherit;margin:4px 0}#ask .btn{font:inherit;padding:4px 10px;border:1px solid #c2334f;border-radius:6px;background:#c2334f;color:#fff;cursor:pointer}@media (prefers-color-scheme: dark){#ask{border-color:#34343a}}
 #profile{padding:10px 14px;background:#faf8f5;font-size:12px} footer{padding:8px 14px;display:flex;justify-content:space-between}
 button.lnk{font-size:12px;color:#e0475b;background:none;border:0;cursor:pointer;padding:0} #profile button{font-size:11px;background:none;border:0;cursor:pointer;color:#e0475b;padding:0 2px}
 footer a,footer button{font-size:12px;color:#e0475b;background:none;border:0;cursor:pointer;padding:0}
@@ -30,6 +31,7 @@ footer a,footer button{font-size:12px;color:#e0475b;background:none;border:0;cur
 <label style="display:block"><input type="checkbox" id="optBadges" checked> <span data-i18n="popup.badges">Punkte an den Airbnb-Karten anzeigen</span></label>
 <label style="display:block"><input type="checkbox" id="optSortCards"> <span data-i18n="popup.sortCards">Airbnb-Treffer nach Passt-Wert sortieren</span></label>
 <label style="display:block"><input type="checkbox" id="optHideUnfit"> <span data-i18n="popup.hideUnfit">Nicht passende Karten ausblenden statt abdunkeln</span></label>
+<label style="display:block"><input type="checkbox" id="optPhotos" checked> <span data-i18n="popup.photos">Fotos im Panel</span></label>
 <label style="display:block;margin-top:4px"><span data-i18n="popup.theme">Panel-Design:</span> <select id="optTheme"><option value="auto" data-i18n="popup.theme.auto">automatisch</option><option value="light" data-i18n="popup.theme.light">hell</option><option value="dark" data-i18n="popup.theme.dark">dunkel</option></select></label>
 <button id="share" data-i18n="popup.share" style="margin-top:6px;font-size:12px;color:#e0475b;background:none;border:0;cursor:pointer;padding:0">Merkliste kopieren</button>
 <div id="backup" class="muted warn" hidden></div>
@@ -53,7 +55,13 @@ footer a,footer button{font-size:12px;color:#e0475b;background:none;border:0;cur
 <details style="margin-top:4px"><summary class="muted" data-i18n="popup.selfCheck">Selbst prüfen: keine Anfragen</summary><div class="muted" data-i18n="popup.selfCheckBody">Rechtsklick auf das Popup → „Untersuchen“ → Reiter „Netzwerk“. Auf Airbnb: Entwicklerwerkzeuge (F12) → „Netzwerk“, Filter „chrome-extension“. StayMatch stellt keine eigenen Anfragen; Bilder kommen nur von Airbnb selbst.</div></details>
 </details>
 </div>
-<footer><a id="app" target="_blank" data-i18n="popup.app">Viertel-Finder öffnen</a><span><button id="csv">CSV</button> · <button id="export">JSON</button> · <button id="import" data-i18n="popup.import">Import</button> · <button id="options" data-i18n="popup.options">Optionen</button> · <button id="wipe" data-i18n="popup.wipe">Löschen…</button></span></footer>
+<div id="ask" role="group" aria-labelledby="askTitle" hidden>
+<label><b id="askTitle"></b><select id="askChoice" aria-describedby="askHint"></select></label>
+<div id="askHint" class="muted"></div>
+<label id="askBackupRow" style="display:block;margin:4px 0" hidden><input type="checkbox" id="askBackup" checked> <span data-i18n="popup.ask.backup">Vorher alles als Datei sichern</span></label>
+<div style="margin-top:4px"><button id="askOk" class="btn"></button> <button id="askCancel" class="lnk" data-i18n="popup.ask.cancel">Abbrechen</button></div>
+</div>
+<footer><a id="app" target="_blank" data-i18n="popup.app">Viertel-Finder öffnen</a><span><button id="csv" aria-expanded="false" aria-controls="ask">CSV</button> · <button id="export" aria-expanded="false" aria-controls="ask">JSON</button> · <button id="import" data-i18n="popup.import">Import</button> · <button id="options" data-i18n="popup.options">Optionen</button> · <button id="wipe" aria-expanded="false" aria-controls="ask" data-i18n="popup.wipe">Löschen…</button></span></footer>
 <input type="file" id="file" accept="application/json" hidden>
 <script src="core.js"></script>
 <script src="i18n.js"></script>
