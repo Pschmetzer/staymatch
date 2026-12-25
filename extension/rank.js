@@ -672,6 +672,8 @@
       [t('rank.cmp.cancel'), l => { const c = ctx.known?.get?.(l.id)?.cancellation; return !c || !c.kind ? '–' : c.kind === 'free' ? (c.until ? t('rank.cmp.freeUntil', { d: c.until }) : t('rank.cmp.free')) : c.kind === 'nonrefundable' ? t('rank.cmp.nonref') : t('rank.cmp.strict'); }],
       [t('rank.cmp.dist'), l => l.rank.area?.dist == null ? '–' : l.rank.area.dist >= 1000 ? `${I18n.dec((l.rank.area.dist / 1000).toFixed(1))} km` : `${l.rank.area.dist} m`, [-1, l => l.rank.area?.dist]],
       [t('rank.cmp.wish'), l => l.wishlisted === true ? t('rank.cmp.yes') : l.wishlisted === false ? t('rank.cmp.no') : '–'], // Herz auf der Karte, nur gelesen
+      // R6-132: Trefferwörter, an denen Luxus erkannt wurde; Zeile nur, wenn mindestens eine Unterkunft als Luxus gilt
+      ...(top.some(l => l.rank.luxury?.state === true) ? [[t('rank.cmp.lux'), l => l.rank.luxury?.state === true ? l.rank.luxury.words.slice(0, 3).join(', ') : '–', [1, l => l.rank.luxury?.level]]] : []),
       [t('rank.cmp.badge'), l => (l.badges || []).map(badgeLabel).join(', ') || '–'], // R7: „Gäste-Favorit“ ist keine Gastgeber-Eigenschaft
       [t('rank.cmp.warn'), l => l.rank.warn.length ? String(l.rank.warn.length) + ': ' + l.rank.warn.slice(0, 2).join('; ') : t('rank.cmp.none')],
     ];
