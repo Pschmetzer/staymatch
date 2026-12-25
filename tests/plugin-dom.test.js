@@ -119,6 +119,16 @@ test('Seitenaufbau unbekannt: klare Fehlermeldung statt leerem Panel, nur Zahlen
   assert.match(q.get('console'), /Karten: 0/);
 });
 
+test('R7-464: Fehlerbericht nennt version_name (Stand zwischen zwei Releases)', { skip }, async () => {
+  const chrome = chromeMock();
+  chrome.runtime.getManifest = () => ({ version: '0.5.0', version_name: '0.5.0 (abc1234)' });
+  const { doc } = makePage({ body: '<main></main>', chrome });
+  const box = await until(() => shadow(doc, 'sm-error')?.querySelector('.box'));
+  const q = new URL(box.querySelector('a.btn').href).searchParams;
+  assert.equal(q.get('version'), 'StayMatch 0.5.0 (abc1234)');
+  assert.match(q.get('console'), /0\.5\.0 \(abc1234\)/);
+});
+
 test('Fehlermeldung verschwindet, sobald doch Unterkünfte erscheinen', { skip }, async () => {
   const { doc, api } = makePage({ body: '<main></main>', chrome: chromeMock({ trip: TRIP }) });
   await until(() => shadow(doc, 'sm-error')?.querySelector('.box'));
