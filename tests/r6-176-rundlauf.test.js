@@ -33,9 +33,15 @@ const stored = chrome => JSON.parse(JSON.stringify(Object.fromEntries(Object.ent
 
 async function exportFromPopup(withPrivate) {
   const p = popup(structuredClone(LISTINGS));
-  p.w.confirm = () => withPrivate; // „Abbrechen“ heißt: ohne Persönliches
   await D.until(() => p.doc.querySelector('#list .item'));
-  p.doc.getElementById('export').click();
+  const $ = id => p.doc.getElementById(id);
+  $('export').click();
+  $('askCancel').click(); // Abbrechen: kein Download, keine Meldung
+  assert.equal(p.blob(), null);
+  assert.deepEqual(p.alerts, []);
+  $('export').click();
+  $('askChoice').value = withPrivate ? 'full' : 'clean';
+  $('askOk').click();
   await D.until(() => p.blob());
   assert.deepEqual(p.alerts, []);
   return readBlob(p.w, p.blob());
