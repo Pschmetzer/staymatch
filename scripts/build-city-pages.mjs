@@ -173,6 +173,21 @@ function nbHtml(key, ctx, lang) {
 <p>${de ? '<a href="/vergleich">Städte vergleichen</a>: welche Stadt passt zu deiner Gruppe?' : '<a href="/en/compare">Compare cities</a>: which city fits your group?'}</p></section>`;
 }
 
+// Stadt-Paten (R7-733): scripts/city-stewards.json, { "<stadt>": [{ "name": "Kim", "github": "kim" }] }, nur mit Einverständnis
+const STEWARDS = JSON.parse(readFileSync(path.join(root, 'scripts', 'city-stewards.json'), 'utf8'));
+const STEWARD_FORM = 'https://github.com/Pschmetzer/staymatch/issues/new?template=stadtpate.yml';
+export function stewardsHtml(name, list = [], lang = 'de') {
+  const de = lang === 'de';
+  const who = list.map(p => (p.github && /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(p.github)
+    ? `<li><a href="https://github.com/${p.github}" rel="noopener nofollow">${esc(p.name)}</a></li>` : `<li>${esc(p.name)}</li>`)).join('');
+  const text = who
+    ? `<p>${de ? `Diese Freiwilligen prüfen die Daten für ${esc(name)}:` : `These volunteers check the data for ${esc(name)}:`}</p>\n<ul>${who}</ul>`
+    : `<p>${de ? `Für ${esc(name)} gibt es noch keine Stadt-Paten.` : `${esc(name)} has no city steward yet.`}</p>`;
+  return `<section id="paten"><h2>${de ? 'Stadt-Paten' : 'City stewards'}</h2>
+${text}
+<p><a href="${STEWARD_FORM}" rel="noopener">${de ? 'Du kennst die Stadt? Patenschaft auf GitHub übernehmen' : 'Know the city? Become a steward on GitHub (form in German)'}</a></p></section>`;
+}
+
 // Häufige Fragen: sichtbar auf der Seite und als FAQPage-JSON-LD, Antworten nur aus rankCity.
 // Für Paare gibt es keine eigene Gewichtung; die Antwort sagt das und nennt die Wertung, auf die sie sich stützt.
 export function faqList(name, r, lang) {
@@ -273,6 +288,7 @@ ${weightsTable('de')}
 <p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>.</p></section>
 <section id="daten"><h2>Datenquelle und Grenzen</h2>
 <p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p></section>
+${stewardsHtml(name, STEWARDS[key], 'de')}
 ${nbHtml(key, ctx, 'de')}
 <nav id="staedte" aria-label="Weitere Städte"><h2>Weitere Städte</h2>
 <p><a href="/staedte">Alle Städte im Überblick</a></p>
@@ -382,6 +398,7 @@ ${weightsTable('en')}
 <p>The same calculation powers the <a href="/en/app?c=${encodeURIComponent(name)}">neighborhood finder</a>, with a group and your own wishes. To weigh several cities side by side: <a href="/en/compare">compare cities</a>.</p></section>
 <section id="daten"><h2>Data source and limits</h2>
 <p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p></section>
+${stewardsHtml(name, STEWARDS[key], 'en')}
 ${nbHtml(key, ctx, 'en')}
 <nav id="staedte" aria-label="More cities"><h2>More cities</h2>
 <p><a href="/en/cities">All cities at a glance</a></p>

@@ -1,0 +1,30 @@
+name: Stadt-Patenschaft
+description: Du kennst eine Stadt gut und prüfst ihre Daten. Dein Name steht dann auf der Stadtseite.
+title: "Stadt-Patenschaft: "
+labels: [stadtpate]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Als Stadt-Pate schaust du dir ab und zu die [Stadtseite](https://staymatch.pro/staedte) und den Viertel-Finder für deine Stadt an und meldest, was nicht stimmt. Korrekturen an den Daten selbst gehören nach [OpenStreetMap](https://www.openstreetmap.org), davon haben alle etwas.
+        **Dieses Issue ist öffentlich**, und der Name, den du einträgst, erscheint auf der Stadtseite. Ein Spitzname genügt. Zum Entfernen reicht ein kurzes Issue oder ein Kommentar hier.
+  - type: input
+    id: city
+    attributes:
+      label: Stadt
+      placeholder: Lissabon
+    validations: { required: true }
+  - type: input
+    id: name
+    attributes:
+      label: Name auf der Stadtseite
+      description: Höchstens 40 Zeichen. Bitte keine Adresse, Telefonnummer oder E-Mail.
+      placeholder: Kim
+    validations: { required: true }
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Einverständnis
+      options:
+        - label: Ich bin einverstanden, dass dieser Name und mein GitHub-Profil auf staymatch.pro stehen.
+          required: true
