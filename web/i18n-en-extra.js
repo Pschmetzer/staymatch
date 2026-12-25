@@ -216,6 +216,7 @@
     'Orte': 'places',
     'Gerade kontaktiert: {hosts}': 'Contacting now: {hosts}',
     'Gerade wird kein fremder Server kontaktiert.': 'No external server is being contacted right now.',
+    'Viertel in {city} – StayMatch': 'Neighbourhoods in {city} – StayMatch',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',

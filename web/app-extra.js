@@ -400,6 +400,15 @@
   $('radius').addEventListener('change', window.syncRadiusSeg);
   window.syncRadiusSeg();
 
+  // ---------- R6-289: Tab-Titel und Adresse folgen der Suche (Lesezeichen) ----------
+  addEventListener('staymatch:render', () => {
+    const d = A.data();
+    if (!d || !A.view()) return;
+    document.title = t('Viertel in {city} – StayMatch', { city: d.geo.name });
+    const url = `${location.pathname}?c=${encodeURIComponent(d.label)}${location.hash}`;
+    if (location.pathname + location.search + location.hash !== url) history.replaceState(null, '', url);
+  });
+
   // ---------- R6-288: Server überlastet (429/504): einmal nach 60 s von selbst neu versuchen ----------
   // Retry-After kommt wegen CORS nicht an, darum eine feste Wartezeit. Der Countdown selbst steht nicht in einer Live-Region.
   const RETRY_S = 60;

@@ -65,3 +65,16 @@ test('429: Abbrechen-Knopf und Ändern der Stadt stoppen den Countdown', dom, as
     assert.equal(state.calls, calls, 'keine neue Abfrage');
   }
 });
+
+test('Nach der Suche: Tab-Titel und ?c= nennen die Stadt; ein Fehlschlag lässt beides stehen', dom, async () => {
+  const state = {};
+  const w = boot({ fetch: net(state) });
+  await search(w, 'Testhausen');
+  assert.equal(w.document.title, 'Viertel in Testhausen – StayMatch');
+  assert.equal(w.location.search, '?c=Testhausen');
+  state.busy = true;
+  w.localStorage.clear(); // sonst käme die Stadt aus dem Tageszwischenspeicher
+  await search(w, 'Testhausen');
+  assert.equal(w.location.search, '?c=Testhausen');
+  w.document.querySelector('#retryWait button').click();
+});

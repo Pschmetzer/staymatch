@@ -619,7 +619,7 @@ async function run(pick, auto) {
     setBusy.set(stepMsg(3, t('Bewerte Viertel')), 3, false, t('Bewerte Viertel'));
     const { areas, pois, extras } = SM.buildData(rows); // dieselben Orte als Punkt und Gebäude, Bahnhofseingänge: nur einmal zählen
     if (areas.length < 2) throw noRetry(t('Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.'));
-    lastData = { areas, pois, extras, geo, q: cityId(city), qOld: normCity(city), at, meta, staleNote };
+    lastData = { areas, pois, extras, geo, label: city, q: cityId(city), qOld: normCity(city), at, meta, staleNote };
     if (!staleNote) migrateKeys(lastData); // älterer Rückfallstand darf gespeicherte Favoriten und Stimmen nicht umschreiben
     cmp = []; lastView = null; shown = 8; renderMap.key = null;
     // Hat sich die Stadt im Feld während der Suche geändert, bleibt der Hinweis „Ergebnisse gehören zur alten Stadt“
@@ -1129,7 +1129,8 @@ $('city').addEventListener('input', () => {
     saveForm(); store.set('sm_people', people);
   }
   window.SMDeepLink = q; // k (Kinder) und b (Budget pro Nacht) übernimmt app-extra.js
-  if (location.search) history.replaceState(null, '', location.pathname + location.hash); // sonst gewinnt ?c= bei jedem Neuladen
+  // Nur ?c= bleibt stehen (Lesezeichen, R6-289); die übrigen Parameter würden sonst bei jedem Neuladen wieder gewinnen
+  if (location.search) history.replaceState(null, '', location.pathname + (q.get('c') ? '?c=' + encodeURIComponent(q.get('c')) : '') + location.hash);
 }
 function openShared() {
   if (!location.hash.startsWith('#t=')) return;
