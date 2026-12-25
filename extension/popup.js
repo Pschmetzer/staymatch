@@ -14,6 +14,8 @@ const LIMIT = 100, STALE_MS = 24 * 3600 * 1000;
 const safeSearchUrl = u => { const x = parseUrl(u); const d = StayMatchCore.AIRBNB_DOMAINS; return x && x.protocol === 'https:' && d.some(h => x.hostname === h || x.hostname === 'www.' + h) && x.pathname.startsWith('/s/') ? u : null; };
 
 const $ = id => document.getElementById(id);
+// R6-82: „⚠️“ nicht vorlesen, dafür „Warnung:“ nur für Screenreader
+const warnText = s => String(s).split(/⚠️?\s*/).flatMap((part, i) => (i ? [h('span', { 'aria-hidden': 'true' }, '⚠️ '), h('span', { class: 'sr' }, I18n.t('panel.warnPrefix')), part] : part ? [part] : []));
 function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -110,7 +112,7 @@ function itemRow(i) {
       h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && I18n.date(i.lastSeen)].filter(Boolean).join(' · ')),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
-      i.hints?.length ? h('div', { class: 'muted' }, i.hints.slice(0, 4).join(' · ')) : null,
+      i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
       i.note ? h('div', { class: 'muted' }, '📝 ' + i.note) : null));
 }
@@ -129,7 +131,7 @@ function topRow(l, n) {
     h('div', {}, `${n}. ${l.title || l.kind || t('popup.stay')}`),
     h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
     h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
-    (l.warn || []).length ? h('div', { class: 'muted warn' }, '⚠️ ' + l.warn.slice(0, 2).join(' · ')) : null);
+    (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null);
 }
 
 // R7: ein Einstiegstext, Direktweg zuerst

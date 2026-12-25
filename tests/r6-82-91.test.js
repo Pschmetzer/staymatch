@@ -1,0 +1,27 @@
+// R6-82 bis R6-91: Barrierefreiheit im Panel und Parser-Lücken.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const D = require('./helpers/dom.js');
+const skip = !D.JSDOM && 'jsdom nicht installiert (npm install --prefix tests)';
+const { makePage, chromeMock, searchBody, shadow, until } = D;
+test.after(D.closeAll);
+
+const ROOM_URL = 'https://www.airbnb.de/rooms/111?checkin=2026-05-01&checkout=2026-05-05&adults=2';
+const roomPage = (opts = {}) => makePage({ url: ROOM_URL, body: '<main><h1>Wohnung</h1></main>', ...opts });
+const search = async (opts = {}) => {
+  const page = makePage({ body: searchBody(), ...opts });
+  page.box = await until(() => shadow(page.doc, 'sm-search')?.querySelector('.box'));
+  return page;
+};
+
+test('R6-82: Warnzeichen wird nicht vorgelesen, „Warnung:“ steht für den Screenreader da', { skip }, async () => {
+  const cards = [{ id: '111', price: 600 }]; // ohne Note („Neu“): Warnung
+  const { box } = await search({ body: searchBody(cards) });
+  const li = box.querySelector('li.warn');
+  assert.ok(li, 'keine Warnung in der Karte');
+  assert.equal(li.querySelector('[aria-hidden="true"]').textContent.trim(), '⚠️');
+  assert.equal(li.querySelector('.sr').textContent, 'Warnung: ');
+  // nirgends ein Warnzeichen außerhalb eines versteckten Elements
+  const walk = box.ownerDocument.createTreeWalker(box, 4);
+  for (let n; (n = walk.nextNode());) if (n.textContent.includes('⚠') && n.parentElement.tagName !== 'STYLE') assert.ok(n.parentElement.closest('[aria-hidden="true"]'), n.textContent);
+});
