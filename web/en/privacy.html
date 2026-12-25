@@ -16,10 +16,12 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/legal.css?v=79f69158">
+<link rel="stylesheet" href="/legal.css?v=59ed8244">
 <script src="/theme-legal.js"></script>
-</head><body><main>
-<a class="back" href="/en">← StayMatch</a>
+</head><body>
+<a class="skip" href="#inhalt">Skip to content</a>
+<header class="site"><nav aria-label="Main navigation"><a class="logo" href="/en"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="/en/app">Neighborhood finder</a></li><li><a href="/en/cities">Cities</a></li></ul></nav></header>
+<main id="inhalt">
 <h1>Privacy at StayMatch</h1>
 <p class="stand">As of 25 December 2026 · extension version 0.5.0 and the website staymatch.pro · This is an English summary of the <a href="/datenschutz" hreflang="de">German privacy policy</a>, which is authoritative.</p>
 <p>StayMatch has no account, no server of its own with a database, and no tracking.</p>
@@ -50,7 +52,7 @@
 
 <h2 id="website">Website, widget and links to Airbnb</h2>
 <ul>
-<li>Hosting is by Vercel, which keeps the usual server logs (IP address, time, requested address). The quick search passes city, dates, guests and, if given, children and nightly budget to the finder as address parameters, so these can appear in the logs.</li>
+<li>Hosting is by Vercel, which keeps the usual server logs (IP address, time, requested address). The provider is Vercel Inc., USA, so the logs can be transferred to the USA. Vercel states that it is certified under the EU-US Data Privacy Framework (Art. 45 GDPR). It also offers a data processing agreement (Art. 28 GDPR) with EU standard contractual clauses; whether that applies to the plan used here is not yet confirmed. Vercel keeps the viewable runtime logs for between 1 hour and 30 days depending on the plan; how long Vercel itself stores IP addresses is governed by <a href="https://vercel.com/legal/privacy-notice" rel="noopener">Vercel’s privacy notice</a>. The quick search passes city, dates, guests and, if given, children and nightly budget to the finder as address parameters, so these can appear in the logs.</li>
 <li>Home page, city pages and these legal pages load nothing from third parties. Only your light/dark choice is stored and, for the open tab only, your quick-search input.</li>
 <li>Travel blogs can embed a neighborhood widget. It sets no cookies, stores nothing and loads nothing from third parties; Vercel logs the request (including, if sent, the embedding domain).</li>
 <li>The quick search and city-page links open the regular Airbnb search in a new tab with city or neighborhood, dates, guests and budget in the address. From there, Airbnb’s privacy policy and cookies apply. The home page and city pages send no referrer, so your browser does not tell Airbnb that you came from staymatch.pro.</li>
@@ -58,10 +60,27 @@
 <li>This website sets no cookies. <code>localStorage</code> and <code>sessionStorage</code> serve only the functions described above. To delete them, remove the site data in your browser.</li>
 </ul>
 
+<h2 id="legal-basis">Controller and legal bases</h2>
+<p>The controller under the GDPR is the person named in the <a href="/impressum" hreflang="de">legal notice (German)</a>. The details there are still missing.</p>
+<ul>
+<li>Server logs at the host (including the widget): Art. 6(1)(f) GDPR. Our legitimate interest is to deliver the website and run it securely and reliably.</li>
+<li>Place search, place data and map image from the OpenStreetMap services: Art. 6(1)(f) GDPR. Our legitimate interest is to provide the search and map you ask for. The map image loads only after your click.</li>
+<li>Your requests to us: Art. 6(1)(f) GDPR (to answer them) and, when you exercise your rights, Art. 6(1)(c) GDPR (legal obligation).</li>
+<li>We currently base no processing on consent (point a) or on a contract (point b).</li>
+<li>Storage in the browser and extension: the data stays on your device; we do not receive it. Access to it is necessary for the functions you use (§ 25(2) no. 2 TDDDG).</li>
+</ul>
+<p>You are not obliged to provide data, but without requesting the page or entering a place name, the page or search cannot work. There is no automated decision-making under Art. 22 GDPR; the scores are suggestions only.</p>
+
+<h2 id="rights">Your rights</h2>
+<p>Where we process personal data about you, you can ask for access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18) and, where its conditions are met, data portability (Art. 20).</p>
+<p><b>Objection (Art. 21):</b> you can object at any time, on grounds relating to your particular situation, to processing based on Art. 6(1)(f).</p>
+<p><b>Complaint (Art. 77):</b> you can complain to a data protection supervisory authority, in particular where you live or work or where you believe the infringement happened.</p>
+<p>See <a href="#contact">Contact</a> for how to reach us. What is stored only on your device you can view and delete yourself.</p>
+
 <h2 id="contact">Contact</h2>
 <p>Privacy requests (access, deletion) and anything with personal data: <a href="https://github.com/Pschmetzer/staymatch/security/advisories/new" rel="noopener">confidential report on GitHub</a>, with “Datenschutzanfrage” (privacy request) in the title; a GitHub account is required. General questions without personal data: <a href="https://github.com/Pschmetzer/staymatch/issues" rel="noopener">open an issue in the repository</a>. Issues are public.</p>
 <div class="todo" role="note"><b>Note:</b> An email address for privacy questions and the responsible party are not given here yet. Until then, use the two routes above. See the <a href="/impressum" hreflang="de">legal notice (German)</a>.</div>
 
 <p>StayMatch is an independent project and not affiliated with Airbnb. Airbnb is a trademark of Airbnb, Inc.</p>
-<footer><a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="/en">Home</a></footer>
-</main></body></html>
+</main>
+<footer><a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="/en">Home</a></footer></body></html>
