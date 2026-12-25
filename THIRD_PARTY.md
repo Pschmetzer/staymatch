@@ -19,3 +19,5 @@
 | Zwischenspeichern | **Offen:** Die Ergebnisse der Ortssuche speichert die App nicht selbst. Der Tageszwischenspeicher im Browser gilt für die Overpass-Daten. | Ergebnisse liegen als Dateien in `web/data/` |
 
 Lizenztexte: Inter in [`web/fonts/OFL.txt`](web/fonts/OFL.txt), Leaflet in [`web/vendor/leaflet/LICENSE`](web/vendor/leaflet/LICENSE), jsdom im npm-Paket. Dieses Projekt ist nicht mit Airbnb verbunden.
+
+Die Bilder in `web/vendor/leaflet/images/` und die Ebenen-Steuerung sind Teil des unveränderten Leaflet-Pakets und bleiben im Repo, obwohl die App sie nicht nutzt (Marker sind eigene `divIcon`).

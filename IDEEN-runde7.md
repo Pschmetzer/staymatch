@@ -358,7 +358,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 
 ### M. Vendor und Auslieferung
 
-260. **R7-260** 🟢 **Leaflet-Bilder und Ebenen-Steuerung ungenutzt** (`web/vendor/leaflet/images`) Marker-Icons und `layers.png` werden nie geladen (nur `divIcon`). Aus dem Repo nehmen oder im NOTICE vermerken, dass sie Teil des Pakets bleiben. (S)
+260. [x] **R7-260** 🟢 **Leaflet-Bilder und Ebenen-Steuerung ungenutzt** (`web/vendor/leaflet/images`) Marker-Icons und `layers.png` werden nie geladen (nur `divIcon`). Aus dem Repo nehmen oder im NOTICE vermerken, dass sie Teil des Pakets bleiben. (S) [dc-task:3893388521] Erledigt: in THIRD_PARTY.md vermerkt, die Bilder bleiben Teil des Pakets.
 261. **R7-261** 🟢 **Leaflet und App-Skripte blockierend am Seitenende ohne `defer`** (`web/app.html:358`) Vier klassische Skripte nacheinander. `defer` auf alle vier erhält die Reihenfolge und lässt den Parser weiterlaufen. (S)
 262. **R7-262** 🟢 **Vorab-Dateien ohne Inhalts-Hash im Namen** (`web/data/index.json:2`) `index.json` und `*.json` können bis 1 h + 1 Tag auseinanderlaufen (`vercel.json` `max-age=3600, swr=86400`). Dateinamen mit Datum (`wien-20261110.json`), dann sind beide immer stimmig. (S)
 1. Shopping-Typ ergibt in 9 von 10 Vorab-Städten keine Ergebnisse.
