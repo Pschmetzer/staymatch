@@ -50,7 +50,7 @@ Legende:
 6. **B6** Share-Karte als Bild je Viertel. Datei:Zeile —. in Arbeit (PR folgt)
 7. **B7** Eigener Ruhe-Typ mit Lärmproxy (highway primary/trunk, railway, Bars bis 300 m). Datei:Zeile —. in Arbeit (PR folgt)
 8. **B8** Offline-App per Service Worker mit den 10 Datendateien und `manifest.webmanifest`. Datei:Zeile —. offen.
-9. **B9** Stadt-Steckbrief als erzählender Absatz aus den Zahlen. Datei:Zeile —. offen.
+9. **B9** Stadt-Steckbrief als erzählender Absatz aus den Zahlen. Datei:Zeile —. [x] schon auf main (`cityStory` in `web/scoring.js`, Absatz in der App; `steckbrief` in `scripts/build-city-pages.mjs` auf den Stadtseiten). [dc-task:2321672709]
 10. **B10** Daten-Transparenz je Stadt: Quelle, Abrufdatum, verworfene Zeilen. Datei:Zeile —. offen.
 11. **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. offen.
 12. **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. offen.
