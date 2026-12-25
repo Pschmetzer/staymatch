@@ -48,3 +48,20 @@ test('R6-256: „Wenig Daten“-Schwelle wächst mit der Fläche', () => {
   assert.equal(SM.confidence({ ...at }, pois, 500).level, 'mid');
   assert.equal(SM.confidence({ ...at }, pois, 800).level, 'low');
 });
+
+test('R6-257: die Punkte im Chip ergeben genau den Wert (auch Ruhe, Ankerpunkt, nur Abneigungen)', () => {
+  const keys = Object.keys(SM.CATEGORIES), sum = parts => parts.reduce((x, y) => x + y.pts, 0);
+  const persons = [...Object.keys(SM.PRESETS).map(type => ({ type })), SM.typePerson('quiet'), { type: 'chill', custom: { party: -1, food: -0.4 } }];
+  let seed = 7;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let n = 0; n < 200; n++) {
+    const norm = Object.fromEntries(keys.map(k => [k, rnd()]));
+    if (n % 2) Object.defineProperty(norm, 'quiet', { value: rnd() });
+    if (n % 3 === 0) Object.defineProperty(norm, 'anchor', { value: rnd() });
+    for (const raw of persons) {
+      const p = { name: 'A', ...raw }, w = SM.weightsOf(p), score = SM.groupScore(norm, [p]).total;
+      assert.equal(sum(SM.breakdown(norm, w, score, p)), score, `${n} ${JSON.stringify(raw)}`);
+    }
+  }
+  assert.deepEqual(SM.breakdown({}, {}, 0, { name: 'A', type: 'chill' }), [], 'nichts gewählt: keine Zeilen');
+});

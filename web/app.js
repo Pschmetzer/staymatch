@@ -824,7 +824,7 @@ resultsEl.addEventListener('click', e => {
     if (open) { box.hidden = true; return; }
     chip.setAttribute('aria-expanded', 'true');
     const a = lastView.ranked[i], p = lastView.ppl[j];
-    const parts = SM.breakdown(a.norm, p.w);
+    const parts = SM.breakdown(a.norm, p.w, a.group.scores[j], p);
     box.innerHTML = t('<b>{name}: {score} von 100.</b>', { name: escapeHtml(p.name), score: a.group.scores[j] }) + ' ' + (parts.length
       ? parts.map(x => `${lab(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') : t('Hier gibt es nichts, was diese Person sucht oder stört.'));
     box.hidden = false;
