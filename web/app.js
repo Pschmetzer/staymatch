@@ -918,7 +918,7 @@ function drawBBox(geo) {
 }
 // Schon während des Ladens die Stadt zeigen (die Orte brauchen bis zu 2 Minuten)
 function previewMap(geo) {
-  if (!window.L) return;
+  if (!window.L) { const ctrl = runCtrl; loadLeaflet().then(() => { if (ctrl && runCtrl === ctrl) previewMap(geo); }).catch(() => {}); return; } // Suche schon vorbei: renderMap/restoreMap zeigen den richtigen Stand
   $('mapSection').hidden = false;
   if (!ensureMap()) return;
   map.invalidateSize(); drawBBox(geo);
@@ -931,18 +931,16 @@ function restoreMap() {
   if (lastView) { renderMap.key = null; renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }
   else if (bboxLayer) { bboxLayer.remove(); bboxLayer = null; }
 }
-// Leaflet erst nach dem ersten Ergebnis laden (spart beim Start Skript und Stylesheet)
+// Leaflet erst beim ersten Kartenbedarf laden (spart beim Start Skript und Stylesheet). Erst fertig, wenn auch das Stylesheet da ist, sonst misst die Karte falsch.
 let leafletP = null;
 function loadLeaflet() {
   if (window.L) return Promise.resolve();
-  leafletP = leafletP || new Promise((ok, no) => {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/vendor/leaflet/leaflet.css'; document.head.appendChild(l);
-    const sc = document.createElement('script'); sc.src = '/vendor/leaflet/leaflet.js'; sc.onload = ok; sc.onerror = () => { leafletP = null; no(new Error('Leaflet')); }; document.head.appendChild(sc);
-  });
+  const add = (tag, props) => new Promise((ok, no) => { const el = Object.assign(document.createElement(tag), props, { onload: ok, onerror: () => { el.remove(); no(new Error('Leaflet')); } }); document.head.appendChild(el); });
+  leafletP = leafletP || Promise.all([add('link', { rel: 'stylesheet', href: '/vendor/leaflet/leaflet.css' }), add('script', { src: '/vendor/leaflet/leaflet.js' })]).catch(e => { leafletP = null; throw e; });
   return leafletP;
 }
 function renderMap(ranked, geo, r = 800, pois = []) {
-  if (!window.L) { loadLeaflet().then(() => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois)).catch(() => { $('tileMsg').hidden = false; }); return; }
+  if (!window.L) { loadLeaflet().then(() => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois)).catch(() => { $('mapSection').hidden = false; $('tileAsk').hidden = true; $('tileMsg').hidden = false; }); return; } // Karte fehlt: Hinweis statt leerer Fläche
   $('mapSection').hidden = false;
   buildMapBar(lastView ? lastView.ppl : []);
   ensureMap();

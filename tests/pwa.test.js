@@ -36,5 +36,7 @@ test('app.html: Service Worker nur für /app und /en/app registriert, Leaflet ni
   const html = read('app.html');
   assert.ok(html.includes("register('/sw.js', { scope: /^\\/en\\//.test(location.pathname) ? '/en/app' : '/app' })") && html.includes("'serviceWorker' in navigator"));
   assert.ok(!/<script src="vendor\/leaflet/.test(html) && !/<link rel="stylesheet" href="vendor\/leaflet/.test(html));
-  assert.ok(html.includes("vendor/leaflet/leaflet.js") && html.includes("vendor/leaflet/leaflet.css"));
+  const app = read('app.js');
+  assert.ok(app.includes('vendor/leaflet/leaflet.js') && app.includes('vendor/leaflet/leaflet.css'));
+  assert.ok(!html.includes('vendor/leaflet/'), 'kein Vorladen beim Start: erst beim ersten Kartenbedarf (R6-233)');
 });
