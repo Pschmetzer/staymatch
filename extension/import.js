@@ -35,10 +35,10 @@
   const LISTING_FIELDS = {
     title: str(300), kind: str(120), locality: str(120), city: str(120), hostId: str(20),
     rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
-    beds: num, bedrooms: num, baths: num, sleeps: num, visits: num, vote: num, voteAt: num, firstSeen: num, lastSeen: num, schema: num,
+    beds: num, bedrooms: num, baths: num, sleeps: num, visits: num, vote: num, voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
-    hints: strs(30, 300), scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), reviewTexts: strs(30, 600), tags: strs(20, 40),
-    houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
+    hints: strs(30, 300), scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
+    reviewDup: obj, houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
     booked: v => isObj(v) ? pick(BOOKED, v) : undefined,
@@ -110,7 +110,8 @@
     for (const [k, v] of Object.entries(cur)) if (!BAD_KEYS.has(k) && v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) out[k] = v;
     for (const k of ['note', 'booked']) if (!cur[k] && old[k]) out[k] = old[k];
     if (!cur.vote && old.vote) out.vote = old.vote; // 0/fehlt = keine Stimme
-    out.visits = Math.max(+a.visits || 0, +b.visits || 0) || 1;
+    // visits 0 auf beiden Seiten: nur im Suchpanel bewertet, nie besucht
+    out.visits = a.visits === 0 && b.visits === 0 ? 0 : Math.max(+a.visits || 0, +b.visits || 0) || 1;
     out.firstSeen = Math.min(...[a.firstSeen, b.firstSeen].filter(Boolean)) || cur.firstSeen || old.firstSeen;
     out.lastSeen = Math.max(a.lastSeen || 0, b.lastSeen || 0) || undefined;
     const ph = new Map();
@@ -151,10 +152,12 @@
 
   // Teilen-Export: alles Persönliche raus (Notiz, Gastgeber-Kennung, Preisverlauf mit Reisedaten, Buchung,
   // Reisedaten, Besuchsspuren, fremde Bewertungstexte).
-  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'wasPrice', 'tags'];
+  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visitAt', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'wasPrice', 'tags'];
   function sanitizeListings(ls) {
     return Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v || {}).filter(([f]) => !PRIVATE_FIELDS.includes(f)))]));
   }
+  // R6-134: Bewertungstexte Dritter (mit Namen und Daten) verlassen den Browser in keinem Export, auch nicht in der vollen Sicherung
+  const dropReviews = ls => Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => { const { reviewTexts, ...rest } = v || {}; return [k, rest]; }));
   function sanitizeTrip(t) {
     if (!t) return t;
     const { checkin, checkout, savedAt, ...rest } = t;
@@ -171,5 +174,5 @@
     reise: x => x === 'trip',
   };
 
-  root.StayMatchImport = { MAX_FILE_BYTES, MAX_ENTRIES, sanitizeDeep, readFileText, isQuotaError, get QUOTA_MSG() { return quotaMsg(); }, safeSet, cleanTags, SCHEMA, FORMAT, EXPORT_VERSION, migrateListing, migrateSettings, parseImport, mergeListing, applyImport, applyExtras, sanitizeListings, sanitizeTrip, localDay, WIPE, PRIVATE_FIELDS };
+  root.StayMatchImport = { MAX_FILE_BYTES, MAX_ENTRIES, sanitizeDeep, readFileText, isQuotaError, get QUOTA_MSG() { return quotaMsg(); }, safeSet, cleanTags, SCHEMA, FORMAT, EXPORT_VERSION, migrateListing, migrateSettings, parseImport, mergeListing, applyImport, applyExtras, sanitizeListings, dropReviews, sanitizeTrip, localDay, WIPE, PRIVATE_FIELDS };
 })(typeof window !== 'undefined' ? window : globalThis);
