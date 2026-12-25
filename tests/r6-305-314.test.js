@@ -110,7 +110,8 @@ test('R6-311: eine Kategorie ohne Eintrag bekommt den Namen aus core.js', () => 
   const C = require('../web/core.js');
   C.CATEGORIES.neu = { label: 'Neuland', tags: [] };
   try {
-    const SM = require('../web/scoring.js');
+    require('../web/scoring.js');
+    const SM = globalThis.StayMatch;
     assert.deepEqual([SM.LABELS.neu[0], SM.LABELS.neu[1]], ['📍', 'Neuland']);
     assert.equal(SM.LABELS.party[0], '🍸');
   } finally { delete C.CATEGORIES.neu; }
