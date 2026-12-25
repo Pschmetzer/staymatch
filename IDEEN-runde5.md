@@ -216,7 +216,7 @@ Web-App
 - [x] R5-168 🟢 „Alle sehen, was drin steckt“: Live-Badge in der App, welche Hosts gerade kontaktiert werden (Nominatim, Overpass, Kacheln). [dc-task:4056115211] Status: PR. Zeile unter dem Status der App nennt laufende fremde Abrufe (app-extra.js, Kacheln über app.js).
 
 Plugin
-- R5-169 🟢 Airbnb-Liste nach StayMatch-Wert sortieren (CSS `order`), nicht passende Karten wahlweise ausblenden statt abdunkeln.
+- [x] R5-169 🟢 Airbnb-Liste nach StayMatch-Wert sortieren (CSS `order`), nicht passende Karten wahlweise ausblenden statt abdunkeln. [dc-task:0355817718] Status: PR. Zwei Popup-Schalter, beide aus; nur CSS `order`, Tastatur- und Vorlesereihenfolge bleiben die von Airbnb.
 - R5-170 🟢 Budget aus dem Airbnb-Filter (`price_max`) vorschlagen, Währungswechsel erkennen und Budget umrechnen (festes Kursset, kein Netz).
 - R5-171 🟢 „Neu seit letzter Suche“ und „Preis gesunken“ direkt an der Karte, ohne Hintergrundabruf und ohne neue Rechte.
 - R5-172 🟢 Entfernung zur Kartenmitte als Lagesignal (Koordinaten aus URL und State), Passt-Wert auch auf der Unterkunftsseite.

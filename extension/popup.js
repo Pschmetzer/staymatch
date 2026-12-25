@@ -247,6 +247,8 @@ $('file').onchange = async e => {
 chrome.storage.local.get('settings').then(r => {
   const st = r.settings || {};
   $('optBadges').checked = st.showBadges !== false;
+  $('optSortCards').checked = !!st.sortCards;
+  $('optHideUnfit').checked = !!st.hideUnfit;
   $('optTheme').value = st.theme || 'auto';
   $('optScale').value = String(st.fontScale || 1);
   $('optScoreOnly').checked = !!st.scoreOnly;
@@ -269,6 +271,8 @@ function setSetting(patch) {
   return (settingsQueue = settingsQueue.then(run, run));
 }
 $('optBadges').onchange = e => setSetting({ showBadges: e.target.checked });
+$('optSortCards').onchange = e => setSetting({ sortCards: e.target.checked });
+$('optHideUnfit').onchange = e => setSetting({ hideUnfit: e.target.checked });
 $('optTheme').onchange = e => setSetting({ theme: e.target.value });
 $('optScale').onchange = e => setSetting({ fontScale: +e.target.value || 1 });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });

@@ -415,8 +415,32 @@
       if (seenIds.has(l.id) && !settings.scoreOnly) b.textContent += t('search.badge.seen');
       card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
     }
+    arrangeCards(byId);
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)
     for (const img of document.querySelectorAll('[data-testid="card-container"] img')) img.style.visibility = settings.blind ? 'hidden' : '';
+  }
+  // R5-169: Treffer in Airbnbs Raster nach Passt-Wert sortieren (nur CSS order, das DOM bleibt) und Unpassende ausblenden.
+  // Listenelement = Kind des ersten Vorfahren, der mehrere Karten enthält.
+  function listItem(card) {
+    for (let el = card; el.parentElement && el !== document.body; el = el.parentElement)
+      if (el.parentElement.querySelectorAll('[data-testid="card-container"]').length > 1) return el;
+    return card;
+  }
+  function arrangeCards(byId) {
+    const place = new Map(lastView.ranked.map((l, i) => [l.id, i]));
+    for (const card of document.querySelectorAll('[data-testid="card-container"]')) {
+      const id = card.querySelector('a[href*="/rooms/"]')?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
+      const l = id && byId.get(id), item = listItem(card);
+      const hide = !!(settings.hideUnfit && l && (l.rank.disliked || !passes(l)));
+      // nur zurücknehmen, was wir selbst gesetzt haben
+      if (hide) { item.style.display = 'none'; item.dataset.smHidden = '1'; }
+      else if (item.dataset.smHidden) { item.style.display = ''; delete item.dataset.smHidden; }
+      if (settings.sortCards && l) {
+        const unfit = l.rank.disliked || !passes(l) ? lastView.ranked.length : 0;
+        item.style.order = String(place.get(id) + unfit - 2 * lastView.ranked.length); // negativ: vor allem, was keine Wertung hat
+        item.dataset.smSorted = '1';
+      } else if (item.dataset.smSorted) { item.style.order = ''; delete item.dataset.smSorted; }
+    }
   }
   SMC.settingsListeners.push(() => { applyBadges(); if (lastView && SMC.rootOf("sm-search")) renderSearch(); });
   // R7: nach ✕ (Panel weg) bauen die Tasten es nicht wieder auf
