@@ -48,3 +48,8 @@ test('R6-5: im Luxus-Modus ist nahe am Budget am besten', () => {
   const ctx = { budgetPerNight: 100, areas: [] };
   assert.ok(R.scoreListing(l, { ...ctx, wishes: ['luxury'] }).parts.price > R.scoreListing(l, ctx).parts.price);
 });
+
+test('R6-6: Wünsche wiegen mit „Luxus“ mehr', () => {
+  assert.equal(R.weightsFor(2, ['luxury']).wishes, 0.3);
+  assert.equal(R.weightsFor(2, ['quiet']).wishes, 0.2);
+});
