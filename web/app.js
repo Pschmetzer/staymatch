@@ -889,12 +889,13 @@ $('mapToggle').onclick = () => {
 };
 
 // R5-11: Kacheln (IP an OSM) erst nach Klick; gilt bis zum Neuladen, wird nicht gespeichert.
-let tilesOn = false, tileLayer = null;
+let tilesOn = false, tileLayer = null, tilesDone = null; // tilesDone: Anzeige R5-168
 function syncTileAsk() {
   $('tileAsk').hidden = tilesOn;
   if (!tilesOn || !map || tileLayer) return;
   tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })
-    .on('tileerror', () => { $('tileMsg').hidden = false; }).on('tileload', () => { $('tileMsg').hidden = true; }).addTo(map);
+    .on('tileerror', () => { $('tileMsg').hidden = false; }).on('tileload', () => { $('tileMsg').hidden = true; })
+    .on('loading', function () { if (window.netTrack) tilesDone = window.netTrack(new URL(this._url).host); }).on('load', () => { if (tilesDone) tilesDone(); }).addTo(map);
 }
 $('tileLoad').onclick = () => { tilesOn = true; syncTileAsk(); };
 
