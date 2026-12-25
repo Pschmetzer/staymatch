@@ -38,14 +38,62 @@
     return null;
   }
 
+  // R5-103: Gehört die gespeicherte Reise zu dieser Suche? Mit Koordinaten entscheidet die Lage, sonst Datum UND Stadt.
+  const OTHER_CITY_M = 30000; // weiter als 30 km von allen Vierteln der Reise: andere Stadt
+  // Airbnb und Viertel-Finder schreiben Städte je nach Sprache verschieden (nur die Vorab-Städte mit abweichendem Namen)
+  const CITY_ALIAS = { lisbon: 'lissabon', lisboa: 'lissabon', rome: 'rom', roma: 'rom', prague: 'prag', praha: 'prag', vienna: 'wien', warsaw: 'warschau', warszawa: 'warschau', brussels: 'brussel', bruxelles: 'brussel', bruessel: 'brussel', antwerp: 'antwerpen', zuerich: 'zurich' };
+  const cityName = s => { const n = C.norm(s).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim(); return CITY_ALIAS[n] || n; };
+  // Ortsteile aus der Adresse der Suche: /s/Gràcia--Barcelona--Spanien/homes → ['Gràcia', 'Barcelona', 'Spanien']
+  function searchPlaces(pathname) {
+    const m = String(pathname || '').match(/^\/s\/([^/]+)\//);
+    if (!m || m[1] === 'homes') return [];
+    let slug = m[1];
+    try { slug = decodeURIComponent(slug); } catch {}
+    return slug.split(/--|,|~/).map(x => x.replace(/[-_+]+/g, ' ').trim()).filter(Boolean);
+  }
+  // true = gleiche Stadt, false = andere, null = nicht erkennbar (kein Ort in der Adresse oder in der Reise)
+  function sameCity(trip, places) {
+    const own = [String(trip.city || '').split(/[,(]/)[0], ...(trip.areas || []).map(a => a?.name || '')].map(cityName).filter(Boolean);
+    if (!trip.city || !places.length) return null;
+    const word = (a, b) => ` ${a} `.includes(` ${b} `);
+    return places.map(cityName).some(p => own.some(o => p === o || word(p, o) || word(o, p)));
+  }
+  function tripFits(trip, { checkin, listings, pathname } = {}) {
+    if (!trip) return false;
+    const sameDate = !!checkin && checkin === trip.checkin;
+    const areas = (trip.areas || []).filter(a => a && Number.isFinite(a.lat) && Number.isFinite(a.lon));
+    const points = (listings || []).filter(l => l.lat != null && l.lon != null);
+    if (areas.length && points.length) {
+      let nearest = Infinity;
+      for (const p of points) for (const a of areas) nearest = Math.min(nearest, distM(p, a));
+      if (nearest <= RADIUS.match) return true;
+      return nearest <= OTHER_CITY_M && sameDate;
+    }
+    return sameDate && sameCity(trip, searchPlaces(pathname)) !== false;
+  }
+
   // Bayes-Mittel: 5,0 bei 3 Bewertungen zählt weniger als 4,9 bei 300
   // R7: Prior = Notenmedian der Seite (rankListings), sonst 4,6
-  function ratingScore(value, count, prior = 4.6) {
-    if (value == null) return null;
-    const m = 20, C = prior, n = count || 0;
-    const bay = (value * n + C * m) / (n + m);
-    return Math.max(0, Math.min(1, (bay - 4.2) / 0.75));
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  function bayes(value, count, prior) {
+    const m = 20, n = count || 0;
+    return (value * n + prior * m) / (n + m);
   }
+  // R5-104: spread = { lo, hi } sind das 10. und 90. Perzentil der Seite. Dann zählt zur festen Skala zur Hälfte
+  // die Lage in der Seite (sonst liegen 4,7 bis 4,95 fast gleichauf). Die Mindestbreite hält winzige Abstände klein.
+  const MIN_SPREAD = 0.2;
+  function ratingScore(value, count, prior = 4.6, spread = null) {
+    if (value == null) return null;
+    const bay = bayes(value, count, prior);
+    const fixed = clamp01((bay - 4.2) / 0.75);
+    if (!spread) return fixed;
+    const rel = clamp01(0.5 + (bay - (spread.lo + spread.hi) / 2) / Math.max(MIN_SPREAD, spread.hi - spread.lo));
+    return (fixed + rel) / 2;
+  }
+  const percentile = (sorted, q) => {
+    const i = (sorted.length - 1) * q, lo = Math.floor(i);
+    return sorted[lo] + (sorted[Math.ceil(i)] - sorted[lo]) * (i - lo);
+  };
 
   // Nr. 189: neuere Bewertungen zählen stärker (Halbwertszeit 18 Monate).
   // reviews: [{ date: 'YYYY-MM-DD' | Date, rating: 1..5 }] – kommt nur von der Unterkunftsseite (ungeprüft live).
@@ -370,7 +418,7 @@
     const priceBlocked = curMismatch || !!ctx.priceUnsure || !!l.priceImplausible;
     const parts = {
       area: area ? area.total / 100 : null,
-      rating: ratingScore(effectiveRating(l), l.reviewCount, ctx.ratingPrior ?? 4.6),
+      rating: ratingScore(effectiveRating(l), l.reviewCount, ctx.ratingPrior ?? 4.6, ctx.ratingSpread),
       // ohne Nächtezahl bei Nachtpreis: nur mit Budget pro Nacht vergleichbar (Direkt-Modus), sonst kein Preis-Teil
       price: priceBlocked ? null : total != null ? priceScore(total, budget) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight) : null),
       wishes: wish.value,
@@ -530,10 +578,13 @@
     // R7: Bayes-Prior aus dem Notenmedian der Seite (ab 5 Noten, begrenzt auf 4,4–4,9)
     const ratings = norm.map(l => l.rating).filter(v => v != null && isFinite(v));
     const ratingPrior = ctx.ratingPrior ?? (ratings.length >= 5 ? Math.max(4.4, Math.min(4.9, median(ratings))) : 4.6);
+    // R5-104: Streuung der Noten auf der Seite (ab 5 Noten)
+    const bays = norm.filter(l => l.rating != null && isFinite(l.rating)).map(l => bayes(effectiveRating(l), l.reviewCount, ratingPrior)).sort((a, b) => a - b);
+    const ratingSpread = bays.length >= 5 ? { lo: percentile(bays, 0.1), hi: percentile(bays, 0.9) } : null;
     // Gebührenanteil der Seite: Median über Karten, die Nacht- und Gesamtpreis zeigen (ab 3 Karten)
     const fs = ctx.nights ? norm.map(l => feeShareOf(l, ctx.nights)).filter(v => v != null) : [];
     const feeMedian = ctx.feeMedian ?? (fs.length >= 3 ? median(fs) : null);
-    const ctx2 = { ...ctx, feeMedian, medianNight, ratingPrior, ratingMedian: ratings.length >= 5 ? median(ratings) : null };
+    const ctx2 = { ...ctx, feeMedian, medianNight, ratingPrior, ratingSpread, ratingMedian: ratings.length >= 5 ? median(ratings) : null };
     // R7: Gleichstand: mit Wunsch „Luxus“ die luxuriösere, sonst die günstigere zuerst (unbekannter Preis zuletzt)
     const wantsLux = (ctx.wishes || []).includes('luxury');
     const pn = l => { const v = perNight(l, ctx.nights); return v == null ? Infinity : v; };
@@ -633,6 +684,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, weightedRecentRating, fakeReviewHint, filterListings, compareRows, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
