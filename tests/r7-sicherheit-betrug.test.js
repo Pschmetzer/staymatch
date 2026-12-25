@@ -19,3 +19,13 @@ test('R7-546 Kamera/Lärmsensor: sichtbar, mit Party in der Gruppe als Warnung, 
   assert.deepEqual(party.show, []);
   assert.deepEqual(X.roomNotes(X.roomExtras({ rules: 'Keine Außenkameras' }), {}).show, []);
 });
+
+test('R7-548 „seit 2 Monaten, 15 Inserate“ warnt, evtl. Agentur', () => {
+  const P = globalThis.StayMatchParse;
+  for (const t of ['Gastgeber seit 2 Monaten\n15 Inserate', '2\nMonate als Gastgeber\n15 Unterkünfte', '2 months hosting\n15 listings']) {
+    assert.equal(P.hostInfo(t).months, 2, t);
+    const n = X.roomNotes(X.roomExtras({ host: t }), { hostMonths: P.hostInfo(t).months });
+    assert.ok(n.warn.some(w => /Neues Gastgeber-Konto mit 15.*evtl. eine Agentur/.test(w)), t);
+  }
+  assert.equal(P.hostInfo('Gastgeber seit 2016 · Mindestaufenthalt 2 Monate').months, null);
+});

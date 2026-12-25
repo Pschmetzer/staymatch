@@ -429,7 +429,8 @@
     const hx = x.host || {};
     if (hx.notVerified) warn.push(tr('extras.host.unverified'));
     if (hx.listings != null && hx.listings >= 5) info.push(tr('extras.host.listings', { n: hx.listings }));
-    if (hx.listings >= 10 && ctx.hostSince && +ctx.hostSince >= new Date().getFullYear() - 1) warn.push(tr('extras.host.newMany', { n: hx.listings }));
+    const young = (ctx.hostMonths != null && ctx.hostMonths <= 12) || (ctx.hostSince && +ctx.hostSince >= new Date().getFullYear() - 1);
+    if (hx.listings >= 10 && young) warn.push(tr('extras.host.newMany', { n: hx.listings }));
     if (hx.livesIn) info.push(tr('extras.host.livesIn', { place: hx.livesIn }));
     if (hx.languages?.length) info.push(tr('extras.host.speaks', { list: jn(hx.languages) }));
     if (ctx.responseTime === 'day' && ctx.checkin) { const days = (Date.parse(ctx.checkin) - (ctx.now || Date.now())) / 864e5; if (days >= 0 && days < 2) warn.push(tr('extras.host.slow')); }
