@@ -38,7 +38,7 @@ Legende:
 26. **A26** Hinweis „aus 6 von 212 Bewertungen“. Datei:Zeile —. in Arbeit (PR folgt)
 27. **A27** Hinweise für FR, ES, IT, NL, PL. HINTS gibt es nur für DE und EN, obwohl 24 Domains unterstützt werden. Datei:Zeile —. in Arbeit (PR folgt)
 28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. in Arbeit (PR folgt)
-29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. in Arbeit (PR folgt)
+29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. [x] schon auf main (Karten über `/rooms/`-Links, `kindFallback`, `application/json` in `parse.js`, Test `r9-parse-fallback`) [dc-task:3129893215]
 
 ## B. Neue Features Web-App und Daten
 
