@@ -24,3 +24,9 @@ test('R6-274: Anker im Teilen-Link', () => {
   const t = SM.shareEncode({ c: 'Wien', fairness: 0.6, people: [{ name: 'Du', type: 'chill' }] });
   assert.equal(SM.shareDecode(t + '&a=neubau').form.c, 'Wien');
 });
+
+const read = f => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'web', f), 'utf8');
+test('R6-278: Ergebnisse sind eine geordnete Liste', () => {
+  for (const f of ['app.html', 'en/app.html']) assert.match(read(f), /<ol id="results" role="list"/);
+  assert.match(read('app.js'), /'<li>' \+ SM\.cardHtml\(/);
+});
