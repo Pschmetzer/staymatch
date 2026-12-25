@@ -48,3 +48,13 @@ test('R6-75: Einklappen-Knopf nennt Zustand und Aktion, auch per Tastenkürzel',
   doc.body.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'KeyM', altKey: true, shiftKey: true, bubbles: true }));
   assert.deepEqual(state(), ['true', 'Panel einklappen', '–']);
 });
+
+const panelCss = () => require('node:fs').readFileSync(require('node:path').join(D.EXT, 'content-common.js'), 'utf8');
+const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test('R6-76: weiße Schrift auf gewählten Knöpfen hat mindestens 4,5:1', () => {
+  const css = panelCss();
+  assert.match(css, /button\.on \{ background: var\(--accent-strong\); color: #fff;/);
+  assert.ok(contrast('#ffffff', /--accent-strong: (#[0-9a-f]{6})/.exec(css)[1]) >= 4.5);
+});
