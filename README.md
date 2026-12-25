@@ -60,4 +60,6 @@ node scripts/sync-core.mjs           # copy shared/ to web/ and extension/ (afte
 node scripts/prefetch-cities.mjs [city ...]   # prefetch city data (web/data/), see CONTRIBUTING.md
 node scripts/build-city-pages.mjs    # regenerate city pages (DE/EN), overviews and sitemap
 ```
+All scripts (checks, city data, builds): [CONTRIBUTING.md](CONTRIBUTING.md#skripte) (German).
+
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Security: [SECURITY.md](SECURITY.md)

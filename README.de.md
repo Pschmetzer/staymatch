@@ -54,4 +54,6 @@ node scripts/sync-core.mjs           # shared/ nach web/ und extension/ kopieren
 node scripts/prefetch-cities.mjs [Stadt ...]   # Stadtdaten vorab laden (web/data/), Ablauf in CONTRIBUTING.md
 node scripts/build-city-pages.mjs    # Stadtseiten (DE/EN), Übersichten und Sitemap neu erzeugen
 ```
+Alle Skripte (Prüfungen, Städtedaten, Builds): [CONTRIBUTING.md](CONTRIBUTING.md#skripte).
+
 Mitmachen: [CONTRIBUTING.md](CONTRIBUTING.md) · Datenschutz: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Sicherheit: [SECURITY.md](SECURITY.md)
