@@ -14,6 +14,7 @@ test('R6-407: Kopieren-Knopf hat einen eindeutigen Namen, auch für Edge und Bra
 });
 
 test('R6-408: Pfeile „←“ und „↓“ in Links sind vor Screenreadern versteckt', () => {
+  assert.doesNotMatch(read('home-page.js'), /getPlugin: '[^']*↓/);
   for (const f of ['impressum.html', 'datenschutz.html', 'en/privacy.html', 'index.html', 'en.html']) {
     const offen = read(f).replace(/<span aria-hidden="true">[←↓]<\/span>/g, '').match(/<a [^>]*>[^<]*[←↓][^<]*<\/a>/g);
     assert.strictEqual(offen, null, `${f}: ${offen}`);
