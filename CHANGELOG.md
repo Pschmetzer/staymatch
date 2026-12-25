@@ -4,6 +4,17 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Ruhe, Saison und Lage im Plugin (R7-631 bis R7-633, R7-637, R7-639)
+- Die Unterkunftsseite nennt Ruhe-Indizien aus der Beschreibung (Zimmer zum Hof, Schallschutz); „Ohrstöpsel nötig“ in Bewertungen widerspricht jetzt dem Wunsch „ruhig“.
+- Bei sehr langen Tagen schlägt das Suchpanel den Wunsch „Verdunkelung“ vor.
+- Warnung bzw. Hinweis, wenn zur Reisezeit Klimaanlage oder Heizung wichtig wäre und nicht angegeben ist (Richtwerte für bekannte Städte).
+- Die Dachgeschoss-Warnung liest auch die Beschreibung; der Ski-Chip erscheint nur im Winter oder in Bergregionen.
+
+### Unterkunftsseite und Empfehlung (R7-671, R7-672, R7-679)
+- Plugin: Warnung, wenn der Gastgeber keine deiner Browser-Sprachen spricht.
+- Plugin: Der Hinweis „antwortet erst innerhalb eines Tages“ erscheint auch, wenn die Anreise heute ist.
+- Plugin: „Empfehlung stabil/knapp“ prüft die ganze Top 3 (vorher nur Platz 1) und berücksichtigt aktive Filter.
+
 ### Preisverlauf und Kernversprechen (R7-753)
 - Plugin: Unter „Mehr zu dieser Seite“ steht der Preisverlauf der Stadt aus deinen eigenen Suchen (Suchtag, Median je Nacht, Anreise). Alles bleibt lokal.
 - README und Startseite versprechen: Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung.

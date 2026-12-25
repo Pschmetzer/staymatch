@@ -121,3 +121,17 @@ test('R7E Suchseite: Mehr Wünsche, Mehr zu dieser Seite, ±1 Person, Gebühren-
   const box2 = await until(() => /Personen: 5 \(Airbnb: 4\)/.test(shadow(doc, 'sm-search')?.querySelector('.box')?.textContent || '') && shadow(doc, 'sm-search').querySelector('.box'));
   assert.ok(box2);
 });
+
+test('R7-679: Stabilität prüft die ganze Top 3 mit der Auswahl des Panels', () => {
+  const list = ['a', 'b', 'c', 'd', 'e'].map(id => L(id, { totalPrice: 80, rating: 4.8 }));
+  const ctx = { nights: 2, budgetPerNight: 100 };
+  const ids = rows => () => rows.map(id => ({ id }));
+  const run = rows => X.robustness(list, ctx, ['a', 'b', 'c'], ids(rows));
+  assert.equal(run(['c', 'a', 'b', 'd']).stable, true, 'gleiche Top 3 in anderer Reihenfolge');
+  const moved = run(['a', 'b', 'd', 'c']); // Platz 1 bleibt, Platz 3 wechselt
+  assert.equal(moved.stable, false);
+  assert.match(moved.text, /ändern sich die Top 3/);
+  // ohne Änderung der Wertung und mit Filter: die ausgefilterte Unterkunft macht es nicht „knapp“
+  const only = r => r.filter(l => l.id !== 'a');
+  assert.equal(X.robustness(list, ctx, only(R.rankListings(list, ctx)).slice(0, 3).map(l => l.id), only).stable, true);
+});
