@@ -321,7 +321,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 232. **R7-232** 🟢 **Ortssuche fest mit `Accept-Language: de`** (`web/app.js:246`) Englische Nutzer bekommen „Rom“, „Lissabon“ als Stadtname im Airbnb-Link. Sprache der Seite übergeben. (S) [x] erledigt, bereits auf main (Accept-Language = Sprache der Seite) [dc-task:2830202038]
 233. **R7-233** 🟢 **Plural von Hand** (`web/app.js:175`) „Nacht/Nächte“, „Kind/Kinder“ (`app.js:177`, `529`) sind Einzelfälle. `Intl.PluralRules` im Wörterbuch (`i18n.js:13`) unterstützen. (S) [rejected: Deutsch und Englisch brauchen nur Einzahl und Mehrzahl, dafür gibt es je zwei Schlüssel (web/i18n.js); Intl.PluralRules erst mit einer Sprache mit mehr Formen] [dc-task:1949949288]
 234. **R7-234** 🟢 **Typ- und Kategorienamen im Kern fest Deutsch** (`web/core.js:9`) `label` in `CATEGORIES` und `PRESETS` ist Anzeigetext. Schlüssel behalten, Texte über `t('cat.party')` holen. (M) [x] erledigt, bereits auf main (Namen aus core.js laufen am Verwendungsort durch t()) [dc-task:2145995103]
-235. **R7-235** 🟢 **`lang="de"` und Titel fest** (`web/app.html:2`) Für eine EN-Fassung braucht es eigenes `lang`, `<title>`, `description` und `hreflang`-Paar zur DE-App. (S)
+235. **R7-235** 🟢 **`lang="de"` und Titel fest** (`web/app.html:2`) Für eine EN-Fassung braucht es eigenes `lang`, `<title>`, `description` und `hreflang`-Paar zur DE-App. (S) [x] erledigt, bereits auf main (web/en/app.html mit lang, title, description, hreflang) [dc-task:3505205772]
 
 ### J. Bewertungslogik
 
