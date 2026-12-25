@@ -56,3 +56,11 @@ test('R6-329: CORP und Permissions-Policy ohne USB, seriell, Bluetooth', () => {
   for (const f of ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'serial', 'bluetooth']) assert.ok(policy.includes(`${f}=()`), f);
   assert.ok(all.some(h => h.key === 'Cross-Origin-Resource-Policy' && h.value === 'same-site'));
 });
+
+test('R6-332: die Startseiten versprechen nicht mehr „Top 3 je Seite“, JSON-LD bleibt gültig', () => {
+  for (const f of ['index.html', 'en.html']) {
+    const html = fs.readFileSync(path.join(web, f), 'utf8');
+    assert.doesNotMatch(html, /Top 3 (je|gelten je) Seite|top 3 (apply )?per page/i, f);
+    for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
+  }
+});
