@@ -203,7 +203,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 138. **R7-138** 🔴 **Sortierung „Beste für Lena“ wechselt nach dem Löschen still die Person** (`web/app.js:488`) `sortMode = 'p:1'` wird nur zurückgesetzt, wenn der Index zu groß ist. Löscht man Person 0, zeigt die Liste „Beste für Tom“, ohne dass jemand das gewählt hat. Beim Entfernen (`app.js:114`) Index nachziehen oder auf `fair` zurücksetzen. (S)
 139. **R7-139** 🔴 **Karten-Auswahl „Karte zeigt: Lena“ springt beim Löschen auf eine andere Person** (`web/app.js:665`) `keep` ist der alte Index, nach `splice` gehört er jemand anderem. Wert an Personen-Objekt oder Namen statt Index binden. (S)
 140. **R7-140** 🔴 **Defekte gespeicherte Vorlage legt die ganze App lahm** (`web/app.js:212`) `g.people.length` wirft, wenn ein Eintrag in `sm_groups` kein `people` hat oder `null` ist. `renderTpl()` läuft auf oberster Ebene (`app.js:231`), danach fehlen Submit-Handler, Teilen und Personenliste. Einträge vorher mit `cleanPerson` prüfen und Müll verwerfen. (S)
-141. **R7-141** 🔴 **Leaflet-Canvas wächst bei jedem Neuzeichnen** (`web/app.js:747`) `L.canvas()` wird pro `renderMap` neu erzeugt. Entfernte Punkte nehmen den Renderer nicht mit, jede Änderung legt ein weiteres `<canvas>` in die Kartenebene, Verschieben und Zoomen wird langsamer. Einen Renderer einmal anlegen und wiederverwenden. (S)
+141. [x] **R7-141** 🔴 **Leaflet-Canvas wächst bei jedem Neuzeichnen** (`web/app.js:747`) `L.canvas()` wird pro `renderMap` neu erzeugt. Entfernte Punkte nehmen den Renderer nicht mit, jede Änderung legt ein weiteres `<canvas>` in die Kartenebene, Verschieben und Zoomen wird langsamer. Einen Renderer einmal anlegen und wiederverwenden. (S) [dc-task:0152035996] Erledigt: schon auf main, web/app.js legt den Renderer nur einmal an (renderMap.canvas).
 142. **R7-142** 🔴 **Budget in Franken oder Pfund gemeint** (`web/scoring.js:304`) `price_max` gilt auf Airbnb in der Kontowährung der Person. Wer in CHF oder GBP eingestellt ist, bekommt die Euro-Zahl als Franken- oder Pfundgrenze. `currency=EUR` an den Link hängen. (S)
 143. **R7-143** 🔴 **„Automatisch“ beim Umkreis ist praktisch immer 1,2 km** (`web/app.js:335`) Gezählt werden alle Stationen der ganzen Stadt, Schwelle 60. Nach Dedupe haben selbst Lissabon (107) und Rom (129) mehr. Pro Viertel entscheiden (Bahn im 800-m-Kreis ja/nein) oder die Option streichen. (S)
 144. **R7-144** 🔴 **„Keine Bahn im Umkreis“, obwohl die Station 600 m entfernt ist** (`web/app.js:583`) `nearest.transit` wird nur innerhalb des Wertungsradius gesucht (`scoring.js:122`). Bei 500 m Umkreis heißt das schnell „keine Bahn“. Nächste Station unabhängig vom Radius im 3×3-Raster suchen. (S)
@@ -365,7 +365,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 2. Zentrum der Vorab-Städte liegt 1,5 bis 3 km daneben (Filter, Preislage, Geheimtipp falsch).
 3. Eine kaputte Vorlage in `sm_groups` legt die ganze App lahm.
 4. Sortierung und Karten-Person springen nach dem Löschen auf eine andere Person.
-5. Leaflet-Canvas wächst bei jeder Änderung (Karte wird immer langsamer).
+5. [x] Leaflet-Canvas wächst bei jeder Änderung (Karte wird immer langsamer). [dc-task:0152035996] Erledigt: schon auf main (R7-141).
 
 ## Startseite, Stadtseiten, SEO, Recht
 
