@@ -46,7 +46,9 @@ jobs:
         run: npm ci --prefix tests --no-audit --no-fund --ignore-scripts
       - name: jsdom ist wirklich da (sonst würden DOM-Tests still übersprungen)
         run: node -e "require('./tests/node_modules/jsdom')"
-      - name: Tests
+      - name: Tests (ein Platzhalter im Impressum ist hier ein Fehler)
+        env:
+          IMPRESSUM_STRICT: "1"
         run: npm test
       - name: Prüfungen ohne ZIP (das Release-ZIP wird unten genau einmal gebaut)
         run: npm run check:static
