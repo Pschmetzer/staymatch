@@ -102,8 +102,17 @@
   const MULTI_RE = /\d+\s+[\p{L} -]{0,30}?(?:verfügbar|available|disponibles?|beschikbaar|disponibili|disponíve(?:l|is)|dostępn\p{L}*)/giu;
   const isMultiUnit = t => [...String(t || '').replace(NOT_AVAIL, '').matchAll(MULTI_RE)].some(m => !TIME_UNIT.test(m[0]));
   // R5-95: Badge-Art vereinheitlichen, egal in welcher Sprache Airbnb den Text liefert
-  const FAV_RE = /Gäste-?Favorit|Guest favou?rite|Coup de c(?:œ|oe)ur|Préféré des voyageurs|Preferito dagli ospiti|Gasten-?favoriet|Favorito (?:dos hóspedes|entre huéspedes)|Ulubione/i;
+  const FAV_RE = /Gäste-?Favorit|Guest favou?rite|Coup de c(?:œ|oe)ur|Préféré des voyageurs|Preferito dagli ospiti|Gasten-?favoriet|Favorito (?:dos hóspedes|entre huéspedes)|Ulubione(?: (?:u|wśród) gości)?|Gästfavorit|Gæstefavorit|Gjestefavoritt|Vieraiden suosikki|Oblíbené u hostů|Misafirlerin favorisi|Αγαπημέν[οη] (?:των )?επισκεπτών/i; // R6-96: Wortlaut der weiteren Sprachen ungeprüft live
   const BADGE_FAV = 'Gäste-Favorit'; // interne Kennung (gespeicherte Daten, Vergleiche); angezeigt wird sie über rank.badgeLabel
+  // R6-97: Plaketten auf der Karte nur aus Plaketten-Elementen oder als ganzer Abschnitt, nicht aus Titel oder Fließtext
+  // („Superhost-Apartment“). Ungeprüft live: ob Airbnbs Plaketten „badge“ in data-testid tragen.
+  const FAV_ONLY = new RegExp(`^(?:${FAV_RE.source})$`, 'i');
+  const HOST_RE = /superhost|superanfitri/i, HOST_ONLY = /^(?:superhost|superanfitri(?:ón|ona|ão|ã)?|superhôte)$/i;
+  function cardBadges(card, lines) {
+    const parts = lines.join(' | ').split(/[|·•]/).map(p => p.trim());
+    const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(e => e.innerText || '').join('\n');
+    return [(FAV_RE.test(inBadge) || parts.some(p => FAV_ONLY.test(p))) && BADGE_FAV, (HOST_RE.test(inBadge) || parts.some(p => HOST_ONLY.test(p))) && 'Superhost'].filter(Boolean);
+  }
   // R6-7: Qualitäts-Kennzeichen auf der Karte, nur als ganze Zeile (Titel wie „Luxe Loft“ zählen nicht). Ungeprüft live.
   const TIERS = [[/^(?:airbnb )?luxe$/i, 'Luxe'], [/^(?:airbnb )?plus$/i, 'Plus'], [/^(?:seltener fund|rare find)$/i, 'Seltener Fund']];
   const tierBadges = lines => TIERS.filter(([re]) => lines.some(l => re.test(l))).map(([, b]) => b);
@@ -115,7 +124,9 @@
     return String(txt).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').trim().slice(0, 40) || null;
   }
   // R5-97: nur echte Bild-Adressen speichern, keine Platzhalter oder Data-URIs
-  const safeImage = u => (typeof u === 'string' && /^https:\/\//i.test(u) && u.length < 500) ? u : null;
+  // R6-98: und nur von Airbnbs Bild-Server (wie isCdnImage im Popup), sonst landet Werbung der Seite im Speicher
+  const CDN_HOST = /^https:\/\/(?:[a-z0-9-]+\.)*muscache\.com(?::443)?\//i;
+  const safeImage = u => (typeof u === 'string' && CDN_HOST.test(u) && u.length < 500) ? u : null;
   // R6-25: passende Bildbreite anfordern. Nur Airbnbs Bild-Server und nur, wenn die Adresse schon ein „im_w“ trägt (ungeprüft live);
   // alles andere bleibt, wie es ist.
   const CDN_SIZED = /^https:\/\/[a-z0-9-]+\.muscache\.com\/[^#]*[?&]im_w=\d+/i;
@@ -153,6 +164,11 @@
   // Bettenzahl ohne Bettart („3 Betten“)
   const BEDS_RE = /(\d+)\s*(?:Betten|Bett|beds?|lits?|camas?|letti|letto|bedden|bed|łóżka|łóżko|łóżek|sängar|säng|senger|senge|seng|vuodetta|vuode|κρεβάτια|κρεβάτι|postele|postelí|postel|lůžka|lůžko|lůžek|yatak)(?![\p{L}])/iu;
 
+  // R6-95: „Studio“ = kein eigenes Schlafzimmer (0, nicht „unbekannt“). Nur ein Abschnitt, der die Art nennt
+  // („Studio“, „Studio in Rom“, „Ganzes Studio“), nicht „Fitness-Studio“ oder ein Name wie „Studio Ghibli Loft“.
+  const STUDIO_RE = /^(?:(?:ganzes|entire|gesamtes) )?(?:studio(?:[- ](?:apartment|wohnung|flat))?|monolocale|estudio|estúdio)(?:$| (?:in|im|à|en|a|em|w|na)\s)/iu;
+  const isStudio = lines => lines.join(' | ').split(/[|·•]/).some(p => STUDIO_RE.test(p.trim()));
+
   function details(lines) {
     const t = lines.join(' | ').replace(CRIB_RE, '');
     const g = re => { const m = t.match(re); return m ? +m[1] : null; };
@@ -165,12 +181,20 @@
       beds = any ? n : null;
     }
     return {
-      bedrooms: g(/(\d+)\s*(?:Schlafzimmer|bedrooms?|chambres?|dormitorios?|habitaci(?:ón|ones)|camere|camera da letto|slaapkamers?|quartos?|sypialni\w*|soveværelser?|sovrum|soverom|makuuhuonetta|makuuhuone\w*|υπνοδωμάτι\w*|ložnic\w*|yatak odası)/i),
+      bedrooms: g(/(\d+)\s*(?:Schlafzimmer|bedrooms?|chambres?|dormitorios?|habitaci(?:ón|ones)|camere|camera da letto|slaapkamers?|quartos?|sypialni\w*|soveværelser?|sovrum|soverom|makuuhuonetta|makuuhuone\w*|υπνοδωμάτι\w*|ložnic\w*|yatak odası)/i) ?? (isStudio(lines) ? 0 : null),
       beds,
       baths: bath ? +bath[1].replace(',', '.') : null,
       // R7: alle Sprachen der Manifest-Domains
       pro: /gewerblich|professional host|hôte professionnel|anfitrión profesional|host professionista|professionele host|anfitri(?:ão|ã) profissional|professionel vært|profesjonell vert|professionell värd|ammattimainen majoittaja|profesjonaln\w* gospodarz|gospodarz profesjonaln\w*|profesionální hostitel|επαγγελματ\w* οικοδεσπ/i.test(t),
     };
+  }
+
+  // R6-94: „4 Gäste“ = höchstens so viele Personen. Nur ein Abschnitt, der aus der Angabe allein besteht:
+  // „Von 30 Gästen geliebt“ oder „12 guest reviews“ zählen nicht. Ungeprüft live: wie Airbnb die Zeile je Sprache schreibt.
+  const GUESTS_RE = /^(?:(?:max\.?|maximal|bis zu|up to|jusqu['’]à|hasta|fino a|até)\s*)?(\d{1,2})\+?\s*(?:gäste|gast|guests?|voyageurs?|huésped(?:es)?|ospit[ei]|hóspedes?|gasten|gości|goście|gäster|gäst|gjester|gjest|gæster|gæst|vierasta|vieras|hosté|hostů|misafir|επισκέπτ\p{L}*)(?:\s*max(?:\.|imum|imal)?)?$/iu;
+  function guestsOf(lines) {
+    for (const part of lines.join(' | ').split(/[|·•]/)) { const n = +(part.trim().match(GUESTS_RE)?.[1] || 0); if (n > 0) return n; }
+    return null;
   }
 
   // Erweiterte Angaben (eigene Funktion, damit die Form von details() unverändert bleibt)
@@ -181,12 +205,13 @@
     let sleeps = 0, typed = false;
     const kinds = {};
     BED_KINDS.forEach((k, i) => { for (const m of t.matchAll(k.re)) { sleeps += k.per * +m[1]; typed = true; kinds[BED_KEYS[i]] = (kinds[BED_KEYS[i]] || 0) + +m[1]; } });
-    if (!typed) return { sleeps: null };
+    const g = guestsOf(lines), guests = g ? { maxGuests: g } : {};
+    if (!typed) return { sleeps: null, ...guests };
     // R5-87: „2 Betten · 1 Schlafsofa“: das Sofa kommt zu den Betten ohne Bettart hinzu, es ersetzt sie nicht.
     // Ohne bedKinds, weil die Art der 2 Betten unbekannt ist.
     const plain = t.match(BEDS_RE);
-    if (plain && Object.keys(kinds).every(k => k === 'sofa')) return { sleeps: +plain[1] + sleeps };
-    return { sleeps, bedKinds: kinds };
+    if (plain && Object.keys(kinds).every(k => k === 'sofa')) return { sleeps: +plain[1] + sleeps, ...guests };
+    return { sleeps, bedKinds: kinds, ...guests };
   }
   // R7 E: Nacht- UND Gesamtpreis, wenn beide in der Preiszeile stehen („120 € pro Nacht · 480 € gesamt“)
   function bothPrices(line) {
@@ -214,10 +239,24 @@
   }
 
   // "Ferienwohnung in Gràcia" → "Gràcia"; nimmt die LETZTE Präposition ("Zimmer im Zentrum in Rom" → "Rom")
+  // R6-92: auch „in der Nähe von“, „near“, „près de“ sind Präpositionen, sonst bliebe „der Nähe von Rom“ als Ort
+  const LOCALITY_RE = /^(.*)(?:^|\s)(in|im|à|en|a|i|em|ad|bei|dans|nel|nella|w|we(?=\s+W[rł])|na|v|ve|am|auf|σε|στο|στη|Nähe(?:\s+(?:von|des|der|zum|zur|zu))?|near|nahe|pr[èe]s\s+(?:de|du|des)|cerca\s+(?:de|del))\s+(.+?)\s*$/i; // R7: w, v, am, auf, σε; R5-88: polnisch „na“, „we Wrocławiu“
+  // Nur kleingeschriebene Artikel: „Den Haag“, „La Latina“ und „The Hague“ sind Namen
+  const ARTICLE = /^(?:der|dem|den|das|die|the)\s+(?=\S)/;
+  // R6-93: nach „bei“ steht oft die Gastgeberin („Zimmer bei Familie Müller“). Als Ort zählt es nur groß geschrieben,
+  // ohne Anrede und nicht bei Zimmern (dort ist „bei Anna“ von „bei Bonn“ nicht zu unterscheiden: lieber kein Ort als ein falscher).
+  const HOST_WORD = /^(?:(?:der|dem|den|einer?|einem|uns)(?![\p{L}])|(?:Familie|Fam\.|Frau|Herrn?|Oma|Opa|Freunden)(?![\p{L}]))/u;
+  const placeAfterBei = (rest, before) => /^\p{Lu}/u.test(rest) && !HOST_WORD.test(rest) && !/zimmer(?![\p{L}])/iu.test(before);
   function localityFromTitle(kind) {
-    // R5-88: „Wohnung in Gràcia, Barcelona“ → „Gràcia“ (erster Teil vor dem Komma)
-    const m = String(kind || '').match(/^.*(?:^|\s)(?:in|im|à|en|a|i|em|ad|bei|dans|nel|nella|w|we(?=\s+W[rł])|na|v|ve|am|auf|σε|στο|στη)\s+(.+?)\s*$/i); // R7: w, v, am, auf, σε; R5-88: polnisch „na“, „we Wrocławiu“
-    return m ? m[1].split(',')[0].trim() || null : null;
+    let text = String(kind || '');
+    for (;;) {
+      const m = text.match(LOCALITY_RE);
+      if (!m) return null;
+      // abgelehntes „bei …“ abschneiden und davor weitersuchen („Zimmer in Berlin bei Familie Müller“ → „Berlin“)
+      if (m[2].toLowerCase() === 'bei' && !placeAfterBei(m[3], m[1])) { text = m[1]; continue; }
+      // R5-88: „Wohnung in Gràcia, Barcelona“ → „Gràcia“ (erster Teil vor dem Komma)
+      return m[3].split(',')[0].trim().replace(ARTICLE, '') || null;
+    }
   }
 
   // 1) Daten, die Airbnb beim ersten Laden in die Seite schreibt.
@@ -304,6 +343,30 @@
   }
 
   // 2) Karten im DOM (nach Blättern oder Karte verschieben ist der State veraltet)
+  // R6-99: Karten-Selektoren an einer Stelle, je Feld mit Ersatz (erster Treffer gewinnt). Nur die jeweils ersten sind
+  // aus dem bisherigen Code bekannt; die Ersatz-Selektoren sind ungeprüft live.
+  const SELECTORS = {
+    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]'],
+    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]'],
+    title: ['[data-testid="listing-card-title"]', '[id^="title_"]'],
+    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]'],
+  };
+  function cardNodes(doc) {
+    const [known, ...others] = SELECTORS.card;
+    const main = [...(doc.querySelectorAll(known) || [])];
+    if (main.length) return main;
+    // Ersatz nur mit Link zu einer Unterkunft: „itemListElement“ tragen auch Brotkrumen
+    for (const sel of others) {
+      const list = [...(doc.querySelectorAll(sel) || [])].filter(e => e.querySelector?.(ROOM_LINKS));
+      if (list.length) return list;
+    }
+    return [];
+  }
+  // Text des ersten Selektors, der etwas Brauchbares liefert, sonst ''
+  function pick(card, key, ok = Boolean) {
+    for (const sel of SELECTORS[key]) { const text = textOf(card.querySelector(sel)); if (text && ok(text)) return text; }
+    return '';
+  }
   // R9: Fehlt data-testid="card-container", Karten über die Links zu /rooms/ finden: vom Link nach oben bis zum
   // ersten Vorfahren mit Preis- und Sternzeile (nie über einen Vorfahren hinaus, der Links anderer Unterkünfte enthält).
   const STAR_LINE = /(?:^|\n)\s*[★⭐☆*]?\s*\d[.,]\d{1,2}(?:\s|\(|·|•|$)/;
@@ -319,7 +382,7 @@
     return text;
   }
   function cardEls(doc) {
-    const main = [...(doc.querySelectorAll('[data-testid="card-container"]') || [])];
+    const main = cardNodes(doc);
     if (main.length) return main;
     const byId = new Map(), claimed = new Set();
     for (const a of [...(doc.querySelectorAll(ROOM_LINKS) || [])]) {
@@ -364,27 +427,32 @@
     const lab = el.getAttribute('aria-label') || '';
     return HEART_ON.test(lab) ? true : HEART_OFF.test(lab) ? false : null;
   }
+  // Note einer Karte: erst die Textzeilen, sonst das aria-label der Sterne
+  function cardRating(card, lines) {
+    let rt = ratingFromLines(lines);
+    // R5-84: Fallback über das aria-label der Sterne; R5-85: „Neu“ getrennt von „nicht gelesen“
+    if (rt.value == null) {
+      // R7: nur Sterne-Elemente (role="img" oder Stern-Wort im Label), nicht Bildzähler oder Preislabels
+      const STAR = /stern|star|étoile|estrella|stell|ster|gwiazd|hvězd|αστέρ|yıldız|tähte|stjern|stjärn/i;
+      const aria = [...(card.querySelectorAll?.('[aria-label]') || [])].filter(e => e.getAttribute('role') === 'img' || STAR.test(e.getAttribute('aria-label') || '')).map(e => ratingFromLabel(e.getAttribute('aria-label'))).filter(r => r.value != null);
+      if (aria.length) rt = aria.find(r => r.count != null) || aria[0]; // R6-91: möglichst mit Anzahl
+    }
+    return rt;
+  }
   function fromCards(doc) {
     return cardEls(doc).map(card => {
       const a = card.querySelector('a[href*="/rooms/"]') || card.querySelector('a[href*="/luxury/listing/"]');
       const id = a?.getAttribute('href')?.match(ROOM_RE)?.[1] || null;
       const txt = textOf(card);
       const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
-      const priceLine = textOf(card.querySelector('[data-testid="price-availability-row"]')) || lines.find(l => CUR_RE.test(l) && /\d/.test(l)) || '';
-      let rt = ratingFromLines(lines);
-      // R5-84: Fallback über das aria-label der Sterne; R5-85: „Neu“ getrennt von „nicht gelesen“
-      if (rt.value == null) {
-        // R7: nur Sterne-Elemente (role="img" oder Stern-Wort im Label), nicht Bildzähler oder Preislabels
-        const STAR = /stern|star|étoile|estrella|stell|ster|gwiazd|hvězd|αστέρ|yıldız|tähte|stjern|stjärn/i;
-        const aria = [...(card.querySelectorAll?.('[aria-label]') || [])].filter(e => e.getAttribute('role') === 'img' || STAR.test(e.getAttribute('aria-label') || '')).map(e => ratingFromLabel(e.getAttribute('aria-label'))).filter(r => r.value != null);
-        if (aria.length) rt = aria.find(r => r.count != null) || aria[0]; // R6-91: möglichst mit Anzahl
-      }
+      const priceLine = pick(card, 'price', x => CUR_RE.test(x) && /\d/.test(x)) || lines.find(l => CUR_RE.test(l) && /\d/.test(l)) || '';
+      const rt = cardRating(card, lines);
       const isNew = rt.value == null && lines.some(isNewLabel);
       // Ungeprüft live: Airbnb lädt weitere Bilder des Karussells erst beim Blättern, dann stehen nur die geladenen hier
       const images = photoList([...(card.querySelectorAll?.('img') || [])].map(i => i.src));
       const px = priceOf(priceLine);
-      const kind = textOf(card.querySelector('[data-testid="listing-card-title"]')) || kindFallback(card, lines);
-      const name = textOf(card.querySelector('[data-testid="listing-card-name"]')) || textOf(card.querySelector('[data-testid="listing-card-subtitle"]'));
+      const kind = pick(card, 'title') || kindFallback(card, lines);
+      const name = pick(card, 'name');
       const feeLines = lines.filter(l => l !== priceLine && l.length < 60 && feesIncluded(l) != null);
       const fee = feesIncluded([priceLine, ...feeLines].join('\n'));
       return {
@@ -394,7 +462,7 @@
         rating: rt.value, reviewCount: rt.count, isNew,
         ...priceFields(priceLine, px, null), ...(fee == null ? {} : { feesIncluded: fee }),
         lat: null, lon: null, multiUnit: isMultiUnit(txt),
-        ...details(lines), ...detailsExt(lines), badges: [FAV_RE.test(txt) && BADGE_FAV, /Superhost|Superanfitri/i.test(txt) && 'Superhost', ...tierBadges(lines)].filter(Boolean),
+        ...details(lines), ...detailsExt(lines), badges: [...cardBadges(card, lines), ...tierBadges(lines)],
         image: images[0] || safeImage(card.querySelector('img')?.src), images, source: 'dom', wishlisted: heartOf(card),
       };
     }).filter(x => x.id);
@@ -445,10 +513,27 @@
   function diagnose(doc) {
     stateResults(doc); // nutzt den Cache
     const d = { stateFound: stateCache.note === 'ok', stateCount: stateCache.count, stateNote: tx('parse.state.' + stateCache.note), stateCode: stateCache.note, cards: 0, roomLinks: 0 };
-    d.cards = doc.querySelectorAll('[data-testid="card-container"]').length;
+    d.cards = cardNodes(doc).length;
     if (!d.cards) { d.cards = cardEls(doc).length; if (d.cards) d.cardsFallback = true; } // R9
     d.roomLinks = new Set([...doc.querySelectorAll(ROOM_LINKS)].map(a => a.getAttribute('href')?.match(ROOM_RE)?.[1]).filter(Boolean)).size;
+    // R6-100: je Feld zählen, in wie vielen Karten der Selektor bzw. die Sterne greifen (ohne Textzeilen-Rückfall)
+    const els = cardEls(doc);
+    if (els.length) {
+      const n = f => els.filter(f).length;
+      d.fields = {
+        price: n(c => pick(c, 'price', x => CUR_RE.test(x) && /\d/.test(x))),
+        title: n(c => pick(c, 'title')),
+        name: n(c => pick(c, 'name')),
+        stars: n(c => cardRating(c, textOf(c).split('\n').map(x => x.trim()).filter(Boolean)).value != null),
+      };
+    }
     return d;
+  }
+  // R6-101: Welche Abschnitte der Unterkunftsseite sind lesbar? Ohne sie bleiben Hinweise stumm aus.
+  const ROOM_SECTIONS = { description: '[data-section-id*="DESCRIPTION"]', amenities: '[data-section-id*="AMENITIES"]', reviews: '[data-section-id*="REVIEWS"]' };
+  function roomDiagnose(doc) {
+    const found = Object.fromEntries(Object.entries(ROOM_SECTIONS).map(([k, sel]) => [k, [...doc.querySelectorAll(sel)].some(e => (e.innerText || '').trim())]));
+    return { found, missing: Object.keys(found).filter(k => !found[k]) };
   }
   // R6-103: Die Seitendaten sind lesbar und nennen null Treffer, und auf der Seite steht auch nichts, was wie eine Unterkunft aussieht.
   // Ungeprüft live: ob Airbnb bei „keine Treffer“ ein leeres searchResults-Array liefert.
@@ -510,7 +595,7 @@
       noParties: has(t, /keine?\s+(?:partys?|feiern|veranstaltungen)|no (?:parties|events)|pas de (?:fêtes|soirées)|no (?:se permiten )?fiestas|vietato far feste/i),
       quietHours: q ? { from: h24(+q[1], q[3]), to: h24(+q[4], q[6]) } : has(t, /ruhezeit|quiet hours|heures de silence|horas de silencio|ore di silenzio/i) ? true : false,
       noSmoking: has(t, /nichtraucher|rauchen (?:ist )?(?:verboten|nicht erlaubt)|no smoking|non[- ]fumeur|prohibido fumar|vietato fumare/i),
-      noPets: has(t, /keine haustiere|haustiere (?:sind )?nicht erlaubt|no pets|animaux non admis|no se admiten mascotas|animali non ammessi/i),
+      noPets: has(t, /keine haustiere|haustiere (?:sind )?nicht erlaubt|no pets|pets (?:are )?not (?:allowed|permitted)|animaux non admis|no se admiten mascotas|animali non ammessi/i),
       petsAllowed: has(t, /haustiere (?:sind )?(?:erlaubt|willkommen)|pets allowed|animaux admis|se admiten mascotas|animali ammessi/i),
     };
   }
@@ -675,7 +760,7 @@
 
   root.StayMatchParse = {
     ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
-    diagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, touristTax, TOTAL_RE,
+    diagnose, roomDiagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
+    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

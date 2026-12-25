@@ -2,7 +2,19 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Grundwert': 'Base value',
+    'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
+    'Das spricht dafür: {list}': 'In its favour: {list}',
+    'Versorgung': 'Supplies',
+    'Bars': 'Bars',
+    'Clubs': 'Clubs',
+    '{name} vergleichen': 'Compare {name}',
+    'Link zu {name} kopieren': 'Copy link to {name}',
+    '🔗 Link': '🔗 Link',
+    'Ruhig': 'Quiet',
     'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
+    'Lieber nicht: {label}': 'Rather not: {label}',
+    '{name} möchte lieber nicht: {list}. −{n} Punkte.': '{name} would rather not have: {list}. −{n} points.',
     'Ruhe (geschätzt)': 'Quiet (estimated)',
     'Ankunft mit Gepäck': 'Arrival with luggage',
     '{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)': '{km} km{mi} to the anchor point, ≈ {m} min on foot with luggage (rough estimate)',
@@ -36,7 +48,6 @@
     'Die kostenlosen OpenStreetMap-Server sind gerade überlastet (Fehler 429/504). Das passiert zu Stoßzeiten. Meist klappt es nach 1–2 Minuten.': 'The free OpenStreetMap servers are overloaded right now (error 429/504). This happens at peak times. It usually works again after 1–2 minutes.',
     'Die OpenStreetMap-Server haben die Abfrage abgelehnt (Fehler {code}). Bitte später nochmal versuchen oder eine andere Stadt wählen.': 'The OpenStreetMap servers rejected the request (error {code}). Please try again later or choose another city.',
     'Die OpenStreetMap-Server haben nicht rechtzeitig geantwortet (Zeitüberschreitung nach ca. 2 Minuten). Bitte nochmal versuchen. Große Städte brauchen länger.': 'The OpenStreetMap servers did not respond in time (timeout after about 2 minutes). Please try again. Big cities take longer.',
-    'Bars/Clubs': 'Bars/clubs',
     'Parks/Cafés': 'Parks/cafés',
     'Sehenswürdigkeiten': 'Sights',
     'Restaurants': 'Restaurants',
@@ -81,7 +92,8 @@
     'Gehört zur selben Gegend: {list}': 'Part of the same district: {list}',
     'Unterkünfte hier auf Airbnb ansehen: {name} (neuer Tab)': 'View stays here on Airbnb: {name} (new tab)',
     'Unterkünfte hier auf Airbnb ansehen →': 'View stays here on Airbnb →',
-    'Auf Karte ansehen: {name} (neuer Tab)': 'View on map: {name} (new tab)',
+    'Auf Karte ansehen: {name}': 'View on map: {name}',
+    'In OpenStreetMap öffnen: {name} (neuer Tab)': 'Open in OpenStreetMap: {name} (new tab)',
     'Auf Karte ansehen': 'View on map',
     'Vergleichen': 'Compare',
     '{h} Std. {m} Min.': '{h} h {m} min',
@@ -123,7 +135,7 @@
     'Etwas außerhalb.': 'A little outside the centre.',
     'Weit vom Zentrum.': 'Far from the centre.',
     'Nicht für alle gut.': 'Not good for everyone.',
-    'kein {label}': 'no {label}',
+    'ohne {label}': 'no {label}',
     'Kurztrip: Bahn und Sehenswertes zählen etwas mehr.': 'Short trip: stations and sights count a little more.',
     'Lange Reise: Einkaufen, Ruhe und Sport zählen etwas mehr.': 'Long trip: shopping, quiet and sport count a little more.',
     'Etappe {n} ({c}) beginnt vor dem Ende von Etappe {m} ({d}).': 'Leg {n} ({c}) starts before leg {m} ({d}) ends.',
@@ -162,9 +174,9 @@
   };
   // Anzeigenamen aus core.js (Kategorien, Typen): dort nicht ändern, hier nur nachschlagen (kein t('…') mit Literal, daher nicht in keys)
   const core = {
-    'Party': 'Nightlife', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
+    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
-    '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
+    '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
     '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker',
   };
   I.add('en', Object.assign({}, core, en));

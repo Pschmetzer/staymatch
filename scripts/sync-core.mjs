@@ -1,4 +1,4 @@
-// Kopiert den gemeinsamen Code aus shared/ nach web/ und extension/ (mit Kopfzeile).
+// Kopiert den gemeinsamen Code aus shared/ nach web/ und extension/ (mit Kopfzeile; ins Plugin ohne @web-only-Blöcke).
 // Aufruf: node scripts/sync-core.mjs          → Kopien schreiben
 //         node scripts/sync-core.mjs --check  → Fehler, wenn eine Kopie fehlt oder abweicht (CI)
 import { readFile, writeFile } from 'node:fs/promises';
@@ -14,11 +14,15 @@ const withHeader = (f, src) => {
   return src.startsWith('// ') ? `${head} | ${src.slice(3)}` : `${head}\n${src}`;
 };
 
+// R6-153: Das Plugin macht keine Netzabfragen; Server-URLs, Abfragen und Viertel-Daten der Website bleiben draußen
+const WEB_ONLY = /^[ \t]*\/\/ @web-only-start\n[\s\S]*?^[ \t]*\/\/ @web-only-end\n/gm;
+const forTarget = (src, t) => (t === 'extension' ? src.replace(WEB_ONLY, '') : src);
+
 let bad = 0;
 for (const [f, targets] of Object.entries(FILES)) {
   const src = await readFile(new URL(`shared/${f}`, ROOT), 'utf8');
-  const want = withHeader(f, src);
   for (const t of targets) {
+    const want = withHeader(f, forTarget(src, t));
     const dest = new URL(`${t}/${f}`, ROOT);
     const have = await readFile(dest, 'utf8').catch(() => null);
     if (have === want) continue;

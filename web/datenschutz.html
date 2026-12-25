@@ -4,6 +4,8 @@
 <meta name="description" content="Was StayMatch speichert, was das Plugin liest und welche Dienste der Viertel-Finder anfragt.">
 <meta name="theme-color" content="#fbfaf8">
 <link rel="canonical" href="https://staymatch.pro/datenschutz">
+<link rel="alternate" hreflang="de" href="https://staymatch.pro/datenschutz">
+<link rel="alternate" hreflang="en" href="https://staymatch.pro/en/privacy">
 <meta property="og:site_name" content="StayMatch">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://staymatch.pro/datenschutz">
@@ -18,7 +20,7 @@
 </head><body><main>
 <a class="back" href="/">← StayMatch</a>
 <h1>Datenschutz bei StayMatch</h1>
-<p class="stand">Stand: 13.11.2026 · gilt für Plugin-Version 0.5.0 und die Website staymatch.pro · Grundlage ist <a href="https://github.com/Pschmetzer/staymatch/blob/main/PRIVACY.md" rel="noopener">PRIVACY.md</a> im Repository.</p>
+<p class="stand">Stand: 25.12.2026 · gilt für Plugin-Version 0.5.0 und die Website staymatch.pro · Grundlage ist <a href="https://github.com/Pschmetzer/staymatch/blob/main/PRIVACY.md" rel="noopener">PRIVACY.md</a> im Repository. · <a href="/en/privacy" hreflang="en" lang="en">English summary</a></p>
 <p>StayMatch hat kein Konto, keinen eigenen Server mit Datenbank und kein Tracking.</p>
 <nav class="toc" aria-label="Inhalt">
 <ol>
@@ -48,18 +50,23 @@
 
 <h2 id="viertel-finder">Viertel-Finder (Website)</h2>
 <ul>
-<li>Personen, Wünsche, Reisedaten und Budget bleiben im Browser (<code>localStorage</code>) und in einem Teilen-Link, den du selbst erzeugst. Der Teil nach <code>#</code> wird von Browsern nicht an Server gesendet. Er enthält auch die gemerkten Viertel. Der Link ist nur gepackt und kodiert, nicht verschlüsselt: Wer ihn hat, kann die Namen und Angaben lesen. Teile ihn nur mit Leuten, die ihn sehen sollen.</li>
+<li>Personen, Wünsche, Reisedaten und Budget bleiben im Browser (<code>localStorage</code>) und in einem Teilen-Link, den du selbst erzeugst. Der Teil nach <code>#</code> wird von Browsern nicht an Server gesendet. Er enthält auch die gemerkten Viertel. Der Link ist nur gepackt und kodiert, nicht verschlüsselt: Wer ihn hat, kann die Namen und Angaben lesen. Teile ihn nur mit Leuten, die ihn sehen sollen. Die Namen und Angaben von Mitreisenden sind Daten Dritter: Teile den Link nur mit Einverständnis der genannten Personen. Ohne Einverständnis kreuze beim Teilen „Ohne Namen teilen“ an (Mitreisende erscheinen als „Person 1, 2 …“) oder „Nur Initialen teilen“. Wünsche, Reisedaten und Budget bleiben auch dann im Link. Ein verschickter Link lebt in Chatverläufen, E-Mails und Browser-Verläufen weiter, mit allem, was darin steht. Er läuft nicht ab, und das Löschen deiner Daten im Browser ändert daran nichts. Lösche die Nachricht mit dem Link nach der Reise, möglichst für alle im Chat.</li>
 <li>Der eingegebene Ortsname und deine IP-Adresse gehen an
   <ul>
-  <li>Nominatim (OpenStreetMap Foundation) für die Ortssuche,</li>
-  <li>einen der Overpass-Server (<code>overpass-api.de</code>, <code>overpass.kumi.systems</code>, <code>overpass.private.coffee</code>) für die Orte,</li>
-  <li>die OpenStreetMap-Kartenkacheln (<code>tile.openstreetmap.org</code>) für die Karte. Die Kacheln werden erst geladen, wenn du in der Karte auf „Kartenbild von OpenStreetMap laden“ klickst; ohne Klick geht dorthin nichts, und die Karte zeigt nur Viertel und Orte.</li>
+  <li>Nominatim für die Ortssuche (Betreiber: OpenStreetMap Foundation, registriert in England und Wales, Vereinigtes Königreich; <a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noopener">Datenschutzhinweise</a>),</li>
+  <li>die Overpass-Server für die Orte (meist einen; antwortet er langsam oder nicht, zusätzlich den nächsten):
+    <ul>
+    <li><code>overpass-api.de</code>: Hauptserver des Overpass-Projekts, getragen vom FOSSGIS e.V., Deutschland (<a href="https://overpass-api.de/" rel="noopener">Anbieterseite</a>),</li>
+    <li><code>overpass.kumi.systems</code>: Kumi Systems, Österreich (<a href="https://kumi.systems/" rel="noopener">Anbieterseite</a>),</li>
+    <li><code>overpass.private.coffee</code>: Verein Private.coffee, Österreich (<a href="https://private.coffee/" rel="noopener">Anbieterseite</a>),</li>
+    </ul></li>
+  <li>die OpenStreetMap-Kartenkacheln (<code>tile.openstreetmap.org</code>, OpenStreetMap Foundation) für die Karte. Die Kacheln werden erst geladen, wenn du in der Karte auf „Kartenbild von OpenStreetMap laden“ klickst; ohne Klick geht dorthin nichts, und die Karte zeigt nur Viertel und Orte.</li>
   </ul>
   Deren Datenschutzhinweise gelten dort.</li>
-<li>Für 18 Städte (Amsterdam, Antwerpen, Barcelona, Berlin, Bologna, Brüssel, Budapest, Lissabon, Madrid, Málaga, Palma, Paris, Prag, Rom, Salzburg, Warschau, Wien, Zürich) sind die Orte vorab geladen und liegen auf der eigenen Seite. Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick. Nur wenn du in den Einstellungen einen Ankerpunkt eingibst, geht dieser Text zusammen mit dem Stadtnamen auch bei diesen Städten an Nominatim.</li>
+<li>Für 18 Städte (Amsterdam, Antwerpen, Barcelona, Berlin, Bologna, Brüssel, Budapest, Lissabon, Madrid, Málaga, Palma, Paris, Prag, Rom, Salzburg, Warschau, Wien, Zürich) sind die Orte vorab geladen und liegen auf der eigenen Seite. Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick. Nur wenn du in den Einstellungen einen Ankerpunkt eingibst, geht dieser Text zusammen mit dem Stadtnamen auch bei diesen Städten an Nominatim. Und nur wenn du über der Karte „Hotels (★)“ einschaltest, fragt die Seite auch für diese Städte einen Overpass-Server nach den Hotels in der ausgewerteten Fläche.</li>
 <li>Schrift (Inter) und Karten-Bibliothek (Leaflet) werden von der eigenen Seite geladen, nicht von Google oder unpkg.</li>
 <li>Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Adresse).</li>
-<li>Ausnahme vom Teil nach <code>#</code>: Der Schnellstart auf der Startseite gibt Stadt, Reisedaten, Personenzahl und, wenn du sie angibst, Kinderzahl und Budget pro Nacht als Adress-Parameter an den Viertel-Finder weiter (<code>/app?c=…&amp;i=…&amp;o=…&amp;n=…&amp;k=…&amp;b=…</code>). Diese Adresse erreicht den Server und kann so in den Server-Protokollen von Vercel stehen.</li>
+<li>Ausnahme vom Teil nach <code>#</code>: Der Schnellstart auf der Startseite gibt Stadt, Reisedaten, Personenzahl und, wenn du sie angibst, Kinderzahl und Budget pro Nacht als Adress-Parameter an den Viertel-Finder weiter (<code>/app?c=…&amp;i=…&amp;o=…&amp;n=…&amp;k=…&amp;b=…</code>). Diese Adresse erreicht den Server und kann so in den Server-Protokollen von Vercel stehen. Nach einer Suche schreibt der Viertel-Finder die Stadt als <code>?c=…</code> in die Adresse (für Lesezeichen); beim Neuladen oder Öffnen des Lesezeichens erreicht sie ebenfalls den Server.</li>
 </ul>
 
 <h2 id="startseite">Startseite und Stadtseiten</h2>
@@ -75,7 +82,7 @@
 <p>Code, Fehlermeldungen („Fehler melden“ im Plugin) und Issues liegen bei GitHub (GitHub, Inc., ein Unternehmen von Microsoft, USA). Was du dort einträgst und abschickst, verarbeitet GitHub nach eigenen Datenschutzbestimmungen, auch in den USA, also außerhalb der EU. StayMatch schickt von sich aus nichts an GitHub; das passiert erst, wenn du dort selbst etwas absendest.</p>
 
 <h2 id="cookies">Cookies und Browser-Speicher</h2>
-<p>Diese Website setzt keine Cookies. Seiten, die du von hier aus öffnest (Airbnb, GitHub, OpenStreetMap), haben eigene Regeln und setzen eventuell eigene Cookies. <code>localStorage</code> speichert Personen, Wünsche, Reise, Design (hell/dunkel) und Zwischenspeicher der Stadtdaten (24 Stunden). <code>sessionStorage</code> hält die Eingaben der Schnellsuche und, wenn der dauerhafte Speicher voll ist, Stadtdaten für die Dauer des Tabs. Beides dient nur den eigenen Funktionen und wird nicht gesendet. Darum braucht die Seite kein Cookie-Banner. Löschen: Websitedaten im Browser entfernen.</p>
+<p>Diese Website setzt keine Cookies. Seiten, die du von hier aus öffnest (Airbnb, GitHub, OpenStreetMap), haben eigene Regeln und setzen eventuell eigene Cookies. <code>localStorage</code> speichert Personen, Wünsche, Reise, Design (hell/dunkel) und Zwischenspeicher der Stadtdaten (24 Stunden). <code>sessionStorage</code> hält die Eingaben der Schnellsuche und, wenn der dauerhafte Speicher voll ist, Stadtdaten für die Dauer des Tabs. Beides dient nur den eigenen Funktionen und wird nicht gesendet. Darum braucht die Seite kein Cookie-Banner. Löschen: Websitedaten im Browser entfernen. Bereits verschickte Teilen-Links erreicht das nicht (siehe <a href="#viertel-finder">Viertel-Finder</a>).</p>
 
 <h2 id="nachpruefen">Selbst nachprüfen</h2>
 <p>Du musst uns nicht glauben, du kannst es prüfen:</p>
@@ -87,8 +94,8 @@
 </ol>
 
 <h2 id="kontakt">Kontakt</h2>
-<p>Fragen oder Löschwünsche: <a href="https://github.com/Pschmetzer/staymatch/issues" rel="noopener">Issue im Repository</a>. Bitte keine persönlichen Daten in öffentliche Issues schreiben.</p>
-<div class="todo" role="note"><b>Hinweis:</b> Eine E-Mail-Adresse für Datenschutzfragen und die verantwortliche Stelle sind hier noch nicht angegeben. Bis dahin: Issue im Repository (ohne persönliche Daten) oder, für Sicherheitsfragen, die vertrauliche GitHub-Meldung. Siehe <a href="/impressum">Impressum</a>.</div>
+<p>Datenschutzanfragen (Auskunft, Löschung) und alles mit persönlichen Daten: <a href="https://github.com/Pschmetzer/staymatch/security/advisories/new" rel="noopener">vertrauliche Meldung auf GitHub</a>, im Titel „Datenschutzanfrage“ (GitHub-Konto nötig). Allgemeine Fragen ohne persönliche Daten: <a href="https://github.com/Pschmetzer/staymatch/issues" rel="noopener">Issue im Repository</a>. Issues sind öffentlich.</p>
+<div class="todo" role="note"><b>Hinweis:</b> Eine E-Mail-Adresse für Datenschutzfragen und die verantwortliche Stelle sind hier noch nicht angegeben. Bis dahin gelten die beiden Wege oben. Siehe <a href="/impressum">Impressum</a>.</div>
 
 <p>StayMatch ist ein unabhängiges Projekt und nicht mit Airbnb verbunden. Airbnb ist eine Marke der Airbnb, Inc.</p>
 <footer><a href="/impressum">Impressum</a> · <a href="/">Startseite</a></footer>

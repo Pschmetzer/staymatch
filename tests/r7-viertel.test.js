@@ -150,7 +150,7 @@ test('„Barcelona, Spanien“ nutzt die Vorab-Datei; ein Index-Fehler wird nich
   let fail = true;
   const w = bootApp({ fetch: async u => { if (u.endsWith('index.json') && fail) { fail = false; return { ok: false, status: 503, json: async () => ({}) }; } } });
   await search(w, 'Barcelona, Spanien'); // erster Versuch: Index kaputt → live (im Test: kein Netz)
-  assert.match(w.document.getElementById('status').textContent, /Fehler/);
+  assert.match(w.document.getElementById('errMsg').textContent, /Fehler/); // R6-279: Fehler in role=alert
   await search(w, 'Barcelona, Spanien');
   assert.ok(w.document.getElementById('results').children.length > 0, w.document.getElementById('status').textContent);
   assert.ok(w.requests.includes('/data/barcelona.json'));
@@ -184,10 +184,10 @@ test('Teilen-Link: zweiter Link im selben Tab wird übernommen, Rückgängig hol
   assert.ok(w.document.querySelector('#wishes input[value="wifi"]').checked);
 });
 
-test('Deeplink ?c= wird übernommen und danach aus der Adresse genommen', dom, async () => {
+test('Deeplink ?c= wird übernommen und nur ?c= bleibt in der Adresse', dom, async () => {
   const w = bootApp({ url: 'http://localhost/app?c=Lissabon&n=3' });
   assert.equal(w.document.getElementById('city').value, 'Lissabon');
-  assert.equal(w.location.search, '');
+  assert.equal(w.location.search, '?c=Lissabon');
   assert.equal(w.document.getElementById('people').querySelectorAll('.person').length, 3);
   assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).c, 'Lissabon');
 });
@@ -215,8 +215,9 @@ test('Regler: „Eigene Werte“ erscheint sofort, Widerspruch Nie + wichtig wir
   assert.equal(cust.hidden, true);
   const r = $('people').querySelector('input[type=range]'); r.value = '3'; r.dispatchEvent(new w.Event('input'));
   assert.equal(cust.hidden, false);
-  const v = $('people').querySelector('input[data-veto="party"]'); v.checked = true; v.dispatchEvent(new w.Event('change'));
-  assert.match($('people').querySelector('[data-warn]').textContent, /Party ist wichtig und zugleich „Nie“/);
+  $('people').querySelector('[data-veto="party"]').click(); // lieber nicht
+  $('people').querySelector('[data-veto="party"]').click(); // nie
+  assert.match($('people').querySelector('[data-warn]').textContent, /Barszene ist wichtig und zugleich „Nie“/);
 });
 
 test('Ergebnisse: Wert und Balken für Screenreader als Text, Vergleich ohne aria-live, Pflichtlinks im Fuß', dom, async () => {

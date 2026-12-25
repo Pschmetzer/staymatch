@@ -49,7 +49,7 @@ test('areas-extra.json: gültig, Ergänzungen liegen in den Daten innerhalb der 
     if (key.startsWith('_')) continue;
     const f = path.join(__dirname, '..', 'web', 'data', `${key}.json`);
     if (!fs.existsSync(f)) continue;
-    const d = JSON.parse(fs.readFileSync(f, 'utf8')), [s, w, n, ea] = d.bbox;
+    const d = D.expand(JSON.parse(fs.readFileSync(f, 'utf8'))), [s, w, n, ea] = d.bbox;
     for (const a of e.add || []) assert.ok(a.lat > s && a.lat < n && a.lon > w && a.lon < ea, `${key}: ${a.name} außerhalb der bbox`);
     // Datei ist mit den Ergänzungen aufbereitet: Neuaufbereitung ändert nichts
     assert.equal(D.serialize(D.buildCity({ ...d, key, extras: e }, d.fields, d.rows).data), D.serialize(d), `${key}: --reprocess ändert die Datei`);

@@ -27,7 +27,7 @@
   const deep = window.SMDeepLink;
   if (deep && !location.hash.startsWith('#t=')) {
     const k = Math.floor(+deep.get('k')), b = Math.floor(+deep.get('b'));
-    const fire = (id, ev) => $(id).dispatchEvent(new Event(ev));
+    const fire = (id, ev) => $(id).dispatchEvent(new Event(ev, { bubbles: true }));
     if (k > 0) { $('kids').value = Math.min(10, k); fire('kids', 'change'); fire('kids', 'input'); }
     if (b > 0 && b <= 99999) { // wie wishGo: erst 0, dann Modus, dann Betrag, sonst rechnet der Modus-Wechsel um
       $('budget').value = 0; $('budgetMode').value = 'night'; fire('budgetMode', 'change');
@@ -66,8 +66,8 @@
     A.offerUndo(t('Wünsche aus dem Satz übernommen.'));
     if (r.wishes.length) A.setWishes(r.wishes);
     if (r.budget != null) { // erst 0, dann Modus, dann Betrag: sonst rechnet der Modus-Wechsel den alten Betrag um
-      $('budget').value = 0; $('budgetMode').value = r.mode; $('budgetMode').dispatchEvent(new Event('change'));
-      $('budget').value = r.budget; $('budget').dispatchEvent(new Event('input'));
+      $('budget').value = 0; $('budgetMode').value = r.mode; $('budgetMode').dispatchEvent(new Event('change', { bubbles: true }));
+      $('budget').value = r.budget; $('budget').dispatchEvent(new Event('input', { bubbles: true }));
     }
     const names = r.wishes.map(k => document.querySelector(`#wishes input[value="${k}"]`)?.parentElement.textContent.trim().split('(')[0].trim()).filter(Boolean);
     const bud = r.budget != null ? t('Budget {b} € {mode}', { b: r.budget, mode: $('budgetMode').selectedOptions[0].text }) : '';
@@ -108,7 +108,7 @@
   window.SMExtra = { votes: () => votesFor(qNow()) };
   function takeVotes() { // Stimmen aus einem geöffneten Link übernehmen (eigener Name wird nicht überschrieben)
     if (!location.hash.startsWith('#t=')) return;
-    const h = location.hash.slice(3);
+    const h = location.hash.slice(3).split('&')[0];
     if (!h.startsWith('z.')) keepVotes(SM.shareDecode(h));
     else SM.shareRead(h).then(s => { keepVotes(s); if (A.view()) dispatchEvent(new Event('staymatch:render')); });
   }
@@ -302,7 +302,7 @@
         <button type="button" class="link" id="duelGo">${X.duelGo}</button>
       </div>
       <p class="hint" id="xMsg" role="status" aria-live="polite"></p>
-      <textarea id="cpOut" aria-label="${X.cpAria}" rows="6" style="width:100%" hidden readonly></textarea>
+      <textarea id="cpOut" aria-label="${X.cpAria}" rows="6" hidden readonly></textarea>
       <div id="duelBox"></div>
       ${legsHtml}
       <details><summary>${X.terms}</summary><dl>
@@ -400,10 +400,49 @@
   };
   $('radiusSeg').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]'); if (!b || $('radius').value === b.dataset.v) return;
-    $('radius').value = b.dataset.v; $('radius').dispatchEvent(new Event('change'));
+    $('radius').value = b.dataset.v; $('radius').dispatchEvent(new Event('change', { bubbles: true }));
   });
   $('radius').addEventListener('change', window.syncRadiusSeg);
   window.syncRadiusSeg();
+
+  // ---------- R6-291: zwei offene Tabs teilen sich die Gruppe ----------
+  addEventListener('storage', e => {
+    if (e.key !== 'sm_people' && e.key !== null) return; // null: Speicher ganz geleert
+    const v = st.get('sm_people', null);
+    A.syncPeople((Array.isArray(v) ? v.slice(0, 30) : []).map(SM.cleanPerson).filter(Boolean));
+  });
+
+  // ---------- R6-289: Tab-Titel und Adresse folgen der Suche (Lesezeichen) ----------
+  addEventListener('staymatch:render', () => {
+    const d = A.data();
+    if (!d || !A.view()) return;
+    document.title = t('Viertel in {city} – StayMatch', { city: d.geo.name });
+    const url = `${location.pathname}?c=${encodeURIComponent(d.label)}${location.hash}`;
+    if (location.pathname + location.search + location.hash !== url) history.replaceState(null, '', url);
+  });
+
+  // ---------- R6-288: Server überlastet (429/504): einmal nach 60 s von selbst neu versuchen ----------
+  // Retry-After kommt wegen CORS nicht an, darum eine feste Wartezeit. Der Countdown selbst steht nicht in einer Live-Region.
+  const RETRY_S = 60;
+  let retryTimer = null;
+  const waitBox = el('div', { class: 'xbox', id: 'retryWait' }, `<p class="hint"></p><button type="button" class="link">${esc(t('Nicht automatisch wiederholen'))}</button>`);
+  waitBox.hidden = true;
+  $('retry').after(waitBox);
+  const stopRetry = () => { clearInterval(retryTimer); waitBox.hidden = true; };
+  addEventListener('staymatch:run', stopRetry);
+  $('city').addEventListener('input', stopRetry);
+  waitBox.querySelector('button').onclick = () => { stopRetry(); $('retry').focus(); };
+  addEventListener('staymatch:busy', () => {
+    stopRetry();
+    const at = Date.now() + RETRY_S * 1000;
+    const draw = () => {
+      const s = Math.ceil((at - Date.now()) / 1000);
+      if (s > 0) waitBox.firstChild.textContent = t('Neuer Versuch in {s} s.', { s });
+      else { stopRetry(); A.run(); }
+    };
+    waitBox.hidden = false; draw(); retryTimer = setInterval(draw, 1000);
+    $('status').textContent += ' ' + t('Wir versuchen es in einer Minute automatisch noch einmal.');
+  });
 })();
 
 // R5-168: Zeigt unter dem Status, welche fremden Server gerade angefragt werden. Kacheln meldet app.js über window.netTrack.

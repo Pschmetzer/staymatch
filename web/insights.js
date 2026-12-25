@@ -50,7 +50,7 @@
     SM.annotateAnchor(pts, anchor || null);
     for (const a of pts) {
       a.group = SM.groupScore(a.norm, ppl, fairness);
-      a.vetoes = SM.vetoes(a.norm, ppl, a.counts);
+      a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest);
       a.places = Object.values(a.counts).reduce((x, y) => x + y, 0);
     }
     return pts;

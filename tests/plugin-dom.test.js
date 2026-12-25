@@ -204,9 +204,9 @@ test('Frühere Warnstichworte erscheinen als Warnung auf der Suchseite', { skip 
   assert.match(b.title, /Treppen/);
 });
 
-test('Manifest: Version 0.5.0, keine neuen Berechtigungen, alle Skripte vorhanden', () => {
+test('Manifest: Version wie package.json, keine neuen Berechtigungen, alle Skripte vorhanden', () => {
   const m = require('../extension/manifest.json');
-  assert.equal(m.version, '0.5.0');
+  assert.equal(m.version, require('../package.json').version);
   assert.deepEqual(m.permissions, ['storage']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
   assert.equal(m.host_permissions, undefined);
   const js = m.content_scripts[0].js;
