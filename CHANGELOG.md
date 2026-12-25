@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Ruhe, Saison und Lage im Plugin (R7-631 bis R7-633, R7-637, R7-639)
+- Die Unterkunftsseite nennt Ruhe-Indizien aus der Beschreibung (Zimmer zum Hof, Schallschutz); „Ohrstöpsel nötig“ in Bewertungen widerspricht jetzt dem Wunsch „ruhig“.
+- Bei sehr langen Tagen schlägt das Suchpanel den Wunsch „Verdunkelung“ vor.
+- Warnung bzw. Hinweis, wenn zur Reisezeit Klimaanlage oder Heizung wichtig wäre und nicht angegeben ist (Richtwerte für bekannte Städte).
+- Die Dachgeschoss-Warnung liest auch die Beschreibung; der Ski-Chip erscheint nur im Winter oder in Bergregionen.
+
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
 - „Für wen?“ nennt jetzt auch Familien.

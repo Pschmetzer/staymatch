@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Ruhe, Saison und Lage im Plugin (R7-631 bis R7-633, R7-637, R7-639)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Die Unterkunftsseite nennt Ruhe-Indizien aus der Beschreibung (Zimmer zum Hof, Schallschutz); „Ohrstöpsel nötig“ in Bewertungen widerspricht jetzt dem Wunsch „ruhig“.&lt;/li&gt;
+&lt;li&gt;Bei sehr langen Tagen schlägt das Suchpanel den Wunsch „Verdunkelung“ vor.&lt;/li&gt;
+&lt;li&gt;Warnung bzw. Hinweis, wenn zur Reisezeit Klimaanlage oder Heizung wichtig wäre und nicht angegeben ist (Richtwerte für bekannte Städte).&lt;/li&gt;
+&lt;li&gt;Die Dachgeschoss-Warnung liest auch die Beschreibung; der Ski-Chip erscheint nur im Winter oder in Bergregionen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.&lt;/li&gt;
 &lt;li&gt;„Für wen?“ nennt jetzt auch Familien.&lt;/li&gt;
