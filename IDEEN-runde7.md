@@ -531,7 +531,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 382. **R7-382** 🟢 **Code-Namen im Fließtext** (`web/datenschutz.html:17`) `lastSearch`, `filters`, `quick`, `min:*` sind für Laien unverständlich. In eine aufklappbare Tabelle „Technische Schlüssel“ verschieben. (S) [x] Status: erledigt, bereits auf main (aufklappbarer Block „Technische Schlüssel“). [dc-task:0311551850]
 383. **R7-383** 🟢 **Rechtsseiten ohne `meta description` (Impressum)** (`web/impressum.html:2-7`) Für Konsistenz und Teilen eine Beschreibung ergänzen, auch wenn `noindex`. (S) [x] Status: erledigt, bereits auf main (meta description in web/impressum.html). [dc-task:1193193610]
 384. **R7-384** 🟢 **Rechtsseiten ohne og-Tags** (`web/datenschutz.html:2-7`) Wer die Datenschutzseite teilt (z. B. Store-Prüfung), bekommt keine Vorschau. `og:title`, `og:image`. (S) [x] Status: erledigt, bereits auf main (og:title, og:description, og:image in web/datenschutz.html und web/en/privacy.html; das Impressum ist ein noindex-Platzhalter und bleibt ohne). [dc-task:0244478703]
-385. **R7-385** 🟢 **Drucklayout fehlt** (`web/legal.css:1-16`) Datenschutz wird oft gedruckt oder als PDF gespeichert; `@media print` mit schwarzem Text auf Weiß und sichtbaren Link-URLs. (S)
+385. **R7-385** 🟢 **Drucklayout fehlt** (`web/legal.css:1-16`) Datenschutz wird oft gedruckt oder als PDF gespeichert; `@media print` mit schwarzem Text auf Weiß und sichtbaren Link-URLs. (S) [x] Status: erledigt, bereits auf main (@media print in web/legal.css: schwarz auf weiß, URLs hinter externen Links). [dc-task:0128813367]
 
 ### Tests
 
