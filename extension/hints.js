@@ -289,7 +289,7 @@
     ['noac', /\b(kein\w*|ohne)\s+klima\w*|\bno (air ?conditioning|a\/c)\b|\b(zu heiß|too hot)\b/, false, false],
     ['anders als im Inserat', /\b(anders als (auf )?(den )?(fotos|bildern)|nicht wie (auf )?(den )?(fotos|bildern)|not as (pictured|described)|misleading (photos|pictures))\b/, false, false],
     // R7 E: weitere Kategorien (Runde 7 E, Bewertungs-Analyse)
-    ['Matratze schlecht', /\b(matratze\w*\s+(war\s+)?(durchgelegen|alt|weich|hart|kaputt)|durchgelegen\w*|schlafsofa\s+(war\s+)?(hart|unbequem)|(saggy|old|worn|lumpy|hard)\s+mattress\w*|mattress\s+(was\s+)?(saggy|old|worn|lumpy|hard))\b/, false, false],
+    ['Matratze schlecht', /\b((matratzen?|schlafsofa|schlafcouch)\s+(?:(?:war|ist|waren|sind)\s+)?(?:(?:sehr|viel|total|echt|ziemlich|etwas)\s+)?(?:zu\s+)?(durchgelegen|alt|weich|hart|kaputt|unbequem)|durchgelegen\w*|(saggy|old|worn|lumpy|hard)\s+(mattress(es)?|sofa ?bed)|(mattress(es)?|sofa ?bed)\s+(?:(?:was|were|is|are)\s+)?(?:(?:very|really|too)\s+)?(saggy|old|worn|lumpy|hard|uncomfortable)|(mattress(es)?|sofa ?bed)\s+(was|were|is|are)\s+(too|very)\s+soft)\b/, false, false],
     ['Warmwasser', /\b(kein\w*\s+warm(es)?\s*wasser|warmwasser\s+(war\s+)?(knapp|kalt|aus)|boiler\s+(zu\s+)?klein|wenig\s+wasserdruck|wasserdruck\s+(war\s+)?(schwach|gering)|no hot water|(low|poor|weak) water pressure|hot water ran out)\b/, false, false],
     ['Geruch/Feuchtigkeit', /\b(schimmel\w*|muffig\w*|modrig\w*|feucht\w*|rauchgeruch|roch nach (rauch|zigaretten)|mou?ld\w*|musty|damp|mildew|smelled of smoke|smell of smoke)\b/, false, true],
     ['neighbours', /\b(nachbarn?\s+(haben\s+sich\s+)?beschwer\w*|hausverwaltung\s+kam|neighbou?rs?\s+complained|building manager came)\b/, false, false],

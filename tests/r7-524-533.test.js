@@ -32,3 +32,10 @@ test('R7-526 Höflichkeits-Bewertung: 5 Sterne mit Mängeln, ohne die Antwort de
 test('Datumszeile „Mai 2026“ verneint die folgende Textzeile nicht', () => {
   assert.deepEqual(H.reviewHints('Anna\nMai 2026\nSchmutzig war es.'), ['⚠️ schmutzig']);
 });
+
+test('R7-528 Bett-Qualität: Matratze und Schlafsofa, Verneinung hebt auf', () => {
+  for (const s of ['Matratze durchgelegen.', 'Das Schlafsofa ist hart.', 'Das Schlafsofa war sehr hart.', 'Die Matratzen waren viel zu weich.', 'The sofa bed was hard.', 'The mattresses were too soft.', 'The mattress was very lumpy.'])
+    assert.deepEqual(H.reviewHintData(s).filter(e => e.key === 'Matratze schlecht').map(e => e.positive), [false], s);
+  for (const s of ['Die Matratze war nicht durchgelegen.', 'Die Matratze war überhaupt nicht hart.', 'The mattress was not hard.', 'The mattress was soft and comfy.'])
+    assert.ok(!H.reviewHintData(s).some(e => e.key === 'Matratze schlecht'), s);
+});
