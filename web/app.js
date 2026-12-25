@@ -1285,6 +1285,8 @@ function redrawMap() {
   if ($('mapWrap').hidden) return;
   setTimeout(() => { if (map) map.invalidateSize(); renderMap.key = null; if (lastView && !$('mapWrap').hidden) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }, 0);
 }
+// Theme gewechselt: Karte in den neuen Farben zeichnen (der Ausschnitt bleibt)
+new MutationObserver(() => { if (map && lastView && !$('mapWrap').hidden) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 function chooseMap(hide) {
   setMapHidden(hide);
   if (narrowMq.matches) store.set('sm_mapm', !hide); else { deskMapHidden = hide; saveForm(); }
