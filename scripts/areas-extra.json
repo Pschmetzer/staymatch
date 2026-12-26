@@ -35,7 +35,11 @@
   { "name": "Piazza Navona", "lat": 41.8992, "lon": 12.4731 },
   { "name": "Ghetto", "lat": 41.8925, "lon": 12.4763 }
  ] },
- "amsterdam": { "add": [
+ "amsterdam": { "drop": [
+  { "name": "Verdi" }, { "name": "Gershwin" }, { "name": "Mahler" }, { "name": "Ravel" }, { "name": "Vivaldi" },
+  { "name": "Strawinsky" }, { "name": "Beethoven" }, { "name": "Parnas" },
+  { "name": "Startblok Riekerhaven" }, { "name": "Startblok Elzenhagen" }, { "name": "Spark Village" }
+ ], "add": [
   { "name": "Westerpark", "lat": 52.3880, "lon": 4.8750 },
   { "name": "Haarlemmerbuurt", "lat": 52.3825, "lon": 4.8900 },
   { "name": "Negen Straatjes", "lat": 52.3704, "lon": 4.8855 },

@@ -71,3 +71,10 @@ test('Budapest (R8-D8): Wohnsiedlungen sind keine Viertel', () => {
   assert.deepEqual(names.filter(n => /lakótelep|lakópark|lakókert/i.test(n)), []);
   for (const n of ['Belváros', 'Józsefváros', 'Terézváros', 'Erzsébetváros']) assert.ok(names.includes(n), n);
 });
+
+test('Amsterdam (R8-D10): keine Gebäudenamen als Viertel, die Quartiere drumherum bleiben', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'amsterdam.json'), 'utf8'));
+  const names = new Set(C.fileTags(d).filter(C.isArea).map(a => a.name));
+  for (const n of ['Verdi', 'Gershwin', 'Mahler', 'Ravel', 'Vivaldi', 'Spark Village']) assert.ok(!names.has(n), n);
+  for (const n of ['Zuidas', 'Buitenveldert-West', 'Jordaan']) assert.ok(names.has(n), n);
+});
