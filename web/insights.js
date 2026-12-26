@@ -8,7 +8,7 @@
   function fairnessBands(areas, ppl) {
     if (!areas.length || ppl.length < 2) return [];
     const n = ppl.reduce((x, p) => x + (p.times || 1), 0);
-    const rows = areas.map(a => ({ a, min: Math.min(...a.group.scores), avg: a.group.scores.reduce((x, s, i) => x + s * (ppl[i].times || 1), 0) / n }));
+    const rows = areas.map(a => ({ a, min: root.StayMatch.lowScore(a.group.scores, ppl), avg: a.group.scores.reduce((x, s, i) => x + s * (ppl[i].times || 1), 0) / n }));
     const out = [];
     for (let p = 0; p <= 100; p += 10) {
       const f = p / 100;

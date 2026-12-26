@@ -770,7 +770,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 631. 🟠 Typ „Hauptsache günstig“: legt das Gewicht auf das Preisniveau statt auf Orte. (S)
 632. 🟠 „Wie flexibel bist du?“ pro Person: entscheidet, wie stark die eigene Unzufriedenheit ins Minimum eingeht. (S)
 633. 🟠 Teil-Aufenthalt: Tom ist nur 2 von 4 Nächten da, also zählt er halb. (S)
-634. 🟠 „Vielleicht dabei“-Personen mit halbem Gewicht. (S)
+634. ✅ 🟠 „Vielleicht dabei“-Personen mit halbem Gewicht. (S) Status: PR (je Person „vielleicht dabei“ unter Gewicht: halb im Schnitt und beim Unzufriedensten) [dc-task:0537348450]
 635. 🟠 Paare als eine Einheit mit gemeinsamem Profil. (S)
 636. 🟠 Wochentage im Zeitraum: Party zählt Freitag und Samstag voll, Montag bis Mittwoch weniger. (S)
 637. 🟠 Clubs stärker als Pubs gewichten (ein Club ≈ drei Bars). (S)

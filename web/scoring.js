@@ -41,7 +41,7 @@
     for (const f of ['veto', 'must']) { const v = Array.isArray(raw[f]) ? [...new Set(raw[f].filter(k => Object.hasOwn(CATEGORIES, k)))] : []; if (v.length) p[f] = v; }
     const l = Array.isArray(raw.soft) ? [...new Set(raw.soft.filter(k => Object.hasOwn(CATEGORIES, k) && !(p.veto || []).includes(k) && !(p.must || []).includes(k)))] : []; // „Nie“ und „Muss“ gehen vor
     if (l.length) p.soft = l;
-    if (raw.times === 2 || raw.times === 3) p.times = raw.times; // Gewicht im Schnitt (R5-159), z. B. Geburtstagskind ×2
+    if ([0.5, 2, 3].includes(raw.times)) p.times = raw.times; // Gewicht (R5-159): Geburtstagskind ×2, „vielleicht dabei“ ×0,5
     if (AVATARS.includes(raw.av)) p.av = raw.av; // nur aus der Liste, nie freier Text aus einem Link
     return p;
   }
@@ -348,7 +348,9 @@
   // Fairness: 60 % schwächste Person (Maximin) + 40 % Durchschnitt.
   // Ab BIG_GROUP Personen zählt statt der einen schwächsten das Mittel der zwei schwächsten, sonst entscheidet ein einzelner Ausreißer (R6-203).
   const BIG_GROUP = 10;
-  const lowScore = scores => { if (scores.length < BIG_GROUP) return Math.min(...scores); const [a, b] = [...scores].sort((x, y) => x - y); return (a + b) / 2; };
+  const lowOf = scores => { if (scores.length < BIG_GROUP) return Math.min(...scores); const [a, b] = [...scores].sort((x, y) => x - y); return (a + b) / 2; };
+  // „Vielleicht dabei“ (times 0,5) zählt auch beim Unzufriedensten nur halb: Mittel aus „mit“ und „ohne“ diese Personen
+  const lowScore = (scores, people = []) => { const sure = scores.filter((x, i) => !(people[i] && people[i].times === 0.5)); return sure.length && sure.length < scores.length ? (lowOf(scores) + lowOf(sure)) / 2 : lowOf(scores); };
   function groupScore(norm, people, fairness = 0.6) {
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
@@ -359,7 +361,7 @@
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
     const n = people.reduce((x, p) => x + (p.times || 1), 0);
     const avg = scores.reduce((x, s, i) => x + s * (people[i].times || 1), 0) / n;
-    return { total: Math.round(f * lowScore(scores) + (1 - f) * avg), scores, min, avg: Math.round(avg) };
+    return { total: Math.round(f * lowScore(scores, people) + (1 - f) * avg), scores, min, avg: Math.round(avg) };
   }
 
   // Wort zur Zahl
