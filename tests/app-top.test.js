@@ -168,3 +168,27 @@ test('680: abgebrochenes Menü kopiert nichts, ein Fehler fällt auf die Zwische
   await until(() => got.length);
   assert.match(got[0], /#t=/);
 });
+
+test('681: QR-Code für den Teilen-Link, schwarz auf weiß, mit Namenshinweis', opts, async () => {
+  const w = await boot({ storage: group });
+  w.eval(fs.readFileSync(path.join(web, 'qr.js'), 'utf8'));
+  let rects = 0;
+  w.HTMLCanvasElement.prototype.getContext = () => ({ fillRect() { rects++; } });
+  await search(w, 'Lissabon');
+  click(w, 'qrBtn');
+  await until(() => $(w, 'qrBox').hasAttribute('open'));
+  assert.ok(rects > 100);
+  assert.match($(w, 'qrBox').textContent, /Namen der Mitreisenden/);
+  click(w, 'qrClose');
+  assert.ok(!$(w, 'qrBox').hasAttribute('open'));
+});
+
+test('681: zu lang oder ohne Canvas: Hinweis statt Code', opts, async () => {
+  const w = await boot();
+  w.HTMLCanvasElement.prototype.getContext = () => null;
+  w.eval(fs.readFileSync(path.join(web, 'qr.js'), 'utf8'));
+  click(w, 'qrBtn');
+  await until(() => $(w, 'qrBox').hasAttribute('open'));
+  assert.match($(w, 'qrBox').textContent, /geht kein QR-Code/);
+  assert.equal($(w, 'qrBox').querySelector('canvas').hidden, true);
+});

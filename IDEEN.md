@@ -819,7 +819,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 678. [x] 🟠 Fällt Leaflet aus (`app.js:231`), einen Hinweis zeigen statt still keine Karte. (S) Status: erledigt, bereits auf main (renderMap in web/app.js zeigt „Kartenbild nicht verfügbar“; in Chromium mit blockiertem Leaflet geprüft) [dc-task:4151763997]
 679. 🟠 Text für den Gruppenchat kopieren: Top 3 mit Werten, Links und einer Zeile pro Person, fertig zum Einfügen. (S) Status: PR [dc-task:0206294235]
 680. 🟠 Web Share API auf dem Handy (natives Teilen-Menü) statt nur Zwischenablage. (S) Status: PR [dc-task:2553525747]
-681. 🟠 QR-Code für den Teilen-Link, zum Zeigen am Tisch. (S)
+681. 🟠 QR-Code für den Teilen-Link, zum Zeigen am Tisch. (S) Status: PR [dc-task:1447597839]
 682. 🟠 Ergebnis im Teilen-Link mitschicken (Top 8 mit Werten), damit Empfänger nicht wieder eine Minute auf OpenStreetMap warten. (S)
 683. 🟠 Versionsfeld im Link (`v:1`), damit alte Links nach einer Formatänderung lesbar bleiben. (S)
 684. 🟠 Link komprimieren (`CompressionStream`), weil 20 Personen lange Adressen ergeben. (S)

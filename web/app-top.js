@@ -61,6 +61,39 @@
   };
   if (canShare()) $('share').textContent = t('🔗 Link teilen');
 
+  // ---------- IDEEN 681: QR-Code für den Teilen-Link ----------
+  const qrBtn = el('button', { type: 'button', id: 'qrBtn', class: 'link' }, esc(t('📱 QR-Code zeigen')));
+  $('share').after(qrBtn);
+  const dlg = document.createElement('dialog');
+  dlg.id = 'qrBox';
+  dlg.setAttribute('aria-labelledby', 'qrHead');
+  const qrHead = el('h2', { id: 'qrHead' }, esc(t('QR-Code zum Teilen'))), qrHint = el('p', { class: 'hint' });
+  const canvas = el('canvas', { role: 'img' });
+  canvas.setAttribute('aria-label', t('QR-Code mit dem Teilen-Link'));
+  const close = el('button', { type: 'button', id: 'qrClose' }, esc(t('Schließen')));
+  dlg.append(qrHead, canvas, qrHint, close);
+  document.body.append(dlg);
+  const hide = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); qrBtn.focus(); };
+  close.onclick = hide;
+  // Schwarz auf Weiß mit Rand, unabhängig vom Theme: sonst lesen viele Kameras den Code nicht
+  function draw(code) {
+    const quiet = 4, n = code.size + 2 * quiet, px = Math.max(2, Math.floor(720 / n)), g = canvas.getContext('2d');
+    if (!g) return false;
+    canvas.width = canvas.height = n * px;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#000';
+    for (let y = 0; y < code.size; y++) for (let x = 0; x < code.size; x++) if (code.dark(x, y)) g.fillRect((x + quiet) * px, (y + quiet) * px, px, px);
+    return true;
+  }
+  qrBtn.onclick = async () => {
+    const { anon, initials, link } = A.shareUrl(), code = window.StayMatchQR?.(await link);
+    canvas.hidden = !code || !draw(code);
+    const named = !anon && !initials && A.people().length > 1;
+    qrHint.textContent = canvas.hidden ? t('Für diese Suche geht kein QR-Code. Nimm den Link.')
+      : named ? t('Mit der Handy-Kamera scannen. Der Code enthält die Namen der Mitreisenden.') : t('Mit der Handy-Kamera scannen.');
+    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+  };
+
   // ---------- Leiste für die besten drei ----------
   const bar = el('div', { id: 'topActions', class: 'choices', role: 'group' });
   bar.setAttribute('aria-label', t('Die besten drei'));
