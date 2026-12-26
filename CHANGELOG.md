@@ -2,7 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
-## [Unveröffentlicht] - 2026-12-25
+## [Unveröffentlicht] - 2026-12-26
+
+### Viertel-Finder: Reisezeit, Vorschläge, Grenzen, Heatmap
+- „Reisezeit prüfen“: Wetter und Feiertage für den Zeitraum (erst nach Klick), dazu ein Hinweis auf große jährliche Ereignisse.
+- Vorschläge beim Tippen der Stadt, wenn keine vorab geladene Stadt passt.
+- „Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap statt Kreis.
+- Die Heatmap kann eine einzelne Person zeigen.
 
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
