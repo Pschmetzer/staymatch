@@ -73,7 +73,7 @@ test('270: Happy Hour wird erst auf Knopfdruck abgefragt; Texte aus den Daten bl
   await search(w, 'Berlin');
   assert.equal(asked.length, 0);
   press(w, 'happy');
-  await until(() => /^1 Orte im Umkreis von 1.5 km/.test($(w, 'tripMsg').textContent));
+  await until(() => /^1 Ort im Umkreis von 1,5 km/.test($(w, 'tripMsg').textContent));
   assert.match(asked[0], /nwr\["happy_hours"\]\(around:1500,/);
   assert.match($(w, 'tripList').textContent, /<img src=x>.*Happy Hour: Mo-Fr 17:00-19:00/);
   assert.equal($(w, 'tripList').querySelector('img'), null);

@@ -241,6 +241,7 @@
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
     'Vor Ort': 'On the ground',
+    '1 Ort im Umkreis von {km} km um {area} (laut OpenStreetMap).': '1 place within {km} km of {area} (according to OpenStreetMap).',
     'Nachts heim': 'Getting home at night',
     'Von wo': 'From',
     '🌙 Nachtlinien prüfen': '🌙 Check night lines',

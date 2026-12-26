@@ -110,8 +110,10 @@
   const site = x => { const u = x.website || x['contact:website'] || ''; return /^https?:\/\//i.test(u) ? u : ''; };
   function draw(kind, a, list) {
     const k = KINDS[kind], n = list.length;
-    $('tripMsg').textContent = (n ? t('{n} Orte im Umkreis von {km} km um {area} (laut OpenStreetMap).', { n, km: k.r / 1000, area: a.name })
-      : t('OpenStreetMap nennt im Umkreis von {km} km um {area} nichts dazu.', { km: k.r / 1000, area: a.name }));
+    const km = (k.r / 1000).toLocaleString(window.StayMatchI18n.locale()), at = { n, km, area: a.name };
+    $('tripMsg').textContent = n === 1 ? t('1 Ort im Umkreis von {km} km um {area} (laut OpenStreetMap).', at)
+      : n ? t('{n} Orte im Umkreis von {km} km um {area} (laut OpenStreetMap).', at)
+        : t('OpenStreetMap nennt im Umkreis von {km} km um {area} nichts dazu.', at);
     const web = t('Website'), osm = t('Karte'), hh = t('Happy Hour'), open = t('Geöffnet');
     $('tripList').innerHTML = list.slice(0, 15).map(x => {
       const info = [x.tags.happy_hours && `${hh}: ${x.tags.happy_hours}`, x.tags.opening_hours && `${open}: ${x.tags.opening_hours}`].filter(Boolean).join(' · ');
