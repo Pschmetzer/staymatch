@@ -14,6 +14,9 @@
       const n = (d.extras || []).filter(x => x.kind === 'hostel' && SM.distM(a, x) <= v.r).length;
       if (n) rows.push(`<div class="muted">🛏️ ${n === 1 ? t('1 Hostel im Umkreis') : t('{n} Hostels im Umkreis', { n })}</div>`);
     }
+    const free = a.bonus?.free;
+    const gratis = free === 1 ? t('1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)') : t('{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)', { n: free });
+    if (free && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🆓 ${gratis}</div>`);
     const x = I.accessFacts(a, d.pois, v.r);
     if (x.stepFree) {
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
@@ -94,7 +97,7 @@
     <p class="hint" id="pointOut" role="status" aria-live="polite"></p>`;
   $('map').before(tools);
   const out = $('pointOut');
-  const opts = v => ({ r: v.r, geo: v.geo, anchor: v.anchor, ppl: v.ppl, fairness: A.fair() });
+  const opts = v => ({ r: v.r, geo: v.geo, anchor: v.anchor, extras: A.data()?.extras, ppl: v.ppl, fairness: A.fair() });
   const inData = (p, [s, w, n, e]) => p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e;
   function checkPoint(ll) {
     const v = A.view(), d = A.data(); if (!v || !d || !map) return;

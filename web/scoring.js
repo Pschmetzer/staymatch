@@ -227,6 +227,26 @@
     }
     return areas;
   }
+  // Bonuspunkte aus Angaben, die nicht in jeder Datei stehen (R7-722). Ohne die Angaben: kein Bonus, keine Zeile.
+  // Sie zählen nur für passende Personen, nie bei eigenen Reglern.
+  const FREE_MAX = 5;
+  const isBudget = p => !!p && !p.custom && (p.type === 'backpacker' || p.type2 === 'backpacker');
+  function annotateBonus(areas, pois, extras, r = RADIUS.area) {
+    const free = pois.filter(p => p.cat === 'sights' && p.tags && p.tags.fee === 'no');
+    const count = (a, list) => list.reduce((n, p) => n + (Math.abs(p.lat - a.lat) <= r / 111320 * 1.1 && distM(a, p) <= r ? 1 : 0), 0);
+    for (const a of areas) {
+      a.bonus = { free: count(a, free) };
+      if (a.norm) Object.defineProperty(a.norm, 'bonus', { value: a.bonus, enumerable: false, configurable: true, writable: true });
+    }
+    return areas;
+  }
+  const freeLabel = () => t('Ohne Eintritt');
+  function bonusHits(norm, person) {
+    const b = norm.bonus, out = [];
+    if (b && b.free && isBudget(person)) out.push({ key: 'free', label: freeLabel(), pts: Math.min(FREE_MAX, b.free) });
+    return out;
+  }
+
   // Ankunftstag mit Gepäck: Luftlinie × 1,3 bei 60 m/min (Koffer, Pflaster). Bis 600 m Fußweg 100, ab 3 km (Luftlinie) 0; reiner Anzeigewert, geht nicht in die Wertung ein.
   const arrivalMin = d => Math.max(1, Math.round(d * 1.3 / 60));
   const arrivalScore = d => Math.round(100 * Math.max(0, Math.min(1, (ANCHOR_FAR - d) / (ANCHOR_FAR - 600))));
@@ -297,7 +317,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.max(0, s - softPenalty(norm, p)); });
+    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -349,6 +369,8 @@
     // „lieber nicht“ (R6-298) als eigene Zeile je Kategorie, damit die Summe zum Wert passt (vor dem Runden, wie alle Zeilen)
     let left = softPenalty(norm, person);
     for (const k of softHits(norm, person)) { const pts = Math.min(SOFT_POINTS, left); if (!pts) break; left -= pts; out.push({ key: k, cat: k, label: softLabel(k), pts: -pts }); }
+    let room = 100 - Math.max(0, out.reduce((x, y) => x + y.pts, 0)); // Bonus nie über 100
+    for (const b of bonusHits(norm, person)) { const pts = Math.min(b.pts, room); room -= pts; out.push({ ...b, pts }); }
     let rest = score ?? Math.round(out.reduce((x, y) => x + y.pts, 0));
     const order = out.filter(x => x.pts).map(x => { const low = Math.floor(x.pts), r = x.pts - low; rest -= (x.pts = low); return { x, r }; }).sort((a, b) => b.r - a.r);
     for (let i = 0, n = order.length; rest && n; i++) { const d = Math.sign(rest); order[d > 0 ? i % n : n - 1 - i % n].x.pts += d; rest -= d; }
@@ -831,7 +853,7 @@
     </article>`;
   }
 
-  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

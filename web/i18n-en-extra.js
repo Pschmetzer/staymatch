@@ -70,6 +70,8 @@
     'Antwerpen': 'Antwerp',
     'Málaga': 'Málaga',
     '1 Hostel im Umkreis': '1 hostel nearby',
+    '1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)': '1 sight with free entry (according to OpenStreetMap)',
+    '{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)': '{n} sights with free entry (according to OpenStreetMap)',
     '{n} Hostels im Umkreis': '{n} hostels nearby',
     'Wünsche als Satz eingeben': 'Enter wishes as a sentence',
     'Wünsche als Satz': 'Wishes as a sentence',
