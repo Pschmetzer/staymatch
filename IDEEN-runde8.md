@@ -44,7 +44,7 @@ Legende:
 
 1. **B1** Viertel als Polygone statt Kreise. Datei:Zeile —. offen.
 2. **B2** Einbettbares Widget für Reiseblogs. Datei:Zeile —. Status: PR (`/widget?c=…&a=…`, nur vorab geladene Städte) [dc-task:2308533021]
-3. **B3** Sensitivitätsanzeige „bleibt vorn, solange Party ≥ 0,4“. Datei:Zeile —. in Arbeit (PR folgt)
+3. **B3** Sensitivitätsanzeige „bleibt vorn, solange Party ≥ 0,4“. Datei:Zeile —. [x] schon auf main (`sensitivity`/`sensitivityText` in `web/scoring.js`, Zeile an Platz 1, Test `r10-viertel-features`). [dc-task:3925162575]
 4. **B4** Konfidenz je Viertel aus der Datendichte. Datei:Zeile —. in Arbeit (PR folgt)
 5. **B5** Gehzeit-Näherung mit Faktor 1,3 und Warnung bei Flüssen und Bahntrassen. Datei:Zeile —. in Arbeit (PR folgt)
 6. **B6** Share-Karte als Bild je Viertel. Datei:Zeile —. in Arbeit (PR folgt)
