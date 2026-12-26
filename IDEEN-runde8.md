@@ -36,20 +36,20 @@ Legende:
 24. **A24** Bei Grenzlage „zwischen Gràcia (82) und Eixample (64)“ anzeigen. Datei:Zeile —. [x] beide Viertel mit Wert bei Grenzlage (`border` in `rank.js`, Suchpanel und Unterkunftsseite, Test `ext-i3-grenzlage`). [dc-task:0900308365]
 25. **A25** „Platz 4 von 38“ auf der Unterkunftsseite. Datei:Zeile —. [x] schon auf main (`room.place` in `content-listing.js`, Test `ext-g5-platz`). [dc-task:0015976548]
 26. **A26** Hinweis „aus 6 von 212 Bewertungen“. Datei:Zeile —. [x] schon auf main („Aus den Bewertungen (6 gelesen von 212)“, `room.fromReviewsReadOf`, Test `r8-popup-common`). [dc-task:2159136855]
-27. **A27** Hinweise für FR, ES, IT, NL, PL. HINTS gibt es nur für DE und EN, obwohl 24 Domains unterstützt werden. Datei:Zeile —. in Arbeit (PR folgt)
-28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. in Arbeit (PR folgt)
-29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. in Arbeit (PR folgt)
+27. **A27** Hinweise für FR, ES, IT, NL, PL. HINTS gibt es nur für DE und EN, obwohl 24 Domains unterstützt werden. Datei:Zeile —. [x] schon auf main (FR, ES, IT, NL, PL in `extension/hints.js`, Test `r9-hints-i18n`). [dc-task:2592990302]
+28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. Status: PR (`containsPlace` füllt Betten, Schlafzimmer, Bäder, Gäste und Ausstattung nur dort, wo die Seite selbst nichts hergibt; ungeprüft live, ob Airbnb das Feld liefert). [dc-task:0281756136]
+29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. [x] schon auf main (`ROOM_LINKS`, `kindFallback`, `application/json`-Rückfall in `extension/parse.js`, Test `r9-parse-fallback`). [dc-task:2102394348]
 
 ## B. Neue Features Web-App und Daten
 
-1. **B1** Viertel als Polygone statt Kreise. Datei:Zeile —. offen.
+1. **B1** Viertel als Polygone statt Kreise. Datei:Zeile —. [rejected: braucht Grenzflächen. Die Stadtdaten speichern je Zeile nur einen Mittelpunkt (`out center` in `overpassQuery`), Zählung und Wertung laufen über den Umkreis, und viele OSM-Viertel sind reine Punkte ohne Fläche. Polygone hießen neue Abfrage mit Geometrie, deutlich größere Daten und zwei Darstellungen nebeneinander (vgl. 991 in IDEEN-runde4).] [dc-task:3645497832]
 2. **B2** Einbettbares Widget für Reiseblogs. Datei:Zeile —. Status: PR (`/widget?c=…&a=…`, nur vorab geladene Städte) [dc-task:2308533021]
-3. **B3** Sensitivitätsanzeige „bleibt vorn, solange Party ≥ 0,4“. Datei:Zeile —. in Arbeit (PR folgt)
-4. **B4** Konfidenz je Viertel aus der Datendichte. Datei:Zeile —. in Arbeit (PR folgt)
-5. **B5** Gehzeit-Näherung mit Faktor 1,3 und Warnung bei Flüssen und Bahntrassen. Datei:Zeile —. in Arbeit (PR folgt)
-6. **B6** Share-Karte als Bild je Viertel. Datei:Zeile —. in Arbeit (PR folgt)
-7. **B7** Eigener Ruhe-Typ mit Lärmproxy (highway primary/trunk, railway, Bars bis 300 m). Datei:Zeile —. in Arbeit (PR folgt)
-8. **B8** Offline-App per Service Worker mit den 10 Datendateien und `manifest.webmanifest`. Datei:Zeile —. offen.
+3. **B3** Sensitivitätsanzeige „bleibt vorn, solange Party ≥ 0,4“. Datei:Zeile —. [x] schon auf main (`sensitivity`/`sensitivityText` in `web/scoring.js`, Zeile an Platz 1, Test `r10-viertel-features`). [dc-task:0550819234]
+4. **B4** Konfidenz je Viertel aus der Datendichte. Datei:Zeile —. [x] schon auf main (`confidence` in `web/scoring.js`, „Datenlage“ je Viertel, Test `r10-viertel-features`). [dc-task:2809005202]
+5. **B5** Gehzeit-Näherung mit Faktor 1,3 und Warnung bei Flüssen und Bahntrassen. Datei:Zeile —. [x] schon auf main (`walkMin` mit Faktor 1,3; an jeder Karte der Hinweis „Flüsse und Bahntrassen nicht berücksichtigt“, Test `r10-viertel-features`). Eine Warnung je Strecke wird nicht gebaut: die Stadtdaten kennen keine Fluss- und Gleisverläufe. [dc-task:1246519097]
+6. **B6** Share-Karte als Bild je Viertel. Datei:Zeile —. [x] schon auf main („Bild für den Gruppenchat“ je Viertel: `shareCardData` und `cardImage`, Test `r10-viertel-features`). [dc-task:2973149519]
+7. **B7** Eigener Ruhe-Typ mit Lärmproxy (highway primary/trunk, railway, Bars bis 300 m). Datei:Zeile —. Status: PR (Typ „Ruhig“ gab es schon; neu zählen Bars und Clubs bis 300 m im Lärmproxy). Straßen und Gleise zählen über die auf main vorbereitete Spalte `noise`, die erst nach der nächsten Datenauffrischung gefüllt ist. [dc-task:2695311617]
+8. **B8** Offline-App per Service Worker mit den 10 Datendateien und `manifest.webmanifest`. Datei:Zeile —. [x] schon auf main (`web/sw.js` legt alle Dateien aus `data/index.json` offline ab, `web/manifest.webmanifest`, Test `pwa`). [dc-task:2244849523]
 9. [x] **B9** Stadt-Steckbrief als erzählender Absatz aus den Zahlen. Datei:Zeile —. Schon auf main: Abschnitt „Stadt im Überblick“ der Stadtseiten (`steckbrief()` in `scripts/build-city-pages.mjs`), DE und EN. [dc-task:2321672709]
 10. [x] **B10** Daten-Transparenz je Stadt: Quelle, Abrufdatum, verworfene Zeilen. Datei:Zeile —. Status: PR – Tabelle je Stadtseite (DE/EN) mit Quelle, Abrufdatum, Zeilen, entfernten Dubletten; verworfene Zeilen hält `prefetch-cities.mjs` ab dem nächsten Abruf fest, bei den vorhandenen Dateien steht „nicht festgehalten“. [dc-task:0576295437]
 11. [x] **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. Schon auf main: Knopf „Fehlt ein Viertel?“ im Viertel-Finder (`osmEditUrl` in `web/scoring.js`, `web/app-extra.js`). [dc-task:0706191413]
