@@ -17,3 +17,11 @@ test('837: Hinweis auf StreetComplete unter den Ergebnissen', () => {
   assert.match(src, /href="https:\/\/streetcomplete\.app\/" target="_blank" rel="noopener"/);
   assert.match(src, /id="streetHint">\$\{sc\}/);
 });
+
+test('838: OSM-Note erst nach Bestätigung, StayMatch sendet selbst nichts', () => {
+  const src = read('web/app-extra.js');
+  assert.match(src, /p && \$\('goneOk'\)\.checked\) \{ a\.href = `https:\/\/www\.openstreetmap\.org\/note\/new/);
+  assert.match(src, /removeAttribute\('href'\)/);
+  assert.match(src, /öffentlicher Hinweis \(Note\)/);
+  assert.doesNotMatch(src, /api\/0\.6\/notes/);
+});

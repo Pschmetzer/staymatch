@@ -278,6 +278,16 @@
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
     'Gerade vor Ort? Mit {app} (kostenlose App für Android) trägst du unterwegs fehlende Öffnungszeiten in OpenStreetMap nach.': 'There right now? With {app} (a free Android app) you can add missing opening hours to OpenStreetMap on the go.',
+    'Gibt es einen Ort nicht mehr?': 'Is a place gone?',
+    'Diesen Ort gibt es nicht mehr?': 'This place no longer exists?',
+    'Welcher Ort?': 'Which place?',
+    'Text des Hinweises': 'Note text',
+    'Abbrechen': 'Cancel',
+    'Text kopieren und OpenStreetMap öffnen': 'Copy text and open OpenStreetMap',
+    'Das wird ein öffentlicher Hinweis (Note) auf openstreetmap.org: Alle können ihn lesen, und er bleibt gespeichert. Schreib nichts Persönliches hinein.': 'This becomes a public note on openstreetmap.org: everyone can read it and it stays stored. Don’t write anything personal in it.',
+    'StayMatch sendet nichts selbst. Auf OpenStreetMap fügst du den kopierten Text ein und schickst ihn ab.': 'StayMatch sends nothing itself. On OpenStreetMap you paste the copied text and submit it.',
+    'Ich weiß, dass der Hinweis öffentlich ist, und ich bin sicher, dass es den Ort nicht mehr gibt.': 'I know the note is public, and I’m sure the place no longer exists.',
+    '„{name}“ gibt es nicht mehr. Bitte prüfen. (Gemeldet über StayMatch)': '“{name}” no longer exists. Please check. (Reported via StayMatch)',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

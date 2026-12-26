@@ -181,11 +181,54 @@
       const rail = a.nearest.transit != null ? t('Bahn ≈ {m} Min.', { m: SM.walkMin(a.nearest.transit) }) + (tb ? ' ' + t('(Rad ≈ {m} Min.)', { m: tb }) : '') + ', ' : '', walk = t('Zentrum ≈ {m} Min. zu Fuß (Luftlinie × 1,3; Flüsse und Bahntrassen nicht berücksichtigt)', { m: SM.walkMin(a.centerDist) });
       const ride = cb ? ' · 🚲 ' + t('Zentrum mit dem Rad ≈ {m} Min.', { m: cb }) : '';
       rows.push(`<div class="muted">🚶 ${rail}${walk}${ride}</div>`);
+      const goneT = t('Gibt es einen Ort nicht mehr?'), gone = art.querySelector('.hl a[href*="mlat="]') ? ` <button type="button" class="link" data-gone="${i}">${goneT}</button>` : '';
       const imgBtn = t('🖼️ Bild für den Gruppenchat'), osmLnk = t('Fehlt ein Viertel? Im OSM-Editor ergänzen'), newTab = t('(neuer Tab)');
-      rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a></div>`);
+      rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a>${gone}</div>`);
       if (rows.length) art.querySelector('.actions')?.before(el('div', { class: 'xcard' }, rows.join('')));
     });
   }
+
+  // IDEEN 838: „Gibt es nicht mehr“ als öffentlicher OSM-Hinweis (Note). StayMatch sendet selbst nichts: Text kopieren, die Note-Seite
+  // von openstreetmap.org öffnen, dort schickt die Person ihn ab. Erst nach der Bestätigung, dass der Hinweis öffentlich ist.
+  let goneDlg = null, goneList = [];
+  function goneDialog() {
+    const head = t('Diesen Ort gibt es nicht mehr?'), place = t('Welcher Ort?'), text = t('Text des Hinweises'), cancel = t('Abbrechen'), go = t('Text kopieren und OpenStreetMap öffnen'), newTab = t('(neuer Tab)');
+    const pub = t('Das wird ein öffentlicher Hinweis (Note) auf openstreetmap.org: Alle können ihn lesen, und er bleibt gespeichert. Schreib nichts Persönliches hinein.');
+    const how = t('StayMatch sendet nichts selbst. Auf OpenStreetMap fügst du den kopierten Text ein und schickst ihn ab.'), ok = t('Ich weiß, dass der Hinweis öffentlich ist, und ich bin sicher, dass es den Ort nicht mehr gibt.');
+    const d = el('dialog', { class: 'gone', 'aria-labelledby': 'goneH' }, `<h3 id="goneH">${head}</h3><label for="gonePlace">${place}</label><select id="gonePlace"></select>
+      <label for="goneText">${text}</label><textarea id="goneText" rows="3"></textarea><p class="hint">${pub}</p><p class="hint">${how}</p>
+      <label class="goneOk"><input type="checkbox" id="goneOk"> ${ok}</label>
+      <div class="xrow"><a id="goneGo" class="gonego" target="_blank" rel="noopener">${go}<span class="sr"> ${newTab}</span></a> <button type="button" class="link" id="goneNo">${cancel}</button></div>`);
+    document.body.append(d);
+    d.addEventListener('change', e => { if (e.target.id === 'gonePlace') goneFill(); if (e.target.id === 'goneOk') goneReady(); });
+    d.addEventListener('click', e => {
+      if (e.target.closest('#goneNo')) d.close();
+      const link = e.target.closest('#goneGo'); if (!link || !link.hasAttribute('href')) return;
+      try { navigator.clipboard.writeText($('goneText').value).catch(() => {}); } catch {} // sonst steht der Text noch im Feld
+      setTimeout(() => d.close(), 0); // erst nach dem Öffnen des Links
+    });
+    return d;
+  }
+  function goneFill() {
+    const p = goneList[+$('gonePlace').value]; if (!p) return;
+    $('goneText').value = t('„{name}“ gibt es nicht mehr. Bitte prüfen. (Gemeldet über StayMatch)', { name: p.name });
+    goneReady();
+  }
+  function goneReady() {
+    const p = goneList[+$('gonePlace').value], a = $('goneGo');
+    if (p && $('goneOk').checked) { a.href = `https://www.openstreetmap.org/note/new?lat=${p.lat}&lon=${p.lon}#map=19/${p.lat}/${p.lon}`; a.removeAttribute('aria-disabled'); }
+    else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
+  }
+  $('results').addEventListener('click', e => {
+    const b = e.target.closest('button[data-gone]'); if (!b) return;
+    goneList = [...b.closest('article').querySelectorAll('.hl a[href*="mlat="]')].map(a => { const m = /mlat=(-?[\d.]+)&mlon=(-?[\d.]+)/.exec(a.getAttribute('href')); return m && { name: a.textContent, lat: m[1], lon: m[2] }; }).filter(Boolean);
+    if (!goneList.length) return;
+    goneDlg = goneDlg || goneDialog();
+    $('gonePlace').replaceChildren(...goneList.map((p, i) => new Option(p.name, String(i))));
+    $('goneOk').checked = false;
+    goneFill();
+    goneDlg.showModal();
+  });
 
   // Datenstand und Quelle der Stadt (Vorabdatei oder live)
   function dataLine(d) {

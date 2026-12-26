@@ -1008,7 +1008,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 835. 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S)
 836. [x] 🟢 Bei Vierteln mit „wenig Daten“: kurze Anleitung, wie man in OSM Bars oder Parks einträgt. (S) Status: PR, Anleitung zum Aufklappen auf Karten mit „Daten dünn“ [dc-task:0922480579]
 837. [x] 🟢 Hinweis auf StreetComplete für Leute vor Ort (Öffnungszeiten nachtragen). (S) Status: PR, Hinweis mit Link unter den Ergebnissen [dc-task:2061488325]
-838. 🟢 „Diese Bar gibt es nicht mehr“ als OSM-Hinweis (Note) melden, mit Bestätigung, dass der Hinweis öffentlich ist. (M)
+838. [x] 🟢 „Diese Bar gibt es nicht mehr“ als OSM-Hinweis (Note) melden, mit Bestätigung, dass der Hinweis öffentlich ist. (M) Status: PR, Dialog mit Bestätigung; öffnet die Note-Seite von openstreetmap.org, die Person schickt selbst ab [dc-task:1056111637]
 839. 🟢 Dank an die OSM-Mitwirkenden der Stadt im Ergebnis („Daten von 1.240 Menschen“). (M)
 
 ## U. Andere Länder, Einheiten, Sprache 🌍
