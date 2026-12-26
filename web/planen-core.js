@@ -269,7 +269,46 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
     }).sort((a, b) => Math.round(a.worst * 2) - Math.round(b.worst * 2) || a.total - b.total || a.city.name.localeCompare(b.city.name)).slice(0, count);
   }
 
-  const api = { CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  // Termin-Umfrage: people[i] = [[von, bis], …] (bis = späteste Abreise). Je Starttag zählt, wer alle Nächte Zeit hat.
+  // Reihenfolge: meiste Personen, dann eingetragener Preis, dann wenige Fr/Sa-Nächte (meist teurer), dann früh.
+  function dateWindows(people, nights, prices = {}, count = 6) {
+    const n = Math.min(Math.max(Math.round(num(nights)) || 0, 0), 30);
+    const ranges = people.map(r => r.filter(([a, b]) => isDate(a) && isDate(b) && b > a));
+    const starts = new Set();
+    if (n) for (const r of ranges) for (const [a, b] of r) for (let d = a, k = 0; k < 370 && addDays(d, n) <= b; d = addDays(d, 1), k++) starts.add(d);
+    const all = [...starts].map(start => {
+      const end = addDays(start, n);
+      const who = ranges.map((r, i) => (r.some(([a, b]) => a <= start && b >= end) ? i : -1)).filter(i => i >= 0);
+      let weekend = 0;
+      for (let k = 0; k < n; k++) { const day = new Date(addDays(start, k) + 'T12:00:00Z').getUTCDay(); if (day === 5 || day === 6) weekend++; }
+      return { start, end, who, weekend, price: num(prices[start]) };
+    }).sort((x, y) => y.who.length - x.who.length || (x.price || Infinity) - (y.price || Infinity) || x.weekend - y.weekend || x.start.localeCompare(y.start));
+    // Fast gleiche Zeiträume mit denselben Personen nur einmal zeigen
+    const out = [];
+    for (const w of all) {
+      if (out.length >= count) break;
+      if (w.price || !out.some(o => o.who.join() === w.who.join() && w.start < o.end && o.start < w.end)) out.push(w);
+    }
+    return out;
+  }
+
+  // Zwei Stände desselben Plans zusammenführen (Antwort aus dem Gruppenchat): Einträge nach Kennung vereinen, der Link gilt.
+  function merge(mine, shared) {
+    const byId = (a = [], b = [], keep) => [...a.map(x => { const y = b.find(z => z.id === x.id); return y ? (keep ? keep(x, y) : y) : x; }), ...b.filter(y => !a.some(x => x.id === y.id))].slice(0, 100);
+    const deep = (a = {}, b = {}) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, { ...a[k], ...b[k] }]));
+    const filled = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== '' && v !== false && !(Array.isArray(v) && !v.length)));
+    return {
+      ...mine, ...shared,
+      people: byId(mine.people, shared.people, (x, y) => ({ ...y, ...{ home: y.home || x.home, max: y.max || x.max, free: y.free?.length ? y.free : x.free } })).slice(0, 12),
+      rooms: byId(mine.rooms, shared.rooms).slice(0, 12),
+      costs: byId(mine.costs, shared.costs),
+      trip: { ...mine.trip, ...filled(shared.trip) },
+      rent: { ...mine.rent, ...filled(shared.rent), bids: deep(mine.rent?.bids, shared.rent?.bids) },
+      poll: { nights: shared.poll?.nights || mine.poll?.nights, prices: { ...mine.poll?.prices, ...shared.poll?.prices } },
+    };
+  }
+
+  const api = { dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -95,3 +95,26 @@ test('241: Städte finden, Treffpunkt liegt fair dazwischen', () => {
   assert.strictEqual(C.leg(C.findCity('Rom'), C.findCity('Rom')).mode, 'home');
   assert.strictEqual(C.leg(C.findCity('Berlin'), C.findCity('Lissabon')).mode, 'flight');
 });
+
+test('243: bester Zeitraum, Wochenende und eingetragener Preis', () => {
+  const people = [[['2027-05-01', '2027-05-20']], [['2027-05-03', '2027-05-09'], ['2027-05-14', '2027-05-18']], [['2027-05-03', '2027-05-18']]];
+  const w = C.dateWindows(people, 3);
+  assert.deepStrictEqual(w[0].who, [0, 1, 2]);
+  assert.strictEqual(w[0].weekend, 0);
+  assert.strictEqual(w[0].start, '2027-05-03'); // Montag
+  const p = C.dateWindows(people, 3, { '2027-05-14': 200, '2027-05-03': 300 });
+  assert.strictEqual(p[0].start, '2027-05-14');
+  assert.deepStrictEqual(C.dateWindows(people, 30), []);
+});
+
+test('Antwort-Link wird mit dem eigenen Stand zusammengeführt', () => {
+  const mine = { id: 'a', people: [{ id: 'p1', name: 'Lena', free: [['2027-05-01', '2027-05-05']] }], rooms: [], costs: [{ id: 'c1' }], trip: { city: 'Rom' }, rent: { bids: { p1: { r1: 5 } } }, poll: { nights: 3, prices: {} } };
+  const shared = { id: 'a', people: [{ id: 'p1', name: 'Lena', free: [] }, { id: 'p2', name: 'Tom' }], rooms: [], costs: [{ id: 'c2' }], trip: { city: '' }, rent: { bids: { p2: { r1: 7 } } }, poll: { nights: 4, prices: {} } };
+  const m = C.merge(mine, shared);
+  assert.deepStrictEqual(m.people.map(p => p.id), ['p1', 'p2']);
+  assert.strictEqual(m.people[0].free.length, 1);
+  assert.deepStrictEqual(m.costs.map(c => c.id), ['c1', 'c2']);
+  assert.strictEqual(m.trip.city, 'Rom');
+  assert.deepStrictEqual(Object.keys(m.rent.bids), ['p1', 'p2']);
+  assert.strictEqual(m.poll.nights, 4);
+});

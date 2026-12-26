@@ -19,7 +19,10 @@
   function clean(src) {
     const s = src && typeof src === 'object' ? src : {};
     const plan = { id: ID.test(s.id) ? s.id : uid(), people: withIds(s.people, 12).map(p => ({ id: p.id, name: str(p.name, 30),
-      snore: !!p.snore, light: !!p.light, early: !!p.early, late: !!p.late, partner: ID.test(p.partner) ? p.partner : '', max: C.num(p.max) || '', home: str(p.home, 40) })) };
+      snore: !!p.snore, light: !!p.light, early: !!p.early, late: !!p.late, partner: ID.test(p.partner) ? p.partner : '', max: C.num(p.max) || '', home: str(p.home, 40),
+      free: (Array.isArray(p.free) ? p.free.slice(0, 6) : []).filter(Array.isArray).map(([a, b]) => [C.isDate(a) ? a : '', C.isDate(b) ? b : '']) })) };
+    const poll = s.poll && typeof s.poll === 'object' ? s.poll : {};
+    plan.poll = { nights: Math.min(Math.round(C.num(poll.nights)), 30) || 3, prices: Object.fromEntries(Object.entries(poll.prices && typeof poll.prices === 'object' ? poll.prices : {}).filter(([d, v]) => C.isDate(d) && C.num(v)).slice(0, 30).map(([d, v]) => [d, C.num(v)])) };
     const trip = s.trip && typeof s.trip === 'object' ? s.trip : {};
     plan.trip = { city: str(trip.city), checkin: C.isDate(trip.checkin) ? trip.checkin : '', checkout: C.isDate(trip.checkout) ? trip.checkout : '' };
     for (const fn of cleaners) fn(s, plan);
@@ -88,6 +91,44 @@
         input(`n-${p.id}`, p, 'name', { maxlength: 30, 'aria-label': say(`Name Person ${i + 1}`, `Name of person ${i + 1}`), placeholder: say(`Person ${i + 1}`, `Person ${i + 1}`) }),
         button('✕', () => { plan.people.splice(i, 1); changed(true); }, { 'aria-label': say(`Person ${i + 1} entfernen`, `Remove person ${i + 1}`) })))),
         h('p', {}, button(say('+ Person', '+ Person'), () => { plan.people.push({ id: uid(), name: '' }); changed(true); }, { id: 'addPerson', disabled: plan.people.length >= 12 })));
+    },
+  });
+
+  // ---------- Termin-Umfrage (IDEEN 243) ----------
+  const day = d => new Intl.DateTimeFormat(en ? 'en-GB' : 'de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
+
+  sections.push({
+    id: 'termin', title: say('Termin: wann können alle?', 'Dates: when can everyone?'),
+    form(el) {
+      el.append(field(say('Nächte', 'Nights'), input('nights', plan.poll, 'nights', { type: 'number', min: 1, max: 30, inputmode: 'numeric' })),
+        h('p', { class: 'hint' }, say('Jede Person trägt ein, in welchen Zeiträumen sie kann (früheste Anreise bis späteste Abreise). Dann den Link kopieren und zurückschicken.', 'Everyone enters when they can go (earliest check-in to latest check-out), then copies the link and sends it back.')),
+        h('ul', { class: 'rows' }, plan.people.map(p => {
+          const free = p.free || (p.free = []);
+          return h('li', {}, who(p, 'strong'), free.map((r, i) => h('span', {},
+            field(say('frei ab', 'free from'), input(`fa-${p.id}-${i}`, r, 0, { type: 'date' })),
+            field(say('bis', 'until'), input(`fb-${p.id}-${i}`, r, 1, { type: 'date' })),
+            button('✕', () => { free.splice(i, 1); changed(true); }, { 'aria-label': say(`Zeitraum ${i + 1} von ${nameOf(p)} entfernen`, `Remove period ${i + 1} of ${nameOf(p)}`) }))),
+            button(say('+ Zeitraum', '+ Period'), () => { free.push(['', '']); changed(true); }, { id: `fp-${p.id}`, disabled: free.length >= 6 }));
+        })));
+    },
+    out(el) {
+      const windows = C.dateWindows(plan.people.map(p => p.free || []), plan.poll.nights, plan.poll.prices);
+      if (!windows.length) { el.append(say('Noch kein Zeitraum, der lang genug ist.', 'No period long enough yet.')); return; }
+      const most = windows[0].who.length;
+      const priced = windows.filter(w => w.price && w.who.length === most).sort((a, b) => a.price - b.price)[0];
+      el.append(h('ol', {}, windows.map(w => h('li', {},
+        h('strong', {}, `${day(w.start)} – ${day(w.end)}`), ` · ${w.who.length}/${plan.people.length} ${say('können', 'can go')}`,
+        w.who.length < plan.people.length ? [` (${say('ohne', 'without')} `, plan.people.filter((p, i) => !w.who.includes(i)).map((p, i) => [i ? ', ' : '', who(p)]), ')'] : '',
+        ` · ${w.weekend} ${say('Fr/Sa-Nächte', 'Fri/Sat nights')}`, priced === w ? ` · ${say('günstigster eingetragener Preis', 'cheapest price entered')}` : '',
+        h('div', {},
+          h('a', { href: C.airbnbSearch({ lang: en ? 'en' : 'de', city: plan.trip.city, checkin: w.start, checkout: w.end, adults: w.who.length }), target: '_blank', rel: 'noopener noreferrer' }, say('Preise ansehen', 'Check prices')), ' ',
+          h('input', { id: `pr-${w.start}`, type: 'number', min: 0, step: 10, value: w.price || '', placeholder: say('Preis €', 'price €'), 'aria-label': say(`Gesehener Preis ab ${day(w.start)}`, `Price seen from ${day(w.start)}`), onchange: ev => {
+            const v = C.num(ev.target.value);
+            if (v) plan.poll.prices[w.start] = v; else delete plan.poll.prices[w.start];
+            setTimeout(changed);
+          } }), ' ',
+          button(say('Termin übernehmen', 'Use these dates'), () => { plan.trip.checkin = w.start; plan.trip.checkout = w.end; changed(true); }, { id: `use-${w.start}`, 'aria-label': say(`Termin ab ${day(w.start)} übernehmen`, `Use dates from ${day(w.start)}`) }))))),
+        h('p', { class: 'hint' }, say('StayMatch kennt keine Preise. Für die günstigste Woche: Zeiträume bei Airbnb ansehen und den Preis eintragen. Wochenend-Nächte sind meist teurer.', 'StayMatch does not know prices. To find the cheapest week, check the periods on Airbnb and enter the price. Weekend nights usually cost more.')));
     },
   });
 
@@ -288,8 +329,10 @@
   const link = () => `${location.origin}${location.pathname}#p=${encodeURIComponent(JSON.stringify(plan))}`;
 
   function update() {
+    const focus = document.activeElement?.id;
     for (const p of plan.people) for (const e of document.querySelectorAll(`[data-pname="${p.id}"]`)) e.textContent = nameOf(p);
     for (const s of sections) if (s.out) { const el = $(`out-${s.id}`); el.replaceChildren(); s.out(el); }
+    if (focus && document.activeElement?.id !== focus) $(focus)?.focus();
   }
   function build() {
     const focus = document.activeElement?.id;
@@ -308,7 +351,7 @@
     if (!plan.people.length) plan.people = [{ id: uid(), name: '' }, { id: uid(), name: '' }];
     $('loaded').textContent = '';
     if (shared) {
-      if (mine && mine.id === shared.id) plan = C.merge ? C.merge(plan, shared) : shared;
+      if (mine && mine.id === shared.id) plan = clean(C.merge(plan, shared));
       else {
         if (mine) write(PREV, mine);
         plan = shared;
@@ -316,8 +359,8 @@
           button(say('Meinen vorherigen Plan zurückholen', 'Restore my previous plan'), () => { plan = clean(read(PREV)); write(STORE, plan); $('loaded').textContent = ''; build(); }));
       }
       history.replaceState(null, '', location.pathname);
-      write(STORE, plan);
     }
+    write(STORE, plan); // die Plan-Kennung muss bleiben, damit Antworten aus dem Chat zusammengeführt werden
     build();
   }
 
