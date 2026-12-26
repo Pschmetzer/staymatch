@@ -742,7 +742,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Sicherheit und Betrugswarnung
 
 541. [x] **R7-541** 💡 **Storno durch Gastgeber** Airbnb setzt automatische Einträge „Der Gastgeber hat 3 Tage vor Ankunft storniert“ in die Bewertungen; StayMatch zählt sie und warnt deutlich (`hints.js`). (S) — Stand: war schon auf main (e10fe7e, `hints.js`) [dc-task:2267765701]
-542. **R7-542** 💡 **Neustart nach schlechten Bewertungen** Taucht ein Inserat mit gleichem Titel oder Hauptbild wie ein früher gesehenes, schlecht bewertetes auf, nun mit 0 Bewertungen: Hinweis „neu eingestellt?“. Abgleich mit dem Verlauf aus `getListing`. (M)
+542. [x] **R7-542** 💡 **Neustart nach schlechten Bewertungen** Taucht ein Inserat mit gleichem Titel oder Hauptbild wie ein früher gesehenes, schlecht bewertetes auf, nun mit 0 Bewertungen: Hinweis „neu eingestellt?“. Abgleich mit dem Verlauf aus `getListing`. (M) — Stand: Titel-Abgleich war auf main, Abgleich über das Hauptbild in diesem PR ergänzt [dc-task:0934154401]
 543. **R7-543** 💡 **Link-Echtheit prüfen** Im Popup einen Link einfügen; StayMatch prüft lokal gegen `AIRBNB_DOMAINS` (core.js) und warnt bei Nachbauten wie „airbnb-secure-pay.com“. (S)
 544. **R7-544** 💡 **Kopier-Warnung bei Kontaktdaten** Markierst du im Inserat eine Telefonnummer oder Mailadresse, kommt „buche und zahle nur über die Plattform“. `copy`-Ereignis im Content-Script, Anschluss `scamSignals` (parse.js). (S)
 545. **R7-545** 💡 **Rauchmelder, CO-Melder, Feuerlöscher** Fehlen sie in der Ausstattung, Zeile „kein Rauchmelder angegeben“. Neue Einträge in `AMENITIES` (parse.js). (S)

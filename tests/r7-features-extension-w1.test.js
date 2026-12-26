@@ -182,6 +182,14 @@ test('R7E Unterkunftsseite: wichtige Hinweise sichtbar, Rest unter „Mehr Hinwe
   assert.ok(m.info.some(x => /Superhost-Status ist weg/.test(x)));
   assert.ok(m.warn.some(x => /neu eingestellt/.test(x)));
   assert.ok(m.info.some(x => /Zeit zu entscheiden/.test(x)));
+  // R7-542: auch dasselbe Hauptbild unter neuem Titel, in anderer Größe; nicht bei Inseraten mit Bewertungen oder Platzhaltern
+  const pic = 'https://a0.muscache.com/im/pictures/abc/1.jpg';
+  const warn = (item, image = pic) => w.__STAYMATCH_TEST__.memoryOf({ id: 'n', title: 'Ganz neuer Titel hier', ...item }, null, [{ id: 'o', title: 'Alte Wohnung', rating: 4.1, image }], 2000).warn;
+  assert.ok(warn({ image: 'https://a1.muscache.com/im/pictures/abc/1.jpg?im_w=1200' }).some(x => /Gleiches Hauptbild.*4,1/.test(x)));
+  assert.deepEqual(warn({ image: pic, rating: 4.9, reviewCount: 3 }), []);
+  assert.deepEqual(warn({ image: 'https://a0.muscache.com/im/pictures/abc/2.jpg' }), []);
+  const ph = 'https://a0.muscache.com/im/pictures/platform-assets/none.jpg';
+  assert.deepEqual(warn({ image: ph }, ph), []);
 });
 
 test('R7-671: Sprachen des Gastgebers gegen die Browser-Sprachen', () => {
