@@ -17,7 +17,7 @@ function options(data) {
 test('Manifest verweist auf options_ui (Tab) und die Seite existiert', () => {
   const m = JSON.parse(D.src('manifest.json'));
   assert.deepEqual(m.options_ui, { page: 'options.html', open_in_tab: true });
-  assert.ok(!(m.permissions || []).some(p => p !== 'storage' && p !== 'alarms' && p !== 'notifications'), 'keine unnötigen Berechtigungen');
+  assert.ok(!(m.permissions || []).some(p => p !== 'storage' && p !== 'sidePanel' && p !== 'alarms' && p !== 'notifications'), 'keine unnötigen Berechtigungen');
 });
 
 test('Optionen: Panel-Seite speichern, zurücksetzen, Einstellungen bleiben erhalten', { skip }, async () => {

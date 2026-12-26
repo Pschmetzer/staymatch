@@ -93,6 +93,15 @@ chrome.commands?.onCommand.addListener((command, tab) => {
 chrome.runtime.onMessage?.addListener((msg, sender) => {
   if (msg && msg.type === 'sm-print' && sender.id === chrome.runtime.id) chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
 });
+// R7-707: Ist die Seitenleiste offen (in irgendeinem Fenster), pausiert das Panel auf der Seite (sideOpen)
+let sidePorts = 0;
+chrome.runtime.onConnect?.addListener(port => {
+  if (port.name !== 'sm-side') return;
+  sidePorts++;
+  chrome.storage.local.set({ sideOpen: true });
+  port.onDisconnect.addListener(() => { if (--sidePorts === 0) chrome.storage.local.set({ sideOpen: false }); });
+});
+chrome.runtime.onStartup.addListener(() => chrome.storage.local.set({ sideOpen: false }));
 chrome.storage.onChanged.addListener(ch => {
   if (ch.lastSearch || ch.settings) refresh();
   if (ch.settings || Object.keys(ch).some(k => k.startsWith('l:'))) syncAlarms();

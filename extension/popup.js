@@ -373,6 +373,11 @@ $('import').onclick = () => {
   const url = chrome.runtime?.getURL?.('options.html');
   if (url) window.open(url, '_blank'); else $('file').click(); // window.open: keine zusätzliche Berechtigung nötig
 };
+// R7-707: Seitenleiste öffnen (Chrome ab 116). Das Fenster wird vorher ermittelt: sidePanel.open braucht den Klick selbst.
+if (chrome.sidePanel?.open && chrome.windows?.getCurrent) chrome.windows.getCurrent().then(win => {
+  $('sideOpen').hidden = false;
+  $('sideOpen').onclick = () => chrome.sidePanel.open({ windowId: win.id }).then(() => window.close?.()).catch(e => console.debug('StayMatch:', e));
+}).catch(() => {});
 $('options').onclick = () => { try { chrome.runtime.openOptionsPage(); } catch { $('import').click(); } };
 $('file').onchange = async e => {
   if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung

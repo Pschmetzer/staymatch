@@ -9,8 +9,8 @@ const read = f => fs.readFileSync(path.join(EXT, f), 'utf8');
 const mf = JSON.parse(read('manifest.json'));
 const files = fs.readdirSync(EXT).filter(f => /\.(js|html)$/.test(f));
 
-test('Berechtigungen eingefroren: nur storage fest; alarms und notifications optional', () => {
-  assert.deepEqual(mf.permissions, ['storage']);
+test('Berechtigungen eingefroren: nur storage und sidePanel fest; alarms und notifications optional', () => {
+  assert.deepEqual(mf.permissions, ['storage', 'sidePanel']);
   assert.deepEqual([...mf.optional_permissions].sort(), ['alarms', 'notifications']);
   for (const k of ['host_permissions', 'optional_host_permissions', 'externally_connectable', 'web_accessible_resources', 'declarative_net_request', 'oauth2', 'key'])
     assert.equal(mf[k], undefined, k + ' darf nicht gesetzt sein');
