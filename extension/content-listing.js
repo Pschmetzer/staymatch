@@ -260,6 +260,52 @@
   }
   T.reviewNotes = reviewNotes;
 
+  // Backlog 412: Bewertungen mit Chromes eingebauter KI zusammenfassen (Summarizer, ab Chrome 138). Alles auf dem Gerät,
+  // nur auf Klick, nichts wird gespeichert oder gesendet. Ein noch fehlendes Modell lädt erst nach Zustimmung.
+  const summaries = new Map(); // Stand je Unterkunft, überlebt den Neuaufbau des Panels
+  const SUM_TIMEOUT_MS = 90000;
+  async function summarize(texts, consent) {
+    const lang = I18n.lang() === 'en' ? 'en' : 'de';
+    const options = { type: 'key-points', format: 'plain-text', length: 'short', expectedInputLanguages: ['de', 'en'], outputLanguage: lang,
+      sharedContext: 'Guest reviews of a holiday rental. Name recurring praise and complaints. Do not add facts.' };
+    let session;
+    try {
+      const have = await window.Summarizer.availability(options);
+      if (have === 'unavailable') return { status: 'unavailable' };
+      if (have !== 'available' && !consent) return { status: 'confirm' };
+      // Zeitgrenze nur, wenn das Modell schon da ist: ein Download von mehreren GB dauert länger
+      const signal = have === 'available' && AbortSignal.timeout ? { signal: AbortSignal.timeout(SUM_TIMEOUT_MS) } : {};
+      session = await window.Summarizer.create({ ...options, ...signal });
+      const text = String(await session.summarize(texts.join('\n').slice(0, 8000), signal)).trim().slice(0, 1200);
+      return text ? { status: 'done', text, lang } : { status: 'error' };
+    } catch (e) {
+      console.debug('StayMatch: Zusammenfassung', e);
+      return { status: 'error' };
+    } finally {
+      try { session?.destroy?.(); } catch {}
+    }
+  }
+  function summaryBox(id, texts) {
+    if (typeof window.Summarizer?.create !== 'function' || texts.length < 3) return null;
+    if (!summaries.has(id)) summaries.set(id, { status: 'idle' });
+    const s = summaries.get(id), el = h('div', {});
+    const run = consent => async () => { s.status = 'run'; s.paint(); Object.assign(s, await summarize(texts, consent)); s.paint(); };
+    const note = key => h('div', { class: 'muted', role: 'status' }, '🤖 ' + t(key));
+    s.paint = () => s.el.replaceChildren(...[
+      s.status === 'idle' || s.status === 'error' ? h('button', { 'data-key': 'aisum', onclick: run(false) }, '🤖 ' + t('room.ai.button', { n: texts.length })) : null,
+      s.status === 'run' ? note('room.ai.working') : null,
+      s.status === 'unavailable' ? note('room.ai.unavailable') : null,
+      s.status === 'error' ? note('room.ai.failed') : null,
+      s.status === 'confirm' ? note('room.ai.download') : null,
+      s.status === 'confirm' ? h('button', { 'data-key': 'aiload', onclick: run(true) }, t('room.ai.downloadOk')) : null,
+      s.status === 'done' ? h('div', { lang: s.lang, style: 'white-space:pre-line' }, s.text) : null,
+      s.status === 'done' ? note('room.ai.note') : null,
+    ].filter(Boolean));
+    s.el = el; // läuft eine Anfrage noch, malt sie in das neue Feld
+    s.paint();
+    return el;
+  }
+
   // R6-111: Stornofrist („12. Mai“) als Datum: Tage vor der Anreise und Tage, die ab heute noch bleiben. null, wenn nicht lesbar.
   function cancelDays(c, checkin, now = Date.now()) {
     if (c?.kind !== 'free' || !c.until) return null;
@@ -413,6 +459,7 @@
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
       mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,
       fromGroups?.hints.length ? h('div', { class: 'muted' }, t('room.rv.groups', { n: fromGroups.n }), warnText(fromGroups.hints.map(H.hintLabel).join(' · '))) : null,
+      summaryBox(item.id, rt),
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, icon(x), warnText(x))))) : null,
       h('div', { class: 'row' },
