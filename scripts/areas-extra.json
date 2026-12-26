@@ -1,6 +1,10 @@
 {
  "_hinweis": "Ergänzungen und Filter für die Viertel je Stadt (Schlüssel = Dateiname in web/data). add: fehlende Viertel mit Koordinate (zählen wie OSM-Viertel, ein echter OSM-Eintrag gleichen Namens im Umkreis von 800 m hat Vorrang). drop: Viertel entfernen (Name, optional mit Koordinate, damit nur der eine Eintrag fällt). maxKm: Viertel weiter als das vom Stadtzentrum entfallen (Vororte). Wirkt beim Abruf und bei --reprocess, nur in den Daten, nicht in der App.",
- "lissabon": { "add": [
+ "lissabon": { "drop": [
+  { "name": "São Nicolau" }, { "name": "Mártires" }, { "name": "Sacramento" }, { "name": "Santa Justa" }, { "name": "Santiago" },
+  { "name": "São Cristóvão e São Lourenço" }, { "name": "São Miguel" }, { "name": "Sé" }, { "name": "Socorro" }, { "name": "Encarnação" },
+  { "name": "Coração de Jesus" }, { "name": "Mercês" }, { "name": "São José" }, { "name": "São Paulo" }, { "name": "São Vicente de Fora" }
+ ], "add": [
   { "name": "Príncipe Real", "lat": 38.7160, "lon": -9.1495 },
   { "name": "Belém", "lat": 38.6967, "lon": -9.2060 },
   { "name": "Alcântara", "lat": 38.7054, "lon": -9.1787 },

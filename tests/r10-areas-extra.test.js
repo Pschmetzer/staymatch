@@ -57,3 +57,10 @@ test('areas-extra.json: gültig, Ergänzungen liegen in den Daten innerhalb der 
     for (const a of e.add || []) assert.ok(have.has(C.norm(a.name)), `${key}: ${a.name} fehlt in der Datei (node scripts/prefetch-cities.mjs --reprocess ${key})`);
   }
 });
+
+test('Lissabon (R8-D5): keine Mini-Gemeinden als Viertel, die bekannten Viertel bleiben', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'lissabon.json'), 'utf8'));
+  const names = new Set(C.fileTags(d).filter(C.isArea).map(a => a.name));
+  for (const n of ['São Nicolau', 'Mártires', 'Sacramento', 'Socorro', 'Coração de Jesus', 'Sé']) assert.ok(!names.has(n), n);
+  for (const n of ['Baixa', 'Chiado', 'Alfama', 'Mouraria', 'Castelo', 'Bairro Alto', 'Graça', 'Bairro da Encarnação']) assert.ok(names.has(n), n);
+});
