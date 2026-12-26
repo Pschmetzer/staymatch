@@ -45,3 +45,26 @@ test('Abnehmender Nutzen: unten zählt ein Zugewinn mehr als oben; bei Gleichen 
   assert.ok(gain(20, 40) > gain(70, 90));
   assert.ok(SM.combine([50, 50], people(2), 0).total > SM.combine([100, 0], people(2), 0).total);
 });
+
+test('„Mir egal“: zählt nur im Schnitt, nicht ins Minimum', () => {
+  const ppl = [{ name: 'A', type: 'chill' }, SM.cleanPerson({ name: 'B', type: 'chill', kind: 'easy' })];
+  assert.equal(SM.combine([80, 20], ppl, 1).total, 80);
+  assert.equal(SM.combine([80, 20], ppl, 0).total, 50);
+  assert.equal(SM.combine([80, 20], [ppl[1], ppl[1]], 1).total, 50); // alle „egal“: Schnitt
+  SM.setMode('nash');
+  assert.equal(SM.combine([80, 20], ppl).total, 63); // 20 wird zum Schnitt angehoben
+});
+
+test('„Mir egal“: Auswahl, Text und Teilen-Link behalten den Typ; eigene Regler heben ihn auf', () => {
+  const p = { name: 'B', type: 'party', type2: 'chill' };
+  SM.setType(p, 'easy');
+  assert.equal(SM.typeKey(p), 'easy');
+  assert.equal(p.type2, undefined);
+  assert.equal(SM.typeKey({ ...p, custom: { food: 1 } }), 'chill');
+  assert.equal(SM.parseGroup('Tom mir egal')[0].kind, 'easy');
+  assert.equal(SM.parseGroup(SM.groupText([p]))[0].kind, 'easy');
+  const st = { c: 'Wien', fairness: 0.6, people: [p], wishes: [] };
+  assert.equal(SM.shareDecode(SM.shareEncode(st)).people[0].kind, 'easy');
+  SM.setType(p, 'party');
+  assert.equal(p.kind, undefined);
+});

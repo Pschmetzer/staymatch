@@ -91,7 +91,7 @@
   // Link in die App: Stadt, Typ der ersten Person; weitere Personen reisen als Wunsch-Link im Fragment (nicht in der Query)
   function appLink(name, people, lang = 'de') {
     const ps = people.map(SM.cleanPerson).filter(Boolean), p = ps[0], G = root.StayMatchGroup;
-    const t = !p ? '' : SM.isQuiet(p) ? 'quiet' : p.custom ? '' : p.type;
+    const t = !p ? '' : p.custom && !SM.isQuiet(p) ? '' : SM.typeKey(p);
     const toks = G && ps.length > 1 ? ps.slice(1, 10).map(G.encodePerson).filter(Boolean) : [];
     return `${lang === 'en' ? '/en/app' : '/app'}?c=${encodeURIComponent(name)}${t ? '&t=' + t : ''}${toks.length ? '#p=' + toks.join('.') : ''}`;
   }
@@ -103,7 +103,7 @@
   const EN_TYPE = { daily: 'Everyday', party: 'Party', chill: 'Relaxed', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort', quiet: 'Quiet', custom: 'Custom (from the app)' };
   const TX = {
     de: {
-      you: 'Du', person: 'Person', remove: 'Person entfernen', add: '+ Person', quiet: 'Ruhig', custom: 'Eigene Regler (aus der App)', verdict: ['passt kaum', 'schwach', 'okay', 'gut', 'sehr gut'],
+      you: 'Du', person: 'Person', remove: 'Person entfernen', add: '+ Person', quiet: 'Ruhig', easy: 'Mir egal', custom: 'Eigene Regler (aus der App)', verdict: ['passt kaum', 'schwach', 'okay', 'gut', 'sehr gut'],
       loading: (n, t) => `Lade Städtedaten … ${n} von ${t}`, computing: 'Rechne …', done: n => `${n} Städte verglichen. Beste zuerst:`, updated: 'Rangliste aktualisiert.',
       failed: n => `${n} Stadt${n === 1 ? '' : 'e'} konnte${n === 1 ? '' : 'n'} nicht geladen werden und fehlt in der Liste.`, none: 'Keine Städtedaten gefunden. Bitte später erneut versuchen.',
       best: 'Bestes Viertel', also: 'Auch gut', pts: s => `${s} von 100`, open: c => `Viertel in ${c} ansehen`, center: km => `${km} km zum Zentrum`,
@@ -113,7 +113,7 @@
       duel: 'Zwei Städte direkt vergleichen', duelA: 'Stadt A', duelB: 'Stadt B', duelAll: 'alle Städte', good: n => `Gute Viertel wie in der App (ab 65): ${n}`, spread: (a, b) => `Spanne in der Gruppe: ${a}–${b}`,
     },
     en: {
-      you: 'You', person: 'Person', remove: 'Remove person', add: '+ Person', quiet: 'Quiet', custom: EN_TYPE.custom, verdict: ['hardly fits', 'weak', 'okay', 'good', 'very good'],
+      you: 'You', person: 'Person', remove: 'Remove person', add: '+ Person', quiet: 'Quiet', easy: 'Easygoing', custom: EN_TYPE.custom, verdict: ['hardly fits', 'weak', 'okay', 'good', 'very good'],
       loading: (n, t) => `Loading city data … ${n} of ${t}`, computing: 'Calculating …', done: n => `${n} cities compared. Best first:`, updated: 'Ranking updated.',
       failed: n => `${n} cit${n === 1 ? 'y' : 'ies'} could not be loaded and ${n === 1 ? 'is' : 'are'} missing from the list.`, none: 'No city data found. Please try again later.',
       best: 'Best area', also: 'Also good', pts: s => `${s} out of 100`, open: c => `See neighbourhoods in ${c}`, center: km => `${km} km to the centre`,
@@ -164,8 +164,8 @@
   let loaded = null, running = false;
 
   const emoji = k => (SM.PRESETS[k].label.split(' ')[0]);
-  const typeOpts = hasCustom => [...Object.keys(SM.PRESETS).map(k => [k, `${emoji(k)} ${lang === 'en' ? EN_TYPE[k] : SM.PRESETS[k].label.replace(/^\S+\s/, '')}`]), ['quiet', `🤫 ${T.quiet}`], ...(hasCustom ? [['custom', `⚙️ ${T.custom}`]] : [])];
-  const typeOf = p => p.custom ? (SM.isQuiet(p) ? 'quiet' : 'custom') : p.type;
+  const typeOpts = hasCustom => [...Object.keys(SM.PRESETS).map(k => [k, `${emoji(k)} ${lang === 'en' ? EN_TYPE[k] : SM.PRESETS[k].label.replace(/^\S+\s/, '')}`]), ['quiet', `🤫 ${T.quiet}`], ['easy', `🤷 ${T.easy}`], ...(hasCustom ? [['custom', `⚙️ ${T.custom}`]] : [])];
+  const typeOf = p => p.custom && !SM.isQuiet(p) ? 'custom' : SM.typeKey(p);
   function renderRows(focusLast) {
     $('rows').innerHTML = people.map((p, i) => `<div class="prow">
       <label class="vh" for="pn${i}">${T.person} ${i + 1}</label><input id="pn${i}" data-i="${i}" maxlength="40" autocomplete="off" value="${esc(p.name)}">
@@ -178,7 +178,7 @@
     const i = +e.target.dataset.i; if (!people[i]) return;
     if (e.target.tagName === 'INPUT') { people[i] = { ...people[i], name: e.target.value.slice(0, 40) || `${T.person} ${i + 1}` }; } else {
       const v = e.target.value, p = { name: people[i].name, veto: people[i].veto, must: people[i].must, soft: people[i].soft };
-      people[i] = SM.cleanPerson(v === 'quiet' ? { ...p, type: 'chill', custom: SM.QUIET_W } : v === 'custom' ? people[i] : { ...p, type: v }) || people[i];
+      people[i] = SM.cleanPerson(v === 'quiet' ? { ...p, type: 'chill', custom: SM.QUIET_W } : v === 'custom' ? people[i] : { ...p, ...SM.typePerson(v) }) || people[i];
     }
     refresh();
   });
