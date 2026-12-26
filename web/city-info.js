@@ -1,4 +1,4 @@
-// Kurz erklärt je Vorab-Stadt: Aufbau (Altstadt, Wasser, Hügel) und Ausgeh-Zeiten im Land. Die Texte stehen in city-info.json und werden erst bei Bedarf geholt.
+// Kurz erklärt je Vorab-Stadt: Aufbau (Altstadt, Wasser, Hügel), Ausgeh-Zeiten im Land, Aussprache. Die Texte stehen in city-info.json und werden erst bei Bedarf geholt.
 (function () {
   const A = window.SMApp, results = document.getElementById('results');
   if (!A || !results) return;
@@ -21,6 +21,16 @@
     add('p', info.intro[I.lang()]);
     const land = all.countries[info.country];
     add('p', `${t('Ausgehen in {country}', { country: land.name[I.lang()] })}: ${land.night[I.lang()]}`);
+    // Aussprache (von Hand, deutsche und englische Umschrift): nur Viertel, die in den Daten stehen
+    const known = new Set(d.areas.map(a => a.name)), say = (info.say || []).filter(([name]) => known.has(name));
+    if (!say.length) return;
+    add('h3', t('Viertelnamen aussprechen'));
+    const list = add('ul', '');
+    for (const [name, de, en] of say) {
+      const li = document.createElement('li'), b = Object.assign(document.createElement('b'), { textContent: name, lang: info.lang });
+      li.append(b, ': ', I.lang() === 'en' ? en : de); list.appendChild(li);
+    }
+    add('p', t('Die betonte Silbe steht in Großbuchstaben.'), 'muted');
   }
   addEventListener('staymatch:render', () => { render().catch(e => console.debug(e)); });
 })();

@@ -37,3 +37,24 @@ test('App: nach der Suche steht der Aufbau der Stadt da, aufklappbar, und wechse
   assert.deepEqual(w.errors, []);
   w.close();
 });
+
+test('jeder Name mit Aussprache steht in den Daten der Stadt', () => {
+  require('../shared/core.js'); require('../web/scoring.js');
+  const SM = globalThis.StayMatch;
+  for (const [slug, c] of Object.entries(info.cities)) {
+    if (!c.say) continue;
+    const names = new Set(SM.buildData(SM.fromFile(require(`../web/data/${slug}.json`)).rows).areas.map(a => a.name));
+    assert.ok(c.lang, slug);
+    for (const [name, de, en] of c.say) assert.ok(names.has(name) && de && en, `${slug}: ${name}`);
+  }
+});
+
+test('App: Aussprache steht mit Sprachkennzeichen in der Liste', dom, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  await search(w, 'Barcelona');
+  await until(() => !$('cityInfo').hidden);
+  const b = [...$('cityInfo').querySelectorAll('li b')].find(x => x.textContent === 'el Raval');
+  assert.equal(b.lang, 'ca');
+  assert.match(b.parentElement.textContent, /el Raval: ra-BALL/);
+  w.close();
+});

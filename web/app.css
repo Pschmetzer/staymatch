@@ -120,7 +120,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .reshead { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin:0 0 12px; font-size:0.8125rem; color:var(--muted); }
 .reshead select { width:auto; padding:6px 10px; } .reshead label { margin:0; display:flex; gap:6px; align-items:center; } .reshead input[type=checkbox] { width:auto; }
 .reshead[hidden], #more[hidden], #intro[hidden], #extHint[hidden] { display:none; }
-#cityInfo { margin:0 0 14px; font-size:0.875rem; overflow-wrap:anywhere; } #cityInfo summary { cursor:pointer; font-weight:600; } #cityInfo p { margin:8px 0 0; }
+#cityInfo { margin:0 0 14px; font-size:0.875rem; overflow-wrap:anywhere; } #cityInfo summary { cursor:pointer; font-weight:600; } #cityInfo p { margin:8px 0 0; } #cityInfo h3 { margin:10px 0 0; font-size:0.875rem; } #cityInfo ul { margin:4px 0 0; padding-left:1.2em; }
 .whatif { margin:0 0 14px; font-size:0.875rem; } .whatif b { font-weight:600; }
 .badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:-4px; }
 .badge { font-size:0.75rem; padding:2px 9px; border-radius:8px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:color-mix(in srgb, var(--accent) 65%, var(--text)); font-weight:600; }

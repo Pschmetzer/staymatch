@@ -269,6 +269,8 @@
     'Du bist wieder online. Mit „Nochmal versuchen“ startest du die Suche.': 'You are back online. “Try again” starts the search.',
     '{city} kurz erklärt': '{city} in brief',
     'Ausgehen in {country}': 'Going out in {country}',
+    'Viertelnamen aussprechen': 'How to say the neighbourhood names',
+    'Die betonte Silbe steht in Großbuchstaben.': 'The stressed syllable is in capitals.',
     'Gespeicherte Städte': 'Saved cities',
     'Unbenannter Ort': 'Unnamed place',
     '{name} löschen': 'Delete {name}',
