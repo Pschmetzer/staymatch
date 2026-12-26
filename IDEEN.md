@@ -926,7 +926,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 769. [x] 🟢 Street-Art (`tourism=artwork`, `artwork_type=mural`). (S) Status: PR, Zeile „Street-Art“ (Murals und alle Kunstwerke) unter „Vor Ort nachsehen“ [dc-task:1455047349]
 770. [x] 🟢 Architektur (`heritage=*`, `building:architecture=*`). (S) Status: PR, Zeile „Architektur“ (`heritage`, `building:architecture`) unter „Vor Ort nachsehen“ [dc-task:1698869297]
 771. [x] 🟢 Vintage und Second Hand (`shop=second_hand`). (S) Status: PR, Zeile „Vintage und Second Hand“ unter „Vor Ort nachsehen“ [dc-task:2900528891]
-772. 🟢 Plattenläden und Buchläden (`shop=music`, `shop=books`). (S)
+772. [x] 🟢 Plattenläden und Buchläden (`shop=music`, `shop=books`). (S) Status: PR, Zeile „Plattenläden und Buchläden“ unter „Vor Ort nachsehen“ [dc-task:0633344411]
 773. 🟢 Brettspiel- und Spielecafés. (S)
 774. [x] 🟢 Freibäder und Hallenbäder (`leisure=swimming_pool`, öffentlich). (S) Status: PR, „Vor Ort nachsehen“ auf der Viertelkarte (Abfrage erst beim Klick, keine Wertung) [dc-task:3058071045]
 775. [x] 🟢 Halal und koscher (`diet:halal`, `diet:kosher`). (S) Status: PR, Zeile „Halal und koscher“ unter „Vor Ort nachsehen“ [dc-task:0520189910]

@@ -220,6 +220,9 @@
     { id: 'vintage', icon: '🧥', r: 800, label: () => t('Vintage und Second Hand'),
       q: um => `nwr["shop"~"^(second_hand|vintage)$"]${um};out count;`,
       line: ([n]) => t('Second-Hand- und Vintage-Läden: {n}', { n }) },
+    { id: 'records', icon: '📀', r: 800, label: () => t('Plattenläden und Buchläden'),
+      q: um => `nwr["shop"="music"]${um};out count;nwr["shop"="books"]${um};out count;`,
+      line: ([m, b]) => t('Musik- und Plattenläden: {m}, Buchläden: {b}', { m, b }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

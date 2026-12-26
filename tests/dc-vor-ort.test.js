@@ -121,3 +121,8 @@ test('Vintage und Second Hand [dc-task:2900528891]', () => {
   assert.match(I.needsQuery(['vintage'], at), /second_hand\|vintage/);
   assert.ok(line('vintage').startsWith('Second-Hand- und Vintage-Läden: 1'), line('vintage'));
 });
+
+test('Plattenläden und Buchläden [dc-task:0633344411]', () => {
+  assert.match(I.needsQuery(['records'], at), /"shop"="music".*"shop"="books"/);
+  assert.ok(line('records').startsWith('Musik- und Plattenläden: 1, Buchläden: 2'), line('records'));
+});
