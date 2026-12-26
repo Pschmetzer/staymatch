@@ -66,7 +66,7 @@ Legende:
 ## D. Datenqualität
 
 1. **D1** [BUG] Barcelona Eixample hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
-2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
+2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. [rejected: die fünf „Poblenou“-Namen sind eigene amtliche Viertel, keine Dubletten; geprüft in PR #296] [dc-task:1374075930]
 3. **D3** [BUG] Paris mischt Arrondissements, Quartiers und Vororte. Datei:Zeile —. in Arbeit (PR folgt)
 4. **D4** [BUG] Paris: Quartier Latin und Canal Saint-Martin fehlen. Datei:Zeile —. in Arbeit (PR folgt)
 5. **D5** [BUG] Lissabon: Mikro-Freguesias. Datei:Zeile —. in Arbeit (PR folgt)
