@@ -34,3 +34,12 @@ test('R6-246: fehlende Stadt markiert und fokussiert das Feld, Tippen hebt es au
   assert.equal(city.getAttribute('aria-invalid'), 'false');
   assert.equal(city.hasAttribute('aria-describedby'), false);
 });
+
+test('R6-248: Handy bekommt zusätzlich einen Link zur Karten-App, der Rechner nicht', dom, async () => {
+  for (const [ua, want] of [['Mozilla/5.0 (Linux; Android 15)', /^geo:[\d.]+,[\d.]+\?q=[\d.]+,[\d.]+\(.+\)$/], ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)', /^https:\/\/maps\.apple\.com\/\?ll=[\d.]+,[\d.]+&q=./], ['Mozilla/5.0 (Windows NT 10.0)', null]]) {
+    const w = bootApp({ beforeScripts: x => Object.defineProperty(x.navigator, 'userAgent', { get: () => ua }) });
+    await search(w, 'Wien');
+    const a = w.document.querySelector('#results .actions a[aria-label*="Karten-App"]');
+    if (want) assert.match(a.getAttribute('href'), want); else assert.equal(a, null);
+  }
+});
