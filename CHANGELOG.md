@@ -13,6 +13,26 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ### Plugin: deine Daten (R7-726, R7-728)
 - „Was ist gespeichert?“ zeigt auch Notizen, Reisedaten, Wünsche und Einstellungen in Klartext.
 - „diese reise“ löschen lässt Preisverlauf und Besuchsstand anderer Reisen stehen.
+## [Unveröffentlicht] - 2026-12-26
+
+### Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)
+- Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.
+- Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.
+- Gruppen-Abstimmung: Link aus dem Plugin auf staymatch.pro/abstimmung, jede Person stimmt ab, ohne Server.
+- Plugin: Ausstattungs-Zeile, Antwortrate und „Gastgeber seit“; in wie vielen Bewertungen ein Mangel steht.
+- Plugin: Neuere Bewertungen zählen mehr. Behoben: „Mai 2026“ im Kopf einer Bewertung verneinte die nächste Zeile.
+## [Unveröffentlicht] - 2026-12-26
+
+### Viertel-Wertung genauer
+- Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.
+- Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).
+- In Barcelona, Málaga und Palma zählen Strände stärker. Sehenswürdigkeiten mit Wikidata-Eintrag zählen etwas mehr.
+- Vorbereitet für die nächste Datenauffrischung: Parks nach Fläche, Lärm durch Hauptstraßen und Gleise, lange geöffnete Bars, Bekanntheit nach Wikidata-Sitelinks.
+
+### Spiele auf der Suchseite (R7-651 bis R7-653)
+- Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.
+- Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.
+- Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.
 
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
@@ -61,6 +81,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ### Geändert (R7-147, R7-153)
 - Viertel-Finder: „Nie“ und „lieber nicht“ gelten ab einer festen Anzahl im Umkreis (bei 800 m: Bars 15, Clubs 5, sonst 30) statt relativ zur lautesten Ecke der Stadt; die Zahl steht im ⚙️-Feld. Dadurch fallen meist deutlich mehr Viertel weg.
 - Viertel-Finder: Eine neu eingetragene Stadt wird beim Neuladen nicht mehr von `?c=` überschrieben.
+
+### Website (R7-356, R7-363)
+- Das Favicon hat in dunklen Tab-Leisten einen hellen Rand.
+- Stadtseiten, Viertel-Finder und Datenschutzseiten nennen die Markeninhaber von Airbnb und Chrome.
 
 ### Plugin-Parser (R6-92 bis R6-101)
 - Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.

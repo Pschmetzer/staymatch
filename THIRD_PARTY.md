@@ -9,6 +9,7 @@
 | Nominatim | [Nutzungsregeln](https://operations.osmfoundation.org/policies/nominatim/): höchstens 1 Anfrage pro Sekunde, Kennung per User-Agent oder Referer, Ergebnisse zwischenspeichern (Umsetzung siehe unten) | `nominatim.openstreetmap.org` |
 | Overpass-API | Fair-Use der freiwilligen Server, Pausen zwischen Abfragen | `overpass-api.de` u. a. |
 | KI-erzeugte Bilder (BytePlus Lumina, GPT Image 2.5) | [BytePlus ModelArk: Terms and Conditions](https://docs.byteplus.com/en/docs/ModelArk/Terms_and_Conditions); Herkunft je Bild: [web/media/NOTICE.md](web/media/NOTICE.md), Prompts: [LUMINA-PROMPTS.md](LUMINA-PROMPTS.md) | `web/media/` |
+| Icons, Favicon und Vorschaubilder | Im Projekt selbst gestaltet (mit Claude Code), keine fremde Vorlage; MIT wie der Code. Die Schrift in den Vorschaubildern ist Inter (siehe oben). | `extension/icons/*.png` und `web/apple-touch-icon.png` (Zeichen aus `web/favicon.svg`), `web/og.jpg`, `web/og-en.jpg` (aus `scripts/og/*.html`) |
 | jsdom (nur Tests) | MIT | `tests/package.json` |
 
 ## Nominatim: wie die Regeln eingehalten werden
