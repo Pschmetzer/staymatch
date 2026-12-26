@@ -501,7 +501,7 @@
     q.set('ne_lat', (lat + dLat).toFixed(5)); q.set('ne_lng', (lon + dLon).toFixed(5));
     q.set('sw_lat', (lat - dLat).toFixed(5)); q.set('sw_lng', (lon - dLon).toFixed(5));
     q.set('search_by_map', 'true');
-    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent(`${name}, ${city}`)}/homes?${q}`;
+    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent([name, city].filter(Boolean).join(', '))}/homes?${q}`;
   }
 
   // Beste Viertel, aber keine zwei Nachbarn im Umkreis von minDist (sonst 5× dieselbe Gegend)
@@ -554,6 +554,29 @@
   function buildData(rows) {
     const { areas, raw, extras } = C.splitRows(rows, categoriesOf);
     return { areas, pois: dedupePois(raw), extras };
+  }
+  // Rückfall für Orte ohne eingetragene Viertel: Raster aus 1-km-Feldern um das Zentrum. Ein Feld braucht mindestens GRID_MIN Orte,
+  // benannt wird es nach einer Sehenswürdigkeit, einem Park oder einer Haltestelle darin, sonst nach Himmelsrichtung und Entfernung.
+  const GRID_M = 1000, GRID_MIN = 3, GRID_MAX = 60;
+  function gridAreas(pois, centre) {
+    const dLat = GRID_M / 111320, dLon = dLat / Math.cos(centre.lat * Math.PI / 180), cells = new Map();
+    for (const p of pois) {
+      const y = Math.round((p.lat - centre.lat) / dLat), x = Math.round((p.lon - centre.lon) / dLon), k = `${y},${x}`;
+      (cells.get(k) || cells.set(k, { y, x, pois: [] }).get(k)).pois.push(p);
+    }
+    const rank = p => !p.name || !p.tags ? 0 : p.cat === 'sights' ? (p.tags.wikidata ? 4 : 3) : p.cat === 'chill' && p.tags.leisure === 'park' ? 2 : p.cat === 'transit' ? 1 : 0;
+    const dirs = [t('Osten'), t('Nordosten'), t('Norden'), t('Nordwesten'), t('Westen'), t('Südwesten'), t('Süden'), t('Südosten')];
+    const used = new Set();
+    return [...cells.values()].filter(c => c.pois.length >= GRID_MIN).sort((a, b) => b.pois.length - a.pois.length).slice(0, GRID_MAX).map(c => {
+      const km = Math.round(Math.hypot(c.x, c.y)), dir = c.x || c.y ? dirs[(Math.round(Math.atan2(c.y, c.x) / (Math.PI / 4)) + 8) % 8] : '';
+      const where = dir ? t('{dir}, {n} km vom Zentrum', { dir, n: km }) : t('Ortsmitte');
+      const top = c.pois.filter(rank).sort((a, b) => rank(b) - rank(a) || a.name.localeCompare(b.name))[0];
+      let name = top ? t('Rund um {name}', { name: top.name.slice(0, 50) }) : where;
+      if (used.has(name) && top) name = `${name} (${where})`;
+      for (let i = 2, base = name; used.has(name); i++) name = `${base} ${i}`;
+      used.add(name);
+      return { name, lat: +(centre.lat + c.y * dLat).toFixed(5), lon: +(centre.lon + c.x * dLon).toFixed(5), grid: true };
+    });
   }
   // Budget aufteilen: gesamt, pro Nacht, pro Person (v in Euro, m = total | pp | night)
   function budgetSplit(v, m, n, g) {
@@ -845,7 +868,7 @@
     </article>`;
   }
 
-  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

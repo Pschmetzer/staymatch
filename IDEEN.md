@@ -50,7 +50,7 @@ Ideen dazu:
 25. ✅ 🔴 `web/app.js:79` vs. `web/scoring.js:8` – `public_transport=station` steht in den Kategorien, wird aber nicht abgefragt. Abfrage automatisch aus `CATEGORIES` erzeugen, damit beides nie auseinanderläuft. (S)
 26. ✅ 🔴 `web/app.js:73` – Viertel nur als Knoten (`node`). Viele Viertel sind in OSM nur als Fläche/Relation eingetragen und fehlen. `nwr` + `out center`. (S)
 27. ✅ 🔴 `web/app.js:74` – Bars, Cafés, Restaurants nur als Knoten. Als Gebäude gezeichnete Clubs fehlen. (S)
-28. 🔴 `web/app.js:127` – Kleine Orte ohne eingetragene Viertel ergeben „Keine Viertel gefunden“. Rückfall: Stadt in ein Raster (z. B. 1 km) teilen und Rasterzellen benennen. (M)
+28. ✅ 🔴 `web/app.js:127` – Kleine Orte ohne eingetragene Viertel ergeben „Keine Viertel gefunden“. Rückfall: Stadt in ein Raster (z. B. 1 km) teilen und Rasterzellen benennen. (M) [x] Status: PR, Raster aus 1-km-Feldern, benannt nach Sehenswürdigkeit, Park, Haltestelle oder Himmelsrichtung (gridAreas in web/scoring.js) [dc-task:0233976537]
 29. ✅ 🔴 `web/app.js:123` – Doppelte Viertel mit gleichem Namen (z. B. zweimal eingetragen) erscheinen doppelt. Nach Name + Nähe zusammenfassen. (S)
 30. ✅ 🔴 `web/app.js:91-93` – CSV wird mit `|` getrennt; ein Name mit `|` verschiebt alle Spalten. Selten, aber möglich. Zeilen mit falscher Spaltenzahl verwerfen. (S)
 31. ✅ 🔴 `web/app.js:61-63` – Längenfaktor fest 1,4. In Oslo/Stockholm (60° N) ist der Ausschnitt dadurch zu schmal. `1/cos(lat)` verwenden. (S)

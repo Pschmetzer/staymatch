@@ -2,6 +2,8 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Rund um {name}': 'Around {name}', 'Ortsmitte': 'Town centre', '{dir}, {n} km vom Zentrum': '{dir}, {n} km from the centre',
+    'Osten': 'East', 'Nordosten': 'North-east', 'Norden': 'North', 'Nordwesten': 'North-west', 'Westen': 'West', 'Südwesten': 'South-west', 'Süden': 'South', 'Südosten': 'South-east',
     'Grundwert': 'Base value',
     'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
     'Das spricht dafür: {list}': 'In its favour: {list}',
