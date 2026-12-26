@@ -199,6 +199,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
 .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
 .ring circle { fill:none; stroke-width:7; } .ring .trk { stroke:var(--line); }
 .ring .val { stroke:var(--accent); stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset 1s linear; }
+.ring .val.spin { transform-origin:50px 50px; animation:spin 1.4s linear infinite; }
 .ring .ctr { position:absolute; inset:0; display:grid; place-content:center; text-align:center; line-height:1.15; }
 .ring .ctr b { font-size:1.625rem; font-weight:700; font-variant-numeric:tabular-nums; } .ring .ctr small { font-size:0.6875rem; color:var(--muted); }
 .ldbody > b { display:block; font-size:1.0625rem; font-weight:600; margin-bottom:8px; }
@@ -264,5 +265,6 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 .cmp-scroll { overflow-x:auto; } .cmp-table tbody th { min-width:7.5rem; position:sticky; left:0; background:var(--card); }
 .cmp-table th, .cmp-table td { min-width:5.5rem; }
 #showHiddenWrap[hidden] { display:none; }
+#map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none; }
 .centrepin { width:12px; height:12px; margin:2px; transform:rotate(45deg); background:#111; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .leaflet-tooltip.centretip { font-size:0.6875rem; padding:0 4px; opacity:.85 !important; }

@@ -4,6 +4,33 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
+- Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
+- Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.
+- FAQ auf 8 Fragen gekürzt, der Rest steht auf der neuen Hilfe-Seite.
+
+### Ruhe, Saison und Lage im Plugin (R7-631 bis R7-633, R7-637, R7-639)
+- Die Unterkunftsseite nennt Ruhe-Indizien aus der Beschreibung (Zimmer zum Hof, Schallschutz); „Ohrstöpsel nötig“ in Bewertungen widerspricht jetzt dem Wunsch „ruhig“.
+- Bei sehr langen Tagen schlägt das Suchpanel den Wunsch „Verdunkelung“ vor.
+- Warnung bzw. Hinweis, wenn zur Reisezeit Klimaanlage oder Heizung wichtig wäre und nicht angegeben ist (Richtwerte für bekannte Städte).
+- Die Dachgeschoss-Warnung liest auch die Beschreibung; der Ski-Chip erscheint nur im Winter oder in Bergregionen.
+
+### Unterkunftsseite und Empfehlung (R7-671, R7-672, R7-679)
+- Plugin: Warnung, wenn der Gastgeber keine deiner Browser-Sprachen spricht.
+- Plugin: Der Hinweis „antwortet erst innerhalb eines Tages“ erscheint auch, wenn die Anreise heute ist.
+- Plugin: „Empfehlung stabil/knapp“ prüft die ganze Top 3 (vorher nur Platz 1) und berücksichtigt aktive Filter.
+
+### Preisverlauf und Kernversprechen (R7-753)
+- Plugin: Unter „Mehr zu dieser Seite“ steht der Preisverlauf der Stadt aus deinen eigenen Suchen (Suchtag, Median je Nacht, Anreise). Alles bleibt lokal.
+- README und Startseite versprechen: Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung.
+
+### Plugin: Haustiere, Rauchen, Registriernummer (R7-611 bis R7-616)
+- Höchstzahl an Tieren laut Hausregeln wird mit deiner Angabe verglichen.
+- Allergie-Hinweis erkennt auch „Gastgeber hat Hund/Katze“.
+- „Nicht eingezäunt“ gilt nicht mehr als eingezäunter Garten; mit Hund gibt es dann einen Hinweis zum Nachfragen.
+- „Rauchen erlaubt“ ist jetzt eine Warnung (außer du rauchst); Verbote wie „No smoking allowed“ lösen sie nicht mehr aus.
+- Warnung, wenn in einer Stadt mit Registrierpflicht (z. B. Paris, Barcelona, Berlin, Rom) im gelesenen Text keine Nummer steht.
+
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
 - „Für wen?“ nennt jetzt auch Familien.
@@ -12,8 +39,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ### Bewertungshinweise sprachunabhängig (R7-112)
 - Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.
 
+### Geändert (R7-170)
+- Viertel-Finder: Beim Laden aus OpenStreetMap steht statt einer geschätzten Restzeit die empfangene Datenmenge (davor die verstrichene Zeit).
+
 ### Neues Erscheinungsbild (R7-299 bis R7-301)
 - Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.
+
+### Geändert (R7-147, R7-153)
+- Viertel-Finder: „Nie“ und „lieber nicht“ gelten ab einer festen Anzahl im Umkreis (bei 800 m: Bars 15, Clubs 5, sonst 30) statt relativ zur lautesten Ecke der Stadt; die Zahl steht im ⚙️-Feld. Dadurch fallen meist deutlich mehr Viertel weg.
+- Viertel-Finder: Eine neu eingetragene Stadt wird beim Neuladen nicht mehr von `?c=` überschrieben.
 
 ### Plugin-Parser (R6-92 bis R6-101)
 - Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.
