@@ -126,7 +126,7 @@ Ideen dazu:
 95. 🟡 Vorab-Daten für Top-50-Städte als statische Dateien auf Vercel → sofortiges Ergebnis, kein Overpass. (M) Status: PR, 18 Städte liegen vorab in web/data (index.json gefüllt, vom Test bewacht); weitere von Hand per `node scripts/prefetch-cities.mjs` (schont die Overpass-Server) [dc-task:3790647000]
 96. ✅ (Runde 4) 🟠 Karte ↔ Karte verbinden: Klick auf Kreis scrollt zur Karte, Hover hebt hervor. (S)
 97. ✅ 🟠 Viertel-Grenzen als Fläche statt Kreis zeigen. (M) Status: PR, „Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap (Nominatim, nur auf Klick) statt Kreis; kennt OSM keine Fläche, bleibt der Kreis. Gewertet wird weiter der Umkreis (web/app-trip.js) [dc-task:0378405559]
-98. 🟠 Heatmap pro Person: „wo wäre Lena glücklich“. (M)
+98. ✅ 🟠 Heatmap pro Person: „wo wäre Lena glücklich“. (M) Status: PR, die Heatmap folgt „Karte zeigt“: Gruppe oder eine Person, bei Person zählen nur ihre Wertung und ihre Vetos (web/app-more.js) [dc-task:1528013111]
 99. ✅ (Runde 4) 🟠 Umschalter „Gruppe / einzelne Person“ auf der Karte. (S)
 100. ✅ (Runde 4: max. 1500 Punkte) 🟠 POIs als Punkte auf der Karte (Bars rot, Parks grün …) ein-/ausschaltbar. (S)
 101. ✅ (Runde 4: Vergleichstabelle) 🟠 Vergleichsansicht: zwei Viertel nebeneinander. (S)

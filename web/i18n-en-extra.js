@@ -258,6 +258,8 @@
     'Für {name} kennt OpenStreetMap keine Grenze. Der Kreis bleibt.': 'OpenStreetMap has no boundary for {name}. The circle stays.',
     'Grenze von {name} auf der Karte. Die Wertung zählt weiter den Umkreis.': 'Boundary of {name} shown on the map. The score still counts the radius.',
     'Grenze gerade nicht abrufbar. Bitte später nochmal versuchen.': 'The boundary is not available right now. Please try again later.',
+    'Heatmap: wo wäre {name} glücklich?': 'Heatmap: where would {name} be happy?',
+    'Grün = passt {name} gut, rot = passt schlecht. Ohne Farbe: zu wenige Orte oder Veto von {name}.': 'Green = suits {name} well, red = suits badly. No colour: too few places or vetoed by {name}.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
