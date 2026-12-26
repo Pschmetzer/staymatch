@@ -216,7 +216,7 @@ Ideen dazu:
 173. ✅ 🟠 Suchseiten bewerten (siehe Abschnitt 0). (M)
 174. 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M)
 175. ✅ 🟠 Gruppe zwischen Web-App und Plugin synchronisieren (`externally_connectable`). (S)
-176. 🟠 Overlay minimieren, verschieben, Position merken. (S)
+176. ✅ 🟠 Overlay minimieren, verschieben, Position merken. (S) Status: erledigt, bereits auf main (Panel einklappen wird je Fläche gemerkt, Kopfzeile ziehen und ⇆ andocken, Position in settings.panelPos) [dc-task:1884879042]
 177. ✅ 🟠 Overlay im Dark Mode. (S)
 178. 🟠 Overlay per Popup wieder einblenden. (S)
 179. 🟠 Tags statt freier Notiz („Balkon“, „Pool“, „zu weit weg“). (S)
