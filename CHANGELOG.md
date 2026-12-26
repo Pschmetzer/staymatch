@@ -4,6 +4,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Wartezeit, Tippfehler, Stadt kurz erklärt, Alter der Preise (IDEEN 846, 848–852, 862)
+- Viertel-Finder: Ist der OpenStreetMap-Server belegt, steht die erwartete Wartezeit in der Ladeanzeige.
+- Viertel-Finder: Bei Tippfehlern in vorab geladenen Städten fragt er „Meintest du …?“.
+- Viertel-Finder: „… kurz erklärt“ zeigt Aufbau der Stadt, Ausgeh-Zeiten im Land und die Aussprache der Viertelnamen.
+- Plugin: Jede Karte im Such-Panel zeigt, wann der Preis gelesen wurde; ab 30 Minuten mit Warnung.
+- Plugin: Der leere Tab „Gefällt mir“ erklärt, wo man 👍 setzt.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
 - Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.
 - Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.
