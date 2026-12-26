@@ -21,6 +21,11 @@
 &lt;li&gt;Cafés und unbenannte Betriebe zählen nur halb; Badestellen und Strandbäder zählen als Strand.&lt;/li&gt;
 &lt;li&gt;Leere Bezirkspunkte weichen ihren Vierteln, Verwaltungsgrenzen ergänzen fehlende Viertel. Werte und Reihenfolge einiger Viertel ändern sich.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Mitreisende (IDEEN 584, 586)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).&lt;/li&gt;
+&lt;li&gt;Höchstens 30 Personen, wie im Teilen-Link: Danach ist „+ Person hinzufügen“ gesperrt.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Tastatur, dunkle Seiten, Typ „Locals“&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Alt+Shift+J springt in die Top-Liste; dort blättern J/K, L ist 👍 und D ist 👎.&lt;/li&gt;

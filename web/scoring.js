@@ -48,6 +48,7 @@
     const l = Array.isArray(raw.soft) ? [...new Set(raw.soft.filter(k => Object.hasOwn(CATEGORIES, k) && !(p.veto || []).includes(k) && !(p.must || []).includes(k)))] : []; // „Nie“ und „Muss“ gehen vor
     if (l.length) p.soft = l;
     if ([0.5, 2, 3].includes(raw.times)) p.times = raw.times; // Gewicht (R5-159): Geburtstagskind ×2, „vielleicht dabei“ ×0,5
+    if (raw.sea === true) p.sea = true; // Wunschort „Strand/Meer“ (I-431)
     if (AVATARS.includes(raw.av)) p.av = raw.av; // nur aus der Liste, nie freier Text aus einem Link
     if (raw.pair === true || raw.pair === 1) p.pair = true; // Paar: ein Eintrag mit gemeinsamem Profil, zwei Gäste
     if (Object.hasOwn(SLEEP_SENS, raw.bed)) p.bed = +raw.bed;
@@ -335,6 +336,7 @@
   const isFamily = p => !!p && !p.custom && (p.type === 'family' || p.type2 === 'family');
   // Wasserspielplätze zählen nur bei Anreise im Juni, Juli oder August. Mehrere Geräte eines Platzes zählen einmal.
   function annotateBonus(areas, pois, extras, r = RADIUS.area, checkin = '') {
+    annotateSea(areas, pois);
     const free = pois.filter(p => p.cat === 'sights' && p.tags && p.tags.fee === 'no');
     const uni = (extras || []).filter(x => x.kind === 'university');
     const water = [];
@@ -353,6 +355,31 @@
     if (b && b.uni && isBudget(person)) out.push({ key: 'uni', label: uniLabel(), pts: UNI_POINTS });
     if (b && b.water && isFamily(person)) out.push({ key: 'water', label: waterLabel(), pts: Math.min(WATER_MAX, b.water * WATER_POINTS) });
     return out;
+  }
+
+  // Wunschort „Strand/Meer“ (I-431): Entfernung je Viertel zum nächsten Strand (natural=beach, auch an Seen und Flüssen), Luftlinie.
+  // Bis SEA_FULL m voller Wert, ab SEA_FAR m keiner. Kennt die Stadt in dieser Reichweite gar keinen Strand, zählt der Wunsch nicht.
+  const SEA_SHARE = 0.25, SEA_FULL = 500, SEA_FAR = 5000;
+  function annotateSea(areas, pois) {
+    const beaches = pois.filter(isBeach), ds = areas.map(a => beachDistance(a, beaches, SEA_FAR)), any = ds.some(d => d !== null);
+    areas.forEach((a, i) => {
+      a.seaDist = ds[i];
+      if (!a.norm) return;
+      delete a.norm.sea;
+      if (any) Object.defineProperty(a.norm, 'sea', { value: ds[i] === null ? 0 : Math.min(1, (SEA_FAR - ds[i]) / (SEA_FAR - SEA_FULL)), enumerable: false, configurable: true, writable: true });
+    });
+    return areas;
+  }
+  const seaShare = (norm, p) => (norm.sea != null && p && p.sea ? SEA_SHARE : 0);
+
+  // Preisniveau je Viertel (IDEEN 434): Median der Nachtpreise [lat, lon, preis, währung], die das Plugin im Umkreis gesehen hat.
+  // Nur die häufigste Währung, erst ab PRICE_SEEN_MIN Unterkünften.
+  const PRICE_SEEN_MIN = 5;
+  function seenPrice(a, points, radius = RADIUS.area) {
+    const byCur = {};
+    for (const e of Array.isArray(points) ? points : []) if (Array.isArray(e) && e[2] > 0 && distM(a, { lat: e[0], lon: e[1] }) <= radius) (byCur[e[3]] ||= []).push(e[2]);
+    const top = Object.entries(byCur).sort((x, y) => y[1].length - x[1].length)[0];
+    return top && top[1].length >= PRICE_SEEN_MIN ? { median: Math.round(median(top[1])), currency: String(top[0]).slice(0, 4), n: top[1].length } : null;
   }
 
   // Ankunftstag mit Gepäck: Luftlinie × 1,3 bei 60 m/min (Koffer, Pflaster). Bis 600 m Fußweg 100, ab 3 km (Luftlinie) 0; reiner Anzeigewert, geht nicht in die Wertung ein.
@@ -433,7 +460,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(typeNorm(norm, p), p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = Math.round((1 - q) * s + 100 * q * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); if (norm.arrive != null) s = Math.round((1 - ARRIVE_SHARE) * s + 100 * ARRIVE_SHARE * norm.arrive); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - hotspotPenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
+    const scores = people.map(p => { let s = personScore(typeNorm(norm, p), p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = Math.round((1 - q) * s + 100 * q * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); if (norm.arrive != null) s = Math.round((1 - ARRIVE_SHARE) * s + 100 * ARRIVE_SHARE * norm.arrive); const sea = seaShare(norm, p); if (sea) s = Math.round((1 - sea) * s + 100 * sea * norm.sea); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - hotspotPenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -467,7 +494,7 @@
   // Wie setzt sich der Wert einer Person zusammen? Punkte je Kategorie (positiv hilft, negativ stört).
   // Die Summe ist genau der Wert: erst ungerundet, dann nach größtem Rest verteilt. score/person: angezeigter Wert und Person (Ruhe-Anteil, „lieber nicht“).
   const softLabel = k => t('Lieber nicht: {label}', { label: cl(k) });
-  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise, Baustellen)'), hillLabel = () => t('Steigungen'), seenLabel = () => t('Schon angesehen'), arriveLabel = () => t('Anreise (Parken oder Bahnhof)'), hotspotLabel = () => t('Hotspot (wenig Alltag)'); // außerhalb von breakdown, dort heißt eine Variable t
+  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), seaLabel = () => t('Nähe zum Strand'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise, Baustellen)'), hillLabel = () => t('Steigungen'), seenLabel = () => t('Schon angesehen'), arriveLabel = () => t('Anreise (Parken oder Bahnhof)'), hotspotLabel = () => t('Hotspot (wenig Alltag)'); // außerhalb von breakdown, dort heißt eine Variable t
   function breakdown(norm, weights, score, person) {
     norm = typeNorm(norm, person);
     let t = 0, neg = 0, sp = 0;
@@ -484,6 +511,8 @@
     if (q) out.push({ key: 'quiet', label: quietLabel(), pts: 100 * (1 - an) * q * norm.quiet });
     if (an) out.push({ key: 'anchor', label: anchorLabel(), pts: 100 * an * norm.anchor });
     if (norm.arrive != null) { for (const x of out) x.pts *= 1 - ARRIVE_SHARE; out.push({ key: 'arrive', label: arriveLabel(), pts: 100 * ARRIVE_SHARE * norm.arrive }); }
+    const sea = seaShare(norm, person);
+    if (sea) { for (const x of out) x.pts *= 1 - sea; out.push({ key: 'sea', label: seaLabel(), pts: 100 * sea * norm.sea }); }
     const noise = noisePenalty(norm, person);
     if (noise) out.push({ key: 'noise', label: noiseLabel(), pts: -noise });
     const hot = hotspotPenalty(norm, person);
@@ -774,7 +803,7 @@
   function shareEncode(st) {
     const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, fee, cur, m, mw, an } = st;
     return b64.enc({ c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, fee: fee || undefined, cur: cur && cur !== 'EUR' ? cur : undefined, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
-      p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.pair ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed ?? null, 1] : p.bed != null ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed] : p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
+      p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.pair ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed ?? null, p.sea ? 1 : 0, 1] : p.sea ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed ?? null, 1] : p.bed != null ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed] : p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
       fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined }); // fv: gemerkte Viertel, ohne Namen (R6-210)
   }
@@ -791,8 +820,8 @@
       const shortVal = v => (typeof v === 'string' || typeof v === 'number') && String(v).length <= 8 ? String(v) : ''; // Auswahlwerte: kurz, nur Text/Zahl
       if (!s || !Array.isArray(s.p) || !s.p.length || s.p.length > 30) return null;
       const keys = Object.keys(CATEGORIES); // ältere Links haben weniger Regler: fehlende bleiben weg (cleanWeights ergänzt)
-      const people = s.p.filter(Array.isArray).map(([n, ty, c, v, t2, times, mu, soft, mix, av, bed, pair]) => cleanPerson({
-        times, mix, av, bed, pair,
+      const people = s.p.filter(Array.isArray).map(([n, ty, c, v, t2, times, mu, soft, mix, av, bed, sea, pair]) => cleanPerson({
+        times, mix, av, bed, sea: sea === 1, pair,
         name: str(n, 40) || t('Person'), type: ty, type2: t2 || undefined,
         custom: Array.isArray(c) ? Object.fromEntries(keys.slice(0, c.length).map((k, i) => [k, (+c[i] || 0) / 10])) : undefined,
         veto: v || undefined, must: mu, soft,
@@ -1043,7 +1072,7 @@
     </article>`;
   }
 
-  root.StayMatch = { CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl, heads, share };
+  root.StayMatch = { CURRENCIES, heads, share, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
