@@ -167,6 +167,12 @@
     await handleSearch();
     return !item.failed;
   }
+  // Rechtsklick-Menü „Mit StayMatch merken“: mit den Daten der Karte, wenn die Unterkunft auf dieser Seite gelesen wurde
+  async function remember(id, url) {
+    const l = lastView?.ranked.find(x => x.id === id);
+    if (l && SMC.isList(location.pathname)) return vote(id, 1, searchData(l));
+    return !(await SMC.saveListing(id, { url, vote: 1, voteAt: Date.now() })).failed;
+  }
   // Der Panel-Neuaufbau verliert den Fokus: danach wieder auf den passenden Knopf setzen
   const focusIn = sel => SMC.rootOf('sm-search')?.querySelector(sel)?.focus();
   async function voteFromPanel(l, value) {
@@ -1081,5 +1087,5 @@
     return true;
   }
   const setMin = min => { if (lastView) lastView.min = min; if (cache) cache.stored['min:sm-search'] = min; };
-  window.StayMatchContent.search = { setMin, show, handle: handleSearch, checkEmpty, reset() { runNo++; SMC.rootOf('sm-search')?.querySelector('.box')?.setAttribute('data-stale', ''); lastSig = ''; lastView = null; cache = null; rejected = null; } };
+  window.StayMatchContent.search = { remember, setMin, show, handle: handleSearch, checkEmpty, reset() { runNo++; SMC.rootOf('sm-search')?.querySelector('.box')?.setAttribute('data-stale', ''); lastSig = ''; lastView = null; cache = null; rejected = null; } };
 })();

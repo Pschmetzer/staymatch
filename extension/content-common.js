@@ -721,6 +721,14 @@
     return true;
   }
   chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
+    // Rechtsklick-Menü „Mit StayMatch merken“ (background.js): die Antwort kommt später, darum „return true“
+    if (msg?.type === 'sm-remember' && sender.id === chrome.runtime.id) {
+      if (!alive() || !/^\d+$/.test(msg.id)) { respond?.({ saved: false }); return; }
+      Promise.resolve(SMC.search ? SMC.search.remember(msg.id, msg.url) : saveListing(msg.id, { url: msg.url, vote: 1, voteAt: Date.now() }).then(i => !i.failed))
+        .then(saved => { if (saved) { say(t('room.say.likeSet')); const room = location.pathname.match(P.ROOM_RE)?.[1]; if (room === msg.id) SMC.room?.reread(room); } respond?.({ saved }); },
+          e => { logError('remember', e); respond?.({ saved: false }); });
+      return true;
+    }
     if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) {
       if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
       else if (!settings.overlayOff) keys[COMMANDS[msg.command]]?.(); // Nr. 197: auch Browser-Kürzel

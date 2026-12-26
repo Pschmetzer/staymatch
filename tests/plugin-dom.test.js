@@ -207,7 +207,7 @@ test('Frühere Warnstichworte erscheinen als Warnung auf der Suchseite', { skip 
 test('Manifest: Version wie package.json, keine neuen Berechtigungen, alle Skripte vorhanden', () => {
   const m = require('../extension/manifest.json');
   assert.equal(m.version, require('../package.json').version);
-  assert.deepEqual(m.permissions, ['storage', 'sidePanel', 'activeTab']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
+  assert.deepEqual(m.permissions, ['storage', 'sidePanel', 'activeTab', 'contextMenus']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
   assert.equal(m.host_permissions, undefined);
   const js = m.content_scripts[0].js;
   assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'glossary.js', 'parse.js', 'rank.js', 'hints.js', 'fakecheck.js', 'extras.js', 'pool.js', 'reminders.js', 'ai.js', 'prompts/common.js', 'prompts/pros-cons.js', 'prompts/reason-sentence.js', 'prompts/description-points.js', 'prompts/note-tags.js', 'prompts/warn-words.js', 'content-common.js', 'games.js', 'content-search.js', 'content-listing.js']);

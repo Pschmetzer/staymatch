@@ -104,6 +104,50 @@ async function remindRevisit(name, id) {
   const cur = (await chrome.storage.local.get(['l:' + id]))['l:' + id];
   if (cur) await chrome.storage.local.set({ ['l:' + id]: { ...cur, revisit: null } });
 }
+// Rechtsklick auf einen Unterkunfts-Link: „Mit StayMatch merken“ (dasselbe wie 👍 im Panel). Nur Links zu Airbnb-Unterkünften.
+const MENU = 'sm-remember';
+async function setupMenu() {
+  if (!chrome.contextMenus) return; // z. B. Safari auf dem iPhone
+  try {
+    const { settings } = await chrome.storage.local.get('settings');
+    I18n.setLang(settings?.lang);
+    await chrome.contextMenus.removeAll();
+    chrome.contextMenus.create({ id: MENU, title: I18n.t('menu.remember'), contexts: ['link'],
+      targetUrlPatterns: self.StayMatchCore.AIRBNB_DOMAINS.flatMap(d => [`https://*.${d}/rooms/*`, `https://*.${d}/luxury/listing/*`]) });
+  } catch {}
+}
+function roomOfLink(url) {
+  try {
+    const u = new URL(url), id = u.pathname.match(/^\/(?:rooms\/(?:[a-z]+\/)?|luxury\/listing\/)(\d+)/)?.[1];
+    const ours = self.StayMatchCore.AIRBNB_DOMAINS.some(d => u.hostname === d || u.hostname.endsWith('.' + d));
+    return id && ours && u.protocol === 'https:' ? { id, url: `${u.origin}/rooms/${id}` } : null;
+  } catch { return null; }
+}
+async function remember(info, tab) {
+  const room = info.menuItemId === MENU && roomOfLink(info.linkUrl);
+  if (!room) return;
+  // Auf einer Airbnb-Seite merkt sie das Content-Skript selbst: es kennt Titel, Preis und Sterne der Karte
+  let done = false;
+  try { done = !!(await chrome.tabs.sendMessage(tab.id, { type: 'sm-remember', ...room }))?.saved; } catch {}
+  if (!done) {
+    try {
+      const key = 'l:' + room.id, old = (await chrome.storage.local.get(key))[key] || { firstSeen: Date.now(), visits: 0 };
+      const item = { ...old, id: room.id, url: old.url || room.url, vote: 1, voteAt: Date.now(), lastSeen: Date.now(), schema: 2 };
+      if (item.stars && item.stars <= 3) delete item.stars; // Sterne und 👍 widersprechen sich nie
+      await chrome.storage.local.set({ [key]: item });
+      done = true;
+    } catch {}
+  }
+  // sichtbare Rückmeldung am Symbol, danach wieder die normale Zahl
+  try {
+    await chrome.action.setBadgeText({ text: done ? '✓' : '!' });
+    setTimeout(refresh, 2000);
+  } catch {}
+}
+chrome.contextMenus?.onClicked.addListener(remember);
+chrome.storage.onChanged.addListener(ch => { if (ch.settings && ch.settings.oldValue?.lang !== ch.settings.newValue?.lang) setupMenu(); });
+chrome.runtime.onStartup.addListener(setupMenu);
+chrome.runtime.onInstalled.addListener(setupMenu);
 hookAlarms();
 chrome.permissions?.onAdded?.addListener(() => { hookAlarms(); syncAlarms(); });
 chrome.permissions?.onRemoved?.addListener(() => { try { chrome.alarms?.clearAll?.(); } catch {} });
