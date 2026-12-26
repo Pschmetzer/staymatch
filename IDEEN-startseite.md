@@ -42,7 +42,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 32. ⏭️⚪ Rechtliches: „Das passende Airbnb“ nutzt die Marke als Gattungsbegriff. Prüfen lassen bzw. Alternative „Die passende Unterkunft auf Airbnb“ bereithalten. [rejected: keine Code-Aufgabe: die rechtliche Prüfung muss der Betreiber veranlassen; die Alternative „Die passende Unterkunft auf Airbnb“ steht in dieser Zeile bereit] [dc-task:0382596919]
 
 ## C. Vertrauen und Beweis
-33. ⏭️🟠 Echter Screenshot des Plugin-Panels auf einer Airbnb-Suchseite (mit „Beispiel“ markiert). Aktuell gibt es kein einziges Bild des echten Produkts. _(Nicht umgesetzt: braucht eine echte Aufnahme des Plugins)_
+33. ✅🟠 Echter Screenshot des Plugin-Panels auf einer Airbnb-Suchseite (mit „Beispiel“ markiert). Aktuell gibt es kein einziges Bild des echten Produkts. [x] _(Schon auf main: Aufnahmen des echten Plugin-Panels auf einer Beispielseite mit erfundenen Unterkünften (web/media/demo/, Video und Schritt 5), so beschriftet; eine echte Airbnb-Seite würde fremde Inhalte zeigen)_ [dc-task:2204902182]
 34. ✅🟠 Kurzes stummes Video/GIF (10–15 s): Suche öffnen → Panel → Top 3 erscheinen. [x] _(Status: PR; Aufnahme des echten Plugins auf einer selbst gebauten Beispielseite, web/media/demo/)_ [dc-task:1652622942]
 35. ✅🟠 GitHub-Sterne / letzte Version / Datum als kleine Leiste („v1.x · aktualisiert am …“), ohne Fremd-Badge-Server (CSP), beim Build einsetzen. [x] _(Status: PR; Datum setzt der Build schon ein (R7-395), die Version steht jetzt am Download-Knopf (Punkt 45); Sterne bewusst nicht, das Repo hat keine)_ [dc-task:1498426135]
 36. ✅🟠 „Datenschutz in einem Satz“-Kasten mit Schloss-Symbol: „Kein Konto, kein StayMatch-Server, alles im Browser.“
