@@ -36,6 +36,57 @@
     }
   }
 
+  // ---------- Zeitraum-Schnellwahl (IDEEN 660) ----------
+  {
+    const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const day = s => new Date(s + 'T12:00:00');
+    const plus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    // Anreise bleibt, wenn sie gültig ist; „Wochenende“ geht auf den nächsten Freitag ab diesem Tag (Fr → So)
+    const range = k => {
+      const today = ymd(new Date()), from = day($('checkin').value >= today ? $('checkin').value : today);
+      if (k) return [from, plus(from, k)];
+      const fri = plus(from, (5 - from.getDay() + 7) % 7);
+      return [fri, plus(fri, 2)];
+    };
+    const box = el('div', { class: 'cities', id: 'quickRange', role: 'group', 'aria-label': t('Zeitraum schnell wählen') },
+      [[0, t('Wochenende')], [3, t('{n} Nächte', { n: 3 })], [5, t('{n} Nächte', { n: 5 })], [7, t('{n} Nächte', { n: 7 })]]
+        .map(([k, label]) => `<button type="button" data-n="${k}">${esc(label)}</button>`).join(''));
+    $('dateInfo').after(box);
+    const mark = () => box.querySelectorAll('button').forEach(b => {
+      const n = +b.dataset.n, i = $('checkin').value, o = $('checkout').value;
+      b.setAttribute('aria-pressed', String(!!i && !!o && (n ? SM.nights(i, o) === n : day(i).getDay() === 5 && SM.nights(i, o) === 2)));
+    });
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      [$('checkin').value, $('checkout').value] = range(+b.dataset.n).map(ymd);
+      for (const type of ['input', 'change']) $('checkout').dispatchEvent(new Event(type, { bubbles: true }));
+    };
+    for (const type of ['input', 'change']) $('f').addEventListener(type, mark);
+    addEventListener('staymatch:run', mark); // auch nach einem Teilen-Link oder einer geladenen Reise
+    mark();
+  }
+
+  // ---------- Zuletzt gesuchte Städte (IDEEN 662): bis zu fünf, nur in diesem Browser ----------
+  {
+    const KEY = 'sm_recent', MAX = 5, key = s => s.trim().toLowerCase();
+    const list = () => { const v = st.get(KEY, []); return (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.trim()).slice(0, MAX); };
+    const box = el('div', { class: 'cities', id: 'recentCities', role: 'group', 'aria-label': t('Zuletzt gesucht') });
+    $('cityChips').before(box);
+    const draw = () => {
+      const l = list();
+      box.hidden = !l.length;
+      box.innerHTML = `<span class="hint" aria-hidden="true">${esc(t('Zuletzt gesucht'))}</span>` + l.map(c => `<button type="button" data-city="${esc(c)}">${esc(c)}</button>`).join('');
+    };
+    // erst wenn Ergebnisse da sind: Tippfehler und nicht gefundene Orte kommen nicht in die Liste
+    addEventListener('staymatch:render', () => {
+      const d = A.data(), city = d && d.label.trim().slice(0, 80);
+      if (!city || (list()[0] || '') === city) return;
+      st.set(KEY, [city, ...list().filter(x => key(x) !== key(city))].slice(0, MAX)); draw();
+    });
+    box.onclick = $('cityChips').onclick; // gleiches Verhalten wie die beliebten Ziele: übernehmen und suchen
+    draw();
+  }
+
   // ---------- Formular: Wünsche aus einem Satz, Interessen in eigenen Worten, eigene Orte ----------
   const wishBox = $('wishes');
   const L = { // Texte vorab übersetzen (und für Attribute escapen), damit das Template unten ohne Sprachtext auskommt

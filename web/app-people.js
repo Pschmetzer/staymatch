@@ -39,6 +39,54 @@
     label.appendChild(sel);
     box.appendChild(label);
   };
+  // Doppelte Namen nummerieren (IDEEN 657): „Lena“ gibt es schon → „Lena 2“. Groß/klein zählt nicht als Unterschied.
+  const key = n => String(n).trim().toLowerCase();
+  root.SMUniqueName = function (name, others) {
+    const taken = new Set(others.map(o => key(o.name)));
+    if (!key(name) || !taken.has(key(name))) return name;
+    const base = String(name).trim().replace(/\s+\d+$/, '').slice(0, 37); // „Person 2“ → „Person 3“, nicht „Person 2 2“
+    for (let n = 2; ; n++) if (!taken.has(key(`${base} ${n}`))) return `${base} ${n}`;
+  };
+  // neue Einträge gegen die vorhandenen und untereinander nummerieren
+  root.SMNumberNames = (list, before) => list.reduce((out, p) => (out.push({ ...p, name: root.SMUniqueName(p.name, [...before, ...out]) }), out), []);
+  // beim Verlassen des Namensfelds: nicht neu zeichnen, sonst ginge der Klick verloren, der das Feld verlässt
+  root.SMDedupe = (input, p, people, save) => {
+    const name = root.SMUniqueName(p.name, people.filter(o => o !== p));
+    if (name === p.name) return;
+    p.name = input.value = name; save();
+    root.StayMatchA11y(t('Den Namen gab es schon, jetzt: {name}', { name }));
+  };
+  // Typ als Emoji-Knöpfe (IDEEN 655): eine Radiogruppe (Pfeiltasten), die die unsichtbare Auswahlliste bedient
+  root.SMTypes = function (box, sel, name) {
+    const doc = box.ownerDocument, group = doc.createElement('div');
+    group.className = 'types';
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-label', t('Typ von {name}', { name }));
+    const options = [...sel.options];
+    const pick = k => { sel.value = options[k].value; sel.onchange({ target: sel }); };
+    options.forEach((o, k) => {
+      const b = doc.createElement('button'), label = o.textContent;
+      b.type = 'button';
+      b.textContent = label.split(' ')[0];
+      b.title = label;
+      b.dataset.type = o.value;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-label', label.slice(label.indexOf(' ') + 1));
+      b.setAttribute('aria-checked', String(o.selected));
+      b.tabIndex = o.selected ? 0 : -1;
+      b.onclick = () => pick(k);
+      b.onkeydown = e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const n = (k + d + options.length) % options.length, all = [...group.children];
+        all[n].focus(); pick(n); // der Fokus steht vor dem Neuzeichnen auf dem neuen Knopf und bleibt dort
+      };
+      group.appendChild(b);
+    });
+    sel.hidden = true;
+    box.appendChild(group);
+  };
   root.SMPeople = function (box, p, i, api) {
     const SM = root.StayMatch, doc = box.ownerDocument;
     // Leerer Name: „Person 3“ einsetzen, beim Verlassen des Felds und vor Enter (das baut die Liste neu)

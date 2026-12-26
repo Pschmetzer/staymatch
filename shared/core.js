@@ -6,10 +6,10 @@
 (function (root) {
   // @web-only-start
   // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare. Namen und Symbol stehen nur hier (R6-242):
-  // label = was jemandem wichtig ist („Chillen“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
+  // label = was jemandem wichtig ist („Chill“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
   const CATEGORIES = {
     party: { label: 'Barszene', short: 'Bars', icon: '🍸', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'biergarten']] },
-    chill: { label: 'Chillen', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
+    chill: { label: 'Chill', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
     sights: { label: 'Sightseeing', short: 'Sehenswürdigkeiten', icon: '🏛️', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
     food: { label: 'Essen', short: 'Restaurants', icon: '🍝', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
     transit: { label: 'ÖPNV', short: 'Stationen', icon: '🚇', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },

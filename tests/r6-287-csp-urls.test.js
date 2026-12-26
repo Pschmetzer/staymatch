@@ -22,9 +22,14 @@ const FETCHED = {
   'archive-api.open-meteo.com': ['connect-src', APP],
   'date.nager.at': ['connect-src', APP],
   'photon.komoot.io': ['connect-src', APP],
+  'de.wikipedia.org': ['connect-src', APP],
+  'en.wikipedia.org': ['connect-src', APP],
+  'www.wikidata.org': ['connect-src', APP],
+  'commons.wikimedia.org': ['connect-src', APP],
+  'upload.wikimedia.org': ['img-src', APP],
 };
 // Nur Links, Weiterleitungsziele, Metadaten oder Text: die CSP muss sie nicht kennen
-const LINK_ONLY = new Set(['github.com', 'opendatacommons.org', 'opensource.org', 'schema.org', 'staymatch.pro', 'staymatch-tau.vercel.app',
+const LINK_ONLY = new Set(['foundation.wikimedia.org', 'github.com', 'opendatacommons.org', 'opensource.org', 'schema.org', 'staymatch.pro', 'staymatch-tau.vercel.app',
   'www.openstreetmap.org', 'www.google.com', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'open-meteo.com', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch']);
 
 const files = [];

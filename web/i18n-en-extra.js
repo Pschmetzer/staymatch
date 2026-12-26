@@ -361,6 +361,10 @@
     'Nur {type}': 'Only {type}',
     'Alle': 'Everyone',
     'Ab wann schläfst du?': 'When do you go to sleep?',
+    'Den Namen gab es schon, jetzt: {name}': 'That name was taken, now: {name}',
+    'Zuletzt gesucht': 'Recently searched',
+    'Zeitraum schnell wählen': 'Quick date range',
+    'Wochenende': 'Weekend',
     'Ab wann schläft {name}?': 'When does {name} go to sleep?',
     'egal (der Typ entscheidet)': 'doesn’t matter (the type decides)',
     'vor 22 Uhr': 'before 10 pm',
@@ -494,6 +498,16 @@
     'Grün = passt {name} gut, rot = passt schlecht. Ohne Farbe: zu wenige Orte oder Veto von {name}.': 'Green = suits {name} well, red = suits badly. No colour: too few places or vetoed by {name}.',
     'Wetter': 'Weather',
     'Feiertage': 'Public holidays',
+    'Foto & Kurzinfo': 'Photo & info',
+    'Foto & Kurzinfo ausblenden': 'Hide photo & info',
+    'Kein Wikipedia-Artikel zu diesem Viertel gefunden.': 'No Wikipedia article found for this neighbourhood.',
+    'Quelle: Wikipedia': 'Source: Wikipedia',
+    'Foto aus {name}': 'Photo from {name}',
+    'Foto: {credit}': 'Photo: {credit}',
+    'Wikipedia gerade nicht erreichbar. Bitte später nochmal versuchen.': 'Wikipedia is not available right now. Please try again later.',
+    '✓ Ergebnis da': '✓ Results are in',
+    'Benachrichtigen, wenn eine lange Suche fertig ist': 'Notify me when a long search is done',
+    'Der Browser blockiert Benachrichtigungen. Erlaube sie in den Einstellungen dieser Seite.': 'Your browser is blocking notifications. Allow them in this site’s settings.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

@@ -110,7 +110,7 @@
   // Land oder Region: die Mitte der riesigen Fläche wäre irgendein Acker (R6-240). Zwergstaaten (Monaco, Singapur) bleiben ein Ziel.
   const isRegion = r => /^(continent|country|state|state_district|region|province|county)$/.test(r.addresstype) && !isCityState(r);
   const isCityState = r => { const [s, n, w, e] = (r.boundingbox || []).map(Number); return r.addresstype === 'country' && n - s <= 1.2 && e - w <= 1.2; };
-  // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chillen UND Sightseeing)
+  // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chill UND Sightseeing)
   function categoriesOf(tags) {
     const use = isPrivateGarden(tags) ? { ...tags, leisure: '' } : tags;
     return Object.entries(CATEGORIES).filter(([, cat]) => cat.tags.some(([k, v]) => use[k] === v)).map(([key]) => key);
@@ -165,7 +165,7 @@
   // R6-300: wie weit ein Ort für die Wertung zählt, als Anteil am gewählten Umkreis (bei 800 m: Cafés 400 m, Sehenswertes 1500 m).
   // Nur die Wertung (sums): Anzahlen, „nächste“ und Veto gelten weiter im gewählten Umkreis. ÖPNV zählt nach Weg zur nächsten Station.
   const REACH = { sights: 1.875, photo: 1.875 }, CAFE_REACH = 0.5;
-  // Küstenstädte (Viertel mit coast): ein Strand zählt beim Chillen dreifach und reicht weiter, so zählt auch der Weg dorthin
+  // Küstenstädte (Viertel mit coast): ein Strand zählt bei Chill dreifach und reicht weiter, so zählt auch der Weg dorthin
   const BEACH_WEIGHT = 3, BEACH_REACH = 1.875;
   const isBeach = p => !!(p.tags && p.tags.natural === 'beach');
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
@@ -1330,7 +1330,7 @@
   // R7-720: öffentliche Plätze (place=square) zum Draußensitzen
   const squares = (a, extras, radius = RADIUS.area) => namedAround(a, extras, 'square', radius);
 
-  // „Chillen“ gemischt aus Parks und Cafés: hier getrennt gezählt (Anzeige, der Wert bleibt unverändert). Strand und Spa zählen nicht mit.
+  // „Chill“ gemischt aus Parks und Cafés: hier getrennt gezählt (Anzeige, der Wert bleibt unverändert). Strand und Spa zählen nicht mit.
   function chillSplit(a, pois, radius = RADIUS.area) {
     let parks = 0, cafes = 0;
     for (const p of pois) {
@@ -1340,7 +1340,7 @@
     return { parks, cafes, cafesOnly: cafes >= 5 && parks === 0 };
   }
 
-  // Entfernung zum nächsten Strand in Metern (Luftlinie, höchstens max); null = keiner in der Nähe. Eigener Wert statt Teil von „Chillen“.
+  // Entfernung zum nächsten Strand in Metern (Luftlinie, höchstens max); null = keiner in der Nähe. Eigener Wert statt Teil von „Chill“.
   function beachDistance(a, pois, max = 5000) {
     let best = null;
     for (const p of pois) {

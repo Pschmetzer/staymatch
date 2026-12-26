@@ -18,7 +18,7 @@
     'Design: Hell (weiter zu Dunkel)': 'Theme: light (next: dark)',
     'Design: Dunkel (weiter zu System)': 'Theme: dark (next: system)',
     'Design: System (weiter zu Hell)': 'Theme: system (next: light)',
-    'Chillen': 'Chill spots',
+    'Chill': 'Chill spots',
     'Sightseeing': 'Sightseeing',
     'Essen': 'Food',
     'ÖPNV': 'Transit',
