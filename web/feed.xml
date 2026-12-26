@@ -27,6 +27,21 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.&lt;/li&gt;
+&lt;li&gt;Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.&lt;/li&gt;
+&lt;li&gt;Plugin: Das Panel lässt sich in der Chrome-Seitenleiste zeigen (neue Berechtigung „sidePanel“).&lt;/li&gt;
+&lt;li&gt;Plugin: „Hier merken“ speichert eine Unterkunft von jeder Seite mit selbst eingetragenem Preis (neue Berechtigung „activeTab“).&lt;/li&gt;
+&lt;li&gt;Zum Selbstbauen: Lesezeichen für Safari und Handy sowie ein Userscript.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Liegt ein Montag in eurer Reise, steht dabei, wie viele Museen dann zu haben.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.&lt;/li&gt;
