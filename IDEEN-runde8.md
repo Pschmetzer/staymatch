@@ -21,7 +21,7 @@ Legende:
 9. **A9** Entfernung zum Viertelzentrum und Top-POI je Viertel im Panel. Die Bridge liefert nur total, min und minName. Datei:Zeile —. Status: PR (Abstand zum Viertelzentrum stand schon in Suchpanel und Vergleich, neu auch auf der Unterkunftsseite; je Viertel eine Sehenswürdigkeit über die Brücke, Test `ext-a9-viertel-poi`). [dc-task:1142893167]
 10. **A10** Zufriedenheit je Mitreisendem statt nur der schlechtesten. Datei:Zeile —. Status: PR (scores je Viertel über die Brücke, Hinweis im Panel).
 11. **A11** Währung des Reisebudgets aus der Seite übernehmen statt fest „€“. Datei:Zeile —. [x] schon auf main (`pageCurrency`, `budgetCurrency`, Test `ext-g2-waehrung`).
-12. **A12** Datenlage am Passt-Wert anzeigen („auf 3 von 6 Teilen“). Datei:Zeile —. [x] schon auf main (`coverage` in `scoreListing`, Test `ext-g7-datenlage`).
+12. **A12** Datenlage am Passt-Wert anzeigen („auf 3 von 6 Teilen“). Datei:Zeile —. [x] schon auf main (`coverage` in `scoreListing`, Test `ext-g7-datenlage`). [dc-task:2254031423]
 13. **A13** Preis manuell korrigieren. Datei:Zeile —. [x] schon auf main (`applyPriceFixes`, Test `ext-g6-preis`).
 14. **A14** Eigene Gewichte als Regler (`weightTweak`). Datei:Zeile —. [x] schon auf main (`cleanTweak`, Regler im Panel, Test `ext-g1-gewichte`).
 15. **A15** Gesamtpreis aus dem Nachtpreis berechnen, mit sichtbarer Annahme. Datei:Zeile —. [x] schon auf main (`assumption`, `stayEstimated` in `rank.js`, Test `ext-g3-gesamtpreis`).
