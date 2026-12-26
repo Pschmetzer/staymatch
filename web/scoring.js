@@ -2,7 +2,7 @@
 (function (root) {
   // Kern (Kategorien, Typen, Entfernung) aus core.js: im Browser vorher geladen, in Node per require
   const C = root.StayMatchCore || (typeof require === 'function' ? require('./core.js') : null);
-  const { CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, distM, isGreen, isPrivateGarden, placeChoices, remapKeys } = C;
+  const { CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, distM, opensLate, isGreen, isPrivateGarden, placeChoices, remapKeys } = C;
   // Sprache: t() mit deutschem Text als Schlüssel (i18n.js); ohne i18n.js bleibt alles deutsch
   const I = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : { t: (s, p) => s.replace(/\{(\w+)\}/g, (m, k) => p && k in p ? p[k] : m), lang: () => 'de', locale: () => 'de' }), { t } = I;
   const cl = k => t(CATEGORIES[k].label), ll = k => I.lang() === 'en' ? cl(k).toLowerCase() : cl(k); // Kategorie: Anzeigename / mitten im Satz
@@ -107,11 +107,11 @@
   const areaOf = p => (p.tags && +p.tags.area) || 0;
   const parkWeight = m2 => (m2 ? Math.max(0.3, Math.min(4, Math.sqrt(m2 / 10000))) : 1);
   // Gewicht eines Orts in der Wertung (nicht bei den Anzahlen)
-  const LATE_WEIGHT = 1.5; // Bar oder Club, die bis mindestens 2 Uhr offen hat (Spalte late, nur vorab geladene Städte)
+  const LATE_WEIGHT = 1.5; // Bar oder Club, die bis mindestens 2 Uhr offen hat (Spalte late der vorab geladenen Städte, sonst opening_hours)
   // Bekanntheit: Zahl der Wikidata-Sitelinks (Spalte fame, nur vorab geladene Städte), 1 → 1, 10 → 2, ab 100 → 3.
   // Ein Wikidata-Eintrag ohne bekannte Zahl zählt leicht mehr als ein Ort ohne Eintrag.
   const fameWeight = t => (!t ? 1 : Math.max(t.wikidata ? 1.25 : 1, t.fame ? 1 + Math.min(2, Math.log10(+t.fame)) : 1));
-  const poiWeight = p => (p.cat === 'sights' || p.cat === 'photo' ? fameWeight(p.tags) : p.cat === 'chill' ? parkWeight(areaOf(p)) : (p.cat === 'party' || p.cat === 'clubs') && p.tags && p.tags.late ? LATE_WEIGHT : 1);
+  const poiWeight = p => (p.cat === 'sights' || p.cat === 'photo' ? fameWeight(p.tags) : p.cat === 'chill' ? parkWeight(areaOf(p)) : (p.cat === 'party' || p.cat === 'clubs') && p.tags && (p.tags.late || opensLate(p.tags.opening_hours)) ? LATE_WEIGHT : 1);
   function dedupePois(pois) {
     const cell = 0.003, grid = new Map(), out = new Set();
     for (const p of [...pois].sort(byRank)) {

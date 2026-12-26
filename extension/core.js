@@ -108,6 +108,17 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
   // Buchstaben, die NFD nicht in Grundbuchstabe + Akzent zerlegt
   const FOLD = { 'ß': 'ss', 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i', 'ħ': 'h' };
   const ARTICLE = /^(vila de|barri de|el barri de|el|la|les|els|l|los|las|le|il|lo|der|die|das)\s+/;
@@ -118,6 +129,9 @@
     for (let prev; prev !== t;) { prev = t; t = t.replace(ARTICLE, ''); } // "la vila de gracia" → "vila de gracia" → "gracia"
     return t;
   }
+
+
+
 
 
 

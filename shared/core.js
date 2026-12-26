@@ -103,6 +103,17 @@
 
   // @web-only-start
   // Parks, Gärten und Strände liegen in OSM oft in Teilflächen: gleicher Name bis 400 m ist ein Ort (R6-228)
+  // Hat der Ort (an irgendeinem Tag) mindestens bis 2 Uhr offen? Grobe Auswertung von opening_hours: rund um die Uhr
+  // oder eine Spanne, die nach Mitternacht frühestens um 2 Uhr (höchstens 9 Uhr) endet, auch als „26:00“ geschrieben.
+  function opensLate(hours) {
+    const s = String(hours || '');
+    if (/^\s*24\/7/.test(s)) return true;
+    for (const m of s.matchAll(/(\d{1,2}):\d{2}\s*-\s*(\d{1,2}):\d{2}/g)) {
+      const from = +m[1], to = +m[2];
+      if (to >= 26 || (to >= 2 && to <= 9 && to < from) || (from === 0 && to === 24)) return true;
+    }
+    return false;
+  }
   const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
   // Private und Schulgärten sind kein Ort zum Chillen (R6-229); garden:type ist nur dort bekannt, wo die Quelle es liefert
   const PRIVATE_GARDEN = /privat|priv[ée]e?s?(?![a-z])|privad[oa]|\bschul[- ]?garten|hausgarten|vorgarten/i;
@@ -310,7 +321,7 @@
   };
   // @web-only-start
   Object.assign(api, {
-    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
+    opensLate, isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });

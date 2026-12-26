@@ -30,3 +30,13 @@ test('Park in 600 m zählt für Chill nicht als „vor der Tür“, eigene Regle
   const parts = SM.breakdown(areas[0].norm, w, near, { type: 'chill' });
   assert.equal(parts.reduce((x, p) => x + p.pts, 0), near, 'Aufschlüsselung passt zur Wertung');
 });
+
+// IDEEN 424: auch live geladene Städte (opening_hours statt Spalte late) gewichten lange geöffnete Bars höher.
+test('Bar bis 2 Uhr zählt mehr als eine, die um 22 Uhr schließt', () => {
+  const sum = opening_hours => {
+    const areas = [{ lat: 41.4, lon: 2.16 }];
+    SM.scoreAreas(areas, many(100, 'party', 4).map(p => ({ ...p, tags: { opening_hours } })), 800);
+    return areas[0].sums.party;
+  };
+  assert.equal(sum('Mo-Su 18:00-02:00'), 1.5 * sum('Mo-Su 10:00-22:00'));
+});
