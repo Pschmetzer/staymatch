@@ -1,5 +1,7 @@
 # Mitmachen bei StayMatch
 
+🇩🇪 Deutsch · 🇬🇧 [English](CONTRIBUTING.en.md)
+
 Schön, dass du helfen willst! Was als Nächstes ansteht, steht kurz in der [ROADMAP.md](ROADMAP.md). Weitere Ideen und offene Punkte stehen in mehreren Dateien ([Übersicht](#ideen-dateien)), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
 
 ## Ideen-Dateien
@@ -74,9 +76,14 @@ Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus
 - **Direkt-Modus**: Das Plugin bewertet Airbnb-Seiten allein anhand von Budget und Wunsch-Chips, ohne Viertel-Finder.
 - **Pool**: Unterkünfte der Suchseiten, die du nacheinander öffnest; sie werden gemeinsam gerankt (`extension/pool.js`).
 
-Datenfluss: Web-App → `bridge.js` (nur auf der StayMatch-Seite) → `chrome.storage.local` → `rank.js` im Plugin. Es gibt keinen Server dazwischen.
+```
+Web-App (web/app.js)        schreibt localStorage „sm_trip“ auf der StayMatch-Seite
+  → extension/bridge.js     läuft nur auf der StayMatch-Seite, übernimmt bekannte Felder
+  → chrome.storage.local    Schlüssel „trip“
+  → extension/rank.js       wertet die Unterkünfte auf der Airbnb-Seite
+```
 
-English summary: StayMatch is a static web app (`web/`) plus a Chrome extension (`extension/`); shared code lives only in `shared/` and is copied with `node scripts/sync-core.mjs`. Run `npm test` and `npm run check` before opening a pull request. Contributions in German or English are welcome.
+Es gibt keinen Server dazwischen.
 
 ## Projektstruktur und Regeln für Mitwirkende
 
@@ -84,7 +91,7 @@ Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt 
 
 | Ordner | Inhalt |
 |---|---|
-| `shared/` | **Einzige Quelle** für gemeinsamen Code: `core.js` (Kategorien, Typen, Entfernung, Text-Normalisierung, Overpass-/Nominatim-Abfragen, Zeilen dekodieren, Viertel erkennen, Konstanten, Domains) und `i18n.js` (`t(key, vars)`, deutsches Wörterbuch, noch ungenutzt, nur ins Plugin kopiert). |
+| `shared/` | **Einzige Quelle** für gemeinsamen Code: `core.js` (Kategorien, Typen, Entfernung, Text-Normalisierung, Overpass-/Nominatim-Abfragen, Zeilen dekodieren, Viertel erkennen, Konstanten, Domains) und `i18n.js` (`t(key, vars)`, Motor für die Übersetzungen; die Wörterbücher stehen in `extension/strings.js`; nur ins Plugin kopiert, `web/i18n.js` ist eigenständig). |
 | `web/` | Statische Web-App (Vercel lädt nur diesen Ordner hoch). `scoring.js` = Viertel-Bewertung; Viertel-Finder in `app.js`. |
 | `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts: `core.js` → `parse.js` → `rank.js` → `content-common.js` → `content-search.js` → `content-listing.js`. |
 | `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (Städtedaten), `build-city-pages.mjs` (Stadtseiten DE/EN, Übersichten, Sitemap), `build-web.mjs` (minifiziertes `dist/`), `build-feed.mjs` (Atom-Feed), `dev-server.mjs`, ZIP-Bau, Deploy. |
