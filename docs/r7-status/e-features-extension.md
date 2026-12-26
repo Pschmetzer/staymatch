@@ -99,15 +99,15 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-588 | Anschluss erwünscht | umgesetzt | c19eee0 |
 | R7-589 | Check-in im Dunkeln | übersprungen | Ankunftszeit und Ortszeitzone unbekannt |
 | R7-590 | Zeitzonen-Rechner | übersprungen | braucht Zeitzonen-Daten je Ort (nicht im Paket) |
-| R7-591 | Arbeitsplatz im Fotorundgang | übersprungen | Fotorundgang wird nicht gelesen; Arbeitsplatz über Ausstattung |
+| R7-591 | Arbeitsplatz im Fotorundgang | übersprungen | Fotorundgang wird nicht gelesen; Arbeitsplatz über Ausstattung (abgelehnt) |
 | R7-592 | Videocall-Ruhe | umgesetzt | 537a807 |
-| R7-593 | Helle Wohnung | umgesetzt | e10fe7e |
+| R7-593 | Helle Wohnung | umgesetzt | e10fe7e; Souterrain nachgezogen |
 | R7-594 | Echte Küche oder Kochnische | umgesetzt | e10fe7e |
 | R7-595 | Ab 28 Nächten andere Regeln | umgesetzt | e10fe7e |
-| R7-596 | Beleg für Dienstreisen | übersprungen | Aussage zur Rechnung nicht belegbar |
-| R7-597 | Wunsch-Profile Arbeit und Urlaub | umgesetzt | c19eee0 – Profile Arbeiten/Urlaub/Allein/Familie setzen Wünsche; eigener Geschmack je Profil nicht umgesetzt |
-| R7-598 | Steckertyp und Spannung | übersprungen | Tabelle braucht belegte Quelle (keine erfundenen Daten) |
-| R7-599 | Bibliotheks-Wert | anderer Bereich | core.js/Viertel-Finder (anderer Agent) |
+| R7-596 | Beleg für Dienstreisen | umgesetzt | Wunsch „Rechnung“ als Plus, vorsichtig formuliert („eher möglich“) |
+| R7-597 | Wunsch-Profile Arbeit und Urlaub | umgesetzt | c19eee0 – Profile Arbeiten/Urlaub/Allein/Familie setzen Wünsche; eigener Geschmack je Profil nachgezogen |
+| R7-598 | Steckertyp und Spannung | umgesetzt | kleine Tabelle in extras.js, nur übereinstimmend belegte Länder (Sekundärquellen) |
+| R7-599 | Bibliotheks-Wert | umgesetzt | als Anzeige auf der Viertel-Karte (EXTRA_TAGS), nicht gewertet |
 | R7-600 | Airbnb-Barrierefreiheitsmerkmale lesen | umgesetzt | e10fe7e |
 | R7-601 | Erdgeschoss-Wunsch | umgesetzt | e10fe7e |
 | R7-602 | Bewertungen von Rollstuhlnutzern | umgesetzt | e10fe7e – Bewertungs-Stichwort „mit Rollstuhl/Rollator“ |
