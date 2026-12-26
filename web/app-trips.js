@@ -209,7 +209,7 @@
         msg.textContent = t('✅ Text kopiert. Füg ihn im Gruppenchat ein.');
       } catch (e) {
         if (e && e.name === 'AbortError') return; // Teilen-Dialog geschlossen
-        text.focus(); text.select();
+        text.focus(); text.select(); text.scrollTop = 0;
         msg.textContent = t('Kopieren nicht möglich. Markiere den Text unten und kopiere ihn selbst.');
       }
     };
