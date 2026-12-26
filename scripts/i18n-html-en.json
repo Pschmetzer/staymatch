@@ -53,7 +53,7 @@
   "Gutes WLAN <small>(warnt bei schlechtem WLAN)</small>": "Good Wi-Fi <small>(warns about poor Wi-Fi)</small>",
   "Klima ok <small>(warnt bei „ohne Klimaanlage“)</small>": "Air con ok <small>(warns about “no air conditioning”)</small>",
   "Küche <small>(prüft die Ausstattung)</small>": "Kitchen <small>(checks the amenities)</small>",
-  "Wenig Treppen <small>(warnt bei „Treppen“)</small>": "Few stairs <small>(warns about “stairs”)</small>",
+  "Wenig Treppen <small>(warnt bei „Treppen“, steile Viertel zählen weniger)</small>": "Few stairs <small>(warns about “stairs”, steep areas score lower)</small>",
   "Gutes Bett <small>(warnt bei „unbequem“)</small>": "Good bed <small>(warns about “uncomfortable”)</small>",
   "Wie im Inserat <small>(warnt bei „anders“)</small>": "As in the listing <small>(warns about “not as shown”)</small>",
   "Rückgängig": "Undo",
