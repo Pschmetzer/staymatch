@@ -19,6 +19,8 @@
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
       rows.push(`<div class="muted">♿ ${step}</div>`);
     }
+    const wheels = t('Rollstuhlgerecht: {n} von {all} Orten mit Angabe (laut OpenStreetMap, ohne Angabe heißt unbekannt).', { n: x.wheelchair.yes, all: x.wheelchair.known });
+    if (x.wheelchair.known) rows.push(`<div class="muted">♿ ${wheels}</div>`);
     const diet = t('Lokale mit Angabe in OpenStreetMap: {v} vegan, {g} vegetarisch oder vegan.', { v: x.vegan, g: x.vegetarian });
     if (x.vegetarian) rows.push(`<div class="muted">🥗 ${diet}</div>`);
     const dogs = x.dogs === 1 ? t('1 Ort, der Hunde erlaubt') : t('{n} Orte, die Hunde erlauben', { n: x.dogs });

@@ -97,7 +97,10 @@
     // Vegan/vegetarisch (diet:*=yes|only) unter den Lokalen; wer vegan kocht, kocht auch vegetarisch
     const eats = near.filter(p => ['restaurant', 'fast_food', 'cafe'].includes(tag(p, 'amenity')));
     const offers = (p, k) => tag(p, k) === 'yes' || tag(p, k) === 'only';
+    // Rollstuhl: Orte (ohne Haltestellen, die stehen in stepFree) mit wheelchair-Angabe; „limited“ zählt nur als bekannt
+    const rated = near.filter(p => p.cat !== 'transit' && ['yes', 'limited', 'no'].includes(tag(p, 'wheelchair')));
     return {
+      wheelchair: { yes: places(rated.filter(p => tag(p, 'wheelchair') === 'yes')), known: places(rated) },
       vegan: places(eats.filter(p => offers(p, 'diet:vegan'))),
       vegetarian: places(eats.filter(p => offers(p, 'diet:vegetarian') || offers(p, 'diet:vegan'))),
       stepFree: st && { m: st.m ? Math.round(st.m.d) : null },

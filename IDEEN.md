@@ -101,7 +101,7 @@ Ideen dazu:
 73. 🟠 Natur-Typ (Wanderwege, Aussichtspunkte, Seen). (S)
 74. 🟠 LGBTQ+-freundliche Orte (`lgbtq=*` in OSM). (S)
 75. ✅ 🟠 Vegan/vegetarisch (`diet:vegan=*`). (S) (Status: PR; Zeile auf der Viertelkarte zählt Lokale mit `diet:vegan`/`diet:vegetarian`, nur Anzeige; vorab geladene Städte erst nach dem nächsten Abruf) [dc-task:3740643488]
-76. 🟠 Barrierefreiheit (`wheelchair=yes`) für Personen mit Rollstuhl. (S)
+76. ✅ 🟠 Barrierefreiheit (`wheelchair=yes`) für Personen mit Rollstuhl. (S) (Status: PR; die Viertelkarte zählt jetzt neben der stufenfreien Station auch rollstuhlgerechte Orte (`wheelchair=yes`), nur Anzeige; vorab geladene Städte erst nach dem nächsten Abruf) [dc-task:1195013839]
 77. 🟠 Rauchfreie/Raucher-Bars. (S)
 78. 🟠 Zentrum-Bonus abschwächen: aktuell gewinnt fast immer die Altstadt, weil dort alles dicht ist. (S)
 79. 🟠 Viertel-Mittelpunkt genauer: Fläche statt Punkt, POIs innerhalb der Grenze zählen. (M)

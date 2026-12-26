@@ -37,6 +37,7 @@
     '1 Ort, der Hunde erlaubt': '1 place that allows dogs',
     '{n} Orte, die Hunde erlauben': '{n} places that allow dogs',
     'Lokale mit Angabe in OpenStreetMap: {v} vegan, {g} vegetarisch oder vegan.': 'Places tagged in OpenStreetMap: {v} vegan, {g} vegetarian or vegan.',
+    'Rollstuhlgerecht: {n} von {all} Orten mit Angabe (laut OpenStreetMap, ohne Angabe heißt unbekannt).': 'Wheelchair accessible: {n} of {all} places with information (per OpenStreetMap; no tag means unknown).',
     '1 Spielplatz im Umkreis': '1 playground nearby',
     '{n} Spielplätze im Umkreis': '{n} playgrounds nearby',
     'Kompakt als Tabelle': 'Compact table',

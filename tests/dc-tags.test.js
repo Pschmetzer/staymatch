@@ -24,3 +24,11 @@ test('die Overpass-Abfrage holt die Zusatz-Spalten, ältere Dateien dürfen ohne
     assert.ok(C.OPTIONAL_FIELDS.includes(f), f);
   }
 });
+
+test('Rollstuhl: yes von allen Orten mit Angabe, Haltestellen zählen dort nicht', () => {
+  const x = I.accessFacts(a, [
+    at(10, 'party', { wheelchair: 'yes' }), at(20, 'food', { wheelchair: 'no' }), at(30, 'food', { wheelchair: 'limited' }),
+    at(40, 'sights', {}), at(50, 'transit', { wheelchair: 'yes' }),
+  ], 800);
+  assert.deepEqual(x.wheelchair, { yes: 1, known: 3 });
+});
