@@ -460,7 +460,9 @@
     if (x.onSite?.length) warn.push(tr('extras.onsite.warn', { list: jn(x.onSite) }));
     const share = feeShare(x.fees, ctx.total);
     if (share != null && ctx.nights && ctx.nights <= 2) (share >= 0.25 ? warn : info).push(tr('extras.share', { pct: Math.round(share * 100) }));
-    if (x.fees?.cleaning && x.chores?.length >= 2) warn.push(tr('extras.cleanChores', { amount: money(x.fees.cleaning, cur), list: jn(x.chores) }));
+    // R7-513: nur bei hoher Reinigungsgebühr (ab 10 % des Reisepreises; ohne Reisepreis zählt jede)
+    const highCleaning = x.fees?.cleaning && (!ctx.total || x.fees.cleaning / ctx.total >= 0.1);
+    if (highCleaning && x.chores?.length >= 2) warn.push(tr('extras.cleanChores', { amount: money(x.fees.cleaning, cur), list: jn(x.chores) }));
     else if (x.chores?.length >= 3) info.push(tr('extras.chores', { list: jn(x.chores) }));
     if (x.parking?.paid) info.push(x.parking.amount ? tr('extras.parking.paidAmt', { amount: money(x.parking.amount, x.parking.currency) }) : tr('extras.parking.paid'));
     else if (x.parking?.garage) plus.push(tr('extras.parking.garage'));
@@ -899,6 +901,12 @@
     const same = (log || []).filter(e => e.path === now.path && e.cur === now.cur && e.ci !== now.ci && e.med);
     const prev = same.at(-1);
     if (prev && now.med / prev.med >= 1.5) out.push(tr('extras.hist.dear', { x: sep(now.med / prev.med), ci: prev.ci }));
+    // R7-506: Suchen mit Anreise ±1 Tag und gleich vielen Nächten (z. B. über die Verschiebe-Links) direkt vergleichen
+    const day = d => Date.parse(d + 'T00:00:00Z') / 864e5;
+    for (const e of new Map(same.filter(e => e.nights === now.nights && Math.abs(day(e.ci) - day(now.ci)) === 1).map(e => [e.ci, e])).values()) {
+      const pct = Math.round((e.med / now.med - 1) * 100);
+      out.push(tr('extras.hist.shift' + (pct < -1 ? 'Cheaper' : pct > 1 ? 'Dearer' : 'Same'), { ci: e.ci, med: money(e.med, now.cur), pct: Math.abs(pct) }));
+    }
     const wk = e => { const d = new Date(e.ci + 'T12:00:00Z').getUTCDay(); return (d === 5 || d === 6) && e.nights <= 3; };
     // je Anreise und Nächte nur die letzte Beobachtung, sonst zählt eine oft geöffnete Suche mehrfach
     const all = [...new Map([...same, now].filter(e => e.ci && e.nights).map(e => [e.ci + '|' + e.nights, e])).values()];
@@ -964,8 +972,6 @@
   function pageInsights(list, top, ctx = {}, opt = {}) {
     const lines = [];
     const add = x => { if (x) lines.push(typeof x === 'string' ? x : x.text); };
-    add(totalSwitchHint(list, ctx.nights));
-    add(priceAnchor(list, ctx));
     add(budgetRest(top[0], ctx));
     add(budgetLever(list, ctx));
     cheapTwins(top, list).forEach(add);
