@@ -254,7 +254,9 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 #exOut { width:100%; }
 #map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }
 #results.compact { display:none } #compactTable table { width:100%; border-collapse:collapse } #compactTable th, #compactTable td { border:1px solid var(--line); padding:4px 8px; text-align:left } #compactTable { overflow-x:auto; position:relative } #compactTable a { color:var(--accent) }
+.printsrc { display:none; }
 @media print {
+  .printsrc { display:block; }
   :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#333; --line:#bbb }
   body { background:#fff; color:#000 }
   nav.top, footer, #f, #mapSection, #dest, #intro, #loader, #exports, #extra, #more, #retry, .actions, .skip { display:none !important }

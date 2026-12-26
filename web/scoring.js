@@ -1339,7 +1339,7 @@
       : rows.map((a, i) => t('{n}. {name}: {total}/100 ({v}), Bahn {tr}, {km} zum Zentrum', { n: i + 1, name: a.name, total: a.group.total, v: verdict(a.group.total), tr: tr(a), km: km(a) })).join('\n');
     const qs = questions ? decisionQuestions(rows[0], rows[1]) : [];
     return [md ? `**${head}**` : head, body, qs.length ? `${emoji ? '🤔 ' : ''}${t('Zum Entscheiden:')}\n${qs.map(q => `- ${q}`).join('\n')}` : '',
-      stamp ? t('Daten: OpenStreetMap, Stand {stamp}. Werte sind Schätzungen, keine Preise.', { stamp }) : t('Daten: OpenStreetMap. Werte sind Schätzungen, keine Preise.')].filter(Boolean).join('\n\n');
+      stamp ? t('Daten: © OpenStreetMap-Mitwirkende (ODbL), Stand {stamp}. Werte sind Schätzungen, keine Preise.', { stamp }) : t('Daten: © OpenStreetMap-Mitwirkende (ODbL). Werte sind Schätzungen, keine Preise.')].filter(Boolean).join('\n\n');
   }
 
   // Fairness-Konto: wer war bei der letzten Reise derselben Gruppe am wenigsten zufrieden?
@@ -1414,7 +1414,7 @@
   // Zeilen der Bildkarte (Canvas-Zeichnung in app-extra.js)
   function shareCardData(a, i, city, ppl) {
     const keys = KEYS.filter(k => ppl.some(p => wOf(p)[k] > 0)).slice(0, 5);
-    return { title: `${i + 1}. ${a.name}`, sub: `${city} · ${a.group.total}/100 · ${verdict(a.group.total)}`, bars: keys.map(k => [cl(k), Math.round(a.norm[k] * 100)]), line: summary(a, ppl).slice(0, 70), foot: 'staymatch.pro' };
+    return { title: `${i + 1}. ${a.name}`, sub: `${city} · ${a.group.total}/100 · ${verdict(a.group.total)}`, bars: keys.map(k => [cl(k), Math.round(a.norm[k] * 100)]), line: summary(a, ppl).slice(0, 70), foot: `staymatch.pro · ${t('Daten: © OpenStreetMap-Mitwirkende (ODbL)')}` };
   }
   Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, confidence, cityStory, osmEditUrl, shareCardData });
 })(typeof window !== 'undefined' ? window : globalThis);
