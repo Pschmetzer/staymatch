@@ -273,3 +273,4 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 /* Abstimmung und Gruppen-Zusätze (gruppe-plus.js) */
 .votelist { list-style:none; padding:0; display:grid; gap:6px; } .votelist li { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
 .votectl button { min-width:44px; min-height:44px; } .votectl button[aria-pressed=true] { background:var(--btn); color:var(--btnText); } .votectl input, .votectl select { width:5.5em; }
+#quiz fieldset { border:1px solid var(--line); border-radius:12px; margin:8px 0; padding:8px 12px; min-width:0; }

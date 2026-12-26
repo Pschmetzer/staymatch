@@ -97,3 +97,24 @@ test('Seite /wahl: starten, abstimmen, kommentieren, Link enthält alles', { ski
   assert.deepEqual(state.v, { Mia: { 123: 1 } });
   assert.equal(state.c.Mia['123'], 'Toller Balkon');
 });
+
+// ---- Quiz ----
+const P = require('../web/gruppe-plus.js');
+const SMs = require('../web/scoring.js') && globalThis.StayMatch;
+
+test('Quiz: erst mit allen Antworten ein Ergebnis, jede Antwort nennt bekannte Typen', () => {
+  assert.equal(P.quizResult([0, 0, 0, 0]), null);
+  assert.deepEqual(P.quizResult([0, 1, 1, 1, 1]), { type: 'foodie', type2: 'party' });
+  assert.deepEqual(P.quizResult([0, 3, 3, 3, 0]), { type: 'party' }); // zweiter Typ nur, wenn er mindestens halb so stark ist
+  for (const q of P.QUIZ) for (const [, pts] of q.a) for (const k of Object.keys(pts)) assert.ok(SMs.PRESETS[k], k);
+});
+
+test('App: Quiz setzt den Typ der gewählten Person', { skip: !hasDom }, async () => {
+  const w = await app({ storage: two });
+  const d = w.document;
+  [3, 3, 3, 0, 3].forEach((a, i) => { d.querySelector(`input[name="quiz${i}"][value="${a}"]`).checked = true; });
+  d.getElementById('quizWho').value = '1';
+  d.getElementById('quizGo').click();
+  assert.equal(w.SMApp.people()[1].type, P.quizResult([3, 3, 3, 0, 3]).type);
+  assert.equal(w.SMApp.people()[0].type, 'party');
+});

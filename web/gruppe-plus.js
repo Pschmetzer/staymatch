@@ -6,7 +6,24 @@
   const B = root.StayMatchBallot || require('./ballot.js');
   const SM = root.StayMatch;
 
-  const api = {};
+  // ---- Persönlichkeits-Quiz: fünf Fragen statt Typ wählen. Jede Antwort gibt Punkte für Typen aus core.js. ----
+  const QUIZ = [
+    { q: t('Freitag, 23 Uhr, du bist …'), a: [[t('im Club'), { party: 2 }], [t('noch beim langen Abendessen'), { foodie: 2 }], [t('in einer ruhigen Bar'), { chill: 1, party: 1 }], [t('im Bett, morgen geht es früh raus'), { chill: 2 }]] },
+    { q: t('Samstagvormittag am liebsten …'), a: [[t('ins Museum'), { culture: 2 }], [t('Altstadt und Sehenswürdigkeiten'), { sights: 2 }], [t('eine Runde Sport'), { sport: 2 }], [t('lange frühstücken'), { chill: 1, foodie: 1 }]] },
+    { q: t('Was bringst du mit nach Hause?'), a: [[t('viele Fotos'), { sights: 1, culture: 1 }], [t('etwas Leckeres vom Markt'), { foodie: 2 }], [t('etwas Neues zum Anziehen'), { shopping: 2 }], [t('Geschichten von der letzten Nacht'), { party: 2 }]] },
+    { q: t('Mittagspause am liebsten …'), a: [[t('im Park oder am Wasser'), { nature: 2 }], [t('Streetfood auf die Hand'), { foodie: 2 }], [t('im Straßencafé Leute beobachten'), { chill: 1, culture: 1 }], [t('beim Bummeln durch Läden'), { shopping: 2 }]] },
+    { q: t('Was würde dich am meisten stören?'), a: [[t('abends ist nichts los'), { party: 2 }], [t('Lärm in der Nacht'), { chill: 2 }], [t('es gibt nichts zu sehen'), { sights: 2 }], [t('weit und breit kein Grün'), { nature: 2 }]] },
+  ];
+  // answers: je Frage der Index der Antwort. Ergebnis { type, type2? } oder null, solange nicht alles beantwortet ist.
+  function quizResult(answers) {
+    if (!Array.isArray(answers) || QUIZ.some((x, i) => !x.a[answers[i]])) return null;
+    const pts = new Map();
+    QUIZ.forEach((x, i) => { for (const [k, n] of Object.entries(x.a[answers[i]][1])) pts.set(k, (pts.get(k) || 0) + n); });
+    const [first, second] = [...pts].sort((a, b) => b[1] - a[1]); // Gleichstand: die frühere Antwort gewinnt
+    return second && second[1] >= 2 && second[1] * 2 >= first[1] ? { type: first[0], type2: second[0] } : { type: first[0] };
+  }
+
+  const api = { QUIZ, quizResult };
   root.StayMatchPlus = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -95,6 +112,33 @@
   });
   addEventListener('storage', e => { if (e.key === 'sm_ballot') renderVote(); }); // zweiter Tab: sofort mitzählen
   takeLink(); addEventListener('hashchange', () => { takeLink(); renderVote(); });
+
+  const quiz = document.createElement('details');
+  quiz.id = 'quiz';
+  const Q = { sum: t('Nicht sicher? 5 Fragen statt Typ wählen'), who: t('Für wen?'), apply: t('Typ übernehmen') };
+  quiz.innerHTML = `<summary>${Q.sum}</summary><div class="body"><label for="quizWho">${Q.who}</label> <select id="quizWho"></select>
+    ${QUIZ.map((x, i) => `<fieldset><legend>${esc(x.q)}</legend>${x.a.map((a, j) => `<label class="cmp"><input type="radio" name="quiz${i}" value="${j}"> ${esc(a[0])}</label>`).join('')}</fieldset>`).join('')}
+    <button type="button" class="link" id="quizGo">${Q.apply}</button><p class="hint" id="quizMsg" role="status" aria-live="polite"></p></div>`;
+  $('addPerson').closest('.tools').after(quiz);
+  const fillWho = () => {
+    const who = $('quizWho'), keep = who.value;
+    who.innerHTML = A.people().map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
+    if (keep && +keep < A.people().length) who.value = keep;
+  };
+  quiz.addEventListener('toggle', fillWho); quiz.addEventListener('focusin', e => { if (e.target.id !== 'quizWho') fillWho(); });
+  fillWho();
+  $('quizGo').onclick = () => {
+    const picks = QUIZ.map((x, i) => { const c = quiz.querySelector(`input[name="quiz${i}"]:checked`); return c ? +c.value : -1; });
+    const r = quizResult(picks), i = +$('quizWho').value;
+    if (!r) { $('quizMsg').textContent = t('Bitte alle fünf Fragen beantworten.'); return; }
+    const people = A.people().map(p => ({ ...p })), p = people[i] || people[0];
+    delete p.custom; delete p.type2; Object.assign(p, r);
+    A.offerUndo(t('Typ aus dem Quiz übernommen.'));
+    A.setPeople(people);
+    const type = [r.type, r.type2].filter(Boolean).map(k => t(SM.PRESETS[k].label)).join(' + ');
+    $('quizMsg').textContent = '✅ ' + t('{name} ist jetzt: {type}', { name: p.name, type });
+    quiz.querySelectorAll('input:checked').forEach(c => { c.checked = false; });
+  };
 
   const renderers = [renderVote];
   const renderAll = () => { for (const f of renderers) try { f(); } catch (e) { console.debug(e); } };
