@@ -369,7 +369,7 @@ Ideen dazu:
 311. [x] 🟢 „Locals-Tipp“-Modus: Viertel mit wenig Touristen, aber guter Infrastruktur. (M) Status: PR, steckt in #327 (I-507: Sortierung „Locals-Tipp“); wird der PR geschlossen, wieder öffnen [dc-task:3283073434]
 312. [rejected: OpenStreetMap erfasst keine Bild-Speisekarten, andere Quellen bräuchten Fotos oder Bewertungen von Restaurant-Portalen; wenig Touristen deckt „Locals-Tipp“ (#327) ab] 🟢 Anti-Touristenfallen-Score (Restaurants mit Bild-Speisekarten an Hotspots). (L) [dc-task:0979418655]
 313. [x] 🟢 Nachhaltigkeit: Anreise per Zug, CO₂-Vergleich. (M) Status: PR, steckt in #327 (I-506: CO₂-Vergleich der Anreise); wird der PR geschlossen, wieder öffnen [dc-task:1192617476]
-314. 🟢 Barrierefreie Reise-Planung als eigener Modus. (M)
+314. [x] 🟢 Barrierefreie Reise-Planung als eigener Modus. (M) Status: PR, steckt in #343 (I-500: Reisemodus „Barrierefrei“); wird der PR geschlossen, wieder öffnen [dc-task:3849038970]
 315. 🟢 „Digital Nomad“-Modus: Coworking, Cafés mit WLAN, lange Aufenthalte. (M)
 316. 🟢 Sprachsteuerung: „Finde uns was in Lissabon für Juni“. (M)
 317. ✅ 🟢 Widget für Instagram-Story: „Unsere Reise-Abstimmung“. (S) Status: PR – Knopf „Story-Bild für Instagram“ in der Gruppen-Abstimmung (9:16-PNG, ohne Namen und Reisedaten) [dc-task:1865051708]
