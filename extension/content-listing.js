@@ -25,11 +25,22 @@
     return parts.length > 1 && CATEGORY_RE.test(parts.at(-1)) ? parts.slice(0, -2).join('') : short;
   }
 
+  // Nr. 183 / R8-A28: Übersicht der Seite vor JSON-LD; leere Felder bleiben weg und überschreiben nichts Gespeichertes
+  function roomCounts(ovLines, place) {
+    const d = ovLines.length ? P.details(ovLines) : {}, e = ovLines.length ? P.detailsExt(ovLines) : {};
+    const domBeds = d.beds != null || e.sleeps != null;
+    const out = {
+      ...(domBeds ? { beds: d.beds, sleeps: e.sleeps ?? null, bedKinds: e.bedKinds || null } : { beds: place.beds, sleeps: place.sleeps, bedKinds: place.bedKinds }),
+      bedrooms: d.bedrooms ?? place.bedrooms, baths: d.baths ?? place.baths, maxGuests: e.maxGuests ?? place.maxGuests,
+    };
+    return ovLines.length ? Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v ?? null])) : Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
+  }
+
   function roomData(id) {
     // R7: auch Objekte in „@graph“; der erste Treffer gilt (spätere Skripte überschreiben ihn nicht)
     let ld = null;
     for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
-      try { const j = JSON.parse(s.textContent); ld = [].concat(j, j?.['@graph'] || []).find(x => x && (x.aggregateRating || x.geo)) || null; } catch {}
+      try { const j = JSON.parse(s.textContent); ld = [].concat(j, j?.['@graph'] || []).find(x => x && (x.aggregateRating || x.geo || x.containsPlace)) || null; } catch {}
       if (ld) break;
     }
     ld ||= {};
@@ -63,6 +74,13 @@
     const bookText = book?.innerText || '';
     const extra = X ? X.roomExtras({ desc: descText, rules: rulesText, amen: amenText, host: hostText, book: book?.innerText || '' }) : null;
     const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
+    // R8-A28: JSON-LD ergänzt nur, was im sichtbaren Seitentext fehlt. Die Liste dort ist evtl. unvollständig:
+    // darum nur Vorhandenes übernehmen und die Ausstattung nicht als „gelesen“ werten (fehlt ≠ nicht vorhanden).
+    const place = P.ldPlace(ld);
+    const ldAmen = !amenText && place.amenityText || '';
+    const ldFound = ldAmen ? Object.fromEntries(Object.entries(P.amenities(ldAmen)).filter(([, v]) => v)) : {};
+    const ldLux = ldAmen ? P.luxuryAmenities(ldAmen) : [];
+    if (ldAmen && extra) Object.assign(extra.features, X.roomExtras({ amen: ldAmen }).features);
     // R7-540: Plaketten dieser Seite; null = nicht lesbar (ungeprüft live: wo Airbnb „Gäste-Favorit“ zeigt)
     const favText = sec('[data-section-id*="OVERVIEW"], [data-section-id*="TITLE"], [data-section-id*="GUEST_FAVORITE"]') + '\n' + reviewSec;
     const roomBadges = {
@@ -72,8 +90,8 @@
     const found = {
       roomBadges,
       houseRules: rulesText ? P.houseRules(rulesText) : null,
-      amenities: amenText ? P.amenities(amenText) : null,
-      luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : null, // R6-9: merkt sich die Suche über `known`
+      amenities: amenText ? P.amenities(amenText) : Object.keys(ldFound).length ? ldFound : null,
+      luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : ldLux.length ? ldLux : null, // R6-9: merkt sich die Suche über `known`
       cancellation: cancelText ? P.cancellation(cancelText) : null,
       hostInfo: hostText ? P.hostInfo(hostText) : null,
       touristTax: all.trim() ? P.touristTax(all) : null,
@@ -83,7 +101,8 @@
       extra, hostId,
       pro: hostText && P.details([hostText]).pro ? true : null, // R7-596: gewerblich laut Gastgeber-Abschnitt
       // Nr. 183: Betten, Schlafzimmer, Bäder und Bettarten aus der Übersicht (ungeprüft live: Abschnittsname)
-      ...(ovLines.length ? (([d, e]) => ({ beds: d.beds, bedrooms: d.bedrooms, baths: d.baths, sleeps: e.sleeps ?? null, bedKinds: e.bedKinds || null, maxGuests: e.maxGuests ?? null }))([P.details(ovLines), P.detailsExt(ovLines)]) : {}),
+      // Betten: eine Quelle für beds, sleeps und bedKinds, sonst widersprechen sie sich
+      ...roomCounts(ovLines, place),
       // R7 E: Teilnoten, Gastgeber-Bewertungen, Last-Minute-Hinweis, Normalpreis bei Rabatt
       subRatings: X && reviewSec ? X.subRatings(reviewSec) : null,
       hostReviews: X && hostText ? X.hostReviewCount(hostText) : null,
@@ -205,7 +224,7 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
+    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     ctx.revisitBlocked = !!item.revisit && !(await mayNotify());
     ctx.aiWords = myWarnWords;
@@ -446,7 +465,7 @@
     const nights = sp.nights || null;
     const total = item.stayTotal ?? (item.pricePerNight && nights ? item.pricePerNight * nights : null);
     const notes = X ? X.roomNotes(item.extra, { people: ctx.people, children: sp.children, infants: sp.infants, pets: sp.pets, nights, checkin: sp.checkin, lat: item.lat, lon: item.lon, country: item.country, wishes: ctx.wishes,
-      beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, noParties: item.houseRules?.noParties, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, myLangs: navigator.languages,
+      beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, noParties: item.houseRules?.noParties, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, couples: ctx.couples, bedrooms: item.bedrooms, myLangs: navigator.languages,
       city: [item.city, item.locality], kind: item.kind,
       text: `${item.title || ''}` }) : { warn: [], info: [], plus: [] };
     const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k]).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
