@@ -114,7 +114,7 @@ Ideen dazu:
 86. ✅ 🟠 Wetter für den Zeitraum (Open-Meteo, kostenlos) und Empfehlung „Indoor-lastiges Viertel“ bei Regen. (M) Status: PR, „Reisezeit prüfen“ über den Ergebnissen: Vorhersage bis 15 Tage vorher, sonst dieselben Tage eines früheren Jahres; bei Regen wird das Viertel mit den meisten Orten drinnen genannt (web/app-trip.js) [dc-task:3189705976]
 87. ✅ 🟠 Events im Zeitraum (Festivals, Konzerte, Messen) – Hinweis „Preise steigen, Viertel voll“. (L) Status: PR, Hinweis aus einer handgepflegten Liste jährlicher Großereignisse (Vorab-Städte und München) mit ungefähren Fenstern, keine Live-Daten: eine freie Ereignis-API ohne Schlüssel gibt es nicht (web/app-trip.js) [dc-task:2765104786]
 88. ✅ 🟠 Feiertage im Zielland (Nager.Date API) – Museen geschlossen? (S) Status: PR, landesweite Feiertage über Nager.Date nach Klick unter „Reisezeit prüfen“ (web/app-trip.js) [dc-task:2860831531]
-89. 🟠 Daten-Aktualität anzeigen („OSM-Stand von heute“). (S)
+89. ✅ 🟠 Daten-Aktualität anzeigen („OSM-Stand von heute“). (S) Bereits auf main: die Zeile über den Ergebnissen nennt „OpenStreetMap-Daten, heute geladen“ bzw. „Stand {Datum}“, auch für vorab geladene Städte (renderHead in web/app.js) [dc-task:0197432972]
 90. 🟠 Gute Gegend zum Flughafen/Bahnhof: Anreisezeit als Kriterium. (M)
 
 ## 3. Web-App: Bedienung und Design 🟠
