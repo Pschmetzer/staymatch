@@ -26,9 +26,9 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-515 | Budget-Rest | umgesetzt | c19eee0 |
 | R7-516 | Storno-Preis-Abwägung | umgesetzt | 537a807 |
 | R7-517 | Preisanzeige-Wechsel zwischen Seiten | umgesetzt | c19eee0 |
-| R7-518 | Nachschau-Erinnerung statt Preisalarm | braucht Entscheidung | braucht Berechtigung „alarms“ (neue Rechte) |
+| R7-518 | Nachschau-Erinnerung statt Preisalarm | umgesetzt | „alarms“ ist inzwischen optional vorhanden (Storno-Erinnerung), kein neues Recht |
 | R7-519 | Teilbewertungen nutzen | umgesetzt | 537a807 |
-| R7-520 | Saisonpassende Bewertungen | übersprungen | Datum je Bewertungstext wird nicht gelesen |
+| R7-520 | Saisonpassende Bewertungen | umgesetzt | Datum aus dem Kopf der Bewertung; Airbnbs Aufbau ungeprüft live |
 | R7-521 | Wiederkehrer-Signal | umgesetzt | e10fe7e |
 | R7-522 | Gastgeber reagiert auf Kritik | umgesetzt | 537a807 |
 | R7-523 | Problemlöser-Signal | umgesetzt | e10fe7e |
