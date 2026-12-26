@@ -30,6 +30,7 @@
     const fire = (id, ev) => $(id).dispatchEvent(new Event(ev, { bubbles: true }));
     if (k > 0) { $('kids').value = Math.min(10, k); fire('kids', 'change'); fire('kids', 'input'); }
     if (b > 0 && b <= 99999) { // wie wishGo: erst 0, dann Modus, dann Betrag, sonst rechnet der Modus-Wechsel um
+      $('currency').value = 'EUR'; // die Schnellsuche fragt in Euro
       $('budget').value = 0; $('budgetMode').value = 'night'; fire('budgetMode', 'change');
       $('budget').value = b; fire('budget', 'input');
     }
@@ -70,7 +71,7 @@
       $('budget').value = r.budget; $('budget').dispatchEvent(new Event('input', { bubbles: true }));
     }
     const names = r.wishes.map(k => document.querySelector(`#wishes input[value="${k}"]`)?.parentElement.textContent.trim().split('(')[0].trim()).filter(Boolean);
-    const bud = r.budget != null ? t('Budget {b} € {mode}', { b: r.budget, mode: $('budgetMode').selectedOptions[0].text }) : '';
+    const bud = r.budget != null ? t('Budget {b} {mode}', { b: `${r.budget} ${SM.CURRENCIES[SM.curCode($('currency').value)][0]}`, mode: $('budgetMode').selectedOptions[0].text }) : '';
     $('wishMsg').textContent = t('Übernommen: {list}.', { list: [...names, bud].filter(Boolean).join(', ') });
   };
   $('intGo').onclick = () => {

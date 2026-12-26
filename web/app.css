@@ -176,6 +176,9 @@ form#f { border-radius:16px; padding:24px; box-shadow:var(--shadow); }
 .seg .cell:nth-child(even) { border-left:1px solid var(--muted); }
 .seg .full { grid-column:1 / -1; border-top:0; border-radius:11px 11px 0 0; }
 .seg .cell:last-child { border-radius:0 0 11px 0; } .seg .cell:nth-last-child(2) { border-radius:0 0 0 11px; }
+.seg .full:not(:first-child) { border-top:1px solid var(--muted); border-left:0; border-radius:0 0 11px 11px; }
+:root[data-theme="light"] .seg .full:not(:first-child) { border-top-color:#b0b0b0; }
+.seg .full ~ .cell:nth-last-child(2) { border-radius:0; }
 .seg label { margin:0; font-size:0.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
 .seg input, .seg select { border:0; background:transparent; padding:2px 0 0; border-radius:0; font-size:0.9375rem; outline:none; }
 .seg input[type=search]::-webkit-search-cancel-button { display:none; }

@@ -132,3 +132,44 @@ test('R6-192: fehlt eine Spalte, lädt die App live statt die Kategorie still au
   await search(ok, 'Salzburg');
   assert.ok(!ok.requests.some(u => u.includes('nominatim')), 'vollständige Datei: keine Live-Abfrage');
 });
+
+test('Gebühren-Schalter: der Preisfilter im Airbnb-Link sinkt um 15 %, das Budget bleibt', { skip }, async () => {
+  const w = await booted();
+  await budget(w, 300);
+  await tick(350);
+  assert.equal(link(w).searchParams.get('price_max'), '300');
+  $(w, 'fees').checked = true; $(w, 'fees').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(link(w).searchParams.get('price_max'), '255');
+  assert.equal($(w, 'budget').value, '300');
+  assert.match($(w, 'budgetInfo').textContent, /bis 255 € pro Nacht/);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).fee, true);
+});
+
+test('Währung: Anzeige, Schwelle, Airbnb-Link und Übergabe ans Plugin folgen der Wahl', { skip }, async () => {
+  const w = await booted();
+  w.document.documentElement.dataset.staymatchExtension = '0.5.0'; // nur dann liegt die Reise fürs Plugin bereit
+  await budget(w, 300);
+  $(w, 'currency').value = 'CHF'; $(w, 'currency').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(link(w).searchParams.get('currency'), 'CHF');
+  assert.equal(link(w).searchParams.get('price_max'), '300');
+  assert.match($(w, 'budgetInfo').textContent, /300 CHF pro Nacht/);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).cur, 'CHF');
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_trip')).currency, 'CHF');
+});
+
+test('Währung: Zeichen und Kurse wie im Plugin, unbekannte Angaben fallen auf Euro', { skip }, () => {
+  const S = bootApp().StayMatch;
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'extension', 'rank.js'), 'utf8');
+  const rank = Function(`return (${/const PER_EUR = (\{[^}]*\})/.exec(src)[1]})`)();
+  for (const [code, [sym, rate]] of Object.entries(S.CURRENCIES)) assert.equal(rank[sym], rate, code);
+  assert.equal(S.curCode('__proto__'), 'EUR');
+  assert.equal(S.shareDecode(S.shareEncode({ c: 'x', fairness: 0.6, people: [{ name: 'A', type: 'party' }], wishes: [], cur: 'GBP' })).form.cur, 'GBP');
+});
+
+test('Währung: der Budget-Schieberegler nennt das Zeichen und reicht bei Kronen weiter', { skip }, async () => {
+  const w = await booted();
+  await budget(w, 300);
+  $(w, 'currency').value = 'CZK'; $(w, 'currency').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.match($(w, 'budgetRange').getAttribute('aria-valuetext'), /^300 Kč /);
+  assert.equal($(w, 'budgetRange').max, '25000'); // pro Nacht: 1000 € × 25
+});
