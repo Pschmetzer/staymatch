@@ -39,3 +39,24 @@ test('R7-645 Check-out-Check-in-Kette', () => {
   assert.match(X.chainNotes([a, { ...b, houseRules: { checkinFrom: 10, checkinUntil: 12 } }])[0], /nach dem Check-in-Ende um 12 Uhr/);
   assert.deepEqual(X.chainNotes([a, { ...b, booked: { checkin: '2026-05-04' } }]), [], 'keine direkte Folge');
 });
+
+test('R7-649 Stammwohnung steht oben', () => {
+  const list = [{ id: '1', title: 'A', rating: 4.9, reviewCount: 300 }, { id: '2', title: 'B', rating: 4.1, reviewCount: 5 }];
+  assert.equal(R.rankListings(list, {})[0].id, '1');
+  const out = R.rankListings(list, { homeId: '2' });
+  assert.deepEqual(out.map(l => l.id), ['2', '1']);
+  assert.equal(out[0].rank.home, true);
+  assert.match(out[0].rank.why[0], /Stammwohnung/);
+  assert.equal(R.rankListings(list, { homeId: '9' })[0].id, '1');
+});
+
+const D = require('./helpers/dom.js');
+test.after(D.closeAll);
+test('R7-642/649 Suchpanel: Topf-Zeile und fehlende Stammwohnung', { skip: !D.JSDOM && 'jsdom fehlt' }, async () => {
+  const { makePage, chromeMock, searchBody, shadow, until } = D;
+  const chrome = chromeMock({ home: { id: '999', title: 'Meine Bude' }, pot: { total: 2000, nights: 10, from: '2027-05-01' } });
+  const { doc } = makePage({ body: searchBody(), url: 'https://www.airbnb.de/s/Rom/homes?checkin=2027-05-01&checkout=2027-05-06', chrome });
+  const text = await until(() => { const s = shadow(doc, 'sm-search')?.textContent; return s && /Budget-Topf/.test(s) && s; });
+  assert.match(text, /Aus deinem Budget-Topf: 1\.000 € für diese Etappe/);
+  assert.match(text, /„Meine Bude“ ist heute nicht in den Ergebnissen/);
+});

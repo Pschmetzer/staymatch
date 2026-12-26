@@ -174,7 +174,7 @@
     else { unsaved.set(id, clean); item = { ...clean, id, visits: 0 }; }
     const trip = await getTrip();
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
-    const { quick = {}, lastSearch, 'min:sm-room': min } = await chrome.storage.local.get(['quick', 'lastSearch', 'min:sm-room']);
+    const { quick = {}, lastSearch, 'min:sm-room': min, home } = await chrome.storage.local.get(['quick', 'lastSearch', 'min:sm-room', 'home']);
     // R7: Personen wie auf der Suchseite: Gästezahl der Airbnb-Adresse hat Vorrang
     const pe = R.resolvePeople({ people: trip?.people?.length || null, adults: sp.guests || null });
     // R5-172: Passt-Wert auch für Plätze hinter den ersten zehn
@@ -184,6 +184,7 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    ctx.home = home || null;
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
     ctx.unread = _missing.filter(k => k !== 'reviews' || (data.reviewCount > 0 && !data.reviewsRead));
     if (left()) return;
@@ -343,6 +344,13 @@
       clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
       roomPanel(await save(item.id, { booked: b, note: note.value }), area, ctx);
     };
+    // R7-649: Stammwohnung festlegen (höchstens eine, ein neuer Klick ersetzt sie)
+    const isHome = ctx.home?.id === item.id;
+    const setHome = async () => {
+      const next = isHome ? null : { id: item.id, title: String(item.title || '').slice(0, 120), lat: item.lat ?? null, lon: item.lon ?? null };
+      if (next) await chrome.storage.local.set({ home: next }); else await chrome.storage.local.remove('home');
+      roomPanel({ ...item, note: note.value }, area, { ...ctx, home: next });
+    };
     const advanceText = () => X?.advanceText?.(total, ctx.people, item.currency, item.cancellation);
     // eingeklappt und „Mehr Hinweise“ offen bleiben beim Neuaufbau erhalten
     const old = SMC.rootOf('sm-room');
@@ -374,7 +382,8 @@
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, warnText(x))))) : null,
       h('div', { class: 'row' },
         h('button', { 'data-key': 'like', class: item.vote === 1 ? 'on' : '', 'aria-pressed': String(item.vote === 1), 'aria-keyshortcuts': 'Alt+Shift+L', title: 'Alt+Shift+L', onclick: () => setVote(1) }, t('room.like')),
-        h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike'))),
+        h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike')),
+        h('button', { 'data-key': 'home', class: isHome ? 'on' : '', 'aria-pressed': String(isHome), onclick: setHome }, t(isHome ? 'room.home' : 'room.setHome'))),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
         booked && ctx.people > 1 && total ? h('button', { onclick: async e => { e.target.textContent = (await copyText(advanceText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.advance')) : null),

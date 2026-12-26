@@ -765,8 +765,15 @@
     const pn = l => { const v = perNight(l, ctx.nights); return v == null ? Infinity : v; };
     // R6-126: danach Note × Anzahl, zuletzt die Id: die Reihenfolge der Sammlung (je nach geöffneter Seite) entscheidet nichts
     const proof = l => (l.rating || 0) * (l.reviewCount || 0);
-    return norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2), hotel: hotelInfo(l) } }))
+    const sorted = norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2), hotel: hotelInfo(l) } }))
       .sort((a, b) => b.rank.score - a.rank.score || (wantsLux ? b.rank.luxury.level - a.rank.luxury.level : pn(a) - pn(b)) || proof(b) - proof(a) || String(a.id).localeCompare(String(b.id)));
+    // R7-649: Stammwohnung. Sie steht oben, egal wie ihr Passt-Wert ist (der bleibt unverändert)
+    const at = ctx.homeId ? sorted.findIndex(l => String(l.id) === String(ctx.homeId)) : -1;
+    if (at < 0) return sorted;
+    const [home] = sorted.splice(at, 1);
+    home.rank.home = true;
+    home.rank.why = [t('rank.home'), ...home.rank.why];
+    return [home, ...sorted];
   }
 
   // Nr. 399: Filter. minRating: Zahl oder true (= 4,7). Reihenfolge der Liste bleibt.
