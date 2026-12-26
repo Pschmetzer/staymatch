@@ -543,7 +543,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 446. [x] 🟠 Testdaten (Mini-Stadt) im Repo, damit Tests ohne Netz laufen. (S) Status: schon auf main (`web/data/` liegt im Repo, Tests rechnen ohne Netz, auch mit Mini-Daten) [dc-task:3110630962]
 447. [x] 🟠 Gewichte in einer JSON-Datei, geteilt zwischen Web und Plugin. (S) Status: PR #294 baut es (I-84, `shared/weights.json`); hier nicht noch einmal gebaut [dc-task:0639529944]
 448. [x] 🟠 Währungen umrechnen (Gesamtbudget in €, Unterkunft in CHF/£). (S) Status: schon auf main (Plugin rechnet ein Budget in € in die Währung der Seite um, feste Kurse, `R.convertCurrency`, Test R5-170) [dc-task:2928195060]
-449. 🟠 Mehrere Zeiträume vergleichen: „Mai vs. Juni“ mit Preisunterschied (aus Plugin-Beobachtungen). (L)
+449. [x] 🟠 Mehrere Zeiträume vergleichen: „Mai vs. Juni“ mit Preisunterschied (aus Plugin-Beobachtungen). (L) Status: PR; „Mehr zu dieser Seite“ vergleicht den Anreisemonat der Suche mit bis zu drei anderen Monaten (Mitte je Nacht aus deinen Beobachtungen) [dc-task:2315630396]
 450. 🟠 Feiertage und Großveranstaltungen im Zeitraum als Warnung (Messen treiben Preise). (M)
 
 ## E. Landingpage 🎨
