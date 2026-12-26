@@ -279,6 +279,14 @@
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
+    '📈 Kommende Viertel suchen': '📈 Find up-and-coming neighbourhoods',
+    'OpenStreetMap wird gefragt …': 'Asking OpenStreetMap …',
+    'OpenStreetMap hat nicht geantwortet. Bitte später nochmal versuchen.': 'OpenStreetMap did not answer. Please try again later.',
+    'Für diese Stadt liefert OpenStreetMap gerade keinen früheren Stand.': 'OpenStreetMap is not returning an earlier state for this city right now.',
+    'Hier kamen in zwei Jahren mehr Cafés und Bars dazu als in der Stadt üblich: {list}.': 'More new cafés and bars than usual for the city in the last two years: {list}.',
+    '{name} ({before} → {after})': '{name} ({before} → {after})',
+    'Das zeigt Einträge in OpenStreetMap, nicht sicher Neueröffnungen.': 'This reflects entries in OpenStreetMap, not necessarily new openings.',
+    'Kein Viertel hat deutlich mehr neue Cafés und Bars als die Stadt insgesamt.': 'No neighbourhood gained clearly more cafés and bars than the city as a whole.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

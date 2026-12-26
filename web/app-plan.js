@@ -1,0 +1,74 @@
+// StayMatch Viertel-Finder: Reiseplanung (IDEEN 817–825), Anzeige. Rechnung in plan.js, Zugriff auf die App nur über window.SMApp.
+// Ins Netz geht nur, was du per Knopf anforderst (OpenStreetMap über Overpass), sonst bleibt alles im Browser.
+(function () {
+  const SM = window.StayMatch, A = window.SMApp, P = window.StayMatchPlan, C = window.StayMatchCore;
+  if (!SM || !A || !P || !document.getElementById('results')) return;
+  const { t } = window.StayMatchI18n;
+  const $ = id => document.getElementById(id), esc = SM.escapeHtml;
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const button = (id, text) => el('button', { type: 'button', className: 'link', id, textContent: text });
+  const hint = id => { const p = el('p', { className: 'hint', id }); p.setAttribute('role', 'status'); return p; };
+
+  const panel = el('div', { id: 'planBox', className: 'xbox', hidden: true });
+  $('excluded').after(panel);
+
+  // ---------- Abfrage bei OpenStreetMap: ein Server nach dem anderen, Ergebnis je Abfrage gemerkt ----------
+  const cache = new Map();
+  function overpass(q) {
+    if (!cache.has(q)) {
+      const run = (async () => {
+        let err;
+        for (const url of C.OVERPASS_SERVERS) {
+          const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 70000);
+          try {
+            const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+            const text = await r.text();
+            // Fehler kommen auch mit 200 als HTML- oder XML-Seite
+            if (!r.ok || /^\s*</.test(text)) throw new Error(String(r.status));
+            return text;
+          } catch (e) { err = e; } finally { clearTimeout(timer); }
+        }
+        throw err;
+      })();
+      cache.set(q, run);
+      run.catch(() => cache.delete(q)); // Fehlschlag nicht merken: nächster Klick versucht es neu
+    }
+    return cache.get(q);
+  }
+  const bbox = () => A.data().geo.bbox;
+  const busy = () => t('OpenStreetMap wird gefragt …'), failed = () => t('OpenStreetMap hat nicht geantwortet. Bitte später nochmal versuchen.');
+
+  // Angaben gelten je Stadt: beim Wechsel verschwinden sie
+  let city = null;
+  const onCity = [], onRender = [];
+  addEventListener('staymatch:render', () => {
+    const v = A.view(), d = A.data();
+    panel.hidden = !v || !d;
+    if (!v || !d) return;
+    const key = d.geo.bbox.join();
+    if (key !== city) { city = key; onCity.forEach(f => f()); }
+    onRender.forEach(f => { try { f(v, d); } catch (e) { console.debug(e); } });
+  });
+
+  // ---------- Kommende Viertel (IDEEN 817) ----------
+  const riseBtn = button('riseBtn', t('📈 Kommende Viertel suchen')), riseOut = hint('riseOut');
+  panel.append(riseBtn, riseOut);
+  onCity.push(() => { riseOut.textContent = ''; });
+  riseBtn.onclick = async () => {
+    const v = A.view(), key = city;
+    riseBtn.disabled = true; riseOut.textContent = busy();
+    try {
+      const then = P.parsePoints(await overpass(P.risingQuery(bbox(), P.yearsAgo(2))));
+      const now = P.parsePoints(await overpass(P.risingQuery(bbox())));
+      if (key !== city) return;
+      // Server ohne Historie liefern für beide Abfragen dasselbe: dann gibt es nichts zu vergleichen
+      if (!then.length || then.length === now.length && then.every((p, i) => p.lat === now[i].lat && p.lon === now[i].lon)) { riseOut.textContent = t('Für diese Stadt liefert OpenStreetMap gerade keinen früheren Stand.'); return; }
+      const list = P.risingAreas(v.okAreas, then, now, v.r);
+      riseOut.textContent = list.length
+        ? t('Hier kamen in zwei Jahren mehr Cafés und Bars dazu als in der Stadt üblich: {list}.', { list: list.map(x => t('{name} ({before} → {after})', { name: x.area.name, before: x.before, after: x.after })).join(', ') })
+          + ' ' + t('Das zeigt Einträge in OpenStreetMap, nicht sicher Neueröffnungen.')
+        : t('Kein Viertel hat deutlich mehr neue Cafés und Bars als die Stadt insgesamt.');
+    } catch (e) { console.debug(e); if (key === city) riseOut.textContent = failed(); }
+    finally { riseBtn.disabled = false; }
+  };
+})();
