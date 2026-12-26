@@ -492,7 +492,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 398. [x] 🟠 Sortierung auf der Airbnb-Seite selbst: Knopf „Nach StayMatch sortieren“ ordnet die Karten um. (M) Status: PR – schon auf `main` (R5-169): Schalter „Airbnb-Treffer nach Passt-Wert sortieren“ im Popup ordnet die Karten um; ein zweiter Knopf für dasselbe wurde nicht gebaut. [dc-task:4286719619]
 399. ✅ 🟠 Filter-Chips im Panel: „nur ≥ 4,7“, „nur im Budget“, „nur mit genug Betten“, „nur Gäste-Favorit“. (S)
 400. ✅ 🟠 Plakette ausblenden: Schalter im Popup. (S)
-401. 🟠 Popup-Einstellungen: Sprache, Gewichtung (Viertel vs. Preis vs. Sterne) per Schieberegler. (M)
+401. [x] 🟠 Popup-Einstellungen: Sprache, Gewichtung (Viertel vs. Preis vs. Sterne) per Schieberegler. (M) Status: PR – schon auf `main`: Sprache im Popup und in den Optionen; Gewichtungs-Regler (Preis, Sterne, Viertel, Wünsche, Betten) im Panel auf der Suchseite unter „Wünsche & Filter“, nicht im Popup, dort wirken sie sofort auf die Wertung. [dc-task:3331332038]
 402. ✅ 🟠 „Warum diese Punktzahl?“ als aufklappbare Aufschlüsselung (35 % Viertel, 25 % Sterne …). (S)
 403. ✅ (als Tabelle der Top 3, nicht frei wählbar) 🟠 Vergleich zweier Unterkünfte nebeneinander im Panel. (M)
 404. 🟡 (teils: als Text mit Links kopieren, kein Bild, kein Link) 🟠 Gruppen-Share: Top 3 als Link oder Bild für den Gruppenchat. (M)
