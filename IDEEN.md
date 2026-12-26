@@ -351,7 +351,7 @@ Ideen dazu:
 296. [x] 🟢 Lärm-Check per Lage (Hauptstraße, über Bar). (M) Status: PR, die Unterkunftsseite meldet laut Beschreibung „an der Hauptstraße“, „über einer Bar“ oder „im Ausgehviertel“ (Warnung beim Wunsch „ruhig“); Lärm je Viertel gab es schon [dc-task:0800428675]
 297. [x] 🟢 Etage/Aufzug für Leute mit viel Gepäck. (S) Status: erledigt, bereits auf main: Wunsch „Aufzug“, Stockwerk ab 2 ohne Aufzug als Hinweis, Treppen aus Bewertungen (extension/extras.js, hints.js) [dc-task:1942987799]
 298. [x] 🟢 Arbeitsplatz/WLAN-Speed für Remote-Worker. (S) Status: PR, die Unterkunftsseite zeigt ein im Inserat genanntes WLAN-Tempo und warnt unter 25 Mbit/s beim Wunsch WLAN/Arbeitsplatz (selbst gemessen wird nichts); Arbeitsplatz-Wunsch gab es schon [dc-task:1050819128]
-299. 🟢 Haustierfreundlich. (S)
+299. [x] 🟢 Haustierfreundlich. (S) Status: erledigt, bereits auf main: Wunsch „Haustiere“, Verbot, Zahl-/Größengrenzen und Haustiergebühr (extension/extras.js); das Feld für den Such-Link steckt im offenen PR #297 [dc-task:0812663126]
 300. 🟢 Parkplatz für Anreise mit Auto. (S)
 
 ## 12. Kreative Ideen 💡
