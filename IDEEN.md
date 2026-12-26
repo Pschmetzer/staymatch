@@ -200,7 +200,7 @@ Ideen dazu:
 160. 🟠 Impressum auf der Website (deutsches Recht, sobald öffentlich beworben). (S) [rejected: Seite web/impressum.html und Footer-Links sind auf main. Es fehlen nur Name, Anschrift und Kontakt, die nur der Betreiber eintragen kann (#377); deploy.sh und Release brechen bis dahin ab] [dc-task:3254614002]
 161. ✅ 🟠 „Alle Daten löschen“-Knopf im Popup. (S)
 162. ✅ 🟠 Import der eigenen Daten (JSON) für Gerätewechsel. (S)
-163. 🟠 Keine Airbnb-Bilder im Popup laden, wenn Nutzer das nicht will (Tracking über Bild-CDN). (S)
+163. ✅ 🟠 Keine Airbnb-Bilder im Popup laden, wenn Nutzer das nicht will (Tracking über Bild-CDN). (S) [x] Status: erledigt, bereits auf main (Schalter „Fotos im Panel und Popup“ im Popup; ist er aus oder die Blindverkostung an, wird kein Bild vom Airbnb-CDN geladen) [dc-task:3870963435]
 164. 🟠 Hinweis „nicht mit Airbnb verbunden“ auch in der Web-App und im Store-Eintrag. (S)
 165. 🟠 Markenrecht: Button-Text „auf Airbnb ansehen“ ist ok, aber kein Airbnb-Logo, keine Farbe nachahmen. (S)
 166. 🟠 Nominatim-Nutzungsrichtlinie einhalten: max. 1 Anfrage/s, kein Autocomplete im Sekundentakt. (S)
