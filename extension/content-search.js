@@ -49,7 +49,7 @@
   }
   // R7: eine Filterfunktion für Panel und Tests (rank.js); ohne bekanntes Budget sortiert „im Budget“ nichts aus
   // R5-175: Dealbreaker = gewählter Wunsch, der nachweislich nicht erfüllt ist. Unbekannt schließt nicht aus.
-  const breaks = (l, k) => !!lastView && (R.WISHES[k]?.check(l, lastView.ctx) === false || (!!R.REVIEW_WISHES[k] && R.reviewConflicts(lastView.ctx.known.get(l.id)?.hints, [k]).length > 0));
+  const breaks = (l, k) => !!lastView && (R.WISHES[k]?.check(l, lastView.ctx) === false || (!!R.REVIEW_WISHES[k] && R.reviewConflicts(lastView.ctx.known.get(l.id)?.hints, [k], lastView.ctx.known.get(l.id)?.subRatings).length > 0));
   const musts = () => (quick.must || []).filter(k => quick.wishes.includes(k));
   const passes = l => !musts().some(k => breaks(l, k)) && passesFilters(l, filters);
   // A23: „nur neue“ blendet aus, was du schon geöffnet hast (dieselbe Grundlage wie der 👁-Marker)
@@ -365,10 +365,11 @@
       help = !seenHelp.off && n <= HELP_VIEWS;
       if (help && !paused) chrome.storage.local.set({ hints: { n } }).catch?.(() => {});
     }
-    lastView = { help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
+    lastView = { sp, help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
-    lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, listings: listings.length <= 300 ? listings : null, pick: r => shortlist(r, disliked) }) : [];
+    lastView.mixed = X?.mixedUnits(pool) || null;
+    lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, checkin: sp.checkin, listings: listings.length <= 300 ? listings : null, pick: r => shortlist(r, disliked) }) : [];
 
     // Empfehlungen für das Popup merken (nur die eigene Auswahl, lokal). R7: dieselbe Auswahl wie im Panel (ohne 👎, mit Filtern), Einheit dabei
     // Auch bei Filteränderungen neu schreiben (lastView.saveLast), sonst empfiehlt das Popup weiter ausgefilterte Unterkünfte
@@ -545,6 +546,12 @@
 
   // R6-34: große Zahl = Preis pro Nacht (aus dem Gesamtpreis geteilt durch die Nächte), klein darunter Gesamtpreis und pro Person.
   // Nur ein Gesamtpreis ohne Nächtezahl: dann steht der groß da.
+  // R7-514: für Gruppen zusätzlich der Preis je echtem Schlafplatz (Schlafsofa halb); nur wenn die Bettarten bekannt sind
+  function perBedLine(l, nights, M) {
+    const n = lastView.ctx.people > 2 && nights && !l.monthly && l.rank.stay != null ? R.realSleeps(l) : null;
+    return n ? h('div', { class: 'muted per-bed' }, t('search.perBed', { p: M(l.rank.stay / nights / n) })) : null;
+  }
+
   function priceBlock(l, nights) {
     if (l.totalPrice == null) return null;
     const M = v => R.money(v, l.currency);
@@ -553,7 +560,9 @@
     const total = perNight != null && l.rank.stay != null && (l.isTotal || nights) ? `${l.rank.stayEstimated ? '≈ ' : ''}${M(l.rank.stay)} ${t('search.unit.total')}` : null;
     return h('div', { class: 'price' }, h('b', {}, M(perNight ?? l.totalPrice)),
       h('div', { class: 'muted' }, [perNight != null ? t('search.unit.night') : l.monthly ? t('search.unit.month') : t('search.unit.total'), total,
-        l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''));
+        l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''),
+      perBedLine(l, nights, M),
+      l.deal ? h('div', { class: 'muted deal' }, SMC.dealText(l.deal, lastView.sp)) : null);
   }
   const cut = (s, n) => { const a = Array.from(String(s || '')); return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); }; // R7: Emoji nicht zerschneiden
   // R7-692: die Gründe dieser Karte als ein Satz; ohne Summarizer steht kein Knopf da (ein Hinweis steht im Panel)
@@ -771,6 +780,8 @@
       lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
       wishNote ? h('div', { class: 'muted sm-wishnote', role: 'status' }, t('search.wishesFromFinder')) : null,
       lastView.tripRejected ? h('div', { class: 'err muted', role: 'status' }, h('b', {}, t('search.tripMismatch.head')), ' ', t('search.tripMismatch.body', { city: cut(lastView.tripRejected.city || '?', 40) })) : null,
+      // R7-517: gemischte Gesamt-/Nachtpreise über die Seiten gehören sichtbar ins Panel, nicht in „Mehr zu dieser Seite“
+      lastView.mixed ? h('div', { class: 'warn sm-mixed', role: 'status' }, SMC.warnText('⚠️ ' + lastView.mixed)) : null,
       lacking.length ? h('div', { class: 'err muted' }, SMC.warnText(t('search.lacking', { list: lacking.join(', ') }))) : null,
       budgetRow,
       trip?.budget ? null : budgetModeUi,

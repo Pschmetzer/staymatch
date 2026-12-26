@@ -723,7 +723,14 @@
     return h('div', { class: 'muted spots' }, t('spots.line', { list: near.map(s => `${SPOT_ICONS[s.k]} ${t('spots.' + s.k)} ${s.name} ≈ ${dist(s.d)}`).join(' · ') }));
   }
 
-  const SMC = window.StayMatchContent = { spotLine, alive, onStop, setMin, warnText, sourceIcon, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  // R7-501: Rabatt-Hinweis mit den Daten, für die er gilt
+  function dealText(kind, sp) {
+    if (kind !== 'lastMinute' && kind !== 'earlyBird') return null;
+    const deal = t('deal.' + kind), day = d => I18n.date(new Date(d + 'T12:00:00'), { day: 'numeric', month: 'short' });
+    return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
+  }
+
+  const SMC = window.StayMatchContent = { spotLine, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
