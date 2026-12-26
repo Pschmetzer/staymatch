@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { bootApp, search, until, hasDom, web } = require('./helpers/web');
+const { bootApp, search, until, hasDom, web } = require('./helpers/app-dom');
 const opts = { skip: !hasDom && 'jsdom fehlt' };
 
 async function boot(o = {}) {
@@ -205,7 +205,8 @@ async function makeLink() {
 test('682: der Link bringt die Top 8 mit; der Empfänger sieht sie, bevor die Suche fertig ist', opts, async () => {
   const { url, top, short } = await makeLink();
   const s = await globalThisSM().shareRead(url.split('#t=')[1]);
-  assert.deepEqual(s.results.map(r => [r.name, r.total, r.scores]), top.map(a => [a.name, a.group.total, [...a.group.scores]]));
+  const plain = x => JSON.parse(JSON.stringify(x)); // Felder aus dem jsdom-Fenster haben eigene Prototypen
+  assert.deepEqual(plain(s.results.map(r => [r.name, r.total, r.scores])), plain(top.map(a => [a.name, a.group.total, a.group.scores])));
   assert.ok(short.length < url.length);
   assert.deepEqual((await globalThisSM().shareRead(short.split('#t=')[1])).results, []);
   // Empfänger ohne Netz für die Städtedaten: die Liste aus dem Link steht trotzdem
