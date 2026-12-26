@@ -30,3 +30,23 @@ test('in der App: eine Suche bringt das erste Abzeichen', { skip: !hasDom && 'js
   assert.equal(JSON.parse(w.localStorage.getItem('sm_history')).length, 1);
   assert.deepEqual(w.errors, []);
 });
+
+test('Reise-DNA: erst ab drei Reisen, Schnitt und Abneigungen', () => {
+  const e = (q, w) => ({ q, d: '1', w });
+  assert.equal(P.dna([e('a', { party: 1 })]), null);
+  const d = P.dna([e('a', { party: -1, chill: 1 }), e('b', { party: -0.5, chill: 1, food: 0.5 }), e('c', { party: 0, chill: 1, food: 1 })]);
+  assert.equal(d.trips, 3);
+  assert.deepEqual(d.top, [{ k: 'chill', pct: 67 }, { k: 'food', pct: 33 }]);
+  assert.deepEqual(d.dislikes, ['party']);
+});
+
+test('in der App: DNA als Wünsche übernehmen', { skip: !hasDom && 'jsdom fehlt' }, () => {
+  const e = q => ({ q, d: '1', w: { party: 1, chill: 0 } });
+  const w = bootApp({ storage: { sm_history: [e('a'), e('b'), e('c')] } }), $ = id => w.document.getElementById(id);
+  w.eval(fs.readFileSync(path.join(web, 'app-profil.js'), 'utf8'));
+  $('dnaUse').click();
+  assert.equal(w.SMApp.people()[0].custom.party, 1);
+  $('dnaReset').click();
+  assert.equal($('dna').hidden, true);
+  assert.deepEqual(w.errors, []);
+});

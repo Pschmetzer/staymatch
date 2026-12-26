@@ -326,6 +326,15 @@
     'Bewerte 5 Viertel.': 'Rate 5 neighbourhoods.',
     'Deine Abzeichen ({n} von {m})': 'Your badges ({n} of {m})',
     'Nur in diesem Browser gezählt.': 'Counted in this browser only.',
+    '🧬 Deine Reise-DNA': '🧬 Your travel DNA',
+    'Noch {n} Reisen, dann steht dein Profil.': '{n} more trips and your profile is ready.',
+    '{label}: {pct} %': '{label}: {pct}%',
+    'Aus {n} Reisen:': 'From {n} trips:',
+    'Stört dich: {list}': 'Bothers you: {list}',
+    'Als meine Wünsche übernehmen': 'Use as my wishes',
+    'Reise-DNA übernommen.': 'Travel DNA applied.',
+    'Verlauf löschen': 'Delete history',
+    'Der Verlauf (Stadt, Anreisetag, Gewichte) bleibt in diesem Browser.': 'The history (city, arrival day, weights) stays in this browser.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
