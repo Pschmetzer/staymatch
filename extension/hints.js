@@ -361,7 +361,8 @@
   const NOT_AFTER = U(new RegExp(String.raw`^\s+(?:(?:it|they)\s+)?(?:war|ist|waren|sind|was|is|were|are)\s+(?:(?:es|das|er|sie)\s+)?(?:(?:leider|gar|überhaupt|really)\s+)?(?:nicht|not)(?:\s+at all)?` + END));
   // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
   function hintCounts(text) {
-    const sentences = String(text || '').split(/(?<=[.!?\n])\s+/);
+    // Zeilenumbruch beendet den Satz: sonst verneint „Mai 2026“ aus dem Kopf (italienisch „mai“ = nie) die erste Textzeile
+    const sentences = String(text || '').split(/(?<=[.!?])\s+|\n+/);
     const counts = new Map();
     for (const raw of sentences) {
       NOT_ONLY_G.lastIndex = 0;
@@ -387,7 +388,48 @@
   }
   const hintText = e => e.negated && I18n.has('hints.neg.' + e.id) ? t('hints.neg.' + e.id) : e.negated ? t('hints.not', { label: t('hints.l.' + e.id) }) : t('hints.l.' + e.id);
   // R7-112: gespeichert wird { key, positive, negated?, n }, nie ein Anzeigetext. Erkannt wird über key und positive.
-  const reviewHintData = text => hintCounts(text).map(e => ({ key: e.id, positive: e.pos, ...(e.negated ? { negated: true } : {}), n: e.n }));
+  // Backlog 189: mit den einzelnen Bewertungen (texts) zählen neuere mehr: bis 1 Jahr voll, bis 2 Jahre halb, älter ein Viertel,
+  // ohne lesbares Datum voll. Danach wird sortiert; stammt ein Stichwort nur aus Bewertungen über 2 Jahre, ist es „old“.
+  const YEAR_MS = 365 * 864e5;
+  const ageWeight = (date, now) => (date == null || now - date <= YEAR_MS ? 1 : now - date <= 2 * YEAR_MS ? 0.5 : 0.25);
+  const keyOf = e => (e.pos ? '+' : '-') + (e.negated ? 'n' : 'p') + e.id;
+  function reviewHintData(text, texts, now = Date.now()) {
+    const perReview = (texts || []).map(x => ({ date: reviewDate(x, now), found: hintCounts(x) }));
+    return hintCounts(text).map(e => {
+      let n = 0, weighted = 0, recent = false;
+      for (const r of perReview) {
+        const hit = r.found.find(f => keyOf(f) === keyOf(e));
+        if (!hit) continue;
+        n += hit.n;
+        weighted += hit.n * ageWeight(r.date, now);
+        if (r.date == null || now - r.date <= 2 * YEAR_MS) recent = true;
+      }
+      // was sich keiner einzelnen Bewertung zuordnen lässt, zählt voll
+      const data = { key: e.id, positive: e.pos, ...(e.negated ? { negated: true } : {}), n: e.n, ...(n && !recent && n >= e.n ? { old: true } : {}) };
+      return { data, weight: weighted + Math.max(0, e.n - n) };
+    }).sort((a, b) => b.weight - a.weight).map(x => x.data);
+  }
+  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
+  const MONTHS = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
+  const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
+  const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
+  const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
+  function reviewDate(text, now = Date.now()) {
+    const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
+    if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
+    if (!abs) return null;
+    return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
+  }
+  // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
+  function reviewMentions(texts, max = 3) {
+    const count = new Map();
+    for (const x of texts || []) for (const e of hintCounts(x)) {
+      if (e.pos) continue;
+      const c = count.get(keyOf(e)) || { key: e.id, positive: false, ...(e.negated ? { negated: true } : {}), mentions: 0 };
+      c.mentions++; count.set(keyOf(e), c);
+    }
+    return [...count.values()].filter(c => c.mentions >= 2).sort((a, b) => b.mentions - a.mentions).slice(0, max);
+  }
   // Früher gespeicherte Texte („⚠️ laut (2×)“, deutsch oder englisch) beim Lesen zurückübersetzen; Unbekanntes bleibt als Text
   function readHint(x) {
     if (typeof x !== 'string') return x || {};
@@ -405,12 +447,16 @@
   function hintLabel(x) {
     const e = readHint(x);
     const k = `${e.positive ? '👍' : '⚠️'} ${e.key ? hintText({ id: e.key, negated: e.negated }) : e.text || ''}`;
-    return e.n > 1 ? `${k} (${e.n}×)` : k;
+    const counted = e.n > 1 ? `${k} (${e.n}×)` : k;
+    return e.old ? `${counted} · ${t('hints.old')}` : counted;
   }
+  // Nur der Name eines Stichworts („laut“), ohne Zeichen und Zähler
+  const hintName = x => { const e = readHint(x); return e.key ? hintText({ id: e.key, negated: e.negated }) : e.text || ''; };
   // → ["👍 sauber", "⚠️ laut (2×)", …], häufigste zuerst
   const reviewHints = text => reviewHintData(text).map(hintLabel);
 
-  const warnings = hints => (hints || []).filter(x => !readHint(x).positive).map(hintLabel);
+  // Mängel, die nur noch alte Bewertungen nennen, sind keine Warnung mehr (sie stehen weiter bei den Stichworten)
+  const warnings = hints => (hints || []).filter(x => { const e = readHint(x); return !e.positive && !e.old; }).map(hintLabel);
   // Erste Warnung zu einer der Kennungen (angezeigt in der Sprache der Oberfläche), sonst undefined
   const findWarning = (hints, keys) => warnings((hints || []).filter(x => keys.includes(readHint(x).key)))[0];
 
@@ -498,5 +544,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName };
 })(typeof window !== 'undefined' ? window : globalThis);
