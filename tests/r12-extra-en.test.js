@@ -23,7 +23,7 @@ function boot(lang) {
     return { ok: true, status: 200, json: async () => JSON.parse(body), text: async () => body };
   };
   w.console.debug = () => {}; w.console.warn = () => {};
-  for (const f of ['core.js', 'i18n.js', 'i18n-en-extra.js', 'scoring.js', 'app.js', 'app-extra.js', 'gruppe.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
+  for (const f of ['core.js', 'i18n.js', 'i18n-en-extra.js', 'scoring.js', 'city-cache.js', 'app.js', 'app-extra.js', 'gruppe.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
   return w;
 }
 const tick = (ms = 0) => new Promise(r => setTimeout(r, ms));
