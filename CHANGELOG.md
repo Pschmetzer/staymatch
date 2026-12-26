@@ -4,6 +4,37 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Reiseplanung (IDEEN 817 bis 825)
+- Personen oder ganze Typen ein- und ausschalten („Wer fährt mit?“), ohne neu zu suchen.
+- Je Person „Ab wann schläfst du?“; daraus ergibt sich, wie sehr Lärm zählt.
+- „Wie reist ihr an?“: Parkhäuser und Park and Ride oder die Nähe zum Bahnhof zählen mit.
+- Auf Knopfdruck: kommende Viertel, häufigste Küchen und eine günstigere Stadt mit ähnlichen Vierteln.
+- Gemochte Viertel (♥) führen in der nächsten Stadt zu einem passenden Vorschlag.
+- Ankunftsplan für die Gruppe und ein Gruppenname aus dem Typ-Mix.
+
+### Viertel-Finder: Stadtgröße, Unterkünfte, Stabilität (I-644 bis I-646, I-648 bis I-652)
+- Die Mindestzahl an Orten je Viertel richtet sich nach der Größe der Stadt (5 bis 20 statt fest 10).
+- Hinweis, wenn laut OpenStreetMap im Umkreis keine Ferienwohnung, Pension oder Hostel liegt, und Hotel-Sterne als grober Preis-Hinweis (beides erst bei live geladenen Städten bzw. nach dem nächsten Vorab-Abruf).
+- „Knapp“, wenn der Rang bei etwas kleinerem oder größerem Umkreis stark springt.
+- Steile Viertel zählen mit dem Wunsch „Wenig Treppen“ weniger (Höhendaten für die 18 Vorab-Städte).
+- Baustellen zählen beim Lärm mit (ab dem nächsten Vorab-Abruf).
+- Plakette „Alle ≥ 60“, wenn in der Gruppe niemand darunter liegt.
+- Mit Plugin und auf Wunsch: „Mal was Neues“ wertet früher angesehene Viertel ab.
+
+### Plugin: Rabatt, Schlafplatz, Storno, Nachschau, Saison (R7-501 bis R7-503, R7-514 bis R7-520)
+- Last-Minute- und Frühbucher-Rabatt steht schon auf der Suchkarte, mit den Daten, für die er gilt.
+- Für Gruppen: Preis je echtem Schlafplatz auf jeder Karte (Schlafsofa zählt halb). Der Sternpreis rechnet mit Bayes-Sternen.
+- Die Storno-Abwägung nennt die Frist; die Warnung vor gemischten Gesamt- und Nachtpreisen steht offen im Panel.
+- „Morgen nochmal erinnern“ auf der Unterkunftsseite (optionale Rechte wie bei der Storno-Erinnerung).
+- Der Wunsch „sauber“ beachtet Airbnbs Teilnote Sauberkeit auch in der Suche.
+- Im Winter und Sommer zitiert die Unterkunftsseite Bewertungen aus deinem Reisemonat zu Kälte oder Hitze.
+
+### Viertel-Finder und Plugin: kleine Fehler (IDEEN 590 bis 594)
+- Viertel-Finder: Werden nicht alle Viertel gezeigt, nennt die Statuszeile die Zahl („Top 8 von 251“).
+- Viertel-Finder: Unter „In der Nähe“ stehen Sehenswürdigkeiten zuerst, Cafés ohne Wikidata-Eintrag hinter Parks und Stränden.
+- Viertel-Finder: Die Ortssuche fragt die Sprache so ab wie die vorab geladenen Städte.
+- Plugin: Nach dem Abreisetag wird die gespeicherte Reise gelöscht, auch ohne neuen Besuch der Website.
+
 ### Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)
 - Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.
 - Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.
