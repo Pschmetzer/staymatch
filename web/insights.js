@@ -121,6 +121,9 @@
     { id: 'pools', icon: '🏊', r: 2000, label: () => t('Freibäder und Hallenbäder'),
       q: um => `(nwr["leisure"~"^(sports_centre|water_park)$"]["sport"~"swimming"]["access"!~"^(private|no)$"]${um};nwr["amenity"="public_bath"]["access"!~"^(private|no)$"]${um};);out count;nwr["leisure"="swimming_pool"]["access"~"^(yes|public|permissive)$"]${um};out count;`,
       line: ([a, b]) => t('Schwimmbäder und Badeanstalten: {a}, öffentlich markierte Becken: {b}', { a, b }) },
+    { id: 'halal', icon: '🥙', r: 800, label: () => t('Halal und koscher'),
+      q: um => ['halal', 'kosher'].map(d => `nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["diet:${d}"~"^(yes|only)$"]${um};out count;`).join(''),
+      line: ([h, k]) => t('Lokale mit Angabe halal: {h}, koscher: {k}', { h, k }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

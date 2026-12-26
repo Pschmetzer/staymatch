@@ -44,3 +44,8 @@ test('Oberfläche: Haken zeigt Knopf, erst der Klick fragt, Fehler lässt wieder
   assert.match(card().querySelector('.xneeds').textContent, /öffentlich markierte Becken: 2.*Umkreis 2000 m/s);
   assert.deepEqual(w.errors, []);
 });
+
+test('Halal und koscher: je eine Zahl der Lokale', () => {
+  assert.match(I.needsQuery(['halal'], at), /diet:halal.*out count;.*diet:kosher.*out count;/);
+  assert.equal(line('halal'), 'Lokale mit Angabe halal: 1, koscher: 2');
+});
