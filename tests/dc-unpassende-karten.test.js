@@ -20,6 +20,13 @@ test('ausgegraut: zu wenig Betten, unter 4,5 Sterne, über Budget; die Plakette 
   const dim = id => cardOf(doc, id).firstElementChild.style.opacity;
   assert.equal(dim('111'), '');
   for (const id of ['222', '333', '444']) assert.equal(dim(id), '0.35', id);
+  // IDEEN 539: Kurzgrund steht in der Plakette, nicht nur im Tooltip
+  const badge = id => cardOf(doc, id).querySelector('[data-staymatch-badge]');
+  assert.match(badge('111').textContent, /^\d+$/);
+  assert.match(badge('222').textContent, /^\d+ · zu wenig Betten$/);
+  assert.match(badge('333').textContent, /^\d+ · unter 4,5 ★$/);
+  assert.match(badge('444').textContent, /^\d+ · zu teuer$/);
+  assert.match(badge('444').getAttribute('aria-label'), /zu teuer/);
   for (const id of ['111', '222', '333', '444']) {
     assert.equal(cardOf(doc, id).style.opacity, '', 'Karte selbst nie durchsichtig');
     assert.equal(cardOf(doc, id).querySelector('[data-staymatch-badge]').style.opacity, '');
