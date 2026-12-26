@@ -573,11 +573,11 @@
   // R6-35: je Karte nur die 3 wichtigsten Zeilen (eine Warnung zuerst gesichert, sonst Gründe), der Rest aufklappbar.
   // Betrugs-Hinweise stehen unter den Warnungen vorn; die Zahl versteckter Warnungen steht am Aufklapper.
   function splitLines(l, extra) {
-    const scam = t('rank.scam', { s: '' });
-    const warn = noPrice(l, l.rank.warn).sort((a, b) => b.startsWith(scam) - a.startsWith(scam));
+    const scam = R.isScamWarning;
+    const warn = noPrice(l, l.rank.warn).sort((a, b) => scam(b) - scam(a));
     const src = x => l.rank.src?.[x] || 'search';
     const why = noPrice(l, l.rank.why).map(x => ({ text: x, src: src(x) }));
-    const bad = warn.map(x => ({ text: '⚠️ ' + x, cls: 'warn', src: src(x) }));
+    const bad = warn.map(x => ({ text: '⚠️ ' + x, cls: 'warn', src: src(x), scam: scam(x) }));
     const info = [...(l.rank.info || []), ...extra].map(x => ({ text: x, cls: 'muted', src: src(x) }));
     const good = why.slice(0, 3 - Math.min(1, bad.length));
     const top = [...good, ...bad.slice(0, 3 - good.length)];
@@ -585,14 +585,7 @@
     const rest = [...why, ...bad, ...info].filter(x => !top.includes(x));
     return { top, rest };
   }
-  const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null, title: x.text === t('rank.proHost') ? tip('proHost') : null }, SMC.sourceIcon(x.src), SMC.warnText(x.text))));
-
-  // R6-37: Lagezeile wie bei Hotels. Nur mit Koordinaten (sonst dist null); Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
-  function distanceLine(area) {
-    if (area?.dist == null) return null;
-    const m = Math.round(area.dist / 50) * 50;
-    return h('div', { class: 'muted dist' }, t('search.distance', { d: m >= 1000 ? `${I18n.dec((area.dist / 1000).toFixed(1))} km` : `${m} m`, name: area.name }));
-  }
+  const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null, title: x.text === t('rank.proHost') ? tip('proHost') : null }, SMC.sourceIcon(x.src), SMC.warnText(x.text), x.scam ? [' ', SMC.scamHelp()] : null)));
 
   // R7-496: bei 1 bis 2 Nächten der Fixkosten-Anteil; kleine Fixgebühr (bis 10 %) hervorgehoben. Ab 25 % warnt schon die Wertung.
   function feeLine(l, nights) {
@@ -853,7 +846,7 @@
         notRecommended(l) ? h('div', { class: 'warn' }, h('b', {}, notRecommended(l))) : null,
         // R6-13: Hotel-Art (und Sterne aus dem Titel, keine geprüfte Klassifizierung)
         l.rank.hotel ? h('div', { class: 'muted hotel-class' }, `🏨 ${t(`search.hotel.${l.rank.hotel.type}`)}${l.rank.hotel.stars ? ` · ${t('search.hotel.stars', { n: l.rank.hotel.stars })}` : ''}`) : null,
-        distanceLine(l.rank.area),
+        ...SMC.areaLines(l.rank.area),
         l.rank.visitWarnings.length ? h('div', { class: 'warn visit-flag' }, t('search.visitFlag', { n: l.rank.visitWarnings.length })) : null,
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         // R6-34 (main): großer Preis pro Nacht; R6-123: der Preistext der Wertung steht nur hier, nicht doppelt in der Liste
