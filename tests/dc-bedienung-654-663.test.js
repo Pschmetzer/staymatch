@@ -55,3 +55,18 @@ test('655: Typ per Emoji-Knopf wählen, auch mit den Pfeiltasten; der Fokus blei
   group().querySelector('[data-type="quiet"]').click();
   assert.equal(checked().dataset.type, 'quiet');
 });
+
+test('657: doppelte Namen werden nummeriert (Tippen, Einfügen aus Text, Hinzufügen)', opt, async () => {
+  const w = bootApp({ storage: { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }] } });
+  const names = () => [...w.document.querySelectorAll('#people .person input')].map(x => x.value);
+  const second = w.document.querySelectorAll('#people .person input')[1];
+  second.focus(); second.value = 'lena'; second.dispatchEvent(new w.Event('input', { bubbles: true })); second.blur();
+  assert.deepEqual(names(), ['Lena', 'lena 2']);
+  assert.equal(w.SMApp.people()[1].name, 'lena 2');
+  get(w)('paste').value = 'Lena party, Mia sights, Mia chill';
+  get(w)('pasteAdd').click();
+  assert.deepEqual(names(), ['Lena', 'lena 2', 'Lena 3', 'Mia', 'Mia 2']);
+  get(w)('paste').value = 'Ada, Ada'; get(w)('pasteGo').click();
+  assert.deepEqual(names(), ['Ada', 'Ada 2']);
+  assert.equal(w.SMUniqueName('Person 2', [{ name: 'Person 2' }]), 'Person 3');
+});

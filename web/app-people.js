@@ -29,6 +29,14 @@
     label.appendChild(sel);
     box.appendChild(label);
   };
+  // Doppelte Namen nummerieren (IDEEN 657): „Lena“ gibt es schon → „Lena 2“. Groß/klein zählt nicht als Unterschied.
+  const key = n => String(n).trim().toLowerCase();
+  root.SMUniqueName = function (name, others) {
+    const taken = new Set(others.map(o => key(o.name)));
+    if (!key(name) || !taken.has(key(name))) return name;
+    const base = String(name).trim().replace(/\s+\d+$/, '').slice(0, 37); // „Person 2“ → „Person 3“, nicht „Person 2 2“
+    for (let n = 2; ; n++) if (!taken.has(key(`${base} ${n}`))) return `${base} ${n}`;
+  };
   // Typ als Emoji-Knöpfe (IDEEN 655): eine Radiogruppe (Pfeiltasten), die die unsichtbare Auswahlliste bedient
   root.SMTypes = function (box, sel, name) {
     const doc = box.ownerDocument, group = doc.createElement('div');
