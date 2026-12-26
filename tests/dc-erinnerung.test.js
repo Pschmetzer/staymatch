@@ -40,3 +40,12 @@ test('Seite: merken, anzeigen, löschen', { skip: !JSDOM && 'jsdom fehlt' }, () 
   $('entries').querySelector('button').click();
   assert.equal($('entries').children.length, 0); assert.equal($('cardBox').hidden, true);
 });
+
+test('Jahresrückblick: zählt nur das Jahr, häufigste Art zuerst', () => {
+  const e = (area, date, vibe, stars) => ({ city: 'Rom', area, date, vibe, stars });
+  const list = [e('A', '2026-01-01', 'party', 3), e('B', '2026-03-01', 'party', 5), e('C', '2026-04-01', 'chill', 0), e('D', '2025-04-01', 'chill', 1)];
+  const w = M.wrapped(list, '2026');
+  assert.deepEqual([w.places, w.vibes[0], w.stars, w.best.area], [3, ['party', 2], 4, 'B']);
+  assert.equal(M.wrappedLines(w, false)[0], 'Du warst 2× in: Party-Viertel');
+  assert.equal(M.wrapped(list, '2024'), null);
+});

@@ -24,12 +24,37 @@
   }
   const starText = n => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '');
 
-  const api = { VIBES, cleanEntry, cleanList, addEntry, fromHash, starText };
+  // Jahresrückblick aus den gemerkten Orten; null, wenn es im Jahr keine gibt
+  function wrapped(list, year) {
+    const mine = cleanList(list).filter(e => e.date.startsWith(year + '-'));
+    if (!mine.length) return null;
+    const count = f => [...mine.reduce((m, e) => m.set(f(e), (m.get(f(e)) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
+    const rated = mine.filter(e => e.stars);
+    return {
+      year: String(year), places: mine.length, cities: count(e => e.city), vibes: count(e => e.vibe),
+      stars: rated.length ? Math.round(10 * rated.reduce((n, e) => n + e.stars, 0) / rated.length) / 10 : 0,
+      best: [...rated].sort((a, b) => b.stars - a.stars || b.date.localeCompare(a.date))[0] || null,
+    };
+  }
+  function wrappedLines(w, en) {
+    const [vibe, n] = w.vibes[0], name = VIBES[vibe][en ? 1 : 0];
+    const out = [
+      en ? `You stayed ${n}× in a ${name}` : `Du warst ${n}× in: ${name}`,
+      en ? `${w.places} ${w.places === 1 ? 'stay' : 'stays'} in ${w.cities.length} ${w.cities.length === 1 ? 'city' : 'cities'}` : `${w.places} ${w.places === 1 ? 'Aufenthalt' : 'Aufenthalte'} in ${w.cities.length} ${w.cities.length === 1 ? 'Stadt' : 'Städten'}`,
+      en ? `Most often: ${w.cities[0][0]}` : `Am häufigsten: ${w.cities[0][0]}`,
+      ...w.vibes.slice(1, 3).map(([v, c]) => `${c}× ${VIBES[v][en ? 1 : 0]}`),
+    ];
+    if (w.stars) out.push(en ? `Average rating ${w.stars} of 5` : `Im Schnitt ${String(w.stars).replace('.', ',')} von 5 Sternen`);
+    if (w.best) out.push(en ? `Favourite: ${w.best.area}, ${w.best.city}` : `Liebling: ${w.best.area}, ${w.best.city}`);
+    return out;
+  }
+
+  const api = { VIBES, cleanEntry, cleanList, addEntry, fromHash, starText, wrapped, wrappedLines };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 
   const en = !/^de\b/i.test(navigator.language || 'de');
-  const EN = { head: 'Trip memory card', intro: 'Where did you stay and how was it? Everything stays in this browser; photos are neither saved nor uploaded.', city: 'City', area: 'Neighbourhood', date: 'Arrival', vibe: 'Kind of quarter', stars: 'Rating', note: 'What stays with you?', save: 'Remember', list: 'Remembered places', empty: 'Nothing yet. In the neighbourhood search every area has “Remember after the trip”.', card: 'Make a card', photos: 'Photos (up to 4)', make: 'Draw card', download: 'Save as image' };
+  const EN = { head: 'Trip memory card', intro: 'Where did you stay and how was it? Everything stays in this browser; photos are neither saved nor uploaded.', city: 'City', area: 'Neighbourhood', date: 'Arrival', vibe: 'Kind of quarter', stars: 'Rating', note: 'What stays with you?', save: 'Remember', list: 'Remembered places', empty: 'Nothing yet. In the neighbourhood search every area has “Remember after the trip”.', card: 'Make a card', wrapped: 'Your year in travel', year: 'Year', makeYear: 'Draw review', photos: 'Photos (up to 4)', make: 'Draw card', download: 'Save as image' };
   const say = (d, e) => (en ? e : d);
   const $ = id => document.getElementById(id);
   const el = (tag, text) => { const x = document.createElement(tag); if (text != null) x.textContent = text; return x; };
@@ -66,7 +91,24 @@
     sel.textContent = ''; for (const c of cities) sel.add(new Option(c, c));
     if (cities.includes(was)) sel.value = was;
     $('cardBox').hidden = !list.length;
+    const years = [...new Set(list.map(e => e.date.slice(0, 4)))].sort().reverse(), ys = $('year'), wasY = ys.value;
+    ys.textContent = ''; for (const y of years) ys.add(new Option(y, y));
+    if (years.includes(wasY)) ys.value = wasY;
+    $('yearBox').hidden = !list.length; showYear();
   }
+  function showYear() {
+    const w = wrapped(list, $('year').value), ul = $('yearList');
+    ul.textContent = ''; $('yearCanvas').hidden = true; $('yearSave').hidden = true;
+    for (const line of w ? wrappedLines(w, en) : []) ul.append(el('li', line));
+  }
+  $('year').onchange = showYear;
+  $('yearMake').onclick = () => {
+    const w = wrapped(list, $('year').value); if (!w) return;
+    const title = say(`Mein Reisejahr ${w.year}`, `My ${w.year} in travel`), lines = wrappedLines(w, en);
+    const ok = paint($('yearCanvas'), title, lines.map(l => [l, '']), []);
+    $('yearCanvas').hidden = !ok; $('yearSave').hidden = !ok; $('yearCanvas').setAttribute('aria-label', `${title}: ${lines.join(', ')}`);
+  };
+  $('yearSave').onclick = () => download($('yearCanvas'), 'staymatch-reisejahr.png');
   $('add').addEventListener('submit', ev => {
     ev.preventDefault();
     const entry = cleanEntry(Object.fromEntries(['city', 'area', 'date', 'vibe', 'stars', 'note'].map(id => [id, $(id).value])));

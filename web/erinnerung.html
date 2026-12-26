@@ -35,6 +35,13 @@
 <p><button type="button" id="make" data-t="make">Karte zeichnen</button> <button type="button" id="save" hidden data-t="download">Als Bild speichern</button> <span id="cardMsg" role="status"></span></p>
 <canvas id="canvas" width="1080" height="1350" role="img" hidden></canvas>
 </section>
+<section id="yearBox" hidden>
+<h2 data-t="wrapped">Dein Reise-Jahr</h2>
+<p><label><span data-t="year">Jahr</span> <select id="year"></select></label></p>
+<ul id="yearList"></ul>
+<p><button type="button" id="yearMake" data-t="makeYear">Rückblick zeichnen</button> <button type="button" id="yearSave" hidden data-t="download">Als Bild speichern</button></p>
+<canvas id="yearCanvas" width="1080" height="1350" role="img" hidden></canvas>
+</section>
 </main>
 <footer><a href="/datenschutz">Datenschutz</a> · <a href="/app">Viertel-Finder</a> · <a href="/">Startseite</a></footer>
 <script src="/erinnerung.js"></script>
