@@ -22,7 +22,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 14. ✅⚪ CSS für `.strip h3` ist ungenutzt (Leiste nutzt `<p><strong>`). Entweder echte `h3` verwenden (besser für Gliederung) oder CSS löschen.
 15. ✅⚪ Lumina-Hero-Platz (`#lumina`, `sm-lumina`, ca. 25 Zeilen) ist toter Code laut `LUMINA-PROMPTS.md` („bleibt aus“). Entfernen oder anders nutzen.
 16. ✅⚪ CSS-Block `.cmp` steht mitten im Hero-Panel-Bereich. Aufräumen. [x] _(Status: PR; `.cmp`-Regeln aus dem Hero-Panel-Bereich vor den Fairness-Block verschoben, Darstellung unverändert)_ [dc-task:3720474013]
-17. 🟡⚪ Viele Inline-Styles (`style="padding-top:0"` 7×, Bars-`h4`, Intro-Abstände). Durch Klassen ersetzen. _(Teilweise: neue Abschnitte nutzen `.tight`, einige `style=`-Attribute bleiben)_
+17. ✅⚪ Viele Inline-Styles (`style="padding-top:0"` 7×, Bars-`h4`, Intro-Abstände). Durch Klassen ersetzen. [x] _(Schon im offenen PR #276: die style=-Attribute in index.html und en.html sind dort durch Klassen ersetzt)_ [dc-task:1170349776]
 18. ✅⚪ `theme-color` ändert sich beim Umschalten Hell/Dunkel nicht. Im Klick-Handler mitsetzen.
 
 ## B. Hero (erster Eindruck)
