@@ -858,7 +858,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 713. 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S)
 714. [x] 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:0915461398]
 715. [x] 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:3326326235]
-716. 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S)
+716. [x] 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:3499910351]
 717. 🟠 Gespeicherte Unterkünfte im Speicher des Content-Scripts vorhalten und über `storage.onChanged` aktualisieren, statt bei jeder Änderung alles zu lesen (`content.js:103`). (S)
 718. 🟠 `getComputedStyle` nicht bei jedem Neuaufbau für jede Karte aufrufen (`content.js:141`). (S)
 719. 🟠 `homepage_url` im Manifest auf die Website. (S)
