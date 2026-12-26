@@ -75,9 +75,18 @@
   // R6-298: „lieber nicht“ schließt nichts aus, zieht aber bei „zu viel“ Punkte ab. „Zu viel“ wie beim Veto: norm.crowd (Anzahlen, setzt annotateCentre)
   const SOFT_POINTS = 15, SOFT_MAX = 30;
   const softHits = (norm, p) => ((p && p.soft) || []).filter(k => norm.crowd ? (norm.crowd[k] || 0) >= vetoLimit(k, norm.r) : (norm[k] || 0) >= VETO_LIMIT);
-  // Lärmabzug für Chill-Typen (bis NOISE_POINTS): Hauptstraßen und Gleise. „Ruhig“ hat sie schon in der Ruhe-Schätzung, eigene Regler gelten wie gestellt.
+  // Lärmabzug für Chill-Typen (bis NOISE_POINTS): Hauptstraßen, Gleise, Baustellen (I-650). „Ruhig“ hat sie schon in der Ruhe-Schätzung, eigene Regler gelten wie gestellt.
   const NOISE_POINTS = 10;
   const noisePenalty = (norm, p) => (norm.noise && p && !p.custom && (p.type === 'chill' || p.type2 === 'chill') ? Math.round(NOISE_POINTS * norm.noise * (p.type === 'chill' ? (p.type2 ? 100 - (p.mix || 50) : 100) : (p.mix || 50)) / 100) : 0);
+  // Hangneigung (I-649): Abzug, wenn die Gruppe „Wenig Treppen“ wünscht (p.hill). Bis SLOPE_FLAT % nichts, ab SLOPE_STEEP % voll.
+  const HILL_POINTS = 10, SLOPE_FLAT = 6, SLOPE_STEEP = 14;
+  const hillPenalty = (norm, p) => (p && p.hill && norm.slope > SLOPE_FLAT ? Math.round(HILL_POINTS * Math.min(1, (norm.slope - SLOPE_FLAT) / (SLOPE_STEEP - SLOPE_FLAT))) : 0);
+  // „Mal was Neues“ (I-652): Viertel, in denen du dir früher schon Unterkünfte angesehen hast, zählen weniger.
+  // Die Punkte kommen auf Wunsch aus dem Plugin (bridge.js); ohne setVisited([…]) ändert sich nichts.
+  const VISITED_POINTS = 10, VISITED_M = 600;
+  let visitedSpots = [];
+  const setVisited = list => { visitedSpots = (Array.isArray(list) ? list : []).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])).map(([lat, lon]) => ({ lat, lon })); };
+  const visitedPenalty = norm => (norm.visited ? VISITED_POINTS : 0);
   const softPenalty = (norm, p) => Math.min(SOFT_MAX, softHits(norm, p).length * SOFT_POINTS);
   function compareAreas(a, b, people) {
     // Wer insgesamt etwas nicht will (Summe der Gewichte < 0), für den ist weniger davon der Sieg
@@ -159,6 +168,7 @@
   const BEACH_WEIGHT = 3, BEACH_REACH = 1.875;
   const isBeach = p => !!(p.tags && p.tags.natural === 'beach');
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
+  const NOISE_NEAR = 300, NOISE_BARS = 12; // R8-B7: ab 12 Bars/Clubs im 300-m-Umkreis zählt der Nahlärm voll
   function scoreAreas(areas, pois, radius = RADIUS.area, refAreas = areas) { // refAreas: schon bewertete Viertel als Bezug (Punkt-Check, R5-161)
     const keys = Object.keys(CATEGORIES);
     const near = Math.min(RADIUS.disturb, radius); // „stört mich“ zählt nur im Umkreis von 150 m (nie größer als der Wertungsradius)
@@ -175,6 +185,7 @@
     }
     for (const a of areas) {
       a.counts = zero(); a.sums = zero(); a.nearSums = zero(); a.nearest = Object.fromEntries(keys.map(k => [k, null]));
+      a.barsNear = 0;
       const gy = Math.floor(a.lat / cy), gx = Math.floor(a.lon / cx);
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         for (const p of grid.get(`${gy + dy},${gx + dx}`) || []) {
@@ -183,6 +194,7 @@
           const reach = radius * (beach ? BEACH_REACH : isCafe(p) ? CAFE_REACH : REACH[p.cat] || 1);
           const w = poiWeight(p) * (beach ? BEACH_WEIGHT : 1), edge = Math.max(0, d - Math.sqrt(areaOf(p)) / 2); // große Fläche: der Rand ist näher als die Mitte
           if (edge <= reach) a.sums[p.cat] += w * (1 - 0.5 * (edge / reach)); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
+          if (d <= NOISE_NEAR && (p.cat === 'party' || p.cat === 'clubs')) a.barsNear++; // unabhängig vom gewählten Umkreis
           if (d > radius) continue;
           a.counts[p.cat]++;
           if (d <= near) a.nearSums[p.cat] += w * (1 - 0.5 * (d / near)); // gleicher Abfall, nur im kleinen Umkreis (R5-55)
@@ -242,8 +254,11 @@
       if (a.nearNorm) Object.defineProperty(a.norm, 'near', { value: a.nearNorm, enumerable: false, configurable: true, writable: true }); // „stört mich“ aus dem engen Umkreis
       if (a.counts) Object.defineProperty(a.norm, 'crowd', { value: a.counts, enumerable: false, configurable: true, writable: true });
       Object.defineProperty(a.norm, 'r', { value: r, enumerable: false, configurable: true, writable: true });
-      // Straßen und Gleise am Viertelpunkt (Spalte noise: 1..101, nur in vorab geladenen Städten), 0..1
+      // Straßen, Gleise und Baustellen am Viertelpunkt (Spalte noise: 1..101, nur in vorab geladenen Städten), 0..1
       if (a.noise) Object.defineProperty(a.norm, 'noise', { value: (a.noise - 1) / 100, enumerable: false, configurable: true, writable: true });
+      if (a.slope != null) Object.defineProperty(a.norm, 'slope', { value: a.slope, enumerable: false, configurable: true, writable: true });
+      a.visited = visitedSpots.some(v => distM(a, v) <= VISITED_M);
+      Object.defineProperty(a.norm, 'visited', { value: a.visited, enumerable: false, configurable: true, writable: true });
       Object.defineProperty(a.norm, 'quiet', { value: quietScore(a) / 100, enumerable: false, configurable: true, writable: true });
       // Luxusorte heben die Preislage höchstens um 0,1 (R6-181)
       const s = 0.65 * (1 - Math.min(1, a.centerDist / dmax)) + 0.35 * ((a.norm && a.norm.sights) || 0) + 0.1 * ((a.norm && a.norm.lux) || 0) + shift;
@@ -302,6 +317,12 @@
   function isSecretTip(a, best, medCentre) {
     return a.group.total < best && a.group.total >= best - 10 && (a.norm.sights || 0) < 0.45 && (a.norm.party || 0) < 0.45 && a.centerDist > medCentre;
   }
+  // R6-318: Wunsch „Ruhig“ gilt auch für die Gegend: Bars und Clubs zählen für alle um 0,3 weniger
+  const QUIET_WISH = 0.3;
+  const quietWish = w => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, k === 'party' || k === 'clubs' ? Math.round(Math.max(-1, v - QUIET_WISH) * 10) / 10 : v]));
+  // R6-317: Passt das Budget pro Zimmer und Nacht zu Hotel-Stil in dieser Preislage? Grobe Schätzung, keine echten Preise.
+  const LUX_NEED = [0, 120, 150, 200]; // Index = tier; 150 € wie die Budget-Warnung der App
+  const budgetFit = (tier, room) => (room > 0 ? { fits: room >= LUX_NEED[tier], need: LUX_NEED[tier] } : null);
   // Durchschnitt der Anzahl je Kategorie über alle bewerteten Viertel
   function cityStats(areas) {
     const keys = Object.keys(CATEGORIES), out = Object.fromEntries(keys.map(k => [k, 0]));
@@ -361,7 +382,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
+    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -395,7 +416,7 @@
   // Wie setzt sich der Wert einer Person zusammen? Punkte je Kategorie (positiv hilft, negativ stört).
   // Die Summe ist genau der Wert: erst ungerundet, dann nach größtem Rest verteilt. score/person: angezeigter Wert und Person (Ruhe-Anteil, „lieber nicht“).
   const softLabel = k => t('Lieber nicht: {label}', { label: cl(k) });
-  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise)'); // außerhalb von breakdown, dort heißt eine Variable t
+  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise, Baustellen)'), hillLabel = () => t('Steigungen'), seenLabel = () => t('Schon angesehen'); // außerhalb von breakdown, dort heißt eine Variable t
   function breakdown(norm, weights, score, person) {
     let t = 0, neg = 0, sp = 0;
     const use = Object.entries(weights).filter(([k]) => k !== norm.noData);
@@ -412,6 +433,9 @@
     if (an) out.push({ key: 'anchor', label: anchorLabel(), pts: 100 * an * norm.anchor });
     const noise = noisePenalty(norm, person);
     if (noise) out.push({ key: 'noise', label: noiseLabel(), pts: -noise });
+    const hill = hillPenalty(norm, person);
+    if (hill) out.push({ key: 'hill', label: hillLabel(), pts: -hill });
+    if (norm.visited) out.push({ key: 'visited', label: seenLabel(), pts: -VISITED_POINTS });
     // „lieber nicht“ (R6-298) als eigene Zeile je Kategorie, damit die Summe zum Wert passt (vor dem Runden, wie alle Zeilen)
     let left = softPenalty(norm, person);
     for (const k of softHits(norm, person)) { const pts = Math.min(SOFT_POINTS, left); if (!pts) break; left -= pts; out.push({ key: k, cat: k, label: softLabel(k), pts: -pts }); }
@@ -586,13 +610,16 @@
   // ---- Hilfen der Web-App ohne DOM (testbar in Node) ----
   // Welche Viertel kommen in die Liste? Genug Orte, genug von dem, was die Gruppe sucht, nicht zu weit vom Zentrum.
   // Kategorien, für die die Stadt kaum Daten hat (z. B. Einkaufen in älteren Vorab-Dateien), entscheiden nicht mit.
+  // Mindestzahl an Orten je nach Stadtgröße (I-644): ein Zehntel des Medians aller Viertel, zwischen 5 (Dorf) und 20 (Metropole)
+  const totalOf = a => Object.values(a.counts).reduce((x, y) => x + y, 0);
+  const minPlaces = areas => Math.max(5, Math.min(20, Math.round(median(areas.map(totalOf)) / 10)));
+  const withPlaces = areas => { const min = minPlaces(areas); return areas.filter(a => totalOf(a) >= min); };
   function eligibleAreas(areas, ppl, maxC = 0) {
     // Clubs sind fast überall selten: sie entscheiden nicht mit und lösen keinen „kaum Daten“-Hinweis aus
     const want = Object.keys(CATEGORIES).filter(k => k !== 'transit' && k !== 'food' && k !== 'clubs' && k !== areas[0]?.norm?.noData && ppl.some(p => (p.w || weightsOf(p))[k] >= 0.3));
     const empty = want.filter(k => areas.filter(a => a.counts[k] >= 2).length < Math.max(5, areas.length * 0.1)); // zu wenig Daten in der Stadt
     const relevant = want.filter(k => !empty.includes(k));
-    const withData = areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10
-      && (!relevant.length || relevant.reduce((x, k) => x + a.counts[k], 0) >= 2) && (!maxC || a.centerDist <= maxC));
+    const withData = withPlaces(areas).filter(a => (!relevant.length || relevant.reduce((x, k) => x + a.counts[k], 0) >= 2) && (!maxC || a.centerDist <= maxC));
     return { withData, relevant, empty };
   }
   // Länder-/Zusatzwörter, die einen Städtenamen nur ergänzen („Rom, Italien“). Alles andere nach dem Komma („Paris, Texas“) ist ein anderer Ort.
@@ -817,10 +844,11 @@
     const by = new Map(cats.map(k => [k, []]));
     for (const p of pois) if (p.name && by.has(p.cat) && distM(a, p) < r) by.get(p.cat).push(p);
     const groups = [...by].map(([cat, list]) => {
-      list.sort((x, y) => (y.tags.wikidata ? 1 : 0) - (x.tags.wikidata ? 1 : 0) || distM(a, x) - distM(a, y));
+      // Cafés zählen als Chill, sind aber selten das Ziel: ohne Wikidata stehen sie hinter Parks und Stränden
+      list.sort((x, y) => (y.tags.wikidata ? 1 : 0) - (x.tags.wikidata ? 1 : 0) || isCafe(x) - isCafe(y) || distM(a, x) - distM(a, y));
       const seen = new Set();
       return [cat, list.filter(p => !seen.has(p.name) && !!seen.add(p.name)).slice(0, HL_PER_CAT)];
-    }).filter(([, list]) => list.length);
+    }).filter(([, list]) => list.length).sort(([x], [y]) => (y === 'sights') - (x === 'sights')); // Sehenswürdigkeiten zuerst
     grpCache.set(a, { pois, key, groups });
     return groups;
   }
@@ -832,11 +860,24 @@
       return `${link(`https://www.openstreetmap.org/?mlat=${+p.lat}&mlon=${+p.lon}#map=18/${+p.lat}/${+p.lon}`, name, t('{name} in OpenStreetMap (neuer Tab)', { name }))} ${link(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ll)}`, 'Maps ↗', t('{name} in Google Maps (neuer Tab)', { name }))}`;
     }).join(' · ')}</li>`).join('')}</ul>`;
   }
+  // R6-319: norm ist bis zum Stadt-Spitzenwert die Wurzel des Anteils (× 0,9). Balken und Netz zeigen den Anteil selbst: halb lang = halb so viel.
+  // Die Bahn zählt nach Weg zur Station und ist schon linear.
+  const shownShare = (norm, k) => { const v = Math.max(0, Math.min(1, norm[k] || 0)); return k === 'transit' ? v : v >= 0.9 ? 1 : (v / 0.9) ** 2; };
+  // R6-321: Bahn, Zentrum und Preislage für die Vergleichstabelle. ✓ für den kürzesten Weg (nie für alle); die Preislage ist weder gut noch schlecht.
+  function compareFacts(areas) {
+    const near = vals => { const known = vals.filter(v => v != null), best = Math.min(...known), wins = vals.map(v => v === best); return wins.every(Boolean) ? vals.map(() => false) : wins; };
+    const tr = areas.map(a => a.nearest && a.nearest.transit), ce = areas.map(a => a.centerDist);
+    return [
+      { label: t('Abstand zur Bahn'), cells: tr.map(v => v == null ? '–' : t('{m} m', { m: v })), wins: near(tr) },
+      { label: t('Abstand zum Zentrum'), cells: ce.map(v => t('{km} km', { km: dec(v / 1000) })), wins: near(ce) },
+      { label: t('Preislage (Schätzung)'), cells: areas.map(a => TIERS[a.tier]), wins: areas.map(() => false) },
+    ];
+  }
   // Netzdiagramm der fünf Grundkategorien (0 = Mitte, 100 % = außen). Zahlen stehen als Text dabei, das Bild ist für Screenreader ein Satz.
   function radarHtml(a) {
     const n = CORE_CATS.length, pt = (i, v) => { const w = 2 * Math.PI * i / n - Math.PI / 2; return `${(130 + 62 * v * Math.cos(w)).toFixed(1)} ${(88 + 62 * v * Math.sin(w)).toFixed(1)}`; };
     const ring = v => `M${CORE_CATS.map((k, i) => pt(i, typeof v === 'function' ? v(k) : v)).join('L')}Z`;
-    const val = k => a.norm.noData === k ? 0 : Math.max(0, Math.min(1, a.norm[k] || 0));
+    const val = k => a.norm.noData === k ? 0 : shownShare(a.norm, k);
     const txt = k => a.norm.noData === k ? '–' : t('{n} %', { n: Math.round(val(k) * 100) });
     const labels = CORE_CATS.map((k, i) => {
       const [x, y] = pt(i, 1.2).split(' '), anchor = x > 140 ? 'start' : x < 120 ? 'end' : 'middle';
@@ -877,15 +918,21 @@
       return mu(`${solo ? '' : personBadge(p, j)}${escapeHtml(txt)}`); }).join('');
     const isThin = thinData(c, thinMin(r)), thin = isThin ? mu(ico('ℹ️') + ' ' + t('Wenig Daten in OpenStreetMap für dieses Viertel ({n} Orte im Umkreis). Die Wertung ist hier unsicher.', { n: Object.values(c).reduce((x, y) => x + y, 0) })) : '';
     const k = escapeHtml(o.key), name = escapeHtml(a.name);
-    const tip = i > 0 && isSecretTip(a, best, medCentre);
+    const tip = !o.lux && i > 0 && isSecretTip(a, best, medCentre); // R6-317: „Geheimtipp“ widerspricht dem Luxus-Wunsch
+    const fit = o.lux ? budgetFit(a.tier, o.lux.room) : null;
+    const fitT = !fit ? '' : fit.fits ? t('Budget passt zur Lage') : t('Budget knapp für diese Lage');
+    const fitBadge = fit ? `<span class="badge ${fit.fits ? 'tip' : 'thin'}">${fitT}</span>` : '';
     const thinT = t('Daten dünn');
     // Ampel „Daten dünn“ (R5-63): das Zeichen steht im Text, nicht nur in der Farbe
-    const badges = [...awards[i].map(t => `<span class="badge">${escapeHtml(t)}</span>`), tip ? `<span class="badge tip">${t('Geheimtipp')}</span>` : '', isThin ? `<span class="badge thin">${ico('ℹ️')} ${thinT}</span>` : ''].join('');
+    // „Alle ≥ 60“ (I-651): niemand in der Gruppe liegt darunter. Allein sagt die Zahl schon alles.
+    const happy = !solo && a.group.min >= 60 ? `<span class="badge">✓ ${t('Alle ≥ 60')}</span>` : '';
+    const badges = [happy, ...awards[i].map(t => `<span class="badge">${escapeHtml(t)}</span>`), tip ? `<span class="badge tip">${t('Geheimtipp')}</span>` : '', fitBadge, isThin ? `<span class="badge thin">${ico('ℹ️')} ${thinT}</span>` : ''].join('');
     const dn = Math.abs(a.delta), dsr = d => d > 0 ? (dn === 1 ? t('{n} Platz besser als vorher', { n: dn }) : t('{n} Plätze besser als vorher', { n: dn })) : (dn === 1 ? t('{n} Platz schlechter als vorher', { n: dn }) : t('{n} Plätze schlechter als vorher', { n: dn }));
     const delta = a.delta ? `<span class="delta ${a.delta > 0 ? 'up' : 'down'}"><span aria-hidden="true">${a.delta > 0 ? '▲' : '▼'}${Math.abs(a.delta)}</span><span class="sr">${dsr(a.delta)}</span></span>` : '';
     const next = ranked[i + 1], sv = sortValue(a, o.sortMode);
     const tie = sv != null && next && sv - sortValue(next, o.sortMode) <= 1 ? mu(t('≈ Fast gleichauf mit Platz {n} ({name}). Der Unterschied ist kleiner als die Genauigkeit der Daten.', { n: i + 2, name: escapeHtml(next.name) })) : '';
-    const mini = usedCats.map(kk => `<div><span>${LABELS[kk][1]}<span class="sr">: ${t('{n} %', { n: Math.round(a.norm[kk] * 100) })}</span></span><span class="bar" aria-hidden="true"><i data-w="${Math.round(a.norm[kk] * 100)}"></i></span></div>`).join('');
+    const pc = kk => Math.round(shownShare(a.norm, kk) * 100), barsT = t('Balken und Netz: Anteil am Spitzenwert der Stadt (100 % = Spitzenviertel). Bahn: Nähe zur Station.');
+    const mini = usedCats.map(kk => `<div><span>${LABELS[kk][1]}<span class="sr">: ${t('{n} %', { n: pc(kk) })}</span></span><span class="bar" aria-hidden="true"><i data-w="${pc(kk)}"></i></span></div>`).join('');
     // Ruhe-Balken (Schätzung aus Bars/Clubs und Zentrumsnähe): nur für Chill-Typen, „Ruhig“ und bei Sortierung nach Ruhe
     const calm = o.sortMode === 'quiet' || ppl.some(p => isQuiet(p) || (!p.custom && (p.type === 'chill' || p.type2 === 'chill'))) ? quietScore(a) : null;
     const calmT = t('Ruhe (geschätzt)'), arrT = t('Ankunft mit Gepäck'), pct = n => t('{n} %', { n });
@@ -901,7 +948,7 @@
     return `<article class="card result" id="area-${i}" data-i="${i}" tabindex="-1" aria-labelledby="areah-${i}">
       <div class="rh"><span class="rank-num"><h3 id="areah-${i}">${i + 1}. ${name}</h3> <button type="button" class="fav" data-fav="${k}" aria-pressed="${o.fav}" aria-label="${o.fav ? t('{name} als Favorit entfernen', { name }) : t('{name} als Favorit merken', { name })}">${o.fav ? '♥' : '♡'}</button>${delta}</span>
         <span><span class="sr">${t('Gesamtwert {n} von 100, {v}', { n: a.group.total, v: verdict(a.group.total) })}</span><span class="score" aria-hidden="true">${a.group.total}</span><span class="verdict" aria-hidden="true">/100 · ${verdict(a.group.total)}</span></span></div>
-      ${badges ? `<div class="badges">${badges}</div>` : ''}${tip ? mu(t('Geheimtipp: fast so gut wie die Spitze, mit weniger Bars und Sehenswürdigkeiten, weiter vom Zentrum.')) : ''}
+      ${badges ? `<div class="badges">${badges}</div>` : ''}${tip ? mu(t('Geheimtipp: fast so gut wie die Spitze, mit weniger Bars und Sehenswürdigkeiten, weiter vom Zentrum.')) : ''}${fit ? mu(t('Schätzung: Hotel-Stil in Preislage {tier} meist ab etwa {need} € pro Zimmer und Nacht, dein Budget: {room} €.', { tier: TIERS[a.tier], need: fit.need, room: o.lux.room })) : ''}
       <div class="bar" aria-hidden="true"><i data-w="${a.group.total}"></i></div>
       <div>${escapeHtml(summary(a, ppl))}</div>${tie}
       ${i < 3 && downside(a, ppl) ? mu(escapeHtml(downside(a, ppl))) : ''}
@@ -912,6 +959,7 @@
       <details class="more"><summary>${t('Details')}</summary>
       <div class="mini"><span class="sr">${t('Stärke je Kategorie:')}</span>${mini}${calmRow}${arrRow}</div>
       ${radarHtml(a)}
+      ${mu(barsT)}
       ${mu(countsLine)}
       ${mu(where)}
       ${highlightHtml(groups)}
@@ -925,7 +973,7 @@
     </article>`;
   }
 
-  root.StayMatch = { refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
@@ -1412,8 +1460,11 @@
   const typePerson = t => t === 'quiet' ? { type: 'chill', custom: { ...QUIET_W } } : typeof t === 'string' && Object.hasOwn(PRESETS, t) ? { type: t } : null;
   const isQuiet = p => !!p && p.type === 'chill' && !!p.custom && KEYS.every(k => (p.custom[k] || 0) === QUIET_W[k]);
   const deepLink = ({ c, t, i, o }) => `${I.lang() === 'en' ? C.APP_URL.replace('/app', '/en/app') : C.APP_URL}?${[['c', c], ['t', t], ['i', i], ['o', o]].filter(x => x[1]).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`;
-  // Lärmproxy 0..100 (100 = ruhig): Bars/Clubs im Umkreis, Nähe zum Zentrum und (wo erhoben) Hauptstraßen und Gleise.
-  const quietScore = a => Math.round(100 * (1 - Math.min(1, 0.65 * Math.max(a.norm.party, a.norm.clubs || 0) + 0.35 * (1 - Math.min(1, a.centerDist / 3000)) + 0.3 * (a.norm.noise || 0))));
+  // Lärmproxy 0..100 (100 = ruhig): Bars/Clubs im Umkreis und bis 300 m (R8-B7), Nähe zum Zentrum und (wo erhoben) Hauptstraßen und Gleise.
+  const quietScore = a => {
+    const far = Math.max(a.norm.party, a.norm.clubs || 0), near = a.barsNear == null ? far : Math.min(1, a.barsNear / NOISE_BARS);
+    return Math.round(100 * (1 - Math.min(1, 0.4 * far + 0.25 * near + 0.35 * (1 - Math.min(1, a.centerDist / 3000)) + 0.3 * (a.norm.noise || 0))));
+  };
   // Gehzeit: Luftlinie × 1,3 bei 80 m/min
   const walkMin = m => Math.max(1, Math.round(m * 1.3 / 80));
   // Wie weit darf ein Wunsch sinken, bis Platz 1 wechselt? Größter Wunsch der Gruppe schrittweise (−10 %) kleiner gerechnet.
