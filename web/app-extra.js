@@ -30,6 +30,7 @@
     const fire = (id, ev) => $(id).dispatchEvent(new Event(ev, { bubbles: true }));
     if (k > 0) { $('kids').value = Math.min(10, k); fire('kids', 'change'); fire('kids', 'input'); }
     if (b > 0 && b <= 99999) { // wie wishGo: erst 0, dann Modus, dann Betrag, sonst rechnet der Modus-Wechsel um
+      $('currency').value = 'EUR'; // die Schnellsuche fragt in Euro
       $('budget').value = 0; $('budgetMode').value = 'night'; fire('budgetMode', 'change');
       $('budget').value = b; fire('budget', 'input');
     }
@@ -70,7 +71,7 @@
       $('budget').value = r.budget; $('budget').dispatchEvent(new Event('input', { bubbles: true }));
     }
     const names = r.wishes.map(k => document.querySelector(`#wishes input[value="${k}"]`)?.parentElement.textContent.trim().split('(')[0].trim()).filter(Boolean);
-    const bud = r.budget != null ? t('Budget {b} € {mode}', { b: r.budget, mode: $('budgetMode').selectedOptions[0].text }) : '';
+    const bud = r.budget != null ? t('Budget {b} {mode}', { b: `${r.budget} ${SM.CURRENCIES[SM.curCode($('currency').value)][0]}`, mode: $('budgetMode').selectedOptions[0].text }) : '';
     $('wishMsg').textContent = t('Übernommen: {list}.', { list: [...names, bud].filter(Boolean).join(', ') });
   };
   // R7-689: mit Chromes KI (falls da), sonst die Wortliste; erkennt beides nichts, bleibt die Auswahlliste (⚙️)
@@ -497,7 +498,7 @@
   const box = document.createElement('p'), open = new Map();
   box.id = 'netBadge'; box.className = 'hint';
   status.after(box);
-  const what = h => h.startsWith('nominatim') ? t('Ortssuche') : h.startsWith('tile') ? t('Kartenbild') : h.includes('overpass') ? t('Orte') : '';
+  const what = h => h.startsWith('nominatim') ? t('Ortssuche') : h.startsWith('tile') ? t('Kartenbild') : h.includes('overpass') ? t('Orte') : h.includes('open-meteo') ? t('Wetter') : h === 'date.nager.at' ? t('Feiertage') : h.startsWith('photon') ? t('Ortssuche') : '';
   const draw = () => {
     const hosts = [...open.keys()].map(h => what(h) ? `${h} (${what(h)})` : h);
     box.textContent = hosts.length ? t('Gerade kontaktiert: {hosts}', { hosts: hosts.join(', ') }) : t('Gerade wird kein fremder Server kontaktiert.');

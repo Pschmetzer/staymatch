@@ -4,6 +4,31 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Reiseplanung (IDEEN 817 bis 825)
+- Personen oder ganze Typen ein- und ausschalten („Wer fährt mit?“), ohne neu zu suchen.
+- Je Person „Ab wann schläfst du?“; daraus ergibt sich, wie sehr Lärm zählt.
+- „Wie reist ihr an?“: Parkhäuser und Park and Ride oder die Nähe zum Bahnhof zählen mit.
+- Auf Knopfdruck: kommende Viertel, häufigste Küchen und eine günstigere Stadt mit ähnlichen Vierteln.
+- Gemochte Viertel (♥) führen in der nächsten Stadt zu einem passenden Vorschlag.
+- Ankunftsplan für die Gruppe und ein Gruppenname aus dem Typ-Mix.
+
+### Lage im Viertel (R8-A9)
+- Plugin: Panel und Unterkunftsseite nennen eine bekannte Sehenswürdigkeit des Viertels; die Unterkunftsseite zeigt auch den Abstand zum Viertelzentrum. Dafür nach dem Update im Viertel-Finder einmal neu suchen.
+
+### Einstellungen auf mehreren Geräten (R8-A8)
+- Plugin: In den Optionen lässt sich einschalten, dass Anzeige-Einstellungen über das Chrome-Konto abgeglichen werden (Standard aus). Verlauf, Notizen und Reise bleiben auf dem Gerät.
+
+### Viertel-Finder: Reisezeit, Vorschläge, Grenzen, Heatmap
+- „Reisezeit prüfen“: Wetter und Feiertage für den Zeitraum (erst nach Klick), dazu ein Hinweis auf große jährliche Ereignisse.
+- Vorschläge beim Tippen der Stadt, wenn keine vorab geladene Stadt passt.
+- „Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap statt Kreis.
+- Die Heatmap kann eine einzelne Person zeigen.
+
+### Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)
+- Viertel-Finder: Währung neben dem Budget wählbar; sie gilt auch in der Airbnb-Suche und im Plugin.
+- Viertel-Finder: Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 %.
+- Viertel-Finder: Je Viertel stehen Orte, die in OpenStreetMap als LGBTQ+-freundlich eingetragen sind (bei vorab geladenen Städten erst nach der nächsten Datenauffrischung).
+
 ### Betten aus strukturierten Daten, Ruhe-Schätzung (R8-A28, R8-B7)
 - Plugin: Fehlen Betten, Räume oder Ausstattung im sichtbaren Seitentext, liest es sie aus den strukturierten Daten der Seite.
 - Viertel-Finder: Die Ruhe-Schätzung zählt Bars und Clubs bis 300 m eigens mit.
@@ -19,8 +44,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.
 - Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.
 
-## [Unveröffentlicht] - 2026-12-26
-
 ### Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)
 - Am Handy bleibt die Suchleiste unten sichtbar, auch über der Tastatur; Haken und Aufklapper lassen sich leichter antippen.
 - Städtevergleich: zwei Städte direkt gegeneinander, mit Zahl guter Viertel und Spanne in der Gruppe.
@@ -28,15 +51,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Wunsch „Ruhig“: Bars und Clubs zählen weniger. Wunsch „Luxus“: Budget-Passung statt „Geheimtipp“.
 - Balken und Netzdiagramm zeigen den Anteil am Spitzenwert der Stadt; den Fairness-Regler gibt es nur mit Mitreisenden.
 
-## [Unveröffentlicht] - 2026-12-26
-
 ### Reiseplaner für die Gruppe (IDEEN 237–241, 243–245)
 - Neue Seite staymatch.pro/planen: Termin-Umfrage, Zimmerverteilung, Miete nach Zimmergröße oder per Zimmer-Auktion.
 - Kostenliste mit Ausgleich und CSV im Splitwise-Format, Budget je Person mit passender Airbnb-Suche.
 - Anreise aus verschiedenen Städten mit fairen Treffpunkten, Aufgabenliste und Packliste.
 - Alles bleibt im Browser; geteilt wird der Plan als Link, ohne Server.
-
-## [Unveröffentlicht] - 2026-12-26
 
 ### Plugin: „Unsere Top 3“ als Bild (IDEEN 404, 405)
 - Auf der Druckseite der Top 3 gibt es „Als Bild speichern“ (und „Bild teilen“, wo der Browser das kann): Viertel, Preis pro Kopf und Punkte als PNG für den Gruppenchat.
@@ -98,8 +117,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Gruppen-Abstimmung: Link aus dem Plugin auf staymatch.pro/abstimmung, jede Person stimmt ab, ohne Server.
 - Plugin: Ausstattungs-Zeile, Antwortrate und „Gastgeber seit“; in wie vielen Bewertungen ein Mangel steht.
 - Plugin: Neuere Bewertungen zählen mehr. Behoben: „Mai 2026“ im Kopf einer Bewertung verneinte die nächste Zeile.
-## [Unveröffentlicht] - 2026-12-26
-
 ### Viertel-Wertung genauer
 - Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.
 - Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).
@@ -116,6 +133,21 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.
 - Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.
 
+### Sicherheit und Betrugswarnung (R7-546, R7-548 bis R7-553)
+- Plugin: Kamera und Lärmsensor stehen sichtbar im Panel, mit Party-Typ in der Gruppe als Warnung.
+- Plugin: Warnung bei neuem Konto mit vielen Inseraten auch, wenn Airbnb die Dauer in Monaten nennt.
+- Plugin: neues Inserat bei erfahrenem, gut bewertetem Gastgeber heißt „neu, Gastgeber erfahren“.
+- Plugin: „am Strand“ oder „5 Min. zur Metro“ im Titel wird gegen Strände und Stationen aus dem Viertel-Finder geprüft.
+- Plugin: Sicherheit aus Bewertungen als eigene Zeile, getrennt nach Lage und Wohnung.
+- Plugin: Betrugswarnungen verlinken die Schritte bei Verdacht in der eigenen Sprache.
+- Plugin: die Unterkunftsseite sagt, wenn der Viertelwert nahe einer Grenze unscharf ist.
+
+### Plugin: Preisalarm, Gruppen-Stimmen, Overlay-Schalter, Selbsttest (IDEEN 190–201)
+- Unterkunftsseite: eigener Abschnitt mit den Bewertungen von Gruppenreisen; vorsichtiger Hinweis bei vielen 5 Sternen aus einem Monat oder kurzen Allerweltstexten.
+- Preisalarm für gemerkte Unterkünfte beim erneuten Öffnen; Meldung nur nach Opt-in.
+- Optionen: Overlay und Punkte an/aus, Selbsttest-Seite mit lokaler Fehlerliste.
+- Firefox-Paket aus derselben Codebasis (`scripts/build-firefox.sh`), noch nicht in Firefox getestet.
+
 ### Viertel-Finder: mehr über jedes Viertel (R7-712 bis R7-720)
 - Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.
 - Mit importierten eigenen Orten lässt sich nach „Nah an deinen Orten“ sortieren.
@@ -124,6 +156,18 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
 - Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.
 - FAQ auf 8 Fragen gekürzt, der Rest steht auf der neuen Hilfe-Seite.
+
+### Bewertungs-Analyse (R7-524, R7-526, R7-528 bis R7-530, R7-532)
+- Plugin: Der Stichwort-Trend („früher oft gelobt, zuletzt selten“) sortiert nach dem Datum der Bewertungen und erscheint jetzt; 5 Sterne mit genannten Mängeln werden als Höflichkeits-Bewertung gezählt.
+- Mehr Formulierungen zu Bett, Warmwasser und nächtlichem Lärm; Schimmel und Geruch wiegen schwerer. Eine Datumszeile wie „Mai 2026“ verneint die folgende Textzeile nicht mehr.
+
+### Preise auf der Suchseite (R7-505, R7-506, R7-508, R7-513)
+- Plugin: Preisrahmen der Seite und der Hinweis auf fehlende Gebühren („Gesamtpreis“ aus) stehen sichtbar im Panel-Kopf.
+- Plugin: Nach einer Suche mit Anreise ±1 Tag vergleicht das Panel die mittleren Nachtpreise.
+- Plugin: Die Putzlisten-Warnung erscheint erst, wenn die Reinigungsgebühr mindestens 10 % des Reisepreises ausmacht.
+
+### Gruppen und Paare (R7-565, R7-569, R7-572)
+- Plugin: Neuer Schalter „zwei Paare“ bei vier Personen; Mindestalter und Besucherverbot warnen Party-Gruppen; Dachterrasse zählt als Aussicht.
 
 ### Ruhe, Saison und Lage im Plugin (R7-631 bis R7-633, R7-637, R7-639)
 - Die Unterkunftsseite nennt Ruhe-Indizien aus der Beschreibung (Zimmer zum Hof, Schallschutz); „Ohrstöpsel nötig“ in Bewertungen widerspricht jetzt dem Wunsch „ruhig“.

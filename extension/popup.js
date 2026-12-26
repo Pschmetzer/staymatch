@@ -126,6 +126,7 @@ function itemRow(i) {
     h('div', {},
       h('div', {}, (i.booked ? '✅ ' : '') + (i.stars ? '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars) + ' ' : i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
+      i.vote === 1 && i.priceDrop ? h('div', { class: 'drop' }, h('span', { 'aria-hidden': 'true' }, '📉 '), t('popup.priceDrop', { from: window.StayMatchRank.money(i.priceDrop.from, i.priceDrop.c), to: window.StayMatchRank.money(i.priceDrop.to, i.priceDrop.c), d: I18n.date(i.priceDrop.t, { day: '2-digit', month: '2-digit' }) })) : null,
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => (Array.isArray(i.aiTags) && i.aiTags.includes(g) ? '🤖 ' : '🏷 ') + g).join(' · ')) : null,
@@ -141,6 +142,9 @@ function topPrice(l) {
   return l.stay != null ? t('popup.price.total', { p: M(l.stay) }) : M(l.totalPrice);
 }
 
+// R7-552: Schritte bei Betrugsverdacht, in der Sprache der Oberfläche, ohne Referrer
+const scamLink = key => h('a', { href: I18n.lang() === 'en' ? 'https://staymatch.pro/en#verdacht' : 'https://staymatch.pro/#verdacht', target: '_blank', rel: 'noopener', referrerpolicy: 'no-referrer' }, t(key));
+
 // R6-165: Vorschaubild nur vom Airbnb-CDN und nur, wenn Fotos an sind (bei Blindverkostung nie); kaputt → weg
 function topPhoto(l) {
   const st = extraKeys.settings || {};
@@ -153,7 +157,7 @@ function topPhoto(l) {
 }
 
 function topRow(l, n) {
-  return h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener' },
+  const row = h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener' },
     topPhoto(l),
     h('div', { class: 'body' },
       h('span', { class: 'score' }, l.score),
@@ -162,6 +166,8 @@ function topRow(l, n) {
       h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
       h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
       (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null));
+  // Die Zeile ist selbst ein Link, darum steht die Hilfe darunter
+  return (l.warn || []).some(window.StayMatchRank.isScamWarning) ? [row, h('div', { class: 'item muted' }, scamLink('room.scamHelp'))] : row;
 }
 
 // R5-173: „Gefällt mir“: zwei Einträge vergleichen und eine Lageskizze der Pins (SVG, keine Kacheln, kein Netz)
@@ -249,6 +255,7 @@ function renderCheck(now = Date.now()) {
 }
 // Fragt das Panel im aktiven Tab; ohne Antwort (andere Seite, Tab vor der Installation geöffnet) sagt das Popup, was zu tun ist. Ohne Recht „tabs“.
 $('showPanel').onclick = async () => {
+  if (extraKeys.settings?.overlayOff) { $('showPanelInfo').textContent = t('popup.overlayOff'); return; }
   let shown = false;
   try {
     shown = !!(await chrome.runtime.sendMessage({ type: 'sm-show' }))?.shown; // die Tabs fragt der Service Worker
@@ -263,7 +270,7 @@ $('checkPage').onclick = async () => {
 };
 
 function render() {
-  $('pageStatus').textContent = pageStatusText(extraKeys.pageStatus);
+  $('pageStatus').textContent = extraKeys.settings?.overlayOff ? t('popup.overlayOff') : pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   $('profile').replaceChildren(h('span', {}, profile(items)));
   renderPartner(items);
@@ -290,7 +297,7 @@ function render() {
   $('tagFilter').replaceChildren(h('option', { value: '' }, t('popup.tag.all')), ...allTags.map(g => h('option', { value: g }, g)));
   $('tagFilter').value = tagFilter; $('tagFilter').parentElement.hidden = !allTags.length;
   $('search').hidden = tab === 'top'; $('sortbar').hidden = tab === 'top';
-  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
+  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows.flat()); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
   renderLikedTools(likedShown);
   renderExtras(items);
   renderFriends();
@@ -558,7 +565,7 @@ $('pause').onclick = async () => {
 $('linkCheck').oninput = e => {
   const v = e.target.value.trim(), r = v && X ? X.linkCheck(v, StayMatchCore.AIRBNB_DOMAINS) : null;
   // Nachbau-Verdacht: Hilfe auf der Startseite verlinken (nur ein Link, nichts wird geladen)
-  const help = r && (r.scam || /KEINE Airbnb-Adresse/.test(r.text)) ? [' ', h('a', { href: 'https://staymatch.pro/#verdacht', target: '_blank', rel: 'noopener' }, t('popup.scam'))] : [];
+  const help = r && (r.scam || /KEINE Airbnb-Adresse/.test(r.text)) ? [' ', scamLink('popup.scam')] : [];
   $('linkResult').replaceChildren(r ? r.text : '', ...help);
 };
 $('friendAdd').onclick = async () => {
