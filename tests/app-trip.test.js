@@ -36,3 +36,15 @@ test('267: Spickzettel folgt der Stadt, nennt die Gruppengröße und lädt erst 
   await until(() => /Il conto/.test($(w, 'tripPhrases').textContent));
   assert.deepEqual(w.errors, []);
 });
+
+test('268: jedes Land hat Trinkgeld- und Benimm-Regeln in beiden Sprachen', () => {
+  for (const cc of Object.keys(wissen.countries)) assert.ok(wissen.tips[cc].length >= 2 && wissen.tips[cc].every(x => x.length === 2 && x[0] && x[1]), cc);
+});
+
+test('268: Regeln zum Land der Stadt', dom, async () => {
+  const w = boot();
+  await search(w, 'Prag');
+  open(w, 'tripTips');
+  await until(() => /Kronen/.test($(w, 'tripTipsBody').textContent));
+  assert.deepEqual(w.errors, []);
+});

@@ -11,7 +11,8 @@
   box.id = 'trip'; box.className = 'xbox'; box.hidden = true;
   box.innerHTML = `<h2>${t('Vor Ort')}</h2>
     <details id="tripTalk"><summary>${t('Sprach-Spickzettel')}</summary><div class="body">
-      <label>${t('Reiseland')} <select id="tripCountry"></select></label> <div id="tripPhrases" role="status"></div></div></details>`;
+      <label>${t('Reiseland')} <select id="tripCountry"></select></label> <div id="tripPhrases" role="status"></div></div></details>
+    <details id="tripTips"><summary>${t('Trinkgeld und Benimm')}</summary><div class="body" id="tripTipsBody" role="status"></div></details>`;
   $('more').after(box);
 
   // ---------- Länderwissen ----------
@@ -31,16 +32,24 @@
     const rows = l.phrases.map((p, i) => `<tr><th scope="row">${esc(wissen.meaning[i][L()].replace('{n}', n))}</th><td lang="${c.lang}">${esc(p.replace('{n}', n))}</td></tr>`).join('');
     return `<p><b>${esc(l.name[L()])}</b></p><table><tbody>${rows}</tbody></table>`;
   }
+  function tips(cc) {
+    const c = wissen.countries[cc], choose = t('Wähle beim Sprach-Spickzettel das Reiseland.');
+    if (!c) return `<p class="hint">${choose}</p>`;
+    const note = t('Richtwerte ohne Gewähr; im Zweifel vor Ort fragen.');
+    return `<p><b>${esc(c.name[L()])}</b></p><ul>${wissen.tips[cc].map(x => `<li>${esc(x[L()])}</li>`).join('')}</ul><p class="hint">${note}</p>`;
+  }
   async function drawCountry() {
-    if (!$('tripTalk').open) return;
+    if (!$('tripTalk').open && !$('tripTips').open) return;
     const d = A.data(); if (!d) return;
-    try { await load(); } catch (e) { console.debug(e); $('tripPhrases').textContent = t('Die Ländertexte konnten nicht geladen werden.'); return; }
+    try { await load(); } catch (e) { console.debug(e); $('tripPhrases').textContent = $('tripTipsBody').textContent = t('Die Ländertexte konnten nicht geladen werden.'); return; }
     const cc = picked || countryOf(d.geo.name), sel = $('tripCountry');
     sel.innerHTML = `<option value="">${t('Auswahl …')}</option>` + Object.entries(wissen.countries).map(([k, c]) => `<option value="${k}">${esc(c.name[L()])}</option>`).join('');
     sel.value = cc;
     $('tripPhrases').innerHTML = phrases(cc);
+    $('tripTipsBody').innerHTML = tips(cc);
   }
   $('tripTalk').addEventListener('toggle', drawCountry);
+  $('tripTips').addEventListener('toggle', drawCountry);
   $('tripCountry').onchange = () => { picked = $('tripCountry').value; drawCountry(); };
 
   // ---------- Anzeige ----------

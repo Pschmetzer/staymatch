@@ -387,5 +387,185 @@
     "Pomocy!"
    ]
   }
+ },
+ "tips": {
+  "es": [
+   [
+    "Trinkgeld ist freiwillig: aufrunden oder 5–10 % bei gutem Service.",
+    "Tipping is optional: round up or 5–10 % for good service."
+   ],
+   [
+    "Abendessen beginnt oft erst ab 21 Uhr.",
+    "Dinner often starts at 9 pm or later."
+   ],
+   [
+    "In Barcelona und auf Mallorca wird auch Katalanisch gesprochen; nachts Rücksicht auf Anwohner nehmen.",
+    "Catalan is also spoken in Barcelona and Mallorca; keep quiet for residents at night."
+   ],
+   [
+    "Badekleidung gehört an den Strand, nicht in die Stadt (teils mit Bußgeld).",
+    "Swimwear belongs on the beach, not in town (some places fine it)."
+   ]
+  ],
+  "pt": [
+   [
+    "Trinkgeld ist freiwillig: aufrunden oder 5–10 %.",
+    "Tipping is optional: round up or 5–10 %."
+   ],
+   [
+    "Unbestellte Vorspeisen (Couvert) kosten extra; ablehnen ist in Ordnung.",
+    "Starters you did not order (couvert) cost extra; it is fine to decline them."
+   ],
+   [
+    "Portugiesisch ist nicht Spanisch: lieber Englisch als Spanisch.",
+    "Portuguese is not Spanish: use English rather than Spanish."
+   ]
+  ],
+  "fr": [
+   [
+    "Service ist im Preis enthalten; ein paar Euro oder aufrunden genügt.",
+    "Service is included; a few euros or rounding up is enough."
+   ],
+   [
+    "Beim Betreten von Läden und Lokalen „Bonjour“ sagen.",
+    "Say “Bonjour” when entering shops and restaurants."
+   ],
+   [
+    "Eine Karaffe Leitungswasser („une carafe d’eau“) ist kostenlos.",
+    "A jug of tap water (“une carafe d’eau”) is free."
+   ]
+  ],
+  "it": [
+   [
+    "Trinkgeld ist nicht Pflicht; „coperto“ (Gedeck) und „servizio“ stehen auf der Rechnung.",
+    "Tipping is not expected; “coperto” (cover) and “servizio” appear on the bill."
+   ],
+   [
+    "In Kirchen Schultern und Knie bedecken.",
+    "Cover shoulders and knees in churches."
+   ],
+   [
+    "Kaffee an der Theke ist günstiger als am Tisch.",
+    "Coffee at the counter is cheaper than at a table."
+   ]
+  ],
+  "nl": [
+   [
+    "Service ist enthalten; aufrunden oder 5–10 % bei gutem Service.",
+    "Service is included; round up or 5–10 % for good service."
+   ],
+   [
+    "Radwege sind keine Gehwege.",
+    "Bike lanes are not pavements."
+   ],
+   [
+    "Viele Lokale nehmen nur Karte, manche keine Kreditkarte.",
+    "Many places are card only, some do not take credit cards."
+   ]
+  ],
+  "be-fr": [
+   [
+    "Service ist im Preis enthalten; aufrunden genügt.",
+    "Service is included; rounding up is enough."
+   ],
+   [
+    "In Brüssel ist Französisch und Niederländisch Amtssprache.",
+    "Brussels has both French and Dutch as official languages."
+   ]
+  ],
+  "be-nl": [
+   [
+    "Service ist im Preis enthalten; aufrunden genügt.",
+    "Service is included; rounding up is enough."
+   ],
+   [
+    "In Flandern lieber Niederländisch oder Englisch als Französisch.",
+    "In Flanders use Dutch or English rather than French."
+   ]
+  ],
+  "de": [
+   [
+    "Trinkgeld etwa 5–10 %, beim Bezahlen den Endbetrag nennen.",
+    "Tip about 5–10 %; say the total you want to pay when paying."
+   ],
+   [
+    "Bargeld dabeihaben: nicht jedes Lokal nimmt Karte.",
+    "Carry cash: not every place takes cards."
+   ],
+   [
+    "Nachtruhe meist ab 22 Uhr, sonntags sind Läden zu.",
+    "Quiet hours usually from 10 pm; shops are closed on Sundays."
+   ]
+  ],
+  "at": [
+   [
+    "Trinkgeld etwa 5–10 %, beim Bezahlen den Endbetrag nennen.",
+    "Tip about 5–10 %; say the total you want to pay when paying."
+   ],
+   [
+    "Grüßen beim Eintreten („Grüß Gott“) kommt gut an.",
+    "Greeting people when you enter (“Grüß Gott”) goes down well."
+   ],
+   [
+    "Sonntags sind die meisten Läden zu.",
+    "Most shops are closed on Sundays."
+   ]
+  ],
+  "ch": [
+   [
+    "Service ist enthalten; aufrunden oder ein paar Franken genügen.",
+    "Service is included; round up or leave a few francs."
+   ],
+   [
+    "Ruhezeiten werden ernst genommen, auch sonntags.",
+    "Quiet hours are taken seriously, on Sundays too."
+   ],
+   [
+    "Bezahlt wird in Franken; Euro wird oft ungünstig umgerechnet.",
+    "Pay in francs; euros are often converted at a poor rate."
+   ]
+  ],
+  "cz": [
+   [
+    "Trinkgeld etwa 10 %; manche Lokale schreiben den Service schon auf die Rechnung.",
+    "Tip about 10 %; some places already add service to the bill."
+   ],
+   [
+    "Bezahlt wird in Kronen; Wechselstuben ohne Aushang und Straßentausch meiden.",
+    "Pay in koruny; avoid exchange offices without posted rates and street changers."
+   ],
+   [
+    "Ein voller Bierdeckel mit Strichen ist die Rechnung: nicht verlieren.",
+    "The slip with tally marks is your bill: do not lose it."
+   ]
+  ],
+  "hu": [
+   [
+    "Trinkgeld etwa 10 %; oft steht „szervizdíj“ (Service) schon auf der Rechnung.",
+    "Tip about 10 %; often “szervizdíj” (service) is already on the bill."
+   ],
+   [
+    "Bezahlt wird in Forint; an Automaten die Umrechnung in Euro ablehnen.",
+    "Pay in forint; decline conversion to euros at cash machines."
+   ],
+   [
+    "„Köszönöm“ beim Bezahlen kann heißen: Rest behalten.",
+    "Saying “köszönöm” when handing over money can mean: keep the change."
+   ]
+  ],
+  "pl": [
+   [
+    "Trinkgeld etwa 10 % bei gutem Service.",
+    "Tip about 10 % for good service."
+   ],
+   [
+    "„Dziękuję“ beim Bezahlen kann heißen: Rest behalten.",
+    "Saying “dziękuję” when handing over money can mean: keep the change."
+   ],
+   [
+    "Alkohol in der Öffentlichkeit ist meist verboten.",
+    "Drinking alcohol in public is mostly banned."
+   ]
+  ]
  }
 }
