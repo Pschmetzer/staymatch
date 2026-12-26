@@ -205,6 +205,44 @@
       String.raw`con il (?:mio|nostro) cane|con la (?:mia|nostra) cagnolina`,
     ],
   };
+  // R5-177: Straße, Nachtclub, Check-in spät, Parkplatz (FR, ES, IT, NL, PL)
+  Object.assign(EXTRA, {
+    'street': [
+      String.raw`rue (?:est |était )?(?:très |assez |un peu )?(?:bruyante|passante|fréquentée)`,
+      String.raw`calle (?:es |era )?(?:muy |bastante |un poco )?(?:ruidosa|transitada)`,
+      String.raw`(?:strada|via) (?:è |era )?(?:molto |abbastanza |un po' )?(?:rumorosa|trafficata)`,
+      String.raw`(?:drukke|lawaaiige) (?:straat|weg)`,
+      String.raw`(?:głośna|ruchliwa) ulica`,
+    ],
+    'nightclub': [
+      String.raw`(?:boîte de nuit|discothèque)`,
+      String.raw`discoteca|club nocturno`,
+      String.raw`discoteca|locale notturno`,
+      String.raw`nachtclub|discotheek`,
+      String.raw`klub nocny|dyskotek\p{L}*`,
+    ],
+    'latecheckin': [
+      String.raw`(?:arrivée tardive|check-?in tardif) (?:est |était )?(?:impossible|compliquée?|difficile)|pas d'arrivée tardive`,
+      String.raw`(?:llegada|check-?in) tard[ií][oa] (?:es |era )?(?:imposible|complicad[oa]|difícil)|no (?:hay|permiten) check-?in tard[ií]o`,
+      String.raw`check-?in (?:in )?tard[oi] (?:è |era )?(?:impossibile|complicato|difficile)`,
+      String.raw`(?:laat inchecken|late check-?in) (?:is |was )?(?:niet mogelijk|lastig|moeilijk)`,
+      String.raw`(?:późne zameldowanie|późny check-?in) (?:jest |było |był )?(?:niemożliw[ey]|utrudnion[ey]|problem\p{L}*)`,
+    ],
+    'noparking': [
+      String.raw`pas de (?:place de )?(?:parking|stationnement)|(?:difficile de se garer|se garer (?:est |était )?(?:difficile|compliqué))`,
+      String.raw`(?:sin|no hay|no tiene) (?:aparcamiento|estacionamiento|parking)|(?:difícil|imposible) aparcar`,
+      String.raw`(?:senza|niente|non c'è|non c'era) parcheggio|(?:difficile|impossibile) parcheggiare`,
+      String.raw`geen parkeer(?:plaats|plek|gelegenheid)|(?:lastig|moeilijk) parkeren|parkeren (?:is |was )?(?:lastig|moeilijk|duur)`,
+      String.raw`brak parkingu|nie ma parkingu|(?:trudno|problem) (?:z )?(?:zaparkować|parkowaniem)`,
+    ],
+    'parking': [
+      String.raw`parking (?:gratuit|privé)|place de parking (?:privée|gratuite|disponible)`,
+      String.raw`(?:aparcamiento|estacionamiento|parking) (?:gratis|gratuito|privado|propio)`,
+      String.raw`parcheggio (?:gratuito|privato|comodo)`,
+      String.raw`(?:gratis parkeren|eigen parkeer(?:plaats|plek))`,
+      String.raw`(?:darmowy|bezpłatny|własny|prywatny) parking`,
+    ],
+  });
   // R6-113/114: weitere Alternativen (eigene Tabelle). Niederländisch für die Labels, die es noch nicht hatten.
   const MORE = {
     'anders als im Inserat': [String.raw`anders dan (?:op )?de foto's|niet zoals (?:op )?de foto's|misleidende foto's`, /(?:fotos|bilder) (?:sind |waren |sehen )?(?:deutlich |viel )?besser(?: aus)? als (?:die )?(?:wirklichkeit|realität)|(?:photos|pictures) (?:look(?:ed)? |are |were )?(?:much |way )?better than (?:reality|the real (?:thing|place))/.source],
@@ -318,6 +356,12 @@
     ['WLAN defekt', new RegExp([
       String.raw`(?:wlan|wifi|wi-fi|internet)\b[^.]{0,20}\b(?:funktionierte nicht|ging nicht|did(?:n't| not) work|not working|ne marchait pas|ne fonctionnait pas|no funcionaba|non funzionava|werkte niet|nie działał\p{L}*)`,
     ].map(w).join('|')), false, false],
+    // R5-177: Flip aus (eigene Verneinung im Muster); eine Verneinung davor hebt den Treffer auf (DROP_IF_NEGATED)
+    ['street', /\b(laute\s+straße|viel\s+befahrene\w*\s+straße|stark\s+befahrene\w*\s+straße|(noisy|busy|loud) (street|road))\b/, false, false],
+    ['nightclub', /\b(nachtclub|night ?club|diskothek|disco|clubs? (unten|nebenan|im haus))\b/, false, false],
+    ['latecheckin', /\b(spät\w*\s+(check-?in|anreise|ankunft)\s+(war\s+|ist\s+)?(nicht möglich|schwierig|umständlich|ein problem)|kein\w*\s+spät\w*\s+check-?in|late (check-?in|arrival) (was |is )?(not possible|impossible|difficult|a problem)|no late check-?in)\b/, false, false],
+    ['noparking', /\b(kein\w*\s+park(platz|plätze|möglichkeit\w*)|parkplatzsuche\s+(war\s+|ist\s+)?(schwierig|schwer|nervig|ein problem)|schwer\s+(zu\s+parken|einen parkplatz)|no (free )?parking|parking (was |is )?(difficult|hard|a nightmare|expensive)|hard to park)\b/, false, false],
+    ['parking', /\b((kostenlose\w*|eigene\w*|private\w*)\s+park(platz|plätze)|parkplatz\s+(direkt\s+)?(vor der tür|am haus|inklusive)|free parking|private parking|own parking (space|spot))\b/, true, false],
     ['service', alt(SERVICE), true, true],
     ['breakfast', alt(BREAKFAST), true, true],
     ['concierge', alt(CONCIERGE), true, true],
@@ -331,7 +375,7 @@
   });
   const NEG = U(/\b(nicht|kein|keine|keinen|nie|not|never|no|wasn't|isn't|pas|jamais|aucun\p{L}*|sans|nunca|sin|nada|tampoco|non|mai|senza|niente|niet|geen|nooit|zonder|bez|brak|nigdy|żadn\p{L}*)\b/);
   // Muster ohne Umdrehen: eine Verneinung direkt davor („war nicht zu heiß“, „no thin walls“) hebt den Treffer auf
-  const DROP_IF_NEGATED = ['thinwalls', 'noac', 'anders als im Inserat', 'Matratze schlecht'];
+  const DROP_IF_NEGATED = ['thinwalls', 'noac', 'anders als im Inserat', 'Matratze schlecht', 'street', 'nightclub', 'parking'];
   // „unbequem“ zählt nur fürs Bett, wenn im selben Teilsatz eines vorkommt (nicht „unbequeme Stühle“)
   const BED_WORD = U(/bett|matratze|schlafsofa|schlafcouch|kissen|\bbeds?\b|mattress|pillow|\blit\b|matelas|\bcama\b|colch[oó]n|\bletto\b|materass|matras|łóżk|materac/);
   // R9: „sans doute“, „sin duda“ … sind keine Verneinung; Verneinung gilt nur im selben Teilsatz
