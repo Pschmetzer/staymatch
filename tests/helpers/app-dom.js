@@ -33,7 +33,7 @@ function bootApp({ storage = {}, url = 'http://localhost/app', fetch: own, befor
   w.errors = [];
   w.addEventListener('error', e => w.errors.push(e.error || e.message));
   if (beforeScripts) beforeScripts(w);
-  for (const f of ['core.js', 'i18n.js', 'scoring.js', 'app.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
+  for (const f of ['core.js', 'i18n.js', 'scoring.js', 'app-people.js', 'app-budget.js', 'app.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
   return w;
 }
 

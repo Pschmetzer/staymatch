@@ -7,6 +7,7 @@
   const { warnText, getListing, saveListing, getTrip, h, panel, keys, T, copyText, SCAM_HELP_URL } = SMC;
   const scamHelp = () => h('a', { href: SCAM_HELP_URL, target: '_blank', rel: 'noopener' }, t('room.scamHelp'));
 
+  const VOTE_URL = 'https://staymatch.pro/abstimmung';
   const reviewHintData = window.StayMatchHints.reviewHintData; // einzige Quelle: hints.js
   const BOOK = '[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"]';
   const REVIEWS = '[data-review-id], [data-testid^="review-"], [data-section-id*="REVIEWS"] [role="listitem"]';
@@ -99,7 +100,7 @@
       pricePerNight: bp.night != null ? bp.night : bp.total != null && sp.nights ? Math.round(bp.total / sp.nights) : null,
       currency: bp.currency, stayTotal: bp.total ?? null,
       checkin: sp.checkin, checkout: sp.checkout,
-      hints: reviews ? reviewHintData(reviews) : [],
+      hints: reviews ? reviewHintData(reviews, reviewEls.map(e => e.innerText)) : [],
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)
       _missing: P.roomDiagnose(document).missing, // R6-101: nur für das Panel, wird nicht gespeichert
       _readOk: { hints: !!reviews, scamSignals: !!descText, scamInfos: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
@@ -278,6 +279,17 @@
     return { before: /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? Math.round((utc(checkin) - utc(day)) / 864e5) : null, left: Math.round((utc(day) - today) / 864e5) };
   }
 
+  // Backlog 182: die sechs Merkmale aus dem Ausstattungs-Abschnitt. Airbnb zeigt dort nur eine Auswahl,
+  // darum heißt das Fehlende „nicht gelesen“, nicht „gibt es nicht“.
+  const AMENITY_KEYS = ['wifi', 'kitchen', 'parking', 'ac', 'pool', 'washer'];
+  function amenityLine(a) {
+    const names = keys => keys.map(k => t('room.am.' + k)).join(', ');
+    const has = AMENITY_KEYS.filter(k => a?.[k]);
+    if (!has.length) return null;
+    const rest = AMENITY_KEYS.filter(k => !a[k]);
+    return h('div', { class: 'muted' }, t('room.am.line', { list: names(has) }), rest.length ? ' · ' + t('room.am.unread', { list: names(rest) }) : '');
+  }
+
   // R7: Hausregeln, Storno, Gastgeber und Kurtaxe als eine kompakte Zeile
   function factsLine(item, days) {
     const r = item.houseRules || {}, c = item.cancellation || {}, hi = item.hostInfo || {}, tx = item.touristTax || {};
@@ -289,12 +301,26 @@
       r.noPets ? t('room.fact.noPets') : r.petsAllowed ? t('room.fact.pets') : null,
       hi.superhost && 'Superhost',
       hi.responseTime === 'hour' ? t('room.fact.replyHour') : null,
+      // Backlog 187: Antwortrate und seit wann dabei (Jahreszahl oder Anzahl Jahre, je nachdem, was die Seite nennt)
+      hi.responseRate ? t('room.fact.replyRate', { p: hi.responseRate }) : null,
+      hi.since ? t('room.fact.hostSince', { year: hi.since }) : hi.years ? t('room.fact.hostYears', { n: +hi.years }) : null,
       tx.extraOnSite && t('room.fact.tax'),
     ].filter(Boolean);
   }
 
   function roomPanel(item, area, ctx = {}) {
     const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
+    // Sterne 1–5 setzen die Stimme mit; 2. Klick auf denselben Stern hebt beides auf
+    const setStars = async n => {
+      const stars = item.stars === n ? 0 : n;
+      clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
+      roomPanel(await save(item.id, { stars, vote: stars ? Math.sign(stars - 3) : 0, voteAt: Date.now(), note: note.value }), area, ctx);
+    };
+    // Gruppen-Abstimmung ohne Server: Text mit Link kopieren; alles steht hinter „#“ und geht an keinen Server
+    const voteText = () => {
+      const data = { h: location.hostname, i: String(item.id), t: String(item.title || '').slice(0, 80), v: {} };
+      return t('room.group.text', { title: data.t || t('search.place') }) + `\n${VOTE_URL}#a=${encodeURIComponent(JSON.stringify(data))}`;
+    };
     if (currentRoom && currentRoom.item.id !== item.id) SMC.rootOf('sm-room')?.querySelector('.box')?.setAttribute('data-stale', '');
     currentRoom = { item, ctx, setVote, copiedContact: ctx.copiedContact, redraw: () => roomPanel(item, area, ctx), warnContact: () => { if (!ctx.copiedContact) roomPanel({ ...item, note: note.value }, area, { ...ctx, copiedContact: true }); } };
     const conflicts = R.reviewConflicts(item.hints, ctx.wishes);
@@ -307,6 +333,8 @@
     note.oninput = () => { clearTimeout(roomTimers.get(item.id)); pendingNotes.set(item.id, { note, item }); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); pendingNotes.delete(item.id); save(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
     // Etiketten („Plan A/B“): Schnellwahl plus eigene, bis zu 5; sichtbar und filterbar im Popup
     const tags = item.tags || [];
+    // Schnellwahl: Pläne und häufige Schlagworte; gespeicherte Etiketten (auch aus der anderen Sprache) bleiben als Chip sichtbar
+    const quickTags = ['Plan A', 'Plan B', 'Plan C', ...t('room.tag.quick').split('|')];
     const setTags = async next => roomPanel(await save(item.id, { tags: next.slice(0, 5), note: note.value }), area, ctx);
     const tagInput = h('input', { type: 'text', maxlength: '20', placeholder: t('room.tag.placeholder'), 'aria-label': t('room.tag.aria'), style: 'width:110px;font:inherit' });
     tagInput.onkeydown = e => { if (e.key === 'Enter') { const t = tagInput.value.replace(/[<>]/g, '').trim().slice(0, 20); if (t && !tags.includes(t)) setTags([...tags, t]); } };
@@ -331,6 +359,7 @@
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
     const topWarnExtra = [];
     const rv = reviewNotes(item, ctx.people, ctx.sp?.checkin);
+    const rt = roomTexts.get(item.id) || [], mentions = H.reviewMentions(rt);
     // R7 E: Teilnoten, Rabatt, Last-Minute, Gastgeber-Bilanz, Videocall-Ruhe, Kontaktdaten kopiert
     const sr = X ? X.subRatingNotes(item.subRatings, ctx.wishes) : { warn: [], info: [] };
     rv.warn.push(...sr.warn); rv.info.push(...sr.info);
@@ -379,6 +408,7 @@
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
+      amenityLine(item.amenities),
       days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),
@@ -388,18 +418,21 @@
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
+      mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, warnText(x))))) : null,
       h('div', { class: 'row' },
         h('button', { 'data-key': 'like', class: item.vote === 1 ? 'on' : '', 'aria-pressed': String(item.vote === 1), 'aria-keyshortcuts': 'Alt+Shift+L', title: 'Alt+Shift+L', onclick: () => setVote(1) }, t('room.like')),
         h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike'))),
+      h('div', { class: 'row', role: 'group', 'aria-label': t('room.stars.aria') }, [1, 2, 3, 4, 5].map(n => h('button', { 'data-key': 'star' + n, class: item.stars === n ? 'on' : '', 'aria-pressed': String(item.stars === n), 'aria-label': t('room.stars.one', { n }), title: t('room.stars.one', { n }), onclick: () => setStars(n) }, n <= (item.stars || 0) ? '★' : '☆'))),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
         booked && ctx.people > 1 && total ? h('button', { onclick: async e => { e.target.textContent = (await copyText(advanceText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.advance')) : null),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'revisit', class: item.revisit ? 'on' : '', 'aria-pressed': String(!!item.revisit), onclick: setRevisit }, t(item.revisit ? 'room.revisit.on' : 'room.revisit'))),
       ctx.revisitBlocked ? h('div', { class: 'muted', role: 'status' }, t('room.revisit.blocked'), ' ', h('button', { onclick: () => chrome.runtime.sendMessage({ type: 'sm-options' }) }, t('room.revisit.options'))) : null,
-      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...['Plan A', 'Plan B', 'Plan C', ...tags.filter(t => !['Plan A', 'Plan B', 'Plan C'].includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
+      h('div', { class: 'row' }, h('button', { 'data-key': 'group', title: t('room.group.title'), onclick: async e => { e.target.textContent = (await copyText(voteText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.group.button'))),
+      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...[...quickTags, ...tags.filter(t => !quickTags.includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
       h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
       note,
       h('div', { class: 'muted', id: 'sm-note-hint' }, t('room.note.hint')),

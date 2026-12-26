@@ -110,16 +110,23 @@ chrome.permissions?.onRemoved?.addListener(() => { try { chrome.alarms?.clearAll
 chrome.commands?.onCommand.addListener((command, tab) => {
   if (tab?.id != null) chrome.tabs.sendMessage(tab.id, { type: 'sm-command', command }).catch(() => {}); // Tab ohne StayMatch: nichts tun
 });
-// Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen)
-chrome.runtime.onMessage?.addListener((msg, sender, reply) => {
-  if (!(msg && sender.id === chrome.runtime.id)) return;
+// Nachrichten nur von der eigenen Erweiterung:
+// sm-print: Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen).
+// sm-show: Popup „Panel auf der Seite einblenden“ an den aktiven Tab weiterreichen. Die Antwort kommt später, darum „return true“.
+chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
+  if (!(sender.id === chrome.runtime.id && msg)) return;
   if (msg.type === 'sm-print') chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
   if (msg.type === 'sm-options') chrome.runtime.openOptionsPage();
   // R7-518: Content-Skripte können Berechtigungen nicht selbst abfragen
   if (msg.type === 'sm-revisit-status') {
-    Promise.resolve(chrome.permissions?.contains?.({ permissions: ['alarms', 'notifications'] })).then(ok => reply({ ok: !!ok }), () => reply({ ok: false }));
+    Promise.resolve(chrome.permissions?.contains?.({ permissions: ['alarms', 'notifications'] })).then(ok => respond({ ok: !!ok }), () => respond({ ok: false }));
     return true;
   }
+  if (msg.type !== 'sm-show') return;
+  chrome.tabs.query({ active: true, currentWindow: true })
+    .then(([active]) => chrome.tabs.sendMessage(active.id, { type: 'sm-command', command: 'show' }))
+    .then(r => respond({ shown: !!r?.shown }), () => respond({ shown: false })); // Tab ohne StayMatch
+  return true;
 });
 chrome.storage.onChanged.addListener(ch => {
   if (ch.lastSearch || ch.settings) refresh();

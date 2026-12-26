@@ -67,9 +67,9 @@ test('Runde-5-Presets: Gewichte für jede Kategorie, aus Text erkannt', () => {
 // Eingefroren: so sieht die Abfrage aus (bei neuen Kategorien bewusst anpassen, dann Städte neu vorladen)
 test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () => {
   const b = '41.3170,2.0770,41.4580,2.2280';
-  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,wheelchair,dog,wikidata,"name:de","name:en";true;"|")][timeout:90];(
+  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,playground,wheelchair,dog,wikidata,"name:de","name:en",fee;true;"|")][timeout:90];(
     nwr["place"~"^(suburb|neighbourhood|quarter)$"](${b});
-    nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm)$"](${b});
+    nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm|university)$"](${b});
     nwr["leisure"~"^(park|garden|spa|fitness_centre|sports_centre|playground|golf_course)$"](${b});
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork|hostel)$"](${b});
     nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
@@ -77,9 +77,10 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
     node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});
     node["public_transport"="station"](${b});
     nwr["shop"~"^(mall|department_store|jewelry|fashion|boutique|supermarket|bakery|laundry)$"](${b});
+    nwr["playground"~"^(splash_pad|water)$"](${b});
   );out center qt;`;
   assert.equal(C.overpassQuery([41.317, 2.077, 41.458, 2.228]), old);
-  assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en']);
+  assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'playground', 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'fee']);
 });
 
 test('Nominatim-URL wie vorher (Web-App ohne, Prefetch mit accept-language)', () => {
@@ -111,6 +112,16 @@ test('Domainlisten passen zu manifest.json', () => {
 test('Kopien in web/ und extension/ sind aktuell', () => {
   const { execFileSync } = require('node:child_process');
   execFileSync(process.execPath, [require('node:path').join(__dirname, '../scripts/sync-core.mjs'), '--check'], { stdio: 'pipe' });
+});
+
+test('R7-478: Zeilennummern der Kopien passen zu shared/', () => {
+  const read = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8').split('\n');
+  const shared = read('shared/core.js');
+  for (const f of ['web/core.js', 'extension/core.js']) {
+    const copy = read(f);
+    assert.equal(copy.length, shared.length, f);
+    copy.forEach((line, i) => { if (i && line) assert.equal(line, shared[i], `${f}:${i + 1}`); });
+  }
 });
 
 test('i18n: t() ersetzt Platzhalter, unbekannter Schlüssel bleibt', () => {
