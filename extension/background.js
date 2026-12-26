@@ -93,7 +93,7 @@ chrome.commands?.onCommand.addListener((command, tab) => {
 // sm-print: Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen).
 // sm-show: Popup „Panel auf der Seite einblenden“ an den aktiven Tab weiterreichen. Die Antwort kommt später, darum „return true“.
 chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
-  if (!msg || sender.id !== chrome.runtime.id) return;
+  if (!(sender.id === chrome.runtime.id && msg)) return;
   if (msg.type === 'sm-print') chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
   if (msg.type !== 'sm-show') return;
   chrome.tabs.query({ active: true, currentWindow: true })
