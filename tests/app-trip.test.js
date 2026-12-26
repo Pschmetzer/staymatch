@@ -67,3 +67,29 @@ test('Ereignisse: Fenster mit Jahreswechsel und Ostern, unbekannte Stadt still; 
   $('checkin').dispatchEvent(new w.Event('change'));
   assert.equal($('tripEvents').hidden, true);
 });
+
+test('Feiertage: nur landesweite im Zeitraum; Ausfall wird gesagt, Wetter bleibt', dom, async () => {
+  const list = [{ date: day(28), localName: 'Fiesta', global: true }, { date: day(29), localName: 'Nur regional', global: false }, { date: day(90), localName: 'Später', global: true }];
+  let fail = false;
+  const w = await boot(u => /open-meteo/.test(u) ? rainy : /date\.nager\.at/.test(u) ? json(list, fail ? 404 : 200) : undefined), $ = id => w.document.getElementById(id);
+  $('checkin').value = day(27); $('checkout').value = day(31);
+  $('checkin').dispatchEvent(new w.Event('change'));
+  $('tripGo').click();
+  await until(() => /Feiertage/.test($('tripOut').textContent));
+  assert.match($('tripOut').textContent, /Feiertage: Fiesta \(/);
+  assert.doesNotMatch($('tripOut').textContent, /Nur regional|Später/);
+  assert.ok(w.requests.some(u => /PublicHolidays\/\d{4}\/ES$/.test(u)));
+  assert.ok(!w.requests.some(u => /photon/.test(u)), 'bekanntes Land: keine Rückwärtssuche');
+  fail = true; $('tripGo').click();
+  await until(() => /nicht abrufbar/.test($('tripOut').textContent));
+  assert.match($('tripOut').textContent, /°C/);
+});
+
+test('Land unbekannter Städte: Photon-Rückwärtssuche, ohne brauchbare Antwort Fehler', dom, async () => {
+  let body = { features: [{ properties: { countrycode: 'dk' } }] };
+  const w = await boot(u => /photon\.komoot\.io\/reverse/.test(u) ? json(body) : undefined), T = w.StayMatchTrip;
+  const d = { q: 'aarhus@56.2,10.2', label: 'Aarhus', geo: { lat: 56.15, lon: 10.2 } };
+  assert.equal(await T.countryOf(d), 'DK');
+  body = { features: [] };
+  await assert.rejects(() => T.countryOf(d));
+});

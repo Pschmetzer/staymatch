@@ -1,4 +1,4 @@
-// StayMatch Viertel-Finder: Reisezeit prüfen (Wetter, Großereignisse). Fremde Dienste werden erst nach Klick gefragt (wie die Kartenkacheln).
+// StayMatch Viertel-Finder: Reisezeit prüfen (Wetter, Feiertage, Großereignisse). Fremde Dienste werden erst nach Klick gefragt (wie die Kartenkacheln).
 (function () {
   const A = window.SMApp, SM = window.StayMatch, { t } = window.StayMatchI18n;
   const $ = id => document.getElementById(id);
@@ -86,11 +86,33 @@
     return [...new Set(names)];
   }
 
+  // Ländercode: bekannte Städte ohne Abfrage, sonst Rückwärtssuche bei Photon
+  const COUNTRY = { antwerpen: 'be', brussel: 'be', bologna: 'it', malaga: 'es', palma: 'es', salzburg: 'at', warschau: 'pl', zurich: 'ch' };
+  async function countryOf(d) {
+    const known = [d.q, d.label].map(c => (Object.hasOwn(COUNTRY, c) ? COUNTRY[c] : SM.cityCountry(c))).find(Boolean);
+    if (known) return known.toUpperCase();
+    const j = await getJson(`https://photon.komoot.io/reverse?lat=${(+d.geo.lat).toFixed(2)}&lon=${(+d.geo.lon).toFixed(2)}`);
+    const cc = String(j && j.features && j.features[0] && j.features[0].properties && j.features[0].properties.countrycode || '');
+    if (!/^[a-z]{2}$/i.test(cc)) throw new Error('kein Land');
+    return cc.toUpperCase();
+  }
+  // Landesweite Feiertage an den Tagen der Reise (einschließlich Abreisetag)
+  function holidaysIn(list, from, to) {
+    return (Array.isArray(list) ? list : []).filter(h => h && h.global !== false && typeof h.date === 'string' && h.date >= from && h.date <= to)
+      .map(h => ({ date: h.date, name: String(h.localName || h.name || '').slice(0, 80) })).filter(h => h.name);
+  }
+  async function holidays(d, from, to) {
+    const cc = await countryOf(d), years = [...new Set([from.slice(0, 4), to.slice(0, 4)])];
+    const lists = await Promise.all(years.map(y => getJson(`https://date.nager.at/api/v3/PublicHolidays/${y}/${cc}`)));
+    if (!lists.every(Array.isArray)) throw new Error('leer');
+    return holidaysIn(lists.flat(), from, to);
+  }
+
   const box = document.createElement('div');
   box.id = 'tripBox'; box.className = 'card xbox'; box.hidden = true;
   box.innerHTML = `<h2>${t('Reisezeit prüfen')}</h2><p class="warn" id="tripEvents" role="status" hidden></p><div id="tripOut" role="status" aria-live="polite"></div>
-    <button type="button" class="link" id="tripGo">${t('Wetter für den Zeitraum laden')}</button>
-    <p class="hint">${t('Dabei gehen die Koordinaten der Stadt, die Reisedaten und deine IP-Adresse an Open-Meteo.')}</p>`;
+    <button type="button" class="link" id="tripGo">${t('Wetter und Feiertage für den Zeitraum laden')}</button>
+    <p class="hint">${t('Dabei gehen die Koordinaten der Stadt, die Reisedaten und deine IP-Adresse an Open-Meteo, das Land und die Jahre an Nager.Date. Für unbekannte Städte bestimmt Photon das Land.')}</p>`;
   $('compare').before(box);
 
   let shown = '', seq = 0;
@@ -102,7 +124,11 @@
     const d = A.data(), v = A.view(), s = stay(), k = key(), id = ++seq, out = $('tripOut');
     if (!d || !v || !s.from || !(s.to > s.from)) return;
     $('tripGo').disabled = true; out.replaceChildren(line(t('Lädt …'), 'muted'));
-    const lines = [];
+    const lines = [], days = holidays(d, s.from, s.to).then(list => {
+      if (!list.length) return line(t('Keine landesweiten Feiertage in diesem Zeitraum.'));
+      const fmt = new Intl.DateTimeFormat(window.StayMatchI18n.locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
+      return line(t('📅 Feiertage: {list}. Museen und Geschäfte können geschlossen sein oder anders öffnen, vorher prüfen.', { list: list.map(h => `${h.name} (${fmt.format(new Date(h.date))})`).join(', ') }), 'warn');
+    }).catch(e => { console.debug(e); return line(t('Feiertage gerade nicht abrufbar.'), 'warn'); });
     try {
       const q = weatherRequest(d.geo, s.from, s.to, iso(new Date()));
       const w = weatherSummary(await getJson(q.url));
@@ -113,6 +139,7 @@
       const best = w.rainy && indoorBest(v.ranked, v.pois, v.r);
       if (best) lines.push(line(t('☔ Eher nass: Von den besten Vierteln hat {name} die meisten Orte drinnen ({n} Lokale, Läden, Museen und Kinos im Umkreis).', best)));
     } catch (e) { console.debug(e); lines.push(line(t('Wetter gerade nicht erreichbar. Bitte später nochmal versuchen.'), 'warn')); }
+    lines.push(await days);
     if (id !== seq) return; // Stadt oder Daten haben sich geändert
     $('tripGo').disabled = false; out.replaceChildren(...lines);
   }
@@ -135,5 +162,5 @@
   addEventListener('staymatch:render', () => { try { sync(); } catch (e) { console.debug(e); } });
   for (const id of ['checkin', 'checkout']) $(id).addEventListener('change', () => sync());
 
-  window.StayMatchTrip = { weatherRequest, weatherSummary, indoorBest, eventsIn, easterSunday };
+  window.StayMatchTrip = { weatherRequest, weatherSummary, indoorBest, eventsIn, easterSunday, holidaysIn, countryOf };
 })();

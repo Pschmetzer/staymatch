@@ -20,6 +20,8 @@ const FETCHED = {
   'tile.openstreetmap.org': ['img-src', APP],
   'api.open-meteo.com': ['connect-src', APP],
   'archive-api.open-meteo.com': ['connect-src', APP],
+  'date.nager.at': ['connect-src', APP],
+  'photon.komoot.io': ['connect-src', APP],
 };
 // Nur Links, Weiterleitungsziele, Metadaten oder Text: die CSP muss sie nicht kennen
 const LINK_ONLY = new Set(['github.com', 'opendatacommons.org', 'opensource.org', 'schema.org', 'staymatch.pro', 'staymatch-tau.vercel.app',
