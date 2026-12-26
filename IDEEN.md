@@ -379,7 +379,7 @@ Ideen dazu:
 321. ✅ 🟢 „Reise-DNA“: Profil, das über viele Reisen lernt. (M) Status: PR – „Reise-DNA“: Schnitt eurer Wünsche ab drei Reisen, als Wünsche übernehmbar, Verlauf nur lokal und löschbar [dc-task:1020451184]
 322. ✅ 🟢 Freunde-Profile wiederverwenden („Lena ist immer Party“). (S) Status: PR – „Freunde-Profile“: einzelne Personen merken und mit einem Antippen wieder dazuholen [dc-task:2847156581]
 323. ✅ 🟢 Empfehlungen von Freunden, die schon dort waren. (M) Status: PR – „Ich war hier“ an jedem Viertel: Sterne und ein Satz per Link ohne Server, beim Empfänger am passenden Viertel [dc-task:1661657958]
-324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L)
+324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L) [rejected: Bewertungen aller Nutzer bräuchten einen Server, eine Datenbank, Schutz vor Missbrauch, Moderation und eine neue Rechtsgrundlage; StayMatch ist bewusst statisch und speichert nichts beim Betreiber. Für Freunde deckt „Ich war hier“ (#323) den Kern ohne Server ab] [dc-task:1029867926]
 325. 🟢 Kurzvideo-Export (Reel) der Top-3-Viertel für den Gruppenchat (OpenMontage). (M)
 326. 🟢 Apple-/Google-Wallet-Karte mit Adresse und Check-in-Code. (M)
 327. 🟢 Offline-Karte des Viertels für die Reise. (M)
