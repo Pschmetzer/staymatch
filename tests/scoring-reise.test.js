@@ -64,3 +64,29 @@ test('Großeltern: Hinweis auf jeder Karte, Feld wird gemerkt und geteilt', dom,
   const link = w.StayMatch.shareEncode({ c: 'Wien', se: 2, fairness: 0.6, people: [{ name: 'A', type: 'chill' }], wishes: [] });
   assert.equal(w.StayMatch.shareDecode(link).form.se, 2);
 });
+
+test('Offsite-Rollen: eigene Gewichte, erkennbar, überstehen den Teilen-Link', () => {
+  const SM = require('../web/core.js') && (require('../web/scoring.js'), globalThis.StayMatch);
+  for (const k of Object.keys(T.ROLES)) {
+    assert.deepEqual(Object.keys(T.ROLES[k]).sort(), Object.keys(SM.CATEGORIES).sort(), k);
+    const p = SM.cleanPerson({ name: 'A', ...T.rolePerson('role:' + k) });
+    assert.equal(T.roleOf(p), k);
+    const link = SM.shareEncode({ c: 'Wien', fairness: 0.6, people: [p], wishes: [] });
+    assert.equal(T.roleOf(SM.shareDecode(link).people[0]), k);
+  }
+  assert.equal(T.rolePerson('role:__proto__'), null);
+  assert.equal(T.roleOf({ type: 'chill' }), null);
+});
+
+test('Firmen-Offsite: Personen bekommen Rollen, die Auswahl zeigt sie', dom, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  choose(w, 'occasion', 'offsite');
+  await tick(5);
+  const sels = [...$('people').querySelectorAll('.person select')];
+  assert.equal(sels.length, 6);
+  assert.deepEqual(sels.slice(0, 3).map(s => s.value), ['role:work', 'role:meeting', 'role:wifi']);
+  assert.match($('people').textContent, /Ruhige Cafés, Bahn/);
+  sels[0].value = 'party'; sels[0].dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_people'))[0].type, 'party');
+  assert.ok(!JSON.parse(w.localStorage.getItem('sm_people'))[0].custom);
+});

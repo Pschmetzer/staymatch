@@ -6,17 +6,31 @@
   const OCCASIONS = {
     bachelor: { size: 6, types: ['party', 'party', 'nightowl', 'party', 'foodie', 'sights'], wishes: ['whole'] },
     birthday: { size: 5, types: ['foodie', 'party', 'chill', 'sights', 'foodie'], wishes: ['whole'] },
-    offsite: { size: 6, types: ['sights', 'foodie', 'chill'], wishes: ['wifi'] },
+    offsite: { size: 6, types: ['role:work', 'role:meeting', 'role:wifi'], wishes: ['wifi'] },
     family: { size: 2, types: ['family', 'family', 'chill'], wishes: ['whole', 'quiet'], kids: 2 },
     couple: { size: 2, types: ['romantic'], wishes: ['whole', 'quiet'] },
   };
   const MAX_PEOPLE = 30;
+  // ---------- Rollen statt Typen (Firmen-Offsite) ----------
+  // Wie „Ruhig“ im Kern: Typ chill mit eigenen Gewichten. So bleiben Teilen-Links, Plugin und Wertung unverändert.
+  const none = { party: 0, chill: 0, sights: 0, food: 0, transit: 0, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 };
+  const ROLES = {
+    work: { ...none, chill: 0.9, food: 0.5, transit: 0.8, daily: 0.4, party: -0.5, clubs: -0.3 }, // ruhig arbeiten: Cafés, Bahn, Versorgung
+    meeting: { ...none, transit: 1, food: 0.8, chill: 0.4, sights: 0.2, arts: 0.3, party: -0.2, clubs: -0.2 }, // alle kommen gut hin, Essen danach
+    wifi: { ...none, chill: 1, food: 0.3, transit: 0.3, daily: 0.2, party: -0.4, clubs: -0.2 }, // Cafés zum Sitzen
+  };
+  // 'role:work' → Personen-Felder, sonst null
+  const rolePerson = v => { const k = String(v).startsWith('role:') ? String(v).slice(5) : ''; return Object.hasOwn(ROLES, k) ? { type: 'chill', custom: { ...ROLES[k] } } : null; };
+  const roleOf = p => (p && p.type === 'chill' && !p.type2 && p.custom && Object.keys(ROLES).find(r => Object.entries(ROLES[r]).every(([k, v]) => (p.custom[k] || 0) === v))) || null;
   // Neue Gruppe für einen Anlass. name(n): Name der n-ten neuen Person. Eigene Regler und Vetos der Personen entfallen mit dem neuen Typ.
   function occasionGroup(id, people, name) {
     const o = Object.hasOwn(OCCASIONS, id) ? OCCASIONS[id] : null;
     if (!o) return null;
     const n = people.length > 1 ? Math.min(people.length, MAX_PEOPLE) : o.size;
-    const list = Array.from({ length: n }, (_, i) => ({ name: people[i] ? people[i].name : name(i + 1), type: o.types[i % o.types.length] }));
+    const list = Array.from({ length: n }, (_, i) => {
+      const type = o.types[i % o.types.length], who = people[i] ? people[i].name : name(i + 1);
+      return { name: who, ...(rolePerson(type) || { type }) };
+    });
     return { people: list, wishes: o.wishes, kids: o.kids || 0 };
   }
 
@@ -44,7 +58,7 @@
     return { kids: kids + babys, seniors, bars, loud: bars >= LOUD, playgrounds, pharmacy, transit, score: Math.round(100 * parts.reduce((x, y) => x + y, 0) / parts.length) };
   }
 
-  const api = { OCCASIONS, occasionGroup, ageFacts, nearestM };
+  const api = { OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
   root.StayMatchTrip = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
