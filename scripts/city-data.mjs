@@ -55,6 +55,7 @@ export function normalizeRows(fields, rows, bbox) {
     // R7-712: Öffnungszeiten nur dort, wo die App sie liest (Läden, Restaurants, Märkte): spart Platz
     if ('opening_hours' in I && !r[I.shop] && !['restaurant', 'fast_food', 'marketplace'].includes(r[I.amenity])) r[I.opening_hours] = '';
     if ('highway' in I && r[I.highway] !== 'pedestrian') r[I.highway] = ''; // R7-718: andere highway-Werte liest niemand
+    if ('stars' in I && r[I.tourism] !== 'hotel') r[I.stars] = ''; // I-646: nur Hotels
     if ('fee' in I) r[I.fee] = r[I.fee] === 'no' ? 'no' : ''; // R7-722: die App liest nur „kostet nichts“
     if ('playground' in I && !['splash_pad', 'water'].includes(r[I.playground])) r[I.playground] = ''; // R7-724: nur Wasser zählt
     if ('admin_level' in I && !['9', '10'].includes(r[I.admin_level])) r[I.admin_level] = '';
@@ -127,7 +128,7 @@ export function buildCity(meta, fields, rows) {
 
 // ---- Zusatzdaten (zweite Abfrage, nur beim Vorabladen): Werte, die die CSV-Abfrage nicht liefern kann. ----
 // Sie stehen in eigenen Spalten (positive Zahlen, leer = unbekannt); ältere Dateien ohne sie werten wie bisher.
-export const EXTRA_COLUMNS = ['area', 'noise', 'late', 'fame', 'coast'];
+export const EXTRA_COLUMNS = ['area', 'noise', 'late', 'fame', 'coast', 'slope'];
 // Küstenstädte unter den Vorab-Städten (Strände zählen dort stärker), auch ohne Küstenlinie aus der zweiten Abfrage
 export const COASTAL = ['barcelona', 'malaga', 'palma'];
 // Alle Viertelzeilen mit coast = 1 versehen. Wiederholbar.
@@ -139,6 +140,7 @@ export function markCoast(fields, rows) {
 const PARK_FILL = 0.6; // grob: Anteil der Bounding-Box, den ein Park füllt
 const NOISE_M = 200; // Umkreis um den Viertelpunkt, in dem Straßen und Gleise zählen
 const NOISE_FULL = 1000; // so viele Meter Hauptstraße/Gleis im Umkreis = lauteste Stufe (100)
+const SITE_M = 300; // eine Baustellenfläche (landuse=construction) im Umkreis zählt wie so viele Meter Straße (I-650)
 const mLat = 111320;
 const mLon = lat => mLat * Math.cos(lat * Math.PI / 180);
 
@@ -146,7 +148,8 @@ export function enrichQuery(bbox) {
   const b = bbox.map(x => x.toFixed(4)).join(',');
   return `[out:json][timeout:90];
 nwr["leisure"~"^(park|garden)$"](${b});out tags bb;
-(way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b}););out tags geom;
+(way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b});way["highway"="construction"](${b}););out tags geom;
+nwr["landuse"="construction"](${b});out tags center;
 nwr["amenity"~"^(bar|pub|biergarten|nightclub)$"]["opening_hours"](${b});out tags center;
 way["natural"="coastline"](${b});out tags center 5;`;
 }
@@ -194,6 +197,7 @@ export function applyEnrichment(fields, rows, elements, sitelinks = {}) {
       if (m2 > (parks.get(k) || 0)) parks.set(k, m2);
     }
     if (BAR_AMENITIES.includes(t.amenity) && opensLate(t.opening_hours)) late.add(posKey(p.lat, p.lon));
+    if (t.landuse === 'construction' && p.lat != null) segs.push([p.lat, p.lon, SITE_M]);
     if ((t.highway || t.railway === 'rail') && e.geometry) for (let i = 1; i < e.geometry.length; i++) {
       const a = e.geometry[i - 1], c = e.geometry[i], len = C.distM(a, c);
       // lange Geraden (Gleise) in Stücke von höchstens 50 m teilen, sonst zählt die Lage der Mitte für alles
