@@ -33,6 +33,12 @@ Tests liegen in `tests/*.test.js`, benannt nach Modul (`parse…`, `rank…`, `s
 
 `npm run check:links` prüft lokale Links. Mit `node .github/scripts/check-links.mjs --online` werden auch externe Links geprüft (CI macht das).
 
+## Einstieg für Externe
+
+Offene Einstiegsaufgaben tragen die Labels [`good first issue`](https://github.com/Pschmetzer/staymatch/labels/good%20first%20issue) und [`help wanted`](https://github.com/Pschmetzer/staymatch/labels/help%20wanted). Anleitungen: [Land hinzufügen](docs/ADDING-A-COUNTRY.md), [Portal hinzufügen](docs/ADDING-A-PORTAL.md).
+
+Ein gutes größeres Projekt ist der **Firefox-Port**: `extension/` als Firefox-Paket bauen (eigene Manifest-Angaben wie `browser_specific_settings`, Seitenleiste statt `sidePanel`), in einem echten Firefox ausprobieren und die Unterschiede dokumentieren. Vorher bitte in den offenen Pull Requests nachsehen, ob schon jemand daran arbeitet.
+
 ## Plugin ausprobieren
 
 1. `chrome://extensions` öffnen, „Entwicklermodus“ einschalten.
