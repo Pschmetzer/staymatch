@@ -41,6 +41,7 @@ input, select { width:100%; padding:10px 12px; border:1px solid var(--line); bor
 button { cursor:pointer; border:0; border-radius:12px; padding:9px 12px; background:var(--bg2); border:1px solid var(--line); }
 button.primary { background:var(--btn); color:var(--btnText); width:100%; margin-top:16px; font-weight:600; padding:13px; border-color:var(--btn); }
 button.primary:disabled { opacity:.6; cursor:progress; }
+button.link:disabled { opacity:.7; cursor:default; text-decoration:none; }
 button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 .person { display:grid; grid-template-columns:1fr 1.3fr 36px; gap:6px; margin-bottom:6px; }
 .person button { padding:0; }
