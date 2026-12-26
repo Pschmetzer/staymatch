@@ -588,7 +588,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 485. 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M)
 486. [x] 🟢 Aktivitätenplan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (L) Status: PR – nicht hier gebaut: „Vor Ort planen“ (Vormittag, Nachmittag, Abend) im offenen PR #310, siehe 251. Wird #310 ohne Merge geschlossen, wieder öffnen. [dc-task:3419987163]
 487. [x] 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M) Status: PR – nicht hier gebaut: offene Bars in Laufweite zur gewählten Uhrzeit im offenen PR #310, siehe 253. Wird #310 ohne Merge geschlossen, wieder öffnen. [dc-task:0363345844]
-488. 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M)
+488. [x] 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M) Status: PR – nicht hier gebaut: Wetter über Open-Meteo mit Viertel-Empfehlung bei Regen im offenen PR #307 (siehe 86), „Regenplan: Orte mit Dach“ im offenen PR #318 (siehe 258); beide sind noch nicht miteinander verbunden. Wird einer ohne Merge geschlossen, wieder öffnen. [dc-task:3576803094]
 489. [x] 🟢 Packliste je Ziel und Aktivität. (S) Status: PR, siehe 245 [dc-task:3955414841]
 490. 🟢 Kalender-Export (`.ics`) für Check-in, Check-out, Reservierungen. (S)
 491. 🟢 Offline-Karte des Viertels für unterwegs (PWA). (M)
