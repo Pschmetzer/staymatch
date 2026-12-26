@@ -770,16 +770,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 631. 🟠 Typ „Hauptsache günstig“: legt das Gewicht auf das Preisniveau statt auf Orte. (S)
 632. 🟠 „Wie flexibel bist du?“ pro Person: entscheidet, wie stark die eigene Unzufriedenheit ins Minimum eingeht. (S)
 633. 🟠 Teil-Aufenthalt: Tom ist nur 2 von 4 Nächten da, also zählt er halb. (S)
-634. 🟠 „Vielleicht dabei“-Personen mit halbem Gewicht. (S)
-635. 🟠 Paare als eine Einheit mit gemeinsamem Profil. (S)
-636. 🟠 Wochentage im Zeitraum: Party zählt Freitag und Samstag voll, Montag bis Mittwoch weniger. (S)
-637. 🟠 Clubs stärker als Pubs gewichten (ein Club ≈ drei Bars). (S)
-638. 🟠 Fast Food nur halb so stark wie Restaurants zählen. (S)
-639. 🟠 Cafés aus „Chill“ lösen oder abwerten: Sie zeigen Innenstadt-Dichte, nicht Ruhe. (S)
-640. 🟠 Strand: zusätzlich `leisure=bathing_place` und `leisure=beach_resort` abfragen. (S)
-641. 🟠 Unbenannte Orte (ohne `name`) schwächer zählen. Oft sind das Eintragsleichen. (S)
-642. 🟠 `place=suburb` ist oft ein ganzer Bezirk, dessen Mittelpunkt im Nichts liegt. Für Bezirke einen größeren Radius oder lieber die enthaltenen Viertel nehmen. (S)
-643. 🟠 Verwaltungsgrenzen (`boundary=administrative`, `admin_level` 9/10) als zusätzliche Viertel-Quelle, weil manche Städte Viertel nur so eintragen. (M)
+634. ✅ 🟠 „Vielleicht dabei“-Personen mit halbem Gewicht. (S) Status: PR (je Person „vielleicht dabei“ unter Gewicht: halb im Schnitt und beim Unzufriedensten) [dc-task:0537348450]
+635. ✅ 🟠 Paare als eine Einheit mit gemeinsamem Profil. (S) Status: PR (Häkchen „Paar“ je Eintrag: ein Profil, zwei Gäste bei Wertung, Budget, Betten, Airbnb-Suche und Plugin) [dc-task:4189093380]
+636. ✅ 🟠 Wochentage im Zeitraum: Party zählt Freitag und Samstag voll, Montag bis Mittwoch weniger. (S) Status: PR (Bars und Clubs: Fr/Sa-Nacht 1, So/Do 0,8, Mo–Mi 0,6, gemittelt über die Nächte; eigene Regler und flexible Daten unverändert) [dc-task:1940741240]
+637. ✅ 🟠 Clubs stärker als Pubs gewichten (ein Club ≈ drei Bars). (S) Status: erledigt, bereits auf main: Clubs sind eine eigene Kategorie (R6-281) mit eigener Schwelle (REF_ABS clubs 6, Bars 20), ein Club zählt damit in seiner Kategorie wie gut drei Bars. [dc-task:3069822045]
+638. [rejected: schon stärker abgewertet auf main] 🟠 Fast Food nur halb so stark wie Restaurants zählen. (S) Status: nicht gebaut: main zählt Fast Food schon schwächer als verlangt, nur zu einem Drittel (FAST_FOOD_WEIGHT in shared/core.js); auf die Hälfte anzuheben wäre ein Rückschritt. [dc-task:3242082425]
+639. ✅ 🟠 Cafés aus „Chill“ lösen oder abwerten: Sie zeigen Innenstadt-Dichte, nicht Ruhe. (S) Status: PR (ein Café zählt beim Chillen halb so viel wie ein Park; Anzahlen unverändert) [dc-task:3528434034]
+640. ✅ 🟠 Strand: zusätzlich `leisure=bathing_place` und `leisure=beach_resort` abfragen. (S) Status: PR (Abfrage und Wertung nehmen beide Tags als Strand; vorab geladene Städte bekommen sie erst beim nächsten Datenabruf) [dc-task:1478553504]
+641. ✅ 🟠 Unbenannte Orte (ohne `name`) schwächer zählen. Oft sind das Eintragsleichen. (S) Status: PR (unbenannte Betriebe, Läden, Museen und Attraktionen zählen in der Wertung halb; Anzahlen unverändert) [dc-task:3112579838]
+642. ✅ 🟠 `place=suburb` ist oft ein ganzer Bezirk, dessen Mittelpunkt im Nichts liegt. Für Bezirke einen größeren Radius oder lieber die enthaltenen Viertel nehmen. (S) Status: PR (ein suburb mit unter 30 Orten um seinen Mittelpunkt entfällt, wenn mindestens zwei feinere Viertel im Umkreis von 1,5 km liegen) [dc-task:1086262253]
+643. ✅ 🟠 Verwaltungsgrenzen (`boundary=administrative`, `admin_level` 9/10) als zusätzliche Viertel-Quelle, weil manche Städte Viertel nur so eintragen. (M) Status: PR (Abfrage holt admin_level 9/10; eine Grenze wird nur Viertel, wenn kein gleichnamiges oder nahes place-Viertel da ist; vorab geladene Städte erst nach dem nächsten Datenabruf) [dc-task:2768006268]
 644. ✅ 🟠 Die feste Mindestgrenze „10 Orte“ an die Stadtgröße anpassen (Dorf vs. Metropole). (S) Status: PR, Mindestzahl ein Zehntel des Medians aller Viertel, zwischen 5 und 20 (App, Städtevergleich, Stadtseiten neu erzeugt) [dc-task:3647422375]
 645. ✅ 🟠 Hinweis auf Unterkünfte im Viertel: Gibt es dort `tourism=apartment/guest_house/hostel` laut OSM? Sonst führt der Airbnb-Link womöglich ins Leere. (S) Status: PR, Hinweis in der Viertel-Karte, wenn dort keine Ferienwohnung, Pension oder Hostel eingetragen ist; die Vorab-Städte erst nach dem nächsten Vorab-Abruf [dc-task:2441750307]
 646. ✅ 🟠 Hotel-Sterne (`stars=*`) in OSM als grober Hinweis aufs Preisniveau, solange es keine Preisdaten gibt. (S) Status: PR, Zeile „Hotels im Umkreis: im Mittel … Sterne“ ab drei Hotels mit Angabe; die Vorab-Städte erst nach dem nächsten Vorab-Abruf [dc-task:2242726591]

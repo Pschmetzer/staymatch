@@ -58,7 +58,8 @@ export function normalizeRows(fields, rows, bbox) {
     if ('stars' in I && r[I.tourism] !== 'hotel') r[I.stars] = ''; // I-646: nur Hotels
     if ('fee' in I) r[I.fee] = r[I.fee] === 'no' ? 'no' : ''; // R7-722: die App liest nur „kostet nichts“
     if ('playground' in I && !['splash_pad', 'water'].includes(r[I.playground])) r[I.playground] = ''; // R7-724: nur Wasser zählt
-    const isArea = 'place' in I && r[I.place] && r[I.name];
+    if ('admin_level' in I && !['9', '10'].includes(r[I.admin_level])) r[I.admin_level] = '';
+    const isArea = (('place' in I && r[I.place]) || ('admin_level' in I && r[I.admin_level])) && r[I.name];
     const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`));
     if (!isArea && !hasCat) { stats.empty++; continue; }
     if (r[I.name] && r[I.name].length > NAME_WARN) stats.longNames.push(r[I.name]);
@@ -81,7 +82,7 @@ export function applyAreasExtra(fields, rows, extras, center) {
   if (!extras) return { rows, stats };
   const I = Object.fromEntries(fields.map((f, i) => [f, i]));
   const at = (r) => ({ lat: +r[0], lon: +r[1] });
-  const isArea = r => C.PLACE_TYPES.includes(r[I.place]) && r[I.name]; // Plätze (place=square) sind keine Viertel
+  const isArea = r => (C.PLACE_TYPES.includes(r[I.place]) || r[I.admin_level]) && r[I.name]; // Plätze (place=square) sind keine Viertel
   const drops = (extras.drop || []).map(d => ({ n: C.norm(d.name), re: d.match ? new RegExp(d.match, 'iu') : null, p: d.lat != null ? { lat: d.lat, lon: d.lon } : null }));
   const out = rows.map(r => {
     if (!isArea(r)) return r;
@@ -89,7 +90,7 @@ export function applyAreasExtra(fields, rows, extras, center) {
     const far = !hit && extras.maxKm != null && center && C.distM({ lat: center[0], lon: center[1] }, at(r)) > extras.maxKm * 1000;
     if (!hit && !far) return r;
     if (hit) stats.dropped++; else stats.far++;
-    const c = r.slice(); c[I.place] = ''; return c;
+    const c = r.slice(); c[I.place] = ''; if ('admin_level' in I) c[I.admin_level] = ''; return c;
   });
   for (const a of extras.add || []) {
     const n = C.norm(a.name);
@@ -136,8 +137,8 @@ export const COASTAL = ['barcelona', 'malaga', 'palma'];
 // Alle Viertelzeilen mit coast = 1 versehen. Wiederholbar.
 export function markCoast(fields, rows) {
   const all = fields.includes('coast') ? fields : [...fields, 'coast'];
-  const iC = all.indexOf('coast'), iP = all.indexOf('place');
-  return { fields: all, rows: rows.map(r => { const c = all.map((f, i) => r[i] ?? ''); if (c[iP]) c[iC] = 1; return c; }) };
+  const iC = all.indexOf('coast'), iP = all.indexOf('place'), iA = all.indexOf('admin_level');
+  return { fields: all, rows: rows.map(r => { const c = all.map((f, i) => r[i] ?? ''); if (c[iP] || c[iA]) c[iC] = 1; return c; }) };
 }
 const PARK_FILL = 0.6; // grob: Anteil der Bounding-Box, den ein Park füllt
 const NOISE_M = 200; // Umkreis um den Viertelpunkt, in dem Straßen und Gleise zählen
@@ -201,7 +202,7 @@ export function applyEnrichment(fields, rows, elements, sitelinks = {}) {
     const links = sitelinks[r[I.wikidata]];
     if (links) r[I.fame] = links;
     if (BAR_AMENITIES.includes(r[I.amenity]) && late.has(posKey(r[0], r[1]))) r[I.late] = 1;
-    if (r[I.place] && segs.length) { // 1..101: 0 hieße „leer“, 1 = keine Straße und kein Gleis in der Nähe
+    if ((r[I.place] || r[I.admin_level]) && segs.length) { // 1..101: 0 hieße „leer“, 1 = keine Straße und kein Gleis in der Nähe
       const at = { lat: +r[0], lon: +r[1] }, dLat = NOISE_M / mLat;
       let len = 0;
       for (const [lat, lon, m] of segs) if (Math.abs(lat - at.lat) <= dLat && C.distM(at, { lat, lon }) <= NOISE_M) len += m;

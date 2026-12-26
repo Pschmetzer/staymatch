@@ -47,6 +47,7 @@
     'Gewicht': 'Weight',
     'zählt wie alle': 'counts like everyone',
     'zählt ×{n}': 'counts ×{n}',
+    'vielleicht dabei (zählt halb)': 'might join (counts half)',
     'Ruhige Ecken, Restaurants, Schönes zum Ansehen.': 'Quiet corners, restaurants, lovely things to look at.',
     'Spät unterwegs: Bars, Essen, kurze Wege zur Bahn.': 'Out late: bars, food, short walks to the train.',
     'Morgens ruhig: Parks, Cafés, Sport, wenig Nachtleben.': 'Calm mornings: parks, cafés, sport, little nightlife.',

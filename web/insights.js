@@ -7,8 +7,8 @@
   // Ergebnis: [{ from, to, area }] in Prozent, lückenlos von 0 bis 100. Bei Gleichstand gewinnt wie in der Liste das frühere Viertel.
   function fairnessBands(areas, ppl) {
     if (!areas.length || ppl.length < 2) return [];
-    const n = ppl.reduce((x, p) => x + (p.times || 1), 0);
-    const rows = areas.map(a => ({ a, min: Math.min(...a.group.scores), avg: a.group.scores.reduce((x, s, i) => x + s * (ppl[i].times || 1), 0) / n }));
+    const { share, lowScore } = root.StayMatch, n = ppl.reduce((x, p) => x + share(p), 0);
+    const rows = areas.map(a => ({ a, min: lowScore(a.group.scores, ppl), avg: a.group.scores.reduce((x, s, i) => x + s * share(ppl[i]), 0) / n }));
     const out = [];
     for (let p = 0; p <= 100; p += 10) {
       const f = p / 100;

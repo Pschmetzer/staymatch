@@ -56,6 +56,7 @@
     'Preislage': 'Price level',
     'ansehen': 'view',
     '(neuer Tab)': '(new tab)',
+    'Paar (zwei Gäste)': 'Couple (two guests)',
     'Avatar': 'Avatar',
     'Meine Reisen': 'My trips',
     'Budget-Schieberegler': 'Budget slider',

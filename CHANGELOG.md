@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Gruppe und Wertung (IDEEN 634 bis 643)
+- Mitreisende können „vielleicht dabei“ sein (zählen halb) oder ein Paar (ein Profil, zwei Gäste).
+- Bars und Clubs zählen bei Reisen unter der Woche weniger.
+- Cafés und unbenannte Betriebe zählen nur halb; Badestellen und Strandbäder zählen als Strand.
+- Leere Bezirkspunkte weichen ihren Vierteln, Verwaltungsgrenzen ergänzen fehlende Viertel. Werte und Reihenfolge einiger Viertel ändern sich.
+
 ### Viertel-Finder: Mitreisende (IDEEN 584, 586)
 - Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).
 - Höchstens 30 Personen, wie im Teilen-Link: Danach ist „+ Person hinzufügen“ gesperrt.

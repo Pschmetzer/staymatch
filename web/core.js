@@ -9,7 +9,7 @@
   // label = was jemandem wichtig ist („Chillen“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
   const CATEGORIES = {
     party: { label: 'Barszene', short: 'Bars', icon: '🍸', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'biergarten']] },
-    chill: { label: 'Chillen', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
+    chill: { label: 'Chillen', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa'], ['leisure', 'bathing_place'], ['leisure', 'beach_resort']] },
     sights: { label: 'Sightseeing', short: 'Sehenswürdigkeiten', icon: '🏛️', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
     food: { label: 'Essen', short: 'Restaurants', icon: '🍝', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
     transit: { label: 'ÖPNV', short: 'Stationen', icon: '🚇', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
@@ -93,9 +93,9 @@
   const FEW_AREAS = 10;
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'wikidata', 'name:de', 'name:en', 'fee', 'stars'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'wikidata', 'admin_level', 'name:de', 'name:en', 'fee', 'stars'];
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'name:de', 'name:en', 'fee', 'playground', 'stars'];
+  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'name:de', 'name:en', 'fee', 'playground', 'admin_level', 'stars'];
 
   // @web-only-end
   function distM(a, b) {
@@ -118,7 +118,8 @@
     }
     return false;
   }
-  const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
+  const isBeachTags = t => !!t && (t.natural === 'beach' || t.leisure === 'bathing_place' || t.leisure === 'beach_resort'); // auch Badestellen und Strandbäder
+  const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || isBeachTags(p.tags));
   // Private und Schulgärten sind kein Ort zum Chillen (R6-229); garden:type ist nur dort bekannt, wo die Quelle es liefert
   const PRIVATE_GARDEN = /privat|priv[ée]e?s?(?![a-z])|privad[oa]|\bschul[- ]?garten|hausgarten|vorgarten/i;
   const isPrivateGarden = t => t.leisure === 'garden' && (t['garden:type'] === 'residential' || PRIVATE_GARDEN.test(t.name || ''));
@@ -145,6 +146,8 @@
   function overpassQuery(bbox) {
     const b = bbox.map(x => x.toFixed(4)).join(',');
     const lines = [overpassFilter('nwr', 'place', [...PLACE_TYPES, ...EXTRA_TAGS.filter(([k]) => k === 'place').map(([, v]) => v)])];
+    // Manche Städte tragen Viertel nur als Verwaltungsgrenze ein (IDEEN 643)
+    lines.push('relation["boundary"="administrative"]["admin_level"~"^(9|10)$"]');
     for (const [key, type] of OSM_KEYS) {
       const values = [];
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
@@ -230,6 +233,8 @@
   // kommen über ihre anderen Tags als Orte in die Wertung (z. B. Platz mit tourism=attraction = Sehenswürdigkeit).
   const isArea = t => !!(t && t.name && PLACE_TYPES.includes(t.place));
 
+  const isAdminArea = t => !!(t && t.name && (t.admin_level === '9' || t.admin_level === '10') && !isArea(t));
+
   // Viertel außerhalb von MAX_AREA_DIST ums Zentrum weglassen (center: {lat, lon}; ohne Zentrum bleibt alles)
   function filterAreas(areas, center, maxDist = MAX_AREA_DIST) {
     if (!center || !Number.isFinite(+center.lat) || !Number.isFinite(+center.lon)) return areas;
@@ -243,21 +248,50 @@
     return s.length >= 5 && (' ' + l + ' ').includes(' ' + s + ' ');
   };
 
+  // place=suburb ist oft ein ganzer Bezirk, dessen Mittelpunkt im Nichts liegt (IDEEN 642): liegen um einen solchen dünnen Punkt
+  // (unter 30 Orte im Umkreis) mindestens zwei feinere Viertel, treten diese an seine Stelle. Belebte Stadtteile bleiben.
+  const DISTRICT_MIN_PLACES = 30, DISTRICT_MIN_PARTS = 2;
+  function dropEmptyDistricts(areas, raw) {
+    const fine = areas.filter(a => !a.district);
+    return areas.filter(a => {
+      if (!a.district || fine.filter(f => distM(a, f) < RADIUS.match).length < DISTRICT_MIN_PARTS) return true;
+      const near = new Set();
+      for (const p of raw) if (Math.abs(p.lat - a.lat) < 0.01 && distM(a, p) <= RADIUS.area) near.add(p.tags);
+      return near.size >= DISTRICT_MIN_PLACES;
+    });
+  }
+
+  // Grenzen (IDEEN 643) ergänzen nur: nicht, wenn es das Viertel dem Namen nach schon gibt oder eines nahe an ihrer Mitte liegt.
+  // Sie gelten wie suburb als Bezirk (dropEmptyDistricts).
+  function addAdminAreas(areas, admins) {
+    for (const t of admins) {
+      const at = { lat: +t.lat, lon: +t.lon }, key = norm(t.name) || t.name;
+      if (areas.some(a => { const d = distM(a, at); return d < RADIUS.match / 2 || (d < 2 * RADIUS.match && sameAreaKey(a.key, key)); })) continue;
+      areas.push({ name: t.name, ...at, key, district: true, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}), ...(t.slope ? { slope: +t.slope - 1 } : {}) });
+    }
+    return areas;
+  }
+
   // Tag-Objekte → Viertel (gleicher Name nach norm() im Umkreis von RADIUS.match nur einmal: „Raval“ = „el Raval“) und Orte je Kategorie.
   // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
   function splitRows(tags, categoriesOf, center) {
-    const areas = [], raw = [], extras = [], boroughs = [];
+    const areas = [], raw = [], extras = [], admins = [], boroughs = [];
     let fast = 0;
     for (const t of tags) {
       const lat = +t.lat, lon = +t.lon;
       if (!lat) continue;
+      if (isAdminArea(t)) admins.push(t);
       if (isArea(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
-        const area = { name: t.name, lat, lon, key, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}), ...(t.slope ? { slope: +t.slope - 1 } : {}) };
+        const district = t.place === 'suburb';
+        const area = { name: t.name, lat, lon, key, district, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}), ...(t.slope ? { slope: +t.slope - 1 } : {}) };
         if (t.place === 'borough') boroughs.push(area);
         else if (!dup) areas.push(area);
-        else if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
+        else {
+          if (!district) dup.district = false;
+          if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
+        }
         // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
@@ -269,7 +303,7 @@
     const count = v => raw.reduce((n, p) => n + (p.cat === 'daily' && (p.tags.amenity === v || p.tags.shop === v) ? 1 : 0), 0);
     const pharmacies = count('pharmacy'), asked = pharmacies > 0 && count('supermarket') >= pharmacies / 10;
     if (areas.length < FEW_AREAS) for (const b of boroughs) if (!areas.some(a => sameAreaKey(a.key, b.key) && distM(a, b) < RADIUS.match)) areas.push(b);
-    return { areas: filterAreas(areas, center).map(({ key, ...a }) => a), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
+    return { areas: filterAreas(dropEmptyDistricts(addAdminAreas(areas, admins), raw), center).map(({ key, district, ...a }) => a), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
   }
 
   // Umkreis automatisch (Stadtseiten): derselbe Standard wie in der App (800 m). Früher 1200 m ab 60 ÖPNV-Orten, das traf wegen der
@@ -333,7 +367,7 @@
   };
   // @web-only-start
   Object.assign(api, {
-    opensLate, isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
+    opensLate, isGreen, isBeachTags, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });

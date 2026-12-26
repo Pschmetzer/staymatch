@@ -152,6 +152,7 @@
     'Nicht für alle gut.': 'Not good for everyone.',
     'ohne {label}': 'no {label}',
     'Kurztrip: Bahn und Sehenswertes zählen etwas mehr.': 'Short trip: stations and sights count a little more.',
+    'Unter der Woche zählen Bars und Clubs weniger.': 'On weekdays, bars and clubs count less.',
     'Ohne Eintritt': 'Free entry',
     'Wasserspielplatz im Sommer': 'Water playground in summer',
     'Hochschule in der Nähe': 'University nearby',
