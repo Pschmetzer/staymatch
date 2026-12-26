@@ -280,9 +280,9 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
 <script type="application/ld+json">${ld}</script>
-</head><body class="stadt">
+</head><body class="stadt" data-city="${esc(name)}">
 ${siteHead('de')}
-<main id="inhalt" data-city="${esc(name)}">
+<main id="inhalt">
 <nav class="crumbs" aria-label="Brotkrümel"><a href="/">StayMatch</a> › <a href="/staedte">Städte</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Wo übernachten in ${esc(name)}? Beste Viertel</h1>
 <p class="stand">Stand der Daten: ${dateDe}. Bewertet werden Bars, Restaurants, Sehenswürdigkeiten, Bahnhöfe, Parks und mehr im Umkreis von ${r.radius} m um jedes Viertel (${r.areas} Viertel in den Daten, ${r.eligible} davon mit genug Orten und höchstens ${MAX_CENTER_M / 1000} km vom Zentrum; ${r.pois} Orte).</p>
@@ -388,9 +388,9 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
 <script type="application/ld+json">${ld}</script>
-</head><body class="stadt">
+</head><body class="stadt" data-city="${esc(name)}">
 ${siteHead('en')}
-<main id="inhalt" data-city="${esc(name)}">
+<main id="inhalt">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/en">StayMatch</a> › <a href="/en/cities">Cities</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Where to stay in ${esc(name)}? Best neighborhoods</h1>
 <p class="stand">Data from ${date}. We score bars, restaurants, sights, stations, parks and more within ${r.radius} m of each neighborhood (${r.areas} neighborhoods in the data, ${r.eligible} of them with enough places and at most ${MAX_CENTER_M / 1000} km from the center; ${r.pois} places).</p>

@@ -166,7 +166,7 @@ test('Stadtseiten: Canonical, hreflang, JSON-LD, og-Tags, CTA mit Stadt, Sprungm
   assert.match(html, /name="twitter:card"/);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const types = ld['@graph'].map(x => x['@type']);
-  assert.ok(types.includes('BreadcrumbList') && types.filter(t => t === 'ItemList').length === 5);
+  assert.ok(types.includes('BreadcrumbList') && types.filter(t => t === 'ItemList').length === 6); // Gruppen (I-335) und fünf Reisetypen
   assert.match(html, /href="\/app\?c=Berlin"/);
   assert.ok((html.match(/href="\/app\?c=Berlin"/g) || []).length >= 3, 'CTA oben, unten und als Leiste');
   assert.match(html, /href="\/staedte\/rom"/);

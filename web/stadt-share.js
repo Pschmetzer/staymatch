@@ -3,7 +3,7 @@
 (function () {
   var main = document.getElementById('inhalt'), canonical = document.querySelector('link[rel="canonical"]');
   if (!main || !canonical) return;
-  var de = document.documentElement.lang !== 'en', city = main.getAttribute('data-city');
+  var de = document.documentElement.lang !== 'en', city = document.body.getAttribute('data-city');
   var T = de ? { share: 'Rangliste teilen', label: 'Rangliste teilen: ', head: 'Beste Viertel in ', copied: 'Kopiert. Jetzt in den Chat oder Post einfügen.', manual: 'Kopieren nicht möglich. Markiere den Text und kopiere ihn selbst.', data: 'Daten: © OpenStreetMap-Mitwirkende (ODbL)' }
     : { share: 'Share ranking', label: 'Share ranking: ', head: 'Best neighborhoods in ', copied: 'Copied. Paste it into your chat or post.', manual: 'Copying failed. Select the text and copy it yourself.', data: 'Data: © OpenStreetMap contributors (ODbL)' };
   Array.prototype.forEach.call(main.querySelectorAll('section[id] > ol'), function (ol) {
