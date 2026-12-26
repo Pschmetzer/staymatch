@@ -197,7 +197,7 @@ Ideen dazu:
 157. ✅ 🟠 Weitere Header: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. (S) [x] Status: erledigt, bereits auf main (web/vercel.json setzt X-Content-Type-Options, Referrer-Policy und Permissions-Policy) [dc-task:0792047437]
 158. ✅ 🟠 Inline-Styles in der Erweiterung in eine CSS-Datei mit Shadow DOM verschieben (keine Konflikte mit Airbnb-CSS, kein Stil-Leck). (S)
 159. ✅ 🟠 Datenschutzerklärung (nötig für Chrome Web Store, auch wenn alles lokal ist). (S) [x] Status: erledigt, bereits auf main (web/datenschutz.html, web/en/privacy.html und PRIVACY.md) [dc-task:3492299381]
-160. 🟠 Impressum auf der Website (deutsches Recht, sobald öffentlich beworben). (S)
+160. 🟠 Impressum auf der Website (deutsches Recht, sobald öffentlich beworben). (S) [rejected: Seite web/impressum.html und Footer-Links sind auf main. Es fehlen nur Name, Anschrift und Kontakt, die nur der Betreiber eintragen kann (#377); deploy.sh und Release brechen bis dahin ab] [dc-task:3254614002]
 161. ✅ 🟠 „Alle Daten löschen“-Knopf im Popup. (S)
 162. ✅ 🟠 Import der eigenen Daten (JSON) für Gerätewechsel. (S)
 163. 🟠 Keine Airbnb-Bilder im Popup laden, wenn Nutzer das nicht will (Tracking über Bild-CDN). (S)
