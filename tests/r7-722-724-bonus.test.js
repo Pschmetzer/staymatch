@@ -45,5 +45,5 @@ test('R7-724: Wasserspielplätze zählen nur im Sommer und nur für Familien', (
 
 test('Neue Spalten sind optional und werden abgefragt', () => {
   for (const f of ['fee', 'playground']) assert.ok(C.FIELDS.includes(f) && C.OPTIONAL_FIELDS.includes(f), f);
-  assert.match(C.overpassQuery([1, 2, 3, 4]), /,fee;true;/);
+  assert.match(C.overpassQuery([1, 2, 3, 4]), /,fee,stars;true;/);
 });

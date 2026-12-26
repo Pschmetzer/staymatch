@@ -419,17 +419,6 @@
       return [{ data, weight: weighted + Math.max(0, e.n - n) }];
     }).sort((a, b) => b.weight - a.weight).map(x => x.data);
   }
-  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
-  const MONTHS = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
-  const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
-  const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
-  const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
-  function reviewDate(text, now = Date.now()) {
-    const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
-    if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
-    if (!abs) return null;
-    return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
-  }
   // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
   function reviewMentions(texts, max = 3) {
     const count = new Map();
@@ -544,6 +533,19 @@
   // R8: „jüngste“ stimmt nur, wenn die Texte neueste zuerst kommen. Airbnb sortiert standardmäßig nach Relevanz:
   // ohne opts.newestFirst (der Aufrufer muss die Sortierung kennen) gibt es keine Aussage über „zuletzt“.
   const renovated = (texts, recent = 5, opts = {}) => !!opts?.newestFirst && (texts || []).slice(0, recent).some(t => RENOV.test(t));
+  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
+  const MONTHS = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
+  const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
+  const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
+  const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
+  function reviewDate(text, now = Date.now()) {
+    const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
+    if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
+    if (!abs) return null;
+    return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
+  }
+  // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
+  // R7-536: Bewertungen je Monat und längste Lücke. Nur wenn ALLE Bewertungen gelesen und auf den Monat datiert sind:
   // Airbnb zeigt nach Relevanz eine Auswahl, daraus folgt weder ein Beginn noch eine Lücke. „vor 2 Jahren“ ist zu grob.
   const MONTH_MS = 30.44 * 864e5;
   function reviewDensity(texts, total, now = Date.now()) {
@@ -579,6 +581,25 @@
       return complaints.length && complaints.every(r => r.d != null && r.d < d);
     }).map(([id]) => id);
   }
+  // R7-520: Bewertungen aus dem Reisemonat, die Kälte (Winter) oder Hitze (Sommer) erwähnen. Südhalbkugel: getauscht.
+  const COLD = U(/\b(eiskalt\p{L}*|kalt\p{L}*|kälte|friert|gefroren|heizung\p{L}*|cold|freezing|chilly|heating|heater)\b/);
+  const HOT = U(/\b(heiß\p{L}*|hitze|überhitzt\p{L}*|stickig\p{L}*|schwül\p{L}*|hot(?!\s+(water|tub|shower|chocolate))|heat|stuffy|sweltering)\b/);
+  function seasonReviews(texts, checkin, { lat, now = Date.now() } = {}) {
+    const month = /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? +checkin.slice(5, 7) - 1 : null;
+    if (month == null) return null;
+    const north = [11, 0, 1].includes(month) ? 'cold' : [5, 6, 7].includes(month) ? 'hot' : null;
+    const kind = north && lat < -23.5 ? (north === 'cold' ? 'hot' : 'cold') : north;
+    if (!kind) return null;
+    const quotes = [];
+    for (const x of texts || []) {
+      const text = String(x), d = reviewDate(text, now);
+      // „vor 1 Jahr“ nennt keinen Monat
+      if (d == null || /(?<!\p{L})(jahr(en)?|years?\s+ago)(?!\p{L})/iu.test(text.slice(0, 80)) || new Date(d).getUTCMonth() !== month) continue;
+      const hit = text.split(/(?<=[.!?])\s+|\n+/).find(s => (kind === 'cold' ? COLD : HOT).test(s));
+      if (hit) quotes.push(hit.trim().length > 120 ? hit.trim().slice(0, 119) + '…' : hit.trim());
+    }
+    return quotes.length ? { kind, month, n: quotes.length, quotes: quotes.slice(0, 2) } : null;
+  }
   // Stichwort-Trend: Lob „sauber“ in den neuesten 10 gegen ältere (Reihenfolge wie auf der Seite: neueste zuerst)
   function keywordTrend(texts, label = 'sauber', opts = {}) {
     if (!opts?.newestFirst) return null; // R8: Reihenfolge unbekannt (Relevanz-Sortierung) → kein Trend behaupten
@@ -609,5 +630,5 @@
     });
   }
 
-  root.StayMatchHints = { wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName };
+  root.StayMatchHints = { wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName, seasonReviews };
 })(typeof window !== 'undefined' ? window : globalThis);
