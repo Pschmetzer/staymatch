@@ -3,6 +3,7 @@
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
     'Grundwert': 'Base value',
+    'Profil des Viertels: {list}': 'Neighbourhood profile: {list}',
     'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
     'Das spricht dafür: {list}': 'In its favour: {list}',
     'Versorgung': 'Supplies',
@@ -88,8 +89,9 @@
     'Größter Nachteil: weit vom Zentrum ({km} km).': 'Biggest drawback: far from the centre ({km} km).',
     'Geheimtipp: fast so gut wie die Spitze, mit weniger Bars und Sehenswürdigkeiten, weiter vom Zentrum.': 'Hidden gem: almost as good as the top pick, with fewer bars and sights, further from the centre.',
     'Stärke je Kategorie:': 'Strength per category:',
-    'In der Nähe: {list}': 'Nearby: {list}',
-    '(neuer Tab)': '(new tab)',
+    'In der Nähe:': 'Nearby:',
+    '{name} in OpenStreetMap (neuer Tab)': '{name} on OpenStreetMap (new tab)',
+    '{name} in Google Maps (neuer Tab)': '{name} on Google Maps (new tab)',
     'Gehört zur selben Gegend: {list}': 'Part of the same district: {list}',
     'Unterkünfte hier auf Airbnb ansehen: {name} (neuer Tab)': 'View stays here on Airbnb: {name} (new tab)',
     'Unterkünfte hier auf Airbnb ansehen →': 'View stays here on Airbnb →',
