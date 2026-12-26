@@ -968,7 +968,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 805. [x] 🟢 **„Wer passt wohin?“-Bild:** Jede Person mit ihrem Lieblingsviertel der Stadt, als Teilen-Bild. (S) Status: PR – Knopf „Wer passt wohin?“ unter den Ergebnissen ab zwei Personen: Bild mit jeder Person, ihrem Lieblingsviertel und dem Wert, zum Teilen oder Speichern [dc-task:1127641857]
 806. [x] 🟢 **Gruppen-Playlist** zur Stimmung des Viertels (Link zu einer passenden öffentlichen Playlist). (S) Status: PR – Link „Gruppen-Playlist zur Stimmung“ auf jeder Karte: Spotify-Suche nach öffentlichen Playlists zum stärksten Zug des Viertels und zur Stadt (keine feste Playlist) [dc-task:3767552646]
 807. ✅ 🟢 **Einbettbares Widget** „StayMatch-Wertung für Viertel X“ für Reiseblogs. (M) Status: PR – schon auf `main` als `/widget?c=…&a=…` (siehe IDEEN-runde8.md B2, [dc-task:2308533021]) [dc-task:1801925291]
-808. 🟢 **Sticker-Set** mit den Typ-Figuren für den Gruppenchat. (S)
+808. [x] 🟢 **Sticker-Set** mit den Typ-Figuren für den Gruppenchat. (S) Status: PR – „Sticker für den Gruppenchat“ unter „Was bedeuten die Typen?“: je Typ ein PNG (512 × 512, durchsichtig) mit Figur und Name, für die eigenen Typen oder das ganze Set [dc-task:2176620666]
 
 ## Q. Wachstum 📈
 809. 🟢 Zielgruppe Erasmus und Studierendenreisen (ESN-Gruppen). (S)

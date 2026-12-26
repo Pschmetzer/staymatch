@@ -159,3 +159,16 @@ test('Playlist: jede Karte hat den Link', dom, async () => {
   assert.equal(links.length, w.document.querySelectorAll('#results article').length);
   assert.match(links[0].href, /^https:\/\/open\.spotify\.com\/search\/.*Rom\/playlists$/);
 });
+
+test('Sticker: Figur und Name je Typ; eigene Typen oder alle als PNG', dom, async () => {
+  assert.deepEqual(X.stickerOf('👨‍👩‍👧 Familie'), { figure: '👨‍👩‍👧', name: 'Familie' });
+  const w = await boot({ storage: { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }] } });
+  const c = fakeCanvas(w);
+  const [mine, all] = w.document.querySelectorAll('#xStickers button');
+  mine.click();
+  await until(() => c.shared.length === 1);
+  assert.deepEqual(Array.from(c.shared[0].files, f => f.name), ['staymatch-sticker-party.png', 'staymatch-sticker-chill.png']);
+  all.click();
+  await until(() => c.shared.length === 2);
+  assert.equal(c.shared[1].files.length, Object.keys(w.StayMatch.PRESETS).length);
+});

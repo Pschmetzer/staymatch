@@ -221,6 +221,9 @@
   api.moodOf = norm => Object.keys(api.MOODS).reduce((a, b) => ((norm[b] || 0) > (norm[a] || 0) ? b : a), 'chill');
   api.playlistUrl = (mood, city) => `https://open.spotify.com/search/${encodeURIComponent(`${api.MOODS[mood]} ${String(city).split(',')[0]}`)}/playlists`;
 
+  // ---------- Sticker-Set (I-808): Typ-Figur (Zeichen aus dem Typnamen) und Name ----------
+  api.stickerOf = label => { const [figure, ...words] = String(label).split(' '); return { figure, name: words.join(' ') }; };
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -714,6 +717,34 @@
     const link = el('a', { href: X.playlistUrl(mood, d.geo.name), target: '_blank', rel: 'noopener noreferrer', textContent: t('Gruppen-Playlist zur Stimmung ({mood}) auf Spotify suchen', { mood: catName(mood) }) });
     row.append('🎧 ', link);
   });
+
+  // ---------- Sticker-Set: je Typ ein PNG mit durchsichtigem Hintergrund ----------
+  const stickers = fold('xStickers', t('✨ Sticker für den Gruppenchat'));
+  stickers.body.append(note(t('Die Figuren der Reisetypen als Bilder mit durchsichtigem Hintergrund, zum Teilen oder Speichern.')));
+  const STICKER_COLORS = ['#f4b942', '#5bb5a2', '#e8788a', '#7c6cf0', '#4aa3df', '#d36bd0', '#2fbf85', '#e6a23c'];
+  function sticker(key) {
+    const c = el('canvas', { width: 512, height: 512 }), g = c.getContext('2d'), s = X.stickerOf(typeName(key));
+    if (!g) throw new Error('kein Canvas');
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.beginPath(); g.arc(256, 225, 200, 0, 2 * Math.PI);
+    g.fillStyle = STICKER_COLORS[Object.keys(SM.PRESETS).indexOf(key) % STICKER_COLORS.length]; g.fill();
+    g.lineWidth = 18; g.strokeStyle = '#ffffff'; g.stroke();
+    g.fillStyle = '#000000'; g.font = '220px system-ui, sans-serif'; g.fillText(s.figure, 256, 240);
+    let size = 76;
+    do g.font = `bold ${size}px system-ui, sans-serif`; while (g.measureText(s.name).width > 470 && --size > 24);
+    g.lineWidth = 16; g.strokeStyle = '#ffffff'; g.strokeText(s.name, 256, 445);
+    g.fillStyle = '#0b0b0d'; g.fillText(s.name, 256, 445);
+    return png(c, `staymatch-sticker-${key}.png`);
+  }
+  const mine = btn(t('Sticker eurer Typen')), all = btn(t('Ganzes Set')), stickerMsg = status();
+  const make = async keys => {
+    try { await shareImages(await Promise.all(keys.map(sticker)), t('StayMatch-Sticker'), stickerMsg); }
+    catch (e) { console.debug(e); stickerMsg.textContent = t('Das Bild konnte nicht erstellt werden.'); }
+  };
+  mine.onclick = () => make([...new Set(A.people().flatMap(p => [p.type, p.type2]).filter(Boolean))]);
+  all.onclick = () => make(Object.keys(SM.PRESETS));
+  stickers.body.append(mine, ' ', all, stickerMsg);
+  $('typeInfo').closest('details').after(stickers.d);
 
   // @extras-end
 })(typeof window !== 'undefined' ? window : globalThis);

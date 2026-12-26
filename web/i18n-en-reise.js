@@ -147,6 +147,11 @@
     '„Wer passt wohin?“ als Bild teilen': 'Share “Who fits where?” as an image',
     'Das Bild konnte nicht erstellt werden.': 'The image could not be created.',
     'Gruppen-Playlist zur Stimmung ({mood}) auf Spotify suchen': 'Search Spotify for a group playlist with this mood ({mood})',
+    '✨ Sticker für den Gruppenchat': '✨ Stickers for your group chat',
+    'Die Figuren der Reisetypen als Bilder mit durchsichtigem Hintergrund, zum Teilen oder Speichern.': 'The travel type figures as images with a transparent background, to share or save.',
+    'Sticker eurer Typen': 'Stickers of your types',
+    'Ganzes Set': 'The whole set',
+    'StayMatch-Sticker': 'StayMatch stickers',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
