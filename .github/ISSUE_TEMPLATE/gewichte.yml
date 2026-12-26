@@ -1,0 +1,16 @@
+name: Gewichte ändern (Vorschlag)
+description: Öffentlicher Vorschlag, die Gewichte der Wertung (WEIGHTS in extension/rank.js) zu ändern. Ablauf in CONTRIBUTING.md.
+title: "Gewichte: "
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: Was soll sich ändern und warum?
+      placeholder: "rating: 0.2 → 0.25, weil …"
+    validations: { required: true }
+  - type: textarea
+    id: examples
+    attributes:
+      label: Beispiele vorher und nachher
+      description: "Ausgabe von node scripts/weights-compare.mjs rating=0.25"
+    validations: { required: true }

@@ -50,6 +50,15 @@ Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run s
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.
 
+## Gewichte ändern
+
+Die Gewichte der Wertung (`WEIGHTS` in `extension/rank.js`) ändern sich nie nebenbei:
+
+1. Zuerst ein öffentliches Issue mit der Vorlage „Gewichte ändern (Vorschlag)“, mit Begründung und Beispielen vorher und nachher: `node scripts/weights-compare.mjs rating=0.25 price=0.15`.
+2. Erst wenn der Vorschlag offen lag und angenommen ist, folgt der Pull Request. Er verlinkt das Issue, nennt die Änderung im [CHANGELOG](CHANGELOG.md) und passt den festen Stand in `tests/r7-745-gewichte.test.js` sowie die Formel auf der Startseite (`web/index.html`, `web/en.html`) an.
+
+Das gilt auch für die Sonderfälle in `weightsFor` (Gruppengröße, Wunsch „Luxus“).
+
 ## Städtedaten aktualisieren (für Betreuende)
 
 Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus OpenStreetMap. Auffrischen höchstens alle paar Wochen; die Overpass-Server sind freiwillig betrieben, und jeder Lauf vergrößert die Git-Historie um ca. 2 MB.
