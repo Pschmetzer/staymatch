@@ -26,3 +26,16 @@ test('R7-642 Budget-Topf: Gespartes erhöht die nächste Etappe', () => {
   assert.equal(R.potBudget(pot, [{ booked: { checkin: '2026-05-01', nights: 5, total: 1200 } }], { checkin: '2026-05-06', nights: 5 }).budget, null);
   assert.equal(R.potBudget(null, items, { checkin: '2026-05-06', nights: 5 }), null);
 });
+
+test('R7-645 Check-out-Check-in-Kette', () => {
+  assert.deepEqual(['checkinFrom', 'checkinUntil', 'checkoutBy'].map(k => P.houseRules('Check-in: 16:00 – 20:00\nCheck-out vor 11:00')[k]), [16, 20, 11]);
+  const en = P.houseRules('Check-in after 3:00 PM\nCheckout before 11:00 AM');
+  assert.deepEqual([en.checkinFrom, en.checkoutBy], [15, 11]);
+  assert.equal(P.houseRules('Keine Partys').checkinFrom, undefined);
+  const stage = (checkin, checkout, rules, lat) => ({ booked: { checkin, checkout }, houseRules: rules, lat, lon: 0 });
+  const a = stage('2026-05-01', '2026-05-03', { checkoutBy: 11 }, 40), b = stage('2026-05-03', '2026-05-05', { checkinFrom: 16 }, 41);
+  assert.deepEqual(X.chainNotes([b, a]), ['1 → 2: 11 Uhr raus, ca. 2 h Fahrt, Check-in ab 16 Uhr (ca. 3 h Wartezeit)']);
+  assert.match(X.tripsText([a, b]), /Wechsel: 11 Uhr raus/);
+  assert.match(X.chainNotes([a, { ...b, houseRules: { checkinFrom: 10, checkinUntil: 12 } }])[0], /nach dem Check-in-Ende um 12 Uhr/);
+  assert.deepEqual(X.chainNotes([a, { ...b, booked: { checkin: '2026-05-04' } }]), [], 'keine direkte Folge');
+});

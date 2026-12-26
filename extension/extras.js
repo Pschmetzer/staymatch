@@ -925,13 +925,37 @@
   }
   // Merkliste eines Freundes (Text aus „Merkliste kopieren“): Unterkunfts-Ids einsammeln
   function friendIds(text) { return [...new Set([...S(text).matchAll(/\/(?:rooms\/(?:[a-z]+\/)?|luxury\/listing\/)(\d+)/g)].map(m => m[1]))]; }
+  // R7-645: aufeinanderfolgende gebuchte Etappen: passen Check-out, Fahrzeit und Check-in zusammen?
+  // Fahrzeit nur grob (Luftlinie × 1,3 bei 70 km/h). Ohne Zeiten in den Hausregeln kein Urteil.
+  const clock = h => `${Math.floor(h)}${h % 1 ? ':' + String(Math.round(h % 1 * 60)).padStart(2, '0') : ''}`;
+  const booked = items => (items || []).filter(i => i.booked).sort((a, c) => S(a.booked.checkin).localeCompare(S(c.booked.checkin)));
+  function stageLink(a, b) {
+    if (!a.booked?.checkout || a.booked.checkout !== b.booked?.checkin) return null;
+    const out = a.houseRules?.checkoutBy, from = b.houseRules?.checkinFrom, until = b.houseRules?.checkinUntil;
+    if (out == null || from == null) return null;
+    const known = [a.lat, a.lon, b.lat, b.lon].every(Number.isFinite);
+    const drive = known ? Math.round(distM(a, b) * 1.3 / 70000 * 2) / 2 : null;
+    const arrive = out + (drive || 0);
+    const problem = arrive > (until ?? 24) ? 'late' : from - arrive >= 1 ? 'wait' : null;
+    const parts = [tr('extras.chain.out', { t: clock(out) }), drive == null ? tr('extras.chain.noDrive') : drive ? tr('extras.chain.drive', { h: sep(drive) }) : null,
+      tr('extras.chain.in', { t: clock(from) })].filter(Boolean);
+    const verdict = problem === 'late' ? tr('extras.chain.late', { t: clock(until ?? 24) }) : problem === 'wait' ? tr('extras.chain.wait', { h: sep(Math.round((from - arrive) * 2) / 2) }) : drive == null ? '' : tr('extras.chain.ok');
+    return { problem, text: parts.join(', ') + (verdict ? ` (${verdict})` : '') };
+  }
+  function chainNotes(items) {
+    const b = booked(items);
+    return b.slice(1).map((next, n) => { const l = stageLink(b[n], next); return l?.problem ? `${n + 1} → ${n + 2}: ${l.text}` : null; }).filter(Boolean);
+  }
+
   // Gebuchte Etappen als Text: Reihenfolge, Daten, Preis pro Kopf, Storno-Kette, Wechselkosten (Reinigung)
   function tripsText(items) {
-    const b = (items || []).filter(i => i.booked).sort((a, c) => S(a.booked.checkin).localeCompare(S(c.booked.checkin)));
+    const b = booked(items);
     if (!b.length) return '';
     const lines = [tr('extras.trip.head')];
     let clean = 0, cleanCur = null, cleanN = 0;
     b.forEach((i, n) => {
+      const link = n ? stageLink(b[n - 1], i) : null;
+      if (link) lines.push('', tr('extras.chain.line', { x: link.text }));
       const k = i.booked, pp = k.total && k.people > 1 ? tr('extras.trip.pp', { amount: money(k.total / k.people, k.currency) }) : k.total ? ` · ${money(k.total, k.currency)}` : '';
       lines.push('', `${n + 1}. ${i.title || tr('extras.defaultTitle')}${i.locality ? ` (${i.locality})` : ''}`, `   ${tr('extras.trip.dates', { from: k.checkin || '?', to: k.checkout || '?' })}${pp}`,
         `   ${tr('extras.trip.cancel', { x: k.cancel ? (k.cancel !== 'ja' ? tr('extras.trip.freeUntil', { d: k.cancel }) : tr('extras.trip.free')) : tr('extras.trip.notFree') })}`);
@@ -1016,7 +1040,7 @@
 
   root.StayMatchExtras = {
     claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
-    linkCheck, friendIds, tripsText, storageSummary,
+    linkCheck, friendIds, tripsText, chainNotes, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
     advanceText,
