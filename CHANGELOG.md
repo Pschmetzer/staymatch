@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Plugin: unpassende Karten auf einen Blick (IDEEN 536, 539, 541)
+- Karten mit zu wenig Betten, unter 4,5 Sternen, über Budget oder mit unpassendem Zimmer werden ausgegraut; die Plakette bleibt voll sichtbar.
+- Die Plakette nennt den Grund, etwa „59 · zu teuer“, auch auf Touch-Geräten.
+
 ### Tastatur, dunkle Seiten, Typ „Locals“
 - Plugin: Alt+Shift+J springt in die Top-Liste; dort blättern J/K, L ist 👍 und D ist 👎.
 - Plugin: Im Modus „automatisch“ wird das Panel auch auf einer dunklen Seite dunkel.

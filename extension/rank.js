@@ -836,6 +836,19 @@
 
   // Nr. 399: Filter. minRating: Zahl oder true (= 4,7). Reihenfolge der Liste bleibt.
   // R7: einzige Filterfunktion (auch fürs Panel), kennt jetzt auch „nur Luxus“
+  // IDEEN 536/539: warum eine Karte nicht passt, als Kurzgrund für die Plakette; '' = passt (Unbekanntes schließt nicht aus)
+  const MIN_CARD_RATING = 4.5;
+  function unfitShort(l) {
+    const r = l.rank || {}, parts = r.parts || {};
+    if (r.disliked) return '👎';
+    if (parts.beds != null && parts.beds < 1) return t('rank.unfit.beds');
+    const room = (r.unsuitableReasons || []).includes(t('rank.room.sharedShort')) ? t('rank.room.sharedShort') : '';
+    if (room) return room;
+    if (r.budgetKnown && parts.price != null && parts.price < PRICE_OK) return t('rank.unfit.price');
+    if (l.rating != null && l.rating < MIN_CARD_RATING) return t('rank.unfit.rating');
+    return r.unsuitable ? t('rank.room.privShort') : ''; // bleibt: Privatzimmer für eine Gruppe
+  }
+
   function filterListings(list, f = {}) {
     const min = f.minRating === true ? 4.7 : f.minRating;
     return list.filter(l => {
@@ -943,6 +956,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, borderText, ratingScore, experiencedHost, isScamWarning, bayesStars, PRICE_OK, priceScore, bedScore, couplesGap, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, unfitShort, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -902,14 +902,23 @@
     b.style.top = measured ? `${Math.round(r.bottom - card.getBoundingClientRect().top - 12)}px` : '48px';
     b.style.transform = measured ? 'translateY(-100%)' : '';
   }
+  // Ausgrauen ohne die Plakette: Deckkraft an der ganzen Karte nähme ihr den Kontrast. Zurückgesetzt wird nur, was wir selbst gesetzt haben.
+  function dimCard(card, badge, opacity) {
+    for (const el of card.children) {
+      if (el === badge) continue;
+      if (opacity) { el.style.opacity = opacity; el.dataset.smDim = '1'; }
+      else if (el.dataset.smDim) { el.style.opacity = ''; delete el.dataset.smDim; }
+    }
+  }
   let resizeFrame = 0;
   const onResize = () => { if (!SMC.alive()) return; cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(applyBadges); };
   window.addEventListener('resize', onResize);
   // Alles zurücknehmen, was die Wertung an den Karten verändert hat
   function clearCards() {
     for (const card of P.cardNodes(document)) {
-      card.querySelector('[data-staymatch-badge]')?.remove();
-      card.style.opacity = ''; card.style.outline = '';
+      const b = card.querySelector('[data-staymatch-badge]');
+      dimCard(card, b, ''); b?.remove();
+      card.style.outline = '';
       for (const img of card.querySelectorAll('img')) img.style.visibility = '';
       const item = listItem(card);
       if (item.dataset.smHidden) { item.style.display = ''; delete item.dataset.smHidden; }
@@ -943,23 +952,25 @@
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id);
       let b = card.querySelector('[data-staymatch-badge]');
-      if (off || !l || !settings.showBadges) { b?.remove(); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
+      if (off || !l || !settings.showBadges) { b?.remove(); dimCard(card, b, ''); card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
       if (!b) {
         b = h('div', { 'data-staymatch-badge': '1', 'data-staymatch': '1' });
         if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
         card.appendChild(b);
       }
-      const s = l.rank.score;
-      const bg = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' }[R.scoreLevel(s)]; // weiße Schrift: mindestens 4,5:1
-      b.style.cssText = `position:absolute;left:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
+      const s = l.rank.score, unfit = R.unfitShort(l);
+      b.dataset.level = R.scoreLevel(s); // Aussehen: badge.css
+      b.toggleAttribute('data-static', !!settings.scoreOnly);
       placeBadge(card, b);
       if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.whyId = l.id; const box = SMC.rootOf('sm-search')?.querySelector('.box'); if (box) SMC.setMin(box, 'sm-search', false); renderSearch(); }; // nur Maus-Abkürzung: das Panel zeigt dieselben Infos
       const pp = l.rank.ppn?.person;
       // R7 E: Screenshot-Modus: nur die Punkte, ohne Preis und ohne Tooltip
       const seen = seenIds.has(l.id) && !settings.scoreOnly;
       // R6-68: kurz nur der Wert, damit wenig Foto verdeckt ist; die lange Form beim Überfahren oder mit Tastaturfokus
-      const short = `${s}${seen ? ' 👁' : ''}`;
-      const full = settings.scoreOnly ? short : `StayMatch ${s}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}${seen ? t('search.badge.seen') : ''}`;
+      // IDEEN 539: Kurzgrund sichtbar in der Plakette, der Tooltip fehlt auf Touch-Geräten
+      const why = !settings.scoreOnly && unfit ? ` · ${unfit}` : '';
+      const short = `${s}${seen ? ' 👁' : ''}${why}`;
+      const full = settings.scoreOnly ? short : `StayMatch ${s}${why}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}${seen ? t('search.badge.seen') : ''}`;
       // R7: Airbnbs Skripte können das title-Attribut lesen: keine Namen der Mitreisenden hinein
       b.title = settings.scoreOnly ? '' : [t('search.badge.click'), ...(l.rank.coverage && l.rank.coverage.have < l.rank.coverage.of ? [t('search.badge.parts', { have: l.rank.coverage.have, of: l.rank.coverage.of })] : []), ...l.rank.why, ...l.rank.warn].filter(x => !privateNames.some(n => x.includes(n) || /mag das|mögen das|likes this|like this/.test(x))).join(' · ');
       // R5-129: ohne Maus erreichbar; Enter/Leertaste öffnet die Begründung im Panel (title gibt es nur beim Überfahren)
@@ -976,7 +987,7 @@
       // R5-171: Änderungen seit dem letzten Besuch dieser Suche (nur lokaler Vergleich), als zweite Zeile
       const cheaper = lastView.since?.cheaper.find(c => c.id === l.id);
       const news = settings.scoreOnly ? '' : lastView.since?.fresh.includes(l.id) ? t('search.badge.fresh') : cheaper ? t('search.badge.cheaper', { p: R.money(cheaper.from, l.currency) }) : '';
-      if (news) { b.style.whiteSpace = 'pre-line'; b.style.borderRadius = '12px'; }
+      b.toggleAttribute('data-news', !!news);
       // Tastatur: Fokus zeigt die lange Form, Enter/Leertaste öffnet die Begründung im Panel
       const show = () => { b.textContent = (b.matches(':focus') || b.dataset.hover ? full : short) + (news ? `\n${news}` : ''); };
       if (settings.scoreOnly) { b.removeAttribute('tabindex'); delete b.dataset.hover; b.onmouseenter = b.onmouseleave = b.onfocus = b.onblur = b.onkeydown = b.onclick = null; }
@@ -990,8 +1001,8 @@
       show();
       // R6-69: Rolle und Name, sonst liest der Screenreader nur eine Zahl ohne Zusammenhang (anklickbar: button, sonst note)
       b.setAttribute('role', settings.scoreOnly ? 'note' : 'button');
-      b.setAttribute('aria-label', [t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
-      card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
+      b.setAttribute('aria-label', [t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), unfit, pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
+      dimCard(card, b, l.rank.disliked ? '0.45' : unfit || !passes(l) ? '0.35' : '');
     }
     arrangeCards(byId);
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)
@@ -1087,7 +1098,7 @@
   SMC.onStop(() => {
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibility);
-    for (const b of document.querySelectorAll('[data-staymatch-badge]')) b.remove(); // Klick darauf liefe ins Leere
+    for (const b of document.querySelectorAll('[data-staymatch-badge]')) { dimCard(b.parentElement, b, ''); b.remove(); } // Klick darauf liefe ins Leere
   });
 
   // R6-44: nach ✕ aus dem gelesenen Stand wieder aufbauen, aufgeklappt

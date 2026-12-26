@@ -97,6 +97,7 @@
         "https://*/reservation*",
         "https://*/trips*"
       ],
+      "css": ["badge.css"],
       "js": [
         "core.js",
         "i18n.js",

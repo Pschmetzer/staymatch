@@ -14,7 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Tastatur, dunkle Seiten, Typ „Locals“&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: unpassende Karten auf einen Blick (IDEEN 536, 539, 541)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Karten mit zu wenig Betten, unter 4,5 Sternen, über Budget oder mit unpassendem Zimmer werden ausgegraut; die Plakette bleibt voll sichtbar.&lt;/li&gt;
+&lt;li&gt;Die Plakette nennt den Grund, etwa „59 · zu teuer“, auch auf Touch-Geräten.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Tastatur, dunkle Seiten, Typ „Locals“&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Alt+Shift+J springt in die Top-Liste; dort blättern J/K, L ist 👍 und D ist 👎.&lt;/li&gt;
 &lt;li&gt;Plugin: Im Modus „automatisch“ wird das Panel auch auf einer dunklen Seite dunkel.&lt;/li&gt;

@@ -70,8 +70,12 @@ test('R6-65: einzelne Unterkunft ausblenden und wieder einblenden, ohne 👎', {
 test('R6-67: Plakette sitzt links unten am Foto, nicht oben rechts', { skip }, async () => {
   const { w, doc } = await boot();
   const b = doc.querySelector('[data-staymatch-badge]'), card = b.parentElement;
-  assert.equal(b.style.left, '12px');
-  assert.equal(b.style.right, '');
+  // links sitzt die Plakette per badge.css (IDEEN 541), inline bleibt nur die gemessene Höhe
+  const css = D.src('badge.css');
+  assert.match(css, /left: 12px !important/);
+  assert.doesNotMatch(css, /\bright:/);
+  assert.equal(b.style.left, '');
+  assert.match(b.dataset.level, /^(good|mid|weak)$/);
   card.querySelector('img').getBoundingClientRect = () => ({ height: 200, bottom: 300 });
   card.getBoundingClientRect = () => ({ top: 100 });
   w.dispatchEvent(new w.Event('resize'));
