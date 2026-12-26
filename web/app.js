@@ -313,11 +313,13 @@ function tunePanel(p, n) {
   const who = escapeHtml(p.name), cats = Object.entries(SM.CATEGORIES);
   const el = document.createElement('div');
   el.className = 'tune';
+  const shareOpt = x => `<option value="${x}" ${(p.mix || 50) === x ? 'selected' : ''}>${t('{n} % {typ}', { n: x, typ: lab(SM.PRESETS[p.type2].label) })}</option>`;
+  const shareSel = p.type2 ? `<div class="trow mix"><label for="share-${n}">${t('Anteil')}</label><select id="share-${n}" data-share>${[20, 30, 40, 50, 60, 70, 80].map(shareOpt).join('')}</select></div>` : '';
   const wishLbl = t('Wünsche von {name}', { name: who }), limitLbl = t('Grenzen von {name}', { name: who });
   el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Antippen wechselt: egal, wichtig, sehr wichtig, stört.', { name: who })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><p class="warn" data-warn role="status"></p><span class="sr" data-said role="status"></span>
     <div class="wchips" role="group" aria-label="${wishLbl}">${cats.map(([k]) => `<button type="button" class="wchip" data-w="${k}"></button>`).join('')}</div>
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
-    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
+    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('plus {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>${shareSel}
     <details data-limits ${openLimits.has(p) || p.veto || p.soft || p.must ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“, „Nie“ oder „Muss“')}</summary>
       <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')} ${t('„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.')} ${t('„Ab“ zählt die Orte im Umkreis.')}</p>
       <div class="wchips" role="group" aria-label="${limitLbl}">${cats.map(([k]) => `<button type="button" class="wchip limit" data-veto="${k}"></button>`).join('')}</div></details>
@@ -342,7 +344,8 @@ function tunePanel(p, n) {
     el.querySelector('.mix').insertAdjacentHTML('afterend', `<div class="trow mix"><label for="times-${n}">${t('Gewicht')}</label><select id="times-${n}" data-times>${[1, 2, 3].map(x => `<option value="${x}" ${(p.times || 1) === x ? 'selected' : ''}>${x === 1 ? t('zählt wie alle') : t('zählt ×{n}', { n: x })}</option>`).join('')}</select></div>`);
     el.querySelector('[data-times]').onchange = e => { +e.target.value > 1 ? p.times = +e.target.value : delete p.times; save(); };
   }
-  el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.custom; save(); renderPeople(); };
+  el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.mix; delete p.custom; save(); renderPeople(); };
+  el.querySelector('[data-share]')?.addEventListener('change', e => { +e.target.value === 50 ? delete p.mix : p.mix = +e.target.value; delete p.custom; save(); renderPeople(); });
   const setWeights = w => { p.custom = SM.cleanWeights(w); paint(); save(); };
   el.querySelectorAll('[data-w]').forEach(b => {
     b.onclick = () => {
@@ -906,14 +909,15 @@ function removeVetoes() {
   people.forEach(p => delete p.veto); shown = 8;
   $('status').focus({ preventScroll: true }); save(); renderPeople();
 }
-// R6-266: öffnet das Regler-Feld der Person, deren „Nie“ Viertel ausschließt, und setzt den Fokus auf den Haken
+// R6-266: öffnet das Regler-Feld der Person, deren „Nie“ Viertel ausschließt, und setzt den Fokus auf den Grenz-Knopf
 function openVetoes(p) {
   const i = people.indexOf(p);
   if (i < 0) return;
   openTune.add(p); renderPeople();
   if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
   window.smShowStep?.($('people'));
-  const box = $('people').children[i]?.querySelector('input[data-veto]:checked');
+  const el = $('people').children[i];
+  const box = el?.querySelector('[data-veto][data-l="2"]') || el?.querySelector('[data-veto][data-l="3"]'); // „Nie“ vor „Muss“
   if (box) { box.focus(); box.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
 }
 function clearResults(msg, keepHead) {

@@ -83,11 +83,11 @@ test('R6-258: Häkchen „Muss“ in den Wünschen, „Nie“ derselben Kategori
   const w = bootApp({ storage: { sm_people: [{ name: 'Mia', type: 'chill', veto: ['kids'] }] } });
   const $ = s => w.document.querySelector(s);
   $('.tunebtn').click();
-  const must = $('input[data-must="kids"]');
-  must.checked = true; must.dispatchEvent(new w.Event('change'));
+  const limit = $('[data-veto="kids"]'); // ein Knopf je Kategorie: –, „lieber nicht“, „Nie“, „Muss“
+  limit.click();
   assert.deepEqual(saved(w, 'sm_people')[0].must, ['kids']);
   assert.equal(saved(w, 'sm_people')[0].veto, undefined);
-  assert.equal($('input[data-veto="kids"]').checked, false);
+  assert.equal(limit.dataset.l, '3');
 });
 
 test('R6-260: jede Karte zeigt bei Gruppen die Spannweite, allein nicht', () => {
