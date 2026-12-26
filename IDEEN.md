@@ -291,7 +291,7 @@ Ideen dazu:
 242. 🟢 Gruppenchat-Bot (WhatsApp/Telegram): „/staymatch Barcelona 5 Leute“. (L) [rejected: Ein Bot braucht einen dauerhaft laufenden Server, ein Bot-Token bzw. ein WhatsApp-Business-Konto und bekäme Nachrichten der Gruppe; StayMatch ist statisch, ohne Server und ohne Schlüssel. Für den Gruppenchat gibt es die Links zum Teilen] [dc-task:0952779879]
 243. [x] 🟢 Termin-Umfrage: welcher Zeitraum passt allen (wie Doodle) + günstigste Woche. (M) Status: PR, Seite /planen: freie Zeiträume je Person, beste Termine, Airbnb-Link je Termin; die günstigste Woche ergibt sich aus selbst eingetragenen Preisen, weil StayMatch keine Preise kennt [dc-task:2156206578]
 244. [x] 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S) Status: PR, Seite /planen: Aufgaben mit Zuständigen, abhaken, als Text kopieren [dc-task:2815864323]
-245. 🟢 Packliste je nach Zielort und Aktivitäten. (S)
+245. [x] 🟢 Packliste je nach Zielort und Aktivitäten. (S) Status: PR, Seite /planen: Liste nach Ziel, Monat, Dauer und Aktivitäten, abhaken und kopieren [dc-task:3955414841]
 246. 🟢 Gemeinsamer Countdown bis zur Reise. (S)
 247. 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S)
 248. 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S)
@@ -589,7 +589,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 486. 🟢 Aktivitätenplan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (L)
 487. 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M)
 488. 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M)
-489. 🟢 Packliste je Ziel und Aktivität. (S)
+489. [x] 🟢 Packliste je Ziel und Aktivität. (S) Status: PR, siehe 245 [dc-task:3955414841]
 490. 🟢 Kalender-Export (`.ics`) für Check-in, Check-out, Reservierungen. (S)
 491. 🟢 Offline-Karte des Viertels für unterwegs (PWA). (M)
 492. 🟢 Reise-Rückblick: „Wie zufrieden wart ihr?“ lernt für die nächste Reise. (M)

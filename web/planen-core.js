@@ -303,13 +303,42 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
       rooms: byId(mine.rooms, shared.rooms).slice(0, 12),
       costs: byId(mine.costs, shared.costs),
       tasks: byId(mine.tasks, shared.tasks),
+      pack: mine.pack, // jede Person packt für sich
       trip: { ...mine.trip, ...filled(shared.trip) },
       rent: { ...mine.rent, ...filled(shared.rent), bids: deep(mine.rent?.bids, shared.rent?.bids) },
       poll: { nights: shared.poll?.nights || mine.poll?.nights, prices: { ...mine.poll?.prices, ...shared.poll?.prices } },
     };
   }
 
-  const api = { dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  // Packliste nach Ziel, Reisemonat, Dauer und Aktivitäten. Einträge: [Kennung, deutsch, englisch]
+  const SOUTH = /^(athen|barcelona|istanbul|lissabon|madrid|malaga|neapel|nizza|palma|porto|rom|sevilla|split|valencia|marseille)$/;
+  function packingList({ city, month, nights, acts = {} }) {
+    const c = findCity(city), m = Math.round(num(month)), south = c ? SOUTH.test(fold(c.name)) : false;
+    const season = !m ? '' : m >= 6 && m <= 8 ? 'summer' : m >= 11 || m <= 3 ? (south ? 'mild' : 'winter') : south && (m === 5 || m === 9) ? 'summer' : 'mild';
+    const n = Math.min(Math.max(Math.round(num(nights)) || 3, 1), 7), more = num(nights) > 7;
+    const out = [];
+    const group = (de, en, items) => { if (items.length) out.push({ de, en, items }); };
+    group('Immer dabei', 'Always', [['id', 'Ausweis oder Pass', 'ID or passport'], ['card', 'Karte und etwas Bargeld', 'Card and some cash'], ['phone', 'Handy und Ladekabel', 'Phone and charger'],
+      ['insurance', 'Krankenkassenkarte', 'Health insurance card'], ['meds', 'Medikamente', 'Medication'], ['wash', 'Zahnbürste und Waschzeug', 'Toothbrush and toiletries'],
+      ...(c && /^(london|dublin|edinburgh|manchester)$/.test(fold(c.name)) ? [['adapter', 'Steckdosen-Adapter (Typ G)', 'Plug adapter (type G)']] : []),
+      ...(c && /^(basel|bern|genf|zurich)$/.test(fold(c.name)) ? [['adapter', 'Adapter für Schweizer Steckdosen', 'Adapter for Swiss sockets']] : [])]);
+    group('Kleidung', 'Clothes', [['shirts', `${n} Oberteile`, `${n} tops`], ['underwear', `${n + 1}× Unterwäsche und Socken`, `${n + 1}× underwear and socks`], ['sleep', 'Schlafsachen', 'Sleepwear'], ['shoes', 'Bequeme Schuhe', 'Comfortable shoes'],
+      ...(season === 'summer' ? [['light', 'Luftige Kleidung', 'Light clothes'], ['sun', 'Sonnencreme, Kappe, Sonnenbrille', 'Sunscreen, cap, sunglasses']] : []),
+      ...(season === 'winter' ? [['coat', 'Warme Jacke', 'Warm coat'], ['hat', 'Mütze, Schal, Handschuhe', 'Hat, scarf, gloves']] : []),
+      ...(season === 'mild' || season === '' ? [['layer', 'Pulli und leichte Jacke', 'Sweater and light jacket']] : []),
+      ...(season !== 'summer' ? [['rain', 'Regenschutz', 'Rain gear']] : []),
+      ...(more ? [['laundry', 'Waschmittel (Waschmaschine prüfen)', 'Detergent (check for a washing machine)']] : [])]);
+    if (acts.beach) group('Strand', 'Beach', [['swim', 'Badesachen', 'Swimwear'], ['towel', 'Strandtuch', 'Beach towel'], ['flipflops', 'Badeschlappen', 'Flip-flops'], ['sun', 'Sonnencreme, Kappe, Sonnenbrille', 'Sunscreen, cap, sunglasses']].filter(x => !(x[0] === 'sun' && season === 'summer')));
+    if (acts.hike) group('Wandern', 'Hiking', [['boots', 'Wanderschuhe', 'Hiking boots'], ['daypack', 'Tagesrucksack', 'Daypack'], ['bottle', 'Trinkflasche', 'Water bottle'], ['plaster', 'Blasenpflaster', 'Blister plasters']]);
+    if (acts.party) group('Ausgehen', 'Night out', [['outfit', 'Ausgeh-Outfit', 'Going-out outfit'], ['earplugs', 'Ohrstöpsel', 'Earplugs']]);
+    if (acts.sights) group('Sightseeing', 'Sightseeing', [['powerbank', 'Powerbank', 'Power bank'], ['modest', 'Schultern und Knie bedeckbar (Kirchen)', 'Something to cover shoulders and knees (churches)'], ['tickets', 'Tickets für gefragte Sehenswürdigkeiten vorab', 'Tickets for popular sights in advance']]);
+    if (acts.sport) group('Sport', 'Sport', [['sportswear', 'Sportsachen', 'Sports kit'], ['trainers', 'Sportschuhe', 'Trainers']]);
+    if (acts.work) group('Arbeiten', 'Work', [['laptop', 'Laptop und Netzteil', 'Laptop and power supply'], ['headset', 'Headset', 'Headset']]);
+    if (acts.kids) group('Mit Kindern', 'With kids', [['kidid', 'Ausweis fürs Kind', 'ID for the child'], ['toy', 'Lieblingsspielzeug und Unterhaltung', 'Favourite toy and entertainment'], ['snacks', 'Snacks für unterwegs', 'Snacks for the way']]);
+    return out;
+  }
+
+  const api = { packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

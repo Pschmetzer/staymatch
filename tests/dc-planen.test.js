@@ -119,3 +119,13 @@ test('Antwort-Link wird mit dem eigenen Stand zusammengeführt', () => {
   assert.deepStrictEqual(Object.keys(m.rent.bids), ['p1', 'p2']);
   assert.strictEqual(m.poll.nights, 4);
 });
+
+test('245: Packliste folgt Ziel, Monat und Aktivitäten', () => {
+  const keys = o => C.packingList(o).flatMap(g => g.items.map(i => i[0]));
+  const summer = keys({ city: 'Barcelona', month: '07', nights: 4, acts: { beach: true } });
+  assert.ok(summer.includes('swim') && summer.includes('light') && !summer.includes('coat'));
+  assert.strictEqual(summer.filter(k => k === 'sun').length, 1);
+  const winter = keys({ city: 'London', month: '01', nights: 10, acts: {} });
+  assert.ok(winter.includes('coat') && winter.includes('adapter') && winter.includes('laundry') && !winter.includes('swim'));
+  assert.ok(keys({ city: '', month: '', nights: 0 }).includes('layer'));
+});

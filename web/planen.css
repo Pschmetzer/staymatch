@@ -22,3 +22,4 @@ section{margin-top:32px}
 fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 10px}
 fieldset label{margin:0}
 h3{font-size:1.05em}
+.pack{display:flex;flex-direction:column;align-items:flex-start}

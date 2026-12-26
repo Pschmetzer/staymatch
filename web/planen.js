@@ -346,6 +346,32 @@
     },
   });
 
+  // ---------- Packliste (IDEEN 245) ----------
+  const ACTS = [['beach', say('Strand', 'Beach')], ['hike', say('Wandern', 'Hiking')], ['party', say('Ausgehen', 'Night out')], ['sights', say('Sightseeing', 'Sightseeing')], ['sport', say('Sport', 'Sport')], ['work', say('Arbeiten', 'Work')], ['kids', say('Mit Kindern', 'With kids')]];
+  cleaners.push((s, plan) => {
+    const pack = s.pack && typeof s.pack === 'object' ? s.pack : {};
+    const on = (o, keys) => Object.fromEntries(keys.filter(k => o && o[k] === true).map(k => [k, true]));
+    plan.pack = { acts: on(pack.acts, ACTS.map(a => a[0])), done: on(pack.done, Object.keys(pack.done || {}).filter(k => /^[a-z]{1,12}$/.test(k)).slice(0, 80)) };
+  });
+  const packing = () => C.packingList({ city: plan.trip.city, month: plan.trip.checkin.slice(5, 7), nights: C.nightsBetween(plan.trip.checkin, plan.trip.checkout), acts: plan.pack.acts });
+  const packText = () => packing().map(g => `${en ? g.en : g.de}\n${g.items.map(([k, de, e]) => `${plan.pack.done[k] ? '✅' : '⬜'} ${en ? e : de}`).join('\n')}`).join('\n\n');
+
+  sections.push({
+    id: 'packen', title: say('Packliste', 'Packing list'),
+    form(el) {
+      el.append(h('p', { class: 'hint' }, say('Richtet sich nach Reiseziel und Daten oben und nach dem, was ihr vorhabt.', 'Follows the destination and dates above and what you plan to do.')),
+        h('div', {}, ACTS.map(([k, label]) => check(`act-${k}`, plan.pack.acts, k, label))),
+        copyButton(say('Packliste kopieren', 'Copy the packing list'), packText));
+    },
+    out(el) {
+      for (const g of packing()) {
+        el.append(h('h3', {}, en ? g.en : g.de), h('div', { class: 'pack' }, g.items.map(([k, de, e]) => h('label', { class: 'chk' },
+          h('input', { id: `pk-${k}`, type: 'checkbox', checked: plan.pack.done[k], onchange: ev => { plan.pack.done[k] = ev.target.checked; write(STORE, plan); } }), h('span', {}, en ? e : de)))));
+      }
+      if (C.findCity(plan.trip.city)?.coast && !plan.pack.acts.beach) el.append(h('p', { class: 'hint' }, say('Euer Ziel liegt am Meer: Mit „Strand“ kommen Badesachen dazu.', 'Your destination is by the sea: tick “Beach” to add swimwear.')));
+    },
+  });
+
   // ---------- Rahmen: speichern, teilen, zeichnen ----------
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
