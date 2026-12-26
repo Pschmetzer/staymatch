@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)
+- Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.
+- Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)
 - Am Handy bleibt die Suchleiste unten sichtbar, auch über der Tastatur; Haken und Aufklapper lassen sich leichter antippen.
 - Städtevergleich: zwei Städte direkt gegeneinander, mit Zahl guter Viertel und Spanne in der Gruppe.
