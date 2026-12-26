@@ -348,7 +348,7 @@ Ideen dazu:
 293. 🟢 Touristensteuer in den Gesamtpreis einrechnen. (S)
 294. 🟢 Check-in-Zeit vs. Ankunftszeit des Flugs. (S)
 295. 🟢 Self-Check-in bevorzugen für späte Ankunft. (S)
-296. 🟢 Lärm-Check per Lage (Hauptstraße, über Bar). (M)
+296. [x] 🟢 Lärm-Check per Lage (Hauptstraße, über Bar). (M) Status: PR, die Unterkunftsseite meldet laut Beschreibung „an der Hauptstraße“, „über einer Bar“ oder „im Ausgehviertel“ (Warnung beim Wunsch „ruhig“); Lärm je Viertel gab es schon [dc-task:0800428675]
 297. 🟢 Etage/Aufzug für Leute mit viel Gepäck. (S)
 298. 🟢 Arbeitsplatz/WLAN-Speed für Remote-Worker. (S)
 299. 🟢 Haustierfreundlich. (S)
