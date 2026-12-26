@@ -580,6 +580,25 @@
       return complaints.length && complaints.every(r => r.d != null && r.d < d);
     }).map(([id]) => id);
   }
+  // R7-520: Bewertungen aus dem Reisemonat, die Kälte (Winter) oder Hitze (Sommer) erwähnen. Südhalbkugel: getauscht.
+  const COLD = U(/\b(eiskalt\p{L}*|kalt\p{L}*|kälte|friert|gefroren|heizung\p{L}*|cold|freezing|chilly|heating|heater)\b/);
+  const HOT = U(/\b(heiß\p{L}*|hitze|überhitzt\p{L}*|stickig\p{L}*|schwül\p{L}*|hot(?!\s+(water|tub|shower|chocolate))|heat|stuffy|sweltering)\b/);
+  function seasonReviews(texts, checkin, { lat, now = Date.now() } = {}) {
+    const month = /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? +checkin.slice(5, 7) - 1 : null;
+    if (month == null) return null;
+    const north = [11, 0, 1].includes(month) ? 'cold' : [5, 6, 7].includes(month) ? 'hot' : null;
+    const kind = north && lat < -23.5 ? (north === 'cold' ? 'hot' : 'cold') : north;
+    if (!kind) return null;
+    const quotes = [];
+    for (const x of texts || []) {
+      const text = String(x), d = reviewDate(text, now);
+      // „vor 1 Jahr“ nennt keinen Monat
+      if (d == null || /(?<!\p{L})(jahr(en)?|years?\s+ago)(?!\p{L})/iu.test(text.slice(0, 80)) || new Date(d).getUTCMonth() !== month) continue;
+      const hit = text.split(/(?<=[.!?])\s+|\n+/).find(s => (kind === 'cold' ? COLD : HOT).test(s));
+      if (hit) quotes.push(hit.trim().length > 120 ? hit.trim().slice(0, 119) + '…' : hit.trim());
+    }
+    return quotes.length ? { kind, month, n: quotes.length, quotes: quotes.slice(0, 2) } : null;
+  }
   // Stichwort-Trend: Lob „sauber“ in den neuesten 10 gegen ältere (Reihenfolge wie auf der Seite: neueste zuerst)
   function keywordTrend(texts, label = 'sauber', opts = {}) {
     if (!opts?.newestFirst) return null; // R8: Reihenfolge unbekannt (Relevanz-Sortierung) → kein Trend behaupten
@@ -610,5 +629,5 @@
     });
   }
 
-  root.StayMatchHints = { wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName };
+  root.StayMatchHints = { wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName, seasonReviews };
 })(typeof window !== 'undefined' ? window : globalThis);
