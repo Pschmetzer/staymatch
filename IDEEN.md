@@ -90,7 +90,7 @@ Ideen dazu:
 62. ✅ 🟠 Sehenswürdigkeiten nach Bekanntheit gewichten (Wikidata-Sitelinks, Wikipedia-Seitenaufrufe). (M) Status: PR (Wikidata-Sitelinks beim Vorab-Abruf, bis dahin zählt ein Ort mit Wikidata-Eintrag 1,25-fach; Seitenaufrufe nicht ausgewertet) [dc-task:4064539667]
 63. ✅ 🟠 Strände zählen bei Küstenstädten stärker; Entfernung zum Strand als eigener Wert. (S) Status: PR (in Barcelona, Málaga und Palma zählt ein Strand dreifach und reicht weiter; die Strandentfernung wird schon angezeigt) [dc-task:2224109317]
 64. [rejected: echte Fahrzeiten brauchen Fahrplandaten (GTFS) oder einen Routing-Dienst je Stadt; die App ist statisch ohne Server, und eine Schätzung aus der Luftlinie sagt kaum mehr als der schon angezeigte Abstand zu Zentrum und Bahn] 🟠 ÖPNV: Fahrzeit vom Viertel zu den Top-Sehenswürdigkeiten statt nur Anzahl Stationen. (L) [dc-task:0703637373]
-65. 🟠 Fahrzeit zwischen den Lieblingsorten jeder Person (Isochronen über OpenRouteService/OSRM). (L)
+65. 🟠 Fahrzeit zwischen den Lieblingsorten jeder Person (Isochronen über OpenRouteService/OSRM). (L) [rejected: Die App kennt keine Lieblingsorte je Person (nur einen Ankerpunkt für alle), und Isochronen brauchen einen Routing-Dienst: OpenRouteService mit API-Schlüssel, die öffentlichen OSRM-Server sind nicht für den Dauerbetrieb gedacht. Die App ist statisch ohne Server.] [dc-task:2288456871]
 66. 🟠 Unterkunftspreise je Viertel (aus Plugin-Daten oder Inside-Airbnb-Datensätzen) in die Wertung. (M)
 67. 🟠 Sicherheit/Viertel-Ruf (offene Kriminalstatistiken, wo vorhanden). (L)
 68. 🟠 Supermärkte und Spätis als Kategorie (Gruppen kochen gern selbst). (S)
