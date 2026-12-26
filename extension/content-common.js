@@ -613,7 +613,8 @@
     // R6-42: Kasten und Inhalt bleiben stehen, nur was sich ändern kann, wird ersetzt
     // nach neuer Suche oder anderer Unterkunft (data-stale) beginnt das Panel neu und oben
     const fresh = !old || old.hasAttribute('data-stale');
-    const box = fresh ? h('div', { role: 'region', tabindex: '-1' }) : old;
+    // nicht modales Panel: Landmarke „complementary“ mit eigener Überschrift (h2 im Kopf)
+    const box = fresh ? h('div', { role: 'complementary', tabindex: '-1' }) : old;
     if (fresh && before) before.scroll = 0;
     box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
     box.setAttribute('aria-label', opts.label || title);
