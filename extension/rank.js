@@ -547,6 +547,8 @@
     // R6-108: Ein Nettopreis („zzgl. Steuern“) im Budget belegt nichts, der Endpreis ist höher. Über dem Budget zählt er weiter.
     const netUnsure = !noBudget && l.feesIncluded === false && parts.price != null && parts.price >= 0.75;
     if (netUnsure) parts.price = null;
+    // Mehrfach-Angebot: der „ab“-Preis belegt nicht, dass die Unterkunft ins Budget passt. Zu teuer zählt weiter.
+    if (l.multiUnit && parts.price >= PRICE_OK) parts.price = null;
     const weights = weightsFor(people, ctx.wishes);
     if (parts.taste != null) weights.taste *= Math.min(1, ctx.taste.likedCount / 5); // R6-121: ein 👍 ist noch kein Geschmack
     // R7 E: Stabilitätsprüfung rechnet mit leicht geänderten Gewichten
@@ -606,11 +608,17 @@
       if (l.monthly) {
         // R5-92 (main): Monatspreis wird als Warnung genannt; über priceText bleibt es die eine Preiszeile
         priceText(warn, t('rank.price.month', { p: M(l.totalPrice) }));
+      } else if (l.multiUnit && (noBudget || parts.price == null)) {
+        // Nie als Vorzug: Warnung statt Grund
+        const label = l.isTotal ? t('rank.price.total', { p: M(l.totalPrice) }) : total != null || ctx.nights ? nightLabel : null;
+        priceText(warn, label ? `${label}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}` : t('rank.price.noNights', { p: M(l.totalPrice), unsure }));
+        short.warn.push(t('rank.price.from', { p: `${M(Math.round(total ?? l.totalPrice))}${total == null && !l.isTotal ? t('rank.price.nightShort') : ''}` }));
       } else if (parts.price != null && !noBudget) { // Seitenvergleich: kein „über Budget“, keine Warnung
         const ok = parts.price >= PRICE_OK;
         const label = l.isTotal ? t('rank.price.total', { p: M(l.totalPrice) }) : nightLabel;
         priceText(ok ? why : warn, `${label}${pp ? t('rank.price.pp', { pp }) : ''}${ok ? '' : t('rank.price.over')}${unsure}`);
-        (ok ? short.why : short.warn).push(`${M(Math.round(total ?? l.totalPrice))}${total == null ? t('rank.price.nightShort') : ''}`);
+        const brief = `${M(Math.round(total ?? l.totalPrice))}${total == null ? t('rank.price.nightShort') : ''}`;
+        (ok ? short.why : short.warn).push(l.multiUnit ? t('rank.price.from', { p: brief }) : brief);
         if (parts.price < 0.3) unsuitableReasons.push(t('rank.price.wayOver'));
       } else if (l.isTotal) {
         priceText(why, `${t('rank.price.total', { p: M(l.totalPrice) })}${pp ? t('rank.price.pp', { pp }) : ''}${unsure}`);
