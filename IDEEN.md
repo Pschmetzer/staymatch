@@ -82,7 +82,7 @@ Ideen dazu:
 54. ✅ 🟠 Entfernungsabfall statt harter 800-m-Grenze: Bar in 100 m zählt mehr als in 790 m. (S) [x] bereits auf main (scoreAreas: ein Ort vor der Tür zählt 1, am Rand des Umkreises 0,5) [dc-task:4107301583]
 55. ✅ 🟠 Radius einstellbar („Wie weit wollt ihr laufen?“ 500 m / 1 km / 2 km). (S)
 56. ✅ (Runde 4: Regler −10…+10 je Kategorie pro Person, in Link und Speicher) 🟠 Eigene Schieberegler pro Person statt nur Typen. (M)
-57. 🟡 (Runde 4: über die Regler möglich, aber keine Prozentmischung zweier Typen) 🟠 Personen können mehrere Typen mischen („60 % Party, 40 % Sightseeing“). (S)
+57. ✅ 🟠 Personen können mehrere Typen mischen („60 % Party, 40 % Sightseeing“). (S) Status: PR (Anteil des zweiten Typs wählbar, 20–80 %) [dc-task:2330210044]
 58. ✅ (Runde 4: Fairness-Regler 0–100 %) 🟠 Fairness-Regler (Mehrheit ↔ niemand unglücklich), statt fest 60/40. (S)
 59. ✅ (Runde 4: „Nie“-Häkchen je Kategorie schließt Viertel aus) 🟠 „Veto“-Kriterien: „Ich will auf keinen Fall Partymeile“ = harte Grenze. (S)
 60. 🟠 Ruhe als eigene Kategorie: Nähe zu Nachtclubs, Hauptstraßen, Bahngleisen als Lärmabzug für Chill-Typen. (M)

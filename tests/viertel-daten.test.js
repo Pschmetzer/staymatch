@@ -32,3 +32,13 @@ test('Zusatzdaten: Parkfläche wird der Zeile zugeordnet und übersteht das Spei
   const file = JSON.parse(D.serialize({ v: D.VERSION, fields: r.fields, rows: r.rows }));
   assert.equal(require('../web/core.js').fileTags(file)[0].area, r.rows[0][i]);
 });
+
+test('Mischtyp in Prozent: Anteil gewichtet, übersteht Teilen-Link, 50 wird nicht gespeichert', () => {
+  const p = SM.cleanPerson({ name: 'x', type: 'party', type2: 'sights', mix: 40 });
+  assert.equal(SM.weightsOf(p).party, Math.round((SM.PRESETS.party.w.party * 0.6 + SM.PRESETS.sights.w.party * 0.4) * 10) / 10);
+  assert.equal(SM.weightsOf(p).sights, 0.5);
+  const back = SM.shareDecode(SM.shareEncode({ people: [p], fairness: 0.6 }));
+  assert.equal(back.people[0].mix, 40);
+  assert.equal(SM.cleanPerson({ name: 'x', type: 'party', type2: 'sights', mix: 50 }).mix, undefined);
+  assert.equal(SM.cleanPerson({ name: 'x', type: 'party', mix: 40 }).mix, undefined);
+});
