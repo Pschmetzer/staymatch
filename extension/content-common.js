@@ -366,6 +366,7 @@
   // R6-84: die reduced-motion-Regel gilt für alles im Panel, auch für Bewegung, die später dazukommt (Galerie)
   const CSS = `
     :host { all: initial; }
+    :host([data-sm-yield]) { display: none !important; }
     .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; max-height: 80vh; overflow: auto;
       background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
       font: 13px/1.45 system-ui, -apple-system, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.18);
@@ -600,11 +601,12 @@
   }
 
   // Das Panel liegt mit dem höchsten z-index über allem: solange ein Airbnb-Dialog (Kalender, Fotogalerie) offen ist, weicht es.
-  // Eigene Dialoge liegen im Shadow Root und zählen nicht. display statt hidden, weil „:host { all: initial }“ hidden überstimmt.
+  // Eigene Dialoge liegen im Shadow Root und zählen nicht. Eigenes Attribut, weil „:host { all: initial }“ hidden überstimmt
+  // und style.display schon der Seitenleiste gehört.
   const DIALOGS = '[aria-modal="true"], [role="dialog"][data-testid*="dates"]';
   function yieldToDialog() {
     const open = [...document.querySelectorAll(DIALOGS)].some(d => !d.closest('[data-staymatch], [aria-hidden="true"], [hidden]') && d.checkVisibility?.({ visibilityProperty: true }) !== false);
-    for (const id of ['sm-search', 'sm-room']) { const el = document.getElementById(id); if (el) el.style.display = open ? 'none' : ''; }
+    for (const id of ['sm-search', 'sm-room']) { const el = document.getElementById(id); el?.toggleAttribute('data-sm-yield', open); }
   }
 
   function panel(id, title, bodyNodes, opts = {}) {

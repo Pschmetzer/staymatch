@@ -19,12 +19,12 @@ test('Panel weicht einem offenen Dialog und kommt danach zurück', { skip }, asy
   dlg.setAttribute('role', 'dialog');
   dlg.setAttribute('aria-modal', 'true');
   doc.body.appendChild(dlg);
-  await until(() => host.style.display === 'none');
+  await until(() => host.hasAttribute('data-sm-yield'));
   dlg.remove();
-  await until(() => host.style.display === '');
+  await until(() => !host.hasAttribute('data-sm-yield'));
 });
 
 test('Ein nicht-modaler Hinweis (z. B. Cookie-Leiste) und versteckte Dialoge lassen das Panel stehen', { skip }, async () => {
   const { doc } = await open(searchBody() + '<div role="dialog">Cookies</div><div aria-hidden="true"><div aria-modal="true">zu</div></div>');
-  assert.equal(doc.getElementById('sm-search').style.display, '');
+  assert.equal(doc.getElementById('sm-search').hasAttribute('data-sm-yield'), false);
 });
