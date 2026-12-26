@@ -191,7 +191,7 @@
     $('out').innerHTML = ranked.map((r, i) => {
       const nm = esc(nameOf(lang, r));
       if (r.empty) return `<li class="vcity empty"><h2><span class="n">${i + 1}.</span> ${nm}</h2><p>${esc(explain(ranked, i, lang)[0])}</p></li>`;
-      const why = explain(ranked, i, lang), km = (r.best.centerDist / 1000).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
+      const why = explain(ranked, i, lang), km = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(r.best.centerDist / 1000);
       return `<li class="vcity"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
         <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(km)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
         <p class="why">${why.map(esc).join(' ')}</p>

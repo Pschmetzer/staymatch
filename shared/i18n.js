@@ -47,7 +47,13 @@
     return null;
   }
   const locale = () => browserTag() || (lang() === 'en' ? 'en-GB' : 'de-DE');
-  const dec = s => (lang() === 'en' ? String(s) : String(s).replace('.', ',')); // Dezimalzeichen
+  // Dezimalzeichen nach Intl; die Zahl der Nachkommastellen bleibt wie übergeben (z. B. von toFixed)
+  const dec = s => {
+    const m = /^-?\d+(?:\.(\d+))?$/.exec(String(s));
+    if (!m) return String(s);
+    const d = (m[1] || '').length;
+    return new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false }).format(Number(s));
+  };
   const date = (d, opts) => new Date(d).toLocaleDateString(locale(), opts);
   const dateTime = (d, opts) => new Date(d).toLocaleString(locale(), opts);
   const num = (n, opts) => Number(n).toLocaleString(locale(), opts);

@@ -6,7 +6,7 @@
   // Sprache: t() mit deutschem Text als Schlüssel (i18n.js); ohne i18n.js bleibt alles deutsch
   const I = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : { t: (s, p) => s.replace(/\{(\w+)\}/g, (m, k) => p && k in p ? p[k] : m), lang: () => 'de', locale: () => 'de' }), { t } = I;
   const cl = k => t(CATEGORIES[k].label), ll = k => I.lang() === 'en' ? cl(k).toLowerCase() : cl(k); // Kategorie: Anzeigename / mitten im Satz
-  const dc = v => String(v).replace('.', I.lang() === 'en' ? '.' : ','); // Dezimalzeichen
+  const dc = v => new Intl.NumberFormat(I.locale(), { minimumFractionDigits: (String(v).split('.')[1] || '').length, useGrouping: false }).format(+v); // Dezimalzeichen
 
   // Gewichte einer Person: eigene Schieberegler (custom) gehen vor dem Typ. Unbekanntes wird verworfen, Werte auf -1..1 begrenzt.
   function cleanWeights(raw) {

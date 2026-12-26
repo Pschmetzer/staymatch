@@ -23,3 +23,13 @@ test('840: Datumsformat folgt der Browsersprache, nur wenn sie zur Oberfläche p
     assert.match(engine(f, ['en-US'], 'de').locale(), /^de/, f);
   }
 });
+
+test('841: Dezimalzeichen kommt aus Intl, Nachkommastellen bleiben', () => {
+  const de = engine('shared/i18n.js', ['de-DE'], 'de');
+  assert.equal(de.dec('1.0'), '1,0');
+  assert.equal(de.dec('4.85'), '4,85');
+  assert.equal(de.dec(3), '3');
+  assert.equal(de.dec('–'), '–');
+  assert.equal(engine('shared/i18n.js', ['de-CH'], 'de').dec('1.5'), '1.5');
+  assert.equal(engine('shared/i18n.js', ['en-US'], 'en').dec('1234.5'), '1234.5');
+});
