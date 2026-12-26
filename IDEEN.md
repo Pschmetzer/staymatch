@@ -705,7 +705,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 570. ✅ 🔴 🧪 `parse.js:20`: Sterne werden nur im Format „4,9 (12)“ erkannt. „4,9 · 12 Bewertungen“ ergibt nichts (nachgeprüft). 🔍 Welche Formate Airbnb gerade nutzt, prüfen. (S) [x] Status: erledigt, bereits auf main (rating() liest „4,9 · 12 Bewertungen“; aktuelle Airbnb-Formate nicht live geprüft) [dc-task:2922425730]
 571. ✅ 🔴 🧪 `parse.js:29`: „2 Doppelbetten“ und „1 Schlafsofa“ ergeben keine Betten (nachgeprüft). Doppelbetten sollten für 2 Plätze zählen. (S) [x] Status: erledigt, bereits auf main (2 Doppelbetten = 2 Betten, 4 Schlafplätze; 1 Schlafsofa = 1) [dc-task:3110383605]
 572. ✅ 🔴 `parse.js:81`: Das Viertel wird aus dem Titel nur nach „in/im“ gelesen. Französisch „à“, Spanisch „en“ und Italienisch „a“ fehlen. (S) [x] Status: erledigt, bereits auf main (LOCALITY_RE kennt à, en, a) [dc-task:1049987619]
-573. 🔴 `parse.js:30` + `rank.js`: Die Zahl der Bäder wird gelesen, aber nie genutzt. 6 Leute mit 1 Bad sollten eine Warnung bekommen. (S)
+573. ✅ 🔴 `parse.js:30` + `rank.js`: Die Zahl der Bäder wird gelesen, aber nie genutzt. 6 Leute mit 1 Bad sollten eine Warnung bekommen. (S) [x] Status: erledigt, bereits auf main (Warnung ab mehr als 4 Personen je Bad, rank.baths.few) [dc-task:2284054448]
 574. 🔴 `parse.js:31`: „Gewerblicher Gastgeber“ (`pro`) wird gelesen, aber nirgends angezeigt oder bewertet. (S)
 575. 🔴 `parse.js:55`: Die Art der Unterkunft (`kind`, z. B. „Privatzimmer“) wird nicht geprüft. Ein Privatzimmer für 5 Personen braucht eine Warnung. (S)
 576. 🔴 `rank.js:93`: Ist nur die Zahl der Schlafzimmer bekannt, steht „? Betten, 3 Schlafzimmer für 5“, und Schlafzimmer werden wie Betten gezählt. (S)
