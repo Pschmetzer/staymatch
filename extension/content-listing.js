@@ -569,6 +569,7 @@
       h('div', {}, item.rating ? `⭐ ${item.rating}${item.reviewCount ? ` (${item.reviewCount})` : ''}` : t('room.noStars')),
       rv.quota ? h('div', { class: 'muted' }, rv.quota) : null, // R7-538: direkt bei den Sternen
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
+      ...SMC.areaLines(area),
       area?.border && !area.approx ? h('div', { class: 'muted' }, R.borderText(area)) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
