@@ -58,7 +58,35 @@
     return { kids: kids + babys, seniors, bars, loud: bars >= LOUD, playgrounds, pharmacy, transit, score: Math.round(100 * parts.reduce((x, y) => x + y, 0) / parts.length) };
   }
 
-  const api = { OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
+  // ---------- Nachträgliche Bewertung: „Wie zufrieden wart ihr?“ ----------
+  const VISIT_MAX = 30, TASTE = 0.6, TASTE_MIN = 0.05;
+  const cats = () => Object.keys(lib().CATEGORIES);
+  // Gespeicherte Besuche nie blind benutzen
+  const cleanVisits = list => (Array.isArray(list) ? list : []).filter(v => v && typeof v.name === 'string' && typeof v.city === 'string' && v.norm && typeof v.norm === 'object'
+    && /^\d{4}-\d{2}-\d{2}$/.test(v.checkout)).slice(-VISIT_MAX);
+  // Viertel merken (Klick auf Airbnb oder „Wir waren dort“). Gleiches Viertel: Werte erneuern, eine Bewertung bleibt.
+  function addVisit(list, city, area, checkout) {
+    const all = cleanVisits(list), i = all.findIndex(v => v.city === city && v.name === area.name), old = all[i];
+    if (old) all.splice(i, 1);
+    const norm = Object.fromEntries(cats().map(k => [k, Math.round((+area.norm[k] || 0) * 100) / 100]));
+    return [...all, { city, name: area.name, checkout, norm, ...(old && old.stars ? { stars: old.stars } : {}) }].slice(-VISIT_MAX);
+  }
+  // Nach der Abreise und noch nicht bewertet; today: JJJJ-MM-TT
+  const dueVisit = (list, today) => cleanVisits(list).find(v => !v.stars && v.checkout < today) || null;
+  // Gelernter Geschmack aus den Sternen (1–5, 3 = neutral): was ein gelobtes Viertel besonders viel hatte, zählt etwas mehr,
+  // was ein enttäuschendes viel hatte, etwas weniger. Höchstens ±0,3 je Kategorie.
+  function taste(list) {
+    const rated = cleanVisits(list).filter(v => v.stars >= 1 && v.stars <= 5);
+    const out = {};
+    for (const k of rated.length ? cats() : []) {
+      const d = TASTE * rated.reduce((x, v) => x + (v.stars - 3) / 2 * ((+v.norm[k] || 0) - 0.5), 0) / rated.length;
+      if (Math.abs(d) >= TASTE_MIN) out[k] = Math.round(d * 100) / 100;
+    }
+    return { n: rated.length, w: out };
+  }
+  const withTaste = (w, t) => !t || !t.n ? w : Object.fromEntries(Object.entries({ ...w }).map(([k, v]) => [k, Math.max(-1, Math.min(1, v + (t.w[k] || 0)))]));
+
+  const api = { cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
   root.StayMatchTrip = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

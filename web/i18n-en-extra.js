@@ -255,6 +255,16 @@
     'Mit Kindern': 'With children',
     'Mit Großeltern': 'With grandparents',
     'Von diesen Vierteln passt es altersmäßig am besten.': 'The best of these neighbourhoods for these ages.',
+    'gar nicht': 'not at all',
+    'wenig': 'a little',
+    'geht so': 'so-so',
+    'Wie zufrieden warst du mit {name} ({city})?': 'How happy were you with {name} ({city})?',
+    'Wie zufrieden wart ihr mit {name} ({city})?': 'How happy were you all with {name} ({city})?',
+    'Nicht dort gewesen': 'We didn’t go',
+    'Deine Bewertung eines Viertels fließt leicht in die Wertung ein': 'Your rating of one neighbourhood slightly adjusts the scores',
+    'Bewertungen von {n} Vierteln fließen leicht in die Wertung ein': 'Ratings of {n} neighbourhoods slightly adjust the scores',
+    'Bewertungen löschen': 'Delete ratings',
+    'Wir waren dort': 'We’ve been there',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

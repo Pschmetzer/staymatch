@@ -90,3 +90,30 @@ test('Firmen-Offsite: Personen bekommen Rollen, die Auswahl zeigt sie', dom, asy
   assert.equal(JSON.parse(w.localStorage.getItem('sm_people'))[0].type, 'party');
   assert.ok(!JSON.parse(w.localStorage.getItem('sm_people'))[0].custom);
 });
+
+test('Bewertungen: fällig erst nach der Abreise; gute und schlechte verschieben die Gewichte begrenzt', () => {
+  const area = { name: 'Gràcia', norm: { party: 1, chill: 0.9, food: 0.5 } };
+  let list = T.addVisit([], 'Barcelona', area, '2026-06-10');
+  assert.equal(T.dueVisit(list, '2026-06-10'), null);
+  assert.equal(T.dueVisit(list, '2026-06-11').name, 'Gràcia');
+  assert.equal(T.taste(list).n, 0);
+  list = [{ ...list[0], stars: 1 }];
+  const bad = T.taste(list);
+  assert.ok(bad.w.party < 0 && bad.w.party >= -0.3);
+  assert.ok(T.withTaste({ party: 1 }, bad).party < 1);
+  assert.ok(T.taste([{ ...list[0], stars: 5 }]).w.party > 0);
+  assert.equal(T.addVisit(list, 'Barcelona', area, '2027-01-01')[0].stars, 1);
+  assert.deepEqual(T.cleanVisits([null, { name: 1 }, 'x']), []);
+});
+
+test('Bewertung: nach der Reise wird gefragt, die Sterne werden gespeichert', dom, async () => {
+  const w = boot({ storage: { sm_visits: [{ city: 'Wien', name: 'Neubau', checkout: '2020-01-01', norm: { party: 1 } }] } }), $ = id => w.document.getElementById(id);
+  assert.match($('rateBox').textContent, /Wie zufrieden warst du mit Neubau \(Wien\)\?/);
+  [...$('rateBox').querySelectorAll('button')].find(b => /^5/.test(b.textContent)).click();
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_visits'))[0].stars, 5);
+  assert.match($('rateBox').textContent, /fließt leicht in die Wertung ein/);
+  await search(w, 'Wien');
+  w.document.querySelector('#results a.btn').addEventListener('click', e => e.preventDefault());
+  w.document.querySelector('#results a.btn').click();
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_visits')).length, 2);
+});

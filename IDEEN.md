@@ -296,7 +296,7 @@ Ideen dazu:
 247. ✅ 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S) Status: PR – Auswahl „Anlass“ über den Mitreisenden (web/reise.js). [dc-task:0972071493]
 248. ✅ 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S) Status: PR – Feld „Großeltern (65+)“; mit Kindern oder Großeltern steht auf jeder Karte Lärm, Spielplätze, Bahnweg und Apotheke, das passendste Viertel ist benannt. [dc-task:0020735821]
 249. ✅ 🟢 Rollen statt Typen für Firmen-Offsite (Arbeitsplatz, Meetingraum, WLAN). (S) Status: PR – Beim Anlass Firmen-Offsite Rollen Arbeitsplatz, Meetingraum, WLAN statt Typen. [dc-task:3917472609]
-250. 🟢 Nachträgliche Bewertung: „Wie zufrieden wart ihr mit Gràcia?“ → lernt für nächste Reise. (S)
+250. ✅ 🟢 Nachträgliche Bewertung: „Wie zufrieden wart ihr mit Gràcia?“ → lernt für nächste Reise. (S) Status: PR – Nach der Abreise Frage mit 1–5 Sternen (auch „Wir waren dort“ je Karte); die Sterne verschieben die Gewichte begrenzt und abschaltbar. [dc-task:2423899140]
 
 ## 10. Features rund um Aktivitäten und Reise 🗺️
 
