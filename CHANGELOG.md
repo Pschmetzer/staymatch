@@ -2,7 +2,18 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
-## [Unveröffentlicht] - 2026-12-25
+## [Unveröffentlicht] - 2026-12-26
+
+### Viertel-Wertung genauer
+- Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.
+- Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).
+- In Barcelona, Málaga und Palma zählen Strände stärker. Sehenswürdigkeiten mit Wikidata-Eintrag zählen etwas mehr.
+- Vorbereitet für die nächste Datenauffrischung: Parks nach Fläche, Lärm durch Hauptstraßen und Gleise, lange geöffnete Bars, Bekanntheit nach Wikidata-Sitelinks.
+
+### Spiele auf der Suchseite (R7-651 bis R7-653)
+- Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.
+- Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.
+- Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.
 
 ### Plugin: Preisalarm, Gruppen-Stimmen, Overlay-Schalter, Selbsttest (IDEEN 190–201)
 - Unterkunftsseite: eigener Abschnitt mit den Bewertungen von Gruppenreisen; vorsichtiger Hinweis bei vielen 5 Sternen aus einem Monat oder kurzen Allerweltstexten.

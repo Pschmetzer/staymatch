@@ -104,6 +104,7 @@
         "pool.js",
         "reminders.js",
         "content-common.js",
+        "games.js",
         "content-search.js",
         "content-listing.js"
       ],
