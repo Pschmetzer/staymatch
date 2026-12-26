@@ -1,10 +1,10 @@
 # Mitmachen bei StayMatch
 
-Schön, dass du helfen willst! Ideen und offene Punkte stehen in mehreren Dateien ([Übersicht](#ideen-dateien)), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
+Schön, dass du helfen willst! Was als Nächstes wichtig ist, steht in der [ROADMAP.md](ROADMAP.md), das Konzept in [KONZEPT.md](KONZEPT.md). Neue Ideen und Fehler gehören in die [Issues](https://github.com/Pschmetzer/staymatch/issues). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
 
 ## Ideen-Dateien
 
-Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix, z. B. `R6-448`.
+Diese Dateien sind das Archiv des bisherigen Backlogs. Bestehende Nummern bleiben, neu nummeriert wird nicht. Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix, z. B. `R6-448`.
 
 | Datei | Präfix |
 |---|---|
@@ -47,7 +47,7 @@ Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run s
 
 ## Pull Requests
 
-- Kleine, thematisch getrennte PRs. Bitte die Nummern der Ideen mit Datei-Präfix nennen ([Ideen-Dateien](#ideen-dateien)).
+- Kleine, thematisch getrennte PRs. Bitte das Issue oder den Punkt der [ROADMAP.md](ROADMAP.md) nennen. Alte Ideen-Nummern mit Datei-Präfix ([Ideen-Dateien](#ideen-dateien)).
 - Keine neuen Abhängigkeiten ohne guten Grund. Neue Fremdhosts nur zusammen mit Anpassung der CSP in `web/vercel.json` und `PRIVACY.md`.
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.
