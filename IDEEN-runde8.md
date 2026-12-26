@@ -110,7 +110,7 @@ Legende:
 7. A29 (Parser-Rückfälle gegen DOM-Änderungen) [x] schon auf main (siehe A29 oben: `ROOM_LINKS`, `kindFallback`, JSON-Rückfall in `parse.js`, Test `parse-fallback`), kein eigener Code. [dc-task:3129893215]
 8. A27 (Hinweise für weitere Sprachen)
 9. B8 (Offline-App) [x] schon auf main (siehe B8 oben: `web/sw.js`, `web/manifest.webmanifest`, Test `pwa`), kein eigener Code. [dc-task:2953894668]
-10. B4 (Konfidenz je Viertel)
+10. B4 (Konfidenz je Viertel) [x] schon auf main (siehe B4 oben: `confidence` in `web/scoring.js`, Test `r10-viertel-features`), kein eigener Code. Achtung: auf main (`d0b8a471`) parst `web/scoring.js` wegen eines Merge-Rests in Zeile 1086 nicht. [dc-task:3175017272]
 11. C1 (neue Städte, mit Hinweis aus C2)
 12. E5 (Manifest-Ausschluss)
 13. F1 (Playwright-Smoke mit CSP)
