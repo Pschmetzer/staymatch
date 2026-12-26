@@ -24,6 +24,14 @@
     sel.value = String(easy ? 1 : p.flex || 0);
     sel.onchange = () => { +sel.value ? p.flex = +sel.value : delete p.flex; api.save(); root.SMApp?.rescore(); };
     after.after(row);
+    const stay = doc.createElement('div'), lbl = doc.createElement('label'), num = doc.createElement('input');
+    stay.className = 'trow mix';
+    lbl.textContent = t('Nächte dabei'); lbl.htmlFor = num.id = 'nights-' + i;
+    num.type = 'number'; num.min = '1'; num.max = '60'; num.inputMode = 'numeric'; num.placeholder = t('alle'); num.value = p.nights || '';
+    num.dataset.nights = '';
+    num.onchange = () => { const n = Math.min(60, Math.round(+num.value)); n > 0 ? p.nights = n : delete p.nights; num.value = p.nights || ''; api.save(); root.SMApp?.rescore(); };
+    stay.append(lbl, num);
+    row.after(stay);
   }
   root.SMPeople = function (box, p, i, api) {
     const SM = root.StayMatch, doc = box.ownerDocument;

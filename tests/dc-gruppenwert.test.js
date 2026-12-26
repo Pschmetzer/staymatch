@@ -89,3 +89,14 @@ test('Flexibilität: die eigene Unzufriedenheit geht voll, halb oder gar nicht i
   const st = { c: 'Wien', fairness: 0.6, people: [{ name: 'B', type: 'chill', flex: 0.5 }], wishes: [] };
   assert.equal(SM.shareDecode(SM.shareEncode(st)).people[0].flex, 0.5);
 });
+
+test('Teil-Aufenthalt: wer 2 von 4 Nächten da ist, zählt halb', () => {
+  const tom = extra => [{ name: 'Ada' }, { name: 'Tom', nights: 2, ...extra }];
+  assert.equal(SM.combine([80, 20], tom({ stay: 4 }), 0).total, 60); // (80 + 0,5·20) / 1,5
+  assert.equal(SM.combine([80, 20], tom({ stay: 4 }), 1).total, 60); // Unzufriedenheit 80 zählt halb
+  assert.equal(SM.combine([80, 20], tom({ stay: 2 }), 0).total, 50);
+  assert.equal(SM.combine([80, 20], tom({}), 0).total, 50); // ohne Reisedaten zählt jede Person ganz
+  assert.equal(SM.cleanPerson({ name: 'T', nights: 0 }).nights, undefined);
+  const st = { c: 'Wien', fairness: 0.6, people: [{ name: 'Tom', type: 'chill', nights: 2 }], wishes: [] };
+  assert.equal(SM.shareDecode(SM.shareEncode(st)).people[0].nights, 2);
+});

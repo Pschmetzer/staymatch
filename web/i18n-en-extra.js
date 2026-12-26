@@ -299,6 +299,8 @@
     'wenig: Unzufriedenheit zählt voll': 'not very: unhappiness counts fully',
     'etwas: zählt halb': 'somewhat: counts half',
     'sehr: zählt nur im Schnitt': 'very: counts in the average only',
+    'Nächte dabei': 'Nights there',
+    'alle': 'all',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

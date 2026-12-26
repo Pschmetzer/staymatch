@@ -33,3 +33,14 @@ test('„Gruppenwert“: Nash blendet den Fairness-Regler aus und bleibt nach de
   assert.equal(doc.getElementById('fairCtl').hidden, false);
   assert.equal(w.localStorage.getItem('sm_mode'), '');
 });
+
+test('⚙️: „Nächte dabei“ wird je Person gemerkt, Unsinn verworfen', { skip }, () => {
+  const { w, doc } = open();
+  doc.querySelectorAll('#people .tunebtn')[1].click();
+  const input = doc.querySelector('#people [data-nights]');
+  assert.ok(input.labels[0].textContent);
+  pick(w, input, '2'); input.onchange();
+  assert.equal(saved(w)[1].nights, 2);
+  pick(w, input, '-1'); input.onchange();
+  assert.equal(saved(w)[1].nights, undefined);
+});
