@@ -598,7 +598,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 495. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ liefert Städte nach Gruppe, Budget und Monat. (L)
 496. [x] 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M) Status: PR #326 (offen): „Wir wissen noch nicht wohin“ wählt nach Stimmung und Budget die Stadt; hier nicht doppelt gebaut. [dc-task:2771603295]
 497. [x] 🟢 Glücksrad, wenn zwei Viertel gleichauf liegen. (S) Status: PR #331 (offen): Glücksrad über die besten Viertel; hier nicht doppelt gebaut. [dc-task:3444613120]
-498. 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M)
+498. [x] 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M) Status: PR, Links zu Street View und Mapillary im Panel auf der Unterkunftsseite (keine eingebettete Vorschau: bräuchte Schlüssel und schickte die Lage ungefragt weg). [dc-task:3997162396]
 499. 🟢 Lärmkarten der Städte (EU-Lärmrichtlinie) als Ebene auf der Karte. (L)
 500. 🟢 Barrierefreie Reise als eigener Modus (Stufen, Aufzug, `wheelchair=yes`). (M)
 501. 🟢 Digital-Nomad-Modus (Coworking, Cafés mit WLAN, lange Aufenthalte). (M)

@@ -5,6 +5,14 @@
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
   const { warnText, getListing, saveListing, getTrip, h, panel, keys, T, copyText, SCAM_HELP_URL } = SMC;
+  // Blick in die Straße (IDEEN 498): nur Links, nichts wird von selbst geladen. Airbnb nennt vor der Buchung nur die ungefähre Lage.
+  const streetLinks = ({ lat, lon }) => {
+    if (!Number.isFinite(+lat) || !Number.isFinite(+lon) || lat == null || lon == null) return null;
+    const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+    return h('div', { class: 'muted', title: t('room.street.title') }, t('room.street'), ' ',
+      link(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${+lat},${+lon}`, 'Street View'), ' · ',
+      link(`https://www.mapillary.com/app/?lat=${+lat}&lng=${+lon}&z=17`, 'Mapillary'));
+  };
   const scamHelp = () => h('a', { href: SCAM_HELP_URL, target: '_blank', rel: 'noopener' }, t('room.scamHelp'));
 
   const VOTE_URL = 'https://staymatch.pro/abstimmung';
@@ -395,6 +403,7 @@
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
       amenityLine(item.amenities),
+      streetLinks(item),
       days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, icon(c), warnText('⚠️ ' + c))),
