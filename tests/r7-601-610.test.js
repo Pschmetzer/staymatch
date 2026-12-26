@@ -64,3 +64,13 @@ test('R7-605: Vorlesen nennt Titel, Preis und Gründe, nur mit Stimme auf dem Ge
     else { assert.equal(spoken.length, 0); assert.match(D.shadow(doc, 'sm-search').textContent, /keine Stimme/); }
   }
 });
+
+test('R7-606: Textgröße gilt auch für die Plaketten und feste Schriftgrößen im Panel', { skip }, async () => {
+  const chrome = D.chromeMock();
+  chrome.data.settings = { fontScale: 1.5 };
+  const { doc } = D.makePage({ body: D.searchBody(), chrome });
+  const badge = await D.until(() => doc.querySelector('[data-staymatch-badge]'));
+  assert.match(badge.style.cssText, /18px/);
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../extension/content-common.js'), 'utf8').match(/const CSS = `([\s\S]*?)`;/)[1];
+  assert.doesNotMatch(css, /font-size: \d+px/);
+});
