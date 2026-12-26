@@ -7,3 +7,5 @@ web/staymatch-plugin.zip
 web/staymatch-plugin.zip.sha256
 dist
 tests/local/
+tests/saved/
+build

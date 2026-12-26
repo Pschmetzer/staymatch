@@ -38,6 +38,10 @@ test('R7E Link-Echtheit, Freundes-Merkliste, Etappen-Text, Datenauskunft', () =>
   const sum = X.storageSummary({ 'l:1': { vote: 1, note: 'x' }, 'l:2': { vote: -1, booked: {} }, trip: { city: 'Rom', people: [1, 2] } });
   assert.match(sum[0], /2 Unterkünfte im Verlauf \(1 👍, 1 👎, 1 mit Notiz, 1 gebucht\)/);
   assert.ok(sum.some(x => /Reise: Rom, 2 Personen/.test(x)));
+  // R7-726: Klartext auch für Notizen, Reisedaten, Wünsche und Einstellungen
+  const full = X.storageSummary({ 'l:1': { title: 'Loft', note: 'ruhig' }, trip: { city: 'Rom', checkin: '2027-05-01', checkout: '2027-05-04', budget: 400 }, quick: { wishes: ['washer', 'quiet'], budgetNight: 90 }, settings: { theme: 'dark', sortCards: false, schema: 1 }, hints: {} }).join('\n');
+  for (const re of [/📝 Loft: ruhig/, /2027-05-01 bis 2027-05-04/, /Budget der Reise: 400/, /Wünsche im Panel: .*Waschmaschine, ruhig/i, /pro Nacht im Panel: 90/, /Einstellungen: Panel-Design: dunkel · Airbnb-Treffer nach Passt-Wert sortieren: aus/, /Interne Merker[^\n]*: 1/]) assert.match(full, re);
+  assert.ok(!/schema|budgetNight|sortCards/.test(full), 'keine Rohschlüssel');
 });
 
 test('R7E Popup: Geschmack korrigieren, Link-Prüfung, Datenauskunft, offenes Exportformat, Backup-Erinnerung, Etappen', { skip }, async () => {
@@ -86,7 +90,16 @@ test('R7E Suchseite: Screenshot-Modus, Blindverkostung, Kennenlernen, Freundes-L
   assert.equal(box.style.getPropertyValue('--sm-scale'), '1.3');
   await until(() => chrome.data.stats?.rated === 4);
   assert.equal(chrome.data.stats.rated, 4);
-  [...box.querySelectorAll('button')].find(b => b.textContent === 'Verstanden').click();
+  // R7-704: drei Hinweise nacheinander, erst der letzte setzt das Flag
+  const hintButton = () => shadow(doc, 'sm-search').querySelector('[data-key="onboard"]');
+  for (const [step, word] of [['1/3', 'Passt-Wert'], ['2/3', 'Chips']]) {
+    assert.ok(hintButton().parentElement.textContent.includes(step) && hintButton().parentElement.textContent.includes(word));
+    assert.equal(hintButton().textContent, 'Weiter');
+    hintButton().click();
+    assert.notEqual(chrome.data.settings?.onboarded, true);
+  }
+  assert.equal(hintButton().textContent, 'Verstanden');
+  hintButton().click();
   await until(() => !/Kurz erklärt/.test(shadow(doc, 'sm-search')?.querySelector('.box')?.textContent || 'Kurz erklärt'));
   assert.equal(chrome.data.settings.onboarded, true);
 });

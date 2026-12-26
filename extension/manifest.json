@@ -7,7 +7,9 @@
   "minimum_chrome_version": "110",
   "incognito": "not_allowed",
   "permissions": [
-    "storage"
+    "storage",
+    "sidePanel",
+    "activeTab"
   ],
   "optional_permissions": [
     "alarms",
@@ -30,6 +32,9 @@
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
   },
   "action": {
     "default_popup": "popup.html",
@@ -96,12 +101,20 @@
         "core.js",
         "i18n.js",
         "strings.js",
+        "glossary.js",
         "parse.js",
         "rank.js",
         "hints.js",
         "extras.js",
         "pool.js",
         "reminders.js",
+        "ai.js",
+        "prompts/common.js",
+        "prompts/pros-cons.js",
+        "prompts/reason-sentence.js",
+        "prompts/description-points.js",
+        "prompts/note-tags.js",
+        "prompts/warn-words.js",
         "content-common.js",
         "games.js",
         "content-search.js",

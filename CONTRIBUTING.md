@@ -42,6 +42,8 @@ Tests liegen in `tests/*.test.js`, benannt nach Modul (`parse…`, `rank…`, `s
 
 Parser ohne Browser gegen echte Seiten prüfen: Such- oder Unterkunftsseite selbst speichern, als `.html` nach `tests/local/airbnb/` legen (steht in `.gitignore`) und `node --test tests/local-airbnb.test.js` starten. Der Test gibt nur Zahlen aus; ohne Dateien wird er übersprungen. Eine gespeicherte Unterkunftsseite enthält nur, was beim Speichern geladen war.
 
+Prüfung gegen eine gespeicherte Seite (nur lokal): Suchseite als „nur HTML“ nach `tests/saved/` speichern (steht in `.gitignore`), dann `NODE_PATH="$(npm root -g)" npm run e2e:search`. Braucht ein global installiertes Playwright mit Chromium; die Seite läuft ohne Netz, ausgegeben werden nur Zahlen.
+
 ## Commit-Adresse
 
 Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run setup` aktivierst du einmalig den Hook. Er prüft Syntax, `shared/`-Kopien und Stadtseiten und stoppt Commits ohne noreply-Adresse (`git config user.email '<id>+<name>@users.noreply.github.com'`). Bewusste Ausnahme: `ALLOW_PERSONAL_EMAIL=1 git commit …`.
