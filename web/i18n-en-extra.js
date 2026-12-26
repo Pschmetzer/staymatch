@@ -256,6 +256,7 @@
     'Stand': 'Standings',
     'Die Art wechseln? Die bisherigen Stimmen für diese Stadt werden gelöscht.': 'Change the method? The votes for this city so far will be deleted.',
     'Abstimmlink kopiert (mit den Namen der Mitreisenden). Schick ihn in den Gruppenchat.': 'Voting link copied (with your travel companions’ names). Send it to the group chat.',
+    'Über Unterkünfte abstimmen (mit Kommentaren)': 'Vote on places (with comments)',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

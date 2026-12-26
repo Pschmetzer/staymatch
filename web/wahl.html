@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abstimmung über Unterkünfte · StayMatch</title>
+<meta name="description" content="Stimmt als Gruppe über mehrere Unterkünfte ab, mit Kommentaren, ohne Konto und ohne Server.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="canonical" href="https://staymatch.pro/wahl">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/legal.css?v=59ed8244">
+<link rel="stylesheet" href="/wahl.css">
+<script src="theme-legal.js"></script>
+</head><body>
+<a class="skip" href="#wahl">Zum Inhalt springen</a>
+<header class="site"><nav aria-label="Hauptnavigation"><a class="logo" href="/"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="/app">Viertel-Finder</a></li><li><a href="/staedte">Städte</a></li></ul></nav></header>
+<main id="wahl">
+<h1 data-t="head">Abstimmung über Unterkünfte</h1>
+<p data-t="intro">Sammelt die Unterkünfte, die euch gefallen, stimmt mit 👍 oder 👎 ab und kommentiert. Ohne Konto und ohne Server: Alles steht im Link (hinter dem #).</p>
+<noscript><p>Die Abstimmung braucht JavaScript.</p></noscript>
+<p id="bad" class="todo" role="alert" hidden>Dieser Link ist unvollständig. Lass ihn dir noch einmal schicken. · This link is incomplete, ask for it again.</p>
+<div id="create">
+<p><label for="links" data-t="links">Airbnb-Links, einer je Zeile (davor gern ein Name)</label><textarea id="links" placeholder="Loft am Park https://www.airbnb.de/rooms/123"></textarea></p>
+<p><button id="start" type="button" data-t="start">Abstimmung starten</button> <span id="createInfo" role="status"></span></p>
+</div>
+<div id="box" hidden>
+<p><label><span data-t="name">Dein Name</span> <input id="name" maxlength="40" autocomplete="off"></label></p>
+<p id="info" role="status"></p>
+<ul id="items" class="places"></ul>
+<h2 data-t="result">Stand</h2>
+<ol id="standings"></ol>
+<p><button id="copy" type="button" data-t="copy">Link mit allen Stimmen und Kommentaren kopieren</button> <span id="copied" role="status"></span></p>
+<input id="url" readonly hidden aria-label="Link">
+<details><summary data-t="add">Unterkünfte ergänzen</summary>
+<p><textarea id="more" aria-label="Airbnb-Links"></textarea></p><p><button id="addGo" type="button" data-t="add">Unterkünfte ergänzen</button></p></details>
+<p class="stand" data-t="hint">Schick den neuen Link zurück in den Gruppenchat. Wer den Link hat, kann Namen, Stimmen und Kommentare lesen.</p>
+</div>
+</main>
+<footer><ul class="nav"><li><a href="/impressum">Impressum</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/">Startseite</a></li></ul></footer>
+<script src="ballot.js"></script>
+<script src="wahl.js"></script>
+</body></html>

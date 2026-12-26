@@ -38,7 +38,7 @@
   }
   const L = {
     sum: t('Live-Abstimmung: Daumen, Rangliste oder Punkte'), hint: t('Jede Person stimmt ab und schickt den neuen Abstimmlink weiter. Die Stimmen stehen im Link hinter dem „#“, es gibt keinen Server. „Live“ heißt: Jeder geöffnete Link rechnet das Ergebnis sofort neu.'),
-    whoFirst: t('Wähle zuerst, wer du bist.'), none: t('Noch keine Stimmen.'), iAm: t('Ich bin'), how: t('Art'), thumbs: t('Daumen'), rank: t('Rangliste (1. bis 3. Platz)'), points: t('10 Punkte verteilen'), copy: t('Abstimmlink mit allen Stimmen kopieren'), pick: t('Bitte wählen'),
+    stays: t('Über Unterkünfte abstimmen (mit Kommentaren)'), whoFirst: t('Wähle zuerst, wer du bist.'), none: t('Noch keine Stimmen.'), iAm: t('Ich bin'), how: t('Art'), thumbs: t('Daumen'), rank: t('Rangliste (1. bis 3. Platz)'), points: t('10 Punkte verteilen'), copy: t('Abstimmlink mit allen Stimmen kopieren'), pick: t('Bitte wählen'),
   };
   function controls(m, mine, key) {
     const label = esc(nameOf(key)), v = mine[key] || 0, attr = `data-k="${esc(key)}"`;
@@ -59,7 +59,7 @@
     const rows = keys.map(k => `<li><b>${esc(nameOf(k))}</b> <span class="votectl">${controls(b.m, mine, k)}</span></li>`).join('');
     const left = B.BUDGET - Object.values(mine).reduce((x, y) => x + y, 0);
     const scores = result.map(e => `<li><b>${esc(nameOf(e.key))}</b>: ${e.score} (${esc(e.names.join(', '))})</li>`).join('');
-    vote.innerHTML = `<summary>${L.sum}</summary><p class="hint">${L.hint}</p>
+    vote.innerHTML = `<summary>${L.sum}</summary><p class="hint">${L.hint}</p><p><a href="/wahl">${L.stays}</a></p>
       <div class="xform"><label for="voteMe">${L.iAm}</label> <select id="voteMe">${who ? '' : `<option value="" selected>${L.pick}</option>`}${names.map(n => `<option${n === who ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
       <label for="voteMethod">${L.how}</label> <select id="voteMethod">${B.METHODS.map(m => `<option value="${m}"${m === b.m ? ' selected' : ''}>${L[m]}</option>`).join('')}</select></div>
       ${who ? `<ul class="votelist">${rows}</ul>${b.m === 'points' ? `<p class="hint">${t('Noch {n} Punkte übrig.', { n: left })}</p>` : ''}` : `<p class="muted">${L.whoFirst}</p>`}

@@ -277,7 +277,7 @@ Ideen dazu:
 
 229. ✅ 🟢 **Gruppen-Link:** Jeder öffnet den Link und stellt seine Vorlieben selbst ein. (M) Status: PR, bereits auf main (`#p=`-Wunsch-Links in web/gruppe.js, zusammengeführt ohne Server) [dc-task:2905479099]
 230. 🟢 Live-Abstimmung über Viertel (Daumen, Ranking, Punkte verteilen). (M) [x] Status: PR; Daumen, Rangliste und 10 Punkte unter den Ergebnissen, Stimmen reisen per Link (ohne Server, daher kein Abgleich in Echtzeit zwischen Geräten). [dc-task:1836175830]
-231. 🟢 Abstimmung über Unterkünfte mit Kommentaren. (M)
+231. 🟢 Abstimmung über Unterkünfte mit Kommentaren. (M) [x] Status: PR; neue Seite /wahl: mehrere Airbnb-Links, 👍/👎 und Kommentare, alles per Link ohne Server. [dc-task:1853166786]
 232. 🟢 Persönlichkeits-Quiz (5 Fragen) statt Typ wählen: „Freitag 23 Uhr bist du …“ (S)
 233. 🟢 Gruppen-Profil als Grafik („Eure Gruppe ist 40 % Party, 40 % Chill, 20 % Kultur“). (S)
 234. 🟢 Konflikt-Anzeige: „Lena und Jonas wollen Gegensätzliches – Kompromiss-Viertel: Gràcia“. (S)

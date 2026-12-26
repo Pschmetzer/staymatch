@@ -53,3 +53,47 @@ test('App: Stimmen aus einem Abstimmlink werden übernommen', { skip: !hasDom },
   await until(() => w.document.querySelector('#voteResult'));
   assert.match(w.document.querySelector('#voteResult').textContent, /: 6 \(Jonas\)/);
 });
+
+// ---- Abstimmung über Unterkünfte (wahl.js) ----
+const W = require('../web/wahl.js');
+
+test('Unterkünfte: nur Airbnb-Links, Name davor, keine doppelten', () => {
+  const r = W.parseListings('Loft https://www.airbnb.de/rooms/123?x=1\nhttps://www.airbnb.com/rooms/123\nhttps://evil.example/rooms/9\nhttps://www.airbnb.com/rooms/456');
+  assert.deepEqual(r.items, [['www.airbnb.de', '123', 'Loft'], ['www.airbnb.com', '456', '']]);
+  assert.equal(r.bad, 1);
+});
+
+test('Unterkünfte: Link wird geprüft, eigene Stimme und eigener Kommentar bleiben beim Zusammenführen', () => {
+  const base = { id: 'abcd1234', l: [['www.airbnb.de', '1', 'A']], v: {}, c: {} };
+  assert.equal(W.clean({ ...base, l: [['evil.example', '1', '']] }), null);
+  const dirty = W.clean({ ...base, v: { Mia: { 1: 5, 2: 1 } }, c: { Mia: { 1: 'x'.repeat(500) } } });
+  assert.deepEqual(dirty.v, {});
+  assert.equal(dirty.c.Mia['1'].length, W.MAX_COMMENT);
+  const local = W.clean({ ...base, v: { Ich: { 1: 1 } }, c: { Ich: { 1: 'gut' } } });
+  const inc = W.clean({ ...base, l: [...base.l, ['www.airbnb.de', '2', 'B']], v: { Ich: { 1: -1 }, Mia: { 2: 1 } } });
+  const m = W.merge(local, inc, 'Ich');
+  assert.deepEqual(m.v, { Ich: { 1: 1 }, Mia: { 2: 1 } });
+  assert.equal(m.c.Ich['1'], 'gut');
+  assert.equal(m.l.length, 2);
+});
+
+test('Seite /wahl: starten, abstimmen, kommentieren, Link enthält alles', { skip: !hasDom }, () => {
+  const { JSDOM } = require('jsdom');
+  const dom = new JSDOM(fs.readFileSync(path.join(web, 'wahl.html'), 'utf8'), { url: 'https://staymatch.pro/wahl', runScripts: 'outside-only' });
+  const w = dom.window, $ = id => w.document.getElementById(id);
+  Object.defineProperty(w.navigator, 'language', { value: 'de-DE' });
+  for (const f of ['ballot.js', 'wahl.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8'));
+  $('links').value = 'Loft https://www.airbnb.de/rooms/123';
+  $('start').click();
+  assert.equal($('box').hidden, false);
+  $('name').value = 'Mia';
+  $('name').dispatchEvent(new w.Event('change'));
+  $('items').querySelector('button[data-v="1"]').click();
+  const input = $('items').querySelector('input');
+  input.value = 'Toller Balkon';
+  input.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.match($('standings').textContent, /Loft: 👍 1 · 👎 0/);
+  const state = W.clean(B.decode(w.location.hash.slice(3), W.MAX_LINK));
+  assert.deepEqual(state.v, { Mia: { 123: 1 } });
+  assert.equal(state.c.Mia['123'], 'Toller Balkon');
+});
