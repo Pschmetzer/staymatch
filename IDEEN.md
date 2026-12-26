@@ -174,7 +174,7 @@ Ideen dazu:
 140. ✅ 🟠 Sichtbarer Fokusrahmen für alle Knöpfe. (S)
 141. ✅ (Runde 4: Liste ist gleichwertige Alternative) 🟠 Karte per Tastatur bedienbar oder Liste als gleichwertige Alternative. (S)
 142. ✅ (Runde 4) 🟠 Entfernen-Knopf ✕ mit Personennamen im `aria-label`. (S)
-143. 🟠 `prefers-reduced-motion` respektieren. (S)
+143. ✅ 🟠 `prefers-reduced-motion` respektieren. (S) Status: PR (CSS-Regeln standen auf main; neu: auch die zwei weichen Sprünge in app.js und Leaflets Zoom-Animationen) [dc-task:1926974738]
 144. 🟠 Overlay der Erweiterung per Tastatur erreichbar, mit `role="dialog"`. (S)
 145. ✅ 🟠 Popup-Tabs als echte `role="tablist"`. (S)
 
