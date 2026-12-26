@@ -1006,7 +1006,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## T. Daten zurück an OpenStreetMap 🗺️
 835. 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S)
-836. 🟢 Bei Vierteln mit „wenig Daten“: kurze Anleitung, wie man in OSM Bars oder Parks einträgt. (S)
+836. [x] 🟢 Bei Vierteln mit „wenig Daten“: kurze Anleitung, wie man in OSM Bars oder Parks einträgt. (S) Status: PR, Anleitung zum Aufklappen auf Karten mit „Daten dünn“ [dc-task:0922480579]
 837. 🟢 Hinweis auf StreetComplete für Leute vor Ort (Öffnungszeiten nachtragen). (S)
 838. 🟢 „Diese Bar gibt es nicht mehr“ als OSM-Hinweis (Note) melden, mit Bestätigung, dass der Hinweis öffentlich ist. (M)
 839. 🟢 Dank an die OSM-Mitwirkenden der Stadt im Ergebnis („Daten von 1.240 Menschen“). (M)

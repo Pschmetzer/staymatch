@@ -184,6 +184,13 @@
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
     '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
     '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker',
+    'So trägst du Bars oder Parks in OpenStreetMap ein': 'How to add bars or parks to OpenStreetMap',
+    'Diese Stelle im OSM-Editor öffnen': 'Open this spot in the OSM editor',
+    'Auf openstreetmap.org kostenlos ein Konto anlegen und anmelden.': 'Create a free account on openstreetmap.org and log in.',
+    'Den Editor an dieser Stelle öffnen. Für eine Bar einen Punkt setzen, für einen Park eine Fläche zeichnen.': 'Open the editor at this spot. Place a point for a bar, draw an area for a park.',
+    'Die Art wählen (Bar, Park) und den Namen eintragen. Nur, was du selbst kennst: nichts aus anderen Karten abschreiben.': 'Pick the type (bar, park) and enter the name. Only add what you know yourself: never copy from other maps.',
+    'Speichern und kurz beschreiben, was du ergänzt hast. StayMatch zeigt es nach dem nächsten Datenabruf.': 'Save with a short description of what you added. StayMatch shows it after the next data update.',
+    '(neuer Tab)': '(new tab)',
   };
   I.add('en', Object.assign({}, core, en));
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

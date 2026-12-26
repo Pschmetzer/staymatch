@@ -824,6 +824,14 @@
       return `${link(`https://www.openstreetmap.org/?mlat=${+p.lat}&mlon=${+p.lon}#map=18/${+p.lat}/${+p.lon}`, name, t('{name} in OpenStreetMap (neuer Tab)', { name }))} ${link(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ll)}`, 'Maps ↗', t('{name} in Google Maps (neuer Tab)', { name }))}`;
     }).join(' · ')}</li>`).join('')}</ul>`;
   }
+  // IDEEN 836: Kurzanleitung bei „wenig Daten“, damit Ortskundige Bars und Parks selbst in OSM eintragen können
+  function osmHowHtml(a) {
+    const sum = t('So trägst du Bars oder Parks in OpenStreetMap ein'), open = t('Diese Stelle im OSM-Editor öffnen'), newTab = t('(neuer Tab)');
+    const steps = [t('Auf openstreetmap.org kostenlos ein Konto anlegen und anmelden.'), t('Den Editor an dieser Stelle öffnen. Für eine Bar einen Punkt setzen, für einen Park eine Fläche zeichnen.'),
+      t('Die Art wählen (Bar, Park) und den Namen eintragen. Nur, was du selbst kennst: nichts aus anderen Karten abschreiben.'), t('Speichern und kurz beschreiben, was du ergänzt hast. StayMatch zeigt es nach dem nächsten Datenabruf.')];
+    const url = `https://www.openstreetmap.org/edit?editor=id#map=18/${(+a.lat).toFixed(5)}/${(+a.lon).toFixed(5)}`;
+    return `<details class="osmhow"><summary>${sum}</summary><ol class="muted">${steps.map(x => `<li>${x}</li>`).join('')}</ol><a class="sub2" href="${url}" target="_blank" rel="noopener">${open} ↗<span class="sr"> ${newTab}</span></a></details>`;
+  }
   // Netzdiagramm der fünf Grundkategorien (0 = Mitte, 100 % = außen). Zahlen stehen als Text dabei, das Bild ist für Screenreader ein Satz.
   function radarHtml(a) {
     const n = CORE_CATS.length, pt = (i, v) => { const w = 2 * Math.PI * i / n - Math.PI / 2; return `${(130 + 62 * v * Math.cos(w)).toFixed(1)} ${(88 + 62 * v * Math.sin(w)).toFixed(1)}`; };
@@ -867,7 +875,7 @@
     const softs = ppl.map((p, j) => { const hit = softHits(a.norm, p); if (!hit.length) return '';
       const txt = t('{name} möchte lieber nicht: {list}. −{n} Punkte.', { name: p.name, list: hit.map(ll).join(', '), n: softPenalty(a.norm, p) });
       return mu(`${solo ? '' : personBadge(p, j)}${escapeHtml(txt)}`); }).join('');
-    const isThin = thinData(c, thinMin(r)), thin = isThin ? mu(ico('ℹ️') + ' ' + t('Wenig Daten in OpenStreetMap für dieses Viertel ({n} Orte im Umkreis). Die Wertung ist hier unsicher.', { n: Object.values(c).reduce((x, y) => x + y, 0) })) : '';
+    const isThin = thinData(c, thinMin(r)), thin = isThin ? mu(ico('ℹ️') + ' ' + t('Wenig Daten in OpenStreetMap für dieses Viertel ({n} Orte im Umkreis). Die Wertung ist hier unsicher.', { n: Object.values(c).reduce((x, y) => x + y, 0) })) + osmHowHtml(a) : '';
     const k = escapeHtml(o.key), name = escapeHtml(a.name);
     const tip = i > 0 && isSecretTip(a, best, medCentre);
     const thinT = t('Daten dünn');
