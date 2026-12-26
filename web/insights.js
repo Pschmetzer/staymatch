@@ -211,6 +211,9 @@
     { id: 'coffee', icon: '☕', r: 800, label: () => t('Kaffee: Cafés mit Schwerpunkt Kaffee'),
       q: um => `nwr["amenity"="cafe"]["cuisine"~"(^|;) *coffee_shop *(;|$)"]${um};out count;`,
       line: ([n]) => t('Cafés mit Schwerpunkt Kaffee: {n}. Auch Ketten sind so eingetragen.', { n }) },
+    { id: 'streetart', icon: '🎨', r: 800, label: () => t('Street-Art'),
+      q: um => `nwr["tourism"="artwork"]["artwork_type"="mural"]${um};out count;nwr["tourism"="artwork"]${um};out count;`,
+      line: ([m, all]) => t('Wandbilder (Murals): {m}, Kunstwerke im Freien insgesamt: {all}', { m, all }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

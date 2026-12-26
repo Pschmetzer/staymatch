@@ -106,3 +106,8 @@ test('Kaffee: Cafés mit Schwerpunkt Kaffee [dc-task:0548578673]', () => {
   assert.match(I.needsQuery(['coffee'], at), /coffee_shop/);
   assert.ok(line('coffee').startsWith('Cafés mit Schwerpunkt Kaffee: 1. Auch Ketten'), line('coffee'));
 });
+
+test('Street-Art [dc-task:1455047349]', () => {
+  assert.match(I.needsQuery(['streetart'], at), /"artwork_type"="mural"/);
+  assert.ok(line('streetart').startsWith('Wandbilder (Murals): 1, Kunstwerke im Freien insgesamt: 2'), line('streetart'));
+});

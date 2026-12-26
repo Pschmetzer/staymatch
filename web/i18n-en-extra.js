@@ -316,6 +316,8 @@
     'Eingetragene Bäume: {n}, Baumreihen: {rows}, Waldstücke: {woods}, Parks: {parks}. Bäume sind je Stadt sehr ungleich erfasst: nur Viertel derselben Stadt vergleichen.': 'Mapped trees: {n}, tree rows: {rows}, wooded areas: {woods}, parks: {parks}. Tree mapping differs a lot between cities: only compare neighbourhoods of the same city.',
     'Waschsalons (für längere Reisen)': 'Launderettes (for longer trips)',
     'Waschsalons und Waschmaschinen: {n}': 'Launderettes and washing machines: {n}',
+    'Street-Art': 'Street art',
+    'Wandbilder (Murals): {m}, Kunstwerke im Freien insgesamt: {all}': 'Murals: {m}, outdoor artworks in total: {all}',
     'Kaffee: Cafés mit Schwerpunkt Kaffee': 'Coffee: coffee-focused cafés',
     'Cafés mit Schwerpunkt Kaffee: {n}. Auch Ketten sind so eingetragen.': 'Coffee-focused cafés: {n}. Chains are mapped this way too.',
     'Weinbars und Weinläden': 'Wine bars and wine shops',
