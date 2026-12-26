@@ -68,7 +68,7 @@ Ideen dazu:
 43. ✅ 🔴 `web/app.js:148` – Highlights im Umkreis 600 m, Bewertung aber 800 m. Vereinheitlichen. (S)
 44. ✅ 🔴 `web/app.js:172` – Tile-URL mit `{s}.`-Subdomains ist bei OSM veraltet. `https://tile.openstreetmap.org/{z}/{x}/{y}.png` und Attribution mit Link. (S)
 45. ✅ 🔴 `web/index.html` – Leaflet von unpkg ohne `integrity`-Hash (SRI). (S)
-46. 🔴 `web/.gitignore` wurde von Vercel angelegt und ist doppelt zur Root-`.gitignore`. (S)
+46. ✅ 🔴 `web/.gitignore` wurde von Vercel angelegt und ist doppelt zur Root-`.gitignore`. (S) Status: PR (web/.gitignore gelöscht, die Root-.gitignore deckt .vercel überall ab) [dc-task:2648129925]
 47. ✅ 🔴 `extension/content.js:65` – Notiz wird nur bei `change` (Fokus verlassen) gespeichert. Tab zu → Notiz weg. Mit `input` + Verzögerung speichern. (S)
 48. ✅ 🔴 `extension/content.js:64` – 👍/👎 lässt sich nicht wieder abwählen. Zweiter Klick = zurücksetzen. (S)
 49. ✅ 🔴 `extension/popup.js` – Bilder ohne Ladefehler-Behandlung; abgelaufene Airbnb-Bild-URLs zeigen kaputte Icons. (S)
