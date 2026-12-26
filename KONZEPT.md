@@ -60,7 +60,7 @@
 - Preisalarm: Hinweis, wenn eine gemerkte Unterkunft günstiger wird (Preisverlauf ist schon da).
 
 **Gruppen (Zusatz):**
-1. ~~Teilen-Link~~ **umgesetzt:** Gruppe, Reise und Budget stecken im Teil nach `#` der Adresse (kodiert, nicht verschlüsselt, kein Login). **Offen:** Jede Person füllt ihre Vorlieben selbst aus, statt dass einer für alle wählt.
+1. ~~Teilen-Link~~ **umgesetzt:** Gruppe, Reise und Budget stecken im Teil nach `#` der Adresse (kodiert, nicht verschlüsselt, kein Login). Auch umgesetzt: Jede Person wählt ihre Wünsche selbst und schickt sie als Wunsch-Link (`#p=…`); die App führt die Links zur Gruppe zusammen, ohne Server.
 2. **Live-Voting (offen):** Die Gruppe stimmt über Top-Viertel und gemerkte Unterkünfte ab.
 3. **Viertel-Overlay in der Erweiterung:** Auf der Unterkunftsseite steht der Gruppen-Score des Viertels und der Verlauf (`sm-room`-Panel). Offen: Qualität auf echten Seiten prüfen.
 4. **Feinere Typen:** eigene Gewichte pro Person (⚙️ Schieberegler je Kategorie) und Shopping sind umgesetzt. **Offen:** weitere Aktivitäten wie Surfen, Karaoke, Wandern.
