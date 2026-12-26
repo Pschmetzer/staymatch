@@ -118,12 +118,15 @@ test('Nr. 183/184 Betten-Check: zu wenige Schlafplätze warnen, Sofa nur als Hin
   assert.ok(!X.roomNotes(x, { people: 4, sleeps: 4, bedKinds: { double: 2 } }).warn.concat(X.roomNotes(x, { people: 4 }).warn).some(w => /Betten-Check/.test(w)));
 });
 
-test('Nr. 186 Hausregel „keine Partys“: Warnung für Party-Gruppen, Hinweis bei Minderheit, nichts ohne Party-Leute', () => {
+test('Nr. 186/408: „keine Partys“ gilt überall und ist nur ein Hinweis; Ruhezeiten warnen die Party-Gruppe', () => {
   const x = X.roomExtras({});
-  assert.ok(X.roomNotes(x, { people: 4, noParties: true, partyPeople: 3 }).warn.some(w => /keine Partys/.test(w)));
-  const few = X.roomNotes(x, { people: 6, noParties: true, partyPeople: 1 });
-  assert.ok(!few.warn.some(w => /keine Partys/.test(w)) && few.info.some(w => /keine Partys/.test(w)));
-  const none = X.roomNotes(x, { people: 4, noParties: true, partyPeople: 0 });
-  assert.ok(![...none.warn, ...none.info].some(w => /keine Partys/.test(w)));
-  assert.ok(![...X.roomNotes(x, { people: 4, partyPeople: 4 }).warn].some(w => /keine Partys/.test(w)));
+  const all = X.roomNotes(x, { people: 4, noParties: true, partyPeople: 3 });
+  assert.ok(!all.warn.some(w => /Keine Partys/.test(w)) && all.info.some(w => /Keine Partys.*allen Unterkünften/.test(w)));
+  const none = X.roomNotes(x, { people: 4, noParties: true, partyPeople: 0, quietHours: { from: 22, to: 8 } });
+  assert.ok(![...none.warn, ...none.info].some(w => /Partys|gefeiert/.test(w)));
+  assert.ok(X.roomNotes(x, { people: 4, partyPeople: 3, quietHours: { from: 22, to: 8 } }).warn.some(w => /Ruhe 22–8 Uhr/.test(w)));
+  assert.ok(X.roomNotes(x, { people: 4, partyPeople: 3, quietHours: true }).warn.some(w => /Ruhezeiten/.test(w)));
+  const few = X.roomNotes(x, { people: 6, partyPeople: 1, quietHours: { from: 22, to: 8 } });
+  assert.ok(!few.warn.some(w => /Ruhe/.test(w)) && few.info.some(w => /Ruhe 22–8/.test(w)));
+  assert.ok(![...X.roomNotes(x, { people: 4, partyPeople: 4, quietHours: false }).warn].some(w => /Ruhe/.test(w)));
 });

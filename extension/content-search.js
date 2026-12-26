@@ -292,7 +292,7 @@
     quick = { budgetNight: null, wishes: [], ...(stored.quick || {}) };
     // Wünsche aus dem Viertel-Finder übernehmen, sobald dort neu gesucht wurde (danach gelten die Chips im Panel)
     if (Array.isArray(savedTrip?.wishes) && savedTrip.savedAt > (quick.tripAt || 0)) {
-      const next = savedTrip.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]);
+      const next = savedTrip.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k] || X?.EXTRA_WISHES?.[k]);
       // nur melden, wenn sich die Auswahl wirklich ändert
       wishNote = next.length !== quick.wishes.length || next.some(k => !quick.wishes.includes(k));
       quick = { ...quick, wishes: next, tripAt: savedTrip.savedAt };
@@ -992,8 +992,22 @@
       card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
     }
     arrangeCards(byId);
+    reportGood(countGood(byId));
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)
     for (const img of P.cardNodes(document).flatMap(c => [...c.querySelectorAll('img')])) img.style.visibility = settings.blind ? 'hidden' : '';
+  }
+  // Zahl am Toolbar-Symbol: gute Treffer unter den Karten dieser Seite (grüne Wertung, passend, nicht ausgefiltert).
+  // Der Service Worker setzt sie nur für diesen Tab; null nimmt sie wieder weg.
+  let sentGood = null;
+  function reportGood(n) {
+    const sig = n == null ? null : `${n}|${settings.badge !== false}`;
+    if (sig === sentGood) return;
+    sentGood = sig;
+    try { chrome.runtime.sendMessage({ type: 'sm-good', n })?.catch?.(() => {}); } catch {}
+  }
+  function countGood(byId) {
+    const ids = new Set(P.cardNodes(document).map(c => c.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1]));
+    return [...ids].filter(id => { const l = byId.get(id); return l && R.scoreLevel(l.rank.score) === 'good' && !l.rank.unsuitable && !l.rank.disliked && passes(l); }).length;
   }
   // R5-169: Treffer in Airbnbs Raster nach Passt-Wert sortieren (nur CSS order, das DOM bleibt) und Unpassende ausblenden.
   // Listenelement = Kind des ersten Vorfahren, der mehrere Karten enthält.
@@ -1072,5 +1086,5 @@
     return true;
   }
   const setMin = min => { if (lastView) lastView.min = min; if (cache) cache.stored['min:sm-search'] = min; };
-  window.StayMatchContent.search = { setMin, show, handle: handleSearch, checkEmpty, reset() { runNo++; SMC.rootOf('sm-search')?.querySelector('.box')?.setAttribute('data-stale', ''); lastSig = ''; lastView = null; cache = null; rejected = null; } };
+  window.StayMatchContent.search = { setMin, show, handle: handleSearch, checkEmpty, reset() { reportGood(null); runNo++; SMC.rootOf('sm-search')?.querySelector('.box')?.setAttribute('data-stale', ''); lastSig = ''; lastView = null; cache = null; rejected = null; } };
 })();

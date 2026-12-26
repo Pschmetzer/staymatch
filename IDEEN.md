@@ -497,16 +497,16 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 403. ✅ (als Tabelle der Top 3, nicht frei wählbar) 🟠 Vergleich zweier Unterkünfte nebeneinander im Panel. (M)
 404. [x] 🟠 Gruppen-Share: Top 3 als Link oder Bild für den Gruppenchat. (M) Status: PR – Text mit Links war schon da; neu: Bild-Export (Nr. 405). Der Link mit den Top-Treffern steht im offenen PR #311 (`/shortlist`); wird #311 ohne Merge geschlossen, für den Link wieder öffnen. [dc-task:2304482791]
 405. [x] 🟠 Bild-Export „Unsere Top 3“ (Canvas) mit Viertel, Preis pro Kopf, Punkten. (M) Status: PR – Knopf „Als Bild speichern“ auf der Druckseite der Top 3 (Viertel, Preis pro Kopf, Punkte; PNG vom Canvas). In echtem Chrome als Erweiterung noch nicht ausprobiert. [dc-task:2830900325]
-406. 🟠 Badge am Plugin-Symbol zeigt die Anzahl guter Treffer auf der aktuellen Seite. (S)
-407. 🟠 Seite einer Unterkunft: Betten-Check gegen die Gruppengröße, mit Warnung. (S)
-408. 🟠 Seite einer Unterkunft: Hausregeln auslesen („Keine Partys“, Ruhezeiten) und für Party-Gruppen warnen. Vorher prüfen, ob die Regel nicht ohnehin bei allen steht. (M)
-409. 🟠 Stornobedingungen als Zeile im Panel. (S)
-410. 🟠 Ausstattung abgleichen: Gruppe wünscht Klimaanlage, WLAN, Küche; Panel zeigt, was fehlt. (M)
-411. 🟠 Bewertungstexte nach „Gruppe/Freunde“ filtern und Stichworte nur daraus bilden. (M)
-412. 🟠 Zusammenfassung der Bewertungen mit KI (lokal oder per eigenem API-Schlüssel der Nutzerin). (L)
-413. 🟠 Lagebeschreibung der Unterkunft gegen die Viertelwerte prüfen („liegt am Rand von Gràcia, 900 m zur Partymeile“). (M)
-414. 🟠 Entfernung zu Wunschorten pro Person („Lena: 6 Min. zur nächsten Bar, Tom: 12 Min. zur Kathedrale“). (M)
-415. 🟠 Eigene Wunschorte setzen („Hotel XY, Restaurant Z“) und Entfernung dorthin anzeigen. (M)
+406. ✅ 🟠 Badge am Plugin-Symbol zeigt die Anzahl guter Treffer auf der aktuellen Seite. (S) Status: PR, je Tab die Zahl der grün bewerteten, passenden Karten der offenen Suchseite; sonst wie bisher die letzte Suche [dc-task:0564379959]
+407. ✅ 🟠 Seite einer Unterkunft: Betten-Check gegen die Gruppengröße, mit Warnung. (S) Status: erledigt, bereits auf main (Betten-Check in extras.roomNotes: Warnung, wenn Schlafplätze oder Betten für die Gruppe nicht reichen, PR #70) [dc-task:2634388597]
+408. ✅ 🟠 Seite einer Unterkunft: Hausregeln auslesen („Keine Partys“, Ruhezeiten) und für Party-Gruppen warnen. Vorher prüfen, ob die Regel nicht ohnehin bei allen steht. (M) Status: PR, Ruhezeiten warnen Party-Gruppen; „keine Partys“ gilt bei Airbnb seit 2022 in allen Unterkünften und ist darum nur noch ein Hinweis, keine Warnung [dc-task:4216154733]
+409. ✅ 🟠 Stornobedingungen als Zeile im Panel. (S) Status: erledigt, bereits auf main (Faktenzeile im Unterkunfts-Panel zeigt Storno mit Frist bzw. nicht erstattbar/streng, siehe #185) [dc-task:1949051440]
+410. ✅ 🟠 Ausstattung abgleichen: Gruppe wünscht Klimaanlage, WLAN, Küche; Panel zeigt, was fehlt. (M) Status: PR, Unterkunftsseite warnt, wenn gewünschte Klimaanlage, WLAN oder Küche in der Ausstattung nicht zu finden sind; neuer Wunsch „Küche“ in Finder und Plugin [dc-task:3772564540]
+411. ✅ 🟠 Bewertungstexte nach „Gruppe/Freunde“ filtern und Stichworte nur daraus bilden. (M) Status: PR, Unterkunftsseite bildet eine eigene Stichwort-Zeile nur aus den gelesenen Bewertungen von Gruppen oder Freunden [dc-task:2799058174]
+412. ✅ 🟠 Zusammenfassung der Bewertungen mit KI (lokal oder per eigenem API-Schlüssel der Nutzerin). (L) Status: PR, Knopf „Bewertungen mit KI zusammenfassen“ mit Chromes eingebautem Summarizer (lokal, nur auf Klick, nichts gespeichert). Variante mit eigenem API-Schlüssel nicht gebaut: sie schickte Texte fremder Gäste an einen Server (siehe #188) [dc-task:0746820273]
+413. ✅ 🟠 Lagebeschreibung der Unterkunft gegen die Viertelwerte prüfen („liegt am Rand von Gràcia, 900 m zur Partymeile“). (M) Status: PR, Unterkunftsseite: „am Rand von Gràcia, ≈ 800 m von der Viertelmitte · ≈ 900 m zur Partymeile“, Warnung bei Ruhe-Versprechen direkt an der Meile. Viertel haben nur eine Mitte, „am Rand“ heißt über 700 m davon [dc-task:3989193975]
+414. ✅ 🟠 Entfernung zu Wunschorten pro Person („Lena: 6 Min. zur nächsten Bar, Tom: 12 Min. zur Kathedrale“). (M) Status: PR, Unterkunftsseite: „Lena: ≈ 6 Min. (nächste Bar), Tom: ≈ 12 Min. (Kathedrale)“, je Person die wichtigste Kategorie aus dem Viertel-Finder, Luftlinie mit Umweg, nur rund um die 12 besten Viertel [dc-task:4057482883]
+415. ✅ 🟠 Eigene Wunschorte setzen („Hotel XY, Restaurant Z“) und Entfernung dorthin anzeigen. (M) Status: PR, Orte im Viertel-Finder per Name hinzufügen (oder wie bisher als Datei); die Unterkunftsseite zeigt die Entfernung zu bis zu 5 davon [dc-task:3387618323]
 416. 🟡 (teils: L = 👍 und N = 👎 mit Alt+Shift; J/K durch die Liste fehlt) 🟠 Tastaturkürzel: `J/K` durch die Top-Liste, `L` = 👍, `D` = 👎. (S)
 417. 🟠 Panel verschiebbar, Position merken. (S)
 418. 🟡 (teils: Schalter automatisch/hell/dunkel im Popup; Airbnbs eigener Dunkelmodus wird nicht erkannt) 🟠 Panel bei Airbnb-Dark-Mode anpassen (statt nur System-Einstellung). (S)

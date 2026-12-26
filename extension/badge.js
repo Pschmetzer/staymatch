@@ -1,5 +1,5 @@
 // StayMatch – Toolbar-Badge: reine Funktionen (kein chrome.*), vom Service Worker (background.js) und den Tests genutzt.
-// Zahl = Treffer der letzten bewerteten Suche, solange sie frisch ist. Alles lokal, keine Berechtigung nötig.
+// Allgemeine Zahl = Treffer der letzten bewerteten Suche, solange sie frisch ist (auf Suchseiten zählt background.js je Tab die guten Treffer). Alles lokal, keine Berechtigung nötig.
 (function (root) {
   const I18n = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : null);
   const t = (k, v) => I18n.t(k, v);

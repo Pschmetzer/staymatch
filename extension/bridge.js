@@ -6,6 +6,19 @@
   // R7: nur Zahl oder Zahl-Text (true wäre sonst 1)
   const num = (v, lo, hi) => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v) && +v >= lo && +v <= hi ? +v : undefined;
   const list = (v, max, fn) => Array.isArray(v) ? v.slice(0, max).map(fn).filter(x => x !== undefined) : undefined;
+  // Orte für die Unterkunftsseite: nur Koordinaten [lat, lon] (mit Namen [lat, lon, name]), begrenzt
+  const point = v => Array.isArray(v) && num(v[0], -90, 90) !== undefined && num(v[1], -180, 180) !== undefined ? [+v[0], +v[1], ...(str(v[2], 60) ? [str(v[2], 60)] : [])] : undefined;
+  function cleanPlaces(p) {
+    if (!p || typeof p !== 'object') return undefined;
+    const strip = point(p.strip);
+    const key = k => typeof k === 'string' && /^[a-z]{2,12}$/.test(k) ? k : null;
+    const wants = list(p.wants, 30, key);
+    const around = list(p.around, 20, point);
+    const cats = p.cats && typeof p.cats === 'object' ? Object.fromEntries(Object.entries(p.cats).slice(0, 14).filter(([k]) => key(k)).map(([k, v]) => [k, list(v, 900, point) || []])) : undefined;
+    const radius = num(p.radius, 100, 5000);
+    const own = list(p.own, 10, point);
+    return Object.fromEntries(Object.entries({ strip, radius, around, wants, cats, own }).filter(([, v]) => v !== undefined));
+  }
   function clean(t) {
     if (!t || typeof t !== 'object' || !num(t.savedAt, 1, 1e14)) return null;
     const out = {
@@ -13,6 +26,7 @@
       nights: num(t.nights, 1, 365), budget: num(t.budget, 0, 1e6),
       checkout: /^\d{4}-\d{2}-\d{2}$/.test(t.checkout || '') ? t.checkout : undefined,
       people: list(t.people, 30, p => p && typeof p === 'object' ? { name: str(p.name, 40) || '', type: str(p.type, 20) || '' } : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined),
+      places: cleanPlaces(t.places),
       wishes: list(t.wishes, 30, w => typeof w === 'string' ? w.slice(0, 40) : undefined),
       // R7: ohne Wert (total) ist ein Viertel nutzlos und machte den Passt-Wert NaN
       areas: list(t.areas, 300, a => a && typeof a === 'object' && num(a.total, 0, 100) !== undefined ? Object.fromEntries(Object.entries({

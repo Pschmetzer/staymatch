@@ -115,6 +115,7 @@
         "prompts/description-points.js",
         "prompts/note-tags.js",
         "prompts/warn-words.js",
+        "prompts/review-summary.js",
         "content-common.js",
         "games.js",
         "content-search.js",

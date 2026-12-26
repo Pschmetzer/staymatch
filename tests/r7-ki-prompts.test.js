@@ -101,3 +101,11 @@ test('R7-698: jeder Prompt ist eine eigene Datei, im Manifest, dokumentiert und 
   }
   for (const f of ['ai.js', 'content-search.js', 'content-listing.js']) assert.doesNotMatch(read('extension/' + f), /initialPrompts|sharedContext|systemPrompt/, f);
 });
+
+test('Backlog 412: Zusammenfassung der Bewertungen lässt Zeilen mit erfundenen Zahlen weg', () => {
+  const p = load('review-summary.js');
+  const data = { reviews: ['Nachts laut.', '2 Bäder, sehr sauber.', 'Tolle Lage.'] };
+  assert.match(p.build(data, 'de').input, /Nachts laut/);
+  assert.deepEqual(p.parse('- **Sauber**, 2 Bäder\n- Nur 7 Minuten zum Strand\n', data), ['Sauber, 2 Bäder']);
+  assert.equal(p.parse('', data), null);
+});

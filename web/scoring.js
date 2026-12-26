@@ -801,8 +801,50 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas }) {
-    return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
+  // Orte fürs Plugin (Unterkunftsseite), gesucht rund um die besten Viertel: Partymeile = Bar mit den meisten Bars im Umkreis
+  // von 200 m (mindestens STRIP_MIN); je Person die wichtigste Kategorie und deren Orte, auf ein Raster ausgedünnt.
+  const PLACES_M = 1200, PLACES_AREAS = 12, STRIP_M = 200, STRIP_MIN = 8;
+  const at = p => [+p.lat.toFixed(5), +p.lon.toFixed(5)];
+  function partyStrip(pois) {
+    const size = 0.0025, cells = new Map(), key = (y, x) => y + ',' + x; // Zellen größer als STRIP_M, darum reichen die Nachbarn
+    for (const p of pois) { const k = key(Math.floor(p.lat / size), Math.floor(p.lon / (size * 2))); (cells.get(k) || cells.set(k, []).get(k)).push(p); }
+    let best = null, most = STRIP_MIN - 1;
+    for (const p of pois) {
+      const y = Math.floor(p.lat / size), x = Math.floor(p.lon / (size * 2));
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const o of cells.get(key(y + dy, x + dx)) || []) if (distM(p, o) <= STRIP_M) n++;
+      if (n > most) { most = n; best = p; }
+    }
+    return best;
+  }
+  const PLACES_MAX = 900;
+  // je Rasterfeld ein Ort (benannte zuerst); zu viele: gröberes Raster. Sehenswürdigkeiten nur benannt, bekannte (wikidata) bevorzugt.
+  function placePoints(pois, cat) {
+    let list = pois.filter(p => p.cat === cat && (cat !== 'sights' || p.name));
+    if (cat === 'sights') { const famous = list.filter(p => p.tags && p.tags.wikidata); if (famous.length >= 5) list = famous; }
+    list.sort((a, b) => !!b.name - !!a.name);
+    for (let cell = 100; ; cell *= 1.5) {
+      const d = cell / 111320, seen = new Map();
+      for (const p of list) { const k = Math.floor(p.lat / d) + ',' + Math.floor(p.lon / (d * 1.5)); if (!seen.has(k)) seen.set(k, p); }
+      if (seen.size <= PLACES_MAX) return [...seen.values()].map(p => p.name ? [...at(p), p.name.slice(0, 40)] : at(p));
+    }
+  }
+  const topWish = p => { const [k, v] = Object.entries(weightsOf(p)).filter(([k]) => CATEGORIES[k]).sort((a, b) => b[1] - a[1])[0] || []; return v > 0 ? k : null; };
+  // Eigene Wunschorte (importiert oder per Name hinzugefügt): die zuletzt hinzugefügten OWN_MAX
+  const OWN_MAX = 10;
+  function placesOf({ areas, pois, ppl, own }) {
+    const mine = (own || []).filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)).slice(-OWN_MAX).map(p => [...at(p), String(p.name || '').slice(0, 60)]);
+    if (!pois || !pois.length || !areas.length) return mine.length ? { own: mine } : undefined;
+    const top = [...areas].sort((a, b) => b.group.total - a.group.total).slice(0, PLACES_AREAS);
+    const near = pois.filter(p => top.some(a => Math.abs(a.lat - p.lat) < 0.02 && distM(a, p) <= PLACES_M));
+    const strip = partyStrip(near.filter(p => p.cat === 'party'));
+    const wants = ppl.map(topWish);
+    const cats = Object.fromEntries([...new Set(wants.filter(Boolean))].map(c => [c, placePoints(near, c)]).filter(([, l]) => l.length));
+    return { radius: PLACES_M, around: top.map(at), wants, cats, ...(strip ? { strip: at(strip) } : {}), ...(mine.length ? { own: mine } : {}) };
+  }
+  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois, own }) {
+    const places = placesOf({ areas, pois, ppl, own });
+    return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes, ...(places ? { places } : {}),
       areas: areas.map(a => {
         const j = a.group.scores.indexOf(a.group.min);
         return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };

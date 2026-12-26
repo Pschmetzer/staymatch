@@ -43,6 +43,7 @@
     intHint: t('Erkannt werden Wörter wie Bars, Parks, Museen, Restaurants, Bahn, Shopping, Sport und Spielplatz. „keine“ davor zählt als „stört“.'),
     plSum: t('Eigene Orte importieren'), plHint: t('GeoJSON oder KML mit Punkten, zum Beispiel aus einer gespeicherten Kartenliste. Die Datei bleibt in deinem Browser. Viertel nahe eigener Orte bekommen einen Hinweis und lassen sich nach „Nah an deinen Orten“ sortieren.'),
     plAria: esc(t('Datei mit eigenen Orten')), plDel: t('Orte entfernen'),
+    plName: t('Ort mit Name und Adresse, z. B. Hotel Arts'), plAdd: t('Ort suchen und hinzufügen'),
   };
   const tools = el('div', { id: 'xformTools' }, `
     <details><summary>${L.wishSum}</summary><div class="body">
@@ -53,6 +54,7 @@
       <p class="hint" id="intMsg" role="status">${L.intHint}</p></div></details>
     <details><summary>${L.plSum}</summary><div class="body">
       <p class="hint">${L.plHint}</p>
+      <div class="xform"><input type="text" id="placeName" maxlength="80" aria-label="${esc(L.plName)}" placeholder="${esc(L.plName)}"><button type="button" class="link" id="placeAdd">${L.plAdd}</button></div>
       <div class="xform"><input type="file" id="placesFile" accept=".geojson,.json,.kml,application/geo+json,application/vnd.google-earth.kml+xml" aria-label="${L.plAria}"><button type="button" class="link" id="placesDel" hidden>${L.plDel}</button></div>
       <p class="hint" id="placesMsg" role="status"></p></div></details>`);
   if (wishBox) wishBox.after(tools);
@@ -92,6 +94,26 @@
     if (!list.length) { $('placesMsg').textContent = t('Keine Punkte gefunden. Erwartet: GeoJSON oder KML mit Punkten.'); return; }
     places = list; st.set('sm_places', places); placesUi(); A.rescore();
   });
+  // Ein Ort per Name: eine Anfrage an die Ortssuche (Nominatim) je Klick, gesucht in der Stadt der Ergebnisse
+  const PLACE_TIMEOUT_MS = 8000, PLACE_MAX_M = 50000;
+  async function addPlace() {
+    const name = $('placeName').value.trim().slice(0, 80), d = A.data(), city = (d && d.geo.name) || $('city').value.trim();
+    const say = m => { $('placesMsg').textContent = m; };
+    if (!name) { say(t('Bitte einen Namen oder eine Adresse eingeben.')); return; }
+    $('placeAdd').disabled = true;
+    say(t('Suche den Ort …'));
+    try {
+      const r = await fetch(C.nominatimUrl(city ? `${name}, ${city}` : name, null, 1), { headers: { 'Accept-Language': document.documentElement.lang || 'de' }, signal: AbortSignal.timeout(PLACE_TIMEOUT_MS) });
+      if (!r.ok) throw new Error(String(r.status));
+      const [hit] = await r.json();
+      const p = hit && { lat: +hit.lat, lon: +hit.lon, name };
+      if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.lon) || (d && SM.distM(p, d.geo) > PLACE_MAX_M)) { say(t('„{name}“ nicht gefunden. Mit Straße oder genauerem Namen probieren.', { name })); return; }
+      places = [...places.filter(x => x.name !== name), p].slice(-500); st.set('sm_places', places); $('placeName').value = ''; placesUi(); A.rescore();
+    } catch { say(t('Die Ortssuche ist gerade nicht erreichbar – bitte gleich nochmal versuchen.')); }
+    finally { $('placeAdd').disabled = false; }
+  }
+  $('placeAdd').onclick = addPlace;
+  $('placeName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPlace(); } });
   $('placesDel').onclick = () => { places = []; try { localStorage.removeItem('sm_places'); } catch {} $('placesFile').value = ''; placesUi(); A.rescore(); };
 
   // ---------- Gruppen-Abstimmung per Link: Favoriten (♥) sind deine Stimmen, der Teilen-Link nimmt alle Stimmen mit ----------

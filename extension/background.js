@@ -12,6 +12,16 @@ async function refresh() {
     await chrome.action.setTitle({ title: b.title });
   } catch {}
 }
+// Gute Treffer auf der gerade offenen Suchseite, nur für deren Tab. null (Seite verlassen) oder abgeschaltet: zurück zur allgemeinen Zahl.
+async function showGood(tabId, n) {
+  try {
+    const st = await chrome.storage.local.get(['lastSearch', 'settings']);
+    I18n.setLang(st.settings?.lang);
+    const on = st.settings?.badge !== false && Number.isInteger(n) && n >= 0;
+    await chrome.action.setBadgeText({ tabId, text: on ? String(Math.min(n, 99)) : null });
+    await chrome.action.setTitle({ tabId, title: on ? I18n.t('bg.good', { n }) : self.StayMatchBadge.badgeState(st).title });
+  } catch {}
+}
 // R5-16: Verlauf nach der gewählten Frist löschen (nur wenn in den Optionen eingeschaltet)
 async function pruneHistory() {
   try {
@@ -115,6 +125,7 @@ chrome.commands?.onCommand.addListener((command, tab) => {
 // sm-show: Popup „Panel auf der Seite einblenden“ an den aktiven Tab weiterreichen. Die Antwort kommt später, darum „return true“.
 chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
   if (!(sender.id === chrome.runtime.id && msg)) return;
+  if (msg.type === 'sm-good' && sender.tab?.id != null) showGood(sender.tab.id, msg.n);
   if (msg.type === 'sm-print') chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
   if (msg.type === 'sm-options') chrome.runtime.openOptionsPage();
   // R7-518: Content-Skripte können Berechtigungen nicht selbst abfragen
