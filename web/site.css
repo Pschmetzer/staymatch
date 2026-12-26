@@ -132,10 +132,6 @@ input[type=range] { accent-color: var(--accent); width: 100%; min-height: 32px; 
 .demo { max-width: 960px; margin: 40px auto 0; } .demo video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 18px; } .demo figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
 .faq-mehr { color: var(--muted); margin-top: 18px; }
 .f .bsp { display: inline-block; margin-top: 10px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg2); font-size: 13px; color: var(--good); }
-.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-@media (max-width: 760px) { .cmp { grid-template-columns: 1fr; } }
-.cmp .f ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 15px; } .cmp .f li { margin: 6px 0; }
-.cmp .f.good { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
 .group { position: absolute; left: -6px; top: -18px; display: flex; gap: 6px; flex-wrap: wrap; max-width: min(320px, calc(100% - 12px)); }
 .chip { background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .chip.ok { border-color: color-mix(in srgb, var(--good) 60%, var(--line)); }
@@ -167,6 +163,12 @@ h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -.0
 @media (max-width: 580px) { .grid { grid-template-columns: 1fr; } }
 .f { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
 .f .ic { font-size: 24px; margin-bottom: 14px; } .f h3 { margin: 0 0 6px; font-weight: 500; font-size: 19px; } .f p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* Vergleich: nur Airbnb / mit StayMatch */
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 760px) { .cmp { grid-template-columns: 1fr; } }
+.cmp .f ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 15px; } .cmp .f li { margin: 6px 0; }
+.cmp .f.good { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
 
 /* Fairness */
 .fair { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
