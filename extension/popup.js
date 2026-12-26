@@ -520,6 +520,14 @@ function undoRow() {
     await chrome.storage.local.set(snap); await undoCopy('remove', 'wipeUndo'); await load();
   } }, t('popup.undo')));
 }
+// Nur geänderte Schlüssel zurückgeben: was ohne die Reise mit Anreise „checkin“ übrig bleibt
+function otherTrips(all, checkin) {
+  const out = {}, log = all.priceLog || [], visits = Object.entries(all.visits || {});
+  const rest = log.filter(e => e?.ci !== checkin), stay = visits.filter(([key]) => !new RegExp(`[?&]check_?in=${checkin}(&|$)`).test(key));
+  if (rest.length !== log.length) out.priceLog = rest;
+  if (stay.length !== visits.length) out.visits = Object.fromEntries(stay);
+  return out;
+}
 $('wipe').onclick = () => openAsk('wipe', { title: t('popup.ask.wipe'), ok: t('popup.ask.delete'),
   choices: [['verlauf', t('opts.wipe.verlauf')], ['zwischenspeicher', t('opts.wipe.zwischenspeicher')], ['reise', t('opts.wipe.reise')], ['diese reise', t('popup.ask.wipe.this')], ['alles', t('opts.wipe.alles')]],
   hint: k => k === 'diese reise' ? t('popup.ask.wipe.thisHint') : '', backup: k => k === 'verlauf' || k === 'alles', run: wipe });
@@ -531,14 +539,17 @@ async function wipe(k, backup) {
     zwischenspeicher: I.WIPE.zwischenspeicher,
     reise: I.WIPE.reise,
     // R7 E: „Reise vergessen“: Reise, Sammlung und die Unterkünfte mit diesem Anreisedatum; der Rest bleibt
-    'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || x === 'priceLog' || x === 'visits' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
+    'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
     alles: x => x !== 'settings',
   }[k];
   const del = keys.filter(pick);
-  if (!del.length) return;
+  // R7-728: Preisverlauf und Besuchsstand gelten für alle Reisen; nur die Einträge mit diesem Anreisedatum gehen
+  const keep = k === 'diese reise' && trip?.checkin ? otherTrips(all, trip.checkin) : {};
+  if (!del.length && !Object.keys(keep).length) return;
   if (backup) exportJson(true);
-  const snap = Object.fromEntries(del.map(x => [x, all[x]]));
+  const snap = Object.fromEntries([...del, ...Object.keys(keep)].map(x => [x, all[x]]));
   await undoCopy('set', { wipeUndo: { snap, until: Date.now() + UNDO_MS } });
+  if (Object.keys(keep).length) await chrome.storage.local.set(keep);
   await chrome.storage.local.remove(del);
   undoSnap = snap; await load();
 }
