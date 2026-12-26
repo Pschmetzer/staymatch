@@ -13,3 +13,7 @@ test('R7-264: nur die alte Vercel-Adresse bekommt X-Robots-Tag noindex, auf jede
   assert.equal(rules[0].source, '/(.*)');
   assert.deepEqual(rules[0].headers, [{ key: 'X-Robots-Tag', value: 'noindex' }]);
 });
+
+test('R7-265: www leitet dauerhaft (308) und mit Pfad auf die Hauptadresse, vor allen anderen Regeln', () => {
+  assert.deepEqual(vercel.redirects[0], { source: '/:path*', has: [{ type: 'host', value: 'www.staymatch.pro' }], destination: 'https://staymatch.pro/:path*', permanent: true });
+});

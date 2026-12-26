@@ -14,7 +14,7 @@ const exists = (p) => [p, p + '.html', path.join(p, 'index.html')].some((f) => f
 test('Weiterleitungen: Quellen sind eindeutig, Ziele existieren (Seite oder Stadtseite), keine Ketten', () => {
   const sources = vercel.redirects.map((r) => r.source);
   assert.equal(new Set(sources).size, sources.length, 'doppelte Quelle');
-  for (const r of vercel.redirects) {
+  for (const r of vercel.redirects.filter((x) => !x.has)) { // Host-Regeln: tests/r7-domains.test.js
     const dest = r.destination.split('#')[0].replace(/^\//, '');
     assert.ok(dest === '' || exists(path.join(web, dest)), `${r.source} → ${r.destination}: Ziel fehlt`);
     assert.ok(!sources.includes('/' + dest) || dest === '', `${r.source} → ${r.destination} ist eine Kette`);

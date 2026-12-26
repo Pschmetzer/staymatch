@@ -141,7 +141,7 @@ test('CSP erlaubt jede Fremdadresse, die Viertel-Finder und Kern abfragen', () =
 });
 
 test('vercel.json: Umleitungen zeigen auf vorhandene Seiten', () => {
-  for (const r of vercel.redirects) {
+  for (const r of vercel.redirects.filter((x) => !x.has)) { // Host-Regeln: tests/r7-domains.test.js
     const p = r.destination.split('#')[0].replace(/^\//, '');
     const f = p === '' ? 'index.html' : fs.existsSync(path.join(web, p)) ? p : p + '.html';
     assert.ok(fs.existsSync(path.join(web, f)), `${r.source} → ${r.destination}: Ziel fehlt`);

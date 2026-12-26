@@ -2,6 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {"source": "/:path*", "has": [{"type": "host", "value": "www.staymatch.pro"}], "destination": "https://staymatch.pro/:path*", "permanent": true},
     {"source": "/og.png", "destination": "/og.jpg", "permanent": true},
     {"source": "/favicon.ico", "destination": "/favicon.svg", "permanent": true},
     {"source": "/de", "destination": "/", "permanent": true},
