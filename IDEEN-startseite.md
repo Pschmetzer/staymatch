@@ -35,7 +35,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 25. ✅🟠 Budget-Feld (€/Nacht) im Schnellstart ergänzen und als `price_max` mitgeben, passt zum Kernversprechen. [x] _(Schon auf main: Feld „Max. € pro Nacht“ im Schnellstart (DE, EN), wird als `price_max` mit `currency=EUR` mitgegeben)_ [dc-task:1533174129]
 26. ✅🟠 Bei leerer Stadt Hinweistext statt stillem `return`.
 27. ✅⚪ Panel-Zeile „⭐ 4,86 bei 212“ klarer: „⭐ 4,86 (212 Bewertungen)“.
-28. ⏭️⚪ Hero-Bild leicht animieren: Punktwerte zählen hoch, Top 3 sortieren sich einmal ein (mit `prefers-reduced-motion`-Aus). _(Nicht umgesetzt: bewusst weggelassen, Hero bleibt ruhig)_
+28. ⏭️⚪ Hero-Bild leicht animieren: Punktwerte zählen hoch, Top 3 sortieren sich einmal ein (mit `prefers-reduced-motion`-Aus). [rejected: der Hero bleibt bewusst ruhig; hochzählende Werte in einem erfundenen Beispiel erklären nichts zusätzlich] [dc-task:0845638909]
 29. ✅⚪ Hero-Bühne auf dem Handy ist 430–470 px hoch und schiebt alles nach unten. Auf ~360 px reduzieren oder unter den CTA-Bereich kompakter.
 30. ✅⚪ Pill-Text kürzen: „Plugin für die Airbnb-Suche · kostenlos“.
 31. ⏭️⚪ „In 2 Minuten“ ist eine Behauptung ohne Beleg. Entweder im „So geht's“ zeigen (Schritt-Zeiten) oder vorsichtiger formulieren. _(Nicht umgesetzt: Werbeaussage, Entscheidung des Betreibers)_
