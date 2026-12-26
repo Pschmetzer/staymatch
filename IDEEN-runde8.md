@@ -46,7 +46,7 @@ Legende:
 2. **B2** Einbettbares Widget für Reiseblogs. Datei:Zeile —. Status: PR (`/widget?c=…&a=…`, nur vorab geladene Städte) [dc-task:2308533021]
 3. **B3** Sensitivitätsanzeige „bleibt vorn, solange Party ≥ 0,4“. Datei:Zeile —. [x] schon auf main (`sensitivity`/`sensitivityText` in `web/scoring.js`, Zeile an Platz 1, Test `r10-viertel-features`). [dc-task:0550819234]
 4. **B4** Konfidenz je Viertel aus der Datendichte. Datei:Zeile —. [x] schon auf main (`confidence` in `web/scoring.js`, „Datenlage“ je Viertel, Test `r10-viertel-features`). [dc-task:2809005202]
-5. **B5** Gehzeit-Näherung mit Faktor 1,3 und Warnung bei Flüssen und Bahntrassen. Datei:Zeile —. in Arbeit (PR folgt)
+5. **B5** Gehzeit-Näherung mit Faktor 1,3 und Warnung bei Flüssen und Bahntrassen. Datei:Zeile —. [x] schon auf main (`walkMin` mit Faktor 1,3; an jeder Karte der Hinweis „Flüsse und Bahntrassen nicht berücksichtigt“, Test `r10-viertel-features`). Eine Warnung je Strecke wird nicht gebaut: die Stadtdaten kennen keine Fluss- und Gleisverläufe. [dc-task:1246519097]
 6. **B6** Share-Karte als Bild je Viertel. Datei:Zeile —. in Arbeit (PR folgt)
 7. **B7** Eigener Ruhe-Typ mit Lärmproxy (highway primary/trunk, railway, Bars bis 300 m). Datei:Zeile —. in Arbeit (PR folgt)
 8. **B8** Offline-App per Service Worker mit den 10 Datendateien und `manifest.webmanifest`. Datei:Zeile —. offen.
