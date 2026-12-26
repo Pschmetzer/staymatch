@@ -4,6 +4,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Foto und Kurzbeschreibung je Viertel
+- „Foto & Kurzinfo“ bei jedem Viertel: ein Bild aus Wikimedia Commons (über Wikidata) mit Urheber und Lizenz und der Anfang des Wikipedia-Artikels mit Link, erst nach Klick geladen.
+
+### Viertel-Finder: Bedienung (IDEEN 654 bis 663)
+- Nach dem Neuladen steht das letzte Ergebnis wieder da, ohne neue Abfrage.
+- Typ je Person als Emoji-Knöpfe statt Auswahlliste; doppelte Namen werden nummeriert.
+- Zeitraum-Schnellwahl (Wochenende, 3, 5, 7 Nächte) und zuletzt gesuchte Städte als Chips.
+- Budget mit Tausendertrennzeichen und Währungszeichen.
+
 ### Viertel-Finder: Mitreisende (IDEEN 584, 586)
 - Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).
 - Höchstens 30 Personen, wie im Teilen-Link: Danach ist „+ Person hinzufügen“ gesperrt.

@@ -56,7 +56,7 @@
         <input id="city" type="search" spellcheck="false" autocapitalize="words" enterkeyhint="search" placeholder="Search for a destination" autocomplete="off"></div>
       <div class="cell"><label for="checkin">Check-in</label><input id="checkin" type="date"></div>
       <div class="cell"><label for="checkout">Check-out</label><input id="checkout" type="date"></div>
-      <div class="cell"><label for="budget">Budget</label><input id="budget" type="number" inputmode="numeric" min="0" step="50" placeholder="e.g. 800"></div>
+      <div class="cell"><label for="budget">Budget</label><span class="money"><span id="budgetCur">€</span><input id="budget" type="text" inputmode="numeric" maxlength="11" placeholder="e.g. 800" aria-describedby="budgetCur"></span></div>
       <div class="cell"><label for="budgetMode">Budget applies</label><select id="budgetMode"><option value="total">in total</option><option value="pp">per person</option><option value="night">per night</option></select></div>
       <div class="cell full"><label for="currency">Currency</label><select id="currency"><option value="EUR">Euro (€)</option><option value="CHF">Swiss franc (CHF)</option><option value="GBP">British pound (£)</option><option value="USD">US dollar ($)</option><option value="DKK">Danish krone (DKK)</option><option value="SEK">Swedish krona (SEK)</option><option value="NOK">Norwegian krone (NOK)</option><option value="PLN">Polish złoty (PLN)</option><option value="CZK">Czech koruna (CZK)</option></select></div>
     </div>
@@ -263,6 +263,7 @@
 <script src="/plan.js" defer></script>
 <script src="/app-plan.js" defer></script>
 <script src="/app-trip.js" defer></script>
+<script src="/app-wiki.js" defer></script>
 <script src="/app-ui.js"></script>
 </body>
 </html>

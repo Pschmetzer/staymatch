@@ -131,8 +131,8 @@ Ideen dazu:
 100. ✅ (Runde 4: max. 1500 Punkte) 🟠 POIs als Punkte auf der Karte (Bars rot, Parks grün …) ein-/ausschaltbar. (S)
 101. ✅ (Runde 4: Vergleichstabelle) 🟠 Vergleichsansicht: zwei Viertel nebeneinander. (S)
 102. [x] 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S) Status: PR, Netzdiagramm in den Details jeder Viertel-Karte [dc-task:0409126975]
-103. 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M)
-104. 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S)
+103. [x] 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M) Status: PR, „Foto & Kurzinfo“ je Viertel: Bild zum Wikidata-Eintrag des Wikipedia-Artikels, mit Urheber und Lizenz; ohne passenden Artikel kein Foto (web/app-wiki.js) [dc-task:3208710111]
+104. [x] 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S) Status: PR, erster Absatz des Wikipedia-Artikels (Seitensprache, sonst Englisch), gekürzt, mit Quelle und Lizenz (web/app-wiki.js) [dc-task:2687201977]
 105. [x] 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S) Status: PR, gruppiert nach Kategorie mit Links zu OSM und Google Maps [dc-task:2422311416]
 106. [x] 🟠 Personen-Avatare/Emojis wählbar. (S) Status: PR, Emoji je Person wählbar (bei mehreren Reisenden) [dc-task:0232494342]
 107. [x] 🟠 Personen per Drag & Drop sortieren. (S) Status: PR, Griff zum Ziehen (Maus und Finger), Pfeiltasten als Tastaturweg [dc-task:4191960506]
@@ -792,16 +792,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 653. ✅ 🟠 Plugin-Gewichte (35/25/20/15/5) mit der Gruppengröße ändern: Bei 8 Leuten zählen Betten mehr als bei 2. (S) Status: erledigt, bereits auf main (weightsFor in extension/rank.js: das Betten-Gewicht wächst mit der Gruppe, 0,08 bis 2 Personen, 0,15 ab 4, 0,22 ab 6; per Test gesichert) [dc-task:1150384198]
 
 ## E. Viertel-Finder: Bedienung 🟠
-654. 🟠 Letztes Ergebnis nach dem Neuladen wiederherstellen (aus dem Zwischenspeicher, ohne neue Abfrage). (S)
-655. 🟠 Typ-Auswahl als Emoji-Knöpfe statt Auswahlliste, auf dem Handy viel schneller. (S)
-656. 🟠 Kurz erklären, was jeder Typ bedeutet („Party = Bars, Clubs; stört sich an nichts“). (S)
-657. 🟠 Doppelte Namen verhindern oder nummerieren. (S)
-658. 🟠 Gruppe aus Text einfügen: „Lena party, Tom chill, Mia sights“ → fertige Gruppe. (S)
-659. 🟠 „Neue Reise“-Knopf, der alles zurücksetzt. (S)
-660. 🟠 Zeitraum-Schnellwahl: Wochenende, 3, 5, 7 Nächte. (S)
-661. 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S)
-662. 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S)
-663. 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S)
+654. [x] 🟠 Letztes Ergebnis nach dem Neuladen wiederherstellen (aus dem Zwischenspeicher, ohne neue Abfrage). (S) Status: PR; die zuletzt gesuchte Stadt erscheint nach dem Neuladen wieder, aus den Vorab-Dateien oder dem Zwischenspeicher im Browser [dc-task:1746329108]
+655. [x] 🟠 Typ-Auswahl als Emoji-Knöpfe statt Auswahlliste, auf dem Handy viel schneller. (S) Status: PR; Emoji-Knöpfe je Person (Radiogruppe, Pfeiltasten), der Name des gewählten Typs steht darunter [dc-task:3568041054]
+656. [x] 🟠 Kurz erklären, was jeder Typ bedeutet („Party = Bars, Clubs; stört sich an nichts“). (S) Status: erledigt, bereits auf main: je Person eine Kurzbeschreibung des Typs (TYPE_D in web/app.js) samt Gewichten, dazu „Was bedeuten die Typen?“ [dc-task:4138923706]
+657. [x] 🟠 Doppelte Namen verhindern oder nummerieren. (S) Status: PR; gleiche Namen werden beim Tippen, Hinzufügen und Einfügen nummeriert („Lena 2“) [dc-task:4171333526]
+658. [x] 🟠 Gruppe aus Text einfügen: „Lena party, Tom chill, Mia sights“ → fertige Gruppe. (S) Status: erledigt, bereits auf main: „Reisende aus Text einfügen“ (SM.parseGroup, siehe auch 940) [dc-task:0426840419]
+659. [x] 🟠 „Neue Reise“-Knopf, der alles zurücksetzt. (S) Status: erledigt, bereits auf main: Knopf „Neu beginnen (Favoriten bleiben)“ setzt nach Rückfrage alles zurück (#restart, R6-295) [dc-task:0250271550]
+660. [x] 🟠 Zeitraum-Schnellwahl: Wochenende, 3, 5, 7 Nächte. (S) Status: PR; vier Knöpfe unter den Datumsfeldern (Wochenende Fr–So, 3, 5, 7 Nächte) [dc-task:2672718959]
+661. [rejected: HTML hat kein natives Zeitraum-Feld, ein selbstgebauter Kalender wäre auf dem Handy, mit Tastatur und Screenreader schlechter als die zwei Datumsfelder; den schnellen Zeitraum liefert die Schnellwahl (660)] 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S) [dc-task:4107016960]
+662. [x] 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S) Status: PR; bis zu fünf zuletzt gesuchte Städte als Chips unter dem Stadtfeld, nur im Browser gespeichert [dc-task:2132586087]
+663. [x] 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S) Status: PR; Budget-Feld zeigt Tausendertrennzeichen und das Währungszeichen [dc-task:1643709616]
 664. 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S)
 665. 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S)
 666. 🟠 Nach der Suche auf dem Handy automatisch zu den Ergebnissen scrollen. (S)

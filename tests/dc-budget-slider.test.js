@@ -14,7 +14,7 @@ test('Schieben setzt Budget und Rechnung, Tippen und Einheit ziehen den Regler n
   set(w, $('budget'), '9000', 'input');
   assert.deepEqual([r.value, r.max], ['9000', '9000']);
   set(w, $('budgetMode'), 'night', 'change');
-  assert.deepEqual([r.value, r.step], [$('budget').value, '10']);
+  assert.deepEqual([r.value, r.step], [String(w.budgetVal()), '10']);
   set(w, r, '0', 'input');
   assert.equal($('budget').value, '');
   assert.equal(r.getAttribute('aria-valuetext'), 'kein Preisfilter');

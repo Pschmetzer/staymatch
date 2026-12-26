@@ -14,7 +14,18 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Mitreisende (IDEEN 584, 586)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel-Finder: Foto und Kurzbeschreibung je Viertel&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„Foto &amp;amp; Kurzinfo“ bei jedem Viertel: ein Bild aus Wikimedia Commons (über Wikidata) mit Urheber und Lizenz und der Anfang des Wikipedia-Artikels mit Link, erst nach Klick geladen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Bedienung (IDEEN 654 bis 663)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Nach dem Neuladen steht das letzte Ergebnis wieder da, ohne neue Abfrage.&lt;/li&gt;
+&lt;li&gt;Typ je Person als Emoji-Knöpfe statt Auswahlliste; doppelte Namen werden nummeriert.&lt;/li&gt;
+&lt;li&gt;Zeitraum-Schnellwahl (Wochenende, 3, 5, 7 Nächte) und zuletzt gesuchte Städte als Chips.&lt;/li&gt;
+&lt;li&gt;Budget mit Tausendertrennzeichen und Währungszeichen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Mitreisende (IDEEN 584, 586)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).&lt;/li&gt;
 &lt;li&gt;Höchstens 30 Personen, wie im Teilen-Link: Danach ist „+ Person hinzufügen“ gesperrt.&lt;/li&gt;

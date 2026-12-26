@@ -42,6 +42,7 @@ button.primary { background:var(--btn); color:var(--btnText); width:100%; margin
 button.primary:disabled { opacity:.6; cursor:progress; }
 button.link:disabled { opacity:.7; cursor:default; text-decoration:none; }
 button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
+.wikibox img { display:block; width:100%; max-width:480px; height:auto; max-height:320px; object-fit:cover; border-radius:12px; margin-top:8px; } .wikibox p { margin:6px 0 0; } .wikibox a { color:var(--muted); }
 .person { display:grid; grid-template-columns:1fr 1.3fr 36px; gap:6px; margin-bottom:6px; }
 .person button { padding:0; }
 .person.solo { grid-template-columns:1fr 36px; }
@@ -297,3 +298,15 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 /* IDEEN 820 und 823: Zeile „Wer fährt mit?“ und Zeilen des Ankunftsplans */
 #who:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 .planrow input { width:auto; flex:1; min-width:0; }
+/* Typ als Emoji-Knöpfe (IDEEN 655); die Auswahlliste bleibt unsichtbar als Datenquelle */
+.person select[hidden] { display:none; }
+.pbox .person { grid-template-columns:minmax(0,1fr) 40px 40px; }
+.pbox .person.solo { grid-template-columns:40px; justify-content:end; }
+.types { display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:4px; margin:6px 0 2px; }
+#f .types button { min-height:44px; min-width:0; padding:0; font-size:1.25rem; line-height:1; border:1px solid var(--line); border-radius:10px; background:var(--card); text-decoration:none; }
+#f .types button[aria-checked="true"] { border:2px solid var(--text); background:var(--bg2); box-shadow:0 0 0 1px var(--text) inset; }
+@media (min-width:901px) { .types { grid-template-columns:repeat(auto-fill,minmax(34px,1fr)); } #f .types button { min-height:34px; font-size:1.0625rem; } }
+.cities button[aria-pressed="true"] { border-color:var(--text); box-shadow:0 0 0 1px var(--text) inset; font-weight:700; }
+.cities[hidden] { display:none; } .cities .hint { align-self:center; flex:0 0 auto; margin:0; }
+#recentCities button { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.money { display:flex; align-items:baseline; gap:4px; } .money > span { color:var(--muted); font-size:0.9375rem; padding-top:2px; } .money input { flex:1; min-width:0; }
