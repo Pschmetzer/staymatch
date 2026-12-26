@@ -57,3 +57,34 @@ test('266: Ausfall aller Server gibt eine Meldung, der Knopf bleibt nutzbar', as
   assert.match(w.document.getElementById('wayHealth').textContent, /fehlgeschlagen/);
   assert.equal(button(w, '#wayHealth').disabled, false);
 });
+
+// Zwei Wege zwischen A und B: kurz und unbeleuchtet oder etwas länger und beleuchtet
+const way = (tags, pts) => ({ type: 'way', tags, geometry: pts.map(([lat, lon]) => ({ lat, lon })) });
+const START = { lat: 41.4, lon: 2.16 }, GOAL = { lat: 41.4, lon: 2.166 };
+const dark = way({ highway: 'path', lit: 'no', name: 'Dunkelpfad' }, [[41.4, 2.16], [41.4, 2.163], [41.4, 2.166]]);
+const bright = way({ highway: 'residential', lit: 'yes', name: 'Carrer Llum' }, [[41.4, 2.16], [41.401, 2.163], [41.4, 2.166]]);
+
+test('277: der beleuchtete Umweg gewinnt gegen den kurzen dunklen Weg', () => {
+  const r = W.safeRoute([dark, bright], START, GOAL);
+  assert.deepEqual(r.streets, ['Carrer Llum']);
+  assert.equal(Math.round(r.lit), Math.round(r.m));
+  assert.equal(W.safeRoute([dark], START, GOAL).unlit > 0, true); // ohne Alternative: der dunkle Weg, mit Anteil
+});
+
+test('277: ohne Verbindung oder zu weit weg vom Netz gibt es keinen Weg', () => {
+  assert.equal(W.safeRoute([], START, GOAL), null);
+  assert.equal(W.safeRoute([way({ highway: 'residential' }, [[41.4, 2.16], [41.4, 2.1601]])], START, GOAL), null);
+});
+
+test('277: Startpunkte sind Ankerpunkt und Haltestellen in Reichweite', () => {
+  const pois = [{ cat: 'transit', lat: 41.403, lon: 2.16, name: 'Fontana' }, { cat: 'transit', lat: 41.5, lon: 2.16, name: 'fern' }, { cat: 'food', lat: 41.402, lon: 2.16 }];
+  const s = W.startPoints(AREA, pois, { lat: 41.405, lon: 2.16, text: 'Sants' });
+  assert.deepEqual(s.map(x => x.name), ['Sants', 'Fontana']);
+});
+
+test('277: Seite berechnet den Weg nach Klick', async () => {
+  const w = boot(() => [way({ highway: 'residential', lit: 'yes', name: 'Carrer Llum' }, [[41.403, 2.16], [41.4, 2.16]])], { data: { pois: [{ cat: 'transit', lat: 41.403, lon: 2.16, name: 'Fontana' }] } });
+  button(w, '#wayHome').click(); await tick();
+  assert.match(w.document.getElementById('wayHome').textContent, /Carrer Llum/);
+  assert.match(w.document.getElementById('wayHome').textContent, /Beleuchtet: 100 %/);
+});

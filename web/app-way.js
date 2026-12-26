@@ -31,7 +31,87 @@
   const around = (p, r) => `(around:${r},${(+p.lat).toFixed(5)},${(+p.lon).toFixed(5)})`;
   const healthQuery = p => `[out:json][timeout:25];(nwr["amenity"="pharmacy"]${around(p, 1500)};);out center 60;(nwr["amenity"="hospital"]${around(p, 6000)};);out center 40;`;
 
-  const api = { CITY_CC, emergencyFor, distM, places, healthQuery };
+  // ---- Heimweg (IDEEN 277): Fußweg, der beleuchtete und belebte Straßen bevorzugt. Grundlage ist nur, was in OSM steht. ----
+  const WALKABLE = 'primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|footway|path|service|steps|cycleway|primary_link|secondary_link|tertiary_link';
+  function walkQuery(a, b) {
+    const pad = 0.003, padLon = pad / Math.cos(a.lat * Math.PI / 180);
+    const box = [Math.min(a.lat, b.lat) - pad, Math.min(a.lon, b.lon) - padLon, Math.max(a.lat, b.lat) + pad, Math.max(a.lon, b.lon) + padLon].map(x => (+x).toFixed(5)).join(',');
+    return `[out:json][timeout:25];way["highway"~"^(${WALKABLE})$"]["foot"!="no"]["access"!~"^(private|no)$"](${box});out tags geom 6000;` +
+      `(node["amenity"~"^(bar|pub|cafe|restaurant|fast_food|nightclub)$"](${box});node["shop"](${box}););out 3000;`;
+  }
+  const litOf = tags => tags.lit === 'no' ? 'unlit' : tags.lit ? 'lit' : 'unknown';
+  function factor(tags, lively) {
+    const lit = litOf(tags), h = tags.highway;
+    let f = lit === 'lit' ? 1 : lit === 'unlit' ? 2.5 : 1.5;
+    if (/^(primary|secondary|tertiary|pedestrian|living_street)/.test(h)) f *= 0.85;
+    else if (/^(path|footway|service|steps|cycleway)$/.test(h)) f *= 1.2;
+    return lively ? f * 0.85 : f;
+  }
+  // Raster über die belebten Punkte: „liegt etwas im Umkreis von 40 m?“
+  function livelyIndex(points) {
+    const cell = 0.0006, grid = new Map(), key = (x, y) => x + ',' + y;
+    for (const p of points) { const k = key(Math.floor(p.lat / cell), Math.floor(p.lon / cell)); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); }
+    return p => {
+      const x = Math.floor(p.lat / cell), y = Math.floor(p.lon / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((grid.get(key(x + dx, y + dy)) || []).some(q => distM(p, q) <= 40)) return true;
+      return false;
+    };
+  }
+  function heapPush(h, item) { h.push(item); for (let i = h.length - 1; i > 0;) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } }
+  function heapPop(h) {
+    const top = h[0], last = h.pop();
+    if (h.length) { h[0] = last; for (let i = 0; ;) { let m = i; for (const c of [2 * i + 1, 2 * i + 2]) if (c < h.length && h[c][0] < h[m][0]) m = c; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } }
+    return top;
+  }
+  // elements: Overpass-Antwort auf walkQuery; null, wenn Start oder Ziel nicht ans Netz passen oder es keine Verbindung gibt
+  function safeRoute(elements, from, to) {
+    const els = Array.isArray(elements) ? elements : [];
+    const lively = livelyIndex(els.filter(e => e.type === 'node' && Number.isFinite(e.lat)));
+    const nodes = new Map(), id = p => p.lat.toFixed(6) + ',' + p.lon.toFixed(6);
+    const node = p => { const k = id(p); let n = nodes.get(k); if (!n) nodes.set(k, n = { lat: p.lat, lon: p.lon, out: [] }); return n; };
+    for (const w of els) {
+      if (w.type !== 'way' || !Array.isArray(w.geometry)) continue;
+      const tags = w.tags || {};
+      for (let i = 1; i < w.geometry.length; i++) {
+        const p = w.geometry[i - 1], q = w.geometry[i];
+        if (!p || !q) continue;
+        const a = node(p), b = node(q), m = distM(a, b), busy = lively({ lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2 });
+        const seg = { m, cost: m * factor(tags, busy), lit: litOf(tags), busy, name: String(tags.name || '') };
+        a.out.push({ to: b, ...seg }); b.out.push({ to: a, ...seg });
+      }
+    }
+    const nearest = p => { let best = null, d = 250; for (const n of nodes.values()) { const x = distM(p, n); if (x < d) { d = x; best = n; } } return best; };
+    const start = nearest(from), goal = nearest(to);
+    if (!start || !goal) return null;
+    const cost = new Map([[start, 0]]), prev = new Map(), heap = [[0, start]];
+    while (heap.length) {
+      const [c, n] = heapPop(heap);
+      if (n === goal) break;
+      if (c > cost.get(n)) continue;
+      for (const e of n.out) {
+        const next = c + e.cost;
+        if (next < (cost.get(e.to) ?? Infinity)) { cost.set(e.to, next); prev.set(e.to, [n, e]); heapPush(heap, [next, e.to]); }
+      }
+    }
+    if (!cost.has(goal)) return null;
+    const res = { path: [[goal.lat, goal.lon]], m: 0, lit: 0, unlit: 0, unknown: 0, busy: 0, streets: [] };
+    for (let n = goal; n !== start;) {
+      const [p, e] = prev.get(n);
+      res.path.unshift([p.lat, p.lon]); res.m += e.m; res[e.lit] += e.m; if (e.busy) res.busy += e.m;
+      if (e.name && res.streets[0] !== e.name) res.streets.unshift(e.name);
+      n = p;
+    }
+    return res;
+  }
+  // Startpunkte: Ankerpunkt und die nächsten Haltestellen aus den geladenen Orten
+  function startPoints(area, pois, anchor, max = 5) {
+    const stops = (pois || []).filter(p => p.cat === 'transit').map(p => ({ lat: p.lat, lon: p.lon, name: p.name || '', m: Math.round(distM(area, p)) }))
+      .filter(p => p.m > 80 && p.m <= 1500).sort((a, b) => a.m - b.m).filter((p, i, all) => !p.name || all.findIndex(q => q.name === p.name) === i).slice(0, max);
+    if (anchor && distM(area, anchor) <= 3000) stops.unshift({ lat: anchor.lat, lon: anchor.lon, name: anchor.text || '', m: Math.round(distM(area, anchor)), anchor: true });
+    return stops;
+  }
+
+  const api = { CITY_CC, emergencyFor, distM, places, healthQuery, walkQuery, safeRoute, startPoints };
   root.StayMatchWay = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -103,6 +183,31 @@
         make('p', { textContent: ph.length ? t('Apotheken bis 1,5 km:') : t('Keine Apotheke bis 1,5 km eingetragen.') }), placeList(ph, t('Apotheke')),
         make('p', { textContent: ho.length ? t('Krankenhäuser bis 6 km:') : t('Kein Krankenhaus bis 6 km eingetragen.') }), placeList(ho, t('Krankenhaus'))],
         msg: t('Laut OpenStreetMap. Öffnungszeiten und Notdienst bitte vor dem Weg prüfen.') };
+    });
+  });
+
+  // ---- Sicherheits-Heimweg (IDEEN 277) ----
+  let map = null, line = null;
+  addEventListener('staymatch:map', e => { map = e.detail; });
+  const clearLine = () => { if (line) line.remove(); line = null; };
+  part('wayHome', t('Heimweg: beleuchtet und belebt'), (body, v, a) => {
+    clearLine();
+    const starts = startPoints(a, A.data()?.pois, v.anchor);
+    if (!starts.length) { body.append(make('p', { textContent: t('Keine Haltestelle bis 1,5 km gefunden. Trag oben einen Ankerpunkt ein.') })); return; }
+    const from = make('select', { id: 'wayFrom' }, ...starts.map((s, i) => make('option', { value: String(i), textContent: `${s.name || t('Haltestelle')} (${t('{m} m', { m: s.m })})` })));
+    body.append(make('label', { htmlFor: 'wayFrom', textContent: t('Von wo nach Hause? Ziel ist die Mitte des Viertels.') }), from);
+    loader(body, t('Weg berechnen'), async () => {
+      const s = starts[+from.value] || starts[0];
+      const r = safeRoute(await overpass(walkQuery(s, a)), s, a);
+      clearLine();
+      if (!r) return { nodes: [], msg: t('Kein durchgehender Fußweg in den Kartendaten gefunden.') };
+      if (map && root.L) line = root.L.polyline(r.path, { weight: 5, opacity: 0.8, color: '#e6a100', interactive: false }).addTo(map);
+      const pct = x => r.m ? Math.round(100 * x / r.m) : 0;
+      return { nodes: [
+        make('p', { textContent: t('{m} m, etwa {min} Minuten zu Fuß.', { m: Math.round(r.m), min: Math.max(1, Math.round(r.m / 75)) }) }),
+        make('p', { textContent: t('Beleuchtet: {lit} %, unbeleuchtet: {unlit} %, ohne Angabe: {unknown} %. Lokale oder Läden am Weg: {busy} %.', { lit: pct(r.lit), unlit: pct(r.unlit), unknown: pct(r.unknown), busy: pct(r.busy) }) }),
+        ...(r.streets.length ? [make('p', { textContent: r.streets.slice(0, 12).join(' → ') })] : [])],
+        msg: t('Keine Sicherheitsgarantie: Die Karte kennt weder Baustellen noch Kriminalität, und „belebt“ heißt nur, dass dort Lokale oder Läden eingetragen sind.') };
     });
   });
 
