@@ -269,6 +269,8 @@
     String.raw`piscina (?:estaba |era )?(?:(?:muy|molto|troppo) )?(?:fría|cerrada|sucia|fredda|chiusa|sporca)`,
     String.raw`zwembad (?:was |is )?(?:(?:erg|te) )?(?:koud|gesloten|dicht|vies)`,
   ];
+  // R7-593: Wohnen im Souterrain (wenig Tageslicht). Nur mit Wohnbezug: „Waschmaschine im Souterrain“ zählt nicht.
+  const BASEMENT = String.raw`souterrain[- ]?(?:wohnung|zimmer|apartment|studio)|(?:wohnung|zimmer|apartment|studio|unterkunft)\s+(?:ist\s+|liegt\s+|befindet\s+sich\s+)?im\s+souterrain|basement\s+(?:apartment|flat|room|studio|suite|unit)|(?:apartment|flat|studio|unit)\s+(?:is\s+)?(?:located\s+)?in\s+(?:the|a)\s+basement`;
   // [Kennung, Muster, positiv?, Verneinung umdrehen?]. Anzeigetext: t('hints.l.<Kennung>'); bei Verneinung t('hints.neg.<Kennung>') (sonst „nicht <Text>“)
   // Negative Muster, die selbst schon "kein/ohne" enthalten, werden nicht umgedreht.
   const HINTS = [
@@ -301,7 +303,7 @@
     ['earplugs', /\b((ohrstöpsel|oropax)\s+(waren\s+|sind\s+)?(nötig|notwendig|gebraucht|benötigt|empfehlenswert|ein muss|mitnehmen)|brauchten\s+(\w+\s+)?(ohrstöpsel|oropax)|(needed|bring|recommend)\s+earplugs|earplugs\s+(are\s+|were\s+)?(a must|needed|necessary|recommended))\b/, false, true],
     ['Klimaanlage laut', /\b(klimaanlage\s+(war\s+)?(sehr\s+)?laut|laute\s+klimaanlage|(ac|air conditioning|air conditioner)\s+(was\s+)?(very\s+)?(loud|noisy)|noisy (ac|air conditioning))\b/, false, false],
     ['hell', /\b(lichtdurchflutet\w*|sehr\s+hell(?!hörig)\w*|viel\s+(tages)?licht|bright and|so bright|lots of (natural )?light|flooded with light)\b/, true, false],
-    ['dunkel', /\b((wohnung|zimmer|apartment|room)\s+(war\s+|was\s+)?(sehr\s+|very\s+)?dunkel|wenig\s+(tages)?licht|kaum\s+licht|(dark|gloomy) (apartment|room|flat)|not much (natural )?light)\b/, false, false],
+    ['dunkel', new RegExp(/\b((wohnung|zimmer|apartment|room)\s+(war\s+|was\s+)?(sehr\s+|very\s+)?dunkel|wenig\s+(tages)?licht|kaum\s+licht|(dark|gloomy) (apartment|room|flat)|not much (natural )?light)\b/.source + '|' + BASEMENT), false, false],
     ['wheelchair', /\b(mit\s+(dem\s+|meinem\s+|unserem\s+)?(rollstuhl|rollator)|(in|with) a wheelchair|wheelchair user|with (my |our )?walker)\b/, true, false],
     ['dog', /\b(mit\s+(unserem|meinem|dem)\s+hund|with (our|my) dog|hundefreundlich|dog[- ]friendly)\b/, true, false],
     ['ruhig', /\b(schlafzimmer\s+zum\s+hof|schallisoliert\w*|sehr\s+ruhig|absolut\s+ruhig|very quiet|super quiet|soundproof\w*)\b/, true, true],
@@ -544,5 +546,17 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName };
+  // R7-695: eigene Warnwörter (vom Modell vorgeschlagen, von dir übernommen) als ganze Wörter in Bewertungen suchen.
+  // „kein Schimmel“ und „no mold“ zählen nicht.
+  function wordHits(words, texts) {
+    const all = (texts || []).join('\n');
+    return (words || []).filter(word => {
+      const esc = String(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (!esc.trim()) return false;
+      const re = new RegExp(`(?<![0-9${LET}])(?<!(?<![0-9${LET}])(?:kein|keine|keinen|keiner|ohne|nie|no|not|without)\\s+)${esc}(?![0-9${LET}])`, 'iu');
+      return re.test(all);
+    });
+  }
+
+  root.StayMatchHints = { wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName };
 })(typeof window !== 'undefined' ? window : globalThis);
