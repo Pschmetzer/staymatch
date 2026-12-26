@@ -147,7 +147,7 @@ Ideen dazu:
 116. ✅ 🟠 Favicon, App-Icon, Open-Graph-Bild für schöne Link-Vorschau in WhatsApp. (S) Status: bereits auf main; `favicon.svg`, `apple-touch-icon.png`, `og.jpg`/`og-en.jpg` mit Open-Graph-Angaben [dc-task:0161426152]
 117. ✅ 🟠 PWA: installierbar, offline mit Cache. (M) Status: bereits auf main; `manifest.webmanifest` und `sw.js`; im Build in Chromium installierbar und offline geladen [dc-task:1656558055]
 118. ✅ 🟠 Leerer Zustand mit Beispielbild statt nur Text. (S) Status: bereits auf main; vor der ersten Suche stehen unter „Beliebte Ziele“ Fotos der Städte [dc-task:3204927964]
-119. 🟠 Onboarding in 3 Schritten für Erstnutzer. (S)
+119. ✅ 🟠 Onboarding in 3 Schritten für Erstnutzer. (S) Status: bereits auf main; Karte „So funktioniert's“ mit drei Schritten vor der ersten Suche [dc-task:3386948205]
 120. 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S)
 121. 🟠 „In Google Maps öffnen“ pro Viertel. (S)
 122. 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S)
