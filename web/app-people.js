@@ -12,7 +12,18 @@
   root.SMPeople = function (box, p, i, api) {
     const SM = root.StayMatch, doc = box.ownerDocument;
     const line = doc.createElement('div');
-    line.className = 'pline';
+    line.className = api.solo ? 'ppair' : 'pline';
+    // Paar (IDEEN 635): ein gemeinsames Profil, zählt aber als zwei Gäste (Schnitt, Budget, Betten)
+    const pl = doc.createElement('label'), cb = doc.createElement('input');
+    cb.type = 'checkbox'; cb.className = 'pair'; cb.checked = !!p.pair;
+    cb.onchange = () => {
+      cb.checked ? p.pair = true : delete p.pair;
+      api.save(); api.renderPeople();
+      doc.querySelectorAll('#people .pair')[i]?.focus();
+    };
+    pl.append(cb, ' ' + t('Paar (zwei Gäste)'));
+    line.appendChild(pl);
+    if (api.solo) { box.appendChild(line); return; } // allein: nichts zu sortieren
     // Griff: ziehen (Maus und Finger) oder mit den Pfeiltasten verschieben
     const grip = doc.createElement('button');
     grip.type = 'button';

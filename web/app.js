@@ -28,7 +28,7 @@ const { escapeHtml } = SM;
 const arr = (v, n = 30) => Array.isArray(v) ? v.slice(0, n) : []; // gespeicherte Listen nie blind benutzen
 let people = arr(store.get('sm_people', null)).map(SM.cleanPerson).filter(Boolean);
 if (!people.length) people = [{ name: t('Du'), type: 'sights' }];
-const solo = () => people.length === 1;
+const heads = () => SM.heads(people), solo = () => heads() === 1;
 // Wünsche an die Unterkunft (Schlüssel wie extension/rank.js: WISHES und REVIEW_WISHES)
 const WISH_KEYS = ['whole', 'luxury', 'private', 'trusted', 'reviews', 'quiet', 'clean', 'wifi', 'aircon', 'stairs', 'bed', 'asListed'];
 const cleanWishes = w => Array.isArray(w) ? WISH_KEYS.filter(k => w.includes(k)) : [];
@@ -221,7 +221,7 @@ function renderPeople() {
   const at = box && { box: [...$('people').children].indexOf(box), id: act.id, n: [...box.querySelectorAll(FOCUSABLE)].indexOf(act) };
   $('people').innerHTML = '';
   updateFair();
-  $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: people.length });
+  $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: heads() });
   $('addPerson').textContent = solo() ? t('+ Mitreisende hinzufügen') : t('+ Person hinzufügen');
   people.forEach((p, i) => {
     const box = document.createElement('div');
@@ -245,7 +245,7 @@ function renderPeople() {
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
-    if (!solo()) window.SMPeople?.(box, p, i, { save, renderPeople, movePerson }); // Avatar und Reihenfolge: app-people.js
+    window.SMPeople?.(box, p, i, { save, renderPeople, movePerson, solo: solo() }); // Paar, Avatar, Reihenfolge: app-people.js
     $('people').appendChild(box);
   });
   const nb = at && $('people').children[at.box];
@@ -274,7 +274,7 @@ $('kidsFamily').onclick = () => {
 // Airbnb: höchstens 16 Gäste (Erwachsene + Kinder) pro Unterkunft
 function guestWarn() {
   kidsHint();
-  const g = people.length + guests().k;
+  const g = heads() + guests().k;
   $('peopleWarn').textContent = g > 16 ? t('{n} Gäste: Airbnb erlaubt meist nur 16 pro Unterkunft. Sucht dann zwei Unterkünfte nebeneinander.', { n: g }) : '';
 }
 // Indizes hinter der gelöschten Person rücken nach: „Beste für Lena“ und „Karte zeigt: Lena“ bleiben bei Lena
@@ -401,7 +401,7 @@ function syncPeople(list) {
   if (at >= 0) fields()[at]?.focus();
 }
 function budgetNums() {
-  return SM.budgetSplit(Math.max(0, +$('budget').value || 0), $('budgetMode').value, SM.nights($('checkin').value, $('checkout').value), people.length);
+  return SM.budgetSplit(Math.max(0, +$('budget').value || 0), $('budgetMode').value, SM.nights($('checkin').value, $('checkout').value), heads());
 }
 const LUX_ROOM_NIGHT = 150; // darunter ist Hotel-Stil pro Nacht und Zimmer meist knapp (Schätzung)
 // Mit Luxus-Wunsch blendet die Airbnb-Suche Unterkünfte unter dem halben Budget aus
@@ -415,11 +415,11 @@ function updateBudget() {
   const none = $('budget').value === ''; // nichts eingetragen: weder Rechnung noch Warnung
   const warn = !b.n || none ? '' : b.total === 0 ? t('Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.')
     : b.perPersonNight < 25 ? t('⚠ Unter 25 € pro Person und Nacht wird es in den meisten Städten knapp.')
-    : wishes.includes('luxury') && b.perNight / Math.max(1, Math.ceil(people.length / 2)) < LUX_ROOM_NIGHT ? t('⚠ Für Hotel-Stil knapp: unter {n} € pro Nacht und Zimmer.', { n: LUX_ROOM_NIGHT }) : '';
+    : wishes.includes('luxury') && b.perNight / Math.max(1, Math.ceil(heads() / 2)) < LUX_ROOM_NIGHT ? t('⚠ Für Hotel-Stil knapp: unter {n} € pro Nacht und Zimmer.', { n: LUX_ROOM_NIGHT }) : '';
   $('budgetInfo').innerHTML = (b.n
     ? none ? nightsTxt(b.n) : `${nightsTxt(b.n)} · ${t('{n} € pro Nacht', { n: Math.round(b.perNight) })}${solo() ? '' : ` · ${t('{n} € pro Person', { n: Math.round(b.perPerson) })} · ${t('{n} € pro Person und Nacht', { n: Math.round(b.perPersonNight) })}`}`
     : t('Zeitraum wählen')) + (luxMinNight(b.perNight) ? '<div>' + t('Mit Luxus sucht Airbnb erst ab {n} € pro Nacht.', { n: luxMinNight(b.perNight) }) + '</div>' : '') + (warn ? `<div class="warn">${warn}</div>` : '') + '<div>' + t('Das Budget filtert nur die Airbnb-Suche, die Viertel-Wertung ändert es nicht.') + '</div>';
-  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: bedroomsFor(people.length) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
+  $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: bedroomsFor(heads()) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
 }
 // Nur Links und Kopfzeile neu setzen, wenn sich Budget/Zeitraum/Gäste ändern (die Wertung bleibt gleich)
 // Nur Airbnb-Links tauschen: offene Aufschlüsselung und Fokus bleiben erhalten
@@ -436,7 +436,7 @@ let linkTimer = null;
 document.querySelectorAll('input[type=number]').forEach(el => el.addEventListener('wheel', () => el.blur(), { passive: true }));
 $('budgetMode').addEventListener('change', () => {
   const v = +$('budget').value || 0, to = $('budgetMode').value;
-  if (v) $('budget').value = SM.convertBudget(v, bmPrev, to, SM.nights($('checkin').value, $('checkout').value), people.length);
+  if (v) $('budget').value = SM.convertBudget(v, bmPrev, to, SM.nights($('checkin').value, $('checkout').value), heads());
   bmPrev = to; refreshLinks();
   if (v) $('budgetInfo').insertAdjacentHTML('afterbegin', `<div class="warn">${t('Umgerechnet: {from} € → {to} € ({mode}).', { from: v, to: $('budget').value, mode: $('budgetMode').selectedOptions[0].text })}</div>`);
 });
@@ -1075,7 +1075,7 @@ $('showExcl').addEventListener('change', () => renderExcluded(...excl)); // nur 
 
 // Kopfzeile: was wurde berechnet, Sortierung, Datenstand
 function renderHead() {
-  const b = budgetNums(), { k: kids, y: babys } = guests(), g = people.length;
+  const b = budgetNums(), { k: kids, y: babys } = guests(), g = heads();
   const at = lastData && lastData.at ? new Date(lastData.at) : null;
   const stamp = at ? (at.toDateString() === new Date().toDateString() ? t('heute geladen') : t('Stand {date}', { date: at.toLocaleDateString(LOC) })) : '';
   $('resSummary').textContent = t('Für {who}{kids}, {nights}{price}. OpenStreetMap-Daten, {stamp}.', { who: g === 1 ? t('1 Person') : t('{n} Personen', { n: g }), kids: kids + babys ? ' + ' + (kids + babys > 1 ? t('{n} Kinder', { n: kids + babys }) : t('1 Kind')) : '',
@@ -1109,8 +1109,8 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
 
 function airbnbFor(a) {
   const { ppl, geo, r } = lastView, b = budgetNums();
-  return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
-    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
+  return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: SM.heads(ppl),
+    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(SM.heads(ppl)) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
 }
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';

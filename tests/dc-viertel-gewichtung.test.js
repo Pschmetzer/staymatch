@@ -15,3 +15,17 @@ test('IDEEN 634: „vielleicht dabei“ zählt halb, im Schnitt und beim Unzufri
   const a = { name: 'A', type: 'party' }, b = { name: 'B', type: 'chill' };
   assert.ok(SM.groupScore(norm, [a, { ...b, times: 0.5 }]).total > SM.groupScore(norm, [a, b]).total);
 });
+
+test('IDEEN 635: ein Paar ist ein Profil, zählt aber als zwei Gäste', () => {
+  const pair = SM.cleanPerson({ name: 'A & B', type: 'party', pair: true }), c = { name: 'C', type: 'chill' };
+  assert.equal(pair.pair, true);
+  assert.equal(SM.heads([pair, c]), 3);
+  const norm = Object.fromEntries(Object.keys(SM.CATEGORIES).map(k => [k, k === 'party' ? 1 : 0]));
+  const twice = SM.groupScore(norm, [pair, c]), single = SM.groupScore(norm, [{ name: 'A', type: 'party' }, { name: 'B', type: 'party' }, c]);
+  assert.equal(twice.total, single.total);
+  assert.equal(SM.shareDecode(SM.shareEncode({ people: [pair, c], wishes: [], fairness: 0.6, form: {}, favs: [] })).people[0].pair, true);
+  const trip = SM.tripOf({ city: 'Berlin', ppl: [pair, c], wishes: [], areas: [{ name: 'X', lat: 1, lon: 2, group: { total: 50, min: 40, scores: [60, 40] } }] });
+  assert.equal(trip.people.length, 3);
+  assert.deepEqual(trip.areas[0].scores, [60, 60, 40]);
+  assert.equal(trip.areas[0].minName, 'C');
+});

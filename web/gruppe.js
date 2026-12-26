@@ -89,7 +89,7 @@
       const bs = base.group.scores, out = bs.map((v, i) => x.group.scores[i] - v >= GAIN ? i : -1).filter(i => i >= 0);
       if (!out.length || out.length === ppl.length) continue;
       const s = bs.map((v, i) => out.includes(i) ? x.group.scores[i] : v);
-      const total = Math.round(f * SM.lowScore(s, ppl) + (1 - f) * s.reduce((a, b, i) => a + b * (ppl[i].times || 1), 0) / ppl.reduce((n, p) => n + (p.times || 1), 0)); // Gewicht je Person wie groupScore
+      const total = Math.round(f * SM.lowScore(s, ppl) + (1 - f) * s.reduce((a, b, i) => a + b * SM.share(ppl[i]), 0) / ppl.reduce((n, p) => n + SM.share(p), 0)); // Gewicht je Person wie groupScore
       if (total < top[0].group.total + BETTER || (best && total <= best.total)) continue;
       const time = tripTime(base, x);
       if (time) best = { base, trip: x, total, ...time, who: out.map(i => ({ name: ppl[i].name, at: bs[i], there: x.group.scores[i] })) };
