@@ -98,7 +98,7 @@ export function renderNews(text) {
   for (const e of entries) {
     const d = e.date.split('-').reverse().join('.');
     const head = /^\d/.test(e.name) ? `Version ${e.name} (${d})` : e.name === 'Unveröffentlicht' ? `Noch ohne Versionsnummer (Stand ${d})` : `${e.name} (${d})`;
-    const body = e.body.replace(/^(###\s.*?)\s*\((?:IDEEN|R\d|Backlog)[^()]*\)\s*$/gm, '$1');
+    const body = e.body.replace(/^(###\s.*?)\s*\((?:IDEEN|I-\d|R\d|Backlog)[^()]*\)\s*$/gm, '$1');
     groups.set(head, [...(groups.get(head) || []), body]);
   }
   const sections = [...groups].map(([head, bodies]) => `<h2>${html(head)}</h2>\n${wrapCode(mdToHtml(bodies.join('\n\n')))}`).join('\n');
