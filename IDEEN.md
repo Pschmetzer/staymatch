@@ -835,7 +835,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 692. 🟠 „Beispiel ansehen“: öffnet den Viertel-Finder mit einem fertigen Barcelona-Link und vorab geladenen Daten, also mit Ergebnis ohne Warten. (S)
 693. 🟠 Download-Knopf erkennt Safari und Firefox und zeigt dort einen Hinweis statt der ZIP. (S)
 694. [x] 🟠 Installations-Anleitung mit 4 kleinen Bildern, weil der Entwicklermodus abschreckt. (S) Status: erledigt, bereits auf main: fünf Schritte mit vier kleinen Bildern (web/index.html und web/en.html, web/media/demo/schritt2–5) [dc-task:0042111093]
-695. 🟠 Eigene Methodik-Seite: Datenquellen, Formeln, Gewichte, Beispielrechnung. (S)
+695. [x] 🟠 Eigene Methodik-Seite: Datenquellen, Formeln, Gewichte, Beispielrechnung. (S) Status: PR #200 offen (/methodik und /en/methodology: Datenquellen, Formeln, Gewichte); hier nicht doppelt gebaut. Die Beispielrechnung fehlt dort noch. [dc-task:4230318549]
+695a. 🟢 Beispielrechnung auf der Methodik-Seite (PR #200) ergänzen: ein Viertel, ein Reisetyp, Schritt für Schritt bis zur Punktzahl. (S)
 696. 🟠 Emoji in Überschriften mit `aria-hidden` versehen, damit Screenreader nicht „Party-Popper“ vorlesen. (S)
 697. 🟠 `favicon.svg` als Datei statt Data-URI, dazu `apple-touch-icon`. (S)
 698. 🟠 Inter-Schrift per `<link rel="preload">` laden. (S)
