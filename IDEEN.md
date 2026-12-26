@@ -581,7 +581,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 478. [x] 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M) Status: bereits auf main (Kasten „Gegenspieler“ in web/app-more.js, R5-160: Paar mit den verschiedensten Wünschen und vermittelndes Viertel) [dc-task:2755824405]
 479. [x] 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M) Status: schon im offenen PR #308 (Split-Stay), hier nicht doppelt gebaut [dc-task:1188898994]
 480. [x] 🟢 Kostenaufteilung nach Zimmergröße („Zimmer-Auktion“). (M) Status: PR, siehe 237 [dc-task:2264555562]
-481. 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S)
+481. [x] 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S) Status: bereits auf main (/planen „Zimmer: wer schläft wo“: Paare, Schnarcher, Leichtschläfer, Frühaufsteher, Nachteulen) [dc-task:2383047397]
 482. [x] 🟢 Budget pro Person verschieden („Tom kann nur 120 €“). (S) Status: PR, siehe 240 [dc-task:2915809912]
 483. [x] 🟢 Anreise aus verschiedenen Städten, günstigster gemeinsamer Zeitraum. (L) Status: PR, siehe 241 und 243 [dc-task:2689217132]
 484. 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M)
