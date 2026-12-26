@@ -6,6 +6,7 @@
   // R7: nur Zahl oder Zahl-Text (true wäre sonst 1)
   const num = (v, lo, hi) => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v) && +v >= lo && +v <= hi ? +v : undefined;
   const list = (v, max, fn) => Array.isArray(v) ? v.slice(0, max).map(fn).filter(x => x !== undefined) : undefined;
+  /** @returns {Trip | null} */
   function clean(t) {
     if (!t || typeof t !== 'object' || !num(t.savedAt, 1, 1e14)) return null;
     const out = {
@@ -22,7 +23,7 @@
         scores: Array.isArray(a.scores) && a.scores.length <= 30 && a.scores.every(x => num(x, 0, 100) !== undefined) ? a.scores.map(Number) : undefined,
       }).filter(([, v]) => v !== undefined)) : undefined),
     };
-    return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
+    return /** @type {Trip} */ (Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)));
   }
   let lastJson = '';
   // R6-148: „tripFrom“ merkt, welche Website-Adresse die Reise geschrieben hat. Nur sie darf sie auch wieder löschen,

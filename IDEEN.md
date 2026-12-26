@@ -264,7 +264,7 @@ Ideen dazu:
 218. ✅ 🟠 Releases mit fertigem Plugin-ZIP. (S) Status: erledigt, bereits auf main (.github/workflows/release.yml baut bei einem Tag v* das ZIP und legt einen Release-Entwurf an). Noch kein Release veröffentlicht: erst web/impressum.html ausfüllen (der Workflow bricht bei „TODO Nutzer“ ab), dann taggen und den Entwurf von Hand veröffentlichen [dc-task:0444747357]
 219. ✅ 🟠 `CHANGELOG.md`. (S) Status: erledigt, bereits auf main (CHANGELOG.md nach Keep a Changelog, daraus web/feed.xml) [dc-task:0657738436]
 220. ✅ 🟠 Gemeinsamen Code (scoring.js) einmal pflegen, per Build-Schritt ins Plugin kopieren. (S) Status: erledigt, bereits auf main (gemeinsamer Code liegt in shared/, scripts/sync-core.mjs kopiert ihn ins Plugin, die CI prüft die Kopien). scoring.js wird nicht kopiert: das Plugin bekommt die fertigen Wertungen aus der Web-App (siehe 174) [dc-task:3509514305]
-221. 🟠 TypeScript oder JSDoc-Typen. (M)
+221. ✅ 🟠 TypeScript oder JSDoc-Typen. (M) Status: PR, JSDoc-Typen für Unterkunft, Such-Angaben, Viertel und Reise in types/staymatch.d.ts; parse.js, rank.js und bridge.js werden mit `npm run check:types` geprüft, auch in der CI [dc-task:0338123998]
 222. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S)
 223. 🟠 `vercel.ts` mit Headers und Rewrites. (S)
 224. 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S)

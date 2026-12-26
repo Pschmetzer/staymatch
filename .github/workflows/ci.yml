@@ -39,6 +39,8 @@ jobs:
         run: npm ci --prefix tests --no-audit --no-fund --ignore-scripts
       - name: jsdom ist wirklich da (sonst würden DOM-Tests still übersprungen)
         run: node -e "require('./tests/node_modules/jsdom')"
+      - name: Typen (JSDoc in parse.js, rank.js, bridge.js)
+        run: npm run check:types
       - name: Web-Build (Minify, Hash-Verweise, Budget, vollständig)
         run: node scripts/build-web.mjs --check
       - name: Tests auf Node 26 (Abdeckung wird auf 22 und 24 gemessen)

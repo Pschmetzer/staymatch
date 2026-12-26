@@ -20,6 +20,11 @@
   // Viertel-Wert: nächstes Viertel aus dem Viertel-Finder (Koordinaten), sonst Namensabgleich.
   // Namensabgleich: genau gleicher Name zuerst; Teilnamen nur als ganze Wörter und nur mit ≥ 4 Zeichen
   // ("sant" trifft nicht "santa"). Ein Teilname-Treffer zählt direkt, mehrere gelten als "ungefähr" (Mittelwert).
+  /**
+   * @param {Listing} listing
+   * @param {Area[]} allAreas
+   * @returns {AreaMatch | null}
+   */
   function areaFor(listing, allAreas) {
     // R7: Viertel ohne Wert (total) würden den Passt-Wert zu NaN machen
     const areas = (allAreas || []).filter(a => a && Number.isFinite(a.total));
@@ -73,6 +78,10 @@
     const word = (a, b) => ` ${a} `.includes(` ${b} `);
     return places.map(cityName).some(p => own.some(o => p === o || word(p, o) || word(o, p)));
   }
+  /**
+   * @param {Trip | null | undefined} trip
+   * @param {{ checkin?: string | null, listings?: Listing[], pathname?: string }} [search]
+   */
   function tripFits(trip, { checkin, listings, pathname } = {}) {
     if (!trip) return false;
     const sameDate = !!checkin && checkin === trip.checkin;

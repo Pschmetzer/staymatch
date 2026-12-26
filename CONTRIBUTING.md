@@ -18,7 +18,7 @@ Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix
 
 ## Lokal testen
 
-Du brauchst nur Node 22 oder neuer (oder öffnest den Ordner im Dev-Container, `.devcontainer/`). Für die DOM-Tests einmal `npm ci --prefix tests` (installiert nur die Test-Werkzeuge: jsdom, esbuild, axe-core), sonst kein `npm install`.
+Du brauchst nur Node 22 oder neuer (oder öffnest den Ordner im Dev-Container, `.devcontainer/`). Für die DOM-Tests einmal `npm ci --prefix tests` (installiert nur die Test-Werkzeuge: jsdom, esbuild, axe-core, typescript), sonst kein `npm install`.
 
 ```bash
 npm test          # Tests (node --test tests/*.test.js)
@@ -80,7 +80,7 @@ English summary: StayMatch is a static web app (`web/`) plus a Chrome extension 
 
 ## Projektstruktur und Regeln für Mitwirkende
 
-Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Entwicklungs-Abhängigkeiten nur in `tests/`: `jsdom` für DOM-Tests, `axe-core` für die Barrierefreiheit, `esbuild` für den Web-Build (`npm ci --prefix tests`; ohne jsdom bricht `npm test` ab, `node --test` allein überspringt die DOM-Tests).
+Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Entwicklungs-Abhängigkeiten nur in `tests/`: `jsdom` für DOM-Tests, `axe-core` für die Barrierefreiheit, `esbuild` für den Web-Build, `typescript` für die Typprüfung (`npm ci --prefix tests`; ohne jsdom bricht `npm test` ab, `node --test` allein überspringt die DOM-Tests).
 
 | Ordner | Inhalt |
 |---|---|
@@ -97,3 +97,4 @@ Regeln:
 3. **Klassische Skripte, Reihenfolge zählt.** Die Reihenfolge steht in `web/app.html` (`core.js` zuerst, `app.js` zuletzt) und in `extension/manifest.json` (`core.js` zuerst, `content-listing.js` zuletzt, startet den Router). Alle Skripte teilen sich den globalen Bereich: jeden globalen Namen nur einmal deklarieren.
 4. **Domains** (Airbnb-Seiten, StayMatch-Herkunft) in `shared/core.js` und `extension/manifest.json` gleich halten; ein Test prüft das.
 5. Vor dem Pull Request: `npm test && npm run check` (enthält Syntax, `sync-core --check`, Städtedaten und den ZIP-Bau).
+6. **Typen:** Die Datenformen (Unterkunft, Viertel, Reise) stehen in `types/staymatch.d.ts`, `parse.js`, `rank.js` und `bridge.js` verweisen per JSDoc darauf. `npm run check:types` prüft das, die CI auch.
