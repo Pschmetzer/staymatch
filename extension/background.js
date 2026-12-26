@@ -1,6 +1,6 @@
 // StayMatch – kleiner Service Worker: (1) Zahl am Toolbar-Symbol, (2) Erinnerung vor Ablauf der kostenlosen Stornierung (Opt-in).
-// Lokal, keine Anfragen. Benachrichtigungen nur mit der optionalen Berechtigung „notifications“, die du in den Optionen erteilst.
-importScripts('core.js', 'i18n.js', 'strings.js', 'rank.js', 'badge.js', 'reminders.js', 'retention.js');
+// Lokal, keine Anfragen (der Opt-in-Abgleich der Einstellungen läuft über Chrome selbst, sync.js). Benachrichtigungen nur mit der optionalen Berechtigung „notifications“, die du in den Optionen erteilst.
+importScripts('core.js', 'i18n.js', 'strings.js', 'rank.js', 'badge.js', 'reminders.js', 'retention.js', 'sync.js');
 const I18n = self.StayMatchI18n;
 async function refresh() {
   try {
@@ -82,6 +82,9 @@ async function handleAlarm(al) {
     await chrome.storage.local.set({ remindDone: { ...done, [id]: p.day } });
   } catch {}
 }
+// Einstellungs-Abgleich (Opt-in, sync.js)
+const prefs = chrome.storage.sync ? self.StayMatchSync.create(chrome) : null;
+if (prefs) chrome.storage.onChanged.addListener(prefs.onChanged);
 hookAlarms();
 chrome.permissions?.onAdded?.addListener(() => { hookAlarms(); syncAlarms(); });
 chrome.permissions?.onRemoved?.addListener(() => { try { chrome.alarms?.clearAll?.(); } catch {} });
@@ -97,6 +100,6 @@ chrome.storage.onChanged.addListener(ch => {
   if (ch.lastSearch || ch.settings) refresh();
   if (ch.settings || Object.keys(ch).some(k => k.startsWith('l:'))) syncAlarms();
 });
-chrome.runtime.onStartup.addListener(() => { pruneHistory(); refresh(); syncAlarms(); });
+chrome.runtime.onStartup.addListener(() => { prefs?.reconcile(); pruneHistory(); refresh(); syncAlarms(); });
 chrome.runtime.onInstalled.addListener(() => { pruneHistory().then(slimReviews); refresh(); syncAlarms(); });
 pruneHistory(); refresh(); syncAlarms();

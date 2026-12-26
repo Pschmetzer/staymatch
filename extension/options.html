@@ -16,6 +16,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <button id="resetPos" data-i18n="opts.resetPos">Position zurücksetzen</button> <span id="panelInfo" class="muted" role="status"></span></section>
 <section id="bd"><h2 data-i18n="opts.toolbar.h">Toolbar-Symbol</h2>
 <label><input type="checkbox" id="badge" checked> <span data-i18n="opts.badge">Zahl der Treffer am Symbol anzeigen</span></label></section>
+<section id="syncSec"><h2 data-i18n="opts.sync.h">Auf mehreren Geräten</h2>
+<label><input type="checkbox" id="sync" aria-describedby="syncNote"> <span data-i18n="opts.sync">Einstellungen über mein Chrome-Konto abgleichen</span></label>
+<p class="muted" id="syncNote" data-i18n="opts.sync.note">Abgeglichen werden nur Anzeige-Einstellungen wie Sprache, Design, Schriftgröße, Panel-Seite und Sortierung. Unterkünfte, Likes, Notizen und die Reise bleiben auf diesem Gerät. Die Übertragung läuft über Google und nur, wenn in Chrome die Synchronisierung an ist.</p>
+<span id="syncInfo" class="muted" role="status"></span></section>
 <section id="rem"><h2 data-i18n="opts.rem.h">Gebuchte Etappen</h2>
 <label><input type="checkbox" id="remind"> <span data-i18n="opts.remind">Erinnerung am Tag vor Ablauf der kostenlosen Stornierung</span></label>
 <p class="muted" data-i18n="opts.rem.note">Dafür fragt Chrome einmalig nach „Benachrichtigungen“. Die Erinnerung entsteht lokal auf diesem Gerät, es wird nichts gesendet.</p>

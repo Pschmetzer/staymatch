@@ -17,7 +17,7 @@ Legende:
 5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. [x] schon auf main (`cleanTags` in `import.js`, Chips auf der Unterkunftsseite, Filter im Popup, Test `ext-f6-tags`). [dc-task:4032101604]
 6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. [x] schon auf main (`badge.js`, `background.js`, abschaltbar in den Optionen, Test `ext-f2-badge`). [dc-task:2470730077]
 7. **A7** Options-Seite (`options_ui`) für Import, Export, Löschen und Panel-Position. Datei:Zeile —. [x] schon auf main (`options_ui`, `options.html`/`options.js`: Import, Export, Löschen, Panel-Position; Test `ext-f1-options`, dessen veraltete Ladeliste hier repariert ist). [dc-task:3857588620]
-8. **A8** Optionale Sync der Einstellungen per `chrome.storage.sync`. Datei:Zeile —. in Arbeit (PR folgt)
+8. **A8** Optionale Sync der Einstellungen per `chrome.storage.sync`. Datei:Zeile —. Status: PR (Schalter in den Optionen, `sync.js`, nur Anzeige-Einstellungen, Test `ext-a8-sync`; Abgleich zwischen echten Geräten nicht geprüft). [dc-task:0308838063]
 9. **A9** Entfernung zum Viertelzentrum und Top-POI je Viertel im Panel. Die Bridge liefert nur total, min und minName. Datei:Zeile —. offen.
 10. **A10** Zufriedenheit je Mitreisendem statt nur der schlechtesten. Datei:Zeile —. Status: PR (scores je Viertel über die Brücke, Hinweis im Panel).
 11. **A11** Währung des Reisebudgets aus der Seite übernehmen statt fest „€“. Datei:Zeile —. [x] schon auf main (`pageCurrency`, `budgetCurrency`, Test `ext-g2-waehrung`).

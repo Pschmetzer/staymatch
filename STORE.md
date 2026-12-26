@@ -17,7 +17,7 @@ Dazu: Verlauf, 👍/👎, Notizen, Preisverlauf, Export (Sicherung, bereinigte D
 Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du selbst öffnest. Unabhängig, nicht mit Airbnb verbunden. Open Source (MIT).
 
 **Begründung der Berechtigungen (Formular):**
-- `storage`: speichert Verlauf, Likes, Notizen und die Reise lokal im Browser (`chrome.storage.local`). Es wird nichts gesendet.
+- `storage`: speichert Verlauf, Likes, Notizen und die Reise lokal im Browser (`chrome.storage.local`). Es wird nichts gesendet. Nur wenn man es in den Optionen einschaltet, werden Anzeige-Einstellungen über `chrome.storage.sync` mit dem eigenen Chrome-Konto abgeglichen.
 - `alarms` (optional, erst auf Klick bei „Erinnerung“ in den Optionen): ein lokaler Wecker für die Erinnerung vor Ablauf der kostenlosen Stornierung einer gebuchten Unterkunft.
 - `notifications` (optional, gleicher Klick): zeigt diese Erinnerung als Benachrichtigung. Ohne Erlaubnis gibt es keine Erinnerung.
 - Zugriff auf airbnb-Seiten: liest die geöffnete Such- und Unterkunftsseite, um Preise, Bewertungen und Lage zu bewerten.
@@ -57,7 +57,7 @@ Also: history, thumbs up/down, notes, price history, export (backup, cleaned fil
 No account, no servers, no tracking. The extension only reads pages you open yourself. Independent, not affiliated with Airbnb. Open source (MIT).
 
 **Permission justifications (form):**
-- `storage`: keeps history, likes, notes and the trip locally in the browser (`chrome.storage.local`). Nothing is sent.
+- `storage`: keeps history, likes, notes and the trip locally in the browser (`chrome.storage.local`). Nothing is sent. Only if switched on in the options, display settings are synced to the user's own Chrome account via `chrome.storage.sync`.
 - `alarms` (optional, only on your click on "Reminder" in the options): a local alarm for the reminder before the free cancellation of a booked stay ends.
 - `notifications` (optional, same click): shows that reminder as a notification. Without your permission there is no reminder.
 - Access to airbnb pages: reads the open search and listing page to score prices, ratings and location.
