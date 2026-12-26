@@ -368,7 +368,7 @@ Ideen dazu:
 310. [rejected: Wikimedia-Bilder sind nicht nach Viertel geordnet und 360°-Aufnahmen dort selten (Einschätzung, nicht ausgezählt); bräuchte eine Panorama-Bibliothek und einen neuen Bildhost in der CSP] 🟢 360°-Viertelrundgang aus Wikimedia-Bildern. (L) [dc-task:0034566312]
 311. [x] 🟢 „Locals-Tipp“-Modus: Viertel mit wenig Touristen, aber guter Infrastruktur. (M) Status: PR, steckt in #327 (I-507: Sortierung „Locals-Tipp“); wird der PR geschlossen, wieder öffnen [dc-task:3283073434]
 312. [rejected: OpenStreetMap erfasst keine Bild-Speisekarten, andere Quellen bräuchten Fotos oder Bewertungen von Restaurant-Portalen; wenig Touristen deckt „Locals-Tipp“ (#327) ab] 🟢 Anti-Touristenfallen-Score (Restaurants mit Bild-Speisekarten an Hotspots). (L) [dc-task:0979418655]
-313. 🟢 Nachhaltigkeit: Anreise per Zug, CO₂-Vergleich. (M)
+313. [x] 🟢 Nachhaltigkeit: Anreise per Zug, CO₂-Vergleich. (M) Status: PR, steckt in #327 (I-506: CO₂-Vergleich der Anreise); wird der PR geschlossen, wieder öffnen [dc-task:1192617476]
 314. 🟢 Barrierefreie Reise-Planung als eigener Modus. (M)
 315. 🟢 „Digital Nomad“-Modus: Coworking, Cafés mit WLAN, lange Aufenthalte. (M)
 316. 🟢 Sprachsteuerung: „Finde uns was in Lissabon für Juni“. (M)
