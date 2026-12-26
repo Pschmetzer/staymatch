@@ -281,6 +281,10 @@
     return h('div', { class: 'muted' }, t('room.am.line', { list: names(has) }), rest.length ? ' · ' + t('room.am.unread', { list: names(rest) }) : '');
   }
 
+  // Backlog 410: was die Gruppe wünscht, die gelesene Ausstattung aber nicht nennt. 'aircon' kommt aus dem Viertel-Finder.
+  const WANTED_AMENITY = { wifi: 'wifi', aircon: 'ac', ac: 'ac', kitchen: 'kitchen' };
+  const missingAmenities = (a, wishes) => a ? [...new Set((wishes || []).map(k => WANTED_AMENITY[k]).filter(k => k && !a[k]))] : [];
+
   // R7: Hausregeln, Storno, Gastgeber und Kurtaxe als eine kompakte Zeile
   function factsLine(item, days) {
     const r = item.houseRules || {}, c = item.cancellation || {}, hi = item.hostInfo || {}, tx = item.touristTax || {};
@@ -344,7 +348,9 @@
       beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, noParties: item.houseRules?.noParties, quietHours: item.houseRules?.quietHours, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, myLangs: navigator.languages,
       city: [item.city, item.locality], kind: item.kind,
       text: `${item.title || ''}` }) : { warn: [], info: [], plus: [] };
-    const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k]).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
+    const missing = missingAmenities(item.amenities, ctx.wishes);
+    // was schon als „gewünscht, aber nicht gefunden“ dasteht, nicht ein zweites Mal als einzelner Wunsch
+    const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k] && !missing.includes(WANTED_AMENITY[k])).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
     const wishMiss = xw.filter(([w, r]) => r === false && w.no).map(([w]) => t('room.wishMiss', { ok: w.ok, no: w.no }));
     const wishHit = xw.filter(([, r]) => r === true).map(([w]) => `✓ ${w.ok}`);
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
@@ -395,6 +401,7 @@
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
       amenityLine(item.amenities),
+      missing.length ? h('div', { class: 'warn' }, icon('amenities'), warnText('⚠️ ' + t('room.am.missing', { list: missing.map(k => t('room.am.' + k)).join(', ') }))) : null,
       days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, icon(c), warnText('⚠️ ' + c))),

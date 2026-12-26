@@ -570,6 +570,7 @@
     bathtub: wish('bathtub', { check: has('bathtub'), src: 'amenDesc' }),
     view: wish('view', { check: x => (x?.features?.view ? true : null), src: 'amenDesc' }),
     washer: wish('washer', { check: has('washer'), src: 'amen' }),
+    kitchen: wish('kitchen', { check: x => (x?.kitchen ? true : x?.amenRead ? false : null), src: 'amen' }),
     ac: wish('ac', { check: has('ac'), src: 'amen' }),
     parking: wish('parking', { check: x => (x?.parking?.garage || x?.parking?.street || x?.parking?.paid ? true : null), src: 'amenDesc' }),
     ev: wish('ev', { check: has('ev'), src: 'amen' }),

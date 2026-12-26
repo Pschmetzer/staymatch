@@ -30,7 +30,7 @@ let people = arr(store.get('sm_people', null)).map(SM.cleanPerson).filter(Boolea
 if (!people.length) people = [{ name: t('Du'), type: 'sights' }];
 const solo = () => people.length === 1;
 // Wünsche an die Unterkunft (Schlüssel wie extension/rank.js: WISHES und REVIEW_WISHES)
-const WISH_KEYS = ['whole', 'luxury', 'private', 'trusted', 'reviews', 'quiet', 'clean', 'wifi', 'aircon', 'stairs', 'bed', 'asListed'];
+const WISH_KEYS = ['whole', 'luxury', 'private', 'trusted', 'reviews', 'quiet', 'clean', 'wifi', 'aircon', 'kitchen', 'stairs', 'bed', 'asListed'];
 const cleanWishes = w => Array.isArray(w) ? WISH_KEYS.filter(k => w.includes(k)) : [];
 let wishes = cleanWishes(store.get('sm_wishes', ['whole']));
 // R6-182: Haken „Luxus“ wählt die Sortierung „Gehobene Lage“ vor, ohne eine eigene Wahl zu überschreiben

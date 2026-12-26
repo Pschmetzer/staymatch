@@ -278,7 +278,7 @@
     quick = { budgetNight: null, wishes: [], ...(stored.quick || {}) };
     // Wünsche aus dem Viertel-Finder übernehmen, sobald dort neu gesucht wurde (danach gelten die Chips im Panel)
     if (Array.isArray(savedTrip?.wishes) && savedTrip.savedAt > (quick.tripAt || 0)) {
-      const next = savedTrip.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]);
+      const next = savedTrip.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k] || X?.EXTRA_WISHES?.[k]);
       // nur melden, wenn sich die Auswahl wirklich ändert
       wishNote = next.length !== quick.wishes.length || next.some(k => !quick.wishes.includes(k));
       quick = { ...quick, wishes: next, tripAt: savedTrip.savedAt };
