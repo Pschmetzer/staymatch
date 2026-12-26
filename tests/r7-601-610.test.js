@@ -17,3 +17,10 @@ test('R7-601: Erdgeschoss-Wunsch verbindet Stockwerk und Aufzug', () => {
   assert.equal(check('Café im Erdgeschoss'), null);
   assert.deepEqual(X.wishesFromSentence('bitte Erdgeschoss').wishes, ['groundFloor']);
 });
+
+test('R7-602: Rollstuhl-Bewertungen zählen nur als Beleg, wenn nichts dagegen spricht', () => {
+  const H = globalThis.StayMatchHints;
+  const proof = s => H.reviewHintData(s).some(e => e.key === 'wheelchair');
+  for (const s of ['Wir waren mit Rollstuhl da, alles gut.', 'Mit dem Rollator kein Problem.', 'With a wheelchair we had no problems.', 'Mit Rollstuhl kamen wir problemlos rein.']) assert.equal(proof(s), true, s);
+  for (const s of ['Mit dem Rollstuhl nicht möglich.', 'Mit Rollator kommt man leider nicht rein.', 'Not accessible with a wheelchair.', 'With a wheelchair it was impossible.', 'Mit Rollstuhl sehr schwierig.']) assert.equal(proof(s), false, s);
+});

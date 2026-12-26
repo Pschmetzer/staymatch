@@ -820,7 +820,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 600. **R7-600** 💡 **Airbnb-Barrierefreiheitsmerkmale lesen** Stufenloser Zugang, Türbreite, Duschsitz, Haltegriffe aus dem eigenen Abschnitt der Unterkunftsseite lesen und gegen einen Wunsch „stufenlos“ prüfen. `roomData` plus `WISHES`. (M)
 601. [x] **R7-601** 💡 **Erdgeschoss-Wunsch** „Erdgeschoss“, „ground floor“, „planta baja“ erkennen, sonst Stockwerk aus Text („3. Stock“) mit `AMENITIES.elevator` verbinden. (S) Status: PR – Stockwerk-Hinweise gab es schon; neu: Wunsch „Erdgeschoss“, der Stockwerk und Aufzug verbindet [dc-task:0177367662]
-602. **R7-602** 💡 **Bewertungen von Rollstuhlnutzern** Treffer wie „mit Rollstuhl“, „mit Rollator“ zeigen als Beleg, dass es wirklich geht. `hints.js`. (S)
+602. [x] **R7-602** 💡 **Bewertungen von Rollstuhlnutzern** Treffer wie „mit Rollstuhl“, „mit Rollator“ zeigen als Beleg, dass es wirklich geht. `hints.js`. (S) Status: PR – Stichwort „mit Rollstuhl/Rollator“ gab es schon in hints.js; neu: verneinte Sätze („nicht möglich“, „leider nicht rein“) zählen nicht mehr als Beleg [dc-task:1177075277]
 603. **R7-603** 💡 **Assistenzhund ist kein Haustier** Mit Wunsch „Assistenzhund“ erklärt das Panel mit Link zur Airbnb-Richtlinie, dass Assistenztiere laut dieser auch bei „keine Haustiere“ erlaubt sind, statt zu warnen (Ausnahme in `reviewConflicts`). (S)
 604. **R7-604** 💡 **Einfache Sprache** Schalter für kurze Sätze ohne Fachwörter wie „Gute Sterne, etwas teuer, ganze Wohnung“ als zweite Textvariante der Gründe in `scoreListing`. (M)
 605. **R7-605** 💡 **Vorlesen der Top 3** Knopf liest Titel, Preis und Gründe per `speechSynthesis` vor, lokal im Browser. (S)
