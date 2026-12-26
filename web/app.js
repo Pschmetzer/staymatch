@@ -975,7 +975,7 @@ function computeRest(r) {
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   SM.annotateBonus(areas, pois, lastData.extras, r, $('checkin').value);
   const hush = wishes.includes('quiet') ? SM.quietWish : w => w; // R6-318
-  const ppl = people.map(p => ({ ...p, hill: wishes.includes('stairs'), w: hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n)) })); // Kurztrip/lange Reise passt Gewichte leicht an
+  const ppl = people.map((p, i) => ({ ...p, name: p.name.trim() || t('Person {n}', { n: i + 1 }), hill: wishes.includes('stairs'), w: hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n)) })); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;
@@ -1630,7 +1630,7 @@ const extCheck = () => {
     extText(); }
 };
 function extText() { $('extHint').hidden = false; $('extHint').textContent = solo() ? t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für dich.') : t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für euch.'); }
-// Nicht auf ein festes Zeitfenster verlassen: auch spätes Setzen des Attributs erkennen
+// Spätes Setzen erkennen
 new MutationObserver(extCheck).observe(document.documentElement, { attributes: true, attributeFilter: ['data-staymatch-extension'] });
 extCheck(); setTimeout(extCheck, 800);
 renderWishes();

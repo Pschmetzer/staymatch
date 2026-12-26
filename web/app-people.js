@@ -11,6 +11,15 @@
   });
   root.SMPeople = function (box, p, i, api) {
     const SM = root.StayMatch, doc = box.ownerDocument;
+    // Leerer Name: „Person 3“ einsetzen, beim Verlassen des Felds und vor Enter (das baut die Liste neu)
+    const name = box.querySelector('.person input');
+    const fill = () => {
+      if (p.name.trim()) return;
+      name.value = p.name = t('Person {n}', { n: i + 1 });
+      api.save();
+    };
+    name.addEventListener('blur', fill);
+    name.addEventListener('keydown', e => { if (e.key === 'Enter') fill(); }, true);
     const line = doc.createElement('div');
     line.className = 'pline';
     // Griff: ziehen (Maus und Finger) oder mit den Pfeiltasten verschieben
