@@ -253,6 +253,33 @@
     }
     return areas;
   }
+  // Bonuspunkte aus Angaben, die nicht in jeder Datei stehen (R7-722 bis R7-724). Ohne die Angaben: kein Bonus, keine Zeile.
+  // Sie zählen nur für passende Personen, nie bei eigenen Reglern.
+  const FREE_MAX = 5, UNI_POINTS = 3, WATER_POINTS = 2, WATER_MAX = 4, WATER_SAME = 100;
+  const isBudget = p => !!p && !p.custom && (p.type === 'backpacker' || p.type2 === 'backpacker');
+  const isFamily = p => !!p && !p.custom && (p.type === 'family' || p.type2 === 'family');
+  // Wasserspielplätze zählen nur bei Anreise im Juni, Juli oder August. Mehrere Geräte eines Platzes zählen einmal.
+  function annotateBonus(areas, pois, extras, r = RADIUS.area, checkin = '') {
+    const free = pois.filter(p => p.cat === 'sights' && p.tags && p.tags.fee === 'no');
+    const uni = (extras || []).filter(x => x.kind === 'university');
+    const water = [];
+    if (/^\d{4}-0[678]-/.test(checkin)) for (const x of extras || []) if ((x.kind === 'splash_pad' || x.kind === 'water') && !water.some(w => distM(w, x) < WATER_SAME)) water.push(x);
+    const count = (a, list) => list.reduce((n, p) => n + (Math.abs(p.lat - a.lat) <= r / 111320 * 1.1 && distM(a, p) <= r ? 1 : 0), 0);
+    for (const a of areas) {
+      a.bonus = { free: count(a, free), uni: count(a, uni) > 0, water: count(a, water) }; // Campus-Gebäude einzeln eingetragen: nur „gibt es“ zählt
+      if (a.norm) Object.defineProperty(a.norm, 'bonus', { value: a.bonus, enumerable: false, configurable: true, writable: true });
+    }
+    return areas;
+  }
+  const freeLabel = () => t('Ohne Eintritt'), uniLabel = () => t('Hochschule in der Nähe'), waterLabel = () => t('Wasserspielplatz im Sommer');
+  function bonusHits(norm, person) {
+    const b = norm.bonus, out = [];
+    if (b && b.free && isBudget(person)) out.push({ key: 'free', label: freeLabel(), pts: Math.min(FREE_MAX, b.free) });
+    if (b && b.uni && isBudget(person)) out.push({ key: 'uni', label: uniLabel(), pts: UNI_POINTS });
+    if (b && b.water && isFamily(person)) out.push({ key: 'water', label: waterLabel(), pts: Math.min(WATER_MAX, b.water * WATER_POINTS) });
+    return out;
+  }
+
   // Ankunftstag mit Gepäck: Luftlinie × 1,3 bei 60 m/min (Koffer, Pflaster). Bis 600 m Fußweg 100, ab 3 km (Luftlinie) 0; reiner Anzeigewert, geht nicht in die Wertung ein.
   const arrivalMin = d => Math.max(1, Math.round(d * 1.3 / 60));
   const arrivalScore = d => Math.round(100 * Math.max(0, Math.min(1, (ANCHOR_FAR - d) / (ANCHOR_FAR - 600))));
@@ -323,7 +350,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.max(0, s - noisePenalty(norm, p) - softPenalty(norm, p)); });
+    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -377,6 +404,8 @@
     // „lieber nicht“ (R6-298) als eigene Zeile je Kategorie, damit die Summe zum Wert passt (vor dem Runden, wie alle Zeilen)
     let left = softPenalty(norm, person);
     for (const k of softHits(norm, person)) { const pts = Math.min(SOFT_POINTS, left); if (!pts) break; left -= pts; out.push({ key: k, cat: k, label: softLabel(k), pts: -pts }); }
+    let room = 100 - Math.max(0, out.reduce((x, y) => x + y.pts, 0)); // Bonus nie über 100
+    for (const b of bonusHits(norm, person)) { const pts = Math.min(b.pts, room); room -= pts; out.push({ ...b, pts }); }
     let rest = score ?? Math.round(out.reduce((x, y) => x + y.pts, 0));
     const order = out.filter(x => x.pts).map(x => { const low = Math.floor(x.pts), r = x.pts - low; rest -= (x.pts = low); return { x, r }; }).sort((a, b) => b.r - a.r);
     for (let i = 0, n = order.length; rest && n; i++) { const d = Math.sign(rest); order[d > 0 ? i % n : n - 1 - i % n].x.pts += d; rest -= d; }
@@ -741,21 +770,12 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  // R8-A9: bekannteste Sehenswürdigkeit je Viertel fürs Plugin: benannt, im Umkreis, nach Bekanntheit (fameWeight), dann die nächste
-  function topPoi(a, sights, r) {
-    let best = null, bd = Infinity, bf = 0;
-    for (const p of sights) {
-      const d = distM(a, p), f = fameWeight(p.tags);
-      if (d <= r && (f > bf || (f === bf && d < bd))) { best = p; bd = d; bf = f; }
-    }
-    return best ? { poi: String(best.name).slice(0, 60), poiM: Math.round(bd) } : {};
-  }
   function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois = [], r = RADIUS.area }) {
-    const sights = pois.filter(p => p.cat === 'sights' && p.name);
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
       areas: areas.map(a => {
-        const j = a.group.scores.indexOf(a.group.min);
-        return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null, ...topPoi(a, sights, r) };
+        // R8-A9: die erste Sehenswürdigkeit aus „In der Nähe“ geht ans Plugin (bridge.js begrenzt Länge und Werte)
+        const j = a.group.scores.indexOf(a.group.min), top = highlights(a, pois, ['sights'], r)[0];
+        return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null, ...(top && { poi: top.name, poiM: Math.round(distM(a, top)) }) };
       }) };
   }
 
@@ -869,7 +889,7 @@
     </article>`;
   }
 
-  root.StayMatch = { refFloor, personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { refFloor, personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
@@ -1078,14 +1098,17 @@
     return Object.fromEntries(KEYS.map(k => [k, Math.round(Math.max(-1, Math.min(1, raw[k] / max)) * 10) / 10]));
   }
 
-  // Gewichte nach Aufenthaltsdauer: Kurztrip → Bahn und Sehenswertes zählen mehr; lange Reise → Einkaufen und Ruhe. Eigene Regler bleiben unverändert.
+  // Gewichte nach Aufenthaltsdauer: Kurztrip → Bahn und Sehenswertes zählen mehr; lange Reise → Supermarkt, Einkaufen und Ruhe. Eigene Regler bleiben unverändert.
   function stayWeights(p, w, nights) {
     if (!w || !p || p.custom || !nights || (nights > 2 && nights < 10)) return w;
     const f = nights <= 2 ? { transit: 1.3, sights: 1.2 } : { shop: 1.4, chill: 1.2, sport: 1.2 };
-    return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, v > 0 && f[k] ? Math.min(1, Math.round(v * f[k] * 100) / 100) : v]));
+    const out = Object.fromEntries(Object.entries(w).map(([k, v]) => [k, v > 0 && f[k] ? Math.min(1, Math.round(v * f[k] * 100) / 100) : v]));
+    // R7-725: Supermärkte („Alltag“) wählt fast kein Reisetyp; auf langer Reise braucht sie trotzdem jeder
+    if (nights >= 10) out.daily = Math.min(1, Math.round((Math.max(0, out.daily || 0) + 0.3) * 100) / 100);
+    return out;
   }
   function stayNote(nights) {
-    return !nights ? '' : nights <= 2 ? t('Kurztrip: Bahn und Sehenswertes zählen etwas mehr.') : nights >= 10 ? t('Lange Reise: Einkaufen, Ruhe und Sport zählen etwas mehr.') : '';
+    return !nights ? '' : nights <= 2 ? t('Kurztrip: Bahn und Sehenswertes zählen etwas mehr.') : nights >= 10 ? t('Lange Reise: Supermärkte, Einkaufen, Ruhe und Sport zählen etwas mehr.') : '';
   }
 
   // Eigene Ortsliste (GeoJSON oder KML, z. B. aus einer gespeicherten Kartenliste). Nur Punkte, höchstens 500.
