@@ -131,6 +131,14 @@ test('R7E Suchseite: Mehr Wünsche, Mehr zu dieser Seite, ±1 Person, Gebühren-
   assert.ok(box2);
 });
 
+test('R7-700: Abstand zu Platz 1 nennt auch Sterne und Geld, nur bei echtem Rückstand und gleicher Währung', () => {
+  const card = (rating, stay, score, currency = '€') => ({ rating, currency, rank: { score, stay, breakdown: [] } });
+  const first = card(4.9, 400, 80);
+  assert.match(X.gapToFirst(card(4.8, 412, 70), first), /10 Punkte hinter Platz 1 · 0,1 Sterne weniger und 12 € teurer/);
+  assert.match(X.gapToFirst(card(5, 300, 70), first), /hinter Platz 1$/);
+  assert.match(X.gapToFirst(card(4.9, 500, 70, '$'), first), /hinter Platz 1$/);
+});
+
 test('R7-496 Panel: Fixkosten-Anteil bei 1 bis 2 Nächten, kleine Fixgebühr hervorgehoben', { skip }, async () => {
   const cards = [['1', '100 € pro Nacht · 210 € gesamt'], ['2', '100 € pro Nacht · 240 € gesamt']].map(([id, price]) =>
     `<div itemprop="itemListElement"><a href="/rooms/${id}">x</a><div data-testid="listing-card-title">Wohnung in Barcelona</div><div>${price}</div></div>`).join('');

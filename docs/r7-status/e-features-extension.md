@@ -199,16 +199,16 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-688 | Alt-Texte für Fotos | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
 | R7-689 | Freitext-Interesse zu OSM-Kategorien | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
 | R7-690 | Widersprüchliche Bewertungen finden | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-691 | Pro und Contra zweier Inserate | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-692 | Begründung natürlich formulieren | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-693 | Lange Beschreibung kürzen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-694 | Notizen automatisch verschlagworten | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-695 | Neue Warnwörter vorschlagen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-696 | KI-Kennzeichnung als Regel | braucht Entscheidung | erst sinnvoll, wenn ein KI-Feature freigegeben ist |
-| R7-697 | Verfügbarkeit ehrlich anzeigen | umgesetzt | df82a34 – nur Erkennung im Popup, kein Download |
-| R7-698 | Prompts offen im Repo | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-699 | Kleines Modell im Paket als Rückfall | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-700 | Abstand zu Platz 1 | umgesetzt | c19eee0 |
+| R7-691 | Pro und Contra zweier Inserate | umgesetzt | Knopf unter der Vergleichstabelle; Prompt API auf dem Gerät, nur Tabellenzeilen als Eingabe |
+| R7-692 | Begründung natürlich formulieren | umgesetzt | Knopf je Karte (Summarizer, nur auf Klick); Antwort mit neuen Zahlen wird verworfen; Prüftest tests/r7-ki-prompts.test.js |
+| R7-693 | Lange Beschreibung kürzen | umgesetzt | Unterkunftsseite, Summarizer nur auf Klick; Beschreibung wird nicht gespeichert, Knopf springt zum Original |
+| R7-694 | Notizen automatisch verschlagworten | umgesetzt | Vorschläge unter der Notiz (Regeln überall, Modell zusätzlich auf Klick); Etikett erst nach Klick, filterbar im Popup |
+| R7-695 | Neue Warnwörter vorschlagen | umgesetzt | Unterkunftsseite: Vorschläge auf Klick, Übernahme je Wort in eine lokale Liste (myWarnWords), Entfernen in den Optionen |
+| R7-696 | KI-Kennzeichnung als Regel | umgesetzt | Alles aus dem Modell trägt 🤖; Schalter „KI-Hinweise dürfen Punkte ändern“ (aus) in den Optionen, Regel in scoreListing |
+| R7-697 | Verfügbarkeit ehrlich anzeigen | umgesetzt | Popup-Zeile war schon auf main (df82a34); jetzt fragen auch Such- und Unterkunftspanel availability() und sagen „auf diesem Gerät nicht verfügbar“ |
+| R7-698 | Prompts offen im Repo | umgesetzt | Prompts in extension/prompts/, Beschreibung in docs/ki-prompts.md, Tests auf Beispieltexten |
+| R7-699 | Kleines Modell im Paket als Rückfall | abgelehnt | eigenes Modell plus Transformers.js bricht „keine Abhängigkeiten“, vergrößert das Paket stark und erschwert die Store-Prüfung; Bewertungs-Stichworte liefern schon die Regeln in hints.js ohne Modell |
+| R7-700 | Abstand zu Platz 1 | umgesetzt | Punkte-Abstand stand schon auf main (c19eee0); ergänzt um „0,1 Sterne weniger und 12 € teurer“ |
 | R7-701 | Glossar an Ort und Stelle | anderer Bereich | Wörterbuch in shared/ |
 | R7-702 | Woran StayMatch etwas erkennt | umgesetzt | 537a807 – Tooltips „Quelle: …“ an allen Wunsch-Chips |
 | R7-703 | Quellen-Symbol je Grund | übersprungen | Begründungen haben noch keine Quellenfelder |
