@@ -263,6 +263,8 @@
     }
     return areas;
   }
+  // Anreise-Art (IDEEN 822, plan.js setzt norm.arrive 0..1): so viel der Wertung kommt daraus
+  const ARRIVE_SHARE = 0.1;
   // Bonuspunkte aus Angaben, die nicht in jeder Datei stehen (R7-722 bis R7-724). Ohne die Angaben: kein Bonus, keine Zeile.
   // Sie zählen nur für passende Personen, nie bei eigenen Reglern.
   const FREE_MAX = 5, UNI_POINTS = 3, WATER_POINTS = 2, WATER_MAX = 4, WATER_SAME = 100;
@@ -360,7 +362,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = Math.round((1 - q) * s + 100 * q * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
+    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = Math.round((1 - q) * s + 100 * q * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); if (norm.arrive != null) s = Math.round((1 - ARRIVE_SHARE) * s + 100 * ARRIVE_SHARE * norm.arrive); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -394,7 +396,7 @@
   // Wie setzt sich der Wert einer Person zusammen? Punkte je Kategorie (positiv hilft, negativ stört).
   // Die Summe ist genau der Wert: erst ungerundet, dann nach größtem Rest verteilt. score/person: angezeigter Wert und Person (Ruhe-Anteil, „lieber nicht“).
   const softLabel = k => t('Lieber nicht: {label}', { label: cl(k) });
-  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise)'); // außerhalb von breakdown, dort heißt eine Variable t
+  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise)'), arriveLabel = () => t('Anreise (Parken oder Bahnhof)'); // außerhalb von breakdown, dort heißt eine Variable t
   function breakdown(norm, weights, score, person) {
     let t = 0, neg = 0, sp = 0;
     const use = Object.entries(weights).filter(([k]) => k !== norm.noData);
@@ -409,6 +411,7 @@
     if (!t && neg) out.push({ key: 'base', label: baseLabel(), pts: sc }); // nur Abneigungen: von 100 wird abgezogen
     if (q) out.push({ key: 'quiet', label: quietLabel(), pts: 100 * (1 - an) * q * norm.quiet });
     if (an) out.push({ key: 'anchor', label: anchorLabel(), pts: 100 * an * norm.anchor });
+    if (norm.arrive != null) { for (const x of out) x.pts *= 1 - ARRIVE_SHARE; out.push({ key: 'arrive', label: arriveLabel(), pts: 100 * ARRIVE_SHARE * norm.arrive }); }
     const noise = noisePenalty(norm, person);
     if (noise) out.push({ key: 'noise', label: noiseLabel(), pts: -noise });
     // „lieber nicht“ (R6-298) als eigene Zeile je Kategorie, damit die Summe zum Wert passt (vor dem Runden, wie alle Zeilen)

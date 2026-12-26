@@ -128,3 +128,31 @@ test('821: Auswahl an jeder Person wird gespeichert', dom, async () => {
   assert.equal(sel().value, '22');
   assert.deepEqual(w.errors, []);
 });
+
+test('822: Parkhäuser und P+R mit dem Auto, Bahnhof mit dem Zug', () => {
+  const SM = globalThis.StayMatch || (require('../web/scoring.js'), globalThis.StayMatch);
+  const a = { lat: 38.7, lon: -9.1, norm: { party: 1 } };
+  const near = { lat: 38.7001, lon: -9.1 }, far = { lat: 38.8, lon: -9.1 };
+  P.annotateArrival([a], 'car', [near, near, near, { ...near, park_ride: 'yes' }], 800);
+  assert.ok(a.norm.arrive > 0.95 && a.arrival.garages === 3);
+  P.annotateArrival([a], 'train', [far], 800);
+  assert.equal(a.norm.arrive, 0);
+  P.annotateArrival([a], 'train', [{ ...near, name: 'Santa Apolónia' }], 800);
+  assert.equal(a.norm.arrive, 1);
+  const p = { name: 'x', type: 'party' }, score = SM.groupScore(a.norm, [p]).scores[0];
+  assert.equal(SM.breakdown(a.norm, SM.weightsOf(p), score, p).reduce((n, x) => n + x.pts, 0), score);
+  P.annotateArrival([a], '', null, 800);
+  assert.equal('arrive' in a.norm, false);
+});
+
+test('822: Auswahl fragt OpenStreetMap, ändert die Wertung und nennt den Bahnhof', dom, async () => {
+  let pt;
+  const w = await boot(() => `${pt.lat}\t${pt.lon}\tHauptbahnhof`), $ = id => w.document.getElementById(id);
+  pt = w.SMApp.view().ranked[0];
+  $('arrivalMode').value = 'train'; $('arrivalMode').onchange();
+  await until(() => /Bahnhof Hauptbahnhof: 0 m/.test($('results').textContent));
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_arrival')), 'train');
+  $('arrivalMode').value = ''; $('arrivalMode').onchange();
+  await until(() => !/Hauptbahnhof/.test($('results').textContent));
+  assert.deepEqual(w.errors, []);
+});

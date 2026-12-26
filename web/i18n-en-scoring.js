@@ -177,6 +177,7 @@
     ' (in {n} % der Viertel gibt es mindestens 20 Bars)': ' (in {n}% of areas there are at least 20 bars)',
     '{n} % der Viertel haben eine Bahnstation in 500 m.': '{n}% of areas have a station within 500 m.',
     ' Ruhig und trotzdem mit Bahn: {name}.': ' Quiet yet with a station: {name}.',
+    'Anreise (Parken oder Bahnhof)': 'Getting there (parking or station)',
   };
   // Anzeigenamen aus core.js (Kategorien, Typen): dort nicht ändern, hier nur nachschlagen (kein t('…') mit Literal, daher nicht in keys)
   const core = {

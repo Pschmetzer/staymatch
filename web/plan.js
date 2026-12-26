@@ -70,7 +70,31 @@
     return out;
   }
 
-  const api = { likeOf, likedMatches, TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
+  // Anreise-Art (IDEEN 822). Auto: Parkhäuser im Umkreis (bis PARK_FULL zählen) und Nähe zu Park and Ride. Zug: Nähe zum Bahnhof.
+  const PARK_FULL = 3, PR_FAR = 5000, STATION_NEAR = 500, STATION_FAR = 4000;
+  const parkingQuery = bbox => { const b = bbox.map(x => (+x).toFixed(4)).join(','); return `[out:csv(::lat,::lon,park_ride;false)][timeout:60];(nwr["amenity"="parking"]["parking"~"^(multi-storey|underground)$"]["access"!~"^(private|customers|no)$"](${b});nwr["amenity"="parking"]["park_ride"]["park_ride"!="no"](${b}););out center qt;`; };
+  const stationQuery = bbox => `[out:csv(::lat,::lon,name;false)][timeout:60];nwr["railway"="station"]["station"!~"^(subway|light_rail|monorail|funicular)$"](${bbox.map(x => (+x).toFixed(4)).join(',')});out center qt;`;
+  const nearest = (a, list) => list.reduce((best, p) => { const d = SM.distM(a, p); return !best || d < best.d ? { d: Math.round(d), p } : best; }, null);
+  function arrivalOf(a, mode, points, r) {
+    if (mode === 'train') {
+      const s = nearest(a, points);
+      return { value: s ? Math.max(0, Math.min(1, (STATION_FAR - s.d) / (STATION_FAR - STATION_NEAR))) : 0, station: s ? { m: s.d, name: s.p.name } : null };
+    }
+    const pr = p => p.park_ride && p.park_ride !== 'no';
+    const garages = points.filter(p => !pr(p)), n = countNear(a, garages, r), g = nearest(a, garages), ride = nearest(a, points.filter(pr));
+    return { value: 0.6 * Math.min(1, n / PARK_FULL) + 0.4 * (ride ? Math.max(0, 1 - ride.d / PR_FAR) : 0), garages: n, nearest: g ? g.d : null, ride: ride ? ride.d : null };
+  }
+  // Hängt den Wert an norm (nicht aufzählbar, wie der Ankerpunkt); ohne Anreise-Art oder Daten verschwindet er wieder
+  function annotateArrival(areas, mode, points, r) {
+    for (const a of areas) {
+      if (a.norm) delete a.norm.arrive;
+      a.arrival = (mode === 'car' || mode === 'train') && points && points.length ? arrivalOf(a, mode, points, r) : null;
+      if (a.arrival && a.norm) Object.defineProperty(a.norm, 'arrive', { value: a.arrival.value, enumerable: false, configurable: true, writable: true });
+    }
+    return areas;
+  }
+
+  const api = { parkingQuery, stationQuery, arrivalOf, annotateArrival, likeOf, likedMatches, TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
   root.StayMatchPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

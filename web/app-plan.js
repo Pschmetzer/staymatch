@@ -29,85 +29,7 @@
           } catch (e) { err = e; } finally { clearTimeout(timer); }
         }
         throw err;
-      
-  // ---------- Günstigere Doppelgänger-Stadt (IDEEN 818) ----------
-  let twins = null; // web/twins.json: Viertel-Profile der vorab geladenen Städte, erst beim ersten Klick geholt
-  const twinData = async () => {
-    if (!twins) { const r = await fetch('/twins.json'); if (!r.ok) throw new Error(String(r.status)); twins = await r.json(); }
-    return twins;
-  };
-  const twinBtn = button('twinBtn', t('💶 Günstigere ähnliche Stadt')), twinOut = hint('twinOut');
-  panel.append(twinBtn, twinOut);
-  onCity.push(() => { twinOut.textContent = ''; });
-  twinBtn.onclick = async () => {
-    const v = A.view(), d = A.data(), key = city;
-    try {
-      const data = (await twinData()).cities;
-      if (key !== city) return;
-      const names = SM.cityKeys(d.geo.name), own = Object.keys(data).find(k => names.includes(k) || names.includes(C.norm(data[k].name)) || d.q === k);
-      const price = own ? data[own].price : SM.cityPriceIndex(d.geo);
-      const list = P.twinCities(v.byTotal.slice(0, 3).map(a => P.profileOf(a.counts)), price, data, own);
-      twinOut.textContent = list.length
-        ? t('Ähnliche Viertel, aber meist günstiger: {list}.', { list: list.map(x => t('{city} (z. B. {area})', { city: x.name, area: x.area })).join(', ') }) + ' ' + t('Die Preislage ist eine grobe Schätzung je Stadt, keine echten Preise.')
-        : t('Unter den vorab geladenen Städten ist keine deutlich günstiger.');
-    } catch (e) { console.debug(e); twinOut.textContent = t('Die Städteprofile sind gerade nicht erreichbar.'); }
-  };
-
-  // ---------- Empfehlung über Reisen hinweg (IDEEN 819) ----------
-  const LIKED = 'sm_liked', LIKED_MAX = 30;
-  const liked = () => { const v = A.store.get(LIKED, []); return (Array.isArray(v) ? v : []).filter(l => l && typeof l.q === 'string' && typeof l.name === 'string' && typeof l.city === 'string' && Array.isArray(l.v)).slice(-LIKED_MAX); };
-  const likeOut = hint('likeOut');
-  panel.prepend(likeOut);
-  // Gemerkte Viertel dieser Stadt (♥) samt Profil festhalten, entfernte Herzen vergessen
-  function keepLiked(v, d) {
-    const favs = A.store.get('sm_fav', null), keys = new Set(favs && Array.isArray(favs[d.q]) ? favs[d.q] : []);
-    const all = liked(), next = all.filter(l => l.q !== d.q || keys.has(l.key));
-    for (const a of v.okAreas) {
-      const key = A.areaKey(a);
-      if (keys.has(key) && !next.some(l => l.q === d.q && l.key === key)) next.push({ q: d.q, key, city: d.geo.name, name: a.name, v: P.likeOf(a) });
-    }
-    if (JSON.stringify(next) !== JSON.stringify(all)) A.store.set(LIKED, next.slice(-LIKED_MAX));
-  }
-  onRender.push((v, d) => {
-    keepLiked(v, d);
-    likeOut.textContent = P.likedMatches(liked(), d.q, v.okAreas).map(m => {
-      const o = { liked: m.liked.name, from: m.liked.city, area: m.area.name, city: d.geo.name };
-      return v.ppl.length > 1 ? t('Euch hat {liked} ({from}) gefallen, in {city} passt {area}.', o) : t('Dir hat {liked} ({from}) gefallen, in {city} passt {area}.', o);
-    }).join(' ');
-  });
-  $('results').addEventListener('click', e => { if (e.target.closest('button[data-fav]') && A.view() && A.data()) keepLiked(A.view(), A.data()); });
-
-  // ---------- Personen ein- und ausschalten (IDEEN 820) ----------
-  const who = el('div', { id: 'who', className: 'xbox', hidden: true });
-  who.setAttribute('role', 'group');
-  who.setAttribute('aria-label', t('Wer fährt mit?'));
-  $('whatif').before(who);
-  const typeName = k => t(SM.PRESETS[k].label);
-  function drawWho() {
-    const ppl = A.people(), on = ppl.filter(p => !A.away.has(p));
-    who.hidden = ppl.length < 2;
-    if (who.hidden) return;
-    const focus = who.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-    const chip = (k, text, pressed, act) => {
-      const b = el('button', { type: 'button', className: 'chip btn2', textContent: text });
-      b.dataset.k = k;
-      if (pressed != null) b.setAttribute('aria-pressed', String(pressed));
-      b.onclick = () => { act(); drawWho(); A.rescore(); };
-      return b;
-    };
-    const set = keep => { A.away.clear(); ppl.filter(p => !keep(p)).forEach(p => A.away.add(p)); };
-    const types = [...new Set(ppl.map(p => p.type))];
-    who.replaceChildren(el('span', { textContent: t('Wer fährt mit?') + ' ' }),
-      ...ppl.map((p, i) => chip('p' + i, (A.away.has(p) ? '○ ' : '✓ ') + p.name, !A.away.has(p), () => {
-        A.away.has(p) ? A.away.delete(p) : A.away.add(p);
-        if (ppl.every(x => A.away.has(x))) A.away.clear(); // niemand fährt: wieder alle
-      })),
-      ...(types.length > 1 ? types.map(k => chip(k, t('Nur {type}', { type: typeName(k) }), null, () => set(p => p.type === k))) : []),
-      ...(on.length < ppl.length ? [chip('all', t('Alle'), null, () => A.away.clear())] : []));
-    if (focus) who.querySelector(`[data-k="${focus}"]`)?.focus();
-  }
-  onRender.push(drawWho);
-})();
+      })();
       cache.set(q, run);
       run.catch(() => cache.delete(q)); // Fehlschlag nicht merken: nächster Klick versucht es neu
     }
@@ -127,6 +49,17 @@
     if (key !== city) { city = key; onCity.forEach(f => f()); }
     onRender.forEach(f => { try { f(v, d); } catch (e) { console.debug(e); } });
   });
+
+  // Zusatzzeilen auf den Ergebniskarten; lines: (Viertel, Ansicht) → Text oder nichts
+  const lines = [];
+  function decorate(v) {
+    v.ranked.forEach((a, i) => {
+      const art = $('area-' + i); if (!art) return;
+      art.querySelector('.planmore')?.remove();
+      const rows = lines.map(f => f(a, v)).filter(Boolean);
+      if (rows.length) art.querySelector('.actions')?.before(el('div', { className: 'planmore' }, ...rows.map(x => el('div', { className: 'muted', textContent: x }))));
+    });
+  }
 
   // ---------- Kommende Viertel (IDEEN 817) ----------
   const riseBtn = button('riseBtn', t('📈 Kommende Viertel suchen')), riseOut = hint('riseOut');
@@ -227,4 +160,35 @@
     if (focus) who.querySelector(`[data-k="${focus}"]`)?.focus();
   }
   onRender.push(drawWho);
+
+  // ---------- Anreise-Art (IDEEN 822) ----------
+  const modeSel = el('select', { id: 'arrivalMode' }, ...[['', t('egal')], ['car', t('mit dem Auto')], ['train', t('mit dem Zug')]].map(([value, textContent]) => el('option', { value, textContent })));
+  const modeOut = hint('arrivalOut');
+  panel.append(el('label', { className: 'bedline' }, t('Wie reist ihr an?') + ' ', modeSel), modeOut);
+  modeSel.value = ['car', 'train'].includes(A.store.get('sm_arrival', '')) ? A.store.get('sm_arrival', '') : '';
+  const places = new Map(); // Abfrage → Punkte; null = gerade unterwegs
+  const arriveQuery = () => (modeSel.value === 'car' ? P.parkingQuery(bbox()) : P.stationQuery(bbox()));
+  window.SMArrive = (areas, r) => P.annotateArrival(areas, modeSel.value, modeSel.value && places.get(arriveQuery()), r);
+  async function loadArrival() {
+    if (!modeSel.value || !A.data()) { modeOut.textContent = ''; return; }
+    const q = arriveQuery();
+    if (places.has(q)) return;
+    places.set(q, null); modeOut.textContent = busy();
+    try {
+      const list = P.parsePoints(await overpass(q), modeSel.value === 'car' ? ['park_ride'] : ['name']);
+      places.set(q, list);
+      if (q !== arriveQuery()) return;
+      modeOut.textContent = list.length ? t('Die Anreise zählt jetzt zu 10 % in die Wertung.') : t('OpenStreetMap kennt hier nichts dazu; die Wertung bleibt gleich.');
+      A.rescore();
+    } catch (e) { console.debug(e); places.delete(q); if (modeSel.value && q === arriveQuery()) modeOut.textContent = failed(); }
+  }
+  modeSel.onchange = () => { A.store.set('sm_arrival', modeSel.value); modeOut.textContent = ''; loadArrival(); A.rescore(); };
+  onCity.push(() => { loadArrival(); });
+  lines.push(a => {
+    const x = a.arrival; if (!x) return '';
+    if ('station' in x) return x.station ? '🚆 ' + t('Bahnhof {name}: {m} m', { name: x.station.name || '', m: x.station.m }) : '';
+    const g = x.garages === 1 ? t('1 Parkhaus oder Tiefgarage im Umkreis') : t('{n} Parkhäuser oder Tiefgaragen im Umkreis', { n: x.garages });
+    return '🅿️ ' + g + (x.ride != null ? ' · ' + t('Park and Ride {km} km', { km: (x.ride / 1000).toLocaleString(window.StayMatchI18n.locale(), { maximumFractionDigits: 1 }) }) : '');
+  });
+  onRender.push(decorate); // nach allen lines
 })();

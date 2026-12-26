@@ -307,6 +307,15 @@
     'Mitternacht': 'midnight',
     '1 Uhr': '1 am',
     '2 Uhr oder später': '2 am or later',
+    'mit dem Auto': 'by car',
+    'mit dem Zug': 'by train',
+    'Wie reist ihr an?': 'How are you getting there?',
+    'Die Anreise zählt jetzt zu 10 % in die Wertung.': 'Getting there now makes up 10 % of the score.',
+    'OpenStreetMap kennt hier nichts dazu; die Wertung bleibt gleich.': 'OpenStreetMap has nothing on this here; the score stays the same.',
+    'Bahnhof {name}: {m} m': 'Station {name}: {m} m',
+    '1 Parkhaus oder Tiefgarage im Umkreis': '1 car park nearby',
+    '{n} Parkhäuser oder Tiefgaragen im Umkreis': '{n} car parks nearby',
+    'Park and Ride {km} km': 'Park and ride {km} km',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
