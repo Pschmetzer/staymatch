@@ -856,18 +856,18 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 711. 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S)
 712. 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S)
 713. 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S)
-714. 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S)
-715. 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S)
-716. 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S)
-717. 🟠 Gespeicherte Unterkünfte im Speicher des Content-Scripts vorhalten und über `storage.onChanged` aktualisieren, statt bei jeder Änderung alles zu lesen (`content.js:103`). (S)
-718. 🟠 `getComputedStyle` nicht bei jedem Neuaufbau für jede Karte aufrufen (`content.js:141`). (S)
-719. 🟠 `homepage_url` im Manifest auf die Website. (S)
+714. [x] 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S) Status: PR – Rechtsklick auf einen Unterkunftslink → „Mit StayMatch merken“ (setzt 👍, mit den Daten der Karte, wenn sie auf der Seite gelesen wurde). Neue Berechtigung `contextMenus` (ohne Installationswarnung). Nicht in echtem Chrome ausprobiert. [dc-task:0915461398]
+715. [x] 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S) Status: PR – Panel ist jetzt `role="complementary"` (vorher `region`, nie `dialog`), mit Namen und der Überschrift im Kopf. [dc-task:3326326235]
+716. [x] 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S) Status: PR – Panel: Ränder für Kasten, Kacheln, Pillen und Galerie-Punkte unter `forced-colors`; Plaketten haben einen Rahmen, der nur im Kontrastmodus sichtbar ist. In Chromium mit emuliertem `forced-colors` angesehen, nicht unter Windows. [dc-task:3499910351]
+717. [x] 🟠 Gespeicherte Unterkünfte im Speicher des Content-Scripts vorhalten und über `storage.onChanged` aktualisieren, statt bei jeder Änderung alles zu lesen (`content.js:103`). (S) Schon auf main (R6-137): der Speicher wird je Seite einmal gelesen und über `storage.onChanged` aktuell gehalten (`allListings` in content-common.js, Test in tests/r6-132-141.test.js); die Suchseite führt ihren Stand ebenso nach. [dc-task:0688820056]
+718. [x] 🟠 `getComputedStyle` nicht bei jedem Neuaufbau für jede Karte aufrufen (`content.js:141`). (S) Schon auf main: `getComputedStyle` läuft nur beim Anlegen einer neuen Plakette (`if (!b)` in applyBadges, content-search.js), nicht bei jedem Neuaufbau. [dc-task:3057462824]
+719. [x] 🟠 `homepage_url` im Manifest auf die Website. (S) Status: PR – `homepage_url`: https://staymatch.pro/ [dc-task:0770689897]
 
 ## H. Plugin auf der Unterkunftsseite 🧩
-720. 🟠 Unterkunfts-Wert wie auf der Suchseite (nicht nur der Viertel-Wert). (S)
-721. 🟠 „Platz 7 von 24 deiner letzten Suche“. (S)
-722. 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S)
-723. 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S)
+720. [x] 🟠 Unterkunfts-Wert wie auf der Suchseite (nicht nur der Viertel-Wert). (S) Status: PR – Kommt man nicht aus der Suche, rechnet die Unterkunftsseite den Passt-Wert selbst (gleiche Umgebung wie die Suchseite: Reise, Budget, Wünsche, Personen), gekennzeichnet „auf dieser Seite berechnet“; bei weniger als 2 Angaben keine Zahl. [dc-task:1663505878]
+721. [x] 🟠 „Platz 7 von 24 deiner letzten Suche“. (S) Schon auf main: die Unterkunftsseite zeigt „Platz 7 von 24 in deiner letzten Suche“ (`room.place` in content-listing.js, Daten aus `lastSearch.order`). [dc-task:0159118542]
+722. [x] 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S) Status: PR – zusätzlich zum Preis je Nacht steht „… pro Person insgesamt (Gesamtpreis durch Personen)“, nur wenn die Buchungsbox gerade einen Gesamtpreis zeigt. [dc-task:1155153192]
+723. [x] 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S) Status: PR – nach dem Sichern der Notiz steht 2 Sekunden „Gespeichert ✓“ darunter (auch für Screenreader); bei Fehlschlag nicht. [dc-task:2487690744]
 724. 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S)
 725. 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S)
 726. 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S)
@@ -976,8 +976,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 811. 🟢 Festival-Besucher: Viertel mit guter Anbindung ans Gelände. (M)
 812. 🟢 Auswärtsfahrten von Fans: Viertel mit Stadion-Anbindung und Kneipen. (S)
 813. 🟢 Abschlussfahrten und Vereinsreisen. (S)
-814. 🟢 „Show HN“-Beitrag (Open Source und Fairness-Mathe kommen dort gut an). (S)
-815. 🟢 Erklärartikel „Warum die Mehrheit nicht gewinnen sollte“ zur Maximin-Idee. (S)
+814. ✅ 🟢 „Show HN“-Beitrag (Open Source und Fairness-Mathe kommen dort gut an). (S) Status: PR – Entwurf mit Titel, erstem Kommentar und Antworten in docs/show-hn.md; absenden muss die Inhaberin bzw. der Inhaber selbst. [dc-task:0376267540]
+815. ✅ 🟢 Erklärartikel „Warum die Mehrheit nicht gewinnen sollte“ zur Maximin-Idee. (S) Status: PR – Seite /mehrheit (DE) und /en/majority, verlinkt von der Hilfe. [dc-task:3531659399]
 816. 🟢 Übersetzungen durch die Community (Weblate). (M) [rejected: braucht ein Weblate-Konto des Betreibers, und außer Deutsch/Englisch kann die App keine Sprache ausliefern; Wörterbücher als JSON schon bei R5-180 abgelehnt] [dc-task:1853911415]
 
 ---
@@ -992,16 +992,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 823. ✅ 🟢 **Ankunftsplan:** wer kommt wann an, wer holt den Schlüssel, wer wartet wo. (S) Status: PR – „Ankunftsplan“ im Viertel-Finder: je Person Ankunftszeit und Verkehrsmittel, wer den Schlüssel holt, wo gewartet wird; Liste mit Wartezeiten zum Kopieren, bleibt im Browser. [dc-task:1595832536]
 824. ✅ 🟢 **Was isst man hier?** Die häufigsten Küchen (`cuisine=*`) je Viertel als Zeile („viel Tapas, Ramen, Vegan“). (S) Status: PR – Knopf „Was isst man hier?“: je Viertel die häufigsten Küchen (cuisine=*) als Zeile, Abfrage bei OpenStreetMap (live nicht geprüft). [dc-task:0410225734]
 825. ✅ 🟢 **Gruppennamen-Generator** aus dem Typ-Mix („Die Feierabend-Kulturtruppe“) für Reise und Chat. (S) Status: PR – „Gruppenname“ im Viertel-Finder: aus dem Typ-Mix, neu würfelbar, für den Chat kopieren oder als Reisename übernehmen. [dc-task:0301034265]
-826. 🟢 **Doppelte Inserate erkennen:** Dieselbe Wohnung, mehrfach eingestellt (gleiche Koordinaten und Bilder), auf der Suchseite zusammenfassen. (M)
-827. 🟢 **Plan B fürs Viertel:** Findet das Plugin im Top-Viertel kaum Unterkünfte im Budget, bietet es direkt die Suche in Platz 2 an. (S)
-828. 🟢 Tastenkürzel im Viertel-Finder: `/` springt ins Stadtfeld, `N` fügt eine Person hinzu. (S)
+826. ✅ 🟢 **Doppelte Inserate erkennen:** Dieselbe Wohnung, mehrfach eingestellt (gleiche Koordinaten und Bilder), auf der Suchseite zusammenfassen. (M) Status: PR – gleiche Lage (bis 150 m) und mindestens eine gleiche Bilddatei: Die günstigste Anzeige vertritt die Wohnung, die anderen rutschen aus den Top-Plätzen und nennen sie (extension/rank.js). Neu hochgeladene Fotos werden nicht erkannt; an echten Airbnb-Seiten nicht geprüft. [dc-task:2678557719]
+827. ✅ 🟢 **Plan B fürs Viertel:** Findet das Plugin im Top-Viertel kaum Unterkünfte im Budget, bietet es direkt die Suche in Platz 2 an. (S) Status: PR – sucht man im Top-Viertel und passen dort weniger als 3 Unterkünfte ins Budget, zeigt das Panel „Plan B: in … suchen“ mit denselben Filtern. An echten Airbnb-Seiten nicht geprüft. [dc-task:2623717650]
+828. ✅ 🟢 Tastenkürzel im Viertel-Finder: `/` springt ins Stadtfeld, `N` fügt eine Person hinzu. (S) Status: PR – „/“ gab es schon, neu ist „N“ (neue Person, Fokus im Namensfeld); abschaltbar mit den übrigen Kürzeln. [dc-task:3017179470]
 
 ## S. Wer den Gruppen-Link bekommt 🟢
-829. 🟢 Begrüßung statt leerem Formular: „Lena hat dich eingeladen: Barcelona, 07.–11.12., 5 Personen.“ (S)
-830. 🟢 Gast-Modus: nur „Wähle deinen Typ“ zeigen, alles andere eingeklappt. (S)
-831. 🟢 „Das bin ich“: Der Gast wählt seinen Namen aus der Liste und ändert nur die eigene Zeile. (S)
-832. 🟢 Nach dem Eintragen ein Knopf „Zurückschicken“ mit fertigem Text für den Chat. (S)
-833. 🟢 Zwei Link-Versionen zusammenführen (Lenas und Toms Stand), Widersprüche anzeigen. (M)
+829. ✅ 🟢 Begrüßung statt leerem Formular: „Lena hat dich eingeladen: Barcelona, 07.–11.12., 5 Personen.“ (S) Status: PR – Begrüßung mit Name, Stadt, Zeitraum und Personenzahl über dem Ergebnis (web/app-trips.js). [dc-task:1486412767]
+830. ✅ 🟢 Gast-Modus: nur „Wähle deinen Typ“ zeigen, alles andere eingeklappt. (S) Status: PR – Gast-Modus: das Formular ist zu, „Alle Einstellungen zeigen“ öffnet es. [dc-task:0307894295]
+831. ✅ 🟢 „Das bin ich“: Der Gast wählt seinen Namen aus der Liste und ändert nur die eigene Zeile. (S) Status: PR – „Das bin ich“ (auch „Ich stehe noch nicht drin“); geändert wird nur die eigene Zeile. [dc-task:0760980079]
+832. ✅ 🟢 Nach dem Eintragen ein Knopf „Zurückschicken“ mit fertigem Text für den Chat. (S) Status: PR – „Zurückschicken“ teilt oder kopiert einen fertigen Text mit dem neuen Link. [dc-task:2135175121]
+833. ✅ 🟢 Zwei Link-Versionen zusammenführen (Lenas und Toms Stand), Widersprüche anzeigen. (M) Status: PR – „Zwei Stände zusammenführen“: Link einfügen, Widersprüche (Personen, Stadt, Zeitraum, Budget, Kinder) einzeln wählen, neue Personen und Wünsche kommen dazu (web/app-trips.js). [dc-task:1842827030]
 834. 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S)
 
 ## T. Daten zurück an OpenStreetMap 🗺️

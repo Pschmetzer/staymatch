@@ -195,3 +195,46 @@ INFO_PAGES.push({
     intro: '<p>Tick on screen or on paper (Ctrl+P or ⌘P). Your ticks are not saved.</p><p>Place: <span class="write"></span></p>',
     body: checklist(false) },
 });
+
+// IDEEN 815: Erklärartikel zur Maximin-Idee. Beispielzahlen ausgedacht (dieselben wie im Arbeitsblatt); Regel wie groupScore in web/scoring.js.
+const fairTable = de => {
+  const cols = de ? ['Viertel', 'Ali', 'Bea', 'Cem', 'Dana', 'Schnitt', 'Schwächste Person', 'StayMatch (60/40)'] : ['Area', 'Ali', 'Bea', 'Cem', 'Dana', 'Mean', 'Least happy', 'StayMatch (60/40)'];
+  const dec = v => (de ? String(v).replace('.', ',') : String(v));
+  const rows = [[de ? 'Altstadt' : 'Old town', [95, 90, 85, 20]], [de ? 'Hafenviertel' : 'Harbour', [70, 65, 60, 55]]].map(([n, p]) => {
+    const avg = p.reduce((a, b) => a + b, 0) / p.length, min = Math.min(...p);
+    return `<tr><th scope="row">${n}</th>${p.map(v => `<td>${v}</td>`).join('')}<td>${dec(avg)}</td><td>${min}</td><td>${Math.round(0.6 * min + 0.4 * avg)}</td></tr>`;
+  });
+  return `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Beispiel mit zwei Vierteln' : 'Example with two areas'}"><table><tr>${cols.map(c => `<th scope="col">${c}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+};
+INFO_PAGES.push({
+  de: { slug: 'mehrheit', title: 'Warum die Mehrheit nicht gewinnen sollte: Maximin für Gruppenreisen · StayMatch', h1: 'Warum die Mehrheit nicht gewinnen sollte',
+    desc: 'Drei sind begeistert, eine Person leidet: Warum StayMatch bei Gruppen die unzufriedenste Person stärker zählt als den Durchschnitt, mit Rechenbeispiel.',
+    body: `<p>Vier Leute, eine Unterkunft. Drei wollen ins Ausgehviertel, Dana will schlafen. Stimmt ihr ab, steht das Ergebnis fest, bevor Dana den Mund aufmacht: drei zu eins. Und bei der nächsten Frage wieder drei zu eins.</p>
+<p>Beim Essen ist das verschmerzbar, beim Viertel nicht. Man wohnt dort jede Nacht, und wer überstimmt wurde, hat die ganze Reise etwas davon.</p>
+<h2>Der Durchschnitt hilft nicht</h2>
+<p>Besser als abstimmen klingt: Jede Person gibt jedem Viertel Punkte von 0 bis 100, das höchste Mittel gewinnt. Die Zahlen hier sind ausgedacht:</p>
+${fairTable(true)}
+<p>Nach dem Mittelwert gewinnt die Altstadt klar, obwohl Dana dort fast nichts hat. Drei hohe Werte gleichen einen sehr niedrigen aus. Der Durchschnitt fragt nicht, wer den Preis zahlt.</p>
+<h2>Maximin: auf die schwächste Person schauen</h2>
+<p>Die Maximin-Regel dreht die Frage um: Für jedes Viertel zählt zuerst der <em>kleinste</em> Wert, gewählt wird das Viertel, in dem dieser kleinste Wert am größten ist. Hier ist das das Hafenviertel. Niemand ist dort begeistert, aber alle können gut damit leben.</p>
+<h2>Warum StayMatch nicht reines Maximin rechnet</h2>
+<p>Reines Maximin hat eine Schwäche: Es gibt einer einzigen Person sehr viel Macht. Ob die anderen bei 56 oder bei 95 liegen, spielt keine Rolle mehr. Darum mischt der Viertel-Finder: 60 % zählt die unzufriedenste Person, 40 % der Durchschnitt. Ab zehn Reisenden nimmt er statt der einen das Mittel der zwei Schwächsten, damit nicht ein Ausreißer allein entscheidet. Den Anteil kannst du verschieben: ganz zum Durchschnitt oder ganz zur schwächsten Person.</p>
+<h2>Was die Regel nicht kann</h2>
+<p>Sie rechnet nur mit dem, was ihr eingebt. Wer alles zur Pflicht erklärt, verschiebt das Ergebnis zu sich. Und Punkte sind keine Gefühle: 55 heißt bei zwei Menschen nicht dasselbe. Die Zahl ersetzt das Gespräch nicht, aber sie zeigt, worüber ihr reden müsst: <em>Für wen wird es hier eng?</em></p>
+<p><a href="/app">Mit eurer Gruppe ausprobieren</a> · <a href="/arbeitsblatt-fairness">Das Beispiel als Arbeitsblatt für den Unterricht</a></p>` },
+  en: { slug: 'majority', title: 'Why the majority should not win: maximin for group trips · StayMatch', h1: 'Why the majority should not win',
+    desc: 'Three are delighted, one suffers: why StayMatch counts the least happy person in a group more than the average, with a worked example.',
+    body: `<p>Four people, one place to stay. Three want the nightlife quarter, Dana wants to sleep. Put it to a vote and the result is settled before Dana opens their mouth: three to one. The next question goes three to one as well.</p>
+<p>That is bearable for dinner, not for the neighbourhood. You live there every night, and whoever was outvoted feels it for the whole trip.</p>
+<h2>The average does not help</h2>
+<p>Better than voting, it seems: everyone gives each area 0 to 100 points and the highest mean wins. The numbers here are made up:</p>
+${fairTable(false)}
+<p>By the mean, the old town wins clearly, although there is next to nothing in it for Dana. Three high values make up for one very low one. An average does not ask who pays the price.</p>
+<h2>Maximin: look at the least happy person</h2>
+<p>The maximin rule turns the question around: for each area the <em>smallest</em> value counts first, and you pick the area where that smallest value is largest. Here that is the harbour. Nobody is thrilled, but everyone can live with it.</p>
+<h2>Why StayMatch does not use pure maximin</h2>
+<p>Pure maximin has a weakness: it hands a single person a lot of power. Whether the others are at 56 or at 95 no longer matters. So the neighbourhood finder mixes: the least happy person counts for 60 %, the average for 40 %. From ten travellers on it takes the mean of the two weakest instead of the single one, so that one outlier does not decide alone. You can move that share: all the way to the average, or all the way to the least happy person.</p>
+<h2>What the rule cannot do</h2>
+<p>It only works with what you enter. Whoever declares everything a must pulls the result their way. And points are not feelings: 55 does not mean the same to two people. The number does not replace the conversation, but it shows what you need to talk about: <em>who gets a raw deal here?</em></p>
+<p><a href="/en/app">Try it with your group</a> · <a href="/en/worksheet-fairness">The example as a classroom worksheet</a></p>` },
+});

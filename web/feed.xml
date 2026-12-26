@@ -26,6 +26,13 @@
 &lt;ul&gt;
 &lt;li&gt;Auf Wunsch zeigt jede Viertel-Karte per Knopf, was OpenStreetMap rund herum kennt: Bäder, halal und koscher, glutenfrei, Gotteshäuser, Bänke, Apotheken und Treppen, Ampeln mit Tonsignal, Trinkwasser, Toiletten, Bäume und Parks, Waschsalons. Nur Anzeige, keine Wertung.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Plugin: Merken per Rechtsklick und mehr auf der Unterkunftsseite (IDEEN 714–723)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Rechtsklick auf einen Airbnb-Unterkunftslink: „Mit StayMatch merken“ (neue Berechtigung „contextMenus“, ohne Installationswarnung).&lt;/li&gt;
+&lt;li&gt;Unterkunftsseite: Passt-Wert auch ohne vorherige Suche, Gesamtpreis pro Person aus der Buchungsbox, „Gespeichert ✓“ nach der Notiz.&lt;/li&gt;
+&lt;li&gt;Panel und Plaketten sind im Windows-Hochkontrast sichtbar; das Panel ist als ergänzender Bereich ausgezeichnet.&lt;/li&gt;
+&lt;li&gt;Die Erweiterung verlinkt auf staymatch.pro.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Viertel-Finder: Mitreisende (IDEEN 584, 586)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).&lt;/li&gt;
