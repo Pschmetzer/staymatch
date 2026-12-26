@@ -294,6 +294,31 @@
     },
   });
 
+  // ---------- Eine Nacht mehr? (IDEEN 794) ----------
+  cleaners.push((s, plan) => {
+    const m = s.more && typeof s.more === 'object' ? s.more : {};
+    plan.more = { night: C.num(m.night) || '', daily: C.num(m.daily) || '' };
+  });
+  sections.push({
+    id: 'nacht', title: say('Eine Nacht mehr?', 'One more night?'),
+    form(el) {
+      el.append(h('p', { class: 'hint' }, say('Rechnet mit dem Gesamtpreis, den Daten und den Höchstbeträgen von oben.', 'Uses the total price, dates and limits from above.')),
+        field(say('Preis der Zusatznacht für alle (€, leer = Schnitt)', 'Price of the extra night for everyone (€, empty = average)'), input('moreNight', plan.more, 'night', { type: 'number', min: 0, step: 5, inputmode: 'numeric' })),
+        field(say('Essen und Sonstiges je Person und Tag (€)', 'Food and other costs per person per day (€)'), input('moreDaily', plan.more, 'daily', { type: 'number', min: 0, step: 5, inputmode: 'numeric' })));
+    },
+    out(el) {
+      const r = C.extraNight({ total: plan.rent.total, nights: C.nightsBetween(plan.trip.checkin, plan.trip.checkout), night: plan.more.night, daily: plan.more.daily, people: plan.people.length, maxes: plan.people.map(p => p.max) });
+      if (!r) { el.append(say('Trag den Preis der Zusatznacht ein, oder oben den Gesamtpreis samt An- und Abreise.', 'Enter the price of the extra night, or the total price with check-in and check-out above.')); return; }
+      el.append(h('p', {}, h('strong', {}, `${money(r.perPerson)} ${say('pro Person', 'per person')}`),
+        ` (${say('Unterkunft', 'accommodation')} ${money(r.stay)}${C.num(plan.more.daily) ? ` + ${say('vor Ort', 'on site')} ${money(C.num(plan.more.daily))}` : ''})`));
+      if (r.newTotal !== null) el.append(h('p', {}, `${say('Unterkunft dann zusammen', 'Accommodation then')}: ${money(r.newTotal)}`));
+      if (r.fits === null) el.append(h('p', { class: 'hint' }, say('Ob es ins Budget passt, sehen wir, wenn oben der Gesamtpreis und bei allen ein Höchstbetrag steht.', 'To check the budget, enter the total price and everyone’s limit above.')));
+      else if (!r.fits) el.append(h('p', {}, say(`Passt nicht ins Budget: Es fehlen ${money(r.short)}.`, `Does not fit the budget: ${money(r.short)} short.`)));
+      else if (!r.over.length) el.append(h('p', {}, say('Passt ins Budget, auch wenn alle gleich viel zahlen.', 'Fits the budget, even if everyone pays the same.')));
+      else el.append(h('p', {}, say('Passt nur, wenn die anderen mehr übernehmen. Zu teuer bei gleicher Teilung für: ', 'Fits only if others cover more. Too expensive with an equal split for: '), r.over.map((i, k) => [k ? ', ' : '', who(plan.people[i])]), '.'));
+    },
+  });
+
   // ---------- Anreise aus verschiedenen Städten (IDEEN 241) ----------
   const cityName = c => (en && c.alias ? c.alias : c.name);
   const hours = x => `${Math.floor(Math.round(x * 2) / 2)}${Math.round(x * 2) % 2 ? (en ? '.5' : ',5') : ''} h`;

@@ -25,3 +25,20 @@ test('793: zwei Städte mit Daten, Links und Viertel je Stopp', { skip }, async 
   p.$('sv-s2').click();
   await D.until(() => /keine vorab geladenen Daten/.test(p.out('roadtrip')));
 });
+
+test('794: Zusatznacht pro Person und Budget', () => {
+  assert.equal(C.extraNight({ total: 600, nights: 3, people: 4 }).perPerson, 50);
+  const r = C.extraNight({ total: 600, nights: 3, daily: 30, people: 3, maxes: [220, 400, 400] });
+  assert.equal(r.newTotal, 800);
+  assert.equal(Math.round(r.perPerson * 100), 9667);
+  assert.deepEqual([r.fits, r.over], [true, [0]]);
+  assert.equal(C.extraNight({ total: 600, nights: 3, people: 2, maxes: [300, 350] }).short, 150);
+  assert.equal(C.extraNight({ total: 600, people: 2 }), null, 'ohne Nächte und Preis keine Schätzung');
+});
+
+test('794: Anzeige folgt den Eingaben', { skip }, () => {
+  const p = planen({ plan: { people: [{ id: 'a', name: 'Lena', max: 400 }, { id: 'b', name: 'Tom', max: 400 }], trip: { checkin: '2027-05-01', checkout: '2027-05-04' }, rent: { total: 600 } } });
+  assert.match(p.out('nacht'), /100,00.€ pro Person.*800,00.€.*auch wenn alle gleich viel zahlen/s);
+  p.type('moreNight', '260');
+  assert.match(p.out('nacht'), /Es fehlen 60,00/);
+});

@@ -351,7 +351,24 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
     });
   }
 
-  const api = { stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  // Eine Nacht mehr: night = Preis der Zusatznacht für alle (leer = Schnitt der gebuchten Nächte), daily = Ausgaben je Person und Tag.
+  // Das Budget (maxes) gilt nur für die Unterkunft: fits = zusammen reicht es (ungleich geteilt), over = wer bei gleicher Teilung drüber läge.
+  function extraNight({ total, nights, night, daily, people, maxes = [] }) {
+    const n = Math.round(num(people)), price = num(night) || (num(nights) ? num(total) / num(nights) : 0);
+    if (!n || !price) return null;
+    const stay = price / n, out = { night: price, stay, perPerson: stay + num(daily), newTotal: null, fits: null, short: 0, over: [] };
+    if (!num(total)) return out;
+    out.newTotal = num(total) + price;
+    const b = maxes.length === n ? budgets(maxes) : null;
+    if (b) {
+      out.short = Math.max(0, Math.round((out.newTotal - b.capped) * 100) / 100);
+      out.fits = !out.short;
+      out.over = maxes.map((m, i) => (num(m) < out.newTotal / n - 0.005 ? i : -1)).filter(i => i >= 0);
+    }
+    return out;
+  }
+
+  const api = { extraNight, stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
