@@ -544,7 +544,7 @@
     if (!abs) return null;
     return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
   }
-  // R7-536: Bewertungen je Monat und längste Lücke. Nur wenn ALLE Bewertungen gelesen und auf den Monat datiert sind:
+  // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
   // R7-536: Bewertungen je Monat und längste Lücke. Nur wenn ALLE Bewertungen gelesen und auf den Monat datiert sind:
   // Airbnb zeigt nach Relevanz eine Auswahl, daraus folgt weder ein Beginn noch eine Lücke. „vor 2 Jahren“ ist zu grob.
   const MONTH_MS = 30.44 * 864e5;
