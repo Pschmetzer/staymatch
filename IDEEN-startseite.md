@@ -13,7 +13,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 5. ✅🔴 Schnellstart aktualisiert nur den ersten Link `a[href="/app"]`; der „Viertel finden“-Knopf im Schluss-Abschnitt bekommt Stadt/Datum nicht mit. `querySelectorAll` nutzen.
 6. ✅🔴 Nach der ersten Eingabe hat der Hero-Link nicht mehr `href="/app"`, das Selektor-Muster ist zerbrechlich. Per `id` ansprechen.
 7. ✅🔴 „Für wen?“ hat 4 Karten in einem 3-Spalten-Raster: eine Karte steht allein in Zeile 2. Raster auf 2×2 oder 4 Spalten.
-8. ⏭️🔴 `staymatch-plugin.zip` ist nicht im Repo (wird per `scripts/build-plugin-zip.sh` gebaut). Prüfen, dass jeder Deploy die Datei enthält, sonst 404 auf dem Haupt-CTA. Am besten Test/Check im Deploy-Skript. _(Nicht umgesetzt: schon abgesichert: deploy.sh baut das ZIP, `npm run check:zip` prüft es)_
+8. ✅🔴 `staymatch-plugin.zip` ist nicht im Repo (wird per `scripts/build-plugin-zip.sh` gebaut). Prüfen, dass jeder Deploy die Datei enthält, sonst 404 auf dem Haupt-CTA. Am besten Test/Check im Deploy-Skript. [x] _(Schon auf main: scripts/deploy.sh baut über `npm run check` das ZIP, prüft es mit `check:zip` und lädt es im Smoke-Test von der Live-Seite)_ [dc-task:2305802917]
 9. ✅🔴 Hero-Chip „🤫 Ruhig“ wird im Panel nicht begründet (kein „✓ ruhig laut Bewertungen“). Begründung ergänzen, sonst wirkt das Beispiel unstimmig.
 10. ✅🔴 `twitter:description` („Der Kompromiss für eure Reisegruppe…“) passt nicht mehr zur heutigen Botschaft (Top 3 für dich). Angleichen.
 11. ✅🟠 FAQ-Link „Datenschutz“ führt auf GitHub `PRIVACY.md`, obwohl es `/datenschutz` auf der Seite gibt. Intern verlinken.
