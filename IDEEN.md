@@ -151,7 +151,7 @@ Ideen dazu:
 120. 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S)
 121. 🟠 „In Google Maps öffnen“ pro Viertel. (S)
 122. [x] 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S) Status: PR (Links unter jeder Viertelkarte; Hostelworld nur unter 50 € pro Person und Nacht oder mit Typ Backpacker, ohne Kinder). [dc-task:3760433485]
-123. 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S)
+123. [x] 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S) Status: bereits auf main (`guestWarn` in web/app.js: Hinweis ab der 17. Person, Kinder zählen mit). [dc-task:1751780868]
 124. 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S)
 125. 🟠 Mindest-Schlafzimmer/Betten an Such-Link übergeben (Parameter prüfen). (S)
 126. 🟠 Unterkunftstyp (ganze Unterkunft) an Such-Link übergeben. (S)
