@@ -52,6 +52,10 @@
 &lt;li&gt;„Für wen?“ nennt jetzt auch Familien.&lt;/li&gt;
 &lt;li&gt;Neben dem GitHub-Link steht das Datum des letzten Commits.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Kompakt-Tabelle und Maßstabsleiste&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Auf schmalen Bildschirmen scrollt die Kompakt-Tabelle jetzt in sich, statt die ganze Seite zu verbreitern. Die Maßstabsleiste der Karte folgt wieder dem gewählten Design.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Bewertungshinweise sprachunabhängig (R7-112)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.&lt;/li&gt;
