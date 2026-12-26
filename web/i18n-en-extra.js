@@ -276,6 +276,7 @@
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
+    'Ihr könnt euch nicht einigen? Glücksrad': 'Can’t agree? Spin the wheel', 'Rad drehen': 'Spin the wheel', 'Das Rad sagt: {name}': 'The wheel says: {name}',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

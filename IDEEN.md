@@ -359,7 +359,7 @@ Ideen dazu:
 301. [rejected: ein Chat mit Claude braucht einen API-Schlüssel und damit einen eigenen Server, an den die Angaben der Gruppe gingen; die App ist statisch ohne Server (vgl. I-188). Die Gruppe lässt sich schon als Text eingeben (parseGroup), die Empfehlung rechnet der Viertel-Finder im Browser] 🟢 KI-Reiseberater (Claude) im Chat: „Wir sind 5, zwei wollen feiern …“ → komplette Empfehlung. (M)  [dc-task:2660332710]
 302. [x] 🟢 Viertel-„Persönlichkeit“ als Steckbrief („Gràcia: hippe Plätze, kleine Bars, ruhig nach 1 Uhr“). (M) Status: PR, Zeile „Steckbrief“ auf jeder Viertel-Karte aus den Zahlen (stärkste Merkmale, nachts eher ruhig/laut als Schätzung; keine Aussage zu Uhrzeiten oder „hip“) [dc-task:2431634739]
 303. [rejected: die Gruppen-Abstimmung /wahl im offenen PR #308 deckt das ab (mehrere Unterkünfte, 👍/👎 je Person, Stand nach Zustimmung); eine Wisch-Oberfläche wäre eine dritte Abstimmseite daneben] 🟢 „Tinder für Unterkünfte“: Gruppe swiped, Matches werden angezeigt. (M)  [dc-task:0422514033]
-304. 🟢 Glücksrad, wenn sich die Gruppe nicht einigen kann. (S)
+304. [x] 🟢 Glücksrad, wenn sich die Gruppe nicht einigen kann. (S) Status: PR, Glücksrad über die bis zu 3 besten Viertel im Viertel-Finder (ab 2 Personen) [dc-task:4060187671]
 305. 🟢 Viertel-Bingo für die Reise (Challenges). (S)
 306. 🟢 Erinnerungs-Karte nach der Reise: wo wart ihr, Fotos, Bewertungen. (M)
 307. 🟢 Reise-Wrapped am Jahresende („Du warst 4× in Party-Vierteln“). (S)
@@ -597,7 +597,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 494. 🟢 Mehrere Reisen verwalten und vergleichen („Barcelona vs. Lissabon“). (M)
 495. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ liefert Städte nach Gruppe, Budget und Monat. (L)
 496. 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M)
-497. 🟢 Glücksrad, wenn zwei Viertel gleichauf liegen. (S)
+497. [x] 🟢 Glücksrad, wenn zwei Viertel gleichauf liegen. (S) Status: PR, deckt das Glücksrad aus I-304 ab
 498. 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M)
 499. 🟢 Lärmkarten der Städte (EU-Lärmrichtlinie) als Ebene auf der Karte. (L)
 500. 🟢 Barrierefreie Reise als eigener Modus (Stufen, Aufzug, `wheelchair=yes`). (M)
