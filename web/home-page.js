@@ -201,9 +201,11 @@
     });
   }
 
-  // FAQ-Fragen sind verlinkbar: passender Anker öffnet die Frage
+  // FAQ-Fragen sind verlinkbar: passender Anker öffnet die Frage. Auf die Hilfe-Seite umgezogene Fragen leiten dorthin.
   (() => {
-    const open = () => { const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; };
+    const open = () => {
+      if (/^#faq-(passt|freunde|staedte|nur-airbnb)$/.test(location.hash)) location.replace((document.documentElement.lang === 'en' ? '/en/help' : '/hilfe') + location.hash);
+      const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; };
     open(); addEventListener('hashchange', open);
   })();
 

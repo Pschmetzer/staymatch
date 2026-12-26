@@ -37,3 +37,13 @@ test('Skript-Adressen: nur Service Worker, Rechen-Worker und Leaflet', () => {
   for (const s of ['/sw.js', '/score-worker.js?v=1&core=x', '/vendor/leaflet/leaflet.js']) assert.equal(scriptUrl(s, base), s);
   for (const s of ['https://evil.example/sw.js', '//evil.example/x.js', 'data:text/javascript,1', '/app.js']) assert.equal(scriptUrl(s, base), null, s);
 });
+
+// style-src 'self' auf /app: ein per Skript angelegtes <style> wird verworfen, Regeln gehören in app.css
+test('App-Skripte legen kein <style> an; Maßstabsleiste und Kompakt-Tabelle sind in app.css geregelt', () => {
+  const scripts = [...fs.readFileSync(path.join(web, 'app.html'), 'utf8').matchAll(/<script src="([\w.-]+\.js)"/g)].map(m => m[1]);
+  for (const f of scripts) assert.doesNotMatch(fs.readFileSync(path.join(web, f), 'utf8'), /createElement\(\s*['"]style['"]/, f);
+  const css = fs.readFileSync(path.join(web, 'app.css'), 'utf8');
+  assert.match(css, /#map \.leaflet-control-scale-line \{[^}]*var\(--card\)/);
+  // .sr in den Tabellen-Links ist absolut positioniert und verbreitert sonst die ganze Seite
+  assert.match(css, /#compactTable \{[^}]*position:relative/);
+});
