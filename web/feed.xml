@@ -18,6 +18,15 @@
 &lt;ul&gt;
 &lt;li&gt;Auf der Druckseite der Top 3 gibt es „Als Bild speichern“ (und „Bild teilen“, wo der Browser das kann): Viertel, Preis pro Kopf und Punkte als PNG für den Gruppenchat.&lt;/li&gt;
 &lt;li&gt;Das Bild entsteht auf deinem Gerät, ohne Fotos und Links. „ohne Preise“ aus dem Popup gilt auch hier.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.&lt;/li&gt;
+&lt;li&gt;Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.&lt;/li&gt;
+&lt;li&gt;Plugin: Das Panel lässt sich in der Chrome-Seitenleiste zeigen (neue Berechtigung „sidePanel“).&lt;/li&gt;
+&lt;li&gt;Plugin: „Hier merken“ speichert eine Unterkunft von jeder Seite mit selbst eingetragenem Preis (neue Berechtigung „activeTab“).&lt;/li&gt;
+&lt;li&gt;Zum Selbstbauen: Lesezeichen für Safari und Handy sowie ein Userscript.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Liegt ein Montag in eurer Reise, steht dabei, wie viele Museen dann zu haben.&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
