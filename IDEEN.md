@@ -846,7 +846,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## G. Plugin auf der Suchseite 🧩
 703. 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S)
-704. 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S)
+704. [x] 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S) Status: erledigt, bereits auf main (👍/👎 je Top-Karte im Panel, R6-55, voteButtons in content-search.js). [dc-task:3075386234]
 705. 🟠 Klick im Panel scrollt zur Karte auf der Seite und hebt sie hervor, statt einen Tab zu öffnen. (S)
 706. 🟠 Einstellung: Links im gleichen Tab öffnen. (S)
 707. 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S)
