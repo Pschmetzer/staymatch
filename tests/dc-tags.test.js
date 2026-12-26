@@ -1,0 +1,26 @@
+// Zusatz-Tags auf der Viertelkarte: nur was in OpenStreetMap eingetragen ist
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const C = require('../web/core.js');
+require('../web/scoring.js');
+const I = require('../web/insights.js');
+
+const a = { lat: 50, lon: 10 };
+const at = (m, cat, tags) => ({ lat: 50 + m / 111320, lon: 10, cat, tags });
+
+test('vegan und vegetarisch: nur Lokale mit yes oder only im Umkreis', () => {
+  const x = I.accessFacts(a, [
+    at(10, 'food', { amenity: 'restaurant', 'diet:vegan': 'only' }),
+    at(20, 'chill', { amenity: 'cafe', 'diet:vegetarian': 'yes' }),
+    at(30, 'food', { amenity: 'restaurant', 'diet:vegan': 'no' }),
+    at(2000, 'food', { amenity: 'restaurant', 'diet:vegan': 'yes' }),
+  ], 800);
+  assert.deepEqual([x.vegan, x.vegetarian], [1, 2]);
+});
+
+test('die Overpass-Abfrage holt die Zusatz-Spalten, ältere Dateien dürfen ohne sie sein', () => {
+  for (const f of ['diet:vegan', 'diet:vegetarian']) {
+    assert.ok(C.overpassQuery([0, 0, 1, 1]).includes(`"${f}"`), f);
+    assert.ok(C.OPTIONAL_FIELDS.includes(f), f);
+  }
+});

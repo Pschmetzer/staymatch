@@ -36,6 +36,7 @@
     'Stufenfreie Station {m} m entfernt (laut OpenStreetMap).': 'Step-free station {m} m away (according to OpenStreetMap).',
     '1 Ort, der Hunde erlaubt': '1 place that allows dogs',
     '{n} Orte, die Hunde erlauben': '{n} places that allow dogs',
+    'Lokale mit Angabe in OpenStreetMap: {v} vegan, {g} vegetarisch oder vegan.': 'Places tagged in OpenStreetMap: {v} vegan, {g} vegetarian or vegan.',
     '1 Spielplatz im Umkreis': '1 playground nearby',
     '{n} Spielplätze im Umkreis': '{n} playgrounds nearby',
     'Kompakt als Tabelle': 'Compact table',
