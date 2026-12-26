@@ -33,7 +33,7 @@
 <li>Search pages you open one after another are collected locally so they can be scored together (2 hours, restarting with each new page).</li>
 <li>None of this is sent to us or to third parties. The data stays until you delete it: popup → “Delete all”, or remove the extension. There is no automatic deletion yet.</li>
 <li>It writes to the clipboard only when you click “Copy”. “Report a problem” opens a GitHub form with the version number and counts (no address, no page content); nothing is sent until you submit it there.</li>
-<li>Permissions: <code>storage</code>, access to Airbnb pages (to read the open page) and to the StayMatch website (to take over your trip). The extension has no background script and makes no network calls in its code; preview images in the popup load from Airbnb’s image server (<code>muscache.com</code>).</li>
+<li>Permissions: <code>storage</code>, <code>sidePanel</code> (shows your picks in the browser side panel), <code>activeTab</code> (address and title of the tab when you open the popup, for “Save this page”), access to Airbnb pages (to read the open page) and to the StayMatch website (to take over your trip). The extension has no background script and makes no network calls in its code; preview images in the popup load from Airbnb’s image server (<code>muscache.com</code>).</li>
 </ul>
 
 <h2 id="finder">Neighborhood finder (website)</h2>
@@ -81,6 +81,6 @@
 <p>Privacy requests (access, deletion) and anything with personal data: <a href="https://github.com/Pschmetzer/staymatch/security/advisories/new" rel="noopener">confidential report on GitHub</a>, with “Datenschutzanfrage” (privacy request) in the title; a GitHub account is required. General questions without personal data: <a href="https://github.com/Pschmetzer/staymatch/issues" rel="noopener">open an issue in the repository</a>. Issues are public.</p>
 <div class="todo" role="note"><b>Note:</b> An email address for privacy questions and the responsible party are not given here yet. Until then, use the two routes above. See the <a href="/impressum" hreflang="de">legal notice (German)</a>.</div>
 
-<p>StayMatch is an independent project and not affiliated with Airbnb. Airbnb is a trademark of Airbnb, Inc.</p>
+<p>StayMatch is an independent project and not affiliated with Airbnb. Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC.</p>
 </main>
 <footer><a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="/en">Home</a></footer></body></html>

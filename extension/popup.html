@@ -21,6 +21,20 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 <header><h1>Stay<span>Match</span></h1><div class="muted" data-i18n="popup.privacy">Lokal gespeichert, verlässt deinen Browser nicht.</div></header>
 <div id="pageStatus" class="muted" role="status" style="padding:4px 14px;font-size:12px"></div>
 <div style="padding:0 14px 4px;font-size:12px"><button id="checkPage" class="lnk" aria-expanded="false" aria-controls="checkOut" data-i18n="popup.check">Seite prüfen</button><div id="checkOut" role="status"></div></div>
+<div style="padding:0 14px 4px;font-size:12px"><button id="sideOpen"class="lnk" data-i18n="popup.side.open" hidden>In der Seitenleiste zeigen</button></div>
+<div id="keepHere" style="padding:0 14px 6px;font-size:12px" hidden><button id="keepOpen" class="lnk" aria-expanded="false" aria-controls="keepForm" data-i18n="popup.keep.open">Hier merken</button>
+<form id="keepForm" hidden novalidate>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.keep.name">Name</span> <input id="keepTitle" maxlength="300" required style="width:100%;box-sizing:border-box;font:inherit"></label>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.keep.price">Preis</span> <input id="keepPrice" type="number" min="1" step="any" inputmode="decimal" required style="width:80px;font:inherit"></label>
+<label><span class="sr" data-i18n="popup.keep.currency">Währung</span> <input id="keepCurrency" value="€" maxlength="4" style="width:42px;font:inherit"></label>
+<label><span class="sr" data-i18n="popup.keep.unit">Preis gilt</span> <select id="keepUnit" style="font:inherit"><option value="night" data-i18n="popup.keep.night">pro Nacht</option><option value="total" data-i18n="popup.keep.total">gesamt</option></select></label>
+<div id="keepNightsRow" hidden><label style="display:block;margin-top:4px"><span data-i18n="popup.keep.nights">Nächte</span> <input id="keepNights" type="number" min="1" step="1" inputmode="numeric" style="width:60px;font:inherit"></label></div>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.keep.place">Ort (optional)</span> <input id="keepPlace" maxlength="120" style="width:100%;box-sizing:border-box;font:inherit"></label>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.keep.note">Notiz (optional)</span> <input id="keepNote" maxlength="5000" style="width:100%;box-sizing:border-box;font:inherit"></label>
+<button type="submit" class="lnk" data-i18n="popup.keep.save" style="margin-top:4px">Merken</button>
+</form>
+<div id="keepInfo" class="muted" role="status"></div></div>
+<div style="padding:0 14px 4px;font-size:12px"><button id="showPanel" class="lnk" data-i18n="popup.showPanel">Panel auf der Seite einblenden</button> <span id="showPanelInfo" class="muted" role="status"></span></div>
 <div id="profile"></div>
 <div id="trip"></div>
 <div id="wishProfile" style="padding:6px 14px;font-size:12px;border-bottom:1px solid #eee" hidden><button id="profileBtn" class="lnk" aria-pressed="false"></button> <span id="profileInfo" class="muted" role="status"></span></div>
@@ -52,6 +66,7 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 <label style="display:block;margin-top:4px"><span data-i18n="popup.scale">Textgröße im Panel:</span> <select id="optScale"><option value="1">100 %</option><option value="1.15">115 %</option><option value="1.3">130 %</option><option value="1.5">150 %</option></select></label>
 <label style="display:block"><input type="checkbox" id="optScoreOnly"> <span data-i18n="popup.scoreOnly">Screenshot-Modus: an den Karten nur die Punkte</span></label>
 <label style="display:block"><input type="checkbox" id="optBlind"> <span data-i18n="popup.blind">Blindverkostung: Fotos auf der Suchseite ausblenden</span></label>
+<div id="blindStats" class="muted" role="status"></div>
 <div style="margin-top:4px"><span data-i18n="popup.copyTexts">Kopiertexte:</span> <label><input type="checkbox" id="optNoPrices"> <span data-i18n="popup.noPrices">ohne Preise</span></label> <label><input type="checkbox" id="optNoEmoji"> <span data-i18n="popup.noEmoji">ohne Emojis</span></label> <label><input type="checkbox" id="optMarkdown"> <span data-i18n="popup.markdown">als Markdown-Tabelle</span></label></div>
 <div style="margin-top:4px"><button id="pause" class="lnk" data-i18n="popup.pause.start">Spuren-Pause: 1 Stunde ohne Verlauf</button> <span id="pauseInfo" class="muted"></span></div>
 <div style="margin-top:4px"><button id="trips" class="lnk" data-i18n="popup.trips">Gebuchte Etappen kopieren</button> · <button id="ics" class="lnk" data-i18n="popup.ics">als Kalender (.ics)</button></div>
@@ -82,5 +97,6 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 <script src="extras.js"></script>
 <script src="import.js"></script>
 <script src="reminders.js"></script>
+<script src="manual.js"></script>
 <script src="popup.js"></script>
 </body></html>
