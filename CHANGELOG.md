@@ -4,6 +4,13 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel in Lissabon, Budapest und Amsterdam
+- Lissabon: kleine alte Gemeinden wie São Nicolau oder Mártires zählen nicht mehr als eigene Viertel.
+- Budapest: Wohnsiedlungen (lakótelep) zählen nicht mehr als Viertel.
+- Amsterdam: Gebäudenamen wie Verdi oder Gershwin zählen nicht mehr als Viertel.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)
 - Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.
 - Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.

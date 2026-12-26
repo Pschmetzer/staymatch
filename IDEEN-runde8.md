@@ -66,15 +66,15 @@ Legende:
 ## D. Datenqualität
 
 1. **D1** [BUG] Barcelona Eixample hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
-2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
-3. **D3** [BUG] Paris mischt Arrondissements, Quartiers und Vororte. Datei:Zeile —. in Arbeit (PR folgt)
-4. **D4** [BUG] Paris: Quartier Latin und Canal Saint-Martin fehlen. Datei:Zeile —. in Arbeit (PR folgt)
-5. **D5** [BUG] Lissabon: Mikro-Freguesias. Datei:Zeile —. in Arbeit (PR folgt)
-6. **D6** [BUG] Lissabon: Príncipe Real, Belém und Alcântara fehlen. Datei:Zeile —. in Arbeit (PR folgt)
-7. **D7** [BUG] Budapest: 155 von 260 Vierteln sind `suburb`. Datei:Zeile —. in Arbeit (PR folgt)
-8. **D8** [BUG] Budapest: Lakótelep-Siedlungen als Viertel. Datei:Zeile —. in Arbeit (PR folgt)
-9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. in Arbeit (PR folgt)
-10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. in Arbeit (PR folgt)
+2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. [rejected: die fünf „Poblenou“-Namen sind eigene amtliche Viertel, keine Dubletten; geprüft in PR #296] [dc-task:1374075930]
+3. **D3** [BUG] Paris mischt Arrondissements, Quartiers und Vororte. Datei:Zeile —. [x] Status: PR #296 (Arrondissements zählen nicht mehr als Viertel; Vororte fallen schon über maxKm weg). [dc-task:1235032224]
+4. **D4** [BUG] Paris: Quartier Latin und Canal Saint-Martin fehlen. Datei:Zeile —. [x] Schon auf main: „Quartier latin“ (OSM) und „Canal Saint-Martin“ (scripts/areas-extra.json) stehen in web/data/paris.json. [dc-task:1482380281]
+5. **D5** [BUG] Lissabon: Mikro-Freguesias. Datei:Zeile —. [x] 15 kleine alte Gemeinden (São Nicolau, Mártires, Sacramento u. a.) zählen nicht mehr als Viertel; Baixa, Chiado, Alfama, Mouraria bleiben. Status: PR [dc-task:1296767805]
+6. **D6** [BUG] Lissabon: Príncipe Real, Belém und Alcântara fehlen. Datei:Zeile —. [x] Schon auf main: alle drei stehen über scripts/areas-extra.json in web/data/lissabon.json. [dc-task:1977752642]
+7. **D7** [BUG] Budapest: 155 von 260 Vierteln sind `suburb`. Datei:Zeile —. [x] Status: PR #296 (Außenbezirke über 6 km und „Buda“/„Pest“ zählen nicht mehr; `suburb` ist in Budapest die amtliche Ebene und bleibt). [dc-task:4259963785]
+8. **D8** [BUG] Budapest: Lakótelep-Siedlungen als Viertel. Datei:Zeile —. [x] Namen mit „lakótelep“, „lakópark“ und „lakókert“ zählen nicht mehr als Viertel (neu: `match` in scripts/areas-extra.json). Status: PR [dc-task:1581814617]
+9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. [x] Status: PR #296 (mit D7 erledigt: „Pest“ und „Buda“ sind kein Viertel mehr). [dc-task:1589569077]
+10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. [x] Zuidas-Gebäudenamen (Verdi, Gershwin, Mahler u. a.) und Studentenwohnanlagen zählen nicht mehr als Viertel. Status: PR [dc-task:0286514478]
 11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. in Arbeit (PR folgt)
 12. **D12** [BUG] Rom: 149 Viertel inklusive Vororte. Datei:Zeile —. in Arbeit (PR folgt)
 13. **D13** [BUG] Rom: Rioni-Ebene fehlt. Datei:Zeile —. in Arbeit (PR folgt)

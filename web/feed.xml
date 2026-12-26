@@ -14,6 +14,18 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Viertel in Lissabon, Budapest und Amsterdam&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Lissabon: kleine alte Gemeinden wie São Nicolau oder Mártires zählen nicht mehr als eigene Viertel.&lt;/li&gt;
+&lt;li&gt;Budapest: Wohnsiedlungen (lakótelep) zählen nicht mehr als Viertel.&lt;/li&gt;
+&lt;li&gt;Amsterdam: Gebäudenamen wie Verdi oder Gershwin zählen nicht mehr als Viertel.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.&lt;/li&gt;
@@ -32,15 +44,27 @@
 &lt;li&gt;Der Vergleich nennt Abstand zur Bahn und zum Zentrum sowie die Preislage und bleibt beim Umsortieren offen.&lt;/li&gt;
 &lt;li&gt;Wunsch „Ruhig“: Bars und Clubs zählen weniger. Wunsch „Luxus“: Budget-Passung statt „Geheimtipp“.&lt;/li&gt;
 &lt;li&gt;Balken und Netzdiagramm zeigen den Anteil am Spitzenwert der Stadt; den Fairness-Regler gibt es nur mit Mitreisenden.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Reiseplaner für die Gruppe (IDEEN 237–241, 243–245)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Reiseplaner für die Gruppe (IDEEN 237–241, 243–245)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Neue Seite staymatch.pro/planen: Termin-Umfrage, Zimmerverteilung, Miete nach Zimmergröße oder per Zimmer-Auktion.&lt;/li&gt;
 &lt;li&gt;Kostenliste mit Ausgleich und CSV im Splitwise-Format, Budget je Person mit passender Airbnb-Suche.&lt;/li&gt;
 &lt;li&gt;Anreise aus verschiedenen Städten mit fairen Treffpunkten, Aufgabenliste und Packliste.&lt;/li&gt;
 &lt;li&gt;Alles bleibt im Browser; geteilt wird der Plan als Link, ohne Server.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Plugin: „Unsere Top 3“ als Bild (IDEEN 404, 405)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Plugin: „Unsere Top 3“ als Bild (IDEEN 404, 405)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Auf der Druckseite der Top 3 gibt es „Als Bild speichern“ (und „Bild teilen“, wo der Browser das kann): Viertel, Preis pro Kopf und Punkte als PNG für den Gruppenchat.&lt;/li&gt;
 &lt;li&gt;Das Bild entsteht auf deinem Gerät, ohne Fotos und Links. „ohne Preise“ aus dem Popup gilt auch hier.&lt;/li&gt;
