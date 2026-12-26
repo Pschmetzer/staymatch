@@ -803,7 +803,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 662. 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S)
 663. 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S)
 664. ✅ 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S) Status: PR, das Formular war schon ein `<form>`; ergänzt: Enter startet die Suche jetzt auch in Auswahlfeldern (im Namensfeld einer Person legt Enter weiter eine neue Person an) [dc-task:3472173113]
-665. 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S)
+665. ✅ 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S) Status: erledigt, bereits auf main: Knopf „↻ Nochmal versuchen“ (#retry) bei Fehlern, bei denen ein neuer Versuch helfen kann; im Browser geprüft [dc-task:1659911130]
 666. 🟠 Nach der Suche auf dem Handy automatisch zu den Ergebnissen scrollen. (S)
 667. 🟠 Auf dem Handy den „Suchen“-Knopf unten festhalten. (S)
 668. 🟠 Tab-Titel zeigt „✓ Ergebnis da“, wenn die Suche im Hintergrund-Tab fertig wird. (S)
