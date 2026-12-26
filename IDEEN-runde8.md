@@ -3,17 +3,17 @@
 Aus der Code-Prüfung von `origin/main` (Stand 6c76f4b, 2026-11-14) abgeleitet. Die Funde stammen aus dem Prüfauftrag und sind hier je Abschnitt festgehalten. Abgeglichen gegen [IDEEN-runde7.md](IDEEN-runde7.md).
 
 Legende:
-- **[BUG]**: echter Fehler oder Datenschutz-/Sicherheitsproblem mit Wirkung auf Nutzer oder Ergebnisse.
-- **in Arbeit (PR folgt)**: Eine der parallelen Sessions bearbeitet den Punkt (Zuordnung nach Bereich, siehe Hinweis am Ende).
-- **offen**: noch niemand zugeordnet.
-- Datei:Zeile steht nur, wo der Prüfauftrag eine Angabe macht. Sonst ist es mit „—“ markiert.
+- **[BUG]**: echter Fehler oder Datenschutz-/Sicherheitsproblem mit Wirkung auf Nutzer oder Ergebnisse. [rejected: Zeile der Legende, keine Aufgabe] [dc-task:0536037057]
+- **in Arbeit (PR folgt)**: Eine der parallelen Sessions bearbeitet den Punkt (Zuordnung nach Bereich, siehe Hinweis am Ende). [rejected: Zeile der Legende, keine Aufgabe] [dc-task:0307941743]
+- **offen**: noch niemand zugeordnet. [rejected: Zeile der Legende, keine Aufgabe] [dc-task:1223193914]
+- Datei:Zeile steht nur, wo der Prüfauftrag eine Angabe macht. Sonst ist es mit „—“ markiert. [rejected: Zeile der Legende, keine Aufgabe] [dc-task:2110313872]
 
 ## A. Neue Features für Nutzer
 
 1. **A1** Panel verschiebbar und andockbar, dazu Top-5-Ansicht. Datei:Zeile —. Status: PR (Verschieben und Andocken waren schon auf main, Top-5-Umschalter im Panel neu).
-2. **A2** „Seit deinem letzten Besuch“: neue Karten, gesunkene Preise, verschwundene Treffer aus dem Pool-Vergleich. Datei:Zeile —. offen.
-3. **A3** Preisverlauf je Stadt als Median mit Zeitstempel. Datei:Zeile —. offen.
-4. **A4** Erinnerung vor Ablauf der kostenlosen Stornierung (`cancellation.until`, `chrome.alarms`) plus .ics-Export. Datei:Zeile —. offen.
+2. **A2** „Seit deinem letzten Besuch“: neue Karten, gesunkene Preise, verschwundene Treffer aus dem Pool-Vergleich. Datei:Zeile —. [x] schon auf main (`sinceLastVisit`, Zeile im Panel in `content-search.js`, Test `ext-f3-since`). [dc-task:2766346459]
+3. **A3** Preisverlauf je Stadt als Median mit Zeitstempel. Datei:Zeile —. Status: PR (Verlauf je Stadt mit Suchtag, Median je Nacht und Anreise unter „Mehr zu dieser Seite“; das Preis-Protokoll gab es schon, aber ohne Zeitstempel und Anzeige). [dc-task:3111865091]
+4. **A4** Erinnerung vor Ablauf der kostenlosen Stornierung (`cancellation.until`, `chrome.alarms`) plus .ics-Export. Datei:Zeile —. [x] schon auf main (`reminders.js`, Wecker in `background.js`, Opt-in in den Optionen, `.ics` in Popup und Optionen, Test `ext-f4-reminders`). [dc-task:0390018330]
 5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. offen.
 6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. in Arbeit (PR folgt)
 7. **A7** Options-Seite (`options_ui`) für Import, Export, Löschen und Panel-Position. Datei:Zeile —. in Arbeit (PR folgt)

@@ -56,6 +56,8 @@ test('Gewichte nach Aufenthaltsdauer: Kurztrip und lange Reise, eigene Regler bl
   assert.ok(SM.stayWeights(p, w, 2).transit > w.transit);
   assert.ok(SM.stayWeights(p, w, 14).shop > w.shop);
   assert.ok(SM.stayWeights(p, w, 14).sights <= 1);
+  assert.equal(SM.stayWeights(p, w, 14).daily, 0.3, 'R7-725: Supermärkte zählen auf langer Reise, auch wenn der Typ sie nicht wählt');
+  assert.equal(SM.stayWeights(p, w, 2).daily, w.daily);
   const c = { name: 'B', custom: { party: 1 } };
   assert.deepEqual(SM.stayWeights(c, SM.weightsOf(c), 1), SM.weightsOf(c));
   assert.match(SM.stayNote(1), /Kurztrip/); assert.equal(SM.stayNote(5), '');
