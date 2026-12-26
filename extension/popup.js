@@ -39,7 +39,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'pot', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -74,11 +74,22 @@ async function load() {
   }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
+  renderPot(all.pot);
   extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
 }
+
+// R7-642: Budget-Topf über Etappen; gespeichert unter „pot“, leeres Gesamtbudget schaltet ihn aus
+function renderPot(pot) {
+  $('potTotal').value = pot?.total || ''; $('potNights').value = pot?.nights || ''; $('potFrom').value = pot?.from || '';
+}
+for (const id of ['potTotal', 'potNights', 'potFrom']) $(id).onchange = async () => {
+  const total = Math.round(Number($('potTotal').value)), nights = Math.round(Number($('potNights').value));
+  if (total > 0 && nights > 0) await chrome.storage.local.set({ pot: { total, nights, from: $('potFrom').value || I.localDay() } });
+  else await chrome.storage.local.remove('pot');
+};
 
 function profile(items) {
   const liked = items.filter(i => i.vote === 1);
@@ -531,7 +542,7 @@ async function wipe(k, backup) {
     zwischenspeicher: I.WIPE.zwischenspeicher,
     reise: I.WIPE.reise,
     // R7 E: „Reise vergessen“: Reise, Sammlung und die Unterkünfte mit diesem Anreisedatum; der Rest bleibt
-    'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || x === 'priceLog' || x === 'visits' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
+    'diese reise': x => x === 'trip' || x === 'pot' || x === 'pool' || x === 'lastSearch' || x === 'priceLog' || x === 'visits' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
     alles: x => x !== 'settings',
   }[k];
   const del = keys.filter(pick);

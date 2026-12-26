@@ -205,7 +205,7 @@
     const sp = P.searchParams(location.href), sf = P.searchFilters(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
-    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'friendLikes', 'stats', 'visits', 'hints']), getTrip(), allListings()]);
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'friendLikes', 'stats', 'visits', 'hints', 'pot']), getTrip(), allListings()]);
     if (run !== runNo) return; // R6-159: inzwischen läuft ein neuerer Lauf oder die Suche wurde verlassen (oder zurückgesetzt)
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
@@ -280,7 +280,12 @@
     const tripBudget = trip?.budget ? converted ?? trip.budget : totalMode ? converted ?? quick.budgetTotal ?? null : null;
     const nightBudget = !trip?.budget && !totalMode && converted != null ? converted : quick.budgetNight;
     const budgetCur = ownValue ? (converted != null ? pageCurrency : ownCur || pageCurrency || null) : null;
+    // R7-642: Budget-Topf (Popup) geht vor Reise- und eigenem Budget; ohne Kurs für die Seitenwährung gilt er nicht
+    const pot = sp.flexible ? null : R.potBudget(stored.pot, items, { checkin: sp.checkin, nights });
+    const potValue = pot?.budget && pageCurrency ? R.convertCurrency(pot.budget, '€', pageCurrency) : null;
     const ctx = { ownBed: !!quick.ownBed, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems), seen, disliked, known, wishes: quick.wishes };
+    if (pot) ctx.pot = pot;
+    if (potValue) Object.assign(ctx, { budget: potValue, tripNights: null, budgetPerNight: null, budgetCurrency: pageCurrency, budgetFrom: null });
     const ranked = R.rankListings(listings, ctx);
     // R7 E: Merklisten von Freunden („Lena mag das“), nur aus dem, was du im Popup eingefügt hast
     const fl = stored.friendLikes || {};
@@ -700,6 +705,9 @@
       lacking.length ? h('div', { class: 'err muted' }, SMC.warnText(t('search.lacking', { list: lacking.join(', ') }))) : null,
       budgetRow,
       trip?.budget ? null : budgetModeUi,
+      ctx.pot ? h('div', { class: 'muted', role: 'status' }, ctx.pot.budget
+        ? t('search.pot.line', { budget: R.money(ctx.budget || ctx.pot.budget, ctx.budget ? ctx.budgetCurrency : '€'), rest: R.money(ctx.pot.rest, '€') }) + (ctx.pot.saved > 0 ? t('search.pot.saved', { saved: R.money(ctx.pot.saved, '€') }) : '')
+        : t('search.pot.empty'), ctx.pot.unknown ? t('search.pot.unknown', { n: ctx.pot.unknown }) : '') : null,
       ctx.budgetFrom ? h('div', { class: 'muted' }, t('search.budget.converted', { from: R.money(ctx.budgetFrom.value, ctx.budgetFrom.currency), to: R.money(ctx.budget || ctx.budgetPerNight, ctx.budgetCurrency) })) : null,
       !trip?.budget && !quick.budgetNight && lastView.priceMax ? h('button', { onclick: () => setQuick({ budgetNight: lastView.priceMax, budgetMode: 'night', budgetTotal: null, budgetCurrency: pageCur }) }, t('search.budget.fromFilter', { v: `${lastView.priceMax}${pageCur ? ' ' + pageCur : ''}` })) : null,
       darkTip,
@@ -926,7 +934,7 @@
       if (k.startsWith('l:')) {
         const id = k.slice(2), rest = cache.items.filter(i => i.id !== id);
         cache.items = c.newValue ? [...rest, SMC.migrateListing(c.newValue)] : rest;
-      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'min:sm-search'].includes(k)) cache.stored[k] = c.newValue;
+      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'pot', 'min:sm-search'].includes(k)) cache.stored[k] = c.newValue;
     }
   });
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen

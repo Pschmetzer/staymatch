@@ -201,6 +201,24 @@
     return ctx.budget || null;
   }
 
+  // R7-642: Budget-Topf über Etappen. pot = { total (€), nights, from (YYYY-MM-DD) }; gebucht = Etappen ab „from“.
+  // Was in früheren Etappen übrig blieb (oder fehlt), verteilt sich auf die restlichen Nächte.
+  // Die gesuchte Etappe selbst (gleiche Anreise) zählt nicht als ausgegeben. null: Topf gilt hier nicht.
+  function potBudget(pot, items, { checkin, nights } = {}) {
+    if (!(pot?.total > 0 && pot.nights > 0 && nights > 0) || !checkin || (pot.from && checkin < pot.from)) return null;
+    let spent = 0, booked = 0, unknown = 0;
+    for (const { booked: b } of items || []) {
+      if (!b || !b.checkin || b.checkin === checkin || (pot.from && b.checkin < pot.from)) continue;
+      const eur = b.total > 0 && b.nights > 0 ? convertCurrency(b.total, b.currency || '€', '€') : null;
+      if (eur == null) { unknown++; continue; }
+      spent += eur; booked += b.nights;
+    }
+    const rest = pot.total - spent, restNights = pot.nights - booked;
+    if (restNights <= 0 || rest <= 0) return { budget: null, rest: Math.round(rest), saved: 0, unknown };
+    return { budget: Math.round(rest / restNights * Math.min(nights, restNights)), rest: Math.round(rest),
+      saved: Math.round(pot.total / pot.nights * booked - spent), unknown };
+  }
+
   // Personenzahl: Wert auf der Airbnb-Seite (ctx.adults) hat Vorrang vor der Gruppe, Abweichung wird gemeldet
   function resolvePeople(ctx) {
     const trip = ctx.people || null, adults = ctx.adults || null;
@@ -860,6 +878,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, potBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
