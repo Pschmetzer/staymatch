@@ -107,3 +107,14 @@ test('272: Suche „spa“ fragt die passenden OSM-Merkmale ab', dom, async () =
   assert.match(asked[0], /\["leisure"~"\^\(spa\|sauna\)\$"\]\(around:5000,/);
   assert.deepEqual(w.errors, []);
 });
+
+test('273: Suche „stadium“ fragt die passenden OSM-Merkmale ab', dom, async () => {
+  const asked = [];
+  const w = boot({ fetch: places([{ lat: 52.52, lon: 13.4, tags: { name: 'Ort A' } }], asked) });
+  await search(w, 'Berlin');
+  press(w, 'stadium');
+  await until(() => /Ort A/.test($(w, 'tripList').textContent));
+  assert.match(asked[0], /\["leisure"="stadium"\]\(around:10000,/);
+  assert.ok(decodeURIComponent($(w, 'tripMore').querySelector('a').href).includes('Stadiontour Berlin'));
+  assert.deepEqual(w.errors, []);
+});

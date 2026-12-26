@@ -76,6 +76,7 @@
     happy: { label: t('🍹 Happy Hour'), r: 1500, q: ['["happy_hours"]'], note: t('Nur Lokale, die in OpenStreetMap eine Happy Hour eingetragen haben. Viele fehlen.') },
     fun: { label: t('🎤 Karaoke, Escape, Bowling'), r: 3000, q: ['["amenity"="karaoke_box"]', '["karaoke"="yes"]', '["leisure"~"^(escape_game|bowling_alley)$"]'], note: t('Für größere Gruppen vorher reservieren.') },
     spa: { label: t('💆 Wellness und Spa'), r: 5000, q: ['["leisure"~"^(spa|sauna)$"]', '["amenity"="public_bath"]'], note: t('Gruppentarife stehen nicht in OpenStreetMap: beim Anbieter danach fragen.') },
+    stadium: { label: t('🏟️ Stadien'), r: 10000, q: ['["leisure"="stadium"]'], note: t('Ob es Führungen gibt, steht auf der Website des Stadions.'), more: t('Stadiontour') },
   };
   async function overpass(q) {
     let err;
