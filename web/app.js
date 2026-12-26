@@ -576,7 +576,7 @@ async function geocode(city, signal, accept) { // accept: nur solche Treffer (Re
   if (signal) { if (signal.aborted) stop(); signal.addEventListener('abort', stop); }
   let results;
   try {
-    const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal: ctrl.signal });
+    const r = await fetch(C.nominatimUrl(city, LANG, 5), { signal: ctrl.signal }); // Sprache als Parameter, wie beim Vorabladen (gleiche Stadtnamen)
     if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
     results = await r.json();
   } catch (e) {
@@ -976,7 +976,7 @@ function computeRest(r) {
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   SM.annotateBonus(areas, pois, lastData.extras, r, $('checkin').value);
   const hush = wishes.includes('quiet') ? SM.quietWish : w => w; // R6-318
-  const ppl = people.map(p => ({ ...p, w: hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n)) })); // Kurztrip/lange Reise passt Gewichte leicht an
+  const ppl = people.map(p => ({ ...p, hill: wishes.includes('stairs'), w: hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n)) })); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;
@@ -1005,7 +1005,7 @@ function computeRest(r) {
   // Platzwechsel gegenüber der letzten Rechnung (nur bei gleichen Daten)
   const prev = lastView && lastView.data === lastData && lastView.sortMode === sortMode ? new Map(lastView.ranked.map((a, i) => [areaKey(a), i])) : null;
   ranked.forEach((a, i) => { a.delta = prev && prev.has(areaKey(a)) ? prev.get(areaKey(a)) - i : null; });
-  lastView = { data: lastData, sortMode, better, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
+  lastView = { data: lastData, sortMode, better, ranked, pool, okAreas, byTotal, ppl, r, pois, geo, minDist, stats: SM.cityStats(SM.withPlaces(areas)), medCentre: SM.quantile(okAreas.map(a => a.centerDist), 0.75),
     awards: areaAwards(ranked, ppl), relevant, anchor: anchorOk() ? anchorPt : null };
   const excluded = SM.sortAreas(withData.filter(a => a.vetoes.length), 'fair');
   if (!ranked.length) {
@@ -1025,7 +1025,10 @@ function computeRest(r) {
     return;
   }
   emptyActions([]);
-  say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + noDaily + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
+  // Werden nicht alle gezeigt, steht die Zahl der gezeigten vorne („Top 8 von 251“)
+  const counts = { n: ranked.length, a: okAreas.length, p: pois.length }, cut = ranked.length < okAreas.length, notes = vetoNote + emptyNote + noDaily + thinNote;
+  if (cut) say($('status'), (solo() ? t('Top {n} von {a} Vierteln für dich ({p} Orte ausgewertet).', counts) : t('Top {n} von {a} Vierteln für eure Gruppe ({p} Orte ausgewertet).', counts)) + notes);
+  else say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + notes + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
   if (document.documentElement.dataset.staymatchExtension) extText();

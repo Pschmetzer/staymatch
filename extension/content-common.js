@@ -153,7 +153,13 @@
     cacheChange(KEY(id), item);
     chrome.storage.local.set({ [KEY(id)]: item }).catch?.(e => console.debug('StayMatch:', e));
   }
-  async function getTrip() { return (await chrome.storage.local.get('trip')).trip || null; }
+  // Nach dem Abreisetag gilt die Reise nicht mehr und wird gelöscht (mit den Namen der Mitreisenden)
+  async function getTrip() {
+    const trip = (await chrome.storage.local.get('trip')).trip || null;
+    if (!window.StayMatchCore.tripOver(trip)) return trip;
+    await chrome.storage.local.remove(['trip', 'tripFrom']);
+    return null;
+  }
 
   // R6-86: zuletzt fokussiertes Element der Seite (nicht unseres), damit „Schließen“ den Fokus dorthin zurückgibt
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
@@ -705,7 +711,14 @@
   const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, sourceIcon, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  // R7-501: Rabatt-Hinweis mit den Daten, für die er gilt
+  function dealText(kind, sp) {
+    if (kind !== 'lastMinute' && kind !== 'earlyBird') return null;
+    const deal = t('deal.' + kind), day = d => I18n.date(new Date(d + 'T12:00:00'), { day: 'numeric', month: 'short' });
+    return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
+  }
+
+  const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
