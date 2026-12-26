@@ -52,22 +52,22 @@ export function parseChangelog(text) {
 }
 
 export function renderFeed(text) {
-  const { entries: sections, errors } = parseChangelog(text);
+  const { entries, errors } = parseChangelog(text);
   if (errors.length) throw new Error(errors.join('\n'));
-  // Mehrere Abschnitte mit demselben Namen (zusammengeführte „Unveröffentlicht“) sind ein Eintrag: Atom-IDs müssen eindeutig sein
-  const entries = [];
-  for (const e of sections) {
-    const same = entries.find(x => x.name === e.name);
-    if (same) { same.body += `\n\n${e.body}`; if (e.date > same.date) same.date = e.date; } else entries.push({ ...e });
-  }
   if (!entries.length) throw new Error('CHANGELOG.md hat keine Abschnitte');
   const stamp = d => `${d}T00:00:00Z`;
   const updated = entries.map(e => e.date).sort().at(-1);
   const slug = n => n.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '');
   const title = e => /^\d/.test(e.name) ? `StayMatch ${e.name}` : `StayMatch: ${e.name} (Stand ${e.date})`;
-  const items = entries.map(e => `  <entry>
+  // Atom-IDs müssen eindeutig sein: gleichnamige Abschnitte („Unveröffentlicht“) werden von unten gezählt, ältere IDs bleiben so stabil
+  const seen = new Map(), ids = entries.map(() => '');
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const base = slug(entries[i].name), n = (seen.get(base) || 0) + 1;
+    seen.set(base, n); ids[i] = n > 1 ? `${base}-${n}` : base;
+  }
+  const items = entries.map((e, i) => `  <entry>
     <title>${xml(title(e))}</title>
-    <id>tag:staymatch.pro,2026:changelog:${xml(slug(e.name))}</id>
+    <id>tag:staymatch.pro,2026:changelog:${xml(ids[i])}</id>
     <updated>${stamp(e.date)}</updated>
     <link rel="alternate" type="text/html" href="${xml(SOURCE)}"/>
     <content type="html">${xml(mdToHtml(e.body))}</content>

@@ -12,7 +12,8 @@
   const T = window.__STAYMATCH_TEST__ || {}; // nur in Tests gesetzt (Zeiten kürzen, Funktionen erreichen)
   const REPORT_URL = 'https://github.com/Pschmetzer/staymatch/issues/new';
   // Betrugsverdacht: Schritt-für-Schritt-Hilfe auf der Startseite (nur ein Link, das Plugin lädt dort nichts)
-  const SCAM_HELP_URL = 'https://staymatch.pro/#verdacht';
+  // R7-552: die Seite in der Sprache der Oberfläche; ohne Referrer, damit sie nicht erfährt, woher man kommt
+  const scamHelp = () => h('a', { href: I18n.lang() === 'en' ? 'https://staymatch.pro/en#verdacht' : 'https://staymatch.pro/#verdacht', target: '_blank', rel: 'noopener', referrerpolicy: 'no-referrer' }, t('room.scamHelp'));
   const KEY = id => 'l:' + id;
 
   // ---------- Speicher (ein Schlüssel pro Unterkunft, damit Tabs sich nicht überschreiben) ----------
@@ -113,6 +114,22 @@
     } catch {}
   }
   const isPaused = () => settings.pauseUntil > Date.now();
+  // Nr. 200: Fehler beim Lesen einer Seite nur lokal merken (die letzten 20), ansehen und leeren auf der Selbsttest-Seite.
+  // Ohne Adressen und lange Zahlen (Unterkunfts-Nummern); nichts wird gesendet.
+  const ERRORS = 20;
+  let errorQueue = Promise.resolve();
+  function logError(where, e) {
+    console.debug('StayMatch:', e);
+    const msg = String(e?.message || e).replace(/\bhttps?:\/\/\S+/g, '…').replace(/\d{5,}/g, '#').slice(0, 200);
+    errorQueue = errorQueue.then(async () => {
+      if (isPaused() || !chrome.runtime?.id) return;
+      const { errorLog } = await chrome.storage.local.get('errorLog');
+      const list = Array.isArray(errorLog) ? errorLog : [], last = list.at(-1);
+      const same = last && last.where === where && last.msg === msg;
+      const entry = { at: Date.now(), where, msg, n: same ? (last.n || 1) + 1 : 1 };
+      await chrome.storage.local.set({ errorLog: [...(same ? list.slice(0, -1) : list), entry].slice(-ERRORS) });
+    }).catch(() => {});
+  }
   // Sichtbare Meldung (einmal je Seite), wenn Speichern scheitert: sonst glaubt man, Notiz oder 👍 seien gesichert
   let warned = false;
   function storageWarning(e) {
@@ -199,7 +216,15 @@
 
   // Panel-Design: automatisch (System), hell oder dunkel – einstellbar im Popup
   const settings = { showBadges: true, theme: 'auto' };
-  const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : '';
+  // IDEEN 418: „automatisch“ folgt auch einer dunklen Seite (Airbnb oder ein Abdunkler), nicht nur dem System. Helle Seite: wie bisher das System.
+  function darkPage() {
+    for (const e of [document.body, document.documentElement]) {
+      const m = e && getComputedStyle(e).backgroundColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/);
+      if (m && (m[4] === undefined || +m[4] > 0.5)) return (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 < 0.35; // durchsichtig: nächstes Element fragen
+    }
+    return false;
+  }
+  const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : darkPage() ? ' dark' : '';
   // Panel-Position: links/rechts angedockt (panelSide) oder frei verschoben (panelPos = linke obere Ecke in px); Standard rechts unten
   // R6-48: unter 520 px sitzt das Panel als Blatt am unteren Rand; eine gemerkte Position gilt dort nicht
   const narrow = () => innerWidth < 520;
@@ -288,7 +313,7 @@
     applySide();
     for (const id of ['sm-search', 'sm-room', 'sm-error']) {
       const box = rootOf(id)?.querySelector('.box');
-      if (box) { box.classList.toggle('dark', settings.theme === 'dark'); box.classList.toggle('light', settings.theme === 'light'); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
+      if (box) { box.classList.toggle('dark', themeClass() === ' dark'); box.classList.toggle('light', settings.theme === 'light'); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
     }
   }
   // R7 E: Textgröße 100–150 % (Popup)
@@ -296,7 +321,12 @@
   const settingsListeners = [];
   function setSettings(v) { for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, { showBadges: true, theme: 'auto' }, v || {}); window.StayMatchI18n?.setLang(settings.lang); applyTheme(); settingsListeners.forEach(f => f(settings)); }
   chrome.storage.onChanged?.addListener(ch => {
-    if (ch.settings) setSettings(ch.settings.newValue);
+    if (ch.settings) {
+      const wasOff = !!settings.overlayOff;
+      setSettings(ch.settings.newValue);
+      if (settings.overlayOff) for (const id of ['sm-search', 'sm-room', 'sm-error', 'sm-game']) document.getElementById(id)?.remove();
+      else if (wasOff) { SMC.search?.show(); SMC.room?.show(); }
+    }
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
     // R6-162: nur bei geänderter Reise, sonst setzt jedes erneute Schreiben desselben Stands das Panel zurück
     if (ch.trip && SMC.route && JSON.stringify(ch.trip.oldValue) !== JSON.stringify(ch.trip.newValue)) {
@@ -362,6 +392,7 @@
     .thumb { display: block; position: relative; width: 64px; height: 48px; margin-bottom: 4px; border-radius: 8px; overflow: hidden; }
     .thumb img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
     .err { border: 1px solid var(--warn); border-radius: 8px; padding: 8px; margin: 6px 0; }
+    a[href*="#verdacht"] { color: inherit; }
     a.btn { display: inline-block; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; text-decoration: none; }
     .box.min .body { display: none; }
     .mini { display: none; font-weight: 600; margin-top: 4px; } .box.min .mini { display: block; }
@@ -582,6 +613,8 @@
 
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
+    // Nr. 197: Overlay ausgeschaltet (Optionen): Such- und Unterkunfts-Panel nicht zeigen; Fehlermeldungen (Speicher) bleiben
+    if (settings.overlayOff && (id === 'sm-search' || id === 'sm-room' || id === 'sm-error')) { document.getElementById(id)?.remove(); closeLightbox(); return; }
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
@@ -664,6 +697,7 @@
     if (!alive()) return;
     if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
     if (e.repeat) return; // gehaltene Taste toggelt nicht im Dauertakt
+    if (settings.overlayOff) return; // Nr. 197: ohne Overlay keine unsichtbaren 👍/👎
     const t = e.composedPath?.()[0] || e.target;
     if (t?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t?.tagName || '')) return;
     const act = keys[e.code];
@@ -707,7 +741,7 @@
   const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK', focus: 'KeyP' };
   // Popup „Panel wieder einblenden“: geschlossene neu aufbauen, eingeklappte aufklappen (nie einklappen wie Alt+Shift+M)
   function revealPanels() {
-    if (!showPanels()) return false;
+    if (settings.overlayOff || !showPanels()) return false; // Nr. 197: Overlay aus, es gibt nichts einzublenden
     for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box?.classList.contains('min')) setMin(box, id, false); }
     say(t('panel.say.expanded'));
     return true;
@@ -715,7 +749,7 @@
   chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
     if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) {
       if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
-      else keys[COMMANDS[msg.command]]?.();
+      else if (!settings.overlayOff) keys[COMMANDS[msg.command]]?.(); // Nr. 197: auch Browser-Kürzel
     }
   });
 
@@ -727,6 +761,16 @@
   const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
+  // R6-37, R8-A9: Lage zum Viertel. Abstand nur mit Koordinaten; Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
+  function areaLines(area) {
+    const far = m => m >= 1000 ? `${I18n.dec((m / 1000).toFixed(1))} km` : `${m} m`;
+    return [
+      area?.dist != null ? h('div', { class: 'muted dist' }, t('search.distance', { d: far(Math.round(area.dist / 50) * 50), name: area.name })) : null,
+      // Die Sehenswürdigkeit gehört zum Viertel, ihr Abstand zählt ab dessen Zentrum (nicht ab der Unterkunft)
+      area?.poi ? h('div', { class: 'muted poi' }, t(area.poiM != null ? 'area.poiAt' : 'area.poi', { name: area.poi, area: area.name, d: far(Math.round(area.poiM / 50) * 50) })) : null,
+    ];
+  }
+
   // R7-501: Rabatt-Hinweis mit den Daten, für die er gilt
   function dealText(kind, sp) {
     if (kind !== 'lastMinute' && kind !== 'earlyBird') return null;
@@ -734,7 +778,7 @@
     return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
   }
 
-  const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
@@ -767,14 +811,14 @@
       if (location.href !== lastUrl) {
         const key = searchKey();
         lastUrl = location.href;
-        if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => console.debug('StayMatch:', e)); return; }
+        if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => logError('search', e)); return; }
         clearTimeout(emptyTimer); clearTimeout(roomTimer); // R6-158: kein Raum-Panel für eine schon verlassene Seite
         if (!roomId) document.getElementById('sm-room')?.remove();
         if (!isList(path)) { closeLightbox(); document.getElementById('sm-search')?.remove(); document.getElementById('sm-error')?.remove(); }
-        if (roomId) roomTimer = setTimeout(() => SMC.room.handle(roomId).catch(e => console.debug('StayMatch:', e)), T.roomDelay ?? 2000);
+        if (roomId) roomTimer = setTimeout(() => SMC.room.handle(roomId).catch(e => logError('room', e)), T.roomDelay ?? 2000);
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
       }
-      if (isList(path)) SMC.search.handle().catch(e => console.debug('StayMatch:', e));
+      if (isList(path)) SMC.search.handle().catch(e => logError('search', e));
       else if (roomId) SMC.room.refresh(roomId);
     }
     SMC.route = route;

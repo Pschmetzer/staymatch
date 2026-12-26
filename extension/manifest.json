@@ -106,6 +106,7 @@
         "parse.js",
         "rank.js",
         "hints.js",
+        "fakecheck.js",
         "extras.js",
         "pool.js",
         "reminders.js",
