@@ -270,7 +270,7 @@ Ideen dazu:
 224. 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S)
 225. 🟠 Lighthouse-Check in CI. (S)
 226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S) [x] Status: PR; Mermaid-Diagramm im Abschnitt „Architektur“. [dc-task:2081143010]
-227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S)
+227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S) [x] Status: PR; THIRD_PARTY.md, Abschnitt „Weitergabe von Daten“. [dc-task:2922946429]
 228. 🟠 graphify-Graph für das Repo, sobald es wächst. (S)
 
 ## 9. Features für die Gruppe 👯
