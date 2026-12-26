@@ -31,7 +31,9 @@
 <li>Reads only Airbnb pages that you open yourself. It makes no requests of its own to Airbnb and does not intercept network data.</li>
 <li>Stored locally in the extension’s storage (<code>chrome.storage.local</code>): listings you viewed or that were scored in search results (title, price, rating, location, image address), your 👍/👎, notes, price history, your trip (people, wishes, budget, scored neighborhoods), the last search address, filters, quick choices, settings and panel state.</li>
 <li>Search pages you open one after another are collected locally so they can be scored together (2 hours, restarting with each new page).</li>
-<li>None of this is sent to us or to third parties. The data stays until you delete it: popup → “Delete all”, or remove the extension. Your trip is also deleted after your check-out date, the next time the extension reads it.</li>
+<li>Only if you ask for it (options → “Sync settings through my Chrome account”, off by default), the extension copies display settings such as language, theme and panel side to <code>chrome.storage.sync</code>. Chrome transfers them through your Google account. Listings, likes, notes and the trip are never synced. Turning it off deletes the copy.</li>
+<li>Optional price alert (<code>notifications</code> permission, only after your click): compares the price of a stay you saved with 👍 when you open it again yourself. Reading errors are kept locally only (the last 20, without addresses) and shown on the self-test page.</li>
+<li>Otherwise none of this is sent to us or to third parties. The data stays until you delete it: popup → “Delete all”, or remove the extension. Your trip is also deleted after your check-out date, the next time the extension reads it.</li>
 <li>It writes to the clipboard only when you click “Copy”. “Report a problem” opens a GitHub form with the version number and counts (no address, no page content); nothing is sent until you submit it there.</li>
 <li>Permissions: <code>storage</code>, <code>sidePanel</code> (shows your picks in the browser side panel), <code>activeTab</code> (address and title of the tab when you open the popup, for “Save this page”), access to Airbnb pages (to read the open page) and to the StayMatch website (to take over your trip). The extension has no background script and makes no network calls in its code; preview images in the popup load from Airbnb’s image server (<code>muscache.com</code>).</li>
 </ul>
@@ -47,6 +49,9 @@
   </ul>
   Their privacy policies apply there.</li>
 <li>18 cities are preloaded on our own site, so Nominatim and Overpass are not needed for them (an anchor point you enter yourself is still looked up at Nominatim).</li>
+<li>Suggestions while you type a city: if no preloaded city matches, after 3 characters and a short pause what you typed and your IP address go to Photon (<code>photon.komoot.io</code>, komoot GmbH; <a href="https://photon.komoot.io/" rel="noopener">provider page</a>), even before you search.</li>
+<li>Only when you click “Show boundary” on a neighbourhood, its name, the city name and your IP address go to Nominatim, also for preloaded cities.</li>
+<li>Only when you click “Load weather and public holidays for these dates” under “Check your travel dates”, the coordinates of the city centre, your dates (or the same days of an earlier year) and your IP address go to Open-Meteo (<code>api.open-meteo.com</code> or <code>archive-api.open-meteo.com</code>; <a href="https://open-meteo.com/en/terms" rel="noopener">terms and privacy</a>). The same click asks Nager.Date for public holidays (<code>date.nager.at</code>: country, year, your IP address; <a href="https://date.nager.at/" rel="noopener">provider page</a>). If the site does not know the city’s country, the coordinates first go to Photon (<code>photon.komoot.io</code>, komoot GmbH; <a href="https://photon.komoot.io/" rel="noopener">provider page</a>).</li>
 <li>The font (Inter) and map library (Leaflet) are served by our own site.</li>
 </ul>
 
@@ -67,6 +72,7 @@
 <ul>
 <li>Server logs at the host (including the widget): Art. 6(1)(f) GDPR. Our legitimate interest is to deliver the website and run it securely and reliably.</li>
 <li>Place search, place data and map image from the OpenStreetMap services: Art. 6(1)(f) GDPR. Our legitimate interest is to provide the search and map you ask for. The map image loads only after your click.</li>
+<li>City suggestions, weather, public holidays and neighbourhood boundaries (Photon, Open-Meteo, Nager.Date, Nominatim): Art. 6(1)(f) GDPR. Our legitimate interest is to provide the information you ask for.</li>
 <li>Your requests to us: Art. 6(1)(f) GDPR (to answer them) and, when you exercise your rights, Art. 6(1)(c) GDPR (legal obligation).</li>
 <li>We currently base no processing on consent (point a) or on a contract (point b).</li>
 <li>Storage in the browser and extension: the data stays on your device; we do not receive it. Access to it is necessary for the functions you use (§ 25(2) no. 2 TDDDG).</li>

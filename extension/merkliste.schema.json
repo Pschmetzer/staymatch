@@ -420,6 +420,24 @@
             "null"
           ]
         },
+        "roomBadges": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "badgeLost": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "priceDrop": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "lastMinute": {
           "type": [
             "boolean",
@@ -564,21 +582,15 @@
             "null"
           ]
         },
-        "roomBadges": {
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "badgeLost": {
-          "type": [
-            "object",
-            "null"
-          ]
-        },
         "manual": {
           "type": [
             "boolean",
+            "null"
+          ]
+        },
+        "hostRating": {
+          "type": [
+            "number",
             "null"
           ]
         }
