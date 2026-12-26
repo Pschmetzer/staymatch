@@ -45,7 +45,7 @@ Legende:
 1. **B1** Viertel als Polygone statt Kreise. Datei:Zeile —. [rejected: braucht Grenzflächen. Die Stadtdaten speichern je Zeile nur einen Mittelpunkt (`out center` in `overpassQuery`), Zählung und Wertung laufen über den Umkreis, und viele OSM-Viertel sind reine Punkte ohne Fläche. Polygone hießen neue Abfrage mit Geometrie, deutlich größere Daten und zwei Darstellungen nebeneinander (vgl. 991 in IDEEN-runde4).] [dc-task:3645497832]
 2. **B2** Einbettbares Widget für Reiseblogs. Datei:Zeile —. Status: PR (`/widget?c=…&a=…`, nur vorab geladene Städte) [dc-task:2308533021]
 3. **B3** Sensitivitätsanzeige „bleibt vorn, solange Party ≥ 0,4“. Datei:Zeile —. [x] schon auf main (`sensitivity`/`sensitivityText` in `web/scoring.js`, Zeile an Platz 1, Test `r10-viertel-features`). [dc-task:0550819234]
-4. **B4** Konfidenz je Viertel aus der Datendichte. Datei:Zeile —. in Arbeit (PR folgt)
+4. **B4** Konfidenz je Viertel aus der Datendichte. Datei:Zeile —. [x] schon auf main (`confidence` in `web/scoring.js`, „Datenlage“ je Viertel, Test `r10-viertel-features`). [dc-task:2809005202]
 5. **B5** Gehzeit-Näherung mit Faktor 1,3 und Warnung bei Flüssen und Bahntrassen. Datei:Zeile —. in Arbeit (PR folgt)
 6. **B6** Share-Karte als Bild je Viertel. Datei:Zeile —. in Arbeit (PR folgt)
 7. **B7** Eigener Ruhe-Typ mit Lärmproxy (highway primary/trunk, railway, Bars bis 300 m). Datei:Zeile —. in Arbeit (PR folgt)
