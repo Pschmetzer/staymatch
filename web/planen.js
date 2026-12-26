@@ -561,6 +561,31 @@
     },
   });
 
+  // ---------- Fotos beim Einzug (IDEEN 800) ----------
+  const ARRIVE = [['door', say('Wohnungstür, Schloss und alle erhaltenen Schlüssel', 'Front door, lock and every key you got')],
+    ['meters', say('Zählerstände: Strom, Gas, Wasser (Zahl lesbar)', 'Meter readings: electricity, gas, water (digits readable)')],
+    ['walls', say('Wände, Türen und Böden in jedem Raum: Kratzer, Flecken', 'Walls, doors and floors in every room: scratches, stains')],
+    ['furniture', say('Sofa, Matratzen (Laken kurz anheben), Stühle und Tische', 'Sofa, mattresses (lift the sheet), chairs and tables')],
+    ['kitchen', say('Küche: Herd, Ofen, Kühlschrank, Arbeitsplatte, Geschirr', 'Kitchen: hob, oven, fridge, worktop, crockery')],
+    ['bath', say('Bad: Fugen, Schimmel, Abflüsse, Spiegel', 'Bathroom: grout, mould, drains, mirror')],
+    ['windows', say('Fenster, Rollläden, Balkon', 'Windows, blinds, balcony')],
+    ['devices', say('Fernseher, Waschmaschine, Klimaanlage (eingeschaltet)', 'TV, washing machine, air conditioning (switched on)')],
+    ['broken', say('Alles, was schon kaputt ist: Nahaufnahme und Foto mit Raum', 'Anything already broken: close-up and one showing the room')]];
+  cleaners.push((s, plan) => {
+    const d = s.arrive?.done && typeof s.arrive.done === 'object' ? s.arrive.done : {};
+    plan.arrive = { done: Object.fromEntries(ARRIVE.filter(([k]) => d[k] === true).map(([k]) => [k, true])) };
+  });
+  const listText = (items, done, extra = () => '') => items.map(([k, label]) => `${done[k] ? '✅' : '⬜'} ${label}${extra(k)}`).join('\n');
+  const tickBox = (id, done, key, label) => h('label', { class: 'chk' }, h('input', { id, type: 'checkbox', checked: done[key], onchange: ev => { done[key] = ev.target.checked; changed(); } }), h('span', {}, label));
+  sections.push({
+    id: 'einzug', title: say('Beim Einzug fotografieren', 'Photos to take on arrival'),
+    form(el) {
+      el.append(h('p', { class: 'hint' }, say('Direkt nach dem Ankommen, bevor ihr auspackt. So gibt es bei der Kaution keinen Streit. Vorhandene Schäden dem Gastgeber noch am selben Tag über den Airbnb-Chat schicken.', 'Right after arriving, before unpacking, so the deposit does not turn into an argument. Send existing damage to the host through the Airbnb chat the same day.')),
+        h('div', { class: 'pack' }, ARRIVE.map(([k, label]) => tickBox(`ar-${k}`, plan.arrive.done, k, label))),
+        copyButton(say('Foto-Liste kopieren', 'Copy the photo list'), () => listText(ARRIVE, plan.arrive.done)));
+    },
+  });
+
   // ---------- Rahmen: speichern, teilen, zeichnen ----------
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };

@@ -78,3 +78,11 @@ test('799: ein Abend je Nacht, verteilen und speichern', { skip }, () => {
   p.type('checkout', '2027-05-03');
   assert.equal(p.$('form-kochen').querySelectorAll('li').length, 2);
 });
+
+test('800: Foto-Liste abhaken, gemeinsamer Stand wird vereint', { skip }, () => {
+  const p = planen();
+  p.tick('ar-meters');
+  assert.deepEqual(p.stored().arrive.done, { meters: true });
+  assert.match(p.$('out-einzug').parentElement.textContent, /Zählerstände.*Kaution|Kaution.*Zählerstände/s);
+  assert.deepEqual(C.merge({ arrive: { done: { meters: true } } }, { arrive: { done: { door: true } } }).arrive.done, { meters: true, door: true });
+});

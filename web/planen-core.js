@@ -305,6 +305,7 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
       costs: byId(mine.costs, shared.costs),
       tasks: byId(mine.tasks, shared.tasks),
       pack: mine.pack, // jede Person packt für sich
+      arrive: { done: { ...mine.arrive?.done, ...shared.arrive?.done } },
       split: { ...mine.split, ...filled(shared.split) },
       cook: Object.fromEntries([...new Set([...Object.keys(mine.cook || {}), ...Object.keys(shared.cook || {})])].map(k => [k, { ...mine.cook?.[k], ...filled(shared.cook?.[k]) }])),
       stops: orMine('stops'), // die Reihenfolge ist Teil der Route, deshalb ganz oder gar nicht
