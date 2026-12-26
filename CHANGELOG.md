@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Bedienung (IDEEN 654 bis 663)
+- Nach dem Neuladen steht das letzte Ergebnis wieder da, ohne neue Abfrage.
+- Typ je Person als Emoji-Knöpfe statt Auswahlliste; doppelte Namen werden nummeriert.
+- Zeitraum-Schnellwahl (Wochenende, 3, 5, 7 Nächte) und zuletzt gesuchte Städte als Chips.
+- Budget mit Tausendertrennzeichen und Währungszeichen.
+
 ### Viertel-Finder: Reiseplanung (IDEEN 817 bis 825)
 - Personen oder ganze Typen ein- und ausschalten („Wer fährt mit?“), ohne neu zu suchen.
 - Je Person „Ab wann schläfst du?“; daraus ergibt sich, wie sehr Lärm zählt.
