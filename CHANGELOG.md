@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Reisemodus, Blick in die Straße (IDEEN 498, 500, 501, 504, 505)
+- Viertel-Finder: Reisemodus „Barrierefrei“, „Digital Nomad“, „Mit Kindern“ oder „Mit Hund“ zählt auf Knopfdruck die passenden Orte rund um die besten Viertel. Die Rangfolge bleibt.
+- Plugin: Auf der Unterkunftsseite führen Links zu Street View und Mapillary an die (ungefähre) Lage.
+- Plugin: Das Panel auf den Suchseiten lädt wieder.
+
 ### Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)
 - Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.
 - Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.
