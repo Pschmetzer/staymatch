@@ -182,7 +182,13 @@
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
   let pageFocus = ofPage(document.activeElement) ? document.activeElement : null;
   document.addEventListener('focusin', e => { if (ofPage(e.target)) pageFocus = e.target; }, true);
+  // ✕ heißt „für diese Seite geschlossen“: Blättern in derselben Suche oder erneutes Lesen baut das Panel nicht wieder auf.
+  // Nur im Speicher dieses Tabs; Alt+Shift+M, das Popup oder ein Klick auf eine Plakette holen es zurück.
+  const closedOn = new Map();
+  const pageKey = id => (id === 'sm-room' ? location.pathname.match(P.ROOM_RE)?.[1] : window.StayMatchPool.poolKey(location.href));
+  const reopen = () => closedOn.clear();
   function closePanel(id) {
+    if (id === 'sm-search' || id === 'sm-room') closedOn.set(id, pageKey(id));
     const el = document.getElementById(id);
     if (!el) return;
     // nur eingreifen, wenn der Fokus im Panel lag (oder schon verloren war): sonst schreibst du gerade auf der Seite
@@ -325,7 +331,7 @@
       const wasOff = !!settings.overlayOff;
       setSettings(ch.settings.newValue);
       if (settings.overlayOff) for (const id of ['sm-search', 'sm-room', 'sm-error', 'sm-game']) document.getElementById(id)?.remove();
-      else if (wasOff) { SMC.search?.show(); SMC.room?.show(); }
+      else if (wasOff) { reopen(); SMC.search?.show(); SMC.room?.show(); }
     }
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
     // R6-162: nur bei geänderter Reise, sonst setzt jedes erneute Schreiben desselben Stands das Panel zurück
@@ -615,6 +621,7 @@
     const { minimized = false } = opts;
     // Nr. 197: Overlay ausgeschaltet (Optionen): Such- und Unterkunfts-Panel nicht zeigen; Fehlermeldungen (Speicher) bleiben
     if (settings.overlayOff && (id === 'sm-search' || id === 'sm-room' || id === 'sm-error')) { document.getElementById(id)?.remove(); closeLightbox(); return; }
+    if (closedOn.has(id) && closedOn.get(id) === pageKey(id)) return;
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
@@ -715,6 +722,7 @@
   // R6-44: ein mit ✕ geschlossenes Panel wieder aufbauen (Alt+Shift+M); true, wenn jetzt eines da ist
   function showPanels() {
     if (['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) return true;
+    reopen();
     return !!(SMC.search?.show() || SMC.room?.show());
   }
   keys.KeyM = () => {
@@ -778,7 +786,7 @@
     return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
   }
 
-  const SMC = window.StayMatchContent = { logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, reopen, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
