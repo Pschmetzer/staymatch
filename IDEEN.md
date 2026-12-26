@@ -79,7 +79,7 @@ Ideen dazu:
 
 52. ✅ 🟠 Normierung relativ zur Stadt: In einem Dorf bekommt die einzige Bar 100 Punkte „Party“. Zusätzlich absolute Schwellen (z. B. ab 30 Bars = 100). (S) Status: PR (Bezugswert sinkt nie unter eine absolute Schwelle je Kategorie, Party: entspricht etwa 30 Bars) [dc-task:1689272787]
 53. ✅ 🟠 Parks zählen alle gleich, egal ob 200 m² oder Tiergarten. Nach Fläche gewichten. (M) Status: PR (Parks und Gärten mit Flächenangabe zählen nach Fläche; die Flächen holt erst der nächste Vorab-Abruf der Städte) [dc-task:0307425448]
-54. 🟠 Entfernungsabfall statt harter 800-m-Grenze: Bar in 100 m zählt mehr als in 790 m. (S)
+54. ✅ 🟠 Entfernungsabfall statt harter 800-m-Grenze: Bar in 100 m zählt mehr als in 790 m. (S) [x] bereits auf main (scoreAreas: ein Ort vor der Tür zählt 1, am Rand des Umkreises 0,5) [dc-task:4107301583]
 55. ✅ 🟠 Radius einstellbar („Wie weit wollt ihr laufen?“ 500 m / 1 km / 2 km). (S)
 56. ✅ (Runde 4: Regler −10…+10 je Kategorie pro Person, in Link und Speicher) 🟠 Eigene Schieberegler pro Person statt nur Typen. (M)
 57. 🟡 (Runde 4: über die Regler möglich, aber keine Prozentmischung zweier Typen) 🟠 Personen können mehrere Typen mischen („60 % Party, 40 % Sightseeing“). (S)
