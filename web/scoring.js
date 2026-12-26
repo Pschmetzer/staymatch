@@ -2,7 +2,7 @@
 (function (root) {
   // Kern (Kategorien, Typen, Entfernung) aus core.js: im Browser vorher geladen, in Node per require
   const C = root.StayMatchCore || (typeof require === 'function' ? require('./core.js') : null);
-  const { CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, distM, isGreen, isBeachTags, isPrivateGarden, placeChoices, remapKeys } = C;
+  const { CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, distM, opensLate, isGreen, isBeachTags, isPrivateGarden, placeChoices, remapKeys } = C;
   // Sprache: t() mit deutschem Text als Schlüssel (i18n.js); ohne i18n.js bleibt alles deutsch
   const I = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : { t: (s, p) => s.replace(/\{(\w+)\}/g, (m, k) => p && k in p ? p[k] : m), lang: () => 'de', locale: () => 'de' }), { t } = I;
   const cl = k => t(CATEGORIES[k].label), ll = k => I.lang() === 'en' ? cl(k).toLowerCase() : cl(k); // Kategorie: Anzeigename / mitten im Satz
@@ -128,7 +128,7 @@
   const parkWeight = m2 => (m2 ? Math.max(0.3, Math.min(4, Math.sqrt(m2 / 10000))) : 1);
   // Gewicht eines Orts in der Wertung (nicht bei den Anzahlen)
   const CAFE_WEIGHT = 0.5; // Cafés zeigen eher Innenstadt-Dichte als Ruhe (IDEEN 639): halb so viel wie ein Park
-  const LATE_WEIGHT = 1.5; // Bar oder Club, die bis mindestens 2 Uhr offen hat (Spalte late, nur vorab geladene Städte)
+  const LATE_WEIGHT = 1.5; // Bar oder Club, die bis mindestens 2 Uhr offen hat (Spalte late der vorab geladenen Städte, sonst opening_hours)
   // Bekanntheit: Zahl der Wikidata-Sitelinks (Spalte fame, nur vorab geladene Städte), 1 → 1, 10 → 2, ab 100 → 3.
   // Ein Wikidata-Eintrag ohne bekannte Zahl zählt leicht mehr als ein Ort ohne Eintrag.
   const fameWeight = t => (!t ? 1 : Math.max(t.wikidata ? 1.25 : 1, t.fame ? 1 + Math.min(2, Math.log10(+t.fame)) : 1));
@@ -136,7 +136,7 @@
   // auch in echt meist keinen Namen und bleiben voll.
   const UNNAMED_WEIGHT = 0.5;
   const wantsName = t => !!t && !!(t.amenity || t.shop || /^(museum|gallery|attraction)$/.test(t.tourism) || t.leisure === 'fitness_centre');
-  const poiWeight = p => (!p.name && wantsName(p.tags) ? UNNAMED_WEIGHT : 1) * (p.cat === 'sights' || p.cat === 'photo' ? fameWeight(p.tags) : p.cat === 'chill' ? (isCafe(p) ? CAFE_WEIGHT : parkWeight(areaOf(p))) : (p.cat === 'party' || p.cat === 'clubs') && p.tags && p.tags.late ? LATE_WEIGHT : 1);
+  const poiWeight = p => (!p.name && wantsName(p.tags) ? UNNAMED_WEIGHT : 1) * (p.cat === 'sights' || p.cat === 'photo' ? fameWeight(p.tags) : p.cat === 'chill' ? (isCafe(p) ? CAFE_WEIGHT : parkWeight(areaOf(p))) : (p.cat === 'party' || p.cat === 'clubs') && p.tags && (p.tags.late || opensLate(p.tags.opening_hours)) ? LATE_WEIGHT : 1);
   function dedupePois(pois) {
     const cell = 0.003, grid = new Map(), out = new Set();
     for (const p of [...pois].sort(byRank)) {
@@ -177,6 +177,29 @@
   const BEACH_WEIGHT = 3, BEACH_REACH = 1.875;
   const isBeach = p => isBeachTags(p.tags);
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
+  const shareOf = (p, type) => (!p || p.custom ? 0 : p.type === type ? (p.type2 ? 100 - (p.mix || 50) : 100) / 100 : p.type2 === type ? (p.mix || 50) / 100 : 0);
+  // IDEEN 426: Hotspot-Abzug für „Locals“. Touristen-Läden stehen nicht in den Daten; Näherung: viele Sehenswürdigkeiten,
+  // aber wenig Supermärkte, Bäcker und Apotheken. Ohne Alltags-Daten (noData) kein Abzug.
+  const HOTSPOT_POINTS = 25;
+  const hotspotPenalty = (norm, p) => (norm.noData === 'daily' ? 0 : Math.round(HOTSPOT_POINTS * Math.max(0, (norm.sights || 0) - (norm.daily || 0)) * shareOf(p, 'locals')));
+  // IDEEN 423: Radius je Typ. Party und Nachteule laufen weiter zur Bar oder zum Club (bei 800 m: 1,5 km), Chill will
+  // den Park vor der Tür (400 m; Cafés zählen ohnehin nur so weit). Gilt nur für diese Typen, eigene Regler wie gestellt.
+  const PARTY_REACH = 1.875, CHILL_REACH = 0.5;
+  const REACH_OF = { party: ['party', 'clubs'], nightowl: ['party', 'clubs'], chill: ['chill'] };
+  const REACH_KEYS = { party: PARTY_REACH, clubs: PARTY_REACH, chill: CHILL_REACH };
+  function typeNorm(norm, p) {
+    if (!norm.reach || !p || p.custom) return norm;
+    let out = norm;
+    for (const [type, share] of [[p.type, p.type2 ? 100 - (p.mix || 50) : 100], [p.type2, p.mix || 50]]) {
+      for (const k of (type && Object.hasOwn(REACH_OF, type) && REACH_OF[type]) || []) {
+        if (out === norm) out = Object.create(norm); // alles andere (Lärm, Bonus, „stört mich“ …) bleibt
+        const x = Object.hasOwn(out, k) ? out[k] : norm[k];
+        Object.defineProperty(out, k, { value: x + (norm.reach[k] - norm[k]) * share / 100, enumerable: true, configurable: true, writable: true });
+      }
+    }
+    return out;
+  }
+  const withReach = a => { if (a.reach && a.norm) Object.defineProperty(a.norm, 'reach', { value: a.reach, enumerable: false, configurable: true, writable: true }); };
   const NOISE_NEAR = 300, NOISE_BARS = 12; // R8-B7: ab 12 Bars/Clubs im 300-m-Umkreis zählt der Nahlärm voll
   function scoreAreas(areas, pois, radius = RADIUS.area, refAreas = areas) { // refAreas: schon bewertete Viertel als Bezug (Punkt-Check, R5-161)
     const keys = Object.keys(CATEGORIES);
@@ -193,6 +216,7 @@
       if (p.cat === 'transit') put(tgrid, `${Math.floor(p.lat / ty)},${Math.floor(p.lon / tx)}`, p);
     }
     for (const a of areas) {
+      a.reachSums = { party: 0, clubs: 0, chill: 0 };
       a.counts = zero(); a.sums = zero(); a.nearSums = zero(); a.nearest = Object.fromEntries(keys.map(k => [k, null]));
       a.barsNear = 0;
       const gy = Math.floor(a.lat / cy), gx = Math.floor(a.lon / cx);
@@ -203,6 +227,10 @@
           const reach = radius * (beach ? BEACH_REACH : isCafe(p) ? CAFE_REACH : REACH[p.cat] || 1);
           const w = poiWeight(p) * (beach ? BEACH_WEIGHT : 1), edge = Math.max(0, d - Math.sqrt(areaOf(p)) / 2); // große Fläche: der Rand ist näher als die Mitte
           if (edge <= reach) a.sums[p.cat] += w * (1 - 0.5 * (edge / reach)); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
+          if (Object.hasOwn(REACH_KEYS, p.cat)) {
+            const own = beach ? reach : radius * (isCafe(p) ? CAFE_REACH : REACH_KEYS[p.cat]);
+            if (edge <= own) a.reachSums[p.cat] += w * (1 - 0.5 * (edge / own));
+          }
           if (d <= NOISE_NEAR && (p.cat === 'party' || p.cat === 'clubs')) a.barsNear++; // unabhängig vom gewählten Umkreis
           if (d > radius) continue;
           a.counts[p.cat]++;
@@ -234,9 +262,18 @@
       }));
     };
     const normOf = normalize('sums', radius), nearOf = normalize('nearSums', near);
+    // Dieselbe Normierung für die Reichweiten je Typ
+    const reachRef = {};
+    for (const [k, f] of Object.entries(REACH_KEYS)) {
+      const v = refAreas.map(a => (a.reachSums || a.sums)[k]).sort((x, y) => x - y);
+      reachRef[k] = { top: v.length ? v[v.length - 1] : 0, ref: Math.max(refFloor(k, radius * f), v.length ? v[Math.min(v.length - 1, Math.ceil(v.length * 0.95) - 1)] : 0) };
+    }
+    const scale = (x, { ref, top }) => (x <= ref ? 0.9 * Math.sqrt(x / ref) : top > ref ? 0.9 + 0.1 * (x - ref) / (top - ref) : 0.9);
     // ÖPNV-Wunsch nach Weg statt Dichte (R6-206): bis 300 m zur nächsten Station voll, ab 1200 m nichts. „stört mich“ (nearNorm) bleibt Dichte.
     for (const a of areas) {
       a.norm = normOf(a); a.nearNorm = nearOf(a);
+      a.reach = Object.fromEntries(Object.keys(REACH_KEYS).map(k => [k, scale(a.reachSums[k], reachRef[k])])); // eigenes Feld: übersteht den Worker
+      withReach(a);
       const d = a.nearest.transit;
       a.norm.transit = d === null ? 0 : Math.max(0, Math.min(1, (1200 - d) / 900));
     }
@@ -261,6 +298,7 @@
       if (a.norm) Object.defineProperty(a.norm, 'noData', { value: noData, enumerable: false, configurable: true, writable: true });
       a.centerDist = Math.round(distM(a, centre));
       if (a.nearNorm) Object.defineProperty(a.norm, 'near', { value: a.nearNorm, enumerable: false, configurable: true, writable: true }); // „stört mich“ aus dem engen Umkreis
+      withReach(a);
       if (a.counts) Object.defineProperty(a.norm, 'crowd', { value: a.counts, enumerable: false, configurable: true, writable: true });
       Object.defineProperty(a.norm, 'r', { value: r, enumerable: false, configurable: true, writable: true });
       // Straßen, Gleise und Baustellen am Viertelpunkt (Spalte noise: 1..101, nur in vorab geladenen Städten), 0..1
@@ -395,7 +433,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = Math.round((1 - q) * s + 100 * q * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); if (norm.arrive != null) s = Math.round((1 - ARRIVE_SHARE) * s + 100 * ARRIVE_SHARE * norm.arrive); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
+    const scores = people.map(p => { let s = personScore(typeNorm(norm, p), p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = Math.round((1 - q) * s + 100 * q * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); if (norm.arrive != null) s = Math.round((1 - ARRIVE_SHARE) * s + 100 * ARRIVE_SHARE * norm.arrive); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - hotspotPenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -429,8 +467,9 @@
   // Wie setzt sich der Wert einer Person zusammen? Punkte je Kategorie (positiv hilft, negativ stört).
   // Die Summe ist genau der Wert: erst ungerundet, dann nach größtem Rest verteilt. score/person: angezeigter Wert und Person (Ruhe-Anteil, „lieber nicht“).
   const softLabel = k => t('Lieber nicht: {label}', { label: cl(k) });
-  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise, Baustellen)'), hillLabel = () => t('Steigungen'), seenLabel = () => t('Schon angesehen'), arriveLabel = () => t('Anreise (Parken oder Bahnhof)'); // außerhalb von breakdown, dort heißt eine Variable t
+  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise, Baustellen)'), hillLabel = () => t('Steigungen'), seenLabel = () => t('Schon angesehen'), arriveLabel = () => t('Anreise (Parken oder Bahnhof)'), hotspotLabel = () => t('Hotspot (wenig Alltag)'); // außerhalb von breakdown, dort heißt eine Variable t
   function breakdown(norm, weights, score, person) {
+    norm = typeNorm(norm, person);
     let t = 0, neg = 0, sp = 0;
     const use = Object.entries(weights).filter(([k]) => k !== norm.noData);
     for (const [k, w] of use) { if (w > 0) { t += w; sp += w * (norm[k] || 0); } else if (w < 0) neg -= w; }
@@ -447,6 +486,8 @@
     if (norm.arrive != null) { for (const x of out) x.pts *= 1 - ARRIVE_SHARE; out.push({ key: 'arrive', label: arriveLabel(), pts: 100 * ARRIVE_SHARE * norm.arrive }); }
     const noise = noisePenalty(norm, person);
     if (noise) out.push({ key: 'noise', label: noiseLabel(), pts: -noise });
+    const hot = hotspotPenalty(norm, person);
+    if (hot) out.push({ key: 'hotspot', label: hotspotLabel(), pts: -hot });
     const hill = hillPenalty(norm, person);
     if (hill) out.push({ key: 'hill', label: hillLabel(), pts: -hill });
     if (norm.visited) out.push({ key: 'visited', label: seenLabel(), pts: -VISITED_POINTS });
@@ -534,7 +575,7 @@
     ['sights', /^(sightseeing|sights|sight|besichtigung|besichtigen|sehenswuerdigkeiten|sehenswürdigkeiten|tourist|touristisch|sightseer|sightseers)$/], ['foodie', /^(food|foodie|foodies|essen|kulinarik|kulinarisch|restaurants|gourmet|dining|eating)$/],
     ['family', /^(familie|family|kinder|kids|children)$/], ['nature', /^(natur|nature|wandern|hiking|hiker|hikers|outdoor|outdoors)$/], ['shopping', /^(shopping|shoppen|einkaufen|einkauf|shopper|shoppers|shop)$/],
     ['daily', /^(alltag|everyday|versorgung|supermarkt|supermarket|errands)$/],
-    ['romantic', /^(romantik|romantisch|romantic|romance)$/], ['nightowl', /^(nachteule|nachteulen|nightowl|nightowls)$/], ['earlybird', /^(fruehaufsteher|frühaufsteher|frühaufsteherin|earlybird|earlybirds)$/], ['backpacker', /^(backpacker|backpackers|backpacking|rucksackreise)$/],
+    ['romantic', /^(romantik|romantisch|romantic|romance)$/], ['nightowl', /^(nachteule|nachteulen|nightowl|nightowls)$/], ['earlybird', /^(fruehaufsteher|frühaufsteher|frühaufsteherin|earlybird|earlybirds)$/], ['locals', /^(locals|local|einheimische|einheimisch)$/], ['backpacker', /^(backpacker|backpackers|backpacking|rucksackreise)$/],
     ['sport', /^(sport|sports|fitness|laufen|running|jogging|gym|sporty)$/], ['culture', /^(kultur|culture|museum|museen|museums|theater|theatre|art|kunst|cultural)$/], ['photos', /^(foto|fotos|fotospots?|photo|photos|photospots|photography|fotografie|instagram|instagrammable)$/],
     ['luxury', /^(luxus|luxury|luxuriös|luxurious|komfort|comfort)$/],
   ];
