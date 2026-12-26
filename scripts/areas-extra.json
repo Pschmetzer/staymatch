@@ -1,6 +1,10 @@
 {
- "_hinweis": "Ergänzungen und Filter für die Viertel je Stadt (Schlüssel = Dateiname in web/data). add: fehlende Viertel mit Koordinate (zählen wie OSM-Viertel, ein echter OSM-Eintrag gleichen Namens im Umkreis von 800 m hat Vorrang). drop: Viertel entfernen (Name, optional mit Koordinate, damit nur der eine Eintrag fällt). maxKm: Viertel weiter als das vom Stadtzentrum entfallen (Vororte). Wirkt beim Abruf und bei --reprocess, nur in den Daten, nicht in der App.",
- "lissabon": { "add": [
+ "_hinweis": "Ergänzungen und Filter für die Viertel je Stadt (Schlüssel = Dateiname in web/data). add: fehlende Viertel mit Koordinate (zählen wie OSM-Viertel, ein echter OSM-Eintrag gleichen Namens im Umkreis von 800 m hat Vorrang). drop: Viertel entfernen (Name, optional mit Koordinate, damit nur der eine Eintrag fällt; statt name auch match: Regex für eine ganze Namensgruppe). maxKm: Viertel weiter als das vom Stadtzentrum entfallen (Vororte). Wirkt beim Abruf und bei --reprocess, nur in den Daten, nicht in der App.",
+ "lissabon": { "drop": [
+  { "name": "São Nicolau" }, { "name": "Mártires" }, { "name": "Sacramento" }, { "name": "Santa Justa" }, { "name": "Santiago" },
+  { "name": "São Cristóvão e São Lourenço" }, { "name": "São Miguel" }, { "name": "Sé" }, { "name": "Socorro" }, { "name": "Encarnação" },
+  { "name": "Coração de Jesus" }, { "name": "Mercês" }, { "name": "São José" }, { "name": "São Paulo" }, { "name": "São Vicente de Fora" }
+ ], "add": [
   { "name": "Príncipe Real", "lat": 38.7160, "lon": -9.1495 },
   { "name": "Belém", "lat": 38.6967, "lon": -9.2060 },
   { "name": "Alcântara", "lat": 38.7054, "lon": -9.1787 },
@@ -31,7 +35,11 @@
   { "name": "Piazza Navona", "lat": 41.8992, "lon": 12.4731 },
   { "name": "Ghetto", "lat": 41.8925, "lon": 12.4763 }
  ] },
- "amsterdam": { "add": [
+ "amsterdam": { "drop": [
+  { "name": "Verdi" }, { "name": "Gershwin" }, { "name": "Mahler" }, { "name": "Ravel" }, { "name": "Vivaldi" },
+  { "name": "Strawinsky" }, { "name": "Beethoven" }, { "name": "Parnas" },
+  { "name": "Startblok Riekerhaven" }, { "name": "Startblok Elzenhagen" }, { "name": "Spark Village" }
+ ], "add": [
   { "name": "Westerpark", "lat": 52.3880, "lon": 4.8750 },
   { "name": "Haarlemmerbuurt", "lat": 52.3825, "lon": 4.8900 },
   { "name": "Negen Straatjes", "lat": 52.3704, "lon": 4.8855 },
@@ -46,5 +54,5 @@
   { "name": "Landstraße", "lat": 48.2020, "lon": 16.3930 },
   { "name": "Naschmarkt", "lat": 48.1985, "lon": 16.3630 }
  ] },
- "budapest": { "add": [{ "name": "Józsefváros", "lat": 47.4900, "lon": 19.0840 }] }
+ "budapest": { "drop": [{ "match": "lakótelep|lakópark|lakókert" }], "add": [{ "name": "Józsefváros", "lat": 47.4900, "lon": 19.0840 }] }
 }
