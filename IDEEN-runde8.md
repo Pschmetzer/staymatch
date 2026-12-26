@@ -114,7 +114,7 @@ Legende:
 11. C1 (neue Städte, mit Hinweis aus C2)
 12. [x] E5 (Manifest-Ausschluss) – schon auf main (`exclude_matches`, Test `ext-g9-manifest`). [dc-task:1371380635]
 13. [x] F1 (Playwright-Smoke mit CSP) – schon auf main (`.github/scripts/e2e-smoke.mjs`, CI-Job `e2e`). [dc-task:2120330822]
-14. A5 (Tags je Unterkunft)
+14. [x] A5 (Tags je Unterkunft) – schon auf main (`cleanTags` in `import.js`, Test `ext-f6-tags`). [dc-task:1024094609]
 15. B3 (Sensitivitätsanzeige)
 
 ## Hinweis zur Zuordnung „in Arbeit“
