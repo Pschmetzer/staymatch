@@ -23,7 +23,7 @@
     return second && second[1] >= 2 && second[1] * 2 >= first[1] ? { type: first[0], type2: second[0] } : { type: first[0] };
   }
 
-  // ---- Gruppen-Profil: Anteil der Typen. Jede Person zählt gleich viel, ein Mischtyp je zur Hälfte, eigene Regler als „eigene Mischung“.
+  // ---- Gruppen-Profil: Anteil der Typen. Jede Person zählt gleich viel, ein Mischtyp nach seinem Anteil, eigene Regler als „eigene Mischung“.
   const PROFILE_SLOTS = 6; // so viele unterscheidbare Farben; mehr Typen werden zu „andere“ zusammengefasst
   function groupProfile(people) {
     if (!people.length) return [];
@@ -31,7 +31,7 @@
     for (const p of people) {
       if (SM.isQuiet(p)) add('quiet', 1);
       else if (p.custom) add('custom', 1);
-      else if (p.type2) { add(p.type, 0.5); add(p.type2, 0.5); }
+      else if (p.type2) { const m = (p.mix || 50) / 100; add(p.type, 1 - m); add(p.type2, m); } // mix = Anteil des zweiten Typs
       else add(p.type, 1);
     }
     let parts = [...sum].map(([key, n]) => ({ key, share: n / people.length })).sort((a, b) => b.share - a.share);
@@ -202,7 +202,7 @@
     const r = quizResult(picks), i = +$('quizWho').value;
     if (!r) { $('quizMsg').textContent = t('Bitte alle fünf Fragen beantworten.'); return; }
     const people = A.people().map(p => ({ ...p })), p = people[i] || people[0];
-    delete p.custom; delete p.type2; Object.assign(p, r);
+    delete p.custom; delete p.type2; delete p.mix; Object.assign(p, r);
     A.offerUndo(t('Typ aus dem Quiz übernommen.'));
     A.setPeople(people);
     const type = [r.type, r.type2].filter(Boolean).map(k => t(SM.PRESETS[k].label)).join(' + ');

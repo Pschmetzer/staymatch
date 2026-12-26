@@ -124,6 +124,7 @@ test('App: Quiz setzt den Typ der gewählten Person', { skip: !hasDom }, async (
 test('Gruppen-Profil: Anteile ergeben 100, Mischtyp zählt halb, viele Typen werden zusammengefasst', () => {
   assert.deepEqual(P.groupProfile([{ type: 'party' }, { type: 'chill' }, { type: 'party', type2: 'culture' }, { type: 'chill' }, { type: 'culture' }]),
     [{ key: 'chill', pct: 40 }, { key: 'party', pct: 30 }, { key: 'culture', pct: 30 }]);
+  assert.deepEqual(P.groupProfile([{ type: 'party', type2: 'sights', mix: 40 }]), [{ key: 'party', pct: 60 }, { key: 'sights', pct: 40 }]);
   assert.equal(P.groupProfile([{ type: 'party' }, { type: 'chill' }, { type: 'sights' }]).reduce((n, e) => n + e.pct, 0), 100);
   const many = P.groupProfile(['party', 'chill', 'sights', 'foodie', 'sport', 'culture', 'nature', 'daily'].map(type => ({ type })));
   assert.equal(many.length, 6);
