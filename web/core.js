@@ -229,6 +229,19 @@
     return s.length >= 5 && (' ' + l + ' ').includes(' ' + s + ' ');
   };
 
+  // place=suburb ist oft ein ganzer Bezirk, dessen Mittelpunkt im Nichts liegt (IDEEN 642): liegen um einen solchen dünnen Punkt
+  // (unter 30 Orte im Umkreis) mindestens zwei feinere Viertel, treten diese an seine Stelle. Belebte Stadtteile bleiben.
+  const DISTRICT_MIN_PLACES = 30, DISTRICT_MIN_PARTS = 2;
+  function dropEmptyDistricts(areas, raw) {
+    const fine = areas.filter(a => !a.district);
+    return areas.filter(a => {
+      if (!a.district || fine.filter(f => distM(a, f) < RADIUS.match).length < DISTRICT_MIN_PARTS) return true;
+      const near = new Set();
+      for (const p of raw) if (Math.abs(p.lat - a.lat) < 0.01 && distM(a, p) <= RADIUS.area) near.add(p.tags);
+      return near.size >= DISTRICT_MIN_PLACES;
+    });
+  }
+
   // Tag-Objekte → Viertel (gleicher Name nach norm() im Umkreis von RADIUS.match nur einmal: „Raval“ = „el Raval“) und Orte je Kategorie.
   // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
   function splitRows(tags, categoriesOf, center) {
@@ -240,8 +253,12 @@
       if (isArea(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
-        if (!dup) areas.push({ name: t.name, lat, lon, key, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}) });
-        else if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
+        const district = t.place === 'suburb';
+        if (!dup) areas.push({ name: t.name, lat, lon, key, district, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}) });
+        else {
+          if (!district) dup.district = false;
+          if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
+        }
         // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
@@ -252,7 +269,7 @@
     // „Alltag“ abgefragt (zur Anzeige). Erst Supermärkte in nennenswerter Zahl zeigen, dass die Kategorie erhoben wurde.
     const count = v => raw.reduce((n, p) => n + (p.cat === 'daily' && (p.tags.amenity === v || p.tags.shop === v) ? 1 : 0), 0);
     const pharmacies = count('pharmacy'), asked = pharmacies > 0 && count('supermarket') >= pharmacies / 10;
-    return { areas: filterAreas(areas, center).map(({ key, ...a }) => a), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
+    return { areas: filterAreas(dropEmptyDistricts(areas, raw), center).map(({ key, district, ...a }) => a), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
   }
 
   // Umkreis automatisch (Stadtseiten): derselbe Standard wie in der App (800 m). Früher 1200 m ab 60 ÖPNV-Orten, das traf wegen der

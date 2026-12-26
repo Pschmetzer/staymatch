@@ -64,3 +64,14 @@ test('IDEEN 641: unbenannte Betriebe zählen halb, Spielplätze nicht', () => {
   assert.equal(sum('party', { amenity: 'bar' }), sum('party', { amenity: 'bar' }, 'Eck') / 2);
   assert.equal(sum('kids', { leisure: 'playground' }), sum('kids', { leisure: 'playground' }, 'Wiese'));
 });
+
+test('IDEEN 642: ein leerer Bezirkspunkt weicht den enthaltenen Vierteln, ein belebter bleibt', () => {
+  const C = require('../web/core.js');
+  const at = (name, place, lat) => ({ name, place, lat, lon: 10 });
+  const rows = [at('Bezirk', 'suburb', 50), at('Nord', 'quarter', 50.009), at('Süd', 'neighbourhood', 49.991)];
+  const names = r => C.splitRows(r, SM.categoriesOf).areas.map(a => a.name);
+  assert.deepEqual(names(rows), ['Nord', 'Süd']);
+  assert.deepEqual(names(rows.slice(0, 2)), ['Bezirk', 'Nord']); // nur ein Teilviertel: Bezirk bleibt
+  const bars = Array.from({ length: 30 }, (_, i) => ({ lat: 50, lon: 10, amenity: 'bar', name: 'B' + i }));
+  assert.deepEqual(names([...rows, ...bars]), ['Bezirk', 'Nord', 'Süd']);
+});
