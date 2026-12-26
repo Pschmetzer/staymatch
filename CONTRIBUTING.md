@@ -1,5 +1,7 @@
 # Mitmachen bei StayMatch
 
+🇩🇪 Deutsch · 🇬🇧 [English](CONTRIBUTING.en.md)
+
 Schön, dass du helfen willst! Was als Nächstes zählt, steht in [ROADMAP.md](ROADMAP.md); alle Ideen und offenen Punkte in mehreren Dateien ([Übersicht](#ideen-dateien)), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
 
 ## Ideen-Dateien
@@ -86,7 +88,7 @@ Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt 
 
 | Ordner | Inhalt |
 |---|---|
-| `shared/` | **Einzige Quelle** für gemeinsamen Code: `core.js` (Kategorien, Typen, Entfernung, Text-Normalisierung, Overpass-/Nominatim-Abfragen, Zeilen dekodieren, Viertel erkennen, Konstanten, Domains) und `i18n.js` (`t(key, vars)`, deutsches Wörterbuch, noch ungenutzt, nur ins Plugin kopiert). |
+| `shared/` | **Einzige Quelle** für gemeinsamen Code: `core.js` (Kategorien, Typen, Entfernung, Text-Normalisierung, Overpass-/Nominatim-Abfragen, Zeilen dekodieren, Viertel erkennen, Konstanten, Domains) `i18n.js` (`t(key, vars)`, nur ins Plugin kopiert; die Texte stehen in `extension/strings.js`) und `glossary.js`. |
 | `web/` | Statische Web-App (Vercel lädt nur diesen Ordner hoch). `scoring.js` = Viertel-Bewertung; Viertel-Finder in `app.js`. |
 | `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts: `core.js` → `parse.js` → `rank.js` → `content-common.js` → `content-search.js` → `content-listing.js`. |
 | `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (Städtedaten), `build-city-pages.mjs` (Stadtseiten DE/EN, Übersichten, Sitemap), `build-web.mjs` (minifiziertes `dist/`), `build-feed.mjs` (Atom-Feed), `dev-server.mjs`, ZIP-Bau, Deploy. |
