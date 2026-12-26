@@ -156,3 +156,29 @@ test('822: Auswahl fragt OpenStreetMap, ändert die Wertung und nennt den Bahnho
   await until(() => !/Hauptbahnhof/.test($('results').textContent));
   assert.deepEqual(w.errors, []);
 });
+
+test('823: nach Zeit sortiert, Wartezeit bis zum Schlüssel', () => {
+  const r = P.arrivalPlan([{ name: 'A', at: '2027-01-05T16:00' }, { name: 'B', at: '' }, { name: 'C', at: '2027-01-05T14:30' }, { name: 'D', at: '2027-01-04T23:00' }], 'A');
+  assert.deepEqual(r.map(x => [x.name, x.wait, x.key]), [['D', 1020, false], ['C', 90, false], ['A', 0, true], ['B', 0, false]]);
+  assert.deepEqual(P.arrivalPlan([{ name: 'A', at: 'kaputt' }], '').map(x => x.at), ['']);
+});
+
+test('823: Ankunftsplan eintragen, speichern und kopieren', dom, async () => {
+  const w = await boot(null, { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }] }), $ = id => w.document.getElementById(id);
+  let copied = '';
+  Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async s => { copied = s; } } });
+  $('arrivalPlan').open = true; $('arrivalPlan').dispatchEvent(new w.Event('toggle'));
+  const set = (el, v) => { el.value = v; el.onchange(); };
+  const [lena, tom] = $('planRows').children;
+  set(lena.querySelectorAll('input')[0], '2027-01-05T16:00');
+  set(tom.querySelectorAll('input')[0], '2027-01-05T14:00');
+  set(tom.querySelectorAll('input')[1], 'Zug');
+  set($('planKey'), 'Lena'); set($('planSpot'), 'Bar Central');
+  const lines = [...$('planList').children].map(li => li.textContent);
+  assert.match(lines[0], /14:00 Tom \(Zug\) · wartet 2 Std\. 0 Min\. hier: Bar Central/);
+  assert.match(lines[1], /16:00 Lena · holt den Schlüssel/);
+  await $('planCopy').onclick();
+  assert.match(copied, /^Ankunftsplan\n/);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_arrivalplan')).key, 'Lena');
+  assert.deepEqual(w.errors, []);
+});

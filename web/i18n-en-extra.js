@@ -316,6 +316,23 @@
     '1 Parkhaus oder Tiefgarage im Umkreis': '1 car park nearby',
     '{n} Parkhäuser oder Tiefgaragen im Umkreis': '{n} car parks nearby',
     'Park and Ride {km} km': 'Park and ride {km} km',
+    'z. B. Café am Platz': 'e.g. the café on the square',
+    'Plan kopieren': 'Copy the plan',
+    'Wer holt den Schlüssel?': 'Who picks up the key?',
+    'Wo wird gewartet?': 'Where do the others wait?',
+    'Ankunftsplan': 'Arrival plan',
+    '{h} Std. {m} Min.': '{h} h {m} min',
+    '{m} Min.': '{m} min',
+    'Zeit offen': 'time open',
+    'holt den Schlüssel': 'picks up the key',
+    'wartet {time} hier: {spot}': 'waits {time} here: {spot}',
+    'wartet {time} auf den Schlüssel': 'waits {time} for the key',
+    'Zug, Flug …': 'train, flight …',
+    'Ankunft von {name}': 'Arrival of {name}',
+    'Anreise von {name}': 'How {name} is travelling',
+    'noch offen': 'not decided',
+    'Kopiert.': 'Copied.',
+    'Kopieren nicht möglich. Bitte den Text markieren.': 'Can’t copy. Please select the text.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

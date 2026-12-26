@@ -94,7 +94,18 @@
     return areas;
   }
 
-  const api = { parkingQuery, stationQuery, arrivalOf, annotateArrival, likeOf, likedMatches, TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
+  // Ankunftsplan (IDEEN 823). list: [{ name, at: 'JJJJ-MM-TTThh:mm' oder '', how }]. Nach Zeit sortiert, ohne Zeit zuletzt;
+  // wait = Minuten, die jemand vor der Person mit dem Schlüssel da ist (sonst 0).
+  const stamp = at => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at || '') ? Date.parse(at + 'Z') : NaN);
+  function arrivalPlan(list, key) {
+    const keyAt = stamp((list.find(x => x.name === key) || {}).at);
+    return list.map(x => {
+      const at = stamp(x.at);
+      return { ...x, at: Number.isFinite(at) ? x.at : '', key: x.name === key, wait: x.name !== key && at < keyAt ? Math.round((keyAt - at) / 60000) : 0 };
+    }).sort((a, b) => !a.at - !b.at || a.at.localeCompare(b.at)); // ohne Zeit zuletzt
+  }
+
+  const api = { arrivalPlan, parkingQuery, stationQuery, arrivalOf, annotateArrival, likeOf, likedMatches, TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
   root.StayMatchPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

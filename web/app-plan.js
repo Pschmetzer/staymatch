@@ -190,5 +190,53 @@
     const g = x.garages === 1 ? t('1 Parkhaus oder Tiefgarage im Umkreis') : t('{n} Parkhäuser oder Tiefgaragen im Umkreis', { n: x.garages });
     return '🅿️ ' + g + (x.ride != null ? ' · ' + t('Park and Ride {km} km', { km: (x.ride / 1000).toLocaleString(window.StayMatchI18n.locale(), { maximumFractionDigits: 1 }) }) : '');
   });
+
+  // ---------- Ankunftsplan (IDEEN 823) ----------
+  const PLAN = 'sm_arrivalplan';
+  const readPlan = () => { const x = A.store.get(PLAN, null); return x && typeof x === 'object' && !Array.isArray(x) ? { key: '', spot: '', people: {}, ...x } : { key: '', spot: '', people: {} }; };
+  const planList = el('ul', { id: 'planList', className: 'excl' }), planRows = el('div', { id: 'planRows' }), planMsg = hint('planMsg');
+  const keySel = el('select', { id: 'planKey' }), spot = el('input', { type: 'text', id: 'planSpot', maxLength: 80, autocomplete: 'off', placeholder: t('z. B. Café am Platz') });
+  const copyBtn = button('planCopy', t('Plan kopieren'));
+  const planBody = el('div', { className: 'body' }, planRows, el('label', { className: 'bedline' }, t('Wer holt den Schlüssel?') + ' ', keySel), el('label', { className: 'bedline' }, t('Wo wird gewartet?') + ' ', spot), planList, copyBtn, planMsg);
+  const planBoxEl = el('details', { id: 'arrivalPlan' }, el('summary', { textContent: t('Ankunftsplan') }), planBody);
+  (($('tpl') && $('tpl').closest('details')) || $('people')).after(planBoxEl);
+  const when = at => new Date(at + 'Z').toLocaleString(window.StayMatchI18n.locale(), { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+  const span = m => (m >= 60 ? t('{h} Std. {m} Min.', { h: Math.floor(m / 60), m: m % 60 }) : t('{m} Min.', { m }));
+  function planLines() {
+    const saved = readPlan(), names = A.people().map(p => p.name);
+    const list = P.arrivalPlan(names.map(name => ({ name, at: '', how: '', ...(Object.hasOwn(saved.people, name) ? saved.people[name] : null) })), saved.key);
+    return list.filter(x => x.at || x.key).map(x => {
+      const parts = [(x.at ? when(x.at) : t('Zeit offen')) + ' ' + x.name + (x.how ? ` (${x.how})` : '')];
+      if (x.key) parts.push(t('holt den Schlüssel'));
+      if (x.wait) parts.push(saved.spot ? t('wartet {time} hier: {spot}', { time: span(x.wait), spot: saved.spot }) : t('wartet {time} auf den Schlüssel', { time: span(x.wait) }));
+      return parts.join(' · ');
+    });
+  }
+  const showPlan = () => { const l = planLines(); planList.replaceChildren(...l.map(x => el('li', { textContent: x }))); copyBtn.hidden = !l.length; };
+  const savePlan = change => { const x = readPlan(); change(x); if (!A.store.set(PLAN, x)) planMsg.textContent = t('Speichern nicht möglich (privater Modus?).'); showPlan(); };
+  function drawPlan() {
+    const saved = readPlan(), names = A.people().map(p => p.name);
+    planRows.replaceChildren(...names.map(name => {
+      const mine = Object.hasOwn(saved.people, name) ? saved.people[name] : {};
+      const at = el('input', { type: 'datetime-local', value: mine.at || '' }), how = el('input', { type: 'text', maxLength: 40, value: mine.how || '', placeholder: t('Zug, Flug …') });
+      at.setAttribute('aria-label', t('Ankunft von {name}', { name })); how.setAttribute('aria-label', t('Anreise von {name}', { name }));
+      const set = () => savePlan(x => { x.people = { ...x.people, [name]: { at: at.value, how: how.value.trim() } }; });
+      at.onchange = set; how.onchange = set;
+      return el('div', { className: 'bedline planrow' }, el('span', { textContent: name }), at, how);
+    }));
+    keySel.replaceChildren(el('option', { value: '', textContent: t('noch offen') }), ...names.map(n => el('option', { value: n, textContent: n })));
+    keySel.value = names.includes(saved.key) ? saved.key : '';
+    spot.value = saved.spot;
+    showPlan();
+  }
+  keySel.onchange = () => savePlan(x => { x.key = keySel.value; });
+  spot.onchange = () => savePlan(x => { x.spot = spot.value.trim(); });
+  copyBtn.onclick = async () => {
+    try { await navigator.clipboard.writeText([t('Ankunftsplan'), ...planLines()].join('\n')); planMsg.textContent = t('Kopiert.'); }
+    catch { planMsg.textContent = t('Kopieren nicht möglich. Bitte den Text markieren.'); }
+  };
+  planBoxEl.addEventListener('toggle', () => { if (planBoxEl.open) drawPlan(); });
+  onRender.push(() => { if (planBoxEl.open && !planBoxEl.contains(document.activeElement)) drawPlan(); });
+
   onRender.push(decorate); // nach allen lines
 })();
