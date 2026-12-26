@@ -103,7 +103,7 @@
   $('results').before(missBox);
   const missText = missBox.querySelector('span');
   missBox.querySelector('button').onclick = () => {
-    if (!$('undo').hidden && $('undoMsg').textContent === missText.textContent) $('undoBtn').click(); // inzwischen Neueres geändert: nichts überschreiben
+    if ($('undoMsg').textContent === missText.textContent) $('undoBtn').click(); // inzwischen Neueres geändert: nichts überschreiben
     missBox.hidden = true; missText.textContent = '';
     $('status').focus();
   };

@@ -10,7 +10,7 @@ const nightsTxt = n => n === 1 ? t('1 Nacht') : t('{n} Nächte', { n });
 // Unerwarteter Fehler: Hinweis statt toter Seite, mit Weg zum Zurücksetzen der gespeicherten Eingaben
 const crash = e => {
   console.error(e); const el = document.getElementById('crash'); if (!el || !el.hidden) return; el.hidden = false;
-  el.querySelector('button').onclick = () => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_')).forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('sm-cache'); } catch {} location.reload(); };
+  el.querySelector('button').onclick = () => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_')).forEach(k => localStorage.removeItem(k)); } catch {} Promise.resolve(window.SMCache?.clear()).finally(() => location.reload()); };
 };
 addEventListener('error', e => crash(e.error || e.message)); addEventListener('unhandledrejection', e => crash(e.reason));
 const $ = id => document.getElementById(id);
@@ -750,6 +750,7 @@ async function run(pick, auto) {
       previewMap(geo); // Karte zeigt schon die Stadt, während die Orte laden
       const cacheKey = CACHE + geo.bbox.map(x => x.toFixed(3)).join(',');
       const hit = await cacheGet(cacheKey);
+      if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
       rows = hit && hit.rows; if (hit) at = hit.t;
       let oldHit = null; // älterer Stand desselben Ortes: Rückfall, wenn die Abfrage scheitert
       const t2 = (rows ? t('Nutze gespeicherte Daten für {name}', { name: geo.name }) : t('Lade Orte in {name} aus OpenStreetMap', { name: geo.name }))
@@ -761,6 +762,7 @@ async function run(pick, auto) {
         catch (e) {
           // Server nicht erreichbar: lieber ältere gespeicherte Daten mit Hinweis als gar nichts (abgebrochen heißt abgebrochen)
           oldHit = signal.aborted || e.name === 'AbortError' ? null : await cacheGet(cacheKey, CACHE_KEEP);
+          if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
           if (!oldHit) throw e;
           rows = oldHit.rows; at = oldHit.t;
         }
@@ -1530,12 +1532,12 @@ const clearStored = (keep = []) => { try { Object.keys(localStorage).filter(k =>
 const reloadClean = query => { history.replaceState(null, '', location.pathname + query); $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600); };
 $('wipeAll').onclick = () => {
   if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reisen)? Das lässt sich nicht rückgängig machen.'))) return;
-  clearStored(); SMCache.clear(); reloadClean(location.search);
+  clearStored(); SMCache.clear().then(() => reloadClean(location.search));
 };
 // R6-295: Neu beginnen. Die Favoriten bleiben; auch ?c= fällt weg, sonst stünde die alte Stadt gleich wieder da
 $('restart').onclick = () => {
   if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen und Reisen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.'))) return;
-  clearStored(['sm_fav']); SMCache.clear(); reloadClean('');
+  clearStored(['sm_fav']); SMCache.clear().then(() => reloadClean(''));
 };
 // Beim Hineinspringen alles markieren: die gemerkte Stadt lässt sich sofort überschreiben
 {

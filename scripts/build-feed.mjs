@@ -52,8 +52,14 @@ export function parseChangelog(text) {
 }
 
 export function renderFeed(text) {
-  const { entries, errors } = parseChangelog(text);
+  const { entries: sections, errors } = parseChangelog(text);
   if (errors.length) throw new Error(errors.join('\n'));
+  // Mehrere Abschnitte mit demselben Namen (zusammengeführte „Unveröffentlicht“) sind ein Eintrag: Atom-IDs müssen eindeutig sein
+  const entries = [];
+  for (const e of sections) {
+    const same = entries.find(x => x.name === e.name);
+    if (same) { same.body += `\n\n${e.body}`; if (e.date > same.date) same.date = e.date; } else entries.push({ ...e });
+  }
   if (!entries.length) throw new Error('CHANGELOG.md hat keine Abschnitte');
   const stamp = d => `${d}T00:00:00Z`;
   const updated = entries.map(e => e.date).sort().at(-1);

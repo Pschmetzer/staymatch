@@ -50,10 +50,31 @@
     await SMC.ready; // Einstellungen (Pause!) sind geladen, bevor irgendetwas geschrieben wird
     return withLock('staymatch:' + KEY(id), () => doSaveLocked(id, patch));
   }
+  // R7-540: Superhost oder Gäste-Favorit vorhanden und jetzt nicht mehr → badgeLost { names, at: erstmals bemerkt }.
+  // roomBadges kommt nur von der Unterkunftsseite; null = Abschnitt nicht lesbar, dann bleibt der alte Stand.
+  // Gäste-Favorit nur Seite gegen Seite (die Suchkarte schreibt ihn anders), Superhost auch gegen die Suchkarte.
+  function trackBadges(old, item) {
+    const was = {
+      superhost: old.roomBadges?.superhost ?? (old.hostInfo?.superhost || old.badges?.includes('Superhost')),
+      favorite: old.roomBadges?.favorite,
+    };
+    const lost = new Set(old.badgeLost?.names || []);
+    const now = {};
+    for (const [k, name] of [['superhost', 'Superhost'], ['favorite', window.StayMatchParse.BADGE_FAV]]) {
+      const v = item.roomBadges[k];
+      if (v === false && was[k]) lost.add(name);
+      if (v === true) lost.delete(name);
+      now[k] = v ?? was[k] ?? null;
+    }
+    item.roomBadges = now;
+    if (lost.size) item.badgeLost = { names: [...lost], at: old.badgeLost?.at || Date.now() };
+    else delete item.badgeLost;
+  }
   async function doSaveLocked(id, patch) {
     if (!alive()) return { id, ...patch };
     const old = (await getListing(id)) || { id, firstSeen: Date.now(), visits: 0 };
     const item = { ...old, ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
+    if (patch.roomBadges) trackBadges(old, item);
     // Sterne und 👍/👎 widersprechen sich nie: eine neue Stimme ohne Sterne verwirft unpassende Sterne (4–5 = 👍, 1–2 = 👎, 3 = neutral)
     if (patch && 'vote' in patch && !('stars' in patch) && item.stars && Math.sign(item.stars - 3) !== (item.vote || 0)) delete item.stars;
     if (!item.stars) delete item.stars;
@@ -253,7 +274,8 @@
   }
   // R7-707: offene Seitenleiste ersetzt das Such-Panel (außer du willst beides); es wird weiter gebaut, nur nicht gezeigt
   let sideOpen = false;
-  const applySide = () => { const el = document.getElementById('sm-search'); if (el) el.style.display = sideOpen && !settings.sideKeepPanel ? 'none' : ''; };
+  let sidePeek = false; // Alt+Shift+P zeigt das Panel auch bei offener Seitenleiste, bis man zurückspringt
+  const applySide = () => { const el = document.getElementById('sm-search'); if (el) el.style.display = sideOpen && !settings.sideKeepPanel && !sidePeek ? 'none' : ''; };
   chrome.storage.local.get('sideOpen').then(r => { sideOpen = !!r.sideOpen; applySide(); }).catch(() => {});
   chrome.storage.onChanged?.addListener(ch => { if (ch.sideOpen) { sideOpen = !!ch.sideOpen.newValue; applySide(); } });
   function applyTheme() {
@@ -665,10 +687,12 @@
     const id = ['sm-search', 'sm-room'].find(i => rootOf(i)?.querySelector('.box'));
     const box = rootOf(id).querySelector('.box');
     if (document.activeElement === document.getElementById(id)) { // Fokus liegt im Panel
+      sidePeek = false; applySide();
       if (pageFocus?.isConnected) pageFocus.focus({ preventScroll: true });
       else document.getElementById(id).blur();
       return;
     }
+    if (id === 'sm-search' && document.getElementById(id).style.display === 'none') { sidePeek = true; applySide(); } // in der Seitenleiste: hier einblenden
     (box.classList.contains('min') ? box.querySelector('[data-key="toggle"]') : box).focus({ preventScroll: true });
   };
   document.addEventListener('keydown', onKey, true);

@@ -3,6 +3,8 @@
 (function (root) {
   const PREFIX = 'sm_osm4_', DB = 'sm-cache', STORE = 'cities';
   let dbP = null;
+  const gone = new Map(); let cleared = 0; // zählt Löschungen: ein noch laufendes Speichern darf Gelöschtes nicht zurückbringen
+  const stamp = key => `${cleared}.${gone.get(key) || 0}`;
   const open = () => dbP || (dbP = new Promise(resolve => {
     try {
       const req = root.indexedDB.open(DB, 1);
@@ -39,8 +41,8 @@
   // Alle Einträge der Datenbank als [Schlüssel, Satz]
   async function records() {
     try {
-      const keys = await tx('readonly', s => s.getAllKeys()) || [];
-      return await Promise.all(keys.map(async k => [k, await tx('readonly', s => s.get(k))]));
+      // Schlüssel und Sätze aus derselben Transaktion: ein anderer Tab kann nicht dazwischen löschen
+      return await tx('readonly', s => { const k = s.getAllKeys(), v = s.getAll(); return { get result() { return k.result.map((key, i) => [key, v.result[i]]); } }; }) || [];
     } catch { return []; }
   }
 
@@ -51,12 +53,13 @@
     return found.filter(Boolean).sort((a, b) => b.t - a.t)[0] || null; // der neueste Stand gewinnt
   }
 
-  async function put(key, value) {
+  async function put(key, value, was = stamp(key)) {
     const data = await pack(JSON.stringify(value)), rec = { t: value.t, n: value.n, size: data.byteLength ?? data.length, data };
     for (let i = 0; i < 4; i++) {
       try {
         if (!await open()) return false;
-        await tx('readwrite', s => s.put(rec, key));
+        // nur schreiben, wenn inzwischen nicht gelöscht wurde und nichts Neueres dasteht
+        await tx('readwrite', s => { if (was !== stamp(key)) return; const r = s.get(key); r.onsuccess = () => { if (!(r.result && r.result.t > rec.t)) s.put(rec, key); }; });
         return true;
       } catch { // Platz knapp: älteste Stadt löschen, dann erneut versuchen
         const oldest = (await records()).filter(([k]) => k !== key).sort((a, b) => a[1].t - b[1].t)[0];
@@ -68,7 +71,9 @@
   }
 
   async function set(key, value) {
-    if (await put(key, value)) { drop(key); return; }
+    const was = stamp(key);
+    if (await put(key, value, was)) { drop(key); return; }
+    if (was !== stamp(key)) return;
     const v = JSON.stringify(value);
     for (let i = 0; i < 4; i++) {
       try { localStorage.setItem(key, v); return; } catch {
@@ -88,7 +93,10 @@
       const v = k.startsWith(PREFIX) ? parse(localStorage.getItem(k)) : null;
       if (!v || expired(v.t) || !Array.isArray(v.rows)) drop(k);
     }
-    for (const k of local()) { const v = parse(localStorage.getItem(k)); if (v && await put(k, v)) drop(k); }
+    for (const k of local()) { // liegt in sessionStorage ein neuerer Stand (Speicher war voll), zieht der um
+      let v; try { v = [parse(localStorage.getItem(k)), parse(sessionStorage.getItem(k))].filter(Boolean).sort((a, b) => b.t - a.t)[0]; } catch {}
+      if (v && await put(k, v)) drop(k);
+    }
     for (const [k, rec] of await records()) if (expired(rec.t)) { try { await tx('readwrite', s => s.delete(k)); } catch {} }
   }
 
@@ -99,8 +107,8 @@
     for (const [k, rec] of await records()) out.set(k, { key: k, t: rec.t, n: rec.n, size: rec.size });
     return [...out.values()];
   }
-  async function del(key) { drop(key); try { await tx('readwrite', s => s.delete(key)); } catch {} }
-  async function clear() { for (const k of local()) drop(k); try { await tx('readwrite', s => s.clear()); } catch {} }
+  async function del(key) { gone.set(key, (gone.get(key) || 0) + 1); drop(key); try { await tx('readwrite', s => s.delete(key)); } catch {} }
+  async function clear() { cleared++; for (const k of local()) drop(k); try { await tx('readwrite', s => s.clear()); } catch {} }
 
   root.SMCache = { get, set, prune, list, del, clear };
 })(window);

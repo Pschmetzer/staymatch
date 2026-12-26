@@ -11,5 +11,8 @@
     // Info-Fenster „Datenquellen und Grenzen“: <dialog> bringt Fokusfalle, Esc und Fokus zurück zum Knopf selbst mit
     const dlg = document.getElementById('srcDlg');
     document.getElementById('srcBtn').onclick = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
-    dlg.onclick = e => { if (e.target === dlg) dlg.close(); }; // Klick neben das Fenster
+    dlg.onclick = e => { // Klick neben das Fenster (auch der Innenrand meldet das <dialog> als Ziel, daher die Lage prüfen)
+      const r = dlg.getBoundingClientRect();
+      if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close();
+    };
   });

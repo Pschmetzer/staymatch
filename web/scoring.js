@@ -926,7 +926,7 @@
     const mean = k => w.reduce((x, y) => x + (y[k] || 0), 0) / (w.length || 1);
     const much = keys.filter(k => !MISS_SKIP.includes(k) && a.norm[k] >= 0.5 && w.some(y => (y[k] || 0) > -1))
       .sort((x, y) => a.norm[y] - a.norm[x]).slice(0, 3);
-    const little = keys.filter(k => mean(k) > 0 && a.norm[k] < 0.6 && w.some(y => (y[k] || 0) < 1) && !much.includes(k))
+    const little = keys.filter(k => mean(k) > 0 && a.norm[k] < 0.6 && w.some(y => y[k] > 0 && y[k] < 1) && !much.includes(k))
       .sort((x, y) => mean(y) * (1 - a.norm[y]) - mean(x) * (1 - a.norm[x])).slice(0, 3);
     return [...much.map(k => ({ k, step: -1 })), ...little.map(k => ({ k, step: 1 }))];
   }
