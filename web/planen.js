@@ -18,7 +18,8 @@
   const cleaners = []; // je Abschnitt: (quelle, plan) => ergänzt plan
   function clean(src) {
     const s = src && typeof src === 'object' ? src : {};
-    const plan = { id: ID.test(s.id) ? s.id : uid(), people: withIds(s.people, 12).map(p => ({ id: p.id, name: str(p.name, 30) })) };
+    const plan = { id: ID.test(s.id) ? s.id : uid(), people: withIds(s.people, 12).map(p => ({ id: p.id, name: str(p.name, 30),
+      snore: !!p.snore, light: !!p.light, early: !!p.early, late: !!p.late, partner: ID.test(p.partner) ? p.partner : '' })) };
     for (const fn of cleaners) fn(s, plan);
     return plan;
   }
@@ -95,19 +96,50 @@
     plan.rooms = withIds(s.rooms, 12).map(x => ({ id: x.id, name: str(x.name, 30), size: C.num(x.size) || '', beds: Math.min(Math.round(C.num(x.beds)) || 1, 8) }));
   });
   const roomName = (r, i) => r.name || say(`Zimmer ${i + 1}`, `Room ${i + 1}`);
-  const roomOccupants = () => null; // wird von der Zimmerverteilung ersetzt
+  // ---------- Wer schläft wo (IDEEN 238) ----------
+  const sleepers = () => plan.people.map(p => ({ ...p, partner: plan.people.findIndex(q => q !== p && (q.id === p.partner || q.partner === p.id)) }));
+  const assignment = () => plan.rooms.length ? C.assignRooms(sleepers(), plan.rooms.map(r => r.beds)) : null;
+  const roomOccupants = () => { const a = assignment(); return a && plan.rooms.map((r, i) => plan.people.filter((p, j) => a.room[j] === i)); };
+
+  sections.push({
+    id: 'zimmer', title: say('Zimmer: wer schläft wo', 'Rooms: who sleeps where'),
+    form(el) {
+      el.append(
+        h('ul', { class: 'rows' }, plan.rooms.map((r, i) => h('li', {},
+          field(say('Zimmer', 'Room'), input(`rn-${r.id}`, r, 'name', { maxlength: 30, placeholder: roomName(r, i) })),
+          field('m²', input(`rs-${r.id}`, r, 'size', { type: 'number', min: 0, inputmode: 'numeric' })),
+          field(say('Schlafplätze', 'Beds'), input(`rb-${r.id}`, r, 'beds', { type: 'number', min: 1, max: 8, inputmode: 'numeric' })),
+          button('✕', () => { plan.rooms.splice(i, 1); changed(true); }, { 'aria-label': say(`Zimmer ${i + 1} entfernen`, `Remove room ${i + 1}`) })))),
+        h('p', {}, button(say('+ Zimmer', '+ Room'), () => { plan.rooms.push({ id: uid(), name: '', size: '', beds: 1 }); changed(true); }, { id: 'addRoom', disabled: plan.rooms.length >= 12 })));
+      el.append(h('ul', { class: 'rows' }, plan.people.map(p => h('li', {},
+        who(p, 'strong'),
+        check(`sn-${p.id}`, p, 'snore', say('schnarcht', 'snores')),
+        check(`li-${p.id}`, p, 'light', say('schläft leicht', 'light sleeper')),
+        check(`ea-${p.id}`, p, 'early', say('steht früh auf', 'early riser')),
+        check(`la-${p.id}`, p, 'late', say('kommt spät heim', 'night owl')),
+        field(say('Paar mit', 'Couple with'), select(`pa-${p.id}`, p, 'partner', [['', '–'], ...plan.people.filter(q => q !== p).map(q => [q.id, nameOf(q), q.id])], () => {
+          for (const q of plan.people) if (q !== p && (q.id === p.partner || q.partner === p.id)) q.partner = q.id === p.partner ? p.id : '';
+          changed(true);
+        }))))));
+    },
+    out(el) {
+      if (!plan.rooms.length) { el.append(say('Trag die Zimmer mit ihren Schlafplätzen ein.', 'Add the rooms and their beds.')); return; }
+      const a = assignment();
+      if (!a) { el.append(say('Es gibt weniger Schlafplätze als Personen.', 'There are fewer beds than people.')); return; }
+      const text = { apart: say('sind ein Paar, liegen aber getrennt', 'are a couple but in different rooms'), snore: say('Schnarchen im selben Zimmer (Ohrstöpsel?)', 'snoring in the same room (earplugs?)'),
+        rhythm: say('früh auf und spät heim im selben Zimmer', 'early riser and night owl share a room'), couple: say('teilen ein Zimmer mit einem Paar', 'share a room with a couple') };
+      el.append(h('ul', {}, roomOccupants().map((people, i) => h('li', {}, `${roomName(plan.rooms[i], i)}: `, people.length ? people.map((p, j) => [j ? ', ' : '', who(p)]) : say('bleibt leer', 'stays empty')))));
+      const bad = C.conflicts(sleepers(), a.room);
+      el.append(bad.length ? h('ul', { class: 'hint' }, bad.map(([kind, i, j]) => h('li', {}, who(plan.people[i]), ' + ', who(plan.people[j]), `: ${text[kind]}`)))
+        : h('p', { class: 'hint' }, say('Passt ohne Konflikte.', 'No conflicts.')));
+    },
+  });
 
   sections.push({
     id: 'miete', title: say('Kosten fair aufteilen: Zimmer für Zimmer', 'Split the rent fairly, room by room'),
     form(el) {
       el.append(
         field(say('Unterkunft gesamt (€)', 'Total for the place (€)'), input('rentTotal', plan.rent, 'total', { type: 'number', min: 0, step: 10, inputmode: 'numeric' })),
-        h('ul', { class: 'rows' }, plan.rooms.map((r, i) => h('li', {},
-          field(say('Zimmer', 'Room'), input(`rn-${r.id}`, r, 'name', { maxlength: 30, placeholder: roomName(r, i) })),
-          field('m²', input(`rs-${r.id}`, r, 'size', { type: 'number', min: 0, inputmode: 'numeric' })),
-          field(say('Schlafplätze', 'Beds'), input(`rb-${r.id}`, r, 'beds', { type: 'number', min: 1, max: 8, inputmode: 'numeric' })),
-          button('✕', () => { plan.rooms.splice(i, 1); changed(true); }, { 'aria-label': say(`Zimmer ${i + 1} entfernen`, `Remove room ${i + 1}`) })))),
-        h('p', {}, button(say('+ Zimmer', '+ Room'), () => { plan.rooms.push({ id: uid(), name: '', size: '', beds: 1 }); changed(true); }, { id: 'addRoom', disabled: plan.rooms.length >= 12 })),
         field(say('Aufteilung', 'How to split'), select('rentMode', plan.rent, 'mode', [['size', say('nach Zimmergröße', 'by room size')], ['auction', say('Zimmer-Auktion (jede Person bietet)', 'room auction (everyone bids)')]], () => changed(true))));
       if (plan.rent.mode === 'size') {
         el.append(field(say('Anteil Gemeinschaftsräume (%)', 'Share for common areas (%)'), input('rentCommon', plan.rent, 'common', { type: 'number', min: 0, max: 100, step: 5 })));
@@ -136,10 +168,11 @@
         return;
       }
       const occ = roomOccupants();
-      const prices = C.rentBySize(total, plan.rooms.map((r, i) => ({ size: r.size, people: occ ? occ[i].length : r.beds })), plan.rent.common / 100);
-      el.append(h('ul', {}, plan.rooms.map((r, i) => {
-        const names = occ?.[i] || [], heads = occ ? names.length : r.beds;
-        return h('li', {}, `${roomName(r, i)}: ${money(prices[i])}`, heads > 1 ? ` (${money(prices[i] / heads)} ${say('pro Kopf', 'per head')})` : '',
+      const used = plan.rooms.map((r, i) => i).filter(i => !occ || occ[i].length);
+      const prices = C.rentBySize(total, used.map(i => ({ size: plan.rooms[i].size, people: occ ? occ[i].length : plan.rooms[i].beds })), plan.rent.common / 100);
+      el.append(h('ul', {}, used.map((i, k) => {
+        const names = occ?.[i] || [], heads = occ ? names.length : plan.rooms[i].beds;
+        return h('li', {}, `${roomName(plan.rooms[i], i)}: ${money(prices[k])}`, heads > 1 ? ` (${money(prices[k] / heads)} ${say('pro Kopf', 'per head')})` : '',
           names.length ? [' – ', names.map((p, j) => [j ? ', ' : '', who(p)])] : '');
       })));
     },

@@ -31,3 +31,23 @@ test('237: Auktion ist neidfrei und ergibt genau die Miete', () => {
   }
   assert.strictEqual(C.rentAuction(100, [[1, 2]]), null);
 });
+
+const P = o => ({ snore: false, light: false, early: false, late: false, partner: -1, ...o });
+
+test('238: Paar zusammen, Schnarcher nicht zu Leichtschläfern', () => {
+  const people = [P({ snore: true }), P({ light: true }), P({ partner: 3 }), P({ partner: 2 }), P({}), P({ snore: true })];
+  const { room, cost } = C.assignRooms(people, [2, 2, 2]);
+  assert.strictEqual(room[2], room[3]);
+  assert.strictEqual(room[0], room[5], 'die Schnarcher teilen ein Zimmer');
+  assert.strictEqual(cost, 0);
+  assert.deepStrictEqual(C.conflicts(people, room), []);
+});
+
+test('238: zu wenig Betten, und 12 Personen bleiben schnell', () => {
+  assert.strictEqual(C.assignRooms([P(), P(), P()], [2]), null);
+  const people = Array.from({ length: 12 }, (_, i) => P({ snore: i % 2 === 0, light: i % 3 === 0, early: i % 4 === 0, late: i % 5 === 0 }));
+  const t = Date.now();
+  const { room } = C.assignRooms(people, [2, 3, 1, 4, 2]);
+  assert.ok(Date.now() - t < 3000);
+  assert.ok(room.every(r => r >= 0));
+});

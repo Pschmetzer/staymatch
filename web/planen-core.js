@@ -63,7 +63,62 @@
     return { room, price: cents.map(x => x / 100) };
   }
 
-  const api = { num, splitCents, rentBySize, rentAuction };
+  // Wer schläft wo: Strafpunkte je Paar im selben Zimmer. people[i] = { snore, light, early, late, partner: Index oder -1 }.
+  const SNORE_LIGHT = 10, SNORE = 4, RHYTHM = 5, APART = 20, WITH_COUPLE = 6;
+  function pairCost(people, i, j) {
+    const a = people[i], b = people[j];
+    if (a.partner === j || b.partner === i) return 0; // Paare haben sich ausgesucht
+    let c = 0;
+    if ((a.snore && b.light) || (b.snore && a.light)) c += SNORE_LIGHT;
+    else if (a.snore !== b.snore) c += SNORE;
+    if ((a.early && b.late) || (b.early && a.late)) c += RHYTHM;
+    if (a.partner >= 0 || b.partner >= 0) c += WITH_COUPLE;
+    return c;
+  }
+  // Zimmer je Person mit den wenigsten Strafpunkten (Suche mit Abschneiden; nach LIMIT Schritten gilt das beste bisherige).
+  function assignRooms(people, beds) {
+    const n = people.length, free = beds.map(b => Math.max(1, Math.round(num(b)) || 1));
+    if (!n || sum(free) < n) return null;
+    const paired = (i, j) => people[i].partner === j || people[j].partner === i;
+    // Paare direkt nacheinander setzen, damit früh feststeht, ob sie zusammen liegen
+    const order = [];
+    people.forEach((p, i) => { if (!order.includes(i)) { order.push(i); people.forEach((q, j) => { if (j !== i && paired(i, j) && !order.includes(j)) order.push(j); }); } });
+    const room = new Array(n).fill(-1);
+    let best = null, bestCost = Infinity, steps = 0;
+    const LIMIT = 200000;
+    const walk = (k, cost) => {
+      if (cost >= bestCost || (best && ++steps > LIMIT)) return;
+      if (k === n) { best = room.slice(); bestCost = cost; return; }
+      const i = order[k], tried = new Set();
+      for (let r = 0; r < free.length; r++) {
+        if (!free[r]) continue;
+        const mates = order.slice(0, k).filter(j => room[j] === r);
+        if (!mates.length) { if (tried.has(free[r])) continue; tried.add(free[r]); } // gleich große leere Zimmer sind gleichwertig
+        let add = mates.reduce((s, j) => s + pairCost(people, i, j), 0);
+        add += order.slice(0, k).filter(j => room[j] !== r && paired(i, j)).length * APART;
+        room[i] = r; free[r]--;
+        walk(k + 1, cost + add);
+        room[i] = -1; free[r]++;
+      }
+    };
+    walk(0, 0);
+    return { room: best, cost: bestCost };
+  }
+  // Was an der Zuteilung nicht aufgeht, als Liste [art, i, j]
+  function conflicts(people, room) {
+    const out = [];
+    for (let i = 0; i < people.length; i++) for (let j = i + 1; j < people.length; j++) {
+      const a = people[i], b = people[j], pair = a.partner === j || b.partner === i;
+      if (pair) { if (room[i] !== room[j]) out.push(['apart', i, j]); continue; }
+      if (room[i] !== room[j]) continue;
+      if (a.snore !== b.snore || (a.snore && (a.light || b.light))) out.push(['snore', i, j]);
+      if ((a.early && b.late) || (b.early && a.late)) out.push(['rhythm', i, j]);
+      if (a.partner >= 0 || b.partner >= 0) out.push(['couple', i, j]);
+    }
+    return out;
+  }
+
+  const api = { num, splitCents, rentBySize, rentAuction, assignRooms, conflicts };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
