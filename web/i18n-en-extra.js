@@ -276,6 +276,16 @@
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
+    'Finde uns was in Lissabon für Juni': 'Find us something in Lisbon for June',
+    'Verstehen und suchen': 'Understand and search',
+    'Tipp: Mit der Mikrofontaste deiner Tastatur kannst du den Satz einsprechen.': 'Tip: use the microphone key on your keyboard to speak the sentence.',
+    'In einem Satz sagen (optional)': 'Say it in one sentence (optional)',
+    'Nichts erkannt. Beispiel: „Finde uns was in Lissabon für Juni“.': 'Nothing recognised. Example: “Find us something in Lisbon for June”.',
+    'Satz übernommen.': 'Sentence applied.',
+    '{from} bis {to}': '{from} to {to}',
+    'Stimmung: {type}': 'Mood: {type}',
+    'Verstanden: {list}.': 'Understood: {list}.',
+    'Bitte noch eine Stadt nennen.': 'Please name a city as well.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
