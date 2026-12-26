@@ -603,7 +603,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 500. [x] 🟢 Barrierefreie Reise als eigener Modus (Stufen, Aufzug, `wheelchair=yes`). (M) Status: PR, Reisemodus „Barrierefrei“ im Viertel-Finder (stufenfreie Stationen, Aufzüge, Rollstuhlzugang und -WCs, Treppen; Wunsch „Wenig Treppen“); Abfrage auf Knopfdruck, Rangfolge unverändert. [dc-task:0134248176]
 501. [x] 🟢 Digital-Nomad-Modus (Coworking, Cafés mit WLAN, lange Aufenthalte). (M) Status: PR, Reisemodus „Digital Nomad“ (Coworking, Cafés mit WLAN, Bibliotheken, Supermärkte, Waschsalons; Wunsch „Gutes WLAN“); lange Aufenthalte wertet R7-725 schon. [dc-task:2117188385]
 502. [x] 🟢 Firmen-Offsite-Modus (Meetingraum, WLAN, Gruppenessen). (M) Status: PR #310 (offen): Anlass-Vorlage „Firmen-Offsite“ mit Rollen Arbeitsplatz, Meetingraum, WLAN und Restaurants für die Gruppe; hier nicht doppelt gebaut. [dc-task:1290520519]
-503. 🟢 Junggesellenabschied-Modus (Clubs, Aktivitäten, Gruppentische). (M)
+503. [x] 🟢 Junggesellenabschied-Modus (Clubs, Aktivitäten, Gruppentische). (M) Status: PR #310 und #305 (offen): Anlass-Vorlage „Junggesellenabschied“, Clubs, Restaurants für die Gruppe, Karaoke, Escape Rooms und Bowling; hier nicht doppelt gebaut. [dc-task:3311205916]
 504. 🟢 Reisen mit Kindern (Spielplätze, Ruhezeiten, Kinderwagen-tauglich). (M)
 505. 🟢 Haustier-Modus (Hundeparks, Tierärzte). (S)
 506. 🟢 Nachhaltigkeit: Anreise per Zug im CO₂-Vergleich. (M)
