@@ -1,0 +1,36 @@
+// Kurz erklärt je Vorab-Stadt (city-info.js + city-info.json)
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
+const { bootApp, until, search, hasDom, web } = require('./helpers/app-dom.js');
+const info = require('../web/city-info.json');
+const index = require('../web/data/index.json');
+const dom = { skip: !hasDom && 'jsdom fehlt' };
+
+test('jede Vorab-Stadt hat einen Text in beiden Sprachen', () => {
+  for (const file of new Set(Object.values(index))) {
+    const c = info.cities[file.replace('.json', '')];
+    assert.ok(c?.intro.de && c.intro.en, file);
+  }
+});
+
+function boot() {
+  const w = bootApp({ fetch: async u => u === '/city-info.json' ? { ok: true, status: 200, json: async () => info } : undefined });
+  for (const f of ['insights.js', 'app-more.js', 'city-info.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8'));
+  return w;
+}
+
+test('App: nach der Suche steht der Aufbau der Stadt da, aufklappbar, und wechselt mit der Stadt', dom, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  assert.equal($('cityInfo').hidden, true);
+  await search(w, 'Barcelona');
+  await until(() => !$('cityInfo').hidden);
+  assert.match($('cityInfo').querySelector('summary').textContent, /Barcelona kurz erklärt/);
+  assert.match($('cityInfo').textContent, /Eixample/);
+  $('cityInfo').open = true;
+  await search(w, 'Wien');
+  await until(() => /Wien/.test($('cityInfo').textContent));
+  assert.doesNotMatch($('cityInfo').textContent, /Eixample/);
+  assert.deepEqual(w.errors, []);
+  w.close();
+});

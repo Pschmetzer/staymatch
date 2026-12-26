@@ -602,7 +602,8 @@
   }
   // Tippfehler („Barcelno“): nächster Name der Vorab-Städte, sonst null. Ein Buchstabendreher zählt als ein Fehler.
   // Erst ab 4 Zeichen, ab 8 sind zwei Fehler erlaubt.
-  const SPELLING = { zurich: 'Zürich', zuerich: 'Zürich', brussel: 'Brüssel', bruessel: 'Brüssel', malaga: 'Málaga' };
+  // Ortsnamen mit Sonderzeichen für die deutsche Seite (als \u-Folgen: Eigennamen, keine zu übersetzenden Texte)
+  const SPELLING = { zurich: 'Z\u00fcrich', zuerich: 'Z\u00fcrich', brussel: 'Br\u00fcssel', bruessel: 'Br\u00fcssel', malaga: 'M\u00e1laga' };
   function editDistance(a, b) {
     let two, one = [...Array(b.length + 1).keys()];
     for (let i = 1; i <= a.length; i++) {
@@ -620,7 +621,7 @@
     if (q.length < 4 || names.includes(q)) return null;
     let best = null, dist = q.length < 8 ? 2 : 3;
     for (const n of names) { const d = editDistance(q, n); if (d < dist) { best = n; dist = d; } }
-    return best && (SPELLING[best] || best.replace(/(^|[ -])(\p{L})/gu, (m, s, c) => s + c.toUpperCase()));
+    return best && ((I.lang() !== 'en' && SPELLING[best]) || best.replace(/(^|[ -])(\p{L})/gu, (m, s, c) => s + c.toUpperCase()));
   }
   // Land (Kleinbuchstaben-ISO) der Vorab-Städte für die Airbnb-Domain
   const CITY_COUNTRY = { wien: 'at', vienna: 'at', barcelona: 'es', madrid: 'es', lissabon: 'pt', lisboa: 'pt', lisbon: 'pt', berlin: 'de', prag: 'cz', praha: 'cz', prague: 'cz', amsterdam: 'nl', paris: 'fr', budapest: 'hu', rom: 'it', roma: 'it', rome: 'it' };

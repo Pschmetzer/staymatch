@@ -267,6 +267,7 @@
     'OpenStreetMap nennt hier keine Hotels mit Sterne-Angabe.': 'OpenStreetMap lists no hotels with a star rating here.',
     'Hotel': 'Hotel',
     'Du bist wieder online. Mit „Nochmal versuchen“ startest du die Suche.': 'You are back online. “Try again” starts the search.',
+    '{city} kurz erklärt': '{city} in brief',
     'Gespeicherte Städte': 'Saved cities',
     'Unbenannter Ort': 'Unnamed place',
     '{name} löschen': 'Delete {name}',

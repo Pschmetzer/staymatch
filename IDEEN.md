@@ -1026,7 +1026,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 849. [x] 🟠 Leerer Tab „Gefällt mir“ im Popup: kurz erklären, wo man 👍 setzt. (S) [dc-task:3471480868] Status: PR. Ohne ein 👍 erklärt der Tab, wo man es setzt.
 
 ## W. Inhalte je Stadt 🗺️
-850. 🟢 Kurze Einführung pro Stadt: wie sie aufgebaut ist (Altstadt, Strand, Hügel, Fluss). (M)
+850. [x] 🟢 Kurze Einführung pro Stadt: wie sie aufgebaut ist (Altstadt, Strand, Hügel, Fluss). (M) [dc-task:2741404681] Status: PR. Aufklappbarer Kasten „… kurz erklärt“ über den Ergebnissen, 18 Vorab-Städte, DE und EN.
 851. 🟢 Ausgeh-Zeiten je Land („In Spanien geht vor Mitternacht niemand in den Club“). (S)
 852. 🟢 Viertel-Namen richtig aussprechen (Lautschrift oder Audio aus Wikimedia). (S)
 
