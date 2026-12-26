@@ -76,6 +76,37 @@
     }).join(' ');
   });
   $('results').addEventListener('click', e => { if (e.target.closest('button[data-fav]') && A.view() && A.data()) keepLiked(A.view(), A.data()); });
+
+  // ---------- Personen ein- und ausschalten (IDEEN 820) ----------
+  const who = el('div', { id: 'who', className: 'xbox', hidden: true });
+  who.setAttribute('role', 'group');
+  who.setAttribute('aria-label', t('Wer fährt mit?'));
+  $('whatif').before(who);
+  const typeName = k => t(SM.PRESETS[k].label);
+  function drawWho() {
+    const ppl = A.people(), on = ppl.filter(p => !A.away.has(p));
+    who.hidden = ppl.length < 2;
+    if (who.hidden) return;
+    const focus = who.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    const chip = (k, text, pressed, act) => {
+      const b = el('button', { type: 'button', className: 'chip btn2', textContent: text });
+      b.dataset.k = k;
+      if (pressed != null) b.setAttribute('aria-pressed', String(pressed));
+      b.onclick = () => { act(); drawWho(); A.rescore(); };
+      return b;
+    };
+    const set = keep => { A.away.clear(); ppl.filter(p => !keep(p)).forEach(p => A.away.add(p)); };
+    const types = [...new Set(ppl.map(p => p.type))];
+    who.replaceChildren(el('span', { textContent: t('Wer fährt mit?') + ' ' }),
+      ...ppl.map((p, i) => chip('p' + i, (A.away.has(p) ? '○ ' : '✓ ') + p.name, !A.away.has(p), () => {
+        A.away.has(p) ? A.away.delete(p) : A.away.add(p);
+        if (ppl.every(x => A.away.has(x))) A.away.clear(); // niemand fährt: wieder alle
+      })),
+      ...(types.length > 1 ? types.map(k => chip(k, t('Nur {type}', { type: typeName(k) }), null, () => set(p => p.type === k))) : []),
+      ...(on.length < ppl.length ? [chip('all', t('Alle'), null, () => A.away.clear())] : []));
+    if (focus) who.querySelector(`[data-k="${focus}"]`)?.focus();
+  }
+  onRender.push(drawWho);
 })();
       cache.set(q, run);
       run.catch(() => cache.delete(q)); // Fehlschlag nicht merken: nächster Klick versucht es neu
@@ -165,4 +196,35 @@
     }).join(' ');
   });
   $('results').addEventListener('click', e => { if (e.target.closest('button[data-fav]') && A.view() && A.data()) keepLiked(A.view(), A.data()); });
+
+  // ---------- Personen ein- und ausschalten (IDEEN 820) ----------
+  const who = el('div', { id: 'who', className: 'xbox', hidden: true });
+  who.setAttribute('role', 'group');
+  who.setAttribute('aria-label', t('Wer fährt mit?'));
+  $('whatif').before(who);
+  const typeName = k => t(SM.PRESETS[k].label);
+  function drawWho() {
+    const ppl = A.people(), on = ppl.filter(p => !A.away.has(p));
+    who.hidden = ppl.length < 2;
+    if (who.hidden) return;
+    const focus = who.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    const chip = (k, text, pressed, act) => {
+      const b = el('button', { type: 'button', className: 'chip btn2', textContent: text });
+      b.dataset.k = k;
+      if (pressed != null) b.setAttribute('aria-pressed', String(pressed));
+      b.onclick = () => { act(); drawWho(); A.rescore(); };
+      return b;
+    };
+    const set = keep => { A.away.clear(); ppl.filter(p => !keep(p)).forEach(p => A.away.add(p)); };
+    const types = [...new Set(ppl.map(p => p.type))];
+    who.replaceChildren(el('span', { textContent: t('Wer fährt mit?') + ' ' }),
+      ...ppl.map((p, i) => chip('p' + i, (A.away.has(p) ? '○ ' : '✓ ') + p.name, !A.away.has(p), () => {
+        A.away.has(p) ? A.away.delete(p) : A.away.add(p);
+        if (ppl.every(x => A.away.has(x))) A.away.clear(); // niemand fährt: wieder alle
+      })),
+      ...(types.length > 1 ? types.map(k => chip(k, t('Nur {type}', { type: typeName(k) }), null, () => set(p => p.type === k))) : []),
+      ...(on.length < ppl.length ? [chip('all', t('Alle'), null, () => A.away.clear())] : []));
+    if (focus) who.querySelector(`[data-k="${focus}"]`)?.focus();
+  }
+  onRender.push(drawWho);
 })();

@@ -295,6 +295,9 @@
     'Die Städteprofile sind gerade nicht erreichbar.': 'The city profiles can’t be reached right now.',
     'Euch hat {liked} ({from}) gefallen, in {city} passt {area}.': 'You liked {liked} ({from}); in {city}, {area} is a good match.',
     'Dir hat {liked} ({from}) gefallen, in {city} passt {area}.': 'You liked {liked} ({from}); in {city}, {area} is a good match.',
+    'Wer fährt mit?': 'Who’s coming?',
+    'Nur {type}': 'Only {type}',
+    'Alle': 'Everyone',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

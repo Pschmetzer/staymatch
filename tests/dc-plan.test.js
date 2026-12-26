@@ -83,3 +83,22 @@ test('819: Herz merkt das Profil, die nächste Stadt nennt das passende Viertel'
   assert.match($('likeOut').textContent, new RegExp(`${name} \\(Lissabon\\) gefallen, in Wien passt `));
   assert.deepEqual(w.errors, []);
 });
+
+test('820: Personen aus- und wieder einschalten, ohne neu zu laden', dom, async () => {
+  const w = await boot(null, { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }] }), $ = id => w.document.getElementById(id);
+  const btn = k => $('who').querySelector(`[data-k="${k}"]`), requests = w.requests.length;
+  btn('p1').click();
+  await until(() => w.SMApp.view().ppl.length === 1);
+  assert.equal(w.SMApp.view().ppl[0].name, 'Lena');
+  assert.equal(btn('p1').getAttribute('aria-pressed'), 'false');
+  assert.equal(w.SMApp.people().length, 2, 'Reisende bleiben gespeichert');
+  btn('p0').click(); // niemand mehr: wieder alle
+  await until(() => w.SMApp.view().ppl.length === 2);
+  btn('chill').click();
+  await until(() => w.SMApp.view().ppl.length === 1);
+  assert.equal(w.SMApp.view().ppl[0].name, 'Tom');
+  btn('all').click();
+  await until(() => w.SMApp.view().ppl.length === 2);
+  assert.equal(w.requests.length, requests, 'keine neue Abfrage');
+  assert.deepEqual(w.errors, []);
+});
