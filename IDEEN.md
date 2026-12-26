@@ -915,7 +915,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 762. [x] 🟠 Labels „good first issue“ für Mitwirkende. (S) Status: bereits vorhanden: das Label „good first issue“ (und „help wanted“) gibt es im Repo; offene Issues, die es tragen könnten, gibt es derzeit nicht. [dc-task:3616696820]
 
 ## L. Daten 🗺️
-763. 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)
+763. [rejected: Die App braucht die einzelnen Orte: Wertung nach Entfernung, Umkreis-Regler 500 m bis 2 km, Punkte auf der Karte, Highlights mit Namen, Punkt-Check und Öffnungszeiten. Fertige `counts` je Viertel könnten das nicht; die 18 Dateien sind mit Brotli zusammen rund 1,5 MB, geladen wird nur die gewählte Stadt] 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)  [dc-task:1907754155]
 764. 🟠 Aliase in mehreren Sprachen im Index (Barcelone, Barcellona, Lisbon, Lisboa). (S)
 765. 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S)
 
