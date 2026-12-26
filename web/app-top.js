@@ -34,8 +34,10 @@
       const score = t('{n}/100', { n: a.group.total }), url = esc(A.airbnbFor(a));
       return '<li><b>' + esc(a.name) + '</b> · ' + score + '<br>' + why + '<br><a href="' + url + '" target="_blank" rel="noopener">' + abnb + '</a></li>';
     };
-    thinBox.innerHTML = `<h3>${t('Viertel mit wenig Daten')}</h3><p class="muted">${t('Diese Viertel fehlen in der Liste oben. Die Wertung ist hier unsicher.')}</p><ul class="excl">${list.slice(0, THIN_MAX).map(item).join('')}</ul>`
-      + (list.length > THIN_MAX ? `<p class="muted">${t('Die {n} mit den meisten Orten von {all}.', { n: THIN_MAX, all: list.length })}</p>` : '');
+    const head = t('Viertel mit wenig Daten'), intro = t('Diese Viertel fehlen in der Liste oben. Die Wertung ist hier unsicher.');
+    const more = t('Die {n} mit den meisten Orten von {all}.', { n: THIN_MAX, all: list.length });
+    thinBox.innerHTML = '<h3>' + head + '</h3><p class="muted">' + intro + '</p><ul class="excl">' + list.slice(0, THIN_MAX).map(item).join('') + '</ul>'
+      + (list.length > THIN_MAX ? '<p class="muted">' + more + '</p>' : '');
   }
   $('showThin').addEventListener('change', renderThin);
   addEventListener('staymatch:render', renderThin);
