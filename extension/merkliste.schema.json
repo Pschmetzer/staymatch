@@ -533,6 +533,54 @@
               ]
             }
           }
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blindVote": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "stars": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pro": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tasteProfile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roomBadges": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "badgeLost": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "manual": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     }

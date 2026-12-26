@@ -25,7 +25,7 @@ for (const file of ['index.html', 'en.html']) {
     const i = day(30), o = day(33);
     for (const city of ['Zürich', 'A Coruña', 'Köln & Umgebung #1']) {
       const href = deepLink(file, { query: city, checkin: i, checkout: o, adults: '3' });
-      assert.match(href, /^\/app\?/);
+      assert.match(href, file === 'en.html' ? /^\/en\/app\?/ : /^\/app\?/);
       const { w, val, people } = open(href);
       assert.equal(val('city'), city);
       assert.equal(val('checkin'), i);
