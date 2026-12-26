@@ -305,6 +305,7 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
       costs: byId(mine.costs, shared.costs),
       tasks: byId(mine.tasks, shared.tasks),
       pack: mine.pack, // jede Person packt für sich
+      split: { ...mine.split, ...filled(shared.split) },
       stops: orMine('stops'), // die Reihenfolge ist Teil der Route, deshalb ganz oder gar nicht
       trip: { ...mine.trip, ...filled(shared.trip) },
       rent: { ...mine.rent, ...filled(shared.rent), bids: deep(mine.rent?.bids, shared.rent?.bids) },
@@ -368,7 +369,18 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
     return out;
   }
 
-  const api = { extraNight, stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  // Wiedertreffen nach dem Aufteilen: Bars, deren längerer Weg von a oder b am kürzesten ist. Meter und Gehminuten sind
+  // aus der Luftlinie geschätzt (Umweg 30 %, 80 m je Minute).
+  const walk = (a, b) => { const m = km(a, b) * 1300; return { m: Math.round(m), min: Math.max(1, Math.round(m / 80)) }; };
+  function meetBars(a, b, pois, count = 5) {
+    const seen = new Set();
+    return pois.filter(p => p.cat === 'party' && p.name).map(p => ({ name: p.name, lat: p.lat, lon: p.lon, a: walk(a, p), b: walk(b, p) }))
+      .sort((x, y) => Math.max(x.a.m, x.b.m) - Math.max(y.a.m, y.b.m) || x.a.m + x.b.m - y.a.m - y.b.m || x.name.localeCompare(y.name))
+      .filter(p => !seen.has(p.name) && seen.add(p.name)).slice(0, count);
+  }
+  const osmLink = p => `https://www.openstreetmap.org/?mlat=${p.lat.toFixed(5)}&mlon=${p.lon.toFixed(5)}#map=17/${p.lat.toFixed(5)}/${p.lon.toFixed(5)}`;
+
+  const api = { meetBars, osmLink, extraNight, stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -483,6 +483,48 @@
     },
   });
 
+  // ---------- Treffpunkt: Bar in der Mitte (IDEEN 798) ----------
+  cleaners.push((s, plan) => {
+    const m = s.split && typeof s.split === 'object' ? s.split : {};
+    plan.split = { city: str(m.city, 40), a: str(m.a, 60), b: str(m.b, 60) };
+  });
+  let splitData = null, splitNote = ''; // geladene Stadt: { city, data }
+  const splitCity = () => plan.split.city || plan.trip.city;
+  async function loadSplit() {
+    const city = splitCity();
+    if (!city) return;
+    splitNote = say('Lade Stadtdaten …', 'Loading city data …'); update();
+    try {
+      const data = await cityData(city);
+      splitData = data && { city, data };
+      splitNote = data ? '' : noCity();
+    } catch { splitNote = loadFailed(); }
+    changed(true);
+  }
+  sections.push({
+    id: 'treffen', title: say('Aufgeteilt? Bar zum Wiedertreffen', 'Split up? A bar to meet again'),
+    form(el) {
+      const known = splitData && splitData.city === splitCity() ? splitData.data.areas.map(a => a.name).sort((a, b) => a.localeCompare(b)) : [];
+      el.append(h('p', { class: 'hint' }, say('Eine Gruppe zieht hierhin, die andere dorthin: Wählt beide Viertel.', 'One group heads here, the other there: pick both areas.')),
+        field(say('Stadt (leer = Reiseziel)', 'City (empty = destination)'), input('splitCity', plan.split, 'city', { maxlength: 40 })),
+        h('p', {}, button(say('Viertel laden', 'Load areas'), loadSplit, { id: 'splitLoad' })));
+      if (!known.length) return;
+      const options = [['', '–'], ...known.map(n => [n, n])];
+      el.append(field(say('Gruppe 1 ist in', 'Group 1 is in'), select('splitA', plan.split, 'a', options)), field(say('Gruppe 2 ist in', 'Group 2 is in'), select('splitB', plan.split, 'b', options)));
+    },
+    out(el) {
+      if (splitNote) { el.append(splitNote); return; }
+      const areas = splitData && splitData.city === splitCity() ? splitData.data.areas : null;
+      const a = areas?.find(x => x.name === plan.split.a), b = areas?.find(x => x.name === plan.split.b);
+      if (!a || !b) return;
+      const bars = C.meetBars(a, b, splitData.data.pois);
+      if (!bars.length) { el.append(say('Keine Bar mit Namen in den Daten.', 'No named bar in the data.')); return; }
+      el.append(h('ol', {}, bars.map(p => h('li', {}, h('a', { href: C.osmLink(p), target: '_blank', rel: 'noopener noreferrer' }, p.name),
+        ` – ${p.a.min} ${say('Min. von', 'min from')} ${a.name}, ${p.b.min} ${say('Min. von', 'min from')} ${b.name}`))),
+        h('p', { class: 'hint' }, say('Gehzeit grob aus der Luftlinie. Öffnungszeiten vorher prüfen. Daten: © OpenStreetMap-Mitwirkende.', 'Walking time roughly from straight-line distance. Check opening hours first. Data: © OpenStreetMap contributors.')));
+    },
+  });
+
   // ---------- Rahmen: speichern, teilen, zeichnen ----------
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };

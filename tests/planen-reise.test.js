@@ -42,3 +42,23 @@ test('794: Anzeige folgt den Eingaben', { skip }, () => {
   p.type('moreNight', '260');
   assert.match(p.out('nacht'), /Es fehlen 60,00/);
 });
+
+test('798: die fairste Bar liegt zwischen beiden, jede nur einmal', () => {
+  const a = { lat: 41.38, lon: 2.16 }, b = { lat: 41.40, lon: 2.16 };
+  const bar = (name, lat) => ({ cat: 'party', name, lat, lon: 2.16 });
+  const found = C.meetBars(a, b, [bar('Nah bei A', 41.381), bar('Mitte', 41.390), bar('Mitte', 41.391), bar('', 41.39), { ...bar('Café', 41.39), cat: 'food' }]);
+  assert.deepEqual(found.map(p => p.name), ['Mitte', 'Nah bei A']);
+  assert.ok(Math.abs(found[0].a.min - found[0].b.min) <= 1);
+  assert.match(C.osmLink(found[0]), /^https:\/\/www\.openstreetmap\.org\/\?mlat=41\.39000&mlon=2\.16000/);
+});
+
+test('798: Viertel laden, zwei wählen, Bars sehen', { skip }, async () => {
+  const p = planen({ plan: { trip: { city: 'Barcelona' } } });
+  p.$('splitLoad').click();
+  await D.until(() => p.$('splitA'), 60000);
+  const names = [...p.$('splitA').options].map(o => o.value).filter(Boolean);
+  p.type('splitA', names[0]);
+  p.type('splitB', names[1]);
+  assert.equal(p.$('out-treffen').querySelectorAll('li').length, 5);
+  assert.match(p.out('treffen'), /Min\. von/);
+});
