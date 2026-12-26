@@ -30,7 +30,7 @@
     if (thinBox.hidden) { thinBox.innerHTML = ''; return; }
     const abnb = t('Unterkünfte hier auf Airbnb ansehen →');
     const item = a => {
-      const n = places(a), why = n < 10 ? t('Wenig Daten: nur {n} Orte im Umkreis.', { n }) : t('Wenig Daten: kaum Orte, die ihr sucht.');
+      const n = places(a), why = n < SM.minPlaces(A.view().data.areas) ? t('Wenig Daten: nur {n} Orte im Umkreis.', { n }) : t('Wenig Daten: kaum Orte, die ihr sucht.');
       const score = t('{n}/100', { n: a.group.total }), url = esc(A.airbnbFor(a));
       return '<li><b>' + esc(a.name) + '</b> · ' + score + '<br>' + why + '<br><a href="' + url + '" target="_blank" rel="noopener">' + abnb + '</a></li>';
     };

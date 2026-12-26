@@ -52,7 +52,7 @@ const GERMAN = /[äöüß]|\b(Viertel|Nächte|Personen|Gruppe|Fehler|Stadt|für|
 test('app.js auf EN: Suche, Kopfzeile, Optionen, Airbnb-Link englisch, keine {platzhalter}', { skip }, async () => {
   const w = bootApp('en'), $ = id => w.document.getElementById(id);
   await search(w, 'Berlin');
-  assert.match($('status').textContent, /^Scored \d+ neighbourhoods and \d+ places\. The best for you:$/);
+  assert.match($('status').textContent, /^Top \d+ of \d+ neighbourhoods for you \(\d+ places scored\)\.$/);
   assert.match($('resSummary').textContent, /^For 1 person, \d+ nights, €\d+ per night\. OpenStreetMap data, /);
   assert.match($('resSummary').textContent, /loaded today|as of \d\d\/\d\d\/\d{4}/);
   const opts = [...$('sort').options].map(o => o.textContent);
@@ -93,7 +93,7 @@ test('app.js auf EN: Gruppe, Typen, Regler, Rückgängig, Vergleich, Kartenleist
   assert.equal($('undoMsg').textContent, 'Example loaded.');
   // Suche mit Gruppe, Vergleich
   await search(w, 'Berlin');
-  assert.match($('status').textContent, /The best for your group:$/);
+  assert.match($('status').textContent, /neighbourhoods for your group \(\d+ places scored\)\.$/);
   const cb = [...w.document.querySelectorAll('#results input[data-k]')];
   cb[0].checked = true; cb[0].dispatchEvent(new w.Event('change', { bubbles: true }));
   assert.equal($('compare').textContent.trim(), 'Pick a second neighbourhood to compare.');
@@ -133,7 +133,7 @@ test('app.js auf EN: Fehler und Statusmeldungen, Fehlerseite ohne Wiederholen, T
 test('app.js auf DE: bleibt deutsch (Gegenprobe)', { skip }, async () => {
   const w = bootApp('de'), $ = id => w.document.getElementById(id);
   await search(w, 'Berlin');
-  assert.match($('status').textContent, /^\d+ Viertel und \d+ Orte ausgewertet\. Die besten für dich:$/);
+  assert.match($('status').textContent, /^Top \d+ von \d+ Vierteln für dich \(\d+ Orte ausgewertet\)\.$/);
   assert.match($('resSummary').textContent, /^Für 1 Person, \d+ Nächte, \d+ € pro Nacht\. OpenStreetMap-Daten, /);
   assert.match(w.document.querySelector('#results a.btn').href, /^https:\/\/www\.airbnb\.de\/s\//);
   assert.equal($('addPerson').textContent, '+ Mitreisende hinzufügen');
