@@ -87,3 +87,13 @@ test('270: Serverfehler wird gemeldet', dom, async () => {
   press(w, 'happy');
   await until(() => /konnten nicht geladen/.test($(w, 'tripMsg').textContent));
 });
+
+test('271: Suche „fun“ fragt die passenden OSM-Merkmale ab', dom, async () => {
+  const asked = [];
+  const w = boot({ fetch: places([{ lat: 52.52, lon: 13.4, tags: { name: 'Ort A' } }], asked) });
+  await search(w, 'Berlin');
+  press(w, 'fun');
+  await until(() => /Ort A/.test($(w, 'tripList').textContent));
+  assert.match(asked[0], /\["amenity"="karaoke_box"\]\(around:3000,/);
+  assert.deepEqual(w.errors, []);
+});

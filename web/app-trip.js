@@ -74,6 +74,7 @@
   // r = Umkreis in Metern, q = OSM-Filter, more = zusätzliche Websuche für das, was OpenStreetMap nicht kennt
   const KINDS = {
     happy: { label: t('🍹 Happy Hour'), r: 1500, q: ['["happy_hours"]'], note: t('Nur Lokale, die in OpenStreetMap eine Happy Hour eingetragen haben. Viele fehlen.') },
+    fun: { label: t('🎤 Karaoke, Escape, Bowling'), r: 3000, q: ['["amenity"="karaoke_box"]', '["karaoke"="yes"]', '["leisure"~"^(escape_game|bowling_alley)$"]'], note: t('Für größere Gruppen vorher reservieren.') },
   };
   async function overpass(q) {
     let err;

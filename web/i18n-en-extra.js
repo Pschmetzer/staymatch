@@ -241,6 +241,8 @@
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
     'Vor Ort': 'On the ground',
+    '🎤 Karaoke, Escape, Bowling': '🎤 Karaoke, escape rooms, bowling',
+    'Für größere Gruppen vorher reservieren.': 'Book ahead for larger groups.',
     'Orte für die Gruppe': 'Places for the group',
     'Rund um': 'Around',
     '🍹 Happy Hour': '🍹 Happy hour',
