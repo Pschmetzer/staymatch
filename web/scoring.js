@@ -756,6 +756,9 @@
   // network = kein Kontakt (fetch lehnt mit TypeError ab), server = Dienst antwortet falsch oder zu langsam, empty = nichts gefunden
   const failure = (kind, message, extra) => Object.assign(new Error(message), { kind }, extra);
   const errorKind = e => e && e.kind ? e.kind : e && e.name === 'AbortError' ? 'abort' : 'server';
+  // Stadt-Cache: Schlüssel je OSM-Objekt, sonst Bounding-Box. Ein Eintrag gilt nur für fast dieselbe Fläche (unter ca. 500 m Abweichung).
+  const placeKey = (res, bbox) => res.osm_type && res.osm_id ? `${res.osm_type}/${res.osm_id}` : bbox.map(x => x.toFixed(3)).join(',');
+  const sameArea = (c, bbox) => c && (c.b || []).every((x, i) => Math.abs(x - bbox[i]) < 0.005) ? c : null;
   async function overpassFetch(bbox, outer, onTry, { f = (...a) => fetch(...a), stagger = 20000, total = 130000, onBytes } = {}) { // jeder Server hat ca. 90 s
     const q = C.overpassQuery(bbox);
     const ctrl = new AbortController();
@@ -970,7 +973,7 @@
     </article>`;
   }
 
-  root.StayMatch = { CURRENCIES, curCode, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { CURRENCIES, curCode, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, placeKey, sameArea, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

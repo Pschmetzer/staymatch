@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### „ab“-Preise und Stadt-Speicher (IDEEN 356, 361)
+- Bei Mehrfach-Angeboten („3 Wohnungen verfügbar“) steht der Preis mit „ab“ davor und zählt nicht mehr als sicher im Budget.
+- Der Viertel-Finder speichert Stadtdaten nach OpenStreetMap-ID: dieselbe Stadt wird nicht mehr doppelt geladen.
+
 ### Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)
 - Viertel-Finder: Währung neben dem Budget wählbar; sie gilt auch in der Airbnb-Suche und im Plugin.
 - Viertel-Finder: Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 %.

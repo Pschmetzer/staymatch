@@ -108,8 +108,9 @@
   // Preis pro Kopf für den ganzen Aufenthalt, ohne Nächte-Angabe pro Kopf und Nacht; bei nur einer Person entfällt er
   function perHead(l, people) {
     if (!(people > 1)) return null;
-    if (l.rank.stay != null) return t('print.img.perHead', { p: `${l.rank.stayEstimated ? '≈ ' : ''}${R.money(l.rank.stay / people, l.currency)}` });
-    return l.rank.ppn?.person != null ? t('print.img.perHeadNight', { p: R.money(l.rank.ppn.person, l.currency) }) : null;
+    const from = p => l.multiUnit ? t('rank.price.from', { p }) : p;
+    if (l.rank.stay != null) return t('print.img.perHead', { p: from(`${l.rank.stayEstimated ? '≈ ' : ''}${R.money(l.rank.stay / people, l.currency)}`) });
+    return l.rank.ppn?.person != null ? t('print.img.perHeadNight', { p: from(R.money(l.rank.ppn.person, l.currency)) }) : null;
   }
 
   // Top 3 als druckbare Seite: Stand lokal speichern, den Tab öffnet der Service Worker (keine Anfrage ins Netz)
@@ -117,7 +118,7 @@
     const top = currentTop(), v = lastView;
     if (!top.length) return;
     const items = top.map((l, i) => ({ rank: i + 1, title: l.title || l.kind, kind: l.kind || null, locality: l.locality || null, rating: l.rating ?? null, reviewCount: l.reviewCount ?? null, score: l.rank.score,
-      price: l.rank.stay != null ? `${l.rank.stayEstimated ? '≈ ' : ''}${R.money(l.rank.stay, l.currency)} ${t('search.unit.total')}` : l.totalPrice != null ? `${R.money(l.totalPrice, l.currency)} ${l.monthly ? t('search.unit.month') : l.isTotal ? t('search.unit.total') : t('search.unit.night')}` : null,
+      price: ((p) => p && l.multiUnit ? t('rank.price.from', { p }) : p)(l.rank.stay != null ? `${l.rank.stayEstimated ? '≈ ' : ''}${R.money(l.rank.stay, l.currency)} ${t('search.unit.total')}` : l.totalPrice != null ? `${R.money(l.totalPrice, l.currency)} ${l.monthly ? t('search.unit.month') : l.isTotal ? t('search.unit.total') : t('search.unit.night')}` : null),
       why: l.rank.why.slice(0, 4), warn: warnings(l).slice(0, 3), url: `${location.origin}/rooms/${l.id}`,
       // Bild-Export: Viertel aus dem Viertel-Finder (sonst Airbnbs Ortsangabe), Preis pro Kopf, „eher nicht“-Hinweis
       area: l.rank.area?.name || l.locality || null, perHead: perHead(l, v.ctx.people), flag: notRecommended(l) }));
@@ -366,7 +367,7 @@
     // Auch bei Filteränderungen neu schreiben (lastView.saveLast), sonst empfiehlt das Popup weiter ausgefilterte Unterkünfte
     let savedLast = stored.lastSearch;
     lastView.saveLast = () => {
-      const next = { at: Date.now(), url: location.href, nights, people, order: shortlist(ranked, disliked).slice(0, 300).map(l => l.id), scores: shortlist(ranked, disliked).slice(0, 300).map(l => l.rank.score), centre, top: shortlist(ranked, disliked).slice(0, 10).map(l => ({ id: l.id, title: l.title, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, totalPrice: l.totalPrice, currency: l.currency, isTotal: !!l.isTotal, monthly: !!l.monthly, score: l.rank.score, why: l.rank.why, warn: warnings(l), stay: l.rank.stay, ppnPerson: l.rank.ppn?.person ?? null, image: l.image || null, lux: l.rank.luxury?.state === true, url: `${location.origin}/rooms/${l.id}`, ...(l.rank.src && Object.keys(l.rank.src).length ? { src: l.rank.src } : {}) })) };
+      const next = { at: Date.now(), url: location.href, nights, people, order: shortlist(ranked, disliked).slice(0, 300).map(l => l.id), scores: shortlist(ranked, disliked).slice(0, 300).map(l => l.rank.score), centre, top: shortlist(ranked, disliked).slice(0, 10).map(l => ({ id: l.id, title: l.title, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, totalPrice: l.totalPrice, currency: l.currency, isTotal: !!l.isTotal, monthly: !!l.monthly, multiUnit: !!l.multiUnit, score: l.rank.score, why: l.rank.why, warn: warnings(l), stay: l.rank.stay, ppnPerson: l.rank.ppn?.person ?? null, image: l.image || null, lux: l.rank.luxury?.state === true, url: `${location.origin}/rooms/${l.id}`, ...(l.rank.src && Object.keys(l.rank.src).length ? { src: l.rank.src } : {}) })) };
       if (paused || stopped() || unchanged(savedLast, next)) return;
       savedLast = next;
       chrome.storage.local.set({ lastSearch: next });
@@ -546,10 +547,11 @@
   function priceBlock(l, nights) {
     if (l.totalPrice == null) return null;
     const M = v => R.money(v, l.currency);
+    const from = p => l.multiUnit ? t('rank.price.from', { p }) : p; // Mehrfach-Angebot: nur ein „ab“-Preis
     // R5-92: ein Monatspreis wird nie auf Nächte umgerechnet
     const perNight = l.monthly ? null : !l.isTotal ? l.totalPrice : nights ? Math.round(l.totalPrice / nights) : null;
-    const total = perNight != null && l.rank.stay != null && (l.isTotal || nights) ? `${l.rank.stayEstimated ? '≈ ' : ''}${M(l.rank.stay)} ${t('search.unit.total')}` : null;
-    return h('div', { class: 'price' }, h('b', {}, M(perNight ?? l.totalPrice)),
+    const total = perNight != null && l.rank.stay != null && (l.isTotal || nights) ? `${l.rank.stayEstimated ? '≈ ' : ''}${from(M(l.rank.stay))} ${t('search.unit.total')}` : null;
+    return h('div', { class: 'price' }, h('b', {}, from(M(perNight ?? l.totalPrice))),
       h('div', { class: 'muted' }, [perNight != null ? t('search.unit.night') : l.monthly ? t('search.unit.month') : t('search.unit.total'), total,
         l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''),
       perBedLine(l, nights, M),
