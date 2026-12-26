@@ -44,3 +44,8 @@ test('IDEEN 637/638: ein Club wiegt mindestens drei Bars, Fast Food höchstens h
   assert.ok(SM.refFloor('party') / SM.refFloor('clubs') >= 3);
   assert.ok(require('../web/core.js').FAST_FOOD_WEIGHT <= 0.5);
 });
+
+test('IDEEN 639: ein Café zählt beim Chillen halb', () => {
+  const sums = tags => SM.scoreAreas([{ name: 'X', lat: 50, lon: 10 }], [{ lat: 50, lon: 10, cat: 'chill', name: 'n', tags }])[0].sums.chill;
+  assert.equal(sums({ amenity: 'cafe' }), sums({ leisure: 'park' }) / 2);
+});

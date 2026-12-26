@@ -775,7 +775,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 636. ✅ 🟠 Wochentage im Zeitraum: Party zählt Freitag und Samstag voll, Montag bis Mittwoch weniger. (S) Status: PR (Bars und Clubs: Fr/Sa-Nacht 1, So/Do 0,8, Mo–Mi 0,6, gemittelt über die Nächte; eigene Regler und flexible Daten unverändert) [dc-task:1940741240]
 637. ✅ 🟠 Clubs stärker als Pubs gewichten (ein Club ≈ drei Bars). (S) Status: erledigt, bereits auf main: Clubs sind eine eigene Kategorie (R6-281) mit eigener Schwelle (REF_ABS clubs 6, Bars 20), ein Club zählt damit in seiner Kategorie wie gut drei Bars. [dc-task:3069822045]
 638. [rejected: schon stärker abgewertet auf main] 🟠 Fast Food nur halb so stark wie Restaurants zählen. (S) Status: nicht gebaut: main zählt Fast Food schon schwächer als verlangt, nur zu einem Drittel (FAST_FOOD_WEIGHT in shared/core.js); auf die Hälfte anzuheben wäre ein Rückschritt. [dc-task:3242082425]
-639. 🟠 Cafés aus „Chill“ lösen oder abwerten: Sie zeigen Innenstadt-Dichte, nicht Ruhe. (S)
+639. ✅ 🟠 Cafés aus „Chill“ lösen oder abwerten: Sie zeigen Innenstadt-Dichte, nicht Ruhe. (S) Status: PR (ein Café zählt beim Chillen halb so viel wie ein Park; Anzahlen unverändert) [dc-task:3528434034]
 640. 🟠 Strand: zusätzlich `leisure=bathing_place` und `leisure=beach_resort` abfragen. (S)
 641. 🟠 Unbenannte Orte (ohne `name`) schwächer zählen. Oft sind das Eintragsleichen. (S)
 642. 🟠 `place=suburb` ist oft ein ganzer Bezirk, dessen Mittelpunkt im Nichts liegt. Für Bezirke einen größeren Radius oder lieber die enthaltenen Viertel nehmen. (S)
