@@ -123,6 +123,16 @@
     return null;
   }
 
+  // IDEEN 291: weniger als halb so teuer wie die Seite und kaum Bewertungen. Zimmer und Schlafsäle sind immer billig und zählen nicht.
+  const TOO_CHEAP = 0.5, PROVEN = 5;
+  function tooCheapHint(l, ctx) {
+    const med = ctx.medianNight?.[normCur(l.currency) || '€'], pn = l.priceImplausible || l.monthly || l.multiUnit ? null : perNight(l, ctx.nights);
+    const room = String(l.kind || l.title || '');
+    if (!med || !pn || pn >= med * TOO_CHEAP || PRIVATE_ROOM.test(room) || SHARED_ROOM.test(room) || ROOM_ONLY.test(room)) return null;
+    const unproven = l.reviewCount != null ? l.reviewCount < PROVEN : !!l.isNew;
+    return unproven ? t('rank.tooCheap', { pct: Math.round((1 - pn / med) * 100) }) : null;
+  }
+
   // Nr. 291: Betrugsmuster als vorsichtige Warnung; erwartet die Funktion scamSignals aus parse.js oder eigene Liste
   function scamWarnings(l) {
     return (l.scamSignals || []).map(s => t('rank.scam', { s }));
@@ -595,6 +605,8 @@
     for (const x of wish.miss) { warn.push(t('rank.wish.miss', { x })); short.warn.push(x); }
     const fake = fakeReviewHint(l);
     if (fake) warn.push(fake);
+    const tooCheap = tooCheapHint(l, ctx);
+    if (tooCheap) { warn.push(tooCheap); short.warn.push(t('rank.tooCheapShort')); }
     warn.push(...scamWarnings(l));
 
     // Preis: Beschriftung je nach Gesamt- oder Nachtpreis; Pro-Kopf immer auf die Reisesumme bezogen
