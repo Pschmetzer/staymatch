@@ -21,7 +21,7 @@ const setSetting = patch => (q = q.then(async () => {
   await chrome.storage.local.set({ settings: next });
 }));
 
-chrome.storage.local.get('settings').then(r => { $('badge').checked = r.settings?.badge !== false; $('remind').checked = r.settings?.remind === true; $('side').value = r.settings?.panelSide === 'left' ? 'left' : 'right'; });
+chrome.storage.local.get('settings').then(r => { $('badge').checked = r.settings?.badge !== false; $('badgeCount').value = r.settings?.badgeCount === 'likes' ? 'likes' : 'search'; $('remind').checked = r.settings?.remind === true; $('side').value = r.settings?.panelSide === 'left' ? 'left' : 'right'; });
 chrome.storage.local.get('settings').then(r => { $('retention').value = String(window.StayMatchRetention.months(r.settings?.retentionMonths)); });
 $('retention').onchange = async e => { const m = window.StayMatchRetention.months(e.target.value); await setSetting({ retentionMonths: m || undefined }); $('wipeOut').textContent = t('opts.saved'); };
 $('side').onchange = async e => { await setSetting({ panelSide: e.target.value === 'left' ? 'left' : undefined, panelPos: undefined }); $('panelInfo').textContent = t('opts.saved'); };
@@ -54,6 +54,7 @@ chrome.storage.local.get('settings').then(r => { $('aiPoints').checked = r.setti
 $('aiPoints').onchange = e => setSetting({ aiPoints: e.target.checked ? true : undefined });
 
 $('badge').onchange = e => setSetting({ badge: e.target.checked ? undefined : false });
+$('badgeCount').onchange = e => setSetting({ badgeCount: e.target.value === 'likes' ? 'likes' : undefined });
 $('lang').onchange = async e => {
   const v = e.target.value;
   await setSetting({ lang: v === 'de' || v === 'en' ? v : undefined });

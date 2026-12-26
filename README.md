@@ -12,13 +12,16 @@ Your helper for finding the right Airbnb faster. The Chrome extension scores eve
 
 **Our promise:** the ranking stays free, with no ads and no paid placement.
 
+![Neighbourhood finder with results for Rome: form on the left, Pigna ranked first with 97 of 100 and the reasons](docs/screenshot-app.png)
+*Neighbourhood finder, Rome. Map data © OpenStreetMap contributors (ODbL).*
+
 ## How it works
 1. **Directly:** Open an Airbnb search and choose your budget per night and wishes in the StayMatch panel (entire place, no commercial hosts, Superhost, 20+ reviews, quiet/clean/Wi-Fi).
 2. **Optionally first:** Enter city, dates, budget, interests and wishes in the neighbourhood finder → matching neighbourhoods. “See stays here” opens the search with dates, guests, price limit and map area; your wishes and budget are passed to the extension.
 3. The extension scores every listing on the page (stars with a Bayesian average, price vs. budget, your wishes, the neighbourhood if known, beds for groups) and shows the **top 3 with reasons**. On a listing page it warns you when reviews contradict your wishes. When you page through results, listings from all pages are collected and the top 3 cover everything you have seen; a compare table and “copy top 3” help you decide. The extension runs in desktop Chrome only; the neighbourhood finder also works on mobile.
 
 ## Features
-- **Extension:** options page (panel side, import, export, delete), toolbar badge with the number of matches, “since your last visit” (new, cheaper and vanished results), reminder before free cancellation ends with `.ics` export, a movable and dockable panel, price history per city from your own searches, labels per listing (“plan A/B”), a compare table for 2 to 4 listings, wishlist reading, top 3 as a printable page.
+- **Extension:** options page (panel side, import, export, delete), toolbar badge with the number of matches (or of 👍 for this trip), “since your last visit” (new, cheaper and vanished results), reminder before free cancellation ends with `.ics` export, a movable and dockable panel, price history per city from your own searches, labels per listing (“plan A/B”), a compare table for 2 to 4 listings, wishlist reading, top 3 as a printable page.
 - **Neighbourhood finder:** 18 cities prefetched (data from OpenStreetMap), and **offline** afterwards (installable web app with a service worker). Deep link `?t=party,chill&w=luxury` for trip types and wishes, confidence per neighbourhood, a note on how stable first place is, a quiet type, walking time, a shareable image card.
 - **Group voting:** travel companions send their wishes as a link (in the `#p=` part of the address); there is no server and nothing is uploaded.
 - **Trip planner:** [staymatch.pro/planen](https://staymatch.pro/planen): date poll, who sleeps where, fair rent split, shared costs, budget per person, meeting point, tasks and packing list. Stays in the browser, shared as a link.

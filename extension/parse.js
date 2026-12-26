@@ -639,23 +639,42 @@
   // 1. Knopf „Alle 23 Fotos anzeigen“. 2. Fototour in den Seitendaten („mediaItems“), nur wenn das Skript diese Unterkunft nennt
   // (nach einem Seitenwechsel ohne Neuladen stehen dort noch die Daten der vorigen Seite).
   const PHOTO_BUTTON = /(?<![\p{L}])(?:alle|all|les|las|as|tutte le)\s+(\d{1,3})\s+(?:fotos|foto's|photos|foto|bilder|zdjęć|zdjęcia)(?![\p{L}])/iu;
-  function photoCount(doc, id) {
-    for (const el of [...(doc.querySelectorAll?.('button, a') || [])]) {
-      const m = `${el.getAttribute?.('aria-label') || ''} | ${el.textContent || ''}`.match(PHOTO_BUTTON);
-      if (m) return +m[1];
-    }
+  // Längste Fotoliste („mediaItems“) aus den Seitendaten dieser Unterkunft
+  function mediaItems(doc, id) {
     const marks = id ? [`"${id}"`, ...['StayListing:', 'DemandStayListing:'].map(p => btoa(p + id).replace(/=+$/, ''))] : [];
-    let best = 0;
+    let best = [];
     const walk = (o, depth) => {
       if (!o || typeof o !== 'object' || depth > 12) return;
-      if (Array.isArray(o.mediaItems)) best = Math.max(best, o.mediaItems.filter(x => x?.baseUrl).length);
+      if (Array.isArray(o.mediaItems)) { const list = o.mediaItems.filter(x => x?.baseUrl); if (list.length > best.length) best = list; }
       for (const v of Object.values(o)) walk(v, depth + 1);
     };
     for (const e of [...(doc.querySelectorAll?.('script[id^="data-deferred-state"]') || [])]) {
       if (!marks.some(k => e.textContent.includes(k))) continue;
       try { walk(JSON.parse(e.textContent), 0); } catch {}
     }
-    return best || null;
+    return best;
+  }
+  function photoCount(doc, id) {
+    for (const el of [...(doc.querySelectorAll?.('button, a') || [])]) {
+      const m = `${el.getAttribute?.('aria-label') || ''} | ${el.textContent || ''}`.match(PHOTO_BUTTON);
+      if (m) return +m[1];
+    }
+    return mediaItems(doc, id).length || null;
+  }
+
+  // Fotos-Check: Fehlen Fotos von Bad oder Schlafzimmer? Nur, wenn die Bildbeschriftungen der Fototour erkennbar Räume nennen
+  // (mindestens die Hälfte, mindestens 4 Fotos) und die Liste vollständig ist. Sonst null = unbekannt (ungeprüft live: Feldnamen).
+  const ROOM_BEDROOM = /schlafzimmer|schlafbereich|bed ?room|sleeping area|chambre|dormitorio|habitación|camera da letto|slaapkamer|quarto/i;
+  const ROOM_BATH = /badezimmer|(?<![\p{L}])bad(?![\p{L}])|bath ?room|full bath|half bath|salle de bains?|salle d'eau|baño|bagno|badkamer|casa de banho|banheiro|toilette|(?<![\p{L}])wc(?![\p{L}])/iu;
+  const ROOM_OTHER = /wohnzimmer|wohnbereich|küche|esszimmer|essbereich|balkon|terrasse|außenbereich|eingang|living ?room|kitchen|dining|balcony|patio|exterior|entrance|séjour|salon|cuisine|cocina|sala de estar|cucina|soggiorno|woonkamer|keuken|cozinha/i;
+  function missingRoomPhotos(doc, id) {
+    const list = mediaItems(doc, id), shown = photoCount(doc, id);
+    if (list.length < 4 || shown > list.length) return null;
+    // „Schlafzimmer-Bild 1“, „Full bathroom image 2“; freie Sätze des Gastgebers zählen mit, wenn sie den Raum nennen
+    const labels = list.map(x => [x.accessibilityLabel, x.imageMetadata?.caption].filter(v => typeof v === 'string').join(' '));
+    const named = labels.filter(l => ROOM_BEDROOM.test(l) || ROOM_BATH.test(l) || ROOM_OTHER.test(l)).length;
+    if (named * 2 < list.length) return null;
+    return [...(labels.some(l => ROOM_BEDROOM.test(l)) ? [] : ['bedroom']), ...(labels.some(l => ROOM_BATH.test(l)) ? [] : ['bath'])];
   }
 
   // Nr. 182 Ausstattung
@@ -812,6 +831,6 @@
   root.StayMatchParse = {
     BADGE_FAV, ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, roomDiagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, dealKind, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
-    ldPlace, bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
+    ldPlace, bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, missingRoomPhotos, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

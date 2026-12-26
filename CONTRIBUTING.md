@@ -18,10 +18,11 @@ Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix
 
 ## Lokal testen
 
-Du brauchst nur Node 22 oder neuer (oder öffnest den Ordner im Dev-Container, `.devcontainer/`). Für die DOM-Tests einmal `npm ci --prefix tests` (installiert nur die Test-Werkzeuge: jsdom, esbuild, axe-core), sonst kein `npm install`.
+Du brauchst nur Node 22 oder neuer (oder öffnest den Ordner im Dev-Container, `.devcontainer/`). Für die DOM-Tests einmal `npm ci --prefix tests` (installiert nur die Test-Werkzeuge: jsdom, esbuild, axe-core, eslint), sonst kein `npm install`.
 
 ```bash
 npm test          # Tests (node --test tests/*.test.js)
+npm run lint      # Syntax und ESLint (nur Fehler-Regeln, eslint.config.mjs; kein Stil, kein Prettier)
 npm run check     # Syntax, shared/-Kopien, HTML, Manifest-Domains, Größen, Städtedaten, Links, ZIP-Inhalt
 npm run build     # Plugin-ZIP nach web/staymatch-plugin.zip
 npm run dev       # Web-App auf http://localhost:8765 (Node-Server, setzt die Header aus web/vercel.json)
@@ -38,6 +39,8 @@ Tests liegen in `tests/*.test.js`, benannt nach Modul (`parse…`, `rank…`, `s
 1. `chrome://extensions` öffnen, „Entwicklermodus“ einschalten.
 2. „Entpackte Erweiterung laden“ → Ordner `extension/` wählen.
 3. Eine Airbnb-Suchseite öffnen. Gespeicherte Airbnb-Seiten gehören **nicht** ins Repo (Urheberrecht, persönliche Daten).
+
+Parser ohne Browser gegen echte Seiten prüfen: Such- oder Unterkunftsseite selbst speichern, als `.html` nach `tests/local/airbnb/` legen (steht in `.gitignore`) und `node --test tests/local-airbnb.test.js` starten. Der Test gibt nur Zahlen aus; ohne Dateien wird er übersprungen. Eine gespeicherte Unterkunftsseite enthält nur, was beim Speichern geladen war.
 
 Prüfung gegen eine gespeicherte Seite (nur lokal): Suchseite als „nur HTML“ nach `tests/saved/` speichern (steht in `.gitignore`), dann `NODE_PATH="$(npm root -g)" npm run e2e:search`. Braucht ein global installiertes Playwright mit Chromium; die Seite läuft ohne Netz, ausgegeben werden nur Zahlen.
 
@@ -82,7 +85,7 @@ English summary: StayMatch is a static web app (`web/`) plus a Chrome extension 
 
 ## Projektstruktur und Regeln für Mitwirkende
 
-Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Entwicklungs-Abhängigkeiten nur in `tests/`: `jsdom` für DOM-Tests, `axe-core` für die Barrierefreiheit, `esbuild` für den Web-Build (`npm ci --prefix tests`; ohne jsdom bricht `npm test` ab, `node --test` allein überspringt die DOM-Tests).
+Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Entwicklungs-Abhängigkeiten nur in `tests/`: `jsdom` für DOM-Tests, `axe-core` für die Barrierefreiheit, `esbuild` für den Web-Build, `eslint` für `npm run lint` (`npm ci --prefix tests`; ohne jsdom bricht `npm test` ab, `node --test` allein überspringt die DOM-Tests).
 
 | Ordner | Inhalt |
 |---|---|

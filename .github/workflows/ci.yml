@@ -39,6 +39,9 @@ jobs:
         run: npm ci --prefix tests --no-audit --no-fund --ignore-scripts
       - name: jsdom ist wirklich da (sonst würden DOM-Tests still übersprungen)
         run: node -e "require('./tests/node_modules/jsdom')"
+      - name: ESLint und Syntax (npm run lint)
+        if: matrix.node == 24
+        run: npm run lint
       - name: Web-Build (Minify, Hash-Verweise, Budget, vollständig)
         run: node scripts/build-web.mjs --check
       - name: Tests auf Node 26 (Abdeckung wird auf 22 und 24 gemessen)
@@ -125,3 +128,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/e2e-smoke.mjs
+      - name: Viertel-Suche mit Test-CSV statt Overpass
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/e2e-csv.mjs

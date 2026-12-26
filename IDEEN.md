@@ -242,23 +242,23 @@ Ideen dazu:
 199. [x] 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Beschreibung, Datenschutz). (M) Status: Icons, Texte und Datenschutz auf main (STORE.md), Screenshots im offenen PR #224. Einreichen im Entwicklerkonto (5 USD) bleibt Handarbeit. [dc-task:0714475298]
 200. [x] 🟠 Content-Script robust: mehrere Selektoren, Fehler-Telemetrie lokal, Selbsttest-Seite. (S) Status: PR – Ersatz-Selektoren für Karte und Unterkunftsseite (ungeprüft live), lokale Fehlerliste, Selbsttest-Seite (Optionen). [dc-task:4242410546]
 201. [x] 🟠 Fake-Bewertungs-Indikator: viele 5-Sterne in kurzer Zeit, kurze generische Texte. (M) Status: PR – auf main: Top-Note bei wenigen Bewertungen und doppelte Texte; neu (extension/fakecheck.js): 5-Sterne-Häufung in einem Monat und kurze Allerweltstexte. Datums-/Sterneformat ungeprüft live. [dc-task:2297281532]
-202. 🟠 Fotos-Check: Anzahl Fotos, fehlen Bad/Schlafzimmer-Fotos? (S)
+202. ✅ (Status: PR. Anzahl gab es schon (R6-29); neu: Hinweis, wenn in den beschrifteten Fotos kein Bad oder Schlafzimmer vorkommt, ungeprüft live) [dc-task:2537904040] 🟠 Fotos-Check: Anzahl Fotos, fehlen Bad/Schlafzimmer-Fotos? (S)
 203. ✅ 🟠 „Schon gesehen“-Markierung auf Suchergebnis-Karten. (S)
 204. ✅ 🟠 Ausgeblendete Unterkünfte (👎) in Suchergebnissen verstecken. (S)
 205. ✅ (als Alt+Shift+L/N/M/V/K, weil Alt+L/D im Browser belegt sein kann) 🟠 Tastenkürzel (z. B. Alt+L = gefällt mir). (S)
-206. 🟠 Badge-Zähler am Plugin-Icon (Anzahl 👍 dieser Reise). (S)
-207. 🟠 Unterkünfte einer Reise zuordnen („Barcelona Mai“). (S)
+206. ✅ (Status: PR. In den Optionen wählbar: Treffer der Suche (Standard) oder 👍 dieser Reise) [dc-task:2980745149] 🟠 Badge-Zähler am Plugin-Icon (Anzahl 👍 dieser Reise). (S)
+207. ✅ (Status: schon auf main: freie Etiketten je Unterkunft, z. B. „Barcelona Mai“, mit Filter und Suche im Popup) [dc-task:0858526240] 🟠 Unterkünfte einer Reise zuordnen („Barcelona Mai“). (S)
 
 ## 8. Repo, Tests, CI, Doku 📦
 
-208. 🟠 `package.json` mit Skripten `dev`, `test`, `lint`. (S)
-209. 🟠 ESLint + Prettier. (S)
+208. ✅ (Status: PR. `dev` und `test` gab es schon, `lint` neu) [dc-task:2602883836] 🟠 `package.json` mit Skripten `dev`, `test`, `lint`. (S)
+209. ✅ (Status: PR. ESLint mit Fehler-Regeln in `npm run lint` und CI) [rejected: Prettier – würde fast jede Datei umformatieren und mit allen offenen PRs kollidieren] [dc-task:1117735957] 🟠 ESLint + Prettier. (S)
 210. ✅ 🟠 GitHub Actions: Syntax-Check, Tests, Manifest-Validierung bei jedem PR. (S)
-211. 🟠 Playwright-Test der Web-App mit Test-CSV statt Live-Overpass. (M)
-212. 🟠 Test-HTML einer Airbnb-Seite (selbst gespeichert, nicht ins Repo – Urheberrecht) für lokale Plugin-Tests. (S)
-213. 🟠 README: Live-Link, Screenshot/GIF, Badges. (S)
-214. 🟠 README auf Englisch zusätzlich (internationale Mitwirkende). (S)
-215. 🟠 `CONTRIBUTING.md`, Issue- und PR-Vorlagen. (S)
+211. ✅ (Status: PR. `.github/scripts/e2e-csv.mjs` in CI: Erfolg und überlastete Server) [dc-task:1057236242] 🟠 Playwright-Test der Web-App mit Test-CSV statt Live-Overpass. (M)
+212. ✅ (Status: PR. `tests/local-airbnb.test.js` liest selbst gespeicherte Seiten aus `tests/local/airbnb/`, gitignoriert) [dc-task:2732271553] 🟠 Test-HTML einer Airbnb-Seite (selbst gespeichert, nicht ins Repo – Urheberrecht) für lokale Plugin-Tests. (S)
+213. ✅ (Status: PR. Live-Link und Badges gab es schon; Screenshot neu) [dc-task:2016100385] 🟠 README: Live-Link, Screenshot/GIF, Badges. (S)
+214. ✅ (Status: schon auf main: `README.md` ist englisch, `README.de.md` deutsch) [dc-task:0746589565] 🟠 README auf Englisch zusätzlich (internationale Mitwirkende). (S)
+215. ✅ (Status: schon auf main: `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`) [dc-task:0305409632] 🟠 `CONTRIBUTING.md`, Issue- und PR-Vorlagen. (S)
 216. 🟠 `CODE_OF_CONDUCT.md`. (S)
 217. 🟠 GitHub-Topics setzen (travel, osm, chrome-extension, group-travel). (S)
 218. 🟠 Releases mit fertigem Plugin-ZIP. (S)
@@ -620,7 +620,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 514. ✅ (als `vercel.json` umgesetzt) 🟠 `vercel.ts` mit Sicherheits-Headern (CSP, `X-Content-Type-Options`, `Referrer-Policy`) und `cleanUrls`. (S)
 515. ✅ 🟠 CSP so festziehen, dass nur eigene Dateien und die OSM-Dienste erlaubt sind (nach dem Selbst-Hosten von Schrift und Leaflet). (S)
 516. 🟠 Preview-Deploys manuell per `deploys vercel deploy` vor Produktion testen (Auto-Deploy bleibt aus). (S)
-517. 🟠 Playwright-Test der Web-App mit festen Testdaten, damit Overpass nicht gebraucht wird. (M)
+517. ✅ (Status: PR, siehe Nr. 211) 🟠 Playwright-Test der Web-App mit festen Testdaten, damit Overpass nicht gebraucht wird. (M)
 518. 🟠 Lighthouse in CI. (S)
 519. 🟠 Dependabot für die wenigen Abhängigkeiten (nach dem Selbst-Hosten ohnehin kaum welche). (S)
 520. 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S)

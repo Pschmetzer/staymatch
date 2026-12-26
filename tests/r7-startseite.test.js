@@ -131,7 +131,7 @@ test('CSP: Startseite und Stadtseiten ohne Fremddienste, nur /app mit Nominatim,
 
 test('CSP erlaubt jede Fremdadresse, die Viertel-Finder und Kern abfragen', () => {
   const csp = cspOf('/app');
-  const dir = (name) => (new RegExp(`${name} ([^;]+)`).exec(csp) || [, ''])[1].split(' ');
+  const dir = (name) => (new RegExp(`${name} ([^;]+)`).exec(csp) || ['', ''])[1].split(' ');
   const allowed = new Set([...dir('connect-src'), ...dir('img-src')]);
   // Nur Linkziele, keine Abfragen: Kartenquelle, Airbnb-Suche, alte App-Adresse der Extension
   const linkOnly = new Set(['https://www.openstreetmap.org', 'https://www.google.com', 'https://www.airbnb.de', 'https://staymatch-tau.vercel.app', 'https://staymatch.pro']);
