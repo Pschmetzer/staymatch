@@ -238,7 +238,7 @@
     const sp = P.searchParams(location.href), sf = P.searchFilters(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
-    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints', 'myWarnWords']), getTrip(), allListings()]);
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints', 'myWarnWords', 'tripIgnored']), getTrip(), allListings()]);
     if (run !== runNo) return; // R6-159: inzwischen läuft ein neuerer Lauf oder die Suche wurde verlassen (oder zurückgesetzt)
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
@@ -252,7 +252,10 @@
 
   // Bewertet den gelesenen Stand (cache) neu und zeichnet; liest weder DOM noch Speicher
   function rescore() {
-    const { current, sp, sf, stored, savedTrip, items, pool } = cache;
+    const { current, sp, sf, stored, items, pool } = cache;
+    // Im Panel „ignorieren“ gewählt: die gespeicherte Reise bleibt, zählt hier aber nicht
+    const ignoredTrip = cache.savedTrip && stored.tripIgnored === SMC.tripKey(cache.savedTrip) ? cache.savedTrip : null;
+    const savedTrip = ignoredTrip ? null : cache.savedTrip;
     const paused = settings.pauseUntil > Date.now();
     const byId = new Map(current.map(l => [l.id, l]));
     // Preis-Korrekturen gelten nur für diese Reisedaten (ein Mai-Preis darf im Dezember nicht weiterrechnen)
@@ -354,7 +357,7 @@
       help = !seenHelp.off && n <= HELP_VIEWS;
       if (help && !paused) chrome.storage.local.set({ hints: { n } }).catch?.(() => {});
     }
-    lastView = { sp, help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
+    lastView = { sp, help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, ignoredTrip, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
     lastView.anchor = X ? X.priceAnchor(ranked.filter(l => !l.rank.disliked), ctx) : null;
@@ -607,6 +610,25 @@
 
   const noPrice = (l, list) => list.filter(x => x !== l.rank.priceLine?.text);
 
+  // Welche Reise gerade mitrechnet, mit „ignorieren“; danach lässt sie sich wieder verwenden
+  function tripLine() {
+    const shown = lastView.trip || lastView.ignoredTrip;
+    if (!shown) return null;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(shown.checkin || '') ? I18n.date(Date.parse(shown.checkin), { day: '2-digit', month: '2-digit', timeZone: 'UTC' }) : null;
+    const n = shown.people?.length || 0;
+    const parts = [shown.city ? cut(shown.city, 40) : null, n ? t('search.people', { n }) : null, date ? t('search.trip.from', { date }) : null].filter(Boolean).join(', ') || t('search.trip.unnamed');
+    const ignored = !lastView.trip;
+    const toggle = async () => {
+      const key = ignored ? null : SMC.tripKey(shown);
+      cache.stored.tripIgnored = key;
+      await (key ? chrome.storage.local.set({ tripIgnored: key }) : chrome.storage.local.remove('tripIgnored'));
+      rescore();
+    };
+    return h('div', { class: 'muted trip-line', style: 'display:flex;gap:8px;align-items:center;justify-content:space-between;overflow-wrap:anywhere' },
+      h('span', {}, t(ignored ? 'search.trip.ignored' : 'search.trip.active', { trip: parts })),
+      h('button', { 'data-key': 'trip-ignore', 'aria-label': t(ignored ? 'search.trip.use.aria' : 'search.trip.ignore.aria', { trip: parts }), onclick: () => toggle().catch(e => console.debug('StayMatch:', e)) }, t(ignored ? 'search.trip.use' : 'search.trip.ignore')));
+  }
+
   function renderSearch() {
     if (stopped()) return renderBooked();
     const { ctx, trip, count, pages, quality: q } = lastView;
@@ -776,6 +798,7 @@
       X?.visitText(lastView.since) ? h('div', { class: 'muted', role: 'status' }, X.visitText(lastView.since), (lastView.since.cheaper || []).slice(0, 3).map(c => { const l = lastView.ranked.find(x => x.id === c.id); return l ? h('div', {}, '↓ ', cut(l.title || l.kind, 34), ` ${M(c.from, l)} → ${M(c.to, l)}`) : null; })) : null,
       lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
       wishNote ? h('div', { class: 'muted sm-wishnote', role: 'status' }, t('search.wishesFromFinder')) : null,
+      tripLine(),
       lastView.tripRejected ? h('div', { class: 'err muted', role: 'status' }, h('b', {}, t('search.tripMismatch.head')), ' ', t('search.tripMismatch.body', { city: cut(lastView.tripRejected.city || '?', 40) })) : null,
       // R7-517: gemischte Gesamt-/Nachtpreise über die Seiten gehören sichtbar ins Panel, nicht in „Mehr zu dieser Seite“
       lastView.mixed ? h('div', { class: 'warn sm-mixed', role: 'status' }, SMC.warnText('⚠️ ' + lastView.mixed)) : null,
@@ -1096,7 +1119,7 @@
         cache.items = c.newValue ? [...rest, SMC.migrateListing(c.newValue)] : rest;
         // R7-563: in einem anderen Tab gebucht oder zurückgenommen
         if (!c.newValue?.booked !== !c.oldValue?.booked) rescore();
-      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'partnerTaste', 'min:sm-search', 'myWarnWords'].includes(k)) cache.stored[k] = c.newValue;
+      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'partnerTaste', 'min:sm-search', 'myWarnWords', 'tripIgnored'].includes(k)) { cache.stored[k] = c.newValue; if (k === 'tripIgnored') rescore(); }
     }
   });
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen

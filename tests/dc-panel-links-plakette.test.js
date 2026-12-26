@@ -70,3 +70,23 @@ test('709: Wert und Wort im Panel tragen dieselbe Farbe wie die Plakette der Unt
     assert.equal(item.querySelector('.level').style.background, badge.style.background);
   }
 });
+
+const TRIP = { savedAt: 1, city: 'Barcelona', people: ['a', 'b', 'c', 'd', 'e'], nights: 4, budget: 2400, checkin: '2026-05-01', areas: [{ name: 'Gràcia', lat: 41.4, lon: 2.16, total: 82, min: 70 }] };
+
+test('711: Panel nennt die geltende Reise; „ignorieren“ nimmt Budget und Viertel heraus und lässt sich zurücknehmen', { skip }, async () => {
+  const chrome = chromeMock({ trip: TRIP });
+  const { doc } = makePage({ body: searchBody(), chrome });
+  await panelOf(doc);
+  const line = () => shadow(doc, 'sm-search').querySelector('.trip-line');
+  assert.match(line().textContent, /^Reise: Barcelona, 5 Personen, vom 01\.05\./);
+  assert.match(shadow(doc, 'sm-search').textContent, /vom Zentrum von Gràcia/);
+  line().querySelector('button').click();
+  await until(() => /^Ignoriert/.test(line()?.textContent || ''));
+  assert.match(line().textContent, /^Ignoriert: Barcelona/);
+  assert.doesNotMatch(shadow(doc, 'sm-search').textContent, /vom Zentrum von Gràcia|des Budgets/);
+  assert.ok(chrome.data.trip, 'die Reise selbst bleibt gespeichert');
+  assert.ok(chrome.data.tripIgnored);
+  line().querySelector('button').click();
+  await until(() => /^Reise:/.test(line()?.textContent || ''));
+  assert.equal('tripIgnored' in chrome.data, false);
+});

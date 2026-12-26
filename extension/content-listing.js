@@ -221,7 +221,9 @@
       item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), ...(drop !== undefined ? { priceDrop: drop } : {}), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1), visitAt: Date.now() });
     } else if (old) item = old; // Fehlseite überschreibt nichts und zählt nicht
     else { unsaved.set(id, clean); item = { ...clean, id, visits: 0 }; }
-    const trip = await getTrip();
+    const saved = await getTrip();
+    const { tripIgnored } = await chrome.storage.local.get('tripIgnored');
+    const trip = saved && tripIgnored === SMC.tripKey(saved) ? null : saved; // im Such-Panel „ignoriert“
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
     const { quick = {}, lastSearch, 'min:sm-room': min } = await chrome.storage.local.get(['quick', 'lastSearch', 'min:sm-room']);
     // R7: Personen wie auf der Suchseite: Gästezahl der Airbnb-Adresse hat Vorrang
