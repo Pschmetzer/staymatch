@@ -81,3 +81,8 @@ test('Toiletten: nahe Bars und Clubs, ohne Kundentoiletten', () => {
   assert.match(q, /private\|customers\|no/);
   assert.match(line('toilets'), /1 höchstens 150 m.*2 im ganzen Umkreis/);
 });
+
+test('Schatten: Bäume, Reihen, Wald, Parks mit Hinweis zur Datenlage', () => {
+  assert.match(I.needsQuery(['shade'], at), /node\["natural"="tree"\]/);
+  assert.match(line('shade'), /Bäume: 1, Baumreihen: 2, Waldstücke: 3, Parks: 4\..*ungleich erfasst/);
+});

@@ -296,6 +296,8 @@
     'Trinkwasserstellen: {n}': 'Drinking water points: {n}',
     'Öffentliche Toiletten an der Partymeile': 'Public toilets near the bars',
     'Öffentliche Toiletten: {near} höchstens 150 m von Bars und Clubs, {all} im ganzen Umkreis. Nachts oft geschlossen.': 'Public toilets: {near} within 150 m of bars and clubs, {all} in the whole radius. Often closed at night.',
+    'Schatten für Hitzetage: Bäume und Parks': 'Shade for hot days: trees and parks',
+    'Eingetragene Bäume: {n}, Baumreihen: {rows}, Waldstücke: {woods}, Parks: {parks}. Bäume sind je Stadt sehr ungleich erfasst: nur Viertel derselben Stadt vergleichen.': 'Mapped trees: {n}, tree rows: {rows}, wooded areas: {woods}, parks: {parks}. Tree mapping differs a lot between cities: only compare neighbourhoods of the same city.',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',

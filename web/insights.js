@@ -143,6 +143,9 @@
     { id: 'toilets', icon: '🚻', r: 800, label: () => t('Öffentliche Toiletten an der Partymeile'),
       q: um => `nwr["amenity"~"^(bar|pub|nightclub)$"]${um}->.bars;nwr["amenity"="toilets"]["access"!~"^(private|customers|no)$"](around.bars:150);out count;nwr["amenity"="toilets"]["access"!~"^(private|customers|no)$"]${um};out count;`,
       line: ([near, all]) => t('Öffentliche Toiletten: {near} höchstens 150 m von Bars und Clubs, {all} im ganzen Umkreis. Nachts oft geschlossen.', { near, all }) },
+    { id: 'shade', icon: '🌳', r: 800, label: () => t('Schatten für Hitzetage: Bäume und Parks'),
+      q: um => `node["natural"="tree"]${um};out count;way["natural"="tree_row"]${um};out count;(nwr["natural"="wood"]${um};nwr["landuse"="forest"]${um};);out count;nwr["leisure"="park"]${um};out count;`,
+      line: ([n, rows, woods, parks]) => t('Eingetragene Bäume: {n}, Baumreihen: {rows}, Waldstücke: {woods}, Parks: {parks}. Bäume sind je Stadt sehr ungleich erfasst: nur Viertel derselben Stadt vergleichen.', { n, rows, woods, parks }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {
