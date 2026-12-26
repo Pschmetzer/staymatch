@@ -217,6 +217,9 @@
     { id: 'architecture', icon: '🏛️', r: 800, label: () => t('Architektur und Denkmalschutz'),
       q: um => `nwr["heritage"]${um};out count;nwr["building:architecture"]${um};out count;`,
       line: ([h, a]) => t('Als Denkmal eingetragen: {h}, Gebäude mit Angabe zum Baustil: {a}. Die Erfassung ist je Stadt sehr verschieden.', { h, a }) },
+    { id: 'vintage', icon: '🧥', r: 800, label: () => t('Vintage und Second Hand'),
+      q: um => `nwr["shop"~"^(second_hand|vintage)$"]${um};out count;`,
+      line: ([n]) => t('Second-Hand- und Vintage-Läden: {n}', { n }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

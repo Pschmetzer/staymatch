@@ -116,3 +116,8 @@ test('Architektur und Denkmalschutz [dc-task:1698869297]', () => {
   assert.match(I.needsQuery(['architecture'], at), /"heritage".*"building:architecture"/);
   assert.ok(line('architecture').startsWith('Als Denkmal eingetragen: 1, Gebäude mit Angabe zum Baustil: 2'), line('architecture'));
 });
+
+test('Vintage und Second Hand [dc-task:2900528891]', () => {
+  assert.match(I.needsQuery(['vintage'], at), /second_hand\|vintage/);
+  assert.ok(line('vintage').startsWith('Second-Hand- und Vintage-Läden: 1'), line('vintage'));
+});

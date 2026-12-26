@@ -316,6 +316,8 @@
     'Eingetragene Bäume: {n}, Baumreihen: {rows}, Waldstücke: {woods}, Parks: {parks}. Bäume sind je Stadt sehr ungleich erfasst: nur Viertel derselben Stadt vergleichen.': 'Mapped trees: {n}, tree rows: {rows}, wooded areas: {woods}, parks: {parks}. Tree mapping differs a lot between cities: only compare neighbourhoods of the same city.',
     'Waschsalons (für längere Reisen)': 'Launderettes (for longer trips)',
     'Waschsalons und Waschmaschinen: {n}': 'Launderettes and washing machines: {n}',
+    'Vintage und Second Hand': 'Vintage and second-hand',
+    'Second-Hand- und Vintage-Läden: {n}': 'Second-hand and vintage shops: {n}',
     'Architektur und Denkmalschutz': 'Architecture and listed sites',
     'Als Denkmal eingetragen: {h}, Gebäude mit Angabe zum Baustil: {a}. Die Erfassung ist je Stadt sehr verschieden.': 'Listed as heritage: {h}, buildings with an architectural style: {a}. Mapping differs a lot between cities.',
     'Street-Art': 'Street art',
