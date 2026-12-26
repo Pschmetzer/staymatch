@@ -112,6 +112,7 @@
         "prompts/warn-words.js",
         "prompts/house-rules.js",
         "prompts/ask-listing.js",
+        "prompts/photo-check.js",
         "content-common.js",
         "content-search.js",
         "content-listing.js"

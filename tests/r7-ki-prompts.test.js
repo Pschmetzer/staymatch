@@ -104,6 +104,17 @@ test('R7-686: Antwort nur mit Zitat aus dem Seitentext und ohne erfundene Zahlen
   assert.equal(P.parse('Ja klar', data), null);
 });
 
+test('R7-687: ein Foto je Anfrage als Bild-Eingabe; nur echtes true zählt', () => {
+  const P = load('photo-check.js');
+  const image = {};
+  const { input, options } = P.build({ image });
+  assert.equal(input[0].content[1].value, image);
+  assert.ok(options.expectedInputs.some(x => x.type === 'image'));
+  assert.deepEqual(P.parse('{"desk":true,"bathtub":"yes","crib":false}'), ['desk']);
+  assert.deepEqual(P.parse('{"desk":false,"bathtub":false,"crib":false}'), []);
+  assert.equal(P.parse('ein Schreibtisch'), null);
+});
+
 test('R7-698: jeder Prompt ist eine eigene Datei, im Manifest, dokumentiert und getestet; ai.js und die Panels enthalten keinen', () => {
   const fs = require('node:fs');
   const root = path.join(__dirname, '..');

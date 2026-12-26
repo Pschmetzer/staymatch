@@ -200,7 +200,7 @@ Größen: web/*.js zusammen ca. 148,6 von 150 KB (check-size jsTotal). Wächst c
 | R7-684 | Kopiertext für internationale Gruppen | umgesetzt | Im Suchpanel unter „Für Freunde in anderer Sprache“: übersetzter Kopiertext zum Ansehen und Kopieren (Translator), Namen und Links unverändert; die Kopie aus dem Popup bleibt unübersetzt; nicht mit echtem Chrome getestet |
 | R7-685 | Hausregeln als Felder | umgesetzt | Knopf auf der Unterkunftsseite: Ruhezeit, Partys, Rauchen, Besucher, Mindestalter aus dem Hausregel-Text (Prompt API), jedes Feld mit wörtlichem Zitat, als „KI-Vermutung“; ändert houseRules und Punkte nicht; nicht mit echtem Modell getestet |
 | R7-686 | Frag die Beschreibung | umgesetzt | Feld „Frag die Beschreibung“ auf der Unterkunftsseite (Prompt API, nur Seitentext); Antwort nur mit wörtlichem Zitat, sonst „steht nicht drin“; nicht mit echtem Modell getestet |
-| R7-687 | Foto-Check lokal | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
+| R7-687 | Foto-Check lokal | umgesetzt | Knopf „Fotos prüfen“ auf der Unterkunftsseite (bis 6 Fotos, Prompt API mit Bild-Eingabe), meldet nur „auf Fotos gesehen“ mit Fotonummer; ungeprüft in echtem Chrome, vor allem ob Airbnbs Bildserver das Lesen der Pixel erlaubt (CORS) |
 | R7-688 | Alt-Texte für Fotos | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
 | R7-689 | Freitext-Interesse zu OSM-Kategorien | umgesetzt | ohne KI: Wortliste → eigene Gewichte für eine gewählte Person, „keine …“ zählt negativ |
 | R7-690 | Widersprüchliche Bewertungen finden | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |

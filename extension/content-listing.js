@@ -87,6 +87,8 @@
       descText, // R7-693: ebenso, nur für die Stichpunkte auf Klick
       rulesText, // R7-681: ebenso, nur für die Übersetzung auf Klick
       pageText: [descText, rulesText, amenText].filter(Boolean).join('\n'), // R7-686
+      // R7-687: nur die Fotos aus dem Titelbild-Bereich (nie die von „ähnlichen Unterkünften“), sonst das Titelbild allein (ungeprüft live)
+      photos: P.photoList([...document.querySelectorAll('[data-section-id*="HERO"] img, [data-section-id*="PHOTO"] img')].map(i => i.src).concat(P.safeImage(meta('og:image')) || [])),
       id, url: location.origin + location.pathname,
       title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
@@ -131,6 +133,7 @@
   const roomDescs = new Map(); // Beschreibung je Unterkunft, ebenso nur im Speicher
   const roomRules = new Map(); // Hausregel-Text, ebenso
   const roomPageTexts = new Map(); // Beschreibung, Hausregeln und Ausstattung für „Frag die Beschreibung“
+  const roomPhotos = new Map(); // Foto-Adressen für den Foto-Check
   let currentRoom = null;
   // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
   let seen = null;
@@ -159,11 +162,12 @@
     const left = () => location.pathname.match(P.ROOM_RE)?.[1] !== id;
     if (left()) return;
     const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
-    const { _readOk, _missing, reviewTexts, descText, rulesText, pageText, ...data } = roomData(id);
+    const { _readOk, _missing, reviewTexts, descText, rulesText, pageText, photos, ...data } = roomData(id);
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
     if (descText) roomDescs.set(id, descText);
     if (rulesText) roomRules.set(id, rulesText);
     if (pageText) roomPageTexts.set(id, pageText);
+    if (photos.length) roomPhotos.set(id, photos);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
     SMC.recordQuality([data]);
@@ -306,6 +310,22 @@
     const original = () => document.querySelector('[data-section-id*="DESCRIPTION"]')?.scrollIntoView({ block: 'start' });
     return AI.box({ h, id: `ai-desc-${item.id}`, label: t('ai.desc.label'), prompt: window.StayMatchPrompts.descriptionPoints, data: { text },
       view: points => h('div', {}, h('ul', {}, points.map(p => h('li', {}, p))), h('button', { onclick: original }, t('ai.desc.original'))) });
+  }
+
+  // R7-687: Fotos auf Schreibtisch, Badewanne, Kinderbett prüfen. Nur „gesehen“, nie „fehlt“.
+  const MAX_CHECKED = 6;
+  function photoBox(item) {
+    const urls = (roomPhotos.get(item.id) || []).slice(0, MAX_CHECKED);
+    const prompt = window.StayMatchPrompts?.photoCheck;
+    if (!AI?.supported('LanguageModel') || !urls.length || !prompt) return null;
+    const view = photos => {
+      const seen = prompt.THINGS.map(k => [k, photos.filter(p => p.value.includes(k)).map(p => p.n)]).filter(([, at]) => at.length);
+      return h('div', {},
+        seen.length ? h('div', {}, h('b', {}, `${AI.MARK} ${t('ai.photo.seen')}`), ' ' + seen.map(([k, at]) => `${t('ai.photo.' + k)} (${t('ai.photo.n', { list: at.join(', ') })})`).join(' · ')) : h('div', {}, `${AI.MARK} ${t('ai.photo.nothing')}`),
+        h('div', { class: 'muted' }, t('ai.photo.checked', { n: photos.length })));
+    };
+    return AI.box({ h, id: `ai-photo-${item.id}`, label: t('ai.photo.label'), data: { urls: urls.map(u => P.sizedImage(u, 720)) }, view,
+      run: (d, o) => AI.askPhotos(prompt, d.urls, o) });
   }
 
   // R7-686: Frage an den Seitentext. Antwort nur mit Zitat, sonst „steht nicht drin“
@@ -489,6 +509,7 @@
       descriptionBox(item),
       rulesBox(item),
       askBox(item),
+      photoBox(item),
       translateBox(item),
       warnWordsBox(item, ctx, area),
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,

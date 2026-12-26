@@ -100,5 +100,30 @@ test('R7-686: Frage stellen; ohne belegbare Antwort „Steht nicht drin“', { s
   await D.until(() => /„liegt ein Föhn bereit“/.test(root().textContent));
   ask('Gibt es eine Sauna?');
   await D.until(() => /Steht nicht drin/.test(root().textContent));
+  assert.match(root().textContent, /Steht nicht drin/);
   assert.doesNotMatch(root().textContent, /Sauna im Keller/);
+});
+
+const HERO = '<div data-section-id="HERO_DEFAULT"><img src="https://a0.muscache.com/im/1.jpg"><img src="https://a0.muscache.com/im/2.jpg"></div><img src="https://a0.muscache.com/im/fremd.jpg">';
+
+test('R7-687: Fotos nur auf Klick, „gesehen“ mit Fotonummer; fremde Bilder bleiben außen vor', { skip }, async () => {
+  const loaded = [];
+  const { root, w } = roomPage(HERO, w => fakeModel(w, input => (input[0].content[1].value.url.endsWith('2.jpg') ? '{"desk":true,"bathtub":false,"crib":false}' : '{"desk":false,"bathtub":false,"crib":false}')));
+  w.StayMatchAI.loadImage = async url => { loaded.push(url); return { url }; };
+  await D.until(() => root() && button(root(), /Fotos prüfen/));
+  assert.deepEqual(loaded, []);
+  button(root(), /Fotos prüfen/).click();
+  await D.until(() => /Auf Fotos gesehen:/.test(root().textContent));
+  assert.match(root().textContent, /Schreibtisch \(Foto 2\)/);
+  assert.equal(loaded.length, 2);
+});
+
+test('R7-687: nicht lesbare Fotos ergeben eine Fehlermeldung statt „nichts gesehen“', { skip }, async () => {
+  const { root, w } = roomPage(HERO, w => fakeModel(w, '{}'));
+  w.StayMatchAI.loadImage = async () => { throw new Error('CORS'); };
+  await D.until(() => root() && button(root(), /Fotos prüfen/));
+  button(root(), /Fotos prüfen/).click();
+  await D.until(() => /Noch einmal/.test(root().textContent));
+  assert.match(root().textContent, /Noch einmal/);
+  assert.doesNotMatch(root().textContent, /Auf den Fotos nichts/);
 });
