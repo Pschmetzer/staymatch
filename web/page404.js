@@ -9,7 +9,7 @@
     Object.assign(document.getElementById('nav-cities'), { href: '/en/cities', textContent: 'Cities' });
     document.getElementById('lead').textContent = 'This neighborhood doesn’t exist here.';
     Object.assign(document.getElementById('home'), { href: '/en', textContent: 'Go to home page' });
-    Object.assign(document.getElementById('finder'), { href: '/en/app', textContent: 'Neighborhood finder' });
+    Object.assign(document.getElementById('finder'), { href: '/en/app#city', textContent: 'Neighborhood finder' });
     document.getElementById('cities-head').textContent = 'Neighborhoods by city';
     Object.assign(document.getElementById('allcities'), { href: '/en/cities', textContent: 'All cities' });
     Object.assign(document.getElementById('imprint'), { textContent: 'Legal notice (German)', hreflang: 'de' });

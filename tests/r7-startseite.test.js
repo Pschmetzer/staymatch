@@ -190,7 +190,7 @@ for (const file of Object.values(pages)) {
     form.elements.adults.value = '3';
     form.dispatchEvent(new w.Event('input', { bubbles: true }));
     const app = d.documentElement.lang === 'en' ? '/en/app' : '/app'; // EN-Startseite bleibt auf der englischen App (R7-230)
-    for (const a of links) assert.equal(a.getAttribute('href'), app + '?c=Lissabon&i=2099-05-01&o=2099-05-04&n=3');
+    for (const a of links) assert.equal(a.getAttribute('href'), app + '?c=Lissabon&i=2099-05-01&o=2099-05-04&n=3' + (a.hasAttribute('data-focus') ? '#city' : ''));
     assert.match(d.getElementById('qnights').textContent, /3/);
   });
 
