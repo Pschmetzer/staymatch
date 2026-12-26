@@ -828,7 +828,7 @@
   }
   // A3: Preisverlauf je Stadt. Je Suche (Stadt, Anreise, Nächte, Währung) und Tag ein Eintrag, der letzte des Tages zählt.
   // Gibt das neue Protokoll zurück oder null, wenn sich nichts geändert hat.
-  const PRICE_LOG_MAX = 60;
+  const PRICE_LOG_MAX = 400; // IDEEN 281: der Preis-Kalender braucht mehr als die letzten paar Suchen (je Eintrag ca. 100 Bytes)
   function logPrice(log, entry) {
     const day = ms => new Date(ms).toDateString();
     const same = e => e.path === entry.path && e.ci === entry.ci && e.nights === entry.nights && e.cur === entry.cur;

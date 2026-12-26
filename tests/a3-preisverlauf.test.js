@@ -16,7 +16,7 @@ test('A3: ein Eintrag je Suche und Tag, der letzte zählt; neuer Tag kommt dazu'
   assert.deepEqual(X.logPrice([E()], E({ med: 90, at: at(1, 18) })).map(e => e.med), [90]);
   assert.deepEqual(X.logPrice([E()], E({ med: 90, at: at(2) })).map(e => e.med), [100, 90]);
   assert.equal(X.logPrice([E({ at: undefined })], E({ at: at(2) })).length, 1); // alter Eintrag ohne Zeitstempel wird ersetzt
-  assert.equal(X.logPrice(Array.from({ length: 60 }, (_, i) => E({ path: '/s/' + i })), E()).length, 60);
+  assert.equal(X.logPrice(Array.from({ length: 400 }, (_, i) => E({ path: '/s/' + i })), E()).length, 400);
 });
 
 test('A3: Zeile zeigt nur diese Stadt und Währung, erst ab zwei Beobachtungen, höchstens fünf', () => {

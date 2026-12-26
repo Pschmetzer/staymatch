@@ -333,7 +333,7 @@ Ideen dazu:
 
 ## 11. Unterkünfte und Preise 💶
 
-281. 🟢 Beste Reisezeit finden: Preis-Kalender je Viertel (Daten aus Plugin-Besuchen oder Partner-API). (L)
+281. 🟢 Beste Reisezeit finden: Preis-Kalender je Viertel (Daten aus Plugin-Besuchen oder Partner-API). (L) Status: PR – Preis-Kalender je Suchort in den Plugin-Optionen, aus den eigenen Suchen; keine Partner-API [dc-task:4047770793]
 282. 🟢 Flexible Daten: „irgendwann im Mai, 4 Nächte“ → günstigster Zeitraum. (L)
 283. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ → Städte-Ranking nach Gruppe und Budget. (L)
 284. 🟢 Städte-Vergleich: Barcelona vs. Lissabon vs. Prag für eure Gruppe. (M)

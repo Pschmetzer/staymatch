@@ -32,6 +32,7 @@ $('lang').onchange = async e => {
   const v = e.target.value;
   await setSetting({ lang: v === 'de' || v === 'en' ? v : undefined });
   applyLang(v);
+  calInit();
   for (const id of ['panelInfo', 'remInfo', 'wipeOut', 'out']) $(id).textContent = '';
 };
 $('file').onchange = async e => {
@@ -102,3 +103,45 @@ langReady.then(() => chrome.permissions?.contains?.({ permissions: ['alarms', 'n
   $('remind').checked = false; await setSetting({ remind: undefined });
   $('remInfo').textContent = t('opts.rem.missing');
 }).catch(() => {});
+
+// ---------- Preis-Kalender (IDEEN 281) ----------
+const Cal = window.StayMatchPriceCal;
+let calLog = [];
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const calMoney = (n, cur) => `${I18n.num(Math.round(n))} ${cur}`;
+function calMonths() {
+  const now = new Date(), list = [];
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    list.push(el('option', { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, textContent: I18n.date(d, { month: 'long', year: 'numeric' }) }));
+  }
+  return list;
+}
+const calPlace = () => Cal.places(calLog).find(p => p.key === $('calPlace').value);
+function calDraw() {
+  const p = calPlace(), box = $('calOut');
+  if (!p) return box.replaceChildren();
+  const c = Cal.monthCalendar(calLog, p.key, $('calMonth').value);
+  if (!c.observed) return box.replaceChildren(el('p', { textContent: t('cal.noMonth') }));
+  const heads = [1, 2, 3, 4, 5, 6, 7].map(d => el('th', { scope: 'col', textContent: I18n.date(new Date(2024, 0, d), { weekday: 'short' }) }));
+  const rows = c.weeks.map(w => el('tr', {}, ...w.map(x => !x ? el('td') : el('td', { className: x.level || '', title: x.med ? t('cal.seen', { date: x.at ? I18n.date(x.at) : '?', n: x.nights }) : '' }, String(x.day),
+    ...(x.med ? [el('b', { textContent: calMoney(x.med, p.cur) }), ...(x.level ? [el('span', { textContent: t('cal.' + x.level) })] : [])] : [])))));
+  box.replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ...heads)), el('tbody', {}, ...rows)));
+}
+async function calInit() {
+  if (!Cal) return;
+  const { priceLog } = await chrome.storage.local.get('priceLog');
+  calLog = Array.isArray(priceLog) ? priceLog : [];
+  const list = Cal.places(calLog), keep = $('calPlace').value, month = $('calMonth').value;
+  $('calEmpty').hidden = !!list.length;
+  $('calBody').hidden = !list.length;
+  $('calPlace').replaceChildren(...list.map(p => el('option', { value: p.key, textContent: `${p.name} (${p.cur}, ${p.n})` })));
+  if (list.some(p => p.key === keep)) $('calPlace').value = keep;
+  $('calMonth').replaceChildren(...calMonths());
+  // Vorauswahl: der erste Monat ab heute, zu dem es für den Ort Daten gibt
+  const first = [...$('calMonth').options].find(o => list.length && Cal.latest(calLog, $('calPlace').value, o.value).length);
+  $('calMonth').value = month || (first || $('calMonth').options[0]).value;
+  calDraw();
+}
+for (const id of ['calPlace', 'calMonth', 'calNights']) $(id)?.addEventListener('input', calDraw);
+langReady.then(calInit).catch(e => console.debug('StayMatch:', e));
