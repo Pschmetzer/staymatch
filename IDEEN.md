@@ -621,7 +621,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 515. ✅ 🟠 CSP so festziehen, dass nur eigene Dateien und die OSM-Dienste erlaubt sind (nach dem Selbst-Hosten von Schrift und Leaflet). (S)
 516. [x] 🟠 Preview-Deploys manuell per `deploys vercel deploy` vor Produktion testen (Auto-Deploy bleibt aus). (S) Status: PR (Ablauf in CONTRIBUTING.md „Preview vor Produktion“; noch nicht selbst ausgeführt) [dc-task:1876601864]
 517. [x] 🟠 Playwright-Test der Web-App mit festen Testdaten, damit Overpass nicht gebraucht wird. (M) Status: PR #291 (offen): `.github/scripts/e2e-csv.mjs` mit Test-CSV statt Overpass in CI; hier nicht doppelt gebaut. [dc-task:2335283471]
-518. 🟠 Lighthouse in CI. (S)
+518. [x] 🟠 Lighthouse in CI. (S) Status: erledigt, bereits auf main (.github/workflows/audit.yml fährt Lighthouse wöchentlich und von Hand in GitHub Actions gegen die Live-Seite; blockiert keine PRs) [dc-task:2397502558]
 519. 🟠 Dependabot für die wenigen Abhängigkeiten (nach dem Selbst-Hosten ohnehin kaum welche). (S)
 520. 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S)
 521. ✅ 🟠 `CONTRIBUTING.md` mit „So testest du lokal“, `CODE_OF_CONDUCT.md`, `SECURITY.md`. (S)
