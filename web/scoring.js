@@ -1000,7 +1000,7 @@
   }
 
   // Mal was anderes: gut bewertet, aber anders als Platz 1 (gegen die eigene Filterblase)
-  function oddOneOut(areas, best, minDist = 1200) {
+  function oddOneOut(areas, best, minDist = RADIUS.diverse) {
     if (!best) return null;
     let pick = null, pd = 0;
     for (const a of areas) {

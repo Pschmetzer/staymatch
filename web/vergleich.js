@@ -2,7 +2,7 @@
 // Alles läuft im Browser mit den Dateien aus /data/; es wird nichts gesendet. Reine Funktionen (StayMatchCompare) sind in Node testbar.
 (function (root) {
   if (!root.StayMatch && typeof require === 'function') require('./scoring.js');
-  const SM = root.StayMatch, CATS = SM.CATEGORIES;
+  const SM = root.StayMatch, CATS = SM.CATEGORIES, { RADIUS } = root.StayMatchCore;
   const KEYS = Object.keys(CATS);
   const total = a => Object.values(a.counts).reduce((x, y) => x + y, 0);
 
@@ -32,7 +32,7 @@
   // Eine Vorab-Datei → bewertete Viertel (die Orte selbst werden danach nicht mehr gebraucht)
   function prepare(file, d) {
     const m = SM.fromFile(d), { areas, pois } = SM.buildData(m.rows);
-    SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, m.geo);
+    SM.scoreAreas(areas, pois, RADIUS.area); SM.annotateCentre(areas, m.geo);
     return { id: String(file).replace(/\?.*$/, '').replace(/\.json$/, ''), name: m.geo.name, areas, nPois: pois.length };
   }
   const idle = () => new Promise(r => setTimeout(r, 0));
@@ -65,7 +65,7 @@
     if (!pool.length && ok.length) { pool = ok; relaxed = true; } // nichts in der Preislage: lieber ehrlich ohne Filter zeigen
     const base = { id: city.id, name: city.name, relaxed, areaCount: ok.length };
     if (!pool.length) return { ...base, score: 0, empty: true, vetoed: city.areas.some(a => a.vetoes.length) };
-    const picks = SM.pickDiverse(SM.sortAreas(pool, 'fair'), 3, 1200), best = picks[0]; // Viertel wie in der App (Normwerte je Stadt)
+    const picks = SM.pickDiverse(SM.sortAreas(pool, 'fair'), 3, RADIUS.diverse), best = picks[0]; // Viertel wie in der App (Normwerte je Stadt)
     const pt = a => SM.groupScore(a.pnorm || a.norm, ppl, f).total; // Stadtwertung: gleicher Maßstab für alle Städte
     const score = Math.round(0.7 * pt(best) + 0.3 * (picks.reduce((x, a) => x + pt(a), 0) / picks.length)); // Spitze zählt, Breite etwas
     const gw = Object.fromEntries(KEYS.map(k => [k, ppl.reduce((x, p) => x + (p.w[k] || 0), 0) / ppl.length]));

@@ -668,7 +668,8 @@ try { Object.keys(localStorage).filter(k => /^sm_osm[0-3]?_/.test(k) || (k.start
 
 const CMP_MAX = 4;
 let map, layer, poiLayer, bboxLayer, circles = [], cmp = [], lastData = null, lastView = null; // lastData: geladene Viertel + Orte → Neuberechnung ohne Netz
-const radius = () => +$('radius').value || 800;
+const radius = () => +$('radius').value || C.RADIUS.area;
+const MAP_DOTS_MAX = 1500; // Orte als Punkte auf der Karte
 
 let runCtrl = null, tick = null, ldShow = null, ldPrev = null;
 const LD_TIPS = [...$('ldTips').children].map(li => li.textContent);
@@ -999,7 +1000,7 @@ function computeRest(r) {
   const favs = favSet(), onlyFav = $('onlyFav').checked;
   const better = window.StayMatchGroup && ppl.length > 1 ? window.StayMatchGroup.dominators(okAreas) : null; // R6-261, gruppe.js
   const pool = onlyFav ? sorted.filter(a => favs.has(areaKey(a))) : better && window.StayMatchGroup.onlyPareto() ? sorted.filter(a => !better.has(a)) : sorted;
-  const minDist = Math.max(1200, r * 1.5);
+  const minDist = Math.max(C.RADIUS.diverse, r * 1.5);
   const ranked = onlyFav ? pool.slice(0, shown) : SM.pickDiverse(pool, shown, minDist); // Favoriten nicht zusammenfassen
   // Platzwechsel gegenüber der letzten Rechnung (nur bei gleichen Daten)
   const prev = lastView && lastView.data === lastData && lastView.sortMode === sortMode ? new Map(lastView.ranked.map((a, i) => [areaKey(a), i])) : null;
@@ -1173,7 +1174,7 @@ const hi = (i, on) => {
   aimBox(on ? i : f ? +f.dataset.i : 0);
 };
 // R6-304: das gestrichelte Rechteck der Airbnb-Suche folgt der gewählten Karte
-let searchBox = null, boxAreas = [], boxR = 800;
+let searchBox = null, boxAreas = [], boxR = C.RADIUS.area;
 const boxBounds = a => { const dLat = boxR / 111320, dLon = boxR / (111320 * Math.cos(a.lat * Math.PI / 180)); return [[a.lat - dLat, a.lon - dLon], [a.lat + dLat, a.lon + dLon]]; };
 const boxTip = i => t('Airbnb-Suchausschnitt für Platz {n}', { n: i + 1 });
 function aimBox(i) { const a = boxAreas[i]; if (!searchBox || !a) return; searchBox.setBounds(boxBounds(a)); searchBox.setTooltipContent(boxTip(i)); }
@@ -1373,7 +1374,7 @@ function loadLeaflet() {
   leafletP = leafletP || Promise.all([add('link', { rel: 'stylesheet', href: '/vendor/leaflet/leaflet.css' }), add('script', { src: '/vendor/leaflet/leaflet.js' })]).catch(e => { leafletP = null; throw e; });
   return leafletP;
 }
-function renderMap(ranked, geo, r = 800, pois = []) {
+function renderMap(ranked, geo, r = C.RADIUS.area, pois = []) {
   // Zugeklappte Karte: nur die Leiste zeigen, Leaflet und Kreise erst beim Öffnen (R6-277)
   if ($('mapWrap').hidden) { $('mapSection').hidden = false; buildMapBar(lastView ? lastView.ppl : []); return; }
   if (!window.L) { loadLeaflet().then(() => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois)).catch(() => { $('mapSection').hidden = false; $('tileAsk').hidden = true; $('tileMsg').hidden = false; }); return; }
@@ -1436,7 +1437,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   const centre = L.marker([geo.lat, geo.lon], { icon: L.divIcon({ className: '', html: '<div class="centrepin"></div>', iconSize: [16, 16] }), keyboard: false, interactive: false, zIndexOffset: 1000 })
     .bindTooltip(t('Zentrum (Annahme)'), { permanent: true, direction: 'bottom', offset: [0, 6], className: 'centretip' });
   layer = L.layerGroup([...others, ...circles, box, ...pins, centre]).addTo(map);
-  // Orte als Punkte (nur in den gezeigten Vierteln, höchstens 1500)
+  // Orte als Punkte (nur in den gezeigten Vierteln, höchstens MAP_DOTS_MAX)
   const dots = [], cell = r / 111320, idx = new Map(), cnt = {}; // Raster der gezeigten Viertel: nicht jede Entfernung neu rechnen
   for (const a of ranked) { const k = `${Math.floor(a.lat / cell)},${Math.floor(a.lon / cell)}`; (idx.get(k) || idx.set(k, []).get(k)).push(a); }
   const near = p => { const y = Math.floor(p.lat / cell), x = Math.floor(p.lon / cell); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) for (const a of idx.get(`${y + dy},${x + dx}`) || []) if (SM.distM(a, p) <= r) return true; return false; };
@@ -1445,7 +1446,7 @@ function renderMap(ranked, geo, r = 800, pois = []) {
   if (on.length) {
     const canvas = renderMap.canvas = renderMap.canvas || L.canvas({ padding: 0.3 }); // einmal anlegen, sonst wächst die Kartenebene
     for (const p of pois) {
-      if (!on.includes(p.cat) || dots.length >= 1500) continue;
+      if (!on.includes(p.cat) || dots.length >= MAP_DOTS_MAX) continue;
       if (!near(p)) continue;
       const m = L.circleMarker([p.lat, p.lon], { renderer: canvas, radius: 4, color: poiColor(p.cat), weight: 1, fillOpacity: 0.8 });
       if (p.name) m.bindTooltip(escapeHtml(SM.placeName(p)));
