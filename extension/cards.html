@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title data-i18n="cards.title">StayMatch: Moodboard und Steckbriefe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{max-width:720px;margin:24px auto;padding:0 16px;overflow-wrap:anywhere;font:15px/1.5 system-ui;color:#1d1d1f;background:#fff}
+h1{font-size:20px;margin:0 0 2px} h2{font-size:16px;margin:24px 0 4px} .muted{color:#6b6b70;font-size:13px}
+ul{list-style:none;padding:0} li{border-top:1px solid #d8d6d0;padding:10px 0}
+[hidden]{display:none!important} button{font:inherit;margin:4px 6px 0 0;padding:6px 14px;border:1px solid #ccc;border-radius:8px;background:none;cursor:pointer;color:inherit}
+button:focus-visible{outline:2px solid #5b47d6;outline-offset:2px}
+@media (prefers-color-scheme: dark){body{background:#1e1e22;color:#f2f2f4}.muted{color:#a0a0a8}li,button{border-color:#45454c}}
+</style></head>
+<body>
+<h1 data-i18n="cards.head">Moodboard und Steckbriefe</h1>
+<p class="muted" id="empty" data-i18n="cards.empty" hidden>Noch nichts gemerkt. Gib Unterkünften auf Airbnb ein 👍, dann erscheinen sie hier.</p>
+<section id="mood">
+<h2 data-i18n="cards.mood.head">Moodboard</h2>
+<p class="muted" data-i18n="cards.mood.intro">Die Bilder eurer 👍-Unterkünfte als eine Datei zum Weitergeben. Beim Öffnen lädt der Browser die Bilder von Airbnb.</p>
+<button id="moodSave" data-i18n="cards.mood.btn">Moodboard speichern</button>
+<button id="moodShare" data-i18n="cards.mood.share" hidden>Moodboard teilen</button>
+<p class="muted" id="moodInfo" role="status"></p>
+</section>
+<ul id="list"></ul>
+<script src="i18n.js"></script>
+<script src="strings.js"></script>
+<script src="cards-strings.js"></script>
+<script src="cards.js"></script>
+</body></html>
