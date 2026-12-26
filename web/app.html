@@ -63,6 +63,9 @@
     <div class="cities" id="cityChips" role="group" aria-label="Beliebte Ziele"></div>
     <div class="hint" id="budgetInfo"></div>
 
+    <div class="seg"><div class="cell full"><label for="occasion">Anlass (Vorlage für die Gruppe)</label>
+      <select id="occasion"><option value="">keiner</option><option value="bachelor">Junggesellenabschied</option><option value="birthday">Geburtstag</option><option value="offsite">Firmen-Offsite</option><option value="family">Familienurlaub</option><option value="couple">Pärchenurlaub</option></select></div></div>
+
     <p id="peopleLabel" class="sec">Was ist dir in der Gegend wichtig?</p>
     <div id="people" role="group" aria-labelledby="peopleLabel"></div>
     <p class="hint warn" id="peopleWarn" role="status"></p>
@@ -243,11 +246,13 @@
 <script src="core.js" defer></script>
 <script src="i18n.js" defer></script>
 <script src="scoring.js" defer></script>
+<script src="reise.js" defer></script>
 <script src="app.js" defer></script>
 <script src="app-extra.js" defer></script>
 <script src="gruppe.js" defer></script>
 <script src="insights.js" defer></script>
 <script src="app-more.js" defer></script>
+<script src="reise-ui.js" defer></script>
 <script src="app-ui.js"></script>
 </body>
 </html>
