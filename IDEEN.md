@@ -390,7 +390,7 @@ Ideen dazu:
 ## 13. Geschäft und Wachstum 📈
 
 331. 🟢 Affiliate-Provision über Booking.com, GetYourGuide, Flug-Suchen. (M) [rejected: Provision gibt es erst mit eigenen Partnerkonten bei Booking.com, GetYourGuide und einer Flugsuche, die nur der Betreiber beantragen kann; vorher müssten Datenschutz, Impressum und Store-Angaben angepasst werden (R5-181). Links ohne Partner-Kennung bringen kein Geld] [dc-task:0820421307]
-332. 🟢 Premium: unbegrenzte Gruppen, Preisalarme, KI-Zusammenfassungen. (M)
+332. 🟢 Premium: unbegrenzte Gruppen, Preisalarme, KI-Zusammenfassungen. (M) [rejected: Bezahlfunktionen brauchen Konten, Zahlungsanbieter und einen Server, StayMatch hat bewusst nichts davon und ist offen (MIT). Gruppen sind schon unbegrenzt speicherbar; laut #533 erst bei echtem Bedarf, der nicht belegt ist] [dc-task:0678343102]
 333. 🟢 B2B: Event-Agenturen und Firmen-Offsites. (L)
 334. 🟢 Junggesellenabschied-Anbieter als Partner. (M)
 335. 🟢 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten (statisch generiert). (M)
