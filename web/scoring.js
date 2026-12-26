@@ -126,6 +126,7 @@
           if (distM(p, q) < (green && isGreen(q) ? 400 : lim)) {
             dup = true; if (areaOf(p) > areaOf(q)) q.tags = { ...q.tags, area: areaOf(p) }; // Teilflächen: die größte zählt // „stufenfrei“ steht oft nur an einem Eingang: beim Zusammenfassen nicht verlieren (R5-163)
             if (p.cat === 'transit' && p.tags && p.tags.wheelchair === 'yes') q.tags = { ...q.tags, wheelchair: 'yes' };
+            if (p.tags && p.tags.opening_hours && q.tags && !q.tags.opening_hours) q.tags = { ...q.tags, opening_hours: p.tags.opening_hours }; // R7-711
             break;
           }
         }
@@ -463,7 +464,7 @@
     return out;
   }
 
-  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap, upscale, quiet
+  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap, upscale, quiet, own
   function sortAreas(areas, mode = 'fair') {
     const byTotal = (a, b) => b.group.total - a.group.total;
     const num = (v, none = Infinity) => v == null ? none : v;
@@ -475,6 +476,7 @@
       cheap: (a, b) => a.tier - b.tier || byTotal(a, b),
       upscale: (a, b) => b.tier - a.tier || byTotal(a, b),
       quiet: (a, b) => quietScore(b) - quietScore(a) || byTotal(a, b),
+      own: (a, b) => (b.own || 0) - (a.own || 0) || byTotal(a, b), // R7-716: eigene Orte im Umkreis (a.own setzt app.js)
     }[mode];
     if (cmp) return [...areas].sort(cmp);
     const m = /^p:(\d+)$/.exec(mode);
@@ -1036,6 +1038,159 @@
     return { pairs, market };
   }
 
+  // R7-711 Montags-Falle: hat laut opening_hours montags zu? true/false, null = keine Angabe oder nicht sicher lesbar (Saison, Kalenderwochen …)
+  const OH_DAY = 'Mo|Tu|We|Th|Fr|Sa|Su|PH|SH';
+  const OH_RULE_DAYS = new RegExp(`^(?:(?:${OH_DAY})(?:\\s*-\\s*(?:${OH_DAY}))?\\s*(?:,\\s*|(?=\\s|$|:)))+:?`);
+  const OH_TIMES = /^(\d{1,2}:\d{2}\s*(-\s*\d{1,2}:\d{2}\+?|\+)(\s*,\s*)?)+$/;
+  function closedMondays(hours) {
+    const week = OH_DAY.split('|').slice(0, 7);
+    let closed = null, dayRules = false, opens = false;
+    const rules = String(hours || '').replace(/\x22[^\x22]*\x22/g, '').replace(new RegExp(`(\\d|off|closed)\\s*,\\s*(?=(?:${OH_DAY})\\b)`, 'g'), '$1;').split(';');
+    for (let rule of rules) {
+      rule = rule.trim();
+      if (!rule) continue;
+      const sel = (rule.match(OH_RULE_DAYS) || [''])[0], rest = rule.slice(sel.length).trim();
+      const off = rest === 'off' || rest === 'closed';
+      if (!off && rest !== '24/7' && rest !== 'open' && !OH_TIMES.test(rest)) return null;
+      const parts = sel.replace(/:$/, '').split(',').map(p => p.split('-').map(x => x.trim())).filter(p => p[0] && p[0] !== 'PH' && p[0] !== 'SH');
+      if (sel && !parts.length) continue; // nur Feiertage oder Ferien
+      if (sel) dayRules = true;
+      if (!off) opens = true;
+      const monday = !sel || parts.some(([a, b = a]) => (7 - week.indexOf(a)) % 7 <= (week.indexOf(b) - week.indexOf(a) + 7) % 7);
+      if (monday) closed = off;
+    }
+    return closed === null && dayRules && opens ? true : closed; // nicht genannter Tag = geschlossen
+  }
+  // Liegt ein Montag zwischen An- und Abreise (beide Tage mitgezählt)? Daten als JJJJ-MM-TT
+  function tripHasMonday(from, to) {
+    const a = Date.parse(from), b = Date.parse(to);
+    if (!(b >= a)) return false;
+    return (8 - new Date(a).getUTCDay()) % 7 <= Math.round((b - a) / 864e5);
+  }
+  // Museen, Galerien und Attraktionen im Umkreis mit lesbaren Zeiten: wie viele davon haben montags zu?
+  function mondayClosures(a, pois, radius = RADIUS.area) {
+    let closed = 0, known = 0;
+    for (const p of pois) {
+      if (!p.tags || !p.tags.opening_hours || !/^(museum|gallery|attraction)$/.test(p.tags.tourism) || distM(a, p) > radius) continue;
+      const c = closedMondays(p.tags.opening_hours);
+      if (c !== null) { known++; if (c) closed++; }
+    }
+    return { closed, known };
+  }
+
+  // R7-712: opening_hours von OpenStreetMap, nur die übliche Wochenform („Mo-Fr 09:00-18:00; Sa 10:00-14:00; Su off“).
+  // Ergebnis: je Wochentag (0 = Montag) Zeiträume in Minuten; null = nicht sicher lesbar (Monate, Wochen, Daten, Freitext).
+  const OH_DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  function openingWeek(text) {
+    const s = String(text || '').split('||')[0].trim();
+    if (!s) return null;
+    const week = OH_DAYS.map(() => []);
+    if (s === '24/7') return week.map(() => [[0, 1440]]);
+    let used = false;
+    for (const rule of s.split(/;|(?<=\d|\+|off|closed),\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/)) {
+      let r = rule.trim();
+      if (!r) continue;
+      let days = null;
+      const head = /^((?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)(?:\s*[-,]\s*(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH))*)\s*:?\s{0,}/.exec(r);
+      if (head) {
+        days = [];
+        for (const part of head[1].split(',')) {
+          const [a, b] = part.split('-').map(x => OH_DAYS.indexOf(x.trim()));
+          if (a < 0) continue; // Feiertage: für Wochentage ohne Bedeutung
+          if (b == null) days.push(a);
+          else if (b >= 0) for (let d = a; ; d = (d + 1) % 7) { days.push(d); if (d === b) break; }
+        }
+        r = r.slice(head[0].length).trim();
+        if (!days.length) continue;
+      }
+      let spans = [];
+      if (r !== 'off' && r !== 'closed') {
+        for (const x of r.split(',')) {
+          const m = /^\s*(\d{1,2}):(\d\d)(?:\s*-\s*(\d{1,2}):(\d\d))?(\+)?\s*$/.exec(x);
+          if (!m || (m[3] == null && !m[5])) return null;
+          const from = +m[1] * 60 + +m[2];
+          let to = m[3] == null ? 1440 : +m[3] * 60 + +m[4];
+          if (to <= from) to += 1440; // über Mitternacht
+          spans.push([from, to]);
+        }
+      }
+      for (const d of days || [0, 1, 2, 3, 4, 5, 6]) week[d] = spans;
+      used = true;
+    }
+    return used ? week : null;
+  }
+  // Orte aus der Liste, die im Umkreis des Viertels liegen, je Ort nur einmal (er kann in mehreren Kategorien stehen)
+  function placesAround(a, pois, radius) {
+    const seen = new Set();
+    return pois.filter(p => {
+      if (!p.tags || Math.abs(p.lat - a.lat) > radius / 111320 * 1.1 || distM(a, p) > radius) return false;
+      const k = `${p.lat},${p.lon},${p.name || ''}`;
+      return seen.has(k) ? false : !!seen.add(k);
+    });
+  }
+  // R7-712: Läden mit bekannten Zeiten und wie viele davon sonntags öffnen
+  function sundayShops(a, pois, radius = RADIUS.area) {
+    let open = 0, known = 0;
+    for (const p of placesAround(a, pois, radius)) {
+      const w = p.tags.shop && openingWeek(p.tags.opening_hours);
+      if (w) { known++; if (w[6].length) open++; }
+    }
+    return { open, known };
+  }
+
+  // R7-713: nächster Markt, der an einem der Reisetage öffnet (höchstens eine Woche wird geprüft; day: 0 = Montag).
+  // null = keine Reisedaten oder kein Markt mit lesbaren Zeiten; { closed: true } = alle Märkte hier sind bekannt und an euren Tagen zu.
+  function marketDay(a, pois, radius, from, to) {
+    const start = Date.parse(from + 'T12:00:00Z'), end = Date.parse((to || from) + 'T12:00:00Z');
+    if (!Number.isFinite(start) || !(end >= start)) return null;
+    const days = [];
+    for (let x = start; x <= end && days.length < 7; x += 864e5) days.push({ date: x, day: (new Date(x).getUTCDay() + 6) % 7 });
+    let best = null, known = 0, all = 0;
+    for (const p of placesAround(a, pois, radius)) {
+      if (p.tags.amenity !== 'marketplace') continue;
+      all++;
+      const w = openingWeek(p.tags.opening_hours);
+      if (!w) continue;
+      known++;
+      const hit = days.find(x => w[x.day].length), d = Math.round(distM(a, p));
+      if (hit && (!best || d < best.d)) best = { d, name: p.name || '', date: hit.date, day: hit.day };
+    }
+    return best || (all && known === all ? { closed: true } : null);
+  }
+
+  // R7-714: Restaurants mit bekannten Zeiten und wie viele an mindestens einem Tag nach 22 Uhr offen haben (Küche kann früher schließen)
+  function lateFood(a, pois, radius = RADIUS.area) {
+    let late = 0, known = 0;
+    for (const p of placesAround(a, pois, radius)) {
+      const w = p.tags.amenity === 'restaurant' && openingWeek(p.tags.opening_hours);
+      if (w) { known++; if (w.some(day => day.some(([, to]) => to > 22 * 60))) late++; }
+    }
+    return { late, known };
+  }
+
+  // R7-715: Discounter am Namen erkannt (die Marke selbst wird nicht geladen). Liste bekannter Ketten in den Vorab-Städten.
+  const DISCOUNTER = /(?<!\p{L})(aldi|lidl|penny|netto|norma|hofer|denner|biedronka|eurospin|todis|dia|día|minipre[cç]o|leader price)(?!\p{L})/iu;
+  // { d, name } des nächsten Discounters, count von total Supermärkten; null = kein Discounter im Umkreis
+  function discounters(a, pois, radius = RADIUS.area) {
+    let best = null, count = 0, total = 0;
+    for (const p of placesAround(a, pois, radius)) {
+      if (p.tags.shop !== 'supermarket') continue;
+      total++;
+      if (!DISCOUNTER.test(p.name || '')) continue;
+      count++;
+      const d = Math.round(distM(a, p)); if (!best || d < best.d) best = { d, name: p.name };
+    }
+    return best && { ...best, count, total };
+  }
+
+  // Namen der angezeigten Zusatzorte (splitRows: extras) im Umkreis, jeder Name einmal; Straßen liegen in OSM in vielen Teilstücken
+  const namedAround = (a, extras, kind, radius) => [...new Set((extras || []).filter(x => x.kind === kind && x.name && distM(a, x) <= radius).map(x => x.name))];
+  // R7-718: Fußgängerzonen im Umkreis (highway=pedestrian). Anzahl benannter Straßen und Plätze, kein Flächenanteil.
+  const pedestrianStreets = (a, extras, radius = RADIUS.area) => namedAround(a, extras, 'pedestrian', radius);
+
+  // R7-720: öffentliche Plätze (place=square) zum Draußensitzen
+  const squares = (a, extras, radius = RADIUS.area) => namedAround(a, extras, 'square', radius);
+
   // „Chillen“ gemischt aus Parks und Cafés: hier getrennt gezählt (Anzeige, der Wert bleibt unverändert). Strand und Spa zählen nicht mit.
   function chillSplit(a, pois, radius = RADIUS.area) {
     let parks = 0, cafes = 0;
@@ -1243,7 +1398,7 @@
     return { mem: all, hint: p && ppl.some(x => x.name === p.name) && p.s < 70 ? { name: p.name, score: p.s, city: p.q, area: p.a } : null };
   }
 
-  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance,
+  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, closedMondays, tripHasMonday, mondayClosures, chillSplit, beachDistance, openingWeek, sundayShops, marketDay, lateFood, discounters, pedestrianStreets, squares,
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----
