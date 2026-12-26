@@ -711,7 +711,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 514. [x] **R7-514** 💡 **Preis pro Schlafplatz** Für Gruppen zusätzlich „€ pro echtem Bett“, Schlafsofa zählt halb, damit 6 Personen auf 3 Betten nicht billig wirken. `BED_KINDS` (parse.js) und `bedScore` (rank.js). (S) Status: PR (Vergleichstabelle gab es (c19eee0), jetzt auch auf jeder Karte für Gruppen ab 3) [dc-task:3095353106]
 515. [x] **R7-515** 💡 **Budget-Rest** „Du nutzt 82 % deines Budgets, 140 € pro Person bleiben für Essen“. Aus `effectiveBudget` und `tripTotal` (rank.js). (S) Status: PR (war schon auf main (c19eee0): budgetRest in extras.js) [dc-task:1848721692]
 516. [x] **R7-516** 💡 **Storno-Preis-Abwägung** Bei zwei fast gleichen Inseraten: „8 € mehr für Absage bis 5 Tage vorher“. `cancellation` (parse.js) plus Rangvergleich. (S) Status: PR (Vergleich gab es (537a807), nennt jetzt die Frist) [dc-task:0972457220]
-517. **R7-517** 💡 **Preisanzeige-Wechsel zwischen Seiten** Zeigt Airbnb auf Seite 1 Gesamtpreise und auf Seite 3 Nachtpreise, warnt das Panel vor schiefem Vergleich im Pool. Prüfung in `mergeSearchResults` (parse.js). (S)
+517. [x] **R7-517** 💡 **Preisanzeige-Wechsel zwischen Seiten** Zeigt Airbnb auf Seite 1 Gesamtpreise und auf Seite 3 Nachtpreise, warnt das Panel vor schiefem Vergleich im Pool. Prüfung in `mergeSearchResults` (parse.js). (S) Status: PR (Prüfung gab es (c19eee0, mixedUnits in extras.js), Warnung steht jetzt offen im Panel) [dc-task:0765544971]
 518. **R7-518** 💡 **Nachschau-Erinnerung statt Preisalarm** Lokale Erinnerung (`chrome.alarms`) „schau morgen nochmal bei Wohnung X“, du öffnest selbst, der Verlauf vergleicht. Kein Hintergrundabruf, nur neue Berechtigung `alarms`. (S)
 
 ### Bewertungs-Analyse (Text-Signale)

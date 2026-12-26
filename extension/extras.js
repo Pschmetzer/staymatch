@@ -885,7 +885,6 @@
     const lines = [];
     const add = x => { if (x) lines.push(typeof x === 'string' ? x : x.text); };
     add(totalSwitchHint(list, ctx.nights));
-    add(mixedUnits(opt.pool));
     add(priceAnchor(list, ctx));
     add(budgetRest(top[0], ctx));
     add(budgetLever(list, ctx));
