@@ -274,6 +274,7 @@
     'Unbenannter Ort': 'Unnamed place',
     '{name} löschen': 'Delete {name}',
     '{name} gelöscht.': '{name} deleted.',
+    '{name} ließ sich nicht löschen. Bitte noch einmal versuchen.': 'Could not delete {name}. Please try again.',
     'Keine Stadt gespeichert. Hier stehen Städte, die live aus OpenStreetMap geladen wurden.': 'No city saved. Cities loaded live from OpenStreetMap show up here.',
     'Viertel in {city} – StayMatch': 'Neighbourhoods in {city} – StayMatch',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',

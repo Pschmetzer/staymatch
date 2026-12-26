@@ -107,8 +107,9 @@
     for (const [k, rec] of await records()) out.set(k, { key: k, t: rec.t, n: rec.n, size: rec.size });
     return [...out.values()];
   }
-  async function del(key) { gone.set(key, (gone.get(key) || 0) + 1); drop(key); try { await tx('readwrite', s => s.delete(key)); } catch {} }
-  async function clear() { cleared++; for (const k of local()) drop(k); try { await tx('readwrite', s => s.clear()); } catch {} }
+  // del/clear: false heißt, die Datenbank hat das Löschen abgebrochen – die Seite darf dann nicht „gelöscht“ melden
+  async function del(key) { gone.set(key, (gone.get(key) || 0) + 1); drop(key); try { await tx('readwrite', s => s.delete(key)); return true; } catch { return false; } }
+  async function clear() { cleared++; for (const k of local()) drop(k); try { await tx('readwrite', s => s.clear()); return true; } catch { return false; } }
 
   root.SMCache = { get, set, prune, list, del, clear };
 })(window);

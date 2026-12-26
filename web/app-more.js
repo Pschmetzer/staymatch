@@ -372,9 +372,9 @@
   cityList.onclick = async e => {
     const b = e.target.closest('button[data-key]'); if (!b) return;
     const at = [...cityList.querySelectorAll('button')].indexOf(b), c = shownCities.find(x => x.key === b.dataset.key);
-    await window.SMCache.del(b.dataset.key);
+    const ok = await window.SMCache.del(b.dataset.key);
     await drawCities();
-    if (c) cityMsg.textContent = t('{name} gelöscht.', { name: c.name });
+    if (c) cityMsg.textContent = ok ? t('{name} gelöscht.', { name: c.name }) : t('{name} ließ sich nicht löschen. Bitte noch einmal versuchen.', { name: c.name });
     const rest = cityList.querySelectorAll('button');
     (rest[Math.min(at, rest.length - 1)] || cities.querySelector('summary')).focus();
   };
