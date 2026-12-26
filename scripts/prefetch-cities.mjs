@@ -182,7 +182,7 @@ for (const key of todo) {
   try {
     console.log('→', key);
     old = expand(await readJson(file, null));
-    let built;
+    let built, unclipped = 0;
     if (REPROCESS) {
       if (!old) throw new Error('keine Datei zum Neuaufbereiten');
       built = buildCity({ ...old, key, extras: extras[key], queryHash: old.queryHash }, old.fields, old.rows);
@@ -199,6 +199,8 @@ for (const key of todo) {
       const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);
       // Eine schon gefilterte Datei bleibt, wie sie ist, wenn die Grenze nicht kommt; sonst geht es ungefiltert weiter
       let qid = boundaries[key], clip = null;
+      // Fehlt der Eintrag (oder boundaries.json), ersetzt kein ungefilterter Abruf eine gefilterte Datei
+      if (!qid && old?.boundary && !FORCE) throw new Error('Datei ist nach Verwaltungsgrenze gefiltert, aber boundaries.json nennt keine (--force hebt das auf)');
       if (qid) clip = await boundary(qid).then(segs => {
         if (!insideBoundary(segs, geo.lat, geo.lon)) throw new Error('Zentrum liegt außerhalb der Grenze');
         return segs;
@@ -214,7 +216,10 @@ for (const key of todo) {
         console.warn('  Zusatzdaten nicht geholt:', e.message);
         return { fields: FIELDS, rows };
       });
-      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced, dropped, boundary: qid, clip }, full.fields, full.rows);
+      const meta = { t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced, dropped };
+      built = buildCity({ ...meta, boundary: qid, clip }, full.fields, full.rows);
+      // Beim ersten Filtern fehlen Zeilen mit Absicht: die Teilantwort-Prüfung vergleicht dann den ungefilterten Stand
+      if (clip && !old?.boundary) unclipped = buildCity(meta, full.fields, full.rows).data.rows.length;
     }
     let { data } = built;
     const { stats } = built;
@@ -228,8 +233,7 @@ for (const key of todo) {
     }
     logStats(stats);
     if (data.rows.length < MIN_ROWS) throw new Error(`nur ${data.rows.length} Zeilen (Minimum ${MIN_ROWS}), Datei bleibt unverändert`);
-    // Beim ersten Filtern nach der Grenze fehlen Zeilen mit Absicht: die zählen beim Vergleich mit
-    const got = data.rows.length + (old && !old.boundary ? stats.clipped || 0 : 0);
+    const got = unclipped || data.rows.length;
     if (!REPROCESS && old && old.rows && got < old.rows.length * MIN_SHARE && !FORCE)
       throw new Error(`nur ${data.rows.length} statt bisher ${old.rows.length} Zeilen (unter ${MIN_SHARE * 100} %), Teilantwort? Mit --force trotzdem schreiben`);
     const text = serializeKeepingStamp(data, await readFile(file, 'utf8').catch(() => '')), br = brLen(text), total = (await brotliOthers(`${key}.json`)) + br;

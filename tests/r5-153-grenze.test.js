@@ -41,6 +41,15 @@ test('Grenze: Viertel nur innen, Orte bis 1 km davor bleiben', async () => {
   assert.deepEqual(data.rows.map(x => x[3]), ['Innen', 'Café am Rand'], 'leere Zeile des Vororts fällt weg');
 });
 
+test('Nachtlauf: eine noch ungefilterte Stadt aus boundaries.json ist sofort fällig', async () => {
+  const { stampOf, pickCities } = await import('../scripts/nightly-cities.mjs');
+  const now = 1000 * 864e5;
+  assert.equal(stampOf({ t: now }, 'Q90'), 0);
+  assert.equal(stampOf({ t: now, boundary: 'Q90' }, 'Q90'), now);
+  assert.equal(stampOf({ t: now }, undefined), now);
+  assert.deepEqual(pickCities([{ key: 'paris', t: stampOf({ t: now }, 'Q90') }], [], now), ['paris']);
+});
+
 test('boundaries.json: nur Städte aus cities.json, gültige Wikidata-Nummern', async () => {
   const D = await import('../scripts/city-data.mjs');
   const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scripts', f), 'utf8'));
