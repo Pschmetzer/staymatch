@@ -38,6 +38,10 @@ test('R7E Link-Echtheit, Freundes-Merkliste, Etappen-Text, Datenauskunft', () =>
   const sum = X.storageSummary({ 'l:1': { vote: 1, note: 'x' }, 'l:2': { vote: -1, booked: {} }, trip: { city: 'Rom', people: [1, 2] } });
   assert.match(sum[0], /2 Unterkünfte im Verlauf \(1 👍, 1 👎, 1 mit Notiz, 1 gebucht\)/);
   assert.ok(sum.some(x => /Reise: Rom, 2 Personen/.test(x)));
+  // R7-726: Klartext auch für Notizen, Reisedaten, Wünsche und Einstellungen
+  const full = X.storageSummary({ 'l:1': { title: 'Loft', note: 'ruhig' }, trip: { city: 'Rom', checkin: '2027-05-01', checkout: '2027-05-04', budget: 400 }, quick: { wishes: ['washer'], budgetNight: 90 }, settings: { theme: 'dark', sortCards: false, schema: 1 }, hints: {} }).join('\n');
+  for (const re of [/📝 Loft: ruhig/, /2027-05-01 bis 2027-05-04/, /Budget der Reise: 400/, /Wünsche im Panel: .*Waschmaschine/i, /pro Nacht im Panel: 90/, /Einstellungen: Panel-Design: dunkel · Airbnb-Treffer nach Passt-Wert sortieren: aus/, /Interne Merker[^\n]*: 1/]) assert.match(full, re);
+  assert.ok(!/schema|budgetNight|sortCards/.test(full), 'keine Rohschlüssel');
 });
 
 test('R7E Popup: Geschmack korrigieren, Link-Prüfung, Datenauskunft, offenes Exportformat, Backup-Erinnerung, Etappen', { skip }, async () => {

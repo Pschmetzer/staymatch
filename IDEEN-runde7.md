@@ -996,7 +996,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 
 ### Datenschutz als Funktion
 
-726. **R7-726** 💡 **Datenauskunft auf einen Blick** Popup-Seite zeigt in Klartext alles Gespeicherte (Verlauf, Notizen, Reise, Einstellungen) als lesbare Übersicht statt Rohdaten (`load`, popup.js). (S)
+726. [x] **R7-726** 💡 **Datenauskunft auf einen Blick** Popup-Seite zeigt in Klartext alles Gespeicherte (Verlauf, Notizen, Reise, Einstellungen) als lesbare Übersicht statt Rohdaten (`load`, popup.js). (S) Status: PR – „Was ist gespeichert?“ gab es (Zählungen); neu in Klartext: Notizen, Reisedaten, Budget, Wünsche und Einstellungen. [dc-task:4180180354]
 727. **R7-727** 💡 **Null-Anfragen-Anleitung** Kurze Anleitung im Popup, wie man in den Entwicklerwerkzeugen selbst prüft, dass die Erweiterung keine eigenen Anfragen stellt. (S)
 728. **R7-728** 💡 **Reise vergessen** Ein Knopf löscht alles zu einer Reise (Verlauf, Notizen, Pool) nach der Rückkehr, der Rest bleibt. Filter nach Reise in `load` (popup.js). (S)
 729. **R7-729** 💡 **Notizen mit Passwort** Optional verschlüsselte Notizen (WebCrypto, nur lokal) für geteilte Rechner. Konflikt: Passwort vergessen heißt Notizen weg, klar sagen. (M)

@@ -934,16 +934,43 @@
     return lines.join('\n');
   }
   // Datenauskunft: was liegt lokal?
+  // R7-726: Einstellungen mit den Beschriftungen aus dem Popup; nur gespeicherte Werte
+  function settingsText(st) {
+    const label = k => tr(k).replace(/:\s*$/, '');
+    const onOff = v => tr(v ? 'extras.store.on' : 'extras.store.off');
+    const SHOW = {
+      lang: ['popup.lang', v => (v === 'en' ? 'English' : 'Deutsch')], theme: ['popup.theme', v => tr('popup.theme.' + (['light', 'dark'].includes(v) ? v : 'auto'))],
+      fontScale: ['popup.scale', v => Math.round(v * 100) + ' %'], topN: ['popup.topN', String], panelSide: ['popup.side', v => tr(v === 'left' ? 'opts.side.left' : 'opts.side.right')],
+      showBadges: ['popup.badges', onOff], sortCards: ['popup.sortCards', onOff], hideUnfit: ['popup.hideUnfit', onOff], panelPhotos: ['popup.photos', onOff],
+      scoreOnly: ['popup.scoreOnly', onOff], blind: ['popup.blind', onOff],
+    };
+    return Object.entries(SHOW).filter(([k]) => st?.[k] != null).map(([k, [name, show]]) => `${label(name)}: ${show(st[k])}`).join(' · ');
+  }
+  const NOTE_MAX = 10;
   function storageSummary(all) {
     const ls = Object.entries(all || {}).filter(([k]) => k.startsWith('l:')).map(([, v]) => v);
     const n = f => ls.filter(f).length;
+    const noted = ls.filter(i => i.note), trip = all?.trip, quick = all?.quick || {};
+    const wishes = (quick.wishes || []).map(k => R()?.WISHES?.[k]?.label || R()?.REVIEW_WISHES?.[k]?.label || EXTRA_WISHES[k]?.label || k);
+    const settings = settingsText(all?.settings), struck = all?.tasteIgnore || [];
+    const SHOWN = ['settings', 'trip', 'pool', 'priceLog', 'friendLikes', 'quick', 'tasteIgnore'];
+    const other = Object.keys(all || {}).filter(k => !k.startsWith('l:') && !SHOWN.includes(k)).length;
     return [
       tr('extras.store.history', { c: ls.length, up: n(i => i.vote === 1), down: n(i => i.vote === -1), notes: n(i => i.note), booked: n(i => i.booked) }),
+      ...noted.slice(0, NOTE_MAX).map(i => `📝 ${i.title || tr('popup.stay')}: ${i.note}`),
+      noted.length > NOTE_MAX ? tr('extras.store.moreNotes', { c: noted.length - NOTE_MAX }) : null,
       tr('extras.store.excerpts', { a: n(i => i.reviewTexts?.length), b: n(i => i.priceHistory?.length) }),
-      all?.trip ? tr('extras.store.trip', { city: all.trip.city || '?', c: all.trip.people?.length || 0 }) : tr('extras.store.noTrip'),
+      trip ? tr('extras.store.trip', { city: trip.city || '?', c: trip.people?.length || 0 }) : tr('extras.store.noTrip'),
+      trip?.checkin ? tr('extras.store.tripDates', { from: trip.checkin, to: trip.checkout || '?' }) : null,
+      trip?.budget ? tr('extras.store.tripBudget', { b: trip.budget }) : null,
       all?.pool ? tr('extras.store.pool', { c: (all.pool.pages || []).length }) : null,
       all?.priceLog?.length ? tr('extras.store.priceLog', { c: all.priceLog.length }) : null,
       all?.friendLikes ? tr('extras.store.friends', { c: Object.keys(all.friendLikes).length }) : null,
+      wishes.length ? tr('extras.store.wishes', { list: wishes.join(', ') }) : null,
+      quick.budgetNight ? tr('extras.store.budgetNight', { b: quick.budgetNight }) : null,
+      struck.length ? tr('extras.store.struck', { list: struck.join(', ') }) : null,
+      settings ? tr('extras.store.settings', { list: settings }) : null,
+      other ? tr('extras.store.rest', { c: other }) : null,
       tr('extras.store.local'),
     ].filter(Boolean);
   }
