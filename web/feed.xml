@@ -14,7 +14,13 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Spiele auf der Suchseite (R7-651 bis R7-653)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.&lt;/li&gt;
+&lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.&lt;/li&gt;
 &lt;li&gt;Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).&lt;/li&gt;
