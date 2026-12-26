@@ -105,7 +105,7 @@ Legende:
 2. E2 und E3 (Injection und Datenabfluss) [x] schon in PR #276 (E2) und auf main (E3), kein eigener Code. [dc-task:4266374048]
 3. E4 (Namen im Teilen-Link) [x] schon in PR #276, kein eigener Code. [dc-task:3245833748]
 4. A4 (Erinnerung vor Ablauf der Stornierung) [x] schon auf main (siehe A4 oben), nur der veraltete Test lädt jetzt `retention.js`. [dc-task:2976641752]
-5. A2 („Seit deinem letzten Besuch“)
+5. A2 („Seit deinem letzten Besuch“) [x] schon auf main (siehe A2 oben: `sinceLastVisit` in `extras.js` für neue, günstigere und verschwundene Treffer, Zeile im Panel und an den Plaketten, Test `ext-f3-since`), kein eigener Code. [dc-task:3981294175]
 6. A9 (Entfernung und Top-POI im Panel) [x] schon auf main (siehe A9 oben: `areaLines` in `content-common.js`, Test `ext-a9-viertel-poi`), kein eigener Code. [dc-task:1432867470]
 7. A29 (Parser-Rückfälle gegen DOM-Änderungen) [x] schon auf main (siehe A29 oben: `ROOM_LINKS`, `kindFallback`, JSON-Rückfall in `parse.js`, Test `parse-fallback`), kein eigener Code. [dc-task:3129893215]
 8. A27 (Hinweise für weitere Sprachen)
