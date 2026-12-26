@@ -783,6 +783,7 @@
     const insights = lastView.insights || [];
     const shifts = X ? X.shiftLinks(location.href) : [];
     const fsug = X ? X.filterSuggestion(location.href, lastView.ranked, ctx.people) : null;
+    const planB = X ? X.planB(location.href, lastView.ranked, ctx) : null;
     let speaking = false; // Sprache der Ansage = Sprache des Panels
     const stopSpeak = () => { try { speechSynthesis.cancel(); speaking = false; } catch {} };
     const speak = () => { try { const u = new SpeechSynthesisUtterance(top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, why: l.rank.why.slice(0, 2).join('. ') })).join(' ')); u.lang = I18n.locale(); u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u); } catch {} };
@@ -800,6 +801,8 @@
       lastView.anchor ? h('div', { class: 'muted sm-anchor' }, lastView.anchor.text) : null,
       // R7-505: ohne „Gesamtpreis“ fehlen die Gebühren; das gehört sichtbar in den Kopf, nicht in „Mehr zu dieser Seite“
       lastView.totalHint ? h('div', { class: 'warn sm-totalswitch', role: 'status' }, SMC.warnText(lastView.totalHint)) : null,
+      // IDEEN 827: kaum etwas im Budget im Top-Viertel: gleich die Suche in Platz 2 anbieten
+      planB ? h('div', { class: 'warn sm-planb', role: 'status' }, t('search.planb', { n: planB.fit, first: planB.first }), ' ', h('a', { href: planB.url, target: '_blank', rel: 'noopener' }, t('search.planb.link', { second: planB.second }))) : null,
       quick.wishes.includes('luxury') ? h('div', { class: 'muted' }, t('search.lux.found', { k: lastView.ranked.filter(l => l.rank.luxury?.state === true).length, count }) + (lastView.ranked.some(l => l.rank.luxury?.state === true) ? '' : t('search.lux.none'))) : null,
       // R6-17: ohne erkannten Luxus bewegt der Wunsch kaum etwas; das sagen, statt wirkungslos auszusehen
       quick.wishes.includes('luxury') && !lastView.ranked.some(l => l.rank.luxury?.state === true) ? h('div', { class: 'err muted lux-noeffect', role: 'note' }, t('search.lux.noEffect')) : null,
