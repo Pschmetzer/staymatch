@@ -12,7 +12,8 @@
   box.innerHTML = `<h2>${t('Vor Ort')}</h2>
     <details id="tripTalk"><summary>${t('Sprach-Spickzettel')}</summary><div class="body">
       <label>${t('Reiseland')} <select id="tripCountry"></select></label> <div id="tripPhrases" role="status"></div></div></details>
-    <details id="tripTips"><summary>${t('Trinkgeld und Benimm')}</summary><div class="body" id="tripTipsBody" role="status"></div></details>`;
+    <details id="tripTips"><summary>${t('Trinkgeld und Benimm')}</summary><div class="body" id="tripTipsBody" role="status"></div></details>
+    <details id="tripEvents"><summary>${t('Events im Zeitraum')}</summary><div class="body"></div></details>`;
   $('more').after(box);
 
   // ---------- Länderwissen ----------
@@ -52,6 +53,20 @@
   $('tripTips').addEventListener('toggle', drawCountry);
   $('tripCountry').onchange = () => { picked = $('tripCountry').value; drawCountry(); };
 
+  // ---------- Events im Zeitraum: vorausgefüllte Suchen. Termine stehen nicht in OpenStreetMap, offene Ereignisdaten ohne Schlüssel gibt es nicht ----------
+  const webSearch = (q, label) => `<a href="https://duckduckgo.com/?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
+  function events() {
+    const d = A.data(); if (!d) return;
+    const day = s => (s ? new Date(s + 'T12:00:00').toLocaleDateString(window.StayMatchI18n.locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+    const from = day($('checkin').value), to = day($('checkout').value), when = from && to ? `${from} – ${to}` : '';
+    const list = [[t('Konzerte')], [t('Festivals')], [t('Märkte und Flohmärkte')], [t('Fußballspiele')]];
+    const note = t('StayMatch hat keine Termindaten. Die Links öffnen eine Websuche bei DuckDuckGo mit Stadt und Zeitraum.');
+    $('tripEvents').querySelector('.body').innerHTML = (when ? `<p><b>${esc(when)}</b></p>` : '')
+      + `<ul>${list.map(([l]) => `<li>${webSearch(`${l} ${d.geo.name} ${when}`, l)}</li>`).join('')}</ul><p class="hint">${note}</p>`;
+  }
+  $('tripEvents').addEventListener('toggle', events);
+  for (const id of ['checkin', 'checkout']) $(id).addEventListener('change', events);
+
   // ---------- Anzeige ----------
   let city = '';
   function render() {
@@ -60,6 +75,7 @@
     if (box.hidden) return;
     if (d.geo.name !== city) { city = d.geo.name; picked = ''; } // neue Stadt: Land neu erkennen
     drawCountry();
+    events();
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();

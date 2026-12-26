@@ -318,7 +318,7 @@ Ideen dazu:
 266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S)
 267. ✅ 🟢 Sprach-Spickzettel für die Gruppe. (S) Status: PR [dc-task:1100019961]
 268. ✅ 🟢 Trinkgeld- und Benimm-Regeln je Land. (S) Status: PR [dc-task:1183782516]
-269. 🟢 Lokale Events im Zeitraum (Konzerte, Märkte, Fußballspiele). (M)
+269. ✅ 🟢 Lokale Events im Zeitraum (Konzerte, Märkte, Fußballspiele). (M) Status: PR (vorausgefüllte Suchlinks für Konzerte, Festivals, Märkte, Fußball; keine eigene Termindatenbank, da ohne API-Schlüssel nicht verfügbar) [dc-task:1769330102]
 270. 🟢 Happy-Hour-Karte. (M)
 271. 🟢 Karaoke, Escape Rooms, Bowling für Gruppen. (S)
 272. 🟢 Wellness/Spa für Chill-Typen mit Gruppentarif. (S)

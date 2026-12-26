@@ -48,3 +48,14 @@ test('268: Regeln zum Land der Stadt', dom, async () => {
   await until(() => /Kronen/.test($(w, 'tripTipsBody').textContent));
   assert.deepEqual(w.errors, []);
 });
+
+test('269: Suchlinks mit Stadt und Zeitraum, ohne Abruf', dom, async () => {
+  const w = boot();
+  await search(w, 'Berlin');
+  $(w, 'checkin').value = '2027-05-07'; $(w, 'checkout').value = '2027-05-10'; $(w, 'checkout').dispatchEvent(new w.Event('change'));
+  const links = [...$(w, 'tripEvents').querySelectorAll('a')];
+  assert.equal(links.length, 4);
+  assert.match(decodeURIComponent(links[3].href), /duckduckgo\.com\/\?q=Fußballspiele Berlin 7\. Mai 2027 – 10\. Mai 2027/);
+  assert.ok(!w.requests.some(u => u.includes('duckduckgo')));
+  assert.deepEqual(w.errors, []);
+});
