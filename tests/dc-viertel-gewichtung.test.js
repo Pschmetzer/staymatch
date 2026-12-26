@@ -39,3 +39,8 @@ test('IDEEN 636: unter der Woche zählen Bars und Clubs weniger', () => {
   assert.match(SM.stayNote(3, '2026-06-01'), /Bars und Clubs weniger/);
   assert.equal(SM.stayNote(3, '2026-06-05'), '');
 });
+
+test('IDEEN 637/638: ein Club wiegt mindestens drei Bars, Fast Food höchstens halb', () => {
+  assert.ok(SM.refFloor('party') / SM.refFloor('clubs') >= 3);
+  assert.ok(require('../web/core.js').FAST_FOOD_WEIGHT <= 0.5);
+});
