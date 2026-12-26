@@ -49,7 +49,7 @@
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
-  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water']];
+  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'library'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water']];
   // @web-only-end
 
   // Radien in Metern
@@ -140,7 +140,7 @@
     return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
   }
 
-  // Nominatim-Suche. lang: optional als accept-language-Parameter (Browser schickt stattdessen den Header).
+  // Nominatim-Suche. lang: accept-language-Parameter; App und Vorabladen nutzen ihn beide, so kommen dieselben Stadtnamen.
   // limit: Anzahl Treffer (App und Vorabladen: 5, dann StayMatch.placeChoices)
   function nominatimUrl(q, lang, limit = 1) {
     return `https://nominatim.openstreetmap.org/search?format=json&limit=${limit}${lang ? `&accept-language=${lang}` : ''}&q=${encodeURIComponent(q)}`;
@@ -156,7 +156,7 @@
     for (const line of String(text).split(/\r?\n/).slice(1)) {
       if (!line) continue;
       const v = line.split('|');
-      // R7-712: „||“ (Ausweichregel) in opening_hours zerlegt die Spalte: nur dort und nur bei leeren Zwischenstücken wieder zusammensetzen
+      // R7-711/R7-712: „||“ (Ausweichregel) in opening_hours zerlegt die Spalte: nur dort und nur bei leeren Zwischenstücken wieder zusammensetzen
       const extra = v.length - FIELDS.length, oh = FIELDS.indexOf('opening_hours');
       if (extra > 0 && extra % 2 === 0 && v.slice(oh, oh + extra + 1).every((x, i) => (i % 2 ? x === '' : x.trim() !== ''))) v.splice(oh, extra + 1, v.slice(oh, oh + extra + 1).join('|'));
       if (v.length !== FIELDS.length) { dropped++; continue; }
@@ -305,8 +305,13 @@
     });
   }
   // @web-only-end
+  // Reise vorbei: der Abreisetag (checkout, JJJJ-MM-TT, Ortszeit) liegt vor heute. Ohne Abreisedatum läuft sie nicht ab.
+  function tripOver(trip, now = new Date()) {
+    const two = n => String(n).padStart(2, '0');
+    return /^\d{4}-\d{2}-\d{2}$/.test(trip?.checkout || '') && trip.checkout < `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  }
   const api = {
-    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
+    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm, tripOver,
   };
   // @web-only-start
   Object.assign(api, {

@@ -50,10 +50,31 @@
     await SMC.ready; // Einstellungen (Pause!) sind geladen, bevor irgendetwas geschrieben wird
     return withLock('staymatch:' + KEY(id), () => doSaveLocked(id, patch));
   }
+  // R7-540: Superhost oder Gäste-Favorit vorhanden und jetzt nicht mehr → badgeLost { names, at: erstmals bemerkt }.
+  // roomBadges kommt nur von der Unterkunftsseite; null = Abschnitt nicht lesbar, dann bleibt der alte Stand.
+  // Gäste-Favorit nur Seite gegen Seite (die Suchkarte schreibt ihn anders), Superhost auch gegen die Suchkarte.
+  function trackBadges(old, item) {
+    const was = {
+      superhost: old.roomBadges?.superhost ?? (old.hostInfo?.superhost || old.badges?.includes('Superhost')),
+      favorite: old.roomBadges?.favorite,
+    };
+    const lost = new Set(old.badgeLost?.names || []);
+    const now = {};
+    for (const [k, name] of [['superhost', 'Superhost'], ['favorite', window.StayMatchParse.BADGE_FAV]]) {
+      const v = item.roomBadges[k];
+      if (v === false && was[k]) lost.add(name);
+      if (v === true) lost.delete(name);
+      now[k] = v ?? was[k] ?? null;
+    }
+    item.roomBadges = now;
+    if (lost.size) item.badgeLost = { names: [...lost], at: old.badgeLost?.at || Date.now() };
+    else delete item.badgeLost;
+  }
   async function doSaveLocked(id, patch) {
     if (!alive()) return { id, ...patch };
     const old = (await getListing(id)) || { id, firstSeen: Date.now(), visits: 0 };
     const item = { ...old, ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
+    if (patch.roomBadges) trackBadges(old, item);
     // Sterne und 👍/👎 widersprechen sich nie: eine neue Stimme ohne Sterne verwirft unpassende Sterne (4–5 = 👍, 1–2 = 👎, 3 = neutral)
     if (patch && 'vote' in patch && !('stars' in patch) && item.stars && Math.sign(item.stars - 3) !== (item.vote || 0)) delete item.stars;
     if (!item.stars) delete item.stars;
@@ -132,7 +153,13 @@
     cacheChange(KEY(id), item);
     chrome.storage.local.set({ [KEY(id)]: item }).catch?.(e => console.debug('StayMatch:', e));
   }
-  async function getTrip() { return (await chrome.storage.local.get('trip')).trip || null; }
+  // Nach dem Abreisetag gilt die Reise nicht mehr und wird gelöscht (mit den Namen der Mitreisenden)
+  async function getTrip() {
+    const trip = (await chrome.storage.local.get('trip')).trip || null;
+    if (!window.StayMatchCore.tripOver(trip)) return trip;
+    await chrome.storage.local.remove(['trip', 'tripFrom']);
+    return null;
+  }
 
   // R6-86: zuletzt fokussiertes Element der Seite (nicht unseres), damit „Schließen“ den Fokus dorthin zurückgibt
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
@@ -165,6 +192,10 @@
 
   // R6-82: „⚠️“ liest der Screenreader als Emoji-Namen vor: Zeichen verstecken, dafür „Warnung:“ nur für Screenreader
   const warnText = s => String(s).split(/⚠️?\s*/).flatMap((part, i) => (i ? [h('span', { 'aria-hidden': 'true' }, '⚠️ '), h('span', { class: 'sr' }, t('panel.warnPrefix')), part] : part ? [part] : []));
+
+  // R7-703: Quellen-Symbol vor einer Begründung. Das Zeichen kommt aus dem CSS (textContent bleibt der reine Satz), Name für Maus und Screenreader
+  const SOURCES = ['search', 'room', 'note', 'finder'];
+  const sourceIcon = kind => { const k = SOURCES.includes(kind) ? kind : 'search'; const name = t('panel.source.' + k); return h('span', { class: 'src', 'data-src': k, role: 'img', 'aria-label': name, title: name }); };
 
   // Panel-Design: automatisch (System), hell oder dunkel – einstellbar im Popup
   const settings = { showBadges: true, theme: 'auto' };
@@ -247,7 +278,13 @@
     handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
     handle.style.cursor = 'move'; handle.title = 'Ziehen zum Verschieben';
   }
+  // R7-707: offene Seitenleiste ersetzt das Such-Panel (außer du willst beides); es wird weiter gebaut, nur nicht gezeigt
+  let sideOpen = false;
+  const applySide = () => { const el = document.getElementById('sm-search'); if (el) el.style.display = sideOpen && !settings.sideKeepPanel ? 'none' : ''; };
+  chrome.storage.local.get('sideOpen').then(r => { sideOpen = !!r.sideOpen; applySide(); }).catch(() => {});
+  chrome.storage.onChanged?.addListener(ch => { if (ch.sideOpen) { sideOpen = !!ch.sideOpen.newValue; applySide(); } });
   function applyTheme() {
+    applySide();
     for (const id of ['sm-search', 'sm-room', 'sm-error']) {
       const box = rootOf(id)?.querySelector('.box');
       if (box) { box.classList.toggle('dark', settings.theme === 'dark'); box.classList.toggle('light', settings.theme === 'light'); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
@@ -386,6 +423,10 @@
     .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .lb-msg { position: absolute; color: #d0d0d6; }
     .lb-prev, .lb-next { font-size: 24px; min-width: 40px; min-height: 44px; }
+    .glossary { font-size: 12px; margin: 4px 0; } .glossary dd { margin: 0 0 6px; }
+    .src::before { display: inline-block; margin-right: 4px; font-size: .9em; }
+    .src[data-src="search"]::before { content: "🔎"; } .src[data-src="room"]::before { content: "🏠"; }
+    .src[data-src="note"]::before { content: "📝"; } .src[data-src="finder"]::before { content: "🧭"; }
     .row { display: flex; gap: 6px; margin: 6px 0; } .row button { flex: 1; }
     .game { position: fixed; inset: 0; z-index: 2147483647; overflow: auto; box-sizing: border-box; padding: 12px; background: #141418; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }
     .game-card { max-width: 720px; margin: 0 auto; box-sizing: border-box; padding: 14px; border-radius: 14px; overflow-wrap: anywhere; --bg: #fff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc; --accent: #5b47d6; --accent-strong: #4a37bd; background: var(--bg); color: var(--fg); }
@@ -589,6 +630,7 @@
       root.append(box);
     }
     placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
+    if (id === 'sm-search') applySide();
     if (before) restore(root, box, before);
   }
 
@@ -681,7 +723,7 @@
     return h('div', { class: 'muted spots' }, t('spots.line', { list: near.map(s => `${SPOT_ICONS[s.k]} ${t('spots.' + s.k)} ${s.name} ≈ ${dist(s.d)}`).join(' · ') }));
   }
 
-  const SMC = window.StayMatchContent = { spotLine, alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { spotLine, alive, onStop, setMin, warnText, sourceIcon, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);

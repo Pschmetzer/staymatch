@@ -576,7 +576,7 @@ async function geocode(city, signal, accept) { // accept: nur solche Treffer (Re
   if (signal) { if (signal.aborted) stop(); signal.addEventListener('abort', stop); }
   let results;
   try {
-    const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal: ctrl.signal });
+    const r = await fetch(C.nominatimUrl(city, LANG, 5), { signal: ctrl.signal }); // Sprache als Parameter, wie beim Vorabladen (gleiche Stadtnamen)
     if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
     results = await r.json();
   } catch (e) {
@@ -1026,7 +1026,10 @@ function computeRest(r) {
     return;
   }
   emptyActions([]);
-  say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + (lastData.grid ? ' ' + t('Hier sind in OpenStreetMap keine Viertel eingetragen, darum vergleichen wir Felder von 1 × 1 km.') : '') + vetoNote + emptyNote + noDaily + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
+  // Werden nicht alle gezeigt, steht die Zahl der gezeigten vorne („Top 8 von 251“)
+  const counts = { n: ranked.length, a: okAreas.length, p: pois.length }, cut = ranked.length < okAreas.length, notes = (lastData.grid ? ' ' + t('Hier sind in OpenStreetMap keine Viertel eingetragen, darum vergleichen wir Felder von 1 × 1 km.') : '') + vetoNote + emptyNote + noDaily + thinNote;
+  if (cut) say($('status'), (solo() ? t('Top {n} von {a} Vierteln für dich ({p} Orte ausgewertet).', counts) : t('Top {n} von {a} Vierteln für eure Gruppe ({p} Orte ausgewertet).', counts)) + notes);
+  else say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + notes + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
   if (document.documentElement.dataset.staymatchExtension) extText();
