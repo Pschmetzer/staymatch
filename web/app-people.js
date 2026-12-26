@@ -9,6 +9,26 @@
     if (!el) { el = doc.createElement('span'); el.id = 'saidPeople'; el.className = 'sr'; el.setAttribute('role', 'status'); doc.body.appendChild(el); }
     el.textContent = msg;
   });
+  // „Ab wann schläfst du?“ (IDEEN 821): daraus rechnet scoring.js die Lärm-Empfindlichkeit, sonst entscheidet der Typ
+  const beds = () => [['', t('egal (der Typ entscheidet)')], ['21', t('vor 22 Uhr')], ['22', t('22 Uhr')], ['23', t('23 Uhr')], ['0', t('Mitternacht')], ['1', t('1 Uhr')], ['2', t('2 Uhr oder später')]];
+  root.SMSleep = function (box, p, i, api) {
+    const doc = box.ownerDocument, label = doc.createElement('label'), sel = doc.createElement('select');
+    label.className = 'bedline';
+    label.textContent = (api.solo ? t('Ab wann schläfst du?') : t('Ab wann schläft {name}?', { name: p.name })) + ' ';
+    sel.className = 'bedtime';
+    for (const [v, text] of beds()) {
+      const o = doc.createElement('option');
+      o.value = v; o.textContent = text; o.selected = v === String(p.bed ?? '');
+      sel.appendChild(o);
+    }
+    sel.onchange = () => {
+      sel.value === '' ? delete p.bed : p.bed = +sel.value;
+      api.save(); api.renderPeople();
+      doc.querySelectorAll('#people .bedtime')[i]?.focus();
+    };
+    label.appendChild(sel);
+    box.appendChild(label);
+  };
   root.SMPeople = function (box, p, i, api) {
     const SM = root.StayMatch, doc = box.ownerDocument;
     // Leerer Name: „Person 3“ einsetzen, beim Verlassen des Felds und vor Enter (das baut die Liste neu)
