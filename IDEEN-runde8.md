@@ -56,7 +56,7 @@ Legende:
 12. **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. offen.
 13. **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. offen.
 14. **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. offen.
-15. **B15** Zusatzviertel-Datei `scripts/areas-extra.json`. Datei:Zeile —. offen.
+15. **B15** Zusatzviertel-Datei `scripts/areas-extra.json`. Datei:Zeile —. [x] schon auf main (`scripts/areas-extra.json` mit `add`, `drop`, `maxKm`; wirkt in `prefetch-cities.mjs` und `--reprocess`, Test `r10-areas-extra`). [dc-task:2692897686]
 
 ## C. Neue Städte
 
