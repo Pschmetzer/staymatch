@@ -13,6 +13,18 @@
 | Icons, Favicon und Vorschaubilder | Im Projekt selbst gestaltet (mit Claude Code), keine fremde Vorlage; MIT wie der Code. Die Schrift in den Vorschaubildern ist Inter (siehe oben). | `extension/icons/*.png` und `web/apple-touch-icon.png` (Zeichen aus `web/favicon.svg`), `web/og.jpg`, `web/og-en.jpg` (aus `scripts/og/*.html`) |
 | jsdom (nur Tests) | MIT | `tests/package.json` |
 
+## Weitergabe von Daten: was die ODbL verlangt
+Maßgeblich ist der [Lizenztext](https://opendatacommons.org/licenses/odbl/1-0/); das hier ist die Zusammenfassung für dieses Projekt, keine Rechtsberatung.
+
+| Was weitergegeben wird | Einordnung | Pflicht | Stand im Projekt |
+|---|---|---|---|
+| Dateien aus `web/data/` (auch verändert oder gefiltert) | abgeleitete Datenbank | OpenStreetMap nennen, auf die ODbL hinweisen, Änderungen wieder unter ODbL (Share-Alike); keine Sperren, die das verhindern (4.2, 4.4, 4.7) | Jede Datei trägt `license` und `attribution`; [NOTICE](web/data/NOTICE.md) beschreibt die Erzeugung (4.6) |
+| Export der Viertel als GeoJSON oder KML | Auszug mit eigenen Wertungen | Quelle und Lizenz mitgeben; wer daraus eine eigene Datenbank baut und öffentlich nutzt: Share-Alike | `© OpenStreetMap contributors (ODbL)` steht in der Datei |
+| Stadtseiten, Bilder zum Teilen, Widget, Karte | erzeugte Werke (Produced Works) | sichtbarer Hinweis auf OpenStreetMap und die ODbL bzw. die [Copyright-Seite](https://www.openstreetmap.org/copyright) (4.3) | Quellenangabe steht auf Seite, Bild und Widget |
+| Teilen-Link (Teil hinter `#`) | eigene Eingaben, höchstens einzelne Viertelnamen | keine wesentliche Entnahme aus der Datenbank | nichts zu tun |
+
+Wer das Projekt forkt oder die Daten in eine andere App übernimmt, muss diese Hinweise mit übernehmen. Die MIT-Lizenz gilt nur für den Code, nicht für die Daten.
+
 ## Nominatim: wie die Regeln eingehalten werden
 | Regel | Viertel-Finder im Browser (`web/app.js`) | Vorab-Skript (`scripts/prefetch-cities.mjs`) |
 |---|---|---|
