@@ -615,9 +615,10 @@
     return true;
   }
   chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
-    if (msg?.type !== 'sm-command' || sender.id !== chrome.runtime.id) return;
-    if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
-    else keys[COMMANDS[msg.command]]?.();
+    if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) {
+      if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
+      else keys[COMMANDS[msg.command]]?.();
+    }
   });
 
   // Kartenverschieben und Zoomen ändert nur diese Parameter (Liste in pool.js); das ist keine neue Suche (Panel und Budgeteingabe bleiben)
