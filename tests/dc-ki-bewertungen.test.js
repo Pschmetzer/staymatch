@@ -23,15 +23,15 @@ const fake = (availability, summarize = async () => '- Sauber\n- <b>Laut</b>') =
 
 test('ohne Summarizer kein Knopf', { skip }, async () => {
   const { box } = await open(null);
-  assert.equal(box().querySelector('[data-key="aisum"]'), null);
+  assert.equal(box().querySelector('[data-key="ai-reviews-4242"]'), null);
 });
 
 test('erst der Klick fasst zusammen, Ausgabe bleibt Text', { skip }, async () => {
   const s = fake('available');
   const { box, click } = await open(s);
   assert.equal(s.calls.create, 0);
-  click('aisum');
-  assert.ok(await D.until(() => /Sauber/.test(box().textContent) && /Von der KI erzeugt/.test(box().textContent)));
+  click('ai-reviews-4242');
+  assert.ok(await D.until(() => /Sauber/.test(box().textContent) && /kann Fehler enthalten/.test(box().textContent)));
   assert.match(s.calls.text, /Nachts war es laut/);
   assert.match(box().textContent, /<b>Laut<\/b>/);
 });
@@ -39,18 +39,19 @@ test('erst der Klick fasst zusammen, Ausgabe bleibt Text', { skip }, async () =>
 test('fehlendes Modell lädt erst nach Zustimmung', { skip }, async () => {
   const s = fake('downloadable');
   const { box, click } = await open(s);
-  click('aisum');
-  assert.ok(await D.until(() => box().querySelector('[data-key="aiload"]')));
+  click('ai-reviews-4242');
+  const load = () => [...box().querySelectorAll('.sm-ai button')].find(b => b.textContent === 'Herunterladen und fortfahren');
+  assert.ok(await D.until(load));
   assert.equal(s.calls.create, 0);
-  click('aiload');
+  load().click();
   assert.ok(await D.until(() => s.calls.create === 1 && /Sauber/.test(box().textContent)));
 });
 
 test('nicht verfügbar und Fehler werden gesagt', { skip }, async () => {
   const a = await open(fake('unavailable'));
-  a.click('aisum');
-  assert.ok(await D.until(() => /nicht verfügbar/.test(a.box().textContent)));
+  a.click('ai-reviews-4242');
+  assert.ok(await D.until(() => /nicht verfügbar|nicht möglich|geht auf diesem Gerät nicht/.test(a.box().textContent)));
   const b = await open(fake('available', async () => { throw new Error('x'); }));
-  b.click('aisum');
-  assert.ok(await D.until(() => /hat nicht geklappt/.test(b.box().textContent)));
+  b.click('ai-reviews-4242');
+  assert.ok(await D.until(() => /Keine brauchbare Antwort/.test(b.box().textContent)));
 });
