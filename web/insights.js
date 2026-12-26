@@ -127,6 +127,10 @@
     { id: 'gluten', icon: '🌾', r: 800, label: () => t('Glutenfrei'),
       q: um => `nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["diet:gluten_free"~"^(yes|only)$"]${um};out count;nwr["shop"]["diet:gluten_free"~"^(yes|only)$"]${um};out count;`,
       line: ([e, s]) => t('Mit Angabe glutenfrei: {e} Lokale, {s} Läden. Bei Zöliakie trotzdem vor Ort nachfragen.', { e, s }) },
+    { id: 'worship', icon: '🛐', r: 1500, label: () => t('Gotteshäuser'),
+      q: um => ['christian', 'muslim', 'jewish'].map(x => `nwr["amenity"="place_of_worship"]["religion"="${x}"]${um};out count;`).join('')
+        + `nwr["amenity"="place_of_worship"]["religion"!~"^(christian|muslim|jewish)$"]${um};out count;`,
+      line: ([c, m, j, o]) => t('Gotteshäuser: {c} Kirchen, {m} Moscheen, {j} Synagogen, {o} weitere. Zeiten vorher prüfen.', { c, m, j, o }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

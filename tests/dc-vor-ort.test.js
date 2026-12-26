@@ -54,3 +54,8 @@ test('Glutenfrei: Lokale und Läden, mit Hinweis zum Nachfragen', () => {
   assert.match(I.needsQuery(['gluten'], at), /"diet:gluten_free"/);
   assert.match(line('gluten'), /1 Lokale, 2 Läden.*nachfragen/);
 });
+
+test('Gotteshäuser: nach Religion getrennt, der Rest als „weitere“', () => {
+  assert.match(I.needsQuery(['worship'], at), /"religion"!~"\^\(christian\|muslim\|jewish\)\$"/);
+  assert.match(line('worship'), /1 Kirchen, 2 Moscheen, 3 Synagogen, 4 weitere/);
+});

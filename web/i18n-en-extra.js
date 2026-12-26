@@ -286,6 +286,8 @@
     'Lokale mit Angabe halal: {h}, koscher: {k}': 'Places mapped as halal: {h}, kosher: {k}',
     'Glutenfrei': 'Gluten-free',
     'Mit Angabe glutenfrei: {e} Lokale, {s} Läden. Bei Zöliakie trotzdem vor Ort nachfragen.': 'Mapped as gluten-free: {e} places to eat, {s} shops. With coeliac disease, still ask there.',
+    'Gotteshäuser': 'Places of worship',
+    'Gotteshäuser: {c} Kirchen, {m} Moscheen, {j} Synagogen, {o} weitere. Zeiten vorher prüfen.': 'Places of worship: {c} churches, {m} mosques, {j} synagogues, {o} others. Check service times first.',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
