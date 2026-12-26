@@ -922,7 +922,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 ## M. Neue Typen und Interessen 🟢
 766. [x] 🟢 Craft-Beer (`craft=brewery`, `microbrewery=yes`). (S) Status: PR, Zeile „Craft-Beer“ unter „Vor Ort nachsehen“ [dc-task:3758196627]
 767. [x] 🟢 Weinbars (`bar=wine`, `shop=wine`). (S) Status: PR, Zeile „Weinbars und Weinläden“ unter „Vor Ort nachsehen“ [dc-task:3678663085]
-768. 🟢 Kaffee-Liebhaber (Spezialitätencafés, `cuisine=coffee_shop`). (S)
+768. [x] 🟢 Kaffee-Liebhaber (Spezialitätencafés, `cuisine=coffee_shop`). (S) Status: PR, Zeile „Kaffee“ (`cuisine=coffee_shop`) unter „Vor Ort nachsehen“ [dc-task:0548578673]
 769. 🟢 Street-Art (`tourism=artwork`, `artwork_type=mural`). (S)
 770. 🟢 Architektur (`heritage=*`, `building:architecture=*`). (S)
 771. 🟢 Vintage und Second Hand (`shop=second_hand`). (S)

@@ -208,6 +208,9 @@
     { id: 'wine', icon: '🍷', r: 800, label: () => t('Weinbars und Weinläden'),
       q: um => `nwr["bar"="wine"]${um};out count;nwr["shop"="wine"]${um};out count;`,
       line: ([b, s]) => t('Weinbars: {b}, Weinläden: {s}', { b, s }) },
+    { id: 'coffee', icon: '☕', r: 800, label: () => t('Kaffee: Cafés mit Schwerpunkt Kaffee'),
+      q: um => `nwr["amenity"="cafe"]["cuisine"~"(^|;) *coffee_shop *(;|$)"]${um};out count;`,
+      line: ([n]) => t('Cafés mit Schwerpunkt Kaffee: {n}. Auch Ketten sind so eingetragen.', { n }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

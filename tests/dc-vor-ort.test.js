@@ -101,3 +101,8 @@ test('Weinbars und Weinläden [dc-task:3678663085]', () => {
   assert.match(I.needsQuery(['wine'], at), /"bar"="wine".*"shop"="wine"/);
   assert.ok(line('wine').startsWith('Weinbars: 1, Weinläden: 2'), line('wine'));
 });
+
+test('Kaffee: Cafés mit Schwerpunkt Kaffee [dc-task:0548578673]', () => {
+  assert.match(I.needsQuery(['coffee'], at), /coffee_shop/);
+  assert.ok(line('coffee').startsWith('Cafés mit Schwerpunkt Kaffee: 1. Auch Ketten'), line('coffee'));
+});
