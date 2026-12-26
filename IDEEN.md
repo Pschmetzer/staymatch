@@ -292,7 +292,7 @@ Ideen dazu:
 243. [x] 🟢 Termin-Umfrage: welcher Zeitraum passt allen (wie Doodle) + günstigste Woche. (M) Status: PR, Seite /planen: freie Zeiträume je Person, beste Termine, Airbnb-Link je Termin; die günstigste Woche ergibt sich aus selbst eingetragenen Preisen, weil StayMatch keine Preise kennt [dc-task:2156206578]
 244. [x] 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S) Status: PR, Seite /planen: Aufgaben mit Zuständigen, abhaken, als Text kopieren [dc-task:2815864323]
 245. [x] 🟢 Packliste je nach Zielort und Aktivitäten. (S) Status: PR, Seite /planen: Liste nach Ziel, Monat, Dauer und Aktivitäten, abhaken und kopieren [dc-task:3955414841]
-246. ✅ 🟢 Gemeinsamer Countdown bis zur Reise. (S) Status: PR (Viertel-Finder, „Rund um die Reise“) [dc-task:1941226919]
+246. [x] 🟢 Gemeinsamer Countdown bis zur Reise. (S) Status: PR (Viertel-Finder, „Rund um die Reise“) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:1941226919]
 247. 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S)
 248. 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S)
 249. 🟢 Rollen statt Typen für Firmen-Offsite (Arbeitsplatz, Meetingraum, WLAN). (S)
@@ -306,15 +306,15 @@ Ideen dazu:
 254. 🟢 Restaurant-Tipps für Gruppen (Tische für 5+, Reservierung). (M)
 255. 🟢 Clubs mit Dresscode/Eintritt/Gästeliste-Hinweisen (soweit Daten verfügbar). (M)
 256. 🟢 Free-Walking-Tours und kostenlose Museumstage. (M)
-257. ✅ 🟢 Tickets für Top-Sehenswürdigkeiten (Affiliate GetYourGuide/Viator). (M) Status: PR (Suchlinks zu GetYourGuide und Viator ohne Partner-Kennung). [rejected: Affiliate-Provision braucht Partnerkonten der Inhaberin, Impressum, PRIVACY/STORE-Text und Rechtsprüfung, siehe R5-181] [dc-task:2370403556]
-258. ✅ 🟢 Regenplan automatisch, wenn Wetter schlecht. (S) Status: PR (Regenplan mit Orten mit Dach, ohne Wettervorhersage). [rejected: automatisches Auslösen bei schlechtem Wetter braucht einen neuen Fremdhost (Open-Meteo) samt CSP in web/vercel.json und PRIVACY.md, Entscheidung der Inhaberin] [dc-task:1611387615]
-259. ✅ 🟢 Sonnenuntergangs-Spots mit Uhrzeit. (S) Status: PR (Uhrzeit im Browser berechnet, Aussichtspunkte und Strände) [dc-task:1910800612]
-260. ✅ 🟢 Aussichtspunkte und Fotospots (Instagram-tauglich). (S) Status: PR (Liste mit Kartenlinks; Kunstwerke nur, wo die Daten sie enthalten) [dc-task:3136767732]
-261. ✅ 🟢 Strand-Score: Entfernung, Wasserqualität (EU-Badegewässer). (M) Status: PR (Strände nach Entfernung, Link zur EU-Badegewässerkarte). [rejected: eigene Wasserqualitäts-Wertung braucht EU-Daten als neuen Fremdhost samt CSP oder als neuen Datensatz, Entscheidung der Inhaberin] [dc-task:2755100292]
-262. ✅ 🟢 Tagesausflüge in der Umgebung (1 h Fahrzeit). (M) Status: PR (Städte und Burgen auf Knopfdruck, Fahrzeit geschätzt) [dc-task:0295172748]
-263. ✅ 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M) Status: PR (Rechner mit selbst eingetragenen Preisen; StayMatch bringt keine Tarife mit) [dc-task:3743058350]
-264. ✅ 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S) Status: PR (auf Knopfdruck aus OpenStreetMap) [dc-task:3749016303]
-265. ✅ 🟢 Supermarkt-Liste für die Ankunft. (S) Status: PR (Supermärkte in der Nähe und Einkaufsliste zum Abhaken) [dc-task:2308883172]
+257. [x] 🟢 Tickets für Top-Sehenswürdigkeiten (Affiliate GetYourGuide/Viator). (M) Status: PR (Suchlinks zu GetYourGuide und Viator ohne Partner-Kennung). [rejected: Affiliate-Provision braucht Partnerkonten der Inhaberin, Impressum, PRIVACY/STORE-Text und Rechtsprüfung, siehe R5-181] – Geprüft: Suchlinks auf main (#318); Affiliate bleibt verworfen. [dc-task:2370403556]
+258. [x] 🟢 Regenplan automatisch, wenn Wetter schlecht. (S) Status: PR (Regenplan mit Orten mit Dach; klappt von selbst auf, wenn das geladene Wetter nass ist. Das Wetter wird weiter erst auf Knopfdruck geladen). [dc-task:1611387615]
+259. [x] 🟢 Sonnenuntergangs-Spots mit Uhrzeit. (S) Status: PR (Uhrzeit im Browser berechnet, Aussichtspunkte und Strände) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:1910800612]
+260. [x] 🟢 Aussichtspunkte und Fotospots (Instagram-tauglich). (S) Status: PR (Liste mit Kartenlinks; Kunstwerke nur, wo die Daten sie enthalten) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:3136767732]
+261. [x] 🟢 Strand-Score: Entfernung, Wasserqualität (EU-Badegewässer). (M) Status: PR (Strände nach Entfernung, Link zur EU-Badegewässerkarte). [rejected: eigene Wasserqualitäts-Wertung braucht EU-Daten als neuen Fremdhost samt CSP oder als neuen Datensatz, Entscheidung der Inhaberin] – Geprüft: Entfernung und Kartenlink auf main (#318); eigene Wasserqualitäts-Wertung bleibt verworfen. [dc-task:2755100292]
+262. [x] 🟢 Tagesausflüge in der Umgebung (1 h Fahrzeit). (M) Status: PR (Städte und Burgen auf Knopfdruck, Fahrzeit geschätzt) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:0295172748]
+263. [x] 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M) Status: PR (Rechner mit selbst eingetragenen Preisen; StayMatch bringt keine Tarife mit) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:3743058350]
+264. [x] 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S) Status: PR (auf Knopfdruck aus OpenStreetMap) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:3749016303]
+265. [x] 🟢 Supermarkt-Liste für die Ankunft. (S) Status: PR (Supermärkte in der Nähe und Einkaufsliste zum Abhaken) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:2308883172]
 266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S)
 267. 🟢 Sprach-Spickzettel für die Gruppe. (S)
 268. 🟢 Trinkgeld- und Benimm-Regeln je Land. (S)
