@@ -623,7 +623,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 517. 🟠 Playwright-Test der Web-App mit festen Testdaten, damit Overpass nicht gebraucht wird. (M)
 518. 🟠 Lighthouse in CI. (S)
 519. 🟠 Dependabot für die wenigen Abhängigkeiten (nach dem Selbst-Hosten ohnehin kaum welche). (S)
-520. 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S)
+520. [x] 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S) Status: bereits auf main (.github/ISSUE_TEMPLATE/plugin-erkennt-seite-nicht.yml mit Anleitung zum Kopieren ohne persönliche Daten) [dc-task:0193217364]
 521. ✅ 🟠 `CONTRIBUTING.md` mit „So testest du lokal“, `CODE_OF_CONDUCT.md`, `SECURITY.md`. (S)
 522. 🟠 `CHANGELOG.md` und Versionsschema. (S)
 523. 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S)
