@@ -833,7 +833,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 690. [x] 🟠 FAQ „Was bedeuten die Zahlen 0–100?“ (S) Status: PR (neue Frage in /hilfe und /en/help) [dc-task:3333691054]
 691. [x] 🟠 Abschnitt „Grenzen“ aus `KONZEPT.md` ehrlich auf der Seite. (S) Status: PR (#grenzen stand schon auf der Startseite; die zwei fehlenden Punkte aus KONZEPT.md ergänzt, DE und EN) [dc-task:3090196511]
 692. [x] 🟠 „Beispiel ansehen“: öffnet den Viertel-Finder mit einem fertigen Barcelona-Link und vorab geladenen Daten, also mit Ergebnis ohne Warten. (S) Status: PR – Link „Beispiel ansehen“ unter den Knöpfen der Startseite (de/en): Barcelona-Teilen-Link, Ergebnis aus den Vorab-Daten. [dc-task:1911593904]
-693. 🟠 Download-Knopf erkennt Safari und Firefox und zeigt dort einen Hinweis statt der ZIP. (S)
+693. [x] 🟠 Download-Knopf erkennt Safari und Firefox und zeigt dort einen Hinweis statt der ZIP. (S) Status: PR – in Safari und Firefox ersetzt ein Hinweis die beiden ZIP-Knöpfe (de/en). [dc-task:2522406311]
 694. 🟠 Installations-Anleitung mit 4 kleinen Bildern, weil der Entwicklermodus abschreckt. (S)
 695. 🟠 Eigene Methodik-Seite: Datenquellen, Formeln, Gewichte, Beispielrechnung. (S)
 696. 🟠 Emoji in Überschriften mit `aria-hidden` versehen, damit Screenreader nicht „Party-Popper“ vorlesen. (S)
