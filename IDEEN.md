@@ -180,7 +180,7 @@ Ideen dazu:
 
 ## 5. Performance ⚡
 
-146. 🟠 `scoreAreas` vergleicht jedes Viertel mit jedem Ort (251 × 14 288 = 3,6 Mio. Rechnungen). Bei Großstädten 50 Mio. Raster-Index nutzen. (S)
+146. ✅ 🟠 `scoreAreas` vergleicht jedes Viertel mit jedem Ort (251 × 14 288 = 3,6 Mio. Rechnungen). Bei Großstädten 50 Mio. Raster-Index nutzen. (S) Status: erledigt, bereits auf main (Raster in `scoreAreas`, web/scoring.js) [dc-task:1326086769]
 147. 🟠 Berechnung in einen Web Worker, damit die Seite nicht einfriert. (S)
 148. 🟠 Cache in IndexedDB statt `localStorage` (größer, asynchron). (S)
 149. 🟠 Cache komprimiert speichern (CompressionStream). (S)
