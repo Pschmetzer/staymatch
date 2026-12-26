@@ -626,7 +626,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 520. 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S)
 521. ✅ 🟠 `CONTRIBUTING.md` mit „So testest du lokal“, `CODE_OF_CONDUCT.md`, `SECURITY.md`. (S)
 522. 🟠 `CHANGELOG.md` und Versionsschema. (S)
-523. 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S)
+523. [x] 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S) Status: PR (Beschreibung und Topics waren schon gesetzt; Vorschaubild liegt in .github/social-preview.jpg. Offen, weil aus der Cloud gesperrt: Topic „group-travel“ setzen und das Bild unter Settings → Social preview hochladen) [dc-task:3364299934]
 524. 🟠 README mit GIF der Demo und Live-Link ganz oben. (S)
 525. 🟠 Gemeinsamen Code (Gewichte, Distanzfunktion) einmal pflegen und beim Bauen in Web und Plugin einsetzen. (S)
 526. 🟠 JSDoc-Typen oder TypeScript für `parse.js`/`rank.js`, damit Airbnb-Änderungen früh auffallen. (M)
