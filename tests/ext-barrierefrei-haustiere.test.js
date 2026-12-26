@@ -99,3 +99,14 @@ test('R7-610: Haustiergebühr im Endpreis, nicht doppelt', () => {
   assert.match(notes({ rules: 'Haustiergebühr 30 €' }, { total: null }).info, /Haustiergebühr 30 €/);
   assert.doesNotMatch(notes({ rules: 'Haustiergebühr 30 €' }, { pets: 0 }).warn, /Endpreis/);
 });
+
+test('Review: Währungszeichen in der Aufschlüsselung, Zeitraum nur aus dem Satzteil, verneinter Assistenzhund', () => {
+  const fee = (desc, book) => X.petFee ? X.petFee(desc, book) : X.roomExtras({ desc, book }).petFee;
+  for (const c of ['₹', '¥', 'CHF ']) assert.equal(fee(`Pet fee ${c}500`, `Pet fee\n${c}500\n${c}7000 total`).included, true, c);
+  assert.equal(fee('Haustiergebühr 30 € pro Aufenthalt, Kurtaxe 2 € pro Nacht.').perNight, undefined);
+  assert.equal(fee('Pet fee €30 per stay and city tax €2 per night').perNight, undefined);
+  for (const s of ['Haustiergebühr 30 €, pro Nacht', 'Haustiergebühr 10,50 € pro Tier und pro Nacht']) assert.equal(fee(s).perNight, true, s);
+  assert.deepEqual(X.wishesFromSentence('ohne Assistenzhund, mit Hund').wishes, ['pets']);
+  assert.deepEqual(X.wishesFromSentence('no service dog').wishes, []);
+  assert.deepEqual(X.wishesFromSentence('mit Assistenzhund').wishes, ['assistanceDog']);
+});

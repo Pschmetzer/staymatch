@@ -699,6 +699,7 @@
       const voice = voices.find(v => v.localService && v.lang.startsWith(lang));
       if (!voice) { SMC.say(t('search.speak.noVoice')); flash = t('search.speak.noVoice'); renderSearch(); return; }
       const u = new SpeechSynthesisUtterance(speakText()); u.voice = voice; u.lang = voice.lang; u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u);
+      if (flash === t('search.speak.noVoice')) { flash = ''; renderSearch(); }
     } catch {} };
     const morePage = X && (insights.length || shifts.length || fsug) ? h('details', { 'data-key': 'page' }, h('summary', { 'data-key': 'pagesum' }, t('search.more.summary', { c: insights.length })),
       h('ul', {}, insights.map(x => h('li', {}, SMC.warnText(x)))),

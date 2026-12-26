@@ -240,14 +240,16 @@
     return out;
   }
   const PET_FEE = /haustiergebühr|gebühr für (?:haus)?tiere|tierpauschale|pet fee|pet cleaning fee|frais (?:pour )?animaux|tarifa (?:por )?mascota/i;
+  // Zeitraum und „pro Tier“ nur aus dem eigenen Satzteil, sonst zählt z. B. die Kurtaxe mit; „, pro Nacht“ gehört noch dazu
+  const CLAUSE_END = /[\n;]|\.(?!\d)|(?:,(?!\d)|\+|\b(?:und|and|plus|sowie|zzgl\.?)\b)(?!\s*(?:pro|je|per)\b)/i;
   // R7-610: erst die Preisaufschlüsselung (dort steht der Betrag oft in der nächsten Zeile und ist im Gesamtpreis schon drin), sonst die Texte
   function petFee(text, book) {
-    const lines = S(book).replace(/\n(?=\s*(?:[€$£]|[A-Z]{3}\s)?\s*\d)/g, ' ');
+    const lines = S(book).replace(/\n(?=\s*(?:\p{Sc}|(?:US|CA|AU|NZ|MX|HK|NT|[RACS])\$|Rs\.?|Rp|CHF|zł|Kč|Ft|kr|lei|лв\.?|[A-Z]{3})?\s*\d)/gu, ' ');
     const inBook = amountAfter(lines, PET_FEE, 40);
     if (inBook) return { ...inBook, included: true };
     const fee = amountAfter(text, PET_FEE, 40);
     if (!fee) return null;
-    const m = S(text).match(PET_FEE), rest = S(text).slice(m.index + m[0].length, m.index + m[0].length + 60).split(/[\n]|\.(?!\d)/)[0];
+    const m = S(text).match(PET_FEE), rest = S(text).slice(m.index + m[0].length, m.index + m[0].length + 60).split(CLAUSE_END)[0];
     return {
       ...fee,
       ...(/pro nacht|je nacht|\/\s*nacht|per night|\/\s*night|a night|par nuit|por noche/i.test(rest) ? { perNight: true } : {}),
@@ -636,7 +638,8 @@
     const s = S(t);
     const rest = s.replace(ASSISTANCE_WORDS, ' '); // „service dog“ ist kein Wunsch „Haustiere“
     const wishes = [...new Set(SENTENCE.filter(([re]) => re.test(rest)).map(([, k]) => k))];
-    if (rest !== s) wishes.push('assistanceDog');
+    // „ohne Assistenzhund“ ist kein Wunsch, sonst verschwänden die Haustier-Warnungen
+    if ([...s.matchAll(ASSISTANCE_WORDS)].some(m => !/\b(?:ohne|kein(?:e[nm]?)?|no|not|without)\s+(?:(?:einen?|a|an)\s+)?$/i.test(s.slice(0, m.index)))) wishes.push('assistanceDog');
     const b = s.match(/(?:unter|bis|max(?:imal)?|höchstens|under|below|up to)\s*(\d{2,5})(?!\d)(?:\s*(?:€|eur|euro)|(?!\s*(?:personen|person|gäste|gästen|gast|min\w*|minutes?|people|guests?|persons?|km|meter|metern|nächte\w*|nights?|tage\w*|days?|betten|beds?|zimmer|rooms?|m²|m2)))/i);
     return { wishes, budgetNight: b ? +b[1] : null };
   }

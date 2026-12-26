@@ -407,6 +407,7 @@
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
     .box.readable, .lb.readable, .game-card.readable { font-family: 'StayMatch Lesbar', system-ui, sans-serif; }
+    .box.readable input, .box.readable textarea { font-family: 'StayMatch Lesbar', system-ui, sans-serif !important; }
   `;
 
   let cssSheet;
