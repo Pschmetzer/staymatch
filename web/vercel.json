@@ -31,6 +31,7 @@
     {"source": "/en/cities/antwerpen", "destination": "/en/cities/antwerp", "permanent": true}
   ],
   "headers": [
+    {"source": "/(.*)", "has": [{"type": "host", "value": ".*\\.vercel\\.app"}], "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]},
     {"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()"}]},
     {"source": "/((?:en|staedte(?:/.*)?|en/cities(?:/.*)?)?)", "headers": [{"key": "Referrer-Policy", "value": "no-referrer"}]},
     {"source": "/((?!(?:en|staedte(?:/.*)?|en/cities(?:/.*)?)?$).*)", "headers": [{"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}]},

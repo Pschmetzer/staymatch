@@ -556,11 +556,11 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 456. 🟡 (teils: robots.txt und sitemap.xml da, canonical fehlt) 🟠 `<link rel="canonical">`, `sitemap.xml`, `robots.txt`. (S)
 457. 🟠 Strukturierte Daten (`SoftwareApplication`) für Suchmaschinen. (S)
 458. 🟠 Englische Version (`/en`) mit `hreflang`. (M)
-459. 🟠 Eigene Domain (z. B. staymatch.app), danach Weiterleitung der Vercel-Adresse. (S)
+459. [x] 🟠 Eigene Domain (z. B. staymatch.app), danach Weiterleitung der Vercel-Adresse. (S) Status: PR (staymatch.pro ist die eigene Domain; die alte Vercel-Adresse bekommt noindex statt einer Umleitung, so in ENTSCHEIDUNGEN-runde7 Punkt 3, weil gespeicherte Daten am alten Ursprung hängen) [dc-task:3262825966]
 460. ✅ 🟠 Saubere Adressen: `/app` statt `/app.html` per `cleanUrls`. (S)
-461. 🟠 „So funktioniert's“ mit kurzen Loop-Animationen je Schritt. (M)
-462. 🟠 Abschnitt „Für wen?“ (Junggesellenabschied, Städtetrip, Familie, Firmen-Offsite) mit je einem Beispiel. (S)
-463. 🟠 Stimmen von echten Nutzerinnen erst, wenn es sie gibt. Bis dahin keine erfundenen Zitate. (—)
+461. [x] 🟠 „So funktioniert's“ mit kurzen Loop-Animationen je Schritt. (M) Status: PR (CSS-Loops in web/demo.css, anhaltbar, bei reduzierter Bewegung stehend; DE und EN) [dc-task:0572683452]
+462. [x] 🟠 Abschnitt „Für wen?“ (Junggesellenabschied, Städtetrip, Familie, Firmen-Offsite) mit je einem Beispiel. (S) Status: PR (Abschnitt gab es schon; ergänzt um Junggesellenabschied und Firmen-Offsite; DE und EN) [dc-task:2908098519]
+463. [x] 🟠 Stimmen von echten Nutzerinnen erst, wenn es sie gibt. Bis dahin keine erfundenen Zitate. (—) Status: PR (Regel eingehalten: es gibt keine Zitate, die Beispiele sind als Szenarien gekennzeichnet, tests/dc-startseite-loops.test.js prüft das; echte Stimmen erst, wenn es sie gibt) [dc-task:2226169483]
 464. 🟠 Zähler „X Städte, Y Viertel bewertet“ aus echten Daten. (S)
 465. 🟠 Newsletter/Warteliste fürs Web-Store-Release (ohne Tracking, z. B. Formular-Dienst in der EU). (S)
 466. 🟠 Lade-Performance: Inline-CSS ok, Schrift selbst hosten, `font-display: swap`, Bilder nur wo nötig. Ziel Lighthouse ≥ 95. (S)
@@ -692,12 +692,12 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 557. 🔴 `content.js:106`: Die Personenzahl aus dem Viertel-Finder schlägt `adults` aus der Airbnb-Adresse. Wer auf Airbnb auf 6 Gäste erhöht, wird weiter mit 5 bewertet. Airbnb-Wert bevorzugen oder die Abweichung anzeigen. (S)
 558. 🔴 `content.js:101`: Die Reise gilt schon, wenn nur das Anreisedatum gleich ist, auch in einer anderen Stadt. Stadt bzw. Kartenausschnitt mitprüfen. (S)
 559. 🔴 `content.js:115`: Die Links in `lastSearch` haben keine Suchparameter. Klickt man im Popup, öffnet sich die Unterkunft ohne Datum und Gäste, und der Preis pro Nacht wird nicht erkannt. `location.search` anhängen wie im Panel (`content.js:124`). (S)
-560. 🔴 `content.js:81`: Der Minimiert-Zustand des Unterkunfts-Panels wird gespeichert (`min:sm-room`), aber nie gelesen. Nur das Such-Panel merkt ihn sich. (S)
-561. 🔴 `content.js:82`: ✕ entfernt das Panel, aber beim nächsten Blättern baut es sich wieder auf. „Für diese Seite geschlossen“ merken. (S)
-562. 🔴 `content.js:149`: Das Ausgrauen hängt am Text „👎“ in der Warnliste. Ändert jemand den Text oder übersetzt ihn, bricht es. Eigenes Feld `rank.disliked` nutzen. (S)
-563. 🔴 `content.js:30`: `minRating` ist die schlechteste gelikte Bewertung. Ein einziges 👍 bei 4,2 senkt die Schwelle für alles. Median nehmen. (S)
+560. [x] 🔴 `content.js:81`: Der Minimiert-Zustand des Unterkunfts-Panels wird gespeichert (`min:sm-room`), aber nie gelesen. Nur das Such-Panel merkt ihn sich. (S) Status: erledigt, bereits auf main (content-listing.js liest min:sm-room; Test R6-46 in tests/r6-panel-ux.test.js) [dc-task:1071827982]
+561. [x] 🔴 `content.js:82`: ✕ entfernt das Panel, aber beim nächsten Blättern baut es sich wieder auf. „Für diese Seite geschlossen“ merken. (S) Status: PR (✕ gilt für die Seite: Unterkunft bzw. Suche samt Blättern; Alt+Shift+M und das Popup holen das Panel zurück) [dc-task:3854547194]
+562. [x] 🔴 `content.js:149`: Das Ausgrauen hängt am Text „👎“ in der Warnliste. Ändert jemand den Text oder übersetzt ihn, bricht es. Eigenes Feld `rank.disliked` nutzen. (S) Status: erledigt, bereits auf main (content-search.js graut über l.rank.disliked aus, nicht über den Warntext; tests/content-search.test.js) [dc-task:3799711727]
+563. [x] 🔴 `content.js:30`: `minRating` ist die schlechteste gelikte Bewertung. Ein einziges 👍 bei 4,2 senkt die Schwelle für alles. Median nehmen. (S) Status: erledigt, bereits auf main (buildTaste in rank.js nimmt den Median − 0,05; tests/rank.test.js) [dc-task:3498164586]
 564. 🔴 `rank.js:57`: Der Geschmacks-Preis teilt `totalPrice` durch die Nächte, auch wenn `totalPrice` schon ein Preis pro Nacht ist. Dann liegt er um den Faktor der Nächtezahl daneben. (S)
-565. 🔴 `content.js:29`: Das Profil mittelt Preise über Währungen hinweg (€ und CHF zusammen). Je Währung getrennt rechnen. (S)
+565. [x] 🔴 `content.js:29`: Das Profil mittelt Preise über Währungen hinweg (€ und CHF zusammen). Je Währung getrennt rechnen. (S) Status: erledigt, bereits auf main (avgPricePerNightByCurrency rechnet je Währung; tests/rank.test.js) [dc-task:0327494454]
 566. 🔴 🧪 `parse.js:8`: `num` nimmt die erste Zahl. Aus „4 Nächte: 702 €“ wird 4 (nachgeprüft). Die Zahl direkt am Währungszeichen nehmen. (S)
 567. 🔴 `parse.js:14`: `\$` erkennt „US$“, „A$“, „C$“ alle als „$“. Auf airbnb.com.au und .ca werden Dollar-Arten vermischt. (S)
 568. 🔴 `parse.js:76`: Die Rückfall-Preiszeile für Karten ohne Seitenzustand (Seite 2, nach Kartenverschieben) sucht nur €/$/£/CHF. Auf .pl, .dk, .se und .no fehlt dort der Preis (zł, kr). `currency()` kennt beide schon. (S)

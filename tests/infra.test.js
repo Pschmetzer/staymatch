@@ -101,3 +101,13 @@ test("CSP: script-src ohne 'unsafe-inline'; keine Seite hat Inline-Skript oder I
     assert.ok(!/href="javascript:/i.test(html), `${path.relative(web, f)}: javascript:-Adresse`);
   }
 });
+
+test('Vercel-Adressen: nur dort X-Robots-Tag noindex, keine Umleitung (Bridge und gespeicherte Daten bleiben)', () => {
+  const rules = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag'));
+  assert.equal(rules.length, 1);
+  const host = new RegExp(`^${rules[0].has[0].value}$`);
+  assert.equal(rules[0].has[0].type, 'host');
+  assert.ok(host.test(['staymatch', 'tau.vercel.app'].join('-')));
+  assert.ok(!host.test('staymatch.pro'));
+  assert.ok(!(vercel.redirects || []).some((r) => JSON.stringify(r).includes('vercel.app')));
+});

@@ -1,0 +1,29 @@
+/* Loop-Animationen zu „So geht's“. Eigene Datei, weil site.css lange gecacht wird.
+   Grundzustand = fertiges Bild: ohne Animation (reduced motion, „anhalten“) bleibt das Ergebnis sichtbar. */
+.demo { position: relative; height: 112px; margin: 0 0 18px; padding: 14px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); overflow: hidden; }
+.demo i, .demo b, .demo span { display: block; box-sizing: border-box; font-style: normal; }
+.demo .bar { display: flex; gap: 5px; align-items: center; height: 26px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 8px; background: var(--card); }
+.demo .bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--line2); }
+/* 1: Plugin erscheint in der Leiste */
+.d1 .ext { display: grid; place-items: center; width: 20px; height: 20px; margin-left: auto; border-radius: 6px; background: var(--accent); color: var(--bg); font-size: 12px; font-weight: 700; animation: demo-pop 6s ease-out infinite; }
+.d1 .ok { width: max-content; margin: 22px auto 0; padding: 4px 16px; border: 1px solid var(--good); border-radius: 999px; color: var(--good); font-weight: 700; animation: demo-late 6s ease-out infinite; }
+/* 2: Suche tippen, Wünsche wählen */
+.d2 .bar i.typed { width: 70%; height: 8px; border-radius: 4px; background: var(--muted); animation: demo-grow 6s steps(14, end) infinite; transform-origin: left; }
+.d2 .chips { display: flex; gap: 8px; margin-top: 22px; }
+.d2 .chips span { padding: 4px 12px; border: 1px solid var(--accent); border-radius: 999px; color: var(--text); font-size: 13px; animation: demo-pop 6s ease-out infinite; }
+.d2 .chips span:nth-child(2) { animation-name: demo-late; } .d2 .chips span:nth-child(3) { animation-name: demo-later; }
+/* 3: Top 3 füllen sich */
+.d3 { display: flex; flex-direction: column; justify-content: space-between; }
+.d3 .row { display: flex; align-items: center; gap: 10px; }
+.d3 .row b { width: 22px; height: 22px; border-radius: 7px; border: 1px solid var(--line2); text-align: center; font-size: 12px; line-height: 20px; }
+.d3 .row span { flex: 1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.d3 .row i { width: 92%; height: 100%; background: var(--accent); transform-origin: left; animation: demo-grow 6s ease-out infinite; }
+.d3 .row:nth-child(2) i { width: 74%; animation-delay: .3s; } .d3 .row:nth-child(3) i { width: 58%; animation-delay: .6s; }
+@keyframes demo-grow { 0% { transform: scaleX(0); } 40%, 100% { transform: scaleX(1); } }
+@keyframes demo-pop { 0%, 15% { opacity: 0; transform: scale(.4); } 25%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes demo-late { 0%, 40% { opacity: 0; transform: scale(.4); } 50%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes demo-later { 0%, 60% { opacity: 0; transform: scale(.4); } 70%, 100% { opacity: 1; transform: scale(1); } }
+.demo-stop { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 14px; color: var(--muted); font-size: 14px; cursor: pointer; }
+#so-gehts:has(.demo-stop input:checked) .demo * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .demo-stop { display: none; } }
+@media (forced-colors: active) { .demo .bar i, .d3 .row i { background: CanvasText; } }
