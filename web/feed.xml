@@ -14,7 +14,11 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Zwischenspeicher vor Overpass (IDEEN 438)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Kalender zur Termin-Umfrage (IDEEN 484)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Reiseplaner: Ein Monatskalender zeigt je Nacht, wie viele können; der beste Zeitraum ist umrandet.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Zwischenspeicher vor Overpass (IDEEN 438)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Die Orte kommen zuerst aus einem Zwischenspeicher von staymatch.pro. Dieselbe Stadt muss dann nicht jeder Browser neu bei Overpass holen. Antwortet er nicht, fragt die App wie bisher die öffentlichen Server.&lt;/li&gt;
 &lt;/ul&gt;

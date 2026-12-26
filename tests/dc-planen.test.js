@@ -129,3 +129,13 @@ test('245: Packliste folgt Ziel, Monat und Aktivitäten', () => {
   assert.ok(winter.includes('coat') && winter.includes('adapter') && winter.includes('laundry') && !winter.includes('swim'));
   assert.ok(keys({ city: '', month: '', nights: 0 }).includes('layer'));
 });
+
+test('IDEEN 484: Kalender zählt je Nacht, der Abreisetag nicht, Wochen ab Montag', () => {
+  const months = C.calendar([[['2026-05-30', '2026-06-02']], [['2026-05-31', '2026-06-01'], ['', '']], []]);
+  assert.deepEqual(months.map(m => [m.month, m.lead, m.days.length]), [['2026-05', 4, 31], ['2026-06', 0, 30]]);
+  assert.deepEqual(months[0].days[29], { date: '2026-05-30', who: [0] });
+  assert.deepEqual(months[0].days[30].who, [0, 1]);
+  assert.deepEqual(months[1].days.slice(0, 2).map(d => d.who), [[0], []]);
+  assert.deepEqual(C.calendar([[['2026-06-02', '2026-06-01']]]), []);
+  assert.equal(C.calendar([[['2026-01-01', '2026-12-31']]]).length, 6);
+});
