@@ -90,7 +90,7 @@ Legende:
 3. **E3** [BUG] Export „ohne Notizen“ gibt `hostId`, `priceHistory` und `booked` weiter. Datei:Zeile —. in Arbeit (PR folgt)
 4. **E4** [BUG] Teilen-Link mit Namen in der Adresszeile. Datei:Zeile —. in Arbeit (PR folgt)
 5. **E5** [BUG] Manifest ohne Ausschluss für `/login`, `/signup`, `/account*`, `/reservation*`, `/trips*`. Datei:Zeile —. [x] schon auf main (`exclude_matches` in `manifest.json` deckt alle genannten Pfade, Test `ext-g9-manifest`). [dc-task:3320605752]
-6. **E6** [BUG] Hinweis „Agentur oder Fake?“ unterstellt Betrug. Datei:Zeile —. offen.
+6. **E6** [BUG] Hinweis „Agentur oder Fake?“ unterstellt Betrug. Datei:Zeile —. [x] schon auf main: die Meldung heißt neutral „Neues Gastgeber-Konto mit n Unterkünften (… Bewertungen und Identität genau prüfen)“ (`extras.host.newMany`), ohne „Agentur oder Fake“. [dc-task:3719411658]
 7. **E7** Tag-Release außerhalb von `main`. Datei:Zeile —. in Arbeit (PR folgt)
 
 ## F. Tests und CI
