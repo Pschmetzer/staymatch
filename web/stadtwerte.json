@@ -1,0 +1,24 @@
+{
+ "stand": "2026",
+ "hinweis": "Grobe Richtwerte aus allgemeinem Wissen, nicht gemessen. Bier: 0,5 l in der Bar. Essen: Hauptgericht im einfachen Restaurant. Hotel: Doppelzimmer der Mittelklasse je Nacht. Alle Angaben in Euro.",
+ "cities": {
+  "barcelona": {"keys": ["barcelona", "barcelone", "barcellona"], "beer": [3, 6], "meal": [12, 20], "hotel": 130},
+  "lissabon": {"keys": ["lissabon", "lisboa", "lisbon", "lisbonne", "lisbona"], "beer": [2, 5], "meal": [10, 17], "hotel": 120},
+  "berlin": {"keys": ["berlin", "berlino", "berlijn"], "beer": [4, 6], "meal": [12, 18], "hotel": 105},
+  "prag": {"keys": ["prag", "praha", "prague", "praga", "praag"], "beer": [2, 4], "meal": [9, 15], "hotel": 90},
+  "amsterdam": {"keys": ["amsterdam"], "beer": [6, 8], "meal": [18, 27], "hotel": 180},
+  "rom": {"keys": ["rom", "roma", "rome"], "beer": [5, 8], "meal": [14, 22], "hotel": 130},
+  "wien": {"keys": ["wien", "vienna", "viena", "vienne", "wenen"], "beer": [4, 6], "meal": [14, 20], "hotel": 115},
+  "paris": {"keys": ["paris", "parigi", "parijs", "paryz"], "beer": [6, 10], "meal": [16, 28], "hotel": 160},
+  "madrid": {"keys": ["madrid", "madri"], "beer": [3, 6], "meal": [12, 18], "hotel": 115},
+  "budapest": {"keys": ["budapest", "budapeste", "boedapest"], "beer": [2, 4], "meal": [9, 16], "hotel": 90},
+  "warschau": {"keys": ["warschau", "warszawa", "warsaw", "varsovie", "varsavia"], "beer": [3, 5], "meal": [9, 16], "hotel": 85},
+  "salzburg": {"keys": ["salzburg"], "beer": [4, 6], "meal": [14, 22], "hotel": 130},
+  "antwerpen": {"keys": ["antwerpen", "anvers", "antwerp", "anversa"], "beer": [4, 7], "meal": [16, 25], "hotel": 115},
+  "palma": {"keys": ["palma", "palma de mallorca", "palma di maiorca"], "beer": [3, 6], "meal": [13, 22], "hotel": 140},
+  "malaga": {"keys": ["malaga"], "beer": [2, 4], "meal": [11, 18], "hotel": 110},
+  "bologna": {"keys": ["bologna", "bologne", "bolonia"], "beer": [4, 7], "meal": [13, 20], "hotel": 115},
+  "brussel": {"keys": ["brussel", "bruessel", "bruxelles", "brussels", "bruselas", "bruxelas"], "beer": [4, 7], "meal": [16, 25], "hotel": 110},
+  "zurich": {"keys": ["zurich", "zuerich", "zurigo", "zurych"], "beer": [7, 10], "meal": [25, 35], "hotel": 190}
+ }
+}

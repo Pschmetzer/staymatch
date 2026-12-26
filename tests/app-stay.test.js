@@ -1,0 +1,35 @@
+// Unterkunft und Kosten im Viertel-Finder (IDEEN 286 bis 295): web/app-stay.js und web/stadtwerte.json
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const web = path.join(__dirname, '..', 'web');
+const values = JSON.parse(fs.readFileSync(path.join(web, 'stadtwerte.json'), 'utf8'));
+
+test('stadtwerte: jede Stadt aus cities.json hat Richtwerte', () => {
+  const cities = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'cities.json'), 'utf8')));
+  for (const k of cities) {
+    const c = values.cities[k];
+    assert.ok(c, k);
+    assert.ok(c.keys.includes(k) && c.beer[0] < c.beer[1] && c.meal[0] < c.meal[1] && c.hotel > 0, k);
+  }
+});
+
+const { bootApp, until, search, hasDom } = require('./helpers/app-dom.js');
+const dom = { skip: !hasDom && 'jsdom fehlt' };
+async function results(city = 'Wien', opt = {}) {
+  const w = bootApp({ ...opt, fetch: async u => (u === '/stadtwerte.json' ? { ok: true, status: 200, json: async () => values } : undefined) });
+  w.eval(fs.readFileSync(path.join(web, 'app-stay.js'), 'utf8') + '\n//# sourceURL=app-stay.js');
+  if (opt.before) opt.before(w);
+  await search(w, city);
+  const $ = id => w.document.getElementById(id);
+  await until(() => $('results').querySelector('article') && $('stayBox').textContent);
+  return { w, $ };
+}
+
+test('286: Bier, Essen und Preis-Index der Stadt stehen unter den Ergebnissen', dom, async () => {
+  const { w, $ } = await results();
+  assert.match($('costIndex').textContent, /4 bis 6 €.*14 bis 20 €/s);
+  assert.match($('costIndex').textContent, /Preis-Index \d+/);
+  assert.deepStrictEqual(w.errors, []);
+});

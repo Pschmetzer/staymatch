@@ -2,6 +2,15 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    // app-stay.js: Unterkunft und Kosten (IDEEN 286 bis 295)
+    'Unterkunft und Kosten': 'Accommodation and costs',
+    'teurer als der Schnitt': 'pricier than average',
+    'günstiger als der Schnitt': 'cheaper than average',
+    'etwa im Schnitt': 'about average',
+    'Bier (0,5 l in der Bar): {lo} bis {hi} €': 'Beer (0.5 l in a bar): €{lo} to €{hi}',
+    'Hauptgericht: {lo} bis {hi} €': 'Main course: €{lo} to €{hi}',
+    'Preis-Index {n} ({word}; 100 = Mittel der {count} Städte mit Richtwerten)': 'Price index {n} ({word}; 100 = average of the {count} cities with estimates)',
+    'Grobe Richtwerte (Stand {year}), nicht gemessen und ohne Gewähr.': 'Rough estimates (as of {year}), not measured and without guarantee.',
     'Alles zu Fuß: nur kurze Wege.': 'Everything on foot: short walks only.',
     'Standard: Alltägliches in zehn Minuten zu Fuß.': 'Default: daily needs within a ten-minute walk.',
     'Etwas mehr Auswahl, rund 15 Minuten zu Fuß.': 'A bit more choice, about a 15-minute walk.',
