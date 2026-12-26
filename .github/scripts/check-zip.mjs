@@ -1,7 +1,7 @@
 // Prüft den Inhalt des Plugin-ZIPs: Manifest im Wurzelordner, keine versteckten Dateien, keine Tests.
 // Aufruf: node .github/scripts/check-zip.mjs [pfad.zip]   (Standard: web/staymatch-plugin.zip; braucht "unzip")
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, statSync } from 'node:fs';
 
 const zip = process.argv[2] || 'web/staymatch-plugin.zip';
 let names;
@@ -32,5 +32,7 @@ else {
     if (/localhost|127\.0\.0\.1/.test(execFileSync('unzip', ['-p', zip, f], { encoding: 'utf8' }))) errors.push(`Entwicklungs-Adresse (localhost) in ${f} im ZIP`);
   }
 }
+// In GitHub Actions: ZIP-Größe ins Job-Summary (check-size läuft vor dem Bau, deshalb hier)
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Plugin-ZIP: ${statSync(zip).size} Bytes\n\n`);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log(`ZIP ok (${names.filter((n) => !n.endsWith('/')).length} Dateien)`);
