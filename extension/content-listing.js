@@ -73,6 +73,7 @@
       scamInfos: descText ? P.scamInfos(descText) : null, // R6-112: schwache Stufe (nur Messenger erwähnt)
       reviewDup: reviewTexts.length ? R.reviewDupStats(reviewTexts) : null,
       extra, hostId,
+      pro: hostText && P.details([hostText]).pro ? true : null, // R7-596: gewerblich laut Gastgeber-Abschnitt
       // Nr. 183: Betten, Schlafzimmer, Bäder und Bettarten aus der Übersicht (ungeprüft live: Abschnittsname)
       ...(ovLines.length ? (([d, e]) => ({ beds: d.beds, bedrooms: d.bedrooms, baths: d.baths, sleeps: e.sleeps ?? null, bedKinds: e.bedKinds || null, maxGuests: e.maxGuests ?? null }))([P.details(ovLines), P.detailsExt(ovLines)]) : {}),
       // R7 E: Teilnoten, Gastgeber-Bewertungen, Last-Minute-Hinweis, Normalpreis bei Rabatt
@@ -95,6 +96,7 @@
       // Nur das strukturierte Format („Art in Ort · ★…“) nutzen, kein freier Inseratsname („Penthouse am Meer“)
       locality: (ogParts.length > 1 && P.localityFromTitle(ogParts[0])) || ld.address?.addressLocality || null,
       city: ld.address?.addressLocality || null,
+      country: [ld.address?.addressCountry?.name, ld.address?.addressCountry].find(v => typeof v === 'string') || null, // R7-598
       kind: ogParts.length > 1 ? ogParts[0] : null, // R6-119: Art der Unterkunft fürs Geschmacksprofil (ungeprüft live)
       pricePerNight: bp.night != null ? bp.night : bp.total != null && sp.nights ? Math.round(bp.total / sp.nights) : null,
       currency: bp.currency, stayTotal: bp.total ?? null,
@@ -115,6 +117,7 @@
     return saveListing(id, data ? { ...data, visits: 1, ...patch } : patch);
   }
   const roomTimers = new Map(); // ein Timer pro Unterkunft
+  const advanceNights = new Map(); // R7-562: getippte Nächte je Unterkunft, nur solange die Seite offen ist
   const pendingNotes = new Map(); // noch nicht gespeicherte Notiz je Unterkunft (R6-140)
   function flushNotes() {
     for (const [id, p] of pendingNotes) {
@@ -300,7 +303,7 @@
   }
 
   function roomPanel(item, area, ctx = {}) {
-    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
+    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); const { quick = {} } = await chrome.storage.local.get('quick'); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), tasteProfile: quick.profile || null, note: note.value }), area, ctx); }; // R7-597 // 2. Klick hebt auf
     // Sterne 1–5 setzen die Stimme mit; 2. Klick auf denselben Stern hebt beides auf
     const setStars = async n => {
       const stars = item.stars === n ? 0 : n;
@@ -340,7 +343,7 @@
     const sp = ctx.sp || {};
     const nights = sp.nights || null;
     const total = item.stayTotal ?? (item.pricePerNight && nights ? item.pricePerNight * nights : null);
-    const notes = X ? X.roomNotes(item.extra, { people: ctx.people, children: sp.children, infants: sp.infants, pets: sp.pets, nights, checkin: sp.checkin, lat: item.lat, lon: item.lon, wishes: ctx.wishes,
+    const notes = X ? X.roomNotes(item.extra, { people: ctx.people, children: sp.children, infants: sp.infants, pets: sp.pets, nights, checkin: sp.checkin, lat: item.lat, lon: item.lon, country: item.country, wishes: ctx.wishes,
       beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, noParties: item.houseRules?.noParties, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, myLangs: navigator.languages,
       city: [item.city, item.locality], kind: item.kind,
       text: `${item.title || ''}` }) : { warn: [], info: [], plus: [] };
@@ -375,7 +378,13 @@
       clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
       roomPanel(await save(item.id, { booked: b, note: note.value }), area, ctx);
     };
-    const advanceText = () => X?.advanceText?.(total, ctx.people, item.currency, item.cancellation);
+    const advInput = booked && ctx.people > 1 && total ? h('input', { type: 'text', id: 'sm-adv', 'data-key': 'advnights', maxlength: '300', placeholder: t('room.advance.placeholder'), style: 'display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:inherit' }) : null;
+    if (advInput) { advInput.value = advanceNights.get(item.id) || ''; advInput.oninput = () => advanceNights.set(item.id, advInput.value); }
+    const copyAdvance = async e => {
+      const btn = e.target, typed = advInput.value.trim(), stays = typed ? X.parseStays(typed) : null;
+      if (typed && !stays) { btn.textContent = t('room.advance.bad'); return; }
+      btn.textContent = (await copyText(X.advanceText(total, ctx.people, item.currency, item.cancellation, { due: X.payBy(), stays }))) ? t('panel.copied') : t('panel.notPossible');
+    };
     // eingeklappt und „Mehr Hinweise“ offen bleiben beim Neuaufbau erhalten
     const old = SMC.rootOf('sm-room');
     const minimized = old?.querySelector('.box')?.classList.contains('min') ?? !!ctx.min;
@@ -412,7 +421,8 @@
       h('div', { class: 'row', role: 'group', 'aria-label': t('room.stars.aria') }, [1, 2, 3, 4, 5].map(n => h('button', { 'data-key': 'star' + n, class: item.stars === n ? 'on' : '', 'aria-pressed': String(item.stars === n), 'aria-label': t('room.stars.one', { n }), title: t('room.stars.one', { n }), onclick: () => setStars(n) }, n <= (item.stars || 0) ? '★' : '☆'))),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
-        booked && ctx.people > 1 && total ? h('button', { onclick: async e => { e.target.textContent = (await copyText(advanceText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.advance')) : null),
+        advInput && X ? h('button', { onclick: copyAdvance }, t('room.advance')) : null),
+      advInput && X ? h('label', { for: 'sm-adv', class: 'muted', style: 'display:block' }, t('room.advance.nights'), advInput) : null,
       h('div', { class: 'row' }, h('button', { 'data-key': 'group', title: t('room.group.title'), onclick: async e => { e.target.textContent = (await copyText(voteText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.group.button'))),
       h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...[...quickTags, ...tags.filter(t => !quickTags.includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
       h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
