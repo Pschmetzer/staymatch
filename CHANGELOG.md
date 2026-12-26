@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Offline-Karte und Stadtseiten (IDEEN 327, 335, 336)
+- Viertel-Finder: „Offline-Karte speichern“ lädt das Viertel als SVG-Datei mit Stationen, Sehenswürdigkeiten und Lokalen (ohne Straßen).
+- Stadtseiten: neue Rangliste „Beste Viertel für Gruppen“.
+- Stadtseiten: jede Rangliste lässt sich als Text mit Link teilen.
+
 ### Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)
 - Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.
 - Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.
