@@ -1,4 +1,4 @@
-// StayMatch Viertel-Finder: Erinnerungen nach der Reise (IDEEN 306). Kein Netz: Einträge in localStorage (sm_memories),
+// StayMatch Viertel-Finder: Erinnerungen nach der Reise (IDEEN 306) und Jahresrückblick daraus (307). Kein Netz: Einträge in localStorage (sm_memories),
 // Fotos werden nur für das Bild gelesen und nirgends gespeichert. Zugriff auf den App-Zustand nur über window.SMApp.
 (function () {
   const A = window.SMApp;
@@ -39,8 +39,11 @@
   const msg = make('p', { className: 'hint', id: 'memMsg' });
   msg.setAttribute('role', 'status');
   const saved = make('div', { id: 'memSaved' }, pick, field(t('Fotos fürs Bild (bis zu 4, werden nicht gespeichert)'), photos), make('div', { className: 'tools' }, cardBtn, delBtn));
+  const year = make('select', { id: 'memYear' }), lines = make('ul', { id: 'memWrapped' });
+  const copyBtn = make('button', { type: 'button', className: 'link', id: 'memCopy', textContent: t('Rückblick kopieren') });
+  const wrapped = make('div', { id: 'memYearBox' }, field(t('Dein Reisejahr'), year), lines, copyBtn);
   const body = make('div', { className: 'body' }, field(t('Stadt'), city), field(t('Viertel'), area), areas, field(t('Von'), from), field(t('Bis'), to),
-    field(t('Wie war das Viertel?'), kind), field(t('Eure Bewertung'), stars), field(t('Was bleibt in Erinnerung?'), note), saveBtn, saved, msg);
+    field(t('Wie war das Viertel?'), kind), field(t('Eure Bewertung'), stars), field(t('Was bleibt in Erinnerung?'), note), saveBtn, saved, wrapped, msg);
   const box = make('details', { id: 'memories' }, make('summary', { textContent: t('Reise-Erinnerungen') }), body);
   const after = $('trips') || ($('tpl') && $('tpl').closest('details'));
   if (!after) return;
@@ -50,11 +53,43 @@
   box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
 
   const unsure = () => { delete delBtn.dataset.sure; delBtn.textContent = t('Erinnerung löschen'); };
+  // ---------- Jahresrückblick ----------
+  const KIND_LINES = { party: n => t('Du warst {n}× in Party-Vierteln.', { n }), chill: n => t('Du warst {n}× in ruhigen Vierteln.', { n }),
+    sights: n => t('Du warst {n}× mitten in den Sehenswürdigkeiten.', { n }), food: n => t('Du warst {n}× in Genuss-Vierteln.', { n }) };
+  const most = values => { const n = new Map(); for (const v of values) n.set(v, (n.get(v) || 0) + 1); return [...n].sort((x, y) => y[1] - x[1]); };
+  function summary(trips) {
+    if (!trips.length) return [];
+    const nights = trips.reduce((n, m) => n + Math.round((Date.parse(m.to) - Date.parse(m.from)) / 86400000), 0);
+    const cities = most(trips.map(m => m.city));
+    const out = [t('Reisen: {trips} · Städte: {cities} · Nächte: {nights}', { trips: trips.length, cities: cities.length, nights })];
+    for (const [k, n] of most(trips.map(m => m.kind).filter(Boolean))) out.push(KIND_LINES[k](n));
+    if (cities[0][1] > 1) out.push(t('Am häufigsten: {city} ({n}×).', { city: cities[0][0], n: cities[0][1] }));
+    const best = trips.filter(m => m.stars).sort((x, y) => y.stars - x.stars)[0];
+    if (best) out.push(t('Am besten bewertet: {name} {stars}', { name: title(best), stars: starText(best.stars) }));
+    return out;
+  }
+  // Im Januar ist der Rückblick aufs alte Jahr gefragt, sonst aufs laufende; ohne Reisen dort das jüngste vergangene Jahr
+  function renderYear(all) {
+    const now = new Date(), wanted = String(now.getFullYear() - (now.getMonth() === 0 ? 1 : 0)), today = now.toISOString().slice(0, 10);
+    const done = all.filter(m => m.from <= today), years = [...new Set(done.map(m => m.from.slice(0, 4)))].sort().reverse(), had = year.value;
+    year.replaceChildren(...years.map(y => make('option', { value: y, textContent: y })));
+    year.value = [had, wanted, years[0]].find(y => years.includes(y)) || '';
+    wrapped.hidden = !years.length;
+    lines.replaceChildren(...summary(done.filter(m => m.from.startsWith(year.value))).map(textContent => make('li', { textContent })));
+  }
+  year.onchange = () => renderYear(list());
+  copyBtn.onclick = async () => {
+    const text = [t('Mein Reisejahr {year} mit StayMatch', { year: year.value }), ...[...lines.children].map(li => li.textContent)].join('\n');
+    try { await navigator.clipboard.writeText(text); msg.textContent = t('Rückblick kopiert.'); }
+    catch { msg.textContent = t('Kopieren nicht möglich in diesem Browser.'); }
+  };
+
   function render(selected) {
     const all = list();
     pick.replaceChildren(...all.map((m, i) => make('option', { value: String(i), textContent: `${title(m)} · ${range(m)} ${starText(m.stars)}`.trim() })));
     if (selected != null) pick.value = String(selected);
     saved.hidden = !all.length;
+    renderYear(all);
     unsure();
   }
   // Beim Aufklappen: Stadt, Zeitraum und Viertel aus der aktuellen Suche vorschlagen

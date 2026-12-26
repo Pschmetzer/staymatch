@@ -315,6 +315,18 @@
     'Erinnerung gelöscht.': 'Memory deleted.',
     'Bild gespeichert. Nicht lesbare Fotos fehlen darin.': 'Picture saved. Unreadable photos are missing from it.',
     'Bild gespeichert.': 'Picture saved.',
+    'Rückblick kopieren': 'Copy review',
+    'Dein Reisejahr': 'Your year in travel',
+    'Du warst {n}× in Party-Vierteln.': 'You stayed in party areas {n}×.',
+    'Du warst {n}× in ruhigen Vierteln.': 'You stayed in quiet areas {n}×.',
+    'Du warst {n}× mitten in den Sehenswürdigkeiten.': 'You stayed right among the sights {n}×.',
+    'Du warst {n}× in Genuss-Vierteln.': 'You stayed in food areas {n}×.',
+    'Reisen: {trips} · Städte: {cities} · Nächte: {nights}': 'Trips: {trips} · Cities: {cities} · Nights: {nights}',
+    'Am häufigsten: {city} ({n}×).': 'Most often: {city} ({n}×).',
+    'Am besten bewertet: {name} {stars}': 'Best rated: {name} {stars}',
+    'Mein Reisejahr {year} mit StayMatch': 'My {year} in travel with StayMatch',
+    'Rückblick kopiert.': 'Review copied.',
+    'Kopieren nicht möglich in diesem Browser.': 'Copying is not possible in this browser.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

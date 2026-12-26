@@ -39,3 +39,15 @@ test('Bild: ohne Canvas eine Meldung statt Fehler', dom, async () => {
   await tick();
   assert.match($('memMsg').textContent, /nicht möglich/);
 });
+
+test('Jahresrückblick: je Jahr, künftige Reisen zählen nicht', dom, () => {
+  const m = (city, from, to, kind, stars) => ({ city, from, to, kind, stars });
+  const w = boot({ sm_memories: [m('Wien', '2025-05-01', '2025-05-04', 'party', 3), m('Wien', '2025-09-01', '2025-09-03', 'party', 5), m('Rom', '2024-02-01', '2024-02-02', 'chill', 0), m('Prag', '2999-01-01', '2999-01-02', 'party', 0)] });
+  const $ = id => w.document.getElementById(id), lines = () => Array.from($('memWrapped').children, li => li.textContent);
+  $('memYear').value = '2025'; $('memYear').dispatchEvent(new w.Event('change'));
+  assert.deepEqual(Array.from($('memYear').options, o => o.value), ['2025', '2024']);
+  assert.deepEqual(lines(), ['Reisen: 2 · Städte: 1 · Nächte: 5', 'Du warst 2× in Party-Vierteln.', 'Am häufigsten: Wien (2×).', 'Am besten bewertet: Wien ★★★★★']);
+  $('memYear').value = '2024'; $('memYear').dispatchEvent(new w.Event('change'));
+  assert.deepEqual(lines(), ['Reisen: 1 · Städte: 1 · Nächte: 1', 'Du warst 1× in ruhigen Vierteln.']);
+  assert.deepEqual(w.errors, []);
+});
