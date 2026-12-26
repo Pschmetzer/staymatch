@@ -114,6 +114,7 @@
     return [(FAV_RE.test(inBadge) || parts.some(p => FAV_ONLY.test(p))) && BADGE_FAV, (HOST_RE.test(inBadge) || parts.some(p => HOST_ONLY.test(p))) && 'Superhost'].filter(Boolean);
   }
   // R6-7: Qualitäts-Kennzeichen auf der Karte, nur als ganze Zeile (Titel wie „Luxe Loft“ zählen nicht). Ungeprüft live.
+  /** @type {[RegExp, string][]} */
   const TIERS = [[/^(?:airbnb )?luxe$/i, 'Luxe'], [/^(?:airbnb )?plus$/i, 'Plus'], [/^(?:seltener fund|rare find)$/i, 'Seltener Fund']];
   const tierBadges = lines => TIERS.filter(([re]) => lines.some(l => re.test(l))).map(([, b]) => b);
   function normBadge(b) {
@@ -313,6 +314,7 @@
     } catch { return null; }
   }
 
+  /** @returns {Listing[]} */
   function fromState(doc) {
     return stateResults(doc).map(r => {
       const id = decodeId(r.demandStayListing?.id);
@@ -363,6 +365,7 @@
     return [];
   }
   // Text des ersten Selektors, der etwas Brauchbares liefert, sonst ''
+  /** @param {(x: string) => unknown} [ok] */
   function pick(card, key, ok = Boolean) {
     for (const sel of SELECTORS[key]) { const text = textOf(card.querySelector(sel)); if (text && ok(text)) return text; }
     return '';
@@ -439,6 +442,7 @@
     }
     return rt;
   }
+  /** @returns {Listing[]} */
   function fromCards(doc) {
     return cardEls(doc).map(card => {
       const a = card.querySelector('a[href*="/rooms/"]') || card.querySelector('a[href*="/luxury/listing/"]');
@@ -474,11 +478,13 @@
   // Weicht er ab (State veraltet, z. B. Seite 2 oder anderer Zeitraum), gilt der DOM-Betrag; "gesamt" nur,
   // wenn die Zeile selbst ein Gesamt- oder Nacht-Wort enthält, sonst bleibt die Einheit des States.
   // Ungeprüft live: ob die sichtbare Preiszeile überhaupt "gesamt" enthält.
+  /** @returns {Listing[]} */
   function parseSearch(doc) {
     const state = fromState(doc), cards = fromCards(doc);
     // R7: Listing-Id und propertyId sind zwei Id-Räume: getrennte Maps, Listing-Id zuerst
     const byId = new Map(), byProp = new Map();
     for (const s of state) { if (s.id) byId.set(s.id, s); if (s.propertyId) byProp.set(String(s.propertyId), s); }
+    /** @type {Listing[]} */
     const out = [];
     for (const c of cards) {
       const s = byId.get(c.id) || byProp.get(c.id);
@@ -490,6 +496,7 @@
       const KEEP_DOM = ['badges', 'pro', 'multiUnit'];
       const empty = v => v === false || (Array.isArray(v) && !v.length);
       const fromS = Object.fromEntries(Object.entries(s).filter(([k, v]) => v != null && v !== '' && !skip.includes(k) && !(KEEP_DOM.includes(k) && empty(v) && c[k] != null && !empty(c[k]))));
+      /** @type {Listing} */
       const merged = { ...c, ...fromS, id: c.id, source: 'state+dom', coordsMissing: s.lat == null || s.lon == null, priceFromDom: stale };
       // R6-21: Fotos beider Quellen zusammen (State zuerst, er kennt meist mehr)
       merged.images = photoList([...(s.images || []), ...(c.images || [])]);
@@ -560,11 +567,12 @@
     return tx('parse.diag.nolink');
   }
 
+  /** @returns {SearchParams} */
   function searchParams(url) {
     const q = new URL(url).searchParams;
     const ci = q.get('checkin') || q.get('check_in'), co = q.get('checkout') || q.get('check_out');
     // R5-91: ungültiges Datum ergibt null statt NaN
-    const raw = ci && co ? Math.round((new Date(co) - new Date(ci)) / 864e5) : null;
+    const raw = ci && co ? Math.round((+new Date(co) - +new Date(ci)) / 864e5) : null;
     const nights = raw != null && isFinite(raw) ? Math.max(0, raw) : null;
     const n = k => +(q.get(k) || 0) || null;
     // R5-92: flexible Daten und Monatsmiete: Preise sind dann nicht je Nacht vergleichbar
@@ -729,6 +737,7 @@
   }
 
   // Nr. 291 Betrugsmuster: nur Hinweise, KEIN Beweis (ungeprüft live: wo solcher Text auf der Seite steht)
+  /** @type {[RegExp, string][]} */
   const SCAM = [
     [/(?:außerhalb|ausserhalb) (?:von )?airbnb|outside (?:of )?airbnb|hors d'airbnb|fuera de airbnb/i, 'parse.scam.outside'],
     [/western union|moneygram|bitcoin|krypto|crypto|gift ?card|geschenkkarte/i, 'parse.scam.payment'],
