@@ -1,4 +1,4 @@
-/ Backlog 178 und 179: Panel per Popup wieder einblenden, Schlagwort-Chips.
+// Backlog 178 und 179: Panel per Popup wieder einblenden, Schlagwort-Chips.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 let D; try { D = require('./helpers/dom.js'); } catch { D = null; }
