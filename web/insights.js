@@ -102,6 +102,14 @@
     };
   }
 
+  // Unterkünfte laut OpenStreetMap im Umkreis (I-645): Zahl der Ferienwohnungen, Pensionen und Hostels. null = die Daten der Stadt
+  // wurden ohne Ferienwohnungen und Pensionen geladen (ältere Vorab-Dateien): dann ist „keine“ keine Aussage.
+  const STAYS = ['apartment', 'guest_house', 'hostel'];
+  function lodging(a, extras, r) {
+    if ((extras || []).filter(x => x.kind === 'apartment' || x.kind === 'guest_house').length < 5) return null;
+    return extras.filter(x => STAYS.includes(x.kind) && root.StayMatch.distM(a, x) <= r).length;
+  }
+
   // Exporte (R5-164): die gezeigten Viertel als Punkte für Kartenprogramme. areas: beste zuerst, mit group.total.
   const ATTRIBUTION = '© OpenStreetMap contributors (ODbL)';
   const xml = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
@@ -114,7 +122,7 @@
     return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xml(`StayMatch ${city}`)}</name><description>${xml(ATTRIBUTION)}</description>\n${marks}\n</Document></kml>\n`;
   }
 
-  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, toGeoJSON, toKML, MIN_PLACES };
+  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, lodging, toGeoJSON, toKML, MIN_PLACES };
   root.StayMatchInsights = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

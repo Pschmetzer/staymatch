@@ -94,6 +94,7 @@
     'Antwerpen': 'Antwerp',
     'Málaga': 'Málaga',
     '1 Hostel im Umkreis': '1 hostel nearby',
+    'Laut OpenStreetMap keine Ferienwohnung, Pension oder Hostel im Umkreis: Die Airbnb-Suche hier findet womöglich wenig.': 'OpenStreetMap lists no holiday flat, guest house or hostel nearby: the Airbnb search here may find little.',
     '1 Wasserspielplatz im Umkreis': '1 water playground nearby',
     '{n} Wasserspielplätze im Umkreis': '{n} water playgrounds nearby',
     'Hochschule im Umkreis: oft günstiges Essen und junges Publikum': 'University nearby: often cheap food and a young crowd',

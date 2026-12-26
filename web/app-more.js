@@ -14,6 +14,8 @@
       const n = (d.extras || []).filter(x => x.kind === 'hostel' && SM.distM(a, x) <= v.r).length;
       if (n) rows.push(`<div class="muted">🛏️ ${n === 1 ? t('1 Hostel im Umkreis') : t('{n} Hostels im Umkreis', { n })}</div>`);
     }
+    const noStay = t('Laut OpenStreetMap keine Ferienwohnung, Pension oder Hostel im Umkreis: Die Airbnb-Suche hier findet womöglich wenig.');
+    if (I.lodging(a, d.extras, v.r) === 0) rows.push(`<div class="muted">🏚️ ${noStay}</div>`);
     const free = a.bonus?.free;
     const gratis = free === 1 ? t('1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)') : t('{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)', { n: free });
     if (free && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🆓 ${gratis}</div>`);
