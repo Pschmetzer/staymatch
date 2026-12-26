@@ -29,7 +29,30 @@
           } catch (e) { err = e; } finally { clearTimeout(timer); }
         }
         throw err;
-      })();
+      
+  // ---------- Günstigere Doppelgänger-Stadt (IDEEN 818) ----------
+  let twins = null; // web/twins.json: Viertel-Profile der vorab geladenen Städte, erst beim ersten Klick geholt
+  const twinData = async () => {
+    if (!twins) { const r = await fetch('/twins.json'); if (!r.ok) throw new Error(String(r.status)); twins = await r.json(); }
+    return twins;
+  };
+  const twinBtn = button('twinBtn', t('💶 Günstigere ähnliche Stadt')), twinOut = hint('twinOut');
+  panel.append(twinBtn, twinOut);
+  onCity.push(() => { twinOut.textContent = ''; });
+  twinBtn.onclick = async () => {
+    const v = A.view(), d = A.data(), key = city;
+    try {
+      const data = (await twinData()).cities;
+      if (key !== city) return;
+      const names = SM.cityKeys(d.geo.name), own = Object.keys(data).find(k => names.includes(k) || names.includes(C.norm(data[k].name)) || d.q === k);
+      const price = own ? data[own].price : SM.cityPriceIndex(d.geo);
+      const list = P.twinCities(v.byTotal.slice(0, 3).map(a => P.profileOf(a.counts)), price, data, own);
+      twinOut.textContent = list.length
+        ? t('Ähnliche Viertel, aber meist günstiger: {list}.', { list: list.map(x => t('{city} (z. B. {area})', { city: x.name, area: x.area })).join(', ') }) + ' ' + t('Die Preislage ist eine grobe Schätzung je Stadt, keine echten Preise.')
+        : t('Unter den vorab geladenen Städten ist keine deutlich günstiger.');
+    } catch (e) { console.debug(e); twinOut.textContent = t('Die Städteprofile sind gerade nicht erreichbar.'); }
+  };
+})();
       cache.set(q, run);
       run.catch(() => cache.delete(q)); // Fehlschlag nicht merken: nächster Klick versucht es neu
     }
@@ -70,5 +93,28 @@
         : t('Kein Viertel hat deutlich mehr neue Cafés und Bars als die Stadt insgesamt.');
     } catch (e) { console.debug(e); if (key === city) riseOut.textContent = failed(); }
     finally { riseBtn.disabled = false; }
+  };
+
+  // ---------- Günstigere Doppelgänger-Stadt (IDEEN 818) ----------
+  let twins = null; // web/twins.json: Viertel-Profile der vorab geladenen Städte, erst beim ersten Klick geholt
+  const twinData = async () => {
+    if (!twins) { const r = await fetch('/twins.json'); if (!r.ok) throw new Error(String(r.status)); twins = await r.json(); }
+    return twins;
+  };
+  const twinBtn = button('twinBtn', t('💶 Günstigere ähnliche Stadt')), twinOut = hint('twinOut');
+  panel.append(twinBtn, twinOut);
+  onCity.push(() => { twinOut.textContent = ''; });
+  twinBtn.onclick = async () => {
+    const v = A.view(), d = A.data(), key = city;
+    try {
+      const data = (await twinData()).cities;
+      if (key !== city) return;
+      const names = SM.cityKeys(d.geo.name), own = Object.keys(data).find(k => names.includes(k) || names.includes(C.norm(data[k].name)) || d.q === k);
+      const price = own ? data[own].price : SM.cityPriceIndex(d.geo);
+      const list = P.twinCities(v.byTotal.slice(0, 3).map(a => P.profileOf(a.counts)), price, data, own);
+      twinOut.textContent = list.length
+        ? t('Ähnliche Viertel, aber meist günstiger: {list}.', { list: list.map(x => t('{city} (z. B. {area})', { city: x.name, area: x.area })).join(', ') }) + ' ' + t('Die Preislage ist eine grobe Schätzung je Stadt, keine echten Preise.')
+        : t('Unter den vorab geladenen Städten ist keine deutlich günstiger.');
+    } catch (e) { console.debug(e); twinOut.textContent = t('Die Städteprofile sind gerade nicht erreichbar.'); }
   };
 })();

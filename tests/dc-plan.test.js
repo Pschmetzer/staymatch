@@ -39,3 +39,25 @@ test('817: Knopf nennt das Viertel und sagt, wenn es keine Historie gibt', dom, 
   assert.match($('riseOut').textContent, /1 → 9/);
   assert.deepEqual(w.errors, []);
 });
+
+test('818: nur günstigere Städte, die ähnlichste zuerst', () => {
+  const v = (name, party, food) => [name, party, food, 5, 5, 5, 1, 3];
+  const data = { teuer: { name: 'Teuer', price: 0.8, areas: [v('X', 40, 60)] }, ruhig: { name: 'Ruhig', price: 0.3, areas: [v('Y', 1, 5)] }, nah: { name: 'Nah', price: 0.5, areas: [v('Z1', 0, 0), v('Z2', 38, 55)] } };
+  const res = P.twinCities([P.profileOf({ party: 40, food: 60, chill: 5, sights: 5, shop: 5, arts: 1, transit: 3 })], 0.7, data, 'hier');
+  assert.deepEqual(res.map(x => [x.key, x.area]), [['nah', 'Z2'], ['ruhig', 'Y']]);
+});
+
+test('818: twins.json passt zu den Städtedaten', () => {
+  require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-twins.mjs'), '--check'], { stdio: 'pipe' });
+});
+
+test('818: Knopf nennt günstigere Städte', dom, async () => {
+  const w = await boot(null), $ = id => w.document.getElementById(id);
+  const local = w.fetch;
+  w.fetch = async u => (u === '/twins.json' ? { ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(web, 'twins.json'), 'utf8')) } : local(u));
+  $('twinBtn').click();
+  await until(() => $('twinOut').textContent);
+  assert.match($('twinOut').textContent, /günstiger: .+\(z\. B\. /);
+  assert.doesNotMatch($('twinOut').textContent, /Lissabon/);
+  assert.deepEqual(w.errors, []);
+});

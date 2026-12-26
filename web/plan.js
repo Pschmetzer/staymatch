@@ -31,7 +31,30 @@
   const yearsAgo = (years, now = new Date()) => { const d = new Date(now); d.setUTCFullYear(d.getUTCFullYear() - years); return d.toISOString().slice(0, 10) + 'T00:00:00Z'; };
   const risingQuery = (bbox, date) => `[out:csv(::lat,::lon;false)][timeout:60]${date ? `[date:"${date}"]` : ''};nwr["amenity"~"^(cafe|bar|pub)$"](${bbox.map(x => (+x).toFixed(4)).join(',')});out center qt;`;
 
-  const api = { parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
+  // Doppelgänger-Stadt (IDEEN 818): Viertel als Anzahlen im Umkreis. Verglichen wird die Wurzel, geteilt durch den Schnitt aller
+  // Viertel, damit die vielen Restaurants nicht alles überstimmen. cities: { key: { name, price, areas: [[Name, …Anzahlen]] } }.
+  const TWIN_CATS = ['party', 'food', 'chill', 'sights', 'shop', 'arts', 'transit'];
+  const profileOf = counts => TWIN_CATS.map(k => counts[k] || 0);
+  function scaleOf(cities) {
+    const sum = TWIN_CATS.map(() => 0);
+    let n = 0;
+    for (const c of Object.values(cities)) for (const [, ...v] of c.areas) { n++; v.forEach((x, i) => { sum[i] += Math.sqrt(x); }); }
+    return sum.map(x => x / (n || 1) || 1);
+  }
+  const distance = (a, b, scale) => Math.sqrt(a.reduce((s, x, i) => s + ((Math.sqrt(x) - Math.sqrt(b[i])) / scale[i]) ** 2, 0));
+  const closest = (profile, areas, scale) => areas.reduce((best, [name, ...v]) => { const d = distance(profile, v, scale); return !best || d < best.d ? { name, d } : best; }, null);
+  // wanted: Profile der besten Viertel hier. Nur Städte, deren Preisindex um mindestens CHEAPER darunter liegt.
+  const CHEAPER = 0.1;
+  function twinCities(wanted, price, data, skip, max = 3) {
+    if (!wanted.length) return [];
+    const scale = scaleOf(data);
+    return Object.entries(data).filter(([key, c]) => key !== skip && c.price <= price - CHEAPER + 1e-9 && c.areas.length).map(([key, c]) => {
+      const hits = wanted.map(p => closest(p, c.areas, scale));
+      return { key, name: c.name, price: c.price, area: hits[0].name, d: hits.reduce((s, h) => s + h.d, 0) / hits.length };
+    }).sort((a, b) => a.d - b.d).slice(0, max);
+  }
+
+  const api = { TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
   root.StayMatchPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

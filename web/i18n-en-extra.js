@@ -287,6 +287,12 @@
     '{name} ({before} → {after})': '{name} ({before} → {after})',
     'Das zeigt Einträge in OpenStreetMap, nicht sicher Neueröffnungen.': 'This reflects entries in OpenStreetMap, not necessarily new openings.',
     'Kein Viertel hat deutlich mehr neue Cafés und Bars als die Stadt insgesamt.': 'No neighbourhood gained clearly more cafés and bars than the city as a whole.',
+    '💶 Günstigere ähnliche Stadt': '💶 A cheaper city with a similar feel',
+    'Ähnliche Viertel, aber meist günstiger: {list}.': 'Similar neighbourhoods, but usually cheaper: {list}.',
+    '{city} (z. B. {area})': '{city} (e.g. {area})',
+    'Die Preislage ist eine grobe Schätzung je Stadt, keine echten Preise.': 'The price level is a rough estimate per city, not real prices.',
+    'Unter den vorab geladenen Städten ist keine deutlich günstiger.': 'None of the preloaded cities is clearly cheaper.',
+    'Die Städteprofile sind gerade nicht erreichbar.': 'The city profiles can’t be reached right now.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
