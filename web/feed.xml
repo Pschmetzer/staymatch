@@ -23,6 +23,13 @@
 &lt;li&gt;Der Wunsch „sauber“ beachtet Airbnbs Teilnote Sauberkeit auch in der Suche.&lt;/li&gt;
 &lt;li&gt;Im Winter und Sommer zitiert die Unterkunftsseite Bewertungen aus deinem Reisemonat zu Kälte oder Hitze.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder und Plugin: kleine Fehler (IDEEN 590 bis 594)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Werden nicht alle Viertel gezeigt, nennt die Statuszeile die Zahl („Top 8 von 251“).&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Unter „In der Nähe“ stehen Sehenswürdigkeiten zuerst, Cafés ohne Wikidata-Eintrag hinter Parks und Stränden.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Die Ortssuche fragt die Sprache so ab wie die vorab geladenen Städte.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach dem Abreisetag wird die gespeicherte Reise gelöscht, auch ohne neuen Besuch der Website.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.&lt;/li&gt;
