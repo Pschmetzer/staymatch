@@ -280,7 +280,7 @@ Ideen dazu:
 231. 🟢 Abstimmung über Unterkünfte mit Kommentaren. (M) [x] Status: PR; neue Seite /wahl: mehrere Airbnb-Links, 👍/👎 und Kommentare, alles per Link ohne Server. [dc-task:1853166786]
 232. 🟢 Persönlichkeits-Quiz (5 Fragen) statt Typ wählen: „Freitag 23 Uhr bist du …“ (S) [x] Status: PR; „5 Fragen statt Typ wählen“ unter den Personen, setzt Typ und Mischtyp. [dc-task:3150721535]
 233. 🟢 Gruppen-Profil als Grafik („Eure Gruppe ist 40 % Party, 40 % Chill, 20 % Kultur“). (S) [x] Status: PR; Balken mit Legende über den Ergebnissen ab zwei Personen. [dc-task:2683939111]
-234. 🟢 Konflikt-Anzeige: „Lena und Jonas wollen Gegensätzliches – Kompromiss-Viertel: Gràcia“. (S)
+234. 🟢 Konflikt-Anzeige: „Lena und Jonas wollen Gegensätzliches – Kompromiss-Viertel: Gràcia“. (S) [x] Schon auf main: Kasten „Gegenspieler“ in web/app-more.js (R5-160) nennt das gegensätzliche Paar und das Kompromiss-Viertel, dazu die Konfliktliste (groupConflicts) in app-extra.js. [dc-task:2145467381]
 235. 🟢 „Split-Stay“: zwei Unterkünfte in zwei Vierteln nah beieinander, wenn kein Kompromiss gut ist. (M)
 236. 🟢 „Hälfte-Hälfte“: 2 Nächte im Party-Viertel, 2 im ruhigen. (M)
 237. 🟢 Kosten fair aufteilen: größeres Zimmer zahlt mehr (Zimmer-Auktion/„Rent Divider“). (M)
@@ -578,7 +578,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 475. ✅ 🟢 **Gruppen-Link ohne Konto:** Jede Person öffnet einen Link und wählt ihren Typ selbst. Daten wandern verschlüsselt in der URL (Fragment `#…`), kein Server nötig. (M)
 476. 🟢 Abstimmung über die Top-Viertel mit Daumen und Rangliste, ebenfalls über Link. (M) [x] Status: PR; mit Punkt 230 umgesetzt. [dc-task:1836175830]
 477. 🟢 „Quiz statt Typ“: 5 Fragen („Freitag, 23 Uhr, du bist …“) erzeugen das Profil. (S) [x] Status: PR; mit Punkt 232 umgesetzt. [dc-task:3150721535]
-478. 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M)
+478. 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M) [x] Schon auf main (siehe Punkt 234). [dc-task:2145467381]
 479. 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M)
 480. 🟢 Kostenaufteilung nach Zimmergröße („Zimmer-Auktion“). (M)
 481. 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S)
