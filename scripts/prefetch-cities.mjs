@@ -43,12 +43,12 @@ const readJson = async (u, d) => JSON.parse(await readFile(u, 'utf8').catch(() =
 // Erst in eine Nachbardatei schreiben, dann umbenennen: ein Abbruch hinterlässt nie halbes JSON
 async function writeAtomic(u, text) { const tmp = new URL(u.href + '.tmp'); await writeFile(tmp, text); await rename(tmp, u); }
 
-// Wie die App: bis zu 5 Treffer, StayMatch.placeChoices wählt; Vorabladen nimmt den ersten und warnt bei mehreren
+// Wie die App: bis zu 5 Treffer, nur Reiseziele (keine Straße, kein Land), StayMatch.placeChoices wählt; Vorabladen nimmt den ersten und warnt bei mehreren
 async function geocode(city) {
   for (let i = 0; i < 3; i++) {
     const r = await fetch(C.nominatimUrl(city, 'de', 5), { headers: { 'User-Agent': UA } });
     if (r.ok) {
-      const choices = SM.placeChoices(await r.json());
+      const choices = SM.placeChoices(await r.json(), 4, SM.isDestination);
       if (!choices.length) throw new Error('nicht gefunden: ' + city);
       if (choices.length > 1) console.warn(`  Hinweis: ${choices.length} Orte für „${city}“, nehme ${choices[0].display_name}`);
       return C.geoFromNominatim(choices[0]);
