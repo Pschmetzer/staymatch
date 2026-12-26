@@ -698,7 +698,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 563. 🔴 `content.js:30`: `minRating` ist die schlechteste gelikte Bewertung. Ein einziges 👍 bei 4,2 senkt die Schwelle für alles. Median nehmen. (S)
 564. 🔴 `rank.js:57`: Der Geschmacks-Preis teilt `totalPrice` durch die Nächte, auch wenn `totalPrice` schon ein Preis pro Nacht ist. Dann liegt er um den Faktor der Nächtezahl daneben. (S)
 565. 🔴 `content.js:29`: Das Profil mittelt Preise über Währungen hinweg (€ und CHF zusammen). Je Währung getrennt rechnen. (S)
-566. 🔴 🧪 `parse.js:8`: `num` nimmt die erste Zahl. Aus „4 Nächte: 702 €“ wird 4 (nachgeprüft). Die Zahl direkt am Währungszeichen nehmen. (S)
+566. [x] 🔴 🧪 `parse.js:8`: `num` nimmt die erste Zahl. Aus „4 Nächte: 702 €“ wird 4 (nachgeprüft). Die Zahl direkt am Währungszeichen nehmen. (S) Status: erledigt, bereits auf main (num nimmt den Betrag am Währungszeichen; tests/parse.test.js prüft „4 Nächte: 702 €“) [dc-task:3372775307]
 567. 🔴 `parse.js:14`: `\$` erkennt „US$“, „A$“, „C$“ alle als „$“. Auf airbnb.com.au und .ca werden Dollar-Arten vermischt. (S)
 568. 🔴 `parse.js:76`: Die Rückfall-Preiszeile für Karten ohne Seitenzustand (Seite 2, nach Kartenverschieben) sucht nur €/$/£/CHF. Auf .pl, .dk, .se und .no fehlt dort der Preis (zł, kr). `currency()` kennt beide schon. (S)
 569. 🔴 🔍 `parse.js:58`: „gesamt|total“ verpasst Niederländisch „totaal“ und Polnisch „łącznie“ (prüfen, ob Airbnb dort genau diese Wörter nutzt). Dort wird ein Gesamtpreis als Preis pro Nacht behandelt und mit der Nächtezahl multipliziert. (S)
@@ -713,7 +713,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 578. 🔴 `scoring.js:51`: `personScore` rundet, `groupScore` rechnet mit den gerundeten Werten weiter. Das erzeugt unnötige Gleichstände, und bei Gleichstand ist die Reihenfolge zufällig. Intern ungerundet rechnen, bei Gleichstand nach Durchschnitt sortieren. (S)
 579. 🔴 `scoring.js:79`: Der Such-Link geht immer auf airbnb.de. Nutzer in der Schweiz und in Österreich bekommen eine andere Währung und Domain. Domain aus der Browsersprache ableiten oder wählbar machen. (S)
 580. 🔴 `app.js:256`: Wer einen Teilen-Link öffnet, verliert ohne Rückfrage die eigene gespeicherte Gruppe (`save()` in Zeile 265). Vorher fragen oder als zweite Reise speichern. (S) Status: PR (eigene Gruppe wird vor dem Überschreiben als „Vorherige Gruppe“ gespeichert) [dc-task:4250241796]
-581. 🔴 `app.js:58`: Der Knopf „Beispiel“ überschreibt die Gruppe ohne Rückfrage und ohne Rückgängig. (S)
+581. [x] 🔴 `app.js:58`: Der Knopf „Beispiel“ überschreibt die Gruppe ohne Rückfrage und ohne Rückgängig. (S) Status: erledigt, bereits auf main: „Beispiel“ bietet 15 Sekunden „Rückgängig“ (auch Strg+Z) und stellt die Gruppe wieder her (im Browser geprüft). [dc-task:3888677501]
 582. [x] 🔴 `app.js:262`: Daten aus dem Link werden ohne Datumsprüfung übernommen, und `syncMin()` wird nicht aufgerufen. Anreise in der Vergangenheit und Abreise vor Anreise sind so möglich. (S) Status: erledigt, bereits auf main (applyForm übernimmt nur gültige Daten ab heute, applyShared ruft syncMin auf) [dc-task:0454768893]
 583. [x] 🔴 `app.js`: Nur die Gruppe wird gespeichert. Stadt, Zeitraum und Budget sind nach einem Neuladen weg und stehen wieder auf Barcelona/2000 €. (S) Status: erledigt, bereits auf main (saveForm/applyForm unter sm_form: Stadt, Zeitraum, Budget, Umkreis) [dc-task:0770532565]
 584. [x] 🔴 `app.js:57`: Leere Namen sind erlaubt. Dann heißen die Chips „: 55“. Leere Namen durch „Person 3“ ersetzen. (S) Status: PR (leeres Namensfeld wird beim Verlassen oder bei Enter zu „Person n“, Ergebnisse zeigen schon beim Tippen keinen leeren Namen) [dc-task:3786892412]
@@ -745,8 +745,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 610. 🔴 **Aus deinem Screenshot:** Bei ca. 900 px Fensterhöhe liegen die Hero-Knöpfe „Viertel finden →“ unter dem sichtbaren Bereich. Abstand oben und Schriftgröße der Überschrift verkleinern, damit der Knopf ohne Scrollen sichtbar ist. (S) Status: erledigt, bereits auf main (Hero-Knöpfe der Startseite enden bei 1440×900 bei ca. 604 px, gemessen) [dc-task:0602098887]
 611. 🔴 `deploy.sh`: Lädt hoch, ohne vorher die Tests laufen zu lassen. `node --test` davor. (S)
 612. 🔴 `scoring.js:5` vs. `scoring.js:14`: „Chillen“ bei den Kategorien, „Chill“ bei den Typen, „Essen“ vs. „Foodie“, „Sightseeing“ vs. „Sights“ auf der Landingpage. Einheitliche Begriffe. (S)
-613. 🔴 `PRIVACY.md`: `sessionStorage` (`app.js:153`) wird nicht erwähnt. (S)
-614. 🔴 `KONZEPT.md`: Die Roadmap führt den Gruppen-Link noch als offen, er ist aber als Teilen-Link umgesetzt. (S)
+613. [x] 🔴 `PRIVACY.md`: `sessionStorage` (`app.js:153`) wird nicht erwähnt. (S) Status: erledigt, bereits auf main: PRIVACY.md nennt `sessionStorage` als Rückfall für Stadtdaten (web/city-cache.js). [dc-task:0882393715]
+614. [x] 🔴 `KONZEPT.md`: Die Roadmap führt den Gruppen-Link noch als offen, er ist aber als Teilen-Link umgesetzt. (S) Status: erledigt, bereits auf main (Roadmap in KONZEPT.md führt den Teilen-Link als umgesetzt) [dc-task:0652329719]
 
 ## C. Nur auf der echten Airbnb-Seite prüfbar 🔍
 615. 🔍 Status: PR (`scripts/check-airbnb-live.mjs`, `npm run check:airbnb <Adresse>`; die Prüfung gegen echtes Airbnb steht noch aus, von Hand zu laufen). Gibt es `data-deferred-state-0` mit dem Pfad `niobeClientData[0][1].data.presentation.staysSearch` noch? Wenn nicht, fehlen alle Koordinaten und damit der Viertel-Wert. (S)
@@ -808,7 +808,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 667. 🟠 Auf dem Handy den „Suchen“-Knopf unten festhalten. (S)
 668. 🟠 Tab-Titel zeigt „✓ Ergebnis da“, wenn die Suche im Hintergrund-Tab fertig wird. (S)
 669. 🟠 Optional eine Browser-Benachrichtigung, wenn eine lange Suche fertig ist. (S)
-670. 🟠 Hinweis auf die Grenze: Nur rund 16 × 16 km um das Zentrum werden bewertet (`app.js:71`). Außenbezirke fehlen. Den Ausschnitt auf der Karte einzeichnen. (S)
+670. [x] 🟠 Hinweis auf die Grenze: Nur rund 16 × 16 km um das Zentrum werden bewertet (`app.js:71`). Außenbezirke fehlen. Den Ausschnitt auf der Karte einzeichnen. (S) Status: erledigt, bereits auf main: drawBBox() in web/app.js zeichnet die ausgewertete Fläche gestrichelt, die Legende erklärt sie (im Browser geprüft). [dc-task:3736355811]
 671. 🟠 Legende für die Karte (rot = Platz 1, grau = Rest, Radius). (S)
 672. 🟠 Personen-Chips nach Wert sortieren und das Typ-Emoji davorsetzen. (S)
 673. 🟠 „Warum nicht X?“: eigenes Wunschviertel eingeben und Platz sowie Werte sehen. (S)
@@ -856,18 +856,18 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 711. 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S)
 712. 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S)
 713. 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S)
-714. 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S)
-715. 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S)
-716. 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S)
-717. 🟠 Gespeicherte Unterkünfte im Speicher des Content-Scripts vorhalten und über `storage.onChanged` aktualisieren, statt bei jeder Änderung alles zu lesen (`content.js:103`). (S)
-718. 🟠 `getComputedStyle` nicht bei jedem Neuaufbau für jede Karte aufrufen (`content.js:141`). (S)
-719. 🟠 `homepage_url` im Manifest auf die Website. (S)
+714. [x] 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:0915461398]
+715. [x] 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:3326326235]
+716. [x] 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:3499910351]
+717. [x] 🟠 Gespeicherte Unterkünfte im Speicher des Content-Scripts vorhalten und über `storage.onChanged` aktualisieren, statt bei jeder Änderung alles zu lesen (`content.js:103`). (S) Schon auf main (R6-137): der Speicher wird je Seite einmal gelesen und über `storage.onChanged` aktuell gehalten (`allListings` in content-common.js, Test in tests/r6-132-141.test.js); die Suchseite führt ihren Stand ebenso nach. [dc-task:0688820056]
+718. [x] 🟠 `getComputedStyle` nicht bei jedem Neuaufbau für jede Karte aufrufen (`content.js:141`). (S) Schon auf main: `getComputedStyle` läuft nur beim Anlegen einer neuen Plakette (`if (!b)` in applyBadges, content-search.js), nicht bei jedem Neuaufbau. [dc-task:3057462824]
+719. [x] 🟠 `homepage_url` im Manifest auf die Website. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:0770689897]
 
 ## H. Plugin auf der Unterkunftsseite 🧩
-720. 🟠 Unterkunfts-Wert wie auf der Suchseite (nicht nur der Viertel-Wert). (S)
-721. 🟠 „Platz 7 von 24 deiner letzten Suche“. (S)
-722. 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S)
-723. 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S)
+720. [x] 🟠 Unterkunfts-Wert wie auf der Suchseite (nicht nur der Viertel-Wert). (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:1663505878]
+721. [x] 🟠 „Platz 7 von 24 deiner letzten Suche“. (S) Schon auf main: die Unterkunftsseite zeigt „Platz 7 von 24 in deiner letzten Suche“ (`room.place` in content-listing.js, Daten aus `lastSearch.order`). [dc-task:0159118542]
+722. [x] 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:1155153192]
+723. [x] 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:2487690744]
 724. 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S)
 725. 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S)
 726. 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S)
