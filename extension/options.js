@@ -1,4 +1,4 @@
-// StayMatch – Optionen (eigener Tab): Panel-Position, Import, Export, Löschen. Alles lokal, keine Anfragen.
+// StayMatch – Optionen (eigener Tab): Panel-Position, Import, Export, Löschen. Keine Anfragen; Abgleich der Einstellungen nur als Opt-in (sync.js).
 // Manifest: "options_ui": { "page": "options.html", "open_in_tab": true }
 const { AIRBNB_DOMAINS } = window.StayMatchCore, I = window.StayMatchImport;
 const host = u => { try { return new URL(String(u || '')); } catch { return null; } };
@@ -21,11 +21,26 @@ const setSetting = patch => (q = q.then(async () => {
   await chrome.storage.local.set({ settings: next });
 }));
 
-chrome.storage.local.get('settings').then(r => { $('badge').checked = r.settings?.badge !== false; $('remind').checked = r.settings?.remind === true; $('side').value = r.settings?.panelSide === 'left' ? 'left' : 'right'; });
+// Anzeigen, was gilt; auch wenn der Abgleich (sync.js) die Einstellungen ändert, während die Seite offen ist
+function showSynced(s) { $('badge').checked = s?.badge !== false; $('side').value = s?.panelSide === 'left' ? 'left' : 'right'; $('sync').checked = s?.sync === true; }
+chrome.storage.local.get('settings').then(r => { showSynced(r.settings); $('remind').checked = r.settings?.remind === true; });
+chrome.storage.onChanged.addListener(ch => {
+  const s = ch.settings?.newValue;
+  if (!s) return;
+  showSynced(s);
+  const l = ['de', 'en'].includes(s.lang) ? s.lang : 'auto';
+  if (l !== $('lang').value) { $('lang').value = l; applyLang(l); }
+});
 chrome.storage.local.get('settings').then(r => { $('retention').value = String(window.StayMatchRetention.months(r.settings?.retentionMonths)); });
 $('retention').onchange = async e => { const m = window.StayMatchRetention.months(e.target.value); await setSetting({ retentionMonths: m || undefined }); $('wipeOut').textContent = t('opts.saved'); };
 $('side').onchange = async e => { await setSetting({ panelSide: e.target.value === 'left' ? 'left' : undefined, panelPos: undefined }); $('panelInfo').textContent = t('opts.saved'); };
 $('resetPos').onclick = async () => { await setSetting({ panelPos: undefined, panelSide: undefined }); $('side').value = 'right'; $('panelInfo').textContent = t('opts.posReset'); };
+
+$('sync').onchange = async e => { const on = e.target.checked; await setSetting({ sync: on ? true : undefined }); $('syncInfo').textContent = t(on ? 'opts.sync.on' : 'opts.sync.off'); };
+// Nr. 197: Overlay und Punkte an/aus
+chrome.storage.local.get('settings').then(r => { $('overlay').checked = r.settings?.overlayOff !== true; $('showBadges').checked = r.settings?.showBadges !== false; $('showBadges').disabled = !$('overlay').checked; });
+$('overlay').onchange = async e => { const on = e.target.checked; $('showBadges').disabled = !on; await setSetting({ overlayOff: on ? undefined : true }); $('ovInfo').textContent = t('opts.saved'); };
+$('showBadges').onchange = async e => { await setSetting({ showBadges: e.target.checked ? undefined : false }); $('ovInfo').textContent = t('opts.saved'); };
 
 // R7-695: eigene Warnwörter ansehen und einzeln entfernen
 async function renderWarnWords() {
@@ -53,7 +68,7 @@ $('lang').onchange = async e => {
   const v = e.target.value;
   await setSetting({ lang: v === 'de' || v === 'en' ? v : undefined });
   applyLang(v); renderWarnWords();
-  for (const id of ['panelInfo', 'remInfo', 'wipeOut', 'out']) $(id).textContent = '';
+  for (const id of ['panelInfo', 'syncInfo', 'remInfo', 'alertInfo', 'ovInfo', 'wipeOut', 'out']) $(id).textContent = '';
 };
 $('file').onchange = async e => {
   if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
@@ -109,6 +124,18 @@ $('remind').onchange = async e => {
   await setSetting({ remind: on ? true : undefined });
   $('remInfo').textContent = on ? t('opts.rem.on') : t('opts.rem.off');
 };
+// Nr. 192: Preisalarm (Opt-in), gleiche Berechtigung wie die Erinnerung, ebenfalls erst beim Klick
+chrome.storage.local.get('settings').then(r => { $('priceAlert').checked = r.settings?.priceAlert === true; });
+$('priceAlert').onchange = async e => {
+  const on = e.target.checked;
+  if (on) {
+    let ok = false;
+    try { ok = await chrome.permissions.request({ permissions: ['notifications'] }); } catch {}
+    if (!ok) { e.target.checked = false; $('alertInfo').textContent = t('opts.rem.denied'); return; }
+  }
+  await setSetting({ priceAlert: on ? true : undefined });
+  $('alertInfo').textContent = on ? t('opts.alert.on') : t('opts.alert.off');
+};
 $('icsBtn').onclick = async () => {
   const { listings } = await readAll();
   const text = window.StayMatchReminders.ics(listings);
@@ -119,6 +146,10 @@ $('icsBtn').onclick = async () => {
 
 // Erinnerung steht auf „an“, aber die Erlaubnis fehlt (z. B. nach dem Update, nach Entzug in Chrome): Schalter ehrlich zurücksetzen
 langReady.then(() => chrome.permissions?.contains?.({ permissions: ['alarms', 'notifications'] })).then(async ok => {
+  if (ok === false && $('priceAlert').checked && !(await chrome.permissions.contains({ permissions: ['notifications'] }))) {
+    $('priceAlert').checked = false; await setSetting({ priceAlert: undefined });
+    $('alertInfo').textContent = t('opts.rem.missing');
+  }
   if (ok !== false || !$('remind').checked) return;
   $('remind').checked = false; await setSetting({ remind: undefined });
   $('remInfo').textContent = t('opts.rem.missing');
