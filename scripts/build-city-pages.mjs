@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { INFO_PAGES } from './info-pages.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -468,6 +469,40 @@ ${cards}
 `;
 }
 
+// Statische Info-Seite /<slug> und /en/<slug> (Inhalt aus info-pages.mjs)
+export function renderInfo(lang, page) {
+  const de = lang === 'de', p = page[lang];
+  const deUrl = `${BASE}/${page.de.slug}`, enUrlInfo = `${BASE}/en/${page.en.slug}`, url = de ? deUrl : enUrlInfo;
+  const ld = page.ld ? `\n<script type="application/ld+json">${JSON.stringify(page.ld(lang, url)).replace(/</g, '\\u003c')}</script>` : '';
+  return `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="de" href="${deUrl}">
+<link rel="alternate" hreflang="en" href="${enUrlInfo}">
+<link rel="alternate" hreflang="x-default" href="${deUrl}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="${de ? 'de_DE' : 'en_US'}">
+<meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${BASE}/og${de ? '' : '-en'}.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/legal.css?v=${CSS_V}">
+<script src="/theme-legal.js"></script>${ld}
+</head><body class="info">
+${siteHead(lang)}
+<main id="inhalt">
+<h1>${esc(p.h1)}</h1>
+${p.body}
+</main>
+<footer><ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/hilfe' : '/en/help'}">${de ? 'Hilfe' : 'Help'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+<p>${de ? 'Nicht mit Airbnb verbunden; Airbnb ist eine Marke der Airbnb, Inc.' : 'Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.'}</p></footer>
+</body></html>
+`;
+}
+
 // Sitemap mit lastmod der Stadtseiten (= Datenstand der Stadt)
 export function renderSitemap(cities) {
   const newest = cities.map(c => c.date).sort().pop(); // Übersichten ändern sich mit dem jüngsten Datenstand
@@ -484,6 +519,10 @@ export function renderSitemap(cities) {
   // Hilfe-Seiten DE/EN (von Hand gepflegt), gegenseitig per hreflang verbunden
   const helpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/hilfe"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/help"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/hilfe"/>\n  `;
   for (const p of ['hilfe', 'en/help']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${helpAlt}</url>`);
+  for (const { de, en } of INFO_PAGES) {
+    const a = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/${de.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/${en.slug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/${de.slug}"/>\n  `;
+    for (const p of [de.slug, `en/${en.slug}`]) fixed.push(`  <url><loc>${BASE}/${p}</loc>${a}</url>`);
+  }
   // Je Stadt deutsche und englische Seite, gegenseitig per hreflang verbunden (Sitemap-Form der Alternativen)
   const alt = c => `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/staedte/${c.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/cities/${c.enSlug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/staedte/${c.slug}"/>\n  `;
   const pages = cities.flatMap(c => [
@@ -503,6 +542,7 @@ export function renderLlms(cities) {
 - [Städteübersicht](${BASE}/staedte)
 - [Städtevergleich](${BASE}/vergleich)
 - [Datenschutz](${BASE}/datenschutz)
+${INFO_PAGES.map(({ de, en }) => `- [${de.h1}](${BASE}/${de.slug}) ([English](${BASE}/en/${en.slug}))`).join('\n')}
 
 ## Städte (beste Viertel je Reisetyp)
 ${cities.map(c => `- [${c.name}](${BASE}/staedte/${c.slug}) ([English](${BASE}/en/cities/${c.enSlug})), Datenstand ${c.date}`).join('\n')}
@@ -526,6 +566,10 @@ export function build({ check = false } = {}) {
   const items = data.map(([f, d], i) => ({ c: cities[i], r: rankCity(d), date: cities[i].date }));
   put(path.join(web, 'staedte.html'), renderOverview('de', items), 'staedte.html');
   put(path.join(web, 'en', 'cities.html'), renderOverview('en', items.slice().sort((a, b) => a.c.enName.localeCompare(b.c.enName))), 'en/cities.html');
+  for (const page of INFO_PAGES) {
+    put(path.join(web, page.de.slug + '.html'), renderInfo('de', page), page.de.slug);
+    put(path.join(web, 'en', page.en.slug + '.html'), renderInfo('en', page), 'en/' + page.en.slug);
+  }
   put(path.join(web, 'sitemap.xml'), renderSitemap(cities), 'sitemap.xml');
   put(path.join(web, 'llms.txt'), renderLlms(cities), 'llms.txt');
   return { files: files.length, stale };

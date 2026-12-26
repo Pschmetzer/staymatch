@@ -58,6 +58,16 @@ footer p{margin:0 0 10px}footer ul.nav{display:flex;flex-wrap:wrap;gap:6px 18px;
 .staedte .cards[data-f="party"] li:not([data-type="party"]),.staedte .cards[data-f="family"] li:not([data-type="family"]),.staedte .cards[data-f="chill"] li:not([data-type="chill"]),.staedte .cards[data-f="sights"] li:not([data-type="sights"]),.staedte .cards[data-f="foodie"] li:not([data-type="foodie"]){display:none}
 .staedte main,.staedte header.site nav{max-width:1000px}
 .staedte footer{max-width:968px}
+/* Info-Seiten (scripts/info-pages.mjs) */
+.info .tw{overflow-x:auto;margin:14px 0}
+.info table{border-collapse:collapse;font-size:14px;width:100%}
+.info th,.info td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;color:var(--text)}
+.info dt{color:var(--text);font-weight:600}.info dd{margin:2px 0 10px;color:var(--muted)}
+.info .check{list-style:none;padding:0}.info .check li{margin:12px 0}.info .check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.info .check input{width:18px;height:18px;margin-top:4px;flex:none}.info .check b{color:var(--text)}
+.info .write{display:block;border-bottom:1px solid var(--muted);height:2em}
+@media print{
+  .info .tw{overflow:visible}.info footer,.info .noprint{display:none}.info tr,.info .check li{break-inside:avoid}
+}
 @media print{
   :root,:root[data-theme="dark"]{color-scheme:light;--bg:#fff;--bg2:#fff;--text:#000;--muted:#222;--line:#999}
   main,footer{max-width:none;width:auto;padding:0}
