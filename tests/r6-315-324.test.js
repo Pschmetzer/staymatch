@@ -1,0 +1,45 @@
+// R6-315 bis R6-324: Suchleiste, Städte-Duell, Luxus, Ruhe, Balken, Fairness, Vergleich, Trefferflächen, Boroughs
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+require('../web/scoring.js');
+const V = require('../web/vergleich.js');
+const { hasDom, web } = require('./helpers/app-dom.js');
+const SM = globalThis.StayMatch;
+const dom = { skip: !hasDom && 'jsdom fehlt' };
+const read = f => fs.readFileSync(path.join(web, f), 'utf8');
+
+const localFetch = async u => ({ ok: true, status: 200, json: async () => JSON.parse(read(String(u).replace(/^\//, '').replace(/\?.*$/, ''))) });
+
+test('R6-316: je Stadt Zahl guter Viertel und Spanne der Gruppe; allein keine Spanne', async () => {
+  const { cities } = await V.loadCities(localFetch, '/data/');
+  const two = V.rankCities(cities, [{ name: 'A', type: 'party' }, { name: 'B', type: 'chill' }]);
+  for (const r of two.filter(r => !r.empty)) {
+    assert.ok(Number.isInteger(r.good) && r.good >= 0 && r.good <= r.areaCount, r.id);
+    assert.ok(r.spread[0] <= r.spread[1]);
+  }
+  assert.ok(two.some(r => r.good > 0));
+  assert.equal(V.rankCities(cities, [{ name: 'A', type: 'party' }])[0].spread, null);
+});
+
+test('R6-316: zwei Städte wählen zeigt nur diese beiden, mit Vorsprung zueinander', dom, async () => {
+  const { JSDOM } = require('jsdom');
+  for (const [file, label] of [['vergleich.html', /Gute Viertel/], ['en/compare.html', /Good areas/]]) {
+    const w = new JSDOM(read(file), { url: 'http://localhost/' + file, runScripts: 'outside-only' }).window, $ = id => w.document.getElementById(id);
+    w.fetch = localFetch;
+    w.localStorage.setItem('sm_people', JSON.stringify([{ name: 'A', type: 'party' }, { name: 'B', type: 'chill' }]));
+    for (const f of ['core.js', 'i18n.js', 'scoring.js', 'gruppe.js', 'vergleich.js']) w.eval(read(f));
+    $('cmp').dispatchEvent(new w.Event('submit', { cancelable: true }));
+    for (let i = 0; i < 3000 && ($('out').hidden || $('go').disabled); i++) await new Promise(r => setTimeout(r, 20));
+    assert.equal($('duel').hidden, false);
+    const rows = () => [...$('out').querySelectorAll('li')];
+    assert.ok(rows().length >= 18);
+    const pick = (id, v) => { $(id).value = v; $(id).dispatchEvent(new w.Event('change', { bubbles: true })); };
+    pick('duelA', 'lissabon'); assert.ok(rows().length >= 18, 'eine Stadt allein filtert nicht');
+    pick('duelB', 'wien'); await new Promise(r => setTimeout(r, 10));
+    assert.equal(rows().length, 2);
+    assert.match(rows()[0].textContent, label);
+    assert.match(rows()[0].querySelector('.why').textContent, /Lisb|Lissabon|Wien|Vienna/);
+  }
+});
