@@ -302,6 +302,17 @@
     'Von OpenStreetMap laden': 'Load from OpenStreetMap',
     'Dafür gehen die Koordinaten deines Startpunkts und deine IP-Adresse an einen Overpass-Server.': 'This sends the coordinates of your starting point and your IP address to an Overpass server.',
     'Die Details konnten nicht geladen werden. Bitte später nochmal versuchen.': 'Could not load the details. Please try again later.',
+    'Reservierung möglich': 'takes reservations',
+    'Reservierung empfohlen': 'reservation recommended',
+    'nur mit Reservierung': 'reservation required',
+    'nur für Mitglieder reservierbar': 'reservations for members only',
+    'keine Reservierung': 'no reservations',
+    'Restaurants für {n} Personen': 'Restaurants for {n} people',
+    'Ab {n} Personen am besten vorher reservieren.': 'With {n} or more, better book ahead.',
+    'Keine passenden Restaurants in Laufweite eingetragen.': 'No suitable restaurants mapped within walking distance.',
+    'Reservierung unbekannt, anrufen': 'reservations unknown, call ahead',
+    '{n} Plätze': '{n} seats',
+    'Plätze draußen': 'outdoor seating',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

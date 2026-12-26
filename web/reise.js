@@ -252,7 +252,22 @@
     return { open: bars.filter(p => p.at && p.at.open).slice(0, limit), unknown: bars.filter(p => !p.at).slice(0, 5) };
   }
 
-  const api = { detailsQuery, parseDetails, fetchDetails, webLink, phoneLink, parseHours, openAt, tonight, walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
+  // ---------- Restaurants für Gruppen ----------
+  const BIG = 5; // ab so vielen lohnt die Reservierung besonders
+  // 'yes' | 'required' | 'recommended' → möglich; 'no' → keine; sonst unbekannt
+  const booking = t => ['yes', 'required', 'recommended', 'members_only'].includes(t.reservation) ? t.reservation : t.reservation === 'no' ? 'no' : '';
+  // Restaurants in Gehweite, die für size Personen am ehesten taugen: genug Plätze eingetragen, Reservierung möglich,
+  // erreichbar (Telefon oder Website). Zu kleine (capacity < size) fallen weg, „keine Reservierung“ steht hinten.
+  function groupRestaurants(list, size, limit = 8) {
+    const rows = list.filter(p => p.tags.amenity === 'restaurant' && p.m <= AROUND.eat).map(p => {
+      const seats = /^\d+$/.test(p.tags.capacity || '') ? +p.tags.capacity : null, book = booking(p.tags), reach = !!(phoneLink(p.tags) || webLink(p.tags));
+      const score = (seats != null && seats >= size ? 4 : 0) + (book === 'no' ? -4 : book ? 3 : 0) + (reach ? 2 : 0) + (p.tags.outdoor_seating === 'yes' ? 1 : 0);
+      return { ...p, seats, book, reach, score };
+    }).filter(p => p.seats == null || p.seats >= size);
+    return rows.sort((a, b) => b.score - a.score || a.m - b.m).slice(0, limit);
+  }
+
+  const api = { BIG, groupRestaurants, detailsQuery, parseDetails, fetchDetails, webLink, phoneLink, parseHours, openAt, tonight, walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
   root.StayMatchTrip = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

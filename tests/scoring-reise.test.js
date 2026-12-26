@@ -210,3 +210,10 @@ test('Vor Ort: Details kommen erst auf Knopfdruck; bei Fehler Hinweis und neuer 
   await tick(20);
   assert.match($('planBox').textContent, /Heute Abend/);
 });
+
+test('Restaurants für Gruppen: zu kleine fallen weg, reservierbare mit Kontakt zuerst', () => {
+  const r = (name, m, tags) => ({ name, m, tags: { amenity: 'restaurant', ...tags } });
+  const list = [r('Nah', 50, {}), r('Klein', 60, { capacity: '4' }), r('Nein', 70, { reservation: 'no', phone: '+34 111 222 333' }),
+    r('Gut', 400, { reservation: 'yes', capacity: '60', phone: '+34 111 222 333' }), r('Weit', 2000, { reservation: 'yes' })];
+  assert.deepEqual(T.groupRestaurants(list, 6).map(p => p.name), ['Gut', 'Nah', 'Nein']);
+});

@@ -143,7 +143,16 @@
     if (r.unknown.length) box.append(el('p', t('Ohne eingetragene Öffnungszeiten:'), 'muted'), listOf(r.unknown.map(p => entry(p, []))));
     return box;
   }
-  const DETAIL_SECTIONS = [tonightSection];
+  const BOOKING = { yes: t('Reservierung möglich'), recommended: t('Reservierung empfohlen'), required: t('nur mit Reservierung'), members_only: t('nur für Mitglieder reservierbar'), no: t('keine Reservierung') };
+  function restaurantSection(list, area, v) {
+    const size = v.ppl.length + ages().kids, box = section(size === 1 ? t('Restaurants') : t('Restaurants für {n} Personen', { n: size }));
+    const rows = T.groupRestaurants(list, size);
+    if (size >= T.BIG) box.append(el('p', t('Ab {n} Personen am besten vorher reservieren.', { n: T.BIG }), 'muted'));
+    if (!rows.length) box.append(el('p', t('Keine passenden Restaurants in Laufweite eingetragen.'), 'muted'));
+    else box.append(listOf(rows.map(p => entry(p, [BOOKING[p.book] || t('Reservierung unbekannt, anrufen'), p.seats != null && t('{n} Plätze', { n: p.seats }), p.tags.outdoor_seating === 'yes' && t('Plätze draußen')]))));
+    return box;
+  }
+  const DETAIL_SECTIONS = [tonightSection, restaurantSection];
   function planDetails(area, v) {
     const point = startOf(area, v).point, got = details.get(keyOf(point)), box = el('div');
     if (got?.state === 'ok') { box.append(...DETAIL_SECTIONS.map(f => f(got.list, area, v))); return box; }
