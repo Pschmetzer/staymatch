@@ -196,6 +196,20 @@
   // list: [{ name, key, area }] einer Stadt; neue Liste oder null, wenn die Person ihren Joker schon gespielt hat oder das Viertel weg ist
   api.playJoker = (list, name, key, area) => (list.some(j => j.name === name || j.key === key) ? null : [...list, { name, key, area }]);
 
+  // ---------- Entscheidungs-Frist (I-792): „&bis=JJJJ-MM-TT“ im Link, gilt bis zum Ende dieses Tages ----------
+  api.cleanDeadline = s => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return '';
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getDate() === +m[3] && d.getMonth() === +m[2] - 1 ? s : '';
+  };
+  api.deadlineOf = hash => api.cleanDeadline((/[#&]bis=([^&]*)/.exec(String(hash)) || [])[1]);
+  // Restzeit bis 23:59:59 Ortszeit; null ohne gültige Frist
+  api.timeLeft = (deadline, now) => {
+    if (!api.cleanDeadline(deadline)) return null;
+    const [y, m, d] = deadline.split('-').map(Number), ms = new Date(y, m - 1, d, 23, 59, 59) - now;
+    return ms < 0 ? { over: true, days: 0, hours: 0, minutes: 0 } : { over: false, days: Math.floor(ms / 864e5), hours: Math.floor(ms / 36e5) % 24, minutes: Math.floor(ms / 6e4) % 60 };
+  };
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -606,6 +620,35 @@
     };
     row.append(who, ' ', go);
   });
+
+  // ---------- Entscheidungs-Frist: steht im Link, mit Countdown ----------
+  const DEADLINE = 'sm_deadline';
+  const deadline = () => X.cleanDeadline(A.store.get(DEADLINE, ''));
+  const banner = el('p', { id: 'xDeadline', className: 'warn', hidden: true });
+  banner.setAttribute('role', 'status');
+  $('status').before(banner);
+  const dateIn = el('input', { type: 'date', id: 'xUntil' });
+  let timer = 0; // läuft nur, solange eine Frist gesetzt ist
+  const tick = () => {
+    const d = deadline(), left = X.timeLeft(d, new Date());
+    banner.hidden = !left;
+    if (!left || left.over) { root.clearInterval(timer); timer = 0; } else if (!timer) timer = root.setInterval(tick, 60000);
+    if (!left) return;
+    const day = new Date(d + 'T12:00:00').toLocaleDateString(I.locale(), { weekday: 'long', day: 'numeric', month: 'long' });
+    const rest = left.days ? t('noch {d} Tg. {h} Std.', { d: left.days, h: left.hours }) : t('noch {h} Std. {m} Min.', { h: left.hours, m: left.minutes });
+    const text = '⏰ ' + (left.over ? t('Die Frist ({day}) ist abgelaufen.', { day }) : t('Bitte bis {day} eintragen: {rest}', { day, rest }));
+    if (banner.textContent !== text) banner.textContent = text; // sonst liest der Screenreader jede Minute dasselbe
+  };
+  const setDeadline = d => { A.store.set(DEADLINE, d); dateIn.value = d; tick(); };
+  const read = hash => { const d = X.deadlineOf(hash); if (d) setDeadline(d); };
+  root.SMDeadline = { read, suffix: () => (deadline() && !X.timeLeft(deadline(), new Date()).over ? '&bis=' + deadline() : '') };
+  dateIn.value = deadline();
+  dateIn.onchange = () => setDeadline(X.cleanDeadline(dateIn.value));
+  const untilLabel = t('Frist für die Gruppe (steht im Link, leer = keine)');
+  $('shareHint').after(el('label', { className: 'hint blk' }, untilLabel + ' ', dateIn));
+  read(root.SMDeadlineHash || root.location.hash);
+  root.addEventListener('hashchange', () => read(root.location.hash));
+  tick();
 
   // @extras-end
 })(typeof window !== 'undefined' ? window : globalThis);

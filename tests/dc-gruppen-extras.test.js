@@ -95,3 +95,25 @@ test('Joker: gestrichenes Viertel verschwindet, die Person hat keinen mehr, zurÃ
   await until(() => names().includes(first));
   assert.equal($(w, '#xJoker').hidden, true);
 });
+
+test('Frist: nur echte Daten, gilt bis Tagesende', () => {
+  assert.equal(X.deadlineOf('#p=abc&bis=2027-01-08'), '2027-01-08');
+  for (const bad of ['#bis=2027-02-30', '#bis=morgen', '#t=x', '#bis=<img>']) assert.equal(X.deadlineOf(bad), '');
+  assert.deepEqual(X.timeLeft('2027-01-08', new Date(2027, 0, 6, 22, 0, 0)), { over: false, days: 2, hours: 1, minutes: 59 });
+  assert.equal(X.timeLeft('2027-01-08', new Date(2027, 0, 9)).over, true);
+  assert.equal(X.timeLeft('', new Date()), null);
+});
+
+test('Frist: aus dem Wunsch-Link gelesen, Countdown sichtbar, wandert in den nÃ¤chsten Link', dom, async () => {
+  const w = await boot({ url: 'http://localhost/app#p=eyJuIjoiVG9tIiwidCI6ImNoaWxsIn0&bis=2099-01-08' });
+  assert.equal($(w, '#xDeadline').hidden, false);
+  assert.match($(w, '#xDeadline').textContent, /Bitte bis .*8\. Januar.* noch \d+ Tg/);
+  assert.equal(w.SMDeadline.suffix(), '&bis=2099-01-08');
+  let copied = '';
+  Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async x => { copied = x; } }, configurable: true });
+  $(w, '#grpCopy').click();
+  await until(() => copied);
+  assert.match(copied, /#p=[\w-]+&bis=2099-01-08$/);
+  change(w, $(w, '#xUntil'), '');
+  assert.equal($(w, '#xDeadline').hidden, true);
+});

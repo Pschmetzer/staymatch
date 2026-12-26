@@ -137,6 +137,11 @@
     '{area}: Joker von {name}': '{area}: {name}’s joker',
     'Joker: streichen': 'Joker: strike out',
     'Wessen Joker für {name}?': 'Whose joker for {name}?',
+    'noch {d} Tg. {h} Std.': '{d} d {h} h left',
+    'noch {h} Std. {m} Min.': '{h} h {m} min left',
+    'Die Frist ({day}) ist abgelaufen.': 'The deadline ({day}) has passed.',
+    'Bitte bis {day} eintragen: {rest}': 'Please add your wishes by {day}: {rest}',
+    'Frist für die Gruppe (steht im Link, leer = keine)': 'Deadline for the group (part of the link, empty = none)',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
