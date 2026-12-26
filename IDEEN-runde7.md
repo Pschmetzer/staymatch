@@ -846,7 +846,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 619. [x] [dc-task:3832618558] **R7-619** 💡 **Fahrradkeller** „Fahrradabstellraum“, „Fahrräder inklusive“ als Chip für Radreisende. `AMENITIES`. (S) *(schon auf main: Wunsch-Chip „bike“ in extras.js (Fahrradkeller, Abstellraum, Fahrräder inklusive); kein neuer Code)*
 620. [x] [dc-task:0299530705] **R7-620** 💡 **Größe des Vermieters** Zahl der Inserate des Gastgebers zeigen („vermietet 48 Wohnungen“), damit man bewusst privat oder Agentur wählen kann. `hostInfo` (parse.js). (S) *(schon auf main: hostExtra in extras.js, „Gastgeber vermietet n Unterkünfte“ ab 5 Inseraten; kein neuer Code)*
 621. [x] [dc-task:0305682376] **R7-621** 💡 **Gastgeber lebt vor Ort** „Lebt in Lissabon“ aus der Gastgeber-Box zeigen, im Gegensatz zu Vermietern aus dem Ausland; neutral als Info (`hostInfo`, parse.js). (S) *(schon auf main: hostExtra in extras.js liest „Lebt in …“, die Unterkunftsseite zeigt „Gastgeber lebt in …“ als neutrale Info, Test in r7-features-extension-w1; kein neuer Code)*
-622. **R7-622** 💡 **Leitungswasser trinkbar** Kleine Tabelle je Land: „Leitungswasser trinkbar, Flasche mitnehmen“ spart Plastik. Statisch im Paket. (S)
+622. [x] [dc-task:3643072105] **R7-622** 💡 **Leitungswasser trinkbar** Kleine Tabelle je Land: „Leitungswasser trinkbar, Flasche mitnehmen“ spart Plastik. Statisch im Paket. (S) Status: PR. Tabelle je Land im Viertel-Finder (Quelle EU-Trinkwasserrichtlinie), Zeile unter den Hinweisen zur Reise.
 
 ### Anreise, Auto und ÖPNV
 

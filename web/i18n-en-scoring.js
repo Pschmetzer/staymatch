@@ -101,6 +101,7 @@
     'Früh dunkel: Ankunft und Schlüsselübergabe möglichst im Hellen planen.': 'Dark early: plan arrival and key handover in daylight if you can.',
     'Lange hell: Verdunkelung im Schlafzimmer hilft beim Schlafen.': 'Light for a long time: blackout curtains in the bedroom help you sleep.',
     'Anreise am Sonntag: In manchen Ländern, etwa Deutschland, Österreich und der Schweiz, haben Läden dann zu. Vorher einkaufen.': 'Arriving on a Sunday: in some countries, such as Germany, Austria and Switzerland, shops are closed. Buy supplies beforehand.',
+    'Leitungswasser gilt hier amtlich als trinkbar: Flasche mitnehmen spart Plastik. In sehr alten Häusern lieber beim Gastgeber nachfragen.': 'Tap water here is officially safe to drink: bring a bottle and save plastic. In very old buildings, better ask your host.',
     'weniger {label}': 'less {label}',
     'mehr {label}': 'more {label}',
     'Bis Platz 1 fehlen {n} Punkt': '{n} point behind 1st place',

@@ -537,7 +537,8 @@
     return [...new Set(out)].filter(Boolean);
   }
   // Land (Kleinbuchstaben-ISO) der Vorab-Städte für die Airbnb-Domain
-  const CITY_COUNTRY = { wien: 'at', vienna: 'at', barcelona: 'es', madrid: 'es', lissabon: 'pt', lisboa: 'pt', lisbon: 'pt', berlin: 'de', prag: 'cz', praha: 'cz', prague: 'cz', amsterdam: 'nl', paris: 'fr', budapest: 'hu', rom: 'it', roma: 'it', rome: 'it' };
+  const CITY_COUNTRY = { wien: 'at', vienna: 'at', barcelona: 'es', madrid: 'es', lissabon: 'pt', lisboa: 'pt', lisbon: 'pt', berlin: 'de', prag: 'cz', praha: 'cz', prague: 'cz', amsterdam: 'nl', paris: 'fr', budapest: 'hu', rom: 'it', roma: 'it', rome: 'it',
+    antwerpen: 'be', antwerp: 'be', brussel: 'be', brussels: 'be', bruxelles: 'be', bologna: 'it', malaga: 'es', palma: 'es', salzburg: 'at', warschau: 'pl', warsaw: 'pl', warszawa: 'pl', zurich: 'ch', zuerich: 'ch' };
   function cityCountry(s) { return cityKeys(s).map(k => Object.hasOwn(CITY_COUNTRY, k) ? CITY_COUNTRY[k] : null).find(Boolean) || null; }
   // Vorab-Datei (web/data/*.json) → Zeilen und Stadtzentrum. Zentrum aus der Datei, sonst Mitte der Box (ungenau).
   function fromFile(d) {
@@ -854,6 +855,10 @@
 
   // Anreise am Sonntag: in vielen Ländern (etwa Deutschland, Österreich, Schweiz) sind Läden dann zu
   const sundayNote = day => new Date(String(day) + 'T12:00:00Z').getUTCDay() === 0 ? t('Anreise am Sonntag: In manchen Ländern, etwa Deutschland, Österreich und der Schweiz, haben Läden dann zu. Vorher einkaufen.') : '';
+  // R7-622: Länder, in denen Leitungswasser amtlich als Trinkwasser gilt (EU-Trinkwasserrichtlinie 2020/2184, Schweiz: eigene Verordnung).
+  // Die Regel gilt für das Netz, nicht für alte Hausleitungen. Unbekanntes Land: keine Aussage.
+  const TAP_WATER = new Set(['at', 'be', 'ch', 'cz', 'de', 'es', 'fr', 'hu', 'it', 'nl', 'pl', 'pt']);
+  const tapWaterNote = cc => TAP_WATER.has(cc) ? t('Leitungswasser gilt hier amtlich als trinkbar: Flasche mitnehmen spart Plastik. In sehr alten Häusern lieber beim Gastgeber nachfragen.') : '';
   // Was fehlt diesem Viertel bis Platz 1? Punkte und die zwei Kategorien mit dem größten Rückstand (gewichtet nach der Gruppe).
   function gapToFirst(a, first, ppl) {
     if (!a || !first || a === first) return null;
@@ -1149,7 +1154,7 @@
     return { mem: all, hint: p && ppl.some(x => x.name === p.name) && p.s < 70 ? { name: p.name, score: p.s, city: p.q, area: p.a } : null };
   }
 
-  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance,
+  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, tapWaterNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance,
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----
