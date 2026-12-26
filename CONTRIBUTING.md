@@ -52,11 +52,21 @@ Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run s
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.
 
+## Preview vor Produktion (für Betreuende)
+
+Vor `scripts/deploy.sh` den Stand als Vercel-Preview prüfen. Auto-Deploy bleibt aus; ohne `--prod` ändert sich an staymatch.pro nichts.
+
+1. `npm ci --prefix tests --ignore-scripts`, dann `npm run build && node scripts/build-web.mjs --check` (ZIP und `dist/`). Schlägt eine Grenze an, erst das klären: `deploy.sh` bricht an derselben Stelle ab.
+2. `cd dist && deploys vercel deploy` (ohne `--prod`). Die Ausgabe nennt die Preview-Adresse.
+3. Auf dieser Adresse im Browser (hinter dem Vercel-Zugriffsschutz mit Anmeldung): `/`, `/en`, `/app` (Suche „Rom“), `/en/app`, `/staedte/rom`, `/datenschutz`, `/impressum`, `/staymatch-plugin.zip`; dabei die Konsole auf CSP-Verstöße ansehen.
+4. Passt alles: zurück im Repo-Ordner `./scripts/deploy.sh`.
+
 ## Städtedaten aktualisieren (für Betreuende)
 
 Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus OpenStreetMap. Auffrischen höchstens alle paar Wochen; die Overpass-Server sind freiwillig betrieben, und jeder Lauf vergrößert die Git-Historie um ca. 2 MB.
 
-1. Probelauf ohne Schreiben: `node scripts/prefetch-cities.mjs --dry-run Rom` (eine Stadt, zeigt den Änderungsbericht mit Brotli-Größe und der Summe gegen das Budget von 2500 KB).
+1. Probelauf ohne Schreiben: `node scripts/prefetch-cities.mjs --dry-run Rom` (eine Stadt, zeigt den Änderungsbericht mit Brotli-Größe und der Summe gegen das Budget von 7000 KB).
+   Jede Nacht holt der Workflow „Städtedaten auffrischen“ bis zu drei fällige Städte (erst die fehlenden aus `scripts/target-cities.json`, dann Daten älter als 60 Tage) in einen offenen PR; `scripts/sync-city-texts.mjs` zieht die Städtelisten in den Texten nach.
 2. Echter Lauf: `node scripts/prefetch-cities.mjs` (alle Städte aus `scripts/cities.json`, eine nach der anderen mit Pausen) oder einzelne Städte als Argument. Neue Städte landen automatisch in `scripts/cities.json`. Bei einem Timeout später denselben Befehl für die eine Stadt wiederholen; `--resume` macht nach einem Abbruch weiter.
 3. Neue Städte werden ohne unbenannte Gärten gespeichert (Feld `reduced`, spart Brotli-Budget); `--no-reduce` schaltet das aus. Vorhandene Städte behalten ihr Format.
 4. Viertel ergänzen oder entfernen: `scripts/areas-extra.json` (`add` mit Koordinate, `drop`, `maxKm` für Vororte). Das wirkt beim Abruf und ohne Abruf mit `node scripts/prefetch-cities.mjs --reprocess <stadt>`. Nur Städte nennen, die eine Datei haben, sonst endet der Lauf mit Fehler. Nach dem Eintragen den neuen Namen in der Datei prüfen (der Test `r10-areas-extra` tut das).

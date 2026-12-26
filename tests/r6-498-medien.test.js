@@ -1,4 +1,4 @@
-// R6-498: Medien-Budget aus LUMINA-PROMPTS.md: jede Datei unter 150 KB (150 × 1024 Bytes), jedes Foto in vier Dateien.
+// R6-498: Medien-Budget aus LUMINA-PROMPTS.md: jede Datei unter 150 KB (150 × 1024 Bytes), jedes Foto als WebP in zwei Breiten (JPG entfiel mit R6-428).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

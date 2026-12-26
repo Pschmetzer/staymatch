@@ -74,13 +74,38 @@
     const bud = r.budget != null ? t('Budget {b} {mode}', { b: `${r.budget} ${SM.CURRENCIES[SM.curCode($('currency').value)][0]}`, mode: $('budgetMode').selectedOptions[0].text }) : '';
     $('wishMsg').textContent = t('Übernommen: {list}.', { list: [...names, bud].filter(Boolean).join(', ') });
   };
-  $('intGo').onclick = () => {
-    fillWho();
-    const r = SM.interestsToWeights($('intText').value), i = +$('intWho').value || 0;
-    if (!r) { $('intMsg').textContent = t('Keine Interessen erkannt. Beispiel: Jazzbars und Flohmarkt, keine Clubs'); return; }
+  // R7-689: mit Chromes KI (falls da), sonst die Wortliste; erkennt beides nichts, bleibt die Auswahlliste (⚙️)
+  const aiState = async p => { try { return await window.LanguageModel.availability(p.options); } catch { return 'unavailable'; } };
+  async function aiInterests(p) {
+    let s;
+    try {
+      s = await window.LanguageModel.create(p.options);
+      return SM.interestsFromModel(await s.prompt(p.input, p.promptOptions));
+    } catch (e) { console.debug('StayMatch KI:', e); return null; } finally { try { s?.destroy(); } catch {} }
+  }
+  function applyInterests(r, i, name, fromModel) {
+    const msg = $('intMsg'), person = A.people()[i];
+    if (person?.name !== name) return; // Gruppe inzwischen geändert: nicht der falschen Person zuweisen
+    if (!r) { msg.textContent = t('Keine Interessen erkannt. Beispiel: Jazzbars und Flohmarkt, keine Clubs. Oder wähle sie bei der Person über ⚙️ aus der Liste.'); return; }
     A.offerUndo(t('Interessen übernommen.'));
     A.setPeople(A.people().map((p, j) => j === i ? { ...p, custom: r.w } : p));
-    $('intMsg').textContent = t('Für {name} übernommen: {hits}. Feinjustieren kannst du über ⚙️.', { name: A.people()[i].name, hits: r.hits.join(', ') });
+    msg.textContent = (fromModel ? '🤖 ' + t('KI-Vermutung, bitte prüfen.') + ' ' : '') + t('Für {name} übernommen: {hits}. Feinjustieren kannst du über ⚙️.', { name, hits: r.hits.join(', ') });
+  }
+  $('intGo').onclick = async () => {
+    fillWho();
+    const text = $('intText').value, i = +$('intWho').value || 0, name = A.people()[i].name, btn = $('intGo');
+    const p = SM.interestPrompt(text);
+    btn.disabled = true;
+    try {
+      const state = text.trim() && window.LanguageModel ? await aiState(p) : 'unavailable';
+      const model = state === 'available' ? await aiInterests(p) : null;
+      applyInterests(model || SM.interestsToWeights(text), i, name, !!model);
+      if (state === 'downloadable' || state === 'downloading') { // nie ungefragt laden
+        const load = el('button', { type: 'button', class: 'link' }, t('Mit KI auf dem Gerät lesen (lädt einmalig mehrere GB)'));
+        load.onclick = async () => { load.disabled = true; const r = await aiInterests(p); if (r) applyInterests(r, i, name, true); else load.disabled = false; };
+        $('intMsg').append(' ', load);
+      }
+    } finally { btn.disabled = false; }
   };
 
   let places = SM.parsePlaces(JSON.stringify({ type: 'FeatureCollection', features: (st.get('sm_places', []) || []).slice(0, 500).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { name: p.name } })) }));
@@ -163,6 +188,8 @@
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);
       const bd = SM.beachDistance(a, v.pois);
       if (bd != null) { const bdT = t('Strand {m} m (Luftlinie)', { m: bd }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
+      const sp = SM.seenPrice(a, A.store.get('sm_prices', []), v.r);
+      if (sp) { const spT = t('Preisniveau aus euren Suchen: Median {p} pro Nacht ({n} Unterkünfte, je nach Datum und Größe verschieden)', { p: `${sp.median} ${sp.currency}`, n: sp.n }); rows.push(`<div>💶 ${esc(spT)}</div>`); }
       if (f.market) {
         const md = SM.marketDay(a, v.pois, v.r, $('checkin').value, $('checkout').value), mn = m => m.name ? ` (${esc(m.name)})` : '';
         let mk;
@@ -336,6 +363,7 @@
     cardDecor(v);
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
+  addEventListener('staymatch:prices', () => A.rescore());
   ['checkin', 'checkout'].forEach(id => $(id).addEventListener('change', () => { if (A.view()) render(); }));
   // Herz geklickt: Stimmen neu zählen (app.js zeichnet die Karten dabei nicht neu)
   $('results').addEventListener('click', e => { if (e.target.closest('button[data-fav]')) setTimeout(() => { try { render(); } catch {} }, 0); });

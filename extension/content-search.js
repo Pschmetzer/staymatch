@@ -3,7 +3,7 @@
   const P = window.StayMatchParse, R = window.StayMatchRank, POOL = window.StayMatchPool, X = window.StayMatchExtras, G = window.StayMatchGames;
   const SMC = window.StayMatchContent;
   const { getTrip, allListings, h, panel, copyText, settings, keys, REPORT_URL } = SMC;
-  const AI = window.StayMatchAI;
+  const AI = window.StayMatchAI, TR = window.StayMatchTranslate;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
   const GL = window.StayMatchGlossary;
@@ -194,17 +194,45 @@
     return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': t(aria, { title: l.title || l.kind || t('search.place') }), 'data-vote': `${l.id}:${v}`,
       onclick: () => voteFromPanel(l, v).catch(e => console.debug('StayMatch:', e)) }, t(label));
   }));
-  async function copyTop() {
-    const top = currentTop();
-    if (!top.length) return;
+  // Der Text der Top-Liste, wie ihn „Kopieren“ nimmt; override ersetzt Kopier-Optionen
+  function topText(top, override = {}) {
     const { ctx } = lastView;
     // R7 E: Kopier-Optionen aus dem Popup (ohne Preise, ohne Emojis, Markdown), Preisstand und Entscheidungsfragen
     const so = settings.share || {};
-    const text = R.shareText(top.map(l => ({ ...l, title: l.rank.unsuitable ? `${l.title || l.kind} (${t('search.notRecommended.short')})` : l.title, score: l.rank.score, url: roomUrl(l.id) })), {
+    return R.shareText(top.map(l => ({ ...l, title: shareTitle(l), score: l.rank.score, url: roomUrl(l.id) })), {
       title: ctx.people > 1 ? t('search.share.titleGroup') : t('search.share.titleSolo'),
       sub: [ctx.people && t('search.people', { n: ctx.people }), ctx.nights && t('search.nights', { n: ctx.nights }), !so.noPrices && budgetLabel(ctx)].filter(Boolean).join(' · '),
-      noPrices: !!so.noPrices, noEmoji: !!so.noEmoji, markdown: !!so.markdown, stamp: Date.now(), questions: so.noQuestions ? [] : R.decisionQuestions(top),
+      noPrices: !!so.noPrices, noEmoji: !!so.noEmoji, markdown: !!so.markdown, stamp: Date.now(), questions: so.noQuestions ? [] : R.decisionQuestions(top), ...override,
     });
+  }
+  const shareTitle = l => l.rank.unsuitable ? `${l.title || l.kind} (${t('search.notRecommended.short')})` : l.title;
+  // R7-684: derselbe Text in der Sprache der Freunde. Erst anzeigen, kopiert wird mit eigenem Klick (nichts ungelesen verschicken)
+  const SHARE_LANGS = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pt', 'pl', 'tr'];
+  let shareLang = '', shareOpen = false;
+  function translatedCopy(top) {
+    if (!TR?.supported() || !AI) return null;
+    const from = I18n.lang(), langs = SHARE_LANGS.filter(l => l !== from);
+    const to = langs.includes(shareLang) ? shareLang : langs[0];
+    const names = new Intl.DisplayNames([I18n.locale()], { type: 'language' });
+    const pick = h('select', { 'data-key': 'sharelang' }, langs.map(l => h('option', { value: l, selected: l === to ? '' : null }, names.of(l))));
+    pick.onchange = () => { shareLang = pick.value; renderSearch(); };
+    // Markdown-Tabellen übersteht die Übersetzung nicht, darum hier immer als Liste; Preisstand = Zeit der gelesenen Daten
+    const text = topText(top, { markdown: false, stamp: dataAt });
+    const titles = top.map(l => String(shareTitle(l) || l.kind || '').replace(/\s+/g, ' ').trim());
+    const view = out => {
+      const area = h('textarea', { 'aria-label': t('ai.share.text'), rows: '8', style: 'width:100%' });
+      area.value = out;
+      return h('div', {}, area, h('button', { onclick: async e => { e.target.textContent = (await copyText(area.value)) ? t('panel.copied') : t('panel.notPossible'); } }, t('ai.share.copy')));
+    };
+    return h('details', { 'data-key': 'sharetr', open: shareOpen ? '' : null, ontoggle: e => { shareOpen = e.target.open; } },
+      h('summary', { 'data-key': 'sharetrsum' }, t('ai.share.head')),
+      h('label', {}, t('ai.share.lang'), ' ', pick),
+      AI.box({ h, id: 'ai-share', label: t('ai.share.label'), data: { text, titles, from, to }, view, run: (d, o) => TR.translateShare(d, o) }));
+  }
+  async function copyTop() {
+    const top = currentTop();
+    if (!top.length) return;
+    const text = topText(top);
     flash = (await copyText(text)) ? t('search.flash.copied') : t('search.flash.copyFailed');
     renderSearch();
     SMC.say(flash); // R6-51: Ansage über die dauerhafte Live-Region, nicht über den neu gebauten Text
@@ -238,13 +266,19 @@
     const sp = P.searchParams(location.href), sf = P.searchFilters(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
-    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints', 'myWarnWords']), getTrip(), allListings()]);
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints', 'myWarnWords', 'areaPrices']), getTrip(), allListings()]);
     if (run !== runNo) return; // R6-159: inzwischen läuft ein neuerer Lauf oder die Suche wurde verlassen (oder zurückgesetzt)
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
     const paused = settings.pauseUntil > Date.now();
     // Schreiblast senken: Sammlung nur schreiben, wenn sie sich wirklich geändert hat
     if (!paused && !unchanged(stored.pool, pool)) chrome.storage.local.set({ pool }).catch?.(() => {});
+    // Preisniveau je Viertel (IDEEN 434) für den Viertel-Finder: nur Lage, Nachtpreis, Währung
+    if (!paused) {
+      const areaPrices = POOL.mergePrices(stored.areaPrices, current, sp.nights);
+      const bare = o => JSON.stringify(Object.values(o || {}).map(e => e.slice(0, 4)));
+      if (bare(areaPrices) !== bare(stored.areaPrices)) chrome.storage.local.set({ areaPrices }).catch?.(() => {});
+    }
     cache = { current, sp, sf, stored, savedTrip, items, pool };
     SMC.recordQuality(current); // R5-174: nur beim Lesen der Seite, nicht bei jedem Chip-Klick
     rescore();
@@ -470,12 +504,33 @@
       returnFocus: () => [...(SMC.rootOf('sm-search')?.querySelectorAll('[data-shot]') || [])].find(b => b.getAttribute('data-shot') === String(l.id)),
     });
   }
+  // R7-688: Bildbeschreibungen nur im Speicher, je Foto-Adresse (bei anderem Titelbild gilt die alte nicht mehr)
+  const altTexts = new Map();
+  const altFor = l => altTexts.has(l.image) ? t('ai.alt.text', { text: altTexts.get(l.image) }) : '';
+  function altBox(top) {
+    const prompt = window.StayMatchPrompts?.altText;
+    const items = top.slice(0, 3).map((l, i) => ({ id: l.id, url: l.image, rank: i + 1, title: cut(l.title || l.kind || t('search.place'), 40) })).filter(x => x.url);
+    if (!AI?.supported('LanguageModel') || !prompt || !items.length || settings.blind || settings.panelPhotos === false) return null;
+    const run = async (d, o) => {
+      const r = await AI.askPhotos(prompt, d.items.map(x => P.sizedImage(x.url, 720)), o);
+      if (r.status !== 'done') return r;
+      for (const x of r.value) altTexts.set(d.items[x.n - 1].url, x.value);
+      // schon gezeigte Karten nachziehen, ohne das Panel neu zu bauen (Fokus bleibt)
+      for (const x of d.items) {
+        const img = SMC.rootOf('sm-search')?.querySelector(`[data-shot="${CSS.escape(String(x.id))}"]`)?.parentElement?.querySelector('img');
+        if (img && altTexts.has(x.url)) img.alt = t('ai.alt.text', { text: altTexts.get(x.url) });
+      }
+      return r;
+    };
+    const view = list => h('ul', {}, list.map(x => h('li', {}, h('b', {}, `${items[x.n - 1].rank}. ${items[x.n - 1].title}: `), t('ai.alt.text', { text: x.value }))));
+    return AI.box({ h, id: 'ai-alt', label: t('ai.alt.label'), data: { items }, view, run });
+  }
   function photo(l) {
     const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
     if (!l.image || settings.blind || settings.panelPhotos === false) return [tile];
     // R6-27: Klick auf das Foto öffnet die große Ansicht; ohne weitere Fotos und mit kaputtem Bild gibt es nichts zu öffnen
     const open = h('button', { type: 'button', class: 'shot', 'data-shot': l.id, 'aria-label': t('photo.open', { title: l.title || l.kind || '' }), onclick: () => openPhotos(l) });
-    const img = image(l.image, 720, { alt: '', loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
+    const img = image(l.image, 720, { alt: altFor(l), loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
     return [tile, img, open];
   }
 
@@ -809,6 +864,8 @@
         h('button', { title: 'Alt+Shift+K', 'aria-keyshortcuts': 'Alt+Shift+K', onclick: copyTop }, t('search.copyTop', { n: tn })),
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
+      top.length ? translatedCopy(top) : null,
+      top.length && !compareMode ? altBox(top) : null,
       top.length && G ? h('div', { class: 'row' }, h('button', { 'data-key': 'game-price', onclick: playPrices }, t('search.game.price')),
         h('button', { 'data-key': 'game-duel', onclick: () => G.openDuel({ list: lastView.ranked, nights: lastView.ctx.nights, perNight: R.perNight, money: R.money, photo: gamePhoto, returnFocus: gameButton('game-duel'), base: R.WEIGHTS,
           apply: factors => setQuick({ weights: R.cleanTweak({ ...quick.weights, ...factors }) }).then(() => SMC.say(t('search.game.applied'))) }) }, t('search.game.duel'))) : null,
@@ -1028,6 +1085,30 @@
   const open = () => !P.ROOM_RE.test(location.pathname) && lastView && !stopped() && !!SMC.rootOf('sm-search');
   keys.KeyV = () => { if (open()) { compareMode = !compareMode; renderSearch(); SMC.say(compareMode ? t('search.say.compareOn') : t('search.say.compareOff')); } };
   keys.KeyK = () => { if (open()) copyTop().catch(() => {}); };
+  // IDEEN 416: Alt+Shift+J springt in die Top-Liste (K ist schon „kopieren“). Solange der Fokus auf einer Karte liegt,
+  // blättern J/K und bewerten L/D ohne Zusatztasten; außerhalb der Liste gehören diese Tasten weiter Airbnb.
+  const topCards = () => [...(SMC.rootOf('sm-search')?.querySelectorAll('.item.hotel') || [])];
+  const focusedCard = () => { const el = SMC.rootOf('sm-search')?.activeElement; return el ? topCards().findIndex(c => c.contains(el)) : -1; };
+  function focusCard(i) {
+    const cards = topCards(), card = cards[Math.max(0, Math.min(i, cards.length - 1))];
+    if (!card) return;
+    card.querySelector('a.name')?.focus({ preventScroll: true });
+    card.scrollIntoView?.({ block: 'nearest' });
+  }
+  keys.KeyJ = () => { if (!open() || compareMode) return; const box = SMC.rootOf('sm-search').querySelector('.box'); if (box.classList.contains('min')) SMC.setMin(box, 'sm-search', false); focusCard(focusedCard() + 1); };
+  function onListKey(e) {
+    if (e.altKey || e.shiftKey || e.ctrlKey || e.metaKey || e.repeat || !['KeyJ', 'KeyK', 'KeyL', 'KeyD'].includes(e.code)) return;
+    if (!SMC.alive() || !open() || compareMode) return;
+    const i = focusedCard(), field = SMC.rootOf('sm-search')?.activeElement;
+    if (i < 0 || /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.code === 'KeyJ' || e.code === 'KeyK') return focusCard(i + (e.code === 'KeyJ' ? 1 : -1));
+    const l = currentTop()[i], value = e.code === 'KeyL' ? 1 : -1;
+    // nach 👎 verschwindet die Karte: weiter auf der, die an ihre Stelle rückt
+    if (l) voteFromPanel(l, value).then(() => { if (value === -1) focusCard(i); }).catch(err => console.debug('StayMatch:', err));
+  }
+  document.addEventListener('keydown', onListKey, true);
+  SMC.onStop(() => document.removeEventListener('keydown', onListKey, true));
   // R6-54: Alt+Shift+1/2/3 öffnet Platz 1 bis 3 in einem neuen Tab
   for (const i of [0, 1, 2]) keys['Digit' + (i + 1)] = () => {
     const l = open() ? currentTop()[i] : null;

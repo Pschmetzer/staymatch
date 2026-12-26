@@ -12,6 +12,7 @@ test('R6-295: „Neu beginnen“ fragt nach und behält nur die Favoriten', dom,
   w.confirm = () => false; btn.click();
   assert.ok(w.localStorage.getItem('sm_people'), 'ohne Zustimmung passiert nichts');
   w.confirm = () => true; btn.click();
+  await new Promise(r => setTimeout(r, 50)); // neu geladen wird erst, wenn der Stadt-Speicher geleert ist
   assert.deepEqual(Object.keys(w.localStorage).sort(), ['other', 'sm_fav']);
   assert.equal(w.location.search, '');
 });

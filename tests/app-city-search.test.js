@@ -20,7 +20,7 @@ test('R5-29: gewählter Ort wird ins Feld übernommen, bevor gesucht wird', () =
 
 test('R5-30: älterer Cache bleibt als Rückfall liegen und wird mit Hinweis gezeigt', () => {
   assert.match(app, /cacheGet\(cacheKey, CACHE_KEEP\)/);
-  assert.match(app, /!cacheGet\(k, CACHE_KEEP\)/);
+  assert.match(app, /SMCache\.prune\(CACHE_KEEP\)/);
   assert.match(app, /staleNote/);
 });
 

@@ -65,7 +65,7 @@ Legende:
 
 ## D. Datenqualität
 
-1. **D1** [BUG] Barcelona Eixample hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
+1. **D1** [BUG] Barcelona Eixample hat 5 Namen. Datei:Zeile —. [x] Der Bezirkseintrag „l'Eixample“ zählt nicht mehr, die Teilviertel bleiben. Status: PR [dc-task:1940920624]
 2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. [rejected: die fünf „Poblenou“-Namen sind eigene amtliche Viertel, keine Dubletten; geprüft in PR #296] [dc-task:1374075930]
 3. **D3** [BUG] Paris mischt Arrondissements, Quartiers und Vororte. Datei:Zeile —. [x] Status: PR #296 (Arrondissements zählen nicht mehr als Viertel; Vororte fallen schon über maxKm weg). [dc-task:1235032224]
 4. **D4** [BUG] Paris: Quartier Latin und Canal Saint-Martin fehlen. Datei:Zeile —. [x] Schon auf main: „Quartier latin“ (OSM) und „Canal Saint-Martin“ (scripts/areas-extra.json) stehen in web/data/paris.json. [dc-task:1482380281]
@@ -89,22 +89,22 @@ Legende:
 2. **E2** [BUG] Markdown-Export-Injection im Gruppenchat. Datei:Zeile —. in Arbeit (PR folgt)
 3. **E3** [BUG] Export „ohne Notizen“ gibt `hostId`, `priceHistory` und `booked` weiter. Datei:Zeile —. in Arbeit (PR folgt)
 4. **E4** [BUG] Teilen-Link mit Namen in der Adresszeile. Datei:Zeile —. in Arbeit (PR folgt)
-5. **E5** [BUG] Manifest ohne Ausschluss für `/login`, `/signup`, `/account*`, `/reservation*`, `/trips*`. Datei:Zeile —. offen.
-6. **E6** [BUG] Hinweis „Agentur oder Fake?“ unterstellt Betrug. Datei:Zeile —. offen.
-7. **E7** Tag-Release außerhalb von `main`. Datei:Zeile —. in Arbeit (PR folgt)
+5. **E5** [BUG] Manifest ohne Ausschluss für `/login`, `/signup`, `/account*`, `/reservation*`, `/trips*`. Datei:Zeile —. [x] schon auf main (`exclude_matches` in `manifest.json` deckt alle genannten Pfade, Test `ext-g9-manifest`). [dc-task:3320605752]
+6. **E6** [BUG] Hinweis „Agentur oder Fake?“ unterstellt Betrug. Datei:Zeile —. [x] schon auf main: die Meldung heißt neutral „Neues Gastgeber-Konto mit n Unterkünften (… Bewertungen und Identität genau prüfen)“ (`extras.host.newMany`), ohne „Agentur oder Fake“. [dc-task:3719411658]
+7. **E7** Tag-Release außerhalb von `main`. Datei:Zeile —. [x] schon auf main (`release.yml`, Schritt „Tag-Commit liegt in origin/main“). [dc-task:1512240206]
 
 ## F. Tests und CI
 
-1. **F1** Playwright-Smoke mit CSP-Prüfung und axe-core. Datei:Zeile —. in Arbeit (PR folgt)
-2. **F2** Snapshot-Test „Ruhe-Platz-1 ist nicht das lauteste Viertel“. Datei:Zeile —. offen.
-3. **F3** Datenplausibilität in `check-data`. Datei:Zeile —. in Arbeit (PR folgt)
+1. **F1** Playwright-Smoke mit CSP-Prüfung und axe-core. Datei:Zeile —. [x] schon auf main (`.github/scripts/e2e-smoke.mjs` mit CSP-Prüfung und axe-core, Job `e2e` in `ci.yml`, noch nicht blockierend). [dc-task:3240764341]
+2. **F2** Snapshot-Test „Ruhe-Platz-1 ist nicht das lauteste Viertel“. Datei:Zeile —. [x] neu: Test `r8-f2-ruhe-platz1` prüft auf allen Städtedateien, dass „Ruhigste Lage“ nicht mit einem lauten Viertel beginnt (höchstens Median an Bars und Clubs). Status: PR [dc-task:2142290972]
+3. **F3** Datenplausibilität in `check-data`. Datei:Zeile —. [x] schon auf main (`scripts/check-data.mjs`: unbenannte Gärten und Spielplätze, dünne Viertel, Namensdubletten). [dc-task:2868609884]
 
 ## Meine Top 15 (optionale Reihenfolge)
 
-1. D1 bis D3 und D7 (Stadtdaten mit falschen Namen und Zuordnungen)
-2. E2 und E3 (Injection und Datenabfluss)
-3. E4 (Namen im Teilen-Link)
-4. A4 (Erinnerung vor Ablauf der Stornierung)
+1. D1 bis D3 und D7 (Stadtdaten mit falschen Namen und Zuordnungen) [x] D1, D3, D7 gebaut, D2 verworfen (siehe Abschnitt D). Status: PR [dc-task:1940920624]
+2. E2 und E3 (Injection und Datenabfluss) [x] schon in PR #276 (E2) und auf main (E3), kein eigener Code. [dc-task:4266374048]
+3. E4 (Namen im Teilen-Link) [x] schon in PR #276, kein eigener Code. [dc-task:3245833748]
+4. A4 (Erinnerung vor Ablauf der Stornierung) [x] schon auf main (siehe A4 oben), nur der veraltete Test lädt jetzt `retention.js`. [dc-task:2976641752]
 5. A2 („Seit deinem letzten Besuch“)
 6. A9 (Entfernung und Top-POI im Panel)
 7. A29 (Parser-Rückfälle gegen DOM-Änderungen)
