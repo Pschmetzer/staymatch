@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 require('../extension/core.js');
 require('../extension/rank.js');
 require('../extension/extras.js');
+require('../extension/reminders.js');
 const { StayMatchRank: R, StayMatchExtras: X } = globalThis;
 
 test('R7-41: Preisanker und Sternepreis ohne Währung zeigen kein „€“, mit Währung schon', () => {
@@ -27,4 +28,11 @@ test('R7-41: „Rate den Preis“ ohne Währung nennt keine', () => {
   const text = JSON.stringify(all);
   assert.ok(text.includes('Preis pro Nacht'), text);
   assert.ok(!text.includes('€'), text);
+});
+
+test('R7-42: Preis pro Person und Kalendertext sind gruppiert', () => {
+  const r = R.scoreListing({ id: '1', totalPrice: 3704, isTotal: true, currency: '€' }, { people: 2, nights: 3 });
+  assert.match(r.priceLine.text, /3\.704 €.*1\.852 pro Person/);
+  const ics = globalThis.StayMatchReminders.ics({ 1: { id: '1', title: 'Loft', booked: { checkin: '2099-05-01', total: 3704.4, currency: '€' } } });
+  assert.ok(ics.includes('3.704 €'), ics);
 });

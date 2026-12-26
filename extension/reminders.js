@@ -80,7 +80,7 @@
       const b = i?.booked;
       if (!b || !DAY.test(b.checkin || '')) continue;
       const out = DAY.test(b.checkout || '') && b.checkout > b.checkin ? compact(b.checkout) : plusDay(b.checkin);
-      const desc = [i.url, b.people && t('rem.people', { n: +b.people }), b.total && `${Math.round(b.total)} ${b.currency || ''}`.trim()].filter(Boolean).join('\n');
+      const desc = [i.url, b.people && t('rem.people', { n: +b.people }), b.total && `${I18n.num(Math.round(b.total))} ${b.currency || ''}`.trim()].filter(Boolean).join('\n');
       ev.push(['BEGIN:VEVENT', `UID:staymatch-${i.id}@staymatch.pro`, `DTSTAMP:${stamp(now)}`, `DTSTART;VALUE=DATE:${compact(b.checkin)}`, `DTEND;VALUE=DATE:${out}`,
         `SUMMARY:${esc(i.title || t('rem.fallbackTitle'))}`, ...(i.locality ? [`LOCATION:${esc(i.locality)}`] : []), ...(desc ? [`DESCRIPTION:${esc(desc)}`] : []), 'END:VEVENT']);
       const cd = b.cancel ? parseCancelDate(b.cancel, { checkin: b.checkin, at: b.at }) : null;
