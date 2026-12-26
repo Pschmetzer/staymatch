@@ -40,6 +40,7 @@
 ## Grenzen (ehrlich)
 - Airbnb hat **keine öffentliche API**. Server-Scraping verstößt gegen die Nutzungsbedingungen und wird gesperrt. Deshalb sucht die App Viertel, und die Unterkünfte siehst du auf der Airbnb-Seite selbst.
 - Die Suchlink-Parameter (`checkin`, `checkout`, `adults`, `price_max`, Kartenbereich) sind nicht offiziell dokumentiert und können sich ändern. Ob `price_max` pro Nacht oder gesamt gilt, ist nicht bestätigt.
+- Airbnb zeigt seit April 2025 weltweit standardmäßig den Gesamtpreis inkl. aller Gebühren; ob Steuern enthalten sind, hängt vom Land ab ([Airbnb-Meldung](https://news.airbnb.com/total-price-display-is-now-standard-globally), in Europa laut [heise](https://heise.de/-10359524) teils schon seit 2019 samt Pflichtsteuern). `isTotal` ist also meist wahr. Das Plugin setzt das nicht voraus, sondern liest die Einheit aus der Preiszeile. Stand der Recherche: 26.12.2026, nicht auf der Seite selbst gemessen.
 - Die Seitenstruktur von Airbnb ändert sich oft. Die Erweiterung nutzt deshalb zuerst die URL und strukturierte Daten (JSON-LD) und lässt fehlende Felder weg.
 - Das Plugin liest nur die Suchseiten, die du selbst öffnest. Beim Blättern sammelt es deren Unterkünfte, die Top 3 gelten für alle gesehenen Seiten dieser Suche. Es läuft nur in Chrome-Browsern am Computer, nicht auf dem Handy.
 - Das Geschmacksprofil fließt nur mit kleinem Gewicht (5 %) in die Plugin-Wertung ein.
