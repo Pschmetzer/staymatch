@@ -132,6 +132,7 @@ input[type=range] { accent-color: var(--accent); width: 100%; min-height: 32px; 
 .demo { max-width: 960px; margin: 40px auto 0; } .demo video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 18px; } .demo figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
 .faq-mehr { color: var(--muted); margin-top: 18px; }
 .f .bsp { display: inline-block; margin-top: 10px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg2); font-size: 13px; color: var(--good); }
+.f .bsp.w { color: var(--warn); border-radius: 12px; }
 .cmp { width: 100%; max-width: 820px; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; font-size: 15px; }
 .cmp th, .cmp td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: middle; }
 .cmp thead th { border-top: 0; font-weight: 600; }
