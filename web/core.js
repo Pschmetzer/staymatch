@@ -153,7 +153,7 @@
     return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
   }
 
-  // Nominatim-Suche. lang: optional als accept-language-Parameter (Browser schickt stattdessen den Header).
+  // Nominatim-Suche. lang: accept-language-Parameter; App und Vorabladen nutzen ihn beide, so kommen dieselben Stadtnamen.
   // limit: Anzahl Treffer (App und Vorabladen: 5, dann StayMatch.placeChoices)
   function nominatimUrl(q, lang, limit = 1) {
     return `https://nominatim.openstreetmap.org/search?format=json&limit=${limit}${lang ? `&accept-language=${lang}` : ''}&q=${encodeURIComponent(q)}`;
@@ -318,8 +318,13 @@
     });
   }
   // @web-only-end
+  // Reise vorbei: der Abreisetag (checkout, JJJJ-MM-TT, Ortszeit) liegt vor heute. Ohne Abreisedatum läuft sie nicht ab.
+  function tripOver(trip, now = new Date()) {
+    const two = n => String(n).padStart(2, '0');
+    return /^\d{4}-\d{2}-\d{2}$/.test(trip?.checkout || '') && trip.checkout < `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  }
   const api = {
-    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
+    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm, tripOver,
   };
   // @web-only-start
   Object.assign(api, {

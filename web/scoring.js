@@ -850,10 +850,11 @@
     const by = new Map(cats.map(k => [k, []]));
     for (const p of pois) if (p.name && by.has(p.cat) && distM(a, p) < r) by.get(p.cat).push(p);
     const groups = [...by].map(([cat, list]) => {
-      list.sort((x, y) => (y.tags.wikidata ? 1 : 0) - (x.tags.wikidata ? 1 : 0) || distM(a, x) - distM(a, y));
+      // Cafés zählen als Chill, sind aber selten das Ziel: ohne Wikidata stehen sie hinter Parks und Stränden
+      list.sort((x, y) => (y.tags.wikidata ? 1 : 0) - (x.tags.wikidata ? 1 : 0) || isCafe(x) - isCafe(y) || distM(a, x) - distM(a, y));
       const seen = new Set();
       return [cat, list.filter(p => !seen.has(p.name) && !!seen.add(p.name)).slice(0, HL_PER_CAT)];
-    }).filter(([, list]) => list.length);
+    }).filter(([, list]) => list.length).sort(([x], [y]) => (y === 'sights') - (x === 'sights')); // Sehenswürdigkeiten zuerst
     grpCache.set(a, { pois, key, groups });
     return groups;
   }
