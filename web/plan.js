@@ -105,7 +105,21 @@
     }).sort((a, b) => !a.at - !b.at || a.at.localeCompare(b.at)); // ohne Zeit zuletzt
   }
 
-  const api = { arrivalPlan, parkingQuery, stationQuery, arrivalOf, annotateArrival, likeOf, likedMatches, TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
+  // Was isst man hier? (IDEEN 824): die häufigsten cuisine-Werte im Umkreis. „regional“ sagt ohne Land nichts.
+  const CUISINE_SKIP = new Set(['regional', 'yes', 'no', 'local', 'other', 'international', 'coffee_shop']);
+  const cuisineQuery = bbox => `[out:csv(::lat,::lon,cuisine;false)][timeout:60];nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["cuisine"](${bbox.map(x => (+x).toFixed(4)).join(',')});out center qt;`;
+  function topCuisines(a, points, r, max = 3, min = 2) {
+    const n = new Map();
+    for (const p of points) {
+      if (SM.distM(a, p) > r) continue;
+      // ein Lokal zählt je Küche einmal
+      for (const c of new Set(String(p.cuisine || '').toLowerCase().split(';').map(x => x.trim().replace(/ /g, '_')).filter(Boolean)))
+        if (!CUISINE_SKIP.has(c)) n.set(c, (n.get(c) || 0) + 1);
+    }
+    return [...n].filter(([, x]) => x >= min).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, max).map(([c]) => c);
+  }
+
+  const api = { cuisineQuery, topCuisines, arrivalPlan, parkingQuery, stationQuery, arrivalOf, annotateArrival, likeOf, likedMatches, TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
   root.StayMatchPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -182,3 +182,21 @@ test('823: Ankunftsplan eintragen, speichern und kopieren', dom, async () => {
   assert.equal(JSON.parse(w.localStorage.getItem('sm_arrivalplan')).key, 'Lena');
   assert.deepEqual(w.errors, []);
 });
+
+test('824: häufigste Küchen im Umkreis, je Lokal einmal', () => {
+  const SM = globalThis.StayMatch || (require('../web/scoring.js'), globalThis.StayMatch);
+  assert.ok(SM);
+  const a = { lat: 38.7, lon: -9.1 }, at_ = (cuisine, lat = 38.7) => ({ lat, lon: -9.1, cuisine });
+  const pts = [at_('tapas;ramen'), at_('tapas'), at_('Ramen'), at_('ramen;ramen'), at_('regional'), at_('regional'), at_('vegan'), at_('sushi', 39), at_('sushi', 39)];
+  assert.deepEqual(P.topCuisines(a, pts, 800), ['ramen', 'tapas']);
+});
+
+test('824: Knopf schreibt die Zeile auf die Karten', dom, async () => {
+  let pt;
+  const w = await boot(() => ['tapas;ice_cream', 'tapas;ice_cream', 'poke_bowl', 'poke_bowl', 'poke_bowl'].map(c => `${pt.lat}\t${pt.lon}\t${c}`).join('\n')), $ = id => w.document.getElementById(id);
+  pt = w.SMApp.view().ranked[0];
+  $('foodBtn').click();
+  await until(() => !$('foodBtn').disabled);
+  assert.match($('area-0').textContent, /Viel Poke bowl, Eis, Tapas\./);
+  assert.deepEqual(w.errors, []);
+});

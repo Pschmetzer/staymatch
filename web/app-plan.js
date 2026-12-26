@@ -238,5 +238,33 @@
   planBoxEl.addEventListener('toggle', () => { if (planBoxEl.open) drawPlan(); });
   onRender.push(() => { if (planBoxEl.open && !planBoxEl.contains(document.activeElement)) drawPlan(); });
 
+  // ---------- Was isst man hier? (IDEEN 824) ----------
+  const foodNames = {
+    italian: t('Italienisch'), pizza: t('Pizza'), burger: t('Burger'), chinese: t('Chinesisch'), japanese: t('Japanisch'), sushi: t('Sushi'), ramen: t('Ramen'), indian: t('Indisch'), thai: t('Thai'), vietnamese: t('Vietnamesisch'), asian: t('Asiatisch'),
+    mexican: t('Mexikanisch'), greek: t('Griechisch'), turkish: t('Türkisch'), kebab: t('Kebab'), french: t('Französisch'), spanish: t('Spanisch'), portuguese: t('Portugiesisch'), tapas: t('Tapas'), seafood: t('Fisch und Meeresfrüchte'), vegan: t('Vegan'), vegetarian: t('Vegetarisch'),
+    ice_cream: t('Eis'), sandwich: t('Sandwiches'), bakery: t('Gebäck'), chicken: t('Hähnchen'), korean: t('Koreanisch'), lebanese: t('Libanesisch'), german: t('Deutsch'), austrian: t('Österreichisch'), mediterranean: t('Mediterran'), breakfast: t('Frühstück'), steak_house: t('Steak'),
+  };
+  const foodName = c => (Object.hasOwn(foodNames, c) ? foodNames[c] : (c[0].toUpperCase() + c.slice(1)).replace(/_/g, ' '));
+  const foodBtn = button('foodBtn', t('🍜 Was isst man hier?')), foodOut = hint('foodOut');
+  panel.append(foodBtn, foodOut);
+  let food = null; // Punkte der aktuellen Stadt
+  onCity.push(() => { food = null; foodOut.textContent = ''; });
+  lines.push((a, v) => {
+    const top = food ? P.topCuisines(a, food, v.r) : [];
+    return top.length ? '🍜 ' + t('Viel {list}.', { list: top.map(foodName).join(', ') }) : '';
+  });
+  foodBtn.onclick = async () => {
+    const key = city;
+    foodBtn.disabled = true; foodOut.textContent = busy();
+    try {
+      const list = P.parsePoints(await overpass(P.cuisineQuery(bbox())), ['cuisine']);
+      if (key !== city) return;
+      food = list;
+      foodOut.textContent = list.length ? t('Die häufigsten Küchen stehen jetzt bei den Vierteln (laut OpenStreetMap).') : t('OpenStreetMap nennt hier keine Küchen.');
+      decorate(A.view());
+    } catch (e) { console.debug(e); if (key === city) foodOut.textContent = failed(); }
+    finally { foodBtn.disabled = false; }
+  };
+
   onRender.push(decorate); // nach allen lines
 })();
