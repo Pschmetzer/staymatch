@@ -313,3 +313,7 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 /* IDEEN 820 und 823: Zeile „Wer fährt mit?“ und Zeilen des Ankunftsplans */
 #who:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 .planrow input { width:auto; flex:1; min-width:0; }
+/* Extras für die Gruppe (app-reise.js) */
+#xHome label, #xSecret label.blk { flex-direction:column; align-items:stretch; }
+#xHome input { box-sizing:border-box; width:100%; min-width:0; }
+.xjoker select { width:auto; max-width:100%; }
