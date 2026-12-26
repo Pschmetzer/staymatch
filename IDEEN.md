@@ -963,7 +963,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 802. [x] 🟢 **Gemeinsame Lieblingsorte-Karte:** Jeder trägt vor Ort Tipps ein, die Gruppe sieht sie. (M) Status: PR – Abschnitt „Unsere Lieblingsorte“ auf /planen (Tipps mit Lageskizze und OSM-Links, geteilt über den Plan-Link, ohne Server und ohne Live-Abgleich) [dc-task:1266823878]
 
 ## P. Kreative Features: nach der Reise und zum Teilen 🟢
-803. 🟢 **Bewertungs-Helfer:** Aus den eigenen Notizen einen Entwurf für die Airbnb-Bewertung machen. (S)
+803. [x] 🟢 **Bewertungs-Helfer:** Aus den eigenen Notizen einen Entwurf für die Airbnb-Bewertung machen. (S) Status: PR – im Plugin-Popup unten „Bewertungs-Helfer“: je Zeile der Notiz Lob, Kritik oder weglassen, Entwurf auf Deutsch oder Englisch zum Kopieren; regelbasiert, deine Stichworte werden nicht übersetzt [dc-task:3395378982]
 804. 🟢 **Viertel-Quartett:** Jedes Viertel als Spielkarte mit Werten (Party 82, Chill 74 …), sammel- und teilbar. (S)
 805. 🟢 **„Wer passt wohin?“-Bild:** Jede Person mit ihrem Lieblingsviertel der Stadt, als Teilen-Bild. (S)
 806. 🟢 **Gruppen-Playlist** zur Stimmung des Viertels (Link zu einer passenden öffentlichen Playlist). (S)
