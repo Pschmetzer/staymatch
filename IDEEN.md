@@ -395,7 +395,7 @@ Ideen dazu:
 334. 🟢 Junggesellenabschied-Anbieter als Partner. (M) [rejected: Partner müsste der Betreiber selbst gewinnen und vertraglich binden; bezahlte Empfehlungen verlangen Werbekennzeichnung sowie geänderte Datenschutz- und Impressumsangaben. Ohne Partner gibt es nichts anzuzeigen] [dc-task:3493565284]
 335. ✅ 🟢 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten (statisch generiert). (M) Status: PR (Abschnitt „Beste Viertel in <Stadt> für Gruppen“ auf allen Stadtseiten DE und EN, aus den eigenen Daten erzeugt; keine eigenen Doppelseiten) [dc-task:2520586650]
 336. ✅ 🟢 Viertel-Rankings als teilbare Inhalte (Social Media). (S) Status: PR (Knopf „Rangliste teilen“ unter jeder Rangliste der Stadtseiten: Teilen-Dialog oder Kopieren, Text mit Plätzen und Link) [dc-task:2777603209]
-337. 🟢 Product-Hunt-Launch. (S)
+337. ✅ 🟢 Product-Hunt-Launch. (S) Status: PR (Texte und Prüfliste in docs/launch/product-hunt.md; das Einreichen macht ein Mensch) [dc-task:0670606401]
 338. 🟢 Reddit/Foren: r/solotravel, r/travel, Junggesellenabschied-Gruppen. (S)
 339. 🟢 Instagram/TikTok-Reels: „Wo ihr in Barcelona wohnen solltet“. (S)
 340. 🟢 Analytics ohne Cookies (Vercel Web Analytics) – was nutzen Leute? (S)
