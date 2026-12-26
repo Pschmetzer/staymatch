@@ -51,7 +51,31 @@
       }).catch(failed);
     } catch {}
   }
+  // „Mal was Neues“ (I-652), nur auf Wunsch (sm_fresh): Lage der Unterkünfte, deren Seite du vor mehr als 14 Tagen angesehen hast,
+  // als gerundete Koordinaten an die Website geben (keine Titel, keine IDs). Jüngere zählen nicht: das ist die laufende Planung.
+  const RECENT_MS = 14 * 864e5;
+  function visited() {
+    try {
+      const done = () => window.dispatchEvent(new Event('staymatch:visited'));
+      if (localStorage.getItem('sm_fresh') !== 'true') {
+        if (localStorage.getItem('sm_visited') !== null) { localStorage.removeItem('sm_visited'); done(); }
+        return;
+      }
+      Promise.resolve(chrome.storage.local.get(null)).then(all => {
+        const seen = new Set();
+        for (const [k, v] of Object.entries(all || {})) {
+          if (!k.startsWith('l:') || !(v?.visits > 0) || !(Date.now() - (v.visitAt || v.lastSeen) > RECENT_MS)) continue;
+          const lat = num(v.lat, -90, 90), lon = num(v.lon, -180, 180);
+          if (lat !== undefined && lon !== undefined) seen.add(JSON.stringify([+lat.toFixed(3), +lon.toFixed(3)]));
+        }
+        localStorage.setItem('sm_visited', `[${[...seen].slice(-500).join(',')}]`);
+        done();
+      }).catch(() => {});
+    } catch {}
+  }
   sync();
+  visited();
+  window.addEventListener('staymatch:fresh', visited);
   window.addEventListener('staymatch:trip', sync); // Web-App feuert das nach jeder Suche
   // R7: in einem anderen Tab der Web-App gerechnet → kommt als storage-Event an
   window.addEventListener('storage', e => { if (!e || e.key === 'sm_trip' || e.key === null) sync(); });
