@@ -942,8 +942,9 @@
     .why { max-height: 100%; overflow: auto; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; font: 12px/1.4 system-ui, sans-serif; overflow-wrap: anywhere; --bg: #fff; --fg: #1d1d1f; --line: #e4e2dc; --warn: #9a5b00; --accent: #5b47d6; background: var(--bg); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
     @media (prefers-color-scheme: dark) { .why:not(.light) { --bg: #1e1e22; --fg: #f2f2f4; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; } }
     .why.dark { --bg: #1e1e22; --fg: #f2f2f4; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; }
+    .acts { position: sticky; bottom: -8px; margin: 0 -10px -8px; padding: 4px 10px 8px; background: var(--bg); display: flex; flex-wrap: wrap; gap: 6px; }
     ul { margin: 4px 0 6px; padding-left: 16px; } li.warn { color: var(--warn); }
-    button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; margin-right: 6px; cursor: pointer; }
+    button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; cursor: pointer; }
     button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`;
   function showWhy(card, badge, l, privateNames) {
     let host = card.querySelector('[data-staymatch-why]');
@@ -964,8 +965,8 @@
     const box = h('div', { class: 'why' + themeClass(), role: 'group', 'aria-label': t('search.badge.why', { title: cut(l.title || l.kind, 40) }), style: 'pointer-events:auto' },
       h('b', {}, t('search.badge.why', { title: cut(l.title || l.kind, 40) })),
       reasons.length || warns.length ? h('ul', {}, reasons.map(x => h('li', {}, x)), warns.map(x => h('li', { class: 'warn' }, SMC.warnText('⚠️ ' + x)))) : h('div', {}, t('search.badge.noReason')),
-      h('button', { 'data-why': 'panel', onclick: () => { lastView.openBadge = null; lastView.whyId = l.id; const panelBox = SMC.rootOf('sm-search')?.querySelector('.box'); if (panelBox) SMC.setMin(panelBox, 'sm-search', false); renderSearch(); applyBadges(); } }, t('search.badge.compare')),
-      h('button', { 'data-why': 'close', onclick: close }, t('search.close')));
+      h('div', { class: 'acts' }, h('button', { 'data-why': 'panel', onclick: () => { lastView.openBadge = null; lastView.whyId = l.id; const panelBox = SMC.rootOf('sm-search')?.querySelector('.box'); if (panelBox) SMC.setMin(panelBox, 'sm-search', false); renderSearch(); applyBadges(); } }, t('search.badge.compare')),
+      h('button', { 'data-why': 'close', onclick: close }, t('search.close'))));
     box.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
     const had = root.activeElement?.getAttribute('data-why');
     root.replaceChildren(h('style', {}, WHY_CSS), box);
