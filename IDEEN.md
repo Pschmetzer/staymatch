@@ -558,8 +558,8 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 458. 🟠 Englische Version (`/en`) mit `hreflang`. (M)
 459. [x] 🟠 Eigene Domain (z. B. staymatch.app), danach Weiterleitung der Vercel-Adresse. (S) Status: PR (staymatch.pro ist die eigene Domain; die alte Vercel-Adresse bekommt noindex statt einer Umleitung, so in ENTSCHEIDUNGEN-runde7 Punkt 3, weil gespeicherte Daten am alten Ursprung hängen) [dc-task:3262825966]
 460. ✅ 🟠 Saubere Adressen: `/app` statt `/app.html` per `cleanUrls`. (S)
-461. 🟠 „So funktioniert's“ mit kurzen Loop-Animationen je Schritt. (M)
-462. 🟠 Abschnitt „Für wen?“ (Junggesellenabschied, Städtetrip, Familie, Firmen-Offsite) mit je einem Beispiel. (S)
+461. [x] 🟠 „So funktioniert's“ mit kurzen Loop-Animationen je Schritt. (M) Status: PR (CSS-Loops in web/demo.css, anhaltbar, bei reduzierter Bewegung stehend; DE und EN) [dc-task:0572683452]
+462. [x] 🟠 Abschnitt „Für wen?“ (Junggesellenabschied, Städtetrip, Familie, Firmen-Offsite) mit je einem Beispiel. (S) Status: PR (Abschnitt gab es schon; ergänzt um Junggesellenabschied und Firmen-Offsite; DE und EN) [dc-task:2908098519]
 463. 🟠 Stimmen von echten Nutzerinnen erst, wenn es sie gibt. Bis dahin keine erfundenen Zitate. (—)
 464. 🟠 Zähler „X Städte, Y Viertel bewertet“ aus echten Daten. (S)
 465. 🟠 Newsletter/Warteliste fürs Web-Store-Release (ohne Tracking, z. B. Formular-Dienst in der EU). (S)

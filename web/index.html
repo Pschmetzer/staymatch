@@ -35,6 +35,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="demo.css">
 
 <script src="theme-home.js"></script>
 </head>
@@ -142,10 +143,11 @@
     <p class="intro">Statt jede Wohnung einzeln anzuklicken, siehst du auf einen Blick, welche passt und warum.</p>
     <picture class="photo wide"><img src="media/laptop-hell-1280.webp" srcset="media/laptop-hell-640.webp 640w, media/laptop-hell-1280.webp 1280w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
     <div class="steps">
-      <div class="step"><h3>Plugin installieren</h3><p>Einmal im Browser am Computer einrichten, dauert etwa eine Minute. Kein Konto, keine Anmeldung.</p></div>
-      <div class="step"><h3>Ganz normal suchen</h3><p>Stadt und Datum auf Airbnb eingeben. Im StayMatch-Panel Budget pro Nacht und Wünsche wählen, etwa ganze Unterkunft oder Superhost.</p></div>
-      <div class="step"><h3>Top 3 nehmen</h3><p>Jede Karte bekommt einen Punktwert, die drei besten stehen oben mit Begründung. Du kennst die Stadt nicht? Der <a href="/app" data-app>Viertel-Finder</a> sucht vorher das Viertel, das zu dir passt.</p></div>
+      <div class="step"><div class="demo d1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i><b class="ext">S</b></span><span class="ok">✓</span></div><h3>Plugin installieren</h3><p>Einmal im Browser am Computer einrichten, dauert etwa eine Minute. Kein Konto, keine Anmeldung.</p></div>
+      <div class="step"><div class="demo d2" aria-hidden="true"><span class="bar"><i class="typed"></i></span><span class="chips"><span>€</span><span>★</span><span>🛏</span></span></div><h3>Ganz normal suchen</h3><p>Stadt und Datum auf Airbnb eingeben. Im StayMatch-Panel Budget pro Nacht und Wünsche wählen, etwa ganze Unterkunft oder Superhost.</p></div>
+      <div class="step"><div class="demo d3" aria-hidden="true"><span class="row"><b>1</b><span><i></i></span></span><span class="row"><b>2</b><span><i></i></span></span><span class="row"><b>3</b><span><i></i></span></span></div><h3>Top 3 nehmen</h3><p>Jede Karte bekommt einen Punktwert, die drei besten stehen oben mit Begründung. Du kennst die Stadt nicht? Der <a href="/app" data-app>Viertel-Finder</a> sucht vorher das Viertel, das zu dir passt.</p></div>
     </div>
+    <label class="demo-stop"><input type="checkbox"> Animationen anhalten</label>
   </div>
 </section>
 
@@ -283,12 +285,14 @@
   <div class="wrap">
     <span class="eyebrow">Für wen?</span>
     <h2>Für alle, die nicht stundenlang suchen wollen.</h2>
-    <p class="intro">Fünf Beispiele. Keine echten Nutzerstimmen, nur Szenarien.</p>
+    <p class="intro">Sieben Beispiele. Keine echten Nutzerstimmen, nur Szenarien.</p>
     <div class="grid two">
       <div class="f"><picture><img src="media/allein-1280.webp" srcset="media/allein-640.webp 640w, media/allein-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Städtetrip allein</h3><p>Ganze Wohnung, ruhig, nah an Cafés und Bahn, höchstens 120 € pro Nacht. StayMatch zeigt die drei, die das erfüllen.</p><p class="more"><a href="#plugin">Plugin holen <span aria-hidden="true">↓</span></a></p></div></div>
       <div class="f"><picture><img src="media/zuzweit-1280.webp" srcset="media/zuzweit-640.webp 640w, media/zuzweit-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Wochenende zu zweit</h3><p>Superhost, viele gute Bewertungen, kein Hotelzimmer. Du vergleichst nur noch drei, mit Begründung.</p><p class="more"><a href="#plugin">Plugin holen <span aria-hidden="true">↓</span></a></p></div></div>
       <div class="f"><picture><img src="media/workation-1280.webp" srcset="media/workation-640.webp 640w, media/workation-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Workation</h3><p>Gutes WLAN und Ruhe zählen mehr als die Partymeile. StayMatch warnt, wenn andere Gäste über WLAN oder Lärm klagen.</p><p class="more"><a href="#plugin">Plugin holen <span aria-hidden="true">↓</span></a></p></div></div>
       <div class="f"><picture><img src="media/gruppe-1280.webp" srcset="media/gruppe-640.webp 640w, media/gruppe-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Mit Freunden</h3><p>Die Hälfte will feiern, die anderen Ruhe. Der Viertel-Finder sucht das Viertel, in dem alle zufrieden sind, und prüft die Betten.</p><p class="more"><a href="/app" data-app>Viertel für die Gruppe finden →</a></p></div></div>
+      <div class="f"><div class="txt"><h3>Junggesellenabschied</h3><p>Acht Leute, zwei Nächte, alle mitten drin. Der Viertel-Finder sucht mit dem Typ Party das passende Viertel, das Plugin warnt bei zu wenigen Betten. Schau in die Hausregeln: Viele Gastgeber verbieten Partys.</p><p class="more"><a href="/app" data-app>Viertel zum Feiern finden →</a></p></div></div>
+      <div class="f"><div class="txt"><h3>Firmen-Offsite</h3><p>Sechs Kolleginnen und Kollegen, ruhig, mit gutem WLAN. Im Panel „jede Person eigenes Bett“ wählen; StayMatch warnt, wenn andere Gäste über WLAN oder Lärm klagen.</p><p class="more"><a href="#plugin">Plugin holen <span aria-hidden="true">↓</span></a></p></div></div>
       <div class="f wide"><div class="txt"><h3>Familie mit Kindern</h3><p>Genug echte Betten für alle und Spielplätze in der Nähe. Das Plugin warnt bei zu wenigen Betten, der Viertel-Finder hat den Typ Familie.</p><p class="more"><a href="/app" data-app>Viertel für die Familie finden →</a></p></div></div>
     </div>
   </div>
