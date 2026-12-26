@@ -64,3 +64,13 @@ test('Zusatzdaten: Lärm je Viertel aus Straßen- und Gleisstücken', async () =
   assert.ok(r.rows[0][i] > 30);
   assert.equal(r.rows[1][i], 1);
 });
+
+test('Öffnungszeiten: bis 2 Uhr zählt als spät, und späte Bars zählen mehr', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  for (const s of ['24/7', 'Mo-Su 18:00-02:00', 'Fr,Sa 20:00-05:00', '18:00-26:00', 'Mo-Th 17:00-00:00; Fr-Sa 17:00-03:00', '00:00-24:00']) assert.ok(D.opensLate(s), s);
+  for (const s of ['', 'Mo-Su 10:00-22:00', '18:00-01:00', '06:00-09:00', '12:00-00:00', '18:00+']) assert.ok(!D.opensLate(s), s);
+  const sum = tags => SM.scoreAreas([A()], at('party', 1, tags), 800)[0].sums.party;
+  assert.equal(sum({ late: 1 }), 1.5 * sum({}));
+  const r = D.applyEnrichment(['lat', 'lon', 'place', 'name', 'amenity'], [[41.4, 2.16, '', 'B', 'bar']], [{ lat: 41.4, lon: 2.16, tags: { amenity: 'bar', opening_hours: '18:00-03:00' } }]);
+  assert.equal(r.rows[0][r.fields.indexOf('late')], 1);
+});

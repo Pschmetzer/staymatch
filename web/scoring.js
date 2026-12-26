@@ -105,7 +105,8 @@
   const areaOf = p => (p.tags && +p.tags.area) || 0;
   const parkWeight = m2 => (m2 ? Math.max(0.3, Math.min(4, Math.sqrt(m2 / 10000))) : 1);
   // Gewicht eines Orts in der Wertung (nicht bei den Anzahlen)
-  const poiWeight = p => (p.cat === 'chill' ? parkWeight(areaOf(p)) : 1);
+  const LATE_WEIGHT = 1.5; // Bar oder Club, die bis mindestens 2 Uhr offen hat (Spalte late, nur vorab geladene Städte)
+  const poiWeight = p => (p.cat === 'chill' ? parkWeight(areaOf(p)) : (p.cat === 'party' || p.cat === 'clubs') && p.tags && p.tags.late ? LATE_WEIGHT : 1);
   function dedupePois(pois) {
     const cell = 0.003, grid = new Map(), out = new Set();
     for (const p of [...pois].sort(byRank)) {

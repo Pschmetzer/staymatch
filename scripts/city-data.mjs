@@ -118,7 +118,7 @@ export function buildCity(meta, fields, rows) {
 
 // ---- Zusatzdaten (zweite Abfrage, nur beim Vorabladen): Werte, die die CSV-Abfrage nicht liefern kann. ----
 // Sie stehen in eigenen Spalten (positive Zahlen, leer = unbekannt); ältere Dateien ohne sie werten wie bisher.
-export const EXTRA_COLUMNS = ['area', 'noise'];
+export const EXTRA_COLUMNS = ['area', 'noise', 'late'];
 const PARK_FILL = 0.6; // grob: Anteil der Bounding-Box, den ein Park füllt
 const NOISE_M = 200; // Umkreis um den Viertelpunkt, in dem Straßen und Gleise zählen
 const NOISE_FULL = 1000; // so viele Meter Hauptstraße/Gleis im Umkreis = lauteste Stufe (100)
@@ -129,18 +129,32 @@ export function enrichQuery(bbox) {
   const b = bbox.map(x => x.toFixed(4)).join(',');
   return `[out:json][timeout:90];
 nwr["leisure"~"^(park|garden)$"](${b});out tags bb;
-(way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b}););out tags geom;`;
+(way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b}););out tags geom;
+nwr["amenity"~"^(bar|pub|biergarten|nightclub)$"]["opening_hours"](${b});out tags center;`;
 }
 
-const midOf = e => e.bounds ? { lat: (e.bounds.minlat + e.bounds.maxlat) / 2, lon: (e.bounds.minlon + e.bounds.maxlon) / 2 } : { lat: e.lat, lon: e.lon };
+const midOf = e => e.center ? e.center : e.bounds ? { lat: (e.bounds.minlat + e.bounds.maxlat) / 2, lon: (e.bounds.minlon + e.bounds.maxlon) / 2 } : { lat: e.lat, lon: e.lon };
 const posKey = (lat, lon) => `${(+lat).toFixed(4)},${(+lon).toFixed(4)}`;
+
+// Hat der Ort (an irgendeinem Tag) mindestens bis 2 Uhr offen? Grobe Auswertung von opening_hours: rund um die Uhr
+// oder eine Spanne, die nach Mitternacht frühestens um 2 Uhr (höchstens 9 Uhr) endet, auch als „26:00“ geschrieben.
+export function opensLate(hours) {
+  const s = String(hours || '');
+  if (/^\s*24\/7/.test(s)) return true;
+  for (const m of s.matchAll(/(\d{1,2}):\d{2}\s*-\s*(\d{1,2}):\d{2}/g)) {
+    const from = +m[1], to = +m[2];
+    if (to >= 26 || (to >= 2 && to <= 9 && to < from) || (from === 0 && to === 24)) return true;
+  }
+  return false;
+}
+const BAR_AMENITIES = ['bar', 'pub', 'biergarten', 'nightclub'];
 
 // rows + Antwort-Elemente → { fields, rows } mit den Zusatzspalten. Reine Funktion.
 export function applyEnrichment(fields, rows, elements) {
   const all = [...fields, ...EXTRA_COLUMNS.filter(f => !fields.includes(f))];
   const I = Object.fromEntries(all.map((f, i) => [f, i]));
   const out = rows.map(r => all.map((f, i) => (EXTRA_COLUMNS.includes(f) ? '' : r[i] ?? '')));
-  const parks = new Map(), segs = []; // segs: [lat, lon, Länge in m] je Teilstück
+  const late = new Set(), parks = new Map(), segs = []; // segs: [lat, lon, Länge in m] je Teilstück
   for (const e of elements) {
     const t = e.tags || {}, p = midOf(e);
     if ((t.leisure === 'park' || t.leisure === 'garden') && e.bounds) {
@@ -149,6 +163,7 @@ export function applyEnrichment(fields, rows, elements) {
       const k = posKey(p.lat, p.lon);
       if (m2 > (parks.get(k) || 0)) parks.set(k, m2);
     }
+    if (BAR_AMENITIES.includes(t.amenity) && opensLate(t.opening_hours)) late.add(posKey(p.lat, p.lon));
     if ((t.highway || t.railway === 'rail') && e.geometry) for (let i = 1; i < e.geometry.length; i++) {
       const a = e.geometry[i - 1], c = e.geometry[i], len = C.distM(a, c);
       // lange Geraden (Gleise) in Stücke von höchstens 50 m teilen, sonst zählt die Lage der Mitte für alles
@@ -157,6 +172,7 @@ export function applyEnrichment(fields, rows, elements) {
   }
   for (const r of out) {
     if (r[I.leisure] === 'park' || r[I.leisure] === 'garden') r[I.area] = parks.get(posKey(r[0], r[1])) || '';
+    if (BAR_AMENITIES.includes(r[I.amenity]) && late.has(posKey(r[0], r[1]))) r[I.late] = 1;
     if (r[I.place] && segs.length) { // 1..101: 0 hieße „leer“, 1 = keine Straße und kein Gleis in der Nähe
       const at = { lat: +r[0], lon: +r[1] }, dLat = NOISE_M / mLat;
       let len = 0;
