@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Google Maps, Quellenangabe, Ortssuche (IDEEN 121, 166, 167)
+- Jede Viertel-Karte hat einen Link „Google Maps ↗“.
+- Bildkarte, kopierter Text und Druckansicht nennen „© OpenStreetMap-Mitwirkende (ODbL)“.
+- Die Ortssuche fragt höchstens einmal pro Sekunde an und merkt sich Treffer, solange die Seite offen ist.
+
 ### Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)
 - Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.
 - Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.
@@ -61,6 +66,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: „Hier merken“ speichert eine Unterkunft von jeder Seite mit selbst eingetragenem Preis (neue Berechtigung „activeTab“).
 - Zum Selbstbauen: Lesezeichen für Safari und Handy sowie ein Userscript.
 - Viertel-Finder: Liegt ein Montag in eurer Reise, steht dabei, wie viele Museen dann zu haben.
+
 ## [Unveröffentlicht] - 2026-12-26
 
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)

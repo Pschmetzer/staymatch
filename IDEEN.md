@@ -149,7 +149,7 @@ Ideen dazu:
 118. 🟠 Leerer Zustand mit Beispielbild statt nur Text. (S)
 119. 🟠 Onboarding in 3 Schritten für Erstnutzer. (S)
 120. 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S)
-121. 🟠 „In Google Maps öffnen“ pro Viertel. (S)
+121. [x] 🟠 „In Google Maps öffnen“ pro Viertel. (S) Status: PR, Link „Google Maps ↗“ auf jeder Viertel-Karte [dc-task:3259392434]
 122. 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S)
 123. 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S)
 124. 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S)
@@ -201,18 +201,18 @@ Ideen dazu:
 161. ✅ 🟠 „Alle Daten löschen“-Knopf im Popup. (S)
 162. ✅ 🟠 Import der eigenen Daten (JSON) für Gerätewechsel. (S)
 163. 🟠 Keine Airbnb-Bilder im Popup laden, wenn Nutzer das nicht will (Tracking über Bild-CDN). (S)
-164. 🟠 Hinweis „nicht mit Airbnb verbunden“ auch in der Web-App und im Store-Eintrag. (S)
-165. 🟠 Markenrecht: Button-Text „auf Airbnb ansehen“ ist ok, aber kein Airbnb-Logo, keine Farbe nachahmen. (S)
-166. 🟠 Nominatim-Nutzungsrichtlinie einhalten: max. 1 Anfrage/s, kein Autocomplete im Sekundentakt. (S)
-167. 🟠 OSM-Attribution auch im Ergebnis-Export. (S)
-168. 🟠 Dependabot/Renovate für Leaflet-Version. (S)
-169. 🟠 Commit-E-Mail: GitHub-noreply-Adresse statt privater Mail für künftige Commits. (S)
+164. [x] 🟠 Hinweis „nicht mit Airbnb verbunden“ auch in der Web-App und im Store-Eintrag. (S) Status: erledigt, bereits auf main (Fußzeile von web/app.html und web/en/app.html, Startseite, Stadtseiten, STORE.md deutsch und englisch) [dc-task:2721356607]
+165. [x] 🟠 Markenrecht: Button-Text „auf Airbnb ansehen“ ist ok, aber kein Airbnb-Logo, keine Farbe nachahmen. (S) Status: erledigt, bereits auf main (eigenes violettes Zeichen, kein Airbnb-Logo, keine Airbnb-Farbe im Code; Regel für den Store in STORE.md) [dc-task:3136989420]
+166. [x] 🟠 Nominatim-Nutzungsrichtlinie einhalten: max. 1 Anfrage/s, kein Autocomplete im Sekundentakt. (S) Status: PR, Ortssuche höchstens 1 Anfrage pro Sekunde und Treffer im Arbeitsspeicher; keine Autovervollständigung [dc-task:3976443630]
+167. [x] 🟠 OSM-Attribution auch im Ergebnis-Export. (S) Status: PR, Quelle mit © und ODbL auch auf der Bildkarte, im kopierten Text und in der Druckansicht (GeoJSON, KML, Steckbrief und Story-Bild hatten sie schon) [dc-task:3368993159]
+168. [x] 🟠 Dependabot/Renovate für Leaflet-Version. (S) Status: erledigt, bereits auf main (Dependabot sieht die mitgelieferte Kopie nicht; stattdessen prüft der CI-Job „vendor“ Leaflet wöchentlich gegen npm, .github/scripts/check-vendor.mjs) [dc-task:0996290012]
+169. [x] 🟠 Commit-E-Mail: GitHub-noreply-Adresse statt privater Mail für künftige Commits. (S) Status: erledigt, bereits auf main (.githooks/pre-commit verlangt eine noreply-Adresse, nach `npm run setup`; siehe 378). In GitHub selbst zusätzlich „Keep my email addresses private“ einschalten [dc-task:3161939383]
 
 ## 7. Chrome-Erweiterung: Verbesserungen 🧩
 
-170. 🟠 Eigene Reisen erfassen: Seite „Reisen“ auslesen, wenn du sie öffnest → „wo war ich schon“. (S)
-171. 🟠 Wunschlisten auslesen, wenn du sie öffnest. (S)
-172. 🟠 Eigene geschriebene Bewertungen auslesen → stärkstes Geschmackssignal. (S)
+170. [rejected: das Plugin ist auf /trips* bewusst ausgeschlossen (R8 E5, Datensparsamkeit, per Test gesichert); „wo war ich schon“ deckt die Markierung „gebucht“ ab] 🟠 Eigene Reisen erfassen: Seite „Reisen“ auslesen, wenn du sie öffnest → „wo war ich schon“. (S) [dc-task:1588373651]
+171. [x] 🟠 Wunschlisten auslesen, wenn du sie öffnest. (S) Status: erledigt, bereits auf main (geöffnete Wunschlisten /wishlists/<id> werden gelesen und bewertet, Herz-Zustand inklusive) [dc-task:1647126304]
+172. [rejected: Aufbau der Seite mit eigenen Bewertungen ist ohne Airbnb-Konto nicht prüfbar, und ohne sicheren Bezug zur Unterkunft wäre es kein Geschmackssignal; 👍/👎, 1–5 Sterne, Etiketten und Notizen liefern das schon. Mit einer gespeicherten Beispielseite neu prüfen] 🟠 Eigene geschriebene Bewertungen auslesen → stärkstes Geschmackssignal. (S) [dc-task:0992220180]
 173. ✅ 🟠 Suchseiten bewerten (siehe Abschnitt 0). (M)
 174. 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M)
 175. ✅ 🟠 Gruppe zwischen Web-App und Plugin synchronisieren (`externally_connectable`). (S)

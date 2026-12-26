@@ -568,6 +568,21 @@ const errorText = e => {
   if (cspBlock && Date.now() - cspBlock.at < 60000) return t('Der Browser hat einen Abruf blockiert (Sicherheitsrichtlinie, {host}). Das ist kein Netzfehler. Bitte melde es uns.', { host: cspBlock.host || '?' });
   return t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.');
 };
+// Nutzungsregeln von Nominatim: höchstens 1 Anfrage pro Sekunde, Ergebnisse zwischenspeichern (hier: solange die Seite offen ist)
+const GEO_GAP_MS = 1100, geoCache = new Map();
+let geoNext = 0;
+async function nominatim(city, signal) {
+  const url = C.nominatimUrl(city, LANG, 5); // Sprache als Parameter, wie beim Vorabladen (gleiche Stadtnamen)
+  if (geoCache.has(url)) return geoCache.get(url);
+  while (Date.now() < geoNext) await new Promise(ok => setTimeout(ok, geoNext - Date.now()));
+  if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
+  geoNext = Date.now() + GEO_GAP_MS;
+  const r = await fetch(url, { signal });
+  if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
+  const results = await r.json();
+  geoCache.set(url, results);
+  return results;
+}
 const GEOCODE_MS = 15000; // R6-238: hängt Nominatim, bliebe sonst „Schritt 1 von 3“ stehen (ohne AbortSignal.any: ältere Browser)
 async function geocode(city, signal, accept) { // accept: nur solche Treffer (Reiseziel); der Ankerpunkt sucht auch Bahnhöfe
   const ctrl = new AbortController(), stop = () => ctrl.abort();
@@ -576,9 +591,7 @@ async function geocode(city, signal, accept) { // accept: nur solche Treffer (Re
   if (signal) { if (signal.aborted) stop(); signal.addEventListener('abort', stop); }
   let results;
   try {
-    const r = await fetch(C.nominatimUrl(city, LANG, 5), { signal: ctrl.signal }); // Sprache als Parameter, wie beim Vorabladen (gleiche Stadtnamen)
-    if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
-    results = await r.json();
+    results = await nominatim(city, ctrl.signal);
   } catch (e) {
     if (late) throw SM.failure('server', t('Die Ortssuche antwortet nicht – bitte gleich nochmal versuchen.'));
     netFail(e);
