@@ -885,7 +885,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 643. **R7-643** 💡 **Etappen-Kopiertext** Gebuchte Etappen in Reihenfolge mit Daten, Viertel und Preis pro Kopf als ein Text für den Gruppenchat. Aus Gebucht-Status und `shareText`. (S) [x] Bereits auf main: Popup „Gebuchte Etappen kopieren“ (tripsText in extension/extras.js) mit Reihenfolge, Daten, Viertel und Preis pro Kopf. [dc-task:0278523332]
 644. **R7-644** 💡 **Wechselkosten bei Roadtrips** Plant ihr 3 Unterkünfte in 5 Tagen, rechnet StayMatch die Reinigungsgebühren jedes Wechsels zusammen: „Wechsel kosten euch 180 €“. (S) [x] Bereits auf main: tripsText (extension/extras.js) summiert die Reinigungsgebühren der Wechsel gebuchter Etappen. [dc-task:3336571928]
 645. **R7-645** 💡 **Check-out-Check-in-Kette** Für aufeinanderfolgende Etappen prüfen, ob Check-out der einen, Fahrzeit und Check-in der nächsten zusammenpassen: „11 Uhr raus, 4 h Fahrt, Check-in erst ab 16 Uhr“ (Zeiten aus `houseRules`). (S) [x] Check-in/Check-out-Zeiten aus den Hausregeln; Etappen-Text und Popup prüfen direkt aufeinanderfolgende gebuchte Etappen mit geschätzter Fahrzeit. [dc-task:2499822984]
-646. **R7-646** 💡 **Storno-Kette** Zeigt für alle Etappen, welche bis wann kostenlos stornierbar sind, damit eine geplatzte Etappe nicht die ganze Reise teuer macht (`cancellation`, parse.js). (S)
+646. **R7-646** 💡 **Storno-Kette** Zeigt für alle Etappen, welche bis wann kostenlos stornierbar sind, damit eine geplatzte Etappe nicht die ganze Reise teuer macht (`cancellation`, parse.js). (S) [x] Bereits auf main: tripsText nennt je gebuchter Etappe „Storno: kostenlos bis …“ bzw. „nicht kostenlos oder unbekannt“ (extension/extras.js). [dc-task:3921936461]
 
 ### Wiederkehrende Reisende
 
