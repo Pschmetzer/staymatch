@@ -72,18 +72,18 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 56. ✅⚪ Funktionen-Karte „Merkt sich, was du gesehen hast“ mit Mini-Beispiel „Preis −12 € seit Montag“. [x] _(Status: PR; Mini-Beispiel im Wortlaut des Plugins (Prozent seit dem ersten Besuch, nicht „−12 € seit Montag“))_ [dc-task:3107918794]
 57. ✅⚪ Gruppen-Beispiel heißt „Altstadt“, Hero zeigt Barcelona: „Gòtic“ verwenden, damit es eine Geschichte ist.
 58. ✅⚪ Schluss-Abschnitt: „Weniger klicken, schneller buchen.“ ok, Unterzeile wiederholt den Hero. Lieber konkreter Nutzen.
-59. ⏭️⚪ Eyebrow „Warum nicht einfach sortieren?“ in die Navigation aufnehmen oder als Vergleichstabelle (3 Zeilen ✓/✗) kompakter. _(Nicht umgesetzt: offen, Vergleich bleibt als zwei Karten)_
+59. ✅⚪ Eyebrow „Warum nicht einfach sortieren?“ in die Navigation aufnehmen oder als Vergleichstabelle (3 Zeilen ✓/✗) kompakter. [x] _(Status: PR; Tabelle mit 3 Zeilen statt zwei Karten, DE und EN. Kein weiterer Navigationspunkt, die Leiste hat schon 9)_ [dc-task:3367599327]
 60. ✅⚪ Einheitliches Du/Ihr: Gruppen-Texte wechseln zwischen „du“ und „eure“ (twitter:description).
-61. ⏭️⚪ „Workation“-Szenario: WLAN-Warnung mit Beispiel-Stichwort („‚WLAN langsam‘ in 3 Bewertungen“). _(Nicht umgesetzt: offen, klein)_
-62. ⏭️⚪ Kleiner Abschnitt „Was ist neu“ (letzte 3 Einträge aus `CHANGELOG.md`). _(Nicht umgesetzt: offen)_
+61. ✅⚪ „Workation“-Szenario: WLAN-Warnung mit Beispiel-Stichwort („‚WLAN langsam‘ in 3 Bewertungen“). [x] _(Status: PR; Beispiel im Wortlaut des Plugins: „⚠️ WLAN (3×)“, DE und EN)_ [dc-task:1541290729]
+62. ⏭️⚪ Kleiner Abschnitt „Was ist neu“ (letzte 3 Einträge aus `CHANGELOG.md`). [rejected: CHANGELOG.md gibt es nur auf Deutsch und als Entwicklernotiz; die englische Seite bräuchte bei jedem Eintrag eine Übersetzung. Die Änderungen stehen schon im Atom-Feed /feed.xml] [dc-task:3147891784]
 
 ## F. Navigation und Aufbau
 63. ✅🟠 Viertel-Finder (`/app`) fehlt in der Navigation. Als zweiten Knopf oder Link ergänzen.
 64. ✅🟠 Sprachumschalter DE/EN (läuft in eigener Sitzung).
 65. ✅⚪ Aktiver Navigationspunkt beim Scrollen hervorheben (IntersectionObserver).
 66. ✅⚪ Handy: horizontale Link-Leiste zeigt nicht, dass sie scrollt. Verlauf am Rand oder Menü-Knopf.
-67. ⏭️⚪ „Grenzen“ in die FAQ-Navigation oder unter FAQ als Teil davon. _(Nicht umgesetzt: Grenzen bleiben eigener Abschnitt direkt nach der FAQ)_
-68. ⏭️⚪ „Nach oben“-Knopf auf langen Handy-Seiten. _(Nicht umgesetzt: offen)_
+67. ⏭️⚪ „Grenzen“ in die FAQ-Navigation oder unter FAQ als Teil davon. [rejected: Grenzen folgen direkt auf die FAQ, ein zehnter Punkt in der Navigation hilft nicht] [dc-task:0503467218]
+68. ⏭️⚪ „Nach oben“-Knopf auf langen Handy-Seiten. [rejected: die Leiste bleibt beim Scrollen oben stehen und das Logo führt mit einem Tipp an den Anfang] [dc-task:0036406477]
 69. ✅⚪ Abschnittsreihenfolge testen: Plugin-Installation steht erst an Position 7; direkt nach „So geht's“ wäre näher am Handeln.
 
 ## G. Barrierefreiheit
@@ -99,15 +99,15 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 77. ✅🟠 FAQ als `FAQPage`-JSON-LD auszeichnen.
 78. ✅🟠 JSON-LD erweitern: `downloadUrl`, `softwareVersion`, `browserRequirements`, `screenshot`.
 79. ✅🟠 `hreflang` de/en/x-default (mit EN-Version).
-80. ⏭️⚪ Neues `og.png` mit dem echten Panel-Screenshot statt reiner Schrift. _(Nicht umgesetzt: og.png braucht Gestaltung mit Schrift, nicht per KI)_
+80. ⏭️⚪ Neues `og.png` mit dem echten Panel-Screenshot statt reiner Schrift. [rejected: überholt: og.jpg und og-en.jpg entstehen seit R7-299 aus scripts/og/*.html mit dem Beispiel aus dem Hero; ein Screenshot des Panels wäre in der Vorschaugröße nicht lesbar] [dc-task:2767703312]
 81. ✅⚪ `sitemap.xml` um die Städte-Seiten und `lastmod` ergänzen.
-82. ⏭️⚪ Title testen: „StayMatch – Top 3 Airbnbs automatisch finden (kostenloses Chrome-Plugin)“ enthält Suchbegriffe. _(Nicht umgesetzt: Titel ist Werbeaussage, Entscheidung des Betreibers)_
+82. ⏭️⚪ Title testen: „StayMatch – Top 3 Airbnbs automatisch finden (kostenloses Chrome-Plugin)“ enthält Suchbegriffe. [rejected: der Titel ist eine Werbeaussage und bleibt Entscheidung des Betreibers; zum Testen fehlt jede Reichweitenmessung] [dc-task:0163951034]
 83. ✅⚪ Überschriften-Gliederung: Leiste ohne Überschriften, Bars nutzen `h4` direkt nach `h2` (h3 fehlt).
 
 ## I. Technik, Tempo, Sicherheit
-84. ⏭️🟠 Inline-Skripte in eine Datei auslagern, dann kann `script-src 'unsafe-inline'` aus der CSP. _(Nicht umgesetzt: eine CSP gilt für alle Seiten, App und Stadtseiten nutzen Inline-Skripte)_
-85. ⏭️🟠 Fotos (alle über 100 KB als JPG) zusätzlich als AVIF; spart ~40 %. _(Nicht umgesetzt: kein AVIF-Encoder auf dem Rechner)_
-86. ⏭️⚪ Das Schluss-Hintergrundbild lädt `loading="lazy"` ✓; das „So geht's“-Bild ist groß (21:8) und knapp unter dem Falz: `fetchpriority="low"` setzen. _(Nicht umgesetzt: Bilder laden schon `lazy`)_
+84. ✅🟠 Inline-Skripte in eine Datei auslagern, dann kann `script-src 'unsafe-inline'` aus der CSP. [x] _(Schon auf main: script-src 'self' ohne 'unsafe-inline', keine Seite hat Inline-Skripte, geprüft in tests/infra.test.js)_ [dc-task:2916313519]
+85. ⏭️🟠 Fotos (alle über 100 KB als JPG) zusätzlich als AVIF; spart ~40 %. [rejected: überholt: die Fotos sind inzwischen WebP (die großen Fotos unter 70 KB, Städtekacheln bis 109 KB), kein JPG mehr; zusätzliche AVIF-Fassungen lohnen den zweiten Satz Dateien nicht] [dc-task:0024646872]
+86. ⏭️⚪ Das Schluss-Hintergrundbild lädt `loading="lazy"` ✓; das „So geht's“-Bild ist groß (21:8) und knapp unter dem Falz: `fetchpriority="low"` setzen. [rejected: das Bild lädt lazy, der Hero hat kein Bild, mit dem es konkurrieren könnte; fetchpriority=low brächte nichts Messbares] [dc-task:2322887221]
 87. ⏭️⚪ Theme dreistufig (System/Hell/Dunkel) statt nur Umschalten, damit man zur Systemeinstellung zurückkommt. _(Nicht umgesetzt: offen)_
 88. ⏭️⚪ Inter-Schrift: `latin-ext` nicht vorladen ✓; prüfen, ob Unicode-Bereich `€` (U+20AC) in `latin` liegt ✓. OK, nur bei EN-Seite Subset prüfen. _(Nicht umgesetzt: nichts zu tun)_
 89. ✅⚪ `window.open` ohne Rückmeldung; bei Pop-up-Blocker Fallback `location.href` anbieten.
