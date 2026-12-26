@@ -85,7 +85,7 @@ Ideen dazu:
 57. ✅ 🟠 Personen können mehrere Typen mischen („60 % Party, 40 % Sightseeing“). (S) Status: PR (Anteil des zweiten Typs wählbar, 20–80 %) [dc-task:2330210044]
 58. ✅ (Runde 4: Fairness-Regler 0–100 %) 🟠 Fairness-Regler (Mehrheit ↔ niemand unglücklich), statt fest 60/40. (S)
 59. ✅ (Runde 4: „Nie“-Häkchen je Kategorie schließt Viertel aus) 🟠 „Veto“-Kriterien: „Ich will auf keinen Fall Partymeile“ = harte Grenze. (S)
-60. 🟠 Ruhe als eigene Kategorie: Nähe zu Nachtclubs, Hauptstraßen, Bahngleisen als Lärmabzug für Chill-Typen. (M)
+60. ✅ 🟠 Ruhe als eigene Kategorie: Nähe zu Nachtclubs, Hauptstraßen, Bahngleisen als Lärmabzug für Chill-Typen. (M) Status: PR (Hauptstraßen und Gleise als Lärmabzug für Chill und in der Ruhe-Schätzung, Clubs zählten schon; die Daten holt erst der nächste Vorab-Abruf) [dc-task:0797310388]
 61. 🟠 Nachtleben-Qualität: Öffnungszeiten (`opening_hours`) auswerten – Bars bis 2 Uhr zählen mehr. (M)
 62. 🟠 Sehenswürdigkeiten nach Bekanntheit gewichten (Wikidata-Sitelinks, Wikipedia-Seitenaufrufe). (M)
 63. 🟠 Strände zählen bei Küstenstädten stärker; Entfernung zum Strand als eigener Wert. (S)

@@ -236,7 +236,7 @@
       if (isArea(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
-        if (!dup) areas.push({ name: t.name, lat, lon, key });
+        if (!dup) areas.push({ name: t.name, lat, lon, key, ...(t.noise ? { noise: +t.noise } : {}) });
         else if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
         // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
       }
@@ -248,7 +248,7 @@
     // „Alltag“ abgefragt (zur Anzeige). Erst Supermärkte in nennenswerter Zahl zeigen, dass die Kategorie erhoben wurde.
     const count = v => raw.reduce((n, p) => n + (p.cat === 'daily' && (p.tags.amenity === v || p.tags.shop === v) ? 1 : 0), 0);
     const pharmacies = count('pharmacy'), asked = pharmacies > 0 && count('supermarket') >= pharmacies / 10;
-    return { areas: filterAreas(areas, center).map(({ name, lat, lon }) => ({ name, lat, lon })), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
+    return { areas: filterAreas(areas, center).map(({ key, ...a }) => a), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
   }
 
   // Umkreis automatisch (Stadtseiten): derselbe Standard wie in der App (800 m). Früher 1200 m ab 60 ÖPNV-Orten, das traf wegen der

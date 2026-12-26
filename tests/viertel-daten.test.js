@@ -42,3 +42,25 @@ test('Mischtyp in Prozent: Anteil gewichtet, übersteht Teilen-Link, 50 wird nic
   assert.equal(SM.cleanPerson({ name: 'x', type: 'party', type2: 'sights', mix: 50 }).mix, undefined);
   assert.equal(SM.cleanPerson({ name: 'x', type: 'party', mix: 40 }).mix, undefined);
 });
+
+test('Lärm: Straßen und Gleise drücken Ruhe und Chill-Wertung, Party bleibt', () => {
+  const [a] = SM.annotateCentre(SM.scoreAreas([{ ...A(), noise: 101 }], at('chill', 3, { leisure: 'park' }), 800), A(), 800);
+  const [b] = SM.annotateCentre(SM.scoreAreas([A()], at('chill', 3, { leisure: 'park' }), 800), A(), 800);
+  assert.ok(SM.quietScore(a) < SM.quietScore(b));
+  const score = (x, type) => SM.groupScore(x.norm, [{ name: 'p', type }]).total;
+  assert.equal(score(a, 'chill'), Math.max(0, score(b, 'chill') - 10));
+  assert.equal(score(a, 'party'), score(b, 'party'));
+  const rows = SM.breakdown(a.norm, SM.weightsOf({ type: 'chill' }), score(a, 'chill'), { type: 'chill' });
+  assert.equal(rows.reduce((x, y) => x + y.pts, 0), score(a, 'chill'));
+});
+
+test('Zusatzdaten: Lärm je Viertel aus Straßen- und Gleisstücken', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const fields = ['lat', 'lon', 'place', 'name', 'leisure'];
+  const rows = [[41.4, 2.16, 'suburb', 'Laut', ''], [41.45, 2.16, 'suburb', 'Still', '']];
+  const road = { tags: { highway: 'primary' }, geometry: [{ lat: 41.4, lon: 2.15 }, { lat: 41.4, lon: 2.17 }] };
+  const r = D.applyEnrichment(fields, rows, [road]);
+  const i = r.fields.indexOf('noise');
+  assert.ok(r.rows[0][i] > 30);
+  assert.equal(r.rows[1][i], 1);
+});

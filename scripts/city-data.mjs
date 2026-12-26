@@ -118,15 +118,18 @@ export function buildCity(meta, fields, rows) {
 
 // ---- Zusatzdaten (zweite Abfrage, nur beim Vorabladen): Werte, die die CSV-Abfrage nicht liefern kann. ----
 // Sie stehen in eigenen Spalten (positive Zahlen, leer = unbekannt); ältere Dateien ohne sie werten wie bisher.
-export const EXTRA_COLUMNS = ['area'];
+export const EXTRA_COLUMNS = ['area', 'noise'];
 const PARK_FILL = 0.6; // grob: Anteil der Bounding-Box, den ein Park füllt
+const NOISE_M = 200; // Umkreis um den Viertelpunkt, in dem Straßen und Gleise zählen
+const NOISE_FULL = 1000; // so viele Meter Hauptstraße/Gleis im Umkreis = lauteste Stufe (100)
 const mLat = 111320;
 const mLon = lat => mLat * Math.cos(lat * Math.PI / 180);
 
 export function enrichQuery(bbox) {
   const b = bbox.map(x => x.toFixed(4)).join(',');
   return `[out:json][timeout:90];
-nwr["leisure"~"^(park|garden)$"](${b});out tags bb;`;
+nwr["leisure"~"^(park|garden)$"](${b});out tags bb;
+(way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b}););out tags geom;`;
 }
 
 const midOf = e => e.bounds ? { lat: (e.bounds.minlat + e.bounds.maxlat) / 2, lon: (e.bounds.minlon + e.bounds.maxlon) / 2 } : { lat: e.lat, lon: e.lon };
@@ -137,7 +140,7 @@ export function applyEnrichment(fields, rows, elements) {
   const all = [...fields, ...EXTRA_COLUMNS.filter(f => !fields.includes(f))];
   const I = Object.fromEntries(all.map((f, i) => [f, i]));
   const out = rows.map(r => all.map((f, i) => (EXTRA_COLUMNS.includes(f) ? '' : r[i] ?? '')));
-  const parks = new Map();
+  const parks = new Map(), segs = []; // segs: [lat, lon, Länge in m] je Teilstück
   for (const e of elements) {
     const t = e.tags || {}, p = midOf(e);
     if ((t.leisure === 'park' || t.leisure === 'garden') && e.bounds) {
@@ -146,15 +149,26 @@ export function applyEnrichment(fields, rows, elements) {
       const k = posKey(p.lat, p.lon);
       if (m2 > (parks.get(k) || 0)) parks.set(k, m2);
     }
+    if ((t.highway || t.railway === 'rail') && e.geometry) for (let i = 1; i < e.geometry.length; i++) {
+      const a = e.geometry[i - 1], c = e.geometry[i], len = C.distM(a, c);
+      // lange Geraden (Gleise) in Stücke von höchstens 50 m teilen, sonst zählt die Lage der Mitte für alles
+      for (let j = 0, n = Math.max(1, Math.ceil(len / 50)); j < n; j++) segs.push([a.lat + (c.lat - a.lat) * (j + 0.5) / n, a.lon + (c.lon - a.lon) * (j + 0.5) / n, len / n]);
+    }
   }
   for (const r of out) {
     if (r[I.leisure] === 'park' || r[I.leisure] === 'garden') r[I.area] = parks.get(posKey(r[0], r[1])) || '';
+    if (r[I.place] && segs.length) { // 1..101: 0 hieße „leer“, 1 = keine Straße und kein Gleis in der Nähe
+      const at = { lat: +r[0], lon: +r[1] }, dLat = NOISE_M / mLat;
+      let len = 0;
+      for (const [lat, lon, m] of segs) if (Math.abs(lat - at.lat) <= dLat && C.distM(at, { lat, lon }) <= NOISE_M) len += m;
+      r[I.noise] = 1 + Math.round(Math.min(1, len / NOISE_FULL) * 100);
+    }
   }
   return { fields: all, rows: out };
 }
 
 // Spalten, deren Werte bleiben, wie sie sind (0 = leer); alle anderen außer lat/lon bekommen ein Wörterbuch
-const PLAIN = ['name', 'wikidata', 'area'];
+const PLAIN = ['name', 'wikidata', ...EXTRA_COLUMNS];
 const isCoord = f => f === 'lat' || f === 'lon';
 
 // Zeilen → spaltenweise Ablage (Gegenstück zu C.fileRows): häufige Werte bekommen die kleinen Codes
