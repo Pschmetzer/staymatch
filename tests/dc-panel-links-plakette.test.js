@@ -149,3 +149,20 @@ test('724: ein Stichwort springt zur passenden Bewertung, weitere Klicks zur nä
   loud.click();
   assert.match(root.textContent, /nicht auf der Seite/);
 });
+
+test('725: Fragen an den Gastgeber aus fehlenden Angaben, nur zum Kopieren', { skip }, async () => {
+  const { doc, w } = makePage({ body: roomBody, url: ROOM_URL });
+  let copied, sent = 0;
+  Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async t => { copied = t; } }, configurable: true });
+  w.fetch = () => { sent++; };
+  const root = await roomOf(doc);
+  const box = root.querySelector('details[data-key="ask"]');
+  assert.match(box.textContent, /Gibt es einen Aufzug\?/);
+  assert.match(box.textContent, /Wie viele echte Betten/);
+  box.querySelector('button').click();
+  await until(() => copied);
+  assert.match(copied, /^- Gibt es einen Aufzug\?\n- /);
+  assert.equal(sent, 0);
+  const full = makePage({ url: ROOM_URL, body: roomBody.replace('</main>', '<div data-section-id="DESCRIPTION_DEFAULT">Mit Aufzug ins Haus.</div></main>') });
+  assert.doesNotMatch((await roomOf(full.doc)).querySelector('details[data-key="ask"]').textContent, /Aufzug/);
+});

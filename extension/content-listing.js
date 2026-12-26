@@ -482,6 +482,31 @@
     return [...parts.flat(), status, missing];
   }
 
+  // Fragen an den Gastgeber (Backlog 725), nur aus dem, was auf der Seite fehlt. Ein fehlender Abschnitt heißt „nicht gelesen“,
+  // darum wird gefragt statt behauptet. StayMatch kopiert nur auf Klick und sendet nie etwas.
+  const MAX_QUESTIONS = 5;
+  function hostQuestions(item, ctx) {
+    const x = item.extra || {}, f = x.features || {}, am = item.amenities, sp = ctx.sp || {}, out = [];
+    const said = key => (item.hints || []).some(y => H.readHint(y).key === key);
+    if (!f.elevator && !x.floor?.ground && !said('noelevator')) out.push('elevator');
+    if (!item.bedKinds) out.push('beds');
+    if (am && !am.wifi && !said('WLAN') && !said('WLAN defekt')) out.push('wifi');
+    const month = +String(sp.checkin || '').slice(5, 7);
+    const warm = (ctx.wishes || []).some(w => w === 'aircon' || w === 'ac') || (!!X && !!month && X.isSummer(item.lat, month));
+    if (warm && !am?.ac && !f.ac && !said('noac')) out.push('ac');
+    if (sp.nights >= 7 && !am?.washer && !f.washer) out.push('washer');
+    if (!item.cancellation) out.push('cancel');
+    return out.slice(0, MAX_QUESTIONS).map(k => t('room.ask.' + k));
+  }
+  function questionsBox(item, ctx, open) {
+    const list = hostQuestions(item, ctx);
+    if (!list.length) return null;
+    return h('details', { 'data-key': 'ask', open: open ? '' : null }, h('summary', { 'data-key': 'asksum' }, t('room.ask.summary', { n: list.length })),
+      h('ul', {}, list.map(q => h('li', {}, q))),
+      h('button', { 'data-key': 'askcopy', onclick: async e => { const btn = e.target; btn.textContent = (await copyText(list.map(q => '- ' + q).join('\n'))) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.ask.copy')),
+      h('div', { class: 'muted' }, t('room.ask.note')));
+  }
+
   function roomPanel(item, area, ctx = {}) {
     const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); const { quick = {} } = await chrome.storage.local.get('quick'); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), tasteProfile: quick.profile || null, note: note.value }), area, ctx); }; // R7-597 // 2. Klick hebt auf
     // Sterne 1–5 setzen die Stimme mit; 2. Klick auf denselben Stern hebt beides auf
@@ -628,6 +653,7 @@
       mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, icon(x), warnText(x))))) : null,
+      questionsBox(item, ctx, !!old?.querySelector('details[data-key="ask"]')?.open),
       groupSection(item, ctx.people, !!old?.querySelector('details[data-key="group"]')?.open),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'like', class: item.vote === 1 ? 'on' : '', 'aria-pressed': String(item.vote === 1), 'aria-keyshortcuts': 'Alt+Shift+L', title: 'Alt+Shift+L', onclick: () => setVote(1) }, t('room.like')),
