@@ -273,3 +273,4 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 .radar .grid { fill:none; stroke:var(--dim); stroke-width:0.6; opacity:0.5; }
 .radar .area { fill:currentColor; fill-opacity:0.18; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
 .radar text { fill:var(--muted); font-size:9px; }
+.hl { margin:2px 0 6px; padding-left:0; list-style:none; } .hl li { margin-bottom:3px; }

@@ -133,7 +133,7 @@ Ideen dazu:
 102. [x] 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S) Status: PR, Netzdiagramm in den Details jeder Viertel-Karte [dc-task:0409126975]
 103. 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M)
 104. 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S)
-105. 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S)
+105. [x] 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S) Status: PR, gruppiert nach Kategorie mit Links zu OSM und Google Maps [dc-task:2422311416]
 106. 🟠 Personen-Avatare/Emojis wählbar. (S)
 107. 🟠 Personen per Drag & Drop sortieren. (S)
 108. 🟠 Gruppen speichern und benennen („Mädelstrip“, „Junggesellenabschied“). (S)
