@@ -349,7 +349,7 @@ Ideen dazu:
 294. 🟢 Check-in-Zeit vs. Ankunftszeit des Flugs. (S)
 295. 🟢 Self-Check-in bevorzugen für späte Ankunft. (S)
 296. [x] 🟢 Lärm-Check per Lage (Hauptstraße, über Bar). (M) Status: PR, die Unterkunftsseite meldet laut Beschreibung „an der Hauptstraße“, „über einer Bar“ oder „im Ausgehviertel“ (Warnung beim Wunsch „ruhig“); Lärm je Viertel gab es schon [dc-task:0800428675]
-297. 🟢 Etage/Aufzug für Leute mit viel Gepäck. (S)
+297. [x] 🟢 Etage/Aufzug für Leute mit viel Gepäck. (S) Status: erledigt, bereits auf main: Wunsch „Aufzug“, Stockwerk ab 2 ohne Aufzug als Hinweis, Treppen aus Bewertungen (extension/extras.js, hints.js) [dc-task:1942987799]
 298. 🟢 Arbeitsplatz/WLAN-Speed für Remote-Worker. (S)
 299. 🟢 Haustierfreundlich. (S)
 300. 🟢 Parkplatz für Anreise mit Auto. (S)
