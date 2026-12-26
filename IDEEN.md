@@ -130,16 +130,16 @@ Ideen dazu:
 99. ✅ (Runde 4) 🟠 Umschalter „Gruppe / einzelne Person“ auf der Karte. (S)
 100. ✅ (Runde 4: max. 1500 Punkte) 🟠 POIs als Punkte auf der Karte (Bars rot, Parks grün …) ein-/ausschaltbar. (S)
 101. ✅ (Runde 4: Vergleichstabelle) 🟠 Vergleichsansicht: zwei Viertel nebeneinander. (S)
-102. 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S)
+102. [x] 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S) Status: PR, Netzdiagramm in den Details jeder Viertel-Karte [dc-task:0409126975]
 103. 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M)
 104. 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S)
-105. 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S)
-106. 🟠 Personen-Avatare/Emojis wählbar. (S)
-107. 🟠 Personen per Drag & Drop sortieren. (S)
-108. 🟠 Gruppen speichern und benennen („Mädelstrip“, „Junggesellenabschied“). (S)
-109. 🟠 Mehrere Reisen verwalten. (S)
-110. 🟠 Budget-Modus wählbar: gesamt / pro Person / pro Nacht. (S)
-111. 🟠 Budget-Schieberegler mit Live-Ergebnis. (S)
+105. [x] 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S) Status: PR, gruppiert nach Kategorie mit Links zu OSM und Google Maps [dc-task:2422311416]
+106. [x] 🟠 Personen-Avatare/Emojis wählbar. (S) Status: PR, Emoji je Person wählbar (bei mehreren Reisenden) [dc-task:0232494342]
+107. [x] 🟠 Personen per Drag & Drop sortieren. (S) Status: PR, Griff zum Ziehen (Maus und Finger), Pfeiltasten als Tastaturweg [dc-task:4191960506]
+108. [x] 🟠 Gruppen speichern und benennen („Mädelstrip“, „Junggesellenabschied“). (S) Status: erledigt, bereits auf main: „Gespeicherte Reisende“ mit eigenem Namen (web/app.js, Gespeicherte Gruppen) [dc-task:0993474980]
+109. [x] 🟠 Mehrere Reisen verwalten. (S) Status: PR, „Meine Reisen“: bis zu 10 benannte Reisen speichern, laden, löschen [dc-task:2941903059]
+110. [x] 🟠 Budget-Modus wählbar: gesamt / pro Person / pro Nacht. (S) Status: erledigt, bereits auf main: „Budget gilt“ gesamt / pro Person / pro Nacht (web/app.html) [dc-task:2372630031]
+111. [x] 🟠 Budget-Schieberegler mit Live-Ergebnis. (S) Status: PR, Schieberegler unter dem Budget-Feld, Rechnung und Airbnb-Links laufen mit [dc-task:2072839389]
 112. 🟠 Gebühren-Hinweis: Airbnb-Preis ohne Reinigung/Service; Budget um ~15 % reduzieren (Schalter). (S)
 113. 🟠 Währung wählbar. (S)
 114. 🟠 Englische Version (i18n), später ES/FR/IT. (M)
@@ -216,20 +216,20 @@ Ideen dazu:
 173. ✅ 🟠 Suchseiten bewerten (siehe Abschnitt 0). (M)
 174. 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M)
 175. ✅ 🟠 Gruppe zwischen Web-App und Plugin synchronisieren (`externally_connectable`). (S)
-176. 🟠 Overlay minimieren, verschieben, Position merken. (S)
+176. ✅ 🟠 Overlay minimieren, verschieben, Position merken. (S) Status: erledigt, bereits auf main (Panel einklappen wird je Fläche gemerkt, Kopfzeile ziehen und ⇆ andocken, Position in settings.panelPos) [dc-task:1884879042]
 177. ✅ 🟠 Overlay im Dark Mode. (S)
-178. 🟠 Overlay per Popup wieder einblenden. (S)
-179. 🟠 Tags statt freier Notiz („Balkon“, „Pool“, „zu weit weg“). (S)
-180. 🟠 Sterne 1–5 statt nur 👍/👎. (S)
-181. 🟠 Gruppen-Abstimmung: Unterkunft an Freunde schicken, jeder stimmt ab. (M)
-182. 🟠 Ausstattung auslesen (WLAN, Küche, Parkplatz, Klima, Pool, Waschmaschine). (S)
+178. ✅ 🟠 Overlay per Popup wieder einblenden. (S) Status: PR, Knopf „Panel auf der Seite einblenden“ im Popup [dc-task:4266946562]
+179. ✅ 🟠 Tags statt freier Notiz („Balkon“, „Pool“, „zu weit weg“). (S) Status: PR, Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ neben eigenen Etiketten; die Notiz bleibt [dc-task:4030964242]
+180. ✅ 🟠 Sterne 1–5 statt nur 👍/👎. (S) Status: PR, 5 Sterne auf der Unterkunftsseite zusätzlich zu 👍/👎 (4–5 zählt wie 👍, 1–2 wie 👎), sichtbar im Popup und in der CSV [dc-task:2557616999]
+181. ✅ 🟠 Gruppen-Abstimmung: Unterkunft an Freunde schicken, jeder stimmt ab. (M) Status: PR, Knopf „Zur Gruppen-Abstimmung“ kopiert einen Link auf web/abstimmung.html; jede Person stimmt ab und schickt den Link zurück, ohne Server [dc-task:0027269344]
+182. ✅ 🟠 Ausstattung auslesen (WLAN, Küche, Parkplatz, Klima, Pool, Waschmaschine). (S) Status: PR, Zeile „Ausstattung“ auf der Unterkunftsseite (WLAN, Küche, Parkplatz, Klimaanlage, Pool, Waschmaschine) [dc-task:1292106132]
 183. ✅ 🟠 Anzahl Betten/Schlafzimmer/Bäder auslesen und mit Gruppengröße vergleichen. (S)
 184. ✅ 🟠 „Betten-Check“: 5 Leute, aber nur 1 Doppelbett + Sofa → Warnung. (S)
-185. 🟠 Stornobedingungen erkennen und anzeigen. (S)
+185. ✅ 🟠 Stornobedingungen erkennen und anzeigen. (S) Status: erledigt, bereits auf main (P.cancellation liest den Storno-Abschnitt, Faktenzeile mit Frist, Warnung kurz vor Ablauf, optionale Erinnerung) [dc-task:3770205225]
 186. ✅ 🟠 Hausregeln erkennen („keine Partys“ → Warnung für Party-Gruppe!). (S)
-187. 🟠 Gastgeber-Infos: Superhost, Antwortrate, seit wann dabei. (S)
-188. 🟠 Bewertungs-Zusammenfassung mit KI (Claude) – „3 von 20 erwähnen Lärm nachts“. (M)
-189. 🟠 Bewertungen nach Datum gewichten (neuere zählen mehr). (S)
+187. ✅ 🟠 Gastgeber-Infos: Superhost, Antwortrate, seit wann dabei. (S) Status: PR, Antwortrate und „Gastgeber seit“ in der Faktenzeile neben Superhost [dc-task:3930687455]
+188. ✅ 🟠 Bewertungs-Zusammenfassung mit KI (Claude) – „3 von 20 erwähnen Lärm nachts“. (M) Status: PR, „Von 20 gelesenen Bewertungen erwähnen: 3 ‚laut‘“, gezählt auf dem Gerät. Die Zusammenfassung über die Claude-API ist verworfen: bräuchte einen Schlüssel, schickte Bewertungstexte fremder Gäste an einen Server und bräche „keine Anfragen“ [dc-task:0045042531]
+189. ✅ 🟠 Bewertungen nach Datum gewichten (neuere zählen mehr). (S) Status: PR, neuere Bewertungen zählen beim Sortieren der Stichworte mehr; Mängel nur aus Bewertungen über 2 Jahre warnen nicht mehr [dc-task:1559117331]
 190. 🟠 Bewertungen nach Gruppenreisen filtern („mit Freunden“, „Gruppe“). (S)
 191. ✅ 🟠 Preisverlauf: Preis bei jedem Besuch speichern → „seit gestern 12 % teurer“. (S)
 192. 🟠 Preisalarm: Benachrichtigung, wenn eine gemerkte Unterkunft günstiger wird (nur wenn du die Seite öffnest – oder über offizielle API). (M)

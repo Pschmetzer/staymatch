@@ -8,18 +8,18 @@
   const L = () => (lang() === 'en' ? 1 : 0);
 
   const box = document.createElement('div');
-  box.id = 'trip'; box.className = 'xbox'; box.hidden = true;
+  box.id = 'vorOrt'; box.className = 'xbox'; box.hidden = true;
   box.innerHTML = `<h2>${t('Vor Ort')}</h2>
-    <details id="tripTalk"><summary>${t('Sprach-Spickzettel')}</summary><div class="body">
-      <label>${t('Reiseland')} <select id="tripCountry"></select></label> <div id="tripPhrases" role="status"></div></div></details>
-    <details id="tripTips"><summary>${t('Trinkgeld und Benimm')}</summary><div class="body" id="tripTipsBody" role="status"></div></details>
-    <details id="tripEvents"><summary>${t('Events im Zeitraum')}</summary><div class="body"></div></details>
-    <details id="tripPlaces"><summary>${t('Orte für die Gruppe')}</summary><div class="body">
-      <label>${t('Rund um')} <select id="tripArea"></select></label>
-      <p id="tripKinds"></p><p class="hint" id="tripMsg" role="status"></p><ul class="xlist" id="tripList"></ul><p class="hint" id="tripMore"></p></div></details>
-    <details id="tripNight"><summary>${t('Nachts heim')}</summary><div class="body">
-      <label>${t('Von wo')} <select id="tripNightArea"></select></label> <button type="button" class="link" id="tripNightGo">${t('🌙 Nachtlinien prüfen')}</button>
-      <div id="tripNightOut" role="status"></div></div></details>`;
+    <details id="voTalk"><summary>${t('Sprach-Spickzettel')}</summary><div class="body">
+      <label>${t('Reiseland')} <select id="voCountry"></select></label> <div id="voPhrases" role="status"></div></div></details>
+    <details id="voTips"><summary>${t('Trinkgeld und Benimm')}</summary><div class="body" id="voTipsBody" role="status"></div></details>
+    <details id="voEvents"><summary>${t('Events im Zeitraum')}</summary><div class="body"></div></details>
+    <details id="voPlaces"><summary>${t('Orte für die Gruppe')}</summary><div class="body">
+      <label>${t('Rund um')} <select id="voArea"></select></label>
+      <p id="voKinds"></p><p class="hint" id="voMsg" role="status"></p><ul class="xlist" id="voList"></ul><p class="hint" id="voMore"></p></div></details>
+    <details id="voNight"><summary>${t('Nachts heim')}</summary><div class="body">
+      <label>${t('Von wo')} <select id="voNightArea"></select></label> <button type="button" class="link" id="voNightGo">${t('🌙 Nachtlinien prüfen')}</button>
+      <div id="voNightOut" role="status"></div></div></details>`;
   $('more').after(box);
 
   // ---------- Länderwissen ----------
@@ -46,18 +46,18 @@
     return `<p><b>${esc(c.name[L()])}</b></p><ul>${wissen.tips[cc].map(x => `<li>${esc(x[L()])}</li>`).join('')}</ul><p class="hint">${note}</p>`;
   }
   async function drawCountry() {
-    if (!$('tripTalk').open && !$('tripTips').open) return;
+    if (!$('voTalk').open && !$('voTips').open) return;
     const d = A.data(); if (!d) return;
-    try { await load(); } catch (e) { console.debug(e); $('tripPhrases').textContent = $('tripTipsBody').textContent = t('Die Ländertexte konnten nicht geladen werden.'); return; }
-    const cc = picked || countryOf(d.geo.name), sel = $('tripCountry');
+    try { await load(); } catch (e) { console.debug(e); $('voPhrases').textContent = $('voTipsBody').textContent = t('Die Ländertexte konnten nicht geladen werden.'); return; }
+    const cc = picked || countryOf(d.geo.name), sel = $('voCountry');
     sel.innerHTML = `<option value="">${t('Auswahl …')}</option>` + Object.entries(wissen.countries).map(([k, c]) => `<option value="${k}">${esc(c.name[L()])}</option>`).join('');
     sel.value = cc;
-    $('tripPhrases').innerHTML = phrases(cc);
-    $('tripTipsBody').innerHTML = tips(cc);
+    $('voPhrases').innerHTML = phrases(cc);
+    $('voTipsBody').innerHTML = tips(cc);
   }
-  $('tripTalk').addEventListener('toggle', drawCountry);
-  $('tripTips').addEventListener('toggle', drawCountry);
-  $('tripCountry').onchange = () => { picked = $('tripCountry').value; drawCountry(); };
+  $('voTalk').addEventListener('toggle', drawCountry);
+  $('voTips').addEventListener('toggle', drawCountry);
+  $('voCountry').onchange = () => { picked = $('voCountry').value; drawCountry(); };
 
   // ---------- Events im Zeitraum: vorausgefüllte Suchen. Termine stehen nicht in OpenStreetMap, offene Ereignisdaten ohne Schlüssel gibt es nicht ----------
   const webSearch = (q, label) => `<a href="https://duckduckgo.com/?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
@@ -67,10 +67,10 @@
     const from = day($('checkin').value), to = day($('checkout').value), when = from && to ? `${from} – ${to}` : '';
     const list = [[t('Konzerte')], [t('Festivals')], [t('Märkte und Flohmärkte')], [t('Fußballspiele')]];
     const note = t('StayMatch hat keine Termindaten. Die Links öffnen eine Websuche bei DuckDuckGo mit Stadt und Zeitraum.');
-    $('tripEvents').querySelector('.body').innerHTML = (when ? `<p><b>${esc(when)}</b></p>` : '')
+    $('voEvents').querySelector('.body').innerHTML = (when ? `<p><b>${esc(when)}</b></p>` : '')
       + `<ul>${list.map(([l]) => `<li>${webSearch(`${l} ${d.geo.name} ${when}`, l)}</li>`).join('')}</ul><p class="hint">${note}</p>`;
   }
-  $('tripEvents').addEventListener('toggle', events);
+  $('voEvents').addEventListener('toggle', events);
   for (const id of ['checkin', 'checkout']) $(id).addEventListener('change', events);
 
   // ---------- Orte für die Gruppe (270–275): eigene Overpass-Abfrage erst auf Knopfdruck, wie die Hotels-Schicht ----------
@@ -97,42 +97,42 @@
     }
     throw err;
   }
-  const area = () => A.view()?.ranked[+$('tripArea').value || 0];
+  const area = () => A.view()?.ranked[+$('voArea').value || 0];
   const cache = new Map();
   let map = null, layer = null, run = 0;
   addEventListener('staymatch:map', e => { map = e.detail; });
   function clear() {
     run++;
     if (layer) layer.remove(); layer = null;
-    $('tripList').innerHTML = $('tripMsg').textContent = $('tripMore').textContent = '';
-    for (const b of $('tripKinds').children) b.setAttribute('aria-pressed', 'false');
+    $('voList').innerHTML = $('voMsg').textContent = $('voMore').textContent = '';
+    for (const b of $('voKinds').children) b.setAttribute('aria-pressed', 'false');
   }
   const site = x => { const u = x.website || x['contact:website'] || ''; return /^https?:\/\//i.test(u) ? u : ''; };
   function draw(kind, a, list) {
     const k = KINDS[kind], n = list.length;
     const km = (k.r / 1000).toLocaleString(window.StayMatchI18n.locale()), at = { n, km, area: a.name };
-    $('tripMsg').textContent = n === 1 ? t('1 Ort im Umkreis von {km} km um {area} (laut OpenStreetMap).', at)
+    $('voMsg').textContent = n === 1 ? t('1 Ort im Umkreis von {km} km um {area} (laut OpenStreetMap).', at)
       : n ? t('{n} Orte im Umkreis von {km} km um {area} (laut OpenStreetMap).', at)
         : t('OpenStreetMap nennt im Umkreis von {km} km um {area} nichts dazu.', at);
     const web = t('Website'), osm = t('Karte'), hh = t('Happy Hour'), open = t('Geöffnet');
-    $('tripList').innerHTML = list.slice(0, 15).map(x => {
+    $('voList').innerHTML = list.slice(0, 15).map(x => {
       const info = [x.tags.happy_hours && `${hh}: ${x.tags.happy_hours}`, x.tags.opening_hours && `${open}: ${x.tags.opening_hours}`].filter(Boolean).join(' · ');
       const url = site(x.tags);
       return `<li><b>${esc(x.name)}</b> · ${Math.round(x.m / 10) * 10} m${info ? `<br><span class="muted">${esc(info)}</span>` : ''}<br>`
         + (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${web} ↗</a> ` : '')
         + `<a href="https://www.openstreetmap.org/?mlat=${x.lat}&mlon=${x.lon}#map=18/${x.lat}/${x.lon}" target="_blank" rel="noopener">${osm} ↗</a></li>`;
     }).join('');
-    $('tripMore').innerHTML = [k.note && esc(k.note), k.more && webSearch(`${k.more} ${A.data().geo.name}`, k.more)].filter(Boolean).join(' ');
+    $('voMore').innerHTML = [k.note && esc(k.note), k.more && webSearch(`${k.more} ${A.data().geo.name}`, k.more)].filter(Boolean).join(' ');
     if (map && window.L) layer = window.L.layerGroup(list.slice(0, 15).map(x => window.L.circleMarker([x.lat, x.lon], { radius: 7, weight: 2, color: '#b0006d', fillOpacity: 0.6 }).bindTooltip(esc(x.name)))).addTo(map);
   }
   async function find(kind) {
     const a = area(); if (!a) return;
     clear();
     const k = KINDS[kind], mine = run, key = `${kind}:${a.lat},${a.lon}`;
-    $('tripKinds').querySelector(`[data-kind="${kind}"]`).setAttribute('aria-pressed', 'true');
+    $('voKinds').querySelector(`[data-kind="${kind}"]`).setAttribute('aria-pressed', 'true');
     let list = cache.get(key);
     if (!list) {
-      $('tripMsg').textContent = t('Orte werden aus OpenStreetMap geladen …');
+      $('voMsg').textContent = t('Orte werden aus OpenStreetMap geladen …');
       const around = `(around:${k.r},${a.lat.toFixed(5)},${a.lon.toFixed(5)})`;
       try {
         const found = await overpass(`[out:json][timeout:25];(${k.q.map(f => `nwr${f}${around};`).join('')});out center 200;`);
@@ -142,19 +142,19 @@
         cache.set(key, list);
       } catch (e) {
         if (mine !== run) return;
-        console.debug(e); $('tripMsg').textContent = t('Die Orte konnten nicht geladen werden. Der Knopf versucht es erneut.'); return;
+        console.debug(e); $('voMsg').textContent = t('Die Orte konnten nicht geladen werden. Der Knopf versucht es erneut.'); return;
       }
       if (mine !== run) return; // inzwischen andere Auswahl
     }
     draw(kind, a, list);
   }
-  $('tripKinds').innerHTML = Object.entries(KINDS).map(([id, k]) => `<button type="button" class="link" data-kind="${id}" aria-pressed="false">${k.label}</button> `).join('');
-  $('tripKinds').onclick = e => { const b = e.target.closest('button[data-kind]'); if (b) find(b.dataset.kind); };
-  $('tripArea').onchange = clear;
+  $('voKinds').innerHTML = Object.entries(KINDS).map(([id, k]) => `<button type="button" class="link" data-kind="${id}" aria-pressed="false">${k.label}</button> `).join('');
+  $('voKinds').onclick = e => { const b = e.target.closest('button[data-kind]'); if (b) find(b.dataset.kind); };
+  $('voArea').onchange = clear;
   function areas(v) {
-    const sel = $('tripArea'), html = v.ranked.map((a, i) => `<option value="${i}">${esc(a.name)}</option>`).join('');
+    const sel = $('voArea'), html = v.ranked.map((a, i) => `<option value="${i}">${esc(a.name)}</option>`).join('');
     if (sel.dataset.sig === html) return;
-    sel.innerHTML = $('tripNightArea').innerHTML = html; sel.dataset.sig = html;
+    sel.innerHTML = $('voNightArea').innerHTML = html; sel.dataset.sig = html;
     clear(); nightClear(); // andere Viertel: alte Treffer gehören nicht mehr dazu
   }
 
@@ -168,11 +168,11 @@
       || NIGHT_WORDS.test(`${tags.name || ''} ${tags.network || ''}`);
   };
   let nightRun = 0;
-  const nightClear = () => { nightRun++; $('tripNightOut').innerHTML = ''; };
+  const nightClear = () => { nightRun++; $('voNightOut').innerHTML = ''; };
   async function night() {
-    const v = A.view(), a = v?.ranked[+$('tripNightArea').value || 0]; if (!a) return;
+    const v = A.view(), a = v?.ranked[+$('voNightArea').value || 0]; if (!a) return;
     nightClear();
-    const mine = nightRun, city = A.data().geo.name, out = $('tripNightOut');
+    const mine = nightRun, city = A.data().geo.name, out = $('voNightOut');
     out.textContent = t('Orte werden aus OpenStreetMap geladen …');
     const at = `(around:700,${a.lat.toFixed(5)},${a.lon.toFixed(5)})`;
     let routes;
@@ -195,8 +195,8 @@
     const q = t('Nachtverkehr');
     out.innerHTML = `<p>${lines.length ? '🌙' : '⚠️'} ${esc(found)} ${esc(who || '')}</p><p class="hint">${note} ${webSearch(`${q} ${city}`, q)}</p>`;
   }
-  $('tripNightGo').onclick = night;
-  $('tripNightArea').onchange = nightClear;
+  $('voNightGo').onclick = night;
+  $('voNightArea').onchange = nightClear;
 
   // ---------- Anzeige ----------
   let city = '';

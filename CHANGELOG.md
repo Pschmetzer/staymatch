@@ -10,6 +10,32 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Rund um ein Viertel: Happy Hour, Karaoke/Escape/Bowling, Wellness, Stadien, Kochkurse, Boote (aus OpenStreetMap, erst nach Klick).
 - „Nachts heim“: erkennbare Nachtlinien an den Haltestellen rund um ein Viertel.
 
+### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
+- Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.
+- Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.
+- „Meine Reisen“: bis zu 10 Reisen im Browser speichern und wieder laden.
+- Budget-Schieberegler unter dem Budget-Feld.
+## [Unveröffentlicht] - 2026-12-26
+
+### Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)
+- Backpacker: ein paar Punkte extra für Sehenswürdigkeiten ohne Eintritt und eine Hochschule im Umkreis.
+- Familien: Wasserspielplätze zählen bei Anreise von Juni bis August mehr.
+- Ab 10 Nächten zählen auch Supermärkte.
+- Eintritt, Hochschulen und Wasserspielplätze wirken erst, wenn die Städtedaten neu geladen sind (bei Live-Abfragen sofort).
+
+### Plugin: deine Daten (R7-726, R7-728)
+- „Was ist gespeichert?“ zeigt auch Notizen, Reisedaten, Wünsche und Einstellungen in Klartext.
+- „diese reise“ löschen lässt Preisverlauf und Besuchsstand anderer Reisen stehen.
+## [Unveröffentlicht] - 2026-12-26
+
+### Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)
+- Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.
+- Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.
+- Gruppen-Abstimmung: Link aus dem Plugin auf staymatch.pro/abstimmung, jede Person stimmt ab, ohne Server.
+- Plugin: Ausstattungs-Zeile, Antwortrate und „Gastgeber seit“; in wie vielen Bewertungen ein Mangel steht.
+- Plugin: Neuere Bewertungen zählen mehr. Behoben: „Mai 2026“ im Kopf einer Bewertung verneinte die nächste Zeile.
+## [Unveröffentlicht] - 2026-12-26
+
 ### Viertel-Wertung genauer
 - Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.
 - Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).
@@ -20,6 +46,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.
 - Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.
 - Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.
+
+### Viertel-Finder: mehr über jedes Viertel (R7-712 bis R7-720)
+- Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.
+- Mit importierten eigenen Orten lässt sich nach „Nah an deinen Orten“ sortieren.
 
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
@@ -68,6 +98,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ### Geändert (R7-147, R7-153)
 - Viertel-Finder: „Nie“ und „lieber nicht“ gelten ab einer festen Anzahl im Umkreis (bei 800 m: Bars 15, Clubs 5, sonst 30) statt relativ zur lautesten Ecke der Stadt; die Zahl steht im ⚙️-Feld. Dadurch fallen meist deutlich mehr Viertel weg.
 - Viertel-Finder: Eine neu eingetragene Stadt wird beim Neuladen nicht mehr von `?c=` überschrieben.
+
+### Website (R7-356, R7-363)
+- Das Favicon hat in dunklen Tab-Leisten einen hellen Rand.
+- Stadtseiten, Viertel-Finder und Datenschutzseiten nennen die Markeninhaber von Airbnb und Chrome.
 
 ### Plugin-Parser (R6-92 bis R6-101)
 - Ort ohne „in der Nähe von“ und ohne Gastgebernamen; Höchstzahl an Gästen zählt in der Betten-Wertung; Studios haben 0 Schlafzimmer; Gäste-Favorit in weiteren Sprachen; Plaketten nicht mehr aus Titeln; Bilder nur vom Airbnb-Bild-Server.
