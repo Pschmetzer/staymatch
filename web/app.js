@@ -148,7 +148,7 @@ function applyForm(f, { dates = true } = {}) {
   ['maxtransit', 'minfood'].forEach((id, j) => pick($(id), j ? f.mf : f.mt, v => [...$(id).options].some(o => o.value === String(v))));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
   // R6-267: gewählte Sortierung; sie gilt auch dann, wenn der Luxus-Wunsch eine andere vorwählen würde
-  if (/^(fair|avg|transit|center|cheap|upscale|quiet|p:\d{1,2})$/.test(f.so)) { sortMode = f.so; luxSorted = wishes.includes('luxury'); }
+  if (/^(fair|avg|transit|center|cheap|upscale|quiet|own|p:\d{1,2})$/.test(f.so)) { sortMode = f.so; luxSorted = wishes.includes('luxury'); }
   if (typeof f.an === 'string') $('anchor').value = f.an.slice(0, 80);
   $('beds').checked = !!f.bd;
   window.syncRadiusSeg?.();
@@ -245,6 +245,7 @@ function renderPeople() {
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
+    if (!solo()) window.SMPeople?.(box, p, i, { save, renderPeople, movePerson }); // Avatar und Reihenfolge: app-people.js
     $('people').appendChild(box);
   });
   const nb = at && $('people').children[at.box];
@@ -286,6 +287,17 @@ function removePerson(i) {
   const xs = $('people').querySelectorAll('.person > button:nth-child(4):not([hidden])');
   (xs[Math.min(i, xs.length - 1)] || $('addPerson')).focus();
 }
+// Reihenfolge ändern (Ziehen oder Pfeiltasten): „Beste für Lena“ und „Karte zeigt: Lena“ bleiben bei Lena
+function movePerson(from, to) {
+  if (from === to || !people[from] || !people[to]) return false;
+  const order = people.map((_, i) => i);
+  order.splice(to, 0, ...order.splice(from, 1));
+  const m = /^p:(\d+)$/.exec(sortMode); if (m) { sortMode = `p:${order.indexOf(+m[1])}`; saveForm(); }
+  const mw = $('mapWho');
+  if (/^\d+$/.test(mw.value)) mw.innerHTML = `<option value="${order.indexOf(+mw.value)}"></option>`; // buildMapBar übernimmt den Wert
+  people = order.map(i => people[i]); save(); renderPeople();
+  return true;
+}
 // Kurzbeschreibung des Typs, dazu ein Info-Fenster mit den Gewichten (−10 bis +10, dieselben Werte wie die Regler)
 function typeInfo(p, n) {
   const el = document.createElement('div'), open = openWhy.has(p), w = SM.weightsOf(p);
@@ -309,11 +321,13 @@ function tunePanel(p, n) {
   const who = escapeHtml(p.name), cats = Object.entries(SM.CATEGORIES);
   const el = document.createElement('div');
   el.className = 'tune';
+  const shareOpt = x => `<option value="${x}" ${(p.mix || 50) === x ? 'selected' : ''}>${t('{n} % {typ}', { n: x, typ: lab(SM.PRESETS[p.type2].label) })}</option>`;
+  const shareSel = p.type2 ? `<div class="trow mix"><label for="share-${n}">${t('Anteil')}</label><select id="share-${n}" data-share>${[20, 30, 40, 50, 60, 70, 80].map(shareOpt).join('')}</select></div>` : '';
   const wishLbl = t('Wünsche von {name}', { name: who }), limitLbl = t('Grenzen von {name}', { name: who });
   el.innerHTML = `<p class="muted">${t('Was ist {name} wichtig? Antippen wechselt: egal, wichtig, sehr wichtig, stört.', { name: who })}<span data-cust ${p.custom ? '' : 'hidden'}> ${t('<b>Eigene Werte</b> (Typ und Mischtyp gelten nicht mehr).')} <button type="button" class="link" data-reset>${t('Auf Typ zurücksetzen')}</button></span></p><p class="warn" data-warn role="status"></p><span class="sr" data-said role="status"></span>
     <div class="wchips" role="group" aria-label="${wishLbl}">${cats.map(([k]) => `<button type="button" class="wchip" data-w="${k}"></button>`).join('')}</div>
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
-    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
+    <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('plus {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>${shareSel}
     <details data-limits ${openLimits.has(p) || p.veto || p.soft || p.must ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“, „Nie“ oder „Muss“')}</summary>
       <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')} ${t('„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.')} ${t('„Ab“ zählt die Orte im Umkreis.')}</p>
       <div class="wchips" role="group" aria-label="${limitLbl}">${cats.map(([k]) => `<button type="button" class="wchip limit" data-veto="${k}"></button>`).join('')}</div></details>
@@ -338,7 +352,8 @@ function tunePanel(p, n) {
     el.querySelector('.mix').insertAdjacentHTML('afterend', `<div class="trow mix"><label for="times-${n}">${t('Gewicht')}</label><select id="times-${n}" data-times>${[1, 2, 3].map(x => `<option value="${x}" ${(p.times || 1) === x ? 'selected' : ''}>${x === 1 ? t('zählt wie alle') : t('zählt ×{n}', { n: x })}</option>`).join('')}</select></div>`);
     el.querySelector('[data-times]').onchange = e => { +e.target.value > 1 ? p.times = +e.target.value : delete p.times; save(); };
   }
-  el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.custom; save(); renderPeople(); };
+  el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.mix; delete p.custom; save(); renderPeople(); };
+  el.querySelector('[data-share]')?.addEventListener('change', e => { +e.target.value === 50 ? delete p.mix : p.mix = +e.target.value; delete p.custom; save(); renderPeople(); });
   const setWeights = w => { p.custom = SM.cleanWeights(w); paint(); save(); };
   el.querySelectorAll('[data-w]').forEach(b => {
     b.onclick = () => {
@@ -395,6 +410,7 @@ const bedroomsFor = adults => Math.max(1, Math.ceil((adults + guests().k) / 2));
 const luxMinNight = perNight => wishes.includes('luxury') ? Math.round(perNight / 2) : 0;
 function updateBudget() {
   guestWarn();
+  window.SMBudgetSync?.(); // Schieberegler (app-budget.js) folgt dem Feld, auch wenn der Code es setzt
   const b = budgetNums(), { k: kids, y: babys } = guests();
   const none = $('budget').value === ''; // nichts eingetragen: weder Rechnung noch Warnung
   const warn = !b.n || none ? '' : b.total === 0 ? t('Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.')
@@ -894,13 +910,14 @@ function removeVetoes() {
   people.forEach(p => delete p.veto); shown = 8;
   $('status').focus({ preventScroll: true }); save(); renderPeople();
 }
-// R6-266: öffnet das Regler-Feld der Person, deren „Nie“ Viertel ausschließt, und setzt den Fokus auf den Haken
+// R6-266: öffnet das Regler-Feld der Person, deren „Nie“ Viertel ausschließt, und setzt den Fokus auf den Grenz-Knopf
 function openVetoes(p) {
   const i = people.indexOf(p);
   if (i < 0) return;
   openTune.add(p); renderPeople();
   if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
-  const box = $('people').children[i]?.querySelector('input[data-veto]:checked');
+  const el = $('people').children[i];
+  const box = el?.querySelector('[data-veto][data-l="2"]') || el?.querySelector('[data-veto][data-l="3"]'); // „Nie“ vor „Muss“
   if (box) { box.focus(); box.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
 }
 function clearResults(msg, keepHead) {
@@ -957,6 +974,7 @@ function computeRest(r) {
   showAlert('');
   SM.annotateCentre(areas, geo, r);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
+  SM.annotateBonus(areas, pois, lastData.extras, r, $('checkin').value);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
@@ -974,6 +992,9 @@ function computeRest(r) {
   const thinNote = SM.thinShare(withData, r) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';
   const byTotal = SM.sortAreas(okAreas, 'fair');
   if ((/^p:(\d+)$/.test(sortMode) && +sortMode.slice(2) >= ppl.length) || (ppl.length === 1 && /^(avg|p:)/.test(sortMode))) sortMode = 'fair';
+  const mine = arr(store.get('sm_places', []), 500); // R7-716: importierte Orte (app-extra.js)
+  if (sortMode === 'own' && !mine.length) sortMode = 'fair';
+  for (const a of okAreas) a.own = SM.placesNear(a, mine, r).length;
   const sorted = SM.sortAreas(okAreas, sortMode);
   const favs = favSet(), onlyFav = $('onlyFav').checked;
   const better = window.StayMatchGroup && ppl.length > 1 ? window.StayMatchGroup.dominators(okAreas) : null; // R6-261, gruppe.js
@@ -1063,7 +1084,7 @@ function renderHead() {
   // Namen wie neben den Haken (schon übersetzt), ohne den Zusatz in Klammern
   const wished = wishes.map(k => [...document.querySelector(`#wishes input[value="${k}"]`).parentElement.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim());
   if (wished.length) $('resSummary').textContent += ' ' + t('Wünsche: {list}.', { list: wished.join(' · ') });
-  const opts = [['fair', solo() ? t('Beste Wertung (Standard)') : t('Fairste Wahl (Standard)')], ...(solo() ? [] : [['avg', t('Höchster Schnitt')], ...people.map((p, i) => [`p:${i}`, t('Beste für {name}', { name: p.name })])]), ['transit', t('Nächste Bahn')], ['center', t('Nah am Zentrum')], ['cheap', t('Günstigere Lage (Schätzung)')], ['upscale', t('Gehobene Lage (Schätzung)')], ['quiet', t('Ruhigste Lage (Schätzung)')]];
+  const opts = [['fair', solo() ? t('Beste Wertung (Standard)') : t('Fairste Wahl (Standard)')], ...(solo() ? [] : [['avg', t('Höchster Schnitt')], ...people.map((p, i) => [`p:${i}`, t('Beste für {name}', { name: p.name })])]), ['transit', t('Nächste Bahn')], ['center', t('Nah am Zentrum')], ['cheap', t('Günstigere Lage (Schätzung)')], ['upscale', t('Gehobene Lage (Schätzung)')], ['quiet', t('Ruhigste Lage (Schätzung)')], ...(arr(store.get('sm_places', []), 1).length ? [['own', t('Nah an deinen Orten')]] : [])];
   const sel = $('sort');
   if (sel.dataset.sig !== JSON.stringify(opts)) { sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join(''); sel.dataset.sig = JSON.stringify(opts); }
   sel.value = sortMode;
@@ -1466,11 +1487,11 @@ function keepOwnGroup(incoming) {
   if (people.length < 2 || JSON.stringify(people) === JSON.stringify(incoming)) return; // eine einzelne Standardperson ist nichts Eigenes
   keptOwn = store.set('sm_prevgroup', { name: t('Vorherige Gruppe'), people: clone(people) }); renderTpl();
 }
-function applyShared(s) {
+function applyShared(s, msg) {
   try {
     if (!s) return false;
     keepOwnGroup(s.people);
-    offerUndo(t('Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.') + (keptOwn ? ' ' + t('Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.') : ''), true); // ganzer Zustand, bis zur nächsten eigenen Änderung
+    offerUndo((msg || t('Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.')) + (keptOwn ? ' ' + t('Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.') : ''), true); // ganzer Zustand, bis zur nächsten eigenen Änderung
     people = s.people;
     if (s.wishes) { wishes = cleanWishes(s.wishes); store.set('sm_wishes', wishes); renderWishes(); } // alte Links ohne Wünsche bleiben gültig
     if (s.fairness != null) { fairness = s.fairness; store.set('sm_fair', fairness); updateFair(); }
@@ -1519,12 +1540,12 @@ $('share').onclick = async () => {
 const clearStored = (keep = []) => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };
 const reloadClean = query => { history.replaceState(null, '', location.pathname + query); $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600); };
 $('wipeAll').onclick = () => {
-  if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reise)? Das lässt sich nicht rückgängig machen.'))) return;
+  if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reisen)? Das lässt sich nicht rückgängig machen.'))) return;
   clearStored(); reloadClean(location.search);
 };
 // R6-295: Neu beginnen. Die Favoriten bleiben; auch ?c= fällt weg, sonst stünde die alte Stadt gleich wieder da
 $('restart').onclick = () => {
-  if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.'))) return;
+  if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen und Reisen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.'))) return;
   clearStored(['sm_fav']); reloadClean('');
 };
 // Beim Hineinspringen alles markieren: die gemerkte Stadt lässt sich sofort überschreiben
@@ -1611,6 +1632,6 @@ extCheck(); setTimeout(extCheck, 800);
 renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
-window.SMApp = { run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
+window.SMApp = { applyShared, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
