@@ -696,6 +696,7 @@
       X?.visitText(lastView.since) ? h('div', { class: 'muted', role: 'status' }, X.visitText(lastView.since), (lastView.since.cheaper || []).slice(0, 3).map(c => { const l = lastView.ranked.find(x => x.id === c.id); return l ? h('div', {}, '↓ ', cut(l.title || l.kind, 34), ` ${M(c.from, l)} → ${M(c.to, l)}`) : null; })) : null,
       lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
       wishNote ? h('div', { class: 'muted sm-wishnote', role: 'status' }, t('search.wishesFromFinder')) : null,
+      X?.assistance(quick.wishes) ? SMC.assistanceNote() : null,
       lastView.tripRejected ? h('div', { class: 'err muted', role: 'status' }, h('b', {}, t('search.tripMismatch.head')), ' ', t('search.tripMismatch.body', { city: cut(lastView.tripRejected.city || '?', 40) })) : null,
       lacking.length ? h('div', { class: 'err muted' }, SMC.warnText(t('search.lacking', { list: lacking.join(', ') }))) : null,
       budgetRow,

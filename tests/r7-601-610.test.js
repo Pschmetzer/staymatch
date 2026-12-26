@@ -24,3 +24,16 @@ test('R7-602: Rollstuhl-Bewertungen zählen nur als Beleg, wenn nichts dagegen s
   for (const s of ['Wir waren mit Rollstuhl da, alles gut.', 'Mit dem Rollator kein Problem.', 'With a wheelchair we had no problems.', 'Mit Rollstuhl kamen wir problemlos rein.']) assert.equal(proof(s), true, s);
   for (const s of ['Mit dem Rollstuhl nicht möglich.', 'Mit Rollator kommt man leider nicht rein.', 'Not accessible with a wheelchair.', 'With a wheelchair it was impossible.', 'Mit Rollstuhl sehr schwierig.']) assert.equal(proof(s), false, s);
 });
+
+test('R7-603: Assistenzhund nimmt Haustier-Warnungen weg, mit Erklärung statt Warnung', () => {
+  const x = X.roomExtras({ rules: 'Keine Haustiere. Max. 1 Haustier. Haustiergebühr 30 €', amen: 'WLAN' });
+  const notes = wishes => { const n = X.roomNotes(x, { pets: 2, noPets: true, wishes }); return [...n.warn, ...n.info].join('\n'); };
+  assert.match(notes([]), /Haustiergebühr/);
+  assert.doesNotMatch(notes(['assistanceDog']), /Haustier|Assistenztiere/);
+  const W = globalThis.StayMatchRank;
+  const known = new Map([['1', { extra: x }]]);
+  assert.equal(W.wishScore({ id: '1' }, ['pets'], { known }).miss.length, 1);
+  assert.equal(W.wishScore({ id: '1' }, ['pets', 'assistanceDog'], { known }).miss.length, 0);
+  assert.deepEqual(X.wishesFromSentence('mit Assistenzhund').wishes, ['assistanceDog']);
+  assert.deepEqual(X.wishesFromSentence('with a service dog').wishes, ['assistanceDog']);
+});

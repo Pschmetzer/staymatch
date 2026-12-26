@@ -465,16 +465,17 @@
     if (ctx.noParties && ctx.partyPeople > 0 && partyBase > 0) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= partyBase ? 'warn' : 'info')));
     // Warnung für alle, die nicht rauchen; „nur draußen“ bleibt ein Hinweis
     if (x.smokingOk) (ctx.smoker || x.smokingOutside ? info : warn).push(tr('extras.smokingOk'));
-    if (ctx.pets && x.petLimits?.length) {
+    const service = assistance(ctx.wishes); // R7-603: keine Haustier-Warnung für Assistenzhunde
+    if (!service && ctx.pets && x.petLimits?.length) {
       // Nur eine Höchstzahl, die eure Tiere einhalten: Hinweis statt Warnung
       const over = x.petMax != null && ctx.pets > x.petMax, fits = x.petMax != null && !over && x.petLimits.length === 1;
       (fits ? info : warn).push(tr('extras.pets', { list: jn(x.petLimits) }) + (over ? tr('extras.pets.over', { n: ctx.pets }) : ''));
     }
-    if (ctx.pets && x.petFee) info.push(tr('extras.petFee', { amount: money(x.petFee.amount, x.petFee.currency) }));
+    if (!service && ctx.pets && x.petFee) info.push(tr('extras.petFee', { amount: money(x.petFee.amount, x.petFee.currency) }));
     if (x.allergy?.length) ((ctx.wishes || []).includes('petFree') ? warn : info).push(tr('extras.allergy', { list: jn(x.allergy) }));
     if (x.rules >= 15) info.push(tr('extras.longRules', { n: x.rules }));
     if (ctx.smoker && ctx.noSmoking) (f.balcony ? info : warn).push(tr(f.balcony ? 'extras.smokeOutside' : 'extras.smokeNoOutdoor'));
-    if (ctx.pets && ctx.noPets) info.push(tr('extras.assistance'));
+    if (!service && ctx.pets && ctx.noPets) info.push(tr('extras.assistance'));
     // Sicherheit (nur wenn die Ausstattung gelesen wurde)
     if (x.amenRead) {
       const miss = [!f.smoke && tr('extras.safety.smoke'), !f.co && tr('extras.safety.co'), !f.extinguisher && tr('extras.safety.extinguisher')].filter(Boolean);
@@ -582,6 +583,8 @@
     // R7-601: Erdgeschoss, sonst Stockwerk aus dem Text mit dem Aufzug verbinden; ohne Stockwerk unbekannt
     groundFloor: wish('groundFloor', { check: x => (!x?.floor ? null : x.floor.ground || x.floor.floor === 0 || x.features?.elevator ? true : x.amenRead ? false : null), src: 'amenDesc' }),
     pets: wish('pets', { check: x => x?.pets ?? null, src: 'descRules' }),
+    // R7-603: nichts zu prüfen (kein Vor- oder Nachteil); der Wunsch nimmt nur die Haustier-Warnungen weg und erklärt die Richtlinie
+    assistanceDog: wish('assistanceDog', { check: () => null, src: 'airbnbPolicy', noText: false }),
     hostOnSite: wish('hostOnSite', { check: (x, l) => (x?.hostNear || /privatzimmer|private room|chambre privée/i.test(S(l?.kind)) ? true : null), src: 'kindDesc', noText: false }),
   };
   // Profile: ein Klick setzt mehrere Wünsche
@@ -592,6 +595,10 @@
     solo: profile('solo', ['selfCheckin', 'trusted', 'reviews']),
     family: profile('family', ['whole', 'baby', 'washer', 'garden']),
   };
+  // Airbnb-Hilfe „Accessibility Policy“: Assistenzhunde sind auch bei „keine Haustiere“ willkommen, ohne Haustiergebühr
+  const ASSISTANCE_ARTICLE = '/help/article/1869';
+  const assistance = wishes => (wishes || []).includes('assistanceDog');
+  const ASSISTANCE_WORDS = /(?:assistenz|blinden|service)hunde?|(?:assistance|service|guide)[- ]dogs?/gi;
   // „ruhige ganze Wohnung mit WLAN unter 120“ → Wünsche und Budget (ohne KI, nur Wortliste)
   const SENTENCE = [
     [/ruhig|quiet/i, 'quiet'], [/sauber|clean/i, 'clean'], [/wlan|wifi|wi-fi|internet/i, 'wifi'], [/ganze|gesamte|eigene wohnung|whole|entire/i, 'whole'],
@@ -605,7 +612,9 @@
   ];
   function wishesFromSentence(t) {
     const s = S(t);
-    const wishes = [...new Set(SENTENCE.filter(([re]) => re.test(s)).map(([, k]) => k))];
+    const rest = s.replace(ASSISTANCE_WORDS, ' '); // „service dog“ ist kein Wunsch „Haustiere“
+    const wishes = [...new Set(SENTENCE.filter(([re]) => re.test(rest)).map(([, k]) => k))];
+    if (rest !== s) wishes.push('assistanceDog');
     const b = s.match(/(?:unter|bis|max(?:imal)?|höchstens|under|below|up to)\s*(\d{2,5})(?!\d)(?:\s*(?:€|eur|euro)|(?!\s*(?:personen|person|gäste|gästen|gast|min\w*|minutes?|people|guests?|persons?|km|meter|metern|nächte\w*|nights?|tage\w*|days?|betten|beds?|zimmer|rooms?|m²|m2)))/i);
     return { wishes, budgetNight: b ? +b[1] : null };
   }
@@ -1018,6 +1027,6 @@
     advanceText,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
-    roomExtras, roomNotes, isColdSeason, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
+    roomExtras, roomNotes, ASSISTANCE_ARTICLE, assistance, isColdSeason, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
