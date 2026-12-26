@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.&lt;/li&gt;
+&lt;li&gt;Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.&lt;/li&gt;
+&lt;li&gt;„Meine Reisen“: bis zu 10 Reisen im Browser speichern und wieder laden.&lt;/li&gt;
+&lt;li&gt;Budget-Schieberegler unter dem Budget-Feld.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Backpacker: ein paar Punkte extra für Sehenswürdigkeiten ohne Eintritt und eine Hochschule im Umkreis.&lt;/li&gt;
 &lt;li&gt;Familien: Wasserspielplätze zählen bei Anreise von Juni bis August mehr.&lt;/li&gt;
