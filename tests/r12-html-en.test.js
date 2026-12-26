@@ -50,7 +50,7 @@ test('ids der EN-Seite == ids der DE-Seite', () => {
 
 test('Skripte, Stylesheets, Bilder und Verweise zeigen auf existierende Dateien', () => {
   const scripts = [...en.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map(m => m[1]);
-  const expectOrder = ['/core.js', '/i18n.js', '/i18n-en-scoring.js', '/i18n-en-app.js', '/i18n-en-extra.js', '/i18n-en-reise.js', '/scoring.js', '/app.js', '/app-extra.js', '/gruppe.js', '/insights.js', '/app-more.js', '/app-reise.js'];
+  const expectOrder = ['/core.js', '/i18n.js', '/i18n-en-scoring.js', '/i18n-en-app.js', '/i18n-en-extra.js', '/i18n-en-reise.js', '/scoring.js', '/app.js', '/app-extra.js', '/gruppe.js', '/insights.js', '/app-more.js', '/app-trip.js', '/app-reise.js'];
   const deferred = scripts.filter(s => expectOrder.includes(s));
   assert.deepStrictEqual(deferred, expectOrder);
   for (const t of ['/theme-app.js', '/app-boot.js', '/app-ui.js']) assert.ok(scripts.includes(t), t);
