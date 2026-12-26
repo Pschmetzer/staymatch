@@ -127,3 +127,13 @@ test('R6-323: Haken-Zeilen und summary haben 24 px, am Handy 44 px', () => {
   assert.match(css, /label:has\(> input\[type=checkbox\]\), summary \{ min-height:24px; \}/);
   assert.match(css, /@media \(max-width:900px\) \{\s*label:has\(> input\[type=checkbox\]\) \{ min-height:44px;[^]*?summary \{ min-height:44px;/);
 });
+
+test('R6-324: Boroughs sind Viertel, wenn es sonst wenige gibt, sonst nicht', () => {
+  const C = require('../web/core.js');
+  const row = (place, name, i) => ({ lat: 51.4 + i * 0.03, lon: -0.1, place, name });
+  const names = rows => SM.buildData(rows).areas.map(a => a.name);
+  assert.ok(C.overpassQuery([51.4, -0.2, 51.6, 0]).includes('borough'));
+  assert.deepEqual(names([row('suburb', 'Soho', 0), row('borough', 'Camden', 1), row('borough', 'Hackney', 2)]), ['Soho', 'Camden', 'Hackney']);
+  const many = Array.from({ length: 10 }, (_, i) => row('suburb', 'S' + i, i));
+  assert.equal(names([row('borough', 'Camden', 20), ...many]).includes('Camden'), false);
+});
