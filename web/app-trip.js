@@ -65,9 +65,9 @@
     rom: [['Pasqua / Semana Santa', 'easter']],
     salzburg: [['Salzburger Festspiele', '07-18', '08-31'], ['Advent / Christkindlmarkt', '11-20', '12-24']],
     wien: [['Donauinselfest', '06-20', '07-06'], ['Advent / Christkindlmarkt', '11-15', '12-26'], ['Silvester', '12-28', '01-01']],
-    zurich: [['Sechseläuten', '04-13', '04-27'], ['Street Parade', '08-07', '08-15']],
+    zurich: [['Sechsel\u00e4uten', '04-13', '04-27'], ['Street Parade', '08-07', '08-15']],
   };
-  const ALIAS = { munchen: 'muenchen', 'münchen': 'muenchen', munich: 'muenchen' };
+  const ALIAS = { munchen: 'muenchen', 'm\u00fcnchen': 'muenchen', munich: 'muenchen' };
   function easterSunday(y) { // gregorianisch (Meeus/Jones/Butcher)
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
     const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
