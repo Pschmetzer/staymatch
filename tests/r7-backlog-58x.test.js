@@ -37,3 +37,18 @@ test('R7-582 Waschmaschine zählt bei Familien und ab 5 Nächten als Wunsch', ()
   const l = { id: '1', kind: 'Wohnung' }, known = new Map([['1', { extra: X.roomExtras({ amen: 'WLAN' }) }]]);
   assert.deepEqual(R.wishScore(l, X.autoWishes([], { nights: 7 }), { known }).miss, ['keine Waschmaschine']);
 });
+
+test('R7-584 Spielplatz mit Café daneben zählt in „Kinder“ höher', () => {
+  require('../web/core.js'); // der Plugin-Kern hat die Web-Teile nicht
+  require('../web/scoring.js');
+  const S = globalThis.StayMatch;
+  const at = (lat, lon) => ({ lat, lon });
+  const run = cafeLat => {
+    const areas = [{ name: 'A', ...at(41.4, 2.17) }];
+    S.scoreAreas(areas, [{ ...at(41.4005, 2.17), cat: 'kids', tags: { leisure: 'playground' } }, { ...at(cafeLat, 2.17), cat: 'chill', tags: { amenity: 'cafe' } }]);
+    return areas[0];
+  };
+  const near = run(41.4012), far = run(41.403); // 78 m bzw. 278 m vom Spielplatz
+  assert.ok(Math.abs(near.sums.kids - far.sums.kids * 1.5) < 1e-9);
+  assert.equal(near.counts.kids, 1);
+});
