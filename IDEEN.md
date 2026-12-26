@@ -499,7 +499,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 405. 🟠 Bild-Export „Unsere Top 3“ (Canvas) mit Viertel, Preis pro Kopf, Punkten. (M)
 406. ✅ 🟠 Badge am Plugin-Symbol zeigt die Anzahl guter Treffer auf der aktuellen Seite. (S) Status: PR, je Tab die Zahl der grün bewerteten, passenden Karten der offenen Suchseite; sonst wie bisher die letzte Suche [dc-task:0564379959]
 407. ✅ 🟠 Seite einer Unterkunft: Betten-Check gegen die Gruppengröße, mit Warnung. (S) Status: erledigt, bereits auf main (Betten-Check in extras.roomNotes: Warnung, wenn Schlafplätze oder Betten für die Gruppe nicht reichen, PR #70) [dc-task:2634388597]
-408. 🟠 Seite einer Unterkunft: Hausregeln auslesen („Keine Partys“, Ruhezeiten) und für Party-Gruppen warnen. Vorher prüfen, ob die Regel nicht ohnehin bei allen steht. (M)
+408. ✅ 🟠 Seite einer Unterkunft: Hausregeln auslesen („Keine Partys“, Ruhezeiten) und für Party-Gruppen warnen. Vorher prüfen, ob die Regel nicht ohnehin bei allen steht. (M) Status: PR, Ruhezeiten warnen Party-Gruppen; „keine Partys“ gilt bei Airbnb seit 2022 in allen Unterkünften und ist darum nur noch ein Hinweis, keine Warnung [dc-task:4216154733]
 409. 🟠 Stornobedingungen als Zeile im Panel. (S)
 410. 🟠 Ausstattung abgleichen: Gruppe wünscht Klimaanlage, WLAN, Küche; Panel zeigt, was fehlt. (M)
 411. 🟠 Bewertungstexte nach „Gruppe/Freunde“ filtern und Stichworte nur daraus bilden. (M)

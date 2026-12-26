@@ -462,10 +462,15 @@
     if (x.notForKids && kids) warn.push(tr('extras.notForKids'));
     if (x.minAge) info.push(tr('extras.minAge', { age: x.minAge }));
     if (x.noVisitors) info.push(tr('extras.noVisitors'));
-    // Hausregel „keine Partys“ (Nr. 186): für eine Party-Gruppe eine Warnung, sonst nur ein Hinweis in „Mehr Hinweise“
+    // „Keine Partys“ (Nr. 186/408) gilt bei Airbnb seit 2022 in allen Unterkünften: nur ein Hinweis, keine Warnung zu diesem Inserat.
+    // Ruhezeiten legt jeder Gastgeber selbst fest: für eine Party-Gruppe eine Warnung, sonst (wenige Feier-Fans) ein Hinweis
     // Anteil an der gespeicherten Reisegruppe, aus der die Party-Zahl stammt (nicht an den Erwachsenen der Airbnb-Adresse)
     const partyBase = ctx.tripPeople > 0 ? ctx.tripPeople : people;
-    if (ctx.noParties && ctx.partyPeople > 0 && partyBase > 0) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= partyBase ? 'warn' : 'info')));
+    if (ctx.partyPeople > 0 && partyBase > 0) {
+      if (ctx.noParties) info.push(tr('extras.party.info'));
+      const q = ctx.quietHours;
+      if (q) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(typeof q === 'object' ? tr('extras.party.quiet', { from: q.from, to: q.to }) : tr('extras.party.quietAny'));
+    }
     // Warnung für alle, die nicht rauchen; „nur draußen“ bleibt ein Hinweis
     if (x.smokingOk) (ctx.smoker || x.smokingOutside ? info : warn).push(tr('extras.smokingOk'));
     if (ctx.pets && x.petLimits?.length) {
