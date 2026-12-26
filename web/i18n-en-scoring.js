@@ -91,7 +91,6 @@
     'In der Nähe:': 'Nearby:',
     '{name} in OpenStreetMap (neuer Tab)': '{name} on OpenStreetMap (new tab)',
     '{name} in Google Maps (neuer Tab)': '{name} on Google Maps (new tab)',
-    '(neuer Tab)': '(new tab)',
     'Gehört zur selben Gegend: {list}': 'Part of the same district: {list}',
     'Unterkünfte hier auf Airbnb ansehen: {name} (neuer Tab)': 'View stays here on Airbnb: {name} (new tab)',
     'Unterkünfte hier auf Airbnb ansehen →': 'View stays here on Airbnb →',
