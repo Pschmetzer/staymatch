@@ -194,6 +194,13 @@ ${list.map(({ q, a }) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
 const faqLd = (list, url) => ({ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: list.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const appLd = lang => ({ '@type': 'WebApplication', name: lang === 'de' ? 'StayMatch Viertel-Finder' : 'StayMatch neighborhood finder', url: `${BASE}${lang === 'de' ? '' : '/en'}/app`, inLanguage: lang, applicationCategory: 'TravelApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } });
 
+// Kopf wie auf der Startseite: Skip-Link, Kopfzeile mit Logo, Hauptnavigation
+const siteHead = lang => {
+  const de = lang === 'de';
+  return `<a class="skip" href="#inhalt">${de ? 'Zum Inhalt springen' : 'Skip to content'}</a>
+<header class="site"><nav aria-label="${de ? 'Hauptnavigation' : 'Main navigation'}"><a class="logo" href="${de ? '/' : '/en'}"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></li><li><a href="${de ? '/staedte' : '/en/cities'}">${de ? 'Städte' : 'Cities'}</a></li></ul></nav></header>`;
+};
+
 // ctx.cities: alle Stadtseiten [{ slug, name }] für die Querverlinkung
 export function renderPage(file, d, ctx = {}) {
   const key = slug(file), name = d.city, url = `${BASE}/staedte/${key}`;
@@ -248,7 +255,9 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
 <script type="application/ld+json">${ld}</script>
-</head><body class="stadt"><main>
+</head><body class="stadt">
+${siteHead('de')}
+<main id="inhalt">
 <nav class="crumbs" aria-label="Brotkrümel"><a href="/">StayMatch</a> › <a href="/staedte">Städte</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Wo übernachten in ${esc(name)}? Beste Viertel</h1>
 <p class="stand">Stand der Daten: ${dateDe}. Bewertet werden Bars, Restaurants, Sehenswürdigkeiten, Bahnhöfe, Parks und mehr im Umkreis von ${r.radius} m um jedes Viertel (${r.areas} Viertel in den Daten, ${r.eligible} davon mit genug Orten und höchstens ${MAX_CENTER_M / 1000} km vom Zentrum; ${r.pois} Orte).</p>
@@ -277,12 +286,12 @@ ${nbHtml(key, ctx, 'de')}
 <nav id="staedte" aria-label="Weitere Städte"><h2>Weitere Städte</h2>
 <p><a href="/staedte">Alle Städte im Überblick</a></p>
 <ul class="jump">${others.map(c => `<li><a href="/staedte/${c.slug}">${esc(c.name)}</a></li>`).join('')}</ul></nav>
+</main>
 <footer>
 <p>Daten: © OpenStreetMap-Mitwirkende, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">Quelle</a>.</p>
 <p>Die Werte sind eine Schätzung aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden; Airbnb ist eine Marke der Airbnb, Inc., Chrome eine Marke der Google LLC.</p>
 <ul class="nav"><li><a href="/">Startseite</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/impressum">Impressum</a></li></ul>
 </footer>
-</main>
 <div class="sticky"><a class="cta" href="${esc(appUrl)}">Gruppe in ${esc(name)} vergleichen</a></div>
 </body></html>
 `;
@@ -351,7 +360,9 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
 <script type="application/ld+json">${ld}</script>
-</head><body class="stadt"><main>
+</head><body class="stadt">
+${siteHead('en')}
+<main id="inhalt">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/en">StayMatch</a> › <a href="/en/cities">Cities</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Where to stay in ${esc(name)}? Best neighborhoods</h1>
 <p class="stand">Data from ${date}. We score bars, restaurants, sights, stations, parks and more within ${r.radius} m of each neighborhood (${r.areas} neighborhoods in the data, ${r.eligible} of them with enough places and at most ${MAX_CENTER_M / 1000} km from the center; ${r.pois} places).</p>
@@ -386,12 +397,12 @@ ${nbHtml(key, ctx, 'en')}
 <nav id="staedte" aria-label="More cities"><h2>More cities</h2>
 <p><a href="/en/cities">All cities at a glance</a></p>
 <ul class="jump">${others.map(c => `<li><a href="/en/cities/${c.enSlug}">${esc(c.enName)}</a></li>`).join('')}</ul></nav>
+</main>
 <footer>
 <p>Data: © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">source</a>.</p>
 <p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC.</p>
 <ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
 </footer>
-</main>
 <div class="sticky"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></div>
 </body></html>
 `;
@@ -436,7 +447,9 @@ export function renderOverview(lang, items) {
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
 <script type="application/ld+json">${ld}</script>
-</head><body class="staedte"><main>
+</head><body class="staedte">
+${siteHead(lang)}
+<main id="inhalt">
 <nav class="crumbs" aria-label="${de ? 'Brotkrümel' : 'Breadcrumb'}"><a href="${de ? '/' : '/en'}">StayMatch</a> › <span aria-current="page">${de ? 'Städte' : 'Cities'}</span></nav>
 <h1>${de ? 'Städte im Überblick' : 'Cities at a glance'}</h1>
 <p class="stand">${de ? `${items.length} Städte, je Reisetyp das bestplatzierte Viertel. Alles aus OpenStreetMap-Daten berechnet; die Punkte (0 bis 100) sind eine Schätzung, keine Preise und keine Bewertungen. Wähle einen Reisetyp, um die Städte danach zu ordnen.` : `${items.length} cities, the top neighborhood for each trip type. Everything is calculated from OpenStreetMap data; the points (0 to 100) are an estimate, not prices and not reviews. Pick a trip type to sort the cities by it. The city pages are available in English and German.`}</p>
@@ -445,11 +458,11 @@ export function renderOverview(lang, items) {
 ${cards}
 </div>
 <p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
+</main>
 <footer>
 <p>${de ? 'Daten: © OpenStreetMap-Mitwirkende' : 'Data: © OpenStreetMap contributors'}, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">${de ? 'Quelle' : 'source'}</a>.</p>
 <ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
 </footer>
-</main>
 <script src="/staedte-filter.js" defer></script>
 </body></html>
 `;
@@ -468,6 +481,9 @@ export function renderSitemap(cities) {
   // Städtevergleich (von Hand gepflegte Seiten DE/EN), gegenseitig per hreflang verbunden
   const cmpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/vergleich"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/compare"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/vergleich"/>\n  `;
   for (const p of ['vergleich', 'en/compare']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${cmpAlt}</url>`);
+  // Hilfe-Seiten DE/EN (von Hand gepflegt), gegenseitig per hreflang verbunden
+  const helpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/hilfe"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/help"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/hilfe"/>\n  `;
+  for (const p of ['hilfe', 'en/help']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${helpAlt}</url>`);
   // Je Stadt deutsche und englische Seite, gegenseitig per hreflang verbunden (Sitemap-Form der Alternativen)
   const alt = c => `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/staedte/${c.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/cities/${c.enSlug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/staedte/${c.slug}"/>\n  `;
   const pages = cities.flatMap(c => [

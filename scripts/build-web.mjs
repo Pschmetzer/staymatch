@@ -71,6 +71,13 @@ if (day) {
   }
 }
 
+// Größe des Plugin-ZIPs am Download-Knopf (nur im Build; ohne ZIP steht dort nur die Version)
+const zipFile = join(SRC, 'staymatch-plugin.zip');
+for (const f of ['index.html', 'en.html']) {
+  const p = join(OUT, f);
+  if (existsSync(p) && existsSync(zipFile)) writeFileSync(p, readFileSync(p, 'utf8').replaceAll('<!--zip-groesse-->', `, ${Math.ceil(statSync(zipFile).size / 1024)} KB`));
+}
+
 // 4) Service Worker: Offline-Liste aus app.html (alles Lokale, was die App-Shell lädt) + Build-Version
 const sw = join(OUT, 'sw.js');
 if (existsSync(sw)) {
