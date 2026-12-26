@@ -909,7 +909,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 756. [x] 🟠 CI: Größengrenze für `app.js` und `index.html`, damit die Seite schlank bleibt. (S) Status: bereits auf main: `.github/scripts/check-size.mjs` begrenzt `index.html` und jede JS-Datei samt `app.js`, Teil von `npm run check`. [dc-task:1989380899]
 757. [x] 🟠 Feste Zahlen (800, 1200, 1500, 0.075, 30 Min.) als benannte Konstanten an einer Stelle. (S) Status: PR; die Werte standen schon als `RADIUS`, `BBOX_HALF` und `VISIT_WINDOW_MS` in `shared/core.js`, die übrigen Wiederholungen in App, Städtevergleich und Plugin nutzen sie jetzt. [dc-task:2960518140]
 758. [x] 🟠 `run()` in `app.js` aufteilen: Daten laden, bewerten, anzeigen. (S) Status: PR; `run()` ruft nacheinander `loadData`, `prepareData` und `showData`, Verhalten unverändert. [dc-task:3694339619]
-759. 🟠 Fehler-Arten als Klassen statt Text-Regex (`app.js:204` prüft auf „fetch|network“). (S)
+759. [x] 🟠 Fehler-Arten als Klassen statt Text-Regex (`app.js:204` prüft auf „fetch|network“). (S) Status: bereits auf main: Fehler tragen eine Klasse in `kind` (`failure`/`errorKind` in `web/scoring.js`), `errorText` prüft `kind` statt eines Text-Regex. [dc-task:0625242315]
 760. 🟠 `IDEEN.md` in GitHub-Issues mit Labels und einem Projekt-Board überführen. Eine 1000-Zeilen-Datei lässt sich nicht abarbeiten. (S)
 761. 🟠 `IDEEN.md`: 🟡 wird benutzt, steht aber nicht in der Legende. (S)
 762. 🟠 Labels „good first issue“ für Mitwirkende. (S)
