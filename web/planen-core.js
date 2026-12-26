@@ -154,7 +154,32 @@
     return rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
   }
 
-  const api = { num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv };
+  // Budget je Person (Höchstbetrag für die Unterkunft, ganze Reise). equal: alle zahlen gleich viel; capped: so teuer wie alle zusammen können.
+  const budgets = maxes => maxes.length && maxes.every(m => num(m) > 0) ? { equal: Math.min(...maxes.map(num)) * maxes.length, capped: sum(maxes.map(num)) } : null;
+  // Preis aufteilen: möglichst gleich, aber niemand über seinem Höchstbetrag. null, wenn es zusammen nicht reicht.
+  function fairShares(price, maxes) {
+    const max = maxes.map(m => Math.round(num(m) * 100)), share = new Array(max.length).fill(0);
+    let rest = Math.round(num(price) * 100);
+    if (!max.length || rest > sum(max)) return null;
+    const open = max.map((m, i) => i).sort((a, b) => max[a] - max[b] || a - b);
+    open.forEach((i, k) => { share[i] = Math.min(max[i], Math.ceil(rest / (open.length - k))); rest -= share[i]; });
+    return share.map(x => x / 100);
+  }
+  const DATE = /^\d{4}-\d\d-\d\d$/;
+  const isDate = d => DATE.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;
+  const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const nightsBetween = (a, b) => isDate(a) && isDate(b) && b > a ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : 0;
+  // Airbnb-Suche für Stadt, Zeitraum, Gäste und Höchstpreis je Nacht (nur ein Link, nichts wird abgerufen)
+  function airbnbSearch({ lang, city, checkin, checkout, adults, total }) {
+    const q = new URLSearchParams(), nights = nightsBetween(checkin, checkout);
+    if (nights) { q.set('checkin', checkin); q.set('checkout', checkout); }
+    if (adults) q.set('adults', adults);
+    if (nights && num(total)) { q.set('price_max', Math.floor(num(total) / nights)); q.set('currency', 'EUR'); }
+    return `https://www.airbnb.${lang === 'en' ? 'com' : 'de'}/s/${encodeURIComponent(city || '')}/homes?${q}`;
+  }
+
+  const api = { num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+    budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

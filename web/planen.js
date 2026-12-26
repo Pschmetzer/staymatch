@@ -19,7 +19,9 @@
   function clean(src) {
     const s = src && typeof src === 'object' ? src : {};
     const plan = { id: ID.test(s.id) ? s.id : uid(), people: withIds(s.people, 12).map(p => ({ id: p.id, name: str(p.name, 30),
-      snore: !!p.snore, light: !!p.light, early: !!p.early, late: !!p.late, partner: ID.test(p.partner) ? p.partner : '' })) };
+      snore: !!p.snore, light: !!p.light, early: !!p.early, late: !!p.late, partner: ID.test(p.partner) ? p.partner : '', max: C.num(p.max) || '' })) };
+    const trip = s.trip && typeof s.trip === 'object' ? s.trip : {};
+    plan.trip = { city: str(trip.city), checkin: C.isDate(trip.checkin) ? trip.checkin : '', checkout: C.isDate(trip.checkout) ? trip.checkout : '' };
     for (const fn of cleaners) fn(s, plan);
     return plan;
   }
@@ -78,7 +80,11 @@
   sections.push({
     id: 'gruppe', title: say('Wer kommt mit?', 'Who is coming?'),
     form(el) {
-      el.append(h('ul', { class: 'rows' }, plan.people.map((p, i) => h('li', {},
+      el.append(h('div', {},
+        field(say('Reiseziel', 'Destination'), input('city', plan.trip, 'city', { maxlength: 60 })),
+        field(say('Anreise', 'Check-in'), input('checkin', plan.trip, 'checkin', { type: 'date' })),
+        field(say('Abreise', 'Check-out'), input('checkout', plan.trip, 'checkout', { type: 'date' }))),
+        h('ul', { class: 'rows' }, plan.people.map((p, i) => h('li', {},
         input(`n-${p.id}`, p, 'name', { maxlength: 30, 'aria-label': say(`Name Person ${i + 1}`, `Name of person ${i + 1}`), placeholder: say(`Person ${i + 1}`, `Person ${i + 1}`) }),
         button('✕', () => { plan.people.splice(i, 1); changed(true); }, { 'aria-label': say(`Person ${i + 1} entfernen`, `Remove person ${i + 1}`) })))),
         h('p', {}, button(say('+ Person', '+ Person'), () => { plan.people.push({ id: uid(), name: '' }); changed(true); }, { id: 'addPerson', disabled: plan.people.length >= 12 })));
@@ -217,6 +223,33 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }, { id: 'csv' })),
         h('p', { class: 'hint' }, say('Splitwise selbst nimmt keine Dateien an. Die CSV hat dieselben Spalten wie ein Splitwise-Export und öffnet sich in jeder Tabellen-App.', 'Splitwise itself does not import files. The CSV has the same columns as a Splitwise export and opens in any spreadsheet app.')));
+    },
+  });
+
+  // ---------- Budget je Person (IDEEN 240) ----------
+  const airbnbLink = (total, label) => h('a', { href: C.airbnbSearch({ lang: en ? 'en' : 'de', ...plan.trip, adults: plan.people.length, total }), target: '_blank', rel: 'noopener noreferrer' }, label);
+
+  sections.push({
+    id: 'budget', title: say('Budget je Person', 'Budget per person'),
+    form(el) {
+      el.append(h('p', { class: 'hint' }, say('Höchstbetrag je Person nur für die Unterkunft, ganze Reise.', 'Each person’s limit for accommodation only, whole trip.')),
+        h('div', {}, plan.people.map(p => field(who(p), input(`mx-${p.id}`, p, 'max', { type: 'number', min: 0, step: 10, inputmode: 'numeric' })))));
+    },
+    out(el) {
+      const max = plan.people.map(p => p.max), b = C.budgets(max);
+      if (!b) { el.append(say('Trag bei allen einen Höchstbetrag ein.', 'Enter a limit for everyone.')); return; }
+      const nights = C.nightsBetween(plan.trip.checkin, plan.trip.checkout);
+      const perNight = total => nights ? ` (${money(total / nights)} ${say('pro Nacht', 'per night')})` : '';
+      el.append(h('ul', {},
+        h('li', {}, `${say('Wenn alle gleich viel zahlen: bis', 'If everyone pays the same: up to')} ${money(b.equal)}${perNight(b.equal)}. `, airbnbLink(b.equal, say('Passende Unterkünfte suchen', 'Find matching places'))),
+        b.capped > b.equal ? h('li', {}, `${say('Wenn die anderen mehr übernehmen: bis', 'If the others cover more: up to')} ${money(b.capped)}${perNight(b.capped)}. `, airbnbLink(b.capped, say('Mit diesem Budget suchen', 'Search with this budget'))) : null));
+      if (!nights) el.append(h('p', { class: 'hint' }, say('Mit An- und Abreise übernimmt der Link auch den Höchstpreis.', 'With check-in and check-out the link also sets the price limit.')));
+      const price = C.num(plan.rent.total);
+      if (!price) return;
+      const shares = C.fairShares(price, max);
+      el.append(h('h3', {}, `${say('Für die Unterkunft über', 'For the place at')} ${money(price)}`),
+        shares ? h('ul', {}, plan.people.map((p, i) => h('li', {}, who(p), `: ${money(shares[i])}`)))
+          : h('p', {}, say(`Das passt nicht: Es fehlen ${money(price - b.capped)}.`, `That does not fit: ${money(price - b.capped)} short.`)));
     },
   });
 

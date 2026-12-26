@@ -286,7 +286,7 @@ Ideen dazu:
 237. [x] 🟢 Kosten fair aufteilen: größeres Zimmer zahlt mehr (Zimmer-Auktion/„Rent Divider“). (M) Status: PR, Seite /planen: Aufteilung nach Zimmergröße oder neidfreie Zimmer-Auktion [dc-task:2264555562]
 238. [x] 🟢 Zimmer-Verteilung: wer schläft wo (Schnarcher, Paare, Frühaufsteher). (S) Status: PR, Seite /planen: Vorschlag aus Schlafplätzen, Schnarchen, leichtem Schlaf, Rhythmus und Paaren [dc-task:0299479412]
 239. [x] 🟢 Splitwise-Export oder eigene Kostenliste. (M) Status: PR, Seite /planen: Kostenliste mit Ausgleich und CSV im Splitwise-Format [dc-task:1731892565]
-240. 🟢 Budget pro Person unterschiedlich (einer kann weniger) → passende Unterkunft. (S)
+240. [x] 🟢 Budget pro Person unterschiedlich (einer kann weniger) → passende Unterkunft. (S) Status: PR, Seite /planen: Höchstbetrag je Person, Anteile und Airbnb-Suche mit passendem Höchstpreis [dc-task:2915809912]
 241. 🟢 Anreise von verschiedenen Städten: wer fliegt von wo, Treffpunkt optimieren. (L)
 242. 🟢 Gruppenchat-Bot (WhatsApp/Telegram): „/staymatch Barcelona 5 Leute“. (L)
 243. 🟢 Termin-Umfrage: welcher Zeitraum passt allen (wie Doodle) + günstigste Woche. (M)
@@ -582,7 +582,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 479. 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M)
 480. [x] 🟢 Kostenaufteilung nach Zimmergröße („Zimmer-Auktion“). (M) Status: PR, siehe 237 [dc-task:2264555562]
 481. 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S)
-482. 🟢 Budget pro Person verschieden („Tom kann nur 120 €“). (S)
+482. [x] 🟢 Budget pro Person verschieden („Tom kann nur 120 €“). (S) Status: PR, siehe 240 [dc-task:2915809912]
 483. 🟢 Anreise aus verschiedenen Städten, günstigster gemeinsamer Zeitraum. (L)
 484. 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M)
 485. 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M)

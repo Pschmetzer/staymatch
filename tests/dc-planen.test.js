@@ -68,3 +68,18 @@ test('239: CSV im Splitwise-Format, Formeln entschärft', () => {
   assert.strictEqual(head, 'Date,Description,Category,Cost,Currency,Lena,"\'=HYPERLINK(""x"")"');
   assert.strictEqual(row, '2027-05-01,"Essen, Abend",General,20.00,EUR,10.00,-10.00');
 });
+
+test('240: Budget je Person, niemand über seinem Höchstbetrag', () => {
+  assert.deepStrictEqual(C.budgets([120, 300, 300]), { equal: 360, capped: 720 });
+  assert.strictEqual(C.budgets([120, '']), null);
+  assert.deepStrictEqual(C.fairShares(600, [120, 300, 300]), [120, 240, 240]);
+  assert.deepStrictEqual(C.fairShares(300, [120, 300, 300]), [100, 100, 100]);
+  assert.strictEqual(C.fairShares(721, [120, 300, 300]), null);
+});
+
+test('240: Airbnb-Link mit Höchstpreis je Nacht', () => {
+  const u = new URL(C.airbnbSearch({ lang: 'de', city: 'Porto Alto', checkin: '2027-05-01', checkout: '2027-05-05', adults: 3, total: 402 }));
+  assert.strictEqual(u.pathname, '/s/Porto%20Alto/homes');
+  assert.strictEqual(u.searchParams.get('price_max'), '100');
+  assert.strictEqual(C.isDate('2027-02-30'), false);
+});
