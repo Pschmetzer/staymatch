@@ -348,7 +348,7 @@ Stand: origin/main `8c4930b`. Geprüft gegen alle Titel aus Runde 1 bis 6. Hinwe
 250. **R7-250** 🟢 **Eigenschaftstest für `pickDiverse`** (`web/scoring.js:312`) Zufallsviertel erzeugen und prüfen: alle Paare ≥ `minDist`, Ergebnis ist Präfix-stabil bei wachsendem `n`. (S)
 251. **R7-251** 🟢 **Eigenschaftstest für `dedupePois`** (`web/scoring.js:84`) Idempotenz (`dedupe(dedupe(x)) = dedupe(x)`) und Anzahl unabhängig von der Reihenfolge; deckt die Reihenfolge-Abhängigkeit auf. (S)
 252. **R7-252** 🟢 **Test für Auszeichnungen und Satz bei einer Person** (`tests/viertel.test.js:77`) `awards` und `summary` mit genau einer Person: kein „Kompromiss“, Ansprache mit „dir“. Fängt den „Kompromiss“ bei einer Person. (S)
-253. **R7-253** 🟢 **Test: Zentrum der Vorab-Datei liegt nahe am Nominatim-Zentrum** (`tests/r5-daten.test.js:25`) Nach dem Zentrums-Fix: Feld `center` vorhanden und innerhalb der Box. (S)
+253. [x] **R7-253** 🟢 **Test: Zentrum der Vorab-Datei liegt nahe am Nominatim-Zentrum** (`tests/r5-daten.test.js:25`) Nach dem Zentrums-Fix: Feld `center` vorhanden und innerhalb der Box. (S) [dc-task:3031783286] Erledigt: schon auf main, tests/data.test.js prüft für jede Vorab-Datei „center liegt in der bbox“.
 254. **R7-254** 🟢 **Test: Airbnb-Link setzt Währung** (`tests/viertel.test.js:107`) Nach dem Währungs-Fix: `currency=EUR` immer gesetzt, `price_max` ganzzahlig. (S)
 255. **R7-255** 🟢 **Test für `nights` mit Müll** (`tests/core.test.js:28`) `nights('x','y')`, leere Strings, gleiche Tage: immer endliche Zahl ≥ 0. (S)
 256. **R7-256** 🟢 **Test für `cleanPerson` mit Leerzeichen-Namen** (`tests/round4.test.js:22`) `'   '` wird zu „Person“. (S)
