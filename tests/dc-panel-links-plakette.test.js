@@ -47,3 +47,13 @@ test('707: Klick und Enter klappen die Begründung an der Karte auf, Escape und 
   b.click();
   assert.equal(whyOf(w, b), null);
 });
+
+test('708: die Top 3 tragen #1 bis #3 auf der Plakette, die anderen nicht; im Screenshot-Modus keine', { skip }, async () => {
+  const { doc } = makePage({ body: searchBody() });
+  const all = await badgesOf(doc);
+  assert.deepEqual(all.map(b => b.textContent.match(/^#(\d) /)?.[1]).filter(Boolean).sort(), ['1', '2', '3']);
+  for (const b of all) assert.equal(!!b.dataset.top, /^#/.test(b.textContent));
+  assert.match(all.find(b => b.dataset.top === '1').getAttribute('aria-label'), /^Platz 1\. /);
+  const shot = makePage({ body: searchBody(), chrome: chromeMock({ settings: { scoreOnly: true } }) });
+  for (const b of await badgesOf(shot.doc)) assert.match(b.textContent, /^\d+$/);
+});

@@ -1003,11 +1003,13 @@
       // Klick klappt die Begründung direkt an der Karte auf, der zweite Klick wieder zu
       if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.openBadge = lastView.openBadge === l.id ? null : l.id; applyBadges(); };
       const pp = l.rank.ppn?.person;
+      const rank = [...topIds].indexOf(l.id);
       // R7 E: Screenshot-Modus: nur die Punkte, ohne Preis und ohne Tooltip
       const seen = seenIds.has(l.id) && !settings.scoreOnly;
       // R6-68: kurz nur der Wert, damit wenig Foto verdeckt ist; die lange Form beim Überfahren oder mit Tastaturfokus
-      const short = `${s}${seen ? ' 👁' : ''}`;
-      const full = settings.scoreOnly ? short : `StayMatch ${s}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}${seen ? t('search.badge.seen') : ''}`;
+      const place = rank >= 0 && rank < 3 && !settings.scoreOnly ? `#${rank + 1} ` : ''; // Top 3 tragen ihre Rangnummer
+      const short = `${place}${s}${seen ? ' 👁' : ''}`;
+      const full = settings.scoreOnly ? short : `${place}StayMatch ${s}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}${seen ? t('search.badge.seen') : ''}`;
       // R7: Airbnbs Skripte können das title-Attribut lesen: keine Namen der Mitreisenden hinein
       b.title = settings.scoreOnly ? '' : [t('search.badge.click'), ...(l.rank.coverage && l.rank.coverage.have < l.rank.coverage.of ? [t('search.badge.parts', { have: l.rank.coverage.have, of: l.rank.coverage.of })] : []), ...l.rank.why, ...l.rank.warn].filter(x => !privateNames.some(n => x.includes(n) || /mag das|mögen das|likes this|like this/.test(x))).join(' · ');
       // R5-129: ohne Maus erreichbar; Enter/Leertaste öffnet die Begründung im Panel (title gibt es nur beim Überfahren)
@@ -1017,7 +1019,6 @@
         b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') b.onclick(e); };
       }
       // Top-3 hervorgehoben, „schon angesehen“ (du hast die Unterkunftsseite geöffnet) als Zusatz an der Plakette
-      const rank = [...topIds].indexOf(l.id);
       card.style.outline = rank >= 0 && !settings.scoreOnly ? '3px solid #5b47d6' : '';
       card.style.outlineOffset = rank >= 0 ? '-3px' : '';
       if (rank >= 0) b.dataset.top = String(rank + 1); else delete b.dataset.top;
@@ -1041,7 +1042,7 @@
       else { b.setAttribute('aria-expanded', String(expanded)); if (expanded) showWhy(card, b, l, privateNames); else removeWhy(card); }
       // R6-69: Rolle und Name, sonst liest der Screenreader nur eine Zahl ohne Zusammenhang (anklickbar: button, sonst note)
       b.setAttribute('role', settings.scoreOnly ? 'note' : 'button');
-      b.setAttribute('aria-label', [t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
+      b.setAttribute('aria-label', [place ? t('search.badge.rank', { n: rank + 1 }) : '', t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
       card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
     }
     arrangeCards(byId);
