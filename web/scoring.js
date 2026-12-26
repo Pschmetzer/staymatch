@@ -311,10 +311,12 @@
   function annotateAnchor(areas, anchor) {
     const ok = anchor && Number.isFinite(anchor.lat) && Number.isFinite(anchor.lon);
     for (const a of areas) {
-      if (a.norm) delete a.norm.anchor;
+      if (a.norm) { delete a.norm.anchor; delete a.norm.anchorShare; }
       if (!ok) { a.anchorDist = null; continue; }
       a.anchorDist = Math.round(distM(a, anchor));
-      if (a.norm) Object.defineProperty(a.norm, 'anchor', { value: Math.max(0, 1 - a.anchorDist / ANCHOR_FAR), enumerable: false, configurable: true, writable: true });
+      // Ein Anlass (app-anlass.js) bringt eigenes Gewicht (share) und eigenes Nähemaß (near) mit
+      if (a.norm) Object.defineProperties(a.norm, { anchor: { value: anchor.near ? anchor.near(a) : Math.max(0, 1 - a.anchorDist / ANCHOR_FAR), configurable: true, writable: true },
+        anchorShare: { value: anchor.share || ANCHOR_SHARE, configurable: true, writable: true } });
     }
     return areas;
   }
@@ -449,7 +451,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(typeNorm(norm, p), p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = Math.round((1 - q) * s + 100 * q * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); if (norm.arrive != null) s = Math.round((1 - ARRIVE_SHARE) * s + 100 * ARRIVE_SHARE * norm.arrive); const sea = seaShare(norm, p); if (sea) s = Math.round((1 - sea) * s + 100 * sea * norm.sea); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - hotspotPenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
+    const scores = people.map(p => { let s = personScore(typeNorm(norm, p), p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = Math.round((1 - q) * s + 100 * q * norm.quiet); if (norm.anchor != null) s = Math.round((1 - (norm.anchorShare ?? ANCHOR_SHARE)) * s + 100 * (norm.anchorShare ?? ANCHOR_SHARE) * norm.anchor); if (norm.arrive != null) s = Math.round((1 - ARRIVE_SHARE) * s + 100 * ARRIVE_SHARE * norm.arrive); const sea = seaShare(norm, p); if (sea) s = Math.round((1 - sea) * s + 100 * sea * norm.sea); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - hotspotPenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -490,7 +492,7 @@
     const use = Object.entries(weights).filter(([k]) => k !== norm.noData);
     for (const [k, w] of use) { if (w > 0) { t += w; sp += w * (norm[k] || 0); } else if (w < 0) neg -= w; }
     const f = t ? sp / t : 0; // erfüllter Anteil der Wünsche; Abneigungen mindern ihn nur im Verhältnis ihres Gewichts
-    const q = norm.quiet != null ? quietPart(person) : 0, an = norm.anchor != null ? ANCHOR_SHARE : 0;
+    const q = norm.quiet != null ? quietPart(person) : 0, an = norm.anchor != null ? norm.anchorShare ?? ANCHOR_SHARE : 0;
     const sc = 100 * (1 - an) * (1 - q); // Ankerpunkt und Ruhe-Schätzung nehmen den Kategorien ihren Anteil
     const out = use.filter(([, w]) => w).map(([k, w]) => {
       const x = nx(norm, k, w);

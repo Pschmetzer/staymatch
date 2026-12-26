@@ -971,11 +971,11 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 808. [x] 🟢 **Sticker-Set** mit den Typ-Figuren für den Gruppenchat. (S) Status: PR – „Sticker für den Gruppenchat“ unter „Was bedeuten die Typen?“: je Typ ein PNG (512 × 512, durchsichtig) mit Figur und Name, für die eigenen Typen oder das ganze Set [dc-task:2176620666]
 
 ## Q. Wachstum 📈
-809. 🟢 Zielgruppe Erasmus und Studierendenreisen (ESN-Gruppen). (S)
-810. 🟢 Hochzeitsgäste: Unterkünfte für Gäste rund um die Location. Der Ort ist die Location statt eines Viertels. (M)
-811. 🟢 Festival-Besucher: Viertel mit guter Anbindung ans Gelände. (M)
-812. 🟢 Auswärtsfahrten von Fans: Viertel mit Stadion-Anbindung und Kneipen. (S)
-813. 🟢 Abschlussfahrten und Vereinsreisen. (S)
+809. 🟢 Zielgruppe Erasmus und Studierendenreisen (ESN-Gruppen). (S) [x] Status: PR – Anlass „Erasmus und Studierendenreise (ESN)“: Typ Backpacker (Hochschul-Bonus), Budget pro Person, Link `/app?anlass=erasmus` für ESN-Gruppen. [dc-task:2526703348]
+810. 🟢 Hochzeitsgäste: Unterkünfte für Gäste rund um die Location. Der Ort ist die Location statt eines Viertels. (M) [x] Status: PR – Anlass „Hochzeit“: Feld „Location der Feier“, Nähe zählt zu 70 %, Airbnb-Suche direkt rund um die Location. [dc-task:0738658881]
+811. 🟢 Festival-Besucher: Viertel mit guter Anbindung ans Gelände. (M) [x] Status: PR – Anlass „Festival“: Feld „Festivalgelände“, Viertel nach Anbindung (zu Fuß oder mit Bahnstation im Viertel), nächste Haltestelle am Gelände; geschätzt, ohne Fahrpläne. [dc-task:3065984015]
+812. 🟢 Auswärtsfahrten von Fans: Viertel mit Stadion-Anbindung und Kneipen. (S) [x] Status: PR – Anlass „Auswärtsfahrt“: Feld „Stadion“, Anbindung ans Stadion, Kneipen und Bahn für alle. [dc-task:3081503854]
+813. 🟢 Abschlussfahrten und Vereinsreisen. (S) [x] Status: PR – Anlässe „Abschlussfahrt“ und „Vereinsreise“ mit eigenen Gewichten, Budget pro Person, Hinweis für große Gruppen. [dc-task:0011032919]
 814. 🟢 „Show HN“-Beitrag (Open Source und Fairness-Mathe kommen dort gut an). (S)
 815. 🟢 Erklärartikel „Warum die Mehrheit nicht gewinnen sollte“ zur Maximin-Idee. (S)
 816. 🟢 Übersetzungen durch die Community (Weblate). (M) [rejected: braucht ein Weblate-Konto des Betreibers, und außer Deutsch/Englisch kann die App keine Sprache ausliefern; Wörterbücher als JSON schon bei R5-180 abgelehnt] [dc-task:1853911415]

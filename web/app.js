@@ -968,7 +968,7 @@ function computeRest(r) {
   const { areas, pois, geo } = lastData;
   showAlert('');
   SM.annotateCentre(areas, geo, r);
-  SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
+  SM.annotateAnchor(areas, anchorOk() ? { ...anchorPt, ...window.SMOccasion?.anchorOpts() } : null);
   window.SMArrive?.(areas, r);
   SM.annotateBonus(areas, pois, lastData.extras, r, $('checkin').value);
   const hush = wishes.includes('quiet') ? SM.quietWish : w => w; // R6-318
@@ -1508,7 +1508,7 @@ function applyShared(s, msg) {
 function shareUrl() {
   const anon = $('shareAnon') && $('shareAnon').checked;
   const initials = !anon && !!($('shareInit') && $('shareInit').checked); // „nur Initialen“: A. B. statt Klarname; „ohne Namen“ hat Vorrang
-  const link = SM.shareLink({ ...shareState(), anon, initials }).then(h => location.origin + location.pathname + '#t=' + h + (window.SMDeadline?.suffix() || '')); // Frist (I-792, app-reise.js)
+  const link = SM.shareLink({ ...shareState(), anon, initials }).then(h => location.origin + location.pathname + '#t=' + h + (window.SMDeadline?.suffix() || '') + (window.SMOccasion?.suffix() || '')); // Frist (I-792, app-reise.js), Anlass (app-anlass.js)
   return { anon, initials, link };
 }
 // Safari erlaubt das Kopieren nur direkt im Klick: die Zwischenablage darf auf den Text warten
@@ -1636,6 +1636,6 @@ extCheck();
 renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js
-window.SMApp = { away, applyShared, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
+window.SMApp = { airbnbFor, away, applyShared, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
