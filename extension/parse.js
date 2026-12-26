@@ -768,7 +768,10 @@
   function hostInfo(text) {
     const t = String(text || '');
     const g = re => { const m = t.match(re); return m ? m[1] : null; };
+    // R7-548: junge Konten nennt Airbnb in Monaten („2 Monate als Gastgeber“, „Gastgeber seit 2 Monaten“), ohne Jahreszahl
+    const mo = t.match(/(?<!\d)(\d{1,2})\s*(?:monate?n?|months?|mois|meses|mesi)\s*(?:als\s+)?(?:gastgeber|hosting|d'hébergement|anfitri|de anfitri|come host)|(?:gastgeber(?:in)? seit|hosting for|hôte depuis|anfitrión desde hace)\s+(\d{1,2})\s*(?:monat|month|mois|mes)/i);
     return {
+      months: mo ? +(mo[1] || mo[2]) : null,
       // R7: nicht aus Fragen wie „Was ist ein Superhost?“
       superhost: t.split(/(?<=[.!?\n])/).some(s => /superhost|superanfitri|superhôte/i.test(s) && !/\?\s*$/.test(s)),
       since: g(/(?:gastgeber(?:in)? seit|hosting since|hôte depuis|anfitrión desde)\s+(?:[A-Za-zäöü]+\s+)?(\d{4})/i),
