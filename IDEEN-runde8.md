@@ -37,7 +37,7 @@ Legende:
 25. **A25** „Platz 4 von 38“ auf der Unterkunftsseite. Datei:Zeile —. offen.
 26. **A26** Hinweis „aus 6 von 212 Bewertungen“. Datei:Zeile —. in Arbeit (PR folgt)
 27. **A27** Hinweise für FR, ES, IT, NL, PL. HINTS gibt es nur für DE und EN, obwohl 24 Domains unterstützt werden. Datei:Zeile —. [x] schon auf main (FR, ES, IT, NL, PL in `extension/hints.js`, Test `r9-hints-i18n`). [dc-task:2592990302]
-28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. in Arbeit (PR folgt)
+28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. Status: PR (`containsPlace` füllt Betten, Schlafzimmer, Bäder, Gäste und Ausstattung nur dort, wo die Seite selbst nichts hergibt; ungeprüft live, ob Airbnb das Feld liefert). [dc-task:0281756136]
 29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. in Arbeit (PR folgt)
 
 ## B. Neue Features Web-App und Daten
