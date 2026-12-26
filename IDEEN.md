@@ -310,7 +310,7 @@ Ideen dazu:
 258. ✅ 🟢 Regenplan automatisch, wenn Wetter schlecht. (S) Status: PR (Regenplan mit Orten mit Dach, ohne Wettervorhersage). [rejected: automatisches Auslösen bei schlechtem Wetter braucht einen neuen Fremdhost (Open-Meteo) samt CSP in web/vercel.json und PRIVACY.md, Entscheidung der Inhaberin] [dc-task:1611387615]
 259. ✅ 🟢 Sonnenuntergangs-Spots mit Uhrzeit. (S) Status: PR (Uhrzeit im Browser berechnet, Aussichtspunkte und Strände) [dc-task:1910800612]
 260. ✅ 🟢 Aussichtspunkte und Fotospots (Instagram-tauglich). (S) Status: PR (Liste mit Kartenlinks; Kunstwerke nur, wo die Daten sie enthalten) [dc-task:3136767732]
-261. 🟢 Strand-Score: Entfernung, Wasserqualität (EU-Badegewässer). (M)
+261. ✅ 🟢 Strand-Score: Entfernung, Wasserqualität (EU-Badegewässer). (M) Status: PR (Strände nach Entfernung, Link zur EU-Badegewässerkarte). [rejected: eigene Wasserqualitäts-Wertung braucht EU-Daten als neuen Fremdhost samt CSP oder als neuen Datensatz, Entscheidung der Inhaberin] [dc-task:2755100292]
 262. 🟢 Tagesausflüge in der Umgebung (1 h Fahrzeit). (M)
 263. 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M)
 264. 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S)

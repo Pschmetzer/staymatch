@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { bootApp, search, hasDom, web } = require('./helpers/app-dom.js');
+const { bootApp, until, search, hasDom, web } = require('./helpers/app-dom.js');
 const T = require('../web/app-reise.js');
 
 const boot = opt => { const w = bootApp(opt); w.eval(fs.readFileSync(path.join(web, 'app-reise.js'), 'utf8') + '\n//# sourceURL=app-reise.js'); return w; };
@@ -79,4 +79,17 @@ test('Fotospots: Aussichtspunkte vor Kunstwerken, ohne namenlose Kunst', () => {
   const p = (name, tourism, lat) => ({ name, lat, lon: 0, tags: { tourism } });
   const g = T.photoSpots([p('Mural', 'artwork', 0.001), p(undefined, 'artwork', 0), p('Miradouro', 'viewpoint', 0.002)], { lat: 0, lon: 0 });
   assert.deepEqual(g.map(x => [x.kind, x.places.map(y => y.name)]), [['viewpoint', ['Miradouro']], ['artwork', ['Mural']]]);
+});
+
+const overpass = elements => async (u) => (/overpass/.test(u) ? { ok: true, status: 200, json: async () => ({ elements }), text: async () => '' } : undefined);
+
+test('Strände: keine Abfrage ohne Klick, dann nach Entfernung mit Link zur Wasserqualität', dom, async () => {
+  const w = boot({ fetch: overpass([{ type: 'way', center: { lat: 38.69, lon: -9.42 }, tags: { name: 'Praia Fern', natural: 'beach' } }, { type: 'node', lat: 38.70, lon: -9.20, tags: { name: 'Praia <Nah>' } }]) });
+  const $ = id => w.document.getElementById(id);
+  await search(w, 'Lissabon');
+  assert.equal(w.requests.filter(u => /overpass/.test(u)).length, 0);
+  $('rBeach').querySelector('button').click();
+  await until(() => $('rBeach').querySelectorAll('li').length === 2);
+  assert.match($('rBeach').querySelector('li').textContent, /^Praia <Nah>/); // Name bleibt Text
+  assert.ok($('rBeach').querySelector('a[href^="https://www.eea.europa.eu/"]'));
 });

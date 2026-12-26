@@ -29,6 +29,13 @@
     'Aussichtspunkte': 'Viewpoints',
     'Kunst im Freien': 'Outdoor art',
     'Im Umkreis von 4 km kennt OpenStreetMap keine Aussichtspunkte oder Kunstwerke.': 'OpenStreetMap knows no viewpoints or artworks within 4 km.',
+    'Wird aus OpenStreetMap geladen …': 'Loading from OpenStreetMap …',
+    'Laden hat nicht geklappt. Bitte später nochmal versuchen.': 'Loading failed. Please try again later.',
+    'Strände': 'Beaches',
+    'Strände suchen': 'Find beaches',
+    'Benannte Strände bis 30 km, nach Entfernung. Fragt einen Overpass-Server von OpenStreetMap.': 'Named beaches within 30 km, by distance. Queries an OpenStreetMap Overpass server.',
+    'Wasserqualität: Karte der EU-Badegewässer': 'Water quality: EU bathing water map',
+    'Keinen Strand im Umkreis von 30 km gefunden.': 'No beach found within 30 km.',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

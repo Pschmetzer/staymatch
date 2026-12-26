@@ -74,6 +74,18 @@
   api.photoSpots = (pois, at) => ['viewpoint', 'artwork'].map(kind => ({ kind, places: api.nearest(pois.filter(p => p.tags && p.tags.tourism === kind && (p.name || kind === 'viewpoint')), at, 6, 4000) }))
     .filter(g => g.places.length);
 
+  // ---------- Abfragen auf Knopfdruck (Overpass; die Vorab-Daten enthalten diese Orte nicht) ----------
+  const around = (m, at) => `(around:${m},${at.lat.toFixed(4)},${at.lon.toFixed(4)})`;
+  const query = (body, max) => `[out:json][timeout:25];(${body});out center tags ${max};`;
+  api.parse = json => ((json && json.elements) || []).map(e => {
+    const tags = e.tags || {};
+    return { lat: e.lat ?? (e.center && e.center.lat), lon: e.lon ?? (e.center && e.center.lon), tags, name: core.cleanText(tags.name || tags.operator || tags.brand || '') };
+  }).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+
+  // ---------- Strände. Wasserqualität misst die EU; StayMatch ruft sie nicht ab, sondern verlinkt die Karte dorthin ----------
+  api.WATER_URL = 'https://www.eea.europa.eu/en/topics/in-depth/bathing-water';
+  api.beachQuery = at => query(`nwr["natural"="beach"]["name"]${around(30000, at)};`, 300);
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -159,6 +171,50 @@
   sections.push(s => {
     const none = t('Im Umkreis von 4 km kennt OpenStreetMap keine Aussichtspunkte oder Kunstwerke.');
     photo.innerHTML = api.photoSpots(s.d.pois, s.at).map(g => `<h3>${photoNames[g.kind]}</h3>` + list(g.places.map(place))).join('') || `<p class="hint">${none}</p>`;
+  });
+
+  // Ein Abschnitt mit Knopf: erst der Klick fragt einen Overpass-Server, die Antwort gilt für diesen Ausgangspunkt
+  const cache = new Map();
+  async function overpass(q) {
+    let err;
+    for (const url of root.StayMatchCore.OVERPASS_SERVERS) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (j.remark && !(j.elements || []).length) throw new Error(j.remark); // Zeitlimit auf dem Server: 200 mit leerer Liste
+        return api.parse(j);
+      } catch (e) { err = e; } finally { clearTimeout(timer); }
+    }
+    throw err;
+  }
+  function onDemand(id, title, label, intro, makeQuery, draw) {
+    const body = section(id, title, `<p class="hint">${intro}</p><button type="button" class="link">${esc(label)}</button><div role="status"></div>`);
+    const btn = body.querySelector('button'), out = body.querySelector('div');
+    let shown = '', s = null;
+    const paint = () => {
+      const q = makeQuery(s.at), hit = cache.get(q);
+      btn.hidden = !!hit;
+      if (hit) out.innerHTML = draw(hit, s);
+      else if (shown !== q) out.textContent = '';
+      shown = q;
+    };
+    btn.onclick = async () => {
+      const q = makeQuery(s.at);
+      btn.disabled = true; out.textContent = t('Wird aus OpenStreetMap geladen …');
+      try { cache.set(q, await overpass(q)); paint(); }
+      catch (e) { console.debug(e); out.textContent = t('Laden hat nicht geklappt. Bitte später nochmal versuchen.'); }
+      btn.disabled = false;
+    };
+    sections.push(state_ => { s = state_; paint(); });
+  }
+  const empty = text => `<p class="hint">${esc(text)}</p>`;
+
+  onDemand('rBeach', t('Strände'), t('Strände suchen'), esc(t('Benannte Strände bis 30 km, nach Entfernung. Fragt einen Overpass-Server von OpenStreetMap.')), api.beachQuery, (found, s) => {
+    const near = api.nearest(found, s.at, 8);
+    const water = t('Wasserqualität: Karte der EU-Badegewässer');
+    return (list(near.map(place)) || empty(t('Keinen Strand im Umkreis von 30 km gefunden.'))) + `<p>${link(api.WATER_URL, water)}</p>`;
   });
 
   function render() {
