@@ -21,3 +21,18 @@ test('Lärm laut Lage: Warnung nur beim Wunsch „ruhig“', () => {
   assert.equal(X.roomNotes(x, { wishes: ['quiet'] }).warn.filter(w => /Bar oder/.test(w)).length, 1);
   assert.equal(X.roomNotes(x, {}).info.filter(w => /Bar oder/.test(w)).length, 1);
 });
+
+test('WLAN-Tempo aus dem Text: Mbit/s und Gbit, Megabyte nicht', () => {
+  assert.equal(X.wifiMbps('Schnelles WLAN – 250 Mbit/s'), 250);
+  assert.equal(X.wifiMbps('Wifi 87.5 Mbps'), 87);
+  assert.equal(X.wifiMbps('Glasfaser mit 1 Gbit'), 1000);
+  assert.equal(X.wifiMbps('Download 10 MB/s'), null);
+  assert.equal(X.wifiMbps('WLAN vorhanden'), null);
+});
+test('WLAN-Tempo: Warnung nur für Remote-Arbeit bei langsamem Netz', () => {
+  const slow = X.roomExtras({ amen: 'WLAN 8 Mbit/s' }), fast = X.roomExtras({ amen: 'WLAN 300 Mbit/s' });
+  const has = list => list.some(s => /Mbit/.test(s));
+  assert.ok(has(X.roomNotes(slow, { wishes: ['workspace'] }).warn));
+  assert.ok(has(X.roomNotes(slow, {}).info));
+  assert.ok(has(X.roomNotes(fast, { wishes: ['wifi'] }).plus));
+});
