@@ -10,7 +10,7 @@ function options(data) {
   const dom = new D.JSDOM(html, { runScripts: 'outside-only', url: 'chrome-extension://x/options.html' });
   const w = dom.window, chrome = D.chromeMock(data); w.chrome = chrome; D.track(w);
   w.URL.createObjectURL = () => 'blob:x';
-  w.eval(D.src('core.js')); w.eval(D.src('import.js')); w.eval(D.src('options.js'));
+  w.eval(D.src('core.js')); w.eval(D.src('retention.js')); w.eval(D.src('import.js')); w.eval(D.src('options.js'));
   return { w, doc: w.document, chrome };
 }
 
