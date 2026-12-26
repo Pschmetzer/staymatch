@@ -366,7 +366,7 @@ Ideen dazu:
 308. [x] 🟢 Streetview-/Mapillary-Vorschau der Straße. (M) Status: PR, steckt in #343 (I-498: Links zu Street View und Mapillary auf der Unterkunftsseite); wird der PR geschlossen, wieder öffnen [dc-task:0240163417]
 309. [rejected: je Stadt eigene Kartendienste, Lizenzen und Fremdhosts für die Lärmkarten; schon bei R5-163 und I-499 abgelehnt] 🟢 Soundscape: „So laut ist es hier nachts“ (Lärmkarten der Städte, EU Noise Directive). (L) [dc-task:1694839722]
 310. [rejected: Wikimedia-Bilder sind nicht nach Viertel geordnet und 360°-Aufnahmen dort selten (Einschätzung, nicht ausgezählt); bräuchte eine Panorama-Bibliothek und einen neuen Bildhost in der CSP] 🟢 360°-Viertelrundgang aus Wikimedia-Bildern. (L) [dc-task:0034566312]
-311. 🟢 „Locals-Tipp“-Modus: Viertel mit wenig Touristen, aber guter Infrastruktur. (M)
+311. [x] 🟢 „Locals-Tipp“-Modus: Viertel mit wenig Touristen, aber guter Infrastruktur. (M) Status: PR, steckt in #327 (I-507: Sortierung „Locals-Tipp“); wird der PR geschlossen, wieder öffnen [dc-task:3283073434]
 312. 🟢 Anti-Touristenfallen-Score (Restaurants mit Bild-Speisekarten an Hotspots). (L)
 313. 🟢 Nachhaltigkeit: Anreise per Zug, CO₂-Vergleich. (M)
 314. 🟢 Barrierefreie Reise-Planung als eigener Modus. (M)
