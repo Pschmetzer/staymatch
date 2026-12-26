@@ -25,7 +25,7 @@
 .vcity p { margin: 6px 0; overflow-wrap: anywhere; }
 .vcity .act { margin-bottom: 0; }
 .vcity.over { opacity: .75; border-style: dashed; }
-#vs table { width: 100%; border-collapse: collapse; table-layout: fixed; overflow-wrap: break-word; hyphens: auto; font-size: 14px; } #vs th, #vs td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+#duel .row { flex-wrap: wrap; } #vs table { width: 100%; border-collapse: collapse; table-layout: fixed; overflow-wrap: break-word; hyphens: auto; font-size: 14px; } #vs th, #vs td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
 .vgl h2.sec { font-size: 20px; margin: 36px 0 8px; }
 .vgl ul.vhow { padding-left: 20px; color: var(--muted); }
 @media (max-width: 480px) { .vgl .wrap, .vgl { padding-left: 16px; padding-right: 16px; } }

@@ -27,11 +27,32 @@ $('retention').onchange = async e => { const m = window.StayMatchRetention.month
 $('side').onchange = async e => { await setSetting({ panelSide: e.target.value === 'left' ? 'left' : undefined, panelPos: undefined }); $('panelInfo').textContent = t('opts.saved'); };
 $('resetPos').onclick = async () => { await setSetting({ panelPos: undefined, panelSide: undefined }); $('side').value = 'right'; $('panelInfo').textContent = t('opts.posReset'); };
 
+// R7-695: eigene Warnwörter ansehen und einzeln entfernen
+async function renderWarnWords() {
+  await langReady;
+  const { myWarnWords = [] } = await chrome.storage.local.get('myWarnWords');
+  const item = (text, ...kids) => { const li = document.createElement('li'); li.append(text, ...kids); return li; };
+  $('warnWords').replaceChildren(...(myWarnWords.length ? myWarnWords.map(w => {
+    const del = document.createElement('button');
+    del.textContent = t('opts.ai.del'); del.setAttribute('aria-label', t('opts.ai.delAria', { word: w }));
+    del.onclick = async () => {
+      const { myWarnWords: cur = [] } = await chrome.storage.local.get('myWarnWords');
+      await chrome.storage.local.set({ myWarnWords: cur.filter(x => x !== w) });
+      renderWarnWords();
+    };
+    return item(`🤖 ${w} `, del);
+  }) : [item(t('opts.ai.empty'))]));
+}
+renderWarnWords();
+
+chrome.storage.local.get('settings').then(r => { $('aiPoints').checked = r.settings?.aiPoints === true; });
+$('aiPoints').onchange = e => setSetting({ aiPoints: e.target.checked ? true : undefined });
+
 $('badge').onchange = e => setSetting({ badge: e.target.checked ? undefined : false });
 $('lang').onchange = async e => {
   const v = e.target.value;
   await setSetting({ lang: v === 'de' || v === 'en' ? v : undefined });
-  applyLang(v);
+  applyLang(v); renderWarnWords();
   calInit();
   for (const id of ['panelInfo', 'remInfo', 'wipeOut', 'out']) $(id).textContent = '';
 };

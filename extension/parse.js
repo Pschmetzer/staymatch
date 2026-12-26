@@ -313,6 +313,16 @@
     } catch { return null; }
   }
 
+  // R7-501: Rabatte, die an die Reisedaten gebunden sind. Ohne badge (Kartenzeile, sonst auch Inseratsname) nur mit Rabatt-Wort.
+  // Ungeprüft live: wie Airbnb Plakette und Zeile nennt.
+  const DEALS = [['lastMinute', /last[- _]?minute|kurzfristig\w*[- ]rabatt|dernière minute|última hora|ultimo minuto/i], ['earlyBird', /frühbucher|early[- _]?bird|réservation anticipée|reserva anticipada|prenotazione anticipata/i]];
+  const DEAL_WORD = /rabatt|angebot|discount|deal|offer|réduction|remise|descuento|oferta|sconto|offerta/i;
+  function dealKind(text, { badge = false } = {}) {
+    for (const line of String(text || '').split(/[\n·•|]/)) for (const [kind, re] of DEALS)
+      if (re.test(line) && (badge || (line.length < 60 && DEAL_WORD.test(line)))) return kind;
+    return null;
+  }
+
   function fromState(doc) {
     return stateResults(doc).map(r => {
       const id = decodeId(r.demandStayListing?.id);
@@ -325,8 +335,9 @@
       const coord = r.demandStayListing?.location?.coordinate;
       let rt = rating(r.avgRatingLocalized);
       if (rt.value == null) rt = ratingFromLabel(r.avgRatingA11yLabel); // R6-90: Rückfall
+      const deal = dealKind((r.badges || []).map(b => `${b?.text || ''}\n${b?.loggingContext?.badgeType || ''}`).join('\n'), { badge: true }) || dealKind(lines.join('\n'));
       return {
-        id, propertyId: r.propertyId || null,
+        id, propertyId: r.propertyId || null, ...(deal ? { deal } : {}),
         title: r.nameLocalized?.localizedStringWithTranslationPreference || r.subtitle || r.title || '',
         kind: r.title || '', locality: r.eyebrowLocation || null,
         rating: rt.value, reviewCount: rt.count, isNew: rt.value == null && isNewLabel(r.avgRatingLocalized),
@@ -455,8 +466,10 @@
       const name = pick(card, 'name');
       const feeLines = lines.filter(l => l !== priceLine && l.length < 60 && feesIncluded(l) != null);
       const fee = feesIncluded([priceLine, ...feeLines].join('\n'));
+      const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(e => e.innerText || '').join('\n');
+      const deal = dealKind(inBadge, { badge: true }) || dealKind(lines.filter(l => l !== name && l !== kind).join('\n'));
       return {
-        id, title: name || kind, titleFallback: !name, // R7: Rückfall auf die Art zählt quality() als noTitle
+        ...(deal ? { deal } : {}), id, title: name || kind, titleFallback: !name, // R7: Rückfall auf die Art zählt quality() als noTitle
         discounted: !!px.discounted,
         kind, locality: localityFromTitle(kind),
         rating: rt.value, reviewCount: rt.count, isNew,
@@ -468,7 +481,7 @@
     }).filter(x => x.id);
   }
 
-  const PRICE_KEYS = ['totalPrice', 'currency', 'isTotal', 'priceWord', 'discounted', 'nightPrice', 'allTotal', 'feesIncluded', 'monthly'];
+  const PRICE_KEYS = ['totalPrice', 'currency', 'isTotal', 'priceWord', 'discounted', 'nightPrice', 'allTotal', 'feesIncluded', 'monthly', 'deal'];
   // Zusammenführen: State liefert Koordinaten/Details, DOM sagt, was gerade sichtbar ist.
   // Preis: Stimmt der DOM-Betrag mit dem State überein, gilt der State (er kennt "Gesamtpreis" sicher).
   // Weicht er ab (State veraltet, z. B. Seite 2 oder anderer Zeitraum), gilt der DOM-Betrag; "gesamt" nur,
@@ -696,6 +709,43 @@
     return Object.keys(LUX_AMENITIES).filter(k => found(LUX_AMENITIES[k]));
   }
 
+  // R8-A28: Betten, Räume, Gäste und Ausstattung aus JSON-LD (schema.org: containsPlace → Accommodation).
+  // Nur als Rückfall für das, was der sichtbare Seitentext nicht hergibt. Ungeprüft live: ob Airbnb containsPlace so liefert.
+  // Schlüsselnamen nach Googles Vorgaben für Ferienunterkünfte; unbekannte Namen bleiben als Text stehen.
+  const LD_AMENITY = { ac: 'air conditioning', airconditioned: 'air conditioning', freeparking: 'parking', parkingtype: 'parking', internettype: 'internet',
+    gymfitnessequipment: 'gym', hottub: 'hot tub', washerdryer: 'washer, dryer', ovenstove: 'oven', selfcheckincheckout: 'self check-in', outdoorgrill: 'grill' };
+  // Keine Ausstattung, sondern Regeln oder Buchungsart
+  const LD_SKIP = /^(?:petsallowed|smokingallowed|instantbookable|childfriendly|wheelchairaccessible|licensenum)$/;
+  const ldNum = v => { const n = Number(v && typeof v === 'object' ? v.value ?? v.maxValue : v); return v != null && v !== '' && Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
+  const ldBedKind = s => /crib|cot\b|baby|kinderbett/i.test(s) ? 'crib' : /bunk|etagen/i.test(s) ? 'bunk' : /sofa|couch|mattress|futon/i.test(s) ? 'sofa' : /double|queen|king|doppel/i.test(s) ? 'double' : /single|twin|einzel/i.test(s) ? 'single' : null;
+  function ldPlace(ld) {
+    const places = [].concat(ld?.containsPlace || []).filter(x => x && typeof x === 'object');
+    const p = places.length === 1 ? places[0] : ld || {}; // mehrere Einträge = mehrere Zimmer: nichts davon gilt fürs Ganze
+    const out = {}, set = (k, v) => { if (v != null) out[k] = v; };
+    set('bedrooms', ldNum(p.numberOfBedrooms));
+    set('baths', ldNum(p.numberOfBathroomsTotal));
+    set('maxGuests', ldNum(p.occupancy) || null);
+    let beds = 0, sleeps = 0, typed = true;
+    const kinds = {};
+    for (const b of [].concat(p.bed || [])) {
+      const n = ldNum(b?.numberOfBeds), kind = ldBedKind(String(b?.typeOfBed?.name ?? b?.typeOfBed ?? ''));
+      if (!n || kind === 'crib') continue;
+      beds += n;
+      if (!kind) { typed = false; continue; }
+      kinds[kind] = (kinds[kind] || 0) + n;
+      sleeps += n * (kind === 'double' || kind === 'bunk' ? 2 : 1);
+    }
+    if (beds) { out.beds = beds; if (typed) Object.assign(out, { sleeps, bedKinds: kinds }); }
+    const names = [];
+    for (const f of [].concat(p.amenityFeature || [])) {
+      if (!f?.name || [false, 'false', 0, 'None', 'none'].includes(f.value)) continue;
+      const key = String(f.name).toLowerCase().replace(/[^a-z]/g, '');
+      if (!LD_SKIP.test(key)) names.push(LD_AMENITY[key] || String(f.name));
+    }
+    if (names.length) out.amenityText = names.join('\n').slice(0, 5000);
+    return out;
+  }
+
   // Nr. 185/409 Stornobedingung
   const STRICT_WORD = '(?:streng\\w*|strict|stricte|estricta|rigida)';
   const CANCEL_WORD = '(?:stornier\\w*|storno\\w*|cancell?ation|annulation|cancelaci\\w*|cancellazion\\w*|richtlinie|polic(?:y|ies)|politique|política|bedingung\\w*)';
@@ -759,8 +809,8 @@
   }
 
   root.StayMatchParse = {
-    ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
-    diagnose, roomDiagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
+    BADGE_FAV, ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
+    diagnose, roomDiagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, dealKind, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
+    ldPlace, bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
