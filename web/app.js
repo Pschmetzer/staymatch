@@ -247,6 +247,7 @@ function renderPeople() {
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
+    window.SMSleep?.(box, p, i, { save, renderPeople, solo: solo() });
     if (!solo()) window.SMPeople?.(box, p, i, { save, renderPeople, movePerson }); // Avatar und Reihenfolge: app-people.js
     $('people').appendChild(box);
   });
@@ -955,6 +956,8 @@ function scoreInWorker(data, r) {
   });
 }
 let computeToken = 0;
+const away = new Set();
+const riding = (on = people.filter(p => !away.has(p))) => on[0] ? on : people;
 function compute() {
   if (!lastData) return;
   const { areas, pois } = lastData;
@@ -973,9 +976,10 @@ function computeRest(r) {
   showAlert('');
   SM.annotateCentre(areas, geo, r);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
+  window.SMArrive?.(areas, r);
   SM.annotateBonus(areas, pois, lastData.extras, r, $('checkin').value);
   const hush = wishes.includes('quiet') ? SM.quietWish : w => w; // R6-318
-  const ppl = people.map(p => ({ ...p, hill: wishes.includes('stairs'), w: hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n)) })); // Kurztrip/lange Reise passt Gewichte leicht an
+  const ppl = riding().map(p => ({ ...p, hill: wishes.includes('stairs'), w: hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n)) })); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;
@@ -1018,7 +1022,7 @@ function computeRest(r) {
     if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ oder „Muss“ heraus oder mach daraus „lieber nicht“.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     // ppl ist eine Kopie von people in gleicher Reihenfolge
-    const culprits = vetoed ? people.filter((p, i) => withData.some(a => a.vetoes.some(v => v.name === ppl[i].name))).slice(0, 3) : [];
+    const culprits = vetoed ? riding().filter((p, i) => withData.some(a => a.vetoes.some(v => v.name === ppl[i].name))).slice(0, 3) : [];
     if (!onlyFav) emptyActions([...culprits.map(p => [solo() ? t('Meine Vetos öffnen') : t('Vetos von {name} lösen', { name: p.name }), () => openVetoes(p)]),
       ...emptyChoices(), ...(vetoed ? [[solo() ? t('Vetos entfernen') : t('Alle Vetos entfernen'), removeVetoes]] : [])]);
     return;
@@ -1078,7 +1082,7 @@ $('showExcl').addEventListener('change', () => renderExcluded(...excl)); // nur 
 
 // Kopfzeile: was wurde berechnet, Sortierung, Datenstand
 function renderHead() {
-  const b = budgetNums(), { k: kids, y: babys } = guests(), g = people.length;
+  const b = budgetNums(), { k: kids, y: babys } = guests(), g = riding().length;
   const at = lastData && lastData.at ? new Date(lastData.at) : null;
   const stamp = at ? (at.toDateString() === new Date().toDateString() ? t('heute geladen') : t('Stand {date}', { date: at.toLocaleDateString(LOC) })) : '';
   $('resSummary').textContent = t('Für {who}{kids}, {nights}{price}. OpenStreetMap-Daten, {stamp}.', { who: g === 1 ? t('1 Person') : t('{n} Personen', { n: g }), kids: kids + babys ? ' + ' + (kids + babys > 1 ? t('{n} Kinder', { n: kids + babys }) : t('1 Kind')) : '',
@@ -1087,7 +1091,7 @@ function renderHead() {
   // Namen wie neben den Haken (schon übersetzt), ohne den Zusatz in Klammern
   const wished = wishes.map(k => [...document.querySelector(`#wishes input[value="${k}"]`).parentElement.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim());
   if (wished.length) $('resSummary').textContent += ' ' + t('Wünsche: {list}.', { list: wished.join(' · ') });
-  const opts = [['fair', solo() ? t('Beste Wertung (Standard)') : t('Fairste Wahl (Standard)')], ...(solo() ? [] : [['avg', t('Höchster Schnitt')], ...people.map((p, i) => [`p:${i}`, t('Beste für {name}', { name: p.name })])]), ['transit', t('Nächste Bahn')], ['center', t('Nah am Zentrum')], ['cheap', t('Günstigere Lage (Schätzung)')], ['upscale', t('Gehobene Lage (Schätzung)')], ['quiet', t('Ruhigste Lage (Schätzung)')], ...(arr(store.get('sm_places', []), 1).length ? [['own', t('Nah an deinen Orten')]] : [])];
+  const opts = [['fair', solo() ? t('Beste Wertung (Standard)') : t('Fairste Wahl (Standard)')], ...(solo() ? [] : [['avg', t('Höchster Schnitt')], ...riding().map((p, i) => [`p:${i}`, t('Beste für {name}', { name: p.name })])]), ['transit', t('Nächste Bahn')], ['center', t('Nah am Zentrum')], ['cheap', t('Günstigere Lage (Schätzung)')], ['upscale', t('Gehobene Lage (Schätzung)')], ['quiet', t('Ruhigste Lage (Schätzung)')], ...(arr(store.get('sm_places', []), 1).length ? [['own', t('Nah an deinen Orten')]] : [])];
   const sel = $('sort');
   if (sel.dataset.sig !== JSON.stringify(opts)) { sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join(''); sel.dataset.sig = JSON.stringify(opts); }
   sel.value = sortMode;
@@ -1613,6 +1617,7 @@ window.addEventListener('hashchange', () => {
 const pruneTrip = () => { try { const tr = JSON.parse(localStorage.getItem('sm_trip') || 'null'); if (tr && SM.tripExpired(tr)) localStorage.removeItem('sm_trip'); } catch { try { localStorage.removeItem('sm_trip'); } catch {} } };
 pruneTrip();
 function saveTrip(geo, areas, ppl) {
+  if (ppl.length !== people.length) return;
   if (!document.documentElement.dataset.staymatchExtension) { try { localStorage.removeItem('sm_trip'); } catch {} return; }
   const b = budgetNums();
   const v = JSON.stringify(SM.tripOf({ city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, nights: b.n, budget: b.total, currency: $('currency').value, ppl, wishes, areas, pois: lastData?.pois, beaches: lastData?.beaches, bbox: geo.bbox, r: lastData?.scoredR }));
@@ -1636,6 +1641,6 @@ extCheck(); setTimeout(extCheck, 800);
 renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
-window.SMApp = { applyShared, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
+window.SMApp = { away, applyShared, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
