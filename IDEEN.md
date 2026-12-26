@@ -323,7 +323,7 @@ Ideen dazu:
 271. ✅ 🟢 Karaoke, Escape Rooms, Bowling für Gruppen. (S) Status: PR [dc-task:3945897486]
 272. ✅ 🟢 Wellness/Spa für Chill-Typen mit Gruppentarif. (S) Status: PR (Orte aus OpenStreetMap; Gruppentarife stehen dort nicht, Hinweis zum Nachfragen) [dc-task:3853984745]
 273. ✅ 🟢 Sport-Events/Stadion-Touren. (S) Status: PR [dc-task:2914772902]
-274. 🟢 Food-Touren und Kochkurse. (S)
+274. ✅ 🟢 Food-Touren und Kochkurse. (S) Status: PR [dc-task:1817775638]
 275. 🟢 Bootstouren/Wassersport an der Küste. (S)
 276. 🟢 Nachtbus/Nachtverkehr: Kommt die Party-Fraktion nachts heim? (M)
 277. 🟢 Sicherheits-Heimweg: gut beleuchtete, belebte Straßen. (L)

@@ -77,6 +77,7 @@
     fun: { label: t('🎤 Karaoke, Escape, Bowling'), r: 3000, q: ['["amenity"="karaoke_box"]', '["karaoke"="yes"]', '["leisure"~"^(escape_game|bowling_alley)$"]'], note: t('Für größere Gruppen vorher reservieren.') },
     spa: { label: t('💆 Wellness und Spa'), r: 5000, q: ['["leisure"~"^(spa|sauna)$"]', '["amenity"="public_bath"]'], note: t('Gruppentarife stehen nicht in OpenStreetMap: beim Anbieter danach fragen.') },
     stadium: { label: t('🏟️ Stadien'), r: 10000, q: ['["leisure"="stadium"]'], note: t('Ob es Führungen gibt, steht auf der Website des Stadions.'), more: t('Stadiontour') },
+    food: { label: t('🧑‍🍳 Food-Touren und Kochkurse'), r: 5000, q: ['["amenity"="cooking_school"]'], note: t('Food-Touren haben in OpenStreetMap meist keinen Ort, dafür gibt es die Suche:'), more: t('Food-Tour und Kochkurs') },
   };
   async function overpass(q) {
     let err;
