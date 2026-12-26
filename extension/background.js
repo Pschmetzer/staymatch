@@ -32,20 +32,24 @@ async function slimReviews() {
     if (Object.keys(out).length) await chrome.storage.local.set(out);
   } catch {}
 }
-// Wecker abgleichen: nur für gebuchte Unterkünfte mit kostenloser Stornierung, nur wenn die Erinnerung eingeschaltet ist
+// Wecker abgleichen: Storno-Frist (nur wenn die Erinnerung eingeschaltet ist) und „morgen nochmal ansehen“ (je Klick)
 async function syncAlarms() {
   try {
     const R = self.StayMatchReminders, all = await chrome.storage.local.get(null);
+    const listings = Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith('l:')));
     const on = all.settings?.remind === true;
-    const want = on ? R.plan(Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith('l:'))), Date.now(), all.remindDone) : [];
+    const want = [
+      ...(on ? R.plan(listings, Date.now(), all.remindDone) : []).map(w => ({ ...w, name: R.alarmName(w.id) })),
+      ...R.planRevisit(listings).map(w => ({ ...w, name: R.revisitName(w.id) })),
+    ];
     const have = await chrome.alarms.getAll();
-    const keep = new Set(want.map(w => R.alarmName(w.id)));
-    for (const a of have) if (R.idOfAlarm(a.name) && !keep.has(a.name)) await chrome.alarms.clear(a.name);
+    const keep = new Set(want.map(w => w.name));
+    for (const a of have) if ((R.idOfAlarm(a.name) || R.idOfRevisit(a.name)) && !keep.has(a.name)) await chrome.alarms.clear(a.name);
     const now = Date.now();
     for (const w of want) {
       // Überfällig (when = jetzt + 1 Min.): einen schon geplanten, früheren Wecker nicht bei jeder Speicheränderung nach hinten schieben
       const soon = w.when - now <= 61e3;
-      if (!have.some(a => a.name === R.alarmName(w.id) && (Math.abs(a.scheduledTime - w.when) < 1000 || (soon && a.scheduledTime <= w.when)))) await chrome.alarms.create(R.alarmName(w.id), { when: w.when });
+      if (!have.some(a => a.name === w.name && (Math.abs(a.scheduledTime - w.when) < 1000 || (soon && a.scheduledTime <= w.when)))) await chrome.alarms.create(w.name, { when: w.when });
     }
   } catch {}
 }
@@ -62,6 +66,7 @@ function onAlarm(al) { return (alarmQueue = alarmQueue.then(() => handleAlarm(al
 async function handleAlarm(al) {
   try {
     const R = self.StayMatchReminders, id = R.idOfAlarm(al.name);
+    if (R.idOfRevisit(al.name)) return await remindRevisit(al.name, R.idOfRevisit(al.name));
     if (!id) return;
     if (!(await chrome.permissions.contains({ permissions: ['notifications'] }))) return;
     const st = await chrome.storage.local.get(['l:' + id, 'remindDone', 'settings']);
@@ -82,6 +87,22 @@ async function handleAlarm(al) {
     await chrome.storage.local.set({ remindDone: { ...done, [id]: p.day } });
   } catch {}
 }
+// R7-518: „Schau nochmal bei …“; danach ist die Nachschau erledigt
+async function remindRevisit(name, id) {
+  if (!(await chrome.permissions.contains({ permissions: ['notifications'] }))) return;
+  const st = await chrome.storage.local.get(['l:' + id, 'settings']);
+  I18n.setLang(st.settings?.lang);
+  const rec = st['l:' + id], p = rec && self.StayMatchReminders.planRevisit({ [id]: rec })[0];
+  if (!p) return;
+  try {
+    await chrome.notifications.create('sm-revisit-' + id, { type: 'basic', iconUrl: 'icons/128.png', title: I18n.t('rem.revisit.title'), message: I18n.t('rem.revisit.body', { title: p.title }) });
+  } catch {
+    try { await chrome.alarms.create(name, { when: Date.now() + 5 * 60e3 }); } catch {}
+    return;
+  }
+  const cur = (await chrome.storage.local.get(['l:' + id]))['l:' + id];
+  if (cur) await chrome.storage.local.set({ ['l:' + id]: { ...cur, revisit: null } });
+}
 hookAlarms();
 chrome.permissions?.onAdded?.addListener(() => { hookAlarms(); syncAlarms(); });
 chrome.permissions?.onRemoved?.addListener(() => { try { chrome.alarms?.clearAll?.(); } catch {} });
@@ -89,10 +110,33 @@ chrome.permissions?.onRemoved?.addListener(() => { try { chrome.alarms?.clearAll
 chrome.commands?.onCommand.addListener((command, tab) => {
   if (tab?.id != null) chrome.tabs.sendMessage(tab.id, { type: 'sm-command', command }).catch(() => {}); // Tab ohne StayMatch: nichts tun
 });
-// Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen)
-chrome.runtime.onMessage?.addListener((msg, sender) => {
-  if (msg && msg.type === 'sm-print' && sender.id === chrome.runtime.id) chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
+// Nachrichten nur von der eigenen Erweiterung:
+// sm-print: Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen).
+// sm-show: Popup „Panel auf der Seite einblenden“ an den aktiven Tab weiterreichen. Die Antwort kommt später, darum „return true“.
+chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
+  if (!(sender.id === chrome.runtime.id && msg)) return;
+  if (msg.type === 'sm-print') chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
+  if (msg.type === 'sm-options') chrome.runtime.openOptionsPage();
+  // R7-518: Content-Skripte können Berechtigungen nicht selbst abfragen
+  if (msg.type === 'sm-revisit-status') {
+    Promise.resolve(chrome.permissions?.contains?.({ permissions: ['alarms', 'notifications'] })).then(ok => respond({ ok: !!ok }), () => respond({ ok: false }));
+    return true;
+  }
+  if (msg.type !== 'sm-show') return;
+  chrome.tabs.query({ active: true, currentWindow: true })
+    .then(([active]) => chrome.tabs.sendMessage(active.id, { type: 'sm-command', command: 'show' }))
+    .then(r => respond({ shown: !!r?.shown }), () => respond({ shown: false })); // Tab ohne StayMatch
+  return true;
 });
+// R7-707: Ist die Seitenleiste offen (in irgendeinem Fenster), pausiert das Panel auf der Seite (sideOpen)
+let sidePorts = 0;
+chrome.runtime.onConnect?.addListener(port => {
+  if (port.name !== 'sm-side') return;
+  sidePorts++;
+  chrome.storage.local.set({ sideOpen: true });
+  port.onDisconnect.addListener(() => { if (--sidePorts === 0) chrome.storage.local.set({ sideOpen: false }); });
+});
+chrome.runtime.onStartup.addListener(() => chrome.storage.local.set({ sideOpen: false }));
 chrome.storage.onChanged.addListener(ch => {
   if (ch.lastSearch || ch.settings) refresh();
   if (ch.settings || Object.keys(ch).some(k => k.startsWith('l:'))) syncAlarms();

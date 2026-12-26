@@ -15,7 +15,8 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand } from './city-data.mjs';
+import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS } from './city-data.mjs';
+import { applySlopes, loadElevation } from './slope.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
 const require = createRequire(import.meta.url);
@@ -70,6 +71,35 @@ async function overpass(bbox) {
       last = new Error(`${url}: ${r.status}`);
     } catch (e) { last = e; }
     await sleep(15000);
+  }
+  throw last;
+}
+
+// Bekanntheit: Zahl der Sitelinks je Wikidata-Objekt, 50 je Anfrage (Grenze der API)
+async function sitelinks(ids) {
+  const out = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&props=sitelinks&format=json&ids=${ids.slice(i, i + 50).join('|')}`;
+    const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error(`wikidata.org: ${r.status}`);
+    Object.assign(out, sitelinkCounts(await r.json()));
+    await sleep(500);
+  }
+  return out;
+}
+
+// Zusatzdaten (Parkflächen, Lärm, Öffnungszeiten, Bekanntheit): eine zweite Overpass-Abfrage und Wikidata.
+async function enrich(bbox, fields, rows) {
+  let last;
+  await sleep(5000);
+  for (const url of SERVERS) {
+    try {
+      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(enrichQuery(bbox)), headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      const j = await r.json();
+      if (j.remark || !j.elements) throw new Error(`${url}: ${j.remark || 'keine Elemente'}`);
+      return applyEnrichment(fields, rows, j.elements, await sitelinks(fameIds(fields, rows)));
+    } catch (e) { last = e; await sleep(3000); }
   }
   throw last;
 }
@@ -146,9 +176,24 @@ for (const key of todo) {
       if (dropped) console.warn(`  ${dropped} Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) verworfen`);
       // Neue Städte reduziert aufbauen (Budget); vorhandene behalten ihr Format, damit sich ihre Wertung nicht ändert
       const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);
-      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced }, FIELDS, rows);
+      // Ohne Zusatzdaten: eine Datei, die schon welche hat, bleibt unverändert; sonst geht es ohne sie weiter
+      const full = await enrich(geo.bbox, FIELDS, rows).catch(e => {
+        if (old && EXTRA_COLUMNS.some(f => f !== 'coast' && f !== 'slope' && old.fields.includes(f))) throw e;
+        console.warn('  Zusatzdaten nicht geholt:', e.message);
+        return { fields: FIELDS, rows };
+      });
+      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced, dropped }, full.fields, full.rows);
     }
-    const { data, stats } = built;
+    let { data } = built;
+    const { stats } = built;
+    // Hangneigung (I-649) nach den Ergänzungen, damit auch nachgetragene Viertel einen Wert bekommen
+    if (!REPROCESS) {
+      try { data = { ...data, ...applySlopes(data.fields, data.rows, await loadElevation(data.bbox)) }; }
+      catch (e) {
+        if (old?.fields.includes('slope')) throw e;
+        console.warn('  Höhendaten nicht geholt:', e.message);
+      }
+    }
     logStats(stats);
     if (data.rows.length < MIN_ROWS) throw new Error(`nur ${data.rows.length} Zeilen (Minimum ${MIN_ROWS}), Datei bleibt unverändert`);
     if (!REPROCESS && old && old.rows && data.rows.length < old.rows.length * MIN_SHARE && !FORCE)

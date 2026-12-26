@@ -19,6 +19,10 @@ Felder jeder Datei: `v` (Schema-Version), `t` (Abrufzeitpunkt, ms), `city`, `cen
 
 Ablage (`v: 2`): spaltenweise statt Zeile für Zeile. `cols` hat je Feld aus `fields` eine Liste, eine Textzeile pro Spalte; `0` heißt leer. `lat`/`lon` sind Ganzzahlen (Grad × 100000), jeweils als Differenz zum Vorgänger. Spalten mit `dict` speichern Codes: Code `k` steht für `dict[Feld][k-1]`. `fileRows` in [`shared/core.js`](../../shared/core.js) stellt daraus die Zeilen wieder her, ohne Verlust.
 
+**Zusatzdaten** (nur bei neuen Abrufen, sonst fehlt die Spalte): Eine zweite Overpass-Abfrage (`enrichQuery` in `city-data.mjs`) und Wikidata liefern `area` (Parkfläche in m², grob aus der Bounding-Box), `noise` (Viertelzeilen: Meter Hauptstraße, Gleis und Straßenbaustelle im Umkreis von 200 m, je Baustellenfläche 300 m dazu, 1 bis 101), `late` (Bar oder Club bis mindestens 2 Uhr laut `opening_hours`), `fame` (Zahl der Wikidata-Sitelinks) und `coast` (Viertel einer Küstenstadt).
+
+**Hangneigung** (Spalte `slope`, Viertelzeilen: 1 + typische Steigung in Prozent im Umkreis von 500 m), gerechnet von [`scripts/slope.mjs`](../../scripts/slope.mjs) aus den [Terrain Tiles auf AWS](https://registry.opendata.aws/terrain-tiles/) (Format `skadi`). In Europa stammen sie aus SRTM (NASA, gemeinfrei) und EU-DEM („produced using Copernicus data and information funded by the European Union - EU-DEM layers“). Ohne neuen Abruf: `node scripts/slope.mjs [stadt]`.
+
 ## Welche Viertel-Ebene die Daten haben
 
 Als Viertel gilt, was in OpenStreetMap als `place=suburb`, `neighbourhood` oder `quarter` mit Namen eingetragen ist. Welche Ebene Mitwirkende wählen, ist je Stadt verschieden; StayMatch gleicht das nicht aus:

@@ -54,6 +54,15 @@
     }
     return out.sort((a, b) => a.when - b.when);
   }
+  // R7-518: „morgen nochmal ansehen“. Morgen 10 Uhr; verpasst (Browser zu) wird bis 3 Tage später nachgeholt, danach verfällt es.
+  const revisitAt = (now = Date.now()) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 10, 0).getTime(); };
+  function planRevisit(listings, now = Date.now()) {
+    return Object.values(listings || {}).filter(i => i?.revisit?.when && i.revisit.when > now - 3 * 864e5)
+      .map(i => ({ id: String(i.id), title: i.title || t('rem.fallbackTitle'), url: i.url || null, when: i.revisit.when > now ? i.revisit.when : now + 60e3 }));
+  }
+  const revisitName = id => 'sm-revisit:' + id;
+  const idOfRevisit = n => String(n || '').startsWith('sm-revisit:') ? String(n).slice(11) : null;
+
   // „2026-12-05“ → de: „05.12.2026“ (wie bisher), en: „5 Dec 2026“
   const fmtDay = day => { if (I18n.lang() === 'de') return day.split('-').reverse().join('.'); const [y, m, d] = day.split('-').map(Number); return I18n.date(new Date(y, m - 1, d), { day: 'numeric', month: 'short', year: 'numeric' }); };
   const alarmName = id => 'sm-cancel:' + id;
@@ -91,5 +100,5 @@
     return [...['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StayMatch//Etappen//DE', 'CALSCALE:GREGORIAN'], ...ev.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
   }
 
-  root.StayMatchReminders = { parseCancelDate, plan, fmtDay, alarmName, idOfAlarm, ics };
+  root.StayMatchReminders = { parseCancelDate, plan, fmtDay, alarmName, idOfAlarm, revisitAt, planRevisit, revisitName, idOfRevisit, ics };
 })(typeof window !== 'undefined' ? window : globalThis);

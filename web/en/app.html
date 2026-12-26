@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://staymatch.pro/og-en.jpg">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%235b47d6%22/><path d=%22M50 25 78 52H68v23H32V52H22z%22 fill=%22white%22/></svg>">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app.css">
 <script src="/tt.js"></script>
 <script src="/theme-app.js"></script>
@@ -35,6 +35,7 @@
     <a class="logo" href="/en"><i><svg viewBox="0 0 100 100" fill="#fff" aria-hidden="true"><path d="M50 25 78 52H68v23H32V52H22z"/></svg></i>StayMatch</a>
     <div class="right">
       <a href="/en/compare">Compare cities</a>
+      <a href="/planen">Trip planner</a>
       <a href="/en#plugin">Plugin</a>
       <a class="lang" href="/app" hreflang="de" lang="de" aria-label="German version">DE</a>
       <button type="button" class="theme" id="theme" aria-label="Change theme">◐</button>
@@ -74,7 +75,7 @@
     </div>
     <fieldset id="wishes" class="wishes">
       <legend>What matters to you about the place itself?</legend>
-      <div class="sep">Without the plugin, “Entire place”, “Luxury”, “Superhost” (Airbnb filter for Superhosts only) and “Good Wi-Fi” (Airbnb Wi-Fi filter) work. Only the plugin checks everything else.</div>
+      <div class="sep">Without the plugin, “Entire place”, “Luxury”, “Superhost” (Airbnb filter for Superhosts only) and “Good Wi-Fi” (Airbnb Wi-Fi filter) work. “Quiet” also marks down neighbourhoods with many bars and clubs a little. Only the plugin checks everything else.</div>
       <label><input type="checkbox" value="whole"> Entire place, not a room</label>
       <label><input type="checkbox" value="luxury"> Luxury <small>(hotel style, suite, villa, penthouse)</small></label>
       <p class="hint" id="suiteHint" role="status"></p>
@@ -82,11 +83,11 @@
       <label><input type="checkbox" value="trusted"> Superhost or Guest favourite</label>
       <label><input type="checkbox" value="reviews"> At least 20 reviews</label>
       <div class="sep">The plugin checks these on the listing page, based on the reviews:</div>
-      <label><input type="checkbox" value="quiet"> Quiet <small>(warns about “noisy”)</small></label>
+      <label><input type="checkbox" value="quiet"> Quiet <small>(bars and clubs count for less; warns about “noisy”)</small></label>
       <label><input type="checkbox" value="clean"> Clean <small>(warns about “dirty”)</small></label>
       <label><input type="checkbox" value="wifi"> Good Wi-Fi <small>(warns about poor Wi-Fi)</small></label>
       <label><input type="checkbox" value="aircon"> Air con ok <small>(warns about “no air conditioning”)</small></label>
-      <label><input type="checkbox" value="stairs"> Few stairs <small>(warns about “stairs”)</small></label>
+      <label><input type="checkbox" value="stairs"> Few stairs <small>(warns about “stairs”, steep areas score lower)</small></label>
       <label><input type="checkbox" value="bed"> Good bed <small>(warns about “uncomfortable”)</small></label>
       <label><input type="checkbox" value="asListed"> As in the listing <small>(warns about “not as shown”)</small></label>
     </fieldset>
@@ -140,10 +141,12 @@
         <label for="anchor">Anchor point (optional)</label>
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo anchorErr">
         <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
+        <div id="fairWrap">
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
         <div class="ends" aria-hidden="true"><span>average only</span><span>least happy person only</span></div>
         <div class="hint" id="fairOut"></div>
+        </div>
       </div>
     </details>
     </div>
@@ -237,7 +240,7 @@
 </div>
 </main>
 <footer>
-  <div class="wrap">© 2026 StayMatch · Open Source (MIT) · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Not affiliated with Airbnb. · <a hreflang="de" href="/impressum">Legal notice (German)</a> · <a hreflang="de" href="/datenschutz">Privacy policy (German)</a> · Images AI-generated (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">notice</a>)</div>
+  <div class="wrap">© 2026 StayMatch · Open Source (MIT) · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Not affiliated with Airbnb. Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC. · <a hreflang="de" href="/impressum">Legal notice (German)</a> · <a hreflang="de" href="/datenschutz">Privacy policy (German)</a> · Images AI-generated (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">notice</a>)</div>
 </footer>
 <script src="/app-boot.js"></script>
 <!-- Reihenfolge wichtig: core.js zuerst (klassische Skripte, gemeinsamer globaler Bereich) -->
@@ -247,8 +250,11 @@
 <script src="/i18n-en-app.js" defer></script>
 <script src="/i18n-en-extra.js" defer></script>
 <script src="/scoring.js" defer></script>
+<script src="/app-people.js" defer></script>
+<script src="/app-budget.js" defer></script>
 <script src="/app.js" defer></script>
 <script src="/app-extra.js" defer></script>
+<script src="/app-trips.js" defer></script>
 <script src="/gruppe.js" defer></script>
 <script src="/insights.js" defer></script>
 <script src="/app-more.js" defer></script>
