@@ -54,7 +54,7 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 | Rom | `rom.json` | 2026-11-13 | 10644 |
 | Salzburg | `salzburg.json` | 2026-11-14 | 1403 |
 | Warschau | `warschau.json` | 2026-11-14 | 8437 |
-| Wien | `wien.json` | 2026-11-13 | 13815 |
+| Wien | `wien.json` | 2026-11-13 | 13681 |
 | Zürich | `zurich.json` | 2026-11-14 | 5603 |
 <!-- staedte:end -->
 
