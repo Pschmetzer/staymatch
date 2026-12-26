@@ -94,6 +94,8 @@
     'Antwerpen': 'Antwerp',
     'Málaga': 'Málaga',
     '1 Hostel im Umkreis': '1 hostel nearby',
+    'mit {r} m Umkreis Platz {n}': 'rank {n} with a {r} m radius',
+    '⚖️ knapp: {why}': '⚖️ close call: {why}',
     'eher gehobenes Preisniveau': 'probably upmarket prices',
     'eher günstiges Preisniveau': 'probably budget prices',
     'eher mittleres Preisniveau': 'probably mid-range prices',

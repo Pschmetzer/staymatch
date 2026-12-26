@@ -34,3 +34,22 @@ test('I-646: Hotel-Sterne im Umkreis als Median, erst ab drei Angaben', () => {
   const rows = globalThis.StayMatchCore.splitRows([{ lat: '41', lon: '2', tourism: 'hotel', stars: '4' }], SM.categoriesOf);
   assert.equal(rows.extras[0].stars, '4');
 });
+
+test('I-648: Stabilitäts-Check mit 700 und 900 m markiert nur Viertel, deren Rang springt', () => {
+  const I = globalThis.StayMatchInsights;
+  // Viertel 0 hat seine Parks in 850 m: bei 700 m hinten, bei 900 m dabei
+  const areas = Array.from({ length: 6 }, (_, i) => ({ name: `v${i}`, lat: 41 + i * 0.05, lon: 2 }));
+  const park = (a, m, n) => Array.from({ length: n }, (_, j) => ({ lat: a.lat + m / 111320, lon: a.lon + j * 0.00002, cat: 'chill', tags: {} }));
+  const pois = [...park(areas[0], 780, 40), ...areas.slice(1).flatMap((a, i) => park(a, 100, 12 - i))];
+  SM.scoreAreas(areas, pois, 800);
+  const ppl = [{ name: 'A', w: { chill: 1 } }], geo = { lat: 41, lon: 2 };
+  SM.annotateCentre(areas, geo, 800);
+  for (const a of areas) a.group = SM.groupScore(a.norm, ppl);
+  const byTotal = SM.sortAreas(areas, 'fair'), v = { r: 800, sortMode: 'fair', okAreas: areas, byTotal, ranked: byTotal, ppl };
+  const d = { areas, pois, geo, extras: [] };
+  const hits = I.shaky(v, d, {});
+  assert.deepEqual([...hits.keys()].map(a => a.name), ['v0']);
+  assert.deepEqual(hits.get(areas[0]).map(x => x.r), [700, 900]);
+  assert.equal(areas[0].counts.chill, 40, 'Originale bleiben unverändert');
+  assert.equal(I.shaky({ ...v, sortMode: 'transit' }, d, {}).size, 0);
+});

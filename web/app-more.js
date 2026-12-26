@@ -68,6 +68,27 @@
     });
   }
 
+  // „Knapp“ (I-648): erst nach dem Zeichnen rechnen, bei großen Städten dauert es einen Moment
+  let stabTimer = null;
+  function stability(v, d) {
+    clearTimeout(stabTimer);
+    stabTimer = setTimeout(() => {
+      if (A.view() !== v) return;
+      const hits = I.shaky(v, d, { checkin: $('checkin').value, fairness: A.fair() });
+      v.ranked.forEach((a, i) => {
+        const art = $('area-' + i), list = hits.get(a);
+        art?.querySelector('.badge.close')?.remove();
+        if (!art || !list) return;
+        let box = art.querySelector('.badges');
+        if (!box) { box = document.createElement('div'); box.className = 'badges'; art.querySelector('.rh').after(box); }
+        const why = list.map(x => t('mit {r} m Umkreis Platz {n}', { r: x.r, n: x.rank })).join(', ');
+        const b = document.createElement('span'); b.className = 'badge thin close';
+        b.textContent = t('⚖️ knapp: {why}', { why });
+        box.append(b);
+      });
+    }, 0);
+  }
+
   // Fairness-Streifen: wer ist bei welcher Reglerstellung Platz 1? (R5-159)
   const strip = document.createElement('div');
   strip.id = 'fairStrip'; strip.className = 'xbox'; strip.hidden = true;
@@ -300,6 +321,7 @@
     const v = A.view(), d = A.data();
     if (!v || !d || !v.ranked.length || !$('results').children.length) { strip.hidden = duo.hidden = ex.hidden = table.hidden = true; return; }
     decorate(v, d);
+    stability(v, d);
     fairness(v);
     rivals(v);
     if (pin) pin.remove(); pin = null; out.textContent = ''; // alte Wertung gilt nach neuen Wünschen nicht mehr
