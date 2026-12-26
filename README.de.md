@@ -2,6 +2,10 @@
 
 🇬🇧 [English](README.md) · 🇩🇪 Deutsch
 
+[![CI](https://github.com/Pschmetzer/staymatch/actions/workflows/ci.yml/badge.svg)](https://github.com/Pschmetzer/staymatch/actions/workflows/ci.yml)
+[![Lizenz: Code MIT, Kartendaten ODbL](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live-staymatch.pro-000000)](https://staymatch.pro)
+
 Dein Helfer, um schneller ein passendes Airbnb zu finden. Die Chrome-Erweiterung bewertet jede Unterkunft auf der Airbnb-Suchseite nach Budget, ehrlichen Sternen und deinen Wünschen (ganze Unterkunft, Superhost, ruhig …) und zeigt die **Top 3 mit Begründung**. Optional sucht der Viertel-Finder vorher das Viertel, das zu dir passt. Dazu kommen Verlauf, 👍/👎, Notizen und Bewertungs-Stichworte. Gruppen gehen auch: Dann zählt die am wenigsten zufriedene Person mit.
 
 **Live:** https://staymatch.pro · Konzept: [KONZEPT.md](KONZEPT.md) · Roadmap: [ROADMAP.md](ROADMAP.md)
@@ -41,9 +45,9 @@ Download als ZIP: https://staymatch.pro/staymatch-plugin.zip (wird beim Deploy g
 
 **Edge:** nimmt das Chrome-Paket unverändert. **Firefox (noch in keinem echten Firefox getestet):** `sh scripts/build-firefox.sh` baut `dist/staymatch-firefox.zip`.
 
-Der JSON-Export (`staymatch.json`) ist ein offenes Format für andere Werkzeuge und Skripte, beschrieben als JSON Schema in [extension/merkliste.schema.json](extension/merkliste.schema.json).
-
 **Safari (macOS, iPhone, iPad), experimentell:** `sh scripts/build-safari.sh` (macOS mit Xcode) erzeugt ein Xcode-Projekt in `dist/safari/`. Stand und offene Punkte: [docs/handy-browser.md](docs/handy-browser.md).
+
+Der JSON-Export (`staymatch.json`) ist ein offenes Format für andere Werkzeuge und Skripte, beschrieben als JSON Schema in [extension/merkliste.schema.json](extension/merkliste.schema.json).
 
 Alle Daten bleiben lokal in `chrome.storage.local`. Das Plugin liest nur Seiten, die du selbst öffnest: kein Abrufen von Airbnb-Seiten oder -Daten, kein Hintergrund-Crawling, kein Abfangen von Netzwerkdaten. Einzige Netzwerkanfragen: die Vorschaubilder der Top 3 im Panel, geladen vom Bild-Server von Airbnb ohne Referrer.
 

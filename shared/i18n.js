@@ -1,5 +1,5 @@
 // StayMatch – Übersetzungen: Motor (Wörterbücher stehen in extension/strings.js).
-// NUR HIER bearbeiten, danach `node scripts/sync-core.mjs` (kopiert nach extension/; die Website lädt es noch nicht).
+// NUR HIER bearbeiten, danach `node scripts/sync-core.mjs` (kopiert nach extension/; die Website hat ihr eigenes web/i18n.js).
 // t('key', { n: 3 }) → Text aus dem Wörterbuch, {n} wird ersetzt. Unbekannter Schlüssel → der Schlüssel selbst.
 // Mehrzahl: gibt es 'key.one' / 'key.other' und vars.n, wird nach n gewählt (n === 1 → .one).
 // Sprache: einstellbar (setLang('de'|'en'), 'auto' = erkennen). Erkennung nur mit positivem Beleg, sonst Deutsch:

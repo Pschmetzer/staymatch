@@ -4,7 +4,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
-// Datei → Ziele. i18n.js nur ins Plugin: die Website lädt es (noch) nicht, sonst würde totes Gepäck ausgeliefert.
+// Datei → Ziele. i18n.js nur ins Plugin: die Website hat ihr eigenes web/i18n.js (deutscher Text als Schlüssel).
 const FILES = { 'core.js': ['web', 'extension'], 'i18n.js': ['extension'], 'glossary.js': ['extension'] };
 const check = process.argv.includes('--check');
 

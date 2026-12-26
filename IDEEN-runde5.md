@@ -188,7 +188,7 @@ Dateipfade: `ext/` = `extension/`.
 - [x] R5-147 🟠 `LUMINA-PROMPTS.md`: offene „TODO Nutzer“-Prompts, `web/media/` leer, „Lumina“ ist nirgends erklärt. Umsetzen oder entfernen. [dc-task:3887209748] Schon auf main: `LUMINA-PROMPTS.md` hat keine offenen „TODO Nutzer“-Prompts mehr, nennt BytePlus Lumina, und die Bilder liegen in `web/media/`. Nur abgehakt.
 - [x] R5-148 🟠 `IDEEN.md` ist über 1000 Nummern lang und wird neu nummeriert. `check-domains.mjs` und die PR-Vorlage verweisen auf Nummern (z. B. 595). Besser Issues als Quelle oder eine kurze `ROADMAP.md` mit ~10 Punkten. [dc-task:3989551152] Status: PR. Neu: `ROADMAP.md` mit 10 offenen Punkten, `check-domains.mjs` verweist auf keine Nummer mehr. Die PR-Vorlage verlangt schon den Datei-Präfix. `IDEEN.md` bleibt unverändert.
 - R5-149 🟠 `CONTRIBUTING.md`: Satz zum Vercel-Auto-Deploy für Außenstehende unverständlich. Glossar (Viertel, Typ, Direkt-Modus, Pool) und Datenflussskizze Web → `bridge.js` → `chrome.storage` → `rank.js`. Englische Fassung für internationale Beiträge.
-- R5-150 🟠 `README.md` und `README.de.md` ohne Abgleich der Abschnitte. `shared/i18n.js` ist ein leeres Gerüst, `t()` wird nirgends aufgerufen, wird aber in Web und Plugin mitkopiert.
+- [x] R5-150 🟠 `README.md` und `README.de.md` ohne Abgleich der Abschnitte. `shared/i18n.js` ist ein leeres Gerüst, `t()` wird nirgends aufgerufen, wird aber in Web und Plugin mitkopiert. [dc-task:2930101616] Status: PR. READMEs abgeglichen (Badges, Reihenfolge, Deploy-Hinweis, kaputter Lizenz-Badge), Test `readme-abgleich`. `shared/i18n.js` ist nicht mehr leer: Das Plugin ruft `t()` auf, ins Web wird es nicht kopiert. Nur Kommentare und CONTRIBUTING berichtigt.
 
 ## K. Daten und Städte 🟢
 
