@@ -1,6 +1,6 @@
 // StayMatch – Suchseite: bewertet alle sichtbaren Unterkünfte, zeigt die Top 3 mit Filtern (Teil von content-*.js, siehe content-common.js).
 (() => {
-  const P = window.StayMatchParse, R = window.StayMatchRank, POOL = window.StayMatchPool, X = window.StayMatchExtras;
+  const P = window.StayMatchParse, R = window.StayMatchRank, POOL = window.StayMatchPool, X = window.StayMatchExtras, G = window.StayMatchGames;
   const SMC = window.StayMatchContent;
   const { getTrip, allListings, h, panel, copyText, settings, keys, REPORT_URL } = SMC;
   const I18n = window.StayMatchI18n;
@@ -134,7 +134,9 @@
     // Eine Stimme ist kein Besuch: die Zeit des letzten Besuchs festhalten, bevor lastSeen neu gesetzt wird
     const cur = await SMC.getListing(id);
     const visit = cur && cur.visits !== 0 && cur.lastSeen && !cur.visitAt ? { visitAt: cur.lastSeen } : {};
-    const item = await SMC.saveListing(id, { ...data, ...visit, vote: value, voteAt: Date.now() });
+    // R7-652: Stimme ohne Fotos merken, damit man sie nach dem Aufdecken vergleichen kann (0 = zurückgenommen)
+    const blind = settings.blind ? { blindVote: value } : {};
+    const item = await SMC.saveListing(id, { ...data, ...visit, ...blind, vote: value, voteAt: Date.now() });
     lastSig = '';
     await handleSearch();
     return !item.failed;
@@ -184,6 +186,11 @@
     SMC.say(flash); // R6-51: Ansage über die dauerhafte Live-Region, nicht über den neu gebauten Text
     setTimeout(() => { flash = ''; if (lastView) renderSearch(); }, 3500);
   }
+
+  // R7-651: die Spiele decken die Seite ab, damit keine Preise zu sehen sind; danach Fokus zurück auf den Knopf
+  const gameButton = key => () => SMC.rootOf('sm-search')?.querySelector(`[data-key="${key}"]`);
+  const gamePhoto = l => l.image && !settings.blind && settings.panelPhotos !== false ? image(l.image, 720, { alt: '' }) : null;
+  const playPrices = () => G.openPriceGame({ list: lastView.ranked, nights: lastView.ctx.nights, perNight: R.perNight, money: R.money, photo: gamePhoto, returnFocus: gameButton('game-price') });
 
   async function handleSearch() {
     if (!SMC.alive()) return;
@@ -387,7 +394,7 @@
   function budgetField(box, pageCur, setQuick, ctx) {
     const row = box?.querySelector('[data-row="budget"]') || h('div', { 'data-row': 'budget', class: 'row', style: 'align-items:center;gap:8px' },
       h('span', { class: 'muted' }),
-      h('input', { 'data-key': 'budget', 'data-sm': 'budget', type: 'number', min: '0', step: '1', inputmode: 'numeric', style: 'width:90px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:12px system-ui' }));
+      h('input', { 'data-key': 'budget', 'data-sm': 'budget', type: 'number', min: '0', step: '1', inputmode: 'numeric', style: 'width:90px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:calc(12px * var(--sm-scale, 1)) system-ui' }));
     const total = !!ctx.budgetTotalMode; // R6-59: Gesamtbudget statt pro Nacht
     const [label, input] = row.children;
     label.textContent = pageCur ? t(total ? 'search.budget.labelTotalCur' : 'search.budget.labelCur', { cur: pageCur }) : t(total ? 'search.budget.labelTotal' : 'search.budget.label');
@@ -591,7 +598,7 @@
     // R7 E: Zusatz-Bereiche (eingeklappt, damit das Panel übersichtlich bleibt)
     const toggleWish = k => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] });
     const XW = X?.EXTRA_WISHES || {};
-    const sentence = h('input', { type: 'text', placeholder: t('search.sentence.placeholder'), 'aria-label': t('search.sentence.aria'), style: 'width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:12px system-ui' });
+    const sentence = h('input', { type: 'text', placeholder: t('search.sentence.placeholder'), 'aria-label': t('search.sentence.aria'), style: 'width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:calc(12px * var(--sm-scale, 1)) system-ui' });
     sentence.onchange = () => { const r = X.wishesFromSentence(sentence.value); setQuickLater({ wishes: [...new Set([...quick.wishes, ...r.wishes])], ...(r.budgetNight && !trip?.budget ? { budgetNight: r.budgetNight, budgetMode: 'night', budgetCurrency: pageCur } : {}) }); };
     const xwOn = quick.wishes.filter(k => XW[k]).length;
     // R7 E: Kamin und Sauna nur Oktober bis März (Monat der Anreise, sonst heute)
@@ -749,6 +756,9 @@
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
       speakRow,
+      top.length && G ? h('div', { class: 'row' }, h('button', { 'data-key': 'game-price', onclick: playPrices }, t('search.game.price')),
+        h('button', { 'data-key': 'game-duel', onclick: () => G.openDuel({ list: lastView.ranked, nights: lastView.ctx.nights, perNight: R.perNight, money: R.money, photo: gamePhoto, returnFocus: gameButton('game-duel'), base: R.WEIGHTS,
+          apply: factors => setQuick({ weights: R.cleanTweak({ ...quick.weights, ...factors }) }).then(() => SMC.say(t('search.game.applied'))) }) }, t('search.game.duel'))) : null,
       flash ? h('div', { class: 'muted' }, flash) : null,
       rejected ? h('div', { class: 'row', style: 'align-items:center' }, h('span', { class: 'muted' }, t('search.vote.rejected', { title: cut(rejected.title, 40) })),
         h('button', { 'data-undo': '1', onclick: () => undoReject().catch(e => console.debug('StayMatch:', e)) }, t('search.vote.undo'))) : null,

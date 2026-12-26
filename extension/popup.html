@@ -21,6 +21,7 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 <header><h1>Stay<span>Match</span></h1><div class="muted" data-i18n="popup.privacy">Lokal gespeichert, verlässt deinen Browser nicht.</div></header>
 <div id="pageStatus" class="muted" role="status" style="padding:4px 14px;font-size:12px"></div>
 <div style="padding:0 14px 4px;font-size:12px"><button id="checkPage" class="lnk" aria-expanded="false" aria-controls="checkOut" data-i18n="popup.check">Seite prüfen</button><div id="checkOut" role="status"></div></div>
+<div style="padding:0 14px 4px;font-size:12px"><button id="showPanel" class="lnk" data-i18n="popup.showPanel">Panel auf der Seite einblenden</button> <span id="showPanelInfo" class="muted" role="status"></span></div>
 <div id="profile"></div>
 <div id="trip"></div>
 <div id="wishProfile" style="padding:6px 14px;font-size:12px;border-bottom:1px solid #eee" hidden><button id="profileBtn" class="lnk" aria-pressed="false"></button> <span id="profileInfo" class="muted" role="status"></span></div>
@@ -54,6 +55,7 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 <label style="display:block"><input type="checkbox" id="optPlain"> <span data-i18n="popup.plain">Einfache Sprache: kurze Sätze an den Unterkünften</span></label>
 <label style="display:block"><input type="checkbox" id="optScoreOnly"> <span data-i18n="popup.scoreOnly">Screenshot-Modus: an den Karten nur die Punkte</span></label>
 <label style="display:block"><input type="checkbox" id="optBlind"> <span data-i18n="popup.blind">Blindverkostung: Fotos auf der Suchseite ausblenden</span></label>
+<div id="blindStats" class="muted" role="status"></div>
 <div style="margin-top:4px"><span data-i18n="popup.copyTexts">Kopiertexte:</span> <label><input type="checkbox" id="optNoPrices"> <span data-i18n="popup.noPrices">ohne Preise</span></label> <label><input type="checkbox" id="optNoEmoji"> <span data-i18n="popup.noEmoji">ohne Emojis</span></label> <label><input type="checkbox" id="optMarkdown"> <span data-i18n="popup.markdown">als Markdown-Tabelle</span></label></div>
 <div style="margin-top:4px"><button id="pause" class="lnk" data-i18n="popup.pause.start">Spuren-Pause: 1 Stunde ohne Verlauf</button> <span id="pauseInfo" class="muted"></span></div>
 <div style="margin-top:4px"><button id="trips" class="lnk" data-i18n="popup.trips">Gebuchte Etappen kopieren</button> · <button id="ics" class="lnk" data-i18n="popup.ics">als Kalender (.ics)</button></div>
