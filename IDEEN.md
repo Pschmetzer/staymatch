@@ -832,7 +832,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 689. 🟠 FAQ „Warum nur Airbnb?“ (Booking & Co. später). (S)
 690. 🟠 FAQ „Was bedeuten die Zahlen 0–100?“ (S)
 691. 🟠 Abschnitt „Grenzen“ aus `KONZEPT.md` ehrlich auf der Seite. (S)
-692. 🟠 „Beispiel ansehen“: öffnet den Viertel-Finder mit einem fertigen Barcelona-Link und vorab geladenen Daten, also mit Ergebnis ohne Warten. (S)
+692. [x] 🟠 „Beispiel ansehen“: öffnet den Viertel-Finder mit einem fertigen Barcelona-Link und vorab geladenen Daten, also mit Ergebnis ohne Warten. (S) Status: PR, „Beispiel ansehen“ oben auf beiden Startseiten öffnet den Viertel-Finder mit fertigem Barcelona-Link (vorab geladene Daten, Ergebnis ohne Warten) [dc-task:1911593904]
 693. 🟠 Download-Knopf erkennt Safari und Firefox und zeigt dort einen Hinweis statt der ZIP. (S)
 694. 🟠 Installations-Anleitung mit 4 kleinen Bildern, weil der Entwicklermodus abschreckt. (S)
 695. 🟠 Eigene Methodik-Seite: Datenquellen, Formeln, Gewichte, Beispielrechnung. (S)

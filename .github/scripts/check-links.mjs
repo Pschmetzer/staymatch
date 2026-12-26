@@ -61,7 +61,7 @@ for (const f of pages) {
       const clean = base.replace(/\/$/, '');
       const target = [clean, `${clean}.html`, `${clean}/index.html`].find(isFile);
       if (!target) errors.push(`${f}: Ziel fehlt: ${u}`);
-      else if (hash && !own && target.endsWith('.html') && !idsOf(target).has(hash)) errors.push(`${f}: Anker nicht gefunden: ${u}`);
+      else if (hash && !own && !hash.startsWith('t=') /* Teilen-Link der App, kein Anker */ && target.endsWith('.html') && !idsOf(target).has(hash)) errors.push(`${f}: Anker nicht gefunden: ${u}`);
     }
   }
 }
