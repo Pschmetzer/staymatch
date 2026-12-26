@@ -899,7 +899,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 746. [x] 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S) Status: PR – tests/dc-fromstate.test.js prüft alle Felder aus selbst gebautem JSON. [dc-task:2160866164]
 747. [x] 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S) Status: erledigt, bereits auf main (tests/plugin-rank.test.js „Viertel-Zuordnung“: Koordinate, Name, nichts gefunden; dazu rank-plugin und rank). [dc-task:0909948741]
 748. [x] 🟠 Tests für `tasteFrom` und `tasteScore`. (S) Status: erledigt, bereits auf main (tasteFrom ist durch buildTaste ersetzt, R6-155; buildTaste und tasteScore sind in tests/rank.test.js und tests/r6-112-121.test.js geprüft). [dc-task:0815176391]
-749. 🟠 Eigenschafts-Test: Gruppenwert liegt immer zwischen Minimum und Maximum der Personen. (S)
+749. [x] 🟠 Eigenschafts-Test: Gruppenwert liegt immer zwischen Minimum und Maximum der Personen. (S) Status: PR – tests/dc-gruppenwert-grenzen.test.js (3000 Zufallsgruppen bis 14 Personen). [dc-task:2348686856]
 750. 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S)
 751. 🟠 CI: HTML prüfen (`html-validate`) für `index.html`, `app.html`, `popup.html`. (S)
 752. 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S)
