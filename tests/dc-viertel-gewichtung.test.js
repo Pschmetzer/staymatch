@@ -49,3 +49,12 @@ test('IDEEN 639: ein Café zählt beim Chillen halb', () => {
   const sums = tags => SM.scoreAreas([{ name: 'X', lat: 50, lon: 10 }], [{ lat: 50, lon: 10, cat: 'chill', name: 'n', tags }])[0].sums.chill;
   assert.equal(sums({ amenity: 'cafe' }), sums({ leisure: 'park' }) / 2);
 });
+
+test('IDEEN 640: Badestellen und Strandbäder werden abgefragt und zählen als Strand', () => {
+  const C = require('../web/core.js');
+  assert.match(C.overpassQuery([0, 0, 1, 1]), /bathing_place\|beach_resort/);
+  for (const leisure of ['bathing_place', 'beach_resort']) {
+    assert.deepEqual(SM.categoriesOf({ leisure }), ['chill']);
+    assert.ok(SM.beachDistance({ lat: 50, lon: 10 }, [{ lat: 50.001, lon: 10, cat: 'chill', tags: { leisure } }]));
+  }
+});

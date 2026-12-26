@@ -2,7 +2,7 @@
 (function (root) {
   // Kern (Kategorien, Typen, Entfernung) aus core.js: im Browser vorher geladen, in Node per require
   const C = root.StayMatchCore || (typeof require === 'function' ? require('./core.js') : null);
-  const { CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, distM, isGreen, isPrivateGarden, placeChoices, remapKeys } = C;
+  const { CATEGORIES, PRESETS, RADIUS, PRICE_INDEX, distM, isGreen, isBeachTags, isPrivateGarden, placeChoices, remapKeys } = C;
   // Sprache: t() mit deutschem Text als Schlüssel (i18n.js); ohne i18n.js bleibt alles deutsch
   const I = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : { t: (s, p) => s.replace(/\{(\w+)\}/g, (m, k) => p && k in p ? p[k] : m), lang: () => 'de', locale: () => 'de' }), { t } = I;
   const cl = k => t(CATEGORIES[k].label), ll = k => I.lang() === 'en' ? cl(k).toLowerCase() : cl(k); // Kategorie: Anzeigename / mitten im Satz
@@ -154,7 +154,7 @@
   const REACH = { sights: 1.875, photo: 1.875 }, CAFE_REACH = 0.5;
   // Küstenstädte (Viertel mit coast): ein Strand zählt beim Chillen dreifach und reicht weiter, so zählt auch der Weg dorthin
   const BEACH_WEIGHT = 3, BEACH_REACH = 1.875;
-  const isBeach = p => !!(p.tags && p.tags.natural === 'beach');
+  const isBeach = p => isBeachTags(p.tags);
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
   function scoreAreas(areas, pois, radius = RADIUS.area, refAreas = areas) { // refAreas: schon bewertete Viertel als Bezug (Punkt-Check, R5-161)
     const keys = Object.keys(CATEGORIES);
@@ -1211,7 +1211,7 @@
   function beachDistance(a, pois, max = 5000) {
     let best = null;
     for (const p of pois) {
-      if (!p.tags || p.tags.natural !== 'beach' || Math.abs(p.lat - a.lat) > max / 111320 * 1.1) continue;
+      if (!isBeachTags(p.tags) || Math.abs(p.lat - a.lat) > max / 111320 * 1.1) continue;
       const d = Math.round(distM(a, p));
       if (d <= max && (best === null || d < best)) best = d;
     }

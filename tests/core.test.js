@@ -70,7 +70,7 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
   const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,highway,playground,opening_hours,wheelchair,dog,wikidata,"name:de","name:en",fee;true;"|")][timeout:90];(
     nwr["place"~"^(suburb|neighbourhood|quarter|square)$"](${b});
     nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm|university)$"](${b});
-    nwr["leisure"~"^(park|garden|spa|fitness_centre|sports_centre|playground|golf_course)$"](${b});
+    nwr["leisure"~"^(park|garden|spa|bathing_place|beach_resort|fitness_centre|sports_centre|playground|golf_course)$"](${b});
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork|hostel)$"](${b});
     nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
     nwr["natural"="beach"](${b});
