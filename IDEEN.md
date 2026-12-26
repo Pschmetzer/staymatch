@@ -816,7 +816,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 675. 🟠 Ein Airbnb-Link über alle Top-3-Viertel zusammen (ein Kartenausschnitt). (S) Status: PR [dc-task:0126140841]
 676. 🟠 „Top 3 in Tabs öffnen“. (S) Status: PR [dc-task:3695006367]
 677. 🟠 Karte im Vollbild. (S) Status: PR [dc-task:0250278179]
-678. 🟠 Fällt Leaflet aus (`app.js:231`), einen Hinweis zeigen statt still keine Karte. (S)
+678. [x] 🟠 Fällt Leaflet aus (`app.js:231`), einen Hinweis zeigen statt still keine Karte. (S) Status: erledigt, bereits auf main (renderMap in web/app.js zeigt „Kartenbild nicht verfügbar“; in Chromium mit blockiertem Leaflet geprüft) [dc-task:4151763997]
 679. 🟠 Text für den Gruppenchat kopieren: Top 3 mit Werten, Links und einer Zeile pro Person, fertig zum Einfügen. (S)
 680. 🟠 Web Share API auf dem Handy (natives Teilen-Menü) statt nur Zwischenablage. (S)
 681. 🟠 QR-Code für den Teilen-Link, zum Zeigen am Tisch. (S)
