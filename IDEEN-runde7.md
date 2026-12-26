@@ -1015,7 +1015,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 739. **R7-739** 💡 **Saison-Kalender je Stadt** Statische Seite mit bester Reisezeit aus Klimatabelle und Feiertagen, verlinkt aus den Stadtseiten. (S)
 740. **R7-740** 💡 **Airbnb-Begriffe erklärt** Glossar-Seite (Gäste-Favorit, Sofortbuchung, Servicegebühr), gut auffindbar und für KI-Antworten zitierbar. (S)
 741. **R7-741** 💡 **Checkliste vor der Buchung** Druckbare Seite mit 10 Fragen (Betten, Gebühren, Storno, Hausregeln), passend zu den Prüfungen des Plugins. (S)
-742. **R7-742** 💡 **Stadtseiten in einfacher Sprache** Jede Stadtseite zusätzlich als Kurzfassung in einfacher Sprache. Build-Schritt in `build-city-pages.mjs`. (M)
+742. [x] **R7-742** 💡 **Stadtseiten in einfacher Sprache** Jede Stadtseite zusätzlich als Kurzfassung in einfacher Sprache. Build-Schritt in `build-city-pages.mjs`. (M) Status: PR – Stand schon auf main (Abschnitt „Kurz und einfach“ bzw. „In short“, `simpleSection` in build-city-pages.mjs, Test in r7-restpunkte.test.js); nur abgehakt. [dc-task:2315469362]
 743. **R7-743** 💡 **Selbst gehostete Kurzvideos** Anleitungsvideos direkt auf staymatch.pro statt über Videoportale mit Tracking. (S)
 744. **R7-744** 💡 **Sterne-Spielplatz** Interaktive Seite: Regler für Sterne und Anzahl zeigen live, wie die Bayes-Gewichtung den Wert ändert. Nutzt `ratingScore` im Browser. (S)
 745. **R7-745** 💡 **Gewichtsänderungen ankündigen** Jede Änderung an `WEIGHTS` (rank.js) erst als öffentlicher Vorschlag mit Beispielen vorher und nachher, dann im Changelog. Ehrlichkeit über die Rechnung. (S)
