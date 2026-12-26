@@ -18,3 +18,8 @@ test('R6-243: Ziehen am Regler speichert erst beim Loslassen', dom, () => {
   assert.equal(w.localStorage.getItem('sm_fair'), '0.2');
   assert.equal(JSON.parse(w.localStorage.getItem('sm_people'))[0].custom[r.dataset.k], -0.7);
 });
+
+test('R6-245: kein festes sanftes Scrollen mehr', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../web/app.js'), 'utf8');
+  assert.doesNotMatch(src, /behavior: 'smooth'/);
+});
