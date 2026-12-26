@@ -39,7 +39,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 29. ✅⚪ Hero-Bühne auf dem Handy ist 430–470 px hoch und schiebt alles nach unten. Auf ~360 px reduzieren oder unter den CTA-Bereich kompakter.
 30. ✅⚪ Pill-Text kürzen: „Plugin für die Airbnb-Suche · kostenlos“.
 31. ⏭️⚪ „In 2 Minuten“ ist eine Behauptung ohne Beleg. Entweder im „So geht's“ zeigen (Schritt-Zeiten) oder vorsichtiger formulieren. [rejected: „In 2 Minuten“ ist eine Werbeaussage, ohne Messung wären auch Schritt-Zeiten unbelegt; der Betreiber entscheidet über eine Umformulierung] [dc-task:1843300127]
-32. ⏭️⚪ Rechtliches: „Das passende Airbnb“ nutzt die Marke als Gattungsbegriff. Prüfen lassen bzw. Alternative „Die passende Unterkunft auf Airbnb“ bereithalten. _(Nicht umgesetzt: rechtliche Prüfung nötig)_
+32. ⏭️⚪ Rechtliches: „Das passende Airbnb“ nutzt die Marke als Gattungsbegriff. Prüfen lassen bzw. Alternative „Die passende Unterkunft auf Airbnb“ bereithalten. [rejected: keine Code-Aufgabe: die rechtliche Prüfung muss der Betreiber veranlassen; die Alternative „Die passende Unterkunft auf Airbnb“ steht in dieser Zeile bereit] [dc-task:0382596919]
 
 ## C. Vertrauen und Beweis
 33. ⏭️🟠 Echter Screenshot des Plugin-Panels auf einer Airbnb-Suchseite (mit „Beispiel“ markiert). Aktuell gibt es kein einziges Bild des echten Produkts. _(Nicht umgesetzt: braucht eine echte Aufnahme des Plugins)_
