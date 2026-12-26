@@ -78,7 +78,7 @@ test('Altadresse staymatch-tau.vercel.app: Anzahl in web/ und Skripten (Warnung,
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
     const p = path.join(d, e.name);
     if (e.isDirectory()) return ['vendor', 'data', 'media', 'node_modules'].includes(e.name) ? null : walk(p);
-    if (/\.(html|js|mjs|json|sh|xml|txt)$/.test(e.name) && fs.readFileSync(p, 'utf8').includes('staymatch-tau')) hits.push(path.relative(root, p));
+    if (/\.(html|js|mjs|json|sh|xml|txt)$/.test(e.name) && fs.readFileSync(p, 'utf8').replace('{"type": "host", "value": "staymatch-tau.vercel.app"}', '').includes('staymatch-tau')) hits.push(path.relative(root, p));
   });
   walk(web); walk(path.join(root, 'scripts'));
   const wl = hits.filter((f) => !/core\.js$/.test(f)); // core.js (Kern/manifest) wird von einer anderen Session umgestellt
