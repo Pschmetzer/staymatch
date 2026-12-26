@@ -1039,7 +1039,7 @@
   for (const i of [0, 1, 2]) keys['Digit' + (i + 1)] = () => {
     const l = open() ? currentTop()[i] : null;
     if (!l) return;
-    window.open(roomUrl(l.id), '_blank', 'noopener');
+    window.open(roomUrl(l.id), SMC.linkTarget(roomUrl(l.id)), 'noopener');
     SMC.say(t('search.say.opened', { n: i + 1, title: l.title || l.kind || t('search.place') }));
   };
   // R6-43: Änderungen aus anderen Tabs und dem Popup in den gelesenen Stand übernehmen

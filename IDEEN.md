@@ -848,7 +848,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 703. 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S)
 704. 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S)
 705. 🟠 Klick im Panel scrollt zur Karte auf der Seite und hebt sie hervor, statt einen Tab zu öffnen. (S)
-706. 🟠 Einstellung: Links im gleichen Tab öffnen. (S)
+706. ✅ 🟠 Einstellung: Links im gleichen Tab öffnen. (S) Status: PR, Häkchen in den Optionen; gilt für Links auf der Airbnb-Seite, die auf Airbnb bleiben [dc-task:1319850250]
 707. 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S)
 708. 🟠 Rangnummer (#1, #2, #3) auf der Plakette der Top 3. (S)
 709. 🟠 Gleiche Farbskala im Panel wie auf den Plaketten (grün/orange/grau). (S)
