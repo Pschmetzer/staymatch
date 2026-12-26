@@ -28,7 +28,7 @@ Ablage (`v: 2`): spaltenweise statt Zeile für Zeile. `cols` hat je Feld aus `fi
 Als Viertel gilt, was in OpenStreetMap als `place=suburb`, `neighbourhood` oder `quarter` mit Namen eingetragen ist. Welche Ebene Mitwirkende wählen, ist je Stadt verschieden; StayMatch gleicht das nicht aus:
 
 - **Barcelona:** Der Eixample steht nur noch mit seinen Teilvierteln (Dreta, Antiga und Nova Esquerra) da; der Bezirkseintrag zählt nicht als Viertel. Die fünf Viertel mit „Poblenou“ im Namen sind eigene amtliche Viertel.
-- **Budapest:** Außenbezirke über 6 km vom Zentrum sowie die Stadthälften „Buda“ und „Pest“ zählen nicht als Viertel; viele Einträge sind weiter `suburb`, darunter Wohnsiedlungen (Lakótelep).
+- **Budapest:** Außenbezirke über 6 km vom Zentrum, die Stadthälften „Buda“ und „Pest“ und Wohnsiedlungen (Lakótelep, Lakópark) zählen nicht als Viertel.
 - **Lissabon:** sehr feine Unterteilung in kleine Freguesias.
 - **Paris:** Die Arrondissements zählen nicht als Viertel; Quartiers und kleine Inseln (Îlots) stehen nebeneinander.
 - Manche bekannte Gegenden fehlen als eigener Eintrag (z. B. Príncipe Real in Lissabon, Canal Saint-Martin in Paris). Sie zählen über die Orte in der Nähe trotzdem mit, werden aber nicht als Viertel vorgeschlagen.
@@ -40,14 +40,14 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 <!-- staedte:start -->
 | Stadt | Datei | Abruf | Zeilen |
 | --- | --- | --- | --- |
-| Amsterdam | `amsterdam.json` | 2026-11-13 | 18064 |
+| Amsterdam | `amsterdam.json` | 2026-11-13 | 18052 |
 | Antwerpen | `antwerpen.json` | 2026-11-14 | 3851 |
 | Barcelona | `barcelona.json` | 2026-11-13 | 16483 |
 | Berlin | `berlin.json` | 2026-11-13 | 20573 |
 | Bologna | `bologna.json` | 2026-11-14 | 3165 |
 | Brüssel | `brussel.json` | 2026-11-14 | 7115 |
-| Budapest | `budapest.json` | 2026-11-13 | 9188 |
-| Lissabon | `lissabon.json` | 2026-11-13 | 7885 |
+| Budapest | `budapest.json` | 2026-11-13 | 9173 |
+| Lissabon | `lissabon.json` | 2026-11-13 | 7870 |
 | Madrid | `madrid.json` | 2026-11-13 | 26980 |
 | Málaga | `malaga.json` | 2026-11-14 | 3008 |
 | Palma | `palma.json` | 2026-11-14 | 2765 |

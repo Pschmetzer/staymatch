@@ -58,6 +58,27 @@ test('areas-extra.json: gültig, Ergänzungen liegen in den Daten innerhalb der 
   }
 });
 
+test('Lissabon (R8-D5): keine Mini-Gemeinden als Viertel, die bekannten Viertel bleiben', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'lissabon.json'), 'utf8'));
+  const names = new Set(C.fileTags(d).filter(C.isArea).map(a => a.name));
+  for (const n of ['São Nicolau', 'Mártires', 'Sacramento', 'Socorro', 'Coração de Jesus', 'Sé']) assert.ok(!names.has(n), n);
+  for (const n of ['Baixa', 'Chiado', 'Alfama', 'Mouraria', 'Castelo', 'Bairro Alto', 'Graça', 'Bairro da Encarnação']) assert.ok(names.has(n), n);
+});
+
+test('Budapest (R8-D8): Wohnsiedlungen sind keine Viertel', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'budapest.json'), 'utf8'));
+  const names = C.fileTags(d).filter(C.isArea).map(a => a.name);
+  assert.deepEqual(names.filter(n => /lakótelep|lakópark|lakókert/i.test(n)), []);
+  for (const n of ['Belváros', 'Józsefváros', 'Terézváros', 'Erzsébetváros']) assert.ok(names.includes(n), n);
+});
+
+test('Amsterdam (R8-D10): keine Gebäudenamen als Viertel, die Quartiere drumherum bleiben', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'amsterdam.json'), 'utf8'));
+  const names = new Set(C.fileTags(d).filter(C.isArea).map(a => a.name));
+  for (const n of ['Verdi', 'Gershwin', 'Mahler', 'Ravel', 'Vivaldi', 'Spark Village']) assert.ok(!names.has(n), n);
+  for (const n of ['Zuidas', 'Buitenveldert-West', 'Jordaan']) assert.ok(names.has(n), n);
+});
+
 test('Barcelona, Paris, Budapest (R8-D1, D3, D7): keine Bezirke und Stadthälften als Viertel, die Teilviertel bleiben', () => {
   const areas = key => {
     const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', `${key}.json`), 'utf8'));
