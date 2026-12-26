@@ -118,3 +118,23 @@ test('App: Quiz setzt den Typ der gewählten Person', { skip: !hasDom }, async (
   assert.equal(w.SMApp.people()[1].type, P.quizResult([3, 3, 3, 0, 3]).type);
   assert.equal(w.SMApp.people()[0].type, 'party');
 });
+
+// ---- Gruppen-Profil ----
+test('Gruppen-Profil: Anteile ergeben 100, Mischtyp zählt halb, viele Typen werden zusammengefasst', () => {
+  assert.deepEqual(P.groupProfile([{ type: 'party' }, { type: 'chill' }, { type: 'party', type2: 'culture' }, { type: 'chill' }, { type: 'culture' }]),
+    [{ key: 'chill', pct: 40 }, { key: 'party', pct: 30 }, { key: 'culture', pct: 30 }]);
+  assert.equal(P.groupProfile([{ type: 'party' }, { type: 'chill' }, { type: 'sights' }]).reduce((n, e) => n + e.pct, 0), 100);
+  const many = P.groupProfile(['party', 'chill', 'sights', 'foodie', 'sport', 'culture', 'nature', 'daily'].map(type => ({ type })));
+  assert.equal(many.length, 6);
+  assert.equal(many[5].key, 'other');
+  assert.equal(many.reduce((n, e) => n + e.pct, 0), 100);
+});
+
+test('App: Gruppen-Profil erscheint ab zwei Personen', { skip: !hasDom }, async () => {
+  const w = await app({ storage: two });
+  await search(w, 'Wien');
+  const box = w.document.getElementById('groupProfile');
+  assert.equal(box.hidden, false);
+  assert.match(box.textContent, /Eure Gruppe ist 50 % .*50 % /);
+  assert.equal(box.querySelectorAll('rect').length, 2);
+});

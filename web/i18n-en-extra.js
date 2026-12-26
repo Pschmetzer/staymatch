@@ -288,6 +288,11 @@
     'Bitte alle fünf Fragen beantworten.': 'Please answer all five questions.',
     'Typ aus dem Quiz übernommen.': 'Type taken from the quiz.',
     '{name} ist jetzt: {type}': '{name} is now: {type}',
+    '🤫 Ruhig': '🤫 Quiet',
+    'eigene Mischung': 'custom mix',
+    'andere': 'other',
+    'Gruppen-Profil': 'Group profile',
+    'Eure Gruppe ist {list}.': 'Your group is {list}.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

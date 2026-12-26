@@ -279,7 +279,7 @@ Ideen dazu:
 230. 🟢 Live-Abstimmung über Viertel (Daumen, Ranking, Punkte verteilen). (M) [x] Status: PR; Daumen, Rangliste und 10 Punkte unter den Ergebnissen, Stimmen reisen per Link (ohne Server, daher kein Abgleich in Echtzeit zwischen Geräten). [dc-task:1836175830]
 231. 🟢 Abstimmung über Unterkünfte mit Kommentaren. (M) [x] Status: PR; neue Seite /wahl: mehrere Airbnb-Links, 👍/👎 und Kommentare, alles per Link ohne Server. [dc-task:1853166786]
 232. 🟢 Persönlichkeits-Quiz (5 Fragen) statt Typ wählen: „Freitag 23 Uhr bist du …“ (S) [x] Status: PR; „5 Fragen statt Typ wählen“ unter den Personen, setzt Typ und Mischtyp. [dc-task:3150721535]
-233. 🟢 Gruppen-Profil als Grafik („Eure Gruppe ist 40 % Party, 40 % Chill, 20 % Kultur“). (S)
+233. 🟢 Gruppen-Profil als Grafik („Eure Gruppe ist 40 % Party, 40 % Chill, 20 % Kultur“). (S) [x] Status: PR; Balken mit Legende über den Ergebnissen ab zwei Personen. [dc-task:2683939111]
 234. 🟢 Konflikt-Anzeige: „Lena und Jonas wollen Gegensätzliches – Kompromiss-Viertel: Gràcia“. (S)
 235. 🟢 „Split-Stay“: zwei Unterkünfte in zwei Vierteln nah beieinander, wenn kein Kompromiss gut ist. (M)
 236. 🟢 „Hälfte-Hälfte“: 2 Nächte im Party-Viertel, 2 im ruhigen. (M)

@@ -23,7 +23,27 @@
     return second && second[1] >= 2 && second[1] * 2 >= first[1] ? { type: first[0], type2: second[0] } : { type: first[0] };
   }
 
-  const api = { QUIZ, quizResult };
+  // ---- Gruppen-Profil: Anteil der Typen. Jede Person zählt gleich viel, ein Mischtyp je zur Hälfte, eigene Regler als „eigene Mischung“.
+  const PROFILE_SLOTS = 6; // so viele unterscheidbare Farben; mehr Typen werden zu „andere“ zusammengefasst
+  function groupProfile(people) {
+    if (!people.length) return [];
+    const sum = new Map(), add = (k, n) => sum.set(k, (sum.get(k) || 0) + n);
+    for (const p of people) {
+      if (SM.isQuiet(p)) add('quiet', 1);
+      else if (p.custom) add('custom', 1);
+      else if (p.type2) { add(p.type, 0.5); add(p.type2, 0.5); }
+      else add(p.type, 1);
+    }
+    let parts = [...sum].map(([key, n]) => ({ key, share: n / people.length })).sort((a, b) => b.share - a.share);
+    if (parts.length > PROFILE_SLOTS) parts = [...parts.slice(0, PROFILE_SLOTS - 1), { key: 'other', share: parts.slice(PROFILE_SLOTS - 1).reduce((x, e) => x + e.share, 0) }];
+    // ganze Prozent, die zusammen 100 ergeben (größte Reste zuerst)
+    const out = parts.map(e => ({ key: e.key, pct: Math.floor(e.share * 100 + 1e-9), rest: (e.share * 100) % 1 }));
+    let left = 100 - out.reduce((x, e) => x + e.pct, 0);
+    for (const e of [...out].sort((a, b) => b.rest - a.rest)) if (left-- > 0) e.pct++;
+    return out.map(({ key, pct }) => ({ key, pct }));
+  }
+
+  const api = { QUIZ, quizResult, groupProfile };
   root.StayMatchPlus = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -140,7 +160,25 @@
     quiz.querySelectorAll('input:checked').forEach(c => { c.checked = false; });
   };
 
-  const renderers = [renderVote];
+  const profile = box('groupProfile');
+  const typeName = k => k === 'quiet' ? t('🤫 Ruhig') : k === 'custom' ? t('eigene Mischung') : k === 'other' ? t('andere') : t(SM.PRESETS[k].label);
+  function renderProfile() {
+    const v = A.view(), parts = v && A.people().length > 1 ? groupProfile(A.people()) : [];
+    profile.hidden = !parts.length;
+    if (!parts.length) { profile.textContent = ''; return; }
+    const list = parts.map(e => `${e.pct} % ${typeName(e.key)}`).join(', ');
+    let x = 0;
+    const bars = parts.map((e, i) => {
+      const w = e.pct, at = x; x += w;
+      const tip = esc(`${typeName(e.key)}: ${w} %`);
+      return `<rect class="${e.key === 'other' ? 'gsx' : 'gs' + i}" x="${at}" y="0" width="${Math.max(0, w - (i < parts.length - 1 ? 0.6 : 0))}" height="1"><title>${tip}</title></rect>`;
+    }).join('');
+    const keys = parts.map((e, i) => `<li><span class="swatch ${e.key === 'other' ? 'gsx' : 'gs' + i}" aria-hidden="true"></span>${esc(typeName(e.key))} <b>${e.pct} %</b></li>`).join('');
+    const head = t('Gruppen-Profil'), say = t('Eure Gruppe ist {list}.', { list });
+    profile.innerHTML = `<h2>${head}</h2><p>${esc(say)}</p><svg class="profilebar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">${bars}</svg><ul class="profilekey">${keys}</ul>`;
+  }
+
+  const renderers = [renderProfile, renderVote];
   const renderAll = () => { for (const f of renderers) try { f(); } catch (e) { console.debug(e); } };
   addEventListener('staymatch:render', renderAll);
   renderAll();

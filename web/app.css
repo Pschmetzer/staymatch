@@ -274,3 +274,9 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 .votelist { list-style:none; padding:0; display:grid; gap:6px; } .votelist li { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
 .votectl button { min-width:44px; min-height:44px; } .votectl button[aria-pressed=true] { background:var(--btn); color:var(--btnText); } .votectl input, .votectl select { width:5.5em; }
 #quiz fieldset { border:1px solid var(--line); border-radius:12px; margin:8px 0; padding:8px 12px; min-width:0; }
+/* Gruppen-Profil: feste Farbfolge, geprüft auf Farbfehlsichtigkeit; die Werte stehen zusätzlich als Text daneben */
+:root { --gs0:#338ced; --gs1:#e76624; --gs2:#00a888; --gs3:#d28e05; --gs4:#e24d8b; --gs5:#0aac23; }
+:root[data-theme="light"] { --gs0:#257de0; --gs1:#f47230; --gs2:#00b894; --gs3:#f2a600; --gs4:#ee7fac; --gs5:#008a17; }
+.gs0 { --gs:var(--gs0); } .gs1 { --gs:var(--gs1); } .gs2 { --gs:var(--gs2); } .gs3 { --gs:var(--gs3); } .gs4 { --gs:var(--gs4); } .gs5 { --gs:var(--gs5); } .gsx { --gs:var(--dim); }
+.profilebar { display:block; width:100%; height:16px; border-radius:4px; overflow:hidden; } .profilebar rect { fill:var(--gs); }
+.profilekey { list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:0.875rem; } .swatch { display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:2px; background:var(--gs); }
