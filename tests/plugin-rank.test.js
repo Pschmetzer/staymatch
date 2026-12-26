@@ -99,3 +99,34 @@ test('Zimmer-Erkennung: Wortgrenzen bei „kamer“ und „dorm“', () => {
   assert.equal(w.check({ kind: 'Kamer in Amsterdam' }), false);
   assert.equal(w.check({ kind: 'Dorm bed in Hostel' }), false);
 });
+
+// R6-169: Messlatte für die Luxus-Regex. Vor einer Änderung die Zahlen ansehen; wird sie besser, die Grenzen senken.
+test('R6-169: Luxus-Korpus, 80 Titel in 8 Sprachen: Fehltreffer-Quote wird nicht schlechter', t => {
+  const corpus = require('./fixtures/luxus-titel.js');
+  const got = s => (s === true ? 'ja' : s === false ? 'nein' : 'unbekannt');
+  const wrong = corpus.map(([lang, kind, title, want]) => ({ lang, title, want, got: got(R.luxuryInfo({ kind, title }).state) })).filter(x => x.got !== x.want);
+  const falseLux = wrong.filter(x => x.got === 'ja'), missed = wrong.filter(x => x.want === 'ja'), rooms = wrong.filter(x => x.want === 'nein' && x.got !== 'ja');
+  t.diagnostic(`Fehltreffer ${wrong.length}/${corpus.length} (${(wrong.length / corpus.length * 100).toFixed(1)} %): ${falseLux.length}× fälschlich Luxus, ${missed.length}× Luxus übersehen, ${rooms.length}× Zimmer nicht erkannt`);
+  assert.equal(corpus.length, 80);
+  assert.equal(new Set(corpus.map(c => c[0])).size, 8);
+  const list = xs => xs.map(x => `${x.lang}: „${x.title}“ → ${x.got}`).join('\n');
+  assert.ok(falseLux.length <= 7, list(falseLux));
+  assert.ok(missed.length <= 6, list(missed));
+  // 7 seit R6-118 (#172): mit Art zählt der Titel nicht mehr, „Room · Bed in 6-bed dorm“ bleibt unbekannt (vorher 1)
+  assert.ok(rooms.length <= 7, list(rooms));
+});
+
+test('R6-170: „slaapkamers“ und „dormitorios“ sind weder Privatzimmer noch Schlafsaal', () => {
+  const whole = kind => R.WISHES.whole.check({ kind });
+  const room = kind => R.luxuryInfo({ kind }).state === false; // PRIVATE_ROOM oder SHARED_ROOM
+  for (const kind of ['Appartement met 2 slaapkamers', 'Woning met 3 slaapkamers', 'Appartement, 1 slaapkamer', 'Piso con 3 dormitorios', 'Apartamento de 2 dormitorios', 'Casa con dormitorio principal']) {
+    assert.equal(room(kind), false, kind);
+    assert.equal(whole(kind), true, kind);
+    assert.ok(!R.scoreListing({ kind }, { people: 4, areas: [], wishes: [] }).unsuitable, kind);
+  }
+  // Gegenprobe: echte Zimmer bleiben erkannt
+  for (const kind of ['Kamer in Utrecht', 'Gedeelde kamer in Utrecht', 'Habitación privada en Sevilla', 'Habitación compartida en Sevilla', 'Dorm in Madrid']) {
+    assert.equal(room(kind), true, kind);
+    assert.equal(whole(kind), false, kind);
+  }
+});
