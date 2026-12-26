@@ -39,3 +39,21 @@ test('Zwilling: nach der Wahl der eigenen Stadt steht der Vergleich auf den Kart
   assert.match($(w, '.xtwin').textContent, /Berlin/);
   assert.equal(JSON.parse(w.localStorage.getItem('sm_home')), 'berlin');
 });
+
+test('Heimat-Eichung: Barviertel macht Party wichtig, stilles Viertel stört Party', () => {
+  const home = { name: 'H', areas: [['Laut', 50, 50, 1, 0, 0, 0, 5], ['Mitte', 10, 20, 10, 1, 1, 1, 5], ['Leise', 0, 2, 60, 0, 0, 0, 5]] };
+  const loud = X.homeWeights('Laut', home), calm = X.homeWeights('Leise', home);
+  assert.ok(loud.party === 1 && loud.clubs === 1 && calm.party < 0 && calm.chill === 1, JSON.stringify([loud, calm]));
+  assert.equal(X.homeWeights('gibt es nicht', home), null);
+});
+
+test('Heimat-Eichung: setzt die Regler der gewählten Person', dom, async () => {
+  const w = await boot({ storage: { sm_people: [{ name: 'Lena', type: 'chill' }, { name: 'Tom', type: 'chill' }], sm_home: '"berlin"' } });
+  const d = $(w, '#xHome'); d.open = true; d.dispatchEvent(new w.Event('toggle'));
+  await until(() => d.querySelectorAll('input').length === 2);
+  d.querySelectorAll('input')[1].value = twins.berlin.areas[0][0];
+  d.querySelectorAll('button')[1].click();
+  const ppl = JSON.parse(w.localStorage.getItem('sm_people'));
+  assert.equal(ppl[0].custom, undefined);
+  assert.ok(Object.values(ppl[1].custom).some(x => x > 0));
+});

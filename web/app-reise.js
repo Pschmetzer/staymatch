@@ -166,6 +166,23 @@
     return { name: hit.name, d: hit.d, here: here.map(Math.round), there: home.areas.find(a => a[0] === hit.name).slice(1) };
   };
 
+  // ---------- Heimat-Eichung (I-788): aus dem Lieblingsviertel zu Hause wird ein Profil ----------
+  // Je Wert zählt, wie das Viertel in seiner Stadt liegt (Anteil der Viertel mit weniger): über der Mitte wird er wichtig,
+  // Bars und Clubs im untersten Viertel stören. Nichts Besonderes dran: dann zählen wenigstens Parks und Cafés etwas.
+  api.homeWeights = (name, home) => {
+    const P = plan(), area = home.areas.find(a => a[0] === name);
+    if (!area) return null;
+    const w = Object.fromEntries(Object.keys((root.StayMatchCore || core).CATEGORIES).map(k => [k, 0]));
+    P.TWIN_CATS.forEach((k, i) => {
+      const mine = area[i + 1], below = home.areas.filter(a => a[i + 1] < mine).length, same = home.areas.filter(a => a[i + 1] === mine).length - 1;
+      const q = home.areas.length > 1 ? (below + same / 2) / (home.areas.length - 1) : 0.5;
+      w[k] = q > 0.5 ? Math.round((q - 0.5) * 20) / 10 : k === 'party' && q < 0.25 ? -Math.round((0.25 - q) * 40) / 10 : 0;
+    });
+    w.clubs = w.party;
+    if (!Object.values(w).some(x => x > 0)) w.chill = 0.5;
+    return w;
+  };
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -483,5 +500,37 @@
     for (const f of render) try { f(v, d); } catch (e) { console.debug(e); }
     drawCards();
   });
+  // ---------- Heimat-Eichung: Lieblingsviertel zu Hause statt Typ ----------
+  const cal = fold('xHome', t('🏠 Heimat-Eichung: Lieblingsviertel statt Typ'));
+  cal.body.append(note(t('Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch stellt daraus ihre Regler ein. Zur Wahl stehen die vorab geladenen Städte.')));
+  const calRows = el('div'), calMsg = status(), calList = el('datalist', { id: 'xHomeAreas' });
+  let calHome = null;
+  const drawRows = () => {
+    calRows.replaceChildren(...(calHome ? A.people().map((p, i) => {
+      const input = el('input', { autocomplete: 'off', maxLength: 80 }), go = btn(t('Profil übernehmen'));
+      input.setAttribute('list', calList.id);
+      go.onclick = () => {
+        const name = calHome.areas.find(a => a[0].toLowerCase() === input.value.trim().toLowerCase())?.[0], w = name && X.homeWeights(name, calHome);
+        if (!w) { calMsg.textContent = t('Dieses Viertel kenne ich in {city} nicht. Wähle einen Vorschlag aus der Liste.', { city: calHome.name }); return; }
+        const ppl = A.people().slice();
+        if (!ppl[i]) return;
+        A.offerUndo(t('Profil von {name} geändert.', { name: ppl[i].name }));
+        ppl[i] = SM.cleanPerson({ ...ppl[i], custom: w, type2: undefined });
+        A.setPeople(ppl);
+        calMsg.textContent = '✅ ' + t('{name} sucht jetzt nach dem, was {area} ausmacht.', { name: ppl[i].name, area: name });
+      };
+      return el('p', {}, field(t('Lieblingsviertel von {name}', { name: p.name }), input), go);
+    }) : []));
+  };
+  const loadHome = async () => {
+    try { calHome = (await twinData())[homeKey()] || null; } catch (e) { console.debug(e); calHome = null; }
+    calList.replaceChildren(...(calHome ? calHome.areas.map(a => el('option', { value: a[0] })) : []));
+    drawRows();
+  };
+  const calSel = homeSelect(cal, () => { calMsg.textContent = ''; loadHome(); });
+  cal.body.append(calRows, calMsg, calList);
+  cal.d.addEventListener('toggle', async () => { if (cal.d.open) { await calSel.fill(); await loadHome(); } });
+  $('paste').closest('details').before(cal.d);
+
   // @extras-end
 })(typeof window !== 'undefined' ? window : globalThis);

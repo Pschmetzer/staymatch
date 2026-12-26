@@ -112,6 +112,13 @@
     'In {city} gibt es kein wirklich ähnliches Viertel.': 'There is no really similar neighbourhood in {city}.',
     '{area} ist wie {twin} ({city})': '{area} is like {twin} ({city})',
     '{what}: {here} hier, {there} dort': '{what}: {here} here, {there} there',
+    '🏠 Heimat-Eichung: Lieblingsviertel statt Typ': '🏠 Home calibration: a favourite neighbourhood instead of a type',
+    'Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch stellt daraus ihre Regler ein. Zur Wahl stehen die vorab geladenen Städte.': 'Everyone names their favourite neighbourhood at home, and StayMatch sets their sliders from it. You can choose from the preloaded cities.',
+    'Profil übernehmen': 'Apply profile',
+    'Dieses Viertel kenne ich in {city} nicht. Wähle einen Vorschlag aus der Liste.': 'I don’t know that neighbourhood in {city}. Pick a suggestion from the list.',
+    'Profil von {name} geändert.': 'Profile of {name} changed.',
+    '{name} sucht jetzt nach dem, was {area} ausmacht.': '{name} now looks for what makes {area} what it is.',
+    'Lieblingsviertel von {name}': 'Favourite neighbourhood of {name}',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

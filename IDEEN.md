@@ -944,7 +944,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 ## N. Kreative Features: vor der Buchung 🟢
 786. [x] 🟢 **Rollkoffer-Wert:** Kopfsteinpflaster (`surface=sett`), Treppen und Steigung zwischen Bahnhof und Viertel. Genau das nervt Gruppen am Ankunftstag. (M) Status: PR – „Rund um die Reise“ → „Rollkoffer-Wert ab Bahnhof“: Pflaster, Treppen und steile Wege entlang der Luftlinie zum nächsten Bahnhof, dazu die Steigung im Viertel; Schätzung, keine Route und kein Höhenprofil [dc-task:1981093795]
 787. [x] 🟢 **Viertel-Zwilling:** „Gràcia ist wie Prenzlauer Berg“. Vergleich mit einem Viertel der eigenen Stadt anhand derselben Werte. (M) Status: PR – „Viertel-Zwilling“ unter den Ergebnissen: eigene Stadt wählen (vorab geladene), dann steht auf jeder Karte das ähnlichste Viertel dort samt den verglichenen Werten [dc-task:0434268424]
-788. 🟢 **Heimat-Eichung:** Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus das Profil ab, statt einen Typ zu wählen. (M)
+788. [x] 🟢 **Heimat-Eichung:** Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus das Profil ab, statt einen Typ zu wählen. (M) Status: PR – „Heimat-Eichung“ bei den Reisenden: eigene Stadt wählen (vorab geladene), je Person das Lieblingsviertel; daraus werden die Regler der Person [dc-task:2300804460]
 789. ✅ 🟢 **Teufelsadvokat:** Zu jedem Top-Viertel der größte Nachteil in einem Satz („wenig Grün“, „weit zur Bahn“). (S)
 790. 🟢 **Geheime Wünsche:** Jede Person gibt ihre Vorlieben verdeckt ein, nur das Gruppenergebnis wird gezeigt. Gegen Gruppendruck. (M)
 791. 🟢 **Joker:** Jede Person darf genau ein Viertel einmal streichen. (S)
