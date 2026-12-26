@@ -251,7 +251,7 @@ $('checkPage').onclick = async () => {
 };
 
 function render() {
-  $('pageStatus').textContent = pageStatusText(extraKeys.pageStatus);
+  $('pageStatus').textContent = extraKeys.settings?.overlayOff ? t('popup.overlayOff') : pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   $('profile').replaceChildren(h('span', {}, profile(items)));
   $('trip').replaceChildren(trip

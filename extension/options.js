@@ -27,12 +27,16 @@ $('retention').onchange = async e => { const m = window.StayMatchRetention.month
 $('side').onchange = async e => { await setSetting({ panelSide: e.target.value === 'left' ? 'left' : undefined, panelPos: undefined }); $('panelInfo').textContent = t('opts.saved'); };
 $('resetPos').onclick = async () => { await setSetting({ panelPos: undefined, panelSide: undefined }); $('side').value = 'right'; $('panelInfo').textContent = t('opts.posReset'); };
 
+// Nr. 197: Overlay und Punkte an/aus
+chrome.storage.local.get('settings').then(r => { $('overlay').checked = r.settings?.overlayOff !== true; $('showBadges').checked = r.settings?.showBadges !== false; $('showBadges').disabled = !$('overlay').checked; });
+$('overlay').onchange = async e => { const on = e.target.checked; $('showBadges').disabled = !on; await setSetting({ overlayOff: on ? undefined : true }); $('ovInfo').textContent = t('opts.saved'); };
+$('showBadges').onchange = async e => { await setSetting({ showBadges: e.target.checked ? undefined : false }); $('ovInfo').textContent = t('opts.saved'); };
 $('badge').onchange = e => setSetting({ badge: e.target.checked ? undefined : false });
 $('lang').onchange = async e => {
   const v = e.target.value;
   await setSetting({ lang: v === 'de' || v === 'en' ? v : undefined });
   applyLang(v);
-  for (const id of ['panelInfo', 'remInfo', 'alertInfo', 'wipeOut', 'out']) $(id).textContent = '';
+  for (const id of ['panelInfo', 'remInfo', 'alertInfo', 'ovInfo', 'wipeOut', 'out']) $(id).textContent = '';
 };
 $('file').onchange = async e => {
   if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung

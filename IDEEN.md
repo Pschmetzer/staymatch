@@ -237,7 +237,7 @@ Ideen dazu:
 194. [x] 🟠 Gemerkte Unterkünfte auf einer Karte im Popup/Options-Seite. (M) Status: erledigt, bereits auf main (popup.js miniMap: Lageskizze der gemerkten Unterkünfte im Popup, bewusst ohne Kartenkacheln, da keine Netzanfragen). [dc-task:1232257878]
 195. ✅ 🟠 Export als CSV/Google-Sheets. (S)
 196. [x] 🟠 Sync über `chrome.storage.sync` (klein) oder Konto. (M) Status: PR #300 (offen) – Abgleich der Einstellungen über chrome.storage.sync; hier nicht doppelt gebaut. [dc-task:1775622575]
-197. 🟠 Options-Seite (Sprache, Währung, Overlay an/aus). (S)
+197. [x] 🟠 Options-Seite (Sprache, Währung, Overlay an/aus). (S) Status: PR – Options-Seite hat Sprache (schon da), Overlay an/aus und Punkte an/aus. Keine Währungswahl: StayMatch übernimmt die Währung der Airbnb-Seite, Umrechnen bräuchte Kurse aus dem Netz. [dc-task:0790916207]
 198. 🟠 Firefox-/Edge-/Safari-Version (gleiche Codebasis, WebExtensions). (M)
 199. [x] 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Beschreibung, Datenschutz). (M) Status: Icons, Texte und Datenschutz auf main (STORE.md), Screenshots im offenen PR #224. Einreichen im Entwicklerkonto (5 USD) bleibt Handarbeit. [dc-task:0714475298]
 200. 🟡 (teils: Selbstdiagnose und Meldung bei Airbnb-Änderung; weiter fehlen mehrere Ersatz-Selektoren und der Selbsttest) 🟠 Content-Script robust: mehrere Selektoren, Fehler-Telemetrie lokal, Selbsttest-Seite. (S)

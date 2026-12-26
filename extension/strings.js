@@ -1175,6 +1175,10 @@
     'opts.alert.off': 'Preisalarm ist aus.',
     'price.title': 'Günstiger geworden',
     'price.body': '{title}: {to} statt {from} pro Nacht',
+    'opts.overlay.h': 'Overlay auf Airbnb',
+    'opts.overlay': 'Overlay anzeigen (Panel und Punkte)',
+    'opts.overlay.note': 'Ist das Overlay aus, verändert StayMatch auf Airbnb nichts Sichtbares. Geöffnete Unterkünfte stehen weiter im Verlauf. Währung und Preise übernimmt StayMatch von der Airbnb-Seite.',
+    'popup.overlayOff': 'Das Overlay auf Airbnb ist ausgeschaltet (Optionen).',
     //@@de@@
   });
   I.add('en', {
@@ -2348,6 +2352,10 @@
     'opts.alert.off': 'Price alert is off.',
     'price.title': 'Now cheaper',
     'price.body': '{title}: {to} instead of {from} per night',
+    'opts.overlay.h': 'Overlay on Airbnb',
+    'opts.overlay': 'Show the overlay (panel and scores)',
+    'opts.overlay.note': 'With the overlay off, StayMatch changes nothing visible on Airbnb. Stays you open are still added to the history. Currency and prices are taken from the Airbnb page.',
+    'popup.overlayOff': 'The overlay on Airbnb is switched off (Options).',
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);

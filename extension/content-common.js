@@ -255,7 +255,12 @@
   const settingsListeners = [];
   function setSettings(v) { for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, { showBadges: true, theme: 'auto' }, v || {}); window.StayMatchI18n?.setLang(settings.lang); applyTheme(); settingsListeners.forEach(f => f(settings)); }
   chrome.storage.onChanged?.addListener(ch => {
-    if (ch.settings) setSettings(ch.settings.newValue);
+    if (ch.settings) {
+      const wasOff = !!settings.overlayOff;
+      setSettings(ch.settings.newValue);
+      if (settings.overlayOff) for (const id of ['sm-search', 'sm-room']) document.getElementById(id)?.remove();
+      else if (wasOff) { SMC.search?.show(); SMC.room?.show(); }
+    }
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
     // R6-162: nur bei geänderter Reise, sonst setzt jedes erneute Schreiben desselben Stands das Panel zurück
     if (ch.trip && SMC.route && JSON.stringify(ch.trip.oldValue) !== JSON.stringify(ch.trip.newValue)) {
@@ -499,6 +504,8 @@
 
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
+    // Nr. 197: Overlay ausgeschaltet (Optionen): Such- und Unterkunfts-Panel nicht zeigen; Fehlermeldungen (Speicher) bleiben
+    if (settings.overlayOff && (id === 'sm-search' || id === 'sm-room')) { document.getElementById(id)?.remove(); closeLightbox(); return; }
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
@@ -580,6 +587,7 @@
     if (!alive()) return;
     if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
     if (e.repeat) return; // gehaltene Taste toggelt nicht im Dauertakt
+    if (settings.overlayOff) return; // Nr. 197: ohne Overlay keine unsichtbaren 👍/👎
     const t = e.composedPath?.()[0] || e.target;
     if (t?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t?.tagName || '')) return;
     const act = keys[e.code];

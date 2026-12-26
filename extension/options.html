@@ -14,6 +14,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <label><span data-i18n="opts.side">Seite:</span> <select id="side"><option value="right" data-i18n="opts.side.right">rechts unten</option><option value="left" data-i18n="opts.side.left">links unten</option></select></label>
 <p class="muted" data-i18n="opts.panel.note">Das Panel lässt sich auf der Airbnb-Seite auch an der Kopfzeile verschieben; „Zurücksetzen“ stellt die Standard-Position wieder her.</p>
 <button id="resetPos" data-i18n="opts.resetPos">Position zurücksetzen</button> <span id="panelInfo" class="muted" role="status"></span></section>
+<section id="ov"><h2 data-i18n="opts.overlay.h">Overlay auf Airbnb</h2>
+<label style="display:block"><input type="checkbox" id="overlay" checked> <span data-i18n="opts.overlay">Overlay anzeigen (Panel und Punkte)</span></label>
+<label style="display:block"><input type="checkbox" id="showBadges" checked> <span data-i18n="popup.badges">Punkte an den Airbnb-Karten anzeigen</span></label>
+<p class="muted" data-i18n="opts.overlay.note">Ist das Overlay aus, verändert StayMatch auf Airbnb nichts Sichtbares. Geöffnete Unterkünfte stehen weiter im Verlauf. Währung und Preise übernimmt StayMatch von der Airbnb-Seite.</p>
+<span id="ovInfo" class="muted" role="status"></span></section>
 <section id="bd"><h2 data-i18n="opts.toolbar.h">Toolbar-Symbol</h2>
 <label><input type="checkbox" id="badge" checked> <span data-i18n="opts.badge">Zahl der Treffer am Symbol anzeigen</span></label></section>
 <section id="rem"><h2 data-i18n="opts.rem.h">Gebuchte Etappen</h2>
