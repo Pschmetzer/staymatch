@@ -33,3 +33,14 @@ test('286: Bier, Essen und Preis-Index der Stadt stehen unter den Ergebnissen', 
   assert.match($('costIndex').textContent, /Preis-Index \d+/);
   assert.deepStrictEqual(w.errors, []);
 });
+
+test('287: Wohnung oder Hotel rechnet Zimmer, Nächte und Schwelle', dom, async () => {
+  const five = ['A', 'B', 'C', 'D', 'E'].map(name => ({ name, type: 'chill' }));
+  const { w, $ } = await results('Wien', { storage: { sm_people: five } });
+  const nights = w.SMApp.nights() || 1;
+  assert.equal($('cmpHotel').value, '115');
+  assert.ok($('cmpOut').textContent.includes('3 Doppelzimmer'));
+  assert.ok($('cmpOut').textContent.includes(`${(3 * 115 * nights).toLocaleString('de')} €`));
+  $('cmpFlat').value = '100'; $('cmpFlat').dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.match($('cmpOut').textContent, /Wohnung ist .* günstiger/);
+});

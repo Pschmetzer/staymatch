@@ -38,15 +38,60 @@
       ${t('Preis-Index {n} ({word}; 100 = Mittel der {count} Städte mit Richtwerten)', { n, word, count: Object.keys(values.cities).length })}</p>`;
   }
 
+  // ---------- 287: Wohnung oder Hotel? ----------
+  const state = { hotel: null, flat: null, city: null }; // Eingaben überleben das Neuzeichnen
+  const kids = () => Math.max(0, Math.floor(+$('kids').value) || 0);
+  const guests = () => A.people().length + kids();
+  const nights = () => Math.max(1, A.nights() || 1);
+  const euro = n => `${Math.round(n).toLocaleString(I.locale())} €`;
+  // Hotel: ein Doppelzimmer je zwei Gäste
+  const rooms = g => Math.max(1, Math.ceil(g / 2));
+  function compare() {
+    const out = $('cmpOut'); if (!out) return;
+    const g = guests(), n = nights(), r = rooms(g), room = state.hotel;
+    if (!(room > 0)) { out.textContent = t('Trag einen Zimmerpreis ein, dann rechnet StayMatch.'); return; }
+    const hotel = r * room * n;
+    const base = t('Hotel: {r} Doppelzimmer × {n} Nächte = {sum} ({pp} pro Person).', { r, n, sum: euro(hotel), pp: euro(hotel / g) });
+    let verdict;
+    if (state.flat > 0) {
+      const diff = hotel - state.flat;
+      verdict = diff > 0 ? t('Die Wohnung ist {d} günstiger ({pp} pro Person).', { d: euro(diff), pp: euro(diff / g) })
+        : diff < 0 ? t('Das Hotel ist {d} günstiger ({pp} pro Person).', { d: euro(-diff), pp: euro(-diff / g) }) : t('Beides kostet gleich viel.');
+    } else verdict = t('Die Wohnung lohnt sich, solange sie unter {sum} gesamt liegt ({night} je Nacht).', { sum: euro(hotel), night: euro(hotel / n) });
+    out.textContent = `${base} ${verdict}`;
+  }
+  function compareHtml(c) {
+    const g = guests();
+    const head = t('Wohnung oder Hotel?'), hl = t('Hotel-Doppelzimmer je Nacht (€)'), fl = t('Wohnung gesamt (€, z. B. von Airbnb)');
+    const rule = g >= 4 ? t('Faustregel: Ab vier Leuten ist eine Wohnung oft günstiger als mehrere Zimmer.') : t('Faustregel: Zu zweit oder allein ist ein Hotel oft ähnlich teuer oder günstiger.');
+    return `<details id="cmpBox"${state.flat ? ' open' : ''}><summary>${head}</summary>
+      <p class="hint">${rule}</p>
+      <div class="xform"><label>${hl} <input type="number" id="cmpHotel" min="0" step="5" inputmode="numeric" value="${state.hotel ?? ''}"></label>
+      <label>${fl} <input type="number" id="cmpFlat" min="0" step="50" inputmode="numeric" value="${state.flat ?? ''}"></label></div>
+      <p id="cmpOut" role="status"></p></details>`;
+  }
+  box.addEventListener('input', e => {
+    if (e.target.id !== 'cmpHotel' && e.target.id !== 'cmpFlat') return;
+    state[e.target.id === 'cmpHotel' ? 'hotel' : 'flat'] = e.target.value === '' ? null : Math.max(0, +e.target.value || 0);
+    compare();
+  });
+  $('kids').addEventListener('change', () => { if (A.view()) render(); });
+
   function render() {
     const v = A.view(), d = A.data();
     if (!v || !d || !v.ranked.length) { box.innerHTML = ''; return; }
     load();
     const c = cityEntry(d);
-    const parts = [costHtml(c)].filter(Boolean);
+    const key = d.geo.name;
+    if (state.city !== key) { state.city = key; state.hotel = null; state.flat = null; } // andere Stadt: eigene Preise verwerfen
+    if (c && state.hotel == null) state.hotel = c.hotel;
+    const open = [...box.querySelectorAll('details[open]')].map(x => x.id);
+    const parts = [costHtml(c), compareHtml(c)].filter(Boolean);
     const note = c ? t('Grobe Richtwerte (Stand {year}), nicht gemessen und ohne Gewähr.', { year: esc(values.stand) }) : '';
     const head = t('Unterkunft und Kosten'), foot = note ? `<p class="hint">${note}</p>` : '';
-    box.innerHTML = parts.length ? `<div class="card"><h3>${head}</h3>${parts.join('')}${foot}</div>` : '';
+    box.innerHTML = `<div class="card"><h3>${head}</h3>${parts.join('')}${foot}</div>`;
+    for (const id of open) if ($(id)) $(id).open = true;
+    compare();
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();

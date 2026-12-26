@@ -2,6 +2,17 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Trag einen Zimmerpreis ein, dann rechnet StayMatch.': 'Enter a room price and StayMatch does the maths.',
+    'Hotel: {r} Doppelzimmer × {n} Nächte = {sum} ({pp} pro Person).': 'Hotel: {r} double room(s) × {n} night(s) = {sum} ({pp} per person).',
+    'Die Wohnung ist {d} günstiger ({pp} pro Person).': 'The apartment is {d} cheaper ({pp} per person).',
+    'Das Hotel ist {d} günstiger ({pp} pro Person).': 'The hotel is {d} cheaper ({pp} per person).',
+    'Beides kostet gleich viel.': 'Both cost the same.',
+    'Die Wohnung lohnt sich, solange sie unter {sum} gesamt liegt ({night} je Nacht).': 'The apartment pays off as long as it costs less than {sum} in total ({night} per night).',
+    'Wohnung oder Hotel?': 'Apartment or hotel?',
+    'Hotel-Doppelzimmer je Nacht (€)': 'Hotel double room per night (€)',
+    'Wohnung gesamt (€, z. B. von Airbnb)': 'Apartment in total (€, e.g. from Airbnb)',
+    'Faustregel: Ab vier Leuten ist eine Wohnung oft günstiger als mehrere Zimmer.': 'Rule of thumb: from four people up, an apartment is often cheaper than several rooms.',
+    'Faustregel: Zu zweit oder allein ist ein Hotel oft ähnlich teuer oder günstiger.': 'Rule of thumb: for one or two people, a hotel often costs about the same or less.',
     // app-stay.js: Unterkunft und Kosten (IDEEN 286 bis 295)
     'Unterkunft und Kosten': 'Accommodation and costs',
     'teurer als der Schnitt': 'pricier than average',
