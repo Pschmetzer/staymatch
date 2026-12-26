@@ -30,7 +30,7 @@ a{color:var(--accent)} a:focus-visible,button:focus-visible,input:focus-visible{
 <p class="muted" data-i18n="opts.alert.note">Gemerkt heißt 👍. Verglichen wird nur, wenn du die Unterkunft selbst wieder öffnest, für dieselben Reisedaten. StayMatch ruft nichts im Hintergrund ab.</p>
 <span id="alertInfo" class="muted" role="status"></span></section>
 <section id="imp"><h2 data-i18n="opts.imp.h">Merkliste importieren</h2>
-<p class="muted" data-i18n="opts.imp.note">Wähle eine Datei, die du mit „JSON“ im StayMatch-Popup gesichert hast. Vorhandene Unterkünfte werden zusammengeführt: Notiz, Stimme und Besuche gehen nicht verloren, der neuere Stand gewinnt. Alles bleibt in diesem Browser.</p>
+<p class="muted" data-i18n="opts.imp.note">Wähle eine Datei, die du mit „JSON“ im StayMatch-Popup gesichert hast, oder die Suchergebnisse eines Freundes. Vorhandene Unterkünfte werden zusammengeführt: Notiz, Stimme und Besuche gehen nicht verloren, der neuere Stand gewinnt. Alles bleibt in diesem Browser.</p>
 <p><input type="file" id="file" accept="application/json,.json" aria-label="Datei wählen" data-i18n-attr="aria-label:opts.imp.file"></p>
 <div id="out" role="status" aria-live="polite"></div></section>
 <section id="exp"><h2 data-i18n="opts.exp.h">Sichern und löschen</h2>
@@ -54,6 +54,7 @@ a{color:var(--accent)} a:focus-visible,button:focus-visible,input:focus-visible{
 <script src="strings.js"></script>
 <script src="reminders.js"></script>
 <script src="retention.js"></script>
+<script src="pool.js"></script>
 <script src="import.js"></script>
 <script src="options.js"></script>
 </body></html>

@@ -37,8 +37,14 @@
 &lt;li&gt;Lissabon: kleine alte Gemeinden wie São Nicolau oder Mártires zählen nicht mehr als eigene Viertel.&lt;/li&gt;
 &lt;li&gt;Budapest: Wohnsiedlungen (lakótelep) zählen nicht mehr als Viertel.&lt;/li&gt;
 &lt;li&gt;Amsterdam: Gebäudenamen wie Verdi oder Gershwin zählen nicht mehr als Viertel.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.&lt;/li&gt;
 &lt;li&gt;Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.&lt;/li&gt;
@@ -191,6 +197,11 @@
 &lt;ul&gt;
 &lt;li&gt;Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.&lt;/li&gt;
 &lt;li&gt;Mit importierten eigenen Orten lässt sich nach „Nah an deinen Orten“ sortieren.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Zusammen suchen (R7-542, R7-556)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Zwei Freunde können getrennt suchen und ihre Ergebnisse zusammenlegen. „Suchergebnisse als Datei“ im Popup, „Import“ beim anderen; mitgerankt wird nur bei gleichen Reisedaten und in derselben Gegend.&lt;/li&gt;
+&lt;li&gt;Plugin: „neu eingestellt?“ erscheint auch, wenn das Hauptbild einem früher gesehenen, schlecht bewerteten Inserat gleicht.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;

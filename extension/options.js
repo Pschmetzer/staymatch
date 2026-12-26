@@ -63,7 +63,17 @@ $('lang').onchange = async e => {
 $('file').onchange = async e => {
   if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
   try {
-    const parsed = I.parseImport(await I.readFileText(e.target.files[0]), { isRoomUrl: roomOk, isCdnImage: cdnOk });
+    const text = await I.readFileText(e.target.files[0]);
+    const friendPool = window.StayMatchPool?.parsePool(text); // R7-556: Suchergebnisse eines Freundes
+    if (friendPool) {
+      const n = Object.keys(friendPool.items).length;
+      if (!n) throw new Error(t('imp.poolEmpty'));
+      await chrome.storage.local.set({ friendPool });
+      out.textContent = t('imp.pool', { n });
+      e.target.value = '';
+      return;
+    }
+    const parsed = I.parseImport(text, { isRoomUrl: roomOk, isCdnImage: cdnOk });
     const { entries, skipped } = parsed;
     const r = await I.applyImport(chrome.storage.local, entries);
     await I.applyExtras(chrome.storage.local, parsed);

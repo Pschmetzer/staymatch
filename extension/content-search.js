@@ -194,6 +194,11 @@
     return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': t(aria, { title: l.title || l.kind || t('search.place') }), 'data-vote': `${l.id}:${v}`,
       onclick: () => voteFromPanel(l, v).catch(e => console.debug('StayMatch:', e)) }, t(label));
   }));
+  async function dropFriendPool() {
+    await chrome.storage.local.remove('friendPool');
+    delete cache.stored.friendPool;
+    rescore();
+  }
   async function copyTop() {
     const top = currentTop();
     if (!top.length) return;
@@ -238,7 +243,7 @@
     const sp = P.searchParams(location.href), sf = P.searchFilters(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
-    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints', 'myWarnWords']), getTrip(), allListings()]);
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'friendPool', 'stats', 'visits', 'hints', 'myWarnWords']), getTrip(), allListings()]);
     if (run !== runNo) return; // R6-159: inzwischen läuft ein neuerer Lauf oder die Suche wurde verlassen (oder zurückgesetzt)
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
@@ -258,7 +263,10 @@
     // Preis-Korrekturen gelten nur für diese Reisedaten (ein Mai-Preis darf im Dezember nicht weiterrechnen)
     const fixScope = `${sp.checkin || ''}|${sp.checkout || ''}`;
     // Preis-Korrekturen und -Ausschlüsse von Hand (quick.priceFix), gelten für diese Wertung und das Popup
-    const allSeen = R.applyPriceFixes(Object.values(pool.items).map(p => byId.get(p.id) || p), stored.quick?.priceFix, fixScope);
+    // R7-556: die eingelesene Sammlung eines Freundes wird mitgerankt, aber nie in die eigene geschrieben
+    const friend = POOL.withFriend(pool, stored.friendPool, location.href);
+    const friendIds = new Set(friend.ids);
+    const allSeen = R.applyPriceFixes(Object.values(friend.items).map(p => byId.get(p.id) || p), stored.quick?.priceFix, fixScope);
     // R6-65: von dir ausgeblendete zählen nicht mit (kein 👎, kein Einfluss auf den Geschmack)
     const hidden = new Set(paused && memHidden.key === pool.key ? memHidden.ids : pool.hidden || []);
     const listings = allSeen.filter(l => !hidden.has(l.id));
@@ -267,7 +275,7 @@
     // „Seit deinem letzten Besuch“: Vergleich mit dem Stand dieser Suche beim vorigen Besuch (lokal, bei Pause nichts gespeichert).
     // Nur einmal je gelesener Seite, sonst wäre der Unterschied nach dem ersten Chip-Klick weg.
     if (cache.since === undefined && X?.sinceLastVisit) {
-      const r = X.sinceLastVisit(stored.visits?.[pool.key], allSeen, pool.pages.length);
+      const r = X.sinceLastVisit(stored.visits?.[pool.key], allSeen.filter(l => !friendIds.has(l.id)), pool.pages.length);
       cache.since = r.diff;
       if (!paused) chrome.storage.local.set({ visits: X.visitStore(stored.visits, pool.key, r.entry) }).catch?.(() => {});
     }
@@ -320,6 +328,7 @@
     // R7 E: Merklisten von Freunden („Lena mag das“), nur aus dem, was du im Popup eingefügt hast
     const fl = stored.friendLikes || {};
     for (const l of ranked) if (fl[l.id]?.length) { const line = t('search.friendLikes', { names: fl[l.id].join(', '), n: fl[l.id].length }); l.rank.info.push(line); (l.rank.src ||= {})[line] = 'note'; }
+    for (const l of ranked) if (friendIds.has(l.id)) l.rank.info.push(t('search.friendPool.item'));
     const centre = mapCentre(location.href);
     if (centre) for (const l of ranked) if (l.lat != null && l.lon != null) l.rank.info.push(t('search.mapDistance', { km: I18n.dec((window.StayMatchCore.distM(centre, l) / 1000).toFixed(1)) }));
     // R7 E: Zähler „heute bewertet“ fürs Popup (nur Zahlen, nie gesendet)
@@ -334,7 +343,7 @@
 
     filters = stored.filters || {};
     // R7 E: eigener Preisverlauf je Stadt (nur Median, Datum, Nächte; lokal) für „ungewöhnlich teuer“ und Wochenend-Aufschlag
-    const anchor = X?.priceAnchor(ranked, ctx);
+    const anchor = X?.priceAnchor(ranked.filter(l => !friendIds.has(l.id)), ctx); // R7-556: Preisverlauf nur aus deiner Suche
     const now = anchor && sp.checkin ? { path: location.pathname, ci: sp.checkin, nights, med: Math.round(anchor.median), cur: anchor.currency } : null;
     const log = (stored.priceLog || []).filter(e => e && e.path);
     const history = X && now ? X.priceHistoryNotes(log, now) : [];
@@ -354,7 +363,9 @@
       help = !seenHelp.off && n <= HELP_VIEWS;
       if (help && !paused) chrome.storage.local.set({ hints: { n } }).catch?.(() => {});
     }
-    lastView = { sp, help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
+    const friendNote = friend.reason ? t('search.friendPool.' + friend.reason)
+      : friend.ids.length ? t('search.friendPool.added', { n: friend.ids.length }) + (stored.friendPool.adults && sp.adults && stored.friendPool.adults !== sp.adults ? t('search.friendPool.guests', { a: stored.friendPool.adults }) : '') : null;
+    lastView = { sp, friendNote, help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
     lastView.anchor = X ? X.priceAnchor(ranked.filter(l => !l.rank.disliked), ctx) : null;
@@ -777,6 +788,7 @@
       lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
       wishNote ? h('div', { class: 'muted sm-wishnote', role: 'status' }, t('search.wishesFromFinder')) : null,
       lastView.tripRejected ? h('div', { class: 'err muted', role: 'status' }, h('b', {}, t('search.tripMismatch.head')), ' ', t('search.tripMismatch.body', { city: cut(lastView.tripRejected.city || '?', 40) })) : null,
+      lastView.friendNote ? h('div', { class: 'muted', role: 'status' }, lastView.friendNote, ' ', h('button', { 'data-sm': 'friendpool', onclick: () => dropFriendPool().catch(e => console.debug('StayMatch:', e)) }, t('search.friendPool.remove'))) : null,
       // R7-517: gemischte Gesamt-/Nachtpreise über die Seiten gehören sichtbar ins Panel, nicht in „Mehr zu dieser Seite“
       lastView.mixed ? h('div', { class: 'warn sm-mixed', role: 'status' }, SMC.warnText('⚠️ ' + lastView.mixed)) : null,
       lacking.length ? h('div', { class: 'err muted' }, SMC.warnText(t('search.lacking', { list: lacking.join(', ') }))) : null,
@@ -1051,8 +1063,10 @@
         cache.items = c.newValue ? [...rest, SMC.migrateListing(c.newValue)] : rest;
         // R7-563: in einem anderen Tab gebucht oder zurückgenommen
         if (!c.newValue?.booked !== !c.oldValue?.booked) rescore();
-      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'partnerTaste', 'min:sm-search', 'myWarnWords'].includes(k)) cache.stored[k] = c.newValue;
+      } else if (['filters', 'quick', 'friendLikes', 'friendPool', 'tasteIgnore', 'partnerTaste', 'min:sm-search', 'myWarnWords'].includes(k)) cache.stored[k] = c.newValue;
     }
+    // R7-556: die Datei wird im Options-Tab eingelesen; die offene Suchseite rechnet gleich neu
+    if (changes.friendPool && open()) rescore();
   });
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen
   chrome.storage.local.get('pool').then(r => { if (r.pool && !(Date.now() - r.pool.at < POOL.TTL)) chrome.storage.local.remove('pool'); }).catch(() => {});

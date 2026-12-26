@@ -279,6 +279,10 @@
     const all = await SMC.allListings();
     return memoryOf(item, old, all, Date.now());
   }
+  // Dieselbe Bilddatei in anderer Größe oder von a0/a1.muscache.com zählt als gleich; Airbnbs Platzhalter nicht
+  const photoKey = u => {
+    try { const p = new URL(u).pathname; return /\/pictures\//.test(p) && !/platform-assets|\/users?\//i.test(p) ? p : null; } catch { return null; }
+  };
   function memoryOf(item, old, all, now) {
     const out = { warn: [], info: [], plus: [] };
     const others = all.filter(o => o.id !== item.id);
@@ -291,9 +295,13 @@
     if (lost) out.warn.push(t('room.mem.badgeGone', { date: I18n.date(lost.at), badges: lost.names.map(b => R.badgeLabel(b)).join(', ') }));
     else if (old?.hostInfo?.superhost && item.hostInfo && !item.hostInfo.superhost) out.info.push(t('room.mem.superhostGone', { date: I18n.date(old.lastSeen) }));
     const nt = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
-    if (!item.reviewCount && item.rating == null && nt(item.title).length >= 8) {
-      const twin = others.find(o => nt(o.title) === nt(item.title) && o.rating != null && o.rating < 4.6);
-      if (twin) out.warn.push(t('room.mem.twin', { r: I18n.dec(String(twin.rating)) }));
+    // R7-542: gleicher Titel oder gleiches Hauptbild wie ein schlecht bewertetes Inserat, jetzt ohne Bewertungen
+    if (!item.reviewCount && item.rating == null) {
+      const bad = others.filter(o => o.rating != null && o.rating < 4.6);
+      const title = nt(item.title), photo = photoKey(item.image);
+      const sameTitle = title.length >= 8 ? bad.find(o => nt(o.title) === title) : null;
+      const twin = sameTitle || (photo ? bad.find(o => photoKey(o.image) === photo) : null);
+      if (twin) out.warn.push(t(sameTitle ? 'room.mem.twin' : 'room.mem.twinPhoto', { r: I18n.dec(String(twin.rating)) }));
     }
     const recent = all.filter(o => o.lastSeen && now - o.lastSeen < 3 * 3600e3).length;
     if (recent >= 40) out.info.push(t('room.mem.many', { k: recent }));

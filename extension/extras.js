@@ -1038,7 +1038,7 @@
     const noted = ls.filter(i => i.note), trip = all?.trip, quick = all?.quick || {};
     const wishes = (quick.wishes || []).map(k => R()?.WISHES?.[k]?.label || R()?.REVIEW_WISHES?.[k]?.[0] || EXTRA_WISHES[k]?.label || k);
     const settings = settingsText(all?.settings), struck = all?.tasteIgnore || [];
-    const SHOWN = ['settings', 'trip', 'pool', 'priceLog', 'friendLikes', 'quick', 'tasteIgnore'];
+    const SHOWN = ['settings', 'trip', 'pool', 'priceLog', 'friendPool', 'friendLikes', 'quick', 'tasteIgnore'];
     const other = Object.keys(all || {}).filter(k => !k.startsWith('l:') && !SHOWN.includes(k)).length;
     return [
       tr('extras.store.history', { c: ls.length, up: n(i => i.vote === 1), down: n(i => i.vote === -1), notes: n(i => i.note), booked: n(i => i.booked) }),
@@ -1050,6 +1050,7 @@
       trip?.budget ? tr('extras.store.tripBudget', { b: trip.budget }) : null,
       all?.pool ? tr('extras.store.pool', { c: (all.pool.pages || []).length }) : null,
       all?.priceLog?.length ? tr('extras.store.priceLog', { c: all.priceLog.length }) : null,
+      all?.friendPool ? tr('extras.store.friendPool', { c: Object.keys(all.friendPool.items || {}).length }) : null,
       all?.friendLikes ? tr('extras.store.friends', { c: Object.keys(all.friendLikes).length }) : null,
       all?.partnerTaste ? tr('extras.store.partner', { c: (all.partnerTaste.items || []).length }) : null,
       wishes.length ? tr('extras.store.wishes', { list: wishes.join(', ') }) : null,
