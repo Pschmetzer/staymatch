@@ -17,7 +17,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 9. ✅🔴 Hero-Chip „🤫 Ruhig“ wird im Panel nicht begründet (kein „✓ ruhig laut Bewertungen“). Begründung ergänzen, sonst wirkt das Beispiel unstimmig.
 10. ✅🔴 `twitter:description` („Der Kompromiss für eure Reisegruppe…“) passt nicht mehr zur heutigen Botschaft (Top 3 für dich). Angleichen.
 11. ✅🟠 FAQ-Link „Datenschutz“ führt auf GitHub `PRIVACY.md`, obwohl es `/datenschutz` auf der Seite gibt. Intern verlinken.
-12. ⏭️🟠 Schnellstart öffnet immer `airbnb.de`. Für die englische Seite `airbnb.com`, sonst nach `navigator.language`. _(Nicht umgesetzt: en.html nutzt bereits airbnb.com)_
+12. ✅🟠 Schnellstart öffnet immer `airbnb.de`. Für die englische Seite `airbnb.com`, sonst nach `navigator.language`. [x] _(Schon auf main: en.html öffnet airbnb.com, beide Seiten schlagen die Domain nach der Browser-Region vor und lassen sie wählen)_ [dc-task:1096649368]
 13. ✅🟠 `scroll-margin-top: 80px` reicht auf dem Handy nicht: die Navigation bricht dort zweizeilig um (~110 px), Überschriften rutschen unter die Leiste.
 14. ✅⚪ CSS für `.strip h3` ist ungenutzt (Leiste nutzt `<p><strong>`). Entweder echte `h3` verwenden (besser für Gliederung) oder CSS löschen.
 15. ✅⚪ Lumina-Hero-Platz (`#lumina`, `sm-lumina`, ca. 25 Zeilen) ist toter Code laut `LUMINA-PROMPTS.md` („bleibt aus“). Entfernen oder anders nutzen.
