@@ -15,3 +15,10 @@
     btn.onclick = () => { const c = window.smTheme.get(); window.smTheme.set(c === 'light' ? 'dark' : c === 'dark' ? 'system' : 'light'); paint(); };
     paint();
   });
+
+// Knopf „Viertel finden“ (…#city): Fokus ins Stadtfeld. Erst nach den defer-Skripten, dann markiert app.js die gemerkte Stadt.
+addEventListener('DOMContentLoaded', () => {
+  if (location.hash !== '#city') return;
+  history.replaceState(null, '', location.pathname + location.search);
+  document.getElementById('city').focus();
+});

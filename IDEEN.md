@@ -834,18 +834,19 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 691. 🟠 Abschnitt „Grenzen“ aus `KONZEPT.md` ehrlich auf der Seite. (S)
 692. 🟠 „Beispiel ansehen“: öffnet den Viertel-Finder mit einem fertigen Barcelona-Link und vorab geladenen Daten, also mit Ergebnis ohne Warten. (S)
 693. 🟠 Download-Knopf erkennt Safari und Firefox und zeigt dort einen Hinweis statt der ZIP. (S)
-694. 🟠 Installations-Anleitung mit 4 kleinen Bildern, weil der Entwicklermodus abschreckt. (S)
-695. 🟠 Eigene Methodik-Seite: Datenquellen, Formeln, Gewichte, Beispielrechnung. (S)
-696. 🟠 Emoji in Überschriften mit `aria-hidden` versehen, damit Screenreader nicht „Party-Popper“ vorlesen. (S)
-697. 🟠 `favicon.svg` als Datei statt Data-URI, dazu `apple-touch-icon`. (S)
-698. 🟠 Inter-Schrift per `<link rel="preload">` laden. (S)
-699. 🟠 CTA „Viertel finden“ setzt im Viertel-Finder den Fokus ins Stadtfeld. (S)
-700. 🟠 Version und Datum des letzten Updates im Footer. (S)
-701. 🟠 GitHub-Sterne-Zähler (statisch beim Deploy eingesetzt, keine Anfrage pro Besuch). (S)
-702. 🟠 Presse-Seite mit Logo, Screenshots und Kurztext. (S)
+694. [x] 🟠 Installations-Anleitung mit 4 kleinen Bildern, weil der Entwicklermodus abschreckt. (S) Status: erledigt, bereits auf main: fünf Schritte mit vier kleinen Bildern (web/index.html und web/en.html, web/media/demo/schritt2–5) [dc-task:0042111093]
+695. [x] 🟠 Eigene Methodik-Seite: Datenquellen, Formeln, Gewichte, Beispielrechnung. (S) Status: PR #200 offen (/methodik und /en/methodology: Datenquellen, Formeln, Gewichte); hier nicht doppelt gebaut. Die Beispielrechnung fehlt dort noch. [dc-task:4230318549]
+695a. 🟢 Beispielrechnung auf der Methodik-Seite (PR #200) ergänzen: ein Viertel, ein Reisetyp, Schritt für Schritt bis zur Punktzahl. (S)
+696. [x] 🟠 Emoji in Überschriften mit `aria-hidden` versehen, damit Screenreader nicht „Party-Popper“ vorlesen. (S) Status: PR (Typ-Liste im Viertel-Finder und „Gebucht“-Zeilen im Plugin; die Startseite hatte es schon) [dc-task:3058886959]
+697. [x] 🟠 `favicon.svg` als Datei statt Data-URI, dazu `apple-touch-icon`. (S) Status: PR (favicon.svg und apple-touch-icon.png waren auf den meisten Seiten schon da; ergänzt: /app, /en/app, 404) [dc-task:1606433012]
+698. [x] 🟠 Inter-Schrift per `<link rel="preload">` laden. (S) Status: PR (Preload war auf den meisten Seiten schon da; ergänzt: /vergleich, /en/compare, /abstimmung; PR #237 benennt die Schriftdatei um) [dc-task:0420325833]
+699. [x] 🟠 CTA „Viertel finden“ setzt im Viertel-Finder den Fokus ins Stadtfeld. (S) Status: PR (Knöpfe „Viertel finden“ öffnen die App mit #city, dort Fokus ins Stadtfeld) [dc-task:2779456994]
+700. [x] 🟠 Version und Datum des letzten Updates im Footer. (S) Status: PR (Startseiten DE/EN, wird beim Build eingesetzt) [dc-task:3150279964]
+701. [x] 🟠 GitHub-Sterne-Zähler (statisch beim Deploy eingesetzt, keine Anfrage pro Besuch). (S) Status: PR (Zahl wird beim Build geholt und fest eingesetzt, bei 0 Sternen erscheint nichts) [dc-task:3323314134]
+702. [x] 🟠 Presse-Seite mit Logo, Screenshots und Kurztext. (S) Status: PR (/presse und /en/press) [dc-task:0679384911]
 
 ## G. Plugin auf der Suchseite 🧩
-703. 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S)
+703. [x] 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S) Status: PR (Hinweis im Such-Panel; liegt weiter unten etwas im Budget, sagt er das statt „nichts“) [dc-task:0489996715]
 704. 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S)
 705. 🟠 Klick im Panel scrollt zur Karte auf der Seite und hebt sie hervor, statt einen Tab zu öffnen. (S)
 706. 🟠 Einstellung: Links im gleichen Tab öffnen. (S)
