@@ -84,3 +84,15 @@ test('R7-519: Wunsch „sauber“ fällt bei Sauberkeit unter 4,6 auch in der Su
   const [r] = R.rankListings([l], { people: 2, nights: 3, wishes: ['clean'], known: new Map([['1', { subRatings: { clean: 4.2 } }]]) });
   assert.ok(r.rank.warn.some(w => /Sauberkeit laut Airbnb nur 4,2/.test(w)));
 });
+
+test('R7-520: Bewertungen aus dem Reisemonat zu Kälte oder Hitze', () => {
+  const H = globalThis.StayMatchHints, now = Date.UTC(2026, 11, 26);
+  const texts = ['Anna · Januar 2026\nDie Heizung war kaputt. Sonst schön.', 'Ben · August 2026\nOben war es sehr heiß.', 'Cem · vor 1 Jahr\nEs war kalt.', 'Dora · Januar 2025\nTolle Lage.'];
+  const jan = H.seasonReviews(texts, '2027-01-10', { now });
+  assert.equal(jan.kind, 'cold');
+  assert.deepEqual(jan.quotes, ['Die Heizung war kaputt.']);
+  assert.deepEqual(H.seasonReviews(texts, '2027-08-10', { now }).quotes, ['Oben war es sehr heiß.']);
+  assert.equal(H.seasonReviews(texts, '2027-04-10', { now }), null);
+  assert.equal(H.seasonReviews(texts, null, { now }), null);
+  assert.equal(H.seasonReviews(['Jan · January 2026\nPlenty of hot water.'], '2027-01-10', { lat: -33, now }), null);
+});
