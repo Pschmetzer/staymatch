@@ -30,6 +30,8 @@
     'Für diese Suche geht kein QR-Code. Nimm den Link.': 'This search does not fit into a QR code. Use the link.',
     'Mit der Handy-Kamera scannen. Der Code enthält die Namen der Mitreisenden.': 'Scan with a phone camera. The code contains your group’s names.',
     'Mit der Handy-Kamera scannen.': 'Scan with a phone camera.',
+    'Ergebnis aus dem Link: {city}': 'Result from the link: {city}',
+    'Stand beim Teilen. Die neue Suche ersetzt diese Liste.': 'As of when it was shared. The new search replaces this list.',
     'Alles zu Fuß: nur kurze Wege.': 'Everything on foot: short walks only.',
     'Standard: Alltägliches in zehn Minuten zu Fuß.': 'Default: daily needs within a ten-minute walk.',
     'Etwas mehr Auswahl, rund 15 Minuten zu Fuß.': 'A bit more choice, about a 15-minute walk.',

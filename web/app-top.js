@@ -61,6 +61,35 @@
   };
   if (canShare()) $('share').textContent = t('🔗 Link teilen');
 
+  // ---------- IDEEN 682: das im Link mitgeschickte Ergebnis sofort zeigen, die Suche läuft nebenher ----------
+  let preview = null; // Zustand aus dem Link, solange seine Liste steht
+  const sharedBox = el('div', { id: 'sharedTop', class: 'card' });
+  sharedBox.hidden = true;
+  $('loader').before(sharedBox);
+  const dropPreview = () => { preview = null; sharedBox.hidden = true; sharedBox.innerHTML = ''; };
+  const otherCity = c => A.cityId(c) !== A.cityId(preview.form.c);
+  function showPreview() {
+    const s = window.SMShared;
+    window.SMShared = null;
+    if (!s) return;
+    dropPreview();
+    if (!s.results.length) return;
+    preview = s;
+    const extra = { city: s.form.c, cc: SM.cityCountry(s.form.c), radius: +s.form.r || 800, adults: s.people.length };
+    const head = t('Ergebnis aus dem Link: {city}', { city: s.form.c }), intro = t('Stand beim Teilen. Die neue Suche ersetzt diese Liste.'), abnb = t('Unterkünfte hier auf Airbnb ansehen →');
+    const item = a => {
+      const score = t('{n}/100', { n: a.total }), url = esc(A.airbnbFor(a, extra));
+      const each = s.people.length > 1 ? '<br><span class="muted">' + a.scores.map((v, i) => esc(s.people[i].name) + ' ' + v).join(' · ') + '</span>' : '';
+      return '<li><b>' + esc(a.name) + '</b> · ' + score + each + '<br><a href="' + url + '" target="_blank" rel="noopener">' + abnb + '</a></li>';
+    };
+    sharedBox.innerHTML = '<h2>' + esc(head) + '</h2><p class="muted">' + intro + '</p><ol>' + s.results.map(item).join('') + '</ol>';
+    sharedBox.hidden = false;
+  }
+  addEventListener('staymatch:shared', showPreview);
+  addEventListener('staymatch:render', () => { const d = A.data(); if (preview && d && A.view() && !otherCity(d.label)) dropPreview(); }); // frische Liste derselben Stadt
+  addEventListener('staymatch:run', () => { if (preview && otherCity($('city').value)) dropPreview(); }); // andere Stadt gesucht
+  showPreview(); // ungepackte Links sind schon gelesen, bevor dieses Skript läuft
+
   // ---------- IDEEN 681: QR-Code für den Teilen-Link ----------
   const qrBtn = el('button', { type: 'button', id: 'qrBtn', class: 'link' }, esc(t('📱 QR-Code zeigen')));
   $('share').after(qrBtn);
@@ -86,7 +115,9 @@
     return true;
   }
   qrBtn.onclick = async () => {
-    const { anon, initials, link } = A.shareUrl(), code = window.StayMatchQR?.(await link);
+    let { anon, initials, link } = A.shareUrl(), url = await link;
+    if (url.length > 700) url = await A.shareUrl(true).link; // ohne Ergebnis: gröbere Punkte liest die Kamera leichter
+    const code = window.StayMatchQR?.(url);
     canvas.hidden = !code || !draw(code);
     const named = !anon && !initials && A.people().length > 1;
     qrHint.textContent = canvas.hidden ? t('Für diese Suche geht kein QR-Code. Nimm den Link.')

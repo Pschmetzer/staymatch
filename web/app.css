@@ -95,6 +95,7 @@ input[type=range] { padding:0; border:0; background:none; accent-color:var(--acc
 #mapSection.full #mapWrap { flex:1; display:flex; flex-direction:column; } #mapSection.full #map { flex:1; height:auto; min-height:240px; margin-bottom:8px; }
 #mapSection.full .viewsw, #mapSection.full #mapToggle, #mapSection.closed #mapFull { display:none; }
 html.mapfull { overflow:hidden; }
+#sharedTop { margin-bottom:16px; } #sharedTop[hidden] { display:none; } #sharedTop h2 { margin-top:0; } #sharedTop li { margin-bottom:8px; overflow-wrap:anywhere; }
 #qrBtn { display:block; margin-top:6px; }
 #qrBox { width:min(92vw,440px); max-height:92vh; border:1px solid var(--line); border-radius:20px; background:var(--card); color:var(--text); text-align:center; } #qrBox::backdrop { background:rgba(0,0,0,.6); }
 #qrBox canvas { display:block; width:100%; max-width:min(100%,62vh); height:auto; margin:0 auto; image-rendering:pixelated; border-radius:8px; } #qrBox canvas[hidden] { display:none; }

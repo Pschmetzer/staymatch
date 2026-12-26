@@ -1108,7 +1108,7 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
 }
 
 function airbnbFor(a, extra) {
-  const { ppl, geo, r } = lastView, b = budgetNums();
+  const { ppl, geo, r } = lastView || { ppl: people, geo: { name: $('city').value.trim() }, r: radius() }, b = budgetNums();
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
     children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r, ...extra });
 }
@@ -1460,7 +1460,8 @@ $('f').addEventListener('submit', e => { e.preventDefault(); run(); });
 // ---- Reise per Link teilen (alles steht im Teil nach #, wird nie an einen Server geschickt) ----
 const mapState = () => ({ m: [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi), mw: $('mapWho').value || 'g' });
 const shareState = () => ({ ...formState(), ...mapState(), fairness, people, wishes, votes: window.SMExtra && SMExtra.votes(),
-  favs: lastData && cityId($('city').value) === lastData.input ? [...favSet()] : [] });
+  favs: lastData && cityId($('city').value) === lastData.input ? [...favSet()] : [],
+  results: lastView && cityId($('city').value) === lastData.input ? lastView.ranked.slice(0, 8).map(a => ({ name: a.name, lat: a.lat, lon: a.lon, total: a.group.total, scores: a.group.scores })) : [] });
 // Gemerkte Viertel aus einem Teilen-Link (R6-210): angezeigt, aber erst auf Knopfdruck eigene Favoriten (und damit Stimmen)
 let linkFavs = null;
 function renderLinkFavs() {
@@ -1503,10 +1504,10 @@ function applyShared(s, msg) {
   } catch { return false; }
 }
 // Teilen-Link; „ohne Namen“ und „nur Initialen“ gelten auch für den Link auf ein einzelnes Viertel
-function shareUrl() {
+function shareUrl(short) {
   const anon = $('shareAnon') && $('shareAnon').checked;
   const initials = !anon && !!($('shareInit') && $('shareInit').checked); // „nur Initialen“: A. B. statt Klarname; „ohne Namen“ hat Vorrang
-  const link = SM.shareLink({ ...shareState(), anon, initials }).then(h => location.origin + location.pathname + '#t=' + h);
+  const link = SM.shareLink({ ...shareState(), anon, initials, ...(short && { results: null }) }).then(h => location.origin + location.pathname + '#t=' + h);
   return { anon, initials, link };
 }
 // Safari erlaubt das Kopieren nur direkt im Klick: die Zwischenablage darf auf den Text warten
@@ -1594,6 +1595,7 @@ function openShared() {
 function showShared(s) {
   sharedPast = false;
   if (applyShared(s)) {
+    window.SMShared = s; dispatchEvent(new Event('staymatch:shared')); // app-top.js zeigt das mitgeschickte Ergebnis
     showAlert('');
     $('status').textContent = t('Reise aus dem Link geladen. Die Suche startet gleich, du kannst dich danach selbst eintragen.');
     if (sharedPast) $('status').textContent += ' ' + t('Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.');

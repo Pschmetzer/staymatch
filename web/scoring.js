@@ -663,7 +663,9 @@
       const z = 'z.' + toB64(await pipe(new CompressionStream('deflate-raw'), fromB64(out), Infinity));
       if (z.length < out.length) out = z;
     }
-    return out.length > MAX_LINK && st.votes ? shareLink({ ...st, votes: undefined }) : out; // lieber ohne Stimmen als unlesbar
+    if (out.length <= MAX_LINK) return out;
+    if (st.results) return shareLink({ ...st, results: undefined }); // zuerst das Ergebnis weglassen, das lässt sich neu rechnen
+    return st.votes ? shareLink({ ...st, votes: undefined }) : out; // lieber ohne Stimmen als unlesbar
   }
   // Wie shareDecode, versteht auch gepackte Links
   async function shareRead(h) {
@@ -683,7 +685,9 @@
     return b64.enc({ c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
       p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
-      fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined }); // fv: gemerkte Viertel, ohne Namen (R6-210)
+      fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined, // fv: gemerkte Viertel, ohne Namen (R6-210)
+      // t8: die besten 8 Viertel [Name, Breite, Länge, Gruppenwert, Werte je Person in der Reihenfolge von p] (IDEEN 682)
+      t8: st.results && st.results.length ? st.results.slice(0, 8).map(a => [a.name, +a.lat.toFixed(4), +a.lon.toFixed(4), a.total, a.scores]) : undefined });
   }
   // Nie dem Link trauen: alles prüfen und begrenzen. null = kaputt.
   function shareDecode(h) {
@@ -707,7 +711,10 @@
       if (!people.length) return null;
       const map = { m: Array.isArray(s.m) ? s.m.filter(k => typeof k === 'string' && Object.hasOwn(CATEGORIES, k)) : [], mw: /^(g|\d{1,2})$/.test(s.mw) ? s.mw : 'g' };
       const favs = Array.isArray(s.fv) ? s.fv.filter(k => typeof k === 'string' && VOTE_KEY.test(k)).slice(0, 20) : [];
-      return { people, map, favs, votes: s.v ? root.StayMatch.cleanVotes(s.v) : {}, wishes: Array.isArray(s.w) ? s.w.filter(x => typeof x === 'string' && x.length <= 30).slice(0, 30) : null, fairness: s.f != null ? cleanFairness(+s.f / 100) : null,
+      const pct = v => Math.max(0, Math.min(100, Math.round(+v) || 0));
+      const results = (Array.isArray(s.t8) ? s.t8.slice(0, 8) : []).filter(x => Array.isArray(x) && str(x[0], 80) && Number.isFinite(x[1]) && Number.isFinite(x[2]) && Math.abs(x[1]) <= 85 && Math.abs(x[2]) <= 180)
+        .map(([name, lat, lon, total, scores]) => ({ name: str(name, 80), lat, lon, total: pct(total), scores: Array.isArray(scores) ? scores.slice(0, people.length).map(pct) : [] }));
+      return { people, map, favs, results, votes: s.v ? root.StayMatch.cleanVotes(s.v) : {}, wishes: Array.isArray(s.w) ? s.w.filter(x => typeof x === 'string' && x.length <= 30).slice(0, 30) : null, fairness: s.f != null ? cleanFairness(+s.f / 100) : null,
         form: { c: str(s.c, 80), i: day(s.i), o: day(s.o), b: Math.max(0, Math.min(1e6, +s.b || 0)), bm: str(s.bm, 10), r: shortVal(s.r), mc: shortVal(s.mc), mt: shortVal(s.mt), mf: shortVal(s.mf), so: shortVal(s.so), an: str(s.an, 80), k: Math.max(0, Math.min(10, Math.floor(+s.k) || 0)), y: Math.max(0, Math.min(5, Math.floor(+s.y) || 0)), bd: s.bd === true || s.bd === 1 } };
     } catch { return null; }
   }

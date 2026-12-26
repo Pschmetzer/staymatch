@@ -12,6 +12,7 @@ async function boot(o = {}) {
   return w;
 }
 const $ = (w, id) => w.document.getElementById(id);
+const globalThisSM = () => { require('../web/scoring.js'); return globalThis.StayMatch; };
 const click = (w, id) => $(w, id).click();
 const tick = (w, id) => { $(w, id).checked = true; $(w, id).dispatchEvent(new w.Event('change', { bubbles: true })); };
 
@@ -191,4 +192,42 @@ test('681: zu lang oder ohne Canvas: Hinweis statt Code', opts, async () => {
   await until(() => $(w, 'qrBox').hasAttribute('open'));
   assert.match($(w, 'qrBox').textContent, /geht kein QR-Code/);
   assert.equal($(w, 'qrBox').querySelector('canvas').hidden, true);
+});
+
+// Link mit Ergebnis: erst bei jemandem suchen und teilen, dann beim Empfänger öffnen
+async function makeLink() {
+  const w = await boot({ storage: group });
+  await search(w, 'Lissabon');
+  const url = await w.SMApp.shareUrl().link;
+  return { url, top: w.SMApp.view().ranked.slice(0, 8), short: await w.SMApp.shareUrl(true).link };
+}
+
+test('682: der Link bringt die Top 8 mit; der Empfänger sieht sie, bevor die Suche fertig ist', opts, async () => {
+  const { url, top, short } = await makeLink();
+  const s = await globalThisSM().shareRead(url.split('#t=')[1]);
+  assert.deepEqual(s.results.map(r => [r.name, r.total, r.scores]), top.map(a => [a.name, a.group.total, [...a.group.scores]]));
+  assert.ok(short.length < url.length);
+  assert.deepEqual((await globalThisSM().shareRead(short.split('#t=')[1])).results, []);
+  // Empfänger ohne Netz für die Städtedaten: die Liste aus dem Link steht trotzdem
+  const w = await boot({ url, fetch: async () => { throw new TypeError('offline'); } });
+  await until(() => !$(w, 'sharedTop').hidden);
+  assert.equal($(w, 'sharedTop').querySelectorAll('li').length, top.length);
+  assert.match($(w, 'sharedTop').textContent, new RegExp(`Anna Berg ${top[0].group.scores[0]} · Tom`));
+  assert.match($(w, 'sharedTop').querySelector('a').href, /^https:\/\/www\.airbnb\.de\/s\/.*checkin=/);
+  assert.deepEqual(w.errors, []);
+});
+
+test('682: die frische Suche ersetzt die Liste aus dem Link', opts, async () => {
+  const { url } = await makeLink();
+  const w = await boot({ url });
+  await until(() => $(w, 'area-0') && $(w, 'sharedTop').hidden);
+});
+
+test('682: Unfug im Ergebnisfeld wird verworfen oder begrenzt', () => {
+  const SM = globalThisSM();
+  const enc = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const s = SM.shareDecode(enc({ c: 'x', p: [['A', 'chill']], t8: [null, 'x', ['', 1, 1, 1, []], ['Weit', 999, 1, 1, []], ['<b>Ok</b>', 1, 2, 500, [-3, 9]]] }));
+  assert.equal(s.results.length, 1);
+  assert.deepEqual([s.results[0].total, s.results[0].scores], [100, [0]]);
+  assert.deepEqual(SM.shareDecode(enc({ p: [['A', 'chill']], t8: 'nein' })).results, []);
 });
