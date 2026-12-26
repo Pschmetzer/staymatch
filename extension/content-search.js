@@ -139,6 +139,8 @@
     await handleSearch();
     return !item.failed;
   }
+  // R7-605: Chrome lädt die Stimmenliste erst nach der ersten Anfrage, darum schon beim Start anfragen
+  try { speechSynthesis.getVoices(); } catch {}
   // Der Panel-Neuaufbau verliert den Fokus: danach wieder auf den passenden Knopf setzen
   const focusIn = sel => SMC.rootOf('sm-search')?.querySelector(sel)?.focus();
   async function voteFromPanel(l, value) {
@@ -683,11 +685,19 @@
     const fsug = X ? X.filterSuggestion(location.href, lastView.ranked, ctx.people) : null;
     let speaking = false; // Sprache der Ansage = Sprache des Panels
     const stopSpeak = () => { try { speechSynthesis.cancel(); speaking = false; } catch {} };
-    const speak = () => { try { const u = new SpeechSynthesisUtterance(top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, why: (settings.plain ? [...l.rank.plain.good, ...l.rank.plain.bad] : l.rank.why.slice(0, 2)).join('. ') })).join(' ')); u.lang = I18n.locale(); u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u); } catch {} };
+    // R7-605: Titel, Preis und Gründe; nur Stimmen auf dem Gerät (localService), damit kein Text an einen Sprachdienst geht
+    const speakText = () => top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, price: l.rank.priceLine?.text || t('search.speak.noPrice'), why: (settings.plain ? [...l.rank.plain.good, ...l.rank.plain.bad] : noPrice(l, l.rank.why).slice(0, 2)).join('. ') })).join(' ');
+    const speak = () => { try {
+      const lang = I18n.locale().slice(0, 2), voices = speechSynthesis.getVoices();
+      const voice = voices.find(v => v.localService && v.lang.startsWith(lang));
+      if (!voice) { SMC.say(t('search.speak.noVoice')); flash = t('search.speak.noVoice'); renderSearch(); return; }
+      const u = new SpeechSynthesisUtterance(speakText()); u.voice = voice; u.lang = voice.lang; u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u);
+    } catch {} };
     const morePage = X && (insights.length || shifts.length || fsug) ? h('details', { 'data-key': 'page' }, h('summary', { 'data-key': 'pagesum' }, t('search.more.summary', { c: insights.length })),
       h('ul', {}, insights.map(x => h('li', {}, SMC.warnText(x)))),
       shifts.length || fsug ? h('div', { class: 'muted' }, t('search.more.open'), ...shifts.flatMap(x => [h('a', { href: x.url, target: '_blank', rel: 'noopener' }, x.label), ' · ']), fsug ? h('a', { href: fsug.url, target: '_blank', rel: 'noopener' }, fsug.text) : null) : null,
-      typeof speechSynthesis !== 'undefined' && top.length ? h('span', {}, h('button', { onclick: speak }, t('search.speak.start')), ' ', h('button', { onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null) : null;
+      null) : null;
+    const speakRow = typeof speechSynthesis !== 'undefined' && top.length ? h('div', { class: 'row' }, h('button', { 'data-key': 'speak', onclick: speak }, t('search.speak.start')), h('button', { 'data-key': 'speakstop', onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null;
     const inBudget = lastView.ranked.filter(l => l.rank.parts.price != null && l.rank.parts.price >= R.PRICE_OK).length;
     const tn = topCount();
     const activeCount = quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k] || XW[k]).length + af.length;
@@ -738,6 +748,7 @@
         h('button', { title: 'Alt+Shift+K', 'aria-keyshortcuts': 'Alt+Shift+K', onclick: copyTop }, t('search.copyTop', { n: tn })),
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
+      speakRow,
       flash ? h('div', { class: 'muted' }, flash) : null,
       rejected ? h('div', { class: 'row', style: 'align-items:center' }, h('span', { class: 'muted' }, t('search.vote.rejected', { title: cut(rejected.title, 40) })),
         h('button', { 'data-undo': '1', onclick: () => undoReject().catch(e => console.debug('StayMatch:', e)) }, t('search.vote.undo'))) : null,

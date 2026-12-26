@@ -45,3 +45,22 @@ test('R7-604: Einfache Sprache sagt kurz Sterne, Preis und Art', () => {
   assert.ok(r.plain.bad.includes('Etwas teuer'), r.plain.bad.join());
   assert.deepEqual(R.scoreListing({ id: '2' }, {}).plain.bad, ['Noch keine Sterne', 'Preis unklar']);
 });
+
+const D = require('./helpers/dom.js');
+const skip = !D.JSDOM && 'jsdom nicht installiert';
+test.after(() => D.closeAll?.());
+
+test('R7-605: Vorlesen nennt Titel, Preis und Gründe, nur mit Stimme auf dem Gerät', { skip }, async () => {
+  for (const localService of [true, false]) {
+    const spoken = [];
+    const { doc, w } = D.makePage({ body: D.searchBody(), chrome: D.chromeMock() });
+    w.SpeechSynthesisUtterance = function (text) { this.text = text; };
+    w.speechSynthesis = { getVoices: () => [{ lang: 'de-DE', localService }], cancel() {}, speak: u => spoken.push(u.text) };
+    const find = () => D.shadow(doc, 'sm-search')?.querySelector('[data-key="speak"]');
+    await D.until(find);
+    // Panel neu aufbauen, falls es vor dem Ersatz der Sprachausgabe gebaut wurde
+    find().click();
+    if (localService) assert.match(spoken[0], /Platz 1: .+ Punkte\. .*€/);
+    else { assert.equal(spoken.length, 0); assert.match(D.shadow(doc, 'sm-search').textContent, /keine Stimme/); }
+  }
+});
