@@ -98,7 +98,7 @@ Ideen dazu:
 70. ✅ 🟠 Kinder-/Familien-Typ (Spielplätze, Zoo, Ruhe). (S) Status: bereits auf main (Typ „Familie“: Spielplätze, Zoo, Freizeitparks; Bars und Clubs zählen negativ) [dc-task:1938691662]
 71. ✅ 🟠 Kultur-Typ (Theater, Kino, Konzerthallen, Livemusik). (S) Status: bereits auf main (Kategorie und Typ „Kultur“: Theater, Kinos, Kulturzentren, Livemusik; music_venue und arts_centre decken Konzertorte ab) [dc-task:2504232577]
 72. ✅ 🟠 Shopping-Typ (Malls, Einkaufsstraßen, Märkte). (S) Status: bereits auf main (Typ „Shopping“: Malls, Kaufhäuser, Märkte; Fußgängerzonen werden angezeigt, aber nicht gewertet) [dc-task:0678200579]
-73. 🟠 Natur-Typ (Wanderwege, Aussichtspunkte, Seen). (S)
+73. ✅ 🟠 Natur-Typ (Wanderwege, Aussichtspunkte, Seen). (S) Status: bereits auf main (Typ „Natur“: Parks, Gärten, Strände; Aussichtspunkte zählen über Sightseeing. Wanderwege und Seen sind nicht eigens gezählt) [dc-task:1719710467]
 74. 🟠 LGBTQ+-freundliche Orte (`lgbtq=*` in OSM). (S)
 75. 🟠 Vegan/vegetarisch (`diet:vegan=*`). (S)
 76. 🟠 Barrierefreiheit (`wheelchair=yes`) für Personen mit Rollstuhl. (S)
