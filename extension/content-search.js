@@ -499,6 +499,12 @@
 
   // R6-34: große Zahl = Preis pro Nacht (aus dem Gesamtpreis geteilt durch die Nächte), klein darunter Gesamtpreis und pro Person.
   // Nur ein Gesamtpreis ohne Nächtezahl: dann steht der groß da.
+  // R7-514: für Gruppen zusätzlich der Preis je echtem Schlafplatz (Schlafsofa halb); nur wenn die Bettarten bekannt sind
+  function perBedLine(l, nights, M) {
+    const n = lastView.ctx.people > 2 && nights && !l.monthly && l.rank.stay != null ? R.realSleeps(l) : null;
+    return n ? h('div', { class: 'muted per-bed' }, t('search.perBed', { p: M(l.rank.stay / nights / n) })) : null;
+  }
+
   function priceBlock(l, nights) {
     if (l.totalPrice == null) return null;
     const M = v => R.money(v, l.currency);
@@ -508,6 +514,7 @@
     return h('div', { class: 'price' }, h('b', {}, M(perNight ?? l.totalPrice)),
       h('div', { class: 'muted' }, [perNight != null ? t('search.unit.night') : l.monthly ? t('search.unit.month') : t('search.unit.total'), total,
         l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''),
+      perBedLine(l, nights, M),
       l.deal ? h('div', { class: 'muted deal' }, SMC.dealText(l.deal, lastView.sp)) : null);
   }
 
