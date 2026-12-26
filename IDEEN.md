@@ -625,7 +625,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 519. 🟠 Dependabot für die wenigen Abhängigkeiten (nach dem Selbst-Hosten ohnehin kaum welche). (S)
 520. [x] 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S) Status: bereits auf main (.github/ISSUE_TEMPLATE/plugin-erkennt-seite-nicht.yml mit Anleitung zum Kopieren ohne persönliche Daten) [dc-task:0193217364]
 521. ✅ 🟠 `CONTRIBUTING.md` mit „So testest du lokal“, `CODE_OF_CONDUCT.md`, `SECURITY.md`. (S)
-522. 🟠 `CHANGELOG.md` und Versionsschema. (S)
+522. [x] 🟠 `CHANGELOG.md` und Versionsschema. (S) Status: bereits auf main (CHANGELOG.md mit Versionsschema x.y.z im Kopf, scripts/bump-version.mjs, Ablauf in CONTRIBUTING.md) [dc-task:2321570374]
 523. 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S)
 524. 🟠 README mit GIF der Demo und Live-Link ganz oben. (S)
 525. 🟠 Gemeinsamen Code (Gewichte, Distanzfunktion) einmal pflegen und beim Bauen in Web und Plugin einsetzen. (S)
