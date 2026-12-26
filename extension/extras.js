@@ -450,8 +450,7 @@
   const quietSigns = t => QUIET_SIGNS.filter(([, re]) => present(t, re)).map(([id]) => id);
 
   // R7-586: „5 Minuten zur U-Bahn“, „Metro direkt um die Ecke“ (nur Angaben des Inserats, höchstens 10 Minuten)
-  const STATION = '(?:u-bahn|s-bahn|metro\\w*|tram\\w*|straßenbahn|bahnhof|haltestelle|station|subway|underground|tube|métro|gare|estación|stazione)';
-  const NEAR_STATION = new RegExp(`\\b(?:[1-9]|10)\\s*(?:geh)?min(?:ute[ns]?|\\.)?(?![\\p{L}])[^.\\n]{0,30}?${STATION}|${STATION}[^.\\n]{0,30}?(?:um die ecke|vor der (?:haus)?tür|direkt (?:nebenan|am haus)|around the corner|on (?:the|your) doorstep|(?<![\\d])(?:[1-9]|10)[- ]min)`, 'iu');
+  const NEAR_STATION = /\b(?:[1-9]|10)\s*(?:geh)?min(?:ute[ns]?|\.)?(?![\p{L}])[^.\n]{0,30}?(?:u-bahn|s-bahn|metro\w*|tram\w*|straßenbahn|bahnhof|haltestelle|station|subway|underground|tube|métro|gare|estación|stazione)|(?:u-bahn|s-bahn|metro\w*|tram\w*|straßenbahn|bahnhof|haltestelle|station|subway|underground|tube|métro|gare|estación|stazione)[^.\n]{0,30}?(?:um die ecke|vor der (?:haus)?tür|direkt (?:nebenan|am haus)|around the corner|on (?:the|your) doorstep|(?<!\d)(?:[1-9]|10)[- ]min)/iu;
 
   // R7-589: Schlüsselbox (nicht „caja de seguridad“, das ist ein Tresor)
   const LOCKBOX = /schlüssel(?:box|safe|tresor)|lock ?box|key ?(?:box|safe)|boîte à clés|caja de llaves|cassetta (?:delle )?chiavi/i;
@@ -1139,14 +1138,13 @@
   }
 
   // R7-581: Schulferien zu Hause. Tabelle aus ferien.js (erzeugt aus web/data/ferien/); kein Treffer heißt nicht „keine Ferien“
-  const STATES = { BW: 'Baden-Württemberg', BY: 'Bayern', BE: 'Berlin', BB: 'Brandenburg', HB: 'Bremen', HH: 'Hamburg', HE: 'Hessen', MV: 'Mecklenburg-Vorpommern',
-    NI: 'Niedersachsen', NW: 'Nordrhein-Westfalen', RP: 'Rheinland-Pfalz', SL: 'Saarland', SN: 'Sachsen', ST: 'Sachsen-Anhalt', SH: 'Schleswig-Holstein', TH: 'Thüringen' };
+  const STATES = 'BW BY BE BB HB HH HE MV NI NW RP SL SN ST SH TH'.split(' ');
   function holidayNote(state, checkin, checkout, table = root.StayMatchFerien) {
-    if (!STATES[state] || !checkin) return null;
+    if (!STATES.includes(state) || !checkin) return null;
     const end = checkout || checkin;
     // Abreise am ersten Ferientag ist noch keine Ferienreise
     const hit = Object.values(table || {}).some(y => (y[state] || []).some(([from, to]) => checkin <= to && (end > from || checkin === from)));
-    return hit ? tr('extras.holidays', { land: STATES[state] }) : null;
+    return hit ? tr('extras.holidays', { land: tr('extras.land.' + state) }) : null;
   }
 
   root.StayMatchExtras = {

@@ -14,10 +14,15 @@ test('R7-581 Ferientabelle: alle Länder, gültige Zeiträume', () => {
   const dir = path.join(__dirname, '../web/data/ferien');
   for (const f of fs.readdirSync(dir)) {
     const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-    assert.deepEqual(Object.keys(t.periods).sort(), Object.keys(X.STATES).sort(), f);
+    assert.deepEqual(Object.keys(t.periods).sort(), [...X.STATES].sort(), f);
     for (const [a, b] of Object.values(t.periods).flat()) assert.ok(/^\d{4}-\d\d-\d\d$/.test(a) && a <= b && a.startsWith(String(t.year)), `${f} ${a}`);
     assert.deepEqual(F[t.year], t.periods);
   }
+});
+
+test('R7-581 Optionen bieten alle Länder mit Namen an', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../extension/options.html'), 'utf8');
+  assert.deepEqual([...html.matchAll(/data-i18n="extras\.land\.(\w\w)"/g)].map(m => m[1]), X.STATES);
 });
 
 test('R7-581 Hinweis nur bei Überschneidung mit den Ferien des Bundeslandes', () => {
