@@ -288,6 +288,8 @@
     'StayMatch sendet nichts selbst. Auf OpenStreetMap fügst du den kopierten Text ein und schickst ihn ab.': 'StayMatch sends nothing itself. On OpenStreetMap you paste the copied text and submit it.',
     'Ich weiß, dass der Hinweis öffentlich ist, und ich bin sicher, dass es den Ort nicht mehr gibt.': 'I know the note is public, and I’m sure the place no longer exists.',
     '„{name}“ gibt es nicht mehr. Bitte prüfen. (Gemeldet über StayMatch)': '“{name}” no longer exists. Please check. (Reported via StayMatch)',
+    'Danke! Diese Orte in {city} haben {n} Menschen zuletzt in OpenStreetMap bearbeitet.': 'Thank you! {n} people made the latest edits to these places in {city} on OpenStreetMap.',
+    'Danke an alle, die {city} in OpenStreetMap eintragen: Von ihnen stammen diese Daten.': 'Thank you to everyone mapping {city} on OpenStreetMap: this data comes from them.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

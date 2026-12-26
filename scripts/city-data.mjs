@@ -273,6 +273,15 @@ export function summary(d) {
   return { rows: d.rows.length, areas, kb: Math.round(Buffer.byteLength(serialize(d)) / 1024) };
 }
 
+// IDEEN 839: wie viele Menschen die geholten Orte zuletzt bearbeitet haben. Dieselbe Abfrage wie die App, aber nur die Nutzer-Nummer
+// (out meta). Gespeichert wird allein die Anzahl, keine Nummern und keine Namen.
+export function mappersQuery(bbox) {
+  const q = C.overpassQuery(bbox), head = /^\[out:csv\(.*?\)\]/, tail = /\);out center qt;$/;
+  if (!head.test(q) || !tail.test(q)) throw new Error('overpassQuery: Kopf oder Ausgabe nicht gefunden, Abfrage geändert?');
+  return q.replace(head, '[out:csv(::uid;false)]').replace(tail, ');out meta qt;');
+}
+export const countMappers = text => new Set(String(text).split('\n').map(x => x.trim()).filter(x => /^[1-9]\d*$/.test(x))).size;
+
 // Zentrum aus Nominatim-Treffer und gespeicherter bbox: ist eine Achse auf beiden Seiten auf BBOX_HALF beschnitten,
 // liegt das Zentrum der damaligen Abfrage genau in der Mitte (Nominatim kann sich seitdem verschoben haben).
 export function centreFor(bbox, hit) {

@@ -25,3 +25,16 @@ test('838: OSM-Note erst nach Bestätigung, StayMatch sendet selbst nichts', () 
   assert.match(src, /öffentlicher Hinweis \(Note\)/);
   assert.doesNotMatch(src, /api\/0\.6\/notes/);
 });
+
+test('839: Mitwirkende zählen (nur die Anzahl) und in der App danken', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const q = D.mappersQuery([52, 13, 53, 14]);
+  assert.match(q, /^\[out:csv\(::uid;false\)\]\[timeout:90\];/);
+  assert.match(q, /\);out meta qt;$/);
+  assert.equal(D.countMappers('12\n7\n12\n\n0\nfoo\n'), 2);
+  require('../web/scoring.js');
+  const file = { bbox: [52, 13, 53, 14], city: 'X', fields: ['lat', 'lon'], rows: [] };
+  assert.equal(globalThis.StayMatch.fromFile({ ...file, mappers: 1240 }).meta.mappers, 1240);
+  assert.equal(globalThis.StayMatch.fromFile(file).meta.mappers, 0);
+  assert.match(read('web/app-extra.js'), /id="osmThanks">\$\{esc\(thanks\)\}/);
+});

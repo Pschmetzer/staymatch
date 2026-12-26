@@ -346,8 +346,13 @@
     };
     // IDEEN 837: wer in der Stadt ist, kann Öffnungszeiten unterwegs nachtragen
     const sc = t('Gerade vor Ort? Mit {app} (kostenlose App für Android) trägst du unterwegs fehlende Öffnungszeiten in OpenStreetMap nach.', { app: `<a href="https://streetcomplete.app/" target="_blank" rel="noopener">StreetComplete<span class="sr"> ${t('(neuer Tab)')}</span></a>` });
+    // IDEEN 839: Dank an die Mitwirkenden; die Zahl steht nur in vorab geladenen Städtedaten (Feld mappers)
+    const people = d.meta && d.meta.mappers, thanks = people
+      ? t('Danke! Diese Orte in {city} haben {n} Menschen zuletzt in OpenStreetMap bearbeitet.', { city: d.geo.name, n: people.toLocaleString(I.locale()) })
+      : t('Danke an alle, die {city} in OpenStreetMap eintragen: Von ihnen stammen diese Daten.', { city: d.geo.name });
     box.innerHTML = `<div class="card">
       <p id="story">${esc(SM.cityStory(d.geo.name, d.areas, d.pois))}</p><p class="hint" id="dataInfo">${esc(dataLine(d))}</p>
+      <p class="hint" id="osmThanks">${esc(thanks)}</p>
       <p class="hint" id="streetHint">${sc}</p>
       <ul class="xinfo">${info.map(x => `<li>${x}</li>`).join('')}${fairHint}</ul>
       ${worst.length ? `<details><summary>${X.worst}</summary><ul>${worstRows}</ul></details>` : ''}
