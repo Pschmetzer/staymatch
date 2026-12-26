@@ -9,6 +9,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: Im Popup lässt sich ein einzelner Eintrag löschen (mit Rückgängig) und seine Notiz bearbeiten.
 - Plugin: Der Preisverlauf steht als kleine Linie am Eintrag, „Was ist gespeichert?“ nennt den belegten Speicher.
 
+### Viertel-Finder: Reisezeit, Vorschläge, Grenzen, Heatmap
+- „Reisezeit prüfen“: Wetter und Feiertage für den Zeitraum (erst nach Klick), dazu ein Hinweis auf große jährliche Ereignisse.
+- Vorschläge beim Tippen der Stadt, wenn keine vorab geladene Stadt passt.
+- „Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap statt Kreis.
+- Die Heatmap kann eine einzelne Person zeigen.
+
 ### Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)
 - Viertel-Finder: Währung neben dem Budget wählbar; sie gilt auch in der Airbnb-Suche und im Plugin.
 - Viertel-Finder: Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 %.
