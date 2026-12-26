@@ -591,7 +591,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 488. [x] 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M) Status: PR – nicht hier gebaut: Wetter über Open-Meteo mit Viertel-Empfehlung bei Regen im offenen PR #307 (siehe 86), „Regenplan: Orte mit Dach“ im offenen PR #318 (siehe 258); beide sind noch nicht miteinander verbunden. Wird einer ohne Merge geschlossen, wieder öffnen. [dc-task:3576803094]
 489. [x] 🟢 Packliste je Ziel und Aktivität. (S) Status: PR, siehe 245 [dc-task:3955414841]
 490. [x] 🟢 Kalender-Export (`.ics`) für Check-in, Check-out, Reservierungen. (S) Status: PR – nicht hier gebaut: Anreise, Abreise und eigene Termine als .ics im offenen PR #324, siehe 280; das Plugin exportiert gebuchte Etappen schon auf `main`. Wird #324 ohne Merge geschlossen, wieder öffnen. [dc-task:3174137328]
-491. 🟢 Offline-Karte des Viertels für unterwegs (PWA). (M)
+491. [x] 🟢 Offline-Karte des Viertels für unterwegs (PWA). (M) Status: PR – nicht hier gebaut: „Offline-Karte speichern“ (SVG ohne Straßen, weil OpenStreetMap das Herunterladen von Kacheln untersagt) im offenen PR #312, siehe 327. Wird #312 ohne Merge geschlossen, wieder öffnen. [dc-task:2075560274]
 492. 🟢 Reise-Rückblick: „Wie zufrieden wart ihr?“ lernt für die nächste Reise. (M)
 493. 🟢 Freunde-Profile speichern („Lena ist immer Party“). (S)
 494. 🟢 Mehrere Reisen verwalten und vergleichen („Barcelona vs. Lissabon“). (M)
