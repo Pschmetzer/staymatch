@@ -1023,7 +1023,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 
 ### Monetarisierung ohne Nutzer zu verraten
 
-747. **R7-747** 💡 **Förderprogramme beantragen** Prototype Fund oder NLnet für Open-Source-Arbeit; kein Nutzerbezug, passt zum Prinzip. (S)
+747. **R7-747** 💡 **Förderprogramme beantragen** Prototype Fund oder NLnet für Open-Source-Arbeit; kein Nutzerbezug, passt zum Prinzip. (S) [rejected: kein Code; einen Förderantrag muss eine Person mit eigenem Namen stellen, mit Arbeitsplan und Budget, die nirgends im Projekt hinterlegt sind (Impressum noch „TODO Nutzer“)] [dc-task:3858664956]
 748. **R7-748** 💡 **Anteil an OpenStreetMap** Ein fester Teil jeder Spende geht an die OSM Foundation, öffentlich ausgewiesen. (S)
 749. **R7-749** 💡 **Spendenbitte erst nach Erfolg** Einmalig nach dem Gebucht-Status ein leiser Hinweis „StayMatch hat geholfen? Hier kannst du unterstützen“, nie wieder danach und rein lokal. (S)
 750. **R7-750** 💡 **Unterstützer-Code ohne Konto** Wer spendet, bekommt einen signierten Code, der lokal ein Dankes-Design freischaltet und offline geprüft wird. (M)
