@@ -108,7 +108,7 @@ Ideen dazu:
 80. ✅ 🟠 Erklärbarkeit: pro Person „warum 55?“ (welche Kategorie fehlt). (S) (Status: bereits auf main; Chip je Person anklicken zeigt die Punkte je Kategorie (`breakdown`), unter 60 steht der Grund auf der Karte) [dc-task:4237707335]
 81. ✅ 🟠 Sensitivitäts-Check: „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ (S) (Status: PR; unter dem Ergebnis steht, wessen Typ-Wechsel Platz 1 ändert, `typeSwitches` in `web/scoring.js`) [dc-task:4139618740]
 82. ✅ 🟠 Unit-Tests für `personScore`, `groupScore`, `pickDiverse`, `nights`, `airbnbUrl`. (S)
-83. 🟠 Testdaten (z. B. Barcelona-CSV) im Repo, damit Tests ohne Netz laufen. (S)
+83. ✅ 🟠 Testdaten (z. B. Barcelona-CSV) im Repo, damit Tests ohne Netz laufen. (S) (Status: bereits auf main; `web/data/barcelona.json` und weitere Städte liegen im Repo, `tests/r7-viertel.test.js` rechnet damit ohne Netz) [dc-task:0116209602]
 84. ✅ 🟠 Scoring-Gewichte in eine JSON-Datei auslagern, damit man sie ohne Code ändern kann. (S) (Status: PR; `shared/weights.json`, `node scripts/sync-core.mjs` übernimmt sie) [dc-task:3704805707]
 85. ✅ 🟠 Saisonalität: Strandbars im November weniger wert. (M) (Status: PR; `markSeason` in `web/scoring.js`: November bis März (Südhalbkugel Mai bis September) zählen Strände und Strandbars zu 30 %; Strandbar = Bar bis 150 m vom Strand oder mit passendem Namen; Stadtseiten und Städtevergleich rechnen ohne Datum und bleiben gleich) [dc-task:0880710251]
 86. 🟠 Wetter für den Zeitraum (Open-Meteo, kostenlos) und Empfehlung „Indoor-lastiges Viertel“ bei Regen. (M)
