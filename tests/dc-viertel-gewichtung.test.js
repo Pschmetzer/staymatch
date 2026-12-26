@@ -58,3 +58,9 @@ test('IDEEN 640: Badestellen und Strandbäder werden abgefragt und zählen als S
     assert.ok(SM.beachDistance({ lat: 50, lon: 10 }, [{ lat: 50.001, lon: 10, cat: 'chill', tags: { leisure } }]));
   }
 });
+
+test('IDEEN 641: unbenannte Betriebe zählen halb, Spielplätze nicht', () => {
+  const sum = (cat, tags, name) => SM.scoreAreas([{ name: 'X', lat: 50, lon: 10 }], [{ lat: 50, lon: 10, cat, name, tags }])[0].sums[cat];
+  assert.equal(sum('party', { amenity: 'bar' }), sum('party', { amenity: 'bar' }, 'Eck') / 2);
+  assert.equal(sum('kids', { leisure: 'playground' }), sum('kids', { leisure: 'playground' }, 'Wiese'));
+});

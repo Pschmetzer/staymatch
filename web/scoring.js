@@ -116,7 +116,11 @@
   // Bekanntheit: Zahl der Wikidata-Sitelinks (Spalte fame, nur vorab geladene Städte), 1 → 1, 10 → 2, ab 100 → 3.
   // Ein Wikidata-Eintrag ohne bekannte Zahl zählt leicht mehr als ein Ort ohne Eintrag.
   const fameWeight = t => (!t ? 1 : Math.max(t.wikidata ? 1.25 : 1, t.fame ? 1 + Math.min(2, Math.log10(+t.fame)) : 1));
-  const poiWeight = p => (p.cat === 'sights' || p.cat === 'photo' ? fameWeight(p.tags) : p.cat === 'chill' ? (isCafe(p) ? CAFE_WEIGHT : parkWeight(areaOf(p))) : (p.cat === 'party' || p.cat === 'clubs') && p.tags && p.tags.late ? LATE_WEIGHT : 1);
+  // Unbenannte Betriebe sind oft Eintragsleichen (IDEEN 641): halb. Spielplätze, Gärten, Aussichtspunkte, Haltestellen usw. haben
+  // auch in echt meist keinen Namen und bleiben voll.
+  const UNNAMED_WEIGHT = 0.5;
+  const wantsName = t => !!t && !!(t.amenity || t.shop || /^(museum|gallery|attraction)$/.test(t.tourism) || t.leisure === 'fitness_centre');
+  const poiWeight = p => (!p.name && wantsName(p.tags) ? UNNAMED_WEIGHT : 1) * (p.cat === 'sights' || p.cat === 'photo' ? fameWeight(p.tags) : p.cat === 'chill' ? (isCafe(p) ? CAFE_WEIGHT : parkWeight(areaOf(p))) : (p.cat === 'party' || p.cat === 'clubs') && p.tags && p.tags.late ? LATE_WEIGHT : 1);
   function dedupePois(pois) {
     const cell = 0.003, grid = new Map(), out = new Set();
     for (const p of [...pois].sort(byRank)) {
