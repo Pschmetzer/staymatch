@@ -110,7 +110,7 @@ Legende:
 7. A29 (Parser-Rückfälle gegen DOM-Änderungen)
 8. [x] A27 (Hinweise für weitere Sprachen) – schon auf main (`extension/hints.js`, Test `r9-hints-i18n`). [dc-task:4286598087]
 9. [x] B8 (Offline-App) – schon auf main (`web/sw.js`, `web/manifest.webmanifest`, Test `pwa`). [dc-task:2953894668]
-10. B4 (Konfidenz je Viertel)
+10. [x] B4 (Konfidenz je Viertel) – schon auf main (`confidence` in `web/scoring.js`, Test `r10-viertel-features`). [dc-task:3175017272]
 11. C1 (neue Städte, mit Hinweis aus C2)
 12. E5 (Manifest-Ausschluss)
 13. F1 (Playwright-Smoke mit CSP)
