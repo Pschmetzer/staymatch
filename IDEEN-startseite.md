@@ -99,7 +99,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 77. ✅🟠 FAQ als `FAQPage`-JSON-LD auszeichnen.
 78. ✅🟠 JSON-LD erweitern: `downloadUrl`, `softwareVersion`, `browserRequirements`, `screenshot`.
 79. ✅🟠 `hreflang` de/en/x-default (mit EN-Version).
-80. ⏭️⚪ Neues `og.png` mit dem echten Panel-Screenshot statt reiner Schrift. _(Nicht umgesetzt: og.png braucht Gestaltung mit Schrift, nicht per KI)_
+80. ⏭️⚪ Neues `og.png` mit dem echten Panel-Screenshot statt reiner Schrift. [rejected: überholt: og.jpg und og-en.jpg entstehen seit R7-299 aus scripts/og/*.html mit dem Beispiel aus dem Hero; ein Screenshot des Panels wäre in der Vorschaugröße nicht lesbar] [dc-task:2767703312]
 81. ✅⚪ `sitemap.xml` um die Städte-Seiten und `lastmod` ergänzen.
 82. ⏭️⚪ Title testen: „StayMatch – Top 3 Airbnbs automatisch finden (kostenloses Chrome-Plugin)“ enthält Suchbegriffe. _(Nicht umgesetzt: Titel ist Werbeaussage, Entscheidung des Betreibers)_
 83. ✅⚪ Überschriften-Gliederung: Leiste ohne Überschriften, Bars nutzen `h4` direkt nach `h2` (h3 fehlt).
