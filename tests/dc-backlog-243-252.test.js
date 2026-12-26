@@ -1,0 +1,20 @@
+// R6-243 bis R6-252
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { bootApp, search, until, hasDom } = require('./helpers/app-dom.js');
+const dom = { skip: !hasDom && 'jsdom nicht installiert (npm install --prefix tests)' };
+const fire = (w, el, type) => el.dispatchEvent(new w.Event(type, { bubbles: true }));
+
+test('R6-243: Ziehen am Regler speichert erst beim Loslassen', dom, () => {
+  const w = bootApp({ storage: { sm_people: [{ name: 'A', type: 'chill' }], sm_fair: 0.6 } });
+  w.document.querySelector('#people .tunebtn').click();
+  const fair = w.document.getElementById('fair'), r = w.document.querySelector('#people input[type=range]');
+  const before = w.localStorage.getItem('sm_people');
+  fair.value = 20; fire(w, fair, 'input');
+  r.value = -7; fire(w, r, 'input');
+  assert.equal(w.localStorage.getItem('sm_fair'), '0.6');
+  assert.equal(w.localStorage.getItem('sm_people'), before);
+  fire(w, fair, 'change'); fire(w, r, 'change');
+  assert.equal(w.localStorage.getItem('sm_fair'), '0.2');
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_people'))[0].custom[r.dataset.k], -0.7);
+});

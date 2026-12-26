@@ -354,7 +354,7 @@ function tunePanel(p, n) {
   }
   el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.mix; delete p.custom; save(); renderPeople(); };
   el.querySelector('[data-share]')?.addEventListener('change', e => { +e.target.value === 50 ? delete p.mix : p.mix = +e.target.value; delete p.custom; save(); renderPeople(); });
-  const setWeights = w => { p.custom = SM.cleanWeights(w); paint(); save(); };
+  const setWeights = (w, keep) => { p.custom = SM.cleanWeights(w); paint(); save(true, keep); };
   el.querySelectorAll('[data-w]').forEach(b => {
     b.onclick = () => {
       const k = b.dataset.w;
@@ -362,7 +362,7 @@ function tunePanel(p, n) {
       el.querySelector('[data-said]').textContent = b.textContent;
     };
   });
-  el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }); });
+  el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }, false); r.onchange = () => store.set('sm_people', people); }); // R6-243: speichern erst beim Loslassen
   // Eine Kategorie hat höchstens eine Grenze: –, „lieber nicht“, „Nie“, „Muss“ (der Reihe nach angetippt)
   el.querySelectorAll('[data-veto]').forEach(c => {
     c.onclick = () => {
@@ -380,10 +380,10 @@ function tunePanel(p, n) {
   paint();
   return el;
 }
-function save(own = true) {
+function save(own = true, keep = true) {
   if (own) endSticky();
   if (own && $('undo').hidden) undoStack.length = 0; // Hinweis abgelaufen und neu geändert: Strg+Z soll das nicht überschreiben
-  store.set('sm_people', people);
+  if (keep) store.set('sm_people', people);
   kidsHint();
   rescore();
   // Änderungen gelten ab jetzt: alten Teilen-Link aus der Adresszeile nehmen, sonst überschreibt ein Neuladen die Eingaben
@@ -472,7 +472,8 @@ async function resolveAnchor(quiet, outer) {
 }
 $('anchor').addEventListener('change', () => { saveForm(); shown = 8; resolveAnchor(false); });
 function updateFair() { const f = Math.round(fairness * 100); const v = { f, avg: 100 - f }; $('fairOut').textContent = people.length < SM.BIG_GROUP ? t('{f} % unzufriedenste Person · {avg} % Schnitt', v) : t('{f} % zwei Unzufriedenste · {avg} % Schnitt', v); $('fair').value = f; $('fair').setAttribute('aria-valuetext', $('fairOut').textContent); }
-$('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair').value / 100); updateFair(); store.set('sm_fair', fairness); rescore(); });
+$('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair').value / 100); updateFair(); rescore(); });
+$('fair').addEventListener('change', () => store.set('sm_fair', fairness));
 updateFair();
 function addPerson() {
   people.push({ name: t('Person {n}', { n: people.length + 1 }), type: 'chill' });
