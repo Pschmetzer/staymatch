@@ -62,3 +62,14 @@ test('R6-317: mit Luxus-Wunsch kein „Geheimtipp“, dafür Budget-Passung, die
   assert.doesNotMatch($('results').textContent, /Budget passt zur Lage/);
   assert.deepEqual(w.errors, []);
 });
+
+test('R6-318: Wunsch „Ruhig“ senkt Bars und Clubs für alle, auch in der Aufschlüsselung', dom, async () => {
+  assert.deepEqual(SM.quietWish({ party: 1, clubs: -0.9, chill: 0.5 }), { party: 0.7, clubs: -1, chill: 0.5 });
+  const storage = { sm_people: [{ name: 'A', type: 'nightowl' }, { name: 'B', type: 'sights' }], sm_wishes: [] };
+  const w = bootApp({ storage }), weights = () => w.SMApp.view().ppl.map(p => p.w.party);
+  await search(w, 'Salzburg');
+  const before = weights();
+  w.document.querySelector('#wishes input[value="quiet"]').click(); await tick(50);
+  assert.deepEqual(weights(), before.map(v => Math.round((v - 0.3) * 10) / 10));
+  assert.deepEqual(w.errors, []);
+});
