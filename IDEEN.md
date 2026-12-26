@@ -870,7 +870,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 723. 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S)
 724. 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S)
 725. 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S)
-726. 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S)
+726. [x] 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S) Status: PR, Knopf „Vorstellung an den Gastgeber“ auf der Unterkunftsseite: änderbarer Entwurf zum Kopieren, nichts wird gesendet [dc-task:2092712878]
 
 ## I. Popup 🧩
 727. 🟠 Einzelnen Eintrag löschen. (S)
