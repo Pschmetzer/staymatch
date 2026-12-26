@@ -8,6 +8,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Sortierung „Locals-Tipp“: Viertel mit wenigen Sehenswürdigkeiten, abseits des Zentrums und trotzdem gut versorgt (Schätzung, IDEEN 507).
 - Unter den Ergebnissen: Abfahrtsort eingeben und Zug, Fernbus, Auto und Flug vergleichen (grob geschätzt aus der Luftlinie, Faktoren des Umweltbundesamts 2024).
 
+### Viertel-Finder: Reisezeit, Vorschläge, Grenzen, Heatmap
+- „Reisezeit prüfen“: Wetter und Feiertage für den Zeitraum (erst nach Klick), dazu ein Hinweis auf große jährliche Ereignisse.
+- Vorschläge beim Tippen der Stadt, wenn keine vorab geladene Stadt passt.
+- „Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap statt Kreis.
+- Die Heatmap kann eine einzelne Person zeigen.
+
 ### Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)
 - Viertel-Finder: Währung neben dem Budget wählbar; sie gilt auch in der Airbnb-Suche und im Plugin.
 - Viertel-Finder: Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 %.

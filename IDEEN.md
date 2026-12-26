@@ -111,22 +111,22 @@ Ideen dazu:
 83. 🟠 Testdaten (z. B. Barcelona-CSV) im Repo, damit Tests ohne Netz laufen. (S)
 84. 🟠 Scoring-Gewichte in eine JSON-Datei auslagern, damit man sie ohne Code ändern kann. (S)
 85. 🟠 Saisonalität: Strandbars im November weniger wert. (M)
-86. 🟠 Wetter für den Zeitraum (Open-Meteo, kostenlos) und Empfehlung „Indoor-lastiges Viertel“ bei Regen. (M)
-87. 🟠 Events im Zeitraum (Festivals, Konzerte, Messen) – Hinweis „Preise steigen, Viertel voll“. (L)
-88. 🟠 Feiertage im Zielland (Nager.Date API) – Museen geschlossen? (S)
-89. 🟠 Daten-Aktualität anzeigen („OSM-Stand von heute“). (S)
-90. 🟠 Gute Gegend zum Flughafen/Bahnhof: Anreisezeit als Kriterium. (M)
+86. ✅ 🟠 Wetter für den Zeitraum (Open-Meteo, kostenlos) und Empfehlung „Indoor-lastiges Viertel“ bei Regen. (M) Status: PR, „Reisezeit prüfen“ über den Ergebnissen: Vorhersage bis 15 Tage vorher, sonst dieselben Tage eines früheren Jahres; bei Regen wird das Viertel mit den meisten Orten drinnen genannt (web/app-trip.js) [dc-task:3189705976]
+87. ✅ 🟠 Events im Zeitraum (Festivals, Konzerte, Messen) – Hinweis „Preise steigen, Viertel voll“. (L) Status: PR, Hinweis aus einer handgepflegten Liste jährlicher Großereignisse (Vorab-Städte und München) mit ungefähren Fenstern, keine Live-Daten: eine freie Ereignis-API ohne Schlüssel gibt es nicht (web/app-trip.js) [dc-task:2765104786]
+88. ✅ 🟠 Feiertage im Zielland (Nager.Date API) – Museen geschlossen? (S) Status: PR, landesweite Feiertage über Nager.Date nach Klick unter „Reisezeit prüfen“ (web/app-trip.js) [dc-task:2860831531]
+89. ✅ 🟠 Daten-Aktualität anzeigen („OSM-Stand von heute“). (S) Bereits auf main: die Zeile über den Ergebnissen nennt „OpenStreetMap-Daten, heute geladen“ bzw. „Stand {Datum}“, auch für vorab geladene Städte (renderHead in web/app.js) [dc-task:0197432972]
+90. ✅ 🟠 Gute Gegend zum Flughafen/Bahnhof: Anreisezeit als Kriterium. (M) Bereits auf main: Ankerpunkt (z. B. Bahnhof oder Flughafen) zählt zu 20 % in die Wertung, je Viertel Entfernung, geschätzter Fußweg mit Gepäck und Ankunftsbalken; echte ÖPNV-Fahrzeiten brauchen einen Routing-Dienst mit Schlüssel [dc-task:1231645526]
 
 ## 3. Web-App: Bedienung und Design 🟠
 
 91. ✅ 🟠 Ergebnis per Link teilen (Stadt, Datum, Gruppe in der URL). Die Gruppe sieht dasselbe. (S) Status: PR, bereits auf main (`#t=`-Link, `shareDecode` in app-extra.js) [dc-task:2905479099]
-92. 🟡 (Runde 4: Abbrechen, Sekundenzähler, Wiederholen; kein echter Fortschrittsbalken) 🟠 Ladeanzeige mit Fortschritt und Abbrechen-Knopf. (S)
-93. 🟠 Stadt-Autovervollständigung (Photon/Nominatim, sparsam). (S)
-94. 🟠 Beliebte Städte als Schnellwahl (Barcelona, Lissabon, Berlin, Prag …) mit vorab gecachten Daten. (S)
+92. ✅ 🟡 (Runde 4: Abbrechen, Sekundenzähler, Wiederholen; kein echter Fortschrittsbalken) 🟠 Ladeanzeige mit Fortschritt und Abbrechen-Knopf. (S) Bereits auf main: Ladering mit drei Schritten, Sekundenzähler, empfangene MB und „Suche abbrechen“; einen echten Prozentwert gibt es nicht, weil Overpass die Gesamtgröße nicht nennt [dc-task:4067030159]
+93. ✅ 🟠 Stadt-Autovervollständigung (Photon/Nominatim, sparsam). (S) Status: PR, Vorschläge von Photon (Nominatim verbietet Autocomplete): ab 3 Zeichen, nach Tipp-Pause, nur wenn keine Vorab-Stadt passt (web/app-trip.js) [dc-task:4218038465]
+94. ✅ 🟠 Beliebte Städte als Schnellwahl (Barcelona, Lissabon, Berlin, Prag …) mit vorab gecachten Daten. (S) Bereits auf main: zehn Ziele als Schnellwahl und Kacheln, Daten für 18 Städte liegen vorab in web/data [dc-task:2569815035]
 95. 🟡 Vorab-Daten für Top-50-Städte als statische Dateien auf Vercel → sofortiges Ergebnis, kein Overpass. (M) Status: PR, 18 Städte liegen vorab in web/data (index.json gefüllt, vom Test bewacht); weitere von Hand per `node scripts/prefetch-cities.mjs` (schont die Overpass-Server) [dc-task:3790647000]
 96. ✅ (Runde 4) 🟠 Karte ↔ Karte verbinden: Klick auf Kreis scrollt zur Karte, Hover hebt hervor. (S)
-97. 🟠 Viertel-Grenzen als Fläche statt Kreis zeigen. (M)
-98. 🟠 Heatmap pro Person: „wo wäre Lena glücklich“. (M)
+97. ✅ 🟠 Viertel-Grenzen als Fläche statt Kreis zeigen. (M) Status: PR, „Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap (Nominatim, nur auf Klick) statt Kreis; kennt OSM keine Fläche, bleibt der Kreis. Gewertet wird weiter der Umkreis (web/app-trip.js) [dc-task:0378405559]
+98. ✅ 🟠 Heatmap pro Person: „wo wäre Lena glücklich“. (M) Status: PR, die Heatmap folgt „Karte zeigt“: Gruppe oder eine Person, bei Person zählen nur ihre Wertung und ihre Vetos (web/app-more.js) [dc-task:1528013111]
 99. ✅ (Runde 4) 🟠 Umschalter „Gruppe / einzelne Person“ auf der Karte. (S)
 100. ✅ (Runde 4: max. 1500 Punkte) 🟠 POIs als Punkte auf der Karte (Bars rot, Parks grün …) ein-/ausschaltbar. (S)
 101. ✅ (Runde 4: Vergleichstabelle) 🟠 Vergleichsansicht: zwei Viertel nebeneinander. (S)
