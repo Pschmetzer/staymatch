@@ -109,10 +109,11 @@ test('243: bester Zeitraum, Wochenende und eingetragener Preis', () => {
 
 test('Antwort-Link wird mit dem eigenen Stand zusammengeführt', () => {
   const mine = { id: 'a', people: [{ id: 'p1', name: 'Lena', free: [['2027-05-01', '2027-05-05']] }], rooms: [], costs: [{ id: 'c1' }], trip: { city: 'Rom' }, rent: { bids: { p1: { r1: 5 } } }, poll: { nights: 3, prices: {} } };
-  const shared = { id: 'a', people: [{ id: 'p1', name: 'Lena', free: [] }, { id: 'p2', name: 'Tom' }], rooms: [], costs: [{ id: 'c2' }], trip: { city: '' }, rent: { bids: { p2: { r1: 7 } } }, poll: { nights: 4, prices: {} } };
+  const shared = { id: 'a', people: [{ id: 'p1', name: '', free: [] }, { id: 'p2', name: 'Tom' }], rooms: [], costs: [{ id: 'c2' }], trip: { city: '' }, rent: { bids: { p2: { r1: 7 } } }, poll: { nights: 4, prices: {} } };
   const m = C.merge(mine, shared);
   assert.deepStrictEqual(m.people.map(p => p.id), ['p1', 'p2']);
   assert.strictEqual(m.people[0].free.length, 1);
+  assert.strictEqual(m.people[0].name, 'Lena');
   assert.deepStrictEqual(m.costs.map(c => c.id), ['c1', 'c2']);
   assert.strictEqual(m.trip.city, 'Rom');
   assert.deepStrictEqual(Object.keys(m.rent.bids), ['p1', 'p2']);

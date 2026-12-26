@@ -319,6 +319,33 @@
     },
   });
 
+  // ---------- Wer organisiert? (IDEEN 244) ----------
+  // Feste Kennungen für die Vorschläge, damit sie beim Zusammenführen nicht doppelt werden
+  const TASKS = [['book', say('Unterkunft buchen', 'Book the place')], ['travel', say('Anreise buchen', 'Book travel')], ['shop', say('Einkauf für den ersten Abend', 'Shopping for the first evening')],
+    ['papers', say('Ausweise und Versicherung prüfen', 'Check IDs and insurance')], ['checkin', say('Check-in mit dem Gastgeber klären', 'Arrange check-in with the host')], ['money', say('Kasse abrechnen', 'Settle the shared costs')]];
+  cleaners.push((s, plan) => {
+    plan.tasks = Array.isArray(s.tasks) ? withIds(s.tasks, 40).map(x => ({ id: x.id, text: str(x.text, 80), who: ID.test(x.who) ? x.who : '', done: !!x.done }))
+      : TASKS.map(([id, text]) => ({ id, text, who: '', done: false }));
+  });
+  const tasksText = () => plan.tasks.filter(x => x.text).map(x => `${x.done ? '✅' : '⬜'} ${x.text}: ${byId(x.who) ? nameOf(byId(x.who)) : say('noch offen', 'unassigned')}`).join('\n');
+
+  sections.push({
+    id: 'aufgaben', title: say('Wer organisiert?', 'Who organises what?'),
+    form(el) {
+      el.append(h('ul', { class: 'rows' }, plan.tasks.map((x, i) => h('li', {},
+        h('input', { id: `td-${x.id}`, type: 'checkbox', checked: x.done, 'aria-label': say(`Aufgabe ${i + 1} erledigt`, `Task ${i + 1} done`), onchange: ev => { x.done = ev.target.checked; changed(); } }),
+        input(`tt-${x.id}`, x, 'text', { maxlength: 80, 'aria-label': say(`Aufgabe ${i + 1}`, `Task ${i + 1}`) }),
+        select(`tw-${x.id}`, x, 'who', [['', say('noch offen', 'unassigned')], ...plan.people.map(p => [p.id, nameOf(p), p.id])]),
+        button('✕', () => { plan.tasks.splice(i, 1); changed(true); }, { 'aria-label': say(`Aufgabe ${i + 1} entfernen`, `Remove task ${i + 1}`) })))),
+        h('p', {}, button(say('+ Aufgabe', '+ Task'), () => { plan.tasks.push({ id: uid(), text: '', who: '', done: false }); changed(true); }, { id: 'addTask', disabled: plan.tasks.length >= 40 })),
+        copyButton(say('Liste für den Gruppenchat kopieren', 'Copy the list for the group chat'), tasksText));
+    },
+    out(el) {
+      const open = plan.tasks.filter(x => !x.done);
+      el.append(open.length ? say(`${open.length} offen, davon ${open.filter(x => !byId(x.who)).length} ohne Namen.`, `${open.length} open, ${open.filter(x => !byId(x.who)).length} of them unassigned.`) : say('Alles erledigt.', 'All done.'));
+    },
+  });
+
   // ---------- Rahmen: speichern, teilen, zeichnen ----------
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };

@@ -299,9 +299,10 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
     const filled = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== '' && v !== false && !(Array.isArray(v) && !v.length)));
     return {
       ...mine, ...shared,
-      people: byId(mine.people, shared.people, (x, y) => ({ ...y, ...{ home: y.home || x.home, max: y.max || x.max, free: y.free?.length ? y.free : x.free } })).slice(0, 12),
+      people: byId(mine.people, shared.people, (x, y) => ({ ...y, ...{ name: y.name || x.name, home: y.home || x.home, max: y.max || x.max, free: y.free?.length ? y.free : x.free } })).slice(0, 12),
       rooms: byId(mine.rooms, shared.rooms).slice(0, 12),
       costs: byId(mine.costs, shared.costs),
+      tasks: byId(mine.tasks, shared.tasks),
       trip: { ...mine.trip, ...filled(shared.trip) },
       rent: { ...mine.rent, ...filled(shared.rent), bids: deep(mine.rent?.bids, shared.rent?.bids) },
       poll: { nights: shared.poll?.nights || mine.poll?.nights, prices: { ...mine.poll?.prices, ...shared.poll?.prices } },
