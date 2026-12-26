@@ -40,6 +40,8 @@ Tests liegen in `tests/*.test.js`, benannt nach Thema oder Runde (`r8-…`, `r9-
 2. „Entpackte Erweiterung laden“ → Ordner `extension/` wählen.
 3. Eine Airbnb-Suchseite öffnen. Gespeicherte Airbnb-Seiten gehören **nicht** ins Repo (Urheberrecht, persönliche Daten).
 
+Parser ohne Browser gegen echte Seiten prüfen: Such- oder Unterkunftsseite selbst speichern, als `.html` nach `tests/local/airbnb/` legen (steht in `.gitignore`) und `node --test tests/local-airbnb.test.js` starten. Der Test gibt nur Zahlen aus; ohne Dateien wird er übersprungen. Eine gespeicherte Unterkunftsseite enthält nur, was beim Speichern geladen war.
+
 ## Commit-Adresse
 
 Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run setup` aktivierst du einmalig den Hook. Er prüft Syntax, `shared/`-Kopien und Stadtseiten und stoppt Commits ohne noreply-Adresse (`git config user.email '<id>+<name>@users.noreply.github.com'`). Bewusste Ausnahme: `ALLOW_PERSONAL_EMAIL=1 git commit …`.
