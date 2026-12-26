@@ -29,23 +29,44 @@
   };
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
+  // @weights-start (generiert aus shared/weights.json, nicht hier ändern)
+  const WEIGHTS = {
+    party: {"party":1,"chill":0.1,"sights":0.1,"food":0.4,"transit":0.4,"shop":0,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0.2,"daily":0},
+    chill: {"party":-1,"chill":1,"sights":0.2,"food":0.5,"transit":0.2,"shop":0.1,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":-0.3,"daily":0},
+    sights: {"party":0.1,"chill":0.2,"sights":1,"food":0.4,"transit":0.7,"shop":0.1,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0,"daily":0},
+    foodie: {"party":0.2,"chill":0.2,"sights":0.2,"food":1,"transit":0.3,"shop":0,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0,"daily":0},
+    family: {"party":-0.6,"chill":1,"sights":0.6,"food":0.6,"transit":0.5,"shop":0.2,"sport":0.1,"kids":1,"arts":0,"photo":0,"lux":0,"clubs":-0.3,"daily":0.3},
+    nature: {"party":-0.2,"chill":1,"sights":0.4,"food":0.3,"transit":0.2,"shop":0,"sport":0.2,"kids":0.2,"arts":0,"photo":0,"lux":0,"clubs":-0.2,"daily":0},
+    shopping: {"party":0,"chill":0.2,"sights":0.2,"food":0.4,"transit":0.4,"shop":1,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0,"daily":0},
+    sport: {"party":-0.1,"chill":0.5,"sights":0.1,"food":0.3,"transit":0.3,"shop":0,"sport":1,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":-0.1,"daily":0},
+    culture: {"party":-0.1,"chill":0.3,"sights":0.6,"food":0.5,"transit":0.6,"shop":0.1,"sport":0,"kids":0,"arts":1,"photo":0,"lux":0,"clubs":-0.1,"daily":0},
+    photos: {"party":0,"chill":0.3,"sights":0.4,"food":0.3,"transit":0.4,"shop":0,"sport":0,"kids":0,"arts":0.2,"photo":1,"lux":0,"clubs":0,"daily":0},
+    daily: {"party":0,"chill":0.2,"sights":0.1,"food":0.4,"transit":0.5,"shop":0,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0,"daily":1},
+    romantic: {"party":-0.5,"chill":0.9,"sights":0.7,"food":0.8,"transit":0.3,"shop":0,"sport":0,"kids":0,"arts":0.4,"photo":0.6,"lux":0,"clubs":-0.2,"daily":0},
+    nightowl: {"party":1,"chill":0,"sights":0,"food":0.7,"transit":0.8,"shop":0,"sport":0,"kids":0,"arts":0.3,"photo":0,"lux":0,"clubs":0.4,"daily":0},
+    earlybird: {"party":-0.7,"chill":0.8,"sights":0.6,"food":0.3,"transit":0.6,"shop":0,"sport":0.4,"kids":0,"arts":0,"photo":0.3,"lux":0,"clubs":-0.3,"daily":0},
+    backpacker: {"party":0.5,"chill":0.3,"sights":0.5,"food":0.8,"transit":1,"shop":0.2,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0.2,"daily":0},
+    luxury: {"party":-0.2,"chill":0.5,"sights":0.6,"food":0.8,"transit":0.2,"shop":0.7,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0.8,"clubs":-0.2,"daily":0},
+    quiet: {"daily":0,"party":-0.7,"clubs":-0.3,"chill":1,"sights":0.1,"food":0.4,"transit":0.3,"shop":0,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0},
+  };
+  // @weights-end
   const PRESETS = {
-    party: { label: '🎉 Party', w: { party: 1, chill: 0.1, sights: 0.1, food: 0.4, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
-    chill: { label: '🌿 Chill', w: { party: -1, chill: 1, sights: 0.2, food: 0.5, transit: 0.2, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0 } },
-    sights: { label: '🏛️ Sightseeing', w: { party: 0.1, chill: 0.2, sights: 1, food: 0.4, transit: 0.7, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
-    foodie: { label: '🍝 Foodie', w: { party: 0.2, chill: 0.2, sights: 0.2, food: 1, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
-    family: { label: '👨‍👩‍👧 Familie', w: { party: -0.6, chill: 1, sights: 0.6, food: 0.6, transit: 0.5, shop: 0.2, sport: 0.1, kids: 1, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0.3 } },
-    nature: { label: '🌲 Natur', w: { party: -0.2, chill: 1, sights: 0.4, food: 0.3, transit: 0.2, shop: 0, sport: 0.2, kids: 0.2, arts: 0, photo: 0, lux: 0, clubs: -0.2, daily: 0 } },
-    shopping: { label: '🛍️ Shopping', w: { party: 0, chill: 0.2, sights: 0.2, food: 0.4, transit: 0.4, shop: 1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
-    sport: { label: '🏃 Sport', w: { party: -0.1, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.1, daily: 0 } },
-    culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0, lux: 0, clubs: -0.1, daily: 0 } },
-    photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1, lux: 0, clubs: 0, daily: 0 } },
-    daily: { label: '🛒 Alltag', w: { party: 0, chill: 0.2, sights: 0.1, food: 0.4, transit: 0.5, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 1 } },
-    romantic: { label: '🕯️ Romantik', w: { party: -0.5, chill: 0.9, sights: 0.7, food: 0.8, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0.4, photo: 0.6, lux: 0, clubs: -0.2, daily: 0 } },
-    nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0, clubs: 0.4, daily: 0 } },
-    earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0, clubs: -0.3, daily: 0 } },
-    backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
-    luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8, clubs: -0.2, daily: 0 } },
+    party: { label: '🎉 Party', w: WEIGHTS.party },
+    chill: { label: '🌿 Chill', w: WEIGHTS.chill },
+    sights: { label: '🏛️ Sightseeing', w: WEIGHTS.sights },
+    foodie: { label: '🍝 Foodie', w: WEIGHTS.foodie },
+    family: { label: '👨‍👩‍👧 Familie', w: WEIGHTS.family },
+    nature: { label: '🌲 Natur', w: WEIGHTS.nature },
+    shopping: { label: '🛍️ Shopping', w: WEIGHTS.shopping },
+    sport: { label: '🏃 Sport', w: WEIGHTS.sport },
+    culture: { label: '🎭 Kultur', w: WEIGHTS.culture },
+    photos: { label: '📸 Fotospots', w: WEIGHTS.photos },
+    daily: { label: '🛒 Alltag', w: WEIGHTS.daily },
+    romantic: { label: '🕯️ Romantik', w: WEIGHTS.romantic },
+    nightowl: { label: '🦉 Nachteule', w: WEIGHTS.nightowl },
+    earlybird: { label: '🌅 Frühaufsteher', w: WEIGHTS.earlybird },
+    backpacker: { label: '🎒 Backpacker', w: WEIGHTS.backpacker },
+    luxury: { label: '✨ Luxus/Komfort', w: WEIGHTS.luxury },
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
@@ -307,7 +328,7 @@
   };
   // @web-only-start
   Object.assign(api, {
-    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
+    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, QUIET_W: WEIGHTS.quiet, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });

@@ -1,4 +1,5 @@
 // Kopiert den gemeinsamen Code aus shared/ nach web/ und extension/ (mit Kopfzeile; ins Plugin ohne @web-only-Blöcke).
+// Vorher kommen die Gewichte je Reisetyp aus shared/weights.json in den @weights-Block von shared/core.js.
 // Aufruf: node scripts/sync-core.mjs          → Kopien schreiben
 //         node scripts/sync-core.mjs --check  → Fehler, wenn eine Kopie fehlt oder abweicht (CI)
 import { readFile, writeFile } from 'node:fs/promises';
@@ -19,6 +20,22 @@ const WEB_ONLY = /^[ \t]*\/\/ @web-only-start\n[\s\S]*?^[ \t]*\/\/ @web-only-end
 const forTarget = (src, t) => (t === 'extension' ? src.replace(WEB_ONLY, '') : src);
 
 let bad = 0;
+
+// Gewichte: shared/weights.json → @weights-Block in shared/core.js (Browser-Skripte können kein JSON nachladen, ohne zu warten)
+const WEIGHTS = /(\/\/ @weights-start[^\n]*\n)[\s\S]*?([ \t]*\/\/ @weights-end)/;
+const weights = JSON.parse(await readFile(new URL('shared/weights.json', ROOT), 'utf8'));
+const core = await readFile(new URL('shared/core.js', ROOT), 'utf8');
+const cats = Object.keys(weights.party || {}).sort().join();
+for (const [type, w] of Object.entries(weights)) {
+  if (Object.keys(w).sort().join() !== cats || !Object.values(w).every(v => typeof v === 'number' && v >= -1 && v <= 1)) throw new Error(`shared/weights.json: „${type}“ braucht dieselben Kategorien wie „party“, mit Zahlen von -1 bis 1`);
+}
+const block = `  const WEIGHTS = {\n${Object.entries(weights).map(([k, w]) => `    ${k}: ${JSON.stringify(w)},`).join('\n')}\n  };\n`;
+if (!WEIGHTS.test(core)) throw new Error('shared/core.js: @weights-Block fehlt');
+const next = core.replace(WEIGHTS, (m, a, b) => a + block + b);
+if (next !== core) {
+  if (check) { console.error('✗ shared/core.js passt nicht zu shared/weights.json – node scripts/sync-core.mjs ausführen'); bad++; }
+  else { await writeFile(new URL('shared/core.js', ROOT), next); console.log('→ shared/core.js'); }
+}
 for (const [f, targets] of Object.entries(FILES)) {
   const src = await readFile(new URL(`shared/${f}`, ROOT), 'utf8');
   for (const t of targets) {
