@@ -265,7 +265,7 @@ Ideen dazu:
 219. ✅ 🟠 `CHANGELOG.md`. (S) Status: erledigt, bereits auf main (CHANGELOG.md nach Keep a Changelog, daraus web/feed.xml) [dc-task:0657738436]
 220. ✅ 🟠 Gemeinsamen Code (scoring.js) einmal pflegen, per Build-Schritt ins Plugin kopieren. (S) Status: erledigt, bereits auf main (gemeinsamer Code liegt in shared/, scripts/sync-core.mjs kopiert ihn ins Plugin, die CI prüft die Kopien). scoring.js wird nicht kopiert: das Plugin bekommt die fertigen Wertungen aus der Web-App (siehe 174) [dc-task:3509514305]
 221. ✅ 🟠 TypeScript oder JSDoc-Typen. (M) Status: PR, JSDoc-Typen für Unterkunft, Such-Angaben, Viertel und Reise in types/staymatch.d.ts; parse.js, rank.js und bridge.js werden mit `npm run check:types` geprüft, auch in der CI [dc-task:0338123998]
-222. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S)
+222. [rejected: erst sinnvoll mit einem zweiten Portal (siehe 527). Der Umzug von web/, extension/ und shared/ beträfe fast jede Datei, die Deploy-Skripte und alle offenen PRs; shared/ mit sync-core trennt den Kern bereits] 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S) [dc-task:1231646720]
 223. 🟠 `vercel.ts` mit Headers und Rewrites. (S)
 224. 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S)
 225. 🟠 Lighthouse-Check in CI. (S)
