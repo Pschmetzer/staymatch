@@ -342,6 +342,7 @@
     if (nextLog) { stored.priceLog = nextLog; chrome.storage.local.set({ priceLog: nextLog }).catch?.(() => {}); }
     const timeline = X?.priceTimeline(nextLog || log, now);
     if (timeline) history.push(timeline);
+    if (X && now) history.push(...X.monthCompare(nextLog || log, now));
     const booked = items.filter(i => i.booked && sp.checkin && i.booked.checkin === sp.checkin);
     const lastYear = X && anchor ? X.lastYear(items.filter(i => i.booked && i.booked.checkin !== sp.checkin), location.pathname, anchor.median, anchor.currency) : null;
     SMC.reportStatus(P.pageStatus(/^\/wishlists\//.test(location.pathname) ? 'wishlist' : 'search', current.length, null));

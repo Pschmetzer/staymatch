@@ -533,22 +533,22 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 436. 🟡 (teils: Skript und App-Anbindung fertig, Daten noch nicht geladen (Overpass war zu langsam)) 🟠 Daten vorab für 50 Städte als statische Dateien (komprimiert, ~150 KB statt 1,5 MB). Dann ist das Ergebnis sofort da und Overpass wird entlastet. (M) Status: offen – 18 Städte liegen vor; der Abruf der weiteren Städte scheitert hier, weil overpass-api.de von dieser Umgebung aus gesperrt ist. Lokal: `node scripts/prefetch-cities.mjs --resume` nach Ergänzen von scripts/cities.json [dc-task:0909267004]
 437. 🟠 Nächtliche Aktualisierung dieser Städte per GitHub Action. (M)
 438. 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M)
-439. 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)
-440. 🟠 Viertelgrenzen als Fläche (Relationen) statt Mittelpunkt, damit „Orte im Viertel“ stimmt. (M)
-441. 🟠 Orte pro Typ nach Qualität gewichten: Bars mit Website/Öffnungszeiten zählen mehr als Eintragsleichen. (M)
+439. [rejected: braucht eine eigene Server-Pipeline für PBF-/Parquet-Auszüge; bei Overpass-Ausfall greifen schon drei Server, die Vorab-Städte in web/data und der Zwischenspeicher] 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)  [dc-task:2294263588]
+440. [rejected: Grenzflächen fehlen in OSM oft (place=* ist meist nur ein Punkt), bräuchte ein neues Datenformat; schon in PR #294 (I-79) abgelehnt, die Anzeige der Grenze baut PR #307] 🟠 Viertelgrenzen als Fläche (Relationen) statt Mittelpunkt, damit „Orte im Viertel“ stimmt. (M)  [dc-task:1713196095]
+441. [x] 🟠 Orte pro Typ nach Qualität gewichten: Bars mit Website/Öffnungszeiten zählen mehr als Eintragsleichen. (M) Status: PR; Bars, Clubs und Restaurants mit Website oder Öffnungszeiten zählen 1,25-fach (bei Vorab-Städten erst nach dem nächsten Abruf) [dc-task:1949806120]
 442. ✅ (Runde 4: Hinweis bei unter 30 Orten) 🟠 Unsicherheit anzeigen: Viertel mit wenigen OSM-Daten bekommen den Hinweis „wenig Daten“. (S)
-443. 🟠 Sensitivität: „Wenn Tom auf Chill wechselt, gewinnt Gràcia statt Poblenou“. (S)
+443. [x] 🟠 Sensitivität: „Wenn Tom auf Chill wechselt, gewinnt Gràcia statt Poblenou“. (S) Status: PR #294 baut es (I-81, `typeSwitches`); hier nicht noch einmal gebaut [dc-task:3174215103]
 444. ✅ 🟠 Erklärbarkeit pro Person: „Sara wäre unzufrieden, weil nur 2 Parks in 800 m“. (S)
 445. ✅ 🟠 Einheitentests für `personScore`, `groupScore`, `pickDiverse`, `priceScore`, `parseSearch`, `num`. (S)
-446. 🟠 Testdaten (Mini-Stadt) im Repo, damit Tests ohne Netz laufen. (S)
-447. 🟠 Gewichte in einer JSON-Datei, geteilt zwischen Web und Plugin. (S)
-448. 🟠 Währungen umrechnen (Gesamtbudget in €, Unterkunft in CHF/£). (S)
-449. 🟠 Mehrere Zeiträume vergleichen: „Mai vs. Juni“ mit Preisunterschied (aus Plugin-Beobachtungen). (L)
-450. 🟠 Feiertage und Großveranstaltungen im Zeitraum als Warnung (Messen treiben Preise). (M)
+446. [x] 🟠 Testdaten (Mini-Stadt) im Repo, damit Tests ohne Netz laufen. (S) Status: schon auf main (`web/data/` liegt im Repo, Tests rechnen ohne Netz, auch mit Mini-Daten) [dc-task:3110630962]
+447. [x] 🟠 Gewichte in einer JSON-Datei, geteilt zwischen Web und Plugin. (S) Status: PR #294 baut es (I-84, `shared/weights.json`); hier nicht noch einmal gebaut [dc-task:0639529944]
+448. [x] 🟠 Währungen umrechnen (Gesamtbudget in €, Unterkunft in CHF/£). (S) Status: schon auf main (Plugin rechnet ein Budget in € in die Währung der Seite um, feste Kurse, `R.convertCurrency`, Test R5-170) [dc-task:2928195060]
+449. [x] 🟠 Mehrere Zeiträume vergleichen: „Mai vs. Juni“ mit Preisunterschied (aus Plugin-Beobachtungen). (L) Status: PR; „Mehr zu dieser Seite“ vergleicht den Anreisemonat der Suche mit bis zu drei anderen Monaten (Mitte je Nacht aus deinen Beobachtungen) [dc-task:2315630396]
+450. [x] 🟠 Feiertage und Großveranstaltungen im Zeitraum als Warnung (Messen treiben Preise). (M) Status: PR #307 baut es (I-87/I-88: Großereignisse und Feiertage im Zeitraum); hier nicht noch einmal gebaut [dc-task:1227990719]
 
 ## E. Landingpage 🎨
 
-451. 🟠 Echte Screenshots statt gebautem Beispiel (Viertel-Finder und Panel auf Airbnb). Mit `Beispiel`-Kennzeichnung. (S)
+451. [x] 🟠 Echte Screenshots statt gebautem Beispiel (Viertel-Finder und Panel auf Airbnb). Mit `Beispiel`-Kennzeichnung. (S) Status: PR; echter Screenshot des Viertel-Finders mit „Beispiel“ auf beiden Startseiten; für das Panel steht die echte Aufnahme auf einer Beispielseite schon dort (kein Zugriff auf echtes Airbnb) [dc-task:3661307758]
 452. 🟠 Kurzes Demo-Video (15–20 s) im Hero, erstellt mit dem vorhandenen OpenMontage. (M)
 453. 🟠 Animierte Bewertung: Beim Scrollen füllen sich die Balken im Abschnitt „Warum fair?“. (S)
 454. 🟠 Interaktive Mini-Demo auf der Seite: drei Personen anklicken, Ranking ändert sich live (ohne Netz, mit eingebauten Beispieldaten). (M)

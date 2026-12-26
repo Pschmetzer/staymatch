@@ -920,6 +920,27 @@
     const day = d => I18n.date(d, { day: 'numeric', month: 'short' });
     return tr('extras.hist.line', { points: pts.map(e => tr('extras.hist.point', { at: day(e.at), med: money(e.med, e.cur), ci: day(e.ci + 'T12:00:00') })).join(' · ') });
   }
+  // Monatsvergleich („Mai vs. Juni“): Mitte je Nacht nach Anreisemonat dieser Stadt und Währung. Je Anreise und Nächte zählt nur die
+  // letzte Beobachtung. Verglichen wird der Monat der aktuellen Suche mit bis zu drei anderen (den nächstliegenden).
+  function monthCompare(log, now) {
+    if (!now?.ci || !now.med) return [];
+    const same = (log || []).filter(e => e.path === now.path && e.cur === now.cur && e.ci && e.med);
+    const months = new Map();
+    for (const e of new Map([...same, now].map(e => [e.ci + '|' + e.nights, e])).values()) {
+      const m = e.ci.slice(0, 7);
+      months.set(m, [...(months.get(m) || []), e.med]);
+    }
+    const cur = now.ci.slice(0, 7), own = Math.round(med(months.get(cur)));
+    const nr = m => +m.slice(0, 4) * 12 + +m.slice(5, 7);
+    const name = m => I18n.date(m + '-15T12:00:00', { month: 'long', year: 'numeric' });
+    return [...months.keys()].filter(m => m !== cur)
+      .sort((a, b) => Math.abs(nr(a) - nr(cur)) - Math.abs(nr(b) - nr(cur)) || a.localeCompare(b)).slice(0, 3).sort()
+      .map(m => {
+        const other = Math.round(med(months.get(m))), pct = Math.round((own / other - 1) * 100);
+        return tr(pct > 0 ? 'extras.month.dear' : pct < 0 ? 'extras.month.cheap' : 'extras.month.same',
+          { month: name(cur), other: name(m), pct: Math.abs(pct), a: money(own, now.cur), b: money(other, now.cur), na: months.get(cur).length, nb: months.get(m).length });
+      });
+  }
   // Alles für den Abschnitt „Mehr zu dieser Seite“
 
   // „Seit deinem letzten Besuch“: Vergleich der Trefferliste dieser Suche mit dem Stand des vorigen Besuchs (alles lokal).
@@ -1117,7 +1138,7 @@
     claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
     linkCheck, friendIds, tripsText, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
-    budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
+    budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, monthCompare, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
     advanceText, parseStays, payBy,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
