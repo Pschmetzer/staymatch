@@ -176,6 +176,16 @@
 &lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
 &lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Sicherheit und Betrugswarnung (R7-546, R7-548 bis R7-553)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Kamera und Lärmsensor stehen sichtbar im Panel, mit Party-Typ in der Gruppe als Warnung.&lt;/li&gt;
+&lt;li&gt;Plugin: Warnung bei neuem Konto mit vielen Inseraten auch, wenn Airbnb die Dauer in Monaten nennt.&lt;/li&gt;
+&lt;li&gt;Plugin: neues Inserat bei erfahrenem, gut bewertetem Gastgeber heißt „neu, Gastgeber erfahren“.&lt;/li&gt;
+&lt;li&gt;Plugin: „am Strand“ oder „5 Min. zur Metro“ im Titel wird gegen Strände und Stationen aus dem Viertel-Finder geprüft.&lt;/li&gt;
+&lt;li&gt;Plugin: Sicherheit aus Bewertungen als eigene Zeile, getrennt nach Lage und Wohnung.&lt;/li&gt;
+&lt;li&gt;Plugin: Betrugswarnungen verlinken die Schritte bei Verdacht in der eigenen Sprache.&lt;/li&gt;
+&lt;li&gt;Plugin: die Unterkunftsseite sagt, wenn der Viertelwert nahe einer Grenze unscharf ist.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Plugin: Preisalarm, Gruppen-Stimmen, Overlay-Schalter, Selbsttest (IDEEN 190–201)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Unterkunftsseite: eigener Abschnitt mit den Bewertungen von Gruppenreisen; vorsichtiger Hinweis bei vielen 5 Sternen aus einem Monat oder kurzen Allerweltstexten.&lt;/li&gt;

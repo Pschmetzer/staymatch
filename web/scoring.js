@@ -642,7 +642,7 @@
   // Zeilen → Viertel (nur PLACE_TYPES mit Namen, Plätze zählen als Orte) und Orte je Kategorie (ohne Doppelte); Logik im Kern
   function buildData(rows) {
     const { areas, raw, extras } = C.splitRows(rows, categoriesOf);
-    return { areas, pois: dedupePois(raw), extras };
+    return { areas, pois: dedupePois(raw), extras, beaches: raw.filter(p => p.tags?.natural === 'beach') }; // Strände vor dem Zusammenfassen: sonst geht einer im Park daneben auf
   }
   // Währungen fürs Budget: Zeichen wie im Plugin (PER_EUR in extension/rank.js, dieselben festen, groben Kurse je 1 €).
   // Die Kurse dienen nur den Schwellen der Warnungen; in der Airbnb-Suche gilt der eingegebene Betrag in der gewählten Währung.
@@ -806,8 +806,16 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, currency, ppl, wishes, areas, pois = [], r = RADIUS.area }) {
+  // R7-550: Stationen und Strände als [lat, lon] fürs Plugin (es prüft damit Lageangaben im Titel). Je Rasterfeld
+  // (~100 m) ein Punkt; sind es zu viele, fehlt die Liste ganz, denn eine gekürzte ergäbe falsche „weit weg“-Hinweise.
+  function tripPoints(pois, match, max) {
+    const cells = new Map();
+    for (const p of pois || []) if (match(p)) cells.set(`${p.lat.toFixed(3)},${p.lon.toFixed(3)}`, [+p.lat.toFixed(4), +p.lon.toFixed(4)]);
+    return cells.size && cells.size <= max ? [...cells.values()] : undefined;
+  }
+  function tripOf({ city, checkin, checkout, nights, budget, currency, ppl, wishes, areas, pois = [], beaches, bbox, r = RADIUS.area }) {
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, currency: CURRENCIES[curCode(currency)][0], people: ppl.map(p => cleanPerson(p)), wishes,
+      stations: tripPoints(pois, p => p.cat === 'transit', 4000), beaches: tripPoints(beaches || pois, p => p.tags?.natural === 'beach', 500), bbox,
       areas: areas.map(a => {
         // R8-A9: die erste Sehenswürdigkeit aus „In der Nähe“ geht ans Plugin (bridge.js begrenzt Länge und Werte)
         const j = a.group.scores.indexOf(a.group.min), top = highlightGroups(a, pois, ['sights'], r)[0]?.[1][0];
