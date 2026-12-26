@@ -14,7 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Stadtgröße, Unterkünfte, Stabilität (I-644 bis I-646, I-648 bis I-652)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: „Unsere Top 3“ als Bild (IDEEN 404, 405)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Auf der Druckseite der Top 3 gibt es „Als Bild speichern“ (und „Bild teilen“, wo der Browser das kann): Viertel, Preis pro Kopf und Punkte als PNG für den Gruppenchat.&lt;/li&gt;
+&lt;li&gt;Das Bild entsteht auf deinem Gerät, ohne Fotos und Links. „ohne Preise“ aus dem Popup gilt auch hier.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Stadtgröße, Unterkünfte, Stabilität (I-644 bis I-646, I-648 bis I-652)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Die Mindestzahl an Orten je Viertel richtet sich nach der Größe der Stadt (5 bis 20 statt fest 10).&lt;/li&gt;
 &lt;li&gt;Hinweis, wenn laut OpenStreetMap im Umkreis keine Ferienwohnung, Pension oder Hostel liegt, und Hotel-Sterne als grober Preis-Hinweis (beides erst bei live geladenen Städten bzw. nach dem nächsten Vorab-Abruf).&lt;/li&gt;
