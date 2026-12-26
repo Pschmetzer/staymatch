@@ -112,7 +112,7 @@ chrome.commands?.onCommand.addListener((command, tab) => {
 });
 // Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen)
 chrome.runtime.onMessage?.addListener((msg, sender, reply) => {
-  if (!msg || sender.id !== chrome.runtime.id) return;
+  if (!(msg && sender.id === chrome.runtime.id)) return;
   if (msg.type === 'sm-print') chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
   if (msg.type === 'sm-options') chrome.runtime.openOptionsPage();
   // R7-518: Content-Skripte können Berechtigungen nicht selbst abfragen
