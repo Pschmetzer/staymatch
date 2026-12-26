@@ -873,7 +873,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 726. [x] 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S) Status: PR, Knopf „Vorstellung an den Gastgeber“ auf der Unterkunftsseite: änderbarer Entwurf zum Kopieren, nichts wird gesendet [dc-task:2092712878]
 
 ## I. Popup 🧩
-727. 🟠 Einzelnen Eintrag löschen. (S)
+727. [x] 🟠 Einzelnen Eintrag löschen. (S) Status: PR, „Löschen“ je Eintrag im Verlauf, mit Rückgängig [dc-task:0842167917]
 728. 🟠 Suchfeld im Verlauf. (S)
 729. 🟠 Sortieren nach Preis, Sterne, zuletzt gesehen. (S)
 730. 🟠 Notiz im Popup bearbeiten. (S)

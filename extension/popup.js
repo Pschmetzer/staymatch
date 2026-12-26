@@ -121,7 +121,23 @@ function seenAt(ts, now = Date.now()) {
   return h('time', { datetime: new Date(ts).toISOString(), title: full }, rel);
 }
 
+// 727: ein einzelner Eintrag; zurück geht es wie beim Löschen über „Rückgängig“ (auch mehrere nacheinander)
+async function removeEntry(id) {
+  const key = 'l:' + id, cur = (await chrome.storage.local.get(key))[key];
+  if (cur) {
+    undoSnap = { ...undoSnap, [key]: cur };
+    await undoCopy('set', { wipeUndo: { snap: undoSnap, until: Date.now() + UNDO_MS } });
+    await chrome.storage.local.remove(key);
+  }
+  await load();
+  $('list').querySelector('[data-undo]')?.focus();
+}
 function itemRow(i) {
+  const name = i.title || t('popup.stay');
+  return h('div', { class: 'entry' }, itemLink(i), h('div', { class: 'acts' },
+    h('button', { class: 'lnk', 'data-del': i.id, 'aria-label': t('popup.delete.aria', { name }), onclick: () => removeEntry(i.id) }, t('popup.delete'))));
+}
+function itemLink(i) {
   return h('a', { class: 'item', href: roomLink(i), target: '_blank', rel: 'noopener' },
     h('div', {},
       h('div', {}, (i.booked ? '✅ ' : '') + (i.stars ? '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars) + ' ' : i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
@@ -625,7 +641,7 @@ async function restoreUndo() {
   setTimeout(() => { if (undoSnap !== u.snap) return; undoSnap = null; undoCopy('remove', 'wipeUndo'); render(); }, left);
 }
 function undoRow() {
-  return h('div', { class: 'item muted', role: 'status' }, t('popup.wipe.done', { n: Object.keys(undoSnap).length }), h('button', { class: 'lnk', onclick: async () => {
+  return h('div', { class: 'item muted', role: 'status' }, t('popup.wipe.done', { n: Object.keys(undoSnap).length }), h('button', { class: 'lnk', 'data-undo': '', onclick: async () => {
     const snap = undoSnap;
     if (!snap) return;
     undoSnap = null;
