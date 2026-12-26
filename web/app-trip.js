@@ -16,7 +16,10 @@
     <details id="tripEvents"><summary>${t('Events im Zeitraum')}</summary><div class="body"></div></details>
     <details id="tripPlaces"><summary>${t('Orte für die Gruppe')}</summary><div class="body">
       <label>${t('Rund um')} <select id="tripArea"></select></label>
-      <p id="tripKinds"></p><p class="hint" id="tripMsg" role="status"></p><ul class="xlist" id="tripList"></ul><p class="hint" id="tripMore"></p></div></details>`;
+      <p id="tripKinds"></p><p class="hint" id="tripMsg" role="status"></p><ul class="xlist" id="tripList"></ul><p class="hint" id="tripMore"></p></div></details>
+    <details id="tripNight"><summary>${t('Nachts heim')}</summary><div class="body">
+      <label>${t('Von wo')} <select id="tripNightArea"></select></label> <button type="button" class="link" id="tripNightGo">${t('🌙 Nachtlinien prüfen')}</button>
+      <div id="tripNightOut" role="status"></div></div></details>`;
   $('more').after(box);
 
   // ---------- Länderwissen ----------
@@ -149,9 +152,49 @@
   function areas(v) {
     const sel = $('tripArea'), html = v.ranked.map((a, i) => `<option value="${i}">${esc(a.name)}</option>`).join('');
     if (sel.dataset.sig === html) return;
-    sel.innerHTML = html; sel.dataset.sig = html;
-    clear(); // andere Viertel: alte Treffer gehören nicht mehr dazu
+    sel.innerHTML = $('tripNightArea').innerHTML = html; sel.dataset.sig = html;
+    clear(); nightClear(); // andere Viertel: alte Treffer gehören nicht mehr dazu
   }
+
+  // ---------- Nachtverkehr (276): Linien an den Haltestellen rund um ein Viertel; „Nacht“ steht in OSM nur an Nummer, Name oder by_night ----------
+  const NIGHT_WORDS = /(^|[^\p{L}])(nachtbus|nachtlinie|nachttram|night ?bus|nitbus|noctilien|noct[uú]rn[oa]|notturn[oa]|éjszakai|noční|nocn[ay])($|[^\p{L}])/iu;
+  // Städte, in denen Nachtlinien am Zahlenkreis zu erkennen sind statt am „N“
+  const NIGHT_REF = { prag: /^9\d\d?$/, praha: /^9\d\d?$/, prague: /^9\d\d?$/, budapest: /^9\d\d[A-Z]?$/i, lissabon: /^2\d\d$/, lisboa: /^2\d\d$/, lisbon: /^2\d\d$/ };
+  const isNight = (tags, city) => {
+    const ref = tags.ref || '', own = SM.cityKeys(city).map(k => Object.hasOwn(NIGHT_REF, k) && NIGHT_REF[k]).find(Boolean);
+    return tags.by_night === 'yes' || tags.night === 'yes' || /^(S?N ?\d|nM[A-C]$)/i.test(ref) || !!(own && own.test(ref))
+      || NIGHT_WORDS.test(`${tags.name || ''} ${tags.network || ''}`);
+  };
+  let nightRun = 0;
+  const nightClear = () => { nightRun++; $('tripNightOut').innerHTML = ''; };
+  async function night() {
+    const v = A.view(), a = v?.ranked[+$('tripNightArea').value || 0]; if (!a) return;
+    nightClear();
+    const mine = nightRun, city = A.data().geo.name, out = $('tripNightOut');
+    out.textContent = t('Orte werden aus OpenStreetMap geladen …');
+    const at = `(around:700,${a.lat.toFixed(5)},${a.lon.toFixed(5)})`;
+    let routes;
+    try {
+      routes = await overpass(`[out:json][timeout:25];(node["public_transport"~"^(platform|stop_position)$"]${at};node["highway"="bus_stop"]${at};node["railway"="tram_stop"]${at};)->.s;rel(bn.s)["type"="route"]["route"~"^(bus|tram|trolleybus|subway|light_rail|train)$"];out tags 400;`);
+    } catch (e) {
+      console.debug(e);
+      if (mine === nightRun) out.textContent = t('Die Orte konnten nicht geladen werden. Der Knopf versucht es erneut.');
+      return;
+    }
+    if (mine !== nightRun) return;
+    const all = routes.map(r => r.tags || {}).filter(x => x.ref || x.name);
+    const lines = [...new Set(all.filter(x => isNight(x, city)).map(x => x.ref || x.name))].sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
+    const party = v.ppl.filter(p => [p.type, p.type2].some(k => k === 'party' || k === 'nightowl')).map(p => p.name).join(', ');
+    const who = party && t('Wichtig für {names}.', { names: party });
+    const found = lines.length ? t('Nachtlinien im Umkreis von 700 m um {area}: {lines}.', { area: a.name, lines: lines.join(', ') })
+      : all.length ? t('Rund um {area} ist in OpenStreetMap keine Nachtlinie zu erkennen (nur Tageslinien).', { area: a.name })
+        : t('OpenStreetMap nennt rund um {area} keine Linien.', { area: a.name });
+    const note = t('Ob und wie oft die Linie bis zur Unterkunft fährt, steht nicht in den Daten. Nachtbetrieb der U-Bahn (oft nur am Wochenende) fehlt meist. Vorher beim Verkehrsbetrieb prüfen.');
+    const q = t('Nachtverkehr');
+    out.innerHTML = `<p>${lines.length ? '🌙' : '⚠️'} ${esc(found)} ${esc(who || '')}</p><p class="hint">${note} ${webSearch(`${q} ${city}`, q)}</p>`;
+  }
+  $('tripNightGo').onclick = night;
+  $('tripNightArea').onchange = nightClear;
 
   // ---------- Anzeige ----------
   let city = '';

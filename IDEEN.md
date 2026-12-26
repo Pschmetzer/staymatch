@@ -325,7 +325,7 @@ Ideen dazu:
 273. ✅ 🟢 Sport-Events/Stadion-Touren. (S) Status: PR [dc-task:2914772902]
 274. ✅ 🟢 Food-Touren und Kochkurse. (S) Status: PR [dc-task:1817775638]
 275. ✅ 🟢 Bootstouren/Wassersport an der Küste. (S) Status: PR [dc-task:1305598718]
-276. 🟢 Nachtbus/Nachtverkehr: Kommt die Party-Fraktion nachts heim? (M)
+276. ✅ 🟢 Nachtbus/Nachtverkehr: Kommt die Party-Fraktion nachts heim? (M) Status: PR [dc-task:0756559694]
 277. 🟢 Sicherheits-Heimweg: gut beleuchtete, belebte Straßen. (L)
 278. 🟢 Flughafen-Transfer für die Gruppe (Taxi vs. Bahn vs. Shuttle). (S)
 279. 🟢 Gepäckaufbewahrung bei früher Ankunft. (S)

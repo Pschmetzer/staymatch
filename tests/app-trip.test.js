@@ -140,3 +140,27 @@ test('275: Suche „boat“ fragt die passenden OSM-Merkmale ab', dom, async () 
   assert.ok(decodeURIComponent($(w, 'tripMore').querySelector('a').href).includes('Bootstour Berlin'));
   assert.deepEqual(w.errors, []);
 });
+
+const routes = list => list.map(tags => ({ type: 'relation', tags }));
+test('276: nur Nachtlinien, je Stadt am Namen oder Zahlenkreis erkannt', dom, async () => {
+  for (const [city, list, want] of [
+    ['Berlin', [{ ref: 'N40' }, { ref: '100' }, { ref: 'M10', by_night: 'yes' }, { ref: '912', name: 'Bus 912: Nachtigallstraße' }], 'M10, N40.'],
+    ['Prag', [{ ref: '907' }, { ref: '91' }, { ref: '22' }], '91, 907.'],
+  ]) {
+    const asked = [];
+    const w = boot({ storage: { sm_people: [{ name: 'Lena', type: 'party' }] }, fetch: places(routes(list), asked) });
+    await search(w, city);
+    $(w, 'tripNightGo').click();
+    await until(() => /Nachtlinien im Umkreis/.test($(w, 'tripNightOut').textContent));
+    assert.ok($(w, 'tripNightOut').textContent.includes(`: ${want} Wichtig für Lena.`), $(w, 'tripNightOut').textContent);
+    assert.match(asked[0], /rel\(bn\.s\)\["type"="route"\]/);
+    assert.deepEqual(w.errors, []);
+  }
+});
+
+test('276: ohne Nachtlinie steht das da', dom, async () => {
+  const w = boot({ fetch: places(routes([{ ref: '100' }]), []) });
+  await search(w, 'Berlin');
+  $(w, 'tripNightGo').click();
+  await until(() => /keine Nachtlinie zu erkennen/.test($(w, 'tripNightOut').textContent));
+});
