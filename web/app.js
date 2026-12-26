@@ -1024,7 +1024,10 @@ function computeRest(r) {
     return;
   }
   emptyActions([]);
-  say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + noDaily + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
+  // Werden nicht alle gezeigt, steht die Zahl der gezeigten vorne („Top 8 von 251“)
+  const counts = { n: ranked.length, a: okAreas.length, p: pois.length }, cut = ranked.length < okAreas.length, notes = vetoNote + emptyNote + noDaily + thinNote;
+  if (cut) say($('status'), (solo() ? t('Top {n} von {a} Vierteln für dich ({p} Orte ausgewertet).', counts) : t('Top {n} von {a} Vierteln für eure Gruppe ({p} Orte ausgewertet).', counts)) + notes);
+  else say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + notes + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
   if (document.documentElement.dataset.staymatchExtension) extText();

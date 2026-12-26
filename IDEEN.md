@@ -723,7 +723,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 588. 🔴 `app.js:300`: Ob das Plugin installiert ist, wird nach festen 800 ms geprüft. Lädt `bridge.js` später, steht dort fälschlich „installiere das Plugin“. Auf ein Ereignis von `bridge.js` warten. (S)
 589. 🔴 `app.js:131`: `data/index.json` wird bei jeder Suche neu geladen, obwohl die Datei leer ist (`{}`). Einmal laden und merken. (S)
 590. [x] 🔴 `app.js:64` vs. `prefetch-cities.mjs:200`: Die Live-Suche schickt die Sprache als Header, das Skript als Parameter. Nominatim kann dann verschiedene Stadtnamen liefern, und die Aliase im Index passen nicht. Beides gleich machen. (S) Status: PR (die Live-Suche schickt die Sprache jetzt als accept-language-Parameter wie das Skript) [dc-task:0071149138]
-591. 🔴 `app.js:199`: „251 Viertel ausgewertet. Die besten:“ zeigt dann aber 8. Besser „Top 8 von 251“. (S)
+591. [x] 🔴 `app.js:199`: „251 Viertel ausgewertet. Die besten:“ zeigt dann aber 8. Besser „Top 8 von 251“. (S) Status: PR (Statuszeile „Top 8 von 251 Vierteln …“, DE und EN) [dc-task:2148331132]
 592. 🔴 `app.js:211`: Unter „In der Nähe“ stehen oft Cafés, weil Cafés als Chill zählen und ohne Wikidata gleich sortiert werden. Sehenswürdigkeiten zuerst. (S)
 593. 🔴 `app.js:241`: Drei dauerhafte Tooltips überdecken sich bei nahen Vierteln. Nur bei Platz 1 dauerhaft, oder Nummern-Marker. (S)
 594. 🔴 `bridge.js:7`: Die Reise wird nur übertragen, nie gelöscht. Das Plugin nutzt eine Reise aus dem Mai noch im Dezember. Ablauf nach dem Abreisedatum. (S)
