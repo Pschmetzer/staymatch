@@ -576,7 +576,7 @@ async function geocode(city, signal, accept) { // accept: nur solche Treffer (Re
   if (signal) { if (signal.aborted) stop(); signal.addEventListener('abort', stop); }
   let results;
   try {
-    const r = await fetch(C.nominatimUrl(city, null, 5), { headers: { 'Accept-Language': LANG }, signal: ctrl.signal });
+    const r = await fetch(C.nominatimUrl(city, LANG, 5), { signal: ctrl.signal }); // Sprache als Parameter, wie beim Vorabladen (gleiche Stadtnamen)
     if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
     results = await r.json();
   } catch (e) {
