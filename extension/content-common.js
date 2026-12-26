@@ -54,10 +54,13 @@
     if (!alive()) return { id, ...patch };
     const old = (await getListing(id)) || { id, firstSeen: Date.now(), visits: 0 };
     const item = { ...old, ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
+    // Sterne und 👍/👎 widersprechen sich nie: eine neue Stimme ohne Sterne verwirft unpassende Sterne (4–5 = 👍, 1–2 = 👎, 3 = neutral)
+    if (patch && 'vote' in patch && !('stars' in patch) && item.stars && Math.sign(item.stars - 3) !== (item.vote || 0)) delete item.stars;
+    if (!item.stars) delete item.stars;
     // R6-135: früher gespeicherte Bewertungstexte beim nächsten Schreiben durch die Zählung ersetzen
     if (item.reviewTexts) { item.reviewDup ||= window.StayMatchRank.reviewDupStats(item.reviewTexts); delete item.reviewTexts; }
     // R7 E: Spuren-Pause (Popup): nichts speichern, also auch kein „schon gesehen“. Ausnahme: was du ausdrücklich klickst (👍/👎, Notiz, gebucht)
-    const explicit = patch && ('vote' in patch || 'note' in patch || 'booked' in patch || 'tags' in patch);
+    const explicit = patch && ('vote' in patch || 'stars' in patch || 'note' in patch || 'booked' in patch || 'tags' in patch);
     if (isPaused() && !explicit) return { ...old, ...patch, id, paused: true }; // ohne neuen lastSeen
     try { await chrome.storage.local.set({ [KEY(id)]: item }); cacheChange(KEY(id), item); }
     catch (e) { console.debug('StayMatch: Speichern fehlgeschlagen (Speicher voll?)', e); SMC.saveFailed = true; storageWarning(e); return { ...item, failed: true }; }

@@ -32,12 +32,12 @@ test('Popup-Knopf meldet, ob das Panel eingeblendet wurde', { skip }, async () =
     const w = new D.JSDOM(html, { runScripts: 'outside-only', url: 'chrome-extension://x/popup.html' }).window;
     D.track(w);
     const sent = [];
-    w.chrome = Object.assign(D.chromeMock(), { tabs: { query: async () => [{ id: 7 }], sendMessage: async (...a) => { sent.push(a); return answer; } } });
+    w.chrome = D.chromeMock();
+    w.chrome.runtime.sendMessage = async m => { sent.push(m); return answer; };
     for (const f of ['core.js', 'rank.js', 'import.js', 'popup.js']) w.eval(D.src(f));
     w.document.getElementById('showPanel').click();
     assert.ok(await D.until(() => expect.test(w.document.getElementById('showPanelInfo').textContent)));
-    assert.equal(sent[0][0], 7);
-    assert.equal(sent[0][1].command, 'show');
+    assert.equal(sent[0].type, 'sm-show');
   }
 });
 
@@ -49,4 +49,21 @@ test('Backlog 179: Schlagworte „Balkon“, „Pool“, „zu weit weg“ mit e
   for (const name of ['Balkon', 'Pool', 'zu weit weg']) assert.ok(chips().some(b => b.textContent.includes(name)), name);
   chips().find(b => b.textContent.includes('zu weit weg')).click();
   assert.ok(await D.until(() => chrome.data['l:4242']?.tags?.includes('zu weit weg')));
+});
+
+test('Service Worker reicht „einblenden“ an den aktiven Tab weiter; fremde Absender nicht', async () => {
+  const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+  const listeners = [], sent = [], noop = () => {}, hook = { addListener: noop };
+  const self = { StayMatchI18n: { setLang: noop, t: k => k } };
+  const chrome = {
+    runtime: { id: 'sm', onMessage: { addListener: f => listeners.push(f) }, onStartup: hook, onInstalled: hook },
+    storage: { local: { get: async () => ({}) }, onChanged: hook },
+    tabs: { query: async () => [{ id: 7 }], sendMessage: async (...a) => { sent.push(a); return { shown: true }; } },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'extension', 'background.js'), 'utf8'), { self, chrome, importScripts: noop });
+  const ask = sender => new Promise(res => { if (!listeners.map(f => f({ type: 'sm-show' }, sender, res)).includes(true)) res(null); });
+  assert.equal(await ask({ id: 'fremd' }), null);
+  assert.equal((await ask({ id: 'sm' })).shown, true);
+  assert.equal(sent[0][0], 7);
+  assert.equal(sent[0][1].command, 'show');
 });

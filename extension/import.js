@@ -38,7 +38,7 @@
   const LISTING_FIELDS = {
     title: str(300), kind: str(120), locality: str(120), city: str(120), hostId: str(20),
     rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
-    beds: num, bedrooms: num, baths: num, sleeps: num, maxGuests: num, visits: num, vote: num, voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
+    beds: num, bedrooms: num, baths: num, sleeps: num, maxGuests: num, visits: num, vote: num, stars: v => ([1, 2, 3, 4, 5].includes(v) ? v : undefined), voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
     hints: hintList, scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
     reviewDup: obj, houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
@@ -112,7 +112,8 @@
     const out = { ...old };
     for (const [k, v] of Object.entries(cur)) if (!BAD_KEYS.has(k) && v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) out[k] = v;
     for (const k of ['note', 'booked']) if (!cur[k] && old[k]) out[k] = old[k];
-    if (!cur.vote && old.vote) out.vote = old.vote; // 0/fehlt = keine Stimme
+    if (!cur.vote && !cur.stars && old.vote) out.vote = old.vote; // 0/fehlt = keine Stimme (3 Sterne sind eine: neutral)
+    if (out.stars && Math.sign(out.stars - 3) !== (out.vote || 0)) delete out.stars; // alte Sterne widersprechen der neueren Stimme
     // visits 0 auf beiden Seiten: nur im Suchpanel bewertet, nie besucht
     out.visits = a.visits === 0 && b.visits === 0 ? 0 : Math.max(+a.visits || 0, +b.visits || 0) || 1;
     out.firstSeen = Math.min(...[a.firstSeen, b.firstSeen].filter(Boolean)) || cur.firstSeen || old.firstSeen;

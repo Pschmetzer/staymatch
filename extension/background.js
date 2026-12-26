@@ -93,6 +93,14 @@ chrome.commands?.onCommand.addListener((command, tab) => {
 chrome.runtime.onMessage?.addListener((msg, sender) => {
   if (msg && msg.type === 'sm-print' && sender.id === chrome.runtime.id) chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
 });
+// Popup „Panel auf der Seite einblenden“: an den aktiven Tab weiterreichen. Die Antwort kommt später, darum „return true“.
+chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
+  if (msg?.type !== 'sm-show' || sender.id !== chrome.runtime.id) return;
+  chrome.tabs.query({ active: true, currentWindow: true })
+    .then(([active]) => chrome.tabs.sendMessage(active.id, { type: 'sm-command', command: 'show' }))
+    .then(r => respond({ shown: !!r?.shown }), () => respond({ shown: false })); // Tab ohne StayMatch
+  return true;
+});
 chrome.storage.onChanged.addListener(ch => {
   if (ch.lastSearch || ch.settings) refresh();
   if (ch.settings || Object.keys(ch).some(k => k.startsWith('l:'))) syncAlarms();

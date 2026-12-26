@@ -49,8 +49,8 @@ test('Code: keine Netzwerkanfragen, kein Nachladen, kein Tracking-Aufbau', () =>
 
 test('tabs: create nur für die Druckseite, sendMessage nur für Tastenkürzel und „Panel einblenden“', () => {
   const hits = files.filter(f => f.endsWith('.js')).flatMap(f => (read(f).match(/chrome\.tabs\.\w+/g) || []).map(m => f + ':' + m));
-  assert.deepEqual(hits, ['background.js:chrome.tabs.sendMessage', 'background.js:chrome.tabs.create', 'popup.js:chrome.tabs.query', 'popup.js:chrome.tabs.sendMessage']);
-  assert.match(read('popup.js'), /sendMessage\(active\.id, \{ type: 'sm-command', command: 'show' \}\)/, 'nur der Befehl, keine Daten');
+  assert.deepEqual(hits, ['background.js:chrome.tabs.sendMessage', 'background.js:chrome.tabs.create', 'background.js:chrome.tabs.query', 'background.js:chrome.tabs.sendMessage']);
+  assert.match(read('background.js'), /sendMessage\(active\.id, \{ type: 'sm-command', command: 'show' \}\)/, 'nur der Befehl, keine Daten');
   assert.match(read('background.js'), /sender\.id === chrome\.runtime\.id/);
   assert.match(read('background.js'), /sendMessage\(tab\.id, \{ type: 'sm-command', command \}\)/, 'nur der Name des Kürzels');
   assert.match(read('content-common.js'), /sender\.id === chrome\.runtime\.id/);
