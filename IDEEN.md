@@ -149,7 +149,7 @@ Ideen dazu:
 118. 🟠 Leerer Zustand mit Beispielbild statt nur Text. (S)
 119. 🟠 Onboarding in 3 Schritten für Erstnutzer. (S)
 120. 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S)
-121. 🟠 „In Google Maps öffnen“ pro Viertel. (S)
+121. [x] 🟠 „In Google Maps öffnen“ pro Viertel. (S) Status: PR, Link „Google Maps ↗“ auf jeder Viertel-Karte [dc-task:3259392434]
 122. 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S)
 123. 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S)
 124. 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S)

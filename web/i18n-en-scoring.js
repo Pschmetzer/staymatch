@@ -97,6 +97,7 @@
     'Unterkünfte hier auf Airbnb ansehen →': 'View stays here on Airbnb →',
     'Auf Karte ansehen: {name}': 'View on map: {name}',
     'In OpenStreetMap öffnen: {name} (neuer Tab)': 'Open in OpenStreetMap: {name} (new tab)',
+    'In Google Maps öffnen: {name} (neuer Tab)': 'Open in Google Maps: {name} (new tab)',
     'Auf Karte ansehen': 'View on map',
     'Vergleichen': 'Compare',
     '{h} Std. {m} Min.': '{h} h {m} min',
