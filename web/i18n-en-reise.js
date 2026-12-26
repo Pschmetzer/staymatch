@@ -60,6 +60,15 @@
     'Gruppen-Tageskarten': 'Group day tickets',
     'Mehrtageskarten': 'Multi-day tickets',
     'Mehrtageskarte, Resttage einzeln': 'Multi-day ticket, remaining days separately',
+    'Leihräder': 'Rental bikes',
+    'E-Scooter': 'E-scooters',
+    'Motorroller': 'Mopeds',
+    'Motorräder und Roller': 'Motorbikes and mopeds',
+    'Fahrradladen mit Verleih': 'Bike shop with rental',
+    'Fahrrad- und Roller-Verleih': 'Bike and scooter rental',
+    'Verleih suchen': 'Find rentals',
+    'Stationen und Läden bis 1,5 km. Fragt einen Overpass-Server von OpenStreetMap.': 'Stations and shops within 1.5 km. Queries an OpenStreetMap Overpass server.',
+    'Keinen Verleih im Umkreis von 1,5 km gefunden. Sharing-Anbieter ohne feste Station stehen meist nicht in OpenStreetMap.': 'No rental found within 1.5 km. Sharing services without fixed stations are usually not in OpenStreetMap.',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

@@ -119,3 +119,14 @@ test('Nahverkehr im Panel: Preise eintragen, günstigstes zuerst, je Stadt gemer
   assert.match($('fOut').querySelector('li').textContent, /Tageskarten/);
   assert.ok(Object.keys(w.localStorage).some(k => k.startsWith('sm_fares_')));
 });
+
+test('Verleih: Art je Eintrag, Abfrage rund um den Ausgangspunkt, Laden mit Verleih', dom, async () => {
+  const w = boot({ fetch: overpass([{ lat: 38.71, lon: -9.14, tags: { amenity: 'bicycle_rental', name: 'Gira' } }, { lat: 38.72, lon: -9.14, tags: { shop: 'bicycle', name: 'Bici' } }]) });
+  const $ = id => w.document.getElementById(id);
+  await search(w, 'Lissabon');
+  $('rRent').querySelector('button').click();
+  await until(() => $('rRent').querySelectorAll('li').length === 2);
+  assert.match($('rRent').textContent, /Leihräder: Gira/);
+  assert.match($('rRent').textContent, /Fahrradladen mit Verleih: Bici/);
+  assert.match(T.rentalQuery({ lat: 1, lon: 2 }), /around:1500,1\.0000,2\.0000/);
+});

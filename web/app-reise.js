@@ -120,6 +120,11 @@
     return out.sort((a, b) => a.total - b.total).filter(x => !seen.has(x.kind) && seen.add(x.kind));
   };
 
+  // ---------- Fahrrad- und Roller-Verleih ----------
+  api.RENTALS = ['bicycle_rental', 'kick-scooter_rental', 'scooter_rental', 'motorcycle_rental'];
+  api.rentalQuery = at => query(`nwr["amenity"~"^(${api.RENTALS.join('|')})$"]${around(1500, at)};nwr["shop"="bicycle"]["service:bicycle:rental"="yes"]${around(1500, at)};`, 200);
+  api.rentalKind = tags => (api.RENTALS.includes(tags.amenity) ? tags.amenity : 'shop');
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -288,6 +293,12 @@
       calc();
     });
   }
+
+  const rentNames = { bicycle_rental: t('Leihräder'), 'kick-scooter_rental': t('E-Scooter'), scooter_rental: t('Motorroller'), motorcycle_rental: t('Motorräder und Roller'), shop: t('Fahrradladen mit Verleih') };
+  onDemand('rRent', t('Fahrrad- und Roller-Verleih'), t('Verleih suchen'), esc(t('Stationen und Läden bis 1,5 km. Fragt einen Overpass-Server von OpenStreetMap.')), api.rentalQuery, (found, s) => {
+    const near = api.nearest(found, s.at, 8);
+    return list(near.map(p => `${rentNames[api.rentalKind(p.tags)]}: ${place(p)}`)) || empty(t('Keinen Verleih im Umkreis von 1,5 km gefunden. Sharing-Anbieter ohne feste Station stehen meist nicht in OpenStreetMap.'));
+  });
 
   function render() {
     const s = state();
