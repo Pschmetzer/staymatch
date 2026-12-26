@@ -357,10 +357,10 @@
   // R6-99: Karten-Selektoren an einer Stelle, je Feld mit Ersatz (erster Treffer gewinnt). Nur die jeweils ersten sind
   // aus dem bisherigen Code bekannt; die Ersatz-Selektoren sind ungeprüft live.
   const SELECTORS = {
-    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]'],
-    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]'],
-    title: ['[data-testid="listing-card-title"]', '[id^="title_"]'],
-    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]'],
+    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]', '[data-testid*="card-container"]'],
+    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]', '[data-testid*="Price"]'],
+    title: ['[data-testid="listing-card-title"]', '[id^="title_"]', '[data-testid*="card-title"]'],
+    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]', '[data-testid*="card-name"]'],
   };
   function cardNodes(doc) {
     const [known, ...others] = SELECTORS.card;
@@ -543,7 +543,8 @@
     return d;
   }
   // R6-101: Welche Abschnitte der Unterkunftsseite sind lesbar? Ohne sie bleiben Hinweise stumm aus.
-  const ROOM_SECTIONS = { description: '[data-section-id*="DESCRIPTION"]', amenities: '[data-section-id*="AMENITIES"]', reviews: '[data-section-id*="REVIEWS"]' };
+  const section = name => `[data-section-id*="${name}"], [data-plugin-in-point-id*="${name}"]`; // Nr. 200: Ersatz ungeprüft live
+  const ROOM_SECTIONS = { description: section('DESCRIPTION'), amenities: section('AMENITIES'), reviews: section('REVIEWS') };
   function roomDiagnose(doc) {
     const found = Object.fromEntries(Object.entries(ROOM_SECTIONS).map(([k, sel]) => [k, [...doc.querySelectorAll(sel)].some(e => (e.innerText || '').trim())]));
     return { found, missing: Object.keys(found).filter(k => !found[k]) };
@@ -767,7 +768,10 @@
   function hostInfo(text) {
     const t = String(text || '');
     const g = re => { const m = t.match(re); return m ? m[1] : null; };
+    // R7-548: junge Konten nennt Airbnb in Monaten („2 Monate als Gastgeber“, „Gastgeber seit 2 Monaten“), ohne Jahreszahl
+    const mo = t.match(/(?<!\d)(\d{1,2})\s*(?:monate?n?|months?|mois|meses|mesi)\s*(?:als\s+)?(?:gastgeber|hosting|d'hébergement|anfitri|de anfitri|come host)|(?:gastgeber(?:in)? seit|hosting for|hôte depuis|anfitrión desde hace)\s+(\d{1,2})\s*(?:monat|month|mois|mes)/i);
     return {
+      months: mo ? +(mo[1] || mo[2]) : null,
       // R7: nicht aus Fragen wie „Was ist ein Superhost?“
       superhost: t.split(/(?<=[.!?\n])/).some(s => /superhost|superanfitri|superhôte/i.test(s) && !/\?\s*$/.test(s)),
       since: g(/(?:gastgeber(?:in)? seit|hosting since|hôte depuis|anfitrión desde)\s+(?:[A-Za-zäöü]+\s+)?(\d{4})/i),
