@@ -95,7 +95,7 @@ Legende:
 
 ## F. Tests und CI
 
-1. **F1** Playwright-Smoke mit CSP-Prüfung und axe-core. Datei:Zeile —. in Arbeit (PR folgt)
+1. **F1** Playwright-Smoke mit CSP-Prüfung und axe-core. Datei:Zeile —. [x] schon auf main (`.github/scripts/e2e-smoke.mjs` mit CSP-Verstößen und axe in Hell und Dunkel, CI-Job `e2e`, noch nicht blockierend). [dc-task:2120330822]
 2. **F2** Snapshot-Test „Ruhe-Platz-1 ist nicht das lauteste Viertel“. Datei:Zeile —. offen.
 3. **F3** Datenplausibilität in `check-data`. Datei:Zeile —. in Arbeit (PR folgt)
 
@@ -113,7 +113,7 @@ Legende:
 10. [x] B4 (Konfidenz je Viertel) – schon auf main (`confidence` in `web/scoring.js`, Test `r10-viertel-features`). [dc-task:3175017272]
 11. C1 (neue Städte, mit Hinweis aus C2)
 12. [x] E5 (Manifest-Ausschluss) – schon auf main (`exclude_matches`, Test `ext-g9-manifest`). [dc-task:1371380635]
-13. F1 (Playwright-Smoke mit CSP)
+13. [x] F1 (Playwright-Smoke mit CSP) – schon auf main (`.github/scripts/e2e-smoke.mjs`, CI-Job `e2e`). [dc-task:2120330822]
 14. A5 (Tags je Unterkunft)
 15. B3 (Sensitivitätsanzeige)
 
