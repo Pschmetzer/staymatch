@@ -283,7 +283,8 @@ test('Kartenüberschrift enthält nur Platz und Namen; Seite hat Vorschaubild', 
 });
 
 test('Tages-Cache: abgelaufene und alte Versionen werden beim Start entfernt', dom, () => {
-  const old = { t: Date.now() - 2 * 864e5, fields: ['lat'], rows: [['1']] };
+  const old = { t: Date.now() - 31 * 864e5, // Rückfall-Frist: 30 Tage
+    fields: ['lat'], rows: [['1']] };
   const w = bootApp({ storage: { sm_osm3_x: { t: Date.now(), rows: [] }, sm_osm4_alt: old, sm_osm4_neu: { ...old, t: Date.now() } } });
   const keys = Object.keys(w.localStorage);
   assert.ok(!keys.includes('sm_osm3_x') && !keys.includes('sm_osm4_alt') && keys.includes('sm_osm4_neu'), keys.join());

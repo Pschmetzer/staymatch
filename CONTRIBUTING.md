@@ -30,7 +30,7 @@ npm run dev       # Web-App auf http://localhost:8765 (Node-Server, setzt die He
 
 Weitere Skripte aus `package.json`: `npm run check:pages` (Stadtseiten, Übersichten und Sitemap sind aktuell), `npm run check:feed` und `npm run feed` (Atom-Feed aus dem CHANGELOG), `npm run build:web` und `npm run check:build` (minifiziertes `dist/`), `npm run data:reprocess` (Städtedaten ohne Abruf neu aufbereiten), `npm run check:size` (Größenbudgets, `.github/scripts/check-size.mjs`).
 
-Tests liegen in `tests/*.test.js`, benannt nach Thema oder Runde (`r8-…`, `r9-…`, `r10-…`, `ext-…` für die Erweiterung). Wichtig für die Daten und Seiten: `city-data.test.js` (Format und Aufbereitung), `r10-areas-extra.test.js` (Ergänzungen, Filter, Datenreduktion), `r10-stadtseiten-ausbau.test.js` (Stadtseiten, Übersichten, Dataset-JSON-LD, Typ-Filter), `r5-stadtseiten.test.js`, `dev-server.test.js` und `infra.test.js` (Header und Weiterleitungen aus `web/vercel.json`).
+Tests liegen in `tests/*.test.js`, benannt nach Modul (`parse…`, `rank…`, `scoring…`, `data…`, `app-…`, `ext-…` für die Erweiterung); ältere Dateien heißen noch nach Runden (`r6-…` bis `r16-…`). Neue Tests in die Datei zum Modul. Wichtig für die Daten und Seiten: `city-data.test.js` (Format und Aufbereitung), `r10-areas-extra.test.js` (Ergänzungen, Filter, Datenreduktion), `r10-stadtseiten-ausbau.test.js` (Stadtseiten, Übersichten, Dataset-JSON-LD, Typ-Filter), `city-pages.test.js`, `dev-server.test.js` und `infra.test.js` (Header und Weiterleitungen aus `web/vercel.json`).
 
 `npm run check:links` prüft lokale Links. Mit `node .github/scripts/check-links.mjs --online` werden auch externe Links geprüft (CI macht das).
 
