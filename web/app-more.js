@@ -19,11 +19,11 @@
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
       rows.push(`<div class="muted">♿ ${step}</div>`);
     }
-    const wheels = t('Rollstuhlgerecht: {n} von {all} Orten mit Angabe (laut OpenStreetMap, ohne Angabe heißt unbekannt).', { n: x.wheelchair.yes, all: x.wheelchair.known });
+    const wheels = t('Rollstuhlgerecht laut OpenStreetMap: {n} von {all} Orten mit Angabe.', { n: x.wheelchair.yes, all: x.wheelchair.known });
     if (x.wheelchair.known) rows.push(`<div class="muted">♿ ${wheels}</div>`);
-    const smoke = t('Bars mit Angabe zum Rauchen: {free} drinnen rauchfrei, {room} mit Raucherraum, {inside} mit Rauchen (laut OpenStreetMap).', x.smoking);
+    const smoke = t('Bars laut OpenStreetMap: {free} drinnen rauchfrei, {room} mit Raucherraum, {inside} mit Rauchen.', x.smoking);
     if (x.smoking.free + x.smoking.room + x.smoking.inside) rows.push(`<div class="muted">🚭 ${smoke}</div>`);
-    const diet = t('Lokale mit Angabe in OpenStreetMap: {v} vegan, {g} vegetarisch oder vegan.', { v: x.vegan, g: x.vegetarian });
+    const diet = t('Lokale laut OpenStreetMap: {v} vegan, {g} vegetarisch oder vegan.', { v: x.vegan, g: x.vegetarian });
     if (x.vegetarian) rows.push(`<div class="muted">🥗 ${diet}</div>`);
     const dogs = x.dogs === 1 ? t('1 Ort, der Hunde erlaubt') : t('{n} Orte, die Hunde erlauben', { n: x.dogs });
     if (x.dogs) rows.push(`<div class="muted">🐕 ${dogs}</div>`);

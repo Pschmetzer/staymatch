@@ -26,11 +26,15 @@ let bad = 0;
 const WEIGHTS = /(\/\/ @weights-start[^\n]*\n)[\s\S]*?([ \t]*\/\/ @weights-end)/;
 const weights = JSON.parse(await readFile(new URL('shared/weights.json', ROOT), 'utf8'));
 const core = await readFile(new URL('shared/core.js', ROOT), 'utf8');
-const cats = Object.keys(weights.party || {}).sort().join();
+const keys = Object.keys(weights.party || {}), cats = [...keys].sort().join();
 for (const [type, w] of Object.entries(weights)) {
   if (Object.keys(w).sort().join() !== cats || !Object.values(w).every(v => typeof v === 'number' && v >= -1 && v <= 1)) throw new Error(`shared/weights.json: „${type}“ braucht dieselben Kategorien wie „party“, mit Zahlen von -1 bis 1`);
 }
-const block = `  const WEIGHTS = {\n${Object.entries(weights).map(([k, w]) => `    ${k}: ${JSON.stringify(w)},`).join('\n')}\n  };\n`;
+// Kompakt (Größenbudget): eine Liste der Kategorien, je Typ nur die Zahlen in dieser Reihenfolge
+const block = `  const WEIGHT_KEYS = '${keys.join(' ')}'.split(' ');
+  const WEIGHTS = Object.fromEntries(Object.entries({
+${Object.entries(weights).map(([type, w]) => `    ${type}: [${keys.map(k => w[k])}],`).join('\n')}
+  }).map(([type, v]) => [type, Object.fromEntries(WEIGHT_KEYS.map((k, i) => [k, v[i]]))]));\n`;
 if (!WEIGHTS.test(core)) throw new Error('shared/core.js: @weights-Block fehlt');
 const next = core.replace(WEIGHTS, (m, a, b) => a + block + b);
 if (next !== core) {

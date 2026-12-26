@@ -30,25 +30,26 @@
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
   // @weights-start (generiert aus shared/weights.json, nicht hier ändern)
-  const WEIGHTS = {
-    party: {"party":1,"chill":0.1,"sights":0.1,"food":0.4,"transit":0.4,"shop":0,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0.2,"daily":0},
-    chill: {"party":-1,"chill":1,"sights":0.2,"food":0.5,"transit":0.2,"shop":0.1,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":-0.3,"daily":0},
-    sights: {"party":0.1,"chill":0.2,"sights":1,"food":0.4,"transit":0.7,"shop":0.1,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0,"daily":0},
-    foodie: {"party":0.2,"chill":0.2,"sights":0.2,"food":1,"transit":0.3,"shop":0,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0,"daily":0},
-    family: {"party":-0.6,"chill":1,"sights":0.6,"food":0.6,"transit":0.5,"shop":0.2,"sport":0.1,"kids":1,"arts":0,"photo":0,"lux":0,"clubs":-0.3,"daily":0.3},
-    nature: {"party":-0.2,"chill":1,"sights":0.4,"food":0.3,"transit":0.2,"shop":0,"sport":0.2,"kids":0.2,"arts":0,"photo":0,"lux":0,"clubs":-0.2,"daily":0},
-    shopping: {"party":0,"chill":0.2,"sights":0.2,"food":0.4,"transit":0.4,"shop":1,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0,"daily":0},
-    sport: {"party":-0.1,"chill":0.5,"sights":0.1,"food":0.3,"transit":0.3,"shop":0,"sport":1,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":-0.1,"daily":0},
-    culture: {"party":-0.1,"chill":0.3,"sights":0.6,"food":0.5,"transit":0.6,"shop":0.1,"sport":0,"kids":0,"arts":1,"photo":0,"lux":0,"clubs":-0.1,"daily":0},
-    photos: {"party":0,"chill":0.3,"sights":0.4,"food":0.3,"transit":0.4,"shop":0,"sport":0,"kids":0,"arts":0.2,"photo":1,"lux":0,"clubs":0,"daily":0},
-    daily: {"party":0,"chill":0.2,"sights":0.1,"food":0.4,"transit":0.5,"shop":0,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0,"daily":1},
-    romantic: {"party":-0.5,"chill":0.9,"sights":0.7,"food":0.8,"transit":0.3,"shop":0,"sport":0,"kids":0,"arts":0.4,"photo":0.6,"lux":0,"clubs":-0.2,"daily":0},
-    nightowl: {"party":1,"chill":0,"sights":0,"food":0.7,"transit":0.8,"shop":0,"sport":0,"kids":0,"arts":0.3,"photo":0,"lux":0,"clubs":0.4,"daily":0},
-    earlybird: {"party":-0.7,"chill":0.8,"sights":0.6,"food":0.3,"transit":0.6,"shop":0,"sport":0.4,"kids":0,"arts":0,"photo":0.3,"lux":0,"clubs":-0.3,"daily":0},
-    backpacker: {"party":0.5,"chill":0.3,"sights":0.5,"food":0.8,"transit":1,"shop":0.2,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0,"clubs":0.2,"daily":0},
-    luxury: {"party":-0.2,"chill":0.5,"sights":0.6,"food":0.8,"transit":0.2,"shop":0.7,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0.8,"clubs":-0.2,"daily":0},
-    quiet: {"daily":0,"party":-0.7,"clubs":-0.3,"chill":1,"sights":0.1,"food":0.4,"transit":0.3,"shop":0,"sport":0,"kids":0,"arts":0,"photo":0,"lux":0},
-  };
+  const WEIGHT_KEYS = 'party chill sights food transit shop sport kids arts photo lux clubs daily'.split(' ');
+  const WEIGHTS = Object.fromEntries(Object.entries({
+    party: [1,0.1,0.1,0.4,0.4,0,0,0,0,0,0,0.2,0],
+    chill: [-1,1,0.2,0.5,0.2,0.1,0,0,0,0,0,-0.3,0],
+    sights: [0.1,0.2,1,0.4,0.7,0.1,0,0,0,0,0,0,0],
+    foodie: [0.2,0.2,0.2,1,0.3,0,0,0,0,0,0,0,0],
+    family: [-0.6,1,0.6,0.6,0.5,0.2,0.1,1,0,0,0,-0.3,0.3],
+    nature: [-0.2,1,0.4,0.3,0.2,0,0.2,0.2,0,0,0,-0.2,0],
+    shopping: [0,0.2,0.2,0.4,0.4,1,0,0,0,0,0,0,0],
+    sport: [-0.1,0.5,0.1,0.3,0.3,0,1,0,0,0,0,-0.1,0],
+    culture: [-0.1,0.3,0.6,0.5,0.6,0.1,0,0,1,0,0,-0.1,0],
+    photos: [0,0.3,0.4,0.3,0.4,0,0,0,0.2,1,0,0,0],
+    daily: [0,0.2,0.1,0.4,0.5,0,0,0,0,0,0,0,1],
+    romantic: [-0.5,0.9,0.7,0.8,0.3,0,0,0,0.4,0.6,0,-0.2,0],
+    nightowl: [1,0,0,0.7,0.8,0,0,0,0.3,0,0,0.4,0],
+    earlybird: [-0.7,0.8,0.6,0.3,0.6,0,0.4,0,0,0.3,0,-0.3,0],
+    backpacker: [0.5,0.3,0.5,0.8,1,0.2,0,0,0,0,0,0.2,0],
+    luxury: [-0.2,0.5,0.6,0.8,0.2,0.7,0,0,0,0,0.8,-0.2,0],
+    quiet: [-0.7,1,0.1,0.4,0.3,0,0,0,0,0,0,-0.3,0],
+  }).map(([type, v]) => [type, Object.fromEntries(WEIGHT_KEYS.map((k, i) => [k, v[i]]))]));
   // @weights-end
   const PRESETS = {
     party: { label: '🎉 Party', w: WEIGHTS.party },
