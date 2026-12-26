@@ -1032,7 +1032,7 @@ function computeRest(r) {
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
   if (document.documentElement.dataset.staymatchExtension) extText();
-  if (ppl.length === people.length) saveTrip(geo, byTotal, ppl); // „nur ein Teil fährt“ ist ein Gedankenspiel, das Plugin behält die ganze Gruppe
+  saveTrip(geo, byTotal, ppl);
   renderHead();
   renderWhatIf(byTotal, SM.sortAreas(withData.filter(seen), 'fair'), ppl, r);
   renderLinkFavs();
@@ -1613,6 +1613,7 @@ window.addEventListener('hashchange', () => {
 const pruneTrip = () => { try { const tr = JSON.parse(localStorage.getItem('sm_trip') || 'null'); if (tr && SM.tripExpired(tr)) localStorage.removeItem('sm_trip'); } catch { try { localStorage.removeItem('sm_trip'); } catch {} } };
 pruneTrip();
 function saveTrip(geo, areas, ppl) {
+  if (ppl.length !== people.length) return; // „nur ein Teil fährt“ (IDEEN 820) ist ein Gedankenspiel, das Plugin behält die ganze Gruppe
   if (!document.documentElement.dataset.staymatchExtension) { try { localStorage.removeItem('sm_trip'); } catch {} return; }
   const b = budgetNums();
   const v = JSON.stringify(SM.tripOf({ city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, nights: b.n, budget: b.total, ppl, wishes, areas }));

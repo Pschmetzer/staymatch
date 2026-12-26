@@ -269,7 +269,7 @@
   // ---------- Gruppenname (IDEEN 825) ----------
   const nameOut = el('output', { id: 'groupName' }), nameMsg = hint('groupNameMsg');
   const again = button('groupNameAgain', t('🎲 Neu würfeln')), copyName = button('groupNameCopy', t('Für den Chat kopieren')), useName = button('groupNameUse', t('Als Reisenamen nehmen'));
-  const nameBox = el('details', { id: 'groupNameBox' }, el('summary', { textContent: t('Gruppenname') }), el('div', { className: 'body' }, el('p', {}, el('b', {}, nameOut)), again, copyName, useName, nameMsg));
+  const nameBox = el('details', { id: 'groupNameBox' }, el('summary', { textContent: t('Gruppenname') }), el('div', { className: 'body' }, el('p', {}, el('b', {}, nameOut)), el('div', { className: 'tools' }, again, copyName, useName), nameMsg));
   planBoxEl.after(nameBox);
   let roll = 0;
   const drawName = () => { nameOut.textContent = P.groupName(A.people(), roll); useName.hidden = !$('tripName'); };

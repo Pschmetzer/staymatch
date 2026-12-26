@@ -87,11 +87,16 @@ test('819: Herz merkt das Profil, die nächste Stadt nennt das passende Viertel'
 test('820: Personen aus- und wieder einschalten, ohne neu zu laden', dom, async () => {
   const w = await boot(null, { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }] }), $ = id => w.document.getElementById(id);
   const btn = k => $('who').querySelector(`[data-k="${k}"]`), requests = w.requests.length;
+  w.document.documentElement.dataset.staymatchExtension = '1'; // Plugin da: die Reise wird gespeichert
+  const saved = () => JSON.parse(w.localStorage.getItem('sm_trip'))?.people.length;
+  await until(() => saved() === 2);
   btn('p1').click();
   await until(() => w.SMApp.view().ppl.length === 1);
   assert.equal(w.SMApp.view().ppl[0].name, 'Lena');
   assert.equal(btn('p1').getAttribute('aria-pressed'), 'false');
   assert.equal(w.SMApp.people().length, 2, 'Reisende bleiben gespeichert');
+  w.document.getElementById('budget').value = '900'; w.document.getElementById('budget').dispatchEvent(new w.Event('input'));
+  assert.equal(saved(), 2, 'das Plugin behält die ganze Gruppe');
   btn('p0').click(); // niemand mehr: wieder alle
   await until(() => w.SMApp.view().ppl.length === 2);
   btn('chill').click();
