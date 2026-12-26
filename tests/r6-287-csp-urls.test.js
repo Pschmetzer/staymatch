@@ -21,7 +21,8 @@ const FETCHED = {
 };
 // Nur Links, Weiterleitungsziele, Metadaten oder Text: die CSP muss sie nicht kennen
 const LINK_ONLY = new Set(['github.com', 'opendatacommons.org', 'opensource.org', 'schema.org', 'staymatch.pro', 'staymatch-tau.vercel.app',
-  'www.openstreetmap.org', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch']);
+  'www.openstreetmap.org', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch',
+  'www.getyourguide.com', 'www.viator.com']);
 
 const files = [];
 (function walk(dir) {

@@ -306,7 +306,7 @@ Ideen dazu:
 254. 🟢 Restaurant-Tipps für Gruppen (Tische für 5+, Reservierung). (M)
 255. 🟢 Clubs mit Dresscode/Eintritt/Gästeliste-Hinweisen (soweit Daten verfügbar). (M)
 256. 🟢 Free-Walking-Tours und kostenlose Museumstage. (M)
-257. 🟢 Tickets für Top-Sehenswürdigkeiten (Affiliate GetYourGuide/Viator). (M)
+257. ✅ 🟢 Tickets für Top-Sehenswürdigkeiten (Affiliate GetYourGuide/Viator). (M) Status: PR (Suchlinks zu GetYourGuide und Viator ohne Partner-Kennung). [rejected: Affiliate-Provision braucht Partnerkonten der Inhaberin, Impressum, PRIVACY/STORE-Text und Rechtsprüfung, siehe R5-181] [dc-task:2370403556]
 258. 🟢 Regenplan automatisch, wenn Wetter schlecht. (S)
 259. 🟢 Sonnenuntergangs-Spots mit Uhrzeit. (S)
 260. 🟢 Aussichtspunkte und Fotospots (Instagram-tauglich). (S)

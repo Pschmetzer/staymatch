@@ -23,3 +23,21 @@ test('Panel: erst mit Ergebnissen sichtbar, zählt die Tage bis zur Stadt', dom,
   assert.equal($('reise').hidden, false);
   assert.match($('rCount').textContent, /Noch 2[78] Tage bis Lissa?b/);
 });
+
+test('Tickets: nur bekannte, besuchbare Sehenswürdigkeiten; Links ohne Partner-Kennung', () => {
+  const c = { lat: 0, lon: 0 };
+  const p = (name, tags, lat = 0) => ({ name, lat, lon: 0, tags });
+  const top = T.topSights([p('Weit', { tourism: 'museum', wikidata: 'Q1' }, 0.02), p('Nah', { historic: 'castle', wikidata: 'Q2' }), p('Nah', { tourism: 'museum', wikidata: 'Q2' }),
+    p('Denkmal', { historic: 'memorial', wikidata: 'Q3' }), p('Unbekannt', { tourism: 'museum' })], c);
+  assert.deepEqual(top.map(x => x.name), ['Nah', 'Weit']);
+  assert.equal(T.ticketLinks('A & B').gyg, 'https://www.getyourguide.com/s/?q=A%20%26%20B');
+  assert.equal(new URL(T.ticketLinks('x').viator).search, '?text=x');
+});
+
+test('Tickets im Panel: Liste mit beiden Anbietern', dom, async () => {
+  const w = boot();
+  await search(w, 'Lissabon');
+  const a = [...w.document.querySelectorAll('#rTickets a')];
+  assert.ok(a.length >= 10);
+  assert.ok(a.every(x => /^https:\/\/www\.(getyourguide|viator)\.com\//.test(x.href) && x.rel === 'noopener noreferrer'));
+});
