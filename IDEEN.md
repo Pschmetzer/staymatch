@@ -897,7 +897,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 744. 🟠 Test für `safeUrl` mit fremder Domain. (S)
 745. 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S)
 746. [x] 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S) Status: PR – tests/dc-fromstate.test.js prüft alle Felder aus selbst gebautem JSON. [dc-task:2160866164]
-747. 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S)
+747. [x] 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S) Status: erledigt, bereits auf main (tests/plugin-rank.test.js „Viertel-Zuordnung“: Koordinate, Name, nichts gefunden; dazu rank-plugin und rank). [dc-task:0909948741]
 748. 🟠 Tests für `tasteFrom` und `tasteScore`. (S)
 749. 🟠 Eigenschafts-Test: Gruppenwert liegt immer zwischen Minimum und Maximum der Personen. (S)
 750. 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S)
