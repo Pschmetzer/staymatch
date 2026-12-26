@@ -111,7 +111,15 @@
   // Bekanntheit: Zahl der Wikidata-Sitelinks (Spalte fame, nur vorab geladene Städte), 1 → 1, 10 → 2, ab 100 → 3.
   // Ein Wikidata-Eintrag ohne bekannte Zahl zählt leicht mehr als ein Ort ohne Eintrag.
   const fameWeight = t => (!t ? 1 : Math.max(t.wikidata ? 1.25 : 1, t.fame ? 1 + Math.min(2, Math.log10(+t.fame)) : 1));
-  const poiWeight = p => (p.cat === 'sights' || p.cat === 'photo' ? fameWeight(p.tags) : p.cat === 'chill' ? parkWeight(areaOf(p)) : (p.cat === 'party' || p.cat === 'clubs') && p.tags && p.tags.late ? LATE_WEIGHT : 1);
+  // Gepflegter Eintrag: Bar, Club oder Restaurant mit Website oder Öffnungszeiten zählt mehr als ein Eintrag ohne alles.
+  // Ohne die Angaben bleibt es bei 1 (ältere Dateien in web/data/ kennen die Spalte website nicht).
+  const UPKEPT_WEIGHT = 1.25, UPKEPT_CATS = ['party', 'clubs', 'food'];
+  const venueWeight = p => {
+    if (!UPKEPT_CATS.includes(p.cat) || !p.tags) return 1;
+    if (p.tags.late && p.cat !== 'food') return LATE_WEIGHT;
+    return p.tags.website || p.tags.opening_hours ? UPKEPT_WEIGHT : 1;
+  };
+  const poiWeight = p => (p.cat === 'sights' || p.cat === 'photo' ? fameWeight(p.tags) : p.cat === 'chill' ? parkWeight(areaOf(p)) : venueWeight(p));
   function dedupePois(pois) {
     const cell = 0.003, grid = new Map(), out = new Set();
     for (const p of [...pois].sort(byRank)) {

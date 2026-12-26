@@ -535,7 +535,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 438. 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M)
 439. [rejected: braucht eine eigene Server-Pipeline für PBF-/Parquet-Auszüge; bei Overpass-Ausfall greifen schon drei Server, die Vorab-Städte in web/data und der Zwischenspeicher] 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)  [dc-task:2294263588]
 440. [rejected: Grenzflächen fehlen in OSM oft (place=* ist meist nur ein Punkt), bräuchte ein neues Datenformat; schon in PR #294 (I-79) abgelehnt, die Anzeige der Grenze baut PR #307] 🟠 Viertelgrenzen als Fläche (Relationen) statt Mittelpunkt, damit „Orte im Viertel“ stimmt. (M)  [dc-task:1713196095]
-441. 🟠 Orte pro Typ nach Qualität gewichten: Bars mit Website/Öffnungszeiten zählen mehr als Eintragsleichen. (M)
+441. [x] 🟠 Orte pro Typ nach Qualität gewichten: Bars mit Website/Öffnungszeiten zählen mehr als Eintragsleichen. (M) Status: PR; Bars, Clubs und Restaurants mit Website oder Öffnungszeiten zählen 1,25-fach (bei Vorab-Städten erst nach dem nächsten Abruf) [dc-task:1949806120]
 442. ✅ (Runde 4: Hinweis bei unter 30 Orten) 🟠 Unsicherheit anzeigen: Viertel mit wenigen OSM-Daten bekommen den Hinweis „wenig Daten“. (S)
 443. 🟠 Sensitivität: „Wenn Tom auf Chill wechselt, gewinnt Gràcia statt Poblenou“. (S)
 444. ✅ 🟠 Erklärbarkeit pro Person: „Sara wäre unzufrieden, weil nur 2 Parks in 800 m“. (S)
