@@ -4,17 +4,26 @@
   <title>StayMatch: Änderungen</title>
   <subtitle>Neue Funktionen und Korrekturen an Plugin, Viertel-Finder und Website</subtitle>
   <id>tag:staymatch.pro,2026:changelog</id>
-  <updated>2026-12-25T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <link rel="self" type="application/atom+xml" href="https://staymatch.pro/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://staymatch.pro/"/>
   <author><name>StayMatch</name></author>
   <icon>https://staymatch.pro/favicon.svg</icon>
   <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-25)</title>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-25T00:00:00Z</updated>
+    <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: Rabatt, Schlafplatz, Storno, Nachschau, Saison (R7-501 bis R7-503, R7-514 bis R7-520)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Last-Minute- und Frühbucher-Rabatt steht schon auf der Suchkarte, mit den Daten, für die er gilt.&lt;/li&gt;
+&lt;li&gt;Für Gruppen: Preis je echtem Schlafplatz auf jeder Karte (Schlafsofa zählt halb). Der Sternpreis rechnet mit Bayes-Sternen.&lt;/li&gt;
+&lt;li&gt;Die Storno-Abwägung nennt die Frist; die Warnung vor gemischten Gesamt- und Nachtpreisen steht offen im Panel.&lt;/li&gt;
+&lt;li&gt;„Morgen nochmal erinnern“ auf der Unterkunftsseite (optionale Rechte wie bei der Storno-Erinnerung).&lt;/li&gt;
+&lt;li&gt;Der Wunsch „sauber“ beachtet Airbnbs Teilnote Sauberkeit auch in der Suche.&lt;/li&gt;
+&lt;li&gt;Im Winter und Sommer zitiert die Unterkunftsseite Bewertungen aus deinem Reisemonat zu Kälte oder Hitze.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;
 &lt;li&gt;Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.&lt;/li&gt;
