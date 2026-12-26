@@ -23,6 +23,17 @@
     });
   }
   const parse = v => { try { return JSON.parse(v) || null; } catch { return null; } };
+
+  // I-149: in der Datenbank gzip-gepackt (Stadtdaten schrumpfen auf etwa ein Viertel). Ohne CompressionStream bleibt es Klartext.
+  const pipe = (blob, stream) => new Response(blob.stream().pipeThrough(stream)).blob();
+  async function pack(json) {
+    if (!root.CompressionStream) return json;
+    try { return await (await pipe(new Blob([json]), new root.CompressionStream('gzip'))).arrayBuffer(); } catch { return json; }
+  }
+  async function unpack(data) {
+    if (typeof data === 'string') return data; // unkomprimiert gespeichert
+    try { return await (await pipe(new Blob([data]), new root.DecompressionStream('gzip'))).text(); } catch { return null; }
+  }
   const local = () => { try { return Object.keys(localStorage).filter(k => /^sm_osm\d*_/.test(k)); } catch { return []; } };
   const drop = key => { try { localStorage.removeItem(key); sessionStorage.removeItem(key); } catch {} };
   // Alle Einträge der Datenbank als [Schlüssel, Satz]
@@ -35,13 +46,13 @@
 
   async function get(key) {
     let rec; try { rec = await tx('readonly', s => s.get(key)); } catch {}
-    const found = [rec && parse(rec.data)];
+    const found = [rec && parse(await unpack(rec.data))];
     try { found.push(parse(sessionStorage.getItem(key)), parse(localStorage.getItem(key))); } catch {}
     return found.filter(Boolean).sort((a, b) => b.t - a.t)[0] || null; // der neueste Stand gewinnt
   }
 
   async function put(key, value) {
-    const data = JSON.stringify(value), rec = { t: value.t, n: value.n, size: data.length, data };
+    const data = await pack(JSON.stringify(value)), rec = { t: value.t, n: value.n, size: data.byteLength ?? data.length, data };
     for (let i = 0; i < 4; i++) {
       try {
         if (!await open()) return false;
