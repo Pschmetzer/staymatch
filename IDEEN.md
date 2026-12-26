@@ -271,7 +271,7 @@ Ideen dazu:
 225. 🟠 Lighthouse-Check in CI. (S)
 226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S) [x] Status: PR; Mermaid-Diagramm im Abschnitt „Architektur“. [dc-task:2081143010]
 227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S) [x] Status: PR; THIRD_PARTY.md, Abschnitt „Weitergabe von Daten“. [dc-task:2922946429]
-228. 🟠 graphify-Graph für das Repo, sobald es wächst. (S)
+228. 🟠 graphify-Graph für das Repo, sobald es wächst. (S) [rejected: Ein eingecheckter, erzeugter Graph veraltet mit jedem Merge und erzeugt bei vielen parallelen PRs Konflikte. Wer ihn braucht, erzeugt ihn lokal; das Architekturbild steht in KONZEPT.md.] [dc-task:1030025777]
 
 ## 9. Features für die Gruppe 👯
 
