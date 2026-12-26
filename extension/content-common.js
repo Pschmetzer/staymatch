@@ -313,6 +313,7 @@
     .box.dark { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; }
     .box.left { right: auto; left: 16px; }
     .box.wide { width: min(560px, calc(100vw - 32px)); }
+    .box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .cmp-scroll { overflow-x: auto; max-width: 100%; } .cmp-scroll:focus-visible { outline: 2px solid var(--accent, #5b47d6); } .cmp-scroll table { min-width: max-content; }
     table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 6px 0; }
     th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-top: 1px solid var(--line); }
@@ -603,10 +604,22 @@
     if (!['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) { if (showPanels()) say(t('panel.say.expanded')); return; }
     for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { say(toggleMin(box, id) ? t('panel.say.collapsed') : t('panel.say.expanded')); } }
   };
+  // I-144: Alt+Shift+P springt ins Panel und wieder zurück auf die Seite (es liegt am Ende des Dokuments, mit Tab ist es weit)
+  keys.KeyP = () => {
+    if (!showPanels()) return;
+    const id = ['sm-search', 'sm-room'].find(i => rootOf(i)?.querySelector('.box'));
+    const box = rootOf(id).querySelector('.box');
+    if (document.activeElement === document.getElementById(id)) { // Fokus liegt im Panel
+      if (pageFocus?.isConnected) pageFocus.focus({ preventScroll: true });
+      else document.getElementById(id).blur();
+      return;
+    }
+    (box.classList.contains('min') ? box.querySelector('[data-key="toggle"]') : box).focus({ preventScroll: true });
+  };
   document.addEventListener('keydown', onKey, true);
   onStop(() => { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', reposition); });
   // R5-124: dieselben Aktionen über chrome.commands, mit selbst gewählten Tasten (Alt+Shift wechselt bei manchen das Tastaturlayout)
-  const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK' };
+  const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK', focus: 'KeyP' };
   chrome.runtime?.onMessage?.addListener((msg, sender) => {
     if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) keys[COMMANDS[msg.command]]?.();
   });

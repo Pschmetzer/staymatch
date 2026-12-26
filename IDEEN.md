@@ -175,7 +175,7 @@ Ideen dazu:
 141. ✅ (Runde 4: Liste ist gleichwertige Alternative) 🟠 Karte per Tastatur bedienbar oder Liste als gleichwertige Alternative. (S)
 142. ✅ (Runde 4) 🟠 Entfernen-Knopf ✕ mit Personennamen im `aria-label`. (S)
 143. ✅ 🟠 `prefers-reduced-motion` respektieren. (S) Status: PR (CSS-Regeln standen auf main; neu: auch die zwei weichen Sprünge in app.js und Leaflets Zoom-Animationen) [dc-task:1926974738]
-144. 🟠 Overlay der Erweiterung per Tastatur erreichbar, mit `role="dialog"`. (S)
+144. ✅ 🟠 Overlay der Erweiterung per Tastatur erreichbar, mit `role="dialog"`. (S) Status: PR (Alt+Shift+P springt ins Panel und zurück; `role` bleibt bewusst `region`, weil R6-73 `dialog` für das nicht-modale Panel verworfen hat) [dc-task:4224983581]
 145. ✅ 🟠 Popup-Tabs als echte `role="tablist"`. (S)
 
 ## 5. Performance ⚡

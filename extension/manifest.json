@@ -19,7 +19,8 @@
     "minimize": { "description": "__MSG_cmdMinimize__" },
     "dock": { "description": "__MSG_cmdDock__" },
     "compare": { "description": "__MSG_cmdCompare__" },
-    "copy": { "description": "__MSG_cmdCopy__" }
+    "copy": { "description": "__MSG_cmdCopy__" },
+    "focus": { "description": "__MSG_cmdFocus__" }
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self'; connect-src 'none'"
