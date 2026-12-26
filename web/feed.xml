@@ -22,7 +22,25 @@
 &lt;li&gt;Plugin: Alt+Shift+P springt ins Panel und zurück.&lt;/li&gt;
 &lt;li&gt;Live geladene Städte liegen komprimiert in IndexedDB; es passen deutlich mehr hinein.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h3&gt;Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)&lt;/h3&gt;
+&lt;h3&gt;Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Backpacker: ein paar Punkte extra für Sehenswürdigkeiten ohne Eintritt und eine Hochschule im Umkreis.&lt;/li&gt;
+&lt;li&gt;Familien: Wasserspielplätze zählen bei Anreise von Juni bis August mehr.&lt;/li&gt;
+&lt;li&gt;Ab 10 Nächten zählen auch Supermärkte.&lt;/li&gt;
+&lt;li&gt;Eintritt, Hochschulen und Wasserspielplätze wirken erst, wenn die Städtedaten neu geladen sind (bei Live-Abfragen sofort).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: deine Daten (R7-726, R7-728)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„Was ist gespeichert?“ zeigt auch Notizen, Reisedaten, Wünsche und Einstellungen in Klartext.&lt;/li&gt;
+&lt;li&gt;„diese reise“ löschen lässt Preisverlauf und Besuchsstand anderer Reisen stehen.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.&lt;/li&gt;
 &lt;li&gt;Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.&lt;/li&gt;
