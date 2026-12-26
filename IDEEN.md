@@ -288,7 +288,7 @@ Ideen dazu:
 239. [x] 🟢 Splitwise-Export oder eigene Kostenliste. (M) Status: PR, Seite /planen: Kostenliste mit Ausgleich und CSV im Splitwise-Format [dc-task:1731892565]
 240. [x] 🟢 Budget pro Person unterschiedlich (einer kann weniger) → passende Unterkunft. (S) Status: PR, Seite /planen: Höchstbetrag je Person, Anteile und Airbnb-Suche mit passendem Höchstpreis [dc-task:2915809912]
 241. [x] 🟢 Anreise von verschiedenen Städten: wer fliegt von wo, Treffpunkt optimieren. (L) Status: PR, Seite /planen: Entfernung, Reisezeit und CO₂ je Person und die fairsten Treffpunkte (Schätzung aus der Luftlinie; Flugpreise und Fahrpläne bräuchten einen Server) [dc-task:2689217132]
-242. 🟢 Gruppenchat-Bot (WhatsApp/Telegram): „/staymatch Barcelona 5 Leute“. (L)
+242. 🟢 Gruppenchat-Bot (WhatsApp/Telegram): „/staymatch Barcelona 5 Leute“. (L) [rejected: Ein Bot braucht einen dauerhaft laufenden Server, ein Bot-Token bzw. ein WhatsApp-Business-Konto und bekäme Nachrichten der Gruppe; StayMatch ist statisch, ohne Server und ohne Schlüssel. Für den Gruppenchat gibt es die Links zum Teilen] [dc-task:0952779879]
 243. 🟢 Termin-Umfrage: welcher Zeitraum passt allen (wie Doodle) + günstigste Woche. (M)
 244. 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S)
 245. 🟢 Packliste je nach Zielort und Aktivitäten. (S)
