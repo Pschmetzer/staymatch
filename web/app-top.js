@@ -43,6 +43,24 @@
   addEventListener('staymatch:render', renderThin);
   addEventListener('staymatch:links', renderThin);
 
+  // ---------- IDEEN 680: auf dem Handy das Teilen-Menü des Systems ----------
+  // Nur mit grobem Zeiger: am Rechner ist die Zwischenablage der kürzere Weg
+  const canShare = () => !!navigator.share && window.matchMedia('(pointer: coarse)').matches;
+  // 'shared' | 'cancel' (Menü zugemacht) | '' (nicht möglich: der Aufrufer kopiert)
+  async function send(data) {
+    if (!canShare()) return '';
+    try { await navigator.share(await data); return 'shared'; }
+    catch (e) { return e && e.name === 'AbortError' ? 'cancel' : ''; }
+  }
+  window.SMShare = {
+    async link(url, named, out) {
+      const sent = await send(Promise.resolve(url).then(u => ({ url: u })));
+      if (sent === 'shared') out.textContent = named ? t('✅ Geteilt. Der Link enthält die Namen der Mitreisenden.') : t('✅ Geteilt.');
+      return sent;
+    },
+  };
+  if (canShare()) $('share').textContent = t('🔗 Link teilen');
+
   // ---------- Leiste für die besten drei ----------
   const bar = el('div', { id: 'topActions', class: 'choices', role: 'group' });
   bar.setAttribute('aria-label', t('Die besten drei'));
@@ -77,7 +95,7 @@
     }
   };
   // IDEEN 679: fertiger Text für den Gruppenchat. „Ohne Namen“ und „nur Initialen“ gelten wie beim Teilen-Link
-  const chat = el('button', { type: 'button', id: 'topText' }, esc(t('Text für den Gruppenchat kopieren')));
+  const chat = el('button', { type: 'button', id: 'topText' }, esc(canShare() ? t('Text für den Gruppenchat teilen') : t('Text für den Gruppenchat kopieren')));
   bar.append(chat);
   const day = s => new Date(s).toLocaleDateString(window.StayMatchI18n.locale(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
   function chatText() {
@@ -89,9 +107,11 @@
     const people = v.ppl.length < 2 ? [] : ['', ...v.ppl.map((p, j) => `${name(p, j)}: ${list.map(a => `${a.name} ${a.group.scores[j]}`).join(' · ')}`)];
     return [title, '', ...areas, ...people, '', t('Daten: © OpenStreetMap-Mitwirkende')].join('\n');
   }
-  // Zwischenablage; geht das nicht, steht der Text markiert in einem Feld
+  // Teilen-Menü, sonst Zwischenablage; geht beides nicht, steht der Text markiert in einem Feld
   async function giveText(text) {
     $('topBox')?.remove();
+    const sent = await send({ text });
+    if (sent) { if (sent === 'shared') msg.textContent = t('✅ Geteilt.'); return; }
     try { await navigator.clipboard.writeText(text); msg.textContent = t('✅ Text kopiert. Füge ihn in den Gruppenchat ein.'); }
     catch {
       const box = el('textarea', { id: 'topBox', readonly: '', rows: '8', class: 'linkbox' });

@@ -130,3 +130,41 @@ test('679: ohne Zwischenablage steht der Text im Feld', opts, async () => {
   assert.match($(w, 'topBox').value, /^StayMatch: /);
   assert.match($(w, 'topMsg').textContent, /Kopieren nicht möglich/);
 });
+
+// Handy: grober Zeiger und navigator.share
+async function phone(share) {
+  const w = bootApp();
+  w.matchMedia = q => ({ matches: q === '(pointer: coarse)', addEventListener() {}, removeEventListener() {} });
+  w.navigator.share = share;
+  w.eval(fs.readFileSync(path.join(web, 'app-top.js'), 'utf8'));
+  return w;
+}
+
+test('680: am Handy öffnet der Teilen-Knopf das Teilen-Menü statt zu kopieren', opts, async () => {
+  const shared = [];
+  const w = await phone(async d => { shared.push(d); });
+  await search(w, 'Lissabon');
+  const got = grab(w);
+  assert.equal($(w, 'share').textContent, '🔗 Link teilen');
+  click(w, 'share');
+  await until(() => $(w, 'shareMsg').textContent);
+  assert.match(shared[0].url, /\/app#t=/);
+  assert.match($(w, 'shareMsg').textContent, /Geteilt/);
+  click(w, 'topText');
+  await until(() => shared.length === 2);
+  assert.match(shared[1].text, /^StayMatch: /);
+  assert.deepEqual(got, []);
+});
+
+test('680: abgebrochenes Menü kopiert nichts, ein Fehler fällt auf die Zwischenablage zurück', opts, async () => {
+  let name = 'AbortError';
+  const w = await phone(async () => { throw Object.assign(new Error(), { name }); });
+  const got = grab(w);
+  click(w, 'share');
+  await new Promise(r => setTimeout(r, 200));
+  assert.deepEqual(got, []);
+  name = 'NotAllowedError';
+  click(w, 'share');
+  await until(() => got.length);
+  assert.match(got[0], /#t=/);
+});
