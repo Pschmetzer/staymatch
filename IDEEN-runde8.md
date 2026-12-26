@@ -112,7 +112,7 @@ Legende:
 9. B8 (Offline-App) [x] schon auf main (siehe B8 oben: `web/sw.js`, `web/manifest.webmanifest`, Test `pwa`), kein eigener Code. [dc-task:2953894668]
 10. B4 (Konfidenz je Viertel) [x] schon auf main (siehe B4 oben: `confidence` in `web/scoring.js`, Test `r10-viertel-features`), kein eigener Code. Achtung: auf main (`d0b8a471`) parst `web/scoring.js` wegen eines Merge-Rests in Zeile 1086 nicht. [dc-task:3175017272]
 11. C1 (neue Städte, mit Hinweis aus C2)
-12. E5 (Manifest-Ausschluss)
+12. E5 (Manifest-Ausschluss) [x] schon auf main (siehe E5 oben: `exclude_matches` in `manifest.json`, Test `ext-g9-manifest`), kein eigener Code. [dc-task:1371380635]
 13. F1 (Playwright-Smoke mit CSP)
 14. A5 (Tags je Unterkunft)
 15. B3 (Sensitivitätsanzeige)
