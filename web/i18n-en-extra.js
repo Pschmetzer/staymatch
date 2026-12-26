@@ -14,6 +14,11 @@
     'Faustregel: Ab vier Leuten ist eine Wohnung oft günstiger als mehrere Zimmer.': 'Rule of thumb: from four people up, an apartment is often cheaper than several rooms.',
     'Faustregel: Zu zweit oder allein ist ein Hotel oft ähnlich teuer oder günstiger.': 'Rule of thumb: for one or two people, a hotel often costs about the same or less.',
     // app-stay.js: Unterkunft und Kosten (IDEEN 286 bis 295)
+    'Last-Minute: Anreise heute': 'Last minute: arrival today',
+    'Last-Minute: Anreise morgen': 'Last minute: arrival tomorrow',
+    'Last-Minute: Anreise in {n} Tagen': 'Last minute: arrival in {n} days',
+    'Im Airbnb-Link nur Sofortbuchung (ohne Warten auf eine Zusage)': 'Instant Book only in the Airbnb link (no waiting for approval)',
+    'Vor dem Buchen: Storno-Regel lesen, Antwortzeit des Gastgebers ansehen und die Ankunftszeit schreiben. Nie außerhalb der Plattform zahlen, auch wenn es eilt.': 'Before booking: read the cancellation policy, check the host’s response time and tell them your arrival time. Never pay outside the platform, even if you are in a hurry.',
     'Unterkunft und Kosten': 'Accommodation and costs',
     'teurer als der Schnitt': 'pricier than average',
     'günstiger als der Schnitt': 'cheaper than average',

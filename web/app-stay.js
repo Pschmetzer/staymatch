@@ -77,6 +77,25 @@
   });
   $('kids').addEventListener('change', () => { if (A.view()) render(); });
 
+  // ---------- 290: Last-Minute ----------
+  const LAST_MINUTE_DAYS = 7;
+  let instant = true;
+  const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  // Tage bis zur Anreise, wenn sie in den nächsten sieben Tagen liegt (bei flexiblen Daten nie)
+  function daysToGo() {
+    const n = Math.round((Date.parse($('checkin').value) - today()) / 864e5);
+    return !$('flexOn').checked && n >= 0 && n <= LAST_MINUTE_DAYS ? n : null;
+  }
+  function lastMinuteHtml() {
+    const n = daysToGo(); if (n == null) return '';
+    const head = n === 0 ? t('Last-Minute: Anreise heute') : n === 1 ? t('Last-Minute: Anreise morgen') : t('Last-Minute: Anreise in {n} Tagen', { n });
+    const only = t('Im Airbnb-Link nur Sofortbuchung (ohne Warten auf eine Zusage)'), tips = t('Vor dem Buchen: Storno-Regel lesen, Antwortzeit des Gastgebers ansehen und die Ankunftszeit schreiben. Nie außerhalb der Plattform zahlen, auch wenn es eilt.');
+    return `<div id="lastMinute"><p><b>⏱️ ${head}</b></p><label class="xcheck"><input type="checkbox" id="lmInstant"${instant ? ' checked' : ''}> ${only}</label><p class="hint">${tips}</p></div>`;
+  }
+  A.linkOpts = o => (instant && daysToGo() != null ? { ...o, instantBook: true } : o);
+  box.addEventListener('change', e => { if (e.target.id === 'lmInstant') { instant = e.target.checked; A.refreshLinks(); } });
+  ['checkin', 'checkout', 'flexOn'].forEach(id => $(id).addEventListener('change', () => { if (A.view()) { render(); A.refreshLinks(); } }));
+
   function render() {
     const v = A.view(), d = A.data();
     if (!v || !d || !v.ranked.length) { box.innerHTML = ''; return; }
@@ -86,12 +105,13 @@
     if (state.city !== key) { state.city = key; state.hotel = null; state.flat = null; } // andere Stadt: eigene Preise verwerfen
     if (c && state.hotel == null) state.hotel = c.hotel;
     const open = [...box.querySelectorAll('details[open]')].map(x => x.id);
-    const parts = [costHtml(c), compareHtml(c)].filter(Boolean);
+    const parts = [lastMinuteHtml(), costHtml(c), compareHtml(c)].filter(Boolean);
     const note = c ? t('Grobe Richtwerte (Stand {year}), nicht gemessen und ohne Gewähr.', { year: esc(values.stand) }) : '';
     const head = t('Unterkunft und Kosten'), foot = note ? `<p class="hint">${note}</p>` : '';
     box.innerHTML = `<div class="card"><h3>${head}</h3>${parts.join('')}${foot}</div>`;
     for (const id of open) if ($(id)) $(id).open = true;
     compare();
+    A.refreshLinks();
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();

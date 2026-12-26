@@ -44,3 +44,20 @@ test('287: Wohnung oder Hotel rechnet Zimmer, Nächte und Schwelle', dom, async 
   $('cmpFlat').value = '100'; $('cmpFlat').dispatchEvent(new w.Event('input', { bubbles: true }));
   assert.match($('cmpOut').textContent, /Wohnung ist .* günstiger/);
 });
+
+const iso = days => { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function setDates(w, from, to) {
+  for (const [id, v] of [['checkin', iso(from)], ['checkout', iso(to)]]) { const el = w.document.getElementById(id); el.value = v; el.dispatchEvent(new w.Event('change', { bubbles: true })); }
+}
+const links = w => [...w.document.querySelectorAll('#results a.btn')].map(a => new URL(a.href).searchParams);
+
+test('290: Anreise in Kürze schaltet Last-Minute ein, der Airbnb-Link verlangt Sofortbuchung (abschaltbar)', dom, async () => {
+  const { w, $ } = await results();
+  setDates(w, 2, 5);
+  assert.match($('lastMinute').textContent, /in 2 Tagen/);
+  assert.ok(links(w).length && links(w).every(q => q.get('ib') === 'true'));
+  $('lmInstant').checked = false; $('lmInstant').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.ok(links(w).every(q => !q.has('ib')));
+  setDates(w, 60, 63);
+  assert.equal($('lastMinute'), null);
+});
