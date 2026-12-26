@@ -54,10 +54,13 @@
     if (!alive()) return { id, ...patch };
     const old = (await getListing(id)) || { id, firstSeen: Date.now(), visits: 0 };
     const item = { ...old, ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
+    // Sterne und 👍/👎 widersprechen sich nie: eine neue Stimme ohne Sterne verwirft unpassende Sterne (4–5 = 👍, 1–2 = 👎, 3 = neutral)
+    if (patch && 'vote' in patch && !('stars' in patch) && item.stars && Math.sign(item.stars - 3) !== (item.vote || 0)) delete item.stars;
+    if (!item.stars) delete item.stars;
     // R6-135: früher gespeicherte Bewertungstexte beim nächsten Schreiben durch die Zählung ersetzen
     if (item.reviewTexts) { item.reviewDup ||= window.StayMatchRank.reviewDupStats(item.reviewTexts); delete item.reviewTexts; }
     // R7 E: Spuren-Pause (Popup): nichts speichern, also auch kein „schon gesehen“. Ausnahme: was du ausdrücklich klickst (👍/👎, Notiz, gebucht)
-    const explicit = patch && ('vote' in patch || 'note' in patch || 'booked' in patch || 'tags' in patch);
+    const explicit = patch && ('vote' in patch || 'stars' in patch || 'note' in patch || 'booked' in patch || 'tags' in patch);
     if (isPaused() && !explicit) return { ...old, ...patch, id, paused: true }; // ohne neuen lastSeen
     try { await chrome.storage.local.set({ [KEY(id)]: item }); cacheChange(KEY(id), item); }
     catch (e) { console.debug('StayMatch: Speichern fehlgeschlagen (Speicher voll?)', e); SMC.saveFailed = true; storageWarning(e); return { ...item, failed: true }; }
@@ -384,6 +387,16 @@
     .lb-msg { position: absolute; color: #d0d0d6; }
     .lb-prev, .lb-next { font-size: 24px; min-width: 40px; min-height: 44px; }
     .row { display: flex; gap: 6px; margin: 6px 0; } .row button { flex: 1; }
+    .game { position: fixed; inset: 0; z-index: 2147483647; overflow: auto; box-sizing: border-box; padding: 12px; background: #141418; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }
+    .game-card { max-width: 720px; margin: 0 auto; box-sizing: border-box; padding: 14px; border-radius: 14px; overflow-wrap: anywhere; --bg: #fff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc; --accent: #5b47d6; --accent-strong: #4a37bd; background: var(--bg); color: var(--fg); }
+    @media (prefers-color-scheme: dark) { .game-card:not(.light) { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; --accent: #9d8cff; } }
+    .game-card.dark { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; --accent: #9d8cff; }
+    .game-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; } .game-head h2 { font-size: 1.2em; margin: 0; min-width: 0; }
+    .game-close { flex: none; min-width: 40px; min-height: 40px; }
+    .game-cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; } .game-item { flex: 1 1 240px; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+    .game-item img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
+    .game-item button { width: 100%; min-height: 40px; margin-top: 6px; }
+    .game input[type=number] { font: inherit; width: 9em; max-width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--bg); color: var(--fg); }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
     @media (max-width: 519px) {
@@ -438,7 +451,7 @@
     for (const n of list) { if (n === at) at = at.nextSibling; else parent.insertBefore(n, at); }
   }
   // ---------- R6-27: große Fotoansicht. Eigener Shadow Root, damit ein Panel-Neuaufbau sie nicht schließt ----------
-  const closeLightbox = () => document.getElementById('sm-lightbox')?.remove();
+  const closeLightbox = () => { for (const id of ['sm-lightbox', 'sm-game']) document.getElementById(id)?.remove(); };
   // photos: Bild-Adressen; loadInto(url, onload, onfail) liefert das <img>; returnFocus() findet den Knopf, der geöffnet hat
   function lightbox({ photos, title, loadInto, returnFocus, links = [], start = 0 }) {
     closeLightbox();
@@ -481,6 +494,33 @@
     root.replaceChildren(...(styled ? [] : [h('style', {}, CSS)]), dialog);
     show(start);
     closeBtn.focus();
+  }
+
+  // R7-651/653: Vollbild-Dialog für die Spiele (games.js). Er ist undurchsichtig, damit die Preise der Seite nicht durchscheinen.
+  function overlay(label, returnFocus) {
+    closeLightbox();
+    const root = host('sm-game');
+    const sheet = sharedSheet();
+    let styled = false;
+    if (sheet) { try { root.adoptedStyleSheets = [sheet]; styled = true; } catch {} }
+    const close = () => { closeLightbox(); returnFocus?.()?.focus?.(); };
+    const body = h('div', { class: 'game-body' });
+    const closeBtn = h('button', { class: 'game-close', 'aria-label': t('game.close'), onclick: close }, '✕');
+    const card = h('div', { class: 'game-card' + themeClass() }, h('div', { class: 'game-head' }, h('h2', {}, label), closeBtn), body);
+    const dialog = h('div', { class: 'game', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, lang: window.StayMatchI18n?.lang() || 'de' }, card);
+    dialog.style.setProperty('--sm-scale', String(scale()));
+    dialog.onkeydown = e => {
+      e.stopPropagation(); // Airbnbs Tastenkürzel sollen hier nicht greifen
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'Tab') { // Fokusfalle
+        const els = [...dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href]')], i = els.indexOf(root.activeElement);
+        e.preventDefault();
+        els[i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + els.length) % els.length]?.focus();
+      }
+    };
+    root.replaceChildren(...(styled ? [] : [h('style', {}, CSS)]), dialog);
+    closeBtn.focus();
+    return { body, close };
   }
 
   // R6-75: Einklappen-Knopf sagt seinen Zustand (aria-expanded) und was ein Klick tut
@@ -607,8 +647,18 @@
   onStop(() => { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', reposition); });
   // R5-124: dieselben Aktionen über chrome.commands, mit selbst gewählten Tasten (Alt+Shift wechselt bei manchen das Tastaturlayout)
   const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK' };
-  chrome.runtime?.onMessage?.addListener((msg, sender) => {
-    if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) keys[COMMANDS[msg.command]]?.();
+  // Popup „Panel wieder einblenden“: geschlossene neu aufbauen, eingeklappte aufklappen (nie einklappen wie Alt+Shift+M)
+  function revealPanels() {
+    if (!showPanels()) return false;
+    for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box?.classList.contains('min')) setMin(box, id, false); }
+    say(t('panel.say.expanded'));
+    return true;
+  }
+  chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
+    if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) {
+      if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
+      else keys[COMMANDS[msg.command]]?.();
+    }
   });
 
   // Kartenverschieben und Zoomen ändert nur diese Parameter (Liste in pool.js); das ist keine neue Suche (Panel und Budgeteingabe bleiben)
@@ -629,7 +679,7 @@
     ];
   }
 
-  const SMC = window.StayMatchContent = { areaLines, alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { areaLines, alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);

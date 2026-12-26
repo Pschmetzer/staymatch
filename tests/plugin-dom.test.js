@@ -210,7 +210,7 @@ test('Manifest: Version wie package.json, keine neuen Berechtigungen, alle Skrip
   assert.deepEqual(m.permissions, ['storage']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
   assert.equal(m.host_permissions, undefined);
   const js = m.content_scripts[0].js;
-  assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'parse.js', 'rank.js', 'hints.js', 'extras.js', 'pool.js', 'reminders.js', 'content-common.js', 'content-search.js', 'content-listing.js']);
+  assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'parse.js', 'rank.js', 'hints.js', 'extras.js', 'pool.js', 'reminders.js', 'content-common.js', 'games.js', 'content-search.js', 'content-listing.js']);
   for (const f of m.content_scripts.flatMap(c => c.js)) assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'extension', f)), f);
 });
 
@@ -297,7 +297,7 @@ test('R5-129: Plakette per Tastatur, Enter öffnet die Begründung im Panel', { 
   const b = doc.querySelector('[data-staymatch-badge]');
   assert.equal(b.getAttribute('role'), 'button');
   assert.equal(b.getAttribute('tabindex'), '0');
-  // R6-69: der Name nennt zuerst, was die Zahl bedeutet; die sichtbare Zahl muss darin vorkommen
+  // R6-68/69: der Name nennt zuerst, was die Zahl bedeutet; die sichtbare Zahl muss darin vorkommen
   assert.ok(b.getAttribute('aria-label').startsWith(`StayMatch Passt-Wert ${b.textContent} von 100. `), b.getAttribute('aria-label'));
   b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item[role="status"] b'));

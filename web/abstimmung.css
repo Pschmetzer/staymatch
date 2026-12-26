@@ -1,0 +1,8 @@
+/* Abstimmung zu einer Unterkunft (abstimmung.html), baut auf legal.css auf */
+[hidden]{display:none!important}
+input{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-width:100%}
+button{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#link{width:100%}
