@@ -177,7 +177,7 @@ for (const key of todo) {
       const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);
       // Ohne Zusatzdaten: eine Datei, die schon welche hat, bleibt unverändert; sonst geht es ohne sie weiter
       const full = await enrich(geo.bbox, FIELDS, rows).catch(e => {
-        if (old && EXTRA_COLUMNS.some(f => old.fields.includes(f))) throw e;
+        if (old && EXTRA_COLUMNS.some(f => f !== 'coast' && old.fields.includes(f))) throw e;
         console.warn('  Zusatzdaten nicht geholt:', e.message);
         return { fields: FIELDS, rows };
       });

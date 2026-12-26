@@ -144,6 +144,9 @@
   // R6-300: wie weit ein Ort für die Wertung zählt, als Anteil am gewählten Umkreis (bei 800 m: Cafés 400 m, Sehenswertes 1500 m).
   // Nur die Wertung (sums): Anzahlen, „nächste“ und Veto gelten weiter im gewählten Umkreis. ÖPNV zählt nach Weg zur nächsten Station.
   const REACH = { sights: 1.875, photo: 1.875 }, CAFE_REACH = 0.5;
+  // Küstenstädte (Viertel mit coast): ein Strand zählt beim Chillen dreifach und reicht weiter, so zählt auch der Weg dorthin
+  const BEACH_WEIGHT = 3, BEACH_REACH = 1.875;
+  const isBeach = p => !!(p.tags && p.tags.natural === 'beach');
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
   function scoreAreas(areas, pois, radius = RADIUS.area, refAreas = areas) { // refAreas: schon bewertete Viertel als Bezug (Punkt-Check, R5-161)
     const keys = Object.keys(CATEGORIES);
@@ -151,7 +154,7 @@
     const zero = () => Object.fromEntries(keys.map(k => [k, 0]));
     // Raster, damit nicht jedes Viertel jeden Ort prüft (Großstadt: 250 × 14 000)
     const lat0 = areas.length ? areas.reduce((x, a) => x + a.lat, 0) / areas.length : 0;
-    const far = radius * Math.max(...Object.values(REACH));
+    const far = radius * Math.max(BEACH_REACH, ...Object.values(REACH));
     const cy = far * 1.2 / 111320, cx = far * 1.2 / (111320 * Math.cos(lat0 * Math.PI / 180));
     const grid = new Map(), tgrid = new Map(), TR = 1500, ty = TR / 111320, tx = TR / (111320 * Math.cos(lat0 * Math.PI / 180));
     const put = (g, k, p) => (g.get(k) || g.set(k, []).get(k)).push(p);
@@ -165,8 +168,9 @@
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         for (const p of grid.get(`${gy + dy},${gx + dx}`) || []) {
           const d = distM(a, p);
-          const reach = radius * (isCafe(p) ? CAFE_REACH : REACH[p.cat] || 1);
-          const w = poiWeight(p), edge = Math.max(0, d - Math.sqrt(areaOf(p)) / 2); // große Fläche: der Rand ist näher als die Mitte
+          const beach = a.coast && p.cat === 'chill' && isBeach(p);
+          const reach = radius * (beach ? BEACH_REACH : isCafe(p) ? CAFE_REACH : REACH[p.cat] || 1);
+          const w = poiWeight(p) * (beach ? BEACH_WEIGHT : 1), edge = Math.max(0, d - Math.sqrt(areaOf(p)) / 2); // große Fläche: der Rand ist näher als die Mitte
           if (edge <= reach) a.sums[p.cat] += w * (1 - 0.5 * (edge / reach)); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
           if (d > radius) continue;
           a.counts[p.cat]++;

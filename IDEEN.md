@@ -88,7 +88,7 @@ Ideen dazu:
 60. ✅ 🟠 Ruhe als eigene Kategorie: Nähe zu Nachtclubs, Hauptstraßen, Bahngleisen als Lärmabzug für Chill-Typen. (M) Status: PR (Hauptstraßen und Gleise als Lärmabzug für Chill und in der Ruhe-Schätzung, Clubs zählten schon; die Daten holt erst der nächste Vorab-Abruf) [dc-task:0797310388]
 61. ✅ 🟠 Nachtleben-Qualität: Öffnungszeiten (`opening_hours`) auswerten – Bars bis 2 Uhr zählen mehr. (M) Status: PR (Bars und Clubs mit Öffnung bis mindestens 2 Uhr zählen 1,5-fach; die Öffnungszeiten holt erst der nächste Vorab-Abruf) [dc-task:1556175111]
 62. ✅ 🟠 Sehenswürdigkeiten nach Bekanntheit gewichten (Wikidata-Sitelinks, Wikipedia-Seitenaufrufe). (M) Status: PR (Wikidata-Sitelinks beim Vorab-Abruf, bis dahin zählt ein Ort mit Wikidata-Eintrag 1,25-fach; Seitenaufrufe nicht ausgewertet) [dc-task:4064539667]
-63. 🟠 Strände zählen bei Küstenstädten stärker; Entfernung zum Strand als eigener Wert. (S)
+63. ✅ 🟠 Strände zählen bei Küstenstädten stärker; Entfernung zum Strand als eigener Wert. (S) Status: PR (in Barcelona, Málaga und Palma zählt ein Strand dreifach und reicht weiter; die Strandentfernung wird schon angezeigt) [dc-task:2224109317]
 64. 🟠 ÖPNV: Fahrzeit vom Viertel zu den Top-Sehenswürdigkeiten statt nur Anzahl Stationen. (L)
 65. 🟠 Fahrzeit zwischen den Lieblingsorten jeder Person (Isochronen über OpenRouteService/OSRM). (L)
 66. 🟠 Unterkunftspreise je Viertel (aus Plugin-Daten oder Inside-Airbnb-Datensätzen) in die Wertung. (M)

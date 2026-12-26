@@ -99,6 +99,7 @@ export function buildCity(meta, fields, rows) {
   const reduced = meta.reduced && meta.reduced.length ? [...meta.reduced] : null;
   const ex = applyAreasExtra(fields, rows, meta.extras, meta.center);
   let src = ex.rows;
+  if (COASTAL.includes(meta.key)) ({ fields, rows: src } = markCoast(fields, src));
   if (reduced && reduced.includes('unnamedGarden')) {
     const iL = fields.indexOf('leisure'), iN = fields.indexOf('name');
     src = src.filter(r => !(r[iL] === 'garden' && !String(r[iN] || '').trim()));
@@ -118,7 +119,15 @@ export function buildCity(meta, fields, rows) {
 
 // ---- Zusatzdaten (zweite Abfrage, nur beim Vorabladen): Werte, die die CSV-Abfrage nicht liefern kann. ----
 // Sie stehen in eigenen Spalten (positive Zahlen, leer = unbekannt); ältere Dateien ohne sie werten wie bisher.
-export const EXTRA_COLUMNS = ['area', 'noise', 'late', 'fame'];
+export const EXTRA_COLUMNS = ['area', 'noise', 'late', 'fame', 'coast'];
+// Küstenstädte unter den Vorab-Städten (Strände zählen dort stärker), auch ohne Küstenlinie aus der zweiten Abfrage
+export const COASTAL = ['barcelona', 'malaga', 'palma'];
+// Alle Viertelzeilen mit coast = 1 versehen. Wiederholbar.
+export function markCoast(fields, rows) {
+  const all = fields.includes('coast') ? fields : [...fields, 'coast'];
+  const iC = all.indexOf('coast'), iP = all.indexOf('place');
+  return { fields: all, rows: rows.map(r => { const c = all.map((f, i) => r[i] ?? ''); if (c[iP]) c[iC] = 1; return c; }) };
+}
 const PARK_FILL = 0.6; // grob: Anteil der Bounding-Box, den ein Park füllt
 const NOISE_M = 200; // Umkreis um den Viertelpunkt, in dem Straßen und Gleise zählen
 const NOISE_FULL = 1000; // so viele Meter Hauptstraße/Gleis im Umkreis = lauteste Stufe (100)
@@ -130,7 +139,8 @@ export function enrichQuery(bbox) {
   return `[out:json][timeout:90];
 nwr["leisure"~"^(park|garden)$"](${b});out tags bb;
 (way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b}););out tags geom;
-nwr["amenity"~"^(bar|pub|biergarten|nightclub)$"]["opening_hours"](${b});out tags center;`;
+nwr["amenity"~"^(bar|pub|biergarten|nightclub)$"]["opening_hours"](${b});out tags center;
+way["natural"="coastline"](${b});out tags center 5;`;
 }
 
 const midOf = e => e.center ? e.center : e.bounds ? { lat: (e.bounds.minlat + e.bounds.maxlat) / 2, lon: (e.bounds.minlon + e.bounds.maxlon) / 2 } : { lat: e.lat, lon: e.lon };
@@ -194,7 +204,7 @@ export function applyEnrichment(fields, rows, elements, sitelinks = {}) {
       r[I.noise] = 1 + Math.round(Math.min(1, len / NOISE_FULL) * 100);
     }
   }
-  return { fields: all, rows: out };
+  return elements.some(e => e.tags && e.tags.natural === 'coastline') ? markCoast(all, out) : { fields: all, rows: out };
 }
 
 // Spalten, deren Werte bleiben, wie sie sind (0 = leer); alle anderen außer lat/lon bekommen ein Wörterbuch

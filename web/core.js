@@ -236,7 +236,7 @@
       if (isArea(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
-        if (!dup) areas.push({ name: t.name, lat, lon, key, ...(t.noise ? { noise: +t.noise } : {}) });
+        if (!dup) areas.push({ name: t.name, lat, lon, key, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}) });
         else if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
         // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
       }

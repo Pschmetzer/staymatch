@@ -86,3 +86,14 @@ test('Bekanntheit: bekannte Sehenswürdigkeiten zählen mehr; Sitelinks kommen n
   const r = D.applyEnrichment(fields, rows, [], D.sitelinkCounts({ entities: { Q1: { sitelinks: { dewiki: {}, enwiki: {} } } } }));
   assert.equal(r.rows[0][r.fields.indexOf('fame')], 2);
 });
+
+test('Küstenstadt: Strand zählt dreifach und auch etwas weiter weg', async () => {
+  const beach = (lat) => [{ lat, lon: 2.16, cat: 'chill', tags: { natural: 'beach' } }];
+  const sum = (area, lat) => SM.scoreAreas([area], beach(lat), 800)[0].sums.chill;
+  assert.ok(sum({ ...A(), coast: 1 }, 41.4003) > 2.9 * sum(A(), 41.4003));
+  assert.equal(sum(A(), 41.41), 0); // ~1100 m, außerhalb des Umkreises
+  assert.ok(sum({ ...A(), coast: 1 }, 41.41) > 0);
+  const D = await import('../scripts/city-data.mjs');
+  const r = D.applyEnrichment(['lat', 'lon', 'place', 'name'], [[41.4, 2.16, 'suburb', 'V']], [{ center: { lat: 41.39, lon: 2.2 }, tags: { natural: 'coastline' } }]);
+  assert.equal(r.rows[0][r.fields.indexOf('coast')], 1);
+});
