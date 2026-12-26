@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { bootApp, hasDom, until, web } = require('./helpers/app-dom');
+const { bootApp, hasDom, search, until, web } = require('./helpers/app-dom');
 const X = require('../web/app-reise.js');
 require('../web/core.js');
 require('../web/scoring.js');
@@ -26,4 +26,14 @@ test('Ein Teilen-Link zeigt „Tom: Chill → Party“, Rückgängig nimmt den H
   assert.match(w.document.getElementById('linkDiff').textContent, /Tom: Chill → Party$/);
   w.document.getElementById('undoBtn').click();
   assert.equal(w.document.getElementById('linkDiff').hidden, true);
+});
+
+test('IDEEN 835: jede Karte hat „Fehlt hier was?“ mit dem OSM-Editor an ihrer Stelle', { skip: !hasDom && 'jsdom fehlt' }, async () => {
+  const w = bootApp();
+  w.eval(fs.readFileSync(path.join(web, 'app-reise.js'), 'utf8'));
+  await search(w, 'Rom');
+  await until(() => w.document.querySelector('.xmissing a'));
+  const links = [...w.document.querySelectorAll('.xmissing a')];
+  assert.equal(links.length, w.document.querySelectorAll('#results article').length);
+  assert.match(links[0].href, /openstreetmap\.org\/edit\?editor=id#map=18\/41\.\d{5}\/12\.\d{5}$/);
 });

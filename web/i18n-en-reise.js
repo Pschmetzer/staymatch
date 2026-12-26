@@ -158,6 +158,8 @@
     '{name}: Gewichte geändert': '{name}: weights changed',
     'Geändert gegenüber deiner vorigen Version: {list}': 'Changed since your previous version: {list}',
     'Ruhig': 'Quiet',
+    'Fehlt hier was? Im OSM-Editor eintragen': 'Something missing here? Add it in the OSM editor',
+    '(öffnet in neuem Tab)': '(opens in a new tab)',
     // Anlass (app-anlass.js, IDEEN 809 bis 813)
     'kein besonderer Anlass': 'no special occasion',
     'Anlass': 'Occasion',

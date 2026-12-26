@@ -511,6 +511,12 @@
   // Zeile auf einer Ergebniskarte (vor den Knöpfen), ersetzt die eigene vom letzten Mal
   const cardRow = (art, cls) => { art.querySelector('.' + cls)?.remove(); const row = el('div', { className: 'muted ' + cls }); art.querySelector('.actions')?.before(row); return row; };
 
+  // IDEEN 835: „Fehlt hier was?“ öffnet den OSM-Editor am Viertel, ohne Vorlage (anders als „Fehlt ein Viertel?“, app-extra.js)
+  onCard.push((a, art) => {
+    const href = `https://www.openstreetmap.org/edit?editor=id#map=18/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
+    cardRow(art, 'xmissing').append(el('a', { className: 'sub2', href, target: '_blank', rel: 'noopener' }, t('Fehlt hier was? Im OSM-Editor eintragen'), el('span', { className: 'sr', textContent: ' ' + t('(öffnet in neuem Tab)') })));
+  });
+
   // Städteprofile der vorab geladenen Städte (web/twins.json), erst geholt, wenn jemand sie braucht
   let twins = null;
   const twinData = () => twins || (twins = fetch('/twins.json').then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(j => j.cities).catch(e => { twins = null; throw e; }));
