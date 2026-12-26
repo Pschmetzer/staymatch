@@ -121,6 +121,21 @@
   }
 
   const REF_MIN = { clubs: 6 }; // seltene Kategorie: ein einzelner Club ist noch nicht „voll davon“
+  // Saison (I-85): außerhalb der Badesaison zählen Strände und Strandbars in der Wertung nur zu 30 %. Anzahlen und Veto bleiben.
+  // Nordhalbkugel November bis März, Südhalbkugel Mai bis September, in den Tropen nie. month: 1..12.
+  const OFF_WEIGHT = 0.3, BEACH_BAR_M = 150, BEACH_BAR_NAME = /beach|strand|chiringuito|xiringuito|playa|platja|praia|plage|spiaggia/i;
+  const offSeason = (month, lat) => Math.abs(lat) >= 23.5 && (lat > 0 ? [11, 12, 1, 2, 3] : [5, 6, 7, 8, 9]).includes(month);
+  // Merkt an jedem Ort den Faktor p.f (scoreAreas), ohne Nebensaison wird er entfernt
+  function markSeason(pois, off) {
+    const beaches = off ? pois.filter(p => p.tags && p.tags.natural === 'beach') : [];
+    for (const p of pois) {
+      delete p.f;
+      if (!off) continue;
+      const bar = p.cat === 'party' && (BEACH_BAR_NAME.test(p.name || '') || beaches.some(b => distM(b, p) <= BEACH_BAR_M));
+      if (bar || (p.tags && p.tags.natural === 'beach')) p.f = OFF_WEIGHT;
+    }
+    return pois;
+  }
   // areas: [{name, lat, lon}], pois: [{lat, lon, cat}] -> areas mit counts + normierten Werten (0..1) + nächster Ort je Kategorie
   // R6-300: wie weit ein Ort für die Wertung zählt, als Anteil am gewählten Umkreis (bei 800 m: Cafés 400 m, Sehenswertes 1500 m).
   // Nur die Wertung (sums): Anzahlen, „nächste“ und Veto gelten weiter im gewählten Umkreis. ÖPNV zählt nach Weg zur nächsten Station.
@@ -147,10 +162,10 @@
         for (const p of grid.get(`${gy + dy},${gx + dx}`) || []) {
           const d = distM(a, p);
           const reach = radius * (isCafe(p) ? CAFE_REACH : REACH[p.cat] || 1);
-          if (d <= reach) a.sums[p.cat] += 1 - 0.5 * (d / reach); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
+          if (d <= reach) a.sums[p.cat] += (p.f ?? 1) * (1 - 0.5 * (d / reach)); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
           if (d > radius) continue;
           a.counts[p.cat]++;
-          if (d <= near) a.nearSums[p.cat] += 1 - 0.5 * (d / near); // gleicher Abfall, nur im kleinen Umkreis (R5-55)
+          if (d <= near) a.nearSums[p.cat] += (p.f ?? 1) * (1 - 0.5 * (d / near)); // gleicher Abfall, nur im kleinen Umkreis (R5-55)
           if (a.nearest[p.cat] === null || d < a.nearest[p.cat]) a.nearest[p.cat] = Math.round(d);
         }
       }
@@ -1236,5 +1251,5 @@
     const keys = KEYS.filter(k => ppl.some(p => wOf(p)[k] > 0)).slice(0, 5);
     return { title: `${i + 1}. ${a.name}`, sub: `${city} · ${a.group.total}/100 · ${verdict(a.group.total)}`, bars: keys.map(k => [cl(k), Math.round(a.norm[k] * 100)]), line: summary(a, ppl).slice(0, 70), foot: 'staymatch.pro' };
   }
-  Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, typeSwitches, switchText, confidence, cityStory, osmEditUrl, shareCardData });
+  Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, typeSwitches, switchText, offSeason, markSeason, confidence, cityStory, osmEditUrl, shareCardData });
 })(typeof window !== 'undefined' ? window : globalThis);

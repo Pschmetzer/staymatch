@@ -110,7 +110,7 @@ Ideen dazu:
 82. ✅ 🟠 Unit-Tests für `personScore`, `groupScore`, `pickDiverse`, `nights`, `airbnbUrl`. (S)
 83. 🟠 Testdaten (z. B. Barcelona-CSV) im Repo, damit Tests ohne Netz laufen. (S)
 84. ✅ 🟠 Scoring-Gewichte in eine JSON-Datei auslagern, damit man sie ohne Code ändern kann. (S) (Status: PR; `shared/weights.json`, `node scripts/sync-core.mjs` übernimmt sie) [dc-task:3704805707]
-85. 🟠 Saisonalität: Strandbars im November weniger wert. (M)
+85. ✅ 🟠 Saisonalität: Strandbars im November weniger wert. (M) (Status: PR; `markSeason` in `web/scoring.js`: November bis März (Südhalbkugel Mai bis September) zählen Strände und Strandbars zu 30 %; Strandbar = Bar bis 150 m vom Strand oder mit passendem Namen; Stadtseiten und Städtevergleich rechnen ohne Datum und bleiben gleich) [dc-task:0880710251]
 86. 🟠 Wetter für den Zeitraum (Open-Meteo, kostenlos) und Empfehlung „Indoor-lastiges Viertel“ bei Regen. (M)
 87. 🟠 Events im Zeitraum (Festivals, Konzerte, Messen) – Hinweis „Preise steigen, Viertel voll“. (L)
 88. 🟠 Feiertage im Zielland (Nager.Date API) – Museen geschlossen? (S)

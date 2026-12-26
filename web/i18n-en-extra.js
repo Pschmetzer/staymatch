@@ -39,6 +39,7 @@
     'Lokale mit Angabe in OpenStreetMap: {v} vegan, {g} vegetarisch oder vegan.': 'Places tagged in OpenStreetMap: {v} vegan, {g} vegetarian or vegan.',
     'Rollstuhlgerecht: {n} von {all} Orten mit Angabe (laut OpenStreetMap, ohne Angabe heißt unbekannt).': 'Wheelchair accessible: {n} of {all} places with information (per OpenStreetMap; no tag means unknown).',
     'Bars mit Angabe zum Rauchen: {free} drinnen rauchfrei, {room} mit Raucherraum, {inside} mit Rauchen (laut OpenStreetMap).': 'Bars with smoking information: {free} smoke-free inside, {room} with a smoking room, {inside} allow smoking (per OpenStreetMap).',
+    'Außerhalb der Badesaison: Strände und Strandbars zählen in der Wertung weniger.': 'Outside the swimming season: beaches and beach bars count less in the score.',
     '1 Spielplatz im Umkreis': '1 playground nearby',
     '{n} Spielplätze im Umkreis': '{n} playgrounds nearby',
     'Kompakt als Tabelle': 'Compact table',

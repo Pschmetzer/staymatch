@@ -924,7 +924,7 @@ function scoreInWorker(data, r) {
         const v = (/[?&]v=([0-9a-f]+)/.exec(src('app.js')) || [])[1] || ''; // Inhalts-Hash des Builds, damit ein alter Worker nie zu neuen Skripten läuft
         scoreWorker = new Worker(`/score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
       }
-      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat, cafe: !!(p.tags && p.tags.amenity === 'cafe') })) }); scoreSent = data; }
+      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat, cafe: !!(p.tags && p.tags.amenity === 'cafe'), f: p.f })) }); scoreSent = data; }
       const id = ++scoreSeq, w = scoreWorker;
       const done = (e) => {
         if (!e.data || e.data.id !== id) return;
@@ -939,11 +939,15 @@ function scoreInWorker(data, r) {
   });
 }
 let computeToken = 0;
+// Reisemonat (flexibel oder Anreise) außerhalb der Badesaison? Strände und Strandbars zählen dann weniger.
+const seasonOff = () => SM.offSeason($('flexOn').checked ? FLEX.indexOf($('flexMonth').value) + 1 : +$('checkin').value.slice(5, 7), lastData.geo.lat);
+for (const id of ['checkin', 'flexOn', 'flexMonth']) $(id).addEventListener('change', () => { if (lastData && lastView && seasonOff() !== lastData.off) compute(); });
 function compute() {
   if (!lastData) return;
   const { areas, pois } = lastData;
   if (!people.length) { computeToken++; clearResults(t('Mindestens eine Person nötig. Füge links jemanden hinzu.')); return; }
-  const r = radius(), token = ++computeToken;
+  const r = radius(), token = ++computeToken, off = seasonOff();
+  if (lastData.off !== off) { SM.markSeason(pois, off); lastData.off = off; lastData.scoredR = null; scoreSent = null; }
   if (lastData.scoredR === r) return computeRest(r);
   if (typeof Worker === 'undefined' || areas.length * pois.length < WORKER_MIN) { SM.scoreAreas(areas, pois, r); lastData.scoredR = r; return computeRest(r); }
   const data = lastData;
