@@ -14,7 +14,11 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Einstellungen auf mehreren Geräten (R8-A8)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Lage im Viertel (R8-A9)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Panel und Unterkunftsseite nennen eine bekannte Sehenswürdigkeit des Viertels; die Unterkunftsseite zeigt auch den Abstand zum Viertelzentrum. Dafür nach dem Update im Viertel-Finder einmal neu suchen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Einstellungen auf mehreren Geräten (R8-A8)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: In den Optionen lässt sich einschalten, dass Anzeige-Einstellungen über das Chrome-Konto abgeglichen werden (Standard aus). Verlauf, Notizen und Reise bleiben auf dem Gerät.&lt;/li&gt;
 &lt;/ul&gt;

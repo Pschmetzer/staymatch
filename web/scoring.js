@@ -713,11 +713,21 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas }) {
+  // R8-A9: bekannteste Sehenswürdigkeit je Viertel fürs Plugin: benannt, im Umkreis, mit Wikidata-Eintrag vor ohne, dann die nächste
+  function topPoi(a, sights, r) {
+    let best = null, bd = Infinity, known = false;
+    for (const p of sights) {
+      const d = distM(a, p), k = !!(p.tags && p.tags.wikidata);
+      if (d <= r && (k !== known ? k : d < bd)) { best = p; bd = d; known = k; }
+    }
+    return best ? { poi: String(best.name).slice(0, 60), poiM: Math.round(bd) } : {};
+  }
+  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois = [], r = RADIUS.area }) {
+    const sights = pois.filter(p => p.cat === 'sights' && p.name);
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
       areas: areas.map(a => {
         const j = a.group.scores.indexOf(a.group.min);
-        return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };
+        return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null, ...topPoi(a, sights, r) };
       }) };
   }
 
