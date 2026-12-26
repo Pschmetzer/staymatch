@@ -210,7 +210,7 @@ Ideen dazu:
 
 ## 7. Chrome-Erweiterung: Verbesserungen 🧩
 
-170. 🟠 Eigene Reisen erfassen: Seite „Reisen“ auslesen, wenn du sie öffnest → „wo war ich schon“. (S)
+170. [rejected: das Plugin ist auf /trips* bewusst ausgeschlossen (R8 E5, Datensparsamkeit, per Test gesichert); „wo war ich schon“ deckt die Markierung „gebucht“ ab] 🟠 Eigene Reisen erfassen: Seite „Reisen“ auslesen, wenn du sie öffnest → „wo war ich schon“. (S) [dc-task:1588373651]
 171. 🟠 Wunschlisten auslesen, wenn du sie öffnest. (S)
 172. 🟠 Eigene geschriebene Bewertungen auslesen → stärkstes Geschmackssignal. (S)
 173. ✅ 🟠 Suchseiten bewerten (siehe Abschnitt 0). (M)
