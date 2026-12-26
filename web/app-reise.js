@@ -155,6 +155,17 @@
     return Math.round(cap(100 - cap(cobble * 150, 45) - cap(steps * 5, 25) - cap(steep * 5, 15) - cap(((slope || 0) - 3) * 3, 25) - cap((dist - 800) / 100, 20), 100));
   };
 
+  // ---------- Viertel-Zwilling (I-787): „wie Prenzlauer Berg“, verglichen mit denselben Werten wie web/twins.json ----------
+  const plan = () => root.StayMatchPlan || require('./plan.js');
+  api.TWIN_FAR = 1.5; // Abstand der Profile; darüber ist es nicht mehr ähnlich (etwa 8 von 10 Vierteln liegen darunter)
+  // twins.json zählt im Umkreis von 800 m: Zahlen eines anderen Umkreises auf die Fläche umrechnen
+  api.profileAt = (counts, r = 800) => plan().profileOf(counts).map(n => n * (800 / r) ** 2);
+  api.twinOf = (counts, r, home, cities) => {
+    const P = plan(), here = api.profileAt(counts, r), hit = P.closest(here, home.areas, P.scaleOf(cities));
+    if (!hit || hit.d > api.TWIN_FAR) return null;
+    return { name: hit.name, d: hit.d, here: here.map(Math.round), there: home.areas.find(a => a[0] === hit.name).slice(1) };
+  };
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -393,4 +404,84 @@
   $('rFrom').addEventListener('change', render);
   for (const id of ['checkin', 'checkout', 'flexOn', 'kids', 'babys']) $(id).addEventListener('change', render);
   render();
+})(typeof window !== 'undefined' ? window : globalThis);
+// StayMatch Viertel-Finder: Extras für die Gruppe (I-787 bis I-808). Hier, weil app.html in offenen Pull Requests liegt.
+// Rechnungen stehen oben in StayMatchTrip; Zugriff auf die App nur über window.SMApp.
+(function (root) {
+  const doc = root.document, A = root.SMApp, SM = root.StayMatch, X = root.StayMatchTrip;
+  if (!doc || !A || !SM || !X || !doc.getElementById('excluded')) return;
+  const I = root.StayMatchI18n, { t } = I, esc = SM.escapeHtml;
+  const $ = id => doc.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(doc.createElement(tag), props); e.append(...kids); return e; };
+  const btn = text => el('button', { type: 'button', className: 'link', textContent: text });
+  const note = text => el('p', { className: 'hint', textContent: text });
+  const status = () => { const p = el('p', { className: 'hint' }); p.setAttribute('role', 'status'); return p; };
+  const field = (label, control) => el('label', { className: 'blk' }, label + ' ', control);
+  const select = options => el('select', {}, ...options.map(([value, textContent]) => el('option', { value, textContent })));
+  // Aufklappbarer Abschnitt mit eigener id
+  const fold = (id, title) => { const body = el('div', { className: 'body' }), d = el('details', { id, className: 'xbox' }, el('summary', { textContent: title }), body); return { d, body }; };
+  const typeName = k => t(SM.PRESETS[k].label), catName = k => t(SM.CATEGORIES[k].label);
+  const render = []; // je Funktion: (Ansicht, Daten) => nach jeder neuen Wertung
+  const onCard = []; // je Funktion: (Viertel, Karte, Ansicht, Daten) => zeichnet ihre Zeile
+  // Zeile auf einer Ergebniskarte (vor den Knöpfen), ersetzt die eigene vom letzten Mal
+  const cardRow = (art, cls) => { art.querySelector('.' + cls)?.remove(); const row = el('div', { className: 'muted ' + cls }); art.querySelector('.actions')?.before(row); return row; };
+
+  // Städteprofile der vorab geladenen Städte (web/twins.json), erst geholt, wenn jemand sie braucht
+  let twins = null;
+  const twinData = () => twins || (twins = fetch('/twins.json').then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(j => j.cities).catch(e => { twins = null; throw e; }));
+  const HOME = 'sm_home';
+  const homeKey = () => { const k = A.store.get(HOME, ''); return typeof k === 'string' ? k : ''; };
+  const homeSelects = [];
+  // Auswahl „Eure Stadt“: füllt sich beim ersten Aufklappen, gilt für Zwilling und Heimat-Eichung
+  function homeSelect(section, onChange) {
+    const sel = select([['', t('bitte wählen')]]), msg = status();
+    const fill = async () => {
+      if (sel.options.length > 1) return;
+      try {
+        const cities = await twinData();
+        if (sel.options.length > 1) return;
+        for (const [k, c] of Object.entries(cities).sort((a, b) => a[1].name.localeCompare(b[1].name))) sel.append(el('option', { value: k, textContent: c.name }));
+        sel.value = homeKey(); msg.textContent = '';
+      } catch (e) { console.debug(e); msg.textContent = t('Die Städteprofile sind gerade nicht erreichbar.'); }
+    };
+    section.d.addEventListener('toggle', fill);
+    sel.addEventListener('focus', fill);
+    sel.onchange = () => { A.store.set(HOME, sel.value); for (const [other, f] of homeSelects) { other.value = sel.value; f(); } };
+    homeSelects.push([sel, onChange]);
+    section.body.append(field(t('Eure Stadt'), sel), msg);
+    return { sel, fill };
+  }
+
+  // ---------- Viertel-Zwilling ----------
+  const twin = fold('xTwin', t('🪞 Viertel-Zwilling: mit zu Hause vergleichen'));
+  twin.body.append(note(t('Neben jedem Viertel steht das ähnlichste Viertel eurer Stadt, nach Zahl der Bars, Lokale, Parks, Sehenswürdigkeiten, Läden, Kultur und Haltestellen (OpenStreetMap). Zur Wahl stehen die vorab geladenen Städte.')));
+  const drawCards = () => {
+    const v = A.view(), d = A.data(); if (!v || !d) return;
+    v.ranked.forEach((a, i) => { const art = $('area-' + i); if (art) for (const f of onCard) try { f(a, art, v, d); } catch (e) { console.debug(e); } });
+  };
+  homeSelect(twin, () => drawCards());
+  onCard.push(async (a, art, v, d) => {
+    art.querySelector('.xtwin')?.remove();
+    const key = homeKey(); if (!key) return;
+    const cities = await twinData(), home = cities[key];
+    if (!home || !art.isConnected || SM.cityKeys(d.geo.name).includes(key)) return; // nicht mit sich selbst vergleichen
+    const hit = X.twinOf(a.counts, v.r, home, cities), row = cardRow(art, 'xtwin');
+    const o = { area: a.name, twin: hit && hit.name, city: home.name };
+    if (!hit) { row.textContent = '🪞 ' + t('In {city} gibt es kein wirklich ähnliches Viertel.', o); return; }
+    const cats = root.StayMatchPlan.TWIN_CATS;
+    const values = el('details', {}, el('summary', { textContent: '🪞 ' + t('{area} ist wie {twin} ({city})', o) }),
+      el('ul', {}, ...cats.map((k, i) => el('li', { textContent: t('{what}: {here} hier, {there} dort', { what: catName(k), here: hit.here[i], there: hit.there[i] }) }))));
+    row.append(values);
+  });
+
+  const extras = el('div', { id: 'xtras', hidden: true }, twin.d);
+  $('excluded').after(extras);
+  addEventListener('staymatch:render', () => {
+    const v = A.view(), d = A.data();
+    extras.hidden = !v || !v.ranked.length;
+    if (!v || !d) return;
+    for (const f of render) try { f(v, d); } catch (e) { console.debug(e); }
+    drawCards();
+  });
+  // @extras-end
 })(typeof window !== 'undefined' ? window : globalThis);

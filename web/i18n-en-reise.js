@@ -104,6 +104,14 @@
     'Steigung im Viertel: typisch {n} %': 'Slope in the neighbourhood: typically {n} %',
     'Steigung im Viertel: nicht bekannt': 'Slope in the neighbourhood: unknown',
     'Rollkoffer-Wert': 'Suitcase score',
+    'bitte wählen': 'please choose',
+    'Die Städteprofile sind gerade nicht erreichbar.': 'The city profiles are not available right now.',
+    'Eure Stadt': 'Your home city',
+    '🪞 Viertel-Zwilling: mit zu Hause vergleichen': '🪞 Neighbourhood twin: compare with home',
+    'Neben jedem Viertel steht das ähnlichste Viertel eurer Stadt, nach Zahl der Bars, Lokale, Parks, Sehenswürdigkeiten, Läden, Kultur und Haltestellen (OpenStreetMap). Zur Wahl stehen die vorab geladenen Städte.': 'Next to each neighbourhood you see the most similar one in your home city, by the number of bars, places to eat, parks, sights, shops, culture and stops (OpenStreetMap). You can choose from the preloaded cities.',
+    'In {city} gibt es kein wirklich ähnliches Viertel.': 'There is no really similar neighbourhood in {city}.',
+    '{area} ist wie {twin} ({city})': '{area} is like {twin} ({city})',
+    '{what}: {here} hier, {there} dort': '{what}: {here} here, {there} there',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
