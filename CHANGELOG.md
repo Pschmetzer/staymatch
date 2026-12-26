@@ -4,6 +4,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)
+- Am Handy bleibt die Suchleiste unten sichtbar, auch über der Tastatur; Haken und Aufklapper lassen sich leichter antippen.
+- Städtevergleich: zwei Städte direkt gegeneinander, mit Zahl guter Viertel und Spanne in der Gruppe.
+- Der Vergleich nennt Abstand zur Bahn und zum Zentrum sowie die Preislage und bleibt beim Umsortieren offen.
+- Wunsch „Ruhig“: Bars und Clubs zählen weniger. Wunsch „Luxus“: Budget-Passung statt „Geheimtipp“.
+- Balken und Netzdiagramm zeigen den Anteil am Spitzenwert der Stadt; den Fairness-Regler gibt es nur mit Mitreisenden.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)
 - Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.
 - Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.
@@ -80,6 +89,31 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - „Nicht eingezäunt“ gilt nicht mehr als eingezäunter Garten; mit Hund gibt es dann einen Hinweis zum Nachfragen.
 - „Rauchen erlaubt“ ist jetzt eine Warnung (außer du rauchst); Verbote wie „No smoking allowed“ lösen sie nicht mehr aus.
 - Warnung, wenn in einer Stadt mit Registrierpflicht (z. B. Paris, Barcelona, Berlin, Rom) im gelesenen Text keine Nummer steht.
+
+### Gebucht, Vorkasse, Partner-Geschmack, Familien (R7-562, R7-563, R7-574 bis R7-579)
+- Plugin: Ist die Anreise schon gebucht, rankt das Panel nicht mehr und zeigt die Reise; „Trotzdem weiter suchen“ hebt das auf.
+- Der Vorkasse-Text teilt auf Wunsch nach Nächten je Person und nennt den nächsten Freitag als Zahltag.
+- Popup: JSON-Export des Partners laden, gemeinsamer Geschmack und „Wo ihr auseinanderliegt“.
+- Warnung bei Pool ohne Zaun und Balkon ohne Gitter mit Kindern; „Baby an Bord“ zeigt, was fehlt; bei „eigenes Bett“ teilen sich zwei Kinder ein Doppelbett.
+
+### Arbeiten und Urlaub (R7-593, R7-596 bis R7-599)
+- Plugin: Souterrain wird als „wenig Tageslicht“ erkannt; neuer Wunsch „Rechnung“ bei gewerblichen Gastgebern; jedes Wunsch-Profil hat eigenen Geschmack; Hinweis auf Steckertyp und Spannung in einigen Reiseländern.
+- Viertel-Finder: Karte nennt öffentliche Bibliotheken im Umkreis (nur mit passenden Daten).
+
+### KI auf dem Gerät (R7-691 bis R7-698)
+- Plugin: auf Klick Pro und Contra im Vergleich, Gründe als Satz, Beschreibung in 3 Stichpunkten, Schlagworte aus der Notiz und eigene Warnwörter. Läuft mit Chromes eingebauter KI; ein Modell wird erst nach Zustimmung geladen.
+- Alles aus dem Modell trägt 🤖 und ändert Punkte nur, wenn der Schalter in den Optionen an ist. Ohne KI sagen die Panels „auf diesem Gerät nicht verfügbar“.
+
+### Plugin: Notizvorlagen, „nur neue“, Grenzlage (R8-A20, A23, A24)
+- Auf der Unterkunftsseite hängen Vorlagen-Knöpfe eine Zeile an die Notiz an.
+- Neuer Filter „nur neue“ blendet schon angesehene Unterkünfte aus.
+- Liegt eine Unterkunft zwischen zwei Vierteln, stehen beide mit ihrem Wert da.
+
+### Bewertungs-Signale und Plaketten (R7-521, R7-534 bis R7-538, R7-540)
+- Plugin: „3 Gäste kamen wieder“ zählt Gäste; die Kritik-Quote steht direkt unter den Sternen.
+- Plugin: Meldet eine neuere Bewertung Renovierung oder neue Matratzen, gelten ältere Warnungen dazu als evtl. überholt.
+- Plugin: Der Gästemix wird mit deiner Gruppe verglichen; bei vollständig geladenen Bewertungen auch Bewertungen pro Monat und lange Pausen.
+- Plugin: Kurze Texte in nur einer Sprache verstärken den Hinweis auf auffällige Bewertungen; verlorene Plaketten werden mit Datum gemeldet.
 
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
@@ -223,6 +257,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - `scripts/cities.json` (Städteliste), `scripts/check-syntax.mjs`, `scripts/dev-server.mjs` (setzt die Header aus `web/vercel.json`), `.nvmrc`, `.editorconfig`, `.githooks/`, `THIRD_PARTY.md`.
 
 ### Geändert
+- Plugin-Panel: Bei 1 bis 2 Nächten steht der Anteil der Fixgebühren an jeder Karte, kleine Fixgebühren sind hervorgehoben (R7-496). Zeigt die Karte einen Gesamtpreis, rechnet die Wertung mit diesem.
+- Abhängigkeiten der Werkzeuge: Tests laufen mit jsdom 31, der Release-Workflow nutzt `actions/attest-build-provenance` v4.
 - Weiß als Standard, Lade-Karte mit Countdown und Schritten im Viertel-Finder, helle Varianten der Startseiten-Fotos (#41).
 - Website-Adresse in canonical, Open Graph, hreflang, Sitemap, `robots.txt` und Stadtseiten ist jetzt `https://staymatch.pro` (das Plugin nutzt weiter die alte Vercel-Adresse). Sitemap enthält die Stadtseiten.
 - Startseite: Plugin-Abschnitt direkt nach „So geht's“, Schnellstart mit sichtbaren Feldnamen und Städte-Vorschlägen, FAQ zusammengelegt, Hero-Beispiel ohne verdecktes Viertel-Label, Navigation auf dem Handy kompakter. Hero-Platzhalter `sm-lumina` entfernt.
