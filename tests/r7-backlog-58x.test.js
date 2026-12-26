@@ -28,3 +28,12 @@ test('R7-581 Hinweis nur bei Überschneidung mit den Ferien des Bundeslandes', (
   assert.equal(X.holidayNote(undefined, '2027-08-10', '2027-08-17'), null);
   assert.equal(X.holidayNote('BY', null, null), null);
 });
+
+test('R7-582 Waschmaschine zählt bei Familien und ab 5 Nächten als Wunsch', () => {
+  assert.deepEqual(X.autoWishes(['quiet'], { nights: 5 }), ['quiet', 'washer']);
+  assert.deepEqual(X.autoWishes([], { nights: 2, infants: 1 }), ['washer']);
+  assert.deepEqual(X.autoWishes([], { nights: 4 }), []);
+  assert.deepEqual(X.autoWishes(['washer'], { nights: 9 }), ['washer']);
+  const l = { id: '1', kind: 'Wohnung' }, known = new Map([['1', { extra: X.roomExtras({ amen: 'WLAN' }) }]]);
+  assert.deepEqual(R.wishScore(l, X.autoWishes([], { nights: 7 }), { known }).miss, ['keine Waschmaschine']);
+});

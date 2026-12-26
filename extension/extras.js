@@ -490,7 +490,7 @@
     if (ctx.pets && f.fencedGarden) plus.push(tr('extras.garden.dogs'));
     else if (ctx.pets && f.garden) info.push(tr('extras.garden.open'));
     if ((kids || (ctx.nights || 0) >= 5) && f.washer) plus.push(tr('extras.washer'));
-    else if ((ctx.nights || 0) >= 7 && x.amenRead && !f.washer) info.push(tr('extras.noWasher'));
+    else if ((ctx.nights || 0) >= 7 && x.amenRead && !f.washer && !(ctx.wishes || []).includes('washer')) info.push(tr('extras.noWasher'));
     // Ruhe
     if (x.quiet?.length) plus.push(tr('extras.quiet.line', { list: jn(x.quiet.map(k => tr('extras.quiet.' + k))) }));
     // Saison
@@ -588,6 +588,12 @@
     solo: profile('solo', ['selfCheckin', 'trusted', 'reviews']),
     family: profile('family', ['whole', 'baby', 'washer', 'garden']),
   };
+  // R7-582: Familien und Aufenthalte ab 5 Nächten brauchen eine Waschmaschine, auch ohne Klick (zählt nur bei geöffneten Unterkünften)
+  const autoWishes = (wishes, { children, infants, nights } = {}) => {
+    const w = wishes || [];
+    return !w.includes('washer') && ((children || 0) + (infants || 0) > 0 || (nights || 0) >= 5) ? [...w, 'washer'] : w;
+  };
+
   // „ruhige ganze Wohnung mit WLAN unter 120“ → Wünsche und Budget (ohne KI, nur Wortliste)
   const SENTENCE = [
     [/ruhig|quiet/i, 'quiet'], [/sauber|clean/i, 'clean'], [/wlan|wifi|wi-fi|internet/i, 'wifi'], [/ganze|gesamte|eigene wohnung|whole|entire/i, 'whole'],
@@ -1018,7 +1024,7 @@
   }
 
   root.StayMatchExtras = {
-    STATES, holidayNote, claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
+    autoWishes, STATES, holidayNote, claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
     linkCheck, friendIds, tripsText, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
