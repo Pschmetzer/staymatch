@@ -184,22 +184,26 @@
   $('tier').innerHTML = [3, 2, 1].map(t => `<option value="${t}">${lang === 'en' ? ['', 'Rather cheap only', 'Mid-range or cheaper', 'Any'][t] : ['', 'Nur eher günstig', 'Mittel oder günstiger', 'Egal'][t]}</option>`).join('');
   $('tier').addEventListener('change', () => refresh());
   fairOut(); renderRows();
+  const trip = root.StayMatchCost?.mount ? root.StayMatchCost.mount($('cmp'), () => refresh(), lang) : null; // reisekosten.js (IDEEN 283–285)
 
   const status = msg => { $('status').textContent = msg; };
   function show(announce) {
     const ranked = rankCities(loaded.cities, people, { fairness, maxTier: +$('tier').value });
-    $('out').innerHTML = ranked.map((r, i) => {
-      const nm = esc(nameOf(lang, r));
-      if (r.empty) return `<li class="vcity empty"><h2><span class="n">${i + 1}.</span> ${nm}</h2><p>${esc(explain(ranked, i, lang)[0])}</p></li>`;
-      const why = explain(ranked, i, lang), km = (r.best.centerDist / 1000).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
-      return `<li class="vcity"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
+    const list = trip ? trip.order(ranked) : ranked.map(r => ({ r }));
+    $('out').innerHTML = list.map((x, i) => {
+      const r = x.r, at = ranked.indexOf(r), nm = esc(nameOf(lang, r)); // Begründung vergleicht nach Passung, auch wenn das Budget umsortiert
+      if (r.empty) return `<li class="vcity empty"><h2><span class="n">${i + 1}.</span> ${nm}</h2><p>${esc(explain(ranked, at, lang)[0])}</p></li>`;
+      const why = explain(ranked, at, lang), km = (r.best.centerDist / 1000).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
+      const cost = trip ? trip.cardText(x) : '';
+      return `<li class="vcity${x.over ? ' over' : ''}"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
         <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(km)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
-        <p class="why">${why.map(esc).join(' ')}</p>
+        <p class="why">${why.map(esc).join(' ')}</p>${cost ? `\n        <p class="cost">${esc(cost)}</p>` : ''}
         <p class="act"><a class="btn small" href="${esc(appLink(r.name, people, lang))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
     }).join('');
     $('out').hidden = false;
     const fail = loaded.failed.length ? ' ' + T.failed(loaded.failed.length) : '';
-    status(announce ? T.done(ranked.length) + fail : T.updated + fail);
+    const fits = trip ? trip.summary(list) : '';
+    status((announce ? T.done(ranked.length) : T.updated) + fail + (fits ? ' ' + fits : ''));
   }
   // Wer zur App wechselt, nimmt die hier zusammengestellte Gruppe mit (gleiche Schlüssel wie app.js), sonst bliebe dort eine alte Gruppe stehen
   $('out').addEventListener('click', e => {

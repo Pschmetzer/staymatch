@@ -24,6 +24,7 @@
 .vcity .score b { color: var(--text); font-size: 20px; }
 .vcity p { margin: 6px 0; overflow-wrap: anywhere; }
 .vcity .act { margin-bottom: 0; }
+.vcity.over { opacity: .75; border-style: dashed; }
 .vgl h2.sec { font-size: 20px; margin: 36px 0 8px; }
 .vgl ul.vhow { padding-left: 20px; color: var(--muted); }
 @media (max-width: 480px) { .vgl .wrap, .vgl { padding-left: 16px; padding-right: 16px; } }
