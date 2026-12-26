@@ -98,7 +98,7 @@
     const out = {}, p = j.pot, h = j.home, num = v => Number.isFinite(v);
     if (isObj(p) && num(p.total) && p.total > 0 && num(p.nights) && p.nights > 0 && /^\d{4}-\d{2}-\d{2}$/.test(p.from)) out.pot = { total: p.total, nights: p.nights, from: p.from };
     if (isObj(h) && /^\d{1,20}$/.test(String(h.id ?? ''))) out.home = { id: String(h.id), title: String(h.title || '').slice(0, 120), lat: num(h.lat) ? h.lat : null, lon: num(h.lon) ? h.lon : null };
-    if (Array.isArray(j.tasteOff)) out.tasteOff = ['price', 'rating', 'kind', 'dislike'].filter(k => j.tasteOff.includes(k));
+    if (Array.isArray(j.tasteOff)) out.tasteOff = ['price', 'rating', 'kind', 'lux', 'dislike'].filter(k => j.tasteOff.includes(k));
     return out;
   }
 

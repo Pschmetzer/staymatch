@@ -109,9 +109,9 @@ test('Review #292: Mindestnächte, Check-in-Zeiten und Wechsel', () => {
 
 test('Review #292: volle Sicherung trägt Topf, Stammwohnung und gestrichene Schlüsse', async () => {
   const I = globalThis.StayMatchImport || require('../extension/import.js') && globalThis.StayMatchImport;
-  const parsed = I.parseImport(JSON.stringify({ format: I.FORMAT, version: 1, listings: {}, pot: { total: 900, nights: 9, from: '2027-05-01' }, home: { id: '7', title: 'Bude', lat: 41, lon: 2, x: 1 }, tasteOff: ['price', 'unsinn'] }));
+  const parsed = I.parseImport(JSON.stringify({ format: I.FORMAT, version: 1, listings: {}, pot: { total: 900, nights: 9, from: '2027-05-01' }, home: { id: '7', title: 'Bude', lat: 41, lon: 2, x: 1 }, tasteOff: ['price', 'lux', 'unsinn'] }));
   const data = { home: { id: '1' } }, written = {};
   await I.applyExtras({ get: async () => data, set: async o => Object.assign(written, o) }, parsed);
-  assert.deepEqual(written, { pot: { total: 900, nights: 9, from: '2027-05-01' }, tasteOff: ['price'] });
+  assert.deepEqual(written, { pot: { total: 900, nights: 9, from: '2027-05-01' }, tasteOff: ['price', 'lux'] });
   assert.equal(parsed.prefs.home.x, undefined);
 });
