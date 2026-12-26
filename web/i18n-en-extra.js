@@ -87,7 +87,7 @@
     'Orte entfernen': 'Remove places',
     'Nichts erkannt. Beispiel: ruhige ganze Wohnung mit WLAN unter 120 € pro Nacht': 'Nothing recognised. Example: quiet entire flat with wifi under 120 € per night',
     'Wünsche aus dem Satz übernommen.': 'Wishes from the sentence applied.',
-    'Budget {b} € {mode}': 'Budget {b} € {mode}',
+    'Budget {b} {mode}': 'Budget {b} {mode}',
     'Übernommen: {list}.': 'Applied: {list}.',
     'Keine Interessen erkannt. Beispiel: Jazzbars und Flohmarkt, keine Clubs': 'No interests recognised. Example: jazz bars and flea market, no clubs',
     'Interessen übernommen.': 'Interests applied.',
