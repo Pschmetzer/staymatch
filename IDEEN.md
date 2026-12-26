@@ -728,7 +728,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 593. [x] 🔴 `app.js:241`: Drei dauerhafte Tooltips überdecken sich bei nahen Vierteln. Nur bei Platz 1 dauerhaft, oder Nummern-Marker. (S) Status: erledigt, bereits auf main (Nummern-Marker, Tooltips der Viertel nur beim Zeigen; dauerhaft ist nur „Zentrum (Annahme)“) [dc-task:2391469650]
 594. [x] 🔴 `bridge.js:7`: Die Reise wird nur übertragen, nie gelöscht. Das Plugin nutzt eine Reise aus dem Mai noch im Dezember. Ablauf nach dem Abreisedatum. (S) Status: PR (Plugin löscht die Reise nach dem Abreisetag, auch ohne erneuten Besuch der Website) [dc-task:0716196071]
 595. 🔵 `manifest.json:55`: `http://localhost:8765/*` steht im veröffentlichten Plugin. Jede lokale Seite auf Port 8765 kann dem Plugin eine Reise unterschieben. Nur im Entwickler-Build. (S) Status: erledigt, bereits auf main (Store-Build ohne localhost, PR #72) [dc-task:2163361062]
-596. 🔴 `manifest.json`: Kein `minimum_chrome_version`, obwohl die Promise-Form von `chrome.storage` gebraucht wird (Chrome 88+). (S)
+596. [x] 🔴 `manifest.json`: Kein `minimum_chrome_version`, obwohl die Promise-Form von `chrome.storage` gebraucht wird (Chrome 88+). (S) Status: erledigt, bereits auf main (extension/manifest.json: minimum_chrome_version 110) [dc-task:4105289248]
 597. 🔴 `build-plugin-zip.sh:6`: `-x '.*'` schließt nur versteckte Dateien im obersten Ordner aus. `icons/.DS_Store` landet im ZIP. Besser `-x '*/.*' '.*'`. (S)
 598. 🔴 `popup.js:84`: CSV ohne UTF-8-BOM. Excel zeigt „Ã¤“ statt „ä“. (S)
 599. 🔵 `popup.js:83`: CSV-Formel-Einschleusung: Titel oder Notiz, die mit `=`, `+`, `-` oder `@` beginnen, führt Excel als Formel aus. Mit vorangestelltem `'` entschärfen. (S)
