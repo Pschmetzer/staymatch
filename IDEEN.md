@@ -824,7 +824,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 683. 🟠 Versionsfeld im Link (`v:1`), damit alte Links nach einer Formatänderung lesbar bleiben. (S)
 684. [x] 🟠 Link komprimieren (`CompressionStream`), weil 20 Personen lange Adressen ergeben. (S) Status: erledigt, bereits auf main (`shareLink` in web/scoring.js packt mit `CompressionStream`, R6-211) [dc-task:2218963221]
 685. [x] 🟠 Hinweis beim Teilen: „Nur Vornamen oder Spitznamen eintragen, der Link ist für alle lesbar.“ (S) Status: PR (Hinweiszeile unter dem Teilen-Knopf, DE und EN) [dc-task:1517360830]
-686. 🟠 Konfetti, wenn alle Personen über 70 liegen. (S)
+686. [x] 🟠 Konfetti, wenn alle Personen über 70 liegen. (S) Status: PR (im besten Viertel alle Personen über 70, ab zwei Personen, einmal je Viertel; aus bei „weniger Bewegung“) [dc-task:3818806162]
 687. 🟠 OSM-Kachelserver: Die Nutzungsregeln verbieten stärkere Nutzung. Vor einem Wachstum zu einem Kachel-Anbieter mit Kontingent wechseln (z. B. MapTiler, Stadia, eigene Vektorkacheln). (M)
 
 ## F. Landingpage 🟠
