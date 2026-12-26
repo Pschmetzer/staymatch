@@ -14,6 +14,13 @@ for (const f of [...pages, ...cityPages]) {
   if (size(f) > max) errors.push(`${f}: ${size(f)} > ${max} Bytes`);
   else if (size(f) > max * WARN_AT) warnings.push(`${f}: ${size(f)} Bytes, über 90 % der Grenze ${max}`);
 }
+// Vorschaubilder (og*) und alle Medien zusammen (Bytes)
+const OG_MAX = 200_000, MEDIA_TOTAL = 5_500_000;
+for (const f of readdirSync('web').filter((f) => /^og[\w-]*\.(png|jpe?g)$/.test(f)).map((f) => `web/${f}`)) if (size(f) > OG_MAX) errors.push(`${f}: ${size(f)} > ${OG_MAX} Bytes`);
+const listAll = (dir) => existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? listAll(`${dir}/${d.name}`) : [`${dir}/${d.name}`]) : [];
+const mediaTotal = listAll('web/media').reduce((sum, f) => sum + size(f), 0);
+if (mediaTotal > MEDIA_TOTAL) errors.push(`web/media zusammen: ${mediaTotal} > ${MEDIA_TOTAL} Bytes`);
+else if (mediaTotal > MEDIA_TOTAL * WARN_AT) warnings.push(`web/media zusammen: ${mediaTotal} Bytes, über 90 % der Grenze ${MEDIA_TOTAL}`);
 const js = readdirSync('web').filter((f) => f.endsWith('.js')).map((f) => `web/${f}`);
 let total = 0;
 const PAGE_JS = /^web\/(theme-[a-z]+|home-[a-z]+|page404|app-boot|app-ui|tt|score-worker|widget)\.js$/; // Seitenskripte (früher inline), nicht im App-Budget
@@ -28,11 +35,14 @@ for (const f of walk('web/data').filter((f) => f.endsWith('.json'))) if (size(f)
 for (const f of [...walk('web'), ].filter((f) => /\.(png|jpe?g|webp)$/.test(f) && !f.includes('/data/'))) if (size(f) > 400_000) errors.push(`${f}: ${size(f)} > 400000 Bytes`);
 // Fotos der Startseite: Regel aus LUMINA-PROMPTS.md („jede Datei unter 150 KB“)
 for (const f of walk('web/media').filter((f) => /^web\/media\/[^/]+\.(jpe?g|webp)$/.test(f))) if (size(f) >= 150_000) errors.push(`${f}: ${size(f)} >= 150000 Bytes (LUMINA-PROMPTS.md)`);
+// Städtekacheln in voller Größe (680 px, ohne die -340-Fassungen): Gesamtbudget aller zehn (R7-331)
+const tiles = walk('web/media/staedte').filter((f) => f.endsWith('.webp') && !f.endsWith('-340.webp')).reduce((n, f) => n + size(f), 0);
+if (tiles > 820_000) errors.push(`web/media/staedte (680 px) zusammen: ${tiles} > 820000 Bytes`);
 if (total > LIMITS.jsTotal) errors.push(`web/*.js zusammen: ${total} > ${LIMITS.jsTotal} Bytes`);
 // In GitHub Actions: Größen ins Job-Summary, damit Wachstum je PR sichtbar wird
 if (process.env.GITHUB_STEP_SUMMARY) {
   const rows = [...js, ...pages, ...cityPages].map((f) => `| ${f} | ${size(f)} | ${f.endsWith('.js') ? LIMITS.jsEach : LIMITS[f] ?? LIMITS.city} |`);
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Größen (Bytes, unkomprimiert)\n\n| Datei | Größe | Grenze |\n| --- | ---: | ---: |\n${rows.join('\n')}\n| web/*.js zusammen | ${total} | ${LIMITS.jsTotal} |\n\n`);
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Größen (Bytes, unkomprimiert)\n\n| Datei | Größe | Grenze |\n| --- | ---: | ---: |\n${rows.join('\n')}\n| web/*.js zusammen | ${total} | ${LIMITS.jsTotal} |\n| web/media zusammen | ${mediaTotal} | ${MEDIA_TOTAL} |\n\n`);
 }
 for (const w of warnings) console.warn('Warnung: ' + w);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
