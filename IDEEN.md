@@ -507,7 +507,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 413. 🟠 Lagebeschreibung der Unterkunft gegen die Viertelwerte prüfen („liegt am Rand von Gràcia, 900 m zur Partymeile“). (M)
 414. 🟠 Entfernung zu Wunschorten pro Person („Lena: 6 Min. zur nächsten Bar, Tom: 12 Min. zur Kathedrale“). (M)
 415. 🟠 Eigene Wunschorte setzen („Hotel XY, Restaurant Z“) und Entfernung dorthin anzeigen. (M)
-416. 🟡 (teils: L = 👍 und N = 👎 mit Alt+Shift; J/K durch die Liste fehlt) 🟠 Tastaturkürzel: `J/K` durch die Top-Liste, `L` = 👍, `D` = 👎. (S)
+416. ✅ 🟠 Tastaturkürzel: `J/K` durch die Top-Liste, `L` = 👍, `D` = 👎. (S) Status: PR (Alt+Shift+J in die Liste, dort J/K, L 👍, D 👎; ohne Zusatztasten nur mit Fokus in der Liste, weil Alt+Shift+K und D schon belegt sind) [dc-task:0843612911]
 417. 🟠 Panel verschiebbar, Position merken. (S)
 418. 🟡 (teils: Schalter automatisch/hell/dunkel im Popup; Airbnbs eigener Dunkelmodus wird nicht erkannt) 🟠 Panel bei Airbnb-Dark-Mode anpassen (statt nur System-Einstellung). (S)
 419. 🟠 Mobile Chrome (Android): Panel als Bottom-Sheet. Chrome Android unterstützt Erweiterungen nicht; Alternative Kiwi/Firefox Android. (M)
