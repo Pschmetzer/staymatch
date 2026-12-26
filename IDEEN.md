@@ -825,7 +825,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 684. [x] 🟠 Link komprimieren (`CompressionStream`), weil 20 Personen lange Adressen ergeben. (S) Status: erledigt, bereits auf main (`shareLink` in web/scoring.js packt mit `CompressionStream`, R6-211) [dc-task:2218963221]
 685. [x] 🟠 Hinweis beim Teilen: „Nur Vornamen oder Spitznamen eintragen, der Link ist für alle lesbar.“ (S) Status: PR (Hinweiszeile unter dem Teilen-Knopf, DE und EN) [dc-task:1517360830]
 686. [x] 🟠 Konfetti, wenn alle Personen über 70 liegen. (S) Status: PR (im besten Viertel alle Personen über 70, ab zwei Personen, einmal je Viertel; aus bei „weniger Bewegung“) [dc-task:3818806162]
-687. 🟠 OSM-Kachelserver: Die Nutzungsregeln verbieten stärkere Nutzung. Vor einem Wachstum zu einem Kachel-Anbieter mit Kontingent wechseln (z. B. MapTiler, Stadia, eigene Vektorkacheln). (M)
+687. [rejected: erst vor einem Wachstum nötig und braucht ein Anbieter-Konto mit API-Schlüssel, ggf. Geld (Entscheidung des Besitzers); Kacheln laden heute nur nach Klick (R5-11). Bei Bedarf neu anlegen.] 🟠 OSM-Kachelserver: Die Nutzungsregeln verbieten stärkere Nutzung. Vor einem Wachstum zu einem Kachel-Anbieter mit Kontingent wechseln (z. B. MapTiler, Stadia, eigene Vektorkacheln). (M) [dc-task:0421960001]
 
 ## F. Landingpage 🟠
 688. 🟠 FAQ „Funktioniert das auf dem Handy?“ (Viertel-Finder ja, Plugin nein). (S)
