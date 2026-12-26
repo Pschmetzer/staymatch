@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { bootApp, search, until, hasDom, web } = require('./helpers/app-dom.js');
+const { bootApp, search, until, tick, hasDom, web } = require('./helpers/app-dom.js');
 
 const dom = { skip: !hasDom && 'jsdom fehlt (npm ci --prefix tests)' };
 const wins = [];
@@ -92,4 +92,23 @@ test('Land unbekannter Städte: Photon-Rückwärtssuche, ohne brauchbare Antwort
   assert.equal(await T.countryOf(d), 'DK');
   body = { features: [] };
   await assert.rejects(() => T.countryOf(d));
+});
+
+test('Stadtvorschläge: nur für Unbekanntes, gebündelt nach der Tipp-Pause; Ausfall bleibt still', dom, async () => {
+  let fail = false;
+  const w = await boot(u => /photon\.komoot\.io\/api/.test(u) ? json({ features: [{ properties: { name: 'Aarhus', country: 'Dänemark' } }, { properties: {} }] }, fail ? 503 : 200) : undefined);
+  const $ = id => w.document.getElementById(id), asked = () => w.requests.filter(u => /photon/.test(u));
+  await until(() => $('cityList'));
+  const type = v => { $('city').value = v; $('city').dispatchEvent(new w.Event('input')); };
+  type('Aa'); type('Barc'); await tick(600);
+  assert.equal(asked().length, 0, 'zu kurz oder vorab geladen: keine Anfrage');
+  type('Aar'); type('Aarh'); await until(() => $('cityList').querySelector('[data-remote]'));
+  assert.equal(asked().length, 1, 'nur die letzte Eingabe');
+  assert.match(asked()[0], /q=Aarh&/);
+  assert.equal($('cityList').querySelector('[data-remote]').value, 'Aarhus, Dänemark');
+  type('Aarhus, Dänemark'); await tick(600);
+  assert.equal(asked().length, 1, 'gewählter Vorschlag fragt nicht nach');
+  fail = true; type('Odense'); await tick(600);
+  assert.equal(asked().length, 2);
+  assert.equal(w.errors.length, 0);
 });

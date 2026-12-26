@@ -1,4 +1,5 @@
-// StayMatch Viertel-Finder: Reisezeit prüfen (Wetter, Feiertage, Großereignisse). Fremde Dienste werden erst nach Klick gefragt (wie die Kartenkacheln).
+// StayMatch Viertel-Finder: Reisezeit prüfen (Wetter, Feiertage, Großereignisse) und
+// Stadtvorschläge beim Tippen. Wetter und Feiertage werden erst nach Klick gefragt (wie die Kartenkacheln).
 (function () {
   const A = window.SMApp, SM = window.StayMatch, { t } = window.StayMatchI18n;
   const $ = id => document.getElementById(id);
@@ -7,8 +8,8 @@
   const shift = (day, days) => iso(new Date(Date.parse(day) + days * 864e5));
   const yearsBack = (day, n) => `${+day.slice(0, 4) - n}${day.slice(4) === '-02-29' ? '-02-28' : day.slice(4)}`;
 
-  async function getJson(url) {
-    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  async function getJson(url, ctrl = new AbortController()) {
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
     try {
       const r = await fetch(url, { signal: ctrl.signal });
       if (!r.ok) throw new Error(r.status);
@@ -162,5 +163,40 @@
   addEventListener('staymatch:render', () => { try { sync(); } catch (e) { console.debug(e); } });
   for (const id of ['checkin', 'checkout']) $(id).addEventListener('change', () => sync());
 
-  window.StayMatchTrip = { weatherRequest, weatherSummary, indoorBest, eventsIn, easterSunday, holidaysIn, countryOf };
+  // ---- Stadtvorschläge (Photon; Nominatim verbietet Autocomplete) ----
+  // Sparsam: ab 3 Zeichen, erst nach einer Tipp-Pause, nur wenn keine vorab geladene Stadt passt, jede Eingabe einmal, nicht im Datensparmodus
+  const PAUSE_MS = 400, MIN_CHARS = 3;
+  const norm = window.StayMatchCore.normCity;
+  function placeNames(json) {
+    const names = (json && Array.isArray(json.features) ? json.features : []).map(f => f && f.properties)
+      .filter(p => p && typeof p.name === 'string').map(p => [p.name, p.country].filter(x => typeof x === 'string' && x).join(', ').slice(0, 80));
+    return [...new Set(names)].slice(0, 6);
+  }
+  const suggested = new Map();
+  let typing = null, asking = null;
+  function offer(names) {
+    let list = $('cityList');
+    if (!list) { list = Object.assign(document.createElement('datalist'), { id: 'cityList' }); document.body.appendChild(list); $('city').setAttribute('list', 'cityList'); }
+    list.querySelectorAll('[data-remote]').forEach(o => o.remove());
+    for (const value of names) { const o = document.createElement('option'); o.value = value; o.setAttribute('data-remote', ''); list.appendChild(o); }
+  }
+  function suggest() {
+    clearTimeout(typing); if (asking) asking.abort();
+    const q = $('city').value.trim(), n = norm(q), options = [...($('cityList') ? $('cityList').querySelectorAll('option') : [])];
+    if (q.length < MIN_CHARS || q.length > 60 || navigator.connection?.saveData || options.some(o => o.value === q)) return;
+    if (options.some(o => !o.hasAttribute('data-remote') && norm(o.value).startsWith(n))) return offer([]);
+    if (suggested.has(n)) return offer(suggested.get(n));
+    typing = setTimeout(async () => {
+      asking = new AbortController();
+      try {
+        const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
+        const names = placeNames(await getJson(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=${lang}&osm_tag=place:city&osm_tag=place:town`, asking));
+        suggested.set(n, names);
+        if ($('city').value.trim() === q) offer(names);
+      } catch (e) { console.debug(e); } // ohne Vorschläge tippt man weiter
+    }, PAUSE_MS);
+  }
+  $('city').addEventListener('input', suggest);
+
+  window.StayMatchTrip = { placeNames, weatherRequest, weatherSummary, indoorBest, eventsIn, easterSunday, holidaysIn, countryOf };
 })();
