@@ -130,3 +130,21 @@ test('Verleih: Art je Eintrag, Abfrage rund um den Ausgangspunkt, Laden mit Verl
   assert.match($('rRent').textContent, /Fahrradladen mit Verleih: Bici/);
   assert.match(T.rentalQuery({ lat: 1, lon: 2 }), /around:1500,1\.0000,2\.0000/);
 });
+
+test('Einkaufsliste: Mengen nach Personen, Windeln nur mit Baby', () => {
+  const of = (list, id) => list.find(x => x.id === id);
+  assert.equal(of(T.shopping(4, 1, 0), 'water').count, 10);
+  assert.equal(of(T.shopping(4, 1, 0), 'diapers'), undefined);
+  assert.ok(of(T.shopping(2, 0, 1), 'diapers'));
+});
+
+test('Einkaufsliste im Panel: Haken bleiben gemerkt; Supermärkte erst nach Klick', dom, async () => {
+  const w = boot({ fetch: overpass([{ lat: 38.71, lon: -9.14, tags: { shop: 'supermarket', name: 'Pingo' } }]) });
+  const $ = id => w.document.getElementById(id);
+  await search(w, 'Lissabon');
+  const cb = $('rShop').querySelector('input[type=checkbox]');
+  cb.checked = true; cb.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_shop')), ['water']);
+  $('rShop').querySelector('button').click();
+  await until(() => /Pingo/.test($('rShop').textContent));
+});

@@ -125,6 +125,14 @@
   api.rentalQuery = at => query(`nwr["amenity"~"^(${api.RENTALS.join('|')})$"]${around(1500, at)};nwr["shop"="bicycle"]["service:bicycle:rental"="yes"]${around(1500, at)};`, 200);
   api.rentalKind = tags => (api.RENTALS.includes(tags.amenity) ? tags.amenity : 'shop');
 
+  // ---------- Ankunft: Supermärkte und Einkaufsliste für den ersten Abend und Morgen ----------
+  api.marketQuery = at => query(`nwr["shop"="supermarket"]${around(1000, at)};`, 100);
+  api.shopping = (people, kids, babies) => {
+    const n = Math.max(1, people + kids);
+    return [['water', n * 2], ['coffee'], ['milk', Math.ceil(n / 3)], ['bread', Math.ceil(n / 4)], ['eggs', n * 2], ['spread'], ['fruit'], ['paper', Math.ceil(n / 2)], ['dish'], ['bags'], ['snacks'], ...(babies ? [['diapers']] : [])]
+      .map(([id, count]) => ({ id, count }));
+  };
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -300,6 +308,22 @@
     return list(near.map(p => `${rentNames[api.rentalKind(p.tags)]}: ${place(p)}`)) || empty(t('Keinen Verleih im Umkreis von 1,5 km gefunden. Sharing-Anbieter ohne feste Station stehen meist nicht in OpenStreetMap.'));
   });
 
+  onDemand('rShop', t('Supermarkt und Einkaufsliste für die Ankunft'), t('Supermärkte suchen'), esc(t('Supermärkte bis 1 km. Fragt einen Overpass-Server von OpenStreetMap.')), api.marketQuery,
+    (found, s) => list(api.nearest(found, s.at, 6).map(place)) || empty(t('Keinen Supermarkt im Umkreis von 1 km gefunden.')));
+  {
+    const items = { water: t('Wasser (Liter)'), coffee: t('Kaffee oder Tee'), milk: t('Milch (Liter)'), bread: t('Brot'), eggs: t('Eier'), spread: t('Butter und Aufstrich'), fruit: t('Obst'),
+      paper: t('Toilettenpapier (Rollen)'), dish: t('Spülmittel'), bags: t('Müllbeutel'), snacks: t('Snacks'), diapers: t('Windeln') };
+    const shop = doc.createElement('div'); $('rShop').querySelector('.body').append(shop);
+    const done = () => { const v = A.store.get('sm_shop', []); return Array.isArray(v) ? v : []; };
+    shop.addEventListener('change', e => { const id = e.target.value, rest = done().filter(x => x !== id); A.store.set('sm_shop', e.target.checked ? [...rest, id] : rest); });
+    sections.push(() => {
+      const num = id => Math.max(0, Math.floor(+$(id).value || 0)), checked = done();
+      const title = t('Einkaufsliste');
+      shop.innerHTML = `<h3>${title}</h3>` + list(api.shopping(A.people().length, num('kids'), num('babys')).map(x =>
+        `<label class="xcheck"><input type="checkbox" value="${x.id}"${checked.includes(x.id) ? ' checked' : ''}> ${x.count ? x.count + ' × ' : ''}${items[x.id]}</label>`));
+    });
+  }
+
   function render() {
     const s = state();
     box.hidden = !s;
@@ -307,6 +331,6 @@
   }
   addEventListener('staymatch:render', render);
   $('rFrom').addEventListener('change', render);
-  for (const id of ['checkin', 'checkout', 'flexOn']) $(id).addEventListener('change', render);
+  for (const id of ['checkin', 'checkout', 'flexOn', 'kids', 'babys']) $(id).addEventListener('change', render);
   render();
 })(typeof window !== 'undefined' ? window : globalThis);

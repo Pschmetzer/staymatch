@@ -69,6 +69,23 @@
     'Verleih suchen': 'Find rentals',
     'Stationen und Läden bis 1,5 km. Fragt einen Overpass-Server von OpenStreetMap.': 'Stations and shops within 1.5 km. Queries an OpenStreetMap Overpass server.',
     'Keinen Verleih im Umkreis von 1,5 km gefunden. Sharing-Anbieter ohne feste Station stehen meist nicht in OpenStreetMap.': 'No rental found within 1.5 km. Sharing services without fixed stations are usually not in OpenStreetMap.',
+    'Supermarkt und Einkaufsliste für die Ankunft': 'Supermarket and shopping list for arrival',
+    'Supermärkte suchen': 'Find supermarkets',
+    'Supermärkte bis 1 km. Fragt einen Overpass-Server von OpenStreetMap.': 'Supermarkets within 1 km. Queries an OpenStreetMap Overpass server.',
+    'Keinen Supermarkt im Umkreis von 1 km gefunden.': 'No supermarket found within 1 km.',
+    'Wasser (Liter)': 'Water (litres)',
+    'Kaffee oder Tee': 'Coffee or tea',
+    'Milch (Liter)': 'Milk (litres)',
+    'Brot': 'Bread',
+    'Eier': 'Eggs',
+    'Butter und Aufstrich': 'Butter and spreads',
+    'Obst': 'Fruit',
+    'Toilettenpapier (Rollen)': 'Toilet paper (rolls)',
+    'Spülmittel': 'Washing-up liquid',
+    'Müllbeutel': 'Bin bags',
+    'Snacks': 'Snacks',
+    'Windeln': 'Nappies',
+    'Einkaufsliste': 'Shopping list',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

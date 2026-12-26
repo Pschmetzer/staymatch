@@ -314,7 +314,7 @@ Ideen dazu:
 262. ✅ 🟢 Tagesausflüge in der Umgebung (1 h Fahrzeit). (M) Status: PR (Städte und Burgen auf Knopfdruck, Fahrzeit geschätzt) [dc-task:0295172748]
 263. ✅ 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M) Status: PR (Rechner mit selbst eingetragenen Preisen; StayMatch bringt keine Tarife mit) [dc-task:3743058350]
 264. ✅ 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S) Status: PR (auf Knopfdruck aus OpenStreetMap) [dc-task:3749016303]
-265. 🟢 Supermarkt-Liste für die Ankunft. (S)
+265. ✅ 🟢 Supermarkt-Liste für die Ankunft. (S) Status: PR (Supermärkte in der Nähe und Einkaufsliste zum Abhaken) [dc-task:2308883172]
 266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S)
 267. 🟢 Sprach-Spickzettel für die Gruppe. (S)
 268. 🟢 Trinkgeld- und Benimm-Regeln je Land. (S)
