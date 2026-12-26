@@ -71,3 +71,17 @@ test('732: „Was ist gespeichert?“ nennt den belegten Speicher, auch wenn der
   await until(() => mute.doc.getElementById('dataOut').children.length);
   assert.match(mute.doc.getElementById('dataOut').firstChild.textContent, /verrät ihn nicht/);
 });
+
+test('733: Preislinie nur für dieselbe Reise und erst ab zwei Preisen', { skip }, async () => {
+  const at = (t, p, ci = '2026-05-01') => ({ t, p, c: '€', ci, n: 4 });
+  const { doc } = await history({
+    'l:1': entry('1', { priceHistory: [at(1, 300, '2026-07-01'), at(2, 80), at(3, 110), at(4, 95)] }),
+    'l:2': entry('2', { priceHistory: [at(1, 80, '2026-07-01'), at(2, 90)] }),
+    'l:3': entry('3'),
+  });
+  const lines = doc.querySelectorAll('#list svg.spark');
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].getAttribute('role'), 'img');
+  assert.match(lines[0].getAttribute('aria-label'), /3 Preise, von 80 € auf 95 € \(tiefster 80 €, höchster 110 €\)/);
+  assert.equal(lines[0].querySelector('polyline').getAttribute('points').split(' ').length, 3);
+});

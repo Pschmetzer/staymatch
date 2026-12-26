@@ -879,7 +879,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 730. [x] 🟠 Notiz im Popup bearbeiten. (S) Status: PR, „Notiz bearbeiten“ je Eintrag (Speichern, Abbrechen, Esc, Strg+Enter) [dc-task:1371324009]
 731. [x] 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S) Status: erledigt, bereits auf main (Reiter „Empfehlungen“: Link „Suche wieder öffnen“ aus lastSearch.url, nur Airbnb-Suchadressen) [dc-task:1358501413]
 732. [x] 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S) Status: PR, erste Zeile unter „Was ist gespeichert?“ (getBytesInUse) [dc-task:3832835368]
-733. 🟠 Preisverlauf als kleine Linie. (S)
+733. [x] 🟠 Preisverlauf als kleine Linie. (S) Status: PR, kleine Linie je Eintrag im Popup-Verlauf (nur Preise derselben Reise, ab zwei) [dc-task:0798531805]
 734. 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S)
 735. 🟠 Tabs mit Pfeiltasten bedienbar, `aria-controls` und `tabpanel`. (S)
 736. 🟠 Bilder mit `referrerpolicy="no-referrer"` laden. (S)

@@ -172,11 +172,30 @@ function itemRow(i) {
     h('button', { class: 'lnk', 'data-note': i.id, 'aria-expanded': String(open), 'aria-label': t('popup.note.editAria', { name }), onclick: () => openNote(i) }, t(i.note ? 'popup.note.edit' : 'popup.note.add')),
     h('button', { class: 'lnk', 'data-del': i.id, 'aria-label': t('popup.delete.aria', { name }), onclick: () => removeEntry(i.id) }, t('popup.delete'))));
 }
+// 733: Preisverlauf als kleine Linie. Wie beim Preisalarm nur Preise derselben Reise (Währung, Anreise, Nächte) wie der jüngste.
+function priceLine(i) {
+  const all = (Array.isArray(i.priceHistory) ? i.priceHistory : []).filter(e => e && Number.isFinite(e.p) && Number.isFinite(e.t));
+  const last = all.at(-1);
+  if (!last) return null;
+  const same = all.filter(e => e.c === last.c && e.ci === last.ci && e.n === last.n).sort((a, b) => a.t - b.t);
+  if (same.length < 2) return null;
+  const W = 72, H = 18, M = 2, ps = same.map(e => e.p), lo = Math.min(...ps), span = Math.max(...ps) - lo, t0 = same[0].t, dt = same.at(-1).t - t0;
+  const x = (e, n) => M + (W - 2 * M) * (dt ? (e.t - t0) / dt : n / (same.length - 1));
+  const y = e => span ? H - M - (H - 2 * M) * (e.p - lo) / span : H / 2;
+  const M$ = v => window.StayMatchRank.money(v, last.c);
+  const label = t('popup.line.aria', { n: same.length, from: M$(same[0].p), to: M$(same.at(-1).p), min: M$(lo), max: M$(Math.max(...ps)) });
+  const title = svg('title'); title.textContent = label;
+  return h('div', { class: 'muted line' },
+    svg('svg', { class: 'spark', width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': label }, title,
+      svg('polyline', { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', points: same.map((e, n) => `${x(e, n).toFixed(1)},${y(e).toFixed(1)}`).join(' ') })),
+    h('span', { 'aria-hidden': 'true' }, ` ${M$(same[0].p)} → ${M$(same.at(-1).p)}`));
+}
 function itemLink(i) {
   return h('a', { class: 'item', href: roomLink(i), target: '_blank', rel: 'noopener' },
     h('div', {},
       h('div', {}, (i.booked ? '✅ ' : '') + (i.stars ? '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars) + ' ' : i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
+      priceLine(i),
       i.vote === 1 && i.priceDrop ? h('div', { class: 'drop' }, h('span', { 'aria-hidden': 'true' }, '📉 '), t('popup.priceDrop', { from: window.StayMatchRank.money(i.priceDrop.from, i.priceDrop.c), to: window.StayMatchRank.money(i.priceDrop.to, i.priceDrop.c), d: I18n.date(i.priceDrop.t, { day: '2-digit', month: '2-digit' }) })) : null,
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
