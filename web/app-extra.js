@@ -42,7 +42,7 @@
     wishSum: t('Wünsche als Satz eingeben'), wishAria: esc(t('Wünsche als Satz')), wishPh: esc(t('ruhige ganze Wohnung mit WLAN unter 120 € pro Nacht')), take: t('Übernehmen'),
     intSum: t('Interessen in eigenen Worten'), intWho: esc(t('Für wen')), intPh: esc(t('Jazzbars und Flohmarkt, keine Clubs')),
     intHint: t('Erkannt werden Wörter wie Bars, Parks, Museen, Restaurants, Bahn, Shopping, Sport und Spielplatz. „keine“ davor zählt als „stört“.'),
-    plSum: t('Eigene Orte importieren'), plHint: t('GeoJSON oder KML mit Punkten, zum Beispiel aus einer gespeicherten Kartenliste. Die Datei bleibt in deinem Browser. Viertel nahe vieler eigener Orte bekommen einen Hinweis.'),
+    plSum: t('Eigene Orte importieren'), plHint: t('GeoJSON oder KML mit Punkten, zum Beispiel aus einer gespeicherten Kartenliste. Die Datei bleibt in deinem Browser. Viertel nahe eigener Orte bekommen einen Hinweis und lassen sich nach „Nah an deinen Orten“ sortieren.'),
     plAria: esc(t('Datei mit eigenen Orten')), plDel: t('Orte entfernen'),
   };
   const tools = el('div', { id: 'xformTools' }, `
@@ -146,12 +146,29 @@
       }
       const f = SM.familySpots(a, v.pois, v.r);
       if (kidsWanted && f.pairs) { const fam = f.pairs === 1 ? t('{n} Spielplatz mit Café daneben', { n: f.pairs }) : t('{n} Spielplätze mit Café daneben', { n: f.pairs }); rows.push(`<div>🛝 ${fam}</div>`); }
+      const su = SM.sundayShops(a, v.pois, v.r);
+      if (su.known >= 5) { const suT = t('Sonntags offen: {k} von {n} Läden mit bekannten Zeiten', { k: su.open, n: su.known }); rows.push(`<div class="muted">📅 ${suT}</div>`); }
+      const lf = SM.lateFood(a, v.pois, v.r);
+      if (lf.known >= 5) { const lfT = t('Nach 22 Uhr offen: {k} von {n} Restaurants mit bekannten Zeiten (Küche kann früher schließen)', { k: lf.late, n: lf.known }); rows.push(`<div class="muted">🌙 ${lfT}</div>`); }
+      const dc = SM.discounters(a, v.pois, v.r);
+      if (dc) { const dcT = t('Discounter {d} m ({name}), {k} von {n} Supermärkten im Umkreis', { d: dc.d, name: esc(dc.name), k: dc.count, n: dc.total }); rows.push(`<div class="muted">💶 ${dcT}</div>`); }
+      const pd = SM.pedestrianStreets(a, A.data().extras, v.r);
+      if (pd.length) { const pdT = t('Fußgängerzonen im Umkreis: {n}. Ruhig und kinderfreundlich, mit Auto schwierig.', { n: pd.length }); rows.push(`<div class="muted">🚶 ${pdT}</div>`); }
+      const sq = SM.squares(a, A.data().extras, v.r);
+      if (sq.length) { const sqT = t('Plätze im Umkreis: {n} ({names})', { n: sq.length, names: esc(sq.slice(0, 3).join(', ')) }); rows.push(`<div class="muted">⛲ ${sqT}</div>`); }
       const cs = SM.chillSplit(a, v.pois, v.r);
       const csT = t('{p} Parks und Gärten, {c} Cafés (getrennt gezählt)', { p: cs.parks, c: cs.cafes }), csHint = cs.cafesOnly ? ' · ' + t('Viele Cafés, aber kein Park im Umkreis') : '';
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);
       const bd = SM.beachDistance(a, v.pois);
       if (bd != null) { const bdT = t('Strand {m} m (Luftlinie)', { m: bd }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
-      if (f.market) { const mk = t('Markt {d} m{name}, Öffnungstage bitte vor Ort prüfen', { d: f.market.d, name: f.market.name ? ` (${esc(f.market.name)})` : '' }); rows.push(`<div class="muted">🧺 ${mk}</div>`); }
+      if (f.market) {
+        const md = SM.marketDay(a, v.pois, v.r, $('checkin').value, $('checkout').value), mn = m => m.name ? ` (${esc(m.name)})` : '';
+        let mk;
+        if (md && md.closed) mk = t('Markt {d} m{name}, an euren Tagen geschlossen', { d: f.market.d, name: mn(f.market) });
+        else if (md) mk = t('{day}: Markt {d} m{name}', { day: new Date(md.date).toLocaleDateString(I.locale(), { weekday: 'long', timeZone: 'UTC' }), d: md.d, name: mn(md) });
+        else mk = t('Markt {d} m{name}, Öffnungstage bitte vor Ort prüfen', { d: f.market.d, name: mn(f.market) });
+        rows.push(`<div class="muted">🧺 ${mk}</div>`);
+      }
       if (i === 0 && sens && sens.startsWith(a.name)) rows.push(`<div>🎚️ ${esc(sens)}</div>`); // nur wenn Platz 1 der Karte auch Platz 1 der Wertung ist (andere Sortierung)
       const cf = cfOf(a, v); rows.push(`<div class="muted">${cf.level === 'low' ? '⚠️' : '📊'} ${esc(cf.text)}</div>`);
       if (v.sortMode === 'quiet' || v.ppl.some(SM.isQuiet)) {

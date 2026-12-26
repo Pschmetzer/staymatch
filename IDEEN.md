@@ -130,16 +130,16 @@ Ideen dazu:
 99. ✅ (Runde 4) 🟠 Umschalter „Gruppe / einzelne Person“ auf der Karte. (S)
 100. ✅ (Runde 4: max. 1500 Punkte) 🟠 POIs als Punkte auf der Karte (Bars rot, Parks grün …) ein-/ausschaltbar. (S)
 101. ✅ (Runde 4: Vergleichstabelle) 🟠 Vergleichsansicht: zwei Viertel nebeneinander. (S)
-102. 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S)
+102. [x] 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S) Status: PR, Netzdiagramm in den Details jeder Viertel-Karte [dc-task:0409126975]
 103. 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M)
 104. 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S)
-105. 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S)
-106. 🟠 Personen-Avatare/Emojis wählbar. (S)
-107. 🟠 Personen per Drag & Drop sortieren. (S)
-108. 🟠 Gruppen speichern und benennen („Mädelstrip“, „Junggesellenabschied“). (S)
-109. 🟠 Mehrere Reisen verwalten. (S)
-110. 🟠 Budget-Modus wählbar: gesamt / pro Person / pro Nacht. (S)
-111. 🟠 Budget-Schieberegler mit Live-Ergebnis. (S)
+105. [x] 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S) Status: PR, gruppiert nach Kategorie mit Links zu OSM und Google Maps [dc-task:2422311416]
+106. [x] 🟠 Personen-Avatare/Emojis wählbar. (S) Status: PR, Emoji je Person wählbar (bei mehreren Reisenden) [dc-task:0232494342]
+107. [x] 🟠 Personen per Drag & Drop sortieren. (S) Status: PR, Griff zum Ziehen (Maus und Finger), Pfeiltasten als Tastaturweg [dc-task:4191960506]
+108. [x] 🟠 Gruppen speichern und benennen („Mädelstrip“, „Junggesellenabschied“). (S) Status: erledigt, bereits auf main: „Gespeicherte Reisende“ mit eigenem Namen (web/app.js, Gespeicherte Gruppen) [dc-task:0993474980]
+109. [x] 🟠 Mehrere Reisen verwalten. (S) Status: PR, „Meine Reisen“: bis zu 10 benannte Reisen speichern, laden, löschen [dc-task:2941903059]
+110. [x] 🟠 Budget-Modus wählbar: gesamt / pro Person / pro Nacht. (S) Status: erledigt, bereits auf main: „Budget gilt“ gesamt / pro Person / pro Nacht (web/app.html) [dc-task:2372630031]
+111. [x] 🟠 Budget-Schieberegler mit Live-Ergebnis. (S) Status: PR, Schieberegler unter dem Budget-Feld, Rechnung und Airbnb-Links laufen mit [dc-task:2072839389]
 112. ✅ 🟠 Gebühren-Hinweis: Airbnb-Preis ohne Reinigung/Service; Budget um ~15 % reduzieren (Schalter). (S) Status: PR; Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 % [dc-task:2338615352]
 113. ✅ 🟠 Währung wählbar. (S) Status: PR; Währung neben dem Budget wählbar, gilt auch in der Airbnb-Suche und im Plugin [dc-task:1821789821]
 114. ✅ 🟠 Englische Version (i18n), später ES/FR/IT. (M) Status: bereits auf main; englische Seite `/en/app` samt Startseite und Stadtseiten (`web/i18n.js`); ES/FR/IT sind die spätere Ausbaustufe und nicht gebaut [dc-task:3964255495]

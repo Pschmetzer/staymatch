@@ -165,3 +165,11 @@ test('Währung: Zeichen und Kurse wie im Plugin, unbekannte Angaben fallen auf E
   assert.equal(S.curCode('__proto__'), 'EUR');
   assert.equal(S.shareDecode(S.shareEncode({ c: 'x', fairness: 0.6, people: [{ name: 'A', type: 'party' }], wishes: [], cur: 'GBP' })).form.cur, 'GBP');
 });
+
+test('Währung: der Budget-Schieberegler nennt das Zeichen und reicht bei Kronen weiter', { skip }, async () => {
+  const w = await booted();
+  await budget(w, 300);
+  $(w, 'currency').value = 'CZK'; $(w, 'currency').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.match($(w, 'budgetRange').getAttribute('aria-valuetext'), /^300 Kč /);
+  assert.equal($(w, 'budgetRange').max, '25000'); // pro Nacht: 1000 € × 25
+});
