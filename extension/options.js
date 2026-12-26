@@ -122,11 +122,25 @@ function calDraw() {
   const p = calPlace(), box = $('calOut');
   if (!p) return box.replaceChildren();
   const c = Cal.monthCalendar(calLog, p.key, $('calMonth').value);
-  if (!c.observed) return box.replaceChildren(el('p', { textContent: t('cal.noMonth') }));
+  if (!c.observed) return box.replaceChildren(el('p', { textContent: t('cal.noMonth') }), ...calBest(p));
   const heads = [1, 2, 3, 4, 5, 6, 7].map(d => el('th', { scope: 'col', textContent: I18n.date(new Date(2024, 0, d), { weekday: 'short' }) }));
   const rows = c.weeks.map(w => el('tr', {}, ...w.map(x => !x ? el('td') : el('td', { className: x.level || '', title: x.med ? t('cal.seen', { date: x.at ? I18n.date(x.at) : '?', n: x.nights }) : '' }, String(x.day),
     ...(x.med ? [el('b', { textContent: calMoney(x.med, p.cur) }), ...(x.level ? [el('span', { textContent: t('cal.' + x.level) })] : [])] : [])))));
-  box.replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ...heads)), el('tbody', {}, ...rows)));
+  box.replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ...heads)), el('tbody', {}, ...rows)), ...calBest(p));
+}
+// Günstigster Zeitraum (IDEEN 282): beobachtete Zeiträume, dazu Such-Links für die noch fehlenden
+function calBest(p) {
+  const month = $('calMonth').value, nights = +$('calNights').value, n = new Date();
+  const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  const day = s => I18n.date(s + 'T12:00:00', { weekday: 'short', day: 'numeric', month: 'short' });
+  const range = w => `${day(w.ci)} – ${day(w.co)}`;
+  const a = (w, text) => el('a', { href: Cal.searchUrl(p.path, w, I18n.lang()), target: '_blank', rel: 'noopener', textContent: text });
+  const list = Cal.windows(calLog, p.key, month, nights, today).slice(0, 3), open = Cal.candidates(calLog, p.key, month, nights, today);
+  const out = [el('h3', { textContent: t('cal.best', { n: nights }) })];
+  out.push(list.length ? el('ol', {}, ...list.map(w => el('li', {}, a(w, range(w)), ' · ' + t('cal.price', { total: calMoney(w.total, p.cur), med: calMoney(w.med, p.cur) }))))
+    : el('p', { textContent: t('cal.noWindow', { n: nights }) }));
+  if (open.length) out.push(el('p', { textContent: t('cal.open') }), el('ul', {}, ...open.map(w => el('li', {}, a(w, range(w))))));
+  return out;
 }
 async function calInit() {
   if (!Cal) return;

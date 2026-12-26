@@ -51,6 +51,31 @@
     for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
     return { weeks, observed: byDay.size };
   }
-  root.StayMatchPriceCal = { placeName, places, latest, monthCalendar };
+  // ---- Günstigster Zeitraum (IDEEN 282): „irgendwann im Mai, 4 Nächte“ ----
+  const addDays = (ci, n) => new Date(Date.parse(ci + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  // Beobachtete Zeiträume mit genau dieser Nächtezahl ab heute, der günstigste zuerst (Median je Nacht × Nächte)
+  function windows(log, key, month, nights, today) {
+    const n = Math.floor(+nights);
+    if (!(n >= 1 && n <= 30)) return [];
+    return latest(log, key, month, n).filter(e => !today || e.ci >= today)
+      .map(e => ({ ci: e.ci, co: addDays(e.ci, n), nights: n, med: e.med, total: e.med * n, at: e.at || null }))
+      .sort((a, b) => a.total - b.total || a.ci.localeCompare(b.ci));
+  }
+  // Noch nicht angesehene Anreisetage (Montag und Donnerstag, so sind Werktage und Wochenende dabei), ab heute
+  function candidates(log, key, month, nights, today, max = 8) {
+    const n = Math.floor(+nights), cal = monthCalendar(log, key, month, n);
+    if (!(n >= 1 && n <= 30) || !cal) return [];
+    return cal.weeks.flatMap(w => [w[0], w[3]]).filter(x => x && x.med == null && (!today || x.ci >= today)).slice(0, max)
+      .map(x => ({ ci: x.ci, co: addDays(x.ci, n) }));
+  }
+  // Suchseite zum Anklicken; das Plugin lädt von selbst nichts
+  function searchUrl(path, win, lang) {
+    if (!/^\/s\//.test(String(path))) return null;
+    const u = new URL(lang === 'en' ? 'https://www.airbnb.com' : 'https://www.airbnb.de');
+    u.pathname = path;
+    u.search = new URLSearchParams({ checkin: win.ci, checkout: win.co }).toString();
+    return u.href;
+  }
+  root.StayMatchPriceCal = { placeName, places, latest, monthCalendar, windows, candidates, searchUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.StayMatchPriceCal;
 })(typeof window !== 'undefined' ? window : globalThis);

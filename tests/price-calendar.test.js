@@ -43,3 +43,25 @@ test('281: Optionsseite ohne Daten zeigt den Hinweis, mit Daten den Kalender', {
   assert.match(doc.getElementById('calPlace').textContent, /Gràcia, Barcelona/);
   assert.match(doc.getElementById('calOut').textContent, /111 €/);
 });
+
+test('282: günstigster Zeitraum nach Gesamtpreis, nur passende Nächte und nicht vergangene', () => {
+  const log = [E('2027-05-03', 120), E('2027-05-10', 90), E('2027-05-17', 10, { nights: 2 }), E('2027-05-24', 95)];
+  assert.deepEqual(P.windows(log, KEY, '2027-05', 4).map(w => [w.ci, w.co, w.total]), [['2027-05-10', '2027-05-14', 360], ['2027-05-24', '2027-05-28', 380], ['2027-05-03', '2027-05-07', 480]]);
+  assert.equal(P.windows(log, KEY, '2027-05', 4, '2027-05-11')[0].ci, '2027-05-24');
+  assert.deepEqual(P.windows(log, KEY, '2027-05', 0), []);
+});
+
+test('282: Vorschläge für noch nicht angesehene Anreisen und sichere Such-Adresse', () => {
+  const c = P.candidates([E('2027-05-03', 120)], KEY, '2027-05', 4, '2027-05-01', 3);
+  assert.deepEqual(c.map(x => x.ci), ['2027-05-06', '2027-05-10', '2027-05-13']);
+  assert.equal(P.searchUrl(PATH, c[0], 'de'), 'https://www.airbnb.de/s/Gr%C3%A0cia--Barcelona/homes?checkin=2027-05-06&checkout=2027-05-10');
+  assert.equal(P.searchUrl('//evil.example', c[0], 'de'), null);
+  assert.equal(new URL(P.searchUrl('/s/x/../../y', c[0], 'en')).hostname, 'www.airbnb.com');
+});
+
+test('282: Optionsseite nennt den günstigsten Zeitraum mit Link', { skip }, async () => {
+  const m = nextMonth(), { doc } = options({ priceLog: [E(m + '-05', 111), E(m + '-12', 99)] });
+  await D.until(() => doc.querySelector('#calOut ol'));
+  assert.match(doc.querySelector('#calOut ol li').textContent, /396 €/);
+  assert.match(doc.querySelector('#calOut ol a').href, new RegExp(`checkin=${m}-12`));
+});
