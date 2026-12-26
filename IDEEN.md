@@ -292,7 +292,7 @@ Ideen dazu:
 243. [x] 🟢 Termin-Umfrage: welcher Zeitraum passt allen (wie Doodle) + günstigste Woche. (M) Status: PR, Seite /planen: freie Zeiträume je Person, beste Termine, Airbnb-Link je Termin; die günstigste Woche ergibt sich aus selbst eingetragenen Preisen, weil StayMatch keine Preise kennt [dc-task:2156206578]
 244. [x] 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S) Status: PR, Seite /planen: Aufgaben mit Zuständigen, abhaken, als Text kopieren [dc-task:2815864323]
 245. [x] 🟢 Packliste je nach Zielort und Aktivitäten. (S) Status: PR, Seite /planen: Liste nach Ziel, Monat, Dauer und Aktivitäten, abhaken und kopieren [dc-task:3955414841]
-246. ✅ 🟢 Gemeinsamer Countdown bis zur Reise. (S) Status: PR (Viertel-Finder, „Rund um die Reise“) [dc-task:1941226919]
+246. [x] 🟢 Gemeinsamer Countdown bis zur Reise. (S) Status: PR (Viertel-Finder, „Rund um die Reise“) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:1941226919]
 247. 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S)
 248. 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S)
 249. 🟢 Rollen statt Typen für Firmen-Offsite (Arbeitsplatz, Meetingraum, WLAN). (S)
