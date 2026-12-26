@@ -99,7 +99,11 @@
     const offers = (p, k) => tag(p, k) === 'yes' || tag(p, k) === 'only';
     // Rollstuhl: Orte (ohne Haltestellen, die stehen in stepFree) mit wheelchair-Angabe; „limited“ zählt nur als bekannt
     const rated = near.filter(p => p.cat !== 'transit' && ['yes', 'limited', 'no'].includes(tag(p, 'wheelchair')));
+    // Rauchen in Bars, Kneipen und Clubs: smoking=no|outside ist drinnen rauchfrei, alles mit Angabe zählt als bekannt
+    const bars = near.filter(p => ['bar', 'pub', 'biergarten', 'nightclub'].includes(tag(p, 'amenity')));
+    const smoke = values => places(bars.filter(p => values.includes(tag(p, 'smoking'))));
     return {
+      smoking: { free: smoke(['no', 'outside']), room: smoke(['separated', 'isolated']), inside: smoke(['yes', 'dedicated']) },
       wheelchair: { yes: places(rated.filter(p => tag(p, 'wheelchair') === 'yes')), known: places(rated) },
       vegan: places(eats.filter(p => offers(p, 'diet:vegan'))),
       vegetarian: places(eats.filter(p => offers(p, 'diet:vegetarian') || offers(p, 'diet:vegan'))),

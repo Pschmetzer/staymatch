@@ -32,3 +32,10 @@ test('Rollstuhl: yes von allen Orten mit Angabe, Haltestellen zählen dort nicht
   ], 800);
   assert.deepEqual(x.wheelchair, { yes: 1, known: 3 });
 });
+
+test('Rauchen: nur Bars, drinnen rauchfrei / Raucherraum / mit Rauchen', () => {
+  const bar = (m, smoking, amenity = 'bar') => at(m, 'party', { amenity, smoking });
+  const x = I.accessFacts(a, [bar(10, 'no'), bar(20, 'outside', 'pub'), bar(30, 'separated'), bar(40, 'yes'), bar(50, ''), at(60, 'food', { amenity: 'restaurant', smoking: 'no' })], 800);
+  assert.deepEqual(x.smoking, { free: 2, room: 1, inside: 1 });
+  assert.ok(C.overpassQuery([0, 0, 1, 1]).includes(',smoking,'));
+});
