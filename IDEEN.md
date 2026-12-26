@@ -233,7 +233,7 @@ Ideen dazu:
 190. [x] 🟠 Bewertungen nach Gruppenreisen filtern („mit Freunden“, „Gruppe“). (S) Status: PR – Abschnitt „Stimmen von Gruppen“ auf der Unterkunftsseite (nur die gelesenen Bewertungen). [dc-task:2669953778]
 191. ✅ 🟠 Preisverlauf: Preis bei jedem Besuch speichern → „seit gestern 12 % teurer“. (S)
 192. [x] 🟠 Preisalarm: Benachrichtigung, wenn eine gemerkte Unterkunft günstiger wird (nur wenn du die Seite öffnest – oder über offizielle API). (M) Status: PR – Preisalarm beim selbst geöffneten Besuch einer 👍-Unterkunft (Popup, Panel, Benachrichtigung als Opt-in). [dc-task:4174746632]
-193. 🟠 Vergleichstabelle der gemerkten Unterkünfte im Popup. (S)
+193. [x] 🟠 Vergleichstabelle der gemerkten Unterkünfte im Popup. (S) Status: erledigt, bereits auf main (popup.js compareTable, Reiter „Gefällt mir“ → „Vergleichen“). [dc-task:3640309737]
 194. 🟠 Gemerkte Unterkünfte auf einer Karte im Popup/Options-Seite. (M)
 195. ✅ 🟠 Export als CSV/Google-Sheets. (S)
 196. 🟠 Sync über `chrome.storage.sync` (klein) oder Konto. (M)
