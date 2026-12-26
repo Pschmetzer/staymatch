@@ -9,6 +9,14 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Bildkarte, kopierter Text und Druckansicht nennen „© OpenStreetMap-Mitwirkende (ODbL)“.
 - Die Ortssuche fragt höchstens einmal pro Sekunde an und merkt sich Treffer, solange die Seite offen ist.
 
+### Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)
+- Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.
+- Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.
+- Plugin: Das Panel lässt sich in der Chrome-Seitenleiste zeigen (neue Berechtigung „sidePanel“).
+- Plugin: „Hier merken“ speichert eine Unterkunft von jeder Seite mit selbst eingetragenem Preis (neue Berechtigung „activeTab“).
+- Zum Selbstbauen: Lesezeichen für Safari und Handy sowie ein Userscript.
+- Viertel-Finder: Liegt ein Montag in eurer Reise, steht dabei, wie viele Museen dann zu haben.
+
 ## [Unveröffentlicht] - 2026-12-26
 
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
