@@ -839,7 +839,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 695a. 🟢 Beispielrechnung auf der Methodik-Seite (PR #200) ergänzen: ein Viertel, ein Reisetyp, Schritt für Schritt bis zur Punktzahl. (S)
 696. [x] 🟠 Emoji in Überschriften mit `aria-hidden` versehen, damit Screenreader nicht „Party-Popper“ vorlesen. (S) Status: PR (Typ-Liste im Viertel-Finder und „Gebucht“-Zeilen im Plugin; die Startseite hatte es schon) [dc-task:3058886959]
 697. [x] 🟠 `favicon.svg` als Datei statt Data-URI, dazu `apple-touch-icon`. (S) Status: PR (favicon.svg und apple-touch-icon.png waren auf den meisten Seiten schon da; ergänzt: /app, /en/app, 404) [dc-task:1606433012]
-698. 🟠 Inter-Schrift per `<link rel="preload">` laden. (S)
+698. [x] 🟠 Inter-Schrift per `<link rel="preload">` laden. (S) Status: PR (Preload war auf den meisten Seiten schon da; ergänzt: /vergleich, /en/compare, /abstimmung; PR #237 benennt die Schriftdatei um) [dc-task:0420325833]
 699. 🟠 CTA „Viertel finden“ setzt im Viertel-Finder den Fokus ins Stadtfeld. (S)
 700. 🟠 Version und Datum des letzten Updates im Footer. (S)
 701. 🟠 GitHub-Sterne-Zähler (statisch beim Deploy eingesetzt, keine Anfrage pro Besuch). (S)

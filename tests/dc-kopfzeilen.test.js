@@ -16,3 +16,8 @@ test('jede Seite: Favicon als Datei und apple-touch-icon', () => {
   }
   for (const n of ['favicon.svg', 'apple-touch-icon.png']) assert.ok(fs.existsSync(path.join(web, n)), n);
 });
+
+// [dc-task:0420325833] Inter wird vorab geladen
+test('jede Seite mit Inter: Schrift per preload', () => {
+  for (const f of pages) assert.match(head(f), /<link rel="preload" href="\/?fonts\/inter-latin\.woff2" as="font" type="font\/woff2" crossorigin>/, f);
+});
