@@ -845,7 +845,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 618. [x] [dc-task:4043747759] **R7-618** 💡 **Ladestation fürs E-Auto** „Ladestation“, „EV charger“, „Wallbox“ als Wunsch-Chip. `AMENITIES`. (S) *(schon auf main: Wunsch-Chip „ev“ in extras.js (Ladestation, EV charger, Wallbox); kein neuer Code)*
 619. [x] [dc-task:3832618558] **R7-619** 💡 **Fahrradkeller** „Fahrradabstellraum“, „Fahrräder inklusive“ als Chip für Radreisende. `AMENITIES`. (S) *(schon auf main: Wunsch-Chip „bike“ in extras.js (Fahrradkeller, Abstellraum, Fahrräder inklusive); kein neuer Code)*
 620. [x] [dc-task:0299530705] **R7-620** 💡 **Größe des Vermieters** Zahl der Inserate des Gastgebers zeigen („vermietet 48 Wohnungen“), damit man bewusst privat oder Agentur wählen kann. `hostInfo` (parse.js). (S) *(schon auf main: hostExtra in extras.js, „Gastgeber vermietet n Unterkünfte“ ab 5 Inseraten; kein neuer Code)*
-621. **R7-621** 💡 **Gastgeber lebt vor Ort** „Lebt in Lissabon“ aus der Gastgeber-Box zeigen, im Gegensatz zu Vermietern aus dem Ausland; neutral als Info (`hostInfo`, parse.js). (S)
+621. [x] [dc-task:0305682376] **R7-621** 💡 **Gastgeber lebt vor Ort** „Lebt in Lissabon“ aus der Gastgeber-Box zeigen, im Gegensatz zu Vermietern aus dem Ausland; neutral als Info (`hostInfo`, parse.js). (S) *(schon auf main: hostExtra in extras.js liest „Lebt in …“, die Unterkunftsseite zeigt „Gastgeber lebt in …“ als neutrale Info, Test in r7-features-extension-w1; kein neuer Code)*
 622. **R7-622** 💡 **Leitungswasser trinkbar** Kleine Tabelle je Land: „Leitungswasser trinkbar, Flasche mitnehmen“ spart Plastik. Statisch im Paket. (S)
 
 ### Anreise, Auto und ÖPNV
