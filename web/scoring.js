@@ -803,17 +803,20 @@
     }
   }
   const topWish = p => { const [k, v] = Object.entries(weightsOf(p)).filter(([k]) => CATEGORIES[k]).sort((a, b) => b[1] - a[1])[0] || []; return v > 0 ? k : null; };
-  function placesOf({ areas, pois, ppl }) {
-    if (!pois || !pois.length || !areas.length) return undefined;
+  // Eigene Wunschorte (importiert oder per Name hinzugefügt): die zuletzt hinzugefügten OWN_MAX
+  const OWN_MAX = 10;
+  function placesOf({ areas, pois, ppl, own }) {
+    const mine = (own || []).filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)).slice(-OWN_MAX).map(p => [...at(p), String(p.name || '').slice(0, 60)]);
+    if (!pois || !pois.length || !areas.length) return mine.length ? { own: mine } : undefined;
     const top = [...areas].sort((a, b) => b.group.total - a.group.total).slice(0, PLACES_AREAS);
     const near = pois.filter(p => top.some(a => Math.abs(a.lat - p.lat) < 0.02 && distM(a, p) <= PLACES_M));
     const strip = partyStrip(near.filter(p => p.cat === 'party'));
     const wants = ppl.map(topWish);
     const cats = Object.fromEntries([...new Set(wants.filter(Boolean))].map(c => [c, placePoints(near, c)]).filter(([, l]) => l.length));
-    return { radius: PLACES_M, around: top.map(at), wants, cats, ...(strip ? { strip: at(strip) } : {}) };
+    return { radius: PLACES_M, around: top.map(at), wants, cats, ...(strip ? { strip: at(strip) } : {}), ...(mine.length ? { own: mine } : {}) };
   }
-  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois }) {
-    const places = placesOf({ areas, pois, ppl });
+  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois, own }) {
+    const places = placesOf({ areas, pois, ppl, own });
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes, ...(places ? { places } : {}),
       areas: areas.map(a => {
         const j = a.group.scores.indexOf(a.group.min);

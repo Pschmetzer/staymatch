@@ -16,7 +16,8 @@
     const around = list(p.around, 20, point);
     const cats = p.cats && typeof p.cats === 'object' ? Object.fromEntries(Object.entries(p.cats).slice(0, 14).filter(([k]) => key(k)).map(([k, v]) => [k, list(v, 900, point) || []])) : undefined;
     const radius = num(p.radius, 100, 5000);
-    return Object.fromEntries(Object.entries({ strip, radius, around, wants, cats }).filter(([, v]) => v !== undefined));
+    const own = list(p.own, 10, point);
+    return Object.fromEntries(Object.entries({ strip, radius, around, wants, cats, own }).filter(([, v]) => v !== undefined));
   }
   function clean(t) {
     if (!t || typeof t !== 'object' || !num(t.savedAt, 1, 1e14)) return null;

@@ -60,3 +60,35 @@ test('414: Brücke → Speicher → Unterkunftsseite', { skip }, async () => {
   const box = D.shadow(p.doc, 'sm-room').querySelector('.box');
   assert.match(box.textContent, /Zu Fuß: Lena: ≈ 1 Min\. \(nächste Bar\), Tom: ≈ 5 Min\. \(<b>Dom<\/b>\)/);
 });
+
+test('415: eigene Orte mit Entfernung, weit weg liegende (andere Stadt) bleiben weg', () => {
+  const own = [{ lat: 41.406, lon: 2.16, name: 'Hotel XY' }, { lat: 41.45, lon: 2.16, name: 'Restaurant Z' }, { lat: 52.5, lon: 13.4, name: 'Berlin' }, { lat: NaN, lon: 1 }];
+  const trip = tripOf({ own });
+  assert.equal(trip.places.own.length, 3);
+  assert.match(X.ownPlaces({ lat: 41.4, lon: 2.16 }, trip), /^Eure Orte \(Luftlinie\): Hotel XY 650 m, ≈ 11 Min\. zu Fuß · Restaurant Z 5,\d km$/);
+  assert.equal(X.ownPlaces({ lat: 41.4, lon: 2.16 }, tripOf()), null);
+  assert.deepEqual(tripOf({ pois: undefined, own: own.slice(0, 1) }).places, { own: [[41.406, 2.16, 'Hotel XY']] });
+});
+
+test('415: Ort per Name hinzufügen, Fehler wird gesagt', { skip }, async () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const web = f => fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8');
+  const src = web('app-extra.js');
+  const fn = src.slice(src.indexOf('  // Ein Ort per Name'), src.indexOf("  $('placesDel').onclick ="));
+  const run = async (answer, data = { geo: { name: 'Barcelona', lat: 41.4, lon: 2.16 } }) => {
+    const els = { placeName: { value: 'Hotel XY', addEventListener() {} }, placeAdd: {}, placesMsg: {}, city: { value: '' } };
+    const saved = [], urls = [];
+    const fetch = async u => { urls.push(u); return answer(); };
+    new Function('$', 'A', 'C', 'SM', 't', 'st', 'placesUi', 'document', 'fetch', 'places', fn)(
+      id => els[id], { data: () => data, rescore() {} }, require('../web/core.js'), SM, (s, v) => s.replace('{name}', v?.name), { set: (k, v) => saved.push([k, v]) }, () => {}, { documentElement: { lang: 'de' } }, fetch, []);
+    await els.placeAdd.onclick();
+    return { saved, urls, msg: els.placesMsg.textContent };
+  };
+  const ok = await run(() => ({ ok: true, json: async () => [{ lat: '41.406', lon: '2.16' }] }));
+  assert.deepEqual(ok.saved, [['sm_places', [{ lat: 41.406, lon: 2.16, name: 'Hotel XY' }]]]);
+  assert.match(decodeURIComponent(ok.urls[0]), /q=Hotel XY, Barcelona/);
+  const far = await run(() => ({ ok: true, json: async () => [{ lat: '52.5', lon: '13.4' }] }));
+  assert.equal(far.saved.length, 0); assert.match(far.msg, /nicht gefunden/);
+  const down = await run(() => ({ ok: false, status: 503 }));
+  assert.equal(down.saved.length, 0); assert.match(down.msg, /nicht erreichbar/);
+});

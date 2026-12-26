@@ -591,6 +591,16 @@
     return parts.length ? tr('extras.place.line', { list: parts.join(', ') }) : null;
   }
 
+  // ---------- Eigene Wunschorte aus dem Viertel-Finder (Backlog 415) ----------
+  const OWN_SHOW = 5, OWN_MAX_M = 50000, OWN_WALK_M = 3000;
+  function ownPlaces(listing, trip) {
+    if (listing.lat == null || listing.lon == null) return null;
+    const parts = (trip?.places?.own || []).map(p => ({ name: p[2] || tr('extras.own.unnamed'), d: distM(listing, spot(p)) }))
+      .filter(p => p.d <= OWN_MAX_M).slice(-OWN_SHOW)
+      .map(p => p.d <= OWN_WALK_M ? tr('extras.own.walk', { name: p.name, n: walkMin(p.d), d: metres(p.d) }) : tr('extras.own.far', { name: p.name, d: metres(p.d) }));
+    return parts.length ? tr('extras.own.line', { list: parts.join(' · ') }) : null;
+  }
+
   // ---------- Wünsche, die erst die Unterkunftsseite prüfen kann (Ausstattung) ----------
   // check(x) bekommt die gespeicherten roomExtras; true/false/null. false nur, wenn die Ausstattung gelesen wurde.
   const has = k => x => (x?.features?.[k] ? true : x?.amenRead ? false : null);
@@ -1091,6 +1101,6 @@
     advanceText,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
-    roomExtras, roomNotes, locationNote, personPlaces, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
+    roomExtras, roomNotes, locationNote, personPlaces, ownPlaces, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
