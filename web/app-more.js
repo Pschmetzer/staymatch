@@ -44,11 +44,23 @@
     v.ranked.forEach((a, i) => {
       const art = $('area-' + i); if (!art) return;
       art.querySelector('.xmore')?.remove();
-      const rows = cardLines(a, v, d);
-      if (!rows.length) return;
-      const box = document.createElement('div'); box.className = 'xmore'; box.innerHTML = rows.join('');
+      const box = document.createElement('div'); box.className = 'xmore'; box.innerHTML = cardLines(a, v, d).join('');
+      const map = document.createElement('button'); map.type = 'button'; map.className = 'link'; map.dataset.offmap = '';
+      map.textContent = t('Offline-Karte speichern'); map.setAttribute('aria-label', t('Offline-Karte von {name} speichern', { name: a.name }));
+      map.onclick = () => saveMap(a, v, d);
+      box.append(map);
       art.querySelector('.actions')?.before(box);
     });
+  }
+
+  // Offline-Karte (I-327): SVG zum Speichern aufs Handy; öffnet ohne Netz im Browser oder in der Dateien-App
+  function saveMap(a, v, d) {
+    const svg = I.offlineMap(a, d.pois, {
+      r: v.r, title: `${a.name}, ${d.geo.name}`, sub: t('Umkreis {r} m, Norden ist oben. Innerer Kreis: halber Umkreis.', { r: v.r }),
+      note: t('Ohne Straßen: Lage und Entfernung in Luftlinie, nur benannte Orte sind nummeriert.'), north: t('Nord'), center: t('Mitte'), name: SM.placeName,
+      groups: [['transit', 6], ['sights', 8], ['food', 8], ['party', 6], ['chill', 6], ['daily', 4]].map(([k, max]) => [k, t(SM.CATEGORIES[k].label), max]),
+    });
+    download(`staymatch-${a.name.replace(/[^\p{L}\p{N}-]+/gu, '_')}.svg`, 'image/svg+xml', svg);
   }
 
   // Fairness-Streifen: wer ist bei welcher Reglerstellung Platz 1? (R5-159)

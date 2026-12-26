@@ -382,21 +382,21 @@ Ideen dazu:
 324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L)
 325. 🟢 Kurzvideo-Export (Reel) der Top-3-Viertel für den Gruppenchat (OpenMontage). (M)
 326. 🟢 Apple-/Google-Wallet-Karte mit Adresse und Check-in-Code. (M)
-327. 🟢 Offline-Karte des Viertels für die Reise. (M)
-328. 🟢 Telegram-Bot für Preisalarme. (M)
+327. ✅ 🟢 Offline-Karte des Viertels für die Reise. (M) Status: PR (Knopf „Offline-Karte speichern“ je Ergebnis: SVG-Datei aus den Kartendaten, ohne Straßen, weil OpenStreetMap das Herunterladen von Kacheln untersagt) [dc-task:0172315791]
+328. 🟢 Telegram-Bot für Preisalarme. (M) [rejected: Ein Telegram-Bot bräuchte einen Server mit Bot-Token und gespeicherten Nutzerdaten, und neue Preise könnte er nur durch Abfragen bei Airbnb erfahren, was Abschnitt 0 Weg C ausschließt. Das Plugin sieht Preise nur auf Seiten, die man selbst offen hat] [dc-task:0962477656]
 329. 🟢 iOS-App (SwiftUI) mit Share-Extension: Airbnb-Link teilen → Bewertung. (L) [rejected: Ein geteilter Link enthält keine Preise, Sterne oder Betten. Die App müsste die Airbnb-Seite selbst laden und auslesen, was die App-Store-Richtlinie 5.2.2 ohne Erlaubnis des Dienstes nicht zulässt, und wäre eine zweite Codebasis in SwiftUI. Fürs iPhone ist die Safari-Erweiterung (#330) der Weg] [dc-task:1593990213]
 330. 🟢 Safari-Erweiterung für iPhone (Airbnb im mobilen Safari). (L) Status: bereits auf main als Xcode-Konvertierung (scripts/build-safari.sh, siehe #393); der Test in Safari auf dem iPhone steht noch aus, offene Punkte in docs/handy-browser.md [dc-task:3345794125]
 
 ## 13. Geschäft und Wachstum 📈
 
-331. 🟢 Affiliate-Provision über Booking.com, GetYourGuide, Flug-Suchen. (M)
-332. 🟢 Premium: unbegrenzte Gruppen, Preisalarme, KI-Zusammenfassungen. (M)
-333. 🟢 B2B: Event-Agenturen und Firmen-Offsites. (L)
-334. 🟢 Junggesellenabschied-Anbieter als Partner. (M)
-335. 🟢 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten (statisch generiert). (M)
-336. 🟢 Viertel-Rankings als teilbare Inhalte (Social Media). (S)
-337. 🟢 Product-Hunt-Launch. (S)
-338. 🟢 Reddit/Foren: r/solotravel, r/travel, Junggesellenabschied-Gruppen. (S)
+331. 🟢 Affiliate-Provision über Booking.com, GetYourGuide, Flug-Suchen. (M) [rejected: Provision gibt es erst mit eigenen Partnerkonten bei Booking.com, GetYourGuide und einer Flugsuche, die nur der Betreiber beantragen kann; vorher müssten Datenschutz, Impressum und Store-Angaben angepasst werden (R5-181). Links ohne Partner-Kennung bringen kein Geld] [dc-task:0820421307]
+332. 🟢 Premium: unbegrenzte Gruppen, Preisalarme, KI-Zusammenfassungen. (M) [rejected: Bezahlfunktionen brauchen Konten, Zahlungsanbieter und einen Server, StayMatch hat bewusst nichts davon und ist offen (MIT). Gruppen sind schon unbegrenzt speicherbar; laut #533 erst bei echtem Bedarf, der nicht belegt ist] [dc-task:0678343102]
+333. 🟢 B2B: Event-Agenturen und Firmen-Offsites. (L) [rejected: Ein B2B-Angebot ist zuerst Vertrieb und Vertrag, keine Funktion; ohne einen Kunden mit Anforderungen wäre alles geraten. Offsite-Gruppen können den Viertel-Finder heute schon nutzen, eine Anlass-Vorlage steht als #247 im Backlog] [dc-task:4285066935]
+334. 🟢 Junggesellenabschied-Anbieter als Partner. (M) [rejected: Partner müsste der Betreiber selbst gewinnen und vertraglich binden; bezahlte Empfehlungen verlangen Werbekennzeichnung sowie geänderte Datenschutz- und Impressumsangaben. Ohne Partner gibt es nichts anzuzeigen] [dc-task:3493565284]
+335. ✅ 🟢 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten (statisch generiert). (M) Status: PR (Abschnitt „Beste Viertel in <Stadt> für Gruppen“ auf allen Stadtseiten DE und EN, aus den eigenen Daten erzeugt; keine eigenen Doppelseiten) [dc-task:2520586650]
+336. ✅ 🟢 Viertel-Rankings als teilbare Inhalte (Social Media). (S) Status: PR (Knopf „Rangliste teilen“ unter jeder Rangliste der Stadtseiten: Teilen-Dialog oder Kopieren, Text mit Plätzen und Link) [dc-task:2777603209]
+337. ✅ 🟢 Product-Hunt-Launch. (S) Status: PR (Texte und Prüfliste in docs/launch/product-hunt.md; das Einreichen macht ein Mensch) [dc-task:0670606401]
+338. ✅ 🟢 Reddit/Foren: r/solotravel, r/travel, Junggesellenabschied-Gruppen. (S) Status: PR (Entwürfe und Regeln in docs/launch/reddit-foren.md; das Posten macht ein Mensch) [dc-task:1841044840]
 339. 🟢 Instagram/TikTok-Reels: „Wo ihr in Barcelona wohnen solltet“. (S)
 340. 🟢 Analytics ohne Cookies (Vercel Web Analytics) – was nutzen Leute? (S)
 341. 🟢 Nutzer-Interviews mit 5 Gruppen, die gerade eine Reise planen. (S)

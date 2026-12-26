@@ -21,9 +21,9 @@ test('Stadtseite: Titel, canonical, ODbL-Hinweis, keine Fremdhosts außer OSM-Li
     assert.match(h, /<title>Wo übernachten in .+\? Beste Viertel.+<\/title>/);
     assert.ok(h.includes(`rel="canonical" href="https://staymatch.pro/staedte/${f.replace('.html', '')}"`), f);
     assert.ok(h.includes('OpenStreetMap') && h.includes('ODbL'), f + ' ohne Quellenangabe');
-    const n = (h.match(/<li><b>/g) || []).length; // kleine Städte (Salzburg) haben zu wenig Viertel mit Mindestabstand für volle 5
+    const n = (h.replace(/<section id="gruppen">[\s\S]*?<\/section>/, '').match(/<li><b>/g) || []).length; // kleine Städte (Salzburg) haben zu wenig Viertel mit Mindestabstand für volle 5
     assert.ok(n >= 20 && n <= 25, f + `: 5 Typen × bis zu 5 Viertel, gefunden ${n}`);
-    assert.ok(![...h.matchAll(/<script[^>]*>/gi)].some(m => !m[0].includes('application/ld+json') && !m[0].includes('src="/theme-legal.js"')), f + ' nur JSON-LD und das eigene Theme-Skript');
+    assert.ok(![...h.matchAll(/<script[^>]*>/gi)].some(m => !m[0].includes('application/ld+json') && !m[0].includes('src="/theme-legal.js"') && !m[0].includes('src="/stadt-share.js"')), f + ' nur JSON-LD, Theme- und Teilen-Skript');
     const hosts = new Set([...h.matchAll(/https?:\/\/([^/"' ]+)/g)].map(m => m[1]));
     for (const x of hosts) assert.ok(['staymatch.pro', 'opendatacommons.org', 'www.openstreetmap.org', 'www.airbnb.de', 'schema.org'].includes(x), `${f}: Fremdhost ${x}`);
   }
@@ -50,4 +50,16 @@ test('Stadtseiten und Übersicht: kein Inline-<style>, Regeln stehen in legal.cs
   const pages = ['staedte', 'en/cities'].flatMap((d) => fs.readdirSync(path.join(web, d)).map((f) => `${d}/${f}`)).concat('staedte.html', 'en/cities.html');
   for (const f of pages) assert.doesNotMatch(fs.readFileSync(path.join(web, f), 'utf8'), /<style|\sstyle=/, f);
   assert.match(fs.readFileSync(path.join(web, 'legal.css'), 'utf8'), /\.stadt \.bars\{/);
+});
+
+test('I-335: Gruppen-Rangliste auf Deutsch und Englisch, absteigend und deckungsgleich mit dem JSON-LD', () => {
+  for (const [f, title] of [['staedte/barcelona.html', 'Beste Viertel in Barcelona für Gruppen'], ['en/cities/barcelona.html', 'Best neighborhoods in Barcelona for groups']]) {
+    const h = fs.readFileSync(path.join(root, 'web', f), 'utf8');
+    const sec = h.match(/<section id="gruppen">([\s\S]*?)<\/section>/)[1];
+    assert.ok(sec.includes(`<h2>${title}</h2>`) && h.includes('href="#gruppen"'), f);
+    const rows = [...sec.matchAll(/<li><b>(.*?)<\/b> <span class="pts">(\d+) /g)];
+    assert.ok(rows.length >= 3 && rows.every((r, i) => !i || +rows[i - 1][2] >= +r[2]), f);
+    const ld = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(n => n.name === title);
+    assert.equal(ld.itemListElement.length, rows.length, f);
+  }
 });

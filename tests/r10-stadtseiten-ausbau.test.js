@@ -15,7 +15,7 @@ test('jede Stadtseite (DE und EN): Steckbrief, 5 SVG, Rechenweg mit Gewichten, N
   for (const [dir, files, cmp] of [['staedte', de, '/vergleich'], ['en/cities', en, '/en/compare']]) for (const f of files) {
     const h = read(`${dir}/${f}`);
     assert.match(h, /id="steckbrief"/, f);
-    assert.equal((h.match(/<svg class="bars"/g) || []).length, 5, f + ': ein SVG je Reisetyp');
+    assert.equal((h.replace(/<section id="gruppen">[\s\S]*?<\/section>/, '').match(/<svg class="bars"/g) || []).length, 5, f + ': ein SVG je Reisetyp');
     assert.match(h, /id="gerechnet"/, f);
     assert.match(h, /<table>/, f + ': Gewichtstabelle');
     assert.match(h, /id="nachbarn"/, f);
