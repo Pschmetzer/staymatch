@@ -259,7 +259,7 @@ Ideen dazu:
 213. 🟠 README: Live-Link, Screenshot/GIF, Badges. (S)
 214. 🟠 README auf Englisch zusätzlich (internationale Mitwirkende). (S)
 215. 🟠 `CONTRIBUTING.md`, Issue- und PR-Vorlagen. (S)
-216. 🟠 `CODE_OF_CONDUCT.md`. (S)
+216. ✅ 🟠 `CODE_OF_CONDUCT.md`. (S) Status: erledigt, bereits auf main (CODE_OF_CONDUCT.md mit Meldeweg) [dc-task:3816234349]
 217. 🟠 GitHub-Topics setzen (travel, osm, chrome-extension, group-travel). (S)
 218. 🟠 Releases mit fertigem Plugin-ZIP. (S)
 219. 🟠 `CHANGELOG.md`. (S)
