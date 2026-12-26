@@ -618,13 +618,6 @@
   }
   const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null, title: x.text === t('rank.proHost') ? tip('proHost') : null }, SMC.sourceIcon(x.src), SMC.warnText(x.text))));
 
-  // R6-37: Lagezeile wie bei Hotels. Nur mit Koordinaten (sonst dist null); Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
-  function distanceLine(area) {
-    if (area?.dist == null) return null;
-    const m = Math.round(area.dist / 50) * 50;
-    return h('div', { class: 'muted dist' }, t('search.distance', { d: m >= 1000 ? `${I18n.dec((area.dist / 1000).toFixed(1))} km` : `${m} m`, name: area.name }));
-  }
-
   // R7-496: bei 1 bis 2 Nächten der Fixkosten-Anteil; kleine Fixgebühr (bis 10 %) hervorgehoben. Ab 25 % warnt schon die Wertung.
   function feeLine(l, nights) {
     const share = l.rank.feeShare;
@@ -884,7 +877,7 @@
         notRecommended(l) ? h('div', { class: 'warn' }, h('b', {}, notRecommended(l))) : null,
         // R6-13: Hotel-Art (und Sterne aus dem Titel, keine geprüfte Klassifizierung)
         l.rank.hotel ? h('div', { class: 'muted hotel-class' }, `🏨 ${t(`search.hotel.${l.rank.hotel.type}`)}${l.rank.hotel.stars ? ` · ${t('search.hotel.stars', { n: l.rank.hotel.stars })}` : ''}`) : null,
-        distanceLine(l.rank.area),
+        ...SMC.areaLines(l.rank.area),
         l.rank.visitWarnings.length ? h('div', { class: 'warn visit-flag' }, t('search.visitFlag', { n: l.rank.visitWarnings.length })) : null,
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         // R6-34 (main): großer Preis pro Nacht; R6-123: der Preistext der Wertung steht nur hier, nicht doppelt in der Liste

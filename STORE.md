@@ -17,7 +17,7 @@ Dazu: Verlauf, 👍/👎, Notizen, Preisverlauf, Export (Sicherung, bereinigte D
 Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du selbst öffnest. Unabhängig, nicht mit Airbnb verbunden. Open Source (MIT).
 
 **Begründung der Berechtigungen (Formular):**
-- `storage`: speichert Verlauf, Likes, Notizen und die Reise lokal im Browser (`chrome.storage.local`). Es wird nichts gesendet.
+- `storage`: speichert Verlauf, Likes, Notizen und die Reise lokal im Browser (`chrome.storage.local`). Es wird nichts gesendet. Nur wenn man es in den Optionen einschaltet, werden Anzeige-Einstellungen über `chrome.storage.sync` mit dem eigenen Chrome-Konto abgeglichen.
 - `sidePanel`: zeigt die Empfehlungen der letzten Suche in der Seitenleiste, damit sie nichts auf der Seite verdecken.
 - `activeTab`: „Hier merken“ im Popup liest Adresse und Titel des aktuellen Tabs, damit du eine Unterkunft einer anderen Seite mit selbst eingetipptem Preis merken kannst. Kein Zugriff auf den Seiteninhalt.
 - `contextMenus`: Rechtsklick-Eintrag „Mit StayMatch merken“ auf Airbnb-Unterkunftslinks. Kein Zugriff auf Seiteninhalte; gemerkt wird nur der angeklickte Link.
@@ -61,7 +61,7 @@ Also: history, thumbs up/down, notes, price history, export (backup, cleaned fil
 No account, no servers, no tracking. The extension only reads pages you open yourself. Independent, not affiliated with Airbnb. Open source (MIT).
 
 **Permission justifications (form):**
-- `storage`: keeps history, likes, notes and the trip locally in the browser (`chrome.storage.local`). Nothing is sent.
+- `storage`: keeps history, likes, notes and the trip locally in the browser (`chrome.storage.local`). Nothing is sent. Only if switched on in the options, display settings are synced to the user's own Chrome account via `chrome.storage.sync`.
 - `sidePanel`: shows the picks from your last search in the side panel so they do not cover the page.
 - `activeTab`: “Save this page” in the popup reads the address and title of the current tab so you can save a stay from another website with a price you type yourself. No access to page content.
 - `contextMenus`: right-click entry “Save with StayMatch” on Airbnb listing links. No access to page content; only the link you click is saved.
