@@ -41,6 +41,7 @@ Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
 - Verantwortlich im Sinne der DSGVO ist die im Impressum (https://staymatch.pro/impressum) genannte Person. Die Angaben dort fehlen noch.
 - Server-Protokolle beim Hosting (auch beim Widget): Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: die Website ausliefern, sicher und störungsfrei betreiben).
 - Ortssuche, Orte-Abfrage und Kartenbild bei den OpenStreetMap-Diensten: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: die aufgerufene Suche und Karte liefern). Das Kartenbild wird erst nach deinem Klick geladen.
+- Stadtvorschläge, Wetter, Feiertage und Viertel-Grenzen (Photon, Open-Meteo, Nager.Date, Nominatim): Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: die aufgerufenen Auskünfte liefern).
 - Deine Anfragen an uns: Art. 6 Abs. 1 lit. f DSGVO, bei der Ausübung deiner Rechte lit. c. Auf eine Einwilligung (lit. a) oder einen Vertrag (lit. b) stützen wir zurzeit keine Verarbeitung.
 - Speicher im Browser und im Plugin: Die Daten bleiben auf deinem Gerät. Der Zugriff darauf ist für die Funktionen nötig, die du nutzt (§ 25 Abs. 2 Nr. 2 TDDDG).
 - Du bist nicht verpflichtet, Daten anzugeben. Ohne Abruf der Seite oder ohne Ortsnamen funktionieren die Seite bzw. die Suche aber nicht. Es gibt keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO.

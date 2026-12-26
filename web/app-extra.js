@@ -453,7 +453,7 @@
   const box = document.createElement('p'), open = new Map();
   box.id = 'netBadge'; box.className = 'hint';
   status.after(box);
-  const what = h => h.startsWith('nominatim') ? t('Ortssuche') : h.startsWith('tile') ? t('Kartenbild') : h.includes('overpass') ? t('Orte') : '';
+  const what = h => h.startsWith('nominatim') ? t('Ortssuche') : h.startsWith('tile') ? t('Kartenbild') : h.includes('overpass') ? t('Orte') : h.includes('open-meteo') ? t('Wetter') : h === 'date.nager.at' ? t('Feiertage') : h.startsWith('photon') ? t('Ortssuche') : '';
   const draw = () => {
     const hosts = [...open.keys()].map(h => what(h) ? `${h} (${what(h)})` : h);
     box.textContent = hosts.length ? t('Gerade kontaktiert: {hosts}', { hosts: hosts.join(', ') }) : t('Gerade wird kein fremder Server kontaktiert.');
