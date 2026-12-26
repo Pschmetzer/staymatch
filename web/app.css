@@ -269,6 +269,18 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 #map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none; }
 .centrepin { width:12px; height:12px; margin:2px; transform:rotate(45deg); background:#111; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .leaflet-tooltip.centretip { font-size:0.6875rem; padding:0 4px; opacity:.85 !important; }
+/* Netzdiagramm je Viertel */
+.radar { display:block; width:100%; max-width:320px; margin:8px auto; }
+.radar .grid { fill:none; stroke:var(--dim); stroke-width:0.6; opacity:0.5; }
+.radar .area { fill:currentColor; fill-opacity:0.18; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+.radar text { fill:var(--muted); font-size:9px; }
+.hl { margin:2px 0 6px; padding-left:0; list-style:none; } .hl li { margin-bottom:3px; }
+/* Bedienzeile je Person (app-people.js) */
+.pline { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:2px 0 8px; font-size:0.75rem; color:var(--muted); }
+.pline select { width:auto; min-height:32px; padding:2px 6px; margin:0; }
+.grip { cursor:grab; touch-action:none; user-select:none; min-height:32px; margin:0; }
+.pbox.dragging { opacity:0.6; } .pbox.dragging .grip { cursor:grabbing; } .pbox.dropat { outline:2px dashed var(--accent); outline-offset:3px; border-radius:10px; }
+#budgetRange { display:block; width:100%; margin:8px 0 0; padding:0; border:0; background:none; accent-color:var(--accent); }
 
 /* Abstimmung und Gruppen-Zusätze (gruppe-plus.js) */
 #areaVote a, #splitStay a, #halfStay a { color:var(--accent); }
