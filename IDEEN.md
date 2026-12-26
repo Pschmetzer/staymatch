@@ -24,7 +24,7 @@ Ideen dazu:
 4. ✅ 🟢 Seitenpanel „Top 3 für euch“ mit Begründung in einem Satz. (S)
 5. ✅ 🟢 Ungeeignete Karten automatisch ausgrauen (zu wenige Betten, unter 4,5 Sterne, über Budget). (S)
 6. ✅ 🟢 „Weitere Seite laden“-Knopf, den **du** klickst; Plugin sammelt über mehrere Seiten, die du blätterst. (S)
-7. 🟡 (teils: Text mit Links zum Kopieren in den Gruppenchat, Top 3 statt Top 5, kein Link auf die Web-App) 🟢 Ergebnisse als Shortlist an die Gruppe teilen (Link mit Top 5). (M)
+7. ✅ 🟢 Ergebnisse als Shortlist an die Gruppe teilen (Link mit Top 5). (M) [x] Status: PR, Knopf „Link mit Top 5“ im Panel; web/shortlist.html zeigt die Liste, alles steht hinter # (kein Server) [dc-task:2273709914]
 8. ✅ 🟢 Bayes-Sterne: 5,0 bei 3 Bewertungen zählt weniger als 4,9 bei 300. (S)
 9. ✅ 🟢 Echter Preis pro Person inkl. Gebühren, wenn Airbnb „Gesamtpreis“ anzeigt. (S)
 10. 🟢 Entfernung jeder Unterkunft zu den Highlights des Viertels (Bars, Park, Sehenswürdigkeit) anzeigen. (S)
