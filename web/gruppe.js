@@ -82,13 +82,14 @@
   // geht mit; die Gruppe (Basis für die einen, Ziel für die anderen) muss gegenüber dem besten Viertel mindestens 10 gewinnen.
   function baseAndTrip(areas, ppl, fairness = 0.6) {
     if (ppl.length < 2 || !areas.length || !SM.groupConflicts(ppl).length) return null;
-    const top = [...areas].sort((a, b) => b.group.total - a.group.total).slice(0, 20), f = SM.cleanFairness(fairness);
+    const top = [...areas].sort(SM.byFair).slice(0, 20), f = SM.cleanFairness(fairness);
     let best = null;
     for (const base of top) for (const x of areas) {
       if (x === base || SM.distM(base, x) < APART) continue;
       const bs = base.group.scores, out = bs.map((v, i) => x.group.scores[i] - v >= GAIN ? i : -1).filter(i => i >= 0);
       if (!out.length || out.length === ppl.length) continue;
-      const s = bs.map((v, i) => out.includes(i) ? x.group.scores[i] : v);
+      // ungerundet wie groupScore, sonst weicht die Summe vom Gesamtwert der Viertel ab
+      const raw = a => a.group.exact?.scores || a.group.scores, s = raw(base).map((v, i) => out.includes(i) ? raw(x)[i] : v);
       const total = Math.round(f * SM.lowScore(s) + (1 - f) * s.reduce((a, b, i) => a + b * (ppl[i].times || 1), 0) / ppl.reduce((n, p) => n + (p.times || 1), 0)); // Gewicht je Person wie groupScore
       if (total < top[0].group.total + BETTER || (best && total <= best.total)) continue;
       const time = tripTime(base, x);
