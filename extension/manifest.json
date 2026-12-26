@@ -100,6 +100,7 @@
         "rank.js",
         "hints.js",
         "extras.js",
+        "font.js",
         "pool.js",
         "reminders.js",
         "content-common.js",

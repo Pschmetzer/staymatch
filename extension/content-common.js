@@ -166,6 +166,8 @@
   // Panel-Design: automatisch (System), hell oder dunkel – einstellbar im Popup
   const settings = { showBadges: true, theme: 'auto' };
   const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : '';
+  // R7-607: Schrift erst laden, wenn sie gewünscht ist
+  const readableClass = () => { if (!settings.readableFont) return ''; window.StayMatchFont?.load(); return ' readable'; };
   // Panel-Position: links/rechts angedockt (panelSide) oder frei verschoben (panelPos = linke obere Ecke in px); Standard rechts unten
   // R6-48: unter 520 px sitzt das Panel als Blatt am unteren Rand; eine gemerkte Position gilt dort nicht
   const narrow = () => innerWidth < 520;
@@ -247,7 +249,7 @@
   function applyTheme() {
     for (const id of ['sm-search', 'sm-room', 'sm-error']) {
       const box = rootOf(id)?.querySelector('.box');
-      if (box) { box.classList.toggle('dark', settings.theme === 'dark'); box.classList.toggle('light', settings.theme === 'light'); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
+      if (box) { box.classList.toggle('dark', settings.theme === 'dark'); box.classList.toggle('light', settings.theme === 'light'); box.classList.toggle('readable', !!readableClass()); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
     }
   }
   // R7 E: Textgröße 100–150 % (Popup)
@@ -391,6 +393,7 @@
       .head { flex-wrap: wrap; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+    .box.readable, .lb.readable { font-family: 'StayMatch Lesbar', system-ui, sans-serif; }
   `;
 
   let cssSheet;
@@ -462,7 +465,7 @@
     const close = () => { closeLightbox(); returnFocus?.()?.focus?.(); };
     const closeBtn = h('button', { class: 'lb-close', 'aria-label': t('photo.close'), onclick: close }, '✕');
     const nav = (cls, key, step, sign) => photos.length > 1 ? h('button', { class: cls, 'aria-label': t(key), onclick: () => show(at + step) }, sign) : null;
-    const dialog = h('div', { class: 'lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('photo.dialog', { title }), tabindex: '-1', lang: window.StayMatchI18n?.lang() || 'de' },
+    const dialog = h('div', { class: 'lb' + readableClass(), role: 'dialog', 'aria-modal': 'true', 'aria-label': t('photo.dialog', { title }), tabindex: '-1', lang: window.StayMatchI18n?.lang() || 'de' },
       h('div', { class: 'lb-head' }, h('b', {}, title), closeBtn),
       h('div', { class: 'lb-body' }, nav('lb-prev', 'photo.prev', -1, '‹'), stage, nav('lb-next', 'photo.next', 1, '›')),
       h('div', { class: 'lb-foot' }, counter, ...links));
@@ -511,7 +514,7 @@
     const fresh = !old || old.hasAttribute('data-stale');
     const box = fresh ? h('div', { role: 'region', tabindex: '-1' }) : old;
     if (fresh && before) before.scroll = 0;
-    box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
+    box.className = 'box' + (minimized ? ' min' : '') + themeClass() + readableClass() + (opts.wide ? ' wide' : '');
     box.setAttribute('aria-label', opts.label || title);
     box.setAttribute('lang', window.StayMatchI18n?.lang() || 'de'); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
@@ -623,7 +626,7 @@
   const assistanceNote = () => h('div', { class: 'muted sm-assist', role: 'note' }, t('extras.assist.note'),
     h('a', { href: location.origin + window.StayMatchExtras.ASSISTANCE_ARTICLE, target: '_blank', rel: 'noopener', style: 'color:inherit' }, t('extras.assist.link')));
 
-  const SMC = window.StayMatchContent = { assistanceNote, alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { readableClass, assistanceNote, alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);

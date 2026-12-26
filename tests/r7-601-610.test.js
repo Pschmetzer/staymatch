@@ -74,3 +74,17 @@ test('R7-606: Textgröße gilt auch für die Plaketten und feste Schriftgrößen
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../extension/content-common.js'), 'utf8').match(/const CSS = `([\s\S]*?)`;/)[1];
   assert.doesNotMatch(css, /font-size: \d+px/);
 });
+
+test('R7-607: lesefreundliche Schrift nur auf Wunsch, aus dem Paket', { skip }, async () => {
+  for (const readableFont of [true, false]) {
+    const chrome = D.chromeMock();
+    chrome.data.settings = { readableFont };
+    const { doc } = D.makePage({ body: D.searchBody(), chrome });
+    const box = await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.box'));
+    assert.equal(box.classList.contains('readable'), readableFont);
+  }
+  require('../extension/font.js');
+  const faces = globalThis.StayMatchFont.FACES;
+  assert.equal(faces.length, 4);
+  for (const [, , data] of faces) assert.equal(Buffer.from(data, 'base64').subarray(0, 4).toString(), 'wOF2');
+});
