@@ -916,7 +916,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## L. Daten 🗺️
 763. 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)
-764. 🟠 Aliase in mehreren Sprachen im Index (Barcelone, Barcellona, Lisbon, Lisboa). (S)
+764. [x] 🟠 Aliase in mehreren Sprachen im Index (Barcelone, Barcellona, Lisbon, Lisboa). (S) Status: erledigt, bereits auf main (scripts/cities.json und web/data/index.json) [dc-task:0989033981]
 765. 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S)
 
 ## M. Neue Typen und Interessen 🟢
