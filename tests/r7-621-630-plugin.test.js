@@ -22,3 +22,12 @@ test('R7-624 Parken: Tagesgebühr wird mit Wunsch „Parkplatz“ auf den Reisep
   const once = X.roomExtras({ desc: 'Parkplatz kostenpflichtig: 30 €.' });
   assert.ok(!X.roomNotes(once, { wishes: ['parking'], nights: 4 }).warn.some(w => /Parken/.test(w)));
 });
+
+test('R7-627 Gepäck im Auto: Garage ist ein Plus, nur Straße eine Warnung (nur für Autofahrer)', () => {
+  const notes = (desc, wishes = ['parking']) => X.roomNotes(X.roomExtras({ desc }), { wishes });
+  assert.ok(notes('Straßenparkplatz vor dem Haus.').warn.some(w => /Straßenparkplatz genannt/.test(w)));
+  assert.ok(notes('Keine Garage, aber Parken an der Straße.').warn.some(w => /Straßenparkplatz genannt/.test(w)));
+  assert.ok(!notes('Straßenparkplatz vor dem Haus.', []).warn.some(w => /Straßenparkplatz/.test(w)));
+  const g = notes('Tiefgarage pro Tag 20 €, auch Straßenparkplatz.');
+  assert.ok(g.plus.some(p => /Garage/.test(p)) && !g.warn.some(w => /Straßenparkplatz genannt/.test(w)));
+});

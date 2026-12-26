@@ -98,7 +98,7 @@
     return {
       paid, amount: a?.amount ?? null, currency: a?.currency ?? null,
       perDay: !!a && PARK_DAY.test(s),
-      garage: /\bgarage\b|tiefgarage|parkhaus|garaje|garage privé/i.test(s),
+      garage: present(s, /\bgarage\b|tiefgarage|parkhaus|garaje|garage privé/i), // „keine Garage“ zählt nicht
       street: /straßenparkplatz|parken an der straße|street parking|on-street|stationnement dans la rue/i.test(s),
     };
   }
@@ -441,6 +441,8 @@
       } else info.push(pk.amount ? tr('extras.parking.paidAmt', { amount: money(pk.amount, pk.currency) }) : tr('extras.parking.paid'));
     }
     if (pk?.garage && (driver || !pk.paid)) plus.push(tr('extras.parking.garage'));
+    // R7-627: beim Roadtrip bleibt Gepäck im Auto, ein Straßenparkplatz ist dann schlechter als eine Garage
+    else if (driver && pk?.street && !pk.garage) warn.push(tr('extras.parking.street'));
     // Räume und Betten
     if (x.passRoom && people >= 3) warn.push(tr('extras.passRoom'));
     if (x.seats && people && x.seats < people) warn.push(tr('extras.seats', { seats: x.seats, people }));
