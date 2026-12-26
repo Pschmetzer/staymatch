@@ -10,6 +10,22 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - „Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap statt Kreis.
 - Die Heatmap kann eine einzelne Person zeigen.
 
+### Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)
+- Viertel-Finder: Währung neben dem Budget wählbar; sie gilt auch in der Airbnb-Suche und im Plugin.
+- Viertel-Finder: Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 %.
+- Viertel-Finder: Je Viertel stehen Orte, die in OpenStreetMap als LGBTQ+-freundlich eingetragen sind (bei vorab geladenen Städten erst nach der nächsten Datenauffrischung).
+
+### Betten aus strukturierten Daten, Ruhe-Schätzung (R8-A28, R8-B7)
+- Plugin: Fehlen Betten, Räume oder Ausstattung im sichtbaren Seitentext, liest es sie aus den strukturierten Daten der Seite.
+- Viertel-Finder: Die Ruhe-Schätzung zählt Bars und Clubs bis 300 m eigens mit.
+
+### Viertel in Lissabon, Budapest und Amsterdam
+- Lissabon: kleine alte Gemeinden wie São Nicolau oder Mártires zählen nicht mehr als eigene Viertel.
+- Budapest: Wohnsiedlungen (lakótelep) zählen nicht mehr als Viertel.
+- Amsterdam: Gebäudenamen wie Verdi oder Gershwin zählen nicht mehr als Viertel.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)
 - Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.
 - Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.
@@ -106,6 +122,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.
 - Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.
 
+### Plugin: Preisalarm, Gruppen-Stimmen, Overlay-Schalter, Selbsttest (IDEEN 190–201)
+- Unterkunftsseite: eigener Abschnitt mit den Bewertungen von Gruppenreisen; vorsichtiger Hinweis bei vielen 5 Sternen aus einem Monat oder kurzen Allerweltstexten.
+- Preisalarm für gemerkte Unterkünfte beim erneuten Öffnen; Meldung nur nach Opt-in.
+- Optionen: Overlay und Punkte an/aus, Selbsttest-Seite mit lokaler Fehlerliste.
+- Firefox-Paket aus derselben Codebasis (`scripts/build-firefox.sh`), noch nicht in Firefox getestet.
+
 ### Viertel-Finder: mehr über jedes Viertel (R7-712 bis R7-720)
 - Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.
 - Mit importierten eigenen Orten lässt sich nach „Nah an deinen Orten“ sortieren.
@@ -114,6 +136,18 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
 - Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.
 - FAQ auf 8 Fragen gekürzt, der Rest steht auf der neuen Hilfe-Seite.
+
+### Bewertungs-Analyse (R7-524, R7-526, R7-528 bis R7-530, R7-532)
+- Plugin: Der Stichwort-Trend („früher oft gelobt, zuletzt selten“) sortiert nach dem Datum der Bewertungen und erscheint jetzt; 5 Sterne mit genannten Mängeln werden als Höflichkeits-Bewertung gezählt.
+- Mehr Formulierungen zu Bett, Warmwasser und nächtlichem Lärm; Schimmel und Geruch wiegen schwerer. Eine Datumszeile wie „Mai 2026“ verneint die folgende Textzeile nicht mehr.
+
+### Preise auf der Suchseite (R7-505, R7-506, R7-508, R7-513)
+- Plugin: Preisrahmen der Seite und der Hinweis auf fehlende Gebühren („Gesamtpreis“ aus) stehen sichtbar im Panel-Kopf.
+- Plugin: Nach einer Suche mit Anreise ±1 Tag vergleicht das Panel die mittleren Nachtpreise.
+- Plugin: Die Putzlisten-Warnung erscheint erst, wenn die Reinigungsgebühr mindestens 10 % des Reisepreises ausmacht.
+
+### Gruppen und Paare (R7-565, R7-569, R7-572)
+- Plugin: Neuer Schalter „zwei Paare“ bei vier Personen; Mindestalter und Besucherverbot warnen Party-Gruppen; Dachterrasse zählt als Aussicht.
 
 ### Ruhe, Saison und Lage im Plugin (R7-631 bis R7-633, R7-637, R7-639)
 - Die Unterkunftsseite nennt Ruhe-Indizien aus der Beschreibung (Zimmer zum Hof, Schallschutz); „Ohrstöpsel nötig“ in Bewertungen widerspricht jetzt dem Wunsch „ruhig“.
