@@ -135,6 +135,7 @@
           if (distM(p, q) < (green && isGreen(q) ? 400 : lim)) {
             dup = true; if (areaOf(p) > areaOf(q)) q.tags = { ...q.tags, area: areaOf(p) }; // Teilflächen: die größte zählt // „stufenfrei“ steht oft nur an einem Eingang: beim Zusammenfassen nicht verlieren (R5-163)
             if (p.cat === 'transit' && p.tags && p.tags.wheelchair === 'yes') q.tags = { ...q.tags, wheelchair: 'yes' };
+            if (p.tags && p.tags.lgbtq && !(q.tags && q.tags.lgbtq)) q.tags = { ...q.tags, lgbtq: p.tags.lgbtq }; // Punkt und Gebäude: die Angabe nicht verlieren
             if (p.tags && p.tags.opening_hours && q.tags && !q.tags.opening_hours) q.tags = { ...q.tags, opening_hours: p.tags.opening_hours }; // R7-711
             break;
           }
@@ -558,7 +559,7 @@
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
   // Deep-Link in die Airbnb-Suche (Kartenbereich rund ums Viertel)
-  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, priceMinNight, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights }) {
+  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, priceMinNight, currency, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights }) {
     const dLat = radius / 111320, dLon = radius / (111320 * Math.cos(lat * Math.PI / 180));
     const q = new URLSearchParams();
     const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -582,7 +583,7 @@
     // Mindestpreis (Luxus-Wunsch) nur unterhalb des Höchstpreises, sonst wäre die Karte leer
     const min = Math.round(priceMinNight || 0);
     if (min > 0 && min < Math.round(priceMaxNight || 0)) q.set('price_min', min);
-    q.set('currency', 'EUR'); // Budget ist in Euro: sonst gilt price_max in der Kontowährung (CHF, GBP …)
+    q.set('currency', curCode(currency)); // Währung des Budgets: sonst gilt price_max in der Kontowährung (CHF, GBP …)
     q.set('ne_lat', (lat + dLat).toFixed(5)); q.set('ne_lng', (lon + dLon).toFixed(5));
     q.set('sw_lat', (lat - dLat).toFixed(5)); q.set('sw_lng', (lon - dLon).toFixed(5));
     q.set('search_by_map', 'true');
@@ -643,6 +644,10 @@
     const { areas, raw, extras } = C.splitRows(rows, categoriesOf);
     return { areas, pois: dedupePois(raw), extras };
   }
+  // Währungen fürs Budget: Zeichen wie im Plugin (PER_EUR in extension/rank.js, dieselben festen, groben Kurse je 1 €).
+  // Die Kurse dienen nur den Schwellen der Warnungen; in der Airbnb-Suche gilt der eingegebene Betrag in der gewählten Währung.
+  const CURRENCIES = { EUR: ['€', 1], CHF: ['CHF', 0.94], GBP: ['£', 0.86], USD: ['$', 1.1], DKK: ['DKK', 7.46], SEK: ['SEK', 11], NOK: ['NOK', 11.7], PLN: ['zł', 4.3], CZK: ['Kč', 24.5] };
+  const curCode = c => (Object.hasOwn(CURRENCIES, c) ? c : 'EUR');
   // Budget aufteilen: gesamt, pro Nacht, pro Person (v in Euro, m = total | pp | night)
   function budgetSplit(v, m, n, g) {
     const total = m === 'pp' ? v * g : m === 'night' ? v * n : v;
@@ -705,8 +710,8 @@
   const shortName = name => { const w = String(name || '').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? [...w[0]][0] + [...w[w.length - 1]][0] : [...(w[0] || '?')].slice(0, 2).join('')).toUpperCase(); };
   const personBadge = (person, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${AVATARS.includes(person.av) ? person.av : escapeHtml(shortName(person.name))}</span>`;
   function shareEncode(st) {
-    const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an } = st;
-    return b64.enc({ c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
+    const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, fee, cur, m, mw, an } = st;
+    return b64.enc({ c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, fee: fee || undefined, cur: cur && cur !== 'EUR' ? cur : undefined, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
       p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
       fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined }); // fv: gemerkte Viertel, ohne Namen (R6-210)
@@ -734,7 +739,7 @@
       const map = { m: Array.isArray(s.m) ? s.m.filter(k => typeof k === 'string' && Object.hasOwn(CATEGORIES, k)) : [], mw: /^(g|\d{1,2})$/.test(s.mw) ? s.mw : 'g' };
       const favs = Array.isArray(s.fv) ? s.fv.filter(k => typeof k === 'string' && VOTE_KEY.test(k)).slice(0, 20) : [];
       return { people, map, favs, votes: s.v ? root.StayMatch.cleanVotes(s.v) : {}, wishes: Array.isArray(s.w) ? s.w.filter(x => typeof x === 'string' && x.length <= 30).slice(0, 30) : null, fairness: s.f != null ? cleanFairness(+s.f / 100) : null,
-        form: { c: str(s.c, 80), i: day(s.i), o: day(s.o), b: Math.max(0, Math.min(1e6, +s.b || 0)), bm: str(s.bm, 10), r: shortVal(s.r), mc: shortVal(s.mc), mt: shortVal(s.mt), mf: shortVal(s.mf), so: shortVal(s.so), an: str(s.an, 80), k: Math.max(0, Math.min(10, Math.floor(+s.k) || 0)), y: Math.max(0, Math.min(5, Math.floor(+s.y) || 0)), bd: s.bd === true || s.bd === 1 } };
+        form: { c: str(s.c, 80), i: day(s.i), o: day(s.o), b: Math.max(0, Math.min(1e6, +s.b || 0)), bm: str(s.bm, 10), r: shortVal(s.r), mc: shortVal(s.mc), mt: shortVal(s.mt), mf: shortVal(s.mf), so: shortVal(s.so), an: str(s.an, 80), k: Math.max(0, Math.min(10, Math.floor(+s.k) || 0)), y: Math.max(0, Math.min(5, Math.floor(+s.y) || 0)), bd: s.bd === true || s.bd === 1, fee: s.fee === true, cur: curCode(s.cur) } };
     } catch { return null; }
   }
 
@@ -801,8 +806,8 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas }) {
-    return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
+  function tripOf({ city, checkin, checkout, nights, budget, currency, ppl, wishes, areas }) {
+    return { savedAt: Date.now(), city, checkin, checkout, nights, budget, currency: CURRENCIES[curCode(currency)][0], people: ppl.map(p => cleanPerson(p)), wishes,
       areas: areas.map(a => {
         const j = a.group.scores.indexOf(a.group.min);
         return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };
@@ -965,7 +970,7 @@
     </article>`;
   }
 
-  root.StayMatch = { setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { CURRENCIES, curCode, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
