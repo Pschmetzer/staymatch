@@ -84,6 +84,50 @@
     duo.innerHTML = r ? '🤝 ' + t('{a} und {b} wünschen sich am Verschiedensten. Am wenigsten ärgert beide: <b>{area}</b> ({a} {x} von möglichen {bx}, {b} {y} von {by}).', { a: esc(a.name), b: esc(b.name), area: esc(r.area.name), x: a.at, bx: a.best, y: b.at, by: b.best }) : '';
   }
 
+  // ---------- „Empfehlung passt nicht“ (I-135): Grund wählen, die Gewichte ziehen nach ----------
+  const missBox = document.createElement('div');
+  missBox.id = 'missMsg'; missBox.className = 'undo'; missBox.hidden = true;
+  const undoT = t('Rückgängig');
+  missBox.innerHTML = `<span role="status"></span><button type="button" class="link">${undoT}</button>`;
+  $('results').before(missBox);
+  const missText = missBox.querySelector('span');
+  missBox.querySelector('button').onclick = () => {
+    if (!$('undo').hidden && $('undoMsg').textContent === missText.textContent) $('undoBtn').click(); // inzwischen Neueres geändert: nichts überschreiben
+    missBox.hidden = true; missText.textContent = '';
+    $('status').focus();
+  };
+  addEventListener('staymatch:run', () => { missBox.hidden = true; });
+  function missApply(k, dir) {
+    const label = SM.LABELS[k][1], ppl = A.people();
+    const msg = dir > 0 ? t('Gemerkt: „{label}“ zählt jetzt stärker. Die Liste wird neu gewertet.', { label }) : t('Gemerkt: „{label}“ zählt jetzt weniger. Die Liste wird neu gewertet.', { label });
+    A.offerUndo(msg);
+    A.setPeople(SM.missAdjust(ppl, k, dir));
+    missText.textContent = msg; missBox.hidden = false; missBox.querySelector('button').focus();
+  }
+  function missToggle(btn) {
+    const art = btn.closest('article'), open = art.querySelector('.missbox');
+    if (open) { open.remove(); btn.setAttribute('aria-expanded', 'false'); return; }
+    const i = +btn.dataset.miss, a = A.view()?.ranked[i]; if (!a) return;
+    const box = document.createElement('div');
+    box.className = 'missbox'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('Was passt nicht?'));
+    const reasons = SM.missReasons(a, A.people());
+    const head = t('Was passt nicht?'), hideT = t('Nur dieses Viertel ausblenden');
+    box.innerHTML = `<p class="muted">${head}</p>` + reasons.map(r => {
+      const label = esc(SM.LABELS[r.k][1]);
+      const txt = r.step > 0 ? t('Zu wenig: {label}', { label }) : t('Zu viel: {label}', { label });
+      return `<button type="button" class="chip" data-k="${r.k}" data-step="${r.step}">${txt}</button>`;
+    }).join('') + `<button type="button" class="chip" data-hide-one>${hideT}</button>`;
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if ('hideOne' in b.dataset) art.querySelector('button[data-hide]')?.click();
+      else missApply(b.dataset.k, +b.dataset.step);
+    };
+    box.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); missToggle(btn); btn.focus(); } };
+    btn.closest('.actions').after(box); btn.setAttribute('aria-expanded', 'true');
+    box.querySelector('button').focus();
+  }
+  $('results').addEventListener('click', e => { const b = e.target.closest('button[data-miss]'); if (b) missToggle(b); });
+
   // ---------- Punkt-Check und Kompromiss-Heatmap (R5-161) ----------
   let map = null, pin = null, heat = null, checking = false, heatTimer = null;
   const tools = document.createElement('div');

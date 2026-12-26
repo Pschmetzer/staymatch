@@ -95,6 +95,8 @@
     'Auf Karte ansehen: {name}': 'View on map: {name}',
     'In OpenStreetMap öffnen: {name} (neuer Tab)': 'Open in OpenStreetMap: {name} (new tab)',
     'Auf Karte ansehen': 'View on map',
+    'Passt nicht?': 'Not a fit?',
+    'Empfehlung {name} passt nicht': 'Recommendation {name} is not a fit',
     'Vergleichen': 'Compare',
     '{h} Std. {m} Min.': '{h} h {m} min',
     'Tageslicht am Anreisetag: etwa {hm}': 'Daylight on arrival day: about {hm}',

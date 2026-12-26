@@ -240,6 +240,13 @@
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
+    'Rückgängig': 'Undo',
+    'Gemerkt: „{label}“ zählt jetzt stärker. Die Liste wird neu gewertet.': 'Noted: “{label}” now counts for more. The list is being re-scored.',
+    'Gemerkt: „{label}“ zählt jetzt weniger. Die Liste wird neu gewertet.': 'Noted: “{label}” now counts for less. The list is being re-scored.',
+    'Was passt nicht?': 'What is off?',
+    'Zu wenig: {label}': 'Too little: {label}',
+    'Zu viel: {label}': 'Too much: {label}',
+    'Nur dieses Viertel ausblenden': 'Just hide this area',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
