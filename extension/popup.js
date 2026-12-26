@@ -74,6 +74,7 @@ async function load() {
   }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
+  if (globalThis.StayMatchCore.tripOver(trip)) { trip = null; await chrome.storage.local.remove(['trip', 'tripFrom']); } // Reise vorbei
   extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();

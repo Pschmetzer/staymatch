@@ -132,7 +132,13 @@
     cacheChange(KEY(id), item);
     chrome.storage.local.set({ [KEY(id)]: item }).catch?.(e => console.debug('StayMatch:', e));
   }
-  async function getTrip() { return (await chrome.storage.local.get('trip')).trip || null; }
+  // Nach dem Abreisetag gilt die Reise nicht mehr und wird gelöscht (mit den Namen der Mitreisenden)
+  async function getTrip() {
+    const trip = (await chrome.storage.local.get('trip')).trip || null;
+    if (!window.StayMatchCore.tripOver(trip)) return trip;
+    await chrome.storage.local.remove(['trip', 'tripFrom']);
+    return null;
+  }
 
   // R6-86: zuletzt fokussiertes Element der Seite (nicht unseres), damit „Schließen“ den Fokus dorthin zurückgibt
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
