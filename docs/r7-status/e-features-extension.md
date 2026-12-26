@@ -189,7 +189,7 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-678 | Karten-Pins färben | verworfen | Pins ohne Kennung der Unterkunft, kein echter Aufbau zum Prüfen; Zuordnung wäre geraten |
 | R7-679 | Robuste Empfehlung | umgesetzt | c19eee0 |
 | R7-680 | Entscheidungsnotiz automatisch | umgesetzt | e10fe7e |
-| R7-681 | Bewertungen lokal übersetzen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
+| R7-681 | Bewertungen lokal übersetzen | umgesetzt | Übersetzen auf Klick (translate.js), nicht mit echtem Chrome getestet |
 | R7-682 | Sprache erkennen, dann Muster wählen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
 | R7-683 | Panel in jeder Sprache | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
 | R7-684 | Kopiertext für internationale Gruppen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
