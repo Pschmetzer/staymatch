@@ -146,6 +146,9 @@
     { id: 'shade', icon: '🌳', r: 800, label: () => t('Schatten für Hitzetage: Bäume und Parks'),
       q: um => `node["natural"="tree"]${um};out count;way["natural"="tree_row"]${um};out count;(nwr["natural"="wood"]${um};nwr["landuse"="forest"]${um};);out count;nwr["leisure"="park"]${um};out count;`,
       line: ([n, rows, woods, parks]) => t('Eingetragene Bäume: {n}, Baumreihen: {rows}, Waldstücke: {woods}, Parks: {parks}. Bäume sind je Stadt sehr ungleich erfasst: nur Viertel derselben Stadt vergleichen.', { n, rows, woods, parks }) },
+    { id: 'laundry', icon: '🧺', r: 1500, label: () => t('Waschsalons (für längere Reisen)'),
+      q: um => `(nwr["shop"="laundry"]${um};nwr["amenity"="washing_machine"]${um};);out count;`,
+      line: ([n]) => t('Waschsalons und Waschmaschinen: {n}', { n }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

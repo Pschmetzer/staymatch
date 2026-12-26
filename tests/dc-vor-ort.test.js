@@ -86,3 +86,8 @@ test('Schatten: Bäume, Reihen, Wald, Parks mit Hinweis zur Datenlage', () => {
   assert.match(I.needsQuery(['shade'], at), /node\["natural"="tree"\]/);
   assert.match(line('shade'), /Bäume: 1, Baumreihen: 2, Waldstücke: 3, Parks: 4\..*ungleich erfasst/);
 });
+
+test('Waschsalons: Laden und Münzwaschmaschine', () => {
+  assert.match(I.needsQuery(['laundry'], at), /"shop"="laundry".*washing_machine/);
+  assert.equal(line('laundry'), 'Waschsalons und Waschmaschinen: 1');
+});
