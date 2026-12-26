@@ -155,7 +155,7 @@ Ideen dazu:
 124. [x] 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S) Status: PR (Kinder waren schon auf main; neu: Feld „Haustiere“, geht als `pets` an die Airbnb-Suche). [dc-task:0497684615]
 125. [x] 🟠 Mindest-Schlafzimmer/Betten an Such-Link übergeben (Parameter prüfen). (S) Status: bereits auf main (Haken „Mindest-Schlafzimmer“ → `min_bedrooms`; `min_beds` bewusst nicht, da Paare ein Bett teilen). [dc-task:2762691264]
 126. [x] 🟠 Unterkunftstyp (ganze Unterkunft) an Such-Link übergeben. (S) Status: bereits auf main (Wunsch „Ganze Unterkunft“ → `room_types[]=Entire home/apt`). [dc-task:4075444430]
-127. 🟠 Animierte Rangliste beim Ändern der Gruppe. (S)
+127. [x] 🟠 Animierte Rangliste beim Ändern der Gruppe. (S) Status: bereits auf main (FLIP-Animation in `renderResults`, web/app.js; aus bei reduzierter Bewegung). [dc-task:1945350654]
 128. ✅ 🟠 Tastaturkürzel: Enter im Stadtfeld startet Suche. (S)
 129. ✅ 🟠 Ergebnisse ohne Neuladen neu berechnen, wenn Gruppe geändert wird (Daten sind ja schon da). (S)
 130. 🟡 (Runde 4: Karte einklappbar, größere Tippflächen; Formular nicht schrittweise) 🟠 Mobile: Karte oben einklappbar, Formular als Schritt-für-Schritt. (S)
