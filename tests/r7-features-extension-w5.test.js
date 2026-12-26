@@ -88,7 +88,9 @@ test('R7E ±1 Person gilt nur für dieselbe Suche und steht sichtbar im Kopf', {
 
 test('R7E Popup: „diese reise“ löscht nur Reise, Sammlung, letzte Suche und Unterkünfte mit diesem Anreisedatum; KI-Status ehrlich', { skip }, async () => {
   const chrome = chromeMock({ trip: { checkin: '2026-05-01', city: 'Rom' }, pool: { x: 1 }, lastSearch: { top: [] }, settings: { theme: 'dark' },
-    'l:1': { id: '1', checkin: '2026-05-01' }, 'l:2': { id: '2', checkin: '2026-08-01' }, 'l:3': { id: '3' } });
+    'l:1': { id: '1', checkin: '2026-05-01' }, 'l:2': { id: '2', checkin: '2026-08-01' }, 'l:3': { id: '3' },
+    priceLog: [{ path: '/s/Rom', ci: '2026-05-01' }, { path: '/s/Wien', ci: '2026-08-01' }],
+    visits: { 'https://www.airbnb.de/s/Rom/homes?checkin=2026-05-01&checkout=2026-05-04': {}, 'https://www.airbnb.de/s/Wien/homes?checkin=2026-08-01': {} } });
   const dom = new D.JSDOM(fs.readFileSync(path.join(D.EXT, 'popup.html'), 'utf8').replace(/<script[^>]*><\/script>/g, ''), { runScripts: 'outside-only', url: 'chrome-extension://x/popup.html' });
   const w = dom.window; w.chrome = chrome; D.track(w);
   w.eval(D.src('core.js')); w.eval(D.src('rank.js')); w.eval(D.src('extras.js')); w.eval(D.src('import.js')); w.eval(D.src('popup.js'));
@@ -100,6 +102,9 @@ test('R7E Popup: „diese reise“ löscht nur Reise, Sammlung, letzte Suche und
   await until(() => !('trip' in chrome.data));
   for (const k of ['trip', 'pool', 'lastSearch', 'l:1']) assert.ok(!(k in chrome.data), k);
   for (const k of ['l:2', 'l:3', 'settings']) assert.ok(k in chrome.data, k);
+  // R7-728: Preisverlauf und Besuchsstand anderer Reisen bleiben
+  assert.deepEqual(chrome.data.priceLog.map(e => e.path), ['/s/Wien']);
+  assert.deepEqual(Object.keys(chrome.data.visits), ['https://www.airbnb.de/s/Wien/homes?checkin=2026-08-01']);
 });
 
 test('Nr. 183/184 Betten-Check: zu wenige Schlafplätze warnen, Sofa nur als Hinweis, ohne gelesene Betten still', () => {

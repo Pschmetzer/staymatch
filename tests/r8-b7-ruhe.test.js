@@ -19,3 +19,9 @@ test('Gleich viele Bars im Umkreis: direkt daneben ist es weniger ruhig', () => 
   assert.equal(close.counts.party, far.counts.party);
   assert.ok(SM.quietScore(close) < SM.quietScore(far), `${SM.quietScore(close)} < ${SM.quietScore(far)}`);
 });
+
+test('Erhobener Straßen- und Gleislärm senkt die Ruhe zusätzlich', () => {
+  const a = scored(bars(100, 3)), quiet = SM.quietScore(a);
+  Object.defineProperty(a.norm, 'noise', { value: 0.8, configurable: true });
+  assert.ok(SM.quietScore(a) < quiet);
+});
