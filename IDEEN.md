@@ -211,7 +211,7 @@ Ideen dazu:
 ## 7. Chrome-Erweiterung: Verbesserungen 🧩
 
 170. [rejected: das Plugin ist auf /trips* bewusst ausgeschlossen (R8 E5, Datensparsamkeit, per Test gesichert); „wo war ich schon“ deckt die Markierung „gebucht“ ab] 🟠 Eigene Reisen erfassen: Seite „Reisen“ auslesen, wenn du sie öffnest → „wo war ich schon“. (S) [dc-task:1588373651]
-171. 🟠 Wunschlisten auslesen, wenn du sie öffnest. (S)
+171. [x] 🟠 Wunschlisten auslesen, wenn du sie öffnest. (S) Status: erledigt, bereits auf main (geöffnete Wunschlisten /wishlists/<id> werden gelesen und bewertet, Herz-Zustand inklusive) [dc-task:1647126304]
 172. 🟠 Eigene geschriebene Bewertungen auslesen → stärkstes Geschmackssignal. (S)
 173. ✅ 🟠 Suchseiten bewerten (siehe Abschnitt 0). (M)
 174. 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M)
