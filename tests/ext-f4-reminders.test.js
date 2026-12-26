@@ -86,7 +86,7 @@ test('Manifest: alarms und notifications nur optional; Optionen fragen beim Klic
   const dom = new D.JSDOM(html, { runScripts: 'outside-only', url: 'chrome-extension://x/options.html' });
   const w = dom.window, chrome = D.chromeMock({}); D.track(w);
   let asked = null; chrome.permissions = { request: async p => { asked = p; return false; } }; w.chrome = chrome;
-  for (const f of ['core.js', 'reminders.js', 'import.js', 'options.js']) w.eval(D.src(f));
+  for (const f of ['core.js', 'reminders.js', 'retention.js', 'import.js', 'options.js']) w.eval(D.src(f));
   const cb = w.document.getElementById('remind'); cb.checked = true; cb.dispatchEvent(new w.Event('change'));
   await D.until(() => asked);
   assert.equal(JSON.stringify(asked), '{"permissions":["alarms","notifications"]}');

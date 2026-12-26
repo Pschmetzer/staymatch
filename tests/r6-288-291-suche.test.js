@@ -40,7 +40,8 @@ test('429: Countdown, nach 60 s genau ein automatischer Neuversuch', dom, async 
   const w = boot({ fetch: net(state), beforeScripts: clock(state) });
   const $ = id => w.document.getElementById(id);
   await search(w, 'Testhausen');
-  assert.match($('status').textContent, /überlastet.*automatisch noch einmal/);
+  assert.match($('errMsg').textContent, /überlastet/);
+  assert.match($('status').textContent, /automatisch noch einmal/);
   assert.equal($('retryWait').hidden, false);
   assert.match($('retryWait').textContent, /Neuer Versuch in (60|59) s/);
   const first = state.calls;

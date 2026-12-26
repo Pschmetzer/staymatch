@@ -32,7 +32,7 @@ test('R5-119: später nachgeladene Bewertungen werden noch gelesen', { skip }, a
   assert.ok(!stored(p).hints?.length);
   late(p, REVIEW);
   assert.ok(await D.until(() => stored(p).hints?.length), 'Stichworte gespeichert');
-  assert.ok(await D.until(() => text(p.w, p.doc).includes(stored(p).hints[0])), 'im Panel');
+  assert.ok(await D.until(() => text(p.w, p.doc).includes(stored(p).hints[0].key)), 'im Panel'); // Hinweise sind Objekte mit key
   assert.equal(stored(p).visits, 1, 'kein zweiter Besuch');
 });
 

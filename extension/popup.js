@@ -299,6 +299,9 @@ function renderExtras(items) {
   if (!st.firstUse) setSetting({ firstUse: Date.now() });
   const today = I.localDay(), stt = extraKeys.stats;
   $('stats').textContent = stt?.day === today && stt.rated ? t('popup.stats', { rated: stt.rated, opened: stt.opened || 0 }) : '';
+  // R7-652: erst nach dem Aufdecken, sonst verrät die Zahl schon etwas
+  const blind = items.filter(i => i.blindVote);
+  $('blindStats').textContent = !st.blind && blind.length ? t('popup.blindStats', { n: blind.length, k: blind.filter(i => i.vote !== i.blindVote).length }) : '';
   const pu = st.pauseUntil || 0;
   $('pauseInfo').textContent = pu > Date.now() ? t('popup.pause.until', { t: new Date(pu).toLocaleTimeString(I18n.locale(), { hour: '2-digit', minute: '2-digit' }) }) : '';
   $('pause').textContent = pu > Date.now() ? t('popup.pause.end') : t('popup.pause.start');

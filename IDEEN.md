@@ -68,7 +68,7 @@ Ideen dazu:
 43. ✅ 🔴 `web/app.js:148` – Highlights im Umkreis 600 m, Bewertung aber 800 m. Vereinheitlichen. (S)
 44. ✅ 🔴 `web/app.js:172` – Tile-URL mit `{s}.`-Subdomains ist bei OSM veraltet. `https://tile.openstreetmap.org/{z}/{x}/{y}.png` und Attribution mit Link. (S)
 45. ✅ 🔴 `web/index.html` – Leaflet von unpkg ohne `integrity`-Hash (SRI). (S)
-46. 🔴 `web/.gitignore` wurde von Vercel angelegt und ist doppelt zur Root-`.gitignore`. (S)
+46. ✅ 🔴 `web/.gitignore` wurde von Vercel angelegt und ist doppelt zur Root-`.gitignore`. (S) Status: PR (web/.gitignore gelöscht, die Root-.gitignore deckt .vercel überall ab) [dc-task:2648129925]
 47. ✅ 🔴 `extension/content.js:65` – Notiz wird nur bei `change` (Fokus verlassen) gespeichert. Tab zu → Notiz weg. Mit `input` + Verzögerung speichern. (S)
 48. ✅ 🔴 `extension/content.js:64` – 👍/👎 lässt sich nicht wieder abwählen. Zweiter Klick = zurücksetzen. (S)
 49. ✅ 🔴 `extension/popup.js` – Bilder ohne Ladefehler-Behandlung; abgelaufene Airbnb-Bild-URLs zeigen kaputte Icons. (S)
@@ -77,19 +77,19 @@ Ideen dazu:
 
 ## 2. Bewertungslogik und Daten 🟠
 
-52. 🟠 Normierung relativ zur Stadt: In einem Dorf bekommt die einzige Bar 100 Punkte „Party“. Zusätzlich absolute Schwellen (z. B. ab 30 Bars = 100). (S)
-53. 🟠 Parks zählen alle gleich, egal ob 200 m² oder Tiergarten. Nach Fläche gewichten. (M)
-54. 🟠 Entfernungsabfall statt harter 800-m-Grenze: Bar in 100 m zählt mehr als in 790 m. (S)
+52. ✅ 🟠 Normierung relativ zur Stadt: In einem Dorf bekommt die einzige Bar 100 Punkte „Party“. Zusätzlich absolute Schwellen (z. B. ab 30 Bars = 100). (S) Status: PR (Bezugswert sinkt nie unter eine absolute Schwelle je Kategorie, Party: entspricht etwa 30 Bars) [dc-task:1689272787]
+53. ✅ 🟠 Parks zählen alle gleich, egal ob 200 m² oder Tiergarten. Nach Fläche gewichten. (M) Status: PR (Parks und Gärten mit Flächenangabe zählen nach Fläche; die Flächen holt erst der nächste Vorab-Abruf der Städte) [dc-task:0307425448]
+54. ✅ 🟠 Entfernungsabfall statt harter 800-m-Grenze: Bar in 100 m zählt mehr als in 790 m. (S) [x] bereits auf main (scoreAreas: ein Ort vor der Tür zählt 1, am Rand des Umkreises 0,5) [dc-task:4107301583]
 55. ✅ 🟠 Radius einstellbar („Wie weit wollt ihr laufen?“ 500 m / 1 km / 2 km). (S)
 56. ✅ (Runde 4: Regler −10…+10 je Kategorie pro Person, in Link und Speicher) 🟠 Eigene Schieberegler pro Person statt nur Typen. (M)
-57. 🟡 (Runde 4: über die Regler möglich, aber keine Prozentmischung zweier Typen) 🟠 Personen können mehrere Typen mischen („60 % Party, 40 % Sightseeing“). (S)
+57. ✅ 🟠 Personen können mehrere Typen mischen („60 % Party, 40 % Sightseeing“). (S) Status: PR (Anteil des zweiten Typs wählbar, 20–80 %) [dc-task:2330210044]
 58. ✅ (Runde 4: Fairness-Regler 0–100 %) 🟠 Fairness-Regler (Mehrheit ↔ niemand unglücklich), statt fest 60/40. (S)
 59. ✅ (Runde 4: „Nie“-Häkchen je Kategorie schließt Viertel aus) 🟠 „Veto“-Kriterien: „Ich will auf keinen Fall Partymeile“ = harte Grenze. (S)
-60. 🟠 Ruhe als eigene Kategorie: Nähe zu Nachtclubs, Hauptstraßen, Bahngleisen als Lärmabzug für Chill-Typen. (M)
-61. 🟠 Nachtleben-Qualität: Öffnungszeiten (`opening_hours`) auswerten – Bars bis 2 Uhr zählen mehr. (M)
-62. 🟠 Sehenswürdigkeiten nach Bekanntheit gewichten (Wikidata-Sitelinks, Wikipedia-Seitenaufrufe). (M)
-63. 🟠 Strände zählen bei Küstenstädten stärker; Entfernung zum Strand als eigener Wert. (S)
-64. 🟠 ÖPNV: Fahrzeit vom Viertel zu den Top-Sehenswürdigkeiten statt nur Anzahl Stationen. (L)
+60. ✅ 🟠 Ruhe als eigene Kategorie: Nähe zu Nachtclubs, Hauptstraßen, Bahngleisen als Lärmabzug für Chill-Typen. (M) Status: PR (Hauptstraßen und Gleise als Lärmabzug für Chill und in der Ruhe-Schätzung, Clubs zählten schon; die Daten holt erst der nächste Vorab-Abruf) [dc-task:0797310388]
+61. ✅ 🟠 Nachtleben-Qualität: Öffnungszeiten (`opening_hours`) auswerten – Bars bis 2 Uhr zählen mehr. (M) Status: PR (Bars und Clubs mit Öffnung bis mindestens 2 Uhr zählen 1,5-fach; die Öffnungszeiten holt erst der nächste Vorab-Abruf) [dc-task:1556175111]
+62. ✅ 🟠 Sehenswürdigkeiten nach Bekanntheit gewichten (Wikidata-Sitelinks, Wikipedia-Seitenaufrufe). (M) Status: PR (Wikidata-Sitelinks beim Vorab-Abruf, bis dahin zählt ein Ort mit Wikidata-Eintrag 1,25-fach; Seitenaufrufe nicht ausgewertet) [dc-task:4064539667]
+63. ✅ 🟠 Strände zählen bei Küstenstädten stärker; Entfernung zum Strand als eigener Wert. (S) Status: PR (in Barcelona, Málaga und Palma zählt ein Strand dreifach und reicht weiter; die Strandentfernung wird schon angezeigt) [dc-task:2224109317]
+64. [rejected: echte Fahrzeiten brauchen Fahrplandaten (GTFS) oder einen Routing-Dienst je Stadt; die App ist statisch ohne Server, und eine Schätzung aus der Luftlinie sagt kaum mehr als der schon angezeigte Abstand zu Zentrum und Bahn] 🟠 ÖPNV: Fahrzeit vom Viertel zu den Top-Sehenswürdigkeiten statt nur Anzahl Stationen. (L) [dc-task:0703637373]
 65. 🟠 Fahrzeit zwischen den Lieblingsorten jeder Person (Isochronen über OpenRouteService/OSRM). (L)
 66. 🟠 Unterkunftspreise je Viertel (aus Plugin-Daten oder Inside-Airbnb-Datensätzen) in die Wertung. (M)
 67. 🟠 Sicherheit/Viertel-Ruf (offene Kriminalstatistiken, wo vorhanden). (L)
