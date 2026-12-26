@@ -245,7 +245,7 @@ function renderPeople() {
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
-    window.SMSleep?.(box, p, i, { save, renderPeople, solo: solo() }); // IDEEN 821: app-people.js
+    window.SMSleep?.(box, p, i, { save, renderPeople, solo: solo() });
     if (!solo()) window.SMPeople?.(box, p, i, { save, renderPeople, movePerson }); // Avatar und Reihenfolge: app-people.js
     $('people').appendChild(box);
   });
@@ -428,7 +428,7 @@ function refreshLinks() {
   updateBudget(); saveForm(); updateDates();
   if (!lastView) return;
   saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); renderHead();
-  refreshHrefs();
+  wishes.includes('luxury') ? renderResults() : refreshHrefs(); // R6-317: die Budget-Passung auf den Karten folgt dem Budget
 }
 function refreshHrefs() { lastView.ranked.forEach((a, i) => { const l = document.querySelector(`#area-${i} a.btn`); if (l) l.href = airbnbFor(a); }); }
 let linkTimer = null;
@@ -472,7 +472,7 @@ async function resolveAnchor(quiet, outer) {
   if (!quiet) rescore();
 }
 $('anchor').addEventListener('change', () => { saveForm(); shown = 8; resolveAnchor(false); });
-function updateFair() { const f = Math.round(fairness * 100); const v = { f, avg: 100 - f }; $('fairOut').textContent = people.length < SM.BIG_GROUP ? t('{f} % unzufriedenste Person · {avg} % Schnitt', v) : t('{f} % zwei Unzufriedenste · {avg} % Schnitt', v); $('fair').value = f; $('fair').setAttribute('aria-valuetext', $('fairOut').textContent); }
+function updateFair() { const f = Math.round(fairness * 100); const v = { f, avg: 100 - f }; $('fairOut').textContent = people.length < SM.BIG_GROUP ? t('{f} % unzufriedenste Person · {avg} % Schnitt', v) : t('{f} % zwei Unzufriedenste · {avg} % Schnitt', v); $('fair').value = f; $('fair').setAttribute('aria-valuetext', $('fairOut').textContent); $('fairWrap').hidden = solo(); } // R6-320: allein ohne Wirkung
 $('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair').value / 100); updateFair(); store.set('sm_fair', fairness); rescore(); });
 updateFair();
 function addPerson() {
@@ -957,8 +957,8 @@ function scoreInWorker(data, r) {
   });
 }
 let computeToken = 0;
-const away = new Set(); // IDEEN 820: ausgeschaltete Personen (app-plan.js), nur bis zum Neuladen; alle aus = alle an
-const riding = () => { const on = people.filter(p => !away.has(p)); return on.length ? on : people; };
+const away = new Set();
+const riding = (on = people.filter(p => !away.has(p))) => on[0] ? on : people;
 function compute() {
   if (!lastData) return;
   const { areas, pois } = lastData;
@@ -977,9 +977,10 @@ function computeRest(r) {
   showAlert('');
   SM.annotateCentre(areas, geo, r);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
-  window.SMArrive?.(areas, r); // IDEEN 822: app-plan.js
+  window.SMArrive?.(areas, r);
   SM.annotateBonus(areas, pois, lastData.extras, r, $('checkin').value);
-  const ppl = riding().map(p => ({ ...p, hill: wishes.includes('stairs'), w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
+  const hush = wishes.includes('quiet') ? SM.quietWish : w => w; // R6-318
+  const ppl = riding().map(p => ({ ...p, hill: wishes.includes('stairs'), w: hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n)) })); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;
@@ -1147,12 +1148,12 @@ function showLinked() {
 }
 function renderResults() {
   if (!lastView) return;
-  const favs = favSet();
+  const favs = favSet(), lux = wishes.includes('luxury') ? { room: Math.round(budgetNums().perNight / Math.ceil(lastView.ppl.length / 2)) } : null; // R6-317: zwei je Zimmer
   // Platzwechsel sichtbar machen (FLIP): alte Lage merken, neu zeichnen, Karten von der alten Lage an ihren Platz gleiten lassen
   const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
   const focused = document.activeElement && document.activeElement.matches('#results article') ? document.activeElement.querySelector('input[data-k]').dataset.k : '';
-  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }) + '</li>'; }).join('');
+  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode, lux }) + '</li>'; }).join('');
   $('results').querySelectorAll('[data-w]').forEach(el => el.style.setProperty('--w', el.dataset.w + '%')); // Balkenbreiten per CSSOM: die CSP verbietet style=
   $('results').querySelectorAll('article').forEach((el, i) => el.classList.toggle('linked', areaKey(lastView.ranked[i]) === linked));
   // Neuzeichnen nimmt der fokussierten Karte (Kartenpin, Anker-Link) sonst den Fokus
@@ -1255,10 +1256,10 @@ $('compare').addEventListener('keydown', e => { if (e.key === 'Escape' && $('cmp
 // Zwei bis vier Viertel nebeneinander (R6-271)
 function renderCompare() {
   const el = $('compare');
-  if (lastView) cmp = cmp.filter(k => lastView.ranked.some(a => areaKey(a) === k));
+  if (lastView) cmp = cmp.filter(k => lastView.okAreas.some(a => areaKey(a) === k)); // R6-322: auch außerhalb der Top-Liste
   if (!lastView || cmp.length < 2) { renderCompare.last = null; el.innerHTML = cmp.length === 1 ? '<p class="muted">' + t('Wähle ein zweites Viertel zum Vergleichen.') + '</p>' : ''; return; }
-  const { ranked, ppl } = lastView;
-  const areas = cmp.map(k => ranked.find(a => areaKey(a) === k)), two = areas.length === 2;
+  const { okAreas, ppl } = lastView;
+  const areas = cmp.map(k => okAreas.find(a => areaKey(a) === k)), two = areas.length === 2;
   const pair = new Map(), vs = (i, j) => pair.get(`${i},${j}`) || pair.set(`${i},${j}`, SM.compareAreas(areas[i], areas[j], ppl)).get(`${i},${j}`);
   const head = vs(0, 1);
   // Eine Zeile: pick holt die Zelle aus einem Paarvergleich; ✓ bekommen alle, die mit der besten Spalte gleichauf sind (nie alle)
@@ -1276,7 +1277,8 @@ function renderCompare() {
     <thead><tr><td></td>${areas.map(a => `<th scope="col">${escapeHtml(a.name)}</th>`).join('')}</tr></thead>
     <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c => c.total)}
     ${head.persons.map((p, k) => row(t('Zufriedenheit {name}', { name: p.name }), c => c.persons[k], solo() ? '' : SM.personBadge(p, k))).join('')}
-    ${head.cats.map((x, k) => row(t('{label} (Anzahl)', { label: lab(x.label) }), c => c.cats[k])).join('')}</tbody></table></div>
+    ${head.cats.map((x, k) => row(t('{label} (Anzahl)', { label: lab(x.label) }), c => c.cats[k])).join('')}
+    ${SM.compareFacts(areas).map(f => `<tr><th scope="row">${f.label}</th>${f.cells.map((v, i) => f.wins[i] ? `<td class="win">${v} ✓</td>` : `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <button type="button" class="link" id="cmpClose">${t('Vergleich schließen')}</button></div>`;
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
 }
@@ -1616,7 +1618,7 @@ window.addEventListener('hashchange', () => {
 const pruneTrip = () => { try { const tr = JSON.parse(localStorage.getItem('sm_trip') || 'null'); if (tr && SM.tripExpired(tr)) localStorage.removeItem('sm_trip'); } catch { try { localStorage.removeItem('sm_trip'); } catch {} } };
 pruneTrip();
 function saveTrip(geo, areas, ppl) {
-  if (ppl.length !== people.length) return; // „nur ein Teil fährt“ (IDEEN 820) ist ein Gedankenspiel, das Plugin behält die ganze Gruppe
+  if (ppl.length !== people.length) return;
   if (!document.documentElement.dataset.staymatchExtension) { try { localStorage.removeItem('sm_trip'); } catch {} return; }
   const b = budgetNums();
   const v = JSON.stringify(SM.tripOf({ city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, nights: b.n, budget: b.total, ppl, wishes, areas }));

@@ -114,12 +114,15 @@ export function buildCity(meta, fields, rows) {
   }
   const { rows: clean, stats } = normalizeRows(fields, src, bbox);
   Object.assign(stats, { extra: ex.stats });
+  // B10: beim Abruf verworfene Zeilen festhalten (meta.dropped = Zahl aus dem Parser); beim Neuaufbereiten bleibt der alte Stand
+  const dropped = typeof meta.dropped === 'number' ? { columns: meta.dropped, empty: stats.empty, outside: stats.outside } : meta.dropped;
   const d = {
     v: VERSION, t: meta.t, city: meta.city,
     center: meta.center ? meta.center.map(x => round(x, COORD_DIGITS)) : null,
     bbox, fields: [...fields], license: LICENSE, attribution: ATTRIBUTION,
     source: meta.source || null, ms: meta.ms ?? null, queryHash: meta.queryHash || null,
     ...(reduced ? { reduced } : {}),
+    ...(dropped ? { dropped } : {}),
     rows: clean,
   };
   return { data: d, stats };
