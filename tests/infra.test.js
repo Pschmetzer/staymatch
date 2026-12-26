@@ -11,10 +11,15 @@ const web = path.join(root, 'web');
 const vercel = JSON.parse(fs.readFileSync(path.join(web, 'vercel.json'), 'utf8'));
 const exists = (p) => [p, p + '.html', path.join(p, 'index.html')].some((f) => fs.existsSync(f) && fs.statSync(f).isFile());
 
+test('www.staymatch.pro leitet jeden Pfad per 308 auf die Hauptadresse (R7-265)', () => {
+  // Zuerst in der Liste, sonst greift auf www vorher eine Pfad-Weiterleitung (zwei Sprünge)
+  assert.deepEqual(vercel.redirects[0], { source: '/:path*', has: [{ type: 'host', value: 'www.staymatch.pro' }], destination: 'https://staymatch.pro/:path*', permanent: true });
+});
+
 test('Weiterleitungen: Quellen sind eindeutig, Ziele existieren (Seite oder Stadtseite), keine Ketten', () => {
   const sources = vercel.redirects.map((r) => r.source);
   assert.equal(new Set(sources).size, sources.length, 'doppelte Quelle');
-  for (const r of vercel.redirects) {
+  for (const r of vercel.redirects.filter((x) => !x.has)) { // Host-Weiterleitungen haben ihren eigenen Test
     const dest = r.destination.split('#')[0].replace(/^\//, '');
     assert.ok(dest === '' || exists(path.join(web, dest)), `${r.source} → ${r.destination}: Ziel fehlt`);
     assert.ok(!sources.includes('/' + dest) || dest === '', `${r.source} → ${r.destination} ist eine Kette`);
