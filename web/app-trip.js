@@ -1,6 +1,6 @@
-// StayMatch Viertel-Finder: Reisezeit prüfen (Wetter). Fremde Dienste werden erst nach Klick gefragt (wie die Kartenkacheln).
+// StayMatch Viertel-Finder: Reisezeit prüfen (Wetter, Großereignisse). Fremde Dienste werden erst nach Klick gefragt (wie die Kartenkacheln).
 (function () {
-  const A = window.SMApp, SM = window.StayMatch, { t, locale } = window.StayMatchI18n;
+  const A = window.SMApp, SM = window.StayMatch, { t } = window.StayMatchI18n;
   const $ = id => document.getElementById(id);
   const TIMEOUT_MS = 8000, FORECAST_DAYS = 15; // Open-Meteo liefert 16 Tage ab heute
   const iso = d => d.toISOString().slice(0, 10);
@@ -46,9 +46,49 @@
     return best;
   }
 
+  // Große jährliche Ereignisse: ungefähres Fenster (MM-TT), in dem sie üblicherweise liegen. Keine Termine eines bestimmten Jahres;
+  // „easter“ = Karwoche bis Ostermontag. Namen sind Eigennamen und bleiben unübersetzt. Von Hand gepflegt, bewusst kurz.
+  const EVENTS = {
+    amsterdam: [['King’s Day', '04-26', '04-27'], ['Pride Amsterdam', '07-25', '08-08'], ['Amsterdam Dance Event', '10-13', '10-25']],
+    antwerpen: [['Tomorrowland (Boom)', '07-17', '07-28']],
+    barcelona: [['Mobile World Congress', '02-23', '03-07'], ['Sant Joan', '06-23', '06-24'], ['La Mercè', '09-20', '09-25']],
+    berlin: [['Berlinale', '02-07', '02-23'], ['ITB', '03-02', '03-12'], ['IFA', '09-01', '09-10'], ['Silvester', '12-28', '01-01']],
+    bologna: [['Bologna Children’s Book Fair', '03-25', '04-15'], ['Cersaie', '09-20', '09-30']],
+    brussel: [['Plaisirs d’Hiver', '11-28', '01-04']],
+    budapest: [['Sziget Festival', '08-05', '08-15'], ['Advent / Christkindlmarkt', '11-15', '12-31']],
+    lissabon: [['Santo António', '06-12', '06-13'], ['Web Summit', '11-01', '11-16']],
+    madrid: [['San Isidro', '05-10', '05-18'], ['Orgullo (Pride)', '06-27', '07-07']],
+    malaga: [['Semana Santa', 'easter'], ['Feria de Málaga', '08-12', '08-24']],
+    muenchen: [['Oktoberfest', '09-16', '10-06']],
+    paris: [['Fashion Week', '02-24', '03-10'], ['Roland-Garros', '05-20', '06-10'], ['Fête de la Musique', '06-21', '06-21'], ['Fashion Week', '09-22', '10-06']],
+    prag: [['Prague Spring', '05-12', '06-03'], ['Advent / Christkindlmarkt', '11-29', '01-06']],
+    rom: [['Pasqua / Semana Santa', 'easter']],
+    salzburg: [['Salzburger Festspiele', '07-18', '08-31'], ['Advent / Christkindlmarkt', '11-20', '12-24']],
+    wien: [['Donauinselfest', '06-20', '07-06'], ['Advent / Christkindlmarkt', '11-15', '12-26'], ['Silvester', '12-28', '01-01']],
+    zurich: [['Sechseläuten', '04-13', '04-27'], ['Street Parade', '08-07', '08-15']],
+  };
+  const ALIAS = { munchen: 'muenchen', 'münchen': 'muenchen', munich: 'muenchen' };
+  function easterSunday(y) { // gregorianisch (Meeus/Jones/Butcher)
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return `${y}-${String(Math.floor(n / 31)).padStart(2, '0')}-${String(n % 31 + 1).padStart(2, '0')}`;
+  }
+  // Ereignisse, deren Fenster die Nächte von from bis to berührt (auch über den Jahreswechsel)
+  function eventsIn(cities, from, to) {
+    const list = cities.map(c => ALIAS[c] || c).map(c => Object.hasOwn(EVENTS, c) ? EVENTS[c] : null).find(Boolean) || [];
+    if (!(to > from)) return [];
+    const last = shift(to, -1), y0 = +from.slice(0, 4), names = [];
+    for (const [name, a, b] of list) for (let y = y0 - 1; y <= +last.slice(0, 4); y++) {
+      const start = a === 'easter' ? shift(easterSunday(y), -7) : `${y}-${a}`;
+      const end = a === 'easter' ? shift(easterSunday(y), 1) : `${b < a ? y + 1 : y}-${b}`;
+      if (start <= last && end >= from) { names.push(name); break; }
+    }
+    return [...new Set(names)];
+  }
+
   const box = document.createElement('div');
   box.id = 'tripBox'; box.className = 'card xbox'; box.hidden = true;
-  box.innerHTML = `<h2>${t('Reisezeit prüfen')}</h2><div id="tripOut" role="status" aria-live="polite"></div>
+  box.innerHTML = `<h2>${t('Reisezeit prüfen')}</h2><p class="warn" id="tripEvents" role="status" hidden></p><div id="tripOut" role="status" aria-live="polite"></div>
     <button type="button" class="link" id="tripGo">${t('Wetter für den Zeitraum laden')}</button>
     <p class="hint">${t('Dabei gehen die Koordinaten der Stadt, die Reisedaten und deine IP-Adresse an Open-Meteo.')}</p>`;
   $('compare').before(box);
@@ -78,14 +118,22 @@
   }
   $('tripGo').onclick = load;
 
+  function drawEvents() {
+    const d = A.data(), s = stay(), el = $('tripEvents');
+    const names = d && s.from && s.to ? eventsIn([d.q, ...SM.cityKeys(d.label), ...SM.cityKeys(d.geo.name)], s.from, s.to) : [];
+    el.hidden = !names.length;
+    const text = names.length ? t('🎪 Um diese Zeit ist meist {list}: Preise steigen, Viertel sind voll. Termine selbst prüfen und früh buchen.', { list: names.join(', ') }) : '';
+    if (el.textContent !== text) el.textContent = text;
+  }
   function sync() {
     box.hidden = !A.data() || !A.view() || !$('results').children.length;
     const k = key();
+    drawEvents();
     if (k === shown) return;
     shown = k; seq++; $('tripGo').disabled = false; $('tripOut').replaceChildren();
   }
   addEventListener('staymatch:render', () => { try { sync(); } catch (e) { console.debug(e); } });
   for (const id of ['checkin', 'checkout']) $(id).addEventListener('change', () => sync());
 
-  window.StayMatchTrip = { weatherRequest, weatherSummary, indoorBest, locale };
+  window.StayMatchTrip = { weatherRequest, weatherSummary, indoorBest, eventsIn, easterSunday };
 })();

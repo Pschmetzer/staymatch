@@ -248,6 +248,7 @@
     'Vorhersage: an {wet} von {days} Tagen Regen, tagsüber im Schnitt {t} °C.': 'Forecast: rain on {wet} of {days} days, {t} °C on average during the day.',
     '☔ Eher nass: Von den besten Vierteln hat {name} die meisten Orte drinnen ({n} Lokale, Läden, Museen und Kinos im Umkreis).': '☔ Rather wet: of the best neighbourhoods, {name} has the most places indoors ({n} restaurants, shops, museums and cinemas nearby).',
     'Wetter gerade nicht erreichbar. Bitte später nochmal versuchen.': 'Weather is not available right now. Please try again later.',
+    '🎪 Um diese Zeit ist meist {list}: Preise steigen, Viertel sind voll. Termine selbst prüfen und früh buchen.': '🎪 Around this time there is usually {list}: prices go up and neighbourhoods fill up. Check the dates yourself and book early.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

@@ -51,3 +51,19 @@ test('Wetter: Fehler des Dienstes wird gesagt, der Knopf bleibt nutzbar', dom, a
   await until(() => /nicht erreichbar/.test($('tripOut').textContent));
   assert.equal($('tripGo').disabled, false);
 });
+
+test('Ereignisse: Fenster mit Jahreswechsel und Ostern, unbekannte Stadt still; Hinweis ohne Netzabfrage', dom, async () => {
+  const w = await boot(), T = w.StayMatchTrip, $ = id => w.document.getElementById(id);
+  assert.equal(T.easterSunday(2027), '2027-03-28');
+  assert.deepEqual([...T.eventsIn(['berlin'], '2027-12-30', '2028-01-02')], ['Silvester']);
+  assert.deepEqual([...T.eventsIn(['rom'], '2027-03-25', '2027-03-27')], ['Pasqua / Semana Santa']);
+  assert.deepEqual([...T.eventsIn(['munich'], '2027-09-20', '2027-09-22')], ['Oktoberfest']);
+  assert.deepEqual([...T.eventsIn(['barcelona'], '2027-03-07', '2027-03-07')], [], 'ohne Nacht nichts');
+  assert.deepEqual([...T.eventsIn(['nirgendwo'], '2027-03-01', '2027-03-05')], []);
+  $('checkin').value = '2027-02-26'; $('checkout').value = '2027-03-01';
+  $('checkin').dispatchEvent(new w.Event('change'));
+  assert.match($('tripEvents').textContent, /Mobile World Congress/);
+  $('checkin').value = '2027-04-05'; $('checkout').value = '2027-04-08';
+  $('checkin').dispatchEvent(new w.Event('change'));
+  assert.equal($('tripEvents').hidden, true);
+});
