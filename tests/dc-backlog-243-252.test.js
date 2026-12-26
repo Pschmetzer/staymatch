@@ -23,3 +23,14 @@ test('R6-245: kein festes sanftes Scrollen mehr', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../web/app.js'), 'utf8');
   assert.doesNotMatch(src, /behavior: 'smooth'/);
 });
+
+test('R6-246: fehlende Stadt markiert und fokussiert das Feld, Tippen hebt es auf', dom, () => {
+  const w = bootApp(), city = w.document.getElementById('city');
+  w.document.getElementById('go').click();
+  assert.equal(city.getAttribute('aria-invalid'), 'true');
+  assert.equal(city.getAttribute('aria-describedby'), 'errMsg');
+  assert.equal(w.document.activeElement, city);
+  city.value = 'W'; fire(w, city, 'input');
+  assert.equal(city.getAttribute('aria-invalid'), 'false');
+  assert.equal(city.hasAttribute('aria-describedby'), false);
+});

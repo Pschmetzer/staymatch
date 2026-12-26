@@ -733,12 +733,18 @@ function keepAwake() {
 
 // Schritt-Meldung für die Statuszeile; der kurze Titel steht in der Ladeanzeige
 const stepMsg = (n, title, slow) => t('Schritt {n} von 3: {txt}', { n, txt: slow ? t('{txt}, kann bis zu 2 Minuten dauern', { txt: title }) : title });
+// R6-246: fehlende Stadt am Feld zeigen, nicht nur als Meldung
+function markCity(bad) {
+  const c = $('city');
+  c.setAttribute('aria-invalid', String(bad)); bad ? c.setAttribute('aria-describedby', 'errMsg') : c.removeAttribute('aria-describedby');
+  if (bad) { if ($('formBody').classList.contains('collapsed')) $('formToggle').click(); c.focus(); }
+}
 async function run(pick, auto) {
   if ($('go').disabled) return; // läuft schon (z. B. Enter während der Suche)
   const city = $('city').value.trim();
   $('retry').hidden = true; $('choices').hidden = true; $('choices').innerHTML = '';
-  showAlert('');
-  if (!city || !people.length) { showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); return; }
+  showAlert(''); markCity(false);
+  if (!city || !people.length) { showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); if (!city) markCity(true); return; }
   saveForm();
   dispatchEvent(new Event('staymatch:run'));
   runCtrl = new AbortController();
@@ -1558,7 +1564,7 @@ $('restart').onclick = () => {
 }
 // Stadt im Feld geändert, Ergebnisse gehören aber zur alten Stadt
 $('city').addEventListener('input', () => {
-  $('choices').hidden = true; saveForm();
+  $('choices').hidden = true; saveForm(); markCity(false);
   const stale = lastData && cityId($('city').value) !== lastData.input;
   const note = !stale && lastData && lastData.staleNote; // Hinweis zum älteren Stand bleibt, solange die Ergebnisse passen
   $('stale').hidden = !stale && !note;
