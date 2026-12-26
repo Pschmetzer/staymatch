@@ -511,7 +511,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 417. ✅ 🟠 Panel verschiebbar, Position merken. (S) (schon auf main: Panel am Kopf ziehen, `panelPos` wird gemerkt, Zurücksetzen in den Optionen) [dc-task:0156582505]
 418. ✅ 🟠 Panel bei Airbnb-Dark-Mode anpassen (statt nur System-Einstellung). (S) Status: PR (im Modus „automatisch“ macht auch eine dunkle Airbnb-Seite das Panel dunkel) [dc-task:3872693847]
 419. ✅ 🟠 Mobile Chrome (Android): Panel als Bottom-Sheet. Chrome Android unterstützt Erweiterungen nicht; Alternative Kiwi/Firefox Android. (M) (schon auf main: unter 520 px ist das Panel ein Blatt am unteren Rand; Chrome Android bleibt ohne Erweiterungen, ein Test in Kiwi oder Firefox Android steht aus) [dc-task:1930747392]
-420. 🟠 Aufgeräumte Datenmigration: Version im Speicher (`schema: 2`) und Migrationsfunktionen statt Einzelfall im Popup. (S)
+420. ✅ 🟠 Aufgeräumte Datenmigration: Version im Speicher (`schema: 2`) und Migrationsfunktionen statt Einzelfall im Popup. (S) (`schema: 2` mit `migrateListing`/`migrateSettings` schon auf main; der restliche Sonderfall im Popup, der Umzug vom v0.1-Format, steckt in der offenen PR #218) [dc-task:1005934175]
 
 ## D. Bewertungslogik und Daten 🟠
 
