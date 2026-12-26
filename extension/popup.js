@@ -365,7 +365,7 @@ function exportJson(withPrivate) {
   const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
-  download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
+  download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), ...(tr?.areas?.length ? { attribution: 'Areas: © OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright' } : {}), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };
 $('csv').onclick = () => openAsk('csv', { title: t('popup.ask.csv'), ok: t('popup.ask.download'),

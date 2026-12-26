@@ -472,7 +472,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 381. [x] 🔵 Hinweistext „nicht mit Airbnb verbunden“ auch im Plugin-Panel und im Popup. (S) Status: PR – Zeile in Such- und Unterkunfts-Panel und im Popup (DE/EN). [dc-task:3894403041]
 382. [x] 🔵 Ehrlicher Hinweis in der FAQ zu Airbnbs Nutzungsbedingungen: Plugin liest nur die geöffnete Seite, Airbnb kann das trotzdem anders sehen. Wer das nicht möchte, lässt es sein. (S) Status: erledigt, bereits auf main (FAQ „Liest das Plugin Airbnb im Hintergrund aus?“ auf Startseite DE und EN, id faq-hintergrund). [dc-task:2739795512]
 383. ✅ 🔵 Lizenz-Hinweise Dritter in `LICENSE`/`NOTICE`: Leaflet (BSD-2), Inter (OFL), OpenStreetMap-Daten (ODbL). (S)
-384. 🔵 ODbL-Pflicht beim Teilen von Ergebnissen: Quelle nennen. Im Export und im Teilen-Link mitliefern. (S)
+384. [x] 🔵 ODbL-Pflicht beim Teilen von Ergebnissen: Quelle nennen. Im Export und im Teilen-Link mitliefern. (S) Status: PR – GeoJSON, KML und Steckbrief nennen die Quelle schon auf main, kopierter Text, Bildkarte und Druck in PR #320; hier ergänzt: Städtevergleich (Ziel des Teilen-Links) und JSON-Export des Plugins. [dc-task:3965758813]
 385. 🔵 `SECURITY.md` mit Meldeweg für Sicherheitslücken, bevor jemand sie öffentlich als Issue meldet. (S)
 386. 🔵 Cookie-Banner nicht nötig, solange nur `localStorage` für eigene Funktionen genutzt wird. Dokumentieren, warum. (S)
 387. 🔵 Chrome-Web-Store verlangt eine Begründung pro Berechtigung. `storage` und die Seiten-Zugriffe schon vorab sauber formulieren. (S)
