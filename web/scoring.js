@@ -156,6 +156,10 @@
   // Nordhalbkugel November bis März, Südhalbkugel Mai bis September, in den Tropen nie. month: 1..12.
   const OFF_WEIGHT = 0.3, BEACH_BAR_M = 150, BEACH_BAR_NAME = /beach|strand|chiringuito|xiringuito|playa|platja|praia|plage|spiaggia/i;
   const offSeason = (month, lat) => Math.abs(lat) >= 23.5 && (lat > 0 ? [11, 12, 1, 2, 3] : [5, 6, 7, 8, 9]).includes(month);
+  // Reisemonat (flexibel oder Anreise) außerhalb der Badesaison?
+  const seasonOf = ($, flex, d) => offSeason($('flexOn').checked ? flex.indexOf($('flexMonth').value) + 1 : +$('checkin').value.slice(5, 7), d.geo.lat);
+  const seasonChanged = ($, flex, d) => seasonOf($, flex, d) !== d.off;
+  const applySeason = ($, flex, d) => { const off = seasonOf($, flex, d); if (off === d.off) return false; markSeason(d.pois, d.off = off); return true; };
   // Merkt an jedem Ort den Faktor p.f (scoreAreas), ohne Nebensaison wird er entfernt
   function markSeason(pois, off) {
     const beaches = off ? pois.filter(p => p.tags && p.tags.natural === 'beach') : [];
@@ -1518,6 +1522,7 @@
     return out;
   }
   const switchText = list => list.map(x => t('Wenn {name} auf {type} wechselt, gewinnt {area}.', { name: x.name, type: t(PRESETS[x.type].label).replace(/^\P{L}+/u, ''), area: x.area })).join(' ');
+  const switchNote = (esc, ...args) => { const s = switchText(typeSwitches(...args)); return s && ' 🔁 ' + esc(s); };
   // Konfidenz je Viertel: Datendichte im Umkreis und Anteil der Orte mit Namen
   function confidence(a, pois, r = RADIUS.area) {
     let n = 0, named = 0;
@@ -1545,5 +1550,5 @@
     const keys = KEYS.filter(k => ppl.some(p => wOf(p)[k] > 0)).slice(0, 5);
     return { title: `${i + 1}. ${a.name}`, sub: `${city} · ${a.group.total}/100 · ${verdict(a.group.total)}`, bars: keys.map(k => [cl(k), Math.round(a.norm[k] * 100)]), line: summary(a, ppl).slice(0, 70), foot: 'staymatch.pro' };
   }
-  Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, typeSwitches, switchText, offSeason, markSeason, confidence, cityStory, osmEditUrl, shareCardData });
+  Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, typeSwitches, switchNote, seasonChanged, applySeason, switchText, offSeason, markSeason, confidence, cityStory, osmEditUrl, shareCardData });
 })(typeof window !== 'undefined' ? window : globalThis);

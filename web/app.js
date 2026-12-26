@@ -426,6 +426,7 @@ function updateBudget() {
 function refreshLinks() {
   updateBudget(); saveForm(); updateDates();
   if (!lastView) return;
+  if (SM.seasonChanged($, FLEX, lastData)) return compute(); // anderer Reisemonat
   saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); renderHead();
   wishes.includes('luxury') ? renderResults() : refreshHrefs(); // R6-317: die Budget-Passung auf den Karten folgt dem Budget
 }
@@ -956,15 +957,12 @@ function scoreInWorker(data, r) {
   });
 }
 let computeToken = 0;
-// Reisemonat (flexibel oder Anreise) außerhalb der Badesaison? Strände und Strandbars zählen dann weniger.
-const seasonOff = () => SM.offSeason($('flexOn').checked ? FLEX.indexOf($('flexMonth').value) + 1 : +$('checkin').value.slice(5, 7), lastData.geo.lat);
-for (const id of ['checkin', 'flexOn', 'flexMonth']) $(id).addEventListener('change', () => { if (lastData && lastView && seasonOff() !== lastData.off) compute(); });
 function compute() {
   if (!lastData) return;
   const { areas, pois } = lastData;
   if (!people.length) { computeToken++; clearResults(t('Mindestens eine Person nötig. Füge links jemanden hinzu.')); return; }
-  const r = radius(), token = ++computeToken, off = seasonOff();
-  if (lastData.off !== off) { SM.markSeason(pois, off); lastData.off = off; lastData.scoredR = null; scoreSent = null; }
+  const r = radius(), token = ++computeToken;
+  if (SM.applySeason($, FLEX, lastData)) lastData.scoredR = scoreSent = null;
   if (lastData.scoredR === r) return computeRest(r);
   if (typeof Worker === 'undefined' || areas.length * pois.length < WORKER_MIN) { SM.scoreAreas(areas, pois, r); lastData.scoredR = r; return computeRest(r); }
   const data = lastData;
@@ -1110,8 +1108,7 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
   if (ppl.length < 2 || !byTotal.length) { el.innerHTML = el.smHtml = ''; return; }
   const list = SM.whatIfWithout(all, ppl, fairness, byTotal[0], r).slice(0, 3);
   let html = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
-  const swaps = SM.switchText(SM.typeSwitches(all, ppl, fairness, byTotal[0], r, budgetNums().n));
-  if (swaps) html += ' 🔁 ' + escapeHtml(swaps);
+  html += SM.switchNote(escapeHtml, all, ppl, fairness, byTotal[0], r, budgetNums().n);
   if (el.smHtml === html && el.innerHTML) return; // gleicher Text: nicht neu setzen, sonst wird er erneut vorgelesen
   el.setAttribute('aria-live', typingName ? 'off' : 'polite'); el.smMissed = typingName;
   el.innerHTML = el.smHtml = html;
