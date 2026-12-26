@@ -246,9 +246,6 @@
   addEventListener('staymatch:render', () => { drawZones().catch(e => console.debug(e)); });
 
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
-  const style = document.createElement('style');
-  style.textContent = `#map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }`;
-  document.head.appendChild(style);
   const table = document.createElement('div'); table.id = 'compactTable'; table.hidden = true;
   $('results').before(table);
   const ex = document.createElement('div'); ex.id = 'exports'; ex.className = 'xbox'; ex.hidden = true;
