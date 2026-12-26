@@ -133,6 +133,28 @@
       .map(([id, count]) => ({ id, count }));
   };
 
+  // ---------- Rollkoffer-Wert (I-786): Kopfsteinpflaster, Treppen und Steigung zwischen Bahnhof und Viertel ----------
+  // Fernbahnhof oder Regionalbahnhof; U-Bahn, Tram und Museumsbahnen zählen nicht als Ankunft
+  api.stationQuery = at => query(`nwr["railway"="station"]["station"!~"^(subway|light_rail|tram|monorail|funicular)$"]["usage"!="tourism"]${around(8000, at)};`, 40);
+  // Ausgewertet werden alle Wege bis 60 m neben der geraden Linie (keine Route): Längen gesamt und mit Pflaster, Treppen, Wege mit ab 6 % Steigung
+  api.ROLL_MAX = 3000; // weiter zieht niemand freiwillig einen Koffer (Luftlinie)
+  api.rollQuery = (from, to) => {
+    const line = `(around:60,${[from.lat, from.lon, to.lat, to.lon].map(n => n.toFixed(5)).join(',')})`, len = 'make stat len=sum(length());out;';
+    return `[out:json][timeout:25];way["highway"]${line};${len}way["highway"]["surface"~"^(sett|cobblestone|unhewn_cobblestone)$"]${line};${len}`
+      + `way["highway"="steps"]${line};out count;way["highway"]["incline"~"^-?([6-9]|[1-9][0-9])([.,][0-9]+)? ?%"]${line};out count;`;
+  };
+  api.rollStats = json => {
+    const e = (json && json.elements) || [], stat = e.filter(x => x.type === 'stat'), count = e.filter(x => x.type === 'count');
+    if (stat.length < 2 || count.length < 2) return null;
+    const total = +stat[0].tags.len || 0;
+    return total ? { total, cobble: Math.min(1, (+stat[1].tags.len || 0) / total), steps: +count[0].tags.total || 0, steep: +count[1].tags.total || 0 } : null;
+  };
+  // 100 = glatt und kurz. slope = typische Steigung im Viertel in Prozent (Höhendaten der Vorab-Städte), sonst unbekannt.
+  api.rollScore = ({ cobble, steps, steep, dist, slope }) => {
+    const cap = (v, max) => Math.min(max, Math.max(0, v));
+    return Math.round(cap(100 - cap(cobble * 150, 45) - cap(steps * 5, 25) - cap(steep * 5, 15) - cap(((slope || 0) - 3) * 3, 25) - cap((dist - 800) / 100, 20), 100));
+  };
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -224,7 +246,7 @@
 
   // Ein Abschnitt mit Knopf: erst der Klick fragt einen Overpass-Server, die Antwort gilt für diesen Ausgangspunkt
   const cache = new Map();
-  async function overpass(q) {
+  async function overpass(q, parse = api.parse) {
     let err;
     for (const url of root.StayMatchCore.OVERPASS_SERVERS) {
       const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
@@ -233,7 +255,7 @@
         if (!r.ok) throw new Error(String(r.status));
         const j = await r.json();
         if (j.remark && !(j.elements || []).length) throw new Error(j.remark); // Zeitlimit auf dem Server: 200 mit leerer Liste
-        return api.parse(j);
+        return parse(j);
       } catch (e) { err = e; } finally { clearTimeout(timer); }
     }
     throw err;
@@ -275,6 +297,41 @@
       const html = (trips.towns.length ? `<h3>${towns}</h3>${list(trips.towns.map(item))}` : '') + (trips.castles.length ? `<h3>${castles}</h3>${list(trips.castles.map(item))}` : '');
       return html ? `${html}<p class="hint">${note}</p>` : empty(t('Keine Ausflugsziele in dieser Entfernung gefunden.'));
     });
+
+  {
+    const hint = t('Wie gut rollt der Koffer vom nächsten Bahnhof ins Viertel? Geschätzt aus OpenStreetMap entlang der Luftlinie (keine Route): Pflaster, Treppen, steile Wege, dazu die Steigung im Viertel. Erst der Klick fragt einen Overpass-Server.');
+    const go = t('Weg prüfen');
+    const body = section('rRoll', t('Rollkoffer-Wert ab Bahnhof'), `<p class="hint">${esc(hint)}</p><button type="button" class="link">${esc(go)}</button><div role="status"></div>`);
+    const btn = body.querySelector('button'), out = body.querySelector('div'), done = new Map();
+    let s = null;
+    const key = () => `${s.city}|${s.at.lat},${s.at.lon}`;
+    const paint = () => { const hit = done.get(key()); btn.hidden = !!hit; out.innerHTML = hit || ''; };
+    const run = async at => {
+      const station = api.nearest(await overpass(api.stationQuery(at)), at, 1)[0];
+      const noStation = t('Keinen Bahnhof im Umkreis von 8 km gefunden.');
+      if (!station) return `<p class="hint">${esc(noStation)}</p>`;
+      const name = station.name || t('Ort ohne Namen'), way = meters(station.dist);
+      const from = `<p><b>${esc(t('Ab {station}: {way} Luftlinie', { station: name, way }))}</b></p>`;
+      const tooFar = t('Zu weit zum Ziehen: Nehmt Bahn, Bus oder Taxi.'), thin = t('Für diesen Weg hat OpenStreetMap zu wenig Daten.'), label = t('Rollkoffer-Wert');
+      if (station.dist > api.ROLL_MAX) return from + `<p>${esc(tooFar)}</p>`;
+      const stats = await overpass(api.rollQuery(station, at), api.rollStats);
+      if (!stats) return from + `<p class="hint">${esc(thin)}</p>`;
+      const score = api.rollScore({ ...stats, dist: station.dist, slope: at.slope });
+      const verdict = score >= 75 ? t('rollt gut') : score >= 45 ? t('geht so') : t('besser Rucksack');
+      const rows = [t('Kopfsteinpflaster: etwa {n} % der Wege', { n: Math.round(stats.cobble * 100) }), t('Treppen am Weg: {n}', { n: stats.steps }),
+        t('Wege mit mindestens 6 % Steigung: {n} (nur wo eingetragen)', { n: stats.steep }),
+        at.slope != null ? t('Steigung im Viertel: typisch {n} %', { n: at.slope }) : t('Steigung im Viertel: nicht bekannt')];
+      return from + `<p>🧳 <b>${score}/100</b> · ${esc(verdict)} <meter min="0" max="100" low="45" high="75" optimum="100" value="${score}" aria-label="${esc(label)}"></meter></p>` + list(rows.map(esc));
+    };
+    btn.onclick = async () => {
+      const at = s.at, k = key();
+      btn.disabled = true; out.textContent = t('Wird aus OpenStreetMap geladen …');
+      try { done.set(k, await run(at)); paint(); }
+      catch (e) { console.debug(e); out.textContent = t('Laden hat nicht geklappt. Bitte später nochmal versuchen.'); }
+      btn.disabled = false;
+    };
+    sections.push(state_ => { s = state_; paint(); });
+  }
 
   const fares = section('rFares', t('Nahverkehr: welches Ticket ist am günstigsten?'));
   {

@@ -88,6 +88,22 @@
     'Snacks': 'Snacks',
     'Windeln': 'Nappies',
     'Einkaufsliste': 'Shopping list',
+    'Wie gut rollt der Koffer vom nächsten Bahnhof ins Viertel? Geschätzt aus OpenStreetMap entlang der Luftlinie (keine Route): Pflaster, Treppen, steile Wege, dazu die Steigung im Viertel. Erst der Klick fragt einen Overpass-Server.': 'How well does a wheeled suitcase roll from the nearest station to the neighbourhood? Estimated from OpenStreetMap along the straight line (not a route): cobbles, steps, steep ways, plus how hilly the neighbourhood is. Only the click asks an Overpass server.',
+    'Rollkoffer-Wert ab Bahnhof': 'Suitcase score from the station',
+    'Weg prüfen': 'Check the way',
+    'Keinen Bahnhof im Umkreis von 8 km gefunden.': 'No railway station found within 8 km.',
+    'Ab {station}: {way} Luftlinie': 'From {station}: {way} as the crow flies',
+    'Zu weit zum Ziehen: Nehmt Bahn, Bus oder Taxi.': 'Too far to pull a suitcase: take a train, bus or taxi.',
+    'Für diesen Weg hat OpenStreetMap zu wenig Daten.': 'OpenStreetMap has too little data for this way.',
+    'rollt gut': 'rolls well',
+    'geht so': 'so-so',
+    'besser Rucksack': 'better take a backpack',
+    'Kopfsteinpflaster: etwa {n} % der Wege': 'Cobblestones: about {n} % of the ways',
+    'Treppen am Weg: {n}': 'Flights of steps along the way: {n}',
+    'Wege mit mindestens 6 % Steigung: {n} (nur wo eingetragen)': 'Ways with at least a 6 % incline: {n} (only where mapped)',
+    'Steigung im Viertel: typisch {n} %': 'Slope in the neighbourhood: typically {n} %',
+    'Steigung im Viertel: nicht bekannt': 'Slope in the neighbourhood: unknown',
+    'Rollkoffer-Wert': 'Suitcase score',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
