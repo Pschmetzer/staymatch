@@ -206,7 +206,7 @@ function nameSuggestions() {
   }));
   return out.slice(0, 20);
 }
-// R6-223: Beim Tippen eines Namens bleibt #whatif stumm (sonst Ansage je Buchstabe); beim Verlassen des Felds einmal ansagen
+// R6-223: #whatif erst beim Verlassen des Namensfelds ansagen, nicht je Buchstabe
 let typingName = false;
 function nameDone() {
   if (!typingName) return;
@@ -224,7 +224,8 @@ function renderPeople() {
   $('people').innerHTML = '';
   updateFair();
   $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: people.length });
-  $('addPerson').textContent = solo() ? t('+ Mitreisende hinzufügen') : t('+ Person hinzufügen');
+  $('addPerson').textContent = solo() ? t('+ Mitreisende hinzufügen') : people.length < 30 ? t('+ Person hinzufügen') : t('Höchstens 30 Personen');
+  $('addPerson').disabled = people.length >= 30;
   people.forEach((p, i) => {
     const box = document.createElement('div');
     box.className = 'pbox';
@@ -474,6 +475,7 @@ function updateFair() { const f = Math.round(fairness * 100); const v = { f, avg
 $('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair').value / 100); updateFair(); store.set('sm_fair', fairness); rescore(); });
 updateFair();
 function addPerson() {
+  if (people.length >= 30) return; // mehr lehnt der Teilen-Link ab
   people.push({ name: t('Person {n}', { n: people.length + 1 }), type: 'chill' });
   save(); renderPeople();
   const inputs = $('people').querySelectorAll('.person input'); const last = inputs[inputs.length - 1];
@@ -485,7 +487,7 @@ $('example').onclick = () => {
   people = [{ name: 'Party 1', type: 'party' }, { name: 'Party 2', type: 'party' }, { name: 'Chill 1', type: 'chill' }, { name: 'Chill 2', type: 'chill' }, { name: 'Sights', type: 'sights' }];
   save(); renderPeople();
 };
-// add = an die Gruppe anhängen statt sie zu ersetzen; mehr als 30 passen nicht in einen Teilen-Link
+// add = anhängen statt ersetzen
 function takePaste(add) {
   const list = SM.parseGroup($('paste').value).map(SM.cleanPerson).filter(Boolean);
   if (!list.length) { $('pasteMsg').textContent = t('Kein Name erkannt. Beispiel: Lena Party, Tom Chill'); return; }
@@ -1465,7 +1467,7 @@ $('f').addEventListener('submit', e => { e.preventDefault(); run(); });
 const mapState = () => ({ m: [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi), mw: $('mapWho').value || 'g' });
 const shareState = () => ({ ...formState(), ...mapState(), fairness, people, wishes, votes: window.SMExtra && SMExtra.votes(),
   favs: lastData && cityId($('city').value) === lastData.input ? [...favSet()] : [] });
-// Gemerkte Viertel aus einem Teilen-Link (R6-210): angezeigt, aber erst auf Knopfdruck eigene Favoriten (und damit Stimmen)
+// R6-210: Viertel aus dem Link erst auf Knopfdruck als Favoriten
 let linkFavs = null;
 function renderLinkFavs() {
   let el = $('linkFavs');
@@ -1484,7 +1486,7 @@ function renderLinkFavs() {
 }
 let mapPending = null; // Kartenzustand aus einem Teilen-Link, wird beim ersten Zeichnen übernommen
 let sharedPast = false;
-// Eigene Gruppe nicht still verlieren: vor dem Überschreiben durch einen Teilen-Link als „Vorherige Gruppe“ unter den gespeicherten Gruppen ablegen
+// Vor einem Teilen-Link die eigene Gruppe als „Vorherige Gruppe“ sichern
 let keptOwn = false;
 function keepOwnGroup(incoming) {
   keptOwn = false;
