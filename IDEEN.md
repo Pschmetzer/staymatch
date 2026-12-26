@@ -393,7 +393,7 @@ Ideen dazu:
 332. 🟢 Premium: unbegrenzte Gruppen, Preisalarme, KI-Zusammenfassungen. (M) [rejected: Bezahlfunktionen brauchen Konten, Zahlungsanbieter und einen Server, StayMatch hat bewusst nichts davon und ist offen (MIT). Gruppen sind schon unbegrenzt speicherbar; laut #533 erst bei echtem Bedarf, der nicht belegt ist] [dc-task:0678343102]
 333. 🟢 B2B: Event-Agenturen und Firmen-Offsites. (L) [rejected: Ein B2B-Angebot ist zuerst Vertrieb und Vertrag, keine Funktion; ohne einen Kunden mit Anforderungen wäre alles geraten. Offsite-Gruppen können den Viertel-Finder heute schon nutzen, eine Anlass-Vorlage steht als #247 im Backlog] [dc-task:4285066935]
 334. 🟢 Junggesellenabschied-Anbieter als Partner. (M) [rejected: Partner müsste der Betreiber selbst gewinnen und vertraglich binden; bezahlte Empfehlungen verlangen Werbekennzeichnung sowie geänderte Datenschutz- und Impressumsangaben. Ohne Partner gibt es nichts anzuzeigen] [dc-task:3493565284]
-335. 🟢 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten (statisch generiert). (M)
+335. ✅ 🟢 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten (statisch generiert). (M) Status: PR (Abschnitt „Beste Viertel in <Stadt> für Gruppen“ auf allen Stadtseiten DE und EN, aus den eigenen Daten erzeugt; keine eigenen Doppelseiten) [dc-task:2520586650]
 336. 🟢 Viertel-Rankings als teilbare Inhalte (Social Media). (S)
 337. 🟢 Product-Hunt-Launch. (S)
 338. 🟢 Reddit/Foren: r/solotravel, r/travel, Junggesellenabschied-Gruppen. (S)

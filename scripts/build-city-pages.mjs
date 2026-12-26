@@ -26,6 +26,8 @@ const TYPES = [
   ['foodie', 'Essen und Trinken', 'Die dichteste Auswahl an Restaurants und Imbissen (Cafés zählen hier nicht mit).'],
 ];
 const TOP = 5;
+// Beispielgruppe für „Beste Viertel für Gruppen“ (I-335): vier verschiedene Wünsche, gerechnet wie in der App
+const GROUP = [['party', 'Party', 'Party'], ['chill', 'Ruhe', 'Quiet'], ['sights', 'Sightseeing', 'Sightseeing'], ['foodie', 'Essen', 'Food']];
 // „Kurz und einfach“ (R7-742): kurze Sätze, Inhalt nur aus rankCity (Platz 1 je Reisetyp, Anzahl Viertel), nichts erfunden
 export function simpleSection(name, r) {
   const items = TYPES.map(([key, label]) => r.top[key][0] ? `<li>Für ${esc(label)}: <b>${esc(r.top[key][0].a.name)}</b>.</li>` : '').filter(Boolean);
@@ -71,9 +73,13 @@ export function rankCity(d) {
     const picked = SM.pickDiverse(sorted.map(x => x.a), TOP, MIN_DIST);
     out[key] = picked.map(a => sorted.find(x => x.a === a));
   }
+  const ppl = GROUP.map(([type]) => ({ name: type, type, w: C.PRESETS[type].w, veto: [] }));
+  const mixed = SM.eligibleAreas(areas, ppl, MAX_CENTER_M).withData.map(a => ({ a, g: SM.groupScore(a.norm, ppl) }))
+    .sort((x, y) => y.g.total - x.g.total || x.a.name.localeCompare(y.a.name, 'de'));
+  const group = SM.pickDiverse(mixed.map(x => x.a), TOP, MIN_DIST).map(a => { const { g } = mixed.find(x => x.a === a); return { a, s: g.total, scores: g.scores }; });
   const cats = {};
   for (const p of pois) cats[p.cat] = (cats[p.cat] || 0) + 1;
-  return { areas: areas.length, eligible, pois: pois.filter(p => p.cat !== 'lux').length, cats, radius: RADIUS, top: out };
+  return { areas: areas.length, eligible, pois: pois.filter(p => p.cat !== 'lux').length, cats, radius: RADIUS, top: out, group };
 }
 
 
@@ -173,6 +179,24 @@ function nbHtml(key, ctx, lang) {
 <p>${de ? '<a href="/vergleich">Städte vergleichen</a>: welche Stadt passt zu deiner Gruppe?' : '<a href="/en/compare">Compare cities</a>: which city fits your group?'}</p></section>`;
 }
 
+// Gruppen-Rangliste (I-335): Gruppenwert und die Werte der vier Beispielpersonen
+export function groupSection(name, r, lang) {
+  if (!r.group.length) return '';
+  const de = lang === 'de', title = de ? `Beste Viertel in ${name} für Gruppen` : `Best neighborhoods in ${name} for groups`;
+  const who = s => GROUP.map(([, deL, enL], i) => `${de ? deL : enL} ${s[i]}`).join(' · ');
+  return `<section id="gruppen">
+<h2>${esc(title)}</h2>
+<p>${de ? 'Beispiel: vier Leute mit verschiedenen Wünschen (Party, Ruhe, Sightseeing, Essen). Der Gruppenwert rechnet wie der Viertel-Finder: 60 % zählt, wie zufrieden die unzufriedensten sind, 40 % der Durchschnitt.'
+    : 'Example: four people who want different things (party, quiet, sightseeing, food). The group score works like the neighborhood finder: 60% is how happy the least happy are, 40% is the average.'}</p>
+${barsSvg(r.group, `${title}: ${r.group.map(({ a, s }) => `${a.name} ${s}`).join(', ')}`)}
+<ol>
+${r.group.map(({ a, s, scores }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} ${de ? 'von' : 'of'} 100 · ${who(scores)}</span></li>`).join('\n')}
+</ol>
+</section>`;
+}
+const groupLd = (name, r, lang) => r.group.length ? [{ '@type': 'ItemList', name: lang === 'de' ? `Beste Viertel in ${name} für Gruppen` : `Best neighborhoods in ${name} for groups`, itemListOrder: 'https://schema.org/ItemListOrderDescending', numberOfItems: r.group.length,
+  itemListElement: r.group.map(({ a }, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name })) }] : [];
+
 // Häufige Fragen: sichtbar auf der Seite und als FAQPage-JSON-LD, Antworten nur aus rankCity.
 // Für Paare gibt es keine eigene Gewichtung; die Antwort sagt das und nennt die Wertung, auf die sie sich stützt.
 export function faqList(name, r, lang) {
@@ -230,6 +254,7 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
     datasetLd(d, name, url, 'de', r),
     faqLd(faq, url),
     appLd('de'),
+    ...groupLd(name, r, 'de'),
     ...TYPES.map(([k, label]) => ({ '@type': 'ItemList', name: `Beste Viertel in ${name} für ${label}`, itemListOrder: 'https://schema.org/ItemListOrderDescending', numberOfItems: r.top[k].length,
       itemListElement: r.top[k].map(({ a }, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name })) })),
   ] };
@@ -265,8 +290,9 @@ ${siteHead('de')}
 <section id="steckbrief"><h2>${esc(name)} im Überblick</h2>
 <p>${steckbrief(name, r, 'de')}</p></section>
 ${ctaTop}
-<ul class="jump" aria-label="Sprungmarken"><li><a href="#kurz">Kurz und einfach</a></li>${TYPES.map(([k, label]) => `<li><a href="#${k}">${esc(label)}</a></li>`).join('')}<li><a href="#gerechnet">So wurde gerechnet</a></li><li><a href="#daten">Datenquelle</a></li><li><a href="#staedte">Weitere Städte</a></li></ul>
+<ul class="jump" aria-label="Sprungmarken"><li><a href="#kurz">Kurz und einfach</a></li><li><a href="#gruppen">Für Gruppen</a></li>${TYPES.map(([k, label]) => `<li><a href="#${k}">${esc(label)}</a></li>`).join('')}<li><a href="#gerechnet">So wurde gerechnet</a></li><li><a href="#daten">Datenquelle</a></li><li><a href="#staedte">Weitere Städte</a></li></ul>
 ${simpleSection(name, r)}
+${groupSection(name, r, 'de')}
 ${sections}
 ${faqHtml(faq, 'de')}
 <p class="ctas"><a class="cta" href="${esc(appUrl)}">Eigene Gruppe in ${esc(name)} vergleichen</a><a class="cta alt" href="/#plugin">Unterkünfte dort bewerten: Plugin holen</a></p>
@@ -335,6 +361,7 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
     datasetLd(d, name, url, 'en', r),
     faqLd(faq, url),
     appLd('en'),
+    ...groupLd(name, r, 'en'),
     ...TYPES_EN.map(([k, label]) => ({ '@type': 'ItemList', name: `Best neighborhoods in ${name} for ${label.toLowerCase()}`, itemListOrder: 'https://schema.org/ItemListOrderDescending', numberOfItems: r.top[k].length,
       itemListElement: r.top[k].map(({ a }, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name })) })),
   ] };
@@ -370,7 +397,7 @@ ${siteHead('en')}
 <section id="steckbrief"><h2>${esc(name)} at a glance</h2>
 <p>${steckbrief(name, r, 'en')}</p></section>
 ${cta}
-<ul class="jump" aria-label="Jump to"><li><a href="#kurz">In short</a></li>${TYPES_EN.map(([k, label]) => `<li><a href="#${k}">${esc(label)}</a></li>`).join('')}<li><a href="#gerechnet">How it was calculated</a></li><li><a href="#daten">Data source</a></li><li><a href="#staedte">More cities</a></li></ul>
+<ul class="jump" aria-label="Jump to"><li><a href="#kurz">In short</a></li><li><a href="#gruppen">For groups</a></li>${TYPES_EN.map(([k, label]) => `<li><a href="#${k}">${esc(label)}</a></li>`).join('')}<li><a href="#gerechnet">How it was calculated</a></li><li><a href="#daten">Data source</a></li><li><a href="#staedte">More cities</a></li></ul>
 <section class="simple" aria-labelledby="kurz"><h2 id="kurz">In short</h2>
 <p>We compared ${r.areas} neighborhoods in ${esc(name)}. By our calculation these fit best:</p>
 <ul>
@@ -378,6 +405,7 @@ ${simple}
 </ul>
 <p>The points come from map data. They say nothing about prices or listings.</p>
 </section>
+${groupSection(name, r, 'en')}
 ${sections}
 ${faqHtml(faq, 'en')}
 <p class="ctas"><a class="cta" href="${esc(appUrl)}">Compare your own group in ${esc(name)}</a><a class="cta alt" href="/en#plugin">Rate listings there: get the plugin</a></p>
