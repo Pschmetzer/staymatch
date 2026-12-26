@@ -2,7 +2,17 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
-## [Unveröffentlicht] - 2026-12-25
+## [Unveröffentlicht] - 2026-12-26
+
+### Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)
+- Backpacker: ein paar Punkte extra für Sehenswürdigkeiten ohne Eintritt und eine Hochschule im Umkreis.
+- Familien: Wasserspielplätze zählen bei Anreise von Juni bis August mehr.
+- Ab 10 Nächten zählen auch Supermärkte.
+- Eintritt, Hochschulen und Wasserspielplätze wirken erst, wenn die Städtedaten neu geladen sind (bei Live-Abfragen sofort).
+
+### Plugin: deine Daten (R7-726, R7-728)
+- „Was ist gespeichert?“ zeigt auch Notizen, Reisedaten, Wünsche und Einstellungen in Klartext.
+- „diese reise“ löschen lässt Preisverlauf und Besuchsstand anderer Reisen stehen.
 
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
