@@ -577,13 +577,16 @@
   // ---- Hilfen der Web-App ohne DOM (testbar in Node) ----
   // Welche Viertel kommen in die Liste? Genug Orte, genug von dem, was die Gruppe sucht, nicht zu weit vom Zentrum.
   // Kategorien, für die die Stadt kaum Daten hat (z. B. Einkaufen in älteren Vorab-Dateien), entscheiden nicht mit.
+  // Mindestzahl an Orten je nach Stadtgröße (I-644): ein Zehntel des Medians aller Viertel, zwischen 5 (Dorf) und 20 (Metropole)
+  const totalOf = a => Object.values(a.counts).reduce((x, y) => x + y, 0);
+  const minPlaces = areas => Math.max(5, Math.min(20, Math.round(median(areas.map(totalOf)) / 10)));
+  const withPlaces = areas => { const min = minPlaces(areas); return areas.filter(a => totalOf(a) >= min); };
   function eligibleAreas(areas, ppl, maxC = 0) {
     // Clubs sind fast überall selten: sie entscheiden nicht mit und lösen keinen „kaum Daten“-Hinweis aus
     const want = Object.keys(CATEGORIES).filter(k => k !== 'transit' && k !== 'food' && k !== 'clubs' && k !== areas[0]?.norm?.noData && ppl.some(p => (p.w || weightsOf(p))[k] >= 0.3));
     const empty = want.filter(k => areas.filter(a => a.counts[k] >= 2).length < Math.max(5, areas.length * 0.1)); // zu wenig Daten in der Stadt
     const relevant = want.filter(k => !empty.includes(k));
-    const withData = areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10
-      && (!relevant.length || relevant.reduce((x, k) => x + a.counts[k], 0) >= 2) && (!maxC || a.centerDist <= maxC));
+    const withData = withPlaces(areas).filter(a => (!relevant.length || relevant.reduce((x, k) => x + a.counts[k], 0) >= 2) && (!maxC || a.centerDist <= maxC));
     return { withData, relevant, empty };
   }
   // Länder-/Zusatzwörter, die einen Städtenamen nur ergänzen („Rom, Italien“). Alles andere nach dem Komma („Paris, Texas“) ist ein anderer Ort.
@@ -916,7 +919,7 @@
     </article>`;
   }
 
-  root.StayMatch = { refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

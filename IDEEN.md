@@ -780,7 +780,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 641. 🟠 Unbenannte Orte (ohne `name`) schwächer zählen. Oft sind das Eintragsleichen. (S)
 642. 🟠 `place=suburb` ist oft ein ganzer Bezirk, dessen Mittelpunkt im Nichts liegt. Für Bezirke einen größeren Radius oder lieber die enthaltenen Viertel nehmen. (S)
 643. 🟠 Verwaltungsgrenzen (`boundary=administrative`, `admin_level` 9/10) als zusätzliche Viertel-Quelle, weil manche Städte Viertel nur so eintragen. (M)
-644. 🟠 Die feste Mindestgrenze „10 Orte“ an die Stadtgröße anpassen (Dorf vs. Metropole). (S)
+644. ✅ 🟠 Die feste Mindestgrenze „10 Orte“ an die Stadtgröße anpassen (Dorf vs. Metropole). (S) Status: PR, Mindestzahl ein Zehntel des Medians aller Viertel, zwischen 5 und 20 (App, Städtevergleich, Stadtseiten neu erzeugt) [dc-task:3647422375]
 645. 🟠 Hinweis auf Unterkünfte im Viertel: Gibt es dort `tourism=apartment/guest_house/hostel` laut OSM? Sonst führt der Airbnb-Link womöglich ins Leere. (S)
 646. 🟠 Hotel-Sterne (`stars=*`) in OSM als grober Hinweis aufs Preisniveau, solange es keine Preisdaten gibt. (S)
 647. 🟠 Orte pro Einwohner statt pro Fläche, wo Wikidata die Einwohnerzahl des Viertels kennt. (M)
