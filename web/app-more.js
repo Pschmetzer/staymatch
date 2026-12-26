@@ -18,6 +18,13 @@
     const libs = (d.extras || []).filter(x => x.kind === 'library' && SM.distM(a, x) <= v.r).length;
     const libText = libs === 1 ? t('1 Bibliothek im Umkreis, ruhig und kostenlos zum Arbeiten') : t('{n} Bibliotheken im Umkreis, ruhig und kostenlos zum Arbeiten', { n: libs });
     if (libs) rows.push(`<div class="muted">📚 ${libText}</div>`);
+    const free = a.bonus?.free;
+    const gratis = free === 1 ? t('1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)') : t('{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)', { n: free });
+    if (free && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🆓 ${gratis}</div>`);
+    const campus = t('Hochschule im Umkreis: oft günstiges Essen und junges Publikum');
+    if (a.bonus?.uni && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🎓 ${campus}</div>`);
+    const splash = a.bonus?.water === 1 ? t('1 Wasserspielplatz im Umkreis') : t('{n} Wasserspielplätze im Umkreis', { n: a.bonus?.water });
+    if (a.bonus?.water && v.ppl.some(SM.isFamily)) rows.push(`<div class="muted">💦 ${splash}</div>`);
     const x = I.accessFacts(a, d.pois, v.r);
     if (x.stepFree) {
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
@@ -98,7 +105,7 @@
     <p class="hint" id="pointOut" role="status" aria-live="polite"></p>`;
   $('map').before(tools);
   const out = $('pointOut');
-  const opts = v => ({ r: v.r, geo: v.geo, anchor: v.anchor, ppl: v.ppl, fairness: A.fair() });
+  const opts = v => ({ r: v.r, geo: v.geo, anchor: v.anchor, extras: A.data()?.extras, checkin: document.getElementById('checkin').value, ppl: v.ppl, fairness: A.fair() });
   const inData = (p, [s, w, n, e]) => p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e;
   function checkPoint(ll) {
     const v = A.view(), d = A.data(); if (!v || !d || !map) return;
@@ -200,9 +207,6 @@
   addEventListener('staymatch:render', () => { drawHotels().catch(e => console.debug(e)); });
 
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
-  const style = document.createElement('style');
-  style.textContent = `#map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }`;
-  document.head.appendChild(style);
   const table = document.createElement('div'); table.id = 'compactTable'; table.hidden = true;
   $('results').before(table);
   const ex = document.createElement('div'); ex.id = 'exports'; ex.className = 'xbox'; ex.hidden = true;
