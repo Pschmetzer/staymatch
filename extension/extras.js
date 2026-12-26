@@ -239,7 +239,21 @@
     if (/keine hunde|no dogs|pas de chiens/i.test(s)) out.push(tr('extras.pet.nodogs'));
     return out;
   }
-  const petFee = t => amountAfter(t, /haustiergebühr|gebühr für (?:haus)?tiere|tierpauschale|pet fee|pet cleaning fee|frais (?:pour )?animaux|tarifa (?:por )?mascota/i, 40);
+  const PET_FEE = /haustiergebühr|gebühr für (?:haus)?tiere|tierpauschale|pet fee|pet cleaning fee|frais (?:pour )?animaux|tarifa (?:por )?mascota/i;
+  // R7-610: erst die Preisaufschlüsselung (dort steht der Betrag oft in der nächsten Zeile und ist im Gesamtpreis schon drin), sonst die Texte
+  function petFee(text, book) {
+    const lines = S(book).replace(/\n(?=\s*(?:[€$£]|[A-Z]{3}\s)?\s*\d)/g, ' ');
+    const inBook = amountAfter(lines, PET_FEE, 40);
+    if (inBook) return { ...inBook, included: true };
+    const fee = amountAfter(text, PET_FEE, 40);
+    if (!fee) return null;
+    const m = S(text).match(PET_FEE), rest = S(text).slice(m.index + m[0].length, m.index + m[0].length + 60).split(/[\n]|\.(?!\d)/)[0];
+    return {
+      ...fee,
+      ...(/pro nacht|je nacht|\/\s*nacht|per night|\/\s*night|a night|par nuit|por noche/i.test(rest) ? { perNight: true } : {}),
+      ...(/(?:pro|je) (?:haus)?(?:tier|hund|katze)|per (?:pet|dog|cat)|par animal|por mascota/i.test(rest) ? { perPet: true } : {}),
+    };
+  }
   // Allergie: Tiere leben in der Unterkunft, Teppich, Federbetten
   // „Gastgeber hat Hund“, „we have two cats“ („keinen Hund“ passt nicht, „Hundebett“ auch nicht)
   const OWNS_CAT = /(?:(?:gastgeber(?:in)?|host) (?:hat|has)|(?:wir haben|ich habe|we have|i have)) (?:(?:auch|also) )?(?:(?:einen?|zwei|drei|a|an|two|three|\d) )?(?:katzen?|kater|cats?)\b(?![ -](?:bed|bowl|flap))/i;
@@ -359,7 +373,7 @@
       fees: fees(sec.book), parking: parkingInfo(all), passRoom: PASS_ROOM.test(all), hostNear: HOST_NEAR.test(all), floors: FLOORS.test(all), loft: LOFT.test(all),
       seats: diningSeats(all), dishes: dishesFor(all), bedWidth: bedWidth(all), area: area(all) || sqft(all), floor: floorInfo(sec.desc),
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)), smokingOutside: SMOKING_OUTSIDE.test(S(sec.rules)),
-      petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
+      petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all, sec.book), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
       amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc), quiet: quietSigns(sec.desc), attic: present(sec.desc, ATTIC),
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
@@ -471,7 +485,15 @@
       const over = x.petMax != null && ctx.pets > x.petMax, fits = x.petMax != null && !over && x.petLimits.length === 1;
       (fits ? info : warn).push(tr('extras.pets', { list: jn(x.petLimits) }) + (over ? tr('extras.pets.over', { n: ctx.pets }) : ''));
     }
-    if (!service && ctx.pets && x.petFee) info.push(tr('extras.petFee', { amount: money(x.petFee.amount, x.petFee.currency) }));
+    // R7-610: Gebühr in den Endpreis: aus der Aufschlüsselung schon enthalten, sonst obendrauf (nur in gleicher Währung)
+    const pf = !service && ctx.pets ? x.petFee : null;
+    if (pf) {
+      const amount = money(pf.amount, pf.currency);
+      const sum = pf.amount * (pf.perPet ? ctx.pets : 1) * (pf.perNight ? ctx.nights || 0 : 1);
+      if (pf.included) info.push(tr('extras.petFee.included', { amount }));
+      else if (ctx.total && sum && R().normCur(pf.currency) === R().normCur(ctx.currency)) warn.push(tr('extras.petFee.total', { fee: money(sum, pf.currency), total: money(ctx.total + sum, ctx.currency) }));
+      else info.push(tr('extras.petFee', { amount }));
+    }
     if (x.allergy?.length) ((ctx.wishes || []).includes('petFree') ? warn : info).push(tr('extras.allergy', { list: jn(x.allergy) }));
     if (x.rules >= 15) info.push(tr('extras.longRules', { n: x.rules }));
     if (ctx.smoker && ctx.noSmoking) (f.balcony ? info : warn).push(tr(f.balcony ? 'extras.smokeOutside' : 'extras.smokeNoOutdoor'));

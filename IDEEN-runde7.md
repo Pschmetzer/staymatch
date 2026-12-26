@@ -831,7 +831,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Haustiere und Allergien
 
-610. **R7-610** 💡 **Haustiergebühr einrechnen** Gebühr für Tiere aus Beschreibung oder Preisaufschlüsselung lesen und im Endpreis zeigen. `roomData`. (S)
+610. [x] **R7-610** 💡 **Haustiergebühr einrechnen** Gebühr für Tiere aus Beschreibung oder Preisaufschlüsselung lesen und im Endpreis zeigen. `roomData`. (S) Status: PR – Gebühr wurde nur als Hinweis gezeigt; neu: Endpreis mit Gebühr auf der Unterkunftsseite, auch aus der Preisaufschlüsselung (dann nicht doppelt) [dc-task:4146773163]
 611. [x] [dc-task:1687910451] **R7-611** 💡 **Größen- und Zahlgrenze** „nur kleine Hunde“, „max. 1 Haustier“, „keine Katzen“ aus den Hausregeln gegen deine Angabe prüfen. `houseRules`. (S) *(teils schon auf main (petLimits in extras.js); neu: Höchstzahl wird mit der Tierzahl der Airbnb-Suche verglichen. Tierart und -größe fragt StayMatch nicht ab, die bleiben Warnung)*
 612. [x] [dc-task:2652894138] **R7-612** 💡 **Bewertungen mit Hund** „mit unserem Hund“ zählen: Beleg, dass Tiere dort wirklich willkommen sind. `hints.js`. (S) *(schon auf main: Stichwort „dog“ in hints.js zählt „mit unserem Hund“ und zeigt „👍 mit Hund da (n×)“; kein neuer Code)*
 613. [x] [dc-task:2419382433] **R7-613** 💡 **Allergie-Warnung** „Katze lebt hier“, „Gastgeber hat Hund“, „Teppichboden“, „Federbetten“ als Warnung für Allergiker, auch ohne eigene Tiere. Wunsch „tierfrei“ in `WISHES`. (S) *(teils schon auf main: Katze/Hund lebt hier, Teppich, Federbetten und der Wunsch „tierfrei“ (extras.js), Warnung mit diesem Wunsch, sonst Hinweis; neu: „Gastgeber hat Hund/Katze“)*

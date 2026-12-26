@@ -88,3 +88,14 @@ test('R7-607: lesefreundliche Schrift nur auf Wunsch, aus dem Paket', { skip }, 
   assert.equal(faces.length, 4);
   for (const [, , data] of faces) assert.equal(Buffer.from(data, 'base64').subarray(0, 4).toString(), 'wOF2');
 });
+
+test('R7-610: Haustiergebühr im Endpreis, nicht doppelt', () => {
+  const notes = (sec, ctx) => { const n = X.roomNotes(X.roomExtras(sec), { pets: 2, nights: 4, total: 700, currency: '€', ...ctx }); return { warn: n.warn.join('\n'), info: n.info.join('\n') }; };
+  assert.match(notes({ rules: 'Haustiergebühr 30 €' }).warn, /Endpreis etwa 730 €/);
+  assert.match(notes({ desc: 'Pet fee €10 per pet per night.' }).warn, /Endpreis etwa 780 €/);
+  const inBook = notes({ desc: 'Haustiergebühr 30 €', book: '150 € x 4 Nächte\n600 €\nHaustiergebühr\n30 €\nGesamt\n700 €' });
+  assert.match(inBook.info, /schon enthalten/);
+  assert.doesNotMatch(inBook.warn, /Endpreis/);
+  assert.match(notes({ rules: 'Haustiergebühr 30 €' }, { total: null }).info, /Haustiergebühr 30 €/);
+  assert.doesNotMatch(notes({ rules: 'Haustiergebühr 30 €' }, { pets: 0 }).warn, /Endpreis/);
+});
