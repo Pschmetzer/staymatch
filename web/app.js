@@ -567,7 +567,7 @@ const errorText = e => {
   if (cspBlock && Date.now() - cspBlock.at < 60000) return t('Der Browser hat einen Abruf blockiert (Sicherheitsrichtlinie, {host}). Das ist kein Netzfehler. Bitte melde es uns.', { host: cspBlock.host || '?' });
   return t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.');
 };
-const GEOCODE_MS = 15000; // R6-238: hängt Nominatim, bliebe sonst „Schritt 1 von 3“ stehen (ohne AbortSignal.any: ältere Browser)
+const GEOCODE_MS = 15000; // R6-238: sonst hängt „Schritt 1 von 3“ (ohne AbortSignal.any: ältere Browser)
 async function geocode(city, signal, accept) { // accept: nur solche Treffer (Reiseziel); der Ankerpunkt sucht auch Bahnhöfe
   const ctrl = new AbortController(), stop = () => ctrl.abort();
   let late = false;
@@ -1635,7 +1635,7 @@ new MutationObserver(extCheck).observe(document.documentElement, { attributes: t
 extCheck(); setTimeout(extCheck, 800);
 renderWishes();
 renderPeople();
-// Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
+// Schnittstelle für app-extra.js
 window.SMApp = { applyShared, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
