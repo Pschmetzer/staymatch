@@ -2,7 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
-## [Unveröffentlicht] - 2026-12-25
+## [Unveröffentlicht] - 2026-12-26
+
+### Barrierefreiheit und Haustiere im Plugin (R7-601 bis R7-610)
+- Neue Wünsche „Erdgeschoss“ und „Assistenzhund“ (mit Link zur Airbnb-Richtlinie, ohne Haustier-Warnungen).
+- Einfache Sprache und eine lesefreundliche Schrift als Schalter; die Textgröße gilt jetzt auch für die Plaketten.
+- „Top 3 vorlesen“ nennt den Preis und nutzt nur Stimmen auf dem Gerät.
+- Die Haustiergebühr erscheint im Endpreis; verneinte Rollstuhl-Bewertungen gelten nicht mehr als Beleg.
 
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.

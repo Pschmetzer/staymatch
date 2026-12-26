@@ -112,10 +112,10 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-601 | Erdgeschoss-Wunsch | umgesetzt | e10fe7e |
 | R7-602 | Bewertungen von Rollstuhlnutzern | umgesetzt | e10fe7e – Bewertungs-Stichwort „mit Rollstuhl/Rollator“ |
 | R7-603 | Assistenzhund ist kein Haustier | umgesetzt | e10fe7e |
-| R7-604 | Einfache Sprache | übersprungen | M; zweite Textvariante aller Gründe, besser zusammen mit i18n.js |
+| R7-604 | Einfache Sprache | umgesetzt | Schalter im Popup, kurze Sätze im Such-Panel (2026-12) |
 | R7-605 | Vorlesen der Top 3 | umgesetzt | c19eee0 – speechSynthesis, im Abschnitt „Mehr zu dieser Seite“ |
 | R7-606 | Textgröße im Panel | umgesetzt | 1de1446 |
-| R7-607 | Lesefreundliche Schrift | übersprungen | braucht Schriftdatei im Paket |
+| R7-607 | Lesefreundliche Schrift | umgesetzt | Atkinson Hyperlegible (OFL) in extension/font.js (2026-12) |
 | R7-608 | Seiten-Zusammenfassung für Screenreader | umgesetzt | c19eee0 |
 | R7-609 | Kopiertext ohne Emojis | umgesetzt | 1de1446 |
 | R7-610 | Haustiergebühr einrechnen | umgesetzt | e10fe7e |
