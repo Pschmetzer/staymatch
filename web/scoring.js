@@ -1040,14 +1040,17 @@
     return Object.fromEntries(KEYS.map(k => [k, Math.round(Math.max(-1, Math.min(1, raw[k] / max)) * 10) / 10]));
   }
 
-  // Gewichte nach Aufenthaltsdauer: Kurztrip → Bahn und Sehenswertes zählen mehr; lange Reise → Einkaufen und Ruhe. Eigene Regler bleiben unverändert.
+  // Gewichte nach Aufenthaltsdauer: Kurztrip → Bahn und Sehenswertes zählen mehr; lange Reise → Supermarkt, Einkaufen und Ruhe. Eigene Regler bleiben unverändert.
   function stayWeights(p, w, nights) {
     if (!w || !p || p.custom || !nights || (nights > 2 && nights < 10)) return w;
     const f = nights <= 2 ? { transit: 1.3, sights: 1.2 } : { shop: 1.4, chill: 1.2, sport: 1.2 };
-    return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, v > 0 && f[k] ? Math.min(1, Math.round(v * f[k] * 100) / 100) : v]));
+    const out = Object.fromEntries(Object.entries(w).map(([k, v]) => [k, v > 0 && f[k] ? Math.min(1, Math.round(v * f[k] * 100) / 100) : v]));
+    // R7-725: Supermärkte („Alltag“) wählt fast kein Reisetyp; auf langer Reise braucht sie trotzdem jeder
+    if (nights >= 10) out.daily = Math.min(1, Math.round((Math.max(0, out.daily || 0) + 0.3) * 100) / 100);
+    return out;
   }
   function stayNote(nights) {
-    return !nights ? '' : nights <= 2 ? t('Kurztrip: Bahn und Sehenswertes zählen etwas mehr.') : nights >= 10 ? t('Lange Reise: Einkaufen, Ruhe und Sport zählen etwas mehr.') : '';
+    return !nights ? '' : nights <= 2 ? t('Kurztrip: Bahn und Sehenswertes zählen etwas mehr.') : nights >= 10 ? t('Lange Reise: Supermärkte, Einkaufen, Ruhe und Sport zählen etwas mehr.') : '';
   }
 
   // Eigene Ortsliste (GeoJSON oder KML, z. B. aus einer gespeicherten Kartenliste). Nur Punkte, höchstens 500.

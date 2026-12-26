@@ -992,7 +992,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 722. **R7-722** 💡 **Gratis-Kultur-Wert** Museen und Sehenswürdigkeiten mit `fee=no` zählen extra für Budget-Reisende. (S)
 723. **R7-723** 💡 **Uni-Viertel** Hochschulen (`amenity=university`) als Signal für günstiges Essen und junges Publikum, für Erasmus-Gruppen. (S)
 724. **R7-724** 💡 **Wasserspielplatz im Sommer** Spielplätze mit Wasser (Tag z. B. `playground=splash_pad`, vor Umsetzung prüfen) zählen für Familien im Juni bis August mehr. (S)
-725. **R7-725** 💡 **Gewichte nach Aufenthaltsdauer** Bei 2 Nächten zählt Zentrumsnähe mehr, bei 14 Nächten Supermarkt, Waschsalon und Ruhe. Automatische Anpassung in `weightsOf` aus `nights` (scoring.js). (M)
+725. [x] **R7-725** 💡 **Gewichte nach Aufenthaltsdauer** Bei 2 Nächten zählt Zentrumsnähe mehr, bei 14 Nächten Supermarkt, Waschsalon und Ruhe. Automatische Anpassung in `weightsOf` aus `nights` (scoring.js). (M) Status: PR – war fast ganz da (`stayWeights`, Hinweiszeile); neu zählen ab 10 Nächten auch Supermärkte („Alltag“). Waschsalons gehen nicht in die Wertung ein. [dc-task:2270502678]
 
 ### Datenschutz als Funktion
 

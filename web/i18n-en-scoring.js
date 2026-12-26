@@ -137,7 +137,7 @@
     'Nicht für alle gut.': 'Not good for everyone.',
     'ohne {label}': 'no {label}',
     'Kurztrip: Bahn und Sehenswertes zählen etwas mehr.': 'Short trip: stations and sights count a little more.',
-    'Lange Reise: Einkaufen, Ruhe und Sport zählen etwas mehr.': 'Long trip: shopping, quiet and sport count a little more.',
+    'Lange Reise: Supermärkte, Einkaufen, Ruhe und Sport zählen etwas mehr.': 'Long trip: supermarkets, shopping, quiet and sport count a little more.',
     'Etappe {n} ({c}) beginnt vor dem Ende von Etappe {m} ({d}).': 'Leg {n} ({c}) starts before leg {m} ({d}) ends.',
     'Zwischen {a} und {b} fehlt 1 Nacht.': '1 night is missing between {a} and {b}.',
     'Zwischen {a} und {b} fehlen {n} Nächte.': '{n} nights are missing between {a} and {b}.',
