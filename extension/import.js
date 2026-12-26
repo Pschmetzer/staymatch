@@ -38,7 +38,7 @@
   const LISTING_FIELDS = {
     title: str(300), kind: str(120), locality: str(120), city: str(120), hostId: str(20),
     rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
-    beds: num, bedrooms: num, baths: num, sleeps: num, maxGuests: num, visits: num, vote: num, voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
+    beds: num, bedrooms: num, baths: num, sleeps: num, maxGuests: num, visits: num, vote: num, blindVote: num, voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
     hints: hintList, scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
     reviewDup: obj, houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
