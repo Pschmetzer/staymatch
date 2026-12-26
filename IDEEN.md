@@ -241,7 +241,7 @@ Ideen dazu:
 198. [x] 🟠 Firefox-/Edge-/Safari-Version (gleiche Codebasis, WebExtensions). (M) Status: PR – Edge: Chrome-ZIP, Safari: scripts/build-safari.sh, Firefox: neu scripts/build-firefox.sh. Noch nicht in einem echten Firefox getestet. [dc-task:2316019779]
 199. [x] 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Beschreibung, Datenschutz). (M) Status: Icons, Texte und Datenschutz auf main (STORE.md), Screenshots im offenen PR #224. Einreichen im Entwicklerkonto (5 USD) bleibt Handarbeit. [dc-task:0714475298]
 200. [x] 🟠 Content-Script robust: mehrere Selektoren, Fehler-Telemetrie lokal, Selbsttest-Seite. (S) Status: PR – Ersatz-Selektoren für Karte und Unterkunftsseite (ungeprüft live), lokale Fehlerliste, Selbsttest-Seite (Optionen). [dc-task:4242410546]
-201. 🟠 Fake-Bewertungs-Indikator: viele 5-Sterne in kurzer Zeit, kurze generische Texte. (M)
+201. [x] 🟠 Fake-Bewertungs-Indikator: viele 5-Sterne in kurzer Zeit, kurze generische Texte. (M) Status: PR – auf main: Top-Note bei wenigen Bewertungen und doppelte Texte; neu (extension/fakecheck.js): 5-Sterne-Häufung in einem Monat und kurze Allerweltstexte. Datums-/Sterneformat ungeprüft live. [dc-task:2297281532]
 202. 🟠 Fotos-Check: Anzahl Fotos, fehlen Bad/Schlafzimmer-Fotos? (S)
 203. ✅ 🟠 „Schon gesehen“-Markierung auf Suchergebnis-Karten. (S)
 204. ✅ 🟠 Ausgeblendete Unterkünfte (👎) in Suchergebnissen verstecken. (S)

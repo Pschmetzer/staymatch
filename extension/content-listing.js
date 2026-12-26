@@ -271,6 +271,10 @@
     if (hr) out.info.push(hr.replied ? t('room.rv.replied', { replied: hr.replied, critical: hr.critical }) + (hr.fixing ? t('room.rv.fixing', { fixing: hr.fixing }) : '') : t('room.rv.noReply', { critical: hr.critical }));
     const tr = H.keywordTrend?.(rt);
     if (tr) out.warn.push(tr);
+    // Nr. 201: Häufung von 5 Sternen und Allerweltstexte, nur als vorsichtiger Hinweis
+    const fake = window.StayMatchFake?.check(rt, item.reviewCount);
+    if (fake?.burst) out.warn.push(t('room.fake.burst', fake.burst));
+    if (fake?.generic) out.warn.push(t('room.fake.generic', fake.generic));
     return out;
   }
   T.reviewNotes = reviewNotes;

@@ -1197,6 +1197,8 @@
     'self.f.title': 'Name',
     'self.f.stars': 'Sterne',
     'self.f.beds': 'Betten',
+    'room.fake.burst': '{k} von {of} Bewertungen: 5 Sterne aus demselben Monat (nur ein Hinweis, kein Beweis)',
+    'room.fake.generic': '{k} von {of} Bewertungen sind kurze Allerweltstexte (nur ein Hinweis, kein Beweis)',
     //@@de@@
   });
   I.add('en', {
@@ -2392,6 +2394,8 @@
     'self.f.title': 'Listing title',
     'self.f.stars': 'Star rating',
     'self.f.beds': 'Beds',
+    'room.fake.burst': '{k} of {of} reviews: 5 stars from the same month (just a hint, not proof)',
+    'room.fake.generic': '{k} of {of} reviews are short generic texts (just a hint, not proof)',
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);
