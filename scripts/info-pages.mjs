@@ -140,3 +140,33 @@ INFO_PAGES.push({
     intro: '<p>Rough guide values, not measurements: hot means average daily highs from about 28 °C, cold up to about 10 °C. Rain, prices and crowds are not considered. Holidays are the national ones (in Zurich the usual ones), without regional and local days; please check official sources before you travel. Shops are often closed on holidays.</p>',
     body: seasons(false) },
 });
+
+// R7-740: Glossar. Bewusst allgemein formuliert (keine Schwellen und Prozentsätze, die Airbnb ändern kann).
+// [Anker, Begriff de, Text de, Begriff en, Text en]
+export const TERMS = [
+  ['gaeste-favorit', 'Gäste-Favorit', 'Plakette von Airbnb für besonders gut bewertete Unterkünfte. Airbnb vergibt sie nach eigenen Kriterien; sie ist keine Prüfung durch Dritte.', 'Guest favourite', 'A badge Airbnb gives to especially well-rated places, by its own criteria. It is not an independent inspection.'],
+  ['superhost', 'Superhost', 'Auszeichnung für Gastgeber, nicht für die einzelne Unterkunft. Sie hängt an Kriterien von Airbnb wie Bewertungen, Zahl der Aufenthalte, Antwortverhalten und Stornierungen.', 'Superhost', 'A distinction for the host, not for the single place. It depends on Airbnb’s criteria such as ratings, number of stays, responsiveness and cancellations.'],
+  ['sofortbuchung', 'Sofortbuchung', 'Du buchst ohne vorherige Zusage des Gastgebers. Ohne Sofortbuchung stellst du eine Anfrage, die der Gastgeber annehmen oder ablehnen kann.', 'Instant Book', 'You book without the host approving first. Without it you send a request that the host can accept or decline.'],
+  ['servicegebuehr', 'Servicegebühr', 'Gebühr, die Airbnb für die Vermittlung erhebt. Je nach Inserat zahlt sie der Gast sichtbar mit, oder sie ist beim Gastgeber abgezogen und steckt im Preis.', 'Service fee', 'The fee Airbnb charges for arranging the booking. Depending on the listing the guest pays it visibly, or it is taken from the host and is part of the price.'],
+  ['reinigungsgebuehr', 'Reinigungsgebühr', 'Einmaliger Betrag des Gastgebers je Aufenthalt. Bei kurzen Aufenthalten hebt er den Preis je Nacht deutlich.', 'Cleaning fee', 'A one-off amount the host charges per stay. On short stays it raises the price per night noticeably.'],
+  ['gesamtpreis', 'Gesamtpreis', 'Preis für den ganzen Aufenthalt samt Gebühren. Vergleiche Unterkünfte immer damit, nicht mit dem Preis je Nacht. Örtliche Abgaben wie eine Kurtaxe können zusätzlich anfallen.', 'Total price', 'The price for the whole stay including fees. Always compare places by this, not by the nightly price. Local charges such as a tourist tax may come on top.'],
+  ['kaution', 'Kaution', 'Betrag zur Absicherung gegen Schäden, falls im Inserat genannt. Prüfe, wann und wie sie verlangt und zurückgegeben wird.', 'Security deposit', 'An amount to cover damage, if the listing mentions one. Check when and how it is charged and returned.'],
+  ['stornierung', 'Stornierungsbedingungen', 'Regeln je Inserat, bis wann du wie viel zurückbekommst. Maßgeblich ist, was beim Buchen angezeigt wird.', 'Cancellation policy', 'Rules per listing on how much you get back until when. What is shown at booking is what counts.'],
+  ['gewerblich', 'Gewerblicher Gastgeber', 'Airbnb kennzeichnet den Anbieter als Unternehmen oder Profi statt als Privatperson. Die Verbraucherrechte können sich dann unterscheiden.', 'Professional host', 'Airbnb marks the host as a business or professional rather than a private person. Consumer rights can then differ.'],
+  ['bayes', 'Bayes-Sterne (StayMatch)', 'Kein Airbnb-Begriff: StayMatch zieht Bewertungen mit wenigen Stimmen Richtung Mittelwert, damit 5,0 bei 3 Bewertungen weniger zählt als 4,9 bei 300.', 'Bayesian stars (StayMatch)', 'Not an Airbnb term: StayMatch pulls ratings with few reviews towards the average, so that 5.0 from 3 reviews counts for less than 4.9 from 300.'],
+];
+const glossary = de => TERMS.map(([id, tDe, xDe, tEn, xEn]) => `<h2 id="${id}">${de ? tDe : tEn}</h2>\n<p>${de ? xDe : xEn}</p>`).join('\n');
+const glossaryLd = (lang, url) => ({ '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': url, url, inLanguage: lang,
+  name: lang === 'de' ? 'Airbnb-Begriffe erklärt' : 'Airbnb terms explained',
+  hasDefinedTerm: TERMS.map(([id, tDe, xDe, tEn, xEn]) => ({ '@type': 'DefinedTerm', '@id': `${url}#${id}`, url: `${url}#${id}`, name: lang === 'de' ? tDe : tEn, description: lang === 'de' ? xDe : xEn })) });
+INFO_PAGES.push({
+  de: { slug: 'glossar', title: 'Airbnb-Begriffe erklärt: Gäste-Favorit, Sofortbuchung, Servicegebühr · StayMatch', h1: 'Airbnb-Begriffe erklärt',
+    desc: 'Was bedeuten Gäste-Favorit, Superhost, Sofortbuchung, Servicegebühr und Stornierungsbedingungen? Kurz erklärt.',
+    intro: `<p>Kurze Erklärungen in eigenen Worten, Stand ${RETRIEVED.split('-').reverse().join('.')}. Airbnb kann Regeln ändern; maßgeblich sind die Airbnb-Hilfe und das, was beim Buchen angezeigt wird.</p>`,
+    body: glossary(true) },
+  en: { slug: 'glossary', title: 'Airbnb terms explained: guest favourite, Instant Book, service fee · StayMatch', h1: 'Airbnb terms explained',
+    desc: 'What do guest favourite, Superhost, Instant Book, service fee and cancellation policy mean? Explained briefly.',
+    intro: `<p>Short explanations in our own words, as of ${RETRIEVED}. Airbnb can change its rules; the Airbnb help centre and what is shown at booking are what count.</p>`,
+    body: glossary(false) },
+  ld: glossaryLd,
+});
