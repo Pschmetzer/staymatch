@@ -586,6 +586,30 @@
     },
   });
 
+  // ---------- Abreise-Checkliste (IDEEN 801) ----------
+  const LEAVE = [['rubbish', say('Müll trennen und rausbringen', 'Sort the rubbish and take it out')],
+    ['dishes', say('Spülmaschine einschalten oder Geschirr spülen und wegräumen', 'Start the dishwasher, or wash and put away')],
+    ['fridge', say('Kühlschrank leeren', 'Empty the fridge')], ['beds', say('Betten und Handtücher wie vom Gastgeber gewünscht', 'Beds and towels as the host asks')],
+    ['power', say('Herd, Licht, Heizung oder Klimaanlage aus', 'Hob, lights, heating or air conditioning off')], ['windows', say('Fenster schließen', 'Close the windows')],
+    ['lost', say('Schränke, Steckdosen und Bad auf Vergessenes prüfen', 'Check cupboards, sockets and bathroom for forgotten things')],
+    ['meters', say('Zählerstände und Zustand noch einmal fotografieren', 'Photograph meter readings and the state of the place again')],
+    ['keys', say('Schlüssel wie vereinbart zurückgeben und abschließen', 'Return the keys as agreed and lock up')]];
+  cleaners.push((s, plan) => {
+    const l = s.leave && typeof s.leave === 'object' ? s.leave : {}, who = l.who || {}, done = l.done || {};
+    plan.leave = { who: Object.fromEntries(LEAVE.filter(([k]) => ID.test(who[k])).map(([k]) => [k, who[k]])), done: Object.fromEntries(LEAVE.filter(([k]) => done[k] === true).map(([k]) => [k, true])) };
+  });
+  const leaveText = () => listText(LEAVE, plan.leave.done, k => `: ${byId(plan.leave.who[k]) ? nameOf(byId(plan.leave.who[k])) : say('noch offen', 'unassigned')}`);
+  sections.push({
+    id: 'abreise', title: say('Abreise-Checkliste', 'Check-out checklist'),
+    form(el) {
+      el.append(h('p', { class: 'hint' }, say('Typische Aufgaben. Die Hausregeln eures Gastgebers gehen vor.', 'Typical chores. Your host’s house rules come first.')),
+        h('ul', { class: 'rows' }, LEAVE.map(([k, label]) => h('li', {}, tickBox(`lv-${k}`, plan.leave.done, k, label),
+          select(`lw-${k}`, plan.leave.who, k, [['', say('noch offen', 'unassigned')], ...plan.people.map(p => [p.id, nameOf(p), p.id])], undefined, say(`Wer: ${label}`, `Who: ${label}`))))),
+        h('p', {}, button(say('Offene Aufgaben verteilen', 'Share out open chores'), () => { plan.leave.who = C.share(LEAVE.map(x => x[0]), plan.people.map(p => p.id), plan.leave.who); changed(true); }, { id: 'leaveShare' })),
+        copyButton(say('Liste für den Gruppenchat kopieren', 'Copy the list for the group chat'), leaveText));
+    },
+  });
+
   // ---------- Rahmen: speichern, teilen, zeichnen ----------
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };

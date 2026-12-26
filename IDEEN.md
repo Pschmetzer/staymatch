@@ -959,7 +959,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 798. [x] 🟢 **Treffpunkt-Finder:** Die Gruppe teilt sich auf (Party hier, Chill dort). Wo liegt eine Bar in der Mitte zum Wiedertreffen? (S) Status: PR – Abschnitt „Aufgeteilt? Bar zum Wiedertreffen“ auf /planen (zwei Viertel wählen, fünf Bars mit Gehzeit) [dc-task:2411753875]
 799. [x] 🟢 **Kochplan:** Wer kocht an welchem Abend. (S) Status: PR – Abschnitt „Kochplan“ auf /planen (je Abend Person und Gericht, offene Abende reihum verteilen) [dc-task:1300001280]
 800. [x] 🟢 **Ankunfts-Fotos:** Checkliste, welche Fotos man beim Einzug macht (Schäden, Zählerstände), damit es bei der Kaution keinen Streit gibt. (S) Status: PR – Abschnitt „Beim Einzug fotografieren“ auf /planen (Checkliste zum Abhaken und Kopieren) [dc-task:2117385256]
-801. 🟢 **Abreise-Checkliste:** typische Aufgaben beim Check-out (Müll, Schlüssel, Spülmaschine), aufgeteilt auf Personen. (S)
+801. [x] 🟢 **Abreise-Checkliste:** typische Aufgaben beim Check-out (Müll, Schlüssel, Spülmaschine), aufgeteilt auf Personen. (S) Status: PR – Abschnitt „Abreise-Checkliste“ auf /planen (Aufgaben abhaken, auf Personen verteilen, kopieren) [dc-task:2663167294]
 802. 🟢 **Gemeinsame Lieblingsorte-Karte:** Jeder trägt vor Ort Tipps ein, die Gruppe sieht sie. (M)
 
 ## P. Kreative Features: nach der Reise und zum Teilen 🟢

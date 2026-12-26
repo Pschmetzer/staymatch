@@ -86,3 +86,13 @@ test('800: Foto-Liste abhaken, gemeinsamer Stand wird vereint', { skip }, () => 
   assert.match(p.$('out-einzug').parentElement.textContent, /Zählerstände.*Kaution|Kaution.*Zählerstände/s);
   assert.deepEqual(C.merge({ arrive: { done: { meters: true } } }, { arrive: { done: { door: true } } }).arrive.done, { meters: true, door: true });
 });
+
+test('801: Aufgaben reihum auf die Personen', { skip }, () => {
+  const p = planen({ plan: { people: [{ id: 'a', name: 'Lena' }, { id: 'b', name: 'Tom' }] } });
+  p.type('lw-keys', 'b');
+  p.$('leaveShare').click();
+  const who = p.stored().leave.who;
+  assert.equal(Object.keys(who).length, 9);
+  assert.equal(who.keys, 'b');
+  assert.deepEqual(['a', 'b'].map(id => Object.values(who).filter(x => x === id).length).sort(), [4, 5]);
+});
