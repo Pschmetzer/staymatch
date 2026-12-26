@@ -112,7 +112,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 88. [x] ✅⚪ Inter-Schrift: `latin-ext` nicht vorladen ✓; prüfen, ob Unicode-Bereich `€` (U+20AC) in `latin` liegt ✓. OK, nur bei EN-Seite Subset prüfen. Status: PR, geprüft: latin-ext wird nicht vorgeladen, U+20AC liegt im Bereich von inter-latin (web/site.css), en.html braucht keine latin-ext-Zeichen; keine Code-Änderung nötig [dc-task:1064691676]
 89. ✅⚪ `window.open` ohne Rückmeldung; bei Pop-up-Blocker Fallback `location.href` anbieten.
 90. ✅⚪ Kleiner Smoke-Test in `tests/`: alle internen Links und `staymatch-plugin.zip` antworten mit 200.
-91. ⏭️⚪ Datenschutzfreundliche Reichweitenmessung (z. B. Vercel Web Analytics ohne Cookies), um zu sehen, ob „Plugin herunterladen“ geklickt wird. Vorher Datenschutzerklärung anpassen. _(Nicht umgesetzt: Datenschutzerklärung und Entscheidung des Betreibers nötig)_
+91. ⏭️⚪ Datenschutzfreundliche Reichweitenmessung (z. B. Vercel Web Analytics ohne Cookies), um zu sehen, ob „Plugin herunterladen“ geklickt wird. Vorher Datenschutzerklärung anpassen. [rejected: nicht ohne Entscheidung des Betreibers: Reichweitenmessung ändert die Datenschutzerklärung und schaltet einen Dienst bei Vercel ein] [dc-task:4093862599]
 
 ## J. Bilder (neu generieren mit Lumina)
 Regeln aus `LUMINA-PROMPTS.md`: keine Marken, keine erkennbaren Personen, keine Schrift, Farben `#e0475b`/`#ff8a5c`/`#0b0b0d`, 16:9, unter 150 KB als WebP+JPG.
