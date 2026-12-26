@@ -31,17 +31,18 @@
   const obj = v => isObj(v) ? sanitizeDeep(v) : undefined;
   // R7-112: Bewertungshinweise als { key, positive, negated, n }; ältere Dateien enthalten noch Texte
   const hintList = v => Array.isArray(v) ? v.map(x => typeof x === 'string' ? x.slice(0, 300)
-    : isObj(x) && typeof x.positive === 'boolean' ? pick({ key: str(60), text: str(300), positive: flag, negated: flag, old: flag, n: num }, x) : undefined).filter(x => x !== undefined).slice(0, 30) : undefined;
+    : isObj(x) && typeof x.positive === 'boolean' ? pick({ key: str(60), text: str(300), positive: flag, negated: flag, guests: flag, old: flag, n: num }, x) : undefined).filter(x => x !== undefined).slice(0, 30) : undefined;
   const pick = (spec, v) => Object.fromEntries(Object.entries(spec).map(([k, f]) => [k, Object.hasOwn(v, k) ? f(v[k]) : undefined]).filter(([, x]) => x !== undefined));
   const PRICE_POINT = { t: num, p: num, c: str(10), ci: str(10), n: num };
   const BOOKED = { at: num, checkin: str(10), checkout: str(10), nights: num, people: num, total: num, currency: str(10), why: strs(5, 300), cancel: str(60) };
   const LISTING_FIELDS = {
-    title: str(300), kind: str(120), locality: str(120), city: str(120), hostId: str(20),
+    title: str(300), kind: str(120), locality: str(120), city: str(120), country: str(60), hostId: str(20),
     rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
     beds: num, bedrooms: num, baths: num, sleeps: num, maxGuests: num, visits: num, vote: num, blindVote: num, stars: v => ([1, 2, 3, 4, 5].includes(v) ? v : undefined), voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
-    currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
+    currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR), pro: flag, tasteProfile: str(20),
     hints: hintList, scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
     reviewDup: obj, houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
+    roomBadges: obj, badgeLost: v => isObj(v) ? pick({ names: strs(2, 40), at: num }, v) : undefined,
     manual: flag,
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
@@ -174,7 +175,7 @@
 
   // Welche Schlüssel gehören zu welcher Löschart? (persönliche Spuren vollständig)
   const WIPE = {
-    verlauf: x => x.startsWith('l:') || ['listings', 'friendLikes', 'stats', 'tasteIgnore', 'priceLog', 'visits', 'remindDone', 'pageStatus', 'pageQuality', 'parserHealth'].includes(x),
+    verlauf: x => x.startsWith('l:') || ['listings', 'friendLikes', 'partnerTaste', 'stats', 'tasteIgnore', 'priceLog', 'visits', 'remindDone', 'pageStatus', 'pageQuality', 'parserHealth'].includes(x),
     zwischenspeicher: x => ['lastSearch', 'pageStatus', 'pageQuality', 'parserHealth', 'printTop', 'pool', 'quick', 'filters', 'priceLog', 'visits'].includes(x) || x.startsWith('min:'),
     reise: x => x === 'trip',
   };
