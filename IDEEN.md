@@ -540,7 +540,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 443. [x] 🟠 Sensitivität: „Wenn Tom auf Chill wechselt, gewinnt Gràcia statt Poblenou“. (S) Status: PR #294 baut es (I-81, `typeSwitches`); hier nicht noch einmal gebaut [dc-task:3174215103]
 444. ✅ 🟠 Erklärbarkeit pro Person: „Sara wäre unzufrieden, weil nur 2 Parks in 800 m“. (S)
 445. ✅ 🟠 Einheitentests für `personScore`, `groupScore`, `pickDiverse`, `priceScore`, `parseSearch`, `num`. (S)
-446. 🟠 Testdaten (Mini-Stadt) im Repo, damit Tests ohne Netz laufen. (S)
+446. [x] 🟠 Testdaten (Mini-Stadt) im Repo, damit Tests ohne Netz laufen. (S) Status: schon auf main (`web/data/` liegt im Repo, Tests rechnen ohne Netz, auch mit Mini-Daten) [dc-task:3110630962]
 447. 🟠 Gewichte in einer JSON-Datei, geteilt zwischen Web und Plugin. (S)
 448. 🟠 Währungen umrechnen (Gesamtbudget in €, Unterkunft in CHF/£). (S)
 449. 🟠 Mehrere Zeiträume vergleichen: „Mai vs. Juni“ mit Preisunterschied (aus Plugin-Beobachtungen). (L)
