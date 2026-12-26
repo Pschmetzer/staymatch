@@ -36,8 +36,8 @@ test('rowsToTags: leere Zellen und null fallen weg, Zahlen bleiben', () => {
 
 test('parseOverpassCsv: Kopfzeile weg, „|“ im Namen verwirft die Zeile und wird gezählt', () => {
   const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const ok = ['41.9', '12.5', '', 'Bar A', 'bar', '', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
-  const bad = ['41.9', '12.5', '', 'Bar | B', 'bar', '', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
+  const ok = ['41.9', '12.5', '', 'Bar A', 'bar', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
+  const bad = ['41.9', '12.5', '', 'Bar | B', 'bar', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
   const r = C.parseOverpassCsv([head, ok, bad, ''].join('\n'));
   assert.equal(r.rows.length, 1);
   assert.equal(r.rows[0][3], 'Bar A');
@@ -56,7 +56,7 @@ test('nominatimUrl: limit einstellbar, Standard 1', () => {
 
 test('parseOverpassCsv: CSV-Anführungszeichen von Overpass werden entfernt', () => {
   const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const q = ['41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe', '', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
+  const q = ['41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
   assert.equal(C.parseOverpassCsv(head + '\n' + q).rows[0][3], 'Café "De Amstel"');
   assert.equal(C.unquoteCsv('"Amstelveen, Busstation"'), 'Amstelveen, Busstation');
   assert.equal(C.unquoteCsv('Bar'), 'Bar');

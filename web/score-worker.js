@@ -7,10 +7,10 @@ importScripts(params.get('core') || 'core.js', params.get('scoring') || 'scoring
 let areas = [], pois = [];
 self.onmessage = (e) => {
   const m = e.data || {};
-  if (m.type === 'data') { areas = m.areas; pois = m.pois; return; }
+  if (m.type === 'data') { areas = m.areas; pois = m.pois; pois.sites = m.sites; return; }
   if (m.type !== 'score') return;
   try {
     self.StayMatch.scoreAreas(areas, pois, m.radius);
-    self.postMessage({ type: 'scored', id: m.id, res: areas.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, junction: a.junction, garages: a.garages, norm: a.norm, nearNorm: a.nearNorm })) });
+    self.postMessage({ type: 'scored', id: m.id, res: areas.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, junction: a.junction, garages: a.garages, church: a.church, norm: a.norm, nearNorm: a.nearNorm })) });
   } catch (err) { self.postMessage({ type: 'error', id: m.id, message: String(err && err.message || err) }); }
 };

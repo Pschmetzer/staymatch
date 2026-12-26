@@ -58,3 +58,14 @@ test('R7-626 Auto: Weg zur Auffahrt und Parkhäuser; ohne Daten zählt die Kateg
   assert.equal(old[0].norm.noCar, true);
   assert.equal(SM.personScore(old[0].norm, { food: 1, car: 1 }), SM.personScore(old[0].norm, { food: 1 }));
 });
+
+test('R7-629 Kirchenglocken: christliche Kirchen bis 150 m, ohne bells=no; die Wertung bleibt', () => {
+  const row = (north, extra) => ({ lat: String(48 + north / 111320), lon: '11', amenity: 'place_of_worship', religion: 'christian', ...extra });
+  const q = C.overpassQuery([48, 11, 48.1, 11.1]);
+  assert.match(q, /place_of_worship/);
+  const d = SM.buildData([row(100), row(120, { bells: 'no' }), row(90, { religion: 'muslim' }), row(400)]);
+  assert.equal(d.pois.length, 0, 'zählt in keiner Kategorie');
+  const areas = [{ lat: 48, lon: 11 }, { lat: 48.01, lon: 11 }];
+  SM.scoreAreas(areas, d.pois, 800);
+  assert.deepEqual(areas.map(a => a.church), [1, 0]);
+});

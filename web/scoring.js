@@ -122,6 +122,7 @@
   // R6-300: wie weit ein Ort für die Wertung zählt, als Anteil am gewählten Umkreis (bei 800 m: Cafés 400 m, Sehenswertes 1500 m).
   // Nur die Wertung (sums): Anzahlen, „nächste“ und Veto gelten weiter im gewählten Umkreis. ÖPNV zählt nach Weg zur nächsten Station.
   const REACH = { sights: 1.875, photo: 1.875 }, CAFE_REACH = 0.5;
+  const CHURCH_M = 150;
   const isJunction = p => !!p.junction || !!(p.tags && p.tags.highway === 'motorway_junction');
   // Kategorie ohne Daten: zählt nicht mit (statt als „nichts da“)
   const skipped = (norm, k) => !!norm && (k === norm.noData || (k === 'car' && !!norm.noCar));
@@ -192,6 +193,9 @@
       a.garages = pois.filter(p => p.cat === 'car' && !isJunction(p) && distM(a, p) <= radius).length;
       a.norm.car = 0.6 * Math.max(0, Math.min(1, (5000 - d) / 4000)) + 0.4 * Math.min(1, a.garages / 2);
     }
+    // R7-629: Kirchen in Hörweite (150 m), nur ein Hinweis, ohne Einfluss auf die Wertung
+    const sites = pois.sites || [];
+    for (const a of areas) a.church = sites.filter(x => x.kind === 'church' && distM(a, x) <= CHURCH_M).length;
     return areas;
   }
 
@@ -560,9 +564,13 @@
     return { geo: { name: d.city, bbox: d.bbox, lat: ok ? +c.lat : (s + n) / 2, lon: ok ? +c.lon : (w + e) / 2 }, rows, at: d.t, meta: { src: d.source, lic: d.license, attr: d.attribution, n: rows.length } };
   }
   // Zeilen → Viertel (nur PLACE_TYPES mit Namen, Plätze zählen als Orte) und Orte je Kategorie (ohne Doppelte); Logik im Kern
+  // R7-629: Kirchen (christlich, außer bells=no; das Tag selbst steht in OpenStreetMap nur selten)
+  const noiseSites = extras => (extras || []).filter(x => x.kind === 'place_of_worship' && x.tags?.religion === 'christian' && x.tags.bells !== 'no').map(x => ({ lat: x.lat, lon: x.lon, kind: 'church' }));
   function buildData(rows) {
     const { areas, raw, extras } = C.splitRows(rows, categoriesOf);
-    return { areas, pois: dedupePois(raw), extras };
+    const pois = dedupePois(raw);
+    pois.sites = noiseSites(extras); // Orte, die nur Hinweise geben (Glocken): reisen mit den Orten zu scoreAreas
+    return { areas, pois, extras };
   }
   // Budget aufteilen: gesamt, pro Nacht, pro Person (v in Euro, m = total | pp | night)
   function budgetSplit(v, m, n, g) {
@@ -812,6 +820,7 @@
     const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m{mi}', { m: tr, mi: mi(tr) }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum{mi}', { km: dec(a.centerDist / 1000), mi: mi(a.centerDist) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { km: dec(ad / 1000), mi: mi(ad), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
     const carRow = !usedCats.includes('car') ? '' : mu(ico('🚗') + ' ' + (a.junction != null ? t('Autobahn-Auffahrt {km} km, Parkhäuser im Umkreis: {n}', { km: dec(a.junction / 1000), n: a.garages })
       : t('Keine Autobahn-Auffahrt im Umkreis von 5 km, Parkhäuser im Umkreis: {n}', { n: a.garages })));
+    const churchRow = a.church ? mu(ico('⛪') + ' ' + t('Kirche im Umkreis von 150 m: Glockenläuten kann Langschläfer wecken.')) : '';
     const neigh = pool.filter(x => x !== a && !ranked.includes(x) && distM(a, x) < minDist).slice(0, 3)
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
@@ -832,6 +841,7 @@
       ${mu(countsLine)}
       ${mu(where)}
       ${carRow}
+      ${churchRow}
       ${hl.length ? mu(t('In der Nähe: {list}', { list: hl.map(p => `<a class="sub2" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}" target="_blank" rel="noopener">${escapeHtml(placeName(p))}<span class="sr"> ${t('(neuer Tab)')}</span></a>`).join(', ') })) : ''}
       ${neigh.length ? mu(t('Gehört zur selben Gegend: {list}', { list: neigh.join(', ') })) : ''}
       </details>
