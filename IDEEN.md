@@ -773,8 +773,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 634. ✅ 🟠 „Vielleicht dabei“-Personen mit halbem Gewicht. (S) Status: PR (je Person „vielleicht dabei“ unter Gewicht: halb im Schnitt und beim Unzufriedensten) [dc-task:0537348450]
 635. ✅ 🟠 Paare als eine Einheit mit gemeinsamem Profil. (S) Status: PR (Häkchen „Paar“ je Eintrag: ein Profil, zwei Gäste bei Wertung, Budget, Betten, Airbnb-Suche und Plugin) [dc-task:4189093380]
 636. ✅ 🟠 Wochentage im Zeitraum: Party zählt Freitag und Samstag voll, Montag bis Mittwoch weniger. (S) Status: PR (Bars und Clubs: Fr/Sa-Nacht 1, So/Do 0,8, Mo–Mi 0,6, gemittelt über die Nächte; eigene Regler und flexible Daten unverändert) [dc-task:1940741240]
-637. 🟠 Clubs stärker als Pubs gewichten (ein Club ≈ drei Bars). (S)
-638. 🟠 Fast Food nur halb so stark wie Restaurants zählen. (S)
+637. ✅ 🟠 Clubs stärker als Pubs gewichten (ein Club ≈ drei Bars). (S) Status: erledigt, bereits auf main: Clubs sind eine eigene Kategorie (R6-281) mit eigener Schwelle (REF_ABS clubs 6, Bars 20), ein Club zählt damit in seiner Kategorie wie gut drei Bars. [dc-task:3069822045]
+638. [rejected: schon stärker abgewertet auf main] 🟠 Fast Food nur halb so stark wie Restaurants zählen. (S) Status: nicht gebaut: main zählt Fast Food schon schwächer als verlangt, nur zu einem Drittel (FAST_FOOD_WEIGHT in shared/core.js); auf die Hälfte anzuheben wäre ein Rückschritt. [dc-task:3242082425]
 639. 🟠 Cafés aus „Chill“ lösen oder abwerten: Sie zeigen Innenstadt-Dichte, nicht Ruhe. (S)
 640. 🟠 Strand: zusätzlich `leisure=bathing_place` und `leisure=beach_resort` abfragen. (S)
 641. 🟠 Unbenannte Orte (ohne `name`) schwächer zählen. Oft sind das Eintragsleichen. (S)
