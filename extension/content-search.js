@@ -238,13 +238,19 @@
     const sp = P.searchParams(location.href), sf = P.searchFilters(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
-    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints', 'myWarnWords']), getTrip(), allListings()]);
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints', 'myWarnWords', 'areaPrices']), getTrip(), allListings()]);
     if (run !== runNo) return; // R6-159: inzwischen läuft ein neuerer Lauf oder die Suche wurde verlassen (oder zurückgesetzt)
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
     const paused = settings.pauseUntil > Date.now();
     // Schreiblast senken: Sammlung nur schreiben, wenn sie sich wirklich geändert hat
     if (!paused && !unchanged(stored.pool, pool)) chrome.storage.local.set({ pool }).catch?.(() => {});
+    // Preisniveau je Viertel (IDEEN 434) für den Viertel-Finder: nur Lage, Nachtpreis, Währung
+    if (!paused) {
+      const areaPrices = POOL.mergePrices(stored.areaPrices, current, sp.nights);
+      const bare = o => JSON.stringify(Object.values(o || {}).map(e => e.slice(0, 4)));
+      if (bare(areaPrices) !== bare(stored.areaPrices)) chrome.storage.local.set({ areaPrices }).catch?.(() => {});
+    }
     cache = { current, sp, sf, stored, savedTrip, items, pool };
     SMC.recordQuality(current); // R5-174: nur beim Lesen der Seite, nicht bei jedem Chip-Klick
     rescore();
