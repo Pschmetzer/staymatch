@@ -22,6 +22,7 @@
     "check:pages": "node scripts/build-city-pages.mjs --check",
     "check:appen": "node scripts/build-app-en.mjs --check",
     "check:feed": "node scripts/build-feed.mjs --check",
+    "build:bookmarklet": "node scripts/build-bookmarklet.mjs",
     "build:web": "node scripts/build-web.mjs",
     "check:build": "node scripts/build-web.mjs --check",
     "feed": "node scripts/build-feed.mjs",
