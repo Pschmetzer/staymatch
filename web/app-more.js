@@ -30,6 +30,10 @@
     }
     const seenBefore = t('Schon angesehen: Hier hast du dir früher Unterkünfte angesehen (−10 Punkte).');
     if (a.visited) rows.push(`<div class="muted">👀 ${seenBefore}</div>`);
+    // R7-599: Bibliotheken als ruhige, kostenlose Arbeitsorte (nur Anzeige; ältere Vorab-Daten kennen keine, dann steht nichts da)
+    const libs = (d.extras || []).filter(x => x.kind === 'library' && SM.distM(a, x) <= v.r).length;
+    const libText = libs === 1 ? t('1 Bibliothek im Umkreis, ruhig und kostenlos zum Arbeiten') : t('{n} Bibliotheken im Umkreis, ruhig und kostenlos zum Arbeiten', { n: libs });
+    if (libs) rows.push(`<div class="muted">📚 ${libText}</div>`);
     const free = a.bonus?.free;
     const gratis = free === 1 ? t('1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)') : t('{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)', { n: free });
     if (free && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🆓 ${gratis}</div>`);
