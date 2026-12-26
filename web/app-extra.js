@@ -515,6 +515,21 @@
   });
 })();
 
+// IDEEN 845: ohne Netz schon vor der Suche sagen, was geht (über dem Suchknopf, auch per aria-describedby)
+(function () {
+  const go = document.getElementById('go');
+  if (!go) return;
+  const t = window.StayMatchI18n ? window.StayMatchI18n.t : s => s;
+  const box = document.createElement('p');
+  box.id = 'offlineHint'; box.className = 'hint warn'; box.setAttribute('role', 'status');
+  go.before(box);
+  go.setAttribute('aria-describedby', 'offlineHint');
+  const draw = () => {
+    box.textContent = navigator.onLine === false ? t('Du bist offline. Die Suche klappt nur für Städte, die dieser Browser schon gespeichert hat. Für neue Städte erst wieder mit dem Internet verbinden.') : '';
+  };
+  addEventListener('online', draw); addEventListener('offline', draw); draw();
+})();
+
 // R5-168: Zeigt unter dem Status, welche fremden Server gerade angefragt werden. Kacheln meldet app.js über window.netTrack.
 (function () {
   const status = document.getElementById('status');

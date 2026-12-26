@@ -1019,7 +1019,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 844. [x] 🟠 CSS mit logischen Eigenschaften (`margin-inline`), damit Arabisch und Hebräisch später möglich sind. (S) Status: PR, CSS von Website und Plugin auf margin-inline, padding-inline, inset-inline, start/end umgestellt; ziehbares Panel, Foto-Pfeile und Zierbilder der Startseite bleiben physisch [dc-task:2363546965]
 
 ## V. Fehler- und Leerzustände 🟠
-845. 🟠 Offline erkennen (`navigator.onLine`) und vor der Suche klar sagen. (S)
+845. [x] 🟠 Offline erkennen (`navigator.onLine`) und vor der Suche klar sagen. (S) Status: PR, Hinweis über dem Suchknopf, sobald der Browser offline meldet [dc-task:1931669529]
 846. 🟠 Overpass-Status vorab abfragen (`/api/status`) und die Wartezeit schätzen. (S)
 847. 🟠 Scheitert die Abfrage, ältere gespeicherte Daten der Stadt anbieten („von vor 3 Tagen“) statt nichts. (S)
 848. 🟠 Tippfehler bei Städten abfangen („Barcelno“ → „Barcelona?“), zumindest für die Vorab-Städte. (S)

@@ -114,6 +114,7 @@ dialog.gone h3 { margin-top:0; } dialog.gone label { display:block; margin-top:1
 .gonego { display:inline-block; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--btn); color:var(--btnText); text-decoration:none; font-weight:600; }
 .gonego[aria-disabled="true"] { opacity:.5; cursor:not-allowed; }
 dialog.gone .xrow { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:14px; }
+#offlineHint { margin:0 0 8px; } #offlineHint:empty { margin:0; }
 textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); font:inherit; color:inherit; resize:vertical; }
 .rseg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:4px; } .rseg button { min-height:44px; padding:6px 4px; font-size:0.875rem; } .rseg button[aria-pressed=true] { outline:2px solid var(--accent); font-weight:600; }
 .cities { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .cities button { font-size:0.75rem; padding:3px 10px; border-radius:999px; }

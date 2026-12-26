@@ -291,6 +291,7 @@
     'Danke! Diese Orte in {city} haben {n} Menschen zuletzt in OpenStreetMap bearbeitet.': 'Thank you! {n} people made the latest edits to these places in {city} on OpenStreetMap.',
     'Danke an alle, die {city} in OpenStreetMap eintragen: Von ihnen stammen diese Daten.': 'Thank you to everyone mapping {city} on OpenStreetMap: this data comes from them.',
     'Zentrum (mi)': 'Centre (mi)',
+    'Du bist offline. Die Suche klappt nur für Städte, die dieser Browser schon gespeichert hat. Für neue Städte erst wieder mit dem Internet verbinden.': 'You are offline. Search only works for cities this browser has already saved. For new cities, connect to the internet first.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

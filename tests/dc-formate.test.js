@@ -56,3 +56,9 @@ test('844: CSS nutzt logische Eigenschaften, damit Rechts-nach-links möglich is
     assert.equal(hit && hit[0], null, f);
   }
 });
+
+test('845: Offline-Hinweis über dem Suchknopf', () => {
+  const src = read('web/app-extra.js');
+  assert.match(src, /navigator\.onLine === false \? t\('Du bist offline\./);
+  assert.match(src, /addEventListener\('offline', draw\)/);
+});
