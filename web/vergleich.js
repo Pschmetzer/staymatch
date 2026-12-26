@@ -187,6 +187,16 @@
   const trip = root.StayMatchCost?.mount ? root.StayMatchCost.mount($('cmp'), () => refresh(), lang) : null; // reisekosten.js (IDEEN 283–285)
 
   const status = msg => { $('status').textContent = msg; };
+  // Zellen des Direktvergleichs (IDEEN 284): dieselben Angaben wie auf den Karten
+  function cellText(key, x) {
+    const r = x.r;
+    if (r.empty) return T.empty;
+    if (key === 'score') return `${r.score}/100 · ${verdictOf(T, r.score)}`;
+    if (key === 'area') return `${r.best.name} (${T.pts(r.best.total)})`;
+    if (key === 'cost') return x.cost ? trip.cardText(x) : '–';
+    if (key === 'strong') return r.want.map(k => (lang === 'en' ? EN_CAT : DE_CAT)[k]).join(T.and) || '–';
+    return r.weakest ? `${r.weakest.name} (${r.weakest.score})` : '–';
+  }
   function show(announce) {
     const ranked = rankCities(loaded.cities, people, { fairness, maxTier: +$('tier').value });
     const list = trip ? trip.order(ranked) : ranked.map(r => ({ r }));
@@ -201,6 +211,7 @@
         <p class="act"><a class="btn small" href="${esc(appLink(r.name, people, lang))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
     }).join('');
     $('out').hidden = false;
+    trip?.show(list, { name: r => nameOf(lang, r), value: (key, x) => cellText(key, x) });
     const fail = loaded.failed.length ? ' ' + T.failed(loaded.failed.length) : '';
     const fits = trip ? trip.summary(list) : '';
     status((announce ? T.done(ranked.length) : T.updated) + fail + (fits ? ' ' + fits : ''));

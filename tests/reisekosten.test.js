@@ -47,3 +47,25 @@ for (const file of ['vergleich.html', 'en/compare.html']) {
     assert.equal(w.errors.length, 0);
   });
 }
+
+test('284: Direktvergleich nimmt nur mindestens zwei verschiedene bekannte Städte', () => {
+  const list = [{ r: { id: 'prag' } }, { r: { id: 'barcelona' } }, { r: { id: 'lissabon' } }];
+  assert.deepEqual(C.pick(list, ['barcelona', '', 'prag']).map(x => x.r.id), ['barcelona', 'prag']);
+  assert.deepEqual(C.pick(list, ['prag', 'prag']), []);
+  assert.deepEqual(C.pick(list, ['prag', 'gibtsnicht']), []);
+});
+
+test('284: Barcelona, Lissabon und Prag nebeneinander', dom, async () => {
+  const w = await bootPage('vergleich.html'), $ = id => w.document.getElementById(id);
+  assert.equal($('vs').hidden, true);
+  await compare(w);
+  ['barcelona', 'lissabon', 'prag'].forEach((id, i) => { $('cVs' + i).value = id; $('cVs' + i).dispatchEvent(new w.Event('change')); });
+  const heads = [...w.document.querySelectorAll('#vs thead th')].map(e => e.textContent);
+  assert.equal(heads.length, 3);
+  assert.match(heads[0], /Barcelona/);
+  assert.match(w.document.querySelector('#vs tbody').textContent, /Passung.*\/100/);
+  type(w, 'cNights', '6'); // neue Eingabe: Tabelle bleibt und rechnet neu
+  await new Promise(r => setTimeout(r, 300));
+  assert.equal(w.document.querySelectorAll('#vs thead th').length, 3);
+  assert.equal(w.errors.length, 0);
+});

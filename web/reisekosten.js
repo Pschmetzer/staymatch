@@ -25,7 +25,13 @@
     return max ? [...list.filter(x => !x.over), ...list.filter(x => x.over)] : list;
   }
 
-  const api = { COSTS, estimate, byBudget };
+  // Städte-Vergleich (IDEEN 284): gewählte Städte aus der Rangliste, in der gewählten Reihenfolge, ohne Doppelte
+  function pick(list, ids) {
+    const chosen = [...new Set(ids.filter(Boolean))].map(id => list.find(x => x.r.id === id)).filter(Boolean);
+    return chosen.length >= 2 ? chosen : [];
+  }
+
+  const api = { COSTS, estimate, byBudget, pick };
   root.StayMatchCost = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -34,11 +40,13 @@
   const TX = {
     de: {
       legend: 'Noch kein Ziel? Reisekosten pro Person', nights: 'Nächte', travel: 'Anreise hin und zurück (€)', budget: 'Budget pro Person (€, optional)',
+      vs: 'Städte direkt vergleichen', city: n => `Stadt ${n}`, choose: 'wählen …', rows: { score: 'Passung', area: 'Bestes Viertel', cost: 'Geschätzt pro Person', strong: 'Stark bei', weakest: 'Am wenigsten passt es für' }, caption: 'Direktvergleich',
       note: 'Unterkunft, Essen und Ausgehen sind grobe, ungeprüfte Richtwerte je Stadt. Die Anreise trägst du selbst ein, sie ist für alle Städte gleich angesetzt.',
       cost: t => `ca. ${t} € pro Person`, over: m => `über eurem Budget von ${m} €`, fits: (n, m) => `${n} Städte passen ins Budget von ${m} €.`, none: m => `Keine Stadt passt ins Budget von ${m} €.`,
     },
     en: {
       legend: 'No destination yet? Trip cost per person', nights: 'Nights', travel: 'Travel there and back (€)', budget: 'Budget per person (€, optional)',
+      vs: 'Compare cities side by side', city: n => `City ${n}`, choose: 'choose …', rows: { score: 'Fit', area: 'Best area', cost: 'Estimated per person', strong: 'Strong on', weakest: 'Fits least for' }, caption: 'Side by side',
       note: 'Lodging, food and going out are rough, unchecked guide values per city. You enter the travel cost yourself; it is applied to every city alike.',
       cost: t => `about €${t} per person`, over: m => `above your budget of €${m}`, fits: (n, m) => `${n} cities fit the budget of €${m}.`, none: m => `No city fits the budget of €${m}.`,
     },
@@ -58,9 +66,36 @@
       make('p', { className: 'hint', textContent: T.note }));
     form.querySelector('#go').before(set);
     set.addEventListener('input', refresh);
+    // Direktvergleich: drei Auswahlfelder über der Rangliste, erst nach dem ersten Vergleich gefüllt
+    const picks = [0, 1, 2].map(i => make('select', { id: 'cVs' + i }));
+    const table = make('div'), vs = make('section', { id: 'vs', hidden: true }, make('h2', { className: 'sec', textContent: T.vs }),
+      make('div', { className: 'row' }, ...picks.flatMap((s, i) => [make('label', { htmlFor: s.id, textContent: T.city(i + 1) }), s])), table);
+    document.getElementById('out').before(vs);
+    let last = { list: [], info: null };
+    const drawTable = () => {
+      const chosen = pick(last.list, picks.map(s => s.value));
+      if (!chosen.length) return table.replaceChildren();
+      const cell = (tag, text, scope) => make(tag, scope ? { textContent: text, scope } : { textContent: text });
+      const rows = Object.entries(T.rows).map(([key, label]) => make('tr', {}, cell('th', label, 'row'), ...chosen.map(x => cell('td', last.info.value(key, x)))));
+      table.replaceChildren(make('table', {}, make('caption', { className: 'vh', textContent: T.caption }),
+        make('thead', {}, make('tr', {}, make('td'), ...chosen.map(x => cell('th', last.info.name(x.r), 'col')))), make('tbody', {}, ...rows)));
+    };
+    for (const s of picks) s.addEventListener('change', drawTable);
+    const show = (list, info) => {
+      last = { list, info };
+      const names = list.map(x => [x.r.id, info.name(x.r)]).sort((a, b) => a[1].localeCompare(b[1]));
+      picks.forEach(s => {
+        const keep = s.value;
+        s.replaceChildren(make('option', { value: '', textContent: T.choose }), ...names.map(([value, textContent]) => make('option', { value, textContent })));
+        s.value = names.some(n => n[0] === keep) ? keep : '';
+      });
+      vs.hidden = false;
+      drawTable();
+    };
     const values = () => Object.fromEntries(Object.entries(inputs).map(([k, e]) => [k, e.value]));
     return {
       values,
+      show,
       order: ranked => byBudget(ranked, inputs.budget.value, values()),
       cardText: x => x.cost ? T.cost(x.cost.total) + (x.over ? ' · ' + T.over(inputs.budget.value) : '') : '',
       summary: list => { const m = num(inputs.budget.value, 1, 1e6, 0); if (!m) return ''; const n = list.filter(x => !x.over && x.cost && !x.r.empty).length; return n ? T.fits(n, m) : T.none(m); },

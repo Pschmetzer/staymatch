@@ -336,7 +336,7 @@ Ideen dazu:
 281. 🟢 Beste Reisezeit finden: Preis-Kalender je Viertel (Daten aus Plugin-Besuchen oder Partner-API). (L) Status: PR – Preis-Kalender je Suchort in den Plugin-Optionen, aus den eigenen Suchen; keine Partner-API [dc-task:4047770793]
 282. 🟢 Flexible Daten: „irgendwann im Mai, 4 Nächte“ → günstigster Zeitraum. (L) Status: PR – im Preis-Kalender der Plugin-Optionen: günstigster beobachteter Zeitraum, Such-Links für die übrigen [dc-task:0077978588]
 283. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ → Städte-Ranking nach Gruppe und Budget. (L) Status: PR – `/vergleich` hatte das Gruppen-Ranking schon; neu sind Budget pro Person und geschätzte Kosten je Stadt [dc-task:3769328669]
-284. 🟢 Städte-Vergleich: Barcelona vs. Lissabon vs. Prag für eure Gruppe. (M)
+284. 🟢 Städte-Vergleich: Barcelona vs. Lissabon vs. Prag für eure Gruppe. (M) Status: PR – Direktvergleich von zwei oder drei Städten auf `/vergleich` (die Rangliste aller Städte gab es schon) [dc-task:3950649149]
 285. 🟢 Gesamtkosten-Rechner (Unterkunft + Flug + Essen + Ausgehen pro Person). (M)
 286. 🟢 Lebenshaltungs-Index (Bierpreis, Restaurantpreis) je Stadt. (M)
 287. 🟢 Unterkunft vs. Hotel-Vergleich (bei 5 Leuten oft Apartment günstiger, bei 2 Hotel). (M)
