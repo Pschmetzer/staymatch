@@ -170,3 +170,28 @@ INFO_PAGES.push({
     body: glossary(false) },
   ld: glossaryLd,
 });
+
+// R7-741: Checkliste vor der Buchung; die Fragen folgen den Prüfungen des Plugins (extension/extras.js, hints.js)
+const QUESTIONS = [
+  ['Betten', 'Hat jede Person einen eigenen Schlafplatz? Wie breit sind die Betten, und ist eines davon nur ein Schlafsofa?', 'Beds', 'Does everyone have their own place to sleep? How wide are the beds, and is one of them only a sofa bed?'],
+  ['Gesamtpreis', 'Was kostet der Aufenthalt samt Reinigung, Servicegebühr und weiteren Gästen? Kommt vor Ort etwas dazu (Kurtaxe, Strom, Bettwäsche)?', 'Total price', 'What does the stay cost including cleaning, service fee and extra guests? Is anything added on site (tourist tax, power, linen)?'],
+  ['Stornierung', 'Bis wann kannst du kostenlos absagen, und was bekommst du danach zurück?', 'Cancellation', 'Until when can you cancel for free, and what do you get back after that?'],
+  ['Kaution', 'Wird eine Kaution verlangt? Wie viel, auf welchem Weg, und wann kommt sie zurück?', 'Deposit', 'Is there a deposit? How much, paid how, and when is it returned?'],
+  ['Hausregeln', 'Passen Ruhezeiten, Besuch, Rauchen, Haustiere, Mindestalter und Aufgaben beim Auschecken zu euch?', 'House rules', 'Do quiet hours, visitors, smoking, pets, minimum age and check-out chores suit you?'],
+  ['An- und Abreise', 'Wann und wie bekommst du den Schlüssel? Klappt das mit deiner Ankunftszeit?', 'Arrival and departure', 'When and how do you get the key? Does that work with your arrival time?'],
+  ['Ausstattung', 'Steht alles Nötige ausdrücklich im Inserat: WLAN, Küche, Waschmaschine, Aufzug, Heizung oder Klimaanlage?', 'Amenities', 'Is everything you need stated explicitly: wifi, kitchen, washing machine, lift, heating or air conditioning?'],
+  ['Lage und Lärm', 'Wie weit ist es zu Bahn und Zielen? Gibt es Hinweise auf Straße, Bars oder Baustellen?', 'Location and noise', 'How far is it to transit and your destinations? Are there hints of busy streets, bars or building work?'],
+  ['Sicherheit', 'Werden Rauchmelder, CO-Melder, Feuerlöscher und Kameras im Außenbereich genannt?', 'Safety', 'Are smoke and CO alarms, a fire extinguisher and outdoor cameras mentioned?'],
+  ['Bewertungen', 'Wie viele Bewertungen gibt es, wie neu sind sie, und was wird wiederholt bemängelt?', 'Reviews', 'How many reviews are there, how recent, and which complaints keep coming up?'],
+];
+const checklist = de => `<ol class="check">\n${QUESTIONS.map(([hd, qd, he, qe]) => `<li><label><input type="checkbox"><span><b>${de ? hd : he}:</b> ${de ? qd : qe}</span></label></li>`).join('\n')}\n</ol>`;
+INFO_PAGES.push({
+  de: { slug: 'checkliste', title: 'Checkliste vor der Buchung: 10 Fragen zum Ausdrucken · StayMatch', h1: 'Checkliste vor der Buchung',
+    desc: 'Zehn Fragen vor der Buchung einer Ferienunterkunft: Betten, Gebühren, Storno, Hausregeln und mehr. Zum Ausdrucken.',
+    intro: '<p>Zum Abhaken am Bildschirm oder auf Papier (Strg+P bzw. ⌘P). Die Haken werden nicht gespeichert.</p><p>Unterkunft: <span class="write"></span></p>',
+    body: checklist(true) },
+  en: { slug: 'checklist', title: 'Before you book: a printable checklist of 10 questions · StayMatch', h1: 'Before you book',
+    desc: 'Ten questions before booking a holiday rental: beds, fees, cancellation, house rules and more. Printable.',
+    intro: '<p>Tick on screen or on paper (Ctrl+P or ⌘P). Your ticks are not saved.</p><p>Place: <span class="write"></span></p>',
+    body: checklist(false) },
+});
