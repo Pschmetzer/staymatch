@@ -547,7 +547,7 @@ $('tplDel').onclick = () => {
 };
 renderTpl();
 // Kurzbeschreibung der Typen (aus den Gewichten erzeugt, damit sie nie von der Wertung abweicht)
-$('typeInfo').innerHTML = '<ul>' + SM.typeSummary().map(([l, d]) => `<li><b>${l.replace(/^(\p{Extended_Pictographic}\S*)/u, '<span aria-hidden="true">$1</span>')}</b>: ${d}</li>`).join('') + '</ul><p>' + t('Mit ⚙️ an jeder Person stellst du alles einzeln ein oder mischst zwei Typen.') + '</p>'; // typeSummary liefert die Texte schon in der Sprache der Seite
+$('typeInfo').innerHTML = '<ul>' + SM.typeSummary().map(([l, d]) => `<li><b>${l.replace(/^(\p{Extended_Pictographic}\S*)/u, '<span aria-hidden="true">$1</span>')}</b>: ${d}</li>`).join('') + '</ul><p>' + t('Mit ⚙️ an jeder Person stellst du alles einzeln ein oder mischst zwei Typen.') + '</p>';
 // Schnellwahl beliebter Ziele
 // Städte stehen einmal in app.html (Kacheln), die Schnellwahl entsteht daraus
 $('cityChips').innerHTML = [...document.querySelectorAll('#destGrid .dcard')].map(b => `<button type="button" data-city="${escapeHtml(b.dataset.city)}">${escapeHtml((b.querySelector('b') || b).textContent.trim() || b.dataset.city)}</button>`).join('');
