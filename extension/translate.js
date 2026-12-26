@@ -54,6 +54,24 @@
     }
   }
 
-  root.StayMatchTranslate = { supported, translate, userLang, base };
+  // R7-684: Kopiertext zeilenweise übersetzen. Links, Leerzeilen und die Namen der Unterkünfte bleiben, wie sie sind.
+  async function translateShare({ text, titles, from, to }, opts = {}) {
+    const lines = text.split('\n');
+    const parts = lines.map(line => {
+      if (/^\s*(https?:\/\/\S+)?\s*$/.test(line)) return { keep: line, rest: '' };
+      const title = titles.find(x => x && new RegExp(`^\\d+\\. ${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( – |$)`).test(line));
+      if (!title) return { keep: '', rest: line };
+      const at = line.indexOf(title) + title.length;
+      const dash = line.startsWith(' – ', at) ? ' – ' : '';
+      return { keep: line.slice(0, at) + dash, rest: line.slice(at + dash.length) };
+    });
+    const todo = parts.filter(p => p.rest);
+    const r = await translate(todo.map(p => p.rest), to, { ...opts, from });
+    if (r.status !== 'done') return r;
+    for (const x of r.value) todo[x.i].rest = x.text;
+    return { status: 'done', value: parts.map(p => p.keep + p.rest).join('\n') };
+  }
+
+  root.StayMatchTranslate = { supported, translateShare, translate, userLang, base };
   if (typeof module === 'object' && module.exports) module.exports = root.StayMatchTranslate;
 })(typeof window !== 'undefined' ? window : globalThis);

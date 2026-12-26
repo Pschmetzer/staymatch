@@ -56,3 +56,26 @@ test('R7-681: Unterkunftsseite übersetzt Hausregeln und Bewertungen auf Klick, 
   assert.match(root().textContent, /Hausregeln aus Französisch: \[fr>de\] Pas de fêtes/);
   assert.ok(!JSON.stringify(chrome.data).includes('agréable'));
 });
+
+test('R7-684: Kopiertext wird zeilenweise übersetzt; Namen und Links bleiben; ohne Paket „nicht verfügbar“', async t => {
+  t.after(() => { delete globalThis.Translator; delete globalThis.LanguageDetector; });
+  fakeTranslator(globalThis);
+  const d = { text: 'Unsere Top 3\n\n1. Loft (Gràcia) – ⭐ 4,9 · 400 €\n   https://www.airbnb.de/rooms/1\n\n2. Zimmer', titles: ['Loft (Gràcia)', 'Zimmer'], from: 'de', to: 'fr' };
+  assert.equal((await T.translateShare(d)).value, '[de>fr] Unsere Top 3\n\n1. Loft (Gràcia) – [de>fr] ⭐ 4,9 · 400 €\n   https://www.airbnb.de/rooms/1\n\n2. Zimmer');
+  fakeTranslator(globalThis, { state: 'unavailable' });
+  assert.equal((await T.translateShare(d)).status, 'unavailable');
+});
+
+test('R7-684: Suchpanel zeigt die Übersetzung vor dem Kopieren', { skip }, async () => {
+  const page = D.makePage({ body: D.searchBody(), chrome: D.chromeMock({}), scripts: [] });
+  fakeTranslator(page.w);
+  for (const f of D.CONTENT_SCRIPTS) page.w.eval(D.src(f));
+  const root = () => D.shadow(page.doc, 'sm-search');
+  await D.until(() => root() && button(root(), /Kopiertext übersetzen/));
+  button(root(), /Kopiertext übersetzen/).click();
+  await D.until(() => root().querySelector('textarea[aria-label^="Übersetzter"]'));
+  const out = root().querySelector('textarea[aria-label^="Übersetzter"]').value;
+  assert.match(out, /^\[de>en\] /);
+  assert.match(out, /\n {3}https:\/\/www\.airbnb\.de\/rooms\//);
+  assert.ok(button(root(), /Übersetzung kopieren/));
+});
