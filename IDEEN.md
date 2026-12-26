@@ -757,7 +757,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 620. 🔍 Verdeckt die Plakette (`right:52px; top:12px`) auf schmalen Karten das Herz oder „Gäste-Favorit“? (S)
 621. 🔍 Gibt es den Selektor `book-it-default` auf der Unterkunftsseite noch, und steht der Preis dort als „120 € Nacht“? (S)
 622. 🔍 Liefern Unterkunftsseiten noch JSON-LD mit `aggregateRating` und `geo`? (S) [x] Status: PR – `npm run check:airbnb <…/rooms/…>` (oder Datei mit `--room`) prüft jetzt JSON-LD mit `aggregateRating` und `geo`. Die Antwort selbst ist offen: gegen echtes Airbnb nicht gelaufen (aus der Cloud-Sitzung nicht erreichbar), von Hand zu laufen. [dc-task:1732250558]
-623. 🔍 Werden Bewertungen erst im Fenster nachgeladen? Dann stammen die Stichworte nur aus den ersten 6 Bewertungen. Das in der Anzeige sagen („aus 6 Bewertungen“). (S)
+623. 🔍 Werden Bewertungen erst im Fenster nachgeladen? Dann stammen die Stichworte nur aus den ersten 6 Bewertungen. Das in der Anzeige sagen („aus 6 Bewertungen“). (S) [x] Schon auf main (IDEEN-runde8 A26): „Aus den Bewertungen (6 gelesen von 212)“ bzw. ohne Gesamtzahl die gelesene Anzahl (`reviewsRead` in `extension/content-listing.js`, `room.fromReviewsReadOf`), kein neuer Code. [dc-task:1935735052]
 624. 🔍 Wunschlisten-Seiten (`/wishlists/…`) zeigen dieselben Karten, aber das Plugin bewertet nur `/s/…`. Lohnt es sich, Wunschlisten mitzubewerten? (S)
 625. 🔍 Verdeckt das Panel unten rechts den Airbnb-Knopf „Karte anzeigen“ bei schmalen Fenstern? (S)
 626. 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S)
