@@ -81,7 +81,7 @@ test('Service Worker: Wecker nur mit Opt-in, Benachrichtigung nur mit Berechtigu
 
 test('Manifest: alarms und notifications nur optional; Optionen fragen beim Klick', { skip }, async () => {
   const m = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
-  assert.deepEqual(m.permissions, ['storage']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
+  assert.deepEqual(m.permissions, ['storage', 'sidePanel', 'activeTab']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
   const html = fs.readFileSync(path.join(EXT, 'options.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
   const dom = new D.JSDOM(html, { runScripts: 'outside-only', url: 'chrome-extension://x/options.html' });
   const w = dom.window, chrome = D.chromeMock({}); D.track(w);
