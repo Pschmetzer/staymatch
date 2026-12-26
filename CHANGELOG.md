@@ -81,6 +81,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - „Rauchen erlaubt“ ist jetzt eine Warnung (außer du rauchst); Verbote wie „No smoking allowed“ lösen sie nicht mehr aus.
 - Warnung, wenn in einer Stadt mit Registrierpflicht (z. B. Paris, Barcelona, Berlin, Rom) im gelesenen Text keine Nummer steht.
 
+### Gebucht, Vorkasse, Partner-Geschmack, Familien (R7-562, R7-563, R7-574 bis R7-579)
+- Plugin: Ist die Anreise schon gebucht, rankt das Panel nicht mehr und zeigt die Reise; „Trotzdem weiter suchen“ hebt das auf.
+- Der Vorkasse-Text teilt auf Wunsch nach Nächten je Person und nennt den nächsten Freitag als Zahltag.
+- Popup: JSON-Export des Partners laden, gemeinsamer Geschmack und „Wo ihr auseinanderliegt“.
+- Warnung bei Pool ohne Zaun und Balkon ohne Gitter mit Kindern; „Baby an Bord“ zeigt, was fehlt; bei „eigenes Bett“ teilen sich zwei Kinder ein Doppelbett.
+
 ### Startseite (R7-395, R7-397, R7-399)
 - Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.
 - „Für wen?“ nennt jetzt auch Familien.
