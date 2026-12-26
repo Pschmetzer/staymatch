@@ -12,7 +12,7 @@
   const reviewHintData = window.StayMatchHints.reviewHintData; // einzige Quelle: hints.js
   // Nr. 200: Ersatz-Selektoren (ungeprüft live); der erste Treffer im Dokument gilt
   const BOOK = '[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"], [data-section-id^="BOOK_IT"], [data-plugin-in-point-id^="BOOK_IT"]';
-  const REVIEWS = '[data-review-id], [data-testid^="review-"], [data-section-id*="REVIEWS"] [role="listitem"]';
+  const REVIEWS = '[data-review-id], [data-testid^="review-"], [data-section-id*="REVIEWS"] [role="listitem"], [data-plugin-in-point-id*="REVIEWS"] [role="listitem"]';
   // R7: verschachtelte Treffer derselben Bewertung nur einmal (nur die äußersten Elemente)
   const outer = sel => { const els = [...document.querySelectorAll(sel)]; return els.filter(e => !els.some(o => o !== e && o.contains(e))); };
 
@@ -58,7 +58,7 @@
     const cancelText = sec('[data-section-id*="CANCELLATION"]') || rulesText;
     const descText = sec('[data-section-id*="DESCRIPTION"]');
     // R6-110: je Abschnitt einzeln kürzen, sonst verschluckt „Nicht enthalten“ auch die folgenden Abschnitte
-    const amenText = [...document.querySelectorAll('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"]')].map(e => P.availableText(e.innerText)).join('\n').slice(0, 20000);
+    const amenText = [...document.querySelectorAll('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"], [data-plugin-in-point-id*="AMENITIES"]:not([data-section-id]), [data-plugin-in-point-id*="ACCESSIBILITY"]:not([data-section-id])')].map(e => P.availableText(e.innerText)).join('\n').slice(0, 20000);
     const hostText = sec('[data-section-id*="MEET_YOUR_HOST"], [data-section-id*="HOST_PROFILE"]');
     const all = (descText + '\n' + rulesText);
     // R7 E: Zusatz-Hinweise aus denselben Abschnitten (Kaution, Gebühren, Betten, Ausstattung, Regeln …)
@@ -68,7 +68,7 @@
     const ovLines = sec('[data-section-id*="OVERVIEW"], [data-section-id*="SLEEPING"], [data-section-id*="BEDROOM"]').split(/\n|\s[·•]\s/).map(x => x.trim()).filter(Boolean);
     const bookText = book?.innerText || '';
     const extra = X ? X.roomExtras({ desc: descText, rules: rulesText, amen: amenText, host: hostText, book: book?.innerText || '' }) : null;
-    const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
+    const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"], [data-plugin-in-point-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
     // R7-540: Plaketten dieser Seite; null = nicht lesbar (ungeprüft live: wo Airbnb „Gäste-Favorit“ zeigt)
     const favText = sec('[data-section-id*="OVERVIEW"], [data-section-id*="TITLE"], [data-section-id*="GUEST_FAVORITE"]') + '\n' + reviewSec;
     const roomBadges = {
@@ -325,7 +325,7 @@
     if (!all.length) return null;
     const group = H.groupReviews(all);
     if (!group.length) return people >= 3 ? h('div', { class: 'muted' }, t('room.group.none', { n: all.length })) : null;
-    const hints = H.reviewHintData(group.join('\n')).map(H.hintLabel);
+    const hints = H.reviewHintData(group.join('\n'), group).map(H.hintLabel);
     const cut = s => { const x = String(s).replace(/\s+/g, ' ').trim(); return x.length > 220 ? x.slice(0, 219) + '…' : x; };
     return h('details', { 'data-key': 'group', open: open ? '' : null },
       h('summary', { 'data-key': 'groupsum' }, t('room.group.summary', { k: group.length, total: all.length })),
@@ -561,7 +561,7 @@
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
-      item.vote === 1 && item.priceDrop ? h('div', { role: 'status' }, h('b', {}, t('room.priceDrop', { from: R.money(item.priceDrop.from, item.priceDrop.c), to: R.money(item.priceDrop.to, item.priceDrop.c) }))) : null,
+      item.vote === 1 && item.priceDrop && item.priceDrop.ci === ctx.sp?.checkin && item.priceDrop.n === ctx.sp?.nights && (!item.currency || item.priceDrop.c === item.currency) ? h('div', { role: 'status' }, h('b', {}, t('room.priceDrop', { from: R.money(item.priceDrop.from, item.priceDrop.c), to: R.money(item.priceDrop.to, item.priceDrop.c) }))) : null,
       descriptionBox(item),
       warnWordsBox(item, ctx, area),
       mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,

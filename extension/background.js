@@ -132,7 +132,8 @@ chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
 // Nr. 192: Preisalarm. Die Senkung schreibt die Unterkunftsseite (priceDrop), hier wird nur gemeldet.
 async function priceAlerts(ch) {
   try {
-    const hits = Object.entries(ch).filter(([k, c]) => k.startsWith('l:') && c.newValue?.vote === 1 && c.newValue.priceDrop && c.newValue.priceDrop.t !== c.oldValue?.priceDrop?.t);
+    const hits = Object.entries(ch).filter(([k, c]) => k.startsWith('l:') && c.newValue?.vote === 1 && c.newValue.priceDrop && c.oldValue && c.newValue.priceDrop.t !== c.oldValue.priceDrop?.t
+      && Date.now() - c.newValue.priceDrop.t < 60000); // nur beim Besuch eben gesehen, nicht durch Import oder Rückgängig
     if (!hits.length) return;
     const { settings } = await chrome.storage.local.get('settings');
     if (settings?.priceAlert !== true || !(await chrome.permissions.contains({ permissions: ['notifications'] }))) return;

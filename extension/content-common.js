@@ -314,7 +314,7 @@
     if (ch.settings) {
       const wasOff = !!settings.overlayOff;
       setSettings(ch.settings.newValue);
-      if (settings.overlayOff) for (const id of ['sm-search', 'sm-room', 'sm-game']) document.getElementById(id)?.remove();
+      if (settings.overlayOff) for (const id of ['sm-search', 'sm-room', 'sm-error', 'sm-game']) document.getElementById(id)?.remove();
       else if (wasOff) { SMC.search?.show(); SMC.room?.show(); }
     }
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
@@ -602,7 +602,7 @@
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
     // Nr. 197: Overlay ausgeschaltet (Optionen): Such- und Unterkunfts-Panel nicht zeigen; Fehlermeldungen (Speicher) bleiben
-    if (settings.overlayOff && (id === 'sm-search' || id === 'sm-room')) { document.getElementById(id)?.remove(); closeLightbox(); return; }
+    if (settings.overlayOff && (id === 'sm-search' || id === 'sm-room' || id === 'sm-error')) { document.getElementById(id)?.remove(); closeLightbox(); return; }
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
@@ -723,7 +723,7 @@
   chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
     if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) {
       if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
-      else keys[COMMANDS[msg.command]]?.();
+      else if (!settings.overlayOff) keys[COMMANDS[msg.command]]?.(); // Nr. 197: auch Browser-Kürzel
     }
   });
 

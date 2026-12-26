@@ -42,7 +42,17 @@ test('Unterkunftsseite zeigt den Hinweis', { skip }, async () => {
     body: `<div data-section-id="REVIEWS_DEFAULT">${items}</div>`,
     test: { roomDelay: 0, debounce: 10, roomRetry: 1e6 },
   });
-  await D.until(() => /Allerweltstexte/.test(w.__STAYMATCH_TEST__.shadow('sm-room')?.textContent || ''));
+  assert.ok(await D.until(() => /Allerweltstexte/.test(w.__STAYMATCH_TEST__.shadow('sm-room')?.textContent || '')));
   const text = w.__STAYMATCH_TEST__.shadow('sm-room').textContent;
   assert.match(text, /7 von 7 Bewertungen: 5 Sterne aus demselben Monat/);
+});
+
+test('Kopf und Text getrennt: Sätze im Text ändern weder Datum noch Sterne', () => {
+  const F = require('../extension/fakecheck.js'), now = Date.parse('2026-06-20');
+  assert.equal(F.monthOf('Alex\nvor 2 Wochen\nWir waren schon im Mai 2025 hier.', now), '2026-06');
+  assert.equal(F.fiveStars('Alex\nBewertung: 4 Sterne · Mai 2026\nNot worth 5 stars.'), false);
+  assert.equal(F.isGeneric('Alex\n5 stars · May 2026\nNice apartment\nNo heating\nDirty beds'), false);
+  const five = 'Alex\nBewertung: 5 Sterne · Mai 2026\nDie Heizung war laut und das Bett zu kurz.';
+  const old = 'Kim\nBewertung: 4 Sterne · vor 2 Jahren\nDie Küche war klein, der Balkon schön.';
+  assert.equal(F.check([...Array(6).fill(five), ...Array(24).fill(old)], 30, now).burst, null);
 });

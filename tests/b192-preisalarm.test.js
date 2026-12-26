@@ -19,7 +19,7 @@ test('günstiger beim nächsten Öffnen: Senkung wird gespeichert und im Panel g
   await D.until(() => chrome.data['l:111'].priceDrop);
   const d = chrome.data['l:111'].priceDrop;
   assert.deepEqual([d.from, d.to], [150, 120]);
-  await D.until(() => /Günstiger geworden/.test(w.__STAYMATCH_TEST__.shadow('sm-room')?.textContent || ''));
+  assert.ok(await D.until(() => /Günstiger geworden/.test(w.__STAYMATCH_TEST__.shadow('sm-room')?.textContent || '')));
 });
 
 test('teurer: alte Meldung verschwindet; nicht gemerkt: keine Meldung', { skip }, async () => {
@@ -46,11 +46,14 @@ test('Hintergrund meldet nur mit Opt-in und Berechtigung, einmal je Senkung', as
     await D.sleep(30);
     return made;
   };
-  const l = { id: '111', title: 'Loft', vote: 1, priceDrop: { from: 150, to: 120, c: '€', t: 5 } };
+  const l = { id: '111', title: 'Loft', vote: 1, priceDrop: { from: 150, to: 120, c: '€', t: Date.now() } };
   const made = await run({ priceAlert: true }, true, { 'l:111': { newValue: l, oldValue: { ...l, priceDrop: undefined } } });
   assert.equal(made.length, 1);
   assert.equal(made[0][0], 'sm-price-111');
   assert.match(made[0][1], /120.*150/);
+  assert.equal((await run({ priceAlert: true }, true, { 'l:111': { newValue: l } })).length, 0, 'Import oder Rückgängig');
+  const alt = { ...l, priceDrop: { ...l.priceDrop, t: 5 } };
+  assert.equal((await run({ priceAlert: true }, true, { 'l:111': { newValue: alt, oldValue: l } })).length, 0, 'alte Senkung');
   assert.equal((await run({}, true, { 'l:111': { newValue: l } })).length, 0, 'ohne Opt-in');
   assert.equal((await run({ priceAlert: true }, false, { 'l:111': { newValue: l } })).length, 0, 'ohne Berechtigung');
   assert.equal((await run({ priceAlert: true }, true, { 'l:111': { newValue: l, oldValue: l } })).length, 0, 'schon gemeldet');

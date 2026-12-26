@@ -36,5 +36,5 @@ test('Unterkunftsseite: Abschnitt zeigt nur die Gruppen-Stimmen', { skip }, asyn
 test('Unterkunftsseite: ohne Gruppen-Stimme steht ein Satz statt eines leeren Abschnitts', { skip }, async () => {
   const { w } = page(['Als Paar sehr schön, tolle Lage hier.']);
   const root = () => w.__STAYMATCH_TEST__.shadow('sm-room');
-  await D.until(() => /Keine der 1 gelesenen/.test(root()?.textContent || ''));
+  assert.ok(await D.until(() => /Keine der 1 gelesenen/.test(root()?.textContent || '')));
 });

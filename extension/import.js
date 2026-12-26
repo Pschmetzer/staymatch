@@ -46,7 +46,7 @@
     roomBadges: obj, badgeLost: v => isObj(v) ? pick({ names: strs(2, 40), at: num }, v) : undefined,
     manual: flag,
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
-    priceDrop: v => isObj(v) ? pick(PRICE_DROP, v) : undefined,
+    priceDrop: v => v === null ? null : isObj(v) ? pick(PRICE_DROP, v) : undefined, // null: Senkung ist überholt
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
     booked: v => isObj(v) ? pick(BOOKED, v) : undefined,
   };
@@ -115,6 +115,7 @@
     const [old, cur] = (a.lastSeen || 0) > (b.lastSeen || 0) ? [b, a] : [a, b]; // cur = neuer
     const out = { ...old };
     for (const [k, v] of Object.entries(cur)) if (!BAD_KEYS.has(k) && v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) out[k] = v;
+    if (cur.priceDrop === null) out.priceDrop = null;
     for (const k of ['note', 'booked']) if (!cur[k] && old[k]) out[k] = old[k];
     if (!cur.vote && !cur.stars && old.vote) out.vote = old.vote; // 0/fehlt = keine Stimme (3 Sterne sind eine: neutral)
     if (out.stars && Math.sign(out.stars - 3) !== (out.vote || 0)) delete out.stars; // alte Sterne widersprechen der neueren Stimme
