@@ -94,6 +94,7 @@ input[type=range] { padding:0; border:0; background:none; accent-color:var(--acc
 .mapbar { display:flex; gap:10px; align-items:center; margin-bottom:8px; } .mapbar label { margin:0; } .mapbar select { width:auto; } .mapbar .link { margin-left:auto; }
 .poitog { display:flex; flex-wrap:wrap; gap:6px 14px; margin-bottom:8px; } .poitog label { display:flex; align-items:center; gap:5px; margin:0; font-size:0.75rem; } .poitog input { width:auto; }
 .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+.poimark { width:14px; height:14px; vertical-align:-2px; forced-color-adjust:none; }
 .actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; } .cmp { display:flex; gap:6px; align-items:center; margin:0; } .cmp input { width:auto; }
 .result:focus-visible { outline-offset:2px; border-radius:20px; }
 .cmp-table { width:100%; border-collapse:collapse; font-size:0.875rem; margin-bottom:6px; } .cmp-table caption { text-align:left; font-weight:600; margin-bottom:8px; }
@@ -170,6 +171,7 @@ form#f { border-radius:16px; padding:24px; box-shadow:var(--shadow); }
 .seg label { margin:0; font-size:0.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
 .seg input, .seg select { border:0; background:transparent; padding:2px 0 0; border-radius:0; font-size:0.9375rem; outline:none; }
 .seg input[type=search]::-webkit-search-cancel-button { display:none; }
+.seg .cell:has(input[aria-invalid="true"]) { box-shadow:inset 0 0 0 2px #d93025; } .seg .cell:has(input[aria-invalid="true"]) label { color:#d93025; } /* R6-246 */
 @media (forced-colors: active) { .seg .cell:focus-within, :focus-visible { outline:2px solid CanvasText; outline-offset:2px; }
   /* R6-225: Füllungen sind Hintergründe und verschwinden sonst im Kontrastmodus */
   .bar { border:1px solid CanvasText; } .bar i { forced-color-adjust:none; background:Highlight !important; }

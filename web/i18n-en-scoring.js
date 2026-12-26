@@ -98,6 +98,8 @@
     'Auf Karte ansehen: {name}': 'View on map: {name}',
     'In OpenStreetMap öffnen: {name} (neuer Tab)': 'Open in OpenStreetMap: {name} (new tab)',
     'Auf Karte ansehen': 'View on map',
+    '{name} in der Karten-App öffnen': 'Open {name} in your maps app',
+    'Karten-App ↗': 'Maps app ↗',
     'Vergleichen': 'Compare',
     '{h} Std. {m} Min.': '{h} h {m} min',
     'Tageslicht am Anreisetag: etwa {hm}': 'Daylight on arrival day: about {hm}',

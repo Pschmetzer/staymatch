@@ -354,7 +354,7 @@ function tunePanel(p, n) {
   }
   el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.mix; delete p.custom; save(); renderPeople(); };
   el.querySelector('[data-share]')?.addEventListener('change', e => { +e.target.value === 50 ? delete p.mix : p.mix = +e.target.value; delete p.custom; save(); renderPeople(); });
-  const setWeights = w => { p.custom = SM.cleanWeights(w); paint(); save(); };
+  const setWeights = (w, keep) => { p.custom = SM.cleanWeights(w); paint(); save(true, keep); };
   el.querySelectorAll('[data-w]').forEach(b => {
     b.onclick = () => {
       const k = b.dataset.w;
@@ -362,7 +362,7 @@ function tunePanel(p, n) {
       el.querySelector('[data-said]').textContent = b.textContent;
     };
   });
-  el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }); });
+  el.querySelectorAll('input[type=range]').forEach(r => { r.oninput = () => setWeights({ ...SM.weightsOf(p), [r.dataset.k]: +r.value / 10 }, false); r.onchange = () => store.set('sm_people', people); }); // R6-243: speichern erst beim Loslassen
   // Eine Kategorie hat höchstens eine Grenze: –, „lieber nicht“, „Nie“, „Muss“ (der Reihe nach angetippt)
   el.querySelectorAll('[data-veto]').forEach(c => {
     c.onclick = () => {
@@ -380,10 +380,10 @@ function tunePanel(p, n) {
   paint();
   return el;
 }
-function save(own = true) {
+function save(own = true, keep = true) {
   if (own) endSticky();
   if (own && $('undo').hidden) undoStack.length = 0; // Hinweis abgelaufen und neu geändert: Strg+Z soll das nicht überschreiben
-  store.set('sm_people', people);
+  if (keep) store.set('sm_people', people);
   kidsHint();
   rescore();
   // Änderungen gelten ab jetzt: alten Teilen-Link aus der Adresszeile nehmen, sonst überschreibt ein Neuladen die Eingaben
@@ -472,7 +472,8 @@ async function resolveAnchor(quiet, outer) {
 }
 $('anchor').addEventListener('change', () => { saveForm(); shown = 8; resolveAnchor(false); });
 function updateFair() { const f = Math.round(fairness * 100); const v = { f, avg: 100 - f }; $('fairOut').textContent = people.length < SM.BIG_GROUP ? t('{f} % unzufriedenste Person · {avg} % Schnitt', v) : t('{f} % zwei Unzufriedenste · {avg} % Schnitt', v); $('fair').value = f; $('fair').setAttribute('aria-valuetext', $('fairOut').textContent); }
-$('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair').value / 100); updateFair(); store.set('sm_fair', fairness); rescore(); });
+$('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair').value / 100); updateFair(); rescore(); });
+$('fair').addEventListener('change', () => store.set('sm_fair', fairness));
 updateFair();
 function addPerson() {
   people.push({ name: t('Person {n}', { n: people.length + 1 }), type: 'chill' });
@@ -552,7 +553,7 @@ $('typeInfo').innerHTML = '<ul>' + SM.typeSummary().map(([l, d]) => `<li><b>${l}
 // Schnellwahl beliebter Ziele
 // Städte stehen einmal in app.html (Kacheln), die Schnellwahl entsteht daraus
 $('cityChips').innerHTML = [...document.querySelectorAll('#destGrid .dcard')].map(b => `<button type="button" data-city="${escapeHtml(b.dataset.city)}">${escapeHtml((b.querySelector('b') || b).textContent.trim() || b.dataset.city)}</button>`).join('');
-$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; dropShareHash(); saveForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); run(); } };
+$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; dropShareHash(); saveForm(); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); run(); } };
 $('cityChips').onclick = e => { const b = e.target.closest('button'); if (b) { $('city').value = b.dataset.city || b.textContent; dropShareHash(); saveForm(); run(); } };
 
 // Fehler, bei denen „Nochmal versuchen“ nichts bringt (sprachunabhängig markiert, nicht am Text erkannt)
@@ -709,7 +710,7 @@ function setBusy(on, msg, ttl0) {
   ldShow = setTimeout(() => {
     ldPrev = [$('intro').hidden, $('dest').hidden];
     $('intro').hidden = true; $('dest').hidden = true; $('loader').hidden = false; $('status').classList.add('sr');
-    $('loader').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('loader').scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
   }, 400);
 }
 $('cancel').onclick = () => { if (runCtrl) runCtrl.abort(); };
@@ -732,12 +733,18 @@ function keepAwake() {
 
 // Schritt-Meldung für die Statuszeile; der kurze Titel steht in der Ladeanzeige
 const stepMsg = (n, title, slow) => t('Schritt {n} von 3: {txt}', { n, txt: slow ? t('{txt}, kann bis zu 2 Minuten dauern', { txt: title }) : title });
+// R6-246: fehlende Stadt am Feld zeigen, nicht nur als Meldung
+function markCity(bad) {
+  const c = $('city');
+  c.setAttribute('aria-invalid', String(bad)); bad ? c.setAttribute('aria-describedby', 'errMsg') : c.removeAttribute('aria-describedby');
+  if (bad) { if ($('formBody').classList.contains('collapsed')) $('formToggle').click(); c.focus(); }
+}
 async function run(pick, auto) {
   if ($('go').disabled) return; // läuft schon (z. B. Enter während der Suche)
   const city = $('city').value.trim();
   $('retry').hidden = true; $('choices').hidden = true; $('choices').innerHTML = '';
-  showAlert('');
-  if (!city || !people.length) { showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); return; }
+  showAlert(''); markCity(false);
+  if (!city || !people.length) { showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); if (!city) markCity(true); return; }
   saveForm();
   dispatchEvent(new Event('staymatch:run'));
   runCtrl = new AbortController();
@@ -1274,8 +1281,6 @@ function renderCompare() {
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
 }
 
-const POI_COLORS = { party: '#e0475b', chill: '#2fbf85', sights: '#7c6cf0', food: '#e6a23c', transit: '#4aa3df', shop: '#d36bd0', sport: '#3fb6b2', kids: '#f2c230', arts: '#c2562d', photo: '#e0709a', lux: '#b8860b', clubs: '#9b2fae', daily: '#8a6d3b' };
-const poiColor = k => POI_COLORS[k] || '#888'; // neue Kategorie ohne Farbe: grau statt unsichtbar (R6-311)
 // Kartenfilter (Person, Orte) einmal aufbauen
 function buildMapBar(ppl) {
   const sel = $('mapWho'), keep = sel.value;
@@ -1284,8 +1289,7 @@ function buildMapBar(ppl) {
   if ([...sel.options].some(o => o.value === want)) sel.value = want;
   $('mapWhoWrap').hidden = ppl.length < 2; // allein: Auswahl ist sinnlos
   if (!$('poiToggles').children.length) {
-    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> <i class="dot"></i>${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
-    $('poiToggles').querySelectorAll('.dot').forEach((d, i) => { d.style.background = poiColor(Object.keys(SM.CATEGORIES)[i]); });
+    $('poiToggles').innerHTML = Object.entries(SM.CATEGORIES).map(([k, c]) => `<label><input type="checkbox" data-poi="${k}"> ${SMMap.icon(k)} ${lab(c.label)}<span class="cnt muted"></span></label>`).join('');
     $('poiToggles').onchange = () => lastView && renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois);
   }
   if (mapPending) { buildMapBar.seeded = true; $('poiToggles').querySelectorAll('input').forEach(x => { x.checked = mapPending.m.includes(x.dataset.poi); }); }
@@ -1437,21 +1441,15 @@ function renderMap(ranked, geo, r = 800, pois = []) {
     .bindTooltip(t('Zentrum (Annahme)'), { permanent: true, direction: 'bottom', offset: [0, 6], className: 'centretip' });
   layer = L.layerGroup([...others, ...circles, box, ...pins, centre]).addTo(map);
   // Orte als Punkte (nur in den gezeigten Vierteln, höchstens 1500)
-  const dots = [], cell = r / 111320, idx = new Map(), cnt = {}; // Raster der gezeigten Viertel: nicht jede Entfernung neu rechnen
-  for (const a of ranked) { const k = `${Math.floor(a.lat / cell)},${Math.floor(a.lon / cell)}`; (idx.get(k) || idx.set(k, []).get(k)).push(a); }
-  const near = p => { const y = Math.floor(p.lat / cell), x = Math.floor(p.lon / cell); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) for (const a of idx.get(`${y + dy},${x + dx}`) || []) if (SM.distM(a, p) <= r) return true; return false; };
-  for (const p of pois) if (near(p)) cnt[p.cat] = (cnt[p.cat] || 0) + 1; // Zähler am Schalter: Orte in den gezeigten Vierteln
+  const { dots, cnt } = SMMap.pick(pois, ranked, r, on);
   $('poiToggles').querySelectorAll('input').forEach(x => { const n = x.parentElement.querySelector('.cnt'); if (n) n.textContent = ` (${(cnt[x.dataset.poi] || 0).toLocaleString(document.documentElement.lang || undefined)})`; });
   if (on.length) {
     const canvas = renderMap.canvas = renderMap.canvas || L.canvas({ padding: 0.3 }); // einmal anlegen, sonst wächst die Kartenebene
-    for (const p of pois) {
-      if (!on.includes(p.cat) || dots.length >= 1500) continue;
-      if (!near(p)) continue;
-      const m = L.circleMarker([p.lat, p.lon], { renderer: canvas, radius: 4, color: poiColor(p.cat), weight: 1, fillOpacity: 0.8 });
+    poiLayer = L.layerGroup(dots.map(p => {
+      const m = SMMap.marker(p, canvas);
       if (p.name) m.bindTooltip(escapeHtml(SM.placeName(p)));
-      dots.push(m);
-    }
-    poiLayer = L.layerGroup(dots).addTo(map);
+      return m;
+    })).addTo(map);
   }
 }
 
@@ -1537,7 +1535,7 @@ $('share').onclick = async () => {
   if (!anon && !initials) history.replaceState(null, '', await link); // Namen nicht unnötig in die Adresszeile (Verlauf, Lesezeichen)
 };
 // Alle lokalen Daten löschen (Namen, Gruppen, Favoriten, Reise, Städte-Cache): alles unter sm_, nach Rückfrage
-const clearStored = (keep = []) => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };
+const clearStored = (keep = []) => { dropTrip(); try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };
 const reloadClean = query => { history.replaceState(null, '', location.pathname + query); $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600); };
 $('wipeAll').onclick = () => {
   if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reisen)? Das lässt sich nicht rückgängig machen.'))) return;
@@ -1557,7 +1555,7 @@ $('restart').onclick = () => {
 }
 // Stadt im Feld geändert, Ergebnisse gehören aber zur alten Stadt
 $('city').addEventListener('input', () => {
-  $('choices').hidden = true; saveForm();
+  $('choices').hidden = true; saveForm(); markCity(false);
   const stale = lastData && cityId($('city').value) !== lastData.input;
   const note = !stale && lastData && lastData.staleNote; // Hinweis zum älteren Stand bleibt, solange die Ergebnisse passen
   $('stale').hidden = !stale && !note;
@@ -1605,11 +1603,21 @@ window.addEventListener('hashchange', () => {
 
 // Brücke zum Plugin: alle bewerteten Viertel + Gruppe speichern, Plugin übernimmt sie
 // Namen der Mitreisenden nur speichern, wenn ein Plugin sie liest; sonst alten Stand entfernen
+// R6-252: gesammelt schreiben (Tippen im Namensfeld rechnet laufend neu); alle Viertel bleiben, das Plugin ordnet jedes Inserat dem nächsten zu
+let tripTimer = null, tripJob = null;
+const flushTrip = () => { clearTimeout(tripTimer); const job = tripJob; tripJob = null; if (job) job(); };
+addEventListener('pagehide', flushTrip);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushTrip(); });
+const dropTrip = () => { clearTimeout(tripTimer); tripJob = null; };
 // Gespeicherte Reise läuft nach dem Abreisetag ab (Namen Dritter bleiben nicht liegen)
 const pruneTrip = () => { try { const tr = JSON.parse(localStorage.getItem('sm_trip') || 'null'); if (tr && SM.tripExpired(tr)) localStorage.removeItem('sm_trip'); } catch { try { localStorage.removeItem('sm_trip'); } catch {} } };
 pruneTrip();
 function saveTrip(geo, areas, ppl) {
+  dropTrip();
   if (!document.documentElement.dataset.staymatchExtension) { try { localStorage.removeItem('sm_trip'); } catch {} return; }
+  tripJob = () => writeTrip(geo, areas, ppl); tripTimer = setTimeout(flushTrip, 800);
+}
+function writeTrip(geo, areas, ppl) {
   const b = budgetNums();
   const v = JSON.stringify(SM.tripOf({ city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, nights: b.n, budget: b.total, ppl, wishes, areas }));
   try { localStorage.setItem('sm_trip', v); }
