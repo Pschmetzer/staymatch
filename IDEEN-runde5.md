@@ -193,7 +193,7 @@ Dateipfade: `ext/` = `extension/`.
 ## K. Daten und Städte 🟢
 
 - R5-151 🟠 `scripts/prefetch-cities.mjs`: Städteliste fest im Skript. Auslagern in `scripts/cities.json` (Name, Aliase, OSM-Relation, Sprachen). `web/app.js` baut die Chips aus `data/index.json`.
-- R5-152 🟠 Kein Mindestwert für `rows.length`, eine Teilantwort überschreibt eine gute Datei. Dateiname `norm(c)` ergibt „new york.json“ (Leerzeichen). Pause 30 s je Stadt ohne Wiederaufnahme.
+- [x] R5-152 🟠 Kein Mindestwert für `rows.length`, eine Teilantwort überschreibt eine gute Datei. Dateiname `norm(c)` ergibt „new york.json“ (Leerzeichen). Pause 30 s je Stadt ohne Wiederaufnahme. [dc-task:0752336831] Schon auf main: `scripts/prefetch-cities.mjs` verwirft Antworten unter 200 Zeilen oder unter 70 % der alten, der Dateiname nutzt Bindestriche (`new-york.json`), `--resume` setzt nach Abbruch fort. Nur abgehakt.
 - R5-153 🟠 Die Bounding-Box umfasst bei Paris und Barcelona auch Umland und Meer. Nach Verwaltungsgrenze filtern.
 - R5-154 🟠 Daten sind 0,5–1,7 MB je Stadt (zusammen ~10 MB) und liegen im Git. Aggregat je Viertel (wenige 10 KB) oder Auslieferung außerhalb des Repos. `Cache-Control` für `/data/*` fehlt.
 - R5-155 🟠 `web/vercel.json`: `immutable` ein Jahr auf `/fonts` und `/vendor` ohne Hash im Dateinamen, ein Leaflet-Update erreicht Stammnutzer nie. `robots.txt` lässt `/data/` crawlen. Kein `preconnect` für Kacheln, Nominatim, Overpass.
