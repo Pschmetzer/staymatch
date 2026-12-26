@@ -240,5 +240,5 @@ Plugin
 
 1. **Zuerst (klein, hohe Wirkung):** R5-1, R5-2, R5-3, R5-4 (Sicherheit), R5-9 und R5-10 (falscher Datenschutztext, Rechtslinks), R5-132 (Release ohne DOM-Tests), R5-26 (Rom). [x] [dc-task:2342203853] Alle Punkte waren schon auf main.
 2. **Danach:** R5-99 bis R5-102 (fertigen Parser verdrahten, Währung, Gästezahl, `buildTaste`), R5-41 (Tram), R5-32 bis R5-38 (Fehlauszeichnungen), R5-64 (Kontrast). [x] [dc-task:1823999422] Alle Punkte waren schon auf main.
-3. **Vor dem Store-Einreichen:** R5-20, R5-130, R5-131, R5-7, R5-19.
+3. **Vor dem Store-Einreichen:** R5-20, R5-130, R5-131, R5-7, R5-19. [x] [dc-task:2633152055] Schon auf main; R5-20 bleibt abgelehnt, bis der Betreiber eine Kontaktadresse liefert.
 4. **Später:** Features (L), Stadtseiten (R5-166), weitere Städte (R5-157).
