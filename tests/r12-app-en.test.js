@@ -42,6 +42,7 @@ function bootApp(lang, { url, storage = {} } = {}) {
 async function search(w, city) {
   const $ = id => w.document.getElementById(id);
   $('city').value = city;
+  $('budget').value = '800'; $('budget').dispatchEvent(new w.Event('input', { bubbles: true })); // ohne Budget kein Preis pro Nacht
   $('f').dispatchEvent(new w.Event('submit', { cancelable: true }));
   await until(() => !$('go').disabled);
   await tick(5);
