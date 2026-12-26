@@ -10,6 +10,7 @@
 | Overpass-API | Fair-Use der freiwilligen Server, Pausen zwischen Abfragen | `overpass-api.de` u. a. |
 | KI-erzeugte Bilder (BytePlus Lumina, GPT Image 2.5) | [BytePlus ModelArk: Terms and Conditions](https://docs.byteplus.com/en/docs/ModelArk/Terms_and_Conditions); Herkunft je Bild: [web/media/NOTICE.md](web/media/NOTICE.md), Prompts: [LUMINA-PROMPTS.md](LUMINA-PROMPTS.md) | `web/media/` |
 | jsdom (nur Tests) | MIT | `tests/package.json` |
+| ESLint (nur Entwicklung) | MIT | `tests/package.json` |
 
 ## Nominatim: wie die Regeln eingehalten werden
 | Regel | Viertel-Finder im Browser (`web/app.js`) | Vorab-Skript (`scripts/prefetch-cities.mjs`) |

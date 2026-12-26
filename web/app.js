@@ -210,7 +210,7 @@ function nameDone() {
   if (!typingName) return;
   typingName = false;
   const el = $('whatif'); el.setAttribute('aria-live', 'polite');
-  if (el.smMissed) setTimeout(() => { el.smMissed = false; el.innerHTML = el.innerHTML; }, 150);
+  if (el.smMissed) setTimeout(() => { el.smMissed = false; el.innerHTML = el.innerHTML; }, 150); // eslint-disable-line no-self-assign -- neu einsetzen, damit Screenreader es vorlesen
 }
 function renderPeople() {
   let dl = $('nameSuggest');

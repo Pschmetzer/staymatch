@@ -252,7 +252,7 @@ Ideen dazu:
 ## 8. Repo, Tests, CI, Doku 📦
 
 208. ✅ (Status: PR. `dev` und `test` gab es schon, `lint` neu) [dc-task:2602883836] 🟠 `package.json` mit Skripten `dev`, `test`, `lint`. (S)
-209. 🟠 ESLint + Prettier. (S)
+209. ✅ (Status: PR. ESLint mit Fehler-Regeln in `npm run lint` und CI) [rejected: Prettier – würde fast jede Datei umformatieren und mit allen offenen PRs kollidieren] [dc-task:1117735957] 🟠 ESLint + Prettier. (S)
 210. ✅ 🟠 GitHub Actions: Syntax-Check, Tests, Manifest-Validierung bei jedem PR. (S)
 211. 🟠 Playwright-Test der Web-App mit Test-CSV statt Live-Overpass. (M)
 212. 🟠 Test-HTML einer Airbnb-Seite (selbst gespeichert, nicht ins Repo – Urheberrecht) für lokale Plugin-Tests. (S)
