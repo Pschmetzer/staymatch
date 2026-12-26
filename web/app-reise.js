@@ -86,6 +86,16 @@
   api.WATER_URL = 'https://www.eea.europa.eu/en/topics/in-depth/bathing-water';
   api.beachQuery = at => query(`nwr["natural"="beach"]["name"]${around(30000, at)};`, 300);
 
+  // ---------- Tagesausflüge: Städte und Burgen mit Wikidata-Eintrag, grob bis 1 Stunde Fahrt ----------
+  api.dayTripQuery = at => query(`node["place"~"^(city|town)$"]["wikidata"]${around(55000, at)};nwr["historic"="castle"]["wikidata"]["name"]${around(55000, at)};`, 600);
+  // Grob geschätzt, keine Route: Straße 30 % länger als Luftlinie, 60 km/h, 10 Minuten aus der Stadt heraus
+  api.driveMin = m => Math.round((10 + m * 1.3 / 1000) / 5) * 5;
+  api.dayTrips = (found, center) => {
+    const all = api.nearest(found, center, Infinity).map(p => ({ ...p, min: api.driveMin(p.dist) })).filter(p => p.name && p.dist >= 12000 && p.min <= 60);
+    const pop = p => +p.tags.population || 0;
+    return { towns: all.filter(p => p.tags.place).sort((a, b) => pop(b) - pop(a) || a.dist - b.dist).slice(0, 6), castles: all.filter(p => p.tags.historic === 'castle').slice(0, 5) };
+  };
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -216,6 +226,16 @@
     const water = t('Wasserqualität: Karte der EU-Badegewässer');
     return (list(near.map(place)) || empty(t('Keinen Strand im Umkreis von 30 km gefunden.'))) + `<p>${link(api.WATER_URL, water)}</p>`;
   });
+
+  onDemand('rTrips', t('Tagesausflüge'), t('Ausflugsziele suchen'), esc(t('Städte und Burgen bis etwa 1 Stunde Fahrt, gerechnet ab der Stadtmitte. Fragt einen Overpass-Server von OpenStreetMap.')),
+    () => api.dayTripQuery(A.data().geo), (found, s) => {
+      const trips = api.dayTrips(found, s.d.geo);
+      const drive = min => t('etwa {min} Min. mit dem Auto', { min });
+      const item = p => `${osm(p)} · ${drive(p.min)}`;
+      const towns = t('Städte'), castles = t('Burgen und Schlösser'), note = t('Fahrzeit grob aus der Luftlinie geschätzt. Prüfe die echte Verbindung, vor allem mit Bahn oder Fähre.');
+      const html = (trips.towns.length ? `<h3>${towns}</h3>${list(trips.towns.map(item))}` : '') + (trips.castles.length ? `<h3>${castles}</h3>${list(trips.castles.map(item))}` : '');
+      return html ? `${html}<p class="hint">${note}</p>` : empty(t('Keine Ausflugsziele in dieser Entfernung gefunden.'));
+    });
 
   function render() {
     const s = state();

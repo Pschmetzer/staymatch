@@ -93,3 +93,12 @@ test('Strände: keine Abfrage ohne Klick, dann nach Entfernung mit Link zur Wass
   assert.match($('rBeach').querySelector('li').textContent, /^Praia <Nah>/); // Name bleibt Text
   assert.ok($('rBeach').querySelector('a[href^="https://www.eea.europa.eu/"]'));
 });
+
+test('Tagesausflüge: zu nah und über 1 Stunde fällt weg, große Städte zuerst', () => {
+  const p = (name, lat, tags) => ({ name, lat, lon: 0, tags });
+  const r = T.dayTrips([p('Vorort', 0.05, { place: 'town' }), p('Klein', 0.2, { place: 'town', population: '5000' }), p('Groß', 0.3, { place: 'city', population: '90000' }),
+    p('Zu weit', 0.6, { place: 'city', population: '900000' }), p('Burg', 0.15, { historic: 'castle' })], { lat: 0, lon: 0 });
+  assert.deepEqual(r.towns.map(x => x.name), ['Groß', 'Klein']);
+  assert.deepEqual(r.castles.map(x => x.name), ['Burg']);
+  assert.ok(r.towns[0].min <= 60 && r.towns[0].min % 5 === 0);
+});

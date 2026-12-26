@@ -36,6 +36,14 @@
     'Benannte Strände bis 30 km, nach Entfernung. Fragt einen Overpass-Server von OpenStreetMap.': 'Named beaches within 30 km, by distance. Queries an OpenStreetMap Overpass server.',
     'Wasserqualität: Karte der EU-Badegewässer': 'Water quality: EU bathing water map',
     'Keinen Strand im Umkreis von 30 km gefunden.': 'No beach found within 30 km.',
+    'Tagesausflüge': 'Day trips',
+    'Ausflugsziele suchen': 'Find day trips',
+    'Städte und Burgen bis etwa 1 Stunde Fahrt, gerechnet ab der Stadtmitte. Fragt einen Overpass-Server von OpenStreetMap.': 'Towns and castles up to about 1 hour’s drive, measured from the city centre. Queries an OpenStreetMap Overpass server.',
+    'etwa {min} Min. mit dem Auto': 'about {min} min by car',
+    'Städte': 'Towns',
+    'Burgen und Schlösser': 'Castles and palaces',
+    'Fahrzeit grob aus der Luftlinie geschätzt. Prüfe die echte Verbindung, vor allem mit Bahn oder Fähre.': 'Travel time is a rough estimate from the straight-line distance. Check the real connection, especially by train or ferry.',
+    'Keine Ausflugsziele in dieser Entfernung gefunden.': 'No day trips found at this distance.',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
