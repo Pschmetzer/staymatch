@@ -12,9 +12,10 @@ export const MIN_SHARE = 0.7; // neue Datei braucht mindestens 70 % der Zeilen d
 export const COORD_DIGITS = 5;
 export const BBOX_DIGITS = 6;
 export const BBOX_MARGIN = 0.01; // Overpass-Mittelpunkte großer Flächen dürfen so weit über den Rand ragen
-export const WIDE_MARGIN = 0.06;
+export const WIDE_MARGIN = 0.06, RUNWAY_MARGIN = 0.11;
 // Zeilen, die auch außerhalb der Suchfläche zählen (siehe overpassQuery in core.js)
-export const isWide = (fields, r) => r[fields.indexOf('highway')] === 'motorway_junction';
+export const wideMargin = (fields, r) => (r[fields.indexOf('aeroway')] === 'runway' ? RUNWAY_MARGIN : r[fields.indexOf('highway')] === 'motorway_junction' ? WIDE_MARGIN : null);
+export const isWide = (fields, r) => wideMargin(fields, r) !== null;
 export const NAME_WARN = 80; // längere Namen brechen in Popups und Stadtseiten um
 export const LICENSE = 'ODbL-1.0';
 export const ATTRIBUTION = '© OpenStreetMap-Mitwirkende';
@@ -46,7 +47,7 @@ export function normalizeRows(fields, rows, bbox) {
     if (r0.length !== fields.length) { stats.empty++; continue; }
     const r = r0.map(x => (x == null ? '' : x));
     const lat = round(r[0], COORD_DIGITS), lon = round(r[1], COORD_DIGITS);
-    const [my, mx] = isWide(fields, r) ? [WIDE_MARGIN, WIDE_MARGIN * 1.4] : [m, m]; // R7-626: Auffahrten liegen oft außerhalb
+    const far = wideMargin(fields, r), [my, mx] = far ? [far, far * 1.4] : [m, m]; // R7-626/630: Auffahrten und Startbahnen liegen oft außerhalb
     if (!(lat >= s - my && lat <= n + my && lon >= w - mx && lon <= e + mx)) { stats.outside++; continue; }
     r[0] = lat; r[1] = lon;
     if ('name' in I) r[I.name] = cleanName(r[I.name]);
@@ -54,6 +55,7 @@ export function normalizeRows(fields, rows, bbox) {
     for (const f of ['name:de', 'name:en']) if (f in I) { const x = cleanName(r[I[f]]); r[I[f]] = x === r[I.name] ? '' : x; }
     if ('place' in I && r[I.place] && !C.PLACE_TYPES.includes(r[I.place])) { r[I.place] = ''; stats.placeCleared++; }
     if ('wikidata' in I) r[I.wikidata] = r[I.wikidata] ? 1 : '';
+    if ('ref' in I && !(('aeroway' in I) && r[I.aeroway] === 'runway')) r[I.ref] = ''; // R7-630: nur die Bahnnummer wird gelesen
     const isArea = 'place' in I && r[I.place] && r[I.name];
     const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`));
     if (!isArea && !hasCat) { stats.empty++; continue; }

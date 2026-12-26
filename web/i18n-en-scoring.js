@@ -6,6 +6,7 @@
     'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
     'Das spricht dafür: {list}': 'In its favour: {list}',
     'Versorgung': 'Supplies',
+    'In Verlängerung einer Startbahn ({km} km): Fluglärm möglich, grob geschätzt.': 'In line with a runway ({km} km): aircraft noise possible, rough estimate.',
     'Kirche im Umkreis von 150 m: Glockenläuten kann Langschläfer wecken.': 'Church within 150 m: bells may wake late sleepers.',
     'Auffahrten/Parkhäuser': 'Motorway junctions/car parks',
     'Autobahn-Auffahrt {km} km, Parkhäuser im Umkreis: {n}': 'Motorway junction {km} km, car parks nearby: {n}',

@@ -51,7 +51,7 @@
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
-  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'place_of_worship']];
+  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'place_of_worship'], ['aeroway', 'runway']];
   // @web-only-end
 
   // Radien in Metern
@@ -91,9 +91,9 @@
   const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'religion', 'bells'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'religion', 'bells', 'aeroway', 'ref'];
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['highway', 'wheelchair', 'dog', 'name:de', 'name:en', 'religion', 'bells'];
+  const OPTIONAL_FIELDS = ['highway', 'wheelchair', 'dog', 'name:de', 'name:en', 'religion', 'bells', 'aeroway', 'ref'];
 
   // @web-only-end
   function distM(a, b) {
@@ -144,6 +144,9 @@
     // R7-626: nur Parkhäuser und Tiefgaragen; Auffahrten auch etwas außerhalb der Fläche (ca. 5 km), dort liegen sie meist
     const wide = [bbox[0] - WIDE[0], bbox[1] - WIDE[1], bbox[2] + WIDE[0], bbox[3] + WIDE[1]].map(x => x.toFixed(4)).join(',');
     const extra = [`nwr["amenity"="parking"]["parking"~"^(multi-storey|underground)$"]["access"!~"^(private|no)$"](${b});`, `node["highway"="motorway_junction"](${wide});`];
+    // R7-630: Startbahnen bis ca. 10 km außerhalb, ihre Einflugschneise reicht in die Stadt
+    const far = [bbox[0] - 2 * WIDE[0], bbox[1] - 2 * WIDE[1], bbox[2] + 2 * WIDE[0], bbox[3] + 2 * WIDE[1]].map(x => x.toFixed(4)).join(',');
+    extra.push(`way["aeroway"="runway"](${far});`);
     const cols = FIELDS.slice(2).map(f => (f.includes(':') ? `"${f}"` : f)).join(','); // Spalten mit „:“ brauchen Anführungszeichen
     return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${[...lines.map(l => `    ${l}(${b});`), ...extra.map(l => '    ' + l)].join('\n')}\n  );out center qt;`;
   }

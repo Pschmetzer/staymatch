@@ -69,3 +69,13 @@ test('R7-629 Kirchenglocken: christliche Kirchen bis 150 m, ohne bells=no; die W
   SM.scoreAreas(areas, d.pois, 800);
   assert.deepEqual(areas.map(a => a.church), [1, 0]);
 });
+
+test('R7-630 Flugschneise: nur in Verlängerung der Bahn und unter 10 km', () => {
+  assert.match(C.overpassQuery([48, 11, 48.1, 11.1]), /way\["aeroway"="runway"\]\(47\.9000,10\.8600,48\.2000,11\.2400\)/);
+  const d = SM.buildData([{ lat: '48', lon: '11', aeroway: 'runway', ref: '09L/27R' }, { lat: '48.2', lon: '11', aeroway: 'runway' }]);
+  const east = m => ({ lat: 48, lon: 11 + m / (111320 * Math.cos(48 * Math.PI / 180)) });
+  const areas = [east(5000), east(-8000), east(12000), { lat: 48 + 3000 / 111320, lon: 11 }, { lat: 48.21, lon: 11 }];
+  SM.scoreAreas(areas, d.pois, 800);
+  assert.ok(Math.abs(areas[0].flight - 5000) < 20 && Math.abs(areas[1].flight - 8000) < 20);
+  assert.deepEqual(areas.slice(2).map(a => a.flight), [null, null, null], 'zu weit, daneben, Bahn ohne Nummer');
+});

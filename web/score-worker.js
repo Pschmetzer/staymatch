@@ -11,6 +11,6 @@ self.onmessage = (e) => {
   if (m.type !== 'score') return;
   try {
     self.StayMatch.scoreAreas(areas, pois, m.radius);
-    self.postMessage({ type: 'scored', id: m.id, res: areas.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, junction: a.junction, garages: a.garages, church: a.church, norm: a.norm, nearNorm: a.nearNorm })) });
+    self.postMessage({ type: 'scored', id: m.id, res: areas.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, junction: a.junction, garages: a.garages, church: a.church, flight: a.flight, norm: a.norm, nearNorm: a.nearNorm })) });
   } catch (err) { self.postMessage({ type: 'error', id: m.id, message: String(err && err.message || err) }); }
 };

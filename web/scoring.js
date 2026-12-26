@@ -195,7 +195,12 @@
     }
     // R7-629: Kirchen in Hörweite (150 m), nur ein Hinweis, ohne Einfluss auf die Wertung
     const sites = pois.sites || [];
-    for (const a of areas) a.church = sites.filter(x => x.kind === 'church' && distM(a, x) <= CHURCH_M).length;
+    const runways = sites.filter(x => x.kind === 'runway');
+    for (const a of areas) {
+      a.church = sites.filter(x => x.kind === 'church' && distM(a, x) <= CHURCH_M).length;
+      const near = runways.map(rw => underApproach(a, rw)).filter(d => d !== null); // R7-630
+      a.flight = near.length ? Math.min(...near) : null;
+    }
     return areas;
   }
 
@@ -565,7 +570,21 @@
   }
   // Zeilen → Viertel (nur PLACE_TYPES mit Namen, Plätze zählen als Orte) und Orte je Kategorie (ohne Doppelte); Logik im Kern
   // R7-629: Kirchen (christlich, außer bells=no; das Tag selbst steht in OpenStreetMap nur selten)
-  const noiseSites = extras => (extras || []).filter(x => x.kind === 'place_of_worship' && x.tags?.religion === 'christian' && x.tags.bells !== 'no').map(x => ({ lat: x.lat, lon: x.lon, kind: 'church' }));
+  // R7-630: Startbahnen mit Richtung aus der Bahnnummer („09L/27R“ = 90°); ohne Nummer keine Aussage
+  const RUNWAY_REF = /^\s*(0?[1-9]|[12]\d|3[0-6])[LRC]?(?!\d)/;
+  const noiseSites = extras => (extras || []).flatMap(x => {
+    if (x.kind === 'place_of_worship') return x.tags?.religion === 'christian' && x.tags.bells !== 'no' ? [{ lat: x.lat, lon: x.lon, kind: 'church' }] : [];
+    const m = x.kind === 'runway' ? RUNWAY_REF.exec(x.tags?.ref || '') : null;
+    return m ? [{ lat: x.lat, lon: x.lon, kind: 'runway', heading: +m[1] * 10 }] : [];
+  });
+  // Abstand zur Bahnmitte in Metern, wenn der Punkt in der Verlängerung liegt (bis 10 km, seitlich höchstens 1,2 km: die Nummer ist auf 10° gerundet), sonst null
+  const FLIGHT_M = 10000, FLIGHT_SIDE = 1200;
+  function underApproach(a, rw) {
+    const ky = 111320, kx = ky * Math.cos(rw.lat * Math.PI / 180), h = rw.heading * Math.PI / 180;
+    const x = (a.lon - rw.lon) * kx, y = (a.lat - rw.lat) * ky;
+    const along = Math.abs(x * Math.sin(h) + y * Math.cos(h)), side = Math.abs(x * Math.cos(h) - y * Math.sin(h));
+    return along <= FLIGHT_M && side <= FLIGHT_SIDE ? Math.round(Math.hypot(x, y)) : null;
+  }
   function buildData(rows) {
     const { areas, raw, extras } = C.splitRows(rows, categoriesOf);
     const pois = dedupePois(raw);
@@ -821,6 +840,7 @@
     const carRow = !usedCats.includes('car') ? '' : mu(ico('🚗') + ' ' + (a.junction != null ? t('Autobahn-Auffahrt {km} km, Parkhäuser im Umkreis: {n}', { km: dec(a.junction / 1000), n: a.garages })
       : t('Keine Autobahn-Auffahrt im Umkreis von 5 km, Parkhäuser im Umkreis: {n}', { n: a.garages })));
     const churchRow = a.church ? mu(ico('⛪') + ' ' + t('Kirche im Umkreis von 150 m: Glockenläuten kann Langschläfer wecken.')) : '';
+    const flightRow = a.flight == null ? '' : mu(ico('✈️') + ' ' + t('In Verlängerung einer Startbahn ({km} km): Fluglärm möglich, grob geschätzt.', { km: dec(a.flight / 1000) }));
     const neigh = pool.filter(x => x !== a && !ranked.includes(x) && distM(a, x) < minDist).slice(0, 3)
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
@@ -842,6 +862,7 @@
       ${mu(where)}
       ${carRow}
       ${churchRow}
+      ${flightRow}
       ${hl.length ? mu(t('In der Nähe: {list}', { list: hl.map(p => `<a class="sub2" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}" target="_blank" rel="noopener">${escapeHtml(placeName(p))}<span class="sr"> ${t('(neuer Tab)')}</span></a>`).join(', ') })) : ''}
       ${neigh.length ? mu(t('Gehört zur selben Gegend: {list}', { list: neigh.join(', ') })) : ''}
       </details>
