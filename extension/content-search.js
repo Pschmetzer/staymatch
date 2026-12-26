@@ -305,7 +305,7 @@
     const fl = stored.friendLikes || {};
     for (const l of ranked) if (fl[l.id]?.length) { const line = t('search.friendLikes', { names: fl[l.id].join(', '), n: fl[l.id].length }); l.rank.info.push(line); (l.rank.src ||= {})[line] = 'note'; }
     const centre = mapCentre(location.href);
-    if (centre) for (const l of ranked) if (l.lat != null && l.lon != null) l.rank.info.push(t('search.mapDistance', { km: I18n.dec((window.StayMatchCore.distM(centre, l) / 1000).toFixed(1)) }));
+    if (centre) for (const l of ranked) if (l.lat != null && l.lon != null) l.rank.info.push(t('search.mapDistance', { d: I18n.far(window.StayMatchCore.distM(centre, l)) }));
     // R7 E: Zähler „heute bewertet“ fürs Popup (nur Zahlen, nie gesendet)
     if (!(settings.pauseUntil > Date.now())) {
       const day = new Date().toISOString().slice(0, 10), st = stored.stats?.day === day ? stored.stats : { day, rated: 0, opened: 0, ids: [] };
@@ -550,7 +550,7 @@
   function distanceLine(area) {
     if (area?.dist == null) return null;
     const m = Math.round(area.dist / 50) * 50;
-    return h('div', { class: 'muted dist' }, t('search.distance', { d: m >= 1000 ? `${I18n.dec((area.dist / 1000).toFixed(1))} km` : `${m} m`, name: area.name }));
+    return h('div', { class: 'muted dist' }, t('search.distance', { d: m >= 1000 ? I18n.far(area.dist) : I18n.dist(m), name: area.name }));
   }
 
   const trustLabel = l => (l.badges || []).filter(b => R.isTrusted({ badges: [b] })).map(R.badgeLabel).join(' · ');

@@ -27,7 +27,12 @@
     return null;
   }
   const locale = () => browserTag() || (lang() === 'en' ? 'en-GB' : 'de');
-  const api = { t, add, lang, dict, missing, locale, fill };
+  // IDEEN 842: Meilen für Browser aus den USA und Großbritannien (nur mit englischer Oberfläche), sonst Meter und Kilometer
+  const miles = () => /^en-(US|GB)$/.test(browserTag() || '');
+  const oneDecimal = x => new Intl.NumberFormat(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x);
+  const far = m => miles() ? `${oneDecimal(Math.max(0.1, m / 1609.344))} mi` : `${oneDecimal(m / 1000)} km`; // weite Strecken
+  const dist = m => miles() ? far(m) : `${m} m`; // Meter bleiben Meter, wie bisher
+  const api = { miles, dist, far, t, add, lang, dict, missing, locale, fill };
   root.StayMatchI18n = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -326,8 +326,8 @@
     if (w && w.gap >= 0.25) return w.kind === 'missing' ? t('Größter Nachteil: wenig {label} ({count} im Umkreis).', w) : t('Größter Nachteil: viel {label} ({count} im Umkreis).', w);
     const tr = a.nearest && a.nearest.transit;
     if (a.nearest && tr == null) return t('Größter Nachteil: keine Bahn im Umkreis von 1,5 km.');
-    if (tr != null && tr > 800) return t('Größter Nachteil: weit zur Bahn ({m} m).', { m: tr });
-    if (a.centerDist > 4000) return t('Größter Nachteil: weit vom Zentrum ({km} km).', { km: dc(Math.round(a.centerDist / 100) / 10) });
+    if (tr != null && tr > 800) return t('Größter Nachteil: weit zur Bahn ({d}).', { d: I.dist(tr) });
+    if (a.centerDist > 4000) return t('Größter Nachteil: weit vom Zentrum ({d}).', { d: I.far(a.centerDist) });
     return '';
   }
 
@@ -863,8 +863,8 @@
     const parts = solo ? breakdown(a.norm, ppl[0].w, a.group.total, ppl[0]) : [];
     const solobd = solo && parts.length ? mu(t('So setzt sich der Wert zusammen: {parts}', { parts: parts.map(x => `${escapeHtml(x.label)} <b class="${x.pts > 0 ? 'pos' : 'neg'}">${x.pts > 0 ? '+' : ''}${x.pts}</b>`).join(' · ') })) : '';
     const c = a.counts, tr = a.nearest && a.nearest.transit;
-    const mi = m => I.lang() === 'en' && m > 80 ? ` (${dec(m / 1609.344)} mi)` : ''; // R6-227: auf /en/app zusätzlich Meilen
-    const pros = strengths(a, ppl, stats).map(kk => kk === 'transit' && tr != null ? t('Bahn {m} m{mi}', { m: tr, mi: mi(tr) })
+    const mi = m => I.lang() === 'en' && !I.miles() && m > 80 ? ` (${dec(m / 1609.344)} mi)` : ''; // R6-227: auf /en/app zusätzlich Meilen
+    const pros = strengths(a, ppl, stats).map(kk => kk === 'transit' && tr != null ? t('Bahn {d}{mi}', { d: I.dist(tr), mi: mi(tr) })
       : `${c[kk]} ${LABELS[kk][1]}${stats[kk] ? ` ${t('(Ø {n})', { n: stats[kk] })}` : ''}`).join(', ');
     // Alle Personen unter 60 erklären, nicht nur die schwächste
     const whys = ppl.map((p, j) => ({ p, j, s: a.group.scores[j] })).filter(x => x.s < 60).sort((x, y) => x.s - y.s).slice(0, 3).map(({ p, j, s }) => {
@@ -893,7 +893,7 @@
     const ad = a.anchorDist, arrRow = ad == null ? '' : `<div><span>${ico('🧳')} ${arrT}<span class="sr">: ${pct(arrivalScore(ad))}</span></span><span class="bar" aria-hidden="true"><i data-w="${arrivalScore(ad)}"></i></span></div>`;
     const countsLine = Object.keys(CATEGORIES).filter(kk => CORE_CATS.includes(kk) || usedCats.includes(kk))
       .map(kk => `${ico(LABELS[kk][0])} ${c[kk]} ${LABELS[kk][1]}${stats[kk] ? ` ${t('(Ø {n})', { n: stats[kk] })}` : ''}`).join(' · ');
-    const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m{mi}', { m: tr, mi: mi(tr) }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum{mi}', { km: dec(a.centerDist / 1000), mi: mi(a.centerDist) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { km: dec(ad / 1000), mi: mi(ad), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
+    const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {d}{mi}', { d: I.dist(tr), mi: mi(tr) }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{d} zum Zentrum{mi}', { d: I.far(a.centerDist), mi: mi(a.centerDist) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{d} zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { d: I.far(ad), mi: mi(ad), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
     const neigh = pool.filter(x => x !== a && !ranked.includes(x) && distM(a, x) < minDist).slice(0, 3)
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
@@ -1371,13 +1371,13 @@
     if (a && b) q.push(t('Lieber mehr {a} ({an}) oder mehr {b} ({bn})?', { a: lbl(a.k), an: A.name, b: lbl(b.k), bn: B.name }));
     else if (a) q.push(t('Ist euch mehr {a} in {an} wichtig, oder reicht {bn}?', { a: lbl(a.k), an: A.name, bn: B.name }));
     const ta = A.nearest && A.nearest.transit, tb = B.nearest && B.nearest.transit;
-    if (A.centerDist != null && B.centerDist != null && Math.abs(A.centerDist - B.centerDist) > 800) q.push(t('Wie wichtig ist die Nähe zum Zentrum ({an} {ak} km, {bn} {bk} km)?', { an: A.name, ak: dc((A.centerDist / 1000).toFixed(1)), bn: B.name, bk: dc((B.centerDist / 1000).toFixed(1)) }));
-    else if (ta != null && tb != null && Math.abs(ta - tb) > 250) q.push(t('Wie wichtig ist der kurze Weg zur Bahn ({an} {ta} m, {bn} {tb} m)?', { an: A.name, ta, bn: B.name, tb }));
+    if (A.centerDist != null && B.centerDist != null && Math.abs(A.centerDist - B.centerDist) > 800) q.push(t('Wie wichtig ist die Nähe zum Zentrum ({an} {ak}, {bn} {bk})?', { an: A.name, ak: I.far(A.centerDist), bn: B.name, bk: I.far(B.centerDist) }));
+    else if (ta != null && tb != null && Math.abs(ta - tb) > 250) q.push(t('Wie wichtig ist der kurze Weg zur Bahn ({an} {ta}, {bn} {tb})?', { an: A.name, ta: I.dist(ta), bn: B.name, tb: I.dist(tb) }));
     return q.slice(0, 2);
   }
   function areasText(list, { city = '', ppl = [], md = false, emoji = true, questions = true, stamp = '' } = {}) {
-    const km = a => a.centerDist != null ? `${dc((a.centerDist / 1000).toFixed(1))} km` : '?';
-    const tr = a => a.nearest && a.nearest.transit != null ? `${a.nearest.transit} m` : t('weit');
+    const km = a => a.centerDist != null ? I.far(a.centerDist) : '?';
+    const tr = a => a.nearest && a.nearest.transit != null ? I.dist(a.nearest.transit) : t('weit');
     const head = (emoji ? '🏘️ ' : '') + (city ? t('Passende Viertel in {city}', { city }) : t('Passende Viertel')) + (ppl.length > 1 ? ' ' + t('für {n} Personen', { n: ppl.length }) : '');
     const rows = list.slice(0, 5);
     const body = md

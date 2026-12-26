@@ -33,3 +33,17 @@ test('841: Dezimalzeichen kommt aus Intl, Nachkommastellen bleiben', () => {
   assert.equal(engine('shared/i18n.js', ['de-CH'], 'de').dec('1.5'), '1.5');
   assert.equal(engine('shared/i18n.js', ['en-US'], 'en').dec('1234.5'), '1234.5');
 });
+
+test('842: Meilen für USA und Großbritannien, sonst Meter und Kilometer', () => {
+  for (const f of FILES) {
+    for (const l of ['en-US', 'en-GB']) {
+      const I = engine(f, [l], 'en');
+      assert.equal(I.dist(235), '0.1 mi', f);
+      assert.equal(I.far(2200), '1.4 mi', f);
+      assert.equal(I.dist(5), '0.1 mi', f);
+    }
+    assert.equal(engine(f, ['de-DE'], 'de').dist(235), '235 m', f);
+    assert.equal(engine(f, ['de-DE'], 'de').far(2200), '2,2 km', f);
+    assert.equal(engine(f, ['en-IE'], 'en').far(2200), '2.2 km', f);
+  }
+});

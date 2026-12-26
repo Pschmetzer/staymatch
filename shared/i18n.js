@@ -54,6 +54,11 @@
     const d = (m[1] || '').length;
     return new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false }).format(Number(s));
   };
+  // IDEEN 842: Meilen für Browser aus den USA und Großbritannien (nur mit englischer Oberfläche), sonst Meter und Kilometer
+  const miles = () => /^en-(US|GB)$/.test(browserTag() || '');
+  const oneDecimal = x => new Intl.NumberFormat(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x);
+  const far = m => miles() ? `${oneDecimal(Math.max(0.1, m / 1609.344))} mi` : `${oneDecimal(m / 1000)} km`; // weite Strecken
+  const dist = m => miles() ? far(m) : `${m} m`; // Meter bleiben Meter, wie bisher
   const date = (d, opts) => new Date(d).toLocaleDateString(locale(), opts);
   const dateTime = (d, opts) => new Date(d).toLocaleString(locale(), opts);
   const num = (n, opts) => Number(n).toLocaleString(locale(), opts);
@@ -68,7 +73,7 @@
     try { if (doc.documentElement) doc.documentElement.lang = lang(); } catch {}
   }
 
-  const api = { apply, t, setLang, lang, add, has, locale, dec, date, dateTime, num, DICT, LANGS };
+  const api = { miles, dist, far, apply, t, setLang, lang, add, has, locale, dec, date, dateTime, num, DICT, LANGS };
   root.StayMatchI18n = api;
   if (typeof module === 'object' && module.exports) { module.exports = api; try { require('./strings.js'); } catch {} } // Node: Wörterbücher mitladen
 })(typeof window !== 'undefined' ? window : globalThis);

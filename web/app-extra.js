@@ -152,7 +152,7 @@
       const lf = SM.lateFood(a, v.pois, v.r);
       if (lf.known >= 5) { const lfT = t('Nach 22 Uhr offen: {k} von {n} Restaurants mit bekannten Zeiten (Küche kann früher schließen)', { k: lf.late, n: lf.known }); rows.push(`<div class="muted">🌙 ${lfT}</div>`); }
       const dc = SM.discounters(a, v.pois, v.r);
-      if (dc) { const dcT = t('Discounter {d} m ({name}), {k} von {n} Supermärkten im Umkreis', { d: dc.d, name: esc(dc.name), k: dc.count, n: dc.total }); rows.push(`<div class="muted">💶 ${dcT}</div>`); }
+      if (dc) { const dcT = t('Discounter {d} ({name}), {k} von {n} Supermärkten im Umkreis', { d: I.dist(dc.d), name: esc(dc.name), k: dc.count, n: dc.total }); rows.push(`<div class="muted">💶 ${dcT}</div>`); }
       const pd = SM.pedestrianStreets(a, A.data().extras, v.r);
       if (pd.length) { const pdT = t('Fußgängerzonen im Umkreis: {n}. Ruhig und kinderfreundlich, mit Auto schwierig.', { n: pd.length }); rows.push(`<div class="muted">🚶 ${pdT}</div>`); }
       const sq = SM.squares(a, A.data().extras, v.r);
@@ -161,13 +161,13 @@
       const csT = t('{p} Parks und Gärten, {c} Cafés (getrennt gezählt)', { p: cs.parks, c: cs.cafes }), csHint = cs.cafesOnly ? ' · ' + t('Viele Cafés, aber kein Park im Umkreis') : '';
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);
       const bd = SM.beachDistance(a, v.pois);
-      if (bd != null) { const bdT = t('Strand {m} m (Luftlinie)', { m: bd }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
+      if (bd != null) { const bdT = t('Strand {d} (Luftlinie)', { d: I.dist(bd) }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
       if (f.market) {
         const md = SM.marketDay(a, v.pois, v.r, $('checkin').value, $('checkout').value), mn = m => m.name ? ` (${esc(m.name)})` : '';
         let mk;
-        if (md && md.closed) mk = t('Markt {d} m{name}, an euren Tagen geschlossen', { d: f.market.d, name: mn(f.market) });
-        else if (md) mk = t('{day}: Markt {d} m{name}', { day: new Date(md.date).toLocaleDateString(I.locale(), { weekday: 'long', timeZone: 'UTC' }), d: md.d, name: mn(md) });
-        else mk = t('Markt {d} m{name}, Öffnungstage bitte vor Ort prüfen', { d: f.market.d, name: mn(f.market) });
+        if (md && md.closed) mk = t('Markt {d}{name}, an euren Tagen geschlossen', { d: I.dist(f.market.d), name: mn(f.market) });
+        else if (md) mk = t('{day}: Markt {d}{name}', { day: new Date(md.date).toLocaleDateString(I.locale(), { weekday: 'long', timeZone: 'UTC' }), d: I.dist(md.d), name: mn(md) });
+        else mk = t('Markt {d}{name}, Öffnungstage bitte vor Ort prüfen', { d: I.dist(f.market.d), name: mn(f.market) });
         rows.push(`<div class="muted">🧺 ${mk}</div>`);
       }
       if (i === 0 && sens && sens.startsWith(a.name)) rows.push(`<div>🎚️ ${esc(sens)}</div>`); // nur wenn Platz 1 der Karte auch Platz 1 der Wertung ist (andere Sortierung)
