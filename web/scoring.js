@@ -227,25 +227,30 @@
     }
     return areas;
   }
-  // Bonuspunkte aus Angaben, die nicht in jeder Datei stehen (R7-722, R7-723). Ohne die Angaben: kein Bonus, keine Zeile.
+  // Bonuspunkte aus Angaben, die nicht in jeder Datei stehen (R7-722 bis R7-724). Ohne die Angaben: kein Bonus, keine Zeile.
   // Sie zählen nur für passende Personen, nie bei eigenen Reglern.
-  const FREE_MAX = 5, UNI_POINTS = 3;
+  const FREE_MAX = 5, UNI_POINTS = 3, WATER_POINTS = 2, WATER_MAX = 4, WATER_SAME = 100;
   const isBudget = p => !!p && !p.custom && (p.type === 'backpacker' || p.type2 === 'backpacker');
-  function annotateBonus(areas, pois, extras, r = RADIUS.area) {
+  const isFamily = p => !!p && !p.custom && (p.type === 'family' || p.type2 === 'family');
+  // Wasserspielplätze zählen nur bei Anreise im Juni, Juli oder August. Mehrere Geräte eines Platzes zählen einmal.
+  function annotateBonus(areas, pois, extras, r = RADIUS.area, checkin = '') {
     const free = pois.filter(p => p.cat === 'sights' && p.tags && p.tags.fee === 'no');
     const uni = (extras || []).filter(x => x.kind === 'university');
+    const water = [];
+    if (/^\d{4}-0[678]-/.test(checkin)) for (const x of extras || []) if ((x.kind === 'splash_pad' || x.kind === 'water') && !water.some(w => distM(w, x) < WATER_SAME)) water.push(x);
     const count = (a, list) => list.reduce((n, p) => n + (Math.abs(p.lat - a.lat) <= r / 111320 * 1.1 && distM(a, p) <= r ? 1 : 0), 0);
     for (const a of areas) {
-      a.bonus = { free: count(a, free), uni: count(a, uni) > 0 }; // Campus-Gebäude einzeln eingetragen: nur „gibt es“ zählt
+      a.bonus = { free: count(a, free), uni: count(a, uni) > 0, water: count(a, water) }; // Campus-Gebäude einzeln eingetragen: nur „gibt es“ zählt
       if (a.norm) Object.defineProperty(a.norm, 'bonus', { value: a.bonus, enumerable: false, configurable: true, writable: true });
     }
     return areas;
   }
-  const freeLabel = () => t('Ohne Eintritt'), uniLabel = () => t('Hochschule in der Nähe');
+  const freeLabel = () => t('Ohne Eintritt'), uniLabel = () => t('Hochschule in der Nähe'), waterLabel = () => t('Wasserspielplatz im Sommer');
   function bonusHits(norm, person) {
     const b = norm.bonus, out = [];
     if (b && b.free && isBudget(person)) out.push({ key: 'free', label: freeLabel(), pts: Math.min(FREE_MAX, b.free) });
     if (b && b.uni && isBudget(person)) out.push({ key: 'uni', label: uniLabel(), pts: UNI_POINTS });
+    if (b && b.water && isFamily(person)) out.push({ key: 'water', label: waterLabel(), pts: Math.min(WATER_MAX, b.water * WATER_POINTS) });
     return out;
   }
 
@@ -855,7 +860,7 @@
     </article>`;
   }
 
-  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

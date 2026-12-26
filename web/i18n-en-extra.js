@@ -70,6 +70,8 @@
     'Antwerpen': 'Antwerp',
     'Málaga': 'Málaga',
     '1 Hostel im Umkreis': '1 hostel nearby',
+    '1 Wasserspielplatz im Umkreis': '1 water playground nearby',
+    '{n} Wasserspielplätze im Umkreis': '{n} water playgrounds nearby',
     'Hochschule im Umkreis: oft günstiges Essen und junges Publikum': 'University nearby: often cheap food and a young crowd',
     '1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)': '1 sight with free entry (according to OpenStreetMap)',
     '{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)': '{n} sights with free entry (according to OpenStreetMap)',

@@ -51,6 +51,7 @@ export function normalizeRows(fields, rows, bbox) {
     if ('place' in I && r[I.place] && !C.PLACE_TYPES.includes(r[I.place])) { r[I.place] = ''; stats.placeCleared++; }
     if ('wikidata' in I) r[I.wikidata] = r[I.wikidata] ? 1 : '';
     if ('fee' in I) r[I.fee] = r[I.fee] === 'no' ? 'no' : ''; // R7-722: die App liest nur „kostet nichts“
+    if ('playground' in I && !['splash_pad', 'water'].includes(r[I.playground])) r[I.playground] = ''; // R7-724: nur Wasser zählt
     const isArea = 'place' in I && r[I.place] && r[I.name];
     const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`));
     if (!isArea && !hasCat) { stats.empty++; continue; }
