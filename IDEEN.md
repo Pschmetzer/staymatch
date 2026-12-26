@@ -467,21 +467,21 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 376. 🟡 (teils: PRIVACY.md im Repo, Seite fehlt) 🔵 Datenschutzerklärung fehlt. Nötig, sobald Besucherinnen aus der EU Drittanbieter-Anfragen auslösen. (S)
 377. 🟡 (offen: braucht Name und Anschrift) 🔵 Impressum fehlt. Für eine öffentliche, deutschsprachige Seite meist Pflicht, auch bei nichtkommerziellen Projekten, die sich an die Öffentlichkeit richten. Adresse oder Impressumsdienst prüfen. (S)
 378. ✅ 🔵 **Commit-E-Mail öffentlich.** Alle Commits im öffentlichen Repo tragen `pschmetzer@proton.me`. Künftig die GitHub-noreply-Adresse (`git config user.email`); der Hook `.githooks/pre-commit` prüft das jetzt (Status: PR). Alte Commits nur mit Neuschreiben der Historie zu ändern, das lohnt bei dem jungen Repo. (S)
-379. 🔵 Marken: „StayMatch“ vor dem Chrome-Web-Store-Start kurz auf Namenskollisionen prüfen (DPMA/EUIPO, App-Stores). (S)
-380. 🔵 Plugin-Name und Beschreibung dürfen Airbnb nicht als Herkunft nahelegen. „Für Airbnb“ im Store-Titel vermeiden, im Text „funktioniert auf airbnb.de“. (S)
-381. 🔵 Hinweistext „nicht mit Airbnb verbunden“ auch im Plugin-Panel und im Popup. (S)
-382. 🔵 Ehrlicher Hinweis in der FAQ zu Airbnbs Nutzungsbedingungen: Plugin liest nur die geöffnete Seite, Airbnb kann das trotzdem anders sehen. Wer das nicht möchte, lässt es sein. (S)
+379. [x] 🔵 Marken: „StayMatch“ vor dem Chrome-Web-Store-Start kurz auf Namenskollisionen prüfen (DPMA/EUIPO, App-Stores). (S) Status: PR – Websuche in docs/marke-pruefung.md: im Apple App Store gibt es schon eine Reise-App „StayMatch“. Registerabfrage bei DPMA/EUIPO bleibt Handarbeit. [dc-task:1493236035]
+380. [x] 🔵 Plugin-Name und Beschreibung dürfen Airbnb nicht als Herkunft nahelegen. „Für Airbnb“ im Store-Titel vermeiden, im Text „funktioniert auf airbnb.de“. (S) Status: erledigt, bereits auf main (Name ohne „Airbnb“ in extension/_locales, STORE.md: kein „für Airbnb“ im Titel, „funktioniert auf Airbnb-Seiten“, „nicht mit Airbnb verbunden“). [dc-task:2255177608]
+381. [x] 🔵 Hinweistext „nicht mit Airbnb verbunden“ auch im Plugin-Panel und im Popup. (S) Status: PR – Zeile in Such- und Unterkunfts-Panel und im Popup (DE/EN). [dc-task:3894403041]
+382. [x] 🔵 Ehrlicher Hinweis in der FAQ zu Airbnbs Nutzungsbedingungen: Plugin liest nur die geöffnete Seite, Airbnb kann das trotzdem anders sehen. Wer das nicht möchte, lässt es sein. (S) Status: erledigt, bereits auf main (FAQ „Liest das Plugin Airbnb im Hintergrund aus?“ auf Startseite DE und EN, id faq-hintergrund). [dc-task:2739795512]
 383. ✅ 🔵 Lizenz-Hinweise Dritter in `LICENSE`/`NOTICE`: Leaflet (BSD-2), Inter (OFL), OpenStreetMap-Daten (ODbL). (S)
-384. 🔵 ODbL-Pflicht beim Teilen von Ergebnissen: Quelle nennen. Im Export und im Teilen-Link mitliefern. (S)
-385. 🔵 `SECURITY.md` mit Meldeweg für Sicherheitslücken, bevor jemand sie öffentlich als Issue meldet. (S)
-386. 🔵 Cookie-Banner nicht nötig, solange nur `localStorage` für eigene Funktionen genutzt wird. Dokumentieren, warum. (S)
-387. 🔵 Chrome-Web-Store verlangt eine Begründung pro Berechtigung. `storage` und die Seiten-Zugriffe schon vorab sauber formulieren. (S)
-388. 🔵 Zugriff nur auf die Länderseiten, die wirklich unterstützt sind. Aktuell 24 Domains; was nicht getestet ist, vorerst weglassen. (S)
+384. [x] 🔵 ODbL-Pflicht beim Teilen von Ergebnissen: Quelle nennen. Im Export und im Teilen-Link mitliefern. (S) Status: PR – GeoJSON, KML und Steckbrief nennen die Quelle schon auf main, kopierter Text, Bildkarte und Druck in PR #320; hier ergänzt: Städtevergleich (Ziel des Teilen-Links) und JSON-Export des Plugins. [dc-task:3965758813]
+385. [x] 🔵 `SECURITY.md` mit Meldeweg für Sicherheitslücken, bevor jemand sie öffentlich als Issue meldet. (S) Status: erledigt, SECURITY.md mit Meldeweg war schon auf main; ergänzt (PR): Ersatzweg, weil „Private Vulnerability Reporting“ im Repo ausgeschaltet ist (bitte einschalten). [dc-task:2754087489]
+386. [x] 🔵 Cookie-Banner nicht nötig, solange nur `localStorage` für eigene Funktionen genutzt wird. Dokumentieren, warum. (S) Status: erledigt, bereits auf main (PRIVACY.md: keine Cookies, localStorage nur für eigene Funktionen, darum kein Cookie-Banner; § 25 Abs. 2 Nr. 2 TDDDG). [dc-task:2439011931]
+387. [x] 🔵 Chrome-Web-Store verlangt eine Begründung pro Berechtigung. `storage` und die Seiten-Zugriffe schon vorab sauber formulieren. (S) Status: erledigt, bereits auf main (STORE.md „Begründung der Berechtigungen“, DE und EN: storage, alarms, notifications, Zugriff auf Airbnb- und StayMatch-Seiten). [dc-task:0948932678]
+388. [rejected: ohne Live-Test nicht entscheidbar] 🔵 Zugriff nur auf die Länderseiten, die wirklich unterstützt sind. Aktuell 24 Domains; was nicht getestet ist, vorerst weglassen. (S) Nicht gebaut: Noch keine der 35 Domains ist auf der echten Seite getestet (docs/GETESTETE-DOMAINS.md in PR #224), wörtlich umgesetzt bliebe keine übrig. Vor dem Store-Einreichen testen und dann kürzen. [dc-task:4057387342]
 
 ## C. Plugin: Verteilung und Qualität 🧩
 
 389. 🟡 (teils: STORE.md vorbereitet, Einreichen musst du selbst) 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Datenschutz, Beschreibung). Einmalig 5 USD Entwicklergebühr. Danach entfällt der Entwicklermodus. (M) Status: PR – Store-Build mit `STORE=1` im Einreich-Ablauf beschrieben; Einreichen im Entwicklerkonto bleibt Handarbeit [dc-task:2594041375]
-390. 🟠 Automatische Updates erst über den Store. Bis dahin: Plugin prüft einmal pro Woche eine `version.json` auf der Seite und zeigt „Neue Version“. (S)
+390. [x] 🟠 Automatische Updates erst über den Store. Bis dahin: Plugin prüft einmal pro Woche eine `version.json` auf der Seite und zeigt „Neue Version“. (S) Status: PR – von Hand geladenes Plugin prüft höchstens wöchentlich beim Öffnen des Popups web/version.json und zeigt „Neue Version“ (abschaltbar; Store-Installationen fragen nicht). [dc-task:3393511767]
 391. 🟠 Edge-Add-ons-Store (gleiche Datei, kostenlos). (S)
 392. 🟠 Firefox: `browser_specific_settings` ergänzen, AMO-Veröffentlichung. (M)
 393. 🟠 (teils: baut für den iOS-Simulator, in Safari noch ungetestet) Safari-Version über Xcode-Konverter, vor allem für iPhone-Nutzer. (L) Status: PR – siehe docs/handy-browser.md [dc-task:1128935504]

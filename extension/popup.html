@@ -19,6 +19,7 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 </style></head>
 <body>
 <header><h1>Stay<span>Match</span></h1><div class="muted" data-i18n="popup.privacy">Lokal gespeichert, verlässt deinen Browser nicht.</div></header>
+<div id="update" role="status" style="padding:8px 14px;border-bottom:1px solid #eee" hidden><b></b> <a style="color:var(--accent)" target="_blank" rel="noopener" data-i18n="popup.update.get">Herunterladen</a></div>
 <div id="pageStatus" class="muted" role="status" style="padding:4px 14px;font-size:12px"></div>
 <div style="padding:0 14px 4px;font-size:12px"><button id="checkPage" class="lnk" aria-expanded="false" aria-controls="checkOut" data-i18n="popup.check">Seite prüfen</button><div id="checkOut" role="status"></div></div>
 <div style="padding:0 14px 4px;font-size:12px"><button id="showPanel" class="lnk" data-i18n="popup.showPanel">Panel auf der Seite einblenden</button> <span id="showPanelInfo" class="muted" role="status"></span></div>
@@ -35,6 +36,7 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 <label style="display:block"><input type="checkbox" id="optSortCards"> <span data-i18n="popup.sortCards">Airbnb-Treffer nach Passt-Wert sortieren</span></label>
 <label style="display:block"><input type="checkbox" id="optHideUnfit"> <span data-i18n="popup.hideUnfit">Nicht passende Karten ausblenden statt abdunkeln</span></label>
 <label style="display:block"><input type="checkbox" id="optPhotos" checked> <span data-i18n="popup.photos">Fotos im Panel und Popup</span></label>
+<label id="optUpdateRow" style="display:block" hidden><input type="checkbox" id="optUpdate" checked> <span data-i18n="popup.update.opt">Wöchentlich nach neuer Version sehen (staymatch.pro)</span></label>
 <label style="display:block;margin-top:4px"><span data-i18n="popup.theme">Panel-Design:</span> <select id="optTheme"><option value="auto" data-i18n="popup.theme.auto">automatisch</option><option value="light" data-i18n="popup.theme.light">hell</option><option value="dark" data-i18n="popup.theme.dark">dunkel</option></select></label>
 <label style="display:block;margin-top:4px"><span data-i18n="popup.topN">Top-Treffer im Panel:</span> <select id="optTopN"><option value="3">3</option><option value="5">5</option></select></label>
 <label style="display:block;margin-top:4px"><span data-i18n="popup.side">Panel-Position:</span> <select id="optSide"><option value="right" data-i18n="opts.side.right">rechts unten</option><option value="left" data-i18n="opts.side.left">links unten</option><option value="free" data-i18n="popup.side.free" disabled hidden>frei verschoben</option></select></label>
@@ -65,7 +67,7 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 <div style="margin-top:6px"><button id="dataInfo" class="lnk" data-i18n="popup.dataInfo">Was ist gespeichert?</button></div>
 <div id="dataOut" class="muted"></div>
 <div id="aiInfo" class="muted"></div>
-<details style="margin-top:4px"><summary class="muted" data-i18n="popup.selfCheck">Selbst prüfen: keine Anfragen</summary><div class="muted" data-i18n="popup.selfCheckBody">Rechtsklick auf das Popup → „Untersuchen“ → Reiter „Netzwerk“. Auf Airbnb: Entwicklerwerkzeuge (F12) → „Netzwerk“, Filter „chrome-extension“. StayMatch stellt keine eigenen Anfragen; Bilder kommen nur von Airbnb selbst.</div></details>
+<details style="margin-top:4px"><summary class="muted" data-i18n="popup.selfCheck">Selbst prüfen: keine Anfragen an Airbnb</summary><div class="muted" data-i18n="popup.selfCheckBody">Rechtsklick auf das Popup → „Untersuchen“ → Reiter „Netzwerk“. Auf Airbnb: Entwicklerwerkzeuge (F12) → „Netzwerk“, Filter „chrome-extension“. StayMatch stellt keine eigenen Anfragen an Airbnb; Bilder kommen nur von Airbnb selbst. Die ZIP-Version holt höchstens einmal pro Woche staymatch.pro/version.json (abschaltbar).</div></details>
 </details>
 </div>
 <div id="ask" role="group" aria-labelledby="askTitle" hidden>
@@ -75,6 +77,7 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 <div style="margin-top:4px"><button id="askOk" class="btn"></button> <button id="askCancel" class="lnk" data-i18n="popup.ask.cancel">Abbrechen</button></div>
 </div>
 <footer><a id="app" target="_blank" rel="noopener" data-i18n="popup.app">Viertel-Finder öffnen</a><span><button id="csv" aria-expanded="false" aria-controls="ask">CSV</button> · <button id="export" aria-expanded="false" aria-controls="ask">JSON</button> · <button id="import" data-i18n="popup.import">Import</button> · <button id="options" data-i18n="popup.options">Optionen</button> · <button id="wipe" aria-expanded="false" aria-controls="ask" data-i18n="popup.wipe">Löschen…</button></span></footer>
+<p class="muted" style="margin:0;padding:6px 14px" data-i18n="panel.unaffiliated">StayMatch ist nicht mit Airbnb verbunden.</p>
 <input type="file" id="file" accept="application/json" hidden>
 <script src="core.js"></script>
 <script src="i18n.js"></script>
@@ -84,5 +87,6 @@ footer a,footer button{font-size:12px;color:var(--accent);background:none;border
 <script src="extras.js"></script>
 <script src="import.js"></script>
 <script src="reminders.js"></script>
+<script src="update.js"></script>
 <script src="popup.js"></script>
 </body></html>

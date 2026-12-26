@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Plugin: Hinweis auf neue Version, Abstand zu Airbnb
+- Das von Hand geladene Plugin sieht beim Öffnen des Popups höchstens einmal pro Woche auf staymatch.pro nach einer neueren Version und zeigt „Neue Version“. Abschaltbar; aus dem Chrome Web Store installiert fragt es nicht.
+- „Nicht mit Airbnb verbunden“ steht jetzt auch im Panel und im Popup.
+
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
 - Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.
 - Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.

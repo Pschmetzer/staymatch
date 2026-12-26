@@ -23,7 +23,7 @@
 <header class="site"><nav aria-label="Main navigation"><a class="logo" href="/en"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="/en/app">Neighborhood finder</a></li><li><a href="/en/cities">Cities</a></li></ul></nav></header>
 <main id="inhalt">
 <h1>Privacy at StayMatch</h1>
-<p class="stand">As of 25 December 2026 · extension version 0.5.0 and the website staymatch.pro · This is an English summary of the <a href="/datenschutz" hreflang="de">German privacy policy</a>, which is authoritative.</p>
+<p class="stand">As of 26 December 2026 · extension version 0.5.0 and the website staymatch.pro · This is an English summary of the <a href="/datenschutz" hreflang="de">German privacy policy</a>, which is authoritative.</p>
 <p>StayMatch has no account, no server of its own with a database, and no tracking.</p>
 
 <h2 id="extension">Extension (Chrome, Edge, Brave)</h2>
@@ -33,7 +33,8 @@
 <li>Search pages you open one after another are collected locally so they can be scored together (2 hours, restarting with each new page).</li>
 <li>None of this is sent to us or to third parties. The data stays until you delete it: popup → “Delete all”, or remove the extension. There is no automatic deletion yet.</li>
 <li>It writes to the clipboard only when you click “Copy”. “Report a problem” opens a GitHub form with the version number and counts (no address, no page content); nothing is sent until you submit it there.</li>
-<li>Permissions: <code>storage</code>, access to Airbnb pages (to read the open page) and to the StayMatch website (to take over your trip). The extension has no background script and makes no network calls in its code; preview images in the popup load from Airbnb’s image server (<code>muscache.com</code>).</li>
+<li>Permissions: <code>storage</code>, access to Airbnb pages (to read the open page) and to the StayMatch website (to take over your trip). Preview images load from Airbnb’s image server (<code>muscache.com</code>).</li>
+<li>Version check: an extension loaded by hand (ZIP) fetches <code>staymatch.pro/version.json</code> at most once a week when you open the popup, without cookies or referrer and without sending anything along; the hosting keeps its usual server logs. You can switch it off in the popup; an installation from the Chrome Web Store does not check.</li>
 </ul>
 
 <h2 id="finder">Neighborhood finder (website)</h2>

@@ -324,7 +324,7 @@
     .thumb img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
     .err { border: 1px solid var(--warn); border-radius: 8px; padding: 8px; margin: 6px 0; }
     a.btn { display: inline-block; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; text-decoration: none; }
-    .box.min .body { display: none; }
+    .box.min .body, .box.min .foot { display: none; }
     .mini { display: none; font-weight: 600; margin-top: 4px; } .box.min .mini { display: block; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -570,11 +570,14 @@
     let body = box.querySelector(':scope > .body');
     if (!body) {
       body = h('div', { class: 'body' });
-      box.append(...(styled ? [] : [h('style', {}, CSS)]), head, body);
+      // Hinweis „nicht mit Airbnb verbunden“ außerhalb von .body: patch() baut ihn nicht mit neu
+      box.append(...(styled ? [] : [h('style', {}, CSS)]), head, body, ...(id === 'sm-search' || id === 'sm-room' ? [h('div', { class: 'foot muted' })] : []));
     } else box.querySelector(':scope > .head').replaceWith(head);
     box.querySelector(':scope > .mini')?.remove();
     if (opts.mini) box.insertBefore(h('div', { class: 'mini' }, opts.mini), body);
     patch(body, bodyNodes);
+    const foot = box.querySelector(':scope > .foot');
+    if (foot) foot.textContent = t('panel.unaffiliated'); // je Aufruf, damit ein Sprachwechsel wirkt
     makeDraggable(box, head);
     if (fresh) {
       old?.remove();

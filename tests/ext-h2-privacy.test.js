@@ -32,8 +32,8 @@ test('Seiten-Zugriff eingefroren: nur Airbnb-Domains (https) und die StayMatch-S
 
 test('CSP: Erweiterungsseiten ohne Netz, ohne Inline-Skripte, ohne fremde Quellen', () => {
   const csp = mf.content_security_policy.extension_pages;
-  assert.match(csp, /script-src 'self'/); assert.match(csp, /connect-src 'none'/); assert.match(csp, /img-src 'self'/);
-  assert.doesNotMatch(csp, /unsafe-|https?:|\*|data:|blob:/);
+  assert.match(csp, /script-src 'self'/); assert.match(csp, /connect-src https:\/\/staymatch\.pro\/version\.json(;|$)/); assert.match(csp, /img-src 'self'/);
+  assert.doesNotMatch(csp.replace('https://staymatch.pro/version.json', ''), /unsafe-|https?:|\*|data:|blob:/);
   for (const f of files.filter(f => f.endsWith('.html'))) {
     const s = read(f);
     assert.doesNotMatch(s, /<script(?![^>]*\bsrc=)[^>]*>\s*\S/, f + ': kein Inline-Skript');
@@ -42,9 +42,10 @@ test('CSP: Erweiterungsseiten ohne Netz, ohne Inline-Skripte, ohne fremde Quelle
   }
 });
 
-test('Code: keine Netzwerkanfragen, kein Nachladen, kein Tracking-Aufbau', () => {
+test('Code: keine Netzwerkanfragen außer der Versionsprüfung, kein Nachladen, kein Tracking-Aufbau', () => {
   const BAD = /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|navigator\.connection|new\s+Image\s*\(|\beval\s*\(|new\s+Function\s*\(|importScripts\s*\(\s*['"`]https?:|document\.write|\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|chrome\.(webRequest|cookies|history|bookmarks|identity|scripting|declarativeNetRequest|topSites|management|downloads|webNavigation|tabs\.executeScript)|\bgtag\b|analytics|google-analytics|sentry/i;
-  for (const f of files.filter(f => f.endsWith('.js'))) assert.doesNotMatch(read(f), BAD, f);
+  for (const f of files.filter(f => f.endsWith('.js'))) assert.doesNotMatch(f === 'update.js' ? read(f).replace('fetch(VERSION_URL,', '') : read(f), BAD, f);
+  assert.match(read('update.js'), /const VERSION_URL = 'https:\/\/staymatch\.pro\/version\.json'/);
 });
 
 test('tabs: create nur für die Druckseite, sendMessage nur für Tastenkürzel und „Panel einblenden“', () => {
