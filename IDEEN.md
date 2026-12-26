@@ -360,7 +360,7 @@ Ideen dazu:
 302. [x] 🟢 Viertel-„Persönlichkeit“ als Steckbrief („Gràcia: hippe Plätze, kleine Bars, ruhig nach 1 Uhr“). (M) Status: PR, Zeile „Steckbrief“ auf jeder Viertel-Karte aus den Zahlen (stärkste Merkmale, nachts eher ruhig/laut als Schätzung; keine Aussage zu Uhrzeiten oder „hip“) [dc-task:2431634739]
 303. [rejected: die Gruppen-Abstimmung /wahl im offenen PR #308 deckt das ab (mehrere Unterkünfte, 👍/👎 je Person, Stand nach Zustimmung); eine Wisch-Oberfläche wäre eine dritte Abstimmseite daneben] 🟢 „Tinder für Unterkünfte“: Gruppe swiped, Matches werden angezeigt. (M)  [dc-task:0422514033]
 304. [x] 🟢 Glücksrad, wenn sich die Gruppe nicht einigen kann. (S) Status: PR, Glücksrad über die bis zu 3 besten Viertel im Viertel-Finder (ab 2 Personen) [dc-task:4060187671]
-305. 🟢 Viertel-Bingo für die Reise (Challenges). (S)
+305. [x] 🟢 Viertel-Bingo für die Reise (Challenges). (S) Status: PR, 3×3-Karte je Viertel im Viertel-Finder, Häkchen bleiben im Browser [dc-task:3425984918]
 306. 🟢 Erinnerungs-Karte nach der Reise: wo wart ihr, Fotos, Bewertungen. (M)
 307. 🟢 Reise-Wrapped am Jahresende („Du warst 4× in Party-Vierteln“). (S)
 308. 🟢 Streetview-/Mapillary-Vorschau der Straße. (M)

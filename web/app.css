@@ -286,3 +286,7 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 .wheel{width:180px;height:180px;border-radius:50%;border:3px solid currentColor}
 .wheel-pin{position:absolute;left:50%;top:-10px;transform:translateX(-50%);z-index:1}
 .wheel-list .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+/* I-305: Viertel-Bingo */
+.bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.bingo button{font:inherit;font-size:.82rem;min-height:84px;padding:6px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}
+.bingo button[aria-pressed="true"]{background:#2f7d4f;border-color:#2f7d4f;color:#fff;text-decoration:line-through}
