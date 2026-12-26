@@ -295,6 +295,21 @@
     'Überraschung übernommen.': 'Surprise applied.',
     'Es wird {city}! Dort passt {area} am besten ({score} von 100).': 'It’s {city}! {area} fits best there ({score} out of 100).',
     'Die Städtedaten konnten nicht geladen werden. Bitte später nochmal versuchen.': 'City data could not be loaded. Please try again later.',
+    'Für ein Tippspiel braucht es mindestens zwei Viertel.': 'A guessing game needs at least two neighbourhoods.',
+    'Bitte zuerst deinen Namen eintragen.': 'Please enter your name first.',
+    'Tipp gespeichert. Kopiere den Link und schick ihn weiter.': 'Guess saved. Copy the link and pass it on.',
+    'Zum Auflösen erst die Suche für {city} starten.': 'Run the search for {city} first to reveal the winner.',
+    '🏆 Tippspiel: Welches Viertel gewinnt?': '🏆 Guessing game: which neighbourhood wins?',
+    'Dein Tipp': 'Your guess',
+    '{name} tippt auf {area}': '{name} guesses {area}',
+    'Link zum Mittippen kopieren': 'Copy the link to join',
+    '✅ Link kopiert. Er enthält die Namen und Tipps.': '✅ Link copied. It contains the names and guesses.',
+    'Auflösen': 'Reveal',
+    'Tippspiel beenden': 'End the game',
+    'Tippspiel: {city}': 'Guessing game: {city}',
+    'Dein Name': 'Your name',
+    '{area} gewinnt! Richtig getippt: {names}.': '{area} wins! Guessed right: {names}.',
+    '{area} gewinnt! Niemand hat richtig getippt.': '{area} wins! Nobody guessed right.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
