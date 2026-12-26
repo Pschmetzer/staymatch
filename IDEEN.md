@@ -734,7 +734,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 599. [x] 🔵 `popup.js:83`: CSV-Formel-Einschleusung: Titel oder Notiz, die mit `=`, `+`, `-` oder `@` beginnen, führt Excel als Formel aus. Mit vorangestelltem `'` entschärfen. (S) Status: erledigt, bereits auf main (Zellen mit =, +, -, @, Tab oder CR bekommen ein vorangestelltes Hochkomma) [dc-task:3290655603]
 600. [x] 🔴 `popup.js:80/90`: Der JSON-Export enthält die Reise, der Import übernimmt sie aber nicht. (S) Status: erledigt, bereits auf main (die volle Sicherung wird samt Reise importiert, wenn keine gespeichert ist; der bereinigte Export lässt Reisedaten bewusst weg; Test r8-popup-common) [dc-task:1125803015]
 601. [x] 🔴 `popup.js:92`: Der Import überschreibt vorhandene Einträge komplett. Eigene 👍 und Notizen sind dann weg. Zusammenführen (neuere gewinnen). (S) Status: erledigt, bereits auf main (applyImport/mergeListing in extension/import.js: eigene Stimme und Notiz bleiben, neuere gewinnen) [dc-task:3907202500]
-602. 🔴 `popup.js:78`: `URL.createObjectURL` wird nie freigegeben. (S)
+602. [x] 🔴 `popup.js:78`: `URL.createObjectURL` wird nie freigegeben. (S) Status: erledigt, bereits auf main (revokeObjectURL in popup.js, options.js und print.js) [dc-task:1552479409]
 603. 🔴 `popup.js:59`: Budget 0 wird als „? €“ angezeigt. (S)
 604. 🔴 `popup.html`: Kein `<title>`. Screenreader lesen nur „Erweiterung“. (S)
 605. 🔴 `content.js:184`: `break` beendet nur die innere Schleife. Ein späteres JSON-LD-Skript kann den Treffer überschreiben. (S)
