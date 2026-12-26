@@ -28,3 +28,13 @@ test('Ohne vollständige Daten stehen keine Daten im Link; Namen werden im HTML 
   assert.equal(get({ checkout: '' })['Booking.com'].searchParams.get('checkin'), null);
   assert.ok(!SM.otherSearchesHtml(SM.otherSearches(base), '"<x>').includes('<x>'));
 });
+
+test('IDEEN 124: Haustiere gehen an den Airbnb-Link und überleben den Teilen-Link', () => {
+  const q = o => new URL(SM.airbnbUrl({ lat: 41.4, lon: 2.1, name: 'Gràcia', city: 'Barcelona', adults: 2, ...o })).searchParams;
+  assert.equal(q({ pets: 2 }).get('pets'), '2');
+  assert.equal(q({ pets: 0 }).get('pets'), null);
+  assert.equal(q({ pets: 99 }).get('pets'), '5');
+  const people = [{ name: 'Ada', type: 'chill' }];
+  assert.equal(SM.shareDecode(SM.shareEncode({ c: 'Rom', pe: 1, people, wishes: [], fairness: 0.6 })).form.pe, 1);
+  assert.equal(SM.shareDecode(SM.shareEncode({ c: 'Rom', people, wishes: [], fairness: 0.6 })).form.pe, 0);
+});
