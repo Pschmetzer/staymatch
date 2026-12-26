@@ -383,6 +383,13 @@
     const note = h('textarea', { id: 'sm-note', placeholder: t('room.note.placeholder'), 'aria-describedby': 'sm-note-hint' });
     note.value = item.note || ''; // value statt innerHTML → kein Code-Einschleusen
     note.oninput = () => { clearTimeout(roomTimers.get(item.id)); pendingNotes.set(item.id, { note, item }); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); pendingNotes.delete(item.id); save(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
+    // Notizvorlagen: hängt eine Zeile an die Notiz an (schon vorhandene nicht doppelt) und speichert wie beim Tippen
+    const templates = ['location', 'noise', 'bed', 'price', 'ask'].map(k => h('button', { onclick: () => {
+      const line = t('room.tpl.' + k);
+      if (!note.value.split('\n').includes(line)) note.value = [note.value.trimEnd(), line].filter(Boolean).join('\n');
+      note.oninput();
+      note.scrollTop = note.scrollHeight;
+    } }, t('room.tpl.' + k)));
     // Etiketten („Plan A/B“): Schnellwahl plus eigene, bis zu 5; sichtbar und filterbar im Popup
     const tags = item.tags || [];
     // Schnellwahl: Pläne und häufige Schlagworte; gespeicherte Etiketten (auch aus der anderen Sprache) bleiben als Chip sichtbar
@@ -465,6 +472,7 @@
       ctx.unread?.length ? h('div', { class: 'muted' }, t('room.unread', { list: ctx.unread.map(k => t('room.unread.' + k)).join(', ') })) : null,
       h('div', {}, item.rating ? `⭐ ${item.rating}${item.reviewCount ? ` (${item.reviewCount})` : ''}` : t('room.noStars')),
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
+      area?.border && !area.approx ? h('div', { class: 'muted' }, R.borderText(area)) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
       amenityLine(item.amenities),
@@ -493,6 +501,7 @@
       h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...[...quickTags, ...tags.filter(t => !quickTags.includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, `${tagMark(item, t)} ${t}`)), tagInput),
       h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
       note,
+      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.tpl.aria') }, ...templates),
       h('div', { class: 'muted', id: 'sm-note-hint' }, t('room.note.hint')),
       tagSuggest(item, note, acceptTag),
       AI?.notice(h),
