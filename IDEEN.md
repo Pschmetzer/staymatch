@@ -880,7 +880,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 731. 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S)
 732. 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S)
 733. 🟠 Preisverlauf als kleine Linie. (S)
-734. 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S)
+734. [x] 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S) Status: PR, Knöpfe und Link in der Fußleiste mindestens 32×32 px, bricht bei Bedarf um [dc-task:1009204825]
 735. 🟠 Tabs mit Pfeiltasten bedienbar, `aria-controls` und `tabpanel`. (S)
 736. 🟠 Bilder mit `referrerpolicy="no-referrer"` laden. (S)
 737. 🟢 Kleine Statistik: „47 angesehen, 6 👍, Ø 132 €/Nacht“. (S)
