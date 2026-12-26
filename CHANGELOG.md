@@ -4,6 +4,13 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Unterkunft, Kosten und Ankunft (IDEEN 286–295)
+- Viertel-Finder: Richtwerte für Bier, Essen und Hotel je Stadt mit Preis-Index; Rechner „Wohnung oder Hotel?“.
+- Viertel-Finder: Regeln für Ferienwohnungen und Touristensteuer je Stadt, auf Wunsch in Budget und Airbnb-Link eingerechnet.
+- Viertel-Finder: Last-Minute-Modus (Sofortbuchung); Landezeit des Flugs, bei später Ankunft Self-Check-in im Airbnb-Link.
+- Plugin: Vergleicht die Ankunft mit dem Check-in des Inserats; warnt bei auffällig billigen Inseraten ohne Bewertungen.
+
+
 ### Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)
 - Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.
 - Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.

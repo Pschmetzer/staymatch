@@ -104,3 +104,12 @@ test('295: späte Ankunft verlangt Self-Check-in im Airbnb-Link (abschaltbar), f
   assert.equal($('selfOnly'), null);
   assert.ok(!self().some(Boolean));
 });
+
+test('Trusted Types: die Policy lässt alle Abschnitte unverändert', dom, async () => {
+  const { html } = require('../web/tt.js');
+  const { w, $ } = await results();
+  setDates(w, 1, 4);
+  $('flightLand').value = '23:00'; $('flightLand').dispatchEvent(new w.Event('change', { bubbles: true }));
+  w.SMApp.run(); await until(() => $('selfOnly') && $('taxBox') && $('lastMinute'));
+  assert.equal(html($('stayBox').innerHTML), $('stayBox').innerHTML);
+});

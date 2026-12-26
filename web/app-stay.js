@@ -52,13 +52,17 @@
     if (!(room > 0)) { out.textContent = t('Trag einen Zimmerpreis ein, dann rechnet StayMatch.'); return; }
     const plain = r * room * n, hotel = plain + taxOn(plain);
     let base = t('Hotel: {r} Doppelzimmer × {n} Nächte = {sum} ({pp} pro Person).', { r, n, sum: euro(hotel), pp: euro(hotel / g) });
-    if (hotel > plain) base += ' ' + t('Beide Preise mit Touristensteuer.');
+    if (hotel > plain) base += ' ' + t('Mit Touristensteuer.');
     let verdict;
     if (state.flat > 0) {
       const diff = hotel - state.flat - taxOn(state.flat);
       verdict = diff > 0 ? t('Die Wohnung ist {d} günstiger ({pp} pro Person).', { d: euro(diff), pp: euro(diff / g) })
         : diff < 0 ? t('Das Hotel ist {d} günstiger ({pp} pro Person).', { d: euro(-diff), pp: euro(-diff / g) }) : t('Beides kostet gleich viel.');
-    } else verdict = t('Die Wohnung lohnt sich, solange sie unter {sum} gesamt liegt ({night} je Nacht).', { sum: euro(plain), night: euro(plain / n) });
+    } else {
+      const limit = { sum: euro(plain), night: euro(plain / n) }; // so, wie Airbnb den Preis zeigt: vor der Steuer
+      verdict = hotel > plain ? t('Die Wohnung lohnt sich, solange sie vor Steuer unter {sum} gesamt liegt ({night} je Nacht).', limit)
+        : t('Die Wohnung lohnt sich, solange sie unter {sum} gesamt liegt ({night} je Nacht).', limit);
+    }
     out.textContent = `${base} ${verdict}`;
   }
   function compareHtml(c) {
@@ -67,8 +71,8 @@
     const rule = g >= 4 ? t('Faustregel: Ab vier Leuten ist eine Wohnung oft günstiger als mehrere Zimmer.') : t('Faustregel: Zu zweit oder allein ist ein Hotel oft ähnlich teuer oder günstiger.');
     return `<details id="cmpBox"${state.flat ? ' open' : ''}><summary>${head}</summary>
       <p class="hint">${rule}</p>
-      <div class="xform"><label>${hl} <input type="number" id="cmpHotel" min="0" step="5" inputmode="numeric" value="${state.hotel ?? ''}"></label>
-      <label>${fl} <input type="number" id="cmpFlat" min="0" step="50" inputmode="numeric" value="${state.flat ?? ''}"></label></div>
+      <div class="xform"><label>${hl} <input type="number" id="cmpHotel" min="0" step="5" value="${state.hotel ?? ''}"></label>
+      <label>${fl} <input type="number" id="cmpFlat" min="0" step="50" value="${state.flat ?? ''}"></label></div>
       <p id="cmpOut" role="status"></p></details>`;
   }
   box.addEventListener('input', e => {
@@ -177,7 +181,7 @@
     const head = t('Flug und Check-in'), ll = t('Euer Flug landet um'), wl = t('Weg bis zur Unterkunft (Minuten)'), hint = t('Mit Plugin vergleicht die Unterkunftsseite diese Uhrzeit mit den Check-in-Zeiten des Inserats.');
     return `<details id="arrivalBox"${flight.land ? ' open' : ''}><summary>${head}</summary>
       <div class="xform"><label>${ll} <input type="time" id="flightLand" value="${esc(TIME.test(flight.land || '') ? flight.land : '')}"></label>
-      <label>${wl} <input type="number" id="flightWay" min="0" max="600" step="10" inputmode="numeric" value="${way()}"></label></div>
+      <label>${wl} <input type="number" id="flightWay" min="0" max="600" step="10" value="${way()}"></label></div>
       <p id="arrivalOut" role="status">${esc(arrivalText())}</p><div id="selfBox">${selfHtml()}</div><p class="hint">${hint}</p></details>`;
   }
   box.addEventListener('change', e => {
