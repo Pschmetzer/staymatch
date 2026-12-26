@@ -1,4 +1,4 @@
-// IDEEN Nr. 396: Playwright-Test gegen eine gespeicherte Kopie der Airbnb-Suchseite. Nur lokal: die Kopie gehört nicht ins Repo
+// Playwright-Test gegen eine gespeicherte Kopie der Airbnb-Suchseite. Nur lokal: die Kopie gehört nicht ins Repo
 // (tests/saved/ steht in .gitignore), in CI läuft das nicht.
 // Aufruf: node scripts/e2e-saved-search.mjs [datei.html | ordner]   (Standard: tests/saved/)
 // Speichern: Suchseite im Browser öffnen, ganz hinunterscrollen, „Seite speichern unter“ → „nur HTML“.

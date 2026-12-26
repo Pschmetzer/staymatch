@@ -1,4 +1,4 @@
-// IDEEN Nr. 615: Gibt es die Airbnb-Datenquellen noch? Von Hand oder per Zeitplan gegen eine echte Suchseite laufen lassen.
+// Gibt es die Airbnb-Datenquellen noch? Von Hand oder per Zeitplan gegen eine echte Suchseite laufen lassen.
 // Aufruf: node scripts/check-airbnb-live.mjs <Adresse oder HTML-Datei>   (jsdom: npm ci --prefix tests)
 // Gibt nur Zahlen und Stichworte aus (wie P.diagnose), nie Seiteninhalt. Ende 1, wenn der Parser nichts liest:
 // dann hat Airbnb die Seite umgebaut und das Plugin bricht unbemerkt. Läuft nicht in CI (kein Zugriff auf Airbnb, nichts wird von selbst abgerufen).

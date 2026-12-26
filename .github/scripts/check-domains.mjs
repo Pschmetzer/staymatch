@@ -36,7 +36,7 @@ if (bridge && appHost) {
   const hosts = bridge.matches.map(hostOf);
   if (!hosts.includes(appHost)) errors.push(`bridge.js läuft nicht auf ${appHost} (APP_URL), nur auf: ${hosts.join(', ')}`);
   for (const h of hosts) if (h !== appHost && h !== 'localhost' && h !== LEGACY_HOST) errors.push(`bridge.js darf nicht auf ${h} laufen (nur APP_URL-Host und localhost)`);
-  if (!store && hosts.includes('localhost')) console.warn('Hinweis: localhost steht im Manifest (nur für Entwicklung gedacht, siehe IDEEN Nr. 595).');
+  if (!store && hosts.includes('localhost')) console.warn('Hinweis: localhost steht im Manifest (nur für Entwicklung gedacht; der Store-Build mit STORE=1 entfernt es, siehe scripts/build-plugin-zip.sh).');
 }
 for (const s of scripts.filter((s) => s !== bridge)) {
   for (const p of s.matches) {
