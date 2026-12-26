@@ -269,7 +269,7 @@ Ideen dazu:
 223. 🟠 `vercel.ts` mit Headers und Rewrites. (S)
 224. 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S)
 225. 🟠 Lighthouse-Check in CI. (S)
-226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S)
+226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S) [x] Status: PR; Mermaid-Diagramm im Abschnitt „Architektur“. [dc-task:2081143010]
 227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S)
 228. 🟠 graphify-Graph für das Repo, sobald es wächst. (S)
 
