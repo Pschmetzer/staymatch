@@ -26,3 +26,24 @@ test('706: Alt+Shift+1 öffnet im gewählten Tab', { skip }, async () => {
   api.onKey(new w.KeyboardEvent('keydown', { code: 'Digit1', altKey: true, shiftKey: true }));
   assert.equal(got, '_self');
 });
+
+const badgesOf = doc => until(() => { const b = [...doc.querySelectorAll('[data-staymatch-badge]')]; return b.length >= 4 && b; });
+const whyOf = (w, b) => { const host = b.parentElement.querySelector('[data-staymatch-why]'); return host && w.__STAYMATCH_TEST__.whyRoot(host); };
+
+test('707: Klick und Enter klappen die Begründung an der Karte auf, Escape und zweiter Klick schließen', { skip }, async () => {
+  const { doc, w } = makePage({ body: searchBody() });
+  const [a, b] = await badgesOf(doc);
+  assert.equal(a.getAttribute('aria-expanded'), 'false');
+  a.click();
+  const root = whyOf(w, a);
+  assert.match(root.textContent, /Warum diese Wertung/);
+  assert.ok(root.querySelectorAll('li').length, 'Gründe fehlen');
+  assert.equal(a.getAttribute('aria-expanded'), 'true');
+  assert.equal(a.children.length, 0, 'Plakette selbst bleibt reiner Text');
+  root.querySelector('.why').onkeydown(new w.KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+  assert.equal(whyOf(w, a), null);
+  b.onkeydown(new w.KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+  assert.ok(whyOf(w, b));
+  b.click();
+  assert.equal(whyOf(w, b), null);
+});

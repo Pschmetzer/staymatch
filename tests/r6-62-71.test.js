@@ -88,8 +88,8 @@ test('R6-68: Plakette kurz, lang bei Fokus und Hover, Enter öffnet die Begründ
   b.blur();
   assert.match(b.textContent, /^\d+$/);
   b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  await D.until(() => /Warum /.test(box(doc).textContent));
-  assert.ok(box(doc).querySelector('.item[role="status"]'));
+  assert.equal(b.getAttribute('aria-expanded'), 'true'); // Begründung klappt an der Karte auf (Backlog 707)
+  assert.ok(b.parentElement.querySelector('[data-staymatch-why]'));
 });
 
 test('R6-69: Plakette hat Rolle und sprechenden Namen', { skip }, async () => {

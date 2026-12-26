@@ -17,6 +17,8 @@ test('whyNotFirst: Rang, Abstand, Rückstand je Teil, Preisunterschied, Warnunge
   assert.match(X.whyNotFirst(a, a, { rank: 1, of: 38 })[0], /^Platz 1 von 38: Das ist die beste/);
 });
 
+// Seit Backlog 707 klappt der Klick die Begründung an der Karte auf; von dort geht es zum Vergleich im Panel
+const compare = (w, b) => w.__STAYMATCH_TEST__.whyRoot(b.parentElement.querySelector('[data-staymatch-why]')).querySelector('[data-why="panel"]').click();
 test('Klick auf die Plakette einer Karte öffnet „Warum nicht Platz 1?“ ohne die Karte zu öffnen', { skip }, async () => {
   const { doc, w } = D.makePage({ body: D.searchBody() });
   await D.until(() => doc.querySelectorAll('[data-staymatch-badge]').length >= 4);
@@ -26,6 +28,7 @@ test('Klick auf die Plakette einer Karte öffnet „Warum nicht Platz 1?“ ohne
   assert.equal(badge.getAttribute('tabindex'), '0', 'kein unfokussierbarer „Button“');
   const ev = new w.MouseEvent('click', { bubbles: true, cancelable: true }); badge.dispatchEvent(ev);
   assert.ok(ev.defaultPrevented, 'Link der Karte nicht ausgelöst');
+  compare(w, badge);
   await D.until(() => /Warum nicht Platz 1\?/.test(D.shadow(doc, 'sm-search')?.textContent || ''));
   assert.equal(D.shadow(doc, 'sm-search').querySelector('.box').classList.contains('min'), false);
   const t = D.shadow(doc, 'sm-search').textContent;
@@ -46,10 +49,12 @@ test('Suche merkt die Reihenfolge, die Unterkunftsseite sagt „Platz 2 von 4“
 });
 
 test('Klick auf die Plakette klappt ein eingeklapptes Panel aus', { skip }, async () => {
-  const { doc } = D.makePage({ body: D.searchBody(), chrome: D.chromeMock({ 'min:sm-search': true }) });
+  const { doc, w } = D.makePage({ body: D.searchBody(), chrome: D.chromeMock({ 'min:sm-search': true }) });
   await D.until(() => doc.querySelectorAll('[data-staymatch-badge]').length >= 4);
   assert.ok(D.shadow(doc, 'sm-search').querySelector('.box').classList.contains('min'));
-  [...doc.querySelectorAll('[data-staymatch-badge]')].find(b => !b.dataset.top).click();
+  const other = [...doc.querySelectorAll('[data-staymatch-badge]')].find(b => !b.dataset.top);
+  other.click();
+  compare(w, other);
   await D.until(() => /Warum nicht Platz 1\?/.test(D.shadow(doc, 'sm-search')?.textContent || ''));
   assert.equal(D.shadow(doc, 'sm-search').querySelector('.box').classList.contains('min'), false);
 });

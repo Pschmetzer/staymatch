@@ -2,7 +2,7 @@
 (() => {
   const P = window.StayMatchParse, R = window.StayMatchRank, POOL = window.StayMatchPool, X = window.StayMatchExtras, G = window.StayMatchGames;
   const SMC = window.StayMatchContent;
-  const { getTrip, allListings, h, panel, copyText, settings, keys, REPORT_URL } = SMC;
+  const { getTrip, allListings, h, panel, copyText, settings, themeClass, keys, T, REPORT_URL } = SMC;
   const AI = window.StayMatchAI;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
@@ -909,6 +909,45 @@
     b.style.top = measured ? `${Math.round(r.bottom - card.getBoundingClientRect().top - 12)}px` : '48px';
     b.style.transform = measured ? 'translateY(-100%)' : '';
   }
+  // Begründung an der Karte: geschlossener Shadow Root (Airbnbs Skripte lesen ihn nicht), Namen der Mitreisenden trotzdem draußen
+  const whyBoxes = new WeakMap();
+  T.whyRoot = host => whyBoxes.get(host); // nur für Tests
+  const removeWhy = card => card.querySelector('[data-staymatch-why]')?.remove();
+  const publicReason = privateNames => x => !privateNames.some(n => x.includes(n) || /mag das|mögen das|likes this|like this/.test(x));
+  const WHY_CSS = `:host { all: initial; }
+    .why { max-height: 100%; overflow: auto; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; font: 12px/1.4 system-ui, sans-serif; overflow-wrap: anywhere; --bg: #fff; --fg: #1d1d1f; --line: #e4e2dc; --warn: #9a5b00; --accent: #5b47d6; background: var(--bg); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+    @media (prefers-color-scheme: dark) { .why:not(.light) { --bg: #1e1e22; --fg: #f2f2f4; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; } }
+    .why.dark { --bg: #1e1e22; --fg: #f2f2f4; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; }
+    ul { margin: 4px 0 6px; padding-left: 16px; } li.warn { color: var(--warn); }
+    button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; margin-right: 6px; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`;
+  function showWhy(card, badge, l, privateNames) {
+    let host = card.querySelector('[data-staymatch-why]');
+    if (!host || !whyBoxes.has(host)) {
+      host?.remove();
+      host = h('div', { 'data-staymatch-why': '1', 'data-staymatch': '1' });
+      whyBoxes.set(host, host.attachShadow({ mode: 'closed' }));
+      // Klicks und Tasten in der Begründung gehen nicht an den Link der Karte
+      for (const type of ['click', 'keydown', 'pointerdown', 'mousedown']) host.addEventListener(type, e => { e.stopPropagation(); if (type === 'click') e.preventDefault(); });
+      badge.after(host);
+    }
+    // Oberkante frei lassen (Herz-Knopf); die Plakette bleibt darunter erreichbar
+    const h0 = card.getBoundingClientRect().height, top = parseFloat(badge.style.top) || 48;
+    host.style.cssText = `position:absolute;left:8px;right:8px;top:8px;z-index:4;height:${Math.max(120, h0 ? top - 36 : 220)}px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none`;
+    const root = whyBoxes.get(host), safe = publicReason(privateNames);
+    const close = () => { lastView.openBadge = null; applyBadges(); badge.focus?.(); };
+    const reasons = l.rank.why.filter(safe), warns = l.rank.warn.filter(safe);
+    const box = h('div', { class: 'why' + themeClass(), role: 'group', 'aria-label': t('search.badge.why', { title: cut(l.title || l.kind, 40) }), style: 'pointer-events:auto' },
+      h('b', {}, t('search.badge.why', { title: cut(l.title || l.kind, 40) })),
+      reasons.length || warns.length ? h('ul', {}, reasons.map(x => h('li', {}, x)), warns.map(x => h('li', { class: 'warn' }, SMC.warnText('⚠️ ' + x)))) : h('div', {}, t('search.badge.noReason')),
+      h('button', { 'data-why': 'panel', onclick: () => { lastView.openBadge = null; lastView.whyId = l.id; const panelBox = SMC.rootOf('sm-search')?.querySelector('.box'); if (panelBox) SMC.setMin(panelBox, 'sm-search', false); renderSearch(); applyBadges(); } }, t('search.badge.compare')),
+      h('button', { 'data-why': 'close', onclick: close }, t('search.close')));
+    box.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    const had = root.activeElement?.getAttribute('data-why');
+    root.replaceChildren(h('style', {}, WHY_CSS), box);
+    if (had) root.querySelector(`[data-why="${had}"]`)?.focus({ preventScroll: true });
+  }
+
   let resizeFrame = 0;
   const onResize = () => { if (!SMC.alive()) return; cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(applyBadges); };
   window.addEventListener('resize', onResize);
@@ -916,6 +955,7 @@
   function clearCards() {
     for (const card of P.cardNodes(document)) {
       card.querySelector('[data-staymatch-badge]')?.remove();
+      removeWhy(card);
       card.style.opacity = ''; card.style.outline = '';
       for (const img of card.querySelectorAll('img')) img.style.visibility = '';
       const item = listItem(card);
@@ -950,7 +990,7 @@
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id);
       let b = card.querySelector('[data-staymatch-badge]');
-      if (off || !l || !settings.showBadges) { b?.remove(); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
+      if (off || !l || !settings.showBadges) { b?.remove(); removeWhy(card); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
       if (!b) {
         b = h('div', { 'data-staymatch-badge': '1', 'data-staymatch': '1' });
         if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
@@ -960,7 +1000,8 @@
       const bg = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' }[R.scoreLevel(s)]; // weiße Schrift: mindestens 4,5:1
       b.style.cssText = `position:absolute;left:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
       placeBadge(card, b);
-      if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.whyId = l.id; const box = SMC.rootOf('sm-search')?.querySelector('.box'); if (box) SMC.setMin(box, 'sm-search', false); renderSearch(); }; // nur Maus-Abkürzung: das Panel zeigt dieselben Infos
+      // Klick klappt die Begründung direkt an der Karte auf, der zweite Klick wieder zu
+      if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.openBadge = lastView.openBadge === l.id ? null : l.id; applyBadges(); };
       const pp = l.rank.ppn?.person;
       // R7 E: Screenshot-Modus: nur die Punkte, ohne Preis und ohne Tooltip
       const seen = seenIds.has(l.id) && !settings.scoreOnly;
@@ -995,6 +1036,9 @@
         b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') b.onclick(e); };
       }
       show();
+      const expanded = !settings.scoreOnly && lastView.openBadge === l.id;
+      if (settings.scoreOnly) { removeWhy(card); b.removeAttribute('aria-expanded'); }
+      else { b.setAttribute('aria-expanded', String(expanded)); if (expanded) showWhy(card, b, l, privateNames); else removeWhy(card); }
       // R6-69: Rolle und Name, sonst liest der Screenreader nur eine Zahl ohne Zusammenhang (anklickbar: button, sonst note)
       b.setAttribute('role', settings.scoreOnly ? 'note' : 'button');
       b.setAttribute('aria-label', [t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
