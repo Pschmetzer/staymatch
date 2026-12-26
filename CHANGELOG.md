@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Viertel in Barcelona, Paris und Budapest (R8-D1, D3, D7)
+- Barcelona zeigt die Teilviertel des Eixample statt eines Bezirkseintrags daneben.
+- Paris schlägt Quartiers vor, keine Arrondissements mehr.
+- Budapest ohne „Buda“ und „Pest“ als Viertel und ohne Außenbezirke über 6 km vom Zentrum.
+- Gespeicherte Favoriten zu einem entfallenen Eintrag erscheinen dort nicht mehr.
+
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
 - Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.

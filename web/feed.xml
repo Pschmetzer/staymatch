@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel in Barcelona, Paris und Budapest (R8-D1, D3, D7)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Barcelona zeigt die Teilviertel des Eixample statt eines Bezirkseintrags daneben.&lt;/li&gt;
+&lt;li&gt;Paris schlägt Quartiers vor, keine Arrondissements mehr.&lt;/li&gt;
+&lt;li&gt;Budapest ohne „Buda“ und „Pest“ als Viertel und ohne Außenbezirke über 6 km vom Zentrum.&lt;/li&gt;
+&lt;li&gt;Gespeicherte Favoriten zu einem entfallenen Eintrag erscheinen dort nicht mehr.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;
 &lt;li&gt;Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.&lt;/li&gt;

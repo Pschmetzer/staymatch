@@ -65,15 +65,15 @@ Legende:
 
 ## D. Datenqualität
 
-1. **D1** [BUG] Barcelona Eixample hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
-2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
-3. **D3** [BUG] Paris mischt Arrondissements, Quartiers und Vororte. Datei:Zeile —. in Arbeit (PR folgt)
+1. **D1** [BUG] Barcelona Eixample hat 5 Namen. Datei:Zeile —. [x] Der Bezirkseintrag „l'Eixample“ zählt nicht mehr, die Teilviertel bleiben. Status: PR [dc-task:1940920624]
+2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. [rejected: die fünf „Poblenou“-Namen sind fünf eigene amtliche Viertel, keine Dubletten] [dc-task:1940920624]
+3. **D3** [BUG] Paris mischt Arrondissements, Quartiers und Vororte. Datei:Zeile —. [x] Arrondissements zählen nicht mehr als Viertel (Vororte waren schon über `maxKm` weg). Status: PR [dc-task:1940920624]
 4. **D4** [BUG] Paris: Quartier Latin und Canal Saint-Martin fehlen. Datei:Zeile —. in Arbeit (PR folgt)
 5. **D5** [BUG] Lissabon: Mikro-Freguesias. Datei:Zeile —. in Arbeit (PR folgt)
 6. **D6** [BUG] Lissabon: Príncipe Real, Belém und Alcântara fehlen. Datei:Zeile —. in Arbeit (PR folgt)
-7. **D7** [BUG] Budapest: 155 von 260 Vierteln sind `suburb`. Datei:Zeile —. in Arbeit (PR folgt)
+7. **D7** [BUG] Budapest: 155 von 260 Vierteln sind `suburb`. Datei:Zeile —. [x] Außenbezirke über 6 km und die Stadthälften „Buda“/„Pest“ zählen nicht mehr (194 → 120 Viertel); `suburb` selbst ist in Budapest die amtliche Ebene und bleibt. Status: PR [dc-task:1940920624]
 8. **D8** [BUG] Budapest: Lakótelep-Siedlungen als Viertel. Datei:Zeile —. in Arbeit (PR folgt)
-9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. in Arbeit (PR folgt)
+9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. [x] mit D7 erledigt: „Pest“ und „Buda“ sind kein Viertel mehr. Status: PR [dc-task:1940920624]
 10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. in Arbeit (PR folgt)
 11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. in Arbeit (PR folgt)
 12. **D12** [BUG] Rom: 149 Viertel inklusive Vororte. Datei:Zeile —. in Arbeit (PR folgt)
@@ -101,7 +101,7 @@ Legende:
 
 ## Meine Top 15 (optionale Reihenfolge)
 
-1. D1 bis D3 und D7 (Stadtdaten mit falschen Namen und Zuordnungen)
+1. D1 bis D3 und D7 (Stadtdaten mit falschen Namen und Zuordnungen) [x] D1, D3, D7 gebaut, D2 verworfen (siehe Abschnitt D). Status: PR [dc-task:1940920624]
 2. E2 und E3 (Injection und Datenabfluss)
 3. E4 (Namen im Teilen-Link)
 4. A4 (Erinnerung vor Ablauf der Stornierung)
