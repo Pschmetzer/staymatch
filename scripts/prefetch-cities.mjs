@@ -45,20 +45,29 @@ const readJson = async (u, d) => JSON.parse(await readFile(u, 'utf8').catch(() =
 // Erst in eine Nachbardatei schreiben, dann umbenennen: ein Abbruch hinterlässt nie halbes JSON
 async function writeAtomic(u, text) { const tmp = new URL(u.href + '.tmp'); await writeFile(tmp, text); await rename(tmp, u); }
 
-// Wie die App: bis zu 5 Treffer, nur Reiseziele (keine Straße, kein Land), StayMatch.placeChoices wählt; Vorabladen nimmt den ersten und warnt bei mehreren
+// Wie die App: bis zu 5 Treffer, nur Reiseziele (keine Straße, kein Land), StayMatch.placeChoices wählt; Vorabladen nimmt den ersten und warnt bei mehreren.
+// Fehler von Nominatim (Status, Netz, Zeitüberschreitung, kaputte Antwort) werden mit wachsender Pause wiederholt, statt die Stadt zu überspringen.
+// „Nicht gefunden“ ist eine gültige Antwort und wird nicht wiederholt.
+const GEOCODE_WAITS = [10_000, 20_000, 40_000, 80_000]; // zusammen 2,5 Minuten
 async function geocode(city) {
-  for (let i = 0; i < 3; i++) {
-    const r = await fetch(C.nominatimUrl(city, 'de', 5), { headers: { 'User-Agent': UA } });
-    if (r.ok) {
-      const choices = SM.placeChoices(await r.json(), 4, SM.isDestination);
-      if (!choices.length) throw new Error('nicht gefunden: ' + city);
-      if (choices.length > 1) console.warn(`  Hinweis: ${choices.length} Orte für „${city}“, nehme ${choices[0].display_name}`);
-      return C.geoFromNominatim(choices[0]);
+  for (let i = 0; ; i++) {
+    let list;
+    try {
+      const r = await fetch(C.nominatimUrl(city, 'de', 5), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new Error(`Status ${r.status}`);
+      list = await r.json();
+      if (!Array.isArray(list)) throw new Error('unerwartete Antwort');
+    } catch (e) {
+      if (i >= GEOCODE_WAITS.length) throw new Error(`Nominatim nicht erreichbar (${i + 1} Versuche, zuletzt: ${e.message})`);
+      console.warn(`  Nominatim: ${e.message}, neuer Versuch in ${GEOCODE_WAITS[i] / 1000} s`);
+      await sleep(GEOCODE_WAITS[i]);
+      continue;
     }
-    console.warn(`  Nominatim antwortet ${r.status}, neuer Versuch in 10 s`);
-    await sleep(10000);
+    const choices = SM.placeChoices(list, 4, SM.isDestination);
+    if (!choices.length) throw new Error('nicht gefunden: ' + city);
+    if (choices.length > 1) console.warn(`  Hinweis: ${choices.length} Orte für „${city}“, nehme ${choices[0].display_name}`);
+    return C.geoFromNominatim(choices[0]);
   }
-  throw new Error('Nominatim nicht erreichbar (mehrfach Fehlerstatus)');
 }
 
 async function overpass(bbox) {

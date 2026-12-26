@@ -917,7 +917,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 ## L. Daten 🗺️
 763. 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)
 764. 🟠 Aliase in mehreren Sprachen im Index (Barcelone, Barcellona, Lisbon, Lisboa). (S)
-765. 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S)
+765. [x] 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S) Status: PR – Status, Netzfehler, Zeitüberschreitung und kaputte Antworten werden bis zu viermal mit wachsender Pause wiederholt [dc-task:3959135619]
 
 ## M. Neue Typen und Interessen 🟢
 766. [x] 🟢 Craft-Beer (`craft=brewery`, `microbrewery=yes`). (S) Status: PR, Zeile „Craft-Beer“ unter „Vor Ort nachsehen“ [dc-task:3758196627]
