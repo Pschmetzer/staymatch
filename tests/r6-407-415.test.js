@@ -23,7 +23,7 @@ test('R6-408: Pfeile „←“ und „↓“ in Links sind vor Screenreadern ver
 
 test('R6-409: Rechts-, Stadt- und 404-Seiten haben Skip-Link, Kopfzeile mit Logo und Landmarken', () => {
   const dir = d => fs.readdirSync(path.join(__dirname, '..', 'web', d)).map(f => `${d}/${f}`);
-  const pages = ['impressum.html', 'datenschutz.html', 'en/privacy.html', '404.html', 'staedte.html', 'en/cities.html', ...dir('staedte'), ...dir('en/cities')];
+  const pages = ['barrierefreiheit.html', 'en/accessibility.html', 'impressum.html', 'datenschutz.html', 'en/privacy.html', '404.html', 'staedte.html', 'en/cities.html', ...dir('staedte'), ...dir('en/cities')];
   for (const f of pages) {
     const h = read(f);
     assert.match(h, /<body[^>]*>\s*<a class="skip" href="#inhalt"/, f);

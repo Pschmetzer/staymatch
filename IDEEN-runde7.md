@@ -1019,7 +1019,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 743. [x] **R7-743** 💡 **Selbst gehostete Kurzvideos** Anleitungsvideos direkt auf staymatch.pro statt über Videoportale mit Tracking. (S) Status: PR – Stand schon auf main (Ablauf-Video DE/EN liegt in web/media/demo/ und wird selbst ausgeliefert, kein Videoportal); nur abgehakt. [dc-task:1190995980]
 744. [x] **R7-744** 💡 **Sterne-Spielplatz** Interaktive Seite: Regler für Sterne und Anzahl zeigen live, wie die Bayes-Gewichtung den Wert ändert. Nutzt `ratingScore` im Browser. (S) Status: PR – Stand schon auf main (Regler „Ausprobieren“ unter #rechnen DE/EN, Test gegen ratingScore in r7-features-website.test.js); nur abgehakt. [dc-task:1659013506]
 745. [x] **R7-745** 💡 **Gewichtsänderungen ankündigen** Jede Änderung an `WEIGHTS` (rank.js) erst als öffentlicher Vorschlag mit Beispielen vorher und nachher, dann im Changelog. Ehrlichkeit über die Rechnung. (S) Status: PR (Ablauf in CONTRIBUTING.md „Gewichte ändern“, Issue-Vorlage, `scripts/weights-compare.mjs` für Vorher/Nachher, Test hält den Stand der Gewichte fest) [dc-task:1945936535]
-746. **R7-746** 💡 **Barrierefreiheitserklärung** Seite, die offen sagt, was barrierefrei ist und was nicht, mit Kontaktweg. (S)
+746. [x] **R7-746** 💡 **Barrierefreiheitserklärung** Seite, die offen sagt, was barrierefrei ist und was nicht, mit Kontaktweg. (S) Status: PR (neu: /barrierefreiheit und /en/accessibility, verlinkt im Fuß; Kontakt über GitHub-Meldung, eine E-Mail-Adresse fehlt noch, siehe ENTSCHEIDUNGEN-runde7.md Nr. 9) [dc-task:3171828140]
 
 ### Monetarisierung ohne Nutzer zu verraten
 
