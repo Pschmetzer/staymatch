@@ -44,3 +44,21 @@ test('R6-316: zwei Städte wählen zeigt nur diese beiden, mit Vorsprung zueinan
     assert.match(rows()[0].querySelector('.why').textContent, /Lisb|Lissabon|Wien|Vienna/);
   }
 });
+
+const { bootApp, search, tick } = require('./helpers/app-dom.js');
+const set = (w, id, v) => { const el = w.document.getElementById(id); el.value = v; el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); };
+
+test('R6-317: mit Luxus-Wunsch kein „Geheimtipp“, dafür Budget-Passung, die dem Budget folgt', dom, async () => {
+  assert.deepEqual(SM.budgetFit(3, 199), { fits: false, need: 200 });
+  assert.equal(SM.budgetFit(1, 120).fits, true);
+  assert.equal(SM.budgetFit(2, 0), null);
+  const w = bootApp({ storage: { sm_wishes: ['luxury'] } }), $ = id => w.document.getElementById(id);
+  set(w, 'budgetMode', 'night'); set(w, 'budget', '500');
+  await search(w, 'Salzburg');
+  assert.doesNotMatch($('results').textContent, /Geheimtipp/);
+  assert.match($('results').textContent, /Budget passt zur Lage/);
+  set(w, 'budget', '50'); await tick(450);
+  assert.match($('results').textContent, /Budget knapp für diese Lage/);
+  assert.doesNotMatch($('results').textContent, /Budget passt zur Lage/);
+  assert.deepEqual(w.errors, []);
+});
