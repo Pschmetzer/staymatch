@@ -214,6 +214,8 @@
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);
       const bd = SM.beachDistance(a, v.pois);
       if (bd != null) { const bdT = t('Strand {m} m (Luftlinie)', { m: bd }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
+      const sp = SM.seenPrice(a, A.store.get('sm_prices', []), v.r);
+      if (sp) { const spT = t('Preisniveau aus euren Suchen: Median {p} pro Nacht ({n} Unterkünfte, je nach Datum und Größe verschieden)', { p: `${sp.median} ${sp.currency}`, n: sp.n }); rows.push(`<div>💶 ${esc(spT)}</div>`); }
       if (f.market) {
         const md = SM.marketDay(a, v.pois, v.r, $('checkin').value, $('checkout').value), mn = m => m.name ? ` (${esc(m.name)})` : '';
         let mk;
@@ -387,6 +389,7 @@
     cardDecor(v);
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
+  addEventListener('staymatch:prices', () => A.rescore());
   ['checkin', 'checkout'].forEach(id => $(id).addEventListener('change', () => { if (A.view()) render(); }));
   // Herz geklickt: Stimmen neu zählen (app.js zeichnet die Karten dabei nicht neu)
   $('results').addEventListener('click', e => { if (e.target.closest('button[data-fav]')) setTimeout(() => { try { render(); } catch {} }, 0); });

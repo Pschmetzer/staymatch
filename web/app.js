@@ -206,7 +206,7 @@ function nameSuggestions() {
   }));
   return out.slice(0, 20);
 }
-// R6-223: Beim Tippen eines Namens bleibt #whatif stumm (sonst Ansage je Buchstabe); beim Verlassen des Felds einmal ansagen
+// R6-223: #whatif erst beim Verlassen des Namensfelds ansagen, nicht je Buchstabe
 let typingName = false;
 function nameDone() {
   if (!typingName) return;
@@ -224,7 +224,8 @@ function renderPeople() {
   $('people').innerHTML = '';
   updateFair();
   $('peopleLabel').textContent = solo() ? t('Was ist dir in der Gegend wichtig?') : t('Wer reist mit? ({n} Personen)', { n: people.length });
-  $('addPerson').textContent = solo() ? t('+ Mitreisende hinzufügen') : t('+ Person hinzufügen');
+  $('addPerson').textContent = solo() ? t('+ Mitreisende hinzufügen') : people.length < 30 ? t('+ Person hinzufügen') : t('Höchstens 30 Personen');
+  $('addPerson').disabled = people.length >= 30;
   people.forEach((p, i) => {
     const box = document.createElement('div');
     box.className = 'pbox';
@@ -236,12 +237,7 @@ function renderPeople() {
       <button type="button" class="tunebtn" aria-expanded="${openTune.has(p)}" aria-label="${tuneLbl}" title="${tuneTitle}">⚙️</button>
       <button type="button" title="${t('Entfernen')}" aria-label="${t('{name} entfernen', { name: escapeHtml(p.name) })}">✕</button>`;
     row.children[0].oninput = e => { p.name = e.target.value; typingName = true; save(); };
-    const dedupe = () => {
-      const name = window.SMUniqueName?.(p.name, people.filter(o => o !== p)) || p.name;
-      if (name === p.name) return;
-      p.name = row.children[0].value = name; save();
-      window.StayMatchA11y?.(t('Den Namen gab es schon, jetzt: {name}', { name }));
-    };
+    const dedupe = () => window.SMDedupe?.(row.children[0], p, people, save);
     row.children[0].onblur = () => { dedupe(); nameDone(); };
     // Enter im Namensfeld: neue Person darunter, Fokus dorthin
     row.children[0].onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); dedupe(); addPerson(); } };
@@ -358,10 +354,11 @@ function tunePanel(p, n) {
     }
     say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' '));
   };
-  if (!solo()) { // Gewicht im Schnitt (×2: Geburtstagskind)
+  if (!solo()) { // Gewicht im Schnitt
     el.querySelector('.mix').insertAdjacentHTML('afterend', `<div class="trow mix"><label for="times-${n}">${t('Gewicht')}</label><select id="times-${n}" data-times>${[1, 2, 3].map(x => `<option value="${x}" ${(p.times || 1) === x ? 'selected' : ''}>${x === 1 ? t('zählt wie alle') : t('zählt ×{n}', { n: x })}</option>`).join('')}</select></div>`);
     el.querySelector('[data-times]').onchange = e => { +e.target.value > 1 ? p.times = +e.target.value : delete p.times; save(); };
   }
+  window.SMSea?.(el, p, save);
   el.querySelector('[data-mix]').onchange = e => { e.target.value ? p.type2 = e.target.value : delete p.type2; delete p.mix; delete p.custom; save(); renderPeople(); };
   el.querySelector('[data-share]')?.addEventListener('change', e => { +e.target.value === 50 ? delete p.mix : p.mix = +e.target.value; delete p.custom; save(); renderPeople(); });
   const setWeights = w => { p.custom = SM.cleanWeights(w); paint(); save(); };
@@ -482,10 +479,9 @@ $('anchor').addEventListener('change', () => { saveForm(); shown = 8; resolveAnc
 function updateFair() { const f = Math.round(fairness * 100); const v = { f, avg: 100 - f }; $('fairOut').textContent = people.length < SM.BIG_GROUP ? t('{f} % unzufriedenste Person · {avg} % Schnitt', v) : t('{f} % zwei Unzufriedenste · {avg} % Schnitt', v); $('fair').value = f; $('fair').setAttribute('aria-valuetext', $('fairOut').textContent); $('fairWrap').hidden = solo(); } // R6-320: allein ohne Wirkung
 $('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair').value / 100); updateFair(); store.set('sm_fair', fairness); rescore(); });
 updateFair();
-// gleiche Namen nummerieren: neue Einträge gegen die vorhandenen und untereinander (IDEEN 657)
-const numberNames = (list, before) => list.reduce((out, p) => (out.push({ ...p, name: window.SMUniqueName?.(p.name, [...before, ...out]) || p.name }), out), []);
 function addPerson() {
-  people.push(...numberNames([{ name: t('Person {n}', { n: people.length + 1 }), type: 'chill' }], people));
+  if (people.length >= 30) return; // mehr lehnt der Teilen-Link ab
+  people.push(...window.SMNumberNames([{ name: t('Person {n}', { n: people.length + 1 }), type: 'chill' }], people));
   save(); renderPeople();
   const inputs = $('people').querySelectorAll('.person input'); const last = inputs[inputs.length - 1];
   if (last) { last.focus(); last.select(); }
@@ -496,7 +492,7 @@ $('example').onclick = () => {
   people = [{ name: 'Party 1', type: 'party' }, { name: 'Party 2', type: 'party' }, { name: 'Chill 1', type: 'chill' }, { name: 'Chill 2', type: 'chill' }, { name: 'Sights', type: 'sights' }];
   save(); renderPeople();
 };
-// add = an die Gruppe anhängen statt sie zu ersetzen; mehr als 30 passen nicht in einen Teilen-Link
+// add = anhängen statt ersetzen
 function takePaste(add) {
   const list = SM.parseGroup($('paste').value).map(SM.cleanPerson).filter(Boolean);
   if (!list.length) { $('pasteMsg').textContent = t('Kein Name erkannt. Beispiel: Lena Party, Tom Chill'); return; }
@@ -504,7 +500,7 @@ function takePaste(add) {
   $('pasteMsg').textContent = left ? t('{n} Personen passen nicht mehr dazu (höchstens 30).', { n: left }) : '';
   if (!taken.length) return;
   offerUndo(add ? t('{n} Personen aus dem Text hinzugefügt.', { n: taken.length }) : t('{n} Personen aus dem Text übernommen.', { n: taken.length }));
-  people = add ? [...people, ...numberNames(taken, people)] : numberNames(taken, []); $('paste').value = ''; save(); renderPeople();
+  people = add ? [...people, ...window.SMNumberNames(taken, people)] : window.SMNumberNames(taken, []); $('paste').value = ''; save(); renderPeople();
 }
 $('pasteGo').onclick = () => takePaste(false);
 $('pasteAdd').onclick = () => takePaste(true);
@@ -851,8 +847,7 @@ function showChoices(choices) {
 }
 $('retry').onclick = () => run();
 
-// IDEEN 654: nach dem Neuladen das letzte Ergebnis wieder zeigen, nur aus dem Zwischenspeicher bzw. den Vorab-Dateien.
-// Fehlt dort etwas, bleibt die Seite einfach leer; gesucht wird erst wieder auf Knopfdruck.
+// IDEEN 654: nach dem Neuladen das letzte Ergebnis zeigen, nur aus Zwischenspeicher bzw. Vorab-Dateien, sonst nichts
 async function restoreLast() {
   const last = store.get('sm_last', null), city = $('city').value.trim();
   if (!last || !city || last.city !== normCity(city) || location.hash.startsWith('#t=')) return;
@@ -1005,7 +1000,7 @@ function computeRest(r) {
   window.SMArrive?.(areas, r);
   SM.annotateBonus(areas, pois, lastData.extras, r, $('checkin').value);
   const hush = wishes.includes('quiet') ? SM.quietWish : w => w; // R6-318
-  const ppl = riding().map(p => ({ ...p, hill: wishes.includes('stairs'), w: hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n)) })); // Kurztrip/lange Reise passt Gewichte leicht an
+  const ppl = riding().map(p => ({ ...p, name: p.name.trim() || t('Person {n}', { n: people.indexOf(p) + 1 }), hill: wishes.includes('stairs'), w: hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n)) })); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;
@@ -1495,7 +1490,7 @@ $('f').addEventListener('submit', e => { e.preventDefault(); run(); });
 const mapState = () => ({ m: [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi), mw: $('mapWho').value || 'g' });
 const shareState = () => ({ ...formState(), ...mapState(), fairness, people, wishes, votes: window.SMExtra && SMExtra.votes(),
   favs: lastData && cityId($('city').value) === lastData.input ? [...favSet()] : [] });
-// Gemerkte Viertel aus einem Teilen-Link (R6-210): angezeigt, aber erst auf Knopfdruck eigene Favoriten (und damit Stimmen)
+// R6-210: Viertel aus dem Link erst auf Knopfdruck als Favoriten
 let linkFavs = null;
 function renderLinkFavs() {
   let el = $('linkFavs');
@@ -1514,7 +1509,7 @@ function renderLinkFavs() {
 }
 let mapPending = null; // Kartenzustand aus einem Teilen-Link, wird beim ersten Zeichnen übernommen
 let sharedPast = false;
-// Eigene Gruppe nicht still verlieren: vor dem Überschreiben durch einen Teilen-Link als „Vorherige Gruppe“ unter den gespeicherten Gruppen ablegen
+// Vor einem Teilen-Link die eigene Gruppe als „Vorherige Gruppe“ sichern
 let keptOwn = false;
 function keepOwnGroup(incoming) {
   keptOwn = false;
@@ -1661,9 +1656,9 @@ const extCheck = () => {
     extText(); }
 };
 function extText() { $('extHint').hidden = false; $('extHint').textContent = solo() ? t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für dich.') : t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für euch.'); }
-// Nicht auf ein festes Zeitfenster verlassen: auch spätes Setzen des Attributs erkennen
+// Spätes Setzen erkennen
 new MutationObserver(extCheck).observe(document.documentElement, { attributes: true, attributeFilter: ['data-staymatch-extension'] });
-extCheck(); setTimeout(extCheck, 800);
+extCheck();
 renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
