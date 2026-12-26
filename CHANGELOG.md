@@ -11,6 +11,14 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Gelernte Geschmacks-Schlüsse lassen sich im Popup einzeln streichen.
 - Der Silvester-Hinweis nennt auch den Mindestaufenthalt.
 
+### Viertel-Finder: Reiseplanung (IDEEN 817 bis 825)
+- Personen oder ganze Typen ein- und ausschalten („Wer fährt mit?“), ohne neu zu suchen.
+- Je Person „Ab wann schläfst du?“; daraus ergibt sich, wie sehr Lärm zählt.
+- „Wie reist ihr an?“: Parkhäuser und Park and Ride oder die Nähe zum Bahnhof zählen mit.
+- Auf Knopfdruck: kommende Viertel, häufigste Küchen und eine günstigere Stadt mit ähnlichen Vierteln.
+- Gemochte Viertel (♥) führen in der nächsten Stadt zu einem passenden Vorschlag.
+- Ankunftsplan für die Gruppe und ein Gruppenname aus dem Typ-Mix.
+
 ### Lage im Viertel (R8-A9)
 - Plugin: Panel und Unterkunftsseite nennen eine bekannte Sehenswürdigkeit des Viertels; die Unterkunftsseite zeigt auch den Abstand zum Viertelzentrum. Dafür nach dem Update im Viertel-Finder einmal neu suchen.
 
@@ -126,6 +134,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.
 - Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.
 - Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.
+
+### Sicherheit und Betrugswarnung (R7-546, R7-548 bis R7-553)
+- Plugin: Kamera und Lärmsensor stehen sichtbar im Panel, mit Party-Typ in der Gruppe als Warnung.
+- Plugin: Warnung bei neuem Konto mit vielen Inseraten auch, wenn Airbnb die Dauer in Monaten nennt.
+- Plugin: neues Inserat bei erfahrenem, gut bewertetem Gastgeber heißt „neu, Gastgeber erfahren“.
+- Plugin: „am Strand“ oder „5 Min. zur Metro“ im Titel wird gegen Strände und Stationen aus dem Viertel-Finder geprüft.
+- Plugin: Sicherheit aus Bewertungen als eigene Zeile, getrennt nach Lage und Wohnung.
+- Plugin: Betrugswarnungen verlinken die Schritte bei Verdacht in der eigenen Sprache.
+- Plugin: die Unterkunftsseite sagt, wenn der Viertelwert nahe einer Grenze unscharf ist.
 
 ### Plugin: Preisalarm, Gruppen-Stimmen, Overlay-Schalter, Selbsttest (IDEEN 190–201)
 - Unterkunftsseite: eigener Abschnitt mit den Bewertungen von Gruppenreisen; vorsichtiger Hinweis bei vielen 5 Sternen aus einem Monat oder kurzen Allerweltstexten.

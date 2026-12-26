@@ -171,6 +171,9 @@ function topPrice(l) {
   return l.stay != null ? t('popup.price.total', { p: M(l.stay) }) : M(l.totalPrice);
 }
 
+// R7-552: Schritte bei Betrugsverdacht, in der Sprache der Oberfläche, ohne Referrer
+const scamLink = key => h('a', { href: I18n.lang() === 'en' ? 'https://staymatch.pro/en#verdacht' : 'https://staymatch.pro/#verdacht', target: '_blank', rel: 'noopener', referrerpolicy: 'no-referrer' }, t(key));
+
 // R6-165: Vorschaubild nur vom Airbnb-CDN und nur, wenn Fotos an sind (bei Blindverkostung nie); kaputt → weg
 function topPhoto(l) {
   const st = extraKeys.settings || {};
@@ -183,7 +186,7 @@ function topPhoto(l) {
 }
 
 function topRow(l, n) {
-  return h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener' },
+  const row = h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener' },
     topPhoto(l),
     h('div', { class: 'body' },
       h('span', { class: 'score' }, l.score),
@@ -192,6 +195,8 @@ function topRow(l, n) {
       h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
       h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
       (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null));
+  // Die Zeile ist selbst ein Link, darum steht die Hilfe darunter
+  return (l.warn || []).some(window.StayMatchRank.isScamWarning) ? [row, h('div', { class: 'item muted' }, scamLink('room.scamHelp'))] : row;
 }
 
 // R5-173: „Gefällt mir“: zwei Einträge vergleichen und eine Lageskizze der Pins (SVG, keine Kacheln, kein Netz)
@@ -323,7 +328,7 @@ function render() {
   $('tagFilter').replaceChildren(h('option', { value: '' }, t('popup.tag.all')), ...allTags.map(g => h('option', { value: g }, g)));
   $('tagFilter').value = tagFilter; $('tagFilter').parentElement.hidden = !allTags.length;
   $('search').hidden = tab === 'top'; $('sortbar').hidden = tab === 'top';
-  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
+  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows.flat()); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
   renderLikedTools(likedShown);
   renderExtras(items);
   renderFriends();
@@ -591,7 +596,7 @@ $('pause').onclick = async () => {
 $('linkCheck').oninput = e => {
   const v = e.target.value.trim(), r = v && X ? X.linkCheck(v, StayMatchCore.AIRBNB_DOMAINS) : null;
   // Nachbau-Verdacht: Hilfe auf der Startseite verlinken (nur ein Link, nichts wird geladen)
-  const help = r && (r.scam || /KEINE Airbnb-Adresse/.test(r.text)) ? [' ', h('a', { href: 'https://staymatch.pro/#verdacht', target: '_blank', rel: 'noopener' }, t('popup.scam'))] : [];
+  const help = r && (r.scam || /KEINE Airbnb-Adresse/.test(r.text)) ? [' ', scamLink('popup.scam')] : [];
   $('linkResult').replaceChildren(r ? r.text : '', ...help);
 };
 $('friendAdd').onclick = async () => {

@@ -23,7 +23,7 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 - `alarms` (optional, erst auf Klick bei „Erinnerung“ in den Optionen): ein lokaler Wecker für die Erinnerung vor Ablauf der kostenlosen Stornierung einer gebuchten Unterkunft, und für „morgen nochmal erinnern“ auf einer Unterkunftsseite.
 - `notifications` (optional, gleicher Klick): zeigt diese Erinnerung als Benachrichtigung. Ohne Erlaubnis gibt es keine Erinnerung. Dieselbe Berechtigung nutzt der Preisalarm (Opt-in in den Optionen): Meldung, wenn eine gemerkte Unterkunft beim erneuten Öffnen günstiger ist.
 - Zugriff auf airbnb-Seiten: liest die geöffnete Such- und Unterkunftsseite, um Preise, Bewertungen und Lage zu bewerten.
-- Zugriff auf staymatch.pro: übernimmt Gruppe, Budget und Viertel-Wertungen aus dem Viertel-Finder.
+- Zugriff auf staymatch.pro: übernimmt Gruppe, Budget, Viertel-Wertungen sowie Koordinaten von Stationen und Stränden aus dem Viertel-Finder.
 
 **Datennutzung (Formular):** Es werden keine Nutzerdaten gesammelt, übertragen oder verkauft. Gespeichert wird nur lokal (`chrome.storage.local`): besuchte Unterkünfte, Likes, Notizen, Einstellungen, Reise aus dem Viertel-Finder. Alle drei Zusicherungen (kein Verkauf, keine Nutzung außerhalb des Zwecks, keine Kreditwürdigkeits-Nutzung) ankreuzen.
 **Remote Code:** Nein. Das Plugin lädt und führt keinen Code von außen aus; alle Skripte liegen im Paket. Einzige Netzwerkanfragen: Vorschaubilder der Top-3-Unterkünfte im Panel, geladen vom Bild-Server von Airbnb (Adresse stammt von der Airbnb-Seite, ohne Referrer).
@@ -66,7 +66,7 @@ No account, no servers, no tracking. The extension only reads pages you open you
 - `alarms` (optional, only on your click on "Reminder" in the options): a local alarm for the reminder before the free cancellation of a booked stay ends, and for "remind me tomorrow" on a listing page.
 - `notifications` (optional, same click): shows that reminder as a notification. Without your permission there is no reminder. The opt-in price alert uses the same permission: it tells you when a saved stay is cheaper the next time you open it.
 - Access to airbnb pages: reads the open search and listing page to score prices, ratings and location.
-- Access to staymatch.pro: takes over group, budget and area scores from the neighbourhood finder.
+- Access to staymatch.pro: takes over group, budget, area scores and station and beach coordinates from the neighbourhood finder.
 
 **Data usage (form):** No user data is collected, transmitted or sold. Only local storage (`chrome.storage.local`): visited listings, likes, notes, settings, trip from the neighbourhood finder. Tick all three assurances (no sale, no use beyond the purpose, no creditworthiness use).
 **Remote code:** No. The extension neither loads nor runs code from outside; all scripts are in the package. The only network requests: preview images of the top 3 listings in the panel, loaded from Airbnb's image server (address taken from the Airbnb page, no referrer).
