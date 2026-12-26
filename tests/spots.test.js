@@ -13,7 +13,7 @@ test('tripOf: je bis zu 2 benannte Bars, Parks und Sehenswürdigkeiten, Cafés z
   const pois = [poi('party', 'Bar A', 41.401, { amenity: 'bar' }), poi('party', 'Bar B', 41.402), poi('party', 'Bar C', 41.403), poi('party', '', 41.4),
     poi('chill', 'Café X', 41.4001, { amenity: 'cafe' }), poi('chill', 'Parc Y', 41.403, { leisure: 'park' }),
     poi('sights', 'Weit weg', 41.45), poi('sights', 'Casa Z', 41.41, { wikidata: 'Q1' })];
-  const trip = SM.tripOf({ city: 'Barcelona', ppl: [], wishes: [], areas: [area], pois, radius: 800 });
+  const trip = SM.tripOf({ city: 'Barcelona', ppl: [], wishes: [], areas: [area], pois, r: 800 });
   assert.deepStrictEqual(trip.areas[0].spots.map(s => s.name), ['Bar A', 'Bar B', 'Parc Y', 'Casa Z']);
   assert.equal(SM.tripOf({ city: 'x', ppl: [], wishes: [], areas: [area] }).areas[0].spots, undefined);
 });

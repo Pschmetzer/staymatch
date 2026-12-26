@@ -978,20 +978,20 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 813. 🟢 Abschlussfahrten und Vereinsreisen. (S)
 814. 🟢 „Show HN“-Beitrag (Open Source und Fairness-Mathe kommen dort gut an). (S)
 815. 🟢 Erklärartikel „Warum die Mehrheit nicht gewinnen sollte“ zur Maximin-Idee. (S)
-816. 🟢 Übersetzungen durch die Community (Weblate). (M)
+816. 🟢 Übersetzungen durch die Community (Weblate). (M) [rejected: braucht ein Weblate-Konto des Betreibers, und außer Deutsch/Englisch kann die App keine Sprache ausliefern; Wörterbücher als JSON schon bei R5-180 abgelehnt] [dc-task:1853911415]
 
 ---
 
 ## R. Noch mehr kreative Features 🟢
-817. 🟢 **Kommende Viertel:** aus der OSM-Historie erkennen, wo in den letzten 2 Jahren viele neue Cafés und Bars dazugekommen sind. (L)
-818. 🟢 **Günstigere Doppelgänger-Stadt:** Ist Lissabon zu teuer, eine Stadt mit ähnlichem Viertel-Profil vorschlagen (z. B. Porto). (M)
-819. 🟢 **Viertel-Empfehlung über Reisen hinweg:** „Euch hat Gràcia gefallen, in Lissabon passt Príncipe Real.“ (M)
-820. 🟢 **Personen ein- und ausschalten:** „Wie sähe es aus, wenn nur die Party-Leute fahren?“ Ergebnis ohne Neuberechnung umschalten. (S)
-821. 🟢 **„Ab wann schläfst du?“** pro Person, daraus wird die Lärm-Empfindlichkeit abgeleitet statt über den Typ. (S)
-822. 🟢 **Anreise-Art pro Gruppe:** Mit dem Auto zählen Parkhäuser und P+R, mit dem Zug die Nähe zum Bahnhof. (S)
-823. 🟢 **Ankunftsplan:** wer kommt wann an, wer holt den Schlüssel, wer wartet wo. (S)
-824. 🟢 **Was isst man hier?** Die häufigsten Küchen (`cuisine=*`) je Viertel als Zeile („viel Tapas, Ramen, Vegan“). (S)
-825. 🟢 **Gruppennamen-Generator** aus dem Typ-Mix („Die Feierabend-Kulturtruppe“) für Reise und Chat. (S)
+817. ✅ 🟢 **Kommende Viertel:** aus der OSM-Historie erkennen, wo in den letzten 2 Jahren viele neue Cafés und Bars dazugekommen sind. (L) Status: PR – Knopf „Kommende Viertel suchen“ im Viertel-Finder (Cafés und Bars heute gegen den Stand vor zwei Jahren per Overpass-Historie, gegen das Wachstum der Stadt gerechnet). Live gegen die OpenStreetMap-Server nicht geprüft. [dc-task:0472336947]
+818. ✅ 🟢 **Günstigere Doppelgänger-Stadt:** Ist Lissabon zu teuer, eine Stadt mit ähnlichem Viertel-Profil vorschlagen (z. B. Porto). (M) Status: PR – Knopf „Günstigere ähnliche Stadt“: vergleicht die drei besten Viertel mit den Vierteln der vorab geladenen Städte mit niedrigerer geschätzter Preislage (web/twins.json, scripts/build-twins.mjs). Porto ist noch nicht unter den Städten. [dc-task:1846972547]
+819. ✅ 🟢 **Viertel-Empfehlung über Reisen hinweg:** „Euch hat Gràcia gefallen, in Lissabon passt Príncipe Real.“ (M) Status: PR – ♥ merkt sich im Browser das Profil des Viertels; in einer anderen Stadt nennt der Viertel-Finder das ähnlichste („Euch hat … gefallen, in … passt …“). [dc-task:1165563042]
+820. ✅ 🟢 **Personen ein- und ausschalten:** „Wie sähe es aus, wenn nur die Party-Leute fahren?“ Ergebnis ohne Neuberechnung umschalten. (S) Status: PR – „Wer fährt mit?“ über den Ergebnissen: Personen oder ganze Typen ein- und ausschalten; gerechnet wird mit den geladenen Daten. [dc-task:4265920843]
+821. ✅ 🟢 **„Ab wann schläfst du?“** pro Person, daraus wird die Lärm-Empfindlichkeit abgeleitet statt über den Typ. (S) Status: PR – je Person „Ab wann schläfst du?“; gesetzt, bestimmt die Angabe den Anteil der Ruhe-Schätzung und den Lärm-Abzug statt des Typs, auch im Teilen-Link. [dc-task:4024168659]
+822. ✅ 🟢 **Anreise-Art pro Gruppe:** Mit dem Auto zählen Parkhäuser und P+R, mit dem Zug die Nähe zum Bahnhof. (S) Status: PR – „Wie reist ihr an?“: mit dem Auto zählen Parkhäuser/Tiefgaragen im Umkreis und die Nähe zu Park and Ride, mit dem Zug die Nähe zum Bahnhof (10 % der Wertung, eigene Zeile je Karte, Abfrage bei OpenStreetMap; live nicht geprüft). [dc-task:1133001094]
+823. ✅ 🟢 **Ankunftsplan:** wer kommt wann an, wer holt den Schlüssel, wer wartet wo. (S) Status: PR – „Ankunftsplan“ im Viertel-Finder: je Person Ankunftszeit und Verkehrsmittel, wer den Schlüssel holt, wo gewartet wird; Liste mit Wartezeiten zum Kopieren, bleibt im Browser. [dc-task:1595832536]
+824. ✅ 🟢 **Was isst man hier?** Die häufigsten Küchen (`cuisine=*`) je Viertel als Zeile („viel Tapas, Ramen, Vegan“). (S) Status: PR – Knopf „Was isst man hier?“: je Viertel die häufigsten Küchen (cuisine=*) als Zeile, Abfrage bei OpenStreetMap (live nicht geprüft). [dc-task:0410225734]
+825. ✅ 🟢 **Gruppennamen-Generator** aus dem Typ-Mix („Die Feierabend-Kulturtruppe“) für Reise und Chat. (S) Status: PR – „Gruppenname“ im Viertel-Finder: aus dem Typ-Mix, neu würfelbar, für den Chat kopieren oder als Reisename übernehmen. [dc-task:0301034265]
 826. 🟢 **Doppelte Inserate erkennen:** Dieselbe Wohnung, mehrfach eingestellt (gleiche Koordinaten und Bilder), auf der Suchseite zusammenfassen. (M)
 827. 🟢 **Plan B fürs Viertel:** Findet das Plugin im Top-Viertel kaum Unterkünfte im Budget, bietet es direkt die Suche in Platz 2 an. (S)
 828. 🟢 Tastenkürzel im Viertel-Finder: `/` springt ins Stadtfeld, `N` fügt eine Person hinzu. (S)
