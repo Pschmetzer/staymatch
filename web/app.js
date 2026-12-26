@@ -245,6 +245,7 @@ function renderPeople() {
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
+    window.SMSleep?.(box, p, i, { save, renderPeople, solo: solo() }); // IDEEN 821: app-people.js
     if (!solo()) window.SMPeople?.(box, p, i, { save, renderPeople, movePerson }); // Avatar und Reihenfolge: app-people.js
     $('people').appendChild(box);
   });

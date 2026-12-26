@@ -102,3 +102,29 @@ test('820: Personen aus- und wieder einschalten, ohne neu zu laden', dom, async 
   assert.equal(w.requests.length, requests, 'keine neue Abfrage');
   assert.deepEqual(w.errors, []);
 });
+
+test('821: Schlafenszeit ersetzt die Lärm-Regel des Typs, Summe und Link stimmen', () => {
+  const SM = require('../web/scoring.js') && globalThis.StayMatch;
+  const norm = { party: 0.5, chill: 0.5, sights: 0.5, food: 0.5, transit: 0.5 };
+  Object.defineProperty(norm, 'noise', { value: 1, enumerable: false });
+  Object.defineProperty(norm, 'quiet', { value: 0.2, enumerable: false }); // lautes Viertel
+  const score = p => SM.groupScore(norm, [p], 0.6).scores[0];
+  const chill = { name: 'A', type: 'chill' }, party = { name: 'B', type: 'party' };
+  assert.ok(score({ ...chill, bed: 2 }) > score(chill), 'wer spät schläft, dem ist der Straßenlärm egal');
+  assert.ok(score({ ...party, bed: 21 }) !== score(party), 'früh schlafen zählt auch beim Party-Typ');
+  assert.equal(score({ ...chill, bed: 0 }) > score({ ...chill, bed: 22 }), true);
+  for (const p of [{ ...chill, bed: 22 }, { ...party, bed: 0 }]) assert.equal(SM.breakdown(norm, SM.weightsOf(p), score(p), p).reduce((n, x) => n + x.pts, 0), score(p));
+  assert.equal(SM.cleanPerson({ name: 'x', bed: 0 }).bed, 0);
+  assert.equal(SM.cleanPerson({ name: 'x', bed: 7 }).bed, undefined);
+  assert.equal(SM.cleanPerson({ name: 'x', bed: '__proto__' }).bed, undefined);
+  const back = SM.shareDecode(SM.shareEncode({ people: [{ name: 'A', type: 'chill', bed: 0 }, { name: 'B', type: 'party' }], wishes: [], fairness: 0.6 }));
+  assert.deepEqual(back.people.map(p => p.bed), [0, undefined]);
+});
+
+test('821: Auswahl an jeder Person wird gespeichert', dom, async () => {
+  const w = await boot(null), sel = () => w.document.querySelector('#people .bedtime');
+  sel().value = '22'; sel().dispatchEvent(new w.Event('change'));
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_people'))[0].bed, 22);
+  assert.equal(sel().value, '22');
+  assert.deepEqual(w.errors, []);
+});

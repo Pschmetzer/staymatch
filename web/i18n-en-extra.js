@@ -298,6 +298,15 @@
     'Wer fährt mit?': 'Who’s coming?',
     'Nur {type}': 'Only {type}',
     'Alle': 'Everyone',
+    'Ab wann schläfst du?': 'When do you go to sleep?',
+    'Ab wann schläft {name}?': 'When does {name} go to sleep?',
+    'egal (der Typ entscheidet)': 'doesn’t matter (the type decides)',
+    'vor 22 Uhr': 'before 10 pm',
+    '22 Uhr': '10 pm',
+    '23 Uhr': '11 pm',
+    'Mitternacht': 'midnight',
+    '1 Uhr': '1 am',
+    '2 Uhr oder später': '2 am or later',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
