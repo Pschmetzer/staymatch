@@ -1004,7 +1004,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 
 ### Content und Wachstum
 
-731. **R7-731** 💡 **Atom-Feed statt Newsletter** Feed für Changelog und neue Städte; abonnieren ohne Mailadresse und ohne Tracking. Build-Schritt aus `CHANGELOG.md`. (S)
+731. [x] **R7-731** 💡 **Atom-Feed statt Newsletter** Feed für Changelog und neue Städte; abonnieren ohne Mailadresse und ohne Tracking. Build-Schritt aus `CHANGELOG.md`. (S) Status: PR – schon auf main (`scripts/build-feed.mjs` erzeugt `web/feed.xml` aus dem CHANGELOG, verlinkt auf der Startseite; neue Städte stehen als Changelog-Einträge darin); nur abgehakt. [dc-task:3656982417]
 732. **R7-732** 💡 **Daten-Tagebuch je Stadt** Monatlicher Beitrag „was sich in Barcelona in OSM geändert hat“ (neue Bars, geschlossene Cafés) aus dem Prefetch-Unterschied. (M)
 733. **R7-733** 💡 **Stadt-Paten** Freiwillige prüfen die Daten ihrer Stadt und stehen mit Namen auf der Stadtseite. GitHub-Vorlage dafür. (S)
 734. **R7-734** 💡 **Transparenz-Bericht** Vierteljährlich: Store-Nutzerzahl, Fehlerberichte, null gesammelte Daten, Spenden und Ausgaben. Statische Seite. (S)
