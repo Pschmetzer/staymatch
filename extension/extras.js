@@ -951,7 +951,7 @@
     const ls = Object.entries(all || {}).filter(([k]) => k.startsWith('l:')).map(([, v]) => v);
     const n = f => ls.filter(f).length;
     const noted = ls.filter(i => i.note), trip = all?.trip, quick = all?.quick || {};
-    const wishes = (quick.wishes || []).map(k => R()?.WISHES?.[k]?.label || R()?.REVIEW_WISHES?.[k]?.label || EXTRA_WISHES[k]?.label || k);
+    const wishes = (quick.wishes || []).map(k => R()?.WISHES?.[k]?.label || R()?.REVIEW_WISHES?.[k]?.[0] || EXTRA_WISHES[k]?.label || k);
     const settings = settingsText(all?.settings), struck = all?.tasteIgnore || [];
     const SHOWN = ['settings', 'trip', 'pool', 'priceLog', 'friendLikes', 'quick', 'tasteIgnore'];
     const other = Object.keys(all || {}).filter(k => !k.startsWith('l:') && !SHOWN.includes(k)).length;
