@@ -21,6 +21,7 @@
     "check:links": "node .github/scripts/check-links.mjs",
     "check:data": "node scripts/check-data.mjs",
     "check:pages": "node scripts/build-city-pages.mjs --check",
+    "check:twins": "node scripts/build-twins.mjs --check",
     "check:appen": "node scripts/build-app-en.mjs --check",
     "check:feed": "node scripts/build-feed.mjs --check",
     "build:bookmarklet": "node scripts/build-bookmarklet.mjs",
@@ -31,7 +32,7 @@
     "check:vendor": "node .github/scripts/check-vendor.mjs",
     "check:zip": "node .github/scripts/check-zip.mjs",
     "check:store": "npm run build --silent && npm run check:zip && node .github/scripts/check-domains.mjs --store web/staymatch-plugin.zip",
-    "check:static": "npm run check:js && npm run check:html && npm run check:domains && npm run check:size && npm run check:links && npm run check:data && npm run check:pages && npm run check:appen && npm run check:feed",
+    "check:static": "npm run check:js && npm run check:html && npm run check:domains && npm run check:size && npm run check:links && npm run check:data && npm run check:pages && npm run check:appen && npm run check:feed && npm run check:twins",
     "check": "npm run check:static && npm run build --silent && npm run check:zip",
     "cities": "node scripts/cities.mjs",
     "data:reprocess": "node scripts/prefetch-cities.mjs --reprocess"
