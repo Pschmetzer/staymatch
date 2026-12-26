@@ -23,3 +23,13 @@ test('Raster: doppelte Namen bleiben unterscheidbar, Airbnb sucht nach dem Ort s
   const url = SM.airbnbUrl({ lat: 47, lon: 11, name: '', city: 'Hall' });
   assert.match(url, /\/s\/Hall\/homes\?/);
 });
+
+test('buildData: ohne eingetragene Viertel kommt das Raster, ohne Zentrum bleibt es wie bisher', () => {
+  const rows = at(0, 0, 4).map(p => ({ lat: p.lat, lon: p.lon, amenity: 'restaurant', name: p.name }));
+  const d = SM.buildData(rows, centre);
+  assert.equal(d.grid, true);
+  assert.equal(d.areas.length, 1);
+  assert.equal(SM.buildData(rows).grid, false);
+  assert.match(SM.gridNote(true), /1 × 1 km/);
+  assert.deepStrictEqual([SM.gap(true, 800), SM.gap(false, 800), SM.gap(false, 1000)], [900, 1200, 1500]);
+});
