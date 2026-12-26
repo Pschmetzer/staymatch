@@ -202,7 +202,7 @@ Ideen dazu:
 162. ✅ 🟠 Import der eigenen Daten (JSON) für Gerätewechsel. (S)
 163. 🟠 Keine Airbnb-Bilder im Popup laden, wenn Nutzer das nicht will (Tracking über Bild-CDN). (S)
 164. [x] 🟠 Hinweis „nicht mit Airbnb verbunden“ auch in der Web-App und im Store-Eintrag. (S) Status: erledigt, bereits auf main (Fußzeile von web/app.html und web/en/app.html, Startseite, Stadtseiten, STORE.md deutsch und englisch) [dc-task:2721356607]
-165. 🟠 Markenrecht: Button-Text „auf Airbnb ansehen“ ist ok, aber kein Airbnb-Logo, keine Farbe nachahmen. (S)
+165. [x] 🟠 Markenrecht: Button-Text „auf Airbnb ansehen“ ist ok, aber kein Airbnb-Logo, keine Farbe nachahmen. (S) Status: erledigt, bereits auf main (eigenes violettes Zeichen, kein Airbnb-Logo, keine Airbnb-Farbe im Code; Regel für den Store in STORE.md) [dc-task:3136989420]
 166. 🟠 Nominatim-Nutzungsrichtlinie einhalten: max. 1 Anfrage/s, kein Autocomplete im Sekundentakt. (S)
 167. 🟠 OSM-Attribution auch im Ergebnis-Export. (S)
 168. 🟠 Dependabot/Renovate für Leaflet-Version. (S)
