@@ -268,7 +268,7 @@
     if (key === '/') {
       e.preventDefault();
       if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
-      $('city').focus(); $('city').select(); return;
+      window.smShowStep?.($('city')); $('city').focus(); $('city').select(); return;
     }
     if (key !== 'j' && key !== 'k' && key !== 'f') return;
     const list = items(), at = list.findIndex(x => x.contains(document.activeElement));

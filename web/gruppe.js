@@ -115,7 +115,7 @@
   if (typeof document === 'undefined' || !root.SMApp || !document.getElementById('paste')) return;
   const A = root.SMApp, $ = id => document.getElementById(id), esc = SM.escapeHtml;
   const grp = document.createElement('details');
-  grp.id = 'grp';
+  grp.id = 'grp'; grp.dataset.step = '2';
   const L = {
     sum: t('Gruppe per Link abstimmen'), hint: t('Jede Person öffnet die App, wählt ihre Wünsche und schickt dir ihren Wunsch-Link. Die Wünsche stehen im Link hinter dem „#“, sie verlassen deinen Browser nicht. So geht es: Link kopieren, im Chat verteilen, die Links der anderen unten einfügen.'),
     whoLbl: t('Wessen Wünsche teilen?'), copy: t('Wunsch-Link kopieren'), urlAria: esc(t('Wunsch-Link zum Kopieren')), inLbl: t('Links der anderen einfügen'), go: t('Gruppe importieren'),

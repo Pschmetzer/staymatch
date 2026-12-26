@@ -729,7 +729,7 @@ async function run(pick, auto) {
   const city = $('city').value.trim();
   $('retry').hidden = true; $('choices').hidden = true; $('choices').innerHTML = '';
   showAlert('');
-  if (!city || !people.length) { showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); return; }
+  if (!city || !people.length) { window.smShowStep?.($(city ? 'people' : 'city')); showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); return; }
   saveForm();
   dispatchEvent(new Event('staymatch:run'));
   runCtrl = new AbortController();
@@ -821,7 +821,7 @@ function showChoices(choices) {
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     box.hidden = true;
-    if (b.hasAttribute('data-none')) { $('city').focus(); $('city').select(); }
+    if (b.hasAttribute('data-none')) { window.smShowStep?.($('city')); $('city').focus(); $('city').select(); }
     else {
       // Gewählten Ort ins Feld übernehmen („Paris, Texas“): sonst speichern Formular und Teilen-Link nur „Paris“ und die Suche landet wieder in Frankreich
       $('city').value = choiceLabel(choices[+b.dataset.i]); saveForm();
@@ -908,6 +908,7 @@ function openVetoes(p) {
   if (i < 0) return;
   openTune.add(p); renderPeople();
   if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
+  window.smShowStep?.($('people'));
   const box = $('people').children[i]?.querySelector('input[data-veto]:checked');
   if (box) { box.focus(); box.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
 }
