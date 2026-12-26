@@ -427,7 +427,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 
 ### DE/EN-Parität
 
-305. **R7-305** 🟠 **EN-JSON-LD behauptet Englisch für das Produkt** (`web/en.html:31` `"inLanguage":"en"`) Panel und Viertel-Finder sind deutsch (eigene FAQ `en.html:536`). `inLanguage: ["de"]` am SoftwareApplication, Englisch nur für die Seite selbst. (S)
+305. [x] **R7-305** 🟠 **EN-JSON-LD behauptet Englisch für das Produkt** (`web/en.html:31` `"inLanguage":"en"`) Panel und Viertel-Finder sind deutsch (eigene FAQ `en.html:536`). `inLanguage: ["de"]` am SoftwareApplication, Englisch nur für die Seite selbst. (S) Status: erledigt, schon auf main (SoftwareApplication in web/en.html hat inLanguage "de"). [dc-task:4106638769]
 306. **R7-306** 🟢 **EN-Stadtkacheln ohne Sprachhinweis** (`web/en.html:516-525`) Footer sagt „(German)“, die zehn Kacheln führen ohne Hinweis auf deutsche Seiten. Kleine Zeile „City guides currently in German“ unter der Überschrift. (S)
 307. **R7-307** 🟢 **Sprachumschalter verliert die Position** (`web/index.html:303`, `web/en.html:303`) Wer bei `#faq` auf EN klickt, landet oben. Per Skript `location.hash` an den Link hängen (die IDs sind identisch, Test sichert das). (S)
 308. **R7-308** 🟢 **Kein Sprachhinweis für englische Browser auf DE** (`web/index.html:303`) Bei `navigator.language` ≠ de dezenter Hinweis „English version available“, keine Zwangsumleitung. (S)
