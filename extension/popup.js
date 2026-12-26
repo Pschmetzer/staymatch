@@ -132,9 +132,44 @@ async function removeEntry(id) {
   await load();
   $('list').querySelector('[data-undo]')?.focus();
 }
+// 730: Notiz im Popup bearbeiten. Der Entwurf übersteht das Neuzeichnen (Suche, Sortierung, Tab).
+let editing = null; // { id, text }
+const focusNote = id => $('list').querySelector(`[data-note="${CSS_ID(id)}"]`)?.focus();
+const CSS_ID = id => String(id).replace(/["\\]/g, '\\$&');
+function openNote(i) {
+  editing = editing?.id === i.id ? null : { id: i.id, text: i.note || '' };
+  render();
+  if (editing) $('noteEdit')?.focus(); else focusNote(i.id);
+}
+function closeNote() { const { id } = editing; editing = null; render(); focusNote(id); }
+async function saveNote() {
+  const { id, text } = editing, key = 'l:' + id;
+  const cur = (await chrome.storage.local.get(key))[key]; // frisch lesen: eine offene Unterkunftsseite kann inzwischen geschrieben haben
+  editing = null;
+  if (cur) {
+    const next = { ...cur, note: text.trim() };
+    if (!next.note) delete next.note;
+    try { await chrome.storage.local.set({ [key]: next }); } catch { editing = { id, text, failed: true }; return render(); }
+  }
+  await load(); focusNote(id);
+}
+function noteEditor() {
+  const area = h('textarea', { id: 'noteEdit', rows: 3, maxlength: 5000, 'aria-label': t('popup.note.aria') });
+  area.value = editing.text;
+  area.oninput = () => { editing.text = area.value; };
+  area.onkeydown = e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeNote(); } // preventDefault: Chrome schlösse sonst das Popup
+    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNote(); }
+  };
+  return h('div', { class: 'noteedit' }, area,
+    h('div', {}, h('button', { class: 'lnk', onclick: saveNote }, t('popup.note.save')), ' · ', h('button', { class: 'lnk', onclick: closeNote }, t('popup.note.cancel'))),
+    editing.failed ? h('div', { class: 'warn', role: 'alert' }, t('popup.note.failed')) : null);
+}
 function itemRow(i) {
   const name = i.title || t('popup.stay');
-  return h('div', { class: 'entry' }, itemLink(i), h('div', { class: 'acts' },
+  const open = editing?.id === i.id;
+  return h('div', { class: 'entry' }, itemLink(i), open ? noteEditor() : null, h('div', { class: 'acts' },
+    h('button', { class: 'lnk', 'data-note': i.id, 'aria-expanded': String(open), 'aria-label': t('popup.note.editAria', { name }), onclick: () => openNote(i) }, t(i.note ? 'popup.note.edit' : 'popup.note.add')),
     h('button', { class: 'lnk', 'data-del': i.id, 'aria-label': t('popup.delete.aria', { name }), onclick: () => removeEntry(i.id) }, t('popup.delete'))));
 }
 function itemLink(i) {

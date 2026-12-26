@@ -35,3 +35,28 @@ test('727: einen Eintrag löschen lässt die anderen stehen, Rückgängig holt i
   await until(() => chrome.data['l:1']);
   assert.equal(chrome.data['l:1'].note, 'bleibt');
 });
+
+test('730: Notiz bearbeiten speichert nur die Notiz; Esc verwirft, leer entfernt sie', { skip }, async () => {
+  const { w, doc, chrome } = await history({ 'l:1': entry('1', { note: 'alt', tags: ['Pool'] }) });
+  doc.querySelector('[data-note="1"]').click();
+  let area = doc.getElementById('noteEdit');
+  assert.equal(area.value, 'alt');
+  assert.equal(doc.activeElement, area);
+  area.value = 'verworfen'; area.oninput();
+  const esc = new w.KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+  area.onkeydown(esc);
+  assert.ok(esc.defaultPrevented);
+  assert.equal(doc.getElementById('noteEdit'), null);
+  assert.equal(chrome.data['l:1'].note, 'alt');
+  doc.querySelector('[data-note="1"]').click();
+  area = doc.getElementById('noteEdit'); area.value = ' Balkon zur Straße 🌿 '; area.oninput();
+  doc.querySelector('.noteedit button').click();
+  await until(() => chrome.data['l:1'].note === 'Balkon zur Straße 🌿');
+  assert.deepEqual(chrome.data['l:1'].tags, ['Pool']);
+  await until(() => !doc.getElementById('noteEdit'));
+  doc.querySelector('[data-note="1"]').click();
+  area = doc.getElementById('noteEdit'); area.value = ''; area.oninput();
+  doc.querySelector('.noteedit button').click();
+  await until(() => !('note' in chrome.data['l:1']));
+  assert.ok(!('note' in chrome.data['l:1']));
+});
