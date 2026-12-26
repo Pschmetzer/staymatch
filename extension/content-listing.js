@@ -4,7 +4,7 @@
   const SMC = window.StayMatchContent, H = window.StayMatchHints, X = window.StayMatchExtras;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
-  const AI = window.StayMatchAI;
+  const AI = window.StayMatchAI, TR = window.StayMatchTranslate;
   const { warnText, getListing, saveListing, getTrip, h, panel, keys, T, copyText, scamHelp } = SMC;
 
   const VOTE_URL = 'https://staymatch.pro/abstimmung';
@@ -122,6 +122,10 @@
       reviewTexts, // R6-135: nur für die Auswertung auf dieser Seite, wird nicht gespeichert
       allTexts: reviewEls.map(e => e.innerText || ''),
       descText, // R7-693: ebenso, nur für die Stichpunkte auf Klick
+      rulesText, // R7-681: ebenso, nur für die Übersetzung auf Klick
+      pageText: [descText, rulesText, amenText].filter(Boolean).join('\n'), // R7-686
+      // R7-687: nur die Fotos aus dem Titelbild-Bereich (nie die von „ähnlichen Unterkünften“), sonst das Titelbild allein (ungeprüft live)
+      photos: P.photoList([...document.querySelectorAll('[data-section-id*="HERO"] img, [data-section-id*="PHOTO"] img')].map(i => i.src).concat(P.safeImage(meta('og:image')) || [])),
       id, url: location.origin + location.pathname,
       title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
@@ -167,6 +171,9 @@
   const roomTexts = new Map(); // Bewertungstexte je Unterkunft, nur solange die Seite offen ist (R6-135)
   const roomAllTexts = new Map(); // dasselbe ungekürzt und vollzählig (R7-534), auch nie gespeichert
   const roomDescs = new Map(); // Beschreibung je Unterkunft, ebenso nur im Speicher
+  const roomRules = new Map(); // Hausregel-Text, ebenso
+  const roomPageTexts = new Map(); // Beschreibung, Hausregeln und Ausstattung für „Frag die Beschreibung“
+  const roomPhotos = new Map(); // Foto-Adressen für den Foto-Check
   let currentRoom = null;
   // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
   let seen = null;
@@ -196,10 +203,13 @@
     const left = () => location.pathname.match(P.ROOM_RE)?.[1] !== id;
     if (left()) return;
     const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
-    const { _readOk, _missing, reviewTexts, allTexts, descText, ...data } = roomData(id);
+    const { _readOk, _missing, reviewTexts, allTexts, descText, rulesText, pageText, photos, ...data } = roomData(id);
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
     if (allTexts.length) roomAllTexts.set(id, allTexts);
     if (descText) roomDescs.set(id, descText);
+    if (rulesText) roomRules.set(id, rulesText);
+    if (pageText) roomPageTexts.set(id, pageText);
+    if (photos.length) roomPhotos.set(id, photos);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
     SMC.recordQuality([data]);
@@ -406,6 +416,79 @@
       view: points => h('div', {}, h('ul', {}, points.map(p => h('li', {}, p))), h('button', { onclick: original }, t('ai.desc.original'))) });
   }
 
+  // R7-687: Fotos auf Schreibtisch, Badewanne, Kinderbett prüfen. Nur „gesehen“, nie „fehlt“.
+  const MAX_CHECKED = 6;
+  function photoBox(item) {
+    const urls = (roomPhotos.get(item.id) || []).slice(0, MAX_CHECKED);
+    const prompt = window.StayMatchPrompts?.photoCheck;
+    if (!AI?.supported('LanguageModel') || !urls.length || !prompt) return null;
+    const view = photos => {
+      const seen = prompt.THINGS.map(k => [k, photos.filter(p => p.value.includes(k)).map(p => p.n)]).filter(([, at]) => at.length);
+      return h('div', {},
+        seen.length ? h('div', {}, h('b', {}, `${AI.MARK} ${t('ai.photo.seen')}`), ' ' + seen.map(([k, at]) => `${t('ai.photo.' + k)} (${t('ai.photo.n', { list: at.join(', ') })})`).join(' · ')) : h('div', {}, `${AI.MARK} ${t('ai.photo.nothing')}`),
+        h('div', { class: 'muted' }, t('ai.photo.checked', { n: photos.length })));
+    };
+    return AI.box({ h, id: `ai-photo-${item.id}`, label: t('ai.photo.label'), data: { urls: urls.map(u => P.sizedImage(u, 720)) }, view,
+      run: (d, o) => AI.askPhotos(prompt, d.urls, o) });
+  }
+
+  // R7-690: widersprüchliche Bewertungen nebeneinander. Nur zum Lesen: ändert weder Punkte noch Gespeichertes
+  function contradictionBox(item) {
+    const reviews = roomTexts.get(item.id);
+    if (!AI?.supported('LanguageModel') || !(reviews?.length > 1)) return null;
+    const side = s => h('blockquote', { style: 'flex:1;min-width:0;margin:0;padding:4px 6px;border-left:3px solid currentColor' }, t('room.rv.quote', { x: s.quote }));
+    const view = pairs => pairs.length
+      ? h('div', {}, pairs.map(p => h('div', {}, p.topic ? h('b', {}, p.topic) : null, h('div', { class: 'row' }, side(p.a), side(p.b)))), h('div', { class: 'muted' }, t('ai.contra.only')))
+      : h('div', { class: 'muted' }, t('ai.contra.none'));
+    return AI.box({ h, id: `ai-contra-${item.id}`, label: t('ai.contra.label'), prompt: window.StayMatchPrompts.contradictions, data: { reviews }, view });
+  }
+
+  // R7-686: Frage an den Seitentext. Antwort nur mit Zitat, sonst „steht nicht drin“
+  const questions = new Map(); // je Unterkunft die zuletzt gestellte Frage
+  function askBox(item) {
+    const text = roomPageTexts.get(item.id);
+    if (!AI?.supported('LanguageModel') || !text) return null;
+    const out = h('div', {});
+    const input = h('input', { type: 'text', maxlength: '200', 'data-key': 'ask', placeholder: t('ai.ask.placeholder'), 'aria-label': t('ai.ask.label'), style: 'font:inherit;flex:1;min-width:0' });
+    input.value = questions.get(item.id) || '';
+    const show = auto => {
+      const question = questions.get(item.id);
+      if (!question) return;
+      const view = a => a.found ? h('div', {}, a.answer, h('blockquote', { class: 'muted', style: 'margin:4px 0 4px 8px' }, t('room.rv.quote', { x: a.quote }))) : h('div', {}, t('ai.ask.none'));
+      out.replaceChildren(AI.box({ h, id: `ai-ask-${item.id}`, label: t('ai.ask.button'), prompt: window.StayMatchPrompts.askListing, data: { question, text }, view, auto }));
+    };
+    const ask = () => { const q = input.value.trim(); if (q) { questions.set(item.id, q); show(true); } };
+    input.onkeydown = e => { if (e.key === 'Enter') ask(); };
+    show(false);
+    return h('div', {}, h('b', {}, t('ai.ask.label')), h('div', { class: 'row' }, input, h('button', { onclick: ask }, t('ai.ask.button'))), out);
+  }
+
+  // R7-685: Hausregel-Text in Felder, als gekennzeichnete Vermutung neben den gelesenen Regeln
+  function rulesBox(item) {
+    const rules = roomRules.get(item.id);
+    if (!AI?.supported('LanguageModel') || !rules || rules.trim().length < 20) return null;
+    const value = f => ['allowed', 'forbidden', 'limited'].includes(f.value) ? t('ai.hr.' + f.value) : f.key === 'minAge' ? t('ai.hr.years', { v: f.value }) : f.value;
+    const view = fields => h('div', {}, h('b', {}, `${AI.MARK} ${t('ai.hr.guess')}`), fields.length
+      ? h('ul', {}, fields.map(f => h('li', {}, `${t('ai.hr.' + f.key)}: ${value(f)}`, h('div', { class: 'muted' }, t('room.rv.quote', { x: f.quote })))))
+      : h('div', { class: 'muted' }, t('ai.hr.none')));
+    return AI.box({ h, id: `ai-rules-${item.id}`, label: t('ai.hr.label'), prompt: window.StayMatchPrompts.houseRules, data: { rules }, view });
+  }
+
+  // R7-681: Hausregeln und die ersten Bewertungs-Ausschnitte auf Klick in deine Sprache, nur anzeigen, nie speichern
+  const MAX_SNIPPETS = 8, SNIPPET = 300, MAX_RULES = 1500;
+  function translateBox(item) {
+    if (!TR?.supported() || !AI) return null;
+    const rules = (roomRules.get(item.id) || '').slice(0, MAX_RULES).trim();
+    const reviews = (roomTexts.get(item.id) || []).slice(0, MAX_SNIPPETS).map(x => x.length > SNIPPET ? x.slice(0, SNIPPET) + ' …' : x);
+    if (!rules && !reviews.length) return null;
+    const names = new Intl.DisplayNames([I18n.locale()], { type: 'language' });
+    const view = list => list.length
+      ? h('ul', {}, list.map(x => h('li', {}, h('b', {}, x.i < (rules ? 1 : 0) ? t('ai.tr.rules') : t('ai.tr.review')), ` ${t('ai.tr.from', { lang: names.of(x.from) })} `, x.text)))
+      : h('div', { class: 'muted' }, t('ai.tr.none'));
+    return AI.box({ h, id: `ai-tr-${item.id}`, label: t('ai.tr.label'), data: { texts: rules ? [rules, ...reviews] : reviews, to: TR.userLang() }, view,
+      run: (d, o) => TR.translate(d.texts, d.to, o) });
+  }
+
   // R7-694: Schlagworte aus deiner Notiz vorschlagen. Etikett wird erst, was du anklickst (höchstens 5, wie von Hand)
   const tagNotes = new Map(); // je Unterkunft: Stand der Notiz beim Klick auf „vorschlagen“
   const tagMark = (item, tag) => (Array.isArray(item.aiTags) && item.aiTags.includes(tag) ? AI?.MARK || '🤖' : '🏷');
@@ -596,6 +679,11 @@
       otherHints.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(otherHints.map(H.hintLabel).join(' · '))) : null,
       item.vote === 1 && item.priceDrop && item.priceDrop.ci === ctx.sp?.checkin && item.priceDrop.n === ctx.sp?.nights && (!item.currency || item.priceDrop.c === item.currency) ? h('div', { role: 'status' }, h('b', {}, t('room.priceDrop', { from: R.money(item.priceDrop.from, item.priceDrop.c), to: R.money(item.priceDrop.to, item.priceDrop.c) }))) : null,
       descriptionBox(item),
+      rulesBox(item),
+      askBox(item),
+      photoBox(item),
+      contradictionBox(item),
+      translateBox(item),
       warnWordsBox(item, ctx, area),
       mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,

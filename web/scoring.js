@@ -566,7 +566,14 @@
     return out;
   }
 
-  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap, upscale, quiet, own
+  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap, upscale, quiet, local, own
+  // Locals-Tipp (IDEEN 507), Schätzung: Infrastruktur (Alltag, Bahn, Essen, Parks/Cafés; ohne Versorgungsdaten die übrigen drei)
+  // gedämpft durch Touristendruck (Dichte der Sehenswürdigkeiten, Nähe zum Zentrum); ohne Infrastruktur immer 0. Gezählt wird, was in OpenStreetMap steht, keine Besucherzahlen.
+  function localScore(a) {
+    const n = a.norm || {}, keys = n.noData === 'daily' ? ['transit', 'food', 'chill'] : ['daily', 'transit', 'food', 'chill'];
+    const infra = keys.reduce((x, k) => x + (n[k] || 0), 0) / keys.length;
+    return infra * (1 - 0.7 * (n.sights || 0) - 0.3 * (1 - Math.min(1, (a.centerDist || 0) / 3000)));
+  }
   function sortAreas(areas, mode = 'fair') {
     const byTotal = (a, b) => b.group.total - a.group.total;
     const num = (v, none = Infinity) => v == null ? none : v;
@@ -578,6 +585,7 @@
       cheap: (a, b) => a.tier - b.tier || byTotal(a, b),
       upscale: (a, b) => b.tier - a.tier || byTotal(a, b),
       quiet: (a, b) => quietScore(b) - quietScore(a) || byTotal(a, b),
+      local: (a, b) => localScore(b) - localScore(a) || byTotal(a, b),
       own: (a, b) => (b.own || 0) - (a.own || 0) || byTotal(a, b), // R7-716: eigene Orte im Umkreis (a.own setzt app.js)
     }[mode];
     if (cmp) return [...areas].sort(cmp);
@@ -1417,9 +1425,32 @@
       const neg = /\b(kein\w*|ohne|nicht|wenig|hasse|mag\s+keine?|no|not|without|hate|few|little|don'?t\s+like)\b/.test(part);
       for (const k of KEYS) if (INTEREST_WORDS[k].test(part) && !(neg && w[k] > 0)) { w[k] = neg ? -0.6 : 1; hits.push({ k, neg }); } // „Jazzbars, aber keine Clubs“: das Ja gewinnt
     }
+    return interestResult(w, hits);
+  }
+  function interestResult(w, hits) {
     if (!hits.length) return null;
     for (const k of ['food', 'transit']) if (!w[k]) w[k] = 0.3; // etwas Essen und Bahn will jeder
     return { w, hits: [...new Set(hits.filter(h => !h.neg || w[h.k] < 0).map(h => h.neg ? t('ohne {label}', { label: lbl(h.k) }) : cl(h.k)))] };
+  }
+
+  // R7-689: dasselbe mit Chromes eingebauter KI (Prompt API, auf dem Gerät). Das Modell wählt nur aus den festen Kategorien.
+  const INTEREST_LEVELS = { want: 1, some: 0.5, avoid: -0.6 };
+  const INTEREST_HELP = { party: 'bars, going out', chill: 'parks, cafés, calm, beach', shop: 'markets, flea markets', arts: 'theatre, cinema, concerts', lux: 'casino, golf, designer shops', photo: 'street art, viewpoints', daily: 'supermarkets, pharmacy' };
+  function interestPrompt(text) {
+    const lang = { expectedInputs: [{ type: 'text', languages: ['en', 'de'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] };
+    return {
+      options: { ...lang, initialPrompts: [{ role: 'system', content: `A traveller describes what they want near their accommodation. Map it to these categories:
+${KEYS.map(k => INTEREST_HELP[k] ? `${k}: ${INTEREST_HELP[k]}` : k).join('\n')}
+Set a category to "want", "some" (nice to have) or "avoid". Leave out every category the text says nothing about.` }] },
+      input: String(text || '').slice(0, 300),
+      promptOptions: { responseConstraint: { type: 'object', additionalProperties: false, properties: Object.fromEntries(KEYS.map(k => [k, { type: 'string', enum: Object.keys(INTEREST_LEVELS) }])) } },
+    };
+  }
+  function interestsFromModel(raw) {
+    let o; try { o = JSON.parse(String(raw).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')); } catch { return null; }
+    const w = Object.fromEntries(KEYS.map(k => [k, 0])), hits = [];
+    for (const k of KEYS) if (o && Object.hasOwn(o, k) && Object.hasOwn(INTEREST_LEVELS, o[k])) { w[k] = INTEREST_LEVELS[o[k]]; hits.push({ k, neg: o[k] === 'avoid' }); }
+    return interestResult(w, hits);
   }
 
   // Paarweises Duell: Viertelpaare, die sich je Runde in einer Kategorie stark unterscheiden; aus den Antworten Gewichte schätzen
@@ -1561,7 +1592,7 @@
   }
 
   Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, closedMondays, tripHasMonday, mondayClosures, chillSplit, beachDistance, openingWeek, sundayShops, marketDay, lateFood, discounters, pedestrianStreets, squares,
-    parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
+    parseWishes, interestsToWeights, interestPrompt, interestsFromModel, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----
   const QUIET_W = { daily: 0, party: -0.7, clubs: -0.3, chill: 1, sights: 0.1, food: 0.4, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 }; // „Ruhig“: wie Chill, aber ohne Nachtleben und mit etwas Bahn
