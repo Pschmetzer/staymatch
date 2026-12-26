@@ -1,0 +1,91 @@
+// StayMatch Viertel-Finder: Reisezeit prüfen (Wetter). Fremde Dienste werden erst nach Klick gefragt (wie die Kartenkacheln).
+(function () {
+  const A = window.SMApp, SM = window.StayMatch, { t, locale } = window.StayMatchI18n;
+  const $ = id => document.getElementById(id);
+  const TIMEOUT_MS = 8000, FORECAST_DAYS = 15; // Open-Meteo liefert 16 Tage ab heute
+  const iso = d => d.toISOString().slice(0, 10);
+  const shift = (day, days) => iso(new Date(Date.parse(day) + days * 864e5));
+  const yearsBack = (day, n) => `${+day.slice(0, 4) - n}${day.slice(4) === '-02-29' ? '-02-28' : day.slice(4)}`;
+
+  async function getJson(url) {
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+    try {
+      const r = await fetch(url, { signal: ctrl.signal });
+      if (!r.ok) throw new Error(r.status);
+      return await r.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  // Innerhalb der Vorhersage: Vorhersage; sonst dieselben Tage aus dem letzten vollständig vergangenen Jahr (als Anhaltspunkt)
+  function weatherRequest(geo, from, to, today) {
+    const past = from > shift(today, FORECAST_DAYS);
+    let back = 0;
+    if (past) do back++; while (yearsBack(to, back) > shift(today, -7));
+    const start = past ? yearsBack(from, back) : from, end = past ? yearsBack(to, back) : (to > shift(today, FORECAST_DAYS) ? shift(today, FORECAST_DAYS) : to);
+    const host = past ? 'https://archive-api.open-meteo.com/v1/archive' : 'https://api.open-meteo.com/v1/forecast';
+    return { past, year: past ? +start.slice(0, 4) : 0, url: `${host}?latitude=${(+geo.lat).toFixed(2)}&longitude=${(+geo.lon).toFixed(2)}&daily=precipitation_sum,temperature_2m_max&timezone=auto&start_date=${start}&end_date=${end}` };
+  }
+  const WET_MM = 1, RAINY_SHARE = 0.4;
+  function weatherSummary(json) {
+    const d = json && json.daily, num = x => typeof x === 'number' && Number.isFinite(x);
+    const rain = (d && Array.isArray(d.precipitation_sum) ? d.precipitation_sum : []).filter(num);
+    const temp = (d && Array.isArray(d.temperature_2m_max) ? d.temperature_2m_max : []).filter(num);
+    if (!rain.length || !temp.length) return null;
+    const wet = rain.filter(x => x >= WET_MM).length;
+    return { days: rain.length, wet, tmax: Math.round(temp.reduce((a, b) => a + b, 0) / temp.length), rainy: wet / rain.length >= RAINY_SHARE };
+  }
+  // Orte, die bei Regen taugen: Essen, Cafés, Kultur, Läden, Museen und Galerien im Umkreis
+  const indoor = p => p.cat === 'food' || p.cat === 'arts' || p.cat === 'shop' || /^(cafe)$/.test(p.tags && p.tags.amenity) || /^(museum|gallery)$/.test(p.tags && p.tags.tourism);
+  function indoorBest(areas, pois, r) {
+    const inside = pois.filter(indoor);
+    let best = null;
+    for (const a of areas.slice(0, 5)) {
+      const n = new Set(inside.filter(p => SM.distM(a, p) <= r).map(p => `${p.lat},${p.lon}`)).size;
+      if (n && (!best || n > best.n)) best = { name: a.name, n };
+    }
+    return best;
+  }
+
+  const box = document.createElement('div');
+  box.id = 'tripBox'; box.className = 'card xbox'; box.hidden = true;
+  box.innerHTML = `<h2>${t('Reisezeit prüfen')}</h2><div id="tripOut" role="status" aria-live="polite"></div>
+    <button type="button" class="link" id="tripGo">${t('Wetter für den Zeitraum laden')}</button>
+    <p class="hint">${t('Dabei gehen die Koordinaten der Stadt, die Reisedaten und deine IP-Adresse an Open-Meteo.')}</p>`;
+  $('compare').before(box);
+
+  let shown = '', seq = 0;
+  const stay = () => ({ from: $('checkin').value, to: $('checkout').value });
+  const key = () => { const d = A.data(), s = stay(); return d ? `${d.q}|${s.from}|${s.to}` : ''; };
+  const line = (text, cls) => Object.assign(document.createElement('p'), { textContent: text, className: cls || '' });
+
+  async function load() {
+    const d = A.data(), v = A.view(), s = stay(), k = key(), id = ++seq, out = $('tripOut');
+    if (!d || !v || !s.from || !(s.to > s.from)) return;
+    $('tripGo').disabled = true; out.replaceChildren(line(t('Lädt …'), 'muted'));
+    const lines = [];
+    try {
+      const q = weatherRequest(d.geo, s.from, s.to, iso(new Date()));
+      const w = weatherSummary(await getJson(q.url));
+      if (!w) throw new Error('leer');
+      const values = { wet: w.wet, days: w.days, t: w.tmax, year: q.year };
+      lines.push(line(q.past ? t('So war es {year} in diesen Tagen: an {wet} von {days} Tagen Regen, tagsüber im Schnitt {t} °C. Eine Vorhersage gibt es erst rund zwei Wochen vorher.', values)
+        : t('Vorhersage: an {wet} von {days} Tagen Regen, tagsüber im Schnitt {t} °C.', values)));
+      const best = w.rainy && indoorBest(v.ranked, v.pois, v.r);
+      if (best) lines.push(line(t('☔ Eher nass: Von den besten Vierteln hat {name} die meisten Orte drinnen ({n} Lokale, Läden, Museen und Kinos im Umkreis).', best)));
+    } catch (e) { console.debug(e); lines.push(line(t('Wetter gerade nicht erreichbar. Bitte später nochmal versuchen.'), 'warn')); }
+    if (id !== seq) return; // Stadt oder Daten haben sich geändert
+    $('tripGo').disabled = false; out.replaceChildren(...lines);
+  }
+  $('tripGo').onclick = load;
+
+  function sync() {
+    box.hidden = !A.data() || !A.view() || !$('results').children.length;
+    const k = key();
+    if (k === shown) return;
+    shown = k; seq++; $('tripGo').disabled = false; $('tripOut').replaceChildren();
+  }
+  addEventListener('staymatch:render', () => { try { sync(); } catch (e) { console.debug(e); } });
+  for (const id of ['checkin', 'checkout']) $(id).addEventListener('change', () => sync());
+
+  window.StayMatchTrip = { weatherRequest, weatherSummary, indoorBest, locale };
+})();

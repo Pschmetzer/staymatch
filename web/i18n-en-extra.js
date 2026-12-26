@@ -240,6 +240,14 @@
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
+    'Reisezeit prüfen': 'Check your travel dates',
+    'Wetter für den Zeitraum laden': 'Load weather for these dates',
+    'Dabei gehen die Koordinaten der Stadt, die Reisedaten und deine IP-Adresse an Open-Meteo.': 'This sends the city’s coordinates, your dates and your IP address to Open-Meteo.',
+    'Lädt …': 'Loading …',
+    'So war es {year} in diesen Tagen: an {wet} von {days} Tagen Regen, tagsüber im Schnitt {t} °C. Eine Vorhersage gibt es erst rund zwei Wochen vorher.': 'In {year} on these days: rain on {wet} of {days} days, {t} °C on average during the day. A forecast only exists about two weeks ahead.',
+    'Vorhersage: an {wet} von {days} Tagen Regen, tagsüber im Schnitt {t} °C.': 'Forecast: rain on {wet} of {days} days, {t} °C on average during the day.',
+    '☔ Eher nass: Von den besten Vierteln hat {name} die meisten Orte drinnen ({n} Lokale, Läden, Museen und Kinos im Umkreis).': '☔ Rather wet: of the best neighbourhoods, {name} has the most places indoors ({n} restaurants, shops, museums and cinemas nearby).',
+    'Wetter gerade nicht erreichbar. Bitte später nochmal versuchen.': 'Weather is not available right now. Please try again later.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
