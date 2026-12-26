@@ -293,6 +293,8 @@
     'Die Preislage ist eine grobe Schätzung je Stadt, keine echten Preise.': 'The price level is a rough estimate per city, not real prices.',
     'Unter den vorab geladenen Städten ist keine deutlich günstiger.': 'None of the preloaded cities is clearly cheaper.',
     'Die Städteprofile sind gerade nicht erreichbar.': 'The city profiles can’t be reached right now.',
+    'Euch hat {liked} ({from}) gefallen, in {city} passt {area}.': 'You liked {liked} ({from}); in {city}, {area} is a good match.',
+    'Dir hat {liked} ({from}) gefallen, in {city} passt {area}.': 'You liked {liked} ({from}); in {city}, {area} is a good match.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

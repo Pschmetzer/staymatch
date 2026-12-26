@@ -52,6 +52,30 @@
         : t('Unter den vorab geladenen Städten ist keine deutlich günstiger.');
     } catch (e) { console.debug(e); twinOut.textContent = t('Die Städteprofile sind gerade nicht erreichbar.'); }
   };
+
+  // ---------- Empfehlung über Reisen hinweg (IDEEN 819) ----------
+  const LIKED = 'sm_liked', LIKED_MAX = 30;
+  const liked = () => { const v = A.store.get(LIKED, []); return (Array.isArray(v) ? v : []).filter(l => l && typeof l.q === 'string' && typeof l.name === 'string' && typeof l.city === 'string' && Array.isArray(l.v)).slice(-LIKED_MAX); };
+  const likeOut = hint('likeOut');
+  panel.prepend(likeOut);
+  // Gemerkte Viertel dieser Stadt (♥) samt Profil festhalten, entfernte Herzen vergessen
+  function keepLiked(v, d) {
+    const favs = A.store.get('sm_fav', null), keys = new Set(favs && Array.isArray(favs[d.q]) ? favs[d.q] : []);
+    const all = liked(), next = all.filter(l => l.q !== d.q || keys.has(l.key));
+    for (const a of v.okAreas) {
+      const key = A.areaKey(a);
+      if (keys.has(key) && !next.some(l => l.q === d.q && l.key === key)) next.push({ q: d.q, key, city: d.geo.name, name: a.name, v: P.likeOf(a) });
+    }
+    if (JSON.stringify(next) !== JSON.stringify(all)) A.store.set(LIKED, next.slice(-LIKED_MAX));
+  }
+  onRender.push((v, d) => {
+    keepLiked(v, d);
+    likeOut.textContent = P.likedMatches(liked(), d.q, v.okAreas).map(m => {
+      const o = { liked: m.liked.name, from: m.liked.city, area: m.area.name, city: d.geo.name };
+      return v.ppl.length > 1 ? t('Euch hat {liked} ({from}) gefallen, in {city} passt {area}.', o) : t('Dir hat {liked} ({from}) gefallen, in {city} passt {area}.', o);
+    }).join(' ');
+  });
+  $('results').addEventListener('click', e => { if (e.target.closest('button[data-fav]') && A.view() && A.data()) keepLiked(A.view(), A.data()); });
 })();
       cache.set(q, run);
       run.catch(() => cache.delete(q)); // Fehlschlag nicht merken: nächster Klick versucht es neu
@@ -117,4 +141,28 @@
         : t('Unter den vorab geladenen Städten ist keine deutlich günstiger.');
     } catch (e) { console.debug(e); twinOut.textContent = t('Die Städteprofile sind gerade nicht erreichbar.'); }
   };
+
+  // ---------- Empfehlung über Reisen hinweg (IDEEN 819) ----------
+  const LIKED = 'sm_liked', LIKED_MAX = 30;
+  const liked = () => { const v = A.store.get(LIKED, []); return (Array.isArray(v) ? v : []).filter(l => l && typeof l.q === 'string' && typeof l.name === 'string' && typeof l.city === 'string' && Array.isArray(l.v)).slice(-LIKED_MAX); };
+  const likeOut = hint('likeOut');
+  panel.prepend(likeOut);
+  // Gemerkte Viertel dieser Stadt (♥) samt Profil festhalten, entfernte Herzen vergessen
+  function keepLiked(v, d) {
+    const favs = A.store.get('sm_fav', null), keys = new Set(favs && Array.isArray(favs[d.q]) ? favs[d.q] : []);
+    const all = liked(), next = all.filter(l => l.q !== d.q || keys.has(l.key));
+    for (const a of v.okAreas) {
+      const key = A.areaKey(a);
+      if (keys.has(key) && !next.some(l => l.q === d.q && l.key === key)) next.push({ q: d.q, key, city: d.geo.name, name: a.name, v: P.likeOf(a) });
+    }
+    if (JSON.stringify(next) !== JSON.stringify(all)) A.store.set(LIKED, next.slice(-LIKED_MAX));
+  }
+  onRender.push((v, d) => {
+    keepLiked(v, d);
+    likeOut.textContent = P.likedMatches(liked(), d.q, v.okAreas).map(m => {
+      const o = { liked: m.liked.name, from: m.liked.city, area: m.area.name, city: d.geo.name };
+      return v.ppl.length > 1 ? t('Euch hat {liked} ({from}) gefallen, in {city} passt {area}.', o) : t('Dir hat {liked} ({from}) gefallen, in {city} passt {area}.', o);
+    }).join(' ');
+  });
+  $('results').addEventListener('click', e => { if (e.target.closest('button[data-fav]') && A.view() && A.data()) keepLiked(A.view(), A.data()); });
 })();

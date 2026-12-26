@@ -61,3 +61,25 @@ test('818: Knopf nennt günstigere Städte', dom, async () => {
   assert.doesNotMatch($('twinOut').textContent, /Lissabon/);
   assert.deepEqual(w.errors, []);
 });
+
+test('819: ähnlichstes Viertel zu einem gemochten aus einer anderen Stadt', () => {
+  const area = (name, party, chill) => ({ name, norm: { party, chill } });
+  const gracia = { q: 'barcelona', key: 'gracia', city: 'Barcelona', name: 'Gràcia', v: P.likeOf(area('g', 0.4, 0.8)) };
+  const res = P.likedMatches([gracia], 'lissabon', [area('Bairro Alto', 1, 0.1), area('Príncipe Real', 0.45, 0.7)]);
+  assert.deepEqual(res.map(m => m.area.name), ['Príncipe Real']);
+  assert.deepEqual(P.likedMatches([gracia], 'barcelona', [area('x', 0.4, 0.8)]), []);
+});
+
+test('819: Herz merkt das Profil, die nächste Stadt nennt das passende Viertel', dom, async () => {
+  const w = await boot(null), $ = id => w.document.getElementById(id), liked = () => JSON.parse(w.localStorage.getItem('sm_liked') || '[]');
+  $('results').querySelector('button[data-fav]').click();
+  assert.equal(liked().length, 1);
+  const name = liked()[0].name;
+  $('results').querySelector('button[data-fav]').click();
+  assert.equal(liked().length, 0, 'Herz weg, Profil weg');
+  $('results').querySelector('button[data-fav]').click();
+  await search(w, 'Wien');
+  await until(() => $('likeOut').textContent);
+  assert.match($('likeOut').textContent, new RegExp(`${name} \\(Lissabon\\) gefallen, in Wien passt `));
+  assert.deepEqual(w.errors, []);
+});

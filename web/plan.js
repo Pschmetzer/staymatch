@@ -54,7 +54,23 @@
     }).sort((a, b) => a.d - b.d).slice(0, max);
   }
 
-  const api = { TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
+  // Empfehlung über Reisen hinweg (IDEEN 819): Charakter eines Viertels relativ zu seiner Stadt (norm, 0..1 in Prozent)
+  const likeOf = a => TWIN_CATS.map(k => Math.round((a.norm[k] || 0) * 100));
+  const gap = (a, b) => Math.sqrt(a.reduce((s, x, i) => s + (x - (b[i] || 0)) ** 2, 0));
+  // liked: [{ q, key, city, name, v }], neueste zuletzt. Je gemochtem Viertel aus einer anderen Stadt (höchstens max) das ähnlichste hier.
+  const LIKE_FAR = 90; // darüber ist es nicht mehr ähnlich
+  function likedMatches(liked, q, areas, max = 2) {
+    const out = [], used = new Set();
+    for (const l of [...liked].reverse()) {
+      if (l.q === q || out.length >= max) continue;
+      let best = null;
+      for (const a of areas) { const d = gap(l.v, likeOf(a)); if (!used.has(a) && d <= LIKE_FAR && (!best || d < best.d)) best = { a, d }; }
+      if (best) { used.add(best.a); out.push({ liked: l, area: best.a }); }
+    }
+    return out;
+  }
+
+  const api = { likeOf, likedMatches, TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
   root.StayMatchPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
