@@ -6,6 +6,7 @@
 | Atkinson Hyperlegible (Schrift, Ausschnitte `latin` und `latin-ext`, aus @fontsource 6.0.0), Copyright Braille Institute of America | SIL Open Font License 1.1 ([Text](extension/font-OFL.txt)) | `extension/font.js` |
 | Leaflet 1.9.4 (Karten-Bibliothek) | BSD-2-Clause | `web/vendor/` |
 | OpenStreetMap-Daten | ODbL 1.0, © OpenStreetMap-Mitwirkende; Erzeugung und Share-Alike: [web/data/NOTICE.md](web/data/NOTICE.md) | `web/data/` (abgeleitete Datenbank), `web/staedte/*.html` (daraus erzeugte Werke mit eigener Quellenangabe), Live-Abfragen |
+| Höhendaten (Terrain Tiles, AWS Open Data) | SRTM: gemeinfrei (NASA); EU-DEM: Copernicus, Namensnennung | Spalte `slope` in `web/data/` |
 | OpenStreetMap-Kartenkacheln | [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) | `tile.openstreetmap.org` |
 | Nominatim | [Nutzungsregeln](https://operations.osmfoundation.org/policies/nominatim/): höchstens 1 Anfrage pro Sekunde, Kennung per User-Agent oder Referer, Ergebnisse zwischenspeichern (Umsetzung siehe unten) | `nominatim.openstreetmap.org` |
 | Overpass-API | Fair-Use der freiwilligen Server, Pausen zwischen Abfragen | `overpass-api.de` u. a. |
