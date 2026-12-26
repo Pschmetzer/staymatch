@@ -299,6 +299,12 @@
     'Airbnb für {n}': 'Airbnb for {n}',
     'Kinder stehen in keinem der beiden Links, bitte auf Airbnb ergänzen.': 'Children are in neither link, please add them on Airbnb.',
     'Das Budget ist nach Köpfen aufgeteilt. Zwei Unterkünfte können zusammen mehr kosten als eine.': 'The budget is split per head. Two places together may cost more than one.',
+    'Hälfte-Hälfte: einmal umziehen': 'Half and half: move once',
+    'Statt eines Kompromisses bekommt jede Seite ihr Viertel für einen Teil der Reise.': 'Instead of a compromise, each side gets its neighbourhood for part of the trip.',
+    '1 Nacht in {area} ({from} bis {to}), nach dem Geschmack von {names}': '1 night in {area} ({from} to {to}), to the taste of {names}',
+    '{n} Nächte in {area} ({from} bis {to}), nach dem Geschmack von {names}': '{n} nights in {area} ({from} to {to}), to the taste of {names}',
+    'Airbnb für diesen Zeitraum': 'Airbnb for these dates',
+    'Kurze Aufenthalte sind oft teurer, und manche Unterkünfte verlangen eine Mindestdauer.': 'Short stays often cost more, and some places require a minimum stay.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

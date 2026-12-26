@@ -74,7 +74,26 @@
     return out;
   }
 
-  const api = { QUIZ, quizResult, groupProfile, splitStay };
+  // ---- Hälfte-Hälfte: die ganze Gruppe zieht nach der Hälfte der Nächte um, etwa vom Party- ins ruhige Viertel ----
+  const HALF_GAIN = 10;
+  const addDays = (day, n) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  function halfAndHalf(areas, ppl, fairness, checkin, nights) {
+    if (ppl.length < 2 || !areas.length || !(nights >= 2) || !/^\d{4}-\d{2}-\d{2}$/.test(checkin || '')) return null;
+    const clash = SM.groupConflicts(ppl, 1)[0];
+    if (!clash) return null; // niemand will das Gegenteil: ein Viertel reicht
+    const wants = ppl.map(p => ((p.w || SM.weightsOf(p))[clash.key] || 0) >= 0.5);
+    const camps = [true, false].map(side => ppl.filter((_, i) => wants[i] === side));
+    if (camps.some(c => !c.length)) return null;
+    const score = (a, camp) => SM.groupScore(a.norm, camp, fairness).total;
+    const picks = camps.map(camp => areas.reduce((b, a) => (!b || score(a, camp) > score(b, camp) ? a : b), null));
+    if (picks[0] === picks[1]) return null;
+    const mid = best(areas), gain = camps.map((camp, i) => score(picks[i], camp) - score(mid, camp));
+    if (Math.max(...gain) < HALF_GAIN) return null; // das gemeinsame Viertel ist für beide Seiten fast so gut: Umziehen lohnt nicht
+    const first = Math.ceil(nights / 2), change = addDays(checkin, first);
+    return [[checkin, change, first], [change, addDays(checkin, nights), nights - first]].map(([i, o, n], j) => ({ area: picks[j], checkin: i, checkout: o, nights: n, names: camps[j].map(p => p.name) }));
+  }
+
+  const api = { QUIZ, quizResult, groupProfile, splitStay, halfAndHalf };
   root.StayMatchPlus = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -225,7 +244,24 @@
     split.innerHTML = `<h2>${head}</h2><p>${esc(why)}</p><ul>${rows}</ul>${kids}<p class="hint">${price}</p>`;
   }
 
-  const renderers = [renderProfile, renderSplit, renderVote];
+  const half = box('halfStay');
+  function renderHalf() {
+    const v = A.view(), r = v && halfAndHalf(v.okAreas, v.ppl, A.fair(), A.form().checkin, A.nights());
+    half.hidden = !r;
+    if (!r) { half.textContent = ''; return; }
+    const dmy = d => d.split('-').reverse().join((root.StayMatchI18n && root.StayMatchI18n.lang()) === 'en' ? '/' : '.');
+    const head = t('Hälfte-Hälfte: einmal umziehen'), why = t('Statt eines Kompromisses bekommt jede Seite ihr Viertel für einen Teil der Reise.');
+    const rows = r.map(x => {
+      const o = { area: x.area.name, names: x.names.join(', '), from: dmy(x.checkin), to: dmy(x.checkout), n: x.nights };
+      const text = x.nights === 1 ? t('1 Nacht in {area} ({from} bis {to}), nach dem Geschmack von {names}', o) : t('{n} Nächte in {area} ({from} bis {to}), nach dem Geschmack von {names}', o);
+      const go = t('Airbnb für diesen Zeitraum');
+      return `<li>${esc(text)} · ${link(A.airbnbUrl(x.area, { checkin: x.checkin, checkout: x.checkout }), go)}</li>`;
+    }).join('');
+    const note = t('Kurze Aufenthalte sind oft teurer, und manche Unterkünfte verlangen eine Mindestdauer.');
+    half.innerHTML = `<h2>${head}</h2><p>${esc(why)}</p><ol>${rows}</ol><p class="hint">${note}</p>`;
+  }
+
+  const renderers = [renderProfile, renderSplit, renderHalf, renderVote];
   const renderAll = () => { for (const f of renderers) try { f(); } catch (e) { console.debug(e); } };
   addEventListener('staymatch:render', renderAll);
   renderAll();

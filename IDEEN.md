@@ -282,7 +282,7 @@ Ideen dazu:
 233. 🟢 Gruppen-Profil als Grafik („Eure Gruppe ist 40 % Party, 40 % Chill, 20 % Kultur“). (S) [x] Status: PR; Balken mit Legende über den Ergebnissen ab zwei Personen. [dc-task:2683939111]
 234. 🟢 Konflikt-Anzeige: „Lena und Jonas wollen Gegensätzliches – Kompromiss-Viertel: Gràcia“. (S) [x] Schon auf main: Kasten „Gegenspieler“ in web/app-more.js (R5-160) nennt das gegensätzliche Paar und das Kompromiss-Viertel, dazu die Konfliktliste (groupConflicts) in app-extra.js. [dc-task:2145467381]
 235. 🟢 „Split-Stay“: zwei Unterkünfte in zwei Vierteln nah beieinander, wenn kein Kompromiss gut ist. (M) [x] Status: PR; Vorschlag unter den Ergebnissen, wenn kein Viertel allen gut passt (höchstens 1,5 km auseinander). [dc-task:4085366033]
-236. 🟢 „Hälfte-Hälfte“: 2 Nächte im Party-Viertel, 2 im ruhigen. (M)
+236. 🟢 „Hälfte-Hälfte“: 2 Nächte im Party-Viertel, 2 im ruhigen. (M) [x] Status: PR; bei gegensätzlichen Wünschen je ein Viertel für eine Hälfte der Nächte, mit eigenen Airbnb-Links. [dc-task:1682574057]
 237. 🟢 Kosten fair aufteilen: größeres Zimmer zahlt mehr (Zimmer-Auktion/„Rent Divider“). (M)
 238. 🟢 Zimmer-Verteilung: wer schläft wo (Schnarcher, Paare, Frühaufsteher). (S)
 239. 🟢 Splitwise-Export oder eigene Kostenliste. (M)

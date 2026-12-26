@@ -154,3 +154,31 @@ test('Split-Stay: nur ohne guten Kompromiss, nah beieinander und mit Gewinn', ()
   assert.equal(P.splitStay([party, area('Weit', 16.47, [20, 95])], pair, 0.6), null);
   assert.equal(P.splitStay([party, calm], [pair[0]], 0.6), null);
 });
+
+// ---- Hälfte-Hälfte ----
+const nArea = (name, party, chill, scores) => ({ name, lat: 48.2, lon: 16.37, norm: { party, chill }, group: { scores, total: Math.min(...scores) } });
+
+test('Hälfte-Hälfte: bei Gegensätzen je ein Viertel und halbe Nächte, sonst nichts', () => {
+  const ppl = [{ name: 'Lena', type: 'party' }, { name: 'Jonas', type: 'chill' }];
+  const areas = [nArea('Laut', 1, 0, [90, 10]), nArea('Ruhig', 0, 1, [10, 90]), nArea('Mitte', 0.5, 0.5, [50, 50])];
+  const r = P.halfAndHalf(areas, ppl, 0.6, '2027-01-30', 5);
+  assert.deepEqual(r.map(x => [x.area.name, x.names, x.nights, x.checkin, x.checkout]),
+    [['Laut', ['Lena'], 3, '2027-01-30', '2027-02-02'], ['Ruhig', ['Jonas'], 2, '2027-02-02', '2027-02-04']]);
+  assert.equal(P.halfAndHalf(areas, ppl, 0.6, '2027-01-30', 1), null);
+  assert.equal(P.halfAndHalf(areas, ppl, 0.6, '', 4), null);
+  assert.equal(P.halfAndHalf(areas, [ppl[0], { name: 'Mia', type: 'party' }], 0.6, '2027-01-30', 4), null);
+});
+
+test('App: Teilgruppen- und Teilzeitraum-Links', { skip: !hasDom }, async () => {
+  const w = await app({ storage: two });
+  await search(w, 'Wien');
+  const a = w.SMApp.view().ranked[0];
+  const sub = new URL(w.SMApp.airbnbUrl(a, { adults: 1 }));
+  assert.equal(sub.searchParams.get('adults'), '1');
+  const part = new URL(w.SMApp.airbnbUrl(a, { checkin: '2027-03-01', checkout: '2027-03-03' }));
+  assert.equal(part.searchParams.get('checkin'), '2027-03-01');
+  assert.equal(part.searchParams.get('adults'), '2');
+  const box = w.document.getElementById('halfStay');
+  if (!box.hidden) assert.equal(box.querySelectorAll('a').length, 2);
+  assert.deepEqual(w.errors, []);
+});
