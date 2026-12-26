@@ -14,7 +14,13 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Lage, WLAN und Gruppenspiele (IDEEN 296, 298, 302, 304, 305)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Website: Zähler, „Was ist neu“, Barrierefreiheit&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Die Startseite nennt, wie viele Städte und Viertel bewertet sind.&lt;/li&gt;
+&lt;li&gt;Neue Seite staymatch.pro/neu mit allen Änderungen.&lt;/li&gt;
+&lt;li&gt;Die Abschnitts-Links der Startseite stehen in einer eigenen Zeile, damit Design-Knopf und „Plugin holen“ nicht mehr rechts aus dem Fenster ragen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Lage, WLAN und Gruppenspiele (IDEEN 296, 298, 302, 304, 305)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Unterkunftsseite: Hinweis, wenn die Beschreibung eine Hauptstraße, eine Bar oder ein Restaurant darunter oder das Ausgehviertel nennt, und das im Inserat genannte WLAN-Tempo.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Steckbrief auf jeder Viertel-Karte, Glücksrad für unentschlossene Gruppen und Viertel-Bingo für die Reise.&lt;/li&gt;
