@@ -57,8 +57,8 @@
   function check(key, obj, prop, label) {
     return h('label', { class: 'chk' }, h('input', { id: key, type: 'checkbox', checked: !!obj[prop], onchange: ev => { obj[prop] = ev.target.checked; changed(); } }), h('span', {}, label));
   }
-  function select(key, obj, prop, options, after) {
-    const e = h('select', { id: key, onchange: ev => { obj[prop] = ev.target.value; (after || changed)(); } }, options.map(([v, label, pid]) => h('option', { value: v, 'data-pname': pid }, label)));
+  function select(key, obj, prop, options, after, label) {
+    const e = h('select', { id: key, 'aria-label': label, onchange: ev => { obj[prop] = ev.target.value; (after || changed)(); } }, options.map(([v, label, pid]) => h('option', { value: v, 'data-pname': pid }, label)));
     e.value = obj[prop] ?? '';
     return e;
   }
@@ -335,7 +335,7 @@
       el.append(h('ul', { class: 'rows' }, plan.tasks.map((x, i) => h('li', {},
         h('input', { id: `td-${x.id}`, type: 'checkbox', checked: x.done, 'aria-label': say(`Aufgabe ${i + 1} erledigt`, `Task ${i + 1} done`), onchange: ev => { x.done = ev.target.checked; changed(); } }),
         input(`tt-${x.id}`, x, 'text', { maxlength: 80, 'aria-label': say(`Aufgabe ${i + 1}`, `Task ${i + 1}`) }),
-        select(`tw-${x.id}`, x, 'who', [['', say('noch offen', 'unassigned')], ...plan.people.map(p => [p.id, nameOf(p), p.id])]),
+        select(`tw-${x.id}`, x, 'who', [['', say('noch offen', 'unassigned')], ...plan.people.map(p => [p.id, nameOf(p), p.id])], undefined, say(`Wer macht Aufgabe ${i + 1}`, `Who does task ${i + 1}`)),
         button('✕', () => { plan.tasks.splice(i, 1); changed(true); }, { 'aria-label': say(`Aufgabe ${i + 1} entfernen`, `Remove task ${i + 1}`) })))),
         h('p', {}, button(say('+ Aufgabe', '+ Task'), () => { plan.tasks.push({ id: uid(), text: '', who: '', done: false }); changed(true); }, { id: 'addTask', disabled: plan.tasks.length >= 40 })),
         copyButton(say('Liste für den Gruppenchat kopieren', 'Copy the list for the group chat'), tasksText));
