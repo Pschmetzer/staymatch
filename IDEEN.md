@@ -378,7 +378,7 @@ Ideen dazu:
 320. ✅ 🟢 Gamification: Badges für Reisen, Bewertungen, Abstimmungen. (S) Status: PR – Abzeichen für Reisen, Abstimmungen und Bewertungen unter den Ergebnissen, nur lokal gezählt [dc-task:3401679242]
 321. ✅ 🟢 „Reise-DNA“: Profil, das über viele Reisen lernt. (M) Status: PR – „Reise-DNA“: Schnitt eurer Wünsche ab drei Reisen, als Wünsche übernehmbar, Verlauf nur lokal und löschbar [dc-task:1020451184]
 322. ✅ 🟢 Freunde-Profile wiederverwenden („Lena ist immer Party“). (S) Status: PR – „Freunde-Profile“: einzelne Personen merken und mit einem Antippen wieder dazuholen [dc-task:2847156581]
-323. 🟢 Empfehlungen von Freunden, die schon dort waren. (M)
+323. ✅ 🟢 Empfehlungen von Freunden, die schon dort waren. (M) Status: PR – „Ich war hier“ an jedem Viertel: Sterne und ein Satz per Link ohne Server, beim Empfänger am passenden Viertel [dc-task:1661657958]
 324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L)
 325. 🟢 Kurzvideo-Export (Reel) der Top-3-Viertel für den Gruppenchat (OpenMontage). (M)
 326. 🟢 Apple-/Google-Wallet-Karte mit Adresse und Check-in-Code. (M)

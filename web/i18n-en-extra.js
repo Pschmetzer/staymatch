@@ -344,6 +344,14 @@
     '{name} hinzugefügt.': '{name} added.',
     '{name} vergessen': 'Forget {name}',
     '{name} gemerkt.': '{name} saved.',
+    'Sterne': 'Stars',
+    'Ein Satz dazu (optional)': 'One sentence about it (optional)',
+    'Speichern und Link kopieren': 'Save and copy link',
+    '✅ Link kopiert. Schick ihn deinen Freunden.': '✅ Link copied. Send it to your friends.',
+    '{name} war hier': '{name} was here',
+    '✍️ Ich war hier': '✍️ I was here',
+    '{name} empfiehlt in {city}': '{name} recommends in {city}',
+    'Viertel in {city} suchen': 'Search neighbourhoods in {city}',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
