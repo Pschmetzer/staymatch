@@ -389,7 +389,7 @@ Ideen dazu:
 
 ## 13. Geschäft und Wachstum 📈
 
-331. 🟢 Affiliate-Provision über Booking.com, GetYourGuide, Flug-Suchen. (M)
+331. 🟢 Affiliate-Provision über Booking.com, GetYourGuide, Flug-Suchen. (M) [rejected: Provision gibt es erst mit eigenen Partnerkonten bei Booking.com, GetYourGuide und einer Flugsuche, die nur der Betreiber beantragen kann; vorher müssten Datenschutz, Impressum und Store-Angaben angepasst werden (R5-181). Links ohne Partner-Kennung bringen kein Geld] [dc-task:0820421307]
 332. 🟢 Premium: unbegrenzte Gruppen, Preisalarme, KI-Zusammenfassungen. (M)
 333. 🟢 B2B: Event-Agenturen und Firmen-Offsites. (L)
 334. 🟢 Junggesellenabschied-Anbieter als Partner. (M)
