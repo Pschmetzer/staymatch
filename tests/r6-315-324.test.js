@@ -121,3 +121,9 @@ test('R6-322: ein Viertel außerhalb der Top-Liste bleibt im Vergleich', dom, as
   assert.ok(dropped, 'mindestens eine Sortierung nimmt ein verglichenes Viertel aus der Liste');
   assert.deepEqual(w.errors, []);
 });
+
+test('R6-323: Haken-Zeilen und summary haben 24 px, am Handy 44 px', () => {
+  const css = read('app.css');
+  assert.match(css, /label:has\(> input\[type=checkbox\]\), summary \{ min-height:24px; \}/);
+  assert.match(css, /@media \(max-width:900px\) \{\s*label:has\(> input\[type=checkbox\]\) \{ min-height:44px;[^]*?summary \{ min-height:44px;/);
+});
