@@ -13,7 +13,9 @@
   // Frische der Badge-Zahl). Schlüssel sortiert vergleichen: Chrome liefert gespeicherte Objekte mit anderer Reihenfolge zurück.
   const REWRITE_MS = 5 * 60e3;
   const stable = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
-  const unchanged = (old, next) => !!old && next.at - old.at < REWRITE_MS && stable({ ...old, at: 0 }) === stable({ ...next, at: 0 });
+  // „at“ (auch je Unterkunft) ist nur ein Zeitstempel
+  const timeless = o => stable(o).replace(/"at":\d+/g, '"at":0');
+  const unchanged = (old, next) => !!old && next.at - old.at < REWRITE_MS && timeless(old) === timeless(next);
   let runNo = 0; // R6-159, R6-174: nur der jüngste (zuletzt gestartete) Lauf darf Ergebnisse übernehmen
   let lastSig = '', lastView = null, filters = {}, quick = { budgetNight: null, wishes: [] };
   let compareMode = false, flash = '';
@@ -25,6 +27,15 @@
   let dataSig = '', dataAt = 0, shownAge = '';
   let memHidden = { key: '', ids: [] }, focusAfter = ''; // R6-65: ausgeblendete Unterkünfte (bei Spuren-Pause nur hier)
   const ageText = () => { const min = Math.floor((Date.now() - dataAt) / 60000); return min < 1 ? '' : min < 60 ? t('search.status.age', { n: min }) : t('search.status.ageH', { n: Math.floor(min / 60) }); };
+
+  // Wann der Preis dieser Unterkunft gelesen wurde (auch auf früheren Seiten der Sammlung); alte Stände sind markiert
+  const readAt = id => {
+    const at = lastView.pool.items[id]?.at;
+    if (!at) return null;
+    const min = Math.floor((Date.now() - at) / 60000), old = Date.now() - at >= POOL.STALE;
+    const text = min < 1 ? t('search.card.readNow') : min < 60 ? t('search.card.readMin', { n: min }) : t('search.card.readH', { n: Math.floor(min / 60) });
+    return h('div', { class: old ? 'warn read-at' : 'muted read-at' }, old ? `⚠️ ${text} – ${t('search.card.readOld')}` : text);
+  };
 
   // Link zur Unterkunft nur mit Reisedaten und Gästen: keine Such-ID, kein Kartenausschnitt im Gruppenchat.
   // Die Suche schreibt checkin/checkout, die Unterkunftsseite erwartet check_in/check_out.
@@ -750,7 +761,7 @@
       top.length && compareMode ? cmpPick : null,
       top.length && compareMode
         // scrollbar und per Tastatur fokussierbar: bei 150 % Textgröße läuft die Tabelle sonst aus dem Panel
-        ? h('div', { class: 'cmp-scroll', role: 'region', tabindex: '0', 'aria-label': t('search.cmpTable.aria') }, h('table', {}, h('caption', { class: 'sr' }, t('search.cmpTable.caption')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, h('span', { class: 'sr' }, t('search.cmpTable.feature'))), cmp.map((l, i) => h('th', { scope: 'col' }, h('a', { href: roomUrl(l.id), target: '_blank', rel: 'noopener', style: 'color:inherit' }, thumb(l), `${place(l)}${cut(l.title || l.kind, 28)}`), l.rank.unsuitable ? h('div', { class: 'warn' }, t('search.notRecommended.short')) : null)))),
+        ? h('div', { class: 'cmp-scroll', role: 'region', tabindex: '0', 'aria-label': t('search.cmpTable.aria') }, h('table', {}, h('caption', { class: 'sr' }, t('search.cmpTable.caption')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, h('span', { class: 'sr' }, t('search.cmpTable.feature'))), cmp.map((l, i) => h('th', { scope: 'col' }, h('a', { href: roomUrl(l.id), target: '_blank', rel: 'noopener', style: 'color:inherit' }, thumb(l), `${place(l)}${cut(l.title || l.kind, 28)}`), l.rank.unsuitable ? h('div', { class: 'warn' }, t('search.notRecommended.short')) : null, readAt(l.id))))),
           h('tbody', {}, R.compareRows(cmp, ctx).map(r => h('tr', {}, h('th', { scope: 'row' }, r.label), r.cells.map((c, i) => h('td', {}, r.best[i] ? h('strong', { title: t('search.cmp.best'), style: 'color:var(--good)' }, c) : c)))))))
         : null,
       top.length && !compareMode ? top.map((l, i) => h('div', { class: 'item hotel' },
@@ -777,6 +788,7 @@
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         // R6-34 (main): großer Preis pro Nacht; R6-123: der Preistext der Wertung steht nur hier, nicht doppelt in der Liste
         priceBlock(l, ctx.nights),
+        readAt(l.id),
         // R6-12: „unbekannt“ sagen statt schweigen, aber nur, wenn nach Luxus gefragt ist; über den 3 Zeilen, damit es nie im Aufklapper verschwindet
         (quick.wishes.includes('luxury') || filters.lux) && l.rank.luxury?.state === null ? h('div', { class: 'muted lux-unknown' }, t('search.lux.unknown')) : null,
         voteButtons(l),
