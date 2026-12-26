@@ -456,7 +456,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 368. 🔴 `extension/bridge.js` – Läuft nur auf `staymatch-tau.vercel.app` und `localhost:8765`. Zieht die Seite auf eine eigene Domain um, funktioniert die Verbindung nicht mehr. Domain-Liste aus einer Stelle pflegen. (S) Status: erledigt, bereits auf main (bridge.js hat keine eigene Domain-Liste, nur die Treffer in manifest.json; staymatch.pro ist dort drin) [dc-task:0058136719]
 369. ✅ 🔴 `extension/popup.js` – `APP_URL` ist fest eingetragen. Beim Domain-Wechsel muss man es an zwei Stellen ändern. (S) Status: erledigt, bereits auf main (APP_URL steht einmal in shared/core.js; tests/core.test.js prüft, dass die Manifest-Adressen dazu passen) [dc-task:0352769135]
 370. ✅ 🔴 `README.md` – Verweist auf `localhost:8765/app.html`, aber die Dev-Konfiguration startet auf einem anderen Port. Anleitung einmal komplett durchspielen. (S)
-371. 🔴 `scripts/build-plugin-zip.sh` – Prüft nicht, ob `zip` installiert ist, und bricht ohne klare Meldung ab. (S)
+371. ✅ 🔴 `scripts/build-plugin-zip.sh` – Prüft nicht, ob `zip` installiert ist, und bricht ohne klare Meldung ab. (S) Status: erledigt, bereits auf main (scripts/build-plugin-zip.sh meldet fehlendes zip mit Installationshinweis) [dc-task:2492842734]
 372. ✅ 🔴 `extension/content.js` – `console.debug` verschluckt alle Fehler. Bei einer Airbnb-Änderung merkt niemand, dass das Plugin kaputt ist. Sichtbarer Hinweis im Panel: „Ich verstehe diese Seite nicht mehr (Fehler melden)“. (S)
 
 ## B. Rechtliches und Datenschutz 🔵
