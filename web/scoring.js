@@ -1031,6 +1031,7 @@
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
     const osmT = t('In OpenStreetMap öffnen: {name} (neuer Tab)', { name });
+    const missA = t('Empfehlung {name} passt nicht', { name }), missT = t('Passt nicht?');
     return `<article class="card result" id="area-${i}" data-i="${i}" tabindex="-1" aria-labelledby="areah-${i}">
       <div class="rh"><span class="rank-num"><h3 id="areah-${i}">${i + 1}. ${name}</h3> <button type="button" class="fav" data-fav="${k}" aria-pressed="${o.fav}" aria-label="${o.fav ? t('{name} als Favorit entfernen', { name }) : t('{name} als Favorit merken', { name })}">${o.fav ? '♥' : '♡'}</button>${delta}</span>
         <span><span class="sr">${t('Gesamtwert {n} von 100, {v}', { n: a.group.total, v: verdict(a.group.total) })}</span><span class="score" aria-hidden="true">${a.group.total}</span><span class="verdict" aria-hidden="true">/100 · ${verdict(a.group.total)}</span></span></div>
@@ -1053,13 +1054,35 @@
       </details>
       <div class="actions"><a class="btn" href="${o.url}" target="_blank" rel="noopener" aria-label="${abnbT}">${t('Unterkünfte hier auf Airbnb ansehen →')}</a>
       <button type="button" class="link" data-map="${i}" aria-label="${t('Auf Karte ansehen: {name}', { name })}">${t('Auf Karte ansehen')}</button>
+      <button type="button" class="link" data-miss="${i}" aria-expanded="false" aria-label="${missA}">${missT}</button>
       <a class="sub2" href="${osm}" target="_blank" rel="noopener" aria-label="${osmT}">OSM ↗</a>
       <button type="button" class="link" data-link="${k}" aria-label="${t('Link zu {name} kopieren', { name })}">${t('🔗 Link')}</button>
       <label class="cmp"><input type="checkbox" data-k="${k}" aria-label="${t('{name} vergleichen', { name })}" ${o.cmp ? 'checked' : ''}> ${t('Vergleichen')}</label></div>
     </article>`;
   }
 
-  root.StayMatch = { CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  // „Empfehlung passt nicht“ (I-135): Gründe aus den Werten des Viertels, und was sie an den Gewichten ändern
+  const MISS_STEP = 0.3, MISS_SKIP = ['transit', 'daily'];
+  function missReasons(a, ppl) {
+    const keys = Object.keys(CATEGORIES).filter(k => k !== a.norm.noData), w = ppl.map(p => weightsOf(p));
+    const mean = k => w.reduce((x, y) => x + (y[k] || 0), 0) / (w.length || 1);
+    const much = keys.filter(k => !MISS_SKIP.includes(k) && a.norm[k] >= 0.5 && w.some(y => (y[k] || 0) > -1))
+      .sort((x, y) => a.norm[y] - a.norm[x]).slice(0, 3);
+    const little = keys.filter(k => mean(k) > 0 && a.norm[k] < 0.6 && w.some(y => y[k] > 0 && y[k] < 1) && !much.includes(k))
+      .sort((x, y) => mean(y) * (1 - a.norm[y]) - mean(x) * (1 - a.norm[x])).slice(0, 3);
+    return [...much.map(k => ({ k, step: -1 })), ...little.map(k => ({ k, step: 1 }))];
+  }
+  // Neue Gewichte je Person. „zu wenig“ stärkt nur die, denen es schon wichtig ist (sonst alle), „zu viel“ dämpft alle
+  function missAdjust(ppl, k, dir) {
+    const w = ppl.map(p => weightsOf(p)), fans = w.some(y => y[k] > 0);
+    return ppl.map((p, i) => {
+      if (dir > 0 && fans && !(w[i][k] > 0)) return p;
+      const v = Math.round(Math.max(-1, Math.min(1, (w[i][k] || 0) + dir * MISS_STEP)) * 10) / 10;
+      return v === w[i][k] ? p : { ...p, custom: { ...w[i], [k]: v } };
+    });
+  }
+
+  root.StayMatch = { missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

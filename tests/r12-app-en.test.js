@@ -35,7 +35,7 @@ function bootApp(lang, { url, storage = {} } = {}) {
   w.console.debug = () => {}; w.console.warn = () => {};
   w.errors = [];
   w.addEventListener('error', e => w.errors.push(e.error || e.message));
-  const files = ['core.js', 'i18n.js', ...fs.readdirSync(web).filter(f => /^i18n-en-.*\.js$/.test(f)), 'scoring.js', 'app-budget.js', 'app.js'];
+  const files = ['core.js', 'i18n.js', ...fs.readdirSync(web).filter(f => /^i18n-en-.*\.js$/.test(f)), 'scoring.js', 'app-budget.js', 'city-cache.js', 'app.js'];
   for (const f of files) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
   return w;
 }
