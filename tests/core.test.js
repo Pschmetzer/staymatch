@@ -132,3 +132,14 @@ test('i18n: t() ersetzt Platzhalter, unbekannter Schlüssel bleibt', () => {
   assert.equal(I.t('x.test', { n: 3 }), '3 Viertel');
   delete I.DICT.de['x.test'];
 });
+
+test('IDEEN 540: jeder Tag jeder Kategorie steht in der Overpass-Abfrage', () => {
+  const q = C.overpassQuery([1, 2, 3, 4]);
+  const keys = C.OSM_KEYS.map(([k]) => k);
+  for (const [name, cat] of Object.entries(C.CATEGORIES)) {
+    for (const [k, v] of cat.tags) {
+      assert.ok(keys.includes(k), `${name}: Schlüssel „${k}“ fehlt in OSM_KEYS`);
+      assert.match(q, new RegExp(`\\["${k}"(="${v}"\\]|~"\\^\\([^"]*\\b${v}\\b)`), `${name}: ${k}=${v}`);
+    }
+  }
+});
