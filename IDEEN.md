@@ -571,7 +571,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 471. ✅ 🟠 404-Seite im gleichen Stil. (S)
 472. [rejected: Startseite und Datenschutzerklärung versprechen „kein Tracking, keine Analysedienste“; Vercel Web Analytics müsste der Betreiber im Vercel-Projekt einschalten, Plausible braucht ein Konto; erst der Betreiber entscheidet, ob das Versprechen geändert wird] 🟠 Einfache, cookielose Statistik (Vercel Web Analytics oder Plausible), mit Hinweis in der Datenschutzerklärung. (S) [dc-task:3444977383]
 473. [x] 🟠 „Was ist neu“-Seite aus dem `CHANGELOG.md`. (S) Status: PR (Seite `/neu`, erzeugt von `scripts/build-feed.mjs` aus dem CHANGELOG; nur deutsch wie der CHANGELOG, im englischen Footer so gekennzeichnet) [dc-task:0120525286]
-474. 🟠 Preisvergleich „StayMatch vs. alles per Hand“ ersetzen durch ehrliche Zeitersparnis, erst nach Messung mit echten Nutzerinnen. (—)
+474. [rejected: die Seite hat keinen Preisvergleich „vs. alles per Hand“ (nur eine qualitative Gegenüberstellung mit Airbnb ohne Zahlen), und eine Zeitersparnis darf erst nach einer Messung mit echten Nutzerinnen genannt werden, die es noch nicht gibt] 🟠 Preisvergleich „StayMatch vs. alles per Hand“ ersetzen durch ehrliche Zeitersparnis, erst nach Messung mit echten Nutzerinnen. (—) [dc-task:1067949245]
 
 ## F. Neue Features für die Nutzerinnen 💡
 
