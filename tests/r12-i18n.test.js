@@ -7,7 +7,7 @@ const web = path.join(__dirname, '..', 'web');
 const I = require('../web/i18n.js');
 
 // Quellen mit t('…'): Code, und je ein Wörterbuch (Name der Datei = i18n-en-<teil>.js)
-const SOURCES = { scoring: ['scoring.js'], app: ['app.js', 'app-ui.js'], extra: ['app-extra.js', 'gruppe.js', 'insights.js', 'app-more.js', 'app-people.js', 'app-trips.js', 'app-budget.js'] };
+const SOURCES = { scoring: ['scoring.js'], app: ['app.js', 'app-ui.js'], extra: ['app-extra.js', 'gruppe.js', 'insights.js', 'app-more.js', 'app-people.js', 'app-trips.js', 'app-budget.js', 'reise-ui.js'] };
 for (const part of Object.keys(SOURCES)) { const f = path.join(web, `i18n-en-${part}.js`); if (fs.existsSync(f)) require(f); }
 const read = f => fs.readFileSync(path.join(web, f), 'utf8');
 // Kommentare und Zeilenende-Kommentare grob entfernen, Strings dabei nicht anfassen

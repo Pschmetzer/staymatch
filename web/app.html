@@ -63,6 +63,9 @@
     <div class="cities" id="cityChips" role="group" aria-label="Beliebte Ziele"></div>
     <div class="hint" id="budgetInfo"></div>
 
+    <div class="seg"><div class="cell full"><label for="occasion">Anlass (Vorlage für die Gruppe)</label>
+      <select id="occasion"><option value="">keiner</option><option value="bachelor">Junggesellenabschied</option><option value="birthday">Geburtstag</option><option value="offsite">Firmen-Offsite</option><option value="family">Familienurlaub</option><option value="couple">Pärchenurlaub</option></select></div></div>
+
     <p id="peopleLabel" class="sec">Was ist dir in der Gegend wichtig?</p>
     <div id="people" role="group" aria-labelledby="peopleLabel"></div>
     <p class="hint warn" id="peopleWarn" role="status"></p>
@@ -107,6 +110,7 @@
     <div class="row">
       <div><label for="kids">Kinder (2–12)</label><input id="kids" type="number" inputmode="numeric" min="0" max="10" value="0"></div>
       <div><label for="babys">Babys (unter 2)</label><input id="babys" type="number" inputmode="numeric" min="0" max="5" value="0"></div>
+      <div><label for="seniors">Großeltern (65+)</label><input id="seniors" type="number" inputmode="numeric" min="0" max="10" value="0"></div>
     </div>
     <label class="cmp bedsrow"><input type="checkbox" id="beds"> <span id="bedsLabel">Mindestens passende Schlafzimmer in die Airbnb-Suche übernehmen</span></label>
 
@@ -243,6 +247,7 @@
 <script src="core.js" defer></script>
 <script src="i18n.js" defer></script>
 <script src="scoring.js" defer></script>
+<script src="reise.js" defer></script>
 <script src="app-people.js" defer></script>
 <script src="app-budget.js" defer></script>
 <script src="app.js" defer></script>
@@ -251,6 +256,7 @@
 <script src="gruppe.js" defer></script>
 <script src="insights.js" defer></script>
 <script src="app-more.js" defer></script>
+<script src="reise-ui.js" defer></script>
 <script src="app-ui.js"></script>
 </body>
 </html>

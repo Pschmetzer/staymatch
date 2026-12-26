@@ -66,6 +66,11 @@ const openWhy = new WeakSet(); // welche Personen haben das Gewichte-Fenster off
 // Kurzbeschreibung je Typ unter dem Auswahlfeld (passend zu SM.PRESETS in core.js)
 const TYPE_D = { daily: t('Supermarkt, Bäcker und Apotheke ums Eck, für Selbstkocher.'), party: t('Bars, Clubs, Nachtleben. Stört nichts.'), chill: t('Parks, Cafés, Ruhe. Partylärm stört.'), sights: t('Sehenswürdigkeiten und gute Bahnanbindung.'), foodie: t('Restaurants und Cafés ums Eck.'), family: t('Spielplätze, Parks, Ruhe. Nachtleben stört.'), nature: t('Parks, Gärten, Grün. Nachtleben stört etwas.'), shopping: t('Einkaufszentren und Märkte.'), sport: t('Fitness- und Sportzentren in der Nähe.'), culture: t('Museen, Galerien, Denkmäler, gut erreichbar.'), photos: t('Aussichtspunkte und Kunstwerke im Freien (Murals, Skulpturen).'), romantic: t('Ruhige Ecken, Restaurants, Schönes zum Ansehen.'), nightowl: t('Spät unterwegs: Bars, Essen, kurze Wege zur Bahn.'), earlybird: t('Morgens ruhig: Parks, Cafés, Sport, wenig Nachtleben.'), backpacker: t('Günstig unterwegs: Bahn, Imbisse und Lokale, etwas Nachtleben.'), luxury: t('Gutes Essen und Einkaufen, Sehenswertes und Ruhe. Partylärm stört etwas.'), quiet: t('Wie Chill, dazu die Ruhe-Schätzung: weniger Bars und Clubs, nah an der Bahn.') };
 let shown = 8;
+// Offsite-Rollen (reise.js)
+const ROLE_T = { work: [t('💻 Arbeitsplatz'), t('Ruhige Cafés, Bahn und Versorgung zum Arbeiten.')], meeting: [t('🗣️ Meetingraum'), t('Gut erreichbar für alle, Essen in der Nähe.')], wifi: [t('📶 WLAN'), t('Viele Cafés und Parks zum Sitzen. WLAN selbst steht selten in den Daten.')] };
+const roleOf = p => window.StayMatchTrip?.roleOf(p) || null;
+const roleGroup = t('Rollen fürs Offsite');
+const roleOptions = p => store.get('sm_occasion', '') === 'offsite' || people.some(roleOf) ? `<optgroup label="${roleGroup}">${Object.entries(ROLE_T).map(([k, v]) => `<option value="role:${k}" ${roleOf(p) === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</optgroup>` : '';
 
 // ---- Rückgängig für Gruppenänderungen (Entfernen, Beispiel, Text, Vorlage) ----
 // Stapel der letzten Schritte (neuester am Ende); Strg+Z bzw. ⌘Z nimmt sie nacheinander zurück
@@ -125,9 +130,11 @@ $('checkin').min = ymd(new Date());
 // Kinder und Babys überall gleich begrenzen (Formular, Kopfzeile, Airbnb-Link)
 const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value || 0))), y: Math.max(0, Math.min(5, Math.floor(+$('babys').value || 0))) });
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
+const seniors = () => Math.max(0, Math.min(10, Math.floor(+$('seniors').value || 0))); // Teil der Personen, kein zusätzlicher Gast
+$('seniors').addEventListener('change', () => { $('seniors').value = seniors(); });
 function formState() {
   return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: +$('budget').value || 0, bm: $('budgetMode').value,
-    r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, so: sortMode, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
+    r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, so: sortMode, an: $('anchor').value.trim().slice(0, 80), ...guests(), se: seniors(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
 }
 const saveForm = () => store.set('sm_form', formState());
 // R6-277: am Handy (≤ 900 px) ist die Karte zu, bis jemand „Karte“ wählt (sm_mapm). Am Desktop gilt wie bisher „Karte ausblenden“.
@@ -146,7 +153,7 @@ function applyForm(f, { dates = true } = {}) {
   bmPrev = $('budgetMode').value;
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
   ['maxtransit', 'minfood'].forEach((id, j) => pick($(id), j ? f.mf : f.mt, v => [...$(id).options].some(o => o.value === String(v))));
-  pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
+  pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true); $('seniors').value = Math.max(0, Math.min(10, Math.floor(+f.se) || 0));
   // R6-267: gewählte Sortierung; sie gilt auch dann, wenn der Luxus-Wunsch eine andere vorwählen würde
   if (/^(fair|avg|transit|center|cheap|upscale|quiet|own|p:\d{1,2})$/.test(f.so)) { sortMode = f.so; luxSorted = wishes.includes('luxury'); }
   if (typeof f.an === 'string') $('anchor').value = f.an.slice(0, 80);
@@ -230,14 +237,14 @@ function renderPeople() {
     row.className = 'person';
     const tuneLbl = t('Wünsche von {name} feinjustieren', { name: escapeHtml(p.name) }), tuneTitle = t('Wünsche feinjustieren');
     row.innerHTML = `<input value="${escapeHtml(p.name)}" maxlength="40" autocomplete="off" list="nameSuggest" aria-label="${t('Name Person {n}', { n: i + 1 })}">
-      <select aria-label="${t('Typ von {name}', { name: escapeHtml(p.name) })}">${Object.entries(SM.PRESETS).map(([k, v]) => `<option value="${k}" ${k === p.type && !SM.isQuiet(p) ? 'selected' : ''}>${lab(v.label)}</option>`).join('')}<option value="quiet" ${SM.isQuiet(p) ? 'selected' : ''}>${t('🤫 Ruhig')}</option></select>
+      <select aria-label="${t('Typ von {name}', { name: escapeHtml(p.name) })}">${roleOptions(p)}${Object.entries(SM.PRESETS).map(([k, v]) => `<option value="${k}" ${k === p.type && !SM.isQuiet(p) && !roleOf(p) ? 'selected' : ''}>${lab(v.label)}</option>`).join('')}<option value="quiet" ${SM.isQuiet(p) ? 'selected' : ''}>${t('🤫 Ruhig')}</option></select>
       <button type="button" class="tunebtn" aria-expanded="${openTune.has(p)}" aria-label="${tuneLbl}" title="${tuneTitle}">⚙️</button>
       <button type="button" title="${t('Entfernen')}" aria-label="${t('{name} entfernen', { name: escapeHtml(p.name) })}">✕</button>`;
     row.children[0].oninput = e => { p.name = e.target.value; typingName = true; save(); };
     row.children[0].onblur = nameDone;
     // Enter im Namensfeld: neue Person darunter, Fokus dorthin
     row.children[0].onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addPerson(); } };
-    row.children[1].onchange = e => { const q = SM.typePerson(e.target.value); p.type = q.type; if (p.type2 === p.type) delete p.type2; delete p.custom; if (q.custom) p.custom = q.custom; save(); renderPeople(); };
+    row.children[1].onchange = e => { const q = window.StayMatchTrip?.rolePerson(e.target.value) || SM.typePerson(e.target.value); p.type = q.type; if (p.type2 === p.type) delete p.type2; delete p.custom; if (q.custom) p.custom = q.custom; save(); renderPeople(); };
     row.children[2].onclick = () => { openTune.has(p) ? openTune.delete(p) : openTune.add(p); renderPeople(); };
     row.children[3].onclick = () => { offerUndo(t('{name} entfernt.', { name: p.name })); removePerson(i); };
     if (solo()) { row.classList.add('solo'); row.children[0].hidden = row.children[3].hidden = true; }
@@ -301,7 +308,7 @@ function movePerson(from, to) {
 // Kurzbeschreibung des Typs, dazu ein Info-Fenster mit den Gewichten (−10 bis +10, dieselben Werte wie die Regler)
 function typeInfo(p, n) {
   const el = document.createElement('div'), open = openWhy.has(p), w = SM.weightsOf(p);
-  const desc = p.custom && !SM.isQuiet(p) || p.type2 ? '' : TYPE_D[SM.isQuiet(p) ? 'quiet' : p.type] + ' ';
+  const role = roleOf(p), desc = role ? ROLE_T[role][1] + ' ' : p.custom && !SM.isQuiet(p) || p.type2 ? '' : TYPE_D[SM.isQuiet(p) ? 'quiet' : p.type] + ' ';
   const word = v => v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal');
   const rows = Object.entries(SM.CATEGORIES).map(([k, c]) => { const v = Math.round(w[k] * 10); return `<li>${lab(c.label)} <b>${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</b> <span class="muted">${word(v)}</span></li>`; }).join('');
   const aria = t('Gewichte von {name}', { name: escapeHtml(p.name) }), expl = t('Von −10 (stört) bis +10 (wichtig); ein Minus senkt Viertel mit vielen solchen Orten. Dieselben Werte stellt ⚙️ ein.');
@@ -431,7 +438,7 @@ function refreshLinks() {
 }
 function refreshHrefs() { lastView.ranked.forEach((a, i) => { const l = document.querySelector(`#area-${i} a.btn`); if (l) l.href = airbnbFor(a); }); }
 let linkTimer = null;
-['checkin', 'checkout', 'budget', 'kids', 'babys'].forEach(id => $(id).addEventListener('input', () => { updateBudget(); clearTimeout(linkTimer); linkTimer = setTimeout(refreshLinks, 300); }));
+['checkin', 'checkout', 'budget', 'kids', 'babys', 'seniors'].forEach(id => $(id).addEventListener('input', () => { updateBudget(); clearTimeout(linkTimer); linkTimer = setTimeout(refreshLinks, 300); }));
 // Fokussiertes Zahlenfeld ändert sich sonst beim Scrollen mit dem Mausrad
 document.querySelectorAll('input[type=number]').forEach(el => el.addEventListener('wheel', () => el.blur(), { passive: true }));
 $('budgetMode').addEventListener('change', () => {
@@ -975,7 +982,8 @@ function computeRest(r) {
   SM.annotateCentre(areas, geo, r);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   SM.annotateBonus(areas, pois, lastData.extras, r, $('checkin').value);
-  const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
+  const T = window.StayMatchTrip, taste = T && store.get('sm_learn', true) ? T.taste(store.get('sm_visits', [])) : null;
+  const ppl = people.map(p => { const w = SM.stayWeights(p, SM.weightsOf(p), budgetNums().n); return { ...p, w: taste ? T.withTaste(w, taste) : w }; }); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;

@@ -292,6 +292,13 @@
     'Nicht interessiert': 'Not interested',
     '{name} wieder anzeigen': 'Show {name} again',
     '{name}: nicht interessiert, ausblenden': '{name}: not interested, hide',
+    '💻 Arbeitsplatz': '💻 Workspace',
+    'Ruhige Cafés, Bahn und Versorgung zum Arbeiten.': 'Quiet cafés, train and shops for working.',
+    '🗣️ Meetingraum': '🗣️ Meeting room',
+    'Gut erreichbar für alle, Essen in der Nähe.': 'Easy to reach for everyone, food nearby.',
+    '📶 WLAN': '📶 Wi-Fi',
+    'Viele Cafés und Parks zum Sitzen. WLAN selbst steht selten in den Daten.': 'Lots of cafés and parks to sit in. Wi-Fi itself is rarely in the data.',
+    'Rollen fürs Offsite': 'Offsite roles',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

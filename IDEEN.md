@@ -293,19 +293,19 @@ Ideen dazu:
 244. 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S)
 245. 🟢 Packliste je nach Zielort und Aktivitäten. (S)
 246. 🟢 Gemeinsamer Countdown bis zur Reise. (S)
-247. 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S)
-248. 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S)
-249. 🟢 Rollen statt Typen für Firmen-Offsite (Arbeitsplatz, Meetingraum, WLAN). (S)
-250. 🟢 Nachträgliche Bewertung: „Wie zufrieden wart ihr mit Gràcia?“ → lernt für nächste Reise. (S)
+247. ✅ 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S) Status: PR – Auswahl „Anlass“ über den Mitreisenden (web/reise.js). [dc-task:0972071493]
+248. ✅ 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S) Status: PR – Feld „Großeltern (65+)“; mit Kindern oder Großeltern steht auf jeder Karte Lärm, Spielplätze, Bahnweg und Apotheke, das passendste Viertel ist benannt. [dc-task:0020735821]
+249. ✅ 🟢 Rollen statt Typen für Firmen-Offsite (Arbeitsplatz, Meetingraum, WLAN). (S) Status: PR – Beim Anlass Firmen-Offsite Rollen Arbeitsplatz, Meetingraum, WLAN statt Typen. [dc-task:3917472609]
+250. ✅ 🟢 Nachträgliche Bewertung: „Wie zufrieden wart ihr mit Gràcia?“ → lernt für nächste Reise. (S) Status: PR – Nach der Abreise Frage mit 1–5 Sternen (auch „Wir waren dort“ je Karte); die Sterne verschieben die Gewichte begrenzt und abschaltbar. [dc-task:2423899140]
 
 ## 10. Features rund um Aktivitäten und Reise 🗺️
 
-251. 🟢 Aktivitäten-Plan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (M)
-252. 🟢 Tagesroute zu Fuß zwischen Highlights. (M)
-253. 🟢 „Heute Abend“-Empfehlung: offene Bars in Laufweite der Unterkunft. (S)
-254. 🟢 Restaurant-Tipps für Gruppen (Tische für 5+, Reservierung). (M)
-255. 🟢 Clubs mit Dresscode/Eintritt/Gästeliste-Hinweisen (soweit Daten verfügbar). (M)
-256. 🟢 Free-Walking-Tours und kostenlose Museumstage. (M)
+251. ✅ 🟢 Aktivitäten-Plan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (M) Status: PR – „Vor Ort planen“ je Viertel: Vormittag, Nachmittag, Abend aus den geladenen Orten, passend zu Gruppe und Alter. [dc-task:2505963961]
+252. ✅ 🟢 Tagesroute zu Fuß zwischen Highlights. (M) Status: PR – Tagesroute im Plan „Vor Ort“: Start am Ankerpunkt oder in der Viertelmitte, Gehzeit geschätzt, Fußwege bei OpenStreetMap. [dc-task:0687028330]
+253. ✅ 🟢 „Heute Abend“-Empfehlung: offene Bars in Laufweite der Unterkunft. (S) Status: PR – Im Plan „Vor Ort“ nach Klick: in Laufweite der Unterkunft (Ankerpunkt) offene Bars zur gewählten Uhrzeit. [dc-task:1003362802]
+254. ✅ 🟢 Restaurant-Tipps für Gruppen (Tische für 5+, Reservierung). (M) Status: PR – Restaurants in Laufweite für die Gruppengröße: Reservierung, Plätze und Kontakt, soweit in OpenStreetMap eingetragen. [dc-task:0025951164]
+255. ✅ 🟢 Clubs mit Dresscode/Eintritt/Gästeliste-Hinweisen (soweit Daten verfügbar). (M) Status: PR – Clubs bis 2 km mit Eintritt, Dresscode, Mindestalter und Zeiten, soweit in OpenStreetMap eingetragen; Gästeliste nur als Hinweis (keine Daten). [dc-task:3828504868]
+256. ✅ 🟢 Free-Walking-Tours und kostenlose Museumstage. (M) Status: PR – Museen mit freiem Eintritt oder freien Zeiten (soweit eingetragen) und Suchlink für Free-Walking-Tours (keine Kartendaten). [dc-task:3968413454]
 257. 🟢 Tickets für Top-Sehenswürdigkeiten (Affiliate GetYourGuide/Viator). (M)
 258. 🟢 Regenplan automatisch, wenn Wetter schlecht. (S)
 259. 🟢 Sonnenuntergangs-Spots mit Uhrzeit. (S)
