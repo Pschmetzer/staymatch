@@ -722,17 +722,17 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 587. 🔴 `app.js:203`: Schlägt eine neue Suche fehl, zeigt die Karte weiter die Kreise der vorigen Stadt. Karte bei Fehler ausblenden. (S)
 588. 🔴 `app.js:300`: Ob das Plugin installiert ist, wird nach festen 800 ms geprüft. Lädt `bridge.js` später, steht dort fälschlich „installiere das Plugin“. Auf ein Ereignis von `bridge.js` warten. (S)
 589. 🔴 `app.js:131`: `data/index.json` wird bei jeder Suche neu geladen, obwohl die Datei leer ist (`{}`). Einmal laden und merken. (S)
-590. 🔴 `app.js:64` vs. `prefetch-cities.mjs:200`: Die Live-Suche schickt die Sprache als Header, das Skript als Parameter. Nominatim kann dann verschiedene Stadtnamen liefern, und die Aliase im Index passen nicht. Beides gleich machen. (S)
-591. 🔴 `app.js:199`: „251 Viertel ausgewertet. Die besten:“ zeigt dann aber 8. Besser „Top 8 von 251“. (S)
-592. 🔴 `app.js:211`: Unter „In der Nähe“ stehen oft Cafés, weil Cafés als Chill zählen und ohne Wikidata gleich sortiert werden. Sehenswürdigkeiten zuerst. (S)
-593. 🔴 `app.js:241`: Drei dauerhafte Tooltips überdecken sich bei nahen Vierteln. Nur bei Platz 1 dauerhaft, oder Nummern-Marker. (S)
-594. 🔴 `bridge.js:7`: Die Reise wird nur übertragen, nie gelöscht. Das Plugin nutzt eine Reise aus dem Mai noch im Dezember. Ablauf nach dem Abreisedatum. (S)
+590. [x] 🔴 `app.js:64` vs. `prefetch-cities.mjs:200`: Die Live-Suche schickt die Sprache als Header, das Skript als Parameter. Nominatim kann dann verschiedene Stadtnamen liefern, und die Aliase im Index passen nicht. Beides gleich machen. (S) Status: PR (die Live-Suche schickt die Sprache jetzt als accept-language-Parameter wie das Skript) [dc-task:0071149138]
+591. [x] 🔴 `app.js:199`: „251 Viertel ausgewertet. Die besten:“ zeigt dann aber 8. Besser „Top 8 von 251“. (S) Status: PR (Statuszeile „Top 8 von 251 Vierteln …“, DE und EN) [dc-task:2148331132]
+592. [x] 🔴 `app.js:211`: Unter „In der Nähe“ stehen oft Cafés, weil Cafés als Chill zählen und ohne Wikidata gleich sortiert werden. Sehenswürdigkeiten zuerst. (S) Status: PR (Sehenswürdigkeiten als erste Zeile; Cafés ohne Wikidata hinter Parks und Stränden) [dc-task:0860033422]
+593. [x] 🔴 `app.js:241`: Drei dauerhafte Tooltips überdecken sich bei nahen Vierteln. Nur bei Platz 1 dauerhaft, oder Nummern-Marker. (S) Status: erledigt, bereits auf main (Nummern-Marker, Tooltips der Viertel nur beim Zeigen; dauerhaft ist nur „Zentrum (Annahme)“) [dc-task:2391469650]
+594. [x] 🔴 `bridge.js:7`: Die Reise wird nur übertragen, nie gelöscht. Das Plugin nutzt eine Reise aus dem Mai noch im Dezember. Ablauf nach dem Abreisedatum. (S) Status: PR (Plugin löscht die Reise nach dem Abreisetag, auch ohne erneuten Besuch der Website) [dc-task:0716196071]
 595. 🔵 `manifest.json:55`: `http://localhost:8765/*` steht im veröffentlichten Plugin. Jede lokale Seite auf Port 8765 kann dem Plugin eine Reise unterschieben. Nur im Entwickler-Build. (S) Status: erledigt, bereits auf main (Store-Build ohne localhost, PR #72) [dc-task:2163361062]
-596. 🔴 `manifest.json`: Kein `minimum_chrome_version`, obwohl die Promise-Form von `chrome.storage` gebraucht wird (Chrome 88+). (S)
-597. 🔴 `build-plugin-zip.sh:6`: `-x '.*'` schließt nur versteckte Dateien im obersten Ordner aus. `icons/.DS_Store` landet im ZIP. Besser `-x '*/.*' '.*'`. (S)
-598. 🔴 `popup.js:84`: CSV ohne UTF-8-BOM. Excel zeigt „Ã¤“ statt „ä“. (S)
-599. 🔵 `popup.js:83`: CSV-Formel-Einschleusung: Titel oder Notiz, die mit `=`, `+`, `-` oder `@` beginnen, führt Excel als Formel aus. Mit vorangestelltem `'` entschärfen. (S)
-600. 🔴 `popup.js:80/90`: Der JSON-Export enthält die Reise, der Import übernimmt sie aber nicht. (S)
+596. [x] 🔴 `manifest.json`: Kein `minimum_chrome_version`, obwohl die Promise-Form von `chrome.storage` gebraucht wird (Chrome 88+). (S) Status: erledigt, bereits auf main (extension/manifest.json: minimum_chrome_version 110) [dc-task:4105289248]
+597. [x] 🔴 `build-plugin-zip.sh:6`: `-x '.*'` schließt nur versteckte Dateien im obersten Ordner aus. `icons/.DS_Store` landet im ZIP. Besser `-x '*/.*' '.*'`. (S) Status: erledigt, bereits auf main (scripts/build-plugin-zip.sh schließt '.*' und '*/.*' aus, Test r6-503) [dc-task:0498151024]
+598. [x] 🔴 `popup.js:84`: CSV ohne UTF-8-BOM. Excel zeigt „Ã¤“ statt „ä“. (S) Status: erledigt, bereits auf main (CSV beginnt mit UTF-8-BOM) [dc-task:4111476672]
+599. [x] 🔵 `popup.js:83`: CSV-Formel-Einschleusung: Titel oder Notiz, die mit `=`, `+`, `-` oder `@` beginnen, führt Excel als Formel aus. Mit vorangestelltem `'` entschärfen. (S) Status: erledigt, bereits auf main (Zellen mit =, +, -, @, Tab oder CR bekommen ein vorangestelltes Hochkomma) [dc-task:3290655603]
+600. [x] 🔴 `popup.js:80/90`: Der JSON-Export enthält die Reise, der Import übernimmt sie aber nicht. (S) Status: erledigt, bereits auf main (die volle Sicherung wird samt Reise importiert, wenn keine gespeichert ist; der bereinigte Export lässt Reisedaten bewusst weg; Test r8-popup-common) [dc-task:1125803015]
 601. 🔴 `popup.js:92`: Der Import überschreibt vorhandene Einträge komplett. Eigene 👍 und Notizen sind dann weg. Zusammenführen (neuere gewinnen). (S)
 602. 🔴 `popup.js:78`: `URL.createObjectURL` wird nie freigegeben. (S)
 603. 🔴 `popup.js:59`: Budget 0 wird als „? €“ angezeigt. (S)
