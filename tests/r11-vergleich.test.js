@@ -221,3 +221,40 @@ test('HTML: Seiten verlinkt, Sitemap, kein Inline-Skript, Sprachlinks', () => {
   assert.ok(fs.readFileSync(path.join(web, 'app.html'), 'utf8').includes('href="/vergleich"'));
   assert.ok(fs.readFileSync(path.join(web, 'app.html'), 'utf8').includes('<script src="gruppe.js" defer>'));
 });
+
+test('Reisemonat: Richtwerte je Stadt stimmen mit climateNeed des Plugins überein', () => {
+  require('../extension/extras.js');
+  const { climateNeed } = globalThis.StayMatchExtras, data = path.join(web, 'data');
+  const idx = JSON.parse(fs.readFileSync(path.join(data, 'index.json'), 'utf8'));
+  for (const f of new Set(Object.values(idx))) {
+    const id = f.replace(/\.json.*$/, ''), g = SM.fromFile(JSON.parse(fs.readFileSync(path.join(data, f.replace(/\?.*$/, '')), 'utf8'))).geo;
+    assert.ok(V.CLIMATE[id], 'Klima-Richtwert fehlt: ' + id);
+    for (let m = 1; m <= 12; m++) assert.equal(V.weather(id, m), { ac: 'hot', heating: 'cold' }[climateNeed(g.lat, g.lon, m)] || 'mild', `${id} ${m}`);
+  }
+  assert.equal(V.weather('barcelona', 0), null);
+  assert.equal(V.weather('atlantis', 7), null);
+});
+
+for (const [file, lang] of [['vergleich.html', 'de'], ['en/compare.html', 'en']]) {
+  test(`Seite ${file}: Reisemonat blendet heiße und kalte Städte aus und nennt sie`, dom, async () => {
+    const w = await bootPage(file, { sm_people: [{ name: 'Lena', type: 'party' }] }), $ = id => w.document.getElementById(id);
+    const items = () => [...$('out').querySelectorAll('li')];
+    const set = (id, v) => { $(id).value = v; $(id).dispatchEvent(new w.Event('change', { bubbles: true })); };
+    assert.ok(w.document.querySelector('label[for="month"]'));
+    assert.equal($('month').options.length, 13);
+    $('cmp').dispatchEvent(new w.Event('submit', { cancelable: true }));
+    await until(() => !$('out').hidden && $('go').disabled === false);
+    const all = items().length;
+    assert.equal($('monthInfo').textContent, '');
+    set('month', '1'); // Januar: nur mild
+    await until(() => items().length < all, 5000);
+    assert.ok(items().every(li => li.textContent.includes(lang === 'en' ? 'January: pleasant' : 'Januar: angenehm')));
+    assert.match($('monthInfo').textContent, /Berlin/);
+    // Direktvergleich: beide gewählten Städte bleiben, auch wenn es dort kalt ist
+    set('duelA', 'berlin'); $('duel').dispatchEvent(new w.Event('change', { bubbles: true })); set('duelB', 'barcelona');
+    await until(() => items().length === 2, 5000);
+    assert.match($('out').textContent, lang === 'en' ? /January: cold/ : /Januar: kalt/);
+    assert.equal($('monthInfo').textContent, '');
+    assert.equal(w.errors.length, 0);
+  });
+}
