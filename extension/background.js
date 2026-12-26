@@ -1,6 +1,7 @@
 // StayMatch – kleiner Service Worker: (1) Zahl am Toolbar-Symbol, (2) Erinnerung vor Ablauf der kostenlosen Stornierung (Opt-in).
 // Lokal, keine Anfragen (der Opt-in-Abgleich der Einstellungen läuft über Chrome selbst, sync.js). Benachrichtigungen nur mit der optionalen Berechtigung „notifications“, die du in den Optionen erteilst.
-importScripts('core.js', 'i18n.js', 'strings.js', 'rank.js', 'badge.js', 'reminders.js', 'retention.js', 'sync.js');
+// Chrome/Edge/Safari: Service Worker lädt selbst nach. Firefox: kein Service Worker, die Dateien stehen in background.scripts (scripts/build-firefox.sh).
+if (typeof importScripts === 'function') importScripts('core.js', 'i18n.js', 'strings.js', 'rank.js', 'badge.js', 'reminders.js', 'retention.js', 'sync.js');
 const I18n = self.StayMatchI18n;
 async function refresh() {
   try {
@@ -131,6 +132,22 @@ chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
     .then(r => respond({ shown: !!r?.shown }), () => respond({ shown: false })); // Tab ohne StayMatch
   return true;
 });
+// Nr. 192: Preisalarm. Die Senkung schreibt die Unterkunftsseite (priceDrop), hier wird nur gemeldet.
+async function priceAlerts(ch) {
+  try {
+    const hits = Object.entries(ch).filter(([k, c]) => k.startsWith('l:') && c.newValue?.vote === 1 && c.newValue.priceDrop && c.oldValue && c.newValue.priceDrop.t !== c.oldValue.priceDrop?.t
+      && Date.now() - c.newValue.priceDrop.t < 60000); // nur beim Besuch eben gesehen, nicht durch Import oder Rückgängig
+    if (!hits.length) return;
+    const { settings } = await chrome.storage.local.get('settings');
+    if (settings?.priceAlert !== true || !(await chrome.permissions.contains({ permissions: ['notifications'] }))) return;
+    I18n.setLang(settings.lang);
+    for (const [, c] of hits) {
+      const l = c.newValue, d = l.priceDrop, money = v => self.StayMatchRank.money(v, d.c);
+      await chrome.notifications.create('sm-price-' + l.id, { type: 'basic', iconUrl: 'icons/128.png', title: I18n.t('price.title'), message: I18n.t('price.body', { title: String(l.title || '').slice(0, 80), from: money(d.from), to: money(d.to) }) });
+    }
+  } catch {}
+}
+chrome.storage.onChanged.addListener((ch, area) => { if (!area || area === 'local') priceAlerts(ch); });
 // R7-707: Ist die Seitenleiste offen (in irgendeinem Fenster), pausiert das Panel auf der Seite (sideOpen)
 let sidePorts = 0;
 chrome.runtime.onConnect?.addListener(port => {

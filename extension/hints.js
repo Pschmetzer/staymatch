@@ -291,9 +291,9 @@
     ['noac', /\b(kein\w*|ohne)\s+klima\w*|\bno (air ?conditioning|a\/c)\b|\b(zu heiß|too hot)\b/, false, false],
     ['anders als im Inserat', /\b(anders als (auf )?(den )?(fotos|bildern)|nicht wie (auf )?(den )?(fotos|bildern)|not as (pictured|described)|misleading (photos|pictures))\b/, false, false],
     // R7 E: weitere Kategorien (Runde 7 E, Bewertungs-Analyse)
-    ['Matratze schlecht', /\b(matratze\w*\s+(war\s+)?(durchgelegen|alt|weich|hart|kaputt)|durchgelegen\w*|schlafsofa\s+(war\s+)?(hart|unbequem)|(saggy|old|worn|lumpy|hard)\s+mattress\w*|mattress\s+(was\s+)?(saggy|old|worn|lumpy|hard))\b/, false, false],
-    ['Warmwasser', /\b(kein\w*\s+warm(es)?\s*wasser|warmwasser\s+(war\s+)?(knapp|kalt|aus)|boiler\s+(zu\s+)?klein|wenig\s+wasserdruck|wasserdruck\s+(war\s+)?(schwach|gering)|no hot water|(low|poor|weak) water pressure|hot water ran out)\b/, false, false],
-    ['Geruch/Feuchtigkeit', /\b(schimmel\w*|muffig\w*|modrig\w*|feucht\w*|rauchgeruch|roch nach (rauch|zigaretten)|mou?ld\w*|musty|damp|mildew|smelled of smoke|smell of smoke)\b/, false, true],
+    ['Matratze schlecht', /\b((matratzen?|schlafsofa|schlafcouch)\s+(?:(?:war|ist|waren|sind)\s+)?(?:(?:sehr|viel|total|echt|ziemlich|etwas)\s+)?(?:zu\s+)?(durchgelegen|alt|weich|hart|kaputt|unbequem)|durchgelegen\w*|(saggy|old|worn|lumpy|hard)\s+(mattress(es)?|sofa ?bed)|(mattress(es)?|sofa ?bed)\s+(?:(?:was|were|is|are)\s+)?(?:(?:very|really|too)\s+)?(saggy|old|worn|lumpy|hard|uncomfortable)|(mattress(es)?|sofa ?bed)\s+(was|were|is|are)\s+(too|very)\s+soft)\b/, false, false],
+    ['Warmwasser', /\b(kein\w*\s+warm(es)?\s*wasser|warmwasser\s+(war\s+)?(knapp|kalt|aus)|boiler\s+(?:(?:war|ist)\s+)?(?:(?:viel|etwas|deutlich)\s+)?(?:zu\s+)?klein|(?:wenig|kaum|kein)\s+wasserdruck|wasserdruck\s+(war\s+)?(schwach|gering)|no hot water|(low|poor|weak) water pressure|hot water ran out)\b/, false, false],
+    ['Geruch/Feuchtigkeit', /\b(schimmel\w*|muffig\w*|modrig\w*|feucht(?!tuch|tücher|igkeitscreme|igkeitspflege)\w*|rauchgeruch|roch nach (rauch|zigaretten)|mou?ld\w*|musty|damp|mildew|smelled of smoke|smell of smoke)\b/, false, true],
     ['neighbours', /\b(nachbarn?\s+(haben\s+sich\s+)?beschwer\w*|hausverwaltung\s+kam|neighbou?rs?\s+complained|building manager came)\b/, false, false],
     ['sichere Gegend', /\b(nachts\s+sicher|sichere\w*\s+(gegend|viertel|nachbarschaft)|felt (very )?safe|safe (area|neighbou?rhood))\b/, true, true],
     ['unsicher', /\b(unsichere\w*\s+(gegend|viertel|straße)|(fühlte\w*)\s+(mich|uns)\s+(nachts\s+)?unsicher|dunkle\w*\s+hinterhof|dunkle\w*\s+gasse|felt unsafe|unsafe (area|neighbou?rhood)|sketchy)\b/, false, false],
@@ -361,7 +361,10 @@
   const END = String.raw`(?=\s*(?:[.!?,;)]|$))`;
   const NO_PROBLEM = U(new RegExp(String.raw`^\s*(?::|–|—)?\s*(?:(?:war|ist|waren|was|is|were)\s+)?(?:(?:es|das|it|that)\s+)?(?:(?:überhaupt|gar|absolut|really)\s+)?(?:kein(?:e)?\s+(?:großes\s+)?probleme?|nicht (?:das |ein )?problem|no (?:big )?(?:problem|issue)s?|not (?:a |an )?(?:big )?(?:problem|issue))` + END));
   const NOT_AFTER = U(new RegExp(String.raw`^\s+(?:(?:it|they)\s+)?(?:war|ist|waren|sind|was|is|were|are)\s+(?:(?:es|das|er|sie)\s+)?(?:(?:leider|gar|überhaupt|really)\s+)?(?:nicht|not)(?:\s+at all)?` + END));
-  // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
+  // R7-530: was Fotos nie zeigen, wiegt beim Sortieren dreifach, damit eine einzelne Nennung nicht hinten herausfällt
+  const heavy = e => (!e.pos && e.id === 'Geruch/Feuchtigkeit' ? 3 : 1);
+  const weight = e => heavy(e) * e.n;
+  // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst, gewichtet). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
   function hintCounts(text) {
     // Zeilenumbruch beendet den Satz: sonst verneint „Mai 2026“ aus dem Kopf (italienisch „mai“ = nie) die erste Textzeile
     const sentences = String(text || '').split(/(?<=[.!?])\s+|\n+/);
@@ -386,7 +389,7 @@
         e.n++; counts.set(key, e);
       }
     }
-    return [...counts.values()].sort((a, b) => b.n - a.n);
+    return [...counts.values()].sort((a, b) => weight(b) - weight(a));
   }
   const hintText = e => e.negated && I18n.has('hints.neg.' + e.id) ? t('hints.neg.' + e.id) : e.negated ? t('hints.not', { label: t('hints.l.' + e.id) }) : t('hints.l.' + e.id);
   // R7-112: gespeichert wird { key, positive, negated?, n }, nie ein Anzeigetext. Erkannt wird über key und positive.
@@ -416,7 +419,7 @@
       }
       // was sich keiner einzelnen Bewertung zuordnen lässt, zählt voll
       const data = { key: e.id, positive: e.pos, ...(e.negated ? { negated: true } : {}), n: e.n, ...(n && !recent && n >= e.n ? { old: true } : {}) };
-      return [{ data, weight: weighted + Math.max(0, e.n - n) }];
+      return [{ data, weight: heavy(e) * (weighted + Math.max(0, e.n - n)) }];
     }).sort((a, b) => b.weight - a.weight).map(x => x.data);
   }
   // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
@@ -493,6 +496,8 @@
   }
   // Wann ist es laut? Uhrzeiten in Sätzen mit Lärm-Wörtern
   const NOISE = U(/\b(laut(?!\s+(?:der|dem|den|des|beschreibung))|\p{L}*lärm(?:(?:end|ig|belästigung|belastung|pegel|quelle|emission)\p{L}*)?|noisy|noise|müllabfuhr|garbage truck|party|feiern|bars?|bruits?|bruyant\p{L}*|ruidos?|ruidos[oa]s?|rumore|rumori|lawaai|hałas\p{L}*|głośn\p{L}*)\b/);
+  // „um 6 Müllabfuhr“, „ab 2 laut“: Stunde ohne „Uhr“, nur nach ab/um/gegen und vor Lärm-Wort, Tageszeit oder Satzende
+  const BARE_HOUR = /(?<![\p{L}])(?:ab|um|gegen)\s+(\d{1,2})(?:[:.](\d{2}))?(?=\s*(?:$|[.,;!?)](?!\d)|(?:die )?müllabfuhr|laut|lärm|morgens|nachts|früh))/giu;
   function noiseTimes(texts) {
     let night = 0, morning = 0;
     for (const s of String((texts || []).join('\n')).split(/(?<=[.!?\n])\s+/)) {
@@ -503,6 +508,7 @@
         if (ap.startsWith('p') && h < 12) h += 12; if (ap.startsWith('a') && h === 12) h = 0;
         if (h >= 22 || h <= 4) night++; else if (h >= 5 && h <= 9) morning++;
       }
+      for (const m of s.matchAll(BARE_HOUR)) { const h = +m[1]; if (h >= 22 && h <= 24 || h <= 4) night++; else if (h >= 5 && h <= 9) morning++; }
       if (/nachts|in der nacht|at night|all night|bis spät|la nuit|toute la nuit|de nuit|de noche|por la noche|toda la noche|di notte|tutta la notte|'s nachts|snachts|de hele nacht|w nocy|całą noc|nocą/i.test(s)) night++;
       if (/morgens|früh am morgen|in the morning|early morning|le matin|por la mañana|di mattina|al mattino|'s ochtends|vroeg in de ochtend|rano\b|wcześnie rano/i.test(s)) morning++;
     }
@@ -517,6 +523,9 @@
     const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
     return top && n >= 4 && top[1] / n >= 0.5 ? { top: top[0], label: t('hints.mix.' + top[0]), share: top[1] / n, n } : null;
   }
+  // Nr. 190: Stimmen von Gruppenreisen („mit Freunden“, „Gruppe“). Nur ausdrückliche Nennungen, „freundlich“ zählt nicht.
+  const GROUP = U(/\b(freunde[n]?|freundinnen|freundesgruppe|freundeskreis|mädelstrip|mädelswochenende|jungs(trip|wochenende)?|kumpels|gruppe[n]?|gruppenreise|zu (viert|fünft|sechst|siebt|acht)|friends|group|groups|stag (do|party)|hen (do|party)|entre amis|con amigos|con amici|met vrienden|przyjaciółmi|znajomymi)\b/);
+  const groupReviews = texts => (texts || []).filter(x => GROUP.test(String(x)));
   // R7-535: die eigene Gruppe im selben Raster wie der Gästemix; allein oder unbekannt: kein Vergleich
   function ownGroup({ people, children, types } = {}) {
     if (+children > 0 || (types || []).filter(x => x === 'family').length * 2 > (types || []).length) return { kind: 'Familien', key: 'family' };
@@ -544,6 +553,18 @@
   // R8: „jüngste“ stimmt nur, wenn die Texte neueste zuerst kommen. Airbnb sortiert standardmäßig nach Relevanz:
   // ohne opts.newestFirst (der Aufrufer muss die Sortierung kennen) gibt es keine Aussage über „zuletzt“.
   const renovated = (texts, recent = 5, opts = {}) => !!opts?.newestFirst && (texts || []).slice(0, recent).some(t => RENOV.test(t));
+  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
+  const MONTHS = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
+  const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
+  const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
+  const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
+  function reviewDate(text, now = Date.now()) {
+    const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
+    if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
+    if (!abs) return null;
+    return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
+  }
+  // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
   // R7-536: Bewertungen je Monat und längste Lücke. Nur wenn ALLE Bewertungen gelesen und auf den Monat datiert sind:
   // Airbnb zeigt nach Relevanz eine Auswahl, daraus folgt weder ein Beginn noch eine Lücke. „vor 2 Jahren“ ist zu grob.
   const MONTH_MS = 30.44 * 864e5;
@@ -599,14 +620,30 @@
     }
     return quotes.length ? { kind, month, n: quotes.length, quotes: quotes.slice(0, 2) } : null;
   }
-  // Stichwort-Trend: Lob „sauber“ in den neuesten 10 gegen ältere (Reihenfolge wie auf der Seite: neueste zuerst)
-  function keywordTrend(texts, label = 'sauber', opts = {}) {
-    if (!opts?.newestFirst) return null; // R8: Reihenfolge unbekannt (Relevanz-Sortierung) → kein Trend behaupten
-    const list = texts || []; if (list.length < 16) return null;
-    const rate = a => a.filter(x => hintCounts(x).some(e => e.pos && e.id === label)).length / a.length;
-    const neu = rate(list.slice(0, 10)), alt = rate(list.slice(10));
-    if (alt >= 0.3 && neu <= alt / 2) return t('hints.trend', { label: t('hints.l.' + label) });
-    return null;
+  // Stichwort-Trend: Lob in den neuesten 10 gegen ältere, je Stichwort. Airbnb sortiert nach Relevanz, darum wird nach dem
+  // Datum im Bewertungskopf sortiert; fehlt eines und die Reihenfolge ist nicht bekannt (newestFirst), gibt es keine Aussage.
+  const TREND = ['sauber', 'ruhig', 'location', 'Gastgeber', 'breakfast'];
+  function keywordTrend(texts, label, opts = {}) {
+    let list = texts || []; if (list.length < 16) return null;
+    if (!opts?.newestFirst) {
+      const dated = list.map(x => [reviewDate(x), x]);
+      if (dated.some(([d]) => d == null)) return null;
+      list = dated.sort((a, b) => b[0] - a[0]).map(([, x]) => x);
+    }
+    const found = list.map(x => new Set(hintCounts(x).filter(e => e.pos && !e.negated).map(e => e.id)));
+    const out = (label ? [label] : TREND).filter(id => {
+      const rate = a => a.filter(s => s.has(id)).length / a.length;
+      const alt = rate(found.slice(10));
+      return alt >= 0.3 && rate(found.slice(0, 10)) <= alt / 2;
+    }).map(id => t('hints.trend', { label: t('hints.l.' + id) }));
+    return out.join(' · ') || null;
+  }
+  // Höflichkeits-Bewertung: 5 Sterne im Kopf, aber der Text nennt Mängel (Antwort des Gastgebers zählt nicht mit)
+  const FIVE = /(?<!\p{L})(?:bewertung|rating)\s*[:,]?\s*5\s*(?:sterne|stars)|(?<![\d.,])5 (?:von|out of) 5 (?:sternen|stars)/iu;
+  function politeReviews(texts) {
+    const five = (texts || []).filter(x => FIVE.test(String(x).slice(0, 250)));
+    const polite = five.filter(x => critical(String(x).split(REPLY_RE)[0])).length;
+    return five.length >= 5 && polite ? { polite, five: five.length } : null;
   }
   // Gastgeber antwortet auf Kritik? Kritische Bewertungen mit Antwort, lösungsorientiert („behoben“, „ersetzt“)
   function hostReplies(texts) {
@@ -629,5 +666,5 @@
     });
   }
 
-  root.StayMatchHints = { wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName, seasonReviews };
+  root.StayMatchHints = { groupReviews, wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName, seasonReviews, politeReviews };
 })(typeof window !== 'undefined' ? window : globalThis);
