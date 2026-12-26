@@ -40,3 +40,27 @@ Testablauf:
 6. Vom Viertel-Finder (https://staymatch.pro/app) zur Suche: Kommen Budget und Viertel im Panel an?
 
 Ergebnis je Schritt hier eintragen.
+
+## Lesezeichen (ohne Installation) [dc-task:2026641875]
+
+Bauen: `npm ci --prefix tests --ignore-scripts && npm run build:bookmarklet`. Ergebnis: `build/staymatch-bookmarklet.txt` (rund 130 KB, eine `javascript:`-Adresse).
+
+Einrichten in Safari auf dem iPhone: irgendeine Seite als Lesezeichen sichern, dann das Lesezeichen bearbeiten, „StayMatch“ nennen und die Adresse durch den Inhalt der Datei ersetzen. Auf einer Airbnb-Suche das Lesezeichen wählen.
+
+Es zeigt die besten fünf Unterkünfte der geöffneten Suchseite und speichert nichts (kein 👍/👎, keine Notiz, keine Filter).
+
+Geprüft: in Chromium auf einer selbst gebauten Suchseite, auch mit `default-src 'none'; style-src 'none'; require-trusted-types-for 'script'`. Der Code wurde dort wie aus der Entwicklerkonsole ausgeführt.
+
+Offen (braucht ein echtes iPhone und Airbnb):
+
+- [ ] Nimmt Safari eine so lange Adresse im Lesezeichen an?
+- [ ] Führt Safari das Lesezeichen auf airbnb.de aus, trotz der Sicherheitsregeln (CSP) der Seite?
+- [ ] Liest der Parser die mobile Airbnb-Seite? Er wurde für die Desktop-Seite geschrieben.
+
+## Userscript (Tampermonkey, Violentmonkey) [dc-task:1797830150]
+
+Bauen: `npm run build:userscript`. Ergebnis: `build/staymatch.user.js`; im Userscript-Manager als Datei importieren.
+
+Es ist derselbe Code wie in der Erweiterung, mit Panel, 👍/👎, Notizen und der Übernahme aus dem Viertel-Finder. Gespeichert wird im Speicher des Userscript-Managers. Es fehlt, was eine Erweiterungsseite braucht: Popup, Optionen, Drucken, Erinnerungen, Tastenkürzel.
+
+Geprüft nur mit nachgestellten `GM_*`-Funktionen auf einer selbst gebauten Seite, **noch in keinem Userscript-Manager**.
