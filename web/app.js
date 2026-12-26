@@ -641,16 +641,22 @@ async function prefetched(city, signal) {
 }
 
 // Ergebnis pro Stadt einen Tag lang im Browser merken (spart die langsame Abfrage)
-const CACHE = 'sm_osm4_'; // Version 4: Zeilen als Arrays wie in web/data (etwa halb so groß wie Objekte)
+const CACHE = 'sm_osm4_';
+// Die Zeilen liegen als Text (R7-165): je Wert nur ein Trennzeichen, leere Spalten am Ende fallen weg. So ist der Eintrag
+// etwa halb so groß wie Arrays oder Objekte. Die Trennzeichen (Private-Use) schreibt JSON ohne Zusatzzeichen.
+const COL = '\uE000', ROW = '\uE001';
 const CACHE_FRESH = 864e5, CACHE_KEEP = 30 * 864e5; // frisch: ein Tag; als Rückfall bei Serverausfall: 30 Tage
 function cacheGet(k, maxAge = CACHE_FRESH) {
   try {
     const c = JSON.parse(sessionStorage.getItem(k) || localStorage.getItem(k));
-    return c && Date.now() - c.t < maxAge && Array.isArray(c.rows) ? { t: c.t, rows: C.rowsToTags(c.fields, c.rows) } : null;
+    if (!c || !(Date.now() - c.t < maxAge)) return null;
+    const rows = typeof c.text === 'string' ? (c.text ? c.text.split(ROW).map(l => l.split(COL)) : []) : c.rows; // rows: vor R7-165 gespeichert
+    return Array.isArray(rows) ? { t: c.t, rows: C.rowsToTags(c.fields, rows) } : null;
   } catch { return null; }
 }
 function cacheSet(k, rows, n) {
-  const v = JSON.stringify({ t: Date.now(), n, fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) });
+  const line = r => C.FIELDS.map(f => String(r[f] ?? '').replace(/[\uE000\uE001]/g, '')).join(COL).replace(/\uE000+$/, '');
+  const v = JSON.stringify({ t: Date.now(), n, fields: C.FIELDS, text: rows.map(line).join(ROW) });
   for (let i = 0; i < 4; i++) {
     try { localStorage.setItem(k, v); return; } catch {
       // älteste Stadt löschen (sm_trip bleibt), dann erneut versuchen

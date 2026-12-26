@@ -71,7 +71,9 @@ test('Overpass live: C.parseOverpassCsv entfernt CSV-Anführungszeichen, auch im
   const key = Object.keys(w.localStorage).find(k => k.startsWith('sm_osm4_'));
   const cached = JSON.parse(w.localStorage.getItem(key));
   assert.deepEqual(cached.fields, C.FIELDS);
-  assert.ok(cached.rows.some(r => r[C.FIELDS.indexOf('name')] === 'Bar, Café'));
+  const rows = cached.text.split('\uE001').map(l => l.split('\uE000'));
+  assert.ok(rows.some(r => r[C.FIELDS.indexOf('name')] === 'Bar, Café'));
+  assert.ok(!cached.text.includes('\uE000\uE001') && !cached.rows, 'R7-165: Text ohne leere Spalten am Zeilenende');
 });
 
 test('Tageszwischenspeicher: Zeilen über C.rowsToTags, keine neue Overpass-Abfrage', dom, async () => {
@@ -85,6 +87,18 @@ test('Tageszwischenspeicher: Zeilen über C.rowsToTags, keine neue Overpass-Abfr
   assert.equal(areas.length, 3);
   assert.ok(pois.some(p => p.name === 'Bar, Café'));
   assert.ok(pois.every(p => Object.values(p.tags).every(v => v !== '')), 'leere Zellen fallen weg');
+});
+
+test('Tageszwischenspeicher: Einträge im alten Format (rows) bleiben lesbar', dom, async () => {
+  const w1 = bootApp({ fetch: live(cityRows()) });
+  await search(w1, CITY);
+  const key = Object.keys(w1.localStorage).find(k => k.startsWith('sm_osm4_'));
+  const { t, n, fields, text } = JSON.parse(w1.localStorage.getItem(key));
+  const rows = text.split('\uE001').map(l => l.split('\uE000'));
+  const w = bootApp({ storage: { [key]: { t, n, fields, rows } }, fetch: live('kaputt') });
+  await search(w, CITY);
+  assert.ok(!w.requests.some(isOverpass), 'kein Overpass-Aufruf');
+  assert.equal(w.SMApp.data().areas.length, 3);
 });
 
 // Vorab-Datei mit eigenem Zentrum (Feld center) bzw. ohne → Mitte der Box
