@@ -10,6 +10,8 @@
 .trow.mix { grid-template-columns:86px 1fr; }
 .mapfit { width:30px; height:30px; background:#fff; color:#222; border:2px solid rgba(0,0,0,.2); border-radius:4px; font-size:1rem; cursor:pointer; }
 .result, #status, #results { scroll-margin-top:80px; }
+@media (max-width:900px) { #status { scroll-margin-top:var(--navh, 80px); } }
+#loader label.blk { display:flex; gap:8px; align-items:center; } #loader label.blk input { width:auto; flex:none; }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 .mgrid > * { min-width:0; }

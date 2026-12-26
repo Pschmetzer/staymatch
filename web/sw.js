@@ -30,6 +30,11 @@ async function warmData() {
     try { const r = await fetch(f); if (r.ok) await cache.put(f, r); } catch { return; } // offline: beim nächsten Start weiter
   }
 }
+// Klick auf „✓ Ergebnis da“ holt den offenen Tab nach vorn
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((cs) => cs.find((c) => /\/app(\.html)?$/.test(new URL(c.url).pathname))?.focus()));
+});
 self.addEventListener('message', (e) => { if (e.data === 'warm') e.waitUntil(warmData()); });
 
 const networkFirst = async (req, cacheName, key) => {

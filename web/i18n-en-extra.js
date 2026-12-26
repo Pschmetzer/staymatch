@@ -460,6 +460,9 @@
     'Foto aus {name}': 'Photo from {name}',
     'Foto: {credit}': 'Photo: {credit}',
     'Wikipedia gerade nicht erreichbar. Bitte später nochmal versuchen.': 'Wikipedia is not available right now. Please try again later.',
+    '✓ Ergebnis da': '✓ Results are in',
+    'Benachrichtigen, wenn eine lange Suche fertig ist': 'Notify me when a long search is done',
+    'Der Browser blockiert Benachrichtigungen. Erlaube sie in den Einstellungen dieser Seite.': 'Your browser is blocking notifications. Allow them in this site’s settings.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

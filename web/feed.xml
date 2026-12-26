@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Foto und Kurzbeschreibung je Viertel&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel-Finder: rund um die Suche (IDEEN 666, 668, 669)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Am Handy bleibt die Zusammenfassung nach der Suche unter dem Kopf sichtbar.&lt;/li&gt;
+&lt;li&gt;Wird die Suche im Hintergrund-Tab fertig, steht „✓ Ergebnis da“ im Tab-Titel.&lt;/li&gt;
+&lt;li&gt;Auf Wunsch eine Browser-Benachrichtigung nach langen Suchen.&lt;/li&gt;
+&lt;li&gt;Die Kategorie „Chillen“ heißt jetzt wie der Typ „Chill“.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Foto und Kurzbeschreibung je Viertel&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;„Foto &amp;amp; Kurzinfo“ bei jedem Viertel: ein Bild aus Wikimedia Commons (über Wikidata) mit Urheber und Lizenz und der Anfang des Wikipedia-Artikels mit Link, erst nach Klick geladen.&lt;/li&gt;
 &lt;/ul&gt;

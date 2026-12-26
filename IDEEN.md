@@ -804,10 +804,10 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 663. [x] 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S) Status: PR; Budget-Feld zeigt Tausendertrennzeichen und das Währungszeichen [dc-task:1643709616]
 664. 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S)
 665. 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S)
-666. 🟠 Nach der Suche auf dem Handy automatisch zu den Ergebnissen scrollen. (S)
+666. [x] 🟠 Nach der Suche auf dem Handy automatisch zu den Ergebnissen scrollen. (S) Status: PR; das Scrollen gab es schon, am Handy verdeckte aber der umbrechende Kopf die Zusammenfassung (web/app-suche.js) [dc-task:1039965136]
 667. 🟠 Auf dem Handy den „Suchen“-Knopf unten festhalten. (S)
-668. 🟠 Tab-Titel zeigt „✓ Ergebnis da“, wenn die Suche im Hintergrund-Tab fertig wird. (S)
-669. 🟠 Optional eine Browser-Benachrichtigung, wenn eine lange Suche fertig ist. (S)
+668. [x] 🟠 Tab-Titel zeigt „✓ Ergebnis da“, wenn die Suche im Hintergrund-Tab fertig wird. (S) Status: PR (web/app-suche.js) [dc-task:1322627277]
+669. [x] 🟠 Optional eine Browser-Benachrichtigung, wenn eine lange Suche fertig ist. (S) Status: PR; Häkchen in der Ladeanzeige, benachrichtigt nur bei Suchen ab 10 s im Hintergrund-Tab [dc-task:3359839785]
 670. 🟠 Hinweis auf die Grenze: Nur rund 16 × 16 km um das Zentrum werden bewertet (`app.js:71`). Außenbezirke fehlen. Den Ausschnitt auf der Karte einzeichnen. (S)
 671. 🟠 Legende für die Karte (rot = Platz 1, grau = Rest, Radius). (S)
 672. 🟠 Personen-Chips nach Wert sortieren und das Typ-Emoji davorsetzen. (S)
