@@ -88,3 +88,18 @@ test('277: Seite berechnet den Weg nach Klick', async () => {
   assert.match(w.document.getElementById('wayHome').textContent, /Carrer Llum/);
   assert.match(w.document.getElementById('wayHome').textContent, /Beleuchtet: 100 %/);
 });
+
+test('278: Taxi zählt je Fahrzeug, Bahn je Person; günstigste zuerst', () => {
+  const o = W.transferOptions({ taxi: 40, train: 6, bus: '' }, 5, 2);
+  assert.deepEqual(o.map(x => [x.kind, x.total, x.perPerson]), [['train', 60, 12], ['taxi', 160, 32]]);
+  assert.equal(o[1].cars, 2);
+  assert.deepEqual(W.transferOptions({ taxi: -1, train: 'x' }, 0), []);
+});
+
+test('278: Seite rechnet mit Richtwerten und eigenen Preisen', () => {
+  const w = boot(() => []), box = w.document.getElementById('wayAirport');
+  assert.match(box.textContent, /BCN/);
+  const taxi = w.document.getElementById('wayTaxi');
+  taxi.value = '2'; taxi.dispatchEvent(new w.Event('input'));
+  assert.match(box.querySelector('li').textContent, /^Taxi: 4,00.*am günstigsten/);
+});

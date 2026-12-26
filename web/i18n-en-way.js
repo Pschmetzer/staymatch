@@ -32,6 +32,22 @@
     '{m} m, etwa {min} Minuten zu Fuß.': '{m} m, about {min} minutes on foot.',
     'Beleuchtet: {lit} %, unbeleuchtet: {unlit} %, ohne Angabe: {unknown} %. Lokale oder Läden am Weg: {busy} %.': 'Lit: {lit}%, unlit: {unlit}%, not stated: {unknown}%. Venues or shops along the way: {busy}%.',
     'Keine Sicherheitsgarantie: Die Karte kennt weder Baustellen noch Kriminalität, und „belebt“ heißt nur, dass dort Lokale oder Läden eingetragen sind.': 'No safety guarantee: the map knows nothing about roadworks or crime, and “lively” only means that venues or shops are mapped there.',
+    'Flughafen-Transfer für die Gruppe': 'Airport transfer for the group',
+    'Personen': 'People',
+    'Taxi je Fahrzeug (€)': 'Taxi per car (€)',
+    'Bahn je Person (€)': 'Train per person (€)',
+    'Shuttle oder Bus je Person (€)': 'Shuttle or bus per person (€)',
+    'Taxi': 'Taxi',
+    'Bahn': 'Train',
+    'Shuttle oder Bus': 'Shuttle or bus',
+    '{total} gesamt, {pp} pro Person': '{total} in total, {pp} per person',
+    '{n} Fahrzeuge': '{n} cars',
+    'am günstigsten': 'cheapest',
+    'Trag mindestens einen Preis ein.': 'Enter at least one price.',
+    'Hin und zurück': 'Both ways',
+    'Vorausgefüllt sind grobe, ungeprüfte Richtwerte für den Flughafen {code}. Bitte mit den aktuellen Preisen vergleichen.': 'Pre-filled with rough, unchecked guide values for {code} airport. Please compare with current prices.',
+    'Für diese Stadt sind keine Richtwerte hinterlegt: Preise selbst eintragen.': 'No guide values are stored for this city: enter the prices yourself.',
+    'Verbindung vom Flughafen ins Viertel (Google Maps)': 'Route from the airport to the area (Google Maps)',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

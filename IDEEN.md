@@ -327,7 +327,7 @@ Ideen dazu:
 275. 🟢 Bootstouren/Wassersport an der Küste. (S)
 276. 🟢 Nachtbus/Nachtverkehr: Kommt die Party-Fraktion nachts heim? (M)
 277. 🟢 Sicherheits-Heimweg: gut beleuchtete, belebte Straßen. (L) Status: PR – „Heimweg: beleuchtet und belebt“ im Viertel-Finder, gerechnet aus OSM (`lit`, Straßenart, Lokale am Weg); keine Kriminalitätsdaten [dc-task:2234808190]
-278. 🟢 Flughafen-Transfer für die Gruppe (Taxi vs. Bahn vs. Shuttle). (S)
+278. 🟢 Flughafen-Transfer für die Gruppe (Taxi vs. Bahn vs. Shuttle). (S) Status: PR – Rechner im Viertel-Finder mit änderbaren, ungeprüften Richtwerten je Stadt [dc-task:2354340078]
 279. 🟢 Gepäckaufbewahrung bei früher Ankunft. (S)
 280. 🟢 Itinerary als Kalender-Export (.ics). (S)
 

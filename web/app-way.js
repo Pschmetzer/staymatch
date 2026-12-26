@@ -111,7 +111,30 @@
     return stops;
   }
 
-  const api = { CITY_CC, emergencyFor, distM, places, healthQuery, walkQuery, safeRoute, startPoints };
+  // ---- Flughafen-Transfer (IDEEN 278): Taxi, Bahn oder Shuttle für die Gruppe ----
+  // Grobe Richtwerte in Euro aus allgemeinem Wissen (nicht gegen Tarife geprüft), deshalb im Formular änderbar.
+  // taxi: je Fahrzeug bis 4 Personen; train/bus: je Person und Fahrt; 0 = keine übliche Verbindung.
+  const AIRPORTS = {
+    barcelona: { airport: 'BCN', taxi: 40, train: 6, bus: 8 }, lissabon: { airport: 'LIS', taxi: 18, train: 2, bus: 0 }, berlin: { airport: 'BER', taxi: 55, train: 5, bus: 0 },
+    prag: { airport: 'PRG', taxi: 28, train: 0, bus: 4 }, amsterdam: { airport: 'AMS', taxi: 50, train: 6, bus: 7 }, rom: { airport: 'FCO', taxi: 55, train: 14, bus: 7 },
+    wien: { airport: 'VIE', taxi: 40, train: 5, bus: 10 }, paris: { airport: 'CDG', taxi: 60, train: 13, bus: 17 }, madrid: { airport: 'MAD', taxi: 33, train: 5, bus: 5 },
+    budapest: { airport: 'BUD', taxi: 35, train: 0, bus: 6 }, warschau: { airport: 'WAW', taxi: 20, train: 2, bus: 1 }, salzburg: { airport: 'SZG', taxi: 20, train: 0, bus: 3 },
+    antwerpen: { airport: 'BRU', taxi: 90, train: 16, bus: 0 }, palma: { airport: 'PMI', taxi: 25, train: 0, bus: 5 }, malaga: { airport: 'AGP', taxi: 25, train: 2, bus: 4 },
+    bologna: { airport: 'BLQ', taxi: 20, train: 13, bus: 0 }, brussel: { airport: 'BRU', taxi: 45, train: 10, bus: 8 }, zurich: { airport: 'ZRH', taxi: 60, train: 7, bus: 0 },
+  };
+  const SEATS = 4;
+  // prices: { taxi, train, bus }; leere oder ungültige Preise lassen die Option weg. Günstigste zuerst.
+  function transferOptions(prices, people, ways = 1) {
+    const n = Math.max(1, Math.min(50, Math.floor(+people) || 1)), w = ways === 2 ? 2 : 1;
+    return ['taxi', 'train', 'bus'].map(kind => {
+      const p = +(prices || {})[kind];
+      if (!(p > 0 && p <= 10000)) return null;
+      const cars = kind === 'taxi' ? Math.ceil(n / SEATS) : 0, total = Math.round((kind === 'taxi' ? cars * p : n * p) * w * 100) / 100;
+      return { kind, total, perPerson: Math.round(total / n * 100) / 100, cars };
+    }).filter(Boolean).sort((a, b) => a.total - b.total);
+  }
+
+  const api = { AIRPORTS, transferOptions, CITY_CC, emergencyFor, distM, places, healthQuery, walkQuery, safeRoute, startPoints };
   root.StayMatchWay = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -209,6 +232,34 @@
         ...(r.streets.length ? [make('p', { textContent: r.streets.slice(0, 12).join(' → ') })] : [])],
         msg: t('Keine Sicherheitsgarantie: Die Karte kennt weder Baustellen noch Kriminalität, und „belebt“ heißt nur, dass dort Lokale oder Läden eingetragen sind.') };
     });
+  });
+
+  // ---- Flughafen-Transfer (IDEEN 278) ----
+  part('wayAirport', t('Flughafen-Transfer für die Gruppe'), (body, v, a) => {
+    const id = A.cityId(v.geo.name), d = Object.hasOwn(AIRPORTS, id) ? AIRPORTS[id] : {};
+    const num = (idAttr, label, value) => {
+      const input = make('input', { id: idAttr, type: 'number', min: '0', step: '0.5', inputMode: 'decimal', value: value ? String(value) : '' });
+      body.append(make('label', { htmlFor: idAttr, textContent: label }), input);
+      return input;
+    };
+    const count = num('wayPax', t('Personen'), A.people().length + Math.max(0, +document.getElementById('kids').value || 0));
+    const taxi = num('wayTaxi', t('Taxi je Fahrzeug (€)'), d.taxi), train = num('wayTrain', t('Bahn je Person (€)'), d.train), bus = num('wayBus', t('Shuttle oder Bus je Person (€)'), d.bus);
+    const both = make('input', { type: 'checkbox', id: 'wayBoth', checked: true });
+    const out = make('ul');
+    out.setAttribute('aria-live', 'polite');
+    const names = { taxi: t('Taxi'), train: t('Bahn'), bus: t('Shuttle oder Bus') };
+    const eur = n => new Intl.NumberFormat(root.StayMatchI18n.locale(), { style: 'currency', currency: 'EUR' }).format(n);
+    const draw = () => {
+      const list = transferOptions({ taxi: taxi.value, train: train.value, bus: bus.value }, count.value, both.checked ? 2 : 1);
+      out.replaceChildren(...(list.length ? list.map((o, i) => make('li', {}, `${names[o.kind]}: ${t('{total} gesamt, {pp} pro Person', { total: eur(o.total), pp: eur(o.perPerson) })}`,
+        ...(o.cars > 1 ? [` (${t('{n} Fahrzeuge', { n: o.cars })})`] : []), ...(i === 0 && list.length > 1 ? [' · ', make('b', { textContent: t('am günstigsten') })] : [])))
+        : [make('li', { textContent: t('Trag mindestens einen Preis ein.') })]));
+    };
+    for (const e of [count, taxi, train, bus, both]) e.addEventListener('input', draw);
+    body.append(make('label', { className: 'xcheck' }, both, ' ' + t('Hin und zurück')), out,
+      make('p', { className: 'hint', textContent: d.airport ? t('Vorausgefüllt sind grobe, ungeprüfte Richtwerte für den Flughafen {code}. Bitte mit den aktuellen Preisen vergleichen.', { code: d.airport }) : t('Für diese Stadt sind keine Richtwerte hinterlegt: Preise selbst eintragen.') }),
+      make('p', {}, link(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent((d.airport ? d.airport + ' ' : '') + 'airport ' + v.geo.name)}&destination=${a.lat},${a.lon}&travelmode=transit`, t('Verbindung vom Flughafen ins Viertel (Google Maps)'))));
+    draw();
   });
 
   // ---------- Zeichnen ----------
