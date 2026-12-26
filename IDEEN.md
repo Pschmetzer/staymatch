@@ -363,7 +363,7 @@ Ideen dazu:
 305. 🟢 Viertel-Bingo für die Reise (Challenges). (S)
 306. [x] 🟢 Erinnerungs-Karte nach der Reise: wo wart ihr, Fotos, Bewertungen. (M) Status: PR, „Reise-Erinnerungen“ im Viertel-Finder mit Bild zum Herunterladen (`web/app-memory.js`) [dc-task:3023735376]
 307. [x] 🟢 Reise-Wrapped am Jahresende („Du warst 4× in Party-Vierteln“). (S) Status: PR, „Dein Reisejahr“ unter den Reise-Erinnerungen, aus den dort gespeicherten Reisen [dc-task:3662741023]
-308. 🟢 Streetview-/Mapillary-Vorschau der Straße. (M)
+308. [x] 🟢 Streetview-/Mapillary-Vorschau der Straße. (M) Status: PR, steckt in #343 (I-498: Links zu Street View und Mapillary auf der Unterkunftsseite); wird der PR geschlossen, wieder öffnen [dc-task:0240163417]
 309. 🟢 Soundscape: „So laut ist es hier nachts“ (Lärmkarten der Städte, EU Noise Directive). (L)
 310. 🟢 360°-Viertelrundgang aus Wikimedia-Bildern. (L)
 311. 🟢 „Locals-Tipp“-Modus: Viertel mit wenig Touristen, aber guter Infrastruktur. (M)
