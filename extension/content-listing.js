@@ -4,6 +4,7 @@
   const SMC = window.StayMatchContent, H = window.StayMatchHints, X = window.StayMatchExtras;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
+  const AI = window.StayMatchAI;
   const { warnText, getListing, saveListing, getTrip, h, panel, keys, T, copyText, SCAM_HELP_URL } = SMC;
   const scamHelp = () => h('a', { href: SCAM_HELP_URL, target: '_blank', rel: 'noopener' }, t('room.scamHelp'));
 
@@ -80,7 +81,14 @@
     const ldFound = ldAmen ? Object.fromEntries(Object.entries(P.amenities(ldAmen)).filter(([, v]) => v)) : {};
     const ldLux = ldAmen ? P.luxuryAmenities(ldAmen) : [];
     if (ldAmen && extra) Object.assign(extra.features, X.roomExtras({ amen: ldAmen }).features);
+    // R7-540: Plaketten dieser Seite; null = nicht lesbar (ungeprüft live: wo Airbnb „Gäste-Favorit“ zeigt)
+    const favText = sec('[data-section-id*="OVERVIEW"], [data-section-id*="TITLE"], [data-section-id*="GUEST_FAVORITE"]') + '\n' + reviewSec;
+    const roomBadges = {
+      superhost: hostText ? P.hostInfo(hostText).superhost : null,
+      favorite: P.normBadge({ text: favText }) === P.BADGE_FAV ? true : reviewSec ? false : null,
+    };
     const found = {
+      roomBadges,
       houseRules: rulesText ? P.houseRules(rulesText) : null,
       amenities: amenText ? P.amenities(amenText) : Object.keys(ldFound).length ? ldFound : null,
       luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : ldLux.length ? ldLux : null, // R6-9: merkt sich die Suche über `known`
@@ -91,6 +99,7 @@
       scamInfos: descText ? P.scamInfos(descText) : null, // R6-112: schwache Stufe (nur Messenger erwähnt)
       reviewDup: reviewTexts.length ? R.reviewDupStats(reviewTexts) : null,
       extra, hostId,
+      pro: hostText && P.details([hostText]).pro ? true : null, // R7-596: gewerblich laut Gastgeber-Abschnitt
       // Nr. 183: Betten, Schlafzimmer, Bäder und Bettarten aus der Übersicht (ungeprüft live: Abschnittsname)
       // Betten: eine Quelle für beds, sleeps und bedKinds, sonst widersprechen sie sich
       ...roomCounts(ovLines, place),
@@ -98,11 +107,14 @@
       subRatings: X && reviewSec ? X.subRatings(reviewSec) : null,
       hostReviews: X && hostText ? X.hostReviewCount(hostText) : null,
       lastMinute: X ? X.lastMinute(bookText) : null,
+      deal: bookText ? P.dealKind(bookText, { badge: true }) || '' : null, // R7-501: '' überschreibt einen verschwundenen Rabatt
       wasPrice: bp.was ?? null,
     };
     return {
       ...found,
       reviewTexts, // R6-135: nur für die Auswertung auf dieser Seite, wird nicht gespeichert
+      allTexts: reviewEls.map(e => e.innerText || ''),
+      descText, // R7-693: ebenso, nur für die Stichpunkte auf Klick
       id, url: location.origin + location.pathname,
       title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
@@ -114,11 +126,12 @@
       // Nur das strukturierte Format („Art in Ort · ★…“) nutzen, kein freier Inseratsname („Penthouse am Meer“)
       locality: (ogParts.length > 1 && P.localityFromTitle(ogParts[0])) || ld.address?.addressLocality || null,
       city: ld.address?.addressLocality || null,
+      country: [ld.address?.addressCountry?.name, ld.address?.addressCountry].find(v => typeof v === 'string') || null, // R7-598
       kind: ogParts.length > 1 ? ogParts[0] : null, // R6-119: Art der Unterkunft fürs Geschmacksprofil (ungeprüft live)
       pricePerNight: bp.night != null ? bp.night : bp.total != null && sp.nights ? Math.round(bp.total / sp.nights) : null,
       currency: bp.currency, stayTotal: bp.total ?? null,
       checkin: sp.checkin, checkout: sp.checkout,
-      hints: reviews ? reviewHintData(reviews, reviewEls.map(e => e.innerText)) : [],
+      hints: reviews ? reviewHintData(reviews, reviewEls.map(e => e.innerText)) : [], // R7-521
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)
       _missing: P.roomDiagnose(document).missing, // R6-101: nur für das Panel, wird nicht gespeichert
       _readOk: { hints: !!reviews, scamSignals: !!descText, scamInfos: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
@@ -134,6 +147,7 @@
     return saveListing(id, data ? { ...data, visits: 1, ...patch } : patch);
   }
   const roomTimers = new Map(); // ein Timer pro Unterkunft
+  const advanceNights = new Map(); // R7-562: getippte Nächte je Unterkunft, nur solange die Seite offen ist
   const pendingNotes = new Map(); // noch nicht gespeicherte Notiz je Unterkunft (R6-140)
   function flushNotes() {
     for (const [id, p] of pendingNotes) {
@@ -144,6 +158,8 @@
     pendingNotes.clear();
   }
   const roomTexts = new Map(); // Bewertungstexte je Unterkunft, nur solange die Seite offen ist (R6-135)
+  const roomAllTexts = new Map(); // dasselbe ungekürzt und vollzählig (R7-534), auch nie gespeichert
+  const roomDescs = new Map(); // Beschreibung je Unterkunft, ebenso nur im Speicher
   let currentRoom = null;
   // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
   let seen = null;
@@ -172,8 +188,10 @@
     const left = () => location.pathname.match(P.ROOM_RE)?.[1] !== id;
     if (left()) return;
     const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
-    const { _readOk, _missing, reviewTexts, ...data } = roomData(id);
+    const { _readOk, _missing, reviewTexts, allTexts, descText, ...data } = roomData(id);
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
+    if (allTexts.length) roomAllTexts.set(id, allTexts);
+    if (descText) roomDescs.set(id, descText);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
     SMC.recordQuality([data]);
@@ -186,6 +204,10 @@
     const entry = { t: Date.now(), p: data.pricePerNight, c: data.currency || null, ci: sp.checkin || null, n: sp.nights || null };
     const last = priceHistory.at(-1);
     if (data.pricePerNight && !(last && last.p === entry.p && priceKey(last) === priceKey(entry))) priceHistory.push(entry);
+    // R7-695: Treffer deiner Warnwörter merken (nur die Wörter, keine Bewertungstexte)
+    const { myWarnWords = [] } = await chrome.storage.local.get('myWarnWords');
+    if (left()) return;
+    if (myWarnWords.length && reviewTexts.length) clean.aiWords = H.wordHits(myWarnWords, reviewTexts);
     let item;
     if (worthSaving(data)) {
       unsaved.delete(id);
@@ -202,8 +224,10 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
+    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    ctx.revisitBlocked = !!item.revisit && !(await mayNotify());
+    ctx.aiWords = myWarnWords;
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
     ctx.unread = _missing.filter(k => k !== 'reviews' || (data.reviewCount > 0 && !data.reviewsRead));
     if (left()) return;
@@ -215,6 +239,10 @@
     if (attempt < 1 && (!data.pricePerNight || !data.hints?.length) && P.ROOM_RE.test(location.pathname) && location.pathname.includes(id)) {
       setTimeout(() => reread(id), T.roomRetry ?? 4000);
     }
+  }
+  // R7-518: null/Fehler (Service Worker nicht erreichbar) zählt nicht als „fehlt“
+  async function mayNotify() {
+    try { return (await chrome.runtime.sendMessage({ type: 'sm-revisit-status' }))?.ok !== false; } catch { return true; }
   }
   const priceKey = e => [e.c || '', e.ci || '', e.n || ''].join('|');
   // R5-121: auf 30 kürzen, ohne den ersten Preis je Reise zu verlieren („seit dem ersten Besuch“ bliebe sonst nicht wahr)
@@ -243,7 +271,9 @@
       if (same.some(o => o.vote === -1)) out.warn.push(t('room.mem.hostDown'));
       else if (same.some(o => o.vote === 1)) out.plus.push(t('room.mem.hostUp'));
     }
-    if (old?.hostInfo?.superhost && item.hostInfo && !item.hostInfo.superhost) out.info.push(t('room.mem.superhostGone', { date: I18n.date(old.lastSeen) }));
+    const lost = item.badgeLost;
+    if (lost) out.warn.push(t('room.mem.badgeGone', { date: I18n.date(lost.at), badges: lost.names.map(b => R.badgeLabel(b)).join(', ') }));
+    else if (old?.hostInfo?.superhost && item.hostInfo && !item.hostInfo.superhost) out.info.push(t('room.mem.superhostGone', { date: I18n.date(old.lastSeen) }));
     const nt = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
     if (!item.reviewCount && item.rating == null && nt(item.title).length >= 8) {
       const twin = others.find(o => nt(o.title) === nt(item.title) && o.rating != null && o.rating < 4.6);
@@ -256,25 +286,34 @@
   T.memoryOf = memoryOf;
 
   // R7 E: Bewertungen als Ganzes (Kritik-Quote, Lärmzeit, Gästemix, Sprachen, Zahlen, Trend)
-  function reviewNotes(item, people) {
-    const rt = roomTexts.get(item.id) || item.reviewTexts || [], out = { warn: [], info: [] };
+  function reviewNotes(item, people, group = {}, checkin) {
+    const rt = roomTexts.get(item.id) || item.reviewTexts || [], out = { quota: null, warn: [], info: [] };
     const cs = H.criticalShare?.(rt);
-    if (cs) out.info.push(cs.single ? t('room.rv.single', { total: cs.total }) : t('room.rv.critical', { critical: cs.critical, total: cs.total }));
+    if (cs) out.quota = (cs.single ? t('room.rv.single', { total: cs.total }) : t('room.rv.critical', { critical: cs.critical, total: cs.total }));
+    const den = H.reviewDensity(roomAllTexts.get(item.id), item.reviewCount);
+    if (den) {
+      const since = new Date(den.since).toLocaleDateString(I18n.locale(), { month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+      out.info.push(t('room.rv.density', { k: I18n.dec(String(den.perMonth)), since }) + (den.perMonth >= 6 ? t('room.rv.densityHigh') : ''));
+      if (den.gap) out.warn.push(t('room.rv.gap', { n: den.gap }));
+    }
     const nz = H.noiseTimes?.(rt);
     if (nz) out.info.push(t('room.rv.noise', { when: nz }));
     const mix = H.guestMix?.(rt);
-    if (mix) out.info.push(t('room.rv.mix', { top: mix.label || mix.top }) + (people >= 4 && mix.top === 'Paare' ? t('room.rv.mixPeople', { people }) : ''));
+    const own = mix && H.ownGroup({ people, ...group });
+    if (mix) out.info.push(t('room.rv.mix', { top: mix.label || mix.top }) + (own && own.kind !== mix.top ? t('room.rv.mixOwn.' + own.key, { people: people || (own.key === 'family' ? '?' : 2) }) : ''));
     const lang = H.languages?.(rt);
     if (lang >= 3) out.info.push(t('room.rv.langs', { k: lang }));
-    else if (lang === 1 && rt.length >= 8 && rt.every(x => String(x).length < 80)) out.info.push(t('room.rv.short'));
+    else if (H.monoShort(rt)) out.info.push(t('room.rv.short'));
     const nf = H.numberFacts?.(rt) || [];
     if (nf.length) out.info.push(t('room.rv.facts', { list: nf.map(x => t('room.rv.quote', { x })).join(', ') }));
-    if (H.renovated?.(rt)) out.info.push(t('room.rv.renovated'));
     for (const c of X?.claimConflicts(item.extra?.claims, item.hints) || []) out.warn.push(c);
     const hr = H.hostReplies?.(rt);
     if (hr) out.info.push(hr.replied ? t('room.rv.replied', { replied: hr.replied, critical: hr.critical }) + (hr.fixing ? t('room.rv.fixing', { fixing: hr.fixing }) : '') : t('room.rv.noReply', { critical: hr.critical }));
     const tr = H.keywordTrend?.(rt);
     if (tr) out.warn.push(tr);
+    // R7-520: was Gäste im selben Monat über Kälte oder Hitze schrieben
+    const s = H.seasonReviews?.(rt, checkin, { lat: item.lat });
+    if (s) out.season = { head: t('room.season.' + s.kind, { month: I18n.date(new Date(2026, s.month, 15), { month: 'long' }), n: s.n }), quotes: s.quotes };
     return out;
   }
   T.reviewNotes = reviewNotes;
@@ -318,8 +357,57 @@
     ].filter(Boolean);
   }
 
+  // R7-693: 3 Stichpunkte zu Lage, Betten, Regeln; das Original auf der Seite bleibt einen Klick entfernt
+  function descriptionBox(item) {
+    const text = roomDescs.get(item.id);
+    if (!AI?.supported('Summarizer') || !text || text.length < 200) return null;
+    const original = () => document.querySelector('[data-section-id*="DESCRIPTION"]')?.scrollIntoView({ block: 'start' });
+    return AI.box({ h, id: `ai-desc-${item.id}`, label: t('ai.desc.label'), prompt: window.StayMatchPrompts.descriptionPoints, data: { text },
+      view: points => h('div', {}, h('ul', {}, points.map(p => h('li', {}, p))), h('button', { onclick: original }, t('ai.desc.original'))) });
+  }
+
+  // R7-694: Schlagworte aus deiner Notiz vorschlagen. Etikett wird erst, was du anklickst (höchstens 5, wie von Hand)
+  const tagNotes = new Map(); // je Unterkunft: Stand der Notiz beim Klick auf „vorschlagen“
+  const tagMark = (item, tag) => (Array.isArray(item.aiTags) && item.aiTags.includes(tag) ? AI?.MARK || '🤖' : '🏷');
+  function tagSuggest(item, note, accept) {
+    const N = window.StayMatchPrompts?.noteTags;
+    if (!N) return null;
+    const out = h('div', { class: 'sm-tagsuggest' });
+    const chips = (tags, fromModel) => h('div', { class: 'chips' }, tags.filter(x => !(item.tags || []).includes(x)).map(x =>
+      h('button', { 'aria-label': t('ai.tags.add', { tag: x }), onclick: () => accept(x, fromModel) }, `＋ ${fromModel ? AI.MARK + ' ' : ''}${x}`)));
+    const fill = () => {
+      const text = tagNotes.get(item.id);
+      if (text == null) return;
+      const rules = N.split(text);
+      out.replaceChildren(...[
+        rules.length ? chips(rules, false) : h('div', { class: 'muted', role: 'status' }, t('ai.tags.none')),
+        AI?.supported('LanguageModel') && text.trim() ? AI.box({ h, id: `ai-tags-${item.id}`, label: t('ai.tags.model'), prompt: N, data: { note: text }, view: tags => chips(tags, true) }) : null,
+      ].filter(Boolean));
+    };
+    fill();
+    return h('div', {}, h('button', { 'data-key': 'tagsuggest', onclick: () => { tagNotes.set(item.id, note.value); fill(); } }, t('ai.tags.rules')), out);
+  }
+
+  // R7-695: das Modell schlägt Wörter aus den gelesenen Bewertungen vor; in deine Liste kommt nur, was du anklickst
+  const MAX_WARN_WORDS = 100;
+  function warnWordsBox(item, ctx, area) {
+    const reviews = roomTexts.get(item.id);
+    if (!AI?.supported('LanguageModel') || !reviews?.length) return null;
+    const accept = async word => {
+      const { myWarnWords = [] } = await chrome.storage.local.get('myWarnWords');
+      const words = [...new Set([...myWarnWords, word])].slice(-MAX_WARN_WORDS);
+      await chrome.storage.local.set({ myWarnWords: words });
+      ctx.aiWords = words;
+      roomPanel(await save(item.id, { aiWords: H.wordHits(words, reviews) }), area, ctx);
+    };
+    const view = words => h('div', { class: 'chips' }, words.map(w => (ctx.aiWords || []).some(x => x.toLowerCase() === w.toLowerCase())
+      ? h('span', { class: 'muted' }, `✓ ${AI.MARK} ${w}`)
+      : h('button', { 'aria-label': t('ai.words.add', { word: w }), onclick: () => accept(w) }, `＋ ${AI.MARK} ${w}`)));
+    return AI.box({ h, id: `ai-words-${item.id}`, label: t('ai.words.label'), prompt: window.StayMatchPrompts.warnWords, data: { reviews }, view });
+  }
+
   function roomPanel(item, area, ctx = {}) {
-    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
+    const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); const { quick = {} } = await chrome.storage.local.get('quick'); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), tasteProfile: quick.profile || null, note: note.value }), area, ctx); }; // R7-597 // 2. Klick hebt auf
     // Sterne 1–5 setzen die Stimme mit; 2. Klick auf denselben Stern hebt beides auf
     const setStars = async n => {
       const stars = item.stars === n ? 0 : n;
@@ -333,19 +421,34 @@
     };
     if (currentRoom && currentRoom.item.id !== item.id) SMC.rootOf('sm-room')?.querySelector('.box')?.setAttribute('data-stale', '');
     currentRoom = { item, ctx, setVote, copiedContact: ctx.copiedContact, redraw: () => roomPanel(item, area, ctx), warnContact: () => { if (!ctx.copiedContact) roomPanel({ ...item, note: note.value }, area, { ...ctx, copiedContact: true }); } };
-    const conflicts = R.reviewConflicts(item.hints, ctx.wishes);
+    // R7-534: Warnungen, die älter als eine gemeldete Renovierung sind, wandern abgeschwächt nach „Mehr Hinweise“
+    const outdated = H.renovationOutdated(roomAllTexts.get(item.id) || []);
+    const isOld = x => { const e = H.readHint(x); return !e.positive && outdated.includes(e.key); };
+    const oldWarns = H.warnings((item.hints || []).filter(isOld)), hints = (item.hints || []).filter(x => !isOld(x));
+    const conflicts = R.reviewConflicts(hints, ctx.wishes);
     // Warnungen, die schon als Konflikt mit deinen Wünschen genannt sind, nicht doppelt zeigen
-    const warns = H.warnings(item.hints).filter(w => !conflicts.some(c => c.endsWith(w.replace(/^⚠️\s*/, ''))));
+    const warns = H.warnings(hints).filter(w => !conflicts.some(c => c.endsWith(w.replace(/^⚠️\s*/, ''))));
     const ppn = item.pricePerNight && ctx.people > 1 ? Math.round(item.pricePerNight / ctx.people) : null;
     // R6-83: sichtbare Beschriftung (der Platzhalter verschwindet beim Tippen) und verknüpfter Hilfetext
     const note = h('textarea', { id: 'sm-note', placeholder: t('room.note.placeholder'), 'aria-describedby': 'sm-note-hint' });
     note.value = item.note || ''; // value statt innerHTML → kein Code-Einschleusen
     note.oninput = () => { clearTimeout(roomTimers.get(item.id)); pendingNotes.set(item.id, { note, item }); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); pendingNotes.delete(item.id); save(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
+    // Notizvorlagen: hängt eine Zeile an die Notiz an (schon vorhandene nicht doppelt) und speichert wie beim Tippen
+    const templates = ['location', 'noise', 'bed', 'price', 'ask'].map(k => h('button', { onclick: () => {
+      const line = t('room.tpl.' + k);
+      if (!note.value.split('\n').includes(line)) note.value = [note.value.trimEnd(), line].filter(Boolean).join('\n');
+      note.oninput();
+      note.scrollTop = note.scrollHeight;
+    } }, t('room.tpl.' + k)));
     // Etiketten („Plan A/B“): Schnellwahl plus eigene, bis zu 5; sichtbar und filterbar im Popup
     const tags = item.tags || [];
     // Schnellwahl: Pläne und häufige Schlagworte; gespeicherte Etiketten (auch aus der anderen Sprache) bleiben als Chip sichtbar
     const quickTags = ['Plan A', 'Plan B', 'Plan C', ...t('room.tag.quick').split('|')];
-    const setTags = async next => roomPanel(await save(item.id, { tags: next.slice(0, 5), note: note.value }), area, ctx);
+    const setTags = async (next, extra = {}) => roomPanel(await save(item.id, { tags: next.slice(0, 5), note: note.value, ...extra }), area, ctx);
+    const acceptTag = (tag, fromModel) => {
+      if (tags.includes(tag) || tags.length >= 5) return;
+      setTags([...tags, tag], fromModel ? { aiTags: [...new Set([...(item.aiTags || []), tag])].slice(-20) } : {});
+    };
     const tagInput = h('input', { type: 'text', maxlength: '20', placeholder: t('room.tag.placeholder'), 'aria-label': t('room.tag.aria'), style: 'width:110px;font:inherit' });
     tagInput.onkeydown = e => { if (e.key === 'Enter') { const t = tagInput.value.replace(/[<>]/g, '').trim().slice(0, 20); if (t && !tags.includes(t)) setTags([...tags, t]); } };
     const ph = item.priceHistory || [];
@@ -359,7 +462,7 @@
     const sp = ctx.sp || {};
     const nights = sp.nights || null;
     const total = item.stayTotal ?? (item.pricePerNight && nights ? item.pricePerNight * nights : null);
-    const notes = X ? X.roomNotes(item.extra, { people: ctx.people, children: sp.children, infants: sp.infants, pets: sp.pets, nights, checkin: sp.checkin, lat: item.lat, lon: item.lon, wishes: ctx.wishes,
+    const notes = X ? X.roomNotes(item.extra, { people: ctx.people, children: sp.children, infants: sp.infants, pets: sp.pets, nights, checkin: sp.checkin, lat: item.lat, lon: item.lon, country: item.country, wishes: ctx.wishes,
       beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, noParties: item.houseRules?.noParties, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, myLangs: navigator.languages,
       city: [item.city, item.locality], kind: item.kind,
       text: `${item.title || ''}` }) : { warn: [], info: [], plus: [] };
@@ -368,12 +471,14 @@
     const wishHit = xw.filter(([, r]) => r === true).map(([w]) => `✓ ${w.ok}`);
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
     const topWarnExtra = [];
-    const rv = reviewNotes(item, ctx.people);
+    const rv = reviewNotes(item, ctx.people, { children: sp.children, types: ctx.tripTypes }, ctx.sp?.checkin);
+    if (oldWarns.length) rv.info.push(t('room.rv.beforeRenov', { list: oldWarns.map(x => x.replace(/^⚠️\s*/, '')).join(', ') }));
     const rt = roomTexts.get(item.id) || [], mentions = H.reviewMentions(rt);
     // R7 E: Teilnoten, Rabatt, Last-Minute, Gastgeber-Bilanz, Videocall-Ruhe, Kontaktdaten kopiert
     const sr = X ? X.subRatingNotes(item.subRatings, ctx.wishes) : { warn: [], info: [] };
     rv.warn.push(...sr.warn); rv.info.push(...sr.info);
-    if (item.lastMinute) rv.info.push(t('room.lastMinute'));
+    const dealLine = SMC.dealText(item.deal || (item.lastMinute ? 'lastMinute' : null), sp);
+    if (dealLine) rv.info.push(dealLine);
     const hist = (item.priceHistory || []).slice(0, -1), cur0 = (item.priceHistory || []).at(-1);
     const dh = X && cur0 ? X.discountHonesty(item.wasPrice, item.pricePerNight, hist, e => priceKey(e) === priceKey(cur0)) : null;
     if (dh) rv.warn.push(dh);
@@ -382,6 +487,8 @@
     if (ctx.copiedContact) topWarnExtra.push(t('room.copiedContact'));
     // R6-29: wenige Fotos nur bei Wunsch „Luxus“ melden
     if (R.fewPhotos(item.photoCount, ctx.wishes)) topWarnExtra.push(t('rank.photos.few', { n: item.photoCount }));
+    const aiOwn = H.wordHits(ctx.aiWords, roomTexts.get(item.id));
+    if (aiOwn.length) topWarnExtra.push(t('ai.words.hit', { words: aiOwn.join(', ') }));
     // R7-703: alles von dieser Seite, außer was aus deinem Verlauf und deinen Stimmen stammt
     const own = new Set([...mem.warn, ...mem.info, ...mem.plus.map(x => '👍 ' + x)]);
     const icon = x => SMC.sourceIcon(own.has(x) ? 'note' : 'room');
@@ -394,7 +501,20 @@
       clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
       roomPanel(await save(item.id, { booked: b, note: note.value }), area, ctx);
     };
-    const advanceText = () => X?.advanceText?.(total, ctx.people, item.currency, item.cancellation);
+    // R7-518: nur eine lokale Erinnerung; die Seite öffnest du selbst, der Preisverlauf vergleicht dann
+    const setRevisit = async () => {
+      const revisit = item.revisit ? null : { at: Date.now(), when: window.StayMatchReminders.revisitAt() };
+      clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
+      const next = await save(item.id, { revisit, note: note.value });
+      roomPanel(next, area, { ...ctx, revisitBlocked: !!revisit && !(await mayNotify()) });
+    };
+    const advInput = booked && ctx.people > 1 && total ? h('input', { type: 'text', id: 'sm-adv', 'data-key': 'advnights', maxlength: '300', placeholder: t('room.advance.placeholder'), style: 'display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:inherit' }) : null;
+    if (advInput) { advInput.value = advanceNights.get(item.id) || ''; advInput.oninput = () => advanceNights.set(item.id, advInput.value); }
+    const copyAdvance = async e => {
+      const btn = e.target, typed = advInput.value.trim(), stays = typed ? X.parseStays(typed) : null;
+      if (typed && !stays) { btn.textContent = t('room.advance.bad'); return; }
+      btn.textContent = (await copyText(X.advanceText(total, ctx.people, item.currency, item.cancellation, { due: X.payBy(), stays }))) ? t('panel.copied') : t('panel.notPossible');
+    };
     // eingeklappt und „Mehr Hinweise“ offen bleiben beim Neuaufbau erhalten
     const old = SMC.rootOf('sm-room');
     const minimized = old?.querySelector('.box')?.classList.contains('min') ?? !!ctx.min;
@@ -410,7 +530,9 @@
       // R6-101: stiller Hinweis, welche Abschnitte nicht gelesen wurden (kein Alarm: Airbnb lädt manches erst beim Scrollen)
       ctx.unread?.length ? h('div', { class: 'muted' }, t('room.unread', { list: ctx.unread.map(k => t('room.unread.' + k)).join(', ') })) : null,
       h('div', {}, item.rating ? `⭐ ${item.rating}${item.reviewCount ? ` (${item.reviewCount})` : ''}` : t('room.noStars')),
+      rv.quota ? h('div', { class: 'muted' }, rv.quota) : null, // R7-538: direkt bei den Sternen
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
+      area?.border && !area.approx ? h('div', { class: 'muted' }, R.borderText(area)) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
       amenityLine(item.amenities),
@@ -418,10 +540,13 @@
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, icon(c), warnText('⚠️ ' + c))),
       ...topWarn.map(c => h('div', { class: 'warn' }, icon(c), warnText('⚠️ ' + c))),
+      rv.season ? h('div', { class: 'sm-season' }, h('b', {}, rv.season.head), h('ul', {}, rv.season.quotes.map(q => h('li', {}, t('room.rv.quote', { x: q }))))) : null,
       item.scamInfos?.length ? h('div', { class: 'muted' }, item.scamInfos.join(' · ')) : null, // R6-112: kein Alarm
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
+      descriptionBox(item),
+      warnWordsBox(item, ctx, area),
       mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, icon(x), warnText(x))))) : null,
@@ -431,12 +556,19 @@
       h('div', { class: 'row', role: 'group', 'aria-label': t('room.stars.aria') }, [1, 2, 3, 4, 5].map(n => h('button', { 'data-key': 'star' + n, class: item.stars === n ? 'on' : '', 'aria-pressed': String(item.stars === n), 'aria-label': t('room.stars.one', { n }), title: t('room.stars.one', { n }), onclick: () => setStars(n) }, n <= (item.stars || 0) ? '★' : '☆'))),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
-        booked && ctx.people > 1 && total ? h('button', { onclick: async e => { e.target.textContent = (await copyText(advanceText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.advance')) : null),
+        advInput && X ? h('button', { onclick: copyAdvance }, t('room.advance')) : null),
+      advInput && X ? h('label', { for: 'sm-adv', class: 'muted', style: 'display:block' }, t('room.advance.nights'), advInput) : null,
+      h('div', { class: 'row' },
+        h('button', { 'data-key': 'revisit', class: item.revisit ? 'on' : '', 'aria-pressed': String(!!item.revisit), onclick: setRevisit }, t(item.revisit ? 'room.revisit.on' : 'room.revisit'))),
+      ctx.revisitBlocked ? h('div', { class: 'muted', role: 'status' }, t('room.revisit.blocked'), ' ', h('button', { onclick: () => chrome.runtime.sendMessage({ type: 'sm-options' }) }, t('room.revisit.options'))) : null,
       h('div', { class: 'row' }, h('button', { 'data-key': 'group', title: t('room.group.title'), onclick: async e => { e.target.textContent = (await copyText(voteText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.group.button'))),
-      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...[...quickTags, ...tags.filter(t => !quickTags.includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
+      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...[...quickTags, ...tags.filter(t => !quickTags.includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, `${tagMark(item, t)} ${t}`)), tagInput),
       h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
       note,
+      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.tpl.aria') }, ...templates),
       h('div', { class: 'muted', id: 'sm-note-hint' }, t('room.note.hint')),
+      tagSuggest(item, note, acceptTag),
+      AI?.notice(h),
       h('div', { class: 'muted' }, t('room.keys')),
     ], { minimized, label: `StayMatch: ${short}, ${visitsText}` }); // R7: Screenreader erfahren, worum es geht
   }

@@ -26,16 +26,16 @@ Legende:
 14. **A14** Eigene Gewichte als Regler (`weightTweak`). Datei:Zeile —. [x] schon auf main (`cleanTweak`, Regler im Panel, Test `ext-g1-gewichte`).
 15. **A15** Gesamtpreis aus dem Nachtpreis berechnen, mit sichtbarer Annahme. Datei:Zeile —. [x] schon auf main (`assumption`, `stayEstimated` in `rank.js`, Test `ext-g3-gesamtpreis`).
 16. **A16** Vergleichstabelle um Bäder, Storno-Art, Viertelabstand und freie Auswahl von 2 bis 4 Unterkünften erweitern. Datei:Zeile —. [x] schon auf main (`compareRows`, Auswahl im Panel, Test `ext-g4-vergleich`); Einschränkung: zur Auswahl stehen nur die ersten 12 nicht abgelehnten Ergebnisse plus besuchte Unterkünfte (`compareCandidates`), unbesuchte ab Rang 13 lassen sich nicht wählen.
-17. **A17** „Warum nicht Platz 1?“ beim Anklicken. Datei:Zeile —. [x] schon auf main (`whyNotFirst` in `extras.js`, Klick auf die Plakette in `content-search.js`, Test `ext-g5-platz`).
-18. **A18** Panel-Statusfeld im Popup. Datei:Zeile —. in Arbeit (PR folgt)
-19. **A19** Export der Top 3 als Bild oder druckbare Seite. Datei:Zeile —. offen.
-20. **A20** Notizvorlagen. Datei:Zeile —. offen.
-21. **A21** Wunschliste-Herz lesen und `/wishlists/<id>` unterstützen. Datei:Zeile —. offen.
-22. **A22** Top-3-Karten auf der Airbnb-Seite hervorheben und per Klick dorthin scrollen. Datei:Zeile —. offen.
-23. **A23** „Schon angesehen“-Marker und Filter. Datei:Zeile —. offen.
-24. **A24** Bei Grenzlage „zwischen Gràcia (82) und Eixample (64)“ anzeigen. Datei:Zeile —. in Arbeit (PR folgt)
-25. **A25** „Platz 4 von 38“ auf der Unterkunftsseite. Datei:Zeile —. offen.
-26. **A26** Hinweis „aus 6 von 212 Bewertungen“. Datei:Zeile —. in Arbeit (PR folgt)
+17. **A17** „Warum nicht Platz 1?“ beim Anklicken. Datei:Zeile —. [x] schon auf main (`whyNotFirst` in `extras.js`, Klick auf die Plakette in `content-search.js`, Test `ext-g5-platz`). [dc-task:2953255931]
+18. **A18** Panel-Statusfeld im Popup. Datei:Zeile —. [x] schon auf main (Statuszeile `#pageStatus` in `popup.js`, `pageStatus` in `parse.js`, Test `ext-h1-dom-tolerant`). [dc-task:3002635913]
+19. **A19** Export der Top 3 als Bild oder druckbare Seite. Datei:Zeile —. [x] schon auf main (`printTop`, `print.html`/`print.js`, Test `ext-g8-export-wunschliste`). [dc-task:3698436977]
+20. **A20** Notizvorlagen. Datei:Zeile —. [x] Vorlagen-Knöpfe unter der Notiz auf der Unterkunftsseite (`content-listing.js`, Test `ext-i1-notizvorlagen`). [dc-task:2797513354]
+21. **A21** Wunschliste-Herz lesen und `/wishlists/<id>` unterstützen. Datei:Zeile —. [x] schon auf main (`heartOf` in `parse.js`, `/wishlists/<id>` in `content-common.js`, Test `ext-g8-export-wunschliste`). [dc-task:1019435525]
+22. **A22** Top-3-Karten auf der Airbnb-Seite hervorheben und per Klick dorthin scrollen. Datei:Zeile —. [x] schon auf main (Rahmen um die Top-Karten, 📍-Knopf mit `showOnPage` in `content-search.js`, Test `ext-f5-panel`). [dc-task:3731224529]
+23. **A23** „Schon angesehen“-Marker und Filter. Datei:Zeile —. [x] Marker 👁 war schon auf main; Filter „nur neue“ ergänzt (`content-search.js`, Test `ext-i2-nur-neue`). [dc-task:3617479861]
+24. **A24** Bei Grenzlage „zwischen Gràcia (82) und Eixample (64)“ anzeigen. Datei:Zeile —. [x] beide Viertel mit Wert bei Grenzlage (`border` in `rank.js`, Suchpanel und Unterkunftsseite, Test `ext-i3-grenzlage`). [dc-task:0900308365]
+25. **A25** „Platz 4 von 38“ auf der Unterkunftsseite. Datei:Zeile —. [x] schon auf main (`room.place` in `content-listing.js`, Test `ext-g5-platz`). [dc-task:0015976548]
+26. **A26** Hinweis „aus 6 von 212 Bewertungen“. Datei:Zeile —. [x] schon auf main („Aus den Bewertungen (6 gelesen von 212)“, `room.fromReviewsReadOf`, Test `r8-popup-common`). [dc-task:2159136855]
 27. **A27** Hinweise für FR, ES, IT, NL, PL. HINTS gibt es nur für DE und EN, obwohl 24 Domains unterstützt werden. Datei:Zeile —. [x] schon auf main (FR, ES, IT, NL, PL in `extension/hints.js`, Test `r9-hints-i18n`). [dc-task:2592990302]
 28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. Status: PR (`containsPlace` füllt Betten, Schlafzimmer, Bäder, Gäste und Ausstattung nur dort, wo die Seite selbst nichts hergibt; ungeprüft live, ob Airbnb das Feld liefert). [dc-task:0281756136]
 29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. [x] schon auf main (`ROOM_LINKS`, `kindFallback`, `application/json`-Rückfall in `extension/parse.js`, Test `r9-parse-fallback`). [dc-task:2102394348]
@@ -50,9 +50,9 @@ Legende:
 6. **B6** Share-Karte als Bild je Viertel. Datei:Zeile —. [x] schon auf main („Bild für den Gruppenchat“ je Viertel: `shareCardData` und `cardImage`, Test `r10-viertel-features`). [dc-task:2973149519]
 7. **B7** Eigener Ruhe-Typ mit Lärmproxy (highway primary/trunk, railway, Bars bis 300 m). Datei:Zeile —. Status: PR (Typ „Ruhig“ gab es schon; neu zählen Bars und Clubs bis 300 m im Lärmproxy). Straßen und Gleise zählen über die auf main vorbereitete Spalte `noise`, die erst nach der nächsten Datenauffrischung gefüllt ist. [dc-task:2695311617]
 8. **B8** Offline-App per Service Worker mit den 10 Datendateien und `manifest.webmanifest`. Datei:Zeile —. [x] schon auf main (`web/sw.js` legt alle Dateien aus `data/index.json` offline ab, `web/manifest.webmanifest`, Test `pwa`). [dc-task:2244849523]
-9. **B9** Stadt-Steckbrief als erzählender Absatz aus den Zahlen. Datei:Zeile —. offen.
-10. **B10** Daten-Transparenz je Stadt: Quelle, Abrufdatum, verworfene Zeilen. Datei:Zeile —. offen.
-11. **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. offen.
+9. [x] **B9** Stadt-Steckbrief als erzählender Absatz aus den Zahlen. Datei:Zeile —. Schon auf main: Abschnitt „Stadt im Überblick“ der Stadtseiten (`steckbrief()` in `scripts/build-city-pages.mjs`), DE und EN. [dc-task:2321672709]
+10. [x] **B10** Daten-Transparenz je Stadt: Quelle, Abrufdatum, verworfene Zeilen. Datei:Zeile —. Status: PR – Tabelle je Stadtseite (DE/EN) mit Quelle, Abrufdatum, Zeilen, entfernten Dubletten; verworfene Zeilen hält `prefetch-cities.mjs` ab dem nächsten Abruf fest, bei den vorhandenen Dateien steht „nicht festgehalten“. [dc-task:0576295437]
+11. [x] **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. Schon auf main: Knopf „Fehlt ein Viertel?“ im Viertel-Finder (`osmEditUrl` in `web/scoring.js`, `web/app-extra.js`). [dc-task:0706191413]
 12. **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. offen.
 13. **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. offen.
 14. **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. offen.
