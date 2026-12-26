@@ -218,7 +218,7 @@ Ideen dazu:
 175. ✅ 🟠 Gruppe zwischen Web-App und Plugin synchronisieren (`externally_connectable`). (S)
 176. ✅ 🟠 Overlay minimieren, verschieben, Position merken. (S) Status: erledigt, bereits auf main (Panel einklappen wird je Fläche gemerkt, Kopfzeile ziehen und ⇆ andocken, Position in settings.panelPos) [dc-task:1884879042]
 177. ✅ 🟠 Overlay im Dark Mode. (S)
-178. 🟠 Overlay per Popup wieder einblenden. (S)
+178. ✅ 🟠 Overlay per Popup wieder einblenden. (S) Status: PR, Knopf „Panel auf der Seite einblenden“ im Popup [dc-task:4266946562]
 179. 🟠 Tags statt freier Notiz („Balkon“, „Pool“, „zu weit weg“). (S)
 180. 🟠 Sterne 1–5 statt nur 👍/👎. (S)
 181. 🟠 Gruppen-Abstimmung: Unterkunft an Freunde schicken, jeder stimmt ab. (M)

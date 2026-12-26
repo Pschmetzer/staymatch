@@ -242,6 +242,15 @@ function renderCheck(now = Date.now()) {
     week.length ? h('details', {}, h('summary', {}, t('popup.check.history')), h('ul', {}, week.map(d => h('li', {}, t('popup.check.day', { d: I18n.date(Date.parse(d)), n: days[d].n,
       gaps: FIELDS.map(f => `${t('popup.check.' + f)} ${days[d][f]}`).join(', ') }))))) : null);
 }
+// Fragt das Panel im aktiven Tab; ohne Antwort (andere Seite, Tab vor der Installation geöffnet) sagt das Popup, was zu tun ist. Ohne Recht „tabs“.
+$('showPanel').onclick = async () => {
+  let shown = false;
+  try {
+    const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
+    shown = !!(await chrome.tabs.sendMessage(active.id, { type: 'sm-command', command: 'show' }))?.shown;
+  } catch {}
+  $('showPanelInfo').textContent = t(shown ? 'popup.showPanel.done' : 'popup.showPanel.none');
+};
 $('checkPage').onclick = async () => {
   const open = $('checkPage').getAttribute('aria-expanded') !== 'true';
   $('checkPage').setAttribute('aria-expanded', String(open));

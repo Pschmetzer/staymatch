@@ -607,8 +607,17 @@
   onStop(() => { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', reposition); });
   // R5-124: dieselben Aktionen über chrome.commands, mit selbst gewählten Tasten (Alt+Shift wechselt bei manchen das Tastaturlayout)
   const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK' };
-  chrome.runtime?.onMessage?.addListener((msg, sender) => {
-    if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) keys[COMMANDS[msg.command]]?.();
+  // Popup „Panel wieder einblenden“: geschlossene neu aufbauen, eingeklappte aufklappen (nie einklappen wie Alt+Shift+M)
+  function revealPanels() {
+    if (!showPanels()) return false;
+    for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box?.classList.contains('min')) setMin(box, id, false); }
+    say(t('panel.say.expanded'));
+    return true;
+  }
+  chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
+    if (msg?.type !== 'sm-command' || sender.id !== chrome.runtime.id) return;
+    if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
+    else keys[COMMANDS[msg.command]]?.();
   });
 
   // Kartenverschieben und Zoomen ändert nur diese Parameter (Liste in pool.js); das ist keine neue Suche (Panel und Budgeteingabe bleiben)

@@ -1,0 +1,42 @@
+// Backlog 178: Panel per Popup wieder einblenden.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+let D; try { D = require('./helpers/dom.js'); } catch { D = null; }
+const skip = D?.JSDOM ? false : 'jsdom fehlt (cd tests && npm ci)';
+if (D) test.after(() => D.closeAll());
+
+test('Popup-Befehl „show“ baut ein geschlossenes Panel neu auf und klappt ein eingeklapptes auf', { skip }, async () => {
+  const chrome = D.chromeMock();
+  let onMessage;
+  chrome.runtime.onMessage = { addListener: f => { onMessage = f; } };
+  const { doc } = D.makePage({ chrome, url: 'https://www.airbnb.de/rooms/4242', body: '<h1>Loft</h1><script type="application/ld+json">{"name":"Loft","aggregateRating":{"ratingValue":"4.9","ratingCount":12}}</script>' });
+  const box = () => D.shadow(doc, 'sm-room')?.querySelector('.box');
+  assert.ok(await D.until(box));
+  const show = () => { let answer; onMessage({ type: 'sm-command', command: 'show' }, { id: 'staymatch-test' }, a => { answer = a; }); return answer; };
+
+  box().querySelector('[data-key="toggle"]').click();
+  assert.ok(box().classList.contains('min'));
+  assert.equal(show().shown, true);
+  assert.ok(!box().classList.contains('min'), 'aufgeklappt');
+
+  [...box().querySelectorAll('.head button')].at(-1).click(); // ✕
+  assert.ok(await D.until(() => !box()));
+  assert.equal(show().shown, true);
+  assert.ok(await D.until(box), 'wieder da');
+});
+
+test('Popup-Knopf meldet, ob das Panel eingeblendet wurde', { skip }, async () => {
+  const fs = require('node:fs'), path = require('node:path');
+  for (const [answer, expect] of [[{ shown: true }, /eingeblendet/], [undefined, /kein Panel/]]) {
+    const html = fs.readFileSync(path.join(D.EXT, 'popup.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
+    const w = new D.JSDOM(html, { runScripts: 'outside-only', url: 'chrome-extension://x/popup.html' }).window;
+    D.track(w);
+    const sent = [];
+    w.chrome = Object.assign(D.chromeMock(), { tabs: { query: async () => [{ id: 7 }], sendMessage: async (...a) => { sent.push(a); return answer; } } });
+    for (const f of ['core.js', 'rank.js', 'import.js', 'popup.js']) w.eval(D.src(f));
+    w.document.getElementById('showPanel').click();
+    assert.ok(await D.until(() => expect.test(w.document.getElementById('showPanelInfo').textContent)));
+    assert.equal(sent[0][0], 7);
+    assert.equal(sent[0][1].command, 'show');
+  }
+});
