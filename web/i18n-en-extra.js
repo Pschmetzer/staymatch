@@ -240,6 +240,11 @@
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
+    'Vor Ort': 'On the ground',
+    'Sprach-Spickzettel': 'Phrase cheat sheet',
+    'Reiseland': 'Destination country',
+    'Wähle das Reiseland.': 'Choose the destination country.',
+    'Die Ländertexte konnten nicht geladen werden.': 'The country texts could not be loaded.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

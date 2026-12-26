@@ -1,0 +1,56 @@
+// StayMatch Viertel-Finder: „Vor Ort“ (IDEEN 267–276). Eigenes Modul wie app-more.js; Zugriff auf die App nur über window.SMApp.
+// Ländertexte liegen in reisewissen.json und werden erst beim Aufklappen geladen (Größenbudget der Skripte).
+(function () {
+  const SM = window.StayMatch, A = window.SMApp;
+  if (!SM || !A || !document.getElementById('results')) return;
+  const { t, lang } = window.StayMatchI18n;
+  const $ = id => document.getElementById(id), esc = SM.escapeHtml;
+  const L = () => (lang() === 'en' ? 1 : 0);
+
+  const box = document.createElement('div');
+  box.id = 'trip'; box.className = 'xbox'; box.hidden = true;
+  box.innerHTML = `<h2>${t('Vor Ort')}</h2>
+    <details id="tripTalk"><summary>${t('Sprach-Spickzettel')}</summary><div class="body">
+      <label>${t('Reiseland')} <select id="tripCountry"></select></label> <div id="tripPhrases" role="status"></div></div></details>`;
+  $('more').after(box);
+
+  // ---------- Länderwissen ----------
+  let wissen = null, picked = '';
+  const load = async () => {
+    if (wissen) return wissen;
+    const r = await fetch('/reisewissen.json');
+    if (!r.ok) throw new Error(String(r.status));
+    return (wissen = await r.json());
+  };
+  const countryOf = name => SM.cityKeys(name).map(k => Object.hasOwn(wissen.cities, k) && wissen.cities[k]).find(Boolean) || '';
+  function phrases(cc) {
+    const c = wissen.countries[cc];
+    const choose = t('Wähle das Reiseland.');
+    if (!c) return `<p class="hint">${choose}</p>`;
+    const l = wissen.languages[c.lang], n = A.view()?.ppl.length || 2;
+    const rows = l.phrases.map((p, i) => `<tr><th scope="row">${esc(wissen.meaning[i][L()].replace('{n}', n))}</th><td lang="${c.lang}">${esc(p.replace('{n}', n))}</td></tr>`).join('');
+    return `<p><b>${esc(l.name[L()])}</b></p><table><tbody>${rows}</tbody></table>`;
+  }
+  async function drawCountry() {
+    if (!$('tripTalk').open) return;
+    const d = A.data(); if (!d) return;
+    try { await load(); } catch (e) { console.debug(e); $('tripPhrases').textContent = t('Die Ländertexte konnten nicht geladen werden.'); return; }
+    const cc = picked || countryOf(d.geo.name), sel = $('tripCountry');
+    sel.innerHTML = `<option value="">${t('Auswahl …')}</option>` + Object.entries(wissen.countries).map(([k, c]) => `<option value="${k}">${esc(c.name[L()])}</option>`).join('');
+    sel.value = cc;
+    $('tripPhrases').innerHTML = phrases(cc);
+  }
+  $('tripTalk').addEventListener('toggle', drawCountry);
+  $('tripCountry').onchange = () => { picked = $('tripCountry').value; drawCountry(); };
+
+  // ---------- Anzeige ----------
+  let city = '';
+  function render() {
+    const v = A.view(), d = A.data();
+    box.hidden = !(v && d && v.ranked.length && $('results').children.length);
+    if (box.hidden) return;
+    if (d.geo.name !== city) { city = d.geo.name; picked = ''; } // neue Stadt: Land neu erkennen
+    drawCountry();
+  }
+  addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
+})();

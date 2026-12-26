@@ -316,7 +316,7 @@ Ideen dazu:
 264. 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S)
 265. 🟢 Supermarkt-Liste für die Ankunft. (S)
 266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S)
-267. 🟢 Sprach-Spickzettel für die Gruppe. (S)
+267. ✅ 🟢 Sprach-Spickzettel für die Gruppe. (S) Status: PR [dc-task:1100019961]
 268. 🟢 Trinkgeld- und Benimm-Regeln je Land. (S)
 269. 🟢 Lokale Events im Zeitraum (Konzerte, Märkte, Fußballspiele). (M)
 270. 🟢 Happy-Hour-Karte. (M)
