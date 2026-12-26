@@ -59,3 +59,31 @@ test('269: Suchlinks mit Stadt und Zeitraum, ohne Abruf', dom, async () => {
   assert.ok(!w.requests.some(u => u.includes('duckduckgo')));
   assert.deepEqual(w.errors, []);
 });
+
+const places = (answers, asked) => async (u, o) => {
+  if (!/interpreter/.test(u)) return;
+  asked.push(decodeURIComponent(o.body));
+  return { ok: true, status: 200, json: async () => ({ elements: answers }) };
+};
+const press = (w, kind) => $(w, 'tripKinds').querySelector(`[data-kind="${kind}"]`).click();
+
+test('270: Happy Hour wird erst auf Knopfdruck abgefragt; Texte aus den Daten bleiben Text', dom, async () => {
+  const asked = [];
+  const w = boot({ fetch: places([{ lat: 52.52, lon: 13.4, tags: { name: '<img src=x>', happy_hours: 'Mo-Fr 17:00-19:00', website: 'javascript:alert(1)' } }, { lat: 52.52, lon: 13.4, tags: {} }], asked) });
+  await search(w, 'Berlin');
+  assert.equal(asked.length, 0);
+  press(w, 'happy');
+  await until(() => /^1 Orte im Umkreis von 1.5 km/.test($(w, 'tripMsg').textContent));
+  assert.match(asked[0], /nwr\["happy_hours"\]\(around:1500,/);
+  assert.match($(w, 'tripList').textContent, /<img src=x>.*Happy Hour: Mo-Fr 17:00-19:00/);
+  assert.equal($(w, 'tripList').querySelector('img'), null);
+  assert.ok(![...$(w, 'tripList').querySelectorAll('a')].some(a => a.href.startsWith('javascript')));
+  assert.deepEqual(w.errors, []);
+});
+
+test('270: Serverfehler wird gemeldet', dom, async () => {
+  const w = boot({ fetch: async u => (/interpreter/.test(u) ? { ok: false, status: 504 } : undefined) });
+  await search(w, 'Berlin');
+  press(w, 'happy');
+  await until(() => /konnten nicht geladen/.test($(w, 'tripMsg').textContent));
+});

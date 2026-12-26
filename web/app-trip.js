@@ -13,7 +13,10 @@
     <details id="tripTalk"><summary>${t('Sprach-Spickzettel')}</summary><div class="body">
       <label>${t('Reiseland')} <select id="tripCountry"></select></label> <div id="tripPhrases" role="status"></div></div></details>
     <details id="tripTips"><summary>${t('Trinkgeld und Benimm')}</summary><div class="body" id="tripTipsBody" role="status"></div></details>
-    <details id="tripEvents"><summary>${t('Events im Zeitraum')}</summary><div class="body"></div></details>`;
+    <details id="tripEvents"><summary>${t('Events im Zeitraum')}</summary><div class="body"></div></details>
+    <details id="tripPlaces"><summary>${t('Orte für die Gruppe')}</summary><div class="body">
+      <label>${t('Rund um')} <select id="tripArea"></select></label>
+      <p id="tripKinds"></p><p class="hint" id="tripMsg" role="status"></p><ul class="xlist" id="tripList"></ul><p class="hint" id="tripMore"></p></div></details>`;
   $('more').after(box);
 
   // ---------- Länderwissen ----------
@@ -67,6 +70,84 @@
   $('tripEvents').addEventListener('toggle', events);
   for (const id of ['checkin', 'checkout']) $(id).addEventListener('change', events);
 
+  // ---------- Orte für die Gruppe (270–275): eigene Overpass-Abfrage erst auf Knopfdruck, wie die Hotels-Schicht ----------
+  // r = Umkreis in Metern, q = OSM-Filter, more = zusätzliche Websuche für das, was OpenStreetMap nicht kennt
+  const KINDS = {
+    happy: { label: t('🍹 Happy Hour'), r: 1500, q: ['["happy_hours"]'], note: t('Nur Lokale, die in OpenStreetMap eine Happy Hour eingetragen haben. Viele fehlen.') },
+  };
+  async function overpass(q) {
+    let err;
+    for (const url of window.StayMatchCore.OVERPASS_SERVERS) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (j.remark && !(j.elements || []).length) throw new Error(j.remark); // Zeitlimit auf dem Server: 200 mit leerer Liste
+        return j.elements || [];
+      } catch (e) { err = e; } finally { clearTimeout(timer); }
+    }
+    throw err;
+  }
+  const area = () => A.view()?.ranked[+$('tripArea').value || 0];
+  const cache = new Map();
+  let map = null, layer = null, run = 0;
+  addEventListener('staymatch:map', e => { map = e.detail; });
+  function clear() {
+    run++;
+    if (layer) layer.remove(); layer = null;
+    $('tripList').innerHTML = $('tripMsg').textContent = $('tripMore').textContent = '';
+    for (const b of $('tripKinds').children) b.setAttribute('aria-pressed', 'false');
+  }
+  const site = x => { const u = x.website || x['contact:website'] || ''; return /^https?:\/\//i.test(u) ? u : ''; };
+  function draw(kind, a, list) {
+    const k = KINDS[kind], n = list.length;
+    $('tripMsg').textContent = (n ? t('{n} Orte im Umkreis von {km} km um {area} (laut OpenStreetMap).', { n, km: k.r / 1000, area: a.name })
+      : t('OpenStreetMap nennt im Umkreis von {km} km um {area} nichts dazu.', { km: k.r / 1000, area: a.name }));
+    const web = t('Website'), osm = t('Karte'), hh = t('Happy Hour'), open = t('Geöffnet');
+    $('tripList').innerHTML = list.slice(0, 15).map(x => {
+      const info = [x.tags.happy_hours && `${hh}: ${x.tags.happy_hours}`, x.tags.opening_hours && `${open}: ${x.tags.opening_hours}`].filter(Boolean).join(' · ');
+      const url = site(x.tags);
+      return `<li><b>${esc(x.name)}</b> · ${Math.round(x.m / 10) * 10} m${info ? `<br><span class="muted">${esc(info)}</span>` : ''}<br>`
+        + (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${web} ↗</a> ` : '')
+        + `<a href="https://www.openstreetmap.org/?mlat=${x.lat}&mlon=${x.lon}#map=18/${x.lat}/${x.lon}" target="_blank" rel="noopener">${osm} ↗</a></li>`;
+    }).join('');
+    $('tripMore').innerHTML = [k.note && esc(k.note), k.more && webSearch(`${k.more} ${A.data().geo.name}`, k.more)].filter(Boolean).join(' ');
+    if (map && window.L) layer = window.L.layerGroup(list.slice(0, 15).map(x => window.L.circleMarker([x.lat, x.lon], { radius: 7, weight: 2, color: '#b0006d', fillOpacity: 0.6 }).bindTooltip(esc(x.name)))).addTo(map);
+  }
+  async function find(kind) {
+    const a = area(); if (!a) return;
+    clear();
+    const k = KINDS[kind], mine = run, key = `${kind}:${a.lat},${a.lon}`;
+    $('tripKinds').querySelector(`[data-kind="${kind}"]`).setAttribute('aria-pressed', 'true');
+    let list = cache.get(key);
+    if (!list) {
+      $('tripMsg').textContent = t('Orte werden aus OpenStreetMap geladen …');
+      const around = `(around:${k.r},${a.lat.toFixed(5)},${a.lon.toFixed(5)})`;
+      try {
+        const found = await overpass(`[out:json][timeout:25];(${k.q.map(f => `nwr${f}${around};`).join('')});out center 200;`);
+        list = found.map(e => ({ lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon, tags: e.tags || {}, name: e.tags?.name }))
+          .filter(x => x.name && Number.isFinite(x.lat) && Number.isFinite(x.lon))
+          .map(x => ({ ...x, m: SM.distM(a, x) })).sort((x, y) => x.m - y.m);
+        cache.set(key, list);
+      } catch (e) {
+        if (mine !== run) return;
+        console.debug(e); $('tripMsg').textContent = t('Die Orte konnten nicht geladen werden. Der Knopf versucht es erneut.'); return;
+      }
+      if (mine !== run) return; // inzwischen andere Auswahl
+    }
+    draw(kind, a, list);
+  }
+  $('tripKinds').innerHTML = Object.entries(KINDS).map(([id, k]) => `<button type="button" class="link" data-kind="${id}" aria-pressed="false">${k.label}</button> `).join('');
+  $('tripKinds').onclick = e => { const b = e.target.closest('button[data-kind]'); if (b) find(b.dataset.kind); };
+  $('tripArea').onchange = clear;
+  function areas(v) {
+    const sel = $('tripArea'), html = v.ranked.map((a, i) => `<option value="${i}">${esc(a.name)}</option>`).join('');
+    if (sel.dataset.sig === html) return;
+    sel.innerHTML = html; sel.dataset.sig = html;
+    clear(); // andere Viertel: alte Treffer gehören nicht mehr dazu
+  }
+
   // ---------- Anzeige ----------
   let city = '';
   function render() {
@@ -76,6 +157,7 @@
     if (d.geo.name !== city) { city = d.geo.name; picked = ''; } // neue Stadt: Land neu erkennen
     drawCountry();
     events();
+    areas(v);
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();
