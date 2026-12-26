@@ -1,0 +1,22 @@
+/* Punkte-Plaketten an den Airbnb-Karten. Sie stehen im Dokument der Seite, nicht im Shadow DOM des Panels, deshalb !important
+   gegen Airbnbs eigene Regeln. top und transform setzt content-search.js, weil sie von der Höhe des Fotos abhängen. */
+[data-staymatch][data-staymatch-badge] {
+  position: absolute !important;
+  left: 12px !important;
+  z-index: 3 !important;
+  box-sizing: border-box !important;
+  max-width: calc(100% - 24px) !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  font: 600 12px system-ui !important;
+  color: #fff !important; /* weiße Schrift: auf allen drei Farben mindestens 4,5:1 */
+  background: #6b6b70 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+[data-staymatch][data-staymatch-badge][data-level="good"] { background: #157a52 !important; }
+[data-staymatch][data-staymatch-badge][data-level="mid"] { background: #9a5b00 !important; }
+/* Screenshot-Modus („nur Punkte“): nicht anklickbar */
+[data-staymatch][data-staymatch-badge][data-static] { pointer-events: none !important; cursor: auto !important; }
+/* zweite Zeile („neu“, „Preis gesunken“) */
+[data-staymatch][data-staymatch-badge][data-news] { white-space: pre-line !important; border-radius: 12px !important; }

@@ -25,7 +25,7 @@ else {
   try { m = JSON.parse(execFileSync('unzip', ['-p', zip, 'manifest.json'], { encoding: 'utf8' })); } catch (e) { errors.push(`manifest.json im ZIP nicht lesbar: ${e.message}`); m = {}; }
   const disk = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
   if (m.version !== disk.version) errors.push(`ZIP hat Version ${m.version}, extension/manifest.json ${disk.version}: ZIP neu bauen`);
-  const need = [...(m.content_scripts || []).flatMap((s) => s.js || []), m.action?.default_popup, ...Object.values(m.icons || {})];
+  const need = [...(m.content_scripts || []).flatMap((s) => [...(s.js || []), ...(s.css || [])]), m.action?.default_popup, ...Object.values(m.icons || {})];
   for (const f of need.filter(Boolean)) if (!names.includes(f)) errors.push(`Im ZIP fehlt ${f}`);
   // Release-Prüfung: die Entwicklungs-Adresse darf nicht ausgeliefert werden
   for (const f of ['manifest.json', 'core.js'].filter((n) => names.includes(n))) {

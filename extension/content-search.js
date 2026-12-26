@@ -855,8 +855,8 @@
         card.appendChild(b);
       }
       const s = l.rank.score, unfit = R.unfitShort(l);
-      const bg = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' }[R.scoreLevel(s)]; // weiße Schrift: mindestens 4,5:1
-      b.style.cssText = `position:absolute;left:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;max-width:calc(100% - 24px);box-sizing:border-box;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
+      b.dataset.level = R.scoreLevel(s); // Aussehen: badge.css
+      b.toggleAttribute('data-static', !!settings.scoreOnly);
       placeBadge(card, b);
       if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.whyId = l.id; const box = SMC.rootOf('sm-search')?.querySelector('.box'); if (box) SMC.setMin(box, 'sm-search', false); renderSearch(); }; // nur Maus-Abkürzung: das Panel zeigt dieselben Infos
       const pp = l.rank.ppn?.person;
@@ -883,7 +883,7 @@
       // R5-171: Änderungen seit dem letzten Besuch dieser Suche (nur lokaler Vergleich), als zweite Zeile
       const cheaper = lastView.since?.cheaper.find(c => c.id === l.id);
       const news = settings.scoreOnly ? '' : lastView.since?.fresh.includes(l.id) ? t('search.badge.fresh') : cheaper ? t('search.badge.cheaper', { p: R.money(cheaper.from, l.currency) }) : '';
-      if (news) { b.style.whiteSpace = 'pre-line'; b.style.borderRadius = '12px'; }
+      b.toggleAttribute('data-news', !!news);
       // Tastatur: Fokus zeigt die lange Form, Enter/Leertaste öffnet die Begründung im Panel
       const show = () => { b.textContent = (b.matches(':focus') || b.dataset.hover ? full : short) + (news ? `\n${news}` : ''); };
       if (settings.scoreOnly) { b.removeAttribute('tabindex'); delete b.dataset.hover; b.onmouseenter = b.onmouseleave = b.onfocus = b.onblur = b.onkeydown = b.onclick = null; }
