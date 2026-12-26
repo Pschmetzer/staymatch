@@ -150,6 +150,11 @@
   const BEACH_WEIGHT = 3, BEACH_REACH = 1.875;
   const isBeach = p => !!(p.tags && p.tags.natural === 'beach');
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
+  const shareOf = (p, type) => (!p || p.custom ? 0 : p.type === type ? (p.type2 ? 100 - (p.mix || 50) : 100) / 100 : p.type2 === type ? (p.mix || 50) / 100 : 0);
+  // IDEEN 426: Hotspot-Abzug für „Locals“. Touristen-Läden stehen nicht in den Daten; Näherung: viele Sehenswürdigkeiten,
+  // aber wenig Supermärkte, Bäcker und Apotheken. Ohne Alltags-Daten (noData) kein Abzug.
+  const HOTSPOT_POINTS = 25;
+  const hotspotPenalty = (norm, p) => (norm.noData === 'daily' ? 0 : Math.round(HOTSPOT_POINTS * Math.max(0, (norm.sights || 0) - (norm.daily || 0)) * shareOf(p, 'locals')));
   // IDEEN 423: Radius je Typ. Party und Nachteule laufen weiter zur Bar oder zum Club (bei 800 m: 1,5 km), Chill will
   // den Park vor der Tür (400 m; Cafés zählen ohnehin nur so weit). Gilt nur für diese Typen, eigene Regler wie gestellt.
   const PARTY_REACH = 1.875, CHILL_REACH = 0.5;
@@ -385,7 +390,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(typeNorm(norm, p), p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
+    const scores = people.map(p => { let s = personScore(typeNorm(norm, p), p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hotspotPenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -419,7 +424,7 @@
   // Wie setzt sich der Wert einer Person zusammen? Punkte je Kategorie (positiv hilft, negativ stört).
   // Die Summe ist genau der Wert: erst ungerundet, dann nach größtem Rest verteilt. score/person: angezeigter Wert und Person (Ruhe-Anteil, „lieber nicht“).
   const softLabel = k => t('Lieber nicht: {label}', { label: cl(k) });
-  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise)'); // außerhalb von breakdown, dort heißt eine Variable t
+  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise)'), hotspotLabel = () => t('Hotspot (wenig Alltag)'); // außerhalb von breakdown, dort heißt eine Variable t
   function breakdown(norm, weights, score, person) {
     norm = typeNorm(norm, person);
     let t = 0, neg = 0, sp = 0;
@@ -437,6 +442,8 @@
     if (an) out.push({ key: 'anchor', label: anchorLabel(), pts: 100 * an * norm.anchor });
     const noise = noisePenalty(norm, person);
     if (noise) out.push({ key: 'noise', label: noiseLabel(), pts: -noise });
+    const hot = hotspotPenalty(norm, person);
+    if (hot) out.push({ key: 'hotspot', label: hotspotLabel(), pts: -hot });
     // „lieber nicht“ (R6-298) als eigene Zeile je Kategorie, damit die Summe zum Wert passt (vor dem Runden, wie alle Zeilen)
     let left = softPenalty(norm, person);
     for (const k of softHits(norm, person)) { const pts = Math.min(SOFT_POINTS, left); if (!pts) break; left -= pts; out.push({ key: k, cat: k, label: softLabel(k), pts: -pts }); }
@@ -521,7 +528,7 @@
     ['sights', /^(sightseeing|sights|sight|besichtigung|besichtigen|sehenswuerdigkeiten|sehenswürdigkeiten|tourist|touristisch|sightseer|sightseers)$/], ['foodie', /^(food|foodie|foodies|essen|kulinarik|kulinarisch|restaurants|gourmet|dining|eating)$/],
     ['family', /^(familie|family|kinder|kids|children)$/], ['nature', /^(natur|nature|wandern|hiking|hiker|hikers|outdoor|outdoors)$/], ['shopping', /^(shopping|shoppen|einkaufen|einkauf|shopper|shoppers|shop)$/],
     ['daily', /^(alltag|everyday|versorgung|supermarkt|supermarket|errands)$/],
-    ['romantic', /^(romantik|romantisch|romantic|romance)$/], ['nightowl', /^(nachteule|nachteulen|nightowl|nightowls)$/], ['earlybird', /^(fruehaufsteher|frühaufsteher|frühaufsteherin|earlybird|earlybirds)$/], ['backpacker', /^(backpacker|backpackers|backpacking|rucksackreise)$/],
+    ['romantic', /^(romantik|romantisch|romantic|romance)$/], ['nightowl', /^(nachteule|nachteulen|nightowl|nightowls)$/], ['earlybird', /^(fruehaufsteher|frühaufsteher|frühaufsteherin|earlybird|earlybirds)$/], ['locals', /^(locals|local|einheimische|einheimisch)$/], ['backpacker', /^(backpacker|backpackers|backpacking|rucksackreise)$/],
     ['sport', /^(sport|sports|fitness|laufen|running|jogging|gym|sporty)$/], ['culture', /^(kultur|culture|museum|museen|museums|theater|theatre|art|kunst|cultural)$/], ['photos', /^(foto|fotos|fotospots?|photo|photos|photospots|photography|fotografie|instagram|instagrammable)$/],
     ['luxury', /^(luxus|luxury|luxuriös|luxurious|komfort|comfort)$/],
   ];

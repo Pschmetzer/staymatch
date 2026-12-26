@@ -45,6 +45,8 @@
     nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0, clubs: 0.4, daily: 0 } },
     earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0, clubs: -0.3, daily: 0 } },
     backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
+    // IDEEN 426: Wohnviertel statt Hotspot; dazu der Hotspot-Abzug in scoring.js
+    locals: { label: '🏘️ Locals', w: { party: 0.2, chill: 0.6, sights: 0, food: 0.7, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0.8 } },
     luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8, clubs: -0.2, daily: 0 } },
   };
 

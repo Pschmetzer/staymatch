@@ -40,3 +40,17 @@ test('Bar bis 2 Uhr zählt mehr als eine, die um 22 Uhr schließt', () => {
   };
   assert.equal(sum('Mo-Su 18:00-02:00'), 1.5 * sum('Mo-Su 10:00-22:00'));
 });
+
+// IDEEN 426: „Locals“ wertet den Hotspot (viel Sehenswertes, kaum Alltagsläden) ab.
+test('Hotspot-Abzug trifft nur Locals und steht in der Aufschlüsselung', () => {
+  const norm = { party: 0.5, chill: 0.8, sights: 1, food: 0.8, transit: 0.5, daily: 0.1, clubs: 0 };
+  const local = { ...norm, daily: 0.9 };
+  const p = { name: 'A', type: 'locals' };
+  const g = SM.groupScore(norm, [p]).total;
+  assert.ok(SM.groupScore(local, [p]).total - g > 25);
+  const parts = SM.breakdown(norm, SM.PRESETS.locals.w, g, p);
+  assert.equal(parts.find(x => x.key === 'hotspot').pts < -15, true);
+  assert.equal(parts.reduce((x, y) => x + y.pts, 0), g);
+  assert.equal(SM.breakdown(norm, SM.PRESETS.foodie.w, 50, { type: 'foodie' }).some(x => x.key === 'hotspot'), false);
+  assert.deepEqual(SM.parseGroup('Ana Locals').map(x => x.type), ['locals']);
+});
