@@ -60,7 +60,7 @@ Legende:
 
 ## C. Neue Städte
 
-1. **C1** Neue Städte: Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Bratislava, Ljubljana, Zagreb, Tallinn, Riga, Helsinki, Palma, Málaga, Nizza, Bologna, Dubrovnik/Split, Marrakesch. Datei:Zeile —. offen.
+1. **C1** Neue Städte: Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Bratislava, Ljubljana, Zagreb, Tallinn, Riga, Helsinki, Palma, Málaga, Nizza, Bologna, Dubrovnik/Split, Marrakesch. Datei:Zeile —. Status: PR – Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Palma, Málaga und Bologna liegen schon in `web/data/`. Ljubljana, Zagreb, Tallinn, Riga, Helsinki und Nizza standen schon auf der Wunschliste (`scripts/target-cities.json`); Bratislava, Dubrovnik, Split und Marrakesch sind neu vorgemerkt. Die Daten dieser zehn holt der nächtliche Abruf. [dc-task:1138445677]
 2. **C2** Hinweis zum Budget: Das Brotli-Budget liegt bei 1843 von 2500 KB. Es reicht für etwa 3 Städte. Danach ist R7-414 (Datenreduktion) nötig. Datei:Zeile —. offen.
 
 ## D. Datenqualität
