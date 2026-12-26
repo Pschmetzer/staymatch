@@ -111,3 +111,8 @@ test('Street-Art [dc-task:1455047349]', () => {
   assert.match(I.needsQuery(['streetart'], at), /"artwork_type"="mural"/);
   assert.ok(line('streetart').startsWith('Wandbilder (Murals): 1, Kunstwerke im Freien insgesamt: 2'), line('streetart'));
 });
+
+test('Architektur und Denkmalschutz [dc-task:1698869297]', () => {
+  assert.match(I.needsQuery(['architecture'], at), /"heritage".*"building:architecture"/);
+  assert.ok(line('architecture').startsWith('Als Denkmal eingetragen: 1, Gebäude mit Angabe zum Baustil: 2'), line('architecture'));
+});

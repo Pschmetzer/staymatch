@@ -924,7 +924,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 767. [x] 🟢 Weinbars (`bar=wine`, `shop=wine`). (S) Status: PR, Zeile „Weinbars und Weinläden“ unter „Vor Ort nachsehen“ [dc-task:3678663085]
 768. [x] 🟢 Kaffee-Liebhaber (Spezialitätencafés, `cuisine=coffee_shop`). (S) Status: PR, Zeile „Kaffee“ (`cuisine=coffee_shop`) unter „Vor Ort nachsehen“ [dc-task:0548578673]
 769. [x] 🟢 Street-Art (`tourism=artwork`, `artwork_type=mural`). (S) Status: PR, Zeile „Street-Art“ (Murals und alle Kunstwerke) unter „Vor Ort nachsehen“ [dc-task:1455047349]
-770. 🟢 Architektur (`heritage=*`, `building:architecture=*`). (S)
+770. [x] 🟢 Architektur (`heritage=*`, `building:architecture=*`). (S) Status: PR, Zeile „Architektur“ (`heritage`, `building:architecture`) unter „Vor Ort nachsehen“ [dc-task:1698869297]
 771. 🟢 Vintage und Second Hand (`shop=second_hand`). (S)
 772. 🟢 Plattenläden und Buchläden (`shop=music`, `shop=books`). (S)
 773. 🟢 Brettspiel- und Spielecafés. (S)

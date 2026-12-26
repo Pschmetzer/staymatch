@@ -214,6 +214,9 @@
     { id: 'streetart', icon: '🎨', r: 800, label: () => t('Street-Art'),
       q: um => `nwr["tourism"="artwork"]["artwork_type"="mural"]${um};out count;nwr["tourism"="artwork"]${um};out count;`,
       line: ([m, all]) => t('Wandbilder (Murals): {m}, Kunstwerke im Freien insgesamt: {all}', { m, all }) },
+    { id: 'architecture', icon: '🏛️', r: 800, label: () => t('Architektur und Denkmalschutz'),
+      q: um => `nwr["heritage"]${um};out count;nwr["building:architecture"]${um};out count;`,
+      line: ([h, a]) => t('Als Denkmal eingetragen: {h}, Gebäude mit Angabe zum Baustil: {a}. Die Erfassung ist je Stadt sehr verschieden.', { h, a }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {
