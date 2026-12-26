@@ -5,6 +5,7 @@
 | Inter 4.001 (Schrift, Ausschnitte `latin` und `latin-ext`) | SIL Open Font License 1.1 | `web/fonts/` |
 | Leaflet 1.9.4 (Karten-Bibliothek) | BSD-2-Clause | `web/vendor/` |
 | OpenStreetMap-Daten | ODbL 1.0, © OpenStreetMap-Mitwirkende; Erzeugung und Share-Alike: [web/data/NOTICE.md](web/data/NOTICE.md) | `web/data/` (abgeleitete Datenbank), `web/staedte/*.html` (daraus erzeugte Werke mit eigener Quellenangabe), Live-Abfragen |
+| Viertel-Kurzbeschreibungen und -Fotos | Texte: Wikipedia, CC BY-SA 4.0 (Link je Text); Fotos: Wikimedia Commons, freie Lizenz je Datei (Urheber und Lizenz unter jedem Foto); Zuordnung über Wikidata (CC0); Erzeugung: [web/data/info/NOTICE.md](web/data/info/NOTICE.md) | `web/data/info/`, Fotos von `upload.wikimedia.org` |
 | Höhendaten (Terrain Tiles, AWS Open Data) | SRTM: gemeinfrei (NASA); EU-DEM: Copernicus, Namensnennung | Spalte `slope` in `web/data/` |
 | OpenStreetMap-Kartenkacheln | [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) | `tile.openstreetmap.org` |
 | Nominatim | [Nutzungsregeln](https://operations.osmfoundation.org/policies/nominatim/): höchstens 1 Anfrage pro Sekunde, Kennung per User-Agent oder Referer, Ergebnisse zwischenspeichern (Umsetzung siehe unten) | `nominatim.openstreetmap.org` |

@@ -50,6 +50,7 @@ button.link { background:none; border:0; color:var(--accent); padding:4px 0; }
 .wishes input { width:auto; margin-top:4px; }
 #suiteHint { margin:0; }
 .wishes small, .wishes .sep { color:var(--muted); font-size:0.75rem; }
+.areainfo { margin:8px 0; } .areainfo figure { margin:0 0 8px; } .areainfo img { display:block; width:100%; max-height:240px; object-fit:cover; border-radius:12px; } .adesc { margin:0; } .adesc a { color:var(--muted); }
 .hint { font-size:0.8125rem; color:var(--dim); margin-top:10px; } .hint a { color:var(--muted); }
 #status { color:var(--muted); margin:6px 0 12px; } #status:empty, #errMsg:empty, #anchorErr:empty { margin:0; }
 @media (min-width:901px) and (min-height:820px) { #mapSection { position:sticky; top:72px; z-index:4; background:var(--bg); } #results { scroll-margin-top:600px; } }

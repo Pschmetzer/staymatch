@@ -1167,6 +1167,7 @@ function renderResults() {
     const dy = was - el.getBoundingClientRect().top; if (Math.abs(dy) < 4) return;
     el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 350, easing: 'ease-out' });
   });
+  window.SMInfo?.(lastData, lastView.ranked); // Foto und Kurzbeschreibung: app-info.js
 }
 
 // Karte ↔ Liste verbinden: Hover/Fokus auf Karte hebt den Kreis hervor, Klick auf Kreis springt zur Karte

@@ -290,6 +290,12 @@
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
+    'Foto von Wikimedia laden': 'Load photo from Wikimedia',
+    'Foto von {name} von Wikimedia laden. Dabei wird deine IP-Adresse an die Wikimedia-Stiftung übertragen.': 'Load a photo of {name} from Wikimedia. This sends your IP address to the Wikimedia Foundation.',
+    'Dabei wird deine IP-Adresse an die Wikimedia-Stiftung übertragen.': 'This sends your IP address to the Wikimedia Foundation.',
+    'Foto aus {name}': 'Photo from {name}',
+    'Foto:': 'Photo:',
+    'Wikipedia': 'Wikipedia',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

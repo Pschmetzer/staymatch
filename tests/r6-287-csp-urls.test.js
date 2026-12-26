@@ -18,10 +18,11 @@ const FETCHED = {
   'overpass.kumi.systems': ['connect-src', APP],
   'overpass.private.coffee': ['connect-src', APP],
   'tile.openstreetmap.org': ['img-src', APP],
+  'upload.wikimedia.org': ['img-src', APP], // Viertelfotos, erst nach Klick
 };
 // Nur Links, Weiterleitungsziele, Metadaten oder Text: die CSP muss sie nicht kennen
 const LINK_ONLY = new Set(['github.com', 'opendatacommons.org', 'opensource.org', 'schema.org', 'staymatch.pro', 'staymatch-tau.vercel.app',
-  'www.openstreetmap.org', 'www.google.com', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch']);
+  'www.openstreetmap.org', 'www.google.com', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch', 'foundation.wikimedia.org']);
 
 const files = [];
 (function walk(dir) {
