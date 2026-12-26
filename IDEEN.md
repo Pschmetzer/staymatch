@@ -1012,7 +1012,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 839. [x] 🟢 Dank an die OSM-Mitwirkenden der Stadt im Ergebnis („Daten von 1.240 Menschen“). (M) Status: PR, Dank unter den Ergebnissen; die Zahl erscheint, sobald die Städtedatei das Feld mappers hat (scripts/prefetch-cities.mjs) [dc-task:4144836036]
 
 ## U. Andere Länder, Einheiten, Sprache 🌍
-840. 🟠 `popup.js:41` und `content.js`: Datumsformat fest `de-DE`. Browsersprache nutzen. (S)
+840. [x] 🟠 `popup.js:41` und `content.js`: Datumsformat fest `de-DE`. Browsersprache nutzen. (S) Status: PR, popup.js und content.js nutzen längst I18n.locale(); das folgt jetzt der Browsersprache mit Region (Plugin und Web-App) [dc-task:2361324508]
 841. 🟠 `rank.js:87`: Dezimalkomma fest per `replace('.', ',')`. `Intl.NumberFormat` nutzen. (S)
 842. 🟠 Entfernungen in Meilen für Nutzer in den USA und Großbritannien. (S)
 843. 🟠 Wochenbeginn im Kalender nach Land (Montag/Sonntag). (S)

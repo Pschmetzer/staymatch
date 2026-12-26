@@ -34,8 +34,19 @@
     const s = d[k] ?? DICT.de[k] ?? key;
     return vars ? s.replace(/\{(\w+)\}/g, (m, v) => (v in vars ? String(vars[v]) : m)) : s;
   }
-  // Zahlen- und Datumsformate nach Sprache
-  const locale = () => (lang() === 'en' ? 'en-GB' : 'de-DE');
+  // Zahlen- und Datumsformate nach Browsersprache, sonst nach der Sprache der Oberfläche
+  // IDEEN 840: Browsersprache mit Region (de-CH, en-US), wenn sie zur Sprache der Oberfläche passt; sonst null
+  function browserTag() {
+    if (!root.document && !root.chrome) return null; // Node und Tests: feste Vorgabe
+    const nav = root.navigator;
+    for (const x of (nav && (nav.languages && nav.languages.length ? nav.languages : [nav.language])) || []) {
+      const s = String(x || '');
+      if (s.split('-')[0].toLowerCase() !== lang() || !s.includes('-')) continue;
+      try { return Intl.getCanonicalLocales(s)[0]; } catch {}
+    }
+    return null;
+  }
+  const locale = () => browserTag() || (lang() === 'en' ? 'en-GB' : 'de-DE');
   const dec = s => (lang() === 'en' ? String(s) : String(s).replace('.', ',')); // Dezimalzeichen
   const date = (d, opts) => new Date(d).toLocaleDateString(locale(), opts);
   const dateTime = (d, opts) => new Date(d).toLocaleString(locale(), opts);

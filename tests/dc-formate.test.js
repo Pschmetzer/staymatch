@@ -1,0 +1,25 @@
+// IDEEN 840–844: Formate nach Browser und Land, logische CSS-Eigenschaften
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+// Frischer Übersetzungs-Motor mit vorgegebener Browsersprache
+function engine(file, languages, lang) {
+  const root = { SM_LANG: lang, document: { documentElement: { lang } }, navigator: { languages } };
+  new Function('window', 'module', read(file))(root);
+  const I = root.StayMatchI18n;
+  if (I.setLang) I.setLang(lang);
+  return I;
+}
+const FILES = ['shared/i18n.js', 'web/i18n.js'];
+
+test('840: Datumsformat folgt der Browsersprache, nur wenn sie zur Oberfläche passt', () => {
+  for (const f of FILES) {
+    assert.equal(engine(f, ['de-CH', 'de'], 'de').locale(), 'de-CH', f);
+    assert.equal(engine(f, ['fr-FR', 'en-US'], 'en').locale(), 'en-US', f);
+    assert.match(engine(f, ['fr-FR'], 'en').locale(), /^en-GB$/, f);
+    assert.match(engine(f, ['en-US'], 'de').locale(), /^de/, f);
+  }
+});
