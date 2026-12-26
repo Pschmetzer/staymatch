@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const FILES = ['package.json', 'extension/manifest.json', 'web/index.html', 'web/en.html', 'CHANGELOG.md', 'web/feed.xml'];
+const FILES = ['package.json', 'extension/manifest.json', 'web/version.json', 'web/index.html', 'web/en.html', 'CHANGELOG.md', 'web/feed.xml'];
 
 function copy(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-bump-'));
@@ -20,7 +20,7 @@ test('Neue Version steht an allen Stellen, der Feed passt zum CHANGELOG', async 
   const { bump } = await import('../scripts/bump-version.mjs');
   const dir = copy(t);
   bump(dir, '9.8.7', '2027-01-02');
-  for (const f of ['package.json', 'extension/manifest.json']) assert.equal(JSON.parse(read(dir, f)).version, '9.8.7');
+  for (const f of ['package.json', 'extension/manifest.json', 'web/version.json']) assert.equal(JSON.parse(read(dir, f)).version, '9.8.7');
   assert.equal(JSON.parse(read(dir, 'extension/manifest.json')).manifest_version, 3);
   for (const f of ['web/index.html', 'web/en.html']) {
     assert.match(read(dir, f), /"softwareVersion":"9\.8\.7"/);

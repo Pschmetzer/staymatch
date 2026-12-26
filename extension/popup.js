@@ -4,6 +4,18 @@ const t = (k, v) => I18n.t(k, v);
 // Sprache aus den Einstellungen ('auto' = Airbnb-Seite bzw. Browser), statische Texte per data-i18n
 function applyLang(l) { I18n.setLang(l); I18n.apply(document); document.documentElement.lang = I18n.lang(); }
 const langReady = chrome.storage.local.get('settings').then(r => { applyLang(r.settings?.lang); $('aiInfo').textContent = aiStatus(self); }).catch(() => {});
+// IDEEN 390: „Neue Version“ für die von Hand geladene Erweiterung (update.js); aus dem Store kommt nichts davon
+async function showUpdate() {
+  const U = window.StayMatchUpdate, manual = !!U?.manual();
+  $('optUpdateRow').hidden = !manual;
+  if (!manual) return;
+  await langReady;
+  const latest = await U.check(), box = $('update');
+  box.hidden = !latest;
+  if (!latest) return;
+  box.querySelector('b').textContent = t('popup.update.new', { v: latest });
+  box.querySelector('a').href = new URL(I18n.lang() === 'en' ? '/en#plugin' : '/#plugin', APP_URL).href;
+}
 const cnt = (key, n) => typeof n === 'number' ? t(key, { n }) : t(key + '.other', { n });
 document.getElementById('app').href = APP_URL;
 let tagFilter = '', tab = 'top', listings = {}, lastSearch = null, trip = null, query = '', extraKeys = {}, sortBy = 'seen', onlyBooked = false;
@@ -414,6 +426,7 @@ chrome.storage.local.get('settings').then(r => {
   $('optScoreOnly').checked = !!st.scoreOnly;
   $('optBlind').checked = !!st.blind;
   $('optPhotos').checked = st.panelPhotos !== false;
+  $('optUpdate').checked = st.updateCheck !== false;
   $('optTopN').value = st.topN === 5 ? '5' : '3';
   showSide(st);
   $('optNoPrices').checked = !!st.share?.noPrices;
@@ -442,6 +455,7 @@ $('optTheme').onchange = e => setSetting({ theme: e.target.value });
 $('optScale').onchange = e => setSetting({ fontScale: +e.target.value || 1 });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });
 $('optBlind').onchange = async e => { await setSetting({ blind: e.target.checked }); render(); };
+$('optUpdate').onchange = async e => { await setSetting({ updateCheck: e.target.checked ? undefined : false }); showUpdate().catch(() => {}); };
 $('optPhotos').onchange = async e => { await setSetting({ panelPhotos: e.target.checked }); render(); };
 // Sprache: speichern ('auto' = Schlüssel entfernen), dann Seite neu beschriften und rendern
 $('optLang').onchange = async e => {
@@ -596,3 +610,4 @@ async function renderWishProfile(note) {
 }
 renderWishProfile();
 load();
+showUpdate().catch(() => {});

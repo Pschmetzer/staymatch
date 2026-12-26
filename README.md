@@ -44,7 +44,7 @@ Download as ZIP: https://staymatch.pro/staymatch-plugin.zip (built on deploy, lo
 
 **Safari (macOS, iPhone, iPad), experimental:** `sh scripts/build-safari.sh` (macOS with Xcode) generates an Xcode project in `dist/safari/`. Status and open points: [docs/handy-browser.md](docs/handy-browser.md).
 
-All data stays local in `chrome.storage.local`. The extension only reads pages you open yourself: no fetching of Airbnb pages or data, no background crawling, no intercepting of network traffic. The only network requests are the preview images of the top 3 in the panel, loaded from Airbnb’s image server without a referrer.
+All data stays local in `chrome.storage.local`. The extension only reads pages you open yourself: no fetching of Airbnb pages or data, no background crawling, no intercepting of network traffic. Apart from a weekly version check of the ZIP install (`staymatch.pro/version.json`, can be switched off), the only network requests are the preview images of the top 3 in the panel, loaded from Airbnb’s image server without a referrer.
 
 ## Data and notes
 - Places and neighbourhoods: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), via Nominatim and Overpass. Prefetched city data and how it is built: [web/data/NOTICE.md](web/data/NOTICE.md).
