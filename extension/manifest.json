@@ -4,6 +4,7 @@
   "name": "__MSG_extName__",
   "version": "0.5.0",
   "description": "__MSG_extDesc__",
+  "homepage_url": "https://staymatch.pro/",
   "minimum_chrome_version": "110",
   "incognito": "not_allowed",
   "permissions": [
