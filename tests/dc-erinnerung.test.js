@@ -49,3 +49,9 @@ test('Jahresrückblick: zählt nur das Jahr, häufigste Art zuerst', () => {
   assert.equal(M.wrappedLines(w, false)[0], 'Du warst 2× in: Party-Viertel');
   assert.equal(M.wrapped(list, '2024'), null);
 });
+
+test('Straße ansehen: drei Verweise mit gerundeten Koordinaten', () => {
+  const l = R.streetLinks({ lat: 41.8947123, lon: 12.4922999 });
+  assert.equal(l.length, 3);
+  for (const [, href] of l) assert.match(href, /41\.89471.*12\.49230/);
+});

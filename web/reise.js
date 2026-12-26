@@ -1,4 +1,4 @@
-// StayMatch Viertel-Finder: Verweise je Ergebniskarte (Erinnerung nach der Reise). Eigenes Modul, weil app.js an der Größengrenze liegt.
+// StayMatch Viertel-Finder: Verweise je Ergebniskarte (Erinnerung nach der Reise, Straße ansehen). Eigenes Modul, weil app.js an der Größengrenze liegt.
 (function (root) {
   // Überwiegende Art eines Viertels aus den normierten Werten (0..1); unter 0,35 sticht nichts heraus
   function vibeOf(norm) {
@@ -8,7 +8,16 @@
     return v >= 0.35 ? k : 'mixed';
   }
   const memoryLink = (city, a, date) => '/erinnerung#' + new URLSearchParams({ c: city, a: a.name, v: vibeOf(a.norm), ...(date && { d: date }) });
-  const api = { vibeOf, memoryLink };
+  // Straße ansehen: nur Verweise. Erst ein Klick schickt die Koordinaten des Viertelpunkts an den jeweiligen Dienst.
+  function streetLinks(a) {
+    const lat = (+a.lat).toFixed(5), lon = (+a.lon).toFixed(5);
+    return [
+      ['Street View', `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}`],
+      ['Mapillary', `https://www.mapillary.com/app/?lat=${lat}&lng=${lon}&z=17`],
+      ['Wikimedia Commons', `https://commons.wikimedia.org/wiki/Special:Nearby#/coord/${lat},${lon}`],
+    ];
+  }
+  const api = { vibeOf, memoryLink, streetLinks };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   const SM = root.StayMatch, A = root.SMApp;
   if (!SM || !A || !root.document?.getElementById('results')) return;
@@ -21,6 +30,8 @@
       art.querySelector('.xreise')?.remove();
       const row = Object.assign(document.createElement('div'), { className: 'xreise muted' });
       row.append(link(memoryLink(v.geo.name, a, document.getElementById('checkin').value), t('📌 Nach der Reise merken')));
+      const see = document.createElement('span'); see.textContent = t('👀 Straße ansehen:'); row.append(see);
+      for (const [name, href] of streetLinks(a)) { const l = link(href, name); l.setAttribute('aria-label', t('{what} für {name} öffnen', { what: name, name: a.name })); row.append(l); }
       art.append(row);
     });
   }
