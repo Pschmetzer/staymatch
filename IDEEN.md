@@ -877,7 +877,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 728. [x] 🟠 Suchfeld im Verlauf. (S) Status: erledigt, bereits auf main (popup.html #search: Titel, Ort, Notiz, Etiketten; in Verlauf, Gefällt mir und Nein) [dc-task:4072291084]
 729. [x] 🟠 Sortieren nach Preis, Sterne, zuletzt gesehen. (S) Status: erledigt, bereits auf main (Auswahl „Sortieren“: zuletzt gesehen, Preis, Note = Airbnb-Sterne, gebucht zuerst) [dc-task:0675260876]
 730. [x] 🟠 Notiz im Popup bearbeiten. (S) Status: PR, „Notiz bearbeiten“ je Eintrag (Speichern, Abbrechen, Esc, Strg+Enter) [dc-task:1371324009]
-731. 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S)
+731. [x] 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S) Status: erledigt, bereits auf main (Reiter „Empfehlungen“: Link „Suche wieder öffnen“ aus lastSearch.url, nur Airbnb-Suchadressen) [dc-task:1358501413]
 732. 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S)
 733. 🟠 Preisverlauf als kleine Linie. (S)
 734. 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S)
