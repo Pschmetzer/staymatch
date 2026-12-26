@@ -96,3 +96,8 @@ test('Craft-Beer [dc-task:3758196627]', () => {
   assert.match(I.needsQuery(['craftbeer'], at), /"craft"="brewery".*"microbrewery"="yes"/);
   assert.ok(line('craftbeer').startsWith('Brauereien und Lokale, die selbst brauen: 1'), line('craftbeer'));
 });
+
+test('Weinbars und Weinläden [dc-task:3678663085]', () => {
+  assert.match(I.needsQuery(['wine'], at), /"bar"="wine".*"shop"="wine"/);
+  assert.ok(line('wine').startsWith('Weinbars: 1, Weinläden: 2'), line('wine'));
+});

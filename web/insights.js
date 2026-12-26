@@ -205,6 +205,9 @@
     { id: 'craftbeer', icon: '🍺', r: 1500, label: () => t('Craft-Beer'),
       q: um => `(nwr["craft"="brewery"]${um};nwr["microbrewery"="yes"]${um};);out count;`,
       line: ([n]) => t('Brauereien und Lokale, die selbst brauen: {n}', { n }) },
+    { id: 'wine', icon: '🍷', r: 800, label: () => t('Weinbars und Weinläden'),
+      q: um => `nwr["bar"="wine"]${um};out count;nwr["shop"="wine"]${um};out count;`,
+      line: ([b, s]) => t('Weinbars: {b}, Weinläden: {s}', { b, s }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {
