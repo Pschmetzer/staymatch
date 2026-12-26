@@ -129,6 +129,7 @@
     '{n} Personen aus dem Text übernommen.': 'People imported from the text: {n}.',
     '{n} Personen aus dem Text hinzugefügt.': 'People added from the text: {n}.',
     '{n} Personen passen nicht mehr dazu (höchstens 30).': 'No room for {n} more people (30 at most).',
+    'Höchstens 30 Personen': '30 people at most',
     // Gespeicherte Gruppen
     'Auswahl …': 'Choose …',
     'Auswahl löschen': 'Delete selection',
@@ -140,6 +141,7 @@
     'Noch nichts gespeichert.': 'Nothing saved yet.',
     '„{name}“ wirklich löschen?': 'Really delete “{name}”?',
     '„{name}“ gelöscht.': '“{name}” deleted.',
+    'Die gespeicherten Städte ließen sich nicht löschen. Entferne sie in den Browser-Einstellungen (Website-Daten löschen).': 'The saved cities could not be deleted. Remove them in your browser settings (clear site data).',
     'Mit ⚙️ an jeder Person stellst du alles einzeln ein oder mischst zwei Typen.': 'With ⚙️ on each person you can adjust everything individually or mix two types.',
     // Suche und Laden
     'Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.': 'Place search is not available right now ({status}). Please try again in a moment.',

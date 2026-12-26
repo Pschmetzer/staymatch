@@ -164,6 +164,7 @@
     <p class="hint"><button type="button" class="link" id="restart">Neu beginnen (Favoriten bleiben)</button></p>
     <p class="hint"><button type="button" class="link" id="wipeAll">Alle lokalen Daten löschen</button> <span id="wipeMsg" role="status" aria-live="polite"></span></p>
     <div class="hint">Daten: OpenStreetMap (Orte im Umkreis, nähere zählen mehr). Für Ortssuche, Orte und Kartenkacheln werden OpenStreetMap-Dienste angefragt. <a href="/datenschutz">Datenschutz</a>.</div>
+    <p class="hint"><button type="button" class="link" id="srcBtn" aria-haspopup="dialog">ℹ️ Datenquellen und Grenzen</button></p>
     <details>
       <summary>Wie wird gewertet?</summary>
       <div class="body">Standardmäßig zählt (wenn ihr mehrere seid) zu 60 % die am wenigsten zufriedene Person (ab 10: die zwei) und zu 40 % der Schnitt, so gewinnt nicht einfach die Mehrheit. Mit dem Fairness-Regler änderst du das Verhältnis. Cafés zählen nur bis zum halben Umkreis, Sehenswürdigkeiten und Fotospots fast bis zum doppelten (bei 800 m: 400 und 1500 m). Das Budget ändert die Wertung nicht, es filtert nur die Airbnb-Suche. Die Preislage je Viertel ist eine grobe Schätzung aus Lage und Sehenswürdigkeiten. Ändern sich Reisende oder Umkreis, wird sofort neu gerechnet.</div>
@@ -240,6 +241,23 @@
   </section>
 </div>
 </main>
+<dialog id="srcDlg" class="info" aria-labelledby="srcH">
+  <h2 id="srcH">Datenquellen und Grenzen</h2>
+  <h3>Woher die Daten kommen</h3>
+  <ul>
+    <li>Viertel und Orte: OpenStreetMap, gepflegt von Freiwilligen. Beliebte Ziele sind vorab geladen, der Datenstand steht bei den Ergebnissen.</li>
+    <li>Städtesuche und Kartenbild: Dienste von OpenStreetMap. Das Kartenbild lädt erst, wenn du zustimmst.</li>
+    <li>Unterkünfte: StayMatch öffnet nur die Airbnb-Suche. Das Plugin liest die Seiten, die du selbst öffnest.</li>
+  </ul>
+  <h3>Was StayMatch nicht weiß</h3>
+  <ul>
+    <li>Einträge können fehlen oder veraltet sein. Wenig Daten machen die Wertung unsicher.</li>
+    <li>Kein Lärm, keine Sicherheit, keine freien Zimmer und keine echten Preise. Ruhe und Preislage sind grobe Schätzungen.</li>
+    <li>Entfernungen sind Luftlinie, Gehzeiten daraus hochgerechnet.</li>
+    <li>Die Wertung beschreibt die Gegend, nicht die einzelne Unterkunft. Prüfe wichtige Punkte selbst, bevor du buchst.</li>
+  </ul>
+  <form method="dialog"><button class="primary">Schließen</button></form>
+</dialog>
 <footer>
   <div class="wrap">© 2026 StayMatch · Open Source (MIT) · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · Nicht mit Airbnb verbunden. Airbnb ist eine Marke der Airbnb, Inc., Chrome eine Marke der Google LLC. · <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · Bilder KI-generiert (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">Hinweis</a>)</div>
 </footer>
@@ -248,6 +266,7 @@
 <script src="core.js" defer></script>
 <script src="i18n.js" defer></script>
 <script src="scoring.js" defer></script>
+<script src="city-cache.js" defer></script>
 <script src="app-people.js" defer></script>
 <script src="app-budget.js" defer></script>
 <script src="app.js" defer></script>
@@ -257,6 +276,7 @@
 <script src="gruppe.js" defer></script>
 <script src="insights.js" defer></script>
 <script src="app-more.js" defer></script>
+<script src="app-fun.js" defer></script>
 <script src="plan.js" defer></script>
 <script src="app-plan.js" defer></script>
 <script src="app-trip.js" defer></script>

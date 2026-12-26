@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderFeed } from './build-feed.mjs';
+import { renderFeed, renderNews } from './build-feed.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -35,6 +35,7 @@ export function bump(root, version, date) {
   }
   out['CHANGELOG.md'] = bumpChangelog(read('CHANGELOG.md'), version, date);
   out['web/feed.xml'] = renderFeed(out['CHANGELOG.md']);
+  out['web/neu.html'] = renderNews(out['CHANGELOG.md']);
   for (const [f, text] of Object.entries(out)) writeFileSync(path.join(root, f), text);
   return Object.keys(out);
 }
