@@ -745,7 +745,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 610. 🔴 **Aus deinem Screenshot:** Bei ca. 900 px Fensterhöhe liegen die Hero-Knöpfe „Viertel finden →“ unter dem sichtbaren Bereich. Abstand oben und Schriftgröße der Überschrift verkleinern, damit der Knopf ohne Scrollen sichtbar ist. (S) Status: erledigt, bereits auf main (Hero-Knöpfe der Startseite enden bei 1440×900 bei ca. 604 px, gemessen) [dc-task:0602098887]
 611. 🔴 `deploy.sh`: Lädt hoch, ohne vorher die Tests laufen zu lassen. `node --test` davor. (S)
 612. 🔴 `scoring.js:5` vs. `scoring.js:14`: „Chillen“ bei den Kategorien, „Chill“ bei den Typen, „Essen“ vs. „Foodie“, „Sightseeing“ vs. „Sights“ auf der Landingpage. Einheitliche Begriffe. (S)
-613. 🔴 `PRIVACY.md`: `sessionStorage` (`app.js:153`) wird nicht erwähnt. (S)
+613. ✅ 🔴 `PRIVACY.md`: `sessionStorage` (`app.js:153`) wird nicht erwähnt. (S) Status: PR (stand für Stadtdaten schon in `PRIVACY.md`, Schnellsuche `sm_quick` ergänzt) [dc-task:0882393715]
 614. 🔴 `KONZEPT.md`: Die Roadmap führt den Gruppen-Link noch als offen, er ist aber als Teilen-Link umgesetzt. (S)
 
 ## C. Nur auf der echten Airbnb-Seite prüfbar 🔍
