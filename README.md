@@ -58,7 +58,7 @@ npm ci --prefix tests              # once: test tools (npm test stops without js
 npm test                             # tests
 npm run check                        # all checks (syntax, HTML, sizes, city data, links, ZIP)
 node scripts/sync-core.mjs           # copy shared/ to web/ and extension/ (after changing the core)
-./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional)
+./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional); stops while the legal notice still contains “TODO Nutzer”
 node scripts/prefetch-cities.mjs [city ...]   # prefetch city data (web/data/), see CONTRIBUTING.md
 node scripts/build-city-pages.mjs    # regenerate city pages (DE/EN), overviews and sitemap
 ```
