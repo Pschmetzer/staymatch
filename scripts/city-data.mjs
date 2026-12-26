@@ -53,6 +53,7 @@ export function normalizeRows(fields, rows, bbox) {
     // R7-712: Öffnungszeiten nur dort, wo die App sie liest (Läden, Restaurants, Märkte): spart Platz
     if ('opening_hours' in I && !r[I.shop] && !['restaurant', 'fast_food', 'marketplace'].includes(r[I.amenity])) r[I.opening_hours] = '';
     if ('highway' in I && r[I.highway] !== 'pedestrian') r[I.highway] = ''; // R7-718: andere highway-Werte liest niemand
+    if ('stars' in I && r[I.tourism] !== 'hotel') r[I.stars] = ''; // I-646: nur Hotels
     if ('fee' in I) r[I.fee] = r[I.fee] === 'no' ? 'no' : ''; // R7-722: die App liest nur „kostet nichts“
     if ('playground' in I && !['splash_pad', 'water'].includes(r[I.playground])) r[I.playground] = ''; // R7-724: nur Wasser zählt
     const isArea = 'place' in I && r[I.place] && r[I.name];

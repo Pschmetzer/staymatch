@@ -110,6 +110,15 @@
     return extras.filter(x => STAYS.includes(x.kind) && root.StayMatch.distM(a, x) <= r).length;
   }
 
+  // Hotel-Sterne (I-646) als grober Hinweis aufs Preisniveau: Median der Sterne („4“, „4S“) der Hotels im Umkreis, erst ab 3 Angaben.
+  function hotelStars(a, extras, r) {
+    const list = (extras || []).filter(x => x.kind === 'hotel' && root.StayMatch.distM(a, x) <= r)
+      .map(x => parseInt(x.stars, 10)).filter(n => n >= 1 && n <= 5).sort((x, y) => x - y);
+    if (list.length < 3) return null;
+    const m = list.length >> 1;
+    return { n: list.length, stars: list.length % 2 ? list[m] : (list[m - 1] + list[m]) / 2 };
+  }
+
   // Exporte (R5-164): die gezeigten Viertel als Punkte für Kartenprogramme. areas: beste zuerst, mit group.total.
   const ATTRIBUTION = '© OpenStreetMap contributors (ODbL)';
   const xml = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
@@ -122,7 +131,7 @@
     return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xml(`StayMatch ${city}`)}</name><description>${xml(ATTRIBUTION)}</description>\n${marks}\n</Document></kml>\n`;
   }
 
-  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, lodging, toGeoJSON, toKML, MIN_PLACES };
+  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, lodging, hotelStars, toGeoJSON, toKML, MIN_PLACES };
   root.StayMatchInsights = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
