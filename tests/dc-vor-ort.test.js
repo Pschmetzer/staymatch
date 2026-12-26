@@ -49,3 +49,8 @@ test('Halal und koscher: je eine Zahl der Lokale', () => {
   assert.match(I.needsQuery(['halal'], at), /diet:halal.*out count;.*diet:kosher.*out count;/);
   assert.equal(line('halal'), 'Lokale mit Angabe halal: 1, koscher: 2');
 });
+
+test('Glutenfrei: Lokale und Läden, mit Hinweis zum Nachfragen', () => {
+  assert.match(I.needsQuery(['gluten'], at), /"diet:gluten_free"/);
+  assert.match(line('gluten'), /1 Lokale, 2 Läden.*nachfragen/);
+});

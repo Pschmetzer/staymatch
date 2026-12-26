@@ -930,7 +930,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 773. 🟢 Brettspiel- und Spielecafés. (S)
 774. [x] 🟢 Freibäder und Hallenbäder (`leisure=swimming_pool`, öffentlich). (S) Status: PR, „Vor Ort nachsehen“ auf der Viertelkarte (Abfrage erst beim Klick, keine Wertung) [dc-task:3058071045]
 775. [x] 🟢 Halal und koscher (`diet:halal`, `diet:kosher`). (S) Status: PR, Zeile „Halal und koscher“ unter „Vor Ort nachsehen“ [dc-task:0520189910]
-776. 🟢 Glutenfrei (`diet:gluten_free`). (S)
+776. [x] 🟢 Glutenfrei (`diet:gluten_free`). (S) Status: PR, Zeile „Glutenfrei“ unter „Vor Ort nachsehen“ [dc-task:3742532909]
 777. 🟢 Religiöse Orte für Mitreisende, die einen Gottesdienst besuchen wollen. (S)
 778. 🟢 Ältere Mitreisende: Bänke (`amenity=bench`), wenig Steigung, Apotheken. (S)
 779. 🟢 Blinde und sehbehinderte Mitreisende: Ampeln mit Tonsignal (`traffic_signals:sound=yes`). (M)

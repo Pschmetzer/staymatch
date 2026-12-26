@@ -124,6 +124,9 @@
     { id: 'halal', icon: '🥙', r: 800, label: () => t('Halal und koscher'),
       q: um => ['halal', 'kosher'].map(d => `nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["diet:${d}"~"^(yes|only)$"]${um};out count;`).join(''),
       line: ([h, k]) => t('Lokale mit Angabe halal: {h}, koscher: {k}', { h, k }) },
+    { id: 'gluten', icon: '🌾', r: 800, label: () => t('Glutenfrei'),
+      q: um => `nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["diet:gluten_free"~"^(yes|only)$"]${um};out count;nwr["shop"]["diet:gluten_free"~"^(yes|only)$"]${um};out count;`,
+      line: ([e, s]) => t('Mit Angabe glutenfrei: {e} Lokale, {s} Läden. Bei Zöliakie trotzdem vor Ort nachfragen.', { e, s }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

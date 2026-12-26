@@ -284,6 +284,8 @@
     'Schwimmbäder und Badeanstalten: {a}, öffentlich markierte Becken: {b}': 'Swimming baths: {a}, pools mapped as public: {b}',
     'Halal und koscher': 'Halal and kosher',
     'Lokale mit Angabe halal: {h}, koscher: {k}': 'Places mapped as halal: {h}, kosher: {k}',
+    'Glutenfrei': 'Gluten-free',
+    'Mit Angabe glutenfrei: {e} Lokale, {s} Läden. Bei Zöliakie trotzdem vor Ort nachfragen.': 'Mapped as gluten-free: {e} places to eat, {s} shops. With coeliac disease, still ask there.',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
