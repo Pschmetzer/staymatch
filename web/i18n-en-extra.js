@@ -61,6 +61,8 @@
     'Wäscherei': 'Laundry',
     'Apotheke': 'Pharmacy',
     'Geldautomat': 'Cash machine',
+    '1 Bibliothek im Umkreis, ruhig und kostenlos zum Arbeiten': '1 library nearby, a quiet, free place to work',
+    '{n} Bibliotheken im Umkreis, ruhig und kostenlos zum Arbeiten': '{n} libraries nearby, quiet, free places to work',
     '{what}: keine bis 1,5 km': '{what}: none within 1.5 km',
     'Keine als stufenfrei eingetragene Station bis 1,5 km.': 'No station marked as step-free within 1.5 km.',
     'Stufenfreie Station {m} m entfernt (laut OpenStreetMap).': 'Step-free station {m} m away (according to OpenStreetMap).',
