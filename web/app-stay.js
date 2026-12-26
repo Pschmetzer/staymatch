@@ -101,7 +101,8 @@
   function taxText(x) {
     if (!x) return t('Keine Touristensteuer bekannt.');
     const main = x.pct ? t('Touristensteuer: etwa {p} % vom Unterkunftspreis.', { p: pctText(x.pct) }) : t('Touristensteuer: etwa {p} € je Erwachsenem und Nacht.', { p: pctText(x.pp) });
-    return x.cap ? `${main} ${t('Berechnet für höchstens {n} Nächte.', { n: x.cap })}` : main;
+    const capped = x.cap ? t('Berechnet für höchstens {n} Nächte.', { n: x.cap }) : '';
+    return capped ? `${main} ${capped}` : main;
   }
   function rulesHtml(c) {
     if (!c || !c.rule) return '';
