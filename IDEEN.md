@@ -219,7 +219,7 @@ Ideen dazu:
 176. ✅ 🟠 Overlay minimieren, verschieben, Position merken. (S) Status: erledigt, bereits auf main (Panel einklappen wird je Fläche gemerkt, Kopfzeile ziehen und ⇆ andocken, Position in settings.panelPos) [dc-task:1884879042]
 177. ✅ 🟠 Overlay im Dark Mode. (S)
 178. ✅ 🟠 Overlay per Popup wieder einblenden. (S) Status: PR, Knopf „Panel auf der Seite einblenden“ im Popup [dc-task:4266946562]
-179. 🟠 Tags statt freier Notiz („Balkon“, „Pool“, „zu weit weg“). (S)
+179. ✅ 🟠 Tags statt freier Notiz („Balkon“, „Pool“, „zu weit weg“). (S) Status: PR, Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ neben eigenen Etiketten; die Notiz bleibt [dc-task:4030964242]
 180. 🟠 Sterne 1–5 statt nur 👍/👎. (S)
 181. 🟠 Gruppen-Abstimmung: Unterkunft an Freunde schicken, jeder stimmt ab. (M)
 182. 🟠 Ausstattung auslesen (WLAN, Küche, Parkplatz, Klima, Pool, Waschmaschine). (S)

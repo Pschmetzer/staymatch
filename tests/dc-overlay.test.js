@@ -1,4 +1,4 @@
-// Backlog 178: Panel per Popup wieder einblenden.
+/ Backlog 178 und 179: Panel per Popup wieder einblenden, Schlagwort-Chips.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 let D; try { D = require('./helpers/dom.js'); } catch { D = null; }
@@ -39,4 +39,14 @@ test('Popup-Knopf meldet, ob das Panel eingeblendet wurde', { skip }, async () =
     assert.equal(sent[0][0], 7);
     assert.equal(sent[0][1].command, 'show');
   }
+});
+
+test('Backlog 179: Schlagworte „Balkon“, „Pool“, „zu weit weg“ mit einem Klick', { skip }, async () => {
+  const chrome = D.chromeMock();
+  const { doc } = D.makePage({ chrome, url: 'https://www.airbnb.de/rooms/4242', body: '<h1>Loft</h1><script type="application/ld+json">{"name":"Loft","aggregateRating":{"ratingValue":"4.9","ratingCount":12}}</script>' });
+  const chips = () => [...(D.shadow(doc, 'sm-room')?.querySelectorAll('[aria-label="Etiketten"] button') || [])];
+  assert.ok(await D.until(() => chips().length));
+  for (const name of ['Balkon', 'Pool', 'zu weit weg']) assert.ok(chips().some(b => b.textContent.includes(name)), name);
+  chips().find(b => b.textContent.includes('zu weit weg')).click();
+  assert.ok(await D.until(() => chrome.data['l:4242']?.tags?.includes('zu weit weg')));
 });

@@ -298,6 +298,8 @@
     note.oninput = () => { clearTimeout(roomTimers.get(item.id)); pendingNotes.set(item.id, { note, item }); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); pendingNotes.delete(item.id); save(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
     // Etiketten („Plan A/B“): Schnellwahl plus eigene, bis zu 5; sichtbar und filterbar im Popup
     const tags = item.tags || [];
+    // Schnellwahl: Pläne und häufige Schlagworte; gespeicherte Etiketten (auch aus der anderen Sprache) bleiben als Chip sichtbar
+    const quickTags = ['Plan A', 'Plan B', 'Plan C', ...t('room.tag.quick').split('|')];
     const setTags = async next => roomPanel(await save(item.id, { tags: next.slice(0, 5), note: note.value }), area, ctx);
     const tagInput = h('input', { type: 'text', maxlength: '20', placeholder: t('room.tag.placeholder'), 'aria-label': t('room.tag.aria'), style: 'width:110px;font:inherit' });
     tagInput.onkeydown = e => { if (e.key === 'Enter') { const t = tagInput.value.replace(/[<>]/g, '').trim().slice(0, 20); if (t && !tags.includes(t)) setTags([...tags, t]); } };
@@ -378,7 +380,7 @@
       h('div', { class: 'row' },
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
         booked && ctx.people > 1 && total ? h('button', { onclick: async e => { e.target.textContent = (await copyText(advanceText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.advance')) : null),
-      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...['Plan A', 'Plan B', 'Plan C', ...tags.filter(t => !['Plan A', 'Plan B', 'Plan C'].includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
+      h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...[...quickTags, ...tags.filter(t => !quickTags.includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
       h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
       note,
       h('div', { class: 'muted', id: 'sm-note-hint' }, t('room.note.hint')),
