@@ -46,6 +46,8 @@
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
       rows.push(`<div class="muted">♿ ${step}</div>`);
     }
+    const q = x.lgbtq.n === 1 ? t('1 LGBTQ+-freundlicher Ort im Umkreis (laut OpenStreetMap)') : t('{n} LGBTQ+-freundliche Orte im Umkreis (laut OpenStreetMap)', { n: x.lgbtq.n });
+    if (x.lgbtq.n) rows.push(`<div class="muted">🏳️‍🌈 ${q}${x.lgbtq.names.length ? ': ' + esc(x.lgbtq.names.join(', ')) : ''}</div>`);
     const dogs = x.dogs === 1 ? t('1 Ort, der Hunde erlaubt') : t('{n} Orte, die Hunde erlauben', { n: x.dogs });
     if (x.dogs) rows.push(`<div class="muted">🐕 ${dogs}</div>`);
     const kids = v.ppl.some(p => (p.w.kids || 0) > 0) || +$('kids').value > 0 || +$('babys').value > 0;

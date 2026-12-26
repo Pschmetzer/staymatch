@@ -33,11 +33,22 @@
     return parts.length > 1 && CATEGORY_RE.test(parts.at(-1)) ? parts.slice(0, -2).join('') : short;
   }
 
+  // Nr. 183 / R8-A28: Übersicht der Seite vor JSON-LD; leere Felder bleiben weg und überschreiben nichts Gespeichertes
+  function roomCounts(ovLines, place) {
+    const d = ovLines.length ? P.details(ovLines) : {}, e = ovLines.length ? P.detailsExt(ovLines) : {};
+    const domBeds = d.beds != null || e.sleeps != null;
+    const out = {
+      ...(domBeds ? { beds: d.beds, sleeps: e.sleeps ?? null, bedKinds: e.bedKinds || null } : { beds: place.beds, sleeps: place.sleeps, bedKinds: place.bedKinds }),
+      bedrooms: d.bedrooms ?? place.bedrooms, baths: d.baths ?? place.baths, maxGuests: e.maxGuests ?? place.maxGuests,
+    };
+    return ovLines.length ? Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v ?? null])) : Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
+  }
+
   function roomData(id) {
     // R7: auch Objekte in „@graph“; der erste Treffer gilt (spätere Skripte überschreiben ihn nicht)
     let ld = null;
     for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
-      try { const j = JSON.parse(s.textContent); ld = [].concat(j, j?.['@graph'] || []).find(x => x && (x.aggregateRating || x.geo)) || null; } catch {}
+      try { const j = JSON.parse(s.textContent); ld = [].concat(j, j?.['@graph'] || []).find(x => x && (x.aggregateRating || x.geo || x.containsPlace)) || null; } catch {}
       if (ld) break;
     }
     ld ||= {};
@@ -71,6 +82,13 @@
     const bookText = book?.innerText || '';
     const extra = X ? X.roomExtras({ desc: descText, rules: rulesText, amen: amenText, host: hostText, book: book?.innerText || '' }) : null;
     const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
+    // R8-A28: JSON-LD ergänzt nur, was im sichtbaren Seitentext fehlt. Die Liste dort ist evtl. unvollständig:
+    // darum nur Vorhandenes übernehmen und die Ausstattung nicht als „gelesen“ werten (fehlt ≠ nicht vorhanden).
+    const place = P.ldPlace(ld);
+    const ldAmen = !amenText && place.amenityText || '';
+    const ldFound = ldAmen ? Object.fromEntries(Object.entries(P.amenities(ldAmen)).filter(([, v]) => v)) : {};
+    const ldLux = ldAmen ? P.luxuryAmenities(ldAmen) : [];
+    if (ldAmen && extra) Object.assign(extra.features, X.roomExtras({ amen: ldAmen }).features);
     // R7-540: Plaketten dieser Seite; null = nicht lesbar (ungeprüft live: wo Airbnb „Gäste-Favorit“ zeigt)
     const favText = sec('[data-section-id*="OVERVIEW"], [data-section-id*="TITLE"], [data-section-id*="GUEST_FAVORITE"]') + '\n' + reviewSec;
     const roomBadges = {
@@ -80,8 +98,8 @@
     const found = {
       roomBadges,
       houseRules: rulesText ? P.houseRules(rulesText) : null,
-      amenities: amenText ? P.amenities(amenText) : null,
-      luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : null, // R6-9: merkt sich die Suche über `known`
+      amenities: amenText ? P.amenities(amenText) : Object.keys(ldFound).length ? ldFound : null,
+      luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : ldLux.length ? ldLux : null, // R6-9: merkt sich die Suche über `known`
       cancellation: cancelText ? P.cancellation(cancelText) : null,
       hostInfo: hostText ? P.hostInfo(hostText) : null,
       touristTax: all.trim() ? P.touristTax(all) : null,
@@ -91,7 +109,8 @@
       extra, hostId,
       pro: hostText && P.details([hostText]).pro ? true : null, // R7-596: gewerblich laut Gastgeber-Abschnitt
       // Nr. 183: Betten, Schlafzimmer, Bäder und Bettarten aus der Übersicht (ungeprüft live: Abschnittsname)
-      ...(ovLines.length ? (([d, e]) => ({ beds: d.beds, bedrooms: d.bedrooms, baths: d.baths, sleeps: e.sleeps ?? null, bedKinds: e.bedKinds || null, maxGuests: e.maxGuests ?? null }))([P.details(ovLines), P.detailsExt(ovLines)]) : {}),
+      // Betten: eine Quelle für beds, sleeps und bedKinds, sonst widersprechen sie sich
+      ...roomCounts(ovLines, place),
       // R7 E: Teilnoten, Gastgeber-Bewertungen, Last-Minute-Hinweis, Normalpreis bei Rabatt
       subRatings: X && reviewSec ? X.subRatings(reviewSec) : null,
       hostReviews: X && hostText ? X.hostReviewCount(hostText) : null,

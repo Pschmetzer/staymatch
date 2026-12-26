@@ -10,7 +10,7 @@
     if (!t || typeof t !== 'object' || !num(t.savedAt, 1, 1e14)) return null;
     const out = {
       savedAt: +t.savedAt, city: str(t.city, 80), checkin: /^\d{4}-\d{2}-\d{2}$/.test(t.checkin || '') ? t.checkin : undefined,
-      nights: num(t.nights, 1, 365), budget: num(t.budget, 0, 1e6),
+      nights: num(t.nights, 1, 365), budget: num(t.budget, 0, 1e6), currency: str(t.currency, 4),
       checkout: /^\d{4}-\d{2}-\d{2}$/.test(t.checkout || '') ? t.checkout : undefined,
       people: list(t.people, 30, p => p && typeof p === 'object' ? { name: str(p.name, 40) || '', type: str(p.type, 20) || '' } : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined),
       wishes: list(t.wishes, 30, w => typeof w === 'string' ? w.slice(0, 40) : undefined),
