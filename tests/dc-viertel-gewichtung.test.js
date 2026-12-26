@@ -29,3 +29,13 @@ test('IDEEN 635: ein Paar ist ein Profil, zählt aber als zwei Gäste', () => {
   assert.deepEqual(trip.areas[0].scores, [60, 60, 40]);
   assert.equal(trip.areas[0].minName, 'C');
 });
+
+test('IDEEN 636: unter der Woche zählen Bars und Clubs weniger', () => {
+  const p = { name: 'A', type: 'party' }, w = SM.weightsOf(p);
+  assert.equal(SM.stayWeights(p, w, 2, '2026-06-05').party, w.party); // Fr + Sa
+  assert.equal(SM.stayWeights(p, w, 3, '2026-06-01').party, 0.6); // Mo–Mi
+  assert.equal(SM.stayWeights(p, w, 3, '2026-06-01').food, w.food);
+  assert.equal(SM.stayWeights(p, w, 3, '').party, w.party);
+  assert.match(SM.stayNote(3, '2026-06-01'), /Bars und Clubs weniger/);
+  assert.equal(SM.stayNote(3, '2026-06-05'), '');
+});
