@@ -8,7 +8,7 @@
   slider.type = 'range';
   slider.id = 'budgetRange';
   slider.min = '0';
-  info.before(slider);
+  (field.closest('.seg') || info).after(slider); // direkt unter dem Budget-Feld
   root.SMBudgetSync = () => {
     const t = root.StayMatchI18n.t, [top, step] = RANGE[mode.value] || RANGE.total, v = Math.max(0, +field.value || 0);
     slider.step = String(step);
