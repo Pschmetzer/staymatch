@@ -716,7 +716,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Bewertungs-Analyse (Text-Signale)
 
-519. **R7-519** 💡 **Teilbewertungen nutzen** Airbnbs Einzelnoten (Sauberkeit, Lage, Kommunikation, Check-in) lesen; Wunsch „sauber“ fällt bei Sauberkeit unter 4,6 durch. Neue Felder in `roomData`, Anschluss an `reviewConflicts` (rank.js). (M)
+519. [x] **R7-519** 💡 **Teilbewertungen nutzen** Airbnbs Einzelnoten (Sauberkeit, Lage, Kommunikation, Check-in) lesen; Wunsch „sauber“ fällt bei Sauberkeit unter 4,6 durch. Neue Felder in `roomData`, Anschluss an `reviewConflicts` (rank.js). (M) Status: PR (Teilnoten gab es (537a807), Wunsch „sauber“ greift jetzt auch in der Suche) [dc-task:3621542081]
 520. **R7-520** 💡 **Saisonpassende Bewertungen** Bewertungen aus deinem Reisemonat stärker zeigen: im Januar „kalt“ und „Heizung“, im August „heiß“. Datum je Bewertung wie in `weightedRecentRating`. (S)
 521. **R7-521** 💡 **Wiederkehrer-Signal** „zum dritten Mal hier“, „kommen wieder“ zählen und als „3 Gäste kamen wieder“ zeigen, ein schwer fälschbares Lob (Muster in `hints.js`). (S)
 522. **R7-522** 💡 **Gastgeber reagiert auf Kritik** Wie viele kritische Bewertungen haben eine Antwort, und klingt sie lösungsorientiert („behoben“, „ersetzt“)? Zählung in `hints.js`. (M)

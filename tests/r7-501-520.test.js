@@ -74,3 +74,13 @@ test('R7-518: Service Worker plant den Wecker, meldet einmal und erledigt die Na
   assert.equal(chrome.data['l:1'].revisit, null);
   assert.equal(alarms.size, 0);
 });
+
+test('R7-519: Wunsch „sauber“ fällt bei Sauberkeit unter 4,6 auch in der Suche durch', () => {
+  const R = globalThis.StayMatchRank;
+  assert.equal(R.reviewConflicts(null, ['clean'], { clean: 4.5 }).length, 1);
+  assert.equal(R.reviewConflicts(null, ['clean'], { clean: 4.6 }).length, 0);
+  assert.equal(R.reviewConflicts(null, ['quiet'], { clean: 3 }).length, 0);
+  const l = { id: '1', title: 'A', kind: 'Wohnung', rating: 4.9, reviewCount: 50, totalPrice: 300, isTotal: true, currency: '€' };
+  const [r] = R.rankListings([l], { people: 2, nights: 3, wishes: ['clean'], known: new Map([['1', { subRatings: { clean: 4.2 } }]]) });
+  assert.ok(r.rank.warn.some(w => /Sauberkeit laut Airbnb nur 4,2/.test(w)));
+});

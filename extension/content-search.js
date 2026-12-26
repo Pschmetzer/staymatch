@@ -36,7 +36,7 @@
   }
   // R7: eine Filterfunktion für Panel und Tests (rank.js); ohne bekanntes Budget sortiert „im Budget“ nichts aus
   // R5-175: Dealbreaker = gewählter Wunsch, der nachweislich nicht erfüllt ist. Unbekannt schließt nicht aus.
-  const breaks = (l, k) => !!lastView && (R.WISHES[k]?.check(l, lastView.ctx) === false || (!!R.REVIEW_WISHES[k] && R.reviewConflicts(lastView.ctx.known.get(l.id)?.hints, [k]).length > 0));
+  const breaks = (l, k) => !!lastView && (R.WISHES[k]?.check(l, lastView.ctx) === false || (!!R.REVIEW_WISHES[k] && R.reviewConflicts(lastView.ctx.known.get(l.id)?.hints, [k], lastView.ctx.known.get(l.id)?.subRatings).length > 0));
   const musts = () => (quick.must || []).filter(k => quick.wishes.includes(k));
   const passes = l => !musts().some(k => breaks(l, k)) && passesFilters(l, filters);
   const passesFilters = (l, filters) => R.filterListings([l], { minRating: !!filters.rating, inBudget: !!filters.budget, enoughBeds: !!filters.beds, favorite: !!filters.fav, lux: !!filters.lux, luxUnknown: !!filters.luxUnknown, lowFees: !!filters.lowFees }).length === 1;

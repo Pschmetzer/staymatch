@@ -351,9 +351,12 @@
   };
   // hints.js wird im Browser nach rank.js geladen, deshalb erst beim Aufruf holen
   const H = () => root.StayMatchHints || (require('./hints.js'), root.StayMatchHints);
-  function reviewConflicts(hints, wishes) {
+  // R7-519: Airbnbs Teilnote (von der Unterkunftsseite) schlägt den Wunsch „sauber“, auch ohne Klage im Text
+  const CLEAN_MIN = 4.6;
+  function reviewConflicts(hints, wishes, sub) {
     const out = [];
     for (const k of wishes || []) {
+      if (k === 'clean' && sub?.clean != null && sub.clean < CLEAN_MIN) out.push(t('rank.rw.subClean', { v: sepNum(sub.clean, 1) }));
       const w = REVIEW_WISHES[k]; if (!w || !hints?.length) continue;
       const bad = H().findWarning(hints, w[1]);
       if (bad) out.push(t('rank.rw.conflict', { w: w[0], bad: bad.replace('⚠️ ', '') }));
@@ -593,6 +596,7 @@
       (parts.rating < 0.35 ? short.warn : short.why).push(`⭐ ${sepNum(l.rating, 2)}`);
     } else if (l.isNew) { warn.push(t('rank.rating.new')); short.warn.push(t('rank.rating.newShort')); }
     else { warn.push(t('rank.rating.unread')); short.warn.push(t('rank.rating.unreadShort')); }
+    for (const c of reviewConflicts(null, ctx.wishes, known?.subRatings)) warn.push(c);
     for (const x of wish.hit) why.push(`✓ ${x}`);
     for (const x of wish.miss) { warn.push(t('rank.wish.miss', { x })); short.warn.push(x); }
     const fake = fakeReviewHint(l);
