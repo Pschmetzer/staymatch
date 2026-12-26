@@ -41,16 +41,17 @@
   }
 
   // Punkt-Check (R5-161): beliebige Stellen wie Viertel bewerten. Bezug für die Normierung sind die schon bewerteten Viertel,
-  // deren Werte sich dadurch nicht ändern. o: { r, geo, anchor, ppl, fairness }. MIN_PLACES: darunter sagt die Wertung nichts.
+  // deren Werte sich dadurch nicht ändern. o: { r, geo, anchor, extras, checkin, ppl, fairness }. MIN_PLACES: darunter sagt die Wertung nichts.
   const MIN_PLACES = 10;
-  function scorePoints(areas, pois, points, { r, geo, anchor, ppl, fairness }) {
+  function scorePoints(areas, pois, points, { r, geo, anchor, extras, checkin, ppl, fairness }) {
     const SM = root.StayMatch, pts = points.map(p => ({ lat: p.lat, lon: p.lon }));
     SM.scoreAreas(pts, pois, r, areas);
-    SM.annotateCentre(pts, geo);
+    SM.annotateCentre(pts, geo, r);
     SM.annotateAnchor(pts, anchor || null);
+    SM.annotateBonus(pts, pois, extras || [], r, checkin);
     for (const a of pts) {
       a.group = SM.groupScore(a.norm, ppl, fairness);
-      a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest);
+      a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r);
       a.places = Object.values(a.counts).reduce((x, y) => x + y, 0);
     }
     return pts;
