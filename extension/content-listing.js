@@ -154,6 +154,9 @@
     if (left()) return;
     const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
     const { _readOk, _missing, reviewTexts, ...data } = roomData(id);
+    // R5-176: Endpreis inkl. Gebühren nur mit Reisedaten merken, sonst ließe er sich keiner Suche zuordnen
+    const trip0 = P.searchParams(location.href);
+    if (data.stayTotal && trip0.checkin && trip0.checkout) data.finalPrice = { total: data.stayTotal, currency: data.currency || null, checkin: trip0.checkin, checkout: trip0.checkout, guests: trip0.guests || null, at: Date.now() };
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));

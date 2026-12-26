@@ -46,6 +46,7 @@
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
     booked: v => isObj(v) ? pick(BOOKED, v) : undefined,
+    finalPrice: v => isObj(v) ? pick({ total: num, currency: str(10), checkin: str(10), checkout: str(10), guests: num, at: num }, v) : undefined,
   };
   const TRIP_FIELDS = {
     savedAt: num, city: str(80), checkin: str(10), checkout: str(10), nights: num, budget: num, wishes: strs(30, 40),
@@ -157,7 +158,7 @@
 
   // Teilen-Export: alles Persönliche raus (Notiz, Gastgeber-Kennung, Preisverlauf mit Reisedaten, Buchung,
   // Reisedaten, Besuchsspuren, fremde Bewertungstexte).
-  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visitAt', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'wasPrice', 'tags'];
+  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visitAt', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'wasPrice', 'tags', 'finalPrice'];
   function sanitizeListings(ls) {
     return Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v || {}).filter(([f]) => !PRIVATE_FIELDS.includes(f)))]));
   }

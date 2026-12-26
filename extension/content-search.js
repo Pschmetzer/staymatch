@@ -518,6 +518,14 @@
 
   // R6-34: große Zahl = Preis pro Nacht (aus dem Gesamtpreis geteilt durch die Nächte), klein darunter Gesamtpreis und pro Person.
   // Nur ein Gesamtpreis ohne Nächtezahl: dann steht der groß da.
+  // R5-176: Endpreis aus dem Buchungsbereich der Detailseite; gilt nur für dieselben Daten und Gäste
+  function finalPriceLine(l) {
+    const sp = P.searchParams(location.href);
+    if (!sp.checkin || !sp.checkout || l.monthly) return null;
+    const f = lastView?.items?.find(i => i.id === l.id)?.finalPrice;
+    const same = f && f.checkin === sp.checkin && f.checkout === sp.checkout && (!f.guests || !sp.guests || f.guests === sp.guests);
+    return h('div', { class: 'muted final' }, same ? t('search.final.known', { p: R.money(f.total, f.currency || l.currency), d: I18n.date(f.at, { day: '2-digit', month: '2-digit' }) }) : t('search.final.check'));
+  }
   function priceBlock(l, nights) {
     if (l.totalPrice == null) return null;
     const M = v => R.money(v, l.currency);
@@ -797,6 +805,7 @@
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         // R6-34 (main): großer Preis pro Nacht; R6-123: der Preistext der Wertung steht nur hier, nicht doppelt in der Liste
         priceBlock(l, ctx.nights),
+        finalPriceLine(l),
         // R6-12: „unbekannt“ sagen statt schweigen, aber nur, wenn nach Luxus gefragt ist; über den 3 Zeilen, damit es nie im Aufklapper verschwindet
         (quick.wishes.includes('luxury') || filters.lux) && l.rank.luxury?.state === null ? h('div', { class: 'muted lux-unknown' }, t('search.lux.unknown')) : null,
         voteButtons(l),

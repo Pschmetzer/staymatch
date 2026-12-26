@@ -5,6 +5,9 @@
   const I = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : null);
   if (!I) return;
   I.add('de', {
+    'search.final.known': 'Endpreis inkl. Gebühren: {p} (Detailseite, {d})',
+    'search.final.check': 'Endpreis auf Detailseite prüfen',
+    'popup.final': 'Endpreis {p} ({a} bis {b})',
     'hints.l.sauber': 'sauber',
     'hints.l.location': 'Lage',
     'hints.l.Gastgeber': 'Gastgeber',
@@ -1270,6 +1273,9 @@
     //@@de@@
   });
   I.add('en', {
+    'search.final.known': 'Final price incl. fees: {p} (listing page, {d})',
+    'search.final.check': 'Check the final price on the listing page',
+    'popup.final': 'Final price {p} ({a} to {b})',
     'hints.l.sauber': 'clean',
     'hints.l.location': 'location',
     'hints.l.Gastgeber': 'host',
