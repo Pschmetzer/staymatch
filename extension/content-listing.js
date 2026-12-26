@@ -290,6 +290,8 @@
     const rt = roomTexts.get(item.id) || item.reviewTexts || [], out = { quota: null, warn: [], info: [] };
     const cs = H.criticalShare?.(rt);
     if (cs) out.quota = (cs.single ? t('room.rv.single', { total: cs.total }) : t('room.rv.critical', { critical: cs.critical, total: cs.total }));
+    const pr = H.politeReviews?.(rt);
+    if (pr) out.info.push(t('room.rv.polite', { polite: pr.polite, five: pr.five }));
     const den = H.reviewDensity(roomAllTexts.get(item.id), item.reviewCount);
     if (den) {
       const since = new Date(den.since).toLocaleDateString(I18n.locale(), { month: '2-digit', year: 'numeric', timeZone: 'UTC' });
