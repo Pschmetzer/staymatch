@@ -875,7 +875,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 ## I. Popup 🧩
 727. [x] 🟠 Einzelnen Eintrag löschen. (S) Status: PR, „Löschen“ je Eintrag im Verlauf, mit Rückgängig [dc-task:0842167917]
 728. [x] 🟠 Suchfeld im Verlauf. (S) Status: erledigt, bereits auf main (popup.html #search: Titel, Ort, Notiz, Etiketten; in Verlauf, Gefällt mir und Nein) [dc-task:4072291084]
-729. 🟠 Sortieren nach Preis, Sterne, zuletzt gesehen. (S)
+729. [x] 🟠 Sortieren nach Preis, Sterne, zuletzt gesehen. (S) Status: erledigt, bereits auf main (Auswahl „Sortieren“: zuletzt gesehen, Preis, Note = Airbnb-Sterne, gebucht zuerst) [dc-task:0675260876]
 730. 🟠 Notiz im Popup bearbeiten. (S)
 731. 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S)
 732. 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S)
