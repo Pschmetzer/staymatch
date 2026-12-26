@@ -11,6 +11,8 @@ test('jede Vorab-Stadt hat einen Text in beiden Sprachen', () => {
   for (const file of new Set(Object.values(index))) {
     const c = info.cities[file.replace('.json', '')];
     assert.ok(c?.intro.de && c.intro.en, file);
+    const night = info.countries[c.country]?.night;
+    assert.ok(night?.de && night.en, `${file}: Ausgeh-Zeiten`);
   }
 });
 
@@ -27,6 +29,7 @@ test('App: nach der Suche steht der Aufbau der Stadt da, aufklappbar, und wechse
   await until(() => !$('cityInfo').hidden);
   assert.match($('cityInfo').querySelector('summary').textContent, /Barcelona kurz erklärt/);
   assert.match($('cityInfo').textContent, /Eixample/);
+  assert.match($('cityInfo').textContent, /Ausgehen in Spanien: .*Mitternacht/);
   $('cityInfo').open = true;
   await search(w, 'Wien');
   await until(() => /Wien/.test($('cityInfo').textContent));

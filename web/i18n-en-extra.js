@@ -268,6 +268,7 @@
     'Hotel': 'Hotel',
     'Du bist wieder online. Mit „Nochmal versuchen“ startest du die Suche.': 'You are back online. “Try again” starts the search.',
     '{city} kurz erklärt': '{city} in brief',
+    'Ausgehen in {country}': 'Going out in {country}',
     'Gespeicherte Städte': 'Saved cities',
     'Unbenannter Ort': 'Unnamed place',
     '{name} löschen': 'Delete {name}',

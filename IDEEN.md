@@ -1027,7 +1027,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## W. Inhalte je Stadt 🗺️
 850. [x] 🟢 Kurze Einführung pro Stadt: wie sie aufgebaut ist (Altstadt, Strand, Hügel, Fluss). (M) [dc-task:2741404681] Status: PR. Aufklappbarer Kasten „… kurz erklärt“ über den Ergebnissen, 18 Vorab-Städte, DE und EN.
-851. 🟢 Ausgeh-Zeiten je Land („In Spanien geht vor Mitternacht niemand in den Club“). (S)
+851. [x] 🟢 Ausgeh-Zeiten je Land („In Spanien geht vor Mitternacht niemand in den Club“). (S) [dc-task:2079792556] Status: PR. Ausgeh-Zeiten je Land im Kasten „… kurz erklärt“.
 852. 🟢 Viertel-Namen richtig aussprechen (Lautschrift oder Audio aus Wikimedia). (S)
 
 ---
