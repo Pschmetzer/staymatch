@@ -893,7 +893,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 742. 🔵 Viertel-Werte als offene Daten veröffentlichen? Dann gilt ODbL „Share-Alike“. Vorher entscheiden. (S)
 
 ## K. Tests, CI, Code 📦
-743. 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S)
+743. [x] 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S) Status: PR, die Funktion liegt schon in `extension/hints.js` (ohne `chrome.*`), die drei Fälle stehen in `tests/parse-rank-hints.test.js`; in dieser PR behoben: `hints.js` ließ sich auf main nicht laden (Datums-Block doppelt) [dc-task:3774604478]
 744. 🟠 Test für `safeUrl` mit fremder Domain. (S)
 745. 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S)
 746. 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S)
