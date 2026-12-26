@@ -23,6 +23,15 @@ test('R7-722: Sehenswürdigkeiten ohne Eintritt zählen für Backpacker extra, h
   assert.ok(SM.breakdown(many.norm, SM.weightsOf(backpacker), points(many, backpacker), backpacker).some(x => x.key === 'free' && x.pts === 5));
 });
 
+test('R7-723: Hochschule im Umkreis gibt Backpackern 3 Punkte, egal wie viele Gebäude', () => {
+  const uni = { ...at(0.001), kind: 'university' }, none = scored([]), two = scored([], [uni, uni]), far = scored([], [{ ...at(0.05), kind: 'university' }]);
+  assert.equal(points(two, backpacker), points(none, backpacker) + 3);
+  assert.equal(points(far, backpacker), points(none, backpacker));
+  assert.equal(points(two, chill), points(none, chill));
+  assert.equal(sum(two, backpacker), points(two, backpacker));
+  assert.match(C.overpassQuery([1, 2, 3, 4]), /\|university\)/);
+});
+
 test('Neue Spalten sind optional und werden abgefragt', () => {
   assert.ok(C.FIELDS.includes('fee') && C.OPTIONAL_FIELDS.includes('fee'));
   assert.match(C.overpassQuery([1, 2, 3, 4]), /,fee;true;/);

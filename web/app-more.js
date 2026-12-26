@@ -17,6 +17,8 @@
     const free = a.bonus?.free;
     const gratis = free === 1 ? t('1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)') : t('{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)', { n: free });
     if (free && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🆓 ${gratis}</div>`);
+    const campus = t('Hochschule im Umkreis: oft günstiges Essen und junges Publikum');
+    if (a.bonus?.uni && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🎓 ${campus}</div>`);
     const x = I.accessFacts(a, d.pois, v.r);
     if (x.stepFree) {
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });

@@ -227,23 +227,25 @@
     }
     return areas;
   }
-  // Bonuspunkte aus Angaben, die nicht in jeder Datei stehen (R7-722). Ohne die Angaben: kein Bonus, keine Zeile.
+  // Bonuspunkte aus Angaben, die nicht in jeder Datei stehen (R7-722, R7-723). Ohne die Angaben: kein Bonus, keine Zeile.
   // Sie zählen nur für passende Personen, nie bei eigenen Reglern.
-  const FREE_MAX = 5;
+  const FREE_MAX = 5, UNI_POINTS = 3;
   const isBudget = p => !!p && !p.custom && (p.type === 'backpacker' || p.type2 === 'backpacker');
   function annotateBonus(areas, pois, extras, r = RADIUS.area) {
     const free = pois.filter(p => p.cat === 'sights' && p.tags && p.tags.fee === 'no');
+    const uni = (extras || []).filter(x => x.kind === 'university');
     const count = (a, list) => list.reduce((n, p) => n + (Math.abs(p.lat - a.lat) <= r / 111320 * 1.1 && distM(a, p) <= r ? 1 : 0), 0);
     for (const a of areas) {
-      a.bonus = { free: count(a, free) };
+      a.bonus = { free: count(a, free), uni: count(a, uni) > 0 }; // Campus-Gebäude einzeln eingetragen: nur „gibt es“ zählt
       if (a.norm) Object.defineProperty(a.norm, 'bonus', { value: a.bonus, enumerable: false, configurable: true, writable: true });
     }
     return areas;
   }
-  const freeLabel = () => t('Ohne Eintritt');
+  const freeLabel = () => t('Ohne Eintritt'), uniLabel = () => t('Hochschule in der Nähe');
   function bonusHits(norm, person) {
     const b = norm.bonus, out = [];
     if (b && b.free && isBudget(person)) out.push({ key: 'free', label: freeLabel(), pts: Math.min(FREE_MAX, b.free) });
+    if (b && b.uni && isBudget(person)) out.push({ key: 'uni', label: uniLabel(), pts: UNI_POINTS });
     return out;
   }
 
