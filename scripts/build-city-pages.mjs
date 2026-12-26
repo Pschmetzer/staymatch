@@ -509,6 +509,17 @@ ${cities.map(c => `- [${c.name}](${BASE}/staedte/${c.slug}) ([English](${BASE}/e
 `;
 }
 
+// Zähler auf den Startseiten: Städte und Viertel aus den Daten, zwischen den Markern <!--zaehler--> (nie von Hand ändern)
+export function renderCounter(lang, items) {
+  const areas = items.reduce((n, x) => n + x.r.areas, 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
+  return lang === 'de' ? `${items.length} Städte, ${areas} Viertel bewertet.` : `${items.length} cities, ${areas} neighborhoods scored.`;
+}
+export function setCounter(html, text) {
+  const re = /(<!--zaehler-->)[^<]*(<!--\/zaehler-->)/;
+  if (!re.test(html)) throw new Error('Marker <!--zaehler--> fehlt');
+  return html.replace(re, (_, a, b) => a + text + b);
+}
+
 export function build({ check = false } = {}) {
   const dir = path.join(web, 'data'), outDir = path.join(web, 'staedte');
   const files = readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json').sort();
@@ -528,6 +539,10 @@ export function build({ check = false } = {}) {
   put(path.join(web, 'en', 'cities.html'), renderOverview('en', items.slice().sort((a, b) => a.c.enName.localeCompare(b.c.enName))), 'en/cities.html');
   put(path.join(web, 'sitemap.xml'), renderSitemap(cities), 'sitemap.xml');
   put(path.join(web, 'llms.txt'), renderLlms(cities), 'llms.txt');
+  for (const [page, lang] of [['index.html', 'de'], ['en.html', 'en']]) {
+    const target = path.join(web, page);
+    put(target, setCounter(readFileSync(target, 'utf8'), renderCounter(lang, items)), page);
+  }
   return { files: files.length, stale };
 }
 

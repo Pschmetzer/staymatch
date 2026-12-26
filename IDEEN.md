@@ -561,7 +561,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 461. 🟠 „So funktioniert's“ mit kurzen Loop-Animationen je Schritt. (M)
 462. 🟠 Abschnitt „Für wen?“ (Junggesellenabschied, Städtetrip, Familie, Firmen-Offsite) mit je einem Beispiel. (S)
 463. 🟠 Stimmen von echten Nutzerinnen erst, wenn es sie gibt. Bis dahin keine erfundenen Zitate. (—)
-464. 🟠 Zähler „X Städte, Y Viertel bewertet“ aus echten Daten. (S)
+464. [x] 🟠 Zähler „X Städte, Y Viertel bewertet“ aus echten Daten. (S) Status: PR (Startseite DE/EN, Abschnitt Städte; `scripts/build-city-pages.mjs` rechnet die Zahlen aus `web/data`, `--check` meldet veraltete) [dc-task:0623285750]
 465. 🟠 Newsletter/Warteliste fürs Web-Store-Release (ohne Tracking, z. B. Formular-Dienst in der EU). (S)
 466. 🟠 Lade-Performance: Inline-CSS ok, Schrift selbst hosten, `font-display: swap`, Bilder nur wo nötig. Ziel Lighthouse ≥ 95. (S)
 467. 🟠 Barrierefreiheit: Kontraste (`--dim` auf `--bg` ist knapp), `aria-label` für Beispielgrafik, Fokusreihenfolge, `prefers-reduced-motion` prüfen. (S)

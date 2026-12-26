@@ -155,6 +155,7 @@ section.block { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .eyebrow { color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -.03em; font-weight: 500; margin: 12px 0 18px; max-width: 760px; }
 .intro { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0 0 56px; }
+.zaehler { font-weight: 600; margin: -40px 0 32px; }
 
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
 @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
