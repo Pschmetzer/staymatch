@@ -11,6 +11,7 @@ for (const [og, want] of [
   ['Loft am Park - Wohnungen zur Miete in Berlin, Berlin, Deutschland - Airbnb', 'Loft am Park'],
   ['Loft - mit Balkon - Ferienwohnungen in Berlin – Airbnb', 'Loft - mit Balkon'],
   ['Loft - mit Balkon - Airbnb', 'Loft - mit Balkon'],
+  ['Loft am Park · Airbnb', 'Loft am Park'],
   ['Loft - mit Balkon', 'Loft - mit Balkon'],
 ]) {
   test(`R6-142: Titel „${og}“`, { skip }, async () => {
