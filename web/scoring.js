@@ -713,11 +713,25 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas }) {
+  // Highlights eines Viertels fürs Plugin: je bis zu 2 benannte Bars, Parks/Strände und Sehenswürdigkeiten um das Zentrum,
+  // Bekanntes (wikidata) zuerst. Das Plugin zeigt je Unterkunft die Entfernung zum jeweils näheren.
+  const SPOTS = { party: () => true, chill: p => !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach'), sights: () => true };
+  function tripSpots(a, pois, radius = RADIUS.area) {
+    const reach = radius * 1.875, near = []; // wie die Reichweite der Sehenswürdigkeiten in der Wertung
+    for (const p of pois) {
+      if (!p.name || !SPOTS[p.cat] || !SPOTS[p.cat](p) || Math.abs(p.lat - a.lat) > reach / 111000) continue;
+      const d = distM(a, p);
+      if (d <= (p.cat === 'sights' ? reach : radius)) near.push({ p, d, known: p.tags && p.tags.wikidata ? 1 : 0 });
+    }
+    near.sort((x, y) => y.known - x.known || x.d - y.d);
+    return Object.keys(SPOTS).flatMap(k => [...new Map(near.filter(x => x.p.cat === k).map(x => [x.p.name, x.p])).values()].slice(0, 2)
+      .map(p => ({ k, name: p.name.slice(0, 60), lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5) })));
+  }
+  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois, radius }) {
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
       areas: areas.map(a => {
         const j = a.group.scores.indexOf(a.group.min);
-        return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };
+        return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null, ...(pois ? { spots: tripSpots(a, pois, radius) } : {}) };
       }) };
   }
 

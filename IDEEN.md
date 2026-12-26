@@ -27,7 +27,7 @@ Ideen dazu:
 7. ✅ 🟢 Ergebnisse als Shortlist an die Gruppe teilen (Link mit Top 5). (M) [x] Status: PR, Knopf „Link mit Top 5“ im Panel; web/shortlist.html zeigt die Liste, alles steht hinter # (kein Server) [dc-task:2273709914]
 8. ✅ 🟢 Bayes-Sterne: 5,0 bei 3 Bewertungen zählt weniger als 4,9 bei 300. (S)
 9. ✅ 🟢 Echter Preis pro Person inkl. Gebühren, wenn Airbnb „Gesamtpreis“ anzeigt. (S)
-10. 🟢 Entfernung jeder Unterkunft zu den Highlights des Viertels (Bars, Park, Sehenswürdigkeit) anzeigen. (S)
+10. ✅ 🟢 Entfernung jeder Unterkunft zu den Highlights des Viertels (Bars, Park, Sehenswürdigkeit) anzeigen. (S) [x] Status: PR, Zeile „In der Nähe (Luftlinie)“ auf Such- und Unterkunftsseite; die Orte kommen mit der Reise aus dem Viertel-Finder [dc-task:4066429050]
 
 ---
 
