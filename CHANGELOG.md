@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Popup: Einträge pflegen, Vorstellungs-Entwurf (IDEEN 726, 727, 730, 732, 733)
+- Plugin: Auf der Unterkunftsseite gibt es einen Entwurf für die Vorstellung beim Gastgeber, zum Anpassen und Kopieren. Gesendet wird nichts.
+- Plugin: Im Popup lässt sich ein einzelner Eintrag löschen (mit Rückgängig) und seine Notiz bearbeiten.
+- Plugin: Der Preisverlauf steht als kleine Linie am Eintrag, „Was ist gespeichert?“ nennt den belegten Speicher.
+
 ### Viertel-Finder: Reiseplanung (IDEEN 817 bis 825)
 - Personen oder ganze Typen ein- und ausschalten („Wer fährt mit?“), ohne neu zu suchen.
 - Je Person „Ab wann schläfst du?“; daraus ergibt sich, wie sehr Lärm zählt.

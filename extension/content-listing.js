@@ -250,6 +250,41 @@
       setTimeout(() => reread(id), T.roomRetry ?? 4000);
     }
   }
+  // 726: ehrlicher Entwurf an den Gastgeber. Nur was die Seite und deine Reise hergeben, nichts Erfundenes; gesendet wird nie.
+  const introDrafts = new Map(); // offen je Unterkunft: der (ggf. geänderte) Text übersteht den Neuaufbau
+  function introText(sp = {}, people = null) {
+    const day = d => I18n.date(d + 'T12:00:00', { day: '2-digit', month: '2-digit', year: 'numeric' }); // Mittag: kein Zeitzonen-Sprung
+    const solo = people === 1;
+    const lines = [t('intro.hello'), '', solo ? t('intro.who.solo') : people > 1 ? t('intro.who.group', { k: people }) : t('intro.who.unknown')];
+    if (sp.checkin && sp.checkout && sp.nights > 0) lines.push(t(solo ? 'intro.when.solo' : 'intro.when', { n: sp.nights, from: day(sp.checkin), to: day(sp.checkout) }));
+    const also = ['children', 'infants', 'pets'].filter(k => sp[k] > 0).map(k => t('intro.with.' + k, { n: sp[k] }));
+    if (also.length) lines.push(t('intro.also', { list: also.join(', ') }));
+    lines.push('', t('intro.ask'), t('intro.bye'));
+    return lines.join('\n');
+  }
+  T.introText = introText;
+  function introBox(item, ctx) {
+    const box = h('div', {});
+    const toggle = h('button', { 'data-key': 'intro', 'aria-expanded': 'false', onclick: () => {
+      if (introDrafts.has(item.id)) introDrafts.delete(item.id); else introDrafts.set(item.id, introText(ctx.sp, ctx.people));
+      fill();
+      box.querySelector('textarea')?.focus();
+    } }, t('intro.button'));
+    const fill = () => {
+      const open = introDrafts.has(item.id);
+      toggle.setAttribute('aria-expanded', String(open));
+      box.replaceChildren(h('div', { class: 'row' }, toggle));
+      if (!open) return;
+      const text = h('textarea', { 'data-key': 'introtext', 'aria-label': t('intro.aria'), style: 'height:150px' });
+      text.value = introDrafts.get(item.id);
+      text.oninput = () => introDrafts.set(item.id, text.value);
+      const copy = h('button', { 'data-key': 'introcopy', onclick: async e => { e.target.textContent = (await copyText(text.value)) ? t('panel.copied') : t('panel.notPossible'); } }, t('intro.copy'));
+      box.append(text, h('div', { class: 'row' }, copy), h('div', { class: 'muted' }, t('intro.hint')));
+    };
+    fill();
+    return box;
+  }
+
   // R7-518: null/Fehler (Service Worker nicht erreichbar) zählt nicht als „fehlt“
   async function mayNotify() {
     try { return (await chrome.runtime.sendMessage({ type: 'sm-revisit-status' }))?.ok !== false; } catch { return true; }
@@ -613,6 +648,7 @@
         h('button', { 'data-key': 'revisit', class: item.revisit ? 'on' : '', 'aria-pressed': String(!!item.revisit), onclick: setRevisit }, t(item.revisit ? 'room.revisit.on' : 'room.revisit'))),
       ctx.revisitBlocked ? h('div', { class: 'muted', role: 'status' }, t('room.revisit.blocked'), ' ', h('button', { onclick: () => chrome.runtime.sendMessage({ type: 'sm-options' }) }, t('room.revisit.options'))) : null,
       h('div', { class: 'row' }, h('button', { 'data-key': 'group', title: t('room.group.title'), onclick: async e => { e.target.textContent = (await copyText(voteText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.group.button'))),
+      introBox(item, ctx),
       h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...[...quickTags, ...tags.filter(t => !quickTags.includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, `${tagMark(item, t)} ${t}`)), tagInput),
       h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
       note,

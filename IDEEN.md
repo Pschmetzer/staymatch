@@ -870,16 +870,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 723. 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S)
 724. 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S)
 725. 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S)
-726. 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S)
+726. [x] 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S) Status: PR, Knopf „Vorstellung an den Gastgeber“ auf der Unterkunftsseite: änderbarer Entwurf zum Kopieren, nichts wird gesendet [dc-task:2092712878]
 
 ## I. Popup 🧩
-727. 🟠 Einzelnen Eintrag löschen. (S)
-728. 🟠 Suchfeld im Verlauf. (S)
-729. 🟠 Sortieren nach Preis, Sterne, zuletzt gesehen. (S)
-730. 🟠 Notiz im Popup bearbeiten. (S)
-731. 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S)
-732. 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S)
-733. 🟠 Preisverlauf als kleine Linie. (S)
+727. [x] 🟠 Einzelnen Eintrag löschen. (S) Status: PR, „Löschen“ je Eintrag im Verlauf, mit Rückgängig [dc-task:0842167917]
+728. [x] 🟠 Suchfeld im Verlauf. (S) Status: erledigt, bereits auf main (popup.html #search: Titel, Ort, Notiz, Etiketten; in Verlauf, Gefällt mir und Nein) [dc-task:4072291084]
+729. [x] 🟠 Sortieren nach Preis, Sterne, zuletzt gesehen. (S) Status: erledigt, bereits auf main (Auswahl „Sortieren“: zuletzt gesehen, Preis, Note = Airbnb-Sterne, gebucht zuerst) [dc-task:0675260876]
+730. [x] 🟠 Notiz im Popup bearbeiten. (S) Status: PR, „Notiz bearbeiten“ je Eintrag (Speichern, Abbrechen, Esc, Strg+Enter) [dc-task:1371324009]
+731. [x] 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S) Status: erledigt, bereits auf main (Reiter „Empfehlungen“: Link „Suche wieder öffnen“ aus lastSearch.url, nur Airbnb-Suchadressen) [dc-task:1358501413]
+732. [x] 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S) Status: PR, erste Zeile unter „Was ist gespeichert?“ (getBytesInUse) [dc-task:3832835368]
+733. [x] 🟠 Preisverlauf als kleine Linie. (S) Status: PR, kleine Linie je Eintrag im Popup-Verlauf (nur Preise derselben Reise, ab zwei) [dc-task:0798531805]
 734. 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S)
 735. 🟠 Tabs mit Pfeiltasten bedienbar, `aria-controls` und `tabpanel`. (S)
 736. 🟠 Bilder mit `referrerpolicy="no-referrer"` laden. (S)
@@ -894,8 +894,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## K. Tests, CI, Code 📦
 743. 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S)
-744. 🟠 Test für `safeUrl` mit fremder Domain. (S)
-745. 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S)
+744. [x] 🟠 Test für `safeUrl` mit fremder Domain. (S) Status: PR, tests/dc-safe-url.test.js prüft safeUrl direkt mit fremden Domains [dc-task:2715371329]
+745. [x] 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S) Status: erledigt, bereits auf main (tests/scoring-share-link.test.js: Umlaute, ß und Emoji im Namen, hin und zurück) [dc-task:2455199543]
 746. 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S)
 747. 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S)
 748. 🟠 Tests für `tasteFrom` und `tasteScore`. (S)
