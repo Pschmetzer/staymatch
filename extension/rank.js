@@ -116,16 +116,18 @@
   };
 
   // R6-135: gespeichert wird nur, wie viele Bewertungstexte gelesen wurden und wie viele davon doppelt sind
-  const reviewDupStats = texts => ({ n: texts.length, dup: texts.length - new Set(texts.map(x => norm(x))).size });
+  // R7-537: mono = kurz und nur eine Sprache; hints.js lädt nach rank.js, darum erst beim Aufruf holen
+  const reviewDupStats = texts => ({ n: texts.length, dup: texts.length - new Set(texts.map(x => norm(x))).size,
+    ...(root.StayMatchHints?.monoShort(texts) ? { mono: true } : {}) });
 
   // Nr. 201: grobe Heuristik, KEIN Beweis. Nur ein Hinweis zum Gegenprüfen.
   function fakeReviewHint(l) {
     if (l.rating == null) return null;
     const n = l.reviewCount || 0;
-    if (l.rating >= 4.95 && n > 0 && n < 8) return t('rank.fake.top', { n });
     const s = Array.isArray(l.reviewTexts) ? reviewDupStats(l.reviewTexts) : l.reviewDup;
-    if (s && s.n >= 6 && s.dup / s.n >= 0.3) return t('rank.fake.dup');
-    return null;
+    const hint = l.rating >= 4.95 && n > 0 && n < 8 ? t('rank.fake.top', { n }) : s && s.n >= 6 && s.dup / s.n >= 0.3 ? t('rank.fake.dup') : null;
+    // R7-537: eine Sprache und kurze Texte verstärken einen Verdacht, lösen aber allein keinen aus
+    return hint && s?.mono ? `${hint}. ${t('rank.fake.mono')}` : hint;
   }
 
   // Nr. 291: Betrugsmuster als vorsichtige Warnung; erwartet die Funktion scamSignals aus parse.js oder eigene Liste

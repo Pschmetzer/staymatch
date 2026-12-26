@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Plugin: Notizvorlagen, „nur neue“, Grenzlage (R8-A20, A23, A24)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Bewertungs-Signale und Plaketten (R7-521, R7-534 bis R7-538, R7-540)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: „3 Gäste kamen wieder“ zählt Gäste; die Kritik-Quote steht direkt unter den Sternen.&lt;/li&gt;
+&lt;li&gt;Plugin: Meldet eine neuere Bewertung Renovierung oder neue Matratzen, gelten ältere Warnungen dazu als evtl. überholt.&lt;/li&gt;
+&lt;li&gt;Plugin: Der Gästemix wird mit deiner Gruppe verglichen; bei vollständig geladenen Bewertungen auch Bewertungen pro Monat und lange Pausen.&lt;/li&gt;
+&lt;li&gt;Plugin: Kurze Texte in nur einer Sprache verstärken den Hinweis auf auffällige Bewertungen; verlorene Plaketten werden mit Datum gemeldet.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: Notizvorlagen, „nur neue“, Grenzlage (R8-A20, A23, A24)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Auf der Unterkunftsseite hängen Vorlagen-Knöpfe eine Zeile an die Notiz an.&lt;/li&gt;
 &lt;li&gt;Neuer Filter „nur neue“ blendet schon angesehene Unterkünfte aus.&lt;/li&gt;
