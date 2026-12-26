@@ -382,7 +382,7 @@ Ideen dazu:
 324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L)
 325. 🟢 Kurzvideo-Export (Reel) der Top-3-Viertel für den Gruppenchat (OpenMontage). (M)
 326. 🟢 Apple-/Google-Wallet-Karte mit Adresse und Check-in-Code. (M)
-327. 🟢 Offline-Karte des Viertels für die Reise. (M)
+327. ✅ 🟢 Offline-Karte des Viertels für die Reise. (M) Status: PR (Knopf „Offline-Karte speichern“ je Ergebnis: SVG-Datei aus den Kartendaten, ohne Straßen, weil OpenStreetMap das Herunterladen von Kacheln untersagt) [dc-task:0172315791]
 328. 🟢 Telegram-Bot für Preisalarme. (M)
 329. 🟢 iOS-App (SwiftUI) mit Share-Extension: Airbnb-Link teilen → Bewertung. (L) [rejected: Ein geteilter Link enthält keine Preise, Sterne oder Betten. Die App müsste die Airbnb-Seite selbst laden und auslesen, was die App-Store-Richtlinie 5.2.2 ohne Erlaubnis des Dienstes nicht zulässt, und wäre eine zweite Codebasis in SwiftUI. Fürs iPhone ist die Safari-Erweiterung (#330) der Weg] [dc-task:1593990213]
 330. 🟢 Safari-Erweiterung für iPhone (Airbnb im mobilen Safari). (L) Status: bereits auf main als Xcode-Konvertierung (scripts/build-safari.sh, siehe #393); der Test in Safari auf dem iPhone steht noch aus, offene Punkte in docs/handy-browser.md [dc-task:3345794125]

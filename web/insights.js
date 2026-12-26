@@ -113,7 +113,71 @@
     return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xml(`StayMatch ${city}`)}</name><description>${xml(ATTRIBUTION)}</description>\n${marks}\n</Document></kml>\n`;
   }
 
-  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, toGeoJSON, toKML, MIN_PLACES };
+  // Offline-Karte eines Viertels (I-327): eigenständige SVG-Datei aus den geladenen Orten, ohne Kartenkacheln.
+  // (Die Kachel-Richtlinie von OpenStreetMap verbietet das Herunterladen für unterwegs; Straßen zeigt die Karte darum nicht.)
+  // o: { r, title, sub, note, scale, north, center, groups: [[Kategorie, Überschrift, Höchstzahl]], name: poi => Anzeigename }
+  const MAP_COLORS = { transit: '#2b86c5', sights: '#6f5be0', food: '#c77f12', party: '#d0334a', chill: '#1f9468', daily: '#8a6d3b' };
+  function offlineMap(area, pois, o) {
+    const SM = root.StayMatch, W = 720, M = 20, S = W - 2 * M, TOP = 84;
+    const ky = 111320, kx = ky * Math.cos(area.lat * Math.PI / 180), px = S / (2 * o.r);
+    const at = p => [(M + S / 2 + (p.lon - area.lon) * kx * px).toFixed(1), (TOP + S / 2 - (p.lat - area.lat) * ky * px).toFixed(1)];
+    const near = pois.filter(p => MAP_COLORS[p.cat]).map(p => ({ p, d: SM.distM(area, p) })).filter(x => x.d <= o.r).sort((a, b) => a.d - b.d);
+    const dots = near.map(({ p }) => { const [x, y] = at(p); return `<circle cx="${x}" cy="${y}" r="3" fill="${MAP_COLORS[p.cat]}" opacity=".55"/>`; }).join('');
+    let n = 0, marks = '';
+    // Nummern dürfen sich nicht verdecken: belegte Stelle → spiralförmig ausweichen, ein Strich zeigt zum wahren Ort
+    const taken = [];
+    const place = (x, y) => {
+      for (let i = 0; ; i++) {
+        const d = i ? 14 + i * 2 : 0, qx = x + d * Math.cos(i * 1.3), qy = y + d * Math.sin(i * 1.3);
+        if (i > 60 || taken.every(([a, b]) => Math.hypot(a - qx, b - qy) >= 19)) { taken.push([qx, qy]); return [qx.toFixed(1), qy.toFixed(1)]; }
+      }
+    };
+    const lists = o.groups.map(([cat, head, max]) => {
+      const seen = new Set(), items = [];
+      for (const { p, d } of near) {
+        const name = p.cat === cat && p.name ? String(o.name ? o.name(p) : p.name) : '';
+        if (!name || seen.has(name) || items.length >= max) continue;
+        seen.add(name);
+        const [tx, ty] = at(p), [x, y] = place(+tx, +ty); n++;
+        if (x !== tx || y !== ty) marks += `<path d="M${tx} ${ty}L${x} ${y}" stroke="${MAP_COLORS[cat]}"/>`;
+        marks += `<circle cx="${x}" cy="${y}" r="9" fill="${MAP_COLORS[cat]}"/><text x="${x}" y="${+y + 3.5}" class="num">${n}</text>`;
+        items.push(`${n}. ${name.length > 32 ? name.slice(0, 31) + '…' : name} (${Math.round(d / 10) * 10} m)`);
+      }
+      return { cat, head, items };
+    }).filter(l => l.items.length);
+    // Legende in zwei Spalten: jede Gruppe kommt in die bisher kürzere
+    const col = [TOP + S + 66, TOP + S + 66];
+    const legend = lists.map(l => {
+      const c = col[1] < col[0] ? 1 : 0, x = M + c * S / 2; let y = col[c];
+      const out = `<circle cx="${x + 6}" cy="${y - 5}" r="6" fill="${MAP_COLORS[l.cat]}"/><text x="${x + 18}" y="${y}" class="h">${xml(l.head)}</text>`
+        + l.items.map(t => `<text x="${x}" y="${(y += 20)}">${xml(t)}</text>`).join('');
+      col[c] = y + 34;
+      return out;
+    }).join('');
+    const H = Math.max(...col) + 40, step = [50, 100, 200, 500, 1000].reduce((best, m) => (m * px <= S / 3 ? m : best), 50), mid = TOP + S / 2;
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${xml(o.title)}">
+<title>${xml(o.title)}</title>
+<style>svg{background:#fbfaf8;font:14px system-ui,sans-serif}text{fill:#17171a}.t{font-size:24px;font-weight:700}.h{font-weight:700}.m{fill:#5c5c66;font-size:13px}.num{fill:#fff;font-size:10px;font-weight:700;text-anchor:middle}.g{fill:none;stroke:#b9b7b0}@media (prefers-color-scheme:dark){svg{background:#0f0f12}text{fill:#f2f2f4}.m{fill:#a9a9b3}.num{fill:#fff}.g{stroke:#4a4a54}}</style>
+<text x="${M}" y="40" class="t">${xml(o.title.length > 52 ? o.title.slice(0, 51) + '…' : o.title)}</text>
+<text x="${M}" y="66" class="m">${xml(o.sub)}</text>
+<rect x="${M}" y="${TOP}" width="${S}" height="${S}" class="g"/>
+<circle cx="${M + S / 2}" cy="${mid}" r="${S / 2}" class="g" stroke-dasharray="6 6"/>
+<circle cx="${M + S / 2}" cy="${mid}" r="${S / 4}" class="g" stroke-dasharray="2 6"/>
+<path d="M${M + S / 2 - 9} ${mid}h18M${M + S / 2} ${mid - 9}v18" class="g" stroke-width="2"/>
+<text x="${M + S - 12}" y="${TOP + S - 12}" class="m" text-anchor="end">${xml(o.center)} ${area.lat.toFixed(5)}, ${area.lon.toFixed(5)}</text>
+<text x="${M + S - 12}" y="${TOP + 22}" class="h" text-anchor="end">↑ ${xml(o.north)}</text>
+<path d="M${M + 12} ${TOP + S - 14}h${(step * px).toFixed(1)}m0 -6v12M${M + 12} ${TOP + S - 20}v12" class="g" stroke-width="2"/>
+<text x="${M + 12}" y="${TOP + S - 26}" class="m">${step} m</text>
+${dots}${marks}
+<text x="${M}" y="${TOP + S + 28}" class="m">${xml(o.note)}</text>
+${legend}
+<text x="${M}" y="${H - 16}" class="m">${xml(ATTRIBUTION)}</text>
+</svg>
+`;
+  }
+
+  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, toGeoJSON, toKML, offlineMap, MIN_PLACES };
   root.StayMatchInsights = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
