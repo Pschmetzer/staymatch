@@ -860,7 +860,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 715. [x] 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S) Status: PR – Panel ist jetzt `role="complementary"` (vorher `region`, nie `dialog`), mit Namen und der Überschrift im Kopf. [dc-task:3326326235]
 716. [x] 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S) Status: PR – Panel: Ränder für Kasten, Kacheln, Pillen und Galerie-Punkte unter `forced-colors`; Plaketten haben einen Rahmen, der nur im Kontrastmodus sichtbar ist. In Chromium mit emuliertem `forced-colors` angesehen, nicht unter Windows. [dc-task:3499910351]
 717. [x] 🟠 Gespeicherte Unterkünfte im Speicher des Content-Scripts vorhalten und über `storage.onChanged` aktualisieren, statt bei jeder Änderung alles zu lesen (`content.js:103`). (S) Schon auf main (R6-137): der Speicher wird je Seite einmal gelesen und über `storage.onChanged` aktuell gehalten (`allListings` in content-common.js, Test in tests/r6-132-141.test.js); die Suchseite führt ihren Stand ebenso nach. [dc-task:0688820056]
-718. 🟠 `getComputedStyle` nicht bei jedem Neuaufbau für jede Karte aufrufen (`content.js:141`). (S)
+718. [x] 🟠 `getComputedStyle` nicht bei jedem Neuaufbau für jede Karte aufrufen (`content.js:141`). (S) Schon auf main: `getComputedStyle` läuft nur beim Anlegen einer neuen Plakette (`if (!b)` in applyBadges, content-search.js), nicht bei jedem Neuaufbau. [dc-task:3057462824]
 719. 🟠 `homepage_url` im Manifest auf die Website. (S)
 
 ## H. Plugin auf der Unterkunftsseite 🧩
