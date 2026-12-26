@@ -341,7 +341,7 @@ Ideen dazu:
 286. [x] 🟢 Lebenshaltungs-Index (Bierpreis, Restaurantpreis) je Stadt. (M) Status: PR (Richtwerte für 18 Städte unter den Ergebnissen) [dc-task:0281394406]
 287. [x] 🟢 Unterkunft vs. Hotel-Vergleich (bei 5 Leuten oft Apartment günstiger, bei 2 Hotel). (M) Status: PR (Rechner „Wohnung oder Hotel?“ unter den Ergebnissen) [dc-task:2160864119]
 288. [x] 🟢 Hostel-Option für kleine Budgets. (S) Status: im offenen PR #297 (Hostelworld-Link unter 50 € pro Person und Nacht oder mit Typ Backpacker); Hostels im Umkreis nennt main schon [dc-task:2301221292]
-289. 🟢 Booking.com-/Vrbo-Ergebnisse parallel. (M)
+289. [x] 🟢 Booking.com-/Vrbo-Ergebnisse parallel. (M) Status: Such-Links auf beide Portale im offenen PR #297 (IDEEN 122); das Auslesen ihrer Ergebnisse im Plugin ist der eigene Punkt R7-397 [dc-task:0877511806]
 290. 🟢 „Last-Minute“-Modus. (M)
 291. 🟢 Erkennung von Fake-Inseraten/Betrugsmustern (Preis viel zu niedrig, neue Accounts, Zahlung außerhalb). (M)
 292. 🟢 Hinweis auf lokale Regeln (Ferienwohnungs-Verbote, Touristensteuer). (S)
