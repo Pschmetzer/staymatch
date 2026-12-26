@@ -103,7 +103,7 @@
   const EN_TYPE = { daily: 'Everyday', party: 'Party', chill: 'Relaxed', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort', quiet: 'Quiet', custom: 'Custom (from the app)' };
   const TX = {
     de: {
-      you: 'Du', person: 'Person', remove: 'Person entfernen', add: '+ Person', quiet: 'Ruhig', easy: 'Mir egal', custom: 'Eigene Regler (aus der App)', verdict: ['passt kaum', 'schwach', 'okay', 'gut', 'sehr gut'],
+      you: 'Du', person: 'Person', remove: 'Person entfernen', add: '+ Person', quiet: 'Ruhig', easy: 'Mir egal', cheap: 'Hauptsache günstig', custom: 'Eigene Regler (aus der App)', verdict: ['passt kaum', 'schwach', 'okay', 'gut', 'sehr gut'],
       loading: (n, t) => `Lade Städtedaten … ${n} von ${t}`, computing: 'Rechne …', done: n => `${n} Städte verglichen. Beste zuerst:`, updated: 'Rangliste aktualisiert.',
       failed: n => `${n} Stadt${n === 1 ? '' : 'e'} konnte${n === 1 ? '' : 'n'} nicht geladen werden und fehlt in der Liste.`, none: 'Keine Städtedaten gefunden. Bitte später erneut versuchen.',
       best: 'Bestes Viertel', also: 'Auch gut', pts: s => `${s} von 100`, open: c => `Viertel in ${c} ansehen`, center: km => `${km} km zum Zentrum`,
@@ -113,7 +113,7 @@
       duel: 'Zwei Städte direkt vergleichen', duelA: 'Stadt A', duelB: 'Stadt B', duelAll: 'alle Städte', good: n => `Gute Viertel wie in der App (ab 65): ${n}`, spread: (a, b) => `Spanne in der Gruppe: ${a}–${b}`,
     },
     en: {
-      you: 'You', person: 'Person', remove: 'Remove person', add: '+ Person', quiet: 'Quiet', easy: 'Easygoing', custom: EN_TYPE.custom, verdict: ['hardly fits', 'weak', 'okay', 'good', 'very good'],
+      you: 'You', person: 'Person', remove: 'Remove person', add: '+ Person', quiet: 'Quiet', easy: 'Easygoing', cheap: 'Cheap above all', custom: EN_TYPE.custom, verdict: ['hardly fits', 'weak', 'okay', 'good', 'very good'],
       loading: (n, t) => `Loading city data … ${n} of ${t}`, computing: 'Calculating …', done: n => `${n} cities compared. Best first:`, updated: 'Ranking updated.',
       failed: n => `${n} cit${n === 1 ? 'y' : 'ies'} could not be loaded and ${n === 1 ? 'is' : 'are'} missing from the list.`, none: 'No city data found. Please try again later.',
       best: 'Best area', also: 'Also good', pts: s => `${s} out of 100`, open: c => `See neighbourhoods in ${c}`, center: km => `${km} km to the centre`,
@@ -164,7 +164,7 @@
   let loaded = null, running = false;
 
   const emoji = k => (SM.PRESETS[k].label.split(' ')[0]);
-  const typeOpts = hasCustom => [...Object.keys(SM.PRESETS).map(k => [k, `${emoji(k)} ${lang === 'en' ? EN_TYPE[k] : SM.PRESETS[k].label.replace(/^\S+\s/, '')}`]), ['quiet', `🤫 ${T.quiet}`], ['easy', `🤷 ${T.easy}`], ...(hasCustom ? [['custom', `⚙️ ${T.custom}`]] : [])];
+  const typeOpts = hasCustom => [...Object.keys(SM.PRESETS).map(k => [k, `${emoji(k)} ${lang === 'en' ? EN_TYPE[k] : SM.PRESETS[k].label.replace(/^\S+\s/, '')}`]), ['quiet', `🤫 ${T.quiet}`], ['easy', `🤷 ${T.easy}`], ['cheap', `💶 ${T.cheap}`], ...(hasCustom ? [['custom', `⚙️ ${T.custom}`]] : [])];
   const typeOf = p => p.custom && !SM.isQuiet(p) ? 'custom' : SM.typeKey(p);
   function renderRows(focusLast) {
     $('rows').innerHTML = people.map((p, i) => `<div class="prow">

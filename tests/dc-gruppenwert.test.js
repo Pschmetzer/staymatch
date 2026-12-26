@@ -68,3 +68,16 @@ test('„Mir egal“: Auswahl, Text und Teilen-Link behalten den Typ; eigene Reg
   SM.setType(p, 'party');
   assert.equal(p.kind, undefined);
 });
+
+test('„Hauptsache günstig“: der Wert folgt der Preislage, nicht den Orten', () => {
+  const geo = { lat: 0, lon: 0 };
+  const areas = [{ lat: 0, lon: 0, norm: { food: 1, transit: 1 }, counts: {} }, { lat: 0, lon: 0.05, norm: {}, counts: {} }];
+  SM.annotateCentre(areas, geo, 800);
+  const p = SM.cleanPerson({ name: 'A', type: 'chill', kind: 'cheap' });
+  const [centre, edge] = areas.map(a => SM.groupScore(a.norm, [p]).total);
+  assert.ok(edge > centre, `${edge} > ${centre}`);
+  const parts = SM.breakdown(areas[1].norm, SM.weightsOf(p), edge, p);
+  assert.ok(parts.some(x => x.key === 'price'));
+  assert.equal(SM.parseGroup('Ada hauptsache günstig')[0].kind, 'cheap');
+  assert.equal(SM.parseGroup(SM.groupText([p]))[0].kind, 'cheap');
+});

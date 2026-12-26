@@ -21,9 +21,11 @@
   }
   // Zusatz-Typen neben den Voreinstellungen: eigene Gewichte und eigene Regel. Eigene Regler oder ein Mischtyp heben sie auf.
   const only = w => Object.fromEntries(Object.keys(CATEGORIES).map(k => [k, w[k] || 0]));
-  const KIND_W = { easy: only({ food: 0.3, transit: 0.3, chill: 0.2, sights: 0.2 }) };
-  const KIND_NAMES = { easy: ['🤷', () => t('Mir egal'), () => t('Passt sich an: zählt nur im Schnitt, nie als unzufriedenste Person.')] };
+  const KIND_W = { easy: only({ food: 0.3, transit: 0.3, chill: 0.2, sights: 0.2 }), cheap: only({ food: 0.2, transit: 0.2 }) };
+  const KIND_NAMES = { easy: ['🤷', () => t('Mir egal'), () => t('Passt sich an: zählt nur im Schnitt, nie als unzufriedenste Person.')],
+    cheap: ['💶', () => t('Hauptsache günstig'), () => t('Gewertet wird die geschätzte Preislage des Viertels, nicht die Orte dort.')] };
   const kindOf = p => p && Object.hasOwn(KIND_W, p.kind) && !p.custom && !p.type2 ? p.kind : null;
+  const priceOnly = (norm, p) => norm.cheap != null && kindOf(p) === 'cheap';
   function weightsOf(p) {
     const own = p && cleanWeights(p.custom);
     if (own) return own;
@@ -263,6 +265,7 @@
       // Luxusorte heben die Preislage höchstens um 0,1 (R6-181)
       const s = 0.65 * (1 - Math.min(1, a.centerDist / dmax)) + 0.35 * ((a.norm && a.norm.sights) || 0) + 0.1 * ((a.norm && a.norm.lux) || 0) + shift;
       a.tier = s > 0.6 ? 3 : s > 0.35 ? 2 : 1;
+      Object.defineProperty(a.norm, 'cheap', { value: 1 - Math.max(0, Math.min(1, s)), enumerable: false, configurable: true, writable: true }); // „Hauptsache günstig“
     }
     return areas;
   }
@@ -411,7 +414,7 @@
   function groupScore(norm, people, fairness = 0.6) {
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
+    const scores = people.map(p => { let s = priceOnly(norm, p) ? Math.round(100 * norm.cheap) : personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     const { total, avg, felt } = combine(scores, people, fairness);
@@ -429,11 +432,13 @@
     if (people.every(p => !Object.values(p.w || weightsOf(p)).some(Boolean))) return t('Nichts gewählt: Wähle Wünsche, damit die Wertung etwas aussagt.');
     if (people.length === 1) { // eine Person: direkt ansprechen
       if (min >= 70) return t('Passt gut zu dir.');
+      if (min < 60 && priceOnly(a.norm, people[0])) return t('Für dich eher eine teure Lage (Schätzung).');
       const w = min < 60 ? weakness(a.norm, a.counts, people[0].w || weightsOf(people[0])) : null;
       return !w ? t('Solide für dich.') : w.kind === 'missing' ? t('Dir fehlt hier etwas {label}.', { label: w.label }) : t('Hier gibt es dir zu viel {label}.', { label: w.label });
     }
     if (scores.every(x => x >= 70)) return t('Passt für alle gut.');
     const lowIdx = scores.indexOf(min), low = people[lowIdx];
+    if (low && min < 60 && priceOnly(a.norm, low)) return t('{name} ({min}): Die Lage ist eher teuer (Schätzung).', { name: low.name, min });
     const weak = low && min < 60 ? weakness(a.norm, a.counts, low.w || weightsOf(low)) : null;
     if (!weak) return t('Solide für die ganze Gruppe.');
     const who = people.filter((_, i) => scores[i] < 60).length;
@@ -444,10 +449,10 @@
   // Wie setzt sich der Wert einer Person zusammen? Punkte je Kategorie (positiv hilft, negativ stört).
   // Die Summe ist genau der Wert: erst ungerundet, dann nach größtem Rest verteilt. score/person: angezeigter Wert und Person (Ruhe-Anteil, „lieber nicht“).
   const softLabel = k => t('Lieber nicht: {label}', { label: cl(k) });
-  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise, Baustellen)'), hillLabel = () => t('Steigungen'), seenLabel = () => t('Schon angesehen'); // außerhalb von breakdown, dort heißt eine Variable t
+  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise, Baustellen)'), hillLabel = () => t('Steigungen'), seenLabel = () => t('Schon angesehen'), priceLabel = () => t('Preisniveau (Schätzung)'); // außerhalb von breakdown, dort heißt eine Variable t
   function breakdown(norm, weights, score, person) {
     let t = 0, neg = 0, sp = 0;
-    const use = Object.entries(weights).filter(([k]) => k !== norm.noData);
+    const price = priceOnly(norm, person), use = price ? [] : Object.entries(weights).filter(([k]) => k !== norm.noData);
     for (const [k, w] of use) { if (w > 0) { t += w; sp += w * (norm[k] || 0); } else if (w < 0) neg -= w; }
     const f = t ? sp / t : 0; // erfüllter Anteil der Wünsche; Abneigungen mindern ihn nur im Verhältnis ihres Gewichts
     const q = norm.quiet != null && isQuiet(person) ? 0.35 : 0, an = norm.anchor != null ? ANCHOR_SHARE : 0;
@@ -456,6 +461,7 @@
       const x = nx(norm, k, w);
       return { key: k, label: cl(k), pts: sc * (w > 0 ? (w * x) / t : t ? -f * (-w * x) / Math.max(t, neg) : -(-w * x) / neg) };
     });
+    if (price) out.push({ key: 'price', label: priceLabel(), pts: sc * norm.cheap });
     if (!t && neg) out.push({ key: 'base', label: baseLabel(), pts: sc }); // nur Abneigungen: von 100 wird abgezogen
     if (q) out.push({ key: 'quiet', label: quietLabel(), pts: 100 * (1 - an) * q * norm.quiet });
     if (an) out.push({ key: 'anchor', label: anchorLabel(), pts: 100 * an * norm.anchor });
@@ -552,11 +558,11 @@
     ['sport', /^(sport|sports|fitness|laufen|running|jogging|gym|sporty)$/], ['culture', /^(kultur|culture|museum|museen|museums|theater|theatre|art|kunst|cultural)$/], ['photos', /^(foto|fotos|fotospots?|photo|photos|photospots|photography|fotografie|instagram|instagrammable)$/],
     ['luxury', /^(luxus|luxury|luxuriös|luxurious|komfort|comfort)$/],
   ];
-  const KIND_WORDS = [['easy', /^(egal|miregal|easy|easygoing)$/]];
+  const KIND_WORDS = [['easy', /^(egal|miregal|easy|easygoing)$/], ['cheap', /^(günstig|guenstig|cheap|sparfuchs)$/]];
   TYPE_WORDS.push(...KIND_WORDS);
   const typeOfWord = w => { const x = w.toLowerCase().replace(/[.!?]+$/, ''); const h = TYPE_WORDS.find(([, re]) => re.test(x)); return h ? h[0] : null; };
   function parseGroup(text) {
-    const parts = String(text || '').replace(/\bmir egal\b/gi, 'egal').split(/[\n,;&+]+|\s+(?:und|and)\s+/i).map(x => x.trim()).filter(Boolean).slice(0, 30);
+    const parts = String(text || '').replace(/\bmir egal\b/gi, 'egal').replace(/\bhauptsache g(ü|ue)nstig\b/gi, 'cheap').split(/[\n,;&+]+|\s+(?:und|and)\s+/i).map(x => x.trim()).filter(Boolean).slice(0, 30);
     const out = [];
     for (const part of parts) {
       const m = /^(\d{1,2})\s*[x×]?\s+(\S.*)$/i.exec(part); // „3 Party“ = drei Personen vom Typ Party

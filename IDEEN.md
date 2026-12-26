@@ -767,7 +767,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 628. ✅ 🟠 Leximin als Gleichstand-Regel: bei gleichem Gesamtwert gewinnt das Viertel mit der besseren zweitschwächsten Person. (S) Status: PR, Leximin bei gleichem Gesamtwert in Rangliste, „Ohne X wäre …“ und Fairness-Streifen; verglichen wird erst die schwächste, dann die zweitschwächste Person [dc-task:0766996940]
 629. ✅ 🟠 Abnehmender Nutzen: Von 40 auf 60 ist wichtiger als von 80 auf 100. Wurzel- oder Log-Kurve pro Person vor dem Gruppenwert. (S) Status: PR, dritte Wahl unter „Gruppenwert“: Wurzelkurve pro Person, Ergebnis zurück auf die Punkteskala [dc-task:0770514494]
 630. ✅ 🟠 Typ „Mir egal“: zählt nicht ins Minimum, nur in den Schnitt. Für Leute, die sich anpassen. (S) Status: PR, Typ „🤷 Mir egal“ in der Typ-Auswahl (App und Städtevergleich): zählt nur im Schnitt [dc-task:2828140547]
-631. 🟠 Typ „Hauptsache günstig“: legt das Gewicht auf das Preisniveau statt auf Orte. (S)
+631. ✅ 🟠 Typ „Hauptsache günstig“: legt das Gewicht auf das Preisniveau statt auf Orte. (S) Status: PR, Typ „💶 Hauptsache günstig“: gewertet wird die geschätzte Preislage des Viertels statt der Orte [dc-task:2083719627]
 632. 🟠 „Wie flexibel bist du?“ pro Person: entscheidet, wie stark die eigene Unzufriedenheit ins Minimum eingeht. (S)
 633. 🟠 Teil-Aufenthalt: Tom ist nur 2 von 4 Nächten da, also zählt er halb. (S)
 634. 🟠 „Vielleicht dabei“-Personen mit halbem Gewicht. (S)
