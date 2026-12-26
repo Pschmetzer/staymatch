@@ -874,7 +874,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## I. Popup 🧩
 727. [x] 🟠 Einzelnen Eintrag löschen. (S) Status: PR, „Löschen“ je Eintrag im Verlauf, mit Rückgängig [dc-task:0842167917]
-728. 🟠 Suchfeld im Verlauf. (S)
+728. [x] 🟠 Suchfeld im Verlauf. (S) Status: erledigt, bereits auf main (popup.html #search: Titel, Ort, Notiz, Etiketten; in Verlauf, Gefällt mir und Nein) [dc-task:4072291084]
 729. 🟠 Sortieren nach Preis, Sterne, zuletzt gesehen. (S)
 730. 🟠 Notiz im Popup bearbeiten. (S)
 731. 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S)
