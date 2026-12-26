@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
 import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS } from './city-data.mjs';
+import { applySlopes, loadElevation } from './slope.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
 const require = createRequire(import.meta.url);
@@ -177,13 +178,22 @@ for (const key of todo) {
       const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);
       // Ohne Zusatzdaten: eine Datei, die schon welche hat, bleibt unverändert; sonst geht es ohne sie weiter
       const full = await enrich(geo.bbox, FIELDS, rows).catch(e => {
-        if (old && EXTRA_COLUMNS.some(f => f !== 'coast' && old.fields.includes(f))) throw e;
+        if (old && EXTRA_COLUMNS.some(f => f !== 'coast' && f !== 'slope' && old.fields.includes(f))) throw e;
         console.warn('  Zusatzdaten nicht geholt:', e.message);
         return { fields: FIELDS, rows };
       });
       built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced, dropped }, full.fields, full.rows);
     }
-    const { data, stats } = built;
+    let { data } = built;
+    const { stats } = built;
+    // Hangneigung (I-649) nach den Ergänzungen, damit auch nachgetragene Viertel einen Wert bekommen
+    if (!REPROCESS) {
+      try { data = { ...data, ...applySlopes(data.fields, data.rows, await loadElevation(data.bbox)) }; }
+      catch (e) {
+        if (old?.fields.includes('slope')) throw e;
+        console.warn('  Höhendaten nicht geholt:', e.message);
+      }
+    }
     logStats(stats);
     if (data.rows.length < MIN_ROWS) throw new Error(`nur ${data.rows.length} Zeilen (Minimum ${MIN_ROWS}), Datei bleibt unverändert`);
     if (!REPROCESS && old && old.rows && data.rows.length < old.rows.length * MIN_SHARE && !FORCE)
