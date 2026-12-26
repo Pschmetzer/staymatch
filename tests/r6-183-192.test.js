@@ -132,3 +132,15 @@ test('R6-192: fehlt eine Spalte, lädt die App live statt die Kategorie still au
   await search(ok, 'Salzburg');
   assert.ok(!ok.requests.some(u => u.includes('nominatim')), 'vollständige Datei: keine Live-Abfrage');
 });
+
+test('Gebühren-Schalter: der Preisfilter im Airbnb-Link sinkt um 15 %, das Budget bleibt', { skip }, async () => {
+  const w = await booted();
+  await budget(w, 300);
+  await tick(350);
+  assert.equal(link(w).searchParams.get('price_max'), '300');
+  $(w, 'fees').checked = true; $(w, 'fees').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(link(w).searchParams.get('price_max'), '255');
+  assert.equal($(w, 'budget').value, '300');
+  assert.match($(w, 'budgetInfo').textContent, /bis 255 € pro Nacht/);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).fee, true);
+});

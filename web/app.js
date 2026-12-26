@@ -127,7 +127,7 @@ const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value 
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
 function formState() {
   return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: +$('budget').value || 0, bm: $('budgetMode').value,
-    r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, so: sortMode, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
+    r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, so: sortMode, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fee: $('fees').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
 }
 const saveForm = () => store.set('sm_form', formState());
 // R6-277: am Handy (≤ 900 px) ist die Karte zu, bis jemand „Karte“ wählt (sm_mapm). Am Desktop gilt wie bisher „Karte ausblenden“.
@@ -151,6 +151,7 @@ function applyForm(f, { dates = true } = {}) {
   if (/^(fair|avg|transit|center|cheap|upscale|quiet|p:\d{1,2})$/.test(f.so)) { sortMode = f.so; luxSorted = wishes.includes('luxury'); }
   if (typeof f.an === 'string') $('anchor').value = f.an.slice(0, 80);
   $('beds').checked = !!f.bd;
+  $('fees').checked = !!f.fee;
   window.syncRadiusSeg?.();
   if (typeof f.fx === 'string' && [...$('flexMonth').options].some(o => o.value === f.fx)) { $('flexMonth').value = f.fx; $('flexOn').checked = true; setFlex(); }
   if (typeof f.mh === 'boolean') { deskMapHidden = f.mh; syncMapPref(); } // „Karte ausblenden“ merken
@@ -396,6 +397,10 @@ const LUX_ROOM_NIGHT = 150; // darunter ist Hotel-Stil pro Nacht und Zimmer meis
 // Zwei je Schlafzimmer; Kinder zählen mit (Babys nicht, sie sind für Airbnb keine Gäste)
 const bedroomsFor = adults => Math.max(1, Math.ceil((adults + guests().k) / 2));
 const luxMinNight = perNight => wishes.includes('luxury') ? Math.round(perNight / 2) : 0;
+// „Gebühren abziehen“: Reinigung und Service kommen auf den Inseratspreis. Nur der Preisfilter der Airbnb-Suche sinkt; das Budget selbst
+// (Rechnung, Warnungen, Übergabe ans Plugin, das Gesamtpreise vergleicht) bleibt.
+const FEE_SHARE = 0.15;
+const searchNight = perNight => $('fees').checked ? Math.floor(perNight * (1 - FEE_SHARE)) : perNight;
 function updateBudget() {
   guestWarn();
   const b = budgetNums(), { k: kids, y: babys } = guests();
@@ -405,7 +410,7 @@ function updateBudget() {
     : wishes.includes('luxury') && b.perNight / Math.max(1, Math.ceil(people.length / 2)) < LUX_ROOM_NIGHT ? t('⚠ Für Hotel-Stil knapp: unter {n} € pro Nacht und Zimmer.', { n: LUX_ROOM_NIGHT }) : '';
   $('budgetInfo').innerHTML = (b.n
     ? none ? nightsTxt(b.n) : `${nightsTxt(b.n)} · ${t('{n} € pro Nacht', { n: Math.round(b.perNight) })}${solo() ? '' : ` · ${t('{n} € pro Person', { n: Math.round(b.perPerson) })} · ${t('{n} € pro Person und Nacht', { n: Math.round(b.perPersonNight) })}`}`
-    : t('Zeitraum wählen')) + (luxMinNight(b.perNight) ? '<div>' + t('Mit Luxus sucht Airbnb erst ab {n} € pro Nacht.', { n: luxMinNight(b.perNight) }) + '</div>' : '') + (warn ? `<div class="warn">${warn}</div>` : '') + '<div>' + t('Das Budget filtert nur die Airbnb-Suche, die Viertel-Wertung ändert es nicht.') + '</div>';
+    : t('Zeitraum wählen')) + ($('fees').checked && b.perNight ? '<div>' + t('Die Airbnb-Suche filtert bis {n} € pro Nacht (Gebühren abgezogen).', { n: searchNight(b.perNight) }) + '</div>' : '') + (luxMinNight(searchNight(b.perNight)) ? '<div>' + t('Mit Luxus sucht Airbnb erst ab {n} € pro Nacht.', { n: luxMinNight(searchNight(b.perNight)) }) + '</div>' : '') + (warn ? `<div class="warn">${warn}</div>` : '') + '<div>' + t('Das Budget filtert nur die Airbnb-Suche, die Viertel-Wertung ändert es nicht.') + '</div>';
   $('bedsLabel').textContent = t('Mindestens {n} Schlafzimmer in die Airbnb-Suche übernehmen', { n: bedroomsFor(people.length) }) + (kids + babys ? ' ' + (kids + babys > 1 ? t('({n} Kinder zählen als Gäste auf Airbnb mit)', { n: kids + babys }) : t('(1 Kind zählt als Gast auf Airbnb mit)')) : '');
 }
 // Nur Links und Kopfzeile neu setzen, wenn sich Budget/Zeitraum/Gäste ändern (die Wertung bleibt gleich)
@@ -428,6 +433,7 @@ $('budgetMode').addEventListener('change', () => {
   if (v) $('budgetInfo').insertAdjacentHTML('afterbegin', `<div class="warn">${t('Umgerechnet: {from} € → {to} € ({mode}).', { from: v, to: $('budget').value, mode: $('budgetMode').selectedOptions[0].text })}</div>`);
 });
 $('beds').addEventListener('change', refreshLinks);
+$('fees').addEventListener('change', refreshLinks);
 $('radius').addEventListener('change', () => { saveForm(); renderPeople(); rescore(); }); // die Grenzen im ⚙️-Feld hängen am Umkreis
 ['maxcenter', 'maxtransit', 'minfood'].forEach(id => $(id).addEventListener('change', () => { saveForm(); shown = 8; rescore(); }));
 // Ankerpunkt (optional, z. B. „Hauptbahnhof“ oder „Flughafen“): wird in der gesuchten Stadt gesucht; die Nähe zählt zu 20 % in die Wertung,
@@ -1093,7 +1099,7 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
 function airbnbFor(a) {
   const { ppl, geo, r } = lastView, b = budgetNums();
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
-    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
+    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: searchNight(b.perNight), priceMinNight: luxMinNight(searchNight(b.perNight)), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
 }
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';

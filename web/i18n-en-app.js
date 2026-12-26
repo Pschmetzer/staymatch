@@ -102,6 +102,7 @@
     '{n} % {typ}': '{n} % {typ}',
     '{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.': '{label} is important and also “Never”: “Never” wins.',
     // Budget
+    'Die Airbnb-Suche filtert bis {n} € pro Nacht (Gebühren abgezogen).': 'The Airbnb search filters up to €{n} per night (fees allowed for).',
     'Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.': 'Budget 0: the Airbnb search will then have no price filter.',
     '⚠ Unter 25 € pro Person und Nacht wird es in den meisten Städten knapp.': '⚠ Under €25 per person per night gets tight in most cities.',
     '⚠ Für Hotel-Stil knapp: unter {n} € pro Nacht und Zimmer.': '⚠ Tight for hotel style: under €{n} per night and room.',

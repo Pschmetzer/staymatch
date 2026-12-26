@@ -140,7 +140,7 @@ Ideen dazu:
 109. 🟠 Mehrere Reisen verwalten. (S)
 110. 🟠 Budget-Modus wählbar: gesamt / pro Person / pro Nacht. (S)
 111. 🟠 Budget-Schieberegler mit Live-Ergebnis. (S)
-112. 🟠 Gebühren-Hinweis: Airbnb-Preis ohne Reinigung/Service; Budget um ~15 % reduzieren (Schalter). (S)
+112. ✅ 🟠 Gebühren-Hinweis: Airbnb-Preis ohne Reinigung/Service; Budget um ~15 % reduzieren (Schalter). (S) Status: PR; Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 % [dc-task:2338615352]
 113. 🟠 Währung wählbar. (S)
 114. 🟠 Englische Version (i18n), später ES/FR/IT. (M)
 115. 🟠 Dark-Mode-Umschalter (aktuell nur System). (S)
