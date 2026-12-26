@@ -1,0 +1,61 @@
+// IDEEN 500–505: Reisemodus im Viertel-Finder. Orte erst auf Knopfdruck, Rangfolge bleibt.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { bootApp, search, until, web, hasDom } = require('./helpers/app-dom.js');
+const dom = { skip: hasDom ? false : 'jsdom fehlt (cd tests && npm ci)' };
+
+// boot(elements): elements(q) liefert die Overpass-Antwort, ohne Argument schlägt die Abfrage fehl
+async function boot(elements) {
+  const asked = [];
+  const w = bootApp({ fetch: async (u, o) => {
+    if (!/interpreter/.test(u)) return;
+    const q = decodeURIComponent(o.body); asked.push(q);
+    if (!elements) return { ok: false, status: 504 };
+    return { ok: true, status: 200, json: async () => ({ elements: elements(q) }) };
+  } });
+  w.eval(fs.readFileSync(path.join(web, 'app-modus.js'), 'utf8') + '\n//# sourceURL=app-modus.js');
+  await search(w, 'Wien');
+  const $ = id => w.document.getElementById(id);
+  const choose = v => { $('modeSel').value = v; $('modeSel').dispatchEvent(new w.Event('change', { bubbles: true })); };
+  return { w, $, asked, choose };
+}
+// ein Ort genau am ersten Viertelpunkt der Abfrage
+const atFirst = (q, tags) => { const [, lat, lon] = /around:\d+,([\d.-]+),([\d.-]+)\)/.exec(q); return { lat: +lat, lon: +lon, tags }; };
+
+test('Ohne Knopfdruck keine Abfrage; Barrierefrei zählt je Viertel und lässt die Rangfolge stehen', dom, async () => {
+  const { w, $, asked, choose } = await boot(q => [atFirst(q, { highway: 'elevator' }), atFirst(q, { amenity: 'cafe', wheelchair: 'yes', name: 'Café <b>Rampe</b>' }), atFirst(q, { amenity: 'cafe', wheelchair: 'no' })]);
+  const names = () => [...w.document.querySelectorAll('#results h3')].map(h => h.textContent);
+  const before = names();
+  assert.equal($('modus').hidden, false);
+  choose('access');
+  assert.equal(asked.length, 0);
+  $('modeGo').click();
+  await until(() => $('modeOut').children.length);
+  assert.equal($('modeOut').children.length, Math.min(5, before.length));
+  const first = $('modeOut').children[0].textContent;
+  assert.match(first, /Aufzüge: 1/);
+  assert.match(first, /Lokale mit Rollstuhlzugang: 1 \(Café <b>Rampe<\/b>\)/);
+  assert.match(first, /Treppen auf Fußwegen: 0/);
+  assert.equal($('modeOut').querySelector('b b'), null);
+  assert.deepEqual(names(), before);
+  choose('');
+  assert.equal($('modeOut').children.length, 0);
+  assert.deepEqual(w.errors, []);
+});
+
+test('Barrierefrei bietet den Wunsch „Wenig Treppen“ an', dom, async () => {
+  const { w, $, choose } = await boot(() => []);
+  choose('access');
+  $('modeWish').querySelector('button').click();
+  assert.ok(w.SMApp.wishes().includes('stairs'));
+  assert.equal($('modeWish').hidden, true);
+});
+
+test('Fehler der Server: Meldung, Knopf bleibt bedienbar', dom, async () => {
+  const { $, choose } = await boot();
+  choose('access'); $('modeGo').click();
+  await until(() => /konnten nicht/.test($('modeMsg').textContent));
+  assert.equal($('modeGo').disabled, false);
+});
