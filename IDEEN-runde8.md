@@ -96,7 +96,7 @@ Legende:
 ## F. Tests und CI
 
 1. **F1** Playwright-Smoke mit CSP-Prüfung und axe-core. Datei:Zeile —. [x] schon auf main (`.github/scripts/e2e-smoke.mjs` mit CSP-Prüfung und axe-core, Job `e2e` in `ci.yml`, noch nicht blockierend). [dc-task:3240764341]
-2. **F2** Snapshot-Test „Ruhe-Platz-1 ist nicht das lauteste Viertel“. Datei:Zeile —. offen.
+2. **F2** Snapshot-Test „Ruhe-Platz-1 ist nicht das lauteste Viertel“. Datei:Zeile —. [x] neu: Test `r8-f2-ruhe-platz1` prüft auf allen Städtedateien, dass „Ruhigste Lage“ nicht mit einem lauten Viertel beginnt (höchstens Median an Bars und Clubs). Status: PR [dc-task:2142290972]
 3. **F3** Datenplausibilität in `check-data`. Datei:Zeile —. in Arbeit (PR folgt)
 
 ## Meine Top 15 (optionale Reihenfolge)
