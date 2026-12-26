@@ -89,3 +89,16 @@ test('R7-685: Unterkunftsseite zeigt die Felder als KI-Vermutung mit Zitat', { s
   await D.until(() => /Partys: verboten/.test(root().textContent));
   assert.match(root().textContent, /KI-Vermutung.*„Keine Partys“/);
 });
+
+const fakeModel = (w, answer) => { w.LanguageModel = { availability: async () => 'available', create: async () => ({ prompt: async (...a) => (typeof answer === 'function' ? answer(...a) : answer), destroy() {} }) }; };
+
+test('R7-686: Frage stellen; ohne belegbare Antwort „Steht nicht drin“', { skip }, async () => {
+  const { root } = roomPage('<div data-section-id="DESCRIPTION_DEFAULT">Im Bad liegt ein Föhn bereit.</div>', w => fakeModel(w, input => /Föhn\?/.test(input) ? '{"found":true,"answer":"Ja.","quote":"liegt ein Föhn bereit"}' : '{"found":true,"answer":"Ja.","quote":"Sauna im Keller"}'));
+  await D.until(() => root() && root().querySelector('input[data-key="ask"]'));
+  const ask = q => { root().querySelector('input[data-key="ask"]').value = q; button(root(), /^Fragen$/).click(); };
+  ask('Gibt es einen Föhn?');
+  await D.until(() => /„liegt ein Föhn bereit“/.test(root().textContent));
+  ask('Gibt es eine Sauna?');
+  await D.until(() => /Steht nicht drin/.test(root().textContent));
+  assert.doesNotMatch(root().textContent, /Sauna im Keller/);
+});

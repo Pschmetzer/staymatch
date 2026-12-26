@@ -111,6 +111,7 @@
         "prompts/note-tags.js",
         "prompts/warn-words.js",
         "prompts/house-rules.js",
+        "prompts/ask-listing.js",
         "content-common.js",
         "content-search.js",
         "content-listing.js"

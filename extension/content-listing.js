@@ -86,6 +86,7 @@
       reviewTexts, // R6-135: nur für die Auswertung auf dieser Seite, wird nicht gespeichert
       descText, // R7-693: ebenso, nur für die Stichpunkte auf Klick
       rulesText, // R7-681: ebenso, nur für die Übersetzung auf Klick
+      pageText: [descText, rulesText, amenText].filter(Boolean).join('\n'), // R7-686
       id, url: location.origin + location.pathname,
       title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
@@ -129,6 +130,7 @@
   const roomTexts = new Map(); // Bewertungstexte je Unterkunft, nur solange die Seite offen ist (R6-135)
   const roomDescs = new Map(); // Beschreibung je Unterkunft, ebenso nur im Speicher
   const roomRules = new Map(); // Hausregel-Text, ebenso
+  const roomPageTexts = new Map(); // Beschreibung, Hausregeln und Ausstattung für „Frag die Beschreibung“
   let currentRoom = null;
   // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
   let seen = null;
@@ -157,10 +159,11 @@
     const left = () => location.pathname.match(P.ROOM_RE)?.[1] !== id;
     if (left()) return;
     const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
-    const { _readOk, _missing, reviewTexts, descText, rulesText, ...data } = roomData(id);
+    const { _readOk, _missing, reviewTexts, descText, rulesText, pageText, ...data } = roomData(id);
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
     if (descText) roomDescs.set(id, descText);
     if (rulesText) roomRules.set(id, rulesText);
+    if (pageText) roomPageTexts.set(id, pageText);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
     SMC.recordQuality([data]);
@@ -303,6 +306,26 @@
     const original = () => document.querySelector('[data-section-id*="DESCRIPTION"]')?.scrollIntoView({ block: 'start' });
     return AI.box({ h, id: `ai-desc-${item.id}`, label: t('ai.desc.label'), prompt: window.StayMatchPrompts.descriptionPoints, data: { text },
       view: points => h('div', {}, h('ul', {}, points.map(p => h('li', {}, p))), h('button', { onclick: original }, t('ai.desc.original'))) });
+  }
+
+  // R7-686: Frage an den Seitentext. Antwort nur mit Zitat, sonst „steht nicht drin“
+  const questions = new Map(); // je Unterkunft die zuletzt gestellte Frage
+  function askBox(item) {
+    const text = roomPageTexts.get(item.id);
+    if (!AI?.supported('LanguageModel') || !text) return null;
+    const out = h('div', {});
+    const input = h('input', { type: 'text', maxlength: '200', 'data-key': 'ask', placeholder: t('ai.ask.placeholder'), 'aria-label': t('ai.ask.label'), style: 'font:inherit;flex:1;min-width:0' });
+    input.value = questions.get(item.id) || '';
+    const show = auto => {
+      const question = questions.get(item.id);
+      if (!question) return;
+      const view = a => a.found ? h('div', {}, a.answer, h('blockquote', { class: 'muted', style: 'margin:4px 0 4px 8px' }, t('room.rv.quote', { x: a.quote }))) : h('div', {}, t('ai.ask.none'));
+      out.replaceChildren(AI.box({ h, id: `ai-ask-${item.id}`, label: t('ai.ask.button'), prompt: window.StayMatchPrompts.askListing, data: { question, text }, view, auto }));
+    };
+    const ask = () => { const q = input.value.trim(); if (q) { questions.set(item.id, q); show(true); } };
+    input.onkeydown = e => { if (e.key === 'Enter') ask(); };
+    show(false);
+    return h('div', {}, h('b', {}, t('ai.ask.label')), h('div', { class: 'row' }, input, h('button', { onclick: ask }, t('ai.ask.button'))), out);
   }
 
   // R7-685: Hausregel-Text in Felder, als gekennzeichnete Vermutung neben den gelesenen Regeln
@@ -465,6 +488,7 @@
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
       descriptionBox(item),
       rulesBox(item),
+      askBox(item),
       translateBox(item),
       warnWordsBox(item, ctx, area),
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,

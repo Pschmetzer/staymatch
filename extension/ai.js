@@ -36,7 +36,7 @@
 
   // Fläche im Panel: Knopf → (Nachfrage vor dem Laden) → Ergebnis. Der Stand überlebt das Neuzeichnen des Panels.
   const states = new Map();
-  function box({ h, id, label, prompt, data, view, run = (d, o) => ask(prompt, d, o) }) {
+  function box({ h, id, label, prompt, data, view, run = (d, o) => ask(prompt, d, o), auto = false }) {
     const key = `${id}|${I18n.lang()}|${JSON.stringify(data)}`;
     let s = states.get(key);
     if (!s) states.set(key, s = { status: 'idle' });
@@ -62,6 +62,8 @@
     };
     s.el = el;
     paint();
+    // auto: der Klick ist schon passiert (z. B. „Fragen“), darum ohne zweiten Knopf loslegen
+    if (auto && s.status === 'idle') { s.status = 'run'; paint(); run(data, { consent: false }).then(r => { Object.assign(s, r); paint(); }); }
     return el;
   }
   // R7-697: eine Zeile statt einer stillen Lücke. Fragt beide Schnittstellen nach ihrem Stand (lädt nichts);

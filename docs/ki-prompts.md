@@ -10,6 +10,7 @@ Alle Prompts liegen offen in [`extension/prompts/`](../extension/prompts/). `ext
 | `note-tags.js` | unter der Notiz | Prompt API | deine Notiz | Etikett erst nach deinem Klick |
 | `warn-words.js` | Unterkunftsseite | Prompt API | gelesene Bewertungen (höchstens 6.000 Zeichen) | nur Wörter, die dort stehen und noch keinen Hinweis haben |
 | `house-rules.js` | Unterkunftsseite | Prompt API | Hausregel-Text (höchstens 4.000 Zeichen) | Felder nur mit wörtlichem Zitat, als „KI-Vermutung“, ohne Einfluss auf die Punkte |
+| `ask-listing.js` | Unterkunftsseite | Prompt API | deine Frage und der Seitentext (Beschreibung, Hausregeln, Ausstattung, höchstens 8.000 Zeichen) | Antwort nur mit wörtlichem Zitat, sonst „steht nicht drin“ |
 
 `common.js` enthält Sprache, Modell-Optionen und die Prüfungen. Die Prüfungen fangen erfundene Zahlen ab, nicht jede falsche Aussage: darum steht unter jeder Antwort „kann Fehler enthalten“.
 

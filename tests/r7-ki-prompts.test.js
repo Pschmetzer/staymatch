@@ -93,6 +93,17 @@ test('R7-685: Felder nur mit Zitat aus den Regeln und Zahlen aus dem Zitat', () 
   assert.equal(P.parse('keine Ahnung', data), null);
 });
 
+test('R7-686: Antwort nur mit Zitat aus dem Seitentext und ohne erfundene Zahlen', () => {
+  const P = load('ask-listing.js');
+  const data = { question: 'Gibt es einen Föhn?', text: 'Im Bad: Föhn und 2 Handtücher.' };
+  assert.match(P.build(data, 'de').input, /Question: Gibt es einen Föhn\?$/);
+  assert.deepEqual(P.parse('{"found":true,"answer":"Ja, im Bad.","quote":"Im Bad: Föhn"}', data), { found: true, answer: 'Ja, im Bad.', quote: 'Im Bad: Föhn' });
+  assert.deepEqual(P.parse('{"found":true,"answer":"Ja.","quote":"Ein Föhn liegt bereit"}', data), { found: false });
+  assert.deepEqual(P.parse('{"found":true,"answer":"Ja, 3 Stück.","quote":"Föhn und 2 Handtücher"}', data), { found: false });
+  assert.deepEqual(P.parse('{"found":false}', data), { found: false });
+  assert.equal(P.parse('Ja klar', data), null);
+});
+
 test('R7-698: jeder Prompt ist eine eigene Datei, im Manifest, dokumentiert und getestet; ai.js und die Panels enthalten keinen', () => {
   const fs = require('node:fs');
   const root = path.join(__dirname, '..');
