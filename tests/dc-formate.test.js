@@ -47,3 +47,12 @@ test('842: Meilen für USA und Großbritannien, sonst Meter und Kilometer', () =
     assert.equal(engine(f, ['en-IE'], 'en').far(2200), '2.2 km', f);
   }
 });
+
+test('844: CSS nutzt logische Eigenschaften, damit Rechts-nach-links möglich ist', () => {
+  // Bewusst physisch: ziehbares Panel (.box), Pfeile im Foto; die Safe-Area-Ränder stehen nur in padding-Kurzform
+  const files = ['web/app.css', 'web/legal.css', 'web/site.css', 'web/vergleich.css', 'web/widget.css', 'extension/popup.html', 'extension/sidepanel.html', 'extension/print.html'];
+  for (const f of files) {
+    const hit = read(f).match(/(?<![\w-])(?:margin-(?:left|right)|padding-(?:left|right)|border-(?:left|right)[\w-]*)\s*:|text-align:\s*(?:left|right)|float:\s*(?:left|right)/);
+    assert.equal(hit && hit[0], null, f);
+  }
+});

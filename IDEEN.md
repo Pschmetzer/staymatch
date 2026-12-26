@@ -1016,7 +1016,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 841. [x] 🟠 `rank.js:87`: Dezimalkomma fest per `replace('.', ',')`. `Intl.NumberFormat` nutzen. (S) Status: PR, Intl.NumberFormat in I18n.dec (Plugin), in der Wertung und im Städtevergleich [dc-task:1487634502]
 842. [x] 🟠 Entfernungen in Meilen für Nutzer in den USA und Großbritannien. (S) Status: PR, Meilen für en-US und en-GB in Viertel-Finder, Städtevergleich und Plugin (gemessene Entfernungen; feste Schwellen wie „bis 1,5 km“ bleiben metrisch) [dc-task:0309661524]
 843. [rejected: Auf main gibt es keinen eigenen Kalender; die nativen Datumsfelder beginnen die Woche schon nach Browser-Land. Der offene PR #324 bringt einen Preis-Kalender mit festem Montag, dort anpassen, falls er kommt] 🟠 Wochenbeginn im Kalender nach Land (Montag/Sonntag). (S) [dc-task:2100688082]
-844. 🟠 CSS mit logischen Eigenschaften (`margin-inline`), damit Arabisch und Hebräisch später möglich sind. (S)
+844. [x] 🟠 CSS mit logischen Eigenschaften (`margin-inline`), damit Arabisch und Hebräisch später möglich sind. (S) Status: PR, CSS von Website und Plugin auf margin-inline, padding-inline, inset-inline, start/end umgestellt; ziehbares Panel, Foto-Pfeile und Zierbilder der Startseite bleiben physisch [dc-task:2363546965]
 
 ## V. Fehler- und Leerzustände 🟠
 845. 🟠 Offline erkennen (`navigator.onLine`) und vor der Suche klar sagen. (S)

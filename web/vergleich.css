@@ -25,6 +25,6 @@
 .vcity p { margin: 6px 0; overflow-wrap: anywhere; }
 .vcity .act { margin-bottom: 0; }
 .vgl h2.sec { font-size: 20px; margin: 36px 0 8px; }
-.vgl ul.vhow { padding-left: 20px; color: var(--muted); }
-@media (max-width: 480px) { .vgl .wrap, .vgl { padding-left: 16px; padding-right: 16px; } }
+.vgl ul.vhow { padding-inline-start: 20px; color: var(--muted); }
+@media (max-width: 480px) { .vgl .wrap, .vgl { padding-inline-start: 16px; padding-inline-end: 16px; } }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
