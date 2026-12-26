@@ -4,6 +4,13 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel in Lissabon, Budapest und Amsterdam
+- Lissabon: kleine alte Gemeinden wie São Nicolau oder Mártires zählen nicht mehr als eigene Viertel.
+- Budapest: Wohnsiedlungen (lakótelep) zählen nicht mehr als Viertel.
+- Amsterdam: Gebäudenamen wie Verdi oder Gershwin zählen nicht mehr als Viertel.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)
 - Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.
 - Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.
