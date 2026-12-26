@@ -240,6 +240,22 @@
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
+    'Live-Abstimmung: Daumen, Rangliste oder Punkte': 'Live vote: thumbs, ranking or points',
+    'Jede Person stimmt ab und schickt den neuen Abstimmlink weiter. Die Stimmen stehen im Link hinter dem „#“, es gibt keinen Server. „Live“ heißt: Jeder geöffnete Link rechnet das Ergebnis sofort neu.': 'Each person votes and passes the new voting link on. The votes are in the link after the “#”, there is no server. “Live” means: every opened link recalculates the result at once.',
+    'Art': 'Method',
+    'Daumen': 'Thumbs',
+    'Rangliste (1. bis 3. Platz)': 'Ranking (1st to 3rd)',
+    '10 Punkte verteilen': 'Spread 10 points',
+    'Abstimmlink mit allen Stimmen kopieren': 'Copy voting link with all votes',
+    'Daumen hoch für {name}': 'Thumbs up for {name}',
+    'Daumen runter für {name}': 'Thumbs down for {name}',
+    'Platz für {name}': 'Place for {name}',
+    'Punkte für {name}': 'Points for {name}',
+    'Noch {n} Punkte übrig.': '{n} points left.',
+    'Wähle zuerst, wer du bist.': 'First choose who you are.',
+    'Stand': 'Standings',
+    'Die Art wechseln? Die bisherigen Stimmen für diese Stadt werden gelöscht.': 'Change the method? The votes for this city so far will be deleted.',
+    'Abstimmlink kopiert (mit den Namen der Mitreisenden). Schick ihn in den Gruppenchat.': 'Voting link copied (with your travel companions’ names). Send it to the group chat.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

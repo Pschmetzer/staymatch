@@ -276,7 +276,7 @@ Ideen dazu:
 ## 9. Features für die Gruppe 👯
 
 229. ✅ 🟢 **Gruppen-Link:** Jeder öffnet den Link und stellt seine Vorlieben selbst ein. (M) Status: PR, bereits auf main (`#p=`-Wunsch-Links in web/gruppe.js, zusammengeführt ohne Server) [dc-task:2905479099]
-230. 🟢 Live-Abstimmung über Viertel (Daumen, Ranking, Punkte verteilen). (M)
+230. 🟢 Live-Abstimmung über Viertel (Daumen, Ranking, Punkte verteilen). (M) [x] Status: PR; Daumen, Rangliste und 10 Punkte unter den Ergebnissen, Stimmen reisen per Link (ohne Server, daher kein Abgleich in Echtzeit zwischen Geräten). [dc-task:1836175830]
 231. 🟢 Abstimmung über Unterkünfte mit Kommentaren. (M)
 232. 🟢 Persönlichkeits-Quiz (5 Fragen) statt Typ wählen: „Freitag 23 Uhr bist du …“ (S)
 233. 🟢 Gruppen-Profil als Grafik („Eure Gruppe ist 40 % Party, 40 % Chill, 20 % Kultur“). (S)
@@ -576,7 +576,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 ## F. Neue Features für die Nutzerinnen 💡
 
 475. ✅ 🟢 **Gruppen-Link ohne Konto:** Jede Person öffnet einen Link und wählt ihren Typ selbst. Daten wandern verschlüsselt in der URL (Fragment `#…`), kein Server nötig. (M)
-476. 🟢 Abstimmung über die Top-Viertel mit Daumen und Rangliste, ebenfalls über Link. (M)
+476. 🟢 Abstimmung über die Top-Viertel mit Daumen und Rangliste, ebenfalls über Link. (M) [x] Status: PR; mit Punkt 230 umgesetzt. [dc-task:1836175830]
 477. 🟢 „Quiz statt Typ“: 5 Fragen („Freitag, 23 Uhr, du bist …“) erzeugen das Profil. (S)
 478. 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M)
 479. 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M)
