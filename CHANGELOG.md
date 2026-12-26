@@ -2,7 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
-## [Unveröffentlicht] - 2026-12-25
+## [Unveröffentlicht] - 2026-12-26
+
+### Startseite: Vergleich und Workation-Beispiel
+- Der Vergleich „Nur Airbnb“ und „Mit StayMatch“ ist eine kurze Tabelle.
+- Die Karte „Workation“ zeigt, wie die WLAN-Warnung des Plugins aussieht.
 
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
