@@ -1080,7 +1080,9 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
   const el = $('whatif');
   if (ppl.length < 2 || !byTotal.length) { el.innerHTML = el.smHtml = ''; return; }
   const list = SM.whatIfWithout(all, ppl, fairness, byTotal[0], r).slice(0, 3);
-  const html = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
+  let html = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
+  const swaps = SM.switchText(SM.typeSwitches(all, ppl, fairness, byTotal[0], r, budgetNums().n));
+  if (swaps) html += ' 🔁 ' + escapeHtml(swaps);
   if (el.smHtml === html && el.innerHTML) return; // gleicher Text: nicht neu setzen, sonst wird er erneut vorgelesen
   el.setAttribute('aria-live', typingName ? 'off' : 'polite'); el.smMissed = typingName;
   el.innerHTML = el.smHtml = html;

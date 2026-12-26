@@ -106,7 +106,7 @@ Ideen dazu:
 78. 🟠 Zentrum-Bonus abschwächen: aktuell gewinnt fast immer die Altstadt, weil dort alles dicht ist. (S)
 79. 🟠 Viertel-Mittelpunkt genauer: Fläche statt Punkt, POIs innerhalb der Grenze zählen. (M)
 80. 🟠 Erklärbarkeit: pro Person „warum 55?“ (welche Kategorie fehlt). (S)
-81. 🟠 Sensitivitäts-Check: „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ (S)
+81. ✅ 🟠 Sensitivitäts-Check: „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ (S) (Status: PR; unter dem Ergebnis steht, wessen Typ-Wechsel Platz 1 ändert, `typeSwitches` in `web/scoring.js`) [dc-task:4139618740]
 82. ✅ 🟠 Unit-Tests für `personScore`, `groupScore`, `pickDiverse`, `nights`, `airbnbUrl`. (S)
 83. 🟠 Testdaten (z. B. Barcelona-CSV) im Repo, damit Tests ohne Netz laufen. (S)
 84. 🟠 Scoring-Gewichte in eine JSON-Datei auslagern, damit man sie ohne Code ändern kann. (S)

@@ -159,6 +159,7 @@
     'Zum Entscheiden:': 'To decide:',
     'Daten: OpenStreetMap, Stand {stamp}. Werte sind Schätzungen, keine Preise.': 'Data: OpenStreetMap, as of {stamp}. Values are estimates, not prices.',
     'Daten: OpenStreetMap. Werte sind Schätzungen, keine Preise.': 'Data: OpenStreetMap. Values are estimates, not prices.',
+    'Wenn {name} auf {type} wechselt, gewinnt {area}.': 'If {name} switches to {type}, {area} wins.',
     '{top} bleibt vorn, auch wenn {label} gar nicht zählt.': '{top} stays ahead even if {label} does not count at all.',
     '{top} liegt knapp vorn: Zählt {label} etwas weniger als {cur}, wechselt Platz 1.': '{top} is only just ahead: if {label} counts a little less than {cur}, 1st place changes.',
     '{top} bleibt vorn, solange {label} ≥ {min} (jetzt {cur}).': '{top} stays ahead as long as {label} ≥ {min} (now {cur}).',

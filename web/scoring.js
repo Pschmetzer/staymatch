@@ -1185,6 +1185,30 @@
     if (s.tight) return t('{top} liegt knapp vorn: Zählt {label} etwas weniger als {cur}, wechselt Platz 1.', { ...s, cur: num1(s.cur) });
     return t('{top} bleibt vorn, solange {label} ≥ {min} (jetzt {cur}).', { ...s, min: num1(s.min), cur: num1(s.cur) });
   }
+  // Typ-Wechsel (I-81): „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ Je Person die vier Grundtypen durchprobiert, höchstens ein Satz
+  // je Person und Viertel, insgesamt drei. areas auch mit den per Veto ausgeschlossenen; best = jetziger Platz 1.
+  const SWITCH_TYPES = ['chill', 'party', 'sights', 'foodie'];
+  function typeSwitches(areas, ppl, fairness, best, r, nights) {
+    if (ppl.length < 2 || !best) return [];
+    const out = [];
+    for (let i = 0; i < ppl.length && out.length < 3; i++) {
+      for (const type of SWITCH_TYPES) {
+        const { custom, type2, w, ...rest } = ppl[i];
+        if (!custom && !type2 && rest.type === type) continue;
+        const next = { ...rest, type };
+        next.w = root.StayMatch.stayWeights(next, weightsOf(next), nights);
+        const group = ppl.map((p, j) => (j === i ? next : p)), total = a => groupScore(a.norm, group, fairness).total;
+        const vetoed = a => vetoes(a.norm, group, a.counts, a.nearest, r).length > 0;
+        let win = vetoed(best) ? null : best, top = win ? total(win) : -1; // Gleichstand: der bisherige Platz 1 bleibt
+        for (const a of areas) { if (a === best || vetoed(a)) continue; const s = total(a); if (s > top) { top = s; win = a; } }
+        if (!win || win === best || out.some(x => x.area === win.name)) continue;
+        out.push({ name: next.name, type, area: win.name, total: top });
+        break;
+      }
+    }
+    return out;
+  }
+  const switchText = list => list.map(x => t('Wenn {name} auf {type} wechselt, gewinnt {area}.', { name: x.name, type: t(PRESETS[x.type].label).replace(/^\P{L}+/u, ''), area: x.area })).join(' ');
   // Konfidenz je Viertel: Datendichte im Umkreis und Anteil der Orte mit Namen
   function confidence(a, pois, r = RADIUS.area) {
     let n = 0, named = 0;
@@ -1212,5 +1236,5 @@
     const keys = KEYS.filter(k => ppl.some(p => wOf(p)[k] > 0)).slice(0, 5);
     return { title: `${i + 1}. ${a.name}`, sub: `${city} · ${a.group.total}/100 · ${verdict(a.group.total)}`, bars: keys.map(k => [cl(k), Math.round(a.norm[k] * 100)]), line: summary(a, ppl).slice(0, 70), foot: 'staymatch.pro' };
   }
-  Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, confidence, cityStory, osmEditUrl, shareCardData });
+  Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, typeSwitches, switchText, confidence, cityStory, osmEditUrl, shareCardData });
 })(typeof window !== 'undefined' ? window : globalThis);
