@@ -511,6 +511,8 @@ chrome.storage.local.get('settings').then(r => {
   $('optTheme').value = st.theme || 'auto';
   $('optScale').value = String(st.fontScale || 1);
   $('optScoreOnly').checked = !!st.scoreOnly;
+  $('optPlain').checked = !!st.plain;
+  $('optFont').checked = !!st.readableFont;
   $('optBlind').checked = !!st.blind;
   $('optPhotos').checked = st.panelPhotos !== false;
   $('optTopN').value = st.topN === 5 ? '5' : '3';
@@ -539,6 +541,8 @@ $('optTopN').onchange = e => setSetting({ topN: e.target.value === '5' ? 5 : und
 $('optSide').onchange = async e => { await setSetting({ panelSide: e.target.value === 'left' ? 'left' : undefined, panelPos: undefined }); showSide(extraKeys.settings); };
 $('optTheme').onchange = e => setSetting({ theme: e.target.value });
 $('optScale').onchange = e => setSetting({ fontScale: +e.target.value || 1 });
+$('optFont').onchange = e => setSetting({ readableFont: e.target.checked || undefined });
+$('optPlain').onchange = e => setSetting({ plain: e.target.checked || undefined });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });
 $('optBlind').onchange = async e => { await setSetting({ blind: e.target.checked }); render(); };
 $('optPhotos').onchange = async e => { await setSetting({ panelPhotos: e.target.checked }); render(); };

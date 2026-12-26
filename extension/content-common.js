@@ -200,6 +200,8 @@
   // Panel-Design: automatisch (System), hell oder dunkel – einstellbar im Popup
   const settings = { showBadges: true, theme: 'auto' };
   const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : '';
+  // R7-607: Schrift erst laden, wenn sie gewünscht ist
+  const readableClass = () => { if (!settings.readableFont) return ''; window.StayMatchFont?.load(); return ' readable'; };
   // Panel-Position: links/rechts angedockt (panelSide) oder frei verschoben (panelPos = linke obere Ecke in px); Standard rechts unten
   // R6-48: unter 520 px sitzt das Panel als Blatt am unteren Rand; eine gemerkte Position gilt dort nicht
   const narrow = () => innerWidth < 520;
@@ -287,7 +289,7 @@
     applySide();
     for (const id of ['sm-search', 'sm-room', 'sm-error']) {
       const box = rootOf(id)?.querySelector('.box');
-      if (box) { box.classList.toggle('dark', settings.theme === 'dark'); box.classList.toggle('light', settings.theme === 'light'); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
+      if (box) { box.classList.toggle('dark', settings.theme === 'dark'); box.classList.toggle('light', settings.theme === 'light'); box.classList.toggle('readable', !!readableClass()); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
     }
   }
   // R7 E: Textgröße 100–150 % (Popup)
@@ -354,7 +356,7 @@
     .box.left { right: auto; left: 16px; }
     .box.wide { width: min(560px, calc(100vw - 32px)); }
     .cmp-scroll { overflow-x: auto; max-width: 100%; } .cmp-scroll:focus-visible { outline: 2px solid var(--accent, #5b47d6); } .cmp-scroll table { min-width: max-content; }
-    table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 6px 0; }
+    table { border-collapse: collapse; width: 100%; font-size: calc(12px * var(--sm-scale, 1)); margin: 6px 0; }
     th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-top: 1px solid var(--line); }
     th { color: var(--muted); font-weight: 500; white-space: nowrap; }
     .thumb { display: block; position: relative; width: 64px; height: 48px; margin-bottom: 4px; border-radius: 8px; overflow: hidden; }
@@ -372,33 +374,33 @@
     @media (prefers-color-scheme: dark) { :where(.box:not(.light)) button.on { border-color: var(--accent); } }
     @media (forced-colors: active) { button.on, button[aria-pressed="true"] { background: Highlight; color: HighlightText; border: 2px solid HighlightText; forced-color-adjust: none; } }
     button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .muted { color: var(--muted); font-size: 12px; }
+    .muted { color: var(--muted); font-size: calc(12px * var(--sm-scale, 1)); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .item { border-top: 1px solid var(--line); padding: 8px 0; }
     .item a { color: var(--fg); font-weight: 600; text-decoration: none; }
     .item .all-photos a { font-weight: 400; text-decoration: underline; color: inherit; }
-    .score { float: right; font-weight: 700; font-size: 16px; }
+    .score { float: right; font-weight: 700; font-size: calc(16px * var(--sm-scale, 1)); }
     ul { margin: 4px 0 0; padding-left: 16px; } li.warn, div.warn { color: var(--warn); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .chips button { font-size: 12px; padding: 3px 8px; }
-    textarea { width: 100%; box-sizing: border-box; height: 52px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: 12px system-ui; background: var(--bg); color: var(--fg); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .chips button { font-size: calc(12px * var(--sm-scale, 1)); padding: 3px 8px; }
+    textarea { width: 100%; box-sizing: border-box; height: 52px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: calc(12px * var(--sm-scale, 1)) system-ui; background: var(--bg); color: var(--fg); }
     .item.hotel { border-top: 0; padding: 0 0 14px; }
     .item.hotel .ph { position: relative; aspect-ratio: 16/10; border-radius: 12px; overflow: hidden; background: var(--line); margin-bottom: 8px; }
     .item.hotel .ph img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; font-size: 22px; background: linear-gradient(135deg, #6b4a78, #b03a52); }
-    .fallback .ini { font-weight: 700; font-size: 30px; letter-spacing: .04em; }
-    .item.hotel .ph .score { position: absolute; top: 8px; right: 8px; float: none; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 14px; }
-    .item.hotel .ph .level { position: absolute; top: 38px; right: 8px; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
-    .item.hotel .ph .rank { position: absolute; top: 8px; left: 8px; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 12px; }
+    .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; font-size: calc(22px * var(--sm-scale, 1)); background: linear-gradient(135deg, #6b4a78, #b03a52); }
+    .fallback .ini { font-weight: 700; font-size: calc(30px * var(--sm-scale, 1)); letter-spacing: .04em; }
+    .item.hotel .ph .score { position: absolute; top: 8px; right: 8px; float: none; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: calc(14px * var(--sm-scale, 1)); }
+    .item.hotel .ph .level { position: absolute; top: 38px; right: 8px; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: calc(11px * var(--sm-scale, 1)); font-weight: 700; }
+    .item.hotel .ph .rank { position: absolute; top: 8px; left: 8px; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: calc(12px * var(--sm-scale, 1)); }
     .item.hotel .ph .tags { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 4px; pointer-events: none; }
-    .item.hotel .ph .tags span { pointer-events: auto; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 11px; }
+    .item.hotel .ph .tags span { pointer-events: auto; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: calc(11px * var(--sm-scale, 1)); }
     .item.hotel .ph .trust { margin-left: auto; background: rgba(0,0,0,.72); color: #fff; }
     .item.hotel .ph .lux { background: linear-gradient(135deg,#d4af37,#f3dc8a); color: #4a3a00; }
-    .item.hotel .name { display: block; font-size: 14px; }
+    .item.hotel .name { display: block; font-size: calc(14px * var(--sm-scale, 1)); }
     .item.hotel .meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 2px; }
     .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; text-align: right; }
     .item.hotel .stars .word { display: block; font-weight: 400; font-size: .92em; color: var(--muted); }
     .item.hotel .price { margin-top: 4px; }
-    .meters { font-size: 12px; margin-top: 4px; }
+    .meters { font-size: calc(12px * var(--sm-scale, 1)); margin-top: 4px; }
     .meter { display: grid; grid-template-columns: 7em 1fr auto; align-items: center; gap: 8px; margin-top: 2px; }
     .meter .track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
     .meter .fill { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--accent); }
@@ -407,7 +409,7 @@
     .item.hotel .price b { display: block; font-size: 1.55em; line-height: 1.2; }
     .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
     .item.hotel .ph.gallery { touch-action: pan-y; }
-    .item.hotel .ph button.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+    .item.hotel .ph button.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: calc(20px * var(--sm-scale, 1)); line-height: 1; cursor: pointer; }
     .item.hotel .ph button.nav.prev { left: 6px; } .item.hotel .ph button.nav.next { right: 6px; }
     .item.hotel .ph button.nav:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #5b47d6; }
     .item.hotel .ph .dots { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 3px 5px; border-radius: 999px; background: rgba(0,0,0,.5); pointer-events: none; }
@@ -422,8 +424,8 @@
     .lb-stage { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
     .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .lb-msg { position: absolute; color: #d0d0d6; }
-    .lb-prev, .lb-next { font-size: 24px; min-width: 40px; min-height: 44px; }
-    .glossary { font-size: 12px; margin: 4px 0; } .glossary dd { margin: 0 0 6px; }
+    .lb-prev, .lb-next { font-size: calc(24px * var(--sm-scale, 1)); min-width: 40px; min-height: 44px; }
+    .glossary { font-size: calc(12px * var(--sm-scale, 1)); margin: 4px 0; } .glossary dd { margin: 0 0 6px; }
     .src::before { display: inline-block; margin-right: 4px; font-size: .9em; }
     .src[data-src="search"]::before { content: "🔎"; } .src[data-src="room"]::before { content: "🏠"; }
     .src[data-src="note"]::before { content: "📝"; } .src[data-src="finder"]::before { content: "🧭"; }
@@ -438,13 +440,15 @@
     .game-item img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
     .game-item button { width: 100%; min-height: 40px; margin-top: 6px; }
     .game input[type=number] { font: inherit; width: 9em; max-width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--bg); color: var(--fg); }
-    details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
+    details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: calc(12px * var(--sm-scale, 1)); } details ul { font-size: calc(12px * var(--sm-scale, 1)); }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
     @media (max-width: 519px) {
       .box, .box.left, .box.wide { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; max-height: 60vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
       .head { flex-wrap: wrap; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+    .box.readable, .lb.readable, .game-card.readable { font-family: 'StayMatch Lesbar', system-ui, sans-serif; }
+    .box.readable input, .box.readable textarea { font-family: 'StayMatch Lesbar', system-ui, sans-serif !important; }
   `;
 
   let cssSheet;
@@ -516,7 +520,7 @@
     const close = () => { closeLightbox(); returnFocus?.()?.focus?.(); };
     const closeBtn = h('button', { class: 'lb-close', 'aria-label': t('photo.close'), onclick: close }, '✕');
     const nav = (cls, key, step, sign) => photos.length > 1 ? h('button', { class: cls, 'aria-label': t(key), onclick: () => show(at + step) }, sign) : null;
-    const dialog = h('div', { class: 'lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('photo.dialog', { title }), tabindex: '-1', lang: window.StayMatchI18n?.lang() || 'de' },
+    const dialog = h('div', { class: 'lb' + readableClass(), role: 'dialog', 'aria-modal': 'true', 'aria-label': t('photo.dialog', { title }), tabindex: '-1', lang: window.StayMatchI18n?.lang() || 'de' },
       h('div', { class: 'lb-head' }, h('b', {}, title), closeBtn),
       h('div', { class: 'lb-body' }, nav('lb-prev', 'photo.prev', -1, '‹'), stage, nav('lb-next', 'photo.next', 1, '›')),
       h('div', { class: 'lb-foot' }, counter, ...links));
@@ -547,7 +551,7 @@
     const close = () => { closeLightbox(); returnFocus?.()?.focus?.(); };
     const body = h('div', { class: 'game-body' });
     const closeBtn = h('button', { class: 'game-close', 'aria-label': t('game.close'), onclick: close }, '✕');
-    const card = h('div', { class: 'game-card' + themeClass() }, h('div', { class: 'game-head' }, h('h2', {}, label), closeBtn), body);
+    const card = h('div', { class: 'game-card' + themeClass() + readableClass() }, h('div', { class: 'game-head' }, h('h2', {}, label), closeBtn), body);
     const dialog = h('div', { class: 'game', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, lang: window.StayMatchI18n?.lang() || 'de' }, card);
     dialog.style.setProperty('--sm-scale', String(scale()));
     dialog.onkeydown = e => {
@@ -592,7 +596,7 @@
     const fresh = !old || old.hasAttribute('data-stale');
     const box = fresh ? h('div', { role: 'region', tabindex: '-1' }) : old;
     if (fresh && before) before.scroll = 0;
-    box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
+    box.className = 'box' + (minimized ? ' min' : '') + themeClass() + readableClass() + (opts.wide ? ' wide' : '');
     box.setAttribute('aria-label', opts.label || title);
     box.setAttribute('lang', window.StayMatchI18n?.lang() || 'de'); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
@@ -711,6 +715,10 @@
   const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
+  // R7-603: Erklärung mit Link, solange der Wunsch „Assistenzhund“ an ist (Adresse auf der Airbnb-Domain, auf der du gerade bist)
+  const assistanceNote = () => h('div', { class: 'muted sm-assist', role: 'note' }, t('extras.assist.note'),
+    h('a', { href: location.origin + window.StayMatchExtras.ASSISTANCE_ARTICLE, target: '_blank', rel: 'noopener', style: 'color:inherit' }, t('extras.assist.link')));
+
   // R7-501: Rabatt-Hinweis mit den Daten, für die er gilt
   function dealText(kind, sp) {
     if (kind !== 'lastMinute' && kind !== 'earlyBird') return null;
@@ -718,7 +726,7 @@
     return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
   }
 
-  const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { readableClass, assistanceNote, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);

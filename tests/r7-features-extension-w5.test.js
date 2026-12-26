@@ -41,7 +41,7 @@ test('R7E Hinweise: neues Konto mit vielen Inseraten, hell/dunkel, Ohrstöpsel o
 test('R7E Suchseite: Profil-Klick, Chip-Quellen, Kamin nur im Winter, Ansage mit Zusammenfassung, Vorlesen-Knopf', { skip }, async () => {
   const chrome = chromeMock({ quick: { budgetNight: 150 } });
   const { doc, w } = makePage({ body: searchBody(), chrome, url: 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-07-01&checkout=2026-07-05&adults=4' });
-  w.speechSynthesis = { cancel() {}, speak(u) { w.__spoken = u.text; } };
+  w.speechSynthesis = { getVoices: () => [{ lang: 'de-DE', localService: true }], cancel() {}, speak(u) { w.__spoken = u.text; } };
   w.SpeechSynthesisUtterance = function (t) { this.text = t; };
   const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
   const btns = [...box.querySelectorAll('button')];

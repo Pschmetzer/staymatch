@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Barrierefreiheit und Haustiere im Plugin (R7-601 bis R7-610)
+- Neue Wünsche „Erdgeschoss“ und „Assistenzhund“ (mit Link zur Airbnb-Richtlinie, ohne Haustier-Warnungen).
+- Einfache Sprache und eine lesefreundliche Schrift als Schalter; die Textgröße gilt jetzt auch für die Plaketten.
+- „Top 3 vorlesen“ nennt den Preis und nutzt nur Stimmen auf dem Gerät.
+- Die Haustiergebühr erscheint im Endpreis; verneinte Rollstuhl-Bewertungen gelten nicht mehr als Beleg.
+
 ### Betten aus strukturierten Daten, Ruhe-Schätzung (R8-A28, R8-B7)
 - Plugin: Fehlen Betten, Räume oder Ausstattung im sichtbaren Seitentext, liest es sie aus den strukturierten Daten der Seite.
 - Viertel-Finder: Die Ruhe-Schätzung zählt Bars und Clubs bis 300 m eigens mit.
@@ -13,13 +19,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Budapest: Wohnsiedlungen (lakótelep) zählen nicht mehr als Viertel.
 - Amsterdam: Gebäudenamen wie Verdi oder Gershwin zählen nicht mehr als Viertel.
 
-## [Unveröffentlicht] - 2026-12-26
-
 ### Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)
 - Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.
 - Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.
-
-## [Unveröffentlicht] - 2026-12-26
 
 ### Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)
 - Am Handy bleibt die Suchleiste unten sichtbar, auch über der Tastatur; Haken und Aufklapper lassen sich leichter antippen.
@@ -28,15 +30,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Wunsch „Ruhig“: Bars und Clubs zählen weniger. Wunsch „Luxus“: Budget-Passung statt „Geheimtipp“.
 - Balken und Netzdiagramm zeigen den Anteil am Spitzenwert der Stadt; den Fairness-Regler gibt es nur mit Mitreisenden.
 
-## [Unveröffentlicht] - 2026-12-26
-
 ### Reiseplaner für die Gruppe (IDEEN 237–241, 243–245)
 - Neue Seite staymatch.pro/planen: Termin-Umfrage, Zimmerverteilung, Miete nach Zimmergröße oder per Zimmer-Auktion.
 - Kostenliste mit Ausgleich und CSV im Splitwise-Format, Budget je Person mit passender Airbnb-Suche.
 - Anreise aus verschiedenen Städten mit fairen Treffpunkten, Aufgabenliste und Packliste.
 - Alles bleibt im Browser; geteilt wird der Plan als Link, ohne Server.
-
-## [Unveröffentlicht] - 2026-12-26
 
 ### Plugin: „Unsere Top 3“ als Bild (IDEEN 404, 405)
 - Auf der Druckseite der Top 3 gibt es „Als Bild speichern“ (und „Bild teilen“, wo der Browser das kann): Viertel, Preis pro Kopf und Punkte als PNG für den Gruppenchat.
@@ -72,14 +70,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: „Hier merken“ speichert eine Unterkunft von jeder Seite mit selbst eingetragenem Preis (neue Berechtigung „activeTab“).
 - Zum Selbstbauen: Lesezeichen für Safari und Handy sowie ein Userscript.
 - Viertel-Finder: Liegt ein Montag in eurer Reise, steht dabei, wie viele Museen dann zu haben.
-## [Unveröffentlicht] - 2026-12-26
 
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
 - Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.
 - Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.
 - „Meine Reisen“: bis zu 10 Reisen im Browser speichern und wieder laden.
 - Budget-Schieberegler unter dem Budget-Feld.
-## [Unveröffentlicht] - 2026-12-26
 
 ### Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)
 - Backpacker: ein paar Punkte extra für Sehenswürdigkeiten ohne Eintritt und eine Hochschule im Umkreis.
@@ -90,7 +86,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ### Plugin: deine Daten (R7-726, R7-728)
 - „Was ist gespeichert?“ zeigt auch Notizen, Reisedaten, Wünsche und Einstellungen in Klartext.
 - „diese reise“ löschen lässt Preisverlauf und Besuchsstand anderer Reisen stehen.
-## [Unveröffentlicht] - 2026-12-26
 
 ### Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)
 - Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.
@@ -98,7 +93,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Gruppen-Abstimmung: Link aus dem Plugin auf staymatch.pro/abstimmung, jede Person stimmt ab, ohne Server.
 - Plugin: Ausstattungs-Zeile, Antwortrate und „Gastgeber seit“; in wie vielen Bewertungen ein Mangel steht.
 - Plugin: Neuere Bewertungen zählen mehr. Behoben: „Mai 2026“ im Kopf einer Bewertung verneinte die nächste Zeile.
-## [Unveröffentlicht] - 2026-12-26
 
 ### Viertel-Wertung genauer
 - Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.

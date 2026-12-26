@@ -467,7 +467,7 @@
       city: [item.city, item.locality], kind: item.kind,
       text: `${item.title || ''}` }) : { warn: [], info: [], plus: [] };
     const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k]).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
-    const wishMiss = xw.filter(([w, r]) => r === false && w.no).map(([w]) => t('room.wishMiss', { ok: w.ok, no: w.no }));
+    const wishMiss = xw.filter(([w, r]) => r === false && w.no && !(w === X.EXTRA_WISHES.pets && X.assistance(ctx.wishes))).map(([w]) => t('room.wishMiss', { ok: w.ok, no: w.no }));
     const wishHit = xw.filter(([, r]) => r === true).map(([w]) => `✓ ${w.ok}`);
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
     const topWarnExtra = [];
@@ -540,6 +540,7 @@
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, icon(c), warnText('⚠️ ' + c))),
       ...topWarn.map(c => h('div', { class: 'warn' }, icon(c), warnText('⚠️ ' + c))),
+      X?.assistance(ctx.wishes) ? SMC.assistanceNote() : null,
       rv.season ? h('div', { class: 'sm-season' }, h('b', {}, rv.season.head), h('ul', {}, rv.season.quotes.map(q => h('li', {}, t('room.rv.quote', { x: q }))))) : null,
       item.scamInfos?.length ? h('div', { class: 'muted' }, item.scamInfos.join(' · ')) : null, // R6-112: kein Alarm
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,

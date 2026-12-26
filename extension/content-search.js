@@ -167,6 +167,8 @@
     await handleSearch();
     return !item.failed;
   }
+  // R7-605: Chrome lädt die Stimmenliste erst nach der ersten Anfrage, darum schon beim Start anfragen
+  try { speechSynthesis.getVoices(); } catch {}
   // Der Panel-Neuaufbau verliert den Fokus: danach wieder auf den passenden Knopf setzen
   const focusIn = sel => SMC.rootOf('sm-search')?.querySelector(sel)?.focus();
   async function voteFromPanel(l, value) {
@@ -421,7 +423,7 @@
   function budgetField(box, pageCur, setQuick, ctx) {
     const row = box?.querySelector('[data-row="budget"]') || h('div', { 'data-row': 'budget', class: 'row', style: 'align-items:center;gap:8px' },
       h('span', { class: 'muted' }),
-      h('input', { 'data-key': 'budget', 'data-sm': 'budget', type: 'number', min: '0', step: '1', inputmode: 'numeric', style: 'width:90px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:12px system-ui' }));
+      h('input', { 'data-key': 'budget', 'data-sm': 'budget', type: 'number', min: '0', step: '1', inputmode: 'numeric', style: 'width:90px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:calc(12px * var(--sm-scale, 1)) system-ui' }));
     const total = !!ctx.budgetTotalMode; // R6-59: Gesamtbudget statt pro Nacht
     const [label, input] = row.children;
     label.textContent = pageCur ? t(total ? 'search.budget.labelTotalCur' : 'search.budget.labelCur', { cur: pageCur }) : t(total ? 'search.budget.labelTotal' : 'search.budget.label');
@@ -657,7 +659,7 @@
     // R7 E: Zusatz-Bereiche (eingeklappt, damit das Panel übersichtlich bleibt)
     const toggleWish = k => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] });
     const XW = X?.EXTRA_WISHES || {};
-    const sentence = h('input', { type: 'text', placeholder: t('search.sentence.placeholder'), 'aria-label': t('search.sentence.aria'), style: 'width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:12px system-ui' });
+    const sentence = h('input', { type: 'text', placeholder: t('search.sentence.placeholder'), 'aria-label': t('search.sentence.aria'), style: 'width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:calc(12px * var(--sm-scale, 1)) system-ui' });
     sentence.onchange = () => { const r = X.wishesFromSentence(sentence.value); setQuickLater({ wishes: [...new Set([...quick.wishes, ...r.wishes])], ...(r.budgetNight && !trip?.budget ? { budgetNight: r.budgetNight, budgetMode: 'night', budgetCurrency: pageCur } : {}) }); };
     const xwOn = quick.wishes.filter(k => XW[k]).length;
     // R7 E: Kamin und Sauna nur Oktober bis März (Monat der Anreise, sonst heute)
@@ -730,8 +732,12 @@
     const first = top[0];
     const cardLines = (l, i) => {
       const { top: shown, rest } = splitLines(l, i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean) : []);
-      const open = lastView.openMore, hidden = rest.filter(x => x.cls === 'warn').length;
-      return [shown.length ? lineList(shown) : null,
+      const open = lastView.openMore;
+      // R7-604: Einfache Sprache zeigt die kurzen Sätze; die vollen Zeilen bleiben unter „Details“
+      const plain = settings.plain ? [...l.rank.plain.good.map(x => ({ text: x })), ...l.rank.plain.bad.map(x => ({ text: '⚠️ ' + x, cls: 'warn' }))] : null;
+      if (plain) { rest.unshift(...shown); shown.length = 0; }
+      const hidden = rest.filter(x => x.cls === 'warn').length;
+      return [plain ? lineList(plain) : shown.length ? lineList(shown) : null,
         h('details', { class: 'more', open: open.has(l.id) ? '' : null, ontoggle: e => { if (e.target.open) open.add(l.id); else open.delete(l.id); } },
           h('summary', {}, hidden ? t('search.card.moreWarn', { n: rest.length, w: hidden }) : rest.length ? t('search.card.more', { n: rest.length }) : t('search.card.details')),
           rest.length ? lineList(rest) : null,
@@ -751,11 +757,20 @@
     const fsug = X ? X.filterSuggestion(location.href, lastView.ranked, ctx.people) : null;
     let speaking = false; // Sprache der Ansage = Sprache des Panels
     const stopSpeak = () => { try { speechSynthesis.cancel(); speaking = false; } catch {} };
-    const speak = () => { try { const u = new SpeechSynthesisUtterance(top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, why: l.rank.why.slice(0, 2).join('. ') })).join(' ')); u.lang = I18n.locale(); u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u); } catch {} };
+    // R7-605: Titel, Preis und Gründe; nur Stimmen auf dem Gerät (localService), damit kein Text an einen Sprachdienst geht
+    const speakText = () => top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, price: l.rank.priceLine?.text || t('search.speak.noPrice'), why: (settings.plain ? [...l.rank.plain.good, ...l.rank.plain.bad] : noPrice(l, l.rank.why).slice(0, 2)).join('. ') })).join(' ');
+    const speak = () => { try {
+      const lang = I18n.locale().slice(0, 2), voices = speechSynthesis.getVoices();
+      const voice = voices.find(v => v.localService && v.lang.startsWith(lang));
+      if (!voice) { SMC.say(t('search.speak.noVoice')); flash = t('search.speak.noVoice'); renderSearch(); return; }
+      const u = new SpeechSynthesisUtterance(speakText()); u.voice = voice; u.lang = voice.lang; u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u);
+      if (flash === t('search.speak.noVoice')) { flash = ''; renderSearch(); }
+    } catch {} };
     const morePage = X && (insights.length || shifts.length || fsug) ? h('details', { 'data-key': 'page' }, h('summary', { 'data-key': 'pagesum' }, t('search.more.summary', { c: insights.length })),
       h('ul', {}, insights.map(x => h('li', {}, SMC.warnText(x)))),
       shifts.length || fsug ? h('div', { class: 'muted' }, t('search.more.open'), ...shifts.flatMap(x => [h('a', { href: x.url, target: '_blank', rel: 'noopener' }, x.label), ' · ']), fsug ? h('a', { href: fsug.url, target: '_blank', rel: 'noopener' }, fsug.text) : null) : null,
-      typeof speechSynthesis !== 'undefined' && top.length ? h('span', {}, h('button', { onclick: speak }, t('search.speak.start')), ' ', h('button', { onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null) : null;
+      null) : null;
+    const speakRow = typeof speechSynthesis !== 'undefined' && top.length ? h('div', { class: 'row' }, h('button', { 'data-key': 'speak', onclick: speak }, t('search.speak.start')), h('button', { 'data-key': 'speakstop', onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null;
     const inBudget = lastView.ranked.filter(l => l.rank.parts.price != null && l.rank.parts.price >= R.PRICE_OK).length;
     const tn = topCount();
     const activeCount = quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k] || XW[k]).length + af.length;
@@ -768,6 +783,7 @@
       X?.visitText(lastView.since) ? h('div', { class: 'muted', role: 'status' }, X.visitText(lastView.since), (lastView.since.cheaper || []).slice(0, 3).map(c => { const l = lastView.ranked.find(x => x.id === c.id); return l ? h('div', {}, '↓ ', cut(l.title || l.kind, 34), ` ${M(c.from, l)} → ${M(c.to, l)}`) : null; })) : null,
       lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
       wishNote ? h('div', { class: 'muted sm-wishnote', role: 'status' }, t('search.wishesFromFinder')) : null,
+      X?.assistance(quick.wishes) ? SMC.assistanceNote() : null,
       lastView.tripRejected ? h('div', { class: 'err muted', role: 'status' }, h('b', {}, t('search.tripMismatch.head')), ' ', t('search.tripMismatch.body', { city: cut(lastView.tripRejected.city || '?', 40) })) : null,
       // R7-517: gemischte Gesamt-/Nachtpreise über die Seiten gehören sichtbar ins Panel, nicht in „Mehr zu dieser Seite“
       lastView.mixed ? h('div', { class: 'warn sm-mixed', role: 'status' }, SMC.warnText('⚠️ ' + lastView.mixed)) : null,
@@ -808,6 +824,7 @@
         h('button', { title: 'Alt+Shift+K', 'aria-keyshortcuts': 'Alt+Shift+K', onclick: copyTop }, t('search.copyTop', { n: tn })),
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
+      speakRow,
       top.length && G ? h('div', { class: 'row' }, h('button', { 'data-key': 'game-price', onclick: playPrices }, t('search.game.price')),
         h('button', { 'data-key': 'game-duel', onclick: () => G.openDuel({ list: lastView.ranked, nights: lastView.ctx.nights, perNight: R.perNight, money: R.money, photo: gamePhoto, returnFocus: gameButton('game-duel'), base: R.WEIGHTS,
           apply: factors => setQuick({ weights: R.cleanTweak({ ...quick.weights, ...factors }) }).then(() => SMC.say(t('search.game.applied'))) }) }, t('search.game.duel'))) : null,
@@ -949,7 +966,7 @@
       }
       const s = l.rank.score;
       const bg = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' }[R.scoreLevel(s)]; // weiße Schrift: mindestens 4,5:1
-      b.style.cssText = `position:absolute;left:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
+      b.style.cssText = `position:absolute;left:12px;z-index:3;background:${bg};color:#fff;font:600 ${Math.round(12 * Math.min(1.5, Math.max(1, +settings.fontScale || 1)))}px ${SMC.readableClass() ? "'StayMatch Lesbar'," : ''}system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
       placeBadge(card, b);
       if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.whyId = l.id; const box = SMC.rootOf('sm-search')?.querySelector('.box'); if (box) SMC.setMin(box, 'sm-search', false); renderSearch(); }; // nur Maus-Abkürzung: das Panel zeigt dieselben Infos
       const pp = l.rank.ppn?.person;
