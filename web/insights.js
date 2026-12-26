@@ -168,7 +168,7 @@
   }
 
   // „Vor Ort nachsehen“: Zählungen rund um ein Viertel, erst auf Knopfdruck per Overpass. Nur Anzeige, zählt nie in die Wertung.
-  // r = Umkreis in Metern, q(um) = Abfrage mit je einem „out count;“ pro Zahl, line(Zahlen) = Ergebniszeile.
+  // r = Umkreis in Metern, q(um) = Abfrage mit je einem „out count;“ (Anzahl) oder „make stat len=…;out;“ (Meter) pro Zahl, line(Zahlen) = Ergebniszeile.
   const t = (s, p) => root.StayMatchI18n ? root.StayMatchI18n.t(s, p) : s.replace(/\{(\w+)\}/g, (m, k) => (p && k in p ? p[k] : m));
   const NEEDS = [
     { id: 'pools', icon: '🏊', r: 2000, label: () => t('Freibäder und Hallenbäder'),
@@ -226,17 +226,23 @@
     { id: 'boardgames', icon: '🎲', r: 1500, label: () => t('Brettspiel- und Spielecafés'),
       q: um => `(nwr["cafe"="board_game"]${um};nwr["amenity"~"^(cafe|bar|pub)$"][~"^board_games?$"~"^yes$"]${um};);out count;nwr["shop"="games"]${um};out count;`,
       line: ([c, s]) => t('Cafés und Bars mit Brettspielen: {c}, Spieleläden: {s}. Selten eingetragen, vorher nachsehen.', { c, s }) },
+    { id: 'cycling', icon: '🚲', r: 800, label: () => t('Radwege: Anteil der Straßen'),
+      q: um => `way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street)$"]${um}->.roads;way["highway"="cycleway"]${um}->.paths;`
+        + `(way.roads[~"^cycleway(:(left|right|both))?$"~"^(lane|track|opposite_lane|opposite_track)$"];.paths;);make stat len=sum(length());out;(.roads;.paths;);make stat len=sum(length());out;`,
+      line: ([bike, all]) => all ? t('Radwege und Radspuren: etwa {p} % von {km} km Straßen und Radwegen. Grob: Abschnitte am Rand zählen ganz.', { p: Math.round(100 * bike / all), km: Math.round(all / 1000) })
+        : t('Keine Straßen oder Radwege eingetragen.') },
   ];
+  const numbers = n => n.q('').match(/out count;|out;/g).length;
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {
     return '[out:json][timeout:25];' + chosen(ids).map(n => n.q(`(around:${n.r},${a.lat.toFixed(4)},${a.lon.toFixed(4)})`)).join('');
   }
   // Antwort → Zeilen in Reihenfolge von NEEDS. Fehlen Zahlen (Zeitlimit auf dem Server), ist es ein Fehler und kein „0“.
   function needsLines(ids, json) {
-    const counts = (json && json.elements || []).filter(e => e.type === 'count').map(e => +e.tags.total);
+    const counts = (json && json.elements || []).filter(e => e.type === 'count' || e.type === 'stat').map(e => +(e.type === 'count' ? e.tags.total : e.tags.len));
     let at = 0;
     return chosen(ids).map(n => {
-      const size = n.q('').split('out count;').length - 1, got = counts.slice(at, at += size);
+      const size = numbers(n), got = counts.slice(at, at += size);
       if (got.length !== size || !got.every(Number.isFinite)) throw new Error((json && json.remark) || 'incomplete');
       return { id: n.id, icon: n.icon, r: n.r, text: n.line(got) };
     });

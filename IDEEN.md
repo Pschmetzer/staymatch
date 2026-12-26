@@ -938,7 +938,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 781. [x] 🟢 Öffentliche Toiletten nahe der Partymeile. (S) Status: PR, Zeile „Öffentliche Toiletten“ (nahe Bars und insgesamt) unter „Vor Ort nachsehen“ [dc-task:0008668839]
 782. [x] 🟢 Schattige Parks und Baumdichte für Hitzewochen. (M) Status: PR, Zeile „Schatten“ (Bäume, Baumreihen, Wald, Parks) unter „Vor Ort nachsehen“; Schatten je Park selbst ist in OSM nicht erfasst [dc-task:0464799006]
 783. [x] 🟢 Waschsalons (`shop=laundry`) für längere Reisen. (S) Status: PR, Zeile „Waschsalons“ unter „Vor Ort nachsehen“ [dc-task:0629737453]
-784. 🟢 Radwege-Wert pro Viertel (Anteil `cycleway`). (M)
+784. [x] 🟢 Radwege-Wert pro Viertel (Anteil `cycleway`). (M) Status: PR, Zeile „Radwege“ (Anteil nach Länge) unter „Vor Ort nachsehen“, ohne Einfluss auf die Wertung [dc-task:1288871337]
 785. 🟢 Luftqualität (EEA-/OpenAQ-Messstellen). (M)
 
 ## N. Kreative Features: vor der Buchung 🟢

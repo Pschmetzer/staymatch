@@ -7,7 +7,7 @@ const { bootApp, until, search, hasDom, web } = require('./helpers/app-dom.js');
 const I = require('../web/insights.js');
 
 const at = { lat: 48.2, lon: 16.37 };
-const answer = ids => ({ elements: Array.from({ length: ids.reduce((n, id) => n + I.NEEDS.find(x => x.id === id).q('').split('out count;').length - 1, 0) }, (_, i) => ({ type: 'count', tags: { total: String(i + 1) } })) });
+const answer = ids => ({ elements: Array.from({ length: ids.reduce((n, id) => n + I.NEEDS.find(x => x.id === id).q('').match(/out count;|out;/g).length, 0) }, (_, i) => ({ type: 'count', tags: { total: String(i + 1) } })) });
 const line = id => I.needsLines([id], answer([id]))[0].text;
 
 test('Schwimmbäder: öffentliche Becken und Bäder, private zählen nicht', () => {
@@ -130,4 +130,12 @@ test('Plattenläden und Buchläden [dc-task:0633344411]', () => {
 test('Brettspiel- und Spielecafés [dc-task:1821661498]', () => {
   assert.match(I.needsQuery(['boardgames'], at), /"cafe"="board_game"/);
   assert.ok(line('boardgames').startsWith('Cafés und Bars mit Brettspielen: 1, Spieleläden: 2'), line('boardgames'));
+});
+
+test('Radwege: Anteil nach Länge, ohne Straßen keine Prozentzahl [dc-task:1288871337]', () => {
+  assert.match(I.needsQuery(['cycling'], at), /make stat len=sum\(length\(\)\);out;.*make stat len=sum\(length\(\)\);out;$/);
+  const stat = (...m) => I.needsLines(['cycling'], { elements: m.map(len => ({ type: 'stat', tags: { len: String(len) } })) })[0].text;
+  assert.match(stat(2500, 10000), /etwa 25 % von 10 km/);
+  assert.equal(stat(0, 0), 'Keine Straßen oder Radwege eingetragen.');
+  assert.throws(() => stat(5), /incomplete/);
 });
