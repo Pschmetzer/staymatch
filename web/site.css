@@ -68,6 +68,8 @@ h1 em { font-style: normal; background: linear-gradient(90deg, var(--accent), va
 @media (forced-colors: active) { h1 em { color: CanvasText; background: none; } }
 .lead { font-size: clamp(17px, 1.6vw, 19px); color: var(--muted); max-width: 590px; margin: 0 0 28px; }
 .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.demolink { margin: 14px 0 0; font-size: 15px; } .demolink a { display: inline-block; padding: 6px 0; }
+#demo { scroll-margin-top: 90px; }
 .note { font-size: 14px; color: var(--dim); margin-top: 22px; }
 .quick { display: grid; grid-template-columns: 1.4fr 1fr 1fr .6fr; gap: 8px; margin-top: 22px; max-width: 640px; }
 .quick .btn { grid-column: 1 / -1; justify-self: start; }

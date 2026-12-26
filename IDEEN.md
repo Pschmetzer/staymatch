@@ -549,7 +549,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 ## E. Landingpage 🎨
 
 451. 🟠 Echte Screenshots statt gebautem Beispiel (Viertel-Finder und Panel auf Airbnb). Mit `Beispiel`-Kennzeichnung. (S)
-452. 🟠 Kurzes Demo-Video (15–20 s) im Hero, erstellt mit dem vorhandenen OpenMontage. (M)
+452. [x] 🟠 Kurzes Demo-Video (15–20 s) im Hero, erstellt mit dem vorhandenen OpenMontage. (M) Status: PR – Hero verlinkt die vorhandene 12-s-Aufnahme des Plugins; kein neues 15–20-s-Video, OpenMontage lag in der Cloud-Sitzung nicht vor [dc-task:2290503033]
 453. 🟠 Animierte Bewertung: Beim Scrollen füllen sich die Balken im Abschnitt „Warum fair?“. (S)
 454. 🟠 Interaktive Mini-Demo auf der Seite: drei Personen anklicken, Ranking ändert sich live (ohne Netz, mit eingebauten Beispieldaten). (M)
 455. ✅ 🟠 `og:image` und Twitter-Karte für schöne Vorschau in WhatsApp und Instagram. Fehlt derzeit komplett. (S) Status: erledigt, bereits auf main (og:image, og:image:width/height und Twitter-Karte stehen in web/index.html und web/en.html, Bild web/og.jpg) [dc-task:3623443573]

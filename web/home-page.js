@@ -164,6 +164,11 @@
     }));
   })();
 
+  // Demo-Link im Hero: springt zur Aufnahme im Plugin-Abschnitt und startet sie (ohne Ton); nicht bei „weniger Bewegung“
+  $$('a[href="#demo"]').forEach(a => a.addEventListener('click', () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('#demo video').play()?.catch(() => {});
+  }));
+
   // Demos: Sterne = ratingScore (extension/rank.js), Fairness = groupScore (web/scoring.js)
   {
     const live = (els, f) => { els.forEach(e => e.addEventListener('input', f)); f(); };
