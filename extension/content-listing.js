@@ -233,6 +233,8 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    // IDEEN 722: nur der gerade aus der Buchungsbox gelesene Gesamtpreis (ein gespeicherter gilt evtl. für andere Daten)
+    ctx.bookTotal = data.stayTotal != null ? { total: data.stayTotal, currency: data.currency } : null;
     // IDEEN 720: nicht aus der letzten Suche gekommen → Passt-Wert hier rechnen
     if (!fromSearch && worthSaving(data)) ctx.here = await SMC.search.scoreRoom({ item, data, sp }).catch(e => { SMC.logError('room', e); return null; });
     ctx.revisitBlocked = !!item.revisit && !(await mayNotify());
@@ -575,6 +577,7 @@
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
       area?.border && !area.approx ? h('div', { class: 'muted' }, R.borderText(area)) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
+      ctx.bookTotal && ctx.people > 1 ? h('div', {}, h('b', {}, R.money(ctx.bookTotal.total / ctx.people, ctx.bookTotal.currency)), t('room.perPersonTotal', { total: R.money(ctx.bookTotal.total, ctx.bookTotal.currency), n: ctx.people })) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
       amenityLine(item.amenities),
       days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
