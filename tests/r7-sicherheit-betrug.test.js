@@ -121,8 +121,8 @@ test('R7-553 Unterkunftsseite nennt die unscharfe Lage nahe einer Viertelgrenze'
     const { doc } = makePage({ body, url: 'https://www.airbnb.de/rooms/781', chrome: chromeMock({ trip: { savedAt: Date.now(), city: 'Barcelona', areas } }) });
     return (await until(() => shadow(doc, 'sm-room')?.querySelector('.box'))).textContent;
   };
-  assert.match(await panel([area('A', 2.171), area('B', 2.1685)]), /±500 m genau, nahe einer Viertelgrenze/);
-  assert.doesNotMatch(await panel([area('A', 2.171), area('B', 2.19)]), /Viertelgrenze/);
+  assert.match(await panel([area('A', 2.171), area('B', 2.1685)]), /Grenzlage: zwischen A \(80\) und B \(80\).*±500 m genau/);
+  assert.doesNotMatch(await panel([area('A', 2.171), area('B', 2.19)]), /Viertelgrenze|Grenzlage/);
 });
 
 test('R7 Review: Verneinungen, zusammengesetzte Dauer, Datenfläche, Strände, Sicherung, Warnung in anderer Sprache', () => {

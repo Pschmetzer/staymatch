@@ -18,13 +18,16 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 
 **Begründung der Berechtigungen (Formular):**
 - `storage`: speichert Verlauf, Likes, Notizen und die Reise lokal im Browser (`chrome.storage.local`). Es wird nichts gesendet.
-- `alarms` (optional, erst auf Klick bei „Erinnerung“ in den Optionen): ein lokaler Wecker für die Erinnerung vor Ablauf der kostenlosen Stornierung einer gebuchten Unterkunft.
+- `sidePanel`: zeigt die Empfehlungen der letzten Suche in der Seitenleiste, damit sie nichts auf der Seite verdecken.
+- `activeTab`: „Hier merken“ im Popup liest Adresse und Titel des aktuellen Tabs, damit du eine Unterkunft einer anderen Seite mit selbst eingetipptem Preis merken kannst. Kein Zugriff auf den Seiteninhalt.
+- `alarms` (optional, erst auf Klick bei „Erinnerung“ in den Optionen): ein lokaler Wecker für die Erinnerung vor Ablauf der kostenlosen Stornierung einer gebuchten Unterkunft, und für „morgen nochmal erinnern“ auf einer Unterkunftsseite.
 - `notifications` (optional, gleicher Klick): zeigt diese Erinnerung als Benachrichtigung. Ohne Erlaubnis gibt es keine Erinnerung.
 - Zugriff auf airbnb-Seiten: liest die geöffnete Such- und Unterkunftsseite, um Preise, Bewertungen und Lage zu bewerten.
 - Zugriff auf staymatch.pro: übernimmt Gruppe, Budget, Viertel-Wertungen sowie Koordinaten von Stationen und Stränden aus dem Viertel-Finder.
 
 **Datennutzung (Formular):** Es werden keine Nutzerdaten gesammelt, übertragen oder verkauft. Gespeichert wird nur lokal (`chrome.storage.local`): besuchte Unterkünfte, Likes, Notizen, Einstellungen, Reise aus dem Viertel-Finder. Alle drei Zusicherungen (kein Verkauf, keine Nutzung außerhalb des Zwecks, keine Kreditwürdigkeits-Nutzung) ankreuzen.
 **Remote Code:** Nein. Das Plugin lädt und führt keinen Code von außen aus; alle Skripte liegen im Paket. Einzige Netzwerkanfragen: Vorschaubilder der Top-3-Unterkünfte im Panel, geladen vom Bild-Server von Airbnb (Adresse stammt von der Airbnb-Seite, ohne Referrer).
+**KI auf dem Gerät:** Nur auf Klick nutzt das Plugin Chromes eingebaute KI (Prompt API, Summarizer). Verarbeitung im Browser, keine Übertragung durch das Plugin, keine neue Berechtigung; ein Modell lädt Chrome erst nach Zustimmung. Prompts: `extension/prompts/`.
 **Inkognito:** Das Plugin ist im Inkognito-Fenster nicht aktiv (`incognito: not_allowed`), dort entsteht kein Verlauf.
 **Testanleitung für Prüfer:** Plugin installieren, eine normale Airbnb-Suche öffnen (z. B. Stadt, Datum, Gäste), Panel unten rechts erscheint mit Top 3 und Punkten an den Karten. Eine Unterkunft öffnen: Panel mit 👍/👎 und Notiz. Popup (Symbol in der Leiste): Verlauf, Export. Kein Konto nötig.
 **Bilder:** Das Panel auf der Suchseite zeigt Vorschaubilder der Top 3, das Popup die der Empfehlungen (bis zu 10, abschaltbar); der Browser lädt sie vom Bild-Server von Airbnb (wie die Seite selbst, ohne Referrer), auch für Unterkünfte früher gesammelter Suchseiten. Anfragen an Dritte außer Airbnb gibt es nicht.
@@ -58,7 +61,9 @@ No account, no servers, no tracking. The extension only reads pages you open you
 
 **Permission justifications (form):**
 - `storage`: keeps history, likes, notes and the trip locally in the browser (`chrome.storage.local`). Nothing is sent.
-- `alarms` (optional, only on your click on "Reminder" in the options): a local alarm for the reminder before the free cancellation of a booked stay ends.
+- `sidePanel`: shows the picks from your last search in the side panel so they do not cover the page.
+- `activeTab`: “Save this page” in the popup reads the address and title of the current tab so you can save a stay from another website with a price you type yourself. No access to page content.
+- `alarms` (optional, only on your click on "Reminder" in the options): a local alarm for the reminder before the free cancellation of a booked stay ends, and for "remind me tomorrow" on a listing page.
 - `notifications` (optional, same click): shows that reminder as a notification. Without your permission there is no reminder.
 - Access to airbnb pages: reads the open search and listing page to score prices, ratings and location.
 - Access to staymatch.pro: takes over group, budget, area scores and station and beach coordinates from the neighbourhood finder.
