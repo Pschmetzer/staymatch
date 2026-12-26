@@ -746,7 +746,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 611. 🔴 `deploy.sh`: Lädt hoch, ohne vorher die Tests laufen zu lassen. `node --test` davor. (S)
 612. 🔴 `scoring.js:5` vs. `scoring.js:14`: „Chillen“ bei den Kategorien, „Chill“ bei den Typen, „Essen“ vs. „Foodie“, „Sightseeing“ vs. „Sights“ auf der Landingpage. Einheitliche Begriffe. (S)
 613. ✅ 🔴 `PRIVACY.md`: `sessionStorage` (`app.js:153`) wird nicht erwähnt. (S) Status: PR (stand für Stadtdaten schon in `PRIVACY.md`, Schnellsuche `sm_quick` ergänzt) [dc-task:0882393715]
-614. 🔴 `KONZEPT.md`: Die Roadmap führt den Gruppen-Link noch als offen, er ist aber als Teilen-Link umgesetzt. (S)
+614. ✅ 🔴 `KONZEPT.md`: Die Roadmap führt den Gruppen-Link noch als offen, er ist aber als Teilen-Link umgesetzt. (S) Status: PR (Roadmap nennt Teilen-Link und Wunsch-Links als umgesetzt) [dc-task:0652329719]
 
 ## C. Nur auf der echten Airbnb-Seite prüfbar 🔍
 615. 🔍 Status: PR (`scripts/check-airbnb-live.mjs`, `npm run check:airbnb <Adresse>`; die Prüfung gegen echtes Airbnb steht noch aus, von Hand zu laufen). Gibt es `data-deferred-state-0` mit dem Pfad `niobeClientData[0][1].data.presentation.staysSearch` noch? Wenn nicht, fehlen alle Koordinaten und damit der Viertel-Wert. (S)
