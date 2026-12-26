@@ -44,6 +44,8 @@ Download as ZIP: https://staymatch.pro/staymatch-plugin.zip (built on deploy, lo
 
 **Safari (macOS, iPhone, iPad), experimental:** `sh scripts/build-safari.sh` (macOS with Xcode) generates an Xcode project in `dist/safari/`. Status and open points: [docs/handy-browser.md](docs/handy-browser.md).
 
+The JSON export (`staymatch.json`) is an open format for other tools and scripts, described as JSON Schema in [extension/merkliste.schema.json](extension/merkliste.schema.json).
+
 All data stays local in `chrome.storage.local`. The extension only reads pages you open yourself: no fetching of Airbnb pages or data, no background crawling, no intercepting of network traffic. The only network requests are the preview images of the top 3 in the panel, loaded from Airbnb’s image server without a referrer.
 
 ## Data and notes

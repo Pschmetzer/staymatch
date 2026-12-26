@@ -90,7 +90,16 @@ test('R7E Suchseite: Screenshot-Modus, Blindverkostung, Kennenlernen, Freundes-L
   assert.equal(box.style.getPropertyValue('--sm-scale'), '1.3');
   await until(() => chrome.data.stats?.rated === 4);
   assert.equal(chrome.data.stats.rated, 4);
-  [...box.querySelectorAll('button')].find(b => b.textContent === 'Verstanden').click();
+  // R7-704: drei Hinweise nacheinander, erst der letzte setzt das Flag
+  const hintButton = () => shadow(doc, 'sm-search').querySelector('[data-key="onboard"]');
+  for (const [step, word] of [['1/3', 'Passt-Wert'], ['2/3', 'Chips']]) {
+    assert.ok(hintButton().parentElement.textContent.includes(step) && hintButton().parentElement.textContent.includes(word));
+    assert.equal(hintButton().textContent, 'Weiter');
+    hintButton().click();
+    assert.notEqual(chrome.data.settings?.onboarded, true);
+  }
+  assert.equal(hintButton().textContent, 'Verstanden');
+  hintButton().click();
   await until(() => !/Kurz erklärt/.test(shadow(doc, 'sm-search')?.querySelector('.box')?.textContent || 'Kurz erklärt'));
   assert.equal(chrome.data.settings.onboarded, true);
 });
