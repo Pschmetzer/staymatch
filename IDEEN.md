@@ -409,7 +409,7 @@ Ideen dazu:
 
 ## Meine Top 10 für den nächsten Schritt
 
-1. **Abschnitt 0, Weg B:** Plugin bewertet die Suchseite und empfiehlt die Top 3 → euer Wunsch „ohne anschauen“.
+1. [x] **Abschnitt 0, Weg B:** Plugin bewertet die Suchseite und empfiehlt die Top 3 → euer Wunsch „ohne anschauen“. Status: erledigt, bereits auf main (Plugin bewertet die Suchseite und zeigt die Top 3, extension/content-search.js) [dc-task:3970816603]
 2. **#13** Notiz-Sicherheitslücke schließen.
 3. **#14, #15** Falsche Bewertungs-Stichworte (Wortgrenzen, Verneinung).
 4. **#17** Plugin auch bei Seitenwechsel ohne Reload.
