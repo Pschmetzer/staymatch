@@ -108,7 +108,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 84. ⏭️🟠 Inline-Skripte in eine Datei auslagern, dann kann `script-src 'unsafe-inline'` aus der CSP. _(Nicht umgesetzt: eine CSP gilt für alle Seiten, App und Stadtseiten nutzen Inline-Skripte)_
 85. ⏭️🟠 Fotos (alle über 100 KB als JPG) zusätzlich als AVIF; spart ~40 %. _(Nicht umgesetzt: kein AVIF-Encoder auf dem Rechner)_
 86. ⏭️⚪ Das Schluss-Hintergrundbild lädt `loading="lazy"` ✓; das „So geht's“-Bild ist groß (21:8) und knapp unter dem Falz: `fetchpriority="low"` setzen. _(Nicht umgesetzt: Bilder laden schon `lazy`)_
-87. ⏭️⚪ Theme dreistufig (System/Hell/Dunkel) statt nur Umschalten, damit man zur Systemeinstellung zurückkommt. _(Nicht umgesetzt: offen)_
+87. [x] ✅⚪ Theme dreistufig (System/Hell/Dunkel) statt nur Umschalten, damit man zur Systemeinstellung zurückkommt. Status: PR, Knopf auf beiden Startseiten schaltet Hell → Dunkel → System (web/home-page.js) [dc-task:0970605757]
 88. ⏭️⚪ Inter-Schrift: `latin-ext` nicht vorladen ✓; prüfen, ob Unicode-Bereich `€` (U+20AC) in `latin` liegt ✓. OK, nur bei EN-Seite Subset prüfen. _(Nicht umgesetzt: nichts zu tun)_
 89. ✅⚪ `window.open` ohne Rückmeldung; bei Pop-up-Blocker Fallback `location.href` anbieten.
 90. ✅⚪ Kleiner Smoke-Test in `tests/`: alle internen Links und `staymatch-plugin.zip` antworten mit 200.

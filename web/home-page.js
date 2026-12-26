@@ -1,21 +1,23 @@
 // Skript beider Startseiten (index.html, en.html); die Texte wählt <html lang>.
   const T = {
-    de: { nights: n => n === 1 ? '1 Nacht' : n + ' Nächte', newTab: d => `Öffnet die normale Suche auf ${d} in einem neuen Tab.`, toLight: 'Zu Hell wechseln', toDark: 'Zu Dunkel wechseln', copy: 'Kopieren', copyName: u => u + ' kopieren', copied: 'Kopiert ✓', copyKey: 'Markiert: Strg+C drücken', badDates: 'Die Abreise muss nach der Anreise liegen.', afterSearch: 'Mit dem Plugin siehst du dort sofort die Top 3.', getPlugin: 'Plugin holen', airbnb: 'airbnb.de', dec: ',',
+    de: { nights: n => n === 1 ? '1 Nacht' : n + ' Nächte', newTab: d => `Öffnet die normale Suche auf ${d} in einem neuen Tab.`, themeLight: 'Design: Hell (weiter zu Dunkel)', themeDark: 'Design: Dunkel (weiter zu System)', themeSystem: 'Design: System (weiter zu Hell)', copy: 'Kopieren', copyName: u => u + ' kopieren', copied: 'Kopiert ✓', copyKey: 'Markiert: Strg+C drücken', badDates: 'Die Abreise muss nach der Anreise liegen.', afterSearch: 'Mit dem Plugin siehst du dort sofort die Top 3.', getPlugin: 'Plugin holen', airbnb: 'airbnb.de', dec: ',',
       stars: (b, p) => `Gewichtet: ${b} Sterne → ${p} von 100 Sterne-Punkten`, fair: (m, a, t) => `0,6 × ${m} (schwächster Wert) + 0,4 × ${a} (Schnitt) = ${t}`,
       done: (n, of) => `${n} von ${of} erledigt`, lcOk: h => `✓ ${h} ist eine Airbnb-Adresse.`, lcWarn: h => `⚠ ${h} ist keine Airbnb-Adresse.`, lcBad: 'Das sieht nicht wie ein Link aus.', linkCopied: 'Link kopiert ✓' },
-    en: { nights: n => n === 1 ? '1 night' : n + ' nights', newTab: d => `Opens the regular search on ${d} in a new tab.`, toLight: 'Switch to light mode', toDark: 'Switch to dark mode', copy: 'Copy', copyName: u => 'Copy ' + u, copied: 'Copied ✓', copyKey: 'Selected: press Ctrl+C', badDates: 'Check-out must be after check-in.', afterSearch: 'With the extension you see the top 3 right there.', getPlugin: 'Get the extension', airbnb: 'airbnb.com', dec: '.',
+    en: { nights: n => n === 1 ? '1 night' : n + ' nights', newTab: d => `Opens the regular search on ${d} in a new tab.`, themeLight: 'Theme: light (next: dark)', themeDark: 'Theme: dark (next: system)', themeSystem: 'Theme: system (next: light)', copy: 'Copy', copyName: u => 'Copy ' + u, copied: 'Copied ✓', copyKey: 'Selected: press Ctrl+C', badDates: 'Check-out must be after check-in.', afterSearch: 'With the extension you see the top 3 right there.', getPlugin: 'Get the extension', airbnb: 'airbnb.com', dec: '.',
       stars: (b, p) => `Weighted: ${b} stars → ${p} of 100 star points`, fair: (m, a, t) => `0.6 × ${m} (lowest) + 0.4 × ${a} (average) = ${t}`,
       done: (n, of) => `${n} of ${of} done`, lcOk: h => `✓ ${h} is an Airbnb address.`, lcWarn: h => `⚠ ${h} is not an Airbnb address.`, lcBad: "That doesn't look like a link.", linkCopied: 'Link copied ✓' }
   }[document.documentElement.lang === 'en' ? 'en' : 'de'];
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  // Hell/Dunkel: eigene Wahl merken, Beschriftung, Browserleisten-Farbe und Fotos mitziehen
+  // Hell → Dunkel → System (wie in der App): eigene Wahl merken, Beschriftung, Browserleisten-Farbe und Fotos mitziehen
   (() => {
-    const root = document.documentElement, btn = $('#theme');
-    const cur = () => root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    const root = document.documentElement, btn = $('#theme'), dark = matchMedia('(prefers-color-scheme: dark)');
+    let choice = 'light'; try { const s = localStorage.getItem('sm_theme'); if (s === 'dark' || s === 'system') choice = s; } catch {}
     const paint = () => {
-      const t = cur();
-      btn.setAttribute('aria-label', t === 'light' ? T.toDark : T.toLight); btn.title = btn.getAttribute('aria-label');
+      const t = choice === 'system' ? (dark.matches ? 'dark' : 'light') : choice;
+      root.dataset.theme = t;
+      const name = choice === 'system' ? 'themeSystem' : choice === 'dark' ? 'themeDark' : 'themeLight';
+      btn.setAttribute('aria-label', T[name]); btn.title = T[name]; btn.textContent = choice === 'system' ? '◐' : choice === 'dark' ? '☾' : '☀';
       $$('meta[name="theme-color"]').forEach(m => { m.content = t === 'light' ? '#ffffff' : '#0b0b0d'; });
       const scheme = $('meta[name="color-scheme"]'); if (scheme) scheme.content = t;
       // Helle Seite: helle Fotos (media/*-hell-*), dunkle Seite: die abendlichen Originale.
@@ -30,10 +32,11 @@
       }));
     };
     btn.addEventListener('click', () => {
-      root.dataset.theme = cur() === 'light' ? 'dark' : 'light';
-      try { localStorage.setItem('sm_theme', root.dataset.theme); } catch {}
+      choice = choice === 'light' ? 'dark' : choice === 'dark' ? 'system' : 'light';
+      try { localStorage.setItem('sm_theme', choice); } catch {}
       paint();
     });
+    if (dark.addEventListener) dark.addEventListener('change', () => { if (choice === 'system') paint(); });
     paint();
   })();
 
