@@ -1,0 +1,46 @@
+// „Vor Ort nachsehen“ (IDEEN 774–783): Abfrage und Auswertung in insights.js, Knopf je Karte in app-more.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { bootApp, until, search, hasDom, web } = require('./helpers/app-dom.js');
+const I = require('../web/insights.js');
+
+const at = { lat: 48.2, lon: 16.37 };
+const answer = ids => ({ elements: Array.from({ length: ids.reduce((n, id) => n + I.NEEDS.find(x => x.id === id).q('').split('out count;').length - 1, 0) }, (_, i) => ({ type: 'count', tags: { total: String(i + 1) } })) });
+const line = id => I.needsLines([id], answer([id]))[0].text;
+
+test('Schwimmbäder: öffentliche Becken und Bäder, private zählen nicht', () => {
+  const q = I.needsQuery(['pools'], at);
+  assert.match(q, /"leisure"="swimming_pool"\]\["access"~"\^\(yes\|public\|permissive\)\$"/);
+  assert.match(q, /around:2000,48\.2000,16\.3700/);
+  assert.equal(line('pools'), 'Schwimmbäder und Badeanstalten: 1, öffentlich markierte Becken: 2');
+  assert.throws(() => I.needsLines(['pools'], { elements: [], remark: 'runtime error: Query timed out' }), /timed out/);
+});
+
+test('Jede Zahl der Abfrage landet bei ihrem Thema', () => {
+  const ids = I.NEEDS.map(n => n.id), lines = I.needsLines(ids, answer(ids));
+  assert.deepEqual(lines.map(x => x.id), ids);
+  assert.ok(lines.every(x => !/\{\w+\}/.test(x.text)));
+});
+
+test('Oberfläche: Haken zeigt Knopf, erst der Klick fragt, Fehler lässt wiederholen', { skip: !hasDom && 'jsdom fehlt' }, async () => {
+  let asked = 0;
+  const w = bootApp({ fetch: async u => { if (!/interpreter/.test(u)) return undefined; asked++; return asked <= 3 ? { ok: false, status: 429 } : { ok: true, status: 200, json: async () => answer(['pools']) }; } });
+  for (const f of ['app-extra.js', 'gruppe.js', 'insights.js', 'app-more.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8'));
+  const $ = id => w.document.getElementById(id);
+  await search(w, 'Wien');
+  const card = () => $('results').querySelector('article');
+  await until(() => card());
+  assert.equal(card().querySelector('.xneeds'), null);
+  const box = $('needsBox').querySelector('input[value="pools"]');
+  box.checked = true; box.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_needs')), ['pools']);
+  assert.equal(asked, 0);
+  const btn = card().querySelector('.xneeds button');
+  btn.click(); await until(() => !btn.disabled);
+  assert.match(card().querySelector('.xneeds').textContent, /nicht geklappt/);
+  btn.click(); await until(() => btn.hidden);
+  assert.match(card().querySelector('.xneeds').textContent, /öffentlich markierte Becken: 2.*Umkreis 2000 m/s);
+  assert.deepEqual(w.errors, []);
+});

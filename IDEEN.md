@@ -928,7 +928,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 771. 🟢 Vintage und Second Hand (`shop=second_hand`). (S)
 772. 🟢 Plattenläden und Buchläden (`shop=music`, `shop=books`). (S)
 773. 🟢 Brettspiel- und Spielecafés. (S)
-774. 🟢 Freibäder und Hallenbäder (`leisure=swimming_pool`, öffentlich). (S)
+774. [x] 🟢 Freibäder und Hallenbäder (`leisure=swimming_pool`, öffentlich). (S) Status: PR, „Vor Ort nachsehen“ auf der Viertelkarte (Abfrage erst beim Klick, keine Wertung) [dc-task:3058071045]
 775. 🟢 Halal und koscher (`diet:halal`, `diet:kosher`). (S)
 776. 🟢 Glutenfrei (`diet:gluten_free`). (S)
 777. 🟢 Religiöse Orte für Mitreisende, die einen Gottesdienst besuchen wollen. (S)

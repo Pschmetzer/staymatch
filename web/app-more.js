@@ -47,14 +47,63 @@
     }
     return rows;
   }
+  // „Vor Ort nachsehen“: Auswahl gilt für alle Karten, gefragt wird erst beim Klick auf eine Karte
+  const needs = new Set([].concat(A.store.get('sm_needs', [])).filter(id => I.NEEDS.some(n => n.id === id))), needsCache = new Map();
+  const needsBox = document.createElement('details');
+  needsBox.id = 'needsBox'; needsBox.className = 'xbox';
+  needsBox.innerHTML = `<summary>🔎 ${t('Vor Ort nachsehen: was braucht ihr?')}</summary>
+    ${I.NEEDS.map(n => `<label class="xcheck"><input type="checkbox" value="${n.id}"${needs.has(n.id) ? ' checked' : ''}> ${n.icon} ${esc(n.label())}</label>`).join(' ')}
+    <p class="hint">${t('Danach steht auf jeder Karte ein Knopf. Erst der Klick fragt OpenStreetMap (Overpass) rund um dieses Viertel. Gezählt wird nur, was dort eingetragen ist: 0 heißt nicht sicher „gibt es nicht“. Zählt nicht in die Wertung.')}</p>`;
+  $('whatif').before(needsBox);
+  needsBox.onchange = () => {
+    needs.clear();
+    for (const c of needsBox.querySelectorAll('input:checked')) needs.add(c.value);
+    A.store.set('sm_needs', [...needs]);
+    const v = A.view(), d = A.data(); if (v && d) decorate(v, d);
+  };
+  const needsKey = a => `${a.lat},${a.lon}|${[...needs].join()}`;
+  const needsRows = lines => lines.map(x => `<div class="muted">${x.icon} ${esc(x.text)} <small>(${t('Umkreis {m} m', { m: x.r })})</small></div>`).join('');
+  function needsCard(a, art) {
+    art.querySelector('.xneeds')?.remove();
+    if (!needs.size) return;
+    const box = document.createElement('div'); box.className = 'xneeds';
+    box.innerHTML = `<button type="button" class="link">${t('Vor Ort nachsehen')}<span class="sr"> ${esc(a.name)}</span></button><div role="status"></div>`;
+    const [btn, out] = box.children, key = needsKey(a);
+    const show = lines => { out.innerHTML = needsRows(lines); btn.hidden = true; };
+    btn.onclick = async () => {
+      const ids = [...needs];
+      btn.disabled = true; out.textContent = t('OpenStreetMap wird gefragt …');
+      try {
+        const lines = I.needsLines(ids, await overpassJson(I.needsQuery(ids, a)));
+        needsCache.set(key, lines); show(lines);
+      } catch (e) { console.debug(e); out.textContent = t('Das hat nicht geklappt. Bitte später nochmal versuchen.'); btn.disabled = false; }
+    };
+    if (needsCache.has(key)) show(needsCache.get(key));
+    art.querySelector('.actions')?.before(box);
+  }
+  async function overpassJson(q, partial) {
+    let err;
+    for (const url of window.StayMatchCore.OVERPASS_SERVERS) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (j.remark && !(partial && (j.elements || []).length)) throw new Error(j.remark); // Zeitlimit auf dem Server: 200 mit unvollständiger Antwort
+        return j;
+      } catch (e) { err = e; } finally { clearTimeout(timer); }
+    }
+    throw err;
+  }
   function decorate(v, d) {
     v.ranked.forEach((a, i) => {
       const art = $('area-' + i); if (!art) return;
       art.querySelector('.xmore')?.remove();
+      needsCard(a, art);
       const rows = cardLines(a, v, d);
       if (!rows.length) return;
       const box = document.createElement('div'); box.className = 'xmore'; box.innerHTML = rows.join('');
-      art.querySelector('.actions')?.before(box);
+      (art.querySelector('.xneeds') || art.querySelector('.actions'))?.before(box);
     });
   }
 
@@ -153,19 +202,9 @@
   let hotelLayer = null, hotelShown = '', hotelRun = 0;
   async function loadHotels(bbox) {
     const q = `[out:json][timeout:25];nwr["tourism"="hotel"]["stars"](${bbox.map(x => x.toFixed(4)).join(',')});out center 3000;`;
-    let err;
-    for (const url of window.StayMatchCore.OVERPASS_SERVERS) {
-      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
-      try {
-        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
-        if (!r.ok) throw new Error(String(r.status));
-        const j = await r.json();
-        if (j.remark && !(j.elements || []).length) throw new Error(j.remark); // Zeitlimit auf dem Server: 200 mit leerer Liste
-        return (j.elements || []).map(e => ({ lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon, name: e.tags?.name || '', stars: parseInt(e.tags?.stars, 10) }))
-          .filter(h => Number.isFinite(h.lat) && Number.isFinite(h.lon) && h.stars >= 1 && h.stars <= 5);
-      } catch (e) { err = e; } finally { clearTimeout(timer); }
-    }
-    throw err;
+    const j = await overpassJson(q, true);
+    return (j.elements || []).map(e => ({ lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon, name: e.tags?.name || '', stars: parseInt(e.tags?.stars, 10) }))
+      .filter(h => Number.isFinite(h.lat) && Number.isFinite(h.lon) && h.stars >= 1 && h.stars <= 5);
   }
   const removeHotels = () => { if (hotelLayer) hotelLayer.remove(); hotelLayer = null; hotelShown = ''; };
   async function drawHotels() {
