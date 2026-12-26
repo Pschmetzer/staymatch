@@ -76,10 +76,38 @@
       msg.append(' ', l);
     }
   };
+  // IDEEN 679: fertiger Text für den Gruppenchat. „Ohne Namen“ und „nur Initialen“ gelten wie beim Teilen-Link
+  const chat = el('button', { type: 'button', id: 'topText' }, esc(t('Text für den Gruppenchat kopieren')));
+  bar.append(chat);
+  const day = s => new Date(s).toLocaleDateString(window.StayMatchI18n.locale(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+  function chatText() {
+    const v = A.view(), list = top3(), anon = !!$('shareAnon')?.checked, initials = !anon && !!$('shareInit')?.checked;
+    const name = (p, i) => (anon ? '' : initials ? SM.initialsOf(p.name) : p.name) || t('Person {n}', { n: i + 1 });
+    const from = $('checkin').value, to = $('checkout').value, dated = from && to && !$('flexOn').checked;
+    const title = t('StayMatch: die besten Viertel in {city}', { city: v.geo.name }) + (dated ? ` (${day(from)}–${day(to)})` : '');
+    const areas = list.map((a, i) => `${i + 1}. ${a.name}: ${t('{n}/100', { n: a.group.total })}\n${A.airbnbFor(a)}`);
+    const people = v.ppl.length < 2 ? [] : ['', ...v.ppl.map((p, j) => `${name(p, j)}: ${list.map(a => `${a.name} ${a.group.scores[j]}`).join(' · ')}`)];
+    return [title, '', ...areas, ...people, '', t('Daten: © OpenStreetMap-Mitwirkende')].join('\n');
+  }
+  // Zwischenablage; geht das nicht, steht der Text markiert in einem Feld
+  async function giveText(text) {
+    $('topBox')?.remove();
+    try { await navigator.clipboard.writeText(text); msg.textContent = t('✅ Text kopiert. Füge ihn in den Gruppenchat ein.'); }
+    catch {
+      const box = el('textarea', { id: 'topBox', readonly: '', rows: '8', class: 'linkbox' });
+      box.setAttribute('aria-label', t('Text für den Gruppenchat'));
+      box.value = text;
+      msg.after(box); box.select();
+      msg.textContent = t('Kopieren nicht möglich. Kopiere den Text aus dem Feld.');
+    }
+  }
+  chat.onclick = () => giveText(chatText());
   function renderBar() {
     const list = top3();
-    bar.hidden = list.length < 2;
+    bar.hidden = !list.length;
+    mapLink.hidden = tabs.hidden = list.length < 2; // bei einem Viertel bleibt nur der Text
     msg.textContent = '';
+    $('topBox')?.remove();
     if (bar.hidden) return;
     mapLink.href = A.airbnbFor(list[0], { name: '', box: topBox(list, A.view().r) });
   }

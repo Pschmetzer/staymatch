@@ -92,3 +92,41 @@ test('677: Karte im Vollbild, zurück per Knopf, Esc und Sprung in die Liste', o
   assert.ok(!full());
   assert.ok(calls.includes('on') && calls.includes('off'));
 });
+
+const group = { sm_people: [{ name: 'Anna Berg', type: 'party' }, { name: 'Tom', type: 'chill' }] };
+function grab(w) {
+  const got = [];
+  Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: async s => { got.push(s); } } });
+  return got;
+}
+
+test('679: Text für den Gruppenchat mit Top 3, Werten, Links und einer Zeile pro Person', opts, async () => {
+  const w = await boot({ storage: group });
+  await search(w, 'Lissabon');
+  const got = grab(w);
+  click(w, 'topText');
+  await until(() => got.length);
+  const top = w.SMApp.view().ranked.slice(0, 3), lines = got[0].split('\n');
+  top.forEach((a, i) => assert.ok(lines.includes(`${i + 1}. ${a.name}: ${a.group.total}/100`)));
+  assert.equal(lines.filter(l => l.startsWith('https://www.airbnb.')).length, 3);
+  assert.ok(lines.includes(`Anna Berg: ${top.map(a => `${a.name} ${a.group.scores[0]}`).join(' · ')}`));
+  assert.ok(lines.some(l => l.startsWith('Tom: ')));
+  tick(w, 'shareInit');
+  click(w, 'topText');
+  await until(() => got.length === 2);
+  assert.ok(got[1].includes('A. B.: ') && !got[1].includes('Anna'));
+  tick(w, 'shareAnon');
+  click(w, 'topText');
+  await until(() => got.length === 3);
+  assert.ok(got[2].includes('Person 1: ') && !got[2].includes('Tom') && !got[2].includes('A. B.'));
+});
+
+test('679: ohne Zwischenablage steht der Text im Feld', opts, async () => {
+  const w = await boot();
+  await search(w, 'Lissabon');
+  Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('nein'); } } });
+  click(w, 'topText');
+  await until(() => $(w, 'topBox'));
+  assert.match($(w, 'topBox').value, /^StayMatch: /);
+  assert.match($(w, 'topMsg').textContent, /Kopieren nicht möglich/);
+});

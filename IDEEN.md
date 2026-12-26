@@ -817,7 +817,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 676. 🟠 „Top 3 in Tabs öffnen“. (S) Status: PR [dc-task:3695006367]
 677. 🟠 Karte im Vollbild. (S) Status: PR [dc-task:0250278179]
 678. [x] 🟠 Fällt Leaflet aus (`app.js:231`), einen Hinweis zeigen statt still keine Karte. (S) Status: erledigt, bereits auf main (renderMap in web/app.js zeigt „Kartenbild nicht verfügbar“; in Chromium mit blockiertem Leaflet geprüft) [dc-task:4151763997]
-679. 🟠 Text für den Gruppenchat kopieren: Top 3 mit Werten, Links und einer Zeile pro Person, fertig zum Einfügen. (S)
+679. 🟠 Text für den Gruppenchat kopieren: Top 3 mit Werten, Links und einer Zeile pro Person, fertig zum Einfügen. (S) Status: PR [dc-task:0206294235]
 680. 🟠 Web Share API auf dem Handy (natives Teilen-Menü) statt nur Zwischenablage. (S)
 681. 🟠 QR-Code für den Teilen-Link, zum Zeigen am Tisch. (S)
 682. 🟠 Ergebnis im Teilen-Link mitschicken (Top 8 mit Werten), damit Empfänger nicht wieder eine Minute auf OpenStreetMap warten. (S)
