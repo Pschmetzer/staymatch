@@ -195,7 +195,7 @@ Größen: web/*.js zusammen ca. 148,6 von 150 KB (check-size jsTotal). Wächst c
 | R7-679 | Robuste Empfehlung | umgesetzt | Viertel-Variante: Platz 1 unter Fairness ±0,3 und Kategorie-Gewichten ×0,7/×1,3 geprüft, „stabil“ oder „knapp“ |
 | R7-680 | Entscheidungsnotiz automatisch | anderer Bereich | Plugin (Unterkunftsdaten, rank.js/parse.js/Content-Scripts) |
 | R7-681 | Bewertungen lokal übersetzen | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
-| R7-682 | Sprache erkennen, dann Muster wählen | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
+| R7-682 | Sprache erkennen, dann Muster wählen | abgelehnt | Premisse überholt: hints.js prüft seit R9 jede Bewertung gleichzeitig mit Mustern für DE, EN, FR, ES, IT, NL und PL (nachgeprüft). Eine Spracherkennung davor brächte keine neuen Treffer und machte die Auswertung modellabhängig. Offene Lücke wäre nur fehlende Muster, z. B. Portugiesisch |
 | R7-683 | Panel in jeder Sprache | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
 | R7-684 | Kopiertext für internationale Gruppen | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
 | R7-685 | Hausregeln als Felder | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
