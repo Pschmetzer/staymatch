@@ -18,6 +18,7 @@
     '{name} möchte lieber nicht: {list}. −{n} Punkte.': '{name} would rather not have: {list}. −{n} points.',
     'Ruhe (geschätzt)': 'Quiet (estimated)',
     'Steigungen': 'Slopes',
+    'Alle ≥ 60': 'Everyone ≥ 60',
     'Lärm (Straßen, Gleise, Baustellen)': 'Noise (roads, railways, construction)',
     'Ankunft mit Gepäck': 'Arrival with luggage',
     '{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)': '{km} km{mi} to the anchor point, ≈ {m} min on foot with luggage (rough estimate)',

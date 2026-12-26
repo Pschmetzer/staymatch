@@ -80,3 +80,16 @@ test('I-650: Baustellen zählen in den Lärmwert (Vorab-Abruf)', async () => {
   assert.equal(noise([site, { tags: { highway: 'construction' }, geometry: [{ lat: 41, lon: 1.9995 }, { lat: 41, lon: 2.0005 }] }]), 39);
   assert.equal(noise([{ tags: { landuse: 'construction' }, center: { lat: 41.01, lon: 2 } }]), 1);
 });
+
+test('I-651: Plakette „Alle ≥ 60“ nur, wenn in der Gruppe niemand darunter liegt', () => {
+  const card = (scores) => {
+    const areas = SM.scoreAreas([{ name: 'A', lat: 41, lon: 2 }], [], 800);
+    SM.annotateCentre(areas, { lat: 41, lon: 2 }, 800);
+    const a = Object.assign(areas[0], { group: { scores, min: Math.min(...scores), total: 70, avg: 70 } });
+    const ppl = scores.map((_, i) => ({ name: `p${i}`, w: { chill: 1 } }));
+    return SM.cardHtml(a, 0, { ranked: [a], byTotal: [a], pool: [a], pois: [], ppl, r: 800, stats: SM.cityStats([a]), medCentre: 0, awards: [[]], minDist: 1200, relevant: [] }, { url: '#', key: 'a', fav: false, cmp: false, sortMode: 'fair' });
+  };
+  assert.match(card([60, 90]), /Alle ≥ 60/);
+  assert.doesNotMatch(card([59, 90]), /Alle ≥ 60/);
+  assert.doesNotMatch(card([90]), /Alle ≥ 60/);
+});
