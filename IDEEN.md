@@ -159,7 +159,7 @@ Ideen dazu:
 128. ✅ 🟠 Tastaturkürzel: Enter im Stadtfeld startet Suche. (S)
 129. ✅ 🟠 Ergebnisse ohne Neuladen neu berechnen, wenn Gruppe geändert wird (Daten sind ja schon da). (S)
 130. [x] 🟡 (Runde 4: Karte einklappbar, größere Tippflächen; Formular nicht schrittweise) 🟠 Mobile: Karte oben einklappbar, Formular als Schritt-für-Schritt. (S) Status: PR (Karte einklappbar war schon auf main; neu: unter 900 px Formular in drei Schritten Reise/Gruppe/Unterkunft, Suchen geht aus jedem Schritt). [dc-task:0407511531]
-131. 🟠 Typografie/Branding: Logo, eigene Schrift, Farbsystem. (S)
+131. [x] 🟠 Typografie/Branding: Logo, eigene Schrift, Farbsystem. (S) Status: bereits auf main (Haus-Logo, selbst gehostete Schrift Inter, Farbvariablen für Hell und Dunkel samt `--brand`). [dc-task:1437241848]
 132. 🟠 Mehr Ergebnisse laden (Top 8 → 20). (S)
 133. 🟠 Filter „nur Viertel mit Strand“, „nur mit U-Bahn“. (S)
 134. 🟠 Hinweis auf Datenquellen und Grenzen direkt in der App (Info-Dialog). (S)
