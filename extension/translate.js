@@ -47,7 +47,7 @@
       }
       return { status: 'done', value };
     } catch (e) {
-      console.debug('StayMatch Übersetzung:', e);
+      console.debug('StayMatch translate:', e);
       return { status: 'error' };
     } finally {
       for (const s of open) { try { s.destroy?.(); } catch {} }

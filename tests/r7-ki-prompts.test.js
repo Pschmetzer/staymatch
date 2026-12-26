@@ -84,6 +84,15 @@ test('R7-696 Regel in scoreListing: KI-Hinweise sind mit 🤖 markiert und ände
   assert.equal(R.scoreListing(l, { people: 2, known, aiWords: [], aiPoints: true }).score, base.score, 'entfernte Wörter zählen nicht');
 });
 
+test('R7-685: Felder nur mit Zitat aus den Regeln und Zahlen aus dem Zitat', () => {
+  const P = load('house-rules.js');
+  const data = { rules: 'Keine Partys. Ruhe von 22 bis 8 Uhr. Mindestalter 25.' };
+  assert.equal(P.build(data, 'de').input, data.rules);
+  const raw = JSON.stringify({ parties: { value: 'forbidden', quote: 'keine partys' }, quietHours: { value: '22 bis 8 Uhr', quote: 'Ruhe von 22 bis 8 Uhr' }, minAge: { value: '18', quote: 'Mindestalter 25' }, smoking: { value: 'forbidden', quote: 'Rauchen verboten' } });
+  assert.deepEqual(P.parse(raw, data).map(f => f.key), ['quietHours', 'parties']);
+  assert.equal(P.parse('keine Ahnung', data), null);
+});
+
 test('R7-698: jeder Prompt ist eine eigene Datei, im Manifest, dokumentiert und getestet; ai.js und die Panels enthalten keinen', () => {
   const fs = require('node:fs');
   const root = path.join(__dirname, '..');

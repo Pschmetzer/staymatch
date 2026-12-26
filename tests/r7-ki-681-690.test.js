@@ -79,3 +79,13 @@ test('R7-684: Suchpanel zeigt die Übersetzung vor dem Kopieren', { skip }, asyn
   assert.match(out, /\n {3}https:\/\/www\.airbnb\.de\/rooms\//);
   assert.ok(button(root(), /Übersetzung kopieren/));
 });
+
+test('R7-685: Unterkunftsseite zeigt die Felder als KI-Vermutung mit Zitat', { skip }, async () => {
+  const { root } = roomPage('<div data-section-id="POLICIES_DEFAULT">Keine Partys in der Wohnung, bitte.</div>', w => {
+    w.LanguageModel = { availability: async () => 'available', create: async () => ({ prompt: async () => '{"parties":{"value":"forbidden","quote":"Keine Partys"}}', destroy() {} }) };
+  });
+  await D.until(() => root() && button(root(), /Hausregeln als Felder/));
+  button(root(), /Hausregeln als Felder/).click();
+  await D.until(() => /Partys: verboten/.test(root().textContent));
+  assert.match(root().textContent, /KI-Vermutung.*„Keine Partys“/);
+});

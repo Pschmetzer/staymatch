@@ -305,6 +305,17 @@
       view: points => h('div', {}, h('ul', {}, points.map(p => h('li', {}, p))), h('button', { onclick: original }, t('ai.desc.original'))) });
   }
 
+  // R7-685: Hausregel-Text in Felder, als gekennzeichnete Vermutung neben den gelesenen Regeln
+  function rulesBox(item) {
+    const rules = roomRules.get(item.id);
+    if (!AI?.supported('LanguageModel') || !rules || rules.trim().length < 20) return null;
+    const value = f => ['allowed', 'forbidden', 'limited'].includes(f.value) ? t('ai.hr.' + f.value) : f.key === 'minAge' ? t('ai.hr.years', { v: f.value }) : f.value;
+    const view = fields => h('div', {}, h('b', {}, `${AI.MARK} ${t('ai.hr.guess')}`), fields.length
+      ? h('ul', {}, fields.map(f => h('li', {}, `${t('ai.hr.' + f.key)}: ${value(f)}`, h('div', { class: 'muted' }, t('room.rv.quote', { x: f.quote })))))
+      : h('div', { class: 'muted' }, t('ai.hr.none')));
+    return AI.box({ h, id: `ai-rules-${item.id}`, label: t('ai.hr.label'), prompt: window.StayMatchPrompts.houseRules, data: { rules }, view });
+  }
+
   // R7-681: Hausregeln und die ersten Bewertungs-Ausschnitte auf Klick in deine Sprache, nur anzeigen, nie speichern
   const MAX_SNIPPETS = 8, SNIPPET = 300, MAX_RULES = 1500;
   function translateBox(item) {
@@ -453,6 +464,7 @@
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
       descriptionBox(item),
+      rulesBox(item),
       translateBox(item),
       warnWordsBox(item, ctx, area),
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
