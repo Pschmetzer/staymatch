@@ -316,6 +316,16 @@
   }
   const seaShare = (norm, p) => (norm.sea != null && p && p.sea ? SEA_SHARE : 0);
 
+  // Preisniveau je Viertel (IDEEN 434): Median der Nachtpreise [lat, lon, preis, währung], die das Plugin im Umkreis gesehen hat.
+  // Nur die häufigste Währung, erst ab PRICE_SEEN_MIN Unterkünften.
+  const PRICE_SEEN_MIN = 5;
+  function seenPrice(a, points, radius = RADIUS.area) {
+    const byCur = {};
+    for (const e of Array.isArray(points) ? points : []) if (Array.isArray(e) && e[2] > 0 && distM(a, { lat: e[0], lon: e[1] }) <= radius) (byCur[e[3]] ||= []).push(e[2]);
+    const top = Object.entries(byCur).sort((x, y) => y[1].length - x[1].length)[0];
+    return top && top[1].length >= PRICE_SEEN_MIN ? { median: Math.round(median(top[1])), currency: String(top[0]).slice(0, 4), n: top[1].length } : null;
+  }
+
   // Ankunftstag mit Gepäck: Luftlinie × 1,3 bei 60 m/min (Koffer, Pflaster). Bis 600 m Fußweg 100, ab 3 km (Luftlinie) 0; reiner Anzeigewert, geht nicht in die Wertung ein.
   const arrivalMin = d => Math.max(1, Math.round(d * 1.3 / 60));
   const arrivalScore = d => Math.round(100 * Math.max(0, Math.min(1, (ANCHOR_FAR - d) / (ANCHOR_FAR - 600))));
@@ -989,7 +999,7 @@
     </article>`;
   }
 
-  root.StayMatch = { CURRENCIES, curCode, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { CURRENCIES, curCode, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
