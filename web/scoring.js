@@ -47,6 +47,7 @@
     const mix = cleanMix(raw.mix); if (p.type2 && mix) p.mix = mix;
     const c = cleanWeights(raw.custom); if (c) p.custom = c;
     if (Object.hasOwn(KIND_W, raw.kind)) p.kind = raw.kind;
+    if (raw.flex === 0.5 || raw.flex === 1) p.flex = raw.flex; // „Wie flexibel bist du?“
     for (const f of ['veto', 'must']) { const v = Array.isArray(raw[f]) ? [...new Set(raw[f].filter(k => Object.hasOwn(CATEGORIES, k)))] : []; if (v.length) p[f] = v; }
     const l = Array.isArray(raw.soft) ? [...new Set(raw.soft.filter(k => Object.hasOwn(CATEGORIES, k) && !(p.veto || []).includes(k) && !(p.must || []).includes(k)))] : []; // „Nie“ und „Muss“ gehen vor
     if (l.length) p.soft = l;
@@ -388,7 +389,7 @@
   let mode = '';
   const setMode = v => { mode = cleanMode(v); }, getMode = () => mode;
   // Wie stark die Unzufriedenheit einer Person ins Minimum eingeht: 1 = voll, 0 = gar nicht (nur im Schnitt)
-  const careOf = p => kindOf(p) === 'easy' ? 0 : 1;
+  const careOf = p => kindOf(p) === 'easy' ? 0 : 1 - (p.flex || 0);
   // Werte der Personen → Gruppenwert. Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
   function combine(scores, people, fairness = 0.6) {
     const f = cleanFairness(fairness), weight = people.map(p => p.times || 1), n = weight.reduce((x, w) => x + w, 0);
@@ -755,7 +756,7 @@
   function shareEncode(st) {
     const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, fee, cur, m, mw, an } = st;
     return b64.enc({ c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, g: getMode() || undefined, fee: fee || undefined, cur: cur && cur !== 'EUR' ? cur : undefined, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
-      p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.kind ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, { k: p.kind }] : p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
+      p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.kind || p.flex ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, { k: p.kind, f: p.flex }] : p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
       fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined }); // fv: gemerkte Viertel, ohne Namen (R6-210)
   }
@@ -773,7 +774,7 @@
       if (!s || !Array.isArray(s.p) || !s.p.length || s.p.length > 30) return null;
       const keys = Object.keys(CATEGORIES); // ältere Links haben weniger Regler: fehlende bleiben weg (cleanWeights ergänzt)
       const people = s.p.filter(Array.isArray).map(([n, ty, c, v, t2, times, mu, soft, mix, av, x]) => cleanPerson({
-        times, mix, av, kind: x?.k,
+        times, mix, av, kind: x?.k, flex: x?.f,
         name: str(n, 40) || t('Person'), type: ty, type2: t2 || undefined,
         custom: Array.isArray(c) ? Object.fromEntries(keys.slice(0, c.length).map((k, i) => [k, (+c[i] || 0) / 10])) : undefined,
         veto: v || undefined, must: mu, soft,

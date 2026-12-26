@@ -9,6 +9,22 @@
     if (!el) { el = doc.createElement('span'); el.id = 'saidPeople'; el.className = 'sr'; el.setAttribute('role', 'status'); doc.body.appendChild(el); }
     el.textContent = msg;
   });
+  // Weitere Angaben je Person im ⚙️-Feld, unter „Gewicht“
+  function tuneExtras(tune, p, i, api) {
+    const after = tune?.querySelector('[data-times]')?.closest('.trow');
+    if (!after) return;
+    const easy = root.StayMatch.typeKey(p) === 'easy';
+    const row = tune.ownerDocument.createElement('div');
+    row.className = 'trow mix';
+    const doc = tune.ownerDocument, label = doc.createElement('label'), sel = doc.createElement('select');
+    label.textContent = t('Wie flexibel?'); label.htmlFor = sel.id = 'flex-' + i;
+    sel.dataset.flexible = ''; sel.disabled = easy;
+    for (const [v, text] of [[0, t('wenig: Unzufriedenheit zählt voll')], [0.5, t('etwas: zählt halb')], [1, t('sehr: zählt nur im Schnitt')]]) sel.add(new doc.defaultView.Option(text, String(v)));
+    row.append(label, sel);
+    sel.value = String(easy ? 1 : p.flex || 0);
+    sel.onchange = () => { +sel.value ? p.flex = +sel.value : delete p.flex; api.save(); root.SMApp?.rescore(); };
+    after.after(row);
+  }
   root.SMPeople = function (box, p, i, api) {
     const SM = root.StayMatch, doc = box.ownerDocument;
     const line = doc.createElement('div');
@@ -62,6 +78,7 @@
     label.appendChild(sel);
     line.appendChild(label);
     box.appendChild(line);
+    tuneExtras(box.querySelector('.tune'), p, i, api);
   };
 
   // Auswahl „Gruppenwert“ (in app.html unter „Weitere Einstellungen“): Rechenart merken, erklären und neu werten

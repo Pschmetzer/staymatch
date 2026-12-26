@@ -81,3 +81,11 @@ test('„Hauptsache günstig“: der Wert folgt der Preislage, nicht den Orten',
   assert.equal(SM.parseGroup('Ada hauptsache günstig')[0].kind, 'cheap');
   assert.equal(SM.parseGroup(SM.groupText([p]))[0].kind, 'cheap');
 });
+
+test('Flexibilität: die eigene Unzufriedenheit geht voll, halb oder gar nicht ins Minimum ein', () => {
+  const at = flex => SM.combine([90, 20], [{ name: 'A' }, SM.cleanPerson({ name: 'B', flex })], 1).total;
+  assert.deepEqual([at(undefined), at(0.5), at(1)], [20, 60, 90]);
+  assert.equal(SM.cleanPerson({ name: 'B', flex: 7 }).flex, undefined);
+  const st = { c: 'Wien', fairness: 0.6, people: [{ name: 'B', type: 'chill', flex: 0.5 }], wishes: [] };
+  assert.equal(SM.shareDecode(SM.shareEncode(st)).people[0].flex, 0.5);
+});
