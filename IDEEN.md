@@ -246,7 +246,7 @@ Ideen dazu:
 203. ✅ 🟠 „Schon gesehen“-Markierung auf Suchergebnis-Karten. (S)
 204. ✅ 🟠 Ausgeblendete Unterkünfte (👎) in Suchergebnissen verstecken. (S)
 205. ✅ (als Alt+Shift+L/N/M/V/K, weil Alt+L/D im Browser belegt sein kann) 🟠 Tastenkürzel (z. B. Alt+L = gefällt mir). (S)
-206. 🟠 Badge-Zähler am Plugin-Icon (Anzahl 👍 dieser Reise). (S)
+206. ✅ (Status: PR. In den Optionen wählbar: Treffer der Suche (Standard) oder 👍 dieser Reise) [dc-task:2980745149] 🟠 Badge-Zähler am Plugin-Icon (Anzahl 👍 dieser Reise). (S)
 207. 🟠 Unterkünfte einer Reise zuordnen („Barcelona Mai“). (S)
 
 ## 8. Repo, Tests, CI, Doku 📦

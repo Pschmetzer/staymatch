@@ -4,7 +4,8 @@ importScripts('core.js', 'i18n.js', 'strings.js', 'rank.js', 'badge.js', 'remind
 const I18n = self.StayMatchI18n;
 async function refresh() {
   try {
-    const st = await chrome.storage.local.get(['lastSearch', 'settings']);
+    let st = await chrome.storage.local.get(['lastSearch', 'settings']);
+    if (st.settings?.badgeCount === 'likes') st = await chrome.storage.local.get(null); // braucht Reise und alle Unterkünfte
     I18n.setLang(st.settings?.lang); // Sprache aus den Optionen, sonst Browsersprache
     const b = self.StayMatchBadge.badgeState(st);
     await chrome.action.setBadgeText({ text: b.text });
@@ -94,8 +95,9 @@ chrome.runtime.onMessage?.addListener((msg, sender) => {
   if (msg && msg.type === 'sm-print' && sender.id === chrome.runtime.id) chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
 });
 chrome.storage.onChanged.addListener(ch => {
-  if (ch.lastSearch || ch.settings) refresh();
-  if (ch.settings || Object.keys(ch).some(k => k.startsWith('l:'))) syncAlarms();
+  const listing = Object.keys(ch).some(k => k.startsWith('l:'));
+  if (ch.lastSearch || ch.settings || ch.trip || listing) refresh();
+  if (ch.settings || listing) syncAlarms();
 });
 chrome.runtime.onStartup.addListener(() => { pruneHistory(); refresh(); syncAlarms(); });
 chrome.runtime.onInstalled.addListener(() => { pruneHistory().then(slimReviews); refresh(); syncAlarms(); });
