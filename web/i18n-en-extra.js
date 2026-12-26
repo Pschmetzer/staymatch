@@ -54,6 +54,8 @@
     '(neuer Tab)': '(new tab)',
     'Avatar': 'Avatar',
     'Meine Reisen': 'My trips',
+    'Budget-Schieberegler': 'Budget slider',
+    'kein Preisfilter': 'no price filter',
     'Gespeicherte Reise laden': 'Load a saved trip',
     'Name der Reise': 'Name of the trip',
     'Aktuelle Reise speichern': 'Save current trip',
