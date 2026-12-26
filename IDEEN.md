@@ -606,7 +606,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 503. 🟢 Junggesellenabschied-Modus (Clubs, Aktivitäten, Gruppentische). (M)
 504. 🟢 Reisen mit Kindern (Spielplätze, Ruhezeiten, Kinderwagen-tauglich). (M)
 505. 🟢 Haustier-Modus (Hundeparks, Tierärzte). (S)
-506. 🟢 Nachhaltigkeit: Anreise per Zug im CO₂-Vergleich. (M)
+506. [x] 🟢 Nachhaltigkeit: Anreise per Zug im CO₂-Vergleich. (M) Status: PR (`web/app-co2.js`: Vergleich Zug, Fernbus, Auto, Flug aus Luftlinie und UBA-Faktoren 2024, ohne Fahrplan) [dc-task:4043827396]
 507. 🟢 Locals-Tipp-Modus: wenig Touristen, gute Infrastruktur. (L)
 508. 🟢 Streaming-Reisebericht aus Fotos nach der Reise (Video per OpenMontage). (L)
 509. 🟢 Chatbot (Claude) für Rückfragen: „Warum nicht Gràcia?“ mit den eigenen Daten als Grundlage. (L)
