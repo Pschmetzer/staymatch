@@ -173,6 +173,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - In Barcelona, Málaga und Palma zählen Strände stärker. Sehenswürdigkeiten mit Wikidata-Eintrag zählen etwas mehr.
 - Vorbereitet für die nächste Datenauffrischung: Parks nach Fläche, Lärm durch Hauptstraßen und Gleise, lange geöffnete Bars, Bekanntheit nach Wikidata-Sitelinks.
 
+### Übersetzen und Lesehilfen auf dem Gerät (R7-681, R7-684 bis R7-690)
+- Plugin: Bewertungen, Hausregeln und der Kopiertext lassen sich auf Klick übersetzen.
+- Plugin: auf Klick Hausregeln als Felder, Fragen an die Beschreibung mit Zitat, Foto-Check, Bildbeschreibungen der Top 3 und widersprüchliche Bewertungen. Nichts davon ändert die Punkte.
+- Viertel-Finder: „Interessen in eigenen Worten“ nutzt Chromes KI, wenn der Browser sie anbietet, sonst wie bisher die Wortliste.
+
 ### Spiele auf der Suchseite (R7-651 bis R7-653)
 - Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.
 - Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.

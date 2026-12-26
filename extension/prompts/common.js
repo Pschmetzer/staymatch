@@ -12,6 +12,10 @@
   const json = raw => { try { return JSON.parse(String(raw).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')); } catch { return null; } };
   const line = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 
-  root.StayMatchPrompts = { ...root.StayMatchPrompts, common: { langName, modelOptions, summaryOptions, numbers, onlyKnownNumbers, json, line } };
+  // Steht das Zitat wörtlich in der Vorlage? Leerraum, Groß/Klein und Anführungszeichen dürfen abweichen.
+  const flat = s => line(s).replace(/[’‘]/g, "'").replace(/[“”„«»]/g, '"').toLowerCase();
+  const quoted = (quote, source) => flat(quote).length >= 4 && flat(source).includes(flat(quote));
+
+  root.StayMatchPrompts = { ...root.StayMatchPrompts, common: { langName, modelOptions, summaryOptions, numbers, onlyKnownNumbers, json, line, quoted } };
   if (typeof module === 'object' && module.exports) module.exports = root.StayMatchPrompts.common;
 })(typeof window !== 'undefined' ? window : globalThis);
