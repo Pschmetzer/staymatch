@@ -14,7 +14,24 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Reisezeit, Vorschläge, Grenzen, Heatmap&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel-Finder: Reiseplanung (IDEEN 817 bis 825)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Personen oder ganze Typen ein- und ausschalten („Wer fährt mit?“), ohne neu zu suchen.&lt;/li&gt;
+&lt;li&gt;Je Person „Ab wann schläfst du?“; daraus ergibt sich, wie sehr Lärm zählt.&lt;/li&gt;
+&lt;li&gt;„Wie reist ihr an?“: Parkhäuser und Park and Ride oder die Nähe zum Bahnhof zählen mit.&lt;/li&gt;
+&lt;li&gt;Auf Knopfdruck: kommende Viertel, häufigste Küchen und eine günstigere Stadt mit ähnlichen Vierteln.&lt;/li&gt;
+&lt;li&gt;Gemochte Viertel (♥) führen in der nächsten Stadt zu einem passenden Vorschlag.&lt;/li&gt;
+&lt;li&gt;Ankunftsplan für die Gruppe und ein Gruppenname aus dem Typ-Mix.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Lage im Viertel (R8-A9)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Panel und Unterkunftsseite nennen eine bekannte Sehenswürdigkeit des Viertels; die Unterkunftsseite zeigt auch den Abstand zum Viertelzentrum. Dafür nach dem Update im Viertel-Finder einmal neu suchen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Einstellungen auf mehreren Geräten (R8-A8)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: In den Optionen lässt sich einschalten, dass Anzeige-Einstellungen über das Chrome-Konto abgeglichen werden (Standard aus). Verlauf, Notizen und Reise bleiben auf dem Gerät.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Reisezeit, Vorschläge, Grenzen, Heatmap&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;„Reisezeit prüfen“: Wetter und Feiertage für den Zeitraum (erst nach Klick), dazu ein Hinweis auf große jährliche Ereignisse.&lt;/li&gt;
 &lt;li&gt;Vorschläge beim Tippen der Stadt, wenn keine vorab geladene Stadt passt.&lt;/li&gt;
@@ -42,14 +59,8 @@
 &lt;ul&gt;
 &lt;li&gt;Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.&lt;/li&gt;
 &lt;li&gt;Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.&lt;/li&gt;
-&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)&lt;/h3&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Am Handy bleibt die Suchleiste unten sichtbar, auch über der Tastatur; Haken und Aufklapper lassen sich leichter antippen.&lt;/li&gt;
 &lt;li&gt;Städtevergleich: zwei Städte direkt gegeneinander, mit Zahl guter Viertel und Spanne in der Gruppe.&lt;/li&gt;
@@ -160,14 +171,8 @@
 &lt;li&gt;Gruppen-Abstimmung: Link aus dem Plugin auf staymatch.pro/abstimmung, jede Person stimmt ab, ohne Server.&lt;/li&gt;
 &lt;li&gt;Plugin: Ausstattungs-Zeile, Antwortrate und „Gastgeber seit“; in wie vielen Bewertungen ein Mangel steht.&lt;/li&gt;
 &lt;li&gt;Plugin: Neuere Bewertungen zählen mehr. Behoben: „Mai 2026“ im Kopf einer Bewertung verneinte die nächste Zeile.&lt;/li&gt;
-&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.&lt;/li&gt;
 &lt;li&gt;Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).&lt;/li&gt;
@@ -179,6 +184,16 @@
 &lt;li&gt;Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.&lt;/li&gt;
 &lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
 &lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Sicherheit und Betrugswarnung (R7-546, R7-548 bis R7-553)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Kamera und Lärmsensor stehen sichtbar im Panel, mit Party-Typ in der Gruppe als Warnung.&lt;/li&gt;
+&lt;li&gt;Plugin: Warnung bei neuem Konto mit vielen Inseraten auch, wenn Airbnb die Dauer in Monaten nennt.&lt;/li&gt;
+&lt;li&gt;Plugin: neues Inserat bei erfahrenem, gut bewertetem Gastgeber heißt „neu, Gastgeber erfahren“.&lt;/li&gt;
+&lt;li&gt;Plugin: „am Strand“ oder „5 Min. zur Metro“ im Titel wird gegen Strände und Stationen aus dem Viertel-Finder geprüft.&lt;/li&gt;
+&lt;li&gt;Plugin: Sicherheit aus Bewertungen als eigene Zeile, getrennt nach Lage und Wohnung.&lt;/li&gt;
+&lt;li&gt;Plugin: Betrugswarnungen verlinken die Schritte bei Verdacht in der eigenen Sprache.&lt;/li&gt;
+&lt;li&gt;Plugin: die Unterkunftsseite sagt, wenn der Viertelwert nahe einer Grenze unscharf ist.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Plugin: Preisalarm, Gruppen-Stimmen, Overlay-Schalter, Selbsttest (IDEEN 190–201)&lt;/h3&gt;
 &lt;ul&gt;

@@ -42,3 +42,9 @@ test('Wunsch übersteht Speichern und Teilen-Link', () => {
     assert.deepEqual(back.people.map(p => !!p.sea), [true, false]);
   }
 });
+
+test('Teilen-Link trägt Schlafenszeit und Strandwunsch nebeneinander', () => {
+  const people = [{ name: 'Mia', type: 'chill', sea: true, bed: 23 }, { name: 'Tom', type: 'party', bed: 0 }, { name: 'Ada', type: 'chill', sea: true }];
+  const back = SM.shareDecode(SM.shareEncode({ people, wishes: [], favs: [], map: {}, form: {}, fairness: 0.6 }));
+  assert.deepEqual(back.people.map(p => [!!p.sea, p.bed]), [[true, 23], [false, 0], [true, undefined]]);
+});
