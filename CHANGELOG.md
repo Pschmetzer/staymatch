@@ -4,6 +4,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Top 3 weitergeben (IDEEN 674 bis 677, 679 bis 683)
+- Viertel mit wenig Daten, die sonst fehlen, lassen sich mit einem Haken dazuholen.
+- Die drei besten Viertel: auf einer Airbnb-Karte, in drei Tabs oder als fertiger Text für den Gruppenchat.
+- Die Karte geht in den Vollbildmodus.
+- Auf dem Handy öffnet Teilen das Menü des Systems; dazu gibt es den Teilen-Link als QR-Code.
+- Der Teilen-Link bringt das Ergebnis mit (Top 8 mit Werten), Empfänger sehen es sofort.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)
 - Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.
 - Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.
