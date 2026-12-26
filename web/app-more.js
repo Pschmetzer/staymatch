@@ -195,6 +195,53 @@
     duo.innerHTML = r ? '🤝 ' + t('{a} und {b} wünschen sich am Verschiedensten. Am wenigsten ärgert beide: <b>{area}</b> ({a} {x} von möglichen {bx}, {b} {y} von {by}).', { a: esc(a.name), b: esc(b.name), area: esc(r.area.name), x: a.at, bx: a.best, y: b.at, by: b.best }) : '';
   }
 
+  // ---------- „Empfehlung passt nicht“ (I-135): Grund wählen, die Gewichte ziehen nach ----------
+  const missBox = document.createElement('div');
+  missBox.id = 'missMsg'; missBox.className = 'undo'; missBox.hidden = true;
+  const undoT = t('Rückgängig');
+  missBox.innerHTML = `<span role="status"></span><button type="button" class="link">${undoT}</button>`;
+  $('results').before(missBox);
+  const missText = missBox.querySelector('span');
+  missBox.querySelector('button').onclick = () => {
+    if ($('undoMsg').textContent === missText.textContent) $('undoBtn').click(); // inzwischen Neueres geändert: nichts überschreiben
+    missBox.hidden = true; missText.textContent = '';
+    $('status').focus();
+  };
+  addEventListener('staymatch:run', () => { missBox.hidden = true; });
+  let missTimer = null; // die Leiste liegt über der Seite: nach einer Weile gehen, aber nie unter dem Fokus weg
+  const missExpire = () => { clearTimeout(missTimer); missTimer = setTimeout(() => { if (missBox.contains(document.activeElement)) missExpire(); else missBox.hidden = true; }, 12000); };
+  function missApply(k, dir) {
+    const label = SM.LABELS[k][1], ppl = A.people();
+    const msg = dir > 0 ? t('Gemerkt: „{label}“ zählt jetzt stärker. Die Liste wird neu gewertet.', { label }) : t('Gemerkt: „{label}“ zählt jetzt weniger. Die Liste wird neu gewertet.', { label });
+    A.offerUndo(msg);
+    A.setPeople(SM.missAdjust(ppl, k, dir));
+    missText.textContent = msg; missBox.hidden = false; missBox.querySelector('button').focus();
+    missExpire();
+  }
+  function missToggle(btn) {
+    const art = btn.closest('article'), open = art.querySelector('.missbox');
+    if (open) { open.remove(); btn.setAttribute('aria-expanded', 'false'); return; }
+    const i = +btn.dataset.miss, a = A.view()?.ranked[i]; if (!a) return;
+    const box = document.createElement('div');
+    box.className = 'missbox'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('Was passt nicht?'));
+    const reasons = SM.missReasons(a, A.people());
+    const head = t('Was passt nicht?'), hideT = t('Nur dieses Viertel ausblenden');
+    box.innerHTML = `<p class="muted">${head}</p>` + reasons.map(r => {
+      const label = esc(SM.LABELS[r.k][1]);
+      const txt = r.step > 0 ? t('Zu wenig: {label}', { label }) : t('Zu viel: {label}', { label });
+      return `<button type="button" class="chip" data-k="${r.k}" data-step="${r.step}">${txt}</button>`;
+    }).join('') + `<button type="button" class="chip" data-hide-one>${hideT}</button>`;
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if ('hideOne' in b.dataset) art.querySelector('button[data-hide]')?.click();
+      else missApply(b.dataset.k, +b.dataset.step);
+    };
+    box.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); missToggle(btn); btn.focus(); } };
+    btn.closest('.actions').after(box); btn.setAttribute('aria-expanded', 'true');
+    box.querySelector('button').focus();
+  }
+  $('results').addEventListener('click', e => { const b = e.target.closest('button[data-miss]'); if (b) missToggle(b); });
+
   // ---------- Punkt-Check und Kompromiss-Heatmap (R5-161) ----------
   let map = null, pin = null, heat = null, checking = false, heatTimer = null;
   const tools = document.createElement('div');
@@ -407,18 +454,15 @@
   cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul class="xlist"></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
   $('wipeAll').closest('p').after(cities);
   const cityList = cities.querySelector('ul'), cityMsg = cities.querySelector('p');
-  function savedCities() {
-    try {
-      return Object.keys(localStorage).filter(k => /^sm_osm\d*_/.test(k)).map(key => {
-        const v = localStorage.getItem(key); let c = {}; try { c = JSON.parse(v) || {}; } catch {}
-        return { key, at: c.t, size: v.length, name: c.n || t('Unbenannter Ort') };
-      }).sort((a, b) => a.name.localeCompare(b.name));
-    } catch { return []; }
+  let shownCities = [];
+  async function savedCities() {
+    try { return (await window.SMCache.list()).map(c => ({ key: c.key, at: c.t, size: c.size, name: c.n || t('Unbenannter Ort') })).sort((a, b) => a.name.localeCompare(b.name)); }
+    catch { return []; }
   }
-  function drawCities() {
+  async function drawCities() {
     const loc = window.StayMatchI18n.locale();
     const mb = n => n < 1e5 ? `${Math.max(1, Math.round(n / 1e3))} KB` : `${(n / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 })} MB`;
-    const list = savedCities();
+    const list = shownCities = await savedCities();
     const none = t('Keine Stadt gespeichert. Hier stehen Städte, die live aus OpenStreetMap geladen wurden.');
     cityList.innerHTML = list.map(c => {
       const del = t('{name} löschen', { name: c.name }), date = c.at ? ', ' + new Date(c.at).toLocaleDateString(loc) : '';
@@ -426,12 +470,12 @@
     }).join('') || `<li class="hint">${none}</li>`;
   }
   cities.addEventListener('toggle', () => { if (cities.open) { cityMsg.textContent = ''; drawCities(); } });
-  cityList.onclick = e => {
+  cityList.onclick = async e => {
     const b = e.target.closest('button[data-key]'); if (!b) return;
-    const at = [...cityList.querySelectorAll('button')].indexOf(b), c = savedCities().find(x => x.key === b.dataset.key);
-    try { localStorage.removeItem(b.dataset.key); sessionStorage.removeItem(b.dataset.key); } catch {}
-    drawCities();
-    if (c) cityMsg.textContent = t('{name} gelöscht.', { name: c.name });
+    const at = [...cityList.querySelectorAll('button')].indexOf(b), c = shownCities.find(x => x.key === b.dataset.key);
+    const ok = await window.SMCache.del(b.dataset.key);
+    await drawCities();
+    if (c) cityMsg.textContent = ok ? t('{name} gelöscht.', { name: c.name }) : t('{name} ließ sich nicht löschen. Bitte noch einmal versuchen.', { name: c.name });
     const rest = cityList.querySelectorAll('button');
     (rest[Math.min(at, rest.length - 1)] || cities.querySelector('summary')).focus();
   };
