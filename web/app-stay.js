@@ -44,8 +44,9 @@
     load();
     const c = cityEntry(d);
     const parts = [costHtml(c)].filter(Boolean);
-    const foot = c ? `<p class="hint">${t('Grobe Richtwerte (Stand {year}), nicht gemessen und ohne Gewähr.', { year: esc(values.stand) })}</p>` : '';
-    box.innerHTML = parts.length ? `<div class="card"><h3>${t('Unterkunft und Kosten')}</h3>${parts.join('')}${foot}</div>` : '';
+    const note = c ? t('Grobe Richtwerte (Stand {year}), nicht gemessen und ohne Gewähr.', { year: esc(values.stand) }) : '';
+    const head = t('Unterkunft und Kosten'), foot = note ? `<p class="hint">${note}</p>` : '';
+    box.innerHTML = parts.length ? `<div class="card"><h3>${head}</h3>${parts.join('')}${foot}</div>` : '';
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
 })();
