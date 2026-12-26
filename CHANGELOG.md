@@ -4,6 +4,17 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Satz-Suche, Überraschung, Gruppe und Freunde (IDEEN 316, 318 bis 323, 325)
+- „In einem Satz sagen“: „Finde uns was in Lissabon für Juni“ füllt Stadt, Zeitraum und Gruppe aus (sprechbar mit der Diktiertaste der Tastatur).
+- „Wir wissen noch nicht wohin“: Stimmung und Budget wählen, die App schlägt eine Stadt vor.
+- Tippspiel: Freunde tippen per Link, welches Viertel gewinnt.
+- Abzeichen und „Reise-DNA“, nur im Browser gerechnet.
+- Freunde-Profile merken und wieder zur Gruppe holen.
+- „Ich war hier“: Viertel bewerten und Freunden per Link empfehlen.
+- Kurzvideo der Top-3-Viertel für den Gruppenchat.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
 - Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.
 - Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.
