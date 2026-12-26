@@ -97,7 +97,9 @@
     'Auf Typ zurücksetzen': 'Reset to type',
     'Mischtyp': 'Mixed type',
     'kein zweiter Typ': 'no second type',
-    'halb {typ}': 'half {typ}',
+    'plus {typ}': 'plus {typ}',
+    'Anteil': 'Share',
+    '{n} % {typ}': '{n} % {typ}',
     '{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.': '{label} is important and also “Never”: “Never” wins.',
     // Budget
     'Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.': 'Budget 0: the Airbnb search will then have no price filter.',
