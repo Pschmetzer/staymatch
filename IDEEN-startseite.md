@@ -72,7 +72,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 56. ✅⚪ Funktionen-Karte „Merkt sich, was du gesehen hast“ mit Mini-Beispiel „Preis −12 € seit Montag“. [x] _(Status: PR; Mini-Beispiel im Wortlaut des Plugins (Prozent seit dem ersten Besuch, nicht „−12 € seit Montag“))_ [dc-task:3107918794]
 57. ✅⚪ Gruppen-Beispiel heißt „Altstadt“, Hero zeigt Barcelona: „Gòtic“ verwenden, damit es eine Geschichte ist.
 58. ✅⚪ Schluss-Abschnitt: „Weniger klicken, schneller buchen.“ ok, Unterzeile wiederholt den Hero. Lieber konkreter Nutzen.
-59. ⏭️⚪ Eyebrow „Warum nicht einfach sortieren?“ in die Navigation aufnehmen oder als Vergleichstabelle (3 Zeilen ✓/✗) kompakter. _(Nicht umgesetzt: offen, Vergleich bleibt als zwei Karten)_
+59. ✅⚪ Eyebrow „Warum nicht einfach sortieren?“ in die Navigation aufnehmen oder als Vergleichstabelle (3 Zeilen ✓/✗) kompakter. [x] _(Status: PR; Tabelle mit 3 Zeilen statt zwei Karten, DE und EN. Kein weiterer Navigationspunkt, die Leiste hat schon 9)_ [dc-task:3367599327]
 60. ✅⚪ Einheitliches Du/Ihr: Gruppen-Texte wechseln zwischen „du“ und „eure“ (twitter:description).
 61. ⏭️⚪ „Workation“-Szenario: WLAN-Warnung mit Beispiel-Stichwort („‚WLAN langsam‘ in 3 Bewertungen“). _(Nicht umgesetzt: offen, klein)_
 62. ⏭️⚪ Kleiner Abschnitt „Was ist neu“ (letzte 3 Einträge aus `CHANGELOG.md`). _(Nicht umgesetzt: offen)_
