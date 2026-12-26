@@ -49,7 +49,7 @@
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
-  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water']];
+  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'library'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water']];
   // @web-only-end
 
   // Radien in Metern
