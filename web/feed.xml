@@ -137,6 +137,16 @@
 &lt;li&gt;Popup: JSON-Export des Partners laden, gemeinsamer Geschmack und „Wo ihr auseinanderliegt“.&lt;/li&gt;
 &lt;li&gt;Warnung bei Pool ohne Zaun und Balkon ohne Gitter mit Kindern; „Baby an Bord“ zeigt, was fehlt; bei „eigenes Bett“ teilen sich zwei Kinder ein Doppelbett.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Arbeiten und Urlaub (R7-593, R7-596 bis R7-599)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Souterrain wird als „wenig Tageslicht“ erkannt; neuer Wunsch „Rechnung“ bei gewerblichen Gastgebern; jedes Wunsch-Profil hat eigenen Geschmack; Hinweis auf Steckertyp und Spannung in einigen Reiseländern.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Karte nennt öffentliche Bibliotheken im Umkreis (nur mit passenden Daten).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;KI auf dem Gerät (R7-691 bis R7-698)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: auf Klick Pro und Contra im Vergleich, Gründe als Satz, Beschreibung in 3 Stichpunkten, Schlagworte aus der Notiz und eigene Warnwörter. Läuft mit Chromes eingebauter KI; ein Modell wird erst nach Zustimmung geladen.&lt;/li&gt;
+&lt;li&gt;Alles aus dem Modell trägt 🤖 und ändert Punkte nur, wenn der Schalter in den Optionen an ist. Ohne KI sagen die Panels „auf diesem Gerät nicht verfügbar“.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.&lt;/li&gt;

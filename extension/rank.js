@@ -262,7 +262,10 @@
 
   // Geschmacksprofil aus bewerteten Unterkünften. Median statt Minimum (ein 👍 bei 4,2 senkt sonst alles).
   // items: [{ vote, rating, locality, pricePerNight, currency }]. Profil je Währung.
-  function buildTaste(items) {
+  // R7-597: jedes Wunsch-Profil hat eigenen Geschmack. Stimmen ohne Profil zählen in allen.
+  const tasteItemsFor = (items, profile) => (items || []).filter(i => !profile || !i.tasteProfile || i.tasteProfile === profile);
+  function buildTaste(all, profile) {
+    const items = tasteItemsFor(all, profile);
     const liked = (items || []).filter(i => i.vote === 1);
     if (!liked.length) return null;
     const mr = median(liked.map(i => i.rating).filter(Boolean));
@@ -542,6 +545,7 @@
   }
 
   // ctx: { people, adults?, budget, budgetPerNight?, tripNights?, nights, areas, taste, seen, disliked, wishes? }
+  const AI_PER_WORD = 3, AI_MAX = 6; // R7-696: Abzug je übernommenem Warnwort
   function scoreListing(l, ctx) {
     const pe = resolvePeople(ctx), people = pe.people, solo = people === 1;
     // R5-99: Befunde von der Unterkunftsseite (Betrugs-Signale, Bewertungstexte, datierte Bewertungen) gelten auch in der Suche
@@ -692,7 +696,7 @@
     if (SHARED_ROOM.test(kind)) { warn.push(t('rank.room.shared')); short.warn.push(t('rank.room.sharedShort')); adjust -= 10; if (people >= 2) unsuitableReasons.push(t('rank.room.sharedShort')); }
     else if (PRIVATE_ROOM.test(kind) && people >= 3) { warn.push(t('rank.room.privOnly', { people })); short.warn.push(t('rank.room.privShort')); adjust -= 8; unsuitableReasons.push(t('rank.room.privReason', { people })); }
     // R6-130: mit Wunsch „kein Gewerbe“ zählt schon der verfehlte Wunsch, nicht noch ein Abzug
-    if (l.pro) { warn.push(t('rank.proHost')); if (!(ctx.wishes || []).includes('private')) adjust -= 2; }
+    if (l.pro) { warn.push(t('rank.proHost')); if (!(ctx.wishes || []).some(k => k === 'private' || k === 'invoice')) adjust -= 2; }
 
     if (l.badges?.length) why.push(l.badges.map(badgeLabel).join(' · '));
     // R7: neutrale Infos (kein Vorzug, keine Warnung)
@@ -714,6 +718,15 @@
     if (pe.mismatch) warn.push(from('finder', t('rank.people', { airbnb: pe.mismatch.airbnb, trip: pe.mismatch.trip })));
 
     for (const x of hintWarn) warn.push(from('room', t('rank.hintWarn', { x })));
+    // R7-696: Regel für alles aus einem Modell: mit 🤖 gekennzeichnet, Punkte nur nach Zustimmung (ctx.aiPoints).
+    // Hier: deine vom Modell vorgeschlagenen Warnwörter, die in gelesenen Bewertungen standen (nur besuchte Unterkünfte)
+    const mine = new Set(ctx.aiWords || []);
+    const aiHits = (Array.isArray(known?.aiWords) ? known.aiWords : []).filter(w => mine.has(w));
+    if (aiHits.length) {
+      const list = aiHits.join(', ');
+      if (ctx.aiPoints) { const n = Math.min(AI_MAX, AI_PER_WORD * aiHits.length); adjust -= n; warn.push(t('rank.ai.minus', { words: list, n })); }
+      else info.push(t('rank.ai.flag', { words: list }));
+    }
 
     let score = Math.round(base) + adjust;
     // R5-107: kein Extra-Bonus für Favorit/Superhost: steckt schon in der Note und würde doppelt zählen
@@ -896,6 +909,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
