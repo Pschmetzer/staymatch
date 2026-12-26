@@ -37,3 +37,11 @@ test('R7-603: Assistenzhund nimmt Haustier-Warnungen weg, mit Erklärung statt W
   assert.deepEqual(X.wishesFromSentence('mit Assistenzhund').wishes, ['assistanceDog']);
   assert.deepEqual(X.wishesFromSentence('with a service dog').wishes, ['assistanceDog']);
 });
+
+test('R7-604: Einfache Sprache sagt kurz Sterne, Preis und Art', () => {
+  const R = globalThis.StayMatchRank;
+  const r = R.scoreListing({ id: '1', kind: 'Ganze Wohnung', rating: 4.95, reviewCount: 200, totalPrice: 700, isTotal: true, currency: '€' }, { nights: 4, budget: 600, people: 2 });
+  assert.ok(r.plain.good.includes('Gute Sterne') && r.plain.good.includes('Ganze Wohnung'), r.plain.good.join());
+  assert.ok(r.plain.bad.includes('Etwas teuer'), r.plain.bad.join());
+  assert.deepEqual(R.scoreListing({ id: '2' }, {}).plain.bad, ['Noch keine Sterne', 'Preis unklar']);
+});

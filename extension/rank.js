@@ -512,6 +512,30 @@
     return out;
   }
 
+  // R7-604: zweite Textvariante der Gründe in Einfacher Sprache (kurze Sätze ohne Fachwörter). Nur Belegtes.
+  function plainReasons(l, { parts, area, wish, noBudget, scam, fake, visit, disliked }) {
+    const good = [], bad = [], say = (list, key, vars) => list.push(t('rank.plain.' + key, vars));
+    if (disliked) say(bad, 'disliked');
+    if (scam) say(bad, 'scam');
+    if (fake) say(bad, 'fake');
+    if (l.rating == null) say(bad, 'noStars');
+    else if (parts.rating >= 0.7) say(good, 'starsGood');
+    else say(bad, parts.rating < 0.35 ? 'starsBad' : 'starsMid');
+    if (l.rating != null && l.reviewCount > 0 && l.reviewCount < FEW_REVIEWS) say(bad, 'fewReviews');
+    if (parts.price == null) say(bad, 'priceUnknown');
+    else if (noBudget) say(parts.price >= 0.6 ? good : bad, parts.price >= 0.6 ? 'cheap' : parts.price < 0.4 ? 'expensive' : 'priceMid'); // ohne Budget: Vergleich mit der Seite
+    else say(parts.price >= PRICE_OK ? good : bad, parts.price >= PRICE_OK ? 'priceOk' : parts.price < 0.3 ? 'muchTooExpensive' : 'littleExpensive');
+    const kind = String(l.kind || '');
+    if (SHARED_ROOM.test(kind)) say(bad, 'sharedRoom');
+    else if (PRIVATE_ROOM.test(kind)) say(bad, 'privateRoom');
+    else if (WHOLE_PLACE.test(kind)) say(good, 'whole');
+    if (parts.beds != null) say(parts.beds >= 1 ? good : bad, parts.beds >= 1 ? 'bedsOk' : 'bedsShort');
+    if (area) say(area.total >= 70 ? good : bad, area.total >= 70 ? 'areaGood' : 'areaNotGood');
+    for (const x of wish.miss) say(bad, 'miss', { x });
+    if (visit) say(bad, 'visit');
+    return { good, bad };
+  }
+
   // ctx: { people, adults?, budget, budgetPerNight?, tripNights?, nights, areas, taste, seen, disliked, wishes? }
   function scoreListing(l, ctx) {
     const pe = resolvePeople(ctx), people = pe.people, solo = people === 1;
@@ -691,7 +715,9 @@
     const night = perNight(l, ctx.nights);
     const ppn = { night: night == null ? null : Math.round(night), person: night != null && people > 1 ? Math.round(night / people) : null };
     return {
-      score, parts, area, why, warn, info, priceLine, ppn, stay: total == null ? null : Math.round(total), stayEstimated: estimate != null, assumption,
+      score, parts, area, why, warn, info, priceLine, ppn,
+      plain: plainReasons(l, { parts, area, wish, noBudget, scam: scamWarnings(l).length > 0, fake, visit: hintWarn.length > 0, disliked }),
+      stay: total == null ? null : Math.round(total), stayEstimated: estimate != null, assumption,
       disliked, unsuitable, unsuitableReasons, badgeReason,
       breakdown, adjust, people, peopleMismatch: pe.mismatch,
       visitWarnings: hintWarn,

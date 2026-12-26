@@ -659,8 +659,12 @@
     const first = top[0];
     const cardLines = (l, i) => {
       const { top: shown, rest } = splitLines(l, i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean) : []);
-      const open = lastView.openMore, hidden = rest.filter(x => x.cls === 'warn').length;
-      return [shown.length ? lineList(shown) : null,
+      const open = lastView.openMore;
+      // R7-604: Einfache Sprache zeigt die kurzen Sätze; die vollen Zeilen bleiben unter „Details“
+      const plain = settings.plain ? [...l.rank.plain.good.map(x => ({ text: x })), ...l.rank.plain.bad.map(x => ({ text: '⚠️ ' + x, cls: 'warn' }))] : null;
+      if (plain) { rest.unshift(...shown); shown.length = 0; }
+      const hidden = rest.filter(x => x.cls === 'warn').length;
+      return [plain ? lineList(plain) : shown.length ? lineList(shown) : null,
         h('details', { class: 'more', open: open.has(l.id) ? '' : null, ontoggle: e => { if (e.target.open) open.add(l.id); else open.delete(l.id); } },
           h('summary', {}, hidden ? t('search.card.moreWarn', { n: rest.length, w: hidden }) : rest.length ? t('search.card.more', { n: rest.length }) : t('search.card.details')),
           rest.length ? lineList(rest) : null,
@@ -679,7 +683,7 @@
     const fsug = X ? X.filterSuggestion(location.href, lastView.ranked, ctx.people) : null;
     let speaking = false; // Sprache der Ansage = Sprache des Panels
     const stopSpeak = () => { try { speechSynthesis.cancel(); speaking = false; } catch {} };
-    const speak = () => { try { const u = new SpeechSynthesisUtterance(top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, why: l.rank.why.slice(0, 2).join('. ') })).join(' ')); u.lang = I18n.locale(); u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u); } catch {} };
+    const speak = () => { try { const u = new SpeechSynthesisUtterance(top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, why: (settings.plain ? [...l.rank.plain.good, ...l.rank.plain.bad] : l.rank.why.slice(0, 2)).join('. ') })).join(' ')); u.lang = I18n.locale(); u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u); } catch {} };
     const morePage = X && (insights.length || shifts.length || fsug) ? h('details', { 'data-key': 'page' }, h('summary', { 'data-key': 'pagesum' }, t('search.more.summary', { c: insights.length })),
       h('ul', {}, insights.map(x => h('li', {}, SMC.warnText(x)))),
       shifts.length || fsug ? h('div', { class: 'muted' }, t('search.more.open'), ...shifts.flatMap(x => [h('a', { href: x.url, target: '_blank', rel: 'noopener' }, x.label), ' · ']), fsug ? h('a', { href: fsug.url, target: '_blank', rel: 'noopener' }, fsug.text) : null) : null,
