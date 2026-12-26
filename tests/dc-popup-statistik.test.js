@@ -29,3 +29,9 @@ test('Popup-Bilanz: ohne Verlauf keine Zeile', { skip }, async () => {
   await D.until(() => doc.getElementById('list').children.length);
   assert.equal(doc.getElementById('totals').textContent, '');
 });
+
+test('Popup-Bilanz: „EUR“ zählt wie „€“, fremde Währungsnamen brechen nichts', { skip }, async () => {
+  const doc = popup({ 'l:1': stay('1'), 'l:2': stay('2', { pricePerNight: 200, currency: 'EUR' }), 'l:3': stay('3', { pricePerNight: 50, currency: 'toString' }) });
+  await D.until(() => doc.getElementById('totals').textContent);
+  assert.match(doc.getElementById('totals').textContent, /^3 angesehen, 0 👍, Ø 150\s€\/Nacht, Ø 50\s\S+\/Nacht$/);
+});

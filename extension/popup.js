@@ -299,8 +299,8 @@ function render() {
 function totalsText(items) {
   const seen = items.filter(i => i.visits !== 0), liked = items.filter(i => i.vote === 1).length;
   if (!seen.length && !liked) return '';
-  const byCur = {};
-  for (const i of seen) if (i.pricePerNight > 0) (byCur[i.currency || ''] ||= []).push(i.pricePerNight);
+  const byCur = Object.create(null); // Währung kann aus Importdateien stammen („toString“)
+  for (const i of seen) if (i.pricePerNight > 0) (byCur[window.StayMatchRank.normCur(i.currency) || '€'] ||= []).push(i.pricePerNight);
   const prices = Object.entries(byCur).map(([c, v]) => t('popup.totals.avg', { p: window.StayMatchRank.money(Math.round(avg(v)), c) + t('popup.nightSuffix') }));
   return [t('popup.totals', { seen: seen.length, liked }), ...prices].join(', ');
 }
