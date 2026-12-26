@@ -57,3 +57,16 @@ test('708: die Top 3 tragen #1 bis #3 auf der Plakette, die anderen nicht; im Sc
   const shot = makePage({ body: searchBody(), chrome: chromeMock({ settings: { scoreOnly: true } }) });
   for (const b of await badgesOf(shot.doc)) assert.match(b.textContent, /^\d+$/);
 });
+
+test('709: Wert und Wort im Panel tragen dieselbe Farbe wie die Plakette der Unterkunft', { skip }, async () => {
+  const { doc } = makePage({ body: searchBody() });
+  const box = await panelOf(doc);
+  const all = await badgesOf(doc);
+  for (const item of box.querySelectorAll('.item.hotel')) {
+    const id = item.querySelector('a.name').getAttribute('href').match(/rooms\/(\d+)/)[1];
+    const badge = all.find(b => b.parentElement.querySelector(`a[href*="/rooms/${id}"]`));
+    assert.ok(badge.style.background);
+    assert.equal(item.querySelector('.score').style.background, badge.style.background);
+    assert.equal(item.querySelector('.level').style.background, badge.style.background);
+  }
+});

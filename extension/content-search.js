@@ -838,8 +838,8 @@
         gallery(h('div', { class: 'ph' },
           photo(l),
           h('span', { class: 'rank' }, `${i + 1}`),
-          h('span', { class: 'score', role: 'img', 'aria-label': t('search.score.aria', { s: l.rank.score }), title: coverageText(l) ? t('search.scoreTitleCov', { cov: coverageText(l) }) : t('search.scoreTitle') }, l.rank.score),
-          h('span', { class: 'level' }, R.scoreWord(l.rank.score)), // R6-133: Wort unter der Zahl, damit die Farbe nicht allein trägt
+          h('span', { class: 'score', style: `background:${SMC.scoreColor(l.rank.score)}`, role: 'img', 'aria-label': t('search.score.aria', { s: l.rank.score }), title: coverageText(l) ? t('search.scoreTitleCov', { cov: coverageText(l) }) : t('search.scoreTitle') }, l.rank.score),
+          h('span', { class: 'level', style: `background:${SMC.scoreColor(l.rank.score)}` }, R.scoreWord(l.rank.score)), // R6-133: Wort unter der Zahl, damit die Farbe nicht allein trägt
           // R6-38: untere Reihe auf dem Foto: Luxus links, Superhost/Gäste-Favorit rechts; wird es eng, stehen sie übereinander
           h('div', { class: 'tags' },
             l.rank.luxury?.state === true ? h('span', { class: 'lux', title: l.rank.luxury.words.join(', ') }, t('search.lux.badge') + (l.rank.luxury.words[0] ? ' · ' + l.rank.luxury.words[0] : '')) : null,
@@ -997,7 +997,7 @@
         card.appendChild(b);
       }
       const s = l.rank.score;
-      const bg = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' }[R.scoreLevel(s)]; // weiße Schrift: mindestens 4,5:1
+      const bg = SMC.scoreColor(s);
       b.style.cssText = `position:absolute;left:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
       placeBadge(card, b);
       // Klick klappt die Begründung direkt an der Karte auf, der zweite Klick wieder zu

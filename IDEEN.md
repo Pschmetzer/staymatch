@@ -851,7 +851,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 706. ✅ 🟠 Einstellung: Links im gleichen Tab öffnen. (S) Status: PR, Häkchen in den Optionen; gilt für Links auf der Airbnb-Seite, die auf Airbnb bleiben [dc-task:1319850250]
 707. ✅ 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S) Status: PR, Klick oder Enter klappt die Gründe an der Karte auf, Escape schließt; von dort „Vergleich mit Platz 1“ [dc-task:3737473790]
 708. ✅ 🟠 Rangnummer (#1, #2, #3) auf der Plakette der Top 3. (S) Status: PR, #1 bis #3 vor dem Wert (nicht im Screenshot-Modus) [dc-task:1060515864]
-709. 🟠 Gleiche Farbskala im Panel wie auf den Plaketten (grün/orange/grau). (S)
+709. ✅ 🟠 Gleiche Farbskala im Panel wie auf den Plaketten (grün/orange/grau). (S) Status: PR, Wert und Wort im Panel (auch Unterkunftsseite) in der Farbe der Plakette [dc-task:1171705008]
 710. 🟠 Kleines Vorschaubild je Top-Unterkunft im Panel. (S)
 711. 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S)
 712. 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S)
