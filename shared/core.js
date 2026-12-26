@@ -89,9 +89,9 @@
   const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'opening_hours'];
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['wheelchair', 'dog', 'name:de', 'name:en'];
+  const OPTIONAL_FIELDS = ['wheelchair', 'dog', 'name:de', 'name:en', 'opening_hours'];
 
   // @web-only-end
   function distM(a, b) {
@@ -155,7 +155,9 @@
     const rows = []; let dropped = 0;
     for (const line of String(text).split(/\r?\n/).slice(1)) {
       if (!line) continue;
-      const v = line.split('|');
+      const v = line.split('|'), n = FIELDS.length;
+      // R7-711: „||“ (Ausweichregel) in opening_hours, der letzten Spalte, ist kein Trennzeichen
+      if (v.length === n + 2 && v[n] === '' && /\d:\d\d/.test(v[n - 1])) v.splice(n - 1, 3, v.slice(n - 1).join('|'));
       if (v.length !== FIELDS.length) { dropped++; continue; }
       rows.push(v.map(unquoteCsv));
     }

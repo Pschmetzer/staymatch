@@ -145,6 +145,8 @@
       }
       const f = SM.familySpots(a, v.pois, v.r);
       if (kidsWanted && f.pairs) { const fam = f.pairs === 1 ? t('{n} Spielplatz mit Café daneben', { n: f.pairs }) : t('{n} Spielplätze mit Café daneben', { n: f.pairs }); rows.push(`<div>🛝 ${fam}</div>`); }
+      const mo = SM.tripHasMonday($('checkin').value, $('checkout').value) && SM.mondayClosures(a, v.pois, v.r);
+      if (mo && mo.closed) { const moT = t('Montags zu: {c} von {n} Museen und Sehenswürdigkeiten mit bekannten Öffnungszeiten. Ein Montag liegt in eurer Reise.', { c: mo.closed, n: mo.known }); rows.push(`<div>🏛️ ${moT}</div>`); }
       const cs = SM.chillSplit(a, v.pois, v.r);
       const csT = t('{p} Parks und Gärten, {c} Cafés (getrennt gezählt)', { p: cs.parks, c: cs.cafes }), csHint = cs.cafesOnly ? ' · ' + t('Viele Cafés, aber kein Park im Umkreis') : '';
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);

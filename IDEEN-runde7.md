@@ -978,7 +978,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 
 ### Viertel-Finder-Erweiterungen
 
-711. **R7-711** 💡 **Montags-Falle** Viele Museen haben montags zu: Sehenswürdigkeiten nach `opening_hours` an euren Reisetagen zählen und warnen. (M)
+711. [x] **R7-711** 💡 **Montags-Falle** Viele Museen haben montags zu: Sehenswürdigkeiten nach `opening_hours` an euren Reisetagen zählen und warnen. (M) Status: PR – Viertel-Finder warnt, wenn ein Montag in die Reise fällt. Wirkt bei live geladenen Städten sofort, bei den vorab geladenen erst nach dem nächsten Lauf von prefetch-cities [dc-task:2908552780]
 712. **R7-712** 💡 **Sonntag-offen-Wert** Anteil Läden, Bäckereien und Supermärkte mit Sonntagsöffnung im Viertel, wichtig bei Wochenendreisen. `opening_hours` in `FIELDS` (core.js). (M)
 713. **R7-713** 💡 **Wochenmarkt an euren Tagen** Märkte und Flohmärkte (`amenity=marketplace`) mit Öffnungstag im Zeitraum als Highlight: „Samstag Markt 300 m“. (S)
 714. **R7-714** 💡 **Spät-Essen-Wert** Restaurants mit Küche nach 22 Uhr, für späte Ankunft oder Länder mit späten Essenszeiten. `opening_hours`. (S)
