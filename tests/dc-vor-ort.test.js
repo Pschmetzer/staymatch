@@ -126,3 +126,8 @@ test('Plattenläden und Buchläden [dc-task:0633344411]', () => {
   assert.match(I.needsQuery(['records'], at), /"shop"="music".*"shop"="books"/);
   assert.ok(line('records').startsWith('Musik- und Plattenläden: 1, Buchläden: 2'), line('records'));
 });
+
+test('Brettspiel- und Spielecafés [dc-task:1821661498]', () => {
+  assert.match(I.needsQuery(['boardgames'], at), /"cafe"="board_game"/);
+  assert.ok(line('boardgames').startsWith('Cafés und Bars mit Brettspielen: 1, Spieleläden: 2'), line('boardgames'));
+});

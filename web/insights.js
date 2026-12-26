@@ -223,6 +223,9 @@
     { id: 'records', icon: '📀', r: 800, label: () => t('Plattenläden und Buchläden'),
       q: um => `nwr["shop"="music"]${um};out count;nwr["shop"="books"]${um};out count;`,
       line: ([m, b]) => t('Musik- und Plattenläden: {m}, Buchläden: {b}', { m, b }) },
+    { id: 'boardgames', icon: '🎲', r: 1500, label: () => t('Brettspiel- und Spielecafés'),
+      q: um => `(nwr["cafe"="board_game"]${um};nwr["amenity"~"^(cafe|bar|pub)$"][~"^board_games?$"~"^yes$"]${um};);out count;nwr["shop"="games"]${um};out count;`,
+      line: ([c, s]) => t('Cafés und Bars mit Brettspielen: {c}, Spieleläden: {s}. Selten eingetragen, vorher nachsehen.', { c, s }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {
