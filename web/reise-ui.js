@@ -68,7 +68,7 @@
   const planBox = document.createElement('section');
   planBox.id = 'planBox'; planBox.className = 'card'; planBox.hidden = true; planBox.tabIndex = -1;
   planBox.setAttribute('aria-labelledby', 'planH');
-  $('compare').before(planBox);
+  $('mapSection').before(planBox); // über der Karte: die haftet beim Scrollen und deckte sonst den Plan zu
   let planFor = null; // { area } des offenen Plans
   const places = d => d.extras ? d.pois.concat(d.extras) : d.pois;
   const ages = () => { const n = id => Math.max(0, Math.floor(+$(id).value || 0)); return { kids: n('kids'), babys: n('babys'), seniors: n('seniors') }; };

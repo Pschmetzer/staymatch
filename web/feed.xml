@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Vor Ort: Anlass, Alter, Plan und Tipps (I-247 bis I-256)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Anlass-Vorlagen (Junggesellenabschied, Geburtstag, Firmen-Offsite, Familien- und Pärchenurlaub); beim Offsite Rollen statt Typen.&lt;/li&gt;
+&lt;li&gt;Feld „Großeltern (65+)“ und Hinweise je Viertel für Gruppen mit Kindern oder Großeltern.&lt;/li&gt;
+&lt;li&gt;„Vor Ort planen“: Aktivitäten je Tag, Route zu Fuß, offene Bars heute Abend, Restaurants für die Gruppe, Clubs, freier Museumseintritt, soweit in OpenStreetMap eingetragen.&lt;/li&gt;
+&lt;li&gt;Nach der Reise fragt der Viertel-Finder nach Sternen; sie fließen leicht und abschaltbar in die nächste Wertung ein.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;
 &lt;li&gt;Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.&lt;/li&gt;

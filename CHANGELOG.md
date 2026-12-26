@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Vor Ort: Anlass, Alter, Plan und Tipps (I-247 bis I-256)
+- Anlass-Vorlagen (Junggesellenabschied, Geburtstag, Firmen-Offsite, Familien- und Pärchenurlaub); beim Offsite Rollen statt Typen.
+- Feld „Großeltern (65+)“ und Hinweise je Viertel für Gruppen mit Kindern oder Großeltern.
+- „Vor Ort planen“: Aktivitäten je Tag, Route zu Fuß, offene Bars heute Abend, Restaurants für die Gruppe, Clubs, freier Museumseintritt, soweit in OpenStreetMap eingetragen.
+- Nach der Reise fragt der Viertel-Finder nach Sternen; sie fließen leicht und abschaltbar in die nächste Wertung ein.
+
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.
 - Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.
