@@ -54,7 +54,7 @@ Legende:
 10. [x] **B10** Daten-Transparenz je Stadt: Quelle, Abrufdatum, verworfene Zeilen. Datei:Zeile —. Status: PR – Tabelle je Stadtseite (DE/EN) mit Quelle, Abrufdatum, Zeilen, entfernten Dubletten; verworfene Zeilen hält `prefetch-cities.mjs` ab dem nächsten Abruf fest, bei den vorhandenen Dateien steht „nicht festgehalten“. [dc-task:0576295437]
 11. [x] **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. Schon auf main: Knopf „Fehlt ein Viertel?“ im Viertel-Finder (`osmEditUrl` in `web/scoring.js`, `web/app-extra.js`). [dc-task:0706191413]
 12. **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. offen.
-13. **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. offen.
+13. [x] **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. Supermärkte und Apotheken: schon auf main (Kategorie „Alltag“ in `shared/core.js`, R6-282). Bushaltestellen [rejected: in Städten fast überall vorhanden, sie würden die ÖPNV-Wertung der Viertel angleichen (sie zählt Bahn und Tram) und alle Stadtdateien vergrößern] [dc-task:0649900874]
 14. **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. offen.
 15. **B15** Zusatzviertel-Datei `scripts/areas-extra.json`. Datei:Zeile —. offen.
 
