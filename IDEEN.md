@@ -401,7 +401,7 @@ Ideen dazu:
 340. [rejected: widerspricht „kein Tracking“] 🟢 Analytics ohne Cookies (Vercel Web Analytics) – was nutzen Leute? (S) Status: nicht gebaut: PRIVACY.md verspricht kein Tracking; Analyse wäre eine Entscheidung des Betreibers [dc-task:1179140148]
 341. [rejected: braucht Menschen] 🟢 Nutzer-Interviews mit 5 Gruppen, die gerade eine Reise planen. (S) Status: nicht gebaut: Interviews führt ein Mensch; ein Leitfaden liegt im offenen PR #323 (docs/nutzer-interviews.md) [dc-task:1725752782]
 342. [rejected: Formular-Dienst und verantwortliche Stelle fehlen] 🟢 Warteliste für Premium/Plugin. (S) Status: nicht gebaut: bräuchte ein Konto bei einem Formular-Dienst und ein ausgefülltes Impressum; „Watch → Releases“ und Atom-Feed gibt es [dc-task:0684487012]
-343. 🟢 Open-Core: Viertel-Finder offen, Gruppen-Sync als bezahlter Dienst. (M)
+343. [rejected: kein belegter Bedarf] 🟢 Open-Core: Viertel-Finder offen, Gruppen-Sync als bezahlter Dienst. (M) Status: nicht gebaut: kein belegter Bedarf, StayMatch hat bewusst keinen Server mit Konten; Open-Core ist eine Entscheidung des Betreibers [dc-task:4234570926]
 344. 🟢 Partnerschaft mit Inside-Airbnb-Projekt (offene Daten zu Inseraten). (M)
 345. 🟢 Sponsoring über GitHub Sponsors. (S)
 
