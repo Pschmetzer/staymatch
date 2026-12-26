@@ -619,7 +619,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 513. ✅ 🟠 Vercel-Build-Schritt erzeugt die ZIP, statt sie einzuchecken (siehe 365). (S) Status: erledigt, bereits auf main (scripts/deploy.sh baut die ZIP vor dem Build von dist/, eingecheckt wird sie nicht) [dc-task:1380265515]
 514. ✅ (als `vercel.json` umgesetzt) 🟠 `vercel.ts` mit Sicherheits-Headern (CSP, `X-Content-Type-Options`, `Referrer-Policy`) und `cleanUrls`. (S)
 515. ✅ 🟠 CSP so festziehen, dass nur eigene Dateien und die OSM-Dienste erlaubt sind (nach dem Selbst-Hosten von Schrift und Leaflet). (S)
-516. 🟠 Preview-Deploys manuell per `deploys vercel deploy` vor Produktion testen (Auto-Deploy bleibt aus). (S)
+516. [x] 🟠 Preview-Deploys manuell per `deploys vercel deploy` vor Produktion testen (Auto-Deploy bleibt aus). (S) Status: PR (Ablauf in CONTRIBUTING.md „Preview vor Produktion“; noch nicht selbst ausgeführt) [dc-task:1876601864]
 517. 🟠 Playwright-Test der Web-App mit festen Testdaten, damit Overpass nicht gebraucht wird. (M)
 518. 🟠 Lighthouse in CI. (S)
 519. 🟠 Dependabot für die wenigen Abhängigkeiten (nach dem Selbst-Hosten ohnehin kaum welche). (S)
