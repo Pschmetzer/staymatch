@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Plugin: Notiz auf der Unterkunftsseite (IDEEN 351, 353)
+- Getippter Text bleibt stehen, wenn das Panel neu gebaut wird; ein 👍 danach überschreibt die Notiz nicht mehr mit dem alten Stand.
+- Suchseite: auch die Plaketten-Texte der Karten werden gemerkt und nicht bei jeder Änderung neu gelesen.
+
 ### Betten aus strukturierten Daten, Ruhe-Schätzung (R8-A28, R8-B7)
 - Plugin: Fehlen Betten, Räume oder Ausstattung im sichtbaren Seitentext, liest es sie aus den strukturierten Daten der Seite.
 - Viertel-Finder: Die Ruhe-Schätzung zählt Bars und Clubs bis 300 m eigens mit.

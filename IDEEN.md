@@ -397,19 +397,19 @@ Ideen dazu:
 336. 🟢 Viertel-Rankings als teilbare Inhalte (Social Media). (S)
 337. 🟢 Product-Hunt-Launch. (S)
 338. 🟢 Reddit/Foren: r/solotravel, r/travel, Junggesellenabschied-Gruppen. (S)
-339. 🟢 Instagram/TikTok-Reels: „Wo ihr in Barcelona wohnen solltet“. (S)
-340. 🟢 Analytics ohne Cookies (Vercel Web Analytics) – was nutzen Leute? (S)
-341. 🟢 Nutzer-Interviews mit 5 Gruppen, die gerade eine Reise planen. (S)
-342. 🟢 Warteliste für Premium/Plugin. (S)
-343. 🟢 Open-Core: Viertel-Finder offen, Gruppen-Sync als bezahlter Dienst. (M)
-344. 🟢 Partnerschaft mit Inside-Airbnb-Projekt (offene Daten zu Inseraten). (M)
-345. 🟢 Sponsoring über GitHub Sponsors. (S)
+339. [x] 🟢 Instagram/TikTok-Reels: „Wo ihr in Barcelona wohnen solltet“. (S) Status: PR (Skript in docs/launch/reels-barcelona.md; Drehen und Posten macht ein Mensch) [dc-task:3278591361]
+340. [rejected: widerspricht „kein Tracking“] 🟢 Analytics ohne Cookies (Vercel Web Analytics) – was nutzen Leute? (S) Status: nicht gebaut: PRIVACY.md verspricht kein Tracking; Analyse wäre eine Entscheidung des Betreibers [dc-task:1179140148]
+341. [rejected: braucht Menschen] 🟢 Nutzer-Interviews mit 5 Gruppen, die gerade eine Reise planen. (S) Status: nicht gebaut: Interviews führt ein Mensch; ein Leitfaden liegt im offenen PR #323 (docs/nutzer-interviews.md) [dc-task:1725752782]
+342. [rejected: Formular-Dienst und verantwortliche Stelle fehlen] 🟢 Warteliste für Premium/Plugin. (S) Status: nicht gebaut: bräuchte ein Konto bei einem Formular-Dienst und ein ausgefülltes Impressum; „Watch → Releases“ und Atom-Feed gibt es [dc-task:0684487012]
+343. [rejected: kein belegter Bedarf] 🟢 Open-Core: Viertel-Finder offen, Gruppen-Sync als bezahlter Dienst. (M) Status: nicht gebaut: kein belegter Bedarf, StayMatch hat bewusst keinen Server mit Konten; Open-Core ist eine Entscheidung des Betreibers [dc-task:4234570926]
+344. [rejected: braucht Kontakt durch einen Menschen] 🟢 Partnerschaft mit Inside-Airbnb-Projekt (offene Daten zu Inseraten). (M) Status: nicht gebaut: eine Partnerschaft lässt sich nicht im Code herstellen; die Datennutzung selbst ist Punkt 66 [dc-task:3998984499]
+345. [x] 🟢 Sponsoring über GitHub Sponsors. (S) Status: bereits im offenen PR #323 (.github/FUNDING.yml); wirkt erst mit beantragtem GitHub Sponsors [dc-task:0512748955]
 
 ---
 
 ## Meine Top 10 für den nächsten Schritt
 
-1. **Abschnitt 0, Weg B:** Plugin bewertet die Suchseite und empfiehlt die Top 3 → euer Wunsch „ohne anschauen“.
+1. [x] **Abschnitt 0, Weg B:** Plugin bewertet die Suchseite und empfiehlt die Top 3 → euer Wunsch „ohne anschauen“. Status: erledigt, bereits auf main (Plugin bewertet die Suchseite und zeigt die Top 3, extension/content-search.js) [dc-task:3970816603]
 2. **#13** Notiz-Sicherheitslücke schließen.
 3. **#14, #15** Falsche Bewertungs-Stichworte (Wortgrenzen, Verneinung).
 4. **#17** Plugin auch bei Seitenwechsel ohne Reload.
@@ -436,9 +436,9 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 348. ✅ 🔴 `web/scoring.js:19` – **Ein Ort zählt nur in einer Kategorie.** Ein Park mit `tourism=attraction` (Park Güell!) zählt nur als „Chillen“, nie als Sehenswürdigkeit. Orte in mehreren Kategorien zählen lassen. (S) Status: erledigt, bereits auf main (categoriesOf in web/scoring.js liefert alle passenden Kategorien) [dc-task:2580706062]
 349. ✅ 🔴 `extension/rank.js:38` – **Sprung in der Preiswertung.** Bei 60 % des Budgets gibt es 0,85, bei 61 % plötzlich 0,995. Eine etwas teurere Wohnung schlägt eine günstigere. Kurve stetig machen. (S) Status: erledigt, bereits auf main (priceScore in extension/rank.js ist stetig) [dc-task:2580706062]
 350. ✅ 🔴 `extension/content.js:95` – Bleibt die Liste der Unterkünfte gleich, werden die Punkte-Plaketten nicht neu gesetzt. Rendert Airbnb eine Karte neu (React), ist die Plakette weg und kommt nicht wieder. Plaketten bei jedem Durchlauf prüfen, nur das Panel überspringen. (S) Status: erledigt, bereits auf main (applyBadges setzt die Plaketten nach Airbnb-Neuaufbau in content-search.js wieder) [dc-task:2177621130]
-351. 🔴 `extension/content.js:227` – Klickt man 👍, während man noch in die Notiz tippt, wird das Panel neu gebaut. Der Text der letzten 400 ms ist weg. Vor dem Neubau Notiz speichern. (S)
+351. [x] 🔴 `extension/content.js:227` – Klickt man 👍, während man noch in die Notiz tippt, wird das Panel neu gebaut. Der Text der letzten 400 ms ist weg. Vor dem Neubau Notiz speichern. (S) Status: PR (👍 speicherte die Notiz schon auf main mit; behoben: Neuaufbau zeigte den alten Stand) [dc-task:1466807935]
 352. ✅ 🔴 `extension/content.js:227` – Ein gemeinsamer Timer `roomTimer` für alle Notizen: Wechselt man schnell die Unterkunft, wird die falsche Notiz gespeichert. Timer pro Unterkunft. (S)
-353. 🔴 `extension/parse.js:41` – Bei jeder Änderung auf der Seite wird das 370-KB-JSON von Airbnb neu geparst und 24-mal `innerText` gelesen (erzwingt Layout). Ergebnis nach Länge des Textes zwischenspeichern. (S)
+353. [x] 🔴 `extension/parse.js:41` – Bei jeder Änderung auf der Seite wird das 370-KB-JSON von Airbnb neu geparst und 24-mal `innerText` gelesen (erzwingt Layout). Ergebnis nach Länge des Textes zwischenspeichern. (S) Status: PR (Zwischenspeicher für JSON und Kartentext war schon auf main; ergänzt für die Plaketten-Texte) [dc-task:1712655328]
 354. ✅ 🔴 `extension/parse.js` – Auf Seite 2 und nach Kartenverschieben ist der Seitenzustand veraltet. Dann haben nur Karten aus Seite 1 Koordinaten, im Test 12 von 24. Rest wird über den Viertelnamen geraten. Eine Alias-Tabelle („Gracia“ = „Gràcia“ = „Vila de Gràcia“) hilft. (M)
 355. ✅ 🔴 `extension/rank.js` – Namensabgleich nimmt bei „Eixample“ irgendein Teil-Viertel, auch wenn das Viertel in Wahrheit schlecht passt. Bei mehreren Treffern den Mittelwert nehmen und als „ungefähr“ markieren. (S)
 356. 🔴 `extension/rank.js` – Mehrfach-Unterkünfte („3 Wohnungen verfügbar“) zeigen den Preis „ab“. Der Preis ist dann zu optimistisch. Kennzeichnen und nicht als sicher bewerten. (S)
