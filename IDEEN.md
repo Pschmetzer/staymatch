@@ -894,7 +894,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## K. Tests, CI, Code 📦
 743. 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S)
-744. 🟠 Test für `safeUrl` mit fremder Domain. (S)
+744. [x] 🟠 Test für `safeUrl` mit fremder Domain. (S) Status: PR, tests/dc-safe-url.test.js prüft safeUrl direkt mit fremden Domains [dc-task:2715371329]
 745. 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S)
 746. 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S)
 747. 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S)
