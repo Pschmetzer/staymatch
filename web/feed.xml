@@ -14,7 +14,16 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Lage im Viertel (R8-A9)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel-Finder: Reiseplanung (IDEEN 817 bis 825)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Personen oder ganze Typen ein- und ausschalten („Wer fährt mit?“), ohne neu zu suchen.&lt;/li&gt;
+&lt;li&gt;Je Person „Ab wann schläfst du?“; daraus ergibt sich, wie sehr Lärm zählt.&lt;/li&gt;
+&lt;li&gt;„Wie reist ihr an?“: Parkhäuser und Park and Ride oder die Nähe zum Bahnhof zählen mit.&lt;/li&gt;
+&lt;li&gt;Auf Knopfdruck: kommende Viertel, häufigste Küchen und eine günstigere Stadt mit ähnlichen Vierteln.&lt;/li&gt;
+&lt;li&gt;Gemochte Viertel (♥) führen in der nächsten Stadt zu einem passenden Vorschlag.&lt;/li&gt;
+&lt;li&gt;Ankunftsplan für die Gruppe und ein Gruppenname aus dem Typ-Mix.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Lage im Viertel (R8-A9)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Panel und Unterkunftsseite nennen eine bekannte Sehenswürdigkeit des Viertels; die Unterkunftsseite zeigt auch den Abstand zum Viertelzentrum. Dafür nach dem Update im Viertel-Finder einmal neu suchen.&lt;/li&gt;
 &lt;/ul&gt;
