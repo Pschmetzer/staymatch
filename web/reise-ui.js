@@ -90,7 +90,25 @@
     }
     return box;
   }
-  const SECTIONS = [planDays];
+  // Start: die eingegebene Unterkunft (Ankerpunkt), wenn sie in der Nähe des Viertels liegt, sonst die Viertelmitte
+  const startOf = (area, v) => v.anchor && window.StayMatch.distM(area, v.anchor) <= 3000 ? { point: v.anchor, label: t('Start an deinem Ankerpunkt.') } : { point: area, label: t('Start in der Viertelmitte. Trag unter „Weitere Einstellungen“ die Unterkunft als Ankerpunkt ein, um dort zu starten.') };
+  function planRoute(area, v, d) {
+    const start = startOf(area, v), route = T.walkRoute({ start: start.point, places: places(d), ages: ages() });
+    const box = section(t('Tagesroute zu Fuß'));
+    if (!route) { box.append(el('p', t('Für eine Route sind zu wenige Sehenswürdigkeiten und Parks in der Nähe eingetragen.'), 'muted')); return box; }
+    const km = (route.m / 1000).toLocaleString(window.StayMatchI18n.locale(), { maximumFractionDigits: 1 });
+    const sum = t('{n} Stopps, etwa {km} km, {min} Minuten Gehzeit (Schätzung aus der Luftlinie).', { n: route.stops.length, km, min: route.min });
+    box.append(el('p', start.label + ' ' + sum, 'muted'));
+    const list = el('ol');
+    for (const s of route.stops) {
+      const li = el('li'), way = osmLink(t('Fußweg ansehen'), `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${s.from.lat}%2C${s.from.lon}%3B${s.place.lat}%2C${s.place.lon}`);
+      li.append(placeLink(s.place), ` – ${t('{m} m, {min} Min.', { m: s.m, min: s.min })} `, way);
+      list.append(li);
+    }
+    box.append(list);
+    return box;
+  }
+  const SECTIONS = [planDays, planRoute];
   function renderPlan() {
     const v = A.view(), d = A.data(), area = v && planFor && v.ranked.find(a => A.areaKey(a) === planFor);
     planBox.hidden = !area;

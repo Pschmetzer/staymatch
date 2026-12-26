@@ -127,7 +127,41 @@
     return days;
   }
 
-  const api = { around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
+  // ---------- Tagesroute zu Fuß zwischen Highlights ----------
+  const ROUTE_M = 1500;
+  // Länge eines Weges von start über die Orte (Luftlinie)
+  const pathM = (start, list) => list.reduce((x, p, i) => x + lib().distM(i ? list[i - 1] : start, p), 0);
+  // Kurze Reihenfolge: erst immer zum nächsten Ort, dann Kreuzungen auflösen (2-opt). Start bleibt fest, das Ende ist frei.
+  function orderStops(start, list) {
+    const rest = [...list], out = [];
+    for (let at = start; rest.length; at = out[out.length - 1]) {
+      let i = 0; rest.forEach((p, j) => { if (lib().distM(at, p) < lib().distM(at, rest[i])) i = j; });
+      out.push(...rest.splice(i, 1));
+    }
+    for (let better = true; better;) {
+      better = false;
+      for (let i = 0; i < out.length - 1; i++) for (let j = i + 1; j < out.length; j++) {
+        const next = [...out.slice(0, i), ...out.slice(i, j + 1).reverse(), ...out.slice(j + 1)];
+        if (pathM(start, next) < pathM(start, out) - 1) { out.splice(0, out.length, ...next); better = true; }
+      }
+    }
+    return out;
+  }
+  // start: Unterkunft (Ankerpunkt) oder Viertelmitte. Gehstrecke = Luftlinie × 1,3; mit Großeltern weniger Stopps und langsamer.
+  function walkRoute({ start, places, ages = {} }) {
+    const max = ages.seniors ? 4 : ages.kids || ages.babys ? 5 : 7, pace = ages.seniors ? 60 : 80; // m je Minute
+    const list = around(start, places, ROUTE_M, either(SIGHT, PARK, is('natural', 'beach'))).slice(0, max);
+    if (list.length < 2) return null;
+    let at = start, total = 0;
+    const stops = orderStops(start, list).map(place => {
+      const m = Math.round(lib().distM(at, place) * 1.3), from = at;
+      at = place; total += m;
+      return { place, from, m, min: Math.max(1, Math.round(m / pace)) };
+    });
+    return { stops, m: total, min: Math.max(1, Math.round(total / pace)) };
+  }
+
+  const api = { walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
   root.StayMatchTrip = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -283,6 +283,13 @@
     'Plan schließen': 'Close plan',
     'Aus OpenStreetMap; Öffnungszeiten und Angaben bitte vor dem Besuch prüfen.': 'From OpenStreetMap; please check opening hours and details before you go.',
     '🗓️ Vor Ort planen': '🗓️ Plan your stay here',
+    'Start an deinem Ankerpunkt.': 'Starting at your anchor point.',
+    'Start in der Viertelmitte. Trag unter „Weitere Einstellungen“ die Unterkunft als Ankerpunkt ein, um dort zu starten.': 'Starting in the middle of the neighbourhood. Enter your accommodation as anchor point under “More settings” to start there.',
+    'Tagesroute zu Fuß': 'Walking route for a day',
+    'Für eine Route sind zu wenige Sehenswürdigkeiten und Parks in der Nähe eingetragen.': 'Too few sights and parks are mapped nearby for a route.',
+    '{n} Stopps, etwa {km} km, {min} Minuten Gehzeit (Schätzung aus der Luftlinie).': '{n} stops, about {km} km, {min} minutes of walking (estimated from straight-line distance).',
+    'Fußweg ansehen': 'Show walking way',
+    '{m} m, {min} Min.': '{m} m, {min} min',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

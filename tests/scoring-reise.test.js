@@ -145,3 +145,23 @@ test('Vor Ort: Plan öffnet sich aus der Karte und zeigt Tage', dom, async () =>
   [...$('planBox').querySelectorAll('button')].find(b => b.textContent === 'Plan schließen').click();
   assert.equal($('planBox').hidden, true);
 });
+
+test('Tagesroute: kurze Reihenfolge ab der Unterkunft, mit Großeltern weniger Stopps', () => {
+  const places = [0.006, 0.002, 0.008, 0.004, 0.001, 0.005, 0.003, 0.007].map((dy, i) => place('S' + i, dy, { tourism: 'attraction' }));
+  const route = T.walkRoute({ start: AT, places });
+  const order = route.stops.map(s => s.place.lat);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.equal(route.stops.length, 7);
+  assert.equal(route.m, route.stops.reduce((x, s) => x + s.m, 0));
+  assert.equal(T.walkRoute({ start: AT, places, ages: { seniors: 1 } }).stops.length, 4);
+  assert.equal(T.walkRoute({ start: AT, places: places.slice(0, 1) }), null);
+});
+
+test('Vor Ort: Tagesroute steht im Plan, Fußwege verlinken auf OpenStreetMap', dom, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  await search(w, 'Barcelona');
+  await tick(10);
+  w.document.querySelector('#results button[data-plan]').click();
+  assert.match($('planBox').textContent, /Tagesroute zu Fuß.*Stopps/);
+  assert.match($('planBox').querySelector('a[href*="directions"]').href, /^https:\/\/www\.openstreetmap\.org\/directions\?engine=fossgis_osrm_foot/);
+});
