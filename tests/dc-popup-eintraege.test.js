@@ -60,3 +60,14 @@ test('730: Notiz bearbeiten speichert nur die Notiz; Esc verwirft, leer entfernt
   await until(() => !('note' in chrome.data['l:1']));
   assert.ok(!('note' in chrome.data['l:1']));
 });
+
+test('732: „Was ist gespeichert?“ nennt den belegten Speicher, auch wenn der Browser ihn nicht meldet', { skip }, async () => {
+  const measured = popup({}, c => { Object.assign(c.storage.local, { getBytesInUse: async () => 2621440, QUOTA_BYTES: 10485760 }); return c; });
+  measured.doc.getElementById('dataInfo').click();
+  await until(() => measured.doc.getElementById('dataOut').children.length);
+  assert.equal(measured.doc.getElementById('dataOut').firstChild.textContent, 'Belegter Speicher: 2,5 MB von 10 MB (25 %)');
+  const mute = popup({});
+  mute.doc.getElementById('dataInfo').click();
+  await until(() => mute.doc.getElementById('dataOut').children.length);
+  assert.match(mute.doc.getElementById('dataOut').firstChild.textContent, /verrät ihn nicht/);
+});

@@ -648,7 +648,21 @@ $('ics').onclick = () => {
   if (!text) { $('ics').textContent = t('popup.ics.none'); setTimeout(() => { $('ics').textContent = t('popup.ics'); }, 2500); return; }
   download('staymatch-etappen.ics', text, 'text/calendar;charset=utf-8');
 };
-$('dataInfo').onclick = async () => { const all = await chrome.storage.local.get(null); $('dataOut').replaceChildren(...(X ? X.storageSummary(all) : []).map(s => h('div', {}, s))); };
+// 732: belegter Speicher laut Browser (Firefox kann das nicht: dann sagt die Zeile das)
+async function usageText() {
+  const s = chrome.storage.local;
+  try {
+    const bytes = await s.getBytesInUse(null);
+    const mb = n => I18n.num(n / 1048576, { maximumFractionDigits: 1 });
+    const size = bytes < 1024 * 102 ? t('popup.usage.kb', { n: I18n.num(Math.ceil(bytes / 1024)) }) : t('popup.usage.mb', { n: mb(bytes) });
+    const max = s.QUOTA_BYTES;
+    return max > 0 ? t('popup.usage.of', { size, max: t('popup.usage.mb', { n: mb(max) }), p: Math.ceil(bytes / max * 100) }) : t('popup.usage', { size });
+  } catch { return t('popup.usage.unknown'); }
+}
+$('dataInfo').onclick = async () => {
+  const [all, usage] = await Promise.all([chrome.storage.local.get(null), usageText()]);
+  $('dataOut').replaceChildren(...[usage, ...(X ? X.storageSummary(all) : [])].map(s => h('div', {}, s)));
+};
 // Merkliste (👍) als Text zum Teilen (Preis pro Person nur, wenn mehrere reisen)
 $('share').onclick = async () => {
   const liked = Object.values(listings).filter(i => i.vote === 1).sort((a, b) => (b.rating || 0) - (a.rating || 0));
