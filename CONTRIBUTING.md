@@ -50,6 +50,12 @@ Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run s
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.
 
+## Schutz für `main` (für Betreuende)
+
+`.github/rulesets/main.json` ist die Vorlage: PR Pflicht, `check (22)` und `check (24)` grün, kein Force-Push, kein Löschen. Die Datei allein schützt nichts. Aktivieren: **Settings → Rules → Rulesets → New ruleset → Import a ruleset**.
+
+Erst aktivieren, wenn die CI auf Pull Requests wieder läuft und grün ist. Ohne Lauf wartet jeder PR ewig auf die Pflicht-Checks. Das gilt auch für den PR aus „Städtedaten auffrischen“: Mit `GITHUB_TOKEN` geöffnete PRs starten keine CI (PR schließen und von Hand wieder öffnen).
+
 ## Städtedaten aktualisieren (für Betreuende)
 
 Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus OpenStreetMap. Auffrischen höchstens alle paar Wochen; die Overpass-Server sind freiwillig betrieben, und jeder Lauf vergrößert die Git-Historie um ca. 2 MB.
