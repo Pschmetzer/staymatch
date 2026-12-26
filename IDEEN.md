@@ -700,7 +700,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 565. 🔴 `content.js:29`: Das Profil mittelt Preise über Währungen hinweg (€ und CHF zusammen). Je Währung getrennt rechnen. (S)
 566. 🔴 🧪 `parse.js:8`: `num` nimmt die erste Zahl. Aus „4 Nächte: 702 €“ wird 4 (nachgeprüft). Die Zahl direkt am Währungszeichen nehmen. (S)
 567. 🔴 `parse.js:14`: `\$` erkennt „US$“, „A$“, „C$“ alle als „$“. Auf airbnb.com.au und .ca werden Dollar-Arten vermischt. (S)
-568. 🔴 `parse.js:76`: Die Rückfall-Preiszeile für Karten ohne Seitenzustand (Seite 2, nach Kartenverschieben) sucht nur €/$/£/CHF. Auf .pl, .dk, .se und .no fehlt dort der Preis (zł, kr). `currency()` kennt beide schon. (S)
+568. ✅ 🔴 `parse.js:76`: Die Rückfall-Preiszeile für Karten ohne Seitenzustand (Seite 2, nach Kartenverschieben) sucht nur €/$/£/CHF. Auf .pl, .dk, .se und .no fehlt dort der Preis (zł, kr). `currency()` kennt beide schon. (S) [x] Status: erledigt, bereits auf main (Rückfallzeile nutzt CUR_RE mit zł und kr; Test in tests/parse.test.js) [dc-task:1230652418]
 569. 🔴 🔍 `parse.js:58`: „gesamt|total“ verpasst Niederländisch „totaal“ und Polnisch „łącznie“ (prüfen, ob Airbnb dort genau diese Wörter nutzt). Dort wird ein Gesamtpreis als Preis pro Nacht behandelt und mit der Nächtezahl multipliziert. (S)
 570. 🔴 🧪 `parse.js:20`: Sterne werden nur im Format „4,9 (12)“ erkannt. „4,9 · 12 Bewertungen“ ergibt nichts (nachgeprüft). 🔍 Welche Formate Airbnb gerade nutzt, prüfen. (S)
 571. 🔴 🧪 `parse.js:29`: „2 Doppelbetten“ und „1 Schlafsofa“ ergeben keine Betten (nachgeprüft). Doppelbetten sollten für 2 Plätze zählen. (S)
