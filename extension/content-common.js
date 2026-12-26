@@ -182,7 +182,12 @@
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
   let pageFocus = ofPage(document.activeElement) ? document.activeElement : null;
   document.addEventListener('focusin', e => { if (ofPage(e.target)) pageFocus = e.target; }, true);
+  // IDEEN 561: ✕ gilt für diese Seite (Suche samt Blättern und Kartenschieben bzw. Unterkunft), nicht nur bis zum nächsten Neuaufbau
+  const closedOn = new Map();
+  const pageId = () => P.ROOM_RE.test(location.pathname) ? location.pathname : window.StayMatchPool.poolKey(location.href);
+  const reopen = id => closedOn.delete(id);
   function closePanel(id) {
+    closedOn.set(id, pageId());
     const el = document.getElementById(id);
     if (!el) return;
     // nur eingreifen, wenn der Fokus im Panel lag (oder schon verloren war): sonst schreibst du gerade auf der Seite
@@ -620,6 +625,7 @@
     const { minimized = false } = opts;
     // Nr. 197: Overlay ausgeschaltet (Optionen): Such- und Unterkunfts-Panel nicht zeigen; Fehlermeldungen (Speicher) bleiben
     if (settings.overlayOff && (id === 'sm-search' || id === 'sm-room' || id === 'sm-error')) { document.getElementById(id)?.remove(); closeLightbox(); return; }
+    if (closedOn.get(id) === pageId()) return;
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
@@ -721,6 +727,7 @@
   // R6-44: ein mit ✕ geschlossenes Panel wieder aufbauen (Alt+Shift+M); true, wenn jetzt eines da ist
   function showPanels() {
     if (['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) return true;
+    closedOn.clear();
     return !!(SMC.search?.show() || SMC.room?.show());
   }
   keys.KeyM = () => {
@@ -778,7 +785,7 @@
     return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
   }
 
-  const SMC = window.StayMatchContent = { logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { reopen, logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);

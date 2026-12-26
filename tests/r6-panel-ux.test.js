@@ -95,6 +95,16 @@ test('R6-44: nach ✕ holt Alt+Shift+M das Panel aufgeklappt zurück', { skip },
   assert.ok(!box(doc).classList.contains('min'));
 });
 
+test('IDEEN 561: nach ✕ bleibt das Panel beim Blättern zu, bei neuer Suche kommt es wieder', { skip }, async () => {
+  const { doc, w } = await open();
+  closeBtn(doc).click();
+  const turn = async url => { w.history.pushState({}, '', url); doc.querySelector('main').append(doc.createElement('div')); await sleep(1800); };
+  await turn('?checkin=2026-05-01&checkout=2026-05-05&adults=4&items_offset=18&cursor=abc');
+  assert.equal(doc.getElementById('sm-search'), null);
+  await turn('/s/Hamburg/homes');
+  assert.ok(await until(() => box(doc)));
+});
+
 test('R6-45: per Taste eingeklappt bleibt eingeklappt und ist gespeichert, auch nach Neuaufbau', { skip }, async () => {
   const chrome = chromeMock();
   const { doc, w } = await open({ chrome });
