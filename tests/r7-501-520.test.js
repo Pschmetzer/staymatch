@@ -26,3 +26,11 @@ test('R7-503: Sternpreis rechnet mit Bayes-Sternen (wenige Bewertungen ziehen zu
   // Bayes halbiert bei 20 Bewertungen die Abstände: 0,1 Bayes-Sterne kosten 20 €, nicht 10 €
   assert.match(X.starPrice(list, {}), /etwa 20/);
 });
+
+test('R7-516: Storno-Abwägung nennt die Frist in Tagen vor der Anreise', () => {
+  const X = globalThis.StayMatchExtras;
+  const top = [{ id: 'a', currency: '€', rank: { score: 80, stay: 408 } }, { id: 'b', currency: '€', rank: { score: 78, stay: 400 } }];
+  const known = new Map([['a', { cancellation: { kind: 'free', until: '5. Mai' } }], ['b', { cancellation: { kind: 'strict' } }]]);
+  assert.match(X.cancelTradeoff(top, known, '2027-05-10'), /8 € mehr .* bis 5 Tage vor der Anreise/);
+  assert.match(X.cancelTradeoff(top, known), /bis 5\. Mai$/);
+});
