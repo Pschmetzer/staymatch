@@ -814,7 +814,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 673. 🟠 „Warum nicht X?“: eigenes Wunschviertel eingeben und Platz sowie Werte sehen. (S)
 674. 🟠 Ausgefilterte Viertel (zu wenige Orte) auf Wunsch zeigen, mit Hinweis „wenig Daten“. (S) Status: PR [dc-task:4186471993]
 675. 🟠 Ein Airbnb-Link über alle Top-3-Viertel zusammen (ein Kartenausschnitt). (S) Status: PR [dc-task:0126140841]
-676. 🟠 „Top 3 in Tabs öffnen“. (S)
+676. 🟠 „Top 3 in Tabs öffnen“. (S) Status: PR [dc-task:3695006367]
 677. 🟠 Karte im Vollbild. (S)
 678. 🟠 Fällt Leaflet aus (`app.js:231`), einen Hinweis zeigen statt still keine Karte. (S)
 679. 🟠 Text für den Gruppenchat kopieren: Top 3 mit Werten, Links und einer Zeile pro Person, fertig zum Einfügen. (S)

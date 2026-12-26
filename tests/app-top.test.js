@@ -58,3 +58,19 @@ test('airbnbUrl: ohne box bleibt der Ausschnitt um das Viertel, mit box gilt sie
   assert.deepEqual(boxOf(u), [1, 2, 3, 4]);
   assert.equal(decodeURIComponent(new URL(u).pathname), '/s/Lissabon/homes');
 });
+
+test('676: „Top 3 in Tabs“ öffnet drei Tabs ohne opener; blockierte stehen als Links da', opts, async () => {
+  const w = await boot();
+  await search(w, 'Lissabon');
+  const wins = [];
+  w.open = () => { const x = { opener: w, location: {} }; wins.push(x); return x; };
+  click(w, 'topTabs');
+  assert.equal(wins.length, 3);
+  assert.ok(wins.every(x => x.opener === null && /^https:\/\/www\.airbnb\./.test(x.location.href)));
+  assert.equal($(w, 'topMsg').textContent, '');
+  let n = 0;
+  w.open = () => n++ ? null : { location: {} };
+  click(w, 'topTabs');
+  assert.equal($(w, 'topMsg').querySelectorAll('a').length, 2);
+  assert.match($(w, 'topMsg').textContent, /blockiert/);
+});

@@ -58,6 +58,24 @@
     const dLat = r / 111320, dLon = a => r / (111320 * Math.cos(a.lat * Math.PI / 180));
     return [Math.min(...list.map(a => a.lat - dLat)), Math.min(...list.map(a => a.lon - dLon(a))), Math.max(...list.map(a => a.lat + dLat)), Math.max(...list.map(a => a.lon + dLon(a)))];
   }
+  // IDEEN 676: je Viertel ein Tab. Browser lassen ohne Erlaubnis oft nur den ersten durch: dann bleiben die übrigen als Links stehen
+  const tabs = el('button', { type: 'button', id: 'topTabs' }, esc(t('Top 3 in Tabs öffnen')));
+  bar.append(tabs);
+  tabs.onclick = () => {
+    const blocked = [];
+    for (const a of top3()) {
+      const url = A.airbnbFor(a), win = window.open('', '_blank');
+      if (!win) { blocked.push({ a, url }); continue; }
+      win.opener = null; // die Zielseite bekommt keinen Zugriff auf diese
+      win.location.href = url;
+    }
+    msg.textContent = blocked.length ? t('Dein Browser hat Tabs blockiert. Erlaube Pop-ups oder öffne sie hier:') : '';
+    for (const { a, url } of blocked) {
+      const l = el('a', { href: url, target: '_blank', rel: 'noopener' });
+      l.textContent = a.name;
+      msg.append(' ', l);
+    }
+  };
   function renderBar() {
     const list = top3();
     bar.hidden = list.length < 2;
