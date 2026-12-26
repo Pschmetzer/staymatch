@@ -1087,10 +1087,10 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
   el.innerHTML = el.smHtml = html;
 }
 
-function airbnbFor(a) {
-  const { ppl, geo, r } = lastView, b = budgetNums();
-  return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
-    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
+function airbnbFor(a, o = {}) { // o: Teilgruppe (adults, ohne Kinder) oder Teilzeitraum (checkin, checkout), für gruppe-plus.js
+  const { ppl, geo, r } = lastView, b = budgetNums(), n = o.adults || ppl.length, price = b.perNight && b.perNight * n / ppl.length;
+  return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: o.checkin || $('checkin').value, checkout: o.checkout || $('checkout').value, flexMonth: $('flexOn').checked && !o.checkin ? $('flexMonth').value : '', flexNights: stayN, adults: n,
+    children: o.adults ? 0 : guests().k, infants: o.adults ? 0 : guests().y, minBedrooms: $('beds').checked ? (o.adults ? Math.ceil(n / 2) : bedroomsFor(n)) : 0, priceMaxNight: price, priceMinNight: luxMinNight(price), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
 }
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';
@@ -1612,6 +1612,6 @@ extCheck(); setTimeout(extCheck, 800);
 renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
-window.SMApp = { shareHash: () => SM.shareLink(shareState()), run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
+window.SMApp = { airbnbUrl: airbnbFor, form: () => ({ checkin: $('checkin').value, checkout: $('checkout').value, ...guests() }), shareHash: () => SM.shareLink(shareState()), run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };

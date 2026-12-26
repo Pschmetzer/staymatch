@@ -293,6 +293,12 @@
     'andere': 'other',
     'Gruppen-Profil': 'Group profile',
     'Eure Gruppe ist {list}.': 'Your group is {list}.',
+    'Split-Stay: zwei Unterkünfte nah beieinander': 'Split stay: two places close together',
+    'Kein Viertel passt euch allen gut. Zu Fuß {min} Min. ({m} m) auseinander: Wertung {total} statt {from}.': 'No neighbourhood suits you all well. {min} min on foot ({m} m) apart: score {total} instead of {from}.',
+    '{names} in {area}': '{names} in {area}',
+    'Airbnb für {n}': 'Airbnb for {n}',
+    'Kinder stehen in keinem der beiden Links, bitte auf Airbnb ergänzen.': 'Children are in neither link, please add them on Airbnb.',
+    'Das Budget ist nach Köpfen aufgeteilt. Zwei Unterkünfte können zusammen mehr kosten als eine.': 'The budget is split per head. Two places together may cost more than one.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

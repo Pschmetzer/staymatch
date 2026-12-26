@@ -138,3 +138,19 @@ test('App: Gruppen-Profil erscheint ab zwei Personen', { skip: !hasDom }, async 
   assert.match(box.textContent, /Eure Gruppe ist 50 % .*50 % /);
   assert.equal(box.querySelectorAll('rect').length, 2);
 });
+
+// ---- Split-Stay ----
+const area = (name, lon, scores) => ({ name, lat: 48.2, lon, group: { scores, total: Math.round(0.6 * Math.min(...scores) + 0.4 * (scores[0] + scores[1]) / 2) } });
+const pair = [{ name: 'Lena' }, { name: 'Jonas' }];
+
+test('Split-Stay: nur ohne guten Kompromiss, nah beieinander und mit Gewinn', () => {
+  const party = area('P', 16.37, [95, 20]), calm = area('R', 16.38, [20, 95]), mid = area('M', 16.375, [50, 50]);
+  const r = P.splitStay([party, calm, mid], pair, 0.6);
+  assert.deepEqual([r.a.name, r.b.name].sort(), ['P', 'R']);
+  assert.deepEqual(r.names.flat().sort(), ['Jonas', 'Lena']);
+  assert.equal(r.total, 95);
+  assert.ok(r.m >= 300 && r.m <= 1500);
+  assert.equal(P.splitStay([party, calm, area('Gut', 16.375, [80, 80])], pair, 0.6), null);
+  assert.equal(P.splitStay([party, area('Weit', 16.47, [20, 95])], pair, 0.6), null);
+  assert.equal(P.splitStay([party, calm], [pair[0]], 0.6), null);
+});

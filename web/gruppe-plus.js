@@ -43,7 +43,38 @@
     return out.map(({ key, pct }) => ({ key, pct }));
   }
 
-  const api = { QUIZ, quizResult, groupProfile };
+  // Wertung einer Aufteilung: je Person ihr Wert dort, wo sie ist; zusammengerechnet wie groupScore (Fairness × Unzufriedenste + Schnitt)
+  function combine(scores, ppl, fairness) {
+    const f = SM.cleanFairness(fairness), weight = ppl.reduce((n, p) => n + (p.times || 1), 0);
+    return Math.round(f * SM.lowScore(scores) + (1 - f) * scores.reduce((a, s, i) => a + s * (ppl[i].times || 1), 0) / weight);
+  }
+  const best = areas => areas.reduce((b, a) => (!b || a.group.total > b.group.total ? a : b), null);
+
+  // ---- Split-Stay: zwei Unterkünfte in zwei nahen Vierteln, wenn kein gemeinsames Viertel gut ist ----
+  // „Nicht gut“: jemand liegt im besten Viertel unter 70 oder gibt 20 Punkte gegenüber dem eigenen besten Viertel her. In den Stadtdaten selten.
+  const WEAK = 70, LOSS = 20, SPLIT_GAIN = 8, SPLIT_MIN_M = 300, SPLIT_MAX_M = 1500;
+  function splitStay(areas, ppl, fairness = 0.6) {
+    if (ppl.length < 2 || areas.length < 2) return null;
+    const top = best(areas);
+    const gives = top.group.scores.some((s, i) => Math.max(...areas.map(a => a.group.scores[i])) - s >= LOSS);
+    if (Math.min(...top.group.scores) >= WEAK && !gives) return null; // das beste Viertel passt allen: nicht trennen
+    const pool = new Set([...areas].sort((a, b) => b.group.total - a.group.total).slice(0, 15));
+    ppl.forEach((_, i) => [...areas].sort((a, b) => b.group.scores[i] - a.group.scores[i]).slice(0, 5).forEach(a => pool.add(a)));
+    const list = [...pool];
+    let out = null;
+    for (let x = 0; x < list.length; x++) for (let y = x + 1; y < list.length; y++) {
+      const a = list[x], b = list[y], m = SM.distM(a, b);
+      if (m < SPLIT_MIN_M || m > SPLIT_MAX_M) continue;
+      const inB = a.group.scores.map((s, i) => b.group.scores[i] > s);
+      if (inB.every(Boolean) || !inB.some(Boolean)) continue;
+      const total = combine(a.group.scores.map((s, i) => Math.max(s, b.group.scores[i])), ppl, fairness);
+      if (total < top.group.total + SPLIT_GAIN || (out && total <= out.total)) continue;
+      out = { a, b, total, from: top.group.total, m: Math.round(m), min: SM.walkMin(m), names: [false, true].map(side => ppl.filter((_, i) => inB[i] === side).map(p => p.name)) };
+    }
+    return out;
+  }
+
+  const api = { QUIZ, quizResult, groupProfile, splitStay };
   root.StayMatchPlus = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -178,7 +209,23 @@
     profile.innerHTML = `<h2>${head}</h2><p>${esc(say)}</p><svg class="profilebar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">${bars}</svg><ul class="profilekey">${keys}</ul>`;
   }
 
-  const renderers = [renderProfile, renderVote];
+  const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+  const split = box('splitStay');
+  function renderSplit() {
+    const v = A.view(), r = v && splitStay(v.okAreas, v.ppl, A.fair());
+    split.hidden = !r;
+    if (!r) { split.textContent = ''; return; }
+    const head = t('Split-Stay: zwei Unterkünfte nah beieinander'), why = t('Kein Viertel passt euch allen gut. Zu Fuß {min} Min. ({m} m) auseinander: Wertung {total} statt {from}.', r);
+    const rows = [r.a, r.b].map((area, i) => {
+      const text = t('{names} in {area}', { names: r.names[i].join(', '), area: area.name }), go = t('Airbnb für {n}', { n: r.names[i].length });
+      return `<li>${esc(text)} · ${link(A.airbnbUrl(area, { adults: r.names[i].length }), go)}</li>`;
+    }).join('');
+    const f = A.form(), kidsNote = t('Kinder stehen in keinem der beiden Links, bitte auf Airbnb ergänzen.'), kids = f.k + f.y ? `<p class="hint">${esc(kidsNote)}</p>` : '';
+    const price = t('Das Budget ist nach Köpfen aufgeteilt. Zwei Unterkünfte können zusammen mehr kosten als eine.');
+    split.innerHTML = `<h2>${head}</h2><p>${esc(why)}</p><ul>${rows}</ul>${kids}<p class="hint">${price}</p>`;
+  }
+
+  const renderers = [renderProfile, renderSplit, renderVote];
   const renderAll = () => { for (const f of renderers) try { f(); } catch (e) { console.debug(e); } };
   addEventListener('staymatch:render', renderAll);
   renderAll();
