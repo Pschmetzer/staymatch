@@ -466,7 +466,7 @@
       const name = pick(card, 'name');
       const feeLines = lines.filter(l => l !== priceLine && l.length < 60 && feesIncluded(l) != null);
       const fee = feesIncluded([priceLine, ...feeLines].join('\n'));
-      const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(e => e.innerText || '').join('\n');
+      const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(textOf).join('\n'); // IDEEN 353: gemerkt wie der übrige Kartentext
       const deal = dealKind(inBadge, { badge: true }) || dealKind(lines.filter(l => l !== name && l !== kind).join('\n'));
       return {
         ...(deal ? { deal } : {}), id, title: name || kind, titleFallback: !name, // R7: Rückfall auf die Art zählt quality() als noTitle
