@@ -788,7 +788,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 649. ✅ 🟠 Hangneigung aus Höhendaten (SRTM/Copernicus) als Abzug für Gepäck und ältere Mitreisende (Alfama, Montjuïc). (M) Status: PR, Steigung je Viertel aus SRTM/EU-DEM für die 18 Vorab-Städte (scripts/slope.mjs); Abzug bis 10 Punkte mit dem Wunsch „Wenig Treppen“, Hinweis ab 8 %. Live geladene Städte haben keine Werte [dc-task:1169285574]
 650. ✅ 🟠 Baustellen (`landuse=construction`, `highway=construction`) als Lärm-Abzug. (S) Status: PR, Baustellenflächen und Straßenbaustellen zählen in den Lärmabzug; wirkt ab dem nächsten Vorab-Abruf der Städte [dc-task:4054824220]
 651. ✅ 🟠 „Alle ≥ 60“-Plakette, wenn niemand unter 60 liegt. Das ist die eigentliche Botschaft „alle glücklich“. (S) Status: PR, Plakette „✓ Alle ≥ 60“ auf der Viertel-Karte (ab zwei Personen) [dc-task:2531579617]
-652. 🟠 Bereits besuchte Viertel (aus dem Plugin-Verlauf) auf Wunsch abwerten: „mal was Neues“. (S)
+652. ✅ 🟠 Bereits besuchte Viertel (aus dem Plugin-Verlauf) auf Wunsch abwerten: „mal was Neues“. (S) Status: PR, Häkchen „Mal was Neues“ (nur mit Plugin): Viertel mit Unterkünften, die du vor mehr als 14 Tagen angesehen hast, −10 Punkte; Datenschutz ergänzt [dc-task:2169313828]
 653. 🟠 Plugin-Gewichte (35/25/20/15/5) mit der Gruppengröße ändern: Bei 8 Leuten zählen Betten mehr als bei 2. (S)
 
 ## E. Viertel-Finder: Bedienung 🟠

@@ -93,3 +93,24 @@ test('I-651: Plakette „Alle ≥ 60“ nur, wenn in der Gruppe niemand darunter
   assert.doesNotMatch(card([59, 90]), /Alle ≥ 60/);
   assert.doesNotMatch(card([90]), /Alle ≥ 60/);
 });
+
+test('I-652: Plugin gibt früher angesehene Lagen nur auf Wunsch weiter, das Viertel zählt dann weniger', async () => {
+  const fs = require('node:fs'), vm = require('node:vm'), DAY = 864e5;
+  const src = fs.readFileSync(require('node:path').join(__dirname, '..', 'extension', 'bridge.js'), 'utf8');
+  const all = { 'l:1': { visits: 1, visitAt: Date.now() - 30 * DAY, lat: 41.12345, lon: 2.1, title: 'geheim' }, 'l:2': { visits: 1, visitAt: Date.now(), lat: 42, lon: 2 }, 'l:3': { visits: 0, lastSeen: 1, lat: 43, lon: 2 } };
+  const run = async ls => {
+    const localStorage = { getItem: k => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = v; }, removeItem: k => { delete ls[k]; } };
+    vm.runInNewContext(src, { localStorage, Event, chrome: { storage: { local: { get: () => Promise.resolve(all), set() {}, remove() {} } } }, window: { addEventListener() {}, dispatchEvent() {} }, document: { documentElement: { dataset: {} } } });
+    await new Promise(r => setImmediate(r));
+    return ls;
+  };
+  assert.equal((await run({ sm_fresh: 'true' })).sm_visited, '[[41.123,2.1]]');
+  assert.equal((await run({})).sm_visited, undefined);
+  assert.equal((await run({ sm_fresh: 'false', sm_visited: '[[1,2]]' })).sm_visited, undefined);
+  const area = () => { const a = SM.scoreAreas([{ name: 'A', lat: 41.124, lon: 2.1 }], [], 800); SM.annotateCentre(a, { lat: 41, lon: 2 }, 800); return a[0]; };
+  const total = a => SM.groupScore(a.norm, [{ name: 'x', w: { chill: -1 } }]).total;
+  SM.setVisited([[41.123, 2.1]]);
+  const seen = area();
+  SM.setVisited([]);
+  assert.equal(total(area()), 100); assert.equal(total(seen), 90); assert.equal(seen.visited, true);
+});

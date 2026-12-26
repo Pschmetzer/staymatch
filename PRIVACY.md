@@ -1,6 +1,6 @@
 # Datenschutz bei StayMatch
 
-Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat kein Konto, keinen eigenen Server mit Datenbank und kein Tracking.
+Stand: 26.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat kein Konto, keinen eigenen Server mit Datenbank und kein Tracking.
 
 ## Plugin (Chrome-Erweiterung)
 - Liest nur Airbnb-Seiten, die du selbst öffnest. Es fragt keine Seiten oder Daten bei Airbnb ab und fängt keine Netzwerkdaten ab.
@@ -25,6 +25,7 @@ Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
     - `overpass.private.coffee`: Verein Private.coffee, Österreich ([Anbieterseite](https://private.coffee/)),
   - die OpenStreetMap-Kartenkacheln (`tile.openstreetmap.org`, OpenStreetMap Foundation) für die Karte. Die Kacheln werden erst geladen, wenn du in der Karte auf „Kartenbild von OpenStreetMap laden“ klickst; ohne Klick geht dorthin nichts, und die Karte zeigt nur Viertel und Orte.
   Deren Datenschutzhinweise gelten dort.
+- Nur wenn du „Mal was Neues“ anhakst (mit Plugin): Das Plugin gibt der Seite die auf etwa 100 m gerundete Lage der Unterkünfte, deren Seite du vor mehr als 14 Tagen angesehen hast (keine Titel, keine IDs, höchstens 500). Sie liegt nur in `localStorage` (`sm_visited`), wird nicht gesendet und beim Abwählen gelöscht.
 - Vorab geladene Städte (`web/data/`, Skript `scripts/prefetch-cities.mjs`, derzeit 18): Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick. Nur wenn du über der Karte „Hotels (★)“ einschaltest, geht auch für sie eine Anfrage an einen Overpass-Server.
 - Schrift (Inter) und Karten-Bibliothek (Leaflet) werden von der eigenen Seite geladen, nicht von Google oder unpkg.
 - Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Datei). Anbieter ist Vercel Inc., USA; die Protokolle können also in die USA übermittelt werden. Vercel gibt an, unter dem EU-US Data Privacy Framework zertifiziert zu sein (Art. 45 DSGVO). Vercel bietet außerdem einen Auftragsverarbeitungsvertrag (Art. 28 DSGVO) mit EU-Standardvertragsklauseln an; ob er für den hier genutzten Tarif gilt, ist noch nicht bestätigt. Die einsehbaren Laufzeit-Protokolle hält Vercel je nach Tarif zwischen 1 Stunde und 30 Tagen vor; wie lange Vercel selbst IP-Adressen speichert, richtet sich nach den [Datenschutzhinweisen von Vercel](https://vercel.com/legal/privacy-notice). Nach einer Suche steht die Stadt als `?c=…` in der Adresse des Viertel-Finders (für Lesezeichen); beim Neuladen oder Öffnen eines solchen Lesezeichens erreicht sie so den Server.

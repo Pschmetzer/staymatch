@@ -18,6 +18,7 @@
     '{name} möchte lieber nicht: {list}. −{n} Punkte.': '{name} would rather not have: {list}. −{n} points.',
     'Ruhe (geschätzt)': 'Quiet (estimated)',
     'Steigungen': 'Slopes',
+    'Schon angesehen': 'Seen before',
     'Alle ≥ 60': 'Everyone ≥ 60',
     'Lärm (Straßen, Gleise, Baustellen)': 'Noise (roads, railways, construction)',
     'Ankunft mit Gepäck': 'Arrival with luggage',

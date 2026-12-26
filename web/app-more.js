@@ -28,6 +28,8 @@
       const steep = t('Hügelig: typisch {n} % Steigung, mit Gepäck anstrengend (Höhendaten SRTM/EU-DEM).', { n: a.slope });
       rows.push(`<div class="muted">⛰️ ${steep}</div>`);
     }
+    const seenBefore = t('Schon angesehen: Hier hast du dir früher Unterkünfte angesehen (−10 Punkte).');
+    if (a.visited) rows.push(`<div class="muted">👀 ${seenBefore}</div>`);
     const free = a.bonus?.free;
     const gratis = free === 1 ? t('1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)') : t('{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)', { n: free });
     if (free && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🆓 ${gratis}</div>`);
@@ -71,6 +73,18 @@
       art.querySelector('.actions')?.before(box);
     });
   }
+
+  // „Mal was Neues“ (I-652): Häkchen nur mit verbundenem Plugin; die Punkte schreibt bridge.js nach sm_visited
+  const fresh = document.createElement('label'); fresh.id = 'freshWrap'; fresh.hidden = true;
+  const freshText = t('Mal was Neues: früher angesehene Viertel abwerten (aus dem Plugin, älter als 2 Wochen)');
+  fresh.innerHTML = '<input type="checkbox" id="fresh"> ' + esc(freshText);
+  $('showHiddenWrap').after(fresh);
+  const useVisited = () => SM.setVisited($('fresh').checked ? A.store.get('sm_visited', []) : []);
+  $('fresh').checked = !!A.store.get('sm_fresh', false); useVisited();
+  const showFresh = () => { fresh.hidden = !document.documentElement.dataset.staymatchExtension && !$('fresh').checked; };
+  $('fresh').onchange = () => { A.store.set('sm_fresh', $('fresh').checked); useVisited(); dispatchEvent(new Event('staymatch:fresh')); A.rescore(); };
+  addEventListener('staymatch:visited', () => { useVisited(); A.rescore(); });
+  addEventListener('staymatch:render', showFresh); showFresh();
 
   // „Knapp“ (I-648): erst nach dem Zeichnen rechnen, bei großen Städten dauert es einen Moment
   let stabTimer = null;
