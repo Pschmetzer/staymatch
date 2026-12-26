@@ -28,6 +28,7 @@ test('R6-316: zwei Städte wählen zeigt nur diese beiden, mit Vorsprung zueinan
   for (const [file, label] of [['vergleich.html', /Gute Viertel/], ['en/compare.html', /Good areas/]]) {
     const w = new JSDOM(read(file), { url: 'http://localhost/' + file, runScripts: 'outside-only' }).window, $ = id => w.document.getElementById(id);
     w.fetch = localFetch;
+    w.matchMedia = () => ({ matches: false });
     w.localStorage.setItem('sm_people', JSON.stringify([{ name: 'A', type: 'party' }, { name: 'B', type: 'chill' }]));
     for (const f of ['core.js', 'i18n.js', 'scoring.js', 'gruppe.js', 'vergleich.js']) w.eval(read(f));
     $('cmp').dispatchEvent(new w.Event('submit', { cancelable: true }));

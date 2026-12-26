@@ -74,7 +74,7 @@
     const want = KEYS.filter(k => k !== bn.noData && gw[k] > 0.25).sort((a, b) => gw[b] * bn[b] - gw[a] * bn[a]).slice(0, 2);
     const calm = KEYS.filter(k => k !== bn.noData && gw[k] <= -0.3 && bn[k] < 0.35).sort((a, b) => gw[a] - gw[b]).slice(0, 1);
     const li = best.group.scores.indexOf(best.group.min);
-    const good = pool.filter(a => pt(a) >= GOOD).length; // R6-316: wie viele Viertel „gut“ sind, im gemeinsamen Maßstab
+    const good = pool.filter(a => a.group.total >= GOOD).length; // R6-316: wie viele Viertel die App dort „gut“ nennt (gemeinsamer Maßstab gäbe bei Gruppen überall 0)
     const spread = ppl.length > 1 ? [best.group.min, Math.max(...best.group.scores)] : null;
     return { ...base, score, good, spread, best: { name: best.name, total: best.group.total, tier: best.tier, centerDist: best.centerDist },
       others: picks.slice(1).map(a => ({ name: a.name, total: a.group.total })), want, strong: want.length ? bn[want[0]] >= 0.6 : false, calm,
@@ -110,7 +110,7 @@
       strong: l => `Stark bei ${l}`, solid: l => `Solide bei ${l}`, calm: l => `ohne viel ${l}`, lead: (d, o) => d > 0 ? `${d} Punkte vor ${o}` : `gleichauf mit ${o}`, behind: (d, o) => `${d} Punkte hinter ${o}`,
       weakest: (n, s) => `Am wenigsten passt es für ${n} (${s}).`, thin: 'Hier hat OpenStreetMap wenig Daten, die Wertung ist unsicher.', relaxed: 'Kein Viertel in dieser Preislage: gezeigt ist das beste ohne Preisfilter.',
       empty: 'Kein Viertel passt zu den Wünschen und Ausschlüssen.', and: ' und ', tier: ['', 'eher günstig', 'mittlere Lage', 'zentral und teuer'], tierLbl: 'Preislage',
-      duel: 'Zwei Städte direkt vergleichen', duelA: 'Stadt A', duelB: 'Stadt B', duelAll: 'alle Städte', good: n => `Gute Viertel (ab 65): ${n}`, spread: (a, b) => `Spanne in der Gruppe: ${a}–${b}`,
+      duel: 'Zwei Städte direkt vergleichen', duelA: 'Stadt A', duelB: 'Stadt B', duelAll: 'alle Städte', good: n => `Gute Viertel wie in der App (ab 65): ${n}`, spread: (a, b) => `Spanne in der Gruppe: ${a}–${b}`,
     },
     en: {
       you: 'You', person: 'Person', remove: 'Remove person', add: '+ Person', quiet: 'Quiet', custom: EN_TYPE.custom, verdict: ['hardly fits', 'weak', 'okay', 'good', 'very good'],
@@ -120,7 +120,7 @@
       strong: l => `Strong on ${l}`, solid: l => `Solid on ${l}`, calm: l => `without much ${l}`, lead: (d, o) => d > 0 ? `${d} points ahead of ${o}` : `level with ${o}`, behind: (d, o) => `${d} points behind ${o}`,
       weakest: (n, s) => `It fits ${n} the least (${s}).`, thin: 'OpenStreetMap has little data here, so the score is uncertain.', relaxed: 'No area in this price range: showing the best one without the price filter.',
       empty: 'No area fits the wishes and exclusions.', and: ' and ', tier: ['', 'rather cheap', 'mid-range location', 'central and pricey'], tierLbl: 'Price range',
-      duel: 'Compare two cities head to head', duelA: 'City A', duelB: 'City B', duelAll: 'all cities', good: n => `Good areas (65 or more): ${n}`, spread: (a, b) => `Range within the group: ${a}–${b}`,
+      duel: 'Compare two cities head to head', duelA: 'City A', duelB: 'City B', duelAll: 'all cities', good: n => `Good areas as in the app (65 or more): ${n}`, spread: (a, b) => `Range within the group: ${a}–${b}`,
     },
   };
   const verdictOf = (T, s) => T.verdict[s >= 80 ? 4 : s >= 65 ? 3 : s >= 50 ? 2 : s >= 35 ? 1 : 0];
