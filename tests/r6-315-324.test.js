@@ -103,3 +103,21 @@ test('R6-321: Vergleich nennt Bahn, Zentrum und Preislage; ✓ nur für den kür
   for (const l of ['Abstand zur Bahn', 'Abstand zum Zentrum', 'Preislage (Schätzung)']) assert.ok(heads.includes(l), l);
   assert.deepEqual(w.errors, []);
 });
+
+test('R6-322: ein Viertel außerhalb der Top-Liste bleibt im Vergleich', dom, async () => {
+  const w = bootApp(), $ = id => w.document.getElementById(id);
+  await search(w, 'Wien');
+  compare(w, 6, 7);
+  const caption = () => w.document.querySelector('#compare caption')?.textContent;
+  const before = caption(), names = () => w.SMApp.view().ranked.map(a => a.name);
+  const picked = [6, 7].map(i => names()[i]);
+  assert.ok(before);
+  let dropped = false;
+  for (const mode of ['center', 'upscale', 'cheap', 'transit']) {
+    $('sort').value = mode; $('sort').dispatchEvent(new w.Event('change')); await tick(50);
+    dropped ||= picked.some(n => !names().includes(n));
+    assert.equal(caption(), before, mode);
+  }
+  assert.ok(dropped, 'mindestens eine Sortierung nimmt ein verglichenes Viertel aus der Liste');
+  assert.deepEqual(w.errors, []);
+});

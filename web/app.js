@@ -1249,10 +1249,10 @@ $('compare').addEventListener('keydown', e => { if (e.key === 'Escape' && $('cmp
 // Zwei bis vier Viertel nebeneinander (R6-271)
 function renderCompare() {
   const el = $('compare');
-  if (lastView) cmp = cmp.filter(k => lastView.ranked.some(a => areaKey(a) === k));
+  if (lastView) cmp = cmp.filter(k => lastView.okAreas.some(a => areaKey(a) === k)); // R6-322: auch außerhalb der Top-Liste
   if (!lastView || cmp.length < 2) { renderCompare.last = null; el.innerHTML = cmp.length === 1 ? '<p class="muted">' + t('Wähle ein zweites Viertel zum Vergleichen.') + '</p>' : ''; return; }
-  const { ranked, ppl } = lastView;
-  const areas = cmp.map(k => ranked.find(a => areaKey(a) === k)), two = areas.length === 2;
+  const { okAreas, ppl } = lastView;
+  const areas = cmp.map(k => okAreas.find(a => areaKey(a) === k)), two = areas.length === 2;
   const pair = new Map(), vs = (i, j) => pair.get(`${i},${j}`) || pair.set(`${i},${j}`, SM.compareAreas(areas[i], areas[j], ppl)).get(`${i},${j}`);
   const head = vs(0, 1);
   // Eine Zeile: pick holt die Zelle aus einem Paarvergleich; ✓ bekommen alle, die mit der besten Spalte gleichauf sind (nie alle)
