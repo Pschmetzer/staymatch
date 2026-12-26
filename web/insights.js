@@ -46,11 +46,11 @@
   function scorePoints(areas, pois, points, { r, geo, anchor, ppl, fairness }) {
     const SM = root.StayMatch, pts = points.map(p => ({ lat: p.lat, lon: p.lon }));
     SM.scoreAreas(pts, pois, r, areas);
-    SM.annotateCentre(pts, geo);
+    SM.annotateCentre(pts, geo, r);
     SM.annotateAnchor(pts, anchor || null);
     for (const a of pts) {
       a.group = SM.groupScore(a.norm, ppl, fairness);
-      a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest);
+      a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r);
       a.places = Object.values(a.counts).reduce((x, y) => x + y, 0);
     }
     return pts;

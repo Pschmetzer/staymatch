@@ -81,7 +81,10 @@ function offerUndo(msg, full) {
 // Eigene Eingabe irgendwo im Formular beendet das dauerhafte Rückgängig nach einem Teilen-Link
 const endSticky = () => { if (undoSticky) { undoSticky = false; armUndo(); } };
 // Eigene Formular-Änderung: alten Teilen-Link aus der Adresszeile nehmen, sonst stellt ein Neuladen die alten Werte wieder her
-const dropShareHash = () => { if (location.hash.startsWith('#t=')) history.replaceState(null, '', location.pathname + location.search); };
+const dropShareHash = () => { // auch ein ?c= mit anderer Stadt: es gewänne sonst beim Neuladen (R7-153)
+  const c = new URLSearchParams(location.search).get('c'), q = c && c.trim() !== $('city').value.trim() ? '' : location.search, h = location.hash.startsWith('#t=') ? '' : location.hash;
+  if (q + h !== location.search + location.hash) history.replaceState(null, '', location.pathname + q + h);
+};
 const formEdit = () => { endSticky(); dropShareHash(); };
 $('f').addEventListener('input', formEdit); $('f').addEventListener('change', formEdit);
 const armUndo = () => { clearTimeout(undoTimer); if (!undoSticky) undoTimer = setTimeout(() => { $('undo').hidden = true; }, 15000); };
@@ -312,7 +315,7 @@ function tunePanel(p, n) {
     <div class="trow mix"><label for="mix-${n}">${t('Mischtyp')}</label>
     <select id="mix-${n}" data-mix><option value="">${t('kein zweiter Typ')}</option>${Object.entries(SM.PRESETS).filter(([k]) => k !== p.type).map(([k, v]) => `<option value="${k}" ${k === p.type2 ? 'selected' : ''}>${t('halb {typ}', { typ: lab(v.label) })}</option>`).join('')}</select></div>
     <details data-limits ${openLimits.has(p) || p.veto || p.soft || p.must ? 'open' : ''}><summary>${t('Grenzen: „lieber nicht“, „Nie“ oder „Muss“')}</summary>
-      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')} ${t('„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.')}</p>
+      <p class="muted">${t('Antippen wechselt. „Lieber nicht“ zieht bei viel davon Punkte ab, „Nie“ schließt das Viertel ganz aus.')} ${t('„Muss“ schließt Viertel ohne einen solchen Ort in 500 m aus.')} ${t('„Ab“ zählt die Orte im Umkreis.')}</p>
       <div class="wchips" role="group" aria-label="${limitLbl}">${cats.map(([k]) => `<button type="button" class="wchip limit" data-veto="${k}"></button>`).join('')}</div></details>
     <details data-expert ${openExpert.has(p) ? 'open' : ''}><summary>${t('Experte: Regler')}</summary>
       <div class="ends tend" aria-hidden="true"><span>← ${t('stört')}</span><span>${t('wichtig')} →</span></div>` +
@@ -325,9 +328,9 @@ function tunePanel(p, n) {
       b.dataset.s = i; b.innerHTML = `${lab(c.label)}: <b>${STEPS[i][1]}</b>`;
       const r = el.querySelector(`[data-k="${k}"]`), v = Math.round(w[k] * 10);
       r.value = v; r.setAttribute('aria-valuetext', vt(v)); r.nextElementSibling.textContent = v;
-      const l = el.querySelector(`[data-veto="${k}"]`), m = limitOf(p, k);
-      l.dataset.l = m; l.innerHTML = m ? `${lab(c.label)}: <b>${LIMITS[m]}</b>` : lab(c.label);
-      l.setAttribute('aria-label', t('Grenze {cat} für {name}: {state}', { cat: lab(c.label), name: p.name, state: m ? LIMITS[m] : t('keine') }));
+      const l = el.querySelector(`[data-veto="${k}"]`), m = limitOf(p, k), state = m === 1 || m === 2 ? t('{state} (ab {n})', { state: LIMITS[m], n: SM.vetoLimit(k, radius()) }) : LIMITS[m];
+      l.dataset.l = m; l.innerHTML = m ? `${lab(c.label)}: <b>${state}</b>` : lab(c.label);
+      l.setAttribute('aria-label', t('Grenze {cat} für {name}: {state}', { cat: lab(c.label), name: p.name, state: m ? state : t('keine') }));
     }
     say(el.querySelector('[data-warn]'), (p.veto || []).filter(k => w[k] > 0).map(k => t('{label} ist wichtig und zugleich „Nie“: Das „Nie“ gewinnt.', { label: lab(SM.CATEGORIES[k].label) })).join(' '));
   };
@@ -422,7 +425,7 @@ $('budgetMode').addEventListener('change', () => {
   if (v) $('budgetInfo').insertAdjacentHTML('afterbegin', `<div class="warn">${t('Umgerechnet: {from} € → {to} € ({mode}).', { from: v, to: $('budget').value, mode: $('budgetMode').selectedOptions[0].text })}</div>`);
 });
 $('beds').addEventListener('change', refreshLinks);
-$('radius').addEventListener('change', () => { saveForm(); rescore(); });
+$('radius').addEventListener('change', () => { saveForm(); renderPeople(); rescore(); }); // die Grenzen im ⚙️-Feld hängen am Umkreis
 ['maxcenter', 'maxtransit', 'minfood'].forEach(id => $(id).addEventListener('change', () => { saveForm(); shown = 8; rescore(); }));
 // Ankerpunkt (optional, z. B. „Hauptbahnhof“ oder „Flughafen“): wird in der gesuchten Stadt gesucht; die Nähe zählt zu 20 % in die Wertung,
 // dazu der Ankunftswert mit Gepäck. Ohne Treffer bleibt er aus (Hinweis), die Suche selbst scheitert nie daran.
@@ -653,7 +656,7 @@ const radius = () => +$('radius').value || 800;
 
 let runCtrl = null, tick = null, ldShow = null, ldPrev = null;
 const LD_TIPS = [...$('ldTips').children].map(li => li.textContent);
-const LD_EST = 75; // grobe Schätzung für das Laden aus OpenStreetMap in Sekunden
+const LD_SLOW = 75; // ab so vielen Sekunden ohne Daten: Hinweis, dass OpenStreetMap ausgelastet ist
 function setBusy(on, msg, ttl0) {
   $('go').disabled = on; $('cancel').hidden = !on; clearInterval(tick); clearTimeout(ldShow);
   $('results').setAttribute('aria-busy', String(on)); $('results').classList.toggle('dim', on && !!$('results').innerHTML); $('results').inert = on;
@@ -662,9 +665,12 @@ function setBusy(on, msg, ttl0) {
     if (ldPrev && !$('results').innerHTML.trim()) { $('intro').hidden = ldPrev[0]; $('dest').hidden = ldPrev[1]; }
     ldPrev = null; return;
   }
-  const t0 = Date.now(); let base = msg, title = ttl0 || msg, step = 1, t2 = 0, slow = false, tipI = Math.floor(Math.random() * LD_TIPS.length);
+  const t0 = Date.now(); let base = msg, title = ttl0 || msg, step = 1, t2 = 0, slow = false, got = 0, tipI = Math.floor(Math.random() * LD_TIPS.length);
   setBusy.set = (m, n, live, ttl) => { base = m; title = ttl || m; if (n && n !== step) { step = n; if (n === 2) { t2 = Date.now(); slow = !!live; } } draw(); };
   setBusy.note = m => { $('ldNote').textContent = m; };
+  // Empfangene Bytes statt geschätzter Restzeit. Maximum: parallel gefragte Server zählen jeder für sich
+  setBusy.bytes = n => { got = Math.max(got, n); if (step === 2 && slow) amount(); };
+  const amount = () => { $('ldTime').textContent = `${(got / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 })} MB`; $('ldUnit').textContent = t('empfangen'); };
   $('ldNote').textContent = '';
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const draw = () => {
@@ -674,16 +680,12 @@ function setBusy(on, msg, ttl0) {
     if ($('status').textContent !== st) $('status').textContent = st;
     $('ldTitle').textContent = title;
     [...$('ldSteps').children].forEach((li, i) => { li.className = i + 1 < step ? 'ok' : i + 1 === step ? 'on' : ''; });
-    let p, time, unit;
-    if (step === 2 && slow) {
-      const e = (Date.now() - t2) / 1000;
-      p = 12 + 80 * (1 - Math.exp(-e / 35)); // nähert sich an, erreicht 100 % erst, wenn die Daten da sind
-      const left = Math.round(LD_EST - e);
-      if (left > 0) { time = fmt(left); unit = t('noch ca.'); }
-      else { time = t('gleich'); unit = t('dauert länger als sonst'); if (!$('ldNote').textContent) $('ldNote').textContent = t('OpenStreetMap ist gerade gut ausgelastet. Die Daten kommen gleich.'); }
-    } else { p = step === 1 ? 6 : step === 2 ? 50 : 95; time = fmt(s); unit = t('vergangen'); }
-    $('ldRing').style.strokeDashoffset = String(100 - Math.min(p, 99));
-    $('ldTime').textContent = time; $('ldUnit').textContent = unit;
+    const live = step === 2 && slow; // Dauer unbekannt: der Ring dreht sich, statt Fortschritt vorzutäuschen
+    $('ldRing').classList.toggle('spin', live);
+    $('ldRing').style.strokeDashoffset = String(100 - (live ? 25 : step === 1 ? 6 : step === 2 ? 50 : 95));
+    if (live && got) amount();
+    else { $('ldTime').textContent = fmt(s); $('ldUnit').textContent = t('vergangen'); }
+    if (live && !got && !$('ldNote').textContent && Date.now() - t2 >= LD_SLOW * 1000) $('ldNote').textContent = t('OpenStreetMap ist gerade gut ausgelastet. Die Daten kommen gleich.');
     if (s % 7 === 0) { const el = $('ldTip'); el.textContent = '💡 ' + LD_TIPS[tipI++ % LD_TIPS.length]; }
   };
   draw(); tick = setInterval(draw, 1000);
@@ -751,7 +753,7 @@ async function run(pick, auto) {
       setBusy.set(stepMsg(2, t2, !rows), 2, !rows, t2);
       if (!rows) {
         const release = keepAwake();
-        try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.note && setBusy.note(t('{mb} MB empfangen', { mb: (n / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 }) }))); }
+        try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.bytes(n)); }
         catch (e) {
           // Server nicht erreichbar: lieber ältere gespeicherte Daten mit Hinweis als gar nichts (abgebrochen heißt abgebrochen)
           oldHit = signal.aborted || e.name === 'AbortError' ? null : cacheGet(cacheKey, CACHE_KEEP);
@@ -953,10 +955,10 @@ function compute() {
 function computeRest(r) {
   const { areas, pois, geo } = lastData;
   showAlert('');
-  SM.annotateCentre(areas, geo);
+  SM.annotateCentre(areas, geo, r);
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   const ppl = people.map(p => ({ ...p, w: SM.stayWeights(p, SM.weightsOf(p), budgetNums().n) })); // Kurztrip/lange Reise passt Gewichte leicht an
-  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest); }
+  for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
   const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;
   // Harte Filter (R6-264): ohne Bahn im Messbereich fällt ein Viertel beim Bahn-Filter weg
@@ -1007,7 +1009,7 @@ function computeRest(r) {
   if (document.documentElement.dataset.staymatchExtension) extText();
   saveTrip(geo, byTotal, ppl);
   renderHead();
-  renderWhatIf(byTotal, SM.sortAreas(withData.filter(seen), 'fair'), ppl);
+  renderWhatIf(byTotal, SM.sortAreas(withData.filter(seen), 'fair'), ppl, r);
   renderLinkFavs();
   renderResults(); renderExcluded(excluded, byTotal[0]);
   const left = (onlyFav ? pool.length : SM.pickDiverse(pool, Infinity, minDist).length) - ranked.length; // nur, was „Mehr“ wirklich zeigen kann
@@ -1074,10 +1076,10 @@ function renderHead() {
 $('sort').addEventListener('change', () => { sortMode = $('sort').value; formEdit(); saveForm(); shown = 8; compute(); });
 
 // „Ohne Tom wäre …“: zeigt, wo der Kompromiss steckt
-function renderWhatIf(byTotal, all, ppl) { // all: auch die per Veto ausgeschlossenen
+function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgeschlossenen
   const el = $('whatif');
   if (ppl.length < 2 || !byTotal.length) { el.innerHTML = el.smHtml = ''; return; }
-  const list = SM.whatIfWithout(all, ppl, fairness, byTotal[0]).slice(0, 3);
+  const list = SM.whatIfWithout(all, ppl, fairness, byTotal[0], r).slice(0, 3);
   const html = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
   if (el.smHtml === html && el.innerHTML) return; // gleicher Text: nicht neu setzen, sonst wird er erneut vorgelesen
   el.setAttribute('aria-live', typingName ? 'off' : 'polite'); el.smMissed = typingName;
@@ -1285,6 +1287,8 @@ function redrawMap() {
   if ($('mapWrap').hidden) return;
   setTimeout(() => { if (map) map.invalidateSize(); renderMap.key = null; if (lastView && !$('mapWrap').hidden) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }, 0);
 }
+// Theme gewechselt: Karte in den neuen Farben zeichnen (der Ausschnitt bleibt)
+new MutationObserver(() => { if (map && lastView && !$('mapWrap').hidden) renderMap(lastView.ranked, lastData.geo, lastView.r, lastData.pois); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 function chooseMap(hide) {
   setMapHidden(hide);
   if (narrowMq.matches) store.set('sm_mapm', !hide); else { deskMapHidden = hide; saveForm(); }
