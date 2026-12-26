@@ -572,12 +572,12 @@ const errorText = e => {
 const GEO_GAP_MS = 1100, geoCache = new Map();
 let geoNext = 0;
 async function nominatim(city, signal) {
-  const url = C.nominatimUrl(city, null, 5);
+  const url = C.nominatimUrl(city, LANG, 5); // Sprache als Parameter, wie beim Vorabladen (gleiche Stadtnamen)
   if (geoCache.has(url)) return geoCache.get(url);
   while (Date.now() < geoNext) await new Promise(ok => setTimeout(ok, geoNext - Date.now()));
   if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
   geoNext = Date.now() + GEO_GAP_MS;
-  const r = await fetch(url, { headers: { 'Accept-Language': LANG }, signal });
+  const r = await fetch(url, { signal });
   if (!r.ok) throw SM.failure('server', t('Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.', { status: r.status }));
   const results = await r.json();
   geoCache.set(url, results);
@@ -1037,7 +1037,10 @@ function computeRest(r) {
     return;
   }
   emptyActions([]);
-  say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + vetoNote + emptyNote + noDaily + thinNote + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
+  // Werden nicht alle gezeigt, steht die Zahl der gezeigten vorne („Top 8 von 251“)
+  const counts = { n: ranked.length, a: okAreas.length, p: pois.length }, cut = ranked.length < okAreas.length, notes = vetoNote + emptyNote + noDaily + thinNote;
+  if (cut) say($('status'), (solo() ? t('Top {n} von {a} Vierteln für dich ({p} Orte ausgewertet).', counts) : t('Top {n} von {a} Vierteln für eure Gruppe ({p} Orte ausgewertet).', counts)) + notes);
+  else say($('status'), t('{a} Viertel und {p} Orte ausgewertet.', { a: okAreas.length, p: pois.length }) + notes + ' ' + (solo() ? t('Die besten für dich:') : t('Die besten für eure Gruppe:')));
   $('intro').hidden = true; $('dest').hidden = true;
   if (/Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent)) $('extHint').hidden = false; // Edge und Opera installieren Chrome-Erweiterungen; erst nach den Ergebnissen, nie in der Wartezeit
   if (document.documentElement.dataset.staymatchExtension) extText();
