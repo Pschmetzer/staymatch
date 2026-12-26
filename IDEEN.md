@@ -1006,20 +1006,20 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## T. Daten zurück an OpenStreetMap 🗺️
 835. 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S)
-836. 🟢 Bei Vierteln mit „wenig Daten“: kurze Anleitung, wie man in OSM Bars oder Parks einträgt. (S)
-837. 🟢 Hinweis auf StreetComplete für Leute vor Ort (Öffnungszeiten nachtragen). (S)
-838. 🟢 „Diese Bar gibt es nicht mehr“ als OSM-Hinweis (Note) melden, mit Bestätigung, dass der Hinweis öffentlich ist. (M)
-839. 🟢 Dank an die OSM-Mitwirkenden der Stadt im Ergebnis („Daten von 1.240 Menschen“). (M)
+836. [x] 🟢 Bei Vierteln mit „wenig Daten“: kurze Anleitung, wie man in OSM Bars oder Parks einträgt. (S) Status: PR, Anleitung zum Aufklappen auf Karten mit „Daten dünn“ [dc-task:0922480579]
+837. [x] 🟢 Hinweis auf StreetComplete für Leute vor Ort (Öffnungszeiten nachtragen). (S) Status: PR, Hinweis mit Link unter den Ergebnissen [dc-task:2061488325]
+838. [x] 🟢 „Diese Bar gibt es nicht mehr“ als OSM-Hinweis (Note) melden, mit Bestätigung, dass der Hinweis öffentlich ist. (M) Status: PR, Dialog mit Bestätigung; öffnet die Note-Seite von openstreetmap.org, die Person schickt selbst ab [dc-task:1056111637]
+839. [x] 🟢 Dank an die OSM-Mitwirkenden der Stadt im Ergebnis („Daten von 1.240 Menschen“). (M) Status: PR, Dank unter den Ergebnissen; die Zahl erscheint, sobald die Städtedatei das Feld mappers hat (scripts/prefetch-cities.mjs) [dc-task:4144836036]
 
 ## U. Andere Länder, Einheiten, Sprache 🌍
-840. 🟠 `popup.js:41` und `content.js`: Datumsformat fest `de-DE`. Browsersprache nutzen. (S)
-841. 🟠 `rank.js:87`: Dezimalkomma fest per `replace('.', ',')`. `Intl.NumberFormat` nutzen. (S)
-842. 🟠 Entfernungen in Meilen für Nutzer in den USA und Großbritannien. (S)
-843. 🟠 Wochenbeginn im Kalender nach Land (Montag/Sonntag). (S)
-844. 🟠 CSS mit logischen Eigenschaften (`margin-inline`), damit Arabisch und Hebräisch später möglich sind. (S)
+840. [x] 🟠 `popup.js:41` und `content.js`: Datumsformat fest `de-DE`. Browsersprache nutzen. (S) Status: PR, popup.js und content.js nutzen längst I18n.locale(); das folgt jetzt der Browsersprache mit Region (Plugin und Web-App) [dc-task:2361324508]
+841. [x] 🟠 `rank.js:87`: Dezimalkomma fest per `replace('.', ',')`. `Intl.NumberFormat` nutzen. (S) Status: PR, Intl.NumberFormat in I18n.dec (Plugin), in der Wertung und im Städtevergleich [dc-task:1487634502]
+842. [x] 🟠 Entfernungen in Meilen für Nutzer in den USA und Großbritannien. (S) Status: PR, Meilen für en-US und en-GB in Viertel-Finder, Städtevergleich und Plugin (gemessene Entfernungen; feste Schwellen wie „bis 1,5 km“ bleiben metrisch) [dc-task:0309661524]
+843. [rejected: Auf main gibt es keinen eigenen Kalender; die nativen Datumsfelder beginnen die Woche schon nach Browser-Land. Der offene PR #324 bringt einen Preis-Kalender mit festem Montag, dort anpassen, falls er kommt] 🟠 Wochenbeginn im Kalender nach Land (Montag/Sonntag). (S) [dc-task:2100688082]
+844. [x] 🟠 CSS mit logischen Eigenschaften (`margin-inline`), damit Arabisch und Hebräisch später möglich sind. (S) Status: PR, CSS von Website und Plugin auf margin-inline, padding-inline, inset-inline, start/end umgestellt; ziehbares Panel, Foto-Pfeile und Zierbilder der Startseite bleiben physisch [dc-task:2363546965]
 
 ## V. Fehler- und Leerzustände 🟠
-845. 🟠 Offline erkennen (`navigator.onLine`) und vor der Suche klar sagen. (S)
+845. [x] 🟠 Offline erkennen (`navigator.onLine`) und vor der Suche klar sagen. (S) Status: PR, Hinweis über dem Suchknopf, sobald der Browser offline meldet [dc-task:1931669529]
 846. 🟠 Overpass-Status vorab abfragen (`/api/status`) und die Wartezeit schätzen. (S)
 847. 🟠 Scheitert die Abfrage, ältere gespeicherte Daten der Stadt anbieten („von vor 3 Tagen“) statt nichts. (S)
 848. 🟠 Tippfehler bei Städten abfangen („Barcelno“ → „Barcelona?“), zumindest für die Vorab-Städte. (S)

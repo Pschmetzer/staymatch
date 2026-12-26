@@ -235,7 +235,7 @@
     'Ausschnitt zurücksetzen': 'Reset view',
     'Nummern = beste Viertel, Platz 1 farbig. Kleine Punkte = weitere bewertete Viertel (grün gut, rot schwach). Gestrichelt: ausgewertete Fläche.': 'Numbers = best neighbourhoods, number 1 in colour. Small dots = other scored neighbourhoods (green good, red weak). Dashed: area analysed.',
     'Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).': 'Circles for {name}: green from 70, orange below 40, grey in between. Small dots = other neighbourhoods (green good, red weak).',
-    'Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).': 'Circle = {r} m as the crow flies, about {min} min on foot (straight line × 1.3).',
+    'Kreis = {d} Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).': 'Circle = {d} as the crow flies, about {min} min on foot (straight line × 1.3).',
     'Airbnb-Suchausschnitt für Platz {n}': 'Airbnb search area for number {n}',
     // Teilen-Link
     'Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.': 'Trip loaded from the link. You can restore your previous settings.',

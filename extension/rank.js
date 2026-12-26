@@ -792,7 +792,7 @@
       ...(ctx.people > 2 ? [[t('rank.cmp.perBed'), l => { const n = realSleeps(l); return n && l.rank.stay != null ? money(l.rank.stay / n, l.currency) : '–'; }, [-1, l => { const n = realSleeps(l); return n && l.rank.stay != null ? l.rank.stay / n : null; }, true]]] : []),
       // Storno kennt StayMatch nur nach einem Besuch der Unterkunftsseite
       [t('rank.cmp.cancel'), l => { const c = ctx.known?.get?.(l.id)?.cancellation; return !c || !c.kind ? '–' : c.kind === 'free' ? (c.until ? t('rank.cmp.freeUntil', { d: c.until }) : t('rank.cmp.free')) : c.kind === 'nonrefundable' ? t('rank.cmp.nonref') : t('rank.cmp.strict'); }],
-      [t('rank.cmp.dist'), l => l.rank.area?.dist == null ? '–' : l.rank.area.dist >= 1000 ? `${I18n.dec((l.rank.area.dist / 1000).toFixed(1))} km` : `${l.rank.area.dist} m`, [-1, l => l.rank.area?.dist]],
+      [t('rank.cmp.dist'), l => l.rank.area?.dist == null ? '–' : l.rank.area.dist >= 1000 ? I18n.far(l.rank.area.dist) : I18n.dist(l.rank.area.dist), [-1, l => l.rank.area?.dist]],
       [t('rank.cmp.wish'), l => l.wishlisted === true ? t('rank.cmp.yes') : l.wishlisted === false ? t('rank.cmp.no') : '–'], // Herz auf der Karte, nur gelesen
       // R6-132: Trefferwörter, an denen Luxus erkannt wurde; Zeile nur, wenn mindestens eine Unterkunft als Luxus gilt
       ...(top.some(l => l.rank.luxury?.state === true) ? [[t('rank.cmp.lux'), l => l.rank.luxury?.state === true ? l.rank.luxury.words.slice(0, 3).join(', ') : '–', [1, l => l.rank.luxury?.level]]] : []),

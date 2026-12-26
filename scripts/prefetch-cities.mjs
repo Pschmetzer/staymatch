@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS } from './city-data.mjs';
+import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS, mappersQuery, countMappers } from './city-data.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
 const require = createRequire(import.meta.url);
@@ -103,6 +103,21 @@ async function enrich(bbox, fields, rows) {
   throw last;
 }
 
+// IDEEN 839: Zahl der Mitwirkenden. Nur ein Dank in der App, deshalb kein Grund, den Lauf abzubrechen.
+async function mappers(bbox) {
+  await sleep(5000);
+  for (const url of SERVERS) {
+    try {
+      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(mappersQuery(bbox)), headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
+      const n = r.ok ? countMappers(await r.text()) : 0;
+      if (n) return n;
+    } catch {}
+    await sleep(3000);
+  }
+  console.warn('  Zahl der Mitwirkenden nicht geholt');
+  return 0;
+}
+
 const brLen = text => brotliCompressSync(Buffer.from(text), { params: { [zc.BROTLI_PARAM_QUALITY]: 5 } }).length;
 const pct = (a, b) => (b ? `${a >= b ? '+' : ''}${Math.round((a / b - 1) * 100)} %` : 'neu');
 const report = [];
@@ -184,6 +199,9 @@ for (const key of todo) {
       built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced }, full.fields, full.rows);
     }
     const { data, stats } = built;
+    // Frisch geholt; sonst (--reprocess oder Fehler) die bisherige Zahl behalten
+    const people = (!REPROCESS && await mappers(data.bbox)) || (old && old.mappers) || 0;
+    if (people) data.mappers = people;
     logStats(stats);
     if (data.rows.length < MIN_ROWS) throw new Error(`nur ${data.rows.length} Zeilen (Minimum ${MIN_ROWS}), Datei bleibt unverändert`);
     if (!REPROCESS && old && old.rows && data.rows.length < old.rows.length * MIN_SHARE && !FORCE)

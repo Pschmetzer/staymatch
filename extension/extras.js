@@ -815,7 +815,7 @@
       if (!best || sum < best.sum) best = { a, b, sum, d };
     }
     if (!best || (big && (curOf(big) !== curOf(best.a) || best.sum >= big.rank.stay * 0.95))) return null;
-    return { ids: [best.a.id, best.b.id], text: tr('extras.twoFlats', { d: Math.round(best.d), a: title(best.a), b: title(best.b), sum: money(best.sum, best.a.currency), less: big ? tr('extras.twoFlats.less', { amount: money(big.rank.stay - best.sum, best.a.currency) }) : '' }) };
+    return { ids: [best.a.id, best.b.id], text: tr('extras.twoFlats', { d: I18n.dist(Math.round(best.d)), a: title(best.a), b: title(best.b), sum: money(best.sum, best.a.currency), less: big ? tr('extras.twoFlats.less', { amount: money(big.rank.stay - best.sum, best.a.currency) }) : '' }) };
   }
   // Ungewöhnlich teuer / Wochenend-Aufschlag aus deinen eigenen früheren Suchen (log: [{ path, ci, nights, med, cur }])
   function priceHistoryNotes(log, now) {

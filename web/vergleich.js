@@ -103,7 +103,7 @@
       you: 'Du', person: 'Person', remove: 'Person entfernen', add: '+ Person', quiet: 'Ruhig', custom: 'Eigene Regler (aus der App)', verdict: ['passt kaum', 'schwach', 'okay', 'gut', 'sehr gut'],
       loading: (n, t) => `Lade Städtedaten … ${n} von ${t}`, computing: 'Rechne …', done: n => `${n} Städte verglichen. Beste zuerst:`, updated: 'Rangliste aktualisiert.',
       failed: n => `${n} Stadt${n === 1 ? '' : 'e'} konnte${n === 1 ? '' : 'n'} nicht geladen werden und fehlt in der Liste.`, none: 'Keine Städtedaten gefunden. Bitte später erneut versuchen.',
-      best: 'Bestes Viertel', also: 'Auch gut', pts: s => `${s} von 100`, open: c => `Viertel in ${c} ansehen`, center: km => `${km} km zum Zentrum`,
+      best: 'Bestes Viertel', also: 'Auch gut', pts: s => `${s} von 100`, open: c => `Viertel in ${c} ansehen`, center: d => `${d} zum Zentrum`,
       strong: l => `Stark bei ${l}`, solid: l => `Solide bei ${l}`, calm: l => `ohne viel ${l}`, lead: (d, o) => d > 0 ? `${d} Punkte vor ${o}` : `gleichauf mit ${o}`, behind: (d, o) => `${d} Punkte hinter ${o}`,
       weakest: (n, s) => `Am wenigsten passt es für ${n} (${s}).`, thin: 'Hier hat OpenStreetMap wenig Daten, die Wertung ist unsicher.', relaxed: 'Kein Viertel in dieser Preislage: gezeigt ist das beste ohne Preisfilter.',
       empty: 'Kein Viertel passt zu den Wünschen und Ausschlüssen.', and: ' und ', tier: ['', 'eher günstig', 'mittlere Lage', 'zentral und teuer'], tierLbl: 'Preislage',
@@ -112,7 +112,7 @@
       you: 'You', person: 'Person', remove: 'Remove person', add: '+ Person', quiet: 'Quiet', custom: EN_TYPE.custom, verdict: ['hardly fits', 'weak', 'okay', 'good', 'very good'],
       loading: (n, t) => `Loading city data … ${n} of ${t}`, computing: 'Calculating …', done: n => `${n} cities compared. Best first:`, updated: 'Ranking updated.',
       failed: n => `${n} cit${n === 1 ? 'y' : 'ies'} could not be loaded and ${n === 1 ? 'is' : 'are'} missing from the list.`, none: 'No city data found. Please try again later.',
-      best: 'Best area', also: 'Also good', pts: s => `${s} out of 100`, open: c => `See neighbourhoods in ${c}`, center: km => `${km} km to the centre`,
+      best: 'Best area', also: 'Also good', pts: s => `${s} out of 100`, open: c => `See neighbourhoods in ${c}`, center: d => `${d} to the centre`,
       strong: l => `Strong on ${l}`, solid: l => `Solid on ${l}`, calm: l => `without much ${l}`, lead: (d, o) => d > 0 ? `${d} points ahead of ${o}` : `level with ${o}`, behind: (d, o) => `${d} points behind ${o}`,
       weakest: (n, s) => `It fits ${n} the least (${s}).`, thin: 'OpenStreetMap has little data here, so the score is uncertain.', relaxed: 'No area in this price range: showing the best one without the price filter.',
       empty: 'No area fits the wishes and exclusions.', and: ' and ', tier: ['', 'rather cheap', 'mid-range location', 'central and pricey'], tierLbl: 'Price range',
@@ -191,9 +191,9 @@
     $('out').innerHTML = ranked.map((r, i) => {
       const nm = esc(nameOf(lang, r));
       if (r.empty) return `<li class="vcity empty"><h2><span class="n">${i + 1}.</span> ${nm}</h2><p>${esc(explain(ranked, i, lang)[0])}</p></li>`;
-      const why = explain(ranked, i, lang), km = (r.best.centerDist / 1000).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
+      const why = explain(ranked, i, lang), away = window.StayMatchI18n.far(r.best.centerDist);
       return `<li class="vcity"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
-        <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(km)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
+        <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(away)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
         <p class="why">${why.map(esc).join(' ')}</p>
         <p class="act"><a class="btn small" href="${esc(appLink(r.name, people, lang))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
     }).join('');

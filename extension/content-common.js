@@ -328,7 +328,7 @@
     .box.wide { width: min(560px, calc(100vw - 32px)); }
     .cmp-scroll { overflow-x: auto; max-width: 100%; } .cmp-scroll:focus-visible { outline: 2px solid var(--accent, #5b47d6); } .cmp-scroll table { min-width: max-content; }
     table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 6px 0; }
-    th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-top: 1px solid var(--line); }
+    th, td { text-align: start; vertical-align: top; padding: 4px 6px; border-top: 1px solid var(--line); }
     th { color: var(--muted); font-weight: 500; white-space: nowrap; }
     .thumb { display: block; position: relative; width: 64px; height: 48px; margin-bottom: 4px; border-radius: 8px; overflow: hidden; }
     .thumb img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -350,8 +350,8 @@
     .item { border-top: 1px solid var(--line); padding: 8px 0; }
     .item a { color: var(--fg); font-weight: 600; text-decoration: none; }
     .item .all-photos a { font-weight: 400; text-decoration: underline; color: inherit; }
-    .score { float: right; font-weight: 700; font-size: 16px; }
-    ul { margin: 4px 0 0; padding-left: 16px; } li.warn, div.warn { color: var(--warn); }
+    .score { float: inline-end; font-weight: 700; font-size: 16px; }
+    ul { margin: 4px 0 0; padding-inline-start: 16px; } li.warn, div.warn { color: var(--warn); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .chips button { font-size: 12px; padding: 3px 8px; }
     textarea { width: 100%; box-sizing: border-box; height: 52px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: 12px system-ui; background: var(--bg); color: var(--fg); }
     .item.hotel { border-top: 0; padding: 0 0 14px; }
@@ -359,23 +359,23 @@
     .item.hotel .ph img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
     .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; font-size: 22px; background: linear-gradient(135deg, #6b4a78, #b03a52); }
     .fallback .ini { font-weight: 700; font-size: 30px; letter-spacing: .04em; }
-    .item.hotel .ph .score { position: absolute; top: 8px; right: 8px; float: none; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 14px; }
-    .item.hotel .ph .level { position: absolute; top: 38px; right: 8px; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
-    .item.hotel .ph .rank { position: absolute; top: 8px; left: 8px; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 12px; }
-    .item.hotel .ph .tags { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 4px; pointer-events: none; }
+    .item.hotel .ph .score { position: absolute; top: 8px; inset-inline-end: 8px; float: none; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 14px; }
+    .item.hotel .ph .level { position: absolute; top: 38px; inset-inline-end: 8px; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+    .item.hotel .ph .rank { position: absolute; top: 8px; inset-inline-start: 8px; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 12px; }
+    .item.hotel .ph .tags { position: absolute; inset-inline: 8px; bottom: 8px; display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 4px; pointer-events: none; }
     .item.hotel .ph .tags span { pointer-events: auto; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 11px; }
-    .item.hotel .ph .trust { margin-left: auto; background: rgba(0,0,0,.72); color: #fff; }
+    .item.hotel .ph .trust { margin-inline-start: auto; background: rgba(0,0,0,.72); color: #fff; }
     .item.hotel .ph .lux { background: linear-gradient(135deg,#d4af37,#f3dc8a); color: #4a3a00; }
     .item.hotel .name { display: block; font-size: 14px; }
     .item.hotel .meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 2px; }
-    .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; text-align: right; }
+    .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; text-align: end; }
     .item.hotel .stars .word { display: block; font-weight: 400; font-size: .92em; color: var(--muted); }
     .item.hotel .price { margin-top: 4px; }
     .meters { font-size: 12px; margin-top: 4px; }
     .meter { display: grid; grid-template-columns: 7em 1fr auto; align-items: center; gap: 8px; margin-top: 2px; }
     .meter .track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
     .meter .fill { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--accent); }
-    .meter .num { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
+    .meter .num { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: end; }
     @media (forced-colors: active) { .meter .track { border: 1px solid CanvasText; } .meter .fill { background: Highlight; forced-color-adjust: none; } }
     .item.hotel .price b { display: block; font-size: 1.55em; line-height: 1.2; }
     .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
@@ -397,7 +397,7 @@
     .lb-msg { position: absolute; color: #d0d0d6; }
     .lb-prev, .lb-next { font-size: 24px; min-width: 40px; min-height: 44px; }
     .glossary { font-size: 12px; margin: 4px 0; } .glossary dd { margin: 0 0 6px; }
-    .src::before { display: inline-block; margin-right: 4px; font-size: .9em; }
+    .src::before { display: inline-block; margin-inline-end: 4px; font-size: .9em; }
     .src[data-src="search"]::before { content: "🔎"; } .src[data-src="room"]::before { content: "🏠"; }
     .src[data-src="note"]::before { content: "📝"; } .src[data-src="finder"]::before { content: "🧭"; }
     .row { display: flex; gap: 6px; margin: 6px 0; } .row button { flex: 1; }

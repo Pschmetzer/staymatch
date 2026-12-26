@@ -152,7 +152,7 @@
       const lf = SM.lateFood(a, v.pois, v.r);
       if (lf.known >= 5) { const lfT = t('Nach 22 Uhr offen: {k} von {n} Restaurants mit bekannten Zeiten (Küche kann früher schließen)', { k: lf.late, n: lf.known }); rows.push(`<div class="muted">🌙 ${lfT}</div>`); }
       const dc = SM.discounters(a, v.pois, v.r);
-      if (dc) { const dcT = t('Discounter {d} m ({name}), {k} von {n} Supermärkten im Umkreis', { d: dc.d, name: esc(dc.name), k: dc.count, n: dc.total }); rows.push(`<div class="muted">💶 ${dcT}</div>`); }
+      if (dc) { const dcT = t('Discounter {d} ({name}), {k} von {n} Supermärkten im Umkreis', { d: I.dist(dc.d), name: esc(dc.name), k: dc.count, n: dc.total }); rows.push(`<div class="muted">💶 ${dcT}</div>`); }
       const pd = SM.pedestrianStreets(a, A.data().extras, v.r);
       if (pd.length) { const pdT = t('Fußgängerzonen im Umkreis: {n}. Ruhig und kinderfreundlich, mit Auto schwierig.', { n: pd.length }); rows.push(`<div class="muted">🚶 ${pdT}</div>`); }
       const sq = SM.squares(a, A.data().extras, v.r);
@@ -161,13 +161,13 @@
       const csT = t('{p} Parks und Gärten, {c} Cafés (getrennt gezählt)', { p: cs.parks, c: cs.cafes }), csHint = cs.cafesOnly ? ' · ' + t('Viele Cafés, aber kein Park im Umkreis') : '';
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);
       const bd = SM.beachDistance(a, v.pois);
-      if (bd != null) { const bdT = t('Strand {m} m (Luftlinie)', { m: bd }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
+      if (bd != null) { const bdT = t('Strand {d} (Luftlinie)', { d: I.dist(bd) }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
       if (f.market) {
         const md = SM.marketDay(a, v.pois, v.r, $('checkin').value, $('checkout').value), mn = m => m.name ? ` (${esc(m.name)})` : '';
         let mk;
-        if (md && md.closed) mk = t('Markt {d} m{name}, an euren Tagen geschlossen', { d: f.market.d, name: mn(f.market) });
-        else if (md) mk = t('{day}: Markt {d} m{name}', { day: new Date(md.date).toLocaleDateString(I.locale(), { weekday: 'long', timeZone: 'UTC' }), d: md.d, name: mn(md) });
-        else mk = t('Markt {d} m{name}, Öffnungstage bitte vor Ort prüfen', { d: f.market.d, name: mn(f.market) });
+        if (md && md.closed) mk = t('Markt {d}{name}, an euren Tagen geschlossen', { d: I.dist(f.market.d), name: mn(f.market) });
+        else if (md) mk = t('{day}: Markt {d}{name}', { day: new Date(md.date).toLocaleDateString(I.locale(), { weekday: 'long', timeZone: 'UTC' }), d: I.dist(md.d), name: mn(md) });
+        else mk = t('Markt {d}{name}, Öffnungstage bitte vor Ort prüfen', { d: I.dist(f.market.d), name: mn(f.market) });
         rows.push(`<div class="muted">🧺 ${mk}</div>`);
       }
       if (i === 0 && sens && sens.startsWith(a.name)) rows.push(`<div>🎚️ ${esc(sens)}</div>`); // nur wenn Platz 1 der Karte auch Platz 1 der Wertung ist (andere Sortierung)
@@ -181,11 +181,54 @@
       const rail = a.nearest.transit != null ? t('Bahn ≈ {m} Min.', { m: SM.walkMin(a.nearest.transit) }) + (tb ? ' ' + t('(Rad ≈ {m} Min.)', { m: tb }) : '') + ', ' : '', walk = t('Zentrum ≈ {m} Min. zu Fuß (Luftlinie × 1,3; Flüsse und Bahntrassen nicht berücksichtigt)', { m: SM.walkMin(a.centerDist) });
       const ride = cb ? ' · 🚲 ' + t('Zentrum mit dem Rad ≈ {m} Min.', { m: cb }) : '';
       rows.push(`<div class="muted">🚶 ${rail}${walk}${ride}</div>`);
+      const goneT = t('Gibt es einen Ort nicht mehr?'), gone = art.querySelector('.hl a[href*="mlat="]') ? ` <button type="button" class="link" data-gone="${i}">${goneT}</button>` : '';
       const imgBtn = t('🖼️ Bild für den Gruppenchat'), osmLnk = t('Fehlt ein Viertel? Im OSM-Editor ergänzen'), newTab = t('(neuer Tab)');
-      rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a></div>`);
+      rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a>${gone}</div>`);
       if (rows.length) art.querySelector('.actions')?.before(el('div', { class: 'xcard' }, rows.join('')));
     });
   }
+
+  // IDEEN 838: „Gibt es nicht mehr“ als öffentlicher OSM-Hinweis (Note). StayMatch sendet selbst nichts: Text kopieren, die Note-Seite
+  // von openstreetmap.org öffnen, dort schickt die Person ihn ab. Erst nach der Bestätigung, dass der Hinweis öffentlich ist.
+  let goneDlg = null, goneList = [];
+  function goneDialog() {
+    const head = t('Diesen Ort gibt es nicht mehr?'), place = t('Welcher Ort?'), text = t('Text des Hinweises'), cancel = t('Abbrechen'), go = t('Text kopieren und OpenStreetMap öffnen'), newTab = t('(neuer Tab)');
+    const pub = t('Das wird ein öffentlicher Hinweis (Note) auf openstreetmap.org: Alle können ihn lesen, und er bleibt gespeichert. Schreib nichts Persönliches hinein.');
+    const how = t('StayMatch sendet nichts selbst. Auf OpenStreetMap fügst du den kopierten Text ein und schickst ihn ab.'), ok = t('Ich weiß, dass der Hinweis öffentlich ist, und ich bin sicher, dass es den Ort nicht mehr gibt.');
+    const d = el('dialog', { class: 'gone', 'aria-labelledby': 'goneH' }, `<h3 id="goneH">${head}</h3><label for="gonePlace">${place}</label><select id="gonePlace"></select>
+      <label for="goneText">${text}</label><textarea id="goneText" rows="3"></textarea><p class="hint">${pub}</p><p class="hint">${how}</p>
+      <label class="goneOk"><input type="checkbox" id="goneOk"> ${ok}</label>
+      <div class="xrow"><a id="goneGo" class="gonego" target="_blank" rel="noopener">${go}<span class="sr"> ${newTab}</span></a> <button type="button" class="link" id="goneNo">${cancel}</button></div>`);
+    document.body.append(d);
+    d.addEventListener('change', e => { if (e.target.id === 'gonePlace') goneFill(); if (e.target.id === 'goneOk') goneReady(); });
+    d.addEventListener('click', e => {
+      if (e.target.closest('#goneNo')) d.close();
+      const link = e.target.closest('#goneGo'); if (!link || !link.hasAttribute('href')) return;
+      try { navigator.clipboard.writeText($('goneText').value).catch(() => {}); } catch {} // sonst steht der Text noch im Feld
+      setTimeout(() => d.close(), 0); // erst nach dem Öffnen des Links
+    });
+    return d;
+  }
+  function goneFill() {
+    const p = goneList[+$('gonePlace').value]; if (!p) return;
+    $('goneText').value = t('„{name}“ gibt es nicht mehr. Bitte prüfen. (Gemeldet über StayMatch)', { name: p.name });
+    goneReady();
+  }
+  function goneReady() {
+    const p = goneList[+$('gonePlace').value], a = $('goneGo');
+    if (p && $('goneOk').checked) { a.href = `https://www.openstreetmap.org/note/new?lat=${p.lat}&lon=${p.lon}#map=19/${p.lat}/${p.lon}`; a.removeAttribute('aria-disabled'); }
+    else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
+  }
+  $('results').addEventListener('click', e => {
+    const b = e.target.closest('button[data-gone]'); if (!b) return;
+    goneList = [...b.closest('article').querySelectorAll('.hl a[href*="mlat="]')].map(a => { const m = /mlat=(-?[\d.]+)&mlon=(-?[\d.]+)/.exec(a.getAttribute('href')); return m && { name: a.textContent, lat: m[1], lon: m[2] }; }).filter(Boolean);
+    if (!goneList.length) return;
+    goneDlg = goneDlg || goneDialog();
+    $('gonePlace').replaceChildren(...goneList.map((p, i) => new Option(p.name, String(i))));
+    $('goneOk').checked = false;
+    goneFill();
+    goneDlg.showModal();
+  });
 
   // Datenstand und Quelle der Stadt (Vorabdatei oder live)
   function dataLine(d) {
@@ -301,8 +344,16 @@
       iAm: t('Ich bin'), copyAs: t('Kopieren als'), list: t('Liste'), md: t('Markdown-Tabelle'), noEmoji: t('ohne Symbole'), cpGo: t('📋 Beste Viertel kopieren'), speak: t('🔊 Top 3 vorlesen'),
       plain: t('Einfache Sprache'), typeLink: t('🔗 Link mit Stadt und Typ'), legAdd: t('🧳 Als Etappe merken'), duelGo: t('🥊 Geschmack per Duell finden'), cpAria: esc(t('Text zum Kopieren')), terms: t('Begriffe kurz erklärt'),
     };
+    // IDEEN 837: wer in der Stadt ist, kann Öffnungszeiten unterwegs nachtragen
+    const sc = t('Gerade vor Ort? Mit {app} (kostenlose App für Android) trägst du unterwegs fehlende Öffnungszeiten in OpenStreetMap nach.', { app: `<a href="https://streetcomplete.app/" target="_blank" rel="noopener">StreetComplete<span class="sr"> ${t('(neuer Tab)')}</span></a>` });
+    // IDEEN 839: Dank an die Mitwirkenden; die Zahl steht nur in vorab geladenen Städtedaten (Feld mappers)
+    const people = d.meta && d.meta.mappers, thanks = people
+      ? t('Danke! Diese Orte in {city} haben {n} Menschen zuletzt in OpenStreetMap bearbeitet.', { city: d.geo.name, n: people.toLocaleString(I.locale()) })
+      : t('Danke an alle, die {city} in OpenStreetMap eintragen: Von ihnen stammen diese Daten.', { city: d.geo.name });
     box.innerHTML = `<div class="card">
       <p id="story">${esc(SM.cityStory(d.geo.name, d.areas, d.pois))}</p><p class="hint" id="dataInfo">${esc(dataLine(d))}</p>
+      <p class="hint" id="osmThanks">${esc(thanks)}</p>
+      <p class="hint" id="streetHint">${sc}</p>
       <ul class="xinfo">${info.map(x => `<li>${x}</li>`).join('')}${fairHint}</ul>
       ${worst.length ? `<details><summary>${X.worst}</summary><ul>${worstRows}</ul></details>` : ''}
       <details id="voteBox"${tally.length ? ' open' : ''}><summary>${X.vote}${votesLbl}</summary>
@@ -462,6 +513,21 @@
     waitBox.hidden = false; draw(); retryTimer = setInterval(draw, 1000);
     $('status').textContent += ' ' + t('Wir versuchen es in einer Minute automatisch noch einmal.');
   });
+})();
+
+// IDEEN 845: ohne Netz schon vor der Suche sagen, was geht (über dem Suchknopf, auch per aria-describedby)
+(function () {
+  const go = document.getElementById('go');
+  if (!go) return;
+  const t = window.StayMatchI18n ? window.StayMatchI18n.t : s => s;
+  const box = document.createElement('p');
+  box.id = 'offlineHint'; box.className = 'hint warn'; box.setAttribute('role', 'status');
+  go.before(box);
+  go.setAttribute('aria-describedby', 'offlineHint');
+  const draw = () => {
+    box.textContent = navigator.onLine === false ? t('Du bist offline. Die Suche klappt nur für Städte, die dieser Browser schon gespeichert hat. Für neue Städte erst wieder mit dem Internet verbinden.') : '';
+  };
+  addEventListener('online', draw); addEventListener('offline', draw); draw();
 })();
 
 // R5-168: Zeigt unter dem Status, welche fremden Server gerade angefragt werden. Kacheln meldet app.js über window.netTrack.

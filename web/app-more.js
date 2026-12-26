@@ -23,7 +23,7 @@
     if (a.bonus?.water && v.ppl.some(SM.isFamily)) rows.push(`<div class="muted">💦 ${splash}</div>`);
     const x = I.accessFacts(a, d.pois, v.r);
     if (x.stepFree) {
-      const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
+      const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {d} entfernt (laut OpenStreetMap).', { d: window.StayMatchI18n.dist(x.stepFree.m) });
       rows.push(`<div class="muted">♿ ${step}</div>`);
     }
     const dogs = x.dogs === 1 ? t('1 Ort, der Hunde erlaubt') : t('{n} Orte, die Hunde erlauben', { n: x.dogs });
@@ -38,11 +38,11 @@
   function soloLines(f) {
     const night = t('Nachtruhe {s}/100', { s: f.night.score }), why = f.night.bars === 1 ? t('1 Bar oder Club im Umkreis von 150 m') : t('{n} Bars oder Clubs im Umkreis von 150 m', { n: f.night.bars });
     const rows = [`<div class="muted">🌙 ${night} <meter min="0" max="100" low="40" high="70" optimum="100" value="${f.night.score}" aria-label="${night}"></meter> · ${why}</div>`];
-    const way = f.rail && t('Heimweg: {m} m zur nächsten Bahn, Bars am Weg: {n} (Luftlinie; Nachtbusse kennt die Karte nicht).', { m: f.rail.m, n: f.rail.bars });
+    const way = f.rail && t('Heimweg: {d} zur nächsten Bahn, Bars am Weg: {n} (Luftlinie; Nachtbusse kennt die Karte nicht).', { d: window.StayMatchI18n.dist(f.rail.m), n: f.rail.bars });
     if (way) rows.push(`<div class="muted">🚶 ${way}</div>`);
     if (f.daily) {
       const name = { laundry: t('Wäscherei'), pharmacy: t('Apotheke'), atm: t('Geldautomat') };
-      const list = f.daily.map(x => x.m == null ? t('{what}: keine bis 1,5 km', { what: name[x.kind] }) : `${name[x.kind]} ${x.m} m`).join(' · ');
+      const list = f.daily.map(x => x.m == null ? t('{what}: keine bis 1,5 km', { what: name[x.kind] }) : `${name[x.kind]} ${window.StayMatchI18n.dist(x.m)}`).join(' · ');
       rows.push(`<div class="muted">🧾 ${list}</div>`);
     }
     return rows;
@@ -108,7 +108,7 @@
     if (pin) pin.remove(); pin = null;
     if (!inData(ll, d.geo.bbox)) { out.textContent = t('Diese Stelle liegt außerhalb der ausgewerteten Fläche (gestrichelter Rahmen).'); return; }
     const a = I.scorePoints(d.areas, d.pois, [{ lat: ll.lat, lon: ll.lng }], opts(v))[0];
-    const rail = a.nearest.transit != null ? t('Bahn {m} m', { m: a.nearest.transit }) : t('keine Bahn im Umkreis von 1,5 km');
+    const rail = a.nearest.transit != null ? t('Bahn {d}', { d: window.StayMatchI18n.dist(a.nearest.transit) }) : t('keine Bahn im Umkreis von 1,5 km');
     const txt = a.places < I.MIN_PLACES ? t('Hier gibt es zu wenige Orte für eine Wertung ({n} im Umkreis).', { n: a.places })
       : t('Diese Stelle: {total} von 100 ({verdict}), {rail}.', { total: a.group.total, verdict: SM.verdict(a.group.total), rail })
         + (v.ppl.length > 1 ? ' ' + v.ppl.map((p, i) => `${p.name}: ${a.group.scores[i]}`).join(' · ') : '')
@@ -136,7 +136,7 @@
   $('pointCentre').onclick = () => { if (map) checkPoint(map.getCenter()); };
   addEventListener('staymatch:map', e => {
     map = e.detail;
-    window.L.control.scale({ imperial: false }).addTo(map); // R6-327: Größe des Umkreises einordnen
+    window.L.control.scale({ imperial: window.StayMatchI18n.miles(), metric: !window.StayMatchI18n.miles() }).addTo(map); // R6-327: Größe des Umkreises einordnen
     map.on('click', ev => { if (checking) checkPoint(ev.latlng); });
     map.on('moveend', () => { if ($('heatOn').checked) heatSoon(); });
   });
@@ -213,16 +213,16 @@
     <textarea id="exOut" aria-label="${esc(t('Reise-Steckbrief als Text'))}" rows="8" hidden readonly></textarea>`;
   $('more').after(ex);
   $('compactOn').checked = !!A.store.get('sm_compact', false);
-  const rail = a => a.nearest.transit != null ? `${a.nearest.transit} m` : '–';
-  const km = a => (a.centerDist / 1000).toLocaleString(window.StayMatchI18n.locale(), { maximumFractionDigits: 1 });
+  const rail = a => a.nearest.transit != null ? window.StayMatchI18n.dist(a.nearest.transit) : '–';
+  const centre = a => window.StayMatchI18n.far(a.centerDist);
   const link = i => $('area-' + i)?.querySelector('a.btn')?.href || '';
   function compact(v) {
     const on = $('compactOn').checked;
     table.hidden = !on; $('results').classList.toggle('compact', on);
     if (!on) { table.innerHTML = ''; return; }
-    const head = [t('Platz'), t('Viertel'), t('Wert'), t('Bahn'), t('Zentrum (km)'), t('Preislage'), 'Airbnb'];
+    const head = [t('Platz'), t('Viertel'), t('Wert'), t('Bahn'), window.StayMatchI18n.miles() ? t('Zentrum (mi)') : t('Zentrum (km)'), t('Preislage'), 'Airbnb'];
     table.innerHTML = `<table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${v.ranked.map((a, i) =>
-      `<tr tabindex="-1"><td>${i + 1}</td><th scope="row">${esc(a.name)}</th><td>${a.group.total}</td><td>${rail(a)}</td><td>${km(a)}</td><td>${'€'.repeat(a.tier)}</td><td><a href="${esc(link(i))}" target="_blank" rel="noopener">${t('ansehen')}<span class="sr"> ${esc(a.name)} ${t('(neuer Tab)')}</span></a></td></tr>`).join('')}</tbody></table>`;
+      `<tr tabindex="-1"><td>${i + 1}</td><th scope="row">${esc(a.name)}</th><td>${a.group.total}</td><td>${rail(a)}</td><td>${centre(a).replace(/ (km|mi)$/, '')}</td><td>${'€'.repeat(a.tier)}</td><td><a href="${esc(link(i))}" target="_blank" rel="noopener">${t('ansehen')}<span class="sr"> ${esc(a.name)} ${t('(neuer Tab)')}</span></a></td></tr>`).join('')}</tbody></table>`;
   }
   // Nur Text, ohne Markdown und Symbole: passt in jede Notiz-App
   function profile(v, d) {
@@ -230,7 +230,7 @@
     const lines = [t('Reise-Steckbrief {city}', { city: d.geo.name }), t('{from} bis {to}, für {who}', { from: $('checkin').value, to: $('checkout').value, who }), ''];
     v.ranked.slice(0, 3).forEach((a, i) => {
       lines.push(t('{n}. {name}: {total} von 100 ({verdict})', { n: i + 1, name: a.name, total: a.group.total, verdict: SM.verdict(a.group.total) }), SM.summary(a, v.ppl),
-        t('Bahn: {rail}, Zentrum: {km} km', { rail: rail(a), km: km(a) }), link(i), '');
+        t('Bahn: {rail}, Zentrum: {d}', { rail: rail(a), d: centre(a) }), link(i), '');
     });
     lines.push(t('Daten: © OpenStreetMap-Mitwirkende (ODbL)'));
     return lines.join('\n');

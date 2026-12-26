@@ -5,6 +5,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ## [Unveröffentlicht] - 2026-12-26
 
 ### Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)
+- Viertel-Finder: Bei „Daten dünn“ steht eine Anleitung, wie man Bars und Parks in OpenStreetMap einträgt; geschlossene Orte lassen sich als öffentlicher OSM-Hinweis melden.
+- Viertel-Finder: Dank an die OSM-Mitwirkenden, Hinweis auf StreetComplete und eine Meldung vor der Suche, wenn du offline bist.
+- Datums- und Zahlenformat folgen der Browsersprache; mit US- oder britischem Englisch stehen Entfernungen in Meilen.
 - Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.
 - Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.
 - Plugin: Das Panel lässt sich in der Chrome-Seitenleiste zeigen (neue Berechtigung „sidePanel“).
