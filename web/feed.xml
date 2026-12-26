@@ -52,6 +52,10 @@
 &lt;li&gt;„Für wen?“ nennt jetzt auch Familien.&lt;/li&gt;
 &lt;li&gt;Neben dem GitHub-Link steht das Datum des letzten Commits.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Kompakt-Tabelle und Maßstabsleiste&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Auf schmalen Bildschirmen scrollt die Kompakt-Tabelle jetzt in sich, statt die ganze Seite zu verbreitern. Die Maßstabsleiste der Karte folgt wieder dem gewählten Design.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Bewertungshinweise sprachunabhängig (R7-112)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.&lt;/li&gt;
@@ -63,6 +67,11 @@
 &lt;h3&gt;Neues Erscheinungsbild (R7-299 bis R7-301)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Geändert (R7-147, R7-153)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: „Nie“ und „lieber nicht“ gelten ab einer festen Anzahl im Umkreis (bei 800 m: Bars 15, Clubs 5, sonst 30) statt relativ zur lautesten Ecke der Stadt; die Zahl steht im ⚙️-Feld. Dadurch fallen meist deutlich mehr Viertel weg.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Eine neu eingetragene Stadt wird beim Neuladen nicht mehr von &lt;code&gt;?c=&lt;/code&gt; überschrieben.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Website (R7-356, R7-363)&lt;/h3&gt;
 &lt;ul&gt;

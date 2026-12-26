@@ -74,3 +74,7 @@ test('Weißer Text auf Akzentflächen (404-Knopf, .cta der Stadtseiten) hat 4,5:
 test('favicon.svg bekommt in dunklen Tab-Leisten einen hellen Rand (R7-356)', () => {
   assert.match(read('favicon.svg'), /@media \(prefers-color-scheme: dark\)\{circle\{stroke:#fff/);
 });
+
+test('Viertel-Finder nutzt dasselbe Favicon wie die übrigen Seiten (R7-356)', () => {
+  for (const f of ['app.html', 'en/app.html']) assert.ok(read(f).includes('<link rel="icon" href="/favicon.svg" type="image/svg+xml">'), f);
+});

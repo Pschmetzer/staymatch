@@ -36,6 +36,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - „Für wen?“ nennt jetzt auch Familien.
 - Neben dem GitHub-Link steht das Datum des letzten Commits.
 
+### Kompakt-Tabelle und Maßstabsleiste
+- Viertel-Finder: Auf schmalen Bildschirmen scrollt die Kompakt-Tabelle jetzt in sich, statt die ganze Seite zu verbreitern. Die Maßstabsleiste der Karte folgt wieder dem gewählten Design.
+
 ### Bewertungshinweise sprachunabhängig (R7-112)
 - Plugin: Hinweise aus Bewertungen werden als Kennung gespeichert und folgen beim Anzeigen der eingestellten Sprache, auch früher gespeicherte.
 
@@ -44,6 +47,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ### Neues Erscheinungsbild (R7-299 bis R7-301)
 - Eigene Markenfarbe Violett statt Rot, ein Logo (Kreis mit Haus) in Website, Viertel-Finder und Plugin; neues Vorschaubild.
+
+### Geändert (R7-147, R7-153)
+- Viertel-Finder: „Nie“ und „lieber nicht“ gelten ab einer festen Anzahl im Umkreis (bei 800 m: Bars 15, Clubs 5, sonst 30) statt relativ zur lautesten Ecke der Stadt; die Zahl steht im ⚙️-Feld. Dadurch fallen meist deutlich mehr Viertel weg.
+- Viertel-Finder: Eine neu eingetragene Stadt wird beim Neuladen nicht mehr von `?c=` überschrieben.
 
 ### Website (R7-356, R7-363)
 - Das Favicon hat in dunklen Tab-Leisten einen hellen Rand.
