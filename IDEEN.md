@@ -834,7 +834,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 691. 🟠 Abschnitt „Grenzen“ aus `KONZEPT.md` ehrlich auf der Seite. (S)
 692. 🟠 „Beispiel ansehen“: öffnet den Viertel-Finder mit einem fertigen Barcelona-Link und vorab geladenen Daten, also mit Ergebnis ohne Warten. (S)
 693. 🟠 Download-Knopf erkennt Safari und Firefox und zeigt dort einen Hinweis statt der ZIP. (S)
-694. 🟠 Installations-Anleitung mit 4 kleinen Bildern, weil der Entwicklermodus abschreckt. (S)
+694. [x] 🟠 Installations-Anleitung mit 4 kleinen Bildern, weil der Entwicklermodus abschreckt. (S) Status: erledigt, bereits auf main: fünf Schritte mit vier kleinen Bildern (web/index.html und web/en.html, web/media/demo/schritt2–5) [dc-task:0042111093]
 695. 🟠 Eigene Methodik-Seite: Datenquellen, Formeln, Gewichte, Beispielrechnung. (S)
 696. 🟠 Emoji in Überschriften mit `aria-hidden` versehen, damit Screenreader nicht „Party-Popper“ vorlesen. (S)
 697. 🟠 `favicon.svg` als Datei statt Data-URI, dazu `apple-touch-icon`. (S)
