@@ -1,6 +1,6 @@
 // StayMatch – Suchseite: bewertet alle sichtbaren Unterkünfte, zeigt die Top 3 mit Filtern (Teil von content-*.js, siehe content-common.js).
 (() => {
-  const P = window.StayMatchParse, R = window.StayMatchRank, POOL = window.StayMatchPool, X = window.StayMatchExtras;
+  const P = window.StayMatchParse, R = window.StayMatchRank, POOL = window.StayMatchPool, X = window.StayMatchExtras, G = window.StayMatchGames;
   const SMC = window.StayMatchContent;
   const { getTrip, allListings, h, panel, copyText, settings, keys, REPORT_URL } = SMC;
   const I18n = window.StayMatchI18n;
@@ -134,7 +134,9 @@
     // Eine Stimme ist kein Besuch: die Zeit des letzten Besuchs festhalten, bevor lastSeen neu gesetzt wird
     const cur = await SMC.getListing(id);
     const visit = cur && cur.visits !== 0 && cur.lastSeen && !cur.visitAt ? { visitAt: cur.lastSeen } : {};
-    const item = await SMC.saveListing(id, { ...data, ...visit, vote: value, voteAt: Date.now() });
+    // R7-652: Stimme ohne Fotos merken, damit man sie nach dem Aufdecken vergleichen kann (0 = zurückgenommen)
+    const blind = settings.blind ? { blindVote: value } : {};
+    const item = await SMC.saveListing(id, { ...data, ...visit, ...blind, vote: value, voteAt: Date.now() });
     lastSig = '';
     await handleSearch();
     return !item.failed;
@@ -202,6 +204,11 @@
     SMC.say(flash); // R6-51: Ansage über die dauerhafte Live-Region, nicht über den neu gebauten Text
     setTimeout(() => { flash = ''; if (lastView) renderSearch(); }, 3500);
   }
+
+  // R7-651: die Spiele decken die Seite ab, damit keine Preise zu sehen sind; danach Fokus zurück auf den Knopf
+  const gameButton = key => () => SMC.rootOf('sm-search')?.querySelector(`[data-key="${key}"]`);
+  const gamePhoto = l => l.image && !settings.blind && settings.panelPhotos !== false ? image(l.image, 720, { alt: '' }) : null;
+  const playPrices = () => G.openPriceGame({ list: lastView.ranked, nights: lastView.ctx.nights, perNight: R.perNight, money: R.money, photo: gamePhoto, returnFocus: gameButton('game-price') });
 
   async function handleSearch() {
     if (!SMC.alive()) return;
@@ -754,6 +761,9 @@
         h('button', { 'data-key': 'sharelink', onclick: copyLink }, t('search.copyLink', { n: Math.min(SHORTLIST_MAX, shortlist(lastView.ranked, lastView.disliked).length) })),
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
+      top.length && G ? h('div', { class: 'row' }, h('button', { 'data-key': 'game-price', onclick: playPrices }, t('search.game.price')),
+        h('button', { 'data-key': 'game-duel', onclick: () => G.openDuel({ list: lastView.ranked, nights: lastView.ctx.nights, perNight: R.perNight, money: R.money, photo: gamePhoto, returnFocus: gameButton('game-duel'), base: R.WEIGHTS,
+          apply: factors => setQuick({ weights: R.cleanTweak({ ...quick.weights, ...factors }) }).then(() => SMC.say(t('search.game.applied'))) }) }, t('search.game.duel'))) : null,
       flash ? h('div', { class: 'muted' }, flash) : null,
       rejected ? h('div', { class: 'row', style: 'align-items:center' }, h('span', { class: 'muted' }, t('search.vote.rejected', { title: cut(rejected.title, 40) })),
         h('button', { 'data-undo': '1', onclick: () => undoReject().catch(e => console.debug('StayMatch:', e)) }, t('search.vote.undo'))) : null,
