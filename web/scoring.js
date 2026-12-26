@@ -853,8 +853,15 @@
       : h > 16 ? ' ' + t('Lange hell: Verdunkelung im Schlafzimmer hilft beim Schlafen.') : '');
   }
 
-  // Anreise am Sonntag: in vielen Ländern (etwa Deutschland, Österreich, Schweiz) sind Läden dann zu
-  const sundayNote = day => new Date(String(day) + 'T12:00:00Z').getUTCDay() === 0 ? t('Anreise am Sonntag: In manchen Ländern, etwa Deutschland, Österreich und der Schweiz, haben Läden dann zu. Vorher einkaufen.') : '';
+  // R7-628: Anreise am Sonntag, je nach Land. closed: Läden fast überall zu; many: viele zu. Andere bekannte Länder: kein Hinweis.
+  // Unbekanntes Land: der allgemeine Hinweis.
+  const SUNDAY = { at: 'closed', ch: 'closed', de: 'closed', pl: 'closed', be: 'many', es: 'many', fr: 'many', cz: null, hu: null, it: null, nl: null, pt: null };
+  const sundayNote = (day, cc) => {
+    if (new Date(String(day) + 'T12:00:00Z').getUTCDay() !== 0) return '';
+    if (!Object.hasOwn(SUNDAY, cc)) return t('Anreise am Sonntag: In manchen Ländern, etwa Deutschland, Österreich und der Schweiz, haben Läden dann zu. Vorher einkaufen.');
+    return SUNDAY[cc] === 'closed' ? t('Anreise am Sonntag: Hier sind fast alle Läden zu (Ausnahmen oft an Bahnhöfen). Vorher einkaufen.')
+      : SUNDAY[cc] === 'many' ? t('Anreise am Sonntag: Hier haben viele Läden zu. Besser vorher einkaufen.') : '';
+  };
   // R7-622: Länder, in denen Leitungswasser amtlich als Trinkwasser gilt (EU-Trinkwasserrichtlinie 2020/2184, Schweiz: eigene Verordnung).
   // Die Regel gilt für das Netz, nicht für alte Hausleitungen. Unbekanntes Land: keine Aussage.
   const TAP_WATER = new Set(['at', 'be', 'ch', 'cz', 'de', 'es', 'fr', 'hu', 'it', 'nl', 'pl', 'pt']);

@@ -102,6 +102,8 @@
     'Lange hell: Verdunkelung im Schlafzimmer hilft beim Schlafen.': 'Light for a long time: blackout curtains in the bedroom help you sleep.',
     'Anreise am Sonntag: In manchen Ländern, etwa Deutschland, Österreich und der Schweiz, haben Läden dann zu. Vorher einkaufen.': 'Arriving on a Sunday: in some countries, such as Germany, Austria and Switzerland, shops are closed. Buy supplies beforehand.',
     'Leitungswasser gilt hier amtlich als trinkbar: Flasche mitnehmen spart Plastik. In sehr alten Häusern lieber beim Gastgeber nachfragen.': 'Tap water here is officially safe to drink: bring a bottle and save plastic. In very old buildings, better ask your host.',
+    'Anreise am Sonntag: Hier sind fast alle Läden zu (Ausnahmen oft an Bahnhöfen). Vorher einkaufen.': 'Arriving on a Sunday: almost all shops here are closed (stations are often an exception). Buy supplies beforehand.',
+    'Anreise am Sonntag: Hier haben viele Läden zu. Besser vorher einkaufen.': 'Arriving on a Sunday: many shops here are closed. Better buy supplies beforehand.',
     'weniger {label}': 'less {label}',
     'mehr {label}': 'more {label}',
     'Bis Platz 1 fehlen {n} Punkt': '{n} point behind 1st place',

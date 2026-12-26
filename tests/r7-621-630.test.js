@@ -10,3 +10,12 @@ test('R7-622 Leitungswasser: je Land, unbekanntes Land ohne Aussage', () => {
   assert.equal(SM.tapWaterNote(SM.cityCountry('Kairo')), '');
   assert.equal(SM.tapWaterNote(SM.cityCountry('Paris, Texas')), '');
 });
+
+test('R7-628 Sonntagsankunft: je Land, unbekannt = allgemeiner Hinweis, werktags nichts', () => {
+  const su = c => SM.sundayNote('2026-11-15', SM.cityCountry(c));
+  assert.match(su('Wien'), /fast alle Läden zu/);
+  assert.match(su('Paris'), /viele Läden zu/);
+  assert.equal(su('Rom'), '');
+  assert.match(su('Kairo'), /In manchen Ländern/);
+  assert.equal(SM.sundayNote('2026-11-16', 'de'), '');
+});
