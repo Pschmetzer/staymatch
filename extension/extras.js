@@ -943,6 +943,7 @@
       all?.trip ? tr('extras.store.trip', { city: all.trip.city || '?', c: all.trip.people?.length || 0 }) : tr('extras.store.noTrip'),
       all?.pool ? tr('extras.store.pool', { c: (all.pool.pages || []).length }) : null,
       all?.priceLog?.length ? tr('extras.store.priceLog', { c: all.priceLog.length }) : null,
+      all?.friendPool ? tr('extras.store.friendPool', { c: Object.keys(all.friendPool.items || {}).length }) : null,
       all?.friendLikes ? tr('extras.store.friends', { c: Object.keys(all.friendLikes).length }) : null,
       tr('extras.store.local'),
     ].filter(Boolean);

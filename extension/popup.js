@@ -377,7 +377,17 @@ $('options').onclick = () => { try { chrome.runtime.openOptionsPage(); } catch {
 $('file').onchange = async e => {
   if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
   try {
-    const parsed = I.parseImport(await I.readFileText(e.target.files[0]), { isRoomUrl, isCdnImage });
+    const text = await I.readFileText(e.target.files[0]);
+    const friendPool = window.StayMatchPool?.parsePool(text); // R7-556: Suchergebnisse eines Freundes
+    if (friendPool) {
+      const n = Object.keys(friendPool.items).length;
+      if (!n) throw new Error(t('imp.poolEmpty'));
+      await chrome.storage.local.set({ friendPool });
+      $('list').prepend(h('div', { class: 'item muted', role: 'status' }, t('imp.pool', { n })));
+      e.target.value = '';
+      return;
+    }
+    const parsed = I.parseImport(text, { isRoomUrl, isCdnImage });
     const { entries, skipped } = parsed;
     const r = await I.applyImport(chrome.storage.local, entries);
     await I.applyExtras(chrome.storage.local, parsed);
@@ -450,6 +460,13 @@ $('linkCheck').oninput = e => {
   // Nachbau-Verdacht: Hilfe auf der Startseite verlinken (nur ein Link, nichts wird geladen)
   const help = r && (r.scam || /KEINE Airbnb-Adresse/.test(r.text)) ? [' ', h('a', { href: 'https://staymatch.pro/#verdacht', target: '_blank', rel: 'noopener' }, t('popup.scam'))] : [];
   $('linkResult').replaceChildren(r ? r.text : '', ...help);
+};
+// R7-556: die gesammelten Suchergebnisse als Datei für einen Freund
+$('poolExport').onclick = async () => {
+  const { pool } = await chrome.storage.local.get('pool');
+  const file = window.StayMatchPool?.exportPool(pool);
+  if (file) download('staymatch-suche.json', JSON.stringify(file), 'application/json');
+  $('poolInfo').textContent = file ? t('popup.pool.saved', { n: file.items.length }) : t('popup.pool.none');
 };
 $('friendAdd').onclick = async () => {
   const ids = X ? X.friendIds($('friendText').value) : [];
@@ -531,7 +548,7 @@ async function wipe(k, backup) {
     zwischenspeicher: I.WIPE.zwischenspeicher,
     reise: I.WIPE.reise,
     // R7 E: „Reise vergessen“: Reise, Sammlung und die Unterkünfte mit diesem Anreisedatum; der Rest bleibt
-    'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || x === 'priceLog' || x === 'visits' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
+    'diese reise': x => x === 'trip' || x === 'pool' || x === 'friendPool' || x === 'lastSearch' || x === 'priceLog' || x === 'visits' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
     alles: x => x !== 'settings',
   }[k];
   const del = keys.filter(pick);
