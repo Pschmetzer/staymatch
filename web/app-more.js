@@ -20,7 +20,8 @@
     if (h) {
       const o = { n: h.n, s: window.StayMatchI18n.lang() === 'en' ? h.stars : String(h.stars).replace('.', ',') };
       const level = h.stars >= 4 ? t('eher gehobenes Preisniveau') : h.stars <= 2.5 ? t('eher günstiges Preisniveau') : t('eher mittleres Preisniveau');
-      const hint = `${t('Hotels im Umkreis: im Mittel {s} Sterne ({n} mit Angabe)', o)}, ${level} ${t('(grober Hinweis, keine Preise)')}`;
+      const count = t('Hotels im Umkreis: im Mittel {s} Sterne ({n} mit Angabe)', o), rough = t('(grober Hinweis, keine Preise)');
+      const hint = count + ', ' + level + ' ' + rough;
       rows.push(`<div class="muted">🏨 ${hint}</div>`);
     }
     const free = a.bonus?.free;
