@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Zusatzangaben, Typ-Wechsel, Saison (I-75 bis I-85)
+- Viertelkarte: vegane und vegetarische Lokale, rollstuhlgerechte Orte sowie rauchfreie und Raucher-Bars, soweit in OpenStreetMap eingetragen.
+- Unter dem Ergebnis steht, wessen Wechsel des Reisetyps Platz 1 ändern würde.
+- Außerhalb der Badesaison zählen Strände und Strandbars in der Wertung weniger.
+- Die Gewichte je Reisetyp stehen in `shared/weights.json`.
+
 ### Betten aus strukturierten Daten, Ruhe-Schätzung (R8-A28, R8-B7)
 - Plugin: Fehlen Betten, Räume oder Ausstattung im sichtbaren Seitentext, liest es sie aus den strukturierten Daten der Seite.
 - Viertel-Finder: Die Ruhe-Schätzung zählt Bars und Clubs bis 300 m eigens mit.

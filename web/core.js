@@ -29,23 +29,45 @@
   };
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
+  // @weights-start (generiert aus shared/weights.json, nicht hier ändern)
+  const WEIGHT_KEYS = 'party chill sights food transit shop sport kids arts photo lux clubs daily'.split(' ');
+  const WEIGHTS = Object.fromEntries(Object.entries({
+    party: [1,0.1,0.1,0.4,0.4,0,0,0,0,0,0,0.2,0],
+    chill: [-1,1,0.2,0.5,0.2,0.1,0,0,0,0,0,-0.3,0],
+    sights: [0.1,0.2,1,0.4,0.7,0.1,0,0,0,0,0,0,0],
+    foodie: [0.2,0.2,0.2,1,0.3,0,0,0,0,0,0,0,0],
+    family: [-0.6,1,0.6,0.6,0.5,0.2,0.1,1,0,0,0,-0.3,0.3],
+    nature: [-0.2,1,0.4,0.3,0.2,0,0.2,0.2,0,0,0,-0.2,0],
+    shopping: [0,0.2,0.2,0.4,0.4,1,0,0,0,0,0,0,0],
+    sport: [-0.1,0.5,0.1,0.3,0.3,0,1,0,0,0,0,-0.1,0],
+    culture: [-0.1,0.3,0.6,0.5,0.6,0.1,0,0,1,0,0,-0.1,0],
+    photos: [0,0.3,0.4,0.3,0.4,0,0,0,0.2,1,0,0,0],
+    daily: [0,0.2,0.1,0.4,0.5,0,0,0,0,0,0,0,1],
+    romantic: [-0.5,0.9,0.7,0.8,0.3,0,0,0,0.4,0.6,0,-0.2,0],
+    nightowl: [1,0,0,0.7,0.8,0,0,0,0.3,0,0,0.4,0],
+    earlybird: [-0.7,0.8,0.6,0.3,0.6,0,0.4,0,0,0.3,0,-0.3,0],
+    backpacker: [0.5,0.3,0.5,0.8,1,0.2,0,0,0,0,0,0.2,0],
+    luxury: [-0.2,0.5,0.6,0.8,0.2,0.7,0,0,0,0,0.8,-0.2,0],
+    quiet: [-0.7,1,0.1,0.4,0.3,0,0,0,0,0,0,-0.3,0],
+  }).map(([type, v]) => [type, Object.fromEntries(WEIGHT_KEYS.map((k, i) => [k, v[i]]))]));
+  // @weights-end
   const PRESETS = {
-    party: { label: '🎉 Party', w: { party: 1, chill: 0.1, sights: 0.1, food: 0.4, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
-    chill: { label: '🌿 Chill', w: { party: -1, chill: 1, sights: 0.2, food: 0.5, transit: 0.2, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0 } },
-    sights: { label: '🏛️ Sightseeing', w: { party: 0.1, chill: 0.2, sights: 1, food: 0.4, transit: 0.7, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
-    foodie: { label: '🍝 Foodie', w: { party: 0.2, chill: 0.2, sights: 0.2, food: 1, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
-    family: { label: '👨‍👩‍👧 Familie', w: { party: -0.6, chill: 1, sights: 0.6, food: 0.6, transit: 0.5, shop: 0.2, sport: 0.1, kids: 1, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0.3 } },
-    nature: { label: '🌲 Natur', w: { party: -0.2, chill: 1, sights: 0.4, food: 0.3, transit: 0.2, shop: 0, sport: 0.2, kids: 0.2, arts: 0, photo: 0, lux: 0, clubs: -0.2, daily: 0 } },
-    shopping: { label: '🛍️ Shopping', w: { party: 0, chill: 0.2, sights: 0.2, food: 0.4, transit: 0.4, shop: 1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
-    sport: { label: '🏃 Sport', w: { party: -0.1, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.1, daily: 0 } },
-    culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0, lux: 0, clubs: -0.1, daily: 0 } },
-    photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1, lux: 0, clubs: 0, daily: 0 } },
-    daily: { label: '🛒 Alltag', w: { party: 0, chill: 0.2, sights: 0.1, food: 0.4, transit: 0.5, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 1 } },
-    romantic: { label: '🕯️ Romantik', w: { party: -0.5, chill: 0.9, sights: 0.7, food: 0.8, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0.4, photo: 0.6, lux: 0, clubs: -0.2, daily: 0 } },
-    nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0, clubs: 0.4, daily: 0 } },
-    earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0, clubs: -0.3, daily: 0 } },
-    backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
-    luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8, clubs: -0.2, daily: 0 } },
+    party: { label: '🎉 Party', w: WEIGHTS.party },
+    chill: { label: '🌿 Chill', w: WEIGHTS.chill },
+    sights: { label: '🏛️ Sightseeing', w: WEIGHTS.sights },
+    foodie: { label: '🍝 Foodie', w: WEIGHTS.foodie },
+    family: { label: '👨‍👩‍👧 Familie', w: WEIGHTS.family },
+    nature: { label: '🌲 Natur', w: WEIGHTS.nature },
+    shopping: { label: '🛍️ Shopping', w: WEIGHTS.shopping },
+    sport: { label: '🏃 Sport', w: WEIGHTS.sport },
+    culture: { label: '🎭 Kultur', w: WEIGHTS.culture },
+    photos: { label: '📸 Fotospots', w: WEIGHTS.photos },
+    daily: { label: '🛒 Alltag', w: WEIGHTS.daily },
+    romantic: { label: '🕯️ Romantik', w: WEIGHTS.romantic },
+    nightowl: { label: '🦉 Nachteule', w: WEIGHTS.nightowl },
+    earlybird: { label: '🌅 Frühaufsteher', w: WEIGHTS.earlybird },
+    backpacker: { label: '🎒 Backpacker', w: WEIGHTS.backpacker },
+    luxury: { label: '✨ Luxus/Komfort', w: WEIGHTS.luxury },
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
@@ -91,9 +113,9 @@
   const FEW_AREAS = 10;
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'fee', 'stars'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'diet:vegan', 'diet:vegetarian', 'smoking', 'wikidata', 'name:de', 'name:en', 'fee', 'stars'];
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'name:de', 'name:en', 'fee', 'playground', 'stars'];
+  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'diet:vegan', 'diet:vegetarian', 'smoking', 'name:de', 'name:en', 'fee', 'playground', 'stars'];
 
   // @web-only-end
   function distM(a, b) {
@@ -320,7 +342,7 @@
   };
   // @web-only-start
   Object.assign(api, {
-    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
+    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, QUIET_W: WEIGHTS.quiet, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });

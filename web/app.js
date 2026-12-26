@@ -426,6 +426,7 @@ function updateBudget() {
 function refreshLinks() {
   updateBudget(); saveForm(); updateDates();
   if (!lastView) return;
+  if (SM.seasonChanged($, FLEX, lastData)) return compute(); // anderer Reisemonat
   saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); renderHead();
   wishes.includes('luxury') ? renderResults() : refreshHrefs(); // R6-317: die Budget-Passung auf den Karten folgt dem Budget
 }
@@ -941,7 +942,7 @@ function scoreInWorker(data, r) {
         const v = (/[?&]v=([0-9a-f]+)/.exec(src('app.js')) || [])[1] || ''; // Inhalts-Hash des Builds, damit ein alter Worker nie zu neuen Skripten läuft
         scoreWorker = new Worker(`/score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
       }
-      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat, cafe: !!(p.tags && p.tags.amenity === 'cafe') })) }); scoreSent = data; }
+      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat, cafe: !!(p.tags && p.tags.amenity === 'cafe'), f: p.f })) }); scoreSent = data; }
       const id = ++scoreSeq, w = scoreWorker;
       const done = (e) => {
         if (!e.data || e.data.id !== id) return;
@@ -961,6 +962,7 @@ function compute() {
   const { areas, pois } = lastData;
   if (!people.length) { computeToken++; clearResults(t('Mindestens eine Person nötig. Füge links jemanden hinzu.')); return; }
   const r = radius(), token = ++computeToken;
+  if (SM.applySeason($, FLEX, lastData)) lastData.scoredR = scoreSent = null;
   if (lastData.scoredR === r) return computeRest(r);
   if (typeof Worker === 'undefined' || areas.length * pois.length < WORKER_MIN) { SM.scoreAreas(areas, pois, r); lastData.scoredR = r; return computeRest(r); }
   const data = lastData;
@@ -1105,7 +1107,8 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
   const el = $('whatif');
   if (ppl.length < 2 || !byTotal.length) { el.innerHTML = el.smHtml = ''; return; }
   const list = SM.whatIfWithout(all, ppl, fairness, byTotal[0], r).slice(0, 3);
-  const html = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
+  let html = list.length ? '💡 ' + list.map(x => t('Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.', { name: escapeHtml(x.name), area: escapeHtml(x.area) })).join(' ') : '💡 ' + t('Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.');
+  html += SM.switchNote(escapeHtml, all, ppl, fairness, byTotal[0], r, budgetNums().n);
   if (el.smHtml === html && el.innerHTML) return; // gleicher Text: nicht neu setzen, sonst wird er erneut vorgelesen
   el.setAttribute('aria-live', typingName ? 'off' : 'polite'); el.smMissed = typingName;
   el.innerHTML = el.smHtml = html;

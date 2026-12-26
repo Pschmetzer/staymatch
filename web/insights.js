@@ -95,7 +95,19 @@
     const st = pois.some(p => p.cat === 'transit' && tag(p, 'wheelchair'))
       ? { m: nearestOf(a, pois.filter(p => p.cat === 'transit' && tag(p, 'wheelchair') === 'yes'), 1500) } : null;
     const places = list => new Set(list.map(p => `${p.lat},${p.lon}`)).size; // ein Ort in zwei Kategorien zählt einmal
+    // Vegan/vegetarisch (diet:*=yes|only) unter den Lokalen; wer vegan kocht, kocht auch vegetarisch
+    const eats = near.filter(p => ['restaurant', 'fast_food', 'cafe'].includes(tag(p, 'amenity')));
+    const offers = (p, k) => tag(p, k) === 'yes' || tag(p, k) === 'only';
+    // Rollstuhl: Orte (ohne Haltestellen, die stehen in stepFree) mit wheelchair-Angabe; „limited“ zählt nur als bekannt
+    const rated = near.filter(p => p.cat !== 'transit' && ['yes', 'limited', 'no'].includes(tag(p, 'wheelchair')));
+    // Rauchen in Bars, Kneipen und Clubs: smoking=no|outside ist drinnen rauchfrei, alles mit Angabe zählt als bekannt
+    const bars = near.filter(p => ['bar', 'pub', 'biergarten', 'nightclub'].includes(tag(p, 'amenity')));
+    const smoke = values => places(bars.filter(p => values.includes(tag(p, 'smoking'))));
     return {
+      smoking: { free: smoke(['no', 'outside']), room: smoke(['separated', 'isolated']), inside: smoke(['yes', 'dedicated']) },
+      wheelchair: { yes: places(rated.filter(p => tag(p, 'wheelchair') === 'yes')), known: places(rated) },
+      vegan: places(eats.filter(p => offers(p, 'diet:vegan'))),
+      vegetarian: places(eats.filter(p => offers(p, 'diet:vegetarian') || offers(p, 'diet:vegan'))),
       stepFree: st && { m: st.m ? Math.round(st.m.d) : null },
       dogs: places(near.filter(p => tag(p, 'dog') === 'yes' || tag(p, 'dog') === 'leashed')),
       playgrounds: places(near.filter(p => tag(p, 'leisure') === 'playground')),

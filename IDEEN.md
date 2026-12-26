@@ -100,17 +100,17 @@ Ideen dazu:
 72. 🟠 Shopping-Typ (Malls, Einkaufsstraßen, Märkte). (S)
 73. 🟠 Natur-Typ (Wanderwege, Aussichtspunkte, Seen). (S)
 74. 🟠 LGBTQ+-freundliche Orte (`lgbtq=*` in OSM). (S)
-75. 🟠 Vegan/vegetarisch (`diet:vegan=*`). (S)
-76. 🟠 Barrierefreiheit (`wheelchair=yes`) für Personen mit Rollstuhl. (S)
-77. 🟠 Rauchfreie/Raucher-Bars. (S)
-78. 🟠 Zentrum-Bonus abschwächen: aktuell gewinnt fast immer die Altstadt, weil dort alles dicht ist. (S)
-79. 🟠 Viertel-Mittelpunkt genauer: Fläche statt Punkt, POIs innerhalb der Grenze zählen. (M)
-80. 🟠 Erklärbarkeit: pro Person „warum 55?“ (welche Kategorie fehlt). (S)
-81. 🟠 Sensitivitäts-Check: „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ (S)
+75. ✅ 🟠 Vegan/vegetarisch (`diet:vegan=*`). (S) (Status: PR; Zeile auf der Viertelkarte zählt Lokale mit `diet:vegan`/`diet:vegetarian`, nur Anzeige; vorab geladene Städte erst nach dem nächsten Abruf) [dc-task:3740643488]
+76. ✅ 🟠 Barrierefreiheit (`wheelchair=yes`) für Personen mit Rollstuhl. (S) (Status: PR; die Viertelkarte zählt jetzt neben der stufenfreien Station auch rollstuhlgerechte Orte (`wheelchair=yes`), nur Anzeige; vorab geladene Städte erst nach dem nächsten Abruf) [dc-task:1195013839]
+77. ✅ 🟠 Rauchfreie/Raucher-Bars. (S) (Status: PR; Zeile auf der Viertelkarte mit rauchfreien und Raucher-Bars (`smoking=*`), nur Anzeige; vorab geladene Städte erst nach dem nächsten Abruf) [dc-task:2767150357]
+78. [rejected: in der Wertung steckt kein Zentrum-Bonus, die Altstadt gewinnt wegen der echten Dichte; ein früherer Sättigungspunkt (85./70./50. statt 95. Perzentil) ändert daran in den Stichproben nichts. Nötig wäre ein künstlicher Malus, das entscheidet der Mensch] 🟠 Zentrum-Bonus abschwächen: aktuell gewinnt fast immer die Altstadt, weil dort alles dicht ist. (S) [dc-task:0392620114]
+79. [rejected: braucht Grenzpolygone (OSM-Relationen mit Geometrie), die viele Viertel nicht haben; die CSV-Abfrage und die Vorab-Dateien speichern nur Punkte, das wäre ein neues Datenformat mit deutlich größeren Antworten (Aufwand eher L als M)] 🟠 Viertel-Mittelpunkt genauer: Fläche statt Punkt, POIs innerhalb der Grenze zählen. (M) [dc-task:3391595765]
+80. ✅ 🟠 Erklärbarkeit: pro Person „warum 55?“ (welche Kategorie fehlt). (S) (Status: bereits auf main; Chip je Person anklicken zeigt die Punkte je Kategorie (`breakdown`), unter 60 steht der Grund auf der Karte) [dc-task:4237707335]
+81. ✅ 🟠 Sensitivitäts-Check: „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ (S) (Status: PR; unter dem Ergebnis steht, wessen Typ-Wechsel Platz 1 ändert, `typeSwitches` in `web/scoring.js`) [dc-task:4139618740]
 82. ✅ 🟠 Unit-Tests für `personScore`, `groupScore`, `pickDiverse`, `nights`, `airbnbUrl`. (S)
-83. 🟠 Testdaten (z. B. Barcelona-CSV) im Repo, damit Tests ohne Netz laufen. (S)
-84. 🟠 Scoring-Gewichte in eine JSON-Datei auslagern, damit man sie ohne Code ändern kann. (S)
-85. 🟠 Saisonalität: Strandbars im November weniger wert. (M)
+83. ✅ 🟠 Testdaten (z. B. Barcelona-CSV) im Repo, damit Tests ohne Netz laufen. (S) (Status: bereits auf main; `web/data/barcelona.json` und weitere Städte liegen im Repo, `tests/r7-viertel.test.js` rechnet damit ohne Netz) [dc-task:0116209602]
+84. ✅ 🟠 Scoring-Gewichte in eine JSON-Datei auslagern, damit man sie ohne Code ändern kann. (S) (Status: PR; `shared/weights.json`, `node scripts/sync-core.mjs` übernimmt sie) [dc-task:3704805707]
+85. ✅ 🟠 Saisonalität: Strandbars im November weniger wert. (M) (Status: PR; `markSeason` in `web/scoring.js`: November bis März (Südhalbkugel Mai bis September) zählen Strände und Strandbars zu 30 %; Strandbar = Bar bis 150 m vom Strand oder mit passendem Namen; Stadtseiten und Städtevergleich rechnen ohne Datum und bleiben gleich) [dc-task:0880710251]
 86. 🟠 Wetter für den Zeitraum (Open-Meteo, kostenlos) und Empfehlung „Indoor-lastiges Viertel“ bei Regen. (M)
 87. 🟠 Events im Zeitraum (Festivals, Konzerte, Messen) – Hinweis „Preise steigen, Viertel voll“. (L)
 88. 🟠 Feiertage im Zielland (Nager.Date API) – Museen geschlossen? (S)

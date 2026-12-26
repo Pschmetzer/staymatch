@@ -52,6 +52,10 @@ Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run s
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.
 
+## Gewichte je Reisetyp ändern
+
+Die Zahlen (−1 bis 1 je Kategorie) stehen in `shared/weights.json`, auch die für „Ruhig“ (`quiet`). Kein Code nötig: Datei ändern, dann `node scripts/sync-core.mjs` (schreibt sie nach `shared/core.js` und in die Kopien) und `node scripts/build-city-pages.mjs` (Stadtseiten und Methodik rechnen damit). `npm run check` meldet, wenn einer der beiden Schritte fehlt.
+
 ## Städtedaten aktualisieren (für Betreuende)
 
 Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus OpenStreetMap. Auffrischen höchstens alle paar Wochen; die Overpass-Server sind freiwillig betrieben, und jeder Lauf vergrößert die Git-Historie um ca. 2 MB.

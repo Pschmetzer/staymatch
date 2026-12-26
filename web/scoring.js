@@ -152,6 +152,25 @@
   // nie darunter, sonst bekäme im Dorf die einzige Bar volle Punkte. Wächst mit der Fläche (r²); in großen Städten liegt das Perzentil darüber.
   const REF_ABS = { party: 20, food: 20, chill: 15, sights: 15, shop: 2, sport: 3, kids: 5, arts: 2, photo: 2, lux: 2, clubs: 6, daily: 2 };
   const refFloor = (k, r = RADIUS.area) => Math.max(REF_MIN[k] || 1, (REF_ABS[k] || 0) * (r / RADIUS.area) ** 2);
+  // Saison (I-85): außerhalb der Badesaison zählen Strände und Strandbars in der Wertung nur zu 30 %. Anzahlen und Veto bleiben.
+  // Nordhalbkugel November bis März, Südhalbkugel Mai bis September, in den Tropen nie. month: 1..12.
+  const OFF_WEIGHT = 0.3, BEACH_BAR_M = 150, BEACH_BAR_NAME = /beach|strand|chiringuito|xiringuito|playa|platja|praia|plage|spiaggia/i;
+  const offSeason = (month, lat) => Math.abs(lat) >= 23.5 && (lat > 0 ? [11, 12, 1, 2, 3] : [5, 6, 7, 8, 9]).includes(month);
+  // Reisemonat (flexibel oder Anreise) außerhalb der Badesaison?
+  const seasonOf = ($, flex, d) => offSeason($('flexOn').checked ? flex.indexOf($('flexMonth').value) + 1 : +$('checkin').value.slice(5, 7), d.geo.lat);
+  const seasonChanged = ($, flex, d) => seasonOf($, flex, d) !== d.off;
+  const applySeason = ($, flex, d) => { const off = seasonOf($, flex, d); if (off === d.off) return false; markSeason(d.pois, d.off = off); return true; };
+  // Merkt an jedem Ort den Faktor p.f (scoreAreas), ohne Nebensaison wird er entfernt
+  function markSeason(pois, off) {
+    const beaches = off ? pois.filter(p => p.tags && p.tags.natural === 'beach') : [];
+    for (const p of pois) {
+      delete p.f;
+      if (!off) continue;
+      const bar = p.cat === 'party' && (BEACH_BAR_NAME.test(p.name || '') || beaches.some(b => distM(b, p) <= BEACH_BAR_M));
+      if (bar || (p.tags && p.tags.natural === 'beach')) p.f = OFF_WEIGHT;
+    }
+    return pois;
+  }
   // areas: [{name, lat, lon}], pois: [{lat, lon, cat}] -> areas mit counts + normierten Werten (0..1) + nächster Ort je Kategorie
   // R6-300: wie weit ein Ort für die Wertung zählt, als Anteil am gewählten Umkreis (bei 800 m: Cafés 400 m, Sehenswertes 1500 m).
   // Nur die Wertung (sums): Anzahlen, „nächste“ und Veto gelten weiter im gewählten Umkreis. ÖPNV zählt nach Weg zur nächsten Station.
@@ -184,7 +203,8 @@
           const d = distM(a, p);
           const beach = a.coast && p.cat === 'chill' && isBeach(p);
           const reach = radius * (beach ? BEACH_REACH : isCafe(p) ? CAFE_REACH : REACH[p.cat] || 1);
-          const w = poiWeight(p) * (beach ? BEACH_WEIGHT : 1), edge = Math.max(0, d - Math.sqrt(areaOf(p)) / 2); // große Fläche: der Rand ist näher als die Mitte
+          const w = poiWeight(p) * (beach ? BEACH_WEIGHT : 1) * (p.f ?? 1), // p.f: Nebensaison (markSeason)
+             edge = Math.max(0, d - Math.sqrt(areaOf(p)) / 2); // große Fläche: der Rand ist näher als die Mitte
           if (edge <= reach) a.sums[p.cat] += w * (1 - 0.5 * (edge / reach)); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
           if (d <= NOISE_NEAR && (p.cat === 'party' || p.cat === 'clubs')) a.barsNear++; // unabhängig vom gewählten Umkreis
           if (d > radius) continue;
@@ -1447,7 +1467,7 @@
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----
-  const QUIET_W = { daily: 0, party: -0.7, clubs: -0.3, chill: 1, sights: 0.1, food: 0.4, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 }; // „Ruhig“: wie Chill, aber ohne Nachtleben und mit etwas Bahn
+  const QUIET_W = C.QUIET_W; // „Ruhig“: wie Chill, aber ohne Nachtleben und mit etwas Bahn (shared/weights.json)
   // ?t= im Link: Typschlüssel (oder „quiet“) → Person-Felder; unbekannt = null
   const typePerson = t => t === 'quiet' ? { type: 'chill', custom: { ...QUIET_W } } : typeof t === 'string' && Object.hasOwn(PRESETS, t) ? { type: t } : null;
   const isQuiet = p => !!p && p.type === 'chill' && !!p.custom && KEYS.every(k => (p.custom[k] || 0) === QUIET_W[k]);
@@ -1478,6 +1498,31 @@
     if (s.tight) return t('{top} liegt knapp vorn: Zählt {label} etwas weniger als {cur}, wechselt Platz 1.', { ...s, cur: num1(s.cur) });
     return t('{top} bleibt vorn, solange {label} ≥ {min} (jetzt {cur}).', { ...s, min: num1(s.min), cur: num1(s.cur) });
   }
+  // Typ-Wechsel (I-81): „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ Je Person die vier Grundtypen durchprobiert, höchstens ein Satz
+  // je Person und Viertel, insgesamt drei. areas auch mit den per Veto ausgeschlossenen; best = jetziger Platz 1.
+  const SWITCH_TYPES = ['chill', 'party', 'sights', 'foodie'];
+  function typeSwitches(areas, ppl, fairness, best, r, nights) {
+    if (ppl.length < 2 || !best) return [];
+    const out = [];
+    for (let i = 0; i < ppl.length && out.length < 3; i++) {
+      for (const type of SWITCH_TYPES) {
+        const { custom, type2, w, ...rest } = ppl[i];
+        if (!custom && !type2 && rest.type === type) continue;
+        const next = { ...rest, type };
+        next.w = root.StayMatch.stayWeights(next, weightsOf(next), nights);
+        const group = ppl.map((p, j) => (j === i ? next : p)), total = a => groupScore(a.norm, group, fairness).total;
+        const vetoed = a => vetoes(a.norm, group, a.counts, a.nearest, r).length > 0;
+        let win = vetoed(best) ? null : best, top = win ? total(win) : -1; // Gleichstand: der bisherige Platz 1 bleibt
+        for (const a of areas) { if (a === best || vetoed(a)) continue; const s = total(a); if (s > top) { top = s; win = a; } }
+        if (!win || win === best || out.some(x => x.area === win.name)) continue;
+        out.push({ name: next.name, type, area: win.name, total: top });
+        break;
+      }
+    }
+    return out;
+  }
+  const switchText = list => list.map(x => t('Wenn {name} auf {type} wechselt, gewinnt {area}.', { name: x.name, type: t(PRESETS[x.type].label).replace(/^\P{L}+/u, ''), area: x.area })).join(' ');
+  const switchNote = (esc, ...args) => { const s = switchText(typeSwitches(...args)); return s && ' 🔁 ' + esc(s); };
   // Konfidenz je Viertel: Datendichte im Umkreis und Anteil der Orte mit Namen
   function confidence(a, pois, r = RADIUS.area) {
     let n = 0, named = 0;
@@ -1505,5 +1550,5 @@
     const keys = KEYS.filter(k => ppl.some(p => wOf(p)[k] > 0)).slice(0, 5);
     return { title: `${i + 1}. ${a.name}`, sub: `${city} · ${a.group.total}/100 · ${verdict(a.group.total)}`, bars: keys.map(k => [cl(k), Math.round(a.norm[k] * 100)]), line: summary(a, ppl).slice(0, 70), foot: 'staymatch.pro' };
   }
-  Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, confidence, cityStory, osmEditUrl, shareCardData });
+  Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, typeSwitches, switchNote, seasonChanged, applySeason, switchText, offSeason, markSeason, confidence, cityStory, osmEditUrl, shareCardData });
 })(typeof window !== 'undefined' ? window : globalThis);
