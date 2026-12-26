@@ -107,7 +107,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 ## I. Technik, Tempo, Sicherheit
 84. ✅🟠 Inline-Skripte in eine Datei auslagern, dann kann `script-src 'unsafe-inline'` aus der CSP. [x] _(Schon auf main: script-src 'self' ohne 'unsafe-inline', keine Seite hat Inline-Skripte, geprüft in tests/infra.test.js)_ [dc-task:2916313519]
 85. ⏭️🟠 Fotos (alle über 100 KB als JPG) zusätzlich als AVIF; spart ~40 %. [rejected: überholt: die Fotos sind inzwischen WebP, jede Datei unter 70 KB, kein JPG mehr; zusätzliche AVIF-Fassungen lohnen nicht] [dc-task:0024646872]
-86. ⏭️⚪ Das Schluss-Hintergrundbild lädt `loading="lazy"` ✓; das „So geht's“-Bild ist groß (21:8) und knapp unter dem Falz: `fetchpriority="low"` setzen. _(Nicht umgesetzt: Bilder laden schon `lazy`)_
+86. ⏭️⚪ Das Schluss-Hintergrundbild lädt `loading="lazy"` ✓; das „So geht's“-Bild ist groß (21:8) und knapp unter dem Falz: `fetchpriority="low"` setzen. [rejected: das Bild lädt lazy, der Hero hat kein Bild, mit dem es konkurrieren könnte; fetchpriority=low brächte nichts Messbares] [dc-task:2322887221]
 87. ⏭️⚪ Theme dreistufig (System/Hell/Dunkel) statt nur Umschalten, damit man zur Systemeinstellung zurückkommt. _(Nicht umgesetzt: offen)_
 88. ⏭️⚪ Inter-Schrift: `latin-ext` nicht vorladen ✓; prüfen, ob Unicode-Bereich `€` (U+20AC) in `latin` liegt ✓. OK, nur bei EN-Seite Subset prüfen. _(Nicht umgesetzt: nichts zu tun)_
 89. ✅⚪ `window.open` ohne Rückmeldung; bei Pop-up-Blocker Fallback `location.href` anbieten.
