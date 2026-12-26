@@ -939,7 +939,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 782. [x] 🟢 Schattige Parks und Baumdichte für Hitzewochen. (M) Status: PR, Zeile „Schatten“ (Bäume, Baumreihen, Wald, Parks) unter „Vor Ort nachsehen“; Schatten je Park selbst ist in OSM nicht erfasst [dc-task:0464799006]
 783. [x] 🟢 Waschsalons (`shop=laundry`) für längere Reisen. (S) Status: PR, Zeile „Waschsalons“ unter „Vor Ort nachsehen“ [dc-task:0629737453]
 784. [x] 🟢 Radwege-Wert pro Viertel (Anteil `cycleway`). (M) Status: PR, Zeile „Radwege“ (Anteil nach Länge) unter „Vor Ort nachsehen“, ohne Einfluss auf die Wertung [dc-task:1288871337]
-785. 🟢 Luftqualität (EEA-/OpenAQ-Messstellen). (M)
+785. 🟢 Luftqualität (EEA-/OpenAQ-Messstellen). (M) [rejected: OpenAQ braucht einen API-Schlüssel und lässt laut eigener FAQ keine Aufrufe aus dem Browser zu (StayMatch hat keinen Server); für EEA-Messwerte keine dokumentierte schlüssellose Schnittstelle gefunden; außerdem liegen die Stationen zu weit auseinander, um Viertel zu unterscheiden] [dc-task:0194164941]
 
 ## N. Kreative Features: vor der Buchung 🟢
 786. 🟢 **Rollkoffer-Wert:** Kopfsteinpflaster (`surface=sett`), Treppen und Steigung zwischen Bahnhof und Viertel. Genau das nervt Gruppen am Ankunftstag. (M)
