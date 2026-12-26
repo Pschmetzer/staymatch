@@ -182,7 +182,7 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
+    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: X ? X.autoWishes(quick.wishes || trip?.wishes, { children: sp.children, infants: sp.infants, nights: sp.nights }) : quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
     ctx.unread = _missing.filter(k => k !== 'reviews' || (data.reviewCount > 0 && !data.reviewsRead));
@@ -316,7 +316,7 @@
       beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, noParties: item.houseRules?.noParties, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, myLangs: navigator.languages,
       city: [item.city, item.locality], kind: item.kind,
       text: `${item.title || ''}` }) : { warn: [], info: [], plus: [] };
-    const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k]).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
+    const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k]).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item, item)]) : [];
     const wishMiss = xw.filter(([w, r]) => r === false && w.no).map(([w]) => t('room.wishMiss', { ok: w.ok, no: w.no }));
     const wishHit = xw.filter(([, r]) => r === true).map(([w]) => `✓ ${w.ok}`);
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
@@ -355,6 +355,7 @@
       // R7: Passt-Wert aus deiner letzten Suche, wenn du von dort kommst
       fs?.score != null ? h('div', {}, h('b', {}, t('room.score', { score: fs.score })), ` · ${R.scoreWord(fs.score)}`, t('room.score.tail'), (fs.why || []).length ? ` · ${fs.why.slice(0, 2).join(' · ')}` : '') : null,
       ctx.centreM != null ? h('div', { class: 'muted' }, t('search.mapDistance', { km: I18n.dec((ctx.centreM / 1000).toFixed(1)) })) : null,
+      X?.holidayNote(SMC.settings.state, sp.checkin, sp.checkout) ? h('div', { class: 'muted sm-holidays' }, X.holidayNote(SMC.settings.state, sp.checkin, sp.checkout)) : null,
       ctx.paused ? h('div', { class: 'muted', role: 'status' }, t('room.paused')) : null,
       // R6-101: stiller Hinweis, welche Abschnitte nicht gelesen wurden (kein Alarm: Airbnb lädt manches erst beim Scrollen)
       ctx.unread?.length ? h('div', { class: 'muted' }, t('room.unread', { list: ctx.unread.map(k => t('room.unread.' + k)).join(', ') })) : null,

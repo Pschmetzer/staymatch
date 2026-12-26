@@ -123,6 +123,23 @@
   // Nur die Wertung (sums): Anzahlen, „nächste“ und Veto gelten weiter im gewählten Umkreis. ÖPNV zählt nach Weg zur nächsten Station.
   const REACH = { sights: 1.875, photo: 1.875 }, CAFE_REACH = 0.5;
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
+  // R7-584: Spielplätze mit Café im selben Block (Eltern sitzen, Kinder spielen) zählen in der Kategorie „Kinder“ anderthalbfach
+  const PAIR_M = 100, PAIR_BONUS = 1.5;
+  const isPlayground = p => p.cat === 'kids' && p.tags?.leisure === 'playground';
+  function playCafes(pois) {
+    const step = PAIR_M * 1.2 / 111320, cafes = new Map(), out = new Set();
+    const cell = p => [Math.floor(p.lat / step), Math.floor(p.lon * Math.cos(p.lat * Math.PI / 180) / step)];
+    for (const p of pois) if (p.tags?.amenity === 'cafe') { const k = cell(p).join(); (cafes.get(k) || cafes.set(k, []).get(k)).push(p); }
+    if (!cafes.size) return out;
+    for (const p of pois) {
+      if (!isPlayground(p)) continue;
+      const [y, x] = cell(p);
+      // ±2 Zellen in x: die Stauchung mit cos(lat) verschiebt Nachbarn um bis zu eine weitere Zelle
+      search: for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) for (const c of cafes.get(`${y + dy},${x + dx}`) || []) if (distM(p, c) <= PAIR_M) { out.add(p); break search; }
+    }
+    return out;
+  }
+
   function scoreAreas(areas, pois, radius = RADIUS.area, refAreas = areas) { // refAreas: schon bewertete Viertel als Bezug (Punkt-Check, R5-161)
     const keys = Object.keys(CATEGORIES);
     const near = Math.min(RADIUS.disturb, radius); // „stört mich“ zählt nur im Umkreis von 150 m (nie größer als der Wertungsradius)
@@ -137,6 +154,7 @@
       put(grid, `${Math.floor(p.lat / cy)},${Math.floor(p.lon / cx)}`, p);
       if (p.cat === 'transit') put(tgrid, `${Math.floor(p.lat / ty)},${Math.floor(p.lon / tx)}`, p);
     }
+    const paired = playCafes(pois);
     for (const a of areas) {
       a.counts = zero(); a.sums = zero(); a.nearSums = zero(); a.nearest = Object.fromEntries(keys.map(k => [k, null]));
       const gy = Math.floor(a.lat / cy), gx = Math.floor(a.lon / cx);
@@ -144,7 +162,7 @@
         for (const p of grid.get(`${gy + dy},${gx + dx}`) || []) {
           const d = distM(a, p);
           const reach = radius * (isCafe(p) ? CAFE_REACH : REACH[p.cat] || 1);
-          if (d <= reach) a.sums[p.cat] += 1 - 0.5 * (d / reach); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
+          if (d <= reach) a.sums[p.cat] += (1 - 0.5 * (d / reach)) * (paired.has(p) ? PAIR_BONUS : 1); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
           if (d > radius) continue;
           a.counts[p.cat]++;
           if (d <= near) a.nearSums[p.cat] += 1 - 0.5 * (d / near); // gleicher Abfall, nur im kleinen Umkreis (R5-55)

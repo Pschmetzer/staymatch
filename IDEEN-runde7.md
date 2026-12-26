@@ -790,22 +790,22 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 578. **R7-578** 💡 **Hochbett und Leiter** „Hochbett“, „Galerie mit Leiter“, „Mezzanine“ als Hinweis: für Kleinkinder gefährlich, für Großeltern unpraktisch. Regex in `details`. (S)
 579. **R7-579** 💡 **Kinder teilen Betten** Bettencheck mit Familienlogik: zwei Kinder unter 10 zählen auf einem Doppelbett, Erwachsene nicht. `bedScore` mit Kinderzahl aus `searchParams`. (S)
 580. **R7-580** 💡 **„Nicht für Kinder geeignet“** Steht das in den Hausregeln, harte Warnung, sobald Kinder in der Suche sind. `houseRules` (parse.js:325). (S)
-581. **R7-581** 💡 **Schulferien zu Hause** Liegt der Zeitraum in den Ferien deines Bundeslandes: „Ferienzeit, Preise höher, früh entscheiden“. Statische Ferientabelle je Jahr in `web/data`, kein Netz zur Laufzeit. (M)
-582. **R7-582** 💡 **Waschmaschine ab 5 Nächten** Bei Familien und langen Aufenthalten den `washer`-Treffer aus `AMENITIES` automatisch als Wunsch zählen. (S)
-583. **R7-583** 💡 **Garten oder Innenhof** Wunsch „Außenfläche zum Spielen“ für Familien aus Ausstattung und Text. `AMENITIES`. (S)
-584. **R7-584** 💡 **Spielplatz neben Café** Viertel-Finder wertet Spielplatz und Café im selben Block höher (Eltern sitzen, Kinder spielen). Paarnähe zweier Kategorien in `scoreAreas` (scoring.js). (M)
+581. **R7-581** 💡 **Schulferien zu Hause** Liegt der Zeitraum in den Ferien deines Bundeslandes: „Ferienzeit, Preise höher, früh entscheiden“. Statische Ferientabelle je Jahr in `web/data`, kein Netz zur Laufzeit. (M) [x] Im Plugin: Bundesland in den Optionen, Tabelle 2027 in web/data/ferien (aus Ferienportalen, nicht amtlich geprüft). [dc-task:0610886223]
+582. **R7-582** 💡 **Waschmaschine ab 5 Nächten** Bei Familien und langen Aufenthalten den `washer`-Treffer aus `AMENITIES` automatisch als Wunsch zählen. (S) [x] Zählt bei Familien oder ab 5 Nächten von selbst als Wunsch. [dc-task:1119938315]
+583. **R7-583** 💡 **Garten oder Innenhof** Wunsch „Außenfläche zum Spielen“ für Familien aus Ausstattung und Text. `AMENITIES`. (S) [x] Schon auf main: Wunsch „Garten/Innenhof“ aus Ausstattung und Text, im Profil Familie, Hinweis bei Kindern. [dc-task:3868113334]
+584. **R7-584** 💡 **Spielplatz neben Café** Viertel-Finder wertet Spielplatz und Café im selben Block höher (Eltern sitzen, Kinder spielen). Paarnähe zweier Kategorien in `scoreAreas` (scoring.js). (M) [x] Spielplätze mit Café bis 100 m zählen in der Kategorie „Kinder“ anderthalbfach; die Zählzeile gab es schon. [dc-task:3272715052]
 
 ### Allein reisen
 
-585. **R7-585** 💡 **Absperrbares Zimmer** Bei Privatzimmern „Schloss an der Schlafzimmertür“ als Wunsch-Chip. `AMENITIES` und `WISHES`. (S)
-586. **R7-586** 💡 **Solo-Paket** Ein Chip bündelt Self-Check-in, „sicher“ in Bewertungen, Station in der Nähe und schnelle Antwortzeit. Bündel aus vorhandenen `WISHES`. (S)
-587. **R7-587** 💡 **Allein-Preis-Ehrlichkeit** Eine ganze Wohnung kostet für 1 Person fast so viel wie für 4; Panel zeigt gut bewertete Privatzimmer als Alternative: „Zimmer bei Superhost, 60 % günstiger“. Vergleich über `kind` in `rankListings`. (S)
-588. **R7-588** 💡 **Anschluss erwünscht** Gegenteil von Privatsphäre: Wer Kontakt sucht, wählt „Gastgeber vor Ort“ als Plus. Wunsch in `WISHES`. (S)
-589. **R7-589** 💡 **Check-in im Dunkeln** Ankunft nach Sonnenuntergang (lokal berechnet) plus Schlüsselbox: Hinweis „Foto der Box und des Eingangs vorher speichern“. (S)
+585. **R7-585** 💡 **Absperrbares Zimmer** Bei Privatzimmern „Schloss an der Schlafzimmertür“ als Wunsch-Chip. `AMENITIES` und `WISHES`. (S) [x] Schon auf main: Wunsch „abschließbares Zimmer“ (Ausstattung). [dc-task:3633210344]
+586. **R7-586** 💡 **Solo-Paket** Ein Chip bündelt Self-Check-in, „sicher“ in Bewertungen, Station in der Nähe und schnelle Antwortzeit. Bündel aus vorhandenen `WISHES`. (S) [x] Profil „Allein“ prüft jetzt auch sichere Gegend (Bewertungen), Station nah (Beschreibung) und schnelle Antwort. [dc-task:3601680930]
+587. **R7-587** 💡 **Allein-Preis-Ehrlichkeit** Eine ganze Wohnung kostet für 1 Person fast so viel wie für 4; Panel zeigt gut bewertete Privatzimmer als Alternative: „Zimmer bei Superhost, 60 % günstiger“. Vergleich über `kind` in `rankListings`. (S) [x] Schon auf main: soloAlternative nennt das günstigere Zimmer bei Superhost/Favorit unter „Mehr zu dieser Seite“. [dc-task:2283231455]
+588. **R7-588** 💡 **Anschluss erwünscht** Gegenteil von Privatsphäre: Wer Kontakt sucht, wählt „Gastgeber vor Ort“ als Plus. Wunsch in `WISHES`. (S) [x] Schon auf main: Wunsch „Gastgeber vor Ort“. [dc-task:3627922697]
+589. **R7-589** 💡 **Check-in im Dunkeln** Ankunft nach Sonnenuntergang (lokal berechnet) plus Schlüsselbox: Hinweis „Foto der Box und des Eingangs vorher speichern“. (S) [x] Bei Schlüsselbox und Sonnenuntergang vor 18 Uhr (Städte mit bekannter Zeitzone); die Ankunftszeit selbst ist unbekannt. [dc-task:0905325570]
 
 ### Remote-Arbeit und Geschäftsreisen
 
-590. **R7-590** 💡 **Zeitzonen-Rechner** „Dein 9-Uhr-Termin zu Hause ist dort 15 Uhr“, lokal mit `Intl.DateTimeFormat`, inklusive Hinweis auf Zeitumstellung im Zeitraum. (S)
+590. **R7-590** 💡 **Zeitzonen-Rechner** „Dein 9-Uhr-Termin zu Hause ist dort 15 Uhr“, lokal mit `Intl.DateTimeFormat`, inklusive Hinweis auf Zeitumstellung im Zeitraum. (S) [x] Auf der Unterkunftsseite, für Städte in der Zeitzonen-Tabelle des Plugins. [dc-task:1445819305]
 591. **R7-591** 💡 **Arbeitsplatz im Fotorundgang** Airbnb ordnet Fotos Räumen zu; findet StayMatch „Arbeitsbereich“ oder „Schreibtisch“, gibt es ein ✓, sonst „kein Arbeitsplatz gezeigt“. Fotodaten in `fromState`. (M)
 592. **R7-592** 💡 **Videocall-Ruhe** Mit Wunsch „Arbeiten“ zählen Tageslärm-Stichworte (Baustelle, Straße) mehr als Nachtlärm. Gewichtung in `reviewConflicts`. (S)
 593. **R7-593** 💡 **Helle Wohnung** „lichtdurchflutet“ gegen „dunkel“, „Souterrain“ als Stichwort für lange Arbeitstage. `hints.js`. (S)

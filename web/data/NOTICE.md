@@ -7,6 +7,8 @@ https://www.openstreetmap.org/copyright · https://opendatacommons.org/licenses/
 
 **Share-Alike:** Die Dateien sind eine abgeleitete Datenbank. Wer sie verändert und weitergibt, muss sie ebenfalls unter ODbL stellen und OpenStreetMap nennen. Der Code des Projekts (MIT) bleibt davon getrennt. Die Stadtseiten in `web/staedte/` sind daraus erzeugte Werke (Produced Works) und nennen die Quelle selbst.
 
+`ferien/<Jahr>.json` (Schulferien je Bundesland) stammt nicht aus OpenStreetMap, siehe `note` in der Datei; `node scripts/sync-core.mjs` erzeugt daraus `extension/ferien.js`.
+
 ## Wie die Daten entstehen (ODbL 4.6)
 
 Erzeugt mit [`scripts/prefetch-cities.mjs`](../../scripts/prefetch-cities.mjs) (Städteliste: [`scripts/cities.json`](../../scripts/cities.json)), aufbereitet mit [`scripts/city-data.mjs`](../../scripts/city-data.mjs):
