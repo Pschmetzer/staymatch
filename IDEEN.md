@@ -586,16 +586,16 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 483. [x] 🟢 Anreise aus verschiedenen Städten, günstigster gemeinsamer Zeitraum. (L) Status: PR, siehe 241 und 243 [dc-task:2689217132]
 484. 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M)
 485. 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M)
-486. 🟢 Aktivitätenplan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (L)
-487. 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M)
-488. 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M)
+486. [x] 🟢 Aktivitätenplan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (L) Status: PR – nicht hier gebaut: „Vor Ort planen“ (Vormittag, Nachmittag, Abend) im offenen PR #310, siehe 251. Wird #310 ohne Merge geschlossen, wieder öffnen. [dc-task:3419987163]
+487. [x] 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M) Status: PR – nicht hier gebaut: offene Bars in Laufweite zur gewählten Uhrzeit im offenen PR #310, siehe 253. Wird #310 ohne Merge geschlossen, wieder öffnen. [dc-task:0363345844]
+488. [x] 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M) Status: PR – nicht hier gebaut: Wetter über Open-Meteo mit Viertel-Empfehlung bei Regen ist auf `main` (#307, siehe 86), „Regenplan: Orte mit Dach“ im offenen PR #318 (siehe 258); beide sind noch nicht miteinander verbunden. Wird #318 ohne Merge geschlossen, wieder öffnen. [dc-task:3576803094]
 489. [x] 🟢 Packliste je Ziel und Aktivität. (S) Status: PR, siehe 245 [dc-task:3955414841]
-490. 🟢 Kalender-Export (`.ics`) für Check-in, Check-out, Reservierungen. (S)
-491. 🟢 Offline-Karte des Viertels für unterwegs (PWA). (M)
-492. 🟢 Reise-Rückblick: „Wie zufrieden wart ihr?“ lernt für die nächste Reise. (M)
-493. ✅ 🟢 Freunde-Profile speichern („Lena ist immer Party“). (S) Status: PR – „Freunde-Profile“: einzelne Personen merken und mit einem Antippen wieder dazuholen [dc-task:2847156581]
-494. 🟢 Mehrere Reisen verwalten und vergleichen („Barcelona vs. Lissabon“). (M)
-495. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ liefert Städte nach Gruppe, Budget und Monat. (L)
+490. [x] 🟢 Kalender-Export (`.ics`) für Check-in, Check-out, Reservierungen. (S) Status: PR – nicht hier gebaut: Anreise, Abreise und eigene Termine als .ics im offenen PR #324, siehe 280; das Plugin exportiert gebuchte Etappen schon auf `main`. Wird #324 ohne Merge geschlossen, wieder öffnen. [dc-task:3174137328]
+491. [x] 🟢 Offline-Karte des Viertels für unterwegs (PWA). (M) Status: PR – nicht hier gebaut: „Offline-Karte speichern“ (SVG ohne Straßen, weil OpenStreetMap das Herunterladen von Kacheln untersagt) im offenen PR #312, siehe 327. Wird #312 ohne Merge geschlossen, wieder öffnen. [dc-task:2075560274]
+492. [x] 🟢 Reise-Rückblick: „Wie zufrieden wart ihr?“ lernt für die nächste Reise. (M) Status: PR – nicht hier gebaut: Frage „Wie zufrieden wart ihr?“ nach der Abreise, die die Gewichte verschiebt, im offenen PR #310, siehe 250. Wird #310 ohne Merge geschlossen, wieder öffnen. [dc-task:2430814264]
+493. [x] 🟢 Freunde-Profile speichern („Lena ist immer Party“). (S) Status: PR – nicht hier gebaut: „Freunde-Profile“ im offenen PR #326, siehe 322. Wird #326 ohne Merge geschlossen, wieder öffnen. [dc-task:2661458692]
+494. [x] 🟢 Mehrere Reisen verwalten und vergleichen („Barcelona vs. Lissabon“). (M) Status: erledigt, bereits auf `main`: „Meine Reisen“ (web/app-trips.js) verwaltet bis zu 10 Reisen, „Zwei Städte direkt vergleichen“ auf /vergleich vergleicht zum Beispiel Barcelona mit Lissabon. [dc-task:2270191203]
+495. [x] 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ liefert Städte nach Gruppe, Budget und Monat. (L) Status: PR, Reisemonat auf /vergleich (Gruppe und Preislage gab es dort schon). Budget pro Person steckt im offenen PR #324 (siehe 283), „Wir wissen noch nicht wohin“ nach Stimmung im offenen PR #326; wird einer ohne Merge geschlossen, den Teil wieder öffnen. [dc-task:3787805265]
 496. ✅ 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M) Status: PR – „Wir wissen noch nicht wohin“: Stimmung wählen, das Budget grenzt die Preislage ein, die App wählt unter den drei besten Vorab-Städten [dc-task:2323995436]
 497. 🟢 Glücksrad, wenn zwei Viertel gleichauf liegen. (S)
 498. 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M)

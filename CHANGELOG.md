@@ -13,6 +13,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - „Ich war hier“: Viertel bewerten und Freunden per Link empfehlen.
 - Kurzvideo der Top-3-Viertel für den Gruppenchat.
 
+### Städtevergleich mit Reisemonat (I-495)
+- /vergleich und /en/compare: Mit gewähltem Reisemonat stehen nur Städte in der Liste, in denen es dann weder heiß noch kalt ist (grobe Richtwerte); die ausgeblendeten werden genannt.
+
 ### Viertel-Finder: vor Ort nachsehen, weitere Interessen (IDEEN 766 bis 773 und 784)
 - Neu unter „Vor Ort nachsehen“: Craft-Beer, Weinbars und Weinläden, Kaffee: Cafés mit Schwerpunkt Kaffee, Street-Art, Architektur und Denkmalschutz, Vintage und Second Hand, Plattenläden und Buchläden, Brettspiel- und Spielecafés, Anteil der Radwege
 
