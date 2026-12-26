@@ -905,7 +905,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 752. 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S)
 753. 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S)
 754. [x] 🟠 CI: Toten Links in README, PRIVACY und STORE nachgehen. (S) Status: bereits auf main: `.github/scripts/check-links.mjs` prüft alle Markdown-Dateien (auch README, PRIVACY, STORE); CI-Job „links“ ruft es wöchentlich und von Hand mit `--online` auf. [dc-task:2335214752]
-755. 🟠 CI: Tests auf Node 22 und 24. (S)
+755. [x] 🟠 CI: Tests auf Node 22 und 24. (S) Status: bereits auf main: die Matrix in `.github/workflows/ci.yml` läuft auf Node 22, 24 und 26. [dc-task:0938689648]
 756. 🟠 CI: Größengrenze für `app.js` und `index.html`, damit die Seite schlank bleibt. (S)
 757. 🟠 Feste Zahlen (800, 1200, 1500, 0.075, 30 Min.) als benannte Konstanten an einer Stelle. (S)
 758. 🟠 `run()` in `app.js` aufteilen: Daten laden, bewerten, anzeigen. (S)
