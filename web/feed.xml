@@ -22,6 +22,33 @@
 &lt;li&gt;Plugin: Alt+Shift+P springt ins Panel und zurück.&lt;/li&gt;
 &lt;li&gt;Live geladene Städte liegen komprimiert in IndexedDB; es passen deutlich mehr hinein.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.&lt;/li&gt;
+&lt;li&gt;Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.&lt;/li&gt;
+&lt;li&gt;Gruppen-Abstimmung: Link aus dem Plugin auf staymatch.pro/abstimmung, jede Person stimmt ab, ohne Server.&lt;/li&gt;
+&lt;li&gt;Plugin: Ausstattungs-Zeile, Antwortrate und „Gastgeber seit“; in wie vielen Bewertungen ein Mangel steht.&lt;/li&gt;
+&lt;li&gt;Plugin: Neuere Bewertungen zählen mehr. Behoben: „Mai 2026“ im Kopf einer Bewertung verneinte die nächste Zeile.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.&lt;/li&gt;
+&lt;li&gt;Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).&lt;/li&gt;
+&lt;li&gt;In Barcelona, Málaga und Palma zählen Strände stärker. Sehenswürdigkeiten mit Wikidata-Eintrag zählen etwas mehr.&lt;/li&gt;
+&lt;li&gt;Vorbereitet für die nächste Datenauffrischung: Parks nach Fläche, Lärm durch Hauptstraßen und Gleise, lange geöffnete Bars, Bekanntheit nach Wikidata-Sitelinks.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Spiele auf der Suchseite (R7-651 bis R7-653)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.&lt;/li&gt;
+&lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;
@@ -80,6 +107,11 @@
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: „Nie“ und „lieber nicht“ gelten ab einer festen Anzahl im Umkreis (bei 800 m: Bars 15, Clubs 5, sonst 30) statt relativ zur lautesten Ecke der Stadt; die Zahl steht im ⚙️-Feld. Dadurch fallen meist deutlich mehr Viertel weg.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Eine neu eingetragene Stadt wird beim Neuladen nicht mehr von &lt;code&gt;?c=&lt;/code&gt; überschrieben.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Website (R7-356, R7-363)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Das Favicon hat in dunklen Tab-Leisten einen hellen Rand.&lt;/li&gt;
+&lt;li&gt;Stadtseiten, Viertel-Finder und Datenschutzseiten nennen die Markeninhaber von Airbnb und Chrome.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Plugin-Parser (R6-92 bis R6-101)&lt;/h3&gt;
 &lt;ul&gt;
