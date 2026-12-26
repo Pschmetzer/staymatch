@@ -48,6 +48,13 @@
     'Vorausgefüllt sind grobe, ungeprüfte Richtwerte für den Flughafen {code}. Bitte mit den aktuellen Preisen vergleichen.': 'Pre-filled with rough, unchecked guide values for {code} airport. Please compare with current prices.',
     'Für diese Stadt sind keine Richtwerte hinterlegt: Preise selbst eintragen.': 'No guide values are stored for this city: enter the prices yourself.',
     'Verbindung vom Flughafen ins Viertel (Google Maps)': 'Route from the airport to the area (Google Maps)',
+    'Gepäck abstellen bei früher Ankunft': 'Storing luggage after an early arrival',
+    'Check-in ist meist erst am Nachmittag. Frag zuerst beim Gastgeber, sonst hilft ein Schließfach.': 'Check-in is usually not until the afternoon. Ask your host first; otherwise a locker helps.',
+    'Schließfächer in der Nähe suchen': 'Find lockers nearby',
+    'Schließfach': 'Locker',
+    'Laut OpenStreetMap. Größe, Preis und Öffnungszeit bitte vorher prüfen.': 'According to OpenStreetMap. Check size, price and opening hours beforehand.',
+    'Im Umkreis von 3 km ist nichts eingetragen. Große Bahnhöfe haben oft trotzdem Schließfächer.': 'Nothing is mapped within 3 km. Large stations often have lockers anyway.',
+    'Gepäckaufbewahrung auf Google Maps suchen': 'Search luggage storage on Google Maps',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

@@ -134,7 +134,10 @@
     }).filter(Boolean).sort((a, b) => a.total - b.total);
   }
 
-  const api = { AIRPORTS, transferOptions, CITY_CC, emergencyFor, distM, places, healthQuery, walkQuery, safeRoute, startPoints };
+  // ---- Gepäckaufbewahrung (IDEEN 279): Schließfächer und Gepäckabgaben aus OSM ----
+  const luggageQuery = p => `[out:json][timeout:25];(nwr["amenity"~"^(luggage_locker|left_luggage)$"]${around(p, 3000)};nwr["shop"="luggage_locker"]${around(p, 3000)};nwr["amenity"="locker"]["locker:type"="luggage"]${around(p, 3000)};);out center 60;`;
+
+  const api = { luggageQuery, AIRPORTS, transferOptions, CITY_CC, emergencyFor, distM, places, healthQuery, walkQuery, safeRoute, startPoints };
   root.StayMatchWay = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -260,6 +263,16 @@
       make('p', { className: 'hint', textContent: d.airport ? t('Vorausgefüllt sind grobe, ungeprüfte Richtwerte für den Flughafen {code}. Bitte mit den aktuellen Preisen vergleichen.', { code: d.airport }) : t('Für diese Stadt sind keine Richtwerte hinterlegt: Preise selbst eintragen.') }),
       make('p', {}, link(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent((d.airport ? d.airport + ' ' : '') + 'airport ' + v.geo.name)}&destination=${a.lat},${a.lon}&travelmode=transit`, t('Verbindung vom Flughafen ins Viertel (Google Maps)'))));
     draw();
+  });
+
+  // ---- Gepäckaufbewahrung bei früher Ankunft (IDEEN 279) ----
+  part('wayLuggage', t('Gepäck abstellen bei früher Ankunft'), (body, v, a) => {
+    body.append(make('p', { textContent: t('Check-in ist meist erst am Nachmittag. Frag zuerst beim Gastgeber, sonst hilft ein Schließfach.') }));
+    loader(body, t('Schließfächer in der Nähe suchen'), async () => {
+      const list = places(await overpass(luggageQuery(a)), a, 8);
+      return { nodes: list.length ? [placeList(list, t('Schließfach'))] : [], msg: list.length ? t('Laut OpenStreetMap. Größe, Preis und Öffnungszeit bitte vorher prüfen.') : t('Im Umkreis von 3 km ist nichts eingetragen. Große Bahnhöfe haben oft trotzdem Schließfächer.') };
+    });
+    body.append(make('p', {}, link(`https://www.google.com/maps/search/luggage+storage/@${a.lat},${a.lon},15z`, t('Gepäckaufbewahrung auf Google Maps suchen'))));
   });
 
   // ---------- Zeichnen ----------

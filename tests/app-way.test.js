@@ -103,3 +103,12 @@ test('278: Seite rechnet mit Richtwerten und eigenen Preisen', () => {
   taxi.value = '2'; taxi.dispatchEvent(new w.Event('input'));
   assert.match(box.querySelector('li').textContent, /^Taxi: 4,00.*am günstigsten/);
 });
+
+test('279: Schließfächer nach Klick, leere Antwort mit Hinweis', async () => {
+  const w = boot(q => q.includes('luggage_locker') ? [{ lat: 41.401, lon: 2.16, tags: { amenity: 'luggage_locker', name: 'Locker Sants', opening_hours: '24/7' } }] : []);
+  button(w, '#wayLuggage').click(); await tick();
+  assert.match(w.document.getElementById('wayLuggage').textContent, /Locker Sants.*24\/7/);
+  const empty = boot(() => []);
+  button(empty, '#wayLuggage').click(); await tick();
+  assert.match(empty.document.getElementById('wayLuggage').textContent, /nichts eingetragen/);
+});
