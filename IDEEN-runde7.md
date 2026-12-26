@@ -797,7 +797,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Allein reisen
 
-585. **R7-585** 💡 **Absperrbares Zimmer** Bei Privatzimmern „Schloss an der Schlafzimmertür“ als Wunsch-Chip. `AMENITIES` und `WISHES`. (S)
+585. **R7-585** 💡 **Absperrbares Zimmer** Bei Privatzimmern „Schloss an der Schlafzimmertür“ als Wunsch-Chip. `AMENITIES` und `WISHES`. (S) [x] Schon auf main: Wunsch „abschließbares Zimmer“ (Ausstattung). [dc-task:3633210344]
 586. **R7-586** 💡 **Solo-Paket** Ein Chip bündelt Self-Check-in, „sicher“ in Bewertungen, Station in der Nähe und schnelle Antwortzeit. Bündel aus vorhandenen `WISHES`. (S)
 587. **R7-587** 💡 **Allein-Preis-Ehrlichkeit** Eine ganze Wohnung kostet für 1 Person fast so viel wie für 4; Panel zeigt gut bewertete Privatzimmer als Alternative: „Zimmer bei Superhost, 60 % günstiger“. Vergleich über `kind` in `rankListings`. (S)
 588. **R7-588** 💡 **Anschluss erwünscht** Gegenteil von Privatsphäre: Wer Kontakt sucht, wählt „Gastgeber vor Ort“ als Plus. Wunsch in `WISHES`. (S)
