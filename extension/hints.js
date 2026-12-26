@@ -422,6 +422,17 @@
       return [{ data, weight: heavy(e) * (weighted + Math.max(0, e.n - n)) }];
     }).sort((a, b) => b.weight - a.weight).map(x => x.data);
   }
+  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
+  const MONTHS = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
+  const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
+  const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
+  const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
+  function reviewDate(text, now = Date.now()) {
+    const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
+    if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
+    if (!abs) return null;
+    return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
+  }
   // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
   function reviewMentions(texts, max = 3) {
     const count = new Map();

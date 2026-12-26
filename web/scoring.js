@@ -806,11 +806,12 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, currency, ppl, wishes, areas }) {
+  function tripOf({ city, checkin, checkout, nights, budget, currency, ppl, wishes, areas, pois = [], r = RADIUS.area }) {
     return { savedAt: Date.now(), city, checkin, checkout, nights, budget, currency: CURRENCIES[curCode(currency)][0], people: ppl.map(p => cleanPerson(p)), wishes,
       areas: areas.map(a => {
-        const j = a.group.scores.indexOf(a.group.min);
-        return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };
+        // R8-A9: die erste Sehenswürdigkeit aus „In der Nähe“ geht ans Plugin (bridge.js begrenzt Länge und Werte)
+        const j = a.group.scores.indexOf(a.group.min), top = highlightGroups(a, pois, ['sights'], r)[0]?.[1][0];
+        return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null, ...(top && { poi: top.name, poiM: Math.round(distM(a, top)) }) };
       }) };
   }
 

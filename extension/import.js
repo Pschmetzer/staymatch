@@ -53,7 +53,7 @@
   const TRIP_FIELDS = {
     savedAt: num, city: str(80), checkin: str(10), checkout: str(10), nights: num, budget: num, wishes: strs(30, 40),
     people: v => Array.isArray(v) ? v.slice(0, 30).map(p => isObj(p) ? pick({ name: str(40), type: str(20) }, p) : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined).filter(Boolean) : undefined,
-    areas: v => Array.isArray(v) ? v.filter(isObj).slice(0, 300).map(a => pick({ name: str(80), lat: num, lon: num, total: num, min: num, minName: str(40), scores: x => Array.isArray(x) && x.length <= 30 && x.every(n => num(n) !== undefined) ? x.map(Number) : undefined }, a)).filter(a => a.total !== undefined) : undefined,
+    areas: v => Array.isArray(v) ? v.filter(isObj).slice(0, 300).map(a => pick({ name: str(80), lat: num, lon: num, total: num, min: num, minName: str(40), poi: str(60), poiM: num, scores: x => Array.isArray(x) && x.length <= 30 && x.every(n => num(n) !== undefined) ? x.map(Number) : undefined }, a)).filter(a => a.total !== undefined) : undefined,
   };
 
   // Datei vor dem Lesen auf Größe prüfen (File.size), dann Text liefern
