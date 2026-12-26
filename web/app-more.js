@@ -97,12 +97,15 @@
     $('status').focus();
   };
   addEventListener('staymatch:run', () => { missBox.hidden = true; });
+  let missTimer = null; // die Leiste liegt über der Seite: nach einer Weile gehen, aber nie unter dem Fokus weg
+  const missExpire = () => { clearTimeout(missTimer); missTimer = setTimeout(() => { if (missBox.contains(document.activeElement)) missExpire(); else missBox.hidden = true; }, 12000); };
   function missApply(k, dir) {
     const label = SM.LABELS[k][1], ppl = A.people();
     const msg = dir > 0 ? t('Gemerkt: „{label}“ zählt jetzt stärker. Die Liste wird neu gewertet.', { label }) : t('Gemerkt: „{label}“ zählt jetzt weniger. Die Liste wird neu gewertet.', { label });
     A.offerUndo(msg);
     A.setPeople(SM.missAdjust(ppl, k, dir));
     missText.textContent = msg; missBox.hidden = false; missBox.querySelector('button').focus();
+    missExpire();
   }
   function missToggle(btn) {
     const art = btn.closest('article'), open = art.querySelector('.missbox');
