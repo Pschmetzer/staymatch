@@ -16,6 +16,9 @@
     const stem = loc.replace(/(?:iu|ie|u|e)$/, '');
     return stem !== loc && stem.length >= 4 && stem === name.replace(/[aeo]$/, '');
   };
+  const borderText = area => area.border
+    ? t('rank.area.between', { a: area.border[0].name, at: area.border[0].total, b: area.border[1].name, bt: area.border[1].total })
+    : t('rank.area.border');
   const NAME_MAX_M = 30000; // Namensabgleich: weiter weg als das ist es eine andere Stadt
   // Viertel-Wert: nächstes Viertel aus dem Viertel-Finder (Koordinaten), sonst Namensabgleich.
   // Namensabgleich: genau gleicher Name zuerst; Teilnamen nur als ganze Wörter und nur mit ≥ 4 Zeichen
@@ -32,7 +35,9 @@
         // R5-111: liegt auch das zweitnächste Viertel im Umkreis, zählt der Wert nach Abstand gewichtet (Name bleibt der des nächsten)
         let total = best.total;
         if (next && second <= RADIUS.match) { const a = 1 / Math.max(bd, 50), b = 1 / Math.max(second, 50); total = Math.round((best.total * a + next.total * b) / (a + b)); }
-        return { ...best, total, dist: Math.round(bd), ...(second - bd < 250 ? { nearBorder: true } : {}) };
+        // A24: bei Grenzlage beide Viertel mit ihrem eigenen Wert nennen (nur wenn sie verschieden heißen)
+        const near = second - bd < 250;
+        return { ...best, total, dist: Math.round(bd), ...(near ? { nearBorder: true } : {}), ...(near && next.name !== best.name ? { border: [best, next].map(a => ({ name: a.name, total: a.total })) } : {}) };
       }
     }
     const loc = norm(listing.locality);
@@ -94,6 +99,8 @@
     const m = 20, n = count || 0;
     return (value * n + prior * m) / (n + m);
   }
+  // R7-503: Bayes-Sterne (wie in ratingScore), damit wenige Bewertungen nicht so viel zählen
+  const bayesStars = (value, count) => bayes(value, count, 4.6);
   // R5-104: spread = { lo, hi } sind das 10. und 90. Perzentil der Seite. Dann zählt zur festen Skala zur Hälfte
   // die Lage in der Seite (sonst liegen 4,7 bis 4,95 fast gleichauf). Die Mindestbreite hält winzige Abstände klein.
   const MIN_SPREAD = 0.2;
@@ -111,16 +118,18 @@
   };
 
   // R6-135: gespeichert wird nur, wie viele Bewertungstexte gelesen wurden und wie viele davon doppelt sind
-  const reviewDupStats = texts => ({ n: texts.length, dup: texts.length - new Set(texts.map(x => norm(x))).size });
+  // R7-537: mono = kurz und nur eine Sprache; hints.js lädt nach rank.js, darum erst beim Aufruf holen
+  const reviewDupStats = texts => ({ n: texts.length, dup: texts.length - new Set(texts.map(x => norm(x))).size,
+    ...(root.StayMatchHints?.monoShort(texts) ? { mono: true } : {}) });
 
   // Nr. 201: grobe Heuristik, KEIN Beweis. Nur ein Hinweis zum Gegenprüfen.
   function fakeReviewHint(l) {
     if (l.rating == null) return null;
     const n = l.reviewCount || 0;
-    if (l.rating >= 4.95 && n > 0 && n < 8) return t('rank.fake.top', { n });
     const s = Array.isArray(l.reviewTexts) ? reviewDupStats(l.reviewTexts) : l.reviewDup;
-    if (s && s.n >= 6 && s.dup / s.n >= 0.3) return t('rank.fake.dup');
-    return null;
+    const hint = l.rating >= 4.95 && n > 0 && n < 8 ? t('rank.fake.top', { n }) : s && s.n >= 6 && s.dup / s.n >= 0.3 ? t('rank.fake.dup') : null;
+    // R7-537: eine Sprache und kurze Texte verstärken einen Verdacht, lösen aber allein keinen aus
+    return hint && s?.mono ? `${hint}. ${t('rank.fake.mono')}` : hint;
   }
 
   // Nr. 291: Betrugsmuster als vorsichtige Warnung; erwartet die Funktion scamSignals aus parse.js oder eigene Liste
@@ -382,9 +391,12 @@
   };
   // hints.js wird im Browser nach rank.js geladen, deshalb erst beim Aufruf holen
   const H = () => root.StayMatchHints || (require('./hints.js'), root.StayMatchHints);
-  function reviewConflicts(hints, wishes) {
+  // R7-519: Airbnbs Teilnote (von der Unterkunftsseite) schlägt den Wunsch „sauber“, auch ohne Klage im Text
+  const CLEAN_MIN = 4.6;
+  function reviewConflicts(hints, wishes, sub) {
     const out = [];
     for (const k of wishes || []) {
+      if (k === 'clean' && sub?.clean != null && sub.clean < CLEAN_MIN) out.push(t('rank.rw.subClean', { v: sepNum(sub.clean, 1) }));
       const w = REVIEW_WISHES[k]; if (!w || !hints?.length) continue;
       const bad = H().findWarning(hints, w[1]);
       if (bad) out.push(t('rank.rw.conflict', { w: w[0], bad: bad.replace('⚠️ ', '') }));
@@ -618,7 +630,7 @@
 
     if (area) { why.push(from('finder', t('rank.area.why', { name: area.name, total: area.total, who: t(solo ? 'rank.area.you' : 'rank.area.group'), approx: area.approx ? t('rank.area.approxSuffix') : '' }))); short.why.push(t('rank.area.short', { total: area.total })); }
     if (area?.approx) warn.push(from('finder', t('rank.area.approx')));
-    else if (area?.nearBorder) info.push(from('finder', t('rank.area.border')));
+    else if (area?.nearBorder) info.push(from('finder', borderText(area)));
     if (!solo && area?.minName && area.min < 40) warn.push(from('finder', t('rank.area.minName', { name: area.minName, min: area.min })));
     // A10: Zufriedenheit je Mitreisendem (nur wenn Namen und Werte zusammenpassen, sonst nichts erfinden)
     const who = Array.isArray(ctx.travellers) ? ctx.travellers : [];
@@ -631,6 +643,7 @@
       (parts.rating < 0.35 ? short.warn : short.why).push(`⭐ ${sepNum(l.rating, 2)}`);
     } else if (l.isNew) { warn.push(t('rank.rating.new')); short.warn.push(t('rank.rating.newShort')); }
     else { warn.push(t('rank.rating.unread')); short.warn.push(t('rank.rating.unreadShort')); }
+    for (const c of reviewConflicts(null, ctx.wishes, known?.subRatings)) warn.push(from('room', c)); // R7-519: Teilnote von der Unterkunftsseite
     for (const x of wish.hit) why.push(wish.fromPage.includes(x) ? from('room', `✓ ${x}`) : `✓ ${x}`);
     for (const x of wish.miss) { const line = t('rank.wish.miss', { x }); warn.push(wish.fromPage.includes(x) ? from('room', line) : line); short.warn.push(x); }
     const fake = fakeReviewHint(l);
@@ -908,7 +921,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
+    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, borderText, ratingScore, bayesStars, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
