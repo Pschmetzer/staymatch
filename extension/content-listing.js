@@ -542,8 +542,12 @@
     // R7-649: Stammwohnung festlegen (höchstens eine, ein neuer Klick ersetzt sie)
     const isHome = ctx.home?.id === item.id;
     const setHome = async () => {
-      const next = isHome ? null : { id: item.id, title: String(item.title || '').slice(0, 120), lat: item.lat ?? null, lon: item.lon ?? null };
-      if (next) await chrome.storage.local.set({ home: next }); else await chrome.storage.local.remove('home');
+      // Stand frisch lesen: ein anderer Tab kann inzwischen eine andere Stammwohnung gesetzt haben
+      const { home: cur = null } = await chrome.storage.local.get('home');
+      let next = { id: item.id, title: String(item.title || '').slice(0, 120), lat: item.lat ?? null, lon: item.lon ?? null };
+      if (isHome) next = cur?.id === item.id ? null : cur;
+      if (!isHome) await chrome.storage.local.set({ home: next }); else if (cur?.id === item.id) await chrome.storage.local.remove('home');
+      if (!location.pathname.includes(item.id)) return; // inzwischen weitergeblättert
       roomPanel({ ...item, note: note.value }, area, { ...ctx, home: next });
     };
     // R7-518: nur eine lokale Erinnerung; die Seite öffnest du selbst, der Preisverlauf vergleicht dann

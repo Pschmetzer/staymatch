@@ -609,9 +609,16 @@
       return v <= 24 ? v + (+m || 0) / 60 : null;
     };
     const out = {};
-    const i = t.match(new RegExp(/(?:check[- ]?in|anreise|arrivée|llegada)[^\d\n]{0,25}/.source + TIME + `(?:${RANGE}${TIME})?`, 'i'));
-    if (i) { out.checkinFrom = hour(i[1], i[2], i[3] || i[6]); if (i[4]) out.checkinUntil = hour(i[4], i[5], i[6]); }
-    const o = t.match(new RegExp(/(?:check[- ]?out|abreise|départ|salida)[^\d\n]{0,25}/.source + TIME, 'i'));
+    // Uhrzeit darf in der nächsten Zeile stehen („Check-in:\n16:00“), dort aber nur nach „ab“, „bis“ und Ähnlichem
+    const GAP = /(?:[ \t]*:?[ \t]*\n[ \t]*(?:(?:ab|nach|von|bis|vor|after|from|before|by)[ \t]+)?|[^\d\n]{0,25})/.source;
+    const i = t.match(new RegExp(`(${/(?:check[- ]?in|anreise|arrivée|llegada)/.source}${GAP})${TIME}(?:${RANGE}${TIME})?`, 'i'));
+    if (i) {
+      const [, label, h1, m1, a1, h2, m2, a2] = i;
+      // „Check-in bis 22 Uhr“ nennt nur das Ende
+      if (h2) { out.checkinFrom = hour(h1, m1, a1 || a2); out.checkinUntil = hour(h2, m2, a2); }
+      else out[/(?<![\p{L}])(?:bis|before|until|by|vor|spätestens)[\s:]*$/iu.test(label) ? 'checkinUntil' : 'checkinFrom'] = hour(h1, m1, a1);
+    }
+    const o = t.match(new RegExp(/(?:check[- ]?out|abreise|départ|salida)/.source + GAP + TIME, 'i'));
     if (o) out.checkoutBy = hour(o[1], o[2], o[3]);
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
   }

@@ -96,20 +96,25 @@ function profile(all) {
   const prof = extraKeys.quick?.profile; // R7-597: Geschmack des gewählten Wunsch-Profils
   const items = window.StayMatchRank.tasteItemsFor(all, prof);
   const liked = items.filter(i => i.vote === 1);
-  if (!liked.length) return [t('popup.profile.empty')];
+  // Dieselben Eingaben wie die Wertung: mit der Liste eines Partners, ohne gestrichene Orte
+  const gone = new Set((extraKeys.tasteIgnore || []).map(x => String(x).toLowerCase()));
+  const basis = window.StayMatchRank.mergeTaste(all, extraKeys.partnerTaste?.items).map(i => gone.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i);
+  const learned = window.StayMatchRank.buildTaste(basis, prof);
+  if (!learned) return [t('popup.profile.empty')];
   // R7-650: jeder gelernte Schluss steht einzeln da und lässt sich streichen (Preis je Währung wie im Ranking)
   const R0 = window.StayMatchRank;
   const off = extraKeys.tasteOff || [];
-  const taste = R0.dropTaste(R0.buildTaste(items), off) || {};
+  const taste = R0.dropTaste(learned, off);
   // Ab welcher Note das Ranking 👍 erwartet: Median minus 0,05 (rank.js buildTaste), nicht der Durchschnitt
   const r = taste.minRating;
   const prices = Object.entries(taste.avgPricePerNightByCurrency || {}).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c })).join(' · ');
-  const disliked = [...(taste.dislikedLocalities || []), ...(taste.dislikedKinds || []).map(k => t('popup.kind.' + k))];
+  const disliked = [...(taste.dislikedLocalities || []), ...(taste.dislikedKinds || []).map(k => t('popup.taste.' + k)),
+    ...Object.entries(taste.dislikedPricePerNightByCurrency || {}).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c }))];
   const facts = [
     ['price', prices],
     ['rating', r != null && t('popup.minRating', { r: I18n.dec(r.toFixed(2)) })],
-    ['kind', R0.learnedKinds(taste).map(k => t('popup.kind.' + k)).join(', ')],
-    ['lux', taste.luxShare >= 0.5 && t('popup.kind.lux')],
+    ['kind', R0.learnedKinds(taste).map(k => t('popup.taste.' + k)).join(', ')],
+    ['lux', taste.luxShare >= 0.5 && t('popup.taste.lux')],
     ['dislike', disliked.length > 0 && t('popup.disliked', { list: disliked.join(', ') })],
   ].filter(([, text]) => text);
   const setOff = async next => { await chrome.storage.local.set({ tasteOff: next }); extraKeys.tasteOff = next; render(); };
@@ -677,7 +682,7 @@ async function wipe(k, backup) {
     zwischenspeicher: I.WIPE.zwischenspeicher,
     reise: I.WIPE.reise,
     // R7 E: „Reise vergessen“: Reise, Sammlung und die Unterkünfte mit diesem Anreisedatum; der Rest bleibt
-    'diese reise': x => x === 'trip' || x === 'pot' || x === 'pool' || x === 'lastSearch' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
+    'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
     alles: x => x !== 'settings',
   }[k];
   const del = keys.filter(pick);

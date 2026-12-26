@@ -321,13 +321,13 @@
     const pot = sp.flexible ? null : R.potBudget(stored.pot, items, { checkin: sp.checkin, nights });
     const potValue = pot?.budget && pageCurrency ? R.convertCurrency(pot.budget, '€', pageCurrency) : null;
     const ctx = { ownBed: !!quick.ownBed, couples: !!quick.couples, children: sp.children, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.dropTaste(R.buildTaste(tasteItems, quick.profile), stored.tasteOff), seen, disliked, known, wishes: quick.wishes, aiWords: stored.myWarnWords || [], aiPoints: settings.aiPoints === true };
-    if (pot) ctx.pot = pot;
+    if (pot) ctx.pot = { ...pot, applied: !!potValue };
     ctx.homeId = stored.home?.id || null;
     if (potValue) Object.assign(ctx, { budget: potValue, tripNights: null, budgetPerNight: null, budgetCurrency: pageCurrency, budgetFrom: null });
     const ranked = R.rankListings(listings, ctx);
     // R7-649: „nicht in den Ergebnissen“ nur, wenn die Suche in der Nähe der Stammwohnung liegt (sonst suchst du eine andere Stadt)
     const home = stored.home;
-    const near = home && (!Number.isFinite(home.lat) || allSeen.some(l => Number.isFinite(l.lat) && window.StayMatchCore.distM(home, l) <= 30e3));
+    const near = home && Number.isFinite(home.lat) && Number.isFinite(home.lon) && allSeen.some(l => Number.isFinite(l.lat) && window.StayMatchCore.distM(home, l) <= 30e3);
     const homeMissing = near && !allSeen.some(l => String(l.id) === String(home.id)) ? home : null;
     // R7 E: Merklisten von Freunden („Lena mag das“), nur aus dem, was du im Popup eingefügt hast
     const fl = stored.friendLikes || {};
@@ -796,8 +796,8 @@
       lacking.length ? h('div', { class: 'err muted' }, SMC.warnText(t('search.lacking', { list: lacking.join(', ') }))) : null,
       budgetRow,
       trip?.budget ? null : budgetModeUi,
-      ctx.pot ? h('div', { class: 'muted', role: 'status' }, ctx.pot.budget
-        ? t('search.pot.line', { budget: R.money(ctx.budget || ctx.pot.budget, ctx.budget ? ctx.budgetCurrency : '€'), rest: R.money(ctx.pot.rest, '€') }) + (ctx.pot.saved > 0 ? t('search.pot.saved', { saved: R.money(ctx.pot.saved, '€') }) : '')
+      ctx.pot ? h('div', { class: 'muted', role: 'status' }, ctx.pot.budget && !ctx.pot.applied ? t('search.pot.noRate', { budget: R.money(ctx.pot.budget, '€') }) : ctx.pot.budget
+        ? t('search.pot.line', { budget: R.money(ctx.budget, ctx.budgetCurrency), rest: R.money(ctx.pot.rest, '€') }) + (ctx.pot.saved > 0 ? t('search.pot.saved', { saved: R.money(ctx.pot.saved, '€') }) : '')
         : t('search.pot.empty'), ctx.pot.unknown ? t('search.pot.unknown', { n: ctx.pot.unknown }) : '') : null,
       ctx.budgetFrom ? h('div', { class: 'muted' }, t('search.budget.converted', { from: R.money(ctx.budgetFrom.value, ctx.budgetFrom.currency), to: R.money(ctx.budget || ctx.budgetPerNight, ctx.budgetCurrency) })) : null,
       !trip?.budget && !quick.budgetNight && lastView.priceMax ? h('button', { onclick: () => setQuick({ budgetNight: lastView.priceMax, budgetMode: 'night', budgetTotal: null, budgetCurrency: pageCur }) }, t('search.budget.fromFilter', { v: `${lastView.priceMax}${pageCur ? ' ' + pageCur : ''}` })) : null,
@@ -1062,6 +1062,9 @@
   // R6-43: Änderungen aus anderen Tabs und dem Popup in den gelesenen Stand übernehmen
   chrome.storage.onChanged?.addListener(changes => {
     if (!cache) return;
+    // Topf, Stammwohnung und gestrichene Schlüsse ändern die Wertung: nach dem Übernehmen neu rechnen
+    const again = ['pot', 'home', 'tasteOff'].some(k => k in changes);
+    if (again) queueMicrotask(() => { if (cache) rescore(); });
     for (const [k, c] of Object.entries(changes)) {
       if (k.startsWith('l:')) {
         const id = k.slice(2), rest = cache.items.filter(i => i.id !== id);

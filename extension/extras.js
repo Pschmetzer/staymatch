@@ -378,8 +378,8 @@
   // sec: { desc, rules, amen, host, book }  (reine Texte)
   // R7-641: Mindestaufenthalt aus Hausregeln, Beschreibung oder Buchungsbereich (nur Angaben von 2 bis 30 Nächten)
   function minNights(text) {
-    const m = S(text).match(/(?:mindestaufenthalt|mindestbuchung|mindestens|minimum stay|min(?:imum|\.)? of|séjour minimum|estancia mínima|soggiorno minimo)(?:\s+(?:von|of|beträgt|is|de|di))?[\s:]*(\d{1,2})\s*(?:nächte|nachte|nights?|nuits?|noches?|notti)/i)
-      || S(text).match(/(\d{1,2})[\s-]*(?:nächte|nights?)\s+(?:mindestaufenthalt|minimum)/i);
+    const m = S(text).match(/(?:mindestaufenthalt|mindestbuchung|mindestens|minimum stay|min(?:imum|\.)? of|séjour minimum|estancia mínima|soggiorno minimo)(?:\s+(?:von|of|beträgt|is|de|di))?[\s:]*(?<!\d)(\d{1,2})\s*(?:nächte|nachte|nights?|nuits?|noches?|notti)/i)
+      || S(text).match(/(?<!\d)(\d{1,2})[\s-]*(?:nächte|nights?)\s+(?:mindestaufenthalt|minimum)/i);
     const n = m ? +m[1] : 0;
     return n >= 2 && n <= 30 ? n : null;
   }
@@ -1016,15 +1016,19 @@
   const booked = items => (items || []).filter(i => i.booked).sort((a, c) => S(a.booked.checkin).localeCompare(S(c.booked.checkin)));
   function stageLink(a, b) {
     if (!a.booked?.checkout || a.booked.checkout !== b.booked?.checkin) return null;
-    const out = a.houseRules?.checkoutBy, from = b.houseRules?.checkinFrom, until = b.houseRules?.checkinUntil;
-    if (out == null || from == null) return null;
+    const out = a.houseRules?.checkoutBy, from = b.houseRules?.checkinFrom ?? null;
+    let until = b.houseRules?.checkinUntil ?? null;
+    if (out == null || (from == null && until == null)) return null;
+    const closes = until; // Anzeige wie im Inserat; „16 bis 0 Uhr“ endet für den Vergleich am nächsten Tag
+    if (until != null && from != null && until <= from) until += 24;
     const known = [a.lat, a.lon, b.lat, b.lon].every(Number.isFinite);
     const drive = known ? Math.round(distM(a, b) * 1.3 / 70000 * 2) / 2 : null;
     const arrive = out + (drive || 0);
-    const problem = arrive > (until ?? 24) ? 'late' : from - arrive >= 1 ? 'wait' : null;
+    // ohne Fahrzeit kein Urteil
+    const problem = drive == null ? null : arrive > (until ?? 24) ? 'late' : from != null && from - arrive >= 1 ? 'wait' : null;
     const parts = [tr('extras.chain.out', { t: clock(out) }), drive == null ? tr('extras.chain.noDrive') : drive ? tr('extras.chain.drive', { h: sep(drive) }) : null,
-      tr('extras.chain.in', { t: clock(from) })].filter(Boolean);
-    const verdict = problem === 'late' ? tr('extras.chain.late', { t: clock(until ?? 24) }) : problem === 'wait' ? tr('extras.chain.wait', { h: sep(Math.round((from - arrive) * 2) / 2) }) : drive == null ? '' : tr('extras.chain.ok');
+      from != null ? tr('extras.chain.in', { t: clock(from) }) : tr('extras.chain.until', { t: clock(closes) })].filter(Boolean);
+    const verdict = problem === 'late' ? tr('extras.chain.late', { t: clock(closes ?? 24) }) : problem === 'wait' ? tr('extras.chain.wait', { h: sep(Math.round((from - arrive) * 2) / 2) }) : drive == null ? '' : tr('extras.chain.ok');
     return { problem, text: parts.join(', ') + (verdict ? ` (${verdict})` : '') };
   }
   function chainNotes(items) {

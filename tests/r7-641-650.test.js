@@ -54,7 +54,7 @@ const D = require('./helpers/dom.js');
 test.after(D.closeAll);
 test('R7-642/649 Suchpanel: Topf-Zeile und fehlende Stammwohnung', { skip: !D.JSDOM && 'jsdom fehlt' }, async () => {
   const { makePage, chromeMock, searchBody, shadow, until } = D;
-  const chrome = chromeMock({ home: { id: '999', title: 'Meine Bude' }, pot: { total: 2000, nights: 10, from: '2027-05-01' } });
+  const chrome = chromeMock({ home: { id: '999', title: 'Meine Bude', lat: 41.4, lon: 2.16 }, pot: { total: 2000, nights: 10, from: '2027-05-01' } });
   const { doc } = makePage({ body: searchBody(), url: 'https://www.airbnb.de/s/Rom/homes?checkin=2027-05-01&checkout=2027-05-06', chrome });
   const text = await until(() => { const s = shadow(doc, 'sm-search')?.textContent; return s && /Budget-Topf/.test(s) && s; });
   assert.match(text, /Aus deinem Budget-Topf: 1\.000 € für diese Etappe/);
@@ -89,4 +89,20 @@ test('R7-650 Popup: Schluss streichen und zurücksetzen', { skip: !D.JSDOM && 'j
   set('potTotal', '');
   await D.until(() => !chrome.data.pot);
   assert.equal(chrome.data.pot, undefined);
+});
+
+test('Review #292: Mindestnächte, Check-in-Zeiten und Wechsel', () => {
+  assert.equal(X.roomExtras({ book: '120-night minimum' }).minNights, null);
+  assert.equal(X.roomExtras({ rules: 'Minimum stay: 120 nights' }).minNights, null);
+  const t = s => P.houseRules(s);
+  assert.deepEqual([t('Check-in:\n16:00 – 20:00\nCheck-out:\n11:00').checkinFrom, t('Check-out:\n11:00').checkoutBy], [16, 11]);
+  for (const s of ['Check-in bis 22 Uhr', 'Check-in before 10 PM']) assert.deepEqual([t(s).checkinFrom, t(s).checkinUntil], [undefined, 22], s);
+  assert.equal(t('Check-in: flexibel\n22 Uhr Nachtruhe').checkinFrom, undefined);
+  const stage = (checkin, checkout, rules, lat) => ({ booked: { checkin, checkout }, houseRules: rules, lat, lon: lat == null ? null : 0 });
+  const a = stage('2026-05-01', '2026-05-03', { checkoutBy: 11 }, 40);
+  const night = X.chainNotes([a, stage('2026-05-03', '2026-05-05', { checkinFrom: 16, checkinUntil: 0 }, 41)])[0];
+  assert.match(night, /Wartezeit/);
+  assert.doesNotMatch(night, /nach dem Check-in-Ende/);
+  assert.deepEqual(X.chainNotes([a, stage('2026-05-03', '2026-05-05', { checkinFrom: 16 }, null)]), [], 'ohne Fahrzeit kein Urteil');
+  assert.match(X.chainNotes([a, stage('2026-05-03', '2026-05-05', { checkinUntil: 12 }, 41)])[0], /Check-in bis 12 Uhr \(Ankunft nach/);
 });
