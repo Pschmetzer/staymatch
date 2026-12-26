@@ -737,6 +737,17 @@
   const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
+  // Entfernung der Unterkunft zu den Highlights ihres Viertels (aus dem Viertel-Finder): je Art das nähere, höchstens 2 km.
+  // Airbnb zeigt die Lage nur ungefähr, darum „≈“ und 50-m-Schritte.
+  const SPOT_ICONS = { party: '🍸', chill: '🌳', sights: '🏛️' }, SPOT_MAX_M = 2000;
+  function spotLine(listing, area) {
+    if (listing.lat == null || listing.lon == null) return null;
+    const near = Object.keys(SPOT_ICONS).map(k => (area?.spots || []).filter(s => s.k === k && Number.isFinite(s.lat) && Number.isFinite(s.lon))
+      .map(s => ({ ...s, d: window.StayMatchCore.distM(listing, s) })).sort((a, b) => a.d - b.d)[0]).filter(s => s && s.d <= SPOT_MAX_M);
+    if (!near.length) return null;
+    const dist = d => { const m = Math.max(50, Math.round(d / 50) * 50); return m >= 1000 ? `${I18n.dec((m / 1000).toFixed(1))} km` : `${m} m`; };
+    return h('div', { class: 'muted spots' }, t('spots.line', { list: near.map(s => `${SPOT_ICONS[s.k]} ${t('spots.' + s.k)} ${s.name} ≈ ${dist(s.d)}`).join(' · ') }));
+  }
   // R6-37, R8-A9: Lage zum Viertel. Abstand nur mit Koordinaten; Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
   function areaLines(area) {
     const far = m => m >= 1000 ? `${I18n.dec((m / 1000).toFixed(1))} km` : `${m} m`;
@@ -754,7 +765,7 @@
     return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
   }
 
-  const SMC = window.StayMatchContent = { logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { logError, areaLines, spotLine, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
@@ -767,7 +778,14 @@
       if (isList(location.pathname) || P.ROOM_RE.test(location.pathname)) panel('sm-error', t('panel.incomplete.title'), [h('div', { class: 'err' }, t('panel.incomplete.text'))]);
       return;
     }
-    let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null, roomTimer = null;
+    let lastUrl = '', lastKey = '', lastRoom = '', debounce = null, emptyTimer = null, roomTimer = null, waiting = null;
+    // Unterkunft lesen, sobald die Seite so weit ist; spätestens nach 10 s mit dem, was da ist
+    const readRoom = () => {
+      if (!waiting) return;
+      const { id } = waiting;
+      waiting = null; clearTimeout(roomTimer);
+      SMC.room.handle(id).catch(e => logError('room', e));
+    };
     const relevant = () => isList(location.pathname) || P.ROOM_RE.test(location.pathname);
     // R5-113: die Seite nur auf Trefferlisten und Unterkunftsseiten beobachten, sonst ist der Observer abgehängt.
     // Die Skripte bleiben auf der ganzen Domain geladen: Airbnb wechselt ohne Neuladen dorthin.
@@ -789,13 +807,19 @@
         lastUrl = location.href;
         if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => logError('search', e)); return; }
         clearTimeout(emptyTimer); clearTimeout(roomTimer); // R6-158: kein Raum-Panel für eine schon verlassene Seite
+        waiting = null;
         if (!roomId) document.getElementById('sm-room')?.remove();
         if (!isList(path)) { closeLightbox(); document.getElementById('sm-search')?.remove(); document.getElementById('sm-error')?.remove(); }
-        if (roomId) roomTimer = setTimeout(() => SMC.room.handle(roomId).catch(e => logError('room', e)), T.roomDelay ?? 2000);
+        if (roomId) {
+          const old = lastRoom ? SMC.room.stamp() : {};
+          waiting = { id: roomId, other: lastRoom && lastRoom !== roomId ? old.title : null, same: lastRoom === roomId ? old.book : null };
+          roomTimer = setTimeout(readRoom, T.roomDelay ?? 10000);
+        }
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
+        lastRoom = roomId || '';
       }
       if (isList(path)) SMC.search.handle().catch(e => logError('search', e));
-      else if (roomId) SMC.room.refresh(roomId);
+      else if (roomId) { if (!waiting) SMC.room.refresh(roomId); else if (SMC.room.ready(waiting)) readRoom(); }
     }
     SMC.route = route;
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten

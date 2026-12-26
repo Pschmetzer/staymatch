@@ -194,6 +194,26 @@
     return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': t(aria, { title: l.title || l.kind || t('search.place') }), 'data-vote': `${l.id}:${v}`,
       onclick: () => voteFromPanel(l, v).catch(e => console.debug('StayMatch:', e)) }, t(label));
   }));
+  // Link auf die Shortlist-Seite (web/shortlist.html) mit den Top 5. Alles steht hinter „#“, die Website bekommt davon nichts.
+  const SHORTLIST_MAX = 5;
+  function shortlistLink() {
+    const top = shortlist(lastView.ranked, lastView.disliked).slice(0, SHORTLIST_MAX);
+    if (!top.length) return null;
+    const noPrices = !!settings.share?.noPrices;
+    const price = l => noPrices ? '' : l.rank.stay != null ? `${l.rank.stayEstimated ? '≈ ' : ''}${R.money(l.rank.stay, l.currency)} ${t('search.unit.total')}`
+      : l.totalPrice != null ? `${R.money(l.totalPrice, l.currency)} ${l.monthly ? t('search.unit.month') : l.isTotal ? t('search.unit.total') : t('search.unit.night')}` : '';
+    const q = new URL(roomUrl(top[0].id)).search.slice(1); // Reisedaten und Gäste, für alle gleich
+    const data = { h: location.hostname, q, l: top.map(l => [String(l.id), Array.from(`${l.rank.unsuitable ? `(${t('search.notRecommended.short')}) ` : ''}${l.title || l.kind || t('search.place')}`).slice(0, 80).join(''), l.rating ?? null, l.rank.score, price(l)]) };
+    return { n: top.length, url: `${new URL('/shortlist', window.StayMatchCore.APP_URL).href}#s=${encodeURIComponent(JSON.stringify(data))}` };
+  }
+  async function copyLink() {
+    const link = lastView && shortlistLink();
+    if (!link) return;
+    flash = (await copyText(link.url)) ? t('search.flash.linkCopied', { n: link.n }) : t('search.flash.copyFailed');
+    renderSearch();
+    SMC.say(flash);
+    setTimeout(() => { flash = ''; if (lastView) renderSearch(); }, 3500);
+  }
   async function copyTop() {
     const top = currentTop();
     if (!top.length) return;
@@ -807,6 +827,7 @@
       top.length ? h('div', { class: 'row' },
         h('button', { class: compareMode ? 'on' : '', 'aria-pressed': String(compareMode), title: 'Alt+Shift+V', 'aria-keyshortcuts': 'Alt+Shift+V', onclick: () => { compareMode = !compareMode; renderSearch(); } }, t('search.compare')),
         h('button', { title: 'Alt+Shift+K', 'aria-keyshortcuts': 'Alt+Shift+K', onclick: copyTop }, t('search.copyTop', { n: tn })),
+        h('button', { 'data-key': 'sharelink', onclick: copyLink }, t('search.copyLink', { n: Math.min(SHORTLIST_MAX, shortlist(lastView.ranked, lastView.disliked).length) })),
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
       top.length && G ? h('div', { class: 'row' }, h('button', { 'data-key': 'game-price', onclick: playPrices }, t('search.game.price')),
@@ -847,6 +868,7 @@
         // R6-13: Hotel-Art (und Sterne aus dem Titel, keine geprüfte Klassifizierung)
         l.rank.hotel ? h('div', { class: 'muted hotel-class' }, `🏨 ${t(`search.hotel.${l.rank.hotel.type}`)}${l.rank.hotel.stars ? ` · ${t('search.hotel.stars', { n: l.rank.hotel.stars })}` : ''}`) : null,
         ...SMC.areaLines(l.rank.area),
+        SMC.spotLine(l, l.rank.area),
         l.rank.visitWarnings.length ? h('div', { class: 'warn visit-flag' }, t('search.visitFlag', { n: l.rank.visitWarnings.length })) : null,
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         // R6-34 (main): großer Preis pro Nacht; R6-123: der Preistext der Wertung steht nur hier, nicht doppelt in der Liste

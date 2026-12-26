@@ -24,10 +24,10 @@ Ideen dazu:
 4. ✅ 🟢 Seitenpanel „Top 3 für euch“ mit Begründung in einem Satz. (S)
 5. ✅ 🟢 Ungeeignete Karten automatisch ausgrauen (zu wenige Betten, unter 4,5 Sterne, über Budget). (S)
 6. ✅ 🟢 „Weitere Seite laden“-Knopf, den **du** klickst; Plugin sammelt über mehrere Seiten, die du blätterst. (S)
-7. 🟡 (teils: Text mit Links zum Kopieren in den Gruppenchat, Top 3 statt Top 5, kein Link auf die Web-App) 🟢 Ergebnisse als Shortlist an die Gruppe teilen (Link mit Top 5). (M)
+7. ✅ 🟢 Ergebnisse als Shortlist an die Gruppe teilen (Link mit Top 5). (M) [x] Status: PR, Knopf „Link mit Top 5“ im Panel; web/shortlist.html zeigt die Liste, alles steht hinter # (kein Server) [dc-task:2273709914]
 8. ✅ 🟢 Bayes-Sterne: 5,0 bei 3 Bewertungen zählt weniger als 4,9 bei 300. (S)
 9. ✅ 🟢 Echter Preis pro Person inkl. Gebühren, wenn Airbnb „Gesamtpreis“ anzeigt. (S)
-10. 🟢 Entfernung jeder Unterkunft zu den Highlights des Viertels (Bars, Park, Sehenswürdigkeit) anzeigen. (S)
+10. ✅ 🟢 Entfernung jeder Unterkunft zu den Highlights des Viertels (Bars, Park, Sehenswürdigkeit) anzeigen. (S) [x] Status: PR, Zeile „In der Nähe (Luftlinie)“ auf Such- und Unterkunftsseite; die Orte kommen mit der Reise aus dem Viertel-Finder [dc-task:4066429050]
 
 ---
 
@@ -44,13 +44,13 @@ Ideen dazu:
 19. ✅ 🔴 `extension/content.js:74` – Jeder Reload zählt als neuer Besuch. Besuche innerhalb von 30 Minuten zusammenfassen. (S)
 20. ✅ 🔴 `extension/content.js:25` – Preis wird mit dem ersten Treffer im ganzen Seitentext gelesen. Das kann ein durchgestrichener Preis, „Ähnliche Unterkünfte“ oder der Gesamtpreis sein. Auf das Buchungs-Widget eingrenzen. (S)
 21. ✅ 🔴 `extension/content.js:25` – Nur Euro. CHF, $, £ werden nicht erkannt, Profil mischt Währungen. Währung mitspeichern. (S)
-22. 🔴 `extension/content.js:71` – Feste 2,5 s Wartezeit. Bei langsamem Netz fehlen Daten, bei schnellem wird unnötig gewartet. `MutationObserver` mit Abbruch nach 10 s. (S)
+22. ✅ 🔴 `extension/content.js:71` – Feste 2,5 s Wartezeit. Bei langsamem Netz fehlen Daten, bei schnellem wird unnötig gewartet. `MutationObserver` mit Abbruch nach 10 s. (S) [x] Status: PR, die Unterkunftsseite wird gelesen, sobald Titel und Buchungsbereich da sind, spätestens nach 10 s (content-common.js; content.js gibt es nicht mehr) [dc-task:3734716585]
 23. ✅ 🔴 `web/app.js:67-87` – Jede Suche schickt die schwere Abfrage gleichzeitig an **drei** freiwillige Overpass-Server. Das verdreifacht deren Last und verstößt gegen deren Fair-Use. Gestaffelt starten (zweiter Server erst nach 15 s ohne Antwort). (S) Status: erledigt, bereits auf main (overpassFetch in web/scoring.js startet die Server gestaffelt, der nächste erst nach 20 s ohne Antwort) [dc-task:3295518700]
 24. ✅ 🔴 `web/app.js:83` – Kein eigenes Timeout. Hängt ein Server, wartet die Seite ewig. `AbortSignal.timeout(100000)`. (S) Status: erledigt, bereits auf main (overpassFetch bricht nach 130 s insgesamt ab, jedes Signal ist abbrechbar) [dc-task:3295518700]
 25. ✅ 🔴 `web/app.js:79` vs. `web/scoring.js:8` – `public_transport=station` steht in den Kategorien, wird aber nicht abgefragt. Abfrage automatisch aus `CATEGORIES` erzeugen, damit beides nie auseinanderläuft. (S)
 26. ✅ 🔴 `web/app.js:73` – Viertel nur als Knoten (`node`). Viele Viertel sind in OSM nur als Fläche/Relation eingetragen und fehlen. `nwr` + `out center`. (S)
 27. ✅ 🔴 `web/app.js:74` – Bars, Cafés, Restaurants nur als Knoten. Als Gebäude gezeichnete Clubs fehlen. (S)
-28. 🔴 `web/app.js:127` – Kleine Orte ohne eingetragene Viertel ergeben „Keine Viertel gefunden“. Rückfall: Stadt in ein Raster (z. B. 1 km) teilen und Rasterzellen benennen. (M)
+28. ✅ 🔴 `web/app.js:127` – Kleine Orte ohne eingetragene Viertel ergeben „Keine Viertel gefunden“. Rückfall: Stadt in ein Raster (z. B. 1 km) teilen und Rasterzellen benennen. (M) [x] Status: PR, Raster aus 1-km-Feldern, benannt nach Sehenswürdigkeit, Park, Haltestelle oder Himmelsrichtung (gridAreas in web/scoring.js) [dc-task:0233976537]
 29. ✅ 🔴 `web/app.js:123` – Doppelte Viertel mit gleichem Namen (z. B. zweimal eingetragen) erscheinen doppelt. Nach Name + Nähe zusammenfassen. (S)
 30. ✅ 🔴 `web/app.js:91-93` – CSV wird mit `|` getrennt; ein Name mit `|` verschiebt alle Spalten. Selten, aber möglich. Zeilen mit falscher Spaltenzahl verwerfen. (S)
 31. ✅ 🔴 `web/app.js:61-63` – Längenfaktor fest 1,4. In Oslo/Stockholm (60° N) ist der Ausschnitt dadurch zu schmal. `1/cos(lat)` verwenden. (S)

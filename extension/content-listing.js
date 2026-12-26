@@ -579,6 +579,7 @@
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
       ...SMC.areaLines(area),
       area?.border && !area.approx ? h('div', { class: 'muted' }, R.borderText(area)) : null,
+      SMC.spotLine(item, area),
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
       amenityLine(item.amenities),
@@ -647,6 +648,10 @@
     return true;
   }
   const setMin = min => { if (currentRoom) currentRoom.ctx.min = min; };
-  window.StayMatchContent.room = { handle: handleRoom, refresh: refreshRoom, reread, show, setMin };
+  // Wann lohnt das erste Lesen? stamp() merkt beim Seitenwechsel den Stand der alten Seite, ready() wartet, bis Titel und Buchungsbereich da sind.
+  const stamp = () => ({ title: document.querySelector('h1')?.textContent.trim() || '', book: document.querySelector(BOOK)?.textContent.trim() || '' });
+  // other: vorher eine andere Unterkunft (dann darf der alte Titel nicht mehr dastehen); same: dieselbe mit neuer Adresse (neuer Preis abwarten)
+  const ready = ({ other, same }) => { const now = stamp(); return !!now.title && !!now.book && now.title !== other && now.book !== same; };
+  window.StayMatchContent.room = { handle: handleRoom, refresh: refreshRoom, reread, show, setMin, stamp, ready };
   window.StayMatchContent.start(); // letzte content-*.js-Datei: jetzt sind alle Module da
 })();

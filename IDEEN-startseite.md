@@ -108,11 +108,11 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 84. ⏭️🟠 Inline-Skripte in eine Datei auslagern, dann kann `script-src 'unsafe-inline'` aus der CSP. _(Nicht umgesetzt: eine CSP gilt für alle Seiten, App und Stadtseiten nutzen Inline-Skripte)_
 85. ⏭️🟠 Fotos (alle über 100 KB als JPG) zusätzlich als AVIF; spart ~40 %. _(Nicht umgesetzt: kein AVIF-Encoder auf dem Rechner)_
 86. ⏭️⚪ Das Schluss-Hintergrundbild lädt `loading="lazy"` ✓; das „So geht's“-Bild ist groß (21:8) und knapp unter dem Falz: `fetchpriority="low"` setzen. _(Nicht umgesetzt: Bilder laden schon `lazy`)_
-87. ⏭️⚪ Theme dreistufig (System/Hell/Dunkel) statt nur Umschalten, damit man zur Systemeinstellung zurückkommt. _(Nicht umgesetzt: offen)_
-88. ⏭️⚪ Inter-Schrift: `latin-ext` nicht vorladen ✓; prüfen, ob Unicode-Bereich `€` (U+20AC) in `latin` liegt ✓. OK, nur bei EN-Seite Subset prüfen. _(Nicht umgesetzt: nichts zu tun)_
+87. [x] ✅⚪ Theme dreistufig (System/Hell/Dunkel) statt nur Umschalten, damit man zur Systemeinstellung zurückkommt. Status: PR, Knopf auf beiden Startseiten schaltet Hell → Dunkel → System (web/home-page.js) [dc-task:0970605757]
+88. [x] ✅⚪ Inter-Schrift: `latin-ext` nicht vorladen ✓; prüfen, ob Unicode-Bereich `€` (U+20AC) in `latin` liegt ✓. OK, nur bei EN-Seite Subset prüfen. Status: PR, geprüft: latin-ext wird nicht vorgeladen, U+20AC liegt im Bereich von inter-latin (web/site.css), en.html braucht keine latin-ext-Zeichen; keine Code-Änderung nötig [dc-task:1064691676]
 89. ✅⚪ `window.open` ohne Rückmeldung; bei Pop-up-Blocker Fallback `location.href` anbieten.
 90. ✅⚪ Kleiner Smoke-Test in `tests/`: alle internen Links und `staymatch-plugin.zip` antworten mit 200.
-91. ⏭️⚪ Datenschutzfreundliche Reichweitenmessung (z. B. Vercel Web Analytics ohne Cookies), um zu sehen, ob „Plugin herunterladen“ geklickt wird. Vorher Datenschutzerklärung anpassen. _(Nicht umgesetzt: Datenschutzerklärung und Entscheidung des Betreibers nötig)_
+91. ⏭️⚪ Datenschutzfreundliche Reichweitenmessung (z. B. Vercel Web Analytics ohne Cookies), um zu sehen, ob „Plugin herunterladen“ geklickt wird. Vorher Datenschutzerklärung anpassen. [rejected: nicht ohne Entscheidung des Betreibers: Reichweitenmessung ändert die Datenschutzerklärung und schaltet einen Dienst bei Vercel ein] [dc-task:4093862599]
 
 ## J. Bilder (neu generieren mit Lumina)
 Regeln aus `LUMINA-PROMPTS.md`: keine Marken, keine erkennbaren Personen, keine Schrift, Farben `#e0475b`/`#ff8a5c`/`#0b0b0d`, 16:9, unter 150 KB als WebP+JPG.
@@ -121,7 +121,7 @@ Regeln aus `LUMINA-PROMPTS.md`: keine Marken, keine erkennbaren Personen, keine 
 94. ✅🟠 Plugin-Abschnitt: Laptop von schräg oben, Bildschirm zeigt abstrakte Kartenliste mit drei hervorgehobenen Karten (keine lesbare Schrift).
 95. ✅⚪ Vergleich „Nur Airbnb vs. StayMatch“: Bildschirm mit vielen offenen Tabs (abstrakt, chaotisch) vs. aufgeräumter Schreibtisch.
 96. ✅⚪ Ehrliche Sterne: Makro von goldenen Sternen/Plaketten auf Holz mit Tiefenschärfe.
-97. ⏭️⚪ FAQ/Grenzen: ruhige Detailaufnahme Schlüssel mit Anhänger auf Fensterbank. _(Nicht umgesetzt: nicht nötig, FAQ bleibt ohne Bild)_
+97. ⏭️⚪ FAQ/Grenzen: ruhige Detailaufnahme Schlüssel mit Anhänger auf Fensterbank. [rejected: FAQ bleibt bewusst ohne Bild, ein Schmuckfoto erklärt nichts und kostet Ladezeit] [dc-task:0639580957]
 98. ✅⚪ Städte-Abschnitt: 9 quadratische Stadtstimmungen (Dächer Lissabon, Kanäle Amsterdam …), ohne Wahrzeichen-Logos/Schrift.
-99. ⏭️⚪ Neues `og.png` (1200×630) als Komposition aus Stimmungsfoto + Logo-Farbverlauf (Schrift danach im Code/Grafik setzen, nicht von der KI). _(Nicht umgesetzt: siehe 80)_
-100. ⏭️⚪ Hell-Modus-Varianten: die drei vorhandenen Fotos sind eher abendlich; für Hell-Modus hellere Tag-Versionen per `<source media="(prefers-color-scheme: light)">`. _(Nicht umgesetzt: offen)_
+99. ⏭️⚪ Neues `og.png` (1200×630) als Komposition aus Stimmungsfoto + Logo-Farbverlauf (Schrift danach im Code/Grafik setzen, nicht von der KI). [rejected: web/og.jpg und og-en.jpg zeigen schon Logo, Markenfarbe und Beispiel-Panel; ein Stimmungsfoto würde das Panel verdrängen] [dc-task:0483172988]
+100. [x] ✅⚪ Hell-Modus-Varianten: die drei vorhandenen Fotos sind eher abendlich; für Hell-Modus hellere Tag-Versionen per `<source media="(prefers-color-scheme: light)">`. Status: PR, schon auf main: helle Fotos media/*-hell-* werden in web/home-page.js je nach Theme gesetzt (Schlussbild liegt unter dunklem Overlay und bleibt) [dc-task:2003925848]
