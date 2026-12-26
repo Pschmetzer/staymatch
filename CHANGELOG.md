@@ -10,6 +10,13 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ### Einstellungen auf mehreren Geräten (R8-A8)
 - Plugin: In den Optionen lässt sich einschalten, dass Anzeige-Einstellungen über das Chrome-Konto abgeglichen werden (Standard aus). Verlauf, Notizen und Reise bleiben auf dem Gerät.
 
+### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
+- Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.
+- Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.
+- „Meine Reisen“: bis zu 10 Reisen im Browser speichern und wieder laden.
+- Budget-Schieberegler unter dem Budget-Feld.
+## [Unveröffentlicht] - 2026-12-26
+
 ### Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)
 - Backpacker: ein paar Punkte extra für Sehenswürdigkeiten ohne Eintritt und eine Hochschule im Umkreis.
 - Familien: Wasserspielplätze zählen bei Anreise von Juni bis August mehr.
