@@ -100,6 +100,8 @@ function profile(items) {
 // R7: gemerkte Reisedaten an den Link hängen (Preis und Verfügbarkeit gleich sichtbar), nur gültige, nicht vergangene Daten
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 function roomLink(i) {
+  // R7-710: von Hand gemerkte Unterkünfte liegen auf anderen Seiten
+  if (i.manual) return window.StayMatchManual?.webUrl(i.url) || '#';
   const u = safeUrl(i.url);
   if (u === '#' || !DATE.test(i.checkin || '') || !DATE.test(i.checkout || '') || i.checkout <= i.checkin || i.checkin < I.localDay()) return u;
   const x = new URL(u); x.searchParams.set('check_in', i.checkin); x.searchParams.set('check_out', i.checkout);
@@ -178,7 +180,7 @@ function miniMap(entries) {
   const at = i => [dx ? W / 2 + (xs[i] - x0 - dx / 2) * f : W / 2, dy ? H / 2 + (ys[i] - y0 - dy / 2) * f : H / 2];
   const map = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': t('popup.map.aria', { n: pts.length }) });
   pts.forEach((i, n) => {
-    const [x, y] = at(n), url = safeUrl(i.url), name = i.title || t('popup.stay');
+    const [x, y] = at(n), url = roomLink(i), name = i.title || t('popup.stay');
     const num = svg('text', { x, y: y + 3.5, 'text-anchor': 'middle' }); num.textContent = String(n + 1);
     const title = svg('title'); title.textContent = `${n + 1}. ${name}`;
     map.append(svg('a', { ...(url === '#' ? {} : { href: url, target: '_blank', rel: 'noopener' }), class: cmpIds.includes(i.id) ? 'on' : '', 'aria-label': `${n + 1}. ${name}` }, title, svg('circle', { cx: x, cy: y, r: 9 }), num));
@@ -365,6 +367,7 @@ function exportJson(withPrivate) {
   const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
+  // R7-663: Aufbau dokumentiert in merkliste.schema.json (JSON Schema); bei neuen Feldern dort nachtragen
   download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };
@@ -384,6 +387,40 @@ $('import').onclick = () => {
   const url = chrome.runtime?.getURL?.('options.html');
   if (url) window.open(url, '_blank'); else $('file').click(); // window.open: keine zusätzliche Berechtigung nötig
 };
+// R7-707: Seitenleiste öffnen (Chrome ab 116). Das Fenster wird vorher ermittelt: sidePanel.open braucht den Klick selbst.
+if (chrome.sidePanel?.open && chrome.windows?.getCurrent) chrome.windows.getCurrent().then(win => {
+  $('sideOpen').hidden = false;
+  $('sideOpen').onclick = () => chrome.sidePanel.open({ windowId: win.id }).then(() => window.close?.()).catch(e => console.debug('StayMatch:', e));
+}).catch(() => {});
+// R7-710: „Hier merken“ für Seiten ohne Parser. Ohne Tab-Angaben (kein activeTab) oder auf Airbnb-Unterkünften bleibt der Knopf weg.
+const M = window.StayMatchManual;
+if (M && chrome.tabs?.query) chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tabInfo]) => {
+  const url = M.webUrl(tabInfo?.url);
+  if (!url || isRoomUrl(url)) return;
+  await langReady;
+  const key = 'l:' + M.manualId(url);
+  const old = (await chrome.storage.local.get(key))[key];
+  $('keepTitle').value = old?.title || tabInfo.title || '';
+  if (old) { $('keepPrice').value = old.stayTotal || old.pricePerNight || ''; $('keepCurrency').value = old.currency || '€'; $('keepUnit').value = old.stayTotal ? 'total' : 'night';
+    if (old.stayTotal) $('keepNights').value = Math.round(old.stayTotal / old.pricePerNight); $('keepPlace').value = old.locality || ''; $('keepNote').value = old.note || ''; }
+  const unit = () => { $('keepNightsRow').hidden = $('keepUnit').value !== 'total'; };
+  $('keepUnit').onchange = unit; unit();
+  $('keepHere').hidden = false;
+  $('keepOpen').onclick = () => {
+    const open = $('keepForm').hidden;
+    $('keepForm').hidden = !open; $('keepOpen').setAttribute('aria-expanded', String(open));
+    if (open) $('keepPrice').focus();
+  };
+  $('keepForm').onsubmit = async e => {
+    e.preventDefault();
+    const entry = M.manualEntry((await chrome.storage.local.get(key))[key], { url, title: $('keepTitle').value, price: $('keepPrice').value, currency: $('keepCurrency').value,
+      total: $('keepUnit').value === 'total', nights: $('keepNights').value, locality: $('keepPlace').value, note: $('keepNote').value });
+    if (!entry) { $('keepInfo').textContent = t('popup.keep.missing'); return; }
+    try { await chrome.storage.local.set({ [key]: entry }); } catch { $('keepInfo').textContent = t('popup.keep.failed'); return; }
+    $('keepInfo').textContent = t('popup.keep.saved');
+    await load();
+  };
+}).catch(() => {});
 $('options').onclick = () => { try { chrome.runtime.openOptionsPage(); } catch { $('import').click(); } };
 $('file').onchange = async e => {
   if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
