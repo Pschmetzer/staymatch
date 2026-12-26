@@ -305,6 +305,9 @@
 
 
 
+
+
+
   // Reise vorbei: der Abreisetag (checkout, JJJJ-MM-TT, Ortszeit) liegt vor heute. Ohne Abreisedatum läuft sie nicht ab.
   function tripOver(trip, now = new Date()) {
     const two = n => String(n).padStart(2, '0');
