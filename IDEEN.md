@@ -338,16 +338,16 @@ Ideen dazu:
 283. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ → Städte-Ranking nach Gruppe und Budget. (L)
 284. 🟢 Städte-Vergleich: Barcelona vs. Lissabon vs. Prag für eure Gruppe. (M)
 285. 🟢 Gesamtkosten-Rechner (Unterkunft + Flug + Essen + Ausgehen pro Person). (M)
-286. 🟢 Lebenshaltungs-Index (Bierpreis, Restaurantpreis) je Stadt. (M)
-287. 🟢 Unterkunft vs. Hotel-Vergleich (bei 5 Leuten oft Apartment günstiger, bei 2 Hotel). (M)
-288. 🟢 Hostel-Option für kleine Budgets. (S)
-289. 🟢 Booking.com-/Vrbo-Ergebnisse parallel. (M)
-290. 🟢 „Last-Minute“-Modus. (M)
-291. 🟢 Erkennung von Fake-Inseraten/Betrugsmustern (Preis viel zu niedrig, neue Accounts, Zahlung außerhalb). (M)
-292. 🟢 Hinweis auf lokale Regeln (Ferienwohnungs-Verbote, Touristensteuer). (S)
-293. 🟢 Touristensteuer in den Gesamtpreis einrechnen. (S)
-294. 🟢 Check-in-Zeit vs. Ankunftszeit des Flugs. (S)
-295. 🟢 Self-Check-in bevorzugen für späte Ankunft. (S)
+286. [x] 🟢 Lebenshaltungs-Index (Bierpreis, Restaurantpreis) je Stadt. (M) Status: PR (Richtwerte für 18 Städte unter den Ergebnissen) [dc-task:0281394406]
+287. [x] 🟢 Unterkunft vs. Hotel-Vergleich (bei 5 Leuten oft Apartment günstiger, bei 2 Hotel). (M) Status: PR (Rechner „Wohnung oder Hotel?“ unter den Ergebnissen) [dc-task:2160864119]
+288. [x] 🟢 Hostel-Option für kleine Budgets. (S) Status: im offenen PR #297 (Hostelworld-Link unter 50 € pro Person und Nacht oder mit Typ Backpacker); Hostels im Umkreis nennt main schon [dc-task:2301221292]
+289. [x] 🟢 Booking.com-/Vrbo-Ergebnisse parallel. (M) Status: Such-Links auf beide Portale im offenen PR #297 (IDEEN 122); das Auslesen ihrer Ergebnisse im Plugin ist der eigene Punkt IDEEN 397 [dc-task:0877511806]
+290. [x] 🟢 „Last-Minute“-Modus. (M) Status: PR (Anreise in höchstens 7 Tagen: Hinweise und Sofortbuchung im Airbnb-Link; das Plugin nannte Last-Minute-Rabatte schon) [dc-task:4288398745]
+291. [x] 🟢 Erkennung von Fake-Inseraten/Betrugsmustern (Preis viel zu niedrig, neue Accounts, Zahlung außerhalb). (M) Status: PR (Zahlung außerhalb und neue Konten waren schon da; neu: auffällig billig bei kaum Bewertungen) [dc-task:0588720233]
+292. [x] 🟢 Hinweis auf lokale Regeln (Ferienwohnungs-Verbote, Touristensteuer). (S) Status: PR (Regel und Steuersatz für 18 Städte unter den Ergebnissen) [dc-task:3318925687]
+293. [x] 🟢 Touristensteuer in den Gesamtpreis einrechnen. (S) Status: PR (Haken im Viertel-Finder: Budget, Airbnb-Link und Hotelvergleich rechnen sie mit) [dc-task:3782775397]
+294. [x] 🟢 Check-in-Zeit vs. Ankunftszeit des Flugs. (S) Status: PR (Landezeit im Viertel-Finder; die Unterkunftsseite vergleicht mit dem Check-in des Inserats) [dc-task:3473385434]
+295. [x] 🟢 Self-Check-in bevorzugen für späte Ankunft. (S) Status: PR (ab 21 Uhr filtert der Airbnb-Link auf Self-Check-in; die Unterkunftsseite meldet, wenn er fehlt) [dc-task:0723435821]
 296. 🟢 Lärm-Check per Lage (Hauptstraße, über Bar). (M)
 297. 🟢 Etage/Aufzug für Leute mit viel Gepäck. (S)
 298. 🟢 Arbeitsplatz/WLAN-Speed für Remote-Worker. (S)

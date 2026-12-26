@@ -64,6 +64,7 @@
     const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
     const found = {
       houseRules: rulesText ? P.houseRules(rulesText) : null,
+      checkinWindow: rulesText ? P.checkinWindow(rulesText) : null, // IDEEN 294
       amenities: amenText ? P.amenities(amenText) : null,
       luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : null, // R6-9: merkt sich die Suche über `known`
       cancellation: cancelText ? P.cancellation(cancelText) : null,
@@ -183,7 +184,9 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
+    // Ankunftszeit nur, wenn die Reise zu den Daten der Seite passt
+    const arrival = trip?.arrival && (!sp.checkin || !trip.checkin || sp.checkin === trip.checkin) ? trip.arrival : null;
+    const ctx = { arrival, min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
     ctx.unread = _missing.filter(k => k !== 'reviews' || (data.reviewCount > 0 && !data.reviewsRead));
@@ -299,6 +302,25 @@
     ].filter(Boolean);
   }
 
+  // IDEEN 294: Ankunft aus dem Viertel-Finder gegen das Check-in-Fenster des Inserats
+  const hhmm = x => `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+  function arrivalNotes(item, at, wishes = []) {
+    const out = { warn: [], info: [] };
+    if (!at) return out;
+    const [h, m] = at.split(':').map(Number), mins = h * 60 + m, late = mins < 360 ? mins + 1440 : mins; // nach Mitternacht zählt als spät
+    // IDEEN 295: ab 21 Uhr zählt Self-Check-in; steht er schon als Wunsch da, meldet ihn die Wunsch-Zeile
+    if ((mins >= 1260 || mins < 360) && !wishes.includes('selfCheckin')) {
+      if (item.extra?.features?.selfCheckin) out.info.push(t('room.arrival.self', { at }));
+      else if (item.extra?.amenRead) out.warn.push(t('room.arrival.noSelf', { at }));
+    }
+    const w = item.checkinWindow;
+    if (!w) return out;
+    if (w.to != null && late > w.to) out.warn.push(t('room.arrival.late', { at, to: hhmm(w.to) }));
+    else if (w.from != null && mins >= 360 && mins < w.from) out.warn.push(t('room.arrival.early', { at, from: hhmm(w.from) }));
+    else out.info.push(t('room.arrival.ok', { at }));
+    return out;
+  }
+
   function roomPanel(item, area, ctx = {}) {
     const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), note: note.value }), area, ctx); }; // 2. Klick hebt auf
     // Sterne 1–5 setzen die Stimme mit; 2. Klick auf denselben Stern hebt beides auf
@@ -355,6 +377,8 @@
     const sr = X ? X.subRatingNotes(item.subRatings, ctx.wishes) : { warn: [], info: [] };
     rv.warn.push(...sr.warn); rv.info.push(...sr.info);
     if (item.lastMinute) rv.info.push(t('room.lastMinute'));
+    const arr = arrivalNotes(item, ctx.arrival, ctx.wishes);
+    rv.warn.push(...arr.warn); rv.info.push(...arr.info);
     const hist = (item.priceHistory || []).slice(0, -1), cur0 = (item.priceHistory || []).at(-1);
     const dh = X && cur0 ? X.discountHonesty(item.wasPrice, item.pricePerNight, hist, e => priceKey(e) === priceKey(cur0)) : null;
     if (dh) rv.warn.push(dh);

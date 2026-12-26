@@ -600,6 +600,27 @@
     };
   }
 
+  // IDEEN 294: Check-in-Fenster aus den Hausregeln in Minuten ab Mitternacht ({ from, to }, je null wenn nicht genannt).
+  // Ohne „ab/bis“ zählt eine Zahl nur mit Minuten oder Uhr/am/pm, sonst träfe „Check-in: 2 Personen“.
+  const CI_TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?(?!\d)\s*(uhr|h(?![a-z])|[ap]\.?m\.?)?`;
+  const CI_WINDOW = new RegExp(String.raw`(?:check[- ]?in|einchecken|anreise)(?:[- ]?(?:zeit(?:en)?|time))?\s*:?\s*(ab|nach|from|after|zwischen|between|bis|before|until)?\s*${CI_TIME}(?:\s*(?:-|–|bis|to|and|und)\s*${CI_TIME})?`, 'i');
+  function checkinWindow(text) {
+    const m = String(text || '').match(CI_WINDOW);
+    if (!m) return null;
+    const [, word, h1, min1, u1, h2, min2, u2] = m;
+    if (!word && !min1 && !u1 && !h2) return null;
+    const at = (h, min, unit) => {
+      let x = +h;
+      const u = String(unit || '').toLowerCase()[0];
+      if (u === 'p' && x < 12) x += 12; else if (u === 'a' && x === 12) x = 0;
+      return x > 24 || +(min || 0) > 59 ? null : x * 60 + +(min || 0);
+    };
+    const a = at(h1, min1, u1 || (/^p/i.test(u2 || '') && +h1 < +h2 ? u2 : '')), b = h2 ? at(h2, min2, u2) : null;
+    if (a == null) return null;
+    if (/^(?:bis|before|until)$/i.test(word || '') && b == null) return { from: null, to: a };
+    return { from: a, to: b != null && b <= a ? b + 1440 : b };
+  }
+
   // R7: Preis im Buchungsbereich der Unterkunftsseite. Währung vorn oder hinten („$120 night“, „200 € pro Nacht“).
   // Nachtpreis = Betrag direkt vor dem Nacht-Wort (bei Rabatt steht der alte Preis davor), Gesamtpreis = Betrag am Gesamt-Wort.
   const NIGHT_AFTER = /^\s*(?:\/\s*|pro\s+|per\s+|par\s+|por\s+|a\s+|ανά\s+|za\s+|na\s+)?(?:nacht|night|nuit|noche|noite|notte|noc|natt|nat|yö|gece|βράδυ|νύχτα)(?![\p{L}])/iu;
@@ -761,6 +782,6 @@
   root.StayMatchParse = {
     ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, roomDiagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
+    bothPrices, checkinWindow, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
