@@ -398,7 +398,7 @@ Ideen dazu:
 337. 🟢 Product-Hunt-Launch. (S)
 338. 🟢 Reddit/Foren: r/solotravel, r/travel, Junggesellenabschied-Gruppen. (S)
 339. [x] 🟢 Instagram/TikTok-Reels: „Wo ihr in Barcelona wohnen solltet“. (S) Status: PR (Skript in docs/launch/reels-barcelona.md; Drehen und Posten macht ein Mensch) [dc-task:3278591361]
-340. 🟢 Analytics ohne Cookies (Vercel Web Analytics) – was nutzen Leute? (S)
+340. [rejected: widerspricht „kein Tracking“] 🟢 Analytics ohne Cookies (Vercel Web Analytics) – was nutzen Leute? (S) Status: nicht gebaut: PRIVACY.md verspricht kein Tracking; Analyse wäre eine Entscheidung des Betreibers [dc-task:1179140148]
 341. 🟢 Nutzer-Interviews mit 5 Gruppen, die gerade eine Reise planen. (S)
 342. 🟢 Warteliste für Premium/Plugin. (S)
 343. 🟢 Open-Core: Viertel-Finder offen, Gruppen-Sync als bezahlter Dienst. (M)
