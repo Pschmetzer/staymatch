@@ -757,7 +757,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Gruppenreisen
 
-554. **R7-554** 💡 **Fairness-Konto über Reisen** StayMatch merkt lokal, wer bei der letzten Reise am wenigsten zufrieden war, und schlägt vor, diese Person diesmal stärker zu gewichten. Abschaltbar, Anschluss `groupScore` (scoring.js). (M)
+554. [x] **R7-554** 💡 **Fairness-Konto über Reisen** StayMatch merkt lokal, wer bei der letzten Reise am wenigsten zufrieden war, und schlägt vor, diese Person diesmal stärker zu gewichten. Abschaltbar, Anschluss `groupScore` (scoring.js). (M) — Stand: war schon auf main (Viertel-Finder, „Fairness-Konto“ in `web/scoring.js`) [dc-task:2476565140]
 555. **R7-555** 💡 **Merkliste der Freunde einlesen** Kopierten Merklisten-Text eines Freundes ins Popup einfügen; auf der Suchseite steht dann „Lena mag das“ an den Karten. Links aus dem Format von `shareText` (rank.js) lesen. (M)
 556. **R7-556** 💡 **Suchergebnisse zusammenlegen** Zwei Freunde suchen getrennt (Stadtteil A und B) und tauschen den Pool als Datei; das Plugin rankt beide zusammen. Import in `mergePool` (pool.js). (M)
 557. **R7-557** 💡 **Durchgangszimmer** „Zugang über ein Schlafzimmer“, „offener Schlafbereich“ als Hinweis für Gruppen ohne Paare. Regex in `roomData`. (S)
