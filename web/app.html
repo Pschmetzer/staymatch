@@ -49,7 +49,10 @@
   <form class="card" id="f" autocomplete="off" novalidate>
     <button type="button" class="link" id="formToggle" aria-expanded="false" aria-controls="formBody">Wünsche und Einstellungen ändern</button>
     <div id="formBody">
-    <div class="seg">
+    <div class="stepnav" id="stepNav" role="group" aria-label="Schritte im Formular">
+      <button type="button" data-s="1" aria-current="step">1 Reise</button><button type="button" data-s="2">2 Gruppe</button><button type="button" data-s="3">3 Unterkunft</button>
+    </div>
+    <div data-step="1" class="seg">
       <div class="cell full"><label for="city">Wohin?</label>
         <input id="city" type="search" spellcheck="false" autocapitalize="words" enterkeyhint="search" placeholder="Reiseziel suchen" autocomplete="off"></div>
       <div class="cell"><label for="checkin">Anreise</label><input id="checkin" type="date"></div>
@@ -57,21 +60,21 @@
       <div class="cell"><label for="budget">Budget (€)</label><input id="budget" type="number" inputmode="numeric" min="0" step="50" placeholder="z. B. 800"></div>
       <div class="cell"><label for="budgetMode">Budget gilt</label><select id="budgetMode"><option value="total">gesamt</option><option value="pp">pro Person</option><option value="night">pro Nacht</option></select></div>
     </div>
-    <div class="hint" id="dateInfo" role="status" aria-live="polite"></div>
-    <div class="seg"><div class="cell full"><label for="flexOn"><input id="flexOn" type="checkbox"> Flexible Daten (nur für den Airbnb-Link)</label>
+    <div data-step="1" class="hint" id="dateInfo" role="status" aria-live="polite"></div>
+    <div data-step="1" class="seg"><div class="cell full"><label for="flexOn"><input id="flexOn" type="checkbox"> Flexible Daten (nur für den Airbnb-Link)</label>
       <select id="flexMonth" aria-label="Monat für flexible Daten" hidden></select></div></div>
-    <div class="cities" id="cityChips" role="group" aria-label="Beliebte Ziele"></div>
-    <div class="hint" id="budgetInfo"></div>
+    <div data-step="1" class="cities" id="cityChips" role="group" aria-label="Beliebte Ziele"></div>
+    <div data-step="1" class="hint" id="budgetInfo"></div>
 
-    <p id="peopleLabel" class="sec">Was ist dir in der Gegend wichtig?</p>
-    <div id="people" role="group" aria-labelledby="peopleLabel"></div>
-    <p class="hint warn" id="peopleWarn" role="status"></p>
-    <p class="hint" id="kidsHint" role="status" hidden><span></span> <button type="button" class="link" id="kidsFamily"></button></p>
-    <div class="tools">
+    <p id="peopleLabel" data-step="2" class="sec">Was ist dir in der Gegend wichtig?</p>
+    <div id="people" data-step="2" role="group" aria-labelledby="peopleLabel"></div>
+    <p data-step="2" class="hint warn" id="peopleWarn" role="status"></p>
+    <p data-step="2" class="hint" id="kidsHint" role="status" hidden><span></span> <button type="button" class="link" id="kidsFamily"></button></p>
+    <div data-step="2" class="tools">
       <button type="button" class="link" id="addPerson">+ Person hinzufügen</button>
       <button type="button" class="link" id="example">Beispiel mit Mitreisenden laden</button>
     </div>
-    <fieldset id="wishes" class="wishes">
+    <fieldset id="wishes" data-step="3" class="wishes">
       <legend>Was ist dir bei der Unterkunft wichtig?</legend>
       <div class="sep">Ohne Plugin wirken „Ganze Unterkunft“, „Luxus“, „Superhost“ (Airbnb-Filter nur auf Superhosts) und „Gutes WLAN“ (Airbnb-Filter WLAN). Alles andere prüft nur das Plugin.</div>
       <label><input type="checkbox" value="whole"> Ganze Unterkunft, kein Zimmer</label>
@@ -90,27 +93,28 @@
       <label><input type="checkbox" value="asListed"> Wie im Inserat <small>(warnt bei „anders“)</small></label>
     </fieldset>
     <div class="undo" id="undo" role="status" hidden><span id="undoMsg"></span><button type="button" class="link" id="undoBtn">Rückgängig</button></div>
-    <details>
+    <details data-step="2">
       <summary>Reisende aus Text einfügen</summary>
       <div class="body"><textarea id="paste" aria-label="Reisende als Text" placeholder="Lena Party, Mia Chill, Tom Sightseeing"></textarea><button type="button" class="link" id="pasteGo">Gruppe ersetzen</button> <button type="button" class="link" id="pasteAdd">Zur Gruppe hinzufügen</button> <button type="button" class="link" id="pasteCopy">Reisende als Text kopieren</button><p class="hint" id="pasteMsg" role="status"></p></div>
     </details>
-    <details>
+    <details data-step="2">
       <summary>Gespeicherte Reisende</summary>
       <div class="body"><select id="tpl" aria-label="Gespeicherte Reisende laden"></select>
         <div class="tools"><input id="tplName" maxlength="40" autocomplete="off" aria-label="Name für diese Auswahl" placeholder="Name für diese Auswahl"><button type="button" class="link" id="tplSave">Aktuelle Reisende speichern</button><button type="button" class="link" id="tplDel">Auswahl löschen</button></div><p class="hint" id="tplMsg" role="status"></p></div>
     </details>
-    <details>
+    <details data-step="2">
       <summary>Was bedeuten die Typen?</summary>
       <div class="body" id="typeInfo"></div>
     </details>
 
-    <div class="row">
+    <div data-step="2" class="row">
       <div><label for="kids">Kinder (2–12)</label><input id="kids" type="number" inputmode="numeric" min="0" max="10" value="0"></div>
       <div><label for="babys">Babys (unter 2)</label><input id="babys" type="number" inputmode="numeric" min="0" max="5" value="0"></div>
+      <div><label for="pets">Haustiere</label><input id="pets" type="number" inputmode="numeric" min="0" max="5" value="0"></div>
     </div>
-    <label class="cmp bedsrow"><input type="checkbox" id="beds"> <span id="bedsLabel">Mindestens passende Schlafzimmer in die Airbnb-Suche übernehmen</span></label>
+    <label data-step="3" class="cmp bedsrow"><input type="checkbox" id="beds"> <span id="bedsLabel">Mindestens passende Schlafzimmer in die Airbnb-Suche übernehmen</span></label>
 
-    <details>
+    <details data-step="3">
       <summary>Weitere Einstellungen</summary>
       <div class="body">
         <label id="rl" for="radius">Umkreis um das Viertel</label>
@@ -136,6 +140,8 @@
         <select id="minfood">
           <option value="0">egal</option><option value="5">mindestens 5</option><option value="10">mindestens 10</option><option value="25">mindestens 25</option>
         </select>
+        <label class="cmp"><input type="checkbox" id="onlyBeach"> Nur Viertel mit Strand (bis 2 km)</label>
+        <label class="cmp"><input type="checkbox" id="onlySubway"> Nur Viertel mit U-Bahn (Eingang bis 800 m)</label>
         <label for="anchor">Ankerpunkt (optional)</label>
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="z. B. Hauptbahnhof oder Flughafen" aria-describedby="anchorInfo anchorErr">
         <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
@@ -145,8 +151,10 @@
         <div class="hint" id="fairOut"></div>
       </div>
     </details>
+    <div class="stepfoot">
+      <button type="button" id="stepBack">Zurück</button><button type="button" id="stepNext">Weiter</button>
     </div>
-
+    </div>
     <div class="stickybar">
       <button type="submit" class="primary" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Passende Viertel finden</span></button>
       <button type="button" class="link" id="cancel" hidden>✕ Suche abbrechen</button>

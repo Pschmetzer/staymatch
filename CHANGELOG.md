@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: weitere Portale, Haustiere, Filter, Schritte am Handy (IDEEN 122, 124, 130, 133)
+- Jede Viertelkarte verlinkt auch auf Booking.com und Vrbo, bei kleinem Budget zusätzlich auf Hostelworld.
+- Neues Feld „Haustiere“, das in die Airbnb-Suche übernommen wird.
+- Neue Filter „Nur Viertel mit Strand“ und „Nur Viertel mit U-Bahn“.
+- Am Handy führt das Formular in drei Schritten durch.
+
 ### Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)
 - Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.
 - Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.

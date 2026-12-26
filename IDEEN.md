@@ -150,18 +150,18 @@ Ideen dazu:
 119. 🟠 Onboarding in 3 Schritten für Erstnutzer. (S)
 120. 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S)
 121. 🟠 „In Google Maps öffnen“ pro Viertel. (S)
-122. 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S)
-123. 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S)
-124. 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S)
-125. 🟠 Mindest-Schlafzimmer/Betten an Such-Link übergeben (Parameter prüfen). (S)
-126. 🟠 Unterkunftstyp (ganze Unterkunft) an Such-Link übergeben. (S)
-127. 🟠 Animierte Rangliste beim Ändern der Gruppe. (S)
+122. [x] 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S) Status: PR (Links unter jeder Viertelkarte; Hostelworld nur unter 50 € pro Person und Nacht oder mit Typ Backpacker, ohne Kinder). [dc-task:3760433485]
+123. [x] 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S) Status: bereits auf main (`guestWarn` in web/app.js: Hinweis ab der 17. Person, Kinder zählen mit). [dc-task:1751780868]
+124. [x] 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S) Status: PR (Kinder waren schon auf main; neu: Feld „Haustiere“, geht als `pets` an die Airbnb-Suche). [dc-task:0497684615]
+125. [x] 🟠 Mindest-Schlafzimmer/Betten an Such-Link übergeben (Parameter prüfen). (S) Status: bereits auf main (Haken „Mindest-Schlafzimmer“ → `min_bedrooms`; `min_beds` bewusst nicht, da Paare ein Bett teilen). [dc-task:2762691264]
+126. [x] 🟠 Unterkunftstyp (ganze Unterkunft) an Such-Link übergeben. (S) Status: bereits auf main (Wunsch „Ganze Unterkunft“ → `room_types[]=Entire home/apt`). [dc-task:4075444430]
+127. [x] 🟠 Animierte Rangliste beim Ändern der Gruppe. (S) Status: bereits auf main (FLIP-Animation in `renderResults`, web/app.js; aus bei reduzierter Bewegung). [dc-task:1945350654]
 128. ✅ 🟠 Tastaturkürzel: Enter im Stadtfeld startet Suche. (S)
 129. ✅ 🟠 Ergebnisse ohne Neuladen neu berechnen, wenn Gruppe geändert wird (Daten sind ja schon da). (S)
-130. 🟡 (Runde 4: Karte einklappbar, größere Tippflächen; Formular nicht schrittweise) 🟠 Mobile: Karte oben einklappbar, Formular als Schritt-für-Schritt. (S)
-131. 🟠 Typografie/Branding: Logo, eigene Schrift, Farbsystem. (S)
-132. 🟠 Mehr Ergebnisse laden (Top 8 → 20). (S)
-133. 🟠 Filter „nur Viertel mit Strand“, „nur mit U-Bahn“. (S)
+130. [x] 🟡 (Runde 4: Karte einklappbar, größere Tippflächen; Formular nicht schrittweise) 🟠 Mobile: Karte oben einklappbar, Formular als Schritt-für-Schritt. (S) Status: PR (Karte einklappbar war schon auf main; neu: unter 900 px Formular in drei Schritten Reise/Gruppe/Unterkunft, Suchen geht aus jedem Schritt). [dc-task:0407511531]
+131. [x] 🟠 Typografie/Branding: Logo, eigene Schrift, Farbsystem. (S) Status: bereits auf main (Haus-Logo, selbst gehostete Schrift Inter, Farbvariablen für Hell und Dunkel samt `--brand`). [dc-task:1437241848]
+132. [x] 🟠 Mehr Ergebnisse laden (Top 8 → 20). (S) Status: bereits auf main (Knopf „weitere Viertel anzeigen“ lädt je 8 nach, auch über 20 hinaus). [dc-task:2743639459]
+133. [x] 🟠 Filter „nur Viertel mit Strand“, „nur mit U-Bahn“. (S) Status: PR (zwei Haken unter „Weitere Einstellungen“: Strand bis 2 km, U-Bahn-Eingang bis 800 m). [dc-task:4108559837]
 134. 🟠 Hinweis auf Datenquellen und Grenzen direkt in der App (Info-Dialog). (S)
 135. 🟠 Feedback-Knopf „Empfehlung passt nicht“ → verbessert Gewichte. (M)
 
