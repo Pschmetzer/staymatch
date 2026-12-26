@@ -883,7 +883,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 734. [x] 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S) Status: PR, Knöpfe und Link in der Fußleiste mindestens 32×32 px, bricht bei Bedarf um [dc-task:1009204825]
 735. [x] 🟠 Tabs mit Pfeiltasten bedienbar, `aria-controls` und `tabpanel`. (S) Status: erledigt, bereits auf main (popup.html/popup.js: role=tablist/tab/tabpanel, aria-controls, Pfeiltasten, Pos1, Ende) [dc-task:3219528216]
 736. [x] 🟠 Bilder mit `referrerpolicy="no-referrer"` laden. (S) Status: erledigt, bereits auf main (beide Bild-Stellen in popup.js und content-search.js setzen referrerpolicy="no-referrer"; die Kartenkacheln brauchen laut OSM-Regeln einen Referrer und bleiben) [dc-task:2137557479]
-737. 🟢 Kleine Statistik: „47 angesehen, 6 👍, Ø 132 €/Nacht“. (S)
+737. [x] 🟢 Kleine Statistik: „47 angesehen, 6 👍, Ø 132 €/Nacht“. (S) Status: PR, Zeile im Popup unter „Merkliste kopieren“; zählt nur besuchte Unterkünfte, Ø je Währung [dc-task:1137543754]
 
 ## J. Datenschutz und Recht 🔵
 738. 🔵 `PRIVACY.md`: Speicherdauer fehlt. Das Plugin speichert unbegrenzt. Optionale automatische Löschung nach 12 Monaten. (S)

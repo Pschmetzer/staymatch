@@ -294,6 +294,15 @@ function render() {
   renderExtras(items);
   renderFriends();
 }
+// Bilanz über den Verlauf. visits === 0: nur auf der Suchseite bewertet, nie angesehen. Ø getrennt je Währung.
+function totalsText(items) {
+  const seen = items.filter(i => i.visits !== 0), liked = items.filter(i => i.vote === 1).length;
+  if (!seen.length && !liked) return '';
+  const byCur = {};
+  for (const i of seen) if (i.pricePerNight > 0) (byCur[i.currency || ''] ||= []).push(i.pricePerNight);
+  const prices = Object.entries(byCur).map(([c, v]) => t('popup.totals.avg', { p: window.StayMatchRank.money(Math.round(avg(v)), c) + t('popup.nightSuffix') }));
+  return [t('popup.totals', { seen: seen.length, liked }), ...prices].join(', ');
+}
 // R7 E: Backup-Erinnerung (alle 3 Monate, ab 5 Einträgen) und Zähler „heute bewertet“
 const BACKUP_MS = 90 * 864e5;
 function renderExtras(items) {
@@ -302,6 +311,7 @@ function renderExtras(items) {
   $('backup').hidden = !due;
   if (due) $('backup').replaceChildren(t('popup.backup'), h('button', { class: 'lnk', onclick: () => exportJson(true) }, t('popup.backupBtn')));
   if (!st.firstUse) setSetting({ firstUse: Date.now() });
+  $('totals').textContent = totalsText(items);
   const today = I.localDay(), stt = extraKeys.stats;
   $('stats').textContent = stt?.day === today && stt.rated ? t('popup.stats', { rated: stt.rated, opened: stt.opened || 0 }) : '';
   // R7-652: erst nach dem Aufdecken, sonst verrät die Zahl schon etwas
