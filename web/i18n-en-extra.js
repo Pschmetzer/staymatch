@@ -286,6 +286,15 @@
     'Stimmung: {type}': 'Mood: {type}',
     'Verstanden: {list}.': 'Understood: {list}.',
     'Bitte noch eine Stadt nennen.': 'Please name a city as well.',
+    '🎲 Überrasch uns': '🎲 Surprise us',
+    'Stimmung': 'Mood',
+    'Budget und Reisedaten oben gelten mit. Preise kennt die App nicht: das Budget wählt nur die ungefähre Preislage.': 'Budget and dates above apply too. The app does not know prices: the budget only picks the rough price range.',
+    'Wir wissen noch nicht wohin': 'We don’t know where to go yet',
+    'Lade Städte: {n} von {all}': 'Loading cities: {n} of {all}',
+    'Keine Stadt passt zu dieser Stimmung.': 'No city fits this mood.',
+    'Überraschung übernommen.': 'Surprise applied.',
+    'Es wird {city}! Dort passt {area} am besten ({score} von 100).': 'It’s {city}! {area} fits best there ({score} out of 100).',
+    'Die Städtedaten konnten nicht geladen werden. Bitte später nochmal versuchen.': 'City data could not be loaded. Please try again later.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

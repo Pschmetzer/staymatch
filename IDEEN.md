@@ -373,7 +373,7 @@ Ideen dazu:
 315. 🟢 „Digital Nomad“-Modus: Coworking, Cafés mit WLAN, lange Aufenthalte. (M)
 316. ✅ 🟢 Sprachsteuerung: „Finde uns was in Lissabon für Juni“. (M) Status: PR – Feld „In einem Satz sagen“ (Stadt, Monat, Nächte, Personen, Budget, Stimmung); gesprochen mit der Diktiertaste der Tastatur, ein eigener Mikrofonknopf fehlt, weil die Permissions-Policy das Mikrofon sperrt [dc-task:2591305399]
 317. ✅ 🟢 Widget für Instagram-Story: „Unsere Reise-Abstimmung“. (S) Status: PR – Knopf „Story-Bild für Instagram“ in der Gruppen-Abstimmung (9:16-PNG, ohne Namen und Reisedaten) [dc-task:1865051708]
-318. 🟢 Überraschungs-Modus: Gruppe gibt nur Budget und Vibe an, App wählt Stadt. (M)
+318. ✅ 🟢 Überraschungs-Modus: Gruppe gibt nur Budget und Vibe an, App wählt Stadt. (M) Status: PR – „Wir wissen noch nicht wohin“: Stimmung wählen, das Budget grenzt die Preislage ein, die App wählt unter den drei besten Vorab-Städten [dc-task:2323995436]
 319. 🟢 Viertel-Wettbewerb: Freunde tippen, welches Viertel gewinnt. (S)
 320. 🟢 Gamification: Badges für Reisen, Bewertungen, Abstimmungen. (S)
 321. 🟢 „Reise-DNA“: Profil, das über viele Reisen lernt. (M)
@@ -596,7 +596,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 493. 🟢 Freunde-Profile speichern („Lena ist immer Party“). (S)
 494. 🟢 Mehrere Reisen verwalten und vergleichen („Barcelona vs. Lissabon“). (M)
 495. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ liefert Städte nach Gruppe, Budget und Monat. (L)
-496. 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M)
+496. ✅ 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M) Status: PR – „Wir wissen noch nicht wohin“: Stimmung wählen, das Budget grenzt die Preislage ein, die App wählt unter den drei besten Vorab-Städten [dc-task:2323995436]
 497. 🟢 Glücksrad, wenn zwei Viertel gleichauf liegen. (S)
 498. 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M)
 499. 🟢 Lärmkarten der Städte (EU-Lärmrichtlinie) als Ebene auf der Karte. (L)
