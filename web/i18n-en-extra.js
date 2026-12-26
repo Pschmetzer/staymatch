@@ -290,6 +290,18 @@
     '{n} Stopps, etwa {km} km, {min} Minuten Gehzeit (Schätzung aus der Luftlinie).': '{n} stops, about {km} km, {min} minutes of walking (estimated from straight-line distance).',
     'Fußweg ansehen': 'Show walking way',
     '{m} m, {min} Min.': '{m} m, {min} min',
+    'Website': 'Website',
+    'Heute Abend': 'Tonight',
+    'Offen um': 'Open at',
+    'offen bis {time}': 'open until {time}',
+    'offen': 'open',
+    'Keine Bar in Laufweite ist als offen eingetragen.': 'No bar within walking distance is mapped as open.',
+    'Ohne eingetragene Öffnungszeiten:': 'No opening hours mapped:',
+    'Öffnungszeiten und Details': 'Opening hours and details',
+    'Lädt …': 'Loading …',
+    'Von OpenStreetMap laden': 'Load from OpenStreetMap',
+    'Dafür gehen die Koordinaten deines Startpunkts und deine IP-Adresse an einen Overpass-Server.': 'This sends the coordinates of your starting point and your IP address to an Overpass server.',
+    'Die Details konnten nicht geladen werden. Bitte später nochmal versuchen.': 'Could not load the details. Please try again later.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

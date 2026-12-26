@@ -108,7 +108,53 @@
     box.append(list);
     return box;
   }
-  const SECTIONS = [planDays, planRoute];
+  // ---------- Details zum Start (Öffnungszeiten und Co.): erst auf Knopfdruck ----------
+  const details = new Map(); // „lat,lon“ → { state: 'load' | 'ok' | 'err', list }
+  const keyOf = p => `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
+  async function load(point) {
+    const key = keyOf(point);
+    details.set(key, { state: 'load' }); renderPlan();
+    try { details.set(key, { state: 'ok', list: await T.fetchDetails(point, (u, o) => fetch(u, o)) }); }
+    catch { details.set(key, { state: 'err' }); }
+    renderPlan();
+  }
+  // Ein Ort aus der Abfrage: Name, Entfernung, Zusätze, Website und Telefon
+  function entry(p, notes) {
+    const li = el('li'), { walkMin } = window.StayMatch;
+    li.append(placeLink(p), ' – ' + [t('{m} m, {min} Min.', { m: p.m, min: walkMin(p.m) }), ...notes.filter(Boolean)].join(' · '));
+    const web = T.webLink(p.tags), phone = T.phoneLink(p.tags);
+    if (web) li.append(' · ', osmLink(t('Website'), web));
+    if (phone) { const a = el('a', phone, 'sub2'); a.href = 'tel:' + phone.replace(/[^\d+]/g, ''); li.append(' · ', a); }
+    return li;
+  }
+  const listOf = items => { const ul = el('ul'); ul.append(...items); return ul; };
+  const HOURS = [[1140, '19:00'], [1260, '21:00'], [1380, '23:00'], [1500, '01:00']];
+  let hour = 1260;
+  const weekdayNow = () => (new Date().getDay() + 6) % 7;
+  function tonightSection(list) {
+    const box = section(t('Heute Abend')), label = el('label', t('Offen um') + ' '), pick = el('select');
+    for (const [min, text] of HOURS) { const o = el('option', text); o.value = min; pick.append(o); }
+    pick.value = hour; pick.id = 'tonightAt';
+    pick.onchange = () => { hour = +pick.value; renderPlan(); $('tonightAt').focus(); };
+    label.append(pick); box.append(label);
+    const r = T.tonight(list, weekdayNow(), hour);
+    if (r.open.length) box.append(listOf(r.open.map(p => entry(p, [p.at.until ? t('offen bis {time}', { time: p.at.until }) : t('offen')]))));
+    else box.append(el('p', t('Keine Bar in Laufweite ist als offen eingetragen.'), 'muted'));
+    if (r.unknown.length) box.append(el('p', t('Ohne eingetragene Öffnungszeiten:'), 'muted'), listOf(r.unknown.map(p => entry(p, []))));
+    return box;
+  }
+  const DETAIL_SECTIONS = [tonightSection];
+  function planDetails(area, v) {
+    const point = startOf(area, v).point, got = details.get(keyOf(point)), box = el('div');
+    if (got?.state === 'ok') { box.append(...DETAIL_SECTIONS.map(f => f(got.list, area, v))); return box; }
+    box.append(el('h4', t('Öffnungszeiten und Details')));
+    const b = button(got?.state === 'load' ? t('Lädt …') : t('Von OpenStreetMap laden'), () => load(point));
+    b.id = 'loadDetails'; b.disabled = got?.state === 'load';
+    box.append(el('p', t('Dafür gehen die Koordinaten deines Startpunkts und deine IP-Adresse an einen Overpass-Server.'), 'muted'), b);
+    if (got?.state === 'err') { const p = el('p', t('Die Details konnten nicht geladen werden. Bitte später nochmal versuchen.'), 'warn'); p.setAttribute('role', 'alert'); box.append(p); }
+    return box;
+  }
+  const SECTIONS = [planDays, planRoute, planDetails];
   function renderPlan() {
     const v = A.view(), d = A.data(), area = v && planFor && v.ranked.find(a => A.areaKey(a) === planFor);
     planBox.hidden = !area;

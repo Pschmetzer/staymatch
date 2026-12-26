@@ -165,3 +165,48 @@ test('Vor Ort: Tagesroute steht im Plan, Fußwege verlinken auf OpenStreetMap', 
   assert.match($('planBox').textContent, /Tagesroute zu Fuß.*Stopps/);
   assert.match($('planBox').querySelector('a[href*="directions"]').href, /^https:\/\/www\.openstreetmap\.org\/directions\?engine=fossgis_osrm_foot/);
 });
+
+test('Öffnungszeiten: Tage, über Mitternacht, Ausnahmen; Unlesbares bleibt unbekannt', () => {
+  const fr = 4, mo = 0;
+  assert.deepEqual(T.openAt('Mo-Th 18:00-02:00; Fr,Sa 18:00-03:00; Su off', fr, 1500), { open: true, until: '03:00' });
+  assert.deepEqual(T.openAt('Mo-Th 18:00-02:00; Fr,Sa 18:00-03:00; Su off', 6, 1260), { open: false });
+  assert.deepEqual(T.openAt('24/7', mo, 1500), { open: true, until: '' });
+  assert.deepEqual(T.openAt('12:00-15:00,19:00-23:00', mo, 1260), { open: true, until: '23:00' });
+  assert.deepEqual(T.openAt('Mo-Su,PH 18:00+', mo, 1380), { open: true, until: '' });
+  assert.deepEqual(T.openAt('Mo-Th 10:00-20:00, Fr 10:00-22:00', fr, 1260), { open: true, until: '22:00' });
+  assert.deepEqual(T.openAt('Sa-Mo 20:00-24:00', mo, 1260), { open: true, until: '00:00' });
+  for (const odd of ['', 'sunset-02:00', 'Apr-Oct 10:00-20:00', '"auf Anfrage"']) assert.equal(T.openAt(odd, mo, 1260), null, odd);
+});
+
+const el = (name, dy, tags) => ({ type: 'node', lat: 41.4 + dy, lon: 2.16, tags: { name, ...tags } });
+const DETAILS = { elements: [el('Offen', 0.001, { amenity: 'bar', opening_hours: '24/7', website: 'https://example.org/', phone: '+34 123 456 789' }),
+  el('Zu', 0.002, { amenity: 'bar', opening_hours: 'off' }), el('Ohne', 0.003, { amenity: 'pub', website: 'javascript:alert(1)' }),
+  el('Fern', 0.05, { amenity: 'bar', opening_hours: '24/7' }), { type: 'way', center: { lat: 41.4, lon: 2.161 }, tags: { amenity: 'restaurant' } }] };
+
+test('Heute Abend: nur offene Bars in Laufweite, unbekannte getrennt; nur sichere Links', () => {
+  const list = T.parseDetails(DETAILS, AT), r = T.tonight(list, 0, 1260);
+  assert.deepEqual(r.open.map(p => p.name), ['Offen']);
+  assert.deepEqual(r.unknown.map(p => p.name), ['Ohne']);
+  assert.equal(T.webLink(r.unknown[0].tags), '');
+  assert.equal(T.phoneLink(r.open[0].tags), '+34 123 456 789');
+  assert.match(T.detailsQuery(AT), /around:800,41\.4000,2\.1600/);
+});
+
+test('Vor Ort: Details kommen erst auf Knopfdruck; bei Fehler Hinweis und neuer Versuch', dom, async () => {
+  let asked = 0, fail = true;
+  const w = boot({ fetch: async (u) => {
+    if (!/interpreter/.test(u)) return;
+    asked++;
+    return fail ? { ok: false, status: 504 } : { ok: true, status: 200, json: async () => DETAILS };
+  } }), $ = id => w.document.getElementById(id);
+  await search(w, 'Barcelona');
+  await tick(10);
+  w.document.querySelector('#results button[data-plan]').click();
+  assert.equal(asked, 0);
+  $('loadDetails').click();
+  await tick(20);
+  assert.match($('planBox').textContent, /konnten nicht geladen werden/);
+  fail = false; $('loadDetails').click();
+  await tick(20);
+  assert.match($('planBox').textContent, /Heute Abend/);
+});

@@ -161,7 +161,98 @@
     return { stops, m: total, min: Math.max(1, Math.round(total / pace)) };
   }
 
-  const api = { walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
+  // ---------- Orte mit Details (Öffnungszeiten, Reservierung, Eintritt): eigene kleine Abfrage um einen Punkt ----------
+  // Die Vorab-Daten haben diese Angaben nicht. Abgefragt wird erst auf Knopfdruck, in Gehweite (Clubs und Museen etwas weiter).
+  const AROUND = { eat: 800, club: 2000, museum: 2500 };
+  function detailsQuery({ lat, lon }) {
+    const at = r => `(around:${r},${(+lat).toFixed(4)},${(+lon).toFixed(4)})`;
+    return `[out:json][timeout:25];(nwr${at(AROUND.eat)}["amenity"~"^(bar|pub|biergarten|restaurant)$"];nwr${at(AROUND.club)}["amenity"="nightclub"];nwr${at(AROUND.museum)}["tourism"~"^(museum|gallery)$"];);out center 2000;`;
+  }
+  // Antwort → Orte mit Namen; Entfernung in Metern Luftlinie zum Start
+  function parseDetails(json, start) {
+    return (json && Array.isArray(json.elements) ? json.elements : []).map(e => {
+      const lat = +(e.lat ?? e.center?.lat), lon = +(e.lon ?? e.center?.lon), tags = e.tags || {};
+      return Number.isFinite(lat) && Number.isFinite(lon) && tags.name ? { lat, lon, name: String(tags.name), tags } : null;
+    }).filter(Boolean).map(p => ({ ...p, m: Math.round(lib().distM(start, p)) })).sort((a, b) => a.m - b.m);
+  }
+  // Nacheinander die Server probieren
+  async function fetchDetails(start, fetcher) {
+    const body = 'data=' + encodeURIComponent(detailsQuery(start));
+    let error;
+    for (const url of (root.StayMatchCore || require('./core.js')).OVERPASS_SERVERS) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetcher(url, { method: 'POST', body, signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        return parseDetails(await r.json(), start);
+      } catch (e) { error = e; } finally { clearTimeout(timer); }
+    }
+    throw error;
+  }
+  // Nur http(s): Adressen aus OpenStreetMap kann jede Person eintragen
+  const webLink = tags => { const u = String(tags.website || tags['contact:website'] || ''); return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };
+  const phoneLink = tags => { const n = String(tags.phone || tags['contact:phone'] || '').split(';')[0].trim(); return /^\+?[\d\s()/.-]{5,25}$/.test(n) ? n : ''; };
+
+  // ---------- Öffnungszeiten (gängiger Teil der OSM-Schreibweise) ----------
+  const WEEK = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  const DAY = '(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)';
+  const RULE = new RegExp(`^(?:(${DAY}(?:-${DAY})?(?:\\s*,\\s*${DAY}(?:-${DAY})?)*)\\s+)?(off|closed|24/7|\\d\\d?:\\d\\d.*)$`);
+  const SPAN = /^(\d\d?):(\d\d)(?:-(\d\d?):(\d\d)(\+)?|(\+))$/;
+  function daysOf(text) {
+    const out = [];
+    for (const part of text.split(',')) {
+      const [a, b] = part.trim().split('-').map(d => WEEK.indexOf(d));
+      if (a < 0) continue; // Feiertage (PH) kennen wir nicht
+      for (let d = a; ; d = (d + 1) % 7) { out.push(d); if (b === undefined || b < 0 || d === b) break; }
+    }
+    return out;
+  }
+  // Woche als 7 Listen [von, bis] in Minuten (bis > 1440 = nach Mitternacht, null = offenes Ende). null = nicht lesbar.
+  function parseHours(value) {
+    const text = String(value || '').trim();
+    if (!text) return null;
+    if (text === '24/7') return WEEK.map(() => [[0, 2880]]);
+    const week = WEEK.map(() => []);
+    // „;“ ersetzt frühere Angaben derselben Tage, „, Fr 10:00-22:00“ ergänzt weitere Tage
+    for (const rule of text.split(new RegExp(`;|,\\s*(?=${DAY}[-\\s,])(?<=\\d\\+?,\\s*)`))) {
+      if (!rule.trim()) continue;
+      const m = RULE.exec(rule.trim());
+      if (!m) return null;
+      const days = m[1] ? daysOf(m[1]) : [0, 1, 2, 3, 4, 5, 6];
+      let spans = [];
+      if (m[2] === '24/7') spans = [[0, 2880]];
+      else if (m[2] !== 'off' && m[2] !== 'closed') {
+        for (const part of m[2].split(',')) {
+          const s = SPAN.exec(part.trim());
+          if (!s) return null;
+          const from = +s[1] * 60 + +s[2];
+          let to = s[3] === undefined ? null : +s[3] * 60 + +s[4];
+          if (to !== null && to <= from) to += 1440;
+          spans.push([from, to]);
+        }
+      }
+      for (const d of days) week[d] = spans;
+    }
+    return week;
+  }
+  const clock = min => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+  // weekday 0 = Montag; minute ab 0 Uhr dieses Tages (1 Uhr nachts = 1500). null = unbekannt
+  function openAt(value, weekday, minute) {
+    const week = parseHours(value);
+    if (!week) return null;
+    const span = week[weekday].find(([from, to]) => minute >= from && (to === null || minute < to));
+    return span ? { open: true, until: span[1] === null || span[1] >= 2880 ? '' : clock(span[1]) } : { open: false };
+  }
+
+  // ---------- Heute Abend: offene Bars in Laufweite ----------
+  const BAR = is('amenity', 'bar', 'pub', 'biergarten');
+  // { open: offene Bars, unknown: Bars ohne (lesbare) Öffnungszeiten }
+  function tonight(list, weekday, minute, limit = 8) {
+    const bars = list.filter(p => BAR(p) && p.m <= AROUND.eat).map(p => ({ ...p, at: openAt(p.tags.opening_hours, weekday, minute) }));
+    return { open: bars.filter(p => p.at && p.at.open).slice(0, limit), unknown: bars.filter(p => !p.at).slice(0, 5) };
+  }
+
+  const api = { detailsQuery, parseDetails, fetchDetails, webLink, phoneLink, parseHours, openAt, tonight, walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
   root.StayMatchTrip = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
