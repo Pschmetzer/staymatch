@@ -115,10 +115,16 @@ chrome.commands?.onCommand.addListener((command, tab) => {
   if (tab?.id != null) chrome.tabs.sendMessage(tab.id, { type: 'sm-command', command }).catch(() => {}); // Tab ohne StayMatch: nichts tun
 });
 // Nachrichten nur von der eigenen Erweiterung:
+// sm-airbnb: Symbol dieses Tabs farbig.
 // sm-print: Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen).
 // sm-show: Popup „Panel auf der Seite einblenden“ an den aktiven Tab weiterreichen. Die Antwort kommt später, darum „return true“.
 chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
   if (!(sender.id === chrome.runtime.id && msg)) return;
+  // Backlog 713: auf Airbnb-Seiten (dort meldet sich das Content-Skript) ist das Symbol farbig, sonst grau (Manifest).
+  // Je Tab gesetzt; Chrome setzt es beim Verlassen der Seite selbst zurück. Braucht keine Berechtigung für Adressen.
+  if (msg.type === 'sm-airbnb' && sender.tab?.id != null) {
+    Promise.resolve(chrome.action.setIcon?.({ tabId: sender.tab.id, path: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png' } })).catch(() => {}); // Tab schon zu
+  }
   if (msg.type === 'sm-print') chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
   if (msg.type === 'sm-options') chrome.runtime.openOptionsPage();
   // R7-518: Content-Skripte können Berechtigungen nicht selbst abfragen

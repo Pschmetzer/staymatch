@@ -848,14 +848,14 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 703. 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S)
 704. 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S)
 705. 🟠 Klick im Panel scrollt zur Karte auf der Seite und hebt sie hervor, statt einen Tab zu öffnen. (S)
-706. 🟠 Einstellung: Links im gleichen Tab öffnen. (S)
-707. 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S)
-708. 🟠 Rangnummer (#1, #2, #3) auf der Plakette der Top 3. (S)
-709. 🟠 Gleiche Farbskala im Panel wie auf den Plaketten (grün/orange/grau). (S)
-710. 🟠 Kleines Vorschaubild je Top-Unterkunft im Panel. (S)
-711. 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S)
-712. 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S)
-713. 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S)
+706. ✅ 🟠 Einstellung: Links im gleichen Tab öffnen. (S) Status: PR, Häkchen in den Optionen; gilt für Links auf der Airbnb-Seite, die auf Airbnb bleiben [dc-task:1319850250]
+707. ✅ 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S) Status: PR, Klick oder Enter klappt die Gründe an der Karte auf, Escape schließt; von dort „Vergleich mit Platz 1“ [dc-task:3737473790]
+708. ✅ 🟠 Rangnummer (#1, #2, #3) auf der Plakette der Top 3. (S) Status: PR, #1 bis #3 vor dem Wert (nicht im Screenshot-Modus) [dc-task:1060515864]
+709. ✅ 🟠 Gleiche Farbskala im Panel wie auf den Plaketten (grün/orange/grau). (S) Status: PR, Wert und Wort im Panel (auch Unterkunftsseite) in der Farbe der Plakette [dc-task:1171705008]
+710. ✅ 🟠 Kleines Vorschaubild je Top-Unterkunft im Panel. (S) Status: erledigt, bereits auf main: jede Top-Unterkunft im Panel zeigt ihr Foto (R6-20 ff.), die Vergleichstabelle ein Miniaturbild (R6-30) [dc-task:1797848374]
+711. ✅ 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S) Status: PR, Zeile „Reise: …“ im Such-Panel mit „ignorieren“/„wieder nutzen“; gilt auch auf der Unterkunftsseite [dc-task:1525566633]
+712. ✅ 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S) Status: PR, Hinweis auf der Karte im Panel und auf der Unterkunftsseite [dc-task:1694249771]
+713. ✅ 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S) Status: PR, farbig auf Airbnb-Seiten, sonst grau (Manifest); ohne neue Berechtigung [dc-task:0360036083]
 714. 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S)
 715. 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S)
 716. 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S)
@@ -868,8 +868,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 721. 🟠 „Platz 7 von 24 deiner letzten Suche“. (S)
 722. 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S)
 723. 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S)
-724. 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S)
-725. 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S)
+724. ✅ 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S) Status: PR, Stichworte auf der Unterkunftsseite springen zur passenden Bewertung [dc-task:0585543883]
+725. ✅ 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S) Status: PR, „Fragen an den Gastgeber“ auf der Unterkunftsseite, nur zum Kopieren [dc-task:2219755131]
 726. 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S)
 
 ## I. Popup 🧩

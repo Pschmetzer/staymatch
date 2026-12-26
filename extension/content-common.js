@@ -177,6 +177,8 @@
     await chrome.storage.local.remove(['trip', 'tripFrom']);
     return null;
   }
+  // „ignorieren“ im Panel merkt sich genau diesen Stand der Reise: eine neu gespeicherte Reise gilt wieder
+  const tripKey = trip => [trip?.savedAt, trip?.city, trip?.checkin].map(x => x ?? '').join('|');
 
   // R6-86: zuletzt fokussiertes Element der Seite (nicht unseres), damit „Schließen“ den Fokus dorthin zurückgibt
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
@@ -204,8 +206,12 @@
       else e.setAttribute(k, v);
     }
     for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+    if (tag === 'a' && attrs.target === '_blank') e.addEventListener('click', () => { e.target = linkTarget(e.href); });
     return e;
   }
+  // Einstellung „gleicher Tab“: gilt nur für Links, die auf Airbnb bleiben (Hilfe, GitHub, Viertel-Finder öffnen weiter neu).
+  // Erst beim Klick entschieden, so wirkt die Einstellung ohne Neuaufbau; Strg-/Mittelklick öffnet weiter einen neuen Tab.
+  const linkTarget = url => (settings.sameTab && String(url).startsWith(location.origin + '/') ? '_self' : '_blank');
 
   // R6-82: „⚠️“ liest der Screenreader als Emoji-Namen vor: Zeichen verstecken, dafür „Warnung:“ nur für Screenreader
   const warnText = s => String(s).split(/⚠️?\s*/).flatMap((part, i) => (i ? [h('span', { 'aria-hidden': 'true' }, '⚠️ '), h('span', { class: 'sr' }, t('panel.warnPrefix')), part] : part ? [part] : []));
@@ -213,6 +219,10 @@
   // R7-703: Quellen-Symbol vor einer Begründung. Das Zeichen kommt aus dem CSS (textContent bleibt der reine Satz), Name für Maus und Screenreader
   const SOURCES = ['search', 'room', 'note', 'finder'];
   const sourceIcon = kind => { const k = SOURCES.includes(kind) ? kind : 'search'; const name = t('panel.source.' + k); return h('span', { class: 'src', 'data-src': k, role: 'img', 'aria-label': name, title: name }); };
+
+  // Eine Farbskala für Plaketten und Panel (weiße Schrift darauf: mindestens 4,5:1)
+  const SCORE_COLORS = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' };
+  const scoreColor = s => SCORE_COLORS[window.StayMatchRank.scoreLevel(s)];
 
   // Panel-Design: automatisch (System), hell oder dunkel – einstellbar im Popup
   const settings = { showBadges: true, theme: 'auto' };
@@ -401,6 +411,8 @@
     .item a { color: var(--fg); font-weight: 600; text-decoration: none; }
     .item .all-photos a { font-weight: 400; text-decoration: underline; color: inherit; }
     .score { float: right; font-weight: 700; font-size: 16px; }
+    button.kw { padding: 0 4px; border-radius: 6px; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
+    .pill { display: inline-block; color: #fff; border-radius: 999px; padding: 0 8px; }
     ul { margin: 4px 0 0; padding-left: 16px; } li.warn, div.warn { color: var(--warn); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .chips button { font-size: 12px; padding: 3px 8px; }
     textarea { width: 100%; box-sizing: border-box; height: 52px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: 12px system-ui; background: var(--bg); color: var(--fg); }
@@ -754,7 +766,7 @@
     return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
   }
 
-  const SMC = window.StayMatchContent = { logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, tripKey, h, linkTarget, scoreColor, themeClass, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
@@ -827,6 +839,11 @@
     document.addEventListener('visibilitychange', onVisibility);
     onStop(() => { clearInterval(poll); window.removeEventListener('popstate', onNav); document.removeEventListener('visibilitychange', onVisibility); });
     onStop(() => { observer.disconnect(); watching = false; clearTimeout(debounce); clearTimeout(emptyTimer); });
+    // Symbol in der Leiste farbig (Backlog 713); nach „Zurück“ aus dem Seitenspeicher erneut, Chrome hat es dann zurückgesetzt
+    const colorIcon = () => { try { chrome.runtime.sendMessage?.({ type: 'sm-airbnb' })?.catch?.(() => {}); } catch {} };
+    colorIcon();
+    window.addEventListener('pageshow', colorIcon);
+    onStop(() => window.removeEventListener('pageshow', colorIcon));
     route(); // auch ein im Hintergrund geöffneter Tab wird einmal gelesen
     if (!document.hidden) startPoll();
     };

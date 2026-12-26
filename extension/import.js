@@ -183,7 +183,7 @@
   const WIPE = {
     verlauf: x => x.startsWith('l:') || ['listings', 'friendLikes', 'partnerTaste', 'stats', 'tasteIgnore', 'priceLog', 'visits', 'remindDone', 'pageStatus', 'pageQuality', 'parserHealth', 'errorLog'].includes(x),
     zwischenspeicher: x => ['lastSearch', 'pageStatus', 'pageQuality', 'parserHealth', 'errorLog', 'printTop', 'pool', 'quick', 'filters', 'priceLog', 'visits'].includes(x) || x.startsWith('min:'),
-    reise: x => x === 'trip',
+    reise: x => x === 'trip' || x === 'tripIgnored',
   };
 
   root.StayMatchImport = { MAX_FILE_BYTES, MAX_ENTRIES, sanitizeDeep, readFileText, isQuotaError, get QUOTA_MSG() { return quotaMsg(); }, safeSet, cleanTags, SCHEMA, FORMAT, EXPORT_VERSION, migrateListing, migrateSettings, parseImport, mergeListing, applyImport, applyExtras, sanitizeListings, dropReviews, sanitizeTrip, localDay, WIPE, PRIVATE_FIELDS, LISTING_FIELDS };

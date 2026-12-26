@@ -63,6 +63,9 @@ renderWarnWords();
 chrome.storage.local.get('settings').then(r => { $('aiPoints').checked = r.settings?.aiPoints === true; });
 $('aiPoints').onchange = e => setSetting({ aiPoints: e.target.checked ? true : undefined });
 
+chrome.storage.local.get('settings').then(r => { $('sameTab').checked = r.settings?.sameTab === true; });
+$('sameTab').onchange = async e => { await setSetting({ sameTab: e.target.checked ? true : undefined }); $('panelInfo').textContent = t('opts.saved'); };
+
 $('badge').onchange = e => setSetting({ badge: e.target.checked ? undefined : false });
 $('lang').onchange = async e => {
   const v = e.target.value;

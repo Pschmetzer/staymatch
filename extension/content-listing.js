@@ -223,8 +223,11 @@
       item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), ...(drop !== undefined ? { priceDrop: drop } : {}), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1), visitAt: Date.now() });
     } else if (old) item = old; // Fehlseite überschreibt nichts und zählt nicht
     else { unsaved.set(id, clean); item = { ...clean, id, visits: 0 }; }
-    const trip = await getTrip();
+    const saved = await getTrip();
+    const { tripIgnored } = await chrome.storage.local.get('tripIgnored');
+    const trip = saved && tripIgnored === SMC.tripKey(saved) ? null : saved; // im Such-Panel „ignoriert“
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
+    const outside = R.outsideAreas(item, trip?.areas);
     const { quick = {}, lastSearch, 'min:sm-room': min } = await chrome.storage.local.get(['quick', 'lastSearch', 'min:sm-room']);
     const locClaim = X ? X.locationClaim(item, trip) : null; // R7-550
     // R7: Personen wie auf der Suchseite: Gästezahl der Airbnb-Adresse hat Vorrang
@@ -234,7 +237,7 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { locClaim, min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
+    const ctx = { locClaim, min: !!min, outside, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     ctx.revisitBlocked = !!item.revisit && !(await mayNotify());
     ctx.aiWords = myWarnWords;
@@ -446,6 +449,67 @@
     return AI.box({ h, id: `ai-words-${item.id}`, label: t('ai.words.label'), prompt: window.StayMatchPrompts.warnWords, data: { reviews }, view });
   }
 
+  // Stichworte anklickbar (Backlog 724): springt zu einer Bewertung auf der Seite, die das Stichwort enthält; weitere Klicks zur nächsten.
+  // Ohne lesbare Bewertungen bleiben es schlichte Wörter. Geladen oder geklickt wird auf Airbnb nichts.
+  const jumpAt = new Map(); // zuletzt gezeigter Treffer je Stichwort, solange die Seite offen ist
+  const sameHint = (a, b) => a.key === b.key && a.positive === b.positive && !!a.negated === !!b.negated;
+  function jumpToReview(hint) {
+    const hits = outer(REVIEWS).filter(e => H.reviewHintData(e.innerText, [e.innerText]).some(x => sameHint(x, hint)));
+    if (!hits.length) return null;
+    const id = `${location.pathname}|${hint.key}|${hint.positive}|${!!hint.negated}`;
+    const i = ((jumpAt.get(id) ?? -1) + 1) % hits.length;
+    jumpAt.set(id, i);
+    const el = hits[i];
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView?.({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    // kurz hervorheben und fokussieren, damit auch Tastatur und Screenreader dort landen; danach alles zurück
+    const had = el.getAttribute('tabindex');
+    if (had == null) { el.setAttribute('tabindex', '-1'); el.addEventListener('blur', () => el.removeAttribute('tabindex'), { once: true }); }
+    el.style.outline = '3px solid #5b47d6'; el.style.outlineOffset = '4px';
+    clearTimeout(el.smTimer); el.smTimer = setTimeout(() => { el.style.outline = ''; el.style.outlineOffset = ''; }, 2500);
+    el.focus({ preventScroll: true });
+    return { i: i + 1, n: hits.length };
+  }
+  function keywords(hints) {
+    const readable = outer(REVIEWS).length > 0;
+    const status = h('span', { class: 'sr', role: 'status' }), missing = h('div', {});
+    const parts = hints.map((x, i) => {
+      const e = H.readHint(x), label = H.hintLabel(x);
+      const word = readable && e.key ? h('button', { class: 'kw', 'data-key': 'kw-' + i, title: t('room.kw.title'), onclick: () => {
+        const at = jumpToReview(e);
+        missing.textContent = at ? '' : t('room.kw.missing');
+        status.textContent = at ? t('room.kw.shown', at) : '';
+      } }, warnText(label)) : warnText(label);
+      return [i ? ' · ' : '', word];
+    });
+    return [...parts.flat(), status, missing];
+  }
+
+  // Fragen an den Gastgeber (Backlog 725), nur aus dem, was auf der Seite fehlt. Ein fehlender Abschnitt heißt „nicht gelesen“,
+  // darum wird gefragt statt behauptet. StayMatch kopiert nur auf Klick und sendet nie etwas.
+  const MAX_QUESTIONS = 5;
+  function hostQuestions(item, ctx) {
+    const x = item.extra || {}, f = x.features || {}, am = item.amenities, sp = ctx.sp || {}, out = [];
+    const said = key => (item.hints || []).some(y => H.readHint(y).key === key);
+    if (!f.elevator && !x.floor?.ground && !said('noelevator')) out.push('elevator');
+    if (!item.bedKinds) out.push('beds');
+    if (am && !am.wifi && !said('WLAN') && !said('WLAN defekt')) out.push('wifi');
+    const month = +String(sp.checkin || '').slice(5, 7);
+    const warm = (ctx.wishes || []).some(w => w === 'aircon' || w === 'ac') || (!!X && !!month && X.isSummer(item.lat, month));
+    if (warm && !am?.ac && !f.ac && !said('noac')) out.push('ac');
+    if (sp.nights >= 7 && !am?.washer && !f.washer) out.push('washer');
+    if (!item.cancellation) out.push('cancel');
+    return out.slice(0, MAX_QUESTIONS).map(k => t('room.ask.' + k));
+  }
+  function questionsBox(item, ctx, open) {
+    const list = hostQuestions(item, ctx);
+    if (!list.length) return null;
+    return h('details', { 'data-key': 'ask', open: open ? '' : null }, h('summary', { 'data-key': 'asksum' }, t('room.ask.summary', { n: list.length })),
+      h('ul', {}, list.map(q => h('li', {}, q))),
+      h('button', { 'data-key': 'askcopy', onclick: async e => { const btn = e.target; btn.textContent = (await copyText(list.map(q => '- ' + q).join('\n'))) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.ask.copy')),
+      h('div', { class: 'muted' }, t('room.ask.note')));
+  }
+
   function roomPanel(item, area, ctx = {}) {
     const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); const { quick = {} } = await chrome.storage.local.get('quick'); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), tasteProfile: quick.profile || null, note: note.value }), area, ctx); }; // R7-597 // 2. Klick hebt auf
     // Sterne 1–5 setzen die Stimme mit; 2. Klick auf denselben Stern hebt beides auf
@@ -569,7 +633,7 @@
       item.scamSignals?.length ? h('div', { class: 'err', role: 'alert' }, h('b', {}, warnText(t('room.scam.head'))), item.scamSignals.join(' · '), t('room.scam.tail'), scamHelp()) : null,
       ctx.place ? h('div', {}, h('b', {}, t('room.place', { rank: ctx.place.rank, of: ctx.place.of })), t('room.place.tail')) : null,
       // R7: Passt-Wert aus deiner letzten Suche, wenn du von dort kommst
-      fs?.score != null ? h('div', {}, h('b', {}, t('room.score', { score: fs.score })), ` · ${R.scoreWord(fs.score)}`, t('room.score.tail'), (fs.why || []).length ? ` · ${fs.why.slice(0, 2).join(' · ')}` : '') : null,
+      fs?.score != null ? h('div', {}, h('b', { class: 'pill', style: `background:${SMC.scoreColor(fs.score)}` }, t('room.score', { score: fs.score })), ` · ${R.scoreWord(fs.score)}`, t('room.score.tail'), (fs.why || []).length ? ` · ${fs.why.slice(0, 2).join(' · ')}` : '') : null,
       ctx.centreM != null ? h('div', { class: 'muted' }, t('search.mapDistance', { km: I18n.dec((ctx.centreM / 1000).toFixed(1)) })) : null,
       ctx.paused ? h('div', { class: 'muted', role: 'status' }, t('room.paused')) : null,
       // R6-101: stiller Hinweis, welche Abschnitte nicht gelesen wurden (kein Alarm: Airbnb lädt manches erst beim Scrollen)
@@ -578,6 +642,7 @@
       rv.quota ? h('div', { class: 'muted' }, rv.quota) : null, // R7-538: direkt bei den Sternen
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
       ...SMC.areaLines(area),
+      ctx.outside ? h('div', { class: 'muted outside-areas' }, t('search.outsideAreas')) : null,
       area?.border && !area.approx ? h('div', { class: 'muted' }, R.borderText(area)) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
@@ -593,13 +658,14 @@
       (ctx.copiedContact || notes.fraud) && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       safeLine ? h('div', { class: H.warnings(hints.filter(H.isSafety)).length ? 'warn' : 'muted' }, h('b', {}, t('room.safety.head')), warnText(safeLine)) : null,
-      otherHints.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(otherHints.map(H.hintLabel).join(' · '))) : null,
+      otherHints.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), ...keywords(otherHints)) : null,
       item.vote === 1 && item.priceDrop && item.priceDrop.ci === ctx.sp?.checkin && item.priceDrop.n === ctx.sp?.nights && (!item.currency || item.priceDrop.c === item.currency) ? h('div', { role: 'status' }, h('b', {}, t('room.priceDrop', { from: R.money(item.priceDrop.from, item.priceDrop.c), to: R.money(item.priceDrop.to, item.priceDrop.c) }))) : null,
       descriptionBox(item),
       warnWordsBox(item, ctx, area),
       mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, icon(x), warnText(x))))) : null,
+      questionsBox(item, ctx, !!old?.querySelector('details[data-key="ask"]')?.open),
       groupSection(item, ctx.people, !!old?.querySelector('details[data-key="group"]')?.open),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'like', class: item.vote === 1 ? 'on' : '', 'aria-pressed': String(item.vote === 1), 'aria-keyshortcuts': 'Alt+Shift+L', title: 'Alt+Shift+L', onclick: () => setVote(1) }, t('room.like')),
