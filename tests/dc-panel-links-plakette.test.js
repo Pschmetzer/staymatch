@@ -90,3 +90,18 @@ test('711: Panel nennt die geltende Reise; „ignorieren“ nimmt Budget und Vie
   await until(() => /^Reise:/.test(line()?.textContent || ''));
   assert.equal('tripIgnored' in chrome.data, false);
 });
+
+test('712: mehr als 1,5 km von jedem Viertel: Hinweis; darunter oder ohne Koordinaten: keiner', { skip }, async () => {
+  const R = require('../extension/rank.js') && globalThis.StayMatchRank;
+  const areas = [{ name: 'Gràcia', lat: 41.4, lon: 2.16, total: 80 }];
+  assert.equal(R.outsideAreas({ lat: 41.4135, lon: 2.16 }, areas), true); // rund 1,5 km und mehr
+  assert.equal(R.outsideAreas({ lat: 41.413, lon: 2.16 }, areas), false);
+  assert.equal(R.outsideAreas({ lat: null, lon: null }, areas), false);
+  assert.equal(R.outsideAreas({ lat: 41.5, lon: 2.16 }, [{ name: 'ohne Lage', total: 80 }]), false);
+  const cards = [{ id: '111', price: 600, rating: '4.9', count: 90 }, { id: '222', price: 450, rating: '4.8', count: 80, lat: 41.44 }];
+  const { doc } = makePage({ body: searchBody(cards), chrome: chromeMock({ trip: TRIP }) });
+  const box = await panelOf(doc);
+  const hint = id => [...box.querySelectorAll('.item.hotel')].find(i => i.querySelector(`a[href*="/rooms/${id}"]`)).querySelector('.outside-areas')?.textContent;
+  assert.match(hint('222'), /^Außerhalb der bewerteten Viertel/);
+  assert.equal(hint('111'), undefined);
+});

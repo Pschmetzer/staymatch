@@ -225,6 +225,7 @@
     const { tripIgnored } = await chrome.storage.local.get('tripIgnored');
     const trip = saved && tripIgnored === SMC.tripKey(saved) ? null : saved; // im Such-Panel „ignoriert“
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
+    const outside = R.outsideAreas(item, trip?.areas);
     const { quick = {}, lastSearch, 'min:sm-room': min } = await chrome.storage.local.get(['quick', 'lastSearch', 'min:sm-room']);
     // R7: Personen wie auf der Suchseite: Gästezahl der Airbnb-Adresse hat Vorrang
     const pe = R.resolvePeople({ people: trip?.people?.length || null, adults: sp.guests || null });
@@ -233,7 +234,7 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
+    const ctx = { min: !!min, outside, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     ctx.revisitBlocked = !!item.revisit && !(await mayNotify());
     ctx.aiWords = myWarnWords;
@@ -571,6 +572,7 @@
       h('div', {}, item.rating ? `⭐ ${item.rating}${item.reviewCount ? ` (${item.reviewCount})` : ''}` : t('room.noStars')),
       rv.quota ? h('div', { class: 'muted' }, rv.quota) : null, // R7-538: direkt bei den Sternen
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
+      ctx.outside ? h('div', { class: 'muted outside-areas' }, t('search.outsideAreas')) : null,
       area?.border && !area.approx ? h('div', { class: 'muted' }, R.borderText(area)) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
