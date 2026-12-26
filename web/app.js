@@ -983,7 +983,7 @@ function computeRest(r) {
   const noDaily = areas[0]?.norm.noData && ppl.some(p => p.w.daily) ? ' ' + t('Für „Alltag“ (Supermarkt, Bäcker, Apotheke) liegen hier noch keine Daten vor; das fließt nicht in die Wertung ein.') : '';
   const okAll = withData.filter(a => !a.vetoes.length);
   const vetoed = withData.length - okAll.length;
-  const hid = hidSet(), seen = a => $('showHidden').checked || !hid.has(areaKey(a));
+  const hid = hidSet(), struck = window.SMStruck?.(lastData.q), seen = a => ($('showHidden').checked || !hid.has(areaKey(a))) && !struck?.has(areaKey(a)); // Joker (I-791, app-reise.js) gilt auch bei „Ausgeblendete zeigen“
   const okAreas = okAll.filter(seen);
   const vetoNote = vetoed ? ' ' + t('{n} Viertel ausgeschlossen ({list}).', { n: vetoed, list: [...new Set(withData.flatMap(a => a.vetoes.map(v => (v.must ? t('{name}: ohne {label} in 500 m', { name: v.name, label: lab(v.label) }) : t('{name}: nie {label}', { name: v.name, label: lab(v.label) })))))].slice(0, 3).join(', ') }) : '';
   const thinNote = SM.thinShare(withData, r) >= 0.4 ? ' ' + t('Für viele Viertel hat OpenStreetMap hier wenig Daten (Daten dünn): die Wertung ist unsicher.') : '';

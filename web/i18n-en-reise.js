@@ -132,6 +132,11 @@
     'Kein Viertel passt zu allen Grenzen.': 'No neighbourhood fits all the limits.',
     'Dein Name': 'Your name',
     'Du bist eher': 'You are more of a',
+    'Gestrichen per Joker': 'Struck out by joker',
+    'zurücknehmen': 'take back',
+    '{area}: Joker von {name}': '{area}: {name}’s joker',
+    'Joker: streichen': 'Joker: strike out',
+    'Wessen Joker für {name}?': 'Whose joker for {name}?',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

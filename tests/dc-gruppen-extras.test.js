@@ -73,3 +73,25 @@ test('Geheime Wünsche: erst ab zwei, nur Gruppenwerte, Eingaben verschwinden', 
   assert.doesNotMatch(d.textContent, /Lena|Tom/);
   assert.doesNotMatch(JSON.stringify({ ...w.localStorage }), /Lena|Tom/);
 });
+
+test('Joker: eine Person, ein Viertel', () => {
+  const one = X.playJoker([], 'Lena', 'a@1', 'A');
+  assert.equal(one.length, 1);
+  assert.equal(X.playJoker(one, 'Lena', 'b@1', 'B'), null);
+  assert.equal(X.playJoker(one, 'Tom', 'a@1', 'A'), null);
+  assert.equal(X.playJoker(one, 'Tom', 'b@1', 'B').length, 2);
+});
+
+test('Joker: gestrichenes Viertel verschwindet, die Person hat keinen mehr, zurücknehmen bringt es wieder', dom, async () => {
+  const w = await boot({ storage: { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }] } });
+  await search(w, 'Rom');
+  const names = () => [...w.document.querySelectorAll('#results article h3, #results article h2')].map(x => x.textContent);
+  const first = names()[0];
+  $(w, '#area-0 .xjoker button').click();
+  await until(() => !names().includes(first) && !$(w, '#xJoker').hidden);
+  assert.match($(w, '#xJoker').textContent, /Lena/);
+  assert.deepEqual([...$(w, '#area-0 .xjoker select').options].map(o => o.value), ['Tom']);
+  $(w, '#xJoker button').click();
+  await until(() => names().includes(first));
+  assert.equal($(w, '#xJoker').hidden, true);
+});

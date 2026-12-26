@@ -192,6 +192,10 @@
       .map(a => ({ name: a.name, total: S.groupScore(a.norm, ppl, fairness).total })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)).slice(0, max);
   };
 
+  // ---------- Joker (I-791): jede Person darf je Stadt genau ein Viertel streichen ----------
+  // list: [{ name, key, area }] einer Stadt; neue Liste oder null, wenn die Person ihren Joker schon gespielt hat oder das Viertel weg ist
+  api.playJoker = (list, name, key, area) => (list.some(j => j.name === name || j.key === key) ? null : [...list, { name, key, area }]);
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -572,6 +576,36 @@
   count();
   extras.append(sec.d);
   render.push(() => secOut.replaceChildren()); // neue Stadt oder Einstellungen: altes Ergebnis weg
+
+  // ---------- Joker: je Person und Stadt ein Viertel streichen ----------
+  const JOKERS = 'sm_jokers';
+  const jokerStore = () => { const s = A.store.get(JOKERS, {}); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; };
+  const jokers = q => (Array.isArray(jokerStore()[q]) ? jokerStore()[q] : []).filter(j => j && typeof j.name === 'string' && typeof j.key === 'string' && typeof j.area === 'string');
+  const setJokers = (q, list) => { A.store.set(JOKERS, { ...jokerStore(), [q]: list }); A.rescore(); };
+  root.SMStruck = q => new Set(jokers(q).map(j => j.key)); // app.js lässt diese Viertel weg
+  const jokerBox = el('div', { id: 'xJoker', className: 'xbox', hidden: true });
+  extras.prepend(jokerBox);
+  render.push((v, d) => {
+    const list = jokers(d.q);
+    jokerBox.hidden = !list.length;
+    jokerBox.replaceChildren(el('h2', { textContent: t('Gestrichen per Joker') }), el('ul', {}, ...list.map(j => {
+      const back = btn(t('zurücknehmen'));
+      back.onclick = () => setJokers(d.q, jokers(d.q).filter(x => x.key !== j.key));
+      return el('li', {}, t('{area}: Joker von {name}', j) + ' ', back);
+    })));
+  });
+  onCard.push((a, art, v, d) => {
+    art.querySelector('.xjoker')?.remove();
+    const free = v.ppl.map(p => p.name).filter(n => !jokers(d.q).some(j => j.name === n));
+    if (v.ppl.length < 2 || !free.length) return; // allein gibt es „Nicht interessiert“
+    const row = cardRow(art, 'xjoker'), who = select(free.map(n => [n, n])), go = btn('🃏 ' + t('Joker: streichen'));
+    who.setAttribute('aria-label', t('Wessen Joker für {name}?', { name: a.name }));
+    go.onclick = () => {
+      const next = X.playJoker(jokers(d.q), who.value, A.areaKey(a), a.name);
+      if (next) setJokers(d.q, next);
+    };
+    row.append(who, ' ', go);
+  });
 
   // @extras-end
 })(typeof window !== 'undefined' ? window : globalThis);
