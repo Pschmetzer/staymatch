@@ -18,14 +18,8 @@
 &lt;ul&gt;
 &lt;li&gt;Bei Mehrfach-Angeboten („3 Wohnungen verfügbar“) steht der Preis mit „ab“ davor und zählt nicht mehr als sicher im Budget.&lt;/li&gt;
 &lt;li&gt;Der Viertel-Finder speichert Stadtdaten nach OpenStreetMap-ID: dieselbe Stadt wird nicht mehr doppelt geladen.&lt;/li&gt;
-&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)&lt;/h3&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Währung neben dem Budget wählbar; sie gilt auch in der Airbnb-Suche und im Plugin.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 %.&lt;/li&gt;

@@ -49,3 +49,10 @@ test('Cache je OSM-ID: abweichende Bounding-Box derselben Stadt lädt nicht dopp
   assert.equal(overpass, first, 'zweite Suche kommt aus dem Speicher');
   assert.deepEqual(keys(), ['sm_osm4_relation/62422']);
 });
+
+test('Cache je OSM-ID: deutlich andere Fläche lädt neu, leicht andere löscht keine Favoriten', () => {
+  const box = [52.4, 13.3, 52.5, 13.5];
+  assert.ok(globalThis.StayMatch.sameArea({ b: [52.402, 13.3, 52.502, 13.5] }, box));
+  assert.equal(globalThis.StayMatch.sameArea({ b: [52.45, 13.35, 52.48, 13.4] }, box), null);
+  assert.match(app, /snapshot: !!pre \|\| moved/);
+});
