@@ -28,5 +28,26 @@
     });
     return new Shape([p.lat, p.lon], { renderer, radius: 5, points: shape(p.cat)[0], ...style(p.cat) });
   }
-  window.SMMap = { icon, marker, shape };
+  // R6-251: höchstens max Punkte, reihum je gezeigtem Viertel und Kategorie, darin die nächsten zuerst (nicht in Datenreihenfolge).
+  // cnt zählt alle Orte je Kategorie in den gezeigten Vierteln (für die Schalter).
+  function pick(pois, areas, r, on, max = 1500) {
+    const cell = r / 111320, idx = new Map(), cnt = {}, by = new Map(); // Raster der Viertel: nicht jede Entfernung neu rechnen
+    areas.forEach((a, i) => { const k = `${Math.floor(a.lat / cell)},${Math.floor(a.lon / cell)}`; (idx.get(k) || idx.set(k, []).get(k)).push([a, i]); });
+    for (const p of pois) {
+      const y = Math.floor(p.lat / cell), x = Math.floor(p.lon / cell);
+      let best = -1, bd = Infinity;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) for (const [a, i] of idx.get(`${y + dy},${x + dx}`) || []) { const d = StayMatch.distM(a, p); if (d <= r && d < bd) { bd = d; best = i; } }
+      if (best < 0) continue;
+      cnt[p.cat] = (cnt[p.cat] || 0) + 1;
+      if (!on.includes(p.cat)) continue;
+      const k = `${best} ${p.cat}`; (by.get(k) || by.set(k, []).get(k)).push([bd, p]);
+    }
+    const lists = [...by].sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10)).map(([, l]) => l.sort((a, b) => a[0] - b[0])), dots = [];
+    for (let n = 0, more = true; more && dots.length < max; n++) {
+      more = false;
+      for (const l of lists) if (n < l.length && dots.length < max) { dots.push(l[n][1]); more = true; }
+    }
+    return { dots, cnt };
+  }
+  window.SMMap = { icon, marker, pick, shape };
 })();

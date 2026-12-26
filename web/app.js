@@ -1441,21 +1441,15 @@ function renderMap(ranked, geo, r = 800, pois = []) {
     .bindTooltip(t('Zentrum (Annahme)'), { permanent: true, direction: 'bottom', offset: [0, 6], className: 'centretip' });
   layer = L.layerGroup([...others, ...circles, box, ...pins, centre]).addTo(map);
   // Orte als Punkte (nur in den gezeigten Vierteln, höchstens 1500)
-  const dots = [], cell = r / 111320, idx = new Map(), cnt = {}; // Raster der gezeigten Viertel: nicht jede Entfernung neu rechnen
-  for (const a of ranked) { const k = `${Math.floor(a.lat / cell)},${Math.floor(a.lon / cell)}`; (idx.get(k) || idx.set(k, []).get(k)).push(a); }
-  const near = p => { const y = Math.floor(p.lat / cell), x = Math.floor(p.lon / cell); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) for (const a of idx.get(`${y + dy},${x + dx}`) || []) if (SM.distM(a, p) <= r) return true; return false; };
-  for (const p of pois) if (near(p)) cnt[p.cat] = (cnt[p.cat] || 0) + 1; // Zähler am Schalter: Orte in den gezeigten Vierteln
+  const { dots, cnt } = SMMap.pick(pois, ranked, r, on);
   $('poiToggles').querySelectorAll('input').forEach(x => { const n = x.parentElement.querySelector('.cnt'); if (n) n.textContent = ` (${(cnt[x.dataset.poi] || 0).toLocaleString(document.documentElement.lang || undefined)})`; });
   if (on.length) {
     const canvas = renderMap.canvas = renderMap.canvas || L.canvas({ padding: 0.3 }); // einmal anlegen, sonst wächst die Kartenebene
-    for (const p of pois) {
-      if (!on.includes(p.cat) || dots.length >= 1500) continue;
-      if (!near(p)) continue;
+    poiLayer = L.layerGroup(dots.map(p => {
       const m = SMMap.marker(p, canvas);
       if (p.name) m.bindTooltip(escapeHtml(SM.placeName(p)));
-      dots.push(m);
-    }
-    poiLayer = L.layerGroup(dots).addTo(map);
+      return m;
+    })).addTo(map);
   }
 }
 

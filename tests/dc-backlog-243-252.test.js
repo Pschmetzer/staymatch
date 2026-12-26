@@ -50,3 +50,14 @@ test('R6-249: jede Kategorie hat eine eigene Form, auch in der Legende', dom, ()
   assert.equal(new Set(shapes).size, keys.length);
   for (const k of keys) assert.match(w.SMMap.icon(k), /^<svg [^>]*aria-hidden="true"><path d="M[-\d. L]+Z"/);
 });
+
+test('R6-251: die Punkte verteilen sich auf alle Viertel und Kategorien, nächste zuerst', dom, () => {
+  const w = bootApp();
+  const areas = [{ lat: 48.2, lon: 16.3 }, { lat: 48.2, lon: 16.4 }];
+  const at = (a, m, cat) => ({ lat: a.lat + m / 111320, lon: a.lon, cat, m });
+  // Datenreihenfolge: erst viele Restaurants am ersten Viertel (ferne zuerst), dann wenige andere
+  const pois = [...Array.from({ length: 50 }, (_, i) => at(areas[0], 500 - i * 10, 'food')), at(areas[1], 100, 'food'), at(areas[1], 20, 'party'), at({ lat: 49, lon: 16 }, 0, 'food')];
+  const { dots, cnt } = w.SMMap.pick(pois, areas, 800, ['food', 'party'], 4);
+  assert.deepEqual({ ...cnt }, { food: 51, party: 1 });
+  assert.deepEqual(Array.from(dots, p => `${p.cat} ${p.m}`), ['food 10', 'food 100', 'party 20', 'food 20']);
+});
