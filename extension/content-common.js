@@ -409,6 +409,7 @@
     .item a { color: var(--fg); font-weight: 600; text-decoration: none; }
     .item .all-photos a { font-weight: 400; text-decoration: underline; color: inherit; }
     .score { float: right; font-weight: 700; font-size: 16px; }
+    button.kw { padding: 0 4px; border-radius: 6px; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
     .pill { display: inline-block; color: #fff; border-radius: 999px; padding: 0 8px; }
     ul { margin: 4px 0 0; padding-left: 16px; } li.warn, div.warn { color: var(--warn); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .chips button { font-size: 12px; padding: 3px 8px; }

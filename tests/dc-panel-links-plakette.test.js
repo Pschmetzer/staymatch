@@ -129,3 +129,23 @@ test('713: Airbnb-Seite meldet sich, der Hintergrund färbt genau diesen Tab; St
   assert.deepEqual(set.map(o => o.tabId), [7]);
   for (const f of Object.values(set[0].path)) assert.ok(fs.existsSync(path.join(D.EXT, f)));
 });
+
+const ROOM_URL = 'https://www.airbnb.de/rooms/12345678?checkin=2026-05-01&checkout=2026-05-05&adults=4';
+const roomBody = `<main><script type="application/ld+json">{"name":"Loft"}</script><div data-testid="book-it-default">100 € pro Nacht</div>
+  <div data-section-id="REVIEWS_DEFAULT"><div role="list"><div role="listitem">Sehr sauber und gemütlich.</div><div role="listitem">Nachts war es sehr laut.</div><div role="listitem">Die Straße ist laut.</div></div></div></main>`;
+const roomOf = doc => until(() => shadow(doc, 'sm-room')?.querySelector('button.kw') && shadow(doc, 'sm-room'));
+
+test('724: ein Stichwort springt zur passenden Bewertung, weitere Klicks zur nächsten', { skip }, async () => {
+  const { doc, w } = makePage({ body: roomBody, url: ROOM_URL });
+  const root = await roomOf(doc);
+  const seen = [];
+  w.HTMLElement.prototype.scrollIntoView = function () { seen.push(this.textContent); };
+  const loud = [...root.querySelectorAll('button.kw')].find(b => /laut/.test(b.textContent));
+  loud.click(); loud.click(); loud.click();
+  assert.deepEqual(seen, ['Nachts war es sehr laut.', 'Die Straße ist laut.', 'Nachts war es sehr laut.']);
+  assert.equal(doc.activeElement.textContent, 'Nachts war es sehr laut.');
+  assert.match(root.querySelector('[role="status"].sr:last-of-type, span.sr[role="status"]').textContent + root.textContent, /Bewertung 1 von 2/);
+  for (const el of doc.querySelectorAll('[role="listitem"]')) el.remove();
+  loud.click();
+  assert.match(root.textContent, /nicht auf der Seite/);
+});

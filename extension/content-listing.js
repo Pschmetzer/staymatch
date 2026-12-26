@@ -446,6 +446,42 @@
     return AI.box({ h, id: `ai-words-${item.id}`, label: t('ai.words.label'), prompt: window.StayMatchPrompts.warnWords, data: { reviews }, view });
   }
 
+  // Stichworte anklickbar (Backlog 724): springt zu einer Bewertung auf der Seite, die das Stichwort enthält; weitere Klicks zur nächsten.
+  // Ohne lesbare Bewertungen bleiben es schlichte Wörter. Geladen oder geklickt wird auf Airbnb nichts.
+  const jumpAt = new Map(); // zuletzt gezeigter Treffer je Stichwort, solange die Seite offen ist
+  const sameHint = (a, b) => a.key === b.key && a.positive === b.positive && !!a.negated === !!b.negated;
+  function jumpToReview(hint) {
+    const hits = outer(REVIEWS).filter(e => H.reviewHintData(e.innerText, [e.innerText]).some(x => sameHint(x, hint)));
+    if (!hits.length) return null;
+    const id = `${location.pathname}|${hint.key}|${hint.positive}|${!!hint.negated}`;
+    const i = ((jumpAt.get(id) ?? -1) + 1) % hits.length;
+    jumpAt.set(id, i);
+    const el = hits[i];
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView?.({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    // kurz hervorheben und fokussieren, damit auch Tastatur und Screenreader dort landen; danach alles zurück
+    const had = el.getAttribute('tabindex');
+    if (had == null) { el.setAttribute('tabindex', '-1'); el.addEventListener('blur', () => el.removeAttribute('tabindex'), { once: true }); }
+    el.style.outline = '3px solid #5b47d6'; el.style.outlineOffset = '4px';
+    clearTimeout(el.smTimer); el.smTimer = setTimeout(() => { el.style.outline = ''; el.style.outlineOffset = ''; }, 2500);
+    el.focus({ preventScroll: true });
+    return { i: i + 1, n: hits.length };
+  }
+  function keywords(hints) {
+    const readable = outer(REVIEWS).length > 0;
+    const status = h('span', { class: 'sr', role: 'status' }), missing = h('div', {});
+    const parts = hints.map((x, i) => {
+      const e = H.readHint(x), label = H.hintLabel(x);
+      const word = readable && e.key ? h('button', { class: 'kw', 'data-key': 'kw-' + i, title: t('room.kw.title'), onclick: () => {
+        const at = jumpToReview(e);
+        missing.textContent = at ? '' : t('room.kw.missing');
+        status.textContent = at ? t('room.kw.shown', at) : '';
+      } }, warnText(label)) : warnText(label);
+      return [i ? ' · ' : '', word];
+    });
+    return [...parts.flat(), status, missing];
+  }
+
   function roomPanel(item, area, ctx = {}) {
     const setVote = async v => { clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id); const { quick = {} } = await chrome.storage.local.get('quick'); roomPanel(await save(item.id, { vote: item.vote === v ? 0 : v, voteAt: Date.now(), tasteProfile: quick.profile || null, note: note.value }), area, ctx); }; // R7-597 // 2. Klick hebt auf
     // Sterne 1–5 setzen die Stimme mit; 2. Klick auf denselben Stern hebt beides auf
@@ -585,7 +621,7 @@
       item.scamInfos?.length ? h('div', { class: 'muted' }, item.scamInfos.join(' · ')) : null, // R6-112: kein Alarm
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
-      item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
+      item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), ...keywords(item.hints)) : null,
       item.vote === 1 && item.priceDrop && item.priceDrop.ci === ctx.sp?.checkin && item.priceDrop.n === ctx.sp?.nights && (!item.currency || item.priceDrop.c === item.currency) ? h('div', { role: 'status' }, h('b', {}, t('room.priceDrop', { from: R.money(item.priceDrop.from, item.priceDrop.c), to: R.money(item.priceDrop.to, item.priceDrop.c) }))) : null,
       descriptionBox(item),
       warnWordsBox(item, ctx, area),

@@ -868,7 +868,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 721. 🟠 „Platz 7 von 24 deiner letzten Suche“. (S)
 722. 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S)
 723. 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S)
-724. 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S)
+724. ✅ 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S) Status: PR, Stichworte auf der Unterkunftsseite springen zur passenden Bewertung [dc-task:0585543883]
 725. 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S)
 726. 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S)
 
