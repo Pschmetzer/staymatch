@@ -130,7 +130,7 @@ Ideen dazu:
 99. ✅ (Runde 4) 🟠 Umschalter „Gruppe / einzelne Person“ auf der Karte. (S)
 100. ✅ (Runde 4: max. 1500 Punkte) 🟠 POIs als Punkte auf der Karte (Bars rot, Parks grün …) ein-/ausschaltbar. (S)
 101. ✅ (Runde 4: Vergleichstabelle) 🟠 Vergleichsansicht: zwei Viertel nebeneinander. (S)
-102. 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S)
+102. [x] 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S) Status: PR, Netzdiagramm in den Details jeder Viertel-Karte [dc-task:0409126975]
 103. 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M)
 104. 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S)
 105. 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S)

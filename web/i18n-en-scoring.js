@@ -3,6 +3,7 @@
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
     'Grundwert': 'Base value',
+    'Profil des Viertels: {list}': 'Neighbourhood profile: {list}',
     'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
     'Das spricht dafür: {list}': 'In its favour: {list}',
     'Versorgung': 'Supplies',
