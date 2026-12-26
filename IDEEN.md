@@ -533,7 +533,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 436. 🟡 (teils: Skript und App-Anbindung fertig, Daten noch nicht geladen (Overpass war zu langsam)) 🟠 Daten vorab für 50 Städte als statische Dateien (komprimiert, ~150 KB statt 1,5 MB). Dann ist das Ergebnis sofort da und Overpass wird entlastet. (M) Status: offen – 18 Städte liegen vor; der Abruf der weiteren Städte scheitert hier, weil overpass-api.de von dieser Umgebung aus gesperrt ist. Lokal: `node scripts/prefetch-cities.mjs --resume` nach Ergänzen von scripts/cities.json [dc-task:0909267004]
 437. 🟠 Nächtliche Aktualisierung dieser Städte per GitHub Action. (M)
 438. 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M)
-439. 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)
+439. [rejected: braucht eine eigene Server-Pipeline für PBF-/Parquet-Auszüge; bei Overpass-Ausfall greifen schon drei Server, die Vorab-Städte in web/data und der Zwischenspeicher] 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)  [dc-task:2294263588]
 440. 🟠 Viertelgrenzen als Fläche (Relationen) statt Mittelpunkt, damit „Orte im Viertel“ stimmt. (M)
 441. 🟠 Orte pro Typ nach Qualität gewichten: Bars mit Website/Öffnungszeiten zählen mehr als Eintragsleichen. (M)
 442. ✅ (Runde 4: Hinweis bei unter 30 Orten) 🟠 Unsicherheit anzeigen: Viertel mit wenigen OSM-Daten bekommen den Hinweis „wenig Daten“. (S)
