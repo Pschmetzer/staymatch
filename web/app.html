@@ -34,6 +34,7 @@
     <a class="logo" href="/"><i><svg viewBox="0 0 100 100" fill="#fff" aria-hidden="true"><path d="M50 25 78 52H68v23H32V52H22z"/></svg></i>StayMatch</a>
     <div class="right">
       <a href="/vergleich">Städte vergleichen</a>
+      <a href="/planen">Reiseplaner</a>
       <a href="/#plugin">Plugin</a>
       <a class="lang" href="/en/app" hreflang="en" lang="en" aria-label="English version">EN</a>
       <button type="button" class="theme" id="theme" aria-label="Design wechseln">◐</button>
@@ -73,7 +74,7 @@
     </div>
     <fieldset id="wishes" class="wishes">
       <legend>Was ist dir bei der Unterkunft wichtig?</legend>
-      <div class="sep">Ohne Plugin wirken „Ganze Unterkunft“, „Luxus“, „Superhost“ (Airbnb-Filter nur auf Superhosts) und „Gutes WLAN“ (Airbnb-Filter WLAN). Alles andere prüft nur das Plugin.</div>
+      <div class="sep">Ohne Plugin wirken „Ganze Unterkunft“, „Luxus“, „Superhost“ (Airbnb-Filter nur auf Superhosts) und „Gutes WLAN“ (Airbnb-Filter WLAN). „Ruhig“ wertet außerdem Viertel mit vielen Bars und Clubs etwas ab. Alles andere prüft nur das Plugin.</div>
       <label><input type="checkbox" value="whole"> Ganze Unterkunft, kein Zimmer</label>
       <label><input type="checkbox" value="luxury"> Luxus <small>(Hotel-Stil, Suite, Villa, Penthouse)</small></label>
       <p class="hint" id="suiteHint" role="status"></p>
@@ -81,11 +82,11 @@
       <label><input type="checkbox" value="trusted"> Superhost oder Gäste-Favorit</label>
       <label><input type="checkbox" value="reviews"> Mindestens 20 Bewertungen</label>
       <div class="sep">Prüft das Plugin auf der Unterkunftsseite anhand der Bewertungen:</div>
-      <label><input type="checkbox" value="quiet"> Ruhig <small>(warnt bei „laut“)</small></label>
+      <label><input type="checkbox" value="quiet"> Ruhig <small>(Bars und Clubs zählen weniger; warnt bei „laut“)</small></label>
       <label><input type="checkbox" value="clean"> Sauber <small>(warnt bei „schmutzig“)</small></label>
       <label><input type="checkbox" value="wifi"> Gutes WLAN <small>(warnt bei schlechtem WLAN)</small></label>
       <label><input type="checkbox" value="aircon"> Klima ok <small>(warnt bei „ohne Klimaanlage“)</small></label>
-      <label><input type="checkbox" value="stairs"> Wenig Treppen <small>(warnt bei „Treppen“)</small></label>
+      <label><input type="checkbox" value="stairs"> Wenig Treppen <small>(warnt bei „Treppen“, steile Viertel zählen weniger)</small></label>
       <label><input type="checkbox" value="bed"> Gutes Bett <small>(warnt bei „unbequem“)</small></label>
       <label><input type="checkbox" value="asListed"> Wie im Inserat <small>(warnt bei „anders“)</small></label>
     </fieldset>
@@ -139,10 +140,12 @@
         <label for="anchor">Ankerpunkt (optional)</label>
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="z. B. Hauptbahnhof oder Flughafen" aria-describedby="anchorInfo anchorErr">
         <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
+        <div id="fairWrap">
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
         <div class="ends" aria-hidden="true"><span>nur Schnitt</span><span>nur unzufriedenste Person</span></div>
         <div class="hint" id="fairOut"></div>
+        </div>
       </div>
     </details>
     </div>
