@@ -109,7 +109,7 @@ Legende:
 6. A9 (Entfernung und Top-POI im Panel) [x] schon auf main (siehe A9 oben: `areaLines` in `content-common.js`, Test `ext-a9-viertel-poi`), kein eigener Code. [dc-task:1432867470]
 7. A29 (Parser-Rückfälle gegen DOM-Änderungen) [x] schon auf main (siehe A29 oben: `ROOM_LINKS`, `kindFallback`, JSON-Rückfall in `parse.js`, Test `parse-fallback`), kein eigener Code. [dc-task:3129893215]
 8. A27 (Hinweise für weitere Sprachen)
-9. B8 (Offline-App)
+9. B8 (Offline-App) [x] schon auf main (siehe B8 oben: `web/sw.js`, `web/manifest.webmanifest`, Test `pwa`), kein eigener Code. [dc-task:2953894668]
 10. B4 (Konfidenz je Viertel)
 11. C1 (neue Städte, mit Hinweis aus C2)
 12. E5 (Manifest-Ausschluss)
