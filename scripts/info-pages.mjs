@@ -126,7 +126,7 @@ const seasons = de => ({ cities }) => {
 <dl><dt>${de ? 'Angenehm (weder heiß noch kalt)' : 'Comfortable (neither hot nor cold)'}</dt><dd>${months(s.mild)}</dd>
 <dt>${de ? 'Heiß (Klimaanlage wichtig)' : 'Hot (air conditioning matters)'}</dt><dd>${months(s.hot)}</dd>
 <dt>${de ? 'Kalt (Heizung wichtig)' : 'Cold (heating matters)'}</dt><dd>${months(s.cold)}</dd>
-<dt>${de ? `Feiertage ${HOLIDAY_YEAR}` : `Public holidays ${HOLIDAY_YEAR}`}</dt><dd>${holidaysOf(COUNTRY[c.slug], HOLIDAY_YEAR).map(day).join(' · ')}</dd></dl>
+${COUNTRY[c.slug] ? `<dt>${de ? `Feiertage ${HOLIDAY_YEAR}` : `Public holidays ${HOLIDAY_YEAR}`}</dt><dd>${holidaysOf(COUNTRY[c.slug], HOLIDAY_YEAR).map(day).join(' · ')}</dd>` : ''}</dl>
 <p><a href="${de ? `/staedte/${c.slug}` : `/en/cities/${c.enSlug}`}">${de ? `Beste Viertel in ${esc(c.name)}` : `Best neighborhoods in ${esc(c.enName)}`}</a></p></section>`;
   }).join('\n');
 };
