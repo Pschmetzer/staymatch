@@ -105,13 +105,22 @@
     return out;
   }
 
+  // Preis pro Kopf für den ganzen Aufenthalt, ohne Nächte-Angabe pro Kopf und Nacht; bei nur einer Person entfällt er
+  function perHead(l, people) {
+    if (!(people > 1)) return null;
+    if (l.rank.stay != null) return t('print.img.perHead', { p: `${l.rank.stayEstimated ? '≈ ' : ''}${R.money(l.rank.stay / people, l.currency)}` });
+    return l.rank.ppn?.person != null ? t('print.img.perHeadNight', { p: R.money(l.rank.ppn.person, l.currency) }) : null;
+  }
+
   // Top 3 als druckbare Seite: Stand lokal speichern, den Tab öffnet der Service Worker (keine Anfrage ins Netz)
   async function printTop() {
     const top = currentTop(), v = lastView;
     if (!top.length) return;
     const items = top.map((l, i) => ({ rank: i + 1, title: l.title || l.kind, kind: l.kind || null, locality: l.locality || null, rating: l.rating ?? null, reviewCount: l.reviewCount ?? null, score: l.rank.score,
       price: l.rank.stay != null ? `${l.rank.stayEstimated ? '≈ ' : ''}${R.money(l.rank.stay, l.currency)} ${t('search.unit.total')}` : l.totalPrice != null ? `${R.money(l.totalPrice, l.currency)} ${l.monthly ? t('search.unit.month') : l.isTotal ? t('search.unit.total') : t('search.unit.night')}` : null,
-      why: l.rank.why.slice(0, 4), warn: warnings(l).slice(0, 3), url: `${location.origin}/rooms/${l.id}` }));
+      why: l.rank.why.slice(0, 4), warn: warnings(l).slice(0, 3), url: `${location.origin}/rooms/${l.id}`,
+      // Bild-Export: Viertel aus dem Viertel-Finder (sonst Airbnbs Ortsangabe), Preis pro Kopf, „eher nicht“-Hinweis
+      area: l.rank.area?.name || l.locality || null, perHead: perHead(l, v.ctx.people), flag: notRecommended(l) }));
     await chrome.storage.local.set({ printTop: { at: Date.now(), people: v.ctx.people || null, nights: v.ctx.nights || null, count: v.count, items } });
     try { await chrome.runtime.sendMessage({ type: 'sm-print' }); flash = ''; } catch { flash = t('search.printFailed'); renderSearch(); SMC.say(flash); }
   }

@@ -11,7 +11,19 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Viertel-Finder: Kleine Orte ohne eingetragene Viertel werden als Raster aus 1-km-Feldern verglichen.
 - Startseite: Der Theme-Knopf schaltet Hell, Dunkel und System.
 
-## [Unveröffentlicht] - 2026-12-26
+### Plugin: „Unsere Top 3“ als Bild (IDEEN 404, 405)
+- Auf der Druckseite der Top 3 gibt es „Als Bild speichern“ (und „Bild teilen“, wo der Browser das kann): Viertel, Preis pro Kopf und Punkte als PNG für den Gruppenchat.
+- Das Bild entsteht auf deinem Gerät, ohne Fotos und Links. „ohne Preise“ aus dem Popup gilt auch hier.
+
+### Viertel-Finder: Stadtgröße, Unterkünfte, Stabilität (I-644 bis I-646, I-648 bis I-652)
+- Die Mindestzahl an Orten je Viertel richtet sich nach der Größe der Stadt (5 bis 20 statt fest 10).
+- Hinweis, wenn laut OpenStreetMap im Umkreis keine Ferienwohnung, Pension oder Hostel liegt, und Hotel-Sterne als grober Preis-Hinweis (beides erst bei live geladenen Städten bzw. nach dem nächsten Vorab-Abruf).
+- „Knapp“, wenn der Rang bei etwas kleinerem oder größerem Umkreis stark springt.
+- Steile Viertel zählen mit dem Wunsch „Wenig Treppen“ weniger (Höhendaten für die 18 Vorab-Städte).
+- Baustellen zählen beim Lärm mit (ab dem nächsten Vorab-Abruf).
+- Plakette „Alle ≥ 60“, wenn in der Gruppe niemand darunter liegt.
+- Mit Plugin und auf Wunsch: „Mal was Neues“ wertet früher angesehene Viertel ab.
+
 ### Plugin: Rabatt, Schlafplatz, Storno, Nachschau, Saison (R7-501 bis R7-503, R7-514 bis R7-520)
 - Last-Minute- und Frühbucher-Rabatt steht schon auf der Suchkarte, mit den Daten, für die er gilt.
 - Für Gruppen: Preis je echtem Schlafplatz auf jeder Karte (Schlafsofa zählt halb). Der Sternpreis rechnet mit Bayes-Sternen.

@@ -482,21 +482,21 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 
 389. 🟡 (teils: STORE.md vorbereitet, Einreichen musst du selbst) 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Datenschutz, Beschreibung). Einmalig 5 USD Entwicklergebühr. Danach entfällt der Entwicklermodus. (M) Status: PR – Store-Build mit `STORE=1` im Einreich-Ablauf beschrieben; Einreichen im Entwicklerkonto bleibt Handarbeit [dc-task:2594041375]
 390. 🟠 Automatische Updates erst über den Store. Bis dahin: Plugin prüft einmal pro Woche eine `version.json` auf der Seite und zeigt „Neue Version“. (S)
-391. 🟠 Edge-Add-ons-Store (gleiche Datei, kostenlos). (S)
-392. 🟠 Firefox: `browser_specific_settings` ergänzen, AMO-Veröffentlichung. (M)
+391. [x] 🟠 Edge-Add-ons-Store (gleiche Datei, kostenlos). (S) Status: PR – nicht hier gebaut: Edge nimmt das Chrome-ZIP, die Anleitung steht im offenen PR #306 (STORE.md). Das Einreichen im Partner-Center bleibt Handarbeit. Wird #306 ohne Merge geschlossen, wieder öffnen. [dc-task:2564454310]
+392. [x] 🟠 Firefox: `browser_specific_settings` ergänzen, AMO-Veröffentlichung. (M) Status: PR – nicht hier gebaut: `scripts/build-firefox.sh` im offenen PR #306 ergänzt `browser_specific_settings`. Test in echtem Firefox und Einreichen bei AMO bleiben Handarbeit. Wird #306 ohne Merge geschlossen, wieder öffnen. [dc-task:2346490529]
 393. 🟠 (teils: baut für den iOS-Simulator, in Safari noch ungetestet) Safari-Version über Xcode-Konverter, vor allem für iPhone-Nutzer. (L) Status: PR – siehe docs/handy-browser.md [dc-task:1128935504]
-394. 🟠 Eine „Selbsttest“-Seite im Popup: öffnet eine Beispiel-Suche und prüft, ob Preis, Sterne und Betten erkannt werden. Zeigt grün/rot. (M)
-395. 🟠 Anonyme, freiwillige Fehlermeldung („Seite nicht erkannt“) ohne persönliche Daten. (M)
-396. 🟠 Playwright-Test gegen eine gespeicherte Kopie der Suchseite (nur lokal, nicht im Repo). (M)
-397. 🟠 Parser auf mehrere Quellen erweitern: Booking.com, Vrbo. Gleiche Schnittstelle `parseSearch`, eigene Datei je Portal. (L)
-398. 🟠 Sortierung auf der Airbnb-Seite selbst: Knopf „Nach StayMatch sortieren“ ordnet die Karten um. (M)
+394. [x] 🟠 Eine „Selbsttest“-Seite im Popup: öffnet eine Beispiel-Suche und prüft, ob Preis, Sterne und Betten erkannt werden. Zeigt grün/rot. (M) Status: PR – nicht hier gebaut: Selbsttest-Seite mit Beispielkarte (Preis, Sterne, Betten, ✅/❌) im offenen PR #306; verlinkt aus den Optionen statt aus dem Popup. Wird #306 ohne Merge geschlossen, wieder öffnen. [dc-task:4028011977]
+395. [x] 🟠 Anonyme, freiwillige Fehlermeldung („Seite nicht erkannt“) ohne persönliche Daten. (M) Status: PR – schon auf `main`: erkennt das Plugin eine Suchseite nicht, bietet das Panel freiwillig „Diagnose kopieren“ und „Fehler melden“ an (nur Zahlen, Domain, Sprache). Die Meldung läuft über ein GitHub-Issue, also mit GitHub-Konto; ein anonymes Absenden bräuchte einen Server, den StayMatch bewusst nicht hat. [dc-task:3294683380]
+396. [x] 🟠 Playwright-Test gegen eine gespeicherte Kopie der Suchseite (nur lokal, nicht im Repo). (M) Status: PR – `scripts/e2e-saved-search.mjs` (`npm run e2e:search`), gespeicherte Kopie in `tests/saved/` (nicht im Repo). Bisher nur mit den selbst gebauten Seiten aus `tests/fixtures/airbnb/` gelaufen, nicht mit einer echten Kopie. [dc-task:2602297004]
+397. [x] 🟠 Parser auf mehrere Quellen erweitern: Booking.com, Vrbo. Gleiche Schnittstelle `parseSearch`, eigene Datei je Portal. (L) Status: PR – `extension/parse-booking.js` und `parse-vrbo.js` (gemeinsam: `parse-portal.js`) mit derselben Schnittstelle `parseSearch`. Nur mit selbst gebauten Karten getestet, nicht an echten Seiten; noch nicht im Manifest (keine neuen Seitenrechte, das Panel liest diese Portale noch nicht). [dc-task:0939551660]
+398. [x] 🟠 Sortierung auf der Airbnb-Seite selbst: Knopf „Nach StayMatch sortieren“ ordnet die Karten um. (M) Status: PR – schon auf `main` (R5-169): Schalter „Airbnb-Treffer nach Passt-Wert sortieren“ im Popup ordnet die Karten um; ein zweiter Knopf für dasselbe wurde nicht gebaut. [dc-task:4286719619]
 399. ✅ 🟠 Filter-Chips im Panel: „nur ≥ 4,7“, „nur im Budget“, „nur mit genug Betten“, „nur Gäste-Favorit“. (S)
 400. ✅ 🟠 Plakette ausblenden: Schalter im Popup. (S)
-401. 🟠 Popup-Einstellungen: Sprache, Gewichtung (Viertel vs. Preis vs. Sterne) per Schieberegler. (M)
+401. [x] 🟠 Popup-Einstellungen: Sprache, Gewichtung (Viertel vs. Preis vs. Sterne) per Schieberegler. (M) Status: PR – schon auf `main`: Sprache im Popup und in den Optionen; Gewichtungs-Regler (Preis, Sterne, Viertel, Wünsche, Betten) im Panel auf der Suchseite unter „Wünsche & Filter“, nicht im Popup, dort wirken sie sofort auf die Wertung. [dc-task:3331332038]
 402. ✅ 🟠 „Warum diese Punktzahl?“ als aufklappbare Aufschlüsselung (35 % Viertel, 25 % Sterne …). (S)
 403. ✅ (als Tabelle der Top 3, nicht frei wählbar) 🟠 Vergleich zweier Unterkünfte nebeneinander im Panel. (M)
-404. 🟡 (teils: als Text mit Links kopieren, kein Bild, kein Link) 🟠 Gruppen-Share: Top 3 als Link oder Bild für den Gruppenchat. (M)
-405. 🟠 Bild-Export „Unsere Top 3“ (Canvas) mit Viertel, Preis pro Kopf, Punkten. (M)
+404. [x] 🟠 Gruppen-Share: Top 3 als Link oder Bild für den Gruppenchat. (M) Status: PR – Text mit Links war schon da; neu: Bild-Export (Nr. 405). Der Link mit den Top-Treffern steht im offenen PR #311 (`/shortlist`); wird #311 ohne Merge geschlossen, für den Link wieder öffnen. [dc-task:2304482791]
+405. [x] 🟠 Bild-Export „Unsere Top 3“ (Canvas) mit Viertel, Preis pro Kopf, Punkten. (M) Status: PR – Knopf „Als Bild speichern“ auf der Druckseite der Top 3 (Viertel, Preis pro Kopf, Punkte; PNG vom Canvas). In echtem Chrome als Erweiterung noch nicht ausprobiert. [dc-task:2830900325]
 406. 🟠 Badge am Plugin-Symbol zeigt die Anzahl guter Treffer auf der aktuellen Seite. (S)
 407. 🟠 Seite einer Unterkunft: Betten-Check gegen die Gruppengröße, mit Warnung. (S)
 408. 🟠 Seite einer Unterkunft: Hausregeln auslesen („Keine Partys“, Ruhezeiten) und für Party-Gruppen warnen. Vorher prüfen, ob die Regel nicht ohnehin bei allen steht. (M)
@@ -780,16 +780,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 641. 🟠 Unbenannte Orte (ohne `name`) schwächer zählen. Oft sind das Eintragsleichen. (S)
 642. 🟠 `place=suburb` ist oft ein ganzer Bezirk, dessen Mittelpunkt im Nichts liegt. Für Bezirke einen größeren Radius oder lieber die enthaltenen Viertel nehmen. (S)
 643. 🟠 Verwaltungsgrenzen (`boundary=administrative`, `admin_level` 9/10) als zusätzliche Viertel-Quelle, weil manche Städte Viertel nur so eintragen. (M)
-644. 🟠 Die feste Mindestgrenze „10 Orte“ an die Stadtgröße anpassen (Dorf vs. Metropole). (S)
-645. 🟠 Hinweis auf Unterkünfte im Viertel: Gibt es dort `tourism=apartment/guest_house/hostel` laut OSM? Sonst führt der Airbnb-Link womöglich ins Leere. (S)
-646. 🟠 Hotel-Sterne (`stars=*`) in OSM als grober Hinweis aufs Preisniveau, solange es keine Preisdaten gibt. (S)
-647. 🟠 Orte pro Einwohner statt pro Fläche, wo Wikidata die Einwohnerzahl des Viertels kennt. (M)
-648. 🟠 Stabilitäts-Check: mit 700 m und 900 m Radius neu rechnen. Springt der Rang stark, „knapp“ anzeigen. (S)
-649. 🟠 Hangneigung aus Höhendaten (SRTM/Copernicus) als Abzug für Gepäck und ältere Mitreisende (Alfama, Montjuïc). (M)
-650. 🟠 Baustellen (`landuse=construction`, `highway=construction`) als Lärm-Abzug. (S)
-651. 🟠 „Alle ≥ 60“-Plakette, wenn niemand unter 60 liegt. Das ist die eigentliche Botschaft „alle glücklich“. (S)
-652. 🟠 Bereits besuchte Viertel (aus dem Plugin-Verlauf) auf Wunsch abwerten: „mal was Neues“. (S)
-653. 🟠 Plugin-Gewichte (35/25/20/15/5) mit der Gruppengröße ändern: Bei 8 Leuten zählen Betten mehr als bei 2. (S)
+644. ✅ 🟠 Die feste Mindestgrenze „10 Orte“ an die Stadtgröße anpassen (Dorf vs. Metropole). (S) Status: PR, Mindestzahl ein Zehntel des Medians aller Viertel, zwischen 5 und 20 (App, Städtevergleich, Stadtseiten neu erzeugt) [dc-task:3647422375]
+645. ✅ 🟠 Hinweis auf Unterkünfte im Viertel: Gibt es dort `tourism=apartment/guest_house/hostel` laut OSM? Sonst führt der Airbnb-Link womöglich ins Leere. (S) Status: PR, Hinweis in der Viertel-Karte, wenn dort keine Ferienwohnung, Pension oder Hostel eingetragen ist; die Vorab-Städte erst nach dem nächsten Vorab-Abruf [dc-task:2441750307]
+646. ✅ 🟠 Hotel-Sterne (`stars=*`) in OSM als grober Hinweis aufs Preisniveau, solange es keine Preisdaten gibt. (S) Status: PR, Zeile „Hotels im Umkreis: im Mittel … Sterne“ ab drei Hotels mit Angabe; die Vorab-Städte erst nach dem nächsten Vorab-Abruf [dc-task:2242726591]
+647. [rejected:  Für die Reise zählt, was zu Fuß erreichbar ist, nicht wie viele Einwohner es sich teilen; ein Zentrum mit wenigen Einwohnern würde künstlich vorn liegen. Wikidata kennt die Einwohnerzahl nur für einen Teil der Viertel, gemischt wären die Werte nicht vergleichbar, und die Daten speichern die Wikidata-Nummer nicht] 🟠 Orte pro Einwohner statt pro Fläche, wo Wikidata die Einwohnerzahl des Viertels kennt. (M) [dc-task:3012729852]
+648. ✅ 🟠 Stabilitäts-Check: mit 700 m und 900 m Radius neu rechnen. Springt der Rang stark, „knapp“ anzeigen. (S) Status: PR, Plakette „knapp“ mit den Plätzen bei 7/8 und 9/8 des Umkreises (bei 800 m: 700 und 900 m), wenn der Rang um mindestens 3 Plätze und ein Viertel springt [dc-task:4069988789]
+649. ✅ 🟠 Hangneigung aus Höhendaten (SRTM/Copernicus) als Abzug für Gepäck und ältere Mitreisende (Alfama, Montjuïc). (M) Status: PR, Steigung je Viertel aus SRTM/EU-DEM für die 18 Vorab-Städte (scripts/slope.mjs); Abzug bis 10 Punkte mit dem Wunsch „Wenig Treppen“, Hinweis ab 8 %. Live geladene Städte haben keine Werte [dc-task:1169285574]
+650. ✅ 🟠 Baustellen (`landuse=construction`, `highway=construction`) als Lärm-Abzug. (S) Status: PR, Baustellenflächen und Straßenbaustellen zählen in den Lärmabzug; wirkt ab dem nächsten Vorab-Abruf der Städte [dc-task:4054824220]
+651. ✅ 🟠 „Alle ≥ 60“-Plakette, wenn niemand unter 60 liegt. Das ist die eigentliche Botschaft „alle glücklich“. (S) Status: PR, Plakette „✓ Alle ≥ 60“ auf der Viertel-Karte (ab zwei Personen) [dc-task:2531579617]
+652. ✅ 🟠 Bereits besuchte Viertel (aus dem Plugin-Verlauf) auf Wunsch abwerten: „mal was Neues“. (S) Status: PR, Häkchen „Mal was Neues“ (nur mit Plugin): Viertel mit Unterkünften, die du vor mehr als 14 Tagen angesehen hast, −10 Punkte; Datenschutz ergänzt [dc-task:2169313828]
+653. ✅ 🟠 Plugin-Gewichte (35/25/20/15/5) mit der Gruppengröße ändern: Bei 8 Leuten zählen Betten mehr als bei 2. (S) Status: erledigt, bereits auf main (weightsFor in extension/rank.js: das Betten-Gewicht wächst mit der Gruppe, 0,08 bis 2 Personen, 0,15 ab 4, 0,22 ab 6; per Test gesichert) [dc-task:1150384198]
 
 ## E. Viertel-Finder: Bedienung 🟠
 654. 🟠 Letztes Ergebnis nach dem Neuladen wiederherstellen (aus dem Zwischenspeicher, ohne neue Abfrage). (S)
