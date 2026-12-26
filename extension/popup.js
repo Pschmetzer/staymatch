@@ -275,7 +275,7 @@ function render() {
   $('profile').replaceChildren(h('span', {}, profile(items)));
   renderPartner(items);
   $('trip').replaceChildren(trip
-    ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget || '?', areas: trip.areas?.length || 0 })
+    ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget ? ` · ${trip.budget} ${trip.currency || '€'}` : '', areas: trip.areas?.length || 0 })
     : startText());
   let rows, likedShown = [];
   if (tab === 'top') {

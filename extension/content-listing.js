@@ -19,7 +19,7 @@
   // und davor nur ein Teil, der nach Airbnbs Kategorie aussieht (Stichwort oder Ort mit zwei Kommas), nie ein Teil des Namens.
   const CATEGORY_RE = /zur Miete|Ferienwohnung|Ferienunterk|for rent|rentals?\b|en alquiler|à louer|in affitto|,[^,]*,/i;
   function cleanTitle(s) {
-    const full = String(s || '').trim(), short = full.replace(/\s+[-–—|]\s+Airbnb(?:\.[a-z.]+)?$/i, '');
+    const full = String(s || '').trim(), short = full.replace(/\s+[-–—|·•]\s+Airbnb(?:\.[a-z.]+)?$/i, '');
     if (short === full) return full;
     const parts = short.split(/(\s+[-–—]\s+)/);
     return parts.length > 1 && CATEGORY_RE.test(parts.at(-1)) ? parts.slice(0, -2).join('') : short;
