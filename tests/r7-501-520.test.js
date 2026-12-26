@@ -34,3 +34,43 @@ test('R7-516: Storno-Abwägung nennt die Frist in Tagen vor der Anreise', () => 
   assert.match(X.cancelTradeoff(top, known, '2027-05-10'), /8 € mehr .* bis 5 Tage vor der Anreise/);
   assert.match(X.cancelTradeoff(top, known), /bis 5\. Mai$/);
 });
+
+test('R7-518: Nachschau morgen um 10, verfällt nach drei Tagen', () => {
+  const R = globalThis.StayMatchReminders, now = new Date(2027, 0, 31, 22, 0).getTime();
+  const when = R.revisitAt(now);
+  assert.equal(when, new Date(2027, 1, 1, 10, 0).getTime());
+  const l = { 'l:1': { id: '1', title: 'Wohnung X', revisit: { when } } };
+  assert.equal(R.planRevisit(l, now)[0].when, when);
+  assert.equal(R.planRevisit(l, when + 864e5)[0].when, when + 864e5 + 60e3);
+  assert.equal(R.planRevisit(l, when + 4 * 864e5).length, 0);
+  assert.equal(R.planRevisit({ 'l:1': { id: '1', revisit: null } }, now).length, 0);
+  assert.equal(R.idOfRevisit(R.revisitName('1')), '1');
+  assert.equal(R.idOfAlarm(R.revisitName('1')), null);
+});
+
+const D = require('./helpers/dom.js');
+const skip = !D.JSDOM && 'jsdom nicht installiert (npm install --prefix tests)';
+test('R7-518: Service Worker plant den Wecker, meldet einmal und erledigt die Nachschau', { skip }, async () => {
+  const vm = require('node:vm');
+  const chrome = D.chromeMock({ 'l:1': { id: '1', title: 'Wohnung X', revisit: { when: Date.now() + 3600e3 } } });
+  const alarms = new Map(), notes = []; let onAlarm;
+  Object.assign(chrome, {
+    alarms: { onAlarm: { addListener: f => { onAlarm = f; } }, getAll: async () => [...alarms].map(([name, scheduledTime]) => ({ name, scheduledTime })), create: async (n, o) => { alarms.set(n, o.when); }, clear: async n => { alarms.delete(n); } },
+    notifications: { create: async (id, o) => { notes.push([id, o.message]); } },
+    permissions: { contains: async () => true, onAdded: { addListener() {} }, onRemoved: { addListener() {} } },
+    action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
+  });
+  chrome.runtime.onStartup = chrome.runtime.onInstalled = { addListener() {} };
+  const ctx = vm.createContext({ chrome, console, setTimeout, URL, TextEncoder });
+  ctx.self = ctx;
+  ctx.importScripts = (...files) => files.forEach(f => vm.runInContext(D.src(f), ctx));
+  vm.runInContext(D.src('background.js'), ctx);
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal([...alarms.keys()].join(), 'sm-revisit:1');
+  await onAlarm({ name: 'sm-revisit:1' });
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(notes.length, 1);
+  assert.match(notes[0][1], /Wohnung X/);
+  assert.equal(chrome.data['l:1'].revisit, null);
+  assert.equal(alarms.size, 0);
+});

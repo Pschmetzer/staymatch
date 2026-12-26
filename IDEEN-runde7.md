@@ -712,7 +712,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 515. [x] **R7-515** 💡 **Budget-Rest** „Du nutzt 82 % deines Budgets, 140 € pro Person bleiben für Essen“. Aus `effectiveBudget` und `tripTotal` (rank.js). (S) Status: PR (war schon auf main (c19eee0): budgetRest in extras.js) [dc-task:1848721692]
 516. [x] **R7-516** 💡 **Storno-Preis-Abwägung** Bei zwei fast gleichen Inseraten: „8 € mehr für Absage bis 5 Tage vorher“. `cancellation` (parse.js) plus Rangvergleich. (S) Status: PR (Vergleich gab es (537a807), nennt jetzt die Frist) [dc-task:0972457220]
 517. [x] **R7-517** 💡 **Preisanzeige-Wechsel zwischen Seiten** Zeigt Airbnb auf Seite 1 Gesamtpreise und auf Seite 3 Nachtpreise, warnt das Panel vor schiefem Vergleich im Pool. Prüfung in `mergeSearchResults` (parse.js). (S) Status: PR (Prüfung gab es (c19eee0, mixedUnits in extras.js), Warnung steht jetzt offen im Panel) [dc-task:0765544971]
-518. **R7-518** 💡 **Nachschau-Erinnerung statt Preisalarm** Lokale Erinnerung (`chrome.alarms`) „schau morgen nochmal bei Wohnung X“, du öffnest selbst, der Verlauf vergleicht. Kein Hintergrundabruf, nur neue Berechtigung `alarms`. (S)
+518. [x] **R7-518** 💡 **Nachschau-Erinnerung statt Preisalarm** Lokale Erinnerung (`chrome.alarms`) „schau morgen nochmal bei Wohnung X“, du öffnest selbst, der Verlauf vergleicht. Kein Hintergrundabruf, nur neue Berechtigung `alarms`. (S) Status: PR (Knopf auf der Unterkunftsseite; nutzt die schon optionalen Rechte alarms und notifications, kein neues Recht) [dc-task:1825392087]
 
 ### Bewertungs-Analyse (Text-Signale)
 
