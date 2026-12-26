@@ -9,6 +9,7 @@
   const jn = a => a.join(', ');
   const R = () => root.StayMatchRank || globalThis.StayMatchRank;
   const S = v => String(v || '');
+  const C = root.StayMatchCore || (typeof require === 'function' ? (require('./core.js'), globalThis.StayMatchCore) : null);
   const sep = (n, d = 1) => I18n.dec(String(Math.round(n * 10 ** d) / 10 ** d));
   const fmt = v => Math.round(v).toLocaleString(I18n.locale());
   const money = (v, c) => (c ? `${fmt(v)} ${c}` : fmt(v));
@@ -855,7 +856,7 @@
   // „Seit deinem letzten Besuch“: Vergleich der Trefferliste dieser Suche mit dem Stand des vorigen Besuchs (alles lokal).
   // entry: { base: {id:[preis,isTotal]}|null, basePages, baseAt, cur: {...}, curPages, curAt }. Ein neuer Besuch beginnt nach 30 Minuten Pause.
   // „Verschwunden“ nur, wenn heute mindestens so viele Seiten offen waren wie damals (sonst fehlen die Treffer nur, weil du nicht geblättert hast).
-  const VISIT_GAP = 30 * 60e3, VISIT_MAX = 12;
+  const VISIT_GAP = C.VISIT_WINDOW_MS, VISIT_MAX = 12;
   function sinceLastVisit(entry, listings, pages = 1, now = Date.now()) {
     const cur = {};
     for (const l of listings || []) if (l?.id) cur[l.id] = [l.totalPrice ?? null, !!l.isTotal];

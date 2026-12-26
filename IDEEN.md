@@ -1,7 +1,7 @@
 # StayMatch – Verbesserungen und Ideen
 
 Stand: 09.11.2026, nach Durchsicht von `web/app.js`, `web/scoring.js`, `web/index.html`, `extension/*`, `README.md`, `KONZEPT.md`.
-Legende: ✅ erledigt (Branch feat/suchseiten-empfehlung) · 🔴 echter Fehler · 🟠 wichtige Verbesserung · 🟢 Idee/Feature · Aufwand: S (Stunden) / M (1–2 Tage) / L (Woche+)
+Legende: ✅ erledigt (Branch feat/suchseiten-empfehlung) · 🔴 echter Fehler · 🟠 wichtige Verbesserung · 🟢 Idee/Feature · 🟡 teilweise erledigt · Aufwand: S (Stunden) / M (1–2 Tage) / L (Woche+)
 
 ---
 
@@ -904,18 +904,18 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 751. 🟠 CI: HTML prüfen (`html-validate`) für `index.html`, `app.html`, `popup.html`. (S)
 752. 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S)
 753. 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S)
-754. 🟠 CI: Toten Links in README, PRIVACY und STORE nachgehen. (S)
-755. 🟠 CI: Tests auf Node 22 und 24. (S)
-756. 🟠 CI: Größengrenze für `app.js` und `index.html`, damit die Seite schlank bleibt. (S)
-757. 🟠 Feste Zahlen (800, 1200, 1500, 0.075, 30 Min.) als benannte Konstanten an einer Stelle. (S)
-758. 🟠 `run()` in `app.js` aufteilen: Daten laden, bewerten, anzeigen. (S)
-759. 🟠 Fehler-Arten als Klassen statt Text-Regex (`app.js:204` prüft auf „fetch|network“). (S)
-760. 🟠 `IDEEN.md` in GitHub-Issues mit Labels und einem Projekt-Board überführen. Eine 1000-Zeilen-Datei lässt sich nicht abarbeiten. (S)
-761. 🟠 `IDEEN.md`: 🟡 wird benutzt, steht aber nicht in der Legende. (S)
-762. 🟠 Labels „good first issue“ für Mitwirkende. (S)
+754. [x] 🟠 CI: Toten Links in README, PRIVACY und STORE nachgehen. (S) Status: bereits auf main: `.github/scripts/check-links.mjs` prüft alle Markdown-Dateien (auch README, PRIVACY, STORE); CI-Job „links“ ruft es wöchentlich und von Hand mit `--online` auf. [dc-task:2335214752]
+755. [x] 🟠 CI: Tests auf Node 22 und 24. (S) Status: bereits auf main: die Matrix in `.github/workflows/ci.yml` läuft auf Node 22, 24 und 26. [dc-task:0938689648]
+756. [x] 🟠 CI: Größengrenze für `app.js` und `index.html`, damit die Seite schlank bleibt. (S) Status: bereits auf main: `.github/scripts/check-size.mjs` begrenzt `index.html` und jede JS-Datei samt `app.js`, Teil von `npm run check`. [dc-task:1989380899]
+757. [x] 🟠 Feste Zahlen (800, 1200, 1500, 0.075, 30 Min.) als benannte Konstanten an einer Stelle. (S) Status: PR; die Werte standen schon als `RADIUS`, `BBOX_HALF` und `VISIT_WINDOW_MS` in `shared/core.js`, die übrigen Wiederholungen in App, Städtevergleich und Plugin nutzen sie jetzt. [dc-task:2960518140]
+758. [x] 🟠 `run()` in `app.js` aufteilen: Daten laden, bewerten, anzeigen. (S) Status: PR; `run()` ruft nacheinander `loadData`, `prepareData` und `showData`, Verhalten unverändert. [dc-task:3694339619]
+759. [x] 🟠 Fehler-Arten als Klassen statt Text-Regex (`app.js:204` prüft auf „fetch|network“). (S) Status: bereits auf main: Fehler tragen eine Klasse in `kind` (`failure`/`errorKind` in `web/scoring.js`), `errorText` prüft `kind` statt eines Text-Regex. [dc-task:0625242315]
+760. [rejected: Die md-Dateien mit den Markern sind die Arbeitsliste, die neue Sessions lesen; ein Umzug in Issues plus Projekt-Board würde diesen Ablauf brechen und Hunderte Issues erzeugen, ein Board lässt sich zudem nicht per PR anlegen] 🟠 `IDEEN.md` in GitHub-Issues mit Labels und einem Projekt-Board überführen. Eine 1000-Zeilen-Datei lässt sich nicht abarbeiten. (S)  [dc-task:1049708423]
+761. [x] 🟠 `IDEEN.md`: 🟡 wird benutzt, steht aber nicht in der Legende. (S) Status: PR; 🟡 steht in der Legende. [dc-task:4034644282]
+762. [x] 🟠 Labels „good first issue“ für Mitwirkende. (S) Status: bereits vorhanden: das Label „good first issue“ (und „help wanted“) gibt es im Repo; offene Issues, die es tragen könnten, gibt es derzeit nicht. [dc-task:3616696820]
 
 ## L. Daten 🗺️
-763. 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)
+763. [rejected: Die App braucht die einzelnen Orte: Wertung nach Entfernung, Umkreis-Regler 500 m bis 2 km, Punkte auf der Karte, Highlights mit Namen, Punkt-Check und Öffnungszeiten. Fertige `counts` je Viertel könnten das nicht; die 18 Dateien sind mit Brotli zusammen rund 1,5 MB, geladen wird nur die gewählte Stadt] 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)  [dc-task:1907754155]
 764. 🟠 Aliase in mehreren Sprachen im Index (Barcelone, Barcellona, Lisbon, Lisboa). (S)
 765. 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S)
 

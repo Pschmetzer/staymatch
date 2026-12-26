@@ -214,9 +214,10 @@ function renderLikedTools(shown) {
 
 // R7: ein Einstiegstext, Direktweg zuerst
 const startText = () => t('popup.start');
+const DIAG_FRESH_MS = 30 * 60e3; // ältere Diagnose gilt als unbekannt
 // Diagnose: hat die zuletzt geöffnete Airbnb-Seite etwas ergeben? Nur Zahlen; älter als 30 Minuten gilt als unbekannt.
 function pageStatusText(st, now = Date.now()) {
-  if (!st || !Number.isFinite(st.at) || now - st.at > 30 * 60e3) return '';
+  if (!st || !Number.isFinite(st.at) || now - st.at > DIAG_FRESH_MS) return '';
   const kind = t(st.kind === 'room' ? 'popup.kind.room' : st.kind === 'wishlist' ? 'popup.kind.wishlist' : 'popup.kind.search');
   if (st.empty) return t('popup.status.empty', { kind });
   return st.ok ? (st.kind === 'room' ? t('popup.status.ok', { kind }) : t('popup.status.okN', { kind, found: st.found })) : t('popup.status.fail', { kind });
@@ -234,7 +235,7 @@ function healthDrops(days) {
 function renderCheck(now = Date.now()) {
   if ($('checkPage').getAttribute('aria-expanded') !== 'true') { $('checkOut').replaceChildren(); return; }
   const q = extraKeys.pageQuality, days = extraKeys.parserHealth?.days || {}, drops = healthDrops(days);
-  const fresh = q?.n > 0 && now - q.at <= 30 * 60e3;
+  const fresh = q?.n > 0 && now - q.at <= DIAG_FRESH_MS;
   const week = Object.keys(days).sort().slice(-7).reverse();
   $('checkOut').replaceChildren(
     fresh ? h('ul', { style: 'list-style:none;padding:0;margin:4px 0' }, FIELDS.map(f => { const have = q.n - q[f], [icon, word] = light(have / q.n);
