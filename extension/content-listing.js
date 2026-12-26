@@ -304,10 +304,15 @@
 
   // IDEEN 294: Ankunft aus dem Viertel-Finder gegen das Check-in-Fenster des Inserats
   const hhmm = x => `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
-  function arrivalNotes(item, at) {
+  function arrivalNotes(item, at, wishes = []) {
     const out = { warn: [], info: [] };
     if (!at) return out;
     const [h, m] = at.split(':').map(Number), mins = h * 60 + m, late = mins < 360 ? mins + 1440 : mins; // nach Mitternacht zählt als spät
+    // IDEEN 295: ab 21 Uhr zählt Self-Check-in; steht er schon als Wunsch da, meldet ihn die Wunsch-Zeile
+    if ((mins >= 1260 || mins < 360) && !wishes.includes('selfCheckin')) {
+      if (item.extra?.features?.selfCheckin) out.info.push(t('room.arrival.self', { at }));
+      else if (item.extra?.amenRead) out.warn.push(t('room.arrival.noSelf', { at }));
+    }
     const w = item.checkinWindow;
     if (!w) return out;
     if (w.to != null && late > w.to) out.warn.push(t('room.arrival.late', { at, to: hhmm(w.to) }));
@@ -372,7 +377,7 @@
     const sr = X ? X.subRatingNotes(item.subRatings, ctx.wishes) : { warn: [], info: [] };
     rv.warn.push(...sr.warn); rv.info.push(...sr.info);
     if (item.lastMinute) rv.info.push(t('room.lastMinute'));
-    const arr = arrivalNotes(item, ctx.arrival);
+    const arr = arrivalNotes(item, ctx.arrival, ctx.wishes);
     rv.warn.push(...arr.warn); rv.info.push(...arr.info);
     const hist = (item.priceHistory || []).slice(0, -1), cur0 = (item.priceHistory || []).at(-1);
     const dh = X && cur0 ? X.discountHonesty(item.wasPrice, item.pricePerNight, hist, e => priceKey(e) === priceKey(cur0)) : null;

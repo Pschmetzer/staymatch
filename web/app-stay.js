@@ -96,6 +96,7 @@
   A.linkOpts = o => {
     const out = { ...o, priceMaxNight: nightLimit(o.priceMaxNight) };
     if (instant && daysToGo() != null) out.instantBook = true;
+    if (selfOnly && isLate(arrival())) out.selfCheckin = true;
     return out;
   };
   box.addEventListener('change', e => { if (e.target.id === 'lmInstant') { instant = e.target.checked; A.refreshLinks(); } });
@@ -164,18 +165,27 @@
       : at < '15:00' ? t('Check-in ist meist erst ab 15 Uhr: fragt nach frühem Einzug oder einer Gepäckablage.') : t('Das passt zu den üblichen Check-in-Zeiten.');
     return `${main} ${tip}`;
   }
+  // ---------- 295: späte Ankunft → Self-Check-in ----------
+  let selfOnly = true;
+  function selfHtml() {
+    const label = t('Im Airbnb-Link nur Unterkünfte mit Self-Check-in (späte Ankunft)');
+    return isLate(arrival()) ? `<label class="xcheck"><input type="checkbox" id="selfOnly"${selfOnly ? ' checked' : ''}> ${label}</label>` : '';
+  }
+  box.addEventListener('change', e => { if (e.target.id === 'selfOnly') { selfOnly = e.target.checked; A.refreshLinks(); } });
+
   function arrivalHtml() {
     const head = t('Flug und Check-in'), ll = t('Euer Flug landet um'), wl = t('Weg bis zur Unterkunft (Minuten)'), hint = t('Mit Plugin vergleicht die Unterkunftsseite diese Uhrzeit mit den Check-in-Zeiten des Inserats.');
     return `<details id="arrivalBox"${flight.land ? ' open' : ''}><summary>${head}</summary>
       <div class="xform"><label>${ll} <input type="time" id="flightLand" value="${esc(TIME.test(flight.land || '') ? flight.land : '')}"></label>
       <label>${wl} <input type="number" id="flightWay" min="0" max="600" step="10" inputmode="numeric" value="${way()}"></label></div>
-      <p id="arrivalOut" role="status">${esc(arrivalText())}</p><p class="hint">${hint}</p></details>`;
+      <p id="arrivalOut" role="status">${esc(arrivalText())}</p><div id="selfBox">${selfHtml()}</div><p class="hint">${hint}</p></details>`;
   }
   box.addEventListener('change', e => {
     if (e.target.id !== 'flightLand' && e.target.id !== 'flightWay') return;
     flight = { ...flight, [e.target.id === 'flightLand' ? 'land' : 'way']: e.target.value };
     A.store.set('sm_flight', flight);
     $('arrivalOut').textContent = arrivalText();
+    $('selfBox').innerHTML = selfHtml();
     A.refreshLinks(); A.saveTrip();
   });
 

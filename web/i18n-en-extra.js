@@ -14,6 +14,7 @@
     'Faustregel: Ab vier Leuten ist eine Wohnung oft günstiger als mehrere Zimmer.': 'Rule of thumb: from four people up, an apartment is often cheaper than several rooms.',
     'Faustregel: Zu zweit oder allein ist ein Hotel oft ähnlich teuer oder günstiger.': 'Rule of thumb: for one or two people, a hotel often costs about the same or less.',
     // app-stay.js: Unterkunft und Kosten (IDEEN 286 bis 295)
+    'Im Airbnb-Link nur Unterkünfte mit Self-Check-in (späte Ankunft)': 'Only places with self check-in in the Airbnb link (late arrival)',
     'Ihr seid gegen {time} Uhr an der Unterkunft.': 'You should reach the accommodation around {time}.',
     'Das ist spät: Klärt vor dem Buchen, ob der Check-in dann noch geht.': 'That is late: before booking, make sure you can still check in then.',
     'Check-in ist meist erst ab 15 Uhr: fragt nach frühem Einzug oder einer Gepäckablage.': 'Check-in usually starts at 3 pm: ask about early check-in or luggage storage.',

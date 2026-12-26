@@ -347,7 +347,7 @@ Ideen dazu:
 292. [x] 🟢 Hinweis auf lokale Regeln (Ferienwohnungs-Verbote, Touristensteuer). (S) Status: PR (Regel und Steuersatz für 18 Städte unter den Ergebnissen) [dc-task:3318925687]
 293. [x] 🟢 Touristensteuer in den Gesamtpreis einrechnen. (S) Status: PR (Haken im Viertel-Finder: Budget, Airbnb-Link und Hotelvergleich rechnen sie mit) [dc-task:3782775397]
 294. [x] 🟢 Check-in-Zeit vs. Ankunftszeit des Flugs. (S) Status: PR (Landezeit im Viertel-Finder; die Unterkunftsseite vergleicht mit dem Check-in des Inserats) [dc-task:3473385434]
-295. 🟢 Self-Check-in bevorzugen für späte Ankunft. (S)
+295. [x] 🟢 Self-Check-in bevorzugen für späte Ankunft. (S) Status: PR (ab 21 Uhr filtert der Airbnb-Link auf Self-Check-in; die Unterkunftsseite meldet, wenn er fehlt) [dc-task:0723435821]
 296. 🟢 Lärm-Check per Lage (Hauptstraße, über Bar). (M)
 297. 🟢 Etage/Aufzug für Leute mit viel Gepäck. (S)
 298. 🟢 Arbeitsplatz/WLAN-Speed für Remote-Worker. (S)

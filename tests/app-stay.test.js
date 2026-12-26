@@ -91,3 +91,16 @@ test('294: Landung plus Weg ergibt die Ankunft, mit Hinweis bei früh und spät;
   assert.match($('arrivalOut').textContent, /00:30.*spät/);
   assert.equal(JSON.parse(w.localStorage.getItem('sm_trip')).arrival, '00:30');
 });
+
+test('295: späte Ankunft verlangt Self-Check-in im Airbnb-Link (abschaltbar), frühe nicht', dom, async () => {
+  const { w, $ } = await results();
+  const set = (id, v) => { $(id).value = v; $(id).dispatchEvent(new w.Event('change', { bubbles: true })); };
+  const self = () => links(w).map(q => q.getAll('amenities[]').includes('51'));
+  set('flightLand', '21:30');
+  assert.ok(self().every(Boolean));
+  $('selfOnly').checked = false; $('selfOnly').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.ok(!self().some(Boolean));
+  set('flightLand', '12:00');
+  assert.equal($('selfOnly'), null);
+  assert.ok(!self().some(Boolean));
+});
