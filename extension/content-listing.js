@@ -10,8 +10,9 @@
 
   const VOTE_URL = 'https://staymatch.pro/abstimmung';
   const reviewHintData = window.StayMatchHints.reviewHintData; // einzige Quelle: hints.js
-  const BOOK = '[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"]';
-  const REVIEWS = '[data-review-id], [data-testid^="review-"], [data-section-id*="REVIEWS"] [role="listitem"]';
+  // Nr. 200: Ersatz-Selektoren (ungeprüft live); der erste Treffer im Dokument gilt
+  const BOOK = '[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"], [data-section-id^="BOOK_IT"], [data-plugin-in-point-id^="BOOK_IT"]';
+  const REVIEWS = '[data-review-id], [data-testid^="review-"], [data-section-id*="REVIEWS"] [role="listitem"], [data-plugin-in-point-id*="REVIEWS"] [role="listitem"]';
   // R7: verschachtelte Treffer derselben Bewertung nur einmal (nur die äußersten Elemente)
   const outer = sel => { const els = [...document.querySelectorAll(sel)]; return els.filter(e => !els.some(o => o !== e && o.contains(e))); };
 
@@ -25,11 +26,22 @@
     return parts.length > 1 && CATEGORY_RE.test(parts.at(-1)) ? parts.slice(0, -2).join('') : short;
   }
 
+  // Nr. 183 / R8-A28: Übersicht der Seite vor JSON-LD; leere Felder bleiben weg und überschreiben nichts Gespeichertes
+  function roomCounts(ovLines, place) {
+    const d = ovLines.length ? P.details(ovLines) : {}, e = ovLines.length ? P.detailsExt(ovLines) : {};
+    const domBeds = d.beds != null || e.sleeps != null;
+    const out = {
+      ...(domBeds ? { beds: d.beds, sleeps: e.sleeps ?? null, bedKinds: e.bedKinds || null } : { beds: place.beds, sleeps: place.sleeps, bedKinds: place.bedKinds }),
+      bedrooms: d.bedrooms ?? place.bedrooms, baths: d.baths ?? place.baths, maxGuests: e.maxGuests ?? place.maxGuests,
+    };
+    return ovLines.length ? Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v ?? null])) : Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
+  }
+
   function roomData(id) {
     // R7: auch Objekte in „@graph“; der erste Treffer gilt (spätere Skripte überschreiben ihn nicht)
     let ld = null;
     for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
-      try { const j = JSON.parse(s.textContent); ld = [].concat(j, j?.['@graph'] || []).find(x => x && (x.aggregateRating || x.geo)) || null; } catch {}
+      try { const j = JSON.parse(s.textContent); ld = [].concat(j, j?.['@graph'] || []).find(x => x && (x.aggregateRating || x.geo || x.containsPlace)) || null; } catch {}
       if (ld) break;
     }
     ld ||= {};
@@ -46,13 +58,18 @@
     const reviewEls = outer(REVIEWS).filter(isReviewBlock);
     const reviews = reviewEls.map(e => e.innerText).join('\n');
     // R5-99: fertige Textparser aus parse.js anwenden (ungeprüft live: wo diese Abschnitte im echten Seitenaufbau stehen)
-    const sec = sel => [...document.querySelectorAll(sel)].map(e => e.innerText || '').join('\n').slice(0, 20000);
+    // Nr. 200: fehlt data-section-id, gilt derselbe Name unter data-plugin-in-point-id (ungeprüft live)
+    const sec = sel => {
+      let els = [...document.querySelectorAll(sel)];
+      if (!els.length) els = [...document.querySelectorAll(sel.replaceAll('data-section-id', 'data-plugin-in-point-id'))];
+      return els.map(e => e.innerText || '').join('\n').slice(0, 20000);
+    };
     const rulesText = sec('[data-section-id*="POLICIES"], [data-section-id*="HOUSE_RULES"], [data-section-id*="CANCELLATION"]');
     // R7: Storno nur aus dem Storno-Abschnitt, sonst trifft „streng“ aus den Hausregeln (Rückfall: ganzer Regeltext)
     const cancelText = sec('[data-section-id*="CANCELLATION"]') || rulesText;
     const descText = sec('[data-section-id*="DESCRIPTION"]');
     // R6-110: je Abschnitt einzeln kürzen, sonst verschluckt „Nicht enthalten“ auch die folgenden Abschnitte
-    const amenText = [...document.querySelectorAll('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"]')].map(e => P.availableText(e.innerText)).join('\n').slice(0, 20000);
+    const amenText = [...document.querySelectorAll('[data-section-id*="AMENITIES"], [data-section-id*="ACCESSIBILITY"], [data-plugin-in-point-id*="AMENITIES"]:not([data-section-id]), [data-plugin-in-point-id*="ACCESSIBILITY"]:not([data-section-id])')].map(e => P.availableText(e.innerText)).join('\n').slice(0, 20000);
     const hostText = sec('[data-section-id*="MEET_YOUR_HOST"], [data-section-id*="HOST_PROFILE"]');
     const all = (descText + '\n' + rulesText);
     // R7 E: Zusatz-Hinweise aus denselben Abschnitten (Kaution, Gebühren, Betten, Ausstattung, Regeln …)
@@ -62,8 +79,15 @@
     const ovLines = sec('[data-section-id*="OVERVIEW"], [data-section-id*="SLEEPING"], [data-section-id*="BEDROOM"]').split(/\n|\s[·•]\s/).map(x => x.trim()).filter(Boolean);
     const bookText = book?.innerText || '';
     const extra = X ? X.roomExtras({ desc: descText, rules: rulesText, amen: amenText, host: hostText, book: book?.innerText || '' }) : null;
-    const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
+    const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"], [data-plugin-in-point-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
     const noRooms = P.missingRoomPhotos(document, id); // Fotos-Check Bad/Schlafzimmer, null = unbekannt
+    // R8-A28: JSON-LD ergänzt nur, was im sichtbaren Seitentext fehlt. Die Liste dort ist evtl. unvollständig:
+    // darum nur Vorhandenes übernehmen und die Ausstattung nicht als „gelesen“ werten (fehlt ≠ nicht vorhanden).
+    const place = P.ldPlace(ld);
+    const ldAmen = !amenText && place.amenityText || '';
+    const ldFound = ldAmen ? Object.fromEntries(Object.entries(P.amenities(ldAmen)).filter(([, v]) => v)) : {};
+    const ldLux = ldAmen ? P.luxuryAmenities(ldAmen) : [];
+    if (ldAmen && extra) Object.assign(extra.features, X.roomExtras({ amen: ldAmen }).features);
     // R7-540: Plaketten dieser Seite; null = nicht lesbar (ungeprüft live: wo Airbnb „Gäste-Favorit“ zeigt)
     const favText = sec('[data-section-id*="OVERVIEW"], [data-section-id*="TITLE"], [data-section-id*="GUEST_FAVORITE"]') + '\n' + reviewSec;
     const roomBadges = {
@@ -73,8 +97,8 @@
     const found = {
       roomBadges,
       houseRules: rulesText ? P.houseRules(rulesText) : null,
-      amenities: amenText ? P.amenities(amenText) : null,
-      luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : null, // R6-9: merkt sich die Suche über `known`
+      amenities: amenText ? P.amenities(amenText) : Object.keys(ldFound).length ? ldFound : null,
+      luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : ldLux.length ? ldLux : null, // R6-9: merkt sich die Suche über `known`
       cancellation: cancelText ? P.cancellation(cancelText) : null,
       hostInfo: hostText ? P.hostInfo(hostText) : null,
       touristTax: all.trim() ? P.touristTax(all) : null,
@@ -84,7 +108,8 @@
       extra, hostId,
       pro: hostText && P.details([hostText]).pro ? true : null, // R7-596: gewerblich laut Gastgeber-Abschnitt
       // Nr. 183: Betten, Schlafzimmer, Bäder und Bettarten aus der Übersicht (ungeprüft live: Abschnittsname)
-      ...(ovLines.length ? (([d, e]) => ({ beds: d.beds, bedrooms: d.bedrooms, baths: d.baths, sleeps: e.sleeps ?? null, bedKinds: e.bedKinds || null, maxGuests: e.maxGuests ?? null }))([P.details(ovLines), P.detailsExt(ovLines)]) : {}),
+      // Betten: eine Quelle für beds, sleeps und bedKinds, sonst widersprechen sie sich
+      ...roomCounts(ovLines, place),
       // R7 E: Teilnoten, Gastgeber-Bewertungen, Last-Minute-Hinweis, Normalpreis bei Rabatt
       subRatings: X && reviewSec ? X.subRatings(reviewSec) : null,
       hostReviews: X && hostText ? X.hostReviewCount(hostText) : null,
@@ -161,7 +186,7 @@
     if (!SMC.alive()) return;
     if (!location.pathname.includes(id)) return;
     if (roomTimers.has(id) || SMC.rootOf('sm-room')?.activeElement) return setTimeout(() => reread(id), 1500);
-    handleRoom(id, 1, true).catch(e => console.debug('StayMatch:', e));
+    handleRoom(id, 1, true).catch(e => SMC.logError('room', e));
   }
   async function handleRoom(id, attempt = 0, again = false) {
     if (!SMC.alive()) return;
@@ -187,6 +212,7 @@
     const entry = { t: Date.now(), p: data.pricePerNight, c: data.currency || null, ci: sp.checkin || null, n: sp.nights || null };
     const last = priceHistory.at(-1);
     if (data.pricePerNight && !(last && last.p === entry.p && priceKey(last) === priceKey(entry))) priceHistory.push(entry);
+    const drop = priceDropOf(old, entry);
     // R7-695: Treffer deiner Warnwörter merken (nur die Wörter, keine Bewertungstexte)
     const { myWarnWords = [] } = await chrome.storage.local.get('myWarnWords');
     if (left()) return;
@@ -194,7 +220,7 @@
     let item;
     if (worthSaving(data)) {
       unsaved.delete(id);
-      item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1), visitAt: Date.now() });
+      item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), ...(drop !== undefined ? { priceDrop: drop } : {}), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1), visitAt: Date.now() });
     } else if (old) item = old; // Fehlseite überschreibt nichts und zählt nicht
     else { unsaved.set(id, clean); item = { ...clean, id, visits: 0 }; }
     const trip = await getTrip();
@@ -207,7 +233,7 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, memory: await memoryFor(item, old) };
+    const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     ctx.revisitBlocked = !!item.revisit && !(await mayNotify());
     ctx.aiWords = myWarnWords;
@@ -228,6 +254,15 @@
     try { return (await chrome.runtime.sendMessage({ type: 'sm-revisit-status' }))?.ok !== false; } catch { return true; }
   }
   const priceKey = e => [e.c || '', e.ci || '', e.n || ''].join('|');
+  // Nr. 192: Preisalarm für gemerkte (👍) Unterkünfte, nur beim selbst geöffneten Besuch und nur für dieselbe Reise.
+  // Liefert die Senkung, null (teurer geworden: alte Meldung löschen) oder undefined (nichts ändern).
+  function priceDropOf(old, entry) {
+    if (old?.vote !== 1 || !entry.p || !entry.ci || !entry.n) return undefined;
+    const before = [...(old.priceHistory || [])].reverse().find(e => priceKey(e) === priceKey(entry));
+    if (!before || before.p === entry.p) return undefined;
+    return entry.p < before.p ? { from: before.p, to: entry.p, c: entry.c, ci: entry.ci, n: entry.n, t: entry.t } : null;
+  }
+  T.priceDropOf = priceDropOf;
   // R5-121: auf 30 kürzen, ohne den ersten Preis je Reise zu verlieren („seit dem ersten Besuch“ bliebe sonst nicht wahr)
   function trimHistory(history, max = 30) {
     const out = [...history];
@@ -273,6 +308,8 @@
     const rt = roomTexts.get(item.id) || item.reviewTexts || [], out = { quota: null, warn: [], info: [] };
     const cs = H.criticalShare?.(rt);
     if (cs) out.quota = (cs.single ? t('room.rv.single', { total: cs.total }) : t('room.rv.critical', { critical: cs.critical, total: cs.total }));
+    const pr = H.politeReviews?.(rt);
+    if (pr) out.info.push(t('room.rv.polite', { polite: pr.polite, five: pr.five }));
     const den = H.reviewDensity(roomAllTexts.get(item.id), item.reviewCount);
     if (den) {
       const since = new Date(den.since).toLocaleDateString(I18n.locale(), { month: '2-digit', year: 'numeric', timeZone: 'UTC' });
@@ -294,12 +331,31 @@
     if (hr) out.info.push(hr.replied ? t('room.rv.replied', { replied: hr.replied, critical: hr.critical }) + (hr.fixing ? t('room.rv.fixing', { fixing: hr.fixing }) : '') : t('room.rv.noReply', { critical: hr.critical }));
     const tr = H.keywordTrend?.(rt);
     if (tr) out.warn.push(tr);
+    // Nr. 201: Häufung von 5 Sternen und Allerweltstexte, nur als vorsichtiger Hinweis
+    const fake = window.StayMatchFake?.check(rt, item.reviewCount);
+    if (fake?.burst) out.warn.push(t('room.fake.burst', fake.burst));
+    if (fake?.generic) out.warn.push(t('room.fake.generic', fake.generic));
     // R7-520: was Gäste im selben Monat über Kälte oder Hitze schrieben
     const s = H.seasonReviews?.(rt, checkin, { lat: item.lat });
     if (s) out.season = { head: t('room.season.' + s.kind, { month: I18n.date(new Date(2026, s.month, 15), { month: 'long' }), n: s.n }), quotes: s.quotes };
     return out;
   }
   T.reviewNotes = reviewNotes;
+
+  // Nr. 190: nur die Bewertungen, die Freunde oder eine Gruppe nennen. Texte liegen nur im Speicher der Seite.
+  function groupSection(item, people, open) {
+    const all = roomTexts.get(item.id) || item.reviewTexts || [];
+    if (!all.length) return null;
+    const group = H.groupReviews(all);
+    if (!group.length) return people >= 3 ? h('div', { class: 'muted' }, t('room.group.none', { n: all.length })) : null;
+    const hints = H.reviewHintData(group.join('\n'), group).map(H.hintLabel);
+    const cut = s => { const x = String(s).replace(/\s+/g, ' ').trim(); return x.length > 220 ? x.slice(0, 219) + '…' : x; };
+    return h('details', { 'data-key': 'group', open: open ? '' : null },
+      h('summary', { 'data-key': 'groupsum' }, t('room.group.summary', { k: group.length, total: all.length })),
+      hints.length ? h('div', {}, warnText(hints.join(' · '))) : null,
+      h('ul', { style: 'overflow-wrap:anywhere' }, group.slice(0, 5).map(x => h('li', {}, cut(x)))),
+      group.length > 5 ? h('div', { class: 'muted' }, t('room.group.more', { n: group.length - 5 })) : null);
+  }
 
   // R6-111: Stornofrist („12. Mai“) als Datum: Tage vor der Anreise und Tage, die ab heute noch bleiben. null, wenn nicht lesbar.
   function cancelDays(c, checkin, now = Date.now()) {
@@ -446,7 +502,7 @@
     const nights = sp.nights || null;
     const total = item.stayTotal ?? (item.pricePerNight && nights ? item.pricePerNight * nights : null);
     const notes = X ? X.roomNotes(item.extra, { people: ctx.people, children: sp.children, infants: sp.infants, pets: sp.pets, nights, checkin: sp.checkin, lat: item.lat, lon: item.lon, country: item.country, wishes: ctx.wishes,
-      beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, noParties: item.houseRules?.noParties, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, myLangs: navigator.languages,
+      beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, noParties: item.houseRules?.noParties, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, couples: ctx.couples, bedrooms: item.bedrooms, myLangs: navigator.languages,
       city: [item.city, item.locality], kind: item.kind,
       text: `${item.title || ''}` }) : { warn: [], info: [], plus: [] };
     const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k]).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
@@ -503,7 +559,7 @@
     // eingeklappt und „Mehr Hinweise“ offen bleiben beim Neuaufbau erhalten
     const old = SMC.rootOf('sm-room');
     const minimized = old?.querySelector('.box')?.classList.contains('min') ?? !!ctx.min;
-    const moreOpen = !!old?.querySelector('details')?.open;
+    const moreOpen = !!old?.querySelector('details[data-key="more"]')?.open;
     panel('sm-room', visitsText, [
       // R7: Betrugshinweise dort, wo gebucht wird, ganz oben
       item.scamSignals?.length ? h('div', { class: 'err', role: 'alert' }, h('b', {}, warnText(t('room.scam.head'))), item.scamSignals.join(' · '), t('room.scam.tail'), scamHelp()) : null,
@@ -530,11 +586,13 @@
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
+      item.vote === 1 && item.priceDrop && item.priceDrop.ci === ctx.sp?.checkin && item.priceDrop.n === ctx.sp?.nights && (!item.currency || item.priceDrop.c === item.currency) ? h('div', { role: 'status' }, h('b', {}, t('room.priceDrop', { from: R.money(item.priceDrop.from, item.priceDrop.c), to: R.money(item.priceDrop.to, item.priceDrop.c) }))) : null,
       descriptionBox(item),
       warnWordsBox(item, ctx, area),
       mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, icon(x), warnText(x))))) : null,
+      groupSection(item, ctx.people, !!old?.querySelector('details[data-key="group"]')?.open),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'like', class: item.vote === 1 ? 'on' : '', 'aria-pressed': String(item.vote === 1), 'aria-keyshortcuts': 'Alt+Shift+L', title: 'Alt+Shift+L', onclick: () => setVote(1) }, t('room.like')),
         h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike'))),

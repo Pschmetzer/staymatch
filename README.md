@@ -46,6 +46,8 @@ Download as ZIP: https://staymatch.pro/staymatch-plugin.zip (built on deploy, lo
 2. Turn on **Developer mode** (top right)
 3. **Load unpacked** → select the `extension/` folder
 
+**Edge:** loads the Chrome package unchanged. **Firefox (untested in a real Firefox):** `sh scripts/build-firefox.sh` builds `dist/staymatch-firefox.zip`.
+
 **Safari (macOS, iPhone, iPad), experimental:** `sh scripts/build-safari.sh` (macOS with Xcode) generates an Xcode project in `dist/safari/`. Status and open points: [docs/handy-browser.md](docs/handy-browser.md).
 
 The JSON export (`staymatch.json`) is an open format for other tools and scripts, described as JSON Schema in [extension/merkliste.schema.json](extension/merkliste.schema.json).

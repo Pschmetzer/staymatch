@@ -7,7 +7,12 @@ import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const csv = readFileSync(new URL('../../tests/fixtures/overpass-teststadt.csv', import.meta.url), 'utf8');
+const { FIELDS } = require('../../shared/core.js');
+// Spalten der Testdatei nach Namen auf die heutigen Felder abbilden: Overpass liefert genau die abgefragten Spalten,
+// und neue Felder dürfen die Testdaten nicht veralten lassen (Zeilen mit falscher Spaltenzahl werden verworfen).
+const [head, ...lines] = readFileSync(new URL('../../tests/fixtures/overpass-teststadt.csv', import.meta.url), 'utf8').trim().split('\n').map((l) => l.split('|'));
+const col = (f) => head.indexOf(head.includes(f) ? f : '@' + f);
+const csv = [FIELDS.map((f) => (f === 'lat' || f === 'lon' ? '@' + f : f)), ...lines.map((v) => FIELDS.map((f) => v[col(f)] ?? ''))].map((r) => r.join('|')).join('\n') + '\n';
 const place = [{ lat: '10.01', lon: '20.01', display_name: 'Teststadt, Testland', name: 'Teststadt', addresstype: 'city', type: 'city', class: 'place', importance: 0.6, boundingbox: ['9.95', '10.07', '19.95', '20.07'] }];
 const PORT = 19400 + Math.floor(Math.random() * 500);
 const srv = spawn(process.execPath, ['scripts/dev-server.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -24,6 +29,7 @@ async function search(overpass) {
   await context.route(/^https:\/\//, (r) => {
     const url = r.request().url();
     if (url.includes('nominatim')) return r.fulfill({ json: place });
+    if (url.includes('photon')) return r.fulfill({ json: { features: [] } }); // Vorschläge beim Tippen
     if (url.includes('/api/interpreter')) { asked.push(url); return overpass(r); }
     return r.fulfill({ status: 204, body: '' }); // Kacheln und Sonstiges: nichts aus dem Netz
   });
