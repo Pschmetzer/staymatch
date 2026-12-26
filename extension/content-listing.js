@@ -78,6 +78,7 @@
       subRatings: X && reviewSec ? X.subRatings(reviewSec) : null,
       hostReviews: X && hostText ? X.hostReviewCount(hostText) : null,
       lastMinute: X ? X.lastMinute(bookText) : null,
+      deal: bookText ? P.dealKind(bookText, { badge: true }) || '' : null, // R7-501: '' überschreibt einen verschwundenen Rabatt
       wasPrice: bp.was ?? null,
     };
     return {
@@ -325,7 +326,8 @@
     // R7 E: Teilnoten, Rabatt, Last-Minute, Gastgeber-Bilanz, Videocall-Ruhe, Kontaktdaten kopiert
     const sr = X ? X.subRatingNotes(item.subRatings, ctx.wishes) : { warn: [], info: [] };
     rv.warn.push(...sr.warn); rv.info.push(...sr.info);
-    if (item.lastMinute) rv.info.push(t('room.lastMinute'));
+    const dealLine = SMC.dealText(item.deal || (item.lastMinute ? 'lastMinute' : null), sp);
+    if (dealLine) rv.info.push(dealLine);
     const hist = (item.priceHistory || []).slice(0, -1), cur0 = (item.priceHistory || []).at(-1);
     const dh = X && cur0 ? X.discountHonesty(item.wasPrice, item.pricePerNight, hist, e => priceKey(e) === priceKey(cur0)) : null;
     if (dh) rv.warn.push(dh);

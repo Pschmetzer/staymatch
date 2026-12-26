@@ -319,7 +319,7 @@
       help = !seenHelp.off && n <= HELP_VIEWS;
       if (help && !paused) chrome.storage.local.set({ hints: { n } }).catch?.(() => {});
     }
-    lastView = { help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
+    lastView = { sp, help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
     lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, listings: listings.length <= 300 ? listings : null, pick: r => shortlist(r, disliked) }) : [];
@@ -507,7 +507,8 @@
     const total = perNight != null && l.rank.stay != null && (l.isTotal || nights) ? `${l.rank.stayEstimated ? '≈ ' : ''}${M(l.rank.stay)} ${t('search.unit.total')}` : null;
     return h('div', { class: 'price' }, h('b', {}, M(perNight ?? l.totalPrice)),
       h('div', { class: 'muted' }, [perNight != null ? t('search.unit.night') : l.monthly ? t('search.unit.month') : t('search.unit.total'), total,
-        l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''));
+        l.rank.ppn?.person ? t('search.perPerson', { p: M(l.rank.ppn.person) }) : null].filter(Boolean).join(' · '), l.discounted ? t('search.discount') : ''),
+      l.deal ? h('div', { class: 'muted deal' }, SMC.dealText(l.deal, lastView.sp)) : null);
   }
 
   // R6-35: je Karte nur die 3 wichtigsten Zeilen (eine Warnung zuerst gesichert, sonst Gründe), der Rest aufklappbar.
