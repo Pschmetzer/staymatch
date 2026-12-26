@@ -155,6 +155,12 @@
   const roomTimers = new Map(); // ein Timer pro Unterkunft
   const advanceNights = new Map(); // R7-562: getippte Nächte je Unterkunft, nur solange die Seite offen ist
   const pendingNotes = new Map(); // noch nicht gespeicherte Notiz je Unterkunft (R6-140)
+  // IDEEN 723: kurz bestätigen, dass die Notiz gesichert ist (im gerade gezeigten Panel, auch nach einem Neuaufbau)
+  let savedTimer = null;
+  const showSaved = on => {
+    const el = SMC.rootOf('sm-room')?.querySelector('[data-note-saved]');
+    if (el) el.textContent = on ? t('room.note.saved') : '';
+  };
   function flushNotes() {
     for (const [id, p] of pendingNotes) {
       if (!roomTimers.has(id)) continue; // schon gespeichert oder durch einen Klick (👍, gebucht …) mitgeschrieben
@@ -473,7 +479,17 @@
     // R6-83: sichtbare Beschriftung (der Platzhalter verschwindet beim Tippen) und verknüpfter Hilfetext
     const note = h('textarea', { id: 'sm-note', placeholder: t('room.note.placeholder'), 'aria-describedby': 'sm-note-hint' });
     note.value = item.note || ''; // value statt innerHTML → kein Code-Einschleusen
-    note.oninput = () => { clearTimeout(roomTimers.get(item.id)); pendingNotes.set(item.id, { note, item }); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); pendingNotes.delete(item.id); save(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
+    note.oninput = () => {
+      clearTimeout(roomTimers.get(item.id)); clearTimeout(savedTimer); showSaved(false); pendingNotes.set(item.id, { note, item });
+      roomTimers.set(item.id, setTimeout(async () => {
+        roomTimers.delete(item.id); pendingNotes.delete(item.id);
+        const value = note.value, saved = await save(item.id, { note: value });
+        // nicht bei Fehlschlag, nach einem Update der Erweiterung oder wenn inzwischen weitergetippt wurde
+        if (saved.failed || !SMC.alive() || note.value !== value || currentRoom?.item.id !== item.id) return;
+        showSaved(true);
+        clearTimeout(savedTimer); savedTimer = setTimeout(() => showSaved(false), T.savedShow ?? 2000);
+      }, T.noteDelay ?? 400));
+    };
     // Notizvorlagen: hängt eine Zeile an die Notiz an (schon vorhandene nicht doppelt) und speichert wie beim Tippen
     const templates = ['location', 'noise', 'bed', 'price', 'ask'].map(k => h('button', { onclick: () => {
       const line = t('room.tpl.' + k);
@@ -613,6 +629,7 @@
       note,
       h('div', { class: 'chips', role: 'group', 'aria-label': t('room.tpl.aria') }, ...templates),
       h('div', { class: 'muted', id: 'sm-note-hint' }, t('room.note.hint')),
+      h('div', { role: 'status', 'data-note-saved': '1', style: 'color:var(--good);font-weight:600' }),
       tagSuggest(item, note, acceptTag),
       AI?.notice(h),
       h('div', { class: 'muted' }, t('room.keys')),
