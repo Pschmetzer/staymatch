@@ -268,7 +268,7 @@ Ideen dazu:
 222. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S)
 223. 🟠 `vercel.ts` mit Headers und Rewrites. (S)
 224. 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S)
-225. 🟠 Lighthouse-Check in CI. (S)
+225. [x] 🟠 Lighthouse-Check in CI. (S) Status: erledigt, bereits auf main (.github/workflows/audit.yml fährt Lighthouse wöchentlich und von Hand gegen die Live-Seite, ohne PRs zu blockieren; siehe auch #518) [dc-task:3080862957]
 226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S)
 227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S)
 228. 🟠 graphify-Graph für das Repo, sobald es wächst. (S)
@@ -283,15 +283,15 @@ Ideen dazu:
 234. 🟢 Konflikt-Anzeige: „Lena und Jonas wollen Gegensätzliches – Kompromiss-Viertel: Gràcia“. (S)
 235. 🟢 „Split-Stay“: zwei Unterkünfte in zwei Vierteln nah beieinander, wenn kein Kompromiss gut ist. (M)
 236. 🟢 „Hälfte-Hälfte“: 2 Nächte im Party-Viertel, 2 im ruhigen. (M)
-237. 🟢 Kosten fair aufteilen: größeres Zimmer zahlt mehr (Zimmer-Auktion/„Rent Divider“). (M)
-238. 🟢 Zimmer-Verteilung: wer schläft wo (Schnarcher, Paare, Frühaufsteher). (S)
-239. 🟢 Splitwise-Export oder eigene Kostenliste. (M)
-240. 🟢 Budget pro Person unterschiedlich (einer kann weniger) → passende Unterkunft. (S)
-241. 🟢 Anreise von verschiedenen Städten: wer fliegt von wo, Treffpunkt optimieren. (L)
-242. 🟢 Gruppenchat-Bot (WhatsApp/Telegram): „/staymatch Barcelona 5 Leute“. (L)
-243. 🟢 Termin-Umfrage: welcher Zeitraum passt allen (wie Doodle) + günstigste Woche. (M)
-244. 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S)
-245. 🟢 Packliste je nach Zielort und Aktivitäten. (S)
+237. [x] 🟢 Kosten fair aufteilen: größeres Zimmer zahlt mehr (Zimmer-Auktion/„Rent Divider“). (M) Status: PR, Seite /planen: Aufteilung nach Zimmergröße oder neidfreie Zimmer-Auktion [dc-task:2264555562]
+238. [x] 🟢 Zimmer-Verteilung: wer schläft wo (Schnarcher, Paare, Frühaufsteher). (S) Status: PR, Seite /planen: Vorschlag aus Schlafplätzen, Schnarchen, leichtem Schlaf, Rhythmus und Paaren [dc-task:0299479412]
+239. [x] 🟢 Splitwise-Export oder eigene Kostenliste. (M) Status: PR, Seite /planen: Kostenliste mit Ausgleich und CSV im Splitwise-Format [dc-task:1731892565]
+240. [x] 🟢 Budget pro Person unterschiedlich (einer kann weniger) → passende Unterkunft. (S) Status: PR, Seite /planen: Höchstbetrag je Person, Anteile und Airbnb-Suche mit passendem Höchstpreis [dc-task:2915809912]
+241. [x] 🟢 Anreise von verschiedenen Städten: wer fliegt von wo, Treffpunkt optimieren. (L) Status: PR, Seite /planen: Entfernung, Reisezeit und CO₂ je Person und die fairsten Treffpunkte (Schätzung aus der Luftlinie; Flugpreise und Fahrpläne bräuchten einen Server) [dc-task:2689217132]
+242. 🟢 Gruppenchat-Bot (WhatsApp/Telegram): „/staymatch Barcelona 5 Leute“. (L) [rejected: Ein Bot braucht einen dauerhaft laufenden Server, ein Bot-Token bzw. ein WhatsApp-Business-Konto und bekäme Nachrichten der Gruppe; StayMatch ist statisch, ohne Server und ohne Schlüssel. Für den Gruppenchat gibt es die Links zum Teilen] [dc-task:0952779879]
+243. [x] 🟢 Termin-Umfrage: welcher Zeitraum passt allen (wie Doodle) + günstigste Woche. (M) Status: PR, Seite /planen: freie Zeiträume je Person, beste Termine, Airbnb-Link je Termin; die günstigste Woche ergibt sich aus selbst eingetragenen Preisen, weil StayMatch keine Preise kennt [dc-task:2156206578]
+244. [x] 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S) Status: PR, Seite /planen: Aufgaben mit Zuständigen, abhaken, als Text kopieren [dc-task:2815864323]
+245. [x] 🟢 Packliste je nach Zielort und Aktivitäten. (S) Status: PR, Seite /planen: Liste nach Ziel, Monat, Dauer und Aktivitäten, abhaken und kopieren [dc-task:3955414841]
 246. 🟢 Gemeinsamer Countdown bis zur Reise. (S)
 247. 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S)
 248. 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S)
@@ -580,16 +580,16 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 477. 🟢 „Quiz statt Typ“: 5 Fragen („Freitag, 23 Uhr, du bist …“) erzeugen das Profil. (S)
 478. 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M)
 479. 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M)
-480. 🟢 Kostenaufteilung nach Zimmergröße („Zimmer-Auktion“). (M)
+480. [x] 🟢 Kostenaufteilung nach Zimmergröße („Zimmer-Auktion“). (M) Status: PR, siehe 237 [dc-task:2264555562]
 481. 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S)
-482. 🟢 Budget pro Person verschieden („Tom kann nur 120 €“). (S)
-483. 🟢 Anreise aus verschiedenen Städten, günstigster gemeinsamer Zeitraum. (L)
+482. [x] 🟢 Budget pro Person verschieden („Tom kann nur 120 €“). (S) Status: PR, siehe 240 [dc-task:2915809912]
+483. [x] 🟢 Anreise aus verschiedenen Städten, günstigster gemeinsamer Zeitraum. (L) Status: PR, siehe 241 und 243 [dc-task:2689217132]
 484. 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M)
 485. 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M)
 486. 🟢 Aktivitätenplan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (L)
 487. 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M)
 488. 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M)
-489. 🟢 Packliste je Ziel und Aktivität. (S)
+489. [x] 🟢 Packliste je Ziel und Aktivität. (S) Status: PR, siehe 245 [dc-task:3955414841]
 490. 🟢 Kalender-Export (`.ics`) für Check-in, Check-out, Reservierungen. (S)
 491. 🟢 Offline-Karte des Viertels für unterwegs (PWA). (M)
 492. 🟢 Reise-Rückblick: „Wie zufrieden wart ihr?“ lernt für die nächste Reise. (M)
