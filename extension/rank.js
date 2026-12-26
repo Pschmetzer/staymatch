@@ -94,6 +94,8 @@
     const m = 20, n = count || 0;
     return (value * n + prior * m) / (n + m);
   }
+  // R7-503: Bayes-Sterne (wie in ratingScore), damit wenige Bewertungen nicht so viel zählen
+  const bayesStars = (value, count) => bayes(value, count, 4.6);
   // R5-104: spread = { lo, hi } sind das 10. und 90. Perzentil der Seite. Dann zählt zur festen Skala zur Hälfte
   // die Lage in der Seite (sonst liegen 4,7 bis 4,95 fast gleichauf). Die Mindestbreite hält winzige Abstände klein.
   const MIN_SPREAD = 0.2;
@@ -859,7 +861,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
+    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, bayesStars, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

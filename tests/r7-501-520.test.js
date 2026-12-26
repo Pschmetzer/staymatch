@@ -18,3 +18,11 @@ test('R7-501: Last-Minute und Frühbucher erkennen, Inseratsname zählt nicht', 
   assert.equal(P.dealKind('Last Minute Loft'), null);
   assert.equal(P.dealKind('200 € pro Nacht'), null);
 });
+
+test('R7-503: Sternpreis rechnet mit Bayes-Sternen (wenige Bewertungen ziehen zur Mitte)', () => {
+  const { StayMatchRank: R, StayMatchExtras: X } = globalThis;
+  assert.ok(Math.abs(R.bayesStars(5, 20) - 4.8) < 1e-9);
+  const list = Array.from({ length: 12 }, (_, i) => ({ rating: 4.4 + i * 0.05, reviewCount: 20, totalPrice: 100 + i * 5, isTotal: false, currency: '€' }));
+  // Bayes halbiert bei 20 Bewertungen die Abstände: 0,1 Bayes-Sterne kosten 20 €, nicht 10 €
+  assert.match(X.starPrice(list, {}), /etwa 20/);
+});
