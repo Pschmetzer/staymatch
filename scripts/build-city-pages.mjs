@@ -147,6 +147,9 @@ export const enSlug = key => (EN[key] ? EN[key][1] : key);
 const enUrl = key => `${BASE}/en/cities/${enSlug(key)}`;
 // Stadtbild für Vorschauen (og:image), falls vorhanden
 const hasImage = key => existsSync(path.join(web, 'media', 'staedte', `${key}.webp`));
+// R5-182: Vorschaukarte je Stadt und Sprache (scripts/og/build-city-og.mjs), sonst das Stadtbild, sonst das allgemeine Bild
+const ogImage = (key, suffix = '') => existsSync(path.join(web, 'media', 'og', `${key}${suffix}.jpg`)) ? `${BASE}/media/og/${key}${suffix}.jpg`
+  : hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og${suffix}.jpg`;
 
 
 // Steckbrief: nur Zahlen und Rangplätze aus rankCity
@@ -210,7 +213,7 @@ export function renderPage(file, d, ctx = {}) {
   const picks = [['party', 'Party'], ['family', 'Familien'], ['chill', 'Ruhe']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
   const desc = `Wo übernachten in ${name}? ${picks.join(', ')}. ${r.eligible} Viertel aus OpenStreetMap-Daten verglichen, Stand ${dateDe}.`;
   const appUrl = `/app?c=${encodeURIComponent(name)}`;
-  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.jpg`;
+  const img = ogImage(key);
   const others = (ctx.cities || []).filter(c => c.slug !== key);
   const sections = TYPES.map(([k, label, text]) => `<section id="${k}">
 <h2>${esc(label)}</h2>
@@ -314,7 +317,7 @@ export function renderPageEn(file, d, ctx = {}) {
   const picks = [['party', 'Party'], ['family', 'Families'], ['chill', 'Quiet']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
   const desc = `Where to stay in ${name}? ${picks.join(', ')}. ${r.eligible} neighborhoods compared from OpenStreetMap data, as of ${date}.`;
   const appUrl = `/en/app?c=${encodeURIComponent(name)}`;
-  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og-en.jpg`;
+  const img = ogImage(key, '-en');
   const others = (ctx.cities || []).filter(c => c.slug !== key);
   const sections = TYPES_EN.map(([k, label, text]) => `<section id="${k}">
 <h2>${esc(label)}</h2>
@@ -484,6 +487,9 @@ export function renderSitemap(cities) {
   // Hilfe-Seiten DE/EN (von Hand gepflegt), gegenseitig per hreflang verbunden
   const helpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/hilfe"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/help"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/hilfe"/>\n  `;
   for (const p of ['hilfe', 'en/help']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${helpAlt}</url>`);
+  // Pressekit DE/EN (von Hand gepflegt)
+  const pressAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/presse"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/press"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/presse"/>\n  `;
+  for (const p of ['presse', 'en/press']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${pressAlt}</url>`);
   // Je Stadt deutsche und englische Seite, gegenseitig per hreflang verbunden (Sitemap-Form der Alternativen)
   const alt = c => `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/staedte/${c.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/cities/${c.enSlug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/staedte/${c.slug}"/>\n  `;
   const pages = cities.flatMap(c => [
