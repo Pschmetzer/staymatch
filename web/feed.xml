@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: Preisalarm, Gruppen-Stimmen, Overlay-Schalter, Selbsttest (IDEEN 190–201)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Unterkunftsseite: eigener Abschnitt mit den Bewertungen von Gruppenreisen; vorsichtiger Hinweis bei vielen 5 Sternen aus einem Monat oder kurzen Allerweltstexten.&lt;/li&gt;
+&lt;li&gt;Preisalarm für gemerkte Unterkünfte beim erneuten Öffnen; Meldung nur nach Opt-in.&lt;/li&gt;
+&lt;li&gt;Optionen: Overlay und Punkte an/aus, Selbsttest-Seite mit lokaler Fehlerliste.&lt;/li&gt;
+&lt;li&gt;Firefox-Paket aus derselben Codebasis (&lt;code&gt;scripts/build-firefox.sh&lt;/code&gt;), noch nicht in Firefox getestet.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;
 &lt;li&gt;Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.&lt;/li&gt;
