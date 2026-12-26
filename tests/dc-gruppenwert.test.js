@@ -37,3 +37,11 @@ test('Gleicher Gesamtwert: Leximin entscheidet (schwächste, dann zweitschwächs
   assert.deepEqual(names([area('A', 60, [30, 80]), area('B', 60, [50, 60])]), ['B', 'A']);
   assert.deepEqual(names([area('A', 61, [10, 90]), area('B', 60, [60, 60])]), ['A', 'B']); // der Gesamtwert geht vor
 });
+
+test('Abnehmender Nutzen: unten zählt ein Zugewinn mehr als oben; bei Gleichen bleibt der Wert', () => {
+  SM.setMode('dim');
+  assert.equal(SM.combine([70, 70], people(2), 0.6).total, 70);
+  const gain = (from, to) => SM.combine([to, 90], people(2), 0).total - SM.combine([from, 90], people(2), 0).total;
+  assert.ok(gain(20, 40) > gain(70, 90));
+  assert.ok(SM.combine([50, 50], people(2), 0).total > SM.combine([100, 0], people(2), 0).total);
+});

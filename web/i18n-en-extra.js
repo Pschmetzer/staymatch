@@ -294,6 +294,7 @@
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
     'Nash multipliziert die Zufriedenheiten aller: Ist eine Person sehr unzufrieden, fällt der Wert stark, trotzdem zählt jede Person mit. Der Standard (60/40) schaut dagegen zu 60 % nur auf die unzufriedenste Person und zu 40 % auf den Schnitt. Der Fairness-Regler wirkt hier nicht.': 'Nash multiplies everyone’s satisfaction: if one person is very unhappy the score drops sharply, yet every person still counts. The default (60/40) instead looks 60% at the least happy person only and 40% at the average. The fairness slider has no effect here.',
+    'Abnehmender Nutzen: Von 40 auf 60 Punkte zählt für eine Person mehr als von 80 auf 100. Jeder Wert läuft erst durch eine Wurzelkurve, dann gilt der Standard aus unzufriedenster Person und Schnitt.': 'Diminishing returns: for one person, going from 40 to 60 points matters more than from 80 to 100. Each score first goes through a square-root curve, then the default of least happy person and average applies.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

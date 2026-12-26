@@ -371,8 +371,9 @@
   // Ab BIG_GROUP Personen zählt statt der einen schwächsten das Mittel der zwei schwächsten, sonst entscheidet ein einzelner Ausreißer (R6-203).
   const BIG_GROUP = 10;
   const lowScore = scores => { if (scores.length < BIG_GROUP) return Math.min(...scores); const [a, b] = [...scores].sort((x, y) => x - y); return (a + b) / 2; };
-  // Rechenart für den Gruppenwert (Auswahl „Gruppenwert“): '' = unzufriedenste Person + Schnitt, 'nash' = Produkt der Zufriedenheiten
-  const MODES = ['nash'];
+  // Rechenart für den Gruppenwert (Auswahl „Gruppenwert“): '' = unzufriedenste Person + Schnitt,
+  // 'dim' = dasselbe mit abnehmendem Nutzen, 'nash' = Produkt der Zufriedenheiten
+  const MODES = ['dim', 'nash'];
   const cleanMode = v => MODES.includes(v) ? v : '';
   let mode = '';
   const setMode = v => { mode = cleanMode(v); }, getMode = () => mode;
@@ -381,9 +382,11 @@
     const f = cleanFairness(fairness), weight = people.map(p => p.times || 1), n = weight.reduce((x, w) => x + w, 0);
     const mean = v => v.reduce((x, s, i) => x + s * weight[i], 0) / n;
     const avg = mean(scores);
+    // Abnehmender Nutzen: Wurzelkurve pro Person (40 → 60 zählt mehr als 80 → 100), danach zurück auf die Punkteskala: sind alle gleich, bleibt der Wert
+    const curved = v => { const u = v.map(s => 10 * Math.sqrt(s)); return (f * lowScore(u) + (1 - f) * mean(u)) ** 2 / 100; };
     // Nash: gewichtetes geometrisches Mittel (gleiche Reihenfolge wie das Produkt, aber wieder auf 0..100). Eine 0 zählt als 1, damit nicht alles auf 0 fällt.
     const total = mode === 'nash' ? (Math.max(...scores) > 0 ? Math.exp(mean(scores.map(s => Math.log(Math.max(1, s))))) : 0)
-      : f * lowScore(scores) + (1 - f) * avg;
+      : mode === 'dim' ? curved(scores) : f * lowScore(scores) + (1 - f) * avg;
     return { total: Math.round(total), avg };
   }
   // Reihenfolge der Viertel: Gesamtwert, bei Gleichstand Leximin (die bessere unzufriedenste Person, dann die zweitunzufriedenste usw.)

@@ -68,6 +68,7 @@
   const doc = root.document, sel = doc?.getElementById('gmode'), SM = root.StayMatch;
   if (!sel || !SM?.setMode) return;
   const HELP = {
+    dim: () => t('Abnehmender Nutzen: Von 40 auf 60 Punkte zählt für eine Person mehr als von 80 auf 100. Jeder Wert läuft erst durch eine Wurzelkurve, dann gilt der Standard aus unzufriedenster Person und Schnitt.'),
     nash: () => t('Nash multipliziert die Zufriedenheiten aller: Ist eine Person sehr unzufrieden, fällt der Wert stark, trotzdem zählt jede Person mit. Der Standard (60/40) schaut dagegen zu 60 % nur auf die unzufriedenste Person und zu 40 % auf den Schnitt. Der Fairness-Regler wirkt hier nicht.'),
   };
   SM.useMode = v => {
