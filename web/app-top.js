@@ -41,4 +41,30 @@
   }
   $('showThin').addEventListener('change', renderThin);
   addEventListener('staymatch:render', renderThin);
+  addEventListener('staymatch:links', renderThin);
+
+  // ---------- Leiste für die besten drei ----------
+  const bar = el('div', { id: 'topActions', class: 'choices', role: 'group' });
+  bar.setAttribute('aria-label', t('Die besten drei'));
+  bar.hidden = true;
+  const msg = el('p', { id: 'topMsg', class: 'hint', role: 'status' });
+  $('results').before(bar, msg);
+  const top3 = () => { const v = A.view(); return v && $('results').children.length ? v.ranked.slice(0, 3) : []; };
+
+  // IDEEN 675: ein Kartenausschnitt um alle drei (je Viertel der gewählte Umkreis)
+  const mapLink = el('a', { id: 'topMap', class: 'btn', target: '_blank', rel: 'noopener' }, esc(t('Top 3 auf einer Airbnb-Karte')));
+  bar.append(mapLink);
+  function topBox(list, r) {
+    const dLat = r / 111320, dLon = a => r / (111320 * Math.cos(a.lat * Math.PI / 180));
+    return [Math.min(...list.map(a => a.lat - dLat)), Math.min(...list.map(a => a.lon - dLon(a))), Math.max(...list.map(a => a.lat + dLat)), Math.max(...list.map(a => a.lon + dLon(a)))];
+  }
+  function renderBar() {
+    const list = top3();
+    bar.hidden = list.length < 2;
+    msg.textContent = '';
+    if (bar.hidden) return;
+    mapLink.href = A.airbnbFor(list[0], { name: '', box: topBox(list, A.view().r) });
+  }
+  addEventListener('staymatch:render', renderBar);
+  addEventListener('staymatch:links', renderBar);
 })();

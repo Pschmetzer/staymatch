@@ -36,3 +36,25 @@ test('674: ohne Ergebnisse gibt es weder Haken noch Liste', opts, async () => {
   assert.equal($(w, 'thinWrap').hidden, true);
   assert.equal($(w, 'thinList').hidden, true);
 });
+
+const boxOf = u => { const q = new URL(u).searchParams; return ['sw_lat', 'sw_lng', 'ne_lat', 'ne_lng'].map(k => +q.get(k)); };
+
+test('675: ein Airbnb-Link umfasst alle drei Ausschnitte und folgt dem Budget', opts, async () => {
+  const w = await boot();
+  assert.equal($(w, 'topActions').hidden, true);
+  await search(w, 'Lissabon');
+  assert.equal($(w, 'topActions').hidden, false);
+  const [s, wst, n, e] = boxOf($(w, 'topMap').href);
+  for (const a of w.SMApp.view().ranked.slice(0, 3)) assert.ok(a.lat > s && a.lat < n && a.lon > wst && a.lon < e, a.name);
+  $(w, 'budget').value = '900'; $(w, 'budget').dispatchEvent(new w.Event('input', { bubbles: true }));
+  await until(() => new URL($(w, 'topMap').href).searchParams.has('price_max'));
+});
+
+test('airbnbUrl: ohne box bleibt der Ausschnitt um das Viertel, mit box gilt sie', () => {
+  require('../web/scoring.js');
+  const SM = globalThis.StayMatch, o = { lang: 'de', lat: 38.7, lon: -9.1, name: 'Alfama', city: 'Lissabon', radius: 800 };
+  assert.equal(boxOf(SM.airbnbUrl(o))[0], +(38.7 - 800 / 111320).toFixed(5));
+  const u = SM.airbnbUrl({ ...o, name: '', box: [1, 2, 3, 4] });
+  assert.deepEqual(boxOf(u), [1, 2, 3, 4]);
+  assert.equal(decodeURIComponent(new URL(u).pathname), '/s/Lissabon/homes');
+});

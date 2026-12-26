@@ -534,8 +534,9 @@
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
   // Deep-Link in die Airbnb-Suche (Kartenbereich rund ums Viertel)
-  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, priceMinNight, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights }) {
+  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, priceMinNight, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights, box }) {
     const dLat = radius / 111320, dLon = radius / (111320 * Math.cos(lat * Math.PI / 180));
+    const [s, w, n, e] = box || [lat - dLat, lon - dLon, lat + dLat, lon + dLon]; // box: eigener Ausschnitt [Süd, West, Nord, Ost]
     const q = new URLSearchParams();
     const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
     if (MONTHS.includes(flexMonth)) { // „irgendwann im Monat“: statt fester Daten flexible Reisedaten
@@ -559,10 +560,10 @@
     const min = Math.round(priceMinNight || 0);
     if (min > 0 && min < Math.round(priceMaxNight || 0)) q.set('price_min', min);
     q.set('currency', 'EUR'); // Budget ist in Euro: sonst gilt price_max in der Kontowährung (CHF, GBP …)
-    q.set('ne_lat', (lat + dLat).toFixed(5)); q.set('ne_lng', (lon + dLon).toFixed(5));
-    q.set('sw_lat', (lat - dLat).toFixed(5)); q.set('sw_lng', (lon - dLon).toFixed(5));
+    q.set('ne_lat', n.toFixed(5)); q.set('ne_lng', e.toFixed(5));
+    q.set('sw_lat', s.toFixed(5)); q.set('sw_lng', w.toFixed(5));
     q.set('search_by_map', 'true');
-    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent(`${name}, ${city}`)}/homes?${q}`;
+    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent(name ? `${name}, ${city}` : city)}/homes?${q}`;
   }
 
   // Beste Viertel, aber keine zwei Nachbarn im Umkreis von minDist (sonst 5× dieselbe Gegend)

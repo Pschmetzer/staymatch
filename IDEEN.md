@@ -813,7 +813,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 672. 🟠 Personen-Chips nach Wert sortieren und das Typ-Emoji davorsetzen. (S)
 673. 🟠 „Warum nicht X?“: eigenes Wunschviertel eingeben und Platz sowie Werte sehen. (S)
 674. 🟠 Ausgefilterte Viertel (zu wenige Orte) auf Wunsch zeigen, mit Hinweis „wenig Daten“. (S) Status: PR [dc-task:4186471993]
-675. 🟠 Ein Airbnb-Link über alle Top-3-Viertel zusammen (ein Kartenausschnitt). (S)
+675. 🟠 Ein Airbnb-Link über alle Top-3-Viertel zusammen (ein Kartenausschnitt). (S) Status: PR [dc-task:0126140841]
 676. 🟠 „Top 3 in Tabs öffnen“. (S)
 677. 🟠 Karte im Vollbild. (S)
 678. 🟠 Fällt Leaflet aus (`app.js:231`), einen Hinweis zeigen statt still keine Karte. (S)

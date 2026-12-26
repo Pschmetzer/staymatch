@@ -8,6 +8,8 @@
     'Wenig Daten: nur {n} Orte im Umkreis.': 'Little data: only {n} places nearby.',
     'Wenig Daten: kaum Orte, die ihr sucht.': 'Little data: hardly any places you are looking for.',
     'Die {n} mit den meisten Orten von {all}.': 'The {n} with the most places out of {all}.',
+    'Die besten drei': 'The best three',
+    'Top 3 auf einer Airbnb-Karte': 'Top 3 on one Airbnb map',
     'Alles zu Fuß: nur kurze Wege.': 'Everything on foot: short walks only.',
     'Standard: Alltägliches in zehn Minuten zu Fuß.': 'Default: daily needs within a ten-minute walk.',
     'Etwas mehr Auswahl, rund 15 Minuten zu Fuß.': 'A bit more choice, about a 15-minute walk.',
