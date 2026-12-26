@@ -147,7 +147,7 @@
   }
   const FEATURES = {
     bathtub: /badewanne|bathtub|baignoire|bañera|vasca da bagno/i,
-    view: /meerblick|seeblick|bergblick|stadtblick|aussicht|blick (?:über|auf)|panoramablick|sea view|ocean view|city view|mountain view|lake view|skyline view|vue sur|vista al mar|vista sul/i,
+    view: /meerblick|seeblick|bergblick|stadtblick|aussicht|blick (?:über|auf)|panoramablick|dachterrasse|roof[- ]?(?:top )?terrace|toit[- ]terrasse|sea view|ocean view|city view|mountain view|lake view|skyline view|vue sur|vista al mar|vista sul/i,
     workspace: /arbeitsplatz|schreibtisch|arbeitsbereich|dedicated workspace|workspace|(?<!front )(?<!reception )(?<!help )(?<!service )(?<!information )desk\b|espace de travail|escritorio|scrivania/i,
     monitor: /\bmonitor\b|zweiter bildschirm|external (?:monitor|screen)|écran externe/i,
     selfCheckin: /self[- ]check[- ]?in|selbst einchecken|schlüsselbox|schlüsselsafe|smart ?lock|keypad|lockbox|key ?safe|boîte à clés|caja de seguridad/i,
@@ -460,7 +460,9 @@
     if (x.onSite?.length) warn.push(tr('extras.onsite.warn', { list: jn(x.onSite) }));
     const share = feeShare(x.fees, ctx.total);
     if (share != null && ctx.nights && ctx.nights <= 2) (share >= 0.25 ? warn : info).push(tr('extras.share', { pct: Math.round(share * 100) }));
-    if (x.fees?.cleaning && x.chores?.length >= 2) warn.push(tr('extras.cleanChores', { amount: money(x.fees.cleaning, cur), list: jn(x.chores) }));
+    // R7-513: nur bei hoher Reinigungsgebühr (ab 10 % des Reisepreises; ohne Reisepreis zählt jede)
+    const highCleaning = x.fees?.cleaning && (!ctx.total || x.fees.cleaning / ctx.total >= 0.1);
+    if (highCleaning && x.chores?.length >= 2) warn.push(tr('extras.cleanChores', { amount: money(x.fees.cleaning, cur), list: jn(x.chores) }));
     else if (x.chores?.length >= 3) info.push(tr('extras.chores', { list: jn(x.chores) }));
     if (x.parking?.paid) info.push(x.parking.amount ? tr('extras.parking.paidAmt', { amount: money(x.parking.amount, x.parking.currency) }) : tr('extras.parking.paid'));
     else if (x.parking?.garage) plus.push(tr('extras.parking.garage'));
@@ -483,6 +485,9 @@
       else if (sleeps == null && ctx.beds != null && ctx.beds < Math.ceil(people / 2)) warn.push(tr('extras.bed.fewBeds', { beds: ctx.beds, people }));
       else if (kinds && kinds.sofa && sleeps != null && sleeps - kinds.sofa < people) info.push(tr('extras.bed.sofa', { people, list: jn(list) }));
     }
+    // R7-569: zwei Paare (nur bei vier Personen)
+    const gap = ctx.couples && people === 4 ? R().couplesGap(ctx) : null;
+    if (gap) warn.push(tr('extras.couples.' + gap));
     if (x.bedWidth && people === 2 && x.bedWidth <= 140) info.push(tr('extras.bedWidth', { w: x.bedWidth }));
     if (x.area && people) { const pp = x.area / people; (pp < 10 ? warn : info).push(tr(pp < 10 ? 'extras.areaTight' : 'extras.area', { area: x.area, pp: sep(pp, 0) })); }
     if (x.floor && !x.floor.ground && x.floor.floor >= 2 && !f.elevator) info.push(tr('extras.floor', { floor: x.floor.floor }));
@@ -493,11 +498,13 @@
     if (x.basement) ((ctx.wishes || []).includes('workspace') ? warn : info).push(tr('extras.basement'));
     // Hausregeln
     if (x.notForKids && kids) warn.push(tr('extras.notForKids'));
-    if (x.minAge) info.push(tr('extras.minAge', { age: x.minAge }));
-    if (x.noVisitors) info.push(tr('extras.noVisitors'));
-    // Hausregel „keine Partys“ (Nr. 186): für eine Party-Gruppe eine Warnung, sonst nur ein Hinweis in „Mehr Hinweise“
     // Anteil an der gespeicherten Reisegruppe, aus der die Party-Zahl stammt (nicht an den Erwachsenen der Airbnb-Adresse)
     const partyBase = ctx.tripPeople > 0 ? ctx.tripPeople : people;
+    // R7-565: junge Gruppen / Gruppen, die Freunde treffen (mindestens die Hälfte „Party“): Altersgrenze und Besucherverbot warnen
+    const social = partyBase > 0 && (ctx.partyPeople || 0) * 2 >= partyBase ? warn : info;
+    if (x.minAge) social.push(tr('extras.minAge', { age: x.minAge }));
+    if (x.noVisitors) social.push(tr('extras.noVisitors'));
+    // Hausregel „keine Partys“ (Nr. 186): für eine Party-Gruppe eine Warnung, sonst nur ein Hinweis in „Mehr Hinweise“
     if (ctx.noParties && ctx.partyPeople > 0 && partyBase > 0) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= partyBase ? 'warn' : 'info')));
     // Warnung für alle, die nicht rauchen; „nur draußen“ bleibt ein Hinweis
     if (x.smokingOk) (ctx.smoker || x.smokingOutside ? info : warn).push(tr('extras.smokingOk'));
@@ -894,6 +901,12 @@
     const same = (log || []).filter(e => e.path === now.path && e.cur === now.cur && e.ci !== now.ci && e.med);
     const prev = same.at(-1);
     if (prev && now.med / prev.med >= 1.5) out.push(tr('extras.hist.dear', { x: sep(now.med / prev.med), ci: prev.ci }));
+    // R7-506: Suchen mit Anreise ±1 Tag und gleich vielen Nächten (z. B. über die Verschiebe-Links) direkt vergleichen
+    const day = d => Date.parse(d + 'T00:00:00Z') / 864e5;
+    for (const e of new Map(same.filter(e => e.nights === now.nights && Math.abs(day(e.ci) - day(now.ci)) === 1).map(e => [e.ci, e])).values()) {
+      const pct = Math.round((e.med / now.med - 1) * 100);
+      out.push(tr('extras.hist.shift' + (pct < -1 ? 'Cheaper' : pct > 1 ? 'Dearer' : 'Same'), { ci: e.ci, med: money(e.med, now.cur), pct: Math.abs(pct) }));
+    }
     const wk = e => { const d = new Date(e.ci + 'T12:00:00Z').getUTCDay(); return (d === 5 || d === 6) && e.nights <= 3; };
     // je Anreise und Nächte nur die letzte Beobachtung, sonst zählt eine oft geöffnete Suche mehrfach
     const all = [...new Map([...same, now].filter(e => e.ci && e.nights).map(e => [e.ci + '|' + e.nights, e])).values()];
@@ -959,8 +972,6 @@
   function pageInsights(list, top, ctx = {}, opt = {}) {
     const lines = [];
     const add = x => { if (x) lines.push(typeof x === 'string' ? x : x.text); };
-    add(totalSwitchHint(list, ctx.nights));
-    add(priceAnchor(list, ctx));
     add(budgetRest(top[0], ctx));
     add(budgetLever(list, ctx));
     cheapTwins(top, list).forEach(add);

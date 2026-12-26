@@ -18,10 +18,14 @@ const FETCHED = {
   'overpass.kumi.systems': ['connect-src', APP],
   'overpass.private.coffee': ['connect-src', APP],
   'tile.openstreetmap.org': ['img-src', APP],
+  'api.open-meteo.com': ['connect-src', APP],
+  'archive-api.open-meteo.com': ['connect-src', APP],
+  'date.nager.at': ['connect-src', APP],
+  'photon.komoot.io': ['connect-src', APP],
 };
 // Nur Links, Weiterleitungsziele, Metadaten oder Text: die CSP muss sie nicht kennen
 const LINK_ONLY = new Set(['github.com', 'opendatacommons.org', 'opensource.org', 'schema.org', 'staymatch.pro', 'staymatch-tau.vercel.app',
-  'www.openstreetmap.org', 'www.google.com', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'duckduckgo.com', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch']);
+  'www.openstreetmap.org', 'www.google.com', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'duckduckgo.com', 'open-meteo.com', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch']);
 
 const files = [];
 (function walk(dir) {
