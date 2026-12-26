@@ -12,7 +12,8 @@
  ] },
  "paris": {
   "maxKm": 6,
-  "drop": [{ "name": "Paris 13e Arrondissement" }, { "name": "République - Point-du-Jour" }],
+  "drop": [{ "name": "Paris 13e Arrondissement" }, { "name": "République - Point-du-Jour" },
+   { "name": "1er Arrondissement" }, { "name": "2e Arrondissement" }, { "name": "3e Arrondissement" }, { "name": "4e Arrondissement" }, { "name": "5e Arrondissement" }, { "name": "6e Arrondissement" }, { "name": "7e Arrondissement" }, { "name": "8e Arrondissement" }, { "name": "9e Arrondissement" }, { "name": "10e Arrondissement" }, { "name": "11e Arrondissement" }, { "name": "12e Arrondissement" }, { "name": "13e Arrondissement" }, { "name": "14e Arrondissement" }, { "name": "15e Arrondissement" }, { "name": "16e Arrondissement" }, { "name": "17e Arrondissement" }, { "name": "18e Arrondissement" }, { "name": "19e Arrondissement" }, { "name": "20e Arrondissement" }],
   "add": [
    { "name": "Canal Saint-Martin", "lat": 48.8717, "lon": 2.3653 },
    { "name": "Oberkampf", "lat": 48.8650, "lon": 2.3790 },
@@ -23,7 +24,7 @@
   ] },
  "barcelona": {
   "maxKm": 6.5,
-  "drop": [{ "name": "Eixample Sud" }, { "name": "Ciutat Vella" }, { "name": "Sants-Montjuïc" }, { "name": "Sant Martí" }, { "name": "Sarrià - Sant Gervasi" }, { "name": "Horta-Guinardó" }, { "name": "Nou Barris" }],
+  "drop": [{ "name": "Eixample Sud" }, { "name": "l'Eixample" }, { "name": "Ciutat Vella" }, { "name": "Sants-Montjuïc" }, { "name": "Sant Martí" }, { "name": "Sarrià - Sant Gervasi" }, { "name": "Horta-Guinardó" }, { "name": "Nou Barris" }],
   "add": [{ "name": "El Born", "lat": 41.3850, "lon": 2.1833 }]
  },
  "madrid": { "add": [
@@ -54,5 +55,5 @@
   { "name": "Landstraße", "lat": 48.2020, "lon": 16.3930 },
   { "name": "Naschmarkt", "lat": 48.1985, "lon": 16.3630 }
  ] },
- "budapest": { "drop": [{ "match": "lakótelep|lakópark|lakókert" }], "add": [{ "name": "Józsefváros", "lat": 47.4900, "lon": 19.0840 }] }
+ "budapest": { "maxKm": 6, "drop": [{ "name": "Buda" }, { "name": "Pest" }, { "match": "lakótelep|lakópark|lakókert" }], "add": [{ "name": "Józsefváros", "lat": 47.4900, "lon": 19.0840 }] }
 }

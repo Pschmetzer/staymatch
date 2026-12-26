@@ -32,7 +32,7 @@
   // Eine Vorab-Datei → bewertete Viertel (die Orte selbst werden danach nicht mehr gebraucht)
   function prepare(file, d) {
     const m = SM.fromFile(d), { areas, pois } = SM.buildData(m.rows);
-    SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, m.geo);
+    SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, m.geo); SM.annotateSea(areas, pois);
     return { id: String(file).replace(/\?.*$/, '').replace(/\.json$/, ''), name: m.geo.name, areas, nPois: pois.length };
   }
   const idle = () => new Promise(r => setTimeout(r, 0));
@@ -100,7 +100,7 @@
   const EN_CITY = { lissabon: 'Lisbon', prag: 'Prague', rom: 'Rome', wien: 'Vienna', warschau: 'Warsaw', brussel: 'Brussels', antwerpen: 'Antwerp', zurich: 'Zurich', malaga: 'Málaga' };
   const EN_CAT = { daily: 'groceries and pharmacy', clubs: 'clubs', party: 'bars', chill: 'parks, cafés', sights: 'sightseeing', food: 'restaurants', transit: 'public transport', shop: 'shopping', sport: 'sports', kids: 'things for kids', arts: 'theatre and cinema', photo: 'photo spots', lux: 'luxury places' };
   const DE_CAT = { daily: 'Versorgung', clubs: 'Clubszene', party: 'Barszene', chill: 'Parks, Cafés', sights: 'Sehenswürdigkeiten', food: 'Essen', transit: 'ÖPNV', shop: 'Einkaufen', sport: 'Sport', kids: 'Kinder', arts: 'Kultur', photo: 'Fotospots', lux: 'Luxusorte' };
-  const EN_TYPE = { daily: 'Everyday', party: 'Party', chill: 'Relaxed', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort', quiet: 'Quiet', custom: 'Custom (from the app)' };
+  const EN_TYPE = { daily: 'Everyday', party: 'Party', chill: 'Relaxed', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', locals: 'Locals', luxury: 'Luxury/Comfort', quiet: 'Quiet', custom: 'Custom (from the app)' };
   const TX = {
     de: {
       you: 'Du', person: 'Person', remove: 'Person entfernen', add: '+ Person', quiet: 'Ruhig', custom: 'Eigene Regler (aus der App)', verdict: ['passt kaum', 'schwach', 'okay', 'gut', 'sehr gut'],
@@ -108,6 +108,7 @@
       failed: n => `${n} Stadt${n === 1 ? '' : 'e'} konnte${n === 1 ? '' : 'n'} nicht geladen werden und fehlt in der Liste.`, none: 'Keine Städtedaten gefunden. Bitte später erneut versuchen.',
       best: 'Bestes Viertel', also: 'Auch gut', pts: s => `${s} von 100`, open: c => `Viertel in ${c} ansehen`, center: km => `${km} km zum Zentrum`,
       strong: l => `Stark bei ${l}`, solid: l => `Solide bei ${l}`, calm: l => `ohne viel ${l}`, lead: (d, o) => d > 0 ? `${d} Punkte vor ${o}` : `gleichauf mit ${o}`, behind: (d, o) => `${d} Punkte hinter ${o}`,
+      anyMonth: 'egal', sky: { mild: 'angenehm', hot: 'heiß', cold: 'kalt' }, hidden: (m, l) => `Ausgeblendet, weil es im ${m} dort heiß oder kalt ist: ${l}.`, noMild: m => `Im ${m} ist es in keiner dieser Städte angenehm: gezeigt sind alle.`,
       weakest: (n, s) => `Am wenigsten passt es für ${n} (${s}).`, thin: 'Hier hat OpenStreetMap wenig Daten, die Wertung ist unsicher.', relaxed: 'Kein Viertel in dieser Preislage: gezeigt ist das beste ohne Preisfilter.',
       empty: 'Kein Viertel passt zu den Wünschen und Ausschlüssen.', and: ' und ', tier: ['', 'eher günstig', 'mittlere Lage', 'zentral und teuer'], tierLbl: 'Preislage',
       duel: 'Zwei Städte direkt vergleichen', duelA: 'Stadt A', duelB: 'Stadt B', duelAll: 'alle Städte', good: n => `Gute Viertel wie in der App (ab 65): ${n}`, spread: (a, b) => `Spanne in der Gruppe: ${a}–${b}`,
@@ -118,6 +119,7 @@
       failed: n => `${n} cit${n === 1 ? 'y' : 'ies'} could not be loaded and ${n === 1 ? 'is' : 'are'} missing from the list.`, none: 'No city data found. Please try again later.',
       best: 'Best area', also: 'Also good', pts: s => `${s} out of 100`, open: c => `See neighbourhoods in ${c}`, center: km => `${km} km to the centre`,
       strong: l => `Strong on ${l}`, solid: l => `Solid on ${l}`, calm: l => `without much ${l}`, lead: (d, o) => d > 0 ? `${d} points ahead of ${o}` : `level with ${o}`, behind: (d, o) => `${d} points behind ${o}`,
+      anyMonth: 'any', sky: { mild: 'pleasant', hot: 'hot', cold: 'cold' }, hidden: (m, l) => `Hidden because it is hot or cold there in ${m}: ${l}.`, noMild: m => `None of these cities is pleasant in ${m}: showing all.`,
       weakest: (n, s) => `It fits ${n} the least (${s}).`, thin: 'OpenStreetMap has little data here, so the score is uncertain.', relaxed: 'No area in this price range: showing the best one without the price filter.',
       empty: 'No area fits the wishes and exclusions.', and: ' and ', tier: ['', 'rather cheap', 'mid-range location', 'central and pricey'], tierLbl: 'Price range',
       duel: 'Compare two cities head to head', duelA: 'City A', duelB: 'City B', duelAll: 'all cities', good: n => `Good areas as in the app (65 or more): ${n}`, spread: (a, b) => `Range within the group: ${a}–${b}`,
@@ -140,7 +142,18 @@
     return out;
   }
 
-  const api = { poolNorms, prepare, loadCities, cityResult, rankCities, appLink, explain, verdictOf, nameOf, TX, EN_CITY, EN_TYPE };
+  // ---- Reisemonat: grobe Richtwerte je Stadtdatei [heiße Monate, kalte Monate], dieselben wie climateNeed in extension/extras.js (Test) ----
+  const COOL = [1, 2, 3, 11, 12], WINTER = [1, 2, 11, 12];
+  const CLIMATE = {
+    barcelona: [[7, 8], []], lissabon: [[7, 8], []], palma: [[7, 8], []], malaga: [[7, 8], []], rom: [[6, 7, 8], []],
+    madrid: [[6, 7, 8], [1, 12]], bologna: [[6, 7, 8], [1, 12]], budapest: [[7, 8], WINTER], paris: [[], [1, 2, 12]],
+    wien: [[], WINTER], zurich: [[], WINTER], antwerpen: [[], WINTER], brussel: [[], WINTER],
+    berlin: [[], COOL], prag: [[], COOL], amsterdam: [[], COOL], warschau: [[], COOL], salzburg: [[], COOL],
+  };
+  // 'hot', 'cold', 'mild' oder null (kein Monat gewählt oder Stadt ohne Richtwert)
+  const weather = (id, month) => !month || !Object.hasOwn(CLIMATE, id) ? null : CLIMATE[id][0].includes(month) ? 'hot' : CLIMATE[id][1].includes(month) ? 'cold' : 'mild';
+
+  const api = { weather, CLIMATE, poolNorms, prepare, loadCities, cityResult, rankCities, appLink, explain, verdictOf, nameOf, TX, EN_CITY, EN_TYPE };
   root.StayMatchCompare = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -188,6 +201,9 @@
   $('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair').value / 100); fairOut(); refresh(); });
   $('tier').innerHTML = [3, 2, 1].map(t => `<option value="${t}">${lang === 'en' ? ['', 'Rather cheap only', 'Mid-range or cheaper', 'Any'][t] : ['', 'Nur eher günstig', 'Mittel oder günstiger', 'Egal'][t]}</option>`).join('');
   $('tier').addEventListener('change', () => refresh());
+  const monthName = m => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2001, m - 1, 1));
+  $('month').innerHTML = `<option value="">${T.anyMonth}</option>` + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${monthName(i + 1)}</option>`).join('');
+  $('month').addEventListener('change', () => refresh());
   fairOut(); renderRows();
 
   const status = msg => { $('status').textContent = msg; };
@@ -205,14 +221,18 @@
     const full = rankCities(loaded.cities, people, { fairness, maxTier: +$('tier').value });
     fillDuel(full);
     const two = [$('duelA').value, $('duelB').value], duel = two[0] && two[1] && two[0] !== two[1];
-    const ranked = duel ? full.filter(r => two.includes(r.id)) : full;
+    // Mit Reisemonat stehen nur Städte mit angenehmem Wetter in der Liste; beim Direktvergleich bleiben beide gewählten stehen
+    const month = +$('month').value, pleasant = full.filter(r => !['hot', 'cold'].includes(weather(r.id, month)));
+    const ranked = duel ? full.filter(r => two.includes(r.id)) : pleasant.length ? pleasant : full;
+    const out = duel ? [] : full.filter(r => !ranked.includes(r));
+    $('monthInfo').textContent = !month || duel ? '' : !pleasant.length ? T.noMild(monthName(month)) : out.length ? T.hidden(monthName(month), out.map(r => nameOf(lang, r)).join(', ')) : '';
     $('out').innerHTML = ranked.map((r, i) => {
       const nm = esc(nameOf(lang, r));
       if (r.empty) return `<li class="vcity empty"><h2><span class="n">${i + 1}.</span> ${nm}</h2><p>${esc(explain(ranked, i, lang)[0])}</p></li>`;
       const why = explain(ranked, i, lang), km = (r.best.centerDist / 1000).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
       return `<li class="vcity"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
         <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(km)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
-        <p class="facts">${[T.good(r.good), ...(r.spread ? [T.spread(...r.spread)] : [])].join(' · ')}</p>
+        <p class="facts">${[T.good(r.good), ...(r.spread ? [T.spread(...r.spread)] : []), ...(weather(r.id, month) ? [`${monthName(month)}: ${T.sky[weather(r.id, month)]}`] : [])].join(' · ')}</p>
         <p class="why">${why.map(esc).join(' ')}</p>
         <p class="act"><a class="btn small" href="${esc(appLink(r.name, people, lang))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
     }).join('');
