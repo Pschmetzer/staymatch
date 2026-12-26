@@ -601,7 +601,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 498. [x] 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M) Status: PR, Links zu Street View und Mapillary im Panel auf der Unterkunftsseite (keine eingebettete Vorschau: bräuchte Schlüssel und schickte die Lage ungefragt weg). [dc-task:3997162396]
 499. [rejected: wie schon bei R5-163: Lärmkarten liegen je Stadt bei eigenen Kartendiensten mit eigener Lizenz und neuen Fremdhosts in CSP und Datenschutztext; die Ruhe-Schätzung aus Straßen, Gleisen, Bars und Clubs bleibt] 🟢 Lärmkarten der Städte (EU-Lärmrichtlinie) als Ebene auf der Karte. (L) [dc-task:1709159647]
 500. [x] 🟢 Barrierefreie Reise als eigener Modus (Stufen, Aufzug, `wheelchair=yes`). (M) Status: PR, Reisemodus „Barrierefrei“ im Viertel-Finder (stufenfreie Stationen, Aufzüge, Rollstuhlzugang und -WCs, Treppen; Wunsch „Wenig Treppen“); Abfrage auf Knopfdruck, Rangfolge unverändert. [dc-task:0134248176]
-501. 🟢 Digital-Nomad-Modus (Coworking, Cafés mit WLAN, lange Aufenthalte). (M)
+501. [x] 🟢 Digital-Nomad-Modus (Coworking, Cafés mit WLAN, lange Aufenthalte). (M) Status: PR, Reisemodus „Digital Nomad“ (Coworking, Cafés mit WLAN, Bibliotheken, Supermärkte, Waschsalons; Wunsch „Gutes WLAN“); lange Aufenthalte wertet R7-725 schon. [dc-task:2117188385]
 502. 🟢 Firmen-Offsite-Modus (Meetingraum, WLAN, Gruppenessen). (M)
 503. 🟢 Junggesellenabschied-Modus (Clubs, Aktivitäten, Gruppentische). (M)
 504. 🟢 Reisen mit Kindern (Spielplätze, Ruhezeiten, Kinderwagen-tauglich). (M)

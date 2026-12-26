@@ -59,3 +59,14 @@ test('Fehler der Server: Meldung, Knopf bleibt bedienbar', dom, async () => {
   await until(() => /konnten nicht/.test($('modeMsg').textContent));
   assert.equal($('modeGo').disabled, false);
 });
+
+test('Digital Nomad zählt Coworking und WLAN-Cafés und bietet den WLAN-Wunsch an', dom, async () => {
+  const { w, $, choose } = await boot(q => [atFirst(q, { office: 'coworking', name: 'Betahaus' }), atFirst(q, { amenity: 'cafe', internet_access: 'wlan' }), atFirst(q, { amenity: 'cafe' })]);
+  choose('nomad'); $('modeGo').click();
+  await until(() => $('modeOut').children.length);
+  assert.match($('modeOut').children[0].textContent, /Coworking: 1 \(Betahaus\)/);
+  assert.match($('modeOut').children[0].textContent, /Cafés mit WLAN: 1/);
+  assert.match($('modeWish').textContent, /Gutes WLAN/);
+  $('modeWish').querySelector('button').click();
+  assert.ok(w.SMApp.wishes().includes('wifi'));
+});

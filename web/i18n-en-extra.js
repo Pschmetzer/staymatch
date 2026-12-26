@@ -291,6 +291,13 @@
     'Lädt …': 'Loading …',
     'Im Umkreis von {m} m, in der Reihenfolge eurer Ergebnisse:': 'Within {m} m, in the order of your results:',
     'Die Orte konnten nicht geladen werden. Bitte gleich nochmal versuchen.': 'The places could not be loaded. Please try again shortly.',
+    '💻 Digital Nomad': '💻 Digital nomad',
+    'Coworking': 'Coworking',
+    'Cafés mit WLAN': 'Cafés with Wi-Fi',
+    'Bibliotheken': 'Libraries',
+    'Supermärkte (für lange Aufenthalte)': 'Supermarkets (for long stays)',
+    'Waschsalons (für lange Aufenthalte)': 'Laundromats (for long stays)',
+    'Wunsch „Gutes WLAN“ setzen (das Plugin warnt dann bei schlechtem WLAN)': 'Add the wish “Good Wi-Fi” (the plugin then warns about bad Wi-Fi)',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

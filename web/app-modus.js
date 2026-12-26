@@ -15,12 +15,21 @@
   const stairs = kind(t('Treppen auf Fußwegen'), ['["highway"="steps"]'], x => x.highway === 'steps');
   const MODES = {
     access: {
-      label: t('♿ Barrierefrei'), wish: 'stairs',
+      label: t('♿ Barrierefrei'), wish: 'stairs', wishLabel: t('Wunsch „Wenig Treppen“ setzen (das Plugin warnt dann bei Treppen)'),
       kinds: [stepFreeStation,
         kind(t('Aufzüge'), ['["highway"="elevator"]'], x => x.highway === 'elevator'),
         kind(t('Lokale mit Rollstuhlzugang'), ['["amenity"~"^(restaurant|cafe|bar|pub)$"]["wheelchair"="yes"]'], x => has(x, 'amenity', 'restaurant', 'cafe', 'bar', 'pub') && x.wheelchair === 'yes'),
         kind(t('Rollstuhl-WCs'), ['["amenity"="toilets"]["wheelchair"="yes"]'], x => x.amenity === 'toilets' && x.wheelchair === 'yes'),
         stairs],
+    },
+    nomad: {
+      label: t('💻 Digital Nomad'), wish: 'wifi', wishLabel: t('Wunsch „Gutes WLAN“ setzen (das Plugin warnt dann bei schlechtem WLAN)'),
+      kinds: [
+        kind(t('Coworking'), ['["amenity"="coworking_space"]', '["office"="coworking"]'], x => x.amenity === 'coworking_space' || x.office === 'coworking'),
+        kind(t('Cafés mit WLAN'), ['["amenity"="cafe"]["internet_access"~"^(wlan|yes)$"]'], x => x.amenity === 'cafe' && has(x, 'internet_access', 'wlan', 'yes')),
+        kind(t('Bibliotheken'), ['["amenity"="library"]'], x => x.amenity === 'library'),
+        kind(t('Supermärkte (für lange Aufenthalte)'), ['["shop"="supermarket"]'], x => x.shop === 'supermarket'),
+        kind(t('Waschsalons (für lange Aufenthalte)'), ['["shop"="laundry"]'], x => x.shop === 'laundry')],
     },
   };
 
@@ -43,7 +52,7 @@
     wishLine.hidden = !input || input.checked;
     if (wishLine.hidden) { wishLine.textContent = ''; return; }
     const set = document.createElement('button'); set.type = 'button'; set.className = 'link';
-    set.textContent = t('Wunsch „Wenig Treppen“ setzen (das Plugin warnt dann bei Treppen)');
+    set.textContent = m.wishLabel;
     set.onclick = () => { A.setWishes([...A.wishes(), m.wish]); drawWish(); };
     wishLine.replaceChildren(set);
   }
