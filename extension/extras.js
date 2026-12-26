@@ -126,7 +126,9 @@
     // Zahl zuerst („3. Stock, Fahrräder im Erdgeschoss“), sonst Erdgeschoss
     const m = s.match(/(\d{1,2})\.\s*(?:stock|etage|og|obergeschoss)|(\d{1,2})(?:st|nd|rd|th)\s+floor|(\d{1,2})(?:er|e|ème)\s+étage|(\d{1,2})[ºª°]\s*piso/i);
     if (m) return { ground: false, floor: +(m[1] || m[2] || m[3] || m[4]) };
-    return /erdgeschoss|parterre|ground floor|planta baja|rez-de-chaussée|piano terra/i.test(s) ? { ground: true, floor: 0 } : null;
+    // „Café im Erdgeschoss“, „bakery on the ground floor“ beschreibt das Haus, nicht die Wohnung
+    const g = s.replace(/(?:caf[eé]|restaurant|bar|bäckerei|bakery|supermarkt|supermarket|laden|geschäft|shop|store|fahrräder|bikes?)(?![a-z])[^.\n]{0,15}?(?:im erdgeschoss|(?:on|in) the ground floor|en la planta baja)/gi, '');
+    return /erdgeschoss|parterre|ground floor|planta baja|rez-de-chaussée|piano terra/i.test(g) ? { ground: true, floor: 0 } : null;
   }
 
   // ---------- Ausstattung (Wunsch-Merkmale; true nur bei Treffer, sonst unbekannt) ----------
@@ -577,6 +579,8 @@
     ski: wish('ski', { check: x => (x?.features?.ski ? true : null), src: 'amenDesc', season: 'snow' }),
     petFree: wish('petFree', { check: x => (x?.allergy?.length ? false : null), src: 'descRules' }),
     elevator: wish('elevator', { check: has('elevator'), src: 'amen' }),
+    // R7-601: Erdgeschoss, sonst Stockwerk aus dem Text mit dem Aufzug verbinden; ohne Stockwerk unbekannt
+    groundFloor: wish('groundFloor', { check: x => (!x?.floor ? null : x.floor.ground || x.floor.floor === 0 || x.features?.elevator ? true : x.amenRead ? false : null), src: 'amenDesc' }),
     pets: wish('pets', { check: x => x?.pets ?? null, src: 'descRules' }),
     hostOnSite: wish('hostOnSite', { check: (x, l) => (x?.hostNear || /privatzimmer|private room|chambre privée/i.test(S(l?.kind)) ? true : null), src: 'kindDesc', noText: false }),
   };
@@ -594,7 +598,7 @@
     [/superhost|favorit/i, 'trusted'], [/luxus|luxur/i, 'luxury'], [/arbeitsplatz|schreibtisch|homeoffice|workspace|desk/i, 'workspace'], [/badewanne|bathtub/i, 'bathtub'],
     [/aussicht|blick|view/i, 'view'], [/waschmaschine|washer/i, 'washer'], [/klima|\bac\b|air ?con/i, 'ac'], [/parkplatz|parken|parking/i, 'parking'],
     [/self[- ]?check|schlüsselbox/i, 'selfCheckin'], [/grill|bbq/i, 'grill'], [/garten|garden/i, 'garden'], [/kinderbett|baby/i, 'baby'], [/stufenlos|rollstuhl|barrierefrei/i, 'stepFree'],
-    [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/kein gewerbe|privat/i, 'private'],
+    [/erdgeschoss|ground floor|planta baja/i, 'groundFloor'], [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/kein gewerbe|privat/i, 'private'],
     // R6-129: „ohne Hund“, „kein Aufzug“ wünschen nichts; „hundert“ ist kein Hund, „Skilift“ kein Aufzug
     [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:aufzug|fahrstuhl|elevator|(?<!ski[\s-])\blift\b)/i, 'elevator'],
     [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:\bhund(?:e|en)?\b|mit haustier|haustierfreundlich|\bdogs?\b|pet[- ]friendly|with (?:a |my |our )?pet)/i, 'pets'],
