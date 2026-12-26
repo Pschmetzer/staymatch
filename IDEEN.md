@@ -760,7 +760,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 623. 🔍 Werden Bewertungen erst im Fenster nachgeladen? Dann stammen die Stichworte nur aus den ersten 6 Bewertungen. Das in der Anzeige sagen („aus 6 Bewertungen“). (S)
 624. 🔍 Wunschlisten-Seiten (`/wishlists/…`) zeigen dieselben Karten, aber das Plugin bewertet nur `/s/…`. Lohnt es sich, Wunschlisten mitzubewerten? (S)
 625. 🔍 Verdeckt das Panel unten rechts den Airbnb-Knopf „Karte anzeigen“ bei schmalen Fenstern? (S)
-626. 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S)
+626. ✅ 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S) Status: PR, Such- und Unterkunfts-Panel werden ausgeblendet, solange ein modaler Airbnb-Dialog offen ist; gegen echtes Airbnb noch nicht geprüft [dc-task:0852975048]
 
 ## D. Bewertungslogik 🟠
 627. 🟠 Nash-Wertung als Option: das Produkt der Zufriedenheiten bestraft Unglück stark, ohne nur auf eine Person zu schauen. Mit Erklärung, was der Unterschied zu 60/40 ist. (S)

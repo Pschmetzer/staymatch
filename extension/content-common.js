@@ -599,6 +599,14 @@
     return min;
   }
 
+  // Das Panel liegt mit dem höchsten z-index über allem: solange ein Airbnb-Dialog (Kalender, Fotogalerie) offen ist, weicht es.
+  // Eigene Dialoge liegen im Shadow Root und zählen nicht. display statt hidden, weil „:host { all: initial }“ hidden überstimmt.
+  const DIALOGS = '[aria-modal="true"], [role="dialog"][data-testid*="dates"]';
+  function yieldToDialog() {
+    const open = [...document.querySelectorAll(DIALOGS)].some(d => !d.closest('[data-staymatch], [aria-hidden="true"], [hidden]') && d.checkVisibility?.({ visibilityProperty: true }) !== false);
+    for (const id of ['sm-search', 'sm-room']) { const el = document.getElementById(id); if (el) el.style.display = open ? 'none' : ''; }
+  }
+
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
     // Nr. 197: Overlay ausgeschaltet (Optionen): Such- und Unterkunfts-Panel nicht zeigen; Fehlermeldungen (Speicher) bleiben
@@ -655,6 +663,7 @@
     placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
     if (id === 'sm-search') applySide();
     if (before) restore(root, box, before);
+    yieldToDialog(); // neues Panel bei schon offenem Dialog
   }
 
   // ---------- R6-139: nach einem Update der Erweiterung wirft jeder chrome.*-Aufruf „Extension context invalidated“ ----------
@@ -793,6 +802,7 @@
       // eigene Änderungen ignorieren
       const ours = n => n?.nodeType === 1 && !!n.closest('[data-staymatch]');
       if (muts.every(m => ours(m.target) || (m.addedNodes.length && [...m.addedNodes].every(ours)))) return;
+      yieldToDialog(); // sofort, nicht erst nach der Wartezeit
       clearTimeout(debounce); debounce = setTimeout(route, T.debounce ?? 700);
     });
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
