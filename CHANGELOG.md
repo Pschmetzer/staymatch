@@ -145,6 +145,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.
 - Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.
 
+### Viertel in Barcelona, Paris und Budapest (R8-D1, D3, D7)
+- Barcelona zeigt die Teilviertel des Eixample statt eines Bezirkseintrags daneben.
+- Paris schlägt Quartiers vor, keine Arrondissements mehr.
+- Budapest ohne „Buda“ und „Pest“ als Viertel und ohne Außenbezirke über 6 km vom Zentrum.
+- Gespeicherte Favoriten zu einem entfallenen Eintrag erscheinen dort nicht mehr.
+
 ### Sicherheit und Betrugswarnung (R7-546, R7-548 bis R7-553)
 - Plugin: Kamera und Lärmsensor stehen sichtbar im Panel, mit Party-Typ in der Gruppe als Warnung.
 - Plugin: Warnung bei neuem Konto mit vielen Inseraten auch, wenn Airbnb die Dauer in Monaten nennt.

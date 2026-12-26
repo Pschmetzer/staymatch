@@ -200,6 +200,13 @@
 &lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
 &lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Viertel in Barcelona, Paris und Budapest (R8-D1, D3, D7)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Barcelona zeigt die Teilviertel des Eixample statt eines Bezirkseintrags daneben.&lt;/li&gt;
+&lt;li&gt;Paris schlägt Quartiers vor, keine Arrondissements mehr.&lt;/li&gt;
+&lt;li&gt;Budapest ohne „Buda“ und „Pest“ als Viertel und ohne Außenbezirke über 6 km vom Zentrum.&lt;/li&gt;
+&lt;li&gt;Gespeicherte Favoriten zu einem entfallenen Eintrag erscheinen dort nicht mehr.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Sicherheit und Betrugswarnung (R7-546, R7-548 bis R7-553)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Kamera und Lärmsensor stehen sichtbar im Panel, mit Party-Typ in der Gruppe als Warnung.&lt;/li&gt;
