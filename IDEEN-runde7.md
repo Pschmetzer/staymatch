@@ -827,7 +827,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 606. [x] **R7-606** 💡 **Textgröße im Panel** Regler 100 bis 150 % für Panel und Plaketten, gespeichert in den Einstellungen. CSS-Variable in `CSS` (content-common.js). (S) Status: PR – Regler gab es im Popup; neu: die Plaketten an den Karten und die festen Schriftgrößen im Panel wachsen mit [dc-task:3008267668]
 607. [x] **R7-607** 💡 **Lesefreundliche Schrift** Option für eine gut lesbare Schrift bei Leseschwäche, im Paket enthalten, kein Nachladen. `CSS` (content-common.js). (S) Status: PR – Schalter im Popup; Atkinson Hyperlegible (SIL OFL) liegt im Paket in extension/font.js, nichts wird nachgeladen [dc-task:3108905217]
 608. [x] **R7-608** 💡 **Seiten-Zusammenfassung für Screenreader** Ein Satz am Panelanfang: „42 Unterkünfte, 9 im Budget, beste 91 Punkte“, einmal angesagt statt vieler Einzelmeldungen. `renderSearch`. (S) Status: PR – schon auf main: ein Satz („… Unterkünfte, … im Budget, beste … Punkte“) wird in einer Live-Region am Panelanfang einmal angesagt; nur abgehakt [dc-task:2134419374]
-609. **R7-609** 💡 **Kopiertext ohne Emojis** Schalter für Kopiertexte ohne Symbole, damit Screenreader im Gruppenchat nicht „Daumen hoch“ vorlesen. Option in `shareText`. (S)
+609. [x] **R7-609** 💡 **Kopiertext ohne Emojis** Schalter für Kopiertexte ohne Symbole, damit Screenreader im Gruppenchat nicht „Daumen hoch“ vorlesen. Option in `shareText`. (S) Status: PR – schon auf main: Popup-Schalter „ohne Emojis“, shareText entfernt die Symbole (auch beim Kopieren aus dem Popup); nur abgehakt [dc-task:1570792314]
 
 ### Haustiere und Allergien
 
