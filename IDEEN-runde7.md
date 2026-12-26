@@ -792,7 +792,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 580. **R7-580** 💡 **„Nicht für Kinder geeignet“** Steht das in den Hausregeln, harte Warnung, sobald Kinder in der Suche sind. `houseRules` (parse.js:325). (S)
 581. **R7-581** 💡 **Schulferien zu Hause** Liegt der Zeitraum in den Ferien deines Bundeslandes: „Ferienzeit, Preise höher, früh entscheiden“. Statische Ferientabelle je Jahr in `web/data`, kein Netz zur Laufzeit. (M) [x] Im Plugin: Bundesland in den Optionen, Tabelle 2027 in web/data/ferien (aus Ferienportalen, nicht amtlich geprüft). [dc-task:0610886223]
 582. **R7-582** 💡 **Waschmaschine ab 5 Nächten** Bei Familien und langen Aufenthalten den `washer`-Treffer aus `AMENITIES` automatisch als Wunsch zählen. (S) [x] Zählt bei Familien oder ab 5 Nächten von selbst als Wunsch. [dc-task:1119938315]
-583. **R7-583** 💡 **Garten oder Innenhof** Wunsch „Außenfläche zum Spielen“ für Familien aus Ausstattung und Text. `AMENITIES`. (S)
+583. **R7-583** 💡 **Garten oder Innenhof** Wunsch „Außenfläche zum Spielen“ für Familien aus Ausstattung und Text. `AMENITIES`. (S) [x] Schon auf main: Wunsch „Garten/Innenhof“ aus Ausstattung und Text, im Profil Familie, Hinweis bei Kindern. [dc-task:3868113334]
 584. **R7-584** 💡 **Spielplatz neben Café** Viertel-Finder wertet Spielplatz und Café im selben Block höher (Eltern sitzen, Kinder spielen). Paarnähe zweier Kategorien in `scoreAreas` (scoring.js). (M)
 
 ### Allein reisen
