@@ -114,3 +114,10 @@ test('Oberfläche: Städtevorschläge, Streifen, Zeilen, Tabelle, Steckbrief-Box
   assert.match(copied, /Reise-Steckbrief Wien[\s\S]*1\. [\s\S]*airbnb/);
   assert.deepEqual(w.errors, []);
 });
+
+test('accessFacts: LGBTQ+ nur ausdrücklich eingetragene Orte im Umkreis, je Ort einmal', () => {
+  const a = { lat: 48, lon: 11 };
+  const p = (dLat, cat, name, lgbtq) => ({ lat: 48 + dLat, lon: 11, cat, name, tags: { lgbtq } });
+  const pois = [p(0.001, 'party', 'A', 'primary'), p(0.001, 'clubs', 'A', 'primary'), p(0.002, 'chill', 'B', 'welcome'), p(0.002, 'food', 'C', 'no'), p(0.05, 'party', 'Weit', 'yes')];
+  assert.deepEqual(I.accessFacts(a, pois, 800).lgbtq, { n: 2, names: ['A', 'B'] });
+});
