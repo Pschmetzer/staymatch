@@ -89,7 +89,7 @@ Legende:
 2. **E2** [BUG] Markdown-Export-Injection im Gruppenchat. Datei:Zeile —. in Arbeit (PR folgt)
 3. **E3** [BUG] Export „ohne Notizen“ gibt `hostId`, `priceHistory` und `booked` weiter. Datei:Zeile —. in Arbeit (PR folgt)
 4. **E4** [BUG] Teilen-Link mit Namen in der Adresszeile. Datei:Zeile —. in Arbeit (PR folgt)
-5. **E5** [BUG] Manifest ohne Ausschluss für `/login`, `/signup`, `/account*`, `/reservation*`, `/trips*`. Datei:Zeile —. offen.
+5. **E5** [BUG] Manifest ohne Ausschluss für `/login`, `/signup`, `/account*`, `/reservation*`, `/trips*`. Datei:Zeile —. [x] schon auf main (`exclude_matches` in `extension/manifest.json`, Test `ext-g9-manifest`). [dc-task:1371380635]
 6. **E6** [BUG] Hinweis „Agentur oder Fake?“ unterstellt Betrug. Datei:Zeile —. offen.
 7. **E7** Tag-Release außerhalb von `main`. Datei:Zeile —. in Arbeit (PR folgt)
 
@@ -112,7 +112,7 @@ Legende:
 9. [x] B8 (Offline-App) – schon auf main (`web/sw.js`, `web/manifest.webmanifest`, Test `pwa`). [dc-task:2953894668]
 10. [x] B4 (Konfidenz je Viertel) – schon auf main (`confidence` in `web/scoring.js`, Test `r10-viertel-features`). [dc-task:3175017272]
 11. C1 (neue Städte, mit Hinweis aus C2)
-12. E5 (Manifest-Ausschluss)
+12. [x] E5 (Manifest-Ausschluss) – schon auf main (`exclude_matches`, Test `ext-g9-manifest`). [dc-task:1371380635]
 13. F1 (Playwright-Smoke mit CSP)
 14. A5 (Tags je Unterkunft)
 15. B3 (Sensitivitätsanzeige)
