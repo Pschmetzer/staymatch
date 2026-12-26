@@ -1,0 +1,204 @@
+// StayMatch – Reiseplaner (planen.html): alles bleibt im Browser; zum Teilen steht der Plan im Teil hinter „#p=“ des Links,
+// der nie an einen Server geht. Rechnung in planen-core.js.
+// Aufbau: Formulare werden nur bei Strukturänderungen neu gebaut (build), Ergebnisse bei jeder Eingabe (update).
+(() => {
+  'use strict';
+  const C = window.SMPlan, STORE = 'sm_planen', PREV = 'sm_planen_prev';
+  const en = !/^de\b/i.test(navigator.language || 'de');
+  const say = (de, e) => (en ? e : de);
+  const $ = id => document.getElementById(id);
+  const uid = () => Math.random().toString(36).slice(2, 8);
+  const money = x => new Intl.NumberFormat(en ? 'en-GB' : 'de-DE', { style: 'currency', currency: 'EUR' }).format(x || 0);
+  const str = (v, max = 60) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+  const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []).filter(x => x && typeof x === 'object');
+  const ID = /^[a-z0-9]{1,12}$/;
+  const withIds = (v, max) => list(v, max).map(x => ({ ...x, id: ID.test(x.id) ? x.id : uid() }));
+
+  // Daten aus Speicher oder Link sind fremd: nur bekannte Felder mit Grenzen übernehmen.
+  const cleaners = []; // je Abschnitt: (quelle, plan) => ergänzt plan
+  function clean(src) {
+    const s = src && typeof src === 'object' ? src : {};
+    const plan = { id: ID.test(s.id) ? s.id : uid(), people: withIds(s.people, 12).map(p => ({ id: p.id, name: str(p.name, 30) })) };
+    for (const fn of cleaners) fn(s, plan);
+    return plan;
+  }
+
+  // ---------- DOM-Helfer ----------
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (k === 'value') e.value = v;
+      else if (k === 'checked') e.checked = !!v;
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false));
+    return e;
+  }
+  const nameOf = p => p.name || say(`Person ${plan.people.indexOf(p) + 1}`, `Person ${plan.people.indexOf(p) + 1}`);
+  // Name, der bei Umbenennung in update() mitgeändert wird
+  const who = (p, tag = 'span') => h(tag, { 'data-pname': p.id }, nameOf(p));
+  const byId = id => plan.people.find(p => p.id === id);
+  const field = (label, input) => h('label', {}, h('span', {}, label), input);
+  function input(key, obj, prop, attrs = {}) {
+    const type = attrs.type || 'text';
+    return h('input', { id: key, value: obj[prop] ?? '', autocomplete: 'off', ...attrs, oninput: ev => {
+      obj[prop] = type === 'number' ? (ev.target.value === '' ? '' : Number(ev.target.value)) : ev.target.value.slice(0, 80);
+      changed();
+    } });
+  }
+  function check(key, obj, prop, label) {
+    return h('label', { class: 'chk' }, h('input', { id: key, type: 'checkbox', checked: !!obj[prop], onchange: ev => { obj[prop] = ev.target.checked; changed(); } }), h('span', {}, label));
+  }
+  function select(key, obj, prop, options, after) {
+    const e = h('select', { id: key, onchange: ev => { obj[prop] = ev.target.value; (after || changed)(); } }, options.map(([v, label, pid]) => h('option', { value: v, 'data-pname': pid }, label)));
+    e.value = obj[prop] ?? '';
+    return e;
+  }
+  const button = (label, onclick, attrs = {}) => h('button', { type: 'button', ...attrs, onclick }, label);
+  async function copyText(text, status) {
+    try { await navigator.clipboard.writeText(text); status.textContent = say('Kopiert', 'Copied'); }
+    catch {
+      const box = h('textarea', { rows: 6, readonly: true, 'aria-label': say('Text zum Kopieren', 'Text to copy'), value: text });
+      status.replaceChildren(say('Bitte von Hand kopieren.', 'Please copy it by hand.'), box);
+      box.select();
+    }
+  }
+  function copyButton(label, text) {
+    const status = h('span', { role: 'status' });
+    return h('p', {}, button(label, () => copyText(text(), status)), ' ', status);
+  }
+
+  // ---------- Abschnitte ----------
+  const sections = []; // { id, title, form(el), out(el) }
+  let plan;
+
+  sections.push({
+    id: 'gruppe', title: say('Wer kommt mit?', 'Who is coming?'),
+    form(el) {
+      el.append(h('ul', { class: 'rows' }, plan.people.map((p, i) => h('li', {},
+        input(`n-${p.id}`, p, 'name', { maxlength: 30, 'aria-label': say(`Name Person ${i + 1}`, `Name of person ${i + 1}`), placeholder: say(`Person ${i + 1}`, `Person ${i + 1}`) }),
+        button('✕', () => { plan.people.splice(i, 1); changed(true); }, { 'aria-label': say(`Person ${i + 1} entfernen`, `Remove person ${i + 1}`) })))),
+        h('p', {}, button(say('+ Person', '+ Person'), () => { plan.people.push({ id: uid(), name: '' }); changed(true); }, { id: 'addPerson', disabled: plan.people.length >= 12 })));
+    },
+  });
+
+  // ---------- Kosten fair aufteilen (IDEEN 237) ----------
+  cleaners.push((s, plan) => {
+    const r = s.rent && typeof s.rent === 'object' ? s.rent : {};
+    const bids = {};
+    for (const [pid, row] of Object.entries(r.bids && typeof r.bids === 'object' ? r.bids : {}).slice(0, 12)) {
+      if (ID.test(pid) && row && typeof row === 'object') bids[pid] = Object.fromEntries(Object.entries(row).filter(([k]) => ID.test(k)).slice(0, 12).map(([k, v]) => [k, C.num(v)]));
+    }
+    plan.rent = { total: C.num(r.total) || '', common: r.common === undefined ? 40 : Math.min(C.num(r.common), 100), mode: r.mode === 'auction' ? 'auction' : 'size', bids };
+    plan.rooms = withIds(s.rooms, 12).map(x => ({ id: x.id, name: str(x.name, 30), size: C.num(x.size) || '', beds: Math.min(Math.round(C.num(x.beds)) || 1, 8) }));
+  });
+  const roomName = (r, i) => r.name || say(`Zimmer ${i + 1}`, `Room ${i + 1}`);
+  const roomOccupants = () => null; // wird von der Zimmerverteilung ersetzt
+
+  sections.push({
+    id: 'miete', title: say('Kosten fair aufteilen: Zimmer für Zimmer', 'Split the rent fairly, room by room'),
+    form(el) {
+      el.append(
+        field(say('Unterkunft gesamt (€)', 'Total for the place (€)'), input('rentTotal', plan.rent, 'total', { type: 'number', min: 0, step: 10, inputmode: 'numeric' })),
+        h('ul', { class: 'rows' }, plan.rooms.map((r, i) => h('li', {},
+          field(say('Zimmer', 'Room'), input(`rn-${r.id}`, r, 'name', { maxlength: 30, placeholder: roomName(r, i) })),
+          field('m²', input(`rs-${r.id}`, r, 'size', { type: 'number', min: 0, inputmode: 'numeric' })),
+          field(say('Schlafplätze', 'Beds'), input(`rb-${r.id}`, r, 'beds', { type: 'number', min: 1, max: 8, inputmode: 'numeric' })),
+          button('✕', () => { plan.rooms.splice(i, 1); changed(true); }, { 'aria-label': say(`Zimmer ${i + 1} entfernen`, `Remove room ${i + 1}`) })))),
+        h('p', {}, button(say('+ Zimmer', '+ Room'), () => { plan.rooms.push({ id: uid(), name: '', size: '', beds: 1 }); changed(true); }, { id: 'addRoom', disabled: plan.rooms.length >= 12 })),
+        field(say('Aufteilung', 'How to split'), select('rentMode', plan.rent, 'mode', [['size', say('nach Zimmergröße', 'by room size')], ['auction', say('Zimmer-Auktion (jede Person bietet)', 'room auction (everyone bids)')]], () => changed(true))));
+      if (plan.rent.mode === 'size') {
+        el.append(field(say('Anteil Gemeinschaftsräume (%)', 'Share for common areas (%)'), input('rentCommon', plan.rent, 'common', { type: 'number', min: 0, max: 100, step: 5 })));
+        return;
+      }
+      el.append(h('p', { class: 'hint' }, say('Jede Person trägt ein, was ihr jedes Zimmer wert ist (in € für die ganze Reise). Ein Zimmer pro Person.', 'Everyone enters what each room is worth to them (in € for the whole trip). One room per person.')));
+      if (!plan.rooms.length || plan.rooms.length !== plan.people.length) return;
+      el.append(h('div', { class: 'scroll' }, h('table', {},
+        h('thead', {}, h('tr', {}, h('th', {}, say('Gebot', 'Bid')), plan.rooms.map((r, i) => h('th', {}, roomName(r, i))))),
+        h('tbody', {}, plan.people.map(p => {
+          const row = plan.rent.bids[p.id] || (plan.rent.bids[p.id] = {});
+          return h('tr', {}, h('th', {}, who(p)), plan.rooms.map((r, i) => h('td', {}, input(`bid-${p.id}-${r.id}`, row, r.id, { type: 'number', min: 0, step: 10, 'aria-label': `${nameOf(p)}: ${roomName(r, i)}` }))));
+        })))));
+    },
+    out(el) {
+      const total = C.num(plan.rent.total);
+      if (!total || !plan.rooms.length) { el.append(say('Trag den Gesamtpreis und mindestens ein Zimmer ein.', 'Enter the total price and at least one room.')); return; }
+      if (plan.rent.mode === 'auction') {
+        if (plan.rooms.length !== plan.people.length) { el.append(say(`Für die Auktion braucht es gleich viele Zimmer wie Personen (${plan.people.length}).`, `The auction needs as many rooms as people (${plan.people.length}).`)); return; }
+        if (plan.people.length > 10) { el.append(say('Die Auktion geht bis 10 Personen.', 'The auction works for up to 10 people.')); return; }
+        const res = C.rentAuction(total, plan.people.map(p => plan.rooms.map(r => plan.rent.bids[p.id]?.[r.id])));
+        el.append(h('ul', {}, plan.people.map((p, i) => h('li', {}, who(p), `: ${roomName(plan.rooms[res.room[i]], res.room[i])}, ${money(res.price[res.room[i]])}`))),
+          h('p', { class: 'hint' }, res.price.some(x => x < 0)
+            ? say('Ein Preis ist negativ: Die Gebote liegen so weit auseinander, dass jemand fürs schlechtere Zimmer Geld bekommt.', 'One price is negative: the bids differ so much that someone is paid to take the weaker room.')
+            : say('Nach den Geboten würde niemand lieber zum Preis eines anderen tauschen.', 'Going by the bids, nobody would rather swap at the other price.')));
+        return;
+      }
+      const occ = roomOccupants();
+      const prices = C.rentBySize(total, plan.rooms.map((r, i) => ({ size: r.size, people: occ ? occ[i].length : r.beds })), plan.rent.common / 100);
+      el.append(h('ul', {}, plan.rooms.map((r, i) => {
+        const names = occ?.[i] || [], heads = occ ? names.length : r.beds;
+        return h('li', {}, `${roomName(r, i)}: ${money(prices[i])}`, heads > 1 ? ` (${money(prices[i] / heads)} ${say('pro Kopf', 'per head')})` : '',
+          names.length ? [' – ', names.map((p, j) => [j ? ', ' : '', who(p)])] : '');
+      })));
+    },
+  });
+
+  // ---------- Rahmen: speichern, teilen, zeichnen ----------
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
+  const fromHash = hash => {
+    if (!hash.startsWith('#p=') || hash.length > 20000) return null;
+    try { const j = JSON.parse(decodeURIComponent(hash.slice(3))); return j && typeof j === 'object' && !Array.isArray(j) ? clean(j) : null; } catch { return null; }
+  };
+  const link = () => `${location.origin}${location.pathname}#p=${encodeURIComponent(JSON.stringify(plan))}`;
+
+  function update() {
+    for (const p of plan.people) for (const e of document.querySelectorAll(`[data-pname="${p.id}"]`)) e.textContent = nameOf(p);
+    for (const s of sections) if (s.out) { const el = $(`out-${s.id}`); el.replaceChildren(); s.out(el); }
+  }
+  function build() {
+    const focus = document.activeElement?.id;
+    for (const s of sections) { const el = $(`form-${s.id}`); el.replaceChildren(); s.form(el); }
+    update();
+    if (focus) $(focus)?.focus();
+  }
+  function changed(structure) {
+    write(STORE, plan);
+    if (structure) build(); else update();
+  }
+
+  function load() {
+    const mine = read(STORE), shared = fromHash(location.hash);
+    plan = clean(mine);
+    if (!plan.people.length) plan.people = [{ id: uid(), name: '' }, { id: uid(), name: '' }];
+    $('loaded').textContent = '';
+    if (shared) {
+      if (mine && mine.id === shared.id) plan = C.merge ? C.merge(plan, shared) : shared;
+      else {
+        if (mine) write(PREV, mine);
+        plan = shared;
+        if (mine) $('loaded').replaceChildren(say('Plan aus dem Link geladen. ', 'Plan loaded from the link. '),
+          button(say('Meinen vorherigen Plan zurückholen', 'Restore my previous plan'), () => { plan = clean(read(PREV)); write(STORE, plan); $('loaded').textContent = ''; build(); }));
+      }
+      history.replaceState(null, '', location.pathname);
+      write(STORE, plan);
+    }
+    build();
+  }
+
+  document.documentElement.lang = en ? 'en' : 'de';
+  if (en) {
+    document.title = 'Trip planner · StayMatch';
+    $('head').textContent = 'Trip planner';
+    $('intro').textContent = 'Everything stays in this browser. To share, copy the link: the plan is in the part after #, which is never sent to a server.';
+  }
+  $('plan').replaceChildren(...sections.map(s => h('section', { 'aria-labelledby': `h-${s.id}` }, h('h2', { id: `h-${s.id}` }, s.title),
+    h('div', { id: `form-${s.id}` }), h('div', { id: `out-${s.id}`, class: 'out' }))));
+  const shareStatus = h('span', { role: 'status' });
+  $('share').replaceChildren(button(say('Link zum Plan kopieren', 'Copy link to the plan'), () => copyText(link(), shareStatus), { id: 'shareBtn' }), ' ', shareStatus,
+    h('p', { class: 'hint' }, say('Im Link steht alles aus diesem Plan, auch Namen und Beträge. Schick ihn nur an die Gruppe.', 'The link holds everything in this plan, including names and amounts. Send it to your group only.')));
+  addEventListener('hashchange', load);
+  load();
+})();

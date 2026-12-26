@@ -32,6 +32,7 @@ Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
 
 ## Abstimmung zu einer Unterkunft
 - Der Link aus dem Plugin führt auf `staymatch.pro/abstimmung`. Titel, Namen und Stimmen stehen hinter `#` und gehen nicht an den Server; die Seite merkt sie sich nur im Speicher des Browsers. Wer den Link bekommt, sieht sie.
+- Reiseplaner (`staymatch.pro/planen`): Namen, Beträge, Zimmer und weitere Eingaben liegen nur im Speicher des Browsers (`sm_planen`, `sm_planen_prev`). Beim Teilen stehen sie im Link hinter `#` und gehen nicht an den Server; wer den Link bekommt, sieht alles.
 
 ## Widget auf anderen Seiten
 - Reiseblogs können `staymatch.pro/widget` als iframe einbinden. Beim Öffnen so einer Seite lädt der Browser das Widget von uns; bei Vercel fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Adresse mit Stadt und Viertel, gegebenenfalls die Domain der einbindenden Seite).
