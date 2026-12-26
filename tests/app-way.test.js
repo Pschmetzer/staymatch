@@ -112,3 +112,24 @@ test('279: Schließfächer nach Klick, leere Antwort mit Hinweis', async () => {
   button(empty, '#wayLuggage').click(); await tick();
   assert.match(empty.document.getElementById('wayLuggage').textContent, /nichts eingetragen/);
 });
+
+test('280: .ics mit ganztägigen und zeitlichen Terminen, Sonderzeichen maskiert, Zeilen gefaltet', () => {
+  const ics = W.buildIcs([{ day: '2027-05-07', title: 'Anreise; Gràcia, BCN' }, { day: '2027-05-08', time: '23:30', title: 'x'.repeat(100) }], new Date('2027-01-01T10:00:00Z'));
+  assert.match(ics, /DTSTART;VALUE=DATE:20270507\r\nDTEND;VALUE=DATE:20270508/);
+  assert.match(ics, /SUMMARY:Anreise\\; Gràcia\\, BCN/);
+  assert.match(ics, /DTSTART:20270508T233000\r\nDTEND:20270508T235959/);
+  assert.ok(ics.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
+  assert.ok(ics.endsWith('END:VCALENDAR\r\n'));
+});
+
+test('280: eigene Termine lesen, ungültige Zeilen zählen', () => {
+  const p = W.parsePlan('2027-05-08 9:05 Frühstück\n2027-02-30 Unsinn\nirgendwas\n2027-05-09 Ausflug');
+  assert.deepEqual(p.events.map(e => [e.day, e.time, e.title]), [['2027-05-08', '09:05', 'Frühstück'], ['2027-05-09', null, 'Ausflug']]);
+  assert.equal(p.skipped, 2);
+});
+
+test('280: Seite verlangt feste Daten', () => {
+  const w = boot(() => [], { checkout: '2027-05-07' });
+  button(w, '#wayCalendar').click();
+  assert.match(w.document.getElementById('wayCalendar').textContent, /feste Daten/);
+});

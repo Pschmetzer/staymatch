@@ -140,7 +140,54 @@
   // Pfadteile einzeln: „dir“ sieht für den Textprüfer sonst wie ein deutsches Wort aus
   const mapsRoute = (origin, destination) => 'https://www.google.com/maps/' + ['dir', ''].join('/') + '?' + new URLSearchParams({ api: '1', origin, destination, travelmode: 'transit' });
 
-  const api = { mapsRoute, luggageQuery, AIRPORTS, transferOptions, CITY_CC, emergencyFor, distM, places, healthQuery, walkQuery, safeRoute, startPoints };
+  // ---- Kalender-Datei (IDEEN 280): Anreise, Abreise und eigene Termine als .ics (RFC 5545) ----
+  const icsText = s => String(s).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  // Zeilen höchstens 75 Bytes, Fortsetzung mit Leerzeichen
+  function foldLine(line) {
+    const enc = new TextEncoder(), out = [];
+    let cur = '', n = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; n = 0; }
+      cur += ch; n += b;
+    }
+    out.push(cur);
+    return out.join('\r\n ');
+  }
+  const validDay = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(new Date(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().startsWith(s);
+  const nextDay = s => new Date(Date.parse(s + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
+  const compact = s => s.replace(/[-:]/g, '');
+  // Eigene Termine, eine Zeile je Termin: „2027-05-08 20:00 Abendessen“ oder ohne Uhrzeit. Ungültige Zeilen werden gezählt.
+  function parsePlan(text) {
+    const events = [];
+    let skipped = 0;
+    for (const raw of String(text || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 60)) {
+      const m = /^(\d{4}-\d\d-\d\d)(?:\s+([01]?\d|2[0-3]):([0-5]\d))?\s+(.{1,120})$/.exec(raw);
+      if (!m || !validDay(m[1])) { skipped++; continue; }
+      events.push({ day: m[1], time: m[2] ? `${m[2].padStart(2, '0')}:${m[3]}` : null, title: m[4] });
+    }
+    return { events, skipped };
+  }
+  // events: [{ day, time?, title, location?, note? }]. Zeiten sind „schwebend“ (Ortszeit am Ziel), ohne Zeit ganztägig; Dauer 1 Stunde.
+  function buildIcs(events, now = new Date()) {
+    const stamp = compact(now.toISOString().slice(0, 19)) + 'Z';
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StayMatch//Reise//DE', 'CALSCALE:GREGORIAN'];
+    events.forEach((e, i) => {
+      lines.push('BEGIN:VEVENT', `UID:${compact(e.day)}-${i}-${stamp}@staymatch.pro`, `DTSTAMP:${stamp}`);
+      if (e.time) {
+        const start = `${compact(e.day)}T${compact(e.time)}00`, endH = +e.time.slice(0, 2) + 1;
+        lines.push(`DTSTART:${start}`, `DTEND:${endH < 24 ? `${compact(e.day)}T${String(endH).padStart(2, '0')}${e.time.slice(3)}00` : `${compact(e.day)}T235959`}`);
+      } else lines.push(`DTSTART;VALUE=DATE:${compact(e.day)}`, `DTEND;VALUE=DATE:${compact(nextDay(e.day))}`);
+      lines.push(`SUMMARY:${icsText(e.title)}`);
+      if (e.location) lines.push(`LOCATION:${icsText(e.location)}`);
+      if (e.note) lines.push(`DESCRIPTION:${icsText(e.note)}`);
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.map(foldLine).join('\r\n') + '\r\n';
+  }
+
+  const api = { parsePlan, buildIcs, validDay, mapsRoute, luggageQuery, AIRPORTS, transferOptions, CITY_CC, emergencyFor, distM, places, healthQuery, walkQuery, safeRoute, startPoints };
   root.StayMatchWay = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -276,6 +323,29 @@
       return { nodes: list.length ? [placeList(list, t('Schließfach'))] : [], msg: list.length ? t('Laut OpenStreetMap. Größe, Preis und Öffnungszeit bitte vorher prüfen.') : t('Im Umkreis von 3 km ist nichts eingetragen. Große Bahnhöfe haben oft trotzdem Schließfächer.') };
     });
     body.append(make('p', {}, link(`https://www.google.com/maps/search/luggage+storage/@${a.lat},${a.lon},15z`, t('Gepäckaufbewahrung auf Google Maps suchen'))));
+  });
+
+  // ---- Reise als Kalender-Datei (IDEEN 280) ----
+  let planText = ''; // bleibt beim Wechsel des Viertels stehen, wird nirgends gespeichert
+  part('wayCalendar', t('Reise in den Kalender (.ics)'), (body, v, a) => {
+    const $ = id => document.getElementById(id);
+    const plan = make('textarea', { id: 'wayPlan', rows: 3, value: planText, placeholder: '2027-05-08 20:00 ' + t('Abendessen') });
+    plan.oninput = () => { planText = plan.value; };
+    const msg = make('p', { className: 'hint' });
+    msg.setAttribute('role', 'status');
+    const btn = make('button', { type: 'button', className: 'link', textContent: t('Kalender-Datei laden') });
+    btn.onclick = () => {
+      const checkin = $('checkin').value, checkout = $('checkout').value;
+      if ($('flexOn')?.checked || !validDay(checkin) || !validDay(checkout) || checkout <= checkin) { msg.textContent = t('Dafür braucht es feste Daten für An- und Abreise.'); return; }
+      const where = `${a.name}, ${v.geo.name}`, extra = parsePlan(plan.value);
+      const ics = buildIcs([{ day: checkin, title: t('Anreise: {city}', { city: v.geo.name }), location: where, note: t('Check-in-Zeit beim Gastgeber nachsehen.') },
+        { day: checkout, title: t('Abreise: {city}', { city: v.geo.name }), location: where }, ...extra.events]);
+      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      make('a', { href: url, download: 'staymatch-' + checkin + '.ics' }).click();
+      setTimeout(() => URL.revokeObjectURL?.(url), 1000);
+      msg.textContent = extra.skipped ? t('Datei erstellt. {n} Zeilen ohne gültiges Datum wurden ausgelassen.', { n: extra.skipped }) : t('Datei erstellt.');
+    };
+    body.append(make('label', { htmlFor: 'wayPlan', textContent: t('Eigene Termine (optional), je Zeile: Datum, Uhrzeit, Titel') }), plan, btn, msg);
   });
 
   // ---------- Zeichnen ----------

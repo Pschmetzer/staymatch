@@ -329,7 +329,7 @@ Ideen dazu:
 277. 🟢 Sicherheits-Heimweg: gut beleuchtete, belebte Straßen. (L) Status: PR – „Heimweg: beleuchtet und belebt“ im Viertel-Finder, gerechnet aus OSM (`lit`, Straßenart, Lokale am Weg); keine Kriminalitätsdaten [dc-task:2234808190]
 278. 🟢 Flughafen-Transfer für die Gruppe (Taxi vs. Bahn vs. Shuttle). (S) Status: PR – Rechner im Viertel-Finder mit änderbaren, ungeprüften Richtwerten je Stadt [dc-task:2354340078]
 279. 🟢 Gepäckaufbewahrung bei früher Ankunft. (S) Status: PR – Schließfächer aus OSM und Suchlink im Viertel-Finder [dc-task:3959504343]
-280. 🟢 Itinerary als Kalender-Export (.ics). (S)
+280. 🟢 Itinerary als Kalender-Export (.ics). (S) Status: PR – Anreise, Abreise und eigene Termine als .ics im Viertel-Finder [dc-task:0639978639]
 
 ## 11. Unterkünfte und Preise 💶
 

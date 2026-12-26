@@ -55,6 +55,16 @@
     'Laut OpenStreetMap. Größe, Preis und Öffnungszeit bitte vorher prüfen.': 'According to OpenStreetMap. Check size, price and opening hours beforehand.',
     'Im Umkreis von 3 km ist nichts eingetragen. Große Bahnhöfe haben oft trotzdem Schließfächer.': 'Nothing is mapped within 3 km. Large stations often have lockers anyway.',
     'Gepäckaufbewahrung auf Google Maps suchen': 'Search luggage storage on Google Maps',
+    'Reise in den Kalender (.ics)': 'Put the trip in your calendar (.ics)',
+    'Abendessen': 'Dinner',
+    'Kalender-Datei laden': 'Download calendar file',
+    'Dafür braucht es feste Daten für An- und Abreise.': 'This needs fixed arrival and departure dates.',
+    'Anreise: {city}': 'Arrival: {city}',
+    'Abreise: {city}': 'Departure: {city}',
+    'Check-in-Zeit beim Gastgeber nachsehen.': 'Check the check-in time with your host.',
+    'Datei erstellt. {n} Zeilen ohne gültiges Datum wurden ausgelassen.': 'File created. {n} lines without a valid date were skipped.',
+    'Datei erstellt.': 'File created.',
+    'Eigene Termine (optional), je Zeile: Datum, Uhrzeit, Titel': 'Your own appointments (optional), one per line: date, time, title',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
