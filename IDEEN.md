@@ -567,7 +567,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 467. [x] 🟠 Barrierefreiheit: Kontraste (`--dim` auf `--bg` ist knapp), `aria-label` für Beispielgrafik, Fokusreihenfolge, `prefers-reduced-motion` prüfen. (S) Status: PR (Kontrast per axe hell und dunkel ohne Befund, Beispielgrafik hat Label; behoben: Kopfzeile der Startseite ragte am Rechner rechts aus dem Fenster, kleine Klickflächen, Tabelle der Stadtseiten per Tastatur scrollbar, zwei Scroll-Sprünge ignorierten reduzierte Bewegung) [dc-task:3427783595]
 468. [x] 🟠 Hell-Variante des Hero-Verlaufs prüfen (auf dem Handy wirkt der zweite Knopf im Hell-Modus fast unsichtbar, Kontrast prüfen). (S) Status: erledigt, bereits auf main (zweiter Knopf hat Fläche `--bg2` und Rand `--line2`, 3,4:1 gegen Weiß, Schrift `#222`; bei 390 px hell angesehen, axe ohne Kontrast-Befund) [dc-task:2092313468]
 469. [x] 🟠 Sprung-Navigation per Tastatur („Zum Inhalt springen“-Link). (S) Status: erledigt, bereits auf main (Sprung-Link als erstes Tab-Ziel auf Startseite, Viertel-Finder, Stadt-, Rechts- und Vergleichsseiten, DE und EN; per Tastatur geprüft) [dc-task:4128245695]
-470. 🟠 Footer: Datenschutz, Impressum, GitHub, Lizenzen. (S)
+470. [x] 🟠 Footer: Datenschutz, Impressum, GitHub, Lizenzen. (S) Status: erledigt, bereits auf main (Footer von `/` und `/en` mit Datenschutz, Impressum, GitHub, Lizenzen) [dc-task:1448645243]
 471. ✅ 🟠 404-Seite im gleichen Stil. (S)
 472. 🟠 Einfache, cookielose Statistik (Vercel Web Analytics oder Plausible), mit Hinweis in der Datenschutzerklärung. (S)
 473. 🟠 „Was ist neu“-Seite aus dem `CHANGELOG.md`. (S)
