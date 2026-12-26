@@ -123,5 +123,5 @@ Regeln aus `LUMINA-PROMPTS.md`: keine Marken, keine erkennbaren Personen, keine 
 96. ✅⚪ Ehrliche Sterne: Makro von goldenen Sternen/Plaketten auf Holz mit Tiefenschärfe.
 97. ⏭️⚪ FAQ/Grenzen: ruhige Detailaufnahme Schlüssel mit Anhänger auf Fensterbank. [rejected: FAQ bleibt bewusst ohne Bild, ein Schmuckfoto erklärt nichts und kostet Ladezeit] [dc-task:0639580957]
 98. ✅⚪ Städte-Abschnitt: 9 quadratische Stadtstimmungen (Dächer Lissabon, Kanäle Amsterdam …), ohne Wahrzeichen-Logos/Schrift.
-99. ⏭️⚪ Neues `og.png` (1200×630) als Komposition aus Stimmungsfoto + Logo-Farbverlauf (Schrift danach im Code/Grafik setzen, nicht von der KI). _(Nicht umgesetzt: siehe 80)_
+99. ⏭️⚪ Neues `og.png` (1200×630) als Komposition aus Stimmungsfoto + Logo-Farbverlauf (Schrift danach im Code/Grafik setzen, nicht von der KI). [rejected: web/og.jpg und og-en.jpg zeigen schon Logo, Markenfarbe und Beispiel-Panel; ein Stimmungsfoto würde das Panel verdrängen] [dc-task:0483172988]
 100. ⏭️⚪ Hell-Modus-Varianten: die drei vorhandenen Fotos sind eher abendlich; für Hell-Modus hellere Tag-Versionen per `<source media="(prefers-color-scheme: light)">`. _(Nicht umgesetzt: offen)_
