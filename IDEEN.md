@@ -99,7 +99,7 @@ Ideen dazu:
 71. 🟠 Kultur-Typ (Theater, Kino, Konzerthallen, Livemusik). (S)
 72. 🟠 Shopping-Typ (Malls, Einkaufsstraßen, Märkte). (S)
 73. 🟠 Natur-Typ (Wanderwege, Aussichtspunkte, Seen). (S)
-74. 🟠 LGBTQ+-freundliche Orte (`lgbtq=*` in OSM). (S)
+74. ✅ 🟠 LGBTQ+-freundliche Orte (`lgbtq=*` in OSM). (S) Status: PR; eigene Spalte `lgbtq` aus OpenStreetMap, Hinweiszeile je Viertel. Vorab geladene Städte zeigen sie erst nach der nächsten Datenauffrischung [dc-task:2420329102]
 75. 🟠 Vegan/vegetarisch (`diet:vegan=*`). (S)
 76. 🟠 Barrierefreiheit (`wheelchair=yes`) für Personen mit Rollstuhl. (S)
 77. 🟠 Rauchfreie/Raucher-Bars. (S)

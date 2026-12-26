@@ -34,6 +34,8 @@
     '{what}: keine bis 1,5 km': '{what}: none within 1.5 km',
     'Keine als stufenfrei eingetragene Station bis 1,5 km.': 'No station marked as step-free within 1.5 km.',
     'Stufenfreie Station {m} m entfernt (laut OpenStreetMap).': 'Step-free station {m} m away (according to OpenStreetMap).',
+    '1 LGBTQ+-freundlicher Ort im Umkreis (laut OpenStreetMap)': '1 LGBTQ+-friendly place nearby (according to OpenStreetMap)',
+    '{n} LGBTQ+-freundliche Orte im Umkreis (laut OpenStreetMap)': '{n} LGBTQ+-friendly places nearby (according to OpenStreetMap)',
     '1 Ort, der Hunde erlaubt': '1 place that allows dogs',
     '{n} Orte, die Hunde erlauben': '{n} places that allow dogs',
     '1 Spielplatz im Umkreis': '1 playground nearby',

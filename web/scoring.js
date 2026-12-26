@@ -124,6 +124,7 @@
           if (distM(p, q) < (green && isGreen(q) ? 400 : lim)) {
             dup = true; if (areaOf(p) > areaOf(q)) q.tags = { ...q.tags, area: areaOf(p) }; // Teilflächen: die größte zählt // „stufenfrei“ steht oft nur an einem Eingang: beim Zusammenfassen nicht verlieren (R5-163)
             if (p.cat === 'transit' && p.tags && p.tags.wheelchair === 'yes') q.tags = { ...q.tags, wheelchair: 'yes' };
+            if (p.tags && p.tags.lgbtq && !(q.tags && q.tags.lgbtq)) q.tags = { ...q.tags, lgbtq: p.tags.lgbtq }; // Punkt und Gebäude: die Angabe nicht verlieren
             break;
           }
         }

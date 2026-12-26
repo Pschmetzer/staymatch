@@ -88,13 +88,17 @@
 
   // Stufenfrei, Hunde, Spielplätze (R5-163). Nur was in OpenStreetMap eingetragen ist: fehlt ein Eintrag, heißt das nicht „nein“.
   // stepFree: null, wenn die Daten gar keine wheelchair-Angaben haben (ältere Vorab-Dateien); sonst { m } oder { m: null }.
+  const LGBTQ_OK = /^(yes|primary|only|welcome|friendly|designated)$/;
   function accessFacts(a, pois, r) {
     const tag = (p, k) => p.tags && p.tags[k];
     const near = pois.filter(p => root.StayMatch.distM(a, p) <= r);
     const st = pois.some(p => p.cat === 'transit' && tag(p, 'wheelchair'))
       ? { m: nearestOf(a, pois.filter(p => p.cat === 'transit' && tag(p, 'wheelchair') === 'yes'), 1500) } : null;
     const places = list => new Set(list.map(p => `${p.lat},${p.lon}`)).size; // ein Ort in zwei Kategorien zählt einmal
+    // LGBTQ+: nur ausdrücklich Eingetragenes (lgbtq=*, auch „lgbtq=primary“ für Szeneorte). „no“ und Unbekanntes zählen nicht.
+    const queer = [...new Map(near.filter(p => LGBTQ_OK.test(tag(p, 'lgbtq') || '')).map(p => [`${p.lat},${p.lon}`, p])).values()];
     return {
+      lgbtq: { n: queer.length, names: [...new Set(queer.map(p => root.StayMatch.placeName(p)).filter(Boolean))].slice(0, 3) },
       stepFree: st && { m: st.m ? Math.round(st.m.d) : null },
       dogs: places(near.filter(p => tag(p, 'dog') === 'yes' || tag(p, 'dog') === 'leashed')),
       playgrounds: places(near.filter(p => tag(p, 'leisure') === 'playground')),
