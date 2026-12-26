@@ -429,7 +429,7 @@ function refreshLinks() {
   saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); renderHead();
   wishes.includes('luxury') ? renderResults() : refreshHrefs(); // R6-317: die Budget-Passung auf den Karten folgt dem Budget
 }
-function refreshHrefs() { lastView.ranked.forEach((a, i) => { const l = document.querySelector(`#area-${i} a.btn`); if (l) l.href = airbnbFor(a); }); }
+function refreshHrefs() { lastView.ranked.forEach((a, i) => { const l = document.querySelector(`#area-${i} a.btn`); if (l) l.href = airbnbFor(a); }); dispatchEvent(new Event('staymatch:links')); }
 let linkTimer = null;
 ['checkin', 'checkout', 'budget', 'kids', 'babys'].forEach(id => $(id).addEventListener('input', () => { updateBudget(); clearTimeout(linkTimer); linkTimer = setTimeout(refreshLinks, 300); }));
 // Fokussiertes Zahlenfeld ändert sich sonst beim Scrollen mit dem Mausrad
@@ -1111,10 +1111,10 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
   el.innerHTML = el.smHtml = html;
 }
 
-function airbnbFor(a) {
-  const { ppl, geo, r } = lastView, b = budgetNums();
+function airbnbFor(a, extra) {
+  const { ppl, geo, r } = lastView || { ppl: people, geo: { name: $('city').value.trim() }, r: radius() }, b = budgetNums();
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
-    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
+    children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r, ...extra });
 }
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';
@@ -1465,7 +1465,8 @@ $('f').addEventListener('submit', e => { e.preventDefault(); run(); });
 // ---- Reise per Link teilen (alles steht im Teil nach #, wird nie an einen Server geschickt) ----
 const mapState = () => ({ m: [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi), mw: $('mapWho').value || 'g' });
 const shareState = () => ({ ...formState(), ...mapState(), fairness, people, wishes, votes: window.SMExtra && SMExtra.votes(),
-  favs: lastData && cityId($('city').value) === lastData.input ? [...favSet()] : [] });
+  favs: lastData && cityId($('city').value) === lastData.input ? [...favSet()] : [],
+  results: lastView && cityId($('city').value) === lastData.input ? lastView.ranked.slice(0, 8).map(a => ({ name: a.name, lat: a.lat, lon: a.lon, total: a.group.total, scores: a.group.scores })) : [] });
 // Gemerkte Viertel aus einem Teilen-Link (R6-210): angezeigt, aber erst auf Knopfdruck eigene Favoriten (und damit Stimmen)
 let linkFavs = null;
 function renderLinkFavs() {
@@ -1508,10 +1509,10 @@ function applyShared(s, msg) {
   } catch { return false; }
 }
 // Teilen-Link; „ohne Namen“ und „nur Initialen“ gelten auch für den Link auf ein einzelnes Viertel
-function shareUrl() {
+function shareUrl(short) {
   const anon = $('shareAnon') && $('shareAnon').checked;
   const initials = !anon && !!($('shareInit') && $('shareInit').checked); // „nur Initialen“: A. B. statt Klarname; „ohne Namen“ hat Vorrang
-  const link = SM.shareLink({ ...shareState(), anon, initials }).then(h => location.origin + location.pathname + '#t=' + h);
+  const link = SM.shareLink({ ...shareState(), anon, initials, ...(short && { results: null }) }).then(h => location.origin + location.pathname + '#t=' + h);
   return { anon, initials, link };
 }
 // Safari erlaubt das Kopieren nur direkt im Klick: die Zwischenablage darf auf den Text warten
@@ -1521,6 +1522,7 @@ async function copyWhenReady(text) {
 }
 async function copyAreaLink(btn) {
   const name = btn.dataset.link.split('@')[0], link = shareUrl().link.then(u => u + '&a=' + encodeURIComponent(SM.areaSlug(name)));
+  if (await window.SMShare?.link(link, false, $('cmpMsg'))) return;
   try { await copyWhenReady(link); btn.textContent = t('✅ Kopiert'); $('cmpMsg').textContent = t('Link zu {name} kopiert.', { name }); }
   catch {
     const url = await link;
@@ -1531,7 +1533,9 @@ async function copyAreaLink(btn) {
 }
 $('share').onclick = async () => {
   const { anon, initials, link } = shareUrl();
-  try { await copyWhenReady(link); $('shareMsg').textContent = initials && !solo() ? t('✅ Link kopiert, mit den Initialen der Mitreisenden.') : !solo() && !anon ? t('✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.') : solo() ? t('✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.') : t('✅ Link kopiert. Schick ihn in den Gruppenchat.'); }
+  const sent = await window.SMShare?.link(link, !anon && !initials && !solo(), $('shareMsg')); // Handy: Teilen-Menü
+  if (sent === 'cancel') return;
+  if (!sent) try { await copyWhenReady(link); $('shareMsg').textContent = initials && !solo() ? t('✅ Link kopiert, mit den Initialen der Mitreisenden.') : !solo() && !anon ? t('✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.') : solo() ? t('✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.') : t('✅ Link kopiert. Schick ihn in den Gruppenchat.'); }
   catch {
     // Der erzeugte Link (auch der anonyme) steht in einem markierbaren Feld; die Adresszeile enthält bei „ohne Namen“ noch den benannten Link
     let box = $('shareFallback');
@@ -1596,11 +1600,12 @@ function openShared() {
 function showShared(s) {
   sharedPast = false;
   if (applyShared(s)) {
+    window.SMShared = s; dispatchEvent(new Event('staymatch:shared')); // app-top.js zeigt das mitgeschickte Ergebnis
     showAlert('');
     $('status').textContent = t('Reise aus dem Link geladen. Die Suche startet gleich, du kannst dich danach selbst eintragen.');
     if (sharedPast) $('status').textContent += ' ' + t('Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.');
     if ($('city').value.trim()) setTimeout(() => run(), 0);
-  } else { showAlert(t('Der Link ist beschädigt oder zu alt.')); }
+  } else { showAlert(t('Der Link ist beschädigt oder neuer als diese Seite. Lade die Seite neu.')); }
 }
 openShared();
 window.addEventListener('hashchange', () => {
@@ -1637,6 +1642,6 @@ extCheck(); setTimeout(extCheck, 800);
 renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
-window.SMApp = { applyShared, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
+window.SMApp = { applyShared, airbnbFor, shareUrl, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };

@@ -812,16 +812,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 671. 🟠 Legende für die Karte (rot = Platz 1, grau = Rest, Radius). (S)
 672. 🟠 Personen-Chips nach Wert sortieren und das Typ-Emoji davorsetzen. (S)
 673. 🟠 „Warum nicht X?“: eigenes Wunschviertel eingeben und Platz sowie Werte sehen. (S)
-674. 🟠 Ausgefilterte Viertel (zu wenige Orte) auf Wunsch zeigen, mit Hinweis „wenig Daten“. (S)
-675. 🟠 Ein Airbnb-Link über alle Top-3-Viertel zusammen (ein Kartenausschnitt). (S)
-676. 🟠 „Top 3 in Tabs öffnen“. (S)
-677. 🟠 Karte im Vollbild. (S)
-678. 🟠 Fällt Leaflet aus (`app.js:231`), einen Hinweis zeigen statt still keine Karte. (S)
-679. 🟠 Text für den Gruppenchat kopieren: Top 3 mit Werten, Links und einer Zeile pro Person, fertig zum Einfügen. (S)
-680. 🟠 Web Share API auf dem Handy (natives Teilen-Menü) statt nur Zwischenablage. (S)
-681. 🟠 QR-Code für den Teilen-Link, zum Zeigen am Tisch. (S)
-682. 🟠 Ergebnis im Teilen-Link mitschicken (Top 8 mit Werten), damit Empfänger nicht wieder eine Minute auf OpenStreetMap warten. (S)
-683. 🟠 Versionsfeld im Link (`v:1`), damit alte Links nach einer Formatänderung lesbar bleiben. (S)
+674. 🟠 Ausgefilterte Viertel (zu wenige Orte) auf Wunsch zeigen, mit Hinweis „wenig Daten“. (S) Status: PR [dc-task:4186471993]
+675. 🟠 Ein Airbnb-Link über alle Top-3-Viertel zusammen (ein Kartenausschnitt). (S) Status: PR [dc-task:0126140841]
+676. 🟠 „Top 3 in Tabs öffnen“. (S) Status: PR [dc-task:3695006367]
+677. 🟠 Karte im Vollbild. (S) Status: PR [dc-task:0250278179]
+678. [x] 🟠 Fällt Leaflet aus (`app.js:231`), einen Hinweis zeigen statt still keine Karte. (S) Status: erledigt, bereits auf main (renderMap in web/app.js zeigt „Kartenbild nicht verfügbar“; in Chromium mit blockiertem Leaflet geprüft) [dc-task:4151763997]
+679. 🟠 Text für den Gruppenchat kopieren: Top 3 mit Werten, Links und einer Zeile pro Person, fertig zum Einfügen. (S) Status: PR [dc-task:0206294235]
+680. 🟠 Web Share API auf dem Handy (natives Teilen-Menü) statt nur Zwischenablage. (S) Status: PR [dc-task:2553525747]
+681. 🟠 QR-Code für den Teilen-Link, zum Zeigen am Tisch. (S) Status: PR [dc-task:1447597839]
+682. 🟠 Ergebnis im Teilen-Link mitschicken (Top 8 mit Werten), damit Empfänger nicht wieder eine Minute auf OpenStreetMap warten. (S) Status: PR [dc-task:1988123944]
+683. 🟠 Versionsfeld im Link (`v:1`), damit alte Links nach einer Formatänderung lesbar bleiben. (S) Status: PR (Feld `ver`, weil `v` schon die Stimmen trägt) [dc-task:1220215072]
 684. 🟠 Link komprimieren (`CompressionStream`), weil 20 Personen lange Adressen ergeben. (S)
 685. 🟠 Hinweis beim Teilen: „Nur Vornamen oder Spitznamen eintragen, der Link ist für alle lesbar.“ (S)
 686. 🟠 Konfetti, wenn alle Personen über 70 liegen. (S)

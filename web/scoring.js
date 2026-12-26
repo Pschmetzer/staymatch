@@ -558,8 +558,9 @@
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
   // Deep-Link in die Airbnb-Suche (Kartenbereich rund ums Viertel)
-  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, priceMinNight, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights }) {
+  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, priceMinNight, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights, box }) {
     const dLat = radius / 111320, dLon = radius / (111320 * Math.cos(lat * Math.PI / 180));
+    const [s, w, n, e] = box || [lat - dLat, lon - dLon, lat + dLat, lon + dLon]; // box: eigener Ausschnitt [Süd, West, Nord, Ost]
     const q = new URLSearchParams();
     const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
     if (MONTHS.includes(flexMonth)) { // „irgendwann im Monat“: statt fester Daten flexible Reisedaten
@@ -583,10 +584,10 @@
     const min = Math.round(priceMinNight || 0);
     if (min > 0 && min < Math.round(priceMaxNight || 0)) q.set('price_min', min);
     q.set('currency', 'EUR'); // Budget ist in Euro: sonst gilt price_max in der Kontowährung (CHF, GBP …)
-    q.set('ne_lat', (lat + dLat).toFixed(5)); q.set('ne_lng', (lon + dLon).toFixed(5));
-    q.set('sw_lat', (lat - dLat).toFixed(5)); q.set('sw_lng', (lon - dLon).toFixed(5));
+    q.set('ne_lat', n.toFixed(5)); q.set('ne_lng', e.toFixed(5));
+    q.set('sw_lat', s.toFixed(5)); q.set('sw_lng', w.toFixed(5));
     q.set('search_by_map', 'true');
-    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent(`${name}, ${city}`)}/homes?${q}`;
+    return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent(name ? `${name}, ${city}` : city)}/homes?${q}`;
   }
 
   // Beste Viertel, aber keine zwei Nachbarn im Umkreis von minDist (sonst 5× dieselbe Gegend)
@@ -663,6 +664,9 @@
 
   // ---- Teilen-Link: Zustand ↔ Text nach #t= (Base64url aus JSON, gepackt mit „z.“ davor; alles bleibt im Link) ----
   const MAX_LINK = 16384, MAX_JSON = 65536; // Text nach #t= (Zeichen) und entpackter Zustand (Bytes)
+  // Format des Zustands im Link (Feld „ver“; „v“ sind schon die Stimmen). Nur erhöhen, wenn sich die Bedeutung vorhandener Felder ändert,
+  // und dann die alte Fassung in fromShared weiter lesen. Neue Felder brauchen keine neue Nummer. Links ohne „ver“ sind Fassung 1.
+  const LINK_VERSION = 1;
   const linkOk = (h, re) => typeof h === 'string' && h.length <= MAX_LINK && re.test(h); // vor dem Dekodieren (R6-212)
   const toB64 = bytes => { let s = ''; for (const c of bytes) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -689,7 +693,9 @@
       const z = 'z.' + toB64(await pipe(new CompressionStream('deflate-raw'), fromB64(out), Infinity));
       if (z.length < out.length) out = z;
     }
-    return out.length > MAX_LINK && st.votes ? shareLink({ ...st, votes: undefined }) : out; // lieber ohne Stimmen als unlesbar
+    if (out.length <= MAX_LINK) return out;
+    if (st.results) return shareLink({ ...st, results: undefined }); // zuerst das Ergebnis weglassen, das lässt sich neu rechnen
+    return st.votes ? shareLink({ ...st, votes: undefined }) : out; // lieber ohne Stimmen als unlesbar
   }
   // Wie shareDecode, versteht auch gepackte Links
   async function shareRead(h) {
@@ -706,10 +712,12 @@
   const personBadge = (person, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${AVATARS.includes(person.av) ? person.av : escapeHtml(shortName(person.name))}</span>`;
   function shareEncode(st) {
     const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an } = st;
-    return b64.enc({ c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
+    return b64.enc({ ver: LINK_VERSION, c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
       p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
-      fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined }); // fv: gemerkte Viertel, ohne Namen (R6-210)
+      fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined, // fv: gemerkte Viertel, ohne Namen (R6-210)
+      // t8: die besten 8 Viertel [Name, Breite, Länge, Gruppenwert, Werte je Person in der Reihenfolge von p] (IDEEN 682)
+      t8: st.results && st.results.length ? st.results.slice(0, 8).map(a => [a.name, +a.lat.toFixed(4), +a.lon.toFixed(4), a.total, a.scores]) : undefined });
   }
   // Nie dem Link trauen: alles prüfen und begrenzen. null = kaputt.
   function shareDecode(h) {
@@ -722,7 +730,7 @@
       const str = (v, n) => typeof v === 'string' ? C.cleanText(v).slice(0, n) : '';
       const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
       const shortVal = v => (typeof v === 'string' || typeof v === 'number') && String(v).length <= 8 ? String(v) : ''; // Auswahlwerte: kurz, nur Text/Zahl
-      if (!s || !Array.isArray(s.p) || !s.p.length || s.p.length > 30) return null;
+      if (!s || (s.ver !== undefined && s.ver !== LINK_VERSION) || !Array.isArray(s.p) || !s.p.length || s.p.length > 30) return null; // neuere Fassung: nicht raten
       const keys = Object.keys(CATEGORIES); // ältere Links haben weniger Regler: fehlende bleiben weg (cleanWeights ergänzt)
       const people = s.p.filter(Array.isArray).map(([n, ty, c, v, t2, times, mu, soft, mix, av]) => cleanPerson({
         times, mix, av,
@@ -733,7 +741,10 @@
       if (!people.length) return null;
       const map = { m: Array.isArray(s.m) ? s.m.filter(k => typeof k === 'string' && Object.hasOwn(CATEGORIES, k)) : [], mw: /^(g|\d{1,2})$/.test(s.mw) ? s.mw : 'g' };
       const favs = Array.isArray(s.fv) ? s.fv.filter(k => typeof k === 'string' && VOTE_KEY.test(k)).slice(0, 20) : [];
-      return { people, map, favs, votes: s.v ? root.StayMatch.cleanVotes(s.v) : {}, wishes: Array.isArray(s.w) ? s.w.filter(x => typeof x === 'string' && x.length <= 30).slice(0, 30) : null, fairness: s.f != null ? cleanFairness(+s.f / 100) : null,
+      const pct = v => Math.max(0, Math.min(100, Math.round(+v) || 0));
+      const results = (Array.isArray(s.t8) ? s.t8.slice(0, 8) : []).filter(x => Array.isArray(x) && str(x[0], 80) && Number.isFinite(x[1]) && Number.isFinite(x[2]) && Math.abs(x[1]) <= 85 && Math.abs(x[2]) <= 180)
+        .map(([name, lat, lon, total, scores]) => ({ name: str(name, 80), lat, lon, total: pct(total), scores: Array.isArray(scores) ? scores.slice(0, people.length).map(pct) : [] }));
+      return { people, map, favs, results, votes: s.v ? root.StayMatch.cleanVotes(s.v) : {}, wishes: Array.isArray(s.w) ? s.w.filter(x => typeof x === 'string' && x.length <= 30).slice(0, 30) : null, fairness: s.f != null ? cleanFairness(+s.f / 100) : null,
         form: { c: str(s.c, 80), i: day(s.i), o: day(s.o), b: Math.max(0, Math.min(1e6, +s.b || 0)), bm: str(s.bm, 10), r: shortVal(s.r), mc: shortVal(s.mc), mt: shortVal(s.mt), mf: shortVal(s.mf), so: shortVal(s.so), an: str(s.an, 80), k: Math.max(0, Math.min(10, Math.floor(+s.k) || 0)), y: Math.max(0, Math.min(5, Math.floor(+s.y) || 0)), bd: s.bd === true || s.bd === 1 } };
     } catch { return null; }
   }
@@ -965,7 +976,7 @@
     </article>`;
   }
 
-  root.StayMatch = { setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { initialsOf, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

@@ -267,7 +267,7 @@
     'Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.': 'Your previous group is saved as “Previous group” in your saved groups.',
     'Reise aus dem Link geladen. Die Suche startet gleich, du kannst dich danach selbst eintragen.': 'Trip loaded from the link. The search starts in a moment, and afterwards you can add yourself.',
     'Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.': 'The travel dates in the link were in the past, so we used default dates.',
-    'Der Link ist beschädigt oder zu alt.': 'The link is damaged or too old.',
+    'Der Link ist beschädigt oder neuer als diese Seite. Lade die Seite neu.': 'The link is damaged or newer than this page. Reload the page.',
     '✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für dich.': '✅ Plugin connected: on the Airbnb page you will see the top 3 for you right away.',
     '✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für euch.': '✅ Plugin connected: on the Airbnb page you will see the top 3 for you all right away.',
     'Vorschläge': 'Suggestions',
