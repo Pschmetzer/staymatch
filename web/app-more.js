@@ -198,7 +198,8 @@
 
   // ---------- Umweltzone und ZTL (R7-623): für die Anreise mit dem Auto, Abfrage erst beim Einschalten ----------
   const zoneBox = document.createElement('span');
-  zoneBox.innerHTML = `<label class="xcheck"><input type="checkbox" id="zonesOn" aria-describedby="zoneOut"> ${t('Umweltzone und ZTL für Autofahrer')}</label>`;
+  const zoneLabel = t('Umweltzone und ZTL für Autofahrer');
+  zoneBox.innerHTML = `<label class="xcheck"><input type="checkbox" id="zonesOn" aria-describedby="zoneOut"> ${zoneLabel}</label>`;
   $('pointOut').before(zoneBox);
   const zoneOut = document.createElement('p'); zoneOut.className = 'hint'; zoneOut.id = 'zoneOut'; zoneOut.setAttribute('role', 'status');
   $('pointOut').before(zoneOut);
