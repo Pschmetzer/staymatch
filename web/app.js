@@ -769,6 +769,7 @@ async function run(pick, auto) {
       setBusy.set(stepMsg(2, t2, !rows), 2, !rows, t2);
       if (!rows) {
         const release = keepAwake();
+        SM.overpassWait(signal).then(s => { if (s > 0 && !rows && runCtrl?.signal === signal) setBusy.note(t('Der OpenStreetMap-Server ist belegt. Ein Platz wird in etwa {s} s frei.', { s })); });
         try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.bytes(n)); }
         catch (e) {
           // Server nicht erreichbar: lieber ältere gespeicherte Daten mit Hinweis als gar nichts (abgebrochen heißt abgebrochen)

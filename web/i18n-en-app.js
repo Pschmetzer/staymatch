@@ -161,6 +161,7 @@
     'Nutze gespeicherte Daten für {name}': 'Using saved data for {name}',
     'Wir suchen in ganz {city}, nicht nur in diesem Viertel.': "We're searching all of {city}, not just this neighbourhood.",
     'Lade Orte in {name} aus OpenStreetMap': 'Loading places in {name} from OpenStreetMap',
+    'Der OpenStreetMap-Server ist belegt. Ein Platz wird in etwa {s} s frei.': 'The OpenStreetMap server is busy. A slot should be free in about {s} s.',
     'Server {i} antwortet langsam, frage zusätzlich Server {n} an.': 'Server {i} is slow to respond, also asking server {n}.',
     'empfangen': 'received',
     'Bewerte Viertel': 'Scoring neighbourhoods',

@@ -1020,7 +1020,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## V. Fehler- und Leerzustände 🟠
 845. 🟠 Offline erkennen (`navigator.onLine`) und vor der Suche klar sagen. (S)
-846. 🟠 Overpass-Status vorab abfragen (`/api/status`) und die Wartezeit schätzen. (S)
+846. [x] 🟠 Overpass-Status vorab abfragen (`/api/status`) und die Wartezeit schätzen. (S) [dc-task:3679081040] Status: PR. Der Viertel-Finder fragt parallel zur Abfrage /api/status und nennt die Wartezeit, wenn kein Platz frei ist.
 847. 🟠 Scheitert die Abfrage, ältere gespeicherte Daten der Stadt anbieten („von vor 3 Tagen“) statt nichts. (S)
 848. 🟠 Tippfehler bei Städten abfangen („Barcelno“ → „Barcelona?“), zumindest für die Vorab-Städte. (S)
 849. 🟠 Leerer Tab „Gefällt mir“ im Popup: kurz erklären, wo man 👍 setzt. (S)
