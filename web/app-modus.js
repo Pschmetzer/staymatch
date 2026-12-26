@@ -39,6 +39,14 @@
         stepFreeStation, stairs,
         kind(t('Bars und Clubs (abends oft laut)'), ['["amenity"~"^(bar|pub|nightclub)$"]'], x => has(x, 'amenity', 'bar', 'pub', 'nightclub'))],
     },
+    pets: {
+      label: t('🐕 Mit Hund'),
+      kinds: [
+        kind(t('Hundewiesen und -parks'), ['["leisure"="dog_park"]'], x => x.leisure === 'dog_park'),
+        kind(t('Tierärzte'), ['["amenity"="veterinary"]'], x => x.amenity === 'veterinary'),
+        kind(t('Orte, die Hunde erlauben'), ['["dog"~"^(yes|leashed)$"]'], x => has(x, 'dog', 'yes', 'leashed')),
+        kind(t('Tierbedarf'), ['["shop"="pet"]'], x => x.shop === 'pet')],
+    },
   };
 
   const box = document.createElement('div');

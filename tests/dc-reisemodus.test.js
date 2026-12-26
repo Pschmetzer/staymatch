@@ -78,3 +78,16 @@ test('Mit Kindern zählt Spielplätze, Wickeltische, stufenfreie Stationen und a
   for (const re of [/Spielplätze: 1/, /Wickelmöglichkeiten: 1/, /Stufenfreie Stationen: 1/, /Bars und Clubs \(abends oft laut\): 1/]) assert.match($('modeOut').children[0].textContent, re);
   assert.match(asked[0], /\["changing_table"="yes"\]/);
 });
+
+test('Mit Hund zählt Hundeparks und Tierärzte, ohne Wunsch-Knopf; neue Suche leert die Liste', dom, async () => {
+  const { w, $, choose } = await boot(q => [atFirst(q, { leisure: 'dog_park' }), atFirst(q, { amenity: 'veterinary', name: 'Praxis Pfote' }), atFirst(q, { dog: 'no' })]);
+  choose('pets'); $('modeGo').click();
+  await until(() => $('modeOut').children.length);
+  const first = $('modeOut').children[0].textContent;
+  assert.match(first, /Hundewiesen und -parks: 1/);
+  assert.match(first, /Tierärzte: 1 \(Praxis Pfote\)/);
+  assert.match(first, /Orte, die Hunde erlauben: 0/);
+  assert.equal($('modeWish').hidden, true);
+  await search(w, 'Prag');
+  assert.equal($('modeOut').children.length, 0);
+});
