@@ -12,6 +12,10 @@ export const MIN_SHARE = 0.7; // neue Datei braucht mindestens 70 % der Zeilen d
 export const COORD_DIGITS = 5;
 export const BBOX_DIGITS = 6;
 export const BBOX_MARGIN = 0.01; // Overpass-Mittelpunkte großer Flächen dürfen so weit über den Rand ragen
+export const WIDE_MARGIN = 0.06, RUNWAY_MARGIN = 0.11;
+// Zeilen, die auch außerhalb der Suchfläche zählen (siehe overpassQuery in core.js)
+export const wideMargin = (fields, r) => (r[fields.indexOf('aeroway')] === 'runway' ? RUNWAY_MARGIN : r[fields.indexOf('highway')] === 'motorway_junction' ? WIDE_MARGIN : null);
+export const isWide = (fields, r) => wideMargin(fields, r) !== null;
 export const NAME_WARN = 80; // längere Namen brechen in Popups und Stadtseiten um
 export const LICENSE = 'ODbL-1.0';
 export const ATTRIBUTION = '© OpenStreetMap-Mitwirkende';
@@ -45,16 +49,18 @@ export function normalizeRows(fields, rows, bbox) {
     // R7-711: Öffnungszeiten braucht nur die Montags-Warnung (Museen, Galerien, Attraktionen), sonst spart die Datei den Platz
     if ('opening_hours' in I && !/^(museum|gallery|attraction)$/.test(r[I.tourism])) r[I.opening_hours] = '';
     const lat = round(r[0], COORD_DIGITS), lon = round(r[1], COORD_DIGITS);
-    if (!(lat >= s - m && lat <= n + m && lon >= w - m && lon <= e + m)) { stats.outside++; continue; }
+    const far = wideMargin(fields, r), [my, mx] = far ? [far, far * 1.4] : [m, m]; // R7-626/630: Auffahrten und Startbahnen liegen oft außerhalb
+    if (!(lat >= s - my && lat <= n + my && lon >= w - mx && lon <= e + mx)) { stats.outside++; continue; }
     r[0] = lat; r[1] = lon;
     if ('name' in I) r[I.name] = cleanName(r[I.name]);
     // Übersetzte Namen nur behalten, wenn sie etwas anderes sagen (spart Platz)
     for (const f of ['name:de', 'name:en']) if (f in I) { const x = cleanName(r[I[f]]); r[I[f]] = x === r[I.name] ? '' : x; }
     if ('place' in I && r[I.place] && r[I.place] !== 'square' && !C.PLACE_TYPES.includes(r[I.place])) { r[I.place] = ''; stats.placeCleared++; }
     if ('wikidata' in I) r[I.wikidata] = r[I.wikidata] ? 1 : '';
+    if ('ref' in I && !(('aeroway' in I) && r[I.aeroway] === 'runway')) r[I.ref] = ''; // R7-630: nur die Bahnnummer wird gelesen
     // R7-712: Öffnungszeiten nur dort, wo die App sie liest (Läden, Restaurants, Märkte): spart Platz
     if ('opening_hours' in I && !r[I.shop] && !['restaurant', 'fast_food', 'marketplace'].includes(r[I.amenity])) r[I.opening_hours] = '';
-    if ('highway' in I && r[I.highway] !== 'pedestrian') r[I.highway] = ''; // R7-718: andere highway-Werte liest niemand
+    if ('highway' in I && !['pedestrian', 'motorway_junction'].includes(r[I.highway])) r[I.highway] = ''; // R7-718: andere highway-Werte liest niemand
     if ('stars' in I && r[I.tourism] !== 'hotel') r[I.stars] = ''; // I-646: nur Hotels
     if ('fee' in I) r[I.fee] = r[I.fee] === 'no' ? 'no' : ''; // R7-722: die App liest nur „kostet nichts“
     if ('playground' in I && !['splash_pad', 'water'].includes(r[I.playground])) r[I.playground] = ''; // R7-724: nur Wasser zählt

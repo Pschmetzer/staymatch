@@ -7,6 +7,11 @@
     'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
     'Das spricht dafür: {list}': 'In its favour: {list}',
     'Versorgung': 'Supplies',
+    'In Verlängerung einer Startbahn ({km} km): Fluglärm möglich, grob geschätzt.': 'In line with a runway ({km} km): aircraft noise possible, rough estimate.',
+    'Kirche im Umkreis von 150 m: Glockenläuten kann Langschläfer wecken.': 'Church within 150 m: bells may wake late sleepers.',
+    'Auffahrten/Parkhäuser': 'Motorway junctions/car parks',
+    'Autobahn-Auffahrt {km} km, Parkhäuser im Umkreis: {n}': 'Motorway junction {km} km, car parks nearby: {n}',
+    'Keine Autobahn-Auffahrt im Umkreis von 5 km, Parkhäuser im Umkreis: {n}': 'No motorway junction within 5 km, car parks nearby: {n}',
     'Bars': 'Bars',
     'Clubs': 'Clubs',
     '{name} vergleichen': 'Compare {name}',
@@ -116,6 +121,9 @@
     'Früh dunkel: Ankunft und Schlüsselübergabe möglichst im Hellen planen.': 'Dark early: plan arrival and key handover in daylight if you can.',
     'Lange hell: Verdunkelung im Schlafzimmer hilft beim Schlafen.': 'Light for a long time: blackout curtains in the bedroom help you sleep.',
     'Anreise am Sonntag: In manchen Ländern, etwa Deutschland, Österreich und der Schweiz, haben Läden dann zu. Vorher einkaufen.': 'Arriving on a Sunday: in some countries, such as Germany, Austria and Switzerland, shops are closed. Buy supplies beforehand.',
+    'Leitungswasser gilt hier amtlich als trinkbar: Flasche mitnehmen spart Plastik. In sehr alten Häusern lieber beim Gastgeber nachfragen.': 'Tap water here is officially safe to drink: bring a bottle and save plastic. In very old buildings, better ask your host.',
+    'Anreise am Sonntag: Hier sind fast alle Läden zu (Ausnahmen oft an Bahnhöfen). Vorher einkaufen.': 'Arriving on a Sunday: almost all shops here are closed (stations are often an exception). Buy supplies beforehand.',
+    'Anreise am Sonntag: Hier haben viele Läden zu. Besser vorher einkaufen.': 'Arriving on a Sunday: many shops here are closed. Better buy supplies beforehand.',
     'weniger {label}': 'less {label}',
     'mehr {label}': 'more {label}',
     'Bis Platz 1 fehlen {n} Punkt': '{n} point behind 1st place',
@@ -192,7 +200,7 @@
   };
   // Anzeigenamen aus core.js (Kategorien, Typen): dort nicht ändern, hier nur nachschlagen (kein t('…') mit Literal, daher nicht in keys)
   const core = {
-    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
+    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places', 'Auto': 'Car',
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
     '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
     '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker',

@@ -166,7 +166,8 @@
       : t('Diese Stelle: {total} von 100 ({verdict}), {rail}.', { total: a.group.total, verdict: SM.verdict(a.group.total), rail })
         + (v.ppl.length > 1 ? ' ' + v.ppl.map((p, i) => `${p.name}: ${a.group.scores[i]}`).join(' · ') : '')
         + (a.vetoes.length ? ' ' + t('Veto: {list}.', { list: a.vetoes.map(x => x.must ? t('{name}: ohne {label} in 500 m', x) : t('{name}: nie {label}', x)).join(', ') }) : '');
-    out.textContent = txt;
+    const zs = I.zonesAt(a, zonesNow());
+    out.textContent = txt + (zs.length ? ' ' + t('Liegt in: {list}. Einfahrt mit dem Auto kann ein Bußgeld kosten.', { list: zoneList(zs) }) : '');
     pin = window.L.circle([a.lat, a.lon], { radius: v.r, dashArray: '2 6', weight: 2, fillOpacity: 0.05, interactive: false }).addTo(map);
   }
   function drawHeat() {
@@ -254,6 +255,55 @@
   $('hotelsOn').onchange = drawHotels;
   $('hotelRetry').onclick = () => { $('hotelsOn').focus(); drawHotels(); };
   addEventListener('staymatch:render', () => { drawHotels().catch(e => console.debug(e)); });
+
+  // ---------- Umweltzone und ZTL (R7-623): für die Anreise mit dem Auto, Abfrage erst beim Einschalten ----------
+  const zoneBox = document.createElement('span');
+  const zoneLabel = t('Umweltzone und ZTL für Autofahrer');
+  zoneBox.innerHTML = `<label class="xcheck"><input type="checkbox" id="zonesOn" aria-describedby="zoneOut"> ${zoneLabel}</label>`;
+  $('pointOut').before(zoneBox);
+  const zoneOut = document.createElement('p'); zoneOut.className = 'hint'; zoneOut.id = 'zoneOut'; zoneOut.setAttribute('role', 'status');
+  $('pointOut').before(zoneOut);
+  const zoneCache = new Map();
+  let zoneLayer = null, zoneRun = 0;
+  const zoneName = z => z.name || (z.ztl ? t('Zufahrtsbeschränkung (ZTL)') : t('Umweltzone'));
+  const zoneList = zs => [...new Set(zs.map(zoneName))].join(', ');
+  async function loadZones(geo) {
+    const q = I.zoneQuery(geo.bbox, geo);
+    let err;
+    for (const url of window.StayMatchCore.OVERPASS_SERVERS) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (j.remark && !(j.elements || []).length) throw new Error(j.remark);
+        return I.parseZones(j.elements);
+      } catch (e) { err = e; } finally { clearTimeout(timer); }
+    }
+    throw err;
+  }
+  // Geladene Zonen der gezeigten Stadt (leer, solange der Haken aus ist)
+  const zonesNow = () => { const d = A.data(); return (d && $('zonesOn').checked && zoneCache.get(d.geo.bbox.join())) || []; };
+  async function drawZones() {
+    const v = A.view(), d = A.data(), run = ++zoneRun;
+    if (zoneLayer) zoneLayer.remove(); zoneLayer = null;
+    if (!$('zonesOn').checked || !v || !d || !map || !window.L) { zoneOut.textContent = ''; return; }
+    const key = d.geo.bbox.join();
+    let zones = zoneCache.get(key);
+    if (!zones) {
+      zoneOut.textContent = t('Zonen werden aus OpenStreetMap geladen …');
+      try { zones = await loadZones(d.geo); zoneCache.set(key, zones); }
+      catch (e) { if (run === zoneRun) { console.debug(e); zoneOut.textContent = t('Zonen konnten nicht geladen werden. Haken aus und wieder an versucht es erneut.'); } return; }
+      if (run !== zoneRun) return;
+    }
+    const inside = v.ranked.filter(a => I.zonesAt(a, zones).length).map(a => a.name);
+    zoneOut.textContent = !zones.length ? t('OpenStreetMap nennt hier keine Umweltzone oder ZTL. Das heißt nicht, dass es keine gibt.')
+      : t('In OpenStreetMap: {list}.', { list: zoneList(zones) }) + ' ' + (inside.length ? t('Darin liegen: {areas}.', { areas: inside.join(', ') }) : t('Kein Viertel der Liste liegt darin.'))
+        + ' ' + t('Einfahrt ohne passende Plakette oder Berechtigung kann ein Bußgeld kosten. Vor der Anreise beim Gastgeber nachfragen.');
+    zoneLayer = window.L.layerGroup(zones.flatMap(z => z.lines.map(l => window.L.polyline(l, { color: '#c2410c', weight: 2 }).bindTooltip(esc(zoneName(z)))))).addTo(map);
+  }
+  $('zonesOn').onchange = drawZones;
+  addEventListener('staymatch:render', () => { drawZones().catch(e => console.debug(e)); });
 
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
   const table = document.createElement('div'); table.id = 'compactTable'; table.hidden = true;

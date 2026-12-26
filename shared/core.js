@@ -26,30 +26,32 @@
     clubs: { label: 'Clubszene', short: 'Clubs', icon: '🪩', tags: [['amenity', 'nightclub']] },
     // Versorgung für Selbstkocher und Familien (R6-282)
     daily: { label: 'Alltag', short: 'Versorgung', icon: '🛒', tags: [['shop', 'supermarket'], ['shop', 'bakery'], ['amenity', 'pharmacy']] },
+    // Etappen-Viertel für Roadtrips (R7-626): Autobahn-Anschlussstellen und Parkhäuser; gewertet nach dem Weg zur nächsten Auffahrt
+    car: { label: 'Auto', short: 'Auffahrten/Parkhäuser', icon: '🚗', tags: [['highway', 'motorway_junction'], ['amenity', 'parking']] },
   };
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
   const PRESETS = {
-    party: { label: '🎉 Party', w: { party: 1, chill: 0.1, sights: 0.1, food: 0.4, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
-    chill: { label: '🌿 Chill', w: { party: -1, chill: 1, sights: 0.2, food: 0.5, transit: 0.2, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0 } },
-    sights: { label: '🏛️ Sightseeing', w: { party: 0.1, chill: 0.2, sights: 1, food: 0.4, transit: 0.7, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
-    foodie: { label: '🍝 Foodie', w: { party: 0.2, chill: 0.2, sights: 0.2, food: 1, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
-    family: { label: '👨‍👩‍👧 Familie', w: { party: -0.6, chill: 1, sights: 0.6, food: 0.6, transit: 0.5, shop: 0.2, sport: 0.1, kids: 1, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0.3 } },
-    nature: { label: '🌲 Natur', w: { party: -0.2, chill: 1, sights: 0.4, food: 0.3, transit: 0.2, shop: 0, sport: 0.2, kids: 0.2, arts: 0, photo: 0, lux: 0, clubs: -0.2, daily: 0 } },
-    shopping: { label: '🛍️ Shopping', w: { party: 0, chill: 0.2, sights: 0.2, food: 0.4, transit: 0.4, shop: 1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 } },
-    sport: { label: '🏃 Sport', w: { party: -0.1, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.1, daily: 0 } },
-    culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0, lux: 0, clubs: -0.1, daily: 0 } },
-    photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1, lux: 0, clubs: 0, daily: 0 } },
-    daily: { label: '🛒 Alltag', w: { party: 0, chill: 0.2, sights: 0.1, food: 0.4, transit: 0.5, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 1 } },
-    romantic: { label: '🕯️ Romantik', w: { party: -0.5, chill: 0.9, sights: 0.7, food: 0.8, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0.4, photo: 0.6, lux: 0, clubs: -0.2, daily: 0 } },
-    nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0, clubs: 0.4, daily: 0 } },
-    earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0, clubs: -0.3, daily: 0 } },
-    backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
-    luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8, clubs: -0.2, daily: 0 } },
+    party: { label: '🎉 Party', w: { party: 1, chill: 0.1, sights: 0.1, food: 0.4, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0, car: 0 } },
+    chill: { label: '🌿 Chill', w: { party: -1, chill: 1, sights: 0.2, food: 0.5, transit: 0.2, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0, car: 0 } },
+    sights: { label: '🏛️ Sightseeing', w: { party: 0.1, chill: 0.2, sights: 1, food: 0.4, transit: 0.7, shop: 0.1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0, car: 0 } },
+    foodie: { label: '🍝 Foodie', w: { party: 0.2, chill: 0.2, sights: 0.2, food: 1, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0, car: 0 } },
+    family: { label: '👨‍👩‍👧 Familie', w: { party: -0.6, chill: 1, sights: 0.6, food: 0.6, transit: 0.5, shop: 0.2, sport: 0.1, kids: 1, arts: 0, photo: 0, lux: 0, clubs: -0.3, daily: 0.3, car: 0 } },
+    nature: { label: '🌲 Natur', w: { party: -0.2, chill: 1, sights: 0.4, food: 0.3, transit: 0.2, shop: 0, sport: 0.2, kids: 0.2, arts: 0, photo: 0, lux: 0, clubs: -0.2, daily: 0, car: 0 } },
+    shopping: { label: '🛍️ Shopping', w: { party: 0, chill: 0.2, sights: 0.2, food: 0.4, transit: 0.4, shop: 1, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0, car: 0 } },
+    sport: { label: '🏃 Sport', w: { party: -0.1, chill: 0.5, sights: 0.1, food: 0.3, transit: 0.3, shop: 0, sport: 1, kids: 0, arts: 0, photo: 0, lux: 0, clubs: -0.1, daily: 0, car: 0 } },
+    culture: { label: '🎭 Kultur', w: { party: -0.1, chill: 0.3, sights: 0.6, food: 0.5, transit: 0.6, shop: 0.1, sport: 0, kids: 0, arts: 1, photo: 0, lux: 0, clubs: -0.1, daily: 0, car: 0 } },
+    photos: { label: '📸 Fotospots', w: { party: 0, chill: 0.3, sights: 0.4, food: 0.3, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0.2, photo: 1, lux: 0, clubs: 0, daily: 0, car: 0 } },
+    daily: { label: '🛒 Alltag', w: { party: 0, chill: 0.2, sights: 0.1, food: 0.4, transit: 0.5, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 1, car: 0 } },
+    romantic: { label: '🕯️ Romantik', w: { party: -0.5, chill: 0.9, sights: 0.7, food: 0.8, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0.4, photo: 0.6, lux: 0, clubs: -0.2, daily: 0, car: 0 } },
+    nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0, clubs: 0.4, daily: 0, car: 0 } },
+    earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0, clubs: -0.3, daily: 0, car: 0 } },
+    backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0, car: 0 } },
+    luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8, clubs: -0.2, daily: 0, car: 0 } },
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
-  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'library'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water'], ['tourism', 'apartment'], ['tourism', 'guest_house'], ['tourism', 'hotel']];
+  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'place_of_worship'], ['amenity', 'library'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water'], ['tourism', 'apartment'], ['tourism', 'guest_house'], ['tourism', 'hotel'], ['aeroway', 'runway']];
   // @web-only-end
 
   // Radien in Metern
@@ -91,9 +93,9 @@
   const FEW_AREAS = 10;
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'fee', 'stars'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'wikidata', 'religion', 'bells', 'aeroway', 'ref', 'name:de', 'name:en', 'fee', 'stars'];
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'name:de', 'name:en', 'fee', 'playground', 'stars'];
+  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'name:de', 'name:en', 'fee', 'playground', 'stars', 'religion', 'bells', 'aeroway', 'ref'];
 
   // @web-only-end
   function distM(a, b) {
@@ -124,6 +126,7 @@
   // Stadtname für den Index der vorab geladenen Städte: klein, ohne Akzente, Satzzeichen bleiben
   const normCity = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
+  const WIDE = [0.05, 0.07]; // Grad Breite, Länge: Zugabe zur Suchfläche für Orte, die außerhalb zählen
   function overpassFilter(type, key, values) {
     return values.length === 1 ? `${type}["${key}"="${values[0]}"]` : `${type}["${key}"~"^(${values.join('|')})$"]`;
   }
@@ -136,10 +139,18 @@
       const values = [];
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
       for (const [k, v] of EXTRA_TAGS) if (k === key && !values.includes(v)) values.push(v);
-      lines.push(overpassFilter(type, key, values));
+      // Parkplätze und Auffahrten brauchen eigene Zeilen (unten): alle Parkplätze wären viel zu viele
+      const plain = values.filter(v => !(key === 'amenity' && v === 'parking') && !(key === 'highway' && v === 'motorway_junction'));
+      if (plain.length) lines.push(overpassFilter(type, key, plain));
     }
+    // R7-626: nur Parkhäuser und Tiefgaragen; Auffahrten auch etwas außerhalb der Fläche (ca. 5 km), dort liegen sie meist
+    const wide = [bbox[0] - WIDE[0], bbox[1] - WIDE[1], bbox[2] + WIDE[0], bbox[3] + WIDE[1]].map(x => x.toFixed(4)).join(',');
+    const extra = [`nwr["amenity"="parking"]["parking"~"^(multi-storey|underground)$"]["access"!~"^(private|no)$"](${b});`, `node["highway"="motorway_junction"](${wide});`];
+    // R7-630: Startbahnen bis ca. 10 km außerhalb, ihre Einflugschneise reicht in die Stadt
+    const far = [bbox[0] - 2 * WIDE[0], bbox[1] - 2 * WIDE[1], bbox[2] + 2 * WIDE[0], bbox[3] + 2 * WIDE[1]].map(x => x.toFixed(4)).join(',');
+    extra.push(`way["aeroway"="runway"](${far});`);
     const cols = FIELDS.slice(2).map(f => (f.includes(':') ? `"${f}"` : f)).join(','); // Spalten mit „:“ brauchen Anführungszeichen
-    return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
+    return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${[...lines.map(l => `    ${l}(${b});`), ...extra.map(l => '    ' + l)].join('\n')}\n  );out center qt;`;
   }
 
   // Nominatim-Suche. lang: accept-language-Parameter; App und Vorabladen nutzen ihn beide, so kommen dieselben Stadtnamen.
@@ -249,7 +260,7 @@
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
       for (const cat of categoriesOf(t)) raw.push({ lat, lon, cat, name: t.name, tags: t });
-      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name, ...(t.stars ? { stars: t.stars } : {}) });
+      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name, ...(t.stars ? { stars: t.stars } : {}), ...(k === 'aeroway' || v === 'place_of_worship' ? { tags: t } : {}) });
     }
     // R6-282: ältere Daten haben einzelne Bäcker oder Supermärkte nur zufällig (über andere Spalten), Apotheken werden auch ohne
     // „Alltag“ abgefragt (zur Anzeige). Erst Supermärkte in nennenswerter Zahl zeigen, dass die Kategorie erhoben wurde.

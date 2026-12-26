@@ -163,7 +163,32 @@
     return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xml(`StayMatch ${city}`)}</name><description>${xml(ATTRIBUTION)}</description>\n${marks}\n</Document></kml>\n`;
   }
 
-  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, lodging, hotelStars, shaky, STAB_JUMP, toGeoJSON, toKML, MIN_PLACES };
+  // R7-623: Umweltzonen und ZTL. Abfrage erst auf Wunsch; is_in findet auch Zonen, die größer sind als die Suchfläche.
+  const ZONE_RE = '^(low_emission_zone|limited_traffic_zone)$';
+  function zoneQuery([s, w, n, e], { lat, lon }) {
+    const f = `["boundary"~"${ZONE_RE}"]`, b = [s, w, n, e].map(x => x.toFixed(4)).join(',');
+    return `[out:json][timeout:25];is_in(${lat.toFixed(4)},${lon.toFixed(4)})->.c;(nwr${f}(${b});way(pivot.c)${f};rel(pivot.c)${f};);out geom;`;
+  }
+  // Antwort → [{name, ztl, lines: [[[lat, lon], …], …]}]
+  function parseZones(elements) {
+    return (elements || []).map(el => {
+      const ways = el.type === 'relation' ? (el.members || []).filter(m => m.type === 'way') : el.type === 'way' ? [el] : [];
+      const lines = ways.map(w => (w.geometry || []).filter(Boolean).map(p => [p.lat, p.lon])).filter(l => l.length > 1);
+      return { name: el.tags?.name || '', ztl: el.tags?.boundary === 'limited_traffic_zone', lines };
+    }).filter(z => z.lines.length);
+  }
+  // Gerade Zahl Schnitte = außen. Alle Teilstücke zusammen: Löcher und in Stücke geteilte Ränder stimmen so ohne Zusammensetzen.
+  function inZone(p, zone) {
+    let inside = false;
+    for (const l of zone.lines) for (let i = 1; i < l.length; i++) {
+      const [ay, ax] = l[i - 1], [by, bx] = l[i];
+      if ((ay > p.lat) !== (by > p.lat) && p.lon < ax + (p.lat - ay) / (by - ay) * (bx - ax)) inside = !inside;
+    }
+    return inside;
+  }
+  const zonesAt = (p, zones) => zones.filter(z => inZone(p, z));
+
+  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, lodging, hotelStars, shaky, STAB_JUMP, toGeoJSON, toKML, MIN_PLACES, zoneQuery, parseZones, zonesAt };
   root.StayMatchInsights = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

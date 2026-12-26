@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Auto, Lärm und Anreise (R7-622 bis R7-630)
+- Viertel-Finder: Hinweis zum Leitungswasser je Land; der Sonntags-Hinweis richtet sich jetzt nach dem Land.
+- Viertel-Finder: Haken „Umweltzone und ZTL für Autofahrer“ zeigt Zonen aus OpenStreetMap und nennt betroffene Viertel.
+- Viertel-Finder: neue Kategorie „Auto“ (Autobahn-Auffahrt, Parkhäuser), dazu Hinweise auf Kirchenglocken und Flugschneisen. Bei vorab geladenen Städten erst nach dem nächsten Datenabruf.
+- Plugin: Mit Wunsch „Parkplatz“ wird die Tagesgebühr auf den Reisepreis gerechnet; eine Garage zählt mehr als ein Straßenparkplatz.
+
 ### Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)
 - Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.
 - Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.
