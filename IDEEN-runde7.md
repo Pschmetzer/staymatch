@@ -877,7 +877,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Events und Preisspitzen
 
 640. **R7-640** 💡 **Ungewöhnlich teuer erkannt** Liegt der Seitenmedian deutlich über deinen früheren Suchen in derselben Stadt: „heute 1,8× teurer als bei deiner letzten Suche, vielleicht ein Event“. Pool und Verlauf (pool.js). (M) [x] Bereits auf main: priceHistoryNotes (extension/extras.js) meldet ab dem 1,5-Fachen der letzten Suche in derselben Stadt „… vielleicht ein Event oder Feiertag“ (Verlauf in priceLog, content-search.js). [dc-task:0362118773]
-641. **R7-641** 💡 **Silvester und Feiertage** Um Silvester Hausregeln strenger lesen (Partyverbot, Kaution, Mindestnächte) und gesammelt zeigen. `houseRules`. (S)
+641. **R7-641** 💡 **Silvester und Feiertage** Um Silvester Hausregeln strenger lesen (Partyverbot, Kaution, Mindestnächte) und gesammelt zeigen. `houseRules`. (S) [x] Silvester-Zeile gab es (Partyverbot, Kaution, keine Besucher); ergänzt um Mindestnächte. [dc-task:3396848491]
 
 ### Mehrere Städte und Roadtrip
 

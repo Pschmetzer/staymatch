@@ -348,12 +348,20 @@
 
   // ---------- Alles auf einmal für die Unterkunftsseite ----------
   // sec: { desc, rules, amen, host, book }  (reine Texte)
+  // R7-641: Mindestaufenthalt aus Hausregeln, Beschreibung oder Buchungsbereich (nur Angaben von 2 bis 30 Nächten)
+  function minNights(text) {
+    const m = S(text).match(/(?:mindestaufenthalt|mindestbuchung|mindestens|minimum stay|min(?:imum|\.)? of|séjour minimum|estancia mínima|soggiorno minimo)(?:\s+(?:von|of|beträgt|is|de|di))?[\s:]*(\d{1,2})\s*(?:nächte|nachte|nights?|nuits?|noches?|notti)/i)
+      || S(text).match(/(\d{1,2})[\s-]*(?:nächte|nights?)\s+(?:mindestaufenthalt|minimum)/i);
+    const n = m ? +m[1] : 0;
+    return n >= 2 && n <= 30 ? n : null;
+  }
+
   function roomExtras(sec = {}) {
     const all = [sec.desc, sec.rules, sec.amen].map(S).join('\n');
     const f = features(S(sec.amen) + '\n' + S(sec.desc));
     return {
       features: f, kitchen: kitchenLevel(f, all), coffee: coffee(all),
-      deposit: deposit(all), extraGuest: extraGuestFee(all + '\n' + S(sec.book)), onSite: onSiteCosts(all), chores: checkoutChores(S(sec.rules) + '\n' + S(sec.desc)),
+      minNights: minNights(all + '\n' + S(sec.book)), deposit: deposit(all), extraGuest: extraGuestFee(all + '\n' + S(sec.book)), onSite: onSiteCosts(all), chores: checkoutChores(S(sec.rules) + '\n' + S(sec.desc)),
       fees: fees(sec.book), parking: parkingInfo(all), passRoom: PASS_ROOM.test(all), hostNear: HOST_NEAR.test(all), floors: FLOORS.test(all), loft: LOFT.test(all),
       seats: diningSeats(all), dishes: dishesFor(all), bedWidth: bedWidth(all), area: area(all) || sqft(all), floor: floorInfo(sec.desc),
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)), smokingOutside: SMOKING_OUTSIDE.test(S(sec.rules)),
@@ -504,7 +512,7 @@
       const md = String(ctx.checkin).slice(5, 10), nights = ctx.nights || 1;
       const end = new Date(Date.parse(ctx.checkin) + nights * 864e5).toISOString().slice(5, 10);
       const coversNye = md <= '12-31' && md >= '12-20' && end >= '01-01' && end <= '01-15';
-      if (coversNye) { const s = [ctx.noParties && tr('extras.nye.noParties'), x.deposit && tr('extras.depositShort', { amount: money(x.deposit.amount, x.deposit.currency) }), x.noVisitors && tr('extras.nye.noVisitors')].filter(Boolean); if (s.length) warn.push(tr('extras.nye.line', { list: jn(s) })); }
+      if (coversNye) { const s = [ctx.noParties && tr('extras.nye.noParties'), x.deposit && tr('extras.depositShort', { amount: money(x.deposit.amount, x.deposit.currency) }), x.noVisitors && tr('extras.nye.noVisitors'), x.minNights > 1 && tr('extras.nye.minNights', { n: x.minNights })].filter(Boolean); if (s.length) warn.push(tr('extras.nye.line', { list: jn(s) })); }
     }
     if ((ctx.nights || 0) >= 28) info.push(tr('extras.longStay'));
     const dl = ctx.lat != null && ctx.checkin ? dayLength(ctx.lat, ctx.checkin) : null;
