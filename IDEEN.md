@@ -184,7 +184,7 @@ Ideen dazu:
 147. 🟠 Berechnung in einen Web Worker, damit die Seite nicht einfriert. (S)
 148. 🟠 Cache in IndexedDB statt `localStorage` (größer, asynchron). (S)
 149. 🟠 Cache komprimiert speichern (CompressionStream). (S)
-150. 🟠 Serverseitiger Cache auf Vercel (Funktion + Blob/Runtime-Cache), dann fragt nicht jeder Nutzer Overpass ab. (M)
+150. [x] 🟠 Serverseitiger Cache auf Vercel (Funktion + Blob/Runtime-Cache), dann fragt nicht jeder Nutzer Overpass ab. (M) Status: PR, siehe 438
 151. 🟠 Overpass-Abfrage aufteilen: erst Viertel, dann POIs nur um die Viertel. (S)
 152. 🟠 Leaflet nur laden, wenn Ergebnisse da sind. (S)
 153. 🟠 Cache-Header für statische Dateien in `vercel.ts`. (S)
@@ -532,7 +532,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 435. 🟠 Sicherheitsgefühl-Datenquellen je Stadt prüfen (offene Kriminalitätsdaten). Mit klarem Hinweis, dass es grob ist. (L)
 436. 🟡 (teils: Skript und App-Anbindung fertig, Daten noch nicht geladen (Overpass war zu langsam)) 🟠 Daten vorab für 50 Städte als statische Dateien (komprimiert, ~150 KB statt 1,5 MB). Dann ist das Ergebnis sofort da und Overpass wird entlastet. (M) Status: offen – 18 Städte liegen vor; der Abruf der weiteren Städte scheitert hier, weil overpass-api.de von dieser Umgebung aus gesperrt ist. Lokal: `node scripts/prefetch-cities.mjs --resume` nach Ergänzen von scripts/cities.json [dc-task:0909267004]
 437. 🟠 Nächtliche Aktualisierung dieser Städte per GitHub Action. (M)
-438. 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M)
+438. [x] 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M) Status: PR, `web/api/overpass.js` mit CDN-Cache von Vercel statt Blob (kein Speicher anzulegen, keine Kosten) [dc-task:3896981383]
 439. 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)
 440. 🟠 Viertelgrenzen als Fläche (Relationen) statt Mittelpunkt, damit „Orte im Viertel“ stimmt. (M)
 441. 🟠 Orte pro Typ nach Qualität gewichten: Bars mit Website/Öffnungszeiten zählen mehr als Eintragsleichen. (M)
@@ -576,16 +576,16 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 ## F. Neue Features für die Nutzerinnen 💡
 
 475. ✅ 🟢 **Gruppen-Link ohne Konto:** Jede Person öffnet einen Link und wählt ihren Typ selbst. Daten wandern verschlüsselt in der URL (Fragment `#…`), kein Server nötig. (M)
-476. 🟢 Abstimmung über die Top-Viertel mit Daumen und Rangliste, ebenfalls über Link. (M)
-477. 🟢 „Quiz statt Typ“: 5 Fragen („Freitag, 23 Uhr, du bist …“) erzeugen das Profil. (S)
-478. 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M)
-479. 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M)
+476. [x] 🟢 Abstimmung über die Top-Viertel mit Daumen und Rangliste, ebenfalls über Link. (M) Status: schon im offenen PR #308 (Daumen und Rangliste, Stimmen per Link), hier nicht doppelt gebaut [dc-task:4053178014]
+477. [x] 🟢 „Quiz statt Typ“: 5 Fragen („Freitag, 23 Uhr, du bist …“) erzeugen das Profil. (S) Status: schon im offenen PR #308 (5-Fragen-Quiz), hier nicht doppelt gebaut [dc-task:3966154745]
+478. [x] 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M) Status: bereits auf main (Kasten „Gegenspieler“ in web/app-more.js, R5-160: Paar mit den verschiedensten Wünschen und vermittelndes Viertel) [dc-task:2755824405]
+479. [x] 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M) Status: schon im offenen PR #308 (Split-Stay), hier nicht doppelt gebaut [dc-task:1188898994]
 480. [x] 🟢 Kostenaufteilung nach Zimmergröße („Zimmer-Auktion“). (M) Status: PR, siehe 237 [dc-task:2264555562]
-481. 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S)
+481. [x] 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S) Status: bereits auf main (/planen „Zimmer: wer schläft wo“: Paare, Schnarcher, Leichtschläfer, Frühaufsteher, Nachteulen) [dc-task:2383047397]
 482. [x] 🟢 Budget pro Person verschieden („Tom kann nur 120 €“). (S) Status: PR, siehe 240 [dc-task:2915809912]
 483. [x] 🟢 Anreise aus verschiedenen Städten, günstigster gemeinsamer Zeitraum. (L) Status: PR, siehe 241 und 243 [dc-task:2689217132]
-484. 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M)
-485. 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M)
+484. [x] 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M) Status: PR; die Umfrage auf /planen war schon da (IDEEN 243), neu ist die Kalenderansicht [dc-task:3047072750]
+485. [x] 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M) Status: schon im offenen PR #324 (Unterkunft, Anreise, Essen, Ausgehen pro Person), hier nicht doppelt gebaut [dc-task:1386377709]
 486. 🟢 Aktivitätenplan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (L)
 487. 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M)
 488. 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M)
@@ -623,9 +623,9 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 517. 🟠 Playwright-Test der Web-App mit festen Testdaten, damit Overpass nicht gebraucht wird. (M)
 518. 🟠 Lighthouse in CI. (S)
 519. 🟠 Dependabot für die wenigen Abhängigkeiten (nach dem Selbst-Hosten ohnehin kaum welche). (S)
-520. 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S)
+520. [x] 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S) Status: bereits auf main (.github/ISSUE_TEMPLATE/plugin-erkennt-seite-nicht.yml mit Anleitung zum Kopieren ohne persönliche Daten) [dc-task:0193217364]
 521. ✅ 🟠 `CONTRIBUTING.md` mit „So testest du lokal“, `CODE_OF_CONDUCT.md`, `SECURITY.md`. (S)
-522. 🟠 `CHANGELOG.md` und Versionsschema. (S)
+522. [x] 🟠 `CHANGELOG.md` und Versionsschema. (S) Status: bereits auf main (CHANGELOG.md mit Versionsschema x.y.z im Kopf, scripts/bump-version.mjs, Ablauf in CONTRIBUTING.md) [dc-task:2321570374]
 523. 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S)
 524. 🟠 README mit GIF der Demo und Live-Link ganz oben. (S)
 525. 🟠 Gemeinsamen Code (Gewichte, Distanzfunktion) einmal pflegen und beim Bauen in Web und Plugin einsetzen. (S)

@@ -766,28 +766,31 @@
   // network = kein Kontakt (fetch lehnt mit TypeError ab), server = Dienst antwortet falsch oder zu langsam, empty = nichts gefunden
   const failure = (kind, message, extra) => Object.assign(new Error(message), { kind }, extra);
   const errorKind = e => e && e.kind ? e.kind : e && e.name === 'AbortError' ? 'abort' : 'server';
-  async function overpassFetch(bbox, outer, onTry, { f = (...a) => fetch(...a), stagger = 20000, total = 130000, onBytes } = {}) { // jeder Server hat ca. 90 s
+  async function overpassFetch(bbox, outer, onTry, { f = (...a) => fetch(...a), stagger = 20000, total = 130000, onBytes, proxy } = {}) { // jeder Server hat ca. 90 s
     const q = C.overpassQuery(bbox);
     const ctrl = new AbortController();
     const timeout = setTimeout(() => ctrl.abort(), total);
     const stop = () => ctrl.abort();
     if (outer) outer.addEventListener('abort', stop, { once: true });
     let next = Promise.resolve();
-    const tries = C.OVERPASS_SERVERS.map((url, i) => {
+    // Eigener Cache (web/api/overpass.js) zuerst; die öffentlichen Server erst bei seinem Fehler oder nach längerem Warten
+    const own = proxy ? 1 : 0;
+    const urls = proxy ? [`${proxy}?bbox=${bbox.map(x => x.toFixed(4)).join(',')}`, ...C.OVERPASS_SERVERS] : C.OVERPASS_SERVERS;
+    const tries = urls.map((url, i) => {
       const prev = next;
       let release;
       next = new Promise(r => { release = r; });
       return (async () => {
-        if (i) { await Promise.race([prev, new Promise(r => setTimeout(r, stagger * i))]); if (ctrl.signal.aborted) throw new Error('abgebrochen'); if (onTry) onTry(i); }
+        if (i) { await Promise.race([prev, new Promise(r => setTimeout(r, stagger * (i + own)))]); if (ctrl.signal.aborted) throw new Error('abgebrochen'); if (onTry && i > own) onTry(i - own); }
         try {
-          const r = await f(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctrl.signal });
+          const r = await f(url, i < own ? { signal: ctrl.signal } : { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctrl.signal });
           let text = '';
           if (onBytes && r.ok && r.body && r.body.getReader) { // mitzählen statt blind warten
             const rd = r.body.getReader(), td = new TextDecoder(); let n = 0;
             for (let c; !(c = await rd.read()).done;) { n += c.value.length; text += td.decode(c.value, { stream: true }); onBytes(n); }
             text += td.decode();
           } else text = await r.text();
-          if (!r.ok || !text.startsWith('@lat')) throw new Error(`${new URL(url).host}: ${r.status}`);
+          if (!r.ok || !text.startsWith('@lat')) throw new Error(`${i < own ? proxy : new URL(url).host}: ${r.status}`);
           return text;
         } catch (e) { release(); throw e; }
       })();
@@ -797,8 +800,9 @@
       return C.rowsToTags(C.FIELDS, C.parseOverpassCsv(text).rows); // ohne CSV-Anführungszeichen
     } catch (e) {
       if (outer && outer.aborted) throw new DOMException('Abgebrochen', 'AbortError');
-      const codes = (e.errors || []).map(x => String(x.message).split(': ').pop());
-      if ((e.errors || []).length && e.errors.every(x => x instanceof TypeError)) throw failure('network', 'network');
+      const errors = (e.errors || []).slice(own); // die Meldung richtet sich nach den öffentlichen Servern, nicht nach dem Cache
+      const codes = errors.map(x => String(x.message).split(': ').pop());
+      if (errors.length && errors.every(x => x instanceof TypeError)) throw failure('network', 'network');
       const busy = codes.some(c => c === '429' || c === '504' || c === '503'), bad = codes.find(c => /^4\d\d$/.test(c) && c !== '429');
       throw failure('server', busy ? t('Die kostenlosen OpenStreetMap-Server sind gerade überlastet (Fehler 429/504). Das passiert zu Stoßzeiten. Meist klappt es nach 1–2 Minuten.')
         : bad ? t('Die OpenStreetMap-Server haben die Abfrage abgelehnt (Fehler {code}). Bitte später nochmal versuchen oder eine andere Stadt wählen.', { code: bad })

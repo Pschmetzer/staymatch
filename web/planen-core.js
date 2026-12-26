@@ -292,6 +292,22 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
     return out;
   }
 
+  // Kalender zur Umfrage: je Monat mit mindestens einer freien Nacht die Tage und wer in dieser Nacht kann (Anreisetag zählt, Abreisetag nicht).
+  // lead = leere Felder vor dem 1. (Woche ab Montag).
+  function calendar(people, maxMonths = 6) {
+    const free = new Map();
+    people.forEach((ranges, i) => {
+      for (const [a, b] of ranges) if (nightsBetween(a, b)) for (let d = a, k = 0; k < 370 && d < b; d = addDays(d, 1), k++) (free.get(d) || free.set(d, new Set()).get(d)).add(i);
+    });
+    return [...new Set([...free.keys()].map(d => d.slice(0, 7)))].sort().slice(0, maxMonths).map(month => {
+      const first = new Date(month + '-01T12:00:00Z'), length = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+      return { month, lead: (first.getUTCDay() + 6) % 7, days: Array.from({ length }, (_, k) => {
+        const date = `${month}-${String(k + 1).padStart(2, '0')}`;
+        return { date, who: [...(free.get(date) || [])].sort((x, y) => x - y) };
+      }) };
+    });
+  }
+
   // Zwei Stände desselben Plans zusammenführen (Antwort aus dem Gruppenchat): Einträge nach Kennung vereinen, der Link gilt.
   function merge(mine, shared) {
     const byId = (a = [], b = [], keep) => [...a.map(x => { const y = b.find(z => z.id === x.id); return y ? (keep ? keep(x, y) : y) : x; }), ...b.filter(y => !a.some(x => x.id === y.id))].slice(0, 100);
@@ -338,7 +354,7 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
     return out;
   }
 
-  const api = { packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  const api = { packingList, dateWindows, calendar, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
