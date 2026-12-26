@@ -486,6 +486,7 @@ export function renderSitemap(cities) {
   // Hilfe-Seiten DE/EN (von Hand gepflegt), gegenseitig per hreflang verbunden
   const helpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/hilfe"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/help"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/hilfe"/>\n  `;
   for (const p of ['hilfe', 'en/help']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${helpAlt}</url>`);
+  fixed.push(`  <url><loc>${BASE}/neu</loc></url>`); // „Was ist neu“, nur deutsch
   // Je Stadt deutsche und englische Seite, gegenseitig per hreflang verbunden (Sitemap-Form der Alternativen)
   const alt = c => `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/staedte/${c.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/cities/${c.enSlug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/staedte/${c.slug}"/>\n  `;
   const pages = cities.flatMap(c => [

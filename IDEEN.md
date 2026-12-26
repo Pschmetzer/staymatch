@@ -570,7 +570,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 470. [x] 🟠 Footer: Datenschutz, Impressum, GitHub, Lizenzen. (S) Status: erledigt, bereits auf main (Footer von `/` und `/en` mit Datenschutz, Impressum, GitHub, Lizenzen) [dc-task:1448645243]
 471. ✅ 🟠 404-Seite im gleichen Stil. (S)
 472. [rejected: Startseite und Datenschutzerklärung versprechen „kein Tracking, keine Analysedienste“; Vercel Web Analytics müsste der Betreiber im Vercel-Projekt einschalten, Plausible braucht ein Konto; erst der Betreiber entscheidet, ob das Versprechen geändert wird] 🟠 Einfache, cookielose Statistik (Vercel Web Analytics oder Plausible), mit Hinweis in der Datenschutzerklärung. (S) [dc-task:3444977383]
-473. 🟠 „Was ist neu“-Seite aus dem `CHANGELOG.md`. (S)
+473. [x] 🟠 „Was ist neu“-Seite aus dem `CHANGELOG.md`. (S) Status: PR (Seite `/neu`, erzeugt von `scripts/build-feed.mjs` aus dem CHANGELOG; nur deutsch wie der CHANGELOG, im englischen Footer so gekennzeichnet) [dc-task:0120525286]
 474. 🟠 Preisvergleich „StayMatch vs. alles per Hand“ ersetzen durch ehrliche Zeitersparnis, erst nach Messung mit echten Nutzerinnen. (—)
 
 ## F. Neue Features für die Nutzerinnen 💡
