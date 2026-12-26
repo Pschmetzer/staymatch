@@ -315,7 +315,7 @@ Ideen dazu:
 263. 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M)
 264. 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S)
 265. 🟢 Supermarkt-Liste für die Ankunft. (S)
-266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S)
+266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S) Status: PR – Abschnitt „Ankunft & Sicherheit“ im Viertel-Finder (`web/app-way.js`) [dc-task:1816524706]
 267. 🟢 Sprach-Spickzettel für die Gruppe. (S)
 268. 🟢 Trinkgeld- und Benimm-Regeln je Land. (S)
 269. 🟢 Lokale Events im Zeitraum (Konzerte, Märkte, Fußballspiele). (M)

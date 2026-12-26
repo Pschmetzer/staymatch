@@ -1,0 +1,59 @@
+// Ankunft & Sicherheit (IDEEN 266, 277–280): reine Funktionen und die Seite mit nachgestellten Overpass-Antworten
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { JSDOM } = require('jsdom');
+const web = path.join(__dirname, '..', 'web');
+const W = require('../web/app-way.js');
+
+const AREA = { name: 'Gràcia', lat: 41.4, lon: 2.16 };
+const view = { geo: { name: 'Barcelona' }, ranked: [AREA] };
+
+// Seite mit nachgestelltem App-Zustand; reply(query) liefert die Overpass-Elemente
+function boot(reply, { data = { pois: [] }, checkin = '2027-05-07', checkout = '2027-05-11', v = view } = {}) {
+  const dom = new JSDOM(`<input id="checkin" value="${checkin}"><input id="checkout" value="${checkout}"><input type="checkbox" id="flexOn"><input id="kids" value="0"><div id="excluded"></div>`, { runScripts: 'outside-only', url: 'https://staymatch.pro/app' });
+  const w = dom.window;
+  for (const f of ['core.js', 'i18n.js', 'scoring.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8'));
+  w.queries = [];
+  w.fetch = async (url, o) => {
+    const q = decodeURIComponent(o.body.slice(5)); w.queries.push(q);
+    const elements = await reply(q);
+    return { ok: true, json: async () => ({ elements }) };
+  };
+  w.SMApp = { view: () => v, data: () => data, people: () => [{ name: 'Du' }, { name: 'Lena' }], cityId: () => 'barcelona' };
+  w.eval(fs.readFileSync(path.join(web, 'app-way.js'), 'utf8'));
+  return w;
+}
+const tick = () => new Promise(r => setTimeout(r, 10));
+const button = (w, sel, i = 0) => w.document.querySelectorAll(sel + ' button')[i];
+
+test('266: Notrufnummern je Land, unbekannte Stadt bekommt nur 112', () => {
+  assert.deepEqual(W.emergencyFor('wien'), { cc: 'at', general: '112', police: '133', ambulance: '144', fire: '122' });
+  assert.deepEqual(W.emergencyFor('nirgendwo'), { cc: null, general: '112' });
+  assert.equal(W.emergencyFor('constructor').cc, null);
+});
+
+test('266: Orte werden nach Entfernung sortiert, ohne Koordinate fallen sie weg', () => {
+  const list = W.places([{ lat: 41.41, lon: 2.16, tags: { name: 'weit' } }, { center: { lat: 41.401, lon: 2.16 }, tags: {} }, { tags: { name: 'ohne' } }], AREA);
+  assert.equal(list.length, 2);
+  assert.ok(list[0].m < list[1].m);
+});
+
+test('266: Seite zeigt Nummern und erst nach Klick Apotheken und Krankenhaus', async () => {
+  const w = boot(() => [{ lat: 41.401, lon: 2.16, tags: { amenity: 'pharmacy', name: 'Farmàcia Sol' } }, { lat: 41.41, lon: 2.16, tags: { amenity: 'hospital', name: 'Clínic', emergency: 'yes' } }]);
+  const box = w.document.getElementById('wayHealth');
+  assert.match(box.textContent, /112/);
+  assert.match(box.textContent, /091/);
+  assert.equal(w.queries.length, 0);
+  button(w, '#wayHealth').click(); await tick();
+  assert.match(box.textContent, /Farmàcia Sol/);
+  assert.match(box.textContent, /Clínic.*Notaufnahme/);
+});
+
+test('266: Ausfall aller Server gibt eine Meldung, der Knopf bleibt nutzbar', async () => {
+  const w = boot(() => { throw new Error('down'); });
+  button(w, '#wayHealth').click(); await tick();
+  assert.match(w.document.getElementById('wayHealth').textContent, /fehlgeschlagen/);
+  assert.equal(button(w, '#wayHealth').disabled, false);
+});
