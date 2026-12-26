@@ -604,7 +604,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 501. [x] 🟢 Digital-Nomad-Modus (Coworking, Cafés mit WLAN, lange Aufenthalte). (M) Status: PR, Reisemodus „Digital Nomad“ (Coworking, Cafés mit WLAN, Bibliotheken, Supermärkte, Waschsalons; Wunsch „Gutes WLAN“); lange Aufenthalte wertet R7-725 schon. [dc-task:2117188385]
 502. [x] 🟢 Firmen-Offsite-Modus (Meetingraum, WLAN, Gruppenessen). (M) Status: PR #310 (offen): Anlass-Vorlage „Firmen-Offsite“ mit Rollen Arbeitsplatz, Meetingraum, WLAN und Restaurants für die Gruppe; hier nicht doppelt gebaut. [dc-task:1290520519]
 503. [x] 🟢 Junggesellenabschied-Modus (Clubs, Aktivitäten, Gruppentische). (M) Status: PR #310 und #305 (offen): Anlass-Vorlage „Junggesellenabschied“, Clubs, Restaurants für die Gruppe, Karaoke, Escape Rooms und Bowling; hier nicht doppelt gebaut. [dc-task:3311205916]
-504. 🟢 Reisen mit Kindern (Spielplätze, Ruhezeiten, Kinderwagen-tauglich). (M)
+504. [x] 🟢 Reisen mit Kindern (Spielplätze, Ruhezeiten, Kinderwagen-tauglich). (M) Status: PR, Reisemodus „Mit Kindern“ (Spielplätze, Wickeltische, stufenfreie Stationen für den Kinderwagen, Treppen, Bars und Clubs am Abend; Wunsch „Ruhig“). [dc-task:0445790165]
 505. 🟢 Haustier-Modus (Hundeparks, Tierärzte). (S)
 506. 🟢 Nachhaltigkeit: Anreise per Zug im CO₂-Vergleich. (M)
 507. 🟢 Locals-Tipp-Modus: wenig Touristen, gute Infrastruktur. (L)

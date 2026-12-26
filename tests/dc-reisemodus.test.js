@@ -70,3 +70,11 @@ test('Digital Nomad zählt Coworking und WLAN-Cafés und bietet den WLAN-Wunsch 
   $('modeWish').querySelector('button').click();
   assert.ok(w.SMApp.wishes().includes('wifi'));
 });
+
+test('Mit Kindern zählt Spielplätze, Wickeltische, stufenfreie Stationen und abendlichen Lärm', dom, async () => {
+  const { $, asked, choose } = await boot(q => [atFirst(q, { leisure: 'playground' }), atFirst(q, { amenity: 'toilets', changing_table: 'yes' }), atFirst(q, { railway: 'station', wheelchair: 'yes' }), atFirst(q, { amenity: 'pub' })]);
+  choose('kids'); $('modeGo').click();
+  await until(() => $('modeOut').children.length);
+  for (const re of [/Spielplätze: 1/, /Wickelmöglichkeiten: 1/, /Stufenfreie Stationen: 1/, /Bars und Clubs \(abends oft laut\): 1/]) assert.match($('modeOut').children[0].textContent, re);
+  assert.match(asked[0], /\["changing_table"="yes"\]/);
+});

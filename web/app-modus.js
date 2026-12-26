@@ -31,6 +31,14 @@
         kind(t('Supermärkte (für lange Aufenthalte)'), ['["shop"="supermarket"]'], x => x.shop === 'supermarket'),
         kind(t('Waschsalons (für lange Aufenthalte)'), ['["shop"="laundry"]'], x => x.shop === 'laundry')],
     },
+    kids: {
+      label: t('🧒 Mit Kindern'), wish: 'quiet', wishLabel: t('Wunsch „Ruhig“ setzen (das Plugin warnt dann bei Lärm)'),
+      kinds: [
+        kind(t('Spielplätze'), ['["leisure"="playground"]'], x => x.leisure === 'playground'),
+        kind(t('Wickelmöglichkeiten'), ['["changing_table"="yes"]'], x => x.changing_table === 'yes'),
+        stepFreeStation, stairs,
+        kind(t('Bars und Clubs (abends oft laut)'), ['["amenity"~"^(bar|pub|nightclub)$"]'], x => has(x, 'amenity', 'bar', 'pub', 'nightclub'))],
+    },
   };
 
   const box = document.createElement('div');
