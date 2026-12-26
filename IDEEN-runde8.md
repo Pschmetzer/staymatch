@@ -15,7 +15,7 @@ Legende:
 3. **A3** Preisverlauf je Stadt als Median mit Zeitstempel. Datei:Zeile —. Status: PR (Verlauf je Stadt mit Suchtag, Median je Nacht und Anreise unter „Mehr zu dieser Seite“; das Preis-Protokoll gab es schon, aber ohne Zeitstempel und Anzeige). [dc-task:3111865091]
 4. **A4** Erinnerung vor Ablauf der kostenlosen Stornierung (`cancellation.until`, `chrome.alarms`) plus .ics-Export. Datei:Zeile —. [x] schon auf main (`reminders.js`, Wecker in `background.js`, Opt-in in den Optionen, `.ics` in Popup und Optionen, Test `ext-f4-reminders`). [dc-task:0390018330]
 5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. [x] schon auf main (`cleanTags` in `import.js`, Chips auf der Unterkunftsseite, Filter im Popup, Test `ext-f6-tags`). [dc-task:4032101604]
-6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. in Arbeit (PR folgt)
+6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. [x] schon auf main (`badge.js`, `background.js`, abschaltbar in den Optionen, Test `ext-f2-badge`). [dc-task:2470730077]
 7. **A7** Options-Seite (`options_ui`) für Import, Export, Löschen und Panel-Position. Datei:Zeile —. in Arbeit (PR folgt)
 8. **A8** Optionale Sync der Einstellungen per `chrome.storage.sync`. Datei:Zeile —. in Arbeit (PR folgt)
 9. **A9** Entfernung zum Viertelzentrum und Top-POI je Viertel im Panel. Die Bridge liefert nur total, min und minName. Datei:Zeile —. offen.
