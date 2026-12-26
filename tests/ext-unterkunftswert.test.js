@@ -17,7 +17,7 @@ const open = async (store = {}, body = PAGE) => {
 
 test('Ohne Suche: Wert wird hier berechnet, mit Begründung; gespeichert wird dabei nichts Zusätzliches', { skip }, async () => {
   const { p, text } = await open({ quick: { budgetNight: 120, budgetCurrency: '€', wishes: [] } });
-  assert.match(text, /Passt-Wert \d+\/100 · \S+ auf dieser Seite berechnet · /);
+  assert.match(text, /Passt-Wert \d+\/100 · \S+ \(auf dieser Seite berechnet\) · /);
   assert.equal(p.w.chrome.data.lastSearch, undefined);
   assert.equal(p.w.chrome.data.pool, undefined);
 });
