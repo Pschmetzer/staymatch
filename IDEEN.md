@@ -900,7 +900,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 747. [x] 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S) Status: erledigt, bereits auf main (tests/plugin-rank.test.js „Viertel-Zuordnung“: Koordinate, Name, nichts gefunden; dazu rank-plugin und rank). [dc-task:0909948741]
 748. [x] 🟠 Tests für `tasteFrom` und `tasteScore`. (S) Status: erledigt, bereits auf main (tasteFrom ist durch buildTaste ersetzt, R6-155; buildTaste und tasteScore sind in tests/rank.test.js und tests/r6-112-121.test.js geprüft). [dc-task:0815176391]
 749. [x] 🟠 Eigenschafts-Test: Gruppenwert liegt immer zwischen Minimum und Maximum der Personen. (S) Status: PR – tests/dc-gruppenwert-grenzen.test.js (3000 Zufallsgruppen bis 14 Personen). [dc-task:2348686856]
-750. 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S)
+750. [x] 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S) Status: PR – tests/dc-mini-stadt.test.js (von der Ortsliste bis zur Reihenfolge). [dc-task:3522358558]
 751. 🟠 CI: HTML prüfen (`html-validate`) für `index.html`, `app.html`, `popup.html`. (S)
 752. 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S)
 753. 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S)
