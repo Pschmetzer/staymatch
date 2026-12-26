@@ -8,7 +8,7 @@ async function refresh() {
     I18n.setLang(st.settings?.lang); // Sprache aus den Optionen, sonst Browsersprache
     const b = self.StayMatchBadge.badgeState(st);
     await chrome.action.setBadgeText({ text: b.text });
-    await chrome.action.setBadgeBackgroundColor({ color: '#e0475b' });
+    await chrome.action.setBadgeBackgroundColor({ color: '#5b47d6' });
     await chrome.action.setTitle({ title: b.title });
   } catch {}
 }
