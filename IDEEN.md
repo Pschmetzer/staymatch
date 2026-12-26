@@ -469,7 +469,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 378. ✅ 🔵 **Commit-E-Mail öffentlich.** Alle Commits im öffentlichen Repo tragen `pschmetzer@proton.me`. Künftig die GitHub-noreply-Adresse (`git config user.email`); der Hook `.githooks/pre-commit` prüft das jetzt (Status: PR). Alte Commits nur mit Neuschreiben der Historie zu ändern, das lohnt bei dem jungen Repo. (S)
 379. [x] 🔵 Marken: „StayMatch“ vor dem Chrome-Web-Store-Start kurz auf Namenskollisionen prüfen (DPMA/EUIPO, App-Stores). (S) Status: PR – Websuche in docs/marke-pruefung.md: im Apple App Store gibt es schon eine Reise-App „StayMatch“. Registerabfrage bei DPMA/EUIPO bleibt Handarbeit. [dc-task:1493236035]
 380. [x] 🔵 Plugin-Name und Beschreibung dürfen Airbnb nicht als Herkunft nahelegen. „Für Airbnb“ im Store-Titel vermeiden, im Text „funktioniert auf airbnb.de“. (S) Status: erledigt, bereits auf main (Name ohne „Airbnb“ in extension/_locales, STORE.md: kein „für Airbnb“ im Titel, „funktioniert auf Airbnb-Seiten“, „nicht mit Airbnb verbunden“). [dc-task:2255177608]
-381. 🔵 Hinweistext „nicht mit Airbnb verbunden“ auch im Plugin-Panel und im Popup. (S)
+381. [x] 🔵 Hinweistext „nicht mit Airbnb verbunden“ auch im Plugin-Panel und im Popup. (S) Status: PR – Zeile in Such- und Unterkunfts-Panel und im Popup (DE/EN). [dc-task:3894403041]
 382. 🔵 Ehrlicher Hinweis in der FAQ zu Airbnbs Nutzungsbedingungen: Plugin liest nur die geöffnete Seite, Airbnb kann das trotzdem anders sehen. Wer das nicht möchte, lässt es sein. (S)
 383. ✅ 🔵 Lizenz-Hinweise Dritter in `LICENSE`/`NOTICE`: Leaflet (BSD-2), Inter (OFL), OpenStreetMap-Daten (ODbL). (S)
 384. 🔵 ODbL-Pflicht beim Teilen von Ergebnissen: Quelle nennen. Im Export und im Teilen-Link mitliefern. (S)
