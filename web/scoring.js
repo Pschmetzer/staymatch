@@ -46,12 +46,15 @@
     return Number.isFinite(n) && v !== '' && v !== null ? Math.max(0, Math.min(1, n)) : 0.6;
   }
   // Harte Grenze („auf keinen Fall Partymeile“): welche Personen legen gegen dieses Viertel ein Veto ein?
-  const VETO_LIMIT = 0.5; // normierter Wert ab dem eine Kategorie als „zu viel“ gilt
-  const VETO_MIN = 30, VETO_MIN_CAT = { clubs: 5 }; // Clubs sind selten: schon 5 sind eine Clubmeile // absolute Untergrenze: erst ab 30 Orten der Kategorie im Umkreis gilt „zu viel“ (sonst entscheidet nur der Vergleich mit dem Stadtmaximum, und das trifft in Berlin jedes zweite Viertel)
+  // „Zu viel“ ist eine feste Anzahl im Umkreis, nicht der Vergleich mit der lautesten Ecke der Stadt (R7-147). Die Zahl gilt bei 800 m
+  // und wächst mit der Fläche (r²). Clubs sind selten: schon 5 sind eine Clubmeile.
+  const VETO_LIMIT = 0.5; // nur ohne Anzahlen: normierter Wert, ab dem eine Kategorie als „zu viel“ gilt
+  const VETO_MIN = 30, VETO_MIN_CAT = { party: 15, clubs: 5 };
+  const vetoLimit = (k, r = RADIUS.area) => Math.max(1, Math.round((VETO_MIN_CAT[k] || VETO_MIN) * (r / RADIUS.area) ** 2));
   const MUST_M = 500; // „Muss“: mindestens ein Ort der Kategorie so nah (Luftlinie)
-  function vetoes(norm, people, counts, nearest) {
+  function vetoes(norm, people, counts, nearest, r) {
     const out = [];
-    for (const p of people) for (const k of (p.veto || [])) if ((norm[k] || 0) >= VETO_LIMIT && (!counts || (counts[k] || 0) >= (VETO_MIN_CAT[k] || VETO_MIN))) out.push({ name: p.name, cat: k, label: ll(k) });
+    for (const p of people) for (const k of (p.veto || [])) if (counts ? (counts[k] || 0) >= vetoLimit(k, r) : (norm[k] || 0) >= VETO_LIMIT) out.push({ name: p.name, cat: k, label: ll(k) });
     if (nearest) for (const p of people) for (const k of (p.must || [])) if (k !== norm.noData && !(nearest[k] != null && nearest[k] <= MUST_M)) out.push({ name: p.name, cat: k, label: ll(k), must: true });
     return out;
   }
@@ -66,7 +69,7 @@
   // Zwei Viertel nebeneinander: je Kategorie Anzahl und wer vorn liegt
   // R6-298: „lieber nicht“ schließt nichts aus, zieht aber bei „zu viel“ Punkte ab. „Zu viel“ wie beim Veto: norm.crowd (Anzahlen, setzt annotateCentre)
   const SOFT_POINTS = 15, SOFT_MAX = 30;
-  const softHits = (norm, p) => ((p && p.soft) || []).filter(k => (norm[k] || 0) >= VETO_LIMIT && (!norm.crowd || (norm.crowd[k] || 0) >= VETO_MIN));
+  const softHits = (norm, p) => ((p && p.soft) || []).filter(k => norm.crowd ? (norm.crowd[k] || 0) >= vetoLimit(k, norm.r) : (norm[k] || 0) >= VETO_LIMIT);
   const softPenalty = (norm, p) => Math.min(SOFT_MAX, softHits(norm, p).length * SOFT_POINTS);
   function compareAreas(a, b, people) {
     // Wer insgesamt etwas nicht will (Summe der Gewichte < 0), für den ist weniger davon der Sieg
@@ -191,7 +194,7 @@
     const key = centre && centre.name ? cityKeys(centre.name).map(k => PRICE_ALIAS[k] || k).find(k => Object.hasOwn(PRICE_INDEX, k)) : null;
     return key ? PRICE_INDEX[key] : 0.5;
   }
-  function annotateCentre(areas, centre) {
+  function annotateCentre(areas, centre, r) {
     const shift = (cityPriceIndex(centre) - 0.5) * 0.3; // teure Stadt: gleiche Lage ist eine Stufe eher €€€, billige: eher €
 
     const ds = areas.map(a => distM(a, centre)).sort((x, y) => x - y);
@@ -203,6 +206,7 @@
       a.centerDist = Math.round(distM(a, centre));
       if (a.nearNorm) Object.defineProperty(a.norm, 'near', { value: a.nearNorm, enumerable: false, configurable: true, writable: true }); // „stört mich“ aus dem engen Umkreis
       if (a.counts) Object.defineProperty(a.norm, 'crowd', { value: a.counts, enumerable: false, configurable: true, writable: true });
+      Object.defineProperty(a.norm, 'r', { value: r, enumerable: false, configurable: true, writable: true });
       Object.defineProperty(a.norm, 'quiet', { value: quietScore(a) / 100, enumerable: false, configurable: true, writable: true });
       // Luxusorte heben die Preislage höchstens um 0,1 (R6-181)
       const s = 0.65 * (1 - Math.min(1, a.centerDist / dmax)) + 0.35 * ((a.norm && a.norm.sights) || 0) + 0.1 * ((a.norm && a.norm.lux) || 0) + shift;
@@ -353,13 +357,13 @@
 
   // „Ohne Tom wäre …“: für jede Person das beste Viertel, wenn sie nicht dabei wäre (nur wenn es sich ändert).
   // areas mit den per Veto ausgeschlossenen übergeben: ohne Tom gilt auch Toms Veto nicht (R6-204).
-  function whatIfWithout(areas, people, fairness, bestName) {
+  function whatIfWithout(areas, people, fairness, bestName, r) {
     if (people.length < 2 || !areas.length) return [];
     const out = [];
     people.forEach((p, i) => {
       const rest = people.filter((_, j) => j !== i);
       let best = null, bt = -1;
-      for (const a of areas) { if (vetoes(a.norm, rest, a.counts).length) continue; const t = groupScore(a.norm, rest, fairness).total; if (t > bt) { bt = t; best = a; } }
+      for (const a of areas) { if (vetoes(a.norm, rest, a.counts, null, r).length) continue; const t = groupScore(a.norm, rest, fairness).total; if (t > bt) { bt = t; best = a; } }
       if (best && (typeof bestName === 'object' ? best !== bestName : best.name !== bestName)) out.push({ name: p.name, area: best.name, total: bt });
     });
     return out;
@@ -827,7 +831,7 @@
     </article>`;
   }
 
-  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
