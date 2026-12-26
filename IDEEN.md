@@ -1015,7 +1015,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 840. [x] 🟠 `popup.js:41` und `content.js`: Datumsformat fest `de-DE`. Browsersprache nutzen. (S) Status: PR, popup.js und content.js nutzen längst I18n.locale(); das folgt jetzt der Browsersprache mit Region (Plugin und Web-App) [dc-task:2361324508]
 841. [x] 🟠 `rank.js:87`: Dezimalkomma fest per `replace('.', ',')`. `Intl.NumberFormat` nutzen. (S) Status: PR, Intl.NumberFormat in I18n.dec (Plugin), in der Wertung und im Städtevergleich [dc-task:1487634502]
 842. [x] 🟠 Entfernungen in Meilen für Nutzer in den USA und Großbritannien. (S) Status: PR, Meilen für en-US und en-GB in Viertel-Finder, Städtevergleich und Plugin (gemessene Entfernungen; feste Schwellen wie „bis 1,5 km“ bleiben metrisch) [dc-task:0309661524]
-843. 🟠 Wochenbeginn im Kalender nach Land (Montag/Sonntag). (S)
+843. [rejected: Auf main gibt es keinen eigenen Kalender; die nativen Datumsfelder beginnen die Woche schon nach Browser-Land. Der offene PR #324 bringt einen Preis-Kalender mit festem Montag, dort anpassen, falls er kommt] 🟠 Wochenbeginn im Kalender nach Land (Montag/Sonntag). (S) [dc-task:2100688082]
 844. 🟠 CSS mit logischen Eigenschaften (`margin-inline`), damit Arabisch und Hebräisch später möglich sind. (S)
 
 ## V. Fehler- und Leerzustände 🟠
