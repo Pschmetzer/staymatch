@@ -39,7 +39,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'pot', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'tasteOff', 'pot', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -75,7 +75,7 @@ async function load() {
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
   renderPot(all.pot);
-  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
+  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], tasteOff: all.tasteOff || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
@@ -94,18 +94,31 @@ for (const id of ['potTotal', 'potNights', 'potFrom']) $(id).onchange = async ()
 function profile(items) {
   const liked = items.filter(i => i.vote === 1);
   if (!liked.length) return [t('popup.profile.empty')];
-  // R7: Preis je Währung (wie im Ranking), nicht € und $ gemischt
-  const byCur = window.StayMatchRank.buildTaste(items)?.avgPricePerNightByCurrency || {};
-  const prices = Object.entries(byCur).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c }));
+  // R7-650: jeder gelernte Schluss steht einzeln da und lässt sich streichen (Preis je Währung wie im Ranking)
+  const R0 = window.StayMatchRank;
+  const off = extraKeys.tasteOff || [];
+  const taste = R0.dropTaste(R0.buildTaste(items), off) || {};
   // Ab welcher Note das Ranking 👍 erwartet: Median minus 0,05 (rank.js buildTaste), nicht der Durchschnitt
-  const r = window.StayMatchRank.buildTaste(items)?.minRating;
+  const r = taste.minRating;
+  const prices = Object.entries(taste.avgPricePerNightByCurrency || {}).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c })).join(' · ');
+  const disliked = [...(taste.dislikedLocalities || []), ...(taste.dislikedKinds || []).map(k => t('popup.kind.' + k))];
+  const facts = [
+    ['price', prices],
+    ['rating', r != null && t('popup.minRating', { r: I18n.dec(r.toFixed(2)) })],
+    ['kind', R0.learnedKinds(taste).map(k => t('popup.kind.' + k)).join(', ')],
+    ['lux', taste.luxShare >= 0.5 && t('popup.kind.lux')],
+    ['dislike', disliked.length > 0 && t('popup.disliked', { list: disliked.join(', ') })],
+  ].filter(([, text]) => text);
+  const setOff = async next => { await chrome.storage.local.set({ tasteOff: next }); extraKeys.tasteOff = next; render(); };
+  const factNodes = facts.flatMap(([k, text], i) => [i ? ' · ' : '', text, h('button', { title: t('popup.dropTitle', { p: text }), 'aria-label': t('popup.dropAria', { p: text }), onclick: () => setOff([...off, k]) }, '✕')]);
   // R7 E: Geschmack korrigieren: Orte einzeln streichen (zählen dann nicht mehr für den Geschmack)
   const ign = new Set((extraKeys.tasteIgnore || []).map(x => String(x).toLowerCase()));
   const places = [...new Set(liked.map(i => i.locality).filter(Boolean))].filter(p => !ign.has(p.toLowerCase())).slice(0, 4);
   const drop = p => async () => { const next = [...(extraKeys.tasteIgnore || []), p]; await chrome.storage.local.set({ tasteIgnore: next }); extraKeys.tasteIgnore = next; render(); };
-  return [h('b', {}, t('popup.profile.taste')), t('popup.profile.from', { n: liked.length }), [...prices, r != null && t('popup.minRating', { r: I18n.dec(r.toFixed(2)) })].filter(Boolean).join(' · '),
+  return [h('b', {}, t('popup.profile.taste')), t('popup.profile.from', { n: liked.length }), factNodes,
     places.length ? [t('popup.places'), ...places.flatMap((p, i) => [i ? ', ' : '', p, h('button', { title: t('popup.dropTitle', { p }), 'aria-label': t('popup.dropAria', { p }), onclick: drop(p) }, '✕')])] : null,
-    ign.size ? h('div', { class: 'muted' }, t('popup.struck', { list: [...ign].join(', ') }), h('button', { onclick: async () => { await chrome.storage.local.set({ tasteIgnore: [] }); extraKeys.tasteIgnore = []; render(); } }, t('popup.reset'))) : null];
+    ign.size ? h('div', { class: 'muted' }, t('popup.struck', { list: [...ign].join(', ') }), h('button', { onclick: async () => { await chrome.storage.local.set({ tasteIgnore: [] }); extraKeys.tasteIgnore = []; render(); } }, t('popup.reset'))) : null,
+    off.length ? h('div', { class: 'muted' }, t('popup.struck', { list: off.map(k => t('popup.fact.' + k)).join(', ') }), h('button', { onclick: () => setOff([]) }, t('popup.reset'))) : null];
 }
 
 // R7: gemerkte Reisedaten an den Link hängen (Preis und Verfügbarkeit gleich sichtbar), nur gültige, nicht vergangene Daten

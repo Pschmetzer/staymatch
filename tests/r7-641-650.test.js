@@ -60,3 +60,33 @@ test('R7-642/649 Suchpanel: Topf-Zeile und fehlende Stammwohnung', { skip: !D.JS
   assert.match(text, /Aus deinem Budget-Topf: 1\.000 € für diese Etappe/);
   assert.match(text, /„Meine Bude“ ist heute nicht in den Ergebnissen/);
 });
+
+test('R7-650 gestrichene Schlüsse zählen nicht mehr', () => {
+  const taste = R.buildTaste([{ vote: 1, rating: 4.9, pricePerNight: 100, currency: '€', kind: 'Loft in Mitte' }, { vote: -1, locality: 'Wedding', pricePerNight: 50 }]);
+  assert.deepEqual(R.learnedKinds(taste), ['whole', 'loft']);
+  const off = R.dropTaste(taste, ['price', 'rating', 'kind', 'dislike']);
+  assert.deepEqual([off.avgPricePerNightByCurrency, off.minRating, R.learnedKinds(off), off.dislikedLocalities], [{}, null, [], undefined]);
+  assert.equal(R.dropTaste(taste, []), taste);
+});
+
+test('R7-650 Popup: Schluss streichen und zurücksetzen', { skip: !D.JSDOM && 'jsdom fehlt' }, async () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const chrome = D.chromeMock({ 'l:1': { id: '1', vote: 1, rating: 4.9, pricePerNight: 100, currency: '€' } });
+  const dom = new D.JSDOM(fs.readFileSync(path.join(D.EXT, 'popup.html'), 'utf8').replace(/<script[^>]*><\/script>/g, ''), { runScripts: 'outside-only', url: 'chrome-extension://x/popup.html' });
+  const w = dom.window; w.chrome = chrome; D.track(w);
+  for (const f of ['core.js', 'i18n.js', 'strings.js', 'rank.js', 'hints.js', 'extras.js', 'import.js', 'popup.js']) w.eval(D.src(f));
+  const box = w.document.getElementById('profile');
+  const btn = await D.until(() => box.querySelector('button[aria-label*="100"]'));
+  btn.click();
+  await D.until(() => chrome.data.tasteOff && /Gestrichen: Preis/.test(box.textContent));
+  assert.deepEqual(chrome.data.tasteOff, ['price']);
+  assert.doesNotMatch(box.textContent, /≈ 100/);
+  // Budget-Topf im Popup speichern und wieder ausschalten
+  const set = (id, v) => { w.document.getElementById(id).value = v; w.document.getElementById(id).dispatchEvent(new w.Event('change')); };
+  set('potTotal', '900'); set('potNights', '9'); set('potFrom', '2027-05-01');
+  await D.until(() => chrome.data.pot);
+  assert.deepEqual({ ...chrome.data.pot }, { total: 900, nights: 9, from: '2027-05-01' });
+  set('potTotal', '');
+  await D.until(() => !chrome.data.pot);
+  assert.equal(chrome.data.pot, undefined);
+});

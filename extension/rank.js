@@ -292,6 +292,25 @@
     };
   }
 
+  // R7-650: gelernte Schlüsse, die du im Popup gestrichen hast ('price', 'rating', 'kind', 'lux', 'dislike'), zählen nicht
+  function dropTaste(taste, off) {
+    if (!taste || !off?.length) return taste;
+    const out = { ...taste }, has = k => off.includes(k);
+    if (has('price')) out.avgPricePerNightByCurrency = {};
+    if (has('rating')) out.minRating = null;
+    if (has('kind')) out.kinds = {};
+    if (has('lux')) out.luxShare = 0;
+    if (has('dislike')) for (const k of ['dislikedLocalities', 'dislikedPricePerNightByCurrency', 'dislikedKinds']) delete out[k];
+    return out;
+  }
+  // Was das Profil über die Art weiß (dieselben Schwellen wie in kindScore)
+  function learnedKinds(taste) {
+    const k = taste?.kinds || {}, known = Object.values(k).reduce((a, b) => a + b, 0);
+    if (!known) return [];
+    const rooms = (k.room || 0) / known;
+    return [rooms >= 0.6 ? 'room' : rooms <= 0.4 ? 'whole' : null, ...['villa', 'loft'].filter(g => (k[g] || 0) / known >= 0.3)].filter(Boolean);
+  }
+
   // Preisanteil: Nachtpreis vergleichen, nicht doppelt durch Nächte teilen; je Währung
   function tasteScore(l, taste) {
     if (!taste || !taste.likedCount) return null;
@@ -885,6 +904,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, potBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, dropTaste, learnedKinds, tripFits, searchPlaces, effectiveBudget, potBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
