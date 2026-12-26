@@ -46,6 +46,8 @@
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
       rows.push(`<div class="muted">♿ ${step}</div>`);
     }
+    const q = x.lgbtq.n === 1 ? t('1 LGBTQ+-freundlicher Ort im Umkreis (laut OpenStreetMap)') : t('{n} LGBTQ+-freundliche Orte im Umkreis (laut OpenStreetMap)', { n: x.lgbtq.n });
+    if (x.lgbtq.n) rows.push(`<div class="muted">🏳️‍🌈 ${q}${x.lgbtq.names.length ? ': ' + esc(x.lgbtq.names.join(', ')) : ''}</div>`);
     const dogs = x.dogs === 1 ? t('1 Ort, der Hunde erlaubt') : t('{n} Orte, die Hunde erlauben', { n: x.dogs });
     if (x.dogs) rows.push(`<div class="muted">🐕 ${dogs}</div>`);
     const kids = v.ppl.some(p => (p.w.kids || 0) > 0) || +$('kids').value > 0 || +$('babys').value > 0;
@@ -150,7 +152,7 @@
   tools.id = 'pointTools'; tools.className = 'xbox';
   tools.innerHTML = `<button type="button" class="link" id="pointMode" aria-pressed="false">📍 ${t('Punkt-Check: auf die Karte klicken')}</button>
     <button type="button" class="link" id="pointCentre">${t('Kartenmitte prüfen')}</button>
-    <label class="xcheck"><input type="checkbox" id="heatOn"> ${t('Kompromiss-Heatmap')}</label>
+    <label class="xcheck"><input type="checkbox" id="heatOn"> <span id="heatLabel">${t('Kompromiss-Heatmap')}</span></label>
     <p class="hint" id="pointOut" role="status" aria-live="polite"></p>`;
   $('map').before(tools);
   const out = $('pointOut');
@@ -169,6 +171,13 @@
     out.textContent = txt;
     pin = window.L.circle([a.lat, a.lon], { radius: v.r, dashArray: '2 6', weight: 2, fillOpacity: 0.05, interactive: false }).addTo(map);
   }
+  // Die Heatmap folgt „Karte zeigt“: Gruppe (Kompromiss) oder eine Person („wo wäre Lena glücklich“)
+  const heatWho = v => { const k = $('mapWho').value; return v && v.ppl.length > 1 && /^\d+$/.test(k) && v.ppl[+k] ? +k : -1; };
+  function heatText() {
+    const v = A.view(), i = heatWho(v);
+    $('heatLabel').textContent = i < 0 ? t('Kompromiss-Heatmap') : t('Heatmap: wo wäre {name} glücklich?', { name: v.ppl[i].name });
+    if ($('heatOn').checked) out.textContent = i < 0 ? t('Grün = passt gut, rot = passt schlecht. Ohne Farbe: zu wenige Orte oder Veto.') : t('Grün = passt {name} gut, rot = passt schlecht. Ohne Farbe: zu wenige Orte oder Veto von {name}.', { name: v.ppl[i].name });
+  }
   function drawHeat() {
     if (heat) heat.remove(); heat = null;
     const v = A.view(), d = A.data();
@@ -176,11 +185,14 @@
     const b = map.getBounds(), [s, w, n, e] = d.geo.bbox;
     const grid = I.heatGrid([Math.max(s, b.getSouth()), Math.max(w, b.getWest()), Math.min(n, b.getNorth()), Math.min(e, b.getEast())]);
     const pts = I.scorePoints(d.areas, d.pois, grid, opts(v));
+    const who = heatWho(v), score = a => who < 0 ? a.group.total : a.group.scores[who];
+    const out = a => who < 0 ? a.vetoes.length : a.vetoes.some(x => x.name === v.ppl[who].name);
     const canvas = drawHeat.canvas = drawHeat.canvas || window.L.canvas({ padding: 0.3 });
-    heat = window.L.layerGroup(pts.flatMap((a, i) => a.places < I.MIN_PLACES || a.vetoes.length ? [] : [window.L.rectangle(grid[i].cell, { renderer: canvas, stroke: false, interactive: false, fillOpacity: 0.35, fillColor: `hsl(${Math.round(a.group.total * 1.2)},70%,45%)` })])).addTo(map);
+    heat = window.L.layerGroup(pts.flatMap((a, i) => a.places < I.MIN_PLACES || out(a) ? [] : [window.L.rectangle(grid[i].cell, { renderer: canvas, stroke: false, interactive: false, fillOpacity: 0.35, fillColor: `hsl(${Math.round(score(a) * 1.2)},70%,45%)` })])).addTo(map);
   }
   const heatSoon = () => { clearTimeout(heatTimer); heatTimer = setTimeout(() => { try { drawHeat(); } catch (e) { console.debug(e); } }, 150); };
-  $('heatOn').onchange = () => { heatSoon(); out.textContent = $('heatOn').checked ? t('Grün = passt gut, rot = passt schlecht. Ohne Farbe: zu wenige Orte oder Veto.') : ''; };
+  $('heatOn').onchange = () => { heatSoon(); if ($('heatOn').checked) heatText(); else out.textContent = ''; };
+  $('mapWho').addEventListener('change', () => { heatText(); heatSoon(); });
   $('pointMode').onclick = () => {
     checking = !checking; $('pointMode').setAttribute('aria-pressed', String(checking));
     if (checking) document.documentElement.dataset.pointcheck = '1';
@@ -347,7 +359,7 @@
     fairness(v);
     rivals(v);
     if (pin) pin.remove(); pin = null; out.textContent = ''; // alte Wertung gilt nach neuen Wünschen nicht mehr
-    heatSoon();
+    heatText(); heatSoon();
     ex.hidden = false; compact(v);
   }
   // R6-326: die im Browser gespeicherten Städte (app.js: sm_osm…) zeigen und einzeln löschen
