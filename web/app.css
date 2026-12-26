@@ -248,6 +248,7 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
 .xcheck { display:inline-flex; align-items:center; gap:6px; }
 .xcheck input, #keysOn { width:auto; }
 /* Kein style-Attribut in HTML-Vorlagen: CSP und tt.js lassen es nicht zu */
+.rcount { font-weight:600; }
 ul.xlist, .xbox ul.xlist { padding-left:0; list-style:none; overflow-wrap:anywhere; }
 li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-between; }
 .xstar { font:700 0.75rem/1.4 system-ui; background:#111; color:#ffd700; border:1px solid #ffd700; border-radius:8px; width:30px; text-align:center; }
@@ -257,7 +258,7 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 @media print {
   :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#333; --line:#bbb }
   body { background:#fff; color:#000 }
-  nav.top, footer, #f, #mapSection, #dest, #intro, #loader, #exports, #extra, #more, #retry, .actions, .skip { display:none !important }
+  nav.top, footer, #f, #mapSection, #dest, #intro, #loader, #exports, #extra, #reise, #more, #retry, .actions, .skip { display:none !important }
   .mgrid { display:block } article, tr { break-inside:avoid }
 }
 /* Aus dem Inline-Stil übernommen (Zusammenführung): Vergleich, Ausgeblendete, Zentrum auf der Karte */

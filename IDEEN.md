@@ -292,7 +292,7 @@ Ideen dazu:
 243. 🟢 Termin-Umfrage: welcher Zeitraum passt allen (wie Doodle) + günstigste Woche. (M)
 244. 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S)
 245. 🟢 Packliste je nach Zielort und Aktivitäten. (S)
-246. 🟢 Gemeinsamer Countdown bis zur Reise. (S)
+246. ✅ 🟢 Gemeinsamer Countdown bis zur Reise. (S) Status: PR (Viertel-Finder, „Rund um die Reise“) [dc-task:1941226919]
 247. 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S)
 248. 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S)
 249. 🟢 Rollen statt Typen für Firmen-Offsite (Arbeitsplatz, Meetingraum, WLAN). (S)
