@@ -148,7 +148,7 @@ Ideen dazu:
 117. ✅ 🟠 PWA: installierbar, offline mit Cache. (M) Status: bereits auf main; `manifest.webmanifest` und `sw.js`; im Build in Chromium installierbar und offline geladen [dc-task:1656558055]
 118. ✅ 🟠 Leerer Zustand mit Beispielbild statt nur Text. (S) Status: bereits auf main; vor der ersten Suche stehen unter „Beliebte Ziele“ Fotos der Städte [dc-task:3204927964]
 119. ✅ 🟠 Onboarding in 3 Schritten für Erstnutzer. (S) Status: bereits auf main; Karte „So funktioniert's“ mit drei Schritten vor der ersten Suche [dc-task:3386948205]
-120. 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S)
+120. ✅ 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S) Status: bereits auf main; je Viertel „Bild für den Gruppenchat“ (PNG teilen oder speichern), dazu „Drucken“ (PDF) [dc-task:0858753818]
 121. 🟠 „In Google Maps öffnen“ pro Viertel. (S)
 122. 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S)
 123. 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S)
