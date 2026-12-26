@@ -531,7 +531,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 434. [x] 🟠 Preisniveau je Viertel aus den Suchergebnissen lernen (Median der Preise, die das Plugin sieht) und im Viertel-Finder anzeigen. (M) Status: PR – Plugin merkt Nachtpreise der Suchtreffer (lokal), Viertel-Details zeigen den Median ab 5 Unterkünften; mit echten Airbnb-Seiten ungeprüft [dc-task:1847416837]
 435. [x] 🟠 Sicherheitsgefühl-Datenquellen je Stadt prüfen (offene Kriminalitätsdaten). Mit klarem Hinweis, dass es grob ist. (L) Status: PR – Prüfung in docs/sicherheitsdaten.md (Links nur aus Suchtreffern, ungeprüft); keine Anzeige in der App, die Daten sind zu grob und nicht vergleichbar [dc-task:2464551894]
 436. [x] 🟠 Daten vorab für 50 Städte als statische Dateien (komprimiert, ~150 KB statt 1,5 MB). Dann ist das Ergebnis sofort da und Overpass wird entlastet. (M) Status: PR – 18 Städte liegen vor; die 32 weiteren stehen in scripts/target-cities.json und werden nach dem Merge vom nächtlichen Lauf geladen (hier ist Overpass gesperrt) [dc-task:0909267004] [dc-task:2839809958]
-437. 🟠 Nächtliche Aktualisierung dieser Städte per GitHub Action. (M)
+437. [x] 🟠 Nächtliche Aktualisierung dieser Städte per GitHub Action. (M) Status: PR – Workflow läuft jede Nacht, bis zu drei fällige Städte, ein offener PR; in GitHub noch nicht gelaufen [dc-task:2309497471]
 438. 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M)
 439. 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)
 440. 🟠 Viertelgrenzen als Fläche (Relationen) statt Mittelpunkt, damit „Orte im Viertel“ stimmt. (M)
