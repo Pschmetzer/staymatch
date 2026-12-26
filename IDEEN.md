@@ -760,16 +760,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 623. 🔍 Werden Bewertungen erst im Fenster nachgeladen? Dann stammen die Stichworte nur aus den ersten 6 Bewertungen. Das in der Anzeige sagen („aus 6 Bewertungen“). (S)
 624. 🔍 Wunschlisten-Seiten (`/wishlists/…`) zeigen dieselben Karten, aber das Plugin bewertet nur `/s/…`. Lohnt es sich, Wunschlisten mitzubewerten? (S)
 625. 🔍 Verdeckt das Panel unten rechts den Airbnb-Knopf „Karte anzeigen“ bei schmalen Fenstern? (S)
-626. 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S)
+626. ✅ 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S) Status: PR, Such- und Unterkunfts-Panel werden ausgeblendet, solange ein modaler Airbnb-Dialog offen ist; gegen echtes Airbnb noch nicht geprüft [dc-task:0852975048]
 
 ## D. Bewertungslogik 🟠
-627. 🟠 Nash-Wertung als Option: das Produkt der Zufriedenheiten bestraft Unglück stark, ohne nur auf eine Person zu schauen. Mit Erklärung, was der Unterschied zu 60/40 ist. (S)
-628. 🟠 Leximin als Gleichstand-Regel: bei gleichem Gesamtwert gewinnt das Viertel mit der besseren zweitschwächsten Person. (S)
-629. 🟠 Abnehmender Nutzen: Von 40 auf 60 ist wichtiger als von 80 auf 100. Wurzel- oder Log-Kurve pro Person vor dem Gruppenwert. (S)
-630. 🟠 Typ „Mir egal“: zählt nicht ins Minimum, nur in den Schnitt. Für Leute, die sich anpassen. (S)
-631. 🟠 Typ „Hauptsache günstig“: legt das Gewicht auf das Preisniveau statt auf Orte. (S)
-632. 🟠 „Wie flexibel bist du?“ pro Person: entscheidet, wie stark die eigene Unzufriedenheit ins Minimum eingeht. (S)
-633. 🟠 Teil-Aufenthalt: Tom ist nur 2 von 4 Nächten da, also zählt er halb. (S)
+627. ✅ 🟠 Nash-Wertung als Option: das Produkt der Zufriedenheiten bestraft Unglück stark, ohne nur auf eine Person zu schauen. Mit Erklärung, was der Unterschied zu 60/40 ist. (S) Status: PR, Auswahl „Gruppenwert“ unter „Weitere Einstellungen“ mit Erklärung; gilt in der App, im Teilen-Link und in der Gruppen-Abstimmung, nicht im Städtevergleich [dc-task:4246448589]
+628. ✅ 🟠 Leximin als Gleichstand-Regel: bei gleichem Gesamtwert gewinnt das Viertel mit der besseren zweitschwächsten Person. (S) Status: PR, Leximin bei gleichem Gesamtwert in Rangliste, „Ohne X wäre …“ und Fairness-Streifen; verglichen wird erst die schwächste, dann die zweitschwächste Person [dc-task:0766996940]
+629. ✅ 🟠 Abnehmender Nutzen: Von 40 auf 60 ist wichtiger als von 80 auf 100. Wurzel- oder Log-Kurve pro Person vor dem Gruppenwert. (S) Status: PR, dritte Wahl unter „Gruppenwert“: Wurzelkurve pro Person, Ergebnis zurück auf die Punkteskala [dc-task:0770514494]
+630. ✅ 🟠 Typ „Mir egal“: zählt nicht ins Minimum, nur in den Schnitt. Für Leute, die sich anpassen. (S) Status: PR, Typ „🤷 Mir egal“ in der Typ-Auswahl (App und Städtevergleich): zählt nur im Schnitt [dc-task:2828140547]
+631. ✅ 🟠 Typ „Hauptsache günstig“: legt das Gewicht auf das Preisniveau statt auf Orte. (S) Status: PR, Typ „💶 Hauptsache günstig“: gewertet wird die geschätzte Preislage des Viertels statt der Orte [dc-task:2083719627]
+632. ✅ 🟠 „Wie flexibel bist du?“ pro Person: entscheidet, wie stark die eigene Unzufriedenheit ins Minimum eingeht. (S) Status: PR, Auswahl „Wie flexibel?“ je Person im ⚙️-Feld: die Unzufriedenheit geht voll, halb oder gar nicht ins Minimum ein [dc-task:3472028664]
+633. ✅ 🟠 Teil-Aufenthalt: Tom ist nur 2 von 4 Nächten da, also zählt er halb. (S) Status: PR, Feld „Nächte dabei“ im ⚙️-Feld: Gewicht = Anteil an den Nächten der Reise, im Schnitt und im Minimum [dc-task:0074873416]
 634. 🟠 „Vielleicht dabei“-Personen mit halbem Gewicht. (S)
 635. 🟠 Paare als eine Einheit mit gemeinsamem Profil. (S)
 636. 🟠 Wochentage im Zeitraum: Party zählt Freitag und Samstag voll, Montag bis Mittwoch weniger. (S)
@@ -802,8 +802,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 661. 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S)
 662. 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S)
 663. 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S)
-664. 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S)
-665. 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S)
+664. ✅ 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S) Status: PR, das Formular war schon ein `<form>`; ergänzt: Enter startet die Suche jetzt auch in Auswahlfeldern (im Namensfeld einer Person legt Enter weiter eine neue Person an) [dc-task:3472173113]
+665. ✅ 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S) Status: erledigt, bereits auf main: Knopf „↻ Nochmal versuchen“ (#retry) bei Fehlern, bei denen ein neuer Versuch helfen kann; im Browser geprüft [dc-task:1659911130]
 666. 🟠 Nach der Suche auf dem Handy automatisch zu den Ergebnissen scrollen. (S)
 667. 🟠 Auf dem Handy den „Suchen“-Knopf unten festhalten. (S)
 668. 🟠 Tab-Titel zeigt „✓ Ergebnis da“, wenn die Suche im Hintergrund-Tab fertig wird. (S)

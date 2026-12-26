@@ -197,6 +197,14 @@
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
     '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
     '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker', '🏘️ Locals': '🏘️ Locals', 'Hotspot (wenig Alltag)': 'Tourist hotspot (little everyday life)',
+      'Mir egal': 'Easygoing',
+    'Passt sich an: zählt nur im Schnitt, nie als unzufriedenste Person.': 'Goes along: counts in the average only, never as the least happy person.',
+      '🤫 Ruhig': '🤫 Quiet',
+      'Hauptsache günstig': 'Cheap above all',
+    'Gewertet wird die geschätzte Preislage des Viertels, nicht die Orte dort.': 'Scores the neighbourhood’s estimated price level, not the places there.',
+    'Preisniveau (Schätzung)': 'Price level (estimate)',
+    'Für dich eher eine teure Lage (Schätzung).': 'Rather an expensive area for you (estimate).',
+    '{name} ({min}): Die Lage ist eher teuer (Schätzung).': '{name} ({min}): the area is rather expensive (estimate).',
   };
   I.add('en', Object.assign({}, core, en));
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

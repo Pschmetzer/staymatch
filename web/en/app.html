@@ -144,10 +144,15 @@
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo anchorErr">
         <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
         <div id="fairWrap">
+        <label for="gmode">Group score</label>
+        <select id="gmode" aria-describedby="gmodeInfo"><option value="">Lowest + average (default)</option><option value="dim">Diminishing returns</option><option value="nash">Nash (product)</option></select>
+        <div class="hint" id="gmodeInfo"></div>
+        <div id="fairCtl">
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
         <div class="ends" aria-hidden="true"><span>average only</span><span>least happy person only</span></div>
         <div class="hint" id="fairOut"></div>
+        </div>
         </div>
       </div>
     </details>
@@ -167,7 +172,7 @@
     <div class="hint">Data: OpenStreetMap (places within the radius, closer ones count more). OpenStreetMap services are queried for place search, places and map tiles. <a hreflang="de" href="/datenschutz">Privacy policy (German)</a>.</div>
     <details>
       <summary>How is the score worked out?</summary>
-      <div class="body">By default (if there are several of you) the least satisfied person (from 10 people: the two least satisfied) counts for 60 % and the average for 40 %, so the majority does not simply win. Use the fairness slider to change the balance. Cafés only count up to half the radius, sights and photo spots up to almost twice the radius (at 800 m: 400 and 1500 m). The budget does not change the score, it only filters the Airbnb search. The price level of each neighbourhood is a rough estimate based on location and sights. If travellers or the radius change, the scores are recalculated straight away.</div>
+      <div class="body">By default (if there are several of you) the least satisfied person (from 10 people: the two least satisfied) counts for 60 % and the average for 40 %, so the majority does not simply win. When scores are equal, the neighbourhood where the weakest, then the second-weakest person fares better wins. Use the fairness slider to change the balance. Cafés only count up to half the radius, sights and photo spots up to almost twice the radius (at 800 m: 400 and 1500 m). The budget does not change the score, it only filters the Airbnb search. The price level of each neighbourhood is a rough estimate based on location and sights. If travellers or the radius change, the scores are recalculated straight away.</div>
     </details>
   </form>
   <section>

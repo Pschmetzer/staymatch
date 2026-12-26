@@ -360,7 +360,7 @@
       const at = d.at ? new Date(d.at).toLocaleDateString(I.locale()) : '';
       copy(SM.areasText(v.ranked, { city: d.geo.name, ppl: v.ppl, md: $('cpFmt').value === 'md', emoji: !$('cpNoEmoji').checked, stamp: at }), '✅ ' + t('Text kopiert. Füge ihn in den Gruppenchat oder deine Notizen ein.'));
     } else if (btn.id === 'speak') speak(v);
-    else if (btn.id === 'typeLink') { const p = A.people()[0], ty = SM.isQuiet(p) ? 'quiet' : p.custom ? '' : p.type; copy(SM.deepLink({ c: d.geo.name, t: ty, i: $('checkin').value, o: $('checkout').value }), '✅ ' + (ty ? t('Link kopiert: öffnet die App mit Stadt, Reisedaten und Typ.') : t('Link kopiert (ohne Typ: eigene Regler stehen nur im Teilen-Link).'))); }
+    else if (btn.id === 'typeLink') { const p = A.people()[0], ty = p.custom && !SM.isQuiet(p) ? '' : SM.typeKey(p); copy(SM.deepLink({ c: d.geo.name, t: ty, i: $('checkin').value, o: $('checkout').value }), '✅ ' + (ty ? t('Link kopiert: öffnet die App mit Stadt, Reisedaten und Typ.') : t('Link kopiert (ohne Typ: eigene Regler stehen nur im Teilen-Link).'))); }
     else if (btn.id === 'fairUp') { A.setFair(Math.min(1, A.fair() + 0.2)); }
     else if (btn.id === 'fairOff') { st.set('sm_fairmem_off', true); try { localStorage.removeItem('sm_fairmem'); } catch {} render(); }
     else if (btn.id === 'storyGo') storyImage();

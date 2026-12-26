@@ -71,7 +71,6 @@
     'Kinderorte zählen jetzt für {name}.': 'Kids’ places now count for {name}.',
     'Name Person {n}': 'Name of person {n}',
     'Typ von {name}': 'Type for {name}',
-    '🤫 Ruhig': '🤫 Quiet',
     'Wünsche von {name} feinjustieren': "Fine-tune {name}'s preferences",
     'Bars, Clubs, Nachtleben. Stört nichts.': 'Bars, clubs, nightlife. Nothing bothers them.',
     'Parks, Cafés, Ruhe. Partylärm stört.': 'Parks, cafés, calm. Party noise bothers them.',

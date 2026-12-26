@@ -14,7 +14,7 @@
   // Eine Person → kurzer Text für den Link (nur Name, Typ(en), eigene Regler, „Nie“ und „Muss“; keine Reisedaten, keine Stadt)
   function encodePerson(p) {
     const q = SM.cleanPerson(p); if (!q) return '';
-    return b64.enc({ n: q.name, t: q.type, t2: q.type2 || 0, x: q.mix, c: q.custom ? KEYS.map(k => Math.round(q.custom[k] * 10)) : 0, v: q.veto || 0, m: q.must, s: q.soft, e: q.sea ? 1 : undefined });
+    return b64.enc({ n: q.name, t: q.type, t2: q.type2 || 0, x: q.mix, c: q.custom ? KEYS.map(k => Math.round(q.custom[k] * 10)) : 0, v: q.veto || 0, m: q.must, s: q.soft, k: q.kind, f: q.flex, d: q.nights, e: q.sea ? 1 : undefined });
   }
   // Nie dem Link trauen: Länge begrenzen, alles prüfen (cleanPerson). null = kaputt.
   function decodePerson(tok) {
@@ -23,7 +23,7 @@
       const s = b64.dec(tok);
       if (!s || typeof s !== 'object' || Array.isArray(s) || typeof s.n !== 'string') return null;
       const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.slice(0, s.c.length).map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
-      return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, mix: s.x, custom: c, veto: Array.isArray(s.v) ? s.v : undefined, must: s.m, soft: s.s, sea: s.e === 1 });
+      return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, mix: s.x, custom: c, veto: Array.isArray(s.v) ? s.v : undefined, must: s.m, soft: s.s, kind: s.k, flex: s.f, nights: s.d, sea: s.e === 1 });
     } catch { return null; }
   }
   // Alle Wunsch-Texte aus eingefügtem Text finden: ganze Links (…#p=abc), mehrere in einem Link (#p=abc.def) oder nackte Texte
@@ -89,7 +89,7 @@
       const bs = base.group.scores, out = bs.map((v, i) => x.group.scores[i] - v >= GAIN ? i : -1).filter(i => i >= 0);
       if (!out.length || out.length === ppl.length) continue;
       const s = bs.map((v, i) => out.includes(i) ? x.group.scores[i] : v);
-      const total = Math.round(f * SM.lowScore(s) + (1 - f) * s.reduce((a, b, i) => a + b * (ppl[i].times || 1), 0) / ppl.reduce((n, p) => n + (p.times || 1), 0)); // Gewicht je Person wie groupScore
+      const { total } = SM.combine(s, ppl, f); // Rechnung wie groupScore
       if (total < top[0].group.total + BETTER || (best && total <= best.total)) continue;
       const time = tripTime(base, x);
       if (time) best = { base, trip: x, total, ...time, who: out.map(i => ({ name: ppl[i].name, at: bs[i], there: x.group.scores[i] })) };
@@ -173,7 +173,7 @@
     const rows = v ? giveUp(v.okAreas, v.ppl, v.ranked[0]) : [];
     box.hidden = !rows.length;
     if (!rows.length) { box.innerHTML = ''; return; }
-    const head = t('Wer steckt zurück?'), note = t('Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person. Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.');
+    const head = t('Wer steckt zurück?'), note = t('Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person.') + (SM.getMode() === 'nash' ? '' : ' ' + t('Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.'))
     const items = rows.map(r => {
       const line = t('{name}: <b>{at}</b> von {best} möglichen Punkten', { name: esc(r.name), at: r.at, best: r.best });
       return `<li>${line}${r.loss > SMALL ? ` <span class="muted">(−${r.loss})</span>` : ''}</li>`;

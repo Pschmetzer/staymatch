@@ -9,6 +9,31 @@
     if (!el) { el = doc.createElement('span'); el.id = 'saidPeople'; el.className = 'sr'; el.setAttribute('role', 'status'); doc.body.appendChild(el); }
     el.textContent = msg;
   });
+  // Weitere Angaben je Person im ⚙️-Feld, unter „Gewicht“
+  function tuneExtras(tune, p, i, api) {
+    const after = tune?.querySelector('[data-times]')?.closest('.trow');
+    if (!after) return;
+    const easy = root.StayMatch.typeKey(p) === 'easy';
+    const row = tune.ownerDocument.createElement('div');
+    row.className = 'trow mix';
+    const doc = tune.ownerDocument, label = doc.createElement('label'), sel = doc.createElement('select');
+    label.textContent = t('Wie flexibel?'); label.htmlFor = sel.id = 'flex-' + i;
+    sel.dataset.flexible = ''; sel.disabled = easy;
+    sel.title = t('Wie stark die eigene Unzufriedenheit zählt: wenig = voll, etwas = halb, sehr = nur im Schnitt.');
+    for (const [v, text] of [[0, t('wenig')], [0.5, t('etwas')], [1, t('sehr')]]) sel.add(new doc.defaultView.Option(text, String(v)));
+    row.append(label, sel);
+    sel.value = String(easy ? 1 : p.flex || 0);
+    sel.onchange = () => { +sel.value ? p.flex = +sel.value : delete p.flex; api.save(); root.SMApp?.rescore(); };
+    after.after(row);
+    const stay = doc.createElement('div'), lbl = doc.createElement('label'), num = doc.createElement('input');
+    stay.className = 'trow mix';
+    lbl.textContent = t('Nächte dabei'); lbl.htmlFor = num.id = 'nights-' + i;
+    num.type = 'number'; num.min = '1'; num.max = '60'; num.inputMode = 'numeric'; num.placeholder = t('alle'); num.value = p.nights || '';
+    num.dataset.nights = '';
+    num.onchange = () => { const n = Math.min(60, Math.round(+num.value)); n > 0 ? p.nights = n : delete p.nights; num.value = p.nights || ''; api.save(); root.SMApp?.rescore(); };
+    stay.append(lbl, num);
+    row.after(stay);
+  }
   // Wunschort „Strand/Meer“ je Person (IDEEN 431), auch bei nur einer Person
   root.SMSea = function (panel, p, save) {
     const doc = panel.ownerDocument, label = doc.createElement('label'), box = doc.createElement('input'), hint = doc.createElement('p'), row = doc.createElement('div');
@@ -101,5 +126,24 @@
     label.appendChild(sel);
     line.appendChild(label);
     box.appendChild(line);
+    tuneExtras(box.querySelector('.tune'), p, i, api);
   };
+
+  // Auswahl „Gruppenwert“ (in app.html unter „Weitere Einstellungen“): Rechenart merken, erklären und neu werten
+  const doc = root.document, sel = doc?.getElementById('gmode'), SM = root.StayMatch;
+  if (!sel || !SM?.setMode) return;
+  const HELP = {
+    dim: () => t('Abnehmender Nutzen: Von 40 auf 60 Punkte zählt für eine Person mehr als von 80 auf 100. Jeder Wert läuft erst durch eine Wurzelkurve, dann gilt der Standard aus unzufriedenster Person und Schnitt.'),
+    nash: () => t('Nash multipliziert die Zufriedenheiten aller: Ist eine Person sehr unzufrieden, fällt der Wert stark, trotzdem zählt jede Person mit. Der Standard (60/40) schaut dagegen zu 60 % nur auf die unzufriedenste Person und zu 40 % auf den Schnitt. Der Fairness-Regler wirkt hier nicht.'),
+  };
+  SM.useMode = v => {
+    SM.setMode(v); const m = SM.getMode();
+    sel.value = m;
+    try { root.localStorage.setItem('sm_mode', m); } catch {}
+    doc.getElementById('gmodeInfo').textContent = HELP[m] ? HELP[m]() : '';
+    doc.getElementById('fairCtl').hidden = m === 'nash';
+  };
+  sel.onchange = () => { SM.useMode(sel.value); root.SMApp?.rescore(); };
+  let saved = ''; try { saved = root.localStorage.getItem('sm_mode') || ''; } catch {}
+  SM.useMode(saved);
 })(typeof window !== 'undefined' ? window : globalThis);
