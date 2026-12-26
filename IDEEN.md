@@ -626,14 +626,14 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 520. 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S)
 521. ✅ 🟠 `CONTRIBUTING.md` mit „So testest du lokal“, `CODE_OF_CONDUCT.md`, `SECURITY.md`. (S)
 522. 🟠 `CHANGELOG.md` und Versionsschema. (S)
-523. 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S)
-524. 🟠 README mit GIF der Demo und Live-Link ganz oben. (S)
-525. 🟠 Gemeinsamen Code (Gewichte, Distanzfunktion) einmal pflegen und beim Bauen in Web und Plugin einsetzen. (S)
-526. 🟠 JSDoc-Typen oder TypeScript für `parse.js`/`rank.js`, damit Airbnb-Änderungen früh auffallen. (M)
-527. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`, sobald ein zweites Portal dazukommt. (M)
-528. 🟠 Product-Hunt-Start, r/travel, r/solotravel, Junggesellenabschied-Foren, Reisegruppen-Communities. (S)
-529. 🟠 Kurzvideos (Reels/TikTok): „So findest du das Viertel für deine Gruppe“. Skripte mit den vorhandenen Skills. (S)
-530. 🟠 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten, statisch erzeugt. Nur mit echten, geprüften Daten. (M)
+523. [x] 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S) Status: PR (Beschreibung und Topics waren schon gesetzt; Vorschaubild liegt in .github/social-preview.jpg. Offen, weil aus der Cloud gesperrt: Topic „group-travel“ setzen und das Bild unter Settings → Social preview hochladen) [dc-task:3364299934]
+524. [x] 🟠 README mit GIF der Demo und Live-Link ganz oben. (S) Status: PR (Live-Link und Demo-GIF stehen oben in README.md und README.de.md; docs/media/ablauf*.gif aus den vorhandenen Demo-Videos) [dc-task:2277147637]
+525. [x] 🟠 Gemeinsamen Code (Gewichte, Distanzfunktion) einmal pflegen und beim Bauen in Web und Plugin einsetzen. (S) Status: erledigt, bereits auf main (Distanzfunktion in shared/core.js, scripts/sync-core.mjs kopiert sie beim Bauen in web/ und extension/, die CI prüft die Kopien; Viertel-Gewichte braucht nur die Web-App, das Plugin bekommt die fertige Wertung über bridge.js) [dc-task:0480605377]
+526. [x] 🟠 JSDoc-Typen oder TypeScript für `parse.js`/`rank.js`, damit Airbnb-Änderungen früh auffallen. (M) Status: PR #313 (offen) – JSDoc-Typen für parse.js, rank.js und bridge.js mit `npm run check:types` in der CI; hier nicht doppelt gebaut [dc-task:2590424611]
+527. [rejected: noch kein zweites Portal aktiv – parse-booking.js und parse-vrbo.js stehen nicht im Manifest; der Umzug beträfe fast jede Datei, die Deploy-Skripte und alle offenen PRs, und shared/ mit sync-core trennt den Kern schon] 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`, sobald ein zweites Portal dazukommt. (M) [dc-task:0980808072]
+528. [x] 🟠 Product-Hunt-Start, r/travel, r/solotravel, Junggesellenabschied-Foren, Reisegruppen-Communities. (S) Status: PR #312 (offen) – Texte und Prüfliste in docs/launch/product-hunt.md und docs/launch/reddit-foren.md; Einreichen und Posten geschieht nur mit ausdrücklichem Ja des Betreibers, nichts wurde veröffentlicht [dc-task:1336396282]
+529. [x] 🟠 Kurzvideos (Reels/TikTok): „So findest du das Viertel für deine Gruppe“. Skripte mit den vorhandenen Skills. (S) Status: PR #338 (offen) – Skript „Wo ihr in Barcelona wohnen solltet“ (Viertel für die Gruppe finden) in docs/launch/reels-barcelona.md; Drehen und Posten macht ein Mensch [dc-task:2942990100]
+530. [x] 🟠 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten, statisch erzeugt. Nur mit echten, geprüften Daten. (M) Status: PR #312 (offen) – Abschnitt „Beste Viertel in <Stadt> für Gruppen“ auf allen Stadtseiten DE und EN, aus den eigenen Daten erzeugt [dc-task:2989382167]
 531. 🟠 Nutzer-Interviews mit 5 Gruppen, die gerade planen. Wichtigster Schritt vor mehr Features. (S)
 532. 🟠 Affiliate-Links (Booking.com, GetYourGuide) offen als solche kennzeichnen. (M)
 533. 🟠 Premium-Idee: Gruppen-Sync, Preisalarme, KI-Zusammenfassungen. Erst bei echtem Bedarf. (L)
@@ -690,8 +690,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 555. ✅ 🔴 🧪 `rank.js:73`: Ohne Nächtezahl wird der Preis pro Nacht mit dem Gesamtbudget verglichen. 120 € gegen 2000 € gibt 0,82, „passt super“. In dem Fall den Preis-Teil weglassen. (S)
 556. 🔴 `content.js:108`: Das Budget ist das Gesamtbudget für `trip.nights`. Ändert man auf Airbnb den Zeitraum (andere Nächtezahl), vergleicht das Plugin mit dem alten Gesamtbetrag. Budget pro Nacht × aktuelle Nächte. (S)
 557. 🔴 `content.js:106`: Die Personenzahl aus dem Viertel-Finder schlägt `adults` aus der Airbnb-Adresse. Wer auf Airbnb auf 6 Gäste erhöht, wird weiter mit 5 bewertet. Airbnb-Wert bevorzugen oder die Abweichung anzeigen. (S)
-558. 🔴 `content.js:101`: Die Reise gilt schon, wenn nur das Anreisedatum gleich ist, auch in einer anderen Stadt. Stadt bzw. Kartenausschnitt mitprüfen. (S)
-559. 🔴 `content.js:115`: Die Links in `lastSearch` haben keine Suchparameter. Klickt man im Popup, öffnet sich die Unterkunft ohne Datum und Gäste, und der Preis pro Nacht wird nicht erkannt. `location.search` anhängen wie im Panel (`content.js:124`). (S)
+558. [x] 🔴 `content.js:101`: Die Reise gilt schon, wenn nur das Anreisedatum gleich ist, auch in einer anderen Stadt. Stadt bzw. Kartenausschnitt mitprüfen. (S) Status: erledigt, bereits auf main (R.tripFits in extension/rank.js prüft Nähe zu den Vierteln bzw. den Ortsnamen der Suche; gleiches Datum allein reicht nicht) [dc-task:1716808390]
+559. [x] 🔴 `content.js:115`: Die Links in `lastSearch` haben keine Suchparameter. Klickt man im Popup, öffnet sich die Unterkunft ohne Datum und Gäste, und der Preis pro Nacht wird nicht erkannt. `location.search` anhängen wie im Panel (`content.js:124`). (S) Status: PR (lastSearch.top speichert die Links über roomUrl() mit check_in, check_out und Gästen, ohne Such-ID und Kartenausschnitt) [dc-task:0163502070]
 560. 🔴 `content.js:81`: Der Minimiert-Zustand des Unterkunfts-Panels wird gespeichert (`min:sm-room`), aber nie gelesen. Nur das Such-Panel merkt ihn sich. (S)
 561. 🔴 `content.js:82`: ✕ entfernt das Panel, aber beim nächsten Blättern baut es sich wieder auf. „Für diese Seite geschlossen“ merken. (S)
 562. 🔴 `content.js:149`: Das Ausgrauen hängt am Text „👎“ in der Warnliste. Ändert jemand den Text oder übersetzt ihn, bricht es. Eigenes Feld `rank.disliked` nutzen. (S)
