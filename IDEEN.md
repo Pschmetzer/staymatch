@@ -690,7 +690,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 555. ✅ 🔴 🧪 `rank.js:73`: Ohne Nächtezahl wird der Preis pro Nacht mit dem Gesamtbudget verglichen. 120 € gegen 2000 € gibt 0,82, „passt super“. In dem Fall den Preis-Teil weglassen. (S)
 556. 🔴 `content.js:108`: Das Budget ist das Gesamtbudget für `trip.nights`. Ändert man auf Airbnb den Zeitraum (andere Nächtezahl), vergleicht das Plugin mit dem alten Gesamtbetrag. Budget pro Nacht × aktuelle Nächte. (S)
 557. 🔴 `content.js:106`: Die Personenzahl aus dem Viertel-Finder schlägt `adults` aus der Airbnb-Adresse. Wer auf Airbnb auf 6 Gäste erhöht, wird weiter mit 5 bewertet. Airbnb-Wert bevorzugen oder die Abweichung anzeigen. (S)
-558. 🔴 `content.js:101`: Die Reise gilt schon, wenn nur das Anreisedatum gleich ist, auch in einer anderen Stadt. Stadt bzw. Kartenausschnitt mitprüfen. (S)
+558. [x] 🔴 `content.js:101`: Die Reise gilt schon, wenn nur das Anreisedatum gleich ist, auch in einer anderen Stadt. Stadt bzw. Kartenausschnitt mitprüfen. (S) Status: erledigt, bereits auf main (R.tripFits in extension/rank.js prüft Nähe zu den Vierteln bzw. den Ortsnamen der Suche; gleiches Datum allein reicht nicht) [dc-task:1716808390]
 559. 🔴 `content.js:115`: Die Links in `lastSearch` haben keine Suchparameter. Klickt man im Popup, öffnet sich die Unterkunft ohne Datum und Gäste, und der Preis pro Nacht wird nicht erkannt. `location.search` anhängen wie im Panel (`content.js:124`). (S)
 560. 🔴 `content.js:81`: Der Minimiert-Zustand des Unterkunfts-Panels wird gespeichert (`min:sm-room`), aber nie gelesen. Nur das Such-Panel merkt ihn sich. (S)
 561. 🔴 `content.js:82`: ✕ entfernt das Panel, aber beim nächsten Blättern baut es sich wieder auf. „Für diese Seite geschlossen“ merken. (S)
