@@ -97,6 +97,7 @@
     'Auf Typ zurücksetzen': 'Reset to type',
     'Mischtyp': 'Mixed type',
     'kein zweiter Typ': 'no second type',
+    'überschrieben': 'overridden',
     'plus {typ}': 'plus {typ}',
     'Anteil': 'Share',
     '{n} % {typ}': '{n} % {typ}',

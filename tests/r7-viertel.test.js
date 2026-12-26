@@ -418,3 +418,17 @@ test('Teilen-Link: die eigene Gruppe wird vorher als „Vorherige Gruppe“ gesi
   await until(() => w2.document.getElementById('people').querySelector('input').value === 'Gast');
   assert.equal(w2.localStorage.getItem('sm_prevgroup'), null);
 });
+
+test('⚙️ Regler: „Eigene Werte“ erscheint sofort, das Mischtyp-Feld hat die Marke „überschrieben“ (R7-160)', dom, async () => {
+  const w = bootApp({ storage: { sm_people: [{ name: 'Lena', type: 'party', type2: 'chill' }] } });
+  const q = s => w.document.querySelector('#people ' + s);
+  await until(() => q('.tunebtn'));
+  q('.tunebtn').click();
+  assert.equal(q('[data-cust]').hidden, true);
+  const r = q('input[type=range]');
+  r.value = '-5'; r.dispatchEvent(new w.Event('input'));
+  assert.equal(q('[data-cust]').hidden, false); // ohne Neuaufbau; die Marke schaltet app.css daran
+  assert.equal(q('[data-mix]').value, 'chill');
+  assert.match(q('.mix small').textContent, /überschrieben/);
+  assert.match(fs.readFileSync(path.join(web, 'app.css'), 'utf8'), /\[data-cust\]:not\(\[hidden\]\)\) \.mix.*small \{ display:block/);
+});
