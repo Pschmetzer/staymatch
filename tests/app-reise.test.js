@@ -58,3 +58,19 @@ test('Ausgangspunkt: Wechsel im Auswahlfeld rechnet die Orte neu', dom, async ()
   $('rFrom').dispatchEvent(new w.Event('change'));
   assert.notEqual($('rRain').querySelector('.body').textContent, before);
 });
+
+test('Sonnenuntergang: passt zu bekannten Werten auf wenige Minuten; Zeitzone je Stadt', () => {
+  const min = d => d.getUTCHours() * 60 + d.getUTCMinutes();
+  assert.ok(Math.abs(min(T.sunset(52.52, 13.405, '2027-06-21')) - (19 * 60 + 33)) <= 4); // Berlin 21:33 MESZ
+  assert.ok(Math.abs(min(T.sunset(38.72, -9.14, '2027-12-21')) - (17 * 60 + 18)) <= 4); // Lissabon 17:18 WET
+  assert.equal(T.sunset(78, 15, '2027-06-21'), null);
+  assert.equal(T.timeZone('Málaga, Spanien'), 'Europe/Madrid');
+  assert.equal(T.timeZone('Tokio'), null);
+});
+
+test('Sonnenuntergang und Fotospots im Panel', dom, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  await search(w, 'Lissabon');
+  assert.match($('rSun').textContent, /geht die Sonne um \d\d:\d\d unter/);
+  assert.ok($('rPhoto').querySelectorAll('a[href^="https://www.openstreetmap.org/"]').length > 0);
+});

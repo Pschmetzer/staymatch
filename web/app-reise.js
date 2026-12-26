@@ -47,6 +47,33 @@
   api.rainPlan = (pois, at, maxM = 2000) => Object.entries(api.RAIN).map(([kind, is]) => ({ kind, places: api.nearest(pois.filter(p => p.name && p.tags && is(p.tags)), at, 4, maxM) }))
     .filter(g => g.places.length);
 
+  // ---------- Sonnenuntergang (Standardformel, ohne Netz; auf wenige Minuten genau) ----------
+  const RAD = Math.PI / 180;
+  api.sunset = (lat, lon, date) => {
+    const n = Math.round(Date.parse(date + 'T12:00:00Z') / 864e5 + 2440587.5 - 2451545);
+    if (!Number.isFinite(n)) return null;
+    const j = n - lon / 360, M = (357.5291 + 0.98560028 * j) % 360;
+    const c = 1.9148 * Math.sin(M * RAD) + 0.02 * Math.sin(2 * M * RAD) + 0.0003 * Math.sin(3 * M * RAD);
+    const l = ((M + c + 282.9372) % 360) * RAD, transit = 2451545 + j + 0.0053 * Math.sin(M * RAD) - 0.0069 * Math.sin(2 * l);
+    const decl = Math.asin(Math.sin(l) * Math.sin(23.4397 * RAD));
+    const cos = (Math.sin(-0.833 * RAD) - Math.sin(lat * RAD) * Math.sin(decl)) / (Math.cos(lat * RAD) * Math.cos(decl));
+    if (Math.abs(cos) > 1) return null; // Mitternachtssonne oder Polarnacht
+    return new Date((transit + Math.acos(cos) / RAD / 360 - 2440587.5) * 864e5);
+  };
+  // Zeitzonen der Vorab-Städte. Für andere Orte ist sie unbekannt, dann zeigt das Panel die Zeit des Geräts und sagt das dazu.
+  const ZONES = { Vienna: 'wien vienna salzburg', Madrid: 'barcelona madrid malaga palma', Lisbon: 'lissabon lisboa lisbon', Berlin: 'berlin', Prague: 'prag praha prague',
+    Amsterdam: 'amsterdam', Paris: 'paris', Budapest: 'budapest', Rome: 'rom roma rome bologna', Brussels: 'antwerpen antwerp brussel brussels bruxelles', Warsaw: 'warschau warsaw warszawa', Zurich: 'zurich zuerich' };
+  api.timeZone = city => {
+    const k = String(city || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(',')[0].trim().toLowerCase();
+    const z = Object.keys(ZONES).find(x => ZONES[x].split(' ').includes(k));
+    return z ? 'Europe/' + z : null;
+  };
+  api.sunsetSpots = (pois, at) => api.nearest(pois.filter(p => p.tags && (p.tags.tourism === 'viewpoint' || p.tags.natural === 'beach')), at, 5, 4000);
+
+  // ---------- Aussichtspunkte und Fotospots: erst Aussichten, dann Kunst im Freien, je nach Nähe ----------
+  api.photoSpots = (pois, at) => ['viewpoint', 'artwork'].map(kind => ({ kind, places: api.nearest(pois.filter(p => p.tags && p.tags.tourism === kind && (p.name || kind === 'viewpoint')), at, 6, 4000) }))
+    .filter(g => g.places.length);
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -113,6 +140,25 @@
     const hint = t('Falls es regnet: Ziele höchstens 2 km von {name}. StayMatch ruft keine Wettervorhersage ab.', { name: esc(name) });
     const none = t('Im Umkreis von 2 km kennt OpenStreetMap keine passenden Orte.');
     rain.innerHTML = `<p class="hint">${hint}</p>` + (plan.map(g => `<h3>${rainNames[g.kind]}</h3>` + list(g.places.map(place))).join('') || `<p class="hint">${none}</p>`);
+  });
+
+  const sun = section('rSun', t('Sonnenuntergang und Spots'));
+  sections.push(s => {
+    const date = $('checkin').value, when = api.sunset(s.at.lat, s.at.lon, date), zone = api.timeZone(s.city);
+    if (!when) { sun.innerHTML = ''; return; }
+    const fmt = (d, o) => new Intl.DateTimeFormat(I.locale(), { ...o, ...(zone && { timeZone: zone }) }).format(d);
+    const time = d => fmt(d, { hour: '2-digit', minute: '2-digit' }), day = fmt(new Date(date + 'T12:00:00Z'), { day: 'numeric', month: 'long' });
+    const head = t('Am {day} geht die Sonne um {time} unter. Schönes Licht ab etwa {golden}.', { day, time: time(when), golden: time(new Date(when - 36e5)) });
+    const note = zone ? '' : t('Uhrzeit in der Zeitzone deines Geräts.') + ' ';
+    const hint = note + t('Aussichtspunkte und Strände im Umkreis von 4 km. Ob man dort nach Westen schaut, weiß StayMatch nicht.');
+    sun.innerHTML = `<p>${head}</p><p class="hint">${hint}</p>` + list(api.sunsetSpots(s.d.pois, s.at).map(place));
+  });
+
+  const photo = section('rPhoto', t('Aussichtspunkte und Fotospots'));
+  const photoNames = { viewpoint: t('Aussichtspunkte'), artwork: t('Kunst im Freien') };
+  sections.push(s => {
+    const none = t('Im Umkreis von 4 km kennt OpenStreetMap keine Aussichtspunkte oder Kunstwerke.');
+    photo.innerHTML = api.photoSpots(s.d.pois, s.at).map(g => `<h3>${photoNames[g.kind]}</h3>` + list(g.places.map(place))).join('') || `<p class="hint">${none}</p>`;
   });
 
   function render() {
