@@ -43,3 +43,10 @@ test('R6-248: Handy bekommt zusätzlich einen Link zur Karten-App, der Rechner n
     if (want) assert.match(a.getAttribute('href'), want); else assert.equal(a, null);
   }
 });
+
+test('R6-249: jede Kategorie hat eine eigene Form, auch in der Legende', dom, () => {
+  const w = bootApp(), keys = Object.keys(w.StayMatch.CATEGORIES);
+  const shapes = keys.map(k => JSON.stringify(w.SMMap.shape(k)));
+  assert.equal(new Set(shapes).size, keys.length);
+  for (const k of keys) assert.match(w.SMMap.icon(k), /^<svg [^>]*aria-hidden="true"><path d="M[-\d. L]+Z"/);
+});

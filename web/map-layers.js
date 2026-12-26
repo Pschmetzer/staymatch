@@ -1,0 +1,32 @@
+// Orte auf der Karte: je Kategorie eine eigene Farbe UND Form (R6-249: nicht nur Farbe), für Marker und Filter-Legende
+(function () {
+  const COLORS = { party: '#e0475b', chill: '#2fbf85', sights: '#7c6cf0', food: '#e6a23c', transit: '#4aa3df', shop: '#d36bd0', sport: '#3fb6b2', kids: '#f2c230', arts: '#c2562d', photo: '#e0709a', lux: '#b8860b', clubs: '#9b2fae', daily: '#8a6d3b' };
+  // Eckpunkte im Einheitskreis: abwechselnd Außen- und Innenradius (star), Winkel in Grad (0 = rechts, -90 = oben)
+  const poly = (n, turn = 0, size = 1, inner = size) => Array.from({ length: n }, (_, i) => { const w = (turn + i * 360 / n) * Math.PI / 180, q = i % 2 ? inner : size; return [+(q * Math.cos(w)).toFixed(2), +(q * Math.sin(w)).toFixed(2)]; });
+  const PLUS = [[-.4, -1.1], [.4, -1.1], [.4, -.4], [1.1, -.4], [1.1, .4], [.4, .4], [.4, 1.1], [-.4, 1.1], [-.4, .4], [-1.1, .4], [-1.1, -.4], [-.4, -.4]];
+  const circle = poly(16), square = poly(4, 45, 1.2), diamond = poly(4, -90, 1.25), up = poly(3, -90, 1.3), down = poly(3, 90, 1.3);
+  const cross = PLUS.map(([x, y]) => [+((x - y) * .707).toFixed(2), +((x + y) * .707).toFixed(2)]);
+  // [Ecken, hohl]
+  const SHAPES = { party: [up], chill: [circle], sights: [poly(10, -90, 1.4, .6)], food: [square], transit: [square, true], shop: [diamond], sport: [PLUS], kids: [circle, true], arts: [down], photo: [diamond, true], lux: [up, true], clubs: [cross], daily: [down, true] };
+  const color = k => COLORS[k] || '#888'; // neue Kategorie ohne Farbe: grau statt unsichtbar (R6-311)
+  const shape = k => SHAPES[k] || [circle];
+  const style = k => ({ color: color(k), weight: shape(k)[1] ? 2.5 : 1, fillOpacity: shape(k)[1] ? 0.15 : 0.85 });
+
+  function icon(k) {
+    const d = 'M' + shape(k)[0].map(([x, y]) => `${x * 5} ${y * 5}`).join('L') + 'Z', s = style(k);
+    return `<svg class="poimark" viewBox="-8 -8 16 16" aria-hidden="true"><path d="${d}" fill="${s.color}" fill-opacity="${s.fillOpacity}" stroke="${s.color}" stroke-width="${s.weight}"/></svg>`;
+  }
+  let Shape; // Leaflet lädt erst beim ersten Kartenbedarf
+  function marker(p, renderer) {
+    Shape = Shape || L.CircleMarker.extend({
+      _updatePath() { // wie Leaflets Canvas-Kreis, nur mit eigenem Umriss
+        const c = this._renderer; if (!c._drawing || this._empty()) return;
+        const o = this._point, q = this._radius, x = c._ctx;
+        x.beginPath(); this.options.points.forEach(([dx, dy], i) => x[i ? 'lineTo' : 'moveTo'](o.x + dx * q, o.y + dy * q)); x.closePath();
+        c._fillStroke(x, this);
+      },
+    });
+    return new Shape([p.lat, p.lon], { renderer, radius: 5, points: shape(p.cat)[0], ...style(p.cat) });
+  }
+  window.SMMap = { icon, marker, shape };
+})();
