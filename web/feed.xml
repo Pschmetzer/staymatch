@@ -14,7 +14,13 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Betten aus strukturierten Daten, Ruhe-Schätzung (R8-A28, R8-B7)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Währung neben dem Budget wählbar; sie gilt auch in der Airbnb-Suche und im Plugin.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 %.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Je Viertel stehen Orte, die in OpenStreetMap als LGBTQ+-freundlich eingetragen sind (bei vorab geladenen Städten erst nach der nächsten Datenauffrischung).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Betten aus strukturierten Daten, Ruhe-Schätzung (R8-A28, R8-B7)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Fehlen Betten, Räume oder Ausstattung im sichtbaren Seitentext, liest es sie aus den strukturierten Daten der Seite.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Die Ruhe-Schätzung zählt Bars und Clubs bis 300 m eigens mit.&lt;/li&gt;
