@@ -638,7 +638,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 532. [rejected: es gibt keine Affiliate-Links, also nichts zu kennzeichnen (Startseite sagt „ohne Werbung und ohne bezahlte Platzierung“); die Kennzeichnung gehört in den PR, der die erste Partnerkennung einbaut] 🟠 Affiliate-Links (Booking.com, GetYourGuide) offen als solche kennzeichnen. (M) [dc-task:4018730656]
 533. [rejected: laut Punkt selbst erst bei echtem Bedarf, und den belegt noch nichts (Interviews, IDEEN 531, stehen aus); bräuchte Konten, Zahlung und Server, wie IDEEN 332] 🟠 Premium-Idee: Gruppen-Sync, Preisalarme, KI-Zusammenfassungen. Erst bei echtem Bedarf. (L) [dc-task:0661505503]
 534. [x] 🟠 GitHub Sponsors für das Open-Source-Projekt. (S) Status: PR, .github/FUNDING.yml angelegt; GitHub Sponsors selbst muss der Kontoinhaber beantragen (Bank- und Steuerdaten), erst dann wirkt der Knopf [dc-task:1140142183]
-535. 🟠 Partner-API prüfen: Booking.com Demand API als sauberer Weg zu Unterkunftsdaten ohne Seitenlesen. (L)
+535. [x] 🟠 Partner-API prüfen: Booking.com Demand API als sauberer Weg zu Unterkunftsdaten ohne Seitenlesen. (L) Status: PR, geprüft in docs/partner-api.md: nur für Booking-Vertragspartner und nur mit eigenem Server, deshalb nichts eingebaut [dc-task:1443826662]
 
 ---
 
