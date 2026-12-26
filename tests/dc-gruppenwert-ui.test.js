@@ -44,3 +44,11 @@ test('⚙️: „Nächte dabei“ wird je Person gemerkt, Unsinn verworfen', { s
   pick(w, input, '-1'); input.onchange();
   assert.equal(saved(w)[1].nights, undefined);
 });
+
+test('Enter in einem Auswahlfeld startet die Suche (dc-task:3472173113)', { skip }, () => {
+  const { w, doc } = open();
+  let sent = 0;
+  doc.getElementById('f').addEventListener('submit', () => sent++);
+  for (const id of ['budgetMode', 'currency', 'maxcenter']) doc.getElementById(id).dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.equal(sent, 3);
+});

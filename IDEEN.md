@@ -802,7 +802,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 661. 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S)
 662. 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S)
 663. 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S)
-664. 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S)
+664. ✅ 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S) Status: PR, das Formular war schon ein `<form>`; ergänzt: Enter startet die Suche jetzt auch in Auswahlfeldern (im Namensfeld einer Person legt Enter weiter eine neue Person an) [dc-task:3472173113]
 665. 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S)
 666. 🟠 Nach der Suche auf dem Handy automatisch zu den Ergebnissen scrollen. (S)
 667. 🟠 Auf dem Handy den „Suchen“-Knopf unten festhalten. (S)

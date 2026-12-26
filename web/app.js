@@ -1460,6 +1460,8 @@ function renderMap(ranked, geo, r = 800, pois = []) {
 }
 
 $('f').addEventListener('submit', e => { e.preventDefault(); run(); });
+// Auswahlfelder schicken bei Enter von sich aus nicht ab
+$('f').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'SELECT') { e.preventDefault(); $('f').requestSubmit(); } });
 
 // ---- Reise per Link teilen (alles steht im Teil nach #, wird nie an einen Server geschickt) ----
 const mapState = () => ({ m: [...$('poiToggles').querySelectorAll('input:checked')].map(x => x.dataset.poi), mw: $('mapWho').value || 'g' });

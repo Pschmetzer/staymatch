@@ -269,7 +269,8 @@
     'Für {who} liegt {trip} etwa {min} Min. zu Fuß entfernt.': 'For {who}, {trip} is about {min} min away on foot.',
     'Die Zeit ist aus der Luftlinie geschätzt, ohne Fahrplan.': 'The time is estimated from the straight-line distance, not from a timetable.',
     '{name} ist für niemanden schlechter und für mindestens eine Person besser.': '{name} is worse for nobody and better for at least one person.',
-    'Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person. Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.': 'Place 1 is compared with the best neighbourhood in this city for each person. The “Fairness” slider changes how much the least satisfied count.',
+    'Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person.': 'Place 1 is compared with the best neighbourhood in this city for each person.',
+    'Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.': 'The “Fairness” slider changes how much the least satisfied count.',
     '{name}: <b>{at}</b> von {best} möglichen Punkten': '{name}: <b>{at}</b> of {best} possible points',
     'Ortssuche': 'place search',
     'Kartenbild': 'map image',
@@ -296,11 +297,12 @@
     'Nash multipliziert die Zufriedenheiten aller: Ist eine Person sehr unzufrieden, fällt der Wert stark, trotzdem zählt jede Person mit. Der Standard (60/40) schaut dagegen zu 60 % nur auf die unzufriedenste Person und zu 40 % auf den Schnitt. Der Fairness-Regler wirkt hier nicht.': 'Nash multiplies everyone’s satisfaction: if one person is very unhappy the score drops sharply, yet every person still counts. The default (60/40) instead looks 60% at the least happy person only and 40% at the average. The fairness slider has no effect here.',
     'Abnehmender Nutzen: Von 40 auf 60 Punkte zählt für eine Person mehr als von 80 auf 100. Jeder Wert läuft erst durch eine Wurzelkurve, dann gilt der Standard aus unzufriedenster Person und Schnitt.': 'Diminishing returns: for one person, going from 40 to 60 points matters more than from 80 to 100. Each score first goes through a square-root curve, then the default of least happy person and average applies.',
     'Wie flexibel?': 'How flexible?',
-    'wenig: Unzufriedenheit zählt voll': 'not very: unhappiness counts fully',
-    'etwas: zählt halb': 'somewhat: counts half',
-    'sehr: zählt nur im Schnitt': 'very: counts in the average only',
+    'wenig': 'a little',
+    'etwas': 'somewhat',
+    'sehr': 'very',
     'Nächte dabei': 'Nights there',
     'alle': 'all',
+    'Wie stark die eigene Unzufriedenheit zählt: wenig = voll, etwas = halb, sehr = nur im Schnitt.': 'How much their own unhappiness counts: a little = fully, somewhat = half, very = in the average only.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

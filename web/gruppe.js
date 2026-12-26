@@ -173,7 +173,7 @@
     const rows = v ? giveUp(v.okAreas, v.ppl, v.ranked[0]) : [];
     box.hidden = !rows.length;
     if (!rows.length) { box.innerHTML = ''; return; }
-    const head = t('Wer steckt zurück?'), note = t('Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person. Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.');
+    const head = t('Wer steckt zurück?'), note = t('Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person.') + (SM.getMode() === 'nash' ? '' : ' ' + t('Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.'))
     const items = rows.map(r => {
       const line = t('{name}: <b>{at}</b> von {best} möglichen Punkten', { name: esc(r.name), at: r.at, best: r.best });
       return `<li>${line}${r.loss > SMALL ? ` <span class="muted">(−${r.loss})</span>` : ''}</li>`;

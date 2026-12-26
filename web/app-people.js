@@ -19,7 +19,8 @@
     const doc = tune.ownerDocument, label = doc.createElement('label'), sel = doc.createElement('select');
     label.textContent = t('Wie flexibel?'); label.htmlFor = sel.id = 'flex-' + i;
     sel.dataset.flexible = ''; sel.disabled = easy;
-    for (const [v, text] of [[0, t('wenig: Unzufriedenheit zählt voll')], [0.5, t('etwas: zählt halb')], [1, t('sehr: zählt nur im Schnitt')]]) sel.add(new doc.defaultView.Option(text, String(v)));
+    sel.title = t('Wie stark die eigene Unzufriedenheit zählt: wenig = voll, etwas = halb, sehr = nur im Schnitt.');
+    for (const [v, text] of [[0, t('wenig')], [0.5, t('etwas')], [1, t('sehr')]]) sel.add(new doc.defaultView.Option(text, String(v)));
     row.append(label, sel);
     sel.value = String(easy ? 1 : p.flex || 0);
     sel.onchange = () => { +sel.value ? p.flex = +sel.value : delete p.flex; api.save(); root.SMApp?.rescore(); };

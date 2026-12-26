@@ -13,10 +13,10 @@
  ],
  "map": {
   "nur Schnitt": "average only",
-  "Abnehmender Nutzen: wer wenig hat, zählt mehr": "Diminishing returns: those with little count more",
+  "Abnehmender Nutzen": "Diminishing returns",
   "Gruppenwert": "Group score",
-  "Unzufriedenste Person und Schnitt (Standard)": "Least happy person and average (default)",
-  "Nash: alle Zufriedenheiten multipliziert": "Nash: all satisfactions multiplied",
+  "Schwächste + Schnitt (Standard)": "Lowest + average (default)",
+  "Nash (Produkt)": "Nash (product)",
   "Ansicht wählen": "Choose view",
   "Liste": "List",
   "Karte": "Map",
