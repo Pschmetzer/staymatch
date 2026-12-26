@@ -96,6 +96,7 @@ test('Seite /wahl: starten, abstimmen, kommentieren, Link enthält alles', { ski
   const state = W.clean(B.decode(w.location.hash.slice(3), W.MAX_LINK));
   assert.deepEqual(state.v, { Mia: { 123: 1 } });
   assert.equal(state.c.Mia['123'], 'Toller Balkon');
+  assert.match($('items').querySelector('ul').textContent, /👍 Mia: Toller Balkon/);
 });
 
 // ---- Quiz ----
@@ -136,7 +137,7 @@ test('App: Gruppen-Profil erscheint ab zwei Personen', { skip: !hasDom }, async 
   const box = w.document.getElementById('groupProfile');
   assert.equal(box.hidden, false);
   assert.match(box.textContent, /Eure Gruppe ist 50 % .*50 % /);
-  assert.equal(box.querySelectorAll('rect').length, 2);
+  assert.equal(box.querySelectorAll('.profilebar span').length, 2);
 });
 
 // ---- Split-Stay ----
@@ -181,4 +182,20 @@ test('App: Teilgruppen- und Teilzeitraum-Links', { skip: !hasDom }, async () => 
   const box = w.document.getElementById('halfStay');
   if (!box.hidden) assert.equal(box.querySelectorAll('a').length, 2);
   assert.deepEqual(w.errors, []);
+});
+
+// ---- Trusted Types ----
+test('Neues Markup geht unverändert durch die Policy (auch Punkte und Rangliste)', { skip: !hasDom }, async () => {
+  const { html } = require('../web/tt.js');
+  const w = await app({ storage: two });
+  await search(w, 'Wien');
+  const d = w.document, box = d.getElementById('areaVote');
+  for (const m of ['rank', 'points', 'thumbs']) {
+    const sel = box.querySelector('#voteMethod'); sel.value = m; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+    for (const id of ['areaVote', 'groupProfile', 'quiz', 'splitStay', 'halfStay']) {
+      // Neu einlesen wie der Browser: so steht das Markup in derselben Schreibweise da wie beim Einsetzen
+      const markup = d.getElementById(id).innerHTML.replace(/ style="[^"]*"/g, '').replace(/(<\/?)summary/g, '$1summary');
+      assert.equal(html(markup), markup, `${id} (${m})`);
+    }
+  }
 });

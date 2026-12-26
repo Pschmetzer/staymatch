@@ -70,6 +70,9 @@
     $('standings').replaceChildren(...results(poll).map(r => el('li', {}, `${label(r.item, poll.l.indexOf(r.item))}: 👍 ${r.up} · 👎 ${r.down}`)));
     $('copy').disabled = !any && poll.l.length < 1;
   }
+  // Stimmen und Kommentare zu einer Unterkunft
+  const voices = id => Object.keys({ ...poll.v, ...poll.c }).filter(n => (poll.v[n] && poll.v[n][id]) || (poll.c[n] && poll.c[n][id]))
+    .map(n => el('li', {}, `${(poll.v[n] || {})[id] === 1 ? '👍 ' : (poll.v[n] || {})[id] === -1 ? '👎 ' : ''}${n}${poll.c[n] && poll.c[n][id] ? ': ' + poll.c[n][id] : ''}`));
   function render() {
     const me = B.cleanName($('name').value);
     $('items').replaceChildren(...poll.l.map((x, i) => {
@@ -79,14 +82,12 @@
         b.dataset.id = id; b.dataset.v = value; b.setAttribute('aria-pressed', String(mine === value)); b.setAttribute('aria-label', aria);
         return b;
       };
-      const others = Object.keys({ ...poll.v, ...poll.c }).filter(n => (poll.v[n] && poll.v[n][id]) || (poll.c[n] && poll.c[n][id]))
-        .map(n => el('li', {}, `${(poll.v[n] || {})[id] === 1 ? '👍 ' : (poll.v[n] || {})[id] === -1 ? '👎 ' : ''}${n}${poll.c[n] && poll.c[n][id] ? ': ' + poll.c[n][id] : ''}`));
       const input = el('input', { maxLength: MAX_COMMENT, value: (poll.c[me] && poll.c[me][id]) || '', autocomplete: 'off', placeholder: say('Kommentar', 'Comment') });
       input.dataset.id = id; input.setAttribute('aria-label', say(`Dein Kommentar zu ${title}`, `Your comment on ${title}`));
       return el('li', { className: 'place' },
         el('p', {}, el('b', { textContent: title }), ' ', el('a', { href: `https://${x[0]}/rooms/${id}`, target: '_blank', rel: 'noopener noreferrer', textContent: say('Auf Airbnb ansehen', 'View on Airbnb') })),
         el('p', { className: 'row' }, vote(1, '👍', say(`Dafür: ${title}`, `In favour: ${title}`)), vote(-1, '👎', say(`Dagegen: ${title}`, `Against: ${title}`)), input),
-        el('ul', {}, ...others));
+        el('ul', {}, ...voices(id)));
     }));
     renderResults();
   }
@@ -138,7 +139,8 @@
   });
   $('items').addEventListener('change', e => { // Kommentar: erst beim Verlassen des Felds, die Liste bleibt stehen (sonst springt der Fokus)
     if (e.target.tagName !== 'INPUT') return;
-    set('c', e.target.dataset.id, cleanText(e.target.value, MAX_COMMENT));
+    const id = e.target.dataset.id;
+    if (set('c', id, cleanText(e.target.value, MAX_COMMENT))) e.target.closest('li').querySelector('ul').replaceChildren(...voices(id));
   });
   $('name').addEventListener('change', () => { if (poll) { save(); render(); } });
   $('copy').onclick = async () => {

@@ -133,7 +133,7 @@
       .map(([x, icon, aria]) => `<button type="button" ${attr} data-v="${v === x ? 0 : x}" aria-pressed="${v === x}" aria-label="${aria}">${icon}</button>`).join(' ');
     const place = t('Platz für {name}', { name: label }), pts = t('Punkte für {name}', { name: label });
     if (m === 'rank') return `<select ${attr} aria-label="${place}">${[0, 1, 2, 3].map(x => `<option value="${x}"${v === x ? ' selected' : ''}>${x ? x + '.' : '–'}</option>`).join('')}</select>`;
-    return `<input ${attr} type="number" inputmode="numeric" min="0" max="${B.BUDGET}" value="${v}" aria-label="${pts}">`;
+    return `<input ${attr} type="number" min="0" max="${B.BUDGET}" value="${v}" aria-label="${pts}">`;
   }
   function renderVote() {
     const v = A.view(), d = A.data();
@@ -217,15 +217,12 @@
     profile.hidden = !parts.length;
     if (!parts.length) { profile.textContent = ''; return; }
     const list = parts.map(e => `${e.pct} % ${typeName(e.key)}`).join(', ');
-    let x = 0;
-    const bars = parts.map((e, i) => {
-      const w = e.pct, at = x; x += w;
-      const tip = esc(`${typeName(e.key)}: ${w} %`);
-      return `<rect class="${e.key === 'other' ? 'gsx' : 'gs' + i}" x="${at}" y="0" width="${Math.max(0, w - (i < parts.length - 1 ? 0.6 : 0))}" height="1"><title>${tip}</title></rect>`;
-    }).join('');
+    const bars = parts.map((e, i) => `<span class="${e.key === 'other' ? 'gsx' : 'gs' + i}" data-w="${e.pct}" title="${esc(`${typeName(e.key)}: ${e.pct} %`)}"></span>`).join('');
     const keys = parts.map((e, i) => `<li><span class="swatch ${e.key === 'other' ? 'gsx' : 'gs' + i}" aria-hidden="true"></span>${esc(typeName(e.key))} <b>${e.pct} %</b></li>`).join('');
     const head = t('Gruppen-Profil'), say = t('Eure Gruppe ist {list}.', { list });
-    profile.innerHTML = `<h2>${head}</h2><p>${esc(say)}</p><svg class="profilebar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">${bars}</svg><ul class="profilekey">${keys}</ul>`;
+    profile.innerHTML = `<h2>${head}</h2><p>${esc(say)}</p><div class="profilebar" aria-hidden="true">${bars}</div><ul class="profilekey">${keys}</ul>`;
+    // Breiten per CSSOM: style-Attribute verbieten CSP und Trusted Types
+    for (const el of profile.querySelectorAll('.profilebar span')) el.style.flexGrow = el.dataset.w;
   }
 
   const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
