@@ -14,6 +14,8 @@ Alle Prompts liegen offen in [`extension/prompts/`](../extension/prompts/). `ext
 | `photo-check.js` | Unterkunftsseite | Prompt API (Bild-Eingabe) | höchstens 6 Fotos, eines je Anfrage | nur „auf Fotos gesehen“, nie „fehlt“ |
 | `alt-text.js` | Suchpanel | Prompt API (Bild-Eingabe) | Titelbild der Top 3, eines je Anfrage | Alt-Text und Liste, gekennzeichnet als „automatisch erzeugt“, nicht gespeichert |
 
+Auch die Website fragt das Modell: „Interessen in eigenen Worten“ (`interestPrompt` in [`web/scoring.js`](../web/scoring.js)) ordnet deinen Text den festen Kategorien zu.
+
 `common.js` enthält Sprache, Modell-Optionen und die Prüfungen. Die Prüfungen fangen erfundene Zahlen ab, nicht jede falsche Aussage: darum steht unter jeder Antwort „kann Fehler enthalten“.
 
 Tests mit Beispieltexten: [`tests/r7-ki-prompts.test.js`](../tests/r7-ki-prompts.test.js). Sie prüfen, was gefragt wird und wie Antworten gefiltert werden, nicht die Qualität eines echten Modells.

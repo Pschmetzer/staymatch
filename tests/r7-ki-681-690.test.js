@@ -145,3 +145,31 @@ test('R7-688: Alt-Texte für die Top-3-Titelbilder, als automatisch erzeugt geke
   assert.ok(loaded.length >= 1 && loaded.length <= 3);
   assert.equal(root().querySelector('.ph img').alt, 'Automatisch erzeugt: Ein helles Schlafzimmer.');
 });
+
+require('../web/scoring.js');
+const SM = globalThis.StayMatch;
+test('R7-689: Modell-Antwort wird zu Gewichten aus den festen Kategorien; Unsinn ergibt null', () => {
+  const p = SM.interestPrompt('Jazzbars und Flohmarkt');
+  assert.equal(p.input, 'Jazzbars und Flohmarkt');
+  assert.ok(p.promptOptions.responseConstraint.properties.shop);
+  const r = SM.interestsFromModel('{"party":"want","shop":"some","clubs":"avoid","sauna":"want","sport":"viel"}');
+  assert.equal(r.w.party, 1); assert.equal(r.w.shop, 0.5); assert.equal(r.w.clubs, -0.6); assert.equal(r.w.sport, 0); assert.equal(r.w.food, 0.3);
+  assert.equal(r.w.sauna, undefined);
+  assert.equal(SM.interestsFromModel('{}'), null);
+  assert.equal(SM.interestsFromModel('keine Ahnung'), null);
+});
+
+const APP = require('./helpers/app-dom.js');
+test('R7-689: im Viertel-Finder mit Modell übernommen und als Vermutung markiert; ohne Modell gilt die Wortliste', { skip: !APP.hasDom && 'jsdom nicht installiert' }, async () => {
+  for (const model of [true, false]) {
+    const w = await APP.bootApp();
+    const $ = id => w.document.getElementById(id);
+    if (model) fakeModel(w, '{"arts":"want"}');
+    w.eval(require('node:fs').readFileSync(require('node:path').join(APP.web, 'app-extra.js'), 'utf8'));
+    $('intText').value = model ? 'Impro und Lesungen' : 'Parks';
+    await $('intGo').onclick();
+    assert.equal(/KI-Vermutung/.test($('intMsg').textContent), model);
+    assert.ok(w.SMApp.people()[0].custom[model ? 'arts' : 'chill'] > 0);
+    w.close();
+  }
+});
