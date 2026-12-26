@@ -165,7 +165,7 @@
     'empfangen': 'received',
     'Bewerte Viertel': 'Scoring neighbourhoods',
     'Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.': 'No neighbourhoods found in OpenStreetMap. Try another city.',
-    'Hier sind in OpenStreetMap keine Viertel eingetragen, darum vergleichen wir Felder von 1 × 1 km.': 'OpenStreetMap lists no neighbourhoods here, so we compare squares of 1 × 1 km.',
+    'OpenStreetMap kennt hier keine Viertel: Wir vergleichen Felder von 1 × 1 km.': 'OpenStreetMap lists no neighbourhoods here, so we compare squares of 1 × 1 km.',
     'Suche abgebrochen. Du kannst es jederzeit nochmal starten.': 'Search cancelled. You can start it again at any time.',
     'Du bist offline. Internet prüfen und nochmal versuchen.': "You're offline. Check your internet connection and try again.",
     'Der Browser hat einen Abruf blockiert (Sicherheitsrichtlinie, {host}). Das ist kein Netzfehler. Bitte melde es uns.': 'The browser blocked a request (security policy, {host}). This is not a network error. Please report it.',
