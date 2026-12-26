@@ -205,7 +205,7 @@ Ideen dazu:
 165. [x] 🟠 Markenrecht: Button-Text „auf Airbnb ansehen“ ist ok, aber kein Airbnb-Logo, keine Farbe nachahmen. (S) Status: erledigt, bereits auf main (eigenes violettes Zeichen, kein Airbnb-Logo, keine Airbnb-Farbe im Code; Regel für den Store in STORE.md) [dc-task:3136989420]
 166. [x] 🟠 Nominatim-Nutzungsrichtlinie einhalten: max. 1 Anfrage/s, kein Autocomplete im Sekundentakt. (S) Status: PR, Ortssuche höchstens 1 Anfrage pro Sekunde und Treffer im Arbeitsspeicher; keine Autovervollständigung [dc-task:3976443630]
 167. [x] 🟠 OSM-Attribution auch im Ergebnis-Export. (S) Status: PR, Quelle mit © und ODbL auch auf der Bildkarte, im kopierten Text und in der Druckansicht (GeoJSON, KML, Steckbrief und Story-Bild hatten sie schon) [dc-task:3368993159]
-168. 🟠 Dependabot/Renovate für Leaflet-Version. (S)
+168. [x] 🟠 Dependabot/Renovate für Leaflet-Version. (S) Status: erledigt, bereits auf main (Dependabot sieht die mitgelieferte Kopie nicht; stattdessen prüft der CI-Job „vendor“ Leaflet wöchentlich gegen npm, .github/scripts/check-vendor.mjs) [dc-task:0996290012]
 169. 🟠 Commit-E-Mail: GitHub-noreply-Adresse statt privater Mail für künftige Commits. (S)
 
 ## 7. Chrome-Erweiterung: Verbesserungen 🧩
