@@ -95,7 +95,7 @@ Ideen dazu:
 67. 🟠 Sicherheit/Viertel-Ruf (offene Kriminalstatistiken, wo vorhanden). (L) [rejected: Für die Vorab-Städte gibt es keine einheitliche offene Kriminalstatistik je Viertel; Zahlen verschiedener Städte sind nicht vergleichbar, und ein schlechter Ruf je Viertel schadet leicht zu Unrecht. Die App sagt ausdrücklich, dass der Wert keine Sicherheitsbewertung ist.] [dc-task:1915250649]
 68. ✅ 🟠 Supermärkte und Spätis als Kategorie (Gruppen kochen gern selbst). (S) Status: PR (Kategorie „Alltag“ war auf main: Supermarkt, Bäcker, Apotheke; jetzt zählen auch Spätis und Kioske, bei vorab geladenen Städten erst nach dem nächsten Datenabruf) [dc-task:0187509282]
 69. ✅ 🟠 Fitnessstudios, Laufstrecken, Yoga für Sportler-Typen. (S) Status: bereits auf main (Kategorie und Typ „Sport“: Fitness- und Sportzentren; Yoga-Studios sind in OSM meist als Fitnesszentrum eingetragen. Laufstrecken sind nicht eigens gezählt) [dc-task:2341816927]
-70. 🟠 Kinder-/Familien-Typ (Spielplätze, Zoo, Ruhe). (S)
+70. ✅ 🟠 Kinder-/Familien-Typ (Spielplätze, Zoo, Ruhe). (S) Status: bereits auf main (Typ „Familie“: Spielplätze, Zoo, Freizeitparks; Bars und Clubs zählen negativ) [dc-task:1938691662]
 71. 🟠 Kultur-Typ (Theater, Kino, Konzerthallen, Livemusik). (S)
 72. 🟠 Shopping-Typ (Malls, Einkaufsstraßen, Märkte). (S)
 73. 🟠 Natur-Typ (Wanderwege, Aussichtspunkte, Seen). (S)
