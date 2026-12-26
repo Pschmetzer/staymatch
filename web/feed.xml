@@ -25,7 +25,93 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Betten aus strukturierten Daten, Ruhe-Schätzung (R8-A28, R8-B7)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Fehlen Betten, Räume oder Ausstattung im sichtbaren Seitentext, liest es sie aus den strukturierten Daten der Seite.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Die Ruhe-Schätzung zählt Bars und Clubs bis 300 m eigens mit.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel in Lissabon, Budapest und Amsterdam&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Lissabon: kleine alte Gemeinden wie São Nicolau oder Mártires zählen nicht mehr als eigene Viertel.&lt;/li&gt;
+&lt;li&gt;Budapest: Wohnsiedlungen (lakótelep) zählen nicht mehr als Viertel.&lt;/li&gt;
+&lt;li&gt;Amsterdam: Gebäudenamen wie Verdi oder Gershwin zählen nicht mehr als Viertel.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.&lt;/li&gt;
+&lt;li&gt;Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Am Handy bleibt die Suchleiste unten sichtbar, auch über der Tastatur; Haken und Aufklapper lassen sich leichter antippen.&lt;/li&gt;
+&lt;li&gt;Städtevergleich: zwei Städte direkt gegeneinander, mit Zahl guter Viertel und Spanne in der Gruppe.&lt;/li&gt;
+&lt;li&gt;Der Vergleich nennt Abstand zur Bahn und zum Zentrum sowie die Preislage und bleibt beim Umsortieren offen.&lt;/li&gt;
+&lt;li&gt;Wunsch „Ruhig“: Bars und Clubs zählen weniger. Wunsch „Luxus“: Budget-Passung statt „Geheimtipp“.&lt;/li&gt;
+&lt;li&gt;Balken und Netzdiagramm zeigen den Anteil am Spitzenwert der Stadt; den Fairness-Regler gibt es nur mit Mitreisenden.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Reiseplaner für die Gruppe (IDEEN 237–241, 243–245)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Neue Seite staymatch.pro/planen: Termin-Umfrage, Zimmerverteilung, Miete nach Zimmergröße oder per Zimmer-Auktion.&lt;/li&gt;
+&lt;li&gt;Kostenliste mit Ausgleich und CSV im Splitwise-Format, Budget je Person mit passender Airbnb-Suche.&lt;/li&gt;
+&lt;li&gt;Anreise aus verschiedenen Städten mit fairen Treffpunkten, Aufgabenliste und Packliste.&lt;/li&gt;
+&lt;li&gt;Alles bleibt im Browser; geteilt wird der Plan als Link, ohne Server.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Plugin: „Unsere Top 3“ als Bild (IDEEN 404, 405)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Auf der Druckseite der Top 3 gibt es „Als Bild speichern“ (und „Bild teilen“, wo der Browser das kann): Viertel, Preis pro Kopf und Punkte als PNG für den Gruppenchat.&lt;/li&gt;
+&lt;li&gt;Das Bild entsteht auf deinem Gerät, ohne Fotos und Links. „ohne Preise“ aus dem Popup gilt auch hier.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Stadtgröße, Unterkünfte, Stabilität (I-644 bis I-646, I-648 bis I-652)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Die Mindestzahl an Orten je Viertel richtet sich nach der Größe der Stadt (5 bis 20 statt fest 10).&lt;/li&gt;
+&lt;li&gt;Hinweis, wenn laut OpenStreetMap im Umkreis keine Ferienwohnung, Pension oder Hostel liegt, und Hotel-Sterne als grober Preis-Hinweis (beides erst bei live geladenen Städten bzw. nach dem nächsten Vorab-Abruf).&lt;/li&gt;
+&lt;li&gt;„Knapp“, wenn der Rang bei etwas kleinerem oder größerem Umkreis stark springt.&lt;/li&gt;
+&lt;li&gt;Steile Viertel zählen mit dem Wunsch „Wenig Treppen“ weniger (Höhendaten für die 18 Vorab-Städte).&lt;/li&gt;
+&lt;li&gt;Baustellen zählen beim Lärm mit (ab dem nächsten Vorab-Abruf).&lt;/li&gt;
+&lt;li&gt;Plakette „Alle ≥ 60“, wenn in der Gruppe niemand darunter liegt.&lt;/li&gt;
+&lt;li&gt;Mit Plugin und auf Wunsch: „Mal was Neues“ wertet früher angesehene Viertel ab.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: Rabatt, Schlafplatz, Storno, Nachschau, Saison (R7-501 bis R7-503, R7-514 bis R7-520)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Last-Minute- und Frühbucher-Rabatt steht schon auf der Suchkarte, mit den Daten, für die er gilt.&lt;/li&gt;
+&lt;li&gt;Für Gruppen: Preis je echtem Schlafplatz auf jeder Karte (Schlafsofa zählt halb). Der Sternpreis rechnet mit Bayes-Sternen.&lt;/li&gt;
+&lt;li&gt;Die Storno-Abwägung nennt die Frist; die Warnung vor gemischten Gesamt- und Nachtpreisen steht offen im Panel.&lt;/li&gt;
+&lt;li&gt;„Morgen nochmal erinnern“ auf der Unterkunftsseite (optionale Rechte wie bei der Storno-Erinnerung).&lt;/li&gt;
+&lt;li&gt;Der Wunsch „sauber“ beachtet Airbnbs Teilnote Sauberkeit auch in der Suche.&lt;/li&gt;
+&lt;li&gt;Im Winter und Sommer zitiert die Unterkunftsseite Bewertungen aus deinem Reisemonat zu Kälte oder Hitze.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder und Plugin: kleine Fehler (IDEEN 590 bis 594)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Werden nicht alle Viertel gezeigt, nennt die Statuszeile die Zahl („Top 8 von 251“).&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Unter „In der Nähe“ stehen Sehenswürdigkeiten zuerst, Cafés ohne Wikidata-Eintrag hinter Parks und Stränden.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Die Ortssuche fragt die Sprache so ab wie die vorab geladenen Städte.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach dem Abreisetag wird die gespeicherte Reise gelöscht, auch ohne neuen Besuch der Website.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.&lt;/li&gt;
 &lt;li&gt;Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.&lt;/li&gt;

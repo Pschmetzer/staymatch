@@ -99,6 +99,8 @@
     const m = 20, n = count || 0;
     return (value * n + prior * m) / (n + m);
   }
+  // R7-503: Bayes-Sterne (wie in ratingScore), damit wenige Bewertungen nicht so viel zählen
+  const bayesStars = (value, count) => bayes(value, count, 4.6);
   // R5-104: spread = { lo, hi } sind das 10. und 90. Perzentil der Seite. Dann zählt zur festen Skala zur Hälfte
   // die Lage in der Seite (sonst liegen 4,7 bis 4,95 fast gleichauf). Die Mindestbreite hält winzige Abstände klein.
   const MIN_SPREAD = 0.2;
@@ -389,9 +391,12 @@
   };
   // hints.js wird im Browser nach rank.js geladen, deshalb erst beim Aufruf holen
   const H = () => root.StayMatchHints || (require('./hints.js'), root.StayMatchHints);
-  function reviewConflicts(hints, wishes) {
+  // R7-519: Airbnbs Teilnote (von der Unterkunftsseite) schlägt den Wunsch „sauber“, auch ohne Klage im Text
+  const CLEAN_MIN = 4.6;
+  function reviewConflicts(hints, wishes, sub) {
     const out = [];
     for (const k of wishes || []) {
+      if (k === 'clean' && sub?.clean != null && sub.clean < CLEAN_MIN) out.push(t('rank.rw.subClean', { v: sepNum(sub.clean, 1) }));
       const w = REVIEW_WISHES[k]; if (!w || !hints?.length) continue;
       const bad = H().findWarning(hints, w[1]);
       if (bad) out.push(t('rank.rw.conflict', { w: w[0], bad: bad.replace('⚠️ ', '') }));
@@ -640,6 +645,7 @@
       (parts.rating < 0.35 ? short.warn : short.why).push(`⭐ ${sepNum(l.rating, 2)}`);
     } else if (l.isNew) { warn.push(t('rank.rating.new')); short.warn.push(t('rank.rating.newShort')); }
     else { warn.push(t('rank.rating.unread')); short.warn.push(t('rank.rating.unreadShort')); }
+    for (const c of reviewConflicts(null, ctx.wishes, known?.subRatings)) warn.push(from('room', c)); // R7-519: Teilnote von der Unterkunftsseite
     for (const x of wish.hit) why.push(wish.fromPage.includes(x) ? from('room', `✓ ${x}`) : `✓ ${x}`);
     for (const x of wish.miss) { const line = t('rank.wish.miss', { x }); warn.push(wish.fromPage.includes(x) ? from('room', line) : line); short.warn.push(x); }
     const fake = fakeReviewHint(l);
@@ -923,7 +929,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, borderText, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
+    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, borderText, ratingScore, bayesStars, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
