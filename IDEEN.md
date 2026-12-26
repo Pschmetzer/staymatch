@@ -614,7 +614,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 
 ## G. Betrieb, Qualität, Wachstum 📦
 
-511. 🟠 `package.json` mit `dev`, `test`, `build`, `lint`. (S)
+511. [x] 🟠 `package.json` mit `dev`, `test`, `build`, `lint`. (S) Status: PR #291 (offen). `dev`, `test` und `build` stehen schon auf main, `lint` bringt PR #291 mit; hier nicht doppelt gebaut. [dc-task:3355471425]
 512. ✅ 🟠 GitHub Actions: Syntaxprüfung, Tests, Manifest-Prüfung, ZIP bauen, bei Tag ein Release anhängen. (S) Status: erledigt, bereits auf main (.github/workflows/ci.yml und release.yml prüfen, bauen die ZIP und legen bei Tag einen Release-Entwurf an) [dc-task:1380265515]
 513. ✅ 🟠 Vercel-Build-Schritt erzeugt die ZIP, statt sie einzuchecken (siehe 365). (S) Status: erledigt, bereits auf main (scripts/deploy.sh baut die ZIP vor dem Build von dist/, eingecheckt wird sie nicht) [dc-task:1380265515]
 514. ✅ (als `vercel.json` umgesetzt) 🟠 `vercel.ts` mit Sicherheits-Headern (CSP, `X-Content-Type-Options`, `Referrer-Policy`) und `cleanUrls`. (S)
