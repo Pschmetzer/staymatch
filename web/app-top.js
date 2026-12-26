@@ -14,7 +14,7 @@
   $('reshead').append(thinWrap);
   const thinBox = el('div', { id: 'thinList' });
   thinBox.hidden = true;
-  $('results').before(thinBox);
+  $('excluded').after(thinBox); // unter der Liste, wie die ausgeschlossenen
   const places = a => Object.values(a.counts).reduce((x, y) => x + y, 0);
   function thinAreas(v) {
     const maxC = (+$('maxcenter').value || 0) * 1000;
@@ -84,6 +84,8 @@
     };
     sharedBox.innerHTML = '<h2>' + esc(head) + '</h2><p class="muted">' + intro + '</p><ol>' + s.results.map(item).join('') + '</ol>';
     sharedBox.hidden = false;
+    // Am Handy steht das Formular davor: ohne Sprung sähe man die Liste nicht
+    if (window.matchMedia('(max-width:900px)').matches) sharedBox.scrollIntoView({ block: 'start' });
   }
   addEventListener('staymatch:shared', showPreview);
   addEventListener('staymatch:render', () => { const d = A.data(); if (preview && d && A.view() && !otherCity(d.label)) dropPreview(); }); // frische Liste derselben Stadt
