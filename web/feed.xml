@@ -22,6 +22,13 @@
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Die Orte kommen zuerst aus einem Zwischenspeicher von staymatch.pro. Dieselbe Stadt muss dann nicht jeder Browser neu bei Overpass holen. Antwortet er nicht, fragt die App wie bisher die öffentlichen Server.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Reisezeit, Vorschläge, Grenzen, Heatmap&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„Reisezeit prüfen“: Wetter und Feiertage für den Zeitraum (erst nach Klick), dazu ein Hinweis auf große jährliche Ereignisse.&lt;/li&gt;
+&lt;li&gt;Vorschläge beim Tippen der Stadt, wenn keine vorab geladene Stadt passt.&lt;/li&gt;
+&lt;li&gt;„Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap statt Kreis.&lt;/li&gt;
+&lt;li&gt;Die Heatmap kann eine einzelne Person zeigen.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Währung neben dem Budget wählbar; sie gilt auch in der Airbnb-Suche und im Plugin.&lt;/li&gt;
