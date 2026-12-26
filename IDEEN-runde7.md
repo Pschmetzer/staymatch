@@ -890,7 +890,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Wiederkehrende Reisende
 
 647. **R7-647** 💡 **Gastgeber-Gedächtnis** Inserat eines Gastgebers, dessen andere Wohnung du mit 👎 markiert hast: Hinweis; bei 👍 ein kleines Plus. Gastgeber-Kennung aus `hostInfo` speichern. (S) [x] Bereits auf main: memoryOf (extension/content-listing.js) warnt bei 👎 auf eine andere Unterkunft desselben Gastgebers (hostId) und zeigt bei 👍 ein Plus. [dc-task:1085476599]
-648. **R7-648** 💡 **Vorjahresvergleich** „Letzten Mai hast du in Lissabon 92 € pro Nacht gezahlt, heute liegt der Median bei 118 €“. Gebucht-Status plus Verlauf. (S)
+648. **R7-648** 💡 **Vorjahresvergleich** „Letzten Mai hast du in Lissabon 92 € pro Nacht gezahlt, heute liegt der Median bei 118 €“. Gebucht-Status plus Verlauf. (S) [x] Bereits auf main: lastYear (extension/extras.js) vergleicht die frühere Buchung in derselben Stadt mit dem heutigen Median. [dc-task:2879359767]
 649. **R7-649** 💡 **Stammwohnung im Blick** Für Pendler: Lieblingswohnung festlegen; erscheint sie, steht sie oben, sonst „heute nicht in den Ergebnissen“. Sonderregel in `rankListings`. (S)
 650. **R7-650** 💡 **Geschmack korrigieren** Popup zeigt, was StayMatch gelernt hat („Altbau, Superhost, unter 110 €“), und erlaubt, einzelne Schlüsse zu löschen. `profile` (popup.js). (S)
 
