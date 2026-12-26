@@ -6,6 +6,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ### Viertel-Finder: Personen und Wunschviertel (IDEEN 672, 673)
 - Die Personen auf jeder Viertel-Karte stehen nach Zufriedenheit sortiert, die unzufriedenste zuerst, mit dem Emoji ihres Typs.
+- „Warum nicht …?“ unter der Ergebnisliste: ein Wunschviertel eingeben und Platz, Wert je Person, Orte und den Grund sehen, warum es nicht oben steht.
 
 ### Viertel-Finder: rund um die Suche (IDEEN 666, 668, 669)
 - Am Handy bleibt die Zusammenfassung nach der Suche unter dem Kopf sichtbar.

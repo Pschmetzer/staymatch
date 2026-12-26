@@ -811,7 +811,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 670. [x] 🟠 Hinweis auf die Grenze: Nur rund 16 × 16 km um das Zentrum werden bewertet (`app.js:71`). Außenbezirke fehlen. Den Ausschnitt auf der Karte einzeichnen. (S) Status: erledigt, bereits auf main: drawBBox() in web/app.js zeichnet die ausgewertete Fläche gestrichelt, die Legende erklärt sie (im Browser geprüft). [dc-task:3736355811]
 671. [x] 🟠 Legende für die Karte (rot = Platz 1, grau = Rest, Radius). (S) Status: erledigt, bereits auf main (Legende unter der Karte: Platz 1 farbig, kleine Punkte, ausgewertete Fläche, Zentrum, Radius) [dc-task:0635016000]
 672. [x] 🟠 Personen-Chips nach Wert sortieren und das Typ-Emoji davorsetzen. (S) Status: PR (unzufriedenste Person zuerst, Typ-Emoji vor dem Namen) [dc-task:3552964244]
-673. 🟠 „Warum nicht X?“: eigenes Wunschviertel eingeben und Platz sowie Werte sehen. (S)
+673. [x] 🟠 „Warum nicht X?“: eigenes Wunschviertel eingeben und Platz sowie Werte sehen. (S) Status: PR (Feld unter der Ergebnisliste, web/app-why.js; im Browser mit den Barcelona-Daten geprüft) [dc-task:2159556882]
 674. 🟠 Ausgefilterte Viertel (zu wenige Orte) auf Wunsch zeigen, mit Hinweis „wenig Daten“. (S)
 675. 🟠 Ein Airbnb-Link über alle Top-3-Viertel zusammen (ein Kartenausschnitt). (S)
 676. 🟠 „Top 3 in Tabs öffnen“. (S)
