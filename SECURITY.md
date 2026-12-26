@@ -8,6 +8,8 @@ Bitte **nicht** als öffentliches Issue. Nutze stattdessen die vertrauliche Meld
 
 (Reiter „Security“ → „Report a vulnerability“, *Private Vulnerability Reporting*.)
 
+Fehlt dort der Knopf, ist die vertrauliche Meldung gerade nicht eingeschaltet. Dann ein Issue **ohne Einzelheiten** anlegen („Bitte um vertraulichen Kontakt wegen einer Sicherheitslücke“) und die Antwort abwarten.
+
 Hilfreich sind: betroffener Teil (Web-App oder Plugin), Schritte zum Nachstellen, mögliche Auswirkung. Es ist ein Open-Source-Projekt (MIT) in der Freizeit, ohne Vertrag. Ziel: Eingangsbestätigung binnen 7 Tagen, eine Einschätzung binnen 30 Tagen. Bitte gib uns 90 Tage bis zur Veröffentlichung, bei Bedarf stimmen wir eine Verlängerung ab. Gemeldetes wird bei Bedarf mit Nennung (auf Wunsch anonym) behoben. Maschinenlesbar: [security.txt](https://staymatch.pro/.well-known/security.txt).
 
 ## Was zählt
