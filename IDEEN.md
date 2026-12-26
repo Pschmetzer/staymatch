@@ -542,7 +542,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 445. ✅ 🟠 Einheitentests für `personScore`, `groupScore`, `pickDiverse`, `priceScore`, `parseSearch`, `num`. (S)
 446. [x] 🟠 Testdaten (Mini-Stadt) im Repo, damit Tests ohne Netz laufen. (S) Status: schon auf main (`web/data/` liegt im Repo, Tests rechnen ohne Netz, auch mit Mini-Daten) [dc-task:3110630962]
 447. [x] 🟠 Gewichte in einer JSON-Datei, geteilt zwischen Web und Plugin. (S) Status: PR #294 baut es (I-84, `shared/weights.json`); hier nicht noch einmal gebaut [dc-task:0639529944]
-448. 🟠 Währungen umrechnen (Gesamtbudget in €, Unterkunft in CHF/£). (S)
+448. [x] 🟠 Währungen umrechnen (Gesamtbudget in €, Unterkunft in CHF/£). (S) Status: schon auf main (Plugin rechnet ein Budget in € in die Währung der Seite um, feste Kurse, `R.convertCurrency`, Test R5-170) [dc-task:2928195060]
 449. 🟠 Mehrere Zeiträume vergleichen: „Mai vs. Juni“ mit Preisunterschied (aus Plugin-Beobachtungen). (L)
 450. 🟠 Feiertage und Großveranstaltungen im Zeitraum als Warnung (Messen treiben Preise). (M)
 
