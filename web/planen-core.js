@@ -178,7 +178,98 @@
     return `https://www.airbnb.${lang === 'en' ? 'com' : 'de'}/s/${encodeURIComponent(city || '')}/homes?${q}`;
   }
 
-  const api = { num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  // Grobe Stadtkoordinaten (für Luftlinien): Name|englisch|Breite|Länge|z = Reiseziel, m = am Meer
+  const CITIES = `Amsterdam||52.37|4.89|z
+Antwerpen|Antwerp|51.22|4.40|z
+Athen|Athens|37.98|23.73|zm
+Barcelona||41.38|2.18|zm
+Basel||47.56|7.59|
+Belgrad|Belgrade|44.82|20.46|z
+Berlin||52.52|13.40|z
+Bern||46.95|7.45|
+Bologna||44.49|11.34|z
+Bordeaux||44.84|-0.58|
+Bremen||53.08|8.80|
+Brüssel|Brussels|50.85|4.35|z
+Budapest||47.50|19.04|z
+Bukarest|Bucharest|44.43|26.10|
+Dresden||51.05|13.74|
+Dublin||53.35|-6.26|z
+Düsseldorf||51.23|6.77|
+Edinburgh||55.95|-3.19|z
+Florenz|Florence|43.77|11.26|z
+Frankfurt||50.11|8.68|
+Genf|Geneva|46.20|6.14|
+Graz||47.07|15.44|
+Hamburg||53.55|9.99|z
+Hannover|Hanover|52.37|9.73|
+Helsinki||60.17|24.94|z
+Innsbruck||47.27|11.39|
+Istanbul||41.01|28.98|zm
+Kopenhagen|Copenhagen|55.68|12.57|z
+Köln|Cologne|50.94|6.96|z
+Krakau|Krakow|50.06|19.94|z
+Leipzig||51.34|12.37|
+Linz||48.31|14.29|
+Lissabon|Lisbon|38.71|-9.14|zm
+Ljubljana||46.05|14.51|z
+London||51.51|-0.13|z
+Lyon||45.76|4.84|
+Madrid||40.42|-3.70|z
+Mailand|Milan|45.46|9.19|z
+Málaga|Malaga|36.72|-4.42|zm
+Manchester||53.48|-2.24|
+Marseille||43.30|5.37|zm
+München|Munich|48.14|11.58|z
+Münster|Muenster|51.96|7.63|
+Neapel|Naples|40.85|14.27|zm
+Nizza|Nice|43.70|7.27|zm
+Nürnberg|Nuremberg|49.45|11.08|
+Oslo||59.91|10.75|z
+Palma|Palma de Mallorca|39.57|2.65|zm
+Paris||48.86|2.35|z
+Porto||41.15|-8.61|zm
+Prag|Prague|50.09|14.42|z
+Riga||56.95|24.11|z
+Rom|Rome|41.89|12.48|z
+Salzburg||47.80|13.05|z
+Sevilla|Seville|37.39|-5.99|z
+Sofia||42.70|23.32|z
+Split||43.51|16.44|zm
+Stockholm||59.33|18.07|z
+Straßburg|Strasbourg|48.57|7.75|
+Stuttgart||48.78|9.18|
+Tallinn||59.44|24.75|z
+Valencia||39.47|-0.38|zm
+Venedig|Venice|45.44|12.32|zm
+Vilnius||54.69|25.28|z
+Warschau|Warsaw|52.23|21.01|z
+Wien|Vienna|48.21|16.37|z
+Zagreb||45.81|15.98|z
+Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon, f] = l.split('|'); return { name, alias, lat: +lat, lon: +lon, dest: f.includes('z'), coast: f.includes('m') }; });
+  const fold = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/ue/g, 'u').replace(/oe/g, 'o').replace(/ae/g, 'a');
+  const findCity = q => { const f = fold(q); return f ? CITIES.find(c => fold(c.name) === f || (c.alias && fold(c.alias) === f)) || null : null; };
+  function km(a, b) {
+    const r = x => x * Math.PI / 180, h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(h));
+  }
+  // Schätzung je Richtung aus der Luftlinie: bis 600 km Bahn (Umweg 25 %, 90 km/h), sonst Flug (750 km/h plus 3 h Drumherum). CO₂ hin und zurück in kg.
+  function leg(from, to) {
+    const d = km(from, to);
+    if (d < 15) return { km: 0, mode: 'home', hours: 0, co2: 0 };
+    const mode = d <= 600 ? 'train' : 'flight';
+    return { km: Math.round(d), mode, hours: mode === 'train' ? d * 1.25 / 90 + 0.5 : d / 750 + 3, co2: Math.round(2 * d * (mode === 'train' ? 1.25 * 0.035 : 0.2)) };
+  }
+  // Ziele nach Fairness: zuerst die längste Anreise klein, dann die Summe
+  function meetingPoints(homes, count = 5) {
+    if (!homes.length) return [];
+    return CITIES.filter(c => c.dest).map(city => {
+      const legs = homes.map(h => leg(h, city));
+      return { city, legs, worst: Math.max(...legs.map(l => l.hours)), total: sum(legs.map(l => l.hours)), co2: sum(legs.map(l => l.co2)) };
+    }).sort((a, b) => Math.round(a.worst * 2) - Math.round(b.worst * 2) || a.total - b.total || a.city.name.localeCompare(b.city.name)).slice(0, count);
+  }
+
+  const api = { CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

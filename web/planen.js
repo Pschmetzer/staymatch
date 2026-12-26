@@ -19,7 +19,7 @@
   function clean(src) {
     const s = src && typeof src === 'object' ? src : {};
     const plan = { id: ID.test(s.id) ? s.id : uid(), people: withIds(s.people, 12).map(p => ({ id: p.id, name: str(p.name, 30),
-      snore: !!p.snore, light: !!p.light, early: !!p.early, late: !!p.late, partner: ID.test(p.partner) ? p.partner : '', max: C.num(p.max) || '' })) };
+      snore: !!p.snore, light: !!p.light, early: !!p.early, late: !!p.late, partner: ID.test(p.partner) ? p.partner : '', max: C.num(p.max) || '', home: str(p.home, 40) })) };
     const trip = s.trip && typeof s.trip === 'object' ? s.trip : {};
     plan.trip = { city: str(trip.city), checkin: C.isDate(trip.checkin) ? trip.checkin : '', checkout: C.isDate(trip.checkout) ? trip.checkout : '' };
     for (const fn of cleaners) fn(s, plan);
@@ -250,6 +250,31 @@
       el.append(h('h3', {}, `${say('Für die Unterkunft über', 'For the place at')} ${money(price)}`),
         shares ? h('ul', {}, plan.people.map((p, i) => h('li', {}, who(p), `: ${money(shares[i])}`)))
           : h('p', {}, say(`Das passt nicht: Es fehlen ${money(price - b.capped)}.`, `That does not fit: ${money(price - b.capped)} short.`)));
+    },
+  });
+
+  // ---------- Anreise aus verschiedenen Städten (IDEEN 241) ----------
+  const cityName = c => (en && c.alias ? c.alias : c.name);
+  const hours = x => `${Math.floor(Math.round(x * 2) / 2)}${Math.round(x * 2) % 2 ? (en ? '.5' : ',5') : ''} h`;
+  const legText = l => l.mode === 'home' ? say('wohnt dort', 'lives there') : `${l.km} km, ${l.mode === 'train' ? say('Bahn', 'train') : say('Flug', 'flight')}, ${say('ca.', 'about')} ${hours(l.hours)}, ${l.co2} kg CO₂`;
+
+  sections.push({
+    id: 'anreise', title: say('Anreise: wer kommt von wo', 'Getting there: who starts where'),
+    form(el) {
+      el.append(h('datalist', { id: 'cityList' }, C.CITIES.map(c => h('option', { value: cityName(c) }))),
+        h('div', {}, plan.people.map(p => field(who(p), input(`ho-${p.id}`, p, 'home', { list: 'cityList', maxlength: 40 })))));
+    },
+    out(el) {
+      const known = plan.people.map(p => ({ p, city: C.findCity(p.home) })).filter(x => x.city);
+      const unknown = plan.people.filter(p => p.home && !C.findCity(p.home));
+      if (unknown.length) el.append(h('p', { class: 'hint' }, say(`Nicht in der Städteliste: ${unknown.map(p => p.home).join(', ')}. Nimm die nächste größere Stadt.`, `Not in the city list: ${unknown.map(p => p.home).join(', ')}. Use the nearest larger city.`)));
+      if (!known.length) { el.append(say('Trag ein, von wo jede Person losfährt.', 'Enter where everyone starts.')); return; }
+      const dest = C.findCity(plan.trip.city);
+      if (dest) el.append(h('h3', {}, say(`Nach ${cityName(dest)}`, `To ${cityName(dest)}`)), h('ul', {}, known.map(x => h('li', {}, who(x.p), `: ${legText(C.leg(x.city, dest))}`))));
+      el.append(h('h3', {}, say('Fairste Treffpunkte', 'Fairest meeting points')), h('ol', {}, C.meetingPoints(known.map(x => x.city)).map(m => h('li', {},
+        h('strong', {}, cityName(m.city)), ` – ${say('längste Anreise', 'longest trip')} ${hours(m.worst)}, ${say('zusammen', 'combined')} ${hours(m.total)}, ${m.co2} kg CO₂ `,
+        button(say('als Ziel wählen', 'choose'), () => { plan.trip.city = cityName(m.city); changed(true); }, { 'aria-label': say(`${cityName(m.city)} als Ziel wählen`, `Choose ${cityName(m.city)}`) })))),
+        h('p', { class: 'hint' }, say('Grobe Schätzung aus der Luftlinie, keine Fahrpläne und keine Preise. CO₂ für Hin- und Rückweg.', 'Rough estimate from straight-line distance, no timetables and no prices. CO₂ for the round trip.')));
     },
   });
 

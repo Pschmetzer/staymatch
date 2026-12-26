@@ -83,3 +83,15 @@ test('240: Airbnb-Link mit Höchstpreis je Nacht', () => {
   assert.strictEqual(u.searchParams.get('price_max'), '100');
   assert.strictEqual(C.isDate('2027-02-30'), false);
 });
+
+test('241: Städte finden, Treffpunkt liegt fair dazwischen', () => {
+  assert.strictEqual(C.findCity('muenchen').name, 'München');
+  assert.strictEqual(C.findCity('Vienna').name, 'Wien');
+  assert.strictEqual(C.findCity('Atlantis'), null);
+  const km = C.km(C.findCity('Berlin'), C.findCity('Wien'));
+  assert.ok(km > 500 && km < 550, String(km));
+  const [best] = C.meetingPoints([C.findCity('Hamburg'), C.findCity('München')]);
+  assert.ok(best.worst < 5.5, best.city.name);
+  assert.strictEqual(C.leg(C.findCity('Rom'), C.findCity('Rom')).mode, 'home');
+  assert.strictEqual(C.leg(C.findCity('Berlin'), C.findCity('Lissabon')).mode, 'flight');
+});
