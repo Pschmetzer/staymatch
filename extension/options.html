@@ -30,6 +30,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <div id="wipeOut" role="status" aria-live="polite" class="muted"></div>
 <p><label><span data-i18n="opts.retention">Verlauf automatisch löschen nach:</span> <select id="retention"><option value="0" data-i18n="opts.retention.off">nie</option><option value="6" data-i18n="opts.retention.6">6 Monaten</option><option value="12" data-i18n="opts.retention.12">12 Monaten</option></select></label></p>
 <p class="muted" data-i18n="opts.retention.note">Gerechnet ab dem letzten Besuch einer Unterkunft. 👍-Unterkünfte und gebuchte bleiben immer erhalten.</p></section>
+<section id="hol"><h2 data-i18n="opts.holidays.h">Schulferien</h2>
+<label><span data-i18n="opts.holidays.state">Dein Bundesland:</span> <select id="state"><option value="" data-i18n="opts.holidays.none">nicht gewählt</option></select></label>
+<p class="muted" data-i18n="opts.holidays.note">Liegt die Reise in den Ferien, weist das Panel darauf hin. Tabelle 2027, nicht amtlich geprüft.</p></section>
 <section id="langSec"><h2 data-i18n="opts.lang.h">Sprache</h2>
 <select id="lang" aria-label="Sprache" data-i18n-attr="aria-label:opts.lang.aria"><option value="auto" data-i18n="opts.lang.auto">Automatisch (Airbnb-Seite bzw. Browser)</option><option value="de">Deutsch</option><option value="en">English</option></select></section>
 <script src="core.js"></script>
@@ -38,5 +41,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <script src="reminders.js"></script>
 <script src="retention.js"></script>
 <script src="import.js"></script>
+<script src="extras.js"></script>
 <script src="options.js"></script>
 </body></html>

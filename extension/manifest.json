@@ -99,6 +99,7 @@
         "parse.js",
         "rank.js",
         "hints.js",
+        "ferien.js",
         "extras.js",
         "pool.js",
         "reminders.js",

@@ -1006,8 +1006,19 @@
     return b ? tr('extras.lastYear', { ci: b.booked.checkin, p: money(b.pricePerNight, b.currency), m: money(medNow, cur) }) : null;
   }
 
+  // R7-581: Schulferien zu Hause. Tabelle aus ferien.js (erzeugt aus web/data/ferien/); kein Treffer heißt nicht „keine Ferien“
+  const STATES = { BW: 'Baden-Württemberg', BY: 'Bayern', BE: 'Berlin', BB: 'Brandenburg', HB: 'Bremen', HH: 'Hamburg', HE: 'Hessen', MV: 'Mecklenburg-Vorpommern',
+    NI: 'Niedersachsen', NW: 'Nordrhein-Westfalen', RP: 'Rheinland-Pfalz', SL: 'Saarland', SN: 'Sachsen', ST: 'Sachsen-Anhalt', SH: 'Schleswig-Holstein', TH: 'Thüringen' };
+  function holidayNote(state, checkin, checkout, table = root.StayMatchFerien) {
+    if (!STATES[state] || !checkin) return null;
+    const end = checkout || checkin;
+    // Abreise am ersten Ferientag ist noch keine Ferienreise
+    const hit = Object.values(table || {}).some(y => (y[state] || []).some(([from, to]) => checkin <= to && (end > from || checkin === from)));
+    return hit ? tr('extras.holidays', { land: STATES[state] }) : null;
+  }
+
   root.StayMatchExtras = {
-    claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
+    STATES, holidayNote, claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
     linkCheck, friendIds, tripsText, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,

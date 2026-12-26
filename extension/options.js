@@ -27,6 +27,11 @@ $('retention').onchange = async e => { const m = window.StayMatchRetention.month
 $('side').onchange = async e => { await setSetting({ panelSide: e.target.value === 'left' ? 'left' : undefined, panelPos: undefined }); $('panelInfo').textContent = t('opts.saved'); };
 $('resetPos').onclick = async () => { await setSetting({ panelPos: undefined, panelSide: undefined }); $('side').value = 'right'; $('panelInfo').textContent = t('opts.posReset'); };
 
+// R7-581: Bundesland für den Ferien-Hinweis
+for (const [v, name] of Object.entries(window.StayMatchExtras.STATES)) $('state').append(Object.assign(document.createElement('option'), { value: v, textContent: name }));
+chrome.storage.local.get('settings').then(r => { $('state').value = window.StayMatchExtras.STATES[r.settings?.state] ? r.settings.state : ''; });
+$('state').onchange = e => setSetting({ state: e.target.value || undefined });
+
 $('badge').onchange = e => setSetting({ badge: e.target.checked ? undefined : false });
 $('lang').onchange = async e => {
   const v = e.target.value;

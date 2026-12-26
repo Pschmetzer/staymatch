@@ -25,7 +25,7 @@ Stand Branch `feat/r7-alles` (2026-11-13). Alles andere aus [IDEEN-runde7.md](ID
 16. **Unbenannte Gärten** in den Städtedaten weglassen? Ändert die Wertung „Chillen“.
 17. **Datenhistorie**: Städtedaten (ca. 1,8 MB) als Release-Asset statt im Git? Ab ca. Mai 2027 blockiert die Altersprüfung Releases, bis neu geladen wird.
 18. **Neue OSM-Felder** für weitere Viertel-Features: Daten werden größer (heute 1,8 MB Brotli) und alle Städte müssen neu geladen werden. Betrifft R7-599 Bibliothek, R7-623 Umweltzone/ZTL, R7-626 Autobahnnähe, R7-629 Kirchenglocken, R7-630 Flugschneise, R7-711 Montags-Falle, R7-712 Sonntag offen, R7-714 Spät-Essen, R7-715 Supermarkt-Preisniveau, R7-718 Fußgängerzone, R7-719 Ufer, R7-720 Plätze, R7-721 Bebauungs-Charakter, R7-722 Gratis-Kultur, R7-723 Uni-Viertel, R7-724 Wasserspielplatz.
-18a. **Features ohne belegbare Datenquelle** (nicht gebaut, um nichts zu erfinden): R7-581 Schulferien (Ferientabelle je Bundesland), R7-739 Saison-Kalender (Klimatabelle), R7-732 Daten-Tagebuch je Stadt (braucht gespeicherte alte Datenstände, siehe Punkt 17).
+18a. **Features ohne belegbare Datenquelle** (nicht gebaut, um nichts zu erfinden): R7-739 Saison-Kalender (Klimatabelle), R7-732 Daten-Tagebuch je Stadt (braucht gespeicherte alte Datenstände, siehe Punkt 17).
 18b. **CSP und Referrer-Policy je Route** statt global in `web/vercel.json`: Welche Regel gewinnt, lässt sich nur auf einem Vercel-Preview prüfen. Fehler könnte /app oder die Kartenkacheln brechen.
 19. **Größengrenzen**: `app.js` 59,3 von 60 KB, `index.html` fast 80 KB. Glossar, Arbeitsblatt Gruppen und Familien-Checkliste brauchen eigene Seiten (plus sitemap, vercel.json).
 20. **Familie unter „Für wen?“**: fünfte Karte (Bild fehlt) oder bestehende tauschen?
