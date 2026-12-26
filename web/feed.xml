@@ -14,37 +14,19 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Bewertungs-Signale und Plaketten (R7-521, R7-534 bis R7-538, R7-540)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Popup: Bilanz und größere Knöpfe; Hinweise aus Bewertungen repariert&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;Plugin: „3 Gäste kamen wieder“ zählt Gäste; die Kritik-Quote steht direkt unter den Sternen.&lt;/li&gt;
-&lt;li&gt;Plugin: Meldet eine neuere Bewertung Renovierung oder neue Matratzen, gelten ältere Warnungen dazu als evtl. überholt.&lt;/li&gt;
-&lt;li&gt;Plugin: Der Gästemix wird mit deiner Gruppe verglichen; bei vollständig geladenen Bewertungen auch Bewertungen pro Monat und lange Pausen.&lt;/li&gt;
-&lt;li&gt;Plugin: Kurze Texte in nur einer Sprache verstärken den Hinweis auf auffällige Bewertungen; verlorene Plaketten werden mit Datum gemeldet.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Plugin: Notizvorlagen, „nur neue“, Grenzlage (R8-A20, A23, A24)&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;Auf der Unterkunftsseite hängen Vorlagen-Knöpfe eine Zeile an die Notiz an.&lt;/li&gt;
-&lt;li&gt;Neuer Filter „nur neue“ blendet schon angesehene Unterkünfte aus.&lt;/li&gt;
-&lt;li&gt;Liegt eine Unterkunft zwischen zwei Vierteln, stehen beide mit ihrem Wert da.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;KI auf dem Gerät (R7-691 bis R7-698)&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;Plugin: auf Klick Pro und Contra im Vergleich, Gründe als Satz, Beschreibung in 3 Stichpunkten, Schlagworte aus der Notiz und eigene Warnwörter. Läuft mit Chromes eingebauter KI; ein Modell wird erst nach Zustimmung geladen.&lt;/li&gt;
-&lt;li&gt;Alles aus dem Modell trägt 🤖 und ändert Punkte nur, wenn der Schalter in den Optionen an ist. Ohne KI sagen die Panels „auf diesem Gerät nicht verfügbar“.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Arbeiten und Urlaub (R7-593, R7-596 bis R7-599)&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;Plugin: Souterrain wird als „wenig Tageslicht“ erkannt; neuer Wunsch „Rechnung“ bei gewerblichen Gastgebern; jedes Wunsch-Profil hat eigenen Geschmack; Hinweis auf Steckertyp und Spannung in einigen Reiseländern.&lt;/li&gt;
-&lt;li&gt;Viertel-Finder: Karte nennt öffentliche Bibliotheken im Umkreis (nur mit passenden Daten).&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Gebucht, Vorkasse, Partner-Geschmack, Familien (R7-562, R7-563, R7-574 bis R7-579)&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;Plugin: Ist die Anreise schon gebucht, rankt das Panel nicht mehr und zeigt die Reise; „Trotzdem weiter suchen“ hebt das auf.&lt;/li&gt;
-&lt;li&gt;Der Vorkasse-Text teilt auf Wunsch nach Nächten je Person und nennt den nächsten Freitag als Zahltag.&lt;/li&gt;
-&lt;li&gt;Popup: JSON-Export des Partners laden, gemeinsamer Geschmack und „Wo ihr auseinanderliegt“.&lt;/li&gt;
-&lt;li&gt;Warnung bei Pool ohne Zaun und Balkon ohne Gitter mit Kindern; „Baby an Bord“ zeigt, was fehlt; bei „eigenes Bett“ teilen sich zwei Kinder ein Doppelbett.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)&lt;/h3&gt;
+&lt;li&gt;Popup: Eine Zeile zeigt, wie viele Unterkünfte du angesehen hast, wie viele 👍 haben und den Durchschnittspreis je Nacht.&lt;/li&gt;
+&lt;li&gt;Popup: Die Knöpfe der Fußleiste haben größere Klickflächen.&lt;/li&gt;
+&lt;li&gt;Plugin: Die Hinweise aus Bewertungen laden wieder.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.&lt;/li&gt;
 &lt;li&gt;Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.&lt;/li&gt;
@@ -52,20 +34,27 @@
 &lt;li&gt;Plugin: „Hier merken“ speichert eine Unterkunft von jeder Seite mit selbst eingetragenem Preis (neue Berechtigung „activeTab“).&lt;/li&gt;
 &lt;li&gt;Zum Selbstbauen: Lesezeichen für Safari und Handy sowie ein Userscript.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Liegt ein Montag in eurer Reise, steht dabei, wie viele Museen dann zu haben.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Viertel-Finder: mehr über jedes Viertel (R7-712 bis R7-720)&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.&lt;/li&gt;
-&lt;li&gt;Mit importierten eigenen Orten lässt sich nach „Nah an deinen Orten“ sortieren.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.&lt;/li&gt;
 &lt;li&gt;Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.&lt;/li&gt;
 &lt;li&gt;„Meine Reisen“: bis zu 10 Reisen im Browser speichern und wieder laden.&lt;/li&gt;
 &lt;li&gt;Budget-Schieberegler unter dem Budget-Feld.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Backpacker: ein paar Punkte extra für Sehenswürdigkeiten ohne Eintritt und eine Hochschule im Umkreis.&lt;/li&gt;
 &lt;li&gt;Familien: Wasserspielplätze zählen bei Anreise von Juni bis August mehr.&lt;/li&gt;
@@ -76,14 +65,33 @@
 &lt;ul&gt;
 &lt;li&gt;„Was ist gespeichert?“ zeigt auch Notizen, Reisedaten, Wünsche und Einstellungen in Klartext.&lt;/li&gt;
 &lt;li&gt;„diese reise“ löschen lässt Preisverlauf und Besuchsstand anderer Reisen stehen.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.&lt;/li&gt;
 &lt;li&gt;Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.&lt;/li&gt;
 &lt;li&gt;Gruppen-Abstimmung: Link aus dem Plugin auf staymatch.pro/abstimmung, jede Person stimmt ab, ohne Server.&lt;/li&gt;
 &lt;li&gt;Plugin: Ausstattungs-Zeile, Antwortrate und „Gastgeber seit“; in wie vielen Bewertungen ein Mangel steht.&lt;/li&gt;
 &lt;li&gt;Plugin: Neuere Bewertungen zählen mehr. Behoben: „Mai 2026“ im Kopf einer Bewertung verneinte die nächste Zeile.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.&lt;/li&gt;
+&lt;li&gt;Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).&lt;/li&gt;
+&lt;li&gt;In Barcelona, Málaga und Palma zählen Strände stärker. Sehenswürdigkeiten mit Wikidata-Eintrag zählen etwas mehr.&lt;/li&gt;
+&lt;li&gt;Vorbereitet für die nächste Datenauffrischung: Parks nach Fläche, Lärm durch Hauptstraßen und Gleise, lange geöffnete Bars, Bekanntheit nach Wikidata-Sitelinks.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Spiele auf der Suchseite (R7-651 bis R7-653)&lt;/h3&gt;
 &lt;ul&gt;
@@ -91,12 +99,10 @@
 &lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
 &lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
+&lt;h3&gt;Viertel-Finder: mehr über jedes Viertel (R7-712 bis R7-720)&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.&lt;/li&gt;
-&lt;li&gt;Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).&lt;/li&gt;
-&lt;li&gt;In Barcelona, Málaga und Palma zählen Strände stärker. Sehenswürdigkeiten mit Wikidata-Eintrag zählen etwas mehr.&lt;/li&gt;
-&lt;li&gt;Vorbereitet für die nächste Datenauffrischung: Parks nach Fläche, Lärm durch Hauptstraßen und Gleise, lange geöffnete Bars, Bekanntheit nach Wikidata-Sitelinks.&lt;/li&gt;
+&lt;li&gt;Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.&lt;/li&gt;
+&lt;li&gt;Mit importierten eigenen Orten lässt sich nach „Nah an deinen Orten“ sortieren.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
@@ -129,6 +135,36 @@
 &lt;li&gt;„Nicht eingezäunt“ gilt nicht mehr als eingezäunter Garten; mit Hund gibt es dann einen Hinweis zum Nachfragen.&lt;/li&gt;
 &lt;li&gt;„Rauchen erlaubt“ ist jetzt eine Warnung (außer du rauchst); Verbote wie „No smoking allowed“ lösen sie nicht mehr aus.&lt;/li&gt;
 &lt;li&gt;Warnung, wenn in einer Stadt mit Registrierpflicht (z. B. Paris, Barcelona, Berlin, Rom) im gelesenen Text keine Nummer steht.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Gebucht, Vorkasse, Partner-Geschmack, Familien (R7-562, R7-563, R7-574 bis R7-579)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Ist die Anreise schon gebucht, rankt das Panel nicht mehr und zeigt die Reise; „Trotzdem weiter suchen“ hebt das auf.&lt;/li&gt;
+&lt;li&gt;Der Vorkasse-Text teilt auf Wunsch nach Nächten je Person und nennt den nächsten Freitag als Zahltag.&lt;/li&gt;
+&lt;li&gt;Popup: JSON-Export des Partners laden, gemeinsamer Geschmack und „Wo ihr auseinanderliegt“.&lt;/li&gt;
+&lt;li&gt;Warnung bei Pool ohne Zaun und Balkon ohne Gitter mit Kindern; „Baby an Bord“ zeigt, was fehlt; bei „eigenes Bett“ teilen sich zwei Kinder ein Doppelbett.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Arbeiten und Urlaub (R7-593, R7-596 bis R7-599)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Souterrain wird als „wenig Tageslicht“ erkannt; neuer Wunsch „Rechnung“ bei gewerblichen Gastgebern; jedes Wunsch-Profil hat eigenen Geschmack; Hinweis auf Steckertyp und Spannung in einigen Reiseländern.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Karte nennt öffentliche Bibliotheken im Umkreis (nur mit passenden Daten).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;KI auf dem Gerät (R7-691 bis R7-698)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: auf Klick Pro und Contra im Vergleich, Gründe als Satz, Beschreibung in 3 Stichpunkten, Schlagworte aus der Notiz und eigene Warnwörter. Läuft mit Chromes eingebauter KI; ein Modell wird erst nach Zustimmung geladen.&lt;/li&gt;
+&lt;li&gt;Alles aus dem Modell trägt 🤖 und ändert Punkte nur, wenn der Schalter in den Optionen an ist. Ohne KI sagen die Panels „auf diesem Gerät nicht verfügbar“.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: Notizvorlagen, „nur neue“, Grenzlage (R8-A20, A23, A24)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Auf der Unterkunftsseite hängen Vorlagen-Knöpfe eine Zeile an die Notiz an.&lt;/li&gt;
+&lt;li&gt;Neuer Filter „nur neue“ blendet schon angesehene Unterkünfte aus.&lt;/li&gt;
+&lt;li&gt;Liegt eine Unterkunft zwischen zwei Vierteln, stehen beide mit ihrem Wert da.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Bewertungs-Signale und Plaketten (R7-521, R7-534 bis R7-538, R7-540)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: „3 Gäste kamen wieder“ zählt Gäste; die Kritik-Quote steht direkt unter den Sternen.&lt;/li&gt;
+&lt;li&gt;Plugin: Meldet eine neuere Bewertung Renovierung oder neue Matratzen, gelten ältere Warnungen dazu als evtl. überholt.&lt;/li&gt;
+&lt;li&gt;Plugin: Der Gästemix wird mit deiner Gruppe verglichen; bei vollständig geladenen Bewertungen auch Bewertungen pro Monat und lange Pausen.&lt;/li&gt;
+&lt;li&gt;Plugin: Kurze Texte in nur einer Sprache verstärken den Hinweis auf auffällige Bewertungen; verlorene Plaketten werden mit Datum gemeldet.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;
