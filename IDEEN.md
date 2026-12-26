@@ -261,7 +261,7 @@ Ideen dazu:
 215. 🟠 `CONTRIBUTING.md`, Issue- und PR-Vorlagen. (S)
 216. ✅ 🟠 `CODE_OF_CONDUCT.md`. (S) Status: erledigt, bereits auf main (CODE_OF_CONDUCT.md mit Meldeweg) [dc-task:3816234349]
 217. 🟠 GitHub-Topics setzen (travel, osm, chrome-extension, group-travel). (S) Offen: travel, chrome-extension und openstreetmap sind gesetzt, nur „group-travel“ fehlt. Aus der Cloud-Sitzung nicht setzbar (GitHub-Schreibzugriff auf Topics gesperrt); von Hand: Repo-Seite → Zahnrad neben „About“ → Topics. [dc-task:1539584091]
-218. 🟠 Releases mit fertigem Plugin-ZIP. (S)
+218. ✅ 🟠 Releases mit fertigem Plugin-ZIP. (S) Status: erledigt, bereits auf main (.github/workflows/release.yml baut bei einem Tag v* das ZIP und legt einen Release-Entwurf an). Noch kein Release veröffentlicht: erst web/impressum.html ausfüllen (der Workflow bricht bei „TODO Nutzer“ ab), dann taggen und den Entwurf von Hand veröffentlichen [dc-task:0444747357]
 219. 🟠 `CHANGELOG.md`. (S)
 220. 🟠 Gemeinsamen Code (scoring.js) einmal pflegen, per Build-Schritt ins Plugin kopieren. (S)
 221. 🟠 TypeScript oder JSDoc-Typen. (M)
