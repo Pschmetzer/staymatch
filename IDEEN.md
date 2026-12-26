@@ -316,16 +316,16 @@ Ideen dazu:
 264. 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S)
 265. 🟢 Supermarkt-Liste für die Ankunft. (S)
 266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S)
-267. 🟢 Sprach-Spickzettel für die Gruppe. (S)
-268. 🟢 Trinkgeld- und Benimm-Regeln je Land. (S)
-269. 🟢 Lokale Events im Zeitraum (Konzerte, Märkte, Fußballspiele). (M)
-270. 🟢 Happy-Hour-Karte. (M)
-271. 🟢 Karaoke, Escape Rooms, Bowling für Gruppen. (S)
-272. 🟢 Wellness/Spa für Chill-Typen mit Gruppentarif. (S)
-273. 🟢 Sport-Events/Stadion-Touren. (S)
-274. 🟢 Food-Touren und Kochkurse. (S)
-275. 🟢 Bootstouren/Wassersport an der Küste. (S)
-276. 🟢 Nachtbus/Nachtverkehr: Kommt die Party-Fraktion nachts heim? (M)
+267. ✅ 🟢 Sprach-Spickzettel für die Gruppe. (S) Status: PR [dc-task:1100019961]
+268. ✅ 🟢 Trinkgeld- und Benimm-Regeln je Land. (S) Status: PR [dc-task:1183782516]
+269. ✅ 🟢 Lokale Events im Zeitraum (Konzerte, Märkte, Fußballspiele). (M) Status: PR (vorausgefüllte Suchlinks für Konzerte, Festivals, Märkte, Fußball; keine eigene Termindatenbank, da ohne API-Schlüssel nicht verfügbar) [dc-task:1769330102]
+270. ✅ 🟢 Happy-Hour-Karte. (M) Status: PR [dc-task:2271718404]
+271. ✅ 🟢 Karaoke, Escape Rooms, Bowling für Gruppen. (S) Status: PR [dc-task:3945897486]
+272. ✅ 🟢 Wellness/Spa für Chill-Typen mit Gruppentarif. (S) Status: PR (Orte aus OpenStreetMap; Gruppentarife stehen dort nicht, Hinweis zum Nachfragen) [dc-task:3853984745]
+273. ✅ 🟢 Sport-Events/Stadion-Touren. (S) Status: PR [dc-task:2914772902]
+274. ✅ 🟢 Food-Touren und Kochkurse. (S) Status: PR [dc-task:1817775638]
+275. ✅ 🟢 Bootstouren/Wassersport an der Küste. (S) Status: PR [dc-task:1305598718]
+276. ✅ 🟢 Nachtbus/Nachtverkehr: Kommt die Party-Fraktion nachts heim? (M) Status: PR [dc-task:0756559694]
 277. 🟢 Sicherheits-Heimweg: gut beleuchtete, belebte Straßen. (L)
 278. 🟢 Flughafen-Transfer für die Gruppe (Taxi vs. Bahn vs. Shuttle). (S)
 279. 🟢 Gepäckaufbewahrung bei früher Ankunft. (S)
