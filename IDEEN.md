@@ -321,7 +321,7 @@ Ideen dazu:
 269. ✅ 🟢 Lokale Events im Zeitraum (Konzerte, Märkte, Fußballspiele). (M) Status: PR (vorausgefüllte Suchlinks für Konzerte, Festivals, Märkte, Fußball; keine eigene Termindatenbank, da ohne API-Schlüssel nicht verfügbar) [dc-task:1769330102]
 270. ✅ 🟢 Happy-Hour-Karte. (M) Status: PR [dc-task:2271718404]
 271. ✅ 🟢 Karaoke, Escape Rooms, Bowling für Gruppen. (S) Status: PR [dc-task:3945897486]
-272. 🟢 Wellness/Spa für Chill-Typen mit Gruppentarif. (S)
+272. ✅ 🟢 Wellness/Spa für Chill-Typen mit Gruppentarif. (S) Status: PR (Orte aus OpenStreetMap; Gruppentarife stehen dort nicht, Hinweis zum Nachfragen) [dc-task:3853984745]
 273. 🟢 Sport-Events/Stadion-Touren. (S)
 274. 🟢 Food-Touren und Kochkurse. (S)
 275. 🟢 Bootstouren/Wassersport an der Küste. (S)
