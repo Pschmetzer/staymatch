@@ -841,7 +841,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 697. [x] 🟠 `favicon.svg` als Datei statt Data-URI, dazu `apple-touch-icon`. (S) Status: PR (favicon.svg und apple-touch-icon.png waren auf den meisten Seiten schon da; ergänzt: /app, /en/app, 404) [dc-task:1606433012]
 698. [x] 🟠 Inter-Schrift per `<link rel="preload">` laden. (S) Status: PR (Preload war auf den meisten Seiten schon da; ergänzt: /vergleich, /en/compare, /abstimmung; PR #237 benennt die Schriftdatei um) [dc-task:0420325833]
 699. [x] 🟠 CTA „Viertel finden“ setzt im Viertel-Finder den Fokus ins Stadtfeld. (S) Status: PR (Knöpfe „Viertel finden“ öffnen die App mit #city, dort Fokus ins Stadtfeld) [dc-task:2779456994]
-700. 🟠 Version und Datum des letzten Updates im Footer. (S)
+700. [x] 🟠 Version und Datum des letzten Updates im Footer. (S) Status: PR (Startseiten DE/EN, wird beim Build eingesetzt) [dc-task:3150279964]
 701. 🟠 GitHub-Sterne-Zähler (statisch beim Deploy eingesetzt, keine Anfrage pro Besuch). (S)
 702. 🟠 Presse-Seite mit Logo, Screenshots und Kurztext. (S)
 

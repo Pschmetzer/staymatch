@@ -64,10 +64,14 @@ const git = spawnSync('git', ['log', '-1', '--format=%cs'], { cwd: root, encodin
 const day = /^(\d{4})-(\d\d)-(\d\d)$/.exec((git.stdout || '').trim());
 if (day) {
   const [iso, y, m, d] = day;
+  // IDEEN 700: Plugin-Version und Tag des letzten Updates im Footer
+  const { version } = JSON.parse(readFileSync(join(root, 'extension', 'manifest.json'), 'utf8'));
   const en = new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   for (const [f, label, text] of [['index.html', 'Letzter Commit', `${d}.${m}.${y}`], ['en.html', 'Last commit', en]]) {
     const p = join(OUT, f);
-    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace('<!--letzter-commit-->', `<span class="meta">${label}: <time datetime="${iso}">${text}</time></span>`));
+    const stand = f === 'en.html' ? 'last update' : 'letztes Update';
+    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace('<!--letzter-commit-->', `<span class="meta">${label}: <time datetime="${iso}">${text}</time></span>`)
+      .replace('<!--stand-->', ` · Version ${version}, ${stand} <time datetime="${iso}">${text}</time>`));
   }
 }
 
