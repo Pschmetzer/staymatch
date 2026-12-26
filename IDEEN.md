@@ -799,7 +799,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 658. [x] 🟠 Gruppe aus Text einfügen: „Lena party, Tom chill, Mia sights“ → fertige Gruppe. (S) Status: erledigt, bereits auf main: „Reisende aus Text einfügen“ (SM.parseGroup, siehe auch 940) [dc-task:0426840419]
 659. [x] 🟠 „Neue Reise“-Knopf, der alles zurücksetzt. (S) Status: erledigt, bereits auf main: Knopf „Neu beginnen (Favoriten bleiben)“ setzt nach Rückfrage alles zurück (#restart, R6-295) [dc-task:0250271550]
 660. [x] 🟠 Zeitraum-Schnellwahl: Wochenende, 3, 5, 7 Nächte. (S) Status: PR; vier Knöpfe unter den Datumsfeldern (Wochenende Fr–So, 3, 5, 7 Nächte) [dc-task:2672718959]
-661. 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S)
+661. [rejected: HTML hat kein natives Zeitraum-Feld, ein selbstgebauter Kalender wäre auf dem Handy, mit Tastatur und Screenreader schlechter als die zwei Datumsfelder; den schnellen Zeitraum liefert die Schnellwahl (660)] 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S) [dc-task:4107016960]
 662. 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S)
 663. 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S)
 664. 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S)
