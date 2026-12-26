@@ -242,7 +242,7 @@ Ideen dazu:
 199. 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Beschreibung, Datenschutz). (M)
 200. 🟡 (teils: Selbstdiagnose und Meldung bei Airbnb-Änderung; weiter fehlen mehrere Ersatz-Selektoren und der Selbsttest) 🟠 Content-Script robust: mehrere Selektoren, Fehler-Telemetrie lokal, Selbsttest-Seite. (S)
 201. 🟠 Fake-Bewertungs-Indikator: viele 5-Sterne in kurzer Zeit, kurze generische Texte. (M)
-202. 🟠 Fotos-Check: Anzahl Fotos, fehlen Bad/Schlafzimmer-Fotos? (S)
+202. ✅ (Status: PR. Anzahl gab es schon (R6-29); neu: Hinweis, wenn in den beschrifteten Fotos kein Bad oder Schlafzimmer vorkommt, ungeprüft live) [dc-task:2537904040] 🟠 Fotos-Check: Anzahl Fotos, fehlen Bad/Schlafzimmer-Fotos? (S)
 203. ✅ 🟠 „Schon gesehen“-Markierung auf Suchergebnis-Karten. (S)
 204. ✅ 🟠 Ausgeblendete Unterkünfte (👎) in Suchergebnissen verstecken. (S)
 205. ✅ (als Alt+Shift+L/N/M/V/K, weil Alt+L/D im Browser belegt sein kann) 🟠 Tastenkürzel (z. B. Alt+L = gefällt mir). (S)

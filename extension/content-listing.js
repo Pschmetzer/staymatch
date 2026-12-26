@@ -61,6 +61,7 @@
     const bookText = book?.innerText || '';
     const extra = X ? X.roomExtras({ desc: descText, rules: rulesText, amen: amenText, host: hostText, book: book?.innerText || '' }) : null;
     const reviewTexts = outer('[data-review-id], [data-section-id*="REVIEWS"] [role="listitem"]').map(e => (e.innerText || '').slice(0, 600)).filter(Boolean).slice(0, 30);
+    const noRooms = P.missingRoomPhotos(document, id); // Fotos-Check Bad/Schlafzimmer, null = unbekannt
     const found = {
       houseRules: rulesText ? P.houseRules(rulesText) : null,
       amenities: amenText ? P.amenities(amenText) : null,
@@ -87,6 +88,7 @@
       title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
       photoCount: P.photoCount(document, id), // R6-29
+      ...(noRooms ? { noRoomPhotos: noRooms } : {}),
       rating: Number.isFinite(ratingVal) ? ratingVal : null,
       reviewCount: +(ld.aggregateRating?.ratingCount || ld.aggregateRating?.reviewCount || 0) || null,
       lat: ld.geo?.latitude ?? null, lon: ld.geo?.longitude ?? null,
@@ -101,7 +103,7 @@
       hints: reviews ? reviewHintData(reviews) : [],
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)
       _missing: P.roomDiagnose(document).missing, // R6-101: nur für das Panel, wird nicht gespeichert
-      _readOk: { hints: !!reviews, scamSignals: !!descText, scamInfos: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
+      _readOk: { hints: !!reviews, scamSignals: !!descText, scamInfos: !!descText, luxuryAmenities: !!amenText, noRoomPhotos: !!noRooms }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
     };
   }
 
@@ -334,6 +336,8 @@
     if (ctx.copiedContact) topWarnExtra.push(t('room.copiedContact'));
     // R6-29: wenige Fotos nur bei Wunsch „Luxus“ melden
     if (R.fewPhotos(item.photoCount, ctx.wishes)) topWarnExtra.push(t('rank.photos.few', { n: item.photoCount }));
+    // Studio (0 Schlafzimmer) braucht kein Schlafzimmer-Foto
+    for (const r of item.noRoomPhotos || []) if (r === 'bath') rv.warn.push(t('room.photos.noBath')); else if (item.bedrooms !== 0) rv.warn.push(t('room.photos.noBedroom'));
     const topWarn = [...topWarnExtra, ...wishMiss, ...notes.warn, ...mem.warn, ...rv.warn];
     const more = [...wishHit, ...notes.plus.map(x => '👍 ' + x), ...mem.plus.map(x => '👍 ' + x), ...notes.info, ...mem.info, ...rv.info];
     const booked = item.booked;
