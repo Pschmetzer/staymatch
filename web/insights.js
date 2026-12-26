@@ -131,6 +131,9 @@
       q: um => ['christian', 'muslim', 'jewish'].map(x => `nwr["amenity"="place_of_worship"]["religion"="${x}"]${um};out count;`).join('')
         + `nwr["amenity"="place_of_worship"]["religion"!~"^(christian|muslim|jewish)$"]${um};out count;`,
       line: ([c, m, j, o]) => t('Gotteshäuser: {c} Kirchen, {m} Moscheen, {j} Synagogen, {o} weitere. Zeiten vorher prüfen.', { c, m, j, o }) },
+    { id: 'seniors', icon: '🪑', r: 800, label: () => t('Für Ältere: Bänke, Apotheken, Treppen'),
+      q: um => `nwr["amenity"="bench"]${um};out count;nwr["amenity"="pharmacy"]${um};out count;way["highway"="steps"]${um};out count;`,
+      line: ([b, p, s]) => t('Sitzbänke: {b}, Apotheken: {p}, Treppen im Wegenetz: {s}. Wie steil es ist, sagt diese Zählung nicht.', { b, p, s }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

@@ -932,7 +932,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 775. [x] 🟢 Halal und koscher (`diet:halal`, `diet:kosher`). (S) Status: PR, Zeile „Halal und koscher“ unter „Vor Ort nachsehen“ [dc-task:0520189910]
 776. [x] 🟢 Glutenfrei (`diet:gluten_free`). (S) Status: PR, Zeile „Glutenfrei“ unter „Vor Ort nachsehen“ [dc-task:3742532909]
 777. [x] 🟢 Religiöse Orte für Mitreisende, die einen Gottesdienst besuchen wollen. (S) Status: PR, Zeile „Gotteshäuser“ nach Religion unter „Vor Ort nachsehen“ [dc-task:1829166490]
-778. 🟢 Ältere Mitreisende: Bänke (`amenity=bench`), wenig Steigung, Apotheken. (S)
+778. [x] 🟢 Ältere Mitreisende: Bänke (`amenity=bench`), wenig Steigung, Apotheken. (S) Status: PR, Zeile „Für Ältere“ (Bänke, Apotheken, Treppen) unter „Vor Ort nachsehen“; Steigung wird nicht gemessen (bräuchte Höhendaten) [dc-task:0506941186]
 779. 🟢 Blinde und sehbehinderte Mitreisende: Ampeln mit Tonsignal (`traffic_signals:sound=yes`). (M)
 780. 🟢 Trinkwasserstellen (`amenity=drinking_water`) für Sommerreisen. (S)
 781. 🟢 Öffentliche Toiletten nahe der Partymeile. (S)

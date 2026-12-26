@@ -59,3 +59,8 @@ test('Gotteshäuser: nach Religion getrennt, der Rest als „weitere“', () => 
   assert.match(I.needsQuery(['worship'], at), /"religion"!~"\^\(christian\|muslim\|jewish\)\$"/);
   assert.match(line('worship'), /1 Kirchen, 2 Moscheen, 3 Synagogen, 4 weitere/);
 });
+
+test('Für Ältere: Bänke, Apotheken, Treppen; keine Aussage zur Steigung', () => {
+  assert.match(I.needsQuery(['seniors'], at), /bench.*pharmacy.*"highway"="steps"/);
+  assert.match(line('seniors'), /Sitzbänke: 1, Apotheken: 2, Treppen im Wegenetz: 3\. Wie steil/);
+});

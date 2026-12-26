@@ -288,6 +288,8 @@
     'Mit Angabe glutenfrei: {e} Lokale, {s} Läden. Bei Zöliakie trotzdem vor Ort nachfragen.': 'Mapped as gluten-free: {e} places to eat, {s} shops. With coeliac disease, still ask there.',
     'Gotteshäuser': 'Places of worship',
     'Gotteshäuser: {c} Kirchen, {m} Moscheen, {j} Synagogen, {o} weitere. Zeiten vorher prüfen.': 'Places of worship: {c} churches, {m} mosques, {j} synagogues, {o} others. Check service times first.',
+    'Für Ältere: Bänke, Apotheken, Treppen': 'For older travellers: benches, pharmacies, stairs',
+    'Sitzbänke: {b}, Apotheken: {p}, Treppen im Wegenetz: {s}. Wie steil es ist, sagt diese Zählung nicht.': 'Benches: {b}, pharmacies: {p}, flights of steps on paths: {s}. This count says nothing about how steep it is.',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
