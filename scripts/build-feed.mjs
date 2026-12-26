@@ -61,9 +61,15 @@ export function renderFeed(text) {
   const updated = entries.map(e => e.date).sort().at(-1);
   const slug = n => n.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '');
   const title = e => /^\d/.test(e.name) ? `StayMatch ${e.name}` : `StayMatch: ${e.name} (Stand ${e.date})`;
-  const items = entries.map(e => `  <entry>
+  // Atom-IDs müssen eindeutig sein: gleichnamige Abschnitte („Unveröffentlicht“) werden von unten gezählt, ältere IDs bleiben so stabil
+  const seen = new Map(), ids = entries.map(() => '');
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const base = slug(entries[i].name), n = (seen.get(base) || 0) + 1;
+    seen.set(base, n); ids[i] = n > 1 ? `${base}-${n}` : base;
+  }
+  const items = entries.map((e, i) => `  <entry>
     <title>${xml(title(e))}</title>
-    <id>tag:staymatch.pro,2026:changelog:${xml(slug(e.name))}</id>
+    <id>tag:staymatch.pro,2026:changelog:${xml(ids[i])}</id>
     <updated>${stamp(e.date)}</updated>
     <link rel="alternate" type="text/html" href="${xml(SOURCE)}"/>
     <content type="html">${xml(mdToHtml(e.body))}</content>
