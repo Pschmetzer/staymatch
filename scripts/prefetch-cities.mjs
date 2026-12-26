@@ -28,7 +28,8 @@ const OUT = new URL('../web/data/', import.meta.url);
 const LIST = new URL('cities.json', import.meta.url);
 const NOTICE = new URL('NOTICE.md', OUT);
 const EXTRAS = new URL('areas-extra.json', import.meta.url);
-const BR_TOTAL = 2_500_000; // wie scripts/check-data.mjs
+const TARGETS = new URL('target-cities.json', import.meta.url); // Schreibweisen der noch zu ladenden Städte
+const BR_TOTAL = 7_000_000; // wie scripts/check-data.mjs
 const FIELDS = C.FIELDS, SERVERS = C.OVERPASS_SERVERS;
 const UA = 'StayMatch-prefetch (+https://github.com/Pschmetzer/staymatch)';
 const args = process.argv.slice(2);
@@ -138,6 +139,7 @@ async function writeNotice(files) {
 
 const list = await readJson(LIST, {});
 const extras = await readJson(EXTRAS, {});
+const targets = await readJson(TARGETS, {});
 // Brotli-Summe der vorhandenen Dateien (ohne die Stadt, die gerade neu geschrieben wird): zeigt vor dem Schreiben, ob das Budget reicht
 async function brotliOthers(skip) {
   let sum = 0;
@@ -146,7 +148,7 @@ async function brotliOthers(skip) {
 }
 const index = await readJson(new URL('index.json', OUT), {});
 await mkdir(OUT, { recursive: true });
-const wanted = names.length ? Object.fromEntries(names.map(c => [slug(c), list[slug(c)] || [norm(c)]])) : list;
+const wanted = names.length ? Object.fromEntries(names.map(c => [slug(c), list[slug(c)] || targets[slug(c)] || [norm(c)]])) : list;
 let failed = 0, listChanged = false;
 // Wiederaufnahme-Marker: erledigte Städte des laufenden Datenlaufs (liegt im Temp-Ordner, nie im Repo)
 const STATE = new URL('file://' + path.join(tmpdir(), 'staymatch-prefetch-state.json'));

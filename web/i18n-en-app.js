@@ -128,6 +128,7 @@
     '{n} Personen aus dem Text übernommen.': 'People imported from the text: {n}.',
     '{n} Personen aus dem Text hinzugefügt.': 'People added from the text: {n}.',
     '{n} Personen passen nicht mehr dazu (höchstens 30).': 'No room for {n} more people (30 at most).',
+    'Höchstens 30 Personen': '30 people at most',
     // Gespeicherte Gruppen
     'Auswahl …': 'Choose …',
     'Auswahl löschen': 'Delete selection',

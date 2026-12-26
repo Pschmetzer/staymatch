@@ -102,7 +102,7 @@ test('Teil-Aufenthalt: wer 2 von 4 Nächten da ist, zählt halb', () => {
 });
 
 test('Teilen-Link: Schlafenszeit und die neuen Angaben stehen nebeneinander', () => {
-  const people = [{ name: 'A', type: 'chill', bed: 23, flex: 0.5, nights: 2 }, { name: 'B', type: 'chill', flex: 1 }, { name: 'C', type: 'chill', bed: 1 }];
+  const people = [{ name: 'A', type: 'chill', bed: 23, flex: 0.5, nights: 2, sea: true }, { name: 'B', type: 'chill', flex: 1 }, { name: 'C', type: 'chill', bed: 1 }, { name: 'D', type: 'chill', sea: true }];
   const out = SM.shareDecode(SM.shareEncode({ c: 'Wien', fairness: 0.6, people, wishes: [] })).people;
-  assert.deepEqual(out.map(p => [p.bed, p.flex, p.nights]), [[23, 0.5, 2], [undefined, 1, undefined], [1, undefined, undefined]]);
+  assert.deepEqual(out.map(p => [p.bed, p.flex, p.nights, p.sea]), [[23, 0.5, 2, true], [undefined, 1, undefined, undefined], [1, undefined, undefined, undefined], [undefined, undefined, undefined, true]]);
 });
