@@ -14,6 +14,12 @@
     'Faustregel: Ab vier Leuten ist eine Wohnung oft günstiger als mehrere Zimmer.': 'Rule of thumb: from four people up, an apartment is often cheaper than several rooms.',
     'Faustregel: Zu zweit oder allein ist ein Hotel oft ähnlich teuer oder günstiger.': 'Rule of thumb: for one or two people, a hotel often costs about the same or less.',
     // app-stay.js: Unterkunft und Kosten (IDEEN 286 bis 295)
+    'Touristensteuer für eure Reise: etwa {tax}.': 'Tourist tax for your trip: about {tax}.',
+    'Die Touristensteuer ist höher als euer Budget.': 'The tourist tax is higher than your budget.',
+    'Von {total} Budget gehen etwa {tax} an Touristensteuer, für die Unterkunft bleiben {stay}. So rechnet auch der Airbnb-Link.': 'Of your {total} budget about {tax} goes on tourist tax, leaving {stay} for accommodation. The Airbnb link uses the same figure.',
+    'Touristensteuer in den Gesamtpreis einrechnen': 'Include tourist tax in the total',
+    'Nur anhaken, wenn sie vor Ort dazukommt. In manchen Städten zieht Airbnb sie schon beim Buchen ein.': 'Only tick this if it is paid on top locally. In some cities Airbnb already collects it when you book.',
+    'Beide Preise mit Touristensteuer.': 'Both prices include tourist tax.',
     'Keine Touristensteuer bekannt.': 'No tourist tax known.',
     'Touristensteuer: etwa {p} % vom Unterkunftspreis.': 'Tourist tax: about {p}% of the accommodation price.',
     'Touristensteuer: etwa {p} € je Erwachsenem und Nacht.': 'Tourist tax: about €{p} per adult per night.',

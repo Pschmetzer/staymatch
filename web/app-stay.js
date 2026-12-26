@@ -50,14 +50,15 @@
     const out = $('cmpOut'); if (!out) return;
     const g = guests(), n = nights(), r = rooms(g), room = state.hotel;
     if (!(room > 0)) { out.textContent = t('Trag einen Zimmerpreis ein, dann rechnet StayMatch.'); return; }
-    const hotel = r * room * n;
-    const base = t('Hotel: {r} Doppelzimmer × {n} Nächte = {sum} ({pp} pro Person).', { r, n, sum: euro(hotel), pp: euro(hotel / g) });
+    const plain = r * room * n, hotel = plain + taxOn(plain);
+    let base = t('Hotel: {r} Doppelzimmer × {n} Nächte = {sum} ({pp} pro Person).', { r, n, sum: euro(hotel), pp: euro(hotel / g) });
+    if (hotel > plain) base += ' ' + t('Beide Preise mit Touristensteuer.');
     let verdict;
     if (state.flat > 0) {
-      const diff = hotel - state.flat;
+      const diff = hotel - state.flat - taxOn(state.flat);
       verdict = diff > 0 ? t('Die Wohnung ist {d} günstiger ({pp} pro Person).', { d: euro(diff), pp: euro(diff / g) })
         : diff < 0 ? t('Das Hotel ist {d} günstiger ({pp} pro Person).', { d: euro(-diff), pp: euro(-diff / g) }) : t('Beides kostet gleich viel.');
-    } else verdict = t('Die Wohnung lohnt sich, solange sie unter {sum} gesamt liegt ({night} je Nacht).', { sum: euro(hotel), night: euro(hotel / n) });
+    } else verdict = t('Die Wohnung lohnt sich, solange sie unter {sum} gesamt liegt ({night} je Nacht).', { sum: euro(plain), night: euro(plain / n) });
     out.textContent = `${base} ${verdict}`;
   }
   function compareHtml(c) {
@@ -92,7 +93,11 @@
     const only = t('Im Airbnb-Link nur Sofortbuchung (ohne Warten auf eine Zusage)'), tips = t('Vor dem Buchen: Storno-Regel lesen, Antwortzeit des Gastgebers ansehen und die Ankunftszeit schreiben. Nie außerhalb der Plattform zahlen, auch wenn es eilt.');
     return `<div id="lastMinute"><p><b>⏱️ ${head}</b></p><label class="xcheck"><input type="checkbox" id="lmInstant"${instant ? ' checked' : ''}> ${only}</label><p class="hint">${tips}</p></div>`;
   }
-  A.linkOpts = o => (instant && daysToGo() != null ? { ...o, instantBook: true } : o);
+  A.linkOpts = o => {
+    const out = { ...o, priceMaxNight: nightLimit(o.priceMaxNight) };
+    if (instant && daysToGo() != null) out.instantBook = true;
+    return out;
+  };
   box.addEventListener('change', e => { if (e.target.id === 'lmInstant') { instant = e.target.checked; A.refreshLinks(); } });
   ['checkin', 'checkout', 'flexOn'].forEach(id => $(id).addEventListener('change', () => { if (A.view()) { render(); A.refreshLinks(); } }));
 
@@ -104,6 +109,35 @@
     const capped = x.cap ? t('Berechnet für höchstens {n} Nächte.', { n: x.cap }) : '';
     return capped ? `${main} ${capped}` : main;
   }
+  // ---------- 293: Touristensteuer im Gesamtpreis ----------
+  // Aus, bis man es anhakt: in vielen Städten zieht Airbnb die Steuer selbst ein, sonst würde sie doppelt zählen
+  let withTax = !!A.store.get('sm_tax', false);
+  let tax = null; // Satz der gezeigten Stadt
+  const taxedNights = () => Math.min(nights(), (tax && tax.cap) || Infinity);
+  // Steuer auf eine Unterkunft, die price kostet (ganze Reise)
+  const taxOn = price => (!withTax || !tax ? 0 : tax.pct ? price * tax.pct / 100 : tax.pp * A.people().length * taxedNights());
+  // Höchstpreis je Nacht, bei dem Unterkunft samt Steuer noch ins Budget passt
+  function nightLimit(max) {
+    if (!withTax || !tax || !max) return max;
+    const left = tax.pct ? max / (1 + tax.pct / 100) : max - tax.pp * A.people().length * taxedNights() / nights();
+    return left > 0 ? left : max;
+  }
+  function budgetTaxText() {
+    const total = A.budget().total;
+    if (!withTax || !tax) return '';
+    if (!total) return tax.pct ? '' : t('Touristensteuer für eure Reise: etwa {tax}.', { tax: euro(taxOn(0)) });
+    const stay = tax.pct ? total / (1 + tax.pct / 100) : total - taxOn(0);
+    if (stay <= 0) return t('Die Touristensteuer ist höher als euer Budget.');
+    return t('Von {total} Budget gehen etwa {tax} an Touristensteuer, für die Unterkunft bleiben {stay}. So rechnet auch der Airbnb-Link.', { total: euro(total), tax: euro(total - stay), stay: euro(stay) });
+  }
+  function taxHtml() {
+    if (!tax) return '';
+    const label = t('Touristensteuer in den Gesamtpreis einrechnen'), hint = t('Nur anhaken, wenn sie vor Ort dazukommt. In manchen Städten zieht Airbnb sie schon beim Buchen ein.');
+    return `<div id="taxBox"><label class="xcheck"><input type="checkbox" id="taxOn"${withTax ? ' checked' : ''}> ${label}</label><p class="hint">${hint}</p><p id="taxOut" role="status">${esc(budgetTaxText())}</p></div>`;
+  }
+  box.addEventListener('change', e => { if (e.target.id === 'taxOn') { withTax = e.target.checked; A.store.set('sm_tax', withTax); render(); } });
+  ['budget', 'budgetMode'].forEach(id => $(id).addEventListener('change', () => { if (A.view()) { render(); A.refreshLinks(); } }));
+
   function rulesHtml(c) {
     if (!c || !c.rule) return '';
     const head = t('Regeln vor Ort'), ask = t('Frag im Zweifel nach der Registriernummer und prüfe die Seite der Stadt: Regeln ändern sich oft.');
@@ -118,8 +152,9 @@
     const key = d.geo.name;
     if (state.city !== key) { state.city = key; state.hotel = null; state.flat = null; } // andere Stadt: eigene Preise verwerfen
     if (c && state.hotel == null) state.hotel = c.hotel;
+    tax = (c && c.tax) || null;
     const open = [...box.querySelectorAll('details[open]')].map(x => x.id);
-    const parts = [lastMinuteHtml(), rulesHtml(c), costHtml(c), compareHtml(c)].filter(Boolean);
+    const parts = [lastMinuteHtml(), rulesHtml(c), taxHtml(), costHtml(c), compareHtml(c)].filter(Boolean);
     const note = c ? t('Grobe Richtwerte (Stand {year}), nicht gemessen und ohne Gewähr.', { year: esc(values.stand) }) : '';
     const head = t('Unterkunft und Kosten'), foot = note ? `<p class="hint">${note}</p>` : '';
     box.innerHTML = `<div class="card"><h3>${head}</h3>${parts.join('')}${foot}</div>`;

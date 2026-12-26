@@ -345,7 +345,7 @@ Ideen dazu:
 290. [x] 🟢 „Last-Minute“-Modus. (M) Status: PR (Anreise in höchstens 7 Tagen: Hinweise und Sofortbuchung im Airbnb-Link; das Plugin nannte Last-Minute-Rabatte schon) [dc-task:4288398745]
 291. [x] 🟢 Erkennung von Fake-Inseraten/Betrugsmustern (Preis viel zu niedrig, neue Accounts, Zahlung außerhalb). (M) Status: PR (Zahlung außerhalb und neue Konten waren schon da; neu: auffällig billig bei kaum Bewertungen) [dc-task:0588720233]
 292. [x] 🟢 Hinweis auf lokale Regeln (Ferienwohnungs-Verbote, Touristensteuer). (S) Status: PR (Regel und Steuersatz für 18 Städte unter den Ergebnissen) [dc-task:3318925687]
-293. 🟢 Touristensteuer in den Gesamtpreis einrechnen. (S)
+293. [x] 🟢 Touristensteuer in den Gesamtpreis einrechnen. (S) Status: PR (Haken im Viertel-Finder: Budget, Airbnb-Link und Hotelvergleich rechnen sie mit) [dc-task:3782775397]
 294. 🟢 Check-in-Zeit vs. Ankunftszeit des Flugs. (S)
 295. 🟢 Self-Check-in bevorzugen für späte Ankunft. (S)
 296. 🟢 Lärm-Check per Lage (Hauptstraße, über Bar). (M)

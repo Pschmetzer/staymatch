@@ -68,3 +68,16 @@ test('292: Regeln und Touristensteuer der Stadt; jede Stadt hat eine Regel auf D
   assert.match($('localRules').textContent, /Wohnzonen/);
   assert.match($('localRules').textContent, /etwa 5 % vom Unterkunftspreis/);
 });
+
+test('293: Touristensteuer zählt erst mit Haken, dann sinkt der Höchstpreis im Airbnb-Link', dom, async () => {
+  const two = [{ name: 'A', type: 'chill' }, { name: 'B', type: 'chill' }];
+  const { w, $ } = await results('Wien', { storage: { sm_people: two } });
+  setDates(w, 60, 63);
+  $('budgetMode').value = 'total'; $('budgetMode').dispatchEvent(new w.Event('change', { bubbles: true }));
+  $('budget').value = '630'; $('budget').dispatchEvent(new w.Event('input', { bubbles: true })); $('budget').dispatchEvent(new w.Event('change', { bubbles: true }));
+  await until(() => links(w)[0].get('price_max') === '210');
+  assert.equal($('taxOn').checked, false);
+  $('taxOn').checked = true; $('taxOn').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.ok(links(w).every(q => q.get('price_max') === '200'), '630 / 1,05 / 3 Nächte');
+  assert.match($('taxOut').textContent, /etwa 30 €.*bleiben 600 €/);
+});
