@@ -751,6 +751,9 @@
         h('button', { 'data-undo': '1', onclick: () => undoReject().catch(e => console.debug('StayMatch:', e)) }, t('search.vote.undo'))) : null,
       whyBox,
       top.length && compareMode ? cmpPick : null,
+      // R7-704: Kennenlernen beim ersten Panel, drei Hinweise nacheinander (Punkte, Chips, Merken), danach nie wieder
+      !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('div', {}, h('b', {}, t('search.onboard.head', { n: onboardStep + 1, of: ONBOARD.length })), t(ONBOARD[onboardStep])),
+        h('button', { 'data-key': 'onboard', onclick: nextHint }, t(onboardStep < ONBOARD.length - 1 ? 'search.onboard.next' : 'search.onboard.ok'))) : null,
       top.length && compareMode
         // scrollbar und per Tastatur fokussierbar: bei 150 % Textgröße läuft die Tabelle sonst aus dem Panel
         ? h('div', { class: 'cmp-scroll', role: 'region', tabindex: '0', 'aria-label': t('search.cmpTable.aria') }, h('table', {}, h('caption', { class: 'sr' }, t('search.cmpTable.caption')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, h('span', { class: 'sr' }, t('search.cmpTable.feature'))), cmp.map((l, i) => h('th', { scope: 'col' }, h('a', { href: roomUrl(l.id), target: '_blank', rel: 'noopener', style: 'color:inherit' }, thumb(l), `${place(l)}${cut(l.title || l.kind, 28)}`), l.rank.unsuitable ? h('div', { class: 'warn' }, t('search.notRecommended.short')) : null)))),
@@ -799,9 +802,6 @@
       // R7-701: Glossar; aufklappbar, damit es auch ohne Maus erreichbar ist
       h('details', { 'data-key': 'glossary' }, h('summary', { 'data-key': 'glossarysum' }, t('search.glossary')),
         h('dl', { class: 'glossary' }, G.keys.map(k => { const e = G.entry(k, I18n.lang()); return [h('dt', {}, h('b', {}, e.term)), h('dd', {}, e.text)]; }))),
-      // R7-704: Kennenlernen beim ersten Panel, drei Hinweise nacheinander (Punkte, Chips, Merken), danach nie wieder
-      !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('div', {}, h('b', {}, t('search.onboard.head', { n: onboardStep + 1, of: ONBOARD.length })), t(ONBOARD[onboardStep])),
-        h('button', { 'data-key': 'onboard', onclick: nextHint }, t(onboardStep < ONBOARD.length - 1 ? 'search.onboard.next' : 'search.onboard.ok'))) : null,
       lastView.help ? h('div', { class: 'muted' }, h('div', {}, t('search.paging')), h('div', {}, t('search.keys')),
         h('button', { onclick: async () => { lastView.help = false; renderSearch(); await chrome.storage.local.set({ hints: { off: true } }); } }, t('search.help.ok'))) : null,
       !trip ? h('div', { class: 'muted' }, t('search.tip.a'), h('a', { href: window.StayMatchCore.APP_URL, target: '_blank', rel: 'noopener' }, t('search.tip.b')), t('search.tip.c')) : null,
