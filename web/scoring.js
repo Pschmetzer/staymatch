@@ -632,9 +632,13 @@
     return Number.isFinite(n) ? Math.max(0, n) : 0;
   }
 
-  // Airbnb-Domain: Sprache der Seite entscheidet (de → .de, in AT/CH deren Seite, en → .com, in GB .co.uk)
-  function airbnbHost(lang, cc) {
+  // Airbnb-Domain: zuerst die Region der Browsersprache (de-AT → .at, de-CH → .ch, en-GB → .co.uk, de-DE → .de), denn
+  // sie sagt, wo die Nutzer wohnen. Ohne solche Region: Sprache der Seite und Land des Reiseziels.
+  const browserRegion = () => (/-([a-z]{2})\b/i.exec(root.navigator?.languages?.[0] || root.navigator?.language || '') || [])[1];
+  function airbnbHost(lang, cc, region = browserRegion()) {
     const l = String(lang || I.lang()).slice(0, 2).toLowerCase(), c = String(cc || '').toLowerCase();
+    const home = { AT: 'at', CH: 'ch', GB: 'co.uk', ...(l !== 'en' && { DE: 'de' }) }[String(region).toUpperCase()];
+    if (home) return 'www.airbnb.' + home;
     if (l === 'en') return c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.com';
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
