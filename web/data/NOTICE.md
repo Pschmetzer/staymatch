@@ -19,7 +19,9 @@ Felder jeder Datei: `v` (Schema-Version), `t` (Abrufzeitpunkt, ms), `city`, `cen
 
 Ablage (`v: 2`): spaltenweise statt Zeile für Zeile. `cols` hat je Feld aus `fields` eine Liste, eine Textzeile pro Spalte; `0` heißt leer. `lat`/`lon` sind Ganzzahlen (Grad × 100000), jeweils als Differenz zum Vorgänger. Spalten mit `dict` speichern Codes: Code `k` steht für `dict[Feld][k-1]`. `fileRows` in [`shared/core.js`](../../shared/core.js) stellt daraus die Zeilen wieder her, ohne Verlust.
 
-**Zusatzdaten** (nur bei neuen Abrufen, sonst fehlt die Spalte): Eine zweite Overpass-Abfrage (`enrichQuery` in `city-data.mjs`) und Wikidata liefern `area` (Parkfläche in m², grob aus der Bounding-Box), `noise` (Viertelzeilen: Meter Hauptstraße und Gleis im Umkreis von 200 m, 1 bis 101), `late` (Bar oder Club bis mindestens 2 Uhr laut `opening_hours`), `fame` (Zahl der Wikidata-Sitelinks) und `coast` (Viertel einer Küstenstadt).
+**Zusatzdaten** (nur bei neuen Abrufen, sonst fehlt die Spalte): Eine zweite Overpass-Abfrage (`enrichQuery` in `city-data.mjs`) und Wikidata liefern `area` (Parkfläche in m², grob aus der Bounding-Box), `noise` (Viertelzeilen: Meter Hauptstraße, Gleis und Straßenbaustelle im Umkreis von 200 m, je Baustellenfläche 300 m dazu, 1 bis 101), `late` (Bar oder Club bis mindestens 2 Uhr laut `opening_hours`), `fame` (Zahl der Wikidata-Sitelinks) und `coast` (Viertel einer Küstenstadt).
+
+**Hangneigung** (Spalte `slope`, Viertelzeilen: 1 + typische Steigung in Prozent im Umkreis von 500 m), gerechnet von [`scripts/slope.mjs`](../../scripts/slope.mjs) aus den [Terrain Tiles auf AWS](https://registry.opendata.aws/terrain-tiles/) (Format `skadi`). In Europa stammen sie aus SRTM (NASA, gemeinfrei) und EU-DEM („produced using Copernicus data and information funded by the European Union - EU-DEM layers“). Ohne neuen Abruf: `node scripts/slope.mjs [stadt]`.
 
 ## Welche Viertel-Ebene die Daten haben
 
@@ -38,14 +40,14 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 <!-- staedte:start -->
 | Stadt | Datei | Abruf | Zeilen |
 | --- | --- | --- | --- |
-| Amsterdam | `amsterdam.json` | 2026-11-13 | 18064 |
+| Amsterdam | `amsterdam.json` | 2026-11-13 | 18052 |
 | Antwerpen | `antwerpen.json` | 2026-11-14 | 3851 |
 | Barcelona | `barcelona.json` | 2026-11-13 | 16484 |
 | Berlin | `berlin.json` | 2026-11-13 | 20573 |
 | Bologna | `bologna.json` | 2026-11-14 | 3165 |
 | Brüssel | `brussel.json` | 2026-11-14 | 7115 |
-| Budapest | `budapest.json` | 2026-11-13 | 9324 |
-| Lissabon | `lissabon.json` | 2026-11-13 | 7885 |
+| Budapest | `budapest.json` | 2026-11-13 | 9278 |
+| Lissabon | `lissabon.json` | 2026-11-13 | 7870 |
 | Madrid | `madrid.json` | 2026-11-13 | 26980 |
 | Málaga | `malaga.json` | 2026-11-14 | 3008 |
 | Palma | `palma.json` | 2026-11-14 | 2765 |
