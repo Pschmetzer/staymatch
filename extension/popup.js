@@ -39,7 +39,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'quick', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -74,13 +74,15 @@ async function load() {
   }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
-  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, partnerTaste: all.partnerTaste || null, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
+  extraKeys = { quick: all.quick || {}, settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, partnerTaste: all.partnerTaste || null, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
 }
 
-function profile(items) {
+function profile(all) {
+  const prof = extraKeys.quick?.profile; // R7-597: Geschmack des gewählten Wunsch-Profils
+  const items = window.StayMatchRank.tasteItemsFor(all, prof);
   const liked = items.filter(i => i.vote === 1);
   if (!liked.length) return [t('popup.profile.empty')];
   // R7: Preis je Währung (wie im Ranking), nicht € und $ gemischt
@@ -685,6 +687,8 @@ async function renderWishProfile(note) {
   b.onclick = async () => {
     const { quick: q = {} } = await chrome.storage.local.get('quick');
     await chrome.storage.local.set({ quick: { budgetNight: null, ...q, wishes: X.PROFILES[next].wishes.filter(knownWish), profile: next } });
+    extraKeys.quick = { ...q, profile: next };
+    render();
     renderWishProfile(t('popup.wp.note'));
   };
   $('profileInfo').textContent = note || '';

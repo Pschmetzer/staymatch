@@ -340,6 +340,31 @@
     return (cl || []).map(l => { const c = find(l); const bad = c && hints?.length ? hintsApi().findWarning(hints, c[2]) : null; return bad ? tr('extras.claimConflict', { claim: l, guests: bad.replace(/^⚠️\s*/, '') }) : null; }).filter(Boolean);
   }
 
+  // ---------- Steckdosen (R7-598) ----------
+  // Stand 2026-12, aus Websuche-Treffern zu Länder-Übersichten (u. a. worldstandards.eu, awayguides.com); iec.ch nicht geprüft.
+  // Nur Länder, bei denen die Treffer übereinstimmten. adapter: 'yes' = EU-Stecker passen nicht, 'flat' = nur flache Eurostecker.
+  // [Steckertypen, Volt, adapter, erkannte Ländernamen, erkannte Städte]
+  const PLUGS = {
+    GB: ['G', 230, 'yes', /^(?:united kingdom|uk|großbritannien|vereinigtes königreich)$/, /^(?:london|manchester|edinburgh)$/],
+    IE: ['G', 230, 'yes', /^(?:ireland|irland)$/, /^(?:dublin)$/],
+    CH: ['C/J', 230, 'flat', /^(?:switzerland|schweiz)$/, /^(?:zurich|zürich)$/],
+    IT: ['C/F/L', 230, 'flat', /^(?:italy|italien)$/, /^(?:rom|roma|rome|bologna)$/],
+    US: ['A/B', 120, 'yes', /^(?:united states|usa|vereinigte staaten)$/, /^(?:new york|los angeles|san francisco)$/],
+    CA: ['A/B', 120, 'yes', /^(?:canada|kanada)$/, /^(?:toronto|vancouver)$/],
+    MX: ['A/B', 127, 'yes', /^(?:mexico|mexiko)$/, /^(?:mexico city|mexiko-stadt)$/],
+    JP: ['A/B', 100, 'yes', /^(?:japan)$/, /^(?:tokyo|tokio|kyoto|osaka)$/],
+    AU: ['I', 230, 'yes', /^(?:australia|australien)$/, /^(?:sydney|melbourne)$/],
+    NZ: ['I', 230, 'yes', /^(?:new zealand|neuseeland)$/, /^(?:auckland)$/],
+  };
+  const lc = v => S(v).trim().toLowerCase();
+  // Land (Kürzel oder Name) geht vor; ohne Land hilft eine bekannte Stadt. Unbekannt oder EU-Stecker passen: null
+  function plugInfo(country, city) {
+    const c = lc(country), town = lc(city);
+    const code = c ? Object.keys(PLUGS).find(k => k.toLowerCase() === c || PLUGS[k][3].test(c))
+      : Object.keys(PLUGS).find(k => PLUGS[k][4].test(town));
+    return code ? { type: PLUGS[code][0], volt: PLUGS[code][1], adapter: PLUGS[code][2] } : null;
+  }
+
   // R7-631: Ruhe-Indizien in der Beschreibung (Plus). Verneinungen fängt present() ab.
   const QUIET_SIGNS = [
     ['yard', /(?:schlafzimmer|zimmer)[^.\n]{0,30}?(?:zum|in den|zur)\s+(?:\w+\s+)?(?:innen|hinter)?hof|hofseitig|(?:bedrooms?|rooms?)[^.\n]{0,30}?(?:courtyard|back of the building)|courtyard[- ]facing|chambre[^.\n]{0,20}?(?:sur|côté) (?:la )?cour|habitación[^.\n]{0,20}?(?:al|que da al) patio|camera[^.\n]{0,30}?cortile/i],
@@ -363,6 +388,7 @@
       petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
       amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc), quiet: quietSigns(sec.desc), attic: present(sec.desc, ATTIC),
+      basement: new RegExp(hintsApi().BASEMENT, 'i').test(S(sec.desc)), // R7-593
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
     };
   }
@@ -461,6 +487,10 @@
     if (x.area && people) { const pp = x.area / people; (pp < 10 ? warn : info).push(tr(pp < 10 ? 'extras.areaTight' : 'extras.area', { area: x.area, pp: sep(pp, 0) })); }
     if (x.floor && !x.floor.ground && x.floor.floor >= 2 && !f.elevator) info.push(tr('extras.floor', { floor: x.floor.floor }));
     if (x.floor?.ground) plus.push(tr('extras.ground'));
+    // R7-593: Souterrain ist für lange Arbeitstage eine Warnung, sonst nur ein Hinweis
+    const plug = plugInfo(ctx.country, ctx.city); // R7-598
+    if (plug) info.push(tr(plug.adapter === 'flat' ? 'extras.plug.flat' : plug.volt < 200 ? 'extras.plug.lowVolt' : 'extras.plug.adapter', { type: plug.type, volt: plug.volt }));
+    if (x.basement) ((ctx.wishes || []).includes('workspace') ? warn : info).push(tr('extras.basement'));
     // Hausregeln
     if (x.notForKids && kids) warn.push(tr('extras.notForKids'));
     if (x.minAge) info.push(tr('extras.minAge', { age: x.minAge }));
@@ -593,6 +623,8 @@
     elevator: wish('elevator', { check: has('elevator'), src: 'amen' }),
     pets: wish('pets', { check: x => x?.pets ?? null, src: 'descRules' }),
     hostOnSite: wish('hostOnSite', { check: (x, l) => (x?.hostNear || /privatzimmer|private room|chambre privée/i.test(S(l?.kind)) ? true : null), src: 'kindDesc', noText: false }),
+    // R7-596: nur ein Plus. Ob wirklich eine Rechnung kommt, sagt das Inserat nicht; privat ist kein Fehlschlag
+    invoice: wish('invoice', { check: (x, l) => (l?.pro === true ? true : null), src: 'host', noText: false }),
   };
   // Profile: ein Klick setzt mehrere Wünsche
   const profile = (k, wishes) => ({ get label() { return tr('extras.profile.' + k); }, wishes });
@@ -608,7 +640,7 @@
     [/superhost|favorit/i, 'trusted'], [/luxus|luxur/i, 'luxury'], [/arbeitsplatz|schreibtisch|homeoffice|workspace|desk/i, 'workspace'], [/badewanne|bathtub/i, 'bathtub'],
     [/aussicht|blick|view/i, 'view'], [/waschmaschine|washer/i, 'washer'], [/klima|\bac\b|air ?con/i, 'ac'], [/parkplatz|parken|parking/i, 'parking'],
     [/self[- ]?check|schlüsselbox/i, 'selfCheckin'], [/grill|bbq/i, 'grill'], [/garten|garden/i, 'garden'], [/kinderbett|baby/i, 'baby'], [/stufenlos|rollstuhl|barrierefrei/i, 'stepFree'],
-    [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/kein gewerbe|privat/i, 'private'],
+    [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/rechnung|invoice|dienstreise|business trip/i, 'invoice'], [/kein gewerbe|privat/i, 'private'],
     // R6-129: „ohne Hund“, „kein Aufzug“ wünschen nichts; „hundert“ ist kein Hund, „Skilift“ kein Aufzug
     [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:aufzug|fahrstuhl|elevator|(?<!ski[\s-])\blift\b)/i, 'elevator'],
     [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:\bhund(?:e|en)?\b|mit haustier|haustierfreundlich|\bdogs?\b|pet[- ]friendly|with (?:a |my |our )?pet)/i, 'pets'],
@@ -1078,6 +1110,6 @@
     advanceText, parseStays, payBy,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
-    roomExtras, roomNotes, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
+    roomExtras, roomNotes, plugInfo, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
