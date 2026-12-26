@@ -560,7 +560,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 460. ✅ 🟠 Saubere Adressen: `/app` statt `/app.html` per `cleanUrls`. (S)
 461. [x] 🟠 „So funktioniert's“ mit kurzen Loop-Animationen je Schritt. (M) Status: PR (CSS-Loops in web/demo.css, anhaltbar, bei reduzierter Bewegung stehend; DE und EN) [dc-task:0572683452]
 462. [x] 🟠 Abschnitt „Für wen?“ (Junggesellenabschied, Städtetrip, Familie, Firmen-Offsite) mit je einem Beispiel. (S) Status: PR (Abschnitt gab es schon; ergänzt um Junggesellenabschied und Firmen-Offsite; DE und EN) [dc-task:2908098519]
-463. 🟠 Stimmen von echten Nutzerinnen erst, wenn es sie gibt. Bis dahin keine erfundenen Zitate. (—)
+463. [x] 🟠 Stimmen von echten Nutzerinnen erst, wenn es sie gibt. Bis dahin keine erfundenen Zitate. (—) Status: PR (Regel eingehalten: es gibt keine Zitate, die Beispiele sind als Szenarien gekennzeichnet, tests/dc-startseite-loops.test.js prüft das; echte Stimmen erst, wenn es sie gibt) [dc-task:2226169483]
 464. 🟠 Zähler „X Städte, Y Viertel bewertet“ aus echten Daten. (S)
 465. 🟠 Newsletter/Warteliste fürs Web-Store-Release (ohne Tracking, z. B. Formular-Dienst in der EU). (S)
 466. 🟠 Lade-Performance: Inline-CSS ok, Schrift selbst hosten, `font-display: swap`, Bilder nur wo nötig. Ziel Lighthouse ≥ 95. (S)
