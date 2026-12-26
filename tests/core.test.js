@@ -47,7 +47,7 @@ test('Erklärung: was fehlt oder stört', () => {
   const norm = { party: 0.9, chill: 0.1, sights: 0.5, food: 0.5, transit: 0.5 };
   const counts = { party: 90, chill: 2, sights: 10, food: 20, transit: 5 };
   const missing = SM.weakness(norm, counts, SM.PRESETS.nature.w);
-  assert.equal(missing.kind, 'missing'); assert.match(missing.label, /Chillen/);
+  assert.equal(missing.kind, 'missing'); assert.match(missing.label, /Chill/);
   const toomuch = SM.weakness({ ...norm, chill: 1 }, counts, { party: -1, chill: 0.2 });
   assert.equal(toomuch.kind, 'toomuch'); assert.match(toomuch.label, /Barszene/);
 });
