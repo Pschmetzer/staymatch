@@ -32,7 +32,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 22. ✅🟠 Datumsfelder zeigen nur „tt.mm.jjjj“. Sichtbare Mini-Labels „Anreise / Abreise / Gäste“ darüber.
 23. ✅🟠 Abreise automatisch auf Anreise + 3 Nächte vorschlagen, Nächte anzeigen („4 Nächte“).
 24. ✅🟠 Stadtfeld mit `<datalist>` der 9 Städte-Seiten (Lissabon, Paris, …) als Vorschläge.
-25. ⏭️🟠 Budget-Feld (€/Nacht) im Schnellstart ergänzen und als `price_max` mitgeben, passt zum Kernversprechen. _(Nicht umgesetzt: `price_max` ist kein bestätigter Airbnb-Parameter)_
+25. ✅🟠 Budget-Feld (€/Nacht) im Schnellstart ergänzen und als `price_max` mitgeben, passt zum Kernversprechen. [x] _(Schon auf main: Feld „Max. € pro Nacht“ im Schnellstart (DE, EN), wird als `price_max` mit `currency=EUR` mitgegeben)_ [dc-task:1533174129]
 26. ✅🟠 Bei leerer Stadt Hinweistext statt stillem `return`.
 27. ✅⚪ Panel-Zeile „⭐ 4,86 bei 212“ klarer: „⭐ 4,86 (212 Bewertungen)“.
 28. ⏭️⚪ Hero-Bild leicht animieren: Punktwerte zählen hoch, Top 3 sortieren sich einmal ein (mit `prefers-reduced-motion`-Aus). _(Nicht umgesetzt: bewusst weggelassen, Hero bleibt ruhig)_
