@@ -2,6 +2,12 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Auch Viertel mit wenig Daten zeigen': 'Also show areas with little data',
+    'Viertel mit wenig Daten': 'Areas with little data',
+    'Diese Viertel fehlen in der Liste oben. Die Wertung ist hier unsicher.': 'These areas are missing from the list above. Their score is unreliable.',
+    'Wenig Daten: nur {n} Orte im Umkreis.': 'Little data: only {n} places nearby.',
+    'Wenig Daten: kaum Orte, die ihr sucht.': 'Little data: hardly any places you are looking for.',
+    'Die {n} mit den meisten Orten von {all}.': 'The {n} with the most places out of {all}.',
     'Alles zu Fuß: nur kurze Wege.': 'Everything on foot: short walks only.',
     'Standard: Alltägliches in zehn Minuten zu Fuß.': 'Default: daily needs within a ten-minute walk.',
     'Etwas mehr Auswahl, rund 15 Minuten zu Fuß.': 'A bit more choice, about a 15-minute walk.',

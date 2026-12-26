@@ -1,0 +1,42 @@
+// Aktionen rund um die besten Viertel (IDEEN 674–682). Eigenes Modul, weil app.js an der Größengrenze liegt; Zugriff nur über window.SMApp.
+(function () {
+  const SM = window.StayMatch, A = window.SMApp;
+  if (!SM || !A || !document.getElementById('results')) return;
+  const { t } = window.StayMatchI18n;
+  const $ = id => document.getElementById(id), esc = SM.escapeHtml;
+  const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
+
+  // ---------- IDEEN 674: ausgefilterte Viertel (zu wenige Orte) auf Wunsch ----------
+  const THIN_MAX = 12;
+  const thinLbl = esc(t('Auch Viertel mit wenig Daten zeigen'));
+  const thinWrap = el('label', { id: 'thinWrap' }, '<input type="checkbox" id="showThin"> ' + thinLbl + ' (<span id="thinCount">0</span>)');
+  thinWrap.hidden = true;
+  $('reshead').append(thinWrap);
+  const thinBox = el('div', { id: 'thinList' });
+  thinBox.hidden = true;
+  $('results').before(thinBox);
+  const places = a => Object.values(a.counts).reduce((x, y) => x + y, 0);
+  function thinAreas(v) {
+    const maxC = (+$('maxcenter').value || 0) * 1000;
+    const listed = new Set(SM.eligibleAreas(v.data.areas, v.ppl, maxC).withData);
+    return v.data.areas.filter(a => !listed.has(a) && (!maxC || a.centerDist <= maxC) && !(a.vetoes || []).length)
+      .sort((a, b) => places(b) - places(a));
+  }
+  function renderThin() {
+    const v = A.view(), list = v ? thinAreas(v) : [];
+    thinWrap.hidden = !list.length;
+    $('thinCount').textContent = String(list.length);
+    thinBox.hidden = !list.length || !$('showThin').checked;
+    if (thinBox.hidden) { thinBox.innerHTML = ''; return; }
+    const abnb = t('Unterkünfte hier auf Airbnb ansehen →');
+    const item = a => {
+      const n = places(a), why = n < 10 ? t('Wenig Daten: nur {n} Orte im Umkreis.', { n }) : t('Wenig Daten: kaum Orte, die ihr sucht.');
+      const score = t('{n}/100', { n: a.group.total }), url = esc(A.airbnbFor(a));
+      return '<li><b>' + esc(a.name) + '</b> · ' + score + '<br>' + why + '<br><a href="' + url + '" target="_blank" rel="noopener">' + abnb + '</a></li>';
+    };
+    thinBox.innerHTML = `<h3>${t('Viertel mit wenig Daten')}</h3><p class="muted">${t('Diese Viertel fehlen in der Liste oben. Die Wertung ist hier unsicher.')}</p><ul class="excl">${list.slice(0, THIN_MAX).map(item).join('')}</ul>`
+      + (list.length > THIN_MAX ? `<p class="muted">${t('Die {n} mit den meisten Orten von {all}.', { n: THIN_MAX, all: list.length })}</p>` : '');
+  }
+  $('showThin').addEventListener('change', renderThin);
+  addEventListener('staymatch:render', renderThin);
+})();
