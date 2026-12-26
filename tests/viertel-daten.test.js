@@ -15,3 +15,20 @@ test('absolute Schwelle: die einzige Bar im Dorf gibt nicht volle Party-Punkte',
   assert.ok(b.norm.party >= 0.9, String(b.norm.party));
   assert.ok(SM.refFloor('party', 500) < SM.refFloor('party', 800));
 });
+
+test('Parks nach Fläche: großer Park zählt mehr, ohne Flächenangabe wie bisher', () => {
+  const sum = tags => SM.scoreAreas([A()], at('chill', 1, tags), 800)[0].sums.chill;
+  const plain = sum({ leisure: 'park' });
+  assert.ok(sum({ leisure: 'park', area: 2000000 }) > 3 * plain);
+  assert.ok(sum({ leisure: 'park', area: 200 }) < 0.5 * plain);
+});
+
+test('Zusatzdaten: Parkfläche wird der Zeile zugeordnet und übersteht das Speichern', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const fields = ['lat', 'lon', 'place', 'name', 'leisure'];
+  const r = D.applyEnrichment(fields, [[41.4, 2.16, '', 'Park', 'park']], [{ tags: { leisure: 'park' }, bounds: { minlat: 41.399, maxlat: 41.401, minlon: 2.159, maxlon: 2.161 } }]);
+  const i = r.fields.indexOf('area');
+  assert.ok(r.rows[0][i] > 15000 && r.rows[0][i] < 30000, String(r.rows[0][i]));
+  const file = JSON.parse(D.serialize({ v: D.VERSION, fields: r.fields, rows: r.rows }));
+  assert.equal(require('../web/core.js').fileTags(file)[0].area, r.rows[0][i]);
+});

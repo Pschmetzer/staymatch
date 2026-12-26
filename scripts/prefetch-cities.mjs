@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand } from './city-data.mjs';
+import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, EXTRA_COLUMNS } from './city-data.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
 const require = createRequire(import.meta.url);
@@ -70,6 +70,22 @@ async function overpass(bbox) {
       last = new Error(`${url}: ${r.status}`);
     } catch (e) { last = e; }
     await sleep(15000);
+  }
+  throw last;
+}
+
+// Zusatzdaten (Parkflächen): eine zweite, kleine Abfrage.
+async function enrich(bbox, fields, rows) {
+  let last;
+  await sleep(5000);
+  for (const url of SERVERS) {
+    try {
+      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(enrichQuery(bbox)), headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      const j = await r.json();
+      if (j.remark || !j.elements) throw new Error(`${url}: ${j.remark || 'keine Elemente'}`);
+      return applyEnrichment(fields, rows, j.elements);
+    } catch (e) { last = e; await sleep(3000); }
   }
   throw last;
 }
@@ -146,7 +162,13 @@ for (const key of todo) {
       if (dropped) console.warn(`  ${dropped} Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) verworfen`);
       // Neue Städte reduziert aufbauen (Budget); vorhandene behalten ihr Format, damit sich ihre Wertung nicht ändert
       const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);
-      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced }, FIELDS, rows);
+      // Ohne Zusatzdaten: eine Datei, die schon welche hat, bleibt unverändert; sonst geht es ohne sie weiter
+      const full = await enrich(geo.bbox, FIELDS, rows).catch(e => {
+        if (old && EXTRA_COLUMNS.some(f => old.fields.includes(f))) throw e;
+        console.warn('  Zusatzdaten nicht geholt:', e.message);
+        return { fields: FIELDS, rows };
+      });
+      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced }, full.fields, full.rows);
     }
     const { data, stats } = built;
     logStats(stats);

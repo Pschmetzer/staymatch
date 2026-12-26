@@ -116,8 +116,45 @@ export function buildCity(meta, fields, rows) {
   return { data: d, stats };
 }
 
+// ---- Zusatzdaten (zweite Abfrage, nur beim Vorabladen): Werte, die die CSV-Abfrage nicht liefern kann. ----
+// Sie stehen in eigenen Spalten (positive Zahlen, leer = unbekannt); ältere Dateien ohne sie werten wie bisher.
+export const EXTRA_COLUMNS = ['area'];
+const PARK_FILL = 0.6; // grob: Anteil der Bounding-Box, den ein Park füllt
+const mLat = 111320;
+const mLon = lat => mLat * Math.cos(lat * Math.PI / 180);
+
+export function enrichQuery(bbox) {
+  const b = bbox.map(x => x.toFixed(4)).join(',');
+  return `[out:json][timeout:90];
+nwr["leisure"~"^(park|garden)$"](${b});out tags bb;`;
+}
+
+const midOf = e => e.bounds ? { lat: (e.bounds.minlat + e.bounds.maxlat) / 2, lon: (e.bounds.minlon + e.bounds.maxlon) / 2 } : { lat: e.lat, lon: e.lon };
+const posKey = (lat, lon) => `${(+lat).toFixed(4)},${(+lon).toFixed(4)}`;
+
+// rows + Antwort-Elemente → { fields, rows } mit den Zusatzspalten. Reine Funktion.
+export function applyEnrichment(fields, rows, elements) {
+  const all = [...fields, ...EXTRA_COLUMNS.filter(f => !fields.includes(f))];
+  const I = Object.fromEntries(all.map((f, i) => [f, i]));
+  const out = rows.map(r => all.map((f, i) => (EXTRA_COLUMNS.includes(f) ? '' : r[i] ?? '')));
+  const parks = new Map();
+  for (const e of elements) {
+    const t = e.tags || {}, p = midOf(e);
+    if ((t.leisure === 'park' || t.leisure === 'garden') && e.bounds) {
+      const { minlat, minlon, maxlat, maxlon } = e.bounds;
+      const m2 = Math.round((maxlat - minlat) * mLat * (maxlon - minlon) * mLon(p.lat) * PARK_FILL);
+      const k = posKey(p.lat, p.lon);
+      if (m2 > (parks.get(k) || 0)) parks.set(k, m2);
+    }
+  }
+  for (const r of out) {
+    if (r[I.leisure] === 'park' || r[I.leisure] === 'garden') r[I.area] = parks.get(posKey(r[0], r[1])) || '';
+  }
+  return { fields: all, rows: out };
+}
+
 // Spalten, deren Werte bleiben, wie sie sind (0 = leer); alle anderen außer lat/lon bekommen ein Wörterbuch
-const PLAIN = ['name', 'wikidata'];
+const PLAIN = ['name', 'wikidata', 'area'];
 const isCoord = f => f === 'lat' || f === 'lon';
 
 // Zeilen → spaltenweise Ablage (Gegenstück zu C.fileRows): häufige Werte bekommen die kleinen Codes
