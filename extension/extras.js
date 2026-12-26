@@ -376,6 +376,11 @@
     if (!month || lat == null || Math.abs(lat) <= TROPIC_LAT) return lat == null ? [10, 11, 12, 1, 2, 3].includes(month) : false;
     return (lat < 0 ? [4, 5, 6, 7, 8, 9] : [10, 11, 12, 1, 2, 3]).includes(month);
   }
+  // R7-668: Sommer am Reiseziel (Grill vorschlagen)? Tropen: ohne Jahreszeiten, also nie. Ohne Breite wie Nordhalbkugel.
+  function isSummer(lat, month) {
+    if (!month || (lat != null && Math.abs(lat) <= TROPIC_LAT)) return false;
+    return (lat < 0 ? [12, 1, 2] : [6, 7, 8]).includes(month);
+  }
   // R7-633: grobe Klimatabelle [Breite, Länge, heiße Monate, kalte Monate] (Richtwerte, keine Messdaten).
   // heiß: Tageshöchstwert im Mittel etwa ab 28 °C (Klimaanlage wichtig), kalt: etwa bis 10 °C (Heizung wichtig)
   const HOT = { south: [6, 7, 8, 9], summer: [6, 7, 8], peak: [7, 8] }, COLD = { short: [12, 1], mid: [12, 1, 2], long: [11, 12, 1, 2], north: [11, 12, 1, 2, 3], far: [10, 11, 12, 1, 2, 3, 4] };
@@ -1014,6 +1019,6 @@
     advanceText,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
-    roomExtras, roomNotes, isColdSeason, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
+    roomExtras, roomNotes, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
