@@ -103,3 +103,21 @@ test('662: zuletzt gesuchte Städte als Chips, neueste zuerst, ohne Doppelte, h�
   assert.equal(chips().length, 5);
   assert.equal(get(bootExtra())('recentCities').hidden, true, 'ohne Suche keine leere Zeile');
 });
+
+test('663: Budget mit Tausendertrennzeichen und Währungszeichen, gerechnet wird mit der Zahl', opt, async () => {
+  const w = bootApp({ storage: { sm_form: { b: 12500 } } }), $ = get(w), field = $('budget');
+  assert.equal(field.value, '12.500');
+  assert.equal($('budgetCur').textContent, '€');
+  field.focus(); assert.equal(field.value, '12500');
+  field.value = '1600'; field.dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.equal(field.value, '1600', 'beim Tippen wird nichts umgeschrieben');
+  field.blur(); assert.equal(field.value, '1.600');
+  assert.equal($('budgetRange').value, '1600');
+  assert.equal(w.SMApp.formState().b, 1600);
+  for (const [text, n] of [['1.200', 1200], ['1,200', 1200], ['1 200', 1200], ['800,50', 801], ['-5', 0], ['abc', 0]]) { field.value = text; assert.equal(w.budgetVal(), n, text); }
+  field.value = '2.000';
+  $('budgetMode').value = 'night'; $('budgetMode').dispatchEvent(new w.Event('change'));
+  assert.equal(w.budgetVal(), Math.round(2000 / w.StayMatch.nights($('checkin').value, $('checkout').value)));
+  $('currency').value = 'CHF'; $('currency').dispatchEvent(new w.Event('change'));
+  assert.equal($('budgetCur').textContent, 'CHF');
+});
