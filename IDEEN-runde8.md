@@ -109,7 +109,7 @@ Legende:
 6. A9 (Entfernung und Top-POI im Panel)
 7. A29 (Parser-Rückfälle gegen DOM-Änderungen)
 8. [x] A27 (Hinweise für weitere Sprachen) – schon auf main (`extension/hints.js`, Test `r9-hints-i18n`). [dc-task:4286598087]
-9. B8 (Offline-App)
+9. [x] B8 (Offline-App) – schon auf main (`web/sw.js`, `web/manifest.webmanifest`, Test `pwa`). [dc-task:2953894668]
 10. B4 (Konfidenz je Viertel)
 11. C1 (neue Städte, mit Hinweis aus C2)
 12. E5 (Manifest-Ausschluss)
