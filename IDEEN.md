@@ -880,20 +880,20 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 731. 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S)
 732. 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S)
 733. 🟠 Preisverlauf als kleine Linie. (S)
-734. 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S)
-735. 🟠 Tabs mit Pfeiltasten bedienbar, `aria-controls` und `tabpanel`. (S)
-736. 🟠 Bilder mit `referrerpolicy="no-referrer"` laden. (S)
-737. 🟢 Kleine Statistik: „47 angesehen, 6 👍, Ø 132 €/Nacht“. (S)
+734. [x] 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S) Status: PR, Knöpfe und Link in der Fußleiste mindestens 32×32 px, bricht bei Bedarf um [dc-task:1009204825]
+735. [x] 🟠 Tabs mit Pfeiltasten bedienbar, `aria-controls` und `tabpanel`. (S) Status: erledigt, bereits auf main (popup.html/popup.js: role=tablist/tab/tabpanel, aria-controls, Pfeiltasten, Pos1, Ende) [dc-task:3219528216]
+736. [x] 🟠 Bilder mit `referrerpolicy="no-referrer"` laden. (S) Status: erledigt, bereits auf main (beide Bild-Stellen in popup.js und content-search.js setzen referrerpolicy="no-referrer"; die Kartenkacheln brauchen laut OSM-Regeln einen Referrer und bleiben) [dc-task:2137557479]
+737. [x] 🟢 Kleine Statistik: „47 angesehen, 6 👍, Ø 132 €/Nacht“. (S) Status: PR, Zeile im Popup unter „Merkliste kopieren“; zählt nur besuchte Unterkünfte, Ø je Währung [dc-task:1137543754]
 
 ## J. Datenschutz und Recht 🔵
-738. 🔵 `PRIVACY.md`: Speicherdauer fehlt. Das Plugin speichert unbegrenzt. Optionale automatische Löschung nach 12 Monaten. (S)
-739. 🔵 Kontakt für Datenschutzfragen nur über öffentliche GitHub-Issues ist ungünstig. Eine E-Mail-Adresse zusätzlich. (S)
-740. 🔵 `STORE.md`: Der Chrome Web Store verlangt eine „Single Purpose“-Beschreibung. Vorab formulieren. (S)
-741. 🔵 `STORE.md`: Werbekachel 440×280 fehlt in der Liste der Bilder. (S)
-742. 🔵 Viertel-Werte als offene Daten veröffentlichen? Dann gilt ODbL „Share-Alike“. Vorher entscheiden. (S)
+738. [x] 🔵 `PRIVACY.md`: Speicherdauer fehlt. Das Plugin speichert unbegrenzt. Optionale automatische Löschung nach 12 Monaten. (S) Status: erledigt, bereits auf main (PRIVACY.md „Speicherdauer“; Optionen: Verlauf automatisch löschen nach 6 oder 12 Monaten, `extension/retention.js`) [dc-task:2876673627]
+739. [rejected: braucht eine echte E-Mail-Adresse vom Betreiber, sie wird nicht erfunden; siehe ENTSCHEIDUNGEN-runde7.md Punkt 9. PRIVACY.md nennt inzwischen die vertrauliche GitHub-Meldung als nicht öffentlichen Weg] 🔵 Kontakt für Datenschutzfragen nur über öffentliche GitHub-Issues ist ungünstig. Eine E-Mail-Adresse zusätzlich. (S) [dc-task:0671782640]
+740. [x] 🔵 `STORE.md`: Der Chrome Web Store verlangt eine „Single Purpose“-Beschreibung. Vorab formulieren. (S) Status: erledigt, bereits auf main (STORE.md „Single Purpose“, Deutsch und Englisch) [dc-task:2792643429]
+741. [x] 🔵 `STORE.md`: Werbekachel 440×280 fehlt in der Liste der Bilder. (S) Status: erledigt, bereits auf main (STORE.md „Vor dem Einreichen“, Punkt 2: Werbekachel 440×280) [dc-task:2610872948]
+742. [rejected: keine Bauaufgabe, die Entscheidung liegt beim Betreiber. Stand: web/data/ steht schon unter ODbL mit Share-Alike (NOTICE.md); die Stadtseiten zeichnen „Viertel-Wertungen“ im JSON-LD bereits als Dataset mit ODbL-Lizenz aus (scripts/build-city-pages.mjs, datasetLd), ohne Download] 🔵 Viertel-Werte als offene Daten veröffentlichen? Dann gilt ODbL „Share-Alike“. Vorher entscheiden. (S) [dc-task:1344880763]
 
 ## K. Tests, CI, Code 📦
-743. 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S)
+743. [x] 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S) Status: PR, die Funktion liegt schon in `extension/hints.js` (ohne `chrome.*`), die drei Fälle stehen in `tests/parse-rank-hints.test.js`; `hints.js` ließ sich zwischenzeitlich nicht laden, auf main inzwischen behoben [dc-task:3774604478]
 744. 🟠 Test für `safeUrl` mit fremder Domain. (S)
 745. 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S)
 746. 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S)
