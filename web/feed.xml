@@ -11,6 +11,17 @@
   <icon>https://staymatch.pro/favicon.svg</icon>
   <entry>
     <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Viertel-Finder: Nach der Reise (IDEEN 306, 307)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Reise-Erinnerungen: Stadt, Viertel, Zeitraum, Bewertung und Notiz speichern und als Bild mit bis zu 4 Fotos herunterladen. Alles bleibt im Browser.&lt;/li&gt;
+&lt;li&gt;Reisejahr: aus den Erinnerungen Reisen, Städte, Nächte, Art der Viertel („Du warst 4× in Party-Vierteln“) und das bestbewertete Viertel, zum Kopieren.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
@@ -19,6 +30,42 @@
 &lt;li&gt;Viertel-Finder: Countdown, Ticket-Suchlinks, Regenplan, Sonnenuntergang, Aussichtspunkte und Fotospots unter den Ergebnissen.&lt;/li&gt;
 &lt;li&gt;Auf Knopfdruck: Strände, Tagesausflüge, Fahrrad- und Roller-Verleih, Supermärkte mit Einkaufsliste.&lt;/li&gt;
 &lt;li&gt;Nahverkehrs-Rechner: Preise eintragen, die günstigste Ticket-Kombination sehen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Website: Zähler, „Was ist neu“, Barrierefreiheit&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Die Startseite nennt, wie viele Städte und Viertel bewertet sind.&lt;/li&gt;
+&lt;li&gt;Neue Seite staymatch.pro/neu mit allen Änderungen.&lt;/li&gt;
+&lt;li&gt;Die Abschnitts-Links der Startseite stehen in einer eigenen Zeile, damit Design-Knopf und „Plugin holen“ nicht mehr rechts aus dem Fenster ragen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Lage, WLAN und Gruppenspiele (IDEEN 296, 298, 302, 304, 305)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Unterkunftsseite: Hinweis, wenn die Beschreibung eine Hauptstraße, eine Bar oder ein Restaurant darunter oder das Ausgehviertel nennt, und das im Inserat genannte WLAN-Tempo.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Steckbrief auf jeder Viertel-Karte, Glücksrad für unentschlossene Gruppen und Viertel-Bingo für die Reise.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Quellen, Rückmeldung, Tastatur und Speicher (I-134 bis I-149)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„Datenquellen und Grenzen“ erklärt in einem Fenster, woher die Daten kommen und was StayMatch nicht weiß.&lt;/li&gt;
+&lt;li&gt;„Passt nicht?“ an jeder Viertelkarte: „zu viel“ oder „zu wenig“ ändert die Gewichte, mit Rückgängig.&lt;/li&gt;
+&lt;li&gt;Besser lesbare Farben (helles Grün, Fehlermeldungen im Dunkeln, Druck); weniger Bewegung, wenn du das eingestellt hast.&lt;/li&gt;
+&lt;li&gt;Plugin: Alt+Shift+P springt ins Panel und zurück.&lt;/li&gt;
+&lt;li&gt;Live geladene Städte liegen komprimiert in IndexedDB; es passen deutlich mehr hinein.&lt;/li&gt;
+&lt;/ul&gt;
+    &lt;h3&gt;Städtevergleich mit Reisemonat (I-495)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;/vergleich und /en/compare: Mit gewähltem Reisemonat stehen nur Städte in der Liste, in denen es dann weder heiß noch kalt ist (grobe Richtwerte); die ausgeblendeten werden genannt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: vor Ort nachsehen, weitere Interessen (IDEEN 766 bis 773 und 784)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Neu unter „Vor Ort nachsehen“: Craft-Beer, Weinbars und Weinläden, Kaffee: Cafés mit Schwerpunkt Kaffee, Street-Art, Architektur und Denkmalschutz, Vintage und Second Hand, Plattenläden und Buchläden, Brettspiel- und Spielecafés, Anteil der Radwege&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: vor Ort nachsehen (IDEEN 774 bis 783)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Auf Wunsch zeigt jede Viertel-Karte per Knopf, was OpenStreetMap rund herum kennt: Bäder, halal und koscher, glutenfrei, Gotteshäuser, Bänke, Apotheken und Treppen, Ampeln mit Tonsignal, Trinkwasser, Toiletten, Bäume und Parks, Waschsalons. Nur Anzeige, keine Wertung.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Mitreisende (IDEEN 584, 586)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).&lt;/li&gt;
+&lt;li&gt;Höchstens 30 Personen, wie im Teilen-Link: Danach ist „+ Person hinzufügen“ gesperrt.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Tastatur, dunkle Seiten, Typ „Locals“&lt;/h3&gt;
 &lt;ul&gt;
@@ -68,8 +115,14 @@
 &lt;li&gt;Lissabon: kleine alte Gemeinden wie São Nicolau oder Mártires zählen nicht mehr als eigene Viertel.&lt;/li&gt;
 &lt;li&gt;Budapest: Wohnsiedlungen (lakótelep) zählen nicht mehr als Viertel.&lt;/li&gt;
 &lt;li&gt;Amsterdam: Gebäudenamen wie Verdi oder Gershwin zählen nicht mehr als Viertel.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-4</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.&lt;/li&gt;
 &lt;li&gt;Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.&lt;/li&gt;
@@ -132,7 +185,7 @@
   </entry>
   <entry>
     <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-3</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)&lt;/h3&gt;
@@ -145,7 +198,7 @@
   </entry>
   <entry>
     <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-2</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)&lt;/h3&gt;
@@ -186,6 +239,13 @@
 &lt;li&gt;Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.&lt;/li&gt;
 &lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
 &lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel in Barcelona, Paris und Budapest (R8-D1, D3, D7)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Barcelona zeigt die Teilviertel des Eixample statt eines Bezirkseintrags daneben.&lt;/li&gt;
+&lt;li&gt;Paris schlägt Quartiers vor, keine Arrondissements mehr.&lt;/li&gt;
+&lt;li&gt;Budapest ohne „Buda“ und „Pest“ als Viertel und ohne Außenbezirke über 6 km vom Zentrum.&lt;/li&gt;
+&lt;li&gt;Gespeicherte Favoriten zu einem entfallenen Eintrag erscheinen dort nicht mehr.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Sicherheit und Betrugswarnung (R7-546, R7-548 bis R7-553)&lt;/h3&gt;
 &lt;ul&gt;
