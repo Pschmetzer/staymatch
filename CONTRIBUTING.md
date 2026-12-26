@@ -1,6 +1,6 @@
 # Mitmachen bei StayMatch
 
-Schön, dass du helfen willst! Ideen und offene Punkte stehen in mehreren Dateien ([Übersicht](#ideen-dateien)), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
+Schön, dass du helfen willst! Ideen und offene Punkte stehen in mehreren Dateien ([Übersicht](#ideen-dateien)), das Konzept in [KONZEPT.md](KONZEPT.md), die nächsten Punkte in [ROADMAP.md](ROADMAP.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
 
 ## Ideen-Dateien
 

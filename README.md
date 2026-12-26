@@ -8,7 +8,7 @@
 
 Your helper for finding the right Airbnb faster. The Chrome extension scores every listing on the Airbnb search page by budget, honest star ratings and your wishes (entire place, Superhost, quiet …) and shows the **top 3 with reasons**. Optionally, the neighbourhood finder first picks the area that suits you. On top of that you get history, 👍/👎, notes and review keywords. Groups work too: the least satisfied person counts.
 
-**Live:** https://staymatch.pro · Concept and roadmap: [KONZEPT.md](KONZEPT.md) (German)
+**Live:** https://staymatch.pro · Concept: [KONZEPT.md](KONZEPT.md) · Roadmap: [ROADMAP.md](ROADMAP.md) (both German)
 
 **Our promise:** the ranking stays free, with no ads and no paid placement.
 

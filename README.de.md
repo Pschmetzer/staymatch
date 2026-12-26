@@ -4,7 +4,7 @@
 
 Dein Helfer, um schneller ein passendes Airbnb zu finden. Die Chrome-Erweiterung bewertet jede Unterkunft auf der Airbnb-Suchseite nach Budget, ehrlichen Sternen und deinen Wünschen (ganze Unterkunft, Superhost, ruhig …) und zeigt die **Top 3 mit Begründung**. Optional sucht der Viertel-Finder vorher das Viertel, das zu dir passt. Dazu kommen Verlauf, 👍/👎, Notizen und Bewertungs-Stichworte. Gruppen gehen auch: Dann zählt die am wenigsten zufriedene Person mit.
 
-**Live:** https://staymatch.pro · Konzept und Roadmap: [KONZEPT.md](KONZEPT.md)
+**Live:** https://staymatch.pro · Konzept: [KONZEPT.md](KONZEPT.md) · Roadmap: [ROADMAP.md](ROADMAP.md)
 
 **Unser Versprechen:** Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung.
 

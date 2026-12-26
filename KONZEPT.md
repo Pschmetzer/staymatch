@@ -52,17 +52,4 @@
 - **Lücke im Markt:** Airbnb sortiert nach Preis und Sternen, aber nicht danach, ob Gegend und Unterkunft zu dir passen. Genau das ist der Kern von StayMatch.
 
 ## Roadmap
-**Als Nächstes für Einzelreisende:**
-- Mehrere Interessen pro Person: umgesetzt (⚙️ je Person, Regler je Kategorie oder Mischung aus zwei Typen). Offen: diese Einstellung auch im Plugin-Popup ändern.
-- Weitere Wünsche, sobald die Daten sie sicher hergeben: Küche, Arbeitsplatz, Self-Check-in, Haustiere (Ausstattung steht erst auf der Unterkunftsseite).
-- Wünsche direkt im Plugin-Popup ändern, ohne zurück auf die Website.
-- Vergleichsansicht im Plugin: umgesetzt (Top 3 oder 2 bis 4 selbst gewählte Unterkünfte, auch aus dem Verlauf). Offen: gezielt nur die 👍-Unterkünfte nebeneinander.
-- Preisalarm: Hinweis, wenn eine gemerkte Unterkunft günstiger wird (Preisverlauf ist schon da).
-
-**Gruppen (Zusatz):**
-1. ~~Teilen-Link~~ **umgesetzt:** Gruppe, Reise und Budget stecken im Teil nach `#` der Adresse (kodiert, nicht verschlüsselt, kein Login). **Offen:** Jede Person füllt ihre Vorlieben selbst aus, statt dass einer für alle wählt.
-2. **Live-Voting (offen):** Die Gruppe stimmt über Top-Viertel und gemerkte Unterkünfte ab.
-3. **Viertel-Overlay in der Erweiterung:** Auf der Unterkunftsseite steht der Gruppen-Score des Viertels und der Verlauf (`sm-room`-Panel). Offen: Qualität auf echten Seiten prüfen.
-4. **Feinere Typen:** eigene Gewichte pro Person (⚙️ Schieberegler je Kategorie) und Shopping sind umgesetzt. **Offen:** weitere Aktivitäten wie Surfen, Karaoke, Wandern.
-5. **Weitere Portale:** Booking.com, Vrbo.
-6. **Konto und Sync:** Verlauf über mehrere Geräte.
+Die offenen Punkte stehen in [ROADMAP.md](ROADMAP.md).
