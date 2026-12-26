@@ -4,17 +4,24 @@
   <title>StayMatch: Änderungen</title>
   <subtitle>Neue Funktionen und Korrekturen an Plugin, Viertel-Finder und Website</subtitle>
   <id>tag:staymatch.pro,2026:changelog</id>
-  <updated>2026-12-25T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <link rel="self" type="application/atom+xml" href="https://staymatch.pro/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://staymatch.pro/"/>
   <author><name>StayMatch</name></author>
   <icon>https://staymatch.pro/favicon.svg</icon>
   <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-25)</title>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-25T00:00:00Z</updated>
+    <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Auto, Lärm und Anreise (R7-622 bis R7-630)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Hinweis zum Leitungswasser je Land; der Sonntags-Hinweis richtet sich jetzt nach dem Land.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Haken „Umweltzone und ZTL für Autofahrer“ zeigt Zonen aus OpenStreetMap und nennt betroffene Viertel.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: neue Kategorie „Auto“ (Autobahn-Auffahrt, Parkhäuser), dazu Hinweise auf Kirchenglocken und Flugschneisen. Bei vorab geladenen Städten erst nach dem nächsten Datenabruf.&lt;/li&gt;
+&lt;li&gt;Plugin: Mit Wunsch „Parkplatz“ wird die Tagesgebühr auf den Reisepreis gerechnet; eine Garage zählt mehr als ein Straßenparkplatz.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;
 &lt;li&gt;Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.&lt;/li&gt;
