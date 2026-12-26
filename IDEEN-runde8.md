@@ -14,18 +14,18 @@ Legende:
 2. **A2** „Seit deinem letzten Besuch“: neue Karten, gesunkene Preise, verschwundene Treffer aus dem Pool-Vergleich. Datei:Zeile —. [x] schon auf main (`sinceLastVisit`, Zeile im Panel in `content-search.js`, Test `ext-f3-since`). [dc-task:2766346459]
 3. **A3** Preisverlauf je Stadt als Median mit Zeitstempel. Datei:Zeile —. Status: PR (Verlauf je Stadt mit Suchtag, Median je Nacht und Anreise unter „Mehr zu dieser Seite“; das Preis-Protokoll gab es schon, aber ohne Zeitstempel und Anzeige). [dc-task:3111865091]
 4. **A4** Erinnerung vor Ablauf der kostenlosen Stornierung (`cancellation.until`, `chrome.alarms`) plus .ics-Export. Datei:Zeile —. [x] schon auf main (`reminders.js`, Wecker in `background.js`, Opt-in in den Optionen, `.ics` in Popup und Optionen, Test `ext-f4-reminders`). [dc-task:0390018330]
-5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. offen.
-6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. in Arbeit (PR folgt)
-7. **A7** Options-Seite (`options_ui`) für Import, Export, Löschen und Panel-Position. Datei:Zeile —. in Arbeit (PR folgt)
-8. **A8** Optionale Sync der Einstellungen per `chrome.storage.sync`. Datei:Zeile —. in Arbeit (PR folgt)
-9. **A9** Entfernung zum Viertelzentrum und Top-POI je Viertel im Panel. Die Bridge liefert nur total, min und minName. Datei:Zeile —. offen.
+5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. [x] schon auf main (`cleanTags` in `import.js`, Chips auf der Unterkunftsseite, Filter im Popup, Test `ext-f6-tags`). [dc-task:4032101604]
+6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. [x] schon auf main (`badge.js`, `background.js`, abschaltbar in den Optionen, Test `ext-f2-badge`). [dc-task:2470730077]
+7. **A7** Options-Seite (`options_ui`) für Import, Export, Löschen und Panel-Position. Datei:Zeile —. [x] schon auf main (`options_ui`, `options.html`/`options.js`: Import, Export, Löschen, Panel-Position; Test `ext-f1-options`, dessen veraltete Ladeliste hier repariert ist). [dc-task:3857588620]
+8. **A8** Optionale Sync der Einstellungen per `chrome.storage.sync`. Datei:Zeile —. Status: PR (Schalter in den Optionen, `sync.js`, nur Anzeige-Einstellungen, Test `ext-a8-sync`; Abgleich zwischen echten Geräten nicht geprüft). [dc-task:0308838063]
+9. **A9** Entfernung zum Viertelzentrum und Top-POI je Viertel im Panel. Die Bridge liefert nur total, min und minName. Datei:Zeile —. Status: PR (Abstand zum Viertelzentrum stand schon in Suchpanel und Vergleich, neu auch auf der Unterkunftsseite; je Viertel eine Sehenswürdigkeit über die Brücke, Test `ext-a9-viertel-poi`). [dc-task:1142893167]
 10. **A10** Zufriedenheit je Mitreisendem statt nur der schlechtesten. Datei:Zeile —. Status: PR (scores je Viertel über die Brücke, Hinweis im Panel).
 11. **A11** Währung des Reisebudgets aus der Seite übernehmen statt fest „€“. Datei:Zeile —. [x] schon auf main (`pageCurrency`, `budgetCurrency`, Test `ext-g2-waehrung`).
-12. **A12** Datenlage am Passt-Wert anzeigen („auf 3 von 6 Teilen“). Datei:Zeile —. [x] schon auf main (`coverage` in `scoreListing`, Test `ext-g7-datenlage`).
-13. **A13** Preis manuell korrigieren. Datei:Zeile —. [x] schon auf main (`applyPriceFixes`, Test `ext-g6-preis`).
-14. **A14** Eigene Gewichte als Regler (`weightTweak`). Datei:Zeile —. [x] schon auf main (`cleanTweak`, Regler im Panel, Test `ext-g1-gewichte`).
-15. **A15** Gesamtpreis aus dem Nachtpreis berechnen, mit sichtbarer Annahme. Datei:Zeile —. [x] schon auf main (`assumption`, `stayEstimated` in `rank.js`, Test `ext-g3-gesamtpreis`).
-16. **A16** Vergleichstabelle um Bäder, Storno-Art, Viertelabstand und freie Auswahl von 2 bis 4 Unterkünften erweitern. Datei:Zeile —. [x] schon auf main (`compareRows`, Auswahl im Panel, Test `ext-g4-vergleich`); Einschränkung: zur Auswahl stehen nur die ersten 12 nicht abgelehnten Ergebnisse plus besuchte Unterkünfte (`compareCandidates`), unbesuchte ab Rang 13 lassen sich nicht wählen.
+12. **A12** Datenlage am Passt-Wert anzeigen („auf 3 von 6 Teilen“). Datei:Zeile —. [x] schon auf main (`coverage` in `scoreListing`, Test `ext-g7-datenlage`). [dc-task:2254031423]
+13. **A13** Preis manuell korrigieren. Datei:Zeile —. [x] schon auf main (`applyPriceFixes`, Test `ext-g6-preis`). [dc-task:3970221095]
+14. **A14** Eigene Gewichte als Regler (`weightTweak`). Datei:Zeile —. [x] schon auf main (`cleanTweak`, Regler im Panel, Test `ext-g1-gewichte`). [dc-task:1736256455]
+15. **A15** Gesamtpreis aus dem Nachtpreis berechnen, mit sichtbarer Annahme. Datei:Zeile —. [x] schon auf main (`assumption`, `stayEstimated` in `rank.js`, Test `ext-g3-gesamtpreis`). [dc-task:0695612749]
+16. **A16** Vergleichstabelle um Bäder, Storno-Art, Viertelabstand und freie Auswahl von 2 bis 4 Unterkünften erweitern. Datei:Zeile —. [x] schon auf main (`compareRows`, Auswahl im Panel, Test `ext-g4-vergleich`); Einschränkung: zur Auswahl stehen nur die ersten 12 nicht abgelehnten Ergebnisse plus besuchte Unterkünfte (`compareCandidates`), unbesuchte ab Rang 13 lassen sich nicht wählen. [dc-task:0035426139]
 17. **A17** „Warum nicht Platz 1?“ beim Anklicken. Datei:Zeile —. [x] schon auf main (`whyNotFirst` in `extras.js`, Klick auf die Plakette in `content-search.js`, Test `ext-g5-platz`). [dc-task:2953255931]
 18. **A18** Panel-Statusfeld im Popup. Datei:Zeile —. [x] schon auf main (Statuszeile `#pageStatus` in `popup.js`, `pageStatus` in `parse.js`, Test `ext-h1-dom-tolerant`). [dc-task:3002635913]
 19. **A19** Export der Top 3 als Bild oder druckbare Seite. Datei:Zeile —. [x] schon auf main (`printTop`, `print.html`/`print.js`, Test `ext-g8-export-wunschliste`). [dc-task:3698436977]

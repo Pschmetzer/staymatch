@@ -507,20 +507,20 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 413. 🟠 Lagebeschreibung der Unterkunft gegen die Viertelwerte prüfen („liegt am Rand von Gràcia, 900 m zur Partymeile“). (M)
 414. 🟠 Entfernung zu Wunschorten pro Person („Lena: 6 Min. zur nächsten Bar, Tom: 12 Min. zur Kathedrale“). (M)
 415. 🟠 Eigene Wunschorte setzen („Hotel XY, Restaurant Z“) und Entfernung dorthin anzeigen. (M)
-416. 🟡 (teils: L = 👍 und N = 👎 mit Alt+Shift; J/K durch die Liste fehlt) 🟠 Tastaturkürzel: `J/K` durch die Top-Liste, `L` = 👍, `D` = 👎. (S)
-417. 🟠 Panel verschiebbar, Position merken. (S)
-418. 🟡 (teils: Schalter automatisch/hell/dunkel im Popup; Airbnbs eigener Dunkelmodus wird nicht erkannt) 🟠 Panel bei Airbnb-Dark-Mode anpassen (statt nur System-Einstellung). (S)
-419. 🟠 Mobile Chrome (Android): Panel als Bottom-Sheet. Chrome Android unterstützt Erweiterungen nicht; Alternative Kiwi/Firefox Android. (M)
-420. 🟠 Aufgeräumte Datenmigration: Version im Speicher (`schema: 2`) und Migrationsfunktionen statt Einzelfall im Popup. (S)
+416. ✅ 🟠 Tastaturkürzel: `J/K` durch die Top-Liste, `L` = 👍, `D` = 👎. (S) Status: PR (Alt+Shift+J in die Liste, dort J/K, L 👍, D 👎; ohne Zusatztasten nur mit Fokus in der Liste, weil Alt+Shift+K und D schon belegt sind) [dc-task:0843612911]
+417. ✅ 🟠 Panel verschiebbar, Position merken. (S) (schon auf main: Panel am Kopf ziehen, `panelPos` wird gemerkt, Zurücksetzen in den Optionen) [dc-task:0156582505]
+418. ✅ 🟠 Panel bei Airbnb-Dark-Mode anpassen (statt nur System-Einstellung). (S) Status: PR (im Modus „automatisch“ macht auch eine dunkle Airbnb-Seite das Panel dunkel) [dc-task:3872693847]
+419. ✅ 🟠 Mobile Chrome (Android): Panel als Bottom-Sheet. Chrome Android unterstützt Erweiterungen nicht; Alternative Kiwi/Firefox Android. (M) (schon auf main: unter 520 px ist das Panel ein Blatt am unteren Rand; Chrome Android bleibt ohne Erweiterungen, ein Test in Kiwi oder Firefox Android steht aus) [dc-task:1930747392]
+420. ✅ 🟠 Aufgeräumte Datenmigration: Version im Speicher (`schema: 2`) und Migrationsfunktionen statt Einzelfall im Popup. (S) (`schema: 2` mit `migrateListing`/`migrateSettings` schon auf main; der restliche Sonderfall im Popup, der Umzug vom v0.1-Format, steckt in der offenen PR #218) [dc-task:1005934175]
 
 ## D. Bewertungslogik und Daten 🟠
 
-421. 🟠 Statt harter Obergrenze pro Kategorie die Rangposition in der Stadt (Perzentil) nutzen. Ausreißer in der Altstadt drücken sonst alle anderen. (M)
+421. ✅ 🟠 Statt harter Obergrenze pro Kategorie die Rangposition in der Stadt (Perzentil) nutzen. Ausreißer in der Altstadt drücken sonst alle anderen. (M) (schon auf main: Bezugswert je Kategorie ist das 95. Perzentil der Stadt statt des Maximums, siehe R5-53) [dc-task:0339992931]
 422. ✅ 🟠 Gewichtung nach Entfernung statt harter Radius (Bar in 100 m zählt mehr als in 790 m). (S)
-423. 🟠 Radius je Typ: Party-Leute laufen 1,5 km zur Bar, Chill-Leute wollen den Park direkt vor der Tür. (S)
-424. 🟠 Nachtleben nach Öffnungszeiten gewichten (Bars bis 2 Uhr zählen mehr als Cafés mit Bar-Tag). (M)
-425. 🟠 Lärm als Abzug: Nähe zu Clubs, Bahngleisen, Hauptstraßen (OSM-`highway=primary`) für Ruhe-Typen. (M)
-426. 🟠 Hotspot-Abzug: so viele Touristen-Läden, dass Locals fehlen (Typ „Locals“). (L)
+423. ✅ 🟠 Radius je Typ: Party-Leute laufen 1,5 km zur Bar, Chill-Leute wollen den Park direkt vor der Tür. (S) Status: PR (Party und Nachteule: Bars und Clubs bis 1,5 km; Chill: Parks bis 400 m; eigene Regler unverändert) [dc-task:3989683039]
+424. ✅ 🟠 Nachtleben nach Öffnungszeiten gewichten (Bars bis 2 Uhr zählen mehr als Cafés mit Bar-Tag). (M) Status: PR (Gewicht 1,5 für bis 2 Uhr offene Bars und Clubs gab es für vorab geladene Städte; neu auch live aus `opening_hours`. In den Vorab-Daten fehlt die Spalte `late` noch bis zur nächsten Auffrischung) [dc-task:4109527781]
+425. ✅ 🟠 Lärm als Abzug: Nähe zu Clubs, Bahngleisen, Hauptstraßen (OSM-`highway=primary`) für Ruhe-Typen. (M) (schon auf main: `noisePenalty` für Chill und Ruhe-Schätzung mit Clubs, Gleisen, Hauptstraßen; wirkt für Straßen und Gleise erst, wenn die Vorab-Daten mit der Spalte `noise` aufgefrischt sind) [dc-task:0493056009]
+426. ✅ 🟠 Hotspot-Abzug: so viele Touristen-Läden, dass Locals fehlen (Typ „Locals“). (L) Status: PR (Typ „Locals“; Näherung ohne Daten zu Touristen-Läden: viele Sehenswürdigkeiten bei wenig Supermärkten, Bäckern, Apotheken) [dc-task:2085594299]
 427. 🟡 (teils: Familie, Natur und Kultur gebaut; Shopping und Sport brauchen neue OSM-Abfragen und Daten, offen) 🟠 Typ „Familie“, „Kultur“, „Shopping“, „Natur“, „Sport“ ergänzen (je ein Gewichtsprofil). (S)
 428. ✅ (Runde 4: Regler −10…+10 je Kategorie pro Person, in Link und Speicher) 🟠 Eigene Schieberegler je Person statt fester Typen. (M)
 429. 🟡 (Runde 4: über die Regler möglich, aber keine Prozentmischung zweier Typen) 🟠 Mischtypen („60 % Party, 40 % Sightseeing“). (S)
@@ -978,20 +978,20 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 813. 🟢 Abschlussfahrten und Vereinsreisen. (S)
 814. 🟢 „Show HN“-Beitrag (Open Source und Fairness-Mathe kommen dort gut an). (S)
 815. 🟢 Erklärartikel „Warum die Mehrheit nicht gewinnen sollte“ zur Maximin-Idee. (S)
-816. 🟢 Übersetzungen durch die Community (Weblate). (M)
+816. 🟢 Übersetzungen durch die Community (Weblate). (M) [rejected: braucht ein Weblate-Konto des Betreibers, und außer Deutsch/Englisch kann die App keine Sprache ausliefern; Wörterbücher als JSON schon bei R5-180 abgelehnt] [dc-task:1853911415]
 
 ---
 
 ## R. Noch mehr kreative Features 🟢
-817. 🟢 **Kommende Viertel:** aus der OSM-Historie erkennen, wo in den letzten 2 Jahren viele neue Cafés und Bars dazugekommen sind. (L)
-818. 🟢 **Günstigere Doppelgänger-Stadt:** Ist Lissabon zu teuer, eine Stadt mit ähnlichem Viertel-Profil vorschlagen (z. B. Porto). (M)
-819. 🟢 **Viertel-Empfehlung über Reisen hinweg:** „Euch hat Gràcia gefallen, in Lissabon passt Príncipe Real.“ (M)
-820. 🟢 **Personen ein- und ausschalten:** „Wie sähe es aus, wenn nur die Party-Leute fahren?“ Ergebnis ohne Neuberechnung umschalten. (S)
-821. 🟢 **„Ab wann schläfst du?“** pro Person, daraus wird die Lärm-Empfindlichkeit abgeleitet statt über den Typ. (S)
-822. 🟢 **Anreise-Art pro Gruppe:** Mit dem Auto zählen Parkhäuser und P+R, mit dem Zug die Nähe zum Bahnhof. (S)
-823. 🟢 **Ankunftsplan:** wer kommt wann an, wer holt den Schlüssel, wer wartet wo. (S)
-824. 🟢 **Was isst man hier?** Die häufigsten Küchen (`cuisine=*`) je Viertel als Zeile („viel Tapas, Ramen, Vegan“). (S)
-825. 🟢 **Gruppennamen-Generator** aus dem Typ-Mix („Die Feierabend-Kulturtruppe“) für Reise und Chat. (S)
+817. ✅ 🟢 **Kommende Viertel:** aus der OSM-Historie erkennen, wo in den letzten 2 Jahren viele neue Cafés und Bars dazugekommen sind. (L) Status: PR – Knopf „Kommende Viertel suchen“ im Viertel-Finder (Cafés und Bars heute gegen den Stand vor zwei Jahren per Overpass-Historie, gegen das Wachstum der Stadt gerechnet). Live gegen die OpenStreetMap-Server nicht geprüft. [dc-task:0472336947]
+818. ✅ 🟢 **Günstigere Doppelgänger-Stadt:** Ist Lissabon zu teuer, eine Stadt mit ähnlichem Viertel-Profil vorschlagen (z. B. Porto). (M) Status: PR – Knopf „Günstigere ähnliche Stadt“: vergleicht die drei besten Viertel mit den Vierteln der vorab geladenen Städte mit niedrigerer geschätzter Preislage (web/twins.json, scripts/build-twins.mjs). Porto ist noch nicht unter den Städten. [dc-task:1846972547]
+819. ✅ 🟢 **Viertel-Empfehlung über Reisen hinweg:** „Euch hat Gràcia gefallen, in Lissabon passt Príncipe Real.“ (M) Status: PR – ♥ merkt sich im Browser das Profil des Viertels; in einer anderen Stadt nennt der Viertel-Finder das ähnlichste („Euch hat … gefallen, in … passt …“). [dc-task:1165563042]
+820. ✅ 🟢 **Personen ein- und ausschalten:** „Wie sähe es aus, wenn nur die Party-Leute fahren?“ Ergebnis ohne Neuberechnung umschalten. (S) Status: PR – „Wer fährt mit?“ über den Ergebnissen: Personen oder ganze Typen ein- und ausschalten; gerechnet wird mit den geladenen Daten. [dc-task:4265920843]
+821. ✅ 🟢 **„Ab wann schläfst du?“** pro Person, daraus wird die Lärm-Empfindlichkeit abgeleitet statt über den Typ. (S) Status: PR – je Person „Ab wann schläfst du?“; gesetzt, bestimmt die Angabe den Anteil der Ruhe-Schätzung und den Lärm-Abzug statt des Typs, auch im Teilen-Link. [dc-task:4024168659]
+822. ✅ 🟢 **Anreise-Art pro Gruppe:** Mit dem Auto zählen Parkhäuser und P+R, mit dem Zug die Nähe zum Bahnhof. (S) Status: PR – „Wie reist ihr an?“: mit dem Auto zählen Parkhäuser/Tiefgaragen im Umkreis und die Nähe zu Park and Ride, mit dem Zug die Nähe zum Bahnhof (10 % der Wertung, eigene Zeile je Karte, Abfrage bei OpenStreetMap; live nicht geprüft). [dc-task:1133001094]
+823. ✅ 🟢 **Ankunftsplan:** wer kommt wann an, wer holt den Schlüssel, wer wartet wo. (S) Status: PR – „Ankunftsplan“ im Viertel-Finder: je Person Ankunftszeit und Verkehrsmittel, wer den Schlüssel holt, wo gewartet wird; Liste mit Wartezeiten zum Kopieren, bleibt im Browser. [dc-task:1595832536]
+824. ✅ 🟢 **Was isst man hier?** Die häufigsten Küchen (`cuisine=*`) je Viertel als Zeile („viel Tapas, Ramen, Vegan“). (S) Status: PR – Knopf „Was isst man hier?“: je Viertel die häufigsten Küchen (cuisine=*) als Zeile, Abfrage bei OpenStreetMap (live nicht geprüft). [dc-task:0410225734]
+825. ✅ 🟢 **Gruppennamen-Generator** aus dem Typ-Mix („Die Feierabend-Kulturtruppe“) für Reise und Chat. (S) Status: PR – „Gruppenname“ im Viertel-Finder: aus dem Typ-Mix, neu würfelbar, für den Chat kopieren oder als Reisename übernehmen. [dc-task:0301034265]
 826. 🟢 **Doppelte Inserate erkennen:** Dieselbe Wohnung, mehrfach eingestellt (gleiche Koordinaten und Bilder), auf der Suchseite zusammenfassen. (M)
 827. 🟢 **Plan B fürs Viertel:** Findet das Plugin im Top-Viertel kaum Unterkünfte im Budget, bietet es direkt die Suche in Platz 2 an. (S)
 828. 🟢 Tastenkürzel im Viertel-Finder: `/` springt ins Stadtfeld, `N` fügt eine Person hinzu. (S)
