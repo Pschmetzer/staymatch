@@ -587,7 +587,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 484. 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M)
 485. 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M)
 486. [x] 🟢 Aktivitätenplan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (L) Status: PR – nicht hier gebaut: „Vor Ort planen“ (Vormittag, Nachmittag, Abend) im offenen PR #310, siehe 251. Wird #310 ohne Merge geschlossen, wieder öffnen. [dc-task:3419987163]
-487. 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M)
+487. [x] 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M) Status: PR – nicht hier gebaut: offene Bars in Laufweite zur gewählten Uhrzeit im offenen PR #310, siehe 253. Wird #310 ohne Merge geschlossen, wieder öffnen. [dc-task:0363345844]
 488. 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M)
 489. [x] 🟢 Packliste je Ziel und Aktivität. (S) Status: PR, siehe 245 [dc-task:3955414841]
 490. 🟢 Kalender-Export (`.ics`) für Check-in, Check-out, Reservierungen. (S)
