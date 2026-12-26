@@ -82,3 +82,43 @@ test('Taste N fügt eine Person hinzu und setzt den Fokus in ihr Namensfeld; im 
   assert.equal(w.SMApp.people().length, 2);
   assert.equal(d.activeElement.value, 'Person 2');
 });
+
+test('eigene Einladung kommt zurück: keine Begrüßung', dom, async () => {
+  const w = boot({ url: 'http://localhost/app' + hashOf(state(people, { c: 'Barcelona' })), storage: { sm_own_hosts: ['Lena|barcelona'] } });
+  await tick(30);
+  assert.equal(w.document.getElementById('guest'), null);
+});
+
+test('zwei Stände zusammenführen: Widersprüche wählen, Neue kommen dazu, meine bleiben', dom, async () => {
+  const w = boot({ storage: { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }, { name: 'Ben', type: 'sport' }] } }), $ = id => w.document.getElementById(id);
+  w.SMApp.run = () => {};
+  $('city').value = 'Wien'; $('budget').value = '900';
+  const theirs = state([{ name: 'lena', type: 'party' }, { name: 'Tom', type: 'party', veto: ['clubs'] }, { name: 'Mia', type: 'sights' }], { c: 'Prag', b: 700, i: '', o: '' });
+  $('mergeText').value = 'Hier der neue Stand: http://localhost/app' + hashOf(theirs);
+  $('mergeCheck').click();
+  await until(() => $('mergeOut').querySelector('button'));
+  const sets = [...$('mergeOut').querySelectorAll('fieldset')];
+  assert.deepEqual(sets.map(f => f.querySelector('legend').textContent), ['Tom', 'Stadt', 'Budget']);
+  assert.match($('mergeMsg').textContent, /3 Widersprüche/);
+  assert.match($('mergeOut').textContent, /Neu dazu: Mia/);
+  assert.match($('mergeOut').textContent, /bleibt: Ben/);
+  const radios = sets[0].querySelectorAll('input'); // Tom: Stand aus dem Link nehmen; Stadt und Budget bleiben meine
+  radios[1].checked = true; radios[1].dispatchEvent(new w.Event('change'));
+  $('mergeOut').querySelector('button.primary').click();
+  assert.deepEqual(Array.from(w.SMApp.people(), p => [p.name, p.type]), [['Lena', 'party'], ['Tom', 'party'], ['Ben', 'sport'], ['Mia', 'sights']]);
+  assert.deepEqual(Array.from(w.SMApp.people()[1].veto), ['clubs']);
+  assert.equal($('city').value, 'Wien');
+  assert.equal($('budget').value, '900');
+  assert.equal($('undo').hidden, false);
+  assert.deepEqual(w.errors, []);
+});
+
+test('zusammenführen: leer, ohne Link, kaputt, gleich', dom, async () => {
+  const w = boot({ storage: { sm_people: [{ name: 'Lena', type: 'party' }] } }), $ = id => w.document.getElementById(id);
+  const tryIt = async v => { $('mergeText').value = v; $('mergeCheck').click(); await tick(20); return $('mergeMsg').textContent; };
+  assert.match(await tryIt(''), /Füg zuerst/);
+  assert.match(await tryIt('hallo'), /kein StayMatch-Link/);
+  assert.match(await tryIt('#t=kaputt'), /beschädigt/);
+  const f = w.SMApp.formState();
+  assert.match(await tryIt(hashOf(state([{ name: 'Lena', type: 'party' }], { c: f.c, i: f.i, o: f.o, b: 0 }))), /gleich/);
+});

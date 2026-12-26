@@ -1001,7 +1001,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 830. ✅ 🟢 Gast-Modus: nur „Wähle deinen Typ“ zeigen, alles andere eingeklappt. (S) Status: PR – Gast-Modus: das Formular ist zu, „Alle Einstellungen zeigen“ öffnet es. [dc-task:0307894295]
 831. ✅ 🟢 „Das bin ich“: Der Gast wählt seinen Namen aus der Liste und ändert nur die eigene Zeile. (S) Status: PR – „Das bin ich“ (auch „Ich stehe noch nicht drin“); geändert wird nur die eigene Zeile. [dc-task:0760980079]
 832. ✅ 🟢 Nach dem Eintragen ein Knopf „Zurückschicken“ mit fertigem Text für den Chat. (S) Status: PR – „Zurückschicken“ teilt oder kopiert einen fertigen Text mit dem neuen Link. [dc-task:2135175121]
-833. 🟢 Zwei Link-Versionen zusammenführen (Lenas und Toms Stand), Widersprüche anzeigen. (M)
+833. ✅ 🟢 Zwei Link-Versionen zusammenführen (Lenas und Toms Stand), Widersprüche anzeigen. (M) Status: PR – „Zwei Stände zusammenführen“: Link einfügen, Widersprüche (Personen, Stadt, Zeitraum, Budget, Kinder) einzeln wählen, neue Personen und Wünsche kommen dazu (web/app-trips.js). [dc-task:1842827030]
 834. 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S)
 
 ## T. Daten zurück an OpenStreetMap 🗺️
