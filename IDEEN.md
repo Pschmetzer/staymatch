@@ -949,8 +949,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 790. 🟢 **Geheime Wünsche:** Jede Person gibt ihre Vorlieben verdeckt ein, nur das Gruppenergebnis wird gezeigt. Gegen Gruppendruck. (M)
 791. 🟢 **Joker:** Jede Person darf genau ein Viertel einmal streichen. (S)
 792. 🟢 **Entscheidungs-Frist** im Link („Bitte bis Freitag eintragen“), mit Countdown. (S)
-793. 🟢 **Roadtrip:** Mehrere Städte nacheinander (2 Nächte Lissabon, 3 Porto), Viertel je Stopp. (M)
-794. 🟢 **Eine Nacht mehr?** Rechner, was eine zusätzliche Nacht pro Person kostet und ob es ins Budget passt. (S)
+793. [x] 🟢 **Roadtrip:** Mehrere Städte nacheinander (2 Nächte Lissabon, 3 Porto), Viertel je Stopp. (M) Status: PR – Abschnitt „Roadtrip“ auf /planen: Etappen mit Daten, Viertel-Vorschlag je Stopp (vorab geladene Städte), Links zu Viertel-Finder und Suche [dc-task:2617900548]
+794. [x] 🟢 **Eine Nacht mehr?** Rechner, was eine zusätzliche Nacht pro Person kostet und ob es ins Budget passt. (S) Status: PR – Abschnitt „Eine Nacht mehr?“ auf /planen: Kosten pro Person und Abgleich mit den Höchstbeträgen [dc-task:4179680051]
 795. [x] 🟢 **Moodboard** aus den Bildern der gelikten Unterkünfte, zum Teilen. (S) Status: PR – im Popup unter „Gefällt mir“ → „Moodboard und Steckbriefe“: teilbare HTML-Datei mit den Bildern; kein PNG mit Fotos, weil die Erweiterungsseiten keine fremden Bilder laden dürfen (CSP) [dc-task:2314810003]
 796. [x] 🟢 **Steckbrief je Unterkunft** als Bild für den Gruppenchat (Preis pro Kopf, Betten, Viertel-Wert, Warnungen). (S) Status: PR – auf derselben Seite je Unterkunft ein Bild zum Speichern oder Teilen (Preis pro Kopf, Betten, Viertel-Wert, Warnungen) [dc-task:2631751814]
 797. [x] 🟢 **Storno-Erinnerung:** Kalender-Eintrag für die letzte kostenlose Stornierung. (S) Status: erledigt, schon auf main – Popup „als Kalender (.ics)“ legt für gebuchte Etappen mit kostenloser Stornierung einen Eintrag am letzten kostenlosen Tag an (extension/reminders.js); dazu die optionale Benachrichtigung am Vortag [dc-task:4097642729]
