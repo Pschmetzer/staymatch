@@ -55,13 +55,15 @@
         <input id="city" type="search" spellcheck="false" autocapitalize="words" enterkeyhint="search" placeholder="Reiseziel suchen" autocomplete="off"></div>
       <div class="cell"><label for="checkin">Anreise</label><input id="checkin" type="date"></div>
       <div class="cell"><label for="checkout">Abreise</label><input id="checkout" type="date"></div>
-      <div class="cell"><label for="budget">Budget (€)</label><input id="budget" type="number" inputmode="numeric" min="0" step="50" placeholder="z. B. 800"></div>
+      <div class="cell"><label for="budget">Budget</label><input id="budget" type="number" inputmode="numeric" min="0" step="50" placeholder="z. B. 800"></div>
       <div class="cell"><label for="budgetMode">Budget gilt</label><select id="budgetMode"><option value="total">gesamt</option><option value="pp">pro Person</option><option value="night">pro Nacht</option></select></div>
+      <div class="cell full"><label for="currency">Währung</label><select id="currency"><option value="EUR">Euro (€)</option><option value="CHF">Schweizer Franken (CHF)</option><option value="GBP">Britisches Pfund (£)</option><option value="USD">US-Dollar ($)</option><option value="DKK">Dänische Krone (DKK)</option><option value="SEK">Schwedische Krone (SEK)</option><option value="NOK">Norwegische Krone (NOK)</option><option value="PLN">Polnischer Złoty (PLN)</option><option value="CZK">Tschechische Krone (CZK)</option></select></div>
     </div>
     <div class="hint" id="dateInfo" role="status" aria-live="polite"></div>
     <div class="seg"><div class="cell full"><label for="flexOn"><input id="flexOn" type="checkbox"> Flexible Daten (nur für den Airbnb-Link)</label>
       <select id="flexMonth" aria-label="Monat für flexible Daten" hidden></select></div></div>
     <div class="cities" id="cityChips" role="group" aria-label="Beliebte Ziele"></div>
+    <label class="cmp bedsrow"><input type="checkbox" id="fees"> <span>Gebühren abziehen: Airbnb-Suche 15 % niedriger (für Reinigung und Service)</span></label>
     <div class="hint" id="budgetInfo"></div>
 
     <p id="peopleLabel" class="sec">Was ist dir in der Gegend wichtig?</p>
@@ -255,6 +257,9 @@
 <script src="insights.js" defer></script>
 <script src="app-more.js" defer></script>
 <script src="app-fun.js" defer></script>
+<script src="plan.js" defer></script>
+<script src="app-plan.js" defer></script>
+<script src="app-trip.js" defer></script>
 <script src="app-ui.js"></script>
 </body>
 </html>

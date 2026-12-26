@@ -176,6 +176,9 @@ form#f { border-radius:16px; padding:24px; box-shadow:var(--shadow); }
 .seg .cell:nth-child(even) { border-left:1px solid var(--muted); }
 .seg .full { grid-column:1 / -1; border-top:0; border-radius:11px 11px 0 0; }
 .seg .cell:last-child { border-radius:0 0 11px 0; } .seg .cell:nth-last-child(2) { border-radius:0 0 0 11px; }
+.seg .full:not(:first-child) { border-top:1px solid var(--muted); border-left:0; border-radius:0 0 11px 11px; }
+:root[data-theme="light"] .seg .full:not(:first-child) { border-top-color:#b0b0b0; }
+.seg .full ~ .cell:nth-last-child(2) { border-radius:0; }
 .seg label { margin:0; font-size:0.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
 .seg input, .seg select { border:0; background:transparent; padding:2px 0 0; border-radius:0; font-size:0.9375rem; outline:none; }
 .seg input[type=search]::-webkit-search-cancel-button { display:none; }
@@ -285,8 +288,8 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 .radar text { fill:var(--muted); font-size:9px; }
 .hl { margin:2px 0 6px; padding-left:0; list-style:none; } .hl li { margin-bottom:3px; }
 /* Bedienzeile je Person (app-people.js) */
-.pline { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:2px 0 8px; font-size:0.75rem; color:var(--muted); }
-.pline select { width:auto; min-height:32px; padding:2px 6px; margin:0; }
+.pline, .bedline { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:2px 0 8px; font-size:0.75rem; color:var(--muted); }
+.pline select, .bedline select { width:auto; min-height:32px; padding:2px 6px; margin:0; }
 .grip { cursor:grab; touch-action:none; user-select:none; min-height:32px; margin:0; }
 .pbox.dragging { opacity:0.6; } .pbox.dragging .grip { cursor:grabbing; } .pbox.dropat { outline:2px dashed var(--accent); outline-offset:3px; border-radius:10px; }
 #budgetRange { display:block; width:100%; margin:8px 0 0; padding:0; border:0; background:none; accent-color:var(--accent); }
@@ -299,3 +302,6 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 .bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
 .bingo button{font:inherit;font-size:.82rem;min-height:84px;padding:6px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}
 .bingo button[aria-pressed="true"]{background:#2f7d4f;border-color:#2f7d4f;color:#fff;text-decoration:line-through}
+/* IDEEN 820 und 823: Zeile „Wer fährt mit?“ und Zeilen des Ankunftsplans */
+#who:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.planrow input { width:auto; flex:1; min-width:0; }
