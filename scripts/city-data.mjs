@@ -73,7 +73,7 @@ export function normalizeRows(fields, rows, bbox) {
 
 // Ergänzungen und Filter aus scripts/areas-extra.json (extras = Eintrag der Stadt). Rein und wiederholbar:
 // ein zweiter Durchlauf über das Ergebnis ändert nichts. Gibt { rows, stats } zurück.
-// - drop: place der passenden Viertel-Zeile leeren (Name, mit lat/lon nur der Eintrag im Umkreis von 600 m); bleibt eine Zeile ohne Kategorie, fällt sie danach in normalizeRows heraus
+// - drop: place der passenden Viertel-Zeile leeren (Name, mit lat/lon nur der Eintrag im Umkreis von 600 m; statt name geht match: Regex auf den Namen); bleibt eine Zeile ohne Kategorie, fällt sie danach in normalizeRows heraus
 // - maxKm: Viertel weiter als das vom Zentrum der Stadt entfallen (Vororte, die als eigene Gemeinde im Weg stehen)
 // - add: fehlende Viertel anhängen, außer ein Viertel gleichen Namens (norm) liegt schon im Umkreis von 800 m (echter OSM-Eintrag gewinnt)
 const EXTRA_NEAR = 800, DROP_NEAR = 600;
@@ -83,10 +83,10 @@ export function applyAreasExtra(fields, rows, extras, center) {
   const I = Object.fromEntries(fields.map((f, i) => [f, i]));
   const at = (r) => ({ lat: +r[0], lon: +r[1] });
   const isArea = r => (C.PLACE_TYPES.includes(r[I.place]) || r[I.admin_level]) && r[I.name]; // Plätze (place=square) sind keine Viertel
-  const drops = (extras.drop || []).map(d => ({ n: C.norm(d.name), p: d.lat != null ? { lat: d.lat, lon: d.lon } : null }));
+  const drops = (extras.drop || []).map(d => ({ n: C.norm(d.name), re: d.match ? new RegExp(d.match, 'iu') : null, p: d.lat != null ? { lat: d.lat, lon: d.lon } : null }));
   const out = rows.map(r => {
     if (!isArea(r)) return r;
-    const hit = drops.some(d => d.n === C.norm(r[I.name]) && (!d.p || C.distM(d.p, at(r)) < DROP_NEAR))
+    const hit = drops.some(d => (d.re ? d.re.test(r[I.name]) : d.n === C.norm(r[I.name])) && (!d.p || C.distM(d.p, at(r)) < DROP_NEAR))
     const far = !hit && extras.maxKm != null && center && C.distM({ lat: center[0], lon: center[1] }, at(r)) > extras.maxKm * 1000;
     if (!hit && !far) return r;
     if (hit) stats.dropped++; else stats.far++;

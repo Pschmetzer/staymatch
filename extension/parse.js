@@ -357,10 +357,10 @@
   // R6-99: Karten-Selektoren an einer Stelle, je Feld mit Ersatz (erster Treffer gewinnt). Nur die jeweils ersten sind
   // aus dem bisherigen Code bekannt; die Ersatz-Selektoren sind ungeprüft live.
   const SELECTORS = {
-    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]'],
-    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]'],
-    title: ['[data-testid="listing-card-title"]', '[id^="title_"]'],
-    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]'],
+    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]', '[data-testid*="card-container"]'],
+    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]', '[data-testid*="Price"]'],
+    title: ['[data-testid="listing-card-title"]', '[id^="title_"]', '[data-testid*="card-title"]'],
+    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]', '[data-testid*="card-name"]'],
   };
   function cardNodes(doc) {
     const [known, ...others] = SELECTORS.card;
@@ -543,7 +543,8 @@
     return d;
   }
   // R6-101: Welche Abschnitte der Unterkunftsseite sind lesbar? Ohne sie bleiben Hinweise stumm aus.
-  const ROOM_SECTIONS = { description: '[data-section-id*="DESCRIPTION"]', amenities: '[data-section-id*="AMENITIES"]', reviews: '[data-section-id*="REVIEWS"]' };
+  const section = name => `[data-section-id*="${name}"], [data-plugin-in-point-id*="${name}"]`; // Nr. 200: Ersatz ungeprüft live
+  const ROOM_SECTIONS = { description: section('DESCRIPTION'), amenities: section('AMENITIES'), reviews: section('REVIEWS') };
   function roomDiagnose(doc) {
     const found = Object.fromEntries(Object.entries(ROOM_SECTIONS).map(([k, sel]) => [k, [...doc.querySelectorAll(sel)].some(e => (e.innerText || '').trim())]));
     return { found, missing: Object.keys(found).filter(k => !found[k]) };
@@ -709,6 +710,43 @@
     return Object.keys(LUX_AMENITIES).filter(k => found(LUX_AMENITIES[k]));
   }
 
+  // R8-A28: Betten, Räume, Gäste und Ausstattung aus JSON-LD (schema.org: containsPlace → Accommodation).
+  // Nur als Rückfall für das, was der sichtbare Seitentext nicht hergibt. Ungeprüft live: ob Airbnb containsPlace so liefert.
+  // Schlüsselnamen nach Googles Vorgaben für Ferienunterkünfte; unbekannte Namen bleiben als Text stehen.
+  const LD_AMENITY = { ac: 'air conditioning', airconditioned: 'air conditioning', freeparking: 'parking', parkingtype: 'parking', internettype: 'internet',
+    gymfitnessequipment: 'gym', hottub: 'hot tub', washerdryer: 'washer, dryer', ovenstove: 'oven', selfcheckincheckout: 'self check-in', outdoorgrill: 'grill' };
+  // Keine Ausstattung, sondern Regeln oder Buchungsart
+  const LD_SKIP = /^(?:petsallowed|smokingallowed|instantbookable|childfriendly|wheelchairaccessible|licensenum)$/;
+  const ldNum = v => { const n = Number(v && typeof v === 'object' ? v.value ?? v.maxValue : v); return v != null && v !== '' && Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
+  const ldBedKind = s => /crib|cot\b|baby|kinderbett/i.test(s) ? 'crib' : /bunk|etagen/i.test(s) ? 'bunk' : /sofa|couch|mattress|futon/i.test(s) ? 'sofa' : /double|queen|king|doppel/i.test(s) ? 'double' : /single|twin|einzel/i.test(s) ? 'single' : null;
+  function ldPlace(ld) {
+    const places = [].concat(ld?.containsPlace || []).filter(x => x && typeof x === 'object');
+    const p = places.length === 1 ? places[0] : ld || {}; // mehrere Einträge = mehrere Zimmer: nichts davon gilt fürs Ganze
+    const out = {}, set = (k, v) => { if (v != null) out[k] = v; };
+    set('bedrooms', ldNum(p.numberOfBedrooms));
+    set('baths', ldNum(p.numberOfBathroomsTotal));
+    set('maxGuests', ldNum(p.occupancy) || null);
+    let beds = 0, sleeps = 0, typed = true;
+    const kinds = {};
+    for (const b of [].concat(p.bed || [])) {
+      const n = ldNum(b?.numberOfBeds), kind = ldBedKind(String(b?.typeOfBed?.name ?? b?.typeOfBed ?? ''));
+      if (!n || kind === 'crib') continue;
+      beds += n;
+      if (!kind) { typed = false; continue; }
+      kinds[kind] = (kinds[kind] || 0) + n;
+      sleeps += n * (kind === 'double' || kind === 'bunk' ? 2 : 1);
+    }
+    if (beds) { out.beds = beds; if (typed) Object.assign(out, { sleeps, bedKinds: kinds }); }
+    const names = [];
+    for (const f of [].concat(p.amenityFeature || [])) {
+      if (!f?.name || [false, 'false', 0, 'None', 'none'].includes(f.value)) continue;
+      const key = String(f.name).toLowerCase().replace(/[^a-z]/g, '');
+      if (!LD_SKIP.test(key)) names.push(LD_AMENITY[key] || String(f.name));
+    }
+    if (names.length) out.amenityText = names.join('\n').slice(0, 5000);
+    return out;
+  }
+
   // Nr. 185/409 Stornobedingung
   const STRICT_WORD = '(?:streng\\w*|strict|stricte|estricta|rigida)';
   const CANCEL_WORD = '(?:stornier\\w*|storno\\w*|cancell?ation|annulation|cancelaci\\w*|cancellazion\\w*|richtlinie|polic(?:y|ies)|politique|política|bedingung\\w*)';
@@ -730,7 +768,10 @@
   function hostInfo(text) {
     const t = String(text || '');
     const g = re => { const m = t.match(re); return m ? m[1] : null; };
+    // R7-548: junge Konten nennt Airbnb in Monaten („2 Monate als Gastgeber“, „Gastgeber seit 2 Monaten“), ohne Jahreszahl
+    const mo = t.match(/(?<!\d)(\d{1,2})\s*(?:monate?n?|months?|mois|meses|mesi)\s*(?:als\s+)?(?:gastgeber|hosting|d'hébergement|anfitri|de anfitri|come host)|(?:gastgeber(?:in)? seit|hosting for|hôte depuis|anfitrión desde hace)\s+(\d{1,2})\s*(?:monat|month|mois|mes)/i);
     return {
+      months: mo ? +(mo[1] || mo[2]) : null,
       // R7: nicht aus Fragen wie „Was ist ein Superhost?“
       superhost: t.split(/(?<=[.!?\n])/).some(s => /superhost|superanfitri|superhôte/i.test(s) && !/\?\s*$/.test(s)),
       since: g(/(?:gastgeber(?:in)? seit|hosting since|hôte depuis|anfitrión desde)\s+(?:[A-Za-zäöü]+\s+)?(\d{4})/i),
@@ -774,6 +815,6 @@
   root.StayMatchParse = {
     BADGE_FAV, ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
     diagnose, roomDiagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, dealKind, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
+    ldPlace, bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
