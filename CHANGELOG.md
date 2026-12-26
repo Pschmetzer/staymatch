@@ -2,7 +2,14 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
-## [Unveröffentlicht] - 2026-12-25
+## [Unveröffentlicht] - 2026-12-26
+
+### Etappen, Stammwohnung und Geschmack im Plugin (R7-641, R7-642, R7-645, R7-649, R7-650)
+- Budget-Topf über mehrere Etappen: Was du früher gespart hast, erhöht das Budget der nächsten Etappe (Popup).
+- Direkt aufeinanderfolgende gebuchte Etappen werden geprüft: Check-out, geschätzte Fahrzeit und Check-in (Popup und Etappen-Text).
+- Stammwohnung festlegen: Sie steht oben, sonst sagt das Suchpanel, dass sie heute nicht dabei ist.
+- Gelernte Geschmacks-Schlüsse lassen sich im Popup einzeln streichen.
+- Der Silvester-Hinweis nennt auch den Mindestaufenthalt.
 
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.

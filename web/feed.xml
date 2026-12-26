@@ -4,17 +4,25 @@
   <title>StayMatch: Änderungen</title>
   <subtitle>Neue Funktionen und Korrekturen an Plugin, Viertel-Finder und Website</subtitle>
   <id>tag:staymatch.pro,2026:changelog</id>
-  <updated>2026-12-25T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <link rel="self" type="application/atom+xml" href="https://staymatch.pro/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://staymatch.pro/"/>
   <author><name>StayMatch</name></author>
   <icon>https://staymatch.pro/favicon.svg</icon>
   <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-25)</title>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-25T00:00:00Z</updated>
+    <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Etappen, Stammwohnung und Geschmack im Plugin (R7-641, R7-642, R7-645, R7-649, R7-650)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Budget-Topf über mehrere Etappen: Was du früher gespart hast, erhöht das Budget der nächsten Etappe (Popup).&lt;/li&gt;
+&lt;li&gt;Direkt aufeinanderfolgende gebuchte Etappen werden geprüft: Check-out, geschätzte Fahrzeit und Check-in (Popup und Etappen-Text).&lt;/li&gt;
+&lt;li&gt;Stammwohnung festlegen: Sie steht oben, sonst sagt das Suchpanel, dass sie heute nicht dabei ist.&lt;/li&gt;
+&lt;li&gt;Gelernte Geschmacks-Schlüsse lassen sich im Popup einzeln streichen.&lt;/li&gt;
+&lt;li&gt;Der Silvester-Hinweis nennt auch den Mindestaufenthalt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;
 &lt;li&gt;Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.&lt;/li&gt;
