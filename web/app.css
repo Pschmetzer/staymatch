@@ -274,3 +274,6 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 .radar .area { fill:currentColor; fill-opacity:0.18; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
 .radar text { fill:var(--muted); font-size:9px; }
 .hl { margin:2px 0 6px; padding-left:0; list-style:none; } .hl li { margin-bottom:3px; }
+/* Bedienzeile je Person (app-people.js) */
+.pline { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:2px 0 8px; font-size:0.75rem; color:var(--muted); }
+.pline select { width:auto; min-height:32px; padding:2px 6px; margin:0; }

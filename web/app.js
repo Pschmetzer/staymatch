@@ -245,6 +245,7 @@ function renderPeople() {
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
+    if (!solo()) window.SMPeople?.(box, p, i, { save, renderPeople }); // Avatar (und Reihenfolge): app-people.js
     $('people').appendChild(box);
   });
   const nb = at && $('people').children[at.box];
