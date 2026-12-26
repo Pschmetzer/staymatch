@@ -212,7 +212,7 @@ Ideen dazu:
 
 170. [rejected: das Plugin ist auf /trips* bewusst ausgeschlossen (R8 E5, Datensparsamkeit, per Test gesichert); „wo war ich schon“ deckt die Markierung „gebucht“ ab] 🟠 Eigene Reisen erfassen: Seite „Reisen“ auslesen, wenn du sie öffnest → „wo war ich schon“. (S) [dc-task:1588373651]
 171. [x] 🟠 Wunschlisten auslesen, wenn du sie öffnest. (S) Status: erledigt, bereits auf main (geöffnete Wunschlisten /wishlists/<id> werden gelesen und bewertet, Herz-Zustand inklusive) [dc-task:1647126304]
-172. 🟠 Eigene geschriebene Bewertungen auslesen → stärkstes Geschmackssignal. (S)
+172. [rejected: Aufbau der Seite mit eigenen Bewertungen ist ohne Airbnb-Konto nicht prüfbar, und ohne sicheren Bezug zur Unterkunft wäre es kein Geschmackssignal; 👍/👎, 1–5 Sterne, Etiketten und Notizen liefern das schon. Mit einer gespeicherten Beispielseite neu prüfen] 🟠 Eigene geschriebene Bewertungen auslesen → stärkstes Geschmackssignal. (S) [dc-task:0992220180]
 173. ✅ 🟠 Suchseiten bewerten (siehe Abschnitt 0). (M)
 174. 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M)
 175. ✅ 🟠 Gruppe zwischen Web-App und Plugin synchronisieren (`externally_connectable`). (S)
