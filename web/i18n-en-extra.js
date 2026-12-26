@@ -316,6 +316,8 @@
     'Eingetragene Bäume: {n}, Baumreihen: {rows}, Waldstücke: {woods}, Parks: {parks}. Bäume sind je Stadt sehr ungleich erfasst: nur Viertel derselben Stadt vergleichen.': 'Mapped trees: {n}, tree rows: {rows}, wooded areas: {woods}, parks: {parks}. Tree mapping differs a lot between cities: only compare neighbourhoods of the same city.',
     'Waschsalons (für längere Reisen)': 'Launderettes (for longer trips)',
     'Waschsalons und Waschmaschinen: {n}': 'Launderettes and washing machines: {n}',
+    'Craft-Beer': 'Craft beer',
+    'Brauereien und Lokale, die selbst brauen: {n}': 'Breweries and places that brew their own: {n}',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',

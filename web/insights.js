@@ -202,6 +202,9 @@
     { id: 'laundry', icon: '🧺', r: 1500, label: () => t('Waschsalons (für längere Reisen)'),
       q: um => `(nwr["shop"="laundry"]${um};nwr["amenity"="washing_machine"]${um};);out count;`,
       line: ([n]) => t('Waschsalons und Waschmaschinen: {n}', { n }) },
+    { id: 'craftbeer', icon: '🍺', r: 1500, label: () => t('Craft-Beer'),
+      q: um => `(nwr["craft"="brewery"]${um};nwr["microbrewery"="yes"]${um};);out count;`,
+      line: ([n]) => t('Brauereien und Lokale, die selbst brauen: {n}', { n }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

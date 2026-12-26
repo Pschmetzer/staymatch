@@ -920,7 +920,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 765. 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S)
 
 ## M. Neue Typen und Interessen 🟢
-766. 🟢 Craft-Beer (`craft=brewery`, `microbrewery=yes`). (S)
+766. [x] 🟢 Craft-Beer (`craft=brewery`, `microbrewery=yes`). (S) Status: PR, Zeile „Craft-Beer“ unter „Vor Ort nachsehen“ [dc-task:3758196627]
 767. 🟢 Weinbars (`bar=wine`, `shop=wine`). (S)
 768. 🟢 Kaffee-Liebhaber (Spezialitätencafés, `cuisine=coffee_shop`). (S)
 769. 🟢 Street-Art (`tourism=artwork`, `artwork_type=mural`). (S)

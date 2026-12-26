@@ -91,3 +91,8 @@ test('Waschsalons: Laden und Münzwaschmaschine', () => {
   assert.match(I.needsQuery(['laundry'], at), /"shop"="laundry".*washing_machine/);
   assert.equal(line('laundry'), 'Waschsalons und Waschmaschinen: 1');
 });
+
+test('Craft-Beer [dc-task:3758196627]', () => {
+  assert.match(I.needsQuery(['craftbeer'], at), /"craft"="brewery".*"microbrewery"="yes"/);
+  assert.ok(line('craftbeer').startsWith('Brauereien und Lokale, die selbst brauen: 1'), line('craftbeer'));
+});
