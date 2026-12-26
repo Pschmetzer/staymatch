@@ -57,3 +57,19 @@ test('Heimat-Eichung: setzt die Regler der gewählten Person', dom, async () => 
   assert.equal(ppl[0].custom, undefined);
   assert.ok(Object.values(ppl[1].custom).some(x => x > 0));
 });
+
+test('Geheime Wünsche: erst ab zwei, nur Gruppenwerte, Eingaben verschwinden', dom, async () => {
+  const w = await boot();
+  await search(w, 'Rom');
+  const d = $(w, '#xSecret'), [save, show] = d.querySelectorAll('button'), name = d.querySelector('input');
+  assert.equal(show.disabled, true);
+  for (const [n, type] of [['Lena', 'party'], ['Tom', 'chill']]) {
+    name.value = n; d.querySelector('select').value = type; save.click();
+    assert.equal(name.value, '');
+    assert.equal(d.querySelector('select').selectedIndex, 0);
+  }
+  show.click();
+  assert.equal(d.querySelectorAll('ol li').length, 5);
+  assert.doesNotMatch(d.textContent, /Lena|Tom/);
+  assert.doesNotMatch(JSON.stringify({ ...w.localStorage }), /Lena|Tom/);
+});

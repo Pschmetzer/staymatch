@@ -183,6 +183,15 @@
     return w;
   };
 
+  // ---------- Geheime Wünsche (I-790): nur das Gruppenergebnis, nie der Wert einer einzelnen Person ----------
+  api.SECRET_MIN = 2;
+  // areas: bewertete Viertel (mit norm); liefert die besten als {name, total}, verändert nichts
+  api.secretRank = (areas, people, { fairness, r, maxCentre = 0, max = 5 }) => {
+    const S = root.StayMatch, ppl = people.map(p => ({ ...p, w: S.weightsOf(p) }));
+    return S.eligibleAreas(areas, ppl, maxCentre).withData.filter(a => !S.vetoes(a.norm, ppl, a.counts, a.nearest, r).length)
+      .map(a => ({ name: a.name, total: S.groupScore(a.norm, ppl, fairness).total })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)).slice(0, max);
+  };
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -531,6 +540,38 @@
   cal.body.append(calRows, calMsg, calList);
   cal.d.addEventListener('toggle', async () => { if (cal.d.open) { await calSel.fill(); await loadHome(); } });
   $('paste').closest('details').before(cal.d);
+
+  // ---------- Geheime Wünsche: Handy herumgeben, Eingaben bleiben verdeckt (nur im Arbeitsspeicher) ----------
+  const sec = fold('xSecret', t('🤫 Geheime Wünsche: ohne Gruppendruck'));
+  sec.body.append(note(t('Gebt das Gerät herum: Jede Person trägt verdeckt ein, was sie will. Gezeigt wird nur, welche Viertel für die Gruppe am besten passen, nie ein Einzelwert. Nichts wird gespeichert oder gesendet.')));
+  let secrets = [];
+  const secName = el('input', { maxLength: 40, autocomplete: 'off' }), secType = select(Object.keys(SM.PRESETS).map(k => [k, typeName(k)]));
+  const vetoBoxes = ['party', 'clubs'].map(k => el('input', { type: 'checkbox', value: k }));
+  const nope = el('fieldset', {}, el('legend', { textContent: t('Auf keinen Fall (Viertel fällt ganz heraus)') }), ...vetoBoxes.map(b => el('label', { className: 'xcheck' }, b, ' ' + catName(b.value))));
+  const secSave = btn(t('Verdeckt speichern und weitergeben')), secShow = btn(t('Gruppenergebnis zeigen')), secClear = btn(t('Alle Eingaben verwerfen'));
+  const secCount = status(), secOut = status();
+  const reset = () => { secName.value = ''; secType.selectedIndex = 0; vetoBoxes.forEach(b => { b.checked = false; }); };
+  const count = () => {
+    secCount.textContent = secrets.length === 1 ? t('1 Person hat eingetragen.') : t('{n} Personen haben eingetragen.', { n: secrets.length });
+    secShow.disabled = secrets.length < X.SECRET_MIN;
+    secOut.replaceChildren();
+  };
+  secSave.onclick = () => {
+    const name = secName.value.trim() || t('Person {n}', { n: secrets.length + 1 });
+    secrets.push(SM.cleanPerson({ name, type: secType.value, veto: vetoBoxes.filter(b => b.checked).map(b => b.value) }));
+    reset(); count(); secName.focus();
+  };
+  secShow.onclick = () => {
+    const v = A.view(), d = A.data(); if (!v || !d) return;
+    const top = X.secretRank(d.areas, secrets, { fairness: A.fair(), r: v.r, maxCentre: (+$('maxcenter').value || 0) * 1000 });
+    secOut.replaceChildren(top.length ? el('ol', {}, ...top.map(a => el('li', { textContent: t('{name}: {n} von 100 für die Gruppe', { name: a.name, n: a.total }) })))
+      : el('p', { textContent: t('Kein Viertel passt zu allen Grenzen.') }));
+  };
+  secClear.onclick = () => { secrets = []; reset(); count(); };
+  sec.body.append(field(t('Dein Name'), secName), field(t('Du bist eher'), secType), nope, secSave, secCount, secShow, secClear, secOut);
+  count();
+  extras.append(sec.d);
+  render.push(() => secOut.replaceChildren()); // neue Stadt oder Einstellungen: altes Ergebnis weg
 
   // @extras-end
 })(typeof window !== 'undefined' ? window : globalThis);

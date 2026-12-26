@@ -119,6 +119,19 @@
     'Profil von {name} geändert.': 'Profile of {name} changed.',
     '{name} sucht jetzt nach dem, was {area} ausmacht.': '{name} now looks for what makes {area} what it is.',
     'Lieblingsviertel von {name}': 'Favourite neighbourhood of {name}',
+    '🤫 Geheime Wünsche: ohne Gruppendruck': '🤫 Secret wishes: no peer pressure',
+    'Gebt das Gerät herum: Jede Person trägt verdeckt ein, was sie will. Gezeigt wird nur, welche Viertel für die Gruppe am besten passen, nie ein Einzelwert. Nichts wird gespeichert oder gesendet.': 'Pass the device around: everyone enters in private what they want. You only see which neighbourhoods suit the group best, never an individual score. Nothing is saved or sent.',
+    'Auf keinen Fall (Viertel fällt ganz heraus)': 'Absolutely not (the neighbourhood drops out)',
+    'Verdeckt speichern und weitergeben': 'Save in private and pass on',
+    'Gruppenergebnis zeigen': 'Show group result',
+    'Alle Eingaben verwerfen': 'Discard all entries',
+    '1 Person hat eingetragen.': '1 person has entered their wishes.',
+    '{n} Personen haben eingetragen.': '{n} people have entered their wishes.',
+    'Person {n}': 'Person {n}',
+    '{name}: {n} von 100 für die Gruppe': '{name}: {n} out of 100 for the group',
+    'Kein Viertel passt zu allen Grenzen.': 'No neighbourhood fits all the limits.',
+    'Dein Name': 'Your name',
+    'Du bist eher': 'You are more of a',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
