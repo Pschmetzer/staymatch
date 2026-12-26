@@ -826,6 +826,11 @@
     document.addEventListener('visibilitychange', onVisibility);
     onStop(() => { clearInterval(poll); window.removeEventListener('popstate', onNav); document.removeEventListener('visibilitychange', onVisibility); });
     onStop(() => { observer.disconnect(); watching = false; clearTimeout(debounce); clearTimeout(emptyTimer); });
+    // Symbol in der Leiste farbig (Backlog 713); nach „Zurück“ aus dem Seitenspeicher erneut, Chrome hat es dann zurückgesetzt
+    const colorIcon = () => { try { chrome.runtime.sendMessage?.({ type: 'sm-airbnb' })?.catch?.(() => {}); } catch {} };
+    colorIcon();
+    window.addEventListener('pageshow', colorIcon);
+    onStop(() => window.removeEventListener('pageshow', colorIcon));
     route(); // auch ein im Hintergrund geöffneter Tab wird einmal gelesen
     if (!document.hidden) startPoll();
     };

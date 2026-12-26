@@ -855,7 +855,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 710. ✅ 🟠 Kleines Vorschaubild je Top-Unterkunft im Panel. (S) Status: erledigt, bereits auf main: jede Top-Unterkunft im Panel zeigt ihr Foto (R6-20 ff.), die Vergleichstabelle ein Miniaturbild (R6-30) [dc-task:1797848374]
 711. ✅ 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S) Status: PR, Zeile „Reise: …“ im Such-Panel mit „ignorieren“/„wieder nutzen“; gilt auch auf der Unterkunftsseite [dc-task:1525566633]
 712. ✅ 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S) Status: PR, Hinweis auf der Karte im Panel und auf der Unterkunftsseite [dc-task:1694249771]
-713. 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S)
+713. ✅ 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S) Status: PR, farbig auf Airbnb-Seiten, sonst grau (Manifest); ohne neue Berechtigung [dc-task:0360036083]
 714. 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S)
 715. 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S)
 716. 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S)

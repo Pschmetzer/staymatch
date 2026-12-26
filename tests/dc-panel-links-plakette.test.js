@@ -105,3 +105,27 @@ test('712: mehr als 1,5 km von jedem Viertel: Hinweis; darunter oder ohne Koordi
   assert.match(hint('222'), /^Außerhalb der bewerteten Viertel/);
   assert.equal(hint('111'), undefined);
 });
+
+test('713: Airbnb-Seite meldet sich, der Hintergrund färbt genau diesen Tab; Standard ist grau', { skip }, async () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const sent = [];
+  const chrome = chromeMock();
+  chrome.runtime.sendMessage = async m => { sent.push(m.type); };
+  const { doc } = makePage({ body: searchBody(), chrome });
+  await panelOf(doc);
+  assert.ok(sent.includes('sm-airbnb'));
+  const icons = JSON.parse(D.src('manifest.json')).action.default_icon;
+  for (const f of Object.values(icons)) { assert.match(f, /-grau\.png$/); assert.ok(fs.existsSync(path.join(D.EXT, f))); }
+  let onMessage; const set = [];
+  const any = () => ({ addListener() {} });
+  const bg = { chrome: { storage: { local: { get: async () => ({}), set: async () => {} }, onChanged: any() }, action: { setIcon: async o => set.push(o), setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
+    runtime: { id: 'x', onStartup: any(), onInstalled: any(), onMessage: { addListener: f => { onMessage = f; } } } } };
+  const vm = require('node:vm'), ctx = vm.createContext({ ...bg, console });
+  ctx.self = ctx;
+  ctx.importScripts = (...files) => files.forEach(f => vm.runInContext(D.src(f), ctx));
+  vm.runInContext(D.src('background.js'), ctx);
+  onMessage({ type: 'sm-airbnb' }, { id: 'x', tab: { id: 7 } });
+  onMessage({ type: 'sm-airbnb' }, { id: 'fremd', tab: { id: 8 } });
+  assert.deepEqual(set.map(o => o.tabId), [7]);
+  for (const f of Object.values(set[0].path)) assert.ok(fs.existsSync(path.join(D.EXT, f)));
+});

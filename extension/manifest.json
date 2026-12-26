@@ -40,9 +40,9 @@
     "default_popup": "popup.html",
     "default_title": "StayMatch",
     "default_icon": {
-      "16": "icons/16.png",
-      "32": "icons/32.png",
-      "48": "icons/48.png"
+      "16": "icons/16-grau.png",
+      "32": "icons/32-grau.png",
+      "48": "icons/48-grau.png"
     }
   },
   "content_scripts": [
