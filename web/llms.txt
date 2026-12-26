@@ -7,6 +7,11 @@
 - [Städteübersicht](https://staymatch.pro/staedte)
 - [Städtevergleich](https://staymatch.pro/vergleich)
 - [Datenschutz](https://staymatch.pro/datenschutz)
+- [Erweiterungen für die Unterkunftssuche im Vergleich](https://staymatch.pro/werkzeugvergleich) ([English](https://staymatch.pro/en/compare-tools))
+- [Arbeitsblatt: Wohin auf Klassenfahrt?](https://staymatch.pro/arbeitsblatt-fairness) ([English](https://staymatch.pro/en/worksheet-fairness))
+- [Beste Reisezeit je Stadt](https://staymatch.pro/reisezeit) ([English](https://staymatch.pro/en/when-to-go))
+- [Airbnb-Begriffe erklärt](https://staymatch.pro/glossar) ([English](https://staymatch.pro/en/glossary))
+- [Checkliste vor der Buchung](https://staymatch.pro/checkliste) ([English](https://staymatch.pro/en/checklist))
 
 ## Städte (beste Viertel je Reisetyp)
 - [Amsterdam](https://staymatch.pro/staedte/amsterdam) ([English](https://staymatch.pro/en/cities/amsterdam)), Datenstand 2026-11-13
