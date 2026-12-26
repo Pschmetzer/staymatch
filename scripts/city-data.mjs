@@ -118,7 +118,7 @@ export function buildCity(meta, fields, rows) {
 
 // ---- Zusatzdaten (zweite Abfrage, nur beim Vorabladen): Werte, die die CSV-Abfrage nicht liefern kann. ----
 // Sie stehen in eigenen Spalten (positive Zahlen, leer = unbekannt); ältere Dateien ohne sie werten wie bisher.
-export const EXTRA_COLUMNS = ['area', 'noise', 'late'];
+export const EXTRA_COLUMNS = ['area', 'noise', 'late', 'fame'];
 const PARK_FILL = 0.6; // grob: Anteil der Bounding-Box, den ein Park füllt
 const NOISE_M = 200; // Umkreis um den Viertelpunkt, in dem Straßen und Gleise zählen
 const NOISE_FULL = 1000; // so viele Meter Hauptstraße/Gleis im Umkreis = lauteste Stufe (100)
@@ -149,8 +149,20 @@ export function opensLate(hours) {
 }
 const BAR_AMENITIES = ['bar', 'pub', 'biergarten', 'nightclub'];
 
+// Wikidata-Nummern der Sehenswürdigkeiten und Fotospots (nur im frischen Abruf, die Datei behält davon nur einen Merker)
+const FAME_TAGS = [...C.CATEGORIES.sights.tags, ...C.CATEGORIES.photo.tags];
+export function fameIds(fields, rows) {
+  const I = Object.fromEntries(fields.map((f, i) => [f, i])), ids = new Set();
+  for (const r of rows) if (/^Q\d+$/.test(r[I.wikidata]) && FAME_TAGS.some(([k, v]) => r[I[k]] === v)) ids.add(r[I.wikidata]);
+  return [...ids];
+}
+// Antwort von wbgetentities (props=sitelinks) → { Q-Nummer: Anzahl Wikipedia- und Schwesterprojekt-Seiten }
+export function sitelinkCounts(json) {
+  return Object.fromEntries(Object.entries((json && json.entities) || {}).map(([id, e]) => [id, Object.keys(e.sitelinks || {}).length]));
+}
+
 // rows + Antwort-Elemente → { fields, rows } mit den Zusatzspalten. Reine Funktion.
-export function applyEnrichment(fields, rows, elements) {
+export function applyEnrichment(fields, rows, elements, sitelinks = {}) {
   const all = [...fields, ...EXTRA_COLUMNS.filter(f => !fields.includes(f))];
   const I = Object.fromEntries(all.map((f, i) => [f, i]));
   const out = rows.map(r => all.map((f, i) => (EXTRA_COLUMNS.includes(f) ? '' : r[i] ?? '')));
@@ -172,6 +184,8 @@ export function applyEnrichment(fields, rows, elements) {
   }
   for (const r of out) {
     if (r[I.leisure] === 'park' || r[I.leisure] === 'garden') r[I.area] = parks.get(posKey(r[0], r[1])) || '';
+    const links = sitelinks[r[I.wikidata]];
+    if (links) r[I.fame] = links;
     if (BAR_AMENITIES.includes(r[I.amenity]) && late.has(posKey(r[0], r[1]))) r[I.late] = 1;
     if (r[I.place] && segs.length) { // 1..101: 0 hieße „leer“, 1 = keine Straße und kein Gleis in der Nähe
       const at = { lat: +r[0], lon: +r[1] }, dLat = NOISE_M / mLat;

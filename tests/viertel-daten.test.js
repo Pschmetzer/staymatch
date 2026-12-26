@@ -74,3 +74,15 @@ test('Öffnungszeiten: bis 2 Uhr zählt als spät, und späte Bars zählen mehr'
   const r = D.applyEnrichment(['lat', 'lon', 'place', 'name', 'amenity'], [[41.4, 2.16, '', 'B', 'bar']], [{ lat: 41.4, lon: 2.16, tags: { amenity: 'bar', opening_hours: '18:00-03:00' } }]);
   assert.equal(r.rows[0][r.fields.indexOf('late')], 1);
 });
+
+test('Bekanntheit: bekannte Sehenswürdigkeiten zählen mehr; Sitelinks kommen nur an die passenden Zeilen', async () => {
+  const sum = tags => SM.scoreAreas([A()], at('sights', 1, tags), 800)[0].sums.sights;
+  assert.equal(sum({ wikidata: 1 }), 1.25 * sum({}));
+  assert.equal(sum({ wikidata: 1, fame: 100 }), 3 * sum({}));
+  const D = await import('../scripts/city-data.mjs');
+  const fields = ['lat', 'lon', 'place', 'name', 'tourism', 'amenity', 'wikidata'];
+  const rows = [[41.4, 2.16, '', 'Dom', 'attraction', '', 'Q1'], [41.4, 2.17, '', 'Café', '', 'cafe', 'Q2']];
+  assert.deepEqual(D.fameIds(fields, rows), ['Q1']);
+  const r = D.applyEnrichment(fields, rows, [], D.sitelinkCounts({ entities: { Q1: { sitelinks: { dewiki: {}, enwiki: {} } } } }));
+  assert.equal(r.rows[0][r.fields.indexOf('fame')], 2);
+});

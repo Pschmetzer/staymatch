@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, EXTRA_COLUMNS } from './city-data.mjs';
+import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS } from './city-data.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
 const require = createRequire(import.meta.url);
@@ -74,7 +74,20 @@ async function overpass(bbox) {
   throw last;
 }
 
-// Zusatzdaten (Parkflächen): eine zweite, kleine Abfrage.
+// Bekanntheit: Zahl der Sitelinks je Wikidata-Objekt, 50 je Anfrage (Grenze der API)
+async function sitelinks(ids) {
+  const out = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&props=sitelinks&format=json&ids=${ids.slice(i, i + 50).join('|')}`;
+    const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error(`wikidata.org: ${r.status}`);
+    Object.assign(out, sitelinkCounts(await r.json()));
+    await sleep(500);
+  }
+  return out;
+}
+
+// Zusatzdaten (Parkflächen, Lärm, Öffnungszeiten, Bekanntheit): eine zweite Overpass-Abfrage und Wikidata.
 async function enrich(bbox, fields, rows) {
   let last;
   await sleep(5000);
@@ -84,7 +97,7 @@ async function enrich(bbox, fields, rows) {
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
       const j = await r.json();
       if (j.remark || !j.elements) throw new Error(`${url}: ${j.remark || 'keine Elemente'}`);
-      return applyEnrichment(fields, rows, j.elements);
+      return applyEnrichment(fields, rows, j.elements, await sitelinks(fameIds(fields, rows)));
     } catch (e) { last = e; await sleep(3000); }
   }
   throw last;
