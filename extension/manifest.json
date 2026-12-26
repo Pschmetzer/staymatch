@@ -103,6 +103,7 @@
         "pool.js",
         "reminders.js",
         "ai.js",
+        "translate.js",
         "prompts/common.js",
         "prompts/pros-cons.js",
         "prompts/reason-sentence.js",

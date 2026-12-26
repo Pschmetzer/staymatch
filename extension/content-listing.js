@@ -4,7 +4,7 @@
   const SMC = window.StayMatchContent, H = window.StayMatchHints, X = window.StayMatchExtras;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
-  const AI = window.StayMatchAI;
+  const AI = window.StayMatchAI, TR = window.StayMatchTranslate;
   const { warnText, getListing, saveListing, getTrip, h, panel, keys, T, copyText, SCAM_HELP_URL } = SMC;
   const scamHelp = () => h('a', { href: SCAM_HELP_URL, target: '_blank', rel: 'noopener' }, t('room.scamHelp'));
 
@@ -85,6 +85,7 @@
       ...found,
       reviewTexts, // R6-135: nur für die Auswertung auf dieser Seite, wird nicht gespeichert
       descText, // R7-693: ebenso, nur für die Stichpunkte auf Klick
+      rulesText, // R7-681: ebenso, nur für die Übersetzung auf Klick
       id, url: location.origin + location.pathname,
       title: ld.name || cleanTitle(meta('og:title') || document.title),
       image: P.safeImage(meta('og:image')), // R7: wie auf der Suchseite nur echte https-Bilder
@@ -127,6 +128,7 @@
   }
   const roomTexts = new Map(); // Bewertungstexte je Unterkunft, nur solange die Seite offen ist (R6-135)
   const roomDescs = new Map(); // Beschreibung je Unterkunft, ebenso nur im Speicher
+  const roomRules = new Map(); // Hausregel-Text, ebenso
   let currentRoom = null;
   // R5-119: Airbnb lädt Bewertungen und Preis oft erst beim Scrollen. Stand beim letzten Lesen merken (nur Längen, billig)
   let seen = null;
@@ -155,9 +157,10 @@
     const left = () => location.pathname.match(P.ROOM_RE)?.[1] !== id;
     if (left()) return;
     const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
-    const { _readOk, _missing, reviewTexts, descText, ...data } = roomData(id);
+    const { _readOk, _missing, reviewTexts, descText, rulesText, ...data } = roomData(id);
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
     if (descText) roomDescs.set(id, descText);
+    if (rulesText) roomRules.set(id, rulesText);
     seen = { id, ...pageState(), rereads: seen?.id === id ? seen.rereads : 0 };
     SMC.reportStatus(P.pageStatus('room', data.title && (data.rating != null || data.image || data.lat != null || data.reviewCount) ? 1 : 0, null));
     SMC.recordQuality([data]);
@@ -302,6 +305,21 @@
       view: points => h('div', {}, h('ul', {}, points.map(p => h('li', {}, p))), h('button', { onclick: original }, t('ai.desc.original'))) });
   }
 
+  // R7-681: Hausregeln und die ersten Bewertungs-Ausschnitte auf Klick in deine Sprache, nur anzeigen, nie speichern
+  const MAX_SNIPPETS = 8, SNIPPET = 300, MAX_RULES = 1500;
+  function translateBox(item) {
+    if (!TR?.supported() || !AI) return null;
+    const rules = (roomRules.get(item.id) || '').slice(0, MAX_RULES).trim();
+    const reviews = (roomTexts.get(item.id) || []).slice(0, MAX_SNIPPETS).map(x => x.length > SNIPPET ? x.slice(0, SNIPPET) + ' …' : x);
+    if (!rules && !reviews.length) return null;
+    const names = new Intl.DisplayNames([I18n.locale()], { type: 'language' });
+    const view = list => list.length
+      ? h('ul', {}, list.map(x => h('li', {}, h('b', {}, x.i < (rules ? 1 : 0) ? t('ai.tr.rules') : t('ai.tr.review')), ` ${t('ai.tr.from', { lang: names.of(x.from) })} `, x.text)))
+      : h('div', { class: 'muted' }, t('ai.tr.none'));
+    return AI.box({ h, id: `ai-tr-${item.id}`, label: t('ai.tr.label'), data: { texts: rules ? [rules, ...reviews] : reviews, to: TR.userLang() }, view,
+      run: (d, o) => TR.translate(d.texts, d.to, o) });
+  }
+
   // R7-694: Schlagworte aus deiner Notiz vorschlagen. Etikett wird erst, was du anklickst (höchstens 5, wie von Hand)
   const tagNotes = new Map(); // je Unterkunft: Stand der Notiz beim Klick auf „vorschlagen“
   const tagMark = (item, tag) => (Array.isArray(item.aiTags) && item.aiTags.includes(tag) ? AI?.MARK || '🤖' : '🏷');
@@ -435,6 +453,7 @@
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
       descriptionBox(item),
+      translateBox(item),
       warnWordsBox(item, ctx, area),
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, warnText(x))))) : null,

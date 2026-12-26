@@ -36,7 +36,7 @@
 
   // Fläche im Panel: Knopf → (Nachfrage vor dem Laden) → Ergebnis. Der Stand überlebt das Neuzeichnen des Panels.
   const states = new Map();
-  function box({ h, id, label, prompt, data, view }) {
+  function box({ h, id, label, prompt, data, view, run = (d, o) => ask(prompt, d, o) }) {
     const key = `${id}|${I18n.lang()}|${JSON.stringify(data)}`;
     let s = states.get(key);
     if (!s) states.set(key, s = { status: 'idle' });
@@ -45,7 +45,7 @@
       const target = s.el;
       const go = consent => async () => {
         s.status = 'run'; paint();
-        Object.assign(s, await ask(prompt, data, { consent }));
+        Object.assign(s, await run(data, { consent }));
         paint();
       };
       const muted = x => h('div', { class: 'muted', role: 'status' }, `${MARK} ${x}`);

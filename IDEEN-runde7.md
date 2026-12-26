@@ -939,7 +939,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Lokale KI im Browser (Chrome Built-in AI)
 
 Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten Mal herunter (mehrere GB), es läuft nur in neueren Chrome-Versionen am Computer; ohne KI bleiben Regex und feste Texte der Rückfall.
-681. **R7-681** 💡 **Bewertungen lokal übersetzen** Translator API übersetzt Bewertungs-Ausschnitte und Hausregeln im Gerät in deine Sprache. Angewendet in `roomPanel` (content-listing.js). (M)
+681. **R7-681** 💡 **Bewertungen lokal übersetzen** Translator API übersetzt Bewertungs-Ausschnitte und Hausregeln im Gerät in deine Sprache. Angewendet in `roomPanel` (content-listing.js). (M) [x] Status: PR – Knopf auf der Unterkunftsseite übersetzt Hausregeln und bis zu 8 Bewertungs-Ausschnitte mit Chromes Translator in die Browser-Sprache; nichts gespeichert, nicht mit echtem Chrome getestet [dc-task:0532064930]
 682. **R7-682** 💡 **Sprache erkennen, dann Muster wählen** Language Detector API bestimmt die Sprache jeder Bewertung und wählt passende Muster in `hints.js`, statt nur Deutsch und Englisch. (S)
 683. **R7-683** 💡 **Panel in jeder Sprache** Fehlt ein übersetzter Text im Wörterbuch, übersetzt die Translator API ihn lokal. Konflikt: Qualität schwankt, feste Übersetzungen haben Vorrang. (S)
 684. **R7-684** 💡 **Kopiertext für internationale Gruppen** Kopiertext auf Wunsch lokal in die Sprache der Freunde übersetzen. `shareText` plus Translator API. (S)
