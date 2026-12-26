@@ -275,7 +275,22 @@
       .slice(0, limit);
   }
 
-  const api = { clubs, BIG, groupRestaurants, detailsQuery, parseDetails, fetchDetails, webLink, phoneLink, parseHours, openAt, tonight, walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
+  // ---------- Kostenlos: Museen und Galerien, Free-Walking-Tours ----------
+  // „no @ (Su[1] 10:00-14:00)“ in fee:conditional = zu diesen Zeiten frei
+  const freeWhen = t => String(t['fee:conditional'] || '').split(';').map(s => /^\s*no\s*@\s*\(?([^)]*)\)?\s*$/i.exec(s)).filter(Boolean).map(m => m[1].trim()).filter(Boolean).join('; ');
+  // always: immer frei; times: zu bestimmten Zeiten frei; ask: nichts eingetragen, aber mit Website zum Nachsehen
+  function freeCulture(list, limit = 8) {
+    const spots = list.filter(p => (p.tags.tourism === 'museum' || p.tags.tourism === 'gallery') && p.m <= AROUND.museum).map(p => ({ ...p, when: freeWhen(p.tags) }));
+    return {
+      always: spots.filter(p => p.tags.fee === 'no').slice(0, limit),
+      times: spots.filter(p => p.tags.fee !== 'no' && p.when).slice(0, limit),
+      ask: spots.filter(p => !p.tags.fee && !p.when && p.tags.tourism === 'museum' && webLink(p.tags)).slice(0, 4),
+    };
+  }
+  // Touren stehen nicht in OpenStreetMap: Suche im Netz, erst beim Klick
+  const tourSearch = city => 'https://duckduckgo.com/?q=' + encodeURIComponent(`free walking tour ${city}`);
+
+  const api = { freeCulture, tourSearch, clubs, BIG, groupRestaurants, detailsQuery, parseDetails, fetchDetails, webLink, phoneLink, parseHours, openAt, tonight, walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
   root.StayMatchTrip = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

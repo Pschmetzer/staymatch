@@ -163,7 +163,22 @@
         p.age != null && t('ab {n} Jahren', { n: p.age }), p.hours && t('Zeiten: {hours}', { hours: p.hours })]))));
     return box;
   }
-  const DETAIL_SECTIONS = [tonightSection, restaurantSection, clubSection];
+  function freeSection(list) {
+    const box = section(t('Kostenlose Museen und Galerien')), r = T.freeCulture(list);
+    if (r.always.length) box.append(el('p', t('Immer freier Eintritt:'), 'muted'), listOf(r.always.map(p => entry(p, []))));
+    if (r.times.length) box.append(el('p', t('Zeitweise frei:'), 'muted'), listOf(r.times.map(p => entry(p, [t('frei: {when}', { when: p.when })]))));
+    if (!r.always.length && !r.times.length) box.append(el('p', t('Kein freier Eintritt im Umkreis von 2,5 km eingetragen.'), 'muted'));
+    if (r.ask.length) box.append(el('p', t('Freie Tage stehen oft nur auf der Website:'), 'muted'), listOf(r.ask.map(p => entry(p, []))));
+    return box;
+  }
+  // Ohne Abfrage: nur ein Link
+  function tourSection(area, v, d) {
+    const box = section(t('Free-Walking-Tours')), p = el('p', null, 'muted');
+    p.append(t('Touren auf Trinkgeldbasis stehen nicht in den Kartendaten.') + ' ', osmLink(t('Im Netz suchen (DuckDuckGo)'), T.tourSearch(d.label)));
+    box.append(p);
+    return box;
+  }
+  const DETAIL_SECTIONS = [tonightSection, restaurantSection, clubSection, freeSection];
   function planDetails(area, v) {
     const point = startOf(area, v).point, got = details.get(keyOf(point)), box = el('div');
     if (got?.state === 'ok') { box.append(...DETAIL_SECTIONS.map(f => f(got.list, area, v))); return box; }
@@ -174,7 +189,7 @@
     if (got?.state === 'err') { const p = el('p', t('Die Details konnten nicht geladen werden. Bitte später nochmal versuchen.'), 'warn'); p.setAttribute('role', 'alert'); box.append(p); }
     return box;
   }
-  const SECTIONS = [planDays, planRoute, planDetails];
+  const SECTIONS = [planDays, planRoute, tourSection, planDetails];
   function renderPlan() {
     const v = A.view(), d = A.data(), area = v && planFor && v.ranked.find(a => A.areaKey(a) === planFor);
     planBox.hidden = !area;

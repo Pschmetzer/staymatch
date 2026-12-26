@@ -324,6 +324,15 @@
     'Dresscode unbekannt': 'dress code unknown',
     'ab {n} Jahren': 'age {n}+',
     'Zeiten: {hours}': 'Hours: {hours}',
+    'Kostenlose Museen und Galerien': 'Free museums and galleries',
+    'Immer freier Eintritt:': 'Always free:',
+    'Zeitweise frei:': 'Free at certain times:',
+    'frei: {when}': 'free: {when}',
+    'Kein freier Eintritt im Umkreis von 2,5 km eingetragen.': 'No free entry mapped within 2.5 km.',
+    'Freie Tage stehen oft nur auf der Website:': 'Free days are often only listed on the website:',
+    'Free-Walking-Tours': 'Free walking tours',
+    'Touren auf Trinkgeldbasis stehen nicht in den Kartendaten.': 'Tip-based tours are not in the map data.',
+    'Im Netz suchen (DuckDuckGo)': 'Search the web (DuckDuckGo)',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

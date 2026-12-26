@@ -305,7 +305,7 @@ Ideen dazu:
 253. ✅ 🟢 „Heute Abend“-Empfehlung: offene Bars in Laufweite der Unterkunft. (S) Status: PR – Im Plan „Vor Ort“ nach Klick: in Laufweite der Unterkunft (Ankerpunkt) offene Bars zur gewählten Uhrzeit. [dc-task:1003362802]
 254. ✅ 🟢 Restaurant-Tipps für Gruppen (Tische für 5+, Reservierung). (M) Status: PR – Restaurants in Laufweite für die Gruppengröße: Reservierung, Plätze und Kontakt, soweit in OpenStreetMap eingetragen. [dc-task:0025951164]
 255. ✅ 🟢 Clubs mit Dresscode/Eintritt/Gästeliste-Hinweisen (soweit Daten verfügbar). (M) Status: PR – Clubs bis 2 km mit Eintritt, Dresscode, Mindestalter und Zeiten, soweit in OpenStreetMap eingetragen; Gästeliste nur als Hinweis (keine Daten). [dc-task:3828504868]
-256. 🟢 Free-Walking-Tours und kostenlose Museumstage. (M)
+256. ✅ 🟢 Free-Walking-Tours und kostenlose Museumstage. (M) Status: PR – Museen mit freiem Eintritt oder freien Zeiten (soweit eingetragen) und Suchlink für Free-Walking-Tours (keine Kartendaten). [dc-task:3968413454]
 257. 🟢 Tickets für Top-Sehenswürdigkeiten (Affiliate GetYourGuide/Viator). (M)
 258. 🟢 Regenplan automatisch, wenn Wetter schlecht. (S)
 259. 🟢 Sonnenuntergangs-Spots mit Uhrzeit. (S)

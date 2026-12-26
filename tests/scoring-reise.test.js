@@ -225,3 +225,11 @@ test('Clubs: Eintritt, Dresscode und Alter nur, wenn eingetragen', () => {
   assert.deepEqual([b.fee, b.dress, b.age], [{ amount: '', free: false, paid: false }, '', null]);
   assert.equal(rest.length, 0);
 });
+
+test('Kostenlos: immer frei, zeitweise frei und zum Nachsehen getrennt', () => {
+  const m = (name, tags) => ({ name, m: 100, tags: { tourism: 'museum', ...tags } });
+  const r = T.freeCulture([m('Frei', { fee: 'no' }), m('Sonntag', { fee: 'yes', 'fee:conditional': 'no @ (Su[1] 10:00-14:00)' }),
+    m('Fragen', { website: 'https://example.org/' }), m('Teuer', { fee: 'yes' })]);
+  assert.deepEqual([r.always.map(p => p.name), r.times.map(p => [p.name, p.when]), r.ask.map(p => p.name)], [['Frei'], [['Sonntag', 'Su[1] 10:00-14:00']], ['Fragen']]);
+  assert.equal(T.tourSearch('São Paulo'), 'https://duckduckgo.com/?q=free%20walking%20tour%20S%C3%A3o%20Paulo');
+});
