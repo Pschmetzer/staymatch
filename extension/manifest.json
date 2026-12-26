@@ -114,6 +114,7 @@
         "prompts/ask-listing.js",
         "prompts/photo-check.js",
         "prompts/alt-text.js",
+        "prompts/contradictions.js",
         "content-common.js",
         "content-search.js",
         "content-listing.js"

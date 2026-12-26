@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-25
 
+### Übersetzen und Lesehilfen auf dem Gerät (R7-681, R7-684 bis R7-690)
+- Plugin: Bewertungen, Hausregeln und der Kopiertext lassen sich auf Klick übersetzen.
+- Plugin: auf Klick Hausregeln als Felder, Fragen an die Beschreibung mit Zitat, Foto-Check, Bildbeschreibungen der Top 3 und widersprüchliche Bewertungen. Nichts davon ändert die Punkte.
+- Viertel-Finder: „Interessen in eigenen Worten“ nutzt Chromes KI, wenn der Browser sie anbietet, sonst wie bisher die Wortliste.
+
 ### KI auf dem Gerät (R7-691 bis R7-698)
 - Plugin: auf Klick Pro und Contra im Vergleich, Gründe als Satz, Beschreibung in 3 Stichpunkten, Schlagworte aus der Notiz und eigene Warnwörter. Läuft mit Chromes eingebauter KI; ein Modell wird erst nach Zustimmung geladen.
 - Alles aus dem Modell trägt 🤖 und ändert Punkte nur, wenn der Schalter in den Optionen an ist. Ohne KI sagen die Panels „auf diesem Gerät nicht verfügbar“.

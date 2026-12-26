@@ -173,3 +173,15 @@ test('R7-689: im Viertel-Finder mit Modell übernommen und als Vermutung markier
     w.close();
   }
 });
+
+test('R7-690: widersprüchliche Bewertungen nebeneinander, ohne etwas zu speichern', { skip }, async () => {
+  const { root, chrome } = roomPage('<div data-review-id="1">Nachts war es sehr laut.</div><div data-review-id="2">Wir haben ruhig geschlafen.</div>',
+    w => fakeModel(w, '{"pairs":[{"topic":"Lärm","a":{"n":1,"quote":"sehr laut"},"b":{"n":2,"quote":"ruhig geschlafen"}}]}'));
+  await D.until(() => root() && button(root(), /Widersprüche/));
+  const before = JSON.stringify(chrome.data['l:111']?.hints);
+  button(root(), /Widersprüche/).click();
+  await D.until(() => /„ruhig geschlafen“/.test(root().textContent));
+  assert.match(root().textContent, /„sehr laut“.*„ruhig geschlafen“/);
+  assert.match(root().textContent, /ändert keine Punkte/);
+  assert.equal(JSON.stringify(chrome.data['l:111']?.hints), before);
+});

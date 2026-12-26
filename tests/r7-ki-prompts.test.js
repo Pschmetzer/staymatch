@@ -123,6 +123,17 @@ test('R7-688: ein kurzer Satz je Foto in der Sprache der Oberfläche', () => {
   assert.equal(P.parse('x'.repeat(300)), null);
 });
 
+test('R7-690: Paare nur mit wörtlichen Zitaten aus zwei verschiedenen Bewertungen', () => {
+  const P = load('contradictions.js');
+  const data = { reviews: ['Nachts sehr laut.', 'Wunderbar ruhig geschlafen.'] };
+  assert.equal(P.build(data, 'de').input, '[1] Nachts sehr laut.\n[2] Wunderbar ruhig geschlafen.');
+  const a = { n: 1, quote: 'sehr laut' }, b = { n: 2, quote: 'ruhig geschlafen' };
+  const raw = JSON.stringify({ pairs: [{ topic: 'Lärm', a, b }, { topic: 'doppelt', a: b, b: a }, { topic: 'erfunden', a, b: { n: 2, quote: 'Pool war toll' } }, { topic: 'selbst', a, b: a }] });
+  assert.deepEqual(P.parse(raw, data), [{ topic: 'Lärm', a, b }]);
+  assert.deepEqual(P.parse('{"pairs":[]}', data), []);
+  assert.equal(P.parse('nein', data), null);
+});
+
 test('R7-698: jeder Prompt ist eine eigene Datei, im Manifest, dokumentiert und getestet; ai.js und die Panels enthalten keinen', () => {
   const fs = require('node:fs');
   const root = path.join(__dirname, '..');

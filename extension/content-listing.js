@@ -328,6 +328,17 @@
       run: (d, o) => AI.askPhotos(prompt, d.urls, o) });
   }
 
+  // R7-690: widersprüchliche Bewertungen nebeneinander. Nur zum Lesen: ändert weder Punkte noch Gespeichertes
+  function contradictionBox(item) {
+    const reviews = roomTexts.get(item.id);
+    if (!AI?.supported('LanguageModel') || !(reviews?.length > 1)) return null;
+    const side = s => h('blockquote', { style: 'flex:1;min-width:0;margin:0;padding:4px 6px;border-left:3px solid currentColor' }, t('room.rv.quote', { x: s.quote }));
+    const view = pairs => pairs.length
+      ? h('div', {}, pairs.map(p => h('div', {}, p.topic ? h('b', {}, p.topic) : null, h('div', { class: 'row' }, side(p.a), side(p.b)))), h('div', { class: 'muted' }, t('ai.contra.only')))
+      : h('div', { class: 'muted' }, t('ai.contra.none'));
+    return AI.box({ h, id: `ai-contra-${item.id}`, label: t('ai.contra.label'), prompt: window.StayMatchPrompts.contradictions, data: { reviews }, view });
+  }
+
   // R7-686: Frage an den Seitentext. Antwort nur mit Zitat, sonst „steht nicht drin“
   const questions = new Map(); // je Unterkunft die zuletzt gestellte Frage
   function askBox(item) {
@@ -510,6 +521,7 @@
       rulesBox(item),
       askBox(item),
       photoBox(item),
+      contradictionBox(item),
       translateBox(item),
       warnWordsBox(item, ctx, area),
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
