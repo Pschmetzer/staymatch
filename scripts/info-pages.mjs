@@ -38,3 +38,61 @@ ${toolTable(true)}
 ${toolTable(false)}
 <p>“No statement found” does not mean data is sent. Something wrong or outdated? <a href="https://github.com/Pschmetzer/staymatch/issues" rel="noopener">Tell us on GitHub</a>.</p>` },
 });
+
+// R7-737: Arbeitsblatt Maximin. Die Punktzahlen sind ausgedachte Übungszahlen. Die 60/40-Mischung entspricht dem Standard im Viertel-Finder.
+const worksheet = de => {
+  const names = de ? ['Altstadt', 'Hafenviertel', 'Univiertel', 'Parkviertel'] : ['Old town', 'Harbour', 'University quarter', 'Park quarter'];
+  const pts = [[95, 90, 85, 20], [70, 65, 60, 55], [80, 75, 50, 45], [60, 85, 90, 35]];
+  const head = `<tr><th scope="col">${de ? 'Viertel' : 'Area'}</th>${['Ali', 'Bea', 'Cem', 'Dana'].map(n => `<th scope="col">${n}</th>`).join('')}<th scope="col">${de ? 'Schnitt' : 'Mean'}</th><th scope="col">Minimum</th><th scope="col">Fairness</th></tr>`;
+  const rows = names.map((n, i) => `<tr><th scope="row">${n}</th>${pts[i].map(v => `<td>${v}</td>`).join('')}<td></td><td></td><td></td></tr>`).join('');
+  return `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Punktetabelle' : 'Score table'}"><table>${head}${rows}</table></div>`;
+};
+const lines = '<span class="write"></span><span class="write"></span>';
+INFO_PAGES.push({
+  de: { slug: 'arbeitsblatt-fairness', title: 'Arbeitsblatt Mathematik: Maximin am Beispiel Klassenfahrt · StayMatch', h1: 'Arbeitsblatt: Wohin auf Klassenfahrt?',
+    desc: 'Kostenloses Arbeitsblatt für den Matheunterricht: Mittelwert, Minimum und Maximin am Beispiel Klassenfahrt, mit Lösungen.',
+    body: `<p>Für etwa Klasse 7 bis 10, eine Stunde. Zum Ausdrucken (Strg+P bzw. ⌘P).</p>
+<p>Name: <span class="write"></span></p>
+<p>Vier aus eurer Klasse bewerten vier Stadtviertel für die Unterkunft, von 0 (schrecklich) bis 100 (perfekt). Die Zahlen sind ausgedacht.</p>
+${worksheet(true)}
+<h2>Aufgaben</h2>
+<ol>
+<li>Berechne für jedes Viertel den <b>Mittelwert</b>. Welches Viertel gewinnt?${lines}</li>
+<li>Schreibe für jedes Viertel das <b>Minimum</b> auf: die Punkte der unzufriedensten Person. Wähle das Viertel mit dem größten Minimum (Regel <b>Maximin</b>). Welches ist es?${lines}</li>
+<li>Die <b>Fairness-Wertung</b> mischt beides: F = 0,6 · Minimum + 0,4 · Mittelwert. Berechne F.${lines}</li>
+<li>Die Mischung sei F = g · Minimum + (1 − g) · Mittelwert. Für welches g sind Altstadt und Hafenviertel gleich gut?${lines}</li>
+<li>Diskutiert: Wann ist Maximin gerecht, wann nicht? Was passiert, wenn eine Person absichtlich überall 0 Punkte gibt?${lines}</li>
+</ol>
+<details><summary>Lösungen für Lehrkräfte</summary>
+<ol>
+<li>Altstadt 72,5 · Hafenviertel 62,5 · Univiertel 62,5 · Parkviertel 67,5. Es gewinnt die Altstadt.</li>
+<li>Minima 20, 55, 45, 35. Maximin wählt das Hafenviertel.</li>
+<li>F: Altstadt 41, Hafenviertel 58, Univiertel 52, Parkviertel 48. Hafenviertel.</li>
+<li>72,5 − 52,5 g = 62,5 − 7,5 g, also g = 2/9 ≈ 0,22.</li>
+<li>Maximin schützt die Schwächsten, gibt aber einer einzigen Person viel Macht. Wer überall 0 gibt, macht alle Minima gleich, dann entscheidet bei der Mischung nur noch der Mittelwert.</li>
+</ol></details>
+<p class="noprint">Selbst ausprobieren: Im <a href="/app">Viertel-Finder</a> könnt ihr eine Gruppe mit eigenen Wünschen anlegen und den Fairness-Regler verschieben.</p>` },
+  en: { slug: 'worksheet-fairness', title: 'Maths worksheet: maximin with a class trip · StayMatch', h1: 'Worksheet: where should the class trip stay?',
+    desc: 'Free maths worksheet: mean, minimum and maximin explained with a class trip, with solutions.',
+    body: `<p>For ages of about 12 to 16, one lesson. Print it with Ctrl+P or ⌘P.</p>
+<p>Name: <span class="write"></span></p>
+<p>Four classmates rate four neighborhoods for your stay, from 0 (awful) to 100 (perfect). The numbers are made up.</p>
+${worksheet(false)}
+<h2>Tasks</h2>
+<ol>
+<li>Work out the <b>mean</b> for each area. Which area wins?${lines}</li>
+<li>Write down the <b>minimum</b> for each area: the score of the least happy person. Pick the area with the largest minimum (the <b>maximin</b> rule). Which is it?${lines}</li>
+<li>The <b>fairness score</b> mixes both: F = 0.6 · minimum + 0.4 · mean. Work out F.${lines}</li>
+<li>Let F = g · minimum + (1 − g) · mean. For which g do the old town and the harbour score the same?${lines}</li>
+<li>Discuss: when is maximin fair and when not? What happens if one person deliberately gives 0 everywhere?${lines}</li>
+</ol>
+<details><summary>Answers for teachers</summary>
+<ol>
+<li>Old town 72.5 · harbour 62.5 · university quarter 62.5 · park quarter 67.5. The old town wins.</li>
+<li>Minima 20, 55, 45, 35. Maximin picks the harbour.</li>
+<li>F: old town 41, harbour 58, university quarter 52, park quarter 48. Harbour.</li>
+<li>72.5 − 52.5 g = 62.5 − 7.5 g, so g = 2/9 ≈ 0.22.</li>
+<li>Maximin protects the worst off but gives a single person a lot of power. Someone giving 0 everywhere makes all minima equal, so in the mixed score only the mean decides.</li>
+</ol></details>
+<p class="noprint">Try it yourself: in the <a href="/en/app">neighborhood finder</a> you can set up a group with its own wishes and move the fairness slider.</p>` },
+});
