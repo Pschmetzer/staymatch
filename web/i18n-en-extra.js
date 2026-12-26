@@ -352,6 +352,14 @@
     '✍️ Ich war hier': '✍️ I was here',
     '{name} empfiehlt in {city}': '{name} recommends in {city}',
     'Viertel in {city} suchen': 'Search neighbourhoods in {city}',
+    '🎬 Kurzvideo der Top 3': '🎬 Short video of the top 3',
+    'Unsere Top {n} Viertel': 'Our top {n} neighbourhoods',
+    'Platz {n}': 'Place {n}',
+    'Dein Browser kann kein Video aufnehmen.': 'Your browser cannot record video.',
+    'Video wird aufgenommen, etwa {s} Sekunden. Bitte den Tab offen lassen.': 'Recording the video, about {s} seconds. Please keep the tab open.',
+    'Video speichern': 'Save video',
+    'Video teilen': 'Share video',
+    'Die Aufnahme hat nicht geklappt.': 'Recording failed.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
