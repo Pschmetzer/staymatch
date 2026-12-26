@@ -25,7 +25,7 @@
     // Laute Clubs getrennt von Bars (R6-281). Neue Kategorien nur HINTEN anhängen: Teilen-Links speichern eigene Regler der Reihe nach
     clubs: { label: 'Clubszene', short: 'Clubs', icon: '🪩', tags: [['amenity', 'nightclub']] },
     // Versorgung für Selbstkocher und Familien (R6-282)
-    daily: { label: 'Alltag', short: 'Versorgung', icon: '🛒', tags: [['shop', 'supermarket'], ['shop', 'bakery'], ['amenity', 'pharmacy']] },
+    daily: { label: 'Alltag', short: 'Versorgung', icon: '🛒', tags: [['shop', 'supermarket'], ['shop', 'convenience'], ['shop', 'kiosk'], ['shop', 'bakery'], ['amenity', 'pharmacy']] },
   };
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.

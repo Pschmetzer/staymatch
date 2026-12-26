@@ -76,7 +76,7 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
     nwr["natural"="beach"](${b});
     node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});
     node["public_transport"="station"](${b});
-    nwr["shop"~"^(mall|department_store|jewelry|fashion|boutique|supermarket|bakery|laundry)$"](${b});
+    nwr["shop"~"^(mall|department_store|jewelry|fashion|boutique|supermarket|convenience|kiosk|bakery|laundry)$"](${b});
     nwr["highway"="pedestrian"](${b});
     nwr["playground"~"^(splash_pad|water)$"](${b});
   );out center qt;`;
