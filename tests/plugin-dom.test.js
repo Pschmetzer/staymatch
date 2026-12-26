@@ -207,7 +207,7 @@ test('Frühere Warnstichworte erscheinen als Warnung auf der Suchseite', { skip 
 test('Manifest: Version wie package.json, keine neuen Berechtigungen, alle Skripte vorhanden', () => {
   const m = require('../extension/manifest.json');
   assert.equal(m.version, require('../package.json').version);
-  assert.deepEqual(m.permissions, ['storage', 'sidePanel']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
+  assert.deepEqual(m.permissions, ['storage', 'sidePanel', 'activeTab']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
   assert.equal(m.host_permissions, undefined);
   const js = m.content_scripts[0].js;
   assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'glossary.js', 'parse.js', 'rank.js', 'hints.js', 'extras.js', 'pool.js', 'reminders.js', 'content-common.js', 'content-search.js', 'content-listing.js']);
@@ -218,7 +218,7 @@ test('Plugin lädt keine fremden Adressen nach (kein fetch/XHR/WebSocket im Code
   const fs = require('node:fs');
   for (const f of [...D.CONTENT_SCRIPTS, 'popup.js', 'bridge.js', 'import.js', 'options.js']) {
     const s = fs.readFileSync(require('node:path').join(__dirname, '..', 'extension', f), 'utf8');
-    assert.ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|chrome\.(tabs|webRequest|scripting|alarms)/.test(s), f);
+    assert.ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|chrome\.(tabs(?!\??\.query\b)|webRequest|scripting|alarms)/.test(s), f);
   }
 });
 

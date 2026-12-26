@@ -34,6 +34,9 @@
   // Die Suche schreibt checkin/checkout, die Unterkunftsseite erwartet check_in/check_out.
   const ROOM_PARAMS = { check_in: ['check_in', 'checkin'], check_out: ['check_out', 'checkout'], adults: ['adults'], children: ['children'], infants: ['infants'], pets: ['pets'] };
   function roomUrl(id) {
+    // R7-710: von Hand gemerkte Unterkünfte (im Vergleich) verlinken auf ihre eigene Seite
+    const own = lastView?.items?.find(i => i.id === id && i.manual);
+    if (own) return own.url;
     const from = new URLSearchParams(location.search), u = new URL(`${location.origin}/rooms/${id}`);
     for (const [name, keys] of Object.entries(ROOM_PARAMS)) { const v = keys.map(k => from.get(k)).find(Boolean); if (v) u.searchParams.set(name, v); }
     return u.href;
