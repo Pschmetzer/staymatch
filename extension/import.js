@@ -93,6 +93,15 @@
     return o;
   }
 
+  // R7-642/649/650: Budget-Topf, Stammwohnung und gestrichene Schlüsse aus der vollen Sicherung, nur gültige Werte
+  function prefsOf(j) {
+    const out = {}, p = j.pot, h = j.home, num = v => Number.isFinite(v);
+    if (isObj(p) && num(p.total) && p.total > 0 && num(p.nights) && p.nights > 0 && /^\d{4}-\d{2}-\d{2}$/.test(p.from)) out.pot = { total: p.total, nights: p.nights, from: p.from };
+    if (isObj(h) && /^\d{1,20}$/.test(String(h.id ?? ''))) out.home = { id: String(h.id), title: String(h.title || '').slice(0, 120), lat: num(h.lat) ? h.lat : null, lon: num(h.lon) ? h.lon : null };
+    if (Array.isArray(j.tasteOff)) out.tasteOff = ['price', 'rating', 'kind', 'dislike'].filter(k => j.tasteOff.includes(k));
+    return out;
+  }
+
   // Datei lesen und prüfen: Kennung und Version, nur gültige Einträge. Wirft Error mit deutscher Meldung.
   function parseImport(text, { isRoomUrl = () => true, isCdnImage = () => true } = {}) {
     let j;
@@ -108,7 +117,7 @@
     if (all.length > MAX_ENTRIES) throw new Error(t('imp.tooMany', { max: MAX_ENTRIES }));
     const entries = all.filter(v => isObj(v) && /^\d{1,20}$/.test(String(v.id ?? '')))
       .map(v => migrateListing({ ...pick(LISTING_FIELDS, v), id: String(v.id), ...(isCdnImage(v.image) ? { image: String(v.image).slice(0, 1000) } : {}), ...(isRoomUrl(v.url) || (v.manual === true && /^https?:\/\//i.test(String(v.url))) ? { url: String(v.url).slice(0, 1000) } : {}) }));
-    return { entries, skipped: all.length - entries.length, friendLikes: isObj(j.friendLikes) ? sanitizeDeep(j.friendLikes) : null, trip: isObj(j.trip) ? pick(TRIP_FIELDS, j.trip) : null };
+    return { entries, skipped: all.length - entries.length, friendLikes: isObj(j.friendLikes) ? sanitizeDeep(j.friendLikes) : null, trip: isObj(j.trip) ? pick(TRIP_FIELDS, j.trip) : null, prefs: prefsOf(j) };
   }
 
   // Zwei Stände derselben Unterkunft zusammenführen: der Eintrag mit neuerem lastSeen liefert die Felder,
@@ -151,12 +160,13 @@
   // Volle Sicherung (JSON mit Persönlichem): Freundes-Listen zusammenführen, Reise nur übernehmen, wenn keine gespeichert ist
   async function applyExtras(local, parsed) {
     const out = {};
-    const cur = await local.get(['friendLikes', 'trip']);
+    const cur = await local.get(['friendLikes', 'trip', 'pot', 'home', 'tasteOff']);
     if (parsed.friendLikes) {
       const fl = { ...(cur.friendLikes || {}) };
       for (const [id, names] of Object.entries(parsed.friendLikes).slice(0, 5000)) if (/^\d{1,20}$/.test(id) && Array.isArray(names)) fl[id] = [...new Set([...(fl[id] || []), ...names.filter(n => typeof n === 'string').map(n => n.slice(0, 30))])];
       out.friendLikes = fl;
     }
+    for (const [k, v] of Object.entries(parsed.prefs || {})) if (!cur[k]) out[k] = v; // wie bei der Reise: Gespeichertes bleibt
     if (parsed.trip && !cur.trip && Number.isFinite(+parsed.trip.savedAt)) out.trip = parsed.trip;
     if (Object.keys(out).length) await safeSet(local, out);
     return Object.keys(out);

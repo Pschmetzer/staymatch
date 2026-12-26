@@ -405,12 +405,13 @@ $('export').onclick = () => openAsk('export', { title: t('popup.ask.json'), ok: 
   choices: [['clean', t('popup.ask.json.clean')], ['full', t('popup.ask.json.full')]],
   hint: v => t(v === 'full' ? 'popup.ask.json.fullHint' : 'popup.ask.json.cleanHint'), run: v => exportJson(v === 'full') });
 // Notizen, Namen, Reisedaten, Preisverlauf, Buchungen und Gastgeber-Kennungen sind persönlich: nur auf Wunsch mitnehmen
-function exportJson(withPrivate) {
+async function exportJson(withPrivate) {
+  const own = withPrivate ? await chrome.storage.local.get(['pot', 'home', 'tasteOff']) : {};
   const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
   // R7-663: Aufbau dokumentiert in merkliste.schema.json (JSON Schema); bei neuen Feldern dort nachtragen
-  download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
+  download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {}, ...own } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };
 $('csv').onclick = () => openAsk('csv', { title: t('popup.ask.csv'), ok: t('popup.ask.download'),

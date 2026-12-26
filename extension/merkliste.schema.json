@@ -101,6 +101,21 @@
         }
       }
     },
+    "pot": {
+      "type": "object",
+      "description": "Nur in der vollen Sicherung: Budget-Topf (total, nights, from)"
+    },
+    "home": {
+      "type": "object",
+      "description": "Nur in der vollen Sicherung: Stammwohnung (id, title, lat, lon)"
+    },
+    "tasteOff": {
+      "type": "array",
+      "description": "Nur in der vollen Sicherung: gestrichene Geschmacks-Schlüsse",
+      "items": {
+        "type": "string"
+      }
+    },
     "friendLikes": {
       "type": "object",
       "description": "Nur in der vollen Sicherung: id → Namen",

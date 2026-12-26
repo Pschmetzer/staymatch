@@ -555,7 +555,7 @@
       let next = { id: item.id, title: String(item.title || '').slice(0, 120), lat: item.lat ?? null, lon: item.lon ?? null };
       if (isHome) next = cur?.id === item.id ? null : cur;
       if (!isHome) await chrome.storage.local.set({ home: next }); else if (cur?.id === item.id) await chrome.storage.local.remove('home');
-      if (!location.pathname.includes(item.id)) return; // inzwischen weitergeblättert
+      if (location.pathname.match(P.ROOM_RE)?.[1] !== item.id) return; // inzwischen weitergeblättert
       roomPanel({ ...item, note: note.value }, area, { ...ctx, home: next });
     };
     // R7-518: nur eine lokale Erinnerung; die Seite öffnest du selbst, der Preisverlauf vergleicht dann
@@ -638,6 +638,13 @@
   }
 
   // R7 E: Kopier-Warnung, wenn auf der Unterkunftsseite Telefonnummer oder Mailadresse markiert und kopiert wird
+  // R7-649: Stammwohnung in einem anderen Tab geändert: offenes Panel nachziehen
+  chrome.storage.onChanged?.addListener(ch => {
+    const cur = currentRoom;
+    if (!ch.home || !SMC.alive() || !cur || !document.getElementById('sm-room') || location.pathname.match(P.ROOM_RE)?.[1] !== cur.item.id) return;
+    const home = ch.home.newValue || null;
+    if ((cur.ctx.home?.id === cur.item.id) !== (home?.id === cur.item.id)) { cur.ctx.home = home; cur.redraw(); } else cur.ctx.home = home;
+  });
   const onCopy = () => {
     if (!SMC.alive() || !currentRoom || !P.ROOM_RE.test(location.pathname) || !X) return;
     const sel = String(document.getSelection?.() || '');
