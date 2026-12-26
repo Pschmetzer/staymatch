@@ -89,9 +89,9 @@
   const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'fee'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'wikidata', 'admin_level', 'name:de', 'name:en', 'fee'];
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'name:de', 'name:en', 'fee', 'playground'];
+  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'name:de', 'name:en', 'fee', 'playground', 'admin_level'];
 
   // @web-only-end
   function distM(a, b) {
@@ -131,6 +131,8 @@
   function overpassQuery(bbox) {
     const b = bbox.map(x => x.toFixed(4)).join(',');
     const lines = [overpassFilter('nwr', 'place', [...PLACE_TYPES, ...EXTRA_TAGS.filter(([k]) => k === 'place').map(([, v]) => v)])];
+    // Manche Städte tragen Viertel nur als Verwaltungsgrenze ein (IDEEN 643)
+    lines.push('relation["boundary"="administrative"]["admin_level"~"^(9|10)$"]');
     for (const [key, type] of OSM_KEYS) {
       const values = [];
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
@@ -216,6 +218,8 @@
   // kommen über ihre anderen Tags als Orte in die Wertung (z. B. Platz mit tourism=attraction = Sehenswürdigkeit).
   const isArea = t => !!(t && t.name && PLACE_TYPES.includes(t.place));
 
+  const isAdminArea = t => !!(t && t.name && (t.admin_level === '9' || t.admin_level === '10') && !isArea(t));
+
   // Viertel außerhalb von MAX_AREA_DIST ums Zentrum weglassen (center: {lat, lon}; ohne Zentrum bleibt alles)
   function filterAreas(areas, center, maxDist = MAX_AREA_DIST) {
     if (!center || !Number.isFinite(+center.lat) || !Number.isFinite(+center.lon)) return areas;
@@ -242,14 +246,26 @@
     });
   }
 
+  // Grenzen (IDEEN 643) ergänzen nur: nicht, wenn es das Viertel dem Namen nach schon gibt oder eines nahe an ihrer Mitte liegt.
+  // Sie gelten wie suburb als Bezirk (dropEmptyDistricts).
+  function addAdminAreas(areas, admins) {
+    for (const t of admins) {
+      const at = { lat: +t.lat, lon: +t.lon }, key = norm(t.name) || t.name;
+      if (areas.some(a => { const d = distM(a, at); return d < RADIUS.match / 2 || (d < 2 * RADIUS.match && sameAreaKey(a.key, key)); })) continue;
+      areas.push({ name: t.name, ...at, key, district: true, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}) });
+    }
+    return areas;
+  }
+
   // Tag-Objekte → Viertel (gleicher Name nach norm() im Umkreis von RADIUS.match nur einmal: „Raval“ = „el Raval“) und Orte je Kategorie.
   // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
   function splitRows(tags, categoriesOf, center) {
-    const areas = [], raw = [], extras = [];
+    const areas = [], raw = [], extras = [], admins = [];
     let fast = 0;
     for (const t of tags) {
       const lat = +t.lat, lon = +t.lon;
       if (!lat) continue;
+      if (isAdminArea(t)) admins.push(t);
       if (isArea(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
@@ -269,7 +285,7 @@
     // „Alltag“ abgefragt (zur Anzeige). Erst Supermärkte in nennenswerter Zahl zeigen, dass die Kategorie erhoben wurde.
     const count = v => raw.reduce((n, p) => n + (p.cat === 'daily' && (p.tags.amenity === v || p.tags.shop === v) ? 1 : 0), 0);
     const pharmacies = count('pharmacy'), asked = pharmacies > 0 && count('supermarket') >= pharmacies / 10;
-    return { areas: filterAreas(dropEmptyDistricts(areas, raw), center).map(({ key, district, ...a }) => a), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
+    return { areas: filterAreas(dropEmptyDistricts(addAdminAreas(areas, admins), raw), center).map(({ key, district, ...a }) => a), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
   }
 
   // Umkreis automatisch (Stadtseiten): derselbe Standard wie in der App (800 m). Früher 1200 m ab 60 ÖPNV-Orten, das traf wegen der

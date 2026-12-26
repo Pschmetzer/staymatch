@@ -15,7 +15,7 @@ test('Abfrage: jeder Tag aus CATEGORIES steht in der Abfrage, und jeder Wert der
   for (const [k, v] of C.EXTRA_TAGS) if (k !== 'place') fromCats.add(`${k}=${v}`); // nur angezeigt, nie gewertet
   const inQuery = new Set();
   for (const m of q.matchAll(/\["(\w+)"(=|~)"([^"]+)"\]/g)) {
-    if (m[1] === 'place') continue;
+    if (['place', 'boundary', 'admin_level'].includes(m[1])) continue; // Viertel-Quellen, keine Orte
     const vals = m[2] === '=' ? [m[3]] : m[3].replace(/^\^\(|\)\$$/g, '').split('|');
     for (const v of vals) inQuery.add(`${m[1]}=${v}`);
   }

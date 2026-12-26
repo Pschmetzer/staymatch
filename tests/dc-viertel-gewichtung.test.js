@@ -75,3 +75,11 @@ test('IDEEN 642: ein leerer Bezirkspunkt weicht den enthaltenen Vierteln, ein be
   const bars = Array.from({ length: 30 }, (_, i) => ({ lat: 50, lon: 10, amenity: 'bar', name: 'B' + i }));
   assert.deepEqual(names([...rows, ...bars]), ['Bezirk', 'Nord', 'Süd']);
 });
+
+test('IDEEN 643: Verwaltungsgrenzen ergänzen fehlende Viertel, ohne Doppelte', () => {
+  const C = require('../web/core.js');
+  assert.match(C.overpassQuery([0, 0, 1, 1]), /relation\["boundary"="administrative"\]\["admin_level"~"\^\(9\|10\)\$"\]/);
+  const rows = [{ name: 'Altstadt', place: 'quarter', lat: 50, lon: 10 }, { name: 'Altstadt', admin_level: '10', lat: 50.012, lon: 10 },
+    { name: 'Nahebei', admin_level: '10', lat: 50.002, lon: 10 }, { name: 'Weststadt', admin_level: '9', lat: 50, lon: 9.95 }, { name: 'Gemeinde', admin_level: '8', lat: 50, lon: 9.9 }];
+  assert.deepEqual(C.splitRows(rows, SM.categoriesOf).areas.map(a => a.name), ['Altstadt', 'Weststadt']);
+});

@@ -779,7 +779,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 640. ✅ 🟠 Strand: zusätzlich `leisure=bathing_place` und `leisure=beach_resort` abfragen. (S) Status: PR (Abfrage und Wertung nehmen beide Tags als Strand; vorab geladene Städte bekommen sie erst beim nächsten Datenabruf) [dc-task:1478553504]
 641. ✅ 🟠 Unbenannte Orte (ohne `name`) schwächer zählen. Oft sind das Eintragsleichen. (S) Status: PR (unbenannte Betriebe, Läden, Museen und Attraktionen zählen in der Wertung halb; Anzahlen unverändert) [dc-task:3112579838]
 642. ✅ 🟠 `place=suburb` ist oft ein ganzer Bezirk, dessen Mittelpunkt im Nichts liegt. Für Bezirke einen größeren Radius oder lieber die enthaltenen Viertel nehmen. (S) Status: PR (ein suburb mit unter 30 Orten um seinen Mittelpunkt entfällt, wenn mindestens zwei feinere Viertel im Umkreis von 1,5 km liegen) [dc-task:1086262253]
-643. 🟠 Verwaltungsgrenzen (`boundary=administrative`, `admin_level` 9/10) als zusätzliche Viertel-Quelle, weil manche Städte Viertel nur so eintragen. (M)
+643. ✅ 🟠 Verwaltungsgrenzen (`boundary=administrative`, `admin_level` 9/10) als zusätzliche Viertel-Quelle, weil manche Städte Viertel nur so eintragen. (M) Status: PR (Abfrage holt admin_level 9/10; eine Grenze wird nur Viertel, wenn kein gleichnamiges oder nahes place-Viertel da ist; vorab geladene Städte erst nach dem nächsten Datenabruf) [dc-task:2768006268]
 644. 🟠 Die feste Mindestgrenze „10 Orte“ an die Stadtgröße anpassen (Dorf vs. Metropole). (S)
 645. 🟠 Hinweis auf Unterkünfte im Viertel: Gibt es dort `tourism=apartment/guest_house/hostel` laut OSM? Sonst führt der Airbnb-Link womöglich ins Leere. (S)
 646. 🟠 Hotel-Sterne (`stars=*`) in OSM als grober Hinweis aufs Preisniveau, solange es keine Preisdaten gibt. (S)
