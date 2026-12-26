@@ -58,9 +58,9 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-547 | Identität bestätigt | umgesetzt | e10fe7e |
 | R7-548 | Neues Konto, viele Inserate | umgesetzt | e10fe7e – nutzt „seit“-Jahr aus der Gastgeber-Box |
 | R7-549 | Gastgeber-Bilanz für neue Inserate | umgesetzt | 537a807 – Gastgeber-Bewertungszahl aus der Gastgeber-Box |
-| R7-550 | Lage-Behauptungen nachrechnen | übersprungen | M; braucht Stationsdaten aus dem Viertel-Finder über bridge.js |
+| R7-550 | Lage-Behauptungen nachrechnen | umgesetzt | Stationen und Strände aus dem Viertel-Finder über bridge.js, Hinweis auf der Unterkunftsseite |
 | R7-551 | Sicherheitsgefühl aus Bewertungen | umgesetzt | e10fe7e |
-| R7-552 | Was tun bei Verdacht? | anderer Bereich | statische Seite auf staymatch.pro (web/) |
+| R7-552 | Was tun bei Verdacht? | umgesetzt | Seite ist #verdacht auf staymatch.pro; das Plugin verlinkt sie bei jeder Betrugswarnung |
 | R7-553 | Ungenaue Karte ehrlich sagen | umgesetzt | 537a807 – Hinweis, wenn zweites Viertel <250 m weiter |
 | R7-554 | Fairness-Konto über Reisen | anderer Bereich | scoring.js im Viertel-Finder (web/) |
 | R7-555 | Merkliste der Freunde einlesen | umgesetzt | 1de1446 |
