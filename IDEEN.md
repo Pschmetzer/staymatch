@@ -99,7 +99,7 @@ Ideen dazu:
 71. 🟠 Kultur-Typ (Theater, Kino, Konzerthallen, Livemusik). (S)
 72. 🟠 Shopping-Typ (Malls, Einkaufsstraßen, Märkte). (S)
 73. 🟠 Natur-Typ (Wanderwege, Aussichtspunkte, Seen). (S)
-74. 🟠 LGBTQ+-freundliche Orte (`lgbtq=*` in OSM). (S)
+74. ✅ 🟠 LGBTQ+-freundliche Orte (`lgbtq=*` in OSM). (S) Status: PR; eigene Spalte `lgbtq` aus OpenStreetMap, Hinweiszeile je Viertel. Vorab geladene Städte zeigen sie erst nach der nächsten Datenauffrischung [dc-task:2420329102]
 75. 🟠 Vegan/vegetarisch (`diet:vegan=*`). (S)
 76. 🟠 Barrierefreiheit (`wheelchair=yes`) für Personen mit Rollstuhl. (S)
 77. 🟠 Rauchfreie/Raucher-Bars. (S)
@@ -140,15 +140,15 @@ Ideen dazu:
 109. [x] 🟠 Mehrere Reisen verwalten. (S) Status: PR, „Meine Reisen“: bis zu 10 benannte Reisen speichern, laden, löschen [dc-task:2941903059]
 110. [x] 🟠 Budget-Modus wählbar: gesamt / pro Person / pro Nacht. (S) Status: erledigt, bereits auf main: „Budget gilt“ gesamt / pro Person / pro Nacht (web/app.html) [dc-task:2372630031]
 111. [x] 🟠 Budget-Schieberegler mit Live-Ergebnis. (S) Status: PR, Schieberegler unter dem Budget-Feld, Rechnung und Airbnb-Links laufen mit [dc-task:2072839389]
-112. 🟠 Gebühren-Hinweis: Airbnb-Preis ohne Reinigung/Service; Budget um ~15 % reduzieren (Schalter). (S)
-113. 🟠 Währung wählbar. (S)
-114. 🟠 Englische Version (i18n), später ES/FR/IT. (M)
-115. 🟠 Dark-Mode-Umschalter (aktuell nur System). (S)
-116. 🟠 Favicon, App-Icon, Open-Graph-Bild für schöne Link-Vorschau in WhatsApp. (S)
-117. 🟠 PWA: installierbar, offline mit Cache. (M)
-118. 🟠 Leerer Zustand mit Beispielbild statt nur Text. (S)
-119. 🟠 Onboarding in 3 Schritten für Erstnutzer. (S)
-120. 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S)
+112. ✅ 🟠 Gebühren-Hinweis: Airbnb-Preis ohne Reinigung/Service; Budget um ~15 % reduzieren (Schalter). (S) Status: PR; Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 % [dc-task:2338615352]
+113. ✅ 🟠 Währung wählbar. (S) Status: PR; Währung neben dem Budget wählbar, gilt auch in der Airbnb-Suche und im Plugin [dc-task:1821789821]
+114. ✅ 🟠 Englische Version (i18n), später ES/FR/IT. (M) Status: bereits auf main; englische Seite `/en/app` samt Startseite und Stadtseiten (`web/i18n.js`); ES/FR/IT sind die spätere Ausbaustufe und nicht gebaut [dc-task:3964255495]
+115. ✅ 🟠 Dark-Mode-Umschalter (aktuell nur System). (S) Status: bereits auf main; Knopf Hell → Dunkel → System (`#theme`, `web/theme-app.js`) [dc-task:4194080122]
+116. ✅ 🟠 Favicon, App-Icon, Open-Graph-Bild für schöne Link-Vorschau in WhatsApp. (S) Status: bereits auf main; `favicon.svg`, `apple-touch-icon.png`, `og.jpg`/`og-en.jpg` mit Open-Graph-Angaben [dc-task:0161426152]
+117. ✅ 🟠 PWA: installierbar, offline mit Cache. (M) Status: bereits auf main; `manifest.webmanifest` und `sw.js`; im Build in Chromium installierbar und offline geladen [dc-task:1656558055]
+118. ✅ 🟠 Leerer Zustand mit Beispielbild statt nur Text. (S) Status: bereits auf main; vor der ersten Suche stehen unter „Beliebte Ziele“ Fotos der Städte [dc-task:3204927964]
+119. ✅ 🟠 Onboarding in 3 Schritten für Erstnutzer. (S) Status: bereits auf main; Karte „So funktioniert's“ mit drei Schritten vor der ersten Suche [dc-task:3386948205]
+120. ✅ 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S) Status: bereits auf main; je Viertel „Bild für den Gruppenchat“ (PNG teilen oder speichern), dazu „Drucken“ (PDF) [dc-task:0858753818]
 121. 🟠 „In Google Maps öffnen“ pro Viertel. (S)
 122. 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S)
 123. 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S)
