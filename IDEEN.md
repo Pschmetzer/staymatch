@@ -994,7 +994,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 825. ✅ 🟢 **Gruppennamen-Generator** aus dem Typ-Mix („Die Feierabend-Kulturtruppe“) für Reise und Chat. (S) Status: PR – „Gruppenname“ im Viertel-Finder: aus dem Typ-Mix, neu würfelbar, für den Chat kopieren oder als Reisename übernehmen. [dc-task:0301034265]
 826. ✅ 🟢 **Doppelte Inserate erkennen:** Dieselbe Wohnung, mehrfach eingestellt (gleiche Koordinaten und Bilder), auf der Suchseite zusammenfassen. (M) Status: PR – gleiche Lage (bis 150 m) und mindestens eine gleiche Bilddatei: Die günstigste Anzeige vertritt die Wohnung, die anderen rutschen aus den Top-Plätzen und nennen sie (extension/rank.js). Neu hochgeladene Fotos werden nicht erkannt; an echten Airbnb-Seiten nicht geprüft. [dc-task:2678557719]
 827. ✅ 🟢 **Plan B fürs Viertel:** Findet das Plugin im Top-Viertel kaum Unterkünfte im Budget, bietet es direkt die Suche in Platz 2 an. (S) Status: PR – sucht man im Top-Viertel und passen dort weniger als 3 Unterkünfte ins Budget, zeigt das Panel „Plan B: in … suchen“ mit denselben Filtern. An echten Airbnb-Seiten nicht geprüft. [dc-task:2623717650]
-828. 🟢 Tastenkürzel im Viertel-Finder: `/` springt ins Stadtfeld, `N` fügt eine Person hinzu. (S)
+828. ✅ 🟢 Tastenkürzel im Viertel-Finder: `/` springt ins Stadtfeld, `N` fügt eine Person hinzu. (S) Status: PR – „/“ gab es schon, neu ist „N“ (neue Person, Fokus im Namensfeld); abschaltbar mit den übrigen Kürzeln. [dc-task:3017179470]
 
 ## S. Wer den Gruppen-Link bekommt 🟢
 829. 🟢 Begrüßung statt leerem Formular: „Lena hat dich eingeladen: Barcelona, 07.–11.12., 5 Personen.“ (S)

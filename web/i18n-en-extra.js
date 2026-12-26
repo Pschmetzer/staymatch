@@ -87,7 +87,7 @@
     'Daten: © OpenStreetMap-Mitwirkende (ODbL)': 'Data: © OpenStreetMap contributors (ODbL)',
     'Steckbrief kopiert.': 'Summary copied.',
     'Kopieren nicht möglich. Markiere den Text unten und kopiere ihn selbst.': 'Copying failed. Select the text below and copy it yourself.',
-    'Tastaturkürzel: „/“ Stadt, J/K nächstes und voriges Viertel, F Favorit': 'Keyboard shortcuts: “/” city, J/K next and previous area, F favourite',
+    'Tastaturkürzel: „/“ Stadt, N neue Person, J/K nächstes und voriges Viertel, F Favorit': 'Keyboard shortcuts: “/” city, N new person, J/K next and previous area, F favourite',
     'Lissabon': 'Lisbon',
     'Prag': 'Prague',
     'Rom': 'Rome',

@@ -366,8 +366,8 @@
     document.body.appendChild(list); $('city').setAttribute('list', 'cityList');
   }).catch(e => console.debug(e));
 
-  // „/“ Stadtfeld, J/K nächstes/voriges Viertel, F Favorit. Abschaltbar (WCAG 2.1.4: Kürzel aus einzelnen Zeichen).
-  const keysLbl = t('Tastaturkürzel: „/“ Stadt, J/K nächstes und voriges Viertel, F Favorit');
+  // „/“ Stadtfeld, N neue Person (IDEEN 828), J/K nächstes/voriges Viertel, F Favorit. Abschaltbar (WCAG 2.1.4: Kürzel aus einzelnen Zeichen).
+  const keysLbl = t('Tastaturkürzel: „/“ Stadt, N neue Person, J/K nächstes und voriges Viertel, F Favorit');
   ex.insertAdjacentHTML('beforeend', `<label class="hint blk"><input type="checkbox" id="keysOn"> ${keysLbl}</label>`);
   $('keysOn').checked = A.store.get('sm_keys', true) !== false;
   $('keysOn').onchange = () => A.store.set('sm_keys', $('keysOn').checked);
@@ -376,10 +376,12 @@
     if (!$('keysOn').checked || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     if (e.target.closest?.('input:not([type=checkbox]):not([type=range]), textarea, select, [contenteditable]')) return;
     const key = e.key.toLowerCase();
-    if (key === '/') {
+    if ((key === '/' || key === 'n') && !$('f').hidden) { // im Gast-Modus (app-gast) ist das Formular zu
       e.preventDefault();
       if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
-      $('city').focus(); $('city').select(); return;
+      if (key === '/') { $('city').focus(); $('city').select(); }
+      else $('addPerson').click(); // fokussiert den neuen Namen selbst
+      return;
     }
     if (key !== 'j' && key !== 'k' && key !== 'f') return;
     const list = items(), at = list.findIndex(x => x.contains(document.activeElement));
