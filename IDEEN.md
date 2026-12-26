@@ -228,8 +228,8 @@ Ideen dazu:
 185. ✅ 🟠 Stornobedingungen erkennen und anzeigen. (S) Status: erledigt, bereits auf main (P.cancellation liest den Storno-Abschnitt, Faktenzeile mit Frist, Warnung kurz vor Ablauf, optionale Erinnerung) [dc-task:3770205225]
 186. ✅ 🟠 Hausregeln erkennen („keine Partys“ → Warnung für Party-Gruppe!). (S)
 187. ✅ 🟠 Gastgeber-Infos: Superhost, Antwortrate, seit wann dabei. (S) Status: PR, Antwortrate und „Gastgeber seit“ in der Faktenzeile neben Superhost [dc-task:3930687455]
-188. 🟠 Bewertungs-Zusammenfassung mit KI (Claude) – „3 von 20 erwähnen Lärm nachts“. (M)
-189. 🟠 Bewertungen nach Datum gewichten (neuere zählen mehr). (S)
+188. ✅ 🟠 Bewertungs-Zusammenfassung mit KI (Claude) – „3 von 20 erwähnen Lärm nachts“. (M) Status: PR, „Von 20 gelesenen Bewertungen erwähnen: 3 ‚laut‘“, gezählt auf dem Gerät. Die Zusammenfassung über die Claude-API ist verworfen: bräuchte einen Schlüssel, schickte Bewertungstexte fremder Gäste an einen Server und bräche „keine Anfragen“ [dc-task:0045042531]
+189. ✅ 🟠 Bewertungen nach Datum gewichten (neuere zählen mehr). (S) Status: PR, neuere Bewertungen zählen beim Sortieren der Stichworte mehr; Mängel nur aus Bewertungen über 2 Jahre warnen nicht mehr [dc-task:1559117331]
 190. 🟠 Bewertungen nach Gruppenreisen filtern („mit Freunden“, „Gruppe“). (S)
 191. ✅ 🟠 Preisverlauf: Preis bei jedem Besuch speichern → „seit gestern 12 % teurer“. (S)
 192. 🟠 Preisalarm: Benachrichtigung, wenn eine gemerkte Unterkunft günstiger wird (nur wenn du die Seite öffnest – oder über offizielle API). (M)

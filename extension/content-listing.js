@@ -99,7 +99,7 @@
       pricePerNight: bp.night != null ? bp.night : bp.total != null && sp.nights ? Math.round(bp.total / sp.nights) : null,
       currency: bp.currency, stayTotal: bp.total ?? null,
       checkin: sp.checkin, checkout: sp.checkout,
-      hints: reviews ? reviewHintData(reviews) : [],
+      hints: reviews ? reviewHintData(reviews, reviewEls.map(e => e.innerText)) : [],
       reviewsRead: reviewEls.length || null, // wie viele Bewertungen auf der Seite gelesen wurden (Airbnb lädt nur einen Teil)
       _missing: P.roomDiagnose(document).missing, // R6-101: nur für das Panel, wird nicht gespeichert
       _readOk: { hints: !!reviews, scamSignals: !!descText, scamInfos: !!descText, luxuryAmenities: !!amenText }, // Abschnitt war lesbar: leeres Ergebnis darf Altes überschreiben
@@ -350,6 +350,7 @@
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
     const topWarnExtra = [];
     const rv = reviewNotes(item, ctx.people);
+    const rt = roomTexts.get(item.id) || [], mentions = H.reviewMentions(rt);
     // R7 E: Teilnoten, Rabatt, Last-Minute, Gastgeber-Bilanz, Videocall-Ruhe, Kontaktdaten kopiert
     const sr = X ? X.subRatingNotes(item.subRatings, ctx.wishes) : { warn: [], info: [] };
     rv.warn.push(...sr.warn); rv.info.push(...sr.info);
@@ -399,6 +400,7 @@
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
+      mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, warnText(x))))) : null,
       h('div', { class: 'row' },

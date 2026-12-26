@@ -31,7 +31,7 @@
   const obj = v => isObj(v) ? sanitizeDeep(v) : undefined;
   // R7-112: Bewertungshinweise als { key, positive, negated, n }; ältere Dateien enthalten noch Texte
   const hintList = v => Array.isArray(v) ? v.map(x => typeof x === 'string' ? x.slice(0, 300)
-    : isObj(x) && typeof x.positive === 'boolean' ? pick({ key: str(60), text: str(300), positive: flag, negated: flag, n: num }, x) : undefined).filter(x => x !== undefined).slice(0, 30) : undefined;
+    : isObj(x) && typeof x.positive === 'boolean' ? pick({ key: str(60), text: str(300), positive: flag, negated: flag, old: flag, n: num }, x) : undefined).filter(x => x !== undefined).slice(0, 30) : undefined;
   const pick = (spec, v) => Object.fromEntries(Object.entries(spec).map(([k, f]) => [k, Object.hasOwn(v, k) ? f(v[k]) : undefined]).filter(([, x]) => x !== undefined));
   const PRICE_POINT = { t: num, p: num, c: str(10), ci: str(10), n: num };
   const BOOKED = { at: num, checkin: str(10), checkout: str(10), nights: num, people: num, total: num, currency: str(10), why: strs(5, 300), cancel: str(60) };
