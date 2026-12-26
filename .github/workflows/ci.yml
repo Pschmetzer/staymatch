@@ -128,3 +128,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/e2e-smoke.mjs
+      - name: Viertel-Suche mit Test-CSV statt Overpass
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/e2e-csv.mjs
