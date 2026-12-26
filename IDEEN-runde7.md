@@ -1005,7 +1005,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 ### Content und Wachstum
 
 731. [x] **R7-731** 💡 **Atom-Feed statt Newsletter** Feed für Changelog und neue Städte; abonnieren ohne Mailadresse und ohne Tracking. Build-Schritt aus `CHANGELOG.md`. (S) Status: PR – schon auf main (`scripts/build-feed.mjs` erzeugt `web/feed.xml` aus dem CHANGELOG, verlinkt auf der Startseite; neue Städte stehen als Changelog-Einträge darin); nur abgehakt. [dc-task:3656982417]
-732. **R7-732** 💡 **Daten-Tagebuch je Stadt** Monatlicher Beitrag „was sich in Barcelona in OSM geändert hat“ (neue Bars, geschlossene Cafés) aus dem Prefetch-Unterschied. (M)
+732. [rejected: noch kein zweiter Datenstand] **R7-732** 💡 **Daten-Tagebuch je Stadt** Monatlicher Beitrag „was sich in Barcelona in OSM geändert hat“ (neue Bars, geschlossene Cafés) aus dem Prefetch-Unterschied. (M) Nachsehen am 26.12.: je Stadt gibt es nur einen abgerufenen Datenstand (t in der Git-Historie unverändert), also nichts zu berichten; außerdem sind OSM-Änderungen oft Nachträge und keine neuen oder geschlossenen Läden. Nach dem zweiten Abruf neu bewerten. [dc-task:0234212087]
 733. [x] **R7-733** 💡 **Stadt-Paten** Freiwillige prüfen die Daten ihrer Stadt und stehen mit Namen auf der Stadtseite. GitHub-Vorlage dafür. (S) Status: PR; Vorlage „Stadt-Patenschaft“, scripts/city-patrons.json (noch leer) und eine Zeile auf jeder Stadtseite. [dc-task:1111747173]
 734. **R7-734** 💡 **Transparenz-Bericht** Vierteljährlich: Store-Nutzerzahl, Fehlerberichte, null gesammelte Daten, Spenden und Ausgaben. Statische Seite. (S)
 735. **R7-735** 💡 **Fediverse statt Tracking-Kanäle** Projektkonto auf Mastodon für Neuigkeiten, ohne Werbe-Pixel. (S)
