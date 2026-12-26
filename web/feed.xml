@@ -22,6 +22,11 @@
 &lt;ul&gt;
 &lt;li&gt;Auf Wunsch zeigt jede Viertel-Karte per Knopf, was OpenStreetMap rund herum kennt: Bäder, halal und koscher, glutenfrei, Gotteshäuser, Bänke, Apotheken und Treppen, Ampeln mit Tonsignal, Trinkwasser, Toiletten, Bäume und Parks, Waschsalons. Nur Anzeige, keine Wertung.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Mitreisende (IDEEN 584, 586)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).&lt;/li&gt;
+&lt;li&gt;Höchstens 30 Personen, wie im Teilen-Link: Danach ist „+ Person hinzufügen“ gesperrt.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Tastatur, dunkle Seiten, Typ „Locals“&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Alt+Shift+J springt in die Top-Liste; dort blättern J/K, L ist 👍 und D ist 👎.&lt;/li&gt;
