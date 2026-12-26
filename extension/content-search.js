@@ -5,10 +5,13 @@
   const { getTrip, allListings, h, panel, copyText, settings, keys, REPORT_URL } = SMC;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
+  const G = window.StayMatchGlossary;
+  const tip = k => G.tip(k, I18n.lang());
 
   const FILTER_KEYS = ['rating', 'budget', 'beds', 'fav', 'lux', 'lowFees'];
   const filterLabel = k => ({ rating: t('search.filter.rating'), budget: t('search.filter.budget'), beds: t('search.filter.beds'), fav: t('search.filter.fav'), lux: t('search.filter.lux'), lowFees: t('search.filter.lowFees') })[k]; // Labels erst zur Anzeigezeit übersetzen
   const HELP_VIEWS = 5;
+  const ONBOARD = ['search.onboard.score', 'search.onboard.chips', 'search.onboard.save'];
   // R6-138: nur schreiben, wenn sich außer dem Zeitstempel etwas geändert hat. Nach 5 Minuten trotzdem (Ablauf der Sammlung,
   // Frische der Badge-Zahl). Schlüssel sortiert vergleichen: Chrome liefert gespeicherte Objekte mit anderer Reihenfolge zurück.
   const REWRITE_MS = 5 * 60e3;
@@ -18,6 +21,7 @@
   let lastSig = '', lastView = null, filters = {}, quick = { budgetNight: null, wishes: [] };
   let compareMode = false, flash = '';
   let cache = null; // R6-43: zuletzt gelesene Seite und Speicherstand; Chips bewerten nur daraus neu
+  let onboardStep = 0; // R7-704: welcher der drei Hinweise beim ersten Panel gerade dasteht
   let filtersOpen = false; // „Wünsche & Filter“ bleibt über Neuaufbauten und neue Suchen so, wie man es gelassen hat
   let rejected = null; // zuletzt im Panel abgelehnt (für „Rückgängig“)
   let wishNote = false; // R6-72: Wünsche aus dem Viertel-Finder haben die Auswahl im Panel ersetzt
@@ -30,9 +34,17 @@
   // Die Suche schreibt checkin/checkout, die Unterkunftsseite erwartet check_in/check_out.
   const ROOM_PARAMS = { check_in: ['check_in', 'checkin'], check_out: ['check_out', 'checkout'], adults: ['adults'], children: ['children'], infants: ['infants'], pets: ['pets'] };
   function roomUrl(id) {
+    // R7-710: von Hand gemerkte Unterkünfte (im Vergleich) verlinken auf ihre eigene Seite
+    const own = lastView?.items?.find(i => i.id === id && i.manual);
+    if (own) return own.url;
     const from = new URLSearchParams(location.search), u = new URL(`${location.origin}/rooms/${id}`);
     for (const [name, keys] of Object.entries(ROOM_PARAMS)) { const v = keys.map(k => from.get(k)).find(Boolean); if (v) u.searchParams.set(name, v); }
     return u.href;
+  }
+  async function nextHint() {
+    if (onboardStep < ONBOARD.length - 1) { onboardStep++; renderSearch(); SMC.say(t(ONBOARD[onboardStep])); return; } // Ansage über die dauerhafte Live-Region
+    onboardStep = 0;
+    await SMC.saveSetting({ onboarded: true });
   }
   // R7: eine Filterfunktion für Panel und Tests (rank.js); ohne bekanntes Budget sortiert „im Budget“ nichts aus
   // R5-175: Dealbreaker = gewählter Wunsch, der nachweislich nicht erfüllt ist. Unbekannt schließt nicht aus.
@@ -291,7 +303,7 @@
     const ranked = R.rankListings(listings, ctx);
     // R7 E: Merklisten von Freunden („Lena mag das“), nur aus dem, was du im Popup eingefügt hast
     const fl = stored.friendLikes || {};
-    for (const l of ranked) if (fl[l.id]?.length) l.rank.info.push(t('search.friendLikes', { names: fl[l.id].join(', '), n: fl[l.id].length }));
+    for (const l of ranked) if (fl[l.id]?.length) { const line = t('search.friendLikes', { names: fl[l.id].join(', '), n: fl[l.id].length }); l.rank.info.push(line); (l.rank.src ||= {})[line] = 'note'; }
     const centre = mapCentre(location.href);
     if (centre) for (const l of ranked) if (l.lat != null && l.lon != null) l.rank.info.push(t('search.mapDistance', { km: I18n.dec((window.StayMatchCore.distM(centre, l) / 1000).toFixed(1)) }));
     // R7 E: Zähler „heute bewertet“ fürs Popup (nur Zahlen, nie gesendet)
@@ -335,7 +347,7 @@
     // Auch bei Filteränderungen neu schreiben (lastView.saveLast), sonst empfiehlt das Popup weiter ausgefilterte Unterkünfte
     let savedLast = stored.lastSearch;
     lastView.saveLast = () => {
-      const next = { at: Date.now(), url: location.href, nights, people, order: shortlist(ranked, disliked).slice(0, 300).map(l => l.id), scores: shortlist(ranked, disliked).slice(0, 300).map(l => l.rank.score), centre, top: shortlist(ranked, disliked).slice(0, 10).map(l => ({ id: l.id, title: l.title, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, totalPrice: l.totalPrice, currency: l.currency, isTotal: !!l.isTotal, monthly: !!l.monthly, score: l.rank.score, why: l.rank.why, warn: warnings(l), stay: l.rank.stay, ppnPerson: l.rank.ppn?.person ?? null, image: l.image || null, lux: l.rank.luxury?.state === true, url: `${location.origin}/rooms/${l.id}` })) };
+      const next = { at: Date.now(), url: location.href, nights, people, order: shortlist(ranked, disliked).slice(0, 300).map(l => l.id), scores: shortlist(ranked, disliked).slice(0, 300).map(l => l.rank.score), centre, top: shortlist(ranked, disliked).slice(0, 10).map(l => ({ id: l.id, title: l.title, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, totalPrice: l.totalPrice, currency: l.currency, isTotal: !!l.isTotal, monthly: !!l.monthly, score: l.rank.score, why: l.rank.why, warn: warnings(l), stay: l.rank.stay, ppnPerson: l.rank.ppn?.person ?? null, image: l.image || null, lux: l.rank.luxury?.state === true, url: `${location.origin}/rooms/${l.id}`, ...(l.rank.src && Object.keys(l.rank.src).length ? { src: l.rank.src } : {}) })) };
       if (paused || unchanged(savedLast, next)) return;
       savedLast = next;
       chrome.storage.local.set({ lastSearch: next });
@@ -522,16 +534,17 @@
   function splitLines(l, extra) {
     const scam = t('rank.scam', { s: '' });
     const warn = noPrice(l, l.rank.warn).sort((a, b) => b.startsWith(scam) - a.startsWith(scam));
-    const why = noPrice(l, l.rank.why).map(x => ({ text: x }));
-    const bad = warn.map(x => ({ text: '⚠️ ' + x, cls: 'warn' }));
-    const info = [...(l.rank.info || []), ...extra].map(x => ({ text: x, cls: 'muted' }));
+    const src = x => l.rank.src?.[x] || 'search';
+    const why = noPrice(l, l.rank.why).map(x => ({ text: x, src: src(x) }));
+    const bad = warn.map(x => ({ text: '⚠️ ' + x, cls: 'warn', src: src(x) }));
+    const info = [...(l.rank.info || []), ...extra].map(x => ({ text: x, cls: 'muted', src: src(x) }));
     const good = why.slice(0, 3 - Math.min(1, bad.length));
     const top = [...good, ...bad.slice(0, 3 - good.length)];
     top.push(...info.slice(0, 3 - top.length));
     const rest = [...why, ...bad, ...info].filter(x => !top.includes(x));
     return { top, rest };
   }
-  const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null }, SMC.warnText(x.text))));
+  const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null, title: x.text === t('rank.proHost') ? tip('proHost') : null }, SMC.sourceIcon(x.src), SMC.warnText(x.text))));
 
   // R6-37: Lagezeile wie bei Hotels. Nur mit Koordinaten (sonst dist null); Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
   function distanceLine(area) {
@@ -608,6 +621,9 @@
     // R7-632: helle Nächte am Reiseziel: Wunsch „Verdunkelung“ vorschlagen (nur vorschlagen, nicht selbst setzen)
     const darkTip = XW.blackout && !quick.wishes.includes('blackout') && X.brightNights(latOf, P.searchParams(location.href).checkin)
       ? h('div', { class: 'row', style: 'align-items:center;gap:6px' }, h('span', { class: 'muted' }, t('search.darkHint')), h('button', { onclick: () => toggleWish('blackout') }, chip(t('search.darkAdd')))) : null;
+    // R7-668: im Sommer mit Gruppe (ab 3) den Grill vorschlagen (nur vorschlagen, nicht selbst setzen)
+    const grillTip = XW.grill && !quick.wishes.includes('grill') && ctx.people >= 3 && X.isSummer(latOf ?? hostLat, mon)
+      ? h('div', { class: 'row', style: 'align-items:center;gap:6px' }, h('span', { class: 'muted' }, t('search.grillHint')), h('button', { onclick: () => toggleWish('grill') }, chip(t('search.grillAdd')))) : null;
     // R7-639: Skiraum/Skibus nur im Winter oder in Bergregionen; Gewähltes bleibt immer abwählbar
     const inSeason = (k, w) => quick.wishes.includes(k) || (w.season === 'winter' ? winter : w.season === 'snow' ? winter || X.inMountains(latOf, at?.lon) : true);
     // Eigene Gewichte: Regler 0,5 bis 2 (1 = Standard), gespeichert in quick.weights, wirken auf alle Wertungen
@@ -710,6 +726,7 @@
       ctx.budgetFrom ? h('div', { class: 'muted' }, t('search.budget.converted', { from: R.money(ctx.budgetFrom.value, ctx.budgetFrom.currency), to: R.money(ctx.budget || ctx.budgetPerNight, ctx.budgetCurrency) })) : null,
       !trip?.budget && !quick.budgetNight && lastView.priceMax ? h('button', { onclick: () => setQuick({ budgetNight: lastView.priceMax, budgetMode: 'night', budgetTotal: null, budgetCurrency: pageCur }) }, t('search.budget.fromFilter', { v: `${lastView.priceMax}${pageCur ? ' ' + pageCur : ''}` })) : null,
       darkTip,
+      grillTip,
       h('details', { open: filtersOpen ? '' : null, ontoggle: e => { filtersOpen = e.target.open; } },
         h('summary', {}, activeCount ? t('search.filtersBox.active', { k: activeCount }) : t('search.filtersBox')),
       h('div', { class: 'chips', role: 'group', 'aria-label': t('search.wishes.aria') }, Object.entries(R.WISHES).map(([k, w]) => h('button', {
@@ -748,6 +765,9 @@
         h('button', { 'data-undo': '1', onclick: () => undoReject().catch(e => console.debug('StayMatch:', e)) }, t('search.vote.undo'))) : null,
       whyBox,
       top.length && compareMode ? cmpPick : null,
+      // R7-704: Kennenlernen beim ersten Panel, drei Hinweise nacheinander (Punkte, Chips, Merken), danach nie wieder
+      !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('div', {}, h('b', {}, t('search.onboard.head', { n: onboardStep + 1, of: ONBOARD.length })), t(ONBOARD[onboardStep])),
+        h('button', { 'data-key': 'onboard', onclick: nextHint }, t(onboardStep < ONBOARD.length - 1 ? 'search.onboard.next' : 'search.onboard.ok'))) : null,
       top.length && compareMode
         // scrollbar und per Tastatur fokussierbar: bei 150 % Textgröße läuft die Tabelle sonst aus dem Panel
         ? h('div', { class: 'cmp-scroll', role: 'region', tabindex: '0', 'aria-label': t('search.cmpTable.aria') }, h('table', {}, h('caption', { class: 'sr' }, t('search.cmpTable.caption')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, h('span', { class: 'sr' }, t('search.cmpTable.feature'))), cmp.map((l, i) => h('th', { scope: 'col' }, h('a', { href: roomUrl(l.id), target: '_blank', rel: 'noopener', style: 'color:inherit' }, thumb(l), `${place(l)}${cut(l.title || l.kind, 28)}`), l.rank.unsuitable ? h('div', { class: 'warn' }, t('search.notRecommended.short')) : null)))),
@@ -762,11 +782,11 @@
           // R6-38: untere Reihe auf dem Foto: Luxus links, Superhost/Gäste-Favorit rechts; wird es eng, stehen sie übereinander
           h('div', { class: 'tags' },
             l.rank.luxury?.state === true ? h('span', { class: 'lux', title: l.rank.luxury.words.join(', ') }, t('search.lux.badge') + (l.rank.luxury.words[0] ? ' · ' + l.rank.luxury.words[0] : '')) : null,
-            trustLabel(l) ? h('span', { class: 'trust' }, trustLabel(l)) : null)), l),
+            trustLabel(l) ? h('span', { class: 'trust', title: (l.badges || []).some(b => /favorit/i.test(b)) ? tip('favorite') : null }, trustLabel(l)) : null)), l),
         h('div', { class: 'meta' },
           h('a', { class: 'name', href: roomUrl(l.id), target: '_blank', rel: 'noopener', ...(i < 3 ? { title: `Alt+Shift+${i + 1}`, 'aria-keyshortcuts': `Alt+Shift+${i + 1}` } : {}) }, l.title || l.kind),
           h('button', { 'aria-label': t('search.showOnPage.aria', { title: l.title || l.kind }), title: t('search.showOnPage.title'), onclick: () => showOnPage(l.id) }, '📍'),
-          l.rating != null ? h('span', { class: 'stars', role: 'img', 'aria-label': starsLabel(l) }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`,
+          l.rating != null ? h('span', { class: 'stars', role: 'img', 'aria-label': starsLabel(l), title: tip('bayes') }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`,
             ratingWord(l.rating) ? h('span', { class: 'word' }, ratingWord(l.rating)) : null) : null),
         h('div', { class: 'muted' }, [l.kind, l.locality].filter(Boolean).join(' · '), l.wishlisted === true ? t('search.wishlisted') : ''),
         notRecommended(l) ? h('div', { class: 'warn' }, h('b', {}, notRecommended(l))) : null,
@@ -780,7 +800,7 @@
         // R6-12: „unbekannt“ sagen statt schweigen, aber nur, wenn nach Luxus gefragt ist; über den 3 Zeilen, damit es nie im Aufklapper verschwindet
         (quick.wishes.includes('luxury') || filters.lux) && l.rank.luxury?.state === null ? h('div', { class: 'muted lux-unknown' }, t('search.lux.unknown')) : null,
         voteButtons(l),
-        l.rank.priceLine?.warn ? h('div', { class: 'warn' }, SMC.warnText('⚠️ ' + l.rank.priceLine.text)) : null,
+        l.rank.priceLine?.warn ? h('div', { class: 'warn' }, SMC.sourceIcon(l.rank.src?.[l.rank.priceLine.text]), SMC.warnText('⚠️ ' + l.rank.priceLine.text)) : null,
         priceFixUi(l),
         cardLines(l, i),
         h('button', { 'data-sm': 'hide', 'aria-label': t('search.hide.aria', { title: l.title || l.kind }), onclick: () => setHidden([...lastView.hidden, l.id]).catch(e => console.debug('StayMatch:', e)) }, t('search.hide'))))
@@ -793,9 +813,9 @@
           h('button', { 'aria-label': t('search.second.aria', { title: i.title || t('search.place') }), onclick: async () => { await SMC.saveListing(i.id, { vote: 0, voteAt: Date.now() }); lastSig = ''; handleSearch().catch(e => console.debug('StayMatch:', e)); } }, t('search.second.back'))))) : null,
       morePage,
       pages > 1 ? h('div', { class: 'row' }, h('button', { onclick: async () => { await chrome.storage.local.remove('pool'); lastSig = ''; lastView = null; cache = null; SMC.route?.(); } }, t('search.clearPool'))) : null,
-      // R7 E: Kennenlernen beim ersten Panel, danach nie wieder
-      !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('b', {}, t('search.onboard.head')), t('search.onboard.text'),
-        h('button', { onclick: async () => { const { settings: st = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...st, onboarded: true } }); } }, t('search.onboard.ok'))) : null,
+      // R7-701: Glossar; aufklappbar, damit es auch ohne Maus erreichbar ist
+      h('details', { 'data-key': 'glossary' }, h('summary', { 'data-key': 'glossarysum' }, t('search.glossary')),
+        h('dl', { class: 'glossary' }, G.keys.map(k => { const e = G.entry(k, I18n.lang()); return [h('dt', {}, h('b', {}, e.term)), h('dd', {}, e.text)]; }))),
       lastView.help ? h('div', { class: 'muted' }, h('div', {}, t('search.paging')), h('div', {}, t('search.keys')),
         h('button', { onclick: async () => { lastView.help = false; renderSearch(); await chrome.storage.local.set({ hints: { off: true } }); } }, t('search.help.ok'))) : null,
       !trip ? h('div', { class: 'muted' }, t('search.tip.a'), h('a', { href: window.StayMatchCore.APP_URL, target: '_blank', rel: 'noopener' }, t('search.tip.b')), t('search.tip.c')) : null,

@@ -42,6 +42,8 @@ export function normalizeRows(fields, rows, bbox) {
   for (const r0 of rows) {
     if (r0.length !== fields.length) { stats.empty++; continue; }
     const r = r0.map(x => (x == null ? '' : x));
+    // R7-711: Öffnungszeiten braucht nur die Montags-Warnung (Museen, Galerien, Attraktionen), sonst spart die Datei den Platz
+    if ('opening_hours' in I && !/^(museum|gallery|attraction)$/.test(r[I.tourism])) r[I.opening_hours] = '';
     const lat = round(r[0], COORD_DIGITS), lon = round(r[1], COORD_DIGITS);
     if (!(lat >= s - m && lat <= n + m && lon >= w - m && lon <= e + m)) { stats.outside++; continue; }
     r[0] = lat; r[1] = lon;

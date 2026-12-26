@@ -42,6 +42,7 @@
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
     hints: hintList, scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
     reviewDup: obj, houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
+    manual: flag,
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
     booked: v => isObj(v) ? pick(BOOKED, v) : undefined,
@@ -100,7 +101,7 @@
     const all = Object.values(src);
     if (all.length > MAX_ENTRIES) throw new Error(t('imp.tooMany', { max: MAX_ENTRIES }));
     const entries = all.filter(v => isObj(v) && /^\d{1,20}$/.test(String(v.id ?? '')))
-      .map(v => migrateListing({ ...pick(LISTING_FIELDS, v), id: String(v.id), ...(isCdnImage(v.image) ? { image: String(v.image).slice(0, 1000) } : {}), ...(isRoomUrl(v.url) ? { url: String(v.url).slice(0, 1000) } : {}) }));
+      .map(v => migrateListing({ ...pick(LISTING_FIELDS, v), id: String(v.id), ...(isCdnImage(v.image) ? { image: String(v.image).slice(0, 1000) } : {}), ...(isRoomUrl(v.url) || (v.manual === true && /^https?:\/\//i.test(String(v.url))) ? { url: String(v.url).slice(0, 1000) } : {}) }));
     return { entries, skipped: all.length - entries.length, friendLikes: isObj(j.friendLikes) ? sanitizeDeep(j.friendLikes) : null, trip: isObj(j.trip) ? pick(TRIP_FIELDS, j.trip) : null };
   }
 
@@ -178,5 +179,5 @@
     reise: x => x === 'trip',
   };
 
-  root.StayMatchImport = { MAX_FILE_BYTES, MAX_ENTRIES, sanitizeDeep, readFileText, isQuotaError, get QUOTA_MSG() { return quotaMsg(); }, safeSet, cleanTags, SCHEMA, FORMAT, EXPORT_VERSION, migrateListing, migrateSettings, parseImport, mergeListing, applyImport, applyExtras, sanitizeListings, dropReviews, sanitizeTrip, localDay, WIPE, PRIVATE_FIELDS };
+  root.StayMatchImport = { MAX_FILE_BYTES, MAX_ENTRIES, sanitizeDeep, readFileText, isQuotaError, get QUOTA_MSG() { return quotaMsg(); }, safeSet, cleanTags, SCHEMA, FORMAT, EXPORT_VERSION, migrateListing, migrateSettings, parseImport, mergeListing, applyImport, applyExtras, sanitizeListings, dropReviews, sanitizeTrip, localDay, WIPE, PRIVATE_FIELDS, LISTING_FIELDS };
 })(typeof window !== 'undefined' ? window : globalThis);
