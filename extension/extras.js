@@ -552,6 +552,24 @@
     return { warn, info, plus };
   }
 
+  // ---------- Lage gegen die Werte aus dem Viertel-Finder (Backlog 413) ----------
+  // Airbnb zeigt die Lage nur ungefähr, darum „≈“ und 50-m-Schritte. Viertel haben nur eine Mitte, keine Grenzen.
+  const spot = p => ({ lat: p[0], lon: p[1] });
+  const metres = m => { const r = Math.max(50, Math.round(m / 50) * 50); return r >= 1000 ? `${I18n.dec((r / 1000).toFixed(1))} km` : `${r} m`; };
+  const MID_M = 400, EDGE_M = 700, AREA_MAX_M = 2000, STRIP_SHOW_M = 3000, STRIP_LOUD_M = 250;
+  // → { line, warn } (beide ggf. null). area = R.areaFor(listing, trip.areas); claims = Versprechen aus der Beschreibung
+  function locationNote(listing, trip, area, claimed) {
+    const none = { line: null, warn: null };
+    if (listing.lat == null || listing.lon == null || !area || area.approx || area.lat == null) return none;
+    const d = distM(listing, area);
+    if (d > AREA_MAX_M) return none;
+    let line = tr(`extras.loc.${d <= MID_M ? 'mid' : d <= EDGE_M ? 'in' : 'edge'}`, { name: area.name, d: metres(d) });
+    const s = trip?.places?.strip ? distM(listing, spot(trip.places.strip)) : null;
+    if (s != null && s <= STRIP_SHOW_M) line += tr('extras.loc.strip', { d: metres(s) });
+    const quiet = (claimed || []).includes(claimLabel('quiet'));
+    return { line, warn: quiet && s != null && s <= STRIP_LOUD_M ? tr('extras.loc.quietClaim', { d: metres(s) }) : null };
+  }
+
   // ---------- Wünsche, die erst die Unterkunftsseite prüfen kann (Ausstattung) ----------
   // check(x) bekommt die gespeicherten roomExtras; true/false/null. false nur, wenn die Ausstattung gelesen wurde.
   const has = k => x => (x?.features?.[k] ? true : x?.amenRead ? false : null);
@@ -1052,6 +1070,6 @@
     advanceText,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
-    roomExtras, roomNotes, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
+    roomExtras, roomNotes, locationNote, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

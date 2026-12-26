@@ -774,8 +774,32 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas }) {
-    return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
+  // Orte fürs Plugin (Unterkunftsseite): Partymeile = Bar mit den meisten Bars im Umkreis von 200 m (mindestens STRIP_MIN),
+  // gesucht rund um die besten Viertel.
+  const PLACES_M = 1200, PLACES_AREAS = 12, STRIP_M = 200, STRIP_MIN = 8;
+  const at = p => [+p.lat.toFixed(5), +p.lon.toFixed(5)];
+  function partyStrip(pois) {
+    const size = 0.0025, cells = new Map(), key = (y, x) => y + ',' + x; // Zellen größer als STRIP_M, darum reichen die Nachbarn
+    for (const p of pois) { const k = key(Math.floor(p.lat / size), Math.floor(p.lon / (size * 2))); (cells.get(k) || cells.set(k, []).get(k)).push(p); }
+    let best = null, most = STRIP_MIN - 1;
+    for (const p of pois) {
+      const y = Math.floor(p.lat / size), x = Math.floor(p.lon / (size * 2));
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const o of cells.get(key(y + dy, x + dx)) || []) if (distM(p, o) <= STRIP_M) n++;
+      if (n > most) { most = n; best = p; }
+    }
+    return best;
+  }
+  function placesOf({ areas, pois }) {
+    if (!pois || !pois.length || !areas.length) return undefined;
+    const top = [...areas].sort((a, b) => b.group.total - a.group.total).slice(0, PLACES_AREAS);
+    const near = pois.filter(p => top.some(a => Math.abs(a.lat - p.lat) < 0.02 && distM(a, p) <= PLACES_M));
+    const strip = partyStrip(near.filter(p => p.cat === 'party'));
+    return { ...(strip ? { strip: at(strip) } : {}) };
+  }
+  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, pois }) {
+    const places = placesOf({ areas, pois });
+    return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes, ...(places ? { places } : {}),
       areas: areas.map(a => {
         const j = a.group.scores.indexOf(a.group.min);
         return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };
