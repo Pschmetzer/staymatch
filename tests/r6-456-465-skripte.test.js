@@ -35,6 +35,23 @@ test('deploy.sh bricht bei einem Commit ab, der nicht auf origin/main liegt', { 
   assert.match(r.stderr, /nicht auf origin\/main/);
 });
 
+test('deploy.sh: alter Host in Live-HTML, robots.txt oder Sitemap bricht den Smoke-Test ab (R7-268)', { skip: process.platform === 'win32' }, () => {
+  const block = /^# Host im Live-Inhalt[\s\S]*?\n\n/m.exec(fs.readFileSync(path.join(root, 'scripts', 'deploy.sh'), 'utf8'));
+  assert.ok(block, 'Host-Prüfung fehlt in scripts/deploy.sh');
+  const web = (f) => fs.readFileSync(path.join(root, 'web', f), 'utf8');
+  const live = { '/': web('index.html'), '/robots.txt': web('robots.txt'), '/sitemap.xml': web('sitemap.xml') };
+  const smoke = (pages) => spawnSync('sh', ['-c', `SITE=https://x.invalid
+fail() { echo "$1" >&2; exit 1; }
+curl() { case "$2" in "$SITE/") printf %s "$HOME_PAGE";; */robots.txt) printf %s "$ROBOTS";; */sitemap.xml) printf %s "$SITEMAP";; esac; }
+${block[0]}`], { encoding: 'utf8', env: { ...process.env, HOME_PAGE: pages['/'], ROBOTS: pages['/robots.txt'], SITEMAP: pages['/sitemap.xml'] } });
+  const ok = smoke(live);
+  assert.equal(ok.status, 0, ok.stderr);
+  for (const p of Object.keys(live)) {
+    const stale = smoke({ ...live, [p]: live[p].replaceAll('staymatch.pro', 'staymatch-tau.vercel.app') });
+    assert.equal(stale.status, 1, `veralteter Stand unter ${p} fiel nicht auf`);
+  }
+});
+
 const run = (script, cwd, args = []) => spawnSync(process.execPath, [path.join(root, '.github', 'scripts', script), ...args], { cwd, encoding: 'utf8' });
 const page = (head = '', body = '<h1>x</h1>') => `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>t</title><meta name="viewport" content="width=device-width">${head}</head><body>${body}</body></html>`;
 const SEO = '<link rel="canonical" href="https://staymatch.pro/"><meta name="description" content="d">';

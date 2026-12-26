@@ -79,6 +79,11 @@ done
 curl -s "$SITE/" | grep -q 'site\.css?v=' || fail "Startseite verweist nicht auf site.css?v= (wurde dist/ deployt?)"
 curl -s "$SITE/app" | grep -q 'app\.js?v=' || fail "/app verweist nicht auf app.js?v= (wurde dist/ deployt?)"
 
+# Host im Live-Inhalt: Ein veralteter Stand (alte Domain in canonical, robots.txt, Sitemap) darf nicht als „Deploy ok“ durchgehen
+curl -s "$SITE/" | grep -q 'canonical" href="https://staymatch\.pro/"' || fail "Startseite: canonical zeigt nicht auf https://staymatch.pro/"
+curl -s "$SITE/robots.txt" | grep -q '^Sitemap: https://staymatch\.pro/sitemap\.xml' || fail "robots.txt nennt nicht die Sitemap unter https://staymatch.pro/"
+curl -s "$SITE/sitemap.xml" | grep -q '<loc>https://staymatch\.pro/</loc>' || fail "sitemap.xml listet nicht https://staymatch.pro/"
+
 want=$(node -p "require('./extension/manifest.json').version")
 zip=$(mktemp); trap 'rm -f "$zip"' EXIT # unzip braucht eine Datei, keine Pipe
 curl -s -o "$zip" "$SITE/staymatch-plugin.zip"
