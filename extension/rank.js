@@ -316,12 +316,13 @@
     private: { get label() { return t('rank.wish.private.label'); }, ok: null, get no() { return t('rank.wish.private.no'); }, check: l => l.pro === true ? false : null }, // „privat“ ist nie sicher
   };
   function wishScore(l, wishes, ctx) {
-    const hit = [], miss = [];
+    const hit = [], miss = [], fromPage = []; // fromPage: Treffer und Fehltreffer, die aus der Unterkunftsseite stammen (R7-703)
     let less = 0; // Abzug von den Treffern: Luxus zählt nach Stufe (0,85 bis 1), nicht nur ja/nein
     for (const k of (wishes || []).filter(k => WISHES[k])) {
       const r = WISHES[k].check(l, ctx);
       const ok = typeof WISHES[k].ok === 'function' ? WISHES[k].ok(l, ctx) : WISHES[k].ok;
-      if (r === true && ok) { hit.push(ok); if (k === 'luxury') less += 0.5 - luxuryInfo(l, ctx).level / 2; }
+      const paged = k === 'luxury' && !!ctx?.known?.get?.(l.id)?.luxuryAmenities?.length;
+      if (r === true && ok) { if (paged) fromPage.push(ok); hit.push(ok); if (k === 'luxury') less += 0.5 - luxuryInfo(l, ctx).level / 2; }
       else if (r === false) miss.push(WISHES[k].no);
     }
     // R7 E: Ausstattungs-Wünsche (extras.js) zählen nur für Unterkünfte, deren Seite du geöffnet hast
@@ -330,10 +331,10 @@
       const x = ctx?.known?.get?.(l.id)?.extra;
       // R7-603: mit Assistenzhund ist „keine Haustiere“ kein Nachteil
       const r = k === 'pets' && root.StayMatchExtras.assistance(wishes) && XW[k].check(x, l) === false ? null : XW[k].check(x, l);
-      if (r === true) hit.push(XW[k].ok); else if (r === false && XW[k].no) miss.push(XW[k].no);
+      if (r === true) { hit.push(XW[k].ok); fromPage.push(XW[k].ok); } else if (r === false && XW[k].no) { miss.push(XW[k].no); fromPage.push(XW[k].no); }
     }
     const known = hit.length + miss.length;
-    return { value: known ? (hit.length - less) / known : null, hit, miss };
+    return { value: known ? (hit.length - less) / known : null, hit, miss, fromPage };
   }
   // Wünsche, die sich erst auf der Unterkunftsseite aus Bewertungs-Stichworten prüfen lassen
   // [Anzeigename, Kennungen]: Index 0 ist ein Getter (Sprache zur Anzeigezeit)
@@ -541,6 +542,7 @@
     const pe = resolvePeople(ctx), people = pe.people, solo = people === 1;
     // R5-99: Befunde von der Unterkunftsseite (Betrugs-Signale, Bewertungstexte, datierte Bewertungen) gelten auch in der Suche
     const kn = ctx.known?.get?.(l.id);
+    const scamFromPage = !l.scamSignals && !!kn?.scamSignals, dupFromPage = !l.reviewTexts && !l.reviewDup && !!(kn?.reviewTexts || kn?.reviewDup);
     if (kn) l = { ...l, scamSignals: l.scamSignals || kn.scamSignals, reviewTexts: l.reviewTexts || kn.reviewTexts, reviewDup: l.reviewDup || kn.reviewDup };
     const wish = wishScore(l, ctx.wishes, ctx);
     const area = areaFor(l, ctx.areas);
@@ -592,6 +594,9 @@
     const hintWarn = known?.hints?.length ? H().warnings(known.hints).map(x => x.replace(/^⚠️\s*/, '')) : [];
 
     const why = [], warn = [], info = [], unsuitableReasons = [], short = { why: [], warn: [] };
+    // R7-703: Quelle je Begründungszeile. Ohne Eintrag stammt sie von der Suchseite; sonst 'room' | 'note' | 'finder'
+    const src = {};
+    const from = (kind, line) => { src[line] = kind; return line; };
     let adjust = 0;
     // R6-123: die eine Preiszeile (steht in why oder warn); das Panel zeigt genau diese als Preis
     let priceLine = null;
@@ -601,14 +606,14 @@
     if (thin) { adjust -= thin; info.push(t('rank.thin', { have: breakdown.length, of: solo ? 5 : 6, n: thin })); }
     const disliked = !!ctx.disliked?.has(l.id);
 
-    if (area) { why.push(t('rank.area.why', { name: area.name, total: area.total, who: t(solo ? 'rank.area.you' : 'rank.area.group'), approx: area.approx ? t('rank.area.approxSuffix') : '' })); short.why.push(t('rank.area.short', { total: area.total })); }
-    if (area?.approx) warn.push(t('rank.area.approx'));
-    else if (area?.nearBorder) info.push(t('rank.area.border'));
-    if (!solo && area?.minName && area.min < 40) warn.push(t('rank.area.minName', { name: area.minName, min: area.min }));
+    if (area) { why.push(from('finder', t('rank.area.why', { name: area.name, total: area.total, who: t(solo ? 'rank.area.you' : 'rank.area.group'), approx: area.approx ? t('rank.area.approxSuffix') : '' }))); short.why.push(t('rank.area.short', { total: area.total })); }
+    if (area?.approx) warn.push(from('finder', t('rank.area.approx')));
+    else if (area?.nearBorder) info.push(from('finder', t('rank.area.border')));
+    if (!solo && area?.minName && area.min < 40) warn.push(from('finder', t('rank.area.minName', { name: area.minName, min: area.min })));
     // A10: Zufriedenheit je Mitreisendem (nur wenn Namen und Werte zusammenpassen, sonst nichts erfinden)
     const who = Array.isArray(ctx.travellers) ? ctx.travellers : [];
     if (!solo && !area?.approx && Array.isArray(area?.scores) && who.length > 1 && who.length === area.scores.length)
-      info.push(t('rank.area.each', { list: who.map((n, i) => `${n || t('rank.area.person', { n: i + 1 })} ${area.scores[i]}`).join(' · ') }));
+      info.push(from('finder', t('rank.area.each', { list: who.map((n, i) => `${n || t('rank.area.person', { n: i + 1 })} ${area.scores[i]}`).join(' · ') })));
     if (l.rating != null) {
       // R7: Note aus dem aria-label hat keine Anzahl: nicht „bei 0 Bewertungen“
       const txt = l.reviewCount != null ? t('rank.rating.count', { r: sepNum(l.rating, 2), n: l.reviewCount }) : t('rank.rating.nocount', { r: sepNum(l.rating, 2) });
@@ -616,11 +621,11 @@
       (parts.rating < 0.35 ? short.warn : short.why).push(`⭐ ${sepNum(l.rating, 2)}`);
     } else if (l.isNew) { warn.push(t('rank.rating.new')); short.warn.push(t('rank.rating.newShort')); }
     else { warn.push(t('rank.rating.unread')); short.warn.push(t('rank.rating.unreadShort')); }
-    for (const x of wish.hit) why.push(`✓ ${x}`);
-    for (const x of wish.miss) { warn.push(t('rank.wish.miss', { x })); short.warn.push(x); }
+    for (const x of wish.hit) why.push(wish.fromPage.includes(x) ? from('room', `✓ ${x}`) : `✓ ${x}`);
+    for (const x of wish.miss) { const line = t('rank.wish.miss', { x }); warn.push(wish.fromPage.includes(x) ? from('room', line) : line); short.warn.push(x); }
     const fake = fakeReviewHint(l);
-    if (fake) warn.push(fake);
-    warn.push(...scamWarnings(l));
+    if (fake) warn.push(dupFromPage && fake === t('rank.fake.dup') ? from('room', fake) : fake);
+    warn.push(...scamWarnings(l).map(x => (scamFromPage ? from('room', x) : x)));
 
     // Preis: Beschriftung je nach Gesamt- oder Nachtpreis; Pro-Kopf immer auf die Reisesumme bezogen
     if (l.totalPrice != null) {
@@ -650,7 +655,7 @@
       if (ctx.priceUnsure) warn.push(t('rank.price.flex'));
       if (l.priceExcluded) warn.push(t('rank.price.excluded'));
       else if (l.priceImplausible) warn.push(t('rank.price.implausible'));
-      if (l.priceFixed) info.push(t('rank.price.fixed', { p: money(l.totalPrice, l.currency) }));
+      if (l.priceFixed) info.push(from('note', t('rank.price.fixed', { p: money(l.totalPrice, l.currency) })));
       if (l.unitGuessed) warn.push(t('rank.price.unitGuessed'));
       if (l.priceStale) warn.push(t('rank.price.stale'));
       if (l.multiUnit) warn.push(t('rank.price.multi'));
@@ -674,7 +679,7 @@
 
     // Bäder, Unterkunftsart, gewerblicher Gastgeber (Nr. 573–575). Kleine Abzüge, keine Teile der Gewichtung.
     if (people && l.baths != null && people / l.baths > 4) { warn.push(t('rank.baths.few', { n: l.baths, b: sepNum(l.baths), people })); short.warn.push(t('rank.baths.fewShort')); adjust -= 4; }
-    if (fewPhotos(known?.photoCount, ctx.wishes)) warn.push(t('rank.photos.few', { n: known.photoCount })); // R6-29: nur Hinweis, kein Abzug
+    if (fewPhotos(known?.photoCount, ctx.wishes)) warn.push(from('room', t('rank.photos.few', { n: known.photoCount }))); // R6-29: nur Hinweis, kein Abzug
     const kind = String(l.kind || '');
     // Bei einer Person bleiben Hinweise zur Art, aber „Privatzimmer für 1“ ist kein Mangel
 
@@ -698,11 +703,11 @@
     if (ctx.ratingMedian && l.rating != null && (l.reviewCount || 0) >= 5 && l.rating < ctx.ratingMedian - 0.1) info.push(t('rank.rating.below', { r: sepNum(l.rating, 2), m: sepNum(ctx.ratingMedian, 2) }));
     if (people === 2 && l.bedKinds && !l.bedKinds.double && (l.bedKinds.single || 0) >= 2) { warn.push(t('rank.singles')); short.warn.push(t('rank.singlesShort')); }
     if (assumption) info.push(assumption);
-    if (ctx.seen?.has(l.id)) info.push(t('rank.seen'));
-    if (disliked) warn.push(t('rank.disliked'));
-    if (pe.mismatch) warn.push(t('rank.people', { airbnb: pe.mismatch.airbnb, trip: pe.mismatch.trip }));
+    if (ctx.seen?.has(l.id)) info.push(from('room', t('rank.seen')));
+    if (disliked) warn.push(from('note', t('rank.disliked')));
+    if (pe.mismatch) warn.push(from('finder', t('rank.people', { airbnb: pe.mismatch.airbnb, trip: pe.mismatch.trip })));
 
-    for (const x of hintWarn) warn.push(t('rank.hintWarn', { x }));
+    for (const x of hintWarn) warn.push(from('room', t('rank.hintWarn', { x })));
 
     let score = Math.round(base) + adjust;
     // R5-107: kein Extra-Bonus für Favorit/Superhost: steckt schon in der Note und würde doppelt zählen
@@ -715,7 +720,7 @@
     const night = perNight(l, ctx.nights);
     const ppn = { night: night == null ? null : Math.round(night), person: night != null && people > 1 ? Math.round(night / people) : null };
     return {
-      score, parts, area, why, warn, info, priceLine, ppn,
+      score, parts, area, why, warn, info, src, priceLine, ppn,
       plain: plainReasons(l, { parts, area, wish, noBudget, scam: scamWarnings(l).length > 0, fake, visit: hintWarn.length > 0, disliked }),
       stay: total == null ? null : Math.round(total), stayEstimated: estimate != null, assumption,
       disliked, unsuitable, unsuitableReasons, badgeReason,
