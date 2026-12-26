@@ -461,12 +461,33 @@
       returnFocus: () => [...(SMC.rootOf('sm-search')?.querySelectorAll('[data-shot]') || [])].find(b => b.getAttribute('data-shot') === String(l.id)),
     });
   }
+  // R7-688: Bildbeschreibungen nur im Speicher, je Foto-Adresse (bei anderem Titelbild gilt die alte nicht mehr)
+  const altTexts = new Map();
+  const altFor = l => altTexts.has(l.image) ? t('ai.alt.text', { text: altTexts.get(l.image) }) : '';
+  function altBox(top) {
+    const prompt = window.StayMatchPrompts?.altText;
+    const items = top.slice(0, 3).map((l, i) => ({ id: l.id, url: l.image, rank: i + 1, title: cut(l.title || l.kind || t('search.place'), 40) })).filter(x => x.url);
+    if (!AI?.supported('LanguageModel') || !prompt || !items.length || settings.blind || settings.panelPhotos === false) return null;
+    const run = async (d, o) => {
+      const r = await AI.askPhotos(prompt, d.items.map(x => P.sizedImage(x.url, 720)), o);
+      if (r.status !== 'done') return r;
+      for (const x of r.value) altTexts.set(d.items[x.n - 1].url, x.value);
+      // schon gezeigte Karten nachziehen, ohne das Panel neu zu bauen (Fokus bleibt)
+      for (const x of d.items) {
+        const img = SMC.rootOf('sm-search')?.querySelector(`[data-shot="${CSS.escape(String(x.id))}"]`)?.parentElement?.querySelector('img');
+        if (img && altTexts.has(x.url)) img.alt = t('ai.alt.text', { text: altTexts.get(x.url) });
+      }
+      return r;
+    };
+    const view = list => h('ul', {}, list.map(x => h('li', {}, h('b', {}, `${items[x.n - 1].rank}. ${items[x.n - 1].title}: `), t('ai.alt.text', { text: x.value }))));
+    return AI.box({ h, id: 'ai-alt', label: t('ai.alt.label'), data: { items }, view, run });
+  }
   function photo(l) {
     const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
     if (!l.image || settings.blind || settings.panelPhotos === false) return [tile];
     // R6-27: Klick auf das Foto öffnet die große Ansicht; ohne weitere Fotos und mit kaputtem Bild gibt es nichts zu öffnen
     const open = h('button', { type: 'button', class: 'shot', 'data-shot': l.id, 'aria-label': t('photo.open', { title: l.title || l.kind || '' }), onclick: () => openPhotos(l) });
-    const img = image(l.image, 720, { alt: '', loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
+    const img = image(l.image, 720, { alt: altFor(l), loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
     return [tile, img, open];
   }
 
@@ -777,6 +798,7 @@
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
       top.length ? translatedCopy(top) : null,
+      top.length && !compareMode ? altBox(top) : null,
       flash ? h('div', { class: 'muted' }, flash) : null,
       AI?.notice(h),
       rejected ? h('div', { class: 'row', style: 'align-items:center' }, h('span', { class: 'muted' }, t('search.vote.rejected', { title: cut(rejected.title, 40) })),

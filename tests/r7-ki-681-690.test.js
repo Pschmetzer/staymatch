@@ -127,3 +127,21 @@ test('R7-687: nicht lesbare Fotos ergeben eine Fehlermeldung statt „nichts ges
   assert.match(root().textContent, /Noch einmal/);
   assert.doesNotMatch(root().textContent, /Auf den Fotos nichts/);
 });
+
+test('R7-688: Alt-Texte für die Top-3-Titelbilder, als automatisch erzeugt gekennzeichnet', { skip }, async () => {
+  const cards = D.DEFAULT.map(c => ({ ...c }));
+  const page = D.makePage({ body: D.searchBody(cards), chrome: D.chromeMock({}), scripts: [] });
+  fakeModel(page.w, 'Ein helles Schlafzimmer.');
+  page.w.CSS = { escape: s => s };
+  for (const f of D.CONTENT_SCRIPTS) page.w.eval(D.src(f));
+  const loaded = [];
+  page.w.StayMatchAI.loadImage = async url => { loaded.push(url); return {}; };
+  const root = () => D.shadow(page.doc, 'sm-search');
+  await D.until(() => root() && button(root(), /Fotos der Top 3 beschreiben/));
+  assert.ok(button(root(), /Fotos der Top 3 beschreiben/));
+  button(root(), /Fotos der Top 3 beschreiben/).click();
+  await D.until(() => /Automatisch erzeugt: Ein helles Schlafzimmer/.test(root().textContent));
+  assert.match(root().textContent, /Automatisch erzeugt: Ein helles Schlafzimmer/);
+  assert.ok(loaded.length >= 1 && loaded.length <= 3);
+  assert.equal(root().querySelector('.ph img').alt, 'Automatisch erzeugt: Ein helles Schlafzimmer.');
+});

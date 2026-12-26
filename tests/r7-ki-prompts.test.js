@@ -115,6 +115,14 @@ test('R7-687: ein Foto je Anfrage als Bild-Eingabe; nur echtes true zählt', () 
   assert.equal(P.parse('ein Schreibtisch'), null);
 });
 
+test('R7-688: ein kurzer Satz je Foto in der Sprache der Oberfläche', () => {
+  const P = load('alt-text.js');
+  assert.match(P.build({ image: {} }, 'en').options.initialPrompts[0].content, /in English/);
+  assert.equal(P.parse('„Ein Schlafzimmer mit Doppelbett.“\n'), 'Ein Schlafzimmer mit Doppelbett.');
+  assert.equal(P.parse(''), null);
+  assert.equal(P.parse('x'.repeat(300)), null);
+});
+
 test('R7-698: jeder Prompt ist eine eigene Datei, im Manifest, dokumentiert und getestet; ai.js und die Panels enthalten keinen', () => {
   const fs = require('node:fs');
   const root = path.join(__dirname, '..');

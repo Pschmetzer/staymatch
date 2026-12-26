@@ -113,6 +113,7 @@
         "prompts/house-rules.js",
         "prompts/ask-listing.js",
         "prompts/photo-check.js",
+        "prompts/alt-text.js",
         "content-common.js",
         "content-search.js",
         "content-listing.js"
