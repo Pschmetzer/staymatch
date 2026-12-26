@@ -335,6 +335,15 @@
     'Reise-DNA übernommen.': 'Travel DNA applied.',
     'Verlauf löschen': 'Delete history',
     'Der Verlauf (Stadt, Anreisetag, Gewichte) bleibt in diesem Browser.': 'The history (city, arrival day, weights) stays in this browser.',
+    'Gemerkte Freunde': 'Saved friends',
+    'Wen merken?': 'Whom to save?',
+    '⭐ Als Freund merken': '⭐ Save as friend',
+    'Freunde-Profile': 'Friend profiles',
+    'eigene Werte': 'custom values',
+    'Noch niemand gemerkt.': 'Nobody saved yet.',
+    '{name} hinzugefügt.': '{name} added.',
+    '{name} vergessen': 'Forget {name}',
+    '{name} gemerkt.': '{name} saved.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

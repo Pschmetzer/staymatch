@@ -377,7 +377,7 @@ Ideen dazu:
 319. ✅ 🟢 Viertel-Wettbewerb: Freunde tippen, welches Viertel gewinnt. (S) Status: PR – „Tippspiel“ unter den Ergebnissen: Tipps reisen per Link ohne Server, „Auflösen“ vergleicht mit Platz 1 [dc-task:2215816447]
 320. ✅ 🟢 Gamification: Badges für Reisen, Bewertungen, Abstimmungen. (S) Status: PR – Abzeichen für Reisen, Abstimmungen und Bewertungen unter den Ergebnissen, nur lokal gezählt [dc-task:3401679242]
 321. ✅ 🟢 „Reise-DNA“: Profil, das über viele Reisen lernt. (M) Status: PR – „Reise-DNA“: Schnitt eurer Wünsche ab drei Reisen, als Wünsche übernehmbar, Verlauf nur lokal und löschbar [dc-task:1020451184]
-322. 🟢 Freunde-Profile wiederverwenden („Lena ist immer Party“). (S)
+322. ✅ 🟢 Freunde-Profile wiederverwenden („Lena ist immer Party“). (S) Status: PR – „Freunde-Profile“: einzelne Personen merken und mit einem Antippen wieder dazuholen [dc-task:2847156581]
 323. 🟢 Empfehlungen von Freunden, die schon dort waren. (M)
 324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L)
 325. 🟢 Kurzvideo-Export (Reel) der Top-3-Viertel für den Gruppenchat (OpenMontage). (M)
@@ -593,7 +593,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 490. 🟢 Kalender-Export (`.ics`) für Check-in, Check-out, Reservierungen. (S)
 491. 🟢 Offline-Karte des Viertels für unterwegs (PWA). (M)
 492. 🟢 Reise-Rückblick: „Wie zufrieden wart ihr?“ lernt für die nächste Reise. (M)
-493. 🟢 Freunde-Profile speichern („Lena ist immer Party“). (S)
+493. ✅ 🟢 Freunde-Profile speichern („Lena ist immer Party“). (S) Status: PR – „Freunde-Profile“: einzelne Personen merken und mit einem Antippen wieder dazuholen [dc-task:2847156581]
 494. 🟢 Mehrere Reisen verwalten und vergleichen („Barcelona vs. Lissabon“). (M)
 495. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ liefert Städte nach Gruppe, Budget und Monat. (L)
 496. ✅ 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M) Status: PR – „Wir wissen noch nicht wohin“: Stimmung wählen, das Budget grenzt die Preislage ein, die App wählt unter den drei besten Vorab-Städten [dc-task:2323995436]
