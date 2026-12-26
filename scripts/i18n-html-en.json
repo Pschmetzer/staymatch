@@ -13,6 +13,9 @@
  ],
  "map": {
   "nur Schnitt": "average only",
+  "Gruppenwert": "Group score",
+  "Unzufriedenste Person und Schnitt (Standard)": "Least happy person and average (default)",
+  "Nash: alle Zufriedenheiten multipliziert": "Nash: all satisfactions multiplied",
   "Ansicht wählen": "Choose view",
   "Liste": "List",
   "Karte": "Map",

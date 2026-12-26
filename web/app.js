@@ -19,7 +19,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { if (!store.warned) { store.warned = 1; const m = document.getElementById('shareMsg'); if (m) m.textContent = t('Dein Browser speichert gerade nichts (privater Modus?). Nutze den Teilen-Link, um deine Eingaben zu behalten.'); } return false; } },
 };
 const clone = o => JSON.parse(JSON.stringify(o));
-// R6-224: Live-Regionen nur bei neuem Inhalt beschreiben, sonst liest der Screenreader denselben Satz nach jedem Regler-Zug
+// R6-224: Live-Regionen nur bei neuem Inhalt beschreiben
 const say = (el, txt) => { if (el.textContent !== txt) el.textContent = txt; };
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const { escapeHtml } = SM;
@@ -47,7 +47,7 @@ function renderWishes() {
   syncLuxSort(); suiteHint();
   document.querySelectorAll('#wishes input[type=checkbox]').forEach(cb => {
     cb.checked = wishes.includes(cb.value);
-    cb.onchange = () => { wishes = WISH_KEYS.filter(k => document.querySelector(`#wishes input[value="${k}"]`)?.checked); store.set('sm_wishes', wishes); syncLuxSort(); suiteHint(); wishesChanged(); if (lastView) compute(); }; // R6-179: Wunsch wirkt sofort sichtbar (wishesChanged: Kopf/Budget/Liste; compute rechnet neu und speichert die Reise)
+    cb.onchange = () => { wishes = WISH_KEYS.filter(k => document.querySelector(`#wishes input[value="${k}"]`)?.checked); store.set('sm_wishes', wishes); syncLuxSort(); suiteHint(); wishesChanged(); if (lastView) compute(); }; // R6-179
   });
 }
 // Manche Wünsche ändern auch hier etwas (Budget-Hinweis, Liste), nicht nur im Plugin
@@ -73,7 +73,7 @@ const UNDO_MAX = 5, undoStack = [];
 let undoTimer = null, undoSticky = false;
 // full: auch Wünsche, Fairness und Formular sichern (Teilen-Link); bleibt dann bis zur nächsten eigenen Änderung
 function offerUndo(msg, full) {
-  undoStack.push({ msg, people: clone(people), ...(full && { wishes: [...wishes], fairness, form: formState() }) });
+  undoStack.push({ msg, people: clone(people), ...(full && { wishes: [...wishes], fairness, mode: SM.getMode(), form: formState() }) });
   if (undoStack.length > UNDO_MAX) undoStack.shift();
   undoSticky = !!full; $('undoMsg').textContent = msg; $('undo').hidden = false;
   armUndo();
@@ -100,7 +100,7 @@ function undo() {
   people = u.people.map(SM.cleanPerson).filter(Boolean);
   if (u.form) {
     wishes = u.wishes; store.set('sm_wishes', wishes); renderWishes();
-    fairness = u.fairness; store.set('sm_fair', fairness); updateFair();
+    fairness = u.fairness; store.set('sm_fair', fairness); updateFair(); SM.useMode?.(u.mode);
     applyForm(u.form); syncMin(false); saveForm(); updateBudget();
   }
   save(); renderPeople();
@@ -1499,6 +1499,7 @@ function applyShared(s, msg) {
     people = s.people;
     if (s.wishes) { wishes = cleanWishes(s.wishes); store.set('sm_wishes', wishes); renderWishes(); } // alte Links ohne Wünsche bleiben gültig
     if (s.fairness != null) { fairness = s.fairness; store.set('sm_fair', fairness); updateFair(); }
+    SM.useMode?.(s.mode);
     applyForm(s.form); mapPending = s.map; linkFavs = { c: s.form.c, keys: s.favs };
     if (s.form.i && s.form.i < ymd(new Date())) { sharedPast = true; $('undoMsg').textContent += ' ' + t('Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.'); } // der Hinweis bleibt im Rückgängig-Feld stehen, auch wenn die Suche die Statuszeile überschreibt
     syncMin(false);

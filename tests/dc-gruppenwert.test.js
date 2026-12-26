@@ -1,0 +1,31 @@
+// Gruppenwertung: Nash (dc-task:4246448589) und weitere Regeln
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const SM = (require('../web/scoring.js'), globalThis.StayMatch);
+require('../web/insights.js');
+const people = n => Array.from({ length: n }, (_, i) => ({ name: 'P' + i }));
+test.afterEach(() => SM.setMode(''));
+
+test('Nash: Unglück wird stärker bestraft als im Schnitt, aber alle zählen', () => {
+  SM.setMode('nash');
+  assert.equal(SM.combine([64, 64], people(2)).total, 64);
+  assert.equal(SM.combine([100, 25], people(2)).total, 50); // Schnitt wäre 63
+  assert.ok(SM.combine([100, 100, 25], people(3)).total > SM.combine([100, 25, 25], people(3)).total);
+  assert.equal(SM.combine([0, 0], people(2)).total, 0);
+});
+
+test('Standard bleibt 60 % unzufriedenste Person und 40 % Schnitt; unbekannte Rechenart zählt als Standard', () => {
+  SM.setMode('quatsch');
+  assert.equal(SM.getMode(), '');
+  assert.equal(SM.combine([100, 25], people(2), 0.6).total, 40);
+});
+
+test('Nash: Teilen-Link behält die Rechenart, Fairness-Streifen entfällt', () => {
+  SM.setMode('nash');
+  const st = { c: 'Wien', fairness: 0.6, people: [{ name: 'A', type: 'chill' }], wishes: [] };
+  assert.equal(SM.shareDecode(SM.shareEncode(st)).mode, 'nash');
+  const areas = [{ group: { scores: [80, 20] } }];
+  assert.deepEqual(globalThis.StayMatchInsights.fairnessBands(areas, people(2)), []);
+  SM.setMode('');
+  assert.equal(SM.shareDecode(SM.shareEncode(st)).mode, '');
+});

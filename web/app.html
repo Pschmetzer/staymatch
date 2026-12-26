@@ -143,10 +143,15 @@
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="z. B. Hauptbahnhof oder Flughafen" aria-describedby="anchorInfo anchorErr">
         <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
         <div id="fairWrap">
+        <label for="gmode">Gruppenwert</label>
+        <select id="gmode" aria-describedby="gmodeInfo"><option value="">Unzufriedenste Person und Schnitt (Standard)</option><option value="nash">Nash: alle Zufriedenheiten multipliziert</option></select>
+        <div class="hint" id="gmodeInfo"></div>
+        <div id="fairCtl">
         <label for="fair">Fairness</label>
         <input type="range" id="fair" min="0" max="100" step="10" value="60" aria-describedby="fairOut">
         <div class="ends" aria-hidden="true"><span>nur Schnitt</span><span>nur unzufriedenste Person</span></div>
         <div class="hint" id="fairOut"></div>
+        </div>
         </div>
       </div>
     </details>

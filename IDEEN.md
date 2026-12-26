@@ -763,7 +763,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 626. ✅ 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S) Status: PR, Such- und Unterkunfts-Panel werden ausgeblendet, solange ein modaler Airbnb-Dialog offen ist; gegen echtes Airbnb noch nicht geprüft [dc-task:0852975048]
 
 ## D. Bewertungslogik 🟠
-627. 🟠 Nash-Wertung als Option: das Produkt der Zufriedenheiten bestraft Unglück stark, ohne nur auf eine Person zu schauen. Mit Erklärung, was der Unterschied zu 60/40 ist. (S)
+627. ✅ 🟠 Nash-Wertung als Option: das Produkt der Zufriedenheiten bestraft Unglück stark, ohne nur auf eine Person zu schauen. Mit Erklärung, was der Unterschied zu 60/40 ist. (S) Status: PR, Auswahl „Gruppenwert“ unter „Weitere Einstellungen“ mit Erklärung; gilt in der App, im Teilen-Link und in der Gruppen-Abstimmung, nicht im Städtevergleich [dc-task:4246448589]
 628. 🟠 Leximin als Gleichstand-Regel: bei gleichem Gesamtwert gewinnt das Viertel mit der besseren zweitschwächsten Person. (S)
 629. 🟠 Abnehmender Nutzen: Von 40 auf 60 ist wichtiger als von 80 auf 100. Wurzel- oder Log-Kurve pro Person vor dem Gruppenwert. (S)
 630. 🟠 Typ „Mir egal“: zählt nicht ins Minimum, nur in den Schnitt. Für Leute, die sich anpassen. (S)

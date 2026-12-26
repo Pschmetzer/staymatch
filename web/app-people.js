@@ -63,4 +63,21 @@
     line.appendChild(label);
     box.appendChild(line);
   };
+
+  // Auswahl „Gruppenwert“ (in app.html unter „Weitere Einstellungen“): Rechenart merken, erklären und neu werten
+  const doc = root.document, sel = doc?.getElementById('gmode'), SM = root.StayMatch;
+  if (!sel || !SM?.setMode) return;
+  const HELP = {
+    nash: () => t('Nash multipliziert die Zufriedenheiten aller: Ist eine Person sehr unzufrieden, fällt der Wert stark, trotzdem zählt jede Person mit. Der Standard (60/40) schaut dagegen zu 60 % nur auf die unzufriedenste Person und zu 40 % auf den Schnitt. Der Fairness-Regler wirkt hier nicht.'),
+  };
+  SM.useMode = v => {
+    SM.setMode(v); const m = SM.getMode();
+    sel.value = m;
+    try { root.localStorage.setItem('sm_mode', m); } catch {}
+    doc.getElementById('gmodeInfo').textContent = HELP[m] ? HELP[m]() : '';
+    doc.getElementById('fairCtl').hidden = m === 'nash';
+  };
+  sel.onchange = () => { SM.useMode(sel.value); root.SMApp?.rescore(); };
+  let saved = ''; try { saved = root.localStorage.getItem('sm_mode') || ''; } catch {}
+  SM.useMode(saved);
 })(typeof window !== 'undefined' ? window : globalThis);
