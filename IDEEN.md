@@ -476,7 +476,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 385. [x] 🔵 `SECURITY.md` mit Meldeweg für Sicherheitslücken, bevor jemand sie öffentlich als Issue meldet. (S) Status: erledigt, SECURITY.md mit Meldeweg war schon auf main; ergänzt (PR): Ersatzweg, weil „Private Vulnerability Reporting“ im Repo ausgeschaltet ist (bitte einschalten). [dc-task:2754087489]
 386. [x] 🔵 Cookie-Banner nicht nötig, solange nur `localStorage` für eigene Funktionen genutzt wird. Dokumentieren, warum. (S) Status: erledigt, bereits auf main (PRIVACY.md: keine Cookies, localStorage nur für eigene Funktionen, darum kein Cookie-Banner; § 25 Abs. 2 Nr. 2 TDDDG). [dc-task:2439011931]
 387. [x] 🔵 Chrome-Web-Store verlangt eine Begründung pro Berechtigung. `storage` und die Seiten-Zugriffe schon vorab sauber formulieren. (S) Status: erledigt, bereits auf main (STORE.md „Begründung der Berechtigungen“, DE und EN: storage, alarms, notifications, Zugriff auf Airbnb- und StayMatch-Seiten). [dc-task:0948932678]
-388. 🔵 Zugriff nur auf die Länderseiten, die wirklich unterstützt sind. Aktuell 24 Domains; was nicht getestet ist, vorerst weglassen. (S)
+388. [rejected: ohne Live-Test nicht entscheidbar] 🔵 Zugriff nur auf die Länderseiten, die wirklich unterstützt sind. Aktuell 24 Domains; was nicht getestet ist, vorerst weglassen. (S) Nicht gebaut: Noch keine der 35 Domains ist auf der echten Seite getestet (docs/GETESTETE-DOMAINS.md in PR #224), wörtlich umgesetzt bliebe keine übrig. Vor dem Store-Einreichen testen und dann kürzen. [dc-task:4057387342]
 
 ## C. Plugin: Verteilung und Qualität 🧩
 
