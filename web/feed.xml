@@ -173,6 +173,13 @@
 &lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
 &lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Plugin: Preisalarm, Gruppen-Stimmen, Overlay-Schalter, Selbsttest (IDEEN 190–201)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Unterkunftsseite: eigener Abschnitt mit den Bewertungen von Gruppenreisen; vorsichtiger Hinweis bei vielen 5 Sternen aus einem Monat oder kurzen Allerweltstexten.&lt;/li&gt;
+&lt;li&gt;Preisalarm für gemerkte Unterkünfte beim erneuten Öffnen; Meldung nur nach Opt-in.&lt;/li&gt;
+&lt;li&gt;Optionen: Overlay und Punkte an/aus, Selbsttest-Seite mit lokaler Fehlerliste.&lt;/li&gt;
+&lt;li&gt;Firefox-Paket aus derselben Codebasis (&lt;code&gt;scripts/build-firefox.sh&lt;/code&gt;), noch nicht in Firefox getestet.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Viertel-Finder: mehr über jedes Viertel (R7-712 bis R7-720)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.&lt;/li&gt;

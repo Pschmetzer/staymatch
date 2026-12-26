@@ -230,18 +230,18 @@ Ideen dazu:
 187. ✅ 🟠 Gastgeber-Infos: Superhost, Antwortrate, seit wann dabei. (S) Status: PR, Antwortrate und „Gastgeber seit“ in der Faktenzeile neben Superhost [dc-task:3930687455]
 188. ✅ 🟠 Bewertungs-Zusammenfassung mit KI (Claude) – „3 von 20 erwähnen Lärm nachts“. (M) Status: PR, „Von 20 gelesenen Bewertungen erwähnen: 3 ‚laut‘“, gezählt auf dem Gerät. Die Zusammenfassung über die Claude-API ist verworfen: bräuchte einen Schlüssel, schickte Bewertungstexte fremder Gäste an einen Server und bräche „keine Anfragen“ [dc-task:0045042531]
 189. ✅ 🟠 Bewertungen nach Datum gewichten (neuere zählen mehr). (S) Status: PR, neuere Bewertungen zählen beim Sortieren der Stichworte mehr; Mängel nur aus Bewertungen über 2 Jahre warnen nicht mehr [dc-task:1559117331]
-190. 🟠 Bewertungen nach Gruppenreisen filtern („mit Freunden“, „Gruppe“). (S)
+190. [x] 🟠 Bewertungen nach Gruppenreisen filtern („mit Freunden“, „Gruppe“). (S) Status: PR – Abschnitt „Stimmen von Gruppen“ auf der Unterkunftsseite (nur die gelesenen Bewertungen). [dc-task:2669953778]
 191. ✅ 🟠 Preisverlauf: Preis bei jedem Besuch speichern → „seit gestern 12 % teurer“. (S)
-192. 🟠 Preisalarm: Benachrichtigung, wenn eine gemerkte Unterkunft günstiger wird (nur wenn du die Seite öffnest – oder über offizielle API). (M)
-193. 🟠 Vergleichstabelle der gemerkten Unterkünfte im Popup. (S)
-194. 🟠 Gemerkte Unterkünfte auf einer Karte im Popup/Options-Seite. (M)
+192. [x] 🟠 Preisalarm: Benachrichtigung, wenn eine gemerkte Unterkunft günstiger wird (nur wenn du die Seite öffnest – oder über offizielle API). (M) Status: PR – Preisalarm beim selbst geöffneten Besuch einer 👍-Unterkunft (Popup, Panel, Benachrichtigung als Opt-in). [dc-task:4174746632]
+193. [x] 🟠 Vergleichstabelle der gemerkten Unterkünfte im Popup. (S) Status: erledigt, bereits auf main (popup.js compareTable, Reiter „Gefällt mir“ → „Vergleichen“). [dc-task:3640309737]
+194. [x] 🟠 Gemerkte Unterkünfte auf einer Karte im Popup/Options-Seite. (M) Status: erledigt, bereits auf main (popup.js miniMap: Lageskizze der gemerkten Unterkünfte im Popup, bewusst ohne Kartenkacheln, da keine Netzanfragen). [dc-task:1232257878]
 195. ✅ 🟠 Export als CSV/Google-Sheets. (S)
-196. 🟠 Sync über `chrome.storage.sync` (klein) oder Konto. (M)
-197. 🟠 Options-Seite (Sprache, Währung, Overlay an/aus). (S)
-198. 🟠 Firefox-/Edge-/Safari-Version (gleiche Codebasis, WebExtensions). (M)
-199. 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Beschreibung, Datenschutz). (M)
-200. 🟡 (teils: Selbstdiagnose und Meldung bei Airbnb-Änderung; weiter fehlen mehrere Ersatz-Selektoren und der Selbsttest) 🟠 Content-Script robust: mehrere Selektoren, Fehler-Telemetrie lokal, Selbsttest-Seite. (S)
-201. 🟠 Fake-Bewertungs-Indikator: viele 5-Sterne in kurzer Zeit, kurze generische Texte. (M)
+196. [x] 🟠 Sync über `chrome.storage.sync` (klein) oder Konto. (M) Status: PR #300 (offen) – Abgleich der Einstellungen über chrome.storage.sync; hier nicht doppelt gebaut. [dc-task:1775622575]
+197. [x] 🟠 Options-Seite (Sprache, Währung, Overlay an/aus). (S) Status: PR – Options-Seite hat Sprache (schon da), Overlay an/aus und Punkte an/aus. Keine Währungswahl: StayMatch übernimmt die Währung der Airbnb-Seite, Umrechnen bräuchte Kurse aus dem Netz. [dc-task:0790916207]
+198. [x] 🟠 Firefox-/Edge-/Safari-Version (gleiche Codebasis, WebExtensions). (M) Status: PR – Edge: Chrome-ZIP, Safari: scripts/build-safari.sh, Firefox: neu scripts/build-firefox.sh. Noch nicht in einem echten Firefox getestet. [dc-task:2316019779]
+199. [x] 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Beschreibung, Datenschutz). (M) Status: Icons, Texte und Datenschutz auf main (STORE.md), Screenshots im offenen PR #224. Einreichen im Entwicklerkonto (5 USD) bleibt Handarbeit. [dc-task:0714475298]
+200. [x] 🟠 Content-Script robust: mehrere Selektoren, Fehler-Telemetrie lokal, Selbsttest-Seite. (S) Status: PR – Ersatz-Selektoren für Karte und Unterkunftsseite (ungeprüft live), lokale Fehlerliste, Selbsttest-Seite (Optionen). [dc-task:4242410546]
+201. [x] 🟠 Fake-Bewertungs-Indikator: viele 5-Sterne in kurzer Zeit, kurze generische Texte. (M) Status: PR – auf main: Top-Note bei wenigen Bewertungen und doppelte Texte; neu (extension/fakecheck.js): 5-Sterne-Häufung in einem Monat und kurze Allerweltstexte. Datums-/Sterneformat ungeprüft live. [dc-task:2297281532]
 202. 🟠 Fotos-Check: Anzahl Fotos, fehlen Bad/Schlafzimmer-Fotos? (S)
 203. ✅ 🟠 „Schon gesehen“-Markierung auf Suchergebnis-Karten. (S)
 204. ✅ 🟠 Ausgeblendete Unterkünfte (👎) in Suchergebnissen verstecken. (S)

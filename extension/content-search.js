@@ -945,11 +945,12 @@
     const tr = lastView.trip || {};
     const topIds = new Set(currentTop().map(l => l.id)), seenIds = lastView.seenIds || new Set();
     const privateNames = [...(tr.people || []).map(p => p?.name), ...(tr.areas || []).map(a => a?.minName)].filter(n => typeof n === 'string' && n.trim().length >= 2).map(n => n.trim());
+    const off = !!settings.overlayOff; // Nr. 197
     for (const card of P.cardNodes(document)) {
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id);
       let b = card.querySelector('[data-staymatch-badge]');
-      if (!l || !settings.showBadges) { b?.remove(); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
+      if (off || !l || !settings.showBadges) { b?.remove(); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
       if (!b) {
         b = h('div', { 'data-staymatch-badge': '1', 'data-staymatch': '1' });
         if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
@@ -1001,7 +1002,7 @@
     }
     arrangeCards(byId);
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)
-    for (const img of P.cardNodes(document).flatMap(c => [...c.querySelectorAll('img')])) img.style.visibility = settings.blind ? 'hidden' : '';
+    for (const img of P.cardNodes(document).flatMap(c => [...c.querySelectorAll('img')])) img.style.visibility = settings.blind && !off ? 'hidden' : '';
   }
   // R5-169: Treffer in Airbnbs Raster nach Passt-Wert sortieren (nur CSS order, das DOM bleibt) und Unpassende ausblenden.
   // Listenelement = Kind des ersten Vorfahren, der mehrere Karten enthält.
@@ -1015,11 +1016,11 @@
     for (const card of P.cardNodes(document)) {
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id), item = listItem(card);
-      const hide = !!(settings.hideUnfit && l && (l.rank.disliked || !passes(l)));
+      const hide = !!(!settings.overlayOff && settings.hideUnfit && l && (l.rank.disliked || !passes(l)));
       // nur zurücknehmen, was wir selbst gesetzt haben
       if (hide) { item.style.display = 'none'; item.dataset.smHidden = '1'; }
       else if (item.dataset.smHidden) { item.style.display = ''; delete item.dataset.smHidden; }
-      if (settings.sortCards && l) {
+      if (!settings.overlayOff && settings.sortCards && l) {
         const unfit = l.rank.disliked || !passes(l) ? lastView.ranked.length : 0;
         item.style.order = String(place.get(id) + unfit - 2 * lastView.ranked.length); // negativ: vor allem, was keine Wertung hat
         item.dataset.smSorted = '1';

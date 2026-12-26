@@ -512,6 +512,9 @@
     const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
     return top && n >= 4 && top[1] / n >= 0.5 ? { top: top[0], label: t('hints.mix.' + top[0]), share: top[1] / n, n } : null;
   }
+  // Nr. 190: Stimmen von Gruppenreisen („mit Freunden“, „Gruppe“). Nur ausdrückliche Nennungen, „freundlich“ zählt nicht.
+  const GROUP = U(/\b(freunde[n]?|freundinnen|freundesgruppe|freundeskreis|mädelstrip|mädelswochenende|jungs(trip|wochenende)?|kumpels|gruppe[n]?|gruppenreise|zu (viert|fünft|sechst|siebt|acht)|friends|group|groups|stag (do|party)|hen (do|party)|entre amis|con amigos|con amici|met vrienden|przyjaciółmi|znajomymi)\b/);
+  const groupReviews = texts => (texts || []).filter(x => GROUP.test(String(x)));
   // R7-535: die eigene Gruppe im selben Raster wie der Gästemix; allein oder unbekannt: kein Vergleich
   function ownGroup({ people, children, types } = {}) {
     if (+children > 0 || (types || []).filter(x => x === 'family').length * 2 > (types || []).length) return { kind: 'Familien', key: 'family' };
@@ -652,5 +655,5 @@
     });
   }
 
-  root.StayMatchHints = { wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName, seasonReviews, politeReviews };
+  root.StayMatchHints = { groupReviews, wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName, seasonReviews, politeReviews };
 })(typeof window !== 'undefined' ? window : globalThis);
