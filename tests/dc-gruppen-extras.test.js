@@ -10,6 +10,17 @@ const dom = { skip: !hasDom && 'jsdom fehlt' };
 const read = f => fs.readFileSync(path.join(web, f), 'utf8');
 const twins = JSON.parse(read('twins.json')).cities;
 
+// jsdom zeichnet nicht: Canvas nachstellen und die Texte mitschreiben
+const fakeCanvas = w => {
+  const texts = [];
+  w.HTMLCanvasElement.prototype.getContext = () => new Proxy({ measureText: () => ({ width: 10 }), fillText: x => texts.push(x) }, { get: (o, k) => o[k] || (() => {}), set: () => true });
+  w.HTMLCanvasElement.prototype.toBlob = cb => cb(new w.Blob(['x'], { type: 'image/png' }));
+  const shared = [];
+  w.navigator.canShare = () => true;
+  w.navigator.share = async d => shared.push(d);
+  return { texts, shared };
+};
+
 async function boot(o = {}) {
   const w = bootApp({ ...o, fetch: async u => (u.endsWith('twins.json') ? { ok: true, json: async () => JSON.parse(read('twins.json')) } : undefined) });
   for (const f of ['plan.js', 'gruppe.js', 'app-reise.js']) w.eval(read(f));
@@ -116,4 +127,21 @@ test('Frist: aus dem Wunsch-Link gelesen, Countdown sichtbar, wandert in den nä
   assert.match(copied, /#p=[\w-]+&bis=2099-01-08$/);
   change(w, $(w, '#xUntil'), '');
   assert.equal($(w, '#xDeadline').hidden, true);
+});
+
+test('Wer passt wohin: je Person das eigene beste Viertel', () => {
+  const area = (name, scores, total) => ({ name, group: { scores, total } });
+  const list = [area('A', [90, 10], 50), area('B', [20, 80], 60), area('C', [90, 80], 85)];
+  assert.deepEqual(X.favourites(list, [{ name: 'L' }, { name: 'T' }]), [{ name: 'L', area: 'C', score: 90 }, { name: 'T', area: 'C', score: 80 }]);
+  assert.deepEqual(X.favourites([], [{ name: 'L' }]), []);
+});
+
+test('Wer passt wohin: Bild mit allen Namen wird geteilt', dom, async () => {
+  const w = await boot({ storage: { sm_people: [{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }] } });
+  const c = fakeCanvas(w);
+  await search(w, 'Rom');
+  $(w, '#xWho button').click();
+  await until(() => c.shared.length);
+  assert.equal(c.shared[0].files[0].name, 'staymatch-wer-passt-wohin.png');
+  assert.ok(c.texts.includes('Lena') && c.texts.includes('Tom'), c.texts.join());
 });

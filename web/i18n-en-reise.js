@@ -142,6 +142,10 @@
     'Die Frist ({day}) ist abgelaufen.': 'The deadline ({day}) has passed.',
     'Bitte bis {day} eintragen: {rest}': 'Please add your wishes by {day}: {rest}',
     'Frist für die Gruppe (steht im Link, leer = keine)': 'Deadline for the group (part of the link, empty = none)',
+    'Bild gespeichert. Schick es in euren Gruppenchat.': 'Image saved. Send it to your group chat.',
+    'Wer passt wohin?': 'Who fits where?',
+    '„Wer passt wohin?“ als Bild teilen': 'Share “Who fits where?” as an image',
+    'Das Bild konnte nicht erstellt werden.': 'The image could not be created.',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

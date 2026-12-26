@@ -210,6 +210,12 @@
     return ms < 0 ? { over: true, days: 0, hours: 0, minutes: 0 } : { over: false, days: Math.floor(ms / 864e5), hours: Math.floor(ms / 36e5) % 24, minutes: Math.floor(ms / 6e4) % 60 };
   };
 
+  // ---------- „Wer passt wohin?“ (I-805): je Person das Viertel mit ihrem höchsten Wert, bei Gleichstand das bessere für die Gruppe ----------
+  api.favourites = (areas, people) => (areas.length ? people.map((p, i) => {
+    const best = areas.reduce((a, b) => (b.group.scores[i] - a.group.scores[i] || b.group.total - a.group.total) > 0 ? b : a);
+    return { name: p.name, area: best.name, score: best.group.scores[i] };
+  }) : []);
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -649,6 +655,53 @@
   read(root.SMDeadlineHash || root.location.hash);
   root.addEventListener('hashchange', () => read(root.location.hash));
   tick();
+
+  // Bild teilen (Handy) oder herunterladen
+  const shareImages = async (files, title, msg) => {
+    try { if (root.navigator.canShare?.({ files })) { await root.navigator.share({ files, title }); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+    for (const f of files) {
+      const url = URL.createObjectURL(f), a = el('a', { href: url, download: f.name });
+      a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    msg.textContent = t('Bild gespeichert. Schick es in euren Gruppenchat.');
+  };
+  const png = (canvas, name) => new Promise((ok, no) => canvas.toBlob(b => (b ? ok(new File([b], name, { type: 'image/png' })) : no(new Error('kein Bild'))), 'image/png'));
+  // Text so weit verkleinern, dass er in die Breite passt
+  const fit = (g, text, x, y, width, size, weight = '') => {
+    do g.font = `${weight} ${size}px system-ui, sans-serif`; while (g.measureText(text).width > width && --size > 14);
+    g.fillText(text, x, y);
+  };
+
+  // ---------- „Wer passt wohin?“-Bild ----------
+  function whoImage(rows, city) {
+    const c = el('canvas'), g = c.getContext('2d'), line = 170, top = 260;
+    if (!g) throw new Error('kein Canvas');
+    c.width = 1080; c.height = top + rows.length * line + 100;
+    g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, c.width, c.height);
+    g.textAlign = 'left'; g.fillStyle = '#ffffff';
+    fit(g, t('Wer passt wohin?'), 60, 120, 960, 76, 'bold');
+    g.fillStyle = '#b9b9c2'; fit(g, city, 60, 190, 960, 44);
+    const colors = ['#f4b942', '#5bb5a2', '#e8788a', '#7c6cf0', '#4aa3df', '#d36bd0', '#2fbf85', '#e6a23c'];
+    rows.forEach((r, i) => {
+      const y = top + i * line;
+      g.fillStyle = colors[i % colors.length]; g.fillRect(60, y, 14, line - 30);
+      g.fillStyle = '#b9b9c2'; fit(g, r.name, 104, y + 48, 760, 40);
+      g.fillStyle = '#ffffff'; fit(g, r.area, 104, y + 116, 760, 56, 'bold');
+      g.textAlign = 'right'; g.fillStyle = colors[i % colors.length]; fit(g, String(r.score), 1020, y + 100, 140, 64, 'bold'); g.textAlign = 'left';
+    });
+    g.fillStyle = '#b9b9c2'; fit(g, 'staymatch.pro · © OpenStreetMap', 60, c.height - 40, 960, 30);
+    return c;
+  }
+  const who = el('div', { id: 'xWho', className: 'xbox', hidden: true }), whoGo = btn('🖼️ ' + t('„Wer passt wohin?“ als Bild teilen')), whoMsg = status();
+  who.append(whoGo, whoMsg);
+  extras.append(who);
+  render.push(v => { who.hidden = v.ppl.length < 2; whoMsg.textContent = ''; });
+  whoGo.onclick = async () => {
+    const v = A.view(), d = A.data(); if (!v || !d) return;
+    try { await shareImages([await png(whoImage(X.favourites(v.okAreas, v.ppl), d.geo.name), 'staymatch-wer-passt-wohin.png')], t('Wer passt wohin?'), whoMsg); }
+    catch (e) { console.debug(e); whoMsg.textContent = t('Das Bild konnte nicht erstellt werden.'); }
+  };
 
   // @extras-end
 })(typeof window !== 'undefined' ? window : globalThis);
