@@ -1172,6 +1172,18 @@
     'room.fact.pets': 'Haustiere erlaubt',
     'room.fact.replyHour': 'antwortet meist binnen 1 Std.',
     'room.fact.tax': 'Kurtaxe vor Ort',
+    'room.fact.replyRate': 'Antwortrate {p} %',
+    'room.fact.hostSince': 'Gastgeber seit {year}',
+    'room.fact.hostYears.one': 'seit {n} Jahr Gastgeber',
+    'room.fact.hostYears.other': 'seit {n} Jahren Gastgeber',
+    'room.am.line': 'Ausstattung: {list}',
+    'room.am.unread': 'nicht gelesen: {list}',
+    'room.am.wifi': 'WLAN',
+    'room.am.kitchen': 'Küche',
+    'room.am.parking': 'Parkplatz',
+    'room.am.ac': 'Klimaanlage',
+    'room.am.pool': 'Pool',
+    'room.am.washer': 'Waschmaschine',
     //@@de@@
   });
   I.add('en', {
@@ -2342,6 +2354,18 @@
     'room.fact.pets': 'Pets allowed',
     'room.fact.replyHour': 'usually replies within 1 hr',
     'room.fact.tax': 'Tourist tax payable on site',
+    'room.fact.replyRate': 'response rate {p}%',
+    'room.fact.hostSince': 'hosting since {year}',
+    'room.fact.hostYears.one': 'hosting for {n} year',
+    'room.fact.hostYears.other': 'hosting for {n} years',
+    'room.am.line': 'Amenities: {list}',
+    'room.am.unread': 'not found: {list}',
+    'room.am.wifi': 'Wi-Fi',
+    'room.am.kitchen': 'kitchen',
+    'room.am.parking': 'parking',
+    'room.am.ac': 'air conditioning',
+    'room.am.pool': 'pool',
+    'room.am.washer': 'washing machine',
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -270,6 +270,17 @@
     return { before: /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? Math.round((utc(checkin) - utc(day)) / 864e5) : null, left: Math.round((utc(day) - today) / 864e5) };
   }
 
+  // Backlog 182: die sechs Merkmale aus dem Ausstattungs-Abschnitt. Airbnb zeigt dort nur eine Auswahl,
+  // darum heißt das Fehlende „nicht gelesen“, nicht „gibt es nicht“.
+  const AMENITY_KEYS = ['wifi', 'kitchen', 'parking', 'ac', 'pool', 'washer'];
+  function amenityLine(a) {
+    const names = keys => keys.map(k => t('room.am.' + k)).join(', ');
+    const has = AMENITY_KEYS.filter(k => a?.[k]);
+    if (!has.length) return null;
+    const rest = AMENITY_KEYS.filter(k => !a[k]);
+    return h('div', { class: 'muted' }, t('room.am.line', { list: names(has) }), rest.length ? ' · ' + t('room.am.unread', { list: names(rest) }) : '');
+  }
+
   // R7: Hausregeln, Storno, Gastgeber und Kurtaxe als eine kompakte Zeile
   function factsLine(item, days) {
     const r = item.houseRules || {}, c = item.cancellation || {}, hi = item.hostInfo || {}, tx = item.touristTax || {};
@@ -281,6 +292,9 @@
       r.noPets ? t('room.fact.noPets') : r.petsAllowed ? t('room.fact.pets') : null,
       hi.superhost && 'Superhost',
       hi.responseTime === 'hour' ? t('room.fact.replyHour') : null,
+      // Backlog 187: Antwortrate und seit wann dabei (Jahreszahl oder Anzahl Jahre, je nachdem, was die Seite nennt)
+      hi.responseRate ? t('room.fact.replyRate', { p: hi.responseRate }) : null,
+      hi.since ? t('room.fact.hostSince', { year: hi.since }) : hi.years ? t('room.fact.hostYears', { n: +hi.years }) : null,
       tx.extraOnSite && t('room.fact.tax'),
     ].filter(Boolean);
   }
@@ -376,6 +390,7 @@
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
+      amenityLine(item.amenities),
       days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
       booked ? h('div', {}, h('b', {}, t('room.booked')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, warnText('⚠️ ' + c))),

@@ -222,12 +222,12 @@ Ideen dazu:
 179. ✅ 🟠 Tags statt freier Notiz („Balkon“, „Pool“, „zu weit weg“). (S) Status: PR, Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ neben eigenen Etiketten; die Notiz bleibt [dc-task:4030964242]
 180. ✅ 🟠 Sterne 1–5 statt nur 👍/👎. (S) Status: PR, 5 Sterne auf der Unterkunftsseite zusätzlich zu 👍/👎 (4–5 zählt wie 👍, 1–2 wie 👎), sichtbar im Popup und in der CSV [dc-task:2557616999]
 181. ✅ 🟠 Gruppen-Abstimmung: Unterkunft an Freunde schicken, jeder stimmt ab. (M) Status: PR, Knopf „Zur Gruppen-Abstimmung“ kopiert einen Link auf web/abstimmung.html; jede Person stimmt ab und schickt den Link zurück, ohne Server [dc-task:0027269344]
-182. 🟠 Ausstattung auslesen (WLAN, Küche, Parkplatz, Klima, Pool, Waschmaschine). (S)
+182. ✅ 🟠 Ausstattung auslesen (WLAN, Küche, Parkplatz, Klima, Pool, Waschmaschine). (S) Status: PR, Zeile „Ausstattung“ auf der Unterkunftsseite (WLAN, Küche, Parkplatz, Klimaanlage, Pool, Waschmaschine) [dc-task:1292106132]
 183. ✅ 🟠 Anzahl Betten/Schlafzimmer/Bäder auslesen und mit Gruppengröße vergleichen. (S)
 184. ✅ 🟠 „Betten-Check“: 5 Leute, aber nur 1 Doppelbett + Sofa → Warnung. (S)
 185. 🟠 Stornobedingungen erkennen und anzeigen. (S)
 186. ✅ 🟠 Hausregeln erkennen („keine Partys“ → Warnung für Party-Gruppe!). (S)
-187. 🟠 Gastgeber-Infos: Superhost, Antwortrate, seit wann dabei. (S)
+187. ✅ 🟠 Gastgeber-Infos: Superhost, Antwortrate, seit wann dabei. (S) Status: PR, Antwortrate und „Gastgeber seit“ in der Faktenzeile neben Superhost [dc-task:3930687455]
 188. 🟠 Bewertungs-Zusammenfassung mit KI (Claude) – „3 von 20 erwähnen Lärm nachts“. (M)
 189. 🟠 Bewertungen nach Datum gewichten (neuere zählen mehr). (S)
 190. 🟠 Bewertungen nach Gruppenreisen filtern („mit Freunden“, „Gruppe“). (S)
