@@ -928,16 +928,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 771. 🟢 Vintage und Second Hand (`shop=second_hand`). (S)
 772. 🟢 Plattenläden und Buchläden (`shop=music`, `shop=books`). (S)
 773. 🟢 Brettspiel- und Spielecafés. (S)
-774. 🟢 Freibäder und Hallenbäder (`leisure=swimming_pool`, öffentlich). (S)
-775. 🟢 Halal und koscher (`diet:halal`, `diet:kosher`). (S)
-776. 🟢 Glutenfrei (`diet:gluten_free`). (S)
-777. 🟢 Religiöse Orte für Mitreisende, die einen Gottesdienst besuchen wollen. (S)
-778. 🟢 Ältere Mitreisende: Bänke (`amenity=bench`), wenig Steigung, Apotheken. (S)
-779. 🟢 Blinde und sehbehinderte Mitreisende: Ampeln mit Tonsignal (`traffic_signals:sound=yes`). (M)
-780. 🟢 Trinkwasserstellen (`amenity=drinking_water`) für Sommerreisen. (S)
-781. 🟢 Öffentliche Toiletten nahe der Partymeile. (S)
-782. 🟢 Schattige Parks und Baumdichte für Hitzewochen. (M)
-783. 🟢 Waschsalons (`shop=laundry`) für längere Reisen. (S)
+774. [x] 🟢 Freibäder und Hallenbäder (`leisure=swimming_pool`, öffentlich). (S) Status: PR, „Vor Ort nachsehen“ auf der Viertelkarte (Abfrage erst beim Klick, keine Wertung) [dc-task:3058071045]
+775. [x] 🟢 Halal und koscher (`diet:halal`, `diet:kosher`). (S) Status: PR, Zeile „Halal und koscher“ unter „Vor Ort nachsehen“ [dc-task:0520189910]
+776. [x] 🟢 Glutenfrei (`diet:gluten_free`). (S) Status: PR, Zeile „Glutenfrei“ unter „Vor Ort nachsehen“ [dc-task:3742532909]
+777. [x] 🟢 Religiöse Orte für Mitreisende, die einen Gottesdienst besuchen wollen. (S) Status: PR, Zeile „Gotteshäuser“ nach Religion unter „Vor Ort nachsehen“ [dc-task:1829166490]
+778. [x] 🟢 Ältere Mitreisende: Bänke (`amenity=bench`), wenig Steigung, Apotheken. (S) Status: PR, Zeile „Für Ältere“ (Bänke, Apotheken, Treppen) unter „Vor Ort nachsehen“; Steigung wird nicht gemessen (bräuchte Höhendaten) [dc-task:0506941186]
+779. [x] 🟢 Blinde und sehbehinderte Mitreisende: Ampeln mit Tonsignal (`traffic_signals:sound=yes`). (M) Status: PR, Zeile „Ampeln mit Tonsignal“ unter „Vor Ort nachsehen“ [dc-task:0405381681]
+780. [x] 🟢 Trinkwasserstellen (`amenity=drinking_water`) für Sommerreisen. (S) Status: PR, Zeile „Trinkwasser“ unter „Vor Ort nachsehen“ [dc-task:0131151750]
+781. [x] 🟢 Öffentliche Toiletten nahe der Partymeile. (S) Status: PR, Zeile „Öffentliche Toiletten“ (nahe Bars und insgesamt) unter „Vor Ort nachsehen“ [dc-task:0008668839]
+782. [x] 🟢 Schattige Parks und Baumdichte für Hitzewochen. (M) Status: PR, Zeile „Schatten“ (Bäume, Baumreihen, Wald, Parks) unter „Vor Ort nachsehen“; Schatten je Park selbst ist in OSM nicht erfasst [dc-task:0464799006]
+783. [x] 🟢 Waschsalons (`shop=laundry`) für längere Reisen. (S) Status: PR, Zeile „Waschsalons“ unter „Vor Ort nachsehen“ [dc-task:0629737453]
 784. 🟢 Radwege-Wert pro Viertel (Anteil `cycleway`). (M)
 785. 🟢 Luftqualität (EEA-/OpenAQ-Messstellen). (M)
 

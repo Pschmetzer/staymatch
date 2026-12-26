@@ -167,7 +167,58 @@
     return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xml(`StayMatch ${city}`)}</name><description>${xml(ATTRIBUTION)}</description>\n${marks}\n</Document></kml>\n`;
   }
 
-  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, lodging, hotelStars, shaky, STAB_JUMP, toGeoJSON, toKML, MIN_PLACES };
+  // „Vor Ort nachsehen“: Zählungen rund um ein Viertel, erst auf Knopfdruck per Overpass. Nur Anzeige, zählt nie in die Wertung.
+  // r = Umkreis in Metern, q(um) = Abfrage mit je einem „out count;“ pro Zahl, line(Zahlen) = Ergebniszeile.
+  const t = (s, p) => root.StayMatchI18n ? root.StayMatchI18n.t(s, p) : s.replace(/\{(\w+)\}/g, (m, k) => (p && k in p ? p[k] : m));
+  const NEEDS = [
+    { id: 'pools', icon: '🏊', r: 2000, label: () => t('Freibäder und Hallenbäder'),
+      q: um => `(nwr["leisure"~"^(sports_centre|water_park)$"]["sport"~"swimming"]["access"!~"^(private|no)$"]${um};nwr["amenity"="public_bath"]["access"!~"^(private|no)$"]${um};);out count;nwr["leisure"="swimming_pool"]["access"~"^(yes|public|permissive)$"]${um};out count;`,
+      line: ([a, b]) => t('Schwimmbäder und Badeanstalten: {a}, öffentlich markierte Becken: {b}', { a, b }) },
+    { id: 'halal', icon: '🥙', r: 800, label: () => t('Halal und koscher'),
+      q: um => ['halal', 'kosher'].map(d => `nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["diet:${d}"~"^(yes|only)$"]${um};out count;`).join(''),
+      line: ([h, k]) => t('Lokale mit Angabe halal: {h}, koscher: {k}', { h, k }) },
+    { id: 'gluten', icon: '🌾', r: 800, label: () => t('Glutenfrei'),
+      q: um => `nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["diet:gluten_free"~"^(yes|only)$"]${um};out count;nwr["shop"]["diet:gluten_free"~"^(yes|only)$"]${um};out count;`,
+      line: ([e, s]) => t('Mit Angabe glutenfrei: {e} Lokale, {s} Läden. Bei Zöliakie trotzdem vor Ort nachfragen.', { e, s }) },
+    { id: 'worship', icon: '🛐', r: 1500, label: () => t('Gotteshäuser'),
+      q: um => ['christian', 'muslim', 'jewish'].map(x => `nwr["amenity"="place_of_worship"]["religion"="${x}"]${um};out count;`).join('')
+        + `nwr["amenity"="place_of_worship"]["religion"!~"^(christian|muslim|jewish)$"]${um};out count;`,
+      line: ([c, m, j, o]) => t('Gotteshäuser: {c} Kirchen, {m} Moscheen, {j} Synagogen, {o} weitere. Zeiten vorher prüfen.', { c, m, j, o }) },
+    { id: 'seniors', icon: '🪑', r: 800, label: () => t('Für Ältere: Bänke, Apotheken, Treppen'),
+      q: um => `nwr["amenity"="bench"]${um};out count;nwr["amenity"="pharmacy"]${um};out count;way["highway"="steps"]${um};out count;`,
+      line: ([b, p, s]) => t('Sitzbänke: {b}, Apotheken: {p}, Treppen im Wegenetz: {s}. Wie steil es ist, sagt diese Zählung nicht.', { b, p, s }) },
+    { id: 'blind', icon: '🦯', r: 800, label: () => t('Sehbehinderung: Ampeln mit Tonsignal'),
+      q: um => `node["traffic_signals:sound"~"^(yes|locate|walk)$"]${um};out count;node["highway"="crossing"]["crossing"="traffic_signals"]${um};out count;node["highway"="crossing"]["traffic_signals:sound"="no"]${um};out count;`,
+      line: ([y, all, no]) => t('Tonsignal eingetragen: {y}, ohne Ton: {no}, Ampelübergänge insgesamt: {all}. Fehlende Angaben heißen nicht „ohne Ton“.', { y, no, all }) },
+    { id: 'water', icon: '🚰', r: 800, label: () => t('Trinkwasser'),
+      q: um => `nwr["amenity"="drinking_water"]["access"!~"^(private|no)$"]${um};out count;`,
+      line: ([n]) => t('Trinkwasserstellen: {n}', { n }) },
+    { id: 'toilets', icon: '🚻', r: 800, label: () => t('Öffentliche Toiletten an der Partymeile'),
+      q: um => `nwr["amenity"~"^(bar|pub|nightclub)$"]${um}->.bars;nwr["amenity"="toilets"]["access"!~"^(private|customers|no)$"](around.bars:150);out count;nwr["amenity"="toilets"]["access"!~"^(private|customers|no)$"]${um};out count;`,
+      line: ([near, all]) => t('Öffentliche Toiletten: {near} höchstens 150 m von Bars und Clubs, {all} im ganzen Umkreis. Nachts oft geschlossen.', { near, all }) },
+    { id: 'shade', icon: '🌳', r: 800, label: () => t('Schatten für Hitzetage: Bäume und Parks'),
+      q: um => `node["natural"="tree"]${um};out count;way["natural"="tree_row"]${um};out count;(nwr["natural"="wood"]${um};nwr["landuse"="forest"]${um};);out count;nwr["leisure"="park"]${um};out count;`,
+      line: ([n, rows, woods, parks]) => t('Eingetragene Bäume: {n}, Baumreihen: {rows}, Waldstücke: {woods}, Parks: {parks}. Bäume sind je Stadt sehr ungleich erfasst: nur Viertel derselben Stadt vergleichen.', { n, rows, woods, parks }) },
+    { id: 'laundry', icon: '🧺', r: 1500, label: () => t('Waschsalons (für längere Reisen)'),
+      q: um => `(nwr["shop"="laundry"]${um};nwr["amenity"="washing_machine"]${um};);out count;`,
+      line: ([n]) => t('Waschsalons und Waschmaschinen: {n}', { n }) },
+  ];
+  const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
+  function needsQuery(ids, a) {
+    return '[out:json][timeout:25];' + chosen(ids).map(n => n.q(`(around:${n.r},${a.lat.toFixed(4)},${a.lon.toFixed(4)})`)).join('');
+  }
+  // Antwort → Zeilen in Reihenfolge von NEEDS. Fehlen Zahlen (Zeitlimit auf dem Server), ist es ein Fehler und kein „0“.
+  function needsLines(ids, json) {
+    const counts = (json && json.elements || []).filter(e => e.type === 'count').map(e => +e.tags.total);
+    let at = 0;
+    return chosen(ids).map(n => {
+      const size = n.q('').split('out count;').length - 1, got = counts.slice(at, at += size);
+      if (got.length !== size || !got.every(Number.isFinite)) throw new Error((json && json.remark) || 'incomplete');
+      return { id: n.id, icon: n.icon, r: n.r, text: n.line(got) };
+    });
+  }
+
+  const api = { NEEDS, needsQuery, needsLines, fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, lodging, hotelStars, shaky, STAB_JUMP, toGeoJSON, toKML, MIN_PLACES };
   root.StayMatchInsights = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
