@@ -1,11 +1,13 @@
 // IDEEN Nr. 615: Gibt es die Airbnb-Datenquellen noch? Von Hand oder per Zeitplan gegen eine echte Suchseite laufen lassen.
 // Aufruf: node scripts/check-airbnb-live.mjs <Adresse oder HTML-Datei>   (jsdom: npm ci --prefix tests)
+// Unterkunftsseiten (Adresse mit /rooms/ oder Datei mit --room): liefern sie noch JSON-LD mit aggregateRating und geo? (IDEEN 622)
 // Gibt nur Zahlen und Stichworte aus (wie P.diagnose), nie Seiteninhalt. Ende 1, wenn der Parser nichts liest:
 // dann hat Airbnb die Seite umgebaut und das Plugin bricht unbemerkt. Läuft nicht in CI (kein Zugriff auf Airbnb, nichts wird von selbst abgerufen).
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const arg = process.argv[2];
+const arg = process.argv.slice(2).find(a => a !== '--room');
+const roomFlag = process.argv.includes('--room');
 if (!arg) { console.error('Aufruf: node scripts/check-airbnb-live.mjs <https://www.airbnb.de/s/…/homes | datei.html>'); process.exit(2); }
 let JSDOM;
 try { ({ JSDOM } = require('../tests/node_modules/jsdom')); } catch { console.error('jsdom fehlt: npm ci --prefix tests'); process.exit(2); }
@@ -33,6 +35,23 @@ const walk = n => n.nodeType === 3 ? n.textContent : n.nodeType === 1 && !/^(SCR
 Object.defineProperty(win.HTMLElement.prototype, 'innerText', { get() { return walk(this).replace(/\n+/g, '\n').trim(); }, configurable: true });
 require('../extension/parse.js');
 const P = globalThis.StayMatchParse;
+// Unterkunftsseite: dieselbe Suche im JSON-LD wie extension/content-listing.js (auch @graph, Komma in der Note)
+if (roomFlag || /\/rooms\//.test(new URL(url).pathname)) {
+  let ld = null;
+  for (const s of win.document.querySelectorAll('script[type="application/ld+json"]')) {
+    try { const j = JSON.parse(s.textContent); ld = [].concat(j, j?.['@graph'] || []).find(x => x && (x.aggregateRating || x.geo || x.containsPlace)) || null; } catch {}
+    if (ld) break;
+  }
+  const num = v => Number.isFinite(parseFloat(String(v ?? '').replace(',', '.')));
+  const checks = [
+    ['JSON-LD (Unterkunft)', !!ld],
+    ['aggregateRating.ratingValue', num(ld?.aggregateRating?.ratingValue)],
+    ['aggregateRating.ratingCount / reviewCount', num(ld?.aggregateRating?.ratingCount ?? ld?.aggregateRating?.reviewCount)],
+    ['geo.latitude / longitude', num(ld?.geo?.latitude) && num(ld?.geo?.longitude)],
+  ];
+  for (const [name, ok] of checks) console.log(`${ok ? '✓' : '✗'} ${name}`);
+  process.exit(checks.every(c => c[1]) ? 0 : 1);
+}
 const doc = win.document, d = P.diagnose(doc), l = P.parseSearch(doc), q = P.quality(l);
 const checks = [
   ['State (staysSearch)', d.stateFound], ['Karten (card-container)', d.cards > 0 && !d.cardsFallback],
