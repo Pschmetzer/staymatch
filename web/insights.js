@@ -140,6 +140,9 @@
     { id: 'water', icon: '🚰', r: 800, label: () => t('Trinkwasser'),
       q: um => `nwr["amenity"="drinking_water"]["access"!~"^(private|no)$"]${um};out count;`,
       line: ([n]) => t('Trinkwasserstellen: {n}', { n }) },
+    { id: 'toilets', icon: '🚻', r: 800, label: () => t('Öffentliche Toiletten an der Partymeile'),
+      q: um => `nwr["amenity"~"^(bar|pub|nightclub)$"]${um}->.bars;nwr["amenity"="toilets"]["access"!~"^(private|customers|no)$"](around.bars:150);out count;nwr["amenity"="toilets"]["access"!~"^(private|customers|no)$"]${um};out count;`,
+      line: ([near, all]) => t('Öffentliche Toiletten: {near} höchstens 150 m von Bars und Clubs, {all} im ganzen Umkreis. Nachts oft geschlossen.', { near, all }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

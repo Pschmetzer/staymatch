@@ -294,6 +294,8 @@
     'Tonsignal eingetragen: {y}, ohne Ton: {no}, Ampelübergänge insgesamt: {all}. Fehlende Angaben heißen nicht „ohne Ton“.': 'Mapped with sound: {y}, without sound: {no}, signalled crossings in total: {all}. Missing data does not mean “no sound”.',
     'Trinkwasser': 'Drinking water',
     'Trinkwasserstellen: {n}': 'Drinking water points: {n}',
+    'Öffentliche Toiletten an der Partymeile': 'Public toilets near the bars',
+    'Öffentliche Toiletten: {near} höchstens 150 m von Bars und Clubs, {all} im ganzen Umkreis. Nachts oft geschlossen.': 'Public toilets: {near} within 150 m of bars and clubs, {all} in the whole radius. Often closed at night.',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',

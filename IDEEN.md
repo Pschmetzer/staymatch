@@ -935,7 +935,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 778. [x] 🟢 Ältere Mitreisende: Bänke (`amenity=bench`), wenig Steigung, Apotheken. (S) Status: PR, Zeile „Für Ältere“ (Bänke, Apotheken, Treppen) unter „Vor Ort nachsehen“; Steigung wird nicht gemessen (bräuchte Höhendaten) [dc-task:0506941186]
 779. [x] 🟢 Blinde und sehbehinderte Mitreisende: Ampeln mit Tonsignal (`traffic_signals:sound=yes`). (M) Status: PR, Zeile „Ampeln mit Tonsignal“ unter „Vor Ort nachsehen“ [dc-task:0405381681]
 780. [x] 🟢 Trinkwasserstellen (`amenity=drinking_water`) für Sommerreisen. (S) Status: PR, Zeile „Trinkwasser“ unter „Vor Ort nachsehen“ [dc-task:0131151750]
-781. 🟢 Öffentliche Toiletten nahe der Partymeile. (S)
+781. [x] 🟢 Öffentliche Toiletten nahe der Partymeile. (S) Status: PR, Zeile „Öffentliche Toiletten“ (nahe Bars und insgesamt) unter „Vor Ort nachsehen“ [dc-task:0008668839]
 782. 🟢 Schattige Parks und Baumdichte für Hitzewochen. (M)
 783. 🟢 Waschsalons (`shop=laundry`) für längere Reisen. (S)
 784. 🟢 Radwege-Wert pro Viertel (Anteil `cycleway`). (M)

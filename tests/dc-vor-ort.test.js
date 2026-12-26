@@ -74,3 +74,10 @@ test('Trinkwasser: öffentliche Stellen', () => {
   assert.match(I.needsQuery(['water'], at), /drinking_water"\]\["access"!~/);
   assert.equal(line('water'), 'Trinkwasserstellen: 1');
 });
+
+test('Toiletten: nahe Bars und Clubs, ohne Kundentoiletten', () => {
+  const q = I.needsQuery(['toilets'], at);
+  assert.match(q, /->\.bars;.*around\.bars:150/);
+  assert.match(q, /private\|customers\|no/);
+  assert.match(line('toilets'), /1 höchstens 150 m.*2 im ganzen Umkreis/);
+});
