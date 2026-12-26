@@ -116,7 +116,7 @@ test('R6-311: LABELS, POI_COLORS und Übersetzungen decken alle CATEGORIES ab', 
   const table = (file, name) => keys(new RegExp(`const ${name} = (\\{.*\\});`).exec(read(file))[1].replace(/'[^']*'/g, "''"));
   // R6-242: Namen und Symbole stehen nur in core.js (keine Listen LABEL_TXT und CAT_T mehr)
   for (const [k, c] of Object.entries(CATEGORIES)) assert.ok(c.label && c.short && c.icon, k);
-  for (const [file, name] of [['map-layers.js', 'COLORS']]) {
+  for (const [file, name] of [['map-layers.js', 'POI_COLORS']]) {
     const have = table(file, name);
     assert.deepEqual(Object.keys(CATEGORIES).filter(k => !have.includes(k)), [], `${name} in ${file}`);
   }

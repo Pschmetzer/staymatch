@@ -48,7 +48,8 @@ test('R6-249: jede Kategorie hat eine eigene Form, auch in der Legende', dom, ()
   const w = bootApp(), keys = Object.keys(w.StayMatch.CATEGORIES);
   const shapes = keys.map(k => JSON.stringify(w.SMMap.shape(k)));
   assert.equal(new Set(shapes).size, keys.length);
-  for (const k of keys) assert.match(w.SMMap.icon(k), /^<svg [^>]*aria-hidden="true"><path d="M[-\d. L]+Z"/);
+  for (const k of keys) assert.equal(require('../web/tt.js').html(w.SMMap.icon(k)), w.SMMap.icon(k));
+  for (const k of keys) assert.match(w.SMMap.icon(k), /^<svg [^>]*aria-hidden="true"><path d="M[-\d. LMZ]+Z" fill="#\w+"\/><\/svg>$/);
 });
 
 test('R6-251: die Punkte verteilen sich auf alle Viertel und Kategorien, nächste zuerst', dom, () => {
