@@ -38,7 +38,7 @@
   const BOOKED = { at: num, checkin: str(10), checkout: str(10), nights: num, people: num, total: num, currency: str(10), why: strs(5, 300), cancel: str(60) };
   const LISTING_FIELDS = {
     title: str(300), kind: str(120), locality: str(120), city: str(120), country: str(60), hostId: str(20),
-    rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
+    rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num, hostRating: num,
     beds: num, bedrooms: num, baths: num, sleeps: num, maxGuests: num, visits: num, vote: num, blindVote: num, stars: v => ([1, 2, 3, 4, 5].includes(v) ? v : undefined), voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR), pro: flag, tasteProfile: str(20),
     hints: hintList, scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
@@ -50,10 +50,13 @@
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
     booked: v => isObj(v) ? pick(BOOKED, v) : undefined,
   };
+  // R7-550: Stationen, Strände und abgefragte Fläche der Reise überstehen die Sicherung
+  const coords = max => v => Array.isArray(v) && v.length <= max ? v.filter(p => Array.isArray(p) && p.length === 2 && p.every(x => num(x) !== undefined)).map(p => p.map(Number)) : undefined;
   const TRIP_FIELDS = {
+    stations: coords(4000), beaches: coords(500), bbox: v => Array.isArray(v) && v.length === 4 && v.every(x => num(x) !== undefined) ? v.map(Number) : undefined,
     savedAt: num, city: str(80), checkin: str(10), checkout: str(10), nights: num, budget: num, wishes: strs(30, 40),
     people: v => Array.isArray(v) ? v.slice(0, 30).map(p => isObj(p) ? pick({ name: str(40), type: str(20) }, p) : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined).filter(Boolean) : undefined,
-    areas: v => Array.isArray(v) ? v.filter(isObj).slice(0, 300).map(a => pick({ name: str(80), lat: num, lon: num, total: num, min: num, minName: str(40), scores: x => Array.isArray(x) && x.length <= 30 && x.every(n => num(n) !== undefined) ? x.map(Number) : undefined }, a)).filter(a => a.total !== undefined) : undefined,
+    areas: v => Array.isArray(v) ? v.filter(isObj).slice(0, 300).map(a => pick({ name: str(80), lat: num, lon: num, total: num, min: num, minName: str(40), poi: str(60), poiM: num, scores: x => Array.isArray(x) && x.length <= 30 && x.every(n => num(n) !== undefined) ? x.map(Number) : undefined }, a)).filter(a => a.total !== undefined) : undefined,
   };
 
   // Datei vor dem Lesen auf Größe prüfen (File.size), dann Text liefern
