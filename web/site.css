@@ -129,7 +129,7 @@ input[type=range] { accent-color: var(--accent); width: 100%; min-height: 32px; 
 .li small { color: var(--muted); font-size: 12px; }
 .li .why { grid-column: 1 / -1; color: var(--good); font-size: 12px; } .li .why.w { color: var(--warn); }
 .group .lbl { width: 100%; font-size: 12px; color: var(--dim); margin-left: 4px; }
-.demo { max-width: 960px; margin: 40px auto 0; } .demo video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 18px; } .demo figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.demo { max-width: 960px; margin: 40px auto 0; } .demo video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 18px; } .demo figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); } .demo.shot { max-width: 560px; } .demo.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 18px; }
 .faq-mehr { color: var(--muted); margin-top: 18px; }
 .f .bsp { display: inline-block; margin-top: 10px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg2); font-size: 13px; color: var(--good); }
 .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }

@@ -548,7 +548,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 
 ## E. Landingpage 🎨
 
-451. 🟠 Echte Screenshots statt gebautem Beispiel (Viertel-Finder und Panel auf Airbnb). Mit `Beispiel`-Kennzeichnung. (S)
+451. [x] 🟠 Echte Screenshots statt gebautem Beispiel (Viertel-Finder und Panel auf Airbnb). Mit `Beispiel`-Kennzeichnung. (S) Status: PR; echter Screenshot des Viertel-Finders mit „Beispiel“ auf beiden Startseiten; für das Panel steht die echte Aufnahme auf einer Beispielseite schon dort (kein Zugriff auf echtes Airbnb) [dc-task:3661307758]
 452. 🟠 Kurzes Demo-Video (15–20 s) im Hero, erstellt mit dem vorhandenen OpenMontage. (M)
 453. 🟠 Animierte Bewertung: Beim Scrollen füllen sich die Balken im Abschnitt „Warum fair?“. (S)
 454. 🟠 Interaktive Mini-Demo auf der Seite: drei Personen anklicken, Ranking ändert sich live (ohne Netz, mit eingebauten Beispieldaten). (M)
