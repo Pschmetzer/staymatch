@@ -193,12 +193,14 @@
   });
 
   const rain = section('rRain', t('Regenplan: Orte mit Dach'));
+  let wet = null; // vom geladenen Wetter in app-trip.js, nur wenn es nass wird
   const rainNames = { museum: t('Museen und Galerien'), culture: t('Kino, Theater, Kulturhäuser'), shopping: t('Einkaufszentren'), cafe: t('Cafés zum Aussitzen') };
   sections.push(s => {
     const plan = api.rainPlan(s.d.pois, s.at), name = s.at.name;
-    const hint = t('Falls es regnet: Ziele höchstens 2 km von {name}. StayMatch ruft keine Wettervorhersage ab.', { name: esc(name) });
+    const hint = t('Falls es regnet: Ziele höchstens 2 km von {name}. Lädst du oben das Wetter und es wird nass, klappt dieser Plan von selbst auf.', { name: esc(name) });
+    const why = !wet ? '' : wet.year ? t('☔ Um diese Zeit war es {year} oft nass: an {wet} von {days} Tagen Regen.', wet) : t('☔ Laut Vorhersage eher nass: an {wet} von {days} Tagen Regen.', wet);
     const none = t('Im Umkreis von 2 km kennt OpenStreetMap keine passenden Orte.');
-    rain.innerHTML = `<p class="hint">${hint}</p>` + (plan.map(g => `<h3>${rainNames[g.kind]}</h3>` + list(g.places.map(place))).join('') || `<p class="hint">${none}</p>`);
+    rain.innerHTML = (why ? `<p class="warn">${esc(why)}</p>` : '') + `<p class="hint">${hint}</p>` + (plan.map(g => `<h3>${rainNames[g.kind]}</h3>` + list(g.places.map(place))).join('') || `<p class="hint">${none}</p>`);
   });
 
   const sun = section('rSun', t('Sonnenuntergang und Spots'));
@@ -330,6 +332,7 @@
     if (s) for (const f of sections) try { f(s); } catch (e) { console.debug(e); }
   }
   addEventListener('staymatch:render', render);
+  addEventListener('staymatch:rain', e => { wet = e.detail; render(); if (wet) $('rRain').open = true; });
   $('rFrom').addEventListener('change', render);
   for (const id of ['checkin', 'checkout', 'flexOn', 'kids', 'babys']) $(id).addEventListener('change', render);
   render();

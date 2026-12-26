@@ -292,7 +292,7 @@ Ideen dazu:
 243. [x] 🟢 Termin-Umfrage: welcher Zeitraum passt allen (wie Doodle) + günstigste Woche. (M) Status: PR, Seite /planen: freie Zeiträume je Person, beste Termine, Airbnb-Link je Termin; die günstigste Woche ergibt sich aus selbst eingetragenen Preisen, weil StayMatch keine Preise kennt [dc-task:2156206578]
 244. [x] 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S) Status: PR, Seite /planen: Aufgaben mit Zuständigen, abhaken, als Text kopieren [dc-task:2815864323]
 245. [x] 🟢 Packliste je nach Zielort und Aktivitäten. (S) Status: PR, Seite /planen: Liste nach Ziel, Monat, Dauer und Aktivitäten, abhaken und kopieren [dc-task:3955414841]
-246. ✅ 🟢 Gemeinsamer Countdown bis zur Reise. (S) Status: PR (Viertel-Finder, „Rund um die Reise“) [dc-task:1941226919]
+246. [x] 🟢 Gemeinsamer Countdown bis zur Reise. (S) Status: PR (Viertel-Finder, „Rund um die Reise“) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:1941226919]
 247. 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S)
 248. 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S)
 249. 🟢 Rollen statt Typen für Firmen-Offsite (Arbeitsplatz, Meetingraum, WLAN). (S)
@@ -306,15 +306,15 @@ Ideen dazu:
 254. 🟢 Restaurant-Tipps für Gruppen (Tische für 5+, Reservierung). (M)
 255. 🟢 Clubs mit Dresscode/Eintritt/Gästeliste-Hinweisen (soweit Daten verfügbar). (M)
 256. 🟢 Free-Walking-Tours und kostenlose Museumstage. (M)
-257. ✅ 🟢 Tickets für Top-Sehenswürdigkeiten (Affiliate GetYourGuide/Viator). (M) Status: PR (Suchlinks zu GetYourGuide und Viator ohne Partner-Kennung). [rejected: Affiliate-Provision braucht Partnerkonten der Inhaberin, Impressum, PRIVACY/STORE-Text und Rechtsprüfung, siehe R5-181] [dc-task:2370403556]
-258. ✅ 🟢 Regenplan automatisch, wenn Wetter schlecht. (S) Status: PR (Regenplan mit Orten mit Dach, ohne Wettervorhersage). [rejected: automatisches Auslösen bei schlechtem Wetter braucht einen neuen Fremdhost (Open-Meteo) samt CSP in web/vercel.json und PRIVACY.md, Entscheidung der Inhaberin] [dc-task:1611387615]
-259. ✅ 🟢 Sonnenuntergangs-Spots mit Uhrzeit. (S) Status: PR (Uhrzeit im Browser berechnet, Aussichtspunkte und Strände) [dc-task:1910800612]
-260. ✅ 🟢 Aussichtspunkte und Fotospots (Instagram-tauglich). (S) Status: PR (Liste mit Kartenlinks; Kunstwerke nur, wo die Daten sie enthalten) [dc-task:3136767732]
-261. ✅ 🟢 Strand-Score: Entfernung, Wasserqualität (EU-Badegewässer). (M) Status: PR (Strände nach Entfernung, Link zur EU-Badegewässerkarte). [rejected: eigene Wasserqualitäts-Wertung braucht EU-Daten als neuen Fremdhost samt CSP oder als neuen Datensatz, Entscheidung der Inhaberin] [dc-task:2755100292]
-262. ✅ 🟢 Tagesausflüge in der Umgebung (1 h Fahrzeit). (M) Status: PR (Städte und Burgen auf Knopfdruck, Fahrzeit geschätzt) [dc-task:0295172748]
-263. ✅ 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M) Status: PR (Rechner mit selbst eingetragenen Preisen; StayMatch bringt keine Tarife mit) [dc-task:3743058350]
-264. ✅ 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S) Status: PR (auf Knopfdruck aus OpenStreetMap) [dc-task:3749016303]
-265. ✅ 🟢 Supermarkt-Liste für die Ankunft. (S) Status: PR (Supermärkte in der Nähe und Einkaufsliste zum Abhaken) [dc-task:2308883172]
+257. [x] 🟢 Tickets für Top-Sehenswürdigkeiten (Affiliate GetYourGuide/Viator). (M) Status: PR (Suchlinks zu GetYourGuide und Viator ohne Partner-Kennung). [rejected: Affiliate-Provision braucht Partnerkonten der Inhaberin, Impressum, PRIVACY/STORE-Text und Rechtsprüfung, siehe R5-181] – Geprüft: Suchlinks auf main (#318); Affiliate bleibt verworfen. [dc-task:2370403556]
+258. [x] 🟢 Regenplan automatisch, wenn Wetter schlecht. (S) Status: PR (Regenplan mit Orten mit Dach; klappt von selbst auf, wenn das geladene Wetter nass ist. Das Wetter wird weiter erst auf Knopfdruck geladen). [dc-task:1611387615]
+259. [x] 🟢 Sonnenuntergangs-Spots mit Uhrzeit. (S) Status: PR (Uhrzeit im Browser berechnet, Aussichtspunkte und Strände) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:1910800612]
+260. [x] 🟢 Aussichtspunkte und Fotospots (Instagram-tauglich). (S) Status: PR (Liste mit Kartenlinks; Kunstwerke nur, wo die Daten sie enthalten) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:3136767732]
+261. [x] 🟢 Strand-Score: Entfernung, Wasserqualität (EU-Badegewässer). (M) Status: PR (Strände nach Entfernung, Link zur EU-Badegewässerkarte). [rejected: eigene Wasserqualitäts-Wertung braucht EU-Daten als neuen Fremdhost samt CSP oder als neuen Datensatz, Entscheidung der Inhaberin] – Geprüft: Entfernung und Kartenlink auf main (#318); eigene Wasserqualitäts-Wertung bleibt verworfen. [dc-task:2755100292]
+262. [x] 🟢 Tagesausflüge in der Umgebung (1 h Fahrzeit). (M) Status: PR (Städte und Burgen auf Knopfdruck, Fahrzeit geschätzt) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:0295172748]
+263. [x] 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M) Status: PR (Rechner mit selbst eingetragenen Preisen; StayMatch bringt keine Tarife mit) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:3743058350]
+264. [x] 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S) Status: PR (auf Knopfdruck aus OpenStreetMap) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:3749016303]
+265. [x] 🟢 Supermarkt-Liste für die Ankunft. (S) Status: PR (Supermärkte in der Nähe und Einkaufsliste zum Abhaken) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:2308883172]
 266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S)
 267. 🟢 Sprach-Spickzettel für die Gruppe. (S)
 268. 🟢 Trinkgeld- und Benimm-Regeln je Land. (S)
@@ -949,22 +949,22 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 790. 🟢 **Geheime Wünsche:** Jede Person gibt ihre Vorlieben verdeckt ein, nur das Gruppenergebnis wird gezeigt. Gegen Gruppendruck. (M)
 791. 🟢 **Joker:** Jede Person darf genau ein Viertel einmal streichen. (S)
 792. 🟢 **Entscheidungs-Frist** im Link („Bitte bis Freitag eintragen“), mit Countdown. (S)
-793. 🟢 **Roadtrip:** Mehrere Städte nacheinander (2 Nächte Lissabon, 3 Porto), Viertel je Stopp. (M)
-794. 🟢 **Eine Nacht mehr?** Rechner, was eine zusätzliche Nacht pro Person kostet und ob es ins Budget passt. (S)
-795. 🟢 **Moodboard** aus den Bildern der gelikten Unterkünfte, zum Teilen. (S)
-796. 🟢 **Steckbrief je Unterkunft** als Bild für den Gruppenchat (Preis pro Kopf, Betten, Viertel-Wert, Warnungen). (S)
-797. 🟢 **Storno-Erinnerung:** Kalender-Eintrag für die letzte kostenlose Stornierung. (S)
+793. [x] 🟢 **Roadtrip:** Mehrere Städte nacheinander (2 Nächte Lissabon, 3 Porto), Viertel je Stopp. (M) Status: PR – Abschnitt „Roadtrip“ auf /planen: Etappen mit Daten, Viertel-Vorschlag je Stopp (vorab geladene Städte), Links zu Viertel-Finder und Suche [dc-task:2617900548]
+794. [x] 🟢 **Eine Nacht mehr?** Rechner, was eine zusätzliche Nacht pro Person kostet und ob es ins Budget passt. (S) Status: PR – Abschnitt „Eine Nacht mehr?“ auf /planen: Kosten pro Person und Abgleich mit den Höchstbeträgen [dc-task:4179680051]
+795. [x] 🟢 **Moodboard** aus den Bildern der gelikten Unterkünfte, zum Teilen. (S) Status: PR – im Popup unter „Gefällt mir“ → „Moodboard und Steckbriefe“: teilbare HTML-Datei mit den Bildern; kein PNG mit Fotos, weil die Erweiterungsseiten keine fremden Bilder laden dürfen (CSP) [dc-task:2314810003]
+796. [x] 🟢 **Steckbrief je Unterkunft** als Bild für den Gruppenchat (Preis pro Kopf, Betten, Viertel-Wert, Warnungen). (S) Status: PR – auf derselben Seite je Unterkunft ein Bild zum Speichern oder Teilen (Preis pro Kopf, Betten, Viertel-Wert, Warnungen) [dc-task:2631751814]
+797. [x] 🟢 **Storno-Erinnerung:** Kalender-Eintrag für die letzte kostenlose Stornierung. (S) Status: erledigt, schon auf main – Popup „als Kalender (.ics)“ legt für gebuchte Etappen mit kostenloser Stornierung einen Eintrag am letzten kostenlosen Tag an (extension/reminders.js); dazu die optionale Benachrichtigung am Vortag [dc-task:4097642729]
 
 ## O. Kreative Features: während der Reise 🟢
-798. 🟢 **Treffpunkt-Finder:** Die Gruppe teilt sich auf (Party hier, Chill dort). Wo liegt eine Bar in der Mitte zum Wiedertreffen? (S)
-799. 🟢 **Kochplan:** Wer kocht an welchem Abend. (S)
-800. 🟢 **Ankunfts-Fotos:** Checkliste, welche Fotos man beim Einzug macht (Schäden, Zählerstände), damit es bei der Kaution keinen Streit gibt. (S)
-801. 🟢 **Abreise-Checkliste:** typische Aufgaben beim Check-out (Müll, Schlüssel, Spülmaschine), aufgeteilt auf Personen. (S)
-802. 🟢 **Gemeinsame Lieblingsorte-Karte:** Jeder trägt vor Ort Tipps ein, die Gruppe sieht sie. (M)
+798. [x] 🟢 **Treffpunkt-Finder:** Die Gruppe teilt sich auf (Party hier, Chill dort). Wo liegt eine Bar in der Mitte zum Wiedertreffen? (S) Status: PR – Abschnitt „Aufgeteilt? Bar zum Wiedertreffen“ auf /planen (zwei Viertel wählen, fünf Bars mit Gehzeit) [dc-task:2411753875]
+799. [x] 🟢 **Kochplan:** Wer kocht an welchem Abend. (S) Status: PR – Abschnitt „Kochplan“ auf /planen (je Abend Person und Gericht, offene Abende reihum verteilen) [dc-task:1300001280]
+800. [x] 🟢 **Ankunfts-Fotos:** Checkliste, welche Fotos man beim Einzug macht (Schäden, Zählerstände), damit es bei der Kaution keinen Streit gibt. (S) Status: PR – Abschnitt „Beim Einzug fotografieren“ auf /planen (Checkliste zum Abhaken und Kopieren) [dc-task:2117385256]
+801. [x] 🟢 **Abreise-Checkliste:** typische Aufgaben beim Check-out (Müll, Schlüssel, Spülmaschine), aufgeteilt auf Personen. (S) Status: PR – Abschnitt „Abreise-Checkliste“ auf /planen (Aufgaben abhaken, auf Personen verteilen, kopieren) [dc-task:2663167294]
+802. [x] 🟢 **Gemeinsame Lieblingsorte-Karte:** Jeder trägt vor Ort Tipps ein, die Gruppe sieht sie. (M) Status: PR – Abschnitt „Unsere Lieblingsorte“ auf /planen (Tipps mit Lageskizze und OSM-Links, geteilt über den Plan-Link, ohne Server und ohne Live-Abgleich) [dc-task:1266823878]
 
 ## P. Kreative Features: nach der Reise und zum Teilen 🟢
-803. 🟢 **Bewertungs-Helfer:** Aus den eigenen Notizen einen Entwurf für die Airbnb-Bewertung machen. (S)
-804. 🟢 **Viertel-Quartett:** Jedes Viertel als Spielkarte mit Werten (Party 82, Chill 74 …), sammel- und teilbar. (S)
+803. [x] 🟢 **Bewertungs-Helfer:** Aus den eigenen Notizen einen Entwurf für die Airbnb-Bewertung machen. (S) Status: PR – im Plugin-Popup unten „Bewertungs-Helfer“: je Zeile der Notiz Lob, Kritik oder weglassen, Entwurf auf Deutsch oder Englisch zum Kopieren; regelbasiert, deine Stichworte werden nicht übersetzt [dc-task:3395378982]
+804. [x] 🟢 **Viertel-Quartett:** Jedes Viertel als Spielkarte mit Werten (Party 82, Chill 74 …), sammel- und teilbar. (S) Status: PR – neue Seite /quartett (verlinkt auf /vergleich): Karten der vorab geladenen Städte mit Party, Chill, Sightseeing, Essen, ÖPNV, Ruhe; sammeln im Browser, als Bild oder Sammlungs-Link teilen; nur Deutsch [dc-task:2996354615]
 805. 🟢 **„Wer passt wohin?“-Bild:** Jede Person mit ihrem Lieblingsviertel der Stadt, als Teilen-Bild. (S)
 806. 🟢 **Gruppen-Playlist** zur Stimmung des Viertels (Link zu einer passenden öffentlichen Playlist). (S)
 807. ✅ 🟢 **Einbettbares Widget** „StayMatch-Wertung für Viertel X“ für Reiseblogs. (M) Status: PR – schon auf `main` als `/widget?c=…&a=…` (siehe IDEEN-runde8.md B2, [dc-task:2308533021]) [dc-task:1801925291]
