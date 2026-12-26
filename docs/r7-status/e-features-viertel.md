@@ -195,15 +195,15 @@ Größen: web/*.js zusammen ca. 148,6 von 150 KB (check-size jsTotal). Wächst c
 | R7-679 | Robuste Empfehlung | umgesetzt | Viertel-Variante: Platz 1 unter Fairness ±0,3 und Kategorie-Gewichten ×0,7/×1,3 geprüft, „stabil“ oder „knapp“ |
 | R7-680 | Entscheidungsnotiz automatisch | anderer Bereich | Plugin (Unterkunftsdaten, rank.js/parse.js/Content-Scripts) |
 | R7-681 | Bewertungen lokal übersetzen | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
-| R7-682 | Sprache erkennen, dann Muster wählen | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
-| R7-683 | Panel in jeder Sprache | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
-| R7-684 | Kopiertext für internationale Gruppen | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
-| R7-685 | Hausregeln als Felder | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
-| R7-686 | Frag die Beschreibung | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
-| R7-687 | Foto-Check lokal | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
-| R7-688 | Alt-Texte für Fotos | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
-| R7-689 | Freitext-Interesse zu OSM-Kategorien | umgesetzt | ohne KI: Wortliste → eigene Gewichte für eine gewählte Person, „keine …“ zählt negativ |
-| R7-690 | Widersprüchliche Bewertungen finden | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
+| R7-682 | Sprache erkennen, dann Muster wählen | abgelehnt | Premisse überholt: hints.js prüft seit R9 jede Bewertung gleichzeitig mit Mustern für DE, EN, FR, ES, IT, NL und PL (nachgeprüft). Eine Spracherkennung davor brächte keine neuen Treffer und machte die Auswertung modellabhängig. Offene Lücke wäre nur fehlende Muster, z. B. Portugiesisch |
+| R7-683 | Panel in jeder Sprache | abgelehnt | Im Wörterbuch fehlt nichts: de und en sind vollständig (Test ext-i18n-keys erzwingt das), der beschriebene Fall tritt nicht ein. Eine dritte Sprache hieße, alle Texte samt Warnungen ungeprüft vom Modell übersetzen zu lassen und das synchrone t() umzubauen |
+| R7-684 | Kopiertext für internationale Gruppen | umgesetzt | Im Suchpanel unter „Für Freunde in anderer Sprache“: übersetzter Kopiertext zum Ansehen und Kopieren (Translator), Namen und Links unverändert; die Kopie aus dem Popup bleibt unübersetzt; nicht mit echtem Chrome getestet |
+| R7-685 | Hausregeln als Felder | umgesetzt | Knopf auf der Unterkunftsseite: Ruhezeit, Partys, Rauchen, Besucher, Mindestalter aus dem Hausregel-Text (Prompt API), jedes Feld mit wörtlichem Zitat, als „KI-Vermutung“; ändert houseRules und Punkte nicht; nicht mit echtem Modell getestet |
+| R7-686 | Frag die Beschreibung | umgesetzt | Feld „Frag die Beschreibung“ auf der Unterkunftsseite (Prompt API, nur Seitentext); Antwort nur mit wörtlichem Zitat, sonst „steht nicht drin“; nicht mit echtem Modell getestet |
+| R7-687 | Foto-Check lokal | umgesetzt | Knopf „Fotos prüfen“ auf der Unterkunftsseite (bis 6 Fotos, Prompt API mit Bild-Eingabe), meldet nur „auf Fotos gesehen“ mit Fotonummer; ungeprüft in echtem Chrome, vor allem ob Airbnbs Bildserver das Lesen der Pixel erlaubt (CORS) |
+| R7-688 | Alt-Texte für Fotos | umgesetzt | Knopf im Suchpanel beschreibt die Titelbilder der Top 3 (als Alt-Text und Liste, „Automatisch erzeugt“), nur auf Klick, nicht gespeichert; nicht mit echtem Chrome getestet (auch CORS des Bildservers) |
+| R7-689 | Freitext-Interesse zu OSM-Kategorien | umgesetzt | Viertel-Finder „Interessen in eigenen Worten“: nutzt Chromes Prompt API, sonst wie bisher die Wortliste; erkennt beides nichts, Hinweis auf die Auswahlliste (⚙️); Modell-Download nur nach Klick; nicht mit echtem Modell getestet |
+| R7-690 | Widersprüchliche Bewertungen finden | umgesetzt | Knopf auf der Unterkunftsseite zeigt bis zu 3 widersprüchliche Bewertungspaare nebeneinander (Zitate wörtlich geprüft), nur Lesehilfe ohne Punkte; nicht mit echtem Modell getestet |
 | R7-691 | Pro und Contra zweier Inserate | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
 | R7-692 | Begründung natürlich formulieren | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |
 | R7-693 | Lange Beschreibung kürzen | anderer Bereich | Plugin; dazu Modell-Download im Browser (Entscheidung nötig) |

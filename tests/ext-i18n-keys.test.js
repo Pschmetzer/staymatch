@@ -6,10 +6,11 @@ const path = require('node:path');
 const I = require('../extension/i18n.js');
 const { GERMAN } = require('./helpers/german-scan.js');
 const EXT = path.join(__dirname, '..', 'extension');
+require('../extension/cards-strings.js'); // eigenes Wörterbuch für cards.html und den Verweis im Popup
 const de = I.DICT.de, en = I.DICT.en;
 const ph = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 // Einträge, die auf Englisch dem Deutschen gleichen dürfen (Eigennamen, Symbole, Kürzel)
-const SAME_OK = /^search\.hotel\.(?:hotel|apart)$|^(popup\.import|popup\.diff\.partner|rank\.lux\.am\.(sauna|concierge)|extras\.wish\.(monitor\.label|sauna\.(label|ok))|extras\.sub\.checkin)$/; // Lehnwörter, die auf Englisch gleich lauten
+const SAME_OK = /^search\.hotel\.(?:hotel|apart)$|^(popup\.import|popup\.diff\.partner|rank\.lux\.am\.(sauna|concierge)|extras\.wish\.(monitor\.label|sauna\.(label|ok))|extras\.sub\.checkin)|cards\.mood\.head$/; // Lehnwörter, die auf Englisch gleich lauten
 
 test('de und en haben genau dieselben Schlüssel und Platzhalter', () => {
   assert.ok(Object.keys(de).length > 100, 'Wörterbuch gefüllt (' + Object.keys(de).length + ')');
@@ -33,7 +34,7 @@ test('Englisch enthält kein Deutsch und ist nicht bloß kopiert', () => {
 
 test('Jeder im Code benutzte Schlüssel existiert (de und en)', () => {
   const used = new Map();
-  for (const f of fs.readdirSync(EXT).filter(f => /\.(js|html)$/.test(f) && f !== 'strings.js' && f !== 'i18n.js')) {
+  for (const f of fs.readdirSync(EXT).filter(f => /\.(js|html)$/.test(f) && f !== 'strings.js' && f !== 'cards-strings.js' && f !== 'i18n.js')) {
     const s = fs.readFileSync(path.join(EXT, f), 'utf8');
     for (const m of s.matchAll(/\bt\(\s*['"`]([\w.\-]+)['"`]/g)) used.set(m[1], f);
     for (const m of s.matchAll(/data-i18n="([\w.\-]+)"/g)) used.set(m[1], f);
