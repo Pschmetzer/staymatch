@@ -997,10 +997,10 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 828. ✅ 🟢 Tastenkürzel im Viertel-Finder: `/` springt ins Stadtfeld, `N` fügt eine Person hinzu. (S) Status: PR – „/“ gab es schon, neu ist „N“ (neue Person, Fokus im Namensfeld); abschaltbar mit den übrigen Kürzeln. [dc-task:3017179470]
 
 ## S. Wer den Gruppen-Link bekommt 🟢
-829. 🟢 Begrüßung statt leerem Formular: „Lena hat dich eingeladen: Barcelona, 07.–11.12., 5 Personen.“ (S)
-830. 🟢 Gast-Modus: nur „Wähle deinen Typ“ zeigen, alles andere eingeklappt. (S)
-831. 🟢 „Das bin ich“: Der Gast wählt seinen Namen aus der Liste und ändert nur die eigene Zeile. (S)
-832. 🟢 Nach dem Eintragen ein Knopf „Zurückschicken“ mit fertigem Text für den Chat. (S)
+829. ✅ 🟢 Begrüßung statt leerem Formular: „Lena hat dich eingeladen: Barcelona, 07.–11.12., 5 Personen.“ (S) Status: PR – Begrüßung mit Name, Stadt, Zeitraum und Personenzahl über dem Ergebnis (web/app-trips.js). [dc-task:1486412767]
+830. ✅ 🟢 Gast-Modus: nur „Wähle deinen Typ“ zeigen, alles andere eingeklappt. (S) Status: PR – Gast-Modus: das Formular ist zu, „Alle Einstellungen zeigen“ öffnet es. [dc-task:0307894295]
+831. ✅ 🟢 „Das bin ich“: Der Gast wählt seinen Namen aus der Liste und ändert nur die eigene Zeile. (S) Status: PR – „Das bin ich“ (auch „Ich stehe noch nicht drin“); geändert wird nur die eigene Zeile. [dc-task:0760980079]
+832. ✅ 🟢 Nach dem Eintragen ein Knopf „Zurückschicken“ mit fertigem Text für den Chat. (S) Status: PR – „Zurückschicken“ teilt oder kopiert einen fertigen Text mit dem neuen Link. [dc-task:2135175121]
 833. 🟢 Zwei Link-Versionen zusammenführen (Lenas und Toms Stand), Widersprüche anzeigen. (M)
 834. 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S)
 

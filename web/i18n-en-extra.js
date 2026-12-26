@@ -494,6 +494,22 @@
     'Grün = passt {name} gut, rot = passt schlecht. Ohne Farbe: zu wenige Orte oder Veto von {name}.': 'Green = suits {name} well, red = suits badly. No colour: too few places or vetoed by {name}.',
     'Wetter': 'Weather',
     'Feiertage': 'Public holidays',
+    '{name} hat dich eingeladen: {what}.': '{name} invited you: {what}.',
+    'Du wurdest eingeladen: {what}.': 'You are invited: {what}.',
+    'Bitte wählen …': 'Please choose …',
+    'Ich stehe noch nicht drin': 'I\'m not on the list yet',
+    'Dein Name': 'Your name',
+    'Mich hinzufügen': 'Add me',
+    'Zurückschicken': 'Send back',
+    'Text für den Chat': 'Message for the chat',
+    'Alle Einstellungen zeigen': 'Show all settings',
+    'Das bin ich': 'That\'s me',
+    'Wähle deinen Typ': 'Pick your type',
+    'Ich hab mich eingetragen: {name} ist {type}. Hier der neue Stand: {link}': 'I\'ve filled in my part: {name} is {type}. Here is the new version: {link}',
+    'Bitte erst deinen Namen eintragen.': 'Please enter your name first.',
+    'Gespeichert. Jetzt zurückschicken, damit die anderen es sehen.': 'Saved. Now send it back so the others see it.',
+    'Geteilt.': 'Shared.',
+    '✅ Text kopiert. Füg ihn im Gruppenchat ein.': '✅ Message copied. Paste it into the group chat.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
