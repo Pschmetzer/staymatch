@@ -32,7 +32,7 @@
   // Eine Vorab-Datei → bewertete Viertel (die Orte selbst werden danach nicht mehr gebraucht)
   function prepare(file, d) {
     const m = SM.fromFile(d), { areas, pois } = SM.buildData(m.rows);
-    SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, m.geo);
+    SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, m.geo); SM.annotateSea(areas, pois);
     return { id: String(file).replace(/\?.*$/, '').replace(/\.json$/, ''), name: m.geo.name, areas, nPois: pois.length };
   }
   const idle = () => new Promise(r => setTimeout(r, 0));
