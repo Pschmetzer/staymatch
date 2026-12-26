@@ -19,3 +19,6 @@ td input[type=number]{width:6em}
 .out{margin:8px 0 0;overflow-wrap:anywhere}
 .hint{font-size:.9em;opacity:.85}
 section{margin-top:32px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 10px}
+fieldset label{margin:0}
+h3{font-size:1.05em}

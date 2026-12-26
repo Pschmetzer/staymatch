@@ -34,7 +34,7 @@
       else if (k === 'checked') e.checked = !!v;
       else e.setAttribute(k, v === true ? '' : v);
     }
-    e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false));
+    e.append(...kids.flat(Infinity).filter(x => x !== null && x !== undefined && x !== false));
     return e;
   }
   const nameOf = p => p.name || say(`Person ${plan.people.indexOf(p) + 1}`, `Person ${plan.people.indexOf(p) + 1}`);
@@ -175,6 +175,48 @@
         return h('li', {}, `${roomName(plan.rooms[i], i)}: ${money(prices[k])}`, heads > 1 ? ` (${money(prices[k] / heads)} ${say('pro Kopf', 'per head')})` : '',
           names.length ? [' – ', names.map((p, j) => [j ? ', ' : '', who(p)])] : '');
       })));
+    },
+  });
+
+  // ---------- Gemeinsame Kostenliste und Splitwise-Export (IDEEN 239) ----------
+  cleaners.push((s, plan) => {
+    plan.costs = withIds(s.costs, 100).map(c => ({ id: c.id, what: str(c.what), amount: C.num(c.amount) || '', payer: ID.test(c.payer) ? c.payer : '',
+      skip: (Array.isArray(c.skip) ? c.skip : []).filter(x => ID.test(x)).slice(0, 12) }));
+  });
+  const costRows = () => plan.costs.map(c => ({ what: c.what, amount: c.amount, payer: plan.people.findIndex(p => p.id === c.payer),
+    for: plan.people.map((p, i) => i).filter(i => !c.skip.includes(plan.people[i].id)) }));
+  const addCost = (what = '', amount = '') => { plan.costs.push({ id: uid(), what, amount, payer: plan.people[0]?.id || '', skip: [] }); changed(true); };
+
+  sections.push({
+    id: 'kasse', title: say('Kostenliste', 'Shared costs'),
+    form(el) {
+      el.append(h('ul', { class: 'rows' }, plan.costs.map((c, k) => h('li', {},
+        field(say('Wofür', 'What'), input(`cw-${c.id}`, c, 'what', { maxlength: 60 })),
+        field('€', input(`ca-${c.id}`, c, 'amount', { type: 'number', min: 0, step: 0.01, inputmode: 'decimal' })),
+        field(say('Bezahlt von', 'Paid by'), select(`cp-${c.id}`, c, 'payer', [['', '–'], ...plan.people.map(p => [p.id, nameOf(p), p.id])])),
+        h('fieldset', {}, h('legend', {}, say('Für', 'For')), plan.people.map(p => h('label', { class: 'chk' },
+          h('input', { id: `cf-${c.id}-${p.id}`, type: 'checkbox', checked: !c.skip.includes(p.id), onchange: ev => {
+            c.skip = ev.target.checked ? c.skip.filter(x => x !== p.id) : [...c.skip, p.id];
+            changed();
+          } }), who(p)))),
+        button('✕', () => { plan.costs.splice(k, 1); changed(true); }, { 'aria-label': say(`Ausgabe ${k + 1} entfernen`, `Remove expense ${k + 1}`) })))),
+        h('p', {}, button(say('+ Ausgabe', '+ Expense'), () => addCost(), { id: 'addCost', disabled: plan.costs.length >= 100 }), ' ',
+          button(say('Unterkunft übernehmen', 'Add the accommodation'), () => addCost(say('Unterkunft', 'Accommodation'), plan.rent.total), { id: 'addStay' })));
+    },
+    out(el) {
+      const rows = costRows(), bal = C.balances(plan.people.length, rows), moves = C.settle(bal);
+      if (!rows.some(r => C.num(r.amount))) { el.append(say('Noch keine Ausgaben.', 'No expenses yet.')); return; }
+      el.append(h('p', {}, `${say('Zusammen', 'Total')}: ${money(rows.reduce((n, r) => n + C.num(r.amount), 0))}`),
+        h('ul', {}, plan.people.map((p, i) => h('li', {}, who(p), `: ${bal[i] > 0 ? say('bekommt', 'gets') : bal[i] < 0 ? say('schuldet', 'owes') : say('quitt', 'settled')}`, bal[i] ? ` ${money(Math.abs(bal[i]) / 100)}` : ''))),
+        h('h3', {}, say('So ist alles ausgeglichen', 'How to settle up')),
+        moves.length ? h('ul', {}, moves.map(m => h('li', {}, who(plan.people[m.from]), ' → ', who(plan.people[m.to]), `: ${money(m.amount / 100)}`))) : h('p', {}, say('Nichts zu überweisen.', 'Nothing to transfer.')));
+      const csv = () => C.splitwiseCsv(plan.people.map(nameOf), costRows(), new Date().toISOString().slice(0, 10));
+      el.append(h('p', {}, button(say('CSV im Splitwise-Format laden', 'Download CSV in Splitwise format'), () => {
+        const url = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' }));
+        h('a', { href: url, download: 'staymatch-kosten.csv' }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, { id: 'csv' })),
+        h('p', { class: 'hint' }, say('Splitwise selbst nimmt keine Dateien an. Die CSV hat dieselben Spalten wie ein Splitwise-Export und öffnet sich in jeder Tabellen-App.', 'Splitwise itself does not import files. The CSV has the same columns as a Splitwise export and opens in any spreadsheet app.')));
     },
   });
 

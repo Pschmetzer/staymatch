@@ -118,7 +118,43 @@
     return out;
   }
 
-  const api = { num, splitCents, rentBySize, rentAuction, assignRooms, conflicts };
+  // Gemeinsame Kosten in Cent. costs[i] = { amount, payer: Index, for: [Index …] }. Ohne Beteiligte zählt die Ausgabe nicht.
+  function nets(n, cost) {
+    const net = new Array(n).fill(0), cents = Math.round(num(cost.amount) * 100), who = cost.for.filter(i => i >= 0 && i < n);
+    if (!cents || !who.length || !(cost.payer >= 0 && cost.payer < n)) return net;
+    splitCents(cents, who.map(() => 1)).forEach((x, k) => { net[who[k]] -= x; });
+    net[cost.payer] += cents;
+    return net;
+  }
+  const balances = (n, costs) => costs.reduce((b, c) => nets(n, c).map((x, i) => x + b[i]), new Array(n).fill(0));
+  // Wenige Überweisungen: jeweils größter Schuldner an größten Gläubiger (höchstens n − 1)
+  function settle(balance) {
+    const b = balance.slice(), out = [];
+    for (let guard = 0; guard < b.length; guard++) {
+      const from = b.indexOf(Math.min(...b)), to = b.indexOf(Math.max(...b));
+      const amount = Math.min(-b[from], b[to]);
+      if (!(amount > 0)) break;
+      out.push({ from, to, amount });
+      b[from] += amount; b[to] -= amount;
+    }
+    return out;
+  }
+  // CSV mit den Spalten des Splitwise-Exports (je Person ihr Saldo aus der Ausgabe). Zellen gegen Formeln in Tabellen entschärft.
+  function csvCell(v) {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
+    return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+  function splitwiseCsv(names, costs, date) {
+    const rows = [['Date', 'Description', 'Category', 'Cost', 'Currency', ...names]];
+    for (const c of costs) {
+      const net = nets(names.length, c);
+      if (net.some(x => x)) rows.push([date, c.what || 'StayMatch', 'General', (Math.round(num(c.amount) * 100) / 100).toFixed(2), 'EUR', ...net.map(x => (x / 100).toFixed(2))]);
+    }
+    return rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+
+  const api = { num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

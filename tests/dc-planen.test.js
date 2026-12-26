@@ -51,3 +51,20 @@ test('238: zu wenig Betten, und 12 Personen bleiben schnell', () => {
   assert.ok(Date.now() - t < 3000);
   assert.ok(room.every(r => r >= 0));
 });
+
+test('239: Salden gleichen sich aus, wenige Überweisungen', () => {
+  const costs = [{ amount: 90, payer: 0, for: [0, 1, 2] }, { amount: 10, payer: 1, for: [0, 1] }];
+  const b = C.balances(3, costs);
+  assert.deepStrictEqual(b, [5500, -2500, -3000]);
+  const moves = C.settle(b);
+  assert.strictEqual(moves.length, 2);
+  for (const m of moves) { b[m.from] += m.amount; b[m.to] -= m.amount; }
+  assert.deepStrictEqual(b, [0, 0, 0]);
+});
+
+test('239: CSV im Splitwise-Format, Formeln entschärft', () => {
+  const csv = C.splitwiseCsv(['Lena', '=HYPERLINK("x")'], [{ what: 'Essen, Abend', amount: 20, payer: 0, for: [0, 1] }], '2027-05-01');
+  const [head, row] = csv.trim().split('\r\n');
+  assert.strictEqual(head, 'Date,Description,Category,Cost,Currency,Lena,"\'=HYPERLINK(""x"")"');
+  assert.strictEqual(row, '2027-05-01,"Essen, Abend",General,20.00,EUR,10.00,-10.00');
+});
