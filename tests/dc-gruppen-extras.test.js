@@ -145,3 +145,17 @@ test('Wer passt wohin: Bild mit allen Namen wird geteilt', dom, async () => {
   assert.equal(c.shared[0].files[0].name, 'staymatch-wer-passt-wohin.png');
   assert.ok(c.texts.includes('Lena') && c.texts.includes('Tom'), c.texts.join());
 });
+
+test('Playlist: Stimmung aus dem stärksten Wert, Link auf die Playlist-Suche', () => {
+  assert.equal(X.moodOf({ party: 0.9, chill: 0.2 }), 'party');
+  assert.equal(X.moodOf({}), 'chill');
+  assert.equal(X.playlistUrl('arts', 'Rom, Italien'), 'https://open.spotify.com/search/indie%20Rom/playlists');
+});
+
+test('Playlist: jede Karte hat den Link', dom, async () => {
+  const w = await boot();
+  await search(w, 'Rom');
+  const links = w.document.querySelectorAll('#results .xplay a');
+  assert.equal(links.length, w.document.querySelectorAll('#results article').length);
+  assert.match(links[0].href, /^https:\/\/open\.spotify\.com\/search\/.*Rom\/playlists$/);
+});

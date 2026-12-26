@@ -146,6 +146,7 @@
     'Wer passt wohin?': 'Who fits where?',
     '„Wer passt wohin?“ als Bild teilen': 'Share “Who fits where?” as an image',
     'Das Bild konnte nicht erstellt werden.': 'The image could not be created.',
+    'Gruppen-Playlist zur Stimmung ({mood}) auf Spotify suchen': 'Search Spotify for a group playlist with this mood ({mood})',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

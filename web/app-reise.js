@@ -216,6 +216,11 @@
     return { name: p.name, area: best.name, score: best.group.scores[i] };
   }) : []);
 
+  // ---------- Gruppen-Playlist (I-806): Stimmung = höchster Wert des Viertels (relativ zur Stadt), als Suche nach öffentlichen Playlists ----------
+  api.MOODS = { party: 'party hits', chill: 'chill lofi', arts: 'indie', food: 'dinner jazz', sights: 'walking city' };
+  api.moodOf = norm => Object.keys(api.MOODS).reduce((a, b) => ((norm[b] || 0) > (norm[a] || 0) ? b : a), 'chill');
+  api.playlistUrl = (mood, city) => `https://open.spotify.com/search/${encodeURIComponent(`${api.MOODS[mood]} ${String(city).split(',')[0]}`)}/playlists`;
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -702,6 +707,13 @@
     try { await shareImages([await png(whoImage(X.favourites(v.okAreas, v.ppl), d.geo.name), 'staymatch-wer-passt-wohin.png')], t('Wer passt wohin?'), whoMsg); }
     catch (e) { console.debug(e); whoMsg.textContent = t('Das Bild konnte nicht erstellt werden.'); }
   };
+
+  // ---------- Gruppen-Playlist: Link auf die Playlist-Suche, gesendet wird erst beim Klick ----------
+  onCard.push((a, art, v, d) => {
+    const mood = X.moodOf(a.norm), row = cardRow(art, 'xplay');
+    const link = el('a', { href: X.playlistUrl(mood, d.geo.name), target: '_blank', rel: 'noopener noreferrer', textContent: t('Gruppen-Playlist zur Stimmung ({mood}) auf Spotify suchen', { mood: catName(mood) }) });
+    row.append('🎧 ', link);
+  });
 
   // @extras-end
 })(typeof window !== 'undefined' ? window : globalThis);
