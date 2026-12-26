@@ -1,5 +1,5 @@
 {
- "_hinweis": "Ergänzungen und Filter für die Viertel je Stadt (Schlüssel = Dateiname in web/data). add: fehlende Viertel mit Koordinate (zählen wie OSM-Viertel, ein echter OSM-Eintrag gleichen Namens im Umkreis von 800 m hat Vorrang). drop: Viertel entfernen (Name, optional mit Koordinate, damit nur der eine Eintrag fällt). maxKm: Viertel weiter als das vom Stadtzentrum entfallen (Vororte). Wirkt beim Abruf und bei --reprocess, nur in den Daten, nicht in der App.",
+ "_hinweis": "Ergänzungen und Filter für die Viertel je Stadt (Schlüssel = Dateiname in web/data). add: fehlende Viertel mit Koordinate (zählen wie OSM-Viertel, ein echter OSM-Eintrag gleichen Namens im Umkreis von 800 m hat Vorrang). drop: Viertel entfernen (Name, optional mit Koordinate, damit nur der eine Eintrag fällt; statt name auch match: Regex für eine ganze Namensgruppe). maxKm: Viertel weiter als das vom Stadtzentrum entfallen (Vororte). Wirkt beim Abruf und bei --reprocess, nur in den Daten, nicht in der App.",
  "lissabon": { "drop": [
   { "name": "São Nicolau" }, { "name": "Mártires" }, { "name": "Sacramento" }, { "name": "Santa Justa" }, { "name": "Santiago" },
   { "name": "São Cristóvão e São Lourenço" }, { "name": "São Miguel" }, { "name": "Sé" }, { "name": "Socorro" }, { "name": "Encarnação" },
@@ -50,5 +50,5 @@
   { "name": "Landstraße", "lat": 48.2020, "lon": 16.3930 },
   { "name": "Naschmarkt", "lat": 48.1985, "lon": 16.3630 }
  ] },
- "budapest": { "add": [{ "name": "Józsefváros", "lat": 47.4900, "lon": 19.0840 }] }
+ "budapest": { "drop": [{ "match": "lakótelep|lakópark|lakókert" }], "add": [{ "name": "Józsefváros", "lat": 47.4900, "lon": 19.0840 }] }
 }

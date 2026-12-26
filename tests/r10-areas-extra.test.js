@@ -64,3 +64,10 @@ test('Lissabon (R8-D5): keine Mini-Gemeinden als Viertel, die bekannten Viertel 
   for (const n of ['São Nicolau', 'Mártires', 'Sacramento', 'Socorro', 'Coração de Jesus', 'Sé']) assert.ok(!names.has(n), n);
   for (const n of ['Baixa', 'Chiado', 'Alfama', 'Mouraria', 'Castelo', 'Bairro Alto', 'Graça', 'Bairro da Encarnação']) assert.ok(names.has(n), n);
 });
+
+test('Budapest (R8-D8): Wohnsiedlungen sind keine Viertel', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'budapest.json'), 'utf8'));
+  const names = C.fileTags(d).filter(C.isArea).map(a => a.name);
+  assert.deepEqual(names.filter(n => /lakótelep|lakópark|lakókert/i.test(n)), []);
+  for (const n of ['Belváros', 'Józsefváros', 'Terézváros', 'Erzsébetváros']) assert.ok(names.includes(n), n);
+});

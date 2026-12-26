@@ -72,7 +72,7 @@ Legende:
 5. **D5** [BUG] Lissabon: Mikro-Freguesias. Datei:Zeile —. [x] 15 kleine alte Gemeinden (São Nicolau, Mártires, Sacramento u. a.) zählen nicht mehr als Viertel; Baixa, Chiado, Alfama, Mouraria bleiben. Status: PR [dc-task:1296767805]
 6. **D6** [BUG] Lissabon: Príncipe Real, Belém und Alcântara fehlen. Datei:Zeile —. [x] Schon auf main: alle drei stehen über scripts/areas-extra.json in web/data/lissabon.json. [dc-task:1977752642]
 7. **D7** [BUG] Budapest: 155 von 260 Vierteln sind `suburb`. Datei:Zeile —. [x] Status: PR #296 (Außenbezirke über 6 km und „Buda“/„Pest“ zählen nicht mehr; `suburb` ist in Budapest die amtliche Ebene und bleibt). [dc-task:4259963785]
-8. **D8** [BUG] Budapest: Lakótelep-Siedlungen als Viertel. Datei:Zeile —. in Arbeit (PR folgt)
+8. **D8** [BUG] Budapest: Lakótelep-Siedlungen als Viertel. Datei:Zeile —. [x] Namen mit „lakótelep“, „lakópark“ und „lakókert“ zählen nicht mehr als Viertel (neu: `match` in scripts/areas-extra.json). Status: PR [dc-task:1581814617]
 9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. in Arbeit (PR folgt)
 10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. in Arbeit (PR folgt)
 11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. in Arbeit (PR folgt)

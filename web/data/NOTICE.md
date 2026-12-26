@@ -44,7 +44,7 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 | Berlin | `berlin.json` | 2026-11-13 | 20573 |
 | Bologna | `bologna.json` | 2026-11-14 | 3165 |
 | Brüssel | `brussel.json` | 2026-11-14 | 7115 |
-| Budapest | `budapest.json` | 2026-11-13 | 9324 |
+| Budapest | `budapest.json` | 2026-11-13 | 9278 |
 | Lissabon | `lissabon.json` | 2026-11-13 | 7870 |
 | Madrid | `madrid.json` | 2026-11-13 | 26980 |
 | Málaga | `malaga.json` | 2026-11-14 | 3008 |
