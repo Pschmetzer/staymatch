@@ -187,7 +187,7 @@ Ideen dazu:
 150. 🟠 Serverseitiger Cache auf Vercel (Funktion + Blob/Runtime-Cache), dann fragt nicht jeder Nutzer Overpass ab. (M)
 151. 🟠 Overpass-Abfrage aufteilen: erst Viertel, dann POIs nur um die Viertel. (S) [rejected: Die Abfrage holt alles in einer Anfrage je Stadt. In 18 Vorab-Städten liegen nur 0–8 % der Orte weiter als 2 km von einem Viertel, die Ersparnis ist also klein; eine zweite Anfrage belastet die freiwilligen Overpass-Server zusätzlich, und dem Punkt-Check und der Heatmap würden Orte zwischen den Vierteln fehlen] [dc-task:3343047569]
 152. ✅ 🟠 Leaflet nur laden, wenn Ergebnisse da sind. (S) [x] Status: erledigt, bereits auf main (loadLeaflet in web/app.js lädt Skript und Stylesheet erst beim ersten Kartenbedarf, bei zugeklappter Karte gar nicht; während der Suche zeigt die offene Karte schon die Stadt) [dc-task:0208238782]
-153. 🟠 Cache-Header für statische Dateien in `vercel.ts`. (S)
+153. ✅ 🟠 Cache-Header für statische Dateien in `vercel.ts`. (S) [x] Status: erledigt, bereits auf main (web/vercel.json setzt Cache-Control für Schriften, Bibliotheken, Bilder, Daten, Skripte und Stylesheets) [dc-task:3610583179]
 154. 🟠 Content-Script nur aktiv auf relevanten Seiten, sonst sofort beenden. (S)
 155. 🟠 Popup: Liste virtualisieren ab 500 Einträgen. (S)
 
