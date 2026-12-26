@@ -449,6 +449,12 @@
     'Grün = passt {name} gut, rot = passt schlecht. Ohne Farbe: zu wenige Orte oder Veto von {name}.': 'Green = suits {name} well, red = suits badly. No colour: too few places or vetoed by {name}.',
     'Wetter': 'Weather',
     'Feiertage': 'Public holidays',
+    'Foto zeigen': 'Show photo',
+    'Foto ausblenden': 'Hide photo',
+    'Kein Foto gefunden.': 'No photo found.',
+    'Foto aus {name}': 'Photo from {name}',
+    'Foto: {credit}': 'Photo: {credit}',
+    'Foto gerade nicht abrufbar. Bitte später nochmal versuchen.': 'The photo is not available right now. Please try again later.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

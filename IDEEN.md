@@ -131,7 +131,7 @@ Ideen dazu:
 100. ✅ (Runde 4: max. 1500 Punkte) 🟠 POIs als Punkte auf der Karte (Bars rot, Parks grün …) ein-/ausschaltbar. (S)
 101. ✅ (Runde 4: Vergleichstabelle) 🟠 Vergleichsansicht: zwei Viertel nebeneinander. (S)
 102. [x] 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S) Status: PR, Netzdiagramm in den Details jeder Viertel-Karte [dc-task:0409126975]
-103. 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M)
+103. [x] 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M) Status: PR, „Foto zeigen“ je Viertel: Bild zum Wikidata-Eintrag des Wikipedia-Artikels, mit Urheber und Lizenz; ohne passenden Artikel kein Foto (web/app-wiki.js) [dc-task:3208710111]
 104. 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S)
 105. [x] 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S) Status: PR, gruppiert nach Kategorie mit Links zu OSM und Google Maps [dc-task:2422311416]
 106. [x] 🟠 Personen-Avatare/Emojis wählbar. (S) Status: PR, Emoji je Person wählbar (bei mehreren Reisenden) [dc-task:0232494342]
