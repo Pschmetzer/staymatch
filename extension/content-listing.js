@@ -233,6 +233,8 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    // IDEEN 720: nicht aus der letzten Suche gekommen → Passt-Wert hier rechnen
+    if (!fromSearch && worthSaving(data)) ctx.here = await SMC.search.scoreRoom({ item, data, sp }).catch(e => { SMC.logError('room', e); return null; });
     ctx.revisitBlocked = !!item.revisit && !(await mayNotify());
     ctx.aiWords = myWarnWords;
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
@@ -562,6 +564,8 @@
       ctx.place ? h('div', {}, h('b', {}, t('room.place', { rank: ctx.place.rank, of: ctx.place.of })), t('room.place.tail')) : null,
       // R7: Passt-Wert aus deiner letzten Suche, wenn du von dort kommst
       fs?.score != null ? h('div', {}, h('b', {}, t('room.score', { score: fs.score })), ` · ${R.scoreWord(fs.score)}`, t('room.score.tail'), (fs.why || []).length ? ` · ${fs.why.slice(0, 2).join(' · ')}` : '') : null,
+      fs?.score == null && ctx.here ? h('div', {}, h('b', {}, t('room.score', { score: ctx.here.score })), ` · ${R.scoreWord(ctx.here.score)}`, t('room.score.here'), ctx.here.why.length ? ` · ${ctx.here.why.slice(0, 2).join(' · ')}` : '',
+        ctx.here.coverage.have < ctx.here.coverage.of ? h('div', { class: 'muted' }, t('search.coverage', { have: ctx.here.coverage.have, of: ctx.here.coverage.of })) : null) : null,
       ctx.centreM != null ? h('div', { class: 'muted' }, t('search.mapDistance', { km: I18n.dec((ctx.centreM / 1000).toFixed(1)) })) : null,
       ctx.paused ? h('div', { class: 'muted', role: 'status' }, t('room.paused')) : null,
       // R6-101: stiller Hinweis, welche Abschnitte nicht gelesen wurden (kein Alarm: Airbnb lädt manches erst beim Scrollen)

@@ -256,6 +256,63 @@
     rescore();
   }
 
+  // Umgebung der Wertung (Reise, Personen, Budget, Wünsche, Geschmack): dieselbe für Suchseite und Unterkunftsseite
+  function searchContext({ sp, sf, savedTrip, stored, items, listings, tripListings, quick }) {
+    // Reise nur nutzen, wenn sie zu dieser Suche passt (gleiches Datum oder Unterkünfte nahe den Vierteln)
+    // Vergangene Reise (Anreise liegt vor heute) gilt nicht mehr, sonst greift ein altes Budget still
+    const tripStale = savedTrip?.checkin && sp.checkin !== savedTrip.checkin && String(savedTrip.checkin) < new Date().toISOString().slice(0, 10);
+    // R5-103: gleiches Datum allein reicht nicht, die Stadt muss passen. Eine verworfene Reise wird im Panel genannt.
+    const trip = savedTrip && !tripStale && R.tripFits(savedTrip, { checkin: sp.checkin, listings: tripListings, pathname: location.pathname }) ? savedTrip : null;
+    const tripRejected = savedTrip && !tripStale && !trip ? savedTrip : null;
+    const seen = new Set(items.filter(i => i.visits !== 0).map(i => i.id)); // nur im Panel bewertet (visits 0) ist nicht „angesehen“
+    const disliked = new Set(items.filter(i => i.vote === -1).map(i => i.id));
+    const known = new Map(items.map(i => [i.id, i]));
+    // R7 E: Teilnehmer ±1 im Panel (Absage, Plus-Eins) ohne neue Suche
+    const basePeople = trip?.people?.length || sp.guests || null;
+    // gilt nur für dieselbe Suche (Pfad + Anreise), sonst rechnet eine neue Gruppe still mit der alten Zahl
+    const deltaKey = location.pathname + '|' + (sp.checkin || '');
+    const delta = basePeople && stored.quick?.deltaKey === deltaKey ? (stored.quick?.peopleDelta || 0) : 0;
+    const people = basePeople ? Math.max(1, basePeople + delta) : null;
+    const nights = sp.nights || trip?.nights || null;
+    // R5-101: Gästezahl der Airbnb-Suche. R5-100: Reise-Budget ist immer in €. R5-92: flexible Daten/Monatsmiete → kein Preisvergleich. R5-102: Median-Profil je Währung
+    // R7: tripNights, damit effectiveBudget das Reisebudget auf die Nächte dieser Suche umrechnet (Kopf und Rechnung gleich)
+    // R7 E: Geschmack ohne Orte, die du im Popup gestrichen hast
+    const ign = new Set((stored.tasteIgnore || []).map(x => String(x).toLowerCase()));
+    // R7-574: die 👍-Liste eines Partners (im Popup geladen) zählt für den Geschmack mit
+    const both = R.mergeTaste(items, stored.partnerTaste?.items);
+    const tasteItems = ign.size ? both.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i) : both;
+    // R5-170: Budget steht in einer anderen Währung als die Seite (Reise-Budget ist in €, das eigene in der Währung beim Eintippen): umrechnen
+    const pageCurrency = X ? X.pageCurrency(listings) : null;
+    const ownCur = trip?.budget ? trip.currency || '€' : quick.budgetCurrency;
+    // R6-59: eigenes Budget gesamt statt pro Nacht (nur mit bekannter Nächtezahl, sonst gilt wieder der Wert pro Nacht)
+    const totalMode = !trip?.budget && !!nights && quick.budgetMode === 'total';
+    const ownValue = trip?.budget || (totalMode ? quick.budgetTotal : quick.budgetNight);
+    const converted = ownValue && ownCur && pageCurrency && R.normCur(ownCur) !== R.normCur(pageCurrency) ? R.convertCurrency(ownValue, ownCur, pageCurrency) : null;
+    const tripBudget = trip?.budget ? converted ?? trip.budget : totalMode ? converted ?? quick.budgetTotal ?? null : null;
+    const nightBudget = !trip?.budget && !totalMode && converted != null ? converted : quick.budgetNight;
+    const budgetCur = ownValue ? (converted != null ? pageCurrency : ownCur || pageCurrency || null) : null;
+    const ctx = { ownBed: !!quick.ownBed, couples: !!quick.couples, children: sp.children, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems, quick.profile), seen, disliked, known, wishes: quick.wishes, aiWords: stored.myWarnWords || [], aiPoints: settings.aiPoints === true };
+    return { ctx, trip, tripRejected, basePeople, delta, deltaKey, people, nights };
+  }
+  // IDEEN 720: Passt-Wert direkt auf der Unterkunftsseite, gerechnet wie auf der Suchseite. Steht die Unterkunft noch in der
+  // gesammelten Suche, zählen deren Preise und Noten zum Vergleich, sonst nur diese eine. Liest nur, schreibt nichts.
+  async function scoreRoom({ item, data, sp }) {
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['quick', 'pool', 'tasteIgnore', 'partnerTaste', 'myWarnWords']), getTrip(), allListings()]);
+    let q = { budgetNight: null, wishes: [], ...(stored.quick || {}) };
+    if (Array.isArray(savedTrip?.wishes) && savedTrip.savedAt > (q.tripAt || 0)) q = { ...q, wishes: savedTrip.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]) };
+    // Preis nur aus dem gerade Gelesenen: ein gespeicherter gilt vielleicht für andere Reisedaten
+    const own = { id: item.id, title: item.title, kind: item.kind || null, locality: item.locality || null, rating: item.rating ?? null, reviewCount: item.reviewCount ?? null,
+      totalPrice: data.stayTotal ?? data.pricePerNight ?? null, isTotal: data.stayTotal != null, currency: data.currency || null, lat: item.lat ?? null, lon: item.lon ?? null,
+      beds: item.beds ?? null, sleeps: item.sleeps ?? null, bedKinds: item.bedKinds || null, bedrooms: item.bedrooms ?? null, baths: item.baths ?? null, maxGuests: item.maxGuests ?? null, badges: item.badges || [] };
+    const pool = stored.pool && Date.now() - stored.pool.at < POOL.TTL && stored.pool.items?.[item.id] ? Object.values(stored.pool.items).filter(p => p.id !== item.id) : [];
+    const listings = [own, ...pool];
+    const known = [...items.filter(i => i.id !== item.id), item];
+    const { ctx } = searchContext({ sp, sf: P.searchFilters(location.href), savedTrip, stored, items: known, listings, tripListings: listings, quick: q });
+    const l = R.rankListings(listings, ctx).find(x => x.id === item.id);
+    // unter zwei Angaben sagt die Zahl nichts
+    return l && l.rank.coverage?.have >= 2 ? { score: l.rank.score, why: l.rank.why, coverage: l.rank.coverage } : null;
+  }
+
   // Bewertet den gelesenen Stand (cache) neu und zeichnet; liest weder DOM noch Speicher
   function rescore() {
     const { current, sp, sf, stored, savedTrip, items, pool } = cache;
@@ -278,22 +335,6 @@
       if (!paused) chrome.storage.local.set({ visits: X.visitStore(stored.visits, pool.key, r.entry) }).catch?.(() => {});
     }
 
-    // Reise nur nutzen, wenn sie zu dieser Suche passt (gleiches Datum oder Unterkünfte nahe den Vierteln)
-    // Vergangene Reise (Anreise liegt vor heute) gilt nicht mehr, sonst greift ein altes Budget still
-    const tripStale = savedTrip?.checkin && sp.checkin !== savedTrip.checkin && String(savedTrip.checkin) < new Date().toISOString().slice(0, 10);
-    // R5-103: gleiches Datum allein reicht nicht, die Stadt muss passen. Eine verworfene Reise wird im Panel genannt.
-    const trip = savedTrip && !tripStale && R.tripFits(savedTrip, { checkin: sp.checkin, listings: Object.values(pool.items).map(p => byId.get(p.id) || p), pathname: location.pathname }) ? savedTrip : null;
-    const tripRejected = savedTrip && !tripStale && !trip ? savedTrip : null;
-    const seen = new Set(items.filter(i => i.visits !== 0).map(i => i.id)); // nur im Panel bewertet (visits 0) ist nicht „angesehen“
-    const disliked = new Set(items.filter(i => i.vote === -1).map(i => i.id));
-    const known = new Map(items.map(i => [i.id, i]));
-    // R7 E: Teilnehmer ±1 im Panel (Absage, Plus-Eins) ohne neue Suche
-    const basePeople = trip?.people?.length || sp.guests || null;
-    // gilt nur für dieselbe Suche (Pfad + Anreise), sonst rechnet eine neue Gruppe still mit der alten Zahl
-    const deltaKey = location.pathname + '|' + (sp.checkin || '');
-    const delta = basePeople && stored.quick?.deltaKey === deltaKey ? (stored.quick?.peopleDelta || 0) : 0;
-    const people = basePeople ? Math.max(1, basePeople + delta) : null;
-    const nights = sp.nights || trip?.nights || null;
     // Direkt-Modus: ohne Viertel-Finder gelten Budget pro Nacht und Wünsche aus dem Panel
     quick = { budgetNight: null, wishes: [], ...(stored.quick || {}) };
     // Wünsche aus dem Viertel-Finder übernehmen, sobald dort neu gesucht wurde (danach gelten die Chips im Panel)
@@ -304,24 +345,8 @@
       quick = { ...quick, wishes: next, tripAt: savedTrip.savedAt };
       chrome.storage.local.set({ quick });
     }
-    // R5-101: Gästezahl der Airbnb-Suche. R5-100: Reise-Budget ist immer in €. R5-92: flexible Daten/Monatsmiete → kein Preisvergleich. R5-102: Median-Profil je Währung
-    // R7: tripNights, damit effectiveBudget das Reisebudget auf die Nächte dieser Suche umrechnet (Kopf und Rechnung gleich)
-    // R7 E: Geschmack ohne Orte, die du im Popup gestrichen hast
-    const ign = new Set((stored.tasteIgnore || []).map(x => String(x).toLowerCase()));
-    // R7-574: die 👍-Liste eines Partners (im Popup geladen) zählt für den Geschmack mit
-    const both = R.mergeTaste(items, stored.partnerTaste?.items);
-    const tasteItems = ign.size ? both.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i) : both;
-    // R5-170: Budget steht in einer anderen Währung als die Seite (Reise-Budget ist in €, das eigene in der Währung beim Eintippen): umrechnen
-    const pageCurrency = X ? X.pageCurrency(listings) : null;
-    const ownCur = trip?.budget ? trip.currency || '€' : quick.budgetCurrency;
-    // R6-59: eigenes Budget gesamt statt pro Nacht (nur mit bekannter Nächtezahl, sonst gilt wieder der Wert pro Nacht)
-    const totalMode = !trip?.budget && !!nights && quick.budgetMode === 'total';
-    const ownValue = trip?.budget || (totalMode ? quick.budgetTotal : quick.budgetNight);
-    const converted = ownValue && ownCur && pageCurrency && R.normCur(ownCur) !== R.normCur(pageCurrency) ? R.convertCurrency(ownValue, ownCur, pageCurrency) : null;
-    const tripBudget = trip?.budget ? converted ?? trip.budget : totalMode ? converted ?? quick.budgetTotal ?? null : null;
-    const nightBudget = !trip?.budget && !totalMode && converted != null ? converted : quick.budgetNight;
-    const budgetCur = ownValue ? (converted != null ? pageCurrency : ownCur || pageCurrency || null) : null;
-    const ctx = { ownBed: !!quick.ownBed, couples: !!quick.couples, children: sp.children, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems, quick.profile), seen, disliked, known, wishes: quick.wishes, aiWords: stored.myWarnWords || [], aiPoints: settings.aiPoints === true };
+    const { ctx, trip, tripRejected, basePeople, delta, deltaKey, people, nights } = searchContext({ sp, sf, savedTrip, stored, items, listings, tripListings: Object.values(pool.items).map(p => byId.get(p.id) || p), quick });
+    const seen = ctx.seen, disliked = ctx.disliked;
     const ranked = R.rankListings(listings, ctx);
     // R7 E: Merklisten von Freunden („Lena mag das“), nur aus dem, was du im Popup eingefügt hast
     const fl = stored.friendLikes || {};
@@ -1087,5 +1112,5 @@
     return true;
   }
   const setMin = min => { if (lastView) lastView.min = min; if (cache) cache.stored['min:sm-search'] = min; };
-  window.StayMatchContent.search = { remember, setMin, show, handle: handleSearch, checkEmpty, reset() { runNo++; SMC.rootOf('sm-search')?.querySelector('.box')?.setAttribute('data-stale', ''); lastSig = ''; lastView = null; cache = null; rejected = null; } };
+  window.StayMatchContent.search = { scoreRoom, remember, setMin, show, handle: handleSearch, checkEmpty, reset() { runNo++; SMC.rootOf('sm-search')?.querySelector('.box')?.setAttribute('data-stale', ''); lastSig = ''; lastView = null; cache = null; rejected = null; } };
 })();
