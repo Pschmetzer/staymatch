@@ -83,7 +83,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 65. ✅⚪ Aktiver Navigationspunkt beim Scrollen hervorheben (IntersectionObserver).
 66. ✅⚪ Handy: horizontale Link-Leiste zeigt nicht, dass sie scrollt. Verlauf am Rand oder Menü-Knopf.
 67. ⏭️⚪ „Grenzen“ in die FAQ-Navigation oder unter FAQ als Teil davon. [rejected: Grenzen folgen direkt auf die FAQ, ein zehnter Punkt in der Navigation hilft nicht] [dc-task:0503467218]
-68. ⏭️⚪ „Nach oben“-Knopf auf langen Handy-Seiten. _(Nicht umgesetzt: offen)_
+68. ⏭️⚪ „Nach oben“-Knopf auf langen Handy-Seiten. [rejected: die Leiste bleibt beim Scrollen oben stehen und das Logo führt mit einem Tipp an den Anfang] [dc-task:0036406477]
 69. ✅⚪ Abschnittsreihenfolge testen: Plugin-Installation steht erst an Position 7; direkt nach „So geht's“ wäre näher am Handeln.
 
 ## G. Barrierefreiheit
