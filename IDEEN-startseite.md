@@ -109,7 +109,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 85. ⏭️🟠 Fotos (alle über 100 KB als JPG) zusätzlich als AVIF; spart ~40 %. _(Nicht umgesetzt: kein AVIF-Encoder auf dem Rechner)_
 86. ⏭️⚪ Das Schluss-Hintergrundbild lädt `loading="lazy"` ✓; das „So geht's“-Bild ist groß (21:8) und knapp unter dem Falz: `fetchpriority="low"` setzen. _(Nicht umgesetzt: Bilder laden schon `lazy`)_
 87. [x] ✅⚪ Theme dreistufig (System/Hell/Dunkel) statt nur Umschalten, damit man zur Systemeinstellung zurückkommt. Status: PR, Knopf auf beiden Startseiten schaltet Hell → Dunkel → System (web/home-page.js) [dc-task:0970605757]
-88. ⏭️⚪ Inter-Schrift: `latin-ext` nicht vorladen ✓; prüfen, ob Unicode-Bereich `€` (U+20AC) in `latin` liegt ✓. OK, nur bei EN-Seite Subset prüfen. _(Nicht umgesetzt: nichts zu tun)_
+88. [x] ✅⚪ Inter-Schrift: `latin-ext` nicht vorladen ✓; prüfen, ob Unicode-Bereich `€` (U+20AC) in `latin` liegt ✓. OK, nur bei EN-Seite Subset prüfen. Status: PR, geprüft: latin-ext wird nicht vorgeladen, U+20AC liegt im Bereich von inter-latin (web/site.css), en.html braucht keine latin-ext-Zeichen; keine Code-Änderung nötig [dc-task:1064691676]
 89. ✅⚪ `window.open` ohne Rückmeldung; bei Pop-up-Blocker Fallback `location.href` anbieten.
 90. ✅⚪ Kleiner Smoke-Test in `tests/`: alle internen Links und `staymatch-plugin.zip` antworten mit 200.
 91. ⏭️⚪ Datenschutzfreundliche Reichweitenmessung (z. B. Vercel Web Analytics ohne Cookies), um zu sehen, ob „Plugin herunterladen“ geklickt wird. Vorher Datenschutzerklärung anpassen. _(Nicht umgesetzt: Datenschutzerklärung und Entscheidung des Betreibers nötig)_
