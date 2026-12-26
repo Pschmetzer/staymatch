@@ -413,7 +413,12 @@ function refreshLinks() {
   saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); renderHead();
   refreshHrefs();
 }
-function refreshHrefs() { lastView.ranked.forEach((a, i) => { const l = document.querySelector(`#area-${i} a.btn`); if (l) l.href = airbnbFor(a); }); }
+function refreshHrefs() {
+  lastView.ranked.forEach((a, i) => {
+    const l = document.querySelector(`#area-${i} a.btn`); if (l) l.href = airbnbFor(a);
+    const o = document.querySelector(`#area-${i} .others`); if (o) o.innerHTML = SM.otherSearchesHtml(othersFor(a), a.name);
+  });
+}
 let linkTimer = null;
 ['checkin', 'checkout', 'budget', 'kids', 'babys'].forEach(id => $(id).addEventListener('input', () => { updateBudget(); clearTimeout(linkTimer); linkTimer = setTimeout(refreshLinks, 300); }));
 // Fokussiertes Zahlenfeld ändert sich sonst beim Scrollen mit dem Mausrad
@@ -1091,6 +1096,11 @@ function airbnbFor(a) {
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: a.name, city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, flexMonth: $('flexOn').checked ? $('flexMonth').value : '', flexNights: stayN, adults: ppl.length,
     children: guests().k, infants: guests().y, minBedrooms: $('beds').checked ? bedroomsFor(ppl.length) : 0, priceMaxNight: b.perNight, priceMinNight: luxMinNight(b.perNight), wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r });
 }
+function othersFor(a) {
+  const { ppl, geo } = lastView, b = budgetNums(), flex = $('flexOn').checked;
+  return SM.otherSearches({ name: a.name, city: geo.name, checkin: flex ? '' : $('checkin').value, checkout: flex ? '' : $('checkout').value, adults: ppl.length, children: guests().k, infants: guests().y,
+    perPersonNight: b.perPersonNight, backpacker: ppl.some(p => !p.custom && (p.type === 'backpacker' || p.type2 === 'backpacker')) });
+}
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';
 function showLinked() {
@@ -1124,7 +1134,7 @@ function renderResults() {
   const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
   const focused = document.activeElement && document.activeElement.matches('#results article') ? document.activeElement.querySelector('input[data-k]').dataset.k : '';
-  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }) + '</li>'; }).join('');
+  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), others: othersFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode }) + '</li>'; }).join('');
   $('results').querySelectorAll('[data-w]').forEach(el => el.style.setProperty('--w', el.dataset.w + '%')); // Balkenbreiten per CSSOM: die CSP verbietet style=
   $('results').querySelectorAll('article').forEach((el, i) => el.classList.toggle('linked', areaKey(lastView.ranked[i]) === linked));
   // Neuzeichnen nimmt der fokussierten Karte (Kartenpin, Anker-Link) sonst den Fokus

@@ -150,7 +150,7 @@ Ideen dazu:
 119. 🟠 Onboarding in 3 Schritten für Erstnutzer. (S)
 120. 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S)
 121. 🟠 „In Google Maps öffnen“ pro Viertel. (S)
-122. 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S)
+122. [x] 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S) Status: PR (Links unter jeder Viertelkarte; Hostelworld nur unter 50 € pro Person und Nacht oder mit Typ Backpacker, ohne Kinder). [dc-task:3760433485]
 123. 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S)
 124. 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S)
 125. 🟠 Mindest-Schlafzimmer/Betten an Such-Link übergeben (Parameter prüfen). (S)

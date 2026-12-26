@@ -504,6 +504,22 @@
     return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent(`${name}, ${city}`)}/homes?${q}`;
   }
 
+  // Dieselbe Suche bei anderen Portalen (IDEEN 122): nur Ort, Daten und Gästezahl. Hostelworld nur für Budget-Gruppen ohne Kinder.
+  function otherSearches({ name, city, checkin, checkout, adults, children, infants, perPersonNight, backpacker }) {
+    const where = `${name}, ${city}`, dates = checkin && checkout && checkout > checkin, ad = Math.max(1, Math.floor(+adults) || 1), ch = Math.max(0, Math.floor(+children) || 0);
+    const url = (base, o) => base + '?' + new URLSearchParams(o);
+    const out = [['Booking.com', url('https://www.booking.com/searchresults.html', { ss: where, ...(dates && { checkin, checkout }), group_adults: ad, ...(ch && { group_children: ch }) })],
+      ['Vrbo', url('https://www.vrbo.com/search', { destination: where, ...(dates && { startDate: checkin, endDate: checkout }), adults: ad, ...(ch && { children: ch }) })]];
+    // Hostels kennen keine Viertel als Suchbegriff: Stadt
+    if (!ch && !(+infants > 0) && (backpacker || (perPersonNight > 0 && perPersonNight < HOSTEL_BELOW)))
+      out.push(['Hostelworld', url('https://www.hostelworld.com/pwa/s', { q: city, ...(dates && { from: checkin, to: checkout }), guests: ad })]);
+    return out;
+  }
+  const HOSTEL_BELOW = 50; // € pro Person und Nacht
+  function otherSearchesHtml(list, name) {
+    return `<span>${t('Auch suchen bei:')}</span> ` + list.map(([site, href]) => `<a class="sub2" href="${escapeHtml(href)}" target="_blank" rel="noopener" aria-label="${t('{site}: Unterkünfte bei {name} suchen (neuer Tab)', { site, name: escapeHtml(name) })}">${site} ↗</a>`).join(' ');
+  }
+
   // Beste Viertel, aber keine zwei Nachbarn im Umkreis von minDist (sonst 5× dieselbe Gegend)
   function pickDiverse(sorted, n = 8, minDist = RADIUS.diverse) {
     const out = [];
@@ -828,10 +844,11 @@
       <a class="sub2" href="${osm}" target="_blank" rel="noopener" aria-label="${osmT}">OSM ↗</a>
       <button type="button" class="link" data-link="${k}" aria-label="${t('Link zu {name} kopieren', { name })}">${t('🔗 Link')}</button>
       <label class="cmp"><input type="checkbox" data-k="${k}" aria-label="${t('{name} vergleichen', { name })}" ${o.cmp ? 'checked' : ''}> ${t('Vergleichen')}</label></div>
+      ${o.others ? `<div class="others muted">${otherSearchesHtml(o.others, a.name)}</div>` : ''}
     </article>`;
   }
 
-  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { otherSearches, otherSearchesHtml, personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
