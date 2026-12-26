@@ -54,6 +54,8 @@
 
 
 
+
+
   // Radien in Metern
   const RADIUS = {
     area: 800, // Umkreis eines Viertels (Orte zählen, Airbnb-Kartenausschnitt, Highlights)
@@ -133,6 +135,7 @@
     for (let prev; prev !== t;) { prev = t; t = t.replace(ARTICLE, ''); } // "la vila de gracia" → "vila de gracia" → "gracia"
     return t;
   }
+
 
 
 
