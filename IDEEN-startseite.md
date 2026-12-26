@@ -105,7 +105,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 83. ✅⚪ Überschriften-Gliederung: Leiste ohne Überschriften, Bars nutzen `h4` direkt nach `h2` (h3 fehlt).
 
 ## I. Technik, Tempo, Sicherheit
-84. ⏭️🟠 Inline-Skripte in eine Datei auslagern, dann kann `script-src 'unsafe-inline'` aus der CSP. _(Nicht umgesetzt: eine CSP gilt für alle Seiten, App und Stadtseiten nutzen Inline-Skripte)_
+84. ✅🟠 Inline-Skripte in eine Datei auslagern, dann kann `script-src 'unsafe-inline'` aus der CSP. [x] _(Schon auf main: script-src 'self' ohne 'unsafe-inline', keine Seite hat Inline-Skripte, geprüft in tests/infra.test.js)_ [dc-task:2916313519]
 85. ⏭️🟠 Fotos (alle über 100 KB als JPG) zusätzlich als AVIF; spart ~40 %. _(Nicht umgesetzt: kein AVIF-Encoder auf dem Rechner)_
 86. ⏭️⚪ Das Schluss-Hintergrundbild lädt `loading="lazy"` ✓; das „So geht's“-Bild ist groß (21:8) und knapp unter dem Falz: `fetchpriority="low"` setzen. _(Nicht umgesetzt: Bilder laden schon `lazy`)_
 87. ⏭️⚪ Theme dreistufig (System/Hell/Dunkel) statt nur Umschalten, damit man zur Systemeinstellung zurückkommt. _(Nicht umgesetzt: offen)_
