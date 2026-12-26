@@ -17,11 +17,11 @@ Dazu: Verlauf, 👍/👎, Notizen, Preisverlauf, Export (Sicherung, bereinigte D
 Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du selbst öffnest. Unabhängig, nicht mit Airbnb verbunden. Open Source (MIT).
 
 **Begründung der Berechtigungen (Formular):**
-- `storage`: speichert Verlauf, Likes, Notizen und die Reise lokal im Browser (`chrome.storage.local`). Es wird nichts gesendet.
+- `storage`: speichert Verlauf, Likes, Notizen und die Reise lokal im Browser (`chrome.storage.local`). Es wird nichts gesendet. Nur wenn man es in den Optionen einschaltet, werden Anzeige-Einstellungen über `chrome.storage.sync` mit dem eigenen Chrome-Konto abgeglichen.
 - `sidePanel`: zeigt die Empfehlungen der letzten Suche in der Seitenleiste, damit sie nichts auf der Seite verdecken.
 - `activeTab`: „Hier merken“ im Popup liest Adresse und Titel des aktuellen Tabs, damit du eine Unterkunft einer anderen Seite mit selbst eingetipptem Preis merken kannst. Kein Zugriff auf den Seiteninhalt.
 - `alarms` (optional, erst auf Klick bei „Erinnerung“ in den Optionen): ein lokaler Wecker für die Erinnerung vor Ablauf der kostenlosen Stornierung einer gebuchten Unterkunft, und für „morgen nochmal erinnern“ auf einer Unterkunftsseite.
-- `notifications` (optional, gleicher Klick): zeigt diese Erinnerung als Benachrichtigung. Ohne Erlaubnis gibt es keine Erinnerung.
+- `notifications` (optional, gleicher Klick): zeigt diese Erinnerung als Benachrichtigung. Ohne Erlaubnis gibt es keine Erinnerung. Dieselbe Berechtigung nutzt der Preisalarm (Opt-in in den Optionen): Meldung, wenn eine gemerkte Unterkunft beim erneuten Öffnen günstiger ist.
 - Zugriff auf airbnb-Seiten: liest die geöffnete Such- und Unterkunftsseite, um Preise, Bewertungen und Lage zu bewerten.
 - Zugriff auf staymatch.pro: übernimmt Gruppe, Budget und Viertel-Wertungen aus dem Viertel-Finder.
 
@@ -60,11 +60,11 @@ Also: history, thumbs up/down, notes, price history, export (backup, cleaned fil
 No account, no servers, no tracking. The extension only reads pages you open yourself. Independent, not affiliated with Airbnb. Open source (MIT).
 
 **Permission justifications (form):**
-- `storage`: keeps history, likes, notes and the trip locally in the browser (`chrome.storage.local`). Nothing is sent.
+- `storage`: keeps history, likes, notes and the trip locally in the browser (`chrome.storage.local`). Nothing is sent. Only if switched on in the options, display settings are synced to the user's own Chrome account via `chrome.storage.sync`.
 - `sidePanel`: shows the picks from your last search in the side panel so they do not cover the page.
 - `activeTab`: “Save this page” in the popup reads the address and title of the current tab so you can save a stay from another website with a price you type yourself. No access to page content.
 - `alarms` (optional, only on your click on "Reminder" in the options): a local alarm for the reminder before the free cancellation of a booked stay ends, and for "remind me tomorrow" on a listing page.
-- `notifications` (optional, same click): shows that reminder as a notification. Without your permission there is no reminder.
+- `notifications` (optional, same click): shows that reminder as a notification. Without your permission there is no reminder. The opt-in price alert uses the same permission: it tells you when a saved stay is cheaper the next time you open it.
 - Access to airbnb pages: reads the open search and listing page to score prices, ratings and location.
 - Access to staymatch.pro: takes over group, budget and area scores from the neighbourhood finder.
 
@@ -73,3 +73,11 @@ No account, no servers, no tracking. The extension only reads pages you open you
 **Incognito:** The extension is not active in incognito windows (`incognito: not_allowed`), so no history is created there.
 **Test instructions for reviewers:** Install, open a normal Airbnb search (city, dates, guests); the panel appears bottom right with the top 3 and scores on the cards. Open a listing: panel with thumbs up/down and a note. Popup (toolbar icon): history, export. No account needed. To see the English interface use airbnb.com (or set Language to English in the options).
 **Excluded pages:** booking, account settings, hosting area, messages and payments (`exclude_matches` in the manifest).
+
+---
+
+# Andere Browser (gleiche Codebasis)
+
+- **Edge:** das Chrome-ZIP aus `npm run check:store` unverändert bei https://partner.microsoft.com/dashboard/microsoftedge einreichen.
+- **Firefox:** `sh scripts/build-firefox.sh` baut `dist/staymatch-firefox.zip` (nur Manifest und Berechtigungs-Anfrage angepasst). Vor dem Einreichen bei https://addons.mozilla.org/developers/ prüfen: `npx addons-linter dist/staymatch-firefox.zip` (zuletzt 0 Fehler, 0 Warnungen) und in Firefox unter `about:debugging` → „Temporäres Add-on laden“ auf echten Airbnb-Seiten testen. Das ist noch nicht geschehen.
+- **Safari:** `sh scripts/build-safari.sh` (braucht macOS mit Xcode).

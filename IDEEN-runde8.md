@@ -14,18 +14,18 @@ Legende:
 2. **A2** „Seit deinem letzten Besuch“: neue Karten, gesunkene Preise, verschwundene Treffer aus dem Pool-Vergleich. Datei:Zeile —. [x] schon auf main (`sinceLastVisit`, Zeile im Panel in `content-search.js`, Test `ext-f3-since`). [dc-task:2766346459]
 3. **A3** Preisverlauf je Stadt als Median mit Zeitstempel. Datei:Zeile —. Status: PR (Verlauf je Stadt mit Suchtag, Median je Nacht und Anreise unter „Mehr zu dieser Seite“; das Preis-Protokoll gab es schon, aber ohne Zeitstempel und Anzeige). [dc-task:3111865091]
 4. **A4** Erinnerung vor Ablauf der kostenlosen Stornierung (`cancellation.until`, `chrome.alarms`) plus .ics-Export. Datei:Zeile —. [x] schon auf main (`reminders.js`, Wecker in `background.js`, Opt-in in den Optionen, `.ics` in Popup und Optionen, Test `ext-f4-reminders`). [dc-task:0390018330]
-5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. offen.
-6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. in Arbeit (PR folgt)
-7. **A7** Options-Seite (`options_ui`) für Import, Export, Löschen und Panel-Position. Datei:Zeile —. in Arbeit (PR folgt)
-8. **A8** Optionale Sync der Einstellungen per `chrome.storage.sync`. Datei:Zeile —. in Arbeit (PR folgt)
-9. **A9** Entfernung zum Viertelzentrum und Top-POI je Viertel im Panel. Die Bridge liefert nur total, min und minName. Datei:Zeile —. offen.
+5. **A5** Tags und Etiketten je Unterkunft („Plan A/B“). Datei:Zeile —. [x] schon auf main (`cleanTags` in `import.js`, Chips auf der Unterkunftsseite, Filter im Popup, Test `ext-f6-tags`). [dc-task:4032101604]
+6. **A6** Toolbar-Badge mit Zahl. Datei:Zeile —. [x] schon auf main (`badge.js`, `background.js`, abschaltbar in den Optionen, Test `ext-f2-badge`). [dc-task:2470730077]
+7. **A7** Options-Seite (`options_ui`) für Import, Export, Löschen und Panel-Position. Datei:Zeile —. [x] schon auf main (`options_ui`, `options.html`/`options.js`: Import, Export, Löschen, Panel-Position; Test `ext-f1-options`, dessen veraltete Ladeliste hier repariert ist). [dc-task:3857588620]
+8. **A8** Optionale Sync der Einstellungen per `chrome.storage.sync`. Datei:Zeile —. Status: PR (Schalter in den Optionen, `sync.js`, nur Anzeige-Einstellungen, Test `ext-a8-sync`; Abgleich zwischen echten Geräten nicht geprüft). [dc-task:0308838063]
+9. **A9** Entfernung zum Viertelzentrum und Top-POI je Viertel im Panel. Die Bridge liefert nur total, min und minName. Datei:Zeile —. Status: PR (Abstand zum Viertelzentrum stand schon in Suchpanel und Vergleich, neu auch auf der Unterkunftsseite; je Viertel eine Sehenswürdigkeit über die Brücke, Test `ext-a9-viertel-poi`). [dc-task:1142893167]
 10. **A10** Zufriedenheit je Mitreisendem statt nur der schlechtesten. Datei:Zeile —. Status: PR (scores je Viertel über die Brücke, Hinweis im Panel).
 11. **A11** Währung des Reisebudgets aus der Seite übernehmen statt fest „€“. Datei:Zeile —. [x] schon auf main (`pageCurrency`, `budgetCurrency`, Test `ext-g2-waehrung`).
-12. **A12** Datenlage am Passt-Wert anzeigen („auf 3 von 6 Teilen“). Datei:Zeile —. [x] schon auf main (`coverage` in `scoreListing`, Test `ext-g7-datenlage`).
-13. **A13** Preis manuell korrigieren. Datei:Zeile —. [x] schon auf main (`applyPriceFixes`, Test `ext-g6-preis`).
-14. **A14** Eigene Gewichte als Regler (`weightTweak`). Datei:Zeile —. [x] schon auf main (`cleanTweak`, Regler im Panel, Test `ext-g1-gewichte`).
-15. **A15** Gesamtpreis aus dem Nachtpreis berechnen, mit sichtbarer Annahme. Datei:Zeile —. [x] schon auf main (`assumption`, `stayEstimated` in `rank.js`, Test `ext-g3-gesamtpreis`).
-16. **A16** Vergleichstabelle um Bäder, Storno-Art, Viertelabstand und freie Auswahl von 2 bis 4 Unterkünften erweitern. Datei:Zeile —. [x] schon auf main (`compareRows`, Auswahl im Panel, Test `ext-g4-vergleich`); Einschränkung: zur Auswahl stehen nur die ersten 12 nicht abgelehnten Ergebnisse plus besuchte Unterkünfte (`compareCandidates`), unbesuchte ab Rang 13 lassen sich nicht wählen.
+12. **A12** Datenlage am Passt-Wert anzeigen („auf 3 von 6 Teilen“). Datei:Zeile —. [x] schon auf main (`coverage` in `scoreListing`, Test `ext-g7-datenlage`). [dc-task:2254031423]
+13. **A13** Preis manuell korrigieren. Datei:Zeile —. [x] schon auf main (`applyPriceFixes`, Test `ext-g6-preis`). [dc-task:3970221095]
+14. **A14** Eigene Gewichte als Regler (`weightTweak`). Datei:Zeile —. [x] schon auf main (`cleanTweak`, Regler im Panel, Test `ext-g1-gewichte`). [dc-task:1736256455]
+15. **A15** Gesamtpreis aus dem Nachtpreis berechnen, mit sichtbarer Annahme. Datei:Zeile —. [x] schon auf main (`assumption`, `stayEstimated` in `rank.js`, Test `ext-g3-gesamtpreis`). [dc-task:0695612749]
+16. **A16** Vergleichstabelle um Bäder, Storno-Art, Viertelabstand und freie Auswahl von 2 bis 4 Unterkünften erweitern. Datei:Zeile —. [x] schon auf main (`compareRows`, Auswahl im Panel, Test `ext-g4-vergleich`); Einschränkung: zur Auswahl stehen nur die ersten 12 nicht abgelehnten Ergebnisse plus besuchte Unterkünfte (`compareCandidates`), unbesuchte ab Rang 13 lassen sich nicht wählen. [dc-task:0035426139]
 17. **A17** „Warum nicht Platz 1?“ beim Anklicken. Datei:Zeile —. [x] schon auf main (`whyNotFirst` in `extras.js`, Klick auf die Plakette in `content-search.js`, Test `ext-g5-platz`). [dc-task:2953255931]
 18. **A18** Panel-Statusfeld im Popup. Datei:Zeile —. [x] schon auf main (Statuszeile `#pageStatus` in `popup.js`, `pageStatus` in `parse.js`, Test `ext-h1-dom-tolerant`). [dc-task:3002635913]
 19. **A19** Export der Top 3 als Bild oder druckbare Seite. Datei:Zeile —. [x] schon auf main (`printTop`, `print.html`/`print.js`, Test `ext-g8-export-wunschliste`). [dc-task:3698436977]
@@ -36,23 +36,23 @@ Legende:
 24. **A24** Bei Grenzlage „zwischen Gràcia (82) und Eixample (64)“ anzeigen. Datei:Zeile —. [x] beide Viertel mit Wert bei Grenzlage (`border` in `rank.js`, Suchpanel und Unterkunftsseite, Test `ext-i3-grenzlage`). [dc-task:0900308365]
 25. **A25** „Platz 4 von 38“ auf der Unterkunftsseite. Datei:Zeile —. [x] schon auf main (`room.place` in `content-listing.js`, Test `ext-g5-platz`). [dc-task:0015976548]
 26. **A26** Hinweis „aus 6 von 212 Bewertungen“. Datei:Zeile —. [x] schon auf main („Aus den Bewertungen (6 gelesen von 212)“, `room.fromReviewsReadOf`, Test `r8-popup-common`). [dc-task:2159136855]
-27. **A27** Hinweise für FR, ES, IT, NL, PL. HINTS gibt es nur für DE und EN, obwohl 24 Domains unterstützt werden. Datei:Zeile —. in Arbeit (PR folgt)
-28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. in Arbeit (PR folgt)
-29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. in Arbeit (PR folgt)
+27. **A27** Hinweise für FR, ES, IT, NL, PL. HINTS gibt es nur für DE und EN, obwohl 24 Domains unterstützt werden. Datei:Zeile —. [x] schon auf main (FR, ES, IT, NL, PL in `extension/hints.js`, Test `r9-hints-i18n`). [dc-task:2592990302]
+28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. Status: PR (`containsPlace` füllt Betten, Schlafzimmer, Bäder, Gäste und Ausstattung nur dort, wo die Seite selbst nichts hergibt; ungeprüft live, ob Airbnb das Feld liefert). [dc-task:0281756136]
+29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. [x] schon auf main (`ROOM_LINKS`, `kindFallback`, `application/json`-Rückfall in `extension/parse.js`, Test `r9-parse-fallback`). [dc-task:2102394348]
 
 ## B. Neue Features Web-App und Daten
 
-1. **B1** Viertel als Polygone statt Kreise. Datei:Zeile —. offen.
+1. **B1** Viertel als Polygone statt Kreise. Datei:Zeile —. [rejected: braucht Grenzflächen. Die Stadtdaten speichern je Zeile nur einen Mittelpunkt (`out center` in `overpassQuery`), Zählung und Wertung laufen über den Umkreis, und viele OSM-Viertel sind reine Punkte ohne Fläche. Polygone hießen neue Abfrage mit Geometrie, deutlich größere Daten und zwei Darstellungen nebeneinander (vgl. 991 in IDEEN-runde4).] [dc-task:3645497832]
 2. **B2** Einbettbares Widget für Reiseblogs. Datei:Zeile —. Status: PR (`/widget?c=…&a=…`, nur vorab geladene Städte) [dc-task:2308533021]
-3. **B3** Sensitivitätsanzeige „bleibt vorn, solange Party ≥ 0,4“. Datei:Zeile —. in Arbeit (PR folgt)
-4. **B4** Konfidenz je Viertel aus der Datendichte. Datei:Zeile —. in Arbeit (PR folgt)
-5. **B5** Gehzeit-Näherung mit Faktor 1,3 und Warnung bei Flüssen und Bahntrassen. Datei:Zeile —. in Arbeit (PR folgt)
-6. **B6** Share-Karte als Bild je Viertel. Datei:Zeile —. in Arbeit (PR folgt)
-7. **B7** Eigener Ruhe-Typ mit Lärmproxy (highway primary/trunk, railway, Bars bis 300 m). Datei:Zeile —. in Arbeit (PR folgt)
-8. **B8** Offline-App per Service Worker mit den 10 Datendateien und `manifest.webmanifest`. Datei:Zeile —. offen.
-9. **B9** Stadt-Steckbrief als erzählender Absatz aus den Zahlen. Datei:Zeile —. offen.
-10. **B10** Daten-Transparenz je Stadt: Quelle, Abrufdatum, verworfene Zeilen. Datei:Zeile —. offen.
-11. **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. offen.
+3. **B3** Sensitivitätsanzeige „bleibt vorn, solange Party ≥ 0,4“. Datei:Zeile —. [x] schon auf main (`sensitivity`/`sensitivityText` in `web/scoring.js`, Zeile an Platz 1, Test `r10-viertel-features`). [dc-task:0550819234]
+4. **B4** Konfidenz je Viertel aus der Datendichte. Datei:Zeile —. [x] schon auf main (`confidence` in `web/scoring.js`, „Datenlage“ je Viertel, Test `r10-viertel-features`). [dc-task:2809005202]
+5. **B5** Gehzeit-Näherung mit Faktor 1,3 und Warnung bei Flüssen und Bahntrassen. Datei:Zeile —. [x] schon auf main (`walkMin` mit Faktor 1,3; an jeder Karte der Hinweis „Flüsse und Bahntrassen nicht berücksichtigt“, Test `r10-viertel-features`). Eine Warnung je Strecke wird nicht gebaut: die Stadtdaten kennen keine Fluss- und Gleisverläufe. [dc-task:1246519097]
+6. **B6** Share-Karte als Bild je Viertel. Datei:Zeile —. [x] schon auf main („Bild für den Gruppenchat“ je Viertel: `shareCardData` und `cardImage`, Test `r10-viertel-features`). [dc-task:2973149519]
+7. **B7** Eigener Ruhe-Typ mit Lärmproxy (highway primary/trunk, railway, Bars bis 300 m). Datei:Zeile —. Status: PR (Typ „Ruhig“ gab es schon; neu zählen Bars und Clubs bis 300 m im Lärmproxy). Straßen und Gleise zählen über die auf main vorbereitete Spalte `noise`, die erst nach der nächsten Datenauffrischung gefüllt ist. [dc-task:2695311617]
+8. **B8** Offline-App per Service Worker mit den 10 Datendateien und `manifest.webmanifest`. Datei:Zeile —. [x] schon auf main (`web/sw.js` legt alle Dateien aus `data/index.json` offline ab, `web/manifest.webmanifest`, Test `pwa`). [dc-task:2244849523]
+9. [x] **B9** Stadt-Steckbrief als erzählender Absatz aus den Zahlen. Datei:Zeile —. Schon auf main: Abschnitt „Stadt im Überblick“ der Stadtseiten (`steckbrief()` in `scripts/build-city-pages.mjs`), DE und EN. [dc-task:2321672709]
+10. [x] **B10** Daten-Transparenz je Stadt: Quelle, Abrufdatum, verworfene Zeilen. Datei:Zeile —. Status: PR – Tabelle je Stadtseite (DE/EN) mit Quelle, Abrufdatum, Zeilen, entfernten Dubletten; verworfene Zeilen hält `prefetch-cities.mjs` ab dem nächsten Abruf fest, bei den vorhandenen Dateien steht „nicht festgehalten“. [dc-task:0576295437]
+11. [x] **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. Schon auf main: Knopf „Fehlt ein Viertel?“ im Viertel-Finder (`osmEditUrl` in `web/scoring.js`, `web/app-extra.js`). [dc-task:0706191413]
 12. **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. offen.
 13. **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. offen.
 14. **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. offen.
@@ -66,15 +66,15 @@ Legende:
 ## D. Datenqualität
 
 1. **D1** [BUG] Barcelona Eixample hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
-2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. in Arbeit (PR folgt)
-3. **D3** [BUG] Paris mischt Arrondissements, Quartiers und Vororte. Datei:Zeile —. in Arbeit (PR folgt)
-4. **D4** [BUG] Paris: Quartier Latin und Canal Saint-Martin fehlen. Datei:Zeile —. in Arbeit (PR folgt)
-5. **D5** [BUG] Lissabon: Mikro-Freguesias. Datei:Zeile —. in Arbeit (PR folgt)
-6. **D6** [BUG] Lissabon: Príncipe Real, Belém und Alcântara fehlen. Datei:Zeile —. in Arbeit (PR folgt)
-7. **D7** [BUG] Budapest: 155 von 260 Vierteln sind `suburb`. Datei:Zeile —. in Arbeit (PR folgt)
-8. **D8** [BUG] Budapest: Lakótelep-Siedlungen als Viertel. Datei:Zeile —. in Arbeit (PR folgt)
-9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. in Arbeit (PR folgt)
-10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. in Arbeit (PR folgt)
+2. **D2** [BUG] Barcelona Poblenou hat 5 Namen. Datei:Zeile —. [rejected: die fünf „Poblenou“-Namen sind eigene amtliche Viertel, keine Dubletten; geprüft in PR #296] [dc-task:1374075930]
+3. **D3** [BUG] Paris mischt Arrondissements, Quartiers und Vororte. Datei:Zeile —. [x] Status: PR #296 (Arrondissements zählen nicht mehr als Viertel; Vororte fallen schon über maxKm weg). [dc-task:1235032224]
+4. **D4** [BUG] Paris: Quartier Latin und Canal Saint-Martin fehlen. Datei:Zeile —. [x] Schon auf main: „Quartier latin“ (OSM) und „Canal Saint-Martin“ (scripts/areas-extra.json) stehen in web/data/paris.json. [dc-task:1482380281]
+5. **D5** [BUG] Lissabon: Mikro-Freguesias. Datei:Zeile —. [x] 15 kleine alte Gemeinden (São Nicolau, Mártires, Sacramento u. a.) zählen nicht mehr als Viertel; Baixa, Chiado, Alfama, Mouraria bleiben. Status: PR [dc-task:1296767805]
+6. **D6** [BUG] Lissabon: Príncipe Real, Belém und Alcântara fehlen. Datei:Zeile —. [x] Schon auf main: alle drei stehen über scripts/areas-extra.json in web/data/lissabon.json. [dc-task:1977752642]
+7. **D7** [BUG] Budapest: 155 von 260 Vierteln sind `suburb`. Datei:Zeile —. [x] Status: PR #296 (Außenbezirke über 6 km und „Buda“/„Pest“ zählen nicht mehr; `suburb` ist in Budapest die amtliche Ebene und bleibt). [dc-task:4259963785]
+8. **D8** [BUG] Budapest: Lakótelep-Siedlungen als Viertel. Datei:Zeile —. [x] Namen mit „lakótelep“, „lakópark“ und „lakókert“ zählen nicht mehr als Viertel (neu: `match` in scripts/areas-extra.json). Status: PR [dc-task:1581814617]
+9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. [x] Status: PR #296 (mit D7 erledigt: „Pest“ und „Buda“ sind kein Viertel mehr). [dc-task:1589569077]
+10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. [x] Zuidas-Gebäudenamen (Verdi, Gershwin, Mahler u. a.) und Studentenwohnanlagen zählen nicht mehr als Viertel. Status: PR [dc-task:0286514478]
 11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. in Arbeit (PR folgt)
 12. **D12** [BUG] Rom: 149 Viertel inklusive Vororte. Datei:Zeile —. in Arbeit (PR folgt)
 13. **D13** [BUG] Rom: Rioni-Ebene fehlt. Datei:Zeile —. in Arbeit (PR folgt)

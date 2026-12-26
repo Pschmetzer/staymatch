@@ -10,7 +10,7 @@
     if (!t || typeof t !== 'object' || !num(t.savedAt, 1, 1e14)) return null;
     const out = {
       savedAt: +t.savedAt, city: str(t.city, 80), checkin: /^\d{4}-\d{2}-\d{2}$/.test(t.checkin || '') ? t.checkin : undefined,
-      nights: num(t.nights, 1, 365), budget: num(t.budget, 0, 1e6),
+      nights: num(t.nights, 1, 365), budget: num(t.budget, 0, 1e6), currency: str(t.currency, 4),
       checkout: /^\d{4}-\d{2}-\d{2}$/.test(t.checkout || '') ? t.checkout : undefined,
       people: list(t.people, 30, p => p && typeof p === 'object' ? { name: str(p.name, 40) || '', type: str(p.type, 20) || '' } : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined),
       wishes: list(t.wishes, 30, w => typeof w === 'string' ? w.slice(0, 40) : undefined),
@@ -18,6 +18,7 @@
       areas: list(t.areas, 300, a => a && typeof a === 'object' && num(a.total, 0, 100) !== undefined ? Object.fromEntries(Object.entries({
         name: str(a.name, 80), lat: num(a.lat, -90, 90), lon: num(a.lon, -180, 180),
         total: num(a.total, 0, 100), min: num(a.min, 0, 100), minName: str(a.minName, 40),
+        poi: str(a.poi, 60), poiM: num(a.poiM, 0, 5000),
         // A10: Wertung je Mitreisendem, gleiche Reihenfolge wie people; ungültige Einträge → ganze Liste verworfen
         scores: Array.isArray(a.scores) && a.scores.length <= 30 && a.scores.every(x => num(x, 0, 100) !== undefined) ? a.scores.map(Number) : undefined,
       }).filter(([, v]) => v !== undefined)) : undefined),

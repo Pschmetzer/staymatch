@@ -432,6 +432,12 @@
             "null"
           ]
         },
+        "priceDrop": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "lastMinute": {
           "type": [
             "boolean",
