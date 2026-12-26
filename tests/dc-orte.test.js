@@ -32,3 +32,31 @@ test('413: Lage gegen Viertelmitte und Partymeile, Ruhe-Versprechen nahe der Mei
   assert.equal(note(41.5).line, null, 'zu weit weg');
   assert.equal(X.locationNote({ lat: null }, trip, AREA).line, null);
 });
+
+test('414: je Person die wichtigste Kategorie, ausgedünnt, mit Namen der Sehenswürdigkeit', () => {
+  const trip = tripOf({ pois: [...bars, poi('sights', 41.405, 2.16, 'Kathedrale'), poi('sights', 41.402, 2.16, '')] });
+  assert.deepEqual(trip.places.wants, ['party', 'sights']);
+  assert.ok(trip.places.cats.party.length < bars.length, 'Raster dünnt aus');
+  assert.deepEqual(trip.places.cats.sights, [[41.405, 2.16, 'Kathedrale']]);
+  assert.match(X.personPlaces({ lat: 41.4, lon: 2.16 }, trip), /^Zu Fuß: Lena: ≈ 1\d Min\. \(nächste Bar\), Tom: ≈ 9 Min\. \(Kathedrale\)$/);
+});
+
+test('414: außerhalb der abgedeckten Umgebung lieber nichts als ein falscher „nächster“ Ort', () => {
+  assert.equal(X.personPlaces({ lat: 41.39, lon: 2.16 }, tripOf()), null);
+  assert.equal(X.personPlaces({ lat: 41.4, lon: 2.16 }, { places: {} }), null);
+});
+
+test('414: Brücke → Speicher → Unterkunftsseite', { skip }, async () => {
+  const trip = tripOf({ pois: [...bars, poi('party', 41.4005), poi('sights', 41.403, 2.16, '<b>Dom</b>')] });
+  const chrome = D.chromeMock({});
+  const bridge = D.makePage({ url: 'https://staymatch.pro/app', chrome, scripts: [], body: '' });
+  bridge.w.localStorage.setItem('sm_trip', JSON.stringify({ ...trip, places: { ...trip.places, cats: { ...trip.places.cats, 'böse<': [[1, 2]] } } }));
+  bridge.w.eval(D.src('bridge.js'));
+  assert.ok(await D.until(() => chrome.data.trip));
+  assert.deepEqual(Object.keys(chrome.data.trip.places.cats).sort(), ['party', 'sights']);
+  const ld = '<script type="application/ld+json">{"name":"Loft","geo":{"latitude":41.4,"longitude":2.16},"aggregateRating":{"ratingValue":"4.9","ratingCount":12}}</script>';
+  const p = D.makePage({ url: 'https://www.airbnb.de/rooms/4242', chrome, body: ld });
+  assert.ok(await D.until(() => D.shadow(p.doc, 'sm-room')?.querySelector('.box')));
+  const box = D.shadow(p.doc, 'sm-room').querySelector('.box');
+  assert.match(box.textContent, /Zu Fuß: Lena: ≈ 1 Min\. \(nächste Bar\), Tom: ≈ 5 Min\. \(<b>Dom<\/b>\)/);
+});

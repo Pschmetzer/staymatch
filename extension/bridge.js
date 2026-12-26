@@ -11,7 +11,12 @@
   function cleanPlaces(p) {
     if (!p || typeof p !== 'object') return undefined;
     const strip = point(p.strip);
-    return Object.fromEntries(Object.entries({ strip }).filter(([, v]) => v !== undefined));
+    const key = k => typeof k === 'string' && /^[a-z]{2,12}$/.test(k) ? k : null;
+    const wants = list(p.wants, 30, key);
+    const around = list(p.around, 20, point);
+    const cats = p.cats && typeof p.cats === 'object' ? Object.fromEntries(Object.entries(p.cats).slice(0, 14).filter(([k]) => key(k)).map(([k, v]) => [k, list(v, 900, point) || []])) : undefined;
+    const radius = num(p.radius, 100, 5000);
+    return Object.fromEntries(Object.entries({ strip, radius, around, wants, cats }).filter(([, v]) => v !== undefined));
   }
   function clean(t) {
     if (!t || typeof t !== 'object' || !num(t.savedAt, 1, 1e14)) return null;

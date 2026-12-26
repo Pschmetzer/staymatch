@@ -570,6 +570,27 @@
     return { line, warn: quiet && s != null && s <= STRIP_LOUD_M ? tr('extras.loc.quietClaim', { d: metres(s) }) : null };
   }
 
+  // ---------- Weg zum wichtigsten Ort je Person (Backlog 414) ----------
+  const walkMin = m => Math.max(1, Math.round(m * 1.3 / 80)); // Luftlinie plus Umweg, wie im Viertel-Finder
+  const nearestOf = (from, points) => (points || []).reduce((best, p) => { const d = distM(from, spot(p)); return !best || d < best.d ? { d, name: p[2] || '' } : best; }, null);
+  // Nur so weit, wie die mitgegebenen Orte vollständig sind: sonst gäbe es vielleicht einen näheren, den die Reise nicht kennt.
+  function personPlaces(listing, trip) {
+    const pl = trip?.places;
+    if (listing.lat == null || listing.lon == null || !pl?.around?.length || !pl.cats || !Array.isArray(pl.wants)) return null;
+    const cover = pl.radius - Math.min(...pl.around.map(a => distM(listing, spot(a))));
+    const found = new Map();
+    const parts = (trip.people || []).map((p, i) => {
+      const cat = pl.wants[i];
+      if (!cat || !p?.name) return null;
+      if (!found.has(cat)) found.set(cat, nearestOf(listing, pl.cats[cat]));
+      const n = found.get(cat);
+      if (!n || n.d > cover) return null;
+      const what = cat === 'sights' && n.name ? n.name : tr('extras.place.' + cat);
+      return tr('extras.place.person', { name: p.name, n: walkMin(n.d), what: what === 'extras.place.' + cat ? cat : what });
+    }).filter(Boolean);
+    return parts.length ? tr('extras.place.line', { list: parts.join(', ') }) : null;
+  }
+
   // ---------- Wünsche, die erst die Unterkunftsseite prüfen kann (Ausstattung) ----------
   // check(x) bekommt die gespeicherten roomExtras; true/false/null. false nur, wenn die Ausstattung gelesen wurde.
   const has = k => x => (x?.features?.[k] ? true : x?.amenRead ? false : null);
@@ -1070,6 +1091,6 @@
     advanceText,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
-    roomExtras, roomNotes, locationNote, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
+    roomExtras, roomNotes, locationNote, personPlaces, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
