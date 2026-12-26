@@ -38,3 +38,29 @@ test('Anlass wählen setzt Gruppe, Wünsche und Kinder; Rückgängig stellt alle
   assert.ok(!w.document.querySelector('#wishes input[value="quiet"]').checked);
   assert.equal(JSON.parse(w.localStorage.getItem('sm_occasion')), 'family');
 });
+
+test('Altersgerecht: Kennzahlen nur mit Kindern oder Großeltern; ruhiges Viertel mit Apotheke schneidet besser ab', () => {
+  const at = { lat: 48.2, lon: 16.37 };
+  const places = [{ lat: 48.2, lon: 16.371, tags: { amenity: 'pharmacy' } }, { lat: 48.201, lon: 16.37, tags: { leisure: 'playground' } }];
+  const calm = { ...at, counts: { party: 2, clubs: 0 }, nearest: { transit: 150 } };
+  const loud = { ...at, counts: { party: 40, clubs: 5 }, nearest: { transit: 900 } };
+  assert.equal(T.ageFacts(calm, places, 800, {}), null);
+  const a = T.ageFacts(calm, places, 800, { kids: 1, seniors: 2 }), b = T.ageFacts(loud, places, 800, { kids: 1, seniors: 2 });
+  assert.equal(a.playgrounds, 1);
+  assert.ok(a.pharmacy > 50 && a.pharmacy < 100);
+  assert.ok(b.loud && !a.loud);
+  assert.ok(a.score > b.score);
+});
+
+test('Großeltern: Hinweis auf jeder Karte, Feld wird gemerkt und geteilt', dom, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  await search(w, 'Wien');
+  $('seniors').value = '2'; $('seniors').dispatchEvent(new w.Event('input', { bubbles: true }));
+  await tick(400);
+  const hints = w.document.querySelectorAll('#results .agehint');
+  assert.equal(hints.length, w.document.querySelectorAll('#results article').length);
+  assert.match(hints[0].textContent, /Mit Großeltern: .*Bahn/);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).se, 2);
+  const link = w.StayMatch.shareEncode({ c: 'Wien', se: 2, fairness: 0.6, people: [{ name: 'A', type: 'chill' }], wishes: [] });
+  assert.equal(w.StayMatch.shareDecode(link).form.se, 2);
+});

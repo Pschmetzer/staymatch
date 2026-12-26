@@ -243,6 +243,18 @@
     // reise-ui.js
     'Person {n}': 'Person {n}',
     'Anlass „{name}“ übernommen.': 'Occasion “{name}” applied.',
+    'abends kann es laut sein ({n} Bars und Clubs)': 'evenings can be loud ({n} bars and clubs)',
+    'abends eher ruhig': 'quiet in the evening',
+    'Spielplätze im Umkreis: {n}': 'playgrounds nearby: {n}',
+    'keine Bahn in der Nähe': 'no train nearby',
+    'kurzer Weg zur Bahn ({m} m)': 'short walk to the train ({m} m)',
+    'weiter Weg zur Bahn ({m} m)': 'long walk to the train ({m} m)',
+    'keine Apotheke in den Daten': 'no pharmacy in the data',
+    'Apotheke {m} m': 'pharmacy {m} m',
+    'Mit Kindern und Großeltern': 'With children and grandparents',
+    'Mit Kindern': 'With children',
+    'Mit Großeltern': 'With grandparents',
+    'Von diesen Vierteln passt es altersmäßig am besten.': 'The best of these neighbourhoods for these ages.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
