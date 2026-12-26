@@ -264,7 +264,8 @@ ul.xlist, .xbox ul.xlist { padding-left:0; list-style:none; overflow-wrap:anywhe
 li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-between; }
 .xstar { font:700 0.75rem/1.4 system-ui; background:#111; color:#ffd700; border:1px solid #ffd700; border-radius:8px; width:30px; text-align:center; }
 #exOut { width:100%; }
-#results.compact { display:none } #compactTable table { width:100%; border-collapse:collapse } #compactTable th, #compactTable td { border:1px solid var(--line); padding:4px 8px; text-align:left } #compactTable { overflow-x:auto } #compactTable a { color:var(--accent) }
+#map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }
+#results.compact { display:none } #compactTable table { width:100%; border-collapse:collapse } #compactTable th, #compactTable td { border:1px solid var(--line); padding:4px 8px; text-align:left } #compactTable { overflow-x:auto; position:relative } #compactTable a { color:var(--accent) }
 @media print {
   :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#333; --line:#bbb }
   body { background:#fff; color:#000 }

@@ -113,6 +113,16 @@ test('Kopien in web/ und extension/ sind aktuell', () => {
   execFileSync(process.execPath, [require('node:path').join(__dirname, '../scripts/sync-core.mjs'), '--check'], { stdio: 'pipe' });
 });
 
+test('R7-478: Zeilennummern der Kopien passen zu shared/', () => {
+  const read = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8').split('\n');
+  const shared = read('shared/core.js');
+  for (const f of ['web/core.js', 'extension/core.js']) {
+    const copy = read(f);
+    assert.equal(copy.length, shared.length, f);
+    copy.forEach((line, i) => { if (i && line) assert.equal(line, shared[i], `${f}:${i + 1}`); });
+  }
+});
+
 test('i18n: t() ersetzt Platzhalter, unbekannter Schlüssel bleibt', () => {
   const I = require('../shared/i18n.js');
   assert.equal(I.t('gibt.es.nicht'), 'gibt.es.nicht');
