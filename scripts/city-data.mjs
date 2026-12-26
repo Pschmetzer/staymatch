@@ -100,20 +100,61 @@ export function applyAreasExtra(fields, rows, extras, center) {
   return { rows: out, stats };
 }
 
-// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced? }
+// R5-153: Verwaltungsgrenze statt nur Bounding-Box (scripts/boundaries.json, nur für Städte, deren Box weit ins Umland reicht).
+// rings: geschlossene Ringe aus [lon, lat] (äußere und Löcher; gerade-ungerade-Regel).
+export const BOUNDARY_MARGIN = 800; // m: Orte knapp jenseits der Grenze zählen für Viertel am Rand mit, Viertel selbst nicht
+
+function inRings(lat, lon, rings) {
+  let inside = false;
+  for (const ring of rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+// Abstand höchstens max Meter von einer Kante (flache Näherung, reicht auf Stadtgröße)
+function nearRings(lat, lon, rings, max) {
+  const ky = 111320, kx = ky * Math.cos(lat * Math.PI / 180);
+  for (const ring of rings) for (let i = 1; i < ring.length; i++) {
+    const ax = (ring[i - 1][0] - lon) * kx, ay = (ring[i - 1][1] - lat) * ky;
+    const dx = (ring[i][0] - lon) * kx - ax, dy = (ring[i][1] - lat) * ky - ay;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(ax + t * dx, ay + t * dy) <= max) return true;
+  }
+  return false;
+}
+
+// Viertel außerhalb der Grenze verlieren place; Zeilen weiter als BOUNDARY_MARGIN draußen entfallen. Wiederholbar.
+export function clipToBoundary(fields, rows, rings) {
+  const stats = { areas: 0, rows: 0 };
+  if (!rings || !rings.length) return { rows, stats };
+  const iP = fields.indexOf('place'), out = [];
+  for (const r of rows) {
+    const lat = +r[0], lon = +r[1];
+    if (inRings(lat, lon, rings)) { out.push(r); continue; }
+    if (!nearRings(lat, lon, rings, BOUNDARY_MARGIN)) { stats.rows++; continue; }
+    if (iP >= 0 && C.PLACE_TYPES.includes(r[iP])) { const c = r.slice(); c[iP] = ''; out.push(c); stats.areas++; }
+    else out.push(r);
+  }
+  return { rows: out, stats };
+}
+
+// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced?, boundary? }
 // reduced: ['unnamedGarden'] lässt unbenannte Gärten weg (meist private Gärten, bis zu 60 % der Zeilen; spart Platz im Brotli-Budget)
 export function buildCity(meta, fields, rows) {
   const bbox = meta.bbox.map(x => round(x, BBOX_DIGITS));
   const reduced = meta.reduced && meta.reduced.length ? [...meta.reduced] : null;
   const ex = applyAreasExtra(fields, rows, meta.extras, meta.center);
-  let src = ex.rows;
+  const clip = clipToBoundary(fields, ex.rows, meta.boundary);
+  let src = clip.rows;
   if (COASTAL.includes(meta.key)) ({ fields, rows: src } = markCoast(fields, src));
   if (reduced && reduced.includes('unnamedGarden')) {
     const iL = fields.indexOf('leisure'), iN = fields.indexOf('name');
     src = src.filter(r => !(r[iL] === 'garden' && !String(r[iN] || '').trim()));
   }
   const { rows: clean, stats } = normalizeRows(fields, src, bbox);
-  Object.assign(stats, { extra: ex.stats });
+  Object.assign(stats, { extra: ex.stats, boundary: clip.stats });
   // B10: beim Abruf verworfene Zeilen festhalten (meta.dropped = Zahl aus dem Parser); beim Neuaufbereiten bleibt der alte Stand
   const dropped = typeof meta.dropped === 'number' ? { columns: meta.dropped, empty: stats.empty, outside: stats.outside } : meta.dropped;
   const d = {

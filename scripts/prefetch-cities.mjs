@@ -28,6 +28,7 @@ const OUT = new URL('../web/data/', import.meta.url);
 const LIST = new URL('cities.json', import.meta.url);
 const NOTICE = new URL('NOTICE.md', OUT);
 const EXTRAS = new URL('areas-extra.json', import.meta.url);
+const BOUNDS = new URL('boundaries.json', import.meta.url); // R5-153, erzeugt von fetch-boundaries.mjs
 const BR_TOTAL = 2_500_000; // wie scripts/check-data.mjs
 const FIELDS = C.FIELDS, SERVERS = C.OVERPASS_SERVERS;
 const UA = 'StayMatch-prefetch (+https://github.com/Pschmetzer/staymatch)';
@@ -119,6 +120,8 @@ function logStats(stats) {
   console.log('  ' + parts.join(', '));
   const x = stats.extra;
   if (x && (x.dropped || x.far || x.added)) console.log(`  areas-extra: ${x.added} ergänzt, ${x.dropped} entfernt, ${x.far} als Vorort entfernt`);
+  const b = stats.boundary;
+  if (b && (b.areas || b.rows)) console.log(`  Verwaltungsgrenze: ${b.areas} Viertel außerhalb, ${b.rows} Zeilen weit draußen entfernt`);
   for (const n of stats.longNames.slice(0, 5)) console.warn(`  Warnung: Name über ${NAME_WARN} Zeichen: ${n}`);
 }
 
@@ -138,6 +141,7 @@ async function writeNotice(files) {
 
 const list = await readJson(LIST, {});
 const extras = await readJson(EXTRAS, {});
+const bounds = await readJson(BOUNDS, {});
 // Brotli-Summe der vorhandenen Dateien (ohne die Stadt, die gerade neu geschrieben wird): zeigt vor dem Schreiben, ob das Budget reicht
 async function brotliOthers(skip) {
   let sum = 0;
@@ -164,7 +168,7 @@ for (const key of todo) {
     let built;
     if (REPROCESS) {
       if (!old) throw new Error('keine Datei zum Neuaufbereiten');
-      built = buildCity({ ...old, key, extras: extras[key], queryHash: old.queryHash }, old.fields, old.rows);
+      built = buildCity({ ...old, key, extras: extras[key], boundary: bounds[key]?.rings, queryHash: old.queryHash }, old.fields, old.rows);
     } else {
       // Vorhandene Stadt: gespeicherte Suchfläche und Zentrum behalten (Nominatim verschiebt Treffer mitunter,
       // z. B. Budapest), neu suchen nur mit --geocode
@@ -182,7 +186,7 @@ for (const key of todo) {
         console.warn('  Zusatzdaten nicht geholt:', e.message);
         return { fields: FIELDS, rows };
       });
-      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced, dropped }, full.fields, full.rows);
+      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], boundary: bounds[key]?.rings, reduced, dropped }, full.fields, full.rows);
     }
     let { data } = built;
     const { stats } = built;
