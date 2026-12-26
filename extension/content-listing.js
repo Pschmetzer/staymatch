@@ -259,6 +259,21 @@
   }
   T.reviewNotes = reviewNotes;
 
+  // Nr. 190: nur die Bewertungen, die Freunde oder eine Gruppe nennen. Texte liegen nur im Speicher der Seite.
+  function groupSection(item, people, open) {
+    const all = roomTexts.get(item.id) || item.reviewTexts || [];
+    if (!all.length) return null;
+    const group = H.groupReviews(all);
+    if (!group.length) return people >= 3 ? h('div', { class: 'muted' }, t('room.group.none', { n: all.length })) : null;
+    const hints = H.reviewHintData(group.join('\n')).map(H.hintLabel);
+    const cut = s => { const x = String(s).replace(/\s+/g, ' ').trim(); return x.length > 220 ? x.slice(0, 219) + '…' : x; };
+    return h('details', { 'data-key': 'group', open: open ? '' : null },
+      h('summary', { 'data-key': 'groupsum' }, t('room.group.summary', { k: group.length, total: all.length })),
+      hints.length ? h('div', {}, warnText(hints.join(' · '))) : null,
+      h('ul', { style: 'overflow-wrap:anywhere' }, group.slice(0, 5).map(x => h('li', {}, cut(x)))),
+      group.length > 5 ? h('div', { class: 'muted' }, t('room.group.more', { n: group.length - 5 })) : null);
+  }
+
   // R6-111: Stornofrist („12. Mai“) als Datum: Tage vor der Anreise und Tage, die ab heute noch bleiben. null, wenn nicht lesbar.
   function cancelDays(c, checkin, now = Date.now()) {
     if (c?.kind !== 'free' || !c.until) return null;
@@ -347,7 +362,7 @@
     // eingeklappt und „Mehr Hinweise“ offen bleiben beim Neuaufbau erhalten
     const old = SMC.rootOf('sm-room');
     const minimized = old?.querySelector('.box')?.classList.contains('min') ?? !!ctx.min;
-    const moreOpen = !!old?.querySelector('details')?.open;
+    const moreOpen = !!old?.querySelector('details[data-key="more"]')?.open;
     panel('sm-room', visitsText, [
       // R7: Betrugshinweise dort, wo gebucht wird, ganz oben
       item.scamSignals?.length ? h('div', { class: 'err', role: 'alert' }, h('b', {}, warnText(t('room.scam.head'))), item.scamSignals.join(' · '), t('room.scam.tail'), scamHelp()) : null,
@@ -372,6 +387,7 @@
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, warnText(x))))) : null,
+      groupSection(item, ctx.people, !!old?.querySelector('details[data-key="group"]')?.open),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'like', class: item.vote === 1 ? 'on' : '', 'aria-pressed': String(item.vote === 1), 'aria-keyshortcuts': 'Alt+Shift+L', title: 'Alt+Shift+L', onclick: () => setVote(1) }, t('room.like')),
         h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike'))),

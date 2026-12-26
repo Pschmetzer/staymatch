@@ -460,6 +460,9 @@
     const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
     return top && n >= 4 && top[1] / n >= 0.5 ? { top: top[0], label: t('hints.mix.' + top[0]), share: top[1] / n, n } : null;
   }
+  // Nr. 190: Stimmen von Gruppenreisen („mit Freunden“, „Gruppe“). Nur ausdrückliche Nennungen, „freundlich“ zählt nicht.
+  const GROUP = U(/\b(freunde[n]?|freundinnen|freundesgruppe|freundeskreis|mädelstrip|mädelswochenende|jungs(trip|wochenende)?|kumpels|gruppe[n]?|gruppenreise|zu (viert|fünft|sechst|siebt|acht)|friends|group|groups|stag (do|party)|hen (do|party)|entre amis|con amigos|con amici|met vrienden|przyjaciółmi|znajomymi)\b/);
+  const groupReviews = texts => (texts || []).filter(x => GROUP.test(String(x)));
   // Sprachen der Bewertungen über häufige Füllwörter (grob, nur Hinweis)
   const LANGS = { de: /\b(und|nicht|sehr|wir|war)\b/i, en: /\b(the|and|was|very|we)\b/i, fr: /\b(et|très|nous|était|le|la)\b/i, es: /\b(muy|y|el|la|nosotros|fue)\b/i, it: /\b(molto|e|era|abbiamo|il)\b/i, nl: /\b(het|en|zeer|was|wij|erg)\b/i, pt: /\b(muito|e|foi|nós|o)\b/i, pl: /\b(nie|bardzo|jest|oraz|dla|ale|tylko)\b/i };
   function languages(texts) {
@@ -498,5 +501,5 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies };
+  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, groupReviews, languages, numberFacts, renovated, keywordTrend, hostReplies };
 })(typeof window !== 'undefined' ? window : globalThis);

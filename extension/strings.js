@@ -1162,6 +1162,10 @@
     'room.fact.pets': 'Haustiere erlaubt',
     'room.fact.replyHour': 'antwortet meist binnen 1 Std.',
     'room.fact.tax': 'Kurtaxe vor Ort',
+    'room.group.summary': 'Stimmen von Gruppen ({k} von {total} gelesenen Bewertungen)',
+    'room.group.none': 'Keine der {n} gelesenen Bewertungen nennt Freunde oder eine Gruppe',
+    'room.group.more.one': '{n} weitere steht unten auf der Seite',
+    'room.group.more.other': '{n} weitere stehen unten auf der Seite',
     //@@de@@
   });
   I.add('en', {
@@ -2322,6 +2326,10 @@
     'room.fact.pets': 'Pets allowed',
     'room.fact.replyHour': 'usually replies within 1 hr',
     'room.fact.tax': 'Tourist tax payable on site',
+    'room.group.summary': 'Reviews from groups ({k} of {total} reviews read)',
+    'room.group.none': 'None of the {n} reviews read mentions friends or a group',
+    'room.group.more.one': '{n} more is further down the page',
+    'room.group.more.other': '{n} more are further down the page',
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);
