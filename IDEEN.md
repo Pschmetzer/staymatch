@@ -125,7 +125,7 @@ Ideen dazu:
 94. ✅ 🟠 Beliebte Städte als Schnellwahl (Barcelona, Lissabon, Berlin, Prag …) mit vorab gecachten Daten. (S) Bereits auf main: zehn Ziele als Schnellwahl und Kacheln, Daten für 18 Städte liegen vorab in web/data [dc-task:2569815035]
 95. 🟡 Vorab-Daten für Top-50-Städte als statische Dateien auf Vercel → sofortiges Ergebnis, kein Overpass. (M) Status: PR, 18 Städte liegen vorab in web/data (index.json gefüllt, vom Test bewacht); weitere von Hand per `node scripts/prefetch-cities.mjs` (schont die Overpass-Server) [dc-task:3790647000]
 96. ✅ (Runde 4) 🟠 Karte ↔ Karte verbinden: Klick auf Kreis scrollt zur Karte, Hover hebt hervor. (S)
-97. 🟠 Viertel-Grenzen als Fläche statt Kreis zeigen. (M)
+97. ✅ 🟠 Viertel-Grenzen als Fläche statt Kreis zeigen. (M) Status: PR, „Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap (Nominatim, nur auf Klick) statt Kreis; kennt OSM keine Fläche, bleibt der Kreis. Gewertet wird weiter der Umkreis (web/app-trip.js) [dc-task:0378405559]
 98. 🟠 Heatmap pro Person: „wo wäre Lena glücklich“. (M)
 99. ✅ (Runde 4) 🟠 Umschalter „Gruppe / einzelne Person“ auf der Karte. (S)
 100. ✅ (Runde 4: max. 1500 Punkte) 🟠 POIs als Punkte auf der Karte (Bars rot, Parks grün …) ein-/ausschaltbar. (S)

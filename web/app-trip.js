@@ -1,5 +1,5 @@
-// StayMatch Viertel-Finder: Reisezeit prüfen (Wetter, Feiertage, Großereignisse) und
-// Stadtvorschläge beim Tippen. Wetter und Feiertage werden erst nach Klick gefragt (wie die Kartenkacheln).
+// StayMatch Viertel-Finder: Reisezeit prüfen (Wetter, Feiertage, Großereignisse),
+// Stadtvorschläge beim Tippen und Viertel-Grenzen auf der Karte. Wetter und Feiertage werden erst nach Klick gefragt (wie die Kartenkacheln).
 (function () {
   const A = window.SMApp, SM = window.StayMatch, { t } = window.StayMatchI18n;
   const $ = id => document.getElementById(id);
@@ -198,5 +198,69 @@
   }
   $('city').addEventListener('input', suggest);
 
-  window.StayMatchTrip = { placeNames, weatherRequest, weatherSummary, indoorBest, eventsIn, easterSunday, holidaysIn, countryOf };
+  // ---- Viertel-Grenze als Fläche (Nominatim, eine Anfrage je Klick und Viertel) ----
+  // Nur ein Treffer mit Fläche, gleichem Namen und in der Nähe: sonst lieber der Kreis als ein falsches Gebiet
+  const NEAR_M = 2500;
+  function areaShape(results, area) {
+    const hit = (Array.isArray(results) ? results : []).find(h => h && h.geojson && /^(Multi)?Polygon$/.test(h.geojson.type)
+      && norm(String(h.display_name || '').split(',')[0]) === norm(area.name) && SM.distM(area, { lat: +h.lat, lon: +h.lon }) <= NEAR_M);
+    return hit ? hit.geojson : null;
+  }
+  const shapes = new Map(); // Antworten je Viertel (null: OSM kennt keine Fläche)
+  const drawn = new Map(); // gezeigte Flächen je Viertel
+  let map = null, shapeData = null;
+  addEventListener('staymatch:map', e => { map = e.detail; });
+  // Der Wertungskreis weicht der Fläche und kommt beim Ausblenden zurück
+  function hideCircle(entry) {
+    map.eachLayer(l => { if (l instanceof window.L.Circle && l.getRadius() === entry.r && l.getLatLng().lat === entry.area.lat && l.getLatLng().lng === entry.area.lon) { entry.circles.add(l); l.remove(); } });
+  }
+  function removeShape(k) {
+    const x = drawn.get(k); if (!x) return;
+    drawn.delete(k); x.layer.remove();
+    const current = A.data() === x.data && map;
+    if (current) x.circles.forEach(c => c.addTo(map));
+  }
+  const whenMap = () => new Promise((ok, no) => { let n = 0; const wait = () => map && window.L ? ok() : ++n > 100 ? no(new Error('keine Karte')) : setTimeout(wait, 100); wait(); });
+  const pressed = (b, on) => { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? t('Grenze ausblenden') : t('Grenze zeigen'); };
+  async function toggleShape(b) {
+    const d = A.data(), v = A.view(), art = b.closest('article'), a = v && art && v.ranked[+art.dataset.i];
+    if (!d || !a) return;
+    const k = A.areaKey(a);
+    if (drawn.has(k)) { removeShape(k); pressed(b, false); return; }
+    b.disabled = true;
+    try {
+      const cacheKey = `${d.q}|${k}`;
+      if (!shapes.has(cacheKey)) {
+        const url = window.StayMatchCore.nominatimUrl(`${a.name}, ${d.geo.name}`, document.documentElement.lang || 'de', 5);
+        shapes.set(cacheKey, areaShape(await getJson(`${url}&polygon_geojson=1&polygon_threshold=0.0002`), a));
+      }
+      const shape = shapes.get(cacheKey);
+      if (!shape) { b.textContent = t('Keine Grenze in OSM'); $('cmpMsg').textContent = t('Für {name} kennt OpenStreetMap keine Grenze. Der Kreis bleibt.', { name: a.name }); return; }
+      const show = art.querySelector('button[data-map]'); if (show) show.click(); // öffnet die Karte und fliegt hin
+      await whenMap();
+      if (A.data() !== d) return;
+      const entry = { data: d, area: a, r: v.r, circles: new Set(), layer: window.L.geoJSON(shape, { interactive: false, style: { weight: 2, fillOpacity: 0.2 } }).addTo(map) };
+      drawn.set(k, entry); hideCircle(entry); pressed(b, true);
+      $('cmpMsg').textContent = t('Grenze von {name} auf der Karte. Die Wertung zählt weiter den Umkreis.', { name: a.name });
+    } catch (e) {
+      console.debug(e); $('cmpMsg').textContent = t('Grenze gerade nicht abrufbar. Bitte später nochmal versuchen.');
+    } finally { b.disabled = false; }
+  }
+  function decorate() {
+    const v = A.view(); if (!v) return;
+    if (A.data() !== shapeData) { [...drawn.keys()].forEach(removeShape); shapeData = A.data(); }
+    $('results').querySelectorAll('article').forEach(art => {
+      const a = v.ranked[+art.dataset.i], show = art.querySelector('button[data-map]');
+      if (!a || !show || art.querySelector('button.shape')) return;
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'link shape' });
+      pressed(b, drawn.has(A.areaKey(a))); b.onclick = () => toggleShape(b);
+      show.after(' ', b);
+    });
+  }
+  new MutationObserver(decorate).observe($('results'), { childList: true });
+  // Neu gezeichnete Karte (Person, Umkreis) bringt den Kreis zurück: wieder ausblenden
+  const rehide = () => setTimeout(() => { if (map) drawn.forEach(hideCircle); }, 0);
+  addEventListener('staymatch:render', rehide); $('mapWho').addEventListener('change', rehide);
+
+  window.StayMatchTrip = { areaShape, placeNames, weatherRequest, weatherSummary, indoorBest, eventsIn, easterSunday, holidaysIn, countryOf };
 })();

@@ -252,6 +252,12 @@
     '☔ Eher nass: Von den besten Vierteln hat {name} die meisten Orte drinnen ({n} Lokale, Läden, Museen und Kinos im Umkreis).': '☔ Rather wet: of the best neighbourhoods, {name} has the most places indoors ({n} restaurants, shops, museums and cinemas nearby).',
     'Wetter gerade nicht erreichbar. Bitte später nochmal versuchen.': 'Weather is not available right now. Please try again later.',
     '🎪 Um diese Zeit ist meist {list}: Preise steigen, Viertel sind voll. Termine selbst prüfen und früh buchen.': '🎪 Around this time there is usually {list}: prices go up and neighbourhoods fill up. Check the dates yourself and book early.',
+    'Grenze ausblenden': 'Hide boundary',
+    'Grenze zeigen': 'Show boundary',
+    'Keine Grenze in OSM': 'No boundary in OSM',
+    'Für {name} kennt OpenStreetMap keine Grenze. Der Kreis bleibt.': 'OpenStreetMap has no boundary for {name}. The circle stays.',
+    'Grenze von {name} auf der Karte. Die Wertung zählt weiter den Umkreis.': 'Boundary of {name} shown on the map. The score still counts the radius.',
+    'Grenze gerade nicht abrufbar. Bitte später nochmal versuchen.': 'The boundary is not available right now. Please try again later.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

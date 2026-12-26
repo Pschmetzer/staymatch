@@ -112,3 +112,21 @@ test('Stadtvorschläge: nur für Unbekanntes, gebündelt nach der Tipp-Pause; Au
   assert.equal(asked().length, 2);
   assert.equal(w.errors.length, 0);
 });
+
+test('Grenze: nur Fläche mit gleichem Namen in der Nähe; ohne Treffer bleibt der Kreis, je Viertel eine Anfrage', dom, async () => {
+  const w = await boot(u => /polygon_geojson/.test(u) ? json([]) : undefined), T = w.StayMatchTrip, d = w.document;
+  const area = { name: 'Gràcia', lat: 41.40, lon: 2.157 };
+  const geojson = { type: 'Polygon', coordinates: [] };
+  const hit = { display_name: 'Gràcia, Barcelona', lat: '41.405', lon: '2.156', geojson };
+  assert.equal(T.areaShape([hit], area), geojson);
+  assert.equal(T.areaShape([{ ...hit, geojson: { type: 'Point' } }], area), null);
+  assert.equal(T.areaShape([{ ...hit, display_name: 'Sarrià, Barcelona' }], area), null);
+  assert.equal(T.areaShape([{ ...hit, lat: '42' }], area), null);
+  assert.equal(T.areaShape({ error: 1 }, area), null);
+  await until(() => d.querySelector('#results article button.shape'));
+  const b = d.querySelector('#results article button.shape');
+  b.click();
+  await until(() => b.textContent === 'Keine Grenze in OSM');
+  b.click(); await until(() => !b.disabled);
+  assert.equal(w.requests.filter(u => /polygon_geojson/.test(u)).length, 1);
+});
