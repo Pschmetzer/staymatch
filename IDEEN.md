@@ -585,7 +585,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 482. [x] 🟢 Budget pro Person verschieden („Tom kann nur 120 €“). (S) Status: PR, siehe 240 [dc-task:2915809912]
 483. [x] 🟢 Anreise aus verschiedenen Städten, günstigster gemeinsamer Zeitraum. (L) Status: PR, siehe 241 und 243 [dc-task:2689217132]
 484. [x] 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M) Status: PR; die Umfrage auf /planen war schon da (IDEEN 243), neu ist die Kalenderansicht [dc-task:3047072750]
-485. 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M)
+485. [x] 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M) Status: schon im offenen PR #324 (Unterkunft, Anreise, Essen, Ausgehen pro Person), hier nicht doppelt gebaut [dc-task:1386377709]
 486. 🟢 Aktivitätenplan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (L)
 487. 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M)
 488. 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M)
