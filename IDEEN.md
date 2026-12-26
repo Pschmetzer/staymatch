@@ -792,7 +792,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 653. ✅ 🟠 Plugin-Gewichte (35/25/20/15/5) mit der Gruppengröße ändern: Bei 8 Leuten zählen Betten mehr als bei 2. (S) Status: erledigt, bereits auf main (weightsFor in extension/rank.js: das Betten-Gewicht wächst mit der Gruppe, 0,08 bis 2 Personen, 0,15 ab 4, 0,22 ab 6; per Test gesichert) [dc-task:1150384198]
 
 ## E. Viertel-Finder: Bedienung 🟠
-654. 🟠 Letztes Ergebnis nach dem Neuladen wiederherstellen (aus dem Zwischenspeicher, ohne neue Abfrage). (S)
+654. [x] 🟠 Letztes Ergebnis nach dem Neuladen wiederherstellen (aus dem Zwischenspeicher, ohne neue Abfrage). (S) Status: PR; die zuletzt gesuchte Stadt erscheint nach dem Neuladen wieder, aus den Vorab-Dateien oder dem Zwischenspeicher im Browser [dc-task:1746329108]
 655. 🟠 Typ-Auswahl als Emoji-Knöpfe statt Auswahlliste, auf dem Handy viel schneller. (S)
 656. 🟠 Kurz erklären, was jeder Typ bedeutet („Party = Bars, Clubs; stört sich an nichts“). (S)
 657. 🟠 Doppelte Namen verhindern oder nummerieren. (S)
