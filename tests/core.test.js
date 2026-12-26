@@ -68,7 +68,7 @@ test('Runde-5-Presets: Gewichte für jede Kategorie, aus Text erkannt', () => {
 test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () => {
   const b = '41.3170,2.0770,41.4580,2.2280';
   const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,highway,playground,opening_hours,wheelchair,dog,wikidata,admin_level,"name:de","name:en",fee,stars;true;"|")][timeout:90];(
-    nwr["place"~"^(suburb|neighbourhood|quarter|square)$"](${b});
+    nwr["place"~"^(suburb|neighbourhood|quarter|borough|square)$"](${b});
     relation["boundary"="administrative"]["admin_level"~"^(9|10)$"](${b});
     nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm|library|university)$"](${b});
     nwr["leisure"~"^(park|garden|spa|bathing_place|beach_resort|fitness_centre|sports_centre|playground|golf_course)$"](${b});
