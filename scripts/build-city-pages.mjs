@@ -484,6 +484,9 @@ export function renderSitemap(cities) {
   // Hilfe-Seiten DE/EN (von Hand gepflegt), gegenseitig per hreflang verbunden
   const helpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/hilfe"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/help"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/hilfe"/>\n  `;
   for (const p of ['hilfe', 'en/help']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${helpAlt}</url>`);
+  // Presse-Seiten DE/EN (von Hand gepflegt)
+  const pressAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/presse"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/press"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/presse"/>\n  `;
+  for (const p of ['presse', 'en/press']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${pressAlt}</url>`);
   // Je Stadt deutsche und englische Seite, gegenseitig per hreflang verbunden (Sitemap-Form der Alternativen)
   const alt = c => `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/staedte/${c.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/cities/${c.enSlug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/staedte/${c.slug}"/>\n  `;
   const pages = cities.flatMap(c => [

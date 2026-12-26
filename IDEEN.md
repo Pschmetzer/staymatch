@@ -843,7 +843,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 699. [x] 🟠 CTA „Viertel finden“ setzt im Viertel-Finder den Fokus ins Stadtfeld. (S) Status: PR (Knöpfe „Viertel finden“ öffnen die App mit #city, dort Fokus ins Stadtfeld) [dc-task:2779456994]
 700. [x] 🟠 Version und Datum des letzten Updates im Footer. (S) Status: PR (Startseiten DE/EN, wird beim Build eingesetzt) [dc-task:3150279964]
 701. [x] 🟠 GitHub-Sterne-Zähler (statisch beim Deploy eingesetzt, keine Anfrage pro Besuch). (S) Status: PR (Zahl wird beim Build geholt und fest eingesetzt, bei 0 Sternen erscheint nichts) [dc-task:3323314134]
-702. 🟠 Presse-Seite mit Logo, Screenshots und Kurztext. (S)
+702. [x] 🟠 Presse-Seite mit Logo, Screenshots und Kurztext. (S) Status: PR (/presse und /en/press) [dc-task:0679384911]
 
 ## G. Plugin auf der Suchseite 🧩
 703. 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S)
