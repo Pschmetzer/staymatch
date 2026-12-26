@@ -263,7 +263,7 @@ Ideen dazu:
 217. 🟠 GitHub-Topics setzen (travel, osm, chrome-extension, group-travel). (S) Offen: travel, chrome-extension und openstreetmap sind gesetzt, nur „group-travel“ fehlt. Aus der Cloud-Sitzung nicht setzbar (GitHub-Schreibzugriff auf Topics gesperrt); von Hand: Repo-Seite → Zahnrad neben „About“ → Topics. [dc-task:1539584091]
 218. ✅ 🟠 Releases mit fertigem Plugin-ZIP. (S) Status: erledigt, bereits auf main (.github/workflows/release.yml baut bei einem Tag v* das ZIP und legt einen Release-Entwurf an). Noch kein Release veröffentlicht: erst web/impressum.html ausfüllen (der Workflow bricht bei „TODO Nutzer“ ab), dann taggen und den Entwurf von Hand veröffentlichen [dc-task:0444747357]
 219. ✅ 🟠 `CHANGELOG.md`. (S) Status: erledigt, bereits auf main (CHANGELOG.md nach Keep a Changelog, daraus web/feed.xml) [dc-task:0657738436]
-220. 🟠 Gemeinsamen Code (scoring.js) einmal pflegen, per Build-Schritt ins Plugin kopieren. (S)
+220. ✅ 🟠 Gemeinsamen Code (scoring.js) einmal pflegen, per Build-Schritt ins Plugin kopieren. (S) Status: erledigt, bereits auf main (gemeinsamer Code liegt in shared/, scripts/sync-core.mjs kopiert ihn ins Plugin, die CI prüft die Kopien). scoring.js wird nicht kopiert: das Plugin bekommt die fertigen Wertungen aus der Web-App (siehe 174) [dc-task:3509514305]
 221. 🟠 TypeScript oder JSDoc-Typen. (M)
 222. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S)
 223. 🟠 `vercel.ts` mit Headers und Rewrites. (S)
