@@ -469,6 +469,14 @@
             }
           }
         },
+        "country": {"type": ["string", "null"]},
+        "tasteProfile": {"type": ["string", "null"]},
+        "blindVote": {"type": ["number", "null"]},
+        "stars": {"type": ["number", "null"]},
+        "pro": {"type": ["boolean", "null"]},
+        "manual": {"type": ["boolean", "null"]},
+        "roomBadges": {"type": ["object", "null"]},
+        "badgeLost": {"type": ["object", "null"]},
         "booked": {
           "type": [
             "object",

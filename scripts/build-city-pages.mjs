@@ -121,7 +121,7 @@ function weightsTable(lang) {
   const cats = Object.keys(C.CATEGORIES).filter(k => types.some(([ty]) => C.PRESETS[ty].w[k])); // „Alltag“ gehört zu keinem der gezeigten Typen
   const head = `<tr><th scope="col">${lang === 'de' ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(lang === 'de' ? C.CATEGORIES[k].label : EN_CAT[k])}</th>`).join('')}</tr>`;
   const body = types.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${cats.map(c => `<td>${C.PRESETS[k].w[c] ?? 0}</td>`).join('')}</tr>`).join('');
-  return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
+  return `<div class="tw" tabindex="0" role="region" aria-label="${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
 }
 // Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ in robots.txt gesperrt ist; Lizenz und Quelle stehen drin
 function datasetLd(d, name, url, lang, r) {
@@ -188,7 +188,7 @@ export function transparency(d, r, lang) {
     [de ? 'Beim Abruf verworfene Zeilen' : 'Rows discarded on download', lost],
     [de ? 'Doppelte Orts-Einträge, beim Werten entfernt' : 'Duplicate place entries removed for scoring', nf(r.duplicates, lang)],
   ];
-  return `<div class="tw"><table><caption>${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}</caption>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
+  return `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}"><table><caption>${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}</caption>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
 }
 
 // Häufige Fragen: sichtbar auf der Seite und als FAQPage-JSON-LD, Antworten nur aus rankCity.
@@ -312,7 +312,7 @@ ${nbHtml(key, ctx, 'de')}
 <p>Die Werte sind eine Schätzung aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden; Airbnb ist eine Marke der Airbnb, Inc., Chrome eine Marke der Google LLC.</p>
 <ul class="nav"><li><a href="/">Startseite</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/impressum">Impressum</a></li></ul>
 </footer>
-<div class="sticky"><a class="cta" href="${esc(appUrl)}">Gruppe in ${esc(name)} vergleichen</a></div>
+<div class="sticky" role="region" aria-label="Gruppe vergleichen"><a class="cta" href="${esc(appUrl)}">Gruppe in ${esc(name)} vergleichen</a></div>
 </body></html>
 `;
 }
@@ -425,7 +425,7 @@ ${nbHtml(key, ctx, 'en')}
 <p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC.</p>
 <ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
 </footer>
-<div class="sticky"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></div>
+<div class="sticky" role="region" aria-label="Compare a group"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></div>
 </body></html>
 `;
 }

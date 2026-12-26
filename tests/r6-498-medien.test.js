@@ -14,11 +14,11 @@ test('web/media: keine Bilddatei über 150 KB (auch Stadtkacheln)', () => {
   assert.deepEqual(big, []);
 });
 
-test('web/media: jedes Foto liegt als JPG und WebP in 640 und 1280 vor', () => {
+test('web/media: jedes Foto liegt als WebP in 640 und 1280 vor' /* JPG-Fallbacks mit R6-428 entfernt */, () => {
   const files = list(media);
   assert.ok(files.length >= 4, 'keine Fotos gefunden');
-  const names = new Set(files.map((f) => f.replace(/-(640|1280)\.(jpg|webp)$/, '')));
-  const want = [...names].flatMap((n) => ['640.jpg', '640.webp', '1280.jpg', '1280.webp'].map((v) => `${n}-${v}`));
+  const names = new Set(files.map((f) => f.replace(/-(640|1280)\.webp$/, '')));
+  const want = [...names].flatMap((n) => ['640.webp', '1280.webp'].map((v) => `${n}-${v}`));
   // Beide Richtungen: nichts fehlt, und keine Datei mit anderem Namensmuster
   assert.deepEqual(files.sort(), want.sort());
 });

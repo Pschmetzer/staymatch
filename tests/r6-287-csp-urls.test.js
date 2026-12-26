@@ -21,7 +21,7 @@ const FETCHED = {
 };
 // Nur Links, Weiterleitungsziele, Metadaten oder Text: die CSP muss sie nicht kennen
 const LINK_ONLY = new Set(['github.com', 'opendatacommons.org', 'opensource.org', 'schema.org', 'staymatch.pro', 'staymatch-tau.vercel.app',
-  'www.openstreetmap.org', 'www.google.com', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch']);
+  'www.openstreetmap.org', 'www.google.com', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'vercel.com', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch']);
 
 const files = [];
 (function walk(dir) {
@@ -33,7 +33,7 @@ const files = [];
 })(web);
 const rel = f => path.relative(web, f).replace(/\\/g, '/');
 // Die Airbnb-Domain der Schnellsuche (home-page.js) wird erst zur Laufzeit gewählt: ein Link, kein fester Host
-const hostsIn = text => [...text.replaceAll('https://www.${dom.value}', '').matchAll(/https:\/\/([a-z0-9][a-z0-9.-]*[a-z0-9])/gi)].map(m => m[1].toLowerCase());
+const hostsIn = text => [...text.replaceAll('https://www.${domain}', '').replaceAll("https://www.airbnb.${lang === 'en' ? 'com' : 'de'}", '').matchAll(/https:\/\/([a-z0-9][a-z0-9.-]*[a-z0-9])/gi)].map(m => m[1].toLowerCase());
 
 // CSP der Regel, die auf den Pfad passt
 function directive(page, name) {
