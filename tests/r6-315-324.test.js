@@ -80,3 +80,12 @@ test('R6-319: Balken zeigen den Anteil, nicht seine Wurzel', () => {
   assert.equal(SM.shownShare({ party: 0.95 }, 'party'), 1);
   assert.equal(SM.shownShare({ transit: 0.5 }, 'transit'), 0.5);
 });
+
+test('R6-320: Fairness-Regler nur mit Mitreisenden', dom, () => {
+  const w = bootApp(), $ = id => w.document.getElementById(id);
+  assert.equal($('fairWrap').hidden, true);
+  $('addPerson').click();
+  assert.equal($('fairWrap').hidden, false);
+  w.document.querySelector('#people .person > button:nth-child(4)').click();
+  assert.equal($('fairWrap').hidden, true);
+});
