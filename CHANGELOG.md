@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Eigene Werte (R7-160)
+- Viertel-Finder: Sobald eigene Werte gelten, sind Mischtyp und Anteil als „überschrieben“ gekennzeichnet.
+
 ### Viertel-Finder: Reiseplanung (IDEEN 817 bis 825)
 - Personen oder ganze Typen ein- und ausschalten („Wer fährt mit?“), ohne neu zu suchen.
 - Je Person „Ab wann schläfst du?“; daraus ergibt sich, wie sehr Lärm zählt.

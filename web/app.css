@@ -8,6 +8,8 @@
 .skip { position:absolute; left:-999px; top:8px; z-index:50; background:var(--btn); color:var(--btnText); padding:8px 14px; border-radius:8px; } .skip:focus { left:8px; }
 .fav { min-width:28px; min-height:28px; }
 .trow.mix { grid-template-columns:86px 1fr; }
+/* R7-160: eigene Werte sichtbar → Mischtyp und Anteil als überschrieben zeigen (wählbar bleiben sie) */
+.mix small { display:none; } .tune:has([data-cust]:not([hidden])) :is([data-mix]:has(option:checked:not([value=""])), [data-share]) { border-style:dashed; color:var(--muted); } .tune:has([data-cust]:not([hidden])) .mix:has([data-mix] option:checked:not([value=""])) small { display:block; color:var(--warn); }
 .mapfit { width:30px; height:30px; background:#fff; color:#222; border:2px solid rgba(0,0,0,.2); border-radius:4px; font-size:1rem; cursor:pointer; }
 .result, #status, #results { scroll-margin-top:80px; }
 * { box-sizing:border-box; }
