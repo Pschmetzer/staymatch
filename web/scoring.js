@@ -1051,12 +1051,12 @@
 
   // R7-689: dasselbe mit Chromes eingebauter KI (Prompt API, auf dem Gerät). Das Modell wählt nur aus den festen Kategorien.
   const INTEREST_LEVELS = { want: 1, some: 0.5, avoid: -0.6 };
-  const INTEREST_HELP = { party: 'bars, pubs, going out', chill: 'parks, cafés, calm, beach', sights: 'museums, landmarks, galleries', food: 'restaurants, eating out', transit: 'metro, tram, bus', shop: 'shopping, markets, flea markets', sport: 'gyms, running, swimming', kids: 'playgrounds, family activities', arts: 'theatre, cinema, concerts', lux: 'casino, golf, designer shops', photo: 'photo spots, street art, viewpoints', clubs: 'clubs, dancing', daily: 'supermarkets, bakery, pharmacy' };
+  const INTEREST_HELP = { party: 'bars, going out', chill: 'parks, cafés, calm, beach', shop: 'markets, flea markets', arts: 'theatre, cinema, concerts', lux: 'casino, golf, designer shops', photo: 'street art, viewpoints', daily: 'supermarkets, pharmacy' };
   function interestPrompt(text) {
     const lang = { expectedInputs: [{ type: 'text', languages: ['en', 'de'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] };
     return {
       options: { ...lang, initialPrompts: [{ role: 'system', content: `A traveller describes what they want near their accommodation. Map it to these categories:
-${KEYS.map(k => `${k}: ${INTEREST_HELP[k] || k}`).join('\n')}
+${KEYS.map(k => INTEREST_HELP[k] ? `${k}: ${INTEREST_HELP[k]}` : k).join('\n')}
 Set a category to "want", "some" (nice to have) or "avoid". Leave out every category the text says nothing about.` }] },
       input: String(text || '').slice(0, 300),
       promptOptions: { responseConstraint: { type: 'object', additionalProperties: false, properties: Object.fromEntries(KEYS.map(k => [k, { type: 'string', enum: Object.keys(INTEREST_LEVELS) }])) } },
