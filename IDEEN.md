@@ -1,7 +1,7 @@
 # StayMatch – Verbesserungen und Ideen
 
 Stand: 09.11.2026, nach Durchsicht von `web/app.js`, `web/scoring.js`, `web/index.html`, `extension/*`, `README.md`, `KONZEPT.md`.
-Legende: ✅ erledigt (Branch feat/suchseiten-empfehlung) · 🔴 echter Fehler · 🟠 wichtige Verbesserung · 🟢 Idee/Feature · Aufwand: S (Stunden) / M (1–2 Tage) / L (Woche+)
+Legende: ✅ erledigt (Branch feat/suchseiten-empfehlung) · 🔴 echter Fehler · 🟠 wichtige Verbesserung · 🟢 Idee/Feature · 🟡 teilweise erledigt · Aufwand: S (Stunden) / M (1–2 Tage) / L (Woche+)
 
 ---
 
@@ -911,7 +911,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 758. [x] 🟠 `run()` in `app.js` aufteilen: Daten laden, bewerten, anzeigen. (S) Status: PR; `run()` ruft nacheinander `loadData`, `prepareData` und `showData`, Verhalten unverändert. [dc-task:3694339619]
 759. [x] 🟠 Fehler-Arten als Klassen statt Text-Regex (`app.js:204` prüft auf „fetch|network“). (S) Status: bereits auf main: Fehler tragen eine Klasse in `kind` (`failure`/`errorKind` in `web/scoring.js`), `errorText` prüft `kind` statt eines Text-Regex. [dc-task:0625242315]
 760. [rejected: Die md-Dateien mit den Markern sind die Arbeitsliste, die neue Sessions lesen; ein Umzug in Issues plus Projekt-Board würde diesen Ablauf brechen und Hunderte Issues erzeugen, ein Board lässt sich zudem nicht per PR anlegen] 🟠 `IDEEN.md` in GitHub-Issues mit Labels und einem Projekt-Board überführen. Eine 1000-Zeilen-Datei lässt sich nicht abarbeiten. (S)  [dc-task:1049708423]
-761. 🟠 `IDEEN.md`: 🟡 wird benutzt, steht aber nicht in der Legende. (S)
+761. [x] 🟠 `IDEEN.md`: 🟡 wird benutzt, steht aber nicht in der Legende. (S) Status: PR; 🟡 steht in der Legende. [dc-task:4034644282]
 762. 🟠 Labels „good first issue“ für Mitwirkende. (S)
 
 ## L. Daten 🗺️
