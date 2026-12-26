@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Plugin: Merken per Rechtsklick und mehr auf der Unterkunftsseite (IDEEN 714–723)
+- Rechtsklick auf einen Airbnb-Unterkunftslink: „Mit StayMatch merken“ (neue Berechtigung „contextMenus“, ohne Installationswarnung).
+- Unterkunftsseite: Passt-Wert auch ohne vorherige Suche, Gesamtpreis pro Person aus der Buchungsbox, „Gespeichert ✓“ nach der Notiz.
+- Panel und Plaketten sind im Windows-Hochkontrast sichtbar; das Panel ist als ergänzender Bereich ausgezeichnet.
+- Die Erweiterung verlinkt auf staymatch.pro.
+
 ### Viertel-Finder: Mitreisende (IDEEN 584, 586)
 - Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).
 - Höchstens 30 Personen, wie im Teilen-Link: Danach ist „+ Person hinzufügen“ gesperrt.

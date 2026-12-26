@@ -18,3 +18,7 @@ test('Ausschlüsse treffen nicht die Suchseite oder Unterkunftsseiten', () => {
   for (const url of ['https://www.airbnb.de/login', 'https://www.airbnb.de/signup_login', 'https://www.airbnb.de/account/payments', 'https://www.airbnb.de/reservations/1', 'https://www.airbnb.de/trips/v1'])
     assert.ok(cs.exclude_matches.some(m => re(m).test(url)), url);
 });
+
+test('IDEEN 719: homepage_url zeigt auf die Website', () => {
+  assert.equal(mf.homepage_url, 'https://staymatch.pro/');
+});

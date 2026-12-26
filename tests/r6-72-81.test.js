@@ -26,10 +26,11 @@ test('R6-72: ohne Änderung an den Wünschen kein Hinweis', { skip }, async () =
   assert.equal(root().querySelector('.sm-wishnote'), null);
 });
 
-test('R6-73: das Panel ist eine benannte Region, kein Dialog', { skip }, async () => {
+test('R6-73/IDEEN 715: das Panel ist eine benannte Ergänzung (complementary), kein Dialog', { skip }, async () => {
   const { root } = await search();
   const box = root().querySelector('.box');
-  assert.equal(box.getAttribute('role'), 'region');
+  assert.equal(box.getAttribute('role'), 'complementary');
+  assert.ok(box.querySelector('h2'), 'mit Überschrift');
   assert.ok(box.getAttribute('aria-label'));
 });
 
