@@ -162,7 +162,7 @@ Ideen dazu:
 131. 🟠 Typografie/Branding: Logo, eigene Schrift, Farbsystem. (S)
 132. 🟠 Mehr Ergebnisse laden (Top 8 → 20). (S)
 133. 🟠 Filter „nur Viertel mit Strand“, „nur mit U-Bahn“. (S)
-134. 🟠 Hinweis auf Datenquellen und Grenzen direkt in der App (Info-Dialog). (S)
+134. ✅ 🟠 Hinweis auf Datenquellen und Grenzen direkt in der App (Info-Dialog). (S) Status: PR (Knopf „Datenquellen und Grenzen“ in web/app.html, DE und EN) [dc-task:3506405687]
 135. 🟠 Feedback-Knopf „Empfehlung passt nicht“ → verbessert Gewichte. (M)
 
 ## 4. Barrierefreiheit 🟠

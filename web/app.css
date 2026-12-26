@@ -33,6 +33,7 @@ h1 { font-size:clamp(28px,4vw,40px); letter-spacing:-.03em; font-weight:500; mar
 .mgrid { max-width:1180px; margin:0 auto; padding:0 20px 56px; display:grid; gap:18px; grid-template-columns:380px 1fr; align-items:start; }
 @media (max-width:900px) { .mgrid { grid-template-columns:1fr; } }
 .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; }
+dialog.info { width:min(560px, calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overflow-wrap:anywhere; padding:0 20px 20px; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:20px; } dialog.info::backdrop { background:rgba(0,0,0,.55); } dialog.info h2 { font-size:1.25rem; } dialog.info h3 { font-size:0.9375rem; margin-bottom:4px; } dialog.info ul { margin:0; padding-left:20px; font-size:0.875rem; }
 label { display:block; font-size:0.8125rem; color:var(--muted); margin:12px 0 5px; }
 input, select, button { font:inherit; color:inherit; }
 input, select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); min-width:0; }
