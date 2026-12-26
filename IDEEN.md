@@ -846,7 +846,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 702. [x] 🟠 Presse-Seite mit Logo, Screenshots und Kurztext. (S) Status: PR (/presse und /en/press) [dc-task:0679384911]
 
 ## G. Plugin auf der Suchseite 🧩
-703. 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S)
+703. [x] 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S) Status: PR (Hinweis im Such-Panel; liegt weiter unten etwas im Budget, sagt er das statt „nichts“) [dc-task:0489996715]
 704. 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S)
 705. 🟠 Klick im Panel scrollt zur Karte auf der Seite und hebt sie hervor, statt einen Tab zu öffnen. (S)
 706. 🟠 Einstellung: Links im gleichen Tab öffnen. (S)
