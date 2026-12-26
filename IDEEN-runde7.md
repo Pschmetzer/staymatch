@@ -851,7 +851,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Anreise, Auto und ÖPNV
 
 623. **R7-623** 💡 **Umweltzone und ZTL** Liegt die Unterkunft in einer Zufahrtsbeschränkung (italienische ZTL, Umweltzone), Warnung mit Bußgeld-Hinweis. OSM `boundary=low_emission_zone` in den Stadtdaten, Abgleich über die Koordinate. (M)
-624. **R7-624** 💡 **Parken kostet extra** „Parkplatz gegen Gebühr“, „Parkhaus 25 € pro Tag“ lesen und für Autofahrer in den Endpreis rechnen. Regex neben `AMENITIES.parking`. (S)
+624. [x] [dc-task:3583896142] **R7-624** 💡 **Parken kostet extra** „Parkplatz gegen Gebühr“, „Parkhaus 25 € pro Tag“ lesen und für Autofahrer in den Endpreis rechnen. Regex neben `AMENITIES.parking`. (S) Status: PR. Plugin: Bei Wunsch „Parkplatz“ wird die Tagesgebühr mal Nächte genannt und auf den Reisepreis gerechnet (Hinweis auf der Unterkunftsseite; das Ranking ändert sich nicht).
 625. **R7-625** 💡 **Insel- und Fährlage** Viertel-Finder erkennt, wenn ein Viertel nur per Boot erreichbar ist (Wasser zwischen Viertel und Zentrum, Fähranleger), und sagt das. (M)
 626. **R7-626** 💡 **Etappen-Viertel mit Autobahnnähe** Für Roadtrips mit Auto: Viertel mit Parkmöglichkeit und kurzer Strecke zur nächsten Anschlussstelle (`motorway_junction`). Neue Kategorie in `CATEGORIES`. (M)
 627. **R7-627** 💡 **Gepäck im Auto** Bei Roadtrips „Garage“ höher werten als „Straßenparkplatz“, weil Koffer im Auto bleiben. Unterscheidung in `AMENITIES.parking`. (S)

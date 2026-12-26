@@ -89,12 +89,15 @@
 
   // Parkplatz gegen Gebühr
   const PARK_FEE = /(?:parkplatz|stellplatz|garage|parkhaus|tiefgarage|parking)[^.\n]{0,40}(?:gegen gebühr|kostenpflichtig|pro tag|per day|par jour|al día|for a fee|paid)/i;
+  // R7-624: Betrag gilt je Tag (nur dann lässt er sich auf die Reise hochrechnen)
+  const PARK_DAY = /(?:parkplatz|stellplatz|garage|parkhaus|parking)[^\n]{0,60}?(?:(?:pro|je) (?:tag|nacht)|\/ ?(?:tag|nacht|day|night)|per (?:day|night)|a day|daily|par (?:jour|nuit)|al (?:día|giorno)|por (?:día|noche))/i;
   function parkingInfo(t) {
     const s = S(t);
     const paid = PARK_FEE.test(s);
     const a = paid ? amountAfter(s, /parkplatz|stellplatz|garage|parkhaus|tiefgarage|parking/i, 60) : null;
     return {
       paid, amount: a?.amount ?? null, currency: a?.currency ?? null,
+      perDay: !!a && PARK_DAY.test(s),
       garage: /\bgarage\b|tiefgarage|parkhaus|garaje|garage privé/i.test(s),
       street: /straßenparkplatz|parken an der straße|street parking|on-street|stationnement dans la rue/i.test(s),
     };
@@ -428,8 +431,16 @@
     if (share != null && ctx.nights && ctx.nights <= 2) (share >= 0.25 ? warn : info).push(tr('extras.share', { pct: Math.round(share * 100) }));
     if (x.fees?.cleaning && x.chores?.length >= 2) warn.push(tr('extras.cleanChores', { amount: money(x.fees.cleaning, cur), list: jn(x.chores) }));
     else if (x.chores?.length >= 3) info.push(tr('extras.chores', { list: jn(x.chores) }));
-    if (x.parking?.paid) info.push(x.parking.amount ? tr('extras.parking.paidAmt', { amount: money(x.parking.amount, x.parking.currency) }) : tr('extras.parking.paid'));
-    else if (x.parking?.garage) plus.push(tr('extras.parking.garage'));
+    const pk = x.parking, driver = (ctx.wishes || []).includes('parking');
+    if (pk?.paid) {
+      // R7-624: mit Wunsch „Parkplatz“ (Anreise mit Auto) die Tagesgebühr auf die Nächte und den Reisepreis rechnen
+      const sum = driver && pk.perDay && pk.amount && ctx.nights ? pk.amount * ctx.nights : null;
+      if (sum) {
+        const same = ctx.total && pk.currency === cur;
+        warn.push(tr('extras.parking.trip', { amount: money(pk.amount, pk.currency), n: ctx.nights, sum: money(sum, pk.currency) }) + (same ? tr('extras.parking.total', { total: money(ctx.total + sum, cur) }) : ''));
+      } else info.push(pk.amount ? tr('extras.parking.paidAmt', { amount: money(pk.amount, pk.currency) }) : tr('extras.parking.paid'));
+    }
+    if (pk?.garage && (driver || !pk.paid)) plus.push(tr('extras.parking.garage'));
     // Räume und Betten
     if (x.passRoom && people >= 3) warn.push(tr('extras.passRoom'));
     if (x.seats && people && x.seats < people) warn.push(tr('extras.seats', { seats: x.seats, people }));
