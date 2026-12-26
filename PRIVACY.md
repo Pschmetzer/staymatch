@@ -31,6 +31,7 @@ Stand: 25.12.2026 (Webfassung: https://staymatch.pro/datenschutz). StayMatch hat
 - Keine Cookies. `localStorage` wird nur für eigene Funktionen genutzt: Personen, Wünsche, Reise, Design, das zuletzt ausgefüllte Formular (`sm_form`), der Fairness-Regler (`sm_fair`), gespeicherte Gruppen mit den Namen der Personen (`sm_groups`, bis zu 8 Gruppen), gemerkte und ausgeblendete Viertel je Stadt (`sm_fav`, `sm_hidden`) und der Zwischenspeicher der Stadtdaten (24 Stunden). Gruppennamen und Personennamen sind persönliche Angaben; sie bleiben im Browser und lassen sich über die Browser-Einstellungen (Website-Daten löschen) entfernen. `sessionStorage` hält Stadtdaten bis der Tab schließt, wenn der dauerhafte Speicher voll ist. Beides wird nicht gesendet. Darum ist kein Cookie-Banner nötig.
 - Die Erinnerungs-Karte (`/erinnerung`) speichert gemerkte Orte (Stadt, Viertel, Datum, Sterne, Notiz) nur lokal (`sm_memories`). Fotos werden weder gespeichert noch hochgeladen.
 - „Straße ansehen“ sind reine Verweise auf Google Street View, Mapillary und Wikimedia Commons: erst ein Klick schickt die Koordinaten des Viertels dorthin.
+- „Anreise und CO₂“: der eingegebene Startort geht erst beim Klick auf „Vergleichen“ an Nominatim und wird nicht gespeichert.
 
 ## Abstimmung zu einer Unterkunft
 - Der Link aus dem Plugin führt auf `staymatch.pro/abstimmung`. Titel, Namen und Stimmen stehen hinter `#` und gehen nicht an den Server; die Seite merkt sie sich nur im Speicher des Browsers. Wer den Link bekommt, sieht sie.
