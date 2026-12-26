@@ -515,7 +515,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 
 ## D. Bewertungslogik und Daten 🟠
 
-421. 🟠 Statt harter Obergrenze pro Kategorie die Rangposition in der Stadt (Perzentil) nutzen. Ausreißer in der Altstadt drücken sonst alle anderen. (M)
+421. ✅ 🟠 Statt harter Obergrenze pro Kategorie die Rangposition in der Stadt (Perzentil) nutzen. Ausreißer in der Altstadt drücken sonst alle anderen. (M) (schon auf main: Bezugswert je Kategorie ist das 95. Perzentil der Stadt statt des Maximums, siehe R5-53) [dc-task:0339992931]
 422. ✅ 🟠 Gewichtung nach Entfernung statt harter Radius (Bar in 100 m zählt mehr als in 790 m). (S)
 423. 🟠 Radius je Typ: Party-Leute laufen 1,5 km zur Bar, Chill-Leute wollen den Park direkt vor der Tür. (S)
 424. 🟠 Nachtleben nach Öffnungszeiten gewichten (Bars bis 2 Uhr zählen mehr als Cafés mit Bar-Tag). (M)
