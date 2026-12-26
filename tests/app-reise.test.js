@@ -41,3 +41,20 @@ test('Tickets im Panel: Liste mit beiden Anbietern', dom, async () => {
   assert.ok(a.length >= 10);
   assert.ok(a.every(x => /^https:\/\/www\.(getyourguide|viator)\.com\//.test(x.href) && x.rel === 'noopener noreferrer'));
 });
+
+test('Regenplan: nur Orte mit Dach, nach Nähe und mit Höchstentfernung', () => {
+  const p = (name, tags, lat) => ({ name, lat, lon: 0, tags });
+  const plan = T.rainPlan([p('Park', { leisure: 'park' }, 0), p('Museum fern', { tourism: 'museum' }, 0.015), p('Museum nah', { tourism: 'museum' }, 0.001), p('Zu weit', { amenity: 'cinema' }, 0.1)], { lat: 0, lon: 0 });
+  assert.deepEqual(plan.map(g => g.kind), ['museum']);
+  assert.deepEqual(plan[0].places.map(x => x.name), ['Museum nah', 'Museum fern']);
+});
+
+test('Ausgangspunkt: Wechsel im Auswahlfeld rechnet die Orte neu', dom, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  await search(w, 'Lissabon');
+  assert.ok($('rFrom').options.length >= 3);
+  const before = $('rRain').querySelector('.body').textContent;
+  $('rFrom').selectedIndex = 2;
+  $('rFrom').dispatchEvent(new w.Event('change'));
+  assert.notEqual($('rRain').querySelector('.body').textContent, before);
+});

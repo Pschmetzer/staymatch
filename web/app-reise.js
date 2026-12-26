@@ -30,6 +30,23 @@
     viator: 'https://www.viator.com/searchResults/all?text=' + encodeURIComponent(q),
   });
 
+  // ---------- Orte in der Nähe eines Punkts ----------
+  api.nearest = (list, at, max = 5, maxM = Infinity) => {
+    const seen = new Set();
+    return list.map(p => ({ ...p, dist: Math.round(distM(p, at)) })).filter(p => p.dist <= maxM).sort((a, b) => a.dist - b.dist)
+      .filter(p => { const k = p.name || `${p.lat},${p.lon}`; return !seen.has(k) && seen.add(k); }).slice(0, max);
+  };
+
+  // ---------- Regenplan: Orte mit Dach ----------
+  api.RAIN = {
+    museum: t => t.tourism === 'museum' || t.tourism === 'gallery',
+    culture: t => ['cinema', 'theatre', 'arts_centre'].includes(t.amenity),
+    shopping: t => t.shop === 'mall' || t.shop === 'department_store',
+    cafe: t => t.amenity === 'cafe',
+  };
+  api.rainPlan = (pois, at, maxM = 2000) => Object.entries(api.RAIN).map(([kind, is]) => ({ kind, places: api.nearest(pois.filter(p => p.name && p.tags && is(p.tags)), at, 4, maxM) }))
+    .filter(g => g.places.length);
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -40,13 +57,21 @@
   const $ = id => doc.getElementById(id);
 
   const box = doc.createElement('div'); box.id = 'reise'; box.className = 'xbox'; box.hidden = true;
-  const heading = t('Rund um die Reise');
-  box.innerHTML = `<h2>${heading}</h2><p id="rCount" class="rcount"></p>`;
+  const heading = t('Rund um die Reise'), fromLabel = t('Ausgehend von');
+  box.innerHTML = `<h2>${heading}</h2><p id="rCount" class="rcount"></p><p class="xform" id="rFromRow"><label for="rFrom">${fromLabel}</label> <select id="rFrom"></select></p>`;
   $('excluded').after(box);
 
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const sections = []; // je Funktion: (Zustand) => zeichnet ihren Teil neu
-  const state = () => { const v = A.view(), d = A.data(); return v && d ? { v, d, city: d.geo.name } : null; };
+  // Ausgangspunkt für „in der Nähe“: der eigene Ankerpunkt (Unterkunft), sonst ein Viertel der Liste
+  const origins = v => [...(v.anchor ? [{ name: v.anchor.name || t('Ankerpunkt'), lat: v.anchor.lat, lon: v.anchor.lon }] : []), ...v.ranked];
+  const state = () => {
+    const v = A.view(), d = A.data();
+    if (!v || !d || !v.ranked.length) return null;
+    const from = origins(v), sel = $('rFrom'), keep = sel.value, names = from.map(a => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('');
+    if (sel.dataset.sig !== names) { sel.innerHTML = names; sel.dataset.sig = names; sel.value = keep; if (sel.selectedIndex < 0) sel.selectedIndex = 0; }
+    return { v, d, city: d.geo.name, at: from[Math.max(0, sel.selectedIndex)] };
+  };
 
   sections.push(s => {
     const c = $('flexOn').checked ? null : api.countdown($('checkin').value, $('checkout').value, today()), city = s.city;
@@ -66,6 +91,10 @@
   const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
   const list = items => (items.length ? `<ul class="xlist">${items.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
 
+  const osm = p => link(`https://www.openstreetmap.org/?mlat=${p.lat.toFixed(5)}&mlon=${p.lon.toFixed(5)}#map=17/${p.lat.toFixed(5)}/${p.lon.toFixed(5)}`, p.name || t('Ort ohne Namen'));
+  const meters = m => (m < 950 ? t('{n} m', { n: Math.max(10, Math.round(m / 10) * 10) }) : t('{n} km', { n: (m / 1000).toLocaleString(I.locale(), { maximumFractionDigits: 1 }) }));
+  const place = p => `${osm(p)} · ${meters(p.dist)}`;
+
   const tickets = section('rTickets', t('Tickets für Sehenswürdigkeiten'));
   sections.push(s => {
     const top = api.topSights(s.d.pois, s.d.geo);
@@ -77,12 +106,22 @@
     })) : `<p class="hint">${none}</p>`;
   });
 
+  const rain = section('rRain', t('Regenplan: Orte mit Dach'));
+  const rainNames = { museum: t('Museen und Galerien'), culture: t('Kino, Theater, Kulturhäuser'), shopping: t('Einkaufszentren'), cafe: t('Cafés zum Aussitzen') };
+  sections.push(s => {
+    const plan = api.rainPlan(s.d.pois, s.at), name = s.at.name;
+    const hint = t('Falls es regnet: Ziele höchstens 2 km von {name}. StayMatch ruft keine Wettervorhersage ab.', { name: esc(name) });
+    const none = t('Im Umkreis von 2 km kennt OpenStreetMap keine passenden Orte.');
+    rain.innerHTML = `<p class="hint">${hint}</p>` + (plan.map(g => `<h3>${rainNames[g.kind]}</h3>` + list(g.places.map(place))).join('') || `<p class="hint">${none}</p>`);
+  });
+
   function render() {
     const s = state();
     box.hidden = !s;
     if (s) for (const f of sections) try { f(s); } catch (e) { console.debug(e); }
   }
   addEventListener('staymatch:render', render);
+  $('rFrom').addEventListener('change', render);
   for (const id of ['checkin', 'checkout', 'flexOn']) $(id).addEventListener('change', render);
   render();
 })(typeof window !== 'undefined' ? window : globalThis);
