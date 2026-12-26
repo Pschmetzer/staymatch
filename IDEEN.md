@@ -903,7 +903,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 750. 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S)
 751. 🟠 CI: HTML prüfen (`html-validate`) für `index.html`, `app.html`, `popup.html`. (S)
 752. 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S)
-753. 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S)
+753. [x] 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S) Status: PR (check-zip.mjs stand schon; in CI ist es jetzt ein eigener Schritt, damit eine andere rote Prüfung es nicht überspringt) [dc-task:2152387738]
 754. 🟠 CI: Toten Links in README, PRIVACY und STORE nachgehen. (S)
 755. 🟠 CI: Tests auf Node 22 und 24. (S)
 756. 🟠 CI: Größengrenze für `app.js` und `index.html`, damit die Seite schlank bleibt. (S)
