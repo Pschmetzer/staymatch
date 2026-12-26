@@ -9,8 +9,8 @@ const read = f => fs.readFileSync(path.join(EXT, f), 'utf8');
 const mf = JSON.parse(read('manifest.json'));
 const files = [...fs.readdirSync(EXT), ...fs.readdirSync(path.join(EXT, 'prompts')).map(f => 'prompts/' + f)].filter(f => /\.(js|html)$/.test(f));
 
-test('Berechtigungen eingefroren: nur storage, sidePanel und activeTab fest; alarms und notifications optional', () => {
-  assert.deepEqual(mf.permissions, ['storage', 'sidePanel', 'activeTab']);
+test('Berechtigungen eingefroren: nur storage, sidePanel, activeTab und contextMenus fest; alarms und notifications optional', () => {
+  assert.deepEqual(mf.permissions, ['storage', 'sidePanel', 'activeTab', 'contextMenus']);
   assert.deepEqual([...mf.optional_permissions].sort(), ['alarms', 'notifications']);
   for (const k of ['host_permissions', 'optional_host_permissions', 'externally_connectable', 'web_accessible_resources', 'declarative_net_request', 'oauth2', 'key'])
     assert.equal(mf[k], undefined, k + ' darf nicht gesetzt sein');
@@ -47,12 +47,13 @@ test('Code: keine Netzwerkanfragen, kein Nachladen, kein Tracking-Aufbau', () =>
   for (const f of files.filter(f => f.endsWith('.js'))) assert.doesNotMatch(read(f), BAD, f);
 });
 
-test('tabs: create nur für die Druckseite, sendMessage nur für Tastenkürzel und „Panel einblenden“, query nur für „Hier merken“', () => {
+test('tabs: create nur für die Druckseite, sendMessage nur für Tastenkürzel, „Panel einblenden“ und Rechtsklick „Merken“, query nur für „Hier merken“', () => {
   const hits = files.filter(f => f.endsWith('.js')).flatMap(f => (read(f).match(/chrome\.tabs\.\w+/g) || []).map(m => f + ':' + m));
-  assert.deepEqual(hits, ['background.js:chrome.tabs.sendMessage', 'background.js:chrome.tabs.create', 'background.js:chrome.tabs.query', 'background.js:chrome.tabs.sendMessage', 'popup.js:chrome.tabs.query']);
+  assert.deepEqual(hits, ['background.js:chrome.tabs.sendMessage', 'background.js:chrome.tabs.sendMessage', 'background.js:chrome.tabs.create', 'background.js:chrome.tabs.query', 'background.js:chrome.tabs.sendMessage', 'popup.js:chrome.tabs.query']);
   assert.match(read('background.js'), /sendMessage\(active\.id, \{ type: 'sm-command', command: 'show' \}\)/, 'nur der Befehl, keine Daten');
   assert.match(read('background.js'), /sender\.id === chrome\.runtime\.id/);
   assert.match(read('background.js'), /sendMessage\(tab\.id, \{ type: 'sm-command', command \}\)/, 'nur der Name des Kürzels');
+  assert.match(read('background.js'), /sendMessage\(tab\.id, \{ type: 'sm-remember', \.\.\.room \}\)/, 'nur Nummer und Adresse des angeklickten Links');
   assert.match(read('content-common.js'), /sender\.id === chrome\.runtime\.id/);
 });
 

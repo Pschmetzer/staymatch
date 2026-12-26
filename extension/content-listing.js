@@ -156,6 +156,12 @@
   const roomTimers = new Map(); // ein Timer pro Unterkunft
   const advanceNights = new Map(); // R7-562: getippte Nächte je Unterkunft, nur solange die Seite offen ist
   const pendingNotes = new Map(); // noch nicht gespeicherte Notiz je Unterkunft (R6-140)
+  // IDEEN 723: kurz bestätigen, dass die Notiz gesichert ist (im gerade gezeigten Panel, auch nach einem Neuaufbau)
+  let savedTimer = null;
+  const showSaved = on => {
+    const el = SMC.rootOf('sm-room')?.querySelector('[data-note-saved]');
+    if (el) el.textContent = on ? t('room.note.saved') : '';
+  };
   function flushNotes() {
     for (const [id, p] of pendingNotes) {
       if (!roomTimers.has(id)) continue; // schon gespeichert oder durch einen Klick (👍, gebucht …) mitgeschrieben
@@ -236,6 +242,10 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { locClaim, min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    // IDEEN 722: nur der gerade aus der Buchungsbox gelesene Gesamtpreis (ein gespeicherter gilt evtl. für andere Daten)
+    ctx.bookTotal = data.stayTotal != null ? { total: data.stayTotal, currency: data.currency } : null;
+    // IDEEN 720: nicht aus der letzten Suche gekommen → Passt-Wert hier rechnen
+    if (!fromSearch && worthSaving(data)) ctx.here = await SMC.search.scoreRoom({ item, data, sp }).catch(e => { SMC.logError('room', e); return null; });
     ctx.revisitBlocked = !!item.revisit && !(await mayNotify());
     ctx.aiWords = myWarnWords;
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
@@ -474,7 +484,17 @@
     // R6-83: sichtbare Beschriftung (der Platzhalter verschwindet beim Tippen) und verknüpfter Hilfetext
     const note = h('textarea', { id: 'sm-note', placeholder: t('room.note.placeholder'), 'aria-describedby': 'sm-note-hint' });
     note.value = item.note || ''; // value statt innerHTML → kein Code-Einschleusen
-    note.oninput = () => { clearTimeout(roomTimers.get(item.id)); pendingNotes.set(item.id, { note, item }); roomTimers.set(item.id, setTimeout(() => { roomTimers.delete(item.id); pendingNotes.delete(item.id); save(item.id, { note: note.value }); }, T.noteDelay ?? 400)); };
+    note.oninput = () => {
+      clearTimeout(roomTimers.get(item.id)); clearTimeout(savedTimer); showSaved(false); pendingNotes.set(item.id, { note, item });
+      roomTimers.set(item.id, setTimeout(async () => {
+        roomTimers.delete(item.id); pendingNotes.delete(item.id);
+        const value = note.value, saved = await save(item.id, { note: value });
+        // nicht bei Fehlschlag, nach einem Update der Erweiterung oder wenn inzwischen weitergetippt wurde
+        if (saved.failed || !SMC.alive() || note.value !== value || currentRoom?.item.id !== item.id) return;
+        showSaved(true);
+        clearTimeout(savedTimer); savedTimer = setTimeout(() => showSaved(false), T.savedShow ?? 2000);
+      }, T.noteDelay ?? 400));
+    };
     // Notizvorlagen: hängt eine Zeile an die Notiz an (schon vorhandene nicht doppelt) und speichert wie beim Tippen
     const templates = ['location', 'noise', 'bed', 'price', 'ask'].map(k => h('button', { onclick: () => {
       const line = t('room.tpl.' + k);
@@ -570,6 +590,8 @@
       ctx.place ? h('div', {}, h('b', {}, t('room.place', { rank: ctx.place.rank, of: ctx.place.of })), t('room.place.tail')) : null,
       // R7: Passt-Wert aus deiner letzten Suche, wenn du von dort kommst
       fs?.score != null ? h('div', {}, h('b', {}, t('room.score', { score: fs.score })), ` · ${R.scoreWord(fs.score)}`, t('room.score.tail'), (fs.why || []).length ? ` · ${fs.why.slice(0, 2).join(' · ')}` : '') : null,
+      fs?.score == null && ctx.here ? h('div', {}, h('b', {}, t('room.score', { score: ctx.here.score })), ` · ${R.scoreWord(ctx.here.score)}`, t('room.score.here'), ctx.here.why.length ? ` · ${ctx.here.why.slice(0, 2).join(' · ')}` : '',
+        ctx.here.coverage.have < ctx.here.coverage.of ? h('div', { class: 'muted' }, t('search.coverage', { have: ctx.here.coverage.have, of: ctx.here.coverage.of })) : null) : null,
       ctx.centreM != null ? h('div', { class: 'muted' }, t('search.mapDistance', { km: I18n.dec((ctx.centreM / 1000).toFixed(1)) })) : null,
       ctx.paused ? h('div', { class: 'muted', role: 'status' }, t('room.paused')) : null,
       // R6-101: stiller Hinweis, welche Abschnitte nicht gelesen wurden (kein Alarm: Airbnb lädt manches erst beim Scrollen)
@@ -580,6 +602,7 @@
       ...SMC.areaLines(area),
       area?.border && !area.approx ? h('div', { class: 'muted' }, R.borderText(area)) : null,
       ppn ? h('div', {}, h('b', {}, R.money(ppn, item.currency)), t('room.perPersonNight')) : null,
+      ctx.bookTotal && ctx.people > 1 ? h('div', {}, h('b', {}, R.money(ctx.bookTotal.total / ctx.people, ctx.bookTotal.currency)), t('room.perPersonTotal', { total: R.money(ctx.bookTotal.total, ctx.bookTotal.currency), n: ctx.people })) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
       amenityLine(item.amenities),
       days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
@@ -618,6 +641,7 @@
       note,
       h('div', { class: 'chips', role: 'group', 'aria-label': t('room.tpl.aria') }, ...templates),
       h('div', { class: 'muted', id: 'sm-note-hint' }, t('room.note.hint')),
+      h('div', { role: 'status', 'data-note-saved': '1', style: 'color:var(--good);font-weight:600' }),
       tagSuggest(item, note, acceptTag),
       AI?.notice(h),
       h('div', { class: 'muted' }, t('room.keys')),

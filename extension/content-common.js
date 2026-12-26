@@ -373,6 +373,7 @@
   T.shadow = rootOf;
 
   // R6-84: die reduced-motion-Regel gilt für alles im Panel, auch für Bewegung, die später dazukommt (Galerie)
+  // IDEEN 716: Windows-Hochkontrast streicht Farbflächen und Schatten; Pillen, Kacheln und Punkte bekommen dort einen Rand (@media am Ende)
   const CSS = `
     :host { all: initial; }
     .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; max-height: 80vh; overflow: auto;
@@ -471,6 +472,12 @@
     .game input[type=number] { font: inherit; width: 9em; max-width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--bg); color: var(--fg); }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
+    @media (forced-colors: active) {
+      .box, .lb button, .err, .item.hotel .ph, .thumb { border: 1px solid CanvasText; }
+      .item.hotel .ph .score, .item.hotel .ph .level, .item.hotel .ph .rank, .item.hotel .ph .tags span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span.on { background: Highlight; forced-color-adjust: none; }
+    }
     @media (max-width: 519px) {
       .box, .box.left, .box.wide { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; max-height: 60vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
       .head { flex-wrap: wrap; }
@@ -623,7 +630,8 @@
     // R6-42: Kasten und Inhalt bleiben stehen, nur was sich ändern kann, wird ersetzt
     // nach neuer Suche oder anderer Unterkunft (data-stale) beginnt das Panel neu und oben
     const fresh = !old || old.hasAttribute('data-stale');
-    const box = fresh ? h('div', { role: 'region', tabindex: '-1' }) : old;
+    // nicht modales Panel: Landmarke „complementary“ mit eigener Überschrift (h2 im Kopf)
+    const box = fresh ? h('div', { role: 'complementary', tabindex: '-1' }) : old;
     if (fresh && before) before.scroll = 0;
     box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
     box.setAttribute('aria-label', opts.label || title);
@@ -731,6 +739,14 @@
     return true;
   }
   chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
+    // Rechtsklick-Menü „Mit StayMatch merken“ (background.js): die Antwort kommt später, darum „return true“
+    if (msg?.type === 'sm-remember' && sender.id === chrome.runtime.id) {
+      if (!alive() || !/^\d+$/.test(msg.id)) { respond?.({ saved: false }); return; }
+      Promise.resolve(SMC.search ? SMC.search.remember(msg.id, msg.url) : saveListing(msg.id, { url: msg.url, vote: 1, voteAt: Date.now() }).then(i => !i.failed))
+        .then(saved => { if (saved) { say(t('room.say.likeSet')); const room = location.pathname.match(P.ROOM_RE)?.[1]; if (room === msg.id) SMC.room?.reread(room); } respond?.({ saved }); },
+          e => { logError('remember', e); respond?.({ saved: false }); });
+      return true;
+    }
     if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) {
       if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
       else if (!settings.overlayOff) keys[COMMANDS[msg.command]]?.(); // Nr. 197: auch Browser-Kürzel
