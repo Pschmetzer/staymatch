@@ -403,7 +403,7 @@ Ideen dazu:
 342. [rejected: Formular-Dienst und verantwortliche Stelle fehlen] 🟢 Warteliste für Premium/Plugin. (S) Status: nicht gebaut: bräuchte ein Konto bei einem Formular-Dienst und ein ausgefülltes Impressum; „Watch → Releases“ und Atom-Feed gibt es [dc-task:0684487012]
 343. [rejected: kein belegter Bedarf] 🟢 Open-Core: Viertel-Finder offen, Gruppen-Sync als bezahlter Dienst. (M) Status: nicht gebaut: kein belegter Bedarf, StayMatch hat bewusst keinen Server mit Konten; Open-Core ist eine Entscheidung des Betreibers [dc-task:4234570926]
 344. [rejected: braucht Kontakt durch einen Menschen] 🟢 Partnerschaft mit Inside-Airbnb-Projekt (offene Daten zu Inseraten). (M) Status: nicht gebaut: eine Partnerschaft lässt sich nicht im Code herstellen; die Datennutzung selbst ist Punkt 66 [dc-task:3998984499]
-345. 🟢 Sponsoring über GitHub Sponsors. (S)
+345. [x] 🟢 Sponsoring über GitHub Sponsors. (S) Status: bereits im offenen PR #323 (.github/FUNDING.yml); wirkt erst mit beantragtem GitHub Sponsors [dc-task:0512748955]
 
 ---
 
