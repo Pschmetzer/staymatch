@@ -14,6 +14,13 @@
       const n = (d.extras || []).filter(x => x.kind === 'hostel' && SM.distM(a, x) <= v.r).length;
       if (n) rows.push(`<div class="muted">🛏️ ${n === 1 ? t('1 Hostel im Umkreis') : t('{n} Hostels im Umkreis', { n })}</div>`);
     }
+    const free = a.bonus?.free;
+    const gratis = free === 1 ? t('1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)') : t('{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)', { n: free });
+    if (free && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🆓 ${gratis}</div>`);
+    const campus = t('Hochschule im Umkreis: oft günstiges Essen und junges Publikum');
+    if (a.bonus?.uni && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🎓 ${campus}</div>`);
+    const splash = a.bonus?.water === 1 ? t('1 Wasserspielplatz im Umkreis') : t('{n} Wasserspielplätze im Umkreis', { n: a.bonus?.water });
+    if (a.bonus?.water && v.ppl.some(SM.isFamily)) rows.push(`<div class="muted">💦 ${splash}</div>`);
     const x = I.accessFacts(a, d.pois, v.r);
     if (x.stepFree) {
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
@@ -94,7 +101,7 @@
     <p class="hint" id="pointOut" role="status" aria-live="polite"></p>`;
   $('map').before(tools);
   const out = $('pointOut');
-  const opts = v => ({ r: v.r, geo: v.geo, anchor: v.anchor, ppl: v.ppl, fairness: A.fair() });
+  const opts = v => ({ r: v.r, geo: v.geo, anchor: v.anchor, extras: A.data()?.extras, checkin: document.getElementById('checkin').value, ppl: v.ppl, fairness: A.fair() });
   const inData = (p, [s, w, n, e]) => p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e;
   function checkPoint(ll) {
     const v = A.view(), d = A.data(); if (!v || !d || !map) return;
@@ -137,7 +144,7 @@
   // ---------- Karten-Schicht „Hotels (★)“ (R6-263): nur Orientierung auf der Karte, zählt nie in die Wertung ----------
   // Eigene Abfrage erst beim Einschalten: Vorab-Daten und normale Suche kennen keine Hotels, und ohne Haken fragt niemand danach.
   const hotelBox = document.createElement('span');
-  hotelBox.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="hotelsOn" style="width:auto" aria-describedby="hotelOut"> ${t('Hotels (★)')}</label>
+  hotelBox.innerHTML = `<label class="xcheck"><input type="checkbox" id="hotelsOn" aria-describedby="hotelOut"> ${t('Hotels (★)')}</label>
     <button type="button" class="link" id="hotelRetry" hidden>${t('Hotels erneut laden')}</button>`;
   $('pointOut').before(hotelBox);
   const hotelOut = document.createElement('p'); hotelOut.className = 'hint'; hotelOut.id = 'hotelOut'; hotelOut.setAttribute('role', 'status');
@@ -186,7 +193,7 @@
     hotelLayer = window.L.layerGroup(list.map(h => {
       const tip = `${esc(h.name || t('Hotel'))} ${'★'.repeat(h.stars)}`;
       const m = h.stars === 5
-        ? window.L.marker([h.lat, h.lon], { icon: window.L.divIcon({ className: '', html: '<div style="font:700 0.75rem/1.4 system-ui;background:#111;color:#ffd700;border:1px solid #ffd700;border-radius:8px;width:30px;text-align:center">5★</div>', iconSize: [30, 18] }), keyboard: false })
+        ? window.L.marker([h.lat, h.lon], { icon: window.L.divIcon({ className: '', html: '<div class="xstar">5★</div>', iconSize: [30, 18] }), keyboard: false })
         : window.L.circleMarker([h.lat, h.lon], { renderer: canvas, radius: 2 + h.stars, color: '#111', weight: 1, fillColor: '#ffd700', fillOpacity: 0.3 + h.stars * 0.15 });
       return m.bindTooltip(tip);
     })).addTo(map);
@@ -196,9 +203,6 @@
   addEventListener('staymatch:render', () => { drawHotels().catch(e => console.debug(e)); });
 
   // ---------- Exporte, Druckansicht, Kompakt-Tabelle, Reise-Steckbrief (R5-164) ----------
-  const style = document.createElement('style');
-  style.textContent = `#map .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--text); text-shadow:none }`;
-  document.head.appendChild(style);
   const table = document.createElement('div'); table.id = 'compactTable'; table.hidden = true;
   $('results').before(table);
   const ex = document.createElement('div'); ex.id = 'exports'; ex.className = 'xbox'; ex.hidden = true;
@@ -295,7 +299,7 @@
   // R6-326: die im Browser gespeicherten Städte (app.js: sm_osm…) zeigen und einzeln löschen
   const cities = document.createElement('details'); cities.id = 'cityStore';
   const citiesTitle = t('Gespeicherte Städte');
-  cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul style="padding-left:0;list-style:none;overflow-wrap:anywhere"></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
+  cities.innerHTML = `<summary>${citiesTitle}</summary><div class="body"><ul class="xlist"></ul><p class="hint" role="status" aria-live="polite"></p></div>`;
   $('wipeAll').closest('p').after(cities);
   const cityList = cities.querySelector('ul'), cityMsg = cities.querySelector('p');
   function savedCities() {
@@ -313,7 +317,7 @@
     const none = t('Keine Stadt gespeichert. Hier stehen Städte, die live aus OpenStreetMap geladen wurden.');
     cityList.innerHTML = list.map(c => {
       const del = t('{name} löschen', { name: c.name }), date = c.at ? ', ' + new Date(c.at).toLocaleDateString(loc) : '';
-      return `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${esc(c.name)} (${mb(c.size)}${date})</span><button type="button" class="link" data-key="${esc(c.key)}" aria-label="${esc(del)}">✕</button></li>`;
+      return `<li class="xrow"><span>${esc(c.name)} (${mb(c.size)}${date})</span><button type="button" class="link" data-key="${esc(c.key)}" aria-label="${esc(del)}">✕</button></li>`;
     }).join('') || `<li class="hint">${none}</li>`;
   }
   cities.addEventListener('toggle', () => { if (cities.open) { cityMsg.textContent = ''; drawCities(); } });

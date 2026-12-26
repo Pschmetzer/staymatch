@@ -75,7 +75,7 @@ async function load() {
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
   extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
-  if (!uiRestored) await restoreUi();
+  if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
 }
@@ -106,13 +106,23 @@ function roomLink(i) {
   return x.href;
 }
 
+// R6-167: in den letzten 24 Stunden relativ („vor 3 Std.“), davor Datum mit Uhrzeit, damit mehrere Besuche am Tag unterscheidbar sind
+function seenAt(ts, now = Date.now()) {
+  const full = I18n.dateTime(ts, { dateStyle: 'medium', timeStyle: 'short' });
+  const min = Math.floor(Math.max(0, now - ts) / 60000);
+  if (min >= 24 * 60) return h('time', { datetime: new Date(ts).toISOString() }, full);
+  const f = new Intl.RelativeTimeFormat(I18n.locale(), { numeric: 'auto', style: 'short' });
+  const rel = min < 1 ? f.format(0, 'second') : min < 60 ? f.format(-min, 'minute') : f.format(-Math.floor(min / 60), 'hour');
+  return h('time', { datetime: new Date(ts).toISOString(), title: full }, rel);
+}
+
 function itemRow(i) {
-  return h('a', { class: 'item', href: roomLink(i), target: '_blank' },
+  return h('a', { class: 'item', href: roomLink(i), target: '_blank', rel: 'noopener' },
     h('div', {},
-      h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
-      h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && I18n.date(i.lastSeen)].filter(Boolean).join(' · ')),
+      h('div', {}, (i.booked ? '✅ ' : '') + (i.stars ? '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars) + ' ' : i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
+      h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
-      i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).join(' · '))) : null,
+      i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
       i.note ? h('div', { class: 'muted' }, '📝 ' + i.note) : null));
 }
@@ -126,13 +136,27 @@ function topPrice(l) {
   return l.stay != null ? t('popup.price.total', { p: M(l.stay) }) : M(l.totalPrice);
 }
 
+// R6-165: Vorschaubild nur vom Airbnb-CDN und nur, wenn Fotos an sind (bei Blindverkostung nie); kaputt → weg
+function topPhoto(l) {
+  const st = extraKeys.settings || {};
+  if (st.panelPhotos === false || st.blind || !isCdnImage(l.image)) return null;
+  const u = new URL(l.image);
+  if (u.searchParams.has('im_w')) u.searchParams.set('im_w', '240'); // 56 px breit: kleine Fassung genügt
+  const img = h('img', { alt: '', width: 56, height: 56, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', class: 'pic', src: u.href });
+  img.onerror = () => img.remove();
+  return img;
+}
+
 function topRow(l, n) {
-  return h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', style: 'display:block' },
-    h('span', { class: 'score' }, l.score),
-    h('div', {}, `${n}. ${l.title || l.kind || t('popup.stay')}`),
-    h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
-    h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
-    (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null);
+  return h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener' },
+    topPhoto(l),
+    h('div', { class: 'body' },
+      h('span', { class: 'score' }, l.score),
+      h('div', {}, `${n}. ${l.title || l.kind || t('popup.stay')}`),
+      l.lux ? h('div', { class: 'lux' }, t('search.lux.badge')) : null,
+      h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
+      h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
+      (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null));
 }
 
 // R5-173: „Gefällt mir“: zwei Einträge vergleichen und eine Lageskizze der Pins (SVG, keine Kacheln, kein Netz)
@@ -157,7 +181,7 @@ function miniMap(entries) {
     const [x, y] = at(n), url = safeUrl(i.url), name = i.title || t('popup.stay');
     const num = svg('text', { x, y: y + 3.5, 'text-anchor': 'middle' }); num.textContent = String(n + 1);
     const title = svg('title'); title.textContent = `${n + 1}. ${name}`;
-    map.append(svg('a', { ...(url === '#' ? {} : { href: url, target: '_blank' }), class: cmpIds.includes(i.id) ? 'on' : '', 'aria-label': `${n + 1}. ${name}` }, title, svg('circle', { cx: x, cy: y, r: 9 }), num));
+    map.append(svg('a', { ...(url === '#' ? {} : { href: url, target: '_blank', rel: 'noopener' }), class: cmpIds.includes(i.id) ? 'on' : '', 'aria-label': `${n + 1}. ${name}` }, title, svg('circle', { cx: x, cy: y, r: 9 }), num));
   });
   return [map, h('ol', {}, pts.map(i => h('li', {}, i.title || t('popup.stay'))))];
 }
@@ -218,6 +242,14 @@ function renderCheck(now = Date.now()) {
     week.length ? h('details', {}, h('summary', {}, t('popup.check.history')), h('ul', {}, week.map(d => h('li', {}, t('popup.check.day', { d: I18n.date(Date.parse(d)), n: days[d].n,
       gaps: FIELDS.map(f => `${t('popup.check.' + f)} ${days[d][f]}`).join(', ') }))))) : null);
 }
+// Fragt das Panel im aktiven Tab; ohne Antwort (andere Seite, Tab vor der Installation geöffnet) sagt das Popup, was zu tun ist. Ohne Recht „tabs“.
+$('showPanel').onclick = async () => {
+  let shown = false;
+  try {
+    shown = !!(await chrome.runtime.sendMessage({ type: 'sm-show' }))?.shown; // die Tabs fragt der Service Worker
+  } catch {}
+  $('showPanelInfo').textContent = t(shown ? 'popup.showPanel.done' : 'popup.showPanel.none');
+};
 $('checkPage').onclick = async () => {
   const open = $('checkPage').getAttribute('aria-expanded') !== 'true';
   $('checkPage').setAttribute('aria-expanded', String(open));
@@ -252,7 +284,7 @@ function render() {
   $('tagFilter').replaceChildren(h('option', { value: '' }, t('popup.tag.all')), ...allTags.map(g => h('option', { value: g }, g)));
   $('tagFilter').value = tagFilter; $('tagFilter').parentElement.hidden = !allTags.length;
   $('search').hidden = tab === 'top'; $('sortbar').hidden = tab === 'top';
-  $('list').replaceChildren(...rows);
+  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
   renderLikedTools(likedShown);
   renderExtras(items);
   renderFriends();
@@ -267,6 +299,9 @@ function renderExtras(items) {
   if (!st.firstUse) setSetting({ firstUse: Date.now() });
   const today = I.localDay(), stt = extraKeys.stats;
   $('stats').textContent = stt?.day === today && stt.rated ? t('popup.stats', { rated: stt.rated, opened: stt.opened || 0 }) : '';
+  // R7-652: erst nach dem Aufdecken, sonst verrät die Zahl schon etwas
+  const blind = items.filter(i => i.blindVote);
+  $('blindStats').textContent = !st.blind && blind.length ? t('popup.blindStats', { n: blind.length, k: blind.filter(i => i.vote !== i.blindVote).length }) : '';
   const pu = st.pauseUntil || 0;
   $('pauseInfo').textContent = pu > Date.now() ? t('popup.pause.until', { t: new Date(pu).toLocaleTimeString(I18n.locale(), { hour: '2-digit', minute: '2-digit' }) }) : '';
   $('pause').textContent = pu > Date.now() ? t('popup.pause.end') : t('popup.pause.start');
@@ -338,7 +373,7 @@ $('csv').onclick = () => openAsk('csv', { title: t('popup.ask.csv'), ok: t('popu
 // R7: wie beim JSON-Export Notizen nur auf Wunsch; Datum und Art als eigene Spalten (ISO-Datum)
 function exportCsv(withNotes) {
   const iso = ts => ts ? I.localDay(new Date(ts)) : '';
-  const cols = ['title', 'kind', 'locality', 'rating', 'reviewCount', 'pricePerNight', 'currency', 'checkin', 'checkout', 'lastSeen', 'vote', 'visits', ...(withNotes ? ['note'] : []), 'url'];
+  const cols = ['title', 'kind', 'locality', 'rating', 'reviewCount', 'pricePerNight', 'currency', 'checkin', 'checkout', 'lastSeen', 'vote', 'stars', 'visits', ...(withNotes ? ['note'] : []), 'url'];
   const esc = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
   // R6-147: deutsches Excel liest „4.9“ als Datum oder Text: Zahlen mit dem Dezimalzeichen der Sprache
   const val = (i, c) => c === 'lastSeen' ? iso(i.lastSeen) : ['rating', 'pricePerNight'].includes(c) && typeof i[c] === 'number' ? I18n.dec(i[c]) : i[c];
@@ -363,6 +398,12 @@ $('file').onchange = async e => {
   } catch (err) { alert(err?.message || t('popup.readFail')); }
   e.target.value = ''; // R7: dieselbe Datei lässt sich erneut wählen
 };
+// R6-166: ein von Hand verschobenes Panel wird als „frei verschoben“ angezeigt; eine Ecke zu wählen dockt es wieder an
+function showSide(st) {
+  const free = !!st.panelPos, o = $('optSide').querySelector('[value="free"]');
+  o.hidden = o.disabled = !free;
+  $('optSide').value = free ? 'free' : st.panelSide === 'left' ? 'left' : 'right';
+}
 chrome.storage.local.get('settings').then(r => {
   const st = r.settings || {};
   $('optBadges').checked = st.showBadges !== false;
@@ -373,6 +414,8 @@ chrome.storage.local.get('settings').then(r => {
   $('optScoreOnly').checked = !!st.scoreOnly;
   $('optBlind').checked = !!st.blind;
   $('optPhotos').checked = st.panelPhotos !== false;
+  $('optTopN').value = st.topN === 5 ? '5' : '3';
+  showSide(st);
   $('optNoPrices').checked = !!st.share?.noPrices;
   $('optNoEmoji').checked = !!st.share?.noEmoji;
   $('optMarkdown').checked = !!st.share?.markdown;
@@ -393,11 +436,13 @@ function setSetting(patch) {
 $('optBadges').onchange = e => setSetting({ showBadges: e.target.checked });
 $('optSortCards').onchange = e => setSetting({ sortCards: e.target.checked });
 $('optHideUnfit').onchange = e => setSetting({ hideUnfit: e.target.checked });
+$('optTopN').onchange = e => setSetting({ topN: e.target.value === '5' ? 5 : undefined });
+$('optSide').onchange = async e => { await setSetting({ panelSide: e.target.value === 'left' ? 'left' : undefined, panelPos: undefined }); showSide(extraKeys.settings); };
 $('optTheme').onchange = e => setSetting({ theme: e.target.value });
 $('optScale').onchange = e => setSetting({ fontScale: +e.target.value || 1 });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });
-$('optBlind').onchange = e => setSetting({ blind: e.target.checked });
-$('optPhotos').onchange = e => setSetting({ panelPhotos: e.target.checked });
+$('optBlind').onchange = async e => { await setSetting({ blind: e.target.checked }); render(); };
+$('optPhotos').onchange = async e => { await setSetting({ panelPhotos: e.target.checked }); render(); };
 // Sprache: speichern ('auto' = Schlüssel entfernen), dann Seite neu beschriften und rendern
 $('optLang').onchange = async e => {
   const v = e.target.value;
@@ -464,8 +509,36 @@ $('share').onclick = async () => {
   setTimeout(() => { $('share').textContent = t('popup.share'); }, 2500);
 };
 // Löschen getrennt nach Art; Einstellungen bleiben immer erhalten
-// Vor „verlauf“ und „alles“ Sicherung anbieten; danach ein Rückgängig-Knopf, solange das Popup offen ist
+// Vor „verlauf“ und „alles“ Sicherung anbieten; danach ein Rückgängig-Knopf, solange das Popup offen ist.
+// R6-168: schließt sich das Popup, bietet es innerhalb von 10 Sekunden beim erneuten Öffnen weiter an. Die Zwischenkopie
+// liegt nur im Sitzungsspeicher (Arbeitsspeicher), nie auf der Platte; ohne ihn bleibt es beim Knopf im offenen Popup.
 let undoSnap = null;
+const UNDO_MS = 10000;
+const undoCopy = async (op, arg) => { try { return await chrome.storage.session?.[op](arg); } catch {} };
+async function restoreUndo() {
+  const u = (await undoCopy('get', 'wipeUndo'))?.wipeUndo;
+  if (!u) return;
+  const left = u.until - Date.now();
+  if (!(left > 0)) return undoCopy('remove', 'wipeUndo');
+  undoSnap = u.snap;
+  setTimeout(() => { if (undoSnap !== u.snap) return; undoSnap = null; undoCopy('remove', 'wipeUndo'); render(); }, left);
+}
+function undoRow() {
+  return h('div', { class: 'item muted', role: 'status' }, t('popup.wipe.done', { n: Object.keys(undoSnap).length }), h('button', { class: 'lnk', onclick: async () => {
+    const snap = undoSnap;
+    if (!snap) return;
+    undoSnap = null;
+    await chrome.storage.local.set(snap); await undoCopy('remove', 'wipeUndo'); await load();
+  } }, t('popup.undo')));
+}
+// Nur geänderte Schlüssel zurückgeben: was ohne die Reise mit Anreise „checkin“ übrig bleibt
+function otherTrips(all, checkin) {
+  const out = {}, log = all.priceLog || [], visits = Object.entries(all.visits || {});
+  const rest = log.filter(e => e?.ci !== checkin), stay = visits.filter(([key]) => !new RegExp(`[?&]check_?in=${checkin}(&|$)`).test(key));
+  if (rest.length !== log.length) out.priceLog = rest;
+  if (stay.length !== visits.length) out.visits = Object.fromEntries(stay);
+  return out;
+}
 $('wipe').onclick = () => openAsk('wipe', { title: t('popup.ask.wipe'), ok: t('popup.ask.delete'),
   choices: [['verlauf', t('opts.wipe.verlauf')], ['zwischenspeicher', t('opts.wipe.zwischenspeicher')], ['reise', t('opts.wipe.reise')], ['diese reise', t('popup.ask.wipe.this')], ['alles', t('opts.wipe.alles')]],
   hint: k => k === 'diese reise' ? t('popup.ask.wipe.thisHint') : '', backup: k => k === 'verlauf' || k === 'alles', run: wipe });
@@ -477,15 +550,19 @@ async function wipe(k, backup) {
     zwischenspeicher: I.WIPE.zwischenspeicher,
     reise: I.WIPE.reise,
     // R7 E: „Reise vergessen“: Reise, Sammlung und die Unterkünfte mit diesem Anreisedatum; der Rest bleibt
-    'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || x === 'priceLog' || x === 'visits' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
+    'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
     alles: x => x !== 'settings',
   }[k];
   const del = keys.filter(pick);
-  if (!del.length) return;
+  // R7-728: Preisverlauf und Besuchsstand gelten für alle Reisen; nur die Einträge mit diesem Anreisedatum gehen
+  const keep = k === 'diese reise' && trip?.checkin ? otherTrips(all, trip.checkin) : {};
+  if (!del.length && !Object.keys(keep).length) return;
   if (backup) exportJson(true);
-  undoSnap = Object.fromEntries(del.map(x => [x, all[x]]));
-  await chrome.storage.local.remove(del); await load();
-  $('list').prepend(h('div', { class: 'item muted', role: 'status' }, t('popup.wipe.done', { n: del.length }), h('button', { class: 'lnk', onclick: async () => { if (undoSnap) { await chrome.storage.local.set(undoSnap); undoSnap = null; await load(); } } }, t('popup.undo'))));
+  const snap = Object.fromEntries([...del, ...Object.keys(keep)].map(x => [x, all[x]]));
+  await undoCopy('set', { wipeUndo: { snap, until: Date.now() + UNDO_MS } });
+  if (Object.keys(keep).length) await chrome.storage.local.set(keep);
+  await chrome.storage.local.remove(del);
+  undoSnap = snap; await load();
 }
 // R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download; StayMatch nutzt sie nicht)
 function aiStatus(g) {

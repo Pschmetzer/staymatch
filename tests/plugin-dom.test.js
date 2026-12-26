@@ -180,7 +180,7 @@ test('Unterkunftsseite: Warnhinweise aus Bewertungen, Preis pro Person, Speicher
   assert.match(box.textContent, /Achtung aus den Bewertungen: .*Treppen.*kein Aufzug.*laut/);
   assert.match(box.textContent, /50 € pro Person und Nacht/);
   assert.match(box.textContent, /Viertel Gràcia: 82/);
-  assert.ok(chrome.data['l:12345'].hints.includes('⚠️ Treppen'));
+  assert.ok(chrome.data['l:12345'].hints.some(h => h.key === 'Treppen' && h.positive === false));
 });
 
 test('Unterkunftsseite: Alt+Shift+L vergibt 👍, zweiter Druck nimmt zurück, Alt+Shift+N 👎', { skip }, async () => {
@@ -210,7 +210,7 @@ test('Manifest: Version wie package.json, keine neuen Berechtigungen, alle Skrip
   assert.deepEqual(m.permissions, ['storage']); assert.deepEqual(m.optional_permissions, ['alarms', 'notifications']);
   assert.equal(m.host_permissions, undefined);
   const js = m.content_scripts[0].js;
-  assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'parse.js', 'rank.js', 'hints.js', 'extras.js', 'pool.js', 'reminders.js', 'content-common.js', 'content-search.js', 'content-listing.js']);
+  assert.deepEqual(js, ['core.js', 'i18n.js', 'strings.js', 'parse.js', 'rank.js', 'hints.js', 'extras.js', 'pool.js', 'reminders.js', 'content-common.js', 'games.js', 'content-search.js', 'content-listing.js']);
   for (const f of m.content_scripts.flatMap(c => c.js)) assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'extension', f)), f);
 });
 
@@ -297,7 +297,8 @@ test('R5-129: Plakette per Tastatur, Enter öffnet die Begründung im Panel', { 
   const b = doc.querySelector('[data-staymatch-badge]');
   assert.equal(b.getAttribute('role'), 'button');
   assert.equal(b.getAttribute('tabindex'), '0');
-  assert.ok(b.getAttribute('aria-label').startsWith(b.textContent));
+  // R6-68/69: der Name nennt zuerst, was die Zahl bedeutet; die sichtbare Zahl muss darin vorkommen
+  assert.ok(b.getAttribute('aria-label').startsWith(`StayMatch Passt-Wert ${b.textContent} von 100. `), b.getAttribute('aria-label'));
   b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item[role="status"] b'));
 });
@@ -311,4 +312,50 @@ test('R5-103: Reise einer anderen Stadt wird verworfen und genannt', { skip }, a
   const ok = makePage({ body: searchBody(), chrome: chromeMock({ trip: TRIP }) });
   const okBox = await until(() => shadow(ok.doc, 'sm-search')?.querySelector('.box'));
   assert.doesNotMatch(okBox.textContent, /Reise passt nicht/);
+});
+
+test('R6-171: Galerie mit 5 Fotos: Pfeiltasten, Fokus, Live-Region, kaputtes Bild → Platzhalter', { skip }, async () => {
+  const pics = [1, 2, 3, 4].map(n => ({ picture: `https://a0.muscache.com/im/pictures/g${n}.jpg` }));
+  const body = D.statePage([DEFAULT[0]]).replace('"propertyId":"111",', `"propertyId":"111","contextualPictures":${JSON.stringify(pics)},`) + `<main>${D.cardHtml(DEFAULT[0])}</main>`;
+  const { doc, w } = makePage({ body, chrome: chromeMock({ trip: TRIP }) });
+  const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  const open = box.querySelector('.ph button.shot');
+  open.click();
+  const root = shadow(doc, 'sm-lightbox'), live = root.querySelector('.lb-count');
+  assert.equal(live.getAttribute('role'), 'status');
+  assert.equal(live.getAttribute('aria-live'), 'polite');
+  assert.equal(root.activeElement, root.querySelector('.lb-close'));
+  const key = k => root.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  assert.equal(live.textContent, 'Foto 1 von 5');
+  key('ArrowRight');
+  assert.equal(live.textContent, 'Foto 2 von 5');
+  assert.equal(root.querySelector('.lb-count'), live, 'dieselbe Live-Region, sonst sagt der Screenreader nichts an');
+  assert.equal(root.activeElement, root.querySelector('.lb-close'), 'Fokus bleibt beim Blättern');
+  root.querySelector('.lb-next').focus();
+  key('ArrowRight');
+  assert.equal(root.activeElement, root.querySelector('.lb-next'));
+  root.querySelector('.lb-stage img').dispatchEvent(new w.Event('error'));
+  assert.equal(root.querySelector('.lb-stage img'), null);
+  assert.match(root.querySelector('.lb-stage .lb-msg').textContent, /lässt sich nicht laden/);
+  key('Escape');
+  assert.equal(doc.getElementById('sm-lightbox'), null);
+  // auf der Karte selbst: Kachel mit Initialen statt kaputtem Bild
+  const ph = shadow(doc, 'sm-search').querySelector('.item .ph');
+  ph.querySelector('img').dispatchEvent(new w.Event('error'));
+  assert.equal(ph.querySelector('img'), null);
+  assert.ok(ph.querySelector('.fallback .ini').textContent);
+});
+
+test('R7-132: Reise mit minName: außerhalb des Shadow Root steht kein Personenname im Airbnb-DOM', { skip }, async () => {
+  const names = ['Quendolin', 'Xaverine', 'Ottokar', 'Philippa'];
+  const trip = { ...TRIP, people: names.map(name => ({ name, type: 'chill' })), areas: [{ ...TRIP.areas[0], min: 20, minName: names[0] }] };
+  const { doc } = makePage({ body: searchBody(), chrome: chromeMock({ trip }) });
+  const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
+  await until(() => doc.querySelectorAll('[data-staymatch-badge]').length === 4);
+  assert.match(box.textContent, /Quendolin/, 'ohne Namen im eigenen Panel prüft der Test nichts');
+  const check = () => { for (const name of names) assert.ok(!doc.documentElement.outerHTML.includes(name), name); };
+  check();
+  // auch die lange Form der Plakette (Maus) bleibt ohne Namen
+  for (const b of doc.querySelectorAll('[data-staymatch-badge]')) b.onmouseenter();
+  check();
 });

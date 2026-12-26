@@ -61,7 +61,7 @@ test('R6-298: „lieber nicht“ zieht Punkte ab statt auszuschließen, überste
   const a = SM.groupScore(norm, [base]).total, b = SM.groupScore(norm, [soft]).total;
   assert.equal(a - b, 15);
   assert.deepEqual(SM.vetoes(norm, [soft]), []);
-  assert.equal(SM.breakdown(norm, soft.w, soft).reduce((x, p) => x + p.pts, 0), b);
+  assert.equal(SM.breakdown(norm, soft.w, b, soft).reduce((x, p) => x + p.pts, 0), b);
   assert.deepEqual(SM.cleanPerson({ name: 'A', type: 'chill', veto: ['party'], soft: ['party', 'shop', 'bogus'] }).soft, ['shop']);
   for (const times of [undefined, 2]) {
     const s = SM.shareDecode(SM.shareEncode({ people: [{ name: 'A', type: 'chill', soft: ['shop'], times }], fairness: 0.6, wishes: [] }));
@@ -118,11 +118,11 @@ test('R6-301: Bidi- und Steuerzeichen fallen beim Einlesen weg, ZWJ/ZWNJ bleiben
 });
 
 test('R6-302: Formularspalte klebt nur am Desktop und scrollt selbst', () => {
-  assert.match(read('web/app.html'), /@media \(min-width:901px\) \{ form#f \{ position:sticky; top:72px; max-height:calc\(100vh - 88px\); overflow:auto;/);
+  assert.match(read('web/app.css'), /@media \(min-width:901px\) \{ form#f \{ position:sticky; top:72px; max-height:calc\(100vh - 88px\); overflow:auto;/);
 });
 
 test('R6-303: Balkenbeschriftung wächst mit dem längsten Namen', () => {
-  assert.match(read('web/app.html'), /\.mini div \{ display:grid; grid-template-columns:minmax\(9\.5em, max-content\) minmax\(40px, 1fr\);/);
+  assert.match(read('web/app.css'), /\.mini div \{ display:grid; grid-template-columns:minmax\(9\.5em, max-content\) minmax\(40px, 1fr\);/);
 });
 
 test('R6-304: Airbnb-Suchausschnitt springt zur Karte unter Maus oder Fokus', dom, async () => {

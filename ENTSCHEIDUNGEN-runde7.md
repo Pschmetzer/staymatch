@@ -21,10 +21,10 @@ Stand Branch `feat/r7-alles` (2026-11-13). Alles andere aus [IDEEN-runde7.md](ID
 12. **Fehler melden ohne GitHub-Konto**: Empfänger und Datenschutztext?
 13. **Übersetzung des Plugins**: Texte als Schlüssel in `i18n.js`, Speicherformat ändert sich (Umzug alter Merklisten nötig). Englische Store-Texte festlegen.
 14. **sm_trip nur mit Plugin**: Viertel-Finder schreibt `sm_trip` nur noch, wenn das Plugin erkannt wird. Behalten?
-15. **Veto „Nie“ im Viertel-Finder**: feste Grenze (z. B. ab 15 Bars) statt relativ zur lautesten Ecke? 15 heißt: Wien 70 statt 31 Viertel weg, Barcelona 135 statt 54.
+15. **Veto „Nie“ im Viertel-Finder**: feste Grenze (z. B. ab 15 Bars) statt relativ zur lautesten Ecke? 15 heißt: Wien 70 statt 31 Viertel weg, Barcelona 135 statt 54. **Entschieden mit R7-147:** feste Grenze (Bars 15, Clubs 5, sonst 30 bei 800 m, mit der Fläche).
 16. **Unbenannte Gärten** in den Städtedaten weglassen? Ändert die Wertung „Chillen“.
 17. **Datenhistorie**: Städtedaten (ca. 1,8 MB) als Release-Asset statt im Git? Ab ca. Mai 2027 blockiert die Altersprüfung Releases, bis neu geladen wird.
-18. **Neue OSM-Felder** für weitere Viertel-Features: Daten werden größer (heute 1,8 MB Brotli) und alle Städte müssen neu geladen werden. Betrifft R7-599 Bibliothek, R7-623 Umweltzone/ZTL, R7-626 Autobahnnähe, R7-629 Kirchenglocken, R7-630 Flugschneise, R7-711 Montags-Falle, R7-712 Sonntag offen, R7-714 Spät-Essen, R7-715 Supermarkt-Preisniveau, R7-718 Fußgängerzone, R7-719 Ufer, R7-720 Plätze, R7-721 Bebauungs-Charakter, R7-722 Gratis-Kultur, R7-723 Uni-Viertel, R7-724 Wasserspielplatz.
+18. **Neue OSM-Felder** für weitere Viertel-Features: Daten werden größer (heute 1,8 MB Brotli) und alle Städte müssen neu geladen werden. Betrifft R7-599 Bibliothek, R7-623 Umweltzone/ZTL, R7-626 Autobahnnähe, R7-629 Kirchenglocken, R7-630 Flugschneise, R7-711 Montags-Falle, R7-712 Sonntag offen, R7-714 Spät-Essen, R7-715 Supermarkt-Preisniveau, R7-718 Fußgängerzone, R7-719 Ufer, R7-720 Plätze, R7-721 Bebauungs-Charakter, R7-722 Gratis-Kultur, R7-723 Uni-Viertel, R7-724 Wasserspielplatz. Stand: R7-712, 714, 715, 718 und 720 sind gebaut (Abfrage holt `opening_hours`, `highway=pedestrian`, `place=square`); Vorab-Städte zeigen die Zeilen erst nach dem nächsten Abruf. Vorher das Budget prüfen: `check:data` erlaubt 400 KB Brotli je Stadt, Paris liegt schon bei rund 343 KB. R7-719 und R7-721 sind verworfen.
 18a. **Features ohne belegbare Datenquelle** (nicht gebaut, um nichts zu erfinden): R7-581 Schulferien (Ferientabelle je Bundesland), R7-739 Saison-Kalender (Klimatabelle), R7-732 Daten-Tagebuch je Stadt (braucht gespeicherte alte Datenstände, siehe Punkt 17).
 18b. **CSP und Referrer-Policy je Route** statt global in `web/vercel.json`: Welche Regel gewinnt, lässt sich nur auf einem Vercel-Preview prüfen. Fehler könnte /app oder die Kartenkacheln brechen.
 19. **Größengrenzen**: `app.js` 59,3 von 60 KB, `index.html` fast 80 KB. Glossar, Arbeitsblatt Gruppen und Familien-Checkliste brauchen eigene Seiten (plus sitemap, vercel.json).
@@ -32,7 +32,7 @@ Stand Branch `feat/r7-alles` (2026-11-13). Alles andere aus [IDEEN-runde7.md](ID
 21. **Stadtseiten immer hell**, weil ohne Skript. In Ordnung?
 22. **og.png / Markenfarbe**: Vorschaubild weicht von der Seite ab, `#ff385c` ist Airbnbs Markenfarbe. Neu erzeugen?
 23. **Herkunft von Icons, og.png, favicon** im Repo nicht belegt (für THIRD_PARTY.md).
-24. **Zeitgewichtete Bewertung** (`effectiveRating`) ist nie aktiv: Datum je Bewertung live lesen oder streichen?
+24. ~~**Zeitgewichtete Bewertung** (`effectiveRating`)~~ entschieden: gestrichen (R7-31), weil kein Datum je Bewertung gelesen wird.
 25. **Leitungswasser-Tabelle je Land**: Gesundheitsaussage, Quelle und Haftung?
 26. **Andere Plattformen und Browser**: Booking-Preisvergleich, Bookmarklet, Userscript, Orion/Safari, Firefox.
 27. **Monetarisierung und Projekt** (R7-747 bis R7-754): Spenden, Partnerlinks usw. Berührt das Versprechen „kostenlos, ohne Werbung“.

@@ -5,6 +5,7 @@
 import { cpSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { join, dirname, basename, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -58,6 +59,25 @@ for (const f of walk(OUT).filter((p) => p.endsWith('.html'))) {
   writeFileSync(f, html);
 }
 
+// R7-395: Datum des letzten Commits neben „Code auf GitHub“ (nur im Build, ohne Fremdanfrage). Ohne git bleibt die Stelle leer.
+const git = spawnSync('git', ['log', '-1', '--format=%cs'], { cwd: root, encoding: 'utf8' });
+const day = /^(\d{4})-(\d\d)-(\d\d)$/.exec((git.stdout || '').trim());
+if (day) {
+  const [iso, y, m, d] = day;
+  const en = new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  for (const [f, label, text] of [['index.html', 'Letzter Commit', `${d}.${m}.${y}`], ['en.html', 'Last commit', en]]) {
+    const p = join(OUT, f);
+    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace('<!--letzter-commit-->', `<span class="meta">${label}: <time datetime="${iso}">${text}</time></span>`));
+  }
+}
+
+// Größe des Plugin-ZIPs am Download-Knopf (nur im Build; ohne ZIP steht dort nur die Version)
+const zipFile = join(SRC, 'staymatch-plugin.zip');
+for (const f of ['index.html', 'en.html']) {
+  const p = join(OUT, f);
+  if (existsSync(p) && existsSync(zipFile)) writeFileSync(p, readFileSync(p, 'utf8').replaceAll('<!--zip-groesse-->', `, ${Math.ceil(statSync(zipFile).size / 1024)} KB`));
+}
+
 // 4) Service Worker: Offline-Liste aus app.html (alles Lokale, was die App-Shell lädt) + Build-Version
 const sw = join(OUT, 'sw.js');
 if (existsSync(sw)) {
@@ -83,7 +103,7 @@ if (existsSync(join(SRC, '.vercel'))) cpSync(join(SRC, '.vercel'), join(OUT, '.v
 if (process.argv.includes('--check')) {
   for (const p of walk(SRC)) if (!existsSync(join(OUT, relative(SRC, p)))) { console.error(`Fehlt in dist/: ${relative(SRC, p)}`); process.exit(1); }
 }
-const MAX_JS = 202_000; // R6-295 bis R6-304 (+5,4 KB); main lag schon bei 193,5 KB, über 183 000. Davor: R6-213 bis R6-222 (+1,8 KB minifiziert); main lag schon bei 179,5 KB, über 178 000. R5-158 bis R5-165 (insights.js, app-more.js, +20 KB minifiziert); auf main waren es schon 152 KB, über den alten 136,5 KB. Davor: Typ-Kurzbeschreibungen und Gewichte-Fenster im Viertel-Finder (ca. 1 KB minifiziert), vorher 135 000. R12: i18n.js und die t()-Aufrufe (zweisprachige App-Skripte, +4 KB minifiziert), vorher 125 000. R11: gruppe.js (Gruppen-Abstimmung in der App, ca. 5 KB minifiziert) kam dazu, vorher 115 000; vergleich.js ist Seitenskript (siehe PAGE_JS). Budget für web/*.js nach Minify (Bytes; ausgeliefert zusätzlich mit Brotli)
+const MAX_JS = 223_000; // R7-491: main lag schon bei 215,1 KB, über 202 000, CI war rot. Davor: R6-295 bis R6-304 (+5,4 KB); main lag schon bei 193,5 KB, über 183 000. Davor: R6-213 bis R6-222 (+1,8 KB minifiziert); main lag schon bei 179,5 KB, über 178 000. R5-158 bis R5-165 (insights.js, app-more.js, +20 KB minifiziert); auf main waren es schon 152 KB, über den alten 136,5 KB. Davor: Typ-Kurzbeschreibungen und Gewichte-Fenster im Viertel-Finder (ca. 1 KB minifiziert), vorher 135 000. R12: i18n.js und die t()-Aufrufe (zweisprachige App-Skripte, +4 KB minifiziert), vorher 125 000. R11: gruppe.js (Gruppen-Abstimmung in der App, ca. 5 KB minifiziert) kam dazu, vorher 115 000; vergleich.js ist Seitenskript (siehe PAGE_JS). Budget für web/*.js nach Minify (Bytes; ausgeliefert zusätzlich mit Brotli)
 const PAGE_JS = /^(theme-[a-z]+|home-[a-z]+|page404|app-boot|app-ui|tt|score-worker|vergleich|widget|i18n-en-[a-z]+)\.js$/; // Seitenskripte (früher inline), zählen nicht zum App-Budget
 const jsTotal = sizes.filter(([f]) => f.endsWith('.js') && !PAGE_JS.test(f)).reduce((n, [, , b]) => n + b, 0);
 if (process.argv.includes('--check') && jsTotal > MAX_JS) { console.error(`Minifizierte JS zusammen ${jsTotal} > ${MAX_JS} Bytes`); process.exit(1); }

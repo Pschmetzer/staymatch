@@ -159,9 +159,9 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-648 | Vorjahresvergleich | umgesetzt | 537a807 – aus gebuchten Unterkünften derselben Stadt |
 | R7-649 | Stammwohnung im Blick | übersprungen | zurückgestellt (weiterer Knopf im Panel) |
 | R7-650 | Geschmack korrigieren | umgesetzt | 1de1446 |
-| R7-651 | Rate den Preis | übersprungen | Spielmodus, zurückgestellt |
+| R7-651 | Rate den Preis | umgesetzt | Spiel als Dialog (games.js) |
 | R7-652 | Blindverkostung | umgesetzt | 1de1446 |
-| R7-653 | Paarweises Duell | übersprungen | M; zurückgestellt |
+| R7-653 | Paarweises Duell | umgesetzt | Duell (games.js), schreibt quick.weights |
 | R7-654 | Grübel-Bremse | umgesetzt | e10fe7e |
 | R7-655 | Superlativ-Zähler | umgesetzt | e10fe7e |
 | R7-656 | Ausreißer-Vorschlag | umgesetzt | c19eee0 |
@@ -179,14 +179,14 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-668 | Grill | umgesetzt | c19eee0 |
 | R7-669 | Kühlschrank statt Minikühlschrank | umgesetzt | e10fe7e |
 | R7-670 | Zweiter Bildschirm | umgesetzt | 537a807 |
-| R7-671 | Sprachen des Gastgebers | umgesetzt | e10fe7e – Sprachen werden angezeigt; Abgleich mit Sprachen der Gruppe fehlt (unbekannt) |
+| R7-671 | Sprachen des Gastgebers | umgesetzt | e10fe7e zeigt die Sprachen; Vergleich mit den Browser-Sprachen ergänzt |
 | R7-672 | Antwortzeit gegen Anreise | umgesetzt | e10fe7e |
 | R7-673 | Regel-Dichte | umgesetzt | e10fe7e |
 | R7-674 | Wünsche aus einem Satz | umgesetzt | c19eee0 |
 | R7-675 | Weiterblättern lohnt nicht mehr | umgesetzt | c19eee0 |
 | R7-676 | Kartenausschnitt-Tipp | umgesetzt | c19eee0 |
 | R7-677 | Filter-Vorschlag per Klick | umgesetzt | c19eee0 |
-| R7-678 | Karten-Pins färben | übersprungen | M; fremde Karten-Selektoren, hohes Bruchrisiko |
+| R7-678 | Karten-Pins färben | verworfen | Pins ohne Kennung der Unterkunft, kein echter Aufbau zum Prüfen; Zuordnung wäre geraten |
 | R7-679 | Robuste Empfehlung | umgesetzt | c19eee0 |
 | R7-680 | Entscheidungsnotiz automatisch | umgesetzt | e10fe7e |
 | R7-681 | Bewertungen lokal übersetzen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
