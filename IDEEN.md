@@ -122,7 +122,7 @@ Ideen dazu:
 91. ✅ 🟠 Ergebnis per Link teilen (Stadt, Datum, Gruppe in der URL). Die Gruppe sieht dasselbe. (S) Status: PR, bereits auf main (`#t=`-Link, `shareDecode` in app-extra.js) [dc-task:2905479099]
 92. ✅ 🟡 (Runde 4: Abbrechen, Sekundenzähler, Wiederholen; kein echter Fortschrittsbalken) 🟠 Ladeanzeige mit Fortschritt und Abbrechen-Knopf. (S) Bereits auf main: Ladering mit drei Schritten, Sekundenzähler, empfangene MB und „Suche abbrechen“; einen echten Prozentwert gibt es nicht, weil Overpass die Gesamtgröße nicht nennt [dc-task:4067030159]
 93. ✅ 🟠 Stadt-Autovervollständigung (Photon/Nominatim, sparsam). (S) Status: PR, Vorschläge von Photon (Nominatim verbietet Autocomplete): ab 3 Zeichen, nach Tipp-Pause, nur wenn keine Vorab-Stadt passt (web/app-trip.js) [dc-task:4218038465]
-94. 🟠 Beliebte Städte als Schnellwahl (Barcelona, Lissabon, Berlin, Prag …) mit vorab gecachten Daten. (S)
+94. ✅ 🟠 Beliebte Städte als Schnellwahl (Barcelona, Lissabon, Berlin, Prag …) mit vorab gecachten Daten. (S) Bereits auf main: zehn Ziele als Schnellwahl und Kacheln, Daten für 18 Städte liegen vorab in web/data [dc-task:2569815035]
 95. 🟡 Vorab-Daten für Top-50-Städte als statische Dateien auf Vercel → sofortiges Ergebnis, kein Overpass. (M) Status: PR, 18 Städte liegen vorab in web/data (index.json gefüllt, vom Test bewacht); weitere von Hand per `node scripts/prefetch-cities.mjs` (schont die Overpass-Server) [dc-task:3790647000]
 96. ✅ (Runde 4) 🟠 Karte ↔ Karte verbinden: Klick auf Kreis scrollt zur Karte, Hover hebt hervor. (S)
 97. 🟠 Viertel-Grenzen als Fläche statt Kreis zeigen. (M)
