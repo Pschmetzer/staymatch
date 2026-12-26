@@ -75,7 +75,7 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 59. ✅⚪ Eyebrow „Warum nicht einfach sortieren?“ in die Navigation aufnehmen oder als Vergleichstabelle (3 Zeilen ✓/✗) kompakter. [x] _(Status: PR; Tabelle mit 3 Zeilen statt zwei Karten, DE und EN. Kein weiterer Navigationspunkt, die Leiste hat schon 9)_ [dc-task:3367599327]
 60. ✅⚪ Einheitliches Du/Ihr: Gruppen-Texte wechseln zwischen „du“ und „eure“ (twitter:description).
 61. ✅⚪ „Workation“-Szenario: WLAN-Warnung mit Beispiel-Stichwort („‚WLAN langsam‘ in 3 Bewertungen“). [x] _(Status: PR; Beispiel im Wortlaut des Plugins: „⚠️ WLAN (3×)“, DE und EN)_ [dc-task:1541290729]
-62. ⏭️⚪ Kleiner Abschnitt „Was ist neu“ (letzte 3 Einträge aus `CHANGELOG.md`). _(Nicht umgesetzt: offen)_
+62. ⏭️⚪ Kleiner Abschnitt „Was ist neu“ (letzte 3 Einträge aus `CHANGELOG.md`). [rejected: CHANGELOG.md gibt es nur auf Deutsch und als Entwicklernotiz; die englische Seite bräuchte bei jedem Eintrag eine Übersetzung. Die Änderungen stehen schon im Atom-Feed /feed.xml] [dc-task:3147891784]
 
 ## F. Navigation und Aufbau
 63. ✅🟠 Viertel-Finder (`/app`) fehlt in der Navigation. Als zweiten Knopf oder Link ergänzen.
