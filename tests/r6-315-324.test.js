@@ -73,3 +73,10 @@ test('R6-318: Wunsch „Ruhig“ senkt Bars und Clubs für alle, auch in der Auf
   assert.deepEqual(weights(), before.map(v => Math.round((v - 0.3) * 10) / 10));
   assert.deepEqual(w.errors, []);
 });
+
+test('R6-319: Balken zeigen den Anteil, nicht seine Wurzel', () => {
+  const half = 0.9 * Math.sqrt(0.5);
+  assert.equal(Math.round(SM.shownShare({ party: half }, 'party') * 100), 50);
+  assert.equal(SM.shownShare({ party: 0.95 }, 'party'), 1);
+  assert.equal(SM.shownShare({ transit: 0.5 }, 'transit'), 0.5);
+});

@@ -67,6 +67,7 @@
     'Details': 'Details',
     'Wenig Daten in OpenStreetMap für dieses Viertel ({n} Orte im Umkreis). Die Wertung ist hier unsicher.': 'Little data in OpenStreetMap for this area ({n} places nearby). The score is uncertain here.',
     'Geheimtipp': 'Hidden gem',
+    'Balken und Netz: Anteil am Spitzenwert der Stadt (100 % = Spitzenviertel). Bahn: Nähe zur Station.': 'Bars and radar: share of the city’s top value (100% = a top area). Station: how close it is.',
     'Budget passt zur Lage': 'Budget fits this location',
     'Budget knapp für diese Lage': 'Budget tight for this location',
     'Schätzung: Hotel-Stil in Preislage {tier} meist ab etwa {need} € pro Zimmer und Nacht, dein Budget: {room} €.': 'Estimate: hotel style at price level {tier} usually starts around €{need} per room per night; your budget: €{room}.',
