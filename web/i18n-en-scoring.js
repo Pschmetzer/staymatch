@@ -189,13 +189,14 @@
     ' (in {n} % der Viertel gibt es mindestens 20 Bars)': ' (in {n}% of areas there are at least 20 bars)',
     '{n} % der Viertel haben eine Bahnstation in 500 m.': '{n}% of areas have a station within 500 m.',
     ' Ruhig und trotzdem mit Bahn: {name}.': ' Quiet yet with a station: {name}.',
+    'Anreise (Parken oder Bahnhof)': 'Getting there (parking or station)',
   };
   // Anzeigenamen aus core.js (Kategorien, Typen): dort nicht ändern, hier nur nachschlagen (kein t('…') mit Literal, daher nicht in keys)
   const core = {
     'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
     '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
-    '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker',
+    '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker', '🏘️ Locals': '🏘️ Locals', 'Hotspot (wenig Alltag)': 'Tourist hotspot (little everyday life)',
       'Mir egal': 'Easygoing',
     'Passt sich an: zählt nur im Schnitt, nie als unzufriedenste Person.': 'Goes along: counts in the average only, never as the least happy person.',
       '🤫 Ruhig': '🤫 Quiet',
