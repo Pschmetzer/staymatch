@@ -629,7 +629,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 523. [x] 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S) Status: PR (Beschreibung und Topics waren schon gesetzt; Vorschaubild liegt in .github/social-preview.jpg. Offen, weil aus der Cloud gesperrt: Topic „group-travel“ setzen und das Bild unter Settings → Social preview hochladen) [dc-task:3364299934]
 524. [x] 🟠 README mit GIF der Demo und Live-Link ganz oben. (S) Status: PR (Live-Link und Demo-GIF stehen oben in README.md und README.de.md; docs/media/ablauf*.gif aus den vorhandenen Demo-Videos) [dc-task:2277147637]
 525. [x] 🟠 Gemeinsamen Code (Gewichte, Distanzfunktion) einmal pflegen und beim Bauen in Web und Plugin einsetzen. (S) Status: erledigt, bereits auf main (Distanzfunktion in shared/core.js, scripts/sync-core.mjs kopiert sie beim Bauen in web/ und extension/, die CI prüft die Kopien; Viertel-Gewichte braucht nur die Web-App, das Plugin bekommt die fertige Wertung über bridge.js) [dc-task:0480605377]
-526. 🟠 JSDoc-Typen oder TypeScript für `parse.js`/`rank.js`, damit Airbnb-Änderungen früh auffallen. (M)
+526. [x] 🟠 JSDoc-Typen oder TypeScript für `parse.js`/`rank.js`, damit Airbnb-Änderungen früh auffallen. (M) Status: PR #313 (offen) – JSDoc-Typen für parse.js, rank.js und bridge.js mit `npm run check:types` in der CI; hier nicht doppelt gebaut [dc-task:2590424611]
 527. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`, sobald ein zweites Portal dazukommt. (M)
 528. 🟠 Product-Hunt-Start, r/travel, r/solotravel, Junggesellenabschied-Foren, Reisegruppen-Communities. (S)
 529. 🟠 Kurzvideos (Reels/TikTok): „So findest du das Viertel für deine Gruppe“. Skripte mit den vorhandenen Skills. (S)
