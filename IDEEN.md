@@ -521,17 +521,17 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 424. ✅ 🟠 Nachtleben nach Öffnungszeiten gewichten (Bars bis 2 Uhr zählen mehr als Cafés mit Bar-Tag). (M) Status: PR (Gewicht 1,5 für bis 2 Uhr offene Bars und Clubs gab es für vorab geladene Städte; neu auch live aus `opening_hours`. In den Vorab-Daten fehlt die Spalte `late` noch bis zur nächsten Auffrischung) [dc-task:4109527781]
 425. ✅ 🟠 Lärm als Abzug: Nähe zu Clubs, Bahngleisen, Hauptstraßen (OSM-`highway=primary`) für Ruhe-Typen. (M) (schon auf main: `noisePenalty` für Chill und Ruhe-Schätzung mit Clubs, Gleisen, Hauptstraßen; wirkt für Straßen und Gleise erst, wenn die Vorab-Daten mit der Spalte `noise` aufgefrischt sind) [dc-task:0493056009]
 426. ✅ 🟠 Hotspot-Abzug: so viele Touristen-Läden, dass Locals fehlen (Typ „Locals“). (L) Status: PR (Typ „Locals“; Näherung ohne Daten zu Touristen-Läden: viele Sehenswürdigkeiten bei wenig Supermärkten, Bäckern, Apotheken) [dc-task:2085594299]
-427. 🟡 (teils: Familie, Natur und Kultur gebaut; Shopping und Sport brauchen neue OSM-Abfragen und Daten, offen) 🟠 Typ „Familie“, „Kultur“, „Shopping“, „Natur“, „Sport“ ergänzen (je ein Gewichtsprofil). (S)
+427. [x] 🟠 Typ „Familie“, „Kultur“, „Shopping“, „Natur“, „Sport“ ergänzen (je ein Gewichtsprofil). (S) Status: auf main – alle fünf Typen mit Gewichtsprofil in shared/core.js; Einkaufs- und Sportorte stecken in Abfrage und Vorab-Daten [dc-task:3821900774]
 428. ✅ (Runde 4: Regler −10…+10 je Kategorie pro Person, in Link und Speicher) 🟠 Eigene Schieberegler je Person statt fester Typen. (M)
-429. 🟡 (Runde 4: über die Regler möglich, aber keine Prozentmischung zweier Typen) 🟠 Mischtypen („60 % Party, 40 % Sightseeing“). (S)
+429. [x] 🟠 Mischtypen („60 % Party, 40 % Sightseeing“). (S) Status: auf main – „Mischtyp“ je Person mit Anteil 20–80 % (type2/mix) [dc-task:3300960988]
 430. ✅ (Runde 4: „Nie“-Häkchen je Kategorie schließt Viertel aus) 🟠 Hartes Veto: „Auf keinen Fall Partymeile“ schließt Viertel aus. (S)
-431. 🟠 Wunschorte pro Person („will ans Meer“) über Entfernung zu Küste/Strand. (M)
-432. 🟠 Fußweg-Zeit statt Luftlinie (OpenRouteService / Valhalla). Gerade bei Hügeln und Flüssen verzerrt Luftlinie stark. (L)
-433. 🟠 ÖPNV-Anbindung nach Linien und Takt (GTFS-Daten) statt nur Haltestellen zählen. (L)
-434. 🟠 Preisniveau je Viertel aus den Suchergebnissen lernen (Median der Preise, die das Plugin sieht) und im Viertel-Finder anzeigen. (M)
-435. 🟠 Sicherheitsgefühl-Datenquellen je Stadt prüfen (offene Kriminalitätsdaten). Mit klarem Hinweis, dass es grob ist. (L)
-436. 🟡 (teils: Skript und App-Anbindung fertig, Daten noch nicht geladen (Overpass war zu langsam)) 🟠 Daten vorab für 50 Städte als statische Dateien (komprimiert, ~150 KB statt 1,5 MB). Dann ist das Ergebnis sofort da und Overpass wird entlastet. (M) Status: offen – 18 Städte liegen vor; der Abruf der weiteren Städte scheitert hier, weil overpass-api.de von dieser Umgebung aus gesperrt ist. Lokal: `node scripts/prefetch-cities.mjs --resume` nach Ergänzen von scripts/cities.json [dc-task:0909267004]
-437. 🟠 Nächtliche Aktualisierung dieser Städte per GitHub Action. (M)
+431. [x] 🟠 Wunschorte pro Person („will ans Meer“) über Entfernung zu Küste/Strand. (M) Status: PR – je Person „Will ans Meer oder an den Strand“, 25 % der Wertung aus der Luftlinie zum nächsten Strand (auch Seen/Flüsse) [dc-task:1116197218]
+432. [rejected: Routing für hunderte Viertel × tausende Orte braucht einen eigenen Routing-Server oder einen Dienst mit Schlüssel und Kontingent (OpenRouteService); die App ist statisch ohne Server, die öffentliche Valhalla-Instanz ist nur für sparsame Nutzung gedacht. Steigungen zählen schon über „Wenig Treppen“] 🟠 Fußweg-Zeit statt Luftlinie (OpenRouteService / Valhalla). Gerade bei Hügeln und Flüssen verzerrt Luftlinie stark. (L) [dc-task:3252394892]
+433. [rejected: Takt und Linien brauchen je Stadt einen GTFS-Feed (teils mit Anmeldung, eigene Lizenzen, große Dateien), eine regelmäßige Aufbereitung und für andere Städte einen Server; das passt nicht zur statischen App ohne Server. Wie IDEEN 64 [dc-task:0703637373]] 🟠 ÖPNV-Anbindung nach Linien und Takt (GTFS-Daten) statt nur Haltestellen zählen. (L) [dc-task:4057819035]
+434. [x] 🟠 Preisniveau je Viertel aus den Suchergebnissen lernen (Median der Preise, die das Plugin sieht) und im Viertel-Finder anzeigen. (M) Status: PR – Plugin merkt Nachtpreise der Suchtreffer (lokal), Viertel-Details zeigen den Median ab 5 Unterkünften; mit echten Airbnb-Seiten ungeprüft [dc-task:1847416837]
+435. [x] 🟠 Sicherheitsgefühl-Datenquellen je Stadt prüfen (offene Kriminalitätsdaten). Mit klarem Hinweis, dass es grob ist. (L) Status: PR – Prüfung in docs/sicherheitsdaten.md (Links nur aus Suchtreffern, ungeprüft); keine Anzeige in der App, die Daten sind zu grob und nicht vergleichbar [dc-task:2464551894]
+436. [x] 🟠 Daten vorab für 50 Städte als statische Dateien (komprimiert, ~150 KB statt 1,5 MB). Dann ist das Ergebnis sofort da und Overpass wird entlastet. (M) Status: PR – 18 Städte liegen vor; die 32 weiteren stehen in scripts/target-cities.json und werden nach dem Merge vom nächtlichen Lauf geladen (hier ist Overpass gesperrt) [dc-task:0909267004] [dc-task:2839809958]
+437. [x] 🟠 Nächtliche Aktualisierung dieser Städte per GitHub Action. (M) Status: PR – Workflow läuft jede Nacht, bis zu drei fällige Städte, ein offener PR; in GitHub noch nicht gelaufen [dc-task:2309497471]
 438. 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M)
 439. 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)
 440. 🟠 Viertelgrenzen als Fläche (Relationen) statt Mittelpunkt, damit „Orte im Viertel“ stimmt. (M)
@@ -714,14 +714,14 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 579. 🔴 `scoring.js:79`: Der Such-Link geht immer auf airbnb.de. Nutzer in der Schweiz und in Österreich bekommen eine andere Währung und Domain. Domain aus der Browsersprache ableiten oder wählbar machen. (S)
 580. 🔴 `app.js:256`: Wer einen Teilen-Link öffnet, verliert ohne Rückfrage die eigene gespeicherte Gruppe (`save()` in Zeile 265). Vorher fragen oder als zweite Reise speichern. (S) Status: PR (eigene Gruppe wird vor dem Überschreiben als „Vorherige Gruppe“ gespeichert) [dc-task:4250241796]
 581. 🔴 `app.js:58`: Der Knopf „Beispiel“ überschreibt die Gruppe ohne Rückfrage und ohne Rückgängig. (S)
-582. 🔴 `app.js:262`: Daten aus dem Link werden ohne Datumsprüfung übernommen, und `syncMin()` wird nicht aufgerufen. Anreise in der Vergangenheit und Abreise vor Anreise sind so möglich. (S)
-583. 🔴 `app.js`: Nur die Gruppe wird gespeichert. Stadt, Zeitraum und Budget sind nach einem Neuladen weg und stehen wieder auf Barcelona/2000 €. (S)
-584. 🔴 `app.js:57`: Leere Namen sind erlaubt. Dann heißen die Chips „: 55“. Leere Namen durch „Person 3“ ersetzen. (S)
-585. 🔴 `app.js:33`: Auch die letzte Person lässt sich löschen. Der Fehler kommt erst beim Suchen. Löschen der letzten Person sperren. (S)
-586. 🔴 `app.js`: Die Oberfläche hat keine Obergrenze für Personen, der Teilen-Link lehnt aber mehr als 30 ab (`app.js:259`). Ein Link mit 31 Personen ist also „beschädigt“. Grenze in der Oberfläche setzen. (S)
-587. 🔴 `app.js:203`: Schlägt eine neue Suche fehl, zeigt die Karte weiter die Kreise der vorigen Stadt. Karte bei Fehler ausblenden. (S)
-588. 🔴 `app.js:300`: Ob das Plugin installiert ist, wird nach festen 800 ms geprüft. Lädt `bridge.js` später, steht dort fälschlich „installiere das Plugin“. Auf ein Ereignis von `bridge.js` warten. (S)
-589. 🔴 `app.js:131`: `data/index.json` wird bei jeder Suche neu geladen, obwohl die Datei leer ist (`{}`). Einmal laden und merken. (S)
+582. [x] 🔴 `app.js:262`: Daten aus dem Link werden ohne Datumsprüfung übernommen, und `syncMin()` wird nicht aufgerufen. Anreise in der Vergangenheit und Abreise vor Anreise sind so möglich. (S) Status: erledigt, bereits auf main (applyForm übernimmt nur gültige Daten ab heute, applyShared ruft syncMin auf) [dc-task:0454768893]
+583. [x] 🔴 `app.js`: Nur die Gruppe wird gespeichert. Stadt, Zeitraum und Budget sind nach einem Neuladen weg und stehen wieder auf Barcelona/2000 €. (S) Status: erledigt, bereits auf main (saveForm/applyForm unter sm_form: Stadt, Zeitraum, Budget, Umkreis) [dc-task:0770532565]
+584. [x] 🔴 `app.js:57`: Leere Namen sind erlaubt. Dann heißen die Chips „: 55“. Leere Namen durch „Person 3“ ersetzen. (S) Status: PR (leeres Namensfeld wird beim Verlassen oder bei Enter zu „Person n“, Ergebnisse zeigen schon beim Tippen keinen leeren Namen) [dc-task:3786892412]
+585. [x] 🔴 `app.js:33`: Auch die letzte Person lässt sich löschen. Der Fehler kommt erst beim Suchen. Löschen der letzten Person sperren. (S) Status: erledigt, bereits auf main (bei nur einer Person ist ✕ ausgeblendet) [dc-task:3884021848]
+586. [x] 🔴 `app.js`: Die Oberfläche hat keine Obergrenze für Personen, der Teilen-Link lehnt aber mehr als 30 ab (`app.js:259`). Ein Link mit 31 Personen ist also „beschädigt“. Grenze in der Oberfläche setzen. (S) Status: PR (bei 30 Personen ist „+ Person hinzufügen“ gesperrt, auch Enter fügt keine dazu) [dc-task:3008937696]
+587. [x] 🔴 `app.js:203`: Schlägt eine neue Suche fehl, zeigt die Karte weiter die Kreise der vorigen Stadt. Karte bei Fehler ausblenden. (S) [rejected: seit R902 bleiben bei einer gescheiterten Suche die alten Ergebnisse stehen; die Karte (restoreMap) gehört zu ihnen, sie allein auszublenden wäre widersprüchlich] [dc-task:2081330420]
+588. [x] 🔴 `app.js:300`: Ob das Plugin installiert ist, wird nach festen 800 ms geprüft. Lädt `bridge.js` später, steht dort fälschlich „installiere das Plugin“. Auf ein Ereignis von `bridge.js` warten. (S) Status: PR (die Erkennung per MutationObserver war schon auf main; der übrige 800-ms-Timer ist entfernt) [dc-task:3399258640]
+589. [x] 🔴 `app.js:131`: `data/index.json` wird bei jeder Suche neu geladen, obwohl die Datei leer ist (`{}`). Einmal laden und merken. (S) Status: erledigt, bereits auf main (loadIndex merkt das Ergebnis; index.json ist gefüllt) [dc-task:1140296586]
 590. [x] 🔴 `app.js:64` vs. `prefetch-cities.mjs:200`: Die Live-Suche schickt die Sprache als Header, das Skript als Parameter. Nominatim kann dann verschiedene Stadtnamen liefern, und die Aliase im Index passen nicht. Beides gleich machen. (S) Status: PR (die Live-Suche schickt die Sprache jetzt als accept-language-Parameter wie das Skript) [dc-task:0071149138]
 591. [x] 🔴 `app.js:199`: „251 Viertel ausgewertet. Die besten:“ zeigt dann aber 8. Besser „Top 8 von 251“. (S) Status: PR (Statuszeile „Top 8 von 251 Vierteln …“, DE und EN) [dc-task:2148331132]
 592. [x] 🔴 `app.js:211`: Unter „In der Nähe“ stehen oft Cafés, weil Cafés als Chill zählen und ohne Wikidata gleich sortiert werden. Sehenswürdigkeiten zuerst. (S) Status: PR (Sehenswürdigkeiten als erste Zeile; Cafés ohne Wikidata hinter Parks und Stränden) [dc-task:0860033422]
@@ -733,8 +733,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 598. [x] 🔴 `popup.js:84`: CSV ohne UTF-8-BOM. Excel zeigt „Ã¤“ statt „ä“. (S) Status: erledigt, bereits auf main (CSV beginnt mit UTF-8-BOM) [dc-task:4111476672]
 599. [x] 🔵 `popup.js:83`: CSV-Formel-Einschleusung: Titel oder Notiz, die mit `=`, `+`, `-` oder `@` beginnen, führt Excel als Formel aus. Mit vorangestelltem `'` entschärfen. (S) Status: erledigt, bereits auf main (Zellen mit =, +, -, @, Tab oder CR bekommen ein vorangestelltes Hochkomma) [dc-task:3290655603]
 600. [x] 🔴 `popup.js:80/90`: Der JSON-Export enthält die Reise, der Import übernimmt sie aber nicht. (S) Status: erledigt, bereits auf main (die volle Sicherung wird samt Reise importiert, wenn keine gespeichert ist; der bereinigte Export lässt Reisedaten bewusst weg; Test r8-popup-common) [dc-task:1125803015]
-601. 🔴 `popup.js:92`: Der Import überschreibt vorhandene Einträge komplett. Eigene 👍 und Notizen sind dann weg. Zusammenführen (neuere gewinnen). (S)
-602. 🔴 `popup.js:78`: `URL.createObjectURL` wird nie freigegeben. (S)
+601. [x] 🔴 `popup.js:92`: Der Import überschreibt vorhandene Einträge komplett. Eigene 👍 und Notizen sind dann weg. Zusammenführen (neuere gewinnen). (S) Status: erledigt, bereits auf main (applyImport/mergeListing in extension/import.js: eigene Stimme und Notiz bleiben, neuere gewinnen) [dc-task:3907202500]
+602. [x] 🔴 `popup.js:78`: `URL.createObjectURL` wird nie freigegeben. (S) Status: erledigt, bereits auf main (revokeObjectURL in popup.js, options.js und print.js) [dc-task:1552479409]
 603. 🔴 `popup.js:59`: Budget 0 wird als „? €“ angezeigt. (S)
 604. 🔴 `popup.html`: Kein `<title>`. Screenreader lesen nur „Erweiterung“. (S)
 605. 🔴 `content.js:184`: `break` beendet nur die innere Schleife. Ein späteres JSON-LD-Skript kann den Treffer überschreiben. (S)
@@ -920,26 +920,26 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 765. 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S)
 
 ## M. Neue Typen und Interessen 🟢
-766. 🟢 Craft-Beer (`craft=brewery`, `microbrewery=yes`). (S)
-767. 🟢 Weinbars (`bar=wine`, `shop=wine`). (S)
-768. 🟢 Kaffee-Liebhaber (Spezialitätencafés, `cuisine=coffee_shop`). (S)
-769. 🟢 Street-Art (`tourism=artwork`, `artwork_type=mural`). (S)
-770. 🟢 Architektur (`heritage=*`, `building:architecture=*`). (S)
-771. 🟢 Vintage und Second Hand (`shop=second_hand`). (S)
-772. 🟢 Plattenläden und Buchläden (`shop=music`, `shop=books`). (S)
-773. 🟢 Brettspiel- und Spielecafés. (S)
-774. 🟢 Freibäder und Hallenbäder (`leisure=swimming_pool`, öffentlich). (S)
-775. 🟢 Halal und koscher (`diet:halal`, `diet:kosher`). (S)
-776. 🟢 Glutenfrei (`diet:gluten_free`). (S)
-777. 🟢 Religiöse Orte für Mitreisende, die einen Gottesdienst besuchen wollen. (S)
-778. 🟢 Ältere Mitreisende: Bänke (`amenity=bench`), wenig Steigung, Apotheken. (S)
-779. 🟢 Blinde und sehbehinderte Mitreisende: Ampeln mit Tonsignal (`traffic_signals:sound=yes`). (M)
-780. 🟢 Trinkwasserstellen (`amenity=drinking_water`) für Sommerreisen. (S)
-781. 🟢 Öffentliche Toiletten nahe der Partymeile. (S)
-782. 🟢 Schattige Parks und Baumdichte für Hitzewochen. (M)
-783. 🟢 Waschsalons (`shop=laundry`) für längere Reisen. (S)
-784. 🟢 Radwege-Wert pro Viertel (Anteil `cycleway`). (M)
-785. 🟢 Luftqualität (EEA-/OpenAQ-Messstellen). (M)
+766. [x] 🟢 Craft-Beer (`craft=brewery`, `microbrewery=yes`). (S) Status: PR, Zeile „Craft-Beer“ unter „Vor Ort nachsehen“ [dc-task:3758196627]
+767. [x] 🟢 Weinbars (`bar=wine`, `shop=wine`). (S) Status: PR, Zeile „Weinbars und Weinläden“ unter „Vor Ort nachsehen“ [dc-task:3678663085]
+768. [x] 🟢 Kaffee-Liebhaber (Spezialitätencafés, `cuisine=coffee_shop`). (S) Status: PR, Zeile „Kaffee“ (`cuisine=coffee_shop`) unter „Vor Ort nachsehen“ [dc-task:0548578673]
+769. [x] 🟢 Street-Art (`tourism=artwork`, `artwork_type=mural`). (S) Status: PR, Zeile „Street-Art“ (Murals und alle Kunstwerke) unter „Vor Ort nachsehen“ [dc-task:1455047349]
+770. [x] 🟢 Architektur (`heritage=*`, `building:architecture=*`). (S) Status: PR, Zeile „Architektur“ (`heritage`, `building:architecture`) unter „Vor Ort nachsehen“ [dc-task:1698869297]
+771. [x] 🟢 Vintage und Second Hand (`shop=second_hand`). (S) Status: PR, Zeile „Vintage und Second Hand“ unter „Vor Ort nachsehen“ [dc-task:2900528891]
+772. [x] 🟢 Plattenläden und Buchläden (`shop=music`, `shop=books`). (S) Status: PR, Zeile „Plattenläden und Buchläden“ unter „Vor Ort nachsehen“ [dc-task:0633344411]
+773. [x] 🟢 Brettspiel- und Spielecafés. (S) Status: PR, Zeile „Brettspiel- und Spielecafés“ unter „Vor Ort nachsehen“ [dc-task:1821661498]
+774. [x] 🟢 Freibäder und Hallenbäder (`leisure=swimming_pool`, öffentlich). (S) Status: PR, „Vor Ort nachsehen“ auf der Viertelkarte (Abfrage erst beim Klick, keine Wertung) [dc-task:3058071045]
+775. [x] 🟢 Halal und koscher (`diet:halal`, `diet:kosher`). (S) Status: PR, Zeile „Halal und koscher“ unter „Vor Ort nachsehen“ [dc-task:0520189910]
+776. [x] 🟢 Glutenfrei (`diet:gluten_free`). (S) Status: PR, Zeile „Glutenfrei“ unter „Vor Ort nachsehen“ [dc-task:3742532909]
+777. [x] 🟢 Religiöse Orte für Mitreisende, die einen Gottesdienst besuchen wollen. (S) Status: PR, Zeile „Gotteshäuser“ nach Religion unter „Vor Ort nachsehen“ [dc-task:1829166490]
+778. [x] 🟢 Ältere Mitreisende: Bänke (`amenity=bench`), wenig Steigung, Apotheken. (S) Status: PR, Zeile „Für Ältere“ (Bänke, Apotheken, Treppen) unter „Vor Ort nachsehen“; Steigung wird nicht gemessen (bräuchte Höhendaten) [dc-task:0506941186]
+779. [x] 🟢 Blinde und sehbehinderte Mitreisende: Ampeln mit Tonsignal (`traffic_signals:sound=yes`). (M) Status: PR, Zeile „Ampeln mit Tonsignal“ unter „Vor Ort nachsehen“ [dc-task:0405381681]
+780. [x] 🟢 Trinkwasserstellen (`amenity=drinking_water`) für Sommerreisen. (S) Status: PR, Zeile „Trinkwasser“ unter „Vor Ort nachsehen“ [dc-task:0131151750]
+781. [x] 🟢 Öffentliche Toiletten nahe der Partymeile. (S) Status: PR, Zeile „Öffentliche Toiletten“ (nahe Bars und insgesamt) unter „Vor Ort nachsehen“ [dc-task:0008668839]
+782. [x] 🟢 Schattige Parks und Baumdichte für Hitzewochen. (M) Status: PR, Zeile „Schatten“ (Bäume, Baumreihen, Wald, Parks) unter „Vor Ort nachsehen“; Schatten je Park selbst ist in OSM nicht erfasst [dc-task:0464799006]
+783. [x] 🟢 Waschsalons (`shop=laundry`) für längere Reisen. (S) Status: PR, Zeile „Waschsalons“ unter „Vor Ort nachsehen“ [dc-task:0629737453]
+784. [x] 🟢 Radwege-Wert pro Viertel (Anteil `cycleway`). (M) Status: PR, Zeile „Radwege“ (Anteil nach Länge) unter „Vor Ort nachsehen“, ohne Einfluss auf die Wertung [dc-task:1288871337]
+785. 🟢 Luftqualität (EEA-/OpenAQ-Messstellen). (M) [rejected: OpenAQ braucht einen API-Schlüssel und lässt laut eigener FAQ keine Aufrufe aus dem Browser zu (StayMatch hat keinen Server); für EEA-Messwerte keine dokumentierte schlüssellose Schnittstelle gefunden; außerdem liegen die Stationen zu weit auseinander, um Viertel zu unterscheiden] [dc-task:0194164941]
 
 ## N. Kreative Features: vor der Buchung 🟢
 786. 🟢 **Rollkoffer-Wert:** Kopfsteinpflaster (`surface=sett`), Treppen und Steigung zwischen Bahnhof und Viertel. Genau das nervt Gruppen am Ankunftstag. (M)
