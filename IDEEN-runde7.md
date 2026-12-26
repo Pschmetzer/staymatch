@@ -896,19 +896,19 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Spiel und Spaß
 
-651. **R7-651** 💡 **Rate den Preis** Spielmodus blendet Preise aus, du schätzt, StayMatch zeigt die Abweichung und schult so das Gefühl für den Markt (Ansicht in `applyBadges`). (S)
-652. **R7-652** 💡 **Blindverkostung** Fotos ausblenden und nur nach Fakten ranken, dann aufdecken: Wie oft hätten die Fotos dich umgestimmt? CSS-Klasse auf den Karten. (S)
-653. **R7-653** 💡 **Paarweises Duell** Zehn Runden lang zwei Inserate nebeneinander; aus deinen Entscheidungen schätzt StayMatch deine Gewichte für Preis, Sterne und Lage. Anpassung von `weightsFor` (rank.js). (M)
-654. **R7-654** 💡 **Grübel-Bremse** Nach 40 angesehenen Inseraten kommt „deine Top 3 stehen seit 25 Minuten fest, fertig?“ (Zähler aus dem Verlauf). (S)
-655. **R7-655** 💡 **Superlativ-Zähler** Zählt Werbewörter im Inserat („atemberaubend“, „einzigartig“, „Oase“) und zeigt den Anteil mit Augenzwinkern; viele Superlative, wenig Fakten. Regex in `roomData`. (S)
-656. **R7-656** 💡 **Ausreißer-Vorschlag** Neben den Top 3 ein bewusst anderes Inserat außerhalb deines Geschmacks („mal was anderes: Hausboot, 4,9 Sterne“), gegen die eigene Filterblase. Auswahl aus `rankListings` mit niedrigem `tasteScore`. (S)
-657. **R7-657** 💡 **Gesparte Klicks** Lokaler Zähler „StayMatch hat dir heute 37 Inserate erspart“, nur im Popup, nie gesendet. (S)
+651. [x] **R7-651** 💡 **Rate den Preis** Spielmodus blendet Preise aus, du schätzt, StayMatch zeigt die Abweichung und schult so das Gefühl für den Markt (Ansicht in `applyBadges`). (S) Status: PR – Spiel „Rate den Preis“ als Vollbild-Dialog (extension/games.js), Test r7-651-653-spiele. [dc-task:2828413527]
+652. [x] **R7-652** 💡 **Blindverkostung** Fotos ausblenden und nur nach Fakten ranken, dann aufdecken: Wie oft hätten die Fotos dich umgestimmt? CSS-Klasse auf den Karten. (S) Status: PR – Fotos ausblenden war schon auf main; neu: Popup zählt nach dem Aufdecken, wie oft du dich umentschieden hast. [dc-task:4286889368]
+653. [x] **R7-653** 💡 **Paarweises Duell** Zehn Runden lang zwei Inserate nebeneinander; aus deinen Entscheidungen schätzt StayMatch deine Gewichte für Preis, Sterne und Lage. Anpassung von `weightsFor` (rank.js). (M) Status: PR – Duell als Dialog (games.js); die Schätzung stellt die vorhandenen Gewichte-Regler (quick.weights) statt weightsFor zu ändern, so bleibt sie sichtbar und zurücksetzbar. [dc-task:1734433504]
+654. [x] **R7-654** 💡 **Grübel-Bremse** Nach 40 angesehenen Inseraten kommt „deine Top 3 stehen seit 25 Minuten fest, fertig?“ (Zähler aus dem Verlauf). (S) Status: PR – Schon auf main: Hinweis ab 40 angesehenen Unterkünften (room.mem.many, content-listing.js); nur abgehakt. [dc-task:0310908493]
+655. [x] **R7-655** 💡 **Superlativ-Zähler** Zählt Werbewörter im Inserat („atemberaubend“, „einzigartig“, „Oase“) und zeigt den Anteil mit Augenzwinkern; viele Superlative, wenig Fakten. Regex in `roomData`. (S) Status: PR – Schon auf main: superlatives() in extras.js mit Hinweis; nur abgehakt. [dc-task:2916494820]
+656. [x] **R7-656** 💡 **Ausreißer-Vorschlag** Neben den Top 3 ein bewusst anderes Inserat außerhalb deines Geschmacks („mal was anderes: Hausboot, 4,9 Sterne“), gegen die eigene Filterblase. Auswahl aus `rankListings` mit niedrigem `tasteScore`. (S) Status: PR – Schon auf main: outlierPick() in extras.js; nur abgehakt. [dc-task:0595472255]
+657. [x] **R7-657** 💡 **Gesparte Klicks** Lokaler Zähler „StayMatch hat dir heute 37 Inserate erspart“, nur im Popup, nie gesendet. (S) Status: PR – Schon auf main: Zähler „heute bewertet“ im Popup, nur lokal; nur abgehakt. [dc-task:1176688982]
 
 ### Teilen und Sozial
 
-658. **R7-658** 💡 **Markdown-Tabelle kopieren** Top 3 oder Merkliste als Markdown-Tabelle für Notion, Obsidian oder Issues. Variante in `shareText`. (S)
-659. **R7-659** 💡 **Teilen ohne Preise** Kopiertext ohne Beträge, wenn andere nur Lage und Art sehen sollen. Option in `copyTop` (content-search.js). (S)
-660. **R7-660** 💡 **Entscheidungsfragen im Text** Kopiertext endet mit zwei konkreten Fragen („Pool oder näher am Zentrum?“), abgeleitet aus dem größten Unterschied der Top 3 in `compareRows`. (S)
+658. [x] **R7-658** 💡 **Markdown-Tabelle kopieren** Top 3 oder Merkliste als Markdown-Tabelle für Notion, Obsidian oder Issues. Variante in `shareText`. (S) Status: PR – Schon auf main: Markdown in shareText, für Top 3 und Merkliste; nur abgehakt. [dc-task:0493163432]
+659. [x] **R7-659** 💡 **Teilen ohne Preise** Kopiertext ohne Beträge, wenn andere nur Lage und Art sehen sollen. Option in `copyTop` (content-search.js). (S) Status: PR – Schon auf main: Option „ohne Preise“ (copyTop, shareText); nur abgehakt. [dc-task:3388968032]
+660. [x] **R7-660** 💡 **Entscheidungsfragen im Text** Kopiertext endet mit zwei konkreten Fragen („Pool oder näher am Zentrum?“), abgeleitet aus dem größten Unterschied der Top 3 in `compareRows`. (S) Status: PR – Schon auf main: decisionQuestions() im Kopiertext; nur abgehakt. [dc-task:2280888999]
 661. **R7-661** 💡 **Preisstand im Text** Kopiertext nennt „Preise Stand 13.11., 14:20, können sich ändern“, damit niemand über alte Zahlen streitet. `shareText`. (S)
 662. **R7-662** 💡 **Screenshot-Modus** Ein Klick blendet alle StayMatch-Plaketten aus oder nur die Punkte ein, für saubere Screenshots im Gruppenchat. Klasse in `applyBadges`. (S)
 663. **R7-663** 💡 **Offenes Merklisten-Format** Merkliste als dokumentiertes JSON-Schema, damit andere Tools und Skripte sie lesen können. Schema neben `download` (popup.js). (S)
