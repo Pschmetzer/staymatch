@@ -42,6 +42,8 @@ Download as ZIP: https://staymatch.pro/staymatch-plugin.zip (built on deploy, lo
 2. Turn on **Developer mode** (top right)
 3. **Load unpacked** → select the `extension/` folder
 
+**Edge:** loads the Chrome package unchanged. **Firefox (untested in a real Firefox):** `sh scripts/build-firefox.sh` builds `dist/staymatch-firefox.zip`.
+
 **Safari (macOS, iPhone, iPad), experimental:** `sh scripts/build-safari.sh` (macOS with Xcode) generates an Xcode project in `dist/safari/`. Status and open points: [docs/handy-browser.md](docs/handy-browser.md).
 
 All data stays local in `chrome.storage.local`. The extension only reads pages you open yourself: no fetching of Airbnb pages or data, no background crawling, no intercepting of network traffic. The only network requests are the preview images of the top 3 in the panel, loaded from Airbnb’s image server without a referrer.

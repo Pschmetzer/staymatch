@@ -8,7 +8,8 @@
   const scamHelp = () => h('a', { href: SCAM_HELP_URL, target: '_blank', rel: 'noopener' }, t('room.scamHelp'));
 
   const reviewHintData = window.StayMatchHints.reviewHintData; // einzige Quelle: hints.js
-  const BOOK = '[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"]';
+  // Nr. 200: Ersatz-Selektoren (ungeprüft live); der erste Treffer im Dokument gilt
+  const BOOK = '[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"], [data-section-id^="BOOK_IT"], [data-plugin-in-point-id^="BOOK_IT"]';
   const REVIEWS = '[data-review-id], [data-testid^="review-"], [data-section-id*="REVIEWS"] [role="listitem"]';
   // R7: verschachtelte Treffer derselben Bewertung nur einmal (nur die äußersten Elemente)
   const outer = sel => { const els = [...document.querySelectorAll(sel)]; return els.filter(e => !els.some(o => o !== e && o.contains(e))); };
@@ -44,7 +45,12 @@
     const reviewEls = outer(REVIEWS).filter(isReviewBlock);
     const reviews = reviewEls.map(e => e.innerText).join('\n');
     // R5-99: fertige Textparser aus parse.js anwenden (ungeprüft live: wo diese Abschnitte im echten Seitenaufbau stehen)
-    const sec = sel => [...document.querySelectorAll(sel)].map(e => e.innerText || '').join('\n').slice(0, 20000);
+    // Nr. 200: fehlt data-section-id, gilt derselbe Name unter data-plugin-in-point-id (ungeprüft live)
+    const sec = sel => {
+      let els = [...document.querySelectorAll(sel)];
+      if (!els.length) els = [...document.querySelectorAll(sel.replaceAll('data-section-id', 'data-plugin-in-point-id'))];
+      return els.map(e => e.innerText || '').join('\n').slice(0, 20000);
+    };
     const rulesText = sec('[data-section-id*="POLICIES"], [data-section-id*="HOUSE_RULES"], [data-section-id*="CANCELLATION"]');
     // R7: Storno nur aus dem Storno-Abschnitt, sonst trifft „streng“ aus den Hausregeln (Rückfall: ganzer Regeltext)
     const cancelText = sec('[data-section-id*="CANCELLATION"]') || rulesText;
@@ -142,7 +148,7 @@
     if (!SMC.alive()) return;
     if (!location.pathname.includes(id)) return;
     if (roomTimers.has(id) || SMC.rootOf('sm-room')?.activeElement) return setTimeout(() => reread(id), 1500);
-    handleRoom(id, 1, true).catch(e => console.debug('StayMatch:', e));
+    handleRoom(id, 1, true).catch(e => SMC.logError('room', e));
   }
   async function handleRoom(id, attempt = 0, again = false) {
     if (!SMC.alive()) return;

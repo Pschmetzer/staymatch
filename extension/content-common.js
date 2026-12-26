@@ -89,6 +89,22 @@
     } catch {}
   }
   const isPaused = () => settings.pauseUntil > Date.now();
+  // Nr. 200: Fehler beim Lesen einer Seite nur lokal merken (die letzten 20), ansehen und leeren auf der Selbsttest-Seite.
+  // Ohne Adressen und lange Zahlen (Unterkunfts-Nummern); nichts wird gesendet.
+  const ERRORS = 20;
+  let errorQueue = Promise.resolve();
+  function logError(where, e) {
+    console.debug('StayMatch:', e);
+    const msg = String(e?.message || e).replace(/\bhttps?:\/\/\S+/g, '…').replace(/\d{5,}/g, '#').slice(0, 200);
+    errorQueue = errorQueue.then(async () => {
+      if (isPaused() || !chrome.runtime?.id) return;
+      const { errorLog } = await chrome.storage.local.get('errorLog');
+      const list = Array.isArray(errorLog) ? errorLog : [], last = list.at(-1);
+      const same = last && last.where === where && last.msg === msg;
+      const entry = { at: Date.now(), where, msg, n: same ? (last.n || 1) + 1 : 1 };
+      await chrome.storage.local.set({ errorLog: [...(same ? list.slice(0, -1) : list), entry].slice(-ERRORS) });
+    }).catch(() => {});
+  }
   // Sichtbare Meldung (einmal je Seite), wenn Speichern scheitert: sonst glaubt man, Notiz oder 👍 seien gesichert
   let warned = false;
   function storageWarning(e) {
@@ -627,7 +643,7 @@
   const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { logError, alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
@@ -660,14 +676,14 @@
       if (location.href !== lastUrl) {
         const key = searchKey();
         lastUrl = location.href;
-        if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => console.debug('StayMatch:', e)); return; }
+        if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => logError('search', e)); return; }
         clearTimeout(emptyTimer); clearTimeout(roomTimer); // R6-158: kein Raum-Panel für eine schon verlassene Seite
         if (!roomId) document.getElementById('sm-room')?.remove();
         if (!isList(path)) { closeLightbox(); document.getElementById('sm-search')?.remove(); document.getElementById('sm-error')?.remove(); }
-        if (roomId) roomTimer = setTimeout(() => SMC.room.handle(roomId).catch(e => console.debug('StayMatch:', e)), T.roomDelay ?? 2000);
+        if (roomId) roomTimer = setTimeout(() => SMC.room.handle(roomId).catch(e => logError('room', e)), T.roomDelay ?? 2000);
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
       }
-      if (isList(path)) SMC.search.handle().catch(e => console.debug('StayMatch:', e));
+      if (isList(path)) SMC.search.handle().catch(e => logError('search', e));
       else if (roomId) SMC.room.refresh(roomId);
     }
     SMC.route = route;

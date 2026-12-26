@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title data-i18n="self.title">Selbsttest</title>
+<style>
+:root{--accent:#5b47d6;--line:#e4e2dc;--muted:#6b6b70;--bad:#a3261b}
+@media (prefers-color-scheme: dark){:root{--accent:#9d8cff;--line:#34343a;--muted:#a0a0a8;--bad:#ff8a7a;color-scheme:dark}body{background:#1e1e22;color:#f2f2f4}}
+body{max-width:560px;margin:24px auto;padding:0 16px;font:14px/1.5 system-ui;overflow-wrap:anywhere}
+h1{font-size:18px} h2{font-size:15px;margin:22px 0 4px} ul{padding-left:0;list-style:none} .muted{color:var(--muted);font-size:12px} .bad{color:var(--bad);font-weight:600}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:none;color:inherit;cursor:pointer} button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#fixture{position:absolute;left:-9999px;top:0;width:600px}
+</style></head>
+<body>
+<h1>Stay<span style="color:var(--accent)">Match</span> · <span data-i18n="self.title">Selbsttest</span></h1>
+<p class="muted" data-i18n="self.note">Geprüft wird das Lesen an einer eingebauten Beispielseite, nicht an Airbnb. Was auf den zuletzt geöffneten echten Seiten fehlte, steht darunter. Nichts wird gesendet.</p>
+<h2 data-i18n="self.sample.h">Beispielseite</h2>
+<ul id="sample" role="status"></ul>
+<h2 data-i18n="self.live.h">Zuletzt gelesene Airbnb-Seite</h2>
+<ul id="live"></ul>
+<h2 data-i18n="self.errors.h">Fehler (nur auf diesem Gerät)</h2>
+<ul id="errors"></ul>
+<button id="clear" data-i18n="self.clear" hidden>Fehlerliste leeren</button>
+<div id="fixture" aria-hidden="true" inert></div>
+<script src="core.js"></script>
+<script src="i18n.js"></script>
+<script src="strings.js"></script>
+<script src="parse.js"></script>
+<script src="selftest.js"></script>
+</body></html>

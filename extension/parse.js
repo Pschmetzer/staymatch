@@ -346,10 +346,10 @@
   // R6-99: Karten-Selektoren an einer Stelle, je Feld mit Ersatz (erster Treffer gewinnt). Nur die jeweils ersten sind
   // aus dem bisherigen Code bekannt; die Ersatz-Selektoren sind ungeprüft live.
   const SELECTORS = {
-    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]'],
-    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]'],
-    title: ['[data-testid="listing-card-title"]', '[id^="title_"]'],
-    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]'],
+    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]', '[data-testid*="card-container"]'],
+    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]', '[data-testid*="Price"]'],
+    title: ['[data-testid="listing-card-title"]', '[id^="title_"]', '[data-testid*="card-title"]'],
+    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]', '[data-testid*="card-name"]'],
   };
   function cardNodes(doc) {
     const [known, ...others] = SELECTORS.card;
@@ -530,7 +530,8 @@
     return d;
   }
   // R6-101: Welche Abschnitte der Unterkunftsseite sind lesbar? Ohne sie bleiben Hinweise stumm aus.
-  const ROOM_SECTIONS = { description: '[data-section-id*="DESCRIPTION"]', amenities: '[data-section-id*="AMENITIES"]', reviews: '[data-section-id*="REVIEWS"]' };
+  const section = name => `[data-section-id*="${name}"], [data-plugin-in-point-id*="${name}"]`; // Nr. 200: Ersatz ungeprüft live
+  const ROOM_SECTIONS = { description: section('DESCRIPTION'), amenities: section('AMENITIES'), reviews: section('REVIEWS') };
   function roomDiagnose(doc) {
     const found = Object.fromEntries(Object.entries(ROOM_SECTIONS).map(([k, sel]) => [k, [...doc.querySelectorAll(sel)].some(e => (e.innerText || '').trim())]));
     return { found, missing: Object.keys(found).filter(k => !found[k]) };
