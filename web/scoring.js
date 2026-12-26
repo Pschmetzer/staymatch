@@ -121,6 +121,10 @@
   }
 
   const REF_MIN = { clubs: 6 }; // seltene Kategorie: ein einzelner Club ist noch nicht „voll davon“
+  // Absolute Schwelle je Kategorie (Summe mit Entfernungsabfall, bei 800 m; 20 entspricht etwa 30 Bars): Der Bezugswert der Stadt sinkt
+  // nie darunter, sonst bekäme im Dorf die einzige Bar volle Punkte. Wächst mit der Fläche (r²); in großen Städten liegt das Perzentil darüber.
+  const REF_ABS = { party: 20, food: 20, chill: 15, sights: 15, shop: 2, sport: 3, kids: 5, arts: 2, photo: 2, lux: 2, clubs: 6, daily: 2 };
+  const refFloor = (k, r = RADIUS.area) => Math.max(REF_MIN[k] || 1, (REF_ABS[k] || 0) * (r / RADIUS.area) ** 2);
   // areas: [{name, lat, lon}], pois: [{lat, lon, cat}] -> areas mit counts + normierten Werten (0..1) + nächster Ort je Kategorie
   // R6-300: wie weit ein Ort für die Wertung zählt, als Anteil am gewählten Umkreis (bei 800 m: Cafés 400 m, Sehenswertes 1500 m).
   // Nur die Wertung (sums): Anzahlen, „nächste“ und Veto gelten weiter im gewählten Umkreis. ÖPNV zählt nach Weg zur nächsten Station.
@@ -165,19 +169,19 @@
     }
     // Bezugswert = 95. Perzentil (nicht das Maximum): ein einzelnes Ausreißerviertel (Rom: Pigna) drückt sonst alle anderen.
     // Bis zum Bezugswert zählt Wurzel(Anteil) · 0,9; darüber steigt der Wert linear von 0,9 bis 1 am Maximum, so bleibt die Reihenfolge der Spitze erhalten.
-    const normalize = field => {
+    const normalize = (field, r) => {
       const ref = {}, top = {};
       for (const k of keys) {
         const v = refAreas.map(a => a[field][k]).sort((x, y) => x - y);
         top[k] = v.length ? v[v.length - 1] : 0;
-        ref[k] = Math.max(REF_MIN[k] || 1, v.length ? v[Math.min(v.length - 1, Math.ceil(v.length * 0.95) - 1)] : 0);
+        ref[k] = Math.max(refFloor(k, r), v.length ? v[Math.min(v.length - 1, Math.ceil(v.length * 0.95) - 1)] : 0);
       }
       return a => Object.fromEntries(keys.map(k => {
         const x = a[field][k];
         return [k, x <= ref[k] ? 0.9 * Math.sqrt(x / ref[k]) : top[k] > ref[k] ? 0.9 + 0.1 * (x - ref[k]) / (top[k] - ref[k]) : 0.9];
       }));
     };
-    const normOf = normalize('sums'), nearOf = normalize('nearSums');
+    const normOf = normalize('sums', radius), nearOf = normalize('nearSums', near);
     // ÖPNV-Wunsch nach Weg statt Dichte (R6-206): bis 300 m zur nächsten Station voll, ab 1200 m nichts. „stört mich“ (nearNorm) bleibt Dichte.
     for (const a of areas) {
       a.norm = normOf(a); a.nearNorm = nearOf(a);
@@ -831,7 +835,7 @@
     </article>`;
   }
 
-  root.StayMatch = { personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { refFloor, personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
