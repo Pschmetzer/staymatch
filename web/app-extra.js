@@ -198,7 +198,7 @@
       if (i === 0 && sens && sens.startsWith(a.name)) rows.push(`<div>🎚️ ${esc(sens)}</div>`); // nur wenn Platz 1 der Karte auch Platz 1 der Wertung ist (andere Sortierung)
       const cf = cfOf(a, v); rows.push(`<div class="muted">${cf.level === 'low' ? '⚠️' : '📊'} ${esc(cf.text)}</div>`);
       if (v.sortMode === 'quiet' || v.ppl.some(SM.isQuiet)) {
-        const quiet = t('Ruhe-Schätzung {q}/100 aus Bars und Clubs im Umkreis und Nähe zum Zentrum. Straßen- und Bahnlärm kennen wir nicht.', { q: SM.quietScore(a) }), q35 = v.ppl.some(SM.isQuiet) ? ' ' + t('Beim Ruhig-Typ zählt sie zu 35 % in den Wert.') : '';
+        const qv = { q: SM.quietScore(a) }, quiet = a.norm.noise == null ? t('Ruhe-Schätzung {q}/100 aus Bars und Clubs (im Umkreis und bis 300 m) und Nähe zum Zentrum. Straßen- und Bahnlärm kennen wir nicht.', qv) : t('Ruhe-Schätzung {q}/100 aus Bars und Clubs (im Umkreis und bis 300 m), Nähe zum Zentrum, Hauptstraßen und Gleisen.', qv), q35 = v.ppl.some(SM.isQuiet) ? ' ' + t('Beim Ruhig-Typ zählt sie zu 35 % in den Wert.') : '';
         rows.push(`<div class="muted">🤫 ${quiet}${q35}</div>`);
       }
       // R6-230: über 1 km zusätzlich die Radzeit (Luftlinie × 1,3 bei 250 m/min, rund 15 km/h)
