@@ -587,16 +587,17 @@
 
   // R7-645: Check-in-Fenster und späteste Abreise in Stunden (16.5 = 16:30); nur was in den Regeln steht
   function stayTimes(t) {
-    const TIME = '(\\d{1,2})(?:[:.h](\\d{2}))?\\s*(uhr|h|[ap]\\.?\\s?m\\.?)?';
+    const TIME = /(\d{1,2})(?:[:.h](\d{2}))?\s*(uhr|h|[ap]\.?\s?m\.?)?/.source;
+    const RANGE = /\s*(?:-|–|bis|to|and|und)\s*/.source;
     const hour = (h, m, ap) => {
       const x = String(ap || '').toLowerCase()[0];
       const v = x === 'p' && +h < 12 ? +h + 12 : x === 'a' && +h === 12 ? 0 : +h;
       return v <= 24 ? v + (+m || 0) / 60 : null;
     };
     const out = {};
-    const i = t.match(new RegExp('(?:check[- ]?in|anreise|arrivée|llegada)[^\\d\\n]{0,25}' + TIME + '(?:\\s*(?:-|–|bis|to|and|und)\\s*' + TIME + ')?', 'i'));
+    const i = t.match(new RegExp(/(?:check[- ]?in|anreise|arrivée|llegada)[^\d\n]{0,25}/.source + TIME + `(?:${RANGE}${TIME})?`, 'i'));
     if (i) { out.checkinFrom = hour(i[1], i[2], i[3] || i[6]); if (i[4]) out.checkinUntil = hour(i[4], i[5], i[6]); }
-    const o = t.match(new RegExp('(?:check[- ]?out|abreise|départ|salida)[^\\d\\n]{0,25}' + TIME, 'i'));
+    const o = t.match(new RegExp(/(?:check[- ]?out|abreise|départ|salida)[^\d\n]{0,25}/.source + TIME, 'i'));
     if (o) out.checkoutBy = hour(o[1], o[2], o[3]);
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
   }
