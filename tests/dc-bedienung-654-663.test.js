@@ -90,3 +90,16 @@ test('660: Schnellwahl Wochenende, 3, 5, 7 Nächte', opt, async () => {
   await tick(350);
   assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).o, $('checkout').value, 'gemerkt wie von Hand');
 });
+
+test('662: zuletzt gesuchte Städte als Chips, neueste zuerst, ohne Doppelte, höchstens fünf', opt, async () => {
+  const w = bootExtra({ storage: { sm_recent: ['Rom', 'Wien', 'barcelona', 'Paris', 'Prag'] } }), $ = get(w);
+  const chips = () => [...$('recentCities').querySelectorAll('button')].map(b => b.textContent);
+  assert.deepEqual(chips(), ['Rom', 'Wien', 'barcelona', 'Paris', 'Prag']);
+  await search(w, 'Barcelona');
+  assert.deepEqual(chips(), ['Barcelona', 'Rom', 'Wien', 'Paris', 'Prag']);
+  $('recentCities').querySelector('[data-city="Rom"]').click();
+  await until(() => chips()[0] === 'Rom');
+  assert.equal($('city').value, 'Rom');
+  assert.equal(chips().length, 5);
+  assert.equal(get(bootExtra())('recentCities').hidden, true, 'ohne Suche keine leere Zeile');
+});

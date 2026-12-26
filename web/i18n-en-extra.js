@@ -313,6 +313,7 @@
     'Nur {type}': 'Only {type}',
     'Alle': 'Everyone',
     'Ab wann schläfst du?': 'When do you go to sleep?',
+    'Zuletzt gesucht': 'Recently searched',
     'Zeitraum schnell wählen': 'Quick date range',
     'Wochenende': 'Weekend',
     'Ab wann schläft {name}?': 'When does {name} go to sleep?',

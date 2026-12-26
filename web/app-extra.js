@@ -66,6 +66,27 @@
     mark();
   }
 
+  // ---------- Zuletzt gesuchte Städte (IDEEN 662): bis zu fünf, nur in diesem Browser ----------
+  {
+    const KEY = 'sm_recent', MAX = 5, key = s => s.trim().toLowerCase();
+    const list = () => { const v = st.get(KEY, []); return (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.trim()).slice(0, MAX); };
+    const box = el('div', { class: 'cities', id: 'recentCities', role: 'group', 'aria-label': t('Zuletzt gesucht') });
+    $('cityChips').before(box);
+    const draw = () => {
+      const l = list();
+      box.hidden = !l.length;
+      box.innerHTML = `<span class="hint" aria-hidden="true">${esc(t('Zuletzt gesucht'))}</span>` + l.map(c => `<button type="button" data-city="${esc(c)}">${esc(c)}</button>`).join('');
+    };
+    // erst wenn Ergebnisse da sind: Tippfehler und nicht gefundene Orte kommen nicht in die Liste
+    addEventListener('staymatch:render', () => {
+      const d = A.data(), city = d && d.label.trim().slice(0, 80);
+      if (!city || (list()[0] || '') === city) return;
+      st.set(KEY, [city, ...list().filter(x => key(x) !== key(city))].slice(0, MAX)); draw();
+    });
+    box.onclick = $('cityChips').onclick; // gleiches Verhalten wie die beliebten Ziele: übernehmen und suchen
+    draw();
+  }
+
   // ---------- Formular: Wünsche aus einem Satz, Interessen in eigenen Worten, eigene Orte ----------
   const wishBox = $('wishes');
   const L = { // Texte vorab übersetzen (und für Attribute escapen), damit das Template unten ohne Sprachtext auskommt
