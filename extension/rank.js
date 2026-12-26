@@ -163,11 +163,25 @@
   // Schlafplätze: getypte Betten (Doppelbett = 2) wenn bekannt, sonst Bettenzahl. Schlafzimmer zählen NICHT als Betten.
   // R7 E: ownBed = jede Person will ein eigenes Bett (Freundesgruppen): dann zählt die Bettenzahl, Doppelbett = 1
   // R7-579: kids = Kinder der Airbnb-Suche (dort 2 bis 12 Jahre): zwei dürfen sich auch bei „eigenes Bett“ ein Doppelbett teilen
-  function bedScore(l, people, ownBed, kids) {
+  function bedScore(l, people, ownBed, kids, couples) {
     if (!people) return null;
     // R6-94: die Höchstzahl an Gästen ist die Obergrenze; reichen die Gäste und sind die Betten unbekannt, passt es
     if (l.maxGuests != null && l.maxGuests < people) return 0.25;
+    if (couples && people === 4 && !ownBed) {
+      if (couplesGap(l)) return 0.25;
+      if (l.bedrooms >= 2 && l.bedKinds?.double >= 2) return 1;
+    }
     return byBeds(l, people, ownBed, kids) ?? (l.maxGuests >= people && !(ownBed && people >= 2) ? 1 : null);
+  }
+  // R7-569: zwei Paare brauchen zwei Doppelbetten in zwei Schlafzimmern. 'rooms' | 'beds' | null (passt oder unbekannt).
+  // Türen lassen sich aus den Zahlen nicht prüfen (Durchgangszimmer meldet extras.passRoom auf der Unterkunftsseite).
+  function couplesGap(l) {
+    if (l.bedrooms != null && l.bedrooms < 2) return 'rooms';
+    if (l.beds != null && l.beds < 2) return 'beds';
+    const k = l.bedKinds;
+    // Nur wenn jedem Bett eine Art zugeordnet ist, sagt die Zahl der Doppelbetten etwas aus
+    if (k && (k.double || 0) < 2 && Object.values(k).reduce((s, v) => s + v, 0) >= (l.beds ?? 0)) return 'beds';
+    return null;
   }
   function byBeds(l, people, ownBed, kids) {
     if (ownBed && people >= 2) {
@@ -419,7 +433,7 @@
   // R7-112: je Wunsch die Kennungen der Warnungen aus hints.js (unabhängig von der Sprache)
   const REVIEW_WISHES = {
     quiet: reviewWish('rank.rw.quiet', ['laut', 'thinwalls', 'Baustelle', 'earplugs', 'ruhig', 'Klimaanlage laut']),
-    clean: reviewWish('rank.rw.clean', ['schmutzig', 'sauber']),
+    clean: reviewWish('rank.rw.clean', ['schmutzig', 'sauber', 'Geruch/Feuchtigkeit']),
     wifi: reviewWish('rank.rw.wifi', ['WLAN', 'WLAN defekt']),
     aircon: reviewWish('rank.rw.aircon', ['noac', 'Klimaanlage laut']),
     stairs: reviewWish('rank.rw.stairs', ['Treppen', 'noelevator']),
@@ -627,7 +641,7 @@
       // ohne Nächtezahl bei Nachtpreis: nur mit Budget pro Nacht vergleichbar (Direkt-Modus), sonst kein Preis-Teil
       price: priceBlocked || l.monthly ? null : noBudget ? relative : total != null ? priceScore(total, budget, lux) : (!l.isTotal && ctx.budgetPerNight ? priceScore(l.totalPrice, ctx.budgetPerNight, lux) : null),
       wishes: wish.value,
-      beds: solo ? null : bedScore(l, people, ctx.ownBed, ctx.children), // eine Person: keine Betten-Wertung
+      beds: solo ? null : bedScore(l, people, ctx.ownBed, ctx.children, ctx.couples), // eine Person: keine Betten-Wertung
       taste: tasteScore({ ...l, nights: ctx.nights }, ctx.taste),
     };
     // R6-108: Ein Nettopreis („zzgl. Steuern“) im Budget belegt nichts, der Endpreis ist höher. Über dem Budget zählt er weiter.
@@ -762,6 +776,8 @@
     if (Math.abs(offPct) >= 5) info.push(t(offPct < 0 ? 'rank.price.belowMedian' : 'rank.price.aboveMedian', { pct: Math.abs(offPct) }));
     if (ctx.ratingMedian && l.rating != null && (l.reviewCount || 0) >= 5 && l.rating < ctx.ratingMedian - 0.1) info.push(t('rank.rating.below', { r: sepNum(l.rating, 2), m: sepNum(ctx.ratingMedian, 2) }));
     if (people === 2 && l.bedKinds && !l.bedKinds.double && (l.bedKinds.single || 0) >= 2) { warn.push(t('rank.singles')); short.warn.push(t('rank.singlesShort')); }
+    const gap = ctx.couples && people === 4 && !ctx.ownBed ? couplesGap(l) : null;
+    if (gap) { warn.push(t('rank.couples.' + gap)); short.warn.push(t('rank.couplesShort')); }
     if (assumption) info.push(assumption);
     if (ctx.seen?.has(l.id)) info.push(from('room', t('rank.seen')));
     if (disliked) warn.push(from('note', t('rank.disliked')));
@@ -965,7 +981,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, borderText, ratingScore, bayesStars, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
+    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, borderText, ratingScore, bayesStars, PRICE_OK, priceScore, bedScore, couplesGap, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
     weightsFor, buildTaste, dropTaste, learnedKinds, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, potBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
