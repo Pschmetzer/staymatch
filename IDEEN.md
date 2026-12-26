@@ -821,7 +821,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 680. 🟠 Web Share API auf dem Handy (natives Teilen-Menü) statt nur Zwischenablage. (S) Status: PR [dc-task:2553525747]
 681. 🟠 QR-Code für den Teilen-Link, zum Zeigen am Tisch. (S) Status: PR [dc-task:1447597839]
 682. 🟠 Ergebnis im Teilen-Link mitschicken (Top 8 mit Werten), damit Empfänger nicht wieder eine Minute auf OpenStreetMap warten. (S) Status: PR [dc-task:1988123944]
-683. 🟠 Versionsfeld im Link (`v:1`), damit alte Links nach einer Formatänderung lesbar bleiben. (S)
+683. 🟠 Versionsfeld im Link (`v:1`), damit alte Links nach einer Formatänderung lesbar bleiben. (S) Status: PR (Feld `ver`, weil `v` schon die Stimmen trägt) [dc-task:1220215072]
 684. 🟠 Link komprimieren (`CompressionStream`), weil 20 Personen lange Adressen ergeben. (S)
 685. 🟠 Hinweis beim Teilen: „Nur Vornamen oder Spitznamen eintragen, der Link ist für alle lesbar.“ (S)
 686. 🟠 Konfetti, wenn alle Personen über 70 liegen. (S)

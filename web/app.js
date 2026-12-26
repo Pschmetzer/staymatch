@@ -1600,7 +1600,7 @@ function showShared(s) {
     $('status').textContent = t('Reise aus dem Link geladen. Die Suche startet gleich, du kannst dich danach selbst eintragen.');
     if (sharedPast) $('status').textContent += ' ' + t('Die Reisedaten im Link lagen in der Vergangenheit, wir haben Standarddaten eingesetzt.');
     if ($('city').value.trim()) setTimeout(() => run(), 0);
-  } else { showAlert(t('Der Link ist beschädigt oder zu alt.')); }
+  } else { showAlert(t('Der Link ist beschädigt oder neuer als diese Seite. Lade die Seite neu.')); }
 }
 openShared();
 window.addEventListener('hashchange', () => {

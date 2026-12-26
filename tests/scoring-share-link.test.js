@@ -33,3 +33,19 @@ test('Nächte: Zeitumstellung (23 und 25 Stunden) verschiebt die Zahl nicht', ()
   assert.equal(SM.nights('2027-03-28T00:00:00', '2027-03-29T00:00:00'), 1, 'lokale Zeiten, 23 Stunden');
   assert.equal(SM.nights('2027-10-31T00:00:00', '2027-11-01T00:00:00'), 1, 'lokale Zeiten, 25 Stunden');
 });
+
+// IDEEN 683: Versionsfeld im Link
+const raw = h => JSON.parse(Buffer.from(h, 'base64url').toString());
+const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+
+test('Teilen-Link: trägt ver:1; Links ohne Versionsfeld bleiben lesbar', () => {
+  const o = raw(SM.shareEncode(state));
+  assert.equal(o.ver, 1);
+  delete o.ver;
+  assert.equal(SM.shareDecode(pack(o)).form.c, 'Zürich');
+});
+
+test('Teilen-Link: eine unbekannte Fassung wird nicht geraten', () => {
+  const o = raw(SM.shareEncode(state));
+  for (const ver of [2, '1', null, 0]) assert.equal(SM.shareDecode(pack({ ...o, ver })), null, String(ver));
+});

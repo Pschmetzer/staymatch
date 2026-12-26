@@ -637,6 +637,9 @@
 
   // ---- Teilen-Link: Zustand ↔ Text nach #t= (Base64url aus JSON, gepackt mit „z.“ davor; alles bleibt im Link) ----
   const MAX_LINK = 16384, MAX_JSON = 65536; // Text nach #t= (Zeichen) und entpackter Zustand (Bytes)
+  // Format des Zustands im Link (Feld „ver“; „v“ sind schon die Stimmen). Nur erhöhen, wenn sich die Bedeutung vorhandener Felder ändert,
+  // und dann die alte Fassung in fromShared weiter lesen. Neue Felder brauchen keine neue Nummer. Links ohne „ver“ sind Fassung 1.
+  const LINK_VERSION = 1;
   const linkOk = (h, re) => typeof h === 'string' && h.length <= MAX_LINK && re.test(h); // vor dem Dekodieren (R6-212)
   const toB64 = bytes => { let s = ''; for (const c of bytes) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -682,7 +685,7 @@
   const personBadge = (person, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${AVATARS.includes(person.av) ? person.av : escapeHtml(shortName(person.name))}</span>`;
   function shareEncode(st) {
     const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an } = st;
-    return b64.enc({ c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
+    return b64.enc({ ver: LINK_VERSION, c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
       p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
       fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined, // fv: gemerkte Viertel, ohne Namen (R6-210)
@@ -700,7 +703,7 @@
       const str = (v, n) => typeof v === 'string' ? C.cleanText(v).slice(0, n) : '';
       const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
       const shortVal = v => (typeof v === 'string' || typeof v === 'number') && String(v).length <= 8 ? String(v) : ''; // Auswahlwerte: kurz, nur Text/Zahl
-      if (!s || !Array.isArray(s.p) || !s.p.length || s.p.length > 30) return null;
+      if (!s || (s.ver !== undefined && s.ver !== LINK_VERSION) || !Array.isArray(s.p) || !s.p.length || s.p.length > 30) return null; // neuere Fassung: nicht raten
       const keys = Object.keys(CATEGORIES); // ältere Links haben weniger Regler: fehlende bleiben weg (cleanWeights ergänzt)
       const people = s.p.filter(Array.isArray).map(([n, ty, c, v, t2, times, mu, soft, mix, av]) => cleanPerson({
         times, mix, av,
