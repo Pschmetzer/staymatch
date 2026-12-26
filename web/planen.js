@@ -610,11 +610,53 @@
     },
   });
 
+  // ---------- Gemeinsame Lieblingsorte (IDEEN 802) ----------
+  cleaners.push((s, plan) => {
+    plan.tips = withIds(s.tips, 40).map(x => ({ id: x.id, name: str(x.name, 60), note: str(x.note, 100), by: ID.test(x.by) ? x.by : '', place: str(x.place, 300) }));
+  });
+  const SVG = 'http://www.w3.org/2000/svg';
+  const s = (tag, attrs, ...kids) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; };
+  // Lageskizze ohne Kacheln und ohne Netz: nur die Punkte zueinander, Norden oben
+  function sketch(points) {
+    const W = 320, H = 220, M = 18, k = Math.cos(points[0].lat * Math.PI / 180);
+    const xs = points.map(p => p.lon * k), ys = points.map(p => -p.lat), x0 = Math.min(...xs), y0 = Math.min(...ys), dx = Math.max(...xs) - x0, dy = Math.max(...ys) - y0;
+    const f = Math.min((W - 2 * M) / (dx || 1), (H - 2 * M) / (dy || 1));
+    return s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'tipmap', role: 'img', 'aria-label': say(`Lageskizze mit ${points.length} Orten, Norden oben`, `Sketch of ${points.length} places, north up`) },
+      ...points.map((p, i) => {
+        const x = dx ? W / 2 + (xs[i] - x0 - dx / 2) * f : W / 2, y = dy ? H / 2 + (ys[i] - y0 - dy / 2) * f : H / 2;
+        return s('a', { href: C.osmLink(p), target: '_blank', rel: 'noopener noreferrer' }, s('title', {}, `${p.n}. ${p.name}`), s('circle', { cx: x, cy: y, r: 10 }), s('text', { x, y: y + 4, 'text-anchor': 'middle' }, String(p.n)));
+      }));
+  }
+  sections.push({
+    id: 'tipps', title: say('Unsere Lieblingsorte', 'Our favourite places'),
+    form(el) {
+      el.append(h('p', { class: 'hint' }, say('Tragt vor Ort eure Tipps ein. Teilen geht über den Link unten: Wer ihn öffnet, bekommt eure Orte zu seinen dazu. Für die Karte Koordinaten oder einen Kartenlink einfügen (in Google Maps lange auf den Ort drücken; Kurzlinks gehen nicht).',
+        'Add tips while you are there. Share with the link below: whoever opens it gets your places added to theirs. For the map, paste coordinates or a map link (long-press the spot in Google Maps; short links do not work).')),
+        h('ul', { class: 'rows' }, plan.tips.map((t, i) => h('li', {},
+          field(say('Ort', 'Place'), input(`tp-${t.id}`, t, 'name', { maxlength: 60 })),
+          field(say('Warum', 'Why'), input(`to-${t.id}`, t, 'note', { maxlength: 100 })),
+          field(say('Tipp von', 'Tip by'), select(`tb-${t.id}`, t, 'by', [['', '–'], ...plan.people.map(p => [p.id, nameOf(p), p.id])])),
+          field(say('Kartenlink oder Koordinaten', 'Map link or coordinates'), h('input', { id: `tl-${t.id}`, value: t.place, autocomplete: 'off', maxlength: 300, placeholder: '41.403, 2.174', oninput: ev => { t.place = ev.target.value.slice(0, 300); changed(); } })),
+          button('✕', () => { plan.tips.splice(i, 1); changed(true); }, { 'aria-label': say(`Tipp ${i + 1} entfernen`, `Remove tip ${i + 1}`) })))),
+        h('p', {}, button(say('+ Tipp', '+ Tip'), () => { plan.tips.push({ id: uid(), name: '', note: '', by: '', place: '' }); changed(true); }, { id: 'addTip', disabled: plan.tips.length >= 40 })));
+    },
+    out(el) {
+      const tips = plan.tips.filter(t => t.name).map((t, i) => ({ ...t, ...C.parsePoint(t.place), n: i + 1 }));
+      if (!tips.length) { el.append(say('Noch keine Tipps.', 'No tips yet.')); return; }
+      const points = tips.filter(t => t.lat !== undefined);
+      if (points.length) el.append(sketch(points));
+      el.append(h('ol', {}, tips.map(t => h('li', {},
+        t.lat !== undefined ? h('a', { href: C.osmLink(t), target: '_blank', rel: 'noopener noreferrer' }, t.name) : h('strong', {}, t.name),
+        t.note ? ` – ${t.note}` : '', byId(t.by) ? [' (', who(byId(t.by)), ')'] : '',
+        t.place && t.lat === undefined ? h('span', { class: 'hint' }, say(' · Ort nicht erkannt', ' · location not recognised')) : null))));
+    },
+  });
+
   // ---------- Rahmen: speichern, teilen, zeichnen ----------
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
   const fromHash = hash => {
-    if (!hash.startsWith('#p=') || hash.length > 20000) return null;
+    if (!hash.startsWith('#p=') || hash.length > 60000) return null;
     try { const j = JSON.parse(decodeURIComponent(hash.slice(3))); return j && typeof j === 'object' && !Array.isArray(j) ? clean(j) : null; } catch { return null; }
   };
   const link = () => `${location.origin}${location.pathname}#p=${encodeURIComponent(JSON.stringify(plan))}`;

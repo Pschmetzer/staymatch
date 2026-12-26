@@ -96,3 +96,20 @@ test('801: Aufgaben reihum auf die Personen', { skip }, () => {
   assert.equal(who.keys, 'b');
   assert.deepEqual(['a', 'b'].map(id => Object.values(who).filter(x => x === id).length).sort(), [4, 5]);
 });
+
+test('802: Orte aus Koordinaten und Kartenlinks', () => {
+  const want = { lat: 41.403, lon: 2.174 };
+  for (const text of ['41.403, 2.174', 'https://www.openstreetmap.org/?mlat=41.403&mlon=2.174#map=17/1/1', 'https://www.openstreetmap.org/#map=17/41.403/2.174',
+    'https://www.google.com/maps/place/X/@41.5,2.3,17z/data=!3d41.403!4d2.174', 'https://maps.google.com/?q=41.403%2C2.174']) assert.deepEqual(C.parsePoint(text), want, text);
+  for (const text of ['', 'bei der Kirche', '95, 2', 'https://maps.app.goo.gl/abc']) assert.equal(C.parsePoint(text), null, text);
+});
+
+test('802: Tipps erscheinen auf der Skizze und kommen über den Link dazu', { skip }, () => {
+  const mine = { id: 'trip1', people: [{ id: 'a', name: 'Lena' }], tips: [{ id: 't1', name: '<b>Bar</b>', by: 'a', place: '41.40, 2.17' }] };
+  const shared = { id: 'trip1', people: [{ id: 'a', name: 'Lena' }], tips: [{ id: 't2', name: 'Eisdiele', note: 'Pistazie', place: 'um die Ecke' }] };
+  const p = planen({ plan: mine, hash: '#p=' + encodeURIComponent(JSON.stringify(shared)) });
+  assert.deepEqual(p.stored().tips.map(t => t.id), ['t1', 't2']);
+  assert.equal(p.doc.querySelectorAll('.tipmap circle').length, 1);
+  assert.match(p.out('tipps'), /<b>Bar<\/b> \(Lena\).*Eisdiele – Pistazie · Ort nicht erkannt/);
+  assert.equal(p.doc.querySelector('#out-tipps b'), null);
+});

@@ -304,6 +304,7 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
       rooms: byId(mine.rooms, shared.rooms).slice(0, 12),
       costs: byId(mine.costs, shared.costs),
       tasks: byId(mine.tasks, shared.tasks),
+      tips: byId(mine.tips, shared.tips).slice(0, 40),
       pack: mine.pack, // jede Person packt für sich
       arrive: { done: { ...mine.arrive?.done, ...shared.arrive?.done } },
       leave: { who: { ...mine.leave?.who, ...filled(shared.leave?.who) }, done: { ...mine.leave?.done, ...shared.leave?.done } },
@@ -396,7 +397,20 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
     return out;
   }
 
-  const api = { share, meetBars, osmLink, extraNight, stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  // Ort aus Text: „41.40, 2.17“ oder ein Kartenlink (OpenStreetMap: mlat/mlon oder #map=, Google Maps: !3d!4d, ?q=, @). null, wenn nichts passt.
+  function parsePoint(text) {
+    const s = String(text || '').trim(), N = '(-?\\d{1,3}(?:\\.\\d+)?)', sep = '(?:,|%2C)\\s*';
+    const tries = [`[?&]mlat=${N}&mlon=${N}`, `!3d${N}!4d${N}`, `[?&](?:q|query|ll)=${N}${sep}${N}`, `@${N},${N}`, `#map=\\d+/${N}/${N}`, `^${N}\\s*[,;]\\s*${N}$`];
+    for (const re of tries) {
+      const m = s.match(new RegExp(re));
+      if (!m) continue;
+      const lat = Number(m[1]), lon = Number(m[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+    }
+    return null;
+  }
+
+  const api = { parsePoint, share, meetBars, osmLink, extraNight, stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
