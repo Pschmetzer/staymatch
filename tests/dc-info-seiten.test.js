@@ -21,3 +21,16 @@ test('Info-Seiten: je Sprache eine Seite, Sitemap, llms.txt, Link auf der Hilfe-
     assert.ok(en.includes(`href="/en/${p.en.slug}"`), p.en.slug);
   }
 });
+
+test('R7-739: Ostern stimmt, jede Stadt hat Land, Klima und Feiertage; Stadtseiten verlinken', async () => {
+  const { easter, COUNTRY, holidaysOf } = await import('../scripts/holidays.mjs');
+  for (const [y, d] of [[2025, '2025-04-20'], [2026, '2026-04-05'], [2027, '2027-03-28']]) assert.equal(new Date(easter(y)).toISOString().slice(0, 10), d);
+  const html = read('reisezeit.html');
+  for (const f of fs.readdirSync(path.join(web, 'staedte'))) {
+    const key = f.replace('.html', '');
+    assert.ok(COUNTRY[key] && holidaysOf(COUNTRY[key], 2027).length >= 7, key);
+    assert.ok(html.includes(`id="${key}"`), key);
+    assert.ok(read(`staedte/${f}`).includes(`href="/reisezeit#${key}"`), key);
+  }
+  assert.ok(!/<dd>keine<\/dd>\s*<dt>Heiß[\s\S]{0,80}<dd>keine<\/dd>\s*<dt>Kalt[^<]*<\/dt><dd>keine/.test(html), 'Klimatabelle greift');
+});

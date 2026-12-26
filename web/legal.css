@@ -59,6 +59,7 @@ footer p{margin:0 0 10px}footer ul.nav{display:flex;flex-wrap:wrap;gap:6px 18px;
 .staedte main,.staedte header.site nav{max-width:1000px}
 .staedte footer{max-width:968px}
 /* Info-Seiten (scripts/info-pages.mjs) */
+.info .jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0}.info .jump li{margin:0}.info h2{scroll-margin-top:16px}
 .info .tw{overflow-x:auto;margin:14px 0}
 .info table{border-collapse:collapse;font-size:14px;width:100%}
 .info th,.info td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;color:var(--text)}

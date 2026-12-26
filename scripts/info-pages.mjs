@@ -1,5 +1,12 @@
 // Inhalte der statischen Info-Seiten (DE und EN). Gerendert von build-city-pages.mjs, das auch die Sitemap schreibt.
 // body ist vertrauenswürdiges HTML aus dieser Datei (keine Fremddaten).
+import { createRequire } from 'node:module';
+import { COUNTRY, holidaysOf } from './holidays.mjs';
+
+const require = createRequire(import.meta.url);
+require('../extension/extras.js');
+const { climateNeed } = globalThis.StayMatchExtras;
+
 export const INFO_PAGES = [];
 
 // R7-736: Werkzeugvergleich. Nur, was die Projekte selbst schreiben; Zitate wörtlich, Stand RETRIEVED.
@@ -95,4 +102,41 @@ ${worksheet(false)}
 <li>Maximin protects the worst off but gives a single person a lot of power. Someone giving 0 everywhere makes all minima equal, so in the mixed score only the mean decides.</li>
 </ol></details>
 <p class="noprint">Try it yourself: in the <a href="/en/app">neighborhood finder</a> you can set up a group with its own wishes and move the fairness slider.</p>` },
+});
+
+// R7-739: Reisezeit je Stadt aus der groben Klimatabelle des Plugins (extension/extras.js) und den Feiertagen (holidays.mjs)
+export const HOLIDAY_YEAR = 2027;
+const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+export function seasonOf([lat, lon]) {
+  const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const need = m => climateNeed(lat, lon, m);
+  return { mild: all.filter(m => !need(m)), hot: all.filter(m => need(m) === 'ac'), cold: all.filter(m => need(m) === 'heating') };
+}
+const seasons = de => ({ cities }) => {
+  const loc = de ? 'de-DE' : 'en-GB';
+  const month = m => new Date(Date.UTC(2000, m - 1, 1)).toLocaleDateString(loc, { month: 'long', timeZone: 'UTC' });
+  const day = t => new Date(t).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const months = l => (l.length ? l.map(month).join(', ') : (de ? 'keine' : 'none'));
+  const name = c => (de ? c.name : c.enName);
+  const list = cities.slice().sort((a, b) => name(a).localeCompare(name(b), loc));
+  const jump = `<ul class="jump noprint">${list.map(c => `<li><a href="#${c.slug}">${esc(name(c))}</a></li>`).join('')}</ul>`;
+  return jump + list.map(c => {
+    const s = seasonOf(c.center);
+    return `<section aria-labelledby="${c.slug}"><h2 id="${c.slug}">${esc(name(c))}</h2>
+<dl><dt>${de ? 'Angenehm (weder heiß noch kalt)' : 'Comfortable (neither hot nor cold)'}</dt><dd>${months(s.mild)}</dd>
+<dt>${de ? 'Heiß (Klimaanlage wichtig)' : 'Hot (air conditioning matters)'}</dt><dd>${months(s.hot)}</dd>
+<dt>${de ? 'Kalt (Heizung wichtig)' : 'Cold (heating matters)'}</dt><dd>${months(s.cold)}</dd>
+<dt>${de ? `Feiertage ${HOLIDAY_YEAR}` : `Public holidays ${HOLIDAY_YEAR}`}</dt><dd>${holidaysOf(COUNTRY[c.slug], HOLIDAY_YEAR).map(day).join(' · ')}</dd></dl>
+<p><a href="${de ? `/staedte/${c.slug}` : `/en/cities/${c.enSlug}`}">${de ? `Beste Viertel in ${esc(c.name)}` : `Best neighborhoods in ${esc(c.enName)}`}</a></p></section>`;
+  }).join('\n');
+};
+INFO_PAGES.push({
+  de: { slug: 'reisezeit', title: 'Beste Reisezeit je Stadt: Monate und Feiertage · StayMatch', h1: 'Beste Reisezeit je Stadt',
+    desc: 'Wann ist es angenehm, heiß oder kalt? Grobe Monatsübersicht und landesweite Feiertage für die StayMatch-Städte.',
+    intro: '<p>Grobe Richtwerte, keine Messdaten: heiß heißt Tageshöchstwerte im Mittel ab etwa 28 °C, kalt bis etwa 10 °C. Regen, Preise und Andrang sind nicht berücksichtigt. Die Feiertage sind die landesweiten (in Zürich die üblichen), ohne regionale und städtische; bitte vor der Reise amtlich prüfen. An Feiertagen haben Läden oft geschlossen.</p>',
+    body: seasons(true) },
+  en: { slug: 'when-to-go', title: 'Best time to visit by city: months and holidays · StayMatch', h1: 'Best time to visit, city by city',
+    desc: 'When is it comfortable, hot or cold? A rough month overview and national public holidays for the StayMatch cities.',
+    intro: '<p>Rough guide values, not measurements: hot means average daily highs from about 28 °C, cold up to about 10 °C. Rain, prices and crowds are not considered. Holidays are the national ones (in Zurich the usual ones), without regional and local days; please check official sources before you travel. Shops are often closed on holidays.</p>',
+    body: seasons(false) },
 });

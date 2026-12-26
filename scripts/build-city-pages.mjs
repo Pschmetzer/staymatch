@@ -270,6 +270,7 @@ ${ctaTop}
 ${simpleSection(name, r)}
 ${sections}
 ${faqHtml(faq, 'de')}
+<p><a href="/reisezeit#${key}">Beste Reisezeit und Feiertage für ${esc(name)}</a></p>
 <p class="ctas"><a class="cta" href="${esc(appUrl)}">Eigene Gruppe in ${esc(name)} vergleichen</a><a class="cta alt" href="/#plugin">Unterkünfte dort bewerten: Plugin holen</a></p>
 <section id="gerechnet"><h2>So wurde gerechnet</h2>
 <ol>
@@ -381,6 +382,7 @@ ${simple}
 </section>
 ${sections}
 ${faqHtml(faq, 'en')}
+<p><a href="/en/when-to-go#${key}">Best time to visit ${esc(name)} and public holidays</a></p>
 <p class="ctas"><a class="cta" href="${esc(appUrl)}">Compare your own group in ${esc(name)}</a><a class="cta alt" href="/en#plugin">Rate listings there: get the plugin</a></p>
 <section id="gerechnet"><h2>How this was calculated</h2>
 <ol>
@@ -470,7 +472,7 @@ ${cards}
 }
 
 // Statische Info-Seite /<slug> und /en/<slug> (Inhalt aus info-pages.mjs)
-export function renderInfo(lang, page) {
+export function renderInfo(lang, page, ctx = {}) {
   const de = lang === 'de', p = page[lang];
   const deUrl = `${BASE}/${page.de.slug}`, enUrlInfo = `${BASE}/en/${page.en.slug}`, url = de ? deUrl : enUrlInfo;
   const ld = page.ld ? `\n<script type="application/ld+json">${JSON.stringify(page.ld(lang, url)).replace(/</g, '\\u003c')}</script>` : '';
@@ -495,7 +497,7 @@ export function renderInfo(lang, page) {
 ${siteHead(lang)}
 <main id="inhalt">
 <h1>${esc(p.h1)}</h1>
-${p.body}
+${p.intro || ''}${typeof p.body === 'function' ? p.body(ctx) : p.body}
 </main>
 <footer><ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/hilfe' : '/en/help'}">${de ? 'Hilfe' : 'Help'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
 <p>${de ? 'Nicht mit Airbnb verbunden; Airbnb ist eine Marke der Airbnb, Inc.' : 'Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.'}</p></footer>
@@ -567,8 +569,8 @@ export function build({ check = false } = {}) {
   put(path.join(web, 'staedte.html'), renderOverview('de', items), 'staedte.html');
   put(path.join(web, 'en', 'cities.html'), renderOverview('en', items.slice().sort((a, b) => a.c.enName.localeCompare(b.c.enName))), 'en/cities.html');
   for (const page of INFO_PAGES) {
-    put(path.join(web, page.de.slug + '.html'), renderInfo('de', page), page.de.slug);
-    put(path.join(web, 'en', page.en.slug + '.html'), renderInfo('en', page), 'en/' + page.en.slug);
+    put(path.join(web, page.de.slug + '.html'), renderInfo('de', page, { cities }), page.de.slug);
+    put(path.join(web, 'en', page.en.slug + '.html'), renderInfo('en', page, { cities }), 'en/' + page.en.slug);
   }
   put(path.join(web, 'sitemap.xml'), renderSitemap(cities), 'sitemap.xml');
   put(path.join(web, 'llms.txt'), renderLlms(cities), 'llms.txt');

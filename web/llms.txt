@@ -9,6 +9,7 @@
 - [Datenschutz](https://staymatch.pro/datenschutz)
 - [Erweiterungen für die Unterkunftssuche im Vergleich](https://staymatch.pro/werkzeugvergleich) ([English](https://staymatch.pro/en/compare-tools))
 - [Arbeitsblatt: Wohin auf Klassenfahrt?](https://staymatch.pro/arbeitsblatt-fairness) ([English](https://staymatch.pro/en/worksheet-fairness))
+- [Beste Reisezeit je Stadt](https://staymatch.pro/reisezeit) ([English](https://staymatch.pro/en/when-to-go))
 
 ## Städte (beste Viertel je Reisetyp)
 - [Amsterdam](https://staymatch.pro/staedte/amsterdam) ([English](https://staymatch.pro/en/cities/amsterdam)), Datenstand 2026-11-13

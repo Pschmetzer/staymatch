@@ -62,6 +62,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en/worksheet-fairness"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://staymatch.pro/arbeitsblatt-fairness"/>
   </url>
+  <url><loc>https://staymatch.pro/reisezeit</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://staymatch.pro/reisezeit"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en/when-to-go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://staymatch.pro/reisezeit"/>
+  </url>
+  <url><loc>https://staymatch.pro/en/when-to-go</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://staymatch.pro/reisezeit"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en/when-to-go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://staymatch.pro/reisezeit"/>
+  </url>
   <url><loc>https://staymatch.pro/staedte/amsterdam</loc><lastmod>2026-11-13</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://staymatch.pro/staedte/amsterdam"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://staymatch.pro/en/cities/amsterdam"/>
