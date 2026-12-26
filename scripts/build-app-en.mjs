@@ -124,7 +124,7 @@ export function buildEn(srcHtml, dict) {
   // Wörterbücher für die englischen Texte der Skripte direkt nach i18n.js laden
   const i18nTag = '<script src="/i18n.js" defer></script>';
   if (!html.includes(i18nTag)) missing.add('Skript: ' + i18nTag + ' fehlt in web/app.html');
-  html = html.replace(i18nTag, i18nTag + ['scoring', 'app', 'extra'].map(p => `\n<script src="/i18n-en-${p}.js" defer></script>`).join(''));
+  html = html.replace(i18nTag, i18nTag + ['scoring', 'app', 'extra', 'way'].map(p => `\n<script src="/i18n-en-${p}.js" defer></script>`).join(''));
   if (!/<link rel="alternate" hreflang="en"/.test(html)) missing.add('hreflang-Links fehlen in web/app.html');
   if (!/class="lang"/.test(html)) missing.add('Sprachumschalter (class="lang") fehlt in web/app.html');
   const unused = Object.keys(map).filter(k => !used.has(k));

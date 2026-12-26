@@ -6,6 +6,7 @@ body{max-width:560px;margin:24px auto;padding:0 16px;font:14px/1.5 system-ui;col
 h1{font-size:18px} h2{font-size:15px;margin:22px 0 4px} section{border-top:1px solid #e4e2dc;margin-top:18px} select{font:inherit} h1 span{color:var(--accent)} .muted{color:#6b6b70;font-size:12px}
 button,input{font:inherit} button{padding:6px 12px;border:1px solid #ccc;border-radius:8px;background:none;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#cal table{border-collapse:collapse;width:100%} #cal th,#cal td{border:1px solid #8884;padding:3px;text-align:center;vertical-align:top;font-size:12px} #cal td b{display:block} #cal td.low{background:#2e9e5b33} #cal td.high{background:#d0503033} #calNights{width:4em}
 @media (prefers-color-scheme: dark){body{background:#1e1e22;color:#f2f2f4}.muted{color:#a0a0a8}button{border-color:#34343a}}
 </style></head>
 <body>
@@ -20,6 +21,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <label><input type="checkbox" id="remind"> <span data-i18n="opts.remind">Erinnerung am Tag vor Ablauf der kostenlosen Stornierung</span></label>
 <p class="muted" data-i18n="opts.rem.note">Dafür fragt Chrome einmalig nach „Benachrichtigungen“. Die Erinnerung entsteht lokal auf diesem Gerät, es wird nichts gesendet.</p>
 <button id="icsBtn" data-i18n="opts.icsBtn">Etappen als Kalender-Datei (.ics) laden</button> <span id="remInfo" class="muted" role="status"></span></section>
+<section id="cal"><h2 data-i18n="cal.h">Preis-Kalender</h2>
+<p class="muted" data-i18n="cal.note">Median je Nacht aus deinen eigenen Airbnb-Suchen mit Reisedaten, je Suchort (Viertel oder Stadt) und Anreisetag. Preise ändern sich: gezeigt ist der Stand deiner letzten Suche.</p>
+<p id="calEmpty" class="muted" data-i18n="cal.empty">Noch keine Daten. Such auf Airbnb mit An- und Abreisedatum, dann füllt sich der Kalender.</p>
+<div id="calBody" hidden>
+<p><label><span data-i18n="cal.place">Ort:</span> <select id="calPlace"></select></label> <label><span data-i18n="cal.month">Monat:</span> <select id="calMonth"></select></label> <label><span data-i18n="cal.nights">Nächte:</span> <input id="calNights" type="number" min="1" max="30" value="4"></label></p>
+<div id="calOut" role="status" aria-live="polite"></div></div></section>
 <section id="imp"><h2 data-i18n="opts.imp.h">Merkliste importieren</h2>
 <p class="muted" data-i18n="opts.imp.note">Wähle eine Datei, die du mit „JSON“ im StayMatch-Popup gesichert hast. Vorhandene Unterkünfte werden zusammengeführt: Notiz, Stimme und Besuche gehen nicht verloren, der neuere Stand gewinnt. Alles bleibt in diesem Browser.</p>
 <p><input type="file" id="file" accept="application/json,.json" aria-label="Datei wählen" data-i18n-attr="aria-label:opts.imp.file"></p>
@@ -44,5 +51,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <script src="reminders.js"></script>
 <script src="retention.js"></script>
 <script src="import.js"></script>
+<script src="pricecal.js"></script>
 <script src="options.js"></script>
 </body></html>

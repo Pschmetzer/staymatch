@@ -315,7 +315,7 @@ Ideen dazu:
 263. 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M)
 264. 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S)
 265. 🟢 Supermarkt-Liste für die Ankunft. (S)
-266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S)
+266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S) Status: PR – Abschnitt „Ankunft & Sicherheit“ im Viertel-Finder (`web/app-way.js`) [dc-task:1816524706]
 267. 🟢 Sprach-Spickzettel für die Gruppe. (S)
 268. 🟢 Trinkgeld- und Benimm-Regeln je Land. (S)
 269. 🟢 Lokale Events im Zeitraum (Konzerte, Märkte, Fußballspiele). (M)
@@ -326,18 +326,18 @@ Ideen dazu:
 274. 🟢 Food-Touren und Kochkurse. (S)
 275. 🟢 Bootstouren/Wassersport an der Küste. (S)
 276. 🟢 Nachtbus/Nachtverkehr: Kommt die Party-Fraktion nachts heim? (M)
-277. 🟢 Sicherheits-Heimweg: gut beleuchtete, belebte Straßen. (L)
-278. 🟢 Flughafen-Transfer für die Gruppe (Taxi vs. Bahn vs. Shuttle). (S)
-279. 🟢 Gepäckaufbewahrung bei früher Ankunft. (S)
-280. 🟢 Itinerary als Kalender-Export (.ics). (S)
+277. 🟢 Sicherheits-Heimweg: gut beleuchtete, belebte Straßen. (L) Status: PR – „Heimweg: beleuchtet und belebt“ im Viertel-Finder, gerechnet aus OSM (`lit`, Straßenart, Lokale am Weg); keine Kriminalitätsdaten [dc-task:2234808190]
+278. 🟢 Flughafen-Transfer für die Gruppe (Taxi vs. Bahn vs. Shuttle). (S) Status: PR – Rechner im Viertel-Finder mit änderbaren, ungeprüften Richtwerten je Stadt [dc-task:2354340078]
+279. 🟢 Gepäckaufbewahrung bei früher Ankunft. (S) Status: PR – Schließfächer aus OSM und Suchlink im Viertel-Finder [dc-task:3959504343]
+280. 🟢 Itinerary als Kalender-Export (.ics). (S) Status: PR – Anreise, Abreise und eigene Termine als .ics im Viertel-Finder [dc-task:0639978639]
 
 ## 11. Unterkünfte und Preise 💶
 
-281. 🟢 Beste Reisezeit finden: Preis-Kalender je Viertel (Daten aus Plugin-Besuchen oder Partner-API). (L)
-282. 🟢 Flexible Daten: „irgendwann im Mai, 4 Nächte“ → günstigster Zeitraum. (L)
-283. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ → Städte-Ranking nach Gruppe und Budget. (L)
-284. 🟢 Städte-Vergleich: Barcelona vs. Lissabon vs. Prag für eure Gruppe. (M)
-285. 🟢 Gesamtkosten-Rechner (Unterkunft + Flug + Essen + Ausgehen pro Person). (M)
+281. 🟢 Beste Reisezeit finden: Preis-Kalender je Viertel (Daten aus Plugin-Besuchen oder Partner-API). (L) Status: PR – Preis-Kalender je Suchort in den Plugin-Optionen, aus den eigenen Suchen; keine Partner-API [dc-task:4047770793]
+282. 🟢 Flexible Daten: „irgendwann im Mai, 4 Nächte“ → günstigster Zeitraum. (L) Status: PR – im Preis-Kalender der Plugin-Optionen: günstigster beobachteter Zeitraum, Such-Links für die übrigen [dc-task:0077978588]
+283. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ → Städte-Ranking nach Gruppe und Budget. (L) Status: PR – `/vergleich` hatte das Gruppen-Ranking schon; neu sind Budget pro Person und geschätzte Kosten je Stadt [dc-task:3769328669]
+284. 🟢 Städte-Vergleich: Barcelona vs. Lissabon vs. Prag für eure Gruppe. (M) Status: PR – Direktvergleich von zwei oder drei Städten auf `/vergleich` (die Rangliste aller Städte gab es schon) [dc-task:3950649149]
+285. 🟢 Gesamtkosten-Rechner (Unterkunft + Flug + Essen + Ausgehen pro Person). (M) Status: PR – auf `/vergleich` je Stadt aufgeschlüsselt; Richtwerte ungeprüft, Flug selbst eingetragen [dc-task:3434272614]
 286. 🟢 Lebenshaltungs-Index (Bierpreis, Restaurantpreis) je Stadt. (M)
 287. 🟢 Unterkunft vs. Hotel-Vergleich (bei 5 Leuten oft Apartment günstiger, bei 2 Hotel). (M)
 288. 🟢 Hostel-Option für kleine Budgets. (S)

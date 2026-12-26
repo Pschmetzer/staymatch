@@ -5,6 +5,20 @@
   const I = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : null);
   if (!I) return;
   I.add('de', {
+    'cal.best': 'Günstigster Zeitraum für {n} Nächte',
+    'cal.price': 'ca. {total} gesamt ({med} je Nacht, Median)',
+    'cal.noWindow': 'Noch kein Zeitraum mit {n} Nächten beobachtet.',
+    'cal.open': 'Noch nicht angesehen. Öffne die Suche, dann zählt der Zeitraum mit:',
+    'cal.h': 'Preis-Kalender',
+    'cal.note': 'Median je Nacht aus deinen eigenen Airbnb-Suchen mit Reisedaten, je Suchort (Viertel oder Stadt) und Anreisetag. Preise ändern sich: gezeigt ist der Stand deiner letzten Suche.',
+    'cal.empty': 'Noch keine Daten. Such auf Airbnb mit An- und Abreisedatum, dann füllt sich der Kalender.',
+    'cal.place': 'Ort:',
+    'cal.month': 'Monat:',
+    'cal.nights': 'Nächte:',
+    'cal.noMonth': 'Für diesen Monat hast du an diesem Ort noch nichts gesucht.',
+    'cal.seen': 'Gesucht am {date} für {n} Nächte',
+    'cal.low': 'günstig',
+    'cal.high': 'teuer',
     'hints.l.sauber': 'sauber',
     'hints.l.location': 'Lage',
     'hints.l.Gastgeber': 'Gastgeber',
@@ -1392,6 +1406,20 @@
     //@@de@@
   });
   I.add('en', {
+    'cal.best': 'Cheapest period for {n} nights',
+    'cal.price': 'about {total} in total ({med} per night, median)',
+    'cal.noWindow': 'No period of {n} nights observed yet.',
+    'cal.open': 'Not looked at yet. Open the search and the period is included:',
+    'cal.h': 'Price calendar',
+    'cal.note': 'Median per night from your own Airbnb searches with travel dates, per searched place (area or city) and arrival day. Prices change: this shows your latest search.',
+    'cal.empty': 'No data yet. Search on Airbnb with arrival and departure dates and the calendar fills up.',
+    'cal.place': 'Place:',
+    'cal.month': 'Month:',
+    'cal.nights': 'Nights:',
+    'cal.noMonth': 'You have not searched this place for this month yet.',
+    'cal.seen': 'Searched on {date} for {n} nights',
+    'cal.low': 'cheap',
+    'cal.high': 'dear',
     'hints.l.sauber': 'clean',
     'hints.l.location': 'location',
     'hints.l.Gastgeber': 'host',

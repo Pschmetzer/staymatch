@@ -4,6 +4,14 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Ankunft, Reisezeit und Städtewahl (IDEEN 266, 277–285)
+- Viertel-Finder, neuer Abschnitt „Ankunft & Sicherheit“: Notrufnummern, Apotheken und Krankenhäuser, Heimweg über beleuchtete Straßen (laut OpenStreetMap, ohne Sicherheitsgarantie), Flughafen-Transfer für die Gruppe, Schließfächer, Kalender-Datei (.ics).
+- Plugin-Optionen: Preis-Kalender je Suchort aus den eigenen Suchen und günstigster beobachteter Zeitraum für eine Zahl von Nächten.
+- Städtevergleich: Budget und geschätzte Kosten pro Person je Stadt, zwei oder drei Städte direkt nebeneinander. Die Kostenwerte sind grobe, ungeprüfte Richtwerte.
+## [Unveröffentlicht] - 2026-12-26
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Betten aus strukturierten Daten, Ruhe-Schätzung (R8-A28, R8-B7)
 - Plugin: Fehlen Betten, Räume oder Ausstattung im sichtbaren Seitentext, liest es sie aus den strukturierten Daten der Seite.
 - Viertel-Finder: Die Ruhe-Schätzung zählt Bars und Clubs bis 300 m eigens mit.
@@ -64,7 +72,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Viertel-Finder: Unter „In der Nähe“ stehen Sehenswürdigkeiten zuerst, Cafés ohne Wikidata-Eintrag hinter Parks und Stränden.
 - Viertel-Finder: Die Ortssuche fragt die Sprache so ab wie die vorab geladenen Städte.
 - Plugin: Nach dem Abreisetag wird die gespeicherte Reise gelöscht, auch ohne neuen Besuch der Website.
-
 ### Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)
 - Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.
 - Plugin: Beim ersten Panel erklären drei kurze Hinweise Punkte, Chips und Merken.

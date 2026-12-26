@@ -290,3 +290,5 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 .grip { cursor:grab; touch-action:none; user-select:none; min-height:32px; margin:0; }
 .pbox.dragging { opacity:0.6; } .pbox.dragging .grip { cursor:grabbing; } .pbox.dropat { outline:2px dashed var(--accent); outline-offset:3px; border-radius:10px; }
 #budgetRange { display:block; width:100%; margin:8px 0 0; padding:0; border:0; background:none; accent-color:var(--accent); }
+/* Ankunft & Sicherheit (app-way.js) */
+#way input[type=number] { max-width: 9em; } #way textarea { width: 100%; } #way a { color: var(--accent); }

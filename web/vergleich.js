@@ -110,7 +110,7 @@
       strong: l => `Stark bei ${l}`, solid: l => `Solide bei ${l}`, calm: l => `ohne viel ${l}`, lead: (d, o) => d > 0 ? `${d} Punkte vor ${o}` : `gleichauf mit ${o}`, behind: (d, o) => `${d} Punkte hinter ${o}`,
       weakest: (n, s) => `Am wenigsten passt es für ${n} (${s}).`, thin: 'Hier hat OpenStreetMap wenig Daten, die Wertung ist unsicher.', relaxed: 'Kein Viertel in dieser Preislage: gezeigt ist das beste ohne Preisfilter.',
       empty: 'Kein Viertel passt zu den Wünschen und Ausschlüssen.', and: ' und ', tier: ['', 'eher günstig', 'mittlere Lage', 'zentral und teuer'], tierLbl: 'Preislage',
-      duel: 'Zwei Städte direkt vergleichen', duelA: 'Stadt A', duelB: 'Stadt B', duelAll: 'alle Städte', good: n => `Gute Viertel wie in der App (ab 65): ${n}`, spread: (a, b) => `Spanne in der Gruppe: ${a}–${b}`,
+      duel: 'Städte direkt vergleichen', duelA: 'Stadt A', duelB: 'Stadt B', duelC: 'Stadt C (optional)', duelAll: 'alle Städte', good: n => `Gute Viertel wie in der App (ab 65): ${n}`, spread: (a, b) => `Spanne in der Gruppe: ${a}–${b}`,
     },
     en: {
       you: 'You', person: 'Person', remove: 'Remove person', add: '+ Person', quiet: 'Quiet', custom: EN_TYPE.custom, verdict: ['hardly fits', 'weak', 'okay', 'good', 'very good'],
@@ -120,7 +120,7 @@
       strong: l => `Strong on ${l}`, solid: l => `Solid on ${l}`, calm: l => `without much ${l}`, lead: (d, o) => d > 0 ? `${d} points ahead of ${o}` : `level with ${o}`, behind: (d, o) => `${d} points behind ${o}`,
       weakest: (n, s) => `It fits ${n} the least (${s}).`, thin: 'OpenStreetMap has little data here, so the score is uncertain.', relaxed: 'No area in this price range: showing the best one without the price filter.',
       empty: 'No area fits the wishes and exclusions.', and: ' and ', tier: ['', 'rather cheap', 'mid-range location', 'central and pricey'], tierLbl: 'Price range',
-      duel: 'Compare two cities head to head', duelA: 'City A', duelB: 'City B', duelAll: 'all cities', good: n => `Good areas as in the app (65 or more): ${n}`, spread: (a, b) => `Range within the group: ${a}–${b}`,
+      duel: 'Compare cities head to head', duelA: 'City A', duelB: 'City B', duelC: 'City C (optional)', duelAll: 'all cities', good: n => `Good areas as in the app (65 or more): ${n}`, spread: (a, b) => `Range within the group: ${a}–${b}`,
     },
   };
   const verdictOf = (T, s) => T.verdict[s >= 80 ? 4 : s >= 65 ? 3 : s >= 50 ? 2 : s >= 35 ? 1 : 0];
@@ -189,36 +189,51 @@
   $('tier').innerHTML = [3, 2, 1].map(t => `<option value="${t}">${lang === 'en' ? ['', 'Rather cheap only', 'Mid-range or cheaper', 'Any'][t] : ['', 'Nur eher günstig', 'Mittel oder günstiger', 'Egal'][t]}</option>`).join('');
   $('tier').addEventListener('change', () => refresh());
   fairOut(); renderRows();
+  const trip = root.StayMatchCost?.mount ? root.StayMatchCost.mount($('cmp'), () => refresh(), lang) : null; // reisekosten.js (IDEEN 283–285)
 
   const status = msg => { $('status').textContent = msg; };
-  // R6-316: „Lissabon oder Porto?“ – sind zwei verschiedene Städte gewählt, zeigt die Liste nur diese beiden. Die Daten sind schon geladen.
-  $('out').insertAdjacentHTML('beforebegin', `<fieldset id="duel" hidden><legend>${T.duel}</legend><div class="row">${['duelA', 'duelB'].map(k => `<label for="${k}">${T[k]}</label><select id="${k}"></select>`).join('')}</div></fieldset>`);
+  // R6-316: „Lissabon oder Porto?“ – sind zwei oder drei verschiedene Städte gewählt (IDEEN 284), zeigt die Liste nur diese. Die Daten sind schon geladen.
+  $('out').insertAdjacentHTML('beforebegin', `<fieldset id="duel" hidden><legend>${T.duel}</legend><div class="row">${['duelA', 'duelB', 'duelC'].map(k => `<label for="${k}">${T[k]}</label><select id="${k}"></select>`).join('')}</div></fieldset>`);
   $('duel').addEventListener('change', () => show(false));
   function fillDuel(ranked) {
     if (!$('duel').hidden) return;
     const names = ranked.map(r => [r.id, nameOf(lang, r)]).sort((a, b) => a[1].localeCompare(b[1], lang));
     const opts = `<option value="">${T.duelAll}</option>` + names.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
-    $('duelA').innerHTML = $('duelB').innerHTML = opts;
+    $('duelA').innerHTML = $('duelB').innerHTML = $('duelC').innerHTML = opts;
     $('duel').hidden = names.length < 2;
+  }
+  // Zellen des Direktvergleichs (IDEEN 284): dieselben Angaben wie auf den Karten
+  function cellText(key, x) {
+    const r = x.r;
+    if (r.empty) return T.empty;
+    if (key === 'score') return `${r.score}/100 · ${verdictOf(T, r.score)}`;
+    if (key === 'area') return `${r.best.name} (${T.pts(r.best.total)})`;
+    if (key === 'cost') return x.cost ? trip.cardText(x) : '–';
+    if (key === 'strong') return r.want.map(k => (lang === 'en' ? EN_CAT : DE_CAT)[k]).join(T.and) || '–';
+    return r.weakest ? `${r.weakest.name} (${r.weakest.score})` : '–';
   }
   function show(announce) {
     const full = rankCities(loaded.cities, people, { fairness, maxTier: +$('tier').value });
     fillDuel(full);
-    const two = [$('duelA').value, $('duelB').value], duel = two[0] && two[1] && two[0] !== two[1];
-    const ranked = duel ? full.filter(r => two.includes(r.id)) : full;
-    $('out').innerHTML = ranked.map((r, i) => {
-      const nm = esc(nameOf(lang, r));
-      if (r.empty) return `<li class="vcity empty"><h2><span class="n">${i + 1}.</span> ${nm}</h2><p>${esc(explain(ranked, i, lang)[0])}</p></li>`;
-      const why = explain(ranked, i, lang), km = (r.best.centerDist / 1000).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
-      return `<li class="vcity"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
+    const chosen = [...new Set([$('duelA').value, $('duelB').value, $('duelC').value].filter(Boolean))], duel = chosen.length >= 2;
+    const ranked = duel ? full.filter(r => chosen.includes(r.id)) : full;
+    const list = trip ? trip.order(ranked) : ranked.map(r => ({ r }));
+    $('out').innerHTML = list.map((x, i) => {
+      const r = x.r, at = ranked.indexOf(r), nm = esc(nameOf(lang, r)); // Begründung vergleicht nach Passung, auch wenn das Budget umsortiert
+      if (r.empty) return `<li class="vcity empty"><h2><span class="n">${i + 1}.</span> ${nm}</h2><p>${esc(explain(ranked, at, lang)[0])}</p></li>`;
+      const why = explain(ranked, at, lang), km = (r.best.centerDist / 1000).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
+      const cost = trip ? trip.cardText(x) : '';
+      return `<li class="vcity${x.over ? ' over' : ''}"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
         <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(km)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
         <p class="facts">${[T.good(r.good), ...(r.spread ? [T.spread(...r.spread)] : [])].join(' · ')}</p>
-        <p class="why">${why.map(esc).join(' ')}</p>
+        <p class="why">${why.map(esc).join(' ')}</p>${cost ? `\n        <p class="cost"><b>${esc(cost)}</b><br><span class="muted">${esc(trip.detail(x))}</span></p>` : ''}
         <p class="act"><a class="btn small" href="${esc(appLink(r.name, people, lang))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
     }).join('');
     $('out').hidden = false;
+    trip?.show(duel ? list : [], { name: r => nameOf(lang, r), value: (key, x) => cellText(key, x) });
     const fail = loaded.failed.length ? ' ' + T.failed(loaded.failed.length) : '';
-    status(announce ? T.done(ranked.length) + fail : T.updated + fail);
+    const fits = trip ? trip.summary(list) : '';
+    status((announce ? T.done(ranked.length) : T.updated) + fail + (fits ? ' ' + fits : ''));
   }
   // Wer zur App wechselt, nimmt die hier zusammengestellte Gruppe mit (gleiche Schlüssel wie app.js), sonst bliebe dort eine alte Gruppe stehen
   $('out').addEventListener('click', e => {
