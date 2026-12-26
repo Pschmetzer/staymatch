@@ -793,7 +793,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## E. Viertel-Finder: Bedienung 🟠
 654. [x] 🟠 Letztes Ergebnis nach dem Neuladen wiederherstellen (aus dem Zwischenspeicher, ohne neue Abfrage). (S) Status: PR; die zuletzt gesuchte Stadt erscheint nach dem Neuladen wieder, aus den Vorab-Dateien oder dem Zwischenspeicher im Browser [dc-task:1746329108]
-655. 🟠 Typ-Auswahl als Emoji-Knöpfe statt Auswahlliste, auf dem Handy viel schneller. (S)
+655. [x] 🟠 Typ-Auswahl als Emoji-Knöpfe statt Auswahlliste, auf dem Handy viel schneller. (S) Status: PR; 20 Emoji-Knöpfe je Person (Radiogruppe, Pfeiltasten), der Name des gewählten Typs steht darunter [dc-task:3568041054]
 656. 🟠 Kurz erklären, was jeder Typ bedeutet („Party = Bars, Clubs; stört sich an nichts“). (S)
 657. 🟠 Doppelte Namen verhindern oder nummerieren. (S)
 658. 🟠 Gruppe aus Text einfügen: „Lena party, Tom chill, Mia sights“ → fertige Gruppe. (S)

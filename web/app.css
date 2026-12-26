@@ -296,3 +296,11 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 /* IDEEN 820 und 823: Zeile „Wer fährt mit?“ und Zeilen des Ankunftsplans */
 #who:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 .planrow input { width:auto; flex:1; min-width:0; }
+/* Typ als Emoji-Knöpfe (IDEEN 655); die Auswahlliste bleibt unsichtbar als Datenquelle */
+.person select[hidden] { display:none; }
+.pbox .person { grid-template-columns:minmax(0,1fr) 40px 40px; }
+.pbox .person.solo { grid-template-columns:40px; justify-content:end; }
+.types { display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:4px; margin:6px 0 2px; }
+#f .types button { min-height:44px; min-width:0; padding:0; font-size:1.25rem; line-height:1; border:1px solid var(--line); border-radius:10px; background:var(--card); text-decoration:none; }
+#f .types button[aria-checked="true"] { border:2px solid var(--text); background:var(--bg2); box-shadow:0 0 0 1px var(--text) inset; }
+@media (min-width:901px) { .types { grid-template-columns:repeat(auto-fill,minmax(34px,1fr)); } #f .types button { min-height:34px; font-size:1.0625rem; } }

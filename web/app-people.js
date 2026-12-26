@@ -29,6 +29,37 @@
     label.appendChild(sel);
     box.appendChild(label);
   };
+  // Typ als Emoji-Knöpfe (IDEEN 655): eine Radiogruppe (Pfeiltasten), die die unsichtbare Auswahlliste bedient
+  root.SMTypes = function (box, sel, name) {
+    const doc = box.ownerDocument, group = doc.createElement('div');
+    group.className = 'types';
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-label', t('Typ von {name}', { name }));
+    const options = [...sel.options];
+    const pick = k => { sel.value = options[k].value; sel.onchange({ target: sel }); };
+    options.forEach((o, k) => {
+      const b = doc.createElement('button'), label = o.textContent;
+      b.type = 'button';
+      b.textContent = label.split(' ')[0];
+      b.title = label;
+      b.dataset.type = o.value;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-label', label.slice(label.indexOf(' ') + 1));
+      b.setAttribute('aria-checked', String(o.selected));
+      b.tabIndex = o.selected ? 0 : -1;
+      b.onclick = () => pick(k);
+      b.onkeydown = e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const n = (k + d + options.length) % options.length, all = [...group.children];
+        all[n].focus(); pick(n); // der Fokus steht vor dem Neuzeichnen auf dem neuen Knopf und bleibt dort
+      };
+      group.appendChild(b);
+    });
+    sel.hidden = true;
+    box.appendChild(group);
+  };
   root.SMPeople = function (box, p, i, api) {
     const SM = root.StayMatch, doc = box.ownerDocument;
     const line = doc.createElement('div');

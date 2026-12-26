@@ -37,3 +37,21 @@ test('654: live geladene Stadt kommt aus dem Tageszwischenspeicher, ohne Nominat
   assert.deepEqual(w.requests.filter(u => /^https?:/.test(u)), []);
   assert.equal(w.document.activeElement, w.document.body, 'kein Fokus-Sprung beim Wiederherstellen');
 });
+
+test('655: Typ per Emoji-Knopf wählen, auch mit den Pfeiltasten; der Fokus bleibt', opt, async () => {
+  const w = bootApp(), doc = w.document;
+  const group = () => doc.querySelector('#people .types');
+  const checked = () => group().querySelector('[aria-checked="true"]');
+  assert.equal(group().querySelectorAll('[role="radio"]').length, Object.keys(w.StayMatch.PRESETS).length + 1);
+  assert.ok([...group().children].every(b => b.getAttribute('aria-label')));
+  group().querySelector('[data-type="party"]').click();
+  assert.equal(checked().dataset.type, 'party');
+  assert.equal(w.SMApp.people()[0].type, 'party');
+  assert.match(doc.querySelector('#people .tinfo').textContent, /Party: Bars, Clubs/);
+  checked().focus();
+  checked().dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  assert.equal(w.SMApp.people()[0].type, 'chill');
+  assert.equal(doc.activeElement, checked());
+  group().querySelector('[data-type="quiet"]').click();
+  assert.equal(checked().dataset.type, 'quiet');
+});
