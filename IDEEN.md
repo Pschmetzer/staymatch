@@ -737,7 +737,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 602. [x] 🔴 `popup.js:78`: `URL.createObjectURL` wird nie freigegeben. (S) Status: erledigt, bereits auf main (revokeObjectURL in popup.js, options.js und print.js) [dc-task:1552479409]
 603. [x] 🔴 `popup.js:59`: Budget 0 wird als „? €“ angezeigt. (S) Status: PR (ohne Budget entfällt der Teil; mit Budget steht die Währung der Reise statt immer €) [dc-task:2285422356]
 604. [x] 🔴 `popup.html`: Kein `<title>`. Screenreader lesen nur „Erweiterung“. (S) Status: PR (<title>StayMatch</title> in popup.html) [dc-task:4058643697]
-605. 🔴 `content.js:184`: `break` beendet nur die innere Schleife. Ein späteres JSON-LD-Skript kann den Treffer überschreiben. (S)
+605. [x] 🔴 `content.js:184`: `break` beendet nur die innere Schleife. Ein späteres JSON-LD-Skript kann den Treffer überschreiben. (S) Status: erledigt, bereits auf main (content-listing.js roomData: eine Schleife, `if (ld) break`, der erste Treffer gilt) [dc-task:3173155970]
 606. 🔴 🔍 `content.js:196`: Der Rückfall-Titel `document.title` enthält „ · Airbnb“ bzw. „- Airbnb“. Abschneiden. (S)
 607. 🔴 `app.html`: Keine `og:`-Tags. Der Teilen-Link zeigt auf `app.html` und hat in WhatsApp darum keine Vorschau, obwohl genau dieser Link in den Gruppenchat soll. (S) Status: erledigt, bereits auf main (og:-Tags und twitter:card in web/app.html) [dc-task:2807594827]
 608. 🔴 `app.html`: `<label>Gruppe</label>` gehört zu keinem Feld. `fieldset` + `legend` verwenden. (S)
