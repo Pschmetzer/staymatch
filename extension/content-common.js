@@ -644,7 +644,14 @@
       if (isList(location.pathname) || P.ROOM_RE.test(location.pathname)) panel('sm-error', t('panel.incomplete.title'), [h('div', { class: 'err' }, t('panel.incomplete.text'))]);
       return;
     }
-    let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null, roomTimer = null;
+    let lastUrl = '', lastKey = '', lastRoom = '', debounce = null, emptyTimer = null, roomTimer = null, waiting = null;
+    // Unterkunft lesen, sobald die Seite so weit ist; spätestens nach 10 s mit dem, was da ist
+    const readRoom = () => {
+      if (!waiting) return;
+      const { id } = waiting;
+      waiting = null; clearTimeout(roomTimer);
+      SMC.room.handle(id).catch(e => console.debug('StayMatch:', e));
+    };
     const relevant = () => isList(location.pathname) || P.ROOM_RE.test(location.pathname);
     // R5-113: die Seite nur auf Trefferlisten und Unterkunftsseiten beobachten, sonst ist der Observer abgehängt.
     // Die Skripte bleiben auf der ganzen Domain geladen: Airbnb wechselt ohne Neuladen dorthin.
@@ -666,13 +673,19 @@
         lastUrl = location.href;
         if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => console.debug('StayMatch:', e)); return; }
         clearTimeout(emptyTimer); clearTimeout(roomTimer); // R6-158: kein Raum-Panel für eine schon verlassene Seite
+        waiting = null;
         if (!roomId) document.getElementById('sm-room')?.remove();
         if (!isList(path)) { closeLightbox(); document.getElementById('sm-search')?.remove(); document.getElementById('sm-error')?.remove(); }
-        if (roomId) roomTimer = setTimeout(() => SMC.room.handle(roomId).catch(e => console.debug('StayMatch:', e)), T.roomDelay ?? 2000);
+        if (roomId) {
+          const old = lastRoom ? SMC.room.stamp() : {};
+          waiting = { id: roomId, other: lastRoom && lastRoom !== roomId ? old.title : null, same: lastRoom === roomId ? old.book : null };
+          roomTimer = setTimeout(readRoom, T.roomDelay ?? 10000);
+        }
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
+        lastRoom = roomId || '';
       }
       if (isList(path)) SMC.search.handle().catch(e => console.debug('StayMatch:', e));
-      else if (roomId) SMC.room.refresh(roomId);
+      else if (roomId) { if (!waiting) SMC.room.refresh(roomId); else if (SMC.room.ready(waiting)) readRoom(); }
     }
     SMC.route = route;
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten
