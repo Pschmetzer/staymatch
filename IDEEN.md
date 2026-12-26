@@ -474,7 +474,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 383. ✅ 🔵 Lizenz-Hinweise Dritter in `LICENSE`/`NOTICE`: Leaflet (BSD-2), Inter (OFL), OpenStreetMap-Daten (ODbL). (S)
 384. [x] 🔵 ODbL-Pflicht beim Teilen von Ergebnissen: Quelle nennen. Im Export und im Teilen-Link mitliefern. (S) Status: PR – GeoJSON, KML und Steckbrief nennen die Quelle schon auf main, kopierter Text, Bildkarte und Druck in PR #320; hier ergänzt: Städtevergleich (Ziel des Teilen-Links) und JSON-Export des Plugins. [dc-task:3965758813]
 385. [x] 🔵 `SECURITY.md` mit Meldeweg für Sicherheitslücken, bevor jemand sie öffentlich als Issue meldet. (S) Status: erledigt, SECURITY.md mit Meldeweg war schon auf main; ergänzt (PR): Ersatzweg, weil „Private Vulnerability Reporting“ im Repo ausgeschaltet ist (bitte einschalten). [dc-task:2754087489]
-386. 🔵 Cookie-Banner nicht nötig, solange nur `localStorage` für eigene Funktionen genutzt wird. Dokumentieren, warum. (S)
+386. [x] 🔵 Cookie-Banner nicht nötig, solange nur `localStorage` für eigene Funktionen genutzt wird. Dokumentieren, warum. (S) Status: erledigt, bereits auf main (PRIVACY.md: keine Cookies, localStorage nur für eigene Funktionen, darum kein Cookie-Banner; § 25 Abs. 2 Nr. 2 TDDDG). [dc-task:2439011931]
 387. 🔵 Chrome-Web-Store verlangt eine Begründung pro Berechtigung. `storage` und die Seiten-Zugriffe schon vorab sauber formulieren. (S)
 388. 🔵 Zugriff nur auf die Länderseiten, die wirklich unterstützt sind. Aktuell 24 Domains; was nicht getestet ist, vorerst weglassen. (S)
 
