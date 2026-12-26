@@ -104,7 +104,7 @@ Legende:
 1. D1 bis D3 und D7 (Stadtdaten mit falschen Namen und Zuordnungen) [x] D1, D3, D7 gebaut, D2 verworfen (siehe Abschnitt D). Status: PR [dc-task:1940920624]
 2. E2 und E3 (Injection und Datenabfluss) [x] schon in PR #276 (E2) und auf main (E3), kein eigener Code. [dc-task:4266374048]
 3. E4 (Namen im Teilen-Link) [x] schon in PR #276, kein eigener Code. [dc-task:3245833748]
-4. A4 (Erinnerung vor Ablauf der Stornierung)
+4. A4 (Erinnerung vor Ablauf der Stornierung) [x] schon auf main (siehe A4 oben), nur der veraltete Test lädt jetzt `retention.js`. [dc-task:2976641752]
 5. A2 („Seit deinem letzten Besuch“)
 6. A9 (Entfernung und Top-POI im Panel)
 7. A29 (Parser-Rückfälle gegen DOM-Änderungen)
