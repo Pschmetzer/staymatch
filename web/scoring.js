@@ -135,6 +135,7 @@
           if (distM(p, q) < (green && isGreen(q) ? 400 : lim)) {
             dup = true; if (areaOf(p) > areaOf(q)) q.tags = { ...q.tags, area: areaOf(p) }; // Teilflächen: die größte zählt // „stufenfrei“ steht oft nur an einem Eingang: beim Zusammenfassen nicht verlieren (R5-163)
             if (p.cat === 'transit' && p.tags && p.tags.wheelchair === 'yes') q.tags = { ...q.tags, wheelchair: 'yes' };
+            if (p.tags && p.tags.opening_hours && q.tags && !q.tags.opening_hours) q.tags = { ...q.tags, opening_hours: p.tags.opening_hours }; // R7-711
             break;
           }
         }
@@ -1054,6 +1055,46 @@
     return { pairs, market };
   }
 
+  // R7-711 Montags-Falle: hat laut opening_hours montags zu? true/false, null = keine Angabe oder nicht sicher lesbar (Saison, Kalenderwochen …)
+  const OH_DAY = 'Mo|Tu|We|Th|Fr|Sa|Su|PH|SH';
+  const OH_RULE_DAYS = new RegExp(`^(?:(?:${OH_DAY})(?:\\s*-\\s*(?:${OH_DAY}))?\\s*(?:,\\s*|(?=\\s|$|:)))+:?`);
+  const OH_TIMES = /^(\d{1,2}:\d{2}\s*(-\s*\d{1,2}:\d{2}\+?|\+)(\s*,\s*)?)+$/;
+  function closedMondays(hours) {
+    const week = OH_DAY.split('|').slice(0, 7);
+    let closed = null, dayRules = false, opens = false;
+    const rules = String(hours || '').replace(/\x22[^\x22]*\x22/g, '').replace(new RegExp(`(\\d|off|closed)\\s*,\\s*(?=(?:${OH_DAY})\\b)`, 'g'), '$1;').split(';');
+    for (let rule of rules) {
+      rule = rule.trim();
+      if (!rule) continue;
+      const sel = (rule.match(OH_RULE_DAYS) || [''])[0], rest = rule.slice(sel.length).trim();
+      const off = rest === 'off' || rest === 'closed';
+      if (!off && rest !== '24/7' && rest !== 'open' && !OH_TIMES.test(rest)) return null;
+      const parts = sel.replace(/:$/, '').split(',').map(p => p.split('-').map(x => x.trim())).filter(p => p[0] && p[0] !== 'PH' && p[0] !== 'SH');
+      if (sel && !parts.length) continue; // nur Feiertage oder Ferien
+      if (sel) dayRules = true;
+      if (!off) opens = true;
+      const monday = !sel || parts.some(([a, b = a]) => (7 - week.indexOf(a)) % 7 <= (week.indexOf(b) - week.indexOf(a) + 7) % 7);
+      if (monday) closed = off;
+    }
+    return closed === null && dayRules && opens ? true : closed; // nicht genannter Tag = geschlossen
+  }
+  // Liegt ein Montag zwischen An- und Abreise (beide Tage mitgezählt)? Daten als JJJJ-MM-TT
+  function tripHasMonday(from, to) {
+    const a = Date.parse(from), b = Date.parse(to);
+    if (!(b >= a)) return false;
+    return (8 - new Date(a).getUTCDay()) % 7 <= Math.round((b - a) / 864e5);
+  }
+  // Museen, Galerien und Attraktionen im Umkreis mit lesbaren Zeiten: wie viele davon haben montags zu?
+  function mondayClosures(a, pois, radius = RADIUS.area) {
+    let closed = 0, known = 0;
+    for (const p of pois) {
+      if (!p.tags || !p.tags.opening_hours || !/^(museum|gallery|attraction)$/.test(p.tags.tourism) || distM(a, p) > radius) continue;
+      const c = closedMondays(p.tags.opening_hours);
+      if (c !== null) { known++; if (c) closed++; }
+    }
+    return { closed, known };
+  }
+
   // R7-712: opening_hours von OpenStreetMap, nur die übliche Wochenform („Mo-Fr 09:00-18:00; Sa 10:00-14:00; Su off“).
   // Ergebnis: je Wochentag (0 = Montag) Zeiträume in Minuten; null = nicht sicher lesbar (Monate, Wochen, Daten, Freitext).
   const OH_DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
@@ -1374,7 +1415,7 @@
     return { mem: all, hint: p && ppl.some(x => x.name === p.name) && p.s < 70 ? { name: p.name, score: p.s, city: p.q, area: p.a } : null };
   }
 
-  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, chillSplit, beachDistance, openingWeek, sundayShops, marketDay, lateFood, discounters, pedestrianStreets, squares,
+  Object.assign(root.StayMatch, { dayLength, daylightText, sundayNote, gapToFirst, gapText, worstAreas, groupConflicts, robustness, robustText, oddOneOut, plainText, familySpots, closedMondays, tripHasMonday, mondayClosures, chillSplit, beachDistance, openingWeek, sundayShops, marketDay, lateFood, discounters, pedestrianStreets, squares,
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----
