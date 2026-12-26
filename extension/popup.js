@@ -39,7 +39,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'quick', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'tasteOff', 'pot', 'partnerTaste', 'friendLikes', 'quick', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -74,30 +74,59 @@ async function load() {
   }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
+  renderPot(all.pot);
   if (globalThis.StayMatchCore.tripOver(trip)) { trip = null; await chrome.storage.local.remove(['trip', 'tripFrom']); } // Reise vorbei
-  extraKeys = { quick: all.quick || {}, settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, partnerTaste: all.partnerTaste || null, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
+  extraKeys = { quick: all.quick || {}, settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], tasteOff: all.tasteOff || [], friendLikes: all.friendLikes || {}, partnerTaste: all.partnerTaste || null, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
 }
 
+// R7-642: Budget-Topf über Etappen; gespeichert unter „pot“, leeres Gesamtbudget schaltet ihn aus
+function renderPot(pot) {
+  $('potTotal').value = pot?.total || ''; $('potNights').value = pot?.nights || ''; $('potFrom').value = pot?.from || '';
+}
+for (const id of ['potTotal', 'potNights', 'potFrom']) $(id).onchange = async () => {
+  const total = Math.round(Number($('potTotal').value)), nights = Math.round(Number($('potNights').value));
+  if (total > 0 && nights > 0) await chrome.storage.local.set({ pot: { total, nights, from: $('potFrom').value || I.localDay() } });
+  else await chrome.storage.local.remove('pot');
+};
+
 function profile(all) {
   const prof = extraKeys.quick?.profile; // R7-597: Geschmack des gewählten Wunsch-Profils
   const items = window.StayMatchRank.tasteItemsFor(all, prof);
   const liked = items.filter(i => i.vote === 1);
-  if (!liked.length) return [t('popup.profile.empty')];
-  // R7: Preis je Währung (wie im Ranking), nicht € und $ gemischt
-  const byCur = window.StayMatchRank.buildTaste(items)?.avgPricePerNightByCurrency || {};
-  const prices = Object.entries(byCur).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c }));
+  // Dieselben Eingaben wie die Wertung: mit der Liste eines Partners, ohne gestrichene Orte
+  const gone = new Set((extraKeys.tasteIgnore || []).map(x => String(x).toLowerCase()));
+  const basis = window.StayMatchRank.mergeTaste(all, extraKeys.partnerTaste?.items).map(i => gone.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i);
+  const learned = window.StayMatchRank.buildTaste(basis, prof);
+  if (!learned) return [t('popup.profile.empty')];
+  // R7-650: jeder gelernte Schluss steht einzeln da und lässt sich streichen (Preis je Währung wie im Ranking)
+  const R0 = window.StayMatchRank;
+  const off = extraKeys.tasteOff || [];
+  const taste = R0.dropTaste(learned, off);
   // Ab welcher Note das Ranking 👍 erwartet: Median minus 0,05 (rank.js buildTaste), nicht der Durchschnitt
-  const r = window.StayMatchRank.buildTaste(items)?.minRating;
+  const r = taste.minRating;
+  const prices = Object.entries(taste.avgPricePerNightByCurrency || {}).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c })).join(' · ');
+  const disliked = [...(taste.dislikedLocalities || []), ...(taste.dislikedKinds || []).map(k => t('popup.taste.' + k)),
+    ...Object.entries(taste.dislikedPricePerNightByCurrency || {}).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c }))];
+  const facts = [
+    ['price', prices],
+    ['rating', r != null && t('popup.minRating', { r: I18n.dec(r.toFixed(2)) })],
+    ['kind', R0.learnedKinds(taste).map(k => t('popup.taste.' + k)).join(', ')],
+    ['lux', taste.luxShare >= 0.5 && t('popup.taste.lux')],
+    ['dislike', disliked.length > 0 && t('popup.disliked', { list: disliked.join(', ') })],
+  ].filter(([, text]) => text);
+  const setOff = async next => { await chrome.storage.local.set({ tasteOff: next }); extraKeys.tasteOff = next; render(); };
+  const factNodes = facts.flatMap(([k, text], i) => [i ? ' · ' : '', text, h('button', { title: t('popup.dropTitle', { p: text }), 'aria-label': t('popup.dropAria', { p: text }), onclick: () => setOff([...off, k]) }, '✕')]);
   // R7 E: Geschmack korrigieren: Orte einzeln streichen (zählen dann nicht mehr für den Geschmack)
   const ign = new Set((extraKeys.tasteIgnore || []).map(x => String(x).toLowerCase()));
   const places = [...new Set(liked.map(i => i.locality).filter(Boolean))].filter(p => !ign.has(p.toLowerCase())).slice(0, 4);
   const drop = p => async () => { const next = [...(extraKeys.tasteIgnore || []), p]; await chrome.storage.local.set({ tasteIgnore: next }); extraKeys.tasteIgnore = next; render(); };
-  return [h('b', {}, t('popup.profile.taste')), t('popup.profile.from', { n: liked.length }), [...prices, r != null && t('popup.minRating', { r: I18n.dec(r.toFixed(2)) })].filter(Boolean).join(' · '),
+  return [h('b', {}, t('popup.profile.taste')), t('popup.profile.from', { n: liked.length }), factNodes,
     places.length ? [t('popup.places'), ...places.flatMap((p, i) => [i ? ', ' : '', p, h('button', { title: t('popup.dropTitle', { p }), 'aria-label': t('popup.dropAria', { p }), onclick: drop(p) }, '✕')])] : null,
-    ign.size ? h('div', { class: 'muted' }, t('popup.struck', { list: [...ign].join(', ') }), h('button', { onclick: async () => { await chrome.storage.local.set({ tasteIgnore: [] }); extraKeys.tasteIgnore = []; render(); } }, t('popup.reset'))) : null];
+    ign.size ? h('div', { class: 'muted' }, t('popup.struck', { list: [...ign].join(', ') }), h('button', { onclick: async () => { await chrome.storage.local.set({ tasteIgnore: [] }); extraKeys.tasteIgnore = []; render(); } }, t('popup.reset'))) : null,
+    off.length ? h('div', { class: 'muted' }, t('popup.struck', { list: off.map(k => t('popup.fact.' + k)).join(', ') }), h('button', { onclick: () => setOff([]) }, t('popup.reset'))) : null];
 }
 
 // R7: gemerkte Reisedaten an den Link hängen (Preis und Verfügbarkeit gleich sichtbar), nur gültige, nicht vergangene Daten
@@ -273,6 +302,8 @@ function render() {
   $('pageStatus').textContent = extraKeys.settings?.overlayOff ? t('popup.overlayOff') : pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   $('profile').replaceChildren(h('span', {}, profile(items)));
+  const chain = X?.chainNotes?.(items) || [];
+  $('tripChain').replaceChildren(...chain.map(x => h('div', { class: 'warn' }, warnText('⚠️ ' + x))));
   renderPartner(items);
   $('trip').replaceChildren(trip
     ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget || '?', areas: trip.areas?.length || 0 })
@@ -374,12 +405,13 @@ $('export').onclick = () => openAsk('export', { title: t('popup.ask.json'), ok: 
   choices: [['clean', t('popup.ask.json.clean')], ['full', t('popup.ask.json.full')]],
   hint: v => t(v === 'full' ? 'popup.ask.json.fullHint' : 'popup.ask.json.cleanHint'), run: v => exportJson(v === 'full') });
 // Notizen, Namen, Reisedaten, Preisverlauf, Buchungen und Gastgeber-Kennungen sind persönlich: nur auf Wunsch mitnehmen
-function exportJson(withPrivate) {
+async function exportJson(withPrivate) {
+  const own = withPrivate ? await chrome.storage.local.get(['pot', 'home', 'tasteOff']) : {};
   const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
   // R7-663: Aufbau dokumentiert in merkliste.schema.json (JSON Schema); bei neuen Feldern dort nachtragen
-  download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
+  download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {}, ...own } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };
 $('csv').onclick = () => openAsk('csv', { title: t('popup.ask.csv'), ok: t('popup.ask.download'),

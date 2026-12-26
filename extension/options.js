@@ -95,7 +95,7 @@ async function readAll() {
 }
 async function exportJson(withPrivate) {
   const { all, listings } = await readAll();
-  const body = { format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings), trip: withPrivate ? all.trip || null : I.sanitizeTrip(all.trip || null), ...(withPrivate ? { friendLikes: all.friendLikes || {} } : {}) };
+  const body = { format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings), trip: withPrivate ? all.trip || null : I.sanitizeTrip(all.trip || null), ...(withPrivate ? { friendLikes: all.friendLikes || {}, pot: all.pot, home: all.home, tasteOff: all.tasteOff } : {}) };
   download('staymatch.json', JSON.stringify(body, null, 2), 'application/json');
   if (withPrivate) await setSetting({ lastBackup: Date.now() });
   $('wipeOut').textContent = withPrivate ? t('opts.backupDone') : t('opts.cleanDone');

@@ -599,6 +599,30 @@
   // ---- Textfunktionen für die Unterkunftsseite (reiner Text rein, Befund raus) ----
   const has = (t, re) => re.test(t);
 
+  // R7-645: Check-in-Fenster und späteste Abreise in Stunden (16.5 = 16:30); nur was in den Regeln steht
+  function stayTimes(t) {
+    const TIME = /(\d{1,2})(?:[:.h](\d{2}))?\s*(uhr|h|[ap]\.?\s?m\.?)?/.source;
+    const RANGE = /\s*(?:-|–|bis|to|and|und)\s*/.source;
+    const hour = (h, m, ap) => {
+      const x = String(ap || '').toLowerCase()[0];
+      const v = x === 'p' && +h < 12 ? +h + 12 : x === 'a' && +h === 12 ? 0 : +h;
+      return v <= 24 ? v + (+m || 0) / 60 : null;
+    };
+    const out = {};
+    // Uhrzeit darf in der nächsten Zeile stehen („Check-in:\n16:00“), dort aber nur nach „ab“, „bis“ und Ähnlichem
+    const GAP = /(?:[ \t]*:?[ \t]*\n[ \t]*(?:(?:ab|nach|von|bis|vor|after|from|before|by)[ \t]+)?|[^\d\n]{0,25})/.source;
+    const i = t.match(new RegExp(`(${/(?:check[- ]?in|anreise|arrivée|llegada)/.source}${GAP})${TIME}(?:${RANGE}${TIME})?`, 'i'));
+    if (i) {
+      const [, label, h1, m1, a1, h2, m2, a2] = i;
+      // „Check-in bis 22 Uhr“ nennt nur das Ende
+      if (h2) { out.checkinFrom = hour(h1, m1, a1 || a2); out.checkinUntil = hour(h2, m2, a2); }
+      else out[/(?<![\p{L}])(?:bis|before|until|by|vor|spätestens)[\s:]*$/iu.test(label) ? 'checkinUntil' : 'checkinFrom'] = hour(h1, m1, a1);
+    }
+    const o = t.match(new RegExp(/(?:check[- ]?out|abreise|départ|salida)/.source + GAP + TIME, 'i'));
+    if (o) out.checkoutBy = hour(o[1], o[2], o[3]);
+    return Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
+  }
+
   // Nr. 186/408 Hausregeln
   function houseRules(text) {
     const t = String(text || '');
@@ -606,6 +630,7 @@
     // R7: „10 pm to 8 am“ → 22 bis 8
     const h24 = (h, ap) => { const x = String(ap || '').toLowerCase()[0]; return x === 'p' && h < 12 ? h + 12 : x === 'a' && h === 12 ? 0 : h; };
     return {
+      ...stayTimes(t),
       noParties: has(t, /keine?\s+(?:partys?|feiern|veranstaltungen)|no (?:parties|events)|pas de (?:fêtes|soirées)|no (?:se permiten )?fiestas|vietato far feste/i),
       quietHours: q ? { from: h24(+q[1], q[3]), to: h24(+q[4], q[6]) } : has(t, /ruhezeit|quiet hours|heures de silence|horas de silencio|ore di silenzio/i) ? true : false,
       noSmoking: has(t, /nichtraucher|rauchen (?:ist )?(?:verboten|nicht erlaubt)|no smoking|non[- ]fumeur|prohibido fumar|vietato fumare/i),

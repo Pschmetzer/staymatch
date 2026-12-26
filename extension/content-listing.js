@@ -225,7 +225,7 @@
     else { unsaved.set(id, clean); item = { ...clean, id, visits: 0 }; }
     const trip = await getTrip();
     const area = trip?.areas?.length ? R.areaFor(item, trip.areas) : null;
-    const { quick = {}, lastSearch, 'min:sm-room': min } = await chrome.storage.local.get(['quick', 'lastSearch', 'min:sm-room']);
+    const { quick = {}, lastSearch, 'min:sm-room': min, home } = await chrome.storage.local.get(['quick', 'lastSearch', 'min:sm-room', 'home']);
     const locClaim = X ? X.locationClaim(item, trip) : null; // R7-550
     // R7: Personen wie auf der Suchseite: Gästezahl der Airbnb-Adresse hat Vorrang
     const pe = R.resolvePeople({ people: trip?.people?.length || null, adults: sp.guests || null });
@@ -236,6 +236,7 @@
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
     const ctx = { locClaim, min: !!min, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
+    ctx.home = home || null;
     ctx.revisitBlocked = !!item.revisit && !(await mayNotify());
     ctx.aiWords = myWarnWords;
     // R6-101: Bewertungen fehlen nur dann, wenn es welche gibt und auch sonst keine gelesen wurden
@@ -546,6 +547,17 @@
       clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
       roomPanel(await save(item.id, { booked: b, note: note.value }), area, ctx);
     };
+    // R7-649: Stammwohnung festlegen (höchstens eine, ein neuer Klick ersetzt sie)
+    const isHome = ctx.home?.id === item.id;
+    const setHome = async () => {
+      // Stand frisch lesen: ein anderer Tab kann inzwischen eine andere Stammwohnung gesetzt haben
+      const { home: cur = null } = await chrome.storage.local.get('home');
+      let next = { id: item.id, title: String(item.title || '').slice(0, 120), lat: item.lat ?? null, lon: item.lon ?? null };
+      if (isHome) next = cur?.id === item.id ? null : cur;
+      if (!isHome) await chrome.storage.local.set({ home: next }); else if (cur?.id === item.id) await chrome.storage.local.remove('home');
+      if (location.pathname.match(P.ROOM_RE)?.[1] !== item.id) return; // inzwischen weitergeblättert
+      roomPanel({ ...item, note: note.value }, area, { ...ctx, home: next });
+    };
     // R7-518: nur eine lokale Erinnerung; die Seite öffnest du selbst, der Preisverlauf vergleicht dann
     const setRevisit = async () => {
       const revisit = item.revisit ? null : { at: Date.now(), when: window.StayMatchReminders.revisitAt() };
@@ -603,7 +615,8 @@
       groupSection(item, ctx.people, !!old?.querySelector('details[data-key="group"]')?.open),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'like', class: item.vote === 1 ? 'on' : '', 'aria-pressed': String(item.vote === 1), 'aria-keyshortcuts': 'Alt+Shift+L', title: 'Alt+Shift+L', onclick: () => setVote(1) }, t('room.like')),
-        h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike'))),
+        h('button', { 'data-key': 'dislike', class: item.vote === -1 ? 'on' : '', 'aria-pressed': String(item.vote === -1), 'aria-keyshortcuts': 'Alt+Shift+N', title: 'Alt+Shift+N', onclick: () => setVote(-1) }, t('room.dislike')),
+        h('button', { 'data-key': 'home', class: isHome ? 'on' : '', 'aria-pressed': String(isHome), onclick: setHome }, t(isHome ? 'room.home' : 'room.setHome'))),
       h('div', { class: 'row', role: 'group', 'aria-label': t('room.stars.aria') }, [1, 2, 3, 4, 5].map(n => h('button', { 'data-key': 'star' + n, class: item.stars === n ? 'on' : '', 'aria-pressed': String(item.stars === n), 'aria-label': t('room.stars.one', { n }), title: t('room.stars.one', { n }), onclick: () => setStars(n) }, n <= (item.stars || 0) ? '★' : '☆'))),
       h('div', { class: 'row' },
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
@@ -625,6 +638,13 @@
   }
 
   // R7 E: Kopier-Warnung, wenn auf der Unterkunftsseite Telefonnummer oder Mailadresse markiert und kopiert wird
+  // R7-649: Stammwohnung in einem anderen Tab geändert: offenes Panel nachziehen
+  chrome.storage.onChanged?.addListener(ch => {
+    const cur = currentRoom;
+    if (!ch.home || !SMC.alive() || !cur || !document.getElementById('sm-room') || location.pathname.match(P.ROOM_RE)?.[1] !== cur.item.id) return;
+    const home = ch.home.newValue || null;
+    if ((cur.ctx.home?.id === cur.item.id) !== (home?.id === cur.item.id)) { cur.ctx.home = home; cur.redraw(); } else cur.ctx.home = home;
+  });
   const onCopy = () => {
     if (!SMC.alive() || !currentRoom || !P.ROOM_RE.test(location.pathname) || !X) return;
     const sel = String(document.getSelection?.() || '');
