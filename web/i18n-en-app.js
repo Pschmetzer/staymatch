@@ -191,6 +191,8 @@
     'Grenzen: „lieber nicht“, „Nie“ oder „Muss“': 'Limits: “rather not”, “Never” or “Must”',
     'Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.': 'No suitable neighbourhoods with enough places found. Try a bigger city, a larger radius, a looser distance to the centre or a different place name.',
     '{a} Viertel und {p} Orte ausgewertet.': 'Scored {a} neighbourhoods and {p} places.',
+    'Top {n} von {a} Vierteln für dich ({p} Orte ausgewertet).': 'Top {n} of {a} neighbourhoods for you ({p} places scored).',
+    'Top {n} von {a} Vierteln für eure Gruppe ({p} Orte ausgewertet).': 'Top {n} of {a} neighbourhoods for your group ({p} places scored).',
     'Die besten für dich:': 'The best for you:',
     'Die besten für eure Gruppe:': 'The best for your group:',
     '{n} weitere Viertel anzeigen ({left} übrig)': 'Show {n} more ({left} left)',
