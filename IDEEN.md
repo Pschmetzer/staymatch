@@ -367,7 +367,7 @@ Ideen dazu:
 309. 🟢 Soundscape: „So laut ist es hier nachts“ (Lärmkarten der Städte, EU Noise Directive). (L) [rejected: Lärmkarten gibt es je Stadt als eigene Kartendienste mit eigener Lizenz und eigenem Format; das bräuchte neue Fremdhosts in CSP und Datenschutztext (wie schon bei R5-163). Straßen und Gleise fließen bereits in die Ruhe-Schätzung ein] [dc-task:1694839722]
 310. 🟢 360°-Viertelrundgang aus Wikimedia-Bildern. (L) [rejected: 360°-Aufnahmen sind bei Wikimedia Commons nicht flächendeckend je Viertel zu erwarten, ein Rundgang bräuchte zudem eine Panorama-Bibliothek und Fremdbilder in der CSP. Stattdessen verweist jedes Viertel auf die Commons-Fotos der Umgebung (#308)] [dc-task:0034566312]
 311. ✅ 🟢 „Locals-Tipp“-Modus: Viertel mit wenig Touristen, aber guter Infrastruktur. (M) Status: PR – Sortierung „Locals-Tipp“ (Versorgung gut, wenig Sehenswürdigkeiten als Näherung für wenig Touristen) mit Zeile am Viertel [dc-task:3283073434]
-312. 🟢 Anti-Touristenfallen-Score (Restaurants mit Bild-Speisekarten an Hotspots). (L)
+312. 🟢 Anti-Touristenfallen-Score (Restaurants mit Bild-Speisekarten an Hotspots). (L) [rejected: OpenStreetMap kennt weder Bild-Speisekarten noch Preise oder Qualität von Restaurants, andere Quellen bräuchten fremde Bewertungsdienste. Ein Score aus „viele Restaurants neben Sehenswürdigkeiten“ würde Lokale ohne Beleg abstempeln. Wenig Touristisches findet man über die Sortierung „Locals-Tipp“ (#311)] [dc-task:0979418655]
 313. 🟢 Nachhaltigkeit: Anreise per Zug, CO₂-Vergleich. (M)
 314. 🟢 Barrierefreie Reise-Planung als eigener Modus. (M)
 315. 🟢 „Digital Nomad“-Modus: Coworking, Cafés mit WLAN, lange Aufenthalte. (M)
