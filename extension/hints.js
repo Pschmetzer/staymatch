@@ -544,5 +544,14 @@
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName };
+  // Backlog 411: Bewertungen von Gruppen („mit Freunden“, „zu fünft“, „our group“). „friendly“ oder „Freunden empfehlen“ zählt nicht.
+  const GROUP_REVIEW = U(/\b(?:mit\s+(?:(?:\d+|ein\p{L}*\s+paar|meinen|unseren|zwei|drei|vier|fünf)\s+)?(?:freund(?:en|innen)|freund\*innen|kumpels|mädels|jungs)|freundes?gruppe|freundesrunde|(?:unsere|als|eine)\s+gruppe|gruppe\s+von|gruppenreise|zu\s+(?:dritt|viert|fünft|sechst|siebt|acht)|jga|junggesell\p{L}*abschied|with\s+(?:(?:my|our|some|a\s+few|\d+)\s+)?friends|group\s+of|our\s+group|as\s+a\s+group|(?:entre|avec)\s+(?:des\s+)?amis|con\s+(?:unos\s+)?amigos|grupo\s+de\s+amigos|(?:con|tra)\s+(?:degli\s+)?amici|met\s+(?:een\s+groep\s+)?vrienden)\b/);
+  const groupReviews = texts => (texts || []).filter(x => GROUP_REVIEW.test(String(x)));
+  // Stichworte nur aus diesen Bewertungen
+  function groupKeywords(texts, now = Date.now()) {
+    const list = groupReviews(texts);
+    return { n: list.length, hints: list.length ? reviewHintData(list.join('\n'), list, now) : [] };
+  }
+
+  root.StayMatchHints = { groupReviews, groupKeywords, reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, languages, numberFacts, renovated, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName };
 })(typeof window !== 'undefined' ? window : globalThis);

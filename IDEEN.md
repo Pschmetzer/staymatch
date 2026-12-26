@@ -502,7 +502,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 408. ✅ 🟠 Seite einer Unterkunft: Hausregeln auslesen („Keine Partys“, Ruhezeiten) und für Party-Gruppen warnen. Vorher prüfen, ob die Regel nicht ohnehin bei allen steht. (M) Status: PR, Ruhezeiten warnen Party-Gruppen; „keine Partys“ gilt bei Airbnb seit 2022 in allen Unterkünften und ist darum nur noch ein Hinweis, keine Warnung [dc-task:4216154733]
 409. ✅ 🟠 Stornobedingungen als Zeile im Panel. (S) Status: erledigt, bereits auf main (Faktenzeile im Unterkunfts-Panel zeigt Storno mit Frist bzw. nicht erstattbar/streng, siehe #185) [dc-task:1949051440]
 410. ✅ 🟠 Ausstattung abgleichen: Gruppe wünscht Klimaanlage, WLAN, Küche; Panel zeigt, was fehlt. (M) Status: PR, Unterkunftsseite warnt, wenn gewünschte Klimaanlage, WLAN oder Küche in der Ausstattung nicht zu finden sind; neuer Wunsch „Küche“ in Finder und Plugin [dc-task:3772564540]
-411. 🟠 Bewertungstexte nach „Gruppe/Freunde“ filtern und Stichworte nur daraus bilden. (M)
+411. ✅ 🟠 Bewertungstexte nach „Gruppe/Freunde“ filtern und Stichworte nur daraus bilden. (M) Status: PR, Unterkunftsseite bildet eine eigene Stichwort-Zeile nur aus den gelesenen Bewertungen von Gruppen oder Freunden [dc-task:2799058174]
 412. 🟠 Zusammenfassung der Bewertungen mit KI (lokal oder per eigenem API-Schlüssel der Nutzerin). (L)
 413. 🟠 Lagebeschreibung der Unterkunft gegen die Viertelwerte prüfen („liegt am Rand von Gràcia, 900 m zur Partymeile“). (M)
 414. 🟠 Entfernung zu Wunschorten pro Person („Lena: 6 Min. zur nächsten Bar, Tom: 12 Min. zur Kathedrale“). (M)
