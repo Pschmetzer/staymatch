@@ -67,15 +67,15 @@
     <div data-step="1" class="cities" id="cityChips" role="group" aria-label="Popular destinations"></div>
     <div data-step="1" class="hint" id="budgetInfo"></div>
 
-    <p data-step="2" id="peopleLabel" class="sec">What matters to you about the area?</p>
-    <div data-step="2" id="people" role="group" aria-labelledby="peopleLabel"></div>
+    <p id="peopleLabel" data-step="2" class="sec">What matters to you about the area?</p>
+    <div id="people" data-step="2" role="group" aria-labelledby="peopleLabel"></div>
     <p data-step="2" class="hint warn" id="peopleWarn" role="status"></p>
     <p data-step="2" class="hint" id="kidsHint" role="status" hidden><span></span> <button type="button" class="link" id="kidsFamily"></button></p>
     <div data-step="2" class="tools">
       <button type="button" class="link" id="addPerson">+ Add person</button>
       <button type="button" class="link" id="example">Load an example with travel companions</button>
     </div>
-    <fieldset data-step="3" id="wishes" class="wishes">
+    <fieldset id="wishes" data-step="3" class="wishes">
       <legend>What matters to you about the place itself?</legend>
       <div class="sep">Without the plugin, “Entire place”, “Luxury”, “Superhost” (Airbnb filter for Superhosts only) and “Good Wi-Fi” (Airbnb Wi-Fi filter) work. Only the plugin checks everything else.</div>
       <label><input type="checkbox" value="whole"> Entire place, not a room</label>
@@ -141,6 +141,8 @@
         <select id="minfood">
           <option value="0">any</option><option value="5">at least 5</option><option value="10">at least 10</option><option value="25">at least 25</option>
         </select>
+        <label class="cmp"><input type="checkbox" id="onlyBeach"> Only neighbourhoods with a beach (within 2 km)</label>
+        <label class="cmp"><input type="checkbox" id="onlySubway"> Only neighbourhoods with a metro (entrance within 800 m)</label>
         <label for="anchor">Anchor point (optional)</label>
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. main station or airport" aria-describedby="anchorInfo anchorErr">
         <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>

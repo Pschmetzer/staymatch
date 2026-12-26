@@ -38,3 +38,13 @@ test('IDEEN 124: Haustiere gehen an den Airbnb-Link und überleben den Teilen-Li
   assert.equal(SM.shareDecode(SM.shareEncode({ c: 'Rom', pe: 1, people, wishes: [], fairness: 0.6 })).form.pe, 1);
   assert.equal(SM.shareDecode(SM.shareEncode({ c: 'Rom', people, wishes: [], fairness: 0.6 })).form.pe, 0);
 });
+
+test('IDEEN 133: Strand- und U-Bahn-Filter', () => {
+  const areas = [{ name: 'Küste', lat: 41.38, lon: 2.19 }, { name: 'Innen', lat: 41.42, lon: 2.12 }];
+  const pois = [{ lat: 41.381, lon: 2.191, tags: { natural: 'beach' } }, { lat: 41.421, lon: 2.121, tags: { railway: 'subway_entrance' } }, { lat: 41.38, lon: 2.19, tags: { railway: 'tram_stop' } }];
+  const names = o => SM.placeFilter(areas, pois, o).map(a => a.name);
+  assert.deepEqual(names({}), ['Küste', 'Innen']);
+  assert.deepEqual(names({ beach: true }), ['Küste']);
+  assert.deepEqual(names({ subway: true }), ['Innen'], 'Straßenbahn zählt nicht');
+  assert.deepEqual(names({ beach: true, subway: true }), []);
+});

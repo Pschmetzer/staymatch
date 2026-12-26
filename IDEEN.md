@@ -161,7 +161,7 @@ Ideen dazu:
 130. [x] 🟡 (Runde 4: Karte einklappbar, größere Tippflächen; Formular nicht schrittweise) 🟠 Mobile: Karte oben einklappbar, Formular als Schritt-für-Schritt. (S) Status: PR (Karte einklappbar war schon auf main; neu: unter 900 px Formular in drei Schritten Reise/Gruppe/Unterkunft, Suchen geht aus jedem Schritt). [dc-task:0407511531]
 131. [x] 🟠 Typografie/Branding: Logo, eigene Schrift, Farbsystem. (S) Status: bereits auf main (Haus-Logo, selbst gehostete Schrift Inter, Farbvariablen für Hell und Dunkel samt `--brand`). [dc-task:1437241848]
 132. [x] 🟠 Mehr Ergebnisse laden (Top 8 → 20). (S) Status: bereits auf main (Knopf „weitere Viertel anzeigen“ lädt je 8 nach, auch über 20 hinaus). [dc-task:2743639459]
-133. 🟠 Filter „nur Viertel mit Strand“, „nur mit U-Bahn“. (S)
+133. [x] 🟠 Filter „nur Viertel mit Strand“, „nur mit U-Bahn“. (S) Status: PR (zwei Haken unter „Weitere Einstellungen“: Strand bis 2 km, U-Bahn-Eingang bis 800 m). [dc-task:4108559837]
 134. 🟠 Hinweis auf Datenquellen und Grenzen direkt in der App (Info-Dialog). (S)
 135. 🟠 Feedback-Knopf „Empfehlung passt nicht“ → verbessert Gewichte. (M)
 

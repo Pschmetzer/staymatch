@@ -2,7 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
-## [Unveröffentlicht] - 2026-12-25
+## [Unveröffentlicht] - 2026-12-26
+
+### Viertel-Finder: weitere Portale, Haustiere, Filter, Schritte am Handy (IDEEN 122, 124, 130, 133)
+- Jede Viertelkarte verlinkt auch auf Booking.com und Vrbo, bei kleinem Budget zusätzlich auf Hostelworld.
+- Neues Feld „Haustiere“, das in die Airbnb-Suche übernommen wird.
+- Neue Filter „Nur Viertel mit Strand“ und „Nur Viertel mit U-Bahn“.
+- Am Handy führt das Formular in drei Schritten durch.
 
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.

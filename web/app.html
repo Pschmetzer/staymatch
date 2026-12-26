@@ -66,15 +66,15 @@
     <div data-step="1" class="cities" id="cityChips" role="group" aria-label="Beliebte Ziele"></div>
     <div data-step="1" class="hint" id="budgetInfo"></div>
 
-    <p data-step="2" id="peopleLabel" class="sec">Was ist dir in der Gegend wichtig?</p>
-    <div data-step="2" id="people" role="group" aria-labelledby="peopleLabel"></div>
+    <p id="peopleLabel" data-step="2" class="sec">Was ist dir in der Gegend wichtig?</p>
+    <div id="people" data-step="2" role="group" aria-labelledby="peopleLabel"></div>
     <p data-step="2" class="hint warn" id="peopleWarn" role="status"></p>
     <p data-step="2" class="hint" id="kidsHint" role="status" hidden><span></span> <button type="button" class="link" id="kidsFamily"></button></p>
     <div data-step="2" class="tools">
       <button type="button" class="link" id="addPerson">+ Person hinzufügen</button>
       <button type="button" class="link" id="example">Beispiel mit Mitreisenden laden</button>
     </div>
-    <fieldset data-step="3" id="wishes" class="wishes">
+    <fieldset id="wishes" data-step="3" class="wishes">
       <legend>Was ist dir bei der Unterkunft wichtig?</legend>
       <div class="sep">Ohne Plugin wirken „Ganze Unterkunft“, „Luxus“, „Superhost“ (Airbnb-Filter nur auf Superhosts) und „Gutes WLAN“ (Airbnb-Filter WLAN). Alles andere prüft nur das Plugin.</div>
       <label><input type="checkbox" value="whole"> Ganze Unterkunft, kein Zimmer</label>
@@ -140,6 +140,8 @@
         <select id="minfood">
           <option value="0">egal</option><option value="5">mindestens 5</option><option value="10">mindestens 10</option><option value="25">mindestens 25</option>
         </select>
+        <label class="cmp"><input type="checkbox" id="onlyBeach"> Nur Viertel mit Strand (bis 2 km)</label>
+        <label class="cmp"><input type="checkbox" id="onlySubway"> Nur Viertel mit U-Bahn (Eingang bis 800 m)</label>
         <label for="anchor">Ankerpunkt (optional)</label>
         <input id="anchor" type="search" enterkeyhint="search" maxlength="80" placeholder="z. B. Hauptbahnhof oder Flughafen" aria-describedby="anchorInfo anchorErr">
         <div class="hint" id="anchorInfo" aria-live="polite"></div><div class="hint warn" id="anchorErr" role="alert"></div>
