@@ -647,7 +647,7 @@
     // Preis: Beschriftung je nach Gesamt- oder Nachtpreis; Pro-Kopf immer auf die Reisesumme bezogen
     if (l.totalPrice != null) {
       // R7: ohne gelesene Währung keine erfundene „€“-Angabe
-      const M = v => money(v, l.currency), pp = people > 1 && total != null ? Math.round(total / people) : null;
+      const M = v => money(v, l.currency), pp = people > 1 && total != null ? fmtNum(total / people) : null;
       const unsure = l.multiUnit ? t('rank.price.unsure') : '';
       const nightLabel = total != null ? t('rank.price.nightTotal', { p: M(l.totalPrice), approx: estimate != null ? '≈ ' : '', t: M(Math.round(total)) }) : t('rank.price.night', { p: M(l.totalPrice) });
       if (l.monthly) {

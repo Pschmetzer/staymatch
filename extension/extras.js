@@ -695,12 +695,16 @@
   const night = (l, nights) => (l.priceImplausible ? null : R().perNight(l, nights));
   const PRIVATE = /privatzimmer|private room|chambre privée|habitación privada|camera privata/i;
 
+  // R7-41: „€“ dient nur zum Gruppieren; angezeigt wird die Währung nur, wenn mindestens eine Karte sie nennt
+  const shownCurrency = (list, cur) => (list.some(l => l.currency && curOf(l) === cur) ? cur : null);
+
   // Preisanker: günstigstes Zehntel, Median, teuerstes Zehntel pro Nacht
   function priceAnchor(list, ctx = {}) {
     const cur = mainCurrency(list);
     const v = list.filter(l => curOf(l) === cur).map(l => night(l, ctx.nights)).filter(x => x != null);
     if (v.length < 8) return null;
-    return { p10: qt(v, 0.1), median: med(v), p90: qt(v, 0.9), currency: cur, text: tr('extras.priceAnchor', { p10: money(qt(v, 0.1), cur), med: money(med(v), cur), p90: money(qt(v, 0.9), cur) }) };
+    const c = shownCurrency(list, cur);
+    return { p10: qt(v, 0.1), median: med(v), p90: qt(v, 0.9), currency: c, text: tr('extras.priceAnchor', { p10: money(qt(v, 0.1), c), med: money(med(v), c), p90: money(qt(v, 0.9), c) }) };
   }
   // Budget-Hebel: was brächten 10 % mehr Budget?
   function budgetLever(list, ctx = {}) {
@@ -852,7 +856,7 @@
     const sxx = pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0), sxy = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0);
     if (sxx < 0.01) return null;
     const per01 = sxy / sxx * 0.1;
-    return per01 >= 1 ? tr('extras.starPrice', { amount: money(per01, cur) }) : null;
+    return per01 >= 1 ? tr('extras.starPrice', { amount: money(per01, shownCurrency(list, cur)) }) : null;
   }
   // Gesamtpreis-Schalter: Airbnb zeigt Nachtpreise ohne Gebühren
   function totalSwitchHint(list, nights) {
@@ -1104,7 +1108,7 @@
   function lastYear(booked, cityPath, medNow, cur) {
     const city = decodeURIComponent(String(cityPath || '').split('/')[2] || '').split(/--|[–,]/)[0].replace(/-/g, ' ').trim().toLowerCase();
     if (!city || !medNow) return null;
-    const b = (booked || []).filter(i => i.booked && i.pricePerNight && String(i.city || i.locality || '').toLowerCase().replace(/-/g, ' ').includes(city) && (R().normCur(i.currency) || '€') === cur && i.booked.checkin)
+    const b = (booked || []).filter(i => i.booked && i.pricePerNight && String(i.city || i.locality || '').toLowerCase().replace(/-/g, ' ').includes(city) && (R().normCur(i.currency) || '€') === (cur || '€') && i.booked.checkin)
       .sort((x, y) => S(y.booked.checkin).localeCompare(S(x.booked.checkin)))[0];
     return b ? tr('extras.lastYear', { ci: b.booked.checkin, p: money(b.pricePerNight, b.currency), m: money(medNow, cur) }) : null;
   }
