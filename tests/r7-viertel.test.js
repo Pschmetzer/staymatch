@@ -432,3 +432,21 @@ test('⚙️ Regler: „Eigene Werte“ erscheint sofort, das Mischtyp-Feld hat 
   assert.match(q('.mix small').textContent, /überschrieben/);
   assert.match(fs.readFileSync(path.join(web, 'app.css'), 'utf8'), /\[data-cust\]:not\(\[hidden\]\)\) \.mix.*small \{ display:block/);
 });
+
+test('dedupePois: idempotent, und die Anzahl je Kategorie hängt nicht von der Reihenfolge ab (R7-251)', () => {
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = xs => xs[Math.floor(rnd() * xs.length)];
+  const count = list => list.reduce((n, p) => (n[p.cat] = (n[p.cat] || 0) + 1, n), {});
+  // Dicht gepackt (ca. 450 × 350 m), damit Ketten knapp unter und über den Grenzen entstehen
+  for (let run = 0; run < 50; run++) {
+    const pois = Array.from({ length: 120 }, () => ({
+      lat: 41.4 + rnd() * 0.004, lon: 2.16 + rnd() * 0.004, cat: pick(['party', 'transit', 'food', 'chill']),
+      name: pick([undefined, 'A', 'B']), tags: pick([{}, { wikidata: 'Q1' }, { leisure: 'garden' }, { leisure: 'park', area: '5000' }]),
+    }));
+    const fresh = () => pois.map(p => ({ ...p, tags: { ...p.tags } })); // dedupePois ergänzt tags der behaltenen Orte
+    const once = SM.dedupePois(fresh());
+    assert.deepEqual(SM.dedupePois(once), once, `Lauf ${run}: idempotent`);
+    const shuffled = fresh().map(p => [rnd(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    for (const order of [fresh().reverse(), shuffled]) assert.deepEqual(count(SM.dedupePois(order)), count(once), `Lauf ${run}: Reihenfolge`);
+  }
+});
