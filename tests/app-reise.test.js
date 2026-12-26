@@ -74,3 +74,9 @@ test('Sonnenuntergang und Fotospots im Panel', dom, async () => {
   assert.match($('rSun').textContent, /geht die Sonne um \d\d:\d\d unter/);
   assert.ok($('rPhoto').querySelectorAll('a[href^="https://www.openstreetmap.org/"]').length > 0);
 });
+
+test('Fotospots: Aussichtspunkte vor Kunstwerken, ohne namenlose Kunst', () => {
+  const p = (name, tourism, lat) => ({ name, lat, lon: 0, tags: { tourism } });
+  const g = T.photoSpots([p('Mural', 'artwork', 0.001), p(undefined, 'artwork', 0), p('Miradouro', 'viewpoint', 0.002)], { lat: 0, lon: 0 });
+  assert.deepEqual(g.map(x => [x.kind, x.places.map(y => y.name)]), [['viewpoint', ['Miradouro']], ['artwork', ['Mural']]]);
+});
