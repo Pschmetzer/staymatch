@@ -296,6 +296,7 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
   function merge(mine, shared) {
     const byId = (a = [], b = [], keep) => [...a.map(x => { const y = b.find(z => z.id === x.id); return y ? (keep ? keep(x, y) : y) : x; }), ...b.filter(y => !a.some(x => x.id === y.id))].slice(0, 100);
     const deep = (a = {}, b = {}) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, { ...a[k], ...b[k] }]));
+    const orMine = k => (shared[k]?.length ? shared[k] : mine[k]) || [];
     const filled = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== '' && v !== false && !(Array.isArray(v) && !v.length)));
     return {
       ...mine, ...shared,
@@ -304,6 +305,7 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
       costs: byId(mine.costs, shared.costs),
       tasks: byId(mine.tasks, shared.tasks),
       pack: mine.pack, // jede Person packt für sich
+      stops: orMine('stops'), // die Reihenfolge ist Teil der Route, deshalb ganz oder gar nicht
       trip: { ...mine.trip, ...filled(shared.trip) },
       rent: { ...mine.rent, ...filled(shared.rent), bids: deep(mine.rent?.bids, shared.rent?.bids) },
       poll: { nights: shared.poll?.nights || mine.poll?.nights, prices: { ...mine.poll?.prices, ...shared.poll?.prices } },
@@ -338,7 +340,18 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
     return out;
   }
 
-  const api = { packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  // Roadtrip: Etappen nacheinander ab dem Starttag. Ohne gültigen Start bleiben die Daten leer.
+  function stopDates(start, stops) {
+    let day = isDate(start) ? start : '';
+    return stops.map(s => {
+      const nights = Math.min(Math.max(Math.round(num(s.nights)) || 1, 1), 30);
+      const checkin = day, checkout = day ? addDays(day, nights) : '';
+      day = checkout;
+      return { nights, checkin, checkout };
+    });
+  }
+
+  const api = { stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -372,6 +372,92 @@
     },
   });
 
+  // ---------- Städtedaten aus /data/ (nur gleiche Herkunft), Rechnung wie im Viertel-Finder ----------
+  const cityCache = new Map();
+  const loadScript = src => new Promise((ok, fail) => { const s = h('script', { src, onload: ok, onerror: () => { s.remove(); fail(new Error(src)); } }); document.head.append(s); });
+  let engine;
+  const loadEngine = () => engine || (engine = (async () => {
+    if (!window.StayMatchCore) await loadScript('/core.js');
+    if (!window.StayMatch) await loadScript('/scoring.js');
+    return window.StayMatch;
+  })().catch(e => { engine = null; throw e; }));
+  // { areas, pois, geo } oder null, wenn es zu der Stadt keine Datei gibt
+  async function cityData(name) {
+    const key = String(name || '').trim().toLowerCase();
+    if (!key) return null;
+    if (cityCache.has(key)) return cityCache.get(key);
+    const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json(); };
+    const index = await get('/data/index.json');
+    const file = Object.hasOwn(index, key) && typeof index[key] === 'string' && /^[\w-]+\.json(\?v=\w+)?$/.test(index[key]) ? index[key] : null;
+    if (!file) return null;
+    const SM = await loadEngine(), m = SM.fromFile(await get('/data/' + file)), { areas, pois } = SM.buildData(m.rows);
+    SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, m.geo); SM.annotateSea(areas, pois);
+    const data = { areas, pois, geo: m.geo };
+    cityCache.set(key, data);
+    return data;
+  }
+  // Die besten Viertel für einen Reisetyp: gleiche Auswahl wie im Viertel-Finder
+  function topAreas(data, type, n = 3) {
+    const SM = window.StayMatch, ppl = [{ name: 'x', type, w: SM.weightsOf({ type }) }];
+    for (const a of data.areas) a.group = SM.groupScore(a.norm, ppl);
+    return SM.pickDiverse(SM.sortAreas(SM.eligibleAreas(data.areas, ppl, 6000).withData, 'fair'), n, 1200);
+  }
+  const noCity = () => say('Für diese Stadt liegen keine vorab geladenen Daten vor. Nutze den Viertel-Finder.', 'No preloaded data for this city. Use the neighbourhood finder.');
+  const loadFailed = () => say('Die Stadtdaten konnten nicht geladen werden. Bitte noch einmal versuchen.', 'Could not load the city data. Please try again.');
+
+  // ---------- Roadtrip: mehrere Städte nacheinander (IDEEN 793) ----------
+  const STOP_TYPES = [['chill', say('Entspannt', 'Relaxed')], ['party', say('Party', 'Party')], ['sights', say('Sightseeing', 'Sightseeing')], ['foodie', say('Essen', 'Foodie')], ['culture', say('Kultur', 'Culture')], ['nature', say('Natur', 'Nature')]];
+  cleaners.push((s, plan) => {
+    plan.stops = withIds(s.stops, 8).map(x => ({ id: x.id, city: str(x.city, 40), nights: Math.min(Math.round(C.num(x.nights)), 30) || '', type: STOP_TYPES.some(t => t[0] === x.type) ? x.type : 'chill', area: str(x.area, 60) }));
+  });
+  const suggested = new Map(); // je Etappe: Ergebnis der Viertel-Suche (nur für diese Sitzung)
+  async function suggest(stop) {
+    const key = `${stop.city}|${stop.type}`;
+    suggested.set(stop.id, { key, text: say('Lade Stadtdaten …', 'Loading city data …') });
+    update();
+    try {
+      const data = await cityData(stop.city);
+      suggested.set(stop.id, data ? { key, areas: topAreas(data, stop.type).map(a => ({ name: a.name, score: a.group.total })) } : { key, text: noCity() });
+    } catch { suggested.set(stop.id, { key, text: loadFailed() }); }
+    update();
+  }
+
+  sections.push({
+    id: 'roadtrip', title: say('Roadtrip: mehrere Städte nacheinander', 'Road trip: several cities in a row'),
+    form(el) {
+      el.append(h('p', { class: 'hint' }, say('Die erste Etappe beginnt an eurem Anreisetag (oben), jede weitere schließt an.', 'The first stop starts on your check-in date (above), each next one follows on.')),
+        h('ol', { class: 'rows' }, plan.stops.map((s, i) => h('li', {},
+          field(say('Stadt', 'City'), input(`sc-${s.id}`, s, 'city', { maxlength: 40, placeholder: i ? 'Porto' : 'Lissabon' })),
+          field(say('Nächte', 'Nights'), input(`sn2-${s.id}`, s, 'nights', { type: 'number', min: 1, max: 30, inputmode: 'numeric' })),
+          field(say('Reisetyp', 'Trip type'), select(`sy-${s.id}`, s, 'type', STOP_TYPES)),
+          i ? button('↑', () => { plan.stops.splice(i - 1, 0, ...plan.stops.splice(i, 1)); changed(true); }, { id: `su-${s.id}`, 'aria-label': say(`Etappe ${i + 1} nach vorn`, `Move stop ${i + 1} up`) }) : null,
+          button('✕', () => { plan.stops.splice(i, 1); changed(true); }, { 'aria-label': say(`Etappe ${i + 1} entfernen`, `Remove stop ${i + 1}`) })))),
+        h('p', {}, button(say('+ Etappe', '+ Stop'), () => { plan.stops.push({ id: uid(), city: '', nights: 2, type: 'chill', area: '' }); changed(true); }, { id: 'addStop', disabled: plan.stops.length >= 8 })));
+    },
+    out(el) {
+      const stops = plan.stops.filter(s => s.city);
+      if (!stops.length) { el.append(say('Trag die Städte in Reisereihenfolge ein.', 'Add the cities in travel order.')); return; }
+      const dates = C.stopDates(plan.trip.checkin, stops);
+      el.append(h('ol', {}, stops.map((s, i) => {
+        const d = dates[i], found = suggested.get(s.id), fresh = found && found.key === `${s.city}|${s.type}` ? found : null;
+        const q = new URLSearchParams({ c: s.city, t: s.type, ...(d.checkin ? { i: d.checkin, o: d.checkout } : {}) });
+        return h('li', {},
+          h('strong', {}, s.city), ` · ${d.nights} ${say(d.nights === 1 ? 'Nacht' : 'Nächte', d.nights === 1 ? 'night' : 'nights')}`, d.checkin ? ` · ${day(d.checkin)} – ${day(d.checkout)}` : '',
+          s.area ? ` · ${say('Viertel', 'area')}: ${s.area}` : '',
+          h('div', {},
+            button(say('Viertel vorschlagen', 'Suggest areas'), () => suggest(s), { id: `sv-${s.id}` }), ' ',
+            h('a', { href: `${en ? '/en/app' : '/app'}?${q}`, target: '_blank', rel: 'noopener' }, say('Viertel-Finder', 'Neighbourhood finder')), ' · ',
+            h('a', { href: C.airbnbSearch({ lang: en ? 'en' : 'de', city: s.area ? `${s.area}, ${s.city}` : s.city, checkin: d.checkin, checkout: d.checkout, adults: plan.people.length }), target: '_blank', rel: 'noopener noreferrer' }, say('Unterkünfte suchen', 'Find places'))),
+          fresh?.text ? h('p', { class: 'hint' }, fresh.text) : null,
+          fresh?.areas ? h('ul', {}, fresh.areas.map((a, k) => h('li', {}, `${a.name} (${a.score}/100) `,
+            button(s.area === a.name ? '✓' : say('wählen', 'choose'), () => { s.area = a.name; changed(); }, { id: `sa-${s.id}-${k}`, 'aria-label': say(`${a.name} für ${s.city} wählen`, `Choose ${a.name} for ${s.city}`) })))) : null);
+      })));
+      const total = dates.reduce((n, d) => n + d.nights, 0), planned = C.nightsBetween(plan.trip.checkin, plan.trip.checkout);
+      el.append(h('p', { class: 'hint' }, say(`${total} Nächte in ${stops.length} Städten.`, `${total} nights in ${stops.length} cities.`),
+        planned && planned !== total ? say(` Oben stehen ${planned} Nächte.`, ` The dates above cover ${planned} nights.`) : ''));
+    },
+  });
+
   // ---------- Rahmen: speichern, teilen, zeichnen ----------
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
