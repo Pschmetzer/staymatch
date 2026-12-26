@@ -85,4 +85,30 @@
   }
   addEventListener('staymatch:render', renderBar);
   addEventListener('staymatch:links', renderBar);
+
+  // ---------- IDEEN 677: Karte im Vollbild ----------
+  // Eigene Überlagerung statt Fullscreen-API: die kann das iPhone für solche Elemente nicht
+  const section = $('mapSection'), fullBtn = el('button', { type: 'button', id: 'mapFull', class: 'link', 'aria-pressed': 'false' });
+  const fullOn = esc(t('Vollbild')), fullOff = esc(t('Vollbild beenden'));
+  let leaflet = null;
+  fullBtn.innerHTML = fullOn;
+  fullBtn.hidden = true;
+  section.querySelector('.mapbar').append(fullBtn);
+  addEventListener('staymatch:map', e => { leaflet = e.detail; fullBtn.hidden = false; });
+  function setFull(on) {
+    if (section.classList.contains('full') === on) return;
+    section.classList.toggle('full', on);
+    document.documentElement.classList.toggle('mapfull', on);
+    fullBtn.innerHTML = on ? fullOff : fullOn;
+    fullBtn.setAttribute('aria-pressed', String(on));
+    if (!leaflet) return;
+    const touch = !!(window.L && window.L.Browser.mobile); // im Vollbild scrollt nichts darunter: ein Finger darf die Karte schieben
+    if (touch) leaflet.dragging?.[on ? 'enable' : 'disable']();
+    leaflet.scrollWheelZoom?.[on ? 'enable' : 'disable']();
+    setTimeout(() => leaflet.invalidateSize(), 0);
+  }
+  fullBtn.onclick = () => setFull(!section.classList.contains('full'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && section.classList.contains('full')) { setFull(false); fullBtn.focus(); } });
+  // Sprung zu einer Ergebniskarte (Klick auf einen Pin, Tab-Taste): zurück zur Seite, sonst läge sie unsichtbar dahinter
+  document.addEventListener('focusin', e => { if (!section.contains(e.target)) setFull(false); });
 })();

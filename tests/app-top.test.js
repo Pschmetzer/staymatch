@@ -74,3 +74,21 @@ test('676: „Top 3 in Tabs“ öffnet drei Tabs ohne opener; blockierte stehen 
   assert.equal($(w, 'topMsg').querySelectorAll('a').length, 2);
   assert.match($(w, 'topMsg').textContent, /blockiert/);
 });
+
+test('677: Karte im Vollbild, zurück per Knopf, Esc und Sprung in die Liste', opts, async () => {
+  const w = await boot();
+  assert.equal($(w, 'mapFull').hidden, true, 'ohne Karte kein Knopf');
+  const calls = [];
+  w.dispatchEvent(new w.CustomEvent('staymatch:map', { detail: { invalidateSize: () => calls.push('size'), scrollWheelZoom: { enable: () => calls.push('on'), disable: () => calls.push('off') } } }));
+  await search(w, 'Lissabon');
+  const full = () => $(w, 'mapSection').classList.contains('full');
+  click(w, 'mapFull');
+  assert.ok(full());
+  assert.equal($(w, 'mapFull').getAttribute('aria-pressed'), 'true');
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
+  assert.ok(!full());
+  click(w, 'mapFull');
+  $(w, 'area-0').focus();
+  assert.ok(!full());
+  assert.ok(calls.includes('on') && calls.includes('off'));
+});
