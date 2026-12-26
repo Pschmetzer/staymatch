@@ -30,6 +30,7 @@
       art.querySelector('.xreise')?.remove();
       const row = Object.assign(document.createElement('div'), { className: 'xreise muted' });
       row.append(link(memoryLink(v.geo.name, a, document.getElementById('checkin').value), t('📌 Nach der Reise merken')));
+      if (v.sortMode === 'local') row.append(Object.assign(document.createElement('span'), { textContent: t('🧭 Locals-Tipp {n}/100: gute Versorgung, wenig Sehenswürdigkeiten (Schätzung aus OpenStreetMap).', { n: SM.localScore(a) }) }));
       const see = document.createElement('span'); see.textContent = t('👀 Straße ansehen:'); row.append(see);
       for (const [name, href] of streetLinks(a)) { const l = link(href, name); l.setAttribute('aria-label', t('{what} für {name} öffnen', { what: name, name: a.name })); row.append(l); }
       art.append(row);

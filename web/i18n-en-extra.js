@@ -242,7 +242,7 @@
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
   };
   // reise.js (Verweise je Ergebniskarte)
-  Object.assign(en, { '📌 Nach der Reise merken': '📌 Remember after the trip', '👀 Straße ansehen:': '👀 See the street:', '{what} für {name} öffnen': 'Open {what} for {name}' });
+  Object.assign(en, { '📌 Nach der Reise merken': '📌 Remember after the trip', '🧭 Locals-Tipp {n}/100: gute Versorgung, wenig Sehenswürdigkeiten (Schätzung aus OpenStreetMap).': '🧭 Local tip {n}/100: well supplied, few sights (estimate from OpenStreetMap).', '👀 Straße ansehen:': '👀 See the street:', '{what} für {name} öffnen': 'Open {what} for {name}' });
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

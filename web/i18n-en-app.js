@@ -213,6 +213,7 @@
     'Nächste Bahn': 'Nearest train',
     'Nah am Zentrum': 'Close to the centre',
     'Günstigere Lage (Schätzung)': 'Cheaper area (estimate)',
+    'Locals-Tipp: wenig Touristisches (Schätzung)': 'Local tip: less touristy (estimate)',
     'Ruhigste Lage (Schätzung)': 'Quietest area (estimate)',
     'Ohne <b>{name}</b> wäre <b>{area}</b> Platz 1.': 'Without <b>{name}</b>, <b>{area}</b> would be number 1.',
     'Das beste Viertel ändert sich nicht, wenn eine einzelne Person fehlt. Die Wahl ist stabil.': "The best neighbourhood doesn't change if any single person drops out. The choice is stable.",
