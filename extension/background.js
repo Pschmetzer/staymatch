@@ -89,13 +89,13 @@ chrome.permissions?.onRemoved?.addListener(() => { try { chrome.alarms?.clearAll
 chrome.commands?.onCommand.addListener((command, tab) => {
   if (tab?.id != null) chrome.tabs.sendMessage(tab.id, { type: 'sm-command', command }).catch(() => {}); // Tab ohne StayMatch: nichts tun
 });
-// Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen)
-chrome.runtime.onMessage?.addListener((msg, sender) => {
-  if (msg && msg.type === 'sm-print' && sender.id === chrome.runtime.id) chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
-});
-// Popup „Panel auf der Seite einblenden“: an den aktiven Tab weiterreichen. Die Antwort kommt später, darum „return true“.
+// Nachrichten nur von der eigenen Erweiterung:
+// sm-print: Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen).
+// sm-show: Popup „Panel auf der Seite einblenden“ an den aktiven Tab weiterreichen. Die Antwort kommt später, darum „return true“.
 chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
-  if (msg?.type !== 'sm-show' || sender.id !== chrome.runtime.id) return;
+  if (!msg || sender.id !== chrome.runtime.id) return;
+  if (msg.type === 'sm-print') chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
+  if (msg.type !== 'sm-show') return;
   chrome.tabs.query({ active: true, currentWindow: true })
     .then(([active]) => chrome.tabs.sendMessage(active.id, { type: 'sm-command', command: 'show' }))
     .then(r => respond({ shown: !!r?.shown }), () => respond({ shown: false })); // Tab ohne StayMatch

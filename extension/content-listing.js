@@ -7,6 +7,7 @@
   const { warnText, getListing, saveListing, getTrip, h, panel, keys, T, copyText, SCAM_HELP_URL } = SMC;
   const scamHelp = () => h('a', { href: SCAM_HELP_URL, target: '_blank', rel: 'noopener' }, t('room.scamHelp'));
 
+  const VOTE_URL = 'https://staymatch.pro/abstimmung';
   const reviewHintData = window.StayMatchHints.reviewHintData; // einzige Quelle: hints.js
   const BOOK = '[data-testid="book-it-default"], [data-section-id="BOOK_IT_SIDEBAR"], [data-plugin-in-point-id="BOOK_IT_SIDEBAR"]';
   const REVIEWS = '[data-review-id], [data-testid^="review-"], [data-section-id*="REVIEWS"] [role="listitem"]';
@@ -292,6 +293,11 @@
       clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
       roomPanel(await save(item.id, { stars, vote: stars ? Math.sign(stars - 3) : 0, voteAt: Date.now(), note: note.value }), area, ctx);
     };
+    // Gruppen-Abstimmung ohne Server: Text mit Link kopieren; alles steht hinter „#“ und geht an keinen Server
+    const voteText = () => {
+      const data = { h: location.hostname, i: String(item.id), t: String(item.title || '').slice(0, 80), v: {} };
+      return t('room.group.text', { title: data.t || t('search.place') }) + `\n${VOTE_URL}#a=${encodeURIComponent(JSON.stringify(data))}`;
+    };
     if (currentRoom && currentRoom.item.id !== item.id) SMC.rootOf('sm-room')?.querySelector('.box')?.setAttribute('data-stale', '');
     currentRoom = { item, ctx, setVote, copiedContact: ctx.copiedContact, redraw: () => roomPanel(item, area, ctx), warnContact: () => { if (!ctx.copiedContact) roomPanel({ ...item, note: note.value }, area, { ...ctx, copiedContact: true }); } };
     const conflicts = R.reviewConflicts(item.hints, ctx.wishes);
@@ -387,6 +393,7 @@
       h('div', { class: 'row' },
         h('button', { 'data-key': 'booked', class: booked ? 'on' : '', 'aria-pressed': String(!!booked), onclick: setBooked }, booked ? t('room.booked') : t('room.markBooked')),
         booked && ctx.people > 1 && total ? h('button', { onclick: async e => { e.target.textContent = (await copyText(advanceText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.advance')) : null),
+      h('div', { class: 'row' }, h('button', { 'data-key': 'group', title: t('room.group.title'), onclick: async e => { e.target.textContent = (await copyText(voteText())) ? t('panel.copied') : t('panel.notPossible'); } }, t('room.group.button'))),
       h('div', { class: 'chips', role: 'group', 'aria-label': t('room.labels.aria') }, ...[...quickTags, ...tags.filter(t => !quickTags.includes(t))].map(t => h('button', { class: tags.includes(t) ? 'on' : '', 'aria-pressed': String(tags.includes(t)), onclick: () => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]) }, '🏷 ' + t)), tagInput),
       h('label', { for: 'sm-note', style: 'display:block;font-weight:600' }, t('room.note.label')),
       note,
