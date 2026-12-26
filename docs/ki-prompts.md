@@ -1,0 +1,15 @@
+# Was StayMatch Chromes KI fragt
+
+Alle Prompts liegen offen in [`extension/prompts/`](../extension/prompts/). `extension/ai.js` führt sie aus und enthält selbst keinen Prompt-Text. Die Modelle laufen in Chrome auf dem Gerät.
+
+| Datei | Wo | Schnittstelle | Eingabe | Was mit der Antwort geschieht |
+|---|---|---|---|---|
+| `pros-cons.js` | Vergleichstabelle | Prompt API (`LanguageModel`) | Zeilen der Tabelle für zwei Unterkünfte | Punkte ohne passende Zeile oder mit anderen Zahlen fallen weg |
+| `reason-sentence.js` | Karte im Suchpanel | `Summarizer` | Gründe der Wertung | Antwort mit neuen Zahlen wird verworfen |
+| `description-points.js` | Unterkunftsseite | `Summarizer` | Beschreibung (höchstens 6.000 Zeichen) | höchstens 3 Zeilen, Zahlen nur aus dem Text |
+| `note-tags.js` | unter der Notiz | Prompt API | deine Notiz | Etikett erst nach deinem Klick |
+| `warn-words.js` | Unterkunftsseite | Prompt API | gelesene Bewertungen (höchstens 6.000 Zeichen) | nur Wörter, die dort stehen und noch keinen Hinweis haben |
+
+`common.js` enthält Sprache, Modell-Optionen und die Prüfungen. Die Prüfungen fangen erfundene Zahlen ab, nicht jede falsche Aussage: darum steht unter jeder Antwort „kann Fehler enthalten“.
+
+Tests mit Beispieltexten: [`tests/r7-ki-prompts.test.js`](../tests/r7-ki-prompts.test.js). Sie prüfen, was gefragt wird und wie Antworten gefiltert werden, nicht die Qualität eines echten Modells.
