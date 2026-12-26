@@ -36,3 +36,25 @@ test('R7-623 Umweltzone/ZTL: Abfrage, Geometrie und Punkt-in-Fläche (mit Loch u
   assert.equal(I.zonesAt({ lat: 5, lon: 5 }, zones).length, 0, 'Loch');
   assert.equal(I.zonesAt({ lat: 12, lon: 5 }, zones).length, 0);
 });
+
+const C = globalThis.StayMatchCore;
+const at = (cat, north, tags = {}) => ({ lat: 48 + north / 111320, lon: 11, cat, tags });
+
+test('R7-626 Auto: Weg zur Auffahrt und Parkhäuser; ohne Daten zählt die Kategorie nicht', () => {
+  const q = C.overpassQuery([48, 11, 48.1, 11.1]);
+  assert.match(q, /node\["highway"="motorway_junction"\]\(47\.9500,10\.9300,48\.1500,11\.1700\)/);
+  assert.match(q, /"parking"~"\^\(multi-storey\|underground\)\$"/);
+  assert.doesNotMatch(q, /pharmacy\|parking|parking\|/);
+  assert.ok(Object.values(SM.PRESETS).every(p => p.w.car === 0), 'kein Typ wählt das Auto von sich aus');
+  const areas = [{ lat: 48, lon: 11 }, { lat: 48 - 3000 / 111320, lon: 11 }];
+  SM.scoreAreas(areas, [at('car', 1000, { highway: 'motorway_junction' }), at('car', 100), at('car', -100)], 800);
+  assert.ok(Math.abs(areas[0].junction - 1000) < 10 && Math.abs(areas[1].junction - 4000) < 10);
+  assert.deepEqual(areas.map(a => a.garages), [2, 0]);
+  assert.ok(Math.abs(areas[0].norm.car - 1) < 0.01 && Math.abs(areas[1].norm.car - 0.15) < 0.01);
+  SM.annotateCentre(areas, { lat: 48, lon: 11 });
+  assert.equal(areas[0].norm.noCar, false);
+  const old = [{ lat: 48, lon: 11 }];
+  SM.annotateCentre(SM.scoreAreas(old, [at('food', 10)], 800), { lat: 48, lon: 11 });
+  assert.equal(old[0].norm.noCar, true);
+  assert.equal(SM.personScore(old[0].norm, { food: 1, car: 1 }), SM.personScore(old[0].norm, { food: 1 }));
+});

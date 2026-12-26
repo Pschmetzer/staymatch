@@ -52,7 +52,7 @@
   function vetoes(norm, people, counts, nearest) {
     const out = [];
     for (const p of people) for (const k of (p.veto || [])) if ((norm[k] || 0) >= VETO_LIMIT && (!counts || (counts[k] || 0) >= (VETO_MIN_CAT[k] || VETO_MIN))) out.push({ name: p.name, cat: k, label: ll(k) });
-    if (nearest) for (const p of people) for (const k of (p.must || [])) if (k !== norm.noData && !(nearest[k] != null && nearest[k] <= MUST_M)) out.push({ name: p.name, cat: k, label: ll(k), must: true });
+    if (nearest) for (const p of people) for (const k of (p.must || [])) if (!skipped(norm, k) && k !== 'car' && !(nearest[k] != null && nearest[k] <= MUST_M)) out.push({ name: p.name, cat: k, label: ll(k), must: true });
     return out;
   }
   // Viertel mit sehr wenigen OSM-Orten: Wertung wackelig
@@ -71,7 +71,7 @@
   function compareAreas(a, b, people) {
     // Wer insgesamt etwas nicht will (Summe der Gewichte < 0), für den ist weniger davon der Sieg
     const sign = k => people.reduce((x, p) => x + ((p.w || weightsOf(p))[k] || 0), 0) < 0 ? -1 : 1;
-    const cats = Object.keys(CATEGORIES).filter(k => k !== a.norm?.noData && people.some(p => (p.w || weightsOf(p))[k])).map(k => { const d = ((a.counts[k] || 0) - (b.counts[k] || 0)) * sign(k); return { key: k, label: cl(k), a: a.counts[k], b: b.counts[k], win: d === 0 ? 0 : d > 0 ? 1 : 2 }; });
+    const cats = Object.keys(CATEGORIES).filter(k => !skipped(a.norm, k) && people.some(p => (p.w || weightsOf(p))[k])).map(k => { const d = ((a.counts[k] || 0) - (b.counts[k] || 0)) * sign(k); return { key: k, label: cl(k), a: a.counts[k], b: b.counts[k], win: d === 0 ? 0 : d > 0 ? 1 : 2 }; });
     const persons = people.map((p, i) => { const x = a.group.scores[i], y = b.group.scores[i]; return { name: p.name, a: x, b: y, win: x === y ? 0 : x > y ? 1 : 2 }; });
     const t = a.group.total === b.group.total ? 0 : a.group.total > b.group.total ? 1 : 2;
     return { cats, persons, total: { a: a.group.total, b: b.group.total, win: t } };
@@ -122,6 +122,9 @@
   // R6-300: wie weit ein Ort für die Wertung zählt, als Anteil am gewählten Umkreis (bei 800 m: Cafés 400 m, Sehenswertes 1500 m).
   // Nur die Wertung (sums): Anzahlen, „nächste“ und Veto gelten weiter im gewählten Umkreis. ÖPNV zählt nach Weg zur nächsten Station.
   const REACH = { sights: 1.875, photo: 1.875 }, CAFE_REACH = 0.5;
+  const isJunction = p => !!p.junction || !!(p.tags && p.tags.highway === 'motorway_junction');
+  // Kategorie ohne Daten: zählt nicht mit (statt als „nichts da“)
+  const skipped = (norm, k) => !!norm && (k === norm.noData || (k === 'car' && !!norm.noCar));
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
   function scoreAreas(areas, pois, radius = RADIUS.area, refAreas = areas) { // refAreas: schon bewertete Viertel als Bezug (Punkt-Check, R5-161)
     const keys = Object.keys(CATEGORIES);
@@ -181,6 +184,14 @@
       const d = a.nearest.transit;
       a.norm.transit = d === null ? 0 : Math.max(0, Math.min(1, (1200 - d) / 900));
     }
+    // R7-626 „Auto“: 60 % Weg zur nächsten Anschlussstelle (bis 1 km voll, ab 5 km nichts), 40 % Parkhäuser im Umkreis (ab zwei voll)
+    const junctions = pois.filter(p => p.cat === 'car' && isJunction(p));
+    for (const a of areas) {
+      const d = junctions.reduce((m, p) => Math.min(m, distM(a, p)), Infinity);
+      a.junction = d <= 5000 ? Math.round(d) : null;
+      a.garages = pois.filter(p => p.cat === 'car' && !isJunction(p) && distM(a, p) <= radius).length;
+      a.norm.car = 0.6 * Math.max(0, Math.min(1, (5000 - d) / 4000)) + 0.4 * Math.min(1, a.garages / 2);
+    }
     return areas;
   }
 
@@ -198,8 +209,9 @@
     const dmax = Math.max(1000, ds[Math.floor(ds.length * 0.9)] || 1000);
     // R6-282: ältere Stadtdaten kennen keine Supermärkte, Bäcker, Apotheken. Dann zählt „Alltag“ nicht (statt als „nichts da“)
     const noData = areas.length && areas.every(a => a.counts && !a.counts.daily) ? 'daily' : null;
+    const noCar = areas.length > 0 && areas.every(a => a.norm && a.junction == null && !(a.garages > 1)); // ältere Stadtdaten kennen weder Auffahrten noch Parkhäuser (höchstens Zufallstreffer)
     for (const a of areas) {
-      if (a.norm) Object.defineProperty(a.norm, 'noData', { value: noData, enumerable: false, configurable: true, writable: true });
+      if (a.norm) for (const [name, value] of [['noData', noData], ['noCar', noCar]]) Object.defineProperty(a.norm, name, { value, enumerable: false, configurable: true, writable: true });
       a.centerDist = Math.round(distM(a, centre));
       if (a.nearNorm) Object.defineProperty(a.norm, 'near', { value: a.nearNorm, enumerable: false, configurable: true, writable: true }); // „stört mich“ aus dem engen Umkreis
       if (a.counts) Object.defineProperty(a.norm, 'crowd', { value: a.counts, enumerable: false, configurable: true, writable: true });
@@ -248,7 +260,7 @@
   function weakness(norm, counts, weights) {
     let best = null;
     for (const [k, w] of Object.entries(weights)) {
-      if (k === norm.noData) continue;
+      if (skipped(norm, k)) continue;
       const gap = w > 0 ? w * (1 - (norm[k] || 0)) : -w * nx(norm, k, w);
       if (gap > 0 && (!best || gap > best.gap)) best = { gap, kind: w > 0 ? 'missing' : 'toomuch', label: ll(k), count: counts[k] };
     }
@@ -278,7 +290,7 @@
     // Wünsche (positive Gewichte): erfüllter Anteil 0..1. Abneigungen (negative): Störanteil 0..1.
     // Der Störanteil mindert den Wert höchstens um das Verhältnis Abneigungen zu Wünschen (|neg| / max(pos, |neg|)), skaliert also wie die Wünsche.
     let sp = 0, t = 0, sn = 0, neg = 0;
-    for (const [k, w] of Object.entries(weights)) { if (k === norm.noData) continue; const x = nx(norm, k, w); if (w > 0) { sp += w * x; t += w; } else if (w < 0) { sn -= w * x; neg -= w; } }
+    for (const [k, w] of Object.entries(weights)) { if (skipped(norm, k)) continue; const x = nx(norm, k, w); if (w > 0) { sp += w * x; t += w; } else if (w < 0) { sn -= w * x; neg -= w; } }
     // Nur Abneigungen (Regler alle ≤ 0): 100 = nichts davon in der Nähe, 0 = alles voll davon
     if (!t) return neg ? Math.max(0, Math.min(100, Math.round(100 - (sn / neg) * 100))) : 0; // nichts gewählt = kein Treffer
     const pen = neg ? (neg / Math.max(t, neg)) * (sn / neg) : 0;
@@ -330,7 +342,7 @@
   const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'); // außerhalb von breakdown, dort heißt eine Variable t
   function breakdown(norm, weights, score, person) {
     let t = 0, neg = 0, sp = 0;
-    const use = Object.entries(weights).filter(([k]) => k !== norm.noData);
+    const use = Object.entries(weights).filter(([k]) => !skipped(norm, k));
     for (const [k, w] of use) { if (w > 0) { t += w; sp += w * (norm[k] || 0); } else if (w < 0) neg -= w; }
     const f = t ? sp / t : 0; // erfüllter Anteil der Wünsche; Abneigungen mindern ihn nur im Verhältnis ihres Gewichts
     const q = norm.quiet != null && isQuiet(person) ? 0.35 : 0, an = norm.anchor != null ? ANCHOR_SHARE : 0;
@@ -515,7 +527,7 @@
   // Kategorien, für die die Stadt kaum Daten hat (z. B. Einkaufen in älteren Vorab-Dateien), entscheiden nicht mit.
   function eligibleAreas(areas, ppl, maxC = 0) {
     // Clubs sind fast überall selten: sie entscheiden nicht mit und lösen keinen „kaum Daten“-Hinweis aus
-    const want = Object.keys(CATEGORIES).filter(k => k !== 'transit' && k !== 'food' && k !== 'clubs' && k !== areas[0]?.norm?.noData && ppl.some(p => (p.w || weightsOf(p))[k] >= 0.3));
+    const want = Object.keys(CATEGORIES).filter(k => k !== 'transit' && k !== 'food' && k !== 'clubs' && k !== 'car' && k !== areas[0]?.norm?.noData && ppl.some(p => (p.w || weightsOf(p))[k] >= 0.3));
     const empty = want.filter(k => areas.filter(a => a.counts[k] >= 2).length < Math.max(5, areas.length * 0.1)); // zu wenig Daten in der Stadt
     const relevant = want.filter(k => !empty.includes(k));
     const withData = areas.filter(a => Object.values(a.counts).reduce((x, y) => x + y, 0) >= 10
@@ -753,7 +765,7 @@
   function cardHtml(a, i, v, o) {
     const { ranked, pois, ppl, r, pool, stats, medCentre, awards, minDist, relevant } = v, solo = ppl.length === 1;
     const best = v.byTotal[0] ? v.byTotal[0].group.total : 0;
-    const usedCats = Object.keys(CATEGORIES).filter(k => k !== a.norm.noData && ppl.some(p => p.w[k]));
+    const usedCats = Object.keys(CATEGORIES).filter(k => !skipped(a.norm, k) && ppl.some(p => p.w[k]));
     const hlCats = relevant.length ? relevant : usedCats.filter(k => k !== 'transit' && k !== 'food');
     const hl = highlights(a, pois, hlCats, r);
     // Chips nicht nur über Farbe: Symbol dazu. Anklicken zeigt, woraus der Wert besteht. Allein: Aufschlüsselung direkt.
@@ -798,6 +810,8 @@
     const countsLine = Object.keys(CATEGORIES).filter(kk => CORE_CATS.includes(kk) || usedCats.includes(kk))
       .map(kk => `${ico(LABELS[kk][0])} ${c[kk]} ${LABELS[kk][1]}${stats[kk] ? ` ${t('(Ø {n})', { n: stats[kk] })}` : ''}`).join(' · ');
     const where = [ico('🚇') + ' ' + (tr != null ? t('Bahn {m} m{mi}', { m: tr, mi: mi(tr) }) : t('keine Bahn im Umkreis von 1,5 km')), ico('📍') + ' ' + t('{km} km zum Zentrum{mi}', { km: dec(a.centerDist / 1000), mi: mi(a.centerDist) }), ...(ad == null ? [] : [ico('⚓') + ' ' + t('{km} km zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)', { km: dec(ad / 1000), mi: mi(ad), m: arrivalMin(ad) })]), t('Preislage {tier} (grobe Schätzung aus Lage und Sehenswürdigkeiten, keine echten Preise)', { tier: TIERS[a.tier] })].join(' · ');
+    const carRow = !usedCats.includes('car') ? '' : mu(ico('🚗') + ' ' + (a.junction != null ? t('Autobahn-Auffahrt {km} km, Parkhäuser im Umkreis: {n}', { km: dec(a.junction / 1000), n: a.garages })
+      : t('Keine Autobahn-Auffahrt im Umkreis von 5 km, Parkhäuser im Umkreis: {n}', { n: a.garages })));
     const neigh = pool.filter(x => x !== a && !ranked.includes(x) && distM(a, x) < minDist).slice(0, 3)
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
@@ -817,6 +831,7 @@
       <div class="mini"><span class="sr">${t('Stärke je Kategorie:')}</span>${mini}${calmRow}${arrRow}</div>
       ${mu(countsLine)}
       ${mu(where)}
+      ${carRow}
       ${hl.length ? mu(t('In der Nähe: {list}', { list: hl.map(p => `<a class="sub2" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}" target="_blank" rel="noopener">${escapeHtml(placeName(p))}<span class="sr"> ${t('(neuer Tab)')}</span></a>`).join(', ') })) : ''}
       ${neigh.length ? mu(t('Gehört zur selben Gegend: {list}', { list: neigh.join(', ') })) : ''}
       </details>
@@ -1000,6 +1015,7 @@
 
   // Freitext-Interessen → eigene Gewichte (Wortliste, ohne KI). „keine Bars“ zählt negativ.
   const INTEREST_WORDS = {
+    car: /\bauto\b|\bcar\b|road\s*-?trip|parkhaus|autobahn|motorway/,
     party: /bars?|kneipe|party|nachtleben|nightlife|jazz|cocktail|pubs?|bier|beer|feiern|ausgehen|going\s+out/,
     chill: /parks?|caf[eé]s?|kaffee|coffee|ruhe|ruhig|quiet|calm|relax|garden|garten|strand|beach|entspann|spa|grün|green/,
     sights: /museum|museen|sehensw|sights?|galler|kunst|\bart\b|geschichte|history|denkmal|monument|aussicht|\bviews?\b|architektur|architecture|altstadt|old\s+town/,
@@ -1165,7 +1181,7 @@
     parseWishes, interestsToWeights, duelPairs, duelWeights, stayWeights, stayNote, parsePlaces, placesNear, cleanVotes, tallyVotes, cleanLegs, legIssues, legsText,
     decisionQuestions, areasText, fairMemory, groupSig });
   // ---- Runde 9: Typ-Link, Sensitivität, Konfidenz, Ruhe, Gehzeit, Steckbrief, OSM-Editor ----
-  const QUIET_W = { daily: 0, party: -0.7, clubs: -0.3, chill: 1, sights: 0.1, food: 0.4, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0 }; // „Ruhig“: wie Chill, aber ohne Nachtleben und mit etwas Bahn
+  const QUIET_W = { daily: 0, party: -0.7, clubs: -0.3, chill: 1, sights: 0.1, food: 0.4, transit: 0.3, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, car: 0 }; // „Ruhig“: wie Chill, aber ohne Nachtleben und mit etwas Bahn
   // ?t= im Link: Typschlüssel (oder „quiet“) → Person-Felder; unbekannt = null
   const typePerson = t => t === 'quiet' ? { type: 'chill', custom: { ...QUIET_W } } : typeof t === 'string' && Object.hasOwn(PRESETS, t) ? { type: t } : null;
   const isQuiet = p => !!p && p.type === 'chill' && !!p.custom && KEYS.every(k => (p.custom[k] || 0) === QUIET_W[k]);

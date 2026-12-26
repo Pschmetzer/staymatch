@@ -6,6 +6,9 @@
     'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
     'Das spricht dafür: {list}': 'In its favour: {list}',
     'Versorgung': 'Supplies',
+    'Auffahrten/Parkhäuser': 'Motorway junctions/car parks',
+    'Autobahn-Auffahrt {km} km, Parkhäuser im Umkreis: {n}': 'Motorway junction {km} km, car parks nearby: {n}',
+    'Keine Autobahn-Auffahrt im Umkreis von 5 km, Parkhäuser im Umkreis: {n}': 'No motorway junction within 5 km, car parks nearby: {n}',
     'Bars': 'Bars',
     'Clubs': 'Clubs',
     '{name} vergleichen': 'Compare {name}',
@@ -177,7 +180,7 @@
   };
   // Anzeigenamen aus core.js (Kategorien, Typen): dort nicht ändern, hier nur nachschlagen (kein t('…') mit Literal, daher nicht in keys)
   const core = {
-    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
+    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places', 'Auto': 'Car',
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
     '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
     '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker',

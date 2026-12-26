@@ -921,7 +921,7 @@ function scoreInWorker(data, r) {
         const v = (/[?&]v=([0-9a-f]+)/.exec(src('app.js')) || [])[1] || ''; // Inhalts-Hash des Builds, damit ein alter Worker nie zu neuen Skripten läuft
         scoreWorker = new Worker(`/score-worker.js?v=${v}&core=${encodeURIComponent(src('core.js'))}&scoring=${encodeURIComponent(src('scoring.js'))}`);
       }
-      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat, cafe: !!(p.tags && p.tags.amenity === 'cafe') })) }); scoreSent = data; }
+      if (scoreSent !== data) { scoreWorker.postMessage({ type: 'data', areas: data.areas.map(a => ({ lat: a.lat, lon: a.lon })), pois: data.pois.map(p => ({ lat: p.lat, lon: p.lon, cat: p.cat, cafe: !!(p.tags && p.tags.amenity === 'cafe'), junction: !!(p.tags && p.tags.highway === 'motorway_junction') })) }); scoreSent = data; }
       const id = ++scoreSeq, w = scoreWorker;
       const done = (e) => {
         if (!e.data || e.data.id !== id) return;
@@ -1250,7 +1250,7 @@ function renderCompare() {
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
 }
 
-const POI_COLORS = { party: '#e0475b', chill: '#2fbf85', sights: '#7c6cf0', food: '#e6a23c', transit: '#4aa3df', shop: '#d36bd0', sport: '#3fb6b2', kids: '#f2c230', arts: '#c2562d', photo: '#e0709a', lux: '#b8860b', clubs: '#9b2fae', daily: '#8a6d3b' };
+const POI_COLORS = { car: '#5b6770', party: '#e0475b', chill: '#2fbf85', sights: '#7c6cf0', food: '#e6a23c', transit: '#4aa3df', shop: '#d36bd0', sport: '#3fb6b2', kids: '#f2c230', arts: '#c2562d', photo: '#e0709a', lux: '#b8860b', clubs: '#9b2fae', daily: '#8a6d3b' };
 const poiColor = k => POI_COLORS[k] || '#888'; // neue Kategorie ohne Farbe: grau statt unsichtbar (R6-311)
 // Kartenfilter (Person, Orte) einmal aufbauen
 function buildMapBar(ppl) {

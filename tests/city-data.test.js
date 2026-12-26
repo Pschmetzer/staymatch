@@ -36,8 +36,8 @@ test('rowsToTags: leere Zellen und null fallen weg, Zahlen bleiben', () => {
 
 test('parseOverpassCsv: Kopfzeile weg, „|“ im Namen verwirft die Zeile und wird gezählt', () => {
   const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const ok = ['41.9', '12.5', '', 'Bar A', 'bar', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
-  const bad = ['41.9', '12.5', '', 'Bar | B', 'bar', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
+  const ok = ['41.9', '12.5', '', 'Bar A', 'bar', '', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
+  const bad = ['41.9', '12.5', '', 'Bar | B', 'bar', '', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
   const r = C.parseOverpassCsv([head, ok, bad, ''].join('\n'));
   assert.equal(r.rows.length, 1);
   assert.equal(r.rows[0][3], 'Bar A');
@@ -56,7 +56,7 @@ test('nominatimUrl: limit einstellbar, Standard 1', () => {
 
 test('parseOverpassCsv: CSV-Anführungszeichen von Overpass werden entfernt', () => {
   const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const q = ['41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
+  const q = ['41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe', '', '', '', '', '', '', '', '', '', '', '', '', ''].join('|');
   assert.equal(C.parseOverpassCsv(head + '\n' + q).rows[0][3], 'Café "De Amstel"');
   assert.equal(C.unquoteCsv('"Amstelveen, Busstation"'), 'Amstelveen, Busstation');
   assert.equal(C.unquoteCsv('Bar'), 'Bar');
@@ -71,7 +71,7 @@ test('normalizeRows: place nur für Viertel, Namen sauber, Rundung, bbox, wikida
     row({ lat: 41.9, lon: 12.5, place: 'quarter', name: '  Parione   Rione ' }),
     row({ lat: 41.9, lon: 12.5, place: 'islet', name: 'Isola' }), // ohne Kategorie → weg
     row({ lat: 43.0, lon: 12.5, amenity: 'bar', name: 'Weit weg' }), // außerhalb → weg
-    row({ lat: 41.95, lon: 12.45, amenity: 'parking', name: 'Parkhaus' }), // keine Kategorie → weg
+    row({ lat: 41.95, lon: 12.45, amenity: 'bench', name: 'Parkbank' }), // keine Kategorie → weg
     row({ lat: 41.8, lon: 12.39, amenity: 'bar', name: 'Am Rand' }), // innerhalb der Toleranz
   ], bbox);
   const iP = F.indexOf('place'), iN = F.indexOf('name'), iW = F.indexOf('wikidata');

@@ -8,6 +8,7 @@
     'Für „Alltag“ (Supermarkt, Bäcker, Apotheke) liegen hier noch keine Daten vor; das fließt nicht in die Wertung ein.': 'There is no data for “Everyday” (supermarket, bakery, pharmacy) here yet; it does not count towards the score.',
     'Barszene': 'Bar scene',
     'Clubszene': 'Club scene',
+    'Auto': 'Car',
     'Das verlinkte Viertel „{name}“ ist in dieser Wertung nicht dabei.': 'The linked neighbourhood “{name}” is not part of this ranking.',
     '✅ Kopiert': '✅ Copied',
     'Link zu {name} kopiert.': 'Link to {name} copied.',

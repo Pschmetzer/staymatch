@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, appendFileSync } from 'node:fs';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { createRequire } from 'node:module';
-import { VERSION, MIN_ROWS, BBOX_MARGIN, NAME_WARN, LICENSE, queryHash, expand } from './city-data.mjs';
+import { VERSION, MIN_ROWS, BBOX_MARGIN, isWide, NAME_WARN, LICENSE, queryHash, expand } from './city-data.mjs';
 
 const require = createRequire(import.meta.url);
 const C = require('../shared/core.js');
@@ -64,7 +64,7 @@ for (const f of files) {
   let areas = 0, outside = 0, badPlace = 0, badName = 0, long = 0;
   for (const r of d.rows) {
     if (r.length !== d.fields.length) { err(`Zeile mit ${r.length} Spalten`); break; }
-    if (!(r[0] >= s - BBOX_MARGIN && r[0] <= n + BBOX_MARGIN && r[1] >= w - BBOX_MARGIN && r[1] <= e + BBOX_MARGIN)) outside++;
+    if (!isWide(d.fields, r) && !(r[0] >= s - BBOX_MARGIN && r[0] <= n + BBOX_MARGIN && r[1] >= w - BBOX_MARGIN && r[1] <= e + BBOX_MARGIN)) outside++;
     if (r[iP] && !C.PLACE_TYPES.includes(r[iP])) badPlace++;
     if (r[iN] !== String(r[iN]).replace(/\s+/g, ' ').trim()) badName++;
     if (String(r[iN]).length > NAME_WARN) long++;

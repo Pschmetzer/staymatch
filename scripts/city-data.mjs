@@ -12,6 +12,9 @@ export const MIN_SHARE = 0.7; // neue Datei braucht mindestens 70 % der Zeilen d
 export const COORD_DIGITS = 5;
 export const BBOX_DIGITS = 6;
 export const BBOX_MARGIN = 0.01; // Overpass-Mittelpunkte großer Flächen dürfen so weit über den Rand ragen
+export const WIDE_MARGIN = 0.06;
+// Zeilen, die auch außerhalb der Suchfläche zählen (siehe overpassQuery in core.js)
+export const isWide = (fields, r) => r[fields.indexOf('highway')] === 'motorway_junction';
 export const NAME_WARN = 80; // längere Namen brechen in Popups und Stadtseiten um
 export const LICENSE = 'ODbL-1.0';
 export const ATTRIBUTION = '© OpenStreetMap-Mitwirkende';
@@ -43,7 +46,8 @@ export function normalizeRows(fields, rows, bbox) {
     if (r0.length !== fields.length) { stats.empty++; continue; }
     const r = r0.map(x => (x == null ? '' : x));
     const lat = round(r[0], COORD_DIGITS), lon = round(r[1], COORD_DIGITS);
-    if (!(lat >= s - m && lat <= n + m && lon >= w - m && lon <= e + m)) { stats.outside++; continue; }
+    const [my, mx] = isWide(fields, r) ? [WIDE_MARGIN, WIDE_MARGIN * 1.4] : [m, m]; // R7-626: Auffahrten liegen oft außerhalb
+    if (!(lat >= s - my && lat <= n + my && lon >= w - mx && lon <= e + mx)) { stats.outside++; continue; }
     r[0] = lat; r[1] = lon;
     if ('name' in I) r[I.name] = cleanName(r[I.name]);
     // Übersetzte Namen nur behalten, wenn sie etwas anderes sagen (spart Platz)

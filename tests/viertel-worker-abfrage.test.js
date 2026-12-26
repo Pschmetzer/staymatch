@@ -15,7 +15,7 @@ test('Abfrage: jeder Tag aus CATEGORIES steht in der Abfrage, und jeder Wert der
   for (const [k, v] of C.EXTRA_TAGS) fromCats.add(`${k}=${v}`); // nur angezeigt, nie gewertet
   const inQuery = new Set();
   for (const m of q.matchAll(/\["(\w+)"(=|~)"([^"]+)"\]/g)) {
-    if (m[1] === 'place') continue;
+    if (m[1] === 'place' || m[1] === 'parking') continue; // parking=…: Einschränkung von amenity=parking
     const vals = m[2] === '=' ? [m[3]] : m[3].replace(/^\^\(|\)\$$/g, '').split('|');
     for (const v of vals) inQuery.add(`${m[1]}=${v}`);
   }
@@ -41,5 +41,5 @@ test('score-worker.js rechnet dasselbe wie scoreAreas im Hauptthread', () => {
   self.onmessage({ data: { type: 'score', id: 7, radius: 800 } });
   assert.equal(sent.length, 1);
   assert.equal(sent[0].type, 'scored'); assert.equal(sent[0].id, 7);
-  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].res)), JSON.parse(JSON.stringify(expected.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, norm: a.norm, nearNorm: a.nearNorm })))));
+  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].res)), JSON.parse(JSON.stringify(expected.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, junction: a.junction, garages: a.garages, norm: a.norm, nearNorm: a.nearNorm })))));
 });
