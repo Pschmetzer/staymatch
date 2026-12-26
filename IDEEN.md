@@ -912,7 +912,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 759. [x] 🟠 Fehler-Arten als Klassen statt Text-Regex (`app.js:204` prüft auf „fetch|network“). (S) Status: bereits auf main: Fehler tragen eine Klasse in `kind` (`failure`/`errorKind` in `web/scoring.js`), `errorText` prüft `kind` statt eines Text-Regex. [dc-task:0625242315]
 760. [rejected: Die md-Dateien mit den Markern sind die Arbeitsliste, die neue Sessions lesen; ein Umzug in Issues plus Projekt-Board würde diesen Ablauf brechen und Hunderte Issues erzeugen, ein Board lässt sich zudem nicht per PR anlegen] 🟠 `IDEEN.md` in GitHub-Issues mit Labels und einem Projekt-Board überführen. Eine 1000-Zeilen-Datei lässt sich nicht abarbeiten. (S)  [dc-task:1049708423]
 761. [x] 🟠 `IDEEN.md`: 🟡 wird benutzt, steht aber nicht in der Legende. (S) Status: PR; 🟡 steht in der Legende. [dc-task:4034644282]
-762. 🟠 Labels „good first issue“ für Mitwirkende. (S)
+762. [x] 🟠 Labels „good first issue“ für Mitwirkende. (S) Status: bereits vorhanden: das Label „good first issue“ (und „help wanted“) gibt es im Repo; offene Issues, die es tragen könnten, gibt es derzeit nicht. [dc-task:3616696820]
 
 ## L. Daten 🗺️
 763. 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)
