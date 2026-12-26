@@ -764,7 +764,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## D. Bewertungslogik 🟠
 627. ✅ 🟠 Nash-Wertung als Option: das Produkt der Zufriedenheiten bestraft Unglück stark, ohne nur auf eine Person zu schauen. Mit Erklärung, was der Unterschied zu 60/40 ist. (S) Status: PR, Auswahl „Gruppenwert“ unter „Weitere Einstellungen“ mit Erklärung; gilt in der App, im Teilen-Link und in der Gruppen-Abstimmung, nicht im Städtevergleich [dc-task:4246448589]
-628. 🟠 Leximin als Gleichstand-Regel: bei gleichem Gesamtwert gewinnt das Viertel mit der besseren zweitschwächsten Person. (S)
+628. ✅ 🟠 Leximin als Gleichstand-Regel: bei gleichem Gesamtwert gewinnt das Viertel mit der besseren zweitschwächsten Person. (S) Status: PR, Leximin bei gleichem Gesamtwert in Rangliste, „Ohne X wäre …“ und Fairness-Streifen; verglichen wird erst die schwächste, dann die zweitschwächste Person [dc-task:0766996940]
 629. 🟠 Abnehmender Nutzen: Von 40 auf 60 ist wichtiger als von 80 auf 100. Wurzel- oder Log-Kurve pro Person vor dem Gruppenwert. (S)
 630. 🟠 Typ „Mir egal“: zählt nicht ins Minimum, nur in den Schnitt. Für Leute, die sich anpassen. (S)
 631. 🟠 Typ „Hauptsache günstig“: legt das Gewicht auf das Preisniveau statt auf Orte. (S)

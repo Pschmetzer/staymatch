@@ -386,6 +386,12 @@
       : f * lowScore(scores) + (1 - f) * avg;
     return { total: Math.round(total), avg };
   }
+  // Reihenfolge der Viertel: Gesamtwert, bei Gleichstand Leximin (die bessere unzufriedenste Person, dann die zweitunzufriedenste usw.)
+  function lexi(a, b) {
+    const asc = g => [...(g.scores || [])].sort((x, y) => x - y), x = asc(a.group), y = asc(b.group), i = x.findIndex((v, k) => v !== y[k]);
+    return i < 0 ? 0 : y[i] - x[i];
+  }
+  const rankOrder = (a, b) => b.group.total - a.group.total || lexi(a, b);
   function groupScore(norm, people, fairness = 0.6) {
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
@@ -459,9 +465,9 @@
     const out = [];
     people.forEach((p, i) => {
       const rest = people.filter((_, j) => j !== i);
-      let best = null, bt = -1;
-      for (const a of areas) { if (vetoes(a.norm, rest, a.counts, null, r).length) continue; const t = groupScore(a.norm, rest, fairness).total; if (t > bt) { bt = t; best = a; } }
-      if (best && (typeof bestName === 'object' ? best !== bestName : best.name !== bestName)) out.push({ name: p.name, area: best.name, total: bt });
+      let best = null, top = null;
+      for (const a of areas) { if (vetoes(a.norm, rest, a.counts, null, r).length) continue; const c = { group: groupScore(a.norm, rest, fairness) }; if (!top || rankOrder(c, top) < 0) { top = c; best = a; } }
+      if (best && (typeof bestName === 'object' ? best !== bestName : best.name !== bestName)) out.push({ name: p.name, area: best.name, total: top.group.total });
     });
     return out;
   }
@@ -500,7 +506,7 @@
 
   // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap, upscale, quiet, own
   function sortAreas(areas, mode = 'fair') {
-    const byTotal = (a, b) => b.group.total - a.group.total;
+    const byTotal = rankOrder;
     const num = (v, none = Infinity) => v == null ? none : v;
     const cmp = {
       fair: byTotal,
@@ -982,7 +988,7 @@
     </article>`;
   }
 
-  root.StayMatch = { CURRENCIES, curCode, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, setMode, getMode, cleanMode, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { CURRENCIES, curCode, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, setMode, getMode, cleanMode, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

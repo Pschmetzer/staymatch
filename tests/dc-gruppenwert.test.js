@@ -29,3 +29,11 @@ test('Nash: Teilen-Link behält die Rechenart, Fairness-Streifen entfällt', () 
   SM.setMode('');
   assert.equal(SM.shareDecode(SM.shareEncode(st)).mode, '');
 });
+
+test('Gleicher Gesamtwert: Leximin entscheidet (schwächste, dann zweitschwächste Person)', () => {
+  const area = (name, total, scores) => ({ name, group: { total, scores } });
+  const names = l => SM.sortAreas(l, 'fair').map(a => a.name);
+  assert.deepEqual(names([area('A', 60, [40, 50, 90]), area('B', 60, [70, 40, 70])]), ['B', 'A']); // gleich schwach, B hat die bessere Zweitschwächste
+  assert.deepEqual(names([area('A', 60, [30, 80]), area('B', 60, [50, 60])]), ['B', 'A']);
+  assert.deepEqual(names([area('A', 61, [10, 90]), area('B', 60, [60, 60])]), ['A', 'B']); // der Gesamtwert geht vor
+});
