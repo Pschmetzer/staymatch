@@ -105,7 +105,7 @@ Ideen dazu:
 77. ✅ 🟠 Rauchfreie/Raucher-Bars. (S) (Status: PR; Zeile auf der Viertelkarte mit rauchfreien und Raucher-Bars (`smoking=*`), nur Anzeige; vorab geladene Städte erst nach dem nächsten Abruf) [dc-task:2767150357]
 78. [rejected: in der Wertung steckt kein Zentrum-Bonus, die Altstadt gewinnt wegen der echten Dichte; ein früherer Sättigungspunkt (85./70./50. statt 95. Perzentil) ändert daran in den Stichproben nichts. Nötig wäre ein künstlicher Malus, das entscheidet der Mensch] 🟠 Zentrum-Bonus abschwächen: aktuell gewinnt fast immer die Altstadt, weil dort alles dicht ist. (S) [dc-task:0392620114]
 79. [rejected: braucht Grenzpolygone (OSM-Relationen mit Geometrie), die viele Viertel nicht haben; die CSV-Abfrage und die Vorab-Dateien speichern nur Punkte, das wäre ein neues Datenformat mit deutlich größeren Antworten (Aufwand eher L als M)] 🟠 Viertel-Mittelpunkt genauer: Fläche statt Punkt, POIs innerhalb der Grenze zählen. (M) [dc-task:3391595765]
-80. 🟠 Erklärbarkeit: pro Person „warum 55?“ (welche Kategorie fehlt). (S)
+80. ✅ 🟠 Erklärbarkeit: pro Person „warum 55?“ (welche Kategorie fehlt). (S) (Status: bereits auf main; Chip je Person anklicken zeigt die Punkte je Kategorie (`breakdown`), unter 60 steht der Grund auf der Karte) [dc-task:4237707335]
 81. ✅ 🟠 Sensitivitäts-Check: „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ (S) (Status: PR; unter dem Ergebnis steht, wessen Typ-Wechsel Platz 1 ändert, `typeSwitches` in `web/scoring.js`) [dc-task:4139618740]
 82. ✅ 🟠 Unit-Tests für `personScore`, `groupScore`, `pickDiverse`, `nights`, `airbnbUrl`. (S)
 83. 🟠 Testdaten (z. B. Barcelona-CSV) im Repo, damit Tests ohne Netz laufen. (S)
