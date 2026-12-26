@@ -1008,7 +1008,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 732. **R7-732** 💡 **Daten-Tagebuch je Stadt** Monatlicher Beitrag „was sich in Barcelona in OSM geändert hat“ (neue Bars, geschlossene Cafés) aus dem Prefetch-Unterschied. (M)
 733. **R7-733** 💡 **Stadt-Paten** Freiwillige prüfen die Daten ihrer Stadt und stehen mit Namen auf der Stadtseite. GitHub-Vorlage dafür. (S)
 734. **R7-734** 💡 **Transparenz-Bericht** Vierteljährlich: Store-Nutzerzahl, Fehlerberichte, null gesammelte Daten, Spenden und Ausgaben. Statische Seite. (S)
-735. **R7-735** 💡 **Fediverse statt Tracking-Kanäle** Projektkonto auf Mastodon für Neuigkeiten, ohne Werbe-Pixel. (S)
+735. **R7-735** 💡 **Fediverse statt Tracking-Kanäle** Projektkonto auf Mastodon für Neuigkeiten, ohne Werbe-Pixel. (S) [rejected: ein Mastodon-Konto kann nur die Betreiberin bzw. der Betreiber selbst anlegen; ohne Adresse gibt es nichts zu verlinken. Feed für Neuigkeiten ohne Tracking gibt es schon (web/feed.xml).] [dc-task:2625138433]
 736. **R7-736** 💡 **Ehrlicher Werkzeugvergleich** Seite mit anderen Unterkunfts-Erweiterungen: was sie können und was sie laut eigener Angabe sammeln. Konflikt: fair und belegt formulieren. (S)
 737. **R7-737** 💡 **Unterrichtsmaterial Fairness** Arbeitsblatt für den Matheunterricht: Maximin am Beispiel Klassenfahrt, mit Link zum Viertel-Finder. (S)
 738. **R7-738** 💡 **Fallstudie mit Zahlen** Beitrag „200 Inserate in Lissabon gerankt: so viel machen Gebühren aus“, aus einer eigenen Testsuche. Konflikt: nur Summen, keine Inseratsdaten veröffentlichen. (S)
