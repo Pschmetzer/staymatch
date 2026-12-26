@@ -103,7 +103,7 @@ Ideen dazu:
 75. ✅ 🟠 Vegan/vegetarisch (`diet:vegan=*`). (S) (Status: PR; Zeile auf der Viertelkarte zählt Lokale mit `diet:vegan`/`diet:vegetarian`, nur Anzeige; vorab geladene Städte erst nach dem nächsten Abruf) [dc-task:3740643488]
 76. ✅ 🟠 Barrierefreiheit (`wheelchair=yes`) für Personen mit Rollstuhl. (S) (Status: PR; die Viertelkarte zählt jetzt neben der stufenfreien Station auch rollstuhlgerechte Orte (`wheelchair=yes`), nur Anzeige; vorab geladene Städte erst nach dem nächsten Abruf) [dc-task:1195013839]
 77. ✅ 🟠 Rauchfreie/Raucher-Bars. (S) (Status: PR; Zeile auf der Viertelkarte mit rauchfreien und Raucher-Bars (`smoking=*`), nur Anzeige; vorab geladene Städte erst nach dem nächsten Abruf) [dc-task:2767150357]
-78. 🟠 Zentrum-Bonus abschwächen: aktuell gewinnt fast immer die Altstadt, weil dort alles dicht ist. (S)
+78. [rejected: in der Wertung steckt kein Zentrum-Bonus, die Altstadt gewinnt wegen der echten Dichte; ein früherer Sättigungspunkt (85./70./50. statt 95. Perzentil) ändert daran in den Stichproben nichts. Nötig wäre ein künstlicher Malus, das entscheidet der Mensch] 🟠 Zentrum-Bonus abschwächen: aktuell gewinnt fast immer die Altstadt, weil dort alles dicht ist. (S) [dc-task:0392620114]
 79. 🟠 Viertel-Mittelpunkt genauer: Fläche statt Punkt, POIs innerhalb der Grenze zählen. (M)
 80. 🟠 Erklärbarkeit: pro Person „warum 55?“ (welche Kategorie fehlt). (S)
 81. ✅ 🟠 Sensitivitäts-Check: „Wenn Tom auf Chill wechselt, gewinnt Gràcia.“ (S) (Status: PR; unter dem Ergebnis steht, wessen Typ-Wechsel Platz 1 ändert, `typeSwitches` in `web/scoring.js`) [dc-task:4139618740]
