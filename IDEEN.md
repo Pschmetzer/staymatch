@@ -189,7 +189,7 @@ Ideen dazu:
 152. ✅ 🟠 Leaflet nur laden, wenn Ergebnisse da sind. (S) [x] Status: erledigt, bereits auf main (loadLeaflet in web/app.js lädt Skript und Stylesheet erst beim ersten Kartenbedarf, bei zugeklappter Karte gar nicht; während der Suche zeigt die offene Karte schon die Stadt) [dc-task:0208238782]
 153. ✅ 🟠 Cache-Header für statische Dateien in `vercel.ts`. (S) [x] Status: erledigt, bereits auf main (web/vercel.json setzt Cache-Control für Schriften, Bibliotheken, Bilder, Daten, Skripte und Stylesheets) [dc-task:3610583179]
 154. ✅ 🟠 Content-Script nur aktiv auf relevanten Seiten, sonst sofort beenden. (S) [x] Status: erledigt, bereits auf main (exclude_matches im Manifest; auf anderen Airbnb-Seiten als Suche, Wunschliste und Unterkunft hängt content-common.js den Beobachter ab. Ganz beenden geht nicht, Airbnb wechselt ohne Neuladen auf diese Seiten) [dc-task:2353870211]
-155. 🟠 Popup: Liste virtualisieren ab 500 Einträgen. (S)
+155. 🟠 Popup: Liste virtualisieren ab 500 Einträgen. (S) [rejected: Das Popup zeigt je Liste höchstens 100 Zeilen und darunter „{n} weitere, Suche verfeinern“; 500 Zeilen entstehen nie] [dc-task:3474653667]
 
 ## 6. Sicherheit und Datenschutz 🔒
 
