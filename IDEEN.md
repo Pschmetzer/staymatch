@@ -238,7 +238,7 @@ Ideen dazu:
 195. ✅ 🟠 Export als CSV/Google-Sheets. (S)
 196. [x] 🟠 Sync über `chrome.storage.sync` (klein) oder Konto. (M) Status: PR #300 (offen) – Abgleich der Einstellungen über chrome.storage.sync; hier nicht doppelt gebaut. [dc-task:1775622575]
 197. [x] 🟠 Options-Seite (Sprache, Währung, Overlay an/aus). (S) Status: PR – Options-Seite hat Sprache (schon da), Overlay an/aus und Punkte an/aus. Keine Währungswahl: StayMatch übernimmt die Währung der Airbnb-Seite, Umrechnen bräuchte Kurse aus dem Netz. [dc-task:0790916207]
-198. 🟠 Firefox-/Edge-/Safari-Version (gleiche Codebasis, WebExtensions). (M)
+198. [x] 🟠 Firefox-/Edge-/Safari-Version (gleiche Codebasis, WebExtensions). (M) Status: PR – Edge: Chrome-ZIP, Safari: scripts/build-safari.sh, Firefox: neu scripts/build-firefox.sh. Noch nicht in einem echten Firefox getestet. [dc-task:2316019779]
 199. [x] 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Beschreibung, Datenschutz). (M) Status: Icons, Texte und Datenschutz auf main (STORE.md), Screenshots im offenen PR #224. Einreichen im Entwicklerkonto (5 USD) bleibt Handarbeit. [dc-task:0714475298]
 200. 🟡 (teils: Selbstdiagnose und Meldung bei Airbnb-Änderung; weiter fehlen mehrere Ersatz-Selektoren und der Selbsttest) 🟠 Content-Script robust: mehrere Selektoren, Fehler-Telemetrie lokal, Selbsttest-Seite. (S)
 201. 🟠 Fake-Bewertungs-Indikator: viele 5-Sterne in kurzer Zeit, kurze generische Texte. (M)

@@ -1,6 +1,7 @@
 // StayMatch – kleiner Service Worker: (1) Zahl am Toolbar-Symbol, (2) Erinnerung vor Ablauf der kostenlosen Stornierung (Opt-in).
 // Lokal, keine Anfragen. Benachrichtigungen nur mit der optionalen Berechtigung „notifications“, die du in den Optionen erteilst.
-importScripts('core.js', 'i18n.js', 'strings.js', 'rank.js', 'badge.js', 'reminders.js', 'retention.js');
+// Chrome/Edge/Safari: Service Worker lädt selbst nach. Firefox: kein Service Worker, die Dateien stehen in background.scripts (scripts/build-firefox.sh).
+if (typeof importScripts === 'function') importScripts('core.js', 'i18n.js', 'strings.js', 'rank.js', 'badge.js', 'reminders.js', 'retention.js');
 const I18n = self.StayMatchI18n;
 async function refresh() {
   try {

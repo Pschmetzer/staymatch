@@ -68,3 +68,11 @@ No account, no servers, no tracking. The extension only reads pages you open you
 **Incognito:** The extension is not active in incognito windows (`incognito: not_allowed`), so no history is created there.
 **Test instructions for reviewers:** Install, open a normal Airbnb search (city, dates, guests); the panel appears bottom right with the top 3 and scores on the cards. Open a listing: panel with thumbs up/down and a note. Popup (toolbar icon): history, export. No account needed. To see the English interface use airbnb.com (or set Language to English in the options).
 **Excluded pages:** booking, account settings, hosting area, messages and payments (`exclude_matches` in the manifest).
+
+---
+
+# Andere Browser (gleiche Codebasis)
+
+- **Edge:** das Chrome-ZIP aus `npm run check:store` unverändert bei https://partner.microsoft.com/dashboard/microsoftedge einreichen.
+- **Firefox:** `sh scripts/build-firefox.sh` baut `dist/staymatch-firefox.zip` (nur Manifest und Berechtigungs-Anfrage angepasst). Vor dem Einreichen bei https://addons.mozilla.org/developers/ prüfen: `npx addons-linter dist/staymatch-firefox.zip` (zuletzt 0 Fehler, 0 Warnungen) und in Firefox unter `about:debugging` → „Temporäres Add-on laden“ auf echten Airbnb-Seiten testen. Das ist noch nicht geschehen.
+- **Safari:** `sh scripts/build-safari.sh` (braucht macOS mit Xcode).
