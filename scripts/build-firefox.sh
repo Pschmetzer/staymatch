@@ -22,6 +22,9 @@ node -e '
   // „alarms“ ist in Firefox nicht optional erlaubt; die Berechtigung zeigt dort keine Warnung
   m.optional_permissions = m.optional_permissions.filter(p => p !== "alarms");
   m.permissions = [...m.permissions, "alarms"];
+  // Firefox hat keine sidePanel-API: Berechtigung und Eintrag weg, das Popup blendet den Knopf dort selbst aus
+  m.permissions = m.permissions.filter(p => p !== "sidePanel");
+  delete m.side_panel;
   m.browser_specific_settings = { gecko: { id: "staymatch@staymatch.pro", strict_min_version: "140.0", data_collection_permissions: { required: ["none"] } },
     gecko_android: { strict_min_version: "142.0" } };
   fs.writeFileSync(f, JSON.stringify(m, null, 2) + "\n");

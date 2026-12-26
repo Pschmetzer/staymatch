@@ -15,7 +15,7 @@ test('R6-153: extension/core.js ohne Netz-Adressen und Abfragen, mit allem, was 
   const ctx = vm.createContext({});
   vm.runInContext(src, ctx);
   const C = ctx.StayMatchCore;
-  assert.deepEqual(Object.keys(C).sort(), ['AIRBNB_DOMAINS', 'APP_URL', 'RADIUS', 'VISIT_WINDOW_MS', 'distM', 'norm']);
+  assert.deepEqual(Object.keys(C).sort(), ['AIRBNB_DOMAINS', 'APP_URL', 'RADIUS', 'VISIT_WINDOW_MS', 'distM', 'norm', 'tripOver']);
   assert.equal(C.norm('l’Eixample'), 'eixample');
   assert.equal(Math.round(C.distM({ lat: 0, lon: 0 }, { lat: 0, lon: 1 }) / 1000), 111);
   // die Website behält den vollen Kern

@@ -269,6 +269,8 @@
     String.raw`piscina (?:estaba |era )?(?:(?:muy|molto|troppo) )?(?:fría|cerrada|sucia|fredda|chiusa|sporca)`,
     String.raw`zwembad (?:was |is )?(?:(?:erg|te) )?(?:koud|gesloten|dicht|vies)`,
   ];
+  // R7-593: Wohnen im Souterrain (wenig Tageslicht). Nur mit Wohnbezug: „Waschmaschine im Souterrain“ zählt nicht.
+  const BASEMENT = String.raw`souterrain[- ]?(?:wohnung|zimmer|apartment|studio)|(?:wohnung|zimmer|apartment|studio|unterkunft)\s+(?:ist\s+|liegt\s+|befindet\s+sich\s+)?im\s+souterrain|basement\s+(?:apartment|flat|room|studio|suite|unit)|(?:apartment|flat|studio|unit)\s+(?:is\s+)?(?:located\s+)?in\s+(?:the|a)\s+basement`;
   // [Kennung, Muster, positiv?, Verneinung umdrehen?]. Anzeigetext: t('hints.l.<Kennung>'); bei Verneinung t('hints.neg.<Kennung>') (sonst „nicht <Text>“)
   // Negative Muster, die selbst schon "kein/ohne" enthalten, werden nicht umgedreht.
   const HINTS = [
@@ -301,7 +303,7 @@
     ['earplugs', /\b((ohrstöpsel|oropax)\s+(waren\s+|sind\s+)?(nötig|notwendig|gebraucht|benötigt|empfehlenswert|ein muss|mitnehmen)|brauchten\s+(\w+\s+)?(ohrstöpsel|oropax)|(needed|bring|recommend)\s+earplugs|earplugs\s+(are\s+|were\s+)?(a must|needed|necessary|recommended))\b/, false, true],
     ['Klimaanlage laut', /\b(klimaanlage\s+(war\s+)?(sehr\s+)?laut|laute\s+klimaanlage|(ac|air conditioning|air conditioner)\s+(was\s+)?(very\s+)?(loud|noisy)|noisy (ac|air conditioning))\b/, false, false],
     ['hell', /\b(lichtdurchflutet\w*|sehr\s+hell(?!hörig)\w*|viel\s+(tages)?licht|bright and|so bright|lots of (natural )?light|flooded with light)\b/, true, false],
-    ['dunkel', /\b((wohnung|zimmer|apartment|room)\s+(war\s+|was\s+)?(sehr\s+|very\s+)?dunkel|wenig\s+(tages)?licht|kaum\s+licht|(dark|gloomy) (apartment|room|flat)|not much (natural )?light)\b/, false, false],
+    ['dunkel', new RegExp(/\b((wohnung|zimmer|apartment|room)\s+(war\s+|was\s+)?(sehr\s+|very\s+)?dunkel|wenig\s+(tages)?licht|kaum\s+licht|(dark|gloomy) (apartment|room|flat)|not much (natural )?light)\b/.source + '|' + BASEMENT), false, false],
     ['wheelchair', /\b(mit\s+(dem\s+|meinem\s+|unserem\s+)?(rollstuhl|rollator)|(in|with) a wheelchair|wheelchair user|with (my |our )?walker)\b/, true, false],
     ['dog', /\b(mit\s+(unserem|meinem|dem)\s+hund|with (our|my) dog|hundefreundlich|dog[- ]friendly)\b/, true, false],
     ['ruhig', /\b(schlafzimmer\s+zum\s+hof|schallisoliert\w*|sehr\s+ruhig|absolut\s+ruhig|very quiet|super quiet|soundproof\w*)\b/, true, true],
@@ -388,6 +390,9 @@
   }
   const hintText = e => e.negated && I18n.has('hints.neg.' + e.id) ? t('hints.neg.' + e.id) : e.negated ? t('hints.not', { label: t('hints.l.' + e.id) }) : t('hints.l.' + e.id);
   // R7-112: gespeichert wird { key, positive, negated?, n }, nie ein Anzeigetext. Erkannt wird über key und positive.
+  // Antwort des Gastgebers: „wir freuen uns, wenn ihr wiederkommt“ ist kein Lob eines Gastes
+  const REPLY_RE = /antwort (?:des|vom|von) gastgeber|response from|réponse de l'hôte|respuesta del anfitrión|risposta dell'host|antwoord van de gastheer|odpowiedź gospodarza/i;
+  const returningGuests = texts => (texts || []).filter(x => hintCounts(String(x).split(REPLY_RE)[0]).some(e => e.id === 'returning' && e.pos && !e.negated)).length;
   // Backlog 189: mit den einzelnen Bewertungen (texts) zählen neuere mehr: bis 1 Jahr voll, bis 2 Jahre halb, älter ein Viertel,
   // ohne lesbares Datum voll. Danach wird sortiert; stammt ein Stichwort nur aus Bewertungen über 2 Jahre, ist es „old“.
   const YEAR_MS = 365 * 864e5;
@@ -395,7 +400,12 @@
   const keyOf = e => (e.pos ? '+' : '-') + (e.negated ? 'n' : 'p') + e.id;
   function reviewHintData(text, texts, now = Date.now()) {
     const perReview = (texts || []).map(x => ({ date: reviewDate(x, now), found: hintCounts(x) }));
-    return hintCounts(text).map(e => {
+    return hintCounts(text).flatMap(e => {
+      // R7-521: mit den einzelnen Bewertungen (texts) zählt „kamen wieder“ Gäste statt Sätze (guests: true)
+      if (texts && e.id === 'returning' && e.pos && !e.negated) {
+        const g = returningGuests(texts);
+        return g ? [{ data: { key: e.id, positive: e.pos, n: g, guests: true }, weight: g }] : [];
+      }
       let n = 0, weighted = 0, recent = false;
       for (const r of perReview) {
         const hit = r.found.find(f => keyOf(f) === keyOf(e));
@@ -406,19 +416,8 @@
       }
       // was sich keiner einzelnen Bewertung zuordnen lässt, zählt voll
       const data = { key: e.id, positive: e.pos, ...(e.negated ? { negated: true } : {}), n: e.n, ...(n && !recent && n >= e.n ? { old: true } : {}) };
-      return { data, weight: weighted + Math.max(0, e.n - n) };
+      return [{ data, weight: weighted + Math.max(0, e.n - n) }];
     }).sort((a, b) => b.weight - a.weight).map(x => x.data);
-  }
-  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
-  const MONTHS = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
-  const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
-  const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
-  const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
-  function reviewDate(text, now = Date.now()) {
-    const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
-    if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
-    if (!abs) return null;
-    return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
   }
   // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
   function reviewMentions(texts, max = 3) {
@@ -446,6 +445,7 @@
   // → "👍 sauber", "⚠️ laut (2×)" in der Sprache der Oberfläche
   function hintLabel(x) {
     const e = readHint(x);
+    if (e.guests && e.key === 'returning') return `👍 ${t('hints.returned', { n: e.n })}`;
     const k = `${e.positive ? '👍' : '⚠️'} ${e.key ? hintText({ id: e.key, negated: e.negated }) : e.text || ''}`;
     const counted = e.n > 1 ? `${k} (${e.n}×)` : k;
     return e.old ? `${counted} · ${t('hints.old')}` : counted;
@@ -509,6 +509,12 @@
   // Nr. 190: Stimmen von Gruppenreisen („mit Freunden“, „Gruppe“). Nur ausdrückliche Nennungen, „freundlich“ zählt nicht.
   const GROUP = U(/\b(freunde[n]?|freundinnen|freundesgruppe|freundeskreis|mädelstrip|mädelswochenende|jungs(trip|wochenende)?|kumpels|gruppe[n]?|gruppenreise|zu (viert|fünft|sechst|siebt|acht)|friends|group|groups|stag (do|party)|hen (do|party)|entre amis|con amigos|con amici|met vrienden|przyjaciółmi|znajomymi)\b/);
   const groupReviews = texts => (texts || []).filter(x => GROUP.test(String(x)));
+  // R7-535: die eigene Gruppe im selben Raster wie der Gästemix; allein oder unbekannt: kein Vergleich
+  function ownGroup({ people, children, types } = {}) {
+    if (+children > 0 || (types || []).filter(x => x === 'family').length * 2 > (types || []).length) return { kind: 'Familien', key: 'family' };
+    if (+people === 2) return { kind: 'Paare', key: 'two' };
+    return +people >= 3 ? { kind: 'Freunde', key: 'friends' } : null;
+  }
   // Sprachen der Bewertungen über häufige Füllwörter (grob, nur Hinweis)
   const LANGS = { de: /\b(und|nicht|sehr|wir|war)\b/i, en: /\b(the|and|was|very|we)\b/i, fr: /\b(et|très|nous|était|le|la)\b/i, es: /\b(muy|y|el|la|nosotros|fue)\b/i, it: /\b(molto|e|era|abbiamo|il)\b/i, nl: /\b(het|en|zeer|was|wij|erg)\b/i, pt: /\b(muito|e|foi|nós|o)\b/i, pl: /\b(nie|bardzo|jest|oraz|dla|ale|tylko)\b/i };
   function languages(texts) {
@@ -516,6 +522,8 @@
     for (const t of texts || []) { let best = null, bs = 0; for (const [k, re] of Object.entries(LANGS)) { const n = (String(t).match(new RegExp(re.source, 'gi')) || []).length; if (n > bs) { bs = n; best = k; } } if (best && bs >= 2) seen.add(best); }
     return seen.size;
   }
+  // R7-537: viele Bewertungen, alle kurz und in derselben Sprache (grob, nur ein Zusatzhinweis)
+  const monoShort = texts => (texts || []).length >= 8 && texts.every(x => String(x).length < 80) && languages(texts) === 1;
   // Konkrete Zahlen aus Bewertungen („10 Minuten zur Metro“, „3. Stock ohne Aufzug“)
   function numberFacts(texts) {
     const out = [];
@@ -528,6 +536,73 @@
   // R8: „jüngste“ stimmt nur, wenn die Texte neueste zuerst kommen. Airbnb sortiert standardmäßig nach Relevanz:
   // ohne opts.newestFirst (der Aufrufer muss die Sortierung kennen) gibt es keine Aussage über „zuletzt“.
   const renovated = (texts, recent = 5, opts = {}) => !!opts?.newestFirst && (texts || []).slice(0, recent).some(t => RENOV.test(t));
+  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
+  const MONTHS = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
+  const MONTH_YEAR = /(?<!\p{L})(januar|january|februar|february|märz|march|april|mai|may|juni|june|juli|july|august|september|oktober|october|november|dezember|december)\s+(20\d\d)/iu;
+  const AGO = /(?<!\p{L})(?:vor\s+(\d+|einem|einer)\s+(tag|woche|monat|jahr)|(\d+|an?)\s+(day|week|month|year)s?\s+ago)/iu;
+  const DAYS = { tag: 1, day: 1, woche: 7, week: 7, monat: 30, month: 30, jahr: 365, year: 365 };
+  function reviewDate(text, now = Date.now()) {
+    const head = String(text || '').slice(0, 250), abs = head.match(MONTH_YEAR), rel = head.match(AGO);
+    if (rel && (!abs || rel.index < abs.index)) return now - (+(rel[1] || rel[3]) || 1) * DAYS[(rel[2] || rel[4]).toLowerCase()] * 864e5;
+    if (!abs) return null;
+    return Date.UTC(+abs[2], MONTHS[abs[1].slice(0, 3).toLowerCase()], 1);
+  }
+  // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
+  // R7-536: Bewertungen je Monat und längste Lücke. Nur wenn ALLE Bewertungen gelesen und auf den Monat datiert sind:
+  // Airbnb zeigt nach Relevanz eine Auswahl, daraus folgt weder ein Beginn noch eine Lücke. „vor 2 Jahren“ ist zu grob.
+  const MONTH_MS = 30.44 * 864e5;
+  function reviewDensity(texts, total, now = Date.now()) {
+    const list = texts || [];
+    if (!total || total < 5 || list.length < total) return null;
+    if (list.some(x => /(?<!\p{L})(jahren?|years?\s+ago)(?!\p{L})/iu.test(String(x).slice(0, 80)))) return null;
+    const dates = list.map(x => reviewDate(x, now));
+    if (dates.some(d => d == null)) return null;
+    dates.sort((a, b) => a - b);
+    const gap = Math.max(...dates.map((d, i) => Math.floor(((dates[i + 1] ?? now) - d) / MONTH_MS)));
+    return { perMonth: Math.round(list.length / Math.max(1, (now - dates[0]) / MONTH_MS) * 10) / 10, since: dates[0], gap: gap >= 8 ? gap : null };
+  }
+  // R7-534: Renovierung oder neue Matratzen in Bewertungen des letzten Jahres entwerten ältere Warnungen dazu.
+  // Nur wenn jede Bewertung mit dieser Warnung datiert und älter ist; eine neuere Klage hebt das auf.
+  // „renovierungsbedürftig“ oder „keine neuen Matratzen“ zählen nicht.
+  const NEW_BED = U(/\b(neuen?\s+matratzen?|new\s+mattress(es)?)\b/);
+  const NEW_FLAT = U(/\b((neu|frisch|kürzlich)\s+renovierte?[nrs]?|(newly|freshly|recently|just)\s+renovated)\b/);
+  const BED_IDS = ['Matratze schlecht', 'Bett unbequem'], FLAT_IDS = [...BED_IDS, 'Geruch/Feuchtigkeit', 'Warmwasser'];
+  const says = (text, re) => String(text).split(/(?<=[.!?])\s+|\n+/).some(s => { const m = s.match(re); return !!m && !NEG.test(s.slice(0, m.index).split(CLAUSE_G).pop()); });
+  function renovationOutdated(texts, now = Date.now()) {
+    const list = (texts || []).map(x => ({ x: String(x).split(REPLY_RE)[0], d: reviewDate(x, now) }));
+    const newest = Math.max(...list.map(r => r.d ?? -Infinity));
+    const since = new Map(); // Kennung → frühestes Datum einer jüngeren Bewertung, die Neues meldet
+    for (const r of list) {
+      if (r.d == null || newest - r.d > 365 * 864e5) continue;
+      const ids = says(r.x, NEW_FLAT) ? FLAT_IDS : says(r.x, NEW_BED) ? BED_IDS : [];
+      for (const id of ids) since.set(id, Math.min(since.get(id) ?? Infinity, r.d));
+    }
+    if (!since.size) return [];
+    const found = list.map(r => ({ d: r.d, ids: new Set(hintCounts(r.x).filter(e => !e.pos).map(e => e.id)) }));
+    return [...since].filter(([id, d]) => {
+      const complaints = found.filter(r => r.ids.has(id));
+      return complaints.length && complaints.every(r => r.d != null && r.d < d);
+    }).map(([id]) => id);
+  }
+  // R7-520: Bewertungen aus dem Reisemonat, die Kälte (Winter) oder Hitze (Sommer) erwähnen. Südhalbkugel: getauscht.
+  const COLD = U(/\b(eiskalt\p{L}*|kalt\p{L}*|kälte|friert|gefroren|heizung\p{L}*|cold|freezing|chilly|heating|heater)\b/);
+  const HOT = U(/\b(heiß\p{L}*|hitze|überhitzt\p{L}*|stickig\p{L}*|schwül\p{L}*|hot(?!\s+(water|tub|shower|chocolate))|heat|stuffy|sweltering)\b/);
+  function seasonReviews(texts, checkin, { lat, now = Date.now() } = {}) {
+    const month = /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? +checkin.slice(5, 7) - 1 : null;
+    if (month == null) return null;
+    const north = [11, 0, 1].includes(month) ? 'cold' : [5, 6, 7].includes(month) ? 'hot' : null;
+    const kind = north && lat < -23.5 ? (north === 'cold' ? 'hot' : 'cold') : north;
+    if (!kind) return null;
+    const quotes = [];
+    for (const x of texts || []) {
+      const text = String(x), d = reviewDate(text, now);
+      // „vor 1 Jahr“ nennt keinen Monat
+      if (d == null || /(?<!\p{L})(jahr(en)?|years?\s+ago)(?!\p{L})/iu.test(text.slice(0, 80)) || new Date(d).getUTCMonth() !== month) continue;
+      const hit = text.split(/(?<=[.!?])\s+|\n+/).find(s => (kind === 'cold' ? COLD : HOT).test(s));
+      if (hit) quotes.push(hit.trim().length > 120 ? hit.trim().slice(0, 119) + '…' : hit.trim());
+    }
+    return quotes.length ? { kind, month, n: quotes.length, quotes: quotes.slice(0, 2) } : null;
+  }
   // Stichwort-Trend: Lob „sauber“ in den neuesten 10 gegen ältere (Reihenfolge wie auf der Seite: neueste zuerst)
   function keywordTrend(texts, label = 'sauber', opts = {}) {
     if (!opts?.newestFirst) return null; // R8: Reihenfolge unbekannt (Relevanz-Sortierung) → kein Trend behaupten
@@ -541,11 +616,22 @@
   function hostReplies(texts) {
     const crit = (texts || []).filter(critical);
     if (crit.length < 2) return null;
-    const RE = /antwort (?:des|vom|von) gastgeber|response from|réponse de l'hôte|respuesta del anfitrión|risposta dell'host|antwoord van de gastheer|odpowiedź gospodarza/i;
-    const replied = crit.filter(t => RE.test(t));
+    const replied = crit.filter(t => REPLY_RE.test(t));
     const fix = replied.filter(t => /behoben|repariert|ersetzt|ausgetauscht|neu gekauft|fixed|replaced|repaired|resolved|réparé|remplacé|riparato|sostituito|risolto|gerepareerd|vervangen|opgelost|naprawion|wymienion|arreglado|reparado|solucionado/i.test(t));
     return { critical: crit.length, replied: replied.length, fixing: fix.length };
   }
 
-  root.StayMatchHints = { reviewHints, reviewHintData, readHint, hintLabel, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, groupReviews, languages, numberFacts, renovated, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName };
+  // R7-695: eigene Warnwörter (vom Modell vorgeschlagen, von dir übernommen) als ganze Wörter in Bewertungen suchen.
+  // „kein Schimmel“ und „no mold“ zählen nicht.
+  function wordHits(words, texts) {
+    const all = (texts || []).join('\n');
+    return (words || []).filter(word => {
+      const esc = String(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (!esc.trim()) return false;
+      const re = new RegExp(`(?<![0-9${LET}])(?<!(?<![0-9${LET}])(?:kein|keine|keinen|keiner|ohne|nie|no|not|without)\\s+)${esc}(?![0-9${LET}])`, 'iu');
+      return re.test(all);
+    });
+  }
+
+  root.StayMatchHints = { groupReviews, wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName, seasonReviews };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -39,7 +39,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'quick', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -74,13 +74,16 @@ async function load() {
   }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
-  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
+  if (globalThis.StayMatchCore.tripOver(trip)) { trip = null; await chrome.storage.local.remove(['trip', 'tripFrom']); } // Reise vorbei
+  extraKeys = { quick: all.quick || {}, settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, partnerTaste: all.partnerTaste || null, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
 }
 
-function profile(items) {
+function profile(all) {
+  const prof = extraKeys.quick?.profile; // R7-597: Geschmack des gewählten Wunsch-Profils
+  const items = window.StayMatchRank.tasteItemsFor(all, prof);
   const liked = items.filter(i => i.vote === 1);
   if (!liked.length) return [t('popup.profile.empty')];
   // R7: Preis je Währung (wie im Ranking), nicht € und $ gemischt
@@ -100,6 +103,8 @@ function profile(items) {
 // R7: gemerkte Reisedaten an den Link hängen (Preis und Verfügbarkeit gleich sichtbar), nur gültige, nicht vergangene Daten
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 function roomLink(i) {
+  // R7-710: von Hand gemerkte Unterkünfte liegen auf anderen Seiten
+  if (i.manual) return window.StayMatchManual?.webUrl(i.url) || '#';
   const u = safeUrl(i.url);
   if (u === '#' || !DATE.test(i.checkin || '') || !DATE.test(i.checkout || '') || i.checkout <= i.checkin || i.checkin < I.localDay()) return u;
   const x = new URL(u); x.searchParams.set('check_in', i.checkin); x.searchParams.set('check_out', i.checkout);
@@ -124,7 +129,7 @@ function itemRow(i) {
       i.vote === 1 && i.priceDrop ? h('div', { class: 'drop' }, h('span', { 'aria-hidden': 'true' }, '📉 '), t('popup.priceDrop', { from: window.StayMatchRank.money(i.priceDrop.from, i.priceDrop.c), to: window.StayMatchRank.money(i.priceDrop.to, i.priceDrop.c), d: I18n.date(i.priceDrop.t, { day: '2-digit', month: '2-digit' }) })) : null,
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
-      i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
+      i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => (Array.isArray(i.aiTags) && i.aiTags.includes(g) ? '🤖 ' : '🏷 ') + g).join(' · ')) : null,
       i.note ? h('div', { class: 'muted' }, '📝 ' + i.note) : null));
 }
 
@@ -179,7 +184,7 @@ function miniMap(entries) {
   const at = i => [dx ? W / 2 + (xs[i] - x0 - dx / 2) * f : W / 2, dy ? H / 2 + (ys[i] - y0 - dy / 2) * f : H / 2];
   const map = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': t('popup.map.aria', { n: pts.length }) });
   pts.forEach((i, n) => {
-    const [x, y] = at(n), url = safeUrl(i.url), name = i.title || t('popup.stay');
+    const [x, y] = at(n), url = roomLink(i), name = i.title || t('popup.stay');
     const num = svg('text', { x, y: y + 3.5, 'text-anchor': 'middle' }); num.textContent = String(n + 1);
     const title = svg('title'); title.textContent = `${n + 1}. ${name}`;
     map.append(svg('a', { ...(url === '#' ? {} : { href: url, target: '_blank', rel: 'noopener' }), class: cmpIds.includes(i.id) ? 'on' : '', 'aria-label': `${n + 1}. ${name}` }, title, svg('circle', { cx: x, cy: y, r: 9 }), num));
@@ -263,6 +268,7 @@ function render() {
   $('pageStatus').textContent = extraKeys.settings?.overlayOff ? t('popup.overlayOff') : pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   $('profile').replaceChildren(h('span', {}, profile(items)));
+  renderPartner(items);
   $('trip').replaceChildren(trip
     ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget || '?', areas: trip.areas?.length || 0 })
     : startText());
@@ -367,6 +373,7 @@ function exportJson(withPrivate) {
   const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
+  // R7-663: Aufbau dokumentiert in merkliste.schema.json (JSON Schema); bei neuen Feldern dort nachtragen
   download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };
@@ -386,6 +393,40 @@ $('import').onclick = () => {
   const url = chrome.runtime?.getURL?.('options.html');
   if (url) window.open(url, '_blank'); else $('file').click(); // window.open: keine zusätzliche Berechtigung nötig
 };
+// R7-707: Seitenleiste öffnen (Chrome ab 116). Das Fenster wird vorher ermittelt: sidePanel.open braucht den Klick selbst.
+if (chrome.sidePanel?.open && chrome.windows?.getCurrent) chrome.windows.getCurrent().then(win => {
+  $('sideOpen').hidden = false;
+  $('sideOpen').onclick = () => chrome.sidePanel.open({ windowId: win.id }).then(() => window.close?.()).catch(e => console.debug('StayMatch:', e));
+}).catch(() => {});
+// R7-710: „Hier merken“ für Seiten ohne Parser. Ohne Tab-Angaben (kein activeTab) oder auf Airbnb-Unterkünften bleibt der Knopf weg.
+const M = window.StayMatchManual;
+if (M && chrome.tabs?.query) chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tabInfo]) => {
+  const url = M.webUrl(tabInfo?.url);
+  if (!url || isRoomUrl(url)) return;
+  await langReady;
+  const key = 'l:' + M.manualId(url);
+  const old = (await chrome.storage.local.get(key))[key];
+  $('keepTitle').value = old?.title || tabInfo.title || '';
+  if (old) { $('keepPrice').value = old.stayTotal || old.pricePerNight || ''; $('keepCurrency').value = old.currency || '€'; $('keepUnit').value = old.stayTotal ? 'total' : 'night';
+    if (old.stayTotal) $('keepNights').value = Math.round(old.stayTotal / old.pricePerNight); $('keepPlace').value = old.locality || ''; $('keepNote').value = old.note || ''; }
+  const unit = () => { $('keepNightsRow').hidden = $('keepUnit').value !== 'total'; };
+  $('keepUnit').onchange = unit; unit();
+  $('keepHere').hidden = false;
+  $('keepOpen').onclick = () => {
+    const open = $('keepForm').hidden;
+    $('keepForm').hidden = !open; $('keepOpen').setAttribute('aria-expanded', String(open));
+    if (open) $('keepPrice').focus();
+  };
+  $('keepForm').onsubmit = async e => {
+    e.preventDefault();
+    const entry = M.manualEntry((await chrome.storage.local.get(key))[key], { url, title: $('keepTitle').value, price: $('keepPrice').value, currency: $('keepCurrency').value,
+      total: $('keepUnit').value === 'total', nights: $('keepNights').value, locality: $('keepPlace').value, note: $('keepNote').value });
+    if (!entry) { $('keepInfo').textContent = t('popup.keep.missing'); return; }
+    try { await chrome.storage.local.set({ [key]: entry }); } catch { $('keepInfo').textContent = t('popup.keep.failed'); return; }
+    $('keepInfo').textContent = t('popup.keep.saved');
+    await load();
+  };
+}).catch(() => {});
 $('options').onclick = () => { try { chrome.runtime.openOptionsPage(); } catch { $('import').click(); } };
 $('file').onchange = async e => {
   if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
@@ -400,6 +441,64 @@ $('file').onchange = async e => {
   } catch (err) { alert(err?.message || t('popup.readFail')); }
   e.target.value = ''; // R7: dieselbe Datei lässt sich erneut wählen
 };
+// R7-574: Export eines Partners laden; liegt getrennt unter „partnerTaste“, die eigene Liste bleibt unberührt
+let partnerMsg = '';
+function renderPartner(items) {
+  const R = window.StayMatchRank, p = extraKeys.partnerTaste;
+  const liked = p?.items || [], own = items.filter(i => i.vote === 1);
+  const file = h('input', { type: 'file', accept: 'application/json,.json', id: 'partnerFile', hidden: '' });
+  file.onchange = async () => {
+    const f = file.files?.[0];
+    if (!f) return;
+    partnerMsg = '';
+    try {
+      const got = R.partnerItems(I.parseImport(await I.readFileText(f), { isRoomUrl, isCdnImage }).entries);
+      if (!got.length) partnerMsg = t('popup.partner.none');
+      else {
+        extraKeys.partnerTaste = { items: got, at: Date.now() };
+        await chrome.storage.local.set({ partnerTaste: extraKeys.partnerTaste });
+      }
+    } catch (err) { partnerMsg = err?.message || t('popup.readFail'); }
+    render();
+  };
+  const remove = async () => { await chrome.storage.local.remove('partnerTaste'); extraKeys.partnerTaste = null; partnerMsg = ''; render(); };
+  $('partner').replaceChildren(
+    ...(liked.length ? [h('div', {}, t('popup.partner.loaded', { n: liked.length, all: R.mergeTaste(own, liked).filter(i => i.vote === 1).length }))] : []),
+    h('button', { class: 'lnk', onclick: () => file.click() }, t(liked.length ? 'popup.partner.replace' : 'popup.partner.load')), file,
+    ...(liked.length ? [' · ', h('button', { class: 'lnk', onclick: remove }, t('popup.partner.remove'))] : []),
+    ...(partnerMsg ? [h('div', { class: 'warn', role: 'alert' }, partnerMsg)] : []),
+    ...(liked.length ? [tasteCompare(items, liked)] : []));
+}
+// R7-575: beide Geschmacksprofile nebeneinander, die Unterschiede als Gesprächsstart
+let compareOpen = false;
+function tasteCompare(items, liked) {
+  const R = window.StayMatchRank, ign = new Set((extraKeys.tasteIgnore || []).map(x => String(x).toLowerCase()));
+  const clean = list => list.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i);
+  const a = R.buildTaste(clean(items)), b = R.buildTaste(clean(liked));
+  const kind = k => k ? t('popup.diff.kind.' + k) : '–';
+  const price = p => Object.entries(p.avgPricePerNightByCurrency).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c })).join(', ') || '–';
+  const rows = a && b ? [
+    ['places', p => p.localities.slice(0, 4).join(', ') || '–'],
+    ['price', price],
+    ['rating', p => p.minRating != null ? I18n.dec(p.minRating.toFixed(2)) : '–'],
+    ['kind', p => kind(R.topKind(p))],
+    ['lux', p => Math.round(p.luxShare * 100) + ' %'],
+  ] : [];
+  const value = (d, side) => d.key === 'places' ? d[side].join(', ') : d.key === 'price' ? t('popup.perNight', { n: d[side], c: d.cur }) : d.key === 'kind' ? kind(d[side]) : t(d[side] ? 'popup.diff.lux.yes' : 'popup.diff.lux.no');
+  const diffs = R.tasteDiff(a, b);
+  const body = !a ? [h('div', { class: 'muted' }, t('popup.diff.noOwn'))] : [
+    h('table', { style: 'width:100%;table-layout:fixed;overflow-wrap:anywhere;text-align:left' },
+      h('thead', {}, h('tr', {}, h('td', {}), h('th', { scope: 'col' }, t('popup.diff.you')), h('th', { scope: 'col' }, t('popup.diff.partner')))),
+      h('tbody', {}, rows.map(([k, f]) => h('tr', {}, h('th', { scope: 'row' }, t('popup.diff.row.' + k)), h('td', {}, f(a)), h('td', {}, f(b)))))),
+    diffs.length
+      ? h('div', {}, h('b', {}, t('popup.diff.talk')), h('ul', { style: 'margin:4px 0;padding-left:18px' }, diffs.map(d => h('li', {}, t('popup.diff.line', { a: value(d, 'a'), b: value(d, 'b') })))))
+      : h('div', { class: 'muted' }, t('popup.diff.same')),
+  ];
+  const el = h('details', {}, h('summary', {}, t('popup.diff.title')), ...body);
+  el.open = compareOpen;
+  el.ontoggle = () => { compareOpen = el.open; };
+  return el;
+}
 // R6-166: ein von Hand verschobenes Panel wird als „frei verschoben“ angezeigt; eine Ecke zu wählen dockt es wieder an
 function showSide(st) {
   const free = !!st.panelPos, o = $('optSide').querySelector('[value="free"]');
@@ -566,7 +665,7 @@ async function wipe(k, backup) {
   await chrome.storage.local.remove(del);
   undoSnap = snap; await load();
 }
-// R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download; StayMatch nutzt sie nicht)
+// R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download)
 function aiStatus(g) {
   const apis = ['LanguageModel', 'Summarizer', 'Translator', 'LanguageDetector'].filter(k => k in g);
   return apis.length ? t('popup.ai.yes', { apis: apis.join(', ') }) : t('popup.ai.no');
@@ -591,6 +690,8 @@ async function renderWishProfile(note) {
   b.onclick = async () => {
     const { quick: q = {} } = await chrome.storage.local.get('quick');
     await chrome.storage.local.set({ quick: { budgetNight: null, ...q, wishes: X.PROFILES[next].wishes.filter(knownWish), profile: next } });
+    extraKeys.quick = { ...q, profile: next };
+    render();
     renderWishProfile(t('popup.wp.note'));
   };
   $('profileInfo').textContent = note || '';

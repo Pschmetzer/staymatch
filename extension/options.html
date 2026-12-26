@@ -41,6 +41,12 @@ a{color:var(--accent)} a:focus-visible,button:focus-visible,input:focus-visible{
 <p class="muted" data-i18n="opts.retention.note">Gerechnet ab dem letzten Besuch einer Unterkunft. 👍-Unterkünfte und gebuchte bleiben immer erhalten.</p></section>
 <section id="self"><h2 data-i18n="self.title">Selbsttest</h2>
 <p><a href="selftest.html" target="_blank" data-i18n="opts.self.link">Prüfen, ob StayMatch Seiten lesen kann</a></p></section>
+<section id="ai"><h2 data-i18n="opts.ai.h">KI auf dem Gerät</h2>
+<p class="muted" data-i18n="opts.ai.note">Chromes eingebaute KI läuft nur auf Klick und nur auf diesem Gerät. Alles aus dem Modell trägt 🤖.</p>
+<label><input type="checkbox" id="aiPoints"> <span data-i18n="opts.ai.points">KI-Hinweise dürfen Punkte ändern</span></label>
+<p class="muted" data-i18n="opts.ai.pointsNote">Aus: Treffer deiner Warnwörter werden nur angezeigt. An: je Wort 3 Punkte Abzug, höchstens 6. Das trifft nur Unterkünfte, die du schon geöffnet hast.</p>
+<h3 data-i18n="opts.ai.words">Deine Warnwörter</h3>
+<ul id="warnWords"></ul></section>
 <section id="langSec"><h2 data-i18n="opts.lang.h">Sprache</h2>
 <select id="lang" aria-label="Sprache" data-i18n-attr="aria-label:opts.lang.aria"><option value="auto" data-i18n="opts.lang.auto">Automatisch (Airbnb-Seite bzw. Browser)</option><option value="de">Deutsch</option><option value="en">English</option></select></section>
 <script src="core.js"></script>
