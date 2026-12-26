@@ -970,7 +970,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 ### Weitere Plattformen und Browser
 
 705. [x] **R7-705** 💡 **Bookmarklet für Safari und Handy** `parse.js` und `rank.js` als Bookmarklet: läuft auf der geöffneten Seite ohne Installation, auch im mobilen Safari. Konflikt: die CSP der Seite kann Code blockieren, erst testen. (M) Status: PR – npm run build:bookmarklet; auf echtem iPhone und echtem Airbnb noch ungeprüft (docs/handy-browser.md) [dc-task:2026641875]
-706. **R7-706** 💡 **Userscript-Ausgabe** Build-Schritt erzeugt eine `.user.js` für Tampermonkey oder Violentmonkey aus demselben Code. (S)
+706. [x] **R7-706** 💡 **Userscript-Ausgabe** Build-Schritt erzeugt eine `.user.js` für Tampermonkey oder Violentmonkey aus demselben Code. (S) Status: PR – npm run build:userscript; noch in keinem Userscript-Manager ausprobiert [dc-task:1797830150]
 707. **R7-707** 💡 **Seitenleiste statt Overlay** Chrome Side Panel API: das Panel sitzt in der Browser-Seitenleiste und verdeckt nichts auf der Seite. `chrome.sidePanel`. (M)
 708. **R7-708** 💡 **Gleiche Wohnung, anderer Preis** Öffnest du dieselbe Wohnung auf Airbnb und Booking (Titel, Koordinate, Fotos ähnlich), stehen beide Preise nebeneinander, nur aus selbst geöffneten Seiten. Konflikt: braucht zweiten Parser. (L)
 709. **R7-709** 💡 **Orion auf dem iPhone testen** Der Orion-Browser unterstützt Web-Erweiterungen; prüfen, ob StayMatch dort läuft, als Weg aufs Handy. Konflikt: Funktionsumfang unklar. (S) Offen: Testablauf in docs/handy-browser.md, braucht ein echtes iPhone [dc-task:2131402646]

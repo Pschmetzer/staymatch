@@ -56,3 +56,11 @@ Offen (braucht ein echtes iPhone und Airbnb):
 - [ ] Nimmt Safari eine so lange Adresse im Lesezeichen an?
 - [ ] Führt Safari das Lesezeichen auf airbnb.de aus, trotz der Sicherheitsregeln (CSP) der Seite?
 - [ ] Liest der Parser die mobile Airbnb-Seite? Er wurde für die Desktop-Seite geschrieben.
+
+## Userscript (Tampermonkey, Violentmonkey) [dc-task:1797830150]
+
+Bauen: `npm run build:userscript`. Ergebnis: `build/staymatch.user.js`; im Userscript-Manager als Datei importieren.
+
+Es ist derselbe Code wie in der Erweiterung, mit Panel, 👍/👎, Notizen und der Übernahme aus dem Viertel-Finder. Gespeichert wird im Speicher des Userscript-Managers. Es fehlt, was eine Erweiterungsseite braucht: Popup, Optionen, Drucken, Erinnerungen, Tastenkürzel.
+
+Geprüft nur mit nachgestellten `GM_*`-Funktionen auf einer selbst gebauten Seite, **noch in keinem Userscript-Manager**.
