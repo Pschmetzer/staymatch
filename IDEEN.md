@@ -758,7 +758,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 621. 🔍 Gibt es den Selektor `book-it-default` auf der Unterkunftsseite noch, und steht der Preis dort als „120 € Nacht“? (S)
 622. 🔍 Liefern Unterkunftsseiten noch JSON-LD mit `aggregateRating` und `geo`? (S)
 623. 🔍 Werden Bewertungen erst im Fenster nachgeladen? Dann stammen die Stichworte nur aus den ersten 6 Bewertungen. Das in der Anzeige sagen („aus 6 Bewertungen“). (S)
-624. 🔍 Wunschlisten-Seiten (`/wishlists/…`) zeigen dieselben Karten, aber das Plugin bewertet nur `/s/…`. Lohnt es sich, Wunschlisten mitzubewerten? (S)
+624. [x] 🔍 Wunschlisten-Seiten (`/wishlists/…`) zeigen dieselben Karten, aber das Plugin bewertet nur `/s/…`. Lohnt es sich, Wunschlisten mitzubewerten? (S) Status: erledigt, bereits auf main (content-common.js behandelt /wishlists/<id> wie eine Trefferliste und bewertet sie) [dc-task:0374507514]
 625. 🔍 Verdeckt das Panel unten rechts den Airbnb-Knopf „Karte anzeigen“ bei schmalen Fenstern? (S)
 626. 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S)
 
