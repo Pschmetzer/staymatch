@@ -185,22 +185,22 @@ Ideen dazu:
 148. 🟠 Cache in IndexedDB statt `localStorage` (größer, asynchron). (S)
 149. 🟠 Cache komprimiert speichern (CompressionStream). (S)
 150. 🟠 Serverseitiger Cache auf Vercel (Funktion + Blob/Runtime-Cache), dann fragt nicht jeder Nutzer Overpass ab. (M)
-151. 🟠 Overpass-Abfrage aufteilen: erst Viertel, dann POIs nur um die Viertel. (S)
-152. 🟠 Leaflet nur laden, wenn Ergebnisse da sind. (S)
-153. 🟠 Cache-Header für statische Dateien in `vercel.ts`. (S)
-154. 🟠 Content-Script nur aktiv auf relevanten Seiten, sonst sofort beenden. (S)
-155. 🟠 Popup: Liste virtualisieren ab 500 Einträgen. (S)
+151. 🟠 Overpass-Abfrage aufteilen: erst Viertel, dann POIs nur um die Viertel. (S) [rejected: Die Abfrage holt alles in einer Anfrage je Stadt. In 18 Vorab-Städten liegen nur 0–8 % der Orte weiter als 2 km von einem Viertel, die Ersparnis ist also klein; eine zweite Anfrage belastet die freiwilligen Overpass-Server zusätzlich, und dem Punkt-Check und der Heatmap würden Orte zwischen den Vierteln fehlen] [dc-task:3343047569]
+152. ✅ 🟠 Leaflet nur laden, wenn Ergebnisse da sind. (S) [x] Status: erledigt, bereits auf main (loadLeaflet in web/app.js lädt Skript und Stylesheet erst beim ersten Kartenbedarf, bei zugeklappter Karte gar nicht; während der Suche zeigt die offene Karte schon die Stadt) [dc-task:0208238782]
+153. ✅ 🟠 Cache-Header für statische Dateien in `vercel.ts`. (S) [x] Status: erledigt, bereits auf main (web/vercel.json setzt Cache-Control für Schriften, Bibliotheken, Bilder, Daten, Skripte und Stylesheets) [dc-task:3610583179]
+154. ✅ 🟠 Content-Script nur aktiv auf relevanten Seiten, sonst sofort beenden. (S) [x] Status: erledigt, bereits auf main (exclude_matches im Manifest; auf anderen Airbnb-Seiten als Suche, Wunschliste und Unterkunft hängt content-common.js den Beobachter ab. Ganz beenden geht nicht, Airbnb wechselt ohne Neuladen auf diese Seiten) [dc-task:2353870211]
+155. 🟠 Popup: Liste virtualisieren ab 500 Einträgen. (S) [rejected: Das Popup zeigt je Liste höchstens 100 Zeilen und darunter „{n} weitere, Suche verfeinern“; 500 Zeilen entstehen nie] [dc-task:3474653667]
 
 ## 6. Sicherheit und Datenschutz 🔒
 
-156. 🟠 Content-Security-Policy-Header auf Vercel (nur unpkg, OSM, Overpass erlauben). (S)
-157. 🟠 Weitere Header: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. (S)
+156. ✅ 🟠 Content-Security-Policy-Header auf Vercel (nur unpkg, OSM, Overpass erlauben). (S) [x] Status: erledigt, bereits auf main (CSP je Route in web/vercel.json; unpkg ist nicht mehr nötig, Leaflet liegt unter web/vendor) [dc-task:2425271906]
+157. ✅ 🟠 Weitere Header: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. (S) [x] Status: erledigt, bereits auf main (web/vercel.json setzt X-Content-Type-Options, Referrer-Policy und Permissions-Policy) [dc-task:0792047437]
 158. ✅ 🟠 Inline-Styles in der Erweiterung in eine CSS-Datei mit Shadow DOM verschieben (keine Konflikte mit Airbnb-CSS, kein Stil-Leck). (S)
-159. 🟠 Datenschutzerklärung (nötig für Chrome Web Store, auch wenn alles lokal ist). (S)
-160. 🟠 Impressum auf der Website (deutsches Recht, sobald öffentlich beworben). (S)
+159. ✅ 🟠 Datenschutzerklärung (nötig für Chrome Web Store, auch wenn alles lokal ist). (S) [x] Status: erledigt, bereits auf main (web/datenschutz.html, web/en/privacy.html und PRIVACY.md) [dc-task:3492299381]
+160. 🟠 Impressum auf der Website (deutsches Recht, sobald öffentlich beworben). (S) [rejected: Seite web/impressum.html und Footer-Links sind auf main. Es fehlen nur Name, Anschrift und Kontakt, die nur der Betreiber eintragen kann (#377); deploy.sh und Release brechen bis dahin ab] [dc-task:3254614002]
 161. ✅ 🟠 „Alle Daten löschen“-Knopf im Popup. (S)
 162. ✅ 🟠 Import der eigenen Daten (JSON) für Gerätewechsel. (S)
-163. 🟠 Keine Airbnb-Bilder im Popup laden, wenn Nutzer das nicht will (Tracking über Bild-CDN). (S)
+163. ✅ 🟠 Keine Airbnb-Bilder im Popup laden, wenn Nutzer das nicht will (Tracking über Bild-CDN). (S) [x] Status: erledigt, bereits auf main (Schalter „Fotos im Panel und Popup“ im Popup; ist er aus oder die Blindverkostung an, wird kein Bild vom Airbnb-CDN geladen) [dc-task:3870963435]
 164. 🟠 Hinweis „nicht mit Airbnb verbunden“ auch in der Web-App und im Store-Eintrag. (S)
 165. 🟠 Markenrecht: Button-Text „auf Airbnb ansehen“ ist ok, aber kein Airbnb-Logo, keine Farbe nachahmen. (S)
 166. 🟠 Nominatim-Nutzungsrichtlinie einhalten: max. 1 Anfrage/s, kein Autocomplete im Sekundentakt. (S)
