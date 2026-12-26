@@ -24,6 +24,10 @@
       const hint = count + ', ' + level + ' ' + rough;
       rows.push(`<div class="muted">🏨 ${hint}</div>`);
     }
+    if (a.slope >= 8) {
+      const steep = t('Hügelig: typisch {n} % Steigung, mit Gepäck anstrengend (Höhendaten SRTM/EU-DEM).', { n: a.slope });
+      rows.push(`<div class="muted">⛰️ ${steep}</div>`);
+    }
     const free = a.bonus?.free;
     const gratis = free === 1 ? t('1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)') : t('{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)', { n: free });
     if (free && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🆓 ${gratis}</div>`);

@@ -94,6 +94,7 @@
     'Antwerpen': 'Antwerp',
     'Málaga': 'Málaga',
     '1 Hostel im Umkreis': '1 hostel nearby',
+    'Hügelig: typisch {n} % Steigung, mit Gepäck anstrengend (Höhendaten SRTM/EU-DEM).': 'Hilly: typically {n}% slope, tiring with luggage (elevation data SRTM/EU-DEM).',
     'mit {r} m Umkreis Platz {n}': 'rank {n} with a {r} m radius',
     '⚖️ knapp: {why}': '⚖️ close call: {why}',
     'eher gehobenes Preisniveau': 'probably upmarket prices',

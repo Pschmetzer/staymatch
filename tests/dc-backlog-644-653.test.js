@@ -53,3 +53,18 @@ test('I-648: Stabilitäts-Check mit 700 und 900 m markiert nur Viertel, deren Ra
   assert.equal(areas[0].counts.chill, 40, 'Originale bleiben unverändert');
   assert.equal(I.shaky({ ...v, sortMode: 'transit' }, d, {}).size, 0);
 });
+
+test('I-649: Steigungen zählen nur mit dem Wunsch „Wenig Treppen“', async () => {
+  const flat = { party: 0, chill: 1 }, norm = slope => Object.defineProperty({ chill: 1 }, 'slope', { value: slope });
+  const at = (slope, hill) => SM.groupScore(norm(slope), [{ name: 'A', w: flat, hill }]).total;
+  assert.equal(at(15, false), 100); assert.equal(at(5, true), 100);
+  assert.equal(at(10, true), 95); assert.equal(at(20, true), 90);
+  assert.deepEqual(SM.breakdown(norm(20), flat, 90, { hill: true }).map(x => x.pts), [100, -10]);
+  const { slopePercent, applySlopes } = await import('../scripts/slope.mjs');
+  const ramp = (lat) => (lat - 38) * 111320 * 0.1; // 10 % nach Norden
+  assert.ok(Math.abs(slopePercent((lat) => ramp(lat), { lat: 38.7, lon: -9 }) - 10) < 0.1);
+  assert.equal(slopePercent(() => null, { lat: 38.7, lon: -9 }), null);
+  const r = applySlopes(['lat', 'lon', 'place', 'name'], [[38.7, -9, 'suburb', 'Alfama'], [38.7, -9, '', 'Bar']], ramp);
+  assert.deepEqual(r.rows.map(x => x[4]), [11, '']);
+  assert.equal(globalThis.StayMatchCore.splitRows([{ lat: '38.7', lon: '-9', place: 'suburb', name: 'Alfama', slope: 11 }], SM.categoriesOf).areas[0].slope, 10);
+});

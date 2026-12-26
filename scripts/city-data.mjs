@@ -125,7 +125,7 @@ export function buildCity(meta, fields, rows) {
 
 // ---- Zusatzdaten (zweite Abfrage, nur beim Vorabladen): Werte, die die CSV-Abfrage nicht liefern kann. ----
 // Sie stehen in eigenen Spalten (positive Zahlen, leer = unbekannt); ältere Dateien ohne sie werten wie bisher.
-export const EXTRA_COLUMNS = ['area', 'noise', 'late', 'fame', 'coast'];
+export const EXTRA_COLUMNS = ['area', 'noise', 'late', 'fame', 'coast', 'slope'];
 // Küstenstädte unter den Vorab-Städten (Strände zählen dort stärker), auch ohne Küstenlinie aus der zweiten Abfrage
 export const COASTAL = ['barcelona', 'malaga', 'palma'];
 // Alle Viertelzeilen mit coast = 1 versehen. Wiederholbar.
