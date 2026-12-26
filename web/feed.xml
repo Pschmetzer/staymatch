@@ -14,7 +14,17 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Städtevergleich mit Reisemonat (I-495)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel-Finder: Satz-Suche, Überraschung, Gruppe und Freunde (IDEEN 316, 318 bis 323, 325)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„In einem Satz sagen“: „Finde uns was in Lissabon für Juni“ füllt Stadt, Zeitraum und Gruppe aus (sprechbar mit der Diktiertaste der Tastatur).&lt;/li&gt;
+&lt;li&gt;„Wir wissen noch nicht wohin“: Stimmung und Budget wählen, die App schlägt eine Stadt vor.&lt;/li&gt;
+&lt;li&gt;Tippspiel: Freunde tippen per Link, welches Viertel gewinnt.&lt;/li&gt;
+&lt;li&gt;Abzeichen und „Reise-DNA“, nur im Browser gerechnet.&lt;/li&gt;
+&lt;li&gt;Freunde-Profile merken und wieder zur Gruppe holen.&lt;/li&gt;
+&lt;li&gt;„Ich war hier“: Viertel bewerten und Freunden per Link empfehlen.&lt;/li&gt;
+&lt;li&gt;Kurzvideo der Top-3-Viertel für den Gruppenchat.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Städtevergleich mit Reisemonat (I-495)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;/vergleich und /en/compare: Mit gewähltem Reisemonat stehen nur Städte in der Liste, in denen es dann weder heiß noch kalt ist (grobe Richtwerte); die ausgeblendeten werden genannt.&lt;/li&gt;
 &lt;/ul&gt;

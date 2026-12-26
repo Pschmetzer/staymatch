@@ -371,17 +371,17 @@ Ideen dazu:
 313. 🟢 Nachhaltigkeit: Anreise per Zug, CO₂-Vergleich. (M)
 314. 🟢 Barrierefreie Reise-Planung als eigener Modus. (M)
 315. 🟢 „Digital Nomad“-Modus: Coworking, Cafés mit WLAN, lange Aufenthalte. (M)
-316. 🟢 Sprachsteuerung: „Finde uns was in Lissabon für Juni“. (M)
+316. ✅ 🟢 Sprachsteuerung: „Finde uns was in Lissabon für Juni“. (M) Status: PR – Feld „In einem Satz sagen“ (Stadt, Monat, Nächte, Personen, Budget, Stimmung); gesprochen mit der Diktiertaste der Tastatur, ein eigener Mikrofonknopf fehlt, weil die Permissions-Policy das Mikrofon sperrt [dc-task:2591305399]
 317. ✅ 🟢 Widget für Instagram-Story: „Unsere Reise-Abstimmung“. (S) Status: PR – Knopf „Story-Bild für Instagram“ in der Gruppen-Abstimmung (9:16-PNG, ohne Namen und Reisedaten) [dc-task:1865051708]
-318. 🟢 Überraschungs-Modus: Gruppe gibt nur Budget und Vibe an, App wählt Stadt. (M)
-319. 🟢 Viertel-Wettbewerb: Freunde tippen, welches Viertel gewinnt. (S)
-320. 🟢 Gamification: Badges für Reisen, Bewertungen, Abstimmungen. (S)
-321. 🟢 „Reise-DNA“: Profil, das über viele Reisen lernt. (M)
-322. 🟢 Freunde-Profile wiederverwenden („Lena ist immer Party“). (S)
-323. 🟢 Empfehlungen von Freunden, die schon dort waren. (M)
-324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L)
-325. 🟢 Kurzvideo-Export (Reel) der Top-3-Viertel für den Gruppenchat (OpenMontage). (M)
-326. 🟢 Apple-/Google-Wallet-Karte mit Adresse und Check-in-Code. (M)
+318. ✅ 🟢 Überraschungs-Modus: Gruppe gibt nur Budget und Vibe an, App wählt Stadt. (M) Status: PR – „Wir wissen noch nicht wohin“: Stimmung wählen, das Budget grenzt die Preislage ein, die App wählt unter den drei besten Vorab-Städten [dc-task:2323995436]
+319. ✅ 🟢 Viertel-Wettbewerb: Freunde tippen, welches Viertel gewinnt. (S) Status: PR – „Tippspiel“ unter den Ergebnissen: Tipps reisen per Link ohne Server, „Auflösen“ vergleicht mit Platz 1 [dc-task:2215816447]
+320. ✅ 🟢 Gamification: Badges für Reisen, Bewertungen, Abstimmungen. (S) Status: PR – Abzeichen für Reisen, Abstimmungen und Bewertungen unter den Ergebnissen, nur lokal gezählt [dc-task:3401679242]
+321. ✅ 🟢 „Reise-DNA“: Profil, das über viele Reisen lernt. (M) Status: PR – „Reise-DNA“: Schnitt eurer Wünsche ab drei Reisen, als Wünsche übernehmbar, Verlauf nur lokal und löschbar [dc-task:1020451184]
+322. ✅ 🟢 Freunde-Profile wiederverwenden („Lena ist immer Party“). (S) Status: PR – „Freunde-Profile“: einzelne Personen merken und mit einem Antippen wieder dazuholen [dc-task:2847156581]
+323. ✅ 🟢 Empfehlungen von Freunden, die schon dort waren. (M) Status: PR – „Ich war hier“ an jedem Viertel: Sterne und ein Satz per Link ohne Server, beim Empfänger am passenden Viertel [dc-task:1661657958]
+324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L) [rejected: Bewertungen aller Nutzer bräuchten einen Server, eine Datenbank, Schutz vor Missbrauch, Moderation und eine neue Rechtsgrundlage; StayMatch ist bewusst statisch und speichert nichts beim Betreiber. Für Freunde deckt „Ich war hier“ (#323) den Kern ohne Server ab] [dc-task:1029867926]
+325. ✅ 🟢 Kurzvideo-Export (Reel) der Top-3-Viertel für den Gruppenchat (OpenMontage). (M) Status: PR – „Kurzvideo der Top 3“ (9:16, im Browser aufgenommen, ohne Ton, ohne Namen und Reisedaten); ohne OpenMontage, weil die App keinen Server hat [dc-task:1830778809]
+326. 🟢 Apple-/Google-Wallet-Karte mit Adresse und Check-in-Code. (M) [rejected: Apple-Wallet-Pässe müssen mit einem Apple-Entwicklerzertifikat signiert werden, Google Wallet verlangt ein Aussteller-Konto und einen privaten Schlüssel; beides bräuchte einen Server mit Geheimnissen, und Adresse und Check-in-Code kennt StayMatch nicht (sie stehen erst nach der Buchung in Airbnb)] [dc-task:2229553517]
 327. 🟢 Offline-Karte des Viertels für die Reise. (M)
 328. 🟢 Telegram-Bot für Preisalarme. (M)
 329. 🟢 iOS-App (SwiftUI) mit Share-Extension: Airbnb-Link teilen → Bewertung. (L) [rejected: Ein geteilter Link enthält keine Preise, Sterne oder Betten. Die App müsste die Airbnb-Seite selbst laden und auslesen, was die App-Store-Richtlinie 5.2.2 ohne Erlaubnis des Dienstes nicht zulässt, und wäre eine zweite Codebasis in SwiftUI. Fürs iPhone ist die Safari-Erweiterung (#330) der Weg] [dc-task:1593990213]
@@ -596,7 +596,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 493. [x] 🟢 Freunde-Profile speichern („Lena ist immer Party“). (S) Status: PR – nicht hier gebaut: „Freunde-Profile“ im offenen PR #326, siehe 322. Wird #326 ohne Merge geschlossen, wieder öffnen. [dc-task:2661458692]
 494. [x] 🟢 Mehrere Reisen verwalten und vergleichen („Barcelona vs. Lissabon“). (M) Status: erledigt, bereits auf `main`: „Meine Reisen“ (web/app-trips.js) verwaltet bis zu 10 Reisen, „Zwei Städte direkt vergleichen“ auf /vergleich vergleicht zum Beispiel Barcelona mit Lissabon. [dc-task:2270191203]
 495. [x] 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ liefert Städte nach Gruppe, Budget und Monat. (L) Status: PR, Reisemonat auf /vergleich (Gruppe und Preislage gab es dort schon). Budget pro Person steckt im offenen PR #324 (siehe 283), „Wir wissen noch nicht wohin“ nach Stimmung im offenen PR #326; wird einer ohne Merge geschlossen, den Teil wieder öffnen. [dc-task:3787805265]
-496. 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M)
+496. ✅ 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M) Status: PR – „Wir wissen noch nicht wohin“: Stimmung wählen, das Budget grenzt die Preislage ein, die App wählt unter den drei besten Vorab-Städten [dc-task:2323995436]
 497. 🟢 Glücksrad, wenn zwei Viertel gleichauf liegen. (S)
 498. 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M)
 499. 🟢 Lärmkarten der Städte (EU-Lärmrichtlinie) als Ebene auf der Karte. (L)
