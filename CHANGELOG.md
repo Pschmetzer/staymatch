@@ -125,6 +125,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.
 - FAQ auf 8 Fragen gekürzt, der Rest steht auf der neuen Hilfe-Seite.
 
+### Gruppen und Paare (R7-565, R7-569, R7-572)
+- Plugin: Neuer Schalter „zwei Paare“ bei vier Personen; Mindestalter und Besucherverbot warnen Party-Gruppen; Dachterrasse zählt als Aussicht.
+
 ### Ruhe, Saison und Lage im Plugin (R7-631 bis R7-633, R7-637, R7-639)
 - Die Unterkunftsseite nennt Ruhe-Indizien aus der Beschreibung (Zimmer zum Hof, Schallschutz); „Ohrstöpsel nötig“ in Bewertungen widerspricht jetzt dem Wunsch „ruhig“.
 - Bei sehr langen Tagen schlägt das Suchpanel den Wunsch „Verdunkelung“ vor.
