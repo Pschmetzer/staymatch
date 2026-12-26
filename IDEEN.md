@@ -886,7 +886,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 737. [x] 🟢 Kleine Statistik: „47 angesehen, 6 👍, Ø 132 €/Nacht“. (S) Status: PR, Zeile im Popup unter „Merkliste kopieren“; zählt nur besuchte Unterkünfte, Ø je Währung [dc-task:1137543754]
 
 ## J. Datenschutz und Recht 🔵
-738. 🔵 `PRIVACY.md`: Speicherdauer fehlt. Das Plugin speichert unbegrenzt. Optionale automatische Löschung nach 12 Monaten. (S)
+738. [x] 🔵 `PRIVACY.md`: Speicherdauer fehlt. Das Plugin speichert unbegrenzt. Optionale automatische Löschung nach 12 Monaten. (S) Status: erledigt, bereits auf main (PRIVACY.md „Speicherdauer“; Optionen: Verlauf automatisch löschen nach 6 oder 12 Monaten, `extension/retention.js`) [dc-task:2876673627]
 739. 🔵 Kontakt für Datenschutzfragen nur über öffentliche GitHub-Issues ist ungünstig. Eine E-Mail-Adresse zusätzlich. (S)
 740. 🔵 `STORE.md`: Der Chrome Web Store verlangt eine „Single Purpose“-Beschreibung. Vorab formulieren. (S)
 741. 🔵 `STORE.md`: Werbekachel 440×280 fehlt in der Liste der Bilder. (S)
