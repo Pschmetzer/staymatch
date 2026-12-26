@@ -915,7 +915,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 
 ### Ausstattung, Küche und Gastgeber
 
-664. **R7-664** 💡 **Quadratmeter pro Person** Steht eine Fläche im Text („45 m²“), rechnet StayMatch m² pro Gast und warnt unter 10 m². Regex in `details`. (S)
+664. [x] **R7-664** 💡 **Quadratmeter pro Person** Steht eine Fläche im Text („45 m²“), rechnet StayMatch m² pro Gast und warnt unter 10 m². Regex in `details`. (S) Status: PR – schon auf main (`area` und `roomNotes`: m² pro Person, Warnung unter 10 m²); nur abgehakt. [dc-task:2642417154]
 665. **R7-665** 💡 **Kaffeemaschinen-Art** Nespresso, Filter, Siebträger oder nur Instant: kleiner Chip für Kaffeemenschen. Regex in `AMENITIES`. (S)
 666. **R7-666** 💡 **Grundausstattung Küche** „Öl, Salz, Gewürze“, „Kaffee und Tee“ erkennen; wer selbst kocht, spart den ersten Einkauf. `AMENITIES`. (S)
 667. **R7-667** 💡 **Geschirr für alle** „Geschirr für 6“ gegen die Gästezahl prüfen, typischer Ärger bei Gruppen. Regex in `roomData`. (S)
