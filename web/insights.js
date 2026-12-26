@@ -137,6 +137,9 @@
     { id: 'blind', icon: '🦯', r: 800, label: () => t('Sehbehinderung: Ampeln mit Tonsignal'),
       q: um => `node["traffic_signals:sound"~"^(yes|locate|walk)$"]${um};out count;node["highway"="crossing"]["crossing"="traffic_signals"]${um};out count;node["highway"="crossing"]["traffic_signals:sound"="no"]${um};out count;`,
       line: ([y, all, no]) => t('Tonsignal eingetragen: {y}, ohne Ton: {no}, Ampelübergänge insgesamt: {all}. Fehlende Angaben heißen nicht „ohne Ton“.', { y, no, all }) },
+    { id: 'water', icon: '🚰', r: 800, label: () => t('Trinkwasser'),
+      q: um => `nwr["amenity"="drinking_water"]["access"!~"^(private|no)$"]${um};out count;`,
+      line: ([n]) => t('Trinkwasserstellen: {n}', { n }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

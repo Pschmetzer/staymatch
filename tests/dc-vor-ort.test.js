@@ -69,3 +69,8 @@ test('Tonsignal: mit, ohne und alle Ampelübergänge; fehlende Angabe ist kein �
   assert.match(I.needsQuery(['blind'], at), /traffic_signals:sound"~"\^\(yes\|locate\|walk\)/);
   assert.match(line('blind'), /eingetragen: 1, ohne Ton: 3, Ampelübergänge insgesamt: 2\./);
 });
+
+test('Trinkwasser: öffentliche Stellen', () => {
+  assert.match(I.needsQuery(['water'], at), /drinking_water"\]\["access"!~/);
+  assert.equal(line('water'), 'Trinkwasserstellen: 1');
+});

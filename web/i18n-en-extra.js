@@ -292,6 +292,8 @@
     'Sitzbänke: {b}, Apotheken: {p}, Treppen im Wegenetz: {s}. Wie steil es ist, sagt diese Zählung nicht.': 'Benches: {b}, pharmacies: {p}, flights of steps on paths: {s}. This count says nothing about how steep it is.',
     'Sehbehinderung: Ampeln mit Tonsignal': 'Visual impairment: traffic lights with sound',
     'Tonsignal eingetragen: {y}, ohne Ton: {no}, Ampelübergänge insgesamt: {all}. Fehlende Angaben heißen nicht „ohne Ton“.': 'Mapped with sound: {y}, without sound: {no}, signalled crossings in total: {all}. Missing data does not mean “no sound”.',
+    'Trinkwasser': 'Drinking water',
+    'Trinkwasserstellen: {n}': 'Drinking water points: {n}',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
