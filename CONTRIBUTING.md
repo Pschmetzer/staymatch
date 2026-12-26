@@ -69,6 +69,10 @@ Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus
 7. `npm test && npm run check` (enthält `check:data`: Schema, Viertel-Typen, Alter, Brotli-Größe, und `check:pages`: Seiten sind aktuell).
 8. PR mit dem Änderungsbericht aus Schritt 2 in der Beschreibung.
 
+## Stadt-Patenschaften (für Betreuende)
+
+Kommt ein Issue „Stadt-Patenschaft“ mit Einverständnis, den Eintrag in `scripts/city-patrons.json` ergänzen (Schlüssel = Dateiname in `web/data`), z. B. `{ "lissabon": { "name": "Alex", "since": "2027-01" } }`, dann `node scripts/build-city-pages.mjs`. Beendet jemand die Patenschaft, den Eintrag löschen und neu erzeugen.
+
 ## Releases (für Betreuende)
 
 `node scripts/bump-version.mjs 0.5.1` setzt die Version in `package.json`, `extension/manifest.json`, `web/index.html` und `web/en.html` und macht in [CHANGELOG.md](CHANGELOG.md) aus „Unveröffentlicht“ die neue Version (samt `web/feed.xml`). CHANGELOG-Abschnitt prüfen, committen, dann Tag setzen (`git tag v0.5.1 && git push origin v0.5.1`). Der Release-Workflow baut das ZIP und legt ein Release als **Entwurf** an; veröffentlichen von Hand auf GitHub. Builds zwischen zwei Releases tragen im Manifest `version_name` mit Commit-Kurz-SHA. Der Tag muss zur Manifest-Version passen.

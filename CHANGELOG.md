@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Stadt-Patenschaften (R7-733)
+- Jede Stadtseite lädt ein, die Daten der Stadt ehrenamtlich zu prüfen. Wer das übernimmt, steht mit Namen auf der Seite.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
 - Jede Viertel-Karte zeigt ein Netzdiagramm (Barszene, Chillen, Sightseeing, Essen, ÖPNV) und die Highlights nach Kategorie mit Links zu OpenStreetMap und Google Maps.
 - Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.

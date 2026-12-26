@@ -1,0 +1,35 @@
+name: Stadt-Patenschaft
+description: Du kennst eine Stadt gut und willst ihre Daten ehrenamtlich prüfen.
+title: "Patenschaft: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Als Patin oder Pate schaust du dir die Stadtseite an: Fehlt ein Viertel, ist ein Name falsch, passt die Rangfolge grob zu dem, was du kennst?
+        Dein Name steht danach auf der Stadtseite. Du kannst die Patenschaft jederzeit beenden, dann verschwindet er dort mit der nächsten Veröffentlichung.
+        In diesem Issue und in der Git-Historie bleibt er öffentlich sichtbar. Ein Spitzname reicht.
+  - type: input
+    id: city
+    attributes:
+      label: Stadt
+      placeholder: Lissabon
+    validations: { required: true }
+  - type: input
+    id: name
+    attributes:
+      label: Name auf der Stadtseite
+      description: Vorname oder Spitzname. Keine Adresse, keine E-Mail, keine Reisedaten.
+    validations: { required: true }
+  - type: textarea
+    id: check
+    attributes:
+      label: Erste Prüfung (optional)
+      description: Was ist dir auf der Stadtseite aufgefallen?
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Einverständnis
+      options:
+        - label: Mein oben genannter Name darf öffentlich auf der Stadtseite und im Repository stehen.
+          required: true

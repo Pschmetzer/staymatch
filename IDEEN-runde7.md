@@ -1006,7 +1006,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 
 731. [x] **R7-731** 💡 **Atom-Feed statt Newsletter** Feed für Changelog und neue Städte; abonnieren ohne Mailadresse und ohne Tracking. Build-Schritt aus `CHANGELOG.md`. (S) Status: PR – schon auf main (`scripts/build-feed.mjs` erzeugt `web/feed.xml` aus dem CHANGELOG, verlinkt auf der Startseite; neue Städte stehen als Changelog-Einträge darin); nur abgehakt. [dc-task:3656982417]
 732. **R7-732** 💡 **Daten-Tagebuch je Stadt** Monatlicher Beitrag „was sich in Barcelona in OSM geändert hat“ (neue Bars, geschlossene Cafés) aus dem Prefetch-Unterschied. (M)
-733. **R7-733** 💡 **Stadt-Paten** Freiwillige prüfen die Daten ihrer Stadt und stehen mit Namen auf der Stadtseite. GitHub-Vorlage dafür. (S)
+733. [x] **R7-733** 💡 **Stadt-Paten** Freiwillige prüfen die Daten ihrer Stadt und stehen mit Namen auf der Stadtseite. GitHub-Vorlage dafür. (S) Status: PR; Vorlage „Stadt-Patenschaft“, scripts/city-patrons.json (noch leer) und eine Zeile auf jeder Stadtseite. [dc-task:1111747173]
 734. **R7-734** 💡 **Transparenz-Bericht** Vierteljährlich: Store-Nutzerzahl, Fehlerberichte, null gesammelte Daten, Spenden und Ausgaben. Statische Seite. (S)
 735. **R7-735** 💡 **Fediverse statt Tracking-Kanäle** Projektkonto auf Mastodon für Neuigkeiten, ohne Werbe-Pixel. (S)
 736. **R7-736** 💡 **Ehrlicher Werkzeugvergleich** Seite mit anderen Unterkunfts-Erweiterungen: was sie können und was sie laut eigener Angabe sammeln. Konflikt: fair und belegt formulieren. (S)
