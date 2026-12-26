@@ -19,7 +19,7 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 **Begründung der Berechtigungen (Formular):**
 - `storage`: speichert Verlauf, Likes, Notizen und die Reise lokal im Browser (`chrome.storage.local`). Es wird nichts gesendet.
 - `alarms` (optional, erst auf Klick bei „Erinnerung“ in den Optionen): ein lokaler Wecker für die Erinnerung vor Ablauf der kostenlosen Stornierung einer gebuchten Unterkunft.
-- `notifications` (optional, gleicher Klick): zeigt diese Erinnerung als Benachrichtigung. Ohne Erlaubnis gibt es keine Erinnerung.
+- `notifications` (optional, gleicher Klick): zeigt diese Erinnerung als Benachrichtigung. Ohne Erlaubnis gibt es keine Erinnerung. Dieselbe Berechtigung nutzt der Preisalarm (Opt-in in den Optionen): Meldung, wenn eine gemerkte Unterkunft beim erneuten Öffnen günstiger ist.
 - Zugriff auf airbnb-Seiten: liest die geöffnete Such- und Unterkunftsseite, um Preise, Bewertungen und Lage zu bewerten.
 - Zugriff auf staymatch.pro: übernimmt Gruppe, Budget und Viertel-Wertungen aus dem Viertel-Finder.
 
@@ -59,7 +59,7 @@ No account, no servers, no tracking. The extension only reads pages you open you
 **Permission justifications (form):**
 - `storage`: keeps history, likes, notes and the trip locally in the browser (`chrome.storage.local`). Nothing is sent.
 - `alarms` (optional, only on your click on "Reminder" in the options): a local alarm for the reminder before the free cancellation of a booked stay ends.
-- `notifications` (optional, same click): shows that reminder as a notification. Without your permission there is no reminder.
+- `notifications` (optional, same click): shows that reminder as a notification. Without your permission there is no reminder. The opt-in price alert uses the same permission: it tells you when a saved stay is cheaper the next time you open it.
 - Access to airbnb pages: reads the open search and listing page to score prices, ratings and location.
 - Access to staymatch.pro: takes over group, budget and area scores from the neighbourhood finder.
 

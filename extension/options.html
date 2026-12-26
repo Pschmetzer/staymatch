@@ -20,6 +20,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <label><input type="checkbox" id="remind"> <span data-i18n="opts.remind">Erinnerung am Tag vor Ablauf der kostenlosen Stornierung</span></label>
 <p class="muted" data-i18n="opts.rem.note">Dafür fragt Chrome einmalig nach „Benachrichtigungen“. Die Erinnerung entsteht lokal auf diesem Gerät, es wird nichts gesendet.</p>
 <button id="icsBtn" data-i18n="opts.icsBtn">Etappen als Kalender-Datei (.ics) laden</button> <span id="remInfo" class="muted" role="status"></span></section>
+<section id="alert"><h2 data-i18n="opts.alert.h">Preisalarm</h2>
+<label><input type="checkbox" id="priceAlert"> <span data-i18n="opts.alert">Benachrichtigen, wenn eine gemerkte Unterkunft günstiger ist</span></label>
+<p class="muted" data-i18n="opts.alert.note">Gemerkt heißt 👍. Verglichen wird nur, wenn du die Unterkunft selbst wieder öffnest, für dieselben Reisedaten. StayMatch ruft nichts im Hintergrund ab.</p>
+<span id="alertInfo" class="muted" role="status"></span></section>
 <section id="imp"><h2 data-i18n="opts.imp.h">Merkliste importieren</h2>
 <p class="muted" data-i18n="opts.imp.note">Wähle eine Datei, die du mit „JSON“ im StayMatch-Popup gesichert hast. Vorhandene Unterkünfte werden zusammengeführt: Notiz, Stimme und Besuche gehen nicht verloren, der neuere Stand gewinnt. Alles bleibt in diesem Browser.</p>
 <p><input type="file" id="file" accept="application/json,.json" aria-label="Datei wählen" data-i18n-attr="aria-label:opts.imp.file"></p>

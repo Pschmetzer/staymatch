@@ -1166,6 +1166,15 @@
     'room.group.none': 'Keine der {n} gelesenen Bewertungen nennt Freunde oder eine Gruppe',
     'room.group.more.one': '{n} weitere steht unten auf der Seite',
     'room.group.more.other': '{n} weitere stehen unten auf der Seite',
+    'room.priceDrop': '📉 Günstiger geworden: {to} statt {from} pro Nacht',
+    'popup.priceDrop': 'Günstiger: {to} statt {from} pro Nacht (gesehen am {d})',
+    'opts.alert.h': 'Preisalarm',
+    'opts.alert': 'Benachrichtigen, wenn eine gemerkte Unterkunft günstiger ist',
+    'opts.alert.note': 'Gemerkt heißt 👍. Verglichen wird nur, wenn du die Unterkunft selbst wieder öffnest, für dieselben Reisedaten. StayMatch ruft nichts im Hintergrund ab.',
+    'opts.alert.on': 'Preisalarm ist an.',
+    'opts.alert.off': 'Preisalarm ist aus.',
+    'price.title': 'Günstiger geworden',
+    'price.body': '{title}: {to} statt {from} pro Nacht',
     //@@de@@
   });
   I.add('en', {
@@ -2330,6 +2339,15 @@
     'room.group.none': 'None of the {n} reviews read mentions friends or a group',
     'room.group.more.one': '{n} more is further down the page',
     'room.group.more.other': '{n} more are further down the page',
+    'room.priceDrop': '📉 Now cheaper: {to} instead of {from} per night',
+    'popup.priceDrop': 'Cheaper: {to} instead of {from} per night (seen {d})',
+    'opts.alert.h': 'Price alert',
+    'opts.alert': 'Notify me when a saved stay is cheaper',
+    'opts.alert.note': 'Saved means 👍. Prices are compared only when you open the stay again yourself, for the same dates. StayMatch fetches nothing in the background.',
+    'opts.alert.on': 'Price alert is on.',
+    'opts.alert.off': 'Price alert is off.',
+    'price.title': 'Now cheaper',
+    'price.body': '{title}: {to} instead of {from} per night',
     //@@en@@
   });
 })(typeof window !== 'undefined' ? window : globalThis);

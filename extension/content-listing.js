@@ -166,10 +166,11 @@
     const entry = { t: Date.now(), p: data.pricePerNight, c: data.currency || null, ci: sp.checkin || null, n: sp.nights || null };
     const last = priceHistory.at(-1);
     if (data.pricePerNight && !(last && last.p === entry.p && priceKey(last) === priceKey(entry))) priceHistory.push(entry);
+    const drop = priceDropOf(old, entry);
     let item;
     if (worthSaving(data)) {
       unsaved.delete(id);
-      item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1), visitAt: Date.now() });
+      item = await saveListing(id, { ...clean, priceHistory: trimHistory(priceHistory), ...(drop !== undefined ? { priceDrop: drop } : {}), visits: (old?.visits || 0) + (recent || SMC.isPaused() ? 0 : 1), visitAt: Date.now() });
     } else if (old) item = old; // Fehlseite überschreibt nichts und zählt nicht
     else { unsaved.set(id, clean); item = { ...clean, id, visits: 0 }; }
     const trip = await getTrip();
@@ -197,6 +198,15 @@
     }
   }
   const priceKey = e => [e.c || '', e.ci || '', e.n || ''].join('|');
+  // Nr. 192: Preisalarm für gemerkte (👍) Unterkünfte, nur beim selbst geöffneten Besuch und nur für dieselbe Reise.
+  // Liefert die Senkung, null (teurer geworden: alte Meldung löschen) oder undefined (nichts ändern).
+  function priceDropOf(old, entry) {
+    if (old?.vote !== 1 || !entry.p || !entry.ci || !entry.n) return undefined;
+    const before = [...(old.priceHistory || [])].reverse().find(e => priceKey(e) === priceKey(entry));
+    if (!before || before.p === entry.p) return undefined;
+    return entry.p < before.p ? { from: before.p, to: entry.p, c: entry.c, ci: entry.ci, n: entry.n, t: entry.t } : null;
+  }
+  T.priceDropOf = priceDropOf;
   // R5-121: auf 30 kürzen, ohne den ersten Preis je Reise zu verlieren („seit dem ersten Besuch“ bliebe sonst nicht wahr)
   function trimHistory(history, max = 30) {
     const out = [...history];
@@ -385,6 +395,7 @@
       ctx.copiedContact && !item.scamSignals?.length ? h('div', { class: 'muted' }, scamHelp()) : null,
       warns.length ? h('div', { class: 'err' }, h('b', {}, t('room.watchOut')), warns.map(x => x.replace(/^⚠️\s*/, '')).join(' · ')) : null,
       item.hints?.length ? h('div', { class: 'muted' }, (item.reviewsRead ? item.reviewCount ? t('room.fromReviewsReadOf', { read: item.reviewsRead, total: item.reviewCount }) : t('room.fromReviewsRead', { read: item.reviewsRead }) : t('room.fromReviews')), warnText(item.hints.map(H.hintLabel).join(' · '))) : null,
+      item.vote === 1 && item.priceDrop ? h('div', { role: 'status' }, h('b', {}, t('room.priceDrop', { from: R.money(item.priceDrop.from, item.priceDrop.c), to: R.money(item.priceDrop.to, item.priceDrop.c) }))) : null,
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, warnText(x))))) : null,
       groupSection(item, ctx.people, !!old?.querySelector('details[data-key="group"]')?.open),

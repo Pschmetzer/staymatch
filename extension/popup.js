@@ -121,6 +121,7 @@ function itemRow(i) {
     h('div', {},
       h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
+      i.vote === 1 && i.priceDrop ? h('div', { class: 'drop' }, h('span', { 'aria-hidden': 'true' }, '📉 '), t('popup.priceDrop', { from: window.StayMatchRank.money(i.priceDrop.from, i.priceDrop.c), to: window.StayMatchRank.money(i.priceDrop.to, i.priceDrop.c), d: I18n.date(i.priceDrop.t, { day: '2-digit', month: '2-digit' }) })) : null,
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,

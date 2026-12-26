@@ -93,7 +93,23 @@ chrome.commands?.onCommand.addListener((command, tab) => {
 chrome.runtime.onMessage?.addListener((msg, sender) => {
   if (msg && msg.type === 'sm-print' && sender.id === chrome.runtime.id) chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
 });
-chrome.storage.onChanged.addListener(ch => {
+// Nr. 192: Preisalarm. Die Senkung schreibt die Unterkunftsseite (priceDrop), hier wird nur gemeldet.
+async function priceAlerts(ch) {
+  try {
+    const hits = Object.entries(ch).filter(([k, c]) => k.startsWith('l:') && c.newValue?.vote === 1 && c.newValue.priceDrop && c.newValue.priceDrop.t !== c.oldValue?.priceDrop?.t);
+    if (!hits.length) return;
+    const { settings } = await chrome.storage.local.get('settings');
+    if (settings?.priceAlert !== true || !(await chrome.permissions.contains({ permissions: ['notifications'] }))) return;
+    I18n.setLang(settings.lang);
+    for (const [, c] of hits) {
+      const l = c.newValue, d = l.priceDrop, money = v => self.StayMatchRank.money(v, d.c);
+      await chrome.notifications.create('sm-price-' + l.id, { type: 'basic', iconUrl: 'icons/128.png', title: I18n.t('price.title'), message: I18n.t('price.body', { title: String(l.title || '').slice(0, 80), from: money(d.from), to: money(d.to) }) });
+    }
+  } catch {}
+}
+chrome.storage.onChanged.addListener((ch, area) => {
+  if (area && area !== 'local') return;
+  priceAlerts(ch);
   if (ch.lastSearch || ch.settings) refresh();
   if (ch.settings || Object.keys(ch).some(k => k.startsWith('l:'))) syncAlarms();
 });
