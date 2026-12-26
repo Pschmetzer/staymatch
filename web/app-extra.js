@@ -145,6 +145,8 @@
       }
       const f = SM.familySpots(a, v.pois, v.r);
       if (kidsWanted && f.pairs) { const fam = f.pairs === 1 ? t('{n} Spielplatz mit Café daneben', { n: f.pairs }) : t('{n} Spielplätze mit Café daneben', { n: f.pairs }); rows.push(`<div>🛝 ${fam}</div>`); }
+      const mo = SM.tripHasMonday($('checkin').value, $('checkout').value) && SM.mondayClosures(a, v.pois, v.r);
+      if (mo && mo.closed) { const moT = t('Montags zu: {c} von {n} Museen und Sehenswürdigkeiten mit bekannten Öffnungszeiten. Ein Montag liegt in eurer Reise.', { c: mo.closed, n: mo.known }); rows.push(`<div>🏛️ ${moT}</div>`); }
       const su = SM.sundayShops(a, v.pois, v.r);
       if (su.known >= 5) { const suT = t('Sonntags offen: {k} von {n} Läden mit bekannten Zeiten', { k: su.open, n: su.known }); rows.push(`<div class="muted">📅 ${suT}</div>`); }
       const lf = SM.lateFood(a, v.pois, v.r);
