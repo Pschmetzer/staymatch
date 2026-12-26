@@ -4,6 +4,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)
+- Am Handy bleibt die Suchleiste unten sichtbar, auch über der Tastatur; Haken und Aufklapper lassen sich leichter antippen.
+- Städtevergleich: zwei Städte direkt gegeneinander, mit Zahl guter Viertel und Spanne in der Gruppe.
+- Der Vergleich nennt Abstand zur Bahn und zum Zentrum sowie die Preislage und bleibt beim Umsortieren offen.
+- Wunsch „Ruhig“: Bars und Clubs zählen weniger. Wunsch „Luxus“: Budget-Passung statt „Geheimtipp“.
+- Balken und Netzdiagramm zeigen den Anteil am Spitzenwert der Stadt; den Fairness-Regler gibt es nur mit Mitreisenden.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Reiseplaner für die Gruppe (IDEEN 237–241, 243–245)
 - Neue Seite staymatch.pro/planen: Termin-Umfrage, Zimmerverteilung, Miete nach Zimmergröße oder per Zimmer-Auktion.
 - Kostenliste mit Ausgleich und CSV im Splitwise-Format, Budget je Person mit passender Airbnb-Suche.
