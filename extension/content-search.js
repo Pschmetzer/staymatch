@@ -553,6 +553,15 @@
     return h('div', { class: 'muted dist' }, t('search.distance', { d: m >= 1000 ? `${I18n.dec((area.dist / 1000).toFixed(1))} km` : `${m} m`, name: area.name }));
   }
 
+  // R7-496: bei 1 bis 2 Nächten der Fixkosten-Anteil; kleine Fixgebühr (bis 10 %) hervorgehoben. Ab 25 % warnt schon die Wertung.
+  function feeLine(l, nights) {
+    const share = l.rank.feeShare;
+    if (share == null || !nights || nights > 2 || share >= 0.25) return null;
+    const small = share <= 0.1;
+    return h('div', { class: small ? 'fee-share small' : 'muted fee-share', style: small ? 'color:var(--good);font-weight:600' : null },
+      t(small ? 'search.fees.small' : 'search.fees.share', { pct: Math.max(1, Math.round(share * 100)) }));
+  }
+
   const trustLabel = l => (l.badges || []).filter(b => R.isTrusted({ badges: [b] })).map(R.badgeLabel).join(' · ');
 
   const noPrice = (l, list) => list.filter(x => x !== l.rank.priceLine?.text);
@@ -797,6 +806,7 @@
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         // R6-34 (main): großer Preis pro Nacht; R6-123: der Preistext der Wertung steht nur hier, nicht doppelt in der Liste
         priceBlock(l, ctx.nights),
+        feeLine(l, ctx.nights),
         // R6-12: „unbekannt“ sagen statt schweigen, aber nur, wenn nach Luxus gefragt ist; über den 3 Zeilen, damit es nie im Aufklapper verschwindet
         (quick.wishes.includes('luxury') || filters.lux) && l.rank.luxury?.state === null ? h('div', { class: 'muted lux-unknown' }, t('search.lux.unknown')) : null,
         voteButtons(l),

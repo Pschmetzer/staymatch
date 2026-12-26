@@ -122,6 +122,22 @@ test('R7E Suchseite: Mehr Wünsche, Mehr zu dieser Seite, ±1 Person, Gebühren-
   assert.ok(box2);
 });
 
+test('R7-496 Panel: Fixkosten-Anteil bei 1 bis 2 Nächten, kleine Fixgebühr hervorgehoben', { skip }, async () => {
+  const cards = [['1', '100 € pro Nacht · 210 € gesamt'], ['2', '100 € pro Nacht · 240 € gesamt']].map(([id, price]) =>
+    `<div itemprop="itemListElement"><a href="/rooms/${id}">x</a><div data-testid="listing-card-title">Wohnung in Barcelona</div><div>${price}</div></div>`).join('');
+  const panel = async nights => {
+    const url = `https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-0${1 + nights}&adults=2`;
+    const { doc } = makePage({ url, body: `<main>${cards}</main>`, chrome: chromeMock() });
+    return until(() => { const b = shadow(doc, 'sm-search')?.querySelector('.box'); return b?.querySelector('.item') && b; });
+  };
+  const box = await panel(2);
+  assert.match(box.textContent, /210 € gesamt/);
+  assert.ok(!/keine Gebühren ablesbar/.test(box.textContent));
+  assert.match(box.querySelector('.fee-share.small').textContent, /Kleine Fixgebühr: nur 5 % vom Gesamtpreis/);
+  assert.match(box.textContent, /Reinigung und Servicegebühr: 17 % vom Gesamtpreis/);
+  assert.equal((await panel(5)).querySelector('.fee-share'), null);
+});
+
 test('R7-679: Stabilität prüft die ganze Top 3 mit der Auswahl des Panels', () => {
   const list = ['a', 'b', 'c', 'd', 'e'].map(id => L(id, { totalPrice: 80, rating: 4.8 }));
   const ctx = { nights: 2, budgetPerNight: 100 };
