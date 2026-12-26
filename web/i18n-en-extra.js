@@ -313,6 +313,17 @@
     'Reservierung unbekannt, anrufen': 'reservations unknown, call ahead',
     '{n} Plätze': '{n} seats',
     'Plätze draußen': 'outdoor seating',
+    'Clubs: Einlass': 'Clubs: getting in',
+    'Im Umkreis von 2 km ist kein Club eingetragen.': 'No club is mapped within 2 km.',
+    'Gästelisten stehen nicht in den Daten: auf der Website oder den Kanälen des Clubs nachsehen. Ausweis mitnehmen.': 'Guest lists are not in the data: check the club’s website or channels. Bring ID.',
+    'Eintritt: {fee}': 'Entry: {fee}',
+    'Eintritt frei': 'Free entry',
+    'kostet Eintritt': 'entry fee',
+    'Eintritt unbekannt': 'entry fee unknown',
+    'Dresscode: {code}': 'Dress code: {code}',
+    'Dresscode unbekannt': 'dress code unknown',
+    'ab {n} Jahren': 'age {n}+',
+    'Zeiten: {hours}': 'Hours: {hours}',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);

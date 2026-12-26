@@ -217,3 +217,11 @@ test('Restaurants für Gruppen: zu kleine fallen weg, reservierbare mit Kontakt 
     r('Gut', 400, { reservation: 'yes', capacity: '60', phone: '+34 111 222 333' }), r('Weit', 2000, { reservation: 'yes' })];
   assert.deepEqual(T.groupRestaurants(list, 6).map(p => p.name), ['Gut', 'Nah', 'Nein']);
 });
+
+test('Clubs: Eintritt, Dresscode und Alter nur, wenn eingetragen', () => {
+  const c = (name, m, tags) => ({ name, m, tags: { amenity: 'nightclub', ...tags } });
+  const [a, b, ...rest] = T.clubs([c('A', 100, { charge: '15 EUR', dress_code: 'smart', min_age: '18' }), c('B', 200, {}), c('Weit', 3000, {})]);
+  assert.deepEqual([a.fee.amount, a.dress, a.age], ['15 EUR', 'smart', 18]);
+  assert.deepEqual([b.fee, b.dress, b.age], [{ amount: '', free: false, paid: false }, '', null]);
+  assert.equal(rest.length, 0);
+});

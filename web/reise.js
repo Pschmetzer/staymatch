@@ -267,7 +267,15 @@
     return rows.sort((a, b) => b.score - a.score || a.m - b.m).slice(0, limit);
   }
 
-  const api = { BIG, groupRestaurants, detailsQuery, parseDetails, fetchDetails, webLink, phoneLink, parseHours, openAt, tonight, walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
+  // ---------- Clubs: Dresscode, Eintritt, Alter, soweit eingetragen ----------
+  const feeOf = t => ({ amount: t.charge || (t.fee && !['yes', 'no'].includes(t.fee) ? t.fee : ''), free: t.fee === 'no', paid: t.fee === 'yes' });
+  function clubs(list, limit = 8) {
+    return list.filter(p => p.tags.amenity === 'nightclub' && p.m <= AROUND.club)
+      .map(p => ({ ...p, dress: p.tags.dress_code || '', fee: feeOf(p.tags), age: /^\d{2}$/.test(p.tags.min_age || '') ? +p.tags.min_age : null, hours: p.tags.opening_hours || '' }))
+      .slice(0, limit);
+  }
+
+  const api = { clubs, BIG, groupRestaurants, detailsQuery, parseDetails, fetchDetails, webLink, phoneLink, parseHours, openAt, tonight, walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
   root.StayMatchTrip = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

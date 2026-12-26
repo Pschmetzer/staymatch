@@ -152,7 +152,18 @@
     else box.append(listOf(rows.map(p => entry(p, [BOOKING[p.book] || t('Reservierung unbekannt, anrufen'), p.seats != null && t('{n} Plätze', { n: p.seats }), p.tags.outdoor_seating === 'yes' && t('Plätze draußen')]))));
     return box;
   }
-  const DETAIL_SECTIONS = [tonightSection, restaurantSection];
+  function clubSection(list) {
+    if (ages().kids) return null;
+    const box = section(t('Clubs: Einlass')), rows = T.clubs(list);
+    if (!rows.length) { box.append(el('p', t('Im Umkreis von 2 km ist kein Club eingetragen.'), 'muted')); return box; }
+    box.append(el('p', t('Gästelisten stehen nicht in den Daten: auf der Website oder den Kanälen des Clubs nachsehen. Ausweis mitnehmen.'), 'muted'),
+      listOf(rows.map(p => entry(p, [
+        p.fee.amount ? t('Eintritt: {fee}', { fee: p.fee.amount }) : p.fee.free ? t('Eintritt frei') : p.fee.paid ? t('kostet Eintritt') : t('Eintritt unbekannt'),
+        p.dress ? t('Dresscode: {code}', { code: p.dress }) : t('Dresscode unbekannt'),
+        p.age != null && t('ab {n} Jahren', { n: p.age }), p.hours && t('Zeiten: {hours}', { hours: p.hours })]))));
+    return box;
+  }
+  const DETAIL_SECTIONS = [tonightSection, restaurantSection, clubSection];
   function planDetails(area, v) {
     const point = startOf(area, v).point, got = details.get(keyOf(point)), box = el('div');
     if (got?.state === 'ok') { box.append(...DETAIL_SECTIONS.map(f => f(got.list, area, v))); return box; }
