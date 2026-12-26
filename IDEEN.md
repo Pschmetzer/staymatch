@@ -822,7 +822,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 681. 🟠 QR-Code für den Teilen-Link, zum Zeigen am Tisch. (S)
 682. 🟠 Ergebnis im Teilen-Link mitschicken (Top 8 mit Werten), damit Empfänger nicht wieder eine Minute auf OpenStreetMap warten. (S)
 683. 🟠 Versionsfeld im Link (`v:1`), damit alte Links nach einer Formatänderung lesbar bleiben. (S)
-684. 🟠 Link komprimieren (`CompressionStream`), weil 20 Personen lange Adressen ergeben. (S)
+684. [x] 🟠 Link komprimieren (`CompressionStream`), weil 20 Personen lange Adressen ergeben. (S) Status: erledigt, bereits auf main (`shareLink` in web/scoring.js packt mit `CompressionStream`, R6-211) [dc-task:2218963221]
 685. 🟠 Hinweis beim Teilen: „Nur Vornamen oder Spitznamen eintragen, der Link ist für alle lesbar.“ (S)
 686. 🟠 Konfetti, wenn alle Personen über 70 liegen. (S)
 687. 🟠 OSM-Kachelserver: Die Nutzungsregeln verbieten stärkere Nutzung. Vor einem Wachstum zu einem Kachel-Anbieter mit Kontingent wechseln (z. B. MapTiler, Stadia, eigene Vektorkacheln). (M)
