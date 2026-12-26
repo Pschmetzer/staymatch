@@ -14,6 +14,20 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Plugin: Endpreis, neue Hinweise, Rückblick; Pressekit (R5-176 bis R5-182)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Die Suchseite lädt wieder. Ein doppelt vergebener Name hatte das ganze Such-Panel lahmgelegt.&lt;/li&gt;
+&lt;li&gt;Plugin: Den Endpreis inklusive Gebühren von der Unterkunftsseite merkt sich StayMatch und zeigt ihn in der Suche, sonst „Endpreis auf Detailseite prüfen“.&lt;/li&gt;
+&lt;li&gt;Plugin: Neue Hinweise aus Bewertungen zu Straße, Nachtclub, spätem Check-in und Parkplatz, in sieben Sprachen.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach der Reise fragt das Popup „Stimmte der Passt-Wert?“. Die Antwort bleibt lokal und zählt für deinen Geschmack.&lt;/li&gt;
+&lt;li&gt;Website: Pressekit (deutsch und englisch) und eigene Vorschaubilder je Stadt.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Erklärungen, Seitenleiste, von Hand merken (R7-701 bis R7-707, R7-710, R7-711)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Begriffe wie „Bayes-Sterne“ oder „Fairness-Wertung“ werden an Ort und Stelle erklärt; jeder Wunsch und jede Begründung nennt die Quelle.&lt;/li&gt;

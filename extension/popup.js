@@ -147,7 +147,7 @@ function itemRow(i) {
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.retro ? h('div', { class: 'muted' }, t('popup.retro.was', { a: t(FITS.find(([v]) => v === i.retro.fit)?.[1] || 'popup.retro.partly') })) : null,
-      i.finalPrice ? h('div', { class: 'muted' }, t('popup.final', { p: window.StayMatchRank.money(i.finalPrice.total, i.finalPrice.currency || i.currency), a: i.finalPrice.checkin, b: i.finalPrice.checkout })) : null,
+      i.finalPrice ? h('div', { class: 'muted' }, t('popup.final', { p: window.StayMatchRank.money(i.finalPrice.total, i.finalPrice.currency || i.currency), a: I18n.date(i.finalPrice.checkin, { timeZone: 'UTC' }), b: I18n.date(i.finalPrice.checkout, { timeZone: 'UTC' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
       i.note ? h('div', { class: 'muted' }, '📝 ' + i.note) : null));
