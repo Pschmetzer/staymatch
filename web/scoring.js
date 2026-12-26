@@ -460,7 +460,14 @@
     return out;
   }
 
-  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap, upscale, quiet, own
+  // Sortierung der bewerteten Viertel: fair (Standard), avg, p:<Index> (beste für eine Person), transit, center, cheap, upscale, quiet, local, own
+  // Locals-Tipp (IDEEN 507), Schätzung: Infrastruktur (Alltag, Bahn, Essen, Parks/Cafés; ohne Versorgungsdaten die übrigen drei)
+  // gedämpft durch Touristendruck (Dichte der Sehenswürdigkeiten, Nähe zum Zentrum); ohne Infrastruktur immer 0. Gezählt wird, was in OpenStreetMap steht, keine Besucherzahlen.
+  function localScore(a) {
+    const n = a.norm || {}, keys = n.noData === 'daily' ? ['transit', 'food', 'chill'] : ['daily', 'transit', 'food', 'chill'];
+    const infra = keys.reduce((x, k) => x + (n[k] || 0), 0) / keys.length;
+    return infra * (1 - 0.7 * (n.sights || 0) - 0.3 * (1 - Math.min(1, (a.centerDist || 0) / 3000)));
+  }
   function sortAreas(areas, mode = 'fair') {
     const byTotal = (a, b) => b.group.total - a.group.total;
     const num = (v, none = Infinity) => v == null ? none : v;
@@ -472,6 +479,7 @@
       cheap: (a, b) => a.tier - b.tier || byTotal(a, b),
       upscale: (a, b) => b.tier - a.tier || byTotal(a, b),
       quiet: (a, b) => quietScore(b) - quietScore(a) || byTotal(a, b),
+      local: (a, b) => localScore(b) - localScore(a) || byTotal(a, b),
       own: (a, b) => (b.own || 0) - (a.own || 0) || byTotal(a, b), // R7-716: eigene Orte im Umkreis (a.own setzt app.js)
     }[mode];
     if (cmp) return [...areas].sort(cmp);

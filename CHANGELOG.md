@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ## [Unveröffentlicht] - 2026-12-26
 
 ### Viertel-Finder: Anreise im CO₂-Vergleich (IDEEN 506)
+- Sortierung „Locals-Tipp“: Viertel mit wenigen Sehenswürdigkeiten, abseits des Zentrums und trotzdem gut versorgt (Schätzung, IDEEN 507).
 - Unter den Ergebnissen: Abfahrtsort eingeben und Zug, Fernbus, Auto und Flug vergleichen (grob geschätzt aus der Luftlinie, Faktoren des Umweltbundesamts 2024).
 
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
