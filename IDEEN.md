@@ -797,7 +797,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 656. [x] 🟠 Kurz erklären, was jeder Typ bedeutet („Party = Bars, Clubs; stört sich an nichts“). (S) Status: erledigt, bereits auf main: je Person eine Kurzbeschreibung des Typs (TYPE_D in web/app.js) samt Gewichten, dazu „Was bedeuten die Typen?“ [dc-task:4138923706]
 657. [x] 🟠 Doppelte Namen verhindern oder nummerieren. (S) Status: PR; gleiche Namen werden beim Tippen, Hinzufügen und Einfügen nummeriert („Lena 2“) [dc-task:4171333526]
 658. [x] 🟠 Gruppe aus Text einfügen: „Lena party, Tom chill, Mia sights“ → fertige Gruppe. (S) Status: erledigt, bereits auf main: „Reisende aus Text einfügen“ (SM.parseGroup, siehe auch 940) [dc-task:0426840419]
-659. 🟠 „Neue Reise“-Knopf, der alles zurücksetzt. (S)
+659. [x] 🟠 „Neue Reise“-Knopf, der alles zurücksetzt. (S) Status: erledigt, bereits auf main: Knopf „Neu beginnen (Favoriten bleiben)“ setzt nach Rückfrage alles zurück (#restart, R6-295) [dc-task:0250271550]
 660. 🟠 Zeitraum-Schnellwahl: Wochenende, 3, 5, 7 Nächte. (S)
 661. 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S)
 662. 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S)
