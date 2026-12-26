@@ -1634,7 +1634,7 @@ const extCheck = () => {
 function extText() { $('extHint').hidden = false; $('extHint').textContent = solo() ? t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für dich.') : t('✅ Plugin verbunden: Auf der Airbnb-Seite siehst du direkt die Top 3 für euch.'); }
 // Spätes Setzen erkennen
 new MutationObserver(extCheck).observe(document.documentElement, { attributes: true, attributeFilter: ['data-staymatch-extension'] });
-extCheck(); setTimeout(extCheck, 800);
+extCheck();
 renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
