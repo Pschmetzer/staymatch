@@ -423,7 +423,7 @@ Abgeglichen mit prior-ideas.txt (Runde 1 bis 6, IDEEN-startseite). Live-Befunde 
 301. **R7-301** 🟢 **Zwei Rottöne als Markenfarbe** (`web/index.html:42`, `:47`, `:76`, `web/favicon.svg:1`) Dunkel `#e0475b`, hell `#d70466`/`#ff385c`, Logo immer `#ff385c`. `#ff385c` ist zudem Airbnbs Markenfarbe „Rausch“; eigene Farbe wählen, um keine Nähe zu Airbnb zu suggerieren. (M) [x] Eigene Markenfarbe Violett (#5b47d6, dunkel #9d8cff) statt der Airbnb-nahen Rottöne in Website, Viertel-Finder, Erweiterung, Favicon, Icons und og-Bild. [dc-task:0222272236]
 302. [x] **R7-302** 🟢 **„Stand“ der Datenschutzerklärung ohne Bezug zur Version** (`web/datenschutz.html:11`) Neben dem Datum die Plugin-Version nennen, für die der Text gilt (0.5.0). (S) Status: erledigt, schon auf main („Stand“ nennt Plugin-Version 0.5.0, DE und EN). [dc-task:3513397586]
 303. [x] **R7-303** 🟢 **„Kopiert ✓“ wird nicht angesagt** (`web/index.html:665`) Der Knopftext wechselt, aber ohne Live-Region hört ein Screenreader nichts. `aria-live="polite"` am Knopf oder versteckte Statuszeile. (S) Status: erledigt, schon auf main (versteckte Statuszeile #copystatus mit role=status, DE und EN im Browser geprüft). [dc-task:3090143028]
-304. **R7-304** 🟢 **Kopier-Fehler still** (`web/index.html:665` `catch {}`) Ohne Clipboard-Rechte passiert nichts. Im Fehlerfall Text markieren (`Selection`) und „Strg+C drücken“ zeigen. (S)
+304. [x] **R7-304** 🟢 **Kopier-Fehler still** (`web/index.html:665` `catch {}`) Ohne Clipboard-Rechte passiert nichts. Im Fehlerfall Text markieren (`Selection`) und „Strg+C drücken“ zeigen. (S) Status: erledigt, schon auf main (ohne Zwischenablage-Recht wird die Adresse markiert und „Strg+C drücken“ gezeigt, im Browser geprüft). [dc-task:2893683433]
 
 ### DE/EN-Parität
 
