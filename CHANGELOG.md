@@ -4,8 +4,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
-### Viertel-Finder: Foto je Viertel
-- „Foto zeigen“ bei jedem Viertel: ein Bild aus Wikimedia Commons (über Wikidata) mit Urheber und Lizenz, erst nach Klick geladen.
+### Viertel-Finder: Foto und Kurzbeschreibung je Viertel
+- „Foto & Kurzinfo“ bei jedem Viertel: ein Bild aus Wikimedia Commons (über Wikidata) mit Urheber und Lizenz und der Anfang des Wikipedia-Artikels mit Link, erst nach Klick geladen.
 
 ### Viertel-Finder: Bedienung (IDEEN 654 bis 663)
 - Nach dem Neuladen steht das letzte Ergebnis wieder da, ohne neue Abfrage.

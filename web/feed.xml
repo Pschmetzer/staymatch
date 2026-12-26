@@ -14,9 +14,9 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Foto je Viertel&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel-Finder: Foto und Kurzbeschreibung je Viertel&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;„Foto zeigen“ bei jedem Viertel: ein Bild aus Wikimedia Commons (über Wikidata) mit Urheber und Lizenz, erst nach Klick geladen.&lt;/li&gt;
+&lt;li&gt;„Foto &amp;amp; Kurzinfo“ bei jedem Viertel: ein Bild aus Wikimedia Commons (über Wikidata) mit Urheber und Lizenz und der Anfang des Wikipedia-Artikels mit Link, erst nach Klick geladen.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Viertel-Finder: Bedienung (IDEEN 654 bis 663)&lt;/h3&gt;
 &lt;ul&gt;

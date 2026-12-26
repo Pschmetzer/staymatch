@@ -1,4 +1,4 @@
-// Foto je Viertel (web/app-wiki.js). Ohne Netz, fetch ist nachgestellt.
+// Foto und Kurzbeschreibung je Viertel (web/app-wiki.js). Ohne Netz, fetch ist nachgestellt.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -46,7 +46,7 @@ test('nur ein Artikel mit passendem Namen in der Nähe zählt', dom, async () =>
 
 test('Foto: erst nach Klick gefragt, mit Urheber und Lizenz; zweiter Klick blendet aus', dom, async () => {
   let w = null;
-  const state = { pages: () => { const a = firstArea(w); return [{ title: a.name, coordinates: [{ lat: a.lat, lon: a.lon }], pageprops: { wikibase_item: 'Q1' } }]; } };
+  const state = { pages: () => { const a = firstArea(w); return [{ title: a.name, coordinates: [{ lat: a.lat, lon: a.lon }], pageprops: { wikibase_item: 'Q1' }, extract: 'Ein Viertel mit Gassen.\nZweiter Absatz.' }]; } };
   w = await boot(fake(state));
   assert.ok(!w.requests.some(u => HOSTS.test(u)), 'ohne Klick keine Anfrage');
   const b = card(w).querySelector('button.wiki');
@@ -55,6 +55,9 @@ test('Foto: erst nach Klick gefragt, mit Urheber und Lizenz; zweiter Klick blend
   const box = card(w).querySelector('.wikibox');
   assert.equal(box.querySelector('img').src, 'https://upload.wikimedia.org/x/640px-Gasse.jpg');
   assert.match(box.textContent, /Ana & Bo, CC BY-SA 4\.0/);
+  assert.match(box.textContent, /Ein Viertel mit Gassen\./);
+  assert.doesNotMatch(box.textContent, /Zweiter Absatz/);
+  assert.match([...box.querySelectorAll('a')].pop().href, /^https:\/\/de\.wikipedia\.org\/wiki\//);
   assert.equal(b.getAttribute('aria-expanded'), 'true');
   b.click();
   assert.equal(box.hidden, true);
@@ -66,9 +69,17 @@ test('Foto: erst nach Klick gefragt, mit Urheber und Lizenz; zweiter Klick blend
 test('Foto: ohne passenden Artikel oder ohne Netz eine Meldung', dom, async () => {
   const state = { pages: () => [] }, w = await boot(fake(state));
   card(w).querySelector('button.wiki').click();
-  await until(() => /Kein Foto gefunden/.test(card(w).querySelector('.wikibox').textContent));
+  await until(() => /Kein Wikipedia-Artikel/.test(card(w).querySelector('.wikibox').textContent));
   state.down = true;
   const other = w.document.querySelectorAll('#results article')[1];
   other.querySelector('button.wiki').click();
-  await until(() => /nicht abrufbar/.test(other.querySelector('.wikibox').textContent));
+  await until(() => /nicht erreichbar/.test(other.querySelector('.wikibox').textContent));
+});
+
+test('Auszug: erster Absatz, an einer Satzgrenze gekürzt', dom, async () => {
+  const { shorten } = (await boot()).StayMatchWiki;
+  assert.equal(shorten('Kurz.\nMehr.'), 'Kurz.');
+  const long = 'Ein Satz mit etwas Inhalt darin. '.repeat(20);
+  assert.ok(shorten(long).length <= 320 && shorten(long).endsWith('.'));
+  assert.ok(shorten('wort '.repeat(100)).endsWith(' …'));
 });
