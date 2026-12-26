@@ -596,16 +596,16 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 493. 🟢 Freunde-Profile speichern („Lena ist immer Party“). (S)
 494. 🟢 Mehrere Reisen verwalten und vergleichen („Barcelona vs. Lissabon“). (M)
 495. 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ liefert Städte nach Gruppe, Budget und Monat. (L)
-496. 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M)
-497. 🟢 Glücksrad, wenn zwei Viertel gleichauf liegen. (S)
-498. 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M)
-499. 🟢 Lärmkarten der Städte (EU-Lärmrichtlinie) als Ebene auf der Karte. (L)
-500. 🟢 Barrierefreie Reise als eigener Modus (Stufen, Aufzug, `wheelchair=yes`). (M)
-501. 🟢 Digital-Nomad-Modus (Coworking, Cafés mit WLAN, lange Aufenthalte). (M)
-502. 🟢 Firmen-Offsite-Modus (Meetingraum, WLAN, Gruppenessen). (M)
-503. 🟢 Junggesellenabschied-Modus (Clubs, Aktivitäten, Gruppentische). (M)
-504. 🟢 Reisen mit Kindern (Spielplätze, Ruhezeiten, Kinderwagen-tauglich). (M)
-505. 🟢 Haustier-Modus (Hundeparks, Tierärzte). (S)
+496. [x] 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M) Status: PR #326 (offen): „Wir wissen noch nicht wohin“ wählt nach Stimmung und Budget die Stadt; hier nicht doppelt gebaut. [dc-task:2771603295]
+497. [x] 🟢 Glücksrad, wenn zwei Viertel gleichauf liegen. (S) Status: PR #331 (offen): Glücksrad über die besten Viertel; hier nicht doppelt gebaut. [dc-task:3444613120]
+498. [x] 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M) Status: PR, Links zu Street View und Mapillary im Panel auf der Unterkunftsseite (keine eingebettete Vorschau: bräuchte Schlüssel und schickte die Lage ungefragt weg). [dc-task:3997162396]
+499. [rejected: wie schon bei R5-163: Lärmkarten liegen je Stadt bei eigenen Kartendiensten mit eigener Lizenz und neuen Fremdhosts in CSP und Datenschutztext; die Ruhe-Schätzung aus Straßen, Gleisen, Bars und Clubs bleibt] 🟢 Lärmkarten der Städte (EU-Lärmrichtlinie) als Ebene auf der Karte. (L) [dc-task:1709159647]
+500. [x] 🟢 Barrierefreie Reise als eigener Modus (Stufen, Aufzug, `wheelchair=yes`). (M) Status: PR, Reisemodus „Barrierefrei“ im Viertel-Finder (stufenfreie Stationen, Aufzüge, Rollstuhlzugang und -WCs, Treppen; Wunsch „Wenig Treppen“); Abfrage auf Knopfdruck, Rangfolge unverändert. [dc-task:0134248176]
+501. [x] 🟢 Digital-Nomad-Modus (Coworking, Cafés mit WLAN, lange Aufenthalte). (M) Status: PR, Reisemodus „Digital Nomad“ (Coworking, Cafés mit WLAN, Bibliotheken, Supermärkte, Waschsalons; Wunsch „Gutes WLAN“); lange Aufenthalte wertet R7-725 schon. [dc-task:2117188385]
+502. [x] 🟢 Firmen-Offsite-Modus (Meetingraum, WLAN, Gruppenessen). (M) Status: PR #310 (offen): Anlass-Vorlage „Firmen-Offsite“ mit Rollen Arbeitsplatz, Meetingraum, WLAN und Restaurants für die Gruppe; hier nicht doppelt gebaut. [dc-task:1290520519]
+503. [x] 🟢 Junggesellenabschied-Modus (Clubs, Aktivitäten, Gruppentische). (M) Status: PR #310 und #305 (offen): Anlass-Vorlage „Junggesellenabschied“, Clubs, Restaurants für die Gruppe, Karaoke, Escape Rooms und Bowling; hier nicht doppelt gebaut. [dc-task:3311205916]
+504. [x] 🟢 Reisen mit Kindern (Spielplätze, Ruhezeiten, Kinderwagen-tauglich). (M) Status: PR, Reisemodus „Mit Kindern“ (Spielplätze, Wickeltische, stufenfreie Stationen für den Kinderwagen, Treppen, Bars und Clubs am Abend; Wunsch „Ruhig“). [dc-task:0445790165]
+505. [x] 🟢 Haustier-Modus (Hundeparks, Tierärzte). (S) Status: PR, Reisemodus „Mit Hund“ (Hundeparks, Tierärzte, Orte für Hunde, Tierbedarf). [dc-task:1987820306]
 506. 🟢 Nachhaltigkeit: Anreise per Zug im CO₂-Vergleich. (M)
 507. 🟢 Locals-Tipp-Modus: wenig Touristen, gute Infrastruktur. (L)
 508. 🟢 Streaming-Reisebericht aus Fotos nach der Reise (Video per OpenMontage). (L)
