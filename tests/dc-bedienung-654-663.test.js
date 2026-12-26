@@ -70,3 +70,23 @@ test('657: doppelte Namen werden nummeriert (Tippen, Einfügen aus Text, Hinzuf�
   assert.deepEqual(names(), ['Ada', 'Ada 2']);
   assert.equal(w.SMUniqueName('Person 2', [{ name: 'Person 2' }]), 'Person 3');
 });
+
+const bootExtra = o => { const w = bootApp(o); w.eval(fs.readFileSync(path.join(web, 'app-extra.js'), 'utf8')); return w; };
+
+test('660: Schnellwahl Wochenende, 3, 5, 7 Nächte', opt, async () => {
+  const w = bootExtra(), $ = get(w), btn = n => $('quickRange').querySelector(`[data-n="${n}"]`);
+  const nights = () => w.StayMatch.nights($('checkin').value, $('checkout').value);
+  assert.equal($('quickRange').querySelectorAll('button').length, 4);
+  const from = $('checkin').value;
+  for (const n of [3, 5, 7]) {
+    btn(n).click();
+    assert.deepEqual([$('checkin').value, nights(), btn(n).getAttribute('aria-pressed')], [from, n, 'true']);
+  }
+  btn(0).click();
+  assert.deepEqual([new Date($('checkin').value + 'T12:00:00').getDay(), nights()], [5, 2]);
+  assert.ok($('checkin').value >= from);
+  assert.equal(btn(0).getAttribute('aria-pressed'), 'true');
+  assert.equal(btn(7).getAttribute('aria-pressed'), 'false');
+  await tick(350);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).o, $('checkout').value, 'gemerkt wie von Hand');
+});

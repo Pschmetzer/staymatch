@@ -313,6 +313,8 @@
     'Nur {type}': 'Only {type}',
     'Alle': 'Everyone',
     'Ab wann schläfst du?': 'When do you go to sleep?',
+    'Zeitraum schnell wählen': 'Quick date range',
+    'Wochenende': 'Weekend',
     'Ab wann schläft {name}?': 'When does {name} go to sleep?',
     'egal (der Typ entscheidet)': 'doesn’t matter (the type decides)',
     'vor 22 Uhr': 'before 10 pm',

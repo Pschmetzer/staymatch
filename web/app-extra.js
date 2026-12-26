@@ -36,6 +36,36 @@
     }
   }
 
+  // ---------- Zeitraum-Schnellwahl (IDEEN 660) ----------
+  {
+    const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const day = s => new Date(s + 'T12:00:00');
+    const plus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    // Anreise bleibt, wenn sie gültig ist; „Wochenende“ geht auf den nächsten Freitag ab diesem Tag (Fr → So)
+    const range = k => {
+      const today = ymd(new Date()), from = day($('checkin').value >= today ? $('checkin').value : today);
+      if (k) return [from, plus(from, k)];
+      const fri = plus(from, (5 - from.getDay() + 7) % 7);
+      return [fri, plus(fri, 2)];
+    };
+    const box = el('div', { class: 'cities', id: 'quickRange', role: 'group', 'aria-label': t('Zeitraum schnell wählen') },
+      [[0, t('Wochenende')], [3, t('{n} Nächte', { n: 3 })], [5, t('{n} Nächte', { n: 5 })], [7, t('{n} Nächte', { n: 7 })]]
+        .map(([k, label]) => `<button type="button" data-n="${k}">${esc(label)}</button>`).join(''));
+    $('dateInfo').after(box);
+    const mark = () => box.querySelectorAll('button').forEach(b => {
+      const n = +b.dataset.n, i = $('checkin').value, o = $('checkout').value;
+      b.setAttribute('aria-pressed', String(!!i && !!o && (n ? SM.nights(i, o) === n : day(i).getDay() === 5 && SM.nights(i, o) === 2)));
+    });
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      [$('checkin').value, $('checkout').value] = range(+b.dataset.n).map(ymd);
+      for (const type of ['input', 'change']) $('checkout').dispatchEvent(new Event(type, { bubbles: true }));
+    };
+    for (const type of ['input', 'change']) $('f').addEventListener(type, mark);
+    addEventListener('staymatch:run', mark); // auch nach einem Teilen-Link oder einer geladenen Reise
+    mark();
+  }
+
   // ---------- Formular: Wünsche aus einem Satz, Interessen in eigenen Worten, eigene Orte ----------
   const wishBox = $('wishes');
   const L = { // Texte vorab übersetzen (und für Attribute escapen), damit das Template unten ohne Sprachtext auskommt

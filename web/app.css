@@ -304,3 +304,4 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 #f .types button { min-height:44px; min-width:0; padding:0; font-size:1.25rem; line-height:1; border:1px solid var(--line); border-radius:10px; background:var(--card); text-decoration:none; }
 #f .types button[aria-checked="true"] { border:2px solid var(--text); background:var(--bg2); box-shadow:0 0 0 1px var(--text) inset; }
 @media (min-width:901px) { .types { grid-template-columns:repeat(auto-fill,minmax(34px,1fr)); } #f .types button { min-height:34px; font-size:1.0625rem; } }
+.cities button[aria-pressed="true"] { border-color:var(--text); box-shadow:0 0 0 1px var(--text) inset; font-weight:700; }
