@@ -152,6 +152,12 @@
     'Sticker eurer Typen': 'Stickers of your types',
     'Ganzes Set': 'The whole set',
     'StayMatch-Sticker': 'StayMatch stickers',
+    'eigene Werte': 'own values',
+    '+ {name} ({type})': '+ {name} ({type})',
+    '− {name}': '− {name}',
+    '{name}: Gewichte geändert': '{name}: weights changed',
+    'Geändert gegenüber deiner vorigen Version: {list}': 'Changed since your previous version: {list}',
+    'Ruhig': 'Quiet',
     // Anlass (app-anlass.js, IDEEN 809 bis 813)
     'kein besonderer Anlass': 'no special occasion',
     'Anlass': 'Occasion',

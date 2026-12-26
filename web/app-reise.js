@@ -225,6 +225,19 @@
   api.stickerOf = label => { const [figure, ...words] = String(label).split(' '); return { figure, name: words.join(' ') }; };
 
   root.StayMatchTrip = api;
+  // ---------- Änderungen gegenüber der vorigen Version (IDEEN 834): „Tom: Chill → Party“ ----------
+  // Nur wenn mindestens ein Name in beiden steht, sonst ist es eine andere Gruppe. typeText(p) liefert die Anzeige des Typs.
+  api.groupChanges = (before, after, typeText, weightsOf) => {
+    const key = p => String(p.name).trim().toLowerCase(), old = new Map(before.map(p => [key(p), p])), now = new Set(after.map(key));
+    if (!after.some(p => old.has(key(p)))) return [];
+    return [...after.map(p => {
+      const o = old.get(key(p));
+      if (!o) return { kind: 'added', name: p.name, to: typeText(p) };
+      const from = typeText(o), to = typeText(p);
+      if (from !== to) return { kind: 'type', name: p.name, from, to };
+      return JSON.stringify(weightsOf(o)) === JSON.stringify(weightsOf(p)) ? null : { kind: 'weights', name: p.name };
+    }), ...before.filter(p => !now.has(key(p))).map(p => ({ kind: 'removed', name: p.name }))].filter(Boolean);
+  };
   if (typeof module === 'object' && module.exports) module.exports = api;
 
   // ---------- Panel ----------
@@ -237,6 +250,20 @@
   const heading = t('Rund um die Reise'), fromLabel = t('Ausgehend von');
   box.innerHTML = `<h2>${heading}</h2><p id="rCount" class="rcount"></p><p class="xform" id="rFromRow"><label for="rFrom">${fromLabel}</label> <select id="rFrom"></select></p>`;
   $('excluded').after(box);
+
+  const diff = doc.createElement('p'); diff.id = 'linkDiff'; diff.className = 'hint warn'; diff.hidden = true; diff.setAttribute('role', 'status');
+  $('undo').before(diff);
+  const typeName = k => t(SM.PRESETS[k].label).replace(/^\P{L}+/u, '');
+  const typeText = p => (SM.isQuiet(p) ? t('Ruhig') : p.custom ? t('eigene Werte') : p.type2 ? `${typeName(p.type)} + ${typeName(p.type2)}` : typeName(p.type));
+  const changeText = c => (c.kind === 'type' ? `${c.name}: ${c.from} → ${c.to}` : c.kind === 'added' ? t('+ {name} ({type})', { name: c.name, type: c.to })
+    : c.kind === 'removed' ? t('− {name}', { name: c.name }) : t('{name}: Gewichte geändert', { name: c.name }));
+  const showChanges = () => {
+    const s = root.SMShared, changes = s ? api.groupChanges(s.before, s.after, typeText, SM.weightsOf) : [];
+    diff.hidden = !changes.length;
+    diff.textContent = changes.length ? t('Geändert gegenüber deiner vorigen Version: {list}', { list: changes.map(changeText).join(' · ') }) : '';
+  };
+  root.addEventListener('staymatch:shared', showChanges);
+  showChanges();
 
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const sections = []; // je Funktion: (Zustand) => zeichnet ihren Teil neu

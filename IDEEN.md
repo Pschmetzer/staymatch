@@ -1002,7 +1002,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 831. 🟢 „Das bin ich“: Der Gast wählt seinen Namen aus der Liste und ändert nur die eigene Zeile. (S)
 832. 🟢 Nach dem Eintragen ein Knopf „Zurückschicken“ mit fertigem Text für den Chat. (S)
 833. 🟢 Zwei Link-Versionen zusammenführen (Lenas und Toms Stand), Widersprüche anzeigen. (M)
-834. 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S)
+834. 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S) [x] Status: PR – nach dem Öffnen eines Teilen-Links steht über dem Formular, was sich gegenüber deiner vorigen Gruppe geändert hat („Tom: Chill → Party“, neue und fehlende Personen, geänderte Gewichte). [dc-task:0683997137]
 
 ## T. Daten zurück an OpenStreetMap 🗺️
 835. 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S)

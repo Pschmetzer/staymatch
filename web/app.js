@@ -94,6 +94,7 @@ $('undo').addEventListener('mouseleave', armUndo); $('undo').addEventListener('f
 function undo() {
   const u = undoStack.pop();
   if (!u) return false;
+  if (window.SMShared) tellShared(null);
   // Gibt es noch einen Schritt davor, bleibt der Hinweis mit dessen Text stehen
   const prev = undoStack[undoStack.length - 1];
   undoSticky = false; $('undo').hidden = !prev; if (prev) { $('undoMsg').textContent = prev.msg; armUndo(); }
@@ -1482,6 +1483,8 @@ function renderLinkFavs() {
 }
 let mapPending = null; // Kartenzustand aus einem Teilen-Link, wird beim ersten Zeichnen übernommen
 let sharedPast = false;
+// Alte und neue Gruppe eines Teilen-Links; app-reise.js (lädt später) zeigt die Änderungen
+const tellShared = v => { window.SMShared = v; dispatchEvent(new Event('staymatch:shared')); };
 // Vor einem Teilen-Link die eigene Gruppe als „Vorherige Gruppe“ sichern
 let keptOwn = false;
 function keepOwnGroup(incoming) {
@@ -1493,6 +1496,7 @@ function applyShared(s, msg) {
   try {
     if (!s) return false;
     keepOwnGroup(s.people);
+    if (!msg) tellShared({ before: clone(people), after: s.people }); // IDEEN 834; msg: kein Teilen-Link, sondern z. B. eine gespeicherte Reise
     offerUndo((msg || t('Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.')) + (keptOwn ? ' ' + t('Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.') : ''), true); // ganzer Zustand, bis zur nächsten eigenen Änderung
     people = s.people;
     if (s.wishes) { wishes = cleanWishes(s.wishes); store.set('sm_wishes', wishes); renderWishes(); } // alte Links ohne Wünsche bleiben gültig
