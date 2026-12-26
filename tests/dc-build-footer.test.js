@@ -27,3 +27,12 @@ test('Build: Footer nennt Version und letztes Update', { skip: !hasEsbuild && 'e
   assert.match(footer(de), new RegExp(`Version ${version.replace(/\./g, '\\.')}, letztes Update <time datetime="\\d{4}-\\d\\d-\\d\\d">\\d\\d\\.\\d\\d\\.\\d{4}</time>`));
   assert.match(footer(en), new RegExp(`Version ${version.replace(/\./g, '\\.')}, last update <time datetime="\\d{4}-\\d\\d-\\d\\d">\\d{1,2} [A-Za-z]+ \\d{4}</time>`));
 });
+
+// [dc-task:3323314134] Sterne-Zähler, fest im Build
+test('Build: GitHub-Sterne stehen fest in der Seite, 0 lässt sie weg', { skip: !hasEsbuild && 'esbuild fehlt' }, () => {
+  const some = build({ GITHUB_STARS: '1234' });
+  assert.match(some.de, /1\.234 Sterne auf GitHub/);
+  assert.match(some.en, /1,234 stars on GitHub/);
+  assert.match(build({ GITHUB_STARS: '1' }).de, /1 Stern auf GitHub/);
+  assert.doesNotMatch(build({ GITHUB_STARS: '0' }).de, /Sterne? auf GitHub<\/span>/);
+});

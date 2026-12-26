@@ -75,6 +75,20 @@ if (day) {
   }
 }
 
+// IDEEN 701: GitHub-Sterne, einmal beim Build geholt und fest eingesetzt (Besucher fragen nichts an).
+// GITHUB_STARS=<Zahl> gibt den Wert vor, 0 lässt ihn weg (ohne Abruf). Ohne Netz oder bei Fehler bleibt die Stelle leer.
+let stars = Number(process.env.GITHUB_STARS);
+if (process.env.GITHUB_STARS === undefined) {
+  const r = spawnSync(process.execPath, ['-e', "fetch('https://api.github.com/repos/Pschmetzer/staymatch', { headers: { 'User-Agent': 'staymatch-build' }, signal: AbortSignal.timeout(5000) }).then(r => r.ok ? r.json() : {}).then(j => console.log(j.stargazers_count || 0), () => {})"], { encoding: 'utf8', timeout: 8000 });
+  stars = Number((r.stdout || '').trim());
+}
+if (Number.isInteger(stars) && stars > 0) {
+  for (const [f, one, many, loc] of [['index.html', 'Stern', 'Sterne', 'de-DE'], ['en.html', 'star', 'stars', 'en-GB']]) {
+    const p = join(OUT, f);
+    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace('<!--github-sterne-->', `<span class="meta"><span aria-hidden="true">★ </span>${stars.toLocaleString(loc)} ${stars === 1 ? one : many} ${f === 'en.html' ? 'on' : 'auf'} GitHub</span>`));
+  }
+}
+
 // Größe des Plugin-ZIPs am Download-Knopf (nur im Build; ohne ZIP steht dort nur die Version)
 const zipFile = join(SRC, 'staymatch-plugin.zip');
 for (const f of ['index.html', 'en.html']) {

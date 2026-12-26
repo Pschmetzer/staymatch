@@ -842,7 +842,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 698. [x] 🟠 Inter-Schrift per `<link rel="preload">` laden. (S) Status: PR (Preload war auf den meisten Seiten schon da; ergänzt: /vergleich, /en/compare, /abstimmung; PR #237 benennt die Schriftdatei um) [dc-task:0420325833]
 699. [x] 🟠 CTA „Viertel finden“ setzt im Viertel-Finder den Fokus ins Stadtfeld. (S) Status: PR (Knöpfe „Viertel finden“ öffnen die App mit #city, dort Fokus ins Stadtfeld) [dc-task:2779456994]
 700. [x] 🟠 Version und Datum des letzten Updates im Footer. (S) Status: PR (Startseiten DE/EN, wird beim Build eingesetzt) [dc-task:3150279964]
-701. 🟠 GitHub-Sterne-Zähler (statisch beim Deploy eingesetzt, keine Anfrage pro Besuch). (S)
+701. [x] 🟠 GitHub-Sterne-Zähler (statisch beim Deploy eingesetzt, keine Anfrage pro Besuch). (S) Status: PR (Zahl wird beim Build geholt und fest eingesetzt, bei 0 Sternen erscheint nichts) [dc-task:3323314134]
 702. 🟠 Presse-Seite mit Logo, Screenshots und Kurztext. (S)
 
 ## G. Plugin auf der Suchseite 🧩
