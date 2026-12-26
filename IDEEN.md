@@ -258,7 +258,7 @@ Ideen dazu:
 212. ✅ (Status: PR. `tests/local-airbnb.test.js` liest selbst gespeicherte Seiten aus `tests/local/airbnb/`, gitignoriert) [dc-task:2732271553] 🟠 Test-HTML einer Airbnb-Seite (selbst gespeichert, nicht ins Repo – Urheberrecht) für lokale Plugin-Tests. (S)
 213. ✅ (Status: PR. Live-Link und Badges gab es schon; Screenshot neu) [dc-task:2016100385] 🟠 README: Live-Link, Screenshot/GIF, Badges. (S)
 214. ✅ (Status: schon auf main: `README.md` ist englisch, `README.de.md` deutsch) [dc-task:0746589565] 🟠 README auf Englisch zusätzlich (internationale Mitwirkende). (S)
-215. 🟠 `CONTRIBUTING.md`, Issue- und PR-Vorlagen. (S)
+215. ✅ (Status: schon auf main: `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`) [dc-task:0305409632] 🟠 `CONTRIBUTING.md`, Issue- und PR-Vorlagen. (S)
 216. 🟠 `CODE_OF_CONDUCT.md`. (S)
 217. 🟠 GitHub-Topics setzen (travel, osm, chrome-extension, group-travel). (S)
 218. 🟠 Releases mit fertigem Plugin-ZIP. (S)
