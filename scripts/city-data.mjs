@@ -97,12 +97,34 @@ export function applyAreasExtra(fields, rows, extras, center) {
   return { rows: out, stats };
 }
 
-// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced? }
+// ---- Verwaltungsgrenze (R5-153): die Suchfläche ist ein Rechteck und reicht in Nachbargemeinden und aufs Meer. ----
+// Ringe = Liste geschlossener Linien aus [lat, lon]-Punkten (Außengrenzen, Löcher, Teilflächen gemischt).
+export function ringsFromGeoJson(geo) {
+  const polys = geo?.type === 'Polygon' ? [geo.coordinates] : geo?.type === 'MultiPolygon' ? geo.coordinates : null;
+  if (!polys) throw new Error(`Grenze ist keine Fläche (${geo?.type || 'ohne Geometrie'})`);
+  return polys.flat().map(ring => ring.map(([lon, lat]) => [round(lat, COORD_DIGITS), round(lon, COORD_DIGITS)]));
+}
+// Gerade-ungerade-Regel über alle Ringe: ein Punkt in einem Loch liegt außerhalb
+export function insideRings(lat, lon, rings) {
+  let inside = false;
+  for (const ring of rings) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [a, b] = ring[i], [c, d] = ring[j];
+      if ((a > lat) !== (c > lat) && lon < b + (lat - a) / (c - a) * (d - b)) inside = !inside;
+    }
+  }
+  return inside;
+}
+export const withinBoundary = (rows, rings) => (rings ? rows.filter(r => insideRings(+r[0], +r[1], rings)) : rows);
+
+// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced?, boundary? }
+// boundary: Ringe der Verwaltungsgrenze; Orte außerhalb entfallen (von Hand ergänzte Viertel aus extras bleiben)
 // reduced: ['unnamedGarden'] lässt unbenannte Gärten weg (meist private Gärten, bis zu 60 % der Zeilen; spart Platz im Brotli-Budget)
 export function buildCity(meta, fields, rows) {
   const bbox = meta.bbox.map(x => round(x, BBOX_DIGITS));
   const reduced = meta.reduced && meta.reduced.length ? [...meta.reduced] : null;
-  const ex = applyAreasExtra(fields, rows, meta.extras, meta.center);
+  const within = withinBoundary(rows, meta.boundary);
+  const ex = applyAreasExtra(fields, within, meta.extras, meta.center);
   let src = ex.rows;
   if (COASTAL.includes(meta.key)) ({ fields, rows: src } = markCoast(fields, src));
   if (reduced && reduced.includes('unnamedGarden')) {
@@ -110,7 +132,7 @@ export function buildCity(meta, fields, rows) {
     src = src.filter(r => !(r[iL] === 'garden' && !String(r[iN] || '').trim()));
   }
   const { rows: clean, stats } = normalizeRows(fields, src, bbox);
-  Object.assign(stats, { extra: ex.stats });
+  Object.assign(stats, { extra: ex.stats, beyond: rows.length - within.length });
   const d = {
     v: VERSION, t: meta.t, city: meta.city,
     center: meta.center ? meta.center.map(x => round(x, COORD_DIGITS)) : null,

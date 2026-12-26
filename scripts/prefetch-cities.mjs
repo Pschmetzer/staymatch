@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS } from './city-data.mjs';
+import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS, ringsFromGeoJson, withinBoundary } from './city-data.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
 const require = createRequire(import.meta.url);
@@ -27,6 +27,7 @@ const OUT = new URL('../web/data/', import.meta.url);
 const LIST = new URL('cities.json', import.meta.url);
 const NOTICE = new URL('NOTICE.md', OUT);
 const EXTRAS = new URL('areas-extra.json', import.meta.url);
+const BOUNDS = new URL('boundaries.json', import.meta.url); // Stadt → { relation, rings? }: OSM-Verwaltungsgrenze
 const BR_TOTAL = 2_500_000; // wie scripts/check-data.mjs
 const FIELDS = C.FIELDS, SERVERS = C.OVERPASS_SERVERS;
 const UA = 'StayMatch-prefetch (+https://github.com/Pschmetzer/staymatch)';
@@ -74,6 +75,21 @@ async function overpass(bbox) {
   throw last;
 }
 
+// Ringe der Verwaltungsgrenze: gespeicherte nehmen; fehlen sie (oder --geocode), bei Nominatim holen (~30 m vereinfacht)
+async function boundary(key) {
+  const b = bounds[key];
+  if (!b) return null;
+  if (b.rings && !GEOCODE) return b.rings;
+  if (REPROCESS) { console.warn('  Grenze noch nicht gespeichert, ohne Filter (einmal ohne --reprocess holen)'); return null; }
+  const url = `https://nominatim.openstreetmap.org/lookup?osm_ids=R${b.relation}&format=json&polygon_geojson=1&polygon_threshold=0.0003`;
+  const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60000) });
+  if (!r.ok) throw new Error(`Grenze R${b.relation}: Nominatim antwortet ${r.status}`);
+  b.rings = ringsFromGeoJson((await r.json())[0]?.geojson);
+  if (!DRY) await writeAtomic(BOUNDS, JSON.stringify(bounds) + '\n');
+  await sleep(1500);
+  return b.rings;
+}
+
 // Bekanntheit: Zahl der Sitelinks je Wikidata-Objekt, 50 je Anfrage (Grenze der API)
 async function sitelinks(ids) {
   const out = {};
@@ -112,6 +128,7 @@ function addReport(key, old, d, extra = '') {
 }
 function logStats(stats) {
   const parts = [`${stats.out} Zeilen`];
+  if (stats.beyond) parts.push(`${stats.beyond} außerhalb der Verwaltungsgrenze verworfen`);
   if (stats.empty) parts.push(`${stats.empty} ohne Viertel/Kategorie oder mit falscher Spaltenzahl verworfen`);
   if (stats.outside) parts.push(`${stats.outside} außerhalb der bbox verworfen`);
   if (stats.placeCleared) parts.push(`${stats.placeCleared}× place ohne Viertel-Typ geleert`);
@@ -137,6 +154,7 @@ async function writeNotice(files) {
 
 const list = await readJson(LIST, {});
 const extras = await readJson(EXTRAS, {});
+const bounds = await readJson(BOUNDS, {});
 // Brotli-Summe der vorhandenen Dateien (ohne die Stadt, die gerade neu geschrieben wird): zeigt vor dem Schreiben, ob das Budget reicht
 async function brotliOthers(skip) {
   let sum = 0;
@@ -160,10 +178,11 @@ for (const key of todo) {
   try {
     console.log('→', key);
     old = expand(await readJson(file, null));
+    const rings = await boundary(key);
     let built;
     if (REPROCESS) {
       if (!old) throw new Error('keine Datei zum Neuaufbereiten');
-      built = buildCity({ ...old, key, extras: extras[key], queryHash: old.queryHash }, old.fields, old.rows);
+      built = buildCity({ ...old, key, extras: extras[key], boundary: rings, queryHash: old.queryHash }, old.fields, old.rows);
     } else {
       // Vorhandene Stadt: gespeicherte Suchfläche und Zentrum behalten (Nominatim verschiebt Treffer mitunter,
       // z. B. Budapest), neu suchen nur mit --geocode
@@ -181,13 +200,15 @@ for (const key of todo) {
         console.warn('  Zusatzdaten nicht geholt:', e.message);
         return { fields: FIELDS, rows };
       });
-      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced }, full.fields, full.rows);
+      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], boundary: rings, reduced }, full.fields, full.rows);
     }
     const { data, stats } = built;
     logStats(stats);
     if (data.rows.length < MIN_ROWS) throw new Error(`nur ${data.rows.length} Zeilen (Minimum ${MIN_ROWS}), Datei bleibt unverändert`);
-    if (!REPROCESS && old && old.rows && data.rows.length < old.rows.length * MIN_SHARE && !FORCE)
-      throw new Error(`nur ${data.rows.length} statt bisher ${old.rows.length} Zeilen (unter ${MIN_SHARE * 100} %), Teilantwort? Mit --force trotzdem schreiben`);
+    // Vergleich mit derselben Grenze: sonst sähe die erste gefilterte Datei wie eine Teilantwort aus
+    const before = old && old.rows ? withinBoundary(old.rows, rings).length : 0;
+    if (!REPROCESS && data.rows.length < before * MIN_SHARE && !FORCE)
+      throw new Error(`nur ${data.rows.length} statt bisher ${before} Zeilen (unter ${MIN_SHARE * 100} %), Teilantwort? Mit --force trotzdem schreiben`);
     const text = serializeKeepingStamp(data, await readFile(file, 'utf8').catch(() => '')), br = brLen(text), total = (await brotliOthers(`${key}.json`)) + br;
     console.log(`  Brotli ${Math.round(br / 1024)} KB, Summe mit allen Dateien ${Math.round(total / 1024)} von ${Math.round(BR_TOTAL / 1024)} KB`);
     if (total > BR_TOTAL) throw new Error('Brotli-Budget überschritten, Datei wird nicht geschrieben');
