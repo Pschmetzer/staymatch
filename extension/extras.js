@@ -843,10 +843,10 @@
     const rest = eb - first.rank.stay;
     return tr('extras.rest', { pct: Math.round(share * 100), rest: money(rest, ctx.budgetCurrency || R().normCur(first.currency)), pp: ctx.people > 1 ? tr('extras.rest.pp', { amount: money(rest / ctx.people, ctx.budgetCurrency || R().normCur(first.currency)) }) : '' });
   }
-  // Was kostet ein Stern mehr? Lineare Regression Nachtpreis gegen Sterne (ab 10 Karten mit ≥ 5 Bewertungen)
+  // Was kostet ein Stern mehr? Lineare Regression Nachtpreis gegen Bayes-Sterne (ab 10 Karten mit ≥ 5 Bewertungen)
   function starPrice(list, ctx = {}) {
     const cur = mainCurrency(list);
-    const pts = list.filter(l => l.rating != null && (l.reviewCount || 0) >= 5 && curOf(l) === cur).map(l => [l.rating, night(l, ctx.nights)]).filter(([, y]) => y != null);
+    const pts = list.filter(l => l.rating != null && (l.reviewCount || 0) >= 5 && curOf(l) === cur).map(l => [R().bayesStars(l.rating, l.reviewCount), night(l, ctx.nights)]).filter(([, y]) => y != null);
     if (pts.length < 10) return null;
     const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length, my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
     const sxx = pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0), sxy = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0);
@@ -960,7 +960,6 @@
     const lines = [];
     const add = x => { if (x) lines.push(typeof x === 'string' ? x : x.text); };
     add(totalSwitchHint(list, ctx.nights));
-    add(mixedUnits(opt.pool));
     add(priceAnchor(list, ctx));
     add(budgetRest(top[0], ctx));
     add(budgetLever(list, ctx));
@@ -973,7 +972,7 @@
     add(stopPaging(opt.pool, list, top));
     add(mapCorner(list, top));
     (opt.history || []).forEach(add);
-    add(cancelTradeoff(top, ctx.known));
+    add(cancelTradeoff(top, ctx.known, opt.checkin));
     add(opt.lastYear);
     if (opt.listings) add(robustness(opt.listings, ctx, top.map(l => l.id), opt.pick));
     return lines;
@@ -1090,13 +1089,18 @@
   // Gastgeber hat viele Bewertungen (Bilanz für neue Inserate)
   function hostReviewCount(t) { const m = S(t).match(/(\d{1,3}(?:[.,]\d{3})*|\d+)\s*(?:bewertungen|reviews|commentaires|evaluaciones|reseñas|recensioni)/i); return m ? +m[1].replace(/[.,]/g, '') : null; }
   // Storno-Preis-Abwägung: zwei fast gleich gute Top-Inserate, eines kostenlos stornierbar (von der Unterkunftsseite bekannt)
-  function cancelTradeoff(top, known) {
+  function cancelTradeoff(top, known, checkin) {
     const k = l => known?.get?.(l.id)?.cancellation?.kind || null;
     for (let i = 0; i < top.length; i++) for (let j = 0; j < top.length; j++) {
       const a = top[i], b = top[j];
       if (i === j || k(a) !== 'free' || !k(b) || k(b) === 'free' || a.rank?.stay == null || b.rank?.stay == null) continue;
       if (Math.abs(a.rank.score - b.rank.score) > 5 || a.rank.stay <= b.rank.stay) continue;
-      return tr('extras.cancelTradeoff', { i: i + 1, diff: money(a.rank.stay - b.rank.stay, a.currency), j: j + 1 });
+      // R7-516: die Frist dazu, als Tage vor der Anreise (ohne Anreise oder unlesbar: wie Airbnb sie nennt)
+      const until = known.get(a.id).cancellation.until || null;
+      const day = until && root.StayMatchReminders?.parseCancelDate(until, { checkin });
+      const n = day && /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? Math.round((Date.parse(checkin) - Date.parse(day)) / 864e5) : null;
+      const v = { i: i + 1, diff: money(a.rank.stay - b.rank.stay, a.currency), j: j + 1, n, until };
+      return tr(n > 0 ? 'extras.cancelTradeoff.days' : until ? 'extras.cancelTradeoff.until' : 'extras.cancelTradeoff', v);
     }
     return null;
   }
