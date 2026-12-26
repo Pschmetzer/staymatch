@@ -478,7 +478,7 @@
             button(s.area === a.name ? '✓' : say('wählen', 'choose'), () => { s.area = a.name; changed(); }, { id: `sa-${s.id}-${k}`, 'aria-label': say(`${a.name} für ${s.city} wählen`, `Choose ${a.name} for ${s.city}`) })))) : null);
       })));
       const total = dates.reduce((n, d) => n + d.nights, 0), planned = C.nightsBetween(plan.trip.checkin, plan.trip.checkout);
-      el.append(h('p', { class: 'hint' }, say(`${total} Nächte in ${stops.length} Städten.`, `${total} nights in ${stops.length} cities.`),
+      el.append(h('p', { class: 'hint' }, say(`${total} ${total === 1 ? 'Nacht' : 'Nächte'} in ${stops.length} ${stops.length === 1 ? 'Stadt' : 'Städten'}.`, `${total} ${total === 1 ? 'night' : 'nights'} in ${stops.length} ${stops.length === 1 ? 'city' : 'cities'}.`),
         planned && planned !== total ? say(` Oben stehen ${planned} Nächte.`, ` The dates above cover ${planned} nights.`) : ''));
     },
   });
@@ -557,7 +557,7 @@
       const form = $('form-kochen'), list = evenings();
       if (form.querySelectorAll('li strong').length !== list.length || list.some((e, i) => form.querySelectorAll('li strong')[i].textContent !== e.label)) { form.replaceChildren(); this.form(form); }
       const open = list.filter(e => !byId(plan.cook[e.key]?.who)).length;
-      el.append(open ? say(`Noch ${open} Abende offen.`, `${open} evenings still open.`) : say('Jeder Abend ist vergeben.', 'Every evening is taken.'));
+      el.append(open ? say(`Noch ${open} ${open === 1 ? 'Abend' : 'Abende'} offen.`, `${open} ${open === 1 ? 'evening' : 'evenings'} still open.`) : say('Jeder Abend ist vergeben.', 'Every evening is taken.'));
     },
   });
 
