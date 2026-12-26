@@ -608,7 +608,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 505. 🟢 Haustier-Modus (Hundeparks, Tierärzte). (S)
 506. [x] 🟢 Nachhaltigkeit: Anreise per Zug im CO₂-Vergleich. (M) Status: PR (`web/app-co2.js`: Vergleich Zug, Fernbus, Auto, Flug aus Luftlinie und UBA-Faktoren 2024, ohne Fahrplan) [dc-task:4043827396]
 507. [x] 🟢 Locals-Tipp-Modus: wenig Touristen, gute Infrastruktur. (L) Status: PR (Sortierung „Locals-Tipp“; Touristendruck grob aus Sehenswürdigkeiten und Zentrumsnähe, keine Besucherzahlen) [dc-task:2837671061]
-508. 🟢 Streaming-Reisebericht aus Fotos nach der Reise (Video per OpenMontage). (L)
+508. 🟢 Streaming-Reisebericht aus Fotos nach der Reise (Video per OpenMontage). (L) [rejected: OpenMontage ist ein lokales Video-Werkzeug, kein Teil der Web-App; ein Video aus Reisefotos bräuchte einen Server mit Upload privater Bilder oder eine eigene Video-Pipeline, und StayMatch hilft vor der Buchung, nicht nach der Reise] [dc-task:3957485757]
 509. 🟢 Chatbot (Claude) für Rückfragen: „Warum nicht Gràcia?“ mit den eigenen Daten als Grundlage. (L)
 510. 🟢 WhatsApp-/Telegram-Bot: „/staymatch Barcelona 5 Leute“. (L)
 
