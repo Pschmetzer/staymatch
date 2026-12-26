@@ -110,7 +110,7 @@
   const HOST_RE = /superhost|superanfitri/i, HOST_ONLY = /^(?:superhost|superanfitri(?:ón|ona|ão|ã)?|superhôte)$/i;
   function cardBadges(card, lines) {
     const parts = lines.join(' | ').split(/[|·•]/).map(p => p.trim());
-    const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(e => e.innerText || '').join('\n');
+    const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(textOf).join('\n'); // IDEEN 353: gemerkt wie der übrige Kartentext
     return [(FAV_RE.test(inBadge) || parts.some(p => FAV_ONLY.test(p))) && BADGE_FAV, (HOST_RE.test(inBadge) || parts.some(p => HOST_ONLY.test(p))) && 'Superhost'].filter(Boolean);
   }
   // R6-7: Qualitäts-Kennzeichen auf der Karte, nur als ganze Zeile (Titel wie „Luxe Loft“ zählen nicht). Ungeprüft live.

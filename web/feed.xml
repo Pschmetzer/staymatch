@@ -17,6 +17,7 @@
     <content type="html">&lt;h3&gt;Plugin: Notiz auf der Unterkunftsseite (IDEEN 351, 353)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Getippter Text bleibt stehen, wenn das Panel neu gebaut wird; ein 👍 danach überschreibt die Notiz nicht mehr mit dem alten Stand.&lt;/li&gt;
+&lt;li&gt;Suchseite: auch die Plaketten-Texte der Karten werden gemerkt und nicht bei jeder Änderung neu gelesen.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)&lt;/h3&gt;
 &lt;ul&gt;
