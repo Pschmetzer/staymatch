@@ -865,7 +865,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## H. Plugin auf der Unterkunftsseite 🧩
 720. [x] 🟠 Unterkunfts-Wert wie auf der Suchseite (nicht nur der Viertel-Wert). (S) Status: PR – Kommt man nicht aus der Suche, rechnet die Unterkunftsseite den Passt-Wert selbst (gleiche Umgebung wie die Suchseite: Reise, Budget, Wünsche, Personen), gekennzeichnet „auf dieser Seite berechnet“; bei weniger als 2 Angaben keine Zahl. [dc-task:1663505878]
-721. 🟠 „Platz 7 von 24 deiner letzten Suche“. (S)
+721. [x] 🟠 „Platz 7 von 24 deiner letzten Suche“. (S) Schon auf main: die Unterkunftsseite zeigt „Platz 7 von 24 in deiner letzten Suche“ (`room.place` in content-listing.js, Daten aus `lastSearch.order`). [dc-task:0159118542]
 722. 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S)
 723. 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S)
 724. 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S)
