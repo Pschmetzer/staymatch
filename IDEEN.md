@@ -828,7 +828,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 687. [rejected: erst vor einem Wachstum nötig und braucht ein Anbieter-Konto mit API-Schlüssel, ggf. Geld (Entscheidung des Besitzers); Kacheln laden heute nur nach Klick (R5-11). Bei Bedarf neu anlegen.] 🟠 OSM-Kachelserver: Die Nutzungsregeln verbieten stärkere Nutzung. Vor einem Wachstum zu einem Kachel-Anbieter mit Kontingent wechseln (z. B. MapTiler, Stadia, eigene Vektorkacheln). (M) [dc-task:0421960001]
 
 ## F. Landingpage 🟠
-688. 🟠 FAQ „Funktioniert das auf dem Handy?“ (Viertel-Finder ja, Plugin nein). (S)
+688. [x] 🟠 FAQ „Funktioniert das auf dem Handy?“ (Viertel-Finder ja, Plugin nein). (S) Status: erledigt, bereits auf main (`#faq-handy` auf Startseite, DE und EN) [dc-task:0977840711]
 689. 🟠 FAQ „Warum nur Airbnb?“ (Booking & Co. später). (S)
 690. 🟠 FAQ „Was bedeuten die Zahlen 0–100?“ (S)
 691. 🟠 Abschnitt „Grenzen“ aus `KONZEPT.md` ehrlich auf der Seite. (S)
