@@ -40,6 +40,8 @@
     '🎭 Kultur': '🎭 Culture',
     '🕯️ Romantik': '🕯️ Romance',
     '🦉 Nachteule': '🦉 Night owl',
+    '🏘️ Locals': '🏘️ Locals',
+    'Alltag, Cafés und Essen wie die Nachbarschaft. Viel Sehenswertes bei wenig Läden für den Alltag zieht Punkte ab.': 'Everyday life, cafés and food like the neighbours. Lots of sights with few everyday shops costs points.',
     '🌅 Frühaufsteher': '🌅 Early bird',
     '🎒 Backpacker': '🎒 Backpacker',
     'Gewicht': 'Weight',
