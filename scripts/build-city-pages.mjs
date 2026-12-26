@@ -192,7 +192,7 @@ export function transparency(d, r, lang) {
     [de ? 'Beim Abruf verworfene Zeilen' : 'Rows discarded on download', lost],
     [de ? 'Doppelte Orts-Einträge, beim Werten entfernt' : 'Duplicate place entries removed for scoring', nf(r.duplicates, lang)],
   ];
-  return `<div class="tw"><table><caption>${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}</caption>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
+  return `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}"><table><caption>${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}</caption>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
 }
 
 // Häufige Fragen: sichtbar auf der Seite und als FAQPage-JSON-LD, Antworten nur aus rankCity.

@@ -1,0 +1,336 @@
+// StayMatch Viertel-Finder: rund um die Reise (I-246, I-257 bis I-265). Rechnungen ohne DOM (StayMatchTrip, in Node testbar),
+// darunter das Panel. Zugriff auf den App-Zustand nur über window.SMApp.
+(function (root) {
+  const api = {};
+  const core = root.StayMatchCore || (typeof require === 'function' ? require('./core.js') : null);
+  const distM = (a, b) => core.distM(a, b);
+
+  // ---------- Countdown ----------
+  // Daten als 'JJJJ-MM-TT'. Liefert {phase: 'before'|'during'|'after', days} oder null.
+  api.countdown = (checkin, checkout, today) => {
+    const day = s => (/^\d{4}-\d{2}-\d{2}$/.test(s || '') ? Date.parse(s + 'T00:00:00Z') / 864e5 : NaN);
+    const a = day(checkin), b = day(checkout), n = day(today);
+    if (![a, b, n].every(Number.isFinite) || b <= a) return null;
+    return n < a ? { phase: 'before', days: a - n } : n < b ? { phase: 'during', days: b - n } : { phase: 'after', days: n - b };
+  };
+
+  // ---------- Sehenswürdigkeiten für Tickets ----------
+  // Bekannt = Eintrag bei Wikidata; ohne Denkmäler und Ruinen (dort gibt es meist nichts zu kaufen). Mehr Sitelinks bzw. näher am Zentrum zuerst.
+  const TICKET = t => ['museum', 'attraction', 'gallery'].includes(t.tourism) || t.historic === 'castle';
+  api.topSights = (pois, center, n = 8) => {
+    const seen = new Set();
+    return pois.filter(p => p.name && p.tags && p.tags.wikidata && TICKET(p.tags))
+      .map(p => ({ name: p.name, lat: p.lat, lon: p.lon, rank: +p.tags.sitelinks || 0, dist: distM(p, center) }))
+      .sort((a, b) => b.rank - a.rank || a.dist - b.dist)
+      .filter(p => !seen.has(p.name) && seen.add(p.name)).slice(0, n);
+  };
+  // Reine Suchlinks ohne Partner-Kennung: StayMatch verdient daran nichts
+  api.ticketLinks = q => ({
+    gyg: 'https://www.getyourguide.com/s/?q=' + encodeURIComponent(q),
+    viator: 'https://www.viator.com/searchResults/all?text=' + encodeURIComponent(q),
+  });
+
+  // ---------- Orte in der Nähe eines Punkts ----------
+  api.nearest = (list, at, max = 5, maxM = Infinity) => {
+    const seen = new Set();
+    return list.map(p => ({ ...p, dist: Math.round(distM(p, at)) })).filter(p => p.dist <= maxM).sort((a, b) => a.dist - b.dist)
+      .filter(p => { const k = p.name || `${p.lat},${p.lon}`; return !seen.has(k) && seen.add(k); }).slice(0, max);
+  };
+
+  // ---------- Regenplan: Orte mit Dach ----------
+  api.RAIN = {
+    museum: t => t.tourism === 'museum' || t.tourism === 'gallery',
+    culture: t => ['cinema', 'theatre', 'arts_centre'].includes(t.amenity),
+    shopping: t => t.shop === 'mall' || t.shop === 'department_store',
+    cafe: t => t.amenity === 'cafe',
+  };
+  api.rainPlan = (pois, at, maxM = 2000) => Object.entries(api.RAIN).map(([kind, is]) => ({ kind, places: api.nearest(pois.filter(p => p.name && p.tags && is(p.tags)), at, 4, maxM) }))
+    .filter(g => g.places.length);
+
+  // ---------- Sonnenuntergang (Standardformel, ohne Netz; auf wenige Minuten genau) ----------
+  const RAD = Math.PI / 180;
+  api.sunset = (lat, lon, date) => {
+    const n = Math.round(Date.parse(date + 'T12:00:00Z') / 864e5 + 2440587.5 - 2451545);
+    if (!Number.isFinite(n)) return null;
+    const j = n - lon / 360, M = (357.5291 + 0.98560028 * j) % 360;
+    const c = 1.9148 * Math.sin(M * RAD) + 0.02 * Math.sin(2 * M * RAD) + 0.0003 * Math.sin(3 * M * RAD);
+    const l = ((M + c + 282.9372) % 360) * RAD, transit = 2451545 + j + 0.0053 * Math.sin(M * RAD) - 0.0069 * Math.sin(2 * l);
+    const decl = Math.asin(Math.sin(l) * Math.sin(23.4397 * RAD));
+    const cos = (Math.sin(-0.833 * RAD) - Math.sin(lat * RAD) * Math.sin(decl)) / (Math.cos(lat * RAD) * Math.cos(decl));
+    if (Math.abs(cos) > 1) return null; // Mitternachtssonne oder Polarnacht
+    return new Date((transit + Math.acos(cos) / RAD / 360 - 2440587.5) * 864e5);
+  };
+  // Zeitzonen der Vorab-Städte. Für andere Orte ist sie unbekannt, dann zeigt das Panel die Zeit des Geräts und sagt das dazu.
+  const ZONES = { Vienna: 'wien vienna salzburg', Madrid: 'barcelona madrid malaga palma', Lisbon: 'lissabon lisboa lisbon', Berlin: 'berlin', Prague: 'prag praha prague',
+    Amsterdam: 'amsterdam', Paris: 'paris', Budapest: 'budapest', Rome: 'rom roma rome bologna', Brussels: 'antwerpen antwerp brussel brussels bruxelles', Warsaw: 'warschau warsaw warszawa', Zurich: 'zurich zuerich' };
+  api.timeZone = city => {
+    const k = String(city || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(',')[0].trim().toLowerCase();
+    const z = Object.keys(ZONES).find(x => ZONES[x].split(' ').includes(k));
+    return z ? 'Europe/' + z : null;
+  };
+  api.sunsetSpots = (pois, at) => api.nearest(pois.filter(p => p.tags && (p.tags.tourism === 'viewpoint' || p.tags.natural === 'beach')), at, 5, 4000);
+
+  // ---------- Aussichtspunkte und Fotospots: erst Aussichten, dann Kunst im Freien, je nach Nähe ----------
+  api.photoSpots = (pois, at) => ['viewpoint', 'artwork'].map(kind => ({ kind, places: api.nearest(pois.filter(p => p.tags && p.tags.tourism === kind && (p.name || kind === 'viewpoint')), at, 6, 4000) }))
+    .filter(g => g.places.length);
+
+  // ---------- Abfragen auf Knopfdruck (Overpass; die Vorab-Daten enthalten diese Orte nicht) ----------
+  const around = (m, at) => `(around:${m},${at.lat.toFixed(4)},${at.lon.toFixed(4)})`;
+  const query = (body, max) => `[out:json][timeout:25];(${body});out center tags ${max};`;
+  api.parse = json => ((json && json.elements) || []).map(e => {
+    const tags = e.tags || {};
+    return { lat: e.lat ?? (e.center && e.center.lat), lon: e.lon ?? (e.center && e.center.lon), tags, name: core.cleanText(tags.name || tags.operator || tags.brand || '') };
+  }).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+
+  // ---------- Strände. Wasserqualität misst die EU; StayMatch ruft sie nicht ab, sondern verlinkt die Karte dorthin ----------
+  api.WATER_URL = 'https://www.eea.europa.eu/en/topics/in-depth/bathing-water';
+  api.beachQuery = at => query(`nwr["natural"="beach"]["name"]${around(30000, at)};`, 300);
+
+  // ---------- Tagesausflüge: Städte und Burgen mit Wikidata-Eintrag, grob bis 1 Stunde Fahrt ----------
+  api.dayTripQuery = at => query(`node["place"~"^(city|town)$"]["wikidata"]${around(55000, at)};nwr["historic"="castle"]["wikidata"]["name"]${around(55000, at)};`, 600);
+  // Grob geschätzt, keine Route: Straße 30 % länger als Luftlinie, 60 km/h, 10 Minuten aus der Stadt heraus
+  api.driveMin = m => Math.round((10 + m * 1.3 / 1000) / 5) * 5;
+  api.dayTrips = (found, center) => {
+    const all = api.nearest(found, center, Infinity).map(p => ({ ...p, min: api.driveMin(p.dist) })).filter(p => p.name && p.dist >= 12000 && p.min <= 60);
+    const pop = p => +p.tags.population || 0;
+    return { towns: all.filter(p => p.tags.place).sort((a, b) => pop(b) - pop(a) || a.dist - b.dist).slice(0, 6), castles: all.filter(p => p.tags.historic === 'castle').slice(0, 5) };
+  };
+
+  // ---------- Nahverkehr: günstigste Kombination aus Preisen, die die Gruppe selbst einträgt (keine erfundenen Tarife) ----------
+  // f: {single, day, group, groupSize, multi, multiDays}; leere oder 0 = gibt es nicht. Liefert die Angebote, günstigstes zuerst.
+  api.fares = (f, people, days, rides) => {
+    const num = x => (Number.isFinite(+x) && +x > 0 ? +x : 0), int = (x, max) => Math.min(max, Math.floor(num(x)));
+    const p = int(people, 50), d = int(days, 60), r = int(rides, 30);
+    if (!p || !d) return [];
+    const single = num(f.single) * r, day = num(f.day), group = num(f.group), size = int(f.groupSize, 50), multi = num(f.multi), span = int(f.multiDays, 60);
+    const out = [], add = (kind, total) => out.push({ kind, total: Math.round(total * 100) / 100 });
+    if (single) add('single', single * p * d);
+    if (day) add('day', day * p * d);
+    if (multi && span) add('multi', multi * Math.ceil(d / span) * p);
+    // Mischen: Gruppenkarten plus für den Rest das günstigere von Einzelfahrten und Tageskarte
+    const one = Math.min(...[single, day].filter(Boolean), Infinity);
+    if (group && size) {
+      let best = Infinity;
+      for (let k = 0; k <= Math.ceil(p / size); k++) { const rest = Math.max(0, p - k * size); if (!rest || one < Infinity) best = Math.min(best, k * group + (rest ? rest * one : 0)); }
+      add('group', best * d);
+    }
+    // Mehrtageskarte für die vollen Zeiträume, die übrigen Tage einzeln
+    if (multi && span && one < Infinity) for (let m = 1; m * span < d; m++) out.push({ kind: 'mix', total: Math.round((m * multi + (d - m * span) * one) * p * 100) / 100 });
+    const seen = new Set();
+    return out.sort((a, b) => a.total - b.total).filter(x => !seen.has(x.kind) && seen.add(x.kind));
+  };
+
+  // ---------- Fahrrad- und Roller-Verleih ----------
+  api.RENTALS = ['bicycle_rental', 'kick-scooter_rental', 'scooter_rental', 'motorcycle_rental'];
+  api.rentalQuery = at => query(`nwr["amenity"~"^(${api.RENTALS.join('|')})$"]${around(1500, at)};nwr["shop"="bicycle"]["service:bicycle:rental"="yes"]${around(1500, at)};`, 200);
+  api.rentalKind = tags => (api.RENTALS.includes(tags.amenity) ? tags.amenity : 'shop');
+
+  // ---------- Ankunft: Supermärkte und Einkaufsliste für den ersten Abend und Morgen ----------
+  api.marketQuery = at => query(`nwr["shop"="supermarket"]${around(1000, at)};`, 100);
+  api.shopping = (people, kids, babies) => {
+    const n = Math.max(1, people + kids);
+    return [['water', n * 2], ['coffee'], ['milk', Math.ceil(n / 3)], ['bread', Math.ceil(n / 4)], ['eggs', n * 2], ['spread'], ['fruit'], ['paper', Math.ceil(n / 2)], ['dish'], ['bags'], ['snacks'], ...(babies ? [['diapers']] : [])]
+      .map(([id, count]) => ({ id, count }));
+  };
+
+  root.StayMatchTrip = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+
+  // ---------- Panel ----------
+  const doc = root.document, A = root.SMApp, SM = root.StayMatch;
+  if (!doc || !A || !SM || !doc.getElementById('excluded')) return;
+  const I = root.StayMatchI18n, { t } = I, esc = SM.escapeHtml;
+  const $ = id => doc.getElementById(id);
+
+  const box = doc.createElement('div'); box.id = 'reise'; box.className = 'xbox'; box.hidden = true;
+  const heading = t('Rund um die Reise'), fromLabel = t('Ausgehend von');
+  box.innerHTML = `<h2>${heading}</h2><p id="rCount" class="rcount"></p><p class="xform" id="rFromRow"><label for="rFrom">${fromLabel}</label> <select id="rFrom"></select></p>`;
+  $('excluded').after(box);
+
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const sections = []; // je Funktion: (Zustand) => zeichnet ihren Teil neu
+  // Ausgangspunkt für „in der Nähe“: der eigene Ankerpunkt (Unterkunft), sonst ein Viertel der Liste
+  const origins = v => [...(v.anchor ? [{ name: v.anchor.name || t('Ankerpunkt'), lat: v.anchor.lat, lon: v.anchor.lon }] : []), ...v.ranked];
+  const state = () => {
+    const v = A.view(), d = A.data();
+    if (!v || !d || !v.ranked.length) return null;
+    const from = origins(v), sel = $('rFrom'), keep = sel.value, names = from.map(a => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('');
+    if (sel.dataset.sig !== names) { sel.innerHTML = names; sel.dataset.sig = names; sel.value = keep; if (sel.selectedIndex < 0) sel.selectedIndex = 0; }
+    return { v, d, city: d.geo.name, at: from[Math.max(0, sel.selectedIndex)] };
+  };
+
+  sections.push(s => {
+    const c = $('flexOn').checked ? null : api.countdown($('checkin').value, $('checkout').value, today()), city = s.city;
+    $('rCount').textContent = !c || c.phase === 'after' ? ''
+      : c.phase === 'during' ? t('🧳 Ihr seid gerade in {city}. Gute Reise!', { city })
+        : c.days === 1 ? t('⏳ Morgen geht es nach {city}.', { city })
+          : t('⏳ Noch {n} Tage bis {city}. Wer euren Teilen-Link öffnet, sieht denselben Countdown.', { n: c.days, city });
+  });
+
+  // Gemeinsame Bausteine: aufklappbarer Abschnitt (bleibt beim Neuzeichnen offen) und Link nach außen
+  const section = (id, title, html = '') => {
+    const d = doc.createElement('details'); d.id = id;
+    d.innerHTML = `<summary>${esc(title)}</summary><div class="body">${html}</div>`;
+    box.append(d);
+    return d.querySelector('.body');
+  };
+  const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+  const list = items => (items.length ? `<ul class="xlist">${items.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
+
+  const osm = p => link(`https://www.openstreetmap.org/?mlat=${p.lat.toFixed(5)}&mlon=${p.lon.toFixed(5)}#map=17/${p.lat.toFixed(5)}/${p.lon.toFixed(5)}`, p.name || t('Ort ohne Namen'));
+  const meters = m => (m < 950 ? t('{n} m', { n: Math.max(10, Math.round(m / 10) * 10) }) : t('{n} km', { n: (m / 1000).toLocaleString(I.locale(), { maximumFractionDigits: 1 }) }));
+  const place = p => `${osm(p)} · ${meters(p.dist)}`;
+
+  const tickets = section('rTickets', t('Tickets für Sehenswürdigkeiten'));
+  sections.push(s => {
+    const top = api.topSights(s.d.pois, s.d.geo);
+    const hint = t('Reine Suchlinks zu zwei Anbietern, ohne Provision. Oft ist es an der Kasse oder auf der offiziellen Seite günstiger.');
+    const none = t('Hier kennt OpenStreetMap keine passenden Sehenswürdigkeiten mit Wikidata-Eintrag.');
+    tickets.innerHTML = top.length ? `<p class="hint">${hint}</p>` + list(top.map(p => {
+      const l = api.ticketLinks(`${p.name} ${s.city}`);
+      return `<b>${esc(p.name)}</b> · ${link(l.gyg, 'GetYourGuide')} · ${link(l.viator, 'Viator')}`;
+    })) : `<p class="hint">${none}</p>`;
+  });
+
+  const rain = section('rRain', t('Regenplan: Orte mit Dach'));
+  const rainNames = { museum: t('Museen und Galerien'), culture: t('Kino, Theater, Kulturhäuser'), shopping: t('Einkaufszentren'), cafe: t('Cafés zum Aussitzen') };
+  sections.push(s => {
+    const plan = api.rainPlan(s.d.pois, s.at), name = s.at.name;
+    const hint = t('Falls es regnet: Ziele höchstens 2 km von {name}. StayMatch ruft keine Wettervorhersage ab.', { name: esc(name) });
+    const none = t('Im Umkreis von 2 km kennt OpenStreetMap keine passenden Orte.');
+    rain.innerHTML = `<p class="hint">${hint}</p>` + (plan.map(g => `<h3>${rainNames[g.kind]}</h3>` + list(g.places.map(place))).join('') || `<p class="hint">${none}</p>`);
+  });
+
+  const sun = section('rSun', t('Sonnenuntergang und Spots'));
+  sections.push(s => {
+    const date = $('checkin').value, when = api.sunset(s.at.lat, s.at.lon, date), zone = api.timeZone(s.city);
+    if (!when) { sun.innerHTML = ''; return; }
+    const fmt = (d, o) => new Intl.DateTimeFormat(I.locale(), { ...o, ...(zone && { timeZone: zone }) }).format(d);
+    const time = d => fmt(d, { hour: '2-digit', minute: '2-digit' }), day = fmt(new Date(date + 'T12:00:00Z'), { day: 'numeric', month: 'long' });
+    const head = t('Am {day} geht die Sonne um {time} unter. Schönes Licht ab etwa {golden}.', { day, time: time(when), golden: time(new Date(when - 36e5)) });
+    const note = zone ? '' : t('Uhrzeit in der Zeitzone deines Geräts.') + ' ';
+    const hint = note + t('Aussichtspunkte und Strände im Umkreis von 4 km. Ob man dort nach Westen schaut, weiß StayMatch nicht.');
+    sun.innerHTML = `<p>${head}</p><p class="hint">${hint}</p>` + list(api.sunsetSpots(s.d.pois, s.at).map(place));
+  });
+
+  const photo = section('rPhoto', t('Aussichtspunkte und Fotospots'));
+  const photoNames = { viewpoint: t('Aussichtspunkte'), artwork: t('Kunst im Freien') };
+  sections.push(s => {
+    const none = t('Im Umkreis von 4 km kennt OpenStreetMap keine Aussichtspunkte oder Kunstwerke.');
+    photo.innerHTML = api.photoSpots(s.d.pois, s.at).map(g => `<h3>${photoNames[g.kind]}</h3>` + list(g.places.map(place))).join('') || `<p class="hint">${none}</p>`;
+  });
+
+  // Ein Abschnitt mit Knopf: erst der Klick fragt einen Overpass-Server, die Antwort gilt für diesen Ausgangspunkt
+  const cache = new Map();
+  async function overpass(q) {
+    let err;
+    for (const url of root.StayMatchCore.OVERPASS_SERVERS) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (j.remark && !(j.elements || []).length) throw new Error(j.remark); // Zeitlimit auf dem Server: 200 mit leerer Liste
+        return api.parse(j);
+      } catch (e) { err = e; } finally { clearTimeout(timer); }
+    }
+    throw err;
+  }
+  function onDemand(id, title, label, intro, makeQuery, draw) {
+    const body = section(id, title, `<p class="hint">${intro}</p><button type="button" class="link">${esc(label)}</button><div role="status"></div>`);
+    const btn = body.querySelector('button'), out = body.querySelector('div');
+    let shown = '', s = null;
+    const paint = () => {
+      const q = makeQuery(s.at), hit = cache.get(q);
+      btn.hidden = !!hit;
+      if (hit) out.innerHTML = draw(hit, s);
+      else if (shown !== q) out.textContent = '';
+      shown = q;
+    };
+    btn.onclick = async () => {
+      const q = makeQuery(s.at);
+      btn.disabled = true; out.textContent = t('Wird aus OpenStreetMap geladen …');
+      try { cache.set(q, await overpass(q)); paint(); }
+      catch (e) { console.debug(e); out.textContent = t('Laden hat nicht geklappt. Bitte später nochmal versuchen.'); }
+      btn.disabled = false;
+    };
+    sections.push(state_ => { s = state_; paint(); });
+  }
+  const empty = text => `<p class="hint">${esc(text)}</p>`;
+
+  onDemand('rBeach', t('Strände'), t('Strände suchen'), esc(t('Benannte Strände bis 30 km, nach Entfernung. Fragt einen Overpass-Server von OpenStreetMap.')), api.beachQuery, (found, s) => {
+    const near = api.nearest(found, s.at, 8);
+    const water = t('Wasserqualität: Karte der EU-Badegewässer');
+    return (list(near.map(place)) || empty(t('Keinen Strand im Umkreis von 30 km gefunden.'))) + `<p>${link(api.WATER_URL, water)}</p>`;
+  });
+
+  onDemand('rTrips', t('Tagesausflüge'), t('Ausflugsziele suchen'), esc(t('Städte und Burgen bis etwa 1 Stunde Fahrt, gerechnet ab der Stadtmitte. Fragt einen Overpass-Server von OpenStreetMap.')),
+    () => api.dayTripQuery(A.data().geo), (found, s) => {
+      const trips = api.dayTrips(found, s.d.geo);
+      const drive = min => t('etwa {min} Min. mit dem Auto', { min });
+      const item = p => `${osm(p)} · ${drive(p.min)}`;
+      const towns = t('Städte'), castles = t('Burgen und Schlösser'), note = t('Fahrzeit grob aus der Luftlinie geschätzt. Prüfe die echte Verbindung, vor allem mit Bahn oder Fähre.');
+      const html = (trips.towns.length ? `<h3>${towns}</h3>${list(trips.towns.map(item))}` : '') + (trips.castles.length ? `<h3>${castles}</h3>${list(trips.castles.map(item))}` : '');
+      return html ? `${html}<p class="hint">${note}</p>` : empty(t('Keine Ausflugsziele in dieser Entfernung gefunden.'));
+    });
+
+  const fares = section('rFares', t('Nahverkehr: welches Ticket ist am günstigsten?'));
+  {
+    const field = (id, label, step = '0.1') => `<label for="${id}">${esc(label)}</label> <input type="number" id="${id}" min="0" step="${step}">`;
+    const fields = [['fPeople', t('Personen'), '1'], ['fDays', t('Tage'), '1'], ['fRides', t('Fahrten je Person und Tag'), '1'], ['fSingle', t('Einzelfahrt (€)')], ['fDay', t('Tageskarte je Person (€)')],
+      ['fGroup', t('Gruppen-Tageskarte (€)')], ['fGroupSize', t('gilt für Personen'), '1'], ['fMulti', t('Mehrtageskarte je Person (€)')], ['fMultiDays', t('gilt für Tage'), '1']];
+    const hint = t('Trag die Preise vom Verkehrsbetrieb ein. StayMatch kennt keine Tarife. Leer lassen, was es nicht gibt.');
+    fares.innerHTML = `<p class="hint">${hint}</p><div class="rfares">${fields.map(([id, l, st_]) => `<p>${field(id, l, st_)}</p>`).join('')}</div><div id="fOut" role="status"></div>`;
+    const ids = fields.map(f => f[0]), keys = ['people', 'days', 'rides', 'single', 'day', 'group', 'groupSize', 'multi', 'multiDays'];
+    const kinds = { single: t('Einzelfahrten'), day: t('Tageskarten'), group: t('Gruppen-Tageskarten'), multi: t('Mehrtageskarten'), mix: t('Mehrtageskarte, Resttage einzeln') };
+    let cityKey = '';
+    const calc = () => {
+      const v = Object.fromEntries(ids.map((id, i) => [keys[i], $(id).value]));
+      const res = api.fares(v, v.people, v.days, v.rides);
+      const eur = n => n.toLocaleString(I.locale(), { style: 'currency', currency: 'EUR' });
+      $('fOut').innerHTML = list(res.map((o, i) => (i ? `${kinds[o.kind]}: ${eur(o.total)}` : `<b>✅ ${kinds[o.kind]}: ${eur(o.total)}</b>`)));
+    };
+    fares.addEventListener('input', () => { A.store.set(cityKey, Object.fromEntries(ids.map((id, i) => [keys[i], $(id).value]))); calc(); });
+    sections.push(s => {
+      const key = 'sm_fares_' + s.d.q;
+      if (key !== cityKey) { // Preise je Stadt merken; Personen und Tage aus der Reise vorbelegen
+        cityKey = key;
+        const saved = A.store.get(key, {}) || {}, preset = { people: A.people().length, days: (A.nights() || 3) + 1, rides: 4, groupSize: 5 };
+        ids.forEach((id, i) => { $(id).value = saved[keys[i]] ?? preset[keys[i]] ?? ''; });
+      }
+      calc();
+    });
+  }
+
+  const rentNames = { bicycle_rental: t('Leihräder'), 'kick-scooter_rental': t('E-Scooter'), scooter_rental: t('Motorroller'), motorcycle_rental: t('Motorräder und Roller'), shop: t('Fahrradladen mit Verleih') };
+  onDemand('rRent', t('Fahrrad- und Roller-Verleih'), t('Verleih suchen'), esc(t('Stationen und Läden bis 1,5 km. Fragt einen Overpass-Server von OpenStreetMap.')), api.rentalQuery, (found, s) => {
+    const near = api.nearest(found, s.at, 8);
+    return list(near.map(p => `${rentNames[api.rentalKind(p.tags)]}: ${place(p)}`)) || empty(t('Keinen Verleih im Umkreis von 1,5 km gefunden. Sharing-Anbieter ohne feste Station stehen meist nicht in OpenStreetMap.'));
+  });
+
+  onDemand('rShop', t('Supermarkt und Einkaufsliste für die Ankunft'), t('Supermärkte suchen'), esc(t('Supermärkte bis 1 km. Fragt einen Overpass-Server von OpenStreetMap.')), api.marketQuery,
+    (found, s) => list(api.nearest(found, s.at, 6).map(place)) || empty(t('Keinen Supermarkt im Umkreis von 1 km gefunden.')));
+  {
+    const items = { water: t('Wasser (Liter)'), coffee: t('Kaffee oder Tee'), milk: t('Milch (Liter)'), bread: t('Brot'), eggs: t('Eier'), spread: t('Butter und Aufstrich'), fruit: t('Obst'),
+      paper: t('Toilettenpapier (Rollen)'), dish: t('Spülmittel'), bags: t('Müllbeutel'), snacks: t('Snacks'), diapers: t('Windeln') };
+    const shop = doc.createElement('div'); $('rShop').querySelector('.body').append(shop);
+    const done = () => { const v = A.store.get('sm_shop', []); return Array.isArray(v) ? v : []; };
+    shop.addEventListener('change', e => { const id = e.target.value, rest = done().filter(x => x !== id); A.store.set('sm_shop', e.target.checked ? [...rest, id] : rest); });
+    sections.push(() => {
+      const num = id => Math.max(0, Math.floor(+$(id).value || 0)), checked = done();
+      const title = t('Einkaufsliste');
+      shop.innerHTML = `<h3>${title}</h3>` + list(api.shopping(A.people().length, num('kids'), num('babys')).map(x =>
+        `<label class="xcheck"><input type="checkbox" value="${x.id}"${checked.includes(x.id) ? ' checked' : ''}> ${x.count ? x.count + ' × ' : ''}${items[x.id]}</label>`));
+    });
+  }
+
+  function render() {
+    const s = state();
+    box.hidden = !s;
+    if (s) for (const f of sections) try { f(s); } catch (e) { console.debug(e); }
+  }
+  addEventListener('staymatch:render', render);
+  $('rFrom').addEventListener('change', render);
+  for (const id of ['checkin', 'checkout', 'flexOn', 'kids', 'babys']) $(id).addEventListener('change', render);
+  render();
+})(typeof window !== 'undefined' ? window : globalThis);
