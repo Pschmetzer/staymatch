@@ -964,7 +964,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## P. Kreative Features: nach der Reise und zum Teilen 🟢
 803. [x] 🟢 **Bewertungs-Helfer:** Aus den eigenen Notizen einen Entwurf für die Airbnb-Bewertung machen. (S) Status: PR – im Plugin-Popup unten „Bewertungs-Helfer“: je Zeile der Notiz Lob, Kritik oder weglassen, Entwurf auf Deutsch oder Englisch zum Kopieren; regelbasiert, deine Stichworte werden nicht übersetzt [dc-task:3395378982]
-804. 🟢 **Viertel-Quartett:** Jedes Viertel als Spielkarte mit Werten (Party 82, Chill 74 …), sammel- und teilbar. (S)
+804. [x] 🟢 **Viertel-Quartett:** Jedes Viertel als Spielkarte mit Werten (Party 82, Chill 74 …), sammel- und teilbar. (S) Status: PR – neue Seite /quartett (verlinkt auf /vergleich): Karten der vorab geladenen Städte mit Party, Chill, Sightseeing, Essen, ÖPNV, Ruhe; sammeln im Browser, als Bild oder Sammlungs-Link teilen; nur Deutsch [dc-task:2996354615]
 805. 🟢 **„Wer passt wohin?“-Bild:** Jede Person mit ihrem Lieblingsviertel der Stadt, als Teilen-Bild. (S)
 806. 🟢 **Gruppen-Playlist** zur Stimmung des Viertels (Link zu einer passenden öffentlichen Playlist). (S)
 807. ✅ 🟢 **Einbettbares Widget** „StayMatch-Wertung für Viertel X“ für Reiseblogs. (M) Status: PR – schon auf `main` als `/widget?c=…&a=…` (siehe IDEEN-runde8.md B2, [dc-task:2308533021]) [dc-task:1801925291]
