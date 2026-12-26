@@ -134,6 +134,9 @@
     { id: 'seniors', icon: '🪑', r: 800, label: () => t('Für Ältere: Bänke, Apotheken, Treppen'),
       q: um => `nwr["amenity"="bench"]${um};out count;nwr["amenity"="pharmacy"]${um};out count;way["highway"="steps"]${um};out count;`,
       line: ([b, p, s]) => t('Sitzbänke: {b}, Apotheken: {p}, Treppen im Wegenetz: {s}. Wie steil es ist, sagt diese Zählung nicht.', { b, p, s }) },
+    { id: 'blind', icon: '🦯', r: 800, label: () => t('Sehbehinderung: Ampeln mit Tonsignal'),
+      q: um => `node["traffic_signals:sound"~"^(yes|locate|walk)$"]${um};out count;node["highway"="crossing"]["crossing"="traffic_signals"]${um};out count;node["highway"="crossing"]["traffic_signals:sound"="no"]${um};out count;`,
+      line: ([y, all, no]) => t('Tonsignal eingetragen: {y}, ohne Ton: {no}, Ampelübergänge insgesamt: {all}. Fehlende Angaben heißen nicht „ohne Ton“.', { y, no, all }) },
   ];
   const chosen = ids => NEEDS.filter(n => ids.includes(n.id));
   function needsQuery(ids, a) {

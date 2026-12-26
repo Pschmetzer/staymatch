@@ -64,3 +64,8 @@ test('Für Ältere: Bänke, Apotheken, Treppen; keine Aussage zur Steigung', () 
   assert.match(I.needsQuery(['seniors'], at), /bench.*pharmacy.*"highway"="steps"/);
   assert.match(line('seniors'), /Sitzbänke: 1, Apotheken: 2, Treppen im Wegenetz: 3\. Wie steil/);
 });
+
+test('Tonsignal: mit, ohne und alle Ampelübergänge; fehlende Angabe ist kein „ohne“', () => {
+  assert.match(I.needsQuery(['blind'], at), /traffic_signals:sound"~"\^\(yes\|locate\|walk\)/);
+  assert.match(line('blind'), /eingetragen: 1, ohne Ton: 3, Ampelübergänge insgesamt: 2\./);
+});

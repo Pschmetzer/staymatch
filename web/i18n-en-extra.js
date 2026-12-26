@@ -290,6 +290,8 @@
     'Gotteshäuser: {c} Kirchen, {m} Moscheen, {j} Synagogen, {o} weitere. Zeiten vorher prüfen.': 'Places of worship: {c} churches, {m} mosques, {j} synagogues, {o} others. Check service times first.',
     'Für Ältere: Bänke, Apotheken, Treppen': 'For older travellers: benches, pharmacies, stairs',
     'Sitzbänke: {b}, Apotheken: {p}, Treppen im Wegenetz: {s}. Wie steil es ist, sagt diese Zählung nicht.': 'Benches: {b}, pharmacies: {p}, flights of steps on paths: {s}. This count says nothing about how steep it is.',
+    'Sehbehinderung: Ampeln mit Tonsignal': 'Visual impairment: traffic lights with sound',
+    'Tonsignal eingetragen: {y}, ohne Ton: {no}, Ampelübergänge insgesamt: {all}. Fehlende Angaben heißen nicht „ohne Ton“.': 'Mapped with sound: {y}, without sound: {no}, signalled crossings in total: {all}. Missing data does not mean “no sound”.',
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
