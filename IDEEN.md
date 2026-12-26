@@ -162,29 +162,29 @@ Ideen dazu:
 131. 🟠 Typografie/Branding: Logo, eigene Schrift, Farbsystem. (S)
 132. 🟠 Mehr Ergebnisse laden (Top 8 → 20). (S)
 133. 🟠 Filter „nur Viertel mit Strand“, „nur mit U-Bahn“. (S)
-134. 🟠 Hinweis auf Datenquellen und Grenzen direkt in der App (Info-Dialog). (S)
-135. 🟠 Feedback-Knopf „Empfehlung passt nicht“ → verbessert Gewichte. (M)
+134. ✅ 🟠 Hinweis auf Datenquellen und Grenzen direkt in der App (Info-Dialog). (S) Status: PR (Knopf „Datenquellen und Grenzen“ in web/app.html, DE und EN) [dc-task:3506405687]
+135. ✅ 🟠 Feedback-Knopf „Empfehlung passt nicht“ → verbessert Gewichte. (M) Status: PR („Passt nicht?“ an jeder Viertelkarte: „zu viel“ oder „zu wenig“ ändert die Gewichte, mit Rückgängig) [dc-task:2576797147]
 
 ## 4. Barrierefreiheit 🟠
 
 136. ✅ 🟠 `#status` als `role="status" aria-live="polite"`, damit Screenreader Fortschritt vorlesen. (S)
 137. ✅ (Runde 4) 🟠 Ergebnisliste mit Überschriften-Hierarchie und `aria-label` pro Karte. (S)
 138. ✅ (Runde 4) 🟠 Chips nicht nur über Farbe (niedrig/hoch) unterscheiden – Symbol ergänzen. (S)
-139. 🟠 Farbkontrast prüfen (`--muted` auf `--bg`, Warn-Orange). (S)
+139. ✅ 🟠 Farbkontrast prüfen (`--muted` auf `--bg`, Warn-Orange). (S) Status: PR (--good hell dunkler, rote Fehlerschrift im Dunkeln heller, Druck aus Dunkel mit hellen Farben; `--muted` und Warn-Orange bestanden; Test dc-app-kontrast) [dc-task:2298449390]
 140. ✅ 🟠 Sichtbarer Fokusrahmen für alle Knöpfe. (S)
 141. ✅ (Runde 4: Liste ist gleichwertige Alternative) 🟠 Karte per Tastatur bedienbar oder Liste als gleichwertige Alternative. (S)
 142. ✅ (Runde 4) 🟠 Entfernen-Knopf ✕ mit Personennamen im `aria-label`. (S)
-143. 🟠 `prefers-reduced-motion` respektieren. (S)
-144. 🟠 Overlay der Erweiterung per Tastatur erreichbar, mit `role="dialog"`. (S)
+143. ✅ 🟠 `prefers-reduced-motion` respektieren. (S) Status: PR (CSS-Regeln standen auf main; neu: auch die zwei weichen Sprünge in app.js und Leaflets Zoom-Animationen) [dc-task:1926974738]
+144. ✅ 🟠 Overlay der Erweiterung per Tastatur erreichbar, mit `role="dialog"`. (S) Status: PR (Alt+Shift+P springt ins Panel und zurück; `role` bleibt bewusst `region`, weil R6-73 `dialog` für das nicht-modale Panel verworfen hat) [dc-task:4224983581]
 145. ✅ 🟠 Popup-Tabs als echte `role="tablist"`. (S)
 
 ## 5. Performance ⚡
 
-146. 🟠 `scoreAreas` vergleicht jedes Viertel mit jedem Ort (251 × 14 288 = 3,6 Mio. Rechnungen). Bei Großstädten 50 Mio. Raster-Index nutzen. (S)
-147. 🟠 Berechnung in einen Web Worker, damit die Seite nicht einfriert. (S)
-148. 🟠 Cache in IndexedDB statt `localStorage` (größer, asynchron). (S)
-149. 🟠 Cache komprimiert speichern (CompressionStream). (S)
-150. 🟠 Serverseitiger Cache auf Vercel (Funktion + Blob/Runtime-Cache), dann fragt nicht jeder Nutzer Overpass ab. (M)
+146. ✅ 🟠 `scoreAreas` vergleicht jedes Viertel mit jedem Ort (251 × 14 288 = 3,6 Mio. Rechnungen). Bei Großstädten 50 Mio. Raster-Index nutzen. (S) Status: erledigt, bereits auf main (Raster in `scoreAreas`, web/scoring.js) [dc-task:1326086769]
+147. ✅ 🟠 Berechnung in einen Web Worker, damit die Seite nicht einfriert. (S) Status: erledigt, bereits auf main (web/score-worker.js, ab 200 000 Viertel × Orte; IDEEN-runde4 1005) [dc-task:3008418823]
+148. ✅ 🟠 Cache in IndexedDB statt `localStorage` (größer, asynchron). (S) Status: PR (web/city-cache.js; ohne IndexedDB weiter localStorage, alte Einträge ziehen um) [dc-task:2699216369]
+149. ✅ 🟠 Cache komprimiert speichern (CompressionStream). (S) Status: PR (gzip in IndexedDB, etwa ein Viertel bis ein Sechstel der Größe; der localStorage-Rückfall bleibt Klartext) [dc-task:1846762597]
+150. 🟠 Serverseitiger Cache auf Vercel (Funktion + Blob/Runtime-Cache), dann fragt nicht jeder Nutzer Overpass ab. (M) [rejected: widerspricht „kein Server“ (CONTRIBUTING.md, PRIVACY.md), braucht Funktion, Blob-Speicher und Deploy-Einstellungen; alle Orts-Suchen liefen dann über uns und über wenige Vercel-IPs gegen die Overpass-Limits. Beliebte Städte sind schon vorab geladen.] [dc-task:3800900893]
 151. 🟠 Overpass-Abfrage aufteilen: erst Viertel, dann POIs nur um die Viertel. (S)
 152. 🟠 Leaflet nur laden, wenn Ergebnisse da sind. (S)
 153. 🟠 Cache-Header für statische Dateien in `vercel.ts`. (S)

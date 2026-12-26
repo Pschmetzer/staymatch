@@ -141,6 +141,7 @@
     'Noch nichts gespeichert.': 'Nothing saved yet.',
     '„{name}“ wirklich löschen?': 'Really delete “{name}”?',
     '„{name}“ gelöscht.': '“{name}” deleted.',
+    'Die gespeicherten Städte ließen sich nicht löschen. Entferne sie in den Browser-Einstellungen (Website-Daten löschen).': 'The saved cities could not be deleted. Remove them in your browser settings (clear site data).',
     'Mit ⚙️ an jeder Person stellst du alles einzeln ein oder mischst zwei Typen.': 'With ⚙️ on each person you can adjust everything individually or mix two types.',
     // Suche und Laden
     'Ortssuche gerade nicht erreichbar ({status}) – bitte gleich nochmal versuchen.': 'Place search is not available right now ({status}). Please try again in a moment.',

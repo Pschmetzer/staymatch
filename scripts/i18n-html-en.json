@@ -12,6 +12,18 @@
   "Lena Party, Mia Chill, Tom Sightseeing"
  ],
  "map": {
+  "ℹ️ Datenquellen und Grenzen": "ℹ️ Data sources and limits",
+  "Datenquellen und Grenzen": "Data sources and limits",
+  "Woher die Daten kommen": "Where the data comes from",
+  "Viertel und Orte: OpenStreetMap, gepflegt von Freiwilligen. Beliebte Ziele sind vorab geladen, der Datenstand steht bei den Ergebnissen.": "Areas and places: OpenStreetMap, maintained by volunteers. Popular destinations are preloaded; the data date is shown with the results.",
+  "Städtesuche und Kartenbild: Dienste von OpenStreetMap. Das Kartenbild lädt erst, wenn du zustimmst.": "City search and map image: OpenStreetMap services. The map image only loads once you agree.",
+  "Unterkünfte: StayMatch öffnet nur die Airbnb-Suche. Das Plugin liest die Seiten, die du selbst öffnest.": "Places to stay: StayMatch only opens the Airbnb search. The plugin reads the pages you open yourself.",
+  "Was StayMatch nicht weiß": "What StayMatch does not know",
+  "Einträge können fehlen oder veraltet sein. Wenig Daten machen die Wertung unsicher.": "Entries may be missing or out of date. Little data makes the score uncertain.",
+  "Kein Lärm, keine Sicherheit, keine freien Zimmer und keine echten Preise. Ruhe und Preislage sind grobe Schätzungen.": "No noise levels, no safety information, no availability and no real prices. Quietness and price level are rough estimates.",
+  "Entfernungen sind Luftlinie, Gehzeiten daraus hochgerechnet.": "Distances are straight lines; walking times are derived from them.",
+  "Die Wertung beschreibt die Gegend, nicht die einzelne Unterkunft. Prüfe wichtige Punkte selbst, bevor du buchst.": "The score describes the area, not the individual place. Check what matters to you before you book.",
+  "Schließen": "Close",
   "nur Schnitt": "average only",
   "Ansicht wählen": "Choose view",
   "Liste": "List",
