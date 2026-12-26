@@ -99,15 +99,15 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-588 | Anschluss erwünscht | umgesetzt | c19eee0 |
 | R7-589 | Check-in im Dunkeln | übersprungen | Ankunftszeit und Ortszeitzone unbekannt |
 | R7-590 | Zeitzonen-Rechner | übersprungen | braucht Zeitzonen-Daten je Ort (nicht im Paket) |
-| R7-591 | Arbeitsplatz im Fotorundgang | übersprungen | Fotorundgang wird nicht gelesen; Arbeitsplatz über Ausstattung |
+| R7-591 | Arbeitsplatz im Fotorundgang | übersprungen | Fotorundgang wird nicht gelesen; Arbeitsplatz über Ausstattung (abgelehnt) |
 | R7-592 | Videocall-Ruhe | umgesetzt | 537a807 |
-| R7-593 | Helle Wohnung | umgesetzt | e10fe7e |
+| R7-593 | Helle Wohnung | umgesetzt | e10fe7e; Souterrain nachgezogen |
 | R7-594 | Echte Küche oder Kochnische | umgesetzt | e10fe7e |
 | R7-595 | Ab 28 Nächten andere Regeln | umgesetzt | e10fe7e |
-| R7-596 | Beleg für Dienstreisen | übersprungen | Aussage zur Rechnung nicht belegbar |
-| R7-597 | Wunsch-Profile Arbeit und Urlaub | umgesetzt | c19eee0 – Profile Arbeiten/Urlaub/Allein/Familie setzen Wünsche; eigener Geschmack je Profil nicht umgesetzt |
-| R7-598 | Steckertyp und Spannung | übersprungen | Tabelle braucht belegte Quelle (keine erfundenen Daten) |
-| R7-599 | Bibliotheks-Wert | anderer Bereich | core.js/Viertel-Finder (anderer Agent) |
+| R7-596 | Beleg für Dienstreisen | umgesetzt | Wunsch „Rechnung“ als Plus, vorsichtig formuliert („eher möglich“) |
+| R7-597 | Wunsch-Profile Arbeit und Urlaub | umgesetzt | c19eee0 – Profile Arbeiten/Urlaub/Allein/Familie setzen Wünsche; eigener Geschmack je Profil nachgezogen |
+| R7-598 | Steckertyp und Spannung | umgesetzt | kleine Tabelle in extras.js, nur übereinstimmend belegte Länder (Sekundärquellen) |
+| R7-599 | Bibliotheks-Wert | umgesetzt | als Anzeige auf der Viertel-Karte (EXTRA_TAGS), nicht gewertet |
 | R7-600 | Airbnb-Barrierefreiheitsmerkmale lesen | umgesetzt | e10fe7e |
 | R7-601 | Erdgeschoss-Wunsch | umgesetzt | e10fe7e |
 | R7-602 | Bewertungen von Rollstuhlnutzern | umgesetzt | e10fe7e – Bewertungs-Stichwort „mit Rollstuhl/Rollator“ |
@@ -159,9 +159,9 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-648 | Vorjahresvergleich | umgesetzt | 537a807 – aus gebuchten Unterkünften derselben Stadt |
 | R7-649 | Stammwohnung im Blick | übersprungen | zurückgestellt (weiterer Knopf im Panel) |
 | R7-650 | Geschmack korrigieren | umgesetzt | 1de1446 |
-| R7-651 | Rate den Preis | übersprungen | Spielmodus, zurückgestellt |
+| R7-651 | Rate den Preis | umgesetzt | Spiel als Dialog (games.js) |
 | R7-652 | Blindverkostung | umgesetzt | 1de1446 |
-| R7-653 | Paarweises Duell | übersprungen | M; zurückgestellt |
+| R7-653 | Paarweises Duell | umgesetzt | Duell (games.js), schreibt quick.weights |
 | R7-654 | Grübel-Bremse | umgesetzt | e10fe7e |
 | R7-655 | Superlativ-Zähler | umgesetzt | e10fe7e |
 | R7-656 | Ausreißer-Vorschlag | umgesetzt | c19eee0 |
@@ -179,14 +179,14 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-668 | Grill | umgesetzt | c19eee0 |
 | R7-669 | Kühlschrank statt Minikühlschrank | umgesetzt | e10fe7e |
 | R7-670 | Zweiter Bildschirm | umgesetzt | 537a807 |
-| R7-671 | Sprachen des Gastgebers | umgesetzt | e10fe7e – Sprachen werden angezeigt; Abgleich mit Sprachen der Gruppe fehlt (unbekannt) |
+| R7-671 | Sprachen des Gastgebers | umgesetzt | e10fe7e zeigt die Sprachen; Vergleich mit den Browser-Sprachen ergänzt |
 | R7-672 | Antwortzeit gegen Anreise | umgesetzt | e10fe7e |
 | R7-673 | Regel-Dichte | umgesetzt | e10fe7e |
 | R7-674 | Wünsche aus einem Satz | umgesetzt | c19eee0 |
 | R7-675 | Weiterblättern lohnt nicht mehr | umgesetzt | c19eee0 |
 | R7-676 | Kartenausschnitt-Tipp | umgesetzt | c19eee0 |
 | R7-677 | Filter-Vorschlag per Klick | umgesetzt | c19eee0 |
-| R7-678 | Karten-Pins färben | übersprungen | M; fremde Karten-Selektoren, hohes Bruchrisiko |
+| R7-678 | Karten-Pins färben | verworfen | Pins ohne Kennung der Unterkunft, kein echter Aufbau zum Prüfen; Zuordnung wäre geraten |
 | R7-679 | Robuste Empfehlung | umgesetzt | c19eee0 |
 | R7-680 | Entscheidungsnotiz automatisch | umgesetzt | e10fe7e |
 | R7-681 | Bewertungen lokal übersetzen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
@@ -199,16 +199,16 @@ Commits: W1 e10fe7e, W2 c19eee0, W3 1de1446, W4 537a807, W5 24224d5. Neue Texte 
 | R7-688 | Alt-Texte für Fotos | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
 | R7-689 | Freitext-Interesse zu OSM-Kategorien | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
 | R7-690 | Widersprüchliche Bewertungen finden | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-691 | Pro und Contra zweier Inserate | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-692 | Begründung natürlich formulieren | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-693 | Lange Beschreibung kürzen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-694 | Notizen automatisch verschlagworten | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-695 | Neue Warnwörter vorschlagen | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-696 | KI-Kennzeichnung als Regel | braucht Entscheidung | erst sinnvoll, wenn ein KI-Feature freigegeben ist |
-| R7-697 | Verfügbarkeit ehrlich anzeigen | umgesetzt | df82a34 – nur Erkennung im Popup, kein Download |
-| R7-698 | Prompts offen im Repo | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-699 | Kleines Modell im Paket als Rückfall | braucht Entscheidung | ohne neue Rechte und optional möglich, aber jedes Modell-Feature braucht Fallback-Abgleich und Zustimmung zum Modell-Download (mehrere GB, nur neuere Chrome-Versionen); Freigabe nötig |
-| R7-700 | Abstand zu Platz 1 | umgesetzt | c19eee0 |
+| R7-691 | Pro und Contra zweier Inserate | umgesetzt | Knopf unter der Vergleichstabelle; Prompt API auf dem Gerät, nur Tabellenzeilen als Eingabe |
+| R7-692 | Begründung natürlich formulieren | umgesetzt | Knopf je Karte (Summarizer, nur auf Klick); Antwort mit neuen Zahlen wird verworfen; Prüftest tests/r7-ki-prompts.test.js |
+| R7-693 | Lange Beschreibung kürzen | umgesetzt | Unterkunftsseite, Summarizer nur auf Klick; Beschreibung wird nicht gespeichert, Knopf springt zum Original |
+| R7-694 | Notizen automatisch verschlagworten | umgesetzt | Vorschläge unter der Notiz (Regeln überall, Modell zusätzlich auf Klick); Etikett erst nach Klick, filterbar im Popup |
+| R7-695 | Neue Warnwörter vorschlagen | umgesetzt | Unterkunftsseite: Vorschläge auf Klick, Übernahme je Wort in eine lokale Liste (myWarnWords), Entfernen in den Optionen |
+| R7-696 | KI-Kennzeichnung als Regel | umgesetzt | Alles aus dem Modell trägt 🤖; Schalter „KI-Hinweise dürfen Punkte ändern“ (aus) in den Optionen, Regel in scoreListing |
+| R7-697 | Verfügbarkeit ehrlich anzeigen | umgesetzt | Popup-Zeile war schon auf main (df82a34); jetzt fragen auch Such- und Unterkunftspanel availability() und sagen „auf diesem Gerät nicht verfügbar“ |
+| R7-698 | Prompts offen im Repo | umgesetzt | Prompts in extension/prompts/, Beschreibung in docs/ki-prompts.md, Tests auf Beispieltexten |
+| R7-699 | Kleines Modell im Paket als Rückfall | abgelehnt | eigenes Modell plus Transformers.js bricht „keine Abhängigkeiten“, vergrößert das Paket stark und erschwert die Store-Prüfung; Bewertungs-Stichworte liefern schon die Regeln in hints.js ohne Modell |
+| R7-700 | Abstand zu Platz 1 | umgesetzt | Punkte-Abstand stand schon auf main (c19eee0); ergänzt um „0,1 Sterne weniger und 12 € teurer“ |
 | R7-701 | Glossar an Ort und Stelle | anderer Bereich | Wörterbuch in shared/ |
 | R7-702 | Woran StayMatch etwas erkennt | umgesetzt | 537a807 – Tooltips „Quelle: …“ an allen Wunsch-Chips |
 | R7-703 | Quellen-Symbol je Grund | übersprungen | Begründungen haben noch keine Quellenfelder |
