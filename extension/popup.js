@@ -215,10 +215,10 @@ function renderLikedTools(shown) {
   const pick = n => h('select', { id: 'cmp' + n, 'aria-label': t('popup.cmp.pick', { n: n + 1 }), onchange: e => { cmpIds[n] = e.target.value; render(); $('cmp' + n).focus(); } },
     h('option', { value: '' }, t('popup.cmp.choose')), liked.map(i => h('option', { value: i.id }, i.title || t('popup.stay'))));
   const picks = [pick(0), pick(1)];
-  box.replaceChildren(h('details', {}, h('summary', {}, t('popup.cmp.summary')),
+  box.replaceChildren(h('div', {}, h('a', { id: 'cardsLink', href: 'cards.html', target: '_blank', rel: 'noopener' }, t('cards.open'))), h('details', {}, h('summary', {}, t('popup.cmp.summary')),
     ...picks, a && b && a !== b ? compareTable(a, b) : h('div', { class: 'muted' }, t('popup.cmp.hint')), ...miniMap(shown)));
   picks.forEach((s, n) => { s.value = cmpIds[n]; });
-  box.firstChild.open = open;
+  box.querySelector('details').open = open;
 }
 
 // R7: ein Einstiegstext, Direktweg zuerst

@@ -16,7 +16,7 @@ test('Berechtigungen eingefroren: nur storage, sidePanel und activeTab fest; ala
     assert.equal(mf[k], undefined, k + ' darf nicht gesetzt sein');
   assert.equal(mf.incognito, 'not_allowed');
   // R5-124: Tastenkürzel ohne Vorbelegung; sie brauchen keine Berechtigung
-  assert.deepEqual(Object.keys(mf.commands), ['like', 'dislike', 'minimize', 'dock', 'compare', 'copy']);
+  assert.deepEqual(Object.keys(mf.commands), ['like', 'dislike', 'minimize', 'dock', 'compare', 'copy', 'focus']);
   for (const c of Object.values(mf.commands)) assert.deepEqual(Object.keys(c), ['description']);
 });
 

@@ -21,7 +21,8 @@
     "minimize": { "description": "__MSG_cmdMinimize__" },
     "dock": { "description": "__MSG_cmdDock__" },
     "compare": { "description": "__MSG_cmdCompare__" },
-    "copy": { "description": "__MSG_cmdCopy__" }
+    "copy": { "description": "__MSG_cmdCopy__" },
+    "focus": { "description": "__MSG_cmdFocus__" }
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self'; connect-src 'none'"
@@ -110,12 +111,18 @@
         "pool.js",
         "reminders.js",
         "ai.js",
+        "translate.js",
         "prompts/common.js",
         "prompts/pros-cons.js",
         "prompts/reason-sentence.js",
         "prompts/description-points.js",
         "prompts/note-tags.js",
         "prompts/warn-words.js",
+        "prompts/house-rules.js",
+        "prompts/ask-listing.js",
+        "prompts/photo-check.js",
+        "prompts/alt-text.js",
+        "prompts/contradictions.js",
         "content-common.js",
         "games.js",
         "content-search.js",
