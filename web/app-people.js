@@ -9,6 +9,16 @@
     if (!el) { el = doc.createElement('span'); el.id = 'saidPeople'; el.className = 'sr'; el.setAttribute('role', 'status'); doc.body.appendChild(el); }
     el.textContent = msg;
   });
+  // Wunschort „Strand/Meer“ je Person (IDEEN 431), auch bei nur einer Person
+  root.SMSea = function (panel, p, save) {
+    const doc = panel.ownerDocument, label = doc.createElement('label'), box = doc.createElement('input'), hint = doc.createElement('p'), row = doc.createElement('div');
+    box.type = 'checkbox'; box.checked = !!p.sea; box.dataset.sea = '';
+    box.onchange = () => { box.checked ? p.sea = true : delete p.sea; save(); };
+    label.append(box, ' ' + t('🏖️ Will ans Meer oder an den Strand'));
+    row.className = 'trow mix'; row.append(label);
+    hint.className = 'muted'; hint.textContent = t('Zählt den Weg (Luftlinie) zum nächsten Strand, auch an Seen und Flüssen. Gibt es in der Stadt keinen, zählt der Wunsch nicht.');
+    panel.querySelector('[data-limits]').before(row, hint);
+  };
   root.SMPeople = function (box, p, i, api) {
     const SM = root.StayMatch, doc = box.ownerDocument;
     const line = doc.createElement('div');

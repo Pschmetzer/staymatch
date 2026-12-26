@@ -525,7 +525,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 428. ✅ (Runde 4: Regler −10…+10 je Kategorie pro Person, in Link und Speicher) 🟠 Eigene Schieberegler je Person statt fester Typen. (M)
 429. [x] 🟠 Mischtypen („60 % Party, 40 % Sightseeing“). (S) Status: auf main – „Mischtyp“ je Person mit Anteil 20–80 % (type2/mix) [dc-task:3300960988]
 430. ✅ (Runde 4: „Nie“-Häkchen je Kategorie schließt Viertel aus) 🟠 Hartes Veto: „Auf keinen Fall Partymeile“ schließt Viertel aus. (S)
-431. 🟠 Wunschorte pro Person („will ans Meer“) über Entfernung zu Küste/Strand. (M)
+431. [x] 🟠 Wunschorte pro Person („will ans Meer“) über Entfernung zu Küste/Strand. (M) Status: PR – je Person „Will ans Meer oder an den Strand“, 25 % der Wertung aus der Luftlinie zum nächsten Strand (auch Seen/Flüsse) [dc-task:1116197218]
 432. 🟠 Fußweg-Zeit statt Luftlinie (OpenRouteService / Valhalla). Gerade bei Hügeln und Flüssen verzerrt Luftlinie stark. (L)
 433. 🟠 ÖPNV-Anbindung nach Linien und Takt (GTFS-Daten) statt nur Haltestellen zählen. (L)
 434. 🟠 Preisniveau je Viertel aus den Suchergebnissen lernen (Median der Preise, die das Plugin sieht) und im Viertel-Finder anzeigen. (M)

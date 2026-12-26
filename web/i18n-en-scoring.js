@@ -13,7 +13,7 @@
     'Link zu {name} kopieren': 'Copy link to {name}',
     '🔗 Link': '🔗 Link',
     'Ruhig': 'Quiet',
-    'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
+    'Nähe zum Strand': 'Closeness to a beach', 'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
     'Lieber nicht: {label}': 'Rather not: {label}',
     '{name} möchte lieber nicht: {list}. −{n} Punkte.': '{name} would rather not have: {list}. −{n} points.',
     'Ruhe (geschätzt)': 'Quiet (estimated)',

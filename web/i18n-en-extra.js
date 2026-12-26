@@ -122,6 +122,8 @@
     'Interessen in eigenen Worten': 'Interests in your own words',
     'Für wen': 'For whom',
     'Jazzbars und Flohmarkt, keine Clubs': 'jazz bars and flea market, no clubs',
+    '🏖️ Will ans Meer oder an den Strand': '🏖️ Wants to be near the sea or a beach',
+    'Zählt den Weg (Luftlinie) zum nächsten Strand, auch an Seen und Flüssen. Gibt es in der Stadt keinen, zählt der Wunsch nicht.': 'Counts the straight-line distance to the nearest beach, including lake and river beaches. If the city has none, the wish does not count.',
     'Erkannt werden Wörter wie Bars, Parks, Museen, Restaurants, Bahn, Shopping, Sport und Spielplatz. „keine“ davor zählt als „stört“.': 'Words like bars, parks, museums, restaurants, train, shopping, sport and playground are recognised. “no” in front counts as “annoying”.',
     'Eigene Orte importieren': 'Import your own places',
     'GeoJSON oder KML mit Punkten, zum Beispiel aus einer gespeicherten Kartenliste. Die Datei bleibt in deinem Browser. Viertel nahe eigener Orte bekommen einen Hinweis und lassen sich nach „Nah an deinen Orten“ sortieren.': 'A GeoJSON or KML file with points, for example from a saved map list. The file stays in your browser. Neighbourhoods near your places get a note and can be sorted by “Close to your places”.',
