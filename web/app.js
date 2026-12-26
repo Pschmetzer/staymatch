@@ -1535,7 +1535,7 @@ $('share').onclick = async () => {
   if (!anon && !initials) history.replaceState(null, '', await link); // Namen nicht unnötig in die Adresszeile (Verlauf, Lesezeichen)
 };
 // Alle lokalen Daten löschen (Namen, Gruppen, Favoriten, Reise, Städte-Cache): alles unter sm_, nach Rückfrage
-const clearStored = (keep = []) => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };
+const clearStored = (keep = []) => { dropTrip(); try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };
 const reloadClean = query => { history.replaceState(null, '', location.pathname + query); $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600); };
 $('wipeAll').onclick = () => {
   if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reisen)? Das lässt sich nicht rückgängig machen.'))) return;
@@ -1603,11 +1603,21 @@ window.addEventListener('hashchange', () => {
 
 // Brücke zum Plugin: alle bewerteten Viertel + Gruppe speichern, Plugin übernimmt sie
 // Namen der Mitreisenden nur speichern, wenn ein Plugin sie liest; sonst alten Stand entfernen
+// R6-252: gesammelt schreiben (Tippen im Namensfeld rechnet laufend neu); alle Viertel bleiben, das Plugin ordnet jedes Inserat dem nächsten zu
+let tripTimer = null, tripJob = null;
+const flushTrip = () => { clearTimeout(tripTimer); const job = tripJob; tripJob = null; if (job) job(); };
+addEventListener('pagehide', flushTrip);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushTrip(); });
+const dropTrip = () => { clearTimeout(tripTimer); tripJob = null; };
 // Gespeicherte Reise läuft nach dem Abreisetag ab (Namen Dritter bleiben nicht liegen)
 const pruneTrip = () => { try { const tr = JSON.parse(localStorage.getItem('sm_trip') || 'null'); if (tr && SM.tripExpired(tr)) localStorage.removeItem('sm_trip'); } catch { try { localStorage.removeItem('sm_trip'); } catch {} } };
 pruneTrip();
 function saveTrip(geo, areas, ppl) {
+  dropTrip();
   if (!document.documentElement.dataset.staymatchExtension) { try { localStorage.removeItem('sm_trip'); } catch {} return; }
+  tripJob = () => writeTrip(geo, areas, ppl); tripTimer = setTimeout(flushTrip, 800);
+}
+function writeTrip(geo, areas, ppl) {
   const b = budgetNums();
   const v = JSON.stringify(SM.tripOf({ city: geo.name, checkin: $('checkin').value, checkout: $('checkout').value, nights: b.n, budget: b.total, ppl, wishes, areas }));
   try { localStorage.setItem('sm_trip', v); }

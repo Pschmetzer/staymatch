@@ -61,3 +61,21 @@ test('R6-251: die Punkte verteilen sich auf alle Viertel und Kategorien, nächst
   assert.deepEqual({ ...cnt }, { food: 51, party: 1 });
   assert.deepEqual(Array.from(dots, p => `${p.cat} ${p.m}`), ['food 10', 'food 100', 'party 20', 'food 20']);
 });
+
+test('R6-252: sm_trip wird gesammelt geschrieben, beim Verlassen sofort, mit allen Vierteln', dom, async () => {
+  const w = bootApp();
+  let writes = 0, events = 0;
+  const set = w.Storage.prototype.setItem;
+  w.Storage.prototype.setItem = function (k, v) { if (k === 'sm_trip') writes++; return set.call(this, k, v); };
+  w.addEventListener('staymatch:trip', () => events++);
+  await search(w, 'Wien');
+  w.document.documentElement.dataset.staymatchExtension = '1';
+  await until(() => writes === 1);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_trip')).areas.length, w.SMApp.view().byTotal.length);
+  for (const f of [0.1, 0.2, 0.3]) w.SMApp.setFair(f);
+  await new Promise(r => setTimeout(r, 400)); // Neuberechnung (250 ms) ist durch, der Schreibvorgang wartet noch
+  assert.equal(writes, 1);
+  w.dispatchEvent(new w.Event('pagehide'));
+  assert.equal(writes, 2);
+  assert.equal(events, 2);
+});
