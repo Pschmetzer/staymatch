@@ -200,3 +200,21 @@ test('824: Knopf schreibt die Zeile auf die Karten', dom, async () => {
   assert.match($('area-0').textContent, /Viel Poke bowl, Eis, Tapas\./);
   assert.deepEqual(w.errors, []);
 });
+
+test('825: Name aus dem Typ-Mix, würfelbar', () => {
+  require('../web/i18n.js'); globalThis.StayMatchI18n = require('../web/i18n.js');
+  const ppl = [{ type: 'culture' }, { type: 'culture' }, { type: 'party' }];
+  assert.equal(P.groupName(ppl, 0), 'Die Feierabend-Kulturtruppe');
+  assert.notEqual(P.groupName(ppl, 1), P.groupName(ppl, 0));
+  assert.match(P.groupName([{ type: 'chill' }, { type: 'chill' }], 0), /^Die Siesta-Hängemattentruppe$/);
+  assert.match(P.groupName([{ type: '__proto__' }], 3), /^Die /);
+});
+
+test('825: Name wird als Reisename übernommen', dom, async () => {
+  const w = await boot(null), $ = id => w.document.getElementById(id);
+  w.eval(fs.readFileSync(path.join(web, 'app-trips.js'), 'utf8'));
+  $('groupNameBox').open = true; $('groupNameBox').dispatchEvent(new w.Event('toggle'));
+  $('groupNameUse').click();
+  assert.equal($('tripName').value, $('groupName').textContent.slice(0, 40));
+  assert.deepEqual(w.errors, []);
+});

@@ -119,7 +119,27 @@
     return [...n].filter(([, x]) => x >= min).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, max).map(([c]) => c);
   }
 
-  const api = { cuisineQuery, topCuisines, arrivalPlan, parkingQuery, stationQuery, arrivalOf, annotateArrival, likeOf, likedMatches, TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
+  // Gruppenname aus dem Typ-Mix (IDEEN 825): „Die Feierabend-Kulturtruppe“. Der häufigste Typ gibt das Hauptwort, der zweite den
+  // Vorsatz; n würfelt neu (gleiches n, gleicher Name).
+  function groupName(people, n = 0) {
+    const t = root.StayMatchI18n.t;
+    const words = {
+      party: [t('Feierabend'), t('Nachtschwärmer')], chill: [t('Hängematten'), t('Siesta')], sights: [t('Stadtplan'), t('Sehenswürdigkeiten')], foodie: [t('Gabel'), t('Feinschmecker')],
+      family: [t('Familien'), t('Sandkasten')], nature: [t('Picknick'), t('Frischluft')], shopping: [t('Tragetaschen'), t('Schaufenster')], sport: [t('Turnschuh'), t('Muskelkater')], culture: [t('Kultur'), t('Museums')],
+      photos: [t('Schnappschuss'), t('Kamera')], romantic: [t('Kerzenschein'), t('Sonnenuntergangs')], nightowl: [t('Nachteulen'), t('Mondschein')], earlybird: [t('Frühaufsteher'), t('Morgenrot')], backpacker: [t('Rucksack'), t('Hostel')],
+      luxury: [t('Champagner'), t('Suiten')], daily: [t('Alltagshelden'), t('Bäcker')],
+    };
+    const crews = [t('truppe'), t('bande'), t('crew'), t('runde'), t('kommando')];
+    const count = new Map();
+    for (const p of people) { const k = Object.hasOwn(words, p.type) ? p.type : 'chill'; count.set(k, (count.get(k) || 0) + 1); }
+    const [main, side] = [...count].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    const i = Math.abs(Math.floor(n)) || 0;
+    const first = side ? words[side][i % 2] : words[main][(i + 1) % 2];
+    const second = words[main][side ? Math.floor(i / 2) % 2 : i % 2];
+    return t('Die {a}-{b}{crew}', { a: first, b: second, crew: crews[i % crews.length] });
+  }
+
+  const api = { groupName, cuisineQuery, topCuisines, arrivalPlan, parkingQuery, stationQuery, arrivalOf, annotateArrival, likeOf, likedMatches, TWIN_CATS, profileOf, scaleOf, distance, closest, twinCities, parsePoints, countNear, risingAreas, risingQuery, yearsAgo };
   root.StayMatchPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

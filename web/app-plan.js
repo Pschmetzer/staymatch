@@ -266,5 +266,25 @@
     finally { foodBtn.disabled = false; }
   };
 
+  // ---------- Gruppenname (IDEEN 825) ----------
+  const nameOut = el('output', { id: 'groupName' }), nameMsg = hint('groupNameMsg');
+  const again = button('groupNameAgain', t('🎲 Neu würfeln')), copyName = button('groupNameCopy', t('Für den Chat kopieren')), useName = button('groupNameUse', t('Als Reisenamen nehmen'));
+  const nameBox = el('details', { id: 'groupNameBox' }, el('summary', { textContent: t('Gruppenname') }), el('div', { className: 'body' }, el('p', {}, el('b', {}, nameOut)), again, copyName, useName, nameMsg));
+  planBoxEl.after(nameBox);
+  let roll = 0;
+  const drawName = () => { nameOut.textContent = P.groupName(A.people(), roll); useName.hidden = !$('tripName'); };
+  nameBox.addEventListener('toggle', () => { if (nameBox.open) { nameMsg.textContent = ''; drawName(); } });
+  onRender.push(() => { if (nameBox.open) drawName(); });
+  again.onclick = () => { roll++; nameMsg.textContent = ''; drawName(); };
+  copyName.onclick = async () => {
+    try { await navigator.clipboard.writeText(nameOut.textContent); nameMsg.textContent = t('Kopiert.'); }
+    catch { nameMsg.textContent = t('Kopieren nicht möglich. Bitte den Text markieren.'); }
+  };
+  useName.onclick = () => {
+    $('tripName').value = nameOut.textContent.slice(0, 40);
+    $('trips').open = true; $('tripName').focus();
+    nameMsg.textContent = t('Steht jetzt bei „Meine Reisen“. Dort noch speichern.');
+  };
+
   onRender.push(decorate); // nach allen lines
 })();
