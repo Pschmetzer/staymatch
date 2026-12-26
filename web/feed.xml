@@ -32,6 +32,12 @@
 &lt;li&gt;Plugin: auf Klick Pro und Contra im Vergleich, Gründe als Satz, Beschreibung in 3 Stichpunkten, Schlagworte aus der Notiz und eigene Warnwörter. Läuft mit Chromes eingebauter KI; ein Modell wird erst nach Zustimmung geladen.&lt;/li&gt;
 &lt;li&gt;Alles aus dem Modell trägt 🤖 und ändert Punkte nur, wenn der Schalter in den Optionen an ist. Ohne KI sagen die Panels „auf diesem Gerät nicht verfügbar“.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Spiele auf der Suchseite (R7-651 bis R7-653)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.&lt;/li&gt;
+&lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;

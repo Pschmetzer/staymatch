@@ -116,6 +116,7 @@
         "prompts/alt-text.js",
         "prompts/contradictions.js",
         "content-common.js",
+        "games.js",
         "content-search.js",
         "content-listing.js"
       ],
