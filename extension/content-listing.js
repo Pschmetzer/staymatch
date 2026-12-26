@@ -373,7 +373,7 @@
     const more = [...wishHit, ...notes.plus.map(x => '👍 ' + x), ...mem.plus.map(x => '👍 ' + x), ...notes.info, ...mem.info, ...rv.info];
     const booked = item.booked;
     const setBooked = async () => {
-      const b = booked ? null : { at: Date.now(), checkin: sp.checkin || null, checkout: sp.checkout || null, nights, people: ctx.people || null, total, currency: item.currency || null,
+      const b = booked ? null : { at: Date.now(), score: fs?.score ?? null, checkin: sp.checkin || null, checkout: sp.checkout || null, nights, people: ctx.people || null, total, currency: item.currency || null,
         why: (fs?.why || []).slice(0, 3), cancel: item.cancellation?.kind === 'free' ? item.cancellation.until || 'ja' : null }; // Entscheidungsnotiz: die drei Hauptgründe aus der Suche
       clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
       roomPanel(await save(item.id, { booked: b, note: note.value }), area, ctx);

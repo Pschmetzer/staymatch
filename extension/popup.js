@@ -81,7 +81,7 @@ async function load() {
 }
 
 function profile(items) {
-  const liked = items.filter(i => i.vote === 1);
+  const liked = items.filter(i => window.StayMatchRank.tasteVote(i) === 1);
   if (!liked.length) return [t('popup.profile.empty')];
   // R7: Preis je Währung (wie im Ranking), nicht € und $ gemischt
   const byCur = window.StayMatchRank.buildTaste(items)?.avgPricePerNightByCurrency || {};
@@ -95,6 +95,28 @@ function profile(items) {
   return [h('b', {}, t('popup.profile.taste')), t('popup.profile.from', { n: liked.length }), [...prices, r != null && t('popup.minRating', { r: I18n.dec(r.toFixed(2)) })].filter(Boolean).join(' · '),
     places.length ? [t('popup.places'), ...places.flatMap((p, i) => [i ? ', ' : '', p, h('button', { title: t('popup.dropTitle', { p }), 'aria-label': t('popup.dropAria', { p }), onclick: drop(p) }, '✕')])] : null,
     ign.size ? h('div', { class: 'muted' }, t('popup.struck', { list: [...ign].join(', ') }), h('button', { onclick: async () => { await chrome.storage.local.set({ tasteIgnore: [] }); extraKeys.tasteIgnore = []; render(); } }, t('popup.reset'))) : null];
+}
+
+// R5-178: nach der Abreise einmal fragen, ob der Passt-Wert stimmte; Antwort bleibt lokal und zählt fürs Geschmacksprofil
+const FITS = [[1, 'popup.retro.yes'], [0, 'popup.retro.partly'], [-1, 'popup.retro.no']];
+const pendingRetro = items => items.filter(i => !i.retro && DATE.test(i.booked?.checkout || '') && i.booked.checkout <= I.localDay())
+  .sort((a, b) => b.booked.checkout.localeCompare(a.booked.checkout));
+function renderRetro(items) {
+  const i = pendingRetro(items)[0];
+  $('retro').hidden = !i;
+  if (!i) return $('retro').replaceChildren();
+  const answer = fit => async () => {
+    const retro = { fit, at: Date.now(), ...(i.booked.score != null ? { score: i.booked.score } : {}) };
+    try { await chrome.storage.local.set({ ['l:' + i.id]: { ...i, retro } }); } catch { $('retroInfo').textContent = t('popup.notPossible'); return; }
+    listings[i.id] = { ...i, retro };
+    render();
+    $('retroInfo').textContent = t('popup.retro.saved');
+    ($('retro').querySelector('button') || $('tab-' + tab)).focus();
+  };
+  const title = i.title || t('popup.stay');
+  $('retro').replaceChildren(
+    h('b', { id: 'retroQ' }, i.booked.score != null ? t('popup.retro.askScore', { title, n: i.booked.score }) : t('popup.retro.ask', { title })),
+    h('div', { role: 'group', 'aria-labelledby': 'retroQ' }, FITS.map(([fit, key]) => h('button', { class: 'lnk', 'data-fit': fit, onclick: answer(fit) }, t(key)))));
 }
 
 // R7: gemerkte Reisedaten an den Link hängen (Preis und Verfügbarkeit gleich sichtbar), nur gültige, nicht vergangene Daten
@@ -124,6 +146,7 @@ function itemRow(i) {
       h('div', {}, (i.booked ? '✅ ' : '') + (i.stars ? '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars) + ' ' : i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
+      i.retro ? h('div', { class: 'muted' }, t('popup.retro.was', { a: t(FITS.find(([v]) => v === i.retro.fit)?.[1] || 'popup.retro.partly') })) : null,
       i.finalPrice ? h('div', { class: 'muted' }, t('popup.final', { p: window.StayMatchRank.money(i.finalPrice.total, i.finalPrice.currency || i.currency), a: i.finalPrice.checkin, b: i.finalPrice.checkout })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
@@ -264,6 +287,8 @@ function render() {
   $('pageStatus').textContent = pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   $('profile').replaceChildren(h('span', {}, profile(items)));
+  $('retroInfo').textContent = '';
+  renderRetro(items);
   $('trip').replaceChildren(trip
     ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget || '?', areas: trip.areas?.length || 0 })
     : startText());

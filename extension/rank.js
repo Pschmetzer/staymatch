@@ -260,8 +260,11 @@
 
   // Geschmacksprofil aus bewerteten Unterkünften. Median statt Minimum (ein 👍 bei 4,2 senkt sonst alles).
   // items: [{ vote, rating, locality, pricePerNight, currency }]. Profil je Währung.
+  // R5-178: der Rückblick nach der Reise wiegt mehr als die Stimme davor („teils“ ändert nichts)
+  const tasteVote = i => i.retro?.fit === 1 || i.retro?.fit === -1 ? i.retro.fit : i.vote;
   function buildTaste(items) {
-    const liked = (items || []).filter(i => i.vote === 1);
+    items = (items || []).map(i => i.retro ? { ...i, vote: tasteVote(i) } : i);
+    const liked = items.filter(i => i.vote === 1);
     if (!liked.length) return null;
     const mr = median(liked.map(i => i.rating).filter(Boolean));
     return {
@@ -865,6 +868,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, ratingScore, PRICE_OK, priceScore, bedScore, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, tasteVote, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

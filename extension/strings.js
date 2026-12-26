@@ -5,6 +5,13 @@
   const I = root.StayMatchI18n || (typeof require === 'function' ? require('./i18n.js') : null);
   if (!I) return;
   I.add('de', {
+    'popup.retro.ask': 'Rückblick: {title}. Stimmte unsere Einschätzung?',
+    'popup.retro.askScore': 'Rückblick: {title}. Stimmte der Passt-Wert {n}?',
+    'popup.retro.yes': 'Ja, passte',
+    'popup.retro.partly': 'Teilweise',
+    'popup.retro.no': 'Nein, passte nicht',
+    'popup.retro.saved': 'Danke, lokal gespeichert.',
+    'popup.retro.was': 'Rückblick: {a}',
     'hints.l.street': 'laute Straße',
     'hints.l.nightclub': 'Nachtclub in der Nähe',
     'hints.l.latecheckin': 'später Check-in schwierig',
@@ -1278,6 +1285,13 @@
     //@@de@@
   });
   I.add('en', {
+    'popup.retro.ask': 'Looking back: {title}. Were we right about it?',
+    'popup.retro.askScore': 'Looking back: {title}. Was the match score of {n} right?',
+    'popup.retro.yes': 'Yes, it fit',
+    'popup.retro.partly': 'Partly',
+    'popup.retro.no': 'No, it did not',
+    'popup.retro.saved': 'Thanks, saved on this device.',
+    'popup.retro.was': 'Looking back: {a}',
     'hints.l.street': 'noisy street',
     'hints.l.nightclub': 'nightclub nearby',
     'hints.l.latecheckin': 'late check-in difficult',

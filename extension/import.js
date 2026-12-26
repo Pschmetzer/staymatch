@@ -34,7 +34,7 @@
     : isObj(x) && typeof x.positive === 'boolean' ? pick({ key: str(60), text: str(300), positive: flag, negated: flag, old: flag, n: num }, x) : undefined).filter(x => x !== undefined).slice(0, 30) : undefined;
   const pick = (spec, v) => Object.fromEntries(Object.entries(spec).map(([k, f]) => [k, Object.hasOwn(v, k) ? f(v[k]) : undefined]).filter(([, x]) => x !== undefined));
   const PRICE_POINT = { t: num, p: num, c: str(10), ci: str(10), n: num };
-  const BOOKED = { at: num, checkin: str(10), checkout: str(10), nights: num, people: num, total: num, currency: str(10), why: strs(5, 300), cancel: str(60) };
+  const BOOKED = { at: num, score: num, checkin: str(10), checkout: str(10), nights: num, people: num, total: num, currency: str(10), why: strs(5, 300), cancel: str(60) };
   const LISTING_FIELDS = {
     title: str(300), kind: str(120), locality: str(120), city: str(120), hostId: str(20),
     rating: num, reviewCount: num, lat: num, lon: num, pricePerNight: num, stayTotal: num, wasPrice: num, photoCount: num, reviewsRead: num, hostReviews: num,
@@ -46,6 +46,7 @@
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
     booked: v => isObj(v) ? pick(BOOKED, v) : undefined,
+    retro: v => isObj(v) && [-1, 0, 1].includes(v.fit) ? pick({ fit: num, at: num, score: num }, v) : undefined,
     finalPrice: v => isObj(v) ? pick({ total: num, currency: str(10), checkin: str(10), checkout: str(10), guests: num, at: num }, v) : undefined,
   };
   const TRIP_FIELDS = {
@@ -113,7 +114,7 @@
     const [old, cur] = (a.lastSeen || 0) > (b.lastSeen || 0) ? [b, a] : [a, b]; // cur = neuer
     const out = { ...old };
     for (const [k, v] of Object.entries(cur)) if (!BAD_KEYS.has(k) && v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) out[k] = v;
-    for (const k of ['note', 'booked']) if (!cur[k] && old[k]) out[k] = old[k];
+    for (const k of ['note', 'booked', 'retro']) if (!cur[k] && old[k]) out[k] = old[k];
     if (!cur.vote && !cur.stars && old.vote) out.vote = old.vote; // 0/fehlt = keine Stimme (3 Sterne sind eine: neutral)
     if (out.stars && Math.sign(out.stars - 3) !== (out.vote || 0)) delete out.stars; // alte Sterne widersprechen der neueren Stimme
     // visits 0 auf beiden Seiten: nur im Suchpanel bewertet, nie besucht
@@ -158,7 +159,7 @@
 
   // Teilen-Export: alles Persönliche raus (Notiz, Gastgeber-Kennung, Preisverlauf mit Reisedaten, Buchung,
   // Reisedaten, Besuchsspuren, fremde Bewertungstexte).
-  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visitAt', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'wasPrice', 'tags', 'finalPrice'];
+  const PRIVATE_FIELDS = ['note', 'hostId', 'priceHistory', 'booked', 'checkin', 'checkout', 'firstSeen', 'lastSeen', 'visitAt', 'visits', 'reviewTexts', 'friendLikes', 'stayTotal', 'wasPrice', 'tags', 'finalPrice', 'retro'];
   function sanitizeListings(ls) {
     return Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v || {}).filter(([f]) => !PRIVATE_FIELDS.includes(f)))]));
   }
