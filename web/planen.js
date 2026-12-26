@@ -525,6 +525,42 @@
     },
   });
 
+  // ---------- Kochplan (IDEEN 799) ----------
+  cleaners.push((s, plan) => {
+    const c = s.cook && typeof s.cook === 'object' ? s.cook : {};
+    plan.cook = Object.fromEntries(Object.entries(c).filter(([k, v]) => /^n\d{1,2}$/.test(k) && v && typeof v === 'object').slice(0, 30)
+      .map(([k, v]) => [k, { who: ID.test(v.who) ? v.who : '', dish: str(v.dish, 60) }]));
+  });
+  const evenings = () => {
+    const n = Math.min(C.nightsBetween(plan.trip.checkin, plan.trip.checkout) || plan.poll.nights, 30);
+    return Array.from({ length: n }, (_, i) => ({ key: `n${i}`, label: plan.trip.checkin && C.nightsBetween(plan.trip.checkin, plan.trip.checkout) ? day(C.addDays(plan.trip.checkin, i)) : say(`Abend ${i + 1}`, `Evening ${i + 1}`) }));
+  };
+  const cookOf = key => plan.cook[key] || (plan.cook[key] = { who: '', dish: '' });
+  const cookText = () => evenings().map(e => { const c = plan.cook[e.key] || {}; return `${e.label}: ${byId(c.who) ? nameOf(byId(c.who)) : say('noch offen', 'open')}${c.dish ? ` – ${c.dish}` : ''}`; }).join('\n');
+  sections.push({
+    id: 'kochen', title: say('Kochplan: wer kocht wann', 'Cooking plan: who cooks when'),
+    form(el) {
+      el.append(h('p', { class: 'hint' }, say('Ein Eintrag je Abend, nach An- und Abreise oben (sonst nach der Zahl der Nächte). „Auswärts“ einfach als Gericht eintragen.', 'One row per evening, from the dates above (otherwise from the number of nights). Eating out? Put that in as the dish.')),
+        h('ul', { class: 'rows' }, evenings().map(e => h('li', {},
+          h('strong', {}, e.label),
+          field(say('Kocht', 'Cook'), select(`ck-${e.key}`, cookOf(e.key), 'who', [['', say('noch offen', 'open')], ...plan.people.map(p => [p.id, nameOf(p), p.id])])),
+          field(say('Was', 'What'), input(`cd-${e.key}`, cookOf(e.key), 'dish', { maxlength: 60 }))))),
+        h('p', {}, button(say('Offene Abende verteilen', 'Share out open evenings'), () => {
+          const who = C.share(evenings().map(e => e.key), plan.people.map(p => p.id), Object.fromEntries(Object.entries(plan.cook).map(([k, v]) => [k, v.who])));
+          for (const [k, id] of Object.entries(who)) cookOf(k).who = id;
+          changed(true);
+        }, { id: 'cookShare' })),
+        copyButton(say('Kochplan kopieren', 'Copy the cooking plan'), cookText));
+    },
+    // Daten und Nächte stehen in anderen Abschnitten: ändern sie die Abende, entsteht die Liste neu
+    out(el) {
+      const form = $('form-kochen'), list = evenings();
+      if (form.querySelectorAll('li strong').length !== list.length || list.some((e, i) => form.querySelectorAll('li strong')[i].textContent !== e.label)) { form.replaceChildren(); this.form(form); }
+      const open = list.filter(e => !byId(plan.cook[e.key]?.who)).length;
+      el.append(open ? say(`Noch ${open} Abende offen.`, `${open} evenings still open.`) : say('Jeder Abend ist vergeben.', 'Every evening is taken.'));
+    },
+  });
+
   // ---------- Rahmen: speichern, teilen, zeichnen ----------
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };

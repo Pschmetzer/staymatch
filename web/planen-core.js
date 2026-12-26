@@ -306,6 +306,7 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
       tasks: byId(mine.tasks, shared.tasks),
       pack: mine.pack, // jede Person packt für sich
       split: { ...mine.split, ...filled(shared.split) },
+      cook: Object.fromEntries([...new Set([...Object.keys(mine.cook || {}), ...Object.keys(shared.cook || {})])].map(k => [k, { ...mine.cook?.[k], ...filled(shared.cook?.[k]) }])),
       stops: orMine('stops'), // die Reihenfolge ist Teil der Route, deshalb ganz oder gar nicht
       trip: { ...mine.trip, ...filled(shared.trip) },
       rent: { ...mine.rent, ...filled(shared.rent), bids: deep(mine.rent?.bids, shared.rent?.bids) },
@@ -380,7 +381,20 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
   }
   const osmLink = p => `https://www.openstreetmap.org/?mlat=${p.lat.toFixed(5)}&mlon=${p.lon.toFixed(5)}#map=17/${p.lat.toFixed(5)}/${p.lon.toFixed(5)}`;
 
-  const api = { meetBars, osmLink, extraNight, stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  // Reihum verteilen: leere Plätze bekommen, wer bisher am wenigsten hat. assigned = { Platz: Person }, Unbekannte zählen als leer.
+  function share(slots, ids, assigned = {}) {
+    const out = {}, count = new Map(ids.map(id => [id, 0]));
+    for (const s of slots) if (count.has(assigned[s])) { out[s] = assigned[s]; count.set(assigned[s], count.get(assigned[s]) + 1); }
+    if (!ids.length) return out;
+    for (const s of slots) {
+      if (out[s]) continue;
+      const next = ids.reduce((best, id) => (count.get(id) < count.get(best) ? id : best), ids[0]);
+      out[s] = next; count.set(next, count.get(next) + 1);
+    }
+    return out;
+  }
+
+  const api = { share, meetBars, osmLink, extraNight, stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

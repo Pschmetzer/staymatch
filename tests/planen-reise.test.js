@@ -62,3 +62,19 @@ test('798: Viertel laden, zwei wählen, Bars sehen', { skip }, async () => {
   assert.equal(p.$('out-treffen').querySelectorAll('li').length, 5);
   assert.match(p.out('treffen'), /Min\. von/);
 });
+
+test('799/801: reihum verteilen, vorhandene Zuteilung bleibt', () => {
+  assert.deepEqual(C.share(['1', '2', '3', '4'], ['a', 'b'], { 2: 'a', 3: 'weg' }), { 1: 'b', 2: 'a', 3: 'a', 4: 'b' });
+  assert.deepEqual(C.share(['1'], []), {});
+});
+
+test('799: ein Abend je Nacht, verteilen und speichern', { skip }, () => {
+  const p = planen({ plan: { people: [{ id: 'a', name: 'Lena' }, { id: 'b', name: 'Tom' }], trip: { checkin: '2027-05-01', checkout: '2027-05-04' } } });
+  assert.equal(p.$('form-kochen').querySelectorAll('li').length, 3);
+  p.$('cookShare').click();
+  assert.deepEqual(Object.values(p.stored().cook).map(c => c.who), ['a', 'b', 'a']);
+  p.type('cd-n0', 'Pasta');
+  assert.equal(p.stored().cook.n0.dish, 'Pasta');
+  p.type('checkout', '2027-05-03');
+  assert.equal(p.$('form-kochen').querySelectorAll('li').length, 2);
+});
