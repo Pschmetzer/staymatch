@@ -137,7 +137,7 @@ Ideen dazu:
 106. [x] 🟠 Personen-Avatare/Emojis wählbar. (S) Status: PR, Emoji je Person wählbar (bei mehreren Reisenden) [dc-task:0232494342]
 107. [x] 🟠 Personen per Drag & Drop sortieren. (S) Status: PR, Griff zum Ziehen (Maus und Finger), Pfeiltasten als Tastaturweg [dc-task:4191960506]
 108. [x] 🟠 Gruppen speichern und benennen („Mädelstrip“, „Junggesellenabschied“). (S) Status: erledigt, bereits auf main: „Gespeicherte Reisende“ mit eigenem Namen (web/app.js, Gespeicherte Gruppen) [dc-task:0993474980]
-109. 🟠 Mehrere Reisen verwalten. (S)
+109. [x] 🟠 Mehrere Reisen verwalten. (S) Status: PR, „Meine Reisen“: bis zu 10 benannte Reisen speichern, laden, löschen [dc-task:2941903059]
 110. [x] 🟠 Budget-Modus wählbar: gesamt / pro Person / pro Nacht. (S) Status: erledigt, bereits auf main: „Budget gilt“ gesamt / pro Person / pro Nacht (web/app.html) [dc-task:2372630031]
 111. 🟠 Budget-Schieberegler mit Live-Ergebnis. (S)
 112. 🟠 Gebühren-Hinweis: Airbnb-Preis ohne Reinigung/Service; Budget um ~15 % reduzieren (Schalter). (S)

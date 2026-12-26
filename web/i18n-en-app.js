@@ -238,7 +238,7 @@
     // Teilen-Link
     'Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.': 'Trip loaded from the link. You can restore your previous settings.',
     '✅ Link kopiert, mit den Initialen der Mitreisenden.': '✅ Link copied, with the initials of your travel companions.',
-    'Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reise)? Das lässt sich nicht rückgängig machen.': 'Delete all data this page has stored locally (travellers, groups, favourites, trip)? This cannot be undone.',
+    'Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reisen)? Das lässt sich nicht rückgängig machen.': 'Delete all data this page has stored locally (travellers, groups, favourites, trips)? This cannot be undone.',
     'Gelöscht. Die Seite wird neu geladen.': 'Deleted. The page will reload.',
     'Ausgeschlossen durch „Nie“': 'Ruled out by “Never”',
     '{n}/100': '{n}/100',
@@ -256,7 +256,7 @@
     'Was ist {name} wichtig? Antippen wechselt: egal, wichtig, sehr wichtig, stört.': 'What matters to {name}? Tap to switch: don\'t care, important, very important, annoying.',
     'Wünsche von {name}': '{name}\'s preferences',
     'Experte: Regler': 'Expert: sliders',
-    'Neu beginnen? Reisende, gespeicherte Gruppen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.': 'Start over? Travellers, saved groups, preferences, budget and all settings are reset. Your favourites are kept.',
+    'Neu beginnen? Reisende, gespeicherte Gruppen und Reisen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.': 'Start over? Travellers, saved groups and trips, preferences, budget and all settings are reset. Your favourites are kept.',
     '✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.': '✅ Link copied, including the names of your travel companions. Anyone with the link can see them. For a link without names, tick “Share without names”.',
     '✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.': '✅ Link copied. Use it to open your search on another device.',
     '✅ Link kopiert. Schick ihn in den Gruppenchat.': '✅ Link copied. Send it to the group chat.',
