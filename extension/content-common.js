@@ -461,6 +461,13 @@
     .game input[type=number] { font: inherit; width: 9em; max-width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--bg); color: var(--fg); }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
+    /* IDEEN 716: Windows-Hochkontrast streicht Farbflächen und Schatten; Pillen, Kacheln und Punkte brauchen dann einen Rand */
+    @media (forced-colors: active) {
+      .box, .lb button, .err, .item.hotel .ph, .thumb { border: 1px solid CanvasText; }
+      .item.hotel .ph .score, .item.hotel .ph .level, .item.hotel .ph .rank, .item.hotel .ph .tags span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span.on { background: Highlight; forced-color-adjust: none; }
+    }
     @media (max-width: 519px) {
       .box, .box.left, .box.wide { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; max-height: 60vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
       .head { flex-wrap: wrap; }
