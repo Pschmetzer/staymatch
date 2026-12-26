@@ -154,7 +154,7 @@ Ideen dazu:
 123. [x] 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S) Status: bereits auf main (`guestWarn` in web/app.js: Hinweis ab der 17. Person, Kinder zählen mit). [dc-task:1751780868]
 124. [x] 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S) Status: PR (Kinder waren schon auf main; neu: Feld „Haustiere“, geht als `pets` an die Airbnb-Suche). [dc-task:0497684615]
 125. [x] 🟠 Mindest-Schlafzimmer/Betten an Such-Link übergeben (Parameter prüfen). (S) Status: bereits auf main (Haken „Mindest-Schlafzimmer“ → `min_bedrooms`; `min_beds` bewusst nicht, da Paare ein Bett teilen). [dc-task:2762691264]
-126. 🟠 Unterkunftstyp (ganze Unterkunft) an Such-Link übergeben. (S)
+126. [x] 🟠 Unterkunftstyp (ganze Unterkunft) an Such-Link übergeben. (S) Status: bereits auf main (Wunsch „Ganze Unterkunft“ → `room_types[]=Entire home/apt`). [dc-task:4075444430]
 127. 🟠 Animierte Rangliste beim Ändern der Gruppe. (S)
 128. ✅ 🟠 Tastaturkürzel: Enter im Stadtfeld startet Suche. (S)
 129. ✅ 🟠 Ergebnisse ohne Neuladen neu berechnen, wenn Gruppe geändert wird (Daten sind ja schon da). (S)
