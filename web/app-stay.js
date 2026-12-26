@@ -144,6 +144,41 @@
     return `<div id="localRules"><p><b>⚖️ ${head}</b></p><p>${esc(c.rule[I.locale() === 'de' ? 'de' : 'en'])}</p><p>${esc(taxText(c.tax))}</p><p class="hint">${ask}</p></div>`;
   }
 
+  // ---------- 294: Flug und Check-in ----------
+  const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+  let flight = A.store.get('sm_flight', null) || {};
+  const way = () => (Number.isFinite(+flight.way) && flight.way !== '' && flight.way != null ? Math.max(0, +flight.way) : 60);
+  // Uhrzeit an der Unterkunft (Landung plus Weg), "" ohne Angabe
+  function arrival() {
+    if (!TIME.test(flight.land || '')) return '';
+    const [h, m] = flight.land.split(':').map(Number), x = (h * 60 + m + way()) % 1440;
+    return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+  }
+  const isLate = at => !!at && (at >= '21:00' || at < '06:00');
+  A.arrival = arrival;
+  function arrivalText() {
+    const at = arrival();
+    if (!at) return '';
+    const main = t('Ihr seid gegen {time} Uhr an der Unterkunft.', { time: at });
+    const tip = isLate(at) ? t('Das ist spät: Klärt vor dem Buchen, ob der Check-in dann noch geht.')
+      : at < '15:00' ? t('Check-in ist meist erst ab 15 Uhr: fragt nach frühem Einzug oder einer Gepäckablage.') : t('Das passt zu den üblichen Check-in-Zeiten.');
+    return `${main} ${tip}`;
+  }
+  function arrivalHtml() {
+    const head = t('Flug und Check-in'), ll = t('Euer Flug landet um'), wl = t('Weg bis zur Unterkunft (Minuten)'), hint = t('Mit Plugin vergleicht die Unterkunftsseite diese Uhrzeit mit den Check-in-Zeiten des Inserats.');
+    return `<details id="arrivalBox"${flight.land ? ' open' : ''}><summary>${head}</summary>
+      <div class="xform"><label>${ll} <input type="time" id="flightLand" value="${esc(TIME.test(flight.land || '') ? flight.land : '')}"></label>
+      <label>${wl} <input type="number" id="flightWay" min="0" max="600" step="10" inputmode="numeric" value="${way()}"></label></div>
+      <p id="arrivalOut" role="status">${esc(arrivalText())}</p><p class="hint">${hint}</p></details>`;
+  }
+  box.addEventListener('change', e => {
+    if (e.target.id !== 'flightLand' && e.target.id !== 'flightWay') return;
+    flight = { ...flight, [e.target.id === 'flightLand' ? 'land' : 'way']: e.target.value };
+    A.store.set('sm_flight', flight);
+    $('arrivalOut').textContent = arrivalText();
+    A.refreshLinks(); A.saveTrip();
+  });
+
   function render() {
     const v = A.view(), d = A.data();
     if (!v || !d || !v.ranked.length) { box.innerHTML = ''; return; }
@@ -154,7 +189,7 @@
     if (c && state.hotel == null) state.hotel = c.hotel;
     tax = (c && c.tax) || null;
     const open = [...box.querySelectorAll('details[open]')].map(x => x.id);
-    const parts = [lastMinuteHtml(), rulesHtml(c), taxHtml(), costHtml(c), compareHtml(c)].filter(Boolean);
+    const parts = [lastMinuteHtml(), rulesHtml(c), taxHtml(), costHtml(c), compareHtml(c), arrivalHtml()].filter(Boolean);
     const note = c ? t('Grobe Richtwerte (Stand {year}), nicht gemessen und ohne Gewähr.', { year: esc(values.stand) }) : '';
     const head = t('Unterkunft und Kosten'), foot = note ? `<p class="hint">${note}</p>` : '';
     box.innerHTML = `<div class="card"><h3>${head}</h3>${parts.join('')}${foot}</div>`;

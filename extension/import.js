@@ -41,13 +41,13 @@
     beds: num, bedrooms: num, baths: num, sleeps: num, maxGuests: num, visits: num, vote: num, blindVote: num, stars: v => ([1, 2, 3, 4, 5].includes(v) ? v : undefined), voteAt: num, firstSeen: num, lastSeen: num, visitAt: num, schema: num,
     currency: str(10), checkin: str(10), checkout: str(10), note: str(MAX_STR),
     hints: hintList, scamSignals: strs(30, 300), luxuryAmenities: strs(30, 60), tags: strs(20, 40),
-    reviewDup: obj, houseRules: obj, amenities: obj, cancellation: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
+    reviewDup: obj, houseRules: obj, amenities: obj, cancellation: obj, checkinWindow: obj, hostInfo: obj, touristTax: obj, extra: obj, bedKinds: obj, subRatings: obj,
     lastMinute: v => flag(v) ?? obj(v) ?? str(300)(v),
     priceHistory: v => Array.isArray(v) ? v.filter(isObj).slice(-30).map(e => pick(PRICE_POINT, e)) : undefined,
     booked: v => isObj(v) ? pick(BOOKED, v) : undefined,
   };
   const TRIP_FIELDS = {
-    savedAt: num, city: str(80), checkin: str(10), checkout: str(10), nights: num, budget: num, wishes: strs(30, 40),
+    savedAt: num, city: str(80), checkin: str(10), checkout: str(10), arrival: str(5), nights: num, budget: num, wishes: strs(30, 40),
     people: v => Array.isArray(v) ? v.slice(0, 30).map(p => isObj(p) ? pick({ name: str(40), type: str(20) }, p) : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined).filter(Boolean) : undefined,
     areas: v => Array.isArray(v) ? v.filter(isObj).slice(0, 300).map(a => pick({ name: str(80), lat: num, lon: num, total: num, min: num, minName: str(40), scores: x => Array.isArray(x) && x.length <= 30 && x.every(n => num(n) !== undefined) ? x.map(Number) : undefined }, a)).filter(a => a.total !== undefined) : undefined,
   };
@@ -164,7 +164,7 @@
   const dropReviews = ls => Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => { const { reviewTexts, ...rest } = v || {}; return [k, rest]; }));
   function sanitizeTrip(t) {
     if (!t) return t;
-    const { checkin, checkout, savedAt, ...rest } = t;
+    const { checkin, checkout, arrival, savedAt, ...rest } = t;
     return { ...rest, people: (t.people || []).map(p => ({ type: p?.type })), areas: (t.areas || []).map(({ minName, scores, ...a }) => a) };
   }
 

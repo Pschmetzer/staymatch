@@ -742,8 +742,8 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(tr.checkout || '')) return tr.checkout < ymdLocal(now);
     return !(+tr.savedAt > 0) || now.getTime() - tr.savedAt > 30 * 864e5;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas }) {
-    return { savedAt: Date.now(), city, checkin, checkout, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
+  function tripOf({ city, checkin, checkout, nights, budget, ppl, wishes, areas, arrival }) {
+    return { savedAt: Date.now(), city, checkin, checkout, arrival: arrival || undefined, nights, budget, people: ppl.map(p => cleanPerson(p)), wishes,
       areas: areas.map(a => {
         const j = a.group.scores.indexOf(a.group.min);
         return { name: a.name, lat: +a.lat.toFixed(5), lon: +a.lon.toFixed(5), total: a.group.total, min: a.group.min, scores: a.group.scores.slice(0, 30).map(x => Math.round(x)), minName: (ppl[j] && ppl[j].name) || null };

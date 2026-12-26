@@ -81,3 +81,13 @@ test('293: Touristensteuer zählt erst mit Haken, dann sinkt der Höchstpreis im
   assert.ok(links(w).every(q => q.get('price_max') === '200'), '630 / 1,05 / 3 Nächte');
   assert.match($('taxOut').textContent, /etwa 30 €.*bleiben 600 €/);
 });
+
+test('294: Landung plus Weg ergibt die Ankunft, mit Hinweis bei früh und spät; sie geht ans Plugin', dom, async () => {
+  const { w, $ } = await results('Wien', { before: w => { w.document.documentElement.dataset.staymatchExtension = '1'; } });
+  const set = (id, v) => { $(id).value = v; $(id).dispatchEvent(new w.Event('change', { bubbles: true })); };
+  set('flightLand', '10:00');
+  assert.match($('arrivalOut').textContent, /11:00.*ab 15 Uhr/);
+  set('flightLand', '23:30');
+  assert.match($('arrivalOut').textContent, /00:30.*spät/);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_trip')).arrival, '00:30');
+});

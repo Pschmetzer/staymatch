@@ -346,7 +346,7 @@ Ideen dazu:
 291. [x] 🟢 Erkennung von Fake-Inseraten/Betrugsmustern (Preis viel zu niedrig, neue Accounts, Zahlung außerhalb). (M) Status: PR (Zahlung außerhalb und neue Konten waren schon da; neu: auffällig billig bei kaum Bewertungen) [dc-task:0588720233]
 292. [x] 🟢 Hinweis auf lokale Regeln (Ferienwohnungs-Verbote, Touristensteuer). (S) Status: PR (Regel und Steuersatz für 18 Städte unter den Ergebnissen) [dc-task:3318925687]
 293. [x] 🟢 Touristensteuer in den Gesamtpreis einrechnen. (S) Status: PR (Haken im Viertel-Finder: Budget, Airbnb-Link und Hotelvergleich rechnen sie mit) [dc-task:3782775397]
-294. 🟢 Check-in-Zeit vs. Ankunftszeit des Flugs. (S)
+294. [x] 🟢 Check-in-Zeit vs. Ankunftszeit des Flugs. (S) Status: PR (Landezeit im Viertel-Finder; die Unterkunftsseite vergleicht mit dem Check-in des Inserats) [dc-task:3473385434]
 295. 🟢 Self-Check-in bevorzugen für späte Ankunft. (S)
 296. 🟢 Lärm-Check per Lage (Hauptstraße, über Bar). (M)
 297. 🟢 Etage/Aufzug für Leute mit viel Gepäck. (S)
