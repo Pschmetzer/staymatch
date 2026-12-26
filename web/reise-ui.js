@@ -64,9 +64,49 @@
   });
   renderRate();
 
-  // ---------- Zeilen auf den Ergebniskarten ----------
-  const ages = () => { const n = id => Math.max(0, Math.floor(+$(id).value || 0)); return { kids: n('kids'), babys: n('babys'), seniors: n('seniors') }; };
+  // ---------- Vor Ort: Plan für ein Viertel ----------
+  const planBox = document.createElement('section');
+  planBox.id = 'planBox'; planBox.className = 'card'; planBox.hidden = true; planBox.tabIndex = -1;
+  planBox.setAttribute('aria-labelledby', 'planH');
+  $('compare').before(planBox);
+  let planFor = null; // { area } des offenen Plans
   const places = d => d.extras ? d.pois.concat(d.extras) : d.pois;
+  const ages = () => { const n = id => Math.max(0, Math.floor(+$(id).value || 0)); return { kids: n('kids'), babys: n('babys'), seniors: n('seniors') }; };
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const osmLink = (text, href) => { const a = el('a', text, 'sub2'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  const placeLink = p => osmLink(window.StayMatch.placeName(p), `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}`);
+  // Ein Abschnitt des Plans; Titel als Überschrift
+  const section = title => { const s = document.createElement('div'); s.append(el('h4', title)); return s; };
+  const SLOT = { morning: t('Vormittag'), noon: t('Nachmittag'), evening: t('Abend'), late: t('Später') };
+  const KIND = { sight: t('Sehenswertes'), park: t('Park'), beach: t('Strand'), play: t('Für Kinder'), shop: t('Einkaufen'), sport: t('Sport'), food: t('Essen'), bar: t('Bar'), club: t('Club'), cafe: t('Café') };
+  function planDays(area, v, d) {
+    const days = T.dayPlan({ area, places: places(d), r: v.r, ppl: v.ppl, nights: A.nights(), ages: ages() });
+    const box = section(t('Aktivitäten je Tag'));
+    if (!days.length) box.append(el('p', t('Für dieses Viertel sind zu wenige Orte mit Namen eingetragen.'), 'muted'));
+    for (const day of days) {
+      const list = el('ul');
+      for (const s of day.slots) { const li = el('li'); li.append(`${SLOT[s.slot]} · ${KIND[s.kind]}: `, placeLink(s.place)); list.append(li); }
+      box.append(el('b', t('Tag {n}', { n: day.day })), list);
+    }
+    return box;
+  }
+  const SECTIONS = [planDays];
+  function renderPlan() {
+    const v = A.view(), d = A.data(), area = v && planFor && v.ranked.find(a => A.areaKey(a) === planFor);
+    planBox.hidden = !area;
+    planBox.replaceChildren();
+    if (!area) return;
+    const head = el('h3', t('Vor Ort: {name}', { name: area.name })); head.id = 'planH';
+    planBox.append(head, button(t('Plan schließen'), () => { const i = v.ranked.indexOf(area); planFor = null; renderPlan(); $('area-' + i)?.focus(); }),
+      ...SECTIONS.map(f => f(area, v, d)).filter(Boolean), el('p', t('Aus OpenStreetMap; Öffnungszeiten und Angaben bitte vor dem Besuch prüfen.'), 'muted'));
+  }
+  $('results').addEventListener('click', e => {
+    const b = e.target.closest('button[data-plan]'), v = A.view(), a = b && v && v.ranked[+b.dataset.plan];
+    if (!a) return;
+    planFor = A.areaKey(a); renderPlan(); planBox.focus({ preventScroll: true }); planBox.scrollIntoView({ block: 'start' });
+  });
+
+  // ---------- Zeilen auf den Ergebniskarten ----------
   function ageLine(f, best) {
     const bits = [];
     bits.push(f.loud ? t('abends kann es laut sein ({n} Bars und Clubs)', { n: f.bars }) : t('abends eher ruhig'));
@@ -81,7 +121,11 @@
     const v = A.view(), d = A.data();
     document.querySelectorAll('#results .agehint').forEach(el => el.remove());
     if (!v || !d) return;
-    v.ranked.forEach((a, i) => { const bar = $('area-' + i)?.querySelector('.actions'); if (bar && !bar.querySelector('[data-was]')) { const b = button(t('Wir waren dort'), null); b.dataset.was = i; bar.append(b); } });
+    v.ranked.forEach((a, i) => {
+      const bar = $('area-' + i)?.querySelector('.actions'); if (!bar || bar.querySelector('[data-was]')) return;
+      const plan = button(t('🗓️ Vor Ort planen'), null), was = button(t('Wir waren dort'), null);
+      plan.dataset.plan = i; was.dataset.was = i; bar.append(plan, was);
+    });
     const all = places(d), g = ages(), facts = v.ranked.map(a => T.ageFacts(a, all, v.r, g));
     const top = facts.length > 1 && facts[0] ? Math.max(...facts.map(f => f.score)) : -1;
     const winner = facts.findIndex(f => f && f.score === top);
@@ -91,6 +135,7 @@
       art.querySelector('.actions')?.before(el);
     });
   }
-  new MutationObserver(decorate).observe($('results'), { childList: true });
-  ['kids', 'babys', 'seniors'].forEach(id => $(id).addEventListener('input', decorate));
+  // Die Karten werden bei jeder Rechnung neu gezeichnet: Zeilen und offenen Plan nachziehen
+  new MutationObserver(() => { decorate(); renderPlan(); }).observe($('results'), { childList: true });
+  ['kids', 'babys', 'seniors', 'checkin', 'checkout'].forEach(id => $(id).addEventListener('input', () => { decorate(); renderPlan(); }));
 })();

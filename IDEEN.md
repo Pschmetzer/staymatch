@@ -300,7 +300,7 @@ Ideen dazu:
 
 ## 10. Features rund um Aktivitäten und Reise 🗺️
 
-251. 🟢 Aktivitäten-Plan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (M)
+251. ✅ 🟢 Aktivitäten-Plan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (M) Status: PR – „Vor Ort planen“ je Viertel: Vormittag, Nachmittag, Abend aus den geladenen Orten, passend zu Gruppe und Alter. [dc-task:2505963961]
 252. 🟢 Tagesroute zu Fuß zwischen Highlights. (M)
 253. 🟢 „Heute Abend“-Empfehlung: offene Bars in Laufweite der Unterkunft. (S)
 254. 🟢 Restaurant-Tipps für Gruppen (Tische für 5+, Reservierung). (M)

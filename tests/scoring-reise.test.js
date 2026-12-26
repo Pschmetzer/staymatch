@@ -117,3 +117,31 @@ test('Bewertung: nach der Reise wird gefragt, die Sterne werden gespeichert', do
   w.document.querySelector('#results a.btn').click();
   assert.equal(JSON.parse(w.localStorage.getItem('sm_visits')).length, 2);
 });
+
+const place = (name, dy, tags) => ({ name, lat: 41.4 + dy, lon: 2.16, tags });
+const BCN = [place('Museu', 0.001, { tourism: 'museum', wikidata: 1 }), place('Plaça', 0.002, { historic: 'monument' }), place('Platja', 0.01, { natural: 'beach' }),
+  place('Parc', 0.003, { leisure: 'park' }), place('Can Pep', 0.001, { amenity: 'restaurant' }), place('Bar Sol', 0.001, { amenity: 'bar' }), place('Sala', 0.002, { amenity: 'nightclub' }),
+  place('Zoo', 0.004, { tourism: 'zoo' }), place('Weit weg', 0.1, { tourism: 'museum' })];
+const AT = { name: 'Gràcia', lat: 41.4, lon: 2.16 };
+
+test('Tagesplan: Vormittag Sehenswertes, Nachmittag Strand, abends Bar; mit Kindern Zoo statt Bar', () => {
+  const party = [{ w: { party: 1, clubs: 0.2 } }];
+  const [d1, d2] = T.dayPlan({ area: AT, places: BCN, r: 800, ppl: party, nights: 2 });
+  assert.deepEqual(d1.slots.map(s => [s.slot, s.place.name]), [['morning', 'Museu'], ['noon', 'Platja'], ['evening', 'Can Pep'], ['late', 'Bar Sol']]);
+  assert.equal(d2.slots.find(s => s.slot === 'late').place.name, 'Sala');
+  const names = T.dayPlan({ area: AT, places: BCN, r: 800, ppl: party, nights: 9, ages: { kids: 1 } }).flatMap(d => d.slots.map(s => s.place.name));
+  assert.ok(names.includes('Zoo') && !names.includes('Bar Sol') && !names.includes('Sala') && !names.includes('Weit weg'));
+  assert.equal(new Set(names).size, names.length);
+});
+
+test('Vor Ort: Plan öffnet sich aus der Karte und zeigt Tage', dom, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  await search(w, 'Barcelona');
+  await tick(10);
+  w.document.querySelector('#results button[data-plan]').click();
+  assert.equal($('planBox').hidden, false);
+  assert.match($('planH').textContent, /^Vor Ort: /);
+  assert.match($('planBox').textContent, /Tag 1.*Vormittag · /);
+  [...$('planBox').querySelectorAll('button')].find(b => b.textContent === 'Plan schließen').click();
+  assert.equal($('planBox').hidden, true);
+});

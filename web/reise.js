@@ -86,7 +86,48 @@
   }
   const withTaste = (w, t) => !t || !t.n ? w : Object.fromEntries(Object.entries({ ...w }).map(([k, v]) => [k, Math.max(-1, Math.min(1, v + (t.w[k] || 0)))]));
 
-  const api = { cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
+  // ---------- Aktivitäten je Tag (Vormittag Sehenswertes, Nachmittag Strand oder Grün, Abend Essen und Bar) ----------
+  const DAYS_MAX = 5, BEACH_M = 4000;
+  const meanW = (ppl, k) => ppl.length ? ppl.reduce((x, p) => x + ((p.w || {})[k] || 0), 0) / ppl.length : 0;
+  // Orte mit Namen um das Viertel, je Ort nur einmal; bekannte (Wikidata) zuerst, dann die näheren
+  function around(area, places, r, ok) {
+    const seen = new Set();
+    return places.filter(p => p.name && p.tags && ok(p) && lib().distM(area, p) <= r)
+      .map(p => ({ p, d: lib().distM(area, p) }))
+      .sort((a, b) => (b.p.tags.wikidata ? 1 : 0) - (a.p.tags.wikidata ? 1 : 0) || a.d - b.d)
+      .map(x => x.p).filter(p => !seen.has(p.name) && seen.add(p.name));
+  }
+  const is = (key, ...values) => p => values.includes(p.tags[key]);
+  const either = (...tests) => p => tests.some(f => f(p));
+  const SIGHT = either(is('tourism', 'attraction', 'museum', 'gallery', 'viewpoint'), is('historic', 'monument', 'castle', 'memorial', 'ruins'));
+  const PARK = is('leisure', 'park', 'garden');
+  // ages wie bei ageFacts. Ergebnis: [{ day, slots: [{ slot, kind, place }] }], ohne doppelte Orte; leere Zeitfenster fallen weg.
+  function dayPlan({ area, places, r, ppl, nights = 1, ages = {} }) {
+    const near = Math.max(r, 800) * 1.5, kids = !!(ages.kids || ages.babys), seniors = !!ages.seniors;
+    const used = new Set();
+    const pool = (ok, radius = near) => around(area, places, radius, ok);
+    const sights = pool(SIGHT), parks = pool(PARK), food = pool(is('amenity', 'restaurant'));
+    const beach = pool(is('natural', 'beach'), BEACH_M), play = pool(either(is('leisure', 'playground'), is('tourism', 'zoo', 'theme_park')));
+    const shop = pool(either(is('shop', 'mall', 'department_store'), is('amenity', 'marketplace'))), sport = pool(is('leisure', 'sports_centre'));
+    const cafes = pool(is('amenity', 'cafe')), bars = pool(is('amenity', 'bar', 'pub', 'biergarten')), clubs = pool(is('amenity', 'nightclub'));
+    const take = list => { const p = list.find(x => !used.has(x.name)); if (p) used.add(p.name); return p; };
+    const first = options => { for (const [kind, list] of options) { const place = take(list); if (place) return { kind, place }; } return null; };
+    const nightlife = !kids && meanW(ppl, 'party') > 0.2, clubbing = !kids && !seniors && (meanW(ppl, 'clubs') > 0.3 || meanW(ppl, 'party') > 0.7);
+    const days = [];
+    for (let day = 1; day <= Math.max(1, Math.min(DAYS_MAX, Math.floor(nights) || 1)); day++) {
+      const morning = first([['sight', sights], ['park', parks]]);
+      const extra = [...(kids ? [['play', play]] : []), ...(meanW(ppl, 'shop') >= 0.3 ? [['shop', shop]] : []), ...(meanW(ppl, 'sport') >= 0.3 ? [['sport', sport]] : [])];
+      // Strand jeden zweiten Tag, dazwischen das, was die Gruppe sonst sucht
+      const noon = first(day % 2 ? [['beach', beach], ...extra, ['park', parks], ['sight', sights]] : [...extra, ['park', parks], ['beach', beach], ['sight', sights]]);
+      const dinner = first([['food', food]]);
+      const later = clubbing && day === 2 ? first([['club', clubs], ['bar', bars]]) : nightlife ? first([['bar', bars]]) : first([['cafe', cafes]]);
+      const slots = [['morning', morning], ['noon', noon], ['evening', dinner], ['late', kids ? null : later]].filter(x => x[1]).map(([slot, x]) => ({ slot, ...x }));
+      if (slots.length) days.push({ day, slots });
+    }
+    return days;
+  }
+
+  const api = { around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
   root.StayMatchTrip = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
