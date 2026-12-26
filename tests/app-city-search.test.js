@@ -28,3 +28,24 @@ test('R5-30: Rückfallstand schreibt Favoriten nicht um, Hinweis bleibt beim Tip
   assert.match(app, /if \(!staleNote\) migrateKeys\(lastData\)/);
   assert.match(app, /lastData\.staleNote/);
 });
+
+const { bootApp, search, hasDom } = require('./helpers/app-dom.js');
+
+test('Cache je OSM-ID: abweichende Bounding-Box derselben Stadt lädt nicht doppelt', { skip: !hasDom && 'jsdom fehlt' }, async () => {
+  let shift = 0, overpass = 0;
+  const json = v => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => v, text: async () => JSON.stringify(v) });
+  const w = bootApp({ fetch: async u => {
+    if (u.includes('nominatim')) {
+      shift += 0.002;
+      return json([{ osm_type: 'relation', osm_id: 62422, lat: '52.5', lon: '13.4', importance: 0.8, addresstype: 'city', display_name: 'Testheim, Deutschland', boundingbox: [52.45 + shift, 52.55 + shift, 13.3, 13.5].map(String) }]);
+    }
+    if (u.includes('interpreter')) { overpass++; return { ok: true, status: 200, headers: { get: () => null }, text: async () => '@lat|@lon\n' }; }
+  } });
+  await search(w, 'Testheim');
+  const keys = () => Object.keys(w.localStorage).filter(k => k.startsWith('sm_osm4_'));
+  assert.deepEqual(keys(), ['sm_osm4_relation/62422']);
+  const first = overpass;
+  await search(w, 'Testheim, Deutschland');
+  assert.equal(overpass, first, 'zweite Suche kommt aus dem Speicher');
+  assert.deepEqual(keys(), ['sm_osm4_relation/62422']);
+});

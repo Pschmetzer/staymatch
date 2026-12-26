@@ -760,7 +760,8 @@ async function run(pick, auto) {
       }
       geo = geoFrom(res);
       previewMap(geo); // Karte zeigt schon die Stadt, während die Orte laden
-      const cacheKey = CACHE + geo.bbox.map(x => x.toFixed(3)).join(',');
+      // Schlüssel je OSM-Objekt: „Berlin“ und „Berlin, Deutschland“ teilen sich einen Eintrag, auch wenn die Bounding-Box leicht abweicht
+      const cacheKey = CACHE + (res.osm_type && res.osm_id ? `${res.osm_type}/${res.osm_id}` : geo.bbox.map(x => x.toFixed(3)).join(','));
       const hit = cacheGet(cacheKey);
       rows = hit && hit.rows; if (hit) at = hit.t;
       let oldHit = null; // älterer Stand desselben Ortes: Rückfall, wenn die Abfrage scheitert
