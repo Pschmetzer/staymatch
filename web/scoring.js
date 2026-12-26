@@ -600,6 +600,28 @@
     if (rest.every(x => COUNTRY_WORDS.has(x))) out.push(n(full.split(',')[0]), n(noParen.split(',')[0]));
     return [...new Set(out)].filter(Boolean);
   }
+  // Tippfehler („Barcelno“): nächster Name der Vorab-Städte, sonst null. Ein Buchstabendreher zählt als ein Fehler.
+  // Erst ab 4 Zeichen, ab 8 sind zwei Fehler erlaubt.
+  const SPELLING = { zurich: 'Zürich', zuerich: 'Zürich', brussel: 'Brüssel', bruessel: 'Brüssel', malaga: 'Málaga' };
+  function editDistance(a, b) {
+    let two, one = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(one[j] + 1, row[j - 1] + 1, one[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], two[j - 2] + 1);
+      }
+      two = one; one = row;
+    }
+    return one[b.length];
+  }
+  function suggestCity(input, names) {
+    const q = C.normCity(String(input).split(',')[0]);
+    if (q.length < 4 || names.includes(q)) return null;
+    let best = null, dist = q.length < 8 ? 2 : 3;
+    for (const n of names) { const d = editDistance(q, n); if (d < dist) { best = n; dist = d; } }
+    return best && (SPELLING[best] || best.replace(/(^|[ -])(\p{L})/gu, (m, s, c) => s + c.toUpperCase()));
+  }
   // Land (Kleinbuchstaben-ISO) der Vorab-Städte für die Airbnb-Domain
   const CITY_COUNTRY = { wien: 'at', vienna: 'at', barcelona: 'es', madrid: 'es', lissabon: 'pt', lisboa: 'pt', lisbon: 'pt', berlin: 'de', prag: 'cz', praha: 'cz', prague: 'cz', amsterdam: 'nl', paris: 'fr', budapest: 'hu', rom: 'it', roma: 'it', rome: 'it' };
   function cityCountry(s) { return cityKeys(s).map(k => Object.hasOwn(CITY_COUNTRY, k) ? CITY_COUNTRY[k] : null).find(Boolean) || null; }
@@ -932,7 +954,7 @@
     </article>`;
   }
 
-  root.StayMatch = { refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, overpassWait, parseOverpassStatus, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, suggestCity, overpassFetch, overpassWait, parseOverpassStatus, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

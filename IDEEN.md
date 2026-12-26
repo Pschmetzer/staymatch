@@ -1022,7 +1022,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 845. 🟠 Offline erkennen (`navigator.onLine`) und vor der Suche klar sagen. (S)
 846. [x] 🟠 Overpass-Status vorab abfragen (`/api/status`) und die Wartezeit schätzen. (S) [dc-task:3679081040] Status: PR. Der Viertel-Finder fragt parallel zur Abfrage /api/status und nennt die Wartezeit, wenn kein Platz frei ist.
 847. [x] 🟠 Scheitert die Abfrage, ältere gespeicherte Daten der Stadt anbieten („von vor 3 Tagen“) statt nichts. (S) [dc-task:2852099534] Schon auf main: scheitert die Abfrage, zeigt web/app.js bis zu 30 Tage alte gespeicherte Daten mit „Wir zeigen gespeicherte Daten vom {Datum}“ (Vorab-Städte brauchen keine Abfrage).
-848. 🟠 Tippfehler bei Städten abfangen („Barcelno“ → „Barcelona?“), zumindest für die Vorab-Städte. (S)
+848. [x] 🟠 Tippfehler bei Städten abfangen („Barcelno“ → „Barcelona?“), zumindest für die Vorab-Städte. (S) [dc-task:3225211896] Status: PR. „Meintest du …?“ für die Vorab-Städte, nur wenn kein gefundener Ort so heißt wie getippt.
 849. 🟠 Leerer Tab „Gefällt mir“ im Popup: kurz erklären, wo man 👍 setzt. (S)
 
 ## W. Inhalte je Stadt 🗺️
