@@ -102,7 +102,7 @@
     '{n} Spielplatz mit Café daneben': '{n} playground with a café next to it',
     '{n} Spielplätze mit Café daneben': '{n} playgrounds with a café next to them',
     'Markt {d} m{name}, Öffnungstage bitte vor Ort prüfen': 'Market {d} m{name}, please check opening days on site',
-    'Ruhe-Schätzung {q}/100 aus Bars und Clubs im Umkreis und Nähe zum Zentrum. Straßen- und Bahnlärm kennen wir nicht.': 'Quietness estimate {q}/100 based on bars and clubs nearby and distance to the centre. We do not know about road and rail noise.',
+    'Ruhe-Schätzung {q}/100 aus Bars und Clubs (im Umkreis und bis 300 m) und Nähe zum Zentrum. Straßen- und Bahnlärm kennen wir nicht.': 'Quietness estimate {q}/100 based on bars and clubs (in range and within 300 m) nearby and distance to the centre. We do not know about road and rail noise.',
     'Beim Ruhig-Typ zählt sie zu 35 % in den Wert.': 'For the quiet type it counts for 35 % of the score.',
     'Bahn ≈ {m} Min.': 'Station ≈ {m} min',
     '(Rad ≈ {m} Min.)': '(bike ≈ {m} min)',
