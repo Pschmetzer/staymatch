@@ -19,7 +19,7 @@ test('R5-169: Karten nach Passt-Wert sortiert, Nein-Karten ausgeblendet, beides 
   await chrome.storage.local.set({ settings: {} });
   await until(() => cardOf(doc, '222').style.display === '');
   assert.equal(cardOf(doc, '222').style.order, '');
-  assert.equal(cardOf(doc, '222').style.opacity, '0.45', 'ohne Ausblenden wird wieder abgedunkelt');
+  assert.equal(cardOf(doc, '222').firstElementChild.style.opacity, '0.45', 'ohne Ausblenden wird wieder abgedunkelt');
 });
 
 test('R5-170: Kurse fest, Budget wird in die Währung der Seite umgerechnet', { skip }, async () => {

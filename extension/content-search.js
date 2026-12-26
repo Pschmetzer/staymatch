@@ -827,6 +827,14 @@
     b.style.top = measured ? `${Math.round(r.bottom - card.getBoundingClientRect().top - 12)}px` : '48px';
     b.style.transform = measured ? 'translateY(-100%)' : '';
   }
+  // Ausgrauen ohne die Plakette: Deckkraft an der ganzen Karte nähme ihr den Kontrast. Zurückgesetzt wird nur, was wir selbst gesetzt haben.
+  function dimCard(card, badge, opacity) {
+    for (const el of card.children) {
+      if (el === badge) continue;
+      if (opacity) { el.style.opacity = opacity; el.dataset.smDim = '1'; }
+      else if (el.dataset.smDim) { el.style.opacity = ''; delete el.dataset.smDim; }
+    }
+  }
   let resizeFrame = 0;
   const onResize = () => { if (!SMC.alive()) return; cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(applyBadges); };
   window.addEventListener('resize', onResize);
@@ -840,13 +848,13 @@
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id);
       let b = card.querySelector('[data-staymatch-badge]');
-      if (!l || !settings.showBadges) { b?.remove(); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
+      if (!l || !settings.showBadges) { b?.remove(); dimCard(card, b, ''); card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
       if (!b) {
         b = h('div', { 'data-staymatch-badge': '1', 'data-staymatch': '1' });
         if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
         card.appendChild(b);
       }
-      const s = l.rank.score;
+      const s = l.rank.score, unfit = R.unfitShort(l);
       const bg = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' }[R.scoreLevel(s)]; // weiße Schrift: mindestens 4,5:1
       b.style.cssText = `position:absolute;left:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
       placeBadge(card, b);
@@ -888,7 +896,7 @@
       // R6-69: Rolle und Name, sonst liest der Screenreader nur eine Zahl ohne Zusammenhang (anklickbar: button, sonst note)
       b.setAttribute('role', settings.scoreOnly ? 'note' : 'button');
       b.setAttribute('aria-label', [t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
-      card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
+      dimCard(card, b, l.rank.disliked ? '0.45' : unfit || !passes(l) ? '0.35' : '');
     }
     arrangeCards(byId);
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)
@@ -955,7 +963,7 @@
   SMC.onStop(() => {
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibility);
-    for (const b of document.querySelectorAll('[data-staymatch-badge]')) b.remove(); // Klick darauf liefe ins Leere
+    for (const b of document.querySelectorAll('[data-staymatch-badge]')) { dimCard(b.parentElement, b, ''); b.remove(); } // Klick darauf liefe ins Leere
   });
 
   // R6-44: nach ✕ aus dem gelesenen Stand wieder aufbauen, aufgeklappt
