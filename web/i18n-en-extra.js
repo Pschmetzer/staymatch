@@ -14,6 +14,12 @@
     'Faustregel: Ab vier Leuten ist eine Wohnung oft günstiger als mehrere Zimmer.': 'Rule of thumb: from four people up, an apartment is often cheaper than several rooms.',
     'Faustregel: Zu zweit oder allein ist ein Hotel oft ähnlich teuer oder günstiger.': 'Rule of thumb: for one or two people, a hotel often costs about the same or less.',
     // app-stay.js: Unterkunft und Kosten (IDEEN 286 bis 295)
+    'Keine Touristensteuer bekannt.': 'No tourist tax known.',
+    'Touristensteuer: etwa {p} % vom Unterkunftspreis.': 'Tourist tax: about {p}% of the accommodation price.',
+    'Touristensteuer: etwa {p} € je Erwachsenem und Nacht.': 'Tourist tax: about €{p} per adult per night.',
+    'Berechnet für höchstens {n} Nächte.': 'Charged for {n} nights at most.',
+    'Regeln vor Ort': 'Local rules',
+    'Frag im Zweifel nach der Registriernummer und prüfe die Seite der Stadt: Regeln ändern sich oft.': 'If in doubt, ask for the registration number and check the city’s website: rules change often.',
     'Last-Minute: Anreise heute': 'Last minute: arrival today',
     'Last-Minute: Anreise morgen': 'Last minute: arrival tomorrow',
     'Last-Minute: Anreise in {n} Tagen': 'Last minute: arrival in {n} days',

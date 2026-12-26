@@ -96,6 +96,19 @@
   box.addEventListener('change', e => { if (e.target.id === 'lmInstant') { instant = e.target.checked; A.refreshLinks(); } });
   ['checkin', 'checkout', 'flexOn'].forEach(id => $(id).addEventListener('change', () => { if (A.view()) { render(); A.refreshLinks(); } }));
 
+  // ---------- 292: Regeln vor Ort ----------
+  const pctText = n => n.toLocaleString(I.locale());
+  function taxText(x) {
+    if (!x) return t('Keine Touristensteuer bekannt.');
+    const main = x.pct ? t('Touristensteuer: etwa {p} % vom Unterkunftspreis.', { p: pctText(x.pct) }) : t('Touristensteuer: etwa {p} € je Erwachsenem und Nacht.', { p: pctText(x.pp) });
+    return x.cap ? `${main} ${t('Berechnet für höchstens {n} Nächte.', { n: x.cap })}` : main;
+  }
+  function rulesHtml(c) {
+    if (!c || !c.rule) return '';
+    const head = t('Regeln vor Ort'), ask = t('Frag im Zweifel nach der Registriernummer und prüfe die Seite der Stadt: Regeln ändern sich oft.');
+    return `<div id="localRules"><p><b>⚖️ ${head}</b></p><p>${esc(c.rule[I.locale() === 'de' ? 'de' : 'en'])}</p><p>${esc(taxText(c.tax))}</p><p class="hint">${ask}</p></div>`;
+  }
+
   function render() {
     const v = A.view(), d = A.data();
     if (!v || !d || !v.ranked.length) { box.innerHTML = ''; return; }
@@ -105,7 +118,7 @@
     if (state.city !== key) { state.city = key; state.hotel = null; state.flat = null; } // andere Stadt: eigene Preise verwerfen
     if (c && state.hotel == null) state.hotel = c.hotel;
     const open = [...box.querySelectorAll('details[open]')].map(x => x.id);
-    const parts = [lastMinuteHtml(), costHtml(c), compareHtml(c)].filter(Boolean);
+    const parts = [lastMinuteHtml(), rulesHtml(c), costHtml(c), compareHtml(c)].filter(Boolean);
     const note = c ? t('Grobe Richtwerte (Stand {year}), nicht gemessen und ohne Gewähr.', { year: esc(values.stand) }) : '';
     const head = t('Unterkunft und Kosten'), foot = note ? `<p class="hint">${note}</p>` : '';
     box.innerHTML = `<div class="card"><h3>${head}</h3>${parts.join('')}${foot}</div>`;

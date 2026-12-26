@@ -344,7 +344,7 @@ Ideen dazu:
 289. [x] 🟢 Booking.com-/Vrbo-Ergebnisse parallel. (M) Status: Such-Links auf beide Portale im offenen PR #297 (IDEEN 122); das Auslesen ihrer Ergebnisse im Plugin ist der eigene Punkt IDEEN 397 [dc-task:0877511806]
 290. [x] 🟢 „Last-Minute“-Modus. (M) Status: PR (Anreise in höchstens 7 Tagen: Hinweise und Sofortbuchung im Airbnb-Link; das Plugin nannte Last-Minute-Rabatte schon) [dc-task:4288398745]
 291. [x] 🟢 Erkennung von Fake-Inseraten/Betrugsmustern (Preis viel zu niedrig, neue Accounts, Zahlung außerhalb). (M) Status: PR (Zahlung außerhalb und neue Konten waren schon da; neu: auffällig billig bei kaum Bewertungen) [dc-task:0588720233]
-292. 🟢 Hinweis auf lokale Regeln (Ferienwohnungs-Verbote, Touristensteuer). (S)
+292. [x] 🟢 Hinweis auf lokale Regeln (Ferienwohnungs-Verbote, Touristensteuer). (S) Status: PR (Regel und Steuersatz für 18 Städte unter den Ergebnissen) [dc-task:3318925687]
 293. 🟢 Touristensteuer in den Gesamtpreis einrechnen. (S)
 294. 🟢 Check-in-Zeit vs. Ankunftszeit des Flugs. (S)
 295. 🟢 Self-Check-in bevorzugen für späte Ankunft. (S)

@@ -61,3 +61,10 @@ test('290: Anreise in Kürze schaltet Last-Minute ein, der Airbnb-Link verlangt 
   setDates(w, 60, 63);
   assert.equal($('lastMinute'), null);
 });
+
+test('292: Regeln und Touristensteuer der Stadt; jede Stadt hat eine Regel auf Deutsch und Englisch', dom, async () => {
+  for (const [k, c] of Object.entries(values.cities)) assert.ok(c.rule.de && c.rule.en && (c.tax === null || c.tax.pp > 0 || c.tax.pct > 0), k);
+  const { $ } = await results();
+  assert.match($('localRules').textContent, /Wohnzonen/);
+  assert.match($('localRules').textContent, /etwa 5 % vom Unterkunftspreis/);
+});
