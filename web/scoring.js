@@ -75,7 +75,7 @@
   // R6-298: „lieber nicht“ schließt nichts aus, zieht aber bei „zu viel“ Punkte ab. „Zu viel“ wie beim Veto: norm.crowd (Anzahlen, setzt annotateCentre)
   const SOFT_POINTS = 15, SOFT_MAX = 30;
   const softHits = (norm, p) => ((p && p.soft) || []).filter(k => norm.crowd ? (norm.crowd[k] || 0) >= vetoLimit(k, norm.r) : (norm[k] || 0) >= VETO_LIMIT);
-  // Lärmabzug für Chill-Typen (bis NOISE_POINTS): Hauptstraßen und Gleise. „Ruhig“ hat sie schon in der Ruhe-Schätzung, eigene Regler gelten wie gestellt.
+  // Lärmabzug für Chill-Typen (bis NOISE_POINTS): Hauptstraßen, Gleise, Baustellen (I-650). „Ruhig“ hat sie schon in der Ruhe-Schätzung, eigene Regler gelten wie gestellt.
   const NOISE_POINTS = 10;
   const noisePenalty = (norm, p) => (norm.noise && p && !p.custom && (p.type === 'chill' || p.type2 === 'chill') ? Math.round(NOISE_POINTS * norm.noise * (p.type === 'chill' ? (p.type2 ? 100 - (p.mix || 50) : 100) : (p.mix || 50)) / 100) : 0);
   // Hangneigung (I-649): Abzug, wenn die Gruppe „Wenig Treppen“ wünscht (p.hill). Bis SLOPE_FLAT % nichts, ab SLOPE_STEEP % voll.
@@ -236,7 +236,7 @@
       if (a.nearNorm) Object.defineProperty(a.norm, 'near', { value: a.nearNorm, enumerable: false, configurable: true, writable: true }); // „stört mich“ aus dem engen Umkreis
       if (a.counts) Object.defineProperty(a.norm, 'crowd', { value: a.counts, enumerable: false, configurable: true, writable: true });
       Object.defineProperty(a.norm, 'r', { value: r, enumerable: false, configurable: true, writable: true });
-      // Straßen und Gleise am Viertelpunkt (Spalte noise: 1..101, nur in vorab geladenen Städten), 0..1
+      // Straßen, Gleise und Baustellen am Viertelpunkt (Spalte noise: 1..101, nur in vorab geladenen Städten), 0..1
       if (a.noise) Object.defineProperty(a.norm, 'noise', { value: (a.noise - 1) / 100, enumerable: false, configurable: true, writable: true });
       if (a.slope != null) Object.defineProperty(a.norm, 'slope', { value: a.slope, enumerable: false, configurable: true, writable: true });
       Object.defineProperty(a.norm, 'quiet', { value: quietScore(a) / 100, enumerable: false, configurable: true, writable: true });
@@ -390,7 +390,7 @@
   // Wie setzt sich der Wert einer Person zusammen? Punkte je Kategorie (positiv hilft, negativ stört).
   // Die Summe ist genau der Wert: erst ungerundet, dann nach größtem Rest verteilt. score/person: angezeigter Wert und Person (Ruhe-Anteil, „lieber nicht“).
   const softLabel = k => t('Lieber nicht: {label}', { label: cl(k) });
-  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise)'), hillLabel = () => t('Steigungen'); // außerhalb von breakdown, dort heißt eine Variable t
+  const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise, Baustellen)'), hillLabel = () => t('Steigungen'); // außerhalb von breakdown, dort heißt eine Variable t
   function breakdown(norm, weights, score, person) {
     let t = 0, neg = 0, sp = 0;
     const use = Object.entries(weights).filter(([k]) => k !== norm.noData);

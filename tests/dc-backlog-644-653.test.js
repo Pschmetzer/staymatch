@@ -68,3 +68,15 @@ test('I-649: Steigungen zählen nur mit dem Wunsch „Wenig Treppen“', async (
   assert.deepEqual(r.rows.map(x => x[4]), [11, '']);
   assert.equal(globalThis.StayMatchCore.splitRows([{ lat: '38.7', lon: '-9', place: 'suburb', name: 'Alfama', slope: 11 }], SM.categoriesOf).areas[0].slope, 10);
 });
+
+test('I-650: Baustellen zählen in den Lärmwert (Vorab-Abruf)', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const q = D.enrichQuery([1, 2, 3, 4]);
+  assert.match(q, /way\["highway"="construction"\]/); assert.match(q, /nwr\["landuse"="construction"\]/);
+  const fields = ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'wikidata'], rows = [[41, 2, 'suburb', 'A', '', '', '']];
+  const noise = els => { const r = D.applyEnrichment(fields, rows, els); return r.rows[0][r.fields.indexOf('noise')]; };
+  const site = { tags: { landuse: 'construction' }, center: { lat: 41.0005, lon: 2 } };
+  assert.equal(noise([site]), 31);
+  assert.equal(noise([site, { tags: { highway: 'construction' }, geometry: [{ lat: 41, lon: 1.9995 }, { lat: 41, lon: 2.0005 }] }]), 39);
+  assert.equal(noise([{ tags: { landuse: 'construction' }, center: { lat: 41.01, lon: 2 } }]), 1);
+});

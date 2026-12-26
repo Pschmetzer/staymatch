@@ -137,6 +137,7 @@ export function markCoast(fields, rows) {
 const PARK_FILL = 0.6; // grob: Anteil der Bounding-Box, den ein Park füllt
 const NOISE_M = 200; // Umkreis um den Viertelpunkt, in dem Straßen und Gleise zählen
 const NOISE_FULL = 1000; // so viele Meter Hauptstraße/Gleis im Umkreis = lauteste Stufe (100)
+const SITE_M = 300; // eine Baustellenfläche (landuse=construction) im Umkreis zählt wie so viele Meter Straße (I-650)
 const mLat = 111320;
 const mLon = lat => mLat * Math.cos(lat * Math.PI / 180);
 
@@ -144,7 +145,8 @@ export function enrichQuery(bbox) {
   const b = bbox.map(x => x.toFixed(4)).join(',');
   return `[out:json][timeout:90];
 nwr["leisure"~"^(park|garden)$"](${b});out tags bb;
-(way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b}););out tags geom;
+(way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b});way["highway"="construction"](${b}););out tags geom;
+nwr["landuse"="construction"](${b});out tags center;
 nwr["amenity"~"^(bar|pub|biergarten|nightclub)$"]["opening_hours"](${b});out tags center;
 way["natural"="coastline"](${b});out tags center 5;`;
 }
@@ -192,6 +194,7 @@ export function applyEnrichment(fields, rows, elements, sitelinks = {}) {
       if (m2 > (parks.get(k) || 0)) parks.set(k, m2);
     }
     if (BAR_AMENITIES.includes(t.amenity) && opensLate(t.opening_hours)) late.add(posKey(p.lat, p.lon));
+    if (t.landuse === 'construction' && p.lat != null) segs.push([p.lat, p.lon, SITE_M]);
     if ((t.highway || t.railway === 'rail') && e.geometry) for (let i = 1; i < e.geometry.length; i++) {
       const a = e.geometry[i - 1], c = e.geometry[i], len = C.distM(a, c);
       // lange Geraden (Gleise) in Stücke von höchstens 50 m teilen, sonst zählt die Lage der Mitte für alles
