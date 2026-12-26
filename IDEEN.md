@@ -521,7 +521,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 424. 🟠 Nachtleben nach Öffnungszeiten gewichten (Bars bis 2 Uhr zählen mehr als Cafés mit Bar-Tag). (M)
 425. 🟠 Lärm als Abzug: Nähe zu Clubs, Bahngleisen, Hauptstraßen (OSM-`highway=primary`) für Ruhe-Typen. (M)
 426. 🟠 Hotspot-Abzug: so viele Touristen-Läden, dass Locals fehlen (Typ „Locals“). (L)
-427. 🟡 (teils: Familie, Natur und Kultur gebaut; Shopping und Sport brauchen neue OSM-Abfragen und Daten, offen) 🟠 Typ „Familie“, „Kultur“, „Shopping“, „Natur“, „Sport“ ergänzen (je ein Gewichtsprofil). (S)
+427. [x] 🟠 Typ „Familie“, „Kultur“, „Shopping“, „Natur“, „Sport“ ergänzen (je ein Gewichtsprofil). (S) Status: auf main – alle fünf Typen mit Gewichtsprofil in shared/core.js; Einkaufs- und Sportorte stecken in Abfrage und Vorab-Daten [dc-task:3821900774]
 428. ✅ (Runde 4: Regler −10…+10 je Kategorie pro Person, in Link und Speicher) 🟠 Eigene Schieberegler je Person statt fester Typen. (M)
 429. 🟡 (Runde 4: über die Regler möglich, aber keine Prozentmischung zweier Typen) 🟠 Mischtypen („60 % Party, 40 % Sightseeing“). (S)
 430. ✅ (Runde 4: „Nie“-Häkchen je Kategorie schließt Viertel aus) 🟠 Hartes Veto: „Auf keinen Fall Partymeile“ schließt Viertel aus. (S)
