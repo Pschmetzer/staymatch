@@ -221,6 +221,19 @@ const siteHead = lang => {
 <header class="site"><nav aria-label="${de ? 'Hauptnavigation' : 'Main navigation'}"><a class="logo" href="${de ? '/' : '/en'}"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></li><li><a href="${de ? '/staedte' : '/en/cities'}">${de ? 'Städte' : 'Cities'}</a></li></ul></nav></header>`;
 };
 
+// Stadt-Patenschaften (R7-733): scripts/city-patrons.json, { "<stadt>": { "name": "…", "since": "JJJJ-MM" } }.
+// Eintragen nur mit Einverständnis aus dem Issue „Stadt-Patenschaft“.
+const PATRONS = JSON.parse(readFileSync(path.join(root, 'scripts', 'city-patrons.json'), 'utf8'));
+const PATRON_URL = 'https://github.com/Pschmetzer/staymatch/issues/new?template=stadt-pate.yml';
+function patronHtml(key, name, ctx, lang) {
+  const p = (ctx.patrons || PATRONS)[key], de = lang === 'de';
+  if (p) {
+    const [y, m] = p.since.split('-');
+    return `<p id="pate">${de ? `Die Daten zu ${esc(name)} prüft ehrenamtlich <b>${esc(p.name)}</b> (Patenschaft seit ${m}.${y}).` : `<b>${esc(p.name)}</b> volunteers to check the data for ${esc(name)} (since ${y}-${m}).`}</p>`;
+  }
+  return `<p id="pate">${de ? `Du kennst ${esc(name)} gut? <a href="${PATRON_URL}" rel="noopener">Stadt-Patenschaft übernehmen</a>: Daten prüfen und mit Namen auf dieser Seite stehen.` : `Know ${esc(name)} well? <a href="${PATRON_URL}" rel="noopener" hreflang="de">Become its city patron (form in German)</a>: check the data and have your name on this page.`}</p>`;
+}
+
 // ctx.cities: alle Stadtseiten [{ slug, name }] für die Querverlinkung
 export function renderPage(file, d, ctx = {}) {
   const key = slug(file), name = d.city, url = `${BASE}/staedte/${key}`;
@@ -303,7 +316,8 @@ ${weightsTable('de')}
 <p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>.</p></section>
 <section id="daten"><h2>Datenquelle und Grenzen</h2>
 <p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p>
-${transparency(d, r, 'de')}</section>
+${transparency(d, r, 'de')}
+${patronHtml(key, name, ctx, 'de')}</section>
 ${nbHtml(key, ctx, 'de')}
 <nav id="staedte" aria-label="Weitere Städte"><h2>Weitere Städte</h2>
 <p><a href="/staedte">Alle Städte im Überblick</a></p>
@@ -416,7 +430,8 @@ ${weightsTable('en')}
 <p>The same calculation powers the <a href="/en/app?c=${encodeURIComponent(name)}">neighborhood finder</a>, with a group and your own wishes. To weigh several cities side by side: <a href="/en/compare">compare cities</a>.</p></section>
 <section id="daten"><h2>Data source and limits</h2>
 <p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p>
-${transparency(d, r, 'en')}</section>
+${transparency(d, r, 'en')}
+${patronHtml(key, name, ctx, 'en')}</section>
 ${nbHtml(key, ctx, 'en')}
 <nav id="staedte" aria-label="More cities"><h2>More cities</h2>
 <p><a href="/en/cities">All cities at a glance</a></p>

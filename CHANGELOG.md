@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Stadt-Patenschaften (R7-733)
+- Jede Stadtseite lädt ein, die Daten der Stadt ehrenamtlich zu prüfen. Wer das übernimmt, steht mit Namen auf der Seite.
+
 ### Viertel-Finder: vor Ort nachsehen, weitere Interessen (IDEEN 766 bis 773 und 784)
 - Neu unter „Vor Ort nachsehen“: Craft-Beer, Weinbars und Weinläden, Kaffee: Cafés mit Schwerpunkt Kaffee, Street-Art, Architektur und Denkmalschutz, Vintage und Second Hand, Plattenläden und Buchläden, Brettspiel- und Spielecafés, Anteil der Radwege
 
@@ -108,6 +111,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: „Hier merken“ speichert eine Unterkunft von jeder Seite mit selbst eingetragenem Preis (neue Berechtigung „activeTab“).
 - Zum Selbstbauen: Lesezeichen für Safari und Handy sowie ein Userscript.
 - Viertel-Finder: Liegt ein Montag in eurer Reise, steht dabei, wie viele Museen dann zu haben.
+
 ## [Unveröffentlicht] - 2026-12-26
 
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)

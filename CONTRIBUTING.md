@@ -52,6 +52,12 @@ Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run s
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.
 
+## Schutz für `main` (für Betreuende)
+
+`.github/rulesets/main.json` ist die Vorlage: PR Pflicht, `check (22)` und `check (24)` grün, kein Force-Push, kein Löschen. Die Datei allein schützt nichts. Aktivieren: **Settings → Rules → Rulesets → New ruleset → Import a ruleset**.
+
+Erst aktivieren, wenn die CI auf Pull Requests wieder läuft und grün ist. Ohne Lauf wartet jeder PR ewig auf die Pflicht-Checks. Das gilt auch für den PR aus „Städtedaten auffrischen“: Mit `GITHUB_TOKEN` geöffnete PRs starten keine CI (PR schließen und von Hand wieder öffnen).
+
 ## Städtedaten aktualisieren (für Betreuende)
 
 Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus OpenStreetMap. Auffrischen höchstens alle paar Wochen; die Overpass-Server sind freiwillig betrieben, und jeder Lauf vergrößert die Git-Historie um ca. 2 MB.
@@ -65,6 +71,10 @@ Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus
 6. `npm run cities` erledigt Schritt 2 und 6 in einem (einzelne Städte: `npm run cities -- Rom`). Von Hand: Stadtseiten (`web/staedte/`, `web/en/cities/`), Übersichten (`web/staedte.html`, `web/en/cities.html`) und `web/sitemap.xml` neu erzeugen: `node scripts/build-city-pages.mjs`. Neue Stadt: englischen Namen in `EN` (`scripts/build-city-pages.mjs`), Kachel in `web/index.html` und `web/en.html`, Alias in `web/404.html` und bei Bedarf Weiterleitungen in `web/vercel.json`.
 7. `npm test && npm run check` (enthält `check:data`: Schema, Viertel-Typen, Alter, Brotli-Größe, und `check:pages`: Seiten sind aktuell).
 8. PR mit dem Änderungsbericht aus Schritt 2 in der Beschreibung.
+
+## Stadt-Patenschaften (für Betreuende)
+
+Kommt ein Issue „Stadt-Patenschaft“ mit Einverständnis, den Eintrag in `scripts/city-patrons.json` ergänzen (Schlüssel = Dateiname in `web/data`), z. B. `{ "lissabon": { "name": "Alex", "since": "2027-01" } }`, dann `node scripts/build-city-pages.mjs`. Beendet jemand die Patenschaft, den Eintrag löschen und neu erzeugen.
 
 ## Releases (für Betreuende)
 
