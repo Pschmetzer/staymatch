@@ -135,3 +135,11 @@ test('R7-679: Stabilität prüft die ganze Top 3 mit der Auswahl des Panels', ()
   const only = r => r.filter(l => l.id !== 'a');
   assert.equal(X.robustness(list, ctx, only(R.rankListings(list, ctx)).slice(0, 3).map(l => l.id), only).stable, true);
 });
+
+test('R7-700: Abstand zu Platz 1 nennt auch Sterne und Geld, nur bei echtem Rückstand und gleicher Währung', () => {
+  const card = (rating, stay, score, currency = '€') => ({ rating, currency, rank: { score, stay, breakdown: [] } });
+  const first = card(4.9, 400, 80);
+  assert.match(X.gapToFirst(card(4.8, 412, 70), first), /10 Punkte hinter Platz 1 · 0,1 Sterne weniger und 12 € teurer/);
+  assert.match(X.gapToFirst(card(5, 300, 70), first), /hinter Platz 1$/);
+  assert.match(X.gapToFirst(card(4.9, 500, 70, '$'), first), /hinter Platz 1$/);
+});
