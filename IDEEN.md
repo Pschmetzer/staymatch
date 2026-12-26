@@ -578,7 +578,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 475. ✅ 🟢 **Gruppen-Link ohne Konto:** Jede Person öffnet einen Link und wählt ihren Typ selbst. Daten wandern verschlüsselt in der URL (Fragment `#…`), kein Server nötig. (M)
 476. [x] 🟢 Abstimmung über die Top-Viertel mit Daumen und Rangliste, ebenfalls über Link. (M) Status: schon im offenen PR #308 (Daumen und Rangliste, Stimmen per Link), hier nicht doppelt gebaut [dc-task:4053178014]
 477. [x] 🟢 „Quiz statt Typ“: 5 Fragen („Freitag, 23 Uhr, du bist …“) erzeugen das Profil. (S) Status: schon im offenen PR #308 (5-Fragen-Quiz), hier nicht doppelt gebaut [dc-task:3966154745]
-478. 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M)
+478. [x] 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M) Status: bereits auf main (Kasten „Gegenspieler“ in web/app-more.js, R5-160: Paar mit den verschiedensten Wünschen und vermittelndes Viertel) [dc-task:2755824405]
 479. 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M)
 480. [x] 🟢 Kostenaufteilung nach Zimmergröße („Zimmer-Auktion“). (M) Status: PR, siehe 237 [dc-task:2264555562]
 481. 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S)
