@@ -497,7 +497,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 403. ✅ (als Tabelle der Top 3, nicht frei wählbar) 🟠 Vergleich zweier Unterkünfte nebeneinander im Panel. (M)
 404. 🟡 (teils: als Text mit Links kopieren, kein Bild, kein Link) 🟠 Gruppen-Share: Top 3 als Link oder Bild für den Gruppenchat. (M)
 405. 🟠 Bild-Export „Unsere Top 3“ (Canvas) mit Viertel, Preis pro Kopf, Punkten. (M)
-406. 🟠 Badge am Plugin-Symbol zeigt die Anzahl guter Treffer auf der aktuellen Seite. (S)
+406. ✅ 🟠 Badge am Plugin-Symbol zeigt die Anzahl guter Treffer auf der aktuellen Seite. (S) Status: PR, je Tab die Zahl der grün bewerteten, passenden Karten der offenen Suchseite; sonst wie bisher die letzte Suche [dc-task:0564379959]
 407. 🟠 Seite einer Unterkunft: Betten-Check gegen die Gruppengröße, mit Warnung. (S)
 408. 🟠 Seite einer Unterkunft: Hausregeln auslesen („Keine Partys“, Ruhezeiten) und für Party-Gruppen warnen. Vorher prüfen, ob die Regel nicht ohnehin bei allen steht. (M)
 409. 🟠 Stornobedingungen als Zeile im Panel. (S)
