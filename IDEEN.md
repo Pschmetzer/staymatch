@@ -856,7 +856,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 711. 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S)
 712. 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S)
 713. 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S)
-714. 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S)
+714. [x] 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:0915461398]
 715. 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S)
 716. 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S)
 717. 🟠 Gespeicherte Unterkünfte im Speicher des Content-Scripts vorhalten und über `storage.onChanged` aktualisieren, statt bei jeder Änderung alles zu lesen (`content.js:103`). (S)
