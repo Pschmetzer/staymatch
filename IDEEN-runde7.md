@@ -965,7 +965,7 @@ Konflikt für alle Punkte dieses Abschnitts: Chrome lädt das Modell beim ersten
 701. [x] **R7-701** 💡 **Glossar an Ort und Stelle** Kurze Erklärungen für „Bayes-Sterne“, „Gäste-Favorit“, „gewerblicher Gastgeber“, „Fairness-Wertung“ als Tooltip. Wörterbuch in `shared/`. (S) Status: PR – Wörterbuch in shared/glossary.js; Tooltips und aufklappbare Begriffsliste im Panel [dc-task:4250391193]
 702. [x] **R7-702** 💡 **Woran StayMatch etwas erkennt** Bei jedem Wunsch-Chip steht die Quelle („Superhost: Plakette auf der Karte“, „ruhig: Bewertungstexte, die du geöffnet hast“). Text an `WISHES`. (S) Status: PR – schon auf main (537a807: Tooltip „Quelle: …“ an allen Wunsch-, Ausstattungs- und Bewertungs-Chips); nur abgehakt [dc-task:4182322680]
 703. [x] **R7-703** 💡 **Quellen-Symbol je Grund** Jede Begründungszeile trägt ein kleines Symbol: Suchseite, Unterkunftsseite, deine Notiz, Viertel-Finder. Feld in `scoreListing`. (S) Status: PR – rank.src aus scoreListing, Symbol vor jeder Zeile in Karten und Unterkunftsseite [dc-task:0806083382]
-704. **R7-704** 💡 **Panel-Kennenlernen** Beim ersten Panel drei kurze Hinweise nacheinander (Punkte, Chips, Merken), danach nie wieder. Flag in den Einstellungen. (S)
+704. [x] **R7-704** 💡 **Panel-Kennenlernen** Beim ersten Panel drei kurze Hinweise nacheinander (Punkte, Chips, Merken), danach nie wieder. Flag in den Einstellungen. (S) Status: PR – ein Kasten stand schon auf main (1de1446), jetzt drei Hinweise nacheinander; Flag settings.onboarded [dc-task:2879486821]
 
 ### Weitere Plattformen und Browser
 
