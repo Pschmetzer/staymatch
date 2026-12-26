@@ -298,6 +298,15 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 .grip { cursor:grab; touch-action:none; user-select:none; min-height:32px; margin:0; }
 .pbox.dragging { opacity:0.6; } .pbox.dragging .grip { cursor:grabbing; } .pbox.dropat { outline:2px dashed var(--accent); outline-offset:3px; border-radius:10px; }
 #budgetRange { display:block; width:100%; margin:8px 0 0; padding:0; border:0; background:none; accent-color:var(--accent); }
+/* I-304: Glücksrad */
+.wheel-wrap{position:relative;width:180px;margin:12px auto}
+.wheel{width:180px;height:180px;border-radius:50%;border:3px solid currentColor}
+.wheel-pin{position:absolute;left:50%;top:-10px;transform:translateX(-50%);z-index:1}
+.wheel-list .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+/* I-305: Viertel-Bingo */
+.bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.bingo button{font:inherit;font-size:.82rem;min-height:84px;padding:6px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}
+.bingo button[aria-pressed="true"]{background:#2f7d4f;border-color:#2f7d4f;color:#fff;text-decoration:line-through}
 /* IDEEN 820 und 823: Zeile „Wer fährt mit?“ und Zeilen des Ankunftsplans */
 #who:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 .planrow input { width:auto; flex:1; min-width:0; }

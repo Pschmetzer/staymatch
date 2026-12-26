@@ -14,7 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Quellen, Rückmeldung, Tastatur und Speicher (I-134 bis I-149)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Lage, WLAN und Gruppenspiele (IDEEN 296, 298, 302, 304, 305)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Unterkunftsseite: Hinweis, wenn die Beschreibung eine Hauptstraße, eine Bar oder ein Restaurant darunter oder das Ausgehviertel nennt, und das im Inserat genannte WLAN-Tempo.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Steckbrief auf jeder Viertel-Karte, Glücksrad für unentschlossene Gruppen und Viertel-Bingo für die Reise.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Quellen, Rückmeldung, Tastatur und Speicher (I-134 bis I-149)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;„Datenquellen und Grenzen“ erklärt in einem Fenster, woher die Daten kommen und was StayMatch nicht weiß.&lt;/li&gt;
 &lt;li&gt;„Passt nicht?“ an jeder Viertelkarte: „zu viel“ oder „zu wenig“ ändert die Gewichte, mit Rückgängig.&lt;/li&gt;
