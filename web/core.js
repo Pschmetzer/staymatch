@@ -51,7 +51,7 @@
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
-  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'place_of_worship'], ['aeroway', 'runway']];
+  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'place_of_worship'], ['amenity', 'library'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water'], ['tourism', 'apartment'], ['tourism', 'guest_house'], ['tourism', 'hotel'], ['aeroway', 'runway']];
   // @web-only-end
 
   // Radien in Metern
@@ -87,13 +87,13 @@
 
   const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
   // OSM-Schlüssel der Abfrage in fester Reihenfolge, mit Elementtyp. Die Werte kommen aus CATEGORIES.
-  const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'nwr'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr'], ['highway', 'node']];
+  const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'nwr'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr'], ['highway', 'nwr'], ['playground', 'nwr']];
   const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'religion', 'bells', 'aeroway', 'ref'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'wikidata', 'religion', 'bells', 'aeroway', 'ref', 'name:de', 'name:en', 'fee', 'stars'];
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['highway', 'wheelchair', 'dog', 'name:de', 'name:en', 'religion', 'bells', 'aeroway', 'ref'];
+  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'name:de', 'name:en', 'fee', 'playground', 'stars', 'religion', 'bells', 'aeroway', 'ref'];
 
   // @web-only-end
   function distM(a, b) {
@@ -132,13 +132,13 @@
   // Overpass-Abfrage (CSV, ca. 6x kleiner als JSON) aus CATEGORIES erzeugt
   function overpassQuery(bbox) {
     const b = bbox.map(x => x.toFixed(4)).join(',');
-    const lines = [overpassFilter('nwr', 'place', PLACE_TYPES)];
+    const lines = [overpassFilter('nwr', 'place', [...PLACE_TYPES, ...EXTRA_TAGS.filter(([k]) => k === 'place').map(([, v]) => v)])];
     for (const [key, type] of OSM_KEYS) {
       const values = [];
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
       for (const [k, v] of EXTRA_TAGS) if (k === key && !values.includes(v)) values.push(v);
       // Parkplätze und Auffahrten brauchen eigene Zeilen (unten): alle Parkplätze wären viel zu viele
-      const plain = values.filter(v => !(key === 'amenity' && v === 'parking') && key !== 'highway');
+      const plain = values.filter(v => !(key === 'amenity' && v === 'parking') && !(key === 'highway' && v === 'motorway_junction'));
       if (plain.length) lines.push(overpassFilter(type, key, plain));
     }
     // R7-626: nur Parkhäuser und Tiefgaragen; Auffahrten auch etwas außerhalb der Fläche (ca. 5 km), dort liegen sie meist
@@ -151,7 +151,7 @@
     return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${[...lines.map(l => `    ${l}(${b});`), ...extra.map(l => '    ' + l)].join('\n')}\n  );out center qt;`;
   }
 
-  // Nominatim-Suche. lang: optional als accept-language-Parameter (Browser schickt stattdessen den Header).
+  // Nominatim-Suche. lang: accept-language-Parameter; App und Vorabladen nutzen ihn beide, so kommen dieselben Stadtnamen.
   // limit: Anzahl Treffer (App und Vorabladen: 5, dann StayMatch.placeChoices)
   function nominatimUrl(q, lang, limit = 1) {
     return `https://nominatim.openstreetmap.org/search?format=json&limit=${limit}${lang ? `&accept-language=${lang}` : ''}&q=${encodeURIComponent(q)}`;
@@ -167,6 +167,9 @@
     for (const line of String(text).split(/\r?\n/).slice(1)) {
       if (!line) continue;
       const v = line.split('|');
+      // R7-711/R7-712: „||“ (Ausweichregel) in opening_hours zerlegt die Spalte: nur dort und nur bei leeren Zwischenstücken wieder zusammensetzen
+      const extra = v.length - FIELDS.length, oh = FIELDS.indexOf('opening_hours');
+      if (extra > 0 && extra % 2 === 0 && v.slice(oh, oh + extra + 1).every((x, i) => (i % 2 ? x === '' : x.trim() !== ''))) v.splice(oh, extra + 1, v.slice(oh, oh + extra + 1).join('|'));
       if (v.length !== FIELDS.length) { dropped++; continue; }
       rows.push(v.map(unquoteCsv));
     }
@@ -247,13 +250,13 @@
       if (isArea(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
-        if (!dup) areas.push({ name: t.name, lat, lon, key, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}) });
+        if (!dup) areas.push({ name: t.name, lat, lon, key, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}), ...(t.slope ? { slope: +t.slope - 1 } : {}) });
         else if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
         // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
       for (const cat of categoriesOf(t)) raw.push({ lat, lon, cat, name: t.name, tags: t });
-      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name, tags: t });
+      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name, ...(t.stars ? { stars: t.stars } : {}), ...(k === 'aeroway' || v === 'place_of_worship' ? { tags: t } : {}) });
     }
     // R6-282: ältere Daten haben einzelne Bäcker oder Supermärkte nur zufällig (über andere Spalten), Apotheken werden auch ohne
     // „Alltag“ abgefragt (zur Anzeige). Erst Supermärkte in nennenswerter Zahl zeigen, dass die Kategorie erhoben wurde.
@@ -313,8 +316,13 @@
     });
   }
   // @web-only-end
+  // Reise vorbei: der Abreisetag (checkout, JJJJ-MM-TT, Ortszeit) liegt vor heute. Ohne Abreisedatum läuft sie nicht ab.
+  function tripOver(trip, now = new Date()) {
+    const two = n => String(n).padStart(2, '0');
+    return /^\d{4}-\d{2}-\d{2}$/.test(trip?.checkout || '') && trip.checkout < `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  }
   const api = {
-    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
+    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm, tripOver,
   };
   // @web-only-start
   Object.assign(api, {

@@ -34,6 +34,7 @@
     <a class="logo" href="/"><i><svg viewBox="0 0 100 100" fill="#fff" aria-hidden="true"><path d="M50 25 78 52H68v23H32V52H22z"/></svg></i>StayMatch</a>
     <div class="right">
       <a href="/vergleich">Städte vergleichen</a>
+      <a href="/planen">Reiseplaner</a>
       <a href="/#plugin">Plugin</a>
       <a class="lang" href="/en/app" hreflang="en" lang="en" aria-label="English version">EN</a>
       <button type="button" class="theme" id="theme" aria-label="Design wechseln">◐</button>
@@ -85,7 +86,7 @@
       <label><input type="checkbox" value="clean"> Sauber <small>(warnt bei „schmutzig“)</small></label>
       <label><input type="checkbox" value="wifi"> Gutes WLAN <small>(warnt bei schlechtem WLAN)</small></label>
       <label><input type="checkbox" value="aircon"> Klima ok <small>(warnt bei „ohne Klimaanlage“)</small></label>
-      <label><input type="checkbox" value="stairs"> Wenig Treppen <small>(warnt bei „Treppen“)</small></label>
+      <label><input type="checkbox" value="stairs"> Wenig Treppen <small>(warnt bei „Treppen“, steile Viertel zählen weniger)</small></label>
       <label><input type="checkbox" value="bed"> Gutes Bett <small>(warnt bei „unbequem“)</small></label>
       <label><input type="checkbox" value="asListed"> Wie im Inserat <small>(warnt bei „anders“)</small></label>
     </fieldset>
@@ -243,8 +244,11 @@
 <script src="core.js" defer></script>
 <script src="i18n.js" defer></script>
 <script src="scoring.js" defer></script>
+<script src="app-people.js" defer></script>
+<script src="app-budget.js" defer></script>
 <script src="app.js" defer></script>
 <script src="app-extra.js" defer></script>
+<script src="app-trips.js" defer></script>
 <script src="gruppe.js" defer></script>
 <script src="insights.js" defer></script>
 <script src="app-more.js" defer></script>

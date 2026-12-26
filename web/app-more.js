@@ -14,6 +14,33 @@
       const n = (d.extras || []).filter(x => x.kind === 'hostel' && SM.distM(a, x) <= v.r).length;
       if (n) rows.push(`<div class="muted">🛏️ ${n === 1 ? t('1 Hostel im Umkreis') : t('{n} Hostels im Umkreis', { n })}</div>`);
     }
+    const noStay = t('Laut OpenStreetMap keine Ferienwohnung, Pension oder Hostel im Umkreis: Die Airbnb-Suche hier findet womöglich wenig.');
+    if (I.lodging(a, d.extras, v.r) === 0) rows.push(`<div class="muted">🏚️ ${noStay}</div>`);
+    const h = I.hotelStars(a, d.extras, v.r);
+    if (h) {
+      const o = { n: h.n, s: window.StayMatchI18n.lang() === 'en' ? h.stars : String(h.stars).replace('.', ',') };
+      const level = h.stars >= 4 ? t('eher gehobenes Preisniveau') : h.stars <= 2.5 ? t('eher günstiges Preisniveau') : t('eher mittleres Preisniveau');
+      const count = t('Hotels im Umkreis: im Mittel {s} Sterne ({n} mit Angabe)', o), rough = t('(grober Hinweis, keine Preise)');
+      const hint = count + ', ' + level + ' ' + rough;
+      rows.push(`<div class="muted">🏨 ${hint}</div>`);
+    }
+    if (a.slope >= 8) {
+      const steep = t('Hügelig: typisch {n} % Steigung, mit Gepäck anstrengend (Höhendaten SRTM/EU-DEM).', { n: a.slope });
+      rows.push(`<div class="muted">⛰️ ${steep}</div>`);
+    }
+    const seenBefore = t('Schon angesehen: Hier hast du dir früher Unterkünfte angesehen (−10 Punkte).');
+    if (a.visited) rows.push(`<div class="muted">👀 ${seenBefore}</div>`);
+    // R7-599: Bibliotheken als ruhige, kostenlose Arbeitsorte (nur Anzeige; ältere Vorab-Daten kennen keine, dann steht nichts da)
+    const libs = (d.extras || []).filter(x => x.kind === 'library' && SM.distM(a, x) <= v.r).length;
+    const libText = libs === 1 ? t('1 Bibliothek im Umkreis, ruhig und kostenlos zum Arbeiten') : t('{n} Bibliotheken im Umkreis, ruhig und kostenlos zum Arbeiten', { n: libs });
+    if (libs) rows.push(`<div class="muted">📚 ${libText}</div>`);
+    const free = a.bonus?.free;
+    const gratis = free === 1 ? t('1 Sehenswürdigkeit ohne Eintritt (laut OpenStreetMap)') : t('{n} Sehenswürdigkeiten ohne Eintritt (laut OpenStreetMap)', { n: free });
+    if (free && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🆓 ${gratis}</div>`);
+    const campus = t('Hochschule im Umkreis: oft günstiges Essen und junges Publikum');
+    if (a.bonus?.uni && v.ppl.some(SM.isBudget)) rows.push(`<div class="muted">🎓 ${campus}</div>`);
+    const splash = a.bonus?.water === 1 ? t('1 Wasserspielplatz im Umkreis') : t('{n} Wasserspielplätze im Umkreis', { n: a.bonus?.water });
+    if (a.bonus?.water && v.ppl.some(SM.isFamily)) rows.push(`<div class="muted">💦 ${splash}</div>`);
     const x = I.accessFacts(a, d.pois, v.r);
     if (x.stepFree) {
       const step = x.stepFree.m == null ? t('Keine als stufenfrei eingetragene Station bis 1,5 km.') : t('Stufenfreie Station {m} m entfernt (laut OpenStreetMap).', { m: x.stepFree.m });
@@ -49,6 +76,39 @@
       const box = document.createElement('div'); box.className = 'xmore'; box.innerHTML = rows.join('');
       art.querySelector('.actions')?.before(box);
     });
+  }
+
+  // „Mal was Neues“ (I-652): Häkchen nur mit verbundenem Plugin; die Punkte schreibt bridge.js nach sm_visited
+  const fresh = document.createElement('label'); fresh.id = 'freshWrap'; fresh.hidden = true;
+  const freshText = t('Mal was Neues: früher angesehene Viertel abwerten (aus dem Plugin, älter als 2 Wochen)');
+  fresh.innerHTML = '<input type="checkbox" id="fresh"> ' + esc(freshText);
+  $('showHiddenWrap').after(fresh);
+  const useVisited = () => SM.setVisited($('fresh').checked ? A.store.get('sm_visited', []) : []);
+  $('fresh').checked = !!A.store.get('sm_fresh', false); useVisited();
+  const showFresh = () => { fresh.hidden = !document.documentElement.dataset.staymatchExtension && !$('fresh').checked; };
+  $('fresh').onchange = () => { A.store.set('sm_fresh', $('fresh').checked); useVisited(); dispatchEvent(new Event('staymatch:fresh')); A.rescore(); };
+  addEventListener('staymatch:visited', () => { useVisited(); A.rescore(); });
+  addEventListener('staymatch:render', showFresh); showFresh();
+
+  // „Knapp“ (I-648): erst nach dem Zeichnen rechnen, bei großen Städten dauert es einen Moment
+  let stabTimer = null;
+  function stability(v, d) {
+    clearTimeout(stabTimer);
+    stabTimer = setTimeout(() => {
+      if (A.view() !== v) return;
+      const hits = I.shaky(v, d, { checkin: $('checkin').value, fairness: A.fair() });
+      v.ranked.forEach((a, i) => {
+        const art = $('area-' + i), list = hits.get(a);
+        art?.querySelector('.badge.close')?.remove();
+        if (!art || !list) return;
+        let box = art.querySelector('.badges');
+        if (!box) { box = document.createElement('div'); box.className = 'badges'; art.querySelector('.rh').after(box); }
+        const why = list.map(x => t('mit {r} m Umkreis Platz {n}', { r: x.r, n: x.rank })).join(', ');
+        const b = document.createElement('span'); b.className = 'badge thin close';
+        b.textContent = t('⚖️ knapp: {why}', { why });
+        box.append(b);
+      });
+    }, 0);
   }
 
   // Fairness-Streifen: wer ist bei welcher Reglerstellung Platz 1? (R5-159)
@@ -94,7 +154,7 @@
     <p class="hint" id="pointOut" role="status" aria-live="polite"></p>`;
   $('map').before(tools);
   const out = $('pointOut');
-  const opts = v => ({ r: v.r, geo: v.geo, anchor: v.anchor, ppl: v.ppl, fairness: A.fair() });
+  const opts = v => ({ r: v.r, geo: v.geo, anchor: v.anchor, extras: A.data()?.extras, checkin: document.getElementById('checkin').value, ppl: v.ppl, fairness: A.fair() });
   const inData = (p, [s, w, n, e]) => p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e;
   function checkPoint(ll) {
     const v = A.view(), d = A.data(); if (!v || !d || !map) return;
@@ -333,6 +393,7 @@
     const v = A.view(), d = A.data();
     if (!v || !d || !v.ranked.length || !$('results').children.length) { strip.hidden = duo.hidden = ex.hidden = table.hidden = true; return; }
     decorate(v, d);
+    stability(v, d);
     fairness(v);
     rivals(v);
     if (pin) pin.remove(); pin = null; out.textContent = ''; // alte Wertung gilt nach neuen Wünschen nicht mehr

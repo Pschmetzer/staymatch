@@ -12,7 +12,7 @@ test('Abfrage: jeder Tag aus CATEGORIES steht in der Abfrage, und jeder Wert der
   const q = C.overpassQuery([1, 2, 3, 4]);
   const fromCats = new Set();
   for (const cat of Object.values(C.CATEGORIES)) for (const [k, v] of cat.tags) fromCats.add(`${k}=${v}`);
-  for (const [k, v] of C.EXTRA_TAGS) fromCats.add(`${k}=${v}`); // nur angezeigt, nie gewertet
+  for (const [k, v] of C.EXTRA_TAGS) if (k !== 'place') fromCats.add(`${k}=${v}`); // nur angezeigt, nie gewertet
   const inQuery = new Set();
   for (const m of q.matchAll(/\["(\w+)"(=|~)"([^"]+)"\]/g)) {
     if (m[1] === 'place' || m[1] === 'parking') continue; // parking=…: Einschränkung von amenity=parking

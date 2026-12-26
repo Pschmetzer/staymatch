@@ -65,10 +65,10 @@ for (const f of files) {
   for (const r of d.rows) {
     if (r.length !== d.fields.length) { err(`Zeile mit ${r.length} Spalten`); break; }
     if (!isWide(d.fields, r) && !(r[0] >= s - BBOX_MARGIN && r[0] <= n + BBOX_MARGIN && r[1] >= w - BBOX_MARGIN && r[1] <= e + BBOX_MARGIN)) outside++;
-    if (r[iP] && !C.PLACE_TYPES.includes(r[iP])) badPlace++;
+    if (r[iP] && r[iP] !== 'square' && !C.PLACE_TYPES.includes(r[iP])) badPlace++;
     if (r[iN] !== String(r[iN]).replace(/\s+/g, ' ').trim()) badName++;
     if (String(r[iN]).length > NAME_WARN) long++;
-    if (r[iP] && r[iN]) areas++;
+    if (C.PLACE_TYPES.includes(r[iP]) && r[iN]) areas++;
   }
   if (outside) err(`${outside} Punkte außerhalb der bbox`);
   if (badPlace) err(`${badPlace} Zeilen mit place außerhalb von PLACE_TYPES (würden als Viertel zählen)`);
