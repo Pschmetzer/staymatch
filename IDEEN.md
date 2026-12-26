@@ -324,7 +324,7 @@ Ideen dazu:
 272. ✅ 🟢 Wellness/Spa für Chill-Typen mit Gruppentarif. (S) Status: PR (Orte aus OpenStreetMap; Gruppentarife stehen dort nicht, Hinweis zum Nachfragen) [dc-task:3853984745]
 273. ✅ 🟢 Sport-Events/Stadion-Touren. (S) Status: PR [dc-task:2914772902]
 274. ✅ 🟢 Food-Touren und Kochkurse. (S) Status: PR [dc-task:1817775638]
-275. 🟢 Bootstouren/Wassersport an der Küste. (S)
+275. ✅ 🟢 Bootstouren/Wassersport an der Küste. (S) Status: PR [dc-task:1305598718]
 276. 🟢 Nachtbus/Nachtverkehr: Kommt die Party-Fraktion nachts heim? (M)
 277. 🟢 Sicherheits-Heimweg: gut beleuchtete, belebte Straßen. (L)
 278. 🟢 Flughafen-Transfer für die Gruppe (Taxi vs. Bahn vs. Shuttle). (S)

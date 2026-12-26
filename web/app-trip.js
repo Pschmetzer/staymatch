@@ -78,6 +78,7 @@
     spa: { label: t('💆 Wellness und Spa'), r: 5000, q: ['["leisure"~"^(spa|sauna)$"]', '["amenity"="public_bath"]'], note: t('Gruppentarife stehen nicht in OpenStreetMap: beim Anbieter danach fragen.') },
     stadium: { label: t('🏟️ Stadien'), r: 10000, q: ['["leisure"="stadium"]'], note: t('Ob es Führungen gibt, steht auf der Website des Stadions.'), more: t('Stadiontour') },
     food: { label: t('🧑‍🍳 Food-Touren und Kochkurse'), r: 5000, q: ['["amenity"="cooking_school"]'], note: t('Food-Touren haben in OpenStreetMap meist keinen Ort, dafür gibt es die Suche:'), more: t('Food-Tour und Kochkurs') },
+    boat: { label: t('⛵ Boote und Wassersport'), r: 10000, q: ['["amenity"~"^(boat_rental|dive_centre)$"]', '["leisure"="marina"]', '["shop"="water_sports"]', '["club"~"^(sailing|surfing)$"]'], note: t('An Küste, Fluss oder See; Saison und Wetter beachten.'), more: t('Bootstour') },
   };
   async function overpass(q) {
     let err;
