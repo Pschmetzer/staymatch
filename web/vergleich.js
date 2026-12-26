@@ -207,7 +207,7 @@
       const cost = trip ? trip.cardText(x) : '';
       return `<li class="vcity${x.over ? ' over' : ''}"><h2><span class="n">${i + 1}.</span> ${nm} <span class="score"><b>${r.score}</b>/100 · ${esc(verdictOf(T, r.score))}</span></h2>
         <p class="best">${T.best}: <b>${esc(r.best.name)}</b> (${T.pts(r.best.total)}, ${T.center(km)}, ${T.tier[r.best.tier]})${r.others.length ? `<br><span class="muted">${T.also}: ${r.others.map(o => esc(o.name)).join(', ')}</span>` : ''}</p>
-        <p class="why">${why.map(esc).join(' ')}</p>${cost ? `\n        <p class="cost">${esc(cost)}</p>` : ''}
+        <p class="why">${why.map(esc).join(' ')}</p>${cost ? `\n        <p class="cost"><b>${esc(cost)}</b><br><span class="muted">${esc(trip.detail(x))}</span></p>` : ''}
         <p class="act"><a class="btn small" href="${esc(appLink(r.name, people, lang))}">${esc(T.open(nameOf(lang, r)))}</a></p></li>`;
     }).join('');
     $('out').hidden = false;

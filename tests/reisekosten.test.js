@@ -69,3 +69,17 @@ test('284: Barcelona, Lissabon und Prag nebeneinander', dom, async () => {
   assert.equal(w.document.querySelectorAll('#vs thead th').length, 3);
   assert.equal(w.errors.length, 0);
 });
+
+test('285: Gesamtkosten aus Unterkunft, Anreise, Essen und Ausgehen; Unsinn fällt auf die Vorgabe zurück', () => {
+  assert.deepEqual(C.estimate('prag', { nights: 3, travel: 100, meals: 2, drinks: 4 }), { nights: 3, stay: 84, travel: 100, food: 60, nightlife: 30, total: 274 });
+  assert.deepEqual(C.estimate('prag', { nights: -1, travel: 'x', meals: 99, bed: 50 }), { nights: 4, stay: 200, travel: 0, food: 80, nightlife: 20, total: 300 });
+  assert.equal(C.estimate('toString'), null);
+});
+
+test('285: Seite zeigt die Aufschlüsselung und rechnet eigene Angaben ein', dom, async () => {
+  const w = await bootPage('en/compare.html'), $ = id => w.document.getElementById(id);
+  await compare(w);
+  assert.match($('out').querySelector('.cost').textContent, /Lodging €\d+ \(4 nights\) \+ travel €0 \+ food €\d+ \+ going out €\d+/);
+  type(w, 'cTravel', '120');
+  await until(() => /travel €120/.test($('out').querySelector('.cost').textContent), 5000);
+});

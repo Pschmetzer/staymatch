@@ -40,12 +40,16 @@
   const TX = {
     de: {
       legend: 'Noch kein Ziel? Reisekosten pro Person', nights: 'Nächte', travel: 'Anreise hin und zurück (€)', budget: 'Budget pro Person (€, optional)',
+      meals: 'Essen gehen je Tag', drinks: 'Getränke je Abend', bed: 'Eigener Preis Unterkunft je Person und Nacht (€, optional)',
+      parts: c => `Unterkunft ${c.stay} € (${c.nights} Nächte) + Anreise ${c.travel} € + Essen ${c.food} € + Ausgehen ${c.nightlife} €`,
       vs: 'Städte direkt vergleichen', city: n => `Stadt ${n}`, choose: 'wählen …', rows: { score: 'Passung', area: 'Bestes Viertel', cost: 'Geschätzt pro Person', strong: 'Stark bei', weakest: 'Am wenigsten passt es für' }, caption: 'Direktvergleich',
       note: 'Unterkunft, Essen und Ausgehen sind grobe, ungeprüfte Richtwerte je Stadt. Die Anreise trägst du selbst ein, sie ist für alle Städte gleich angesetzt.',
       cost: t => `ca. ${t} € pro Person`, over: m => `über eurem Budget von ${m} €`, fits: (n, m) => `${n} Städte passen ins Budget von ${m} €.`, none: m => `Keine Stadt passt ins Budget von ${m} €.`,
     },
     en: {
       legend: 'No destination yet? Trip cost per person', nights: 'Nights', travel: 'Travel there and back (€)', budget: 'Budget per person (€, optional)',
+      meals: 'Meals out per day', drinks: 'Drinks per evening', bed: 'Your own lodging price per person per night (€, optional)',
+      parts: c => `Lodging €${c.stay} (${c.nights} nights) + travel €${c.travel} + food €${c.food} + going out €${c.nightlife}`,
       vs: 'Compare cities side by side', city: n => `City ${n}`, choose: 'choose …', rows: { score: 'Fit', area: 'Best area', cost: 'Estimated per person', strong: 'Strong on', weakest: 'Fits least for' }, caption: 'Side by side',
       note: 'Lodging, food and going out are rough, unchecked guide values per city. You enter the travel cost yourself; it is applied to every city alike.',
       cost: t => `about €${t} per person`, over: m => `above your budget of €${m}`, fits: (n, m) => `${n} cities fit the budget of €${m}.`, none: m => `No city fits the budget of €${m}.`,
@@ -63,6 +67,7 @@
     const row = (key, ...f) => { const [label, input] = field(...f); inputs[key] = input; return make('div', { className: 'row' }, label, input); };
     const set = make('fieldset', { id: 'trip' }, make('legend', { textContent: T.legend }),
       row('nights', 'cNights', T.nights, '4', 60), row('travel', 'cTravel', T.travel, '', 20000), row('budget', 'cBudget', T.budget, '', 1000000),
+      row('meals', 'cMeals', T.meals, '2', 6), row('drinks', 'cDrinks', T.drinks, '2', 20), row('bed', 'cBed', T.bed, '', 5000),
       make('p', { className: 'hint', textContent: T.note }));
     form.querySelector('#go').before(set);
     set.addEventListener('input', refresh);
@@ -96,6 +101,7 @@
     return {
       values,
       show,
+      detail: x => x.cost ? T.parts(x.cost) : '',
       order: ranked => byBudget(ranked, inputs.budget.value, values()),
       cardText: x => x.cost ? T.cost(x.cost.total) + (x.over ? ' · ' + T.over(inputs.budget.value) : '') : '',
       summary: list => { const m = num(inputs.budget.value, 1, 1e6, 0); if (!m) return ''; const n = list.filter(x => !x.over && x.cost && !x.r.empty).length; return n ? T.fits(n, m) : T.none(m); },
