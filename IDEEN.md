@@ -90,15 +90,15 @@ Ideen dazu:
 62. ✅ 🟠 Sehenswürdigkeiten nach Bekanntheit gewichten (Wikidata-Sitelinks, Wikipedia-Seitenaufrufe). (M) Status: PR (Wikidata-Sitelinks beim Vorab-Abruf, bis dahin zählt ein Ort mit Wikidata-Eintrag 1,25-fach; Seitenaufrufe nicht ausgewertet) [dc-task:4064539667]
 63. ✅ 🟠 Strände zählen bei Küstenstädten stärker; Entfernung zum Strand als eigener Wert. (S) Status: PR (in Barcelona, Málaga und Palma zählt ein Strand dreifach und reicht weiter; die Strandentfernung wird schon angezeigt) [dc-task:2224109317]
 64. [rejected: echte Fahrzeiten brauchen Fahrplandaten (GTFS) oder einen Routing-Dienst je Stadt; die App ist statisch ohne Server, und eine Schätzung aus der Luftlinie sagt kaum mehr als der schon angezeigte Abstand zu Zentrum und Bahn] 🟠 ÖPNV: Fahrzeit vom Viertel zu den Top-Sehenswürdigkeiten statt nur Anzahl Stationen. (L) [dc-task:0703637373]
-65. 🟠 Fahrzeit zwischen den Lieblingsorten jeder Person (Isochronen über OpenRouteService/OSRM). (L)
-66. 🟠 Unterkunftspreise je Viertel (aus Plugin-Daten oder Inside-Airbnb-Datensätzen) in die Wertung. (M)
-67. 🟠 Sicherheit/Viertel-Ruf (offene Kriminalstatistiken, wo vorhanden). (L)
-68. 🟠 Supermärkte und Spätis als Kategorie (Gruppen kochen gern selbst). (S)
-69. 🟠 Fitnessstudios, Laufstrecken, Yoga für Sportler-Typen. (S)
-70. 🟠 Kinder-/Familien-Typ (Spielplätze, Zoo, Ruhe). (S)
-71. 🟠 Kultur-Typ (Theater, Kino, Konzerthallen, Livemusik). (S)
-72. 🟠 Shopping-Typ (Malls, Einkaufsstraßen, Märkte). (S)
-73. 🟠 Natur-Typ (Wanderwege, Aussichtspunkte, Seen). (S)
+65. 🟠 Fahrzeit zwischen den Lieblingsorten jeder Person (Isochronen über OpenRouteService/OSRM). (L) [rejected: Die App kennt keine Lieblingsorte je Person (nur einen Ankerpunkt für alle), und Isochronen brauchen einen Routing-Dienst: OpenRouteService mit API-Schlüssel, die öffentlichen OSRM-Server sind nicht für den Dauerbetrieb gedacht. Die App ist statisch ohne Server.] [dc-task:2288456871]
+66. 🟠 Unterkunftspreise je Viertel (aus Plugin-Daten oder Inside-Airbnb-Datensätzen) in die Wertung. (M) [rejected: Die Web-App kann die Preise des Plugins nicht lesen, und sie wären schief (die Suchlinks begrenzen den Höchstpreis). Inside Airbnb deckt nicht alle Städte ab und wäre ein weiterer Datenbestand zum Pflegen. Die €-Stufen bleiben eine gekennzeichnete Schätzung.] [dc-task:2937923762]
+67. 🟠 Sicherheit/Viertel-Ruf (offene Kriminalstatistiken, wo vorhanden). (L) [rejected: Für die Vorab-Städte gibt es keine einheitliche offene Kriminalstatistik je Viertel; Zahlen verschiedener Städte sind nicht vergleichbar, und ein schlechter Ruf je Viertel schadet leicht zu Unrecht. Die App sagt ausdrücklich, dass der Wert keine Sicherheitsbewertung ist.] [dc-task:1915250649]
+68. ✅ 🟠 Supermärkte und Spätis als Kategorie (Gruppen kochen gern selbst). (S) Status: PR (Kategorie „Alltag“ war auf main: Supermarkt, Bäcker, Apotheke; jetzt zählen auch Spätis und Kioske, bei vorab geladenen Städten erst nach dem nächsten Datenabruf) [dc-task:0187509282]
+69. ✅ 🟠 Fitnessstudios, Laufstrecken, Yoga für Sportler-Typen. (S) Status: bereits auf main (Kategorie und Typ „Sport“: Fitness- und Sportzentren; Yoga-Studios sind in OSM meist als Fitnesszentrum eingetragen. Laufstrecken sind nicht eigens gezählt) [dc-task:2341816927]
+70. ✅ 🟠 Kinder-/Familien-Typ (Spielplätze, Zoo, Ruhe). (S) Status: bereits auf main (Typ „Familie“: Spielplätze, Zoo, Freizeitparks; Bars und Clubs zählen negativ) [dc-task:1938691662]
+71. ✅ 🟠 Kultur-Typ (Theater, Kino, Konzerthallen, Livemusik). (S) Status: bereits auf main (Kategorie und Typ „Kultur“: Theater, Kinos, Kulturzentren, Livemusik; music_venue und arts_centre decken Konzertorte ab) [dc-task:2504232577]
+72. ✅ 🟠 Shopping-Typ (Malls, Einkaufsstraßen, Märkte). (S) Status: bereits auf main (Typ „Shopping“: Malls, Kaufhäuser, Märkte; Fußgängerzonen werden angezeigt, aber nicht gewertet) [dc-task:0678200579]
+73. ✅ 🟠 Natur-Typ (Wanderwege, Aussichtspunkte, Seen). (S) Status: bereits auf main (Typ „Natur“: Parks, Gärten, Strände; Aussichtspunkte zählen über Sightseeing. Wanderwege und Seen sind nicht eigens gezählt) [dc-task:1719710467]
 74. 🟠 LGBTQ+-freundliche Orte (`lgbtq=*` in OSM). (S)
 75. 🟠 Vegan/vegetarisch (`diet:vegan=*`). (S)
 76. 🟠 Barrierefreiheit (`wheelchair=yes`) für Personen mit Rollstuhl. (S)

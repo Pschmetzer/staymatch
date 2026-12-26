@@ -75,7 +75,7 @@ Legende:
 8. **D8** [BUG] Budapest: Lakótelep-Siedlungen als Viertel. Datei:Zeile —. in Arbeit (PR folgt)
 9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. in Arbeit (PR folgt)
 10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. in Arbeit (PR folgt)
-11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. in Arbeit (PR folgt)
+11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. [x] Vorstädte, Siedlungen und Höfe zählen nicht mehr als Viertel (`drop` in `areas-extra.json`, 226 → 92 Viertelzeilen), gebräuchliche Grätzel bleiben. Status: PR [dc-task:3934259721]
 12. **D12** [BUG] Rom: 149 Viertel inklusive Vororte. Datei:Zeile —. in Arbeit (PR folgt)
 13. **D13** [BUG] Rom: Rioni-Ebene fehlt. Datei:Zeile —. in Arbeit (PR folgt)
 14. **D14** [BUG] Amsterdam: 10.146 von 10.222 Gärten sind unbenannt. Datei:Zeile —. in Arbeit (PR folgt)
