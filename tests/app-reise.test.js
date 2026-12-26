@@ -102,3 +102,20 @@ test('Tagesausflüge: zu nah und über 1 Stunde fällt weg, große Städte zuers
   assert.deepEqual(r.castles.map(x => x.name), ['Burg']);
   assert.ok(r.towns[0].min <= 60 && r.towns[0].min % 5 === 0);
 });
+
+test('Nahverkehr: 5 Leute, 4 Tage; Gruppenkarte, Mischen und Mehrtageskarte', () => {
+  const f = { single: 2, day: 7, group: 20, groupSize: 5, multi: 25, multiDays: 4 };
+  assert.deepEqual(T.fares(f, 5, 4, 4).map(x => [x.kind, x.total]), [['group', 80], ['multi', 125], ['day', 140], ['single', 160]]);
+  assert.equal(T.fares({ day: 7, group: 20, groupSize: 5 }, 6, 1, 4).find(x => x.kind === 'group').total, 27);
+  assert.equal(T.fares({ day: 7, multi: 18, multiDays: 3 }, 1, 4, 4)[0].total, 25);
+  assert.deepEqual(T.fares({}, 5, 4, 4), []);
+});
+
+test('Nahverkehr im Panel: Preise eintragen, günstigstes zuerst, je Stadt gemerkt', dom, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  await search(w, 'Lissabon');
+  $('fDay').value = '7'; $('fSingle').value = '2';
+  $('fDay').dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.match($('fOut').querySelector('li').textContent, /Tageskarten/);
+  assert.ok(Object.keys(w.localStorage).some(k => k.startsWith('sm_fares_')));
+});

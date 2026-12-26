@@ -44,6 +44,22 @@
     'Burgen und Schlösser': 'Castles and palaces',
     'Fahrzeit grob aus der Luftlinie geschätzt. Prüfe die echte Verbindung, vor allem mit Bahn oder Fähre.': 'Travel time is a rough estimate from the straight-line distance. Check the real connection, especially by train or ferry.',
     'Keine Ausflugsziele in dieser Entfernung gefunden.': 'No day trips found at this distance.',
+    'Nahverkehr: welches Ticket ist am günstigsten?': 'Public transport: which ticket is cheapest?',
+    'Personen': 'People',
+    'Tage': 'Days',
+    'Fahrten je Person und Tag': 'Rides per person per day',
+    'Einzelfahrt (€)': 'Single ride (€)',
+    'Tageskarte je Person (€)': 'Day ticket per person (€)',
+    'Gruppen-Tageskarte (€)': 'Group day ticket (€)',
+    'gilt für Personen': 'covers people',
+    'Mehrtageskarte je Person (€)': 'Multi-day ticket per person (€)',
+    'gilt für Tage': 'covers days',
+    'Trag die Preise vom Verkehrsbetrieb ein. StayMatch kennt keine Tarife. Leer lassen, was es nicht gibt.': 'Enter the prices from the transport operator. StayMatch does not know any fares. Leave empty what does not exist.',
+    'Einzelfahrten': 'Single rides',
+    'Tageskarten': 'Day tickets',
+    'Gruppen-Tageskarten': 'Group day tickets',
+    'Mehrtageskarten': 'Multi-day tickets',
+    'Mehrtageskarte, Resttage einzeln': 'Multi-day ticket, remaining days separately',
   };
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

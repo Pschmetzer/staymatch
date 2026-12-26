@@ -312,7 +312,7 @@ Ideen dazu:
 260. ✅ 🟢 Aussichtspunkte und Fotospots (Instagram-tauglich). (S) Status: PR (Liste mit Kartenlinks; Kunstwerke nur, wo die Daten sie enthalten) [dc-task:3136767732]
 261. ✅ 🟢 Strand-Score: Entfernung, Wasserqualität (EU-Badegewässer). (M) Status: PR (Strände nach Entfernung, Link zur EU-Badegewässerkarte). [rejected: eigene Wasserqualitäts-Wertung braucht EU-Daten als neuen Fremdhost samt CSP oder als neuen Datensatz, Entscheidung der Inhaberin] [dc-task:2755100292]
 262. ✅ 🟢 Tagesausflüge in der Umgebung (1 h Fahrzeit). (M) Status: PR (Städte und Burgen auf Knopfdruck, Fahrzeit geschätzt) [dc-task:0295172748]
-263. 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M)
+263. ✅ 🟢 Nahverkehrs-Tickets: welches Ticket für 5 Leute 4 Tage am günstigsten. (M) Status: PR (Rechner mit selbst eingetragenen Preisen; StayMatch bringt keine Tarife mit) [dc-task:3743058350]
 264. 🟢 Fahrrad-/Roller-Verleih in der Nähe. (S)
 265. 🟢 Supermarkt-Liste für die Ankunft. (S)
 266. 🟢 Lokale Notrufnummern, Apotheken, Krankenhaus in der Nähe. (S)

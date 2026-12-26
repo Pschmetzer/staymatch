@@ -249,6 +249,8 @@ button.primary svg { width:18px; height:18px; fill:none; stroke:currentColor; st
 .xcheck input, #keysOn { width:auto; }
 /* Kein style-Attribut in HTML-Vorlagen: CSP und tt.js lassen es nicht zu */
 .rcount { font-weight:600; }
+.rfares { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0 12px; }
+.rfares p { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0; } .rfares input { width:6em; flex:none; }
 ul.xlist, .xbox ul.xlist { padding-left:0; list-style:none; overflow-wrap:anywhere; }
 li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-between; }
 .xstar { font:700 0.75rem/1.4 system-ui; background:#111; color:#ffd700; border:1px solid #ffd700; border-radius:8px; width:30px; text-align:center; }

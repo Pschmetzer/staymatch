@@ -96,6 +96,30 @@
     return { towns: all.filter(p => p.tags.place).sort((a, b) => pop(b) - pop(a) || a.dist - b.dist).slice(0, 6), castles: all.filter(p => p.tags.historic === 'castle').slice(0, 5) };
   };
 
+  // ---------- Nahverkehr: günstigste Kombination aus Preisen, die die Gruppe selbst einträgt (keine erfundenen Tarife) ----------
+  // f: {single, day, group, groupSize, multi, multiDays}; leere oder 0 = gibt es nicht. Liefert die Angebote, günstigstes zuerst.
+  api.fares = (f, people, days, rides) => {
+    const num = x => (Number.isFinite(+x) && +x > 0 ? +x : 0), int = (x, max) => Math.min(max, Math.floor(num(x)));
+    const p = int(people, 50), d = int(days, 60), r = int(rides, 30);
+    if (!p || !d) return [];
+    const single = num(f.single) * r, day = num(f.day), group = num(f.group), size = int(f.groupSize, 50), multi = num(f.multi), span = int(f.multiDays, 60);
+    const out = [], add = (kind, total) => out.push({ kind, total: Math.round(total * 100) / 100 });
+    if (single) add('single', single * p * d);
+    if (day) add('day', day * p * d);
+    if (multi && span) add('multi', multi * Math.ceil(d / span) * p);
+    // Mischen: Gruppenkarten plus für den Rest das günstigere von Einzelfahrten und Tageskarte
+    const one = Math.min(...[single, day].filter(Boolean), Infinity);
+    if (group && size) {
+      let best = Infinity;
+      for (let k = 0; k <= Math.ceil(p / size); k++) { const rest = Math.max(0, p - k * size); if (!rest || one < Infinity) best = Math.min(best, k * group + (rest ? rest * one : 0)); }
+      add('group', best * d);
+    }
+    // Mehrtageskarte für die vollen Zeiträume, die übrigen Tage einzeln
+    if (multi && span && one < Infinity) for (let m = 1; m * span < d; m++) out.push({ kind: 'mix', total: Math.round((m * multi + (d - m * span) * one) * p * 100) / 100 });
+    const seen = new Set();
+    return out.sort((a, b) => a.total - b.total).filter(x => !seen.has(x.kind) && seen.add(x.kind));
+  };
+
   root.StayMatchTrip = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
@@ -236,6 +260,34 @@
       const html = (trips.towns.length ? `<h3>${towns}</h3>${list(trips.towns.map(item))}` : '') + (trips.castles.length ? `<h3>${castles}</h3>${list(trips.castles.map(item))}` : '');
       return html ? `${html}<p class="hint">${note}</p>` : empty(t('Keine Ausflugsziele in dieser Entfernung gefunden.'));
     });
+
+  const fares = section('rFares', t('Nahverkehr: welches Ticket ist am günstigsten?'));
+  {
+    const field = (id, label, step = '0.1') => `<label for="${id}">${esc(label)}</label> <input type="number" id="${id}" min="0" step="${step}">`;
+    const fields = [['fPeople', t('Personen'), '1'], ['fDays', t('Tage'), '1'], ['fRides', t('Fahrten je Person und Tag'), '1'], ['fSingle', t('Einzelfahrt (€)')], ['fDay', t('Tageskarte je Person (€)')],
+      ['fGroup', t('Gruppen-Tageskarte (€)')], ['fGroupSize', t('gilt für Personen'), '1'], ['fMulti', t('Mehrtageskarte je Person (€)')], ['fMultiDays', t('gilt für Tage'), '1']];
+    const hint = t('Trag die Preise vom Verkehrsbetrieb ein. StayMatch kennt keine Tarife. Leer lassen, was es nicht gibt.');
+    fares.innerHTML = `<p class="hint">${hint}</p><div class="rfares">${fields.map(([id, l, st_]) => `<p>${field(id, l, st_)}</p>`).join('')}</div><div id="fOut" role="status"></div>`;
+    const ids = fields.map(f => f[0]), keys = ['people', 'days', 'rides', 'single', 'day', 'group', 'groupSize', 'multi', 'multiDays'];
+    const kinds = { single: t('Einzelfahrten'), day: t('Tageskarten'), group: t('Gruppen-Tageskarten'), multi: t('Mehrtageskarten'), mix: t('Mehrtageskarte, Resttage einzeln') };
+    let cityKey = '';
+    const calc = () => {
+      const v = Object.fromEntries(ids.map((id, i) => [keys[i], $(id).value]));
+      const res = api.fares(v, v.people, v.days, v.rides);
+      const eur = n => n.toLocaleString(I.locale(), { style: 'currency', currency: 'EUR' });
+      $('fOut').innerHTML = list(res.map((o, i) => (i ? `${kinds[o.kind]}: ${eur(o.total)}` : `<b>✅ ${kinds[o.kind]}: ${eur(o.total)}</b>`)));
+    };
+    fares.addEventListener('input', () => { A.store.set(cityKey, Object.fromEntries(ids.map((id, i) => [keys[i], $(id).value]))); calc(); });
+    sections.push(s => {
+      const key = 'sm_fares_' + s.d.q;
+      if (key !== cityKey) { // Preise je Stadt merken; Personen und Tage aus der Reise vorbelegen
+        cityKey = key;
+        const saved = A.store.get(key, {}) || {}, preset = { people: A.people().length, days: (A.nights() || 3) + 1, rides: 4, groupSize: 5 };
+        ids.forEach((id, i) => { $(id).value = saved[keys[i]] ?? preset[keys[i]] ?? ''; });
+      }
+      calc();
+    });
+  }
 
   function render() {
     const s = state();
