@@ -1,25 +1,40 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
+:root{--accent:#5b47d6}@media (prefers-color-scheme: dark){:root{--accent:#9d8cff}}
 body{width:340px;margin:0;font:13px/1.4 system-ui;color:#1d1d1f;background:#fff}
-header{padding:12px 14px;border-bottom:1px solid #eee} h1{font-size:16px;margin:0} h1 span{color:#e0475b}
-nav{display:flex;border-bottom:1px solid #eee} nav button{color:inherit;flex:1;border:0;background:none;padding:8px;cursor:pointer;font:inherit} nav button.on{border-bottom:2px solid #e0475b;font-weight:600}
+header{padding:12px 14px;border-bottom:1px solid #eee} h1{font-size:16px;margin:0} h1 span{color:var(--accent)}
+nav{display:flex;border-bottom:1px solid #eee} nav button{color:inherit;flex:1;border:0;background:none;padding:8px;cursor:pointer;font:inherit} nav button.on{border-bottom:2px solid var(--accent);font-weight:600}
 #list{max-height:380px;overflow:auto} .item{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid #f2f2f2;text-decoration:none;color:inherit}
 .muted{color:#6b6b70;font-size:12px}
 .item .pic{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}.item .body{flex:1;min-width:0;overflow-wrap:anywhere}.lux{font-size:12px;font-weight:600;color:#7a5a00}
 #trip{padding:8px 14px;font-size:12px;border-bottom:1px solid #eee}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.score{float:right;font-weight:700}.warn{color:#9a5b00}#search{box-sizing:border-box;width:calc(100% - 28px);margin:6px 14px;padding:5px 8px;font:inherit}#search[hidden]{display:none}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #e0475b;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.score{float:right;font-weight:700}.warn{color:#9a5b00}#search{box-sizing:border-box;width:calc(100% - 28px);margin:6px 14px;padding:5px 8px;font:inherit}#search[hidden]{display:none}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-color-scheme: dark){body{background:#1e1e22;color:#f2f2f4}.muted{color:#a0a0a8}.warn{color:#e0a040}.lux{color:#e6c458}select,textarea,input[type=search],input[type=url]{background:#26262b;color:inherit;border:1px solid #34343a}:root{color-scheme:dark}#opts,#wishProfile{border-color:#34343a!important}#profile{background:#26262b!important}header,nav,.item,#trip{border-color:#34343a!important}}
-#likedTools table{border-collapse:collapse;width:100%;table-layout:fixed;overflow-wrap:anywhere}#likedTools th,#likedTools td{border-top:1px solid #8884;padding:3px 4px;text-align:left;vertical-align:top}#likedTools select{max-width:48%}#likedTools svg{display:block;width:100%;height:auto;border:1px solid #8884;border-radius:8px;margin-top:6px}#likedTools svg circle{fill:#c2334f}#likedTools svg a.on circle{fill:#1d6fb8}#likedTools svg text{fill:#fff;font:700 10px system-ui}#likedTools ol{margin:4px 0 0;padding-left:20px}
-#ask{padding:8px 14px;font-size:12px;border-top:1px solid #eee}#ask select{max-width:100%;width:100%;font:inherit;margin:4px 0}#ask .btn{font:inherit;padding:4px 10px;border:1px solid #c2334f;border-radius:6px;background:#c2334f;color:#fff;cursor:pointer}@media (prefers-color-scheme: dark){#ask{border-color:#34343a}}
+#likedTools table{border-collapse:collapse;width:100%;table-layout:fixed;overflow-wrap:anywhere}#likedTools th,#likedTools td{border-top:1px solid #8884;padding:3px 4px;text-align:left;vertical-align:top}#likedTools select{max-width:48%}#likedTools svg{display:block;width:100%;height:auto;border:1px solid #8884;border-radius:8px;margin-top:6px}#likedTools svg circle{fill:#5b47d6}#likedTools svg a.on circle{fill:#1d6fb8}#likedTools svg text{fill:#fff;font:700 10px system-ui}#likedTools ol{margin:4px 0 0;padding-left:20px}@media (prefers-color-scheme: dark){#likedTools svg circle{stroke:var(--accent);stroke-width:2}}
+#ask{padding:8px 14px;font-size:12px;border-top:1px solid #eee}#ask select{max-width:100%;width:100%;font:inherit;margin:4px 0}#ask .btn{font:inherit;padding:4px 10px;border:1px solid #5b47d6;border-radius:6px;background:#5b47d6;color:#fff;cursor:pointer}@media (prefers-color-scheme: dark){#ask{border-color:#34343a}}
 #profile{padding:10px 14px;background:#faf8f5;font-size:12px} footer{padding:8px 14px;display:flex;justify-content:space-between}
-button.lnk{font-size:12px;color:#e0475b;background:none;border:0;cursor:pointer;padding:0} #profile button{font-size:11px;background:none;border:0;cursor:pointer;color:#e0475b;padding:0 2px}
-footer a,footer button{font-size:12px;color:#e0475b;background:none;border:0;cursor:pointer;padding:0}
+button.lnk{font-size:12px;color:var(--accent);background:none;border:0;cursor:pointer;padding:0} #profile button{font-size:11px;background:none;border:0;cursor:pointer;color:var(--accent);padding:0 2px}
+footer a,footer button{font-size:12px;color:var(--accent);background:none;border:0;cursor:pointer;padding:0}
 </style></head>
 <body>
 <header><h1>Stay<span>Match</span></h1><div class="muted" data-i18n="popup.privacy">Lokal gespeichert, verlässt deinen Browser nicht.</div></header>
 <div id="pageStatus" class="muted" role="status" style="padding:4px 14px;font-size:12px"></div>
 <div style="padding:0 14px 4px;font-size:12px"><button id="checkPage" class="lnk" aria-expanded="false" aria-controls="checkOut" data-i18n="popup.check">Seite prüfen</button><div id="checkOut" role="status"></div></div>
+<div style="padding:0 14px 4px;font-size:12px"><button id="sideOpen"class="lnk" data-i18n="popup.side.open" hidden>In der Seitenleiste zeigen</button></div>
+<div id="keepHere" style="padding:0 14px 6px;font-size:12px" hidden><button id="keepOpen" class="lnk" aria-expanded="false" aria-controls="keepForm" data-i18n="popup.keep.open">Hier merken</button>
+<form id="keepForm" hidden novalidate>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.keep.name">Name</span> <input id="keepTitle" maxlength="300" required style="width:100%;box-sizing:border-box;font:inherit"></label>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.keep.price">Preis</span> <input id="keepPrice" type="number" min="1" step="any" inputmode="decimal" required style="width:80px;font:inherit"></label>
+<label><span class="sr" data-i18n="popup.keep.currency">Währung</span> <input id="keepCurrency" value="€" maxlength="4" style="width:42px;font:inherit"></label>
+<label><span class="sr" data-i18n="popup.keep.unit">Preis gilt</span> <select id="keepUnit" style="font:inherit"><option value="night" data-i18n="popup.keep.night">pro Nacht</option><option value="total" data-i18n="popup.keep.total">gesamt</option></select></label>
+<div id="keepNightsRow" hidden><label style="display:block;margin-top:4px"><span data-i18n="popup.keep.nights">Nächte</span> <input id="keepNights" type="number" min="1" step="1" inputmode="numeric" style="width:60px;font:inherit"></label></div>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.keep.place">Ort (optional)</span> <input id="keepPlace" maxlength="120" style="width:100%;box-sizing:border-box;font:inherit"></label>
+<label style="display:block;margin-top:4px"><span data-i18n="popup.keep.note">Notiz (optional)</span> <input id="keepNote" maxlength="5000" style="width:100%;box-sizing:border-box;font:inherit"></label>
+<button type="submit" class="lnk" data-i18n="popup.keep.save" style="margin-top:4px">Merken</button>
+</form>
+<div id="keepInfo" class="muted" role="status"></div></div>
+<div style="padding:0 14px 4px;font-size:12px"><button id="showPanel" class="lnk" data-i18n="popup.showPanel">Panel auf der Seite einblenden</button> <span id="showPanelInfo" class="muted" role="status"></span></div>
 <div id="profile"></div>
 <div id="trip"></div>
 <div id="wishProfile" style="padding:6px 14px;font-size:12px;border-bottom:1px solid #eee" hidden><button id="profileBtn" class="lnk" aria-pressed="false"></button> <span id="profileInfo" class="muted" role="status"></span></div>
@@ -43,7 +58,7 @@ footer a,footer button{font-size:12px;color:#e0475b;background:none;border:0;cur
 <li data-i18n="popup.help.photos">Fotos: aus lädt StayMatch keine Vorschaubilder.</li>
 <li data-i18n="popup.help.topN">Top-Treffer: so viele zeigt das Panel auf der Suchseite oben an.</li>
 <li data-i18n="popup.help.side">Position: die Ecke des Panels. Du kannst es auf Airbnb auch an der Kopfzeile verschieben.</li></ul></details>
-<button id="share" data-i18n="popup.share" style="margin-top:6px;font-size:12px;color:#e0475b;background:none;border:0;cursor:pointer;padding:0">Merkliste kopieren</button>
+<button id="share" data-i18n="popup.share" style="margin-top:6px;font-size:12px;color:var(--accent);background:none;border:0;cursor:pointer;padding:0">Merkliste kopieren</button>
 <div id="backup" class="muted warn" hidden></div>
 <div id="stats" class="muted"></div>
 <details id="more"><summary data-i18n="popup.more">Mehr Einstellungen und Werkzeuge</summary>
@@ -51,6 +66,7 @@ footer a,footer button{font-size:12px;color:#e0475b;background:none;border:0;cur
 <label style="display:block;margin-top:4px"><span data-i18n="popup.scale">Textgröße im Panel:</span> <select id="optScale"><option value="1">100 %</option><option value="1.15">115 %</option><option value="1.3">130 %</option><option value="1.5">150 %</option></select></label>
 <label style="display:block"><input type="checkbox" id="optScoreOnly"> <span data-i18n="popup.scoreOnly">Screenshot-Modus: an den Karten nur die Punkte</span></label>
 <label style="display:block"><input type="checkbox" id="optBlind"> <span data-i18n="popup.blind">Blindverkostung: Fotos auf der Suchseite ausblenden</span></label>
+<div id="blindStats" class="muted" role="status"></div>
 <div style="margin-top:4px"><span data-i18n="popup.copyTexts">Kopiertexte:</span> <label><input type="checkbox" id="optNoPrices"> <span data-i18n="popup.noPrices">ohne Preise</span></label> <label><input type="checkbox" id="optNoEmoji"> <span data-i18n="popup.noEmoji">ohne Emojis</span></label> <label><input type="checkbox" id="optMarkdown"> <span data-i18n="popup.markdown">als Markdown-Tabelle</span></label></div>
 <div style="margin-top:4px"><button id="pause" class="lnk" data-i18n="popup.pause.start">Spuren-Pause: 1 Stunde ohne Verlauf</button> <span id="pauseInfo" class="muted"></span></div>
 <div style="margin-top:4px"><button id="trips" class="lnk" data-i18n="popup.trips">Gebuchte Etappen kopieren</button> · <button id="ics" class="lnk" data-i18n="popup.ics">als Kalender (.ics)</button></div>
@@ -81,5 +97,6 @@ footer a,footer button{font-size:12px;color:#e0475b;background:none;border:0;cur
 <script src="extras.js"></script>
 <script src="import.js"></script>
 <script src="reminders.js"></script>
+<script src="manual.js"></script>
 <script src="popup.js"></script>
 </body></html>

@@ -15,10 +15,12 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/legal.css?v=79f69158">
+<link rel="stylesheet" href="/legal.css?v=59ed8244">
 <script src="theme-legal.js"></script>
-</head><body><main>
-<a class="back" href="/">← StayMatch</a>
+</head><body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="site"><nav aria-label="Hauptnavigation"><a class="logo" href="/"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="/app">Viertel-Finder</a></li><li><a href="/staedte">Städte</a></li></ul></nav></header>
+<main id="inhalt">
 <h1>Datenschutz bei StayMatch</h1>
 <p class="stand">Stand: 25.12.2026 · gilt für Plugin-Version 0.5.0 und die Website staymatch.pro · Grundlage ist <a href="https://github.com/Pschmetzer/staymatch/blob/main/PRIVACY.md" rel="noopener">PRIVACY.md</a> im Repository. · <a href="/en/privacy" hreflang="en" lang="en">English summary</a></p>
 <p>StayMatch hat kein Konto, keinen eigenen Server mit Datenbank und kein Tracking.</p>
@@ -29,8 +31,10 @@
 <li><a href="#startseite">Startseite und Stadtseiten</a></li>
 <li><a href="#airbnb">Schnellsuche und Links zu Airbnb</a></li>
 <li><a href="#github">GitHub</a></li>
+<li><a href="#rechtsgrundlagen">Verantwortlich und Rechtsgrundlagen</a></li>
 <li><a href="#cookies">Cookies und Browser-Speicher</a></li>
 <li><a href="#nachpruefen">Selbst nachprüfen</a></li>
+<li><a href="#rechte">Deine Rechte</a></li>
 <li><a href="#kontakt">Kontakt</a></li>
 </ol>
 </nav>
@@ -45,7 +49,7 @@
 <li>Das Plugin sammelt die Suchseiten, die du nacheinander selbst öffnest, lokal (die Frist von 2 Stunden beginnt bei jeder neu gesammelten Seite von vorn), damit alle gemeinsam bewertet werden. Es lädt keine Seite von selbst nach. In die Zwischenablage schreibt es nur, wenn du auf „Kopieren“ klickst. „Fehler melden“ öffnet ein GitHub-Formular mit Versionsnummer und Zählwerten (keine Adresse, keine Seiteninhalte); gesendet wird erst, wenn du es dort selbst abschickst.</li>
 <li>Nichts davon wird an uns oder Dritte gesendet. Löschen: Popup → „Alles löschen“, oder die Erweiterung entfernen.</li>
 <li>Speicherdauer: Die Daten bleiben, bis du sie löschst. Eine automatische Löschung gibt es noch nicht.</li>
-<li>Berechtigungen: <code>storage</code> (lokaler Speicher), Zugriff auf Airbnb-Seiten (zum Lesen der geöffneten Seite) und auf die StayMatch-Website (um die Reise zu übernehmen).</li>
+<li>Berechtigungen: <code>storage</code> (lokaler Speicher), <code>sidePanel</code> (Empfehlungen in der Seitenleiste), <code>activeTab</code> (Adresse und Titel des Tabs beim Öffnen des Popups, für „Hier merken“), Zugriff auf Airbnb-Seiten (zum Lesen der geöffneten Seite) und auf die StayMatch-Website (um die Reise zu übernehmen).</li>
 </ul>
 
 <h2 id="viertel-finder">Viertel-Finder (Website)</h2>
@@ -65,13 +69,15 @@
   Deren Datenschutzhinweise gelten dort.</li>
 <li>Für 18 Städte (Amsterdam, Antwerpen, Barcelona, Berlin, Bologna, Brüssel, Budapest, Lissabon, Madrid, Málaga, Palma, Paris, Prag, Rom, Salzburg, Warschau, Wien, Zürich) sind die Orte vorab geladen und liegen auf der eigenen Seite. Für sie entfallen Nominatim und Overpass; Kartenkacheln gibt es weiter nur nach deinem Klick. Nur wenn du in den Einstellungen einen Ankerpunkt eingibst, geht dieser Text zusammen mit dem Stadtnamen auch bei diesen Städten an Nominatim. Und nur wenn du über der Karte „Hotels (★)“ einschaltest, fragt die Seite auch für diese Städte einen Overpass-Server nach den Hotels in der ausgewerteten Fläche.</li>
 <li>Schrift (Inter) und Karten-Bibliothek (Leaflet) werden von der eigenen Seite geladen, nicht von Google oder unpkg.</li>
-<li>Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Adresse).</li>
+<li>Hosting: Vercel. Dabei fallen die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Adresse). Anbieter ist Vercel Inc., USA; die Protokolle können also in die USA übermittelt werden. Vercel gibt an, unter dem EU-US Data Privacy Framework zertifiziert zu sein (Art. 45 DSGVO). Vercel bietet außerdem einen Auftragsverarbeitungsvertrag (Art. 28 DSGVO) mit EU-Standardvertragsklauseln an; ob er für den hier genutzten Tarif gilt, ist noch nicht bestätigt. Die einsehbaren Laufzeit-Protokolle hält Vercel je nach Tarif zwischen 1 Stunde und 30 Tagen vor; wie lange Vercel selbst IP-Adressen speichert, richtet sich nach den <a href="https://vercel.com/legal/privacy-notice" rel="noopener">Datenschutzhinweisen von Vercel</a>.</li>
 <li>Ausnahme vom Teil nach <code>#</code>: Der Schnellstart auf der Startseite gibt Stadt, Reisedaten, Personenzahl und, wenn du sie angibst, Kinderzahl und Budget pro Nacht als Adress-Parameter an den Viertel-Finder weiter (<code>/app?c=…&amp;i=…&amp;o=…&amp;n=…&amp;k=…&amp;b=…</code>). Diese Adresse erreicht den Server und kann so in den Server-Protokollen von Vercel stehen. Nach einer Suche schreibt der Viertel-Finder die Stadt als <code>?c=…</code> in die Adresse (für Lesezeichen); beim Neuladen oder Öffnen des Lesezeichens erreicht sie ebenfalls den Server.</li>
 </ul>
 
 <h2 id="startseite">Startseite und Stadtseiten</h2>
 <p>Startseite, Stadtseiten und diese Rechtsseiten laden nichts von Dritten: Schrift, Bilder und Skripte kommen von staymatch.pro. Gespeichert wird nur deine Design-Wahl (hell/dunkel) und, nur für den geöffneten Tab, was du in die Schnellsuche eingibst (auch Kinderzahl und Budget). Häkchen der Checkliste, die Link-Prüfung und die Regler zum Ausprobieren arbeiten nur im Browser und speichern oder senden nichts. „Seite teilen“ öffnet das Teilen-Menü deines Geräts oder kopiert den Link; wohin du teilst, entscheidest du dort selbst. Die Startseite fragt beim eigenen Server die Größe der Plugin-Datei ab, um sie am Download-Knopf anzuzeigen.</p>
 
+<h2 id="abstimmung">Abstimmung zu einer Unterkunft</h2>
+<p>Der Link aus dem Plugin führt auf staymatch.pro/abstimmung. Titel der Unterkunft, Namen und Stimmen stehen hinter dem # im Link; diesen Teil schickt der Browser nicht an den Server. Die Seite merkt sich Name und Stimmen nur im Speicher deines Browsers. Wer den Link bekommt, sieht Titel, Namen und Stimmen.</p>
 <h2 id="widget">Widget auf anderen Seiten</h2>
 <p>Reiseblogs können die Wertung eines Viertels als Widget einbinden. Wird so eine Seite geöffnet, lädt dein Browser das Widget von staymatch.pro. Dabei fallen beim Hosting (Vercel) die üblichen Server-Protokolle an (IP-Adresse, Zeitpunkt, abgerufene Adresse mit Stadt und Viertel, gegebenenfalls die Domain der einbindenden Seite). Das Widget setzt keine Cookies, speichert nichts und lädt nichts von Dritten. Für die einbindende Seite selbst gelten deren Datenschutzhinweise.</p>
 
@@ -81,8 +87,19 @@
 <h2 id="github">GitHub</h2>
 <p>Code, Fehlermeldungen („Fehler melden“ im Plugin) und Issues liegen bei GitHub (GitHub, Inc., ein Unternehmen von Microsoft, USA). Was du dort einträgst und abschickst, verarbeitet GitHub nach eigenen Datenschutzbestimmungen, auch in den USA, also außerhalb der EU. StayMatch schickt von sich aus nichts an GitHub; das passiert erst, wenn du dort selbst etwas absendest.</p>
 
+<h2 id="rechtsgrundlagen">Verantwortlich und Rechtsgrundlagen</h2>
+<p>Verantwortlich im Sinne der DSGVO ist die im <a href="/impressum">Impressum</a> genannte Person. Die Angaben dort fehlen noch.</p>
+<ul>
+<li>Server-Protokolle beim Hosting (auch beim Widget): Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, die Website auszuliefern und sicher und störungsfrei zu betreiben.</li>
+<li>Ortssuche, Orte-Abfrage und Kartenbild bei den OpenStreetMap-Diensten: Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, die Suche und die Karte zu liefern, die du aufrufst. Das Kartenbild wird erst nach deinem Klick geladen.</li>
+<li>Deine Anfragen an uns: Art. 6 Abs. 1 lit. f DSGVO (Interesse, sie zu beantworten), bei der Ausübung deiner Rechte Art. 6 Abs. 1 lit. c DSGVO (rechtliche Pflicht).</li>
+<li>Auf eine Einwilligung (lit. a) oder einen Vertrag (lit. b) stützen wir zurzeit keine Verarbeitung.</li>
+<li>Speicher im Browser und im Plugin: Die Daten bleiben auf deinem Gerät, wir bekommen sie nicht. Der Zugriff darauf ist für die Funktionen nötig, die du nutzt (§ 25 Abs. 2 Nr. 2 TDDDG).</li>
+</ul>
+<p>Du bist nicht verpflichtet, Daten anzugeben. Ohne Abruf der Seite oder ohne Ortsnamen funktionieren die Seite bzw. die Suche aber nicht. Es gibt keine automatisierte Entscheidung mit rechtlicher Wirkung für dich (Art. 22 DSGVO); die Punktwerte sind nur Vorschläge.</p>
+
 <h2 id="cookies">Cookies und Browser-Speicher</h2>
-<p>Diese Website setzt keine Cookies. Seiten, die du von hier aus öffnest (Airbnb, GitHub, OpenStreetMap), haben eigene Regeln und setzen eventuell eigene Cookies. <code>localStorage</code> speichert Personen, Wünsche, Reise, Design (hell/dunkel), das zuletzt ausgefüllte Formular (<code>sm_form</code>), den Fairness-Regler (<code>sm_fair</code>), gespeicherte Gruppen mit den Namen der Personen (<code>sm_groups</code>, bis zu 8), die vorherige Gruppe und deinen gewählten Namen (<code>sm_prevgroup</code>, <code>sm_me</code>), gemerkte und ausgeblendete Viertel je Stadt (<code>sm_fav</code>, <code>sm_hidden</code>), Abstimmungen und Fairness-Verlauf mit Namen (<code>sm_votes</code>, <code>sm_fairmem</code>), importierte eigene Orte und gemerkte Reise-Etappen (<code>sm_places</code>, <code>sm_legs</code>), Ansichts-Einstellungen und Zwischenspeicher der Stadtdaten (24 Stunden). Gruppen- und Personennamen sind personenbezogene Daten. <code>sessionStorage</code> hält die Eingaben der Schnellsuche und, wenn der dauerhafte Speicher voll ist, Stadtdaten für die Dauer des Tabs. Beides dient nur den eigenen Funktionen und wird nicht gesendet. Darum braucht die Seite kein Cookie-Banner. Löschen: Websitedaten im Browser entfernen. Bereits verschickte Teilen-Links erreicht das nicht (siehe <a href="#viertel-finder">Viertel-Finder</a>).</p>
+<p>Diese Website setzt keine Cookies. Seiten, die du von hier aus öffnest (Airbnb, GitHub, OpenStreetMap), haben eigene Regeln und setzen eventuell eigene Cookies. <code>localStorage</code> speichert Personen, Wünsche, Reise, Design (hell/dunkel), das zuletzt ausgefüllte Formular (<code>sm_form</code>), den Fairness-Regler (<code>sm_fair</code>), gespeicherte Gruppen mit den Namen der Personen (<code>sm_groups</code>, bis zu 8), die vorherige Gruppe und deinen gewählten Namen (<code>sm_prevgroup</code>, <code>sm_me</code>), gemerkte und ausgeblendete Viertel je Stadt (<code>sm_fav</code>, <code>sm_hidden</code>), Abstimmungen und Fairness-Verlauf mit Namen (<code>sm_votes</code>, <code>sm_fairmem</code>), importierte eigene Orte und gemerkte Reise-Etappen (<code>sm_places</code>, <code>sm_legs</code>), selbst gespeicherte Reisen mit Ziel, Zeitraum, Budget, Wünschen und Namen der Mitreisenden (<code>sm_saved_trips</code>, bis zu 10, bis du sie löschst), Ansichts-Einstellungen und Zwischenspeicher der Stadtdaten (24 Stunden). Gruppen- und Personennamen sind personenbezogene Daten. <code>sessionStorage</code> hält die Eingaben der Schnellsuche und, wenn der dauerhafte Speicher voll ist, Stadtdaten für die Dauer des Tabs. Beides dient nur den eigenen Funktionen und wird nicht gesendet. Darum braucht die Seite kein Cookie-Banner. Löschen: Websitedaten im Browser entfernen. Bereits verschickte Teilen-Links erreicht das nicht (siehe <a href="#viertel-finder">Viertel-Finder</a>).</p>
 
 <h2 id="nachpruefen">Selbst nachprüfen</h2>
 <p>Du musst uns nicht glauben, du kannst es prüfen:</p>
@@ -93,10 +110,20 @@
 <li>Gespeichertes ansehen: Reiter „Anwendung“ (Application), dort Local Storage und Session Storage.</li>
 </ol>
 
+<h2 id="rechte">Deine Rechte</h2>
+<p>Soweit wir personenbezogene Daten über dich verarbeiten, kannst du verlangen:</p>
+<ul>
+<li>Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17) und Einschränkung der Verarbeitung (Art. 18),</li>
+<li>deine Daten in einem gängigen Format (Datenübertragbarkeit, Art. 20), soweit die Voraussetzungen vorliegen.</li>
+</ul>
+<p><b>Widerspruch (Art. 21 DSGVO):</b> Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen.</p>
+<p><b>Beschwerde (Art. 77 DSGVO):</b> Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere dort, wo du wohnst oder arbeitest oder wo du den Verstoß vermutest.</p>
+<p>Wie du uns erreichst, steht unter <a href="#kontakt">Kontakt</a>. Was nur auf deinem Gerät gespeichert ist, kannst du selbst ansehen und löschen.</p>
+
 <h2 id="kontakt">Kontakt</h2>
 <p>Datenschutzanfragen (Auskunft, Löschung) und alles mit persönlichen Daten: <a href="https://github.com/Pschmetzer/staymatch/security/advisories/new" rel="noopener">vertrauliche Meldung auf GitHub</a>, im Titel „Datenschutzanfrage“ (GitHub-Konto nötig). Allgemeine Fragen ohne persönliche Daten: <a href="https://github.com/Pschmetzer/staymatch/issues" rel="noopener">Issue im Repository</a>. Issues sind öffentlich.</p>
 <div class="todo" role="note"><b>Hinweis:</b> Eine E-Mail-Adresse für Datenschutzfragen und die verantwortliche Stelle sind hier noch nicht angegeben. Bis dahin gelten die beiden Wege oben. Siehe <a href="/impressum">Impressum</a>.</div>
 
-<p>StayMatch ist ein unabhängiges Projekt und nicht mit Airbnb verbunden. Airbnb ist eine Marke der Airbnb, Inc.</p>
-<footer><a href="/impressum">Impressum</a> · <a href="/">Startseite</a></footer>
-</main></body></html>
+<p>StayMatch ist ein unabhängiges Projekt und nicht mit Airbnb verbunden. Airbnb ist eine Marke der Airbnb, Inc., Chrome eine Marke der Google LLC.</p>
+</main>
+<footer><a href="/impressum">Impressum</a> · <a href="/">Startseite</a></footer></body></html>

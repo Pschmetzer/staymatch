@@ -100,6 +100,8 @@ function profile(items) {
 // R7: gemerkte Reisedaten an den Link hängen (Preis und Verfügbarkeit gleich sichtbar), nur gültige, nicht vergangene Daten
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 function roomLink(i) {
+  // R7-710: von Hand gemerkte Unterkünfte liegen auf anderen Seiten
+  if (i.manual) return window.StayMatchManual?.webUrl(i.url) || '#';
   const u = safeUrl(i.url);
   if (u === '#' || !DATE.test(i.checkin || '') || !DATE.test(i.checkout || '') || i.checkout <= i.checkin || i.checkin < I.localDay()) return u;
   const x = new URL(u); x.searchParams.set('check_in', i.checkin); x.searchParams.set('check_out', i.checkout);
@@ -119,7 +121,7 @@ function seenAt(ts, now = Date.now()) {
 function itemRow(i) {
   return h('a', { class: 'item', href: roomLink(i), target: '_blank', rel: 'noopener' },
     h('div', {},
-      h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
+      h('div', {}, (i.booked ? '✅ ' : '') + (i.stars ? '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars) + ' ' : i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
@@ -178,7 +180,7 @@ function miniMap(entries) {
   const at = i => [dx ? W / 2 + (xs[i] - x0 - dx / 2) * f : W / 2, dy ? H / 2 + (ys[i] - y0 - dy / 2) * f : H / 2];
   const map = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': t('popup.map.aria', { n: pts.length }) });
   pts.forEach((i, n) => {
-    const [x, y] = at(n), url = safeUrl(i.url), name = i.title || t('popup.stay');
+    const [x, y] = at(n), url = roomLink(i), name = i.title || t('popup.stay');
     const num = svg('text', { x, y: y + 3.5, 'text-anchor': 'middle' }); num.textContent = String(n + 1);
     const title = svg('title'); title.textContent = `${n + 1}. ${name}`;
     map.append(svg('a', { ...(url === '#' ? {} : { href: url, target: '_blank', rel: 'noopener' }), class: cmpIds.includes(i.id) ? 'on' : '', 'aria-label': `${n + 1}. ${name}` }, title, svg('circle', { cx: x, cy: y, r: 9 }), num));
@@ -242,6 +244,14 @@ function renderCheck(now = Date.now()) {
     week.length ? h('details', {}, h('summary', {}, t('popup.check.history')), h('ul', {}, week.map(d => h('li', {}, t('popup.check.day', { d: I18n.date(Date.parse(d)), n: days[d].n,
       gaps: FIELDS.map(f => `${t('popup.check.' + f)} ${days[d][f]}`).join(', ') }))))) : null);
 }
+// Fragt das Panel im aktiven Tab; ohne Antwort (andere Seite, Tab vor der Installation geöffnet) sagt das Popup, was zu tun ist. Ohne Recht „tabs“.
+$('showPanel').onclick = async () => {
+  let shown = false;
+  try {
+    shown = !!(await chrome.runtime.sendMessage({ type: 'sm-show' }))?.shown; // die Tabs fragt der Service Worker
+  } catch {}
+  $('showPanelInfo').textContent = t(shown ? 'popup.showPanel.done' : 'popup.showPanel.none');
+};
 $('checkPage').onclick = async () => {
   const open = $('checkPage').getAttribute('aria-expanded') !== 'true';
   $('checkPage').setAttribute('aria-expanded', String(open));
@@ -291,6 +301,9 @@ function renderExtras(items) {
   if (!st.firstUse) setSetting({ firstUse: Date.now() });
   const today = I.localDay(), stt = extraKeys.stats;
   $('stats').textContent = stt?.day === today && stt.rated ? t('popup.stats', { rated: stt.rated, opened: stt.opened || 0 }) : '';
+  // R7-652: erst nach dem Aufdecken, sonst verrät die Zahl schon etwas
+  const blind = items.filter(i => i.blindVote);
+  $('blindStats').textContent = !st.blind && blind.length ? t('popup.blindStats', { n: blind.length, k: blind.filter(i => i.vote !== i.blindVote).length }) : '';
   const pu = st.pauseUntil || 0;
   $('pauseInfo').textContent = pu > Date.now() ? t('popup.pause.until', { t: new Date(pu).toLocaleTimeString(I18n.locale(), { hour: '2-digit', minute: '2-digit' }) }) : '';
   $('pause').textContent = pu > Date.now() ? t('popup.pause.end') : t('popup.pause.start');
@@ -354,6 +367,7 @@ function exportJson(withPrivate) {
   const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
+  // R7-663: Aufbau dokumentiert in merkliste.schema.json (JSON Schema); bei neuen Feldern dort nachtragen
   download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };
@@ -362,7 +376,7 @@ $('csv').onclick = () => openAsk('csv', { title: t('popup.ask.csv'), ok: t('popu
 // R7: wie beim JSON-Export Notizen nur auf Wunsch; Datum und Art als eigene Spalten (ISO-Datum)
 function exportCsv(withNotes) {
   const iso = ts => ts ? I.localDay(new Date(ts)) : '';
-  const cols = ['title', 'kind', 'locality', 'rating', 'reviewCount', 'pricePerNight', 'currency', 'checkin', 'checkout', 'lastSeen', 'vote', 'visits', ...(withNotes ? ['note'] : []), 'url'];
+  const cols = ['title', 'kind', 'locality', 'rating', 'reviewCount', 'pricePerNight', 'currency', 'checkin', 'checkout', 'lastSeen', 'vote', 'stars', 'visits', ...(withNotes ? ['note'] : []), 'url'];
   const esc = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
   // R6-147: deutsches Excel liest „4.9“ als Datum oder Text: Zahlen mit dem Dezimalzeichen der Sprache
   const val = (i, c) => c === 'lastSeen' ? iso(i.lastSeen) : ['rating', 'pricePerNight'].includes(c) && typeof i[c] === 'number' ? I18n.dec(i[c]) : i[c];
@@ -373,6 +387,40 @@ $('import').onclick = () => {
   const url = chrome.runtime?.getURL?.('options.html');
   if (url) window.open(url, '_blank'); else $('file').click(); // window.open: keine zusätzliche Berechtigung nötig
 };
+// R7-707: Seitenleiste öffnen (Chrome ab 116). Das Fenster wird vorher ermittelt: sidePanel.open braucht den Klick selbst.
+if (chrome.sidePanel?.open && chrome.windows?.getCurrent) chrome.windows.getCurrent().then(win => {
+  $('sideOpen').hidden = false;
+  $('sideOpen').onclick = () => chrome.sidePanel.open({ windowId: win.id }).then(() => window.close?.()).catch(e => console.debug('StayMatch:', e));
+}).catch(() => {});
+// R7-710: „Hier merken“ für Seiten ohne Parser. Ohne Tab-Angaben (kein activeTab) oder auf Airbnb-Unterkünften bleibt der Knopf weg.
+const M = window.StayMatchManual;
+if (M && chrome.tabs?.query) chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tabInfo]) => {
+  const url = M.webUrl(tabInfo?.url);
+  if (!url || isRoomUrl(url)) return;
+  await langReady;
+  const key = 'l:' + M.manualId(url);
+  const old = (await chrome.storage.local.get(key))[key];
+  $('keepTitle').value = old?.title || tabInfo.title || '';
+  if (old) { $('keepPrice').value = old.stayTotal || old.pricePerNight || ''; $('keepCurrency').value = old.currency || '€'; $('keepUnit').value = old.stayTotal ? 'total' : 'night';
+    if (old.stayTotal) $('keepNights').value = Math.round(old.stayTotal / old.pricePerNight); $('keepPlace').value = old.locality || ''; $('keepNote').value = old.note || ''; }
+  const unit = () => { $('keepNightsRow').hidden = $('keepUnit').value !== 'total'; };
+  $('keepUnit').onchange = unit; unit();
+  $('keepHere').hidden = false;
+  $('keepOpen').onclick = () => {
+    const open = $('keepForm').hidden;
+    $('keepForm').hidden = !open; $('keepOpen').setAttribute('aria-expanded', String(open));
+    if (open) $('keepPrice').focus();
+  };
+  $('keepForm').onsubmit = async e => {
+    e.preventDefault();
+    const entry = M.manualEntry((await chrome.storage.local.get(key))[key], { url, title: $('keepTitle').value, price: $('keepPrice').value, currency: $('keepCurrency').value,
+      total: $('keepUnit').value === 'total', nights: $('keepNights').value, locality: $('keepPlace').value, note: $('keepNote').value });
+    if (!entry) { $('keepInfo').textContent = t('popup.keep.missing'); return; }
+    try { await chrome.storage.local.set({ [key]: entry }); } catch { $('keepInfo').textContent = t('popup.keep.failed'); return; }
+    $('keepInfo').textContent = t('popup.keep.saved');
+    await load();
+  };
+}).catch(() => {});
 $('options').onclick = () => { try { chrome.runtime.openOptionsPage(); } catch { $('import').click(); } };
 $('file').onchange = async e => {
   if (e.target.files && !e.target.files.length) return; // R6-144: Dateidialog abgebrochen, keine Meldung
@@ -520,6 +568,14 @@ function undoRow() {
     await chrome.storage.local.set(snap); await undoCopy('remove', 'wipeUndo'); await load();
   } }, t('popup.undo')));
 }
+// Nur geänderte Schlüssel zurückgeben: was ohne die Reise mit Anreise „checkin“ übrig bleibt
+function otherTrips(all, checkin) {
+  const out = {}, log = all.priceLog || [], visits = Object.entries(all.visits || {});
+  const rest = log.filter(e => e?.ci !== checkin), stay = visits.filter(([key]) => !new RegExp(`[?&]check_?in=${checkin}(&|$)`).test(key));
+  if (rest.length !== log.length) out.priceLog = rest;
+  if (stay.length !== visits.length) out.visits = Object.fromEntries(stay);
+  return out;
+}
 $('wipe').onclick = () => openAsk('wipe', { title: t('popup.ask.wipe'), ok: t('popup.ask.delete'),
   choices: [['verlauf', t('opts.wipe.verlauf')], ['zwischenspeicher', t('opts.wipe.zwischenspeicher')], ['reise', t('opts.wipe.reise')], ['diese reise', t('popup.ask.wipe.this')], ['alles', t('opts.wipe.alles')]],
   hint: k => k === 'diese reise' ? t('popup.ask.wipe.thisHint') : '', backup: k => k === 'verlauf' || k === 'alles', run: wipe });
@@ -531,14 +587,17 @@ async function wipe(k, backup) {
     zwischenspeicher: I.WIPE.zwischenspeicher,
     reise: I.WIPE.reise,
     // R7 E: „Reise vergessen“: Reise, Sammlung und die Unterkünfte mit diesem Anreisedatum; der Rest bleibt
-    'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || x === 'priceLog' || x === 'visits' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
+    'diese reise': x => x === 'trip' || x === 'pool' || x === 'lastSearch' || (x.startsWith('l:') && !!trip?.checkin && listings[x.slice(2)]?.checkin === trip.checkin),
     alles: x => x !== 'settings',
   }[k];
   const del = keys.filter(pick);
-  if (!del.length) return;
+  // R7-728: Preisverlauf und Besuchsstand gelten für alle Reisen; nur die Einträge mit diesem Anreisedatum gehen
+  const keep = k === 'diese reise' && trip?.checkin ? otherTrips(all, trip.checkin) : {};
+  if (!del.length && !Object.keys(keep).length) return;
   if (backup) exportJson(true);
-  const snap = Object.fromEntries(del.map(x => [x, all[x]]));
+  const snap = Object.fromEntries([...del, ...Object.keys(keep)].map(x => [x, all[x]]));
   await undoCopy('set', { wipeUndo: { snap, until: Date.now() + UNDO_MS } });
+  if (Object.keys(keep).length) await chrome.storage.local.set(keep);
   await chrome.storage.local.remove(del);
   undoSnap = snap; await load();
 }
