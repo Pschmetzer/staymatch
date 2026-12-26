@@ -119,7 +119,7 @@ function seenAt(ts, now = Date.now()) {
 function itemRow(i) {
   return h('a', { class: 'item', href: roomLink(i), target: '_blank', rel: 'noopener' },
     h('div', {},
-      h('div', {}, (i.booked ? '✅ ' : '') + (i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
+      h('div', {}, (i.booked ? '✅ ' : '') + (i.stars ? '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars) + ' ' : i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
@@ -242,6 +242,14 @@ function renderCheck(now = Date.now()) {
     week.length ? h('details', {}, h('summary', {}, t('popup.check.history')), h('ul', {}, week.map(d => h('li', {}, t('popup.check.day', { d: I18n.date(Date.parse(d)), n: days[d].n,
       gaps: FIELDS.map(f => `${t('popup.check.' + f)} ${days[d][f]}`).join(', ') }))))) : null);
 }
+// Fragt das Panel im aktiven Tab; ohne Antwort (andere Seite, Tab vor der Installation geöffnet) sagt das Popup, was zu tun ist. Ohne Recht „tabs“.
+$('showPanel').onclick = async () => {
+  let shown = false;
+  try {
+    shown = !!(await chrome.runtime.sendMessage({ type: 'sm-show' }))?.shown; // die Tabs fragt der Service Worker
+  } catch {}
+  $('showPanelInfo').textContent = t(shown ? 'popup.showPanel.done' : 'popup.showPanel.none');
+};
 $('checkPage').onclick = async () => {
   const open = $('checkPage').getAttribute('aria-expanded') !== 'true';
   $('checkPage').setAttribute('aria-expanded', String(open));
@@ -365,7 +373,7 @@ $('csv').onclick = () => openAsk('csv', { title: t('popup.ask.csv'), ok: t('popu
 // R7: wie beim JSON-Export Notizen nur auf Wunsch; Datum und Art als eigene Spalten (ISO-Datum)
 function exportCsv(withNotes) {
   const iso = ts => ts ? I.localDay(new Date(ts)) : '';
-  const cols = ['title', 'kind', 'locality', 'rating', 'reviewCount', 'pricePerNight', 'currency', 'checkin', 'checkout', 'lastSeen', 'vote', 'visits', ...(withNotes ? ['note'] : []), 'url'];
+  const cols = ['title', 'kind', 'locality', 'rating', 'reviewCount', 'pricePerNight', 'currency', 'checkin', 'checkout', 'lastSeen', 'vote', 'stars', 'visits', ...(withNotes ? ['note'] : []), 'url'];
   const esc = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
   // R6-147: deutsches Excel liest „4.9“ als Datum oder Text: Zahlen mit dem Dezimalzeichen der Sprache
   const val = (i, c) => c === 'lastSeen' ? iso(i.lastSeen) : ['rating', 'pricePerNight'].includes(c) && typeof i[c] === 'number' ? I18n.dec(i[c]) : i[c];
