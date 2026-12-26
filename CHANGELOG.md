@@ -8,6 +8,14 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Unterkunftsseite: Hinweis, wenn die Beschreibung eine Hauptstraße, eine Bar oder ein Restaurant darunter oder das Ausgehviertel nennt, und das im Inserat genannte WLAN-Tempo.
 - Viertel-Finder: Steckbrief auf jeder Viertel-Karte, Glücksrad für unentschlossene Gruppen und Viertel-Bingo für die Reise.
 
+### Plugin: Rabatt, Schlafplatz, Storno, Nachschau, Saison (R7-501 bis R7-503, R7-514 bis R7-520)
+- Last-Minute- und Frühbucher-Rabatt steht schon auf der Suchkarte, mit den Daten, für die er gilt.
+- Für Gruppen: Preis je echtem Schlafplatz auf jeder Karte (Schlafsofa zählt halb). Der Sternpreis rechnet mit Bayes-Sternen.
+- Die Storno-Abwägung nennt die Frist; die Warnung vor gemischten Gesamt- und Nachtpreisen steht offen im Panel.
+- „Morgen nochmal erinnern“ auf der Unterkunftsseite (optionale Rechte wie bei der Storno-Erinnerung).
+- Der Wunsch „sauber“ beachtet Airbnbs Teilnote Sauberkeit auch in der Suche.
+- Im Winter und Sommer zitiert die Unterkunftsseite Bewertungen aus deinem Reisemonat zu Kälte oder Hitze.
+
 ### Viertel-Finder und Plugin: kleine Fehler (IDEEN 590 bis 594)
 - Viertel-Finder: Werden nicht alle Viertel gezeigt, nennt die Statuszeile die Zahl („Top 8 von 251“).
 - Viertel-Finder: Unter „In der Nähe“ stehen Sehenswürdigkeiten zuerst, Cafés ohne Wikidata-Eintrag hinter Parks und Stränden.
