@@ -256,7 +256,7 @@ Ideen dazu:
 210. ✅ 🟠 GitHub Actions: Syntax-Check, Tests, Manifest-Validierung bei jedem PR. (S)
 211. ✅ (Status: PR. `.github/scripts/e2e-csv.mjs` in CI: Erfolg und überlastete Server) [dc-task:1057236242] 🟠 Playwright-Test der Web-App mit Test-CSV statt Live-Overpass. (M)
 212. ✅ (Status: PR. `tests/local-airbnb.test.js` liest selbst gespeicherte Seiten aus `tests/local/airbnb/`, gitignoriert) [dc-task:2732271553] 🟠 Test-HTML einer Airbnb-Seite (selbst gespeichert, nicht ins Repo – Urheberrecht) für lokale Plugin-Tests. (S)
-213. 🟠 README: Live-Link, Screenshot/GIF, Badges. (S)
+213. ✅ (Status: PR. Live-Link und Badges gab es schon; Screenshot neu) [dc-task:2016100385] 🟠 README: Live-Link, Screenshot/GIF, Badges. (S)
 214. 🟠 README auf Englisch zusätzlich (internationale Mitwirkende). (S)
 215. 🟠 `CONTRIBUTING.md`, Issue- und PR-Vorlagen. (S)
 216. 🟠 `CODE_OF_CONDUCT.md`. (S)
