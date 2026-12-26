@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StayMatch – das passende Airbnb in 2 Minuten</title>
 <meta name="description" content="Die kostenlose Chrome-Erweiterung StayMatch bewertet jede Unterkunft auf deiner Airbnb-Suche nach Budget, Sternen und Wünschen und zeigt sofort die Top 3. Ohne Konto.">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://staymatch.pro/">
 <link rel="alternate" hreflang="de" href="https://staymatch.pro/">
@@ -41,7 +43,7 @@
 
 <nav class="top" aria-label="Hauptnavigation">
   <div class="wrap">
-    <a class="logo" href="#top"><i><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a>
+    <a class="logo" href="#top"><i><svg viewBox="0 0 100 100" fill="#fff" aria-hidden="true"><path d="M50 25 78 52H68v23H32V52H22z"/></svg></i>StayMatch</a>
     <div class="links">
       <a href="#so-gehts">So geht's</a>
       <a href="#plugin">Plugin</a>
@@ -66,7 +68,7 @@
   <div class="wrap">
     <div>
       <p class="langhint" lang="en" hidden>English version available: <a href="/en" hreflang="en">staymatch.pro/en</a></p>
-      <span class="pill"><b></b> Kostenlose Erweiterung (Plugin) für Chrome, Edge und Brave</span>
+      <span class="pill"><b></b> Kostenlose Erweiterung (Plugin) für die Airbnb-Suche</span>
       <h1>Das passende Airbnb.<br><em>In 2 Minuten.</em></h1>
       <p class="lead">StayMatch bewertet jede Unterkunft auf deiner Suchseite nach Budget, ehrlichen Sternen, Betten und deinen Wünschen und zeigt sofort die drei besten mit Begründung.</p>
       <div class="ctas">
@@ -74,7 +76,7 @@
         <a class="btn ghost" href="/app" data-app>Erst Viertel finden <span aria-hidden="true">→</span></a>
       </div>
       <p class="qplug dlhint" hidden>Der Knopf lädt eine ZIP-Datei. Danach entpacken, die Schritte stehen weiter unten.</p>
-      <p class="mobile-hint" hidden>📱 Das Plugin läuft in Chrome, Edge und Brave am Computer, nicht in der Airbnb-App. Schick dir den Link für die Suche am Laptop.</p>
+      <p class="mobile-hint" hidden>📱 Das Plugin läuft nur im Browser am Computer, nicht in der Airbnb-App. Schick dir den Link für die Suche am Laptop.</p>
       <p class="sendlink" hidden><a href="mailto:?subject=StayMatch%20f%C3%BCr%20den%20Laptop&body=https%3A%2F%2Fstaymatch.pro%2F" id="sendlink" data-share-title="StayMatch">Link an mich selbst schicken</a></p>
       <ul class="trust" aria-label="Auf einen Blick">
         <li>Kostenlos</li><li>Open Source</li><li>Ohne Anmeldung</li><li>Kein Tracking</li>
@@ -95,8 +97,9 @@
       <p class="qplug">Auf Airbnb zeigt dir das <a href="#plugin">Plugin</a> sofort die Top 3.</p>
     </div>
 
-    <div class="stage" aria-label="Beispielbild mit erfundenen Werten: Wünsche ganze Wohnung, Superhost, ruhig, bis 140 Euro pro Nacht; passendes Viertel Gràcia mit 84 Punkten; Top 3 Unterkünfte mit 91, 86 und 79 Punkten und Begründung" role="img">
-      <div class="mapcard">
+    <div class="stage" role="group" aria-label="Beispiel mit erfundenen Werten">
+      <p class="vh">Passende Viertel: Gràcia mit 84, Gòtic mit 61 und Poblenou mit 54 von 100 Punkten.</p>
+      <div class="mapcard" aria-hidden="true">
         <div class="road" style="left:-10%;top:40%;width:130%;height:14px;transform:rotate(-14deg)"></div>
         <div class="road" style="left:55%;top:-10%;width:12px;height:130%;transform:rotate(18deg)"></div>
         <div class="road" style="left:-10%;top:76%;width:80%;height:9px;transform:rotate(8deg)"></div>
@@ -109,14 +112,14 @@
       </div>
       <div class="group">
         <span class="lbl">Deine Wünsche</span>
-        <span class="chip ok">🏠 Ganze Wohnung</span><span class="chip ok">🏅 Superhost</span><span class="chip ok">🤫 Ruhig</span><span class="chip ok">💶 bis 140 €/Nacht</span>
+        <span class="chip ok"><span aria-hidden="true">🏠</span> Ganze Wohnung</span><span class="chip ok"><span aria-hidden="true">🏅</span> Superhost</span><span class="chip ok"><span aria-hidden="true">🤫</span> Ruhig</span><span class="chip ok"><span aria-hidden="true">💶</span> bis 140 €/Nacht</span>
       </div>
       <div class="panel">
         <p class="ptitle">Stay<span>Match</span> · Top 3 für dich</p>
         <div class="sub"><b style="color:var(--accent)">BEISPIEL</b> · 24 Unterkünfte bewertet · 4 Nächte</div>
-        <div class="li"><b>1. Wohnung in Gràcia</b><span class="sc">91</span><small>⭐ 4,86 · 212 Bewertungen · 132 €/Nacht</small><span class="why">✓ ganze Unterkunft · ✓ Superhost · ✓ ruhig laut Gästen</span></div>
-        <div class="li"><b>2. Studio nahe Park Güell</b><span class="sc">86</span><small>⭐ 4,82 · 94 Bewertungen · 118 €/Nacht</small><span class="why">✓ ganze Unterkunft · ✓ im Budget</span><span class="why w">⚠ Superhost und ruhig: keine Angabe</span></div>
-        <div class="li"><b>3. Altbau mit Balkon</b><span class="sc">79</span><small>⭐ 4,71 · 58 Bewertungen · 139 €/Nacht</small><span class="why w">⚠ kein Superhost</span></div>
+        <div class="li"><b>1. Wohnung in Gràcia</b><span class="sc">91<span class="vh"> Punkte</span></span><small>⭐ 4,86 · 212 Bewertungen · 132 €/Nacht</small><span class="why">✓ ganze Unterkunft · ✓ Superhost · ✓ ruhig laut Gästen</span></div>
+        <div class="li"><b>2. Studio nahe Park Güell</b><span class="sc">86<span class="vh"> Punkte</span></span><small>⭐ 4,82 · 94 Bewertungen · 118 €/Nacht</small><span class="why">✓ ganze Unterkunft · ✓ im Budget</span><span class="why w">⚠ Superhost und ruhig: keine Angabe</span></div>
+        <div class="li"><b>3. Altbau mit Balkon</b><span class="sc">79<span class="vh"> Punkte</span></span><small>⭐ 4,71 · 58 Bewertungen · 139 €/Nacht</small><span class="why w">⚠ kein Superhost</span></div>
       </div>
     </div>
   </div>
@@ -125,7 +128,7 @@
 <div class="strip">
   <div class="wrap">
     <h2 class="vh">Auf einen Blick</h2>
-    <div><h3>Top 3 statt 40 Tabs</h3><p>Drei Kandidaten mit Begründung statt Dutzender offener Tabs.</p></div>
+    <div><h3>Top 3 statt 40 Tabs</h3><p>Die drei besten stehen oben, der Rest bleibt darunter auf der Suchseite.</p></div>
     <div><h3>Passend zu dir</h3><p>Budget, Bewertungen und deine Wünsche zählen, auf Wunsch auch das Viertel.</p></div>
     <div><h3>Mit Begründung</h3><p>Du siehst immer, warum eine Unterkunft oben steht, und was nicht passt.</p></div>
     <div><h3>Bleibt bei dir</h3><p>Kein Konto, kein Tracking, keine StayMatch-Datenbank. Wünsche und Verlauf speichert dein Browser.</p></div>
@@ -139,7 +142,7 @@
     <p class="intro">Statt jede Wohnung einzeln anzuklicken, siehst du auf einen Blick, welche passt und warum.</p>
     <picture class="photo wide"><img src="media/laptop-hell-1280.webp" srcset="media/laptop-hell-640.webp 640w, media/laptop-hell-1280.webp 1280w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
     <div class="steps">
-      <div class="step"><h3>Plugin installieren</h3><p>Einmal in Chrome, Edge oder Brave einrichten, dauert etwa eine Minute. Kein Konto, keine Anmeldung.</p></div>
+      <div class="step"><h3>Plugin installieren</h3><p>Einmal im Browser am Computer einrichten, dauert etwa eine Minute. Kein Konto, keine Anmeldung.</p></div>
       <div class="step"><h3>Ganz normal suchen</h3><p>Stadt und Datum auf Airbnb eingeben. Im StayMatch-Panel Budget pro Nacht und Wünsche wählen, etwa ganze Unterkunft oder Superhost.</p></div>
       <div class="step"><h3>Top 3 nehmen</h3><p>Jede Karte bekommt einen Punktwert, die drei besten stehen oben mit Begründung. Du kennst die Stadt nicht? Der <a href="/app" data-app>Viertel-Finder</a> sucht vorher das Viertel, das zu dir passt.</p></div>
     </div>
@@ -154,22 +157,27 @@
         <h2>Die Top 3 erscheinen von selbst.</h2>
         <p class="intro" style="margin-bottom:28px">Öffne eine beliebige Airbnb-Suche. Das Plugin setzt einen Punktwert an jede Karte und zeigt die drei besten mit Begründung. Blätterst du weiter, sammelt es die Unterkünfte aller Seiten dieser Suche, und die Top 3 gelten für alles, was du gesehen hast.</p>
         <div class="ctas">
-          <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Plugin herunterladen <span aria-hidden="true">↓</span></a>
+          <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Plugin herunterladen <small class="dlv">(ZIP, v0.5.0<!--zip-groesse-->)</small> <span aria-hidden="true">↓</span></a>
           <a class="btn ghost" href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">Code auf GitHub</a>
           <!--letzter-commit-->
         </div>
         <p class="meta"><b>Nach dem Download entpacken:</b> Die ZIP-Datei lässt sich nicht direkt laden. Die fünf Schritte unten zeigen den Rest. Prüfsumme zum Vergleich: <a href="/staymatch-plugin.zip.sha256">SHA-256</a>.</p>
         <p class="meta">Für Chrome, Edge, Brave und andere Chromium-Browser am Computer · ohne Konto · noch nicht im Chrome Web Store</p>
+        <p class="meta" id="notify">Bescheid bekommen, wenn eine neue Version erscheint: <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">auf GitHub</a> „Watch“ → „Custom“ → „Releases“ wählen (GitHub-Konto nötig).</p>
         <p class="meta" id="browserhint" hidden>Dieser Browser kann das Plugin nicht nutzen. Den <a href="/app" data-app>Viertel-Finder</a> kannst du hier trotzdem nutzen.</p>
       </div>
       <ol id="steps">
         <li><span>ZIP herunterladen und entpacken. Auf dem Mac reicht ein Doppelklick.</span></li>
-        <li><span>In <span id="extbrowser">Chrome</span> <code id="extpath">chrome://extensions</code> in die Adresszeile eingeben.<button class="copy" type="button" id="extcopy" data-copy="chrome://extensions">Kopieren</button><span class="vh" role="status" id="copystatus"></span></span></li>
-        <li><span>Oben rechts den <b>Entwicklermodus</b> einschalten.</span></li>
-        <li><span><b>Entpackte Erweiterung laden</b> und den entpackten Ordner wählen.</span></li>
-        <li><span>Airbnb-Suche öffnen, im Panel Budget und Wünsche wählen. Fertig.</span></li>
+        <li><span>In <span id="extbrowser">Chrome</span> <code id="extpath">chrome://extensions</code> in die Adresszeile eingeben.<button class="copy" type="button" id="extcopy" data-copy="chrome://extensions" aria-label="chrome://extensions kopieren">Kopieren</button><span class="vh" role="status" id="copystatus"></span></span><img src="media/demo/schritt2.webp" width="360" height="44" alt="Adresszeile mit chrome://extensions" loading="lazy" decoding="async"></li>
+        <li><span>Oben rechts den <b>Entwicklermodus</b> einschalten.</span><img src="media/demo/schritt3.webp" width="360" height="56" alt="Schalter „Entwicklermodus“ oben rechts, eingeschaltet" loading="lazy" decoding="async"></li>
+        <li><span><b>Entpackte Erweiterung laden</b> und den entpackten Ordner wählen.</span><img src="media/demo/schritt4.webp" width="560" height="58" alt="Knopf „Entpackte Erweiterung laden“ links oben auf der Erweiterungs-Seite" loading="lazy" decoding="async"></li>
+        <li><span>Airbnb-Suche öffnen, im Panel Budget und Wünsche wählen. Fertig.</span><img src="media/demo/schritt5.webp" width="360" height="250" alt="StayMatch-Panel mit Budgetfeld und der ersten Empfehlung, auf einer Beispielseite" loading="lazy" decoding="async"></li>
       </ol>
     </div>
+    <figure class="demo">
+      <video controls muted playsinline preload="none" width="960" height="540" poster="media/demo/ablauf.webp" aria-label="Aufnahme des Plugins: Nach der Suche bekommt jede Unterkunft einen Punktwert, ein Panel zeigt die Top 3"><source src="media/demo/ablauf.mp4" type="video/mp4"></video>
+      <figcaption>Echte Aufnahme des Plugins auf einer Beispielseite mit erfundenen Unterkünften (ohne Ton, 12 Sekunden): Suche öffnen, Punktwerte erscheinen, das Panel zeigt die Top 3.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -185,7 +193,7 @@
       <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3.5 18h3"/></svg></div><h3>Gründe statt Blackbox</h3><p>Jeder Punktwert kommt mit Begründung: ✓ erfüllt, ⚠ passt nicht. So weißt du, warum eine Unterkunft oben steht.</p></div>
       <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15 15h3"/></svg></div><h3>Budget im Blick</h3><p>Budget pro Nacht direkt im Panel oder als Gesamtbudget im Viertel-Finder. Zu teure Unterkünfte rutschen nach unten.</p></div>
       <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></div><h3>Passendes Viertel (optional)</h3><p>Der Viertel-Finder bewertet jedes Viertel nach deinen Interessen (Party, Chillen, Sightseeing, Essen, Familie, Natur) mit echten Orten aus OpenStreetMap.</p></div>
-      <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div><h3>Merkt sich, was du gesehen hast</h3><p>Verlauf, 👍 und 👎, Notizen und die Preisänderung seit deinem ersten Besuch. Was du ablehnst, taucht nicht mehr in deinen Top 3 auf.</p></div>
+      <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div><h3>Merkt sich, was du gesehen hast</h3><p>Verlauf, 👍 und 👎, Notizen und die Preisänderung seit deinem ersten Besuch. Was du ablehnst, taucht nicht mehr in deinen Top 3 auf.</p><p class="bsp">Beispiel: „Preis seit dem ersten Besuch −8 %“</p></div>
     </div>
   </div>
 </section>
@@ -277,9 +285,9 @@
     <h2>Für alle, die nicht stundenlang suchen wollen.</h2>
     <p class="intro">Fünf Beispiele. Keine echten Nutzerstimmen, nur Szenarien.</p>
     <div class="grid two">
-      <div class="f"><picture><img src="media/allein-1280.webp" srcset="media/allein-640.webp 640w, media/allein-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Städtetrip allein</h3><p>Ganze Wohnung, ruhig, nah an Cafés und Bahn, höchstens 120 € pro Nacht. StayMatch zeigt die drei, die das erfüllen.</p><p class="more"><a href="#plugin">Plugin holen ↓</a></p></div></div>
-      <div class="f"><picture><img src="media/zuzweit-1280.webp" srcset="media/zuzweit-640.webp 640w, media/zuzweit-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Wochenende zu zweit</h3><p>Superhost, viele gute Bewertungen, kein Hotelzimmer. Statt 40 Tabs vergleichst du drei mit Begründung.</p><p class="more"><a href="#plugin">Plugin holen ↓</a></p></div></div>
-      <div class="f"><picture><img src="media/workation-1280.webp" srcset="media/workation-640.webp 640w, media/workation-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Workation</h3><p>Gutes WLAN und Ruhe zählen mehr als die Partymeile. StayMatch warnt, wenn andere Gäste über WLAN oder Lärm klagen.</p><p class="more"><a href="#plugin">Plugin holen ↓</a></p></div></div>
+      <div class="f"><picture><img src="media/allein-1280.webp" srcset="media/allein-640.webp 640w, media/allein-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Städtetrip allein</h3><p>Ganze Wohnung, ruhig, nah an Cafés und Bahn, höchstens 120 € pro Nacht. StayMatch zeigt die drei, die das erfüllen.</p><p class="more"><a href="#plugin">Plugin holen <span aria-hidden="true">↓</span></a></p></div></div>
+      <div class="f"><picture><img src="media/zuzweit-1280.webp" srcset="media/zuzweit-640.webp 640w, media/zuzweit-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Wochenende zu zweit</h3><p>Superhost, viele gute Bewertungen, kein Hotelzimmer. Du vergleichst nur noch drei, mit Begründung.</p><p class="more"><a href="#plugin">Plugin holen <span aria-hidden="true">↓</span></a></p></div></div>
+      <div class="f"><picture><img src="media/workation-1280.webp" srcset="media/workation-640.webp 640w, media/workation-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Workation</h3><p>Gutes WLAN und Ruhe zählen mehr als die Partymeile. StayMatch warnt, wenn andere Gäste über WLAN oder Lärm klagen.</p><p class="more"><a href="#plugin">Plugin holen <span aria-hidden="true">↓</span></a></p></div></div>
       <div class="f"><picture><img src="media/gruppe-1280.webp" srcset="media/gruppe-640.webp 640w, media/gruppe-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Mit Freunden</h3><p>Die Hälfte will feiern, die anderen Ruhe. Der Viertel-Finder sucht das Viertel, in dem alle zufrieden sind, und prüft die Betten.</p><p class="more"><a href="/app" data-app>Viertel für die Gruppe finden →</a></p></div></div>
       <div class="f wide"><div class="txt"><h3>Familie mit Kindern</h3><p>Genug echte Betten für alle und Spielplätze in der Nähe. Das Plugin warnt bei zu wenigen Betten, der Viertel-Finder hat den Typ Familie.</p><p class="more"><a href="/app" data-app>Viertel für die Familie finden →</a></p></div></div>
     </div>
@@ -350,19 +358,16 @@
     <span class="eyebrow">FAQ</span>
     <h2>Häufige Fragen</h2>
     <div class="faq">
-      <details id="faq-kosten"><summary>Kostet StayMatch etwas?</summary><p>Nein. Plugin und Viertel-Finder sind kostenlos und Open Source unter MIT-Lizenz.</p></details>
+      <details id="faq-kosten"><summary>Kostet StayMatch etwas?</summary><p>Nein. Plugin und Viertel-Finder sind kostenlos und Open Source unter MIT-Lizenz. Unser Versprechen: Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung.</p></details>
       <details id="faq-airbnb"><summary>Ist StayMatch von Airbnb?</summary><p>Nein. StayMatch ist ein unabhängiges Projekt und nicht mit Airbnb verbunden. Die Links führen zur normalen Suche, gebucht wird dort wie gewohnt.</p></details>
       <details id="faq-hintergrund"><summary>Liest das Plugin Airbnb im Hintergrund aus?</summary><p>Nein. Es liest nur die Seite, die du selbst geöffnet hast, und stellt keine eigenen Anfragen. Blätterst du weiter, nimmt es die Unterkünfte der neuen Seite in die Rangliste auf. Airbnb kann das Auslesen durch Erweiterungen trotzdem anders sehen, die Nutzungsbedingungen sind ihre. Wer das nicht möchte, nutzt nur den Viertel-Finder.</p></details>
       <details id="faq-entwicklermodus"><summary>Warum muss ich den Entwicklermodus einschalten?</summary><p>Das Plugin ist noch nicht im Chrome Web Store. Bis dahin lädst du es als entpackte Erweiterung. Den Code kannst du jederzeit auf GitHub ansehen.</p></details>
       <details id="faq-erscheint-nicht"><summary>Das Plugin erscheint nicht. Was tun?</summary><p>Prüfe in der Erweiterungs-Seite (siehe Schritt 2), ob StayMatch eingeschaltet ist, und lade die Airbnb-Seite neu. Nach einem Update die alte Version entfernen und den neuen Ordner laden. Hilft das nicht, schreib ein Issue auf GitHub.</p></details>
       <details id="faq-daten"><summary>Was passiert mit meinen Daten?</summary><p>Wünsche, Likes, Notizen und Verlauf bleiben lokal im Browser bzw. im Plugin-Speicher, es gibt kein Konto und keinen StayMatch-Server. Im Viertel-Finder gehen der Ortsname und deine IP-Adresse an die Kartendienste von OpenStreetMap (Ortssuche, Orte-Abfrage) und die Kartenkacheln kommen von dort. Schrift und Karten-Bibliothek kommen von unserer eigenen Seite, nicht von Google. Details: <a href="/datenschutz#viertel-finder">Datenschutz</a>.</p></details>
-      <details id="faq-passt"><summary>Woher weiß StayMatch, was zu mir passt?</summary><p>Aus dem, was du angibst: Budget, Wünsche an die Unterkunft und, wenn du den Viertel-Finder nutzt, deine Interessen für die Gegend. Dazu kommen die Sterne mit Anzahl der Bewertungen und deine 👍 und 👎. Wie daraus der Punktwert wird, steht unter <a href="#rechnen">Wie wir rechnen</a>.</p></details>
-      <details id="faq-freunde"><summary>Kann ich auch mit Freunden suchen?</summary><p>Ja. Füg im Viertel-Finder Mitreisende hinzu, dann sucht StayMatch das Viertel, in dem alle zufrieden sind, und prüft, ob genug Betten da sind. Den Link schickst du in den Gruppenchat.</p></details>
-      <details id="faq-handy"><summary>Funktioniert StayMatch auf dem Handy?</summary><p>Das Plugin nicht: Browser-Erweiterungen laufen nur in Chrome, Edge und Brave am Computer und nicht in der Airbnb-App. Den Viertel-Finder kannst du auf dem Handy nutzen und dir den Link für den Laptop schicken.</p></details>
-      <details id="faq-staedte"><summary>Welche Städte funktionieren?</summary><p>Jede Stadt, für die OpenStreetMap Viertel kennt, also fast alle größeren Städte weltweit. Die erste Suche pro Stadt kann bis zu einer Minute dauern. Danach merkt sich dein Browser die Daten einen Tag lang.</p></details>
-      <details id="faq-nur-airbnb"><summary>Warum nur Airbnb?</summary><p>Weil dort viele Ferienwohnungen zu finden sind und sich die Suche per Link mit Datum und Gästen öffnen lässt. Weitere Portale wie Booking.com sind eine Idee für später, nichts Zugesagtes.</p></details>
+      <details id="faq-handy"><summary>Funktioniert StayMatch auf dem Handy?</summary><p>Das Plugin nicht: Die Browser-Erweiterung läuft nur am Computer und nicht in der Airbnb-App. Den Viertel-Finder kannst du auf dem Handy nutzen und dir den Link für den Laptop schicken.</p></details>
       <details id="faq-genauigkeit"><summary>Wie genau ist die Empfehlung?</summary><p>Sie ist ein guter Startpunkt, kein Urteil. StayMatch zeigt immer, warum eine Unterkunft oben steht, und warnt bei Punkten wie zu wenigen Betten oder Preis über Budget.</p></details>
     </div>
+    <p class="faq-mehr">Weitere Fragen: <a href="/hilfe">zur Hilfe-Seite</a>.</p>
   </div>
 </section>
 
@@ -388,7 +393,7 @@
     <h2>Weniger klicken, schneller buchen.</h2>
     <p class="intro" style="margin:0 auto 34px">Plugin laden, Airbnb öffnen, Top 3 nehmen. Kostenlos und ohne Konto.</p>
     <div class="ctas">
-      <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Plugin herunterladen <span aria-hidden="true">↓</span></a>
+      <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Plugin herunterladen <small class="dlv">(ZIP, v0.5.0<!--zip-groesse-->)</small> <span aria-hidden="true">↓</span></a>
       <a class="btn ghost" href="/app" data-app>Erst Viertel finden <span aria-hidden="true">→</span></a>
     </div>
     <p style="margin:22px 0 0"><a href="#quick-head">Oder direkt auf Airbnb suchen ↑</a> · <button type="button" class="linkbtn" id="share">Seite teilen</button> <span id="share-out" aria-live="polite"></span></p>
@@ -412,7 +417,7 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://staymatch.pro/#site","name":"StayMatch","url":"https://staymatch.pro/","inLanguage":["de","en"],"publisher":{"@id":"https://staymatch.pro/#org"}},{"@type":"Organization","@id":"https://staymatch.pro/#org","name":"StayMatch","url":"https://staymatch.pro/","logo":"https://staymatch.pro/apple-touch-icon.png","sameAs":["https://github.com/Pschmetzer/staymatch"]}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"de","mainEntity":[{"@type":"Question","name":"Kostet StayMatch etwas?","acceptedAnswer":{"@type":"Answer","text":"Nein. Plugin und Viertel-Finder sind kostenlos und Open Source unter MIT-Lizenz."}},{"@type":"Question","name":"Ist StayMatch von Airbnb?","acceptedAnswer":{"@type":"Answer","text":"Nein. StayMatch ist ein unabhängiges Projekt und nicht mit Airbnb verbunden. Die Links führen zur normalen Suche, gebucht wird dort wie gewohnt."}},{"@type":"Question","name":"Liest das Plugin Airbnb im Hintergrund aus?","acceptedAnswer":{"@type":"Answer","text":"Nein. Es liest nur die Seite, die du selbst geöffnet hast, und stellt keine eigenen Anfragen. Blätterst du weiter, nimmt es die Unterkünfte der neuen Seite in die Rangliste auf. Airbnb kann das Auslesen durch Erweiterungen trotzdem anders sehen, die Nutzungsbedingungen sind ihre. Wer das nicht möchte, nutzt nur den Viertel-Finder."}},{"@type":"Question","name":"Warum muss ich den Entwicklermodus einschalten?","acceptedAnswer":{"@type":"Answer","text":"Das Plugin ist noch nicht im Chrome Web Store. Bis dahin lädst du es als entpackte Erweiterung. Den Code kannst du jederzeit auf GitHub ansehen."}},{"@type":"Question","name":"Das Plugin erscheint nicht. Was tun?","acceptedAnswer":{"@type":"Answer","text":"Prüfe in der Erweiterungs-Seite (siehe Schritt 2), ob StayMatch eingeschaltet ist, und lade die Airbnb-Seite neu. Nach einem Update die alte Version entfernen und den neuen Ordner laden. Hilft das nicht, schreib ein Issue auf GitHub."}},{"@type":"Question","name":"Was passiert mit meinen Daten?","acceptedAnswer":{"@type":"Answer","text":"Wünsche, Likes, Notizen und Verlauf bleiben lokal im Browser bzw. im Plugin-Speicher, es gibt kein Konto und keinen StayMatch-Server. Im Viertel-Finder gehen der Ortsname und deine IP-Adresse an die Kartendienste von OpenStreetMap (Ortssuche, Orte-Abfrage) und die Kartenkacheln kommen von dort. Schrift und Karten-Bibliothek kommen von unserer eigenen Seite, nicht von Google. Details: Datenschutz."}},{"@type":"Question","name":"Woher weiß StayMatch, was zu mir passt?","acceptedAnswer":{"@type":"Answer","text":"Aus dem, was du angibst: Budget, Wünsche an die Unterkunft und, wenn du den Viertel-Finder nutzt, deine Interessen für die Gegend. Dazu kommen die Sterne mit Anzahl der Bewertungen und deine 👍 und 👎. Wie daraus der Punktwert wird, steht unter Wie wir rechnen."}},{"@type":"Question","name":"Kann ich auch mit Freunden suchen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Füg im Viertel-Finder Mitreisende hinzu, dann sucht StayMatch das Viertel, in dem alle zufrieden sind, und prüft, ob genug Betten da sind. Den Link schickst du in den Gruppenchat."}},{"@type":"Question","name":"Funktioniert StayMatch auf dem Handy?","acceptedAnswer":{"@type":"Answer","text":"Das Plugin nicht: Browser-Erweiterungen laufen nur in Chrome, Edge und Brave am Computer und nicht in der Airbnb-App. Den Viertel-Finder kannst du auf dem Handy nutzen und dir den Link für den Laptop schicken."}},{"@type":"Question","name":"Welche Städte funktionieren?","acceptedAnswer":{"@type":"Answer","text":"Jede Stadt, für die OpenStreetMap Viertel kennt, also fast alle größeren Städte weltweit. Die erste Suche pro Stadt kann bis zu einer Minute dauern. Danach merkt sich dein Browser die Daten einen Tag lang."}},{"@type":"Question","name":"Warum nur Airbnb?","acceptedAnswer":{"@type":"Answer","text":"Weil dort viele Ferienwohnungen zu finden sind und sich die Suche per Link mit Datum und Gästen öffnen lässt. Weitere Portale wie Booking.com sind eine Idee für später, nichts Zugesagtes."}},{"@type":"Question","name":"Wie genau ist die Empfehlung?","acceptedAnswer":{"@type":"Answer","text":"Sie ist ein guter Startpunkt, kein Urteil. StayMatch zeigt immer, warum eine Unterkunft oben steht, und warnt bei Punkten wie zu wenigen Betten oder Preis über Budget."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"de","mainEntity":[{"@type":"Question","name":"Kostet StayMatch etwas?","acceptedAnswer":{"@type":"Answer","text":"Nein. Plugin und Viertel-Finder sind kostenlos und Open Source unter MIT-Lizenz. Unser Versprechen: Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung."}},{"@type":"Question","name":"Ist StayMatch von Airbnb?","acceptedAnswer":{"@type":"Answer","text":"Nein. StayMatch ist ein unabhängiges Projekt und nicht mit Airbnb verbunden. Die Links führen zur normalen Suche, gebucht wird dort wie gewohnt."}},{"@type":"Question","name":"Liest das Plugin Airbnb im Hintergrund aus?","acceptedAnswer":{"@type":"Answer","text":"Nein. Es liest nur die Seite, die du selbst geöffnet hast, und stellt keine eigenen Anfragen. Blätterst du weiter, nimmt es die Unterkünfte der neuen Seite in die Rangliste auf. Airbnb kann das Auslesen durch Erweiterungen trotzdem anders sehen, die Nutzungsbedingungen sind ihre. Wer das nicht möchte, nutzt nur den Viertel-Finder."}},{"@type":"Question","name":"Warum muss ich den Entwicklermodus einschalten?","acceptedAnswer":{"@type":"Answer","text":"Das Plugin ist noch nicht im Chrome Web Store. Bis dahin lädst du es als entpackte Erweiterung. Den Code kannst du jederzeit auf GitHub ansehen."}},{"@type":"Question","name":"Das Plugin erscheint nicht. Was tun?","acceptedAnswer":{"@type":"Answer","text":"Prüfe in der Erweiterungs-Seite (siehe Schritt 2), ob StayMatch eingeschaltet ist, und lade die Airbnb-Seite neu. Nach einem Update die alte Version entfernen und den neuen Ordner laden. Hilft das nicht, schreib ein Issue auf GitHub."}},{"@type":"Question","name":"Was passiert mit meinen Daten?","acceptedAnswer":{"@type":"Answer","text":"Wünsche, Likes, Notizen und Verlauf bleiben lokal im Browser bzw. im Plugin-Speicher, es gibt kein Konto und keinen StayMatch-Server. Im Viertel-Finder gehen der Ortsname und deine IP-Adresse an die Kartendienste von OpenStreetMap (Ortssuche, Orte-Abfrage) und die Kartenkacheln kommen von dort. Schrift und Karten-Bibliothek kommen von unserer eigenen Seite, nicht von Google. Details: Datenschutz."}},{"@type":"Question","name":"Funktioniert StayMatch auf dem Handy?","acceptedAnswer":{"@type":"Answer","text":"Das Plugin nicht: Die Browser-Erweiterung läuft nur am Computer und nicht in der Airbnb-App. Den Viertel-Finder kannst du auf dem Handy nutzen und dir den Link für den Laptop schicken."}},{"@type":"Question","name":"Wie genau ist die Empfehlung?","acceptedAnswer":{"@type":"Answer","text":"Sie ist ein guter Startpunkt, kein Urteil. StayMatch zeigt immer, warum eine Unterkunft oben steht, und warnt bei Punkten wie zu wenigen Betten oder Preis über Budget."}}]}
 </script>
 </body>
 </html>
