@@ -192,7 +192,7 @@ Dateipfade: `ext/` = `extension/`.
 
 ## K. Daten und Städte 🟢
 
-- R5-151 🟠 `scripts/prefetch-cities.mjs`: Städteliste fest im Skript. Auslagern in `scripts/cities.json` (Name, Aliase, OSM-Relation, Sprachen). `web/app.js` baut die Chips aus `data/index.json`.
+- [x] R5-151 🟠 `scripts/prefetch-cities.mjs`: Städteliste fest im Skript. Auslagern in `scripts/cities.json` (Name, Aliase, OSM-Relation, Sprachen). `web/app.js` baut die Chips aus `data/index.json`. [dc-task:2520822649] Schon auf main: die Liste steht in `scripts/cities.json` (Schlüssel und Aliase), die Chips entstehen seit R7-172 aus den Stadt-Kacheln in `app.html`. Nicht gebaut: OSM-Relation und Sprachen (liest noch nichts) und Chips aus `data/index.json` (dort fehlen die Anzeigenamen).
 - R5-152 🟠 Kein Mindestwert für `rows.length`, eine Teilantwort überschreibt eine gute Datei. Dateiname `norm(c)` ergibt „new york.json“ (Leerzeichen). Pause 30 s je Stadt ohne Wiederaufnahme.
 - R5-153 🟠 Die Bounding-Box umfasst bei Paris und Barcelona auch Umland und Meer. Nach Verwaltungsgrenze filtern.
 - R5-154 🟠 Daten sind 0,5–1,7 MB je Stadt (zusammen ~10 MB) und liegen im Git. Aggregat je Viertel (wenige 10 KB) oder Auslieferung außerhalb des Repos. `Cache-Control` für `/data/*` fehlt.
