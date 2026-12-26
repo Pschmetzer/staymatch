@@ -31,6 +31,7 @@
   // Anteil des zweiten Typs: 10..90 in Zehnern; 50 (Standard) und Unsinn = nicht gespeichert
   const cleanMix = v => { const n = Math.round(Number(v) / 10) * 10; return n >= 10 && n <= 90 && n !== 50 ? n : 0; };
   // Eine Person aus gespeicherten oder per Link gelieferten Rohdaten (nie dem Wert trauen)
+  const AVATARS = ['😀', '😎', '🥳', '🤓', '🧘', '🏄', '🎸', '🧳', '🦊', '🐼', '🐱', '🦄']; // wählbare Personen-Zeichen (IDEEN 106)
   function cleanPerson(raw) {
     if (!raw || typeof raw.name !== 'string') return null;
     const p = { name: C.cleanText(raw.name).trim().slice(0, 40) || t('Person'), type: Object.hasOwn(PRESETS, raw.type) ? raw.type : 'chill' }; // hasOwn: „__proto__“ aus einem Link ist kein Typ
@@ -41,6 +42,7 @@
     const l = Array.isArray(raw.soft) ? [...new Set(raw.soft.filter(k => Object.hasOwn(CATEGORIES, k) && !(p.veto || []).includes(k) && !(p.must || []).includes(k)))] : []; // „Nie“ und „Muss“ gehen vor
     if (l.length) p.soft = l;
     if (raw.times === 2 || raw.times === 3) p.times = raw.times; // Gewicht im Schnitt (R5-159), z. B. Geburtstagskind ×2
+    if (AVATARS.includes(raw.av)) p.av = raw.av; // nur aus der Liste, nie freier Text aus einem Link
     return p;
   }
   // Fairness-Anteil (Gewicht der unzufriedensten Person) auf 0..1, Standard 0,6
@@ -672,11 +674,11 @@
   // R6-297: feste Farbe je Platz in der Gruppe (CSS .pc0–.pc7), immer mit Initialen, also nicht nur über Farbe erkennbar
   const PERSON_COLORS = 8, personColor = j => 'pc' + j % PERSON_COLORS;
   const shortName = name => { const w = String(name || '').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? [...w[0]][0] + [...w[w.length - 1]][0] : [...(w[0] || '?')].slice(0, 2).join('')).toUpperCase(); };
-  const personBadge = (person, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${escapeHtml(shortName(person.name))}</span>`;
+  const personBadge = (person, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${AVATARS.includes(person.av) ? person.av : escapeHtml(shortName(person.name))}</span>`;
   function shareEncode(st) {
     const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an } = st;
     return b64.enc({ c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
-      p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, ...(p.mix ? [p.mix] : [])] : p.times ? [p.times] : [])]), w: st.wishes,
+      p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
       fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined }); // fv: gemerkte Viertel, ohne Namen (R6-210)
   }
@@ -693,8 +695,8 @@
       const shortVal = v => (typeof v === 'string' || typeof v === 'number') && String(v).length <= 8 ? String(v) : ''; // Auswahlwerte: kurz, nur Text/Zahl
       if (!s || !Array.isArray(s.p) || !s.p.length || s.p.length > 30) return null;
       const keys = Object.keys(CATEGORIES); // ältere Links haben weniger Regler: fehlende bleiben weg (cleanWeights ergänzt)
-      const people = s.p.filter(Array.isArray).map(([n, ty, c, v, t2, times, mu, soft, mix]) => cleanPerson({
-        times, mix,
+      const people = s.p.filter(Array.isArray).map(([n, ty, c, v, t2, times, mu, soft, mix, av]) => cleanPerson({
+        times, mix, av,
         name: str(n, 40) || t('Person'), type: ty, type2: t2 || undefined,
         custom: Array.isArray(c) ? Object.fromEntries(keys.slice(0, c.length).map((k, i) => [k, (+c[i] || 0) / 10])) : undefined,
         veto: v || undefined, must: mu, soft,
@@ -797,17 +799,41 @@
   // Wert, nach dem gerade sortiert wird (für „fast gleichauf“); null = Sortierung ohne Wert
   const mu = h => `<div class="muted">${h}</div>`;
   const sortValue = (a, mode) => mode === 'fair' ? a.group.total : mode === 'avg' ? a.group.avg : /^p:\d+$/.test(mode) ? a.group.scores[+mode.slice(2)] : null;
-  // „In der Nähe“ (höchstens 5 Namen, Bekanntes zuerst): alle Orte nur einmal je Viertel, Umkreis und Kategorien durchsuchen
-  const hlCache = new WeakMap();
-  function highlights(a, pois, cats, r) {
-    const key = `${r} ${cats}`, c = hlCache.get(a);
-    if (c && c.pois === pois && c.key === key) return c.hl;
-    const near = pois.filter(p => p.name && cats.includes(p.cat) && distM(a, p) < r)
-      .sort((x, y) => (y.tags.wikidata ? 1 : 0) - (x.tags.wikidata ? 1 : 0) || distM(a, x) - distM(a, y));
-    const seen = new Set(), hl = [];
-    for (const p of near) { if (seen.has(p.name)) continue; seen.add(p.name); hl.push(p); if (hl.length >= 5) break; }
-    hlCache.set(a, { pois, key, hl });
-    return hl;
+  // Highlights nach Kategorie (IDEEN 105): je Kategorie höchstens 3 Namen, Bekanntes zuerst, mit Links zu OSM und Google Maps
+  const HL_PER_CAT = 3, grpCache = new WeakMap(); // alle Orte nur einmal je Viertel, Umkreis und Kategorien durchsuchen (R6-254)
+  function highlightGroups(a, pois, cats, r) {
+    const key = `${r} ${cats}`, c = grpCache.get(a);
+    if (c && c.pois === pois && c.key === key) return c.groups;
+    const by = new Map(cats.map(k => [k, []]));
+    for (const p of pois) if (p.name && by.has(p.cat) && distM(a, p) < r) by.get(p.cat).push(p);
+    const groups = [...by].map(([cat, list]) => {
+      list.sort((x, y) => (y.tags.wikidata ? 1 : 0) - (x.tags.wikidata ? 1 : 0) || distM(a, x) - distM(a, y));
+      const seen = new Set();
+      return [cat, list.filter(p => !seen.has(p.name) && !!seen.add(p.name)).slice(0, HL_PER_CAT)];
+    }).filter(([, list]) => list.length);
+    grpCache.set(a, { pois, key, groups });
+    return groups;
+  }
+  function highlightHtml(groups) {
+    if (!groups.length) return '';
+    const link = (href, txt, label) => `<a class="sub2" href="${href}" target="_blank" rel="noopener" aria-label="${label}">${txt}</a>`;
+    return mu(t('In der Nähe:')) + `<ul class="hl muted">${groups.map(([cat, list]) => `<li>${ico(LABELS[cat][0])} <b>${cl(cat)}:</b> ${list.map(p => {
+      const name = escapeHtml(placeName(p)), ll = `${+p.lat},${+p.lon}`;
+      return `${link(`https://www.openstreetmap.org/?mlat=${+p.lat}&mlon=${+p.lon}#map=18/${+p.lat}/${+p.lon}`, name, t('{name} in OpenStreetMap (neuer Tab)', { name }))} ${link(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ll)}`, 'Maps ↗', t('{name} in Google Maps (neuer Tab)', { name }))}`;
+    }).join(' · ')}</li>`).join('')}</ul>`;
+  }
+  // Netzdiagramm der fünf Grundkategorien (0 = Mitte, 100 % = außen). Zahlen stehen als Text dabei, das Bild ist für Screenreader ein Satz.
+  function radarHtml(a) {
+    const n = CORE_CATS.length, pt = (i, v) => { const w = 2 * Math.PI * i / n - Math.PI / 2; return `${(130 + 62 * v * Math.cos(w)).toFixed(1)} ${(88 + 62 * v * Math.sin(w)).toFixed(1)}`; };
+    const ring = v => `M${CORE_CATS.map((k, i) => pt(i, typeof v === 'function' ? v(k) : v)).join('L')}Z`;
+    const val = k => a.norm.noData === k ? 0 : Math.max(0, Math.min(1, a.norm[k] || 0));
+    const txt = k => a.norm.noData === k ? '–' : t('{n} %', { n: Math.round(val(k) * 100) });
+    const labels = CORE_CATS.map((k, i) => {
+      const [x, y] = pt(i, 1.2).split(' '), anchor = x > 140 ? 'start' : x < 120 ? 'end' : 'middle';
+      return `<text x="${x}" y="${(+y + 3).toFixed(1)}" text-anchor="${anchor}">${cl(k)} ${txt(k)}</text>`;
+    }).join('');
+    const aria = escapeHtml(t('Profil des Viertels: {list}', { list: CORE_CATS.map(k => `${cl(k)} ${txt(k)}`).join(', ') }));
+    return `<svg class="radar" viewbox="0 0 260 172" role="img" aria-label="${aria}"><path class="grid" d="${[0.5, 1].map(ring).join('')}${CORE_CATS.map((k, i) => `M130 88L${pt(i, 1)}`).join('')}"></path><path class="area" d="${ring(val)}"></path>${labels}</svg>`;
   }
   // v: Ansicht (ranked, pois, ppl, r, pool, stats, medCentre, awards, minDist, relevant, byTotal); o: { url, key, fav, cmp, sortMode }
   function cardHtml(a, i, v, o) {
@@ -815,7 +841,7 @@
     const best = v.byTotal[0] ? v.byTotal[0].group.total : 0;
     const usedCats = Object.keys(CATEGORIES).filter(k => k !== a.norm.noData && ppl.some(p => p.w[k]));
     const hlCats = relevant.length ? relevant : usedCats.filter(k => k !== 'transit' && k !== 'food');
-    const hl = highlights(a, pois, hlCats, r);
+    const groups = highlightGroups(a, pois, hlCats, r);
     // Chips nicht nur über Farbe: Symbol dazu. Anklicken zeigt, woraus der Wert besteht. Allein: Aufschlüsselung direkt.
     const chips = solo ? '' : ppl.map((p, j) => {
       const s = a.group.scores[j];
@@ -876,9 +902,10 @@
       ${whys}${softs}${thin}
       <details class="more"><summary>${t('Details')}</summary>
       <div class="mini"><span class="sr">${t('Stärke je Kategorie:')}</span>${mini}${calmRow}${arrRow}</div>
+      ${radarHtml(a)}
       ${mu(countsLine)}
       ${mu(where)}
-      ${hl.length ? mu(t('In der Nähe: {list}', { list: hl.map(p => `<a class="sub2" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}" target="_blank" rel="noopener">${escapeHtml(placeName(p))}<span class="sr"> ${t('(neuer Tab)')}</span></a>`).join(', ') })) : ''}
+      ${highlightHtml(groups)}
       ${neigh.length ? mu(t('Gehört zur selben Gegend: {list}', { list: neigh.join(', ') })) : ''}
       </details>
       <div class="actions"><a class="btn" href="${o.url}" target="_blank" rel="noopener" aria-label="${abnbT}">${t('Unterkünfte hier auf Airbnb ansehen →')}</a>
@@ -911,7 +938,7 @@
     });
   }
 
-  root.StayMatch = { missReasons, missAdjust, refFloor, personColor, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, highlights, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { missReasons, missAdjust, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);

@@ -245,6 +245,7 @@ function renderPeople() {
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
+    if (!solo()) window.SMPeople?.(box, p, i, { save, renderPeople, movePerson }); // Avatar und Reihenfolge: app-people.js
     $('people').appendChild(box);
   });
   const nb = at && $('people').children[at.box];
@@ -285,6 +286,17 @@ function removePerson(i) {
   people.splice(i, 1); save(); renderPeople();
   const xs = $('people').querySelectorAll('.person > button:nth-child(4):not([hidden])');
   (xs[Math.min(i, xs.length - 1)] || $('addPerson')).focus();
+}
+// Reihenfolge ändern (Ziehen oder Pfeiltasten): „Beste für Lena“ und „Karte zeigt: Lena“ bleiben bei Lena
+function movePerson(from, to) {
+  if (from === to || !people[from] || !people[to]) return false;
+  const order = people.map((_, i) => i);
+  order.splice(to, 0, ...order.splice(from, 1));
+  const m = /^p:(\d+)$/.exec(sortMode); if (m) { sortMode = `p:${order.indexOf(+m[1])}`; saveForm(); }
+  const mw = $('mapWho');
+  if (/^\d+$/.test(mw.value)) mw.innerHTML = `<option value="${order.indexOf(+mw.value)}"></option>`; // buildMapBar übernimmt den Wert
+  people = order.map(i => people[i]); save(); renderPeople();
+  return true;
 }
 // Kurzbeschreibung des Typs, dazu ein Info-Fenster mit den Gewichten (−10 bis +10, dieselben Werte wie die Regler)
 function typeInfo(p, n) {
@@ -398,6 +410,7 @@ const bedroomsFor = adults => Math.max(1, Math.ceil((adults + guests().k) / 2));
 const luxMinNight = perNight => wishes.includes('luxury') ? Math.round(perNight / 2) : 0;
 function updateBudget() {
   guestWarn();
+  window.SMBudgetSync?.(); // Schieberegler (app-budget.js) folgt dem Feld, auch wenn der Code es setzt
   const b = budgetNums(), { k: kids, y: babys } = guests();
   const none = $('budget').value === ''; // nichts eingetragen: weder Rechnung noch Warnung
   const warn = !b.n || none ? '' : b.total === 0 ? t('Budget 0: In der Airbnb-Suche wird dann kein Preisfilter gesetzt.')
@@ -1460,11 +1473,11 @@ function keepOwnGroup(incoming) {
   if (people.length < 2 || JSON.stringify(people) === JSON.stringify(incoming)) return; // eine einzelne Standardperson ist nichts Eigenes
   keptOwn = store.set('sm_prevgroup', { name: t('Vorherige Gruppe'), people: clone(people) }); renderTpl();
 }
-function applyShared(s) {
+function applyShared(s, msg) {
   try {
     if (!s) return false;
     keepOwnGroup(s.people);
-    offerUndo(t('Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.') + (keptOwn ? ' ' + t('Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.') : ''), true); // ganzer Zustand, bis zur nächsten eigenen Änderung
+    offerUndo((msg || t('Reise aus dem Link geladen. Deine bisherigen Eingaben kannst du zurückholen.')) + (keptOwn ? ' ' + t('Deine bisherige Gruppe liegt unter „Vorherige Gruppe“ in den gespeicherten Gruppen.') : ''), true); // ganzer Zustand, bis zur nächsten eigenen Änderung
     people = s.people;
     if (s.wishes) { wishes = cleanWishes(s.wishes); store.set('sm_wishes', wishes); renderWishes(); } // alte Links ohne Wünsche bleiben gültig
     if (s.fairness != null) { fairness = s.fairness; store.set('sm_fair', fairness); updateFair(); }
@@ -1513,12 +1526,12 @@ $('share').onclick = async () => {
 const clearStored = (keep = []) => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };
 const reloadClean = query => { history.replaceState(null, '', location.pathname + query); $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600); };
 $('wipeAll').onclick = () => {
-  if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reise)? Das lässt sich nicht rückgängig machen.'))) return;
+  if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reisen)? Das lässt sich nicht rückgängig machen.'))) return;
   clearStored(); SMCache.clear(); reloadClean(location.search);
 };
 // R6-295: Neu beginnen. Die Favoriten bleiben; auch ?c= fällt weg, sonst stünde die alte Stadt gleich wieder da
 $('restart').onclick = () => {
-  if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.'))) return;
+  if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen und Reisen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.'))) return;
   clearStored(['sm_fav']); SMCache.clear(); reloadClean('');
 };
 // Beim Hineinspringen alles markieren: die gemerkte Stadt lässt sich sofort überschreiben
@@ -1605,6 +1618,6 @@ extCheck(); setTimeout(extCheck, 800);
 renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
-window.SMApp = { run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
+window.SMApp = { applyShared, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
