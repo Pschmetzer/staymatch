@@ -754,7 +754,9 @@ async function run(pick, auto) {
     if (!rows) {
       let res = pick;
       if (!res) {
-        const choices = await geocode(city, signal, SM.isDestination);
+        const guess = SM.suggestCity(city, Object.keys(indexData || {}));
+        const choices = await geocode(city, signal, SM.isDestination).catch(e => { if (guess && e.noRetry) return []; throw e; });
+        if (guess && !choices.some(c => normCity(c.name || c.display_name.split(',')[0]) === normCity(city.split(',')[0]))) { showSuggestion(city, guess, choices); return; }
         if (choices.length > 1) { showChoices(choices); return; }
         res = choices[0];
       }
@@ -769,6 +771,7 @@ async function run(pick, auto) {
       setBusy.set(stepMsg(2, t2, !rows), 2, !rows, t2);
       if (!rows) {
         const release = keepAwake();
+        SM.overpassWait(signal).then(s => { if (s > 0 && !rows && runCtrl?.signal === signal) setBusy.note(t('Der OpenStreetMap-Server ist belegt. Ein Platz wird in etwa {s} s frei.', { s })); });
         try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.bytes(n)); }
         catch (e) {
           // Server nicht erreichbar: lieber ältere gespeicherte Daten mit Hinweis als gar nichts (abgebrochen heißt abgebrochen)
@@ -835,6 +838,21 @@ function showChoices(choices) {
       $('city').value = choiceLabel(choices[+b.dataset.i]); saveForm();
       run(choices[+b.dataset.i]);
     }
+  };
+  box.querySelector('button').focus();
+}
+// Gefragt wird nur, wenn kein Treffer so heißt wie getippt (Parma bleibt Parma, trotz Palma)
+function showSuggestion(typed, guess, choices) {
+  const ask = t('Meintest du „{name}“?', { name: guess }), box = $('choices');
+  $('status').textContent = ask; box.hidden = false;
+  box.innerHTML = `<button type="button" data-yes>${escapeHtml(ask)}</button>`
+    + (choices.length ? `<button type="button" class="link">${escapeHtml(t('Nein, „{name}“ suchen', { name: typed }))}</button>` : '');
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    box.hidden = true;
+    if (b.hasAttribute('data-yes')) { $('city').value = guess; saveForm(); run(); }
+    else if (choices.length > 1) showChoices(choices);
+    else run(choices[0]);
   };
   box.querySelector('button').focus();
 }

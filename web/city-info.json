@@ -1,0 +1,654 @@
+{
+ "cities": {
+  "amsterdam": {
+   "intro": {
+    "de": "Die Altstadt liegt im Halbkreis der Grachten südlich des Hauptbahnhofs. Darum herum folgen Wohnviertel wie Jordaan und De Pijp; nördlich liegt jenseits des Wassers IJ der Norden (Noord). Alles ist flach, Fahrrad ist das übliche Verkehrsmittel.",
+    "en": "The old town sits in the half-circle of canals south of Central Station. Around it are residential districts such as Jordaan and De Pijp; across the IJ waterway lies Noord. Everything is flat and bikes are the usual way to get around."
+   },
+   "country": "nl",
+   "lang": "nl",
+   "say": [
+    [
+     "Jordaan",
+     "jor-DAAN",
+     "yor-DAHN"
+    ],
+    [
+     "De Pijp",
+     "de PEIP",
+     "duh PAYP"
+    ],
+    [
+     "Oud-West",
+     "aut-WEST",
+     "owt-WEST"
+    ]
+   ]
+  },
+  "antwerpen": {
+   "intro": {
+    "de": "Die Altstadt mit Grote Markt und Kathedrale liegt direkt an der Schelde. Nach Osten geht es über die Einkaufsmeile Meir zum Hauptbahnhof; im Norden liegen die alten Hafenbecken (Eilandje), im Süden das Museumsviertel Zuid. Die Stadt ist flach.",
+    "en": "The old town with the Grote Markt and cathedral lies right on the river Scheldt. Eastwards the Meir shopping street leads to Central Station; the old docks (Eilandje) are to the north and the museum quarter Zuid to the south. The city is flat."
+   },
+   "country": "be",
+   "lang": "nl",
+   "say": [
+    [
+     "Zurenborg",
+     "SÜ-ren-borch",
+     "ZUU-ren-borkh"
+    ],
+    [
+     "Eilandje",
+     "EI-lan-tje",
+     "AY-lahn-tyuh"
+    ],
+    [
+     "Zuid",
+     "söüt",
+     "zowt"
+    ]
+   ]
+  },
+  "barcelona": {
+   "intro": {
+    "de": "Die Altstadt (Ciutat Vella) liegt am Hafen: el Gòtic, el Born und el Raval. Darüber beginnt das Schachbrett des Eixample, dahinter Gràcia als früheres eigenes Dorf. Im Südosten liegen die Strände, im Südwesten der Hügel Montjuïc, landeinwärts die Bergkette Collserola.",
+    "en": "The old town (Ciutat Vella) sits by the harbour: el Gòtic, el Born and el Raval. Above it begins the grid of the Eixample, and beyond that Gràcia, once a village of its own. The beaches are to the south-east, the hill of Montjuïc to the south-west and the Collserola range inland."
+   },
+   "country": "es",
+   "lang": "ca",
+   "say": [
+    [
+     "la Vila de Gràcia",
+     "GRA-ßi-a",
+     "GRAH-see-uh"
+    ],
+    [
+     "el Raval",
+     "ra-BALL",
+     "ruh-BAHL"
+    ],
+    [
+     "El Born",
+     "born (r gerollt)",
+     "born (rolled r)"
+    ],
+    [
+     "el Gòtic",
+     "GO-tik",
+     "GOH-teek"
+    ],
+    [
+     "l'Eixample",
+     "a-SCHAM-pla",
+     "uh-SHAM-pluh"
+    ],
+    [
+     "el Poblenou",
+     "pob-bla-NO-u",
+     "pob-bluh-NOH-oo"
+    ],
+    [
+     "la Barceloneta",
+     "bar-ßa-lu-NE-ta",
+     "bar-suh-loo-NEH-tuh"
+    ],
+    [
+     "Sarrià",
+     "ßa-ri-A",
+     "suh-ree-AH"
+    ],
+    [
+     "Sant Antoni",
+     "ßan tan-TO-ni",
+     "sahn tahn-TOH-nee"
+    ],
+    [
+     "Sants",
+     "ßans",
+     "sahns"
+    ]
+   ]
+  },
+  "berlin": {
+   "intro": {
+    "de": "Berlin hat keine einzelne Altstadt, sondern mehrere Zentren: rund um den Alexanderplatz (Mitte) und rund um den Kurfürstendamm (City West). Das Leben spielt sich in den Kiezen ab. Die Spree zieht sich quer durch, die Stadt ist flach und weitläufig, U- und S-Bahn zählen.",
+    "en": "Berlin has no single old town but several centres: around Alexanderplatz (Mitte) and around Kurfürstendamm (City West). Life happens in the local neighbourhoods (Kieze). The Spree runs through the city, which is flat and spread out, so the U-Bahn and S-Bahn matter."
+   },
+   "country": "de"
+  },
+  "bologna": {
+   "intro": {
+    "de": "Die kompakte Altstadt liegt innerhalb der alten Ringstraße (Viali), mit der Piazza Maggiore in der Mitte und langen Arkadengängen (Portici). Im Norden liegt der Bahnhof, im Südwesten steigen die Hügel an, etwa zur Kirche San Luca.",
+    "en": "The compact old town lies inside the old ring road (the viali), with Piazza Maggiore at its centre and long arcades (portici). The station is to the north; the hills rise to the south-west, for instance up to the church of San Luca."
+   },
+   "country": "it",
+   "lang": "it",
+   "say": [
+    [
+     "Bolognina",
+     "bo-lo-NJI-na",
+     "boh-loh-NYEE-nah"
+    ]
+   ]
+  },
+  "brussel": {
+   "intro": {
+    "de": "Die Unterstadt mit Grand-Place liegt im Tal, die Oberstadt mit Königsviertel und Sablon höher. Ein Ring kleiner Boulevards (Pentagon) umschließt das Zentrum; außerhalb liegen Viertel wie Ixelles und Saint-Gilles. Ein Fluss prägt das Bild kaum, die Senne fließt weitgehend unter der Erde.",
+    "en": "The lower town with the Grand-Place lies in a valley, the upper town with the royal quarter and Sablon higher up. A ring of boulevards (the Pentagon) encloses the centre; beyond it are areas such as Ixelles and Saint-Gilles. No river shapes the view: the Senne runs mostly underground."
+   },
+   "country": "be",
+   "lang": "fr",
+   "say": [
+    [
+     "Marolles - Marollen",
+     "ma-ROLL",
+     "ma-ROLL"
+    ],
+    [
+     "Sablon - Zavel",
+     "ßa-BLÕ",
+     "sa-BLOHN"
+    ],
+    [
+     "Dansaert",
+     "DAN-saart",
+     "DAHN-sahrt"
+    ]
+   ]
+  },
+  "budapest": {
+   "intro": {
+    "de": "Die Donau teilt die Stadt: Buda im Westen ist hügelig, mit Burgberg und Gellértberg; Pest im Osten ist flach und lebendiger, mit Belváros, dem jüdischen Viertel in Erzsébetváros und den Prachtstraßen. Die Margareteninsel liegt mitten im Fluss.",
+    "en": "The Danube divides the city: Buda to the west is hilly, with Castle Hill and Gellért Hill; Pest to the east is flat and livelier, with Belváros, the Jewish quarter in Erzsébetváros and the grand avenues. Margaret Island sits in the middle of the river."
+   },
+   "country": "hu",
+   "lang": "hu",
+   "say": [
+    [
+     "Belváros",
+     "BEL-waa-rosch",
+     "BEL-vah-rosh"
+    ],
+    [
+     "Erzsébetváros",
+     "ÄR-schee-bet-waa-rosch",
+     "AIR-zhay-bet-vah-rosh"
+    ],
+    [
+     "Józsefváros",
+     "JOO-schef-waa-rosch",
+     "YOH-zhef-vah-rosh"
+    ],
+    [
+     "Terézváros",
+     "TE-rees-waa-rosch",
+     "TEH-rayz-vah-rosh"
+    ],
+    [
+     "Víziváros",
+     "WII-si-waa-rosch",
+     "VEE-zee-vah-rosh"
+    ],
+    [
+     "Lipótváros",
+     "LI-poot-waa-rosch",
+     "LIH-poht-vah-rosh"
+    ],
+    [
+     "Újlipótváros",
+     "UUJ-li-poot-waa-rosch",
+     "OOY-lih-poht-vah-rosh"
+    ]
+   ]
+  },
+  "lissabon": {
+   "intro": {
+    "de": "Lissabon liegt auf Hügeln an der Mündung des Tejo. Unten am Wasser liegt die flache Baixa, links und rechts davon steigen Alfama und Bairro Alto an. Treppen und steile Gassen gehören dazu. Belém liegt weiter westlich am Fluss; Strände erreicht man mit der Bahn Richtung Cascais.",
+    "en": "Lisbon sits on hills at the mouth of the Tagus. The flat Baixa lies down by the water, with Alfama and Bairro Alto rising on either side. Expect stairs and steep lanes. Belém is further west along the river; for beaches, take the train towards Cascais."
+   },
+   "country": "pt",
+   "lang": "pt-PT",
+   "say": [
+    [
+     "Alfama",
+     "al-FA-ma",
+     "ahl-FAH-muh"
+    ],
+    [
+     "Bairro Alto",
+     "BAI-rru AL-tu",
+     "BYE-roo AHL-too"
+    ],
+    [
+     "Baixa",
+     "BAI-scha",
+     "BYE-shuh"
+    ],
+    [
+     "Chiado",
+     "schi-A-du",
+     "shee-AH-doo"
+    ],
+    [
+     "Mouraria",
+     "mo-ra-RI-a",
+     "moh-ruh-REE-uh"
+    ],
+    [
+     "Graça",
+     "GRA-ßa",
+     "GRAH-suh"
+    ],
+    [
+     "Belém",
+     "be-LÄNG",
+     "buh-LENG"
+    ],
+    [
+     "Alcântara",
+     "al-KAN-ta-ra",
+     "ahl-KUN-tuh-ruh"
+    ],
+    [
+     "Príncipe Real",
+     "PRIN-ßip ri-AL",
+     "PREEN-sip ree-AHL"
+    ],
+    [
+     "Campo de Ourique",
+     "KAM-pu d'o-RIK",
+     "KUM-poo doh-REEK"
+    ]
+   ]
+  },
+  "madrid": {
+   "intro": {
+    "de": "Das Zentrum rund um die Puerta del Sol und die Plaza Mayor ist dicht und gut zu Fuß zu erkunden; Viertel wie Malasaña, Chueca, La Latina und Lavapiés grenzen direkt an. Im Osten liegen Prado und Retiro-Park, im Westen der Königspalast über dem Fluss Manzanares. Madrid hat keinen Strand.",
+    "en": "The centre around Puerta del Sol and Plaza Mayor is dense and walkable; districts such as Malasaña, Chueca, La Latina and Lavapiés border it directly. The Prado and Retiro park are to the east, the royal palace above the Manzanares river to the west. Madrid has no beach."
+   },
+   "country": "es",
+   "lang": "es",
+   "say": [
+    [
+     "Malasaña",
+     "ma-la-ßA-nja",
+     "mah-lah-SAH-nyah"
+    ],
+    [
+     "Chueca",
+     "TSCHUE-ka",
+     "CHWEH-kah"
+    ],
+    [
+     "Lavapiés",
+     "la-ba-PJESS",
+     "lah-bah-PYEHS"
+    ],
+    [
+     "Chamberí",
+     "tscham-be-RI",
+     "chahm-beh-REE"
+    ],
+    [
+     "Huertas",
+     "UER-tas",
+     "WEHR-tahs"
+    ]
+   ]
+  },
+  "malaga": {
+   "intro": {
+    "de": "Die Altstadt liegt zwischen dem Fluss Guadalmedina (meist trocken) und dem Burgberg mit Alcazaba. Am Hafen entlang geht es zum Strand La Malagueta und weiter nach Osten zu den Fischervierteln wie Pedregalejo. Westlich des Flusses liegen Soho gegenüber und El Perchel.",
+    "en": "The old town lies between the Guadalmedina river (usually dry) and the hill with the Alcazaba. Past the harbour you reach La Malagueta beach and, further east, former fishing districts such as Pedregalejo. El Perchel is across the river."
+   },
+   "country": "es",
+   "lang": "es",
+   "say": [
+    [
+     "El Perchel",
+     "el per-TSCHEL",
+     "el pair-CHEL"
+    ],
+    [
+     "Pedregalejo",
+     "pe-dre-ga-LE-cho",
+     "peh-dreh-gah-LEH-hoh"
+    ]
+   ]
+  },
+  "palma": {
+   "intro": {
+    "de": "Die Altstadt mit Kathedrale liegt direkt an der Bucht, umschlossen vom Verlauf der alten Stadtmauer. Westlich folgen Santa Catalina und der Hafen, östlich Portixol und die Strände Richtung Playa de Palma. Die Stadt ist überwiegend flach.",
+    "en": "The old town with the cathedral lies right on the bay, ringed by the line of the former city walls. To the west are Santa Catalina and the harbour, to the east Portixol and the beaches towards Playa de Palma. The city is mostly flat."
+   },
+   "country": "es",
+   "lang": "ca",
+   "say": [
+    [
+     "La Llotja - Born",
+     "la LJO-dscha",
+     "lah LYOH-juh"
+    ]
+   ]
+  },
+  "paris": {
+   "intro": {
+    "de": "Paris ist in 20 Arrondissements eingeteilt, die sich schneckenförmig vom Louvre nach außen drehen. Die Seine teilt die Stadt in Rive Droite (Norden) und Rive Gauche (Süden). Der Montmartre ist der markante Hügel im Norden; die Métro verbindet alles auf kurzen Wegen.",
+    "en": "Paris is divided into 20 arrondissements that spiral outwards from the Louvre. The Seine splits it into the Rive Droite (north) and Rive Gauche (south). Montmartre is the landmark hill in the north, and the Métro links everything over short distances."
+   },
+   "country": "fr",
+   "lang": "fr",
+   "say": [
+    [
+     "Le Marais",
+     "lö ma-RÄ",
+     "luh ma-REH"
+    ],
+    [
+     "Montmartre",
+     "mõ-MARTR",
+     "mohn-MAR-truh"
+    ],
+    [
+     "Belleville",
+     "bel-WIL",
+     "bel-VEEL"
+    ],
+    [
+     "Montparnasse",
+     "mõ-par-NASS",
+     "mohn-par-NASS"
+    ],
+    [
+     "Quartier latin",
+     "kar-TJE la-TÄ̃",
+     "kar-TYAY la-TAN"
+    ],
+    [
+     "Montorgueil",
+     "mõ-tor-GÖJ",
+     "mohn-tor-GUH-ee"
+    ],
+    [
+     "Pigalle",
+     "pi-GALL",
+     "pee-GAHL"
+    ]
+   ]
+  },
+  "prag": {
+   "intro": {
+    "de": "Die Moldau teilt Prag: rechts Altstadt (Staré Město), Josefov und Neustadt, links die Kleinseite (Malá Strana) unter der Burg. Die Karlsbrücke verbindet beide. Wohnviertel wie Vinohrady, Žižkov und Karlín liegen östlich; die Hügel machen manche Wege steil.",
+    "en": "The Vltava divides Prague: the Old Town (Staré Město), Josefov and the New Town on one bank, the Lesser Town (Malá Strana) below the castle on the other. Charles Bridge links them. Residential districts such as Vinohrady, Žižkov and Karlín lie to the east; the hills make some walks steep."
+   },
+   "country": "cz",
+   "lang": "cs",
+   "say": [
+    [
+     "Staré Město",
+     "STA-re MNJE-sto",
+     "STAH-reh MNYEH-stoh"
+    ],
+    [
+     "Nové Město",
+     "NO-we MNJE-sto",
+     "NOH-veh MNYEH-stoh"
+    ],
+    [
+     "Malá Strana",
+     "MA-laa STRA-na",
+     "MAH-lah STRAH-nah"
+    ],
+    [
+     "Josefov",
+     "JO-se-foff",
+     "YOH-seh-fof"
+    ],
+    [
+     "Žižkov",
+     "SCHISCH-koff",
+     "ZHISH-kof"
+    ],
+    [
+     "Vinohrady",
+     "WI-no-hra-di",
+     "VIH-noh-hrah-dih"
+    ],
+    [
+     "Karlín",
+     "KAR-liin",
+     "KAR-leen"
+    ],
+    [
+     "Smíchov",
+     "SMII-choff",
+     "SMEE-khof"
+    ],
+    [
+     "Holešovice",
+     "HO-le-scho-wi-ze",
+     "HOH-leh-shoh-vit-seh"
+    ]
+   ]
+  },
+  "rom": {
+   "intro": {
+    "de": "Das historische Zentrum liegt in der Tiberschleife mit Pantheon, Piazza Navona und Trevi-Brunnen; südöstlich liegen Forum und Kolosseum. Jenseits des Tibers liegen Trastevere und der Vatikan. Die Stadt ist auf Hügeln gebaut, die Metro hat nur wenige Linien, vieles geht zu Fuß oder mit dem Bus.",
+    "en": "The historic centre lies in the bend of the Tiber with the Pantheon, Piazza Navona and Trevi Fountain; the Forum and Colosseum are to the south-east. Across the river are Trastevere and the Vatican. The city is built on hills and the metro has only a few lines, so you walk or take the bus a lot."
+   },
+   "country": "it",
+   "lang": "it",
+   "say": [
+    [
+     "Trastevere",
+     "tras-TE-we-re",
+     "trahs-TEH-veh-reh"
+    ],
+    [
+     "Testaccio",
+     "tes-TAT-tscho",
+     "tes-TAHT-choh"
+    ],
+    [
+     "Esquilino",
+     "es-kwi-LI-no",
+     "es-kwee-LEE-noh"
+    ],
+    [
+     "Pigneto",
+     "pi-NJE-to",
+     "pee-NYEH-toh"
+    ]
+   ]
+  },
+  "salzburg": {
+   "intro": {
+    "de": "Die Salzach teilt die Stadt. Links liegt die Altstadt zwischen Fluss und Festungsberg, mit Getreidegasse und Dom, rechts der Stadtteil rund um die Linzer Gasse und Mirabell, darüber der Kapuzinerberg. Die Wege im Zentrum sind kurz.",
+    "en": "The Salzach river divides the city. On one bank the old town sits between the river and the fortress hill, with Getreidegasse and the cathedral; on the other are Linzer Gasse and Mirabell below the Kapuzinerberg. Distances in the centre are short."
+   },
+   "country": "at"
+  },
+  "warschau": {
+   "intro": {
+    "de": "Die Weichsel teilt Warschau. Westlich liegen die wiederaufgebaute Altstadt, die breite Innenstadt (Śródmieście) mit dem Kulturpalast und Viertel wie Mokotów und Żoliborz; östlich liegt Praga. Die Stadt ist flach und weitläufig, Tram und Metro helfen.",
+    "en": "The Vistula divides Warsaw. On the west bank are the rebuilt Old Town, the broad city centre (Śródmieście) with the Palace of Culture and districts such as Mokotów and Żoliborz; Praga lies to the east. The city is flat and spread out, so trams and metro help."
+   },
+   "country": "pl",
+   "lang": "pl",
+   "say": [
+    [
+     "Śródmieście",
+     "SCHRUD-mjesch-tsche",
+     "SHROOD-myesh-cheh"
+    ],
+    [
+     "Mokotów",
+     "mo-KO-tuff",
+     "moh-KOH-toof"
+    ],
+    [
+     "Żoliborz",
+     "scho-LI-bosch",
+     "zhoh-LEE-bosh"
+    ],
+    [
+     "Powiśle",
+     "po-WISCH-le",
+     "poh-VEESH-leh"
+    ],
+    [
+     "Wola",
+     "WO-la",
+     "VOH-lah"
+    ],
+    [
+     "Ochota",
+     "o-CHO-ta",
+     "oh-KHOH-tah"
+    ],
+    [
+     "Stare Miasto",
+     "STA-re MJA-sto",
+     "STAH-reh MYAH-stoh"
+    ]
+   ]
+  },
+  "wien": {
+   "intro": {
+    "de": "Die Innere Stadt mit dem Stephansdom ist vom Ring umschlossen. Rundherum liegen die Bezirke 2 bis 9, weiter außen der Rest; die Nummer in der Postleitzahl verrät den Bezirk. Der Donaukanal läuft am Zentrum vorbei, die Donau liegt weiter östlich, der Wienerwald im Westen.",
+    "en": "The Innere Stadt with St Stephen's Cathedral is enclosed by the Ringstraße. Around it lie districts 2 to 9, with the rest further out; the postcode tells you the district. The Danube Canal passes the centre, the Danube itself is further east and the Vienna Woods are to the west."
+   },
+   "country": "at"
+  },
+  "zurich": {
+   "intro": {
+    "de": "Die Altstadt liegt beidseits der Limmat, die hier aus dem Zürichsee fließt; im Süden beginnt das Seeufer mit Badis und Promenade. Westlich liegen die früheren Arbeiter- und Industrieviertel (Kreis 4 und 5), dahinter steigt der Uetliberg an.",
+    "en": "The old town lies on both sides of the Limmat where it flows out of Lake Zurich; to the south is the lakeshore with lidos and promenade. To the west are the former working-class and industrial districts (Kreis 4 and 5), with the Uetliberg rising beyond."
+   },
+   "country": "ch"
+  }
+ },
+ "countries": {
+  "at": {
+   "name": {
+    "de": "Österreich",
+    "en": "Austria"
+   },
+   "night": {
+    "de": "Abendessen ab etwa 19 Uhr. Bars füllen sich ab 21 Uhr, Clubs meist erst gegen Mitternacht.",
+    "en": "Dinner from around 7 pm. Bars fill up from 9 pm, clubs usually not before midnight."
+   }
+  },
+  "be": {
+   "name": {
+    "de": "Belgien",
+    "en": "Belgium"
+   },
+   "night": {
+    "de": "Abendessen ab etwa 19 Uhr. In Kneipen ist es früh gesellig, Clubs werden oft erst nach Mitternacht voll.",
+    "en": "Dinner from around 7 pm. Pubs are lively early on; clubs often only fill after midnight."
+   }
+  },
+  "ch": {
+   "name": {
+    "de": "der Schweiz",
+    "en": "Switzerland"
+   },
+   "night": {
+    "de": "Abendessen ab etwa 19 Uhr. Clubs ziehen ab etwa Mitternacht, vor allem am Wochenende.",
+    "en": "Dinner from around 7 pm. Clubs get going from about midnight, mainly at weekends."
+   }
+  },
+  "cz": {
+   "name": {
+    "de": "Tschechien",
+    "en": "the Czech Republic"
+   },
+   "night": {
+    "de": "Der Abend beginnt früh in der Kneipe, oft schon ab 18 Uhr. Clubs füllen sich gegen Mitternacht.",
+    "en": "Evenings start early at the pub, often from 6 pm. Clubs fill up around midnight."
+   }
+  },
+  "de": {
+   "name": {
+    "de": "Deutschland",
+    "en": "Germany"
+   },
+   "night": {
+    "de": "Abendessen ab etwa 19 Uhr, Bars ab 21 Uhr. Clubs werden oft erst nach 1 Uhr voll, in Berlin noch später.",
+    "en": "Dinner from around 7 pm, bars from 9 pm. Clubs often only fill after 1 am, in Berlin even later."
+   }
+  },
+  "es": {
+   "name": {
+    "de": "Spanien",
+    "en": "Spain"
+   },
+   "night": {
+    "de": "Abendessen oft erst ab 21 Uhr. Vor Mitternacht geht kaum jemand in den Club; voll wird es gegen 2 Uhr.",
+    "en": "Dinner often not before 9 pm. Hardly anyone goes clubbing before midnight; it gets busy around 2 am."
+   }
+  },
+  "fr": {
+   "name": {
+    "de": "Frankreich",
+    "en": "France"
+   },
+   "night": {
+    "de": "Vor dem Essen gibt es den Apéro, Abendessen ab etwa 20 Uhr. Clubs füllen sich erst nach Mitternacht.",
+    "en": "An apéro comes before dinner, which starts around 8 pm. Clubs only fill up after midnight."
+   }
+  },
+  "hu": {
+   "name": {
+    "de": "Ungarn",
+    "en": "Hungary"
+   },
+   "night": {
+    "de": "Abendessen ab etwa 19 Uhr. Die Ruinenbars sind ab dem frühen Abend voll, Clubs eher ab Mitternacht.",
+    "en": "Dinner from around 7 pm. The ruin bars are busy from early evening, clubs more from midnight."
+   }
+  },
+  "it": {
+   "name": {
+    "de": "Italien",
+    "en": "Italy"
+   },
+   "night": {
+    "de": "Erst Aperitivo ab etwa 18 Uhr, Abendessen ab 20 Uhr. Clubs werden oft erst nach Mitternacht voll.",
+    "en": "Aperitivo first from around 6 pm, dinner from 8 pm. Clubs often only fill after midnight."
+   }
+  },
+  "nl": {
+   "name": {
+    "de": "den Niederlanden",
+    "en": "the Netherlands"
+   },
+   "night": {
+    "de": "Gegessen wird früh, oft ab 18 Uhr. Clubs füllen sich gegen Mitternacht.",
+    "en": "People eat early, often from 6 pm. Clubs fill up around midnight."
+   }
+  },
+  "pl": {
+   "name": {
+    "de": "Polen",
+    "en": "Poland"
+   },
+   "night": {
+    "de": "Der Abend beginnt ab 19 Uhr in Bars und Restaurants. Clubs werden gegen Mitternacht voll.",
+    "en": "Evenings start from 7 pm in bars and restaurants. Clubs get busy around midnight."
+   }
+  },
+  "pt": {
+   "name": {
+    "de": "Portugal",
+    "en": "Portugal"
+   },
+   "night": {
+    "de": "Abendessen ab etwa 20 Uhr. Erst wird in Bars und auf der Straße getrunken, Clubs füllen sich ab 2 Uhr.",
+    "en": "Dinner from around 8 pm. People drink in bars and in the street first; clubs fill up from 2 am."
+   }
+  }
+ }
+}

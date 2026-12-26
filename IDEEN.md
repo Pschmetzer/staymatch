@@ -1020,15 +1020,15 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## V. Fehler- und Leerzustände 🟠
 845. 🟠 Offline erkennen (`navigator.onLine`) und vor der Suche klar sagen. (S)
-846. 🟠 Overpass-Status vorab abfragen (`/api/status`) und die Wartezeit schätzen. (S)
-847. 🟠 Scheitert die Abfrage, ältere gespeicherte Daten der Stadt anbieten („von vor 3 Tagen“) statt nichts. (S)
-848. 🟠 Tippfehler bei Städten abfangen („Barcelno“ → „Barcelona?“), zumindest für die Vorab-Städte. (S)
-849. 🟠 Leerer Tab „Gefällt mir“ im Popup: kurz erklären, wo man 👍 setzt. (S)
+846. [x] 🟠 Overpass-Status vorab abfragen (`/api/status`) und die Wartezeit schätzen. (S) [dc-task:3679081040] Status: PR. Der Viertel-Finder fragt parallel zur Abfrage /api/status und nennt die Wartezeit, wenn kein Platz frei ist.
+847. [x] 🟠 Scheitert die Abfrage, ältere gespeicherte Daten der Stadt anbieten („von vor 3 Tagen“) statt nichts. (S) [dc-task:2852099534] Schon auf main: scheitert die Abfrage, zeigt web/app.js bis zu 30 Tage alte gespeicherte Daten mit „Wir zeigen gespeicherte Daten vom {Datum}“ (Vorab-Städte brauchen keine Abfrage).
+848. [x] 🟠 Tippfehler bei Städten abfangen („Barcelno“ → „Barcelona?“), zumindest für die Vorab-Städte. (S) [dc-task:3225211896] Status: PR. „Meintest du …?“ für die Vorab-Städte, nur wenn kein gefundener Ort so heißt wie getippt.
+849. [x] 🟠 Leerer Tab „Gefällt mir“ im Popup: kurz erklären, wo man 👍 setzt. (S) [dc-task:3471480868] Status: PR. Ohne ein 👍 erklärt der Tab, wo man es setzt.
 
 ## W. Inhalte je Stadt 🗺️
-850. 🟢 Kurze Einführung pro Stadt: wie sie aufgebaut ist (Altstadt, Strand, Hügel, Fluss). (M)
-851. 🟢 Ausgeh-Zeiten je Land („In Spanien geht vor Mitternacht niemand in den Club“). (S)
-852. 🟢 Viertel-Namen richtig aussprechen (Lautschrift oder Audio aus Wikimedia). (S)
+850. [x] 🟢 Kurze Einführung pro Stadt: wie sie aufgebaut ist (Altstadt, Strand, Hügel, Fluss). (M) [dc-task:2741404681] Status: PR. Aufklappbarer Kasten „… kurz erklärt“ über den Ergebnissen, 18 Vorab-Städte, DE und EN.
+851. [x] 🟢 Ausgeh-Zeiten je Land („In Spanien geht vor Mitternacht niemand in den Club“). (S) [dc-task:2079792556] Status: PR. Ausgeh-Zeiten je Land im Kasten „… kurz erklärt“.
+852. [x] 🟢 Viertel-Namen richtig aussprechen (Lautschrift oder Audio aus Wikimedia). (S) [dc-task:3954499580] Status: PR. Lautschrift (deutsche und englische Umschrift, von Hand, nicht von Muttersprachlern geprüft) im Kasten „… kurz erklärt“; kein Audio.
 
 ---
 
@@ -1057,7 +1057,7 @@ Stand: 09.11.2026. Alles nur in `extension/` und `tests/`. Die Erweiterung wurde
 859. ✅ 🟠 Panel-Design: automatisch, hell oder dunkel (Popup). (S)
 860. ✅ 🟠 Mehrere Suchseiten gemeinsam ranken: Seiten, die du nacheinander selbst öffnest, werden bis zu 2 Stunden und 300 Unterkünfte lokal gesammelt. Datum oder Gästezahl ändern = neue Sammlung, „Sammlung leeren“ im Panel. Karten anderer Seiten haben keine Plakette, solange sie nicht sichtbar sind. (M)
 861. ✅ 🔴 `extension/popup.js` – Der Schalter „Punkte anzeigen“ funktionierte erst nach einem Import, weil seine Handler im Import-Handler standen. (S)
-862. 🟠 Gesammelte Preise anderer Seiten können veraltet sein (Airbnb ändert Preise). Zeitstempel je Unterkunft anzeigen und alte Einträge kennzeichnen. (S)
+862. [x] 🟠 Gesammelte Preise anderer Seiten können veraltet sein (Airbnb ändert Preise). Zeitstempel je Unterkunft anzeigen und alte Einträge kennzeichnen. (S) [dc-task:0588809067] Status: PR. Jede Karte im Such-Panel zeigt, wann der Preis gelesen wurde; ab 30 Minuten mit Warnung.
 863. ✅ 🟠 CI: `npm ci --prefix tests` vor `node --test`, sonst werden die DOM-Tests übersprungen (Datei `.github/workflows/ci.yml`, nicht Teil dieser Runde). (S)
-864. 🟠 Die Tests prüfen nur selbst gebaute Seiten. Eine Stichprobe mit einer echten, selbst gespeicherten Airbnb-Seite (nicht ins Repo) steht aus (siehe #212, #396). (M)
+864. [rejected: braucht eine von Hand gespeicherte echte Airbnb-Seite, die nur ein Mensch liefern kann; das Werkzeug dafür (npm run e2e:search, tests/saved/) steckt im offenen PR #319, für einen Schnelltest gibt es npm run check:airbnb -- datei.html] 🟠 Die Tests prüfen nur selbst gebaute Seiten. Eine Stichprobe mit einer echten, selbst gespeicherten Airbnb-Seite (nicht ins Repo) steht aus (siehe #212, #396). (M) [dc-task:3456498627]
 865. ✅ 🟠 PRIVACY.md (und datenschutz.html) um Zwischenablage (nur auf Klick), Sammlung der Suchseiten (lokal, 2 h) und GitHub-Link „Fehler melden“ ergänzen. (S)

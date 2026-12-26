@@ -3,6 +3,7 @@
 // Reine Funktionen ohne chrome.*, der Speicher liegt in content-search.js.
 (function (root) {
   const TTL = 2 * 3600e3, MAX = 300;
+  const STALE = 30 * 60e3; // ein so altes „gelesen“ gilt als veraltet: Airbnb ändert Preise
   // R5-94: die eine Liste dieser Parameter (content-common.js nutzt MAP_PARAMS mit).
   // Kartenverschieben und Zoomen: keine neue Suche, das Panel bleibt
   const MAP_PARAMS = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng', 'zoom', 'zoom_level', 'center_lat', 'center_lng', 'search_by_map', 'map_toggle', 'viewport_width', 'viewport_height', 'update_selected_filters'];
@@ -25,12 +26,12 @@
   const MAX_POOL_IMAGES = 3; // R6-22: Speicher schonen
   const slim = l => Object.fromEntries(KEEP.filter(k => l[k] != null).map(k => [k, k === 'images' ? l[k].slice(0, MAX_POOL_IMAGES) : l[k]]));
 
-  // pool: { key, at, pages: [..], items: { id: slim } } oder null → neuer Stand
+  // pool: { key, at, pages: [..], items: { id: slim + page + at (wann gelesen) } } oder null → neuer Stand
   function mergePool(pool, url, listings, now = Date.now()) {
     const key = poolKey(url), page = pageOf(url);
     let p = pool && pool.key === key && now - pool.at < TTL ? pool : { key, at: now, pages: [], items: {} };
     const items = { ...p.items };
-    for (const l of listings) if (l.id) items[l.id] = { ...slim(l), page };
+    for (const l of listings) if (l.id) items[l.id] = { ...slim(l), page, at: now };
     // R5-123: eine erneut geöffnete Seite ist wieder die jüngste, nicht die mit dem ersten Einfügen
     const pages = [...p.pages.filter(x => x !== page), page];
     // bei Überlauf die ältesten Seiten zuerst verwerfen. R7: nach Seitenreihenfolge, nicht nach Object.keys
@@ -45,5 +46,5 @@
     return { key, at: now, pages, items, ...(p.hidden?.length ? { hidden: p.hidden } : {}) }; // R6-65: ausgeblendete bleiben, solange die Sammlung lebt
   }
 
-  root.StayMatchPool = { poolKey, pageOf, mergePool, TTL, MAX, MAP_PARAMS };
+  root.StayMatchPool = { poolKey, pageOf, mergePool, TTL, STALE, MAX, MAP_PARAMS };
 })(typeof window !== 'undefined' ? window : globalThis);

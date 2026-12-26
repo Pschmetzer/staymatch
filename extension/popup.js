@@ -278,7 +278,7 @@ function render() {
     const shown = items.filter(i => (tab === 'all' || (tab === 'liked' ? i.vote === 1 : i.vote === -1)) && (!onlyBooked || i.booked) && (!tagFilter || (i.tags || []).includes(tagFilter)) &&
       (!q || [i.title, i.locality, i.note, ...(i.tags || [])].some(s => (s || '').toLowerCase().includes(q)))).sort(SORTS[sortBy] || SORTS.seen);
     likedShown = shown;
-    rows = shown.length ? shown.slice(0, LIMIT).map(itemRow) : [h('div', { class: 'item muted' }, t('popup.nothing'))];
+    rows = shown.length ? shown.slice(0, LIMIT).map(itemRow) : [h('div', { class: 'item muted' }, t(tab === 'liked' && !items.some(i => i.vote === 1) ? 'popup.liked.empty' : 'popup.nothing'))];
     if (shown.length > LIMIT) rows.push(h('div', { class: 'item muted' }, t('popup.moreRows', { n: shown.length - LIMIT })));
   }
   const allTags = [...new Set(items.flatMap(i => i.tags || []))].sort();
