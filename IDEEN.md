@@ -887,7 +887,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## J. Datenschutz und Recht 🔵
 738. [x] 🔵 `PRIVACY.md`: Speicherdauer fehlt. Das Plugin speichert unbegrenzt. Optionale automatische Löschung nach 12 Monaten. (S) Status: erledigt, bereits auf main (PRIVACY.md „Speicherdauer“; Optionen: Verlauf automatisch löschen nach 6 oder 12 Monaten, `extension/retention.js`) [dc-task:2876673627]
-739. 🔵 Kontakt für Datenschutzfragen nur über öffentliche GitHub-Issues ist ungünstig. Eine E-Mail-Adresse zusätzlich. (S)
+739. [rejected: braucht eine echte E-Mail-Adresse vom Betreiber, sie wird nicht erfunden; siehe ENTSCHEIDUNGEN-runde7.md Punkt 9. PRIVACY.md nennt inzwischen die vertrauliche GitHub-Meldung als nicht öffentlichen Weg] 🔵 Kontakt für Datenschutzfragen nur über öffentliche GitHub-Issues ist ungünstig. Eine E-Mail-Adresse zusätzlich. (S)  [dc-task:0671782640]
 740. 🔵 `STORE.md`: Der Chrome Web Store verlangt eine „Single Purpose“-Beschreibung. Vorab formulieren. (S)
 741. 🔵 `STORE.md`: Werbekachel 440×280 fehlt in der Liste der Bilder. (S)
 742. 🔵 Viertel-Werte als offene Daten veröffentlichen? Dann gilt ODbL „Share-Alike“. Vorher entscheiden. (S)
