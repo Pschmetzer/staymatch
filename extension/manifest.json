@@ -96,6 +96,7 @@
         "core.js",
         "i18n.js",
         "strings.js",
+        "glossary.js",
         "parse.js",
         "rank.js",
         "hints.js",

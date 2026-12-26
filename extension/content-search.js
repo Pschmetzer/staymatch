@@ -5,6 +5,8 @@
   const { getTrip, allListings, h, panel, copyText, settings, keys, REPORT_URL } = SMC;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
+  const G = window.StayMatchGlossary;
+  const tip = k => G.tip(k, I18n.lang());
 
   const FILTER_KEYS = ['rating', 'budget', 'beds', 'fav', 'lux', 'lowFees'];
   const filterLabel = k => ({ rating: t('search.filter.rating'), budget: t('search.filter.budget'), beds: t('search.filter.beds'), fav: t('search.filter.fav'), lux: t('search.filter.lux'), lowFees: t('search.filter.lowFees') })[k]; // Labels erst zur Anzeigezeit übersetzen
@@ -524,7 +526,7 @@
     const rest = [...why, ...bad, ...info].filter(x => !top.includes(x));
     return { top, rest };
   }
-  const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null }, SMC.warnText(x.text))));
+  const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null, title: x.text === t('rank.proHost') ? tip('proHost') : null }, SMC.warnText(x.text))));
 
   // R6-37: Lagezeile wie bei Hotels. Nur mit Koordinaten (sonst dist null); Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
   function distanceLine(area) {
@@ -752,11 +754,11 @@
           // R6-38: untere Reihe auf dem Foto: Luxus links, Superhost/Gäste-Favorit rechts; wird es eng, stehen sie übereinander
           h('div', { class: 'tags' },
             l.rank.luxury?.state === true ? h('span', { class: 'lux', title: l.rank.luxury.words.join(', ') }, t('search.lux.badge') + (l.rank.luxury.words[0] ? ' · ' + l.rank.luxury.words[0] : '')) : null,
-            trustLabel(l) ? h('span', { class: 'trust' }, trustLabel(l)) : null)), l),
+            trustLabel(l) ? h('span', { class: 'trust', title: (l.badges || []).some(b => /favorit/i.test(b)) ? tip('favorite') : null }, trustLabel(l)) : null)), l),
         h('div', { class: 'meta' },
           h('a', { class: 'name', href: roomUrl(l.id), target: '_blank', rel: 'noopener', ...(i < 3 ? { title: `Alt+Shift+${i + 1}`, 'aria-keyshortcuts': `Alt+Shift+${i + 1}` } : {}) }, l.title || l.kind),
           h('button', { 'aria-label': t('search.showOnPage.aria', { title: l.title || l.kind }), title: t('search.showOnPage.title'), onclick: () => showOnPage(l.id) }, '📍'),
-          l.rating != null ? h('span', { class: 'stars', role: 'img', 'aria-label': starsLabel(l) }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`,
+          l.rating != null ? h('span', { class: 'stars', role: 'img', 'aria-label': starsLabel(l), title: tip('bayes') }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`,
             ratingWord(l.rating) ? h('span', { class: 'word' }, ratingWord(l.rating)) : null) : null),
         h('div', { class: 'muted' }, [l.kind, l.locality].filter(Boolean).join(' · '), l.wishlisted === true ? t('search.wishlisted') : ''),
         notRecommended(l) ? h('div', { class: 'warn' }, h('b', {}, notRecommended(l))) : null,
@@ -783,6 +785,9 @@
           h('button', { 'aria-label': t('search.second.aria', { title: i.title || t('search.place') }), onclick: async () => { await SMC.saveListing(i.id, { vote: 0, voteAt: Date.now() }); lastSig = ''; handleSearch().catch(e => console.debug('StayMatch:', e)); } }, t('search.second.back'))))) : null,
       morePage,
       pages > 1 ? h('div', { class: 'row' }, h('button', { onclick: async () => { await chrome.storage.local.remove('pool'); lastSig = ''; lastView = null; cache = null; SMC.route?.(); } }, t('search.clearPool'))) : null,
+      // R7-701: Glossar; aufklappbar, damit es auch ohne Maus erreichbar ist
+      h('details', { 'data-key': 'glossary' }, h('summary', { 'data-key': 'glossarysum' }, t('search.glossary')),
+        h('dl', { class: 'glossary' }, G.keys.map(k => { const e = G.entry(k, I18n.lang()); return [h('dt', {}, h('b', {}, e.term)), h('dd', {}, e.text)]; }))),
       // R7 E: Kennenlernen beim ersten Panel, danach nie wieder
       !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('b', {}, t('search.onboard.head')), t('search.onboard.text'),
         h('button', { onclick: async () => { const { settings: st = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...st, onboarded: true } }); } }, t('search.onboard.ok'))) : null,
