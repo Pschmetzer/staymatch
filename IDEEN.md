@@ -517,7 +517,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 
 421. ✅ 🟠 Statt harter Obergrenze pro Kategorie die Rangposition in der Stadt (Perzentil) nutzen. Ausreißer in der Altstadt drücken sonst alle anderen. (M) (schon auf main: Bezugswert je Kategorie ist das 95. Perzentil der Stadt statt des Maximums, siehe R5-53) [dc-task:0339992931]
 422. ✅ 🟠 Gewichtung nach Entfernung statt harter Radius (Bar in 100 m zählt mehr als in 790 m). (S)
-423. 🟠 Radius je Typ: Party-Leute laufen 1,5 km zur Bar, Chill-Leute wollen den Park direkt vor der Tür. (S)
+423. ✅ 🟠 Radius je Typ: Party-Leute laufen 1,5 km zur Bar, Chill-Leute wollen den Park direkt vor der Tür. (S) Status: PR (Party und Nachteule: Bars und Clubs bis 1,5 km; Chill: Parks bis 400 m; eigene Regler unverändert) [dc-task:3989683039]
 424. 🟠 Nachtleben nach Öffnungszeiten gewichten (Bars bis 2 Uhr zählen mehr als Cafés mit Bar-Tag). (M)
 425. 🟠 Lärm als Abzug: Nähe zu Clubs, Bahngleisen, Hauptstraßen (OSM-`highway=primary`) für Ruhe-Typen. (M)
 426. 🟠 Hotspot-Abzug: so viele Touristen-Läden, dass Locals fehlen (Typ „Locals“). (L)

@@ -150,6 +150,24 @@
   const BEACH_WEIGHT = 3, BEACH_REACH = 1.875;
   const isBeach = p => !!(p.tags && p.tags.natural === 'beach');
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
+  // IDEEN 423: Radius je Typ. Party und Nachteule laufen weiter zur Bar oder zum Club (bei 800 m: 1,5 km), Chill will
+  // den Park vor der Tür (400 m; Cafés zählen ohnehin nur so weit). Gilt nur für diese Typen, eigene Regler wie gestellt.
+  const PARTY_REACH = 1.875, CHILL_REACH = 0.5;
+  const REACH_OF = { party: ['party', 'clubs'], nightowl: ['party', 'clubs'], chill: ['chill'] };
+  const REACH_KEYS = { party: PARTY_REACH, clubs: PARTY_REACH, chill: CHILL_REACH };
+  function typeNorm(norm, p) {
+    if (!norm.reach || !p || p.custom) return norm;
+    let out = norm;
+    for (const [type, share] of [[p.type, p.type2 ? 100 - (p.mix || 50) : 100], [p.type2, p.mix || 50]]) {
+      for (const k of (type && Object.hasOwn(REACH_OF, type) && REACH_OF[type]) || []) {
+        if (out === norm) out = Object.create(norm); // alles andere (Lärm, Bonus, „stört mich“ …) bleibt
+        const x = Object.hasOwn(out, k) ? out[k] : norm[k];
+        Object.defineProperty(out, k, { value: x + (norm.reach[k] - norm[k]) * share / 100, enumerable: true, configurable: true, writable: true });
+      }
+    }
+    return out;
+  }
+  const withReach = a => { if (a.reach && a.norm) Object.defineProperty(a.norm, 'reach', { value: a.reach, enumerable: false, configurable: true, writable: true }); };
   function scoreAreas(areas, pois, radius = RADIUS.area, refAreas = areas) { // refAreas: schon bewertete Viertel als Bezug (Punkt-Check, R5-161)
     const keys = Object.keys(CATEGORIES);
     const near = Math.min(RADIUS.disturb, radius); // „stört mich“ zählt nur im Umkreis von 150 m (nie größer als der Wertungsradius)
@@ -165,6 +183,7 @@
       if (p.cat === 'transit') put(tgrid, `${Math.floor(p.lat / ty)},${Math.floor(p.lon / tx)}`, p);
     }
     for (const a of areas) {
+      a.reachSums = { party: 0, clubs: 0, chill: 0 };
       a.counts = zero(); a.sums = zero(); a.nearSums = zero(); a.nearest = Object.fromEntries(keys.map(k => [k, null]));
       const gy = Math.floor(a.lat / cy), gx = Math.floor(a.lon / cx);
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -174,6 +193,10 @@
           const reach = radius * (beach ? BEACH_REACH : isCafe(p) ? CAFE_REACH : REACH[p.cat] || 1);
           const w = poiWeight(p) * (beach ? BEACH_WEIGHT : 1), edge = Math.max(0, d - Math.sqrt(areaOf(p)) / 2); // große Fläche: der Rand ist näher als die Mitte
           if (edge <= reach) a.sums[p.cat] += w * (1 - 0.5 * (edge / reach)); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
+          if (Object.hasOwn(REACH_KEYS, p.cat)) {
+            const own = beach ? reach : radius * (isCafe(p) ? CAFE_REACH : REACH_KEYS[p.cat]);
+            if (edge <= own) a.reachSums[p.cat] += w * (1 - 0.5 * (edge / own));
+          }
           if (d > radius) continue;
           a.counts[p.cat]++;
           if (d <= near) a.nearSums[p.cat] += w * (1 - 0.5 * (d / near)); // gleicher Abfall, nur im kleinen Umkreis (R5-55)
@@ -204,9 +227,18 @@
       }));
     };
     const normOf = normalize('sums', radius), nearOf = normalize('nearSums', near);
+    // Dieselbe Normierung für die Reichweiten je Typ
+    const reachRef = {};
+    for (const [k, f] of Object.entries(REACH_KEYS)) {
+      const v = refAreas.map(a => (a.reachSums || a.sums)[k]).sort((x, y) => x - y);
+      reachRef[k] = { top: v.length ? v[v.length - 1] : 0, ref: Math.max(refFloor(k, radius * f), v.length ? v[Math.min(v.length - 1, Math.ceil(v.length * 0.95) - 1)] : 0) };
+    }
+    const scale = (x, { ref, top }) => (x <= ref ? 0.9 * Math.sqrt(x / ref) : top > ref ? 0.9 + 0.1 * (x - ref) / (top - ref) : 0.9);
     // ÖPNV-Wunsch nach Weg statt Dichte (R6-206): bis 300 m zur nächsten Station voll, ab 1200 m nichts. „stört mich“ (nearNorm) bleibt Dichte.
     for (const a of areas) {
       a.norm = normOf(a); a.nearNorm = nearOf(a);
+      a.reach = Object.fromEntries(Object.keys(REACH_KEYS).map(k => [k, scale(a.reachSums[k], reachRef[k])])); // eigenes Feld: übersteht den Worker
+      withReach(a);
       const d = a.nearest.transit;
       a.norm.transit = d === null ? 0 : Math.max(0, Math.min(1, (1200 - d) / 900));
     }
@@ -231,6 +263,7 @@
       if (a.norm) Object.defineProperty(a.norm, 'noData', { value: noData, enumerable: false, configurable: true, writable: true });
       a.centerDist = Math.round(distM(a, centre));
       if (a.nearNorm) Object.defineProperty(a.norm, 'near', { value: a.nearNorm, enumerable: false, configurable: true, writable: true }); // „stört mich“ aus dem engen Umkreis
+      withReach(a);
       if (a.counts) Object.defineProperty(a.norm, 'crowd', { value: a.counts, enumerable: false, configurable: true, writable: true });
       Object.defineProperty(a.norm, 'r', { value: r, enumerable: false, configurable: true, writable: true });
       // Straßen und Gleise am Viertelpunkt (Spalte noise: 1..101, nur in vorab geladenen Städten), 0..1
@@ -352,7 +385,7 @@
     const f = cleanFairness(fairness);
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = personScore(norm, p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
+    const scores = people.map(p => { let s = personScore(typeNorm(norm, p), p.w || weightsOf(p)); if (norm.quiet != null && isQuiet(p)) s = Math.round(0.65 * s + 35 * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
     if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
     const min = Math.min(...scores);
     // Gewicht pro Person (×2, ×3): zählt im Schnitt wie mehrere gleiche Personen; die unzufriedenste bleibt, wer sie ist
@@ -388,6 +421,7 @@
   const softLabel = k => t('Lieber nicht: {label}', { label: cl(k) });
   const anchorLabel = () => t('Nähe zum Ankerpunkt'), quietLabel = () => t('Ruhe (geschätzt)'), baseLabel = () => t('Grundwert'), noiseLabel = () => t('Lärm (Straßen, Gleise)'); // außerhalb von breakdown, dort heißt eine Variable t
   function breakdown(norm, weights, score, person) {
+    norm = typeNorm(norm, person);
     let t = 0, neg = 0, sp = 0;
     const use = Object.entries(weights).filter(([k]) => k !== norm.noData);
     for (const [k, w] of use) { if (w > 0) { t += w; sp += w * (norm[k] || 0); } else if (w < 0) neg -= w; }
