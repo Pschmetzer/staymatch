@@ -40,7 +40,7 @@ test('R6-248: Handy bekommt zusätzlich einen Link zur Karten-App, der Rechner n
     const w = bootApp({ beforeScripts: x => Object.defineProperty(x.navigator, 'userAgent', { get: () => ua }) });
     await search(w, 'Wien');
     const a = w.document.querySelector('#results .actions a[aria-label*="Karten-App"]');
-    if (want) assert.match(a.getAttribute('href'), want); else assert.equal(a, null);
+    if (want) { assert.match(a.getAttribute('href'), want); assert.equal(require('../web/tt.js').html(a.outerHTML), a.outerHTML); } else assert.equal(a, null);
   }
 });
 

@@ -3,9 +3,9 @@
 // Erlaubt ist nur das Markup, das die App selbst baut; alles andere erscheint als Text. Muss vor allen anderen Skripten laden.
 (function (root) {
   const TAGS = /^(a|abbr|article|b|br|button|caption|circle|code|dd|details|div|dl|dt|em|fieldset|g|h[2-6]|i|input|label|legend|li|meter|ol|optgroup|option|output|p|path|rect|select|small|span|strong|summary|svg|table|tbody|td|text|textarea|th|thead|tr|ul)$/i;
-  // Kein style, src oder on…; href nur auf http(s), die eigene Seite oder einen Anker
+  // Kein style, src oder on…; href nur auf http(s), geo: (Karten-App, R6-248), die eigene Seite oder einen Anker
   const ATTRS = /^(aria-[a-z]+|data-[a-z]+|accept|autocomplete|checked|class|colspan|d|disabled|download|fill|for|height|hidden|high|href|hreflang|id|lang|list|low|max|maxlength|min|multiple|name|open|optimum|placeholder|points|readonly|rel|role|rows|scope|selected|step|tabindex|target|text-anchor|title|type|value|version|viewbox|width|x|xmlns|y)$/i;
-  const URL_OK = /^(https?:\/\/|\/(?!\/)|#|\?)/i;
+  const URL_OK = /^(https?:\/\/|geo:|\/(?!\/)|#|\?)/i;
   const TAG = /^<\/?([a-zA-Z][\w-]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>$/;
   const ATTR = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
   const allowed = m => {

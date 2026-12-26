@@ -171,6 +171,7 @@ form#f { border-radius:16px; padding:24px; box-shadow:var(--shadow); }
 .seg label { margin:0; font-size:0.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
 .seg input, .seg select { border:0; background:transparent; padding:2px 0 0; border-radius:0; font-size:0.9375rem; outline:none; }
 .seg input[type=search]::-webkit-search-cancel-button { display:none; }
+.seg .cell:has(input[aria-invalid="true"]) { box-shadow:inset 0 0 0 2px #d93025; } .seg .cell:has(input[aria-invalid="true"]) label { color:#d93025; } /* R6-246 */
 @media (forced-colors: active) { .seg .cell:focus-within, :focus-visible { outline:2px solid CanvasText; outline-offset:2px; }
   /* R6-225: Füllungen sind Hintergründe und verschwinden sonst im Kontrastmodus */
   .bar { border:1px solid CanvasText; } .bar i { forced-color-adjust:none; background:Highlight !important; }
