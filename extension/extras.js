@@ -344,6 +344,10 @@
   ];
   const quietSigns = t => QUIET_SIGNS.filter(([, re]) => present(t, re)).map(([id]) => id);
 
+  // R7-586: „5 Minuten zur U-Bahn“, „Metro direkt um die Ecke“ (nur Angaben des Inserats, höchstens 10 Minuten)
+  const STATION = '(?:u-bahn|s-bahn|metro\\w*|tram\\w*|straßenbahn|bahnhof|haltestelle|station|subway|underground|tube|métro|gare|estación|stazione)';
+  const NEAR_STATION = new RegExp(`\\b(?:[1-9]|10)\\s*(?:geh)?min(?:ute[ns]?|\\.)?(?![\\p{L}])[^.\\n]{0,30}?${STATION}|${STATION}[^.\\n]{0,30}?(?:um die ecke|vor der (?:haus)?tür|direkt (?:nebenan|am haus)|around the corner|on (?:the|your) doorstep|(?<![\\d])(?:[1-9]|10)[- ]min)`, 'iu');
+
   const ATTIC = /dachgeschoss|dachwohnung|\battic\b|top[- ]floor|sous les toits|\bático\b|mansarda/i; // R7-637
 
   // ---------- Alles auf einmal für die Unterkunftsseite ----------
@@ -359,7 +363,7 @@
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)), smokingOutside: SMOKING_OUTSIDE.test(S(sec.rules)),
       petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
-      amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc), quiet: quietSigns(sec.desc), attic: present(sec.desc, ATTIC),
+      amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc), station: present(sec.desc, NEAR_STATION), quiet: quietSigns(sec.desc), attic: present(sec.desc, ATTIC),
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
     };
   }
@@ -578,6 +582,12 @@
     petFree: wish('petFree', { check: x => (x?.allergy?.length ? false : null), src: 'descRules' }),
     elevator: wish('elevator', { check: has('elevator'), src: 'amen' }),
     pets: wish('pets', { check: x => x?.pets ?? null, src: 'descRules' }),
+    safe: wish('safe', { check: (x, l, item) => {
+      const hs = (item?.hints || []).map(h => hintsApi().readHint(h));
+      return hs.some(h => h.key === 'unsicher' && !h.positive) ? false : hs.some(h => h.key === 'sichere Gegend' && h.positive && !h.negated) ? true : null;
+    }, src: 'reviews' }),
+    nearStation: wish('nearStation', { check: x => (x?.station ? true : null), src: 'desc', noText: false }),
+    fastReply: wish('fastReply', { check: (x, l, item) => ({ hour: true, day: false })[item?.hostInfo?.responseTime] ?? null, src: 'host' }),
     hostOnSite: wish('hostOnSite', { check: (x, l) => (x?.hostNear || /privatzimmer|private room|chambre privée/i.test(S(l?.kind)) ? true : null), src: 'kindDesc', noText: false }),
   };
   // Profile: ein Klick setzt mehrere Wünsche
@@ -585,7 +595,7 @@
   const PROFILES = {
     work: profile('work', ['wifi', 'workspace', 'quiet', 'selfCheckin']),
     holiday: profile('holiday', ['whole', 'trusted', 'clean']),
-    solo: profile('solo', ['selfCheckin', 'trusted', 'reviews']),
+    solo: profile('solo', ['selfCheckin', 'safe', 'nearStation', 'fastReply', 'trusted', 'reviews']), // R7-586
     family: profile('family', ['whole', 'baby', 'washer', 'garden']),
   };
   // R7-582: Familien und Aufenthalte ab 5 Nächten brauchen eine Waschmaschine, auch ohne Klick (zählt nur bei geöffneten Unterkünften)

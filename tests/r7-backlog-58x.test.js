@@ -52,3 +52,17 @@ test('R7-584 Spielplatz mit Café daneben zählt in „Kinder“ höher', () => 
   assert.ok(Math.abs(near.sums.kids - far.sums.kids * 1.5) < 1e-9);
   assert.equal(near.counts.kids, 1);
 });
+
+test('R7-586 Solo-Paket: sichere Gegend, Station nah, schnelle Antwort', () => {
+  const { safe, nearStation, fastReply } = X.EXTRA_WISHES;
+  for (const k of ['selfCheckin', 'safe', 'nearStation', 'fastReply']) assert.ok(X.PROFILES.solo.wishes.includes(k), k);
+  assert.equal(safe.check(null, {}, { hints: [{ key: 'sichere Gegend', positive: true, n: 2 }] }), true);
+  assert.equal(safe.check(null, {}, { hints: [{ key: 'unsicher', positive: false, n: 1 }] }), false);
+  assert.equal(safe.check(null, {}, undefined), null);
+  for (const d of ['Die U-Bahn ist 5 Minuten entfernt.', 'Metro direkt um die Ecke', '3 min walk to the subway station']) assert.equal(nearStation.check(X.roomExtras({ desc: d })), true, d);
+  for (const d of ['45 Minuten bis zum Bahnhof', 'Ruhige Lage']) assert.equal(nearStation.check(X.roomExtras({ desc: d })), null, d);
+  assert.equal(fastReply.check(null, {}, { hostInfo: { responseTime: 'hour' } }), true);
+  assert.equal(fastReply.check(null, {}, {}), null);
+  const known = new Map([['1', { hostInfo: { responseTime: 'day' } }]]);
+  assert.deepEqual(R.wishScore({ id: '1' }, ['fastReply'], { known }).miss, ['Antwort erst innerhalb eines Tages']);
+});
