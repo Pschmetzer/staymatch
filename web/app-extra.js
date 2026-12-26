@@ -301,8 +301,11 @@
       iAm: t('Ich bin'), copyAs: t('Kopieren als'), list: t('Liste'), md: t('Markdown-Tabelle'), noEmoji: t('ohne Symbole'), cpGo: t('📋 Beste Viertel kopieren'), speak: t('🔊 Top 3 vorlesen'),
       plain: t('Einfache Sprache'), typeLink: t('🔗 Link mit Stadt und Typ'), legAdd: t('🧳 Als Etappe merken'), duelGo: t('🥊 Geschmack per Duell finden'), cpAria: esc(t('Text zum Kopieren')), terms: t('Begriffe kurz erklärt'),
     };
+    // IDEEN 837: wer in der Stadt ist, kann Öffnungszeiten unterwegs nachtragen
+    const sc = t('Gerade vor Ort? Mit {app} (kostenlose App für Android) trägst du unterwegs fehlende Öffnungszeiten in OpenStreetMap nach.', { app: `<a href="https://streetcomplete.app/" target="_blank" rel="noopener">StreetComplete<span class="sr"> ${t('(neuer Tab)')}</span></a>` });
     box.innerHTML = `<div class="card">
       <p id="story">${esc(SM.cityStory(d.geo.name, d.areas, d.pois))}</p><p class="hint" id="dataInfo">${esc(dataLine(d))}</p>
+      <p class="hint" id="streetHint">${sc}</p>
       <ul class="xinfo">${info.map(x => `<li>${x}</li>`).join('')}${fairHint}</ul>
       ${worst.length ? `<details><summary>${X.worst}</summary><ul>${worstRows}</ul></details>` : ''}
       <details id="voteBox"${tally.length ? ' open' : ''}><summary>${X.vote}${votesLbl}</summary>

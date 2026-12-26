@@ -11,3 +11,9 @@ test('836: Karten mit „Daten dünn“ erklären, wie man Bars und Parks in OSM
   assert.match(src, /class="osmhow"><summary>/);
   assert.match(src, /openstreetmap\.org\/edit\?editor=id#map=18/);
 });
+
+test('837: Hinweis auf StreetComplete unter den Ergebnissen', () => {
+  const src = read('web/app-extra.js');
+  assert.match(src, /href="https:\/\/streetcomplete\.app\/" target="_blank" rel="noopener"/);
+  assert.match(src, /id="streetHint">\$\{sc\}/);
+});

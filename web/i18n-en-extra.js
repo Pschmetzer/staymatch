@@ -277,6 +277,7 @@
     'Nicht automatisch wiederholen': 'Don’t retry automatically',
     'Neuer Versuch in {s} s.': 'Trying again in {s} s.',
     'Wir versuchen es in einer Minute automatisch noch einmal.': 'We’ll try again automatically in a minute.',
+    'Gerade vor Ort? Mit {app} (kostenlose App für Android) trägst du unterwegs fehlende Öffnungszeiten in OpenStreetMap nach.': 'There right now? With {app} (a free Android app) you can add missing opening hours to OpenStreetMap on the go.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
