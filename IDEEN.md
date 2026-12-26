@@ -193,7 +193,7 @@ Ideen dazu:
 
 ## 6. Sicherheit und Datenschutz 🔒
 
-156. 🟠 Content-Security-Policy-Header auf Vercel (nur unpkg, OSM, Overpass erlauben). (S)
+156. ✅ 🟠 Content-Security-Policy-Header auf Vercel (nur unpkg, OSM, Overpass erlauben). (S) [x] Status: erledigt, bereits auf main (CSP je Route in web/vercel.json; unpkg ist nicht mehr nötig, Leaflet liegt unter web/vendor) [dc-task:2425271906]
 157. 🟠 Weitere Header: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. (S)
 158. ✅ 🟠 Inline-Styles in der Erweiterung in eine CSS-Datei mit Shadow DOM verschieben (keine Konflikte mit Airbnb-CSS, kein Stil-Leck). (S)
 159. 🟠 Datenschutzerklärung (nötig für Chrome Web Store, auch wenn alles lokal ist). (S)
