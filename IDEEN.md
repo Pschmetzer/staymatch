@@ -864,7 +864,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 719. [x] 🟠 `homepage_url` im Manifest auf die Website. (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:0770689897]
 
 ## H. Plugin auf der Unterkunftsseite 🧩
-720. 🟠 Unterkunfts-Wert wie auf der Suchseite (nicht nur der Viertel-Wert). (S)
+720. [x] 🟠 Unterkunfts-Wert wie auf der Suchseite (nicht nur der Viertel-Wert). (S) Status: PR #370 (offen) – dort gebaut, hier nicht noch einmal. [dc-task:1663505878]
 721. 🟠 „Platz 7 von 24 deiner letzten Suche“. (S)
 722. 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S)
 723. 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S)
