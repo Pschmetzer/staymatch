@@ -354,6 +354,7 @@ function exportJson(withPrivate) {
   const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
+  // R7-663: Aufbau dokumentiert in merkliste.schema.json (JSON Schema); bei neuen Feldern dort nachtragen
   download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };

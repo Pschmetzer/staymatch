@@ -911,7 +911,7 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 660. **R7-660** 💡 **Entscheidungsfragen im Text** Kopiertext endet mit zwei konkreten Fragen („Pool oder näher am Zentrum?“), abgeleitet aus dem größten Unterschied der Top 3 in `compareRows`. (S)
 661. [x] **R7-661** 💡 **Preisstand im Text** Kopiertext nennt „Preise Stand 13.11., 14:20, können sich ändern“, damit niemand über alte Zahlen streitet. `shareText`. (S) Status: PR – schon auf main (`shareText` hängt beim Kopieren der Top 3 „Preise Stand …, können sich ändern“ an; Zeit ist der Kopierzeitpunkt); nur abgehakt. [dc-task:0380822292]
 662. [x] **R7-662** 💡 **Screenshot-Modus** Ein Klick blendet alle StayMatch-Plaketten aus oder nur die Punkte ein, für saubere Screenshots im Gruppenchat. Klasse in `applyBadges`. (S) Status: PR – schon auf main (Popup: Plaketten ein/aus und „Screenshot-Modus: nur die Punkte“, ausgewertet in `applyBadges`); nur abgehakt. [dc-task:2181413371]
-663. **R7-663** 💡 **Offenes Merklisten-Format** Merkliste als dokumentiertes JSON-Schema, damit andere Tools und Skripte sie lesen können. Schema neben `download` (popup.js). (S)
+663. [x] **R7-663** 💡 **Offenes Merklisten-Format** Merkliste als dokumentiertes JSON-Schema, damit andere Tools und Skripte sie lesen können. Schema neben `download` (popup.js). (S) Status: PR – gebaut: JSON-Schema `extension/merkliste.schema.json` zum vorhandenen Export (Kennung und Version waren schon da), Test und README-Hinweis. [dc-task:0066699225]
 
 ### Ausstattung, Küche und Gastgeber
 
