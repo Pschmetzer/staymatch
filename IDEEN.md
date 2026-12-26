@@ -135,7 +135,7 @@ Ideen dazu:
 104. 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S)
 105. [x] 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S) Status: PR, gruppiert nach Kategorie mit Links zu OSM und Google Maps [dc-task:2422311416]
 106. [x] 🟠 Personen-Avatare/Emojis wählbar. (S) Status: PR, Emoji je Person wählbar (bei mehreren Reisenden) [dc-task:0232494342]
-107. 🟠 Personen per Drag & Drop sortieren. (S)
+107. [x] 🟠 Personen per Drag & Drop sortieren. (S) Status: PR, Griff zum Ziehen (Maus und Finger), Pfeiltasten als Tastaturweg [dc-task:4191960506]
 108. 🟠 Gruppen speichern und benennen („Mädelstrip“, „Junggesellenabschied“). (S)
 109. 🟠 Mehrere Reisen verwalten. (S)
 110. 🟠 Budget-Modus wählbar: gesamt / pro Person / pro Nacht. (S)

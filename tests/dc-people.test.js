@@ -26,3 +26,29 @@ test('Nur Zeichen aus der Liste; allein reisend gibt es keine Bedienzeile', dom,
   assert.equal(w.StayMatch.cleanPerson({ name: 'x', av: '<img>' }).av, undefined);
   assert.equal(w.document.querySelector('#people .pline'), null);
 });
+
+const names = w => [...w.document.querySelectorAll('#people .person input')].map(x => x.value);
+const grip = (w, i) => w.document.querySelectorAll('#people .grip')[i];
+
+test('Pfeiltasten verschieben eine Person, Fokus und Speicherstand folgen', dom, () => {
+  const w = boot();
+  const key = (i, k) => grip(w, i).dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  key(0, 'ArrowDown');
+  assert.deepEqual(names(w), ['Tom', 'Lena', 'Mia']);
+  assert.deepEqual(stored(w).map(p => p.name), ['Tom', 'Lena', 'Mia']);
+  assert.equal(w.document.activeElement, grip(w, 1));
+  assert.match(w.document.getElementById('saidPeople').textContent, /Lena .* 2/);
+  key(0, 'ArrowUp'); // oben geht es nicht weiter
+  assert.deepEqual(names(w), ['Tom', 'Lena', 'Mia']);
+});
+
+test('Ziehen mit dem Zeiger legt die Person an der Zielstelle ab', dom, () => {
+  const w = boot();
+  w.document.querySelectorAll('#people .pbox').forEach((b, i) => { b.getBoundingClientRect = () => ({ top: i * 100, bottom: i * 100 + 90 }); });
+  const at = (type, y) => grip(w, 2).dispatchEvent(new w.MouseEvent(type, { clientY: y, button: 0, bubbles: true }));
+  at('pointerdown', 250); at('pointermove', 10);
+  assert.ok(w.document.querySelectorAll('#people .pbox')[0].classList.contains('dropat'));
+  at('pointerup', 10);
+  assert.deepEqual(names(w), ['Mia', 'Lena', 'Tom']);
+  assert.equal(w.document.querySelector('.dropat, .dragging'), null);
+});

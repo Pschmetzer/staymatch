@@ -277,3 +277,5 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 /* Bedienzeile je Person (app-people.js) */
 .pline { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:2px 0 8px; font-size:0.75rem; color:var(--muted); }
 .pline select { width:auto; min-height:32px; padding:2px 6px; margin:0; }
+.grip { cursor:grab; touch-action:none; user-select:none; min-height:32px; margin:0; }
+.pbox.dragging { opacity:0.6; } .pbox.dragging .grip { cursor:grabbing; } .pbox.dropat { outline:2px dashed var(--accent); outline-offset:3px; border-radius:10px; }

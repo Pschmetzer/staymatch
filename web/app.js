@@ -245,7 +245,7 @@ function renderPeople() {
     box.appendChild(row);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
-    if (!solo()) window.SMPeople?.(box, p, i, { save, renderPeople }); // Avatar (und Reihenfolge): app-people.js
+    if (!solo()) window.SMPeople?.(box, p, i, { save, renderPeople, movePerson }); // Avatar und Reihenfolge: app-people.js
     $('people').appendChild(box);
   });
   const nb = at && $('people').children[at.box];
@@ -286,6 +286,17 @@ function removePerson(i) {
   people.splice(i, 1); save(); renderPeople();
   const xs = $('people').querySelectorAll('.person > button:nth-child(4):not([hidden])');
   (xs[Math.min(i, xs.length - 1)] || $('addPerson')).focus();
+}
+// Reihenfolge ändern (Ziehen oder Pfeiltasten): „Beste für Lena“ und „Karte zeigt: Lena“ bleiben bei Lena
+function movePerson(from, to) {
+  if (from === to || !people[from] || !people[to]) return false;
+  const order = people.map((_, i) => i);
+  order.splice(to, 0, ...order.splice(from, 1));
+  const m = /^p:(\d+)$/.exec(sortMode); if (m) { sortMode = `p:${order.indexOf(+m[1])}`; saveForm(); }
+  const mw = $('mapWho');
+  if (/^\d+$/.test(mw.value)) mw.innerHTML = `<option value="${order.indexOf(+mw.value)}"></option>`; // buildMapBar übernimmt den Wert
+  people = order.map(i => people[i]); save(); renderPeople();
+  return true;
 }
 // Kurzbeschreibung des Typs, dazu ein Info-Fenster mit den Gewichten (−10 bis +10, dieselben Werte wie die Regler)
 function typeInfo(p, n) {
