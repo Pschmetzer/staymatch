@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erinnerungs-Karte nach der Reise · StayMatch</title>
+<meta name="description" content="Wo wart ihr, wie war es: eine Erinnerungs-Karte mit Fotos und Bewertungen, nur in deinem Browser.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="canonical" href="https://staymatch.pro/erinnerung">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/legal.css?v=59ed8244">
+<link rel="stylesheet" href="/erinnerung.css">
+<script src="/theme-legal.js"></script>
+</head><body>
+<header class="site"><nav aria-label="StayMatch"><a class="logo" href="/">StayMatch</a></nav></header>
+<main id="m">
+<h1 data-t="head">Erinnerungs-Karte</h1>
+<p data-t="intro">Wo wart ihr und wie war es? Alles bleibt in diesem Browser, Fotos werden nicht gespeichert und nicht hochgeladen.</p>
+<noscript><p>Die Erinnerungs-Karte braucht JavaScript.</p></noscript>
+<form id="add">
+<p><label><span data-t="city">Stadt</span> <input id="city" maxlength="60" required autocomplete="off"></label></p>
+<p><label><span data-t="area">Viertel</span> <input id="area" maxlength="60" required autocomplete="off"></label></p>
+<p><label><span data-t="date">Anreise</span> <input id="date" type="date" required></label></p>
+<p><label><span data-t="vibe">Art des Viertels</span> <select id="vibe"></select></label></p>
+<p><label><span data-t="stars">Bewertung</span> <select id="stars"></select></label></p>
+<p><label><span data-t="note">Was bleibt hängen?</span> <input id="note" maxlength="120" autocomplete="off"></label></p>
+<p><button type="submit" data-t="save">Merken</button> <span id="msg" role="status"></span></p>
+</form>
+<h2 data-t="list">Gemerkte Orte</h2>
+<p id="empty" data-t="empty">Noch nichts gemerkt. In der Viertel-Suche steht an jedem Viertel „Nach der Reise merken“.</p>
+<ul id="entries"></ul>
+<section id="cardBox" hidden>
+<h2 data-t="card">Karte erstellen</h2>
+<p><label><span data-t="city">Stadt</span> <select id="cardCity"></select></label></p>
+<p><label><span data-t="photos">Fotos (bis zu 4)</span> <input id="photos" type="file" accept="image/*" multiple></label></p>
+<p><button type="button" id="make" data-t="make">Karte zeichnen</button> <button type="button" id="save" hidden data-t="download">Als Bild speichern</button> <span id="cardMsg" role="status"></span></p>
+<canvas id="canvas" width="1080" height="1350" role="img" hidden></canvas>
+</section>
+</main>
+<footer><a href="/datenschutz">Datenschutz</a> · <a href="/app">Viertel-Finder</a> · <a href="/">Startseite</a></footer>
+<script src="/erinnerung.js"></script>
+</body></html>

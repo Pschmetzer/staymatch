@@ -1,0 +1,8 @@
+/* Erinnerungs-Karte (/erinnerung), Grundlayout aus legal.css */
+input, select, button { font:inherit; min-height:40px; max-width:100%; }
+input:not([type=file]), select { padding:6px 10px; border:1px solid #8886; border-radius:8px; background:transparent; color:inherit; }
+button { padding:6px 16px; border:1px solid #8886; border-radius:999px; background:transparent; color:inherit; cursor:pointer; }
+label > span { display:block; }
+#entries li { margin-bottom:8px; }
+canvas { width:100%; max-width:420px; height:auto; border-radius:14px; border:1px solid #8886; }
+[hidden] { display:none !important; }
