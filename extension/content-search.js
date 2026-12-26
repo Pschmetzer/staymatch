@@ -323,7 +323,7 @@
     const tripBudget = trip?.budget ? converted ?? trip.budget : totalMode ? converted ?? quick.budgetTotal ?? null : null;
     const nightBudget = !trip?.budget && !totalMode && converted != null ? converted : quick.budgetNight;
     const budgetCur = ownValue ? (converted != null ? pageCurrency : ownCur || pageCurrency || null) : null;
-    const ctx = { ownBed: !!quick.ownBed, children: sp.children, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems, quick.profile), seen, disliked, known, wishes: quick.wishes, aiWords: stored.myWarnWords || [], aiPoints: settings.aiPoints === true };
+    const ctx = { ownBed: !!quick.ownBed, couples: !!quick.couples, children: sp.children, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems, quick.profile), seen, disliked, known, wishes: quick.wishes, aiWords: stored.myWarnWords || [], aiPoints: settings.aiPoints === true };
     const ranked = R.rankListings(listings, ctx);
     // R7 E: Merklisten von Freunden („Lena mag das“), nur aus dem, was du im Popup eingefügt hast
     const fl = stored.friendLikes || {};
@@ -368,6 +368,8 @@
     lastView = { sp, friendNote, help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
+    lastView.anchor = X ? X.priceAnchor(ranked.filter(l => !l.rank.disliked), ctx) : null;
+    lastView.totalHint = X ? X.totalSwitchHint(ranked.filter(l => !l.rank.disliked), ctx.nights) : null;
     lastView.mixed = X?.mixedUnits(pool) || null;
     lastView.insights = X ? X.pageInsights(ranked.filter(l => !l.rank.disliked), top0, ctx, { pool, history, lastYear, checkin: sp.checkin, listings: listings.length <= 300 ? listings : null, pick: r => shortlist(r, disliked) }) : [];
 
@@ -706,7 +708,9 @@
         h('button', { 'aria-label': t('search.fewer'), onclick: () => setQuick({ deltaKey: lastView.deltaKey, peopleDelta: Math.max(1 - (lastView.basePeople || 1), lastView.delta - 1) }) }, '−1'),
         h('button', { 'aria-label': t('search.more'), onclick: () => setQuick({ deltaKey: lastView.deltaKey, peopleDelta: lastView.delta + 1 }) }, '+1')) : null,
       h('div', { class: 'chips' },
-        h('button', { class: quick.ownBed ? 'on' : '', 'aria-pressed': String(!!quick.ownBed), title: t('search.ownBed.title'), onclick: () => setQuick({ ownBed: !quick.ownBed }) }, chip(t('search.ownBed'))),
+        h('button', { class: quick.ownBed ? 'on' : '', 'aria-pressed': String(!!quick.ownBed), title: t('search.ownBed.title'), onclick: () => setQuick({ ownBed: !quick.ownBed, couples: false }) }, chip(t('search.ownBed'))),
+        // R7-569: nur bei vier Personen sinnvoll; schließt „eigenes Bett“ aus
+        ctx.people === 4 || quick.couples ? h('button', { class: quick.couples ? 'on' : '', 'aria-pressed': String(!!quick.couples), title: t('search.couples.title'), onclick: () => setQuick({ couples: !quick.couples, ownBed: false }) }, chip(t('search.couples'))) : null,
         h('button', { class: quick.smoker ? 'on' : '', 'aria-pressed': String(!!quick.smoker), title: t('search.smoker.title'), onclick: () => setQuick({ smoker: !quick.smoker }) }, chip(t('search.smoker'))))) : null;
     // Preis von Hand korrigieren (Nachtpreis) oder ausschließen; gespeichert in quick.priceFix, höchstens 200 Einträge
     const setFix = (id, fix) => { const k = `${id}|${lastView.fixScope}`; const f = { ...(quick.priceFix || {}) }; delete f[k]; if (fix) f[k] = fix; setQuick({ priceFix: Object.fromEntries(Object.entries(f).slice(-200)) }); };
@@ -773,6 +777,10 @@
     // R6-64: Sammlung über mehrere Seiten → „dieser Seite“ wäre falsch
     panel('sm-search', pages > 1 ? t('search.title.pool', { n: tn, count, pages }) : trip && ctx.people > 1 ? t('search.title.group', { n: tn }) : ctx.people === 1 ? t('search.title.solo', { n: tn }) : (/^\/wishlists\//.test(location.pathname) ? t('search.title.wishlist', { n: tn }) : t('search.title.page', { n: tn })), [
       h('div', { class: 'muted' }, `${pages > 1 ? t('search.status.pages', { count, pages }) : t('search.status.page', { count })}${ctx.people ? ` · ${t('search.people', { n: ctx.people })}${lastView.delta ? t('search.status.adjusted') : ''}` : ''}${ctx.nights ? ` · ${t('search.nights', { n: ctx.nights })}` : ''}${ctx.budget && eb ? ` · ${t('search.budgetN', { v: `${Math.round(eb)}${ctx.budgetCurrency ? ' ' + ctx.budgetCurrency : ''}` })}${ctx.nights ? t('search.forNights', { n: ctx.nights }) : ''}` : ''}${shownAge}`),
+      // R7-508: Preisrahmen der Seite im Kopf, damit nicht der erste gesehene Preis zum Maßstab wird
+      lastView.anchor ? h('div', { class: 'muted sm-anchor' }, lastView.anchor.text) : null,
+      // R7-505: ohne „Gesamtpreis“ fehlen die Gebühren; das gehört sichtbar in den Kopf, nicht in „Mehr zu dieser Seite“
+      lastView.totalHint ? h('div', { class: 'warn sm-totalswitch', role: 'status' }, SMC.warnText(lastView.totalHint)) : null,
       quick.wishes.includes('luxury') ? h('div', { class: 'muted' }, t('search.lux.found', { k: lastView.ranked.filter(l => l.rank.luxury?.state === true).length, count }) + (lastView.ranked.some(l => l.rank.luxury?.state === true) ? '' : t('search.lux.none'))) : null,
       // R6-17: ohne erkannten Luxus bewegt der Wunsch kaum etwas; das sagen, statt wirkungslos auszusehen
       quick.wishes.includes('luxury') && !lastView.ranked.some(l => l.rank.luxury?.state === true) ? h('div', { class: 'err muted lux-noeffect', role: 'note' }, t('search.lux.noEffect')) : null,
@@ -949,11 +957,12 @@
     const tr = lastView.trip || {};
     const topIds = new Set(currentTop().map(l => l.id)), seenIds = lastView.seenIds || new Set();
     const privateNames = [...(tr.people || []).map(p => p?.name), ...(tr.areas || []).map(a => a?.minName)].filter(n => typeof n === 'string' && n.trim().length >= 2).map(n => n.trim());
+    const off = !!settings.overlayOff; // Nr. 197
     for (const card of P.cardNodes(document)) {
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id);
       let b = card.querySelector('[data-staymatch-badge]');
-      if (!l || !settings.showBadges) { b?.remove(); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
+      if (off || !l || !settings.showBadges) { b?.remove(); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
       if (!b) {
         b = h('div', { 'data-staymatch-badge': '1', 'data-staymatch': '1' });
         if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
@@ -1005,7 +1014,7 @@
     }
     arrangeCards(byId);
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)
-    for (const img of P.cardNodes(document).flatMap(c => [...c.querySelectorAll('img')])) img.style.visibility = settings.blind ? 'hidden' : '';
+    for (const img of P.cardNodes(document).flatMap(c => [...c.querySelectorAll('img')])) img.style.visibility = settings.blind && !off ? 'hidden' : '';
   }
   // R5-169: Treffer in Airbnbs Raster nach Passt-Wert sortieren (nur CSS order, das DOM bleibt) und Unpassende ausblenden.
   // Listenelement = Kind des ersten Vorfahren, der mehrere Karten enthält.
@@ -1019,11 +1028,11 @@
     for (const card of P.cardNodes(document)) {
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id), item = listItem(card);
-      const hide = !!(settings.hideUnfit && l && (l.rank.disliked || !passes(l)));
+      const hide = !!(!settings.overlayOff && settings.hideUnfit && l && (l.rank.disliked || !passes(l)));
       // nur zurücknehmen, was wir selbst gesetzt haben
       if (hide) { item.style.display = 'none'; item.dataset.smHidden = '1'; }
       else if (item.dataset.smHidden) { item.style.display = ''; delete item.dataset.smHidden; }
-      if (settings.sortCards && l) {
+      if (!settings.overlayOff && settings.sortCards && l) {
         const unfit = l.rank.disliked || !passes(l) ? lastView.ranked.length : 0;
         item.style.order = String(place.get(id) + unfit - 2 * lastView.ranked.length); // negativ: vor allem, was keine Wertung hat
         item.dataset.smSorted = '1';
