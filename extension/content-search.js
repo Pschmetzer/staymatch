@@ -1034,6 +1034,30 @@
   const open = () => !P.ROOM_RE.test(location.pathname) && lastView && !stopped() && !!SMC.rootOf('sm-search');
   keys.KeyV = () => { if (open()) { compareMode = !compareMode; renderSearch(); SMC.say(compareMode ? t('search.say.compareOn') : t('search.say.compareOff')); } };
   keys.KeyK = () => { if (open()) copyTop().catch(() => {}); };
+  // IDEEN 416: Alt+Shift+J springt in die Top-Liste (K ist schon „kopieren“). Solange der Fokus auf einer Karte liegt,
+  // blättern J/K und bewerten L/D ohne Zusatztasten; außerhalb der Liste gehören diese Tasten weiter Airbnb.
+  const topCards = () => [...(SMC.rootOf('sm-search')?.querySelectorAll('.item.hotel') || [])];
+  const focusedCard = () => { const el = SMC.rootOf('sm-search')?.activeElement; return el ? topCards().findIndex(c => c.contains(el)) : -1; };
+  function focusCard(i) {
+    const cards = topCards(), card = cards[Math.max(0, Math.min(i, cards.length - 1))];
+    if (!card) return;
+    card.querySelector('a.name')?.focus({ preventScroll: true });
+    card.scrollIntoView?.({ block: 'nearest' });
+  }
+  keys.KeyJ = () => { if (!open() || compareMode) return; const box = SMC.rootOf('sm-search').querySelector('.box'); if (box.classList.contains('min')) SMC.setMin(box, 'sm-search', false); focusCard(focusedCard() + 1); };
+  function onListKey(e) {
+    if (e.altKey || e.shiftKey || e.ctrlKey || e.metaKey || e.repeat || !['KeyJ', 'KeyK', 'KeyL', 'KeyD'].includes(e.code)) return;
+    if (!SMC.alive() || !open() || compareMode) return;
+    const i = focusedCard(), field = SMC.rootOf('sm-search')?.activeElement;
+    if (i < 0 || /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.code === 'KeyJ' || e.code === 'KeyK') return focusCard(i + (e.code === 'KeyJ' ? 1 : -1));
+    const l = currentTop()[i], value = e.code === 'KeyL' ? 1 : -1;
+    // nach 👎 verschwindet die Karte: weiter auf der, die an ihre Stelle rückt
+    if (l) voteFromPanel(l, value).then(() => { if (value === -1) focusCard(i); }).catch(err => console.debug('StayMatch:', err));
+  }
+  document.addEventListener('keydown', onListKey, true);
+  SMC.onStop(() => document.removeEventListener('keydown', onListKey, true));
   // R6-54: Alt+Shift+1/2/3 öffnet Platz 1 bis 3 in einem neuen Tab
   for (const i of [0, 1, 2]) keys['Digit' + (i + 1)] = () => {
     const l = open() ? currentTop()[i] : null;
