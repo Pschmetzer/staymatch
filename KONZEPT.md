@@ -9,9 +9,9 @@
 ## Teile
 
 ### 1. Web-App „Viertel-Finder“ (`web/`)
-- Stadt, Zeitraum, Gesamtbudget und Interessen eingeben (Typen: Party, Chill, Sightseeing, Foodie, Familie, Natur, Shopping, Sport, Kultur; je Person mit ⚙️ einzeln einstellbar oder aus zwei Typen gemischt). Standard ist eine Person, Mitreisende sind optional.
+- Stadt, Zeitraum, Gesamtbudget und Interessen eingeben (Typen u. a.: Party, Chill, Sightseeing, Foodie, Familie, Natur, Shopping, Sport, Kultur; je Person mit ⚙️ einzeln einstellbar oder aus zwei Typen gemischt). Standard ist eine Person, Mitreisende sind optional.
 - Wünsche an die Unterkunft: ganze Unterkunft, kein gewerblicher Anbieter, Superhost/Gäste-Favorit, mind. 20 Bewertungen (prüft das Plugin auf der Suchseite) sowie ruhig, sauber, gutes WLAN (prüft das Plugin auf der Unterkunftsseite anhand der Bewertungs-Stichworte).
-- Die App holt aus OpenStreetMap alle Viertel und Orte der Stadt (Bars, Clubs, Parks, Cafés, Sehenswürdigkeiten, Restaurants, ÖPNV, Einkaufen, Sport, Kinder).
+- Die App holt aus OpenStreetMap alle Viertel und Orte der Stadt (Bars, Clubs, Parks, Cafés, Sehenswürdigkeiten, Restaurants, ÖPNV, Einkaufen, Sport, Kinder, Kultur, Fotospots, Luxusorte, Versorgung).
 - Jedes Viertel bekommt pro Person einen Wert von 0 bis 100. Bei Gruppen setzt sich die Wertung standardmäßig zu **60 % aus der am wenigsten zufriedenen Person** und zu 40 % aus dem Schnitt zusammen; der Anteil ist mit dem Fairness-Regler einstellbar. So gewinnt nicht einfach die Mehrheit.
 - Budget wird umgerechnet: pro Nacht und pro Person.
 - Für jedes Top-Viertel gibt es einen Link in die Unterkunftssuche mit Datum, Personenzahl, Preisgrenze und Kartenausschnitt.
@@ -43,7 +43,7 @@
 - Die Seitenstruktur von Airbnb ändert sich oft. Die Erweiterung nutzt deshalb zuerst die URL und strukturierte Daten (JSON-LD) und lässt fehlende Felder weg.
 - Das Plugin liest nur die Suchseiten, die du selbst öffnest. Beim Blättern sammelt es deren Unterkünfte, die Top 3 gelten für alle gesehenen Seiten dieser Suche. Es läuft nur in Chrome-Browsern am Computer, nicht auf dem Handy.
 - Das Geschmacksprofil fließt nur mit kleinem Gewicht (5 %) in die Plugin-Wertung ein.
-- Die öffentlichen OpenStreetMap-Server (Overpass) sind manchmal langsam (bis ca. 1 Minute). Ergebnisse werden einen Tag im Browser zwischengespeichert. Für die zehn beliebtesten Städte liegen die Daten vorab auf der Website (`web/data/`), dort entfällt die Wartezeit ganz.
+- Die öffentlichen OpenStreetMap-Server (Overpass) sind manchmal langsam (bis ca. 1 Minute). Ergebnisse werden einen Tag im Browser zwischengespeichert. Für 18 beliebte Städte liegen die Daten vorab auf der Website (`web/data/`), dort entfällt die Wartezeit ganz.
 
 ## Ideen von bestehenden Tools
 - **CompareBNB:** Unterkünfte nebeneinander vergleichen, Gesamtpreis pro Person.
@@ -63,6 +63,6 @@
 1. ~~Teilen-Link~~ **umgesetzt:** Gruppe, Reise und Budget stecken im Teil nach `#` der Adresse (kodiert, nicht verschlüsselt, kein Login). **Offen:** Jede Person füllt ihre Vorlieben selbst aus, statt dass einer für alle wählt.
 2. **Live-Voting (offen):** Die Gruppe stimmt über Top-Viertel und gemerkte Unterkünfte ab.
 3. **Viertel-Overlay in der Erweiterung:** Auf der Unterkunftsseite steht der Gruppen-Score des Viertels und der Verlauf (`sm-room`-Panel). Offen: Qualität auf echten Seiten prüfen.
-4. **Feinere Typen:** eigene Gewichte pro Person (Schieberegler), Aktivitäten wie Surfen, Karaoke, Shopping, Wandern.
+4. **Feinere Typen:** eigene Gewichte pro Person (⚙️ Schieberegler je Kategorie) und Shopping sind umgesetzt. **Offen:** weitere Aktivitäten wie Surfen, Karaoke, Wandern.
 5. **Weitere Portale:** Booking.com, Vrbo.
 6. **Konto und Sync:** Verlauf über mehrere Geräte.
