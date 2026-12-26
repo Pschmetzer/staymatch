@@ -106,6 +106,55 @@
     };
   }
 
+  // Unterkünfte laut OpenStreetMap im Umkreis (I-645): Zahl der Ferienwohnungen, Pensionen und Hostels. null = die Daten der Stadt
+  // wurden ohne Ferienwohnungen und Pensionen geladen (ältere Vorab-Dateien): dann ist „keine“ keine Aussage.
+  const STAYS = ['apartment', 'guest_house', 'hostel'];
+  function lodging(a, extras, r) {
+    if ((extras || []).filter(x => x.kind === 'apartment' || x.kind === 'guest_house').length < 5) return null;
+    return extras.filter(x => STAYS.includes(x.kind) && root.StayMatch.distM(a, x) <= r).length;
+  }
+
+  // Hotel-Sterne (I-646) als grober Hinweis aufs Preisniveau: Median der Sterne („4“, „4S“) der Hotels im Umkreis, erst ab 3 Angaben.
+  function hotelStars(a, extras, r) {
+    const list = (extras || []).filter(x => x.kind === 'hotel' && root.StayMatch.distM(a, x) <= r)
+      .map(x => parseInt(x.stars, 10)).filter(n => n >= 1 && n <= 5).sort((x, y) => x - y);
+    if (list.length < 3) return null;
+    const m = list.length >> 1;
+    return { n: list.length, stars: list.length % 2 ? list[m] : (list[m - 1] + list[m]) / 2 };
+  }
+
+  // Stabilitäts-Check (I-648): mit 7/8 und 9/8 des Umkreises (bei 800 m: 700 und 900 m) neu rechnen. „Knapp“ ist ein gezeigtes
+  // Viertel, dessen Rang sich dabei „stark“ ändert: um mindestens STAB_JUMP Plätze und um ein Viertel des Rangs. Gerechnet wird auf Kopien, je Daten und Umkreis einmal.
+  const STAB_JUMP = 3, STAB = new WeakMap();
+  function radiusRanks(v, d, o = {}) {
+    const SM = root.StayMatch;
+    let by = STAB.get(d.areas);
+    if (!by) STAB.set(d.areas, by = new Map());
+    if (!by.has(v.r)) by.set(v.r, [7, 9].map(f => {
+      const r = Math.round(v.r * f / 8), copies = d.areas.map(a => ({ name: a.name, lat: a.lat, lon: a.lon, noise: a.noise, coast: a.coast, slope: a.slope, src: a }));
+      SM.scoreAreas(copies, d.pois, r);
+      return { r, copies };
+    }));
+    const ok = new Set(v.okAreas);
+    return by.get(v.r).map(({ r, copies }) => {
+      const list = copies.filter(c => ok.has(c.src));
+      SM.annotateCentre(list, d.geo, r); SM.annotateAnchor(list, v.anchor); SM.annotateBonus(list, d.pois, d.extras, r, o.checkin);
+      for (const c of list) c.group = SM.groupScore(c.norm, v.ppl, o.fairness);
+      return { r, rank: new Map(SM.sortAreas(list, 'fair').map((c, i) => [c.src, i + 1])) };
+    });
+  }
+  // → Map Viertel → [{ r, rank }] nur für die knappen unter den gezeigten
+  function shaky(v, d, o) {
+    const out = new Map();
+    if (v.sortMode !== 'fair' || v.okAreas.length <= STAB_JUMP) return out;
+    const alt = radiusRanks(v, d, o);
+    for (const a of v.ranked) {
+      const base = v.byTotal.indexOf(a) + 1;
+      if (base && alt.some(x => Math.abs(x.rank.get(a) - base) >= Math.max(STAB_JUMP, Math.ceil(base / 4)))) out.set(a, alt.map(x => ({ r: x.r, rank: x.rank.get(a) })));
+    }
+    return out;
+  }
+
   // Exporte (R5-164): die gezeigten Viertel als Punkte für Kartenprogramme. areas: beste zuerst, mit group.total.
   const ATTRIBUTION = '© OpenStreetMap contributors (ODbL)';
   const xml = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
@@ -118,7 +167,7 @@
     return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xml(`StayMatch ${city}`)}</name><description>${xml(ATTRIBUTION)}</description>\n${marks}\n</Document></kml>\n`;
   }
 
-  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, toGeoJSON, toKML, MIN_PLACES };
+  const api = { fairnessBands, rivals, scorePoints, heatGrid, soloFacts, accessFacts, lodging, hotelStars, shaky, STAB_JUMP, toGeoJSON, toKML, MIN_PLACES };
   root.StayMatchInsights = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

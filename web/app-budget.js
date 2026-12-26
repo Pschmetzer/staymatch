@@ -24,3 +24,20 @@
     field.dispatchEvent(new root.Event('input', { bubbles: true }));
   });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// Hilfen rund ums Budget für app.js (Funktionsdeklarationen: global; ohne Zugriff auf den Zustand von app.js, alles kommt als Argument).
+// Betrag in der gewählten Währung („100 €“, auf /en „€100“)
+function money(n) {
+  return new Intl.NumberFormat(window.StayMatchI18n.locale(), { style: 'currency', currency: window.StayMatch.curCode(document.getElementById('currency').value), maximumFractionDigits: 0, useGrouping: false }).format(Math.round(n)).replace(/\u00a0/g, ' ');
+}
+// Schwellen sind in Euro festgelegt
+function inCur(eur) { return Math.round(eur * window.StayMatch.CURRENCIES[window.StayMatch.curCode(document.getElementById('currency').value)][1]); }
+// Darunter ist Hotel-Stil pro Nacht und Zimmer meist knapp (Schätzung, in Euro)
+function luxRoomNight() { return 150; }
+// Zwei je Schlafzimmer; Kinder zählen mit (Babys nicht, sie sind für Airbnb keine Gäste)
+function bedroomsFor(adults, kids) { return Math.max(1, Math.ceil((adults + kids) / 2)); }
+// Mit Luxus-Wunsch blendet die Airbnb-Suche Unterkünfte unter dem halben Budget aus
+function luxMinNight(perNight, wishes) { return wishes.includes('luxury') ? Math.round(perNight / 2) : 0; }
+// „Gebühren abziehen“: Reinigung und Service (rund 15 %) kommen auf den Inseratspreis. Nur der Preisfilter der Airbnb-Suche sinkt;
+// das Budget selbst (Rechnung, Warnungen, Übergabe ans Plugin, das Gesamtpreise vergleicht) bleibt.
+function searchNight(perNight) { return document.getElementById('fees').checked ? Math.floor(perNight * 0.85) : perNight; }
