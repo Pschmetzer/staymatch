@@ -215,7 +215,7 @@ Ideen dazu:
 172. 🟠 Eigene geschriebene Bewertungen auslesen → stärkstes Geschmackssignal. (S)
 173. ✅ 🟠 Suchseiten bewerten (siehe Abschnitt 0). (M)
 174. 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M)
-175. ✅ 🟠 Gruppe zwischen Web-App und Plugin synchronisieren (`externally_connectable`). (S)
+175. ✅ 🟠 Gruppe zwischen Web-App und Plugin synchronisieren (`bridge.js` liest auf der StayMatch-Seite deren `localStorage`; nicht über `externally_connectable`). (S)
 176. ✅ 🟠 Overlay minimieren, verschieben, Position merken. (S) Status: erledigt, bereits auf main (Panel einklappen wird je Fläche gemerkt, Kopfzeile ziehen und ⇆ andocken, Position in settings.panelPos) [dc-task:1884879042]
 177. ✅ 🟠 Overlay im Dark Mode. (S)
 178. ✅ 🟠 Overlay per Popup wieder einblenden. (S) Status: PR, Knopf „Panel auf der Seite einblenden“ im Popup [dc-task:4266946562]
@@ -671,8 +671,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 538. ✅ 🔴 🧪 **#9 nur halb.** Zeigt Airbnb den Preis pro Nacht (`isTotal=false`), schreibt `rank.js:91` „120 € gesamt (24 pro Person)“. Nachgeprüft. Beschriftung und Pro-Kopf-Rechnung nach `isTotal` trennen. (S)
 539. [x] 🔴 **#3 nur halb.** Die Plakette zeigt nur „StayMatch 82“ (`content.js:147`). „Zu teuer“ und „zu wenig Betten“ stehen nur im Tooltip, den man auf Touch-Geräten nie sieht. Kurzgrund in die Plakette. (S) Status: PR, Plaketten unpassender Karten zeigen den Kurzgrund („42 · zu teuer“) [dc-task:1120327068]
 540. [x] 🔴 **#25 nur halb.** Die Abfrage wird nicht aus `CATEGORIES` (`scoring.js:3`) erzeugt, sondern steht zweimal von Hand im Code (`app.js:83`, `prefetch-cities.mjs:212`). Die nächste neue Kategorie fehlt sonst wieder in einer der drei Stellen. (S) Status: PR, die Abfrage wurde schon auf main aus CATEGORIES erzeugt (overpassQuery in core.js, für App und Vorab-Abruf); neu ein Test, falls eine Kategorie einen Schlüssel außerhalb von OSM_KEYS bekommt [dc-task:0669028815]
-541. 🟠 **#158 nur halb.** Das CSS liegt als String in `content.js`. Die Plaketten auf den Karten stehen außerhalb des Shadow DOM und haben Inline-Styles. (S)
-542. 🟠 **#175 Text falsch.** Umgesetzt über `bridge.js` + `localStorage`, nicht über `externally_connectable`. Doku anpassen. (S)
+541. [x] 🟠 **#158 nur halb.** Das CSS liegt als String in `content.js`. Die Plaketten auf den Karten stehen außerhalb des Shadow DOM und haben Inline-Styles. (S) Status: PR, Plaketten-Stile liegen in extension/badge.css statt inline; das Panel-CSS bleibt als Text in content-common.js, weil eine Datei dafür web_accessible_resources bräuchte, woran Airbnb das Plugin erkennen könnte [dc-task:2964029082]
+542. [x] 🟠 **#175 Text falsch.** Umgesetzt über `bridge.js` + `localStorage`, nicht über `externally_connectable`. Doku anpassen. (S) Status: PR, Text von #175 nennt jetzt bridge.js und localStorage [dc-task:3987603251]
 543. 🔴 **#191 liefert falsche Werte.** Der Preisverlauf (`content.js:217`) vergleicht Preise verschiedener Reisedaten. Wer zwei Daten ansieht, liest „+40 %“, obwohl sich nichts geändert hat. Preis je `checkin/checkout` speichern. (S)
 544. 🟠 **#203 nicht sichtbar.** „Schon angesehen“ steht nur im Tooltip und in der Begründung, nicht als Markierung auf der Karte. (S)
 545. 🟠 **#204 Text falsch.** 👎-Karten werden nicht versteckt, sondern nur auf 45 % Deckkraft gesetzt. Text ändern oder Schalter „ausblenden“ bauen. (S)
