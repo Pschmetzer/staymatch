@@ -9,6 +9,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: Bei Familien und ab 5 Nächten zählt die Waschmaschine von selbst als Wunsch.
 - Viertel-Finder: Spielplätze mit Café daneben heben die Wertung in der Kategorie „Kinder“; Stadtseiten neu erzeugt.
 - Plugin: Das Profil „Allein“ prüft zusätzlich sichere Gegend laut Bewertungen, Station in der Nähe und Antwortzeit.
+- Plugin: Bei Schlüsselbox und frühem Sonnenuntergang Hinweis, Box und Eingang vorher zu fotografieren.
+- Plugin: „Dein 9-Uhr-Termin zu Hause ist dort …“ und Hinweis auf eine Zeitumstellung im Reisezeitraum.
 
 ### Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen
 - Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.

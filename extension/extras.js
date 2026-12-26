@@ -318,6 +318,111 @@
     return 2 * Math.acos(cosH) / rad / 15;
   }
 
+  // R7-589/590: Zeitzone des Reiseziels nur im Umkreis von 60 km um eine Stadt der Tabelle, sonst null (nie aus dem Längengrad raten)
+  const ZONES = [
+    ['Europe/Berlin', [52.52, 13.4], [53.55, 9.99], [48.14, 11.58], [50.94, 6.96], [50.11, 8.68], [48.78, 9.18], [51.34, 12.37], [51.05, 13.74]],
+    ['Europe/Vienna', [48.21, 16.37], [47.81, 13.04], [47.27, 11.39]],
+    ['Europe/Zurich', [47.38, 8.54], [46.2, 6.14], [46.95, 7.45]],
+    ['Europe/Amsterdam', [52.37, 4.9], [51.92, 4.48]],
+    ['Europe/Brussels', [50.85, 4.35], [51.22, 4.4]],
+    ['Europe/Paris', [48.86, 2.35], [43.3, 5.37], [43.7, 7.27], [45.76, 4.84], [44.84, -0.58]],
+    ['Europe/London', [51.51, -0.13], [55.95, -3.19], [53.48, -2.24]],
+    ['Europe/Dublin', [53.35, -6.26]],
+    ['Europe/Lisbon', [38.72, -9.14], [41.15, -8.61], [37.02, -7.93]],
+    ['Atlantic/Madeira', [32.65, -16.91]],
+    ['Atlantic/Canary', [28.12, -15.43], [28.46, -16.25]],
+    ['Europe/Madrid', [40.42, -3.7], [41.39, 2.17], [39.47, -0.38], [36.72, -4.42], [39.57, 2.65], [37.39, -5.99], [38.91, 1.43], [43.26, -2.93]],
+    ['Europe/Rome', [41.9, 12.5], [43.77, 11.25], [44.49, 11.34], [40.85, 14.27], [45.46, 9.19], [45.44, 12.32], [38.12, 13.36], [37.5, 15.09]],
+    ['Europe/Prague', [50.08, 14.44]],
+    ['Europe/Budapest', [47.5, 19.04]],
+    ['Europe/Warsaw', [52.23, 21.01], [50.06, 19.94], [54.35, 18.65]],
+    ['Europe/Copenhagen', [55.68, 12.57]],
+    ['Europe/Stockholm', [59.33, 18.07]],
+    ['Europe/Oslo', [59.91, 10.75]],
+    ['Europe/Helsinki', [60.17, 24.94]],
+    ['Atlantic/Reykjavik', [64.15, -21.94]],
+    ['Europe/Athens', [37.98, 23.73], [35.34, 25.13], [36.43, 28.22]],
+    ['Europe/Istanbul', [41.01, 28.98], [36.89, 30.71]],
+    ['Europe/Zagreb', [45.81, 15.98], [43.51, 16.44], [42.65, 18.09]],
+    ['Europe/Ljubljana', [46.06, 14.51]],
+    ['Europe/Bucharest', [44.43, 26.1]],
+    ['Europe/Sofia', [42.7, 23.32]],
+    ['Europe/Belgrade', [44.79, 20.45]],
+    ['Europe/Tallinn', [59.44, 24.75]],
+    ['Europe/Riga', [56.95, 24.11]],
+    ['Europe/Vilnius', [54.69, 25.28]],
+    ['Europe/Malta', [35.9, 14.51]],
+    ['Asia/Nicosia', [34.92, 33.62], [34.78, 32.42]],
+    ['America/New_York', [40.71, -74.01], [42.36, -71.06], [25.76, -80.19], [38.91, -77.04], [28.54, -81.38]],
+    ['America/Chicago', [41.88, -87.63], [29.95, -90.07], [30.27, -97.74]],
+    ['America/Denver', [39.74, -104.99]],
+    ['America/Los_Angeles', [34.05, -118.24], [37.77, -122.42], [32.72, -117.16], [36.17, -115.14], [47.61, -122.33]],
+    ['America/Toronto', [43.65, -79.38], [45.5, -73.57]],
+    ['America/Vancouver', [49.28, -123.12]],
+    ['America/Mexico_City', [19.43, -99.13]],
+    ['America/Cancun', [21.16, -86.85], [20.21, -87.47]],
+    ['America/Bogota', [4.71, -74.07], [6.24, -75.58]],
+    ['America/Lima', [-12.05, -77.04]],
+    ['America/Argentina/Buenos_Aires', [-34.6, -58.38]],
+    ['America/Sao_Paulo', [-23.55, -46.63], [-22.91, -43.17]],
+    ['Africa/Casablanca', [31.63, -7.99]],
+    ['Africa/Cairo', [30.04, 31.24]],
+    ['Africa/Johannesburg', [-33.92, 18.42], [-26.2, 28.05]],
+    ['Asia/Dubai', [25.2, 55.27]],
+    ['Asia/Jerusalem', [32.09, 34.78]],
+    ['Asia/Bangkok', [13.76, 100.5], [18.79, 98.99], [7.88, 98.39]],
+    ['Asia/Singapore', [1.35, 103.82]],
+    ['Asia/Makassar', [-8.65, 115.14], [-8.51, 115.26]],
+    ['Asia/Ho_Chi_Minh', [10.82, 106.63]],
+    ['Asia/Hong_Kong', [22.32, 114.17]],
+    ['Asia/Tokyo', [35.68, 139.69], [34.69, 135.5], [35.01, 135.77]],
+    ['Asia/Seoul', [37.57, 126.98]],
+    ['Australia/Sydney', [-33.87, 151.21]],
+    ['Australia/Melbourne', [-37.81, 144.96]],
+    ['Pacific/Auckland', [-36.85, 174.76]],
+  ];
+  function placeZone(lat, lon) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    let best = null, bd = 60e3;
+    for (const [zone, ...pts] of ZONES) for (const [a, o] of pts) { const d = distM({ lat, lon }, { lat: a, lon: o }); if (d <= bd) { best = zone; bd = d; } }
+    return best;
+  }
+  // Abstand der Zone zu UTC in Minuten am Zeitpunkt ms
+  function zoneOffset(zone, ms) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(ms)).map(x => [x.type, +x.value]));
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(ms / 6e4) * 6e4) / 6e4);
+  }
+  const clock = (zone, ms) => new Intl.DateTimeFormat(I18n.locale(), { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
+  // Sonnenuntergang am Ort als Zeitpunkt (UTC ms): Sonnenmittag mit Zeitgleichung plus halbe Tageslänge; null bei Polartag/-nacht
+  function sunset(lat, lon, date) {
+    const h = dayLength(lat, date), day = Date.parse(String(date).slice(0, 10));
+    if (h == null || h <= 0 || h >= 24 || !Number.isFinite(lon)) return null;
+    const N = Math.round((day - Date.UTC(new Date(day).getUTCFullYear(), 0, 0)) / 864e5), B = 2 * Math.PI * (N - 81) / 364;
+    const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+    return day + (12 - lon / 15 - eot / 60 + h / 2) * 36e5;
+  }
+  // „9 Uhr zu Hause ist dort …“ und Zeitumstellung zwischen An- und Abreise (bei dir oder dort)
+  function timeZoneNotes(home, there, checkin, nights) {
+    const out = [], day = Date.parse(String(checkin || '').slice(0, 10));
+    if (!home || !there || !Number.isFinite(day)) return out;
+    try {
+      const nine = day + 9 * 36e5 - zoneOffset(home, day + 9 * 36e5) * 6e4;
+      const diff = zoneOffset(there, nine) - zoneOffset(home, nine);
+      if (diff) {
+        const local = 540 + diff, shift = local < 0 ? tr('extras.tz.prevDay') : local >= 1440 ? tr('extras.tz.nextDay') : '';
+        out.push(tr('extras.tz.nine', { time: clock(there, nine), shift }));
+      }
+      for (let i = 1; i <= Math.min(nights || 0, 60); i++) {
+        const a = day + (i - 0.5) * 864e5, b = a + 864e5;
+        const thereMoves = zoneOffset(there, a) !== zoneOffset(there, b), homeMoves = zoneOffset(home, a) !== zoneOffset(home, b);
+        if (!thereMoves && !homeMoves) continue;
+        out.push(tr('extras.tz.dst.' + (thereMoves && homeMoves ? 'both' : thereMoves ? 'there' : 'home'), { date: I18n.date(day + i * 864e5, { day: 'numeric', month: 'long', timeZone: 'UTC' }) }));
+        break;
+      }
+    } catch {} // unbekannte Zone: keine Aussage
+    return out;
+  }
+
   // R7-632: helle Nächte (hoher Norden bzw. tiefer Süden im Sommer): Verdunkelung vorschlagen
   const brightNights = (lat, date) => dayLength(lat, date) > 17;
 
@@ -348,6 +453,9 @@
   const STATION = '(?:u-bahn|s-bahn|metro\\w*|tram\\w*|straßenbahn|bahnhof|haltestelle|station|subway|underground|tube|métro|gare|estación|stazione)';
   const NEAR_STATION = new RegExp(`\\b(?:[1-9]|10)\\s*(?:geh)?min(?:ute[ns]?|\\.)?(?![\\p{L}])[^.\\n]{0,30}?${STATION}|${STATION}[^.\\n]{0,30}?(?:um die ecke|vor der (?:haus)?tür|direkt (?:nebenan|am haus)|around the corner|on (?:the|your) doorstep|(?<![\\d])(?:[1-9]|10)[- ]min)`, 'iu');
 
+  // R7-589: Schlüsselbox (nicht „caja de seguridad“, das ist ein Tresor)
+  const LOCKBOX = /schlüssel(?:box|safe|tresor)|lock ?box|key ?(?:box|safe)|boîte à clés|caja de llaves|cassetta (?:delle )?chiavi/i;
+
   const ATTIC = /dachgeschoss|dachwohnung|\battic\b|top[- ]floor|sous les toits|\bático\b|mansarda/i; // R7-637
 
   // ---------- Alles auf einmal für die Unterkunftsseite ----------
@@ -363,7 +471,7 @@
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)), smokingOutside: SMOKING_OUTSIDE.test(S(sec.rules)),
       petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
-      amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc), station: present(sec.desc, NEAR_STATION), quiet: quietSigns(sec.desc), attic: present(sec.desc, ATTIC),
+      amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc), station: present(sec.desc, NEAR_STATION), lockbox: present(all, LOCKBOX), quiet: quietSigns(sec.desc), attic: present(sec.desc, ATTIC),
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
     };
   }
@@ -514,6 +622,14 @@
     const dl = ctx.lat != null && ctx.checkin ? dayLength(ctx.lat, ctx.checkin) : null;
     if (dl != null && (dl < 9 || dl > 17)) info.push(tr('extras.daylight', { h: sep(dl, 0) }));
     if (dl != null && dl > 17 && !f.blackout && x.amenRead) info.push(tr('extras.brightNights'));
+    // R7-589/590: Ortszeit des Reiseziels
+    const zone = ctx.checkin ? placeZone(ctx.lat, ctx.lon) : null;
+    if (zone) {
+      const down = x.lockbox ? sunset(ctx.lat, ctx.lon, ctx.checkin) : null;
+      // vor 18 Uhr dunkel: dann ist eine Ankunft nach Sonnenuntergang gut möglich (die Ankunftszeit selbst kennt niemand)
+      if (down != null && +clock(zone, down).slice(0, 2) < 18) info.push(tr('extras.darkCheckin', { time: clock(zone, down) }));
+      info.push(...timeZoneNotes(ctx.homeZone || Intl.DateTimeFormat().resolvedOptions().timeZone, zone, ctx.checkin, ctx.nights));
+    }
     // Gastgeber
     const hx = x.host || {};
     if (hx.notVerified) warn.push(tr('extras.host.unverified'));
@@ -1034,7 +1150,7 @@
   }
 
   root.StayMatchExtras = {
-    autoWishes, STATES, holidayNote, claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
+    placeZone, sunset, timeZoneNotes, autoWishes, STATES, holidayNote, claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
     linkCheck, friendIds, tripsText, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,

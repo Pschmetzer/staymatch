@@ -66,3 +66,27 @@ test('R7-586 Solo-Paket: sichere Gegend, Station nah, schnelle Antwort', () => {
   const known = new Map([['1', { hostInfo: { responseTime: 'day' } }]]);
   assert.deepEqual(R.wishScore({ id: '1' }, ['fastReply'], { known }).miss, ['Antwort erst innerhalb eines Tages']);
 });
+
+const BERLIN = { lat: 52.52, lon: 13.4 };
+
+test('R7-589 Check-in im Dunkeln: Schlüsselbox und früher Sonnenuntergang', () => {
+  const x = X.roomExtras({ desc: 'Schlüsselbox neben der Haustür', amen: 'WLAN' });
+  const line = ctx => X.roomNotes(x, { ...BERLIN, homeZone: 'Europe/Berlin', ...ctx }).info.find(s => /Schlüsselbox und Sonnenuntergang/.test(s));
+  assert.match(line({ checkin: '2027-12-21' }), /um 15:5\d/); // Berlin, kürzester Tag: etwa 15:54
+  assert.equal(line({ checkin: '2027-06-21' }), undefined);
+  assert.equal(line({ checkin: '2027-12-21', lat: 0, lon: 0 }), undefined); // Zone unbekannt
+  assert.equal(X.roomExtras({ es: '', desc: 'Caja de seguridad' }).lockbox, false);
+});
+
+test('R7-590 Zeitzonen: 9 Uhr zu Hause, Zeitumstellung im Zeitraum', () => {
+  assert.equal(X.placeZone(35.68, 139.69), 'Asia/Tokyo');
+  assert.equal(X.placeZone(0, 0), null);
+  const n = (there, checkin, nights) => X.timeZoneNotes('Europe/Berlin', there, checkin, nights);
+  assert.deepEqual(n('Asia/Tokyo', '2027-01-10', 3), ['Dein 9-Uhr-Termin zu Hause ist dort um 17:00 Uhr']);
+  assert.match(n('America/Los_Angeles', '2027-01-10', 3)[0], /um 00:00 Uhr$/);
+  assert.match(n('Pacific/Auckland', '2027-01-10', 1)[0], /21:00 Uhr$/);
+  assert.deepEqual(n('Europe/Paris', '2027-03-26', 4), ['Zeitumstellung am 28. März, bei dir und dort']);
+  assert.ok(n('America/New_York', '2027-03-12', 4).includes('Zeitumstellung dort am 14. März'));
+  assert.deepEqual(n('Europe/Paris', '2027-05-01', 7), []);
+  assert.deepEqual(n('Europe/Paris', null, 7), []);
+});

@@ -801,11 +801,11 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 586. **R7-586** 💡 **Solo-Paket** Ein Chip bündelt Self-Check-in, „sicher“ in Bewertungen, Station in der Nähe und schnelle Antwortzeit. Bündel aus vorhandenen `WISHES`. (S) [x] Profil „Allein“ prüft jetzt auch sichere Gegend (Bewertungen), Station nah (Beschreibung) und schnelle Antwort. [dc-task:3601680930]
 587. **R7-587** 💡 **Allein-Preis-Ehrlichkeit** Eine ganze Wohnung kostet für 1 Person fast so viel wie für 4; Panel zeigt gut bewertete Privatzimmer als Alternative: „Zimmer bei Superhost, 60 % günstiger“. Vergleich über `kind` in `rankListings`. (S) [x] Schon auf main: soloAlternative nennt das günstigere Zimmer bei Superhost/Favorit unter „Mehr zu dieser Seite“. [dc-task:2283231455]
 588. **R7-588** 💡 **Anschluss erwünscht** Gegenteil von Privatsphäre: Wer Kontakt sucht, wählt „Gastgeber vor Ort“ als Plus. Wunsch in `WISHES`. (S) [x] Schon auf main: Wunsch „Gastgeber vor Ort“. [dc-task:3627922697]
-589. **R7-589** 💡 **Check-in im Dunkeln** Ankunft nach Sonnenuntergang (lokal berechnet) plus Schlüsselbox: Hinweis „Foto der Box und des Eingangs vorher speichern“. (S)
+589. **R7-589** 💡 **Check-in im Dunkeln** Ankunft nach Sonnenuntergang (lokal berechnet) plus Schlüsselbox: Hinweis „Foto der Box und des Eingangs vorher speichern“. (S) [x] Bei Schlüsselbox und Sonnenuntergang vor 18 Uhr (Städte mit bekannter Zeitzone); die Ankunftszeit selbst ist unbekannt. [dc-task:0905325570]
 
 ### Remote-Arbeit und Geschäftsreisen
 
-590. **R7-590** 💡 **Zeitzonen-Rechner** „Dein 9-Uhr-Termin zu Hause ist dort 15 Uhr“, lokal mit `Intl.DateTimeFormat`, inklusive Hinweis auf Zeitumstellung im Zeitraum. (S)
+590. **R7-590** 💡 **Zeitzonen-Rechner** „Dein 9-Uhr-Termin zu Hause ist dort 15 Uhr“, lokal mit `Intl.DateTimeFormat`, inklusive Hinweis auf Zeitumstellung im Zeitraum. (S) [x] Auf der Unterkunftsseite, für Städte in der Zeitzonen-Tabelle des Plugins. [dc-task:1445819305]
 591. **R7-591** 💡 **Arbeitsplatz im Fotorundgang** Airbnb ordnet Fotos Räumen zu; findet StayMatch „Arbeitsbereich“ oder „Schreibtisch“, gibt es ein ✓, sonst „kein Arbeitsplatz gezeigt“. Fotodaten in `fromState`. (M)
 592. **R7-592** 💡 **Videocall-Ruhe** Mit Wunsch „Arbeiten“ zählen Tageslärm-Stichworte (Baustelle, Straße) mehr als Nachtlärm. Gewichtung in `reviewConflicts`. (S)
 593. **R7-593** 💡 **Helle Wohnung** „lichtdurchflutet“ gegen „dunkel“, „Souterrain“ als Stichwort für lange Arbeitstage. `hints.js`. (S)
