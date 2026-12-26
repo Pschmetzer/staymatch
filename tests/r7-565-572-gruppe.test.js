@@ -27,9 +27,9 @@ test('R7-569: zwei Paare brauchen zwei Doppelbetten in zwei Schlafzimmern', () =
   assert.equal(K.couplesGap(partly), null);
   assert.equal(K.couplesGap({}), null);
   assert.equal(K.bedScore(oneDouble, 4, false), 1);
-  assert.equal(K.bedScore(oneDouble, 4, false, true), 0.25);
-  assert.equal(K.bedScore(good, 4, false, true), 1);
-  assert.equal(K.bedScore(oneDouble, 6, false, true), K.bedScore(oneDouble, 6, false));
+  assert.equal(K.bedScore(oneDouble, 4, false, 0, true), 0.25);
+  assert.equal(K.bedScore(good, 4, false, 0, true), 1);
+  assert.equal(K.bedScore(oneDouble, 6, false, 0, true), K.bedScore(oneDouble, 6, false));
   const l = { id: '1', title: 'Wohnung', totalPrice: 100, ...oneRoom };
   assert.ok(K.scoreListing(l, { people: 4, adults: 4, nights: 2, couples: true }).warn.some(w => /nur ein Schlafzimmer/.test(w)));
   assert.ok(!K.scoreListing(l, { people: 4, adults: 4, nights: 2 }).warn.some(w => /Zwei Paare/.test(w)));
