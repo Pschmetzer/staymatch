@@ -146,7 +146,7 @@ Ideen dazu:
 115. ✅ 🟠 Dark-Mode-Umschalter (aktuell nur System). (S) Status: bereits auf main; Knopf Hell → Dunkel → System (`#theme`, `web/theme-app.js`) [dc-task:4194080122]
 116. ✅ 🟠 Favicon, App-Icon, Open-Graph-Bild für schöne Link-Vorschau in WhatsApp. (S) Status: bereits auf main; `favicon.svg`, `apple-touch-icon.png`, `og.jpg`/`og-en.jpg` mit Open-Graph-Angaben [dc-task:0161426152]
 117. ✅ 🟠 PWA: installierbar, offline mit Cache. (M) Status: bereits auf main; `manifest.webmanifest` und `sw.js`; im Build in Chromium installierbar und offline geladen [dc-task:1656558055]
-118. 🟠 Leerer Zustand mit Beispielbild statt nur Text. (S)
+118. ✅ 🟠 Leerer Zustand mit Beispielbild statt nur Text. (S) Status: bereits auf main; vor der ersten Suche stehen unter „Beliebte Ziele“ Fotos der Städte [dc-task:3204927964]
 119. 🟠 Onboarding in 3 Schritten für Erstnutzer. (S)
 120. 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S)
 121. 🟠 „In Google Maps öffnen“ pro Viertel. (S)
