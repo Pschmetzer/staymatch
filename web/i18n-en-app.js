@@ -263,7 +263,7 @@
     'Was ist {name} wichtig? Antippen wechselt: egal, wichtig, sehr wichtig, stört.': 'What matters to {name}? Tap to switch: don\'t care, important, very important, annoying.',
     'Wünsche von {name}': '{name}\'s preferences',
     'Experte: Regler': 'Expert: sliders',
-    'Neu beginnen? Reisende, gespeicherte Gruppen und Reisen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.': 'Start over? Travellers, saved groups and trips, preferences, budget and all settings are reset. Your favourites are kept.',
+    'Neu beginnen? Reisende, gespeicherte Gruppen und Reisen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Favoriten und Erinnerungen bleiben.': 'Start over? Travellers, saved groups and trips, preferences, budget and all settings are reset. Favourites and memories are kept.',
     '✅ Link kopiert, mit den Namen der Mitreisenden. Wer den Link hat, sieht sie. Für einen Link ohne Namen: „Ohne Namen teilen“ ankreuzen.': '✅ Link copied, including the names of your travel companions. Anyone with the link can see them. For a link without names, tick “Share without names”.',
     '✅ Link kopiert. Damit öffnest du deine Suche auch auf einem anderen Gerät.': '✅ Link copied. Use it to open your search on another device.',
     '✅ Link kopiert. Schick ihn in den Gruppenchat.': '✅ Link copied. Send it to the group chat.',

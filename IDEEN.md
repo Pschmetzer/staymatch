@@ -361,16 +361,16 @@ Ideen dazu:
 303. [rejected: die Gruppen-Abstimmung /wahl im offenen PR #308 deckt das ab (mehrere Unterkünfte, 👍/👎 je Person, Stand nach Zustimmung); eine Wisch-Oberfläche wäre eine dritte Abstimmseite daneben] 🟢 „Tinder für Unterkünfte“: Gruppe swiped, Matches werden angezeigt. (M)  [dc-task:0422514033]
 304. [x] 🟢 Glücksrad, wenn sich die Gruppe nicht einigen kann. (S) Status: PR, Glücksrad über die bis zu 3 besten Viertel im Viertel-Finder (ab 2 Personen) [dc-task:4060187671]
 305. [x] 🟢 Viertel-Bingo für die Reise (Challenges). (S) Status: PR, 3×3-Karte je Viertel im Viertel-Finder, Häkchen bleiben im Browser [dc-task:3425984918]
-306. 🟢 Erinnerungs-Karte nach der Reise: wo wart ihr, Fotos, Bewertungen. (M)
-307. 🟢 Reise-Wrapped am Jahresende („Du warst 4× in Party-Vierteln“). (S)
-308. 🟢 Streetview-/Mapillary-Vorschau der Straße. (M)
-309. 🟢 Soundscape: „So laut ist es hier nachts“ (Lärmkarten der Städte, EU Noise Directive). (L)
-310. 🟢 360°-Viertelrundgang aus Wikimedia-Bildern. (L)
-311. 🟢 „Locals-Tipp“-Modus: Viertel mit wenig Touristen, aber guter Infrastruktur. (M)
-312. 🟢 Anti-Touristenfallen-Score (Restaurants mit Bild-Speisekarten an Hotspots). (L)
-313. 🟢 Nachhaltigkeit: Anreise per Zug, CO₂-Vergleich. (M)
-314. 🟢 Barrierefreie Reise-Planung als eigener Modus. (M)
-315. 🟢 „Digital Nomad“-Modus: Coworking, Cafés mit WLAN, lange Aufenthalte. (M)
+306. [x] 🟢 Erinnerungs-Karte nach der Reise: wo wart ihr, Fotos, Bewertungen. (M) Status: PR, „Reise-Erinnerungen“ im Viertel-Finder mit Bild zum Herunterladen (`web/app-memory.js`) [dc-task:3023735376]
+307. [x] 🟢 Reise-Wrapped am Jahresende („Du warst 4× in Party-Vierteln“). (S) Status: PR, „Dein Reisejahr“ unter den Reise-Erinnerungen, aus den dort gespeicherten Reisen [dc-task:3662741023]
+308. [x] 🟢 Streetview-/Mapillary-Vorschau der Straße. (M) Status: PR, steckt in #343 (I-498: Links zu Street View und Mapillary auf der Unterkunftsseite); wird der PR geschlossen, wieder öffnen [dc-task:0240163417]
+309. [rejected: je Stadt eigene Kartendienste, Lizenzen und Fremdhosts für die Lärmkarten; schon bei R5-163 und I-499 abgelehnt] 🟢 Soundscape: „So laut ist es hier nachts“ (Lärmkarten der Städte, EU Noise Directive). (L) [dc-task:1694839722]
+310. [rejected: Wikimedia-Bilder sind nicht nach Viertel geordnet und 360°-Aufnahmen dort selten (Einschätzung, nicht ausgezählt); bräuchte eine Panorama-Bibliothek und einen neuen Bildhost in der CSP] 🟢 360°-Viertelrundgang aus Wikimedia-Bildern. (L) [dc-task:0034566312]
+311. [x] 🟢 „Locals-Tipp“-Modus: Viertel mit wenig Touristen, aber guter Infrastruktur. (M) Status: PR, steckt in #327 (I-507: Sortierung „Locals-Tipp“); wird der PR geschlossen, wieder öffnen [dc-task:3283073434]
+312. [rejected: OpenStreetMap erfasst keine Bild-Speisekarten, andere Quellen bräuchten Fotos oder Bewertungen von Restaurant-Portalen; wenig Touristen deckt „Locals-Tipp“ (#327) ab] 🟢 Anti-Touristenfallen-Score (Restaurants mit Bild-Speisekarten an Hotspots). (L) [dc-task:0979418655]
+313. [x] 🟢 Nachhaltigkeit: Anreise per Zug, CO₂-Vergleich. (M) Status: PR, steckt in #327 (I-506: CO₂-Vergleich der Anreise); wird der PR geschlossen, wieder öffnen [dc-task:1192617476]
+314. [x] 🟢 Barrierefreie Reise-Planung als eigener Modus. (M) Status: PR, steckt in #343 (I-500: Reisemodus „Barrierefrei“); wird der PR geschlossen, wieder öffnen [dc-task:3849038970]
+315. [x] 🟢 „Digital Nomad“-Modus: Coworking, Cafés mit WLAN, lange Aufenthalte. (M) Status: PR, steckt in #343 (I-501: Reisemodus „Digital Nomad“); wird der PR geschlossen, wieder öffnen [dc-task:1620690295]
 316. 🟢 Sprachsteuerung: „Finde uns was in Lissabon für Juni“. (M)
 317. ✅ 🟢 Widget für Instagram-Story: „Unsere Reise-Abstimmung“. (S) Status: PR – Knopf „Story-Bild für Instagram“ in der Gruppen-Abstimmung (9:16-PNG, ohne Namen und Reisedaten) [dc-task:1865051708]
 318. 🟢 Überraschungs-Modus: Gruppe gibt nur Budget und Vibe an, App wählt Stadt. (M)
