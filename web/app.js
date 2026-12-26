@@ -1270,7 +1270,8 @@ function renderCompare() {
     <thead><tr><td></td>${areas.map(a => `<th scope="col">${escapeHtml(a.name)}</th>`).join('')}</tr></thead>
     <tbody>${row(solo() ? t('Gesamtwert') : t('Gruppenwert'), c => c.total)}
     ${head.persons.map((p, k) => row(t('Zufriedenheit {name}', { name: p.name }), c => c.persons[k], solo() ? '' : SM.personBadge(p, k))).join('')}
-    ${head.cats.map((x, k) => row(t('{label} (Anzahl)', { label: lab(x.label) }), c => c.cats[k])).join('')}</tbody></table></div>
+    ${head.cats.map((x, k) => row(t('{label} (Anzahl)', { label: lab(x.label) }), c => c.cats[k])).join('')}
+    ${SM.compareFacts(areas).map(f => `<tr><th scope="row">${f.label}</th>${f.cells.map((v, i) => f.wins[i] ? `<td class="win">${v} ✓</td>` : `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <button type="button" class="link" id="cmpClose">${t('Vergleich schließen')}</button></div>`;
   $('cmpClose').onclick = () => { cmp = []; resultsEl.querySelectorAll('input[data-k]').forEach(x => { x.checked = false; }); renderCompare(); };
 }

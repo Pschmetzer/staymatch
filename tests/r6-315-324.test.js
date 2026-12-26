@@ -89,3 +89,17 @@ test('R6-320: Fairness-Regler nur mit Mitreisenden', dom, () => {
   w.document.querySelector('#people .person > button:nth-child(4)').click();
   assert.equal($('fairWrap').hidden, true);
 });
+
+const compare = (w, ...idx) => idx.forEach(i => w.document.querySelector(`#area-${i} input[data-k]`).click());
+
+test('R6-321: Vergleich nennt Bahn, Zentrum und Preislage; ✓ nur für den kürzeren Weg', dom, async () => {
+  const facts = SM.compareFacts([{ nearest: { transit: null }, centerDist: 1200, tier: 3 }, { nearest: { transit: 200 }, centerDist: 1200, tier: 1 }]);
+  assert.deepEqual(facts.map(f => f.cells), [['–', '200 m'], ['1,2 km', '1,2 km'], ['€€€', '€']]);
+  assert.deepEqual(facts.map(f => f.wins), [[false, true], [false, false], [false, false]]);
+  const w = bootApp();
+  await search(w, 'Salzburg');
+  compare(w, 0, 1);
+  const heads = [...w.document.querySelectorAll('#compare tbody th')].map(x => x.textContent);
+  for (const l of ['Abstand zur Bahn', 'Abstand zum Zentrum', 'Preislage (Schätzung)']) assert.ok(heads.includes(l), l);
+  assert.deepEqual(w.errors, []);
+});

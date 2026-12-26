@@ -833,6 +833,16 @@
   // R6-319: norm ist bis zum Stadt-Spitzenwert die Wurzel des Anteils (× 0,9). Balken und Netz zeigen den Anteil selbst: halb lang = halb so viel.
   // Die Bahn zählt nach Weg zur Station und ist schon linear.
   const shownShare = (norm, k) => { const v = Math.max(0, Math.min(1, norm[k] || 0)); return k === 'transit' ? v : v >= 0.9 ? 1 : (v / 0.9) ** 2; };
+  // R6-321: Bahn, Zentrum und Preislage für die Vergleichstabelle. ✓ für den kürzesten Weg (nie für alle); die Preislage ist weder gut noch schlecht.
+  function compareFacts(areas) {
+    const near = vals => { const known = vals.filter(v => v != null), best = Math.min(...known), wins = vals.map(v => v === best); return wins.every(Boolean) ? vals.map(() => false) : wins; };
+    const tr = areas.map(a => a.nearest && a.nearest.transit), ce = areas.map(a => a.centerDist);
+    return [
+      { label: t('Abstand zur Bahn'), cells: tr.map(v => v == null ? '–' : t('{m} m', { m: v })), wins: near(tr) },
+      { label: t('Abstand zum Zentrum'), cells: ce.map(v => t('{km} km', { km: dec(v / 1000) })), wins: near(ce) },
+      { label: t('Preislage (Schätzung)'), cells: areas.map(a => TIERS[a.tier]), wins: areas.map(() => false) },
+    ];
+  }
   // Netzdiagramm der fünf Grundkategorien (0 = Mitte, 100 % = außen). Zahlen stehen als Text dabei, das Bild ist für Screenreader ein Satz.
   function radarHtml(a) {
     const n = CORE_CATS.length, pt = (i, v) => { const w = 2 * Math.PI * i / n - Math.PI / 2; return `${(130 + 62 * v * Math.cos(w)).toFixed(1)} ${(88 + 62 * v * Math.sin(w)).toFixed(1)}`; };
@@ -931,7 +941,7 @@
     </article>`;
   }
 
-  root.StayMatch = { refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
