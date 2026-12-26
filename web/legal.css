@@ -33,6 +33,7 @@ footer p{margin:0 0 10px}footer ul.nav{display:flex;flex-wrap:wrap;gap:6px 18px;
 .stadt .tw caption{text-align:left;color:var(--muted);padding-bottom:4px}
 .stadt .tw th,.stadt .tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--text)}
 .stadt .tw td{text-align:right}
+.stadt #daten .tw td{text-align:left}
 .stadt .pts{color:var(--muted);font-size:14px;margin-left:6px}
 .stadt ol{padding-left:22px}
 .stadt .bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}

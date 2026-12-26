@@ -59,6 +59,7 @@ export function rankCity(d) {
   // Viertel mit zu wenig Orten oder zu weit vom Zentrum fallen heraus, Empfehlungen mit Mindestabstand (pickDiverse)
   const { areas, raw } = C.splitRows(C.fileTags(d), SM.categoriesOf);
   const pois = SM.dedupePois(raw);
+  const rows = C.fileTags(d).length, duplicates = raw.length - pois.length;
   SM.scoreAreas(areas, pois, RADIUS);
   SM.annotateCentre(areas, SM.fromFile(d).geo);
   const out = {};
@@ -74,7 +75,7 @@ export function rankCity(d) {
   }
   const cats = {};
   for (const p of pois) cats[p.cat] = (cats[p.cat] || 0) + 1;
-  return { areas: areas.length, eligible, pois: pois.filter(p => p.cat !== 'lux').length, cats, radius: RADIUS, top: out };
+  return { areas: areas.length, eligible, pois: pois.filter(p => p.cat !== 'lux').length, cats, radius: RADIUS, top: out, rows, duplicates };
 }
 
 
@@ -172,6 +173,22 @@ function nbHtml(key, ctx, lang) {
   return `<section id="nachbarn"><h2>${de ? 'Städte in der Nähe' : 'Nearby cities'}</h2>
 <ul>${nb.map(({ c, km }) => `<li><a href="${de ? `/staedte/${c.slug}` : `/en/cities/${c.enSlug}`}">${esc(de ? c.name : c.enName)}</a> (${de ? `etwa ${km} km Luftlinie` : `about ${km} km as the crow flies`})</li>`).join('')}</ul>
 <p>${de ? '<a href="/vergleich">Städte vergleichen</a>: welche Stadt passt zu deiner Gruppe?' : '<a href="/en/compare">Compare cities</a>: which city fits your group?'}</p></section>`;
+}
+
+// B10: Daten-Transparenz je Stadt. Verworfene Zeilen stehen erst in Dateien, die nach Einführung des Felds „dropped“ geholt wurden.
+export function transparency(d, r, lang) {
+  const de = lang === 'de', x = d.dropped;
+  const lost = x ? (de ? `${nf(x.columns, lang)} mit falscher Spaltenzahl, ${nf(x.empty, lang)} ohne Viertel oder Kategorie, ${nf(x.outside, lang)} außerhalb des Suchgebiets`
+    : `${nf(x.columns, lang)} with the wrong number of columns, ${nf(x.empty, lang)} without a neighborhood or category, ${nf(x.outside, lang)} outside the search area`)
+    : (de ? 'beim Abruf dieser Datei nicht festgehalten' : 'not recorded when this file was downloaded');
+  const rows = [
+    [de ? 'Quelle' : 'Source', `OpenStreetMap${d.source ? ` (Overpass-API, ${d.source})` : ''}`],
+    [de ? 'Abrufdatum' : 'Retrieved', de ? fmtDateDe(d.t) : fmtDate(d.t)],
+    [de ? 'Zeilen in der Datendatei' : 'Rows in the data file', nf(r.rows, lang)],
+    [de ? 'Beim Abruf verworfene Zeilen' : 'Rows discarded on download', lost],
+    [de ? 'Doppelte Orts-Einträge, beim Werten entfernt' : 'Duplicate place entries removed for scoring', nf(r.duplicates, lang)],
+  ];
+  return `<div class="tw"><table><caption>${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}</caption>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
 }
 
 // Häufige Fragen: sichtbar auf der Seite und als FAQPage-JSON-LD, Antworten nur aus rankCity.
@@ -283,7 +300,8 @@ ${faqHtml(faq, 'de')}
 ${weightsTable('de')}
 <p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>.</p></section>
 <section id="daten"><h2>Datenquelle und Grenzen</h2>
-<p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p></section>
+<p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p>
+${transparency(d, r, 'de')}</section>
 ${nbHtml(key, ctx, 'de')}
 <nav id="staedte" aria-label="Weitere Städte"><h2>Weitere Städte</h2>
 <p><a href="/staedte">Alle Städte im Überblick</a></p>
@@ -395,7 +413,8 @@ ${faqHtml(faq, 'en')}
 ${weightsTable('en')}
 <p>The same calculation powers the <a href="/en/app?c=${encodeURIComponent(name)}">neighborhood finder</a>, with a group and your own wishes. To weigh several cities side by side: <a href="/en/compare">compare cities</a>.</p></section>
 <section id="daten"><h2>Data source and limits</h2>
-<p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p></section>
+<p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p>
+${transparency(d, r, 'en')}</section>
 ${nbHtml(key, ctx, 'en')}
 <nav id="staedte" aria-label="More cities"><h2>More cities</h2>
 <p><a href="/en/cities">All cities at a glance</a></p>
