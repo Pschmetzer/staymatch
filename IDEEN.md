@@ -268,7 +268,7 @@ Ideen dazu:
 222. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S)
 223. 🟠 `vercel.ts` mit Headers und Rewrites. (S)
 224. 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S)
-225. 🟠 Lighthouse-Check in CI. (S)
+225. [x] 🟠 Lighthouse-Check in CI. (S) Status: erledigt, bereits auf main (.github/workflows/audit.yml fährt Lighthouse wöchentlich und von Hand gegen die Live-Seite, ohne PRs zu blockieren; siehe auch #518) [dc-task:3080862957]
 226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S)
 227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S)
 228. 🟠 graphify-Graph für das Repo, sobald es wächst. (S)
