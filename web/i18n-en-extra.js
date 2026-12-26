@@ -310,6 +310,22 @@
     'Dein Name': 'Your name',
     '{area} gewinnt! Richtig getippt: {names}.': '{area} wins! Guessed right: {names}.',
     '{area} gewinnt! Niemand hat richtig getippt.': '{area} wins! Nobody guessed right.',
+    '🧳 Erste Reise': '🧳 First trip',
+    'Suche Viertel in einer Stadt.': 'Search neighbourhoods in one city.',
+    '🚆 Städtehüpfer': '🚆 City hopper',
+    'Suche in 3 verschiedenen Städten.': 'Search in 3 different cities.',
+    '🌍 Weltenbummler': '🌍 Globetrotter',
+    'Suche in 8 verschiedenen Städten.': 'Search in 8 different cities.',
+    '🗳️ Mitbestimmt': '🗳️ Had a say',
+    'Markiere ein Viertel mit ♥ oder stimme ab.': 'Mark a neighbourhood with ♥ or vote.',
+    '📣 Stammwähler': '📣 Regular voter',
+    '10 Stimmen oder Favoriten.': '10 votes or favourites.',
+    '⭐ Erste Bewertung': '⭐ First review',
+    'Bewerte ein Viertel, in dem du warst.': 'Rate a neighbourhood you have been to.',
+    '🏅 Viertelkenner': '🏅 Neighbourhood expert',
+    'Bewerte 5 Viertel.': 'Rate 5 neighbourhoods.',
+    'Deine Abzeichen ({n} von {m})': 'Your badges ({n} of {m})',
+    'Nur in diesem Browser gezählt.': 'Counted in this browser only.',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
