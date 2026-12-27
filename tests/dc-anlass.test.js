@@ -121,3 +121,13 @@ test('Abschlussfahrt: Gruppe auf Unterkünfte verteilt, Hinweise zur Buchung', {
   assert.equal($('trBody').textContent, '');
   w.close();
 });
+
+test('Reiseart bleibt nach dem Neuladen gewählt', { skip }, () => {
+  for (const [id, part] of [['erasmus', '#trSplit'], ['wedding', '#trRadius'], ['festival', '#trPlace'], ['away', '#trPlace'], ['club', '#trTips']]) {
+    const w = boot({ storage: { sm_reiseart: id } });
+    assert.equal(w.document.getElementById('trKind').value, id);
+    assert.ok(w.document.querySelector(part), id);
+    assert.deepEqual(w.errors, []);
+    w.close();
+  }
+});

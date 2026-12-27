@@ -15,7 +15,8 @@
     return el;
   };
   const box = h('details', { id: 'runde', class: 'xbox' }, h('summary', {}, t('🤝 Gruppenrunde')));
-  $('excluded').after(box);
+  // Eigene Rasterzelle unter den Ergebnissen: innerhalb der Ergebnisspalte läge die klebende Karte darüber
+  doc.querySelector('.mgrid').append(h('div', { id: 'gruppen' }, box));
   const section = (id, title) => { const el = h('div', { id }); box.append(h('h3', {}, title), el); return el; };
   const dict = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   const cityKey = () => A.data()?.q;

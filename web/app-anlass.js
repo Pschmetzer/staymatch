@@ -12,6 +12,7 @@
   const add = kind => { kinds.push(kind); select.append(h('option', { value: kind.id }, kind.name)); if (A.store.get('sm_reiseart', '') === kind.id) { select.value = kind.id; draw(); } };
   function draw() {
     const k = kinds.find(x => x.id === select.value);
+    R.tripRenders.clear(); // die Listen der vorigen Reiseart nicht weiter zeichnen
     body.replaceChildren(...(k ? [h('p', { class: 'hint' }, k.hint), ...k.parts()] : []));
   }
   select.onchange = () => { A.store.set('sm_reiseart', select.value); draw(); };
@@ -41,7 +42,7 @@
       list.replaceChildren(...(v?.ranked || []).slice(0, 3).map(a => h('li', {}, h('a', out(stay(a, a.name, v.geo.name, s.adults)), t('Unterkünfte für {adults} in {area} ↗', { adults: s.adults, area: a.name })))));
     };
     total.oninput = per.oninput = paint;
-    R.tripRenders.clear(); R.tripRenders.add(paint); paint();
+    R.tripRenders.add(paint); paint();
     return [h('p', {}, h('label', {}, t('Teilnehmende') + ' ', total), ' ', h('label', {}, t('je Unterkunft') + ' ', per)), line, list,
       h('p', { class: 'hint' }, t('Die Links stehen nach der Suche bereit. Mehrere Unterkünfte nah beieinander bucht ihr am besten nacheinander.'))];
   };
