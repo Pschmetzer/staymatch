@@ -830,8 +830,49 @@
     const pn = l => { const v = perNight(l, ctx.nights); return v == null ? Infinity : v; };
     // R6-126: danach Note × Anzahl, zuletzt die Id: die Reihenfolge der Sammlung (je nach geöffneter Seite) entscheidet nichts
     const proof = l => (l.rating || 0) * (l.reviewCount || 0);
-    return norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2), hotel: hotelInfo(l) } }))
-      .sort((a, b) => b.rank.score - a.rank.score || (wantsLux ? b.rank.luxury.level - a.rank.luxury.level : pn(a) - pn(b)) || proof(b) - proof(a) || String(a.id).localeCompare(String(b.id)));
+    return markTwins(norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2), hotel: hotelInfo(l) } }))
+      .sort((a, b) => b.rank.score - a.rank.score || (wantsLux ? b.rank.luxury.level - a.rank.luxury.level : pn(a) - pn(b)) || proof(b) - proof(a) || String(a.id).localeCompare(String(b.id))), ctx.nights);
+  }
+
+  // IDEEN 826: Dieselbe Wohnung mehrfach eingestellt = fast gleiche Lage und mindestens eine gleiche Bilddatei,
+  // ohne Widerspruch bei Schlafzimmern und Betten. Zimmer in Häusern mit mehreren Einheiten teilen sich Fotos: nie zusammenfassen.
+  const TWIN_M = 150; // Airbnb verschiebt die Lage je Inserat etwas
+  const picsOf = l => (l.images?.length ? l.images : [l.image]).filter(Boolean).map(u => String(u).split('?')[0].split('/').pop()).filter(x => x.length >= 8);
+  const same = (a, b) => a == null || b == null || a === b;
+  function twinGroups(list) {
+    const rest = list.filter(l => l.lat != null && l.lon != null && !l.multiUnit).map(l => ({ l, pics: new Set(picsOf(l)) })).filter(x => x.pics.size);
+    const groups = [];
+    while (rest.length) {
+      const g = [rest.shift()];
+      for (let i = rest.length - 1; i >= 0; i--) {
+        const x = rest[i];
+        if (g.some(y => same(x.l.bedrooms, y.l.bedrooms) && same(x.l.beds, y.l.beds) && distM(x.l, y.l) <= TWIN_M && [...x.pics].some(p => y.pics.has(p)))) { g.push(x); rest.splice(i, 1); i = rest.length; }
+      }
+      if (g.length > 1) groups.push(g.map(x => x.l));
+    }
+    return groups;
+  }
+  // Eine Anzeige vertritt die Gruppe: nicht 👎, dann günstigste in derselben Währung, sonst die bestbewertete (Reihenfolge der Liste).
+  // Die anderen rutschen aus den Top-Plätzen (unsuitable) und nennen die vertretende.
+  function markTwins(list, nights) {
+    for (const group of twinGroups(list)) {
+      const members = group.sort((a, b) => list.indexOf(a) - list.indexOf(b));
+      const open = members.filter(l => !l.rank.disliked), pool = open.length ? open : members;
+      const price = l => (l.priceImplausible ? null : perNight(l, nights));
+      const comparable = pool.every(l => price(l) != null && normCur(l.currency) === normCur(pool[0].currency));
+      const main = comparable ? pool.reduce((a, b) => (price(b) < price(a) ? b : a)) : pool[0];
+      main.rank.twins = members.filter(l => l !== main).map(l => l.id);
+      main.rank.why.push(t(comparable && price(main) < Math.max(...pool.map(price)) ? 'rank.twin.cheapest' : 'rank.twin.main', { n: members.length }));
+      for (const l of members) {
+        if (l === main) continue;
+        const reason = t('rank.twin.dupe', { title: String(main.title || main.kind || t('rank.share.place')).slice(0, 40) });
+        l.rank.twinOf = main.id;
+        l.rank.unsuitable = true;
+        l.rank.unsuitableReasons.unshift(reason);
+        if (!l.rank.disliked) l.rank.badgeReason = reason;
+      }
+    }
+    return list;
   }
 
   // Nr. 399: Filter. minRating: Zahl oder true (= 4,7). Reihenfolge der Liste bleibt.
