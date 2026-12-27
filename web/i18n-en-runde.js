@@ -73,3 +73,25 @@
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
 })(typeof window !== 'undefined' ? window : globalThis);
+// Reiseart und Erasmus (IDEEN 809)
+(function (root) {
+  const I = root.StayMatchI18n || require('./i18n.js');
+  const en = {
+    'keine besondere': 'nothing special',
+    '🧳 Besondere Gruppenreise': '🧳 Special group trip',
+    'Reiseart': 'Kind of trip',
+    'Gewichte für „{name}“ übernommen.': 'Weights for “{name}” applied.',
+    'Passende Gewichte für alle übernehmen': 'Apply matching weights to everyone',
+    '{n} Personen: {units} Unterkünfte mit je bis zu {adults} Personen.': '{n} people: {units} places with up to {adults} people each.',
+    'Unterkünfte für {adults} in {area} ↗': 'Places for {adults} in {area} ↗',
+    'Teilnehmende': 'Participants',
+    'je Unterkunft': 'per place',
+    'Die Links stehen nach der Suche bereit. Mehrere Unterkünfte nah beieinander bucht ihr am besten nacheinander.': 'The links appear after a search. Book several places close to each other one right after the other.',
+    'Erasmus und Studienreise': 'Erasmus and study trips',
+    'Für ESN-Sektionen und Studierendengruppen: günstig, gut angebunden, abends etwas los.': 'For ESN sections and student groups: affordable, well connected, something going on at night.',
+    'Budget pro Person rechnen': 'Calculate the budget per person',
+    'Erasmus Student Network (ESN): Sektion vor Ort finden ↗': 'Erasmus Student Network (ESN): find the local section ↗',
+  };
+  I.add('en', en);
+  if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
+})(typeof window !== 'undefined' ? window : globalThis);

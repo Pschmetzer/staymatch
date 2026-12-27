@@ -971,7 +971,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 808. [x] 🟢 **Sticker-Set** mit den Typ-Figuren für den Gruppenchat. (S) Status: PR, PNG-Sticker je Typ unter „Gruppenrunde“ [dc-task:2176620666]
 
 ## Q. Wachstum 📈
-809. 🟢 Zielgruppe Erasmus und Studierendenreisen (ESN-Gruppen). (S)
+809. [x] 🟢 Zielgruppe Erasmus und Studierendenreisen (ESN-Gruppen). (S) Status: PR, „Besondere Gruppenreise“ → Erasmus (`web/app-anlass.js`): Gewichte, Aufteilung auf Unterkünfte, ESN-Link [dc-task:2526703348]
 810. 🟢 Hochzeitsgäste: Unterkünfte für Gäste rund um die Location. Der Ort ist die Location statt eines Viertels. (M)
 811. 🟢 Festival-Besucher: Viertel mit guter Anbindung ans Gelände. (M)
 812. 🟢 Auswärtsfahrten von Fans: Viertel mit Stadion-Anbindung und Kneipen. (S)
