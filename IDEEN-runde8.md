@@ -108,13 +108,13 @@ Legende:
 5. A2 („Seit deinem letzten Besuch“)
 6. A9 (Entfernung und Top-POI im Panel) [x] schon auf main (siehe A9 oben: `areaLines` in `content-common.js`, Test `ext-a9-viertel-poi`), kein eigener Code. [dc-task:1432867470]
 7. A29 (Parser-Rückfälle gegen DOM-Änderungen) [x] schon auf main (siehe A29 oben: `ROOM_LINKS`, `kindFallback`, JSON-Rückfall in `parse.js`, Test `parse-fallback`), kein eigener Code. [dc-task:3129893215]
-8. A27 (Hinweise für weitere Sprachen)
-9. B8 (Offline-App)
-10. B4 (Konfidenz je Viertel)
-11. C1 (neue Städte, mit Hinweis aus C2)
-12. E5 (Manifest-Ausschluss)
-13. F1 (Playwright-Smoke mit CSP)
-14. A5 (Tags je Unterkunft)
+8. A27 (Hinweise für weitere Sprachen) [x] schon auf main (siehe A27 oben: FR, ES, IT, NL, PL in `extension/hints.js`, Test `r9-hints-i18n`), kein eigener Code. [dc-task:4286598087]
+9. B8 (Offline-App) [x] schon auf main (siehe B8 oben: `web/sw.js`, `web/manifest.webmanifest`, Test `pwa`), kein eigener Code. [dc-task:2953894668]
+10. B4 (Konfidenz je Viertel) [x] schon auf main (siehe B4 oben: `confidence` in `web/scoring.js`, Test `r10-viertel-features`), kein eigener Code. [dc-task:3175017272]
+11. C1 (neue Städte, mit Hinweis aus C2) [x] Status: PR #390 (Städte geladen oder vorgemerkt, C2 dort als überholt verworfen; fehlende Daten holt nach dem Merge der nächtliche Abruf), kein eigener Code. [dc-task:3919387494]
+12. E5 (Manifest-Ausschluss) [x] war bis auf `/account?…` schon auf main (siehe E5 oben); diese Lücke ist mit `https://*/account?*` geschlossen, Test `ext-g9-manifest`. [dc-task:1371380635]
+13. F1 (Playwright-Smoke mit CSP) [x] schon auf main (siehe F1 oben: `.github/scripts/e2e-smoke.mjs`, Job `e2e` in `ci.yml`; Lauf lokal grün), kein eigener Code. [dc-task:2120330822]
+14. A5 (Tags je Unterkunft) [x] schon auf main (siehe A5 oben: `cleanTags` in `extension/import.js`, Test `ext-f6-tags`), kein eigener Code. [dc-task:1024094609]
 15. B3 (Sensitivitätsanzeige)
 
 ## Hinweis zur Zuordnung „in Arbeit“

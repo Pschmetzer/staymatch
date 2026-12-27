@@ -1,4 +1,4 @@
-// StayMatch Viertel-Finder: Spielereien für die Gruppe (I-304 Glücksrad, I-305 Viertel-Bingo). Eigenes Modul, weil app.js an der Größengrenze liegt.
+// StayMatch Viertel-Finder: Spielereien für die Gruppe (I-304 Glücksrad, I-305 Viertel-Bingo, IDEEN 686 Konfetti). Eigenes Modul, weil app.js an der Größengrenze liegt.
 // Zugriff auf den App-Zustand nur über window.SMApp. Kein Netz, alles bleibt im Browser.
 (function (root) {
   const t = (k, v) => root.StayMatchI18n.t(k, v);
@@ -28,7 +28,9 @@
   }
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const bingos = done => LINES.filter(l => l.every(i => done.includes(i))).length;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { spin, card, bingos, TASKS };
+  // Konfetti (IDEEN 686): mindestens zwei Personen, und im besten Viertel liegt jede über 70
+  const allAbove = scores => scores.length > 1 && scores.every(n => n > 70);
+  if (typeof module !== 'undefined' && module.exports) module.exports = { spin, card, bingos, allAbove, TASKS };
 
   const doc = root.document, SM = root.StayMatch, A = root.SMApp;
   if (!doc || !SM || !A || !doc.getElementById('results')) return;
@@ -98,10 +100,38 @@
   $('bingoArea').onchange = () => drawBingo();
   $('bingoNew').onclick = () => { const a = current(); if (!a) return; const key = A.areaKey(a); put(key, { r: entry(key).r + 1, d: [] }); drawBingo(); };
 
+  // Einmal je Stadt und Viertel; nur Zierde (aria-hidden, keine Klicks), bei „weniger Bewegung“ gar nicht
+  const cheered = new Set();
+  function confetti() {
+    const c = doc.createElement('canvas'), ctx = c.getContext && c.getContext('2d');
+    if (!ctx) return;
+    const W = c.width = root.innerWidth, H = c.height = root.innerHeight;
+    c.id = 'confetti'; c.setAttribute('aria-hidden', 'true');
+    Object.assign(c.style, { position: 'fixed', left: '0', top: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '9999' });
+    doc.body.append(c);
+    const bits = Array.from({ length: 140 }, (_, i) => ({ x: Math.random() * W, y: -Math.random() * H * 0.6, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, a: Math.random() * 6.3, col: COLORS[i % COLORS.length] }));
+    let start = null;
+    const frame = now => {
+      if (start === null) start = now;
+      if (now - start > 3000) { c.remove(); return; }
+      ctx.clearRect(0, 0, W, H);
+      for (const b of bits) { b.x += b.vx; b.y += b.vy; b.a += 0.1; ctx.fillStyle = b.col; ctx.fillRect(b.x, b.y, 8, 4 + 4 * Math.abs(Math.sin(b.a))); }
+      root.requestAnimationFrame(frame);
+    };
+    root.requestAnimationFrame(frame);
+  }
+  function cheer(v) {
+    const best = v.ranked[0];
+    if (still() || !allAbove(best.group.scores)) return;
+    const key = `${v.geo?.name}|${A.areaKey(best)}`;
+    if (cheered.has(key)) return;
+    cheered.add(key); confetti();
+  }
+
   function render() {
     const v = A.view();
     box.hidden = !v?.ranked?.length;
-    if (!box.hidden) { fill(v); fillBingo(v); }
+    if (!box.hidden) { fill(v); fillBingo(v); cheer(v); }
   }
   root.addEventListener('staymatch:render', render);
   render();
