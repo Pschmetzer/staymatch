@@ -219,3 +219,38 @@
   });
   for (const id of ['shareAnon', 'shareInit']) $(id)?.addEventListener('change', () => root.dispatchEvent(new root.Event('staymatch:render')));
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---------- Gruppen-Playlist (IDEEN 806): Spotify-Suche nach öffentlichen Playlists zur Stimmung des Viertels ----------
+// Bewusst ein Such-Link statt fester Playlists: die verschwinden. Spotify erfährt erst beim Klick das Stichwort, keine Stadt, keine Namen.
+(function (root) {
+  const R = root.SMRunde; if (!R) return;
+  const { api, h, t, $ } = R, A = root.SMApp;
+  const MOODS = {
+    party: ['party hits', () => t('Party')], chill: ['chill acoustic', () => t('Entspannt')], food: ['dinner lounge', () => t('Genuss')],
+    sights: ['city walking', () => t('Entdecken')], arts: ['indie', () => t('Kultur')], shop: ['feel good pop', () => t('Bummeln')],
+  };
+  // Stimmung = die Kategorie, in der das Viertel im Vergleich der Stadt am stärksten ist
+  api.mood = norm => Object.keys(MOODS).reduce((best, k) => (norm?.[k] || 0) > (norm?.[best] || 0) ? k : best, 'chill');
+  api.playlistUrl = mood => 'https://open.spotify.com/search/' + encodeURIComponent(MOODS[mood][0]) + '/playlists';
+
+  const sel = h('select', { id: 'plArea' }), mood = h('p', { id: 'plMood' });
+  const link = h('a', { id: 'plLink', class: 'btn', target: '_blank', rel: 'noopener noreferrer' }, t('Playlists auf Spotify suchen ↗'));
+  const body = h('div', {}, h('label', {}, t('Viertel') + ' ', sel), mood, link);
+  const none = h('p', { class: 'hint' }, t('Erst nach der Suche.'));
+  R.section('plBox', t('🎵 Gruppen-Playlist')).append(none, body);
+  function draw() {
+    const a = A.view()?.ranked.find(x => A.areaKey(x) === sel.value);
+    none.hidden = !!a; body.hidden = !a;
+    if (!a) return;
+    const m = api.mood(a.norm);
+    mood.textContent = t('Stimmung: {mood}', { mood: MOODS[m][1]() });
+    link.href = api.playlistUrl(m);
+  }
+  sel.onchange = draw;
+  R.onRender(() => {
+    const old = sel.value, list = A.view()?.ranked.slice(0, 5) || [];
+    sel.replaceChildren(...list.map(a => h('option', { value: A.areaKey(a) }, a.name)));
+    if (list.some(a => A.areaKey(a) === old)) sel.value = old;
+    draw();
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

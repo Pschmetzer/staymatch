@@ -46,3 +46,17 @@
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
 })(typeof window !== 'undefined' ? window : globalThis);
+// Gruppen-Playlist (IDEEN 806)
+(function (root) {
+  const I = root.StayMatchI18n || require('./i18n.js');
+  const en = {
+    'Party': 'Party', 'Entspannt': 'Relaxed', 'Genuss': 'Food', 'Entdecken': 'Exploring', 'Kultur': 'Culture', 'Bummeln': 'Strolling',
+    'Playlists auf Spotify suchen ↗': 'Find playlists on Spotify ↗',
+    'Viertel': 'Area',
+    'Erst nach der Suche.': 'Available after a search.',
+    '🎵 Gruppen-Playlist': '🎵 Group playlist',
+    'Stimmung: {mood}': 'Mood: {mood}',
+  };
+  I.add('en', en);
+  if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
+})(typeof window !== 'undefined' ? window : globalThis);

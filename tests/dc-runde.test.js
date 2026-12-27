@@ -104,3 +104,15 @@ test('Wer passt wohin: jede Person mit eigenem Lieblingsviertel im Bild, ohne Na
   assert.deepEqual(w.errors, []);
   w.close();
 });
+
+test('Playlist: Such-Link passt zur stärksten Kategorie des Viertels, ohne Stadt und Namen', { skip }, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  assert.equal(w.SMRunde.api.mood({ party: 0.9, chill: 0.2 }), 'party');
+  assert.equal(w.SMRunde.api.mood({}), 'chill');
+  await H.search(w, 'Barcelona');
+  const a = w.SMApp.view().ranked[0];
+  assert.equal($('plLink').href, w.SMRunde.api.playlistUrl(w.SMRunde.api.mood(a.norm)));
+  assert.match($('plLink').href, /^https:\/\/open\.spotify\.com\/search\/[a-z%0-9]+\/playlists$/i);
+  assert.equal($('plLink').rel, 'noopener noreferrer');
+  w.close();
+});
