@@ -11,15 +11,28 @@ const web = path.join(root, 'web');
 const vercel = JSON.parse(fs.readFileSync(path.join(web, 'vercel.json'), 'utf8'));
 const exists = (p) => [p, p + '.html', path.join(p, 'index.html')].some((f) => fs.existsSync(f) && fs.statSync(f).isFile());
 
+test('www.staymatch.pro leitet jeden Pfad per 308 auf die Hauptadresse (R7-265)', () => {
+  // Zuerst in der Liste, sonst greift auf www vorher eine Pfad-Weiterleitung (zwei Sprünge)
+  assert.deepEqual(vercel.redirects[0], { source: '/:path*', has: [{ type: 'host', value: 'www.staymatch.pro' }], destination: 'https://staymatch.pro/:path*', permanent: true });
+});
+
 test('Weiterleitungen: Quellen sind eindeutig, Ziele existieren (Seite oder Stadtseite), keine Ketten', () => {
   const sources = vercel.redirects.map((r) => r.source);
   assert.equal(new Set(sources).size, sources.length, 'doppelte Quelle');
-  for (const r of vercel.redirects) {
+  for (const r of vercel.redirects.filter((x) => !x.has)) { // Host-Weiterleitungen haben ihren eigenen Test
     const dest = r.destination.split('#')[0].replace(/^\//, '');
     assert.ok(dest === '' || exists(path.join(web, dest)), `${r.source} → ${r.destination}: Ziel fehlt`);
     assert.ok(!sources.includes('/' + dest) || dest === '', `${r.source} → ${r.destination} ist eine Kette`);
     assert.ok(!exists(path.join(web, r.source.replace(/^\//, ''))) || r.source === '/favicon.ico', `${r.source} existiert als Datei und wird überdeckt`);
   }
+});
+
+test('Alte Vercel-Adresse bekommt noindex, staymatch.pro nicht (R7-264)', () => {
+  const robots = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag'));
+  assert.equal(robots.length, 1);
+  assert.deepEqual(robots[0].has, [{ type: 'host', value: 'staymatch-tau.vercel.app' }], 'nie ohne Host-Bedingung, sonst fällt die ganze Seite aus Google');
+  assert.equal(robots[0].source, '/(.*)');
+  assert.deepEqual(robots[0].headers, [{ key: 'X-Robots-Tag', value: 'noindex' }]);
 });
 
 test('404-Alias-Tabelle und Städteliste passen zu scripts/cities.json', () => {
@@ -78,7 +91,11 @@ test('Altadresse staymatch-tau.vercel.app: Anzahl in web/ und Skripten (Warnung,
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
     const p = path.join(d, e.name);
     if (e.isDirectory()) return ['vendor', 'data', 'media', 'node_modules'].includes(e.name) ? null : walk(p);
-    if (/\.(html|js|mjs|json|sh|xml|txt)$/.test(e.name) && fs.readFileSync(p, 'utf8').includes('staymatch-tau')) hits.push(path.relative(root, p));
+    if (!/\.(html|js|mjs|json|sh|xml|txt)$/.test(e.name)) return null;
+    let text = fs.readFileSync(p, 'utf8');
+    // vercel.json darf die alte Adresse nur als Host-Bedingung nennen (noindex, R7-264)
+    if (p === path.join(web, 'vercel.json')) text = text.replaceAll('{"type": "host", "value": "staymatch-tau.vercel.app"}', '');
+    if (text.includes('staymatch-tau')) hits.push(path.relative(root, p));
   });
   walk(web); walk(path.join(root, 'scripts'));
   const wl = hits.filter((f) => !/core\.js$/.test(f)); // core.js (Kern/manifest) wird von einer anderen Session umgestellt

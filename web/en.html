@@ -303,6 +303,7 @@
     <span class="eyebrow">Popular cities</span>
     <h2>The best neighborhoods in eighteen cities.</h2>
     <p class="intro">Scored with real places from OpenStreetMap: where to go out, relax, eat or see the sights.</p>
+    <p class="zaehler"><!--zaehler-->18 cities, 2,591 neighborhoods scored.<!--/zaehler--></p>
     <div class="cities">
       <a class="city" href="/en/cities/amsterdam"><img src="media/staedte/amsterdam.webp" srcset="media/staedte/amsterdam-340.webp 340w, media/staedte/amsterdam.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Amsterdam, city mood (AI image)" title="Amsterdam, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Amsterdam</span></a>
       <a class="city" href="/en/cities/antwerp"><span>Antwerp</span></a>
@@ -383,6 +384,8 @@
       <details><summary>No Airbnb API, no booking</summary><p>Airbnb has no public API. The extension only scores what's on the page you have open, and the neighborhood finder only uses map data. You book on Airbnb.</p></details>
       <details><summary>Search links may change</summary><p>The parameters for dates, guests and price limit aren't officially documented. Whether the price limit is per night or total isn't confirmed. Check the filters on Airbnb.</p></details>
       <details><summary>Airbnb's page structure changes</summary><p>The extension relies on the URL and structured data first and leaves out missing fields. So a card may sometimes end up without a score.</p></details>
+      <details><summary>The extension only sees what you open, and only on a computer</summary><p>It only reads the search pages you visit yourself. As you page through, it collects their listings, and the top 3 cover all pages you've seen for that search. It runs in Chrome browsers on a computer, not on your phone.</p></details>
+      <details><summary>Your taste only counts a little</summary><p>What the extension learns from your 👍 and 👎 has only a small weight in the score, about a tenth.</p></details>
       <details><summary>The map servers are sometimes slow</summary><p>The public OpenStreetMap servers can take up to about a minute for a new city. Results stay in your browser for a day.</p></details>
     </div>
     <p class="intro" style="margin:28px 0 0">Something not working? <a href="https://github.com/Pschmetzer/staymatch/issues" target="_blank" rel="noopener">Report a bug on GitHub</a> or <a href="#plugin">try the extension anyway</a>.</p>
@@ -408,7 +411,7 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 StayMatch · Open source (MIT) · <a href="/en/privacy">Privacy policy</a> · <a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Pschmetzer/staymatch/blob/main/LICENSE" target="_blank" rel="noopener">Licenses</a> · Images AI-generated (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">notice</a>)</span>
+    <span>© 2026 StayMatch · Open source (MIT) · <a href="/en/privacy">Privacy policy</a> · <a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="/neu" hreflang="de">What’s new (German)</a> · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Pschmetzer/staymatch/blob/main/LICENSE" target="_blank" rel="noopener">Licenses</a> · Images AI-generated (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">notice</a>)</span>
     <span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Not affiliated with Airbnb. Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC.</span>
   </div>
 </footer>

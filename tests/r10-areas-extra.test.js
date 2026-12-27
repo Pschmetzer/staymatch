@@ -78,3 +78,18 @@ test('Amsterdam (R8-D10): keine Gebäudenamen als Viertel, die Quartiere drumher
   for (const n of ['Verdi', 'Gershwin', 'Mahler', 'Ravel', 'Vivaldi', 'Spark Village']) assert.ok(!names.has(n), n);
   for (const n of ['Zuidas', 'Buitenveldert-West', 'Jordaan']) assert.ok(names.has(n), n);
 });
+
+test('Barcelona, Paris, Budapest (R8-D1, D3, D7): keine Bezirke und Stadthälften als Viertel, die Teilviertel bleiben', () => {
+  const areas = key => {
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', `${key}.json`), 'utf8'));
+    return C.fileTags(d).filter(C.isArea);
+  };
+  const names = key => new Set(areas(key).map(a => a.name));
+  const bcn = names('barcelona');
+  assert.ok(!bcn.has("l'Eixample") && !bcn.has('Eixample Sud'));
+  for (const n of ["la Dreta de l'Eixample", "l'Antiga Esquerra de l'Eixample", "la Nova Esquerra de l'Eixample"]) assert.ok(bcn.has(n), n);
+  assert.deepEqual([...names('paris')].filter(n => /Arrondissement/.test(n)), []);
+  const bud = areas('budapest'), centre = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'budapest.json'), 'utf8')).center;
+  assert.deepEqual(bud.filter(a => a.name === 'Buda' || a.name === 'Pest').map(a => a.name), []);
+  assert.deepEqual(bud.filter(a => C.distM({ lat: centre[0], lon: centre[1] }, { lat: +a.lat, lon: +a.lon }) > 6000).map(a => a.name), []);
+});

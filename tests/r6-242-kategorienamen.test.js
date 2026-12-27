@@ -19,7 +19,7 @@ test('jede Kategorie hat label, short und icon; die Karten lesen Symbol und Kurz
 test('app.js und scoring.js führen keine eigene Namensliste', () => {
   for (const f of ['app.js', 'scoring.js']) {
     const js = fs.readFileSync(path.join(web, f), 'utf8');
-    for (const s of ['Bars/Clubs', 'Parks/Cafés', 'Kinderorte', 'Stationen', 'Chillen']) assert.ok(!js.includes(`t('${s}')`), `${f}: t('${s}')`);
+    for (const s of ['Bars/Clubs', 'Parks/Cafés', 'Kinderorte', 'Stationen', 'Chill']) assert.ok(!js.includes(`t('${s}')`), `${f}: t('${s}')`);
   }
 });
 
