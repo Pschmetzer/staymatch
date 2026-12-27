@@ -27,3 +27,8 @@
 #so-gehts:has(.demo-stop input:checked) .demo * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .demo-stop { display: none; } }
 @media (forced-colors: active) { .demo .bar i, .d3 .row i { background: CanvasText; } }
+/* Demo-Video im Hero: zugeklappt, lädt erst beim Abspielen */
+details.herovid, details.herovid:last-child { margin-top: 6px; border: 0; padding: 0; }
+details.herovid summary::after { content: none; }
+details.herovid summary { display: inline-flex; align-items: center; min-height: 32px; font-size: 14px; font-weight: 400; color: var(--accent); }
+.herovid video { display: block; width: 100%; height: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 14px; }

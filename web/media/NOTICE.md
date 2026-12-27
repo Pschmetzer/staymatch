@@ -10,3 +10,5 @@ KI-generiert mit BytePlus Lumina (GPT Image 2.5), November 2026, für die helle 
 [BytePlus ModelArk: Terms and Conditions](https://docs.byteplus.com/en/docs/ModelArk/Terms_and_Conditions) (siehe auch THIRD_PARTY.md).
 
 `demo/` ist keine KI: echte Aufnahmen der Erweiterung in Chromium, auf einer selbst gebauten Beispielseite mit erfundenen Unterkünften (25.12.2026).
+
+`demo/kurz*.mp4` (Hero, 17 s): dieselbe Aufnahme mit je einer Text-Tafel am Anfang und Ende, mit ffmpeg zusammengesetzt (27.12.2026).
