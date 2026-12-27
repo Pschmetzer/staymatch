@@ -9,8 +9,95 @@
     if (!el) { el = doc.createElement('span'); el.id = 'saidPeople'; el.className = 'sr'; el.setAttribute('role', 'status'); doc.body.appendChild(el); }
     el.textContent = msg;
   });
+  // Wunschort „Strand/Meer“ je Person (IDEEN 431), auch bei nur einer Person
+  root.SMSea = function (panel, p, save) {
+    const doc = panel.ownerDocument, label = doc.createElement('label'), box = doc.createElement('input'), hint = doc.createElement('p'), row = doc.createElement('div');
+    box.type = 'checkbox'; box.checked = !!p.sea; box.dataset.sea = '';
+    box.onchange = () => { box.checked ? p.sea = true : delete p.sea; save(); };
+    label.append(box, ' ' + t('🏖️ Will ans Meer oder an den Strand'));
+    row.className = 'trow mix'; row.append(label);
+    hint.className = 'muted'; hint.textContent = t('Zählt den Weg (Luftlinie) zum nächsten Strand, auch an Seen und Flüssen. Gibt es in der Stadt keinen, zählt der Wunsch nicht.');
+    panel.querySelector('[data-limits]').before(row, hint);
+  };
+  // „Ab wann schläfst du?“ (IDEEN 821): daraus rechnet scoring.js die Lärm-Empfindlichkeit, sonst entscheidet der Typ
+  const beds = () => [['', t('egal (der Typ entscheidet)')], ['21', t('vor 22 Uhr')], ['22', t('22 Uhr')], ['23', t('23 Uhr')], ['0', t('Mitternacht')], ['1', t('1 Uhr')], ['2', t('2 Uhr oder später')]];
+  root.SMSleep = function (box, p, i, api) {
+    const doc = box.ownerDocument, label = doc.createElement('label'), sel = doc.createElement('select');
+    label.className = 'bedline';
+    label.textContent = (api.solo ? t('Ab wann schläfst du?') : t('Ab wann schläft {name}?', { name: p.name })) + ' ';
+    sel.className = 'bedtime';
+    for (const [v, text] of beds()) {
+      const o = doc.createElement('option');
+      o.value = v; o.textContent = text; o.selected = v === String(p.bed ?? '');
+      sel.appendChild(o);
+    }
+    sel.onchange = () => {
+      sel.value === '' ? delete p.bed : p.bed = +sel.value;
+      api.save(); api.renderPeople();
+      doc.querySelectorAll('#people .bedtime')[i]?.focus();
+    };
+    label.appendChild(sel);
+    box.appendChild(label);
+  };
+  // Doppelte Namen nummerieren (IDEEN 657): „Lena“ gibt es schon → „Lena 2“. Groß/klein zählt nicht als Unterschied.
+  const key = n => String(n).trim().toLowerCase();
+  root.SMUniqueName = function (name, others) {
+    const taken = new Set(others.map(o => key(o.name)));
+    if (!key(name) || !taken.has(key(name))) return name;
+    const base = String(name).trim().replace(/\s+\d+$/, '').slice(0, 37); // „Person 2“ → „Person 3“, nicht „Person 2 2“
+    for (let n = 2; ; n++) if (!taken.has(key(`${base} ${n}`))) return `${base} ${n}`;
+  };
+  // neue Einträge gegen die vorhandenen und untereinander nummerieren
+  root.SMNumberNames = (list, before) => list.reduce((out, p) => (out.push({ ...p, name: root.SMUniqueName(p.name, [...before, ...out]) }), out), []);
+  // beim Verlassen des Namensfelds: nicht neu zeichnen, sonst ginge der Klick verloren, der das Feld verlässt
+  root.SMDedupe = (input, p, people, save) => {
+    const name = root.SMUniqueName(p.name, people.filter(o => o !== p));
+    if (name === p.name) return;
+    p.name = input.value = name; save();
+    root.StayMatchA11y(t('Den Namen gab es schon, jetzt: {name}', { name }));
+  };
+  // Typ als Emoji-Knöpfe (IDEEN 655): eine Radiogruppe (Pfeiltasten), die die unsichtbare Auswahlliste bedient
+  root.SMTypes = function (box, sel, name) {
+    const doc = box.ownerDocument, group = doc.createElement('div');
+    group.className = 'types';
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-label', t('Typ von {name}', { name }));
+    const options = [...sel.options];
+    const pick = k => { sel.value = options[k].value; sel.onchange({ target: sel }); };
+    options.forEach((o, k) => {
+      const b = doc.createElement('button'), label = o.textContent;
+      b.type = 'button';
+      b.textContent = label.split(' ')[0];
+      b.title = label;
+      b.dataset.type = o.value;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-label', label.slice(label.indexOf(' ') + 1));
+      b.setAttribute('aria-checked', String(o.selected));
+      b.tabIndex = o.selected ? 0 : -1;
+      b.onclick = () => pick(k);
+      b.onkeydown = e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const n = (k + d + options.length) % options.length, all = [...group.children];
+        all[n].focus(); pick(n); // der Fokus steht vor dem Neuzeichnen auf dem neuen Knopf und bleibt dort
+      };
+      group.appendChild(b);
+    });
+    sel.hidden = true;
+    box.appendChild(group);
+  };
   root.SMPeople = function (box, p, i, api) {
     const SM = root.StayMatch, doc = box.ownerDocument;
+    // Leerer Name: „Person 3“ einsetzen, beim Verlassen des Felds und vor Enter (das baut die Liste neu)
+    const name = box.querySelector('.person input');
+    const fill = () => {
+      if (p.name.trim()) return;
+      name.value = p.name = t('Person {n}', { n: i + 1 });
+      api.save();
+    };
+    name.addEventListener('blur', fill);
+    name.addEventListener('keydown', e => { if (e.key === 'Enter') fill(); }, true);
     const line = doc.createElement('div');
     line.className = 'pline';
     // Griff: ziehen (Maus und Finger) oder mit den Pfeiltasten verschieben

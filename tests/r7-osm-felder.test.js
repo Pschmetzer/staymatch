@@ -66,7 +66,7 @@ test('R7-718: Fußgängerzonen kommen als Zusatzorte an und zählen je Name einm
 });
 
 test('R7-720: Plätze werden abgefragt, sind keine Viertel und zählen je Name einmal', () => {
-  assert.match(C.overpassQuery([1, 2, 3, 4]), /nwr\["place"~"\^\(suburb\|neighbourhood\|quarter\|square\)\$"\]/);
+  assert.match(C.overpassQuery([1, 2, 3, 4]), /nwr\["place"~"\^\(suburb\|neighbourhood\|quarter\|borough\|square\)\$"\]/);
   const { areas, extras } = SM.buildData([{ place: 'square', name: 'Plaça Reial', lat: '41.3801', lon: '2.17' }]);
   assert.equal(areas.length, 0);
   assert.deepEqual(SM.squares(AREA, extras, 800), ['Plaça Reial']);

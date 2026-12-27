@@ -39,7 +39,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'friendLikes', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'quick', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -74,13 +74,16 @@ async function load() {
   }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
-  extraKeys = { settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
+  if (globalThis.StayMatchCore.tripOver(trip)) { trip = null; await chrome.storage.local.remove(['trip', 'tripFrom']); } // Reise vorbei
+  extraKeys = { quick: all.quick || {}, settings: all.settings || {}, stats: all.stats || null, tasteIgnore: all.tasteIgnore || [], friendLikes: all.friendLikes || {}, partnerTaste: all.partnerTaste || null, pageStatus: all.pageStatus || null, pageQuality: all.pageQuality || null, parserHealth: all.parserHealth || null };
   if (!uiRestored) { await restoreUi(); await restoreUndo(); }
   render();
   if (!uiRestored) { uiRestored = true; restoreScroll(); }
 }
 
-function profile(items) {
+function profile(all) {
+  const prof = extraKeys.quick?.profile; // R7-597: Geschmack des gewählten Wunsch-Profils
+  const items = window.StayMatchRank.tasteItemsFor(all, prof);
   const liked = items.filter(i => i.vote === 1);
   if (!liked.length) return [t('popup.profile.empty')];
   // R7: Preis je Währung (wie im Ranking), nicht € und $ gemischt
@@ -123,9 +126,10 @@ function itemRow(i) {
     h('div', {},
       h('div', {}, (i.booked ? '✅ ' : '') + (i.stars ? '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars) + ' ' : i.vote === 1 ? '👍 ' : i.vote === -1 ? '👎 ' : '') + (i.title || t('popup.stay'))),
       h('div', { class: 'muted' }, [i.rating && '⭐ ' + i.rating, i.pricePerNight && window.StayMatchRank.money(i.pricePerNight, i.currency) + t('popup.nightSuffix'), i.locality, i.visits !== 0 && t('popup.seenTimes', { n: i.visits || 1 }), i.lastSeen && seenAt(i.lastSeen)].filter(Boolean).flatMap((x, n) => (n ? [' · ', x] : [x]))),
+      i.vote === 1 && i.priceDrop ? h('div', { class: 'drop' }, h('span', { 'aria-hidden': 'true' }, '📉 '), t('popup.priceDrop', { from: window.StayMatchRank.money(i.priceDrop.from, i.priceDrop.c), to: window.StayMatchRank.money(i.priceDrop.to, i.priceDrop.c), d: I18n.date(i.priceDrop.t, { day: '2-digit', month: '2-digit' }) })) : null,
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
-      i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => '🏷 ' + g).join(' · ')) : null,
+      i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => (Array.isArray(i.aiTags) && i.aiTags.includes(g) ? '🤖 ' : '🏷 ') + g).join(' · ')) : null,
       i.note ? h('div', { class: 'muted' }, '📝 ' + i.note) : null));
 }
 
@@ -137,6 +141,9 @@ function topPrice(l) {
   if (l.isTotal === false) return t('popup.price.night', { p: M(l.totalPrice) });
   return l.stay != null ? t('popup.price.total', { p: M(l.stay) }) : M(l.totalPrice);
 }
+
+// R7-552: Schritte bei Betrugsverdacht, in der Sprache der Oberfläche, ohne Referrer
+const scamLink = key => h('a', { href: I18n.lang() === 'en' ? 'https://staymatch.pro/en#verdacht' : 'https://staymatch.pro/#verdacht', target: '_blank', rel: 'noopener', referrerpolicy: 'no-referrer' }, t(key));
 
 // R6-165: Vorschaubild nur vom Airbnb-CDN und nur, wenn Fotos an sind (bei Blindverkostung nie); kaputt → weg
 function topPhoto(l) {
@@ -150,7 +157,7 @@ function topPhoto(l) {
 }
 
 function topRow(l, n) {
-  return h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener' },
+  const row = h('a', { class: 'item', href: safeUrl(l.url), target: '_blank', rel: 'noopener' },
     topPhoto(l),
     h('div', { class: 'body' },
       h('span', { class: 'score' }, l.score),
@@ -159,6 +166,8 @@ function topRow(l, n) {
       h('div', { class: 'muted' }, [l.locality, l.rating && '⭐ ' + l.rating, l.totalPrice && topPrice(l)].filter(Boolean).join(' · ')),
       h('div', { class: 'muted' }, (l.why || []).slice(0, 2).join(' · ')),
       (l.warn || []).length ? h('div', { class: 'muted warn' }, warnText('⚠️ ' + l.warn.slice(0, 2).join(' · '))) : null));
+  // Die Zeile ist selbst ein Link, darum steht die Hilfe darunter
+  return (l.warn || []).some(window.StayMatchRank.isScamWarning) ? [row, h('div', { class: 'item muted' }, scamLink('room.scamHelp'))] : row;
 }
 
 // R5-173: „Gefällt mir“: zwei Einträge vergleichen und eine Lageskizze der Pins (SVG, keine Kacheln, kein Netz)
@@ -206,10 +215,10 @@ function renderLikedTools(shown) {
   const pick = n => h('select', { id: 'cmp' + n, 'aria-label': t('popup.cmp.pick', { n: n + 1 }), onchange: e => { cmpIds[n] = e.target.value; render(); $('cmp' + n).focus(); } },
     h('option', { value: '' }, t('popup.cmp.choose')), liked.map(i => h('option', { value: i.id }, i.title || t('popup.stay'))));
   const picks = [pick(0), pick(1)];
-  box.replaceChildren(h('details', {}, h('summary', {}, t('popup.cmp.summary')),
+  box.replaceChildren(h('div', {}, h('a', { id: 'cardsLink', href: 'cards.html', target: '_blank', rel: 'noopener' }, t('cards.open'))), h('details', {}, h('summary', {}, t('popup.cmp.summary')),
     ...picks, a && b && a !== b ? compareTable(a, b) : h('div', { class: 'muted' }, t('popup.cmp.hint')), ...miniMap(shown)));
   picks.forEach((s, n) => { s.value = cmpIds[n]; });
-  box.firstChild.open = open;
+  box.querySelector('details').open = open;
 }
 
 // R7: ein Einstiegstext, Direktweg zuerst
@@ -246,6 +255,7 @@ function renderCheck(now = Date.now()) {
 }
 // Fragt das Panel im aktiven Tab; ohne Antwort (andere Seite, Tab vor der Installation geöffnet) sagt das Popup, was zu tun ist. Ohne Recht „tabs“.
 $('showPanel').onclick = async () => {
+  if (extraKeys.settings?.overlayOff) { $('showPanelInfo').textContent = t('popup.overlayOff'); return; }
   let shown = false;
   try {
     shown = !!(await chrome.runtime.sendMessage({ type: 'sm-show' }))?.shown; // die Tabs fragt der Service Worker
@@ -260,11 +270,12 @@ $('checkPage').onclick = async () => {
 };
 
 function render() {
-  $('pageStatus').textContent = pageStatusText(extraKeys.pageStatus);
+  $('pageStatus').textContent = extraKeys.settings?.overlayOff ? t('popup.overlayOff') : pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   $('profile').replaceChildren(h('span', {}, profile(items)));
+  renderPartner(items);
   $('trip').replaceChildren(trip
-    ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget || '?', areas: trip.areas?.length || 0 })
+    ? t('popup.trip', { city: trip.city || '?', people: cnt('popup.people', trip.people?.length || '?'), nights: trip.nights || '?', budget: trip.budget ? ` · ${trip.budget} ${trip.currency || '€'}` : '', areas: trip.areas?.length || 0 })
     : startText());
   let rows, likedShown = [];
   if (tab === 'top') {
@@ -286,7 +297,7 @@ function render() {
   $('tagFilter').replaceChildren(h('option', { value: '' }, t('popup.tag.all')), ...allTags.map(g => h('option', { value: g }, g)));
   $('tagFilter').value = tagFilter; $('tagFilter').parentElement.hidden = !allTags.length;
   $('search').hidden = tab === 'top'; $('sortbar').hidden = tab === 'top';
-  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
+  $('list').replaceChildren(...(undoSnap ? [undoRow()] : []), ...rows.flat()); // R6-168: übersteht Tab-Wechsel und Neuzeichnen
   renderLikedTools(likedShown);
   renderExtras(items);
   renderFriends();
@@ -367,6 +378,7 @@ function exportJson(withPrivate) {
   const ls = withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings);
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
+  // R7-663: Aufbau dokumentiert in merkliste.schema.json (JSON Schema); bei neuen Feldern dort nachtragen
   download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {} } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };
@@ -434,6 +446,64 @@ $('file').onchange = async e => {
   } catch (err) { alert(err?.message || t('popup.readFail')); }
   e.target.value = ''; // R7: dieselbe Datei lässt sich erneut wählen
 };
+// R7-574: Export eines Partners laden; liegt getrennt unter „partnerTaste“, die eigene Liste bleibt unberührt
+let partnerMsg = '';
+function renderPartner(items) {
+  const R = window.StayMatchRank, p = extraKeys.partnerTaste;
+  const liked = p?.items || [], own = items.filter(i => i.vote === 1);
+  const file = h('input', { type: 'file', accept: 'application/json,.json', id: 'partnerFile', hidden: '' });
+  file.onchange = async () => {
+    const f = file.files?.[0];
+    if (!f) return;
+    partnerMsg = '';
+    try {
+      const got = R.partnerItems(I.parseImport(await I.readFileText(f), { isRoomUrl, isCdnImage }).entries);
+      if (!got.length) partnerMsg = t('popup.partner.none');
+      else {
+        extraKeys.partnerTaste = { items: got, at: Date.now() };
+        await chrome.storage.local.set({ partnerTaste: extraKeys.partnerTaste });
+      }
+    } catch (err) { partnerMsg = err?.message || t('popup.readFail'); }
+    render();
+  };
+  const remove = async () => { await chrome.storage.local.remove('partnerTaste'); extraKeys.partnerTaste = null; partnerMsg = ''; render(); };
+  $('partner').replaceChildren(
+    ...(liked.length ? [h('div', {}, t('popup.partner.loaded', { n: liked.length, all: R.mergeTaste(own, liked).filter(i => i.vote === 1).length }))] : []),
+    h('button', { class: 'lnk', onclick: () => file.click() }, t(liked.length ? 'popup.partner.replace' : 'popup.partner.load')), file,
+    ...(liked.length ? [' · ', h('button', { class: 'lnk', onclick: remove }, t('popup.partner.remove'))] : []),
+    ...(partnerMsg ? [h('div', { class: 'warn', role: 'alert' }, partnerMsg)] : []),
+    ...(liked.length ? [tasteCompare(items, liked)] : []));
+}
+// R7-575: beide Geschmacksprofile nebeneinander, die Unterschiede als Gesprächsstart
+let compareOpen = false;
+function tasteCompare(items, liked) {
+  const R = window.StayMatchRank, ign = new Set((extraKeys.tasteIgnore || []).map(x => String(x).toLowerCase()));
+  const clean = list => list.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i);
+  const a = R.buildTaste(clean(items)), b = R.buildTaste(clean(liked));
+  const kind = k => k ? t('popup.diff.kind.' + k) : '–';
+  const price = p => Object.entries(p.avgPricePerNightByCurrency).map(([c, v]) => t('popup.perNight', { n: Math.round(v), c })).join(', ') || '–';
+  const rows = a && b ? [
+    ['places', p => p.localities.slice(0, 4).join(', ') || '–'],
+    ['price', price],
+    ['rating', p => p.minRating != null ? I18n.dec(p.minRating.toFixed(2)) : '–'],
+    ['kind', p => kind(R.topKind(p))],
+    ['lux', p => Math.round(p.luxShare * 100) + ' %'],
+  ] : [];
+  const value = (d, side) => d.key === 'places' ? d[side].join(', ') : d.key === 'price' ? t('popup.perNight', { n: d[side], c: d.cur }) : d.key === 'kind' ? kind(d[side]) : t(d[side] ? 'popup.diff.lux.yes' : 'popup.diff.lux.no');
+  const diffs = R.tasteDiff(a, b);
+  const body = !a ? [h('div', { class: 'muted' }, t('popup.diff.noOwn'))] : [
+    h('table', { style: 'width:100%;table-layout:fixed;overflow-wrap:anywhere;text-align:left' },
+      h('thead', {}, h('tr', {}, h('td', {}), h('th', { scope: 'col' }, t('popup.diff.you')), h('th', { scope: 'col' }, t('popup.diff.partner')))),
+      h('tbody', {}, rows.map(([k, f]) => h('tr', {}, h('th', { scope: 'row' }, t('popup.diff.row.' + k)), h('td', {}, f(a)), h('td', {}, f(b)))))),
+    diffs.length
+      ? h('div', {}, h('b', {}, t('popup.diff.talk')), h('ul', { style: 'margin:4px 0;padding-left:18px' }, diffs.map(d => h('li', {}, t('popup.diff.line', { a: value(d, 'a'), b: value(d, 'b') })))))
+      : h('div', { class: 'muted' }, t('popup.diff.same')),
+  ];
+  const el = h('details', {}, h('summary', {}, t('popup.diff.title')), ...body);
+  el.open = compareOpen;
+  el.ontoggle = () => { compareOpen = el.open; };
+  return el;
+}
 // R6-166: ein von Hand verschobenes Panel wird als „frei verschoben“ angezeigt; eine Ecke zu wählen dockt es wieder an
 function showSide(st) {
   const free = !!st.panelPos, o = $('optSide').querySelector('[value="free"]');
@@ -495,7 +565,7 @@ $('pause').onclick = async () => {
 $('linkCheck').oninput = e => {
   const v = e.target.value.trim(), r = v && X ? X.linkCheck(v, StayMatchCore.AIRBNB_DOMAINS) : null;
   // Nachbau-Verdacht: Hilfe auf der Startseite verlinken (nur ein Link, nichts wird geladen)
-  const help = r && (r.scam || /KEINE Airbnb-Adresse/.test(r.text)) ? [' ', h('a', { href: 'https://staymatch.pro/#verdacht', target: '_blank', rel: 'noopener' }, t('popup.scam'))] : [];
+  const help = r && (r.scam || /KEINE Airbnb-Adresse/.test(r.text)) ? [' ', scamLink('popup.scam')] : [];
   $('linkResult').replaceChildren(r ? r.text : '', ...help);
 };
 $('friendAdd').onclick = async () => {
@@ -600,7 +670,7 @@ async function wipe(k, backup) {
   await chrome.storage.local.remove(del);
   undoSnap = snap; await load();
 }
-// R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download; StayMatch nutzt sie nicht)
+// R7 E: ehrlich anzeigen, ob Chromes eingebaute KI-Schnittstellen hier vorhanden sind (nur Erkennung, kein Download)
 function aiStatus(g) {
   const apis = ['LanguageModel', 'Summarizer', 'Translator', 'LanguageDetector'].filter(k => k in g);
   return apis.length ? t('popup.ai.yes', { apis: apis.join(', ') }) : t('popup.ai.no');
@@ -625,6 +695,8 @@ async function renderWishProfile(note) {
   b.onclick = async () => {
     const { quick: q = {} } = await chrome.storage.local.get('quick');
     await chrome.storage.local.set({ quick: { budgetNight: null, ...q, wishes: X.PROFILES[next].wishes.filter(knownWish), profile: next } });
+    extraKeys.quick = { ...q, profile: next };
+    render();
     renderWishProfile(t('popup.wp.note'));
   };
   $('profileInfo').textContent = note || '';

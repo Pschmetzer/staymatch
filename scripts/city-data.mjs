@@ -55,6 +55,7 @@ export function normalizeRows(fields, rows, bbox) {
     // R7-712: Öffnungszeiten nur dort, wo die App sie liest (Läden, Restaurants, Märkte): spart Platz
     if ('opening_hours' in I && !r[I.shop] && !['restaurant', 'fast_food', 'marketplace'].includes(r[I.amenity])) r[I.opening_hours] = '';
     if ('highway' in I && r[I.highway] !== 'pedestrian') r[I.highway] = ''; // R7-718: andere highway-Werte liest niemand
+    if ('stars' in I && r[I.tourism] !== 'hotel') r[I.stars] = ''; // I-646: nur Hotels
     if ('fee' in I) r[I.fee] = r[I.fee] === 'no' ? 'no' : ''; // R7-722: die App liest nur „kostet nichts“
     if ('playground' in I && !['splash_pad', 'water'].includes(r[I.playground])) r[I.playground] = ''; // R7-724: nur Wasser zählt
     const isArea = 'place' in I && r[I.place] && r[I.name];
@@ -71,7 +72,7 @@ export function normalizeRows(fields, rows, bbox) {
 
 // Ergänzungen und Filter aus scripts/areas-extra.json (extras = Eintrag der Stadt). Rein und wiederholbar:
 // ein zweiter Durchlauf über das Ergebnis ändert nichts. Gibt { rows, stats } zurück.
-// - drop: place der passenden Viertel-Zeile leeren (Name, mit lat/lon nur der Eintrag im Umkreis von 600 m); bleibt eine Zeile ohne Kategorie, fällt sie danach in normalizeRows heraus
+// - drop: place der passenden Viertel-Zeile leeren (Name, mit lat/lon nur der Eintrag im Umkreis von 600 m; statt name geht match: Regex auf den Namen); bleibt eine Zeile ohne Kategorie, fällt sie danach in normalizeRows heraus
 // - maxKm: Viertel weiter als das vom Zentrum der Stadt entfallen (Vororte, die als eigene Gemeinde im Weg stehen)
 // - add: fehlende Viertel anhängen, außer ein Viertel gleichen Namens (norm) liegt schon im Umkreis von 800 m (echter OSM-Eintrag gewinnt)
 const EXTRA_NEAR = 800, DROP_NEAR = 600;
@@ -81,10 +82,10 @@ export function applyAreasExtra(fields, rows, extras, center) {
   const I = Object.fromEntries(fields.map((f, i) => [f, i]));
   const at = (r) => ({ lat: +r[0], lon: +r[1] });
   const isArea = r => C.PLACE_TYPES.includes(r[I.place]) && r[I.name]; // Plätze (place=square) sind keine Viertel
-  const drops = (extras.drop || []).map(d => ({ n: C.norm(d.name), p: d.lat != null ? { lat: d.lat, lon: d.lon } : null }));
+  const drops = (extras.drop || []).map(d => ({ n: C.norm(d.name), re: d.match ? new RegExp(d.match, 'iu') : null, p: d.lat != null ? { lat: d.lat, lon: d.lon } : null }));
   const out = rows.map(r => {
     if (!isArea(r)) return r;
-    const hit = drops.some(d => d.n === C.norm(r[I.name]) && (!d.p || C.distM(d.p, at(r)) < DROP_NEAR))
+    const hit = drops.some(d => (d.re ? d.re.test(r[I.name]) : d.n === C.norm(r[I.name])) && (!d.p || C.distM(d.p, at(r)) < DROP_NEAR))
     const far = !hit && extras.maxKm != null && center && C.distM({ lat: center[0], lon: center[1] }, at(r)) > extras.maxKm * 1000;
     if (!hit && !far) return r;
     if (hit) stats.dropped++; else stats.far++;
@@ -99,26 +100,90 @@ export function applyAreasExtra(fields, rows, extras, center) {
   return { rows: out, stats };
 }
 
-// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced? }
+// ---- Verwaltungsgrenze (R5-153): die Box um Paris oder Barcelona enthält auch Umland und Meer. ----
+// Welche Städte danach gefiltert werden, steht in scripts/boundaries.json (Stadt → Wikidata-Nummer).
+export const BOUNDARY_MARGIN = 1000; // Orte so weit jenseits der Grenze zählen für die Viertel am Rand noch mit (Umkreis 800 m)
+
+export function boundaryQuery(qid) {
+  if (!/^Q\d+$/.test(qid)) throw new Error('keine Wikidata-Nummer: ' + qid);
+  return `[out:json][timeout:90];rel["boundary"="administrative"]["wikidata"="${qid}"];out geom;`;
+}
+
+// Antwort → Teilstücke [a, b] der Grenze (bevorzugt die Gemeinde, admin_level 8). Wirft, wenn die Grenze nicht geschlossen ist:
+// eine Teilantwort würde sonst halbe Städte wegschneiden.
+export function boundarySegments(elements) {
+  const rels = (elements || []).filter(e => e.type === 'relation' && e.members);
+  const rel = rels.find(e => e.tags?.admin_level === '8') || rels[0];
+  if (!rel) throw new Error('Verwaltungsgrenze nicht gefunden');
+  const segs = [], ends = new Map();
+  for (const m of rel.members) {
+    if (m.type !== 'way' || !['outer', 'inner', ''].includes(m.role || '')) continue;
+    const g = m.geometry;
+    if (!g || g.length < 2 || g.some(p => !p)) throw new Error('Verwaltungsgrenze unvollständig');
+    for (const p of [g[0], g[g.length - 1]]) ends.set(`${p.lat},${p.lon}`, (ends.get(`${p.lat},${p.lon}`) || 0) + 1);
+    for (let i = 1; i < g.length; i++) segs.push([g[i - 1], g[i]]);
+  }
+  if (!segs.length || [...ends.values()].some(n => n % 2)) throw new Error('Verwaltungsgrenze nicht geschlossen');
+  return segs;
+}
+
+// Strahl nach Osten: ungerade Zahl von Schnittpunkten = innen (Löcher zählen damit als außen)
+export function insideBoundary(segs, lat, lon) {
+  let inside = false;
+  for (const [a, b] of segs)
+    if ((a.lat > lat) !== (b.lat > lat) && lon < a.lon + (lat - a.lat) / (b.lat - a.lat) * (b.lon - a.lon)) inside = !inside;
+  return inside;
+}
+
+function nearBoundary(segs, lat, lon, max) {
+  const kx = mLon(lat), ky = mLat;
+  return segs.some(([a, b]) => {
+    const ax = (a.lon - lon) * kx, ay = (a.lat - lat) * ky, dx = (b.lon - a.lon) * kx, dy = (b.lat - a.lat) * ky;
+    const f = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(ax + f * dx, ay + f * dy) <= max;
+  });
+}
+
+// Viertel nur innerhalb der Grenze; übrige Orte auch bis BOUNDARY_MARGIN davor. clipped = entfernte Zeilen.
+export function clipToBoundary(fields, rows, segs) {
+  const iP = fields.indexOf('place'), out = [];
+  for (const r of rows) {
+    const lat = +r[0], lon = +r[1];
+    if (insideBoundary(segs, lat, lon)) out.push(r);
+    else if (nearBoundary(segs, lat, lon, BOUNDARY_MARGIN)) {
+      if (!C.PLACE_TYPES.includes(r[iP])) out.push(r);
+      else { const c = r.slice(); c[iP] = ''; out.push(c); }
+    }
+  }
+  return { rows: out, clipped: rows.length - out.length };
+}
+
+// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced?, boundary?, clip? }
+// boundary: Wikidata-Nummer der Grenze (steht in der Datei); clip: ihre Teilstücke (nur beim Abruf)
 // reduced: ['unnamedGarden'] lässt unbenannte Gärten weg (meist private Gärten, bis zu 60 % der Zeilen; spart Platz im Brotli-Budget)
 export function buildCity(meta, fields, rows) {
   const bbox = meta.bbox.map(x => round(x, BBOX_DIGITS));
   const reduced = meta.reduced && meta.reduced.length ? [...meta.reduced] : null;
   const ex = applyAreasExtra(fields, rows, meta.extras, meta.center);
-  let src = ex.rows;
+  let src = ex.rows, clipped = 0;
+  if (meta.clip) ({ rows: src, clipped } = clipToBoundary(fields, src, meta.clip));
   if (COASTAL.includes(meta.key)) ({ fields, rows: src } = markCoast(fields, src));
   if (reduced && reduced.includes('unnamedGarden')) {
     const iL = fields.indexOf('leisure'), iN = fields.indexOf('name');
     src = src.filter(r => !(r[iL] === 'garden' && !String(r[iN] || '').trim()));
   }
   const { rows: clean, stats } = normalizeRows(fields, src, bbox);
-  Object.assign(stats, { extra: ex.stats });
+  Object.assign(stats, { extra: ex.stats, clipped });
+  // B10: beim Abruf verworfene Zeilen festhalten (meta.dropped = Zahl aus dem Parser); beim Neuaufbereiten bleibt der alte Stand
+  const dropped = typeof meta.dropped === 'number' ? { columns: meta.dropped, empty: stats.empty, outside: stats.outside } : meta.dropped;
   const d = {
     v: VERSION, t: meta.t, city: meta.city,
     center: meta.center ? meta.center.map(x => round(x, COORD_DIGITS)) : null,
     bbox, fields: [...fields], license: LICENSE, attribution: ATTRIBUTION,
     source: meta.source || null, ms: meta.ms ?? null, queryHash: meta.queryHash || null,
     ...(reduced ? { reduced } : {}),
+    ...(meta.boundary ? { boundary: meta.boundary } : {}),
+    ...(dropped ? { dropped } : {}),
     rows: clean,
   };
   return { data: d, stats };
@@ -126,7 +191,7 @@ export function buildCity(meta, fields, rows) {
 
 // ---- Zusatzdaten (zweite Abfrage, nur beim Vorabladen): Werte, die die CSV-Abfrage nicht liefern kann. ----
 // Sie stehen in eigenen Spalten (positive Zahlen, leer = unbekannt); ältere Dateien ohne sie werten wie bisher.
-export const EXTRA_COLUMNS = ['area', 'noise', 'late', 'fame', 'coast'];
+export const EXTRA_COLUMNS = ['area', 'noise', 'late', 'fame', 'coast', 'slope'];
 // Küstenstädte unter den Vorab-Städten (Strände zählen dort stärker), auch ohne Küstenlinie aus der zweiten Abfrage
 export const COASTAL = ['barcelona', 'malaga', 'palma'];
 // Alle Viertelzeilen mit coast = 1 versehen. Wiederholbar.
@@ -138,6 +203,7 @@ export function markCoast(fields, rows) {
 const PARK_FILL = 0.6; // grob: Anteil der Bounding-Box, den ein Park füllt
 const NOISE_M = 200; // Umkreis um den Viertelpunkt, in dem Straßen und Gleise zählen
 const NOISE_FULL = 1000; // so viele Meter Hauptstraße/Gleis im Umkreis = lauteste Stufe (100)
+const SITE_M = 300; // eine Baustellenfläche (landuse=construction) im Umkreis zählt wie so viele Meter Straße (I-650)
 const mLat = 111320;
 const mLon = lat => mLat * Math.cos(lat * Math.PI / 180);
 
@@ -145,7 +211,8 @@ export function enrichQuery(bbox) {
   const b = bbox.map(x => x.toFixed(4)).join(',');
   return `[out:json][timeout:90];
 nwr["leisure"~"^(park|garden)$"](${b});out tags bb;
-(way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b}););out tags geom;
+(way["highway"~"^(motorway|trunk|primary)$"]["tunnel"!="yes"](${b});way["railway"="rail"]["tunnel"!="yes"](${b});way["highway"="construction"](${b}););out tags geom;
+nwr["landuse"="construction"](${b});out tags center;
 nwr["amenity"~"^(bar|pub|biergarten|nightclub)$"]["opening_hours"](${b});out tags center;
 way["natural"="coastline"](${b});out tags center 5;`;
 }
@@ -153,17 +220,7 @@ way["natural"="coastline"](${b});out tags center 5;`;
 const midOf = e => e.center ? e.center : e.bounds ? { lat: (e.bounds.minlat + e.bounds.maxlat) / 2, lon: (e.bounds.minlon + e.bounds.maxlon) / 2 } : { lat: e.lat, lon: e.lon };
 const posKey = (lat, lon) => `${(+lat).toFixed(4)},${(+lon).toFixed(4)}`;
 
-// Hat der Ort (an irgendeinem Tag) mindestens bis 2 Uhr offen? Grobe Auswertung von opening_hours: rund um die Uhr
-// oder eine Spanne, die nach Mitternacht frühestens um 2 Uhr (höchstens 9 Uhr) endet, auch als „26:00“ geschrieben.
-export function opensLate(hours) {
-  const s = String(hours || '');
-  if (/^\s*24\/7/.test(s)) return true;
-  for (const m of s.matchAll(/(\d{1,2}):\d{2}\s*-\s*(\d{1,2}):\d{2}/g)) {
-    const from = +m[1], to = +m[2];
-    if (to >= 26 || (to >= 2 && to <= 9 && to < from) || (from === 0 && to === 24)) return true;
-  }
-  return false;
-}
+export const opensLate = C.opensLate; // steht in shared/core.js: die Web-App braucht dieselbe Regel für live geladene Städte
 const BAR_AMENITIES = ['bar', 'pub', 'biergarten', 'nightclub'];
 
 // Wikidata-Nummern der Sehenswürdigkeiten und Fotospots (nur im frischen Abruf, die Datei behält davon nur einen Merker)
@@ -193,6 +250,7 @@ export function applyEnrichment(fields, rows, elements, sitelinks = {}) {
       if (m2 > (parks.get(k) || 0)) parks.set(k, m2);
     }
     if (BAR_AMENITIES.includes(t.amenity) && opensLate(t.opening_hours)) late.add(posKey(p.lat, p.lon));
+    if (t.landuse === 'construction' && p.lat != null) segs.push([p.lat, p.lon, SITE_M]);
     if ((t.highway || t.railway === 'rail') && e.geometry) for (let i = 1; i < e.geometry.length; i++) {
       const a = e.geometry[i - 1], c = e.geometry[i], len = C.distM(a, c);
       // lange Geraden (Gleise) in Stücke von höchstens 50 m teilen, sonst zählt die Lage der Mitte für alles

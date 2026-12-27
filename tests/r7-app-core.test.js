@@ -47,7 +47,7 @@ const isOverpass = u => C.OVERPASS_SERVERS.includes(u);
 test('Nominatim: App fragt über C.nominatimUrl mit 5 Treffern (für die Auswahl bei Mehrdeutigkeit)', dom, async () => {
   const w = bootApp({ fetch: live(cityRows()) });
   await search(w, CITY);
-  assert.ok(w.requests.includes(C.nominatimUrl(CITY, null, 5)), w.requests.join('\n'));
+  assert.ok(w.requests.includes(C.nominatimUrl(CITY, 'de', 5)), w.requests.join('\n'));
   assert.ok(w.SMApp.data(), 'Ergebnis geladen');
 });
 

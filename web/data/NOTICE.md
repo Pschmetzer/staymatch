@@ -19,16 +19,18 @@ Felder jeder Datei: `v` (Schema-Version), `t` (Abrufzeitpunkt, ms), `city`, `cen
 
 Ablage (`v: 2`): spaltenweise statt Zeile für Zeile. `cols` hat je Feld aus `fields` eine Liste, eine Textzeile pro Spalte; `0` heißt leer. `lat`/`lon` sind Ganzzahlen (Grad × 100000), jeweils als Differenz zum Vorgänger. Spalten mit `dict` speichern Codes: Code `k` steht für `dict[Feld][k-1]`. `fileRows` in [`shared/core.js`](../../shared/core.js) stellt daraus die Zeilen wieder her, ohne Verlust.
 
-**Zusatzdaten** (nur bei neuen Abrufen, sonst fehlt die Spalte): Eine zweite Overpass-Abfrage (`enrichQuery` in `city-data.mjs`) und Wikidata liefern `area` (Parkfläche in m², grob aus der Bounding-Box), `noise` (Viertelzeilen: Meter Hauptstraße und Gleis im Umkreis von 200 m, 1 bis 101), `late` (Bar oder Club bis mindestens 2 Uhr laut `opening_hours`), `fame` (Zahl der Wikidata-Sitelinks) und `coast` (Viertel einer Küstenstadt).
+**Zusatzdaten** (nur bei neuen Abrufen, sonst fehlt die Spalte): Eine zweite Overpass-Abfrage (`enrichQuery` in `city-data.mjs`) und Wikidata liefern `area` (Parkfläche in m², grob aus der Bounding-Box), `noise` (Viertelzeilen: Meter Hauptstraße, Gleis und Straßenbaustelle im Umkreis von 200 m, je Baustellenfläche 300 m dazu, 1 bis 101), `late` (Bar oder Club bis mindestens 2 Uhr laut `opening_hours`), `fame` (Zahl der Wikidata-Sitelinks) und `coast` (Viertel einer Küstenstadt).
+
+**Hangneigung** (Spalte `slope`, Viertelzeilen: 1 + typische Steigung in Prozent im Umkreis von 500 m), gerechnet von [`scripts/slope.mjs`](../../scripts/slope.mjs) aus den [Terrain Tiles auf AWS](https://registry.opendata.aws/terrain-tiles/) (Format `skadi`). In Europa stammen sie aus SRTM (NASA, gemeinfrei) und EU-DEM („produced using Copernicus data and information funded by the European Union - EU-DEM layers“). Ohne neuen Abruf: `node scripts/slope.mjs [stadt]`.
 
 ## Welche Viertel-Ebene die Daten haben
 
 Als Viertel gilt, was in OpenStreetMap als `place=suburb`, `neighbourhood` oder `quarter` mit Namen eingetragen ist. Welche Ebene Mitwirkende wählen, ist je Stadt verschieden; StayMatch gleicht das nicht aus:
 
-- **Barcelona:** Der Eixample steht in fünf Namen (Eixample Sud, Dreta, Antiga und Nova Esquerra, l'Eixample); sie können nebeneinander auftauchen.
-- **Budapest:** 155 von 257 Einträgen sind `suburb`, darunter viele Wohnsiedlungen (Lakótelep) und Randgebiete ohne Orte für Reisende.
+- **Barcelona:** Der Eixample steht nur noch mit seinen Teilvierteln (Dreta, Antiga und Nova Esquerra) da; der Bezirkseintrag zählt nicht als Viertel. Die fünf Viertel mit „Poblenou“ im Namen sind eigene amtliche Viertel.
+- **Budapest:** Außenbezirke über 6 km vom Zentrum, die Stadthälften „Buda“ und „Pest“ und Wohnsiedlungen (Lakótelep, Lakópark) zählen nicht als Viertel.
 - **Lissabon:** sehr feine Unterteilung in kleine Freguesias.
-- **Paris:** Arrondissements, Quartiers und kleine Inseln (Îlots) stehen gemischt.
+- **Paris:** Die Arrondissements zählen nicht als Viertel; Quartiers und kleine Inseln (Îlots) stehen nebeneinander.
 - Manche bekannte Gegenden fehlen als eigener Eintrag (z. B. Príncipe Real in Lissabon, Canal Saint-Martin in Paris). Sie zählen über die Orte in der Nähe trotzdem mit, werden aber nicht als Viertel vorgeschlagen.
 
 Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis (800 m) oder mehr als 6 km vom Zentrum erscheinen nicht, und keine zwei empfohlenen Viertel liegen näher als 1,2 km beieinander. `npm run check:data` warnt bei auffälligen Anteilen (unbenannte Gärten und Spielplätze, Viertel mit wenigen Orten, doppelte Namen).
@@ -38,18 +40,18 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 <!-- staedte:start -->
 | Stadt | Datei | Abruf | Zeilen |
 | --- | --- | --- | --- |
-| Amsterdam | `amsterdam.json` | 2026-11-13 | 18064 |
+| Amsterdam | `amsterdam.json` | 2026-11-13 | 18052 |
 | Antwerpen | `antwerpen.json` | 2026-11-14 | 3851 |
-| Barcelona | `barcelona.json` | 2026-11-13 | 16484 |
+| Barcelona | `barcelona.json` | 2026-11-13 | 16483 |
 | Berlin | `berlin.json` | 2026-11-13 | 20573 |
 | Bologna | `bologna.json` | 2026-11-14 | 3165 |
 | Brüssel | `brussel.json` | 2026-11-14 | 7115 |
-| Budapest | `budapest.json` | 2026-11-13 | 9324 |
-| Lissabon | `lissabon.json` | 2026-11-13 | 7885 |
+| Budapest | `budapest.json` | 2026-11-13 | 9173 |
+| Lissabon | `lissabon.json` | 2026-11-13 | 7870 |
 | Madrid | `madrid.json` | 2026-11-13 | 26980 |
 | Málaga | `malaga.json` | 2026-11-14 | 3008 |
 | Palma | `palma.json` | 2026-11-14 | 2765 |
-| Paris | `paris.json` | 2026-11-13 | 28175 |
+| Paris | `paris.json` | 2026-11-13 | 28155 |
 | Prag | `prag.json` | 2026-11-13 | 13494 |
 | Rom | `rom.json` | 2026-11-13 | 10644 |
 | Salzburg | `salzburg.json` | 2026-11-14 | 1403 |
