@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const C = createRequire(import.meta.url)('../shared/core.js');
 
-export const VERSION = 2; // Feld v: Schema der Datei (2: spaltenweise mit Wörterbuch, R6-305)
+export const VERSION = C.FILE_VERSION; // Feld v: Schema der Datei (2: spaltenweise mit Wörterbuch, R6-305)
 export const MIN_ROWS = 200; // darunter gilt eine Antwort als Teilergebnis
 export const MIN_SHARE = 0.7; // neue Datei braucht mindestens 70 % der Zeilen der alten (sonst --force)
 // 5 Nachkommastellen ≈ 1 m. 4 Stellen wären kleiner, verschmelzen aber unbenannte Orte in dedupePois (8 m) und ändern Wertungen.
@@ -100,20 +100,80 @@ export function applyAreasExtra(fields, rows, extras, center) {
   return { rows: out, stats };
 }
 
-// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced? }
+// ---- Verwaltungsgrenze (R5-153): die Box um Paris oder Barcelona enthält auch Umland und Meer. ----
+// Welche Städte danach gefiltert werden, steht in scripts/boundaries.json (Stadt → Wikidata-Nummer).
+export const BOUNDARY_MARGIN = 1000; // Orte so weit jenseits der Grenze zählen für die Viertel am Rand noch mit (Umkreis 800 m)
+
+export function boundaryQuery(qid) {
+  if (!/^Q\d+$/.test(qid)) throw new Error('keine Wikidata-Nummer: ' + qid);
+  return `[out:json][timeout:90];rel["boundary"="administrative"]["wikidata"="${qid}"];out geom;`;
+}
+
+// Antwort → Teilstücke [a, b] der Grenze (bevorzugt die Gemeinde, admin_level 8). Wirft, wenn die Grenze nicht geschlossen ist:
+// eine Teilantwort würde sonst halbe Städte wegschneiden.
+export function boundarySegments(elements) {
+  const rels = (elements || []).filter(e => e.type === 'relation' && e.members);
+  const rel = rels.find(e => e.tags?.admin_level === '8') || rels[0];
+  if (!rel) throw new Error('Verwaltungsgrenze nicht gefunden');
+  const segs = [], ends = new Map();
+  for (const m of rel.members) {
+    if (m.type !== 'way' || !['outer', 'inner', ''].includes(m.role || '')) continue;
+    const g = m.geometry;
+    if (!g || g.length < 2 || g.some(p => !p)) throw new Error('Verwaltungsgrenze unvollständig');
+    for (const p of [g[0], g[g.length - 1]]) ends.set(`${p.lat},${p.lon}`, (ends.get(`${p.lat},${p.lon}`) || 0) + 1);
+    for (let i = 1; i < g.length; i++) segs.push([g[i - 1], g[i]]);
+  }
+  if (!segs.length || [...ends.values()].some(n => n % 2)) throw new Error('Verwaltungsgrenze nicht geschlossen');
+  return segs;
+}
+
+// Strahl nach Osten: ungerade Zahl von Schnittpunkten = innen (Löcher zählen damit als außen)
+export function insideBoundary(segs, lat, lon) {
+  let inside = false;
+  for (const [a, b] of segs)
+    if ((a.lat > lat) !== (b.lat > lat) && lon < a.lon + (lat - a.lat) / (b.lat - a.lat) * (b.lon - a.lon)) inside = !inside;
+  return inside;
+}
+
+function nearBoundary(segs, lat, lon, max) {
+  const kx = mLon(lat), ky = mLat;
+  return segs.some(([a, b]) => {
+    const ax = (a.lon - lon) * kx, ay = (a.lat - lat) * ky, dx = (b.lon - a.lon) * kx, dy = (b.lat - a.lat) * ky;
+    const f = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(ax + f * dx, ay + f * dy) <= max;
+  });
+}
+
+// Viertel nur innerhalb der Grenze; übrige Orte auch bis BOUNDARY_MARGIN davor. clipped = entfernte Zeilen.
+export function clipToBoundary(fields, rows, segs) {
+  const iP = fields.indexOf('place'), out = [];
+  for (const r of rows) {
+    const lat = +r[0], lon = +r[1];
+    if (insideBoundary(segs, lat, lon)) out.push(r);
+    else if (nearBoundary(segs, lat, lon, BOUNDARY_MARGIN)) {
+      if (!C.PLACE_TYPES.includes(r[iP])) out.push(r);
+      else { const c = r.slice(); c[iP] = ''; out.push(c); }
+    }
+  }
+  return { rows: out, clipped: rows.length - out.length };
+}
+
+// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced?, boundary?, clip? }
+// boundary: Wikidata-Nummer der Grenze (steht in der Datei); clip: ihre Teilstücke (nur beim Abruf)
 // reduced: ['unnamedGarden'] lässt unbenannte Gärten weg (meist private Gärten, bis zu 60 % der Zeilen; spart Platz im Brotli-Budget)
 export function buildCity(meta, fields, rows) {
   const bbox = meta.bbox.map(x => round(x, BBOX_DIGITS));
   const reduced = meta.reduced && meta.reduced.length ? [...meta.reduced] : null;
   const ex = applyAreasExtra(fields, rows, meta.extras, meta.center);
-  let src = ex.rows;
+  let src = ex.rows, clipped = 0;
+  if (meta.clip) ({ rows: src, clipped } = clipToBoundary(fields, src, meta.clip));
   if (COASTAL.includes(meta.key)) ({ fields, rows: src } = markCoast(fields, src));
   if (reduced && reduced.includes('unnamedGarden')) {
     const iL = fields.indexOf('leisure'), iN = fields.indexOf('name');
     src = src.filter(r => !(r[iL] === 'garden' && !String(r[iN] || '').trim()));
   }
   const { rows: clean, stats } = normalizeRows(fields, src, bbox);
-  Object.assign(stats, { extra: ex.stats });
+  Object.assign(stats, { extra: ex.stats, clipped });
   // B10: beim Abruf verworfene Zeilen festhalten (meta.dropped = Zahl aus dem Parser); beim Neuaufbereiten bleibt der alte Stand
   const dropped = typeof meta.dropped === 'number' ? { columns: meta.dropped, empty: stats.empty, outside: stats.outside } : meta.dropped;
   const d = {
@@ -122,6 +182,7 @@ export function buildCity(meta, fields, rows) {
     bbox, fields: [...fields], license: LICENSE, attribution: ATTRIBUTION,
     source: meta.source || null, ms: meta.ms ?? null, queryHash: meta.queryHash || null,
     ...(reduced ? { reduced } : {}),
+    ...(meta.boundary ? { boundary: meta.boundary } : {}),
     ...(dropped ? { dropped } : {}),
     rows: clean,
   };
