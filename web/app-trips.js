@@ -87,6 +87,7 @@
   const hostKey = (name, city) => `${name}|${String(city).trim().toLowerCase()}`;
   if ($('shareMsg')) new MutationObserver(() => setTimeout(() => {
     keepOwn(tokenOf(location.hash));
+    if (tokenOf(location.hash)) remember(tokenOf(location.hash), { people: A.people(), form: A.formState(), wishes: A.wishes() });
     const k = hostKey(A.people()[0].name, A.formState().c);
     if (!hosts().includes(k)) A.store.set(HOST, [...hosts(), k].slice(-10));
   }, 0)).observe($('shareMsg'), { childList: true, characterData: true, subtree: true });
@@ -144,17 +145,18 @@
       make('label', { htmlFor: 'guestType', textContent: t('Wähle deinen Typ') }), type, about, done, msg,
       make('div', { className: 'tools' }, all));
     card.setAttribute('aria-labelledby', 'guestHi');
-    form.before(card);
+    form.before(card); // die Änderungsliste (falls da) steht darüber
     form.hidden = true;
 
     // Der Text steht bereit, bevor jemand tippt: Teilen und Kopieren gehen nur direkt im Klick
-    let run = 0;
+    let run = 0, token = '';
     async function prepare() {
       const nr = ++run, p = A.people()[me];
       back.disabled = true; ready = null; text.hidden = true;
       const h = await SM.shareLink({ ...A.formState(), ...s.map, fairness: A.fair(), people: A.people(), wishes: A.wishes(), votes: window.SMExtra && window.SMExtra.votes() });
       if (nr !== run) return;
       keepOwn(h);
+      token = h;
       ready = t('Ich hab mich eingetragen: {name} ist {type}. Hier der neue Stand: {link}', { name: p.name, type: typeWord(p), link: location.origin + location.pathname + '#t=' + h });
       back.disabled = false;
     }
@@ -203,6 +205,7 @@
     back.onclick = async () => {
       if (!ready) return;
       text.value = ready; text.hidden = false;
+      remember(token, { people: A.people(), form: A.formState(), wishes: A.wishes() }); // erst was zurückgeht, ist der neue Stand
       try {
         if (navigator.share) { await navigator.share({ text: ready }); msg.textContent = t('Geteilt.'); return; }
         await navigator.clipboard.writeText(ready);
@@ -218,8 +221,10 @@
 
   function invited() {
     const token = tokenOf(location.hash);
+    hideChanges();
     if (!token || own().includes(token)) return;
     SM.shareRead(token).then(s => {
+      if (s && s.people.length > 1 && tokenOf(location.hash) === token) markChanges(token, s);
       // Ein Link mit nur einer Person ist die eigene Suche auf einem zweiten Gerät
       if (s && s.people.length > 1 && !hosts().includes(hostKey(s.people[0].name, s.form.c)) && tokenOf(location.hash) === token) welcome(s);
     });
@@ -327,6 +332,61 @@
     if (!theirs) { note.textContent = t('Der Link ist beschädigt oder zu alt.'); return; }
     show(theirs);
   };
+
+  // ---------- Änderungen gegenüber der vorigen Version markieren (IDEEN 834) ----------
+  // Die vorige Version ist der letzte Stand derselben Gruppe, den dieser Browser geöffnet oder selbst geteilt hat.
+  function sameGroup(a, b) {
+    const names = s => new Set(s.people.map(p => p.name).filter(realName).map(norm));
+    const x = names(a), y = names(b), both = [...x].filter(n => y.has(n)).length;
+    return both >= 2 && both * 2 >= Math.min(x.size, y.size);
+  }
+  function seen() {
+    const l = A.store.get('sm_seen_links', []);
+    return Array.isArray(l) ? l.filter(e => e && e.now && Array.isArray(e.now.people) && e.now.form) : [];
+  }
+  // Merkt den Stand und gibt den Eintrag {token, now, prev} zurück; derselbe Link noch einmal behält seinen Vorgänger
+  function remember(token, state) {
+    const list = seen(), known = list.find(e => e.token === token);
+    if (known) return known;
+    const old = list.findLast(e => sameGroup(e.now, state));
+    const entry = { token, now: { people: state.people, form: state.form, wishes: state.wishes || [] }, prev: old ? old.now : null };
+    A.store.set('sm_seen_links', [...list.filter(e => e !== old), entry].slice(-10));
+    return entry;
+  }
+  function changes(prev, now) {
+    const lines = [], used = new Set();
+    for (const q of now.people) {
+      const i = prev.people.findIndex((p, j) => !used.has(j) && norm(p.name) === norm(q.name));
+      if (i < 0) { lines.push(t('Neu dabei: {name} ({value})', { name: q.name, value: describe(q) })); continue; }
+      used.add(i);
+      const p = prev.people[i];
+      if (same(settings(p), settings(q))) continue;
+      const a = describe(p), b = describe(q);
+      lines.push(a === b ? t('{name}: Feineinstellungen geändert', { name: q.name }) : `${q.name}: ${a} → ${b}`);
+    }
+    prev.people.forEach((p, j) => { if (!used.has(j)) lines.push(t('Nicht mehr dabei: {name}', { name: p.name })); });
+    for (const f of FIELDS) {
+      const a = f.empty(prev.form) ? t('nichts') : f.text(prev.form), b = f.empty(now.form) ? t('nichts') : f.text(now.form);
+      if (a !== b) lines.push(`${f.label()}: ${a} → ${b}`);
+    }
+    if (!same([...(prev.wishes || [])].sort(), [...(now.wishes || [])].sort())) lines.push(t('Wünsche zur Unterkunft geändert'));
+    return lines;
+  }
+  let changeBox = null;
+  function hideChanges() { if (changeBox) { changeBox.remove(); changeBox = null; } }
+  function markChanges(token, s) {
+    hideChanges();
+    const { prev, now } = remember(token, s);
+    const lines = prev ? changes(prev, now) : [];
+    if (!lines.length) return;
+    const close = make('button', { type: 'button', className: 'link', textContent: t('Ausblenden') });
+    close.onclick = hideChanges;
+    changeBox = make('section', { id: 'linkChanges', className: 'card' },
+      make('h2', { id: 'linkChangesHi', textContent: t('Geändert seit dem letzten Stand') }),
+      make('ul', {}, ...lines.map(x => make('li', {}, make('mark', { textContent: x })))), close);
+    changeBox.setAttribute('aria-labelledby', 'linkChangesHi');
+    (card || form).before(changeBox);
+  }
 
   invited();
   addEventListener('hashchange', () => { if (location.hash.startsWith('#t=')) invited(); });

@@ -660,6 +660,12 @@
     'Darin steckt kein StayMatch-Link (er enthält „#t=“).': 'There is no StayMatch link in there (it contains “#t=”).',
     'Füg zuerst den Link ein.': 'Paste the link first.',
     'Wird gelesen …': 'Reading …',
+    'Geändert seit dem letzten Stand': 'Changed since the last version',
+    'Neu dabei: {name} ({value})': 'Joined: {name} ({value})',
+    'Nicht mehr dabei: {name}': 'No longer in: {name}',
+    '{name}: Feineinstellungen geändert': '{name}: fine-tuning changed',
+    'Wünsche zur Unterkunft geändert': 'Wishes for the accommodation changed',
+    'Ausblenden': 'Hide',
   };
   // Die Kategorienamen aus core.js (Party, Chillen …) stehen einmal in i18n-en-app.js und i18n-en-scoring.js; hier nicht doppelt (sonst gewinnt die zuletzt geladene Fassung)
   I.add('en', en);
