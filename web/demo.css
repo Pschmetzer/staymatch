@@ -27,3 +27,10 @@
 #so-gehts:has(.demo-stop input:checked) .demo * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .demo-stop { display: none; } }
 @media (forced-colors: active) { .demo .bar i, .d3 .row i { background: CanvasText; } }
+
+/* Demo-Video im Hero, unter dem Beispiel */
+.herocol { min-width: 0; }
+.herovideo { margin: 20px 0 0; }
+.herovideo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.herovideo figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
+@media (max-width: 960px) { .herovideo { max-width: 520px; margin-left: auto; margin-right: auto; } }
