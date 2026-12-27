@@ -4,7 +4,7 @@ Was als Nächstes wichtig ist, in dieser Reihenfolge. Höchstens etwa zehn Punkt
 
 Neue Ideen und Fehler gehören in die [Issues](https://github.com/Pschmetzer/staymatch/issues). Die `IDEEN*.md`-Dateien sind das Archiv des bisherigen Backlogs.
 
-1. **Impressum ausfüllen.** `web/impressum.html` enthält noch „TODO Nutzer“. Solange bricht `scripts/deploy.sh` ab. (Sache der Betreuenden)
+1. **Impressum ausfüllen.** `web/impressum.html` enthält noch „TODO Nutzer“. Solange bricht `scripts/deploy.sh` ab. (Sache der Betreuenden) [rejected: nicht baubar ohne die Angaben der verantwortlichen Person (Name, ladungsfähige Anschrift, E-Mail); sie dürfen nicht erfunden werden. Wartet auf die Betreuenden.] [dc-task:3834794395]
 2. **Plugin an echtem Airbnb prüfen.** Die Auswertung ist vor allem an selbst gebauten Testseiten geprüft, weil gespeicherte Airbnb-Seiten nicht ins Repo gehören.
 3. **Chrome Web Store.** Einreichen nach [STORE.md](STORE.md). Heute gibt es das Plugin nur als ZIP zum Entpacken.
 4. **Firefox und Safari.** Firefox in einem echten Firefox testen. Safari ist experimentell ([docs/handy-browser.md](docs/handy-browser.md)).
