@@ -38,7 +38,7 @@ Legende:
 26. **A26** Hinweis „aus 6 von 212 Bewertungen“. Datei:Zeile —. [x] schon auf main („Aus den Bewertungen (6 gelesen von 212)“, `room.fromReviewsReadOf`, Test `r8-popup-common`). [dc-task:2159136855]
 27. **A27** Hinweise für FR, ES, IT, NL, PL. HINTS gibt es nur für DE und EN, obwohl 24 Domains unterstützt werden. Datei:Zeile —. [x] schon auf main (FR, ES, IT, NL, PL in `extension/hints.js`, Test `r9-hints-i18n`). [dc-task:2592990302]
 28. **A28** JSON-LD `containsPlace` für Betten und Ausstattung nutzen. Datei:Zeile —. Status: PR (`containsPlace` füllt Betten, Schlafzimmer, Bäder, Gäste und Ausstattung nur dort, wo die Seite selbst nichts hergibt; ungeprüft live, ob Airbnb das Feld liefert). [dc-task:0281756136]
-29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. [x] schon auf main (`ROOM_LINKS`, `kindFallback`, `application/json`-Rückfall in `extension/parse.js`, Test `r9-parse-fallback`). [dc-task:2102394348]
+29. **A29** Parser-Rückfälle gegen Airbnb-DOM-Änderungen: `a[href*="/rooms/"]`, Titel aus den ersten Zeilen, `application/json`-Skripte. Datei:Zeile —. [x] schon auf main (`ROOM_LINKS`, `kindFallback`, `application/json`-Rückfall in `extension/parse.js`, Test `parse-fallback`). [dc-task:2102394348]
 
 ## B. Neue Features Web-App und Daten
 
@@ -53,15 +53,15 @@ Legende:
 9. [x] **B9** Stadt-Steckbrief als erzählender Absatz aus den Zahlen. Datei:Zeile —. Schon auf main: Abschnitt „Stadt im Überblick“ der Stadtseiten (`steckbrief()` in `scripts/build-city-pages.mjs`), DE und EN. [dc-task:2321672709]
 10. [x] **B10** Daten-Transparenz je Stadt: Quelle, Abrufdatum, verworfene Zeilen. Datei:Zeile —. Status: PR – Tabelle je Stadtseite (DE/EN) mit Quelle, Abrufdatum, Zeilen, entfernten Dubletten; verworfene Zeilen hält `prefetch-cities.mjs` ab dem nächsten Abruf fest, bei den vorhandenen Dateien steht „nicht festgehalten“. [dc-task:0576295437]
 11. [x] **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. Schon auf main: Knopf „Fehlt ein Viertel?“ im Viertel-Finder (`osmEditUrl` in `web/scoring.js`, `web/app-extra.js`). [dc-task:0706191413]
-12. **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. offen.
-13. **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. offen.
-14. **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. offen.
-15. **B15** Zusatzviertel-Datei `scripts/areas-extra.json`. Datei:Zeile —. offen.
+12. [x] **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. Status: PR – `scripts/airbnb-prices.mjs` rechnet aus `listings.csv` die Mediane je Viertel nach `web/price-data.js`, `web/prices.js` ersetzt damit die Schätzung. Die Datei ist noch leer: insideairbnb.com war aus der Cloud-Sitzung gesperrt. [dc-task:0248093911]
+13. [x] **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. Supermärkte und Apotheken stehen schon auf main: Kategorie „Alltag“ (R6-282). Bushaltestellen [rejected: liegen in Städten fast überall in Gehweite und trennen Viertel kaum (Einschätzung, nicht gemessen), machen Abfrage und Städtedaten aber deutlich größer] [dc-task:0649900874]
+14. [x] **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. Status: PR (Burgen zählten schon, neu Paläste sowie Gotteshäuser mit Wikidata-Eintrag; vorab geladene Städte erst nach dem nächsten Datenabruf). [dc-task:2329778509]
+15. **B15** Zusatzviertel-Datei `scripts/areas-extra.json`. Datei:Zeile —. [x] schon auf main (`scripts/areas-extra.json` mit `add`, `drop`, `maxKm`; wirkt in `prefetch-cities.mjs` und `--reprocess`, Test `r10-areas-extra`). [dc-task:2692897686]
 
 ## C. Neue Städte
 
-1. **C1** Neue Städte: Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Bratislava, Ljubljana, Zagreb, Tallinn, Riga, Helsinki, Palma, Málaga, Nizza, Bologna, Dubrovnik/Split, Marrakesch. Datei:Zeile —. offen.
-2. **C2** Hinweis zum Budget: Das Brotli-Budget liegt bei 1843 von 2500 KB. Es reicht für etwa 3 Städte. Danach ist R7-414 (Datenreduktion) nötig. Datei:Zeile —. offen.
+1. **C1** Neue Städte: Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Bratislava, Ljubljana, Zagreb, Tallinn, Riga, Helsinki, Palma, Málaga, Nizza, Bologna, Dubrovnik/Split, Marrakesch. Datei:Zeile —. Status: PR – Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Palma, Málaga und Bologna liegen schon in `web/data/`. Ljubljana, Zagreb, Tallinn, Riga, Helsinki und Nizza standen schon auf der Wunschliste (`scripts/target-cities.json`); Bratislava, Dubrovnik, Split und Marrakesch sind neu vorgemerkt. Die Daten dieser zehn holt der nächtliche Abruf. [dc-task:1138445677]
+2. **C2** Hinweis zum Budget: Das Brotli-Budget liegt bei 1843 von 2500 KB. Es reicht für etwa 3 Städte. Danach ist R7-414 (Datenreduktion) nötig. Datei:Zeile —. [rejected: Zahl überholt. Das Budget liegt seit IDEEN 436 bei 7 000 000 Bytes (`scripts/check-data.mjs`), die 18 Städte belegen etwa 1,7 MB. Die Datenreduktion ist deshalb keine Voraussetzung für weitere Städte; reicht das Budget nicht, schreibt `prefetch-cities.mjs` die Datei nicht.] [dc-task:4010876845]
 
 ## D. Datenqualität
 
@@ -105,16 +105,16 @@ Legende:
 2. E2 und E3 (Injection und Datenabfluss) [x] schon in PR #276 (E2) und auf main (E3), kein eigener Code. [dc-task:4266374048]
 3. E4 (Namen im Teilen-Link) [x] schon in PR #276, kein eigener Code. [dc-task:3245833748]
 4. A4 (Erinnerung vor Ablauf der Stornierung) [x] schon auf main (siehe A4 oben), nur der veraltete Test lädt jetzt `retention.js`. [dc-task:2976641752]
-5. A2 („Seit deinem letzten Besuch“)
-6. A9 (Entfernung und Top-POI im Panel)
-7. A29 (Parser-Rückfälle gegen DOM-Änderungen)
-8. A27 (Hinweise für weitere Sprachen)
-9. B8 (Offline-App)
-10. B4 (Konfidenz je Viertel)
-11. C1 (neue Städte, mit Hinweis aus C2)
-12. E5 (Manifest-Ausschluss)
-13. F1 (Playwright-Smoke mit CSP)
-14. A5 (Tags je Unterkunft)
+5. A2 („Seit deinem letzten Besuch“) [x] schon auf main (siehe A2 oben: `sinceLastVisit` in `extras.js` für neue, günstigere und verschwundene Treffer, Zeile im Panel und an den Plaketten, Test `ext-f3-since`), kein eigener Code. [dc-task:3981294175]
+6. A9 (Entfernung und Top-POI im Panel) [x] schon auf main (siehe A9 oben: `areaLines` in `content-common.js`, Test `ext-a9-viertel-poi`), kein eigener Code. [dc-task:1432867470]
+7. A29 (Parser-Rückfälle gegen DOM-Änderungen) [x] schon auf main (siehe A29 oben: `ROOM_LINKS`, `kindFallback`, JSON-Rückfall in `parse.js`, Test `parse-fallback`), kein eigener Code. [dc-task:3129893215]
+8. A27 (Hinweise für weitere Sprachen) [x] schon auf main (siehe A27 oben: FR, ES, IT, NL, PL in `extension/hints.js`, Test `r9-hints-i18n`), kein eigener Code. [dc-task:4286598087]
+9. B8 (Offline-App) [x] schon auf main (siehe B8 oben: `web/sw.js`, `web/manifest.webmanifest`, Test `pwa`), kein eigener Code. [dc-task:2953894668]
+10. B4 (Konfidenz je Viertel) [x] schon auf main (siehe B4 oben: `confidence` in `web/scoring.js`, Test `r10-viertel-features`), kein eigener Code. [dc-task:3175017272]
+11. C1 (neue Städte, mit Hinweis aus C2) [x] Status: PR #390 (Städte geladen oder vorgemerkt, C2 dort als überholt verworfen; fehlende Daten holt nach dem Merge der nächtliche Abruf), kein eigener Code. [dc-task:3919387494]
+12. E5 (Manifest-Ausschluss) [x] war bis auf `/account?…` schon auf main (siehe E5 oben); diese Lücke ist mit `https://*/account?*` geschlossen, Test `ext-g9-manifest`. [dc-task:1371380635]
+13. F1 (Playwright-Smoke mit CSP) [x] schon auf main (siehe F1 oben: `.github/scripts/e2e-smoke.mjs`, Job `e2e` in `ci.yml`; Lauf lokal grün), kein eigener Code. [dc-task:2120330822]
+14. A5 (Tags je Unterkunft) [x] schon auf main (siehe A5 oben: `cleanTags` in `extension/import.js`, Test `ext-f6-tags`), kein eigener Code. [dc-task:1024094609]
 15. B3 (Sensitivitätsanzeige)
 
 ## Hinweis zur Zuordnung „in Arbeit“
