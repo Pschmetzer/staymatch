@@ -120,3 +120,11 @@ test('R5-175: Mini-Leiste, Gründe, Dealbreaker und Zweite Chance', { skip }, as
   await until(() => !/Dealbreaker „/.test(box().textContent));
   assert.deepEqual(chrome.data.quick.must, []);
 });
+
+test('Backlog 559: Popup-Links behalten Datum und Gäste, ohne Such-ID und Kartenausschnitt', { skip }, async () => {
+  const url = 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=4&search_id=abc&ne_lat=41.42';
+  const chrome = chromeMock();
+  makePage({ body: searchBody(), url, chrome });
+  await until(() => chrome.data.lastSearch?.top.length);
+  for (const l of chrome.data.lastSearch.top) assert.equal(l.url, `https://www.airbnb.de/rooms/${l.id}?check_in=2026-05-01&check_out=2026-05-05&adults=4`);
+});
