@@ -24,10 +24,10 @@ Ideen dazu:
 4. ✅ 🟢 Seitenpanel „Top 3 für euch“ mit Begründung in einem Satz. (S)
 5. ✅ 🟢 Ungeeignete Karten automatisch ausgrauen (zu wenige Betten, unter 4,5 Sterne, über Budget). (S)
 6. ✅ 🟢 „Weitere Seite laden“-Knopf, den **du** klickst; Plugin sammelt über mehrere Seiten, die du blätterst. (S)
-7. 🟡 (teils: Text mit Links zum Kopieren in den Gruppenchat, Top 3 statt Top 5, kein Link auf die Web-App) 🟢 Ergebnisse als Shortlist an die Gruppe teilen (Link mit Top 5). (M)
+7. ✅ 🟢 Ergebnisse als Shortlist an die Gruppe teilen (Link mit Top 5). (M) [x] Status: PR, Knopf „Link mit Top 5“ im Panel; web/shortlist.html zeigt die Liste, alles steht hinter # (kein Server) [dc-task:2273709914]
 8. ✅ 🟢 Bayes-Sterne: 5,0 bei 3 Bewertungen zählt weniger als 4,9 bei 300. (S)
 9. ✅ 🟢 Echter Preis pro Person inkl. Gebühren, wenn Airbnb „Gesamtpreis“ anzeigt. (S)
-10. 🟢 Entfernung jeder Unterkunft zu den Highlights des Viertels (Bars, Park, Sehenswürdigkeit) anzeigen. (S)
+10. ✅ 🟢 Entfernung jeder Unterkunft zu den Highlights des Viertels (Bars, Park, Sehenswürdigkeit) anzeigen. (S) [x] Status: PR, Zeile „In der Nähe (Luftlinie)“ auf Such- und Unterkunftsseite; die Orte kommen mit der Reise aus dem Viertel-Finder [dc-task:4066429050]
 
 ---
 
@@ -44,13 +44,13 @@ Ideen dazu:
 19. ✅ 🔴 `extension/content.js:74` – Jeder Reload zählt als neuer Besuch. Besuche innerhalb von 30 Minuten zusammenfassen. (S)
 20. ✅ 🔴 `extension/content.js:25` – Preis wird mit dem ersten Treffer im ganzen Seitentext gelesen. Das kann ein durchgestrichener Preis, „Ähnliche Unterkünfte“ oder der Gesamtpreis sein. Auf das Buchungs-Widget eingrenzen. (S)
 21. ✅ 🔴 `extension/content.js:25` – Nur Euro. CHF, $, £ werden nicht erkannt, Profil mischt Währungen. Währung mitspeichern. (S)
-22. 🔴 `extension/content.js:71` – Feste 2,5 s Wartezeit. Bei langsamem Netz fehlen Daten, bei schnellem wird unnötig gewartet. `MutationObserver` mit Abbruch nach 10 s. (S)
+22. ✅ 🔴 `extension/content.js:71` – Feste 2,5 s Wartezeit. Bei langsamem Netz fehlen Daten, bei schnellem wird unnötig gewartet. `MutationObserver` mit Abbruch nach 10 s. (S) [x] Status: PR, die Unterkunftsseite wird gelesen, sobald Titel und Buchungsbereich da sind, spätestens nach 10 s (content-common.js; content.js gibt es nicht mehr) [dc-task:3734716585]
 23. ✅ 🔴 `web/app.js:67-87` – Jede Suche schickt die schwere Abfrage gleichzeitig an **drei** freiwillige Overpass-Server. Das verdreifacht deren Last und verstößt gegen deren Fair-Use. Gestaffelt starten (zweiter Server erst nach 15 s ohne Antwort). (S) Status: erledigt, bereits auf main (overpassFetch in web/scoring.js startet die Server gestaffelt, der nächste erst nach 20 s ohne Antwort) [dc-task:3295518700]
 24. ✅ 🔴 `web/app.js:83` – Kein eigenes Timeout. Hängt ein Server, wartet die Seite ewig. `AbortSignal.timeout(100000)`. (S) Status: erledigt, bereits auf main (overpassFetch bricht nach 130 s insgesamt ab, jedes Signal ist abbrechbar) [dc-task:3295518700]
 25. ✅ 🔴 `web/app.js:79` vs. `web/scoring.js:8` – `public_transport=station` steht in den Kategorien, wird aber nicht abgefragt. Abfrage automatisch aus `CATEGORIES` erzeugen, damit beides nie auseinanderläuft. (S)
 26. ✅ 🔴 `web/app.js:73` – Viertel nur als Knoten (`node`). Viele Viertel sind in OSM nur als Fläche/Relation eingetragen und fehlen. `nwr` + `out center`. (S)
 27. ✅ 🔴 `web/app.js:74` – Bars, Cafés, Restaurants nur als Knoten. Als Gebäude gezeichnete Clubs fehlen. (S)
-28. 🔴 `web/app.js:127` – Kleine Orte ohne eingetragene Viertel ergeben „Keine Viertel gefunden“. Rückfall: Stadt in ein Raster (z. B. 1 km) teilen und Rasterzellen benennen. (M)
+28. ✅ 🔴 `web/app.js:127` – Kleine Orte ohne eingetragene Viertel ergeben „Keine Viertel gefunden“. Rückfall: Stadt in ein Raster (z. B. 1 km) teilen und Rasterzellen benennen. (M) [x] Status: PR, Raster aus 1-km-Feldern, benannt nach Sehenswürdigkeit, Park, Haltestelle oder Himmelsrichtung (gridAreas in web/scoring.js) [dc-task:0233976537]
 29. ✅ 🔴 `web/app.js:123` – Doppelte Viertel mit gleichem Namen (z. B. zweimal eingetragen) erscheinen doppelt. Nach Name + Nähe zusammenfassen. (S)
 30. ✅ 🔴 `web/app.js:91-93` – CSV wird mit `|` getrennt; ein Name mit `|` verschiebt alle Spalten. Selten, aber möglich. Zeilen mit falscher Spaltenzahl verwerfen. (S)
 31. ✅ 🔴 `web/app.js:61-63` – Längenfaktor fest 1,4. In Oslo/Stockholm (60° N) ist der Ausschnitt dadurch zu schmal. `1/cos(lat)` verwenden. (S)
@@ -532,7 +532,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 435. [x] 🟠 Sicherheitsgefühl-Datenquellen je Stadt prüfen (offene Kriminalitätsdaten). Mit klarem Hinweis, dass es grob ist. (L) Status: PR – Prüfung in docs/sicherheitsdaten.md (Links nur aus Suchtreffern, ungeprüft); keine Anzeige in der App, die Daten sind zu grob und nicht vergleichbar [dc-task:2464551894]
 436. [x] 🟠 Daten vorab für 50 Städte als statische Dateien (komprimiert, ~150 KB statt 1,5 MB). Dann ist das Ergebnis sofort da und Overpass wird entlastet. (M) Status: PR – 18 Städte liegen vor; die 32 weiteren stehen in scripts/target-cities.json und werden nach dem Merge vom nächtlichen Lauf geladen (hier ist Overpass gesperrt) [dc-task:0909267004] [dc-task:2839809958]
 437. [x] 🟠 Nächtliche Aktualisierung dieser Städte per GitHub Action. (M) Status: PR – Workflow läuft jede Nacht, bis zu drei fällige Städte, ein offener PR; in GitHub noch nicht gelaufen [dc-task:2309497471]
-438. 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M)
+438. [x] 🟠 Eigene kleine Server-Funktion mit Cache vor Overpass (Vercel Function + Blob). (M) Status: PR, `web/api/overpass.js` mit CDN-Cache von Vercel statt Blob (kein Speicher anzulegen, keine Kosten) [dc-task:3896981383]
 439. 🟠 Alternativen zu Overpass bei Ausfall: Geofabrik-Auszüge, Overture Maps. (L)
 440. 🟠 Viertelgrenzen als Fläche (Relationen) statt Mittelpunkt, damit „Orte im Viertel“ stimmt. (M)
 441. 🟠 Orte pro Typ nach Qualität gewichten: Bars mit Website/Öffnungszeiten zählen mehr als Eintragsleichen. (M)
@@ -576,16 +576,16 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 ## F. Neue Features für die Nutzerinnen 💡
 
 475. ✅ 🟢 **Gruppen-Link ohne Konto:** Jede Person öffnet einen Link und wählt ihren Typ selbst. Daten wandern verschlüsselt in der URL (Fragment `#…`), kein Server nötig. (M)
-476. 🟢 Abstimmung über die Top-Viertel mit Daumen und Rangliste, ebenfalls über Link. (M)
-477. 🟢 „Quiz statt Typ“: 5 Fragen („Freitag, 23 Uhr, du bist …“) erzeugen das Profil. (S)
-478. 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M)
-479. 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M)
+476. [x] 🟢 Abstimmung über die Top-Viertel mit Daumen und Rangliste, ebenfalls über Link. (M) Status: schon im offenen PR #308 (Daumen und Rangliste, Stimmen per Link), hier nicht doppelt gebaut [dc-task:4053178014]
+477. [x] 🟢 „Quiz statt Typ“: 5 Fragen („Freitag, 23 Uhr, du bist …“) erzeugen das Profil. (S) Status: schon im offenen PR #308 (5-Fragen-Quiz), hier nicht doppelt gebaut [dc-task:3966154745]
+478. [x] 🟢 Konflikt-Karte: Wo sind die Wünsche am weitesten auseinander, und welches Viertel vermittelt am besten. (M) Status: bereits auf main (Kasten „Gegenspieler“ in web/app-more.js, R5-160: Paar mit den verschiedensten Wünschen und vermittelndes Viertel) [dc-task:2755824405]
+479. [x] 🟢 Split-Stay: zwei Unterkünfte in zwei Vierteln, wenn kein Kompromiss gut genug ist. (M) Status: schon im offenen PR #308 (Split-Stay), hier nicht doppelt gebaut [dc-task:1188898994]
 480. [x] 🟢 Kostenaufteilung nach Zimmergröße („Zimmer-Auktion“). (M) Status: PR, siehe 237 [dc-task:2264555562]
-481. 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S)
+481. [x] 🟢 Zimmerverteilung (Paare, Schnarcher, Frühaufsteher) als Vorschlag. (S) Status: bereits auf main (/planen „Zimmer: wer schläft wo“: Paare, Schnarcher, Leichtschläfer, Frühaufsteher, Nachteulen) [dc-task:2383047397]
 482. [x] 🟢 Budget pro Person verschieden („Tom kann nur 120 €“). (S) Status: PR, siehe 240 [dc-task:2915809912]
 483. [x] 🟢 Anreise aus verschiedenen Städten, günstigster gemeinsamer Zeitraum. (L) Status: PR, siehe 241 und 243 [dc-task:2689217132]
-484. 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M)
-485. 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M)
+484. [x] 🟢 Zeitraum-Umfrage („Wann passt es allen?“) mit Kalenderansicht. (M) Status: PR; die Umfrage auf /planen war schon da (IDEEN 243), neu ist die Kalenderansicht [dc-task:3047072750]
+485. [x] 🟢 Reisekasse-Rechner (Unterkunft + Anreise + Essen + Ausgehen pro Person). (M) Status: schon im offenen PR #324 (Unterkunft, Anreise, Essen, Ausgehen pro Person), hier nicht doppelt gebaut [dc-task:1386377709]
 486. [x] 🟢 Aktivitätenplan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (L) Status: PR – nicht hier gebaut: „Vor Ort planen“ (Vormittag, Nachmittag, Abend) im offenen PR #310, siehe 251. Wird #310 ohne Merge geschlossen, wieder öffnen. [dc-task:3419987163]
 487. [x] 🟢 „Heute Abend“: offene Bars in Laufweite der Unterkunft. (M) Status: PR – nicht hier gebaut: offene Bars in Laufweite zur gewählten Uhrzeit im offenen PR #310, siehe 253. Wird #310 ohne Merge geschlossen, wieder öffnen. [dc-task:0363345844]
 488. [x] 🟢 Regenplan bei schlechtem Wetter (Open-Meteo, kostenlos). (M) Status: PR – nicht hier gebaut: Wetter über Open-Meteo mit Viertel-Empfehlung bei Regen ist auf `main` (#307, siehe 86), „Regenplan: Orte mit Dach“ im offenen PR #318 (siehe 258); beide sind noch nicht miteinander verbunden. Wird #318 ohne Merge geschlossen, wieder öffnen. [dc-task:3576803094]
@@ -623,17 +623,17 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 517. [x] 🟠 Playwright-Test der Web-App mit festen Testdaten, damit Overpass nicht gebraucht wird. (M) Status: PR #291 (offen): `.github/scripts/e2e-csv.mjs` mit Test-CSV statt Overpass in CI; hier nicht doppelt gebaut. [dc-task:2335283471]
 518. [x] 🟠 Lighthouse in CI. (S) Status: erledigt, bereits auf main (.github/workflows/audit.yml fährt Lighthouse wöchentlich und von Hand in GitHub Actions gegen die Live-Seite; blockiert keine PRs) [dc-task:2397502558]
 519. [x] 🟠 Dependabot für die wenigen Abhängigkeiten (nach dem Selbst-Hosten ohnehin kaum welche). (S) Status: erledigt, bereits auf main (.github/dependabot.yml für GitHub Actions und tests/, monatlich mit 7 Tagen Abkühlzeit) [dc-task:3489589052]
-520. 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S)
+520. [x] 🟠 Issue-Vorlagen: „Plugin erkennt Seite nicht“ (mit Anleitung, was zu kopieren ist, ohne persönliche Daten). (S) Status: bereits auf main (.github/ISSUE_TEMPLATE/plugin-erkennt-seite-nicht.yml mit Anleitung zum Kopieren ohne persönliche Daten) [dc-task:0193217364]
 521. ✅ 🟠 `CONTRIBUTING.md` mit „So testest du lokal“, `CODE_OF_CONDUCT.md`, `SECURITY.md`. (S)
-522. 🟠 `CHANGELOG.md` und Versionsschema. (S)
-523. 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S)
-524. 🟠 README mit GIF der Demo und Live-Link ganz oben. (S)
-525. 🟠 Gemeinsamen Code (Gewichte, Distanzfunktion) einmal pflegen und beim Bauen in Web und Plugin einsetzen. (S)
-526. 🟠 JSDoc-Typen oder TypeScript für `parse.js`/`rank.js`, damit Airbnb-Änderungen früh auffallen. (M)
-527. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`, sobald ein zweites Portal dazukommt. (M)
-528. 🟠 Product-Hunt-Start, r/travel, r/solotravel, Junggesellenabschied-Foren, Reisegruppen-Communities. (S)
-529. 🟠 Kurzvideos (Reels/TikTok): „So findest du das Viertel für deine Gruppe“. Skripte mit den vorhandenen Skills. (S)
-530. 🟠 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten, statisch erzeugt. Nur mit echten, geprüften Daten. (M)
+522. [x] 🟠 `CHANGELOG.md` und Versionsschema. (S) Status: bereits auf main (CHANGELOG.md mit Versionsschema x.y.z im Kopf, scripts/bump-version.mjs, Ablauf in CONTRIBUTING.md) [dc-task:2321570374]
+523. [x] 🟠 GitHub-Topics, Beschreibung, Social-Preview-Bild für das Repo. (S) Status: PR (Beschreibung und Topics waren schon gesetzt; Vorschaubild liegt in .github/social-preview.jpg. Offen, weil aus der Cloud gesperrt: Topic „group-travel“ setzen und das Bild unter Settings → Social preview hochladen) [dc-task:3364299934]
+524. [x] 🟠 README mit GIF der Demo und Live-Link ganz oben. (S) Status: PR (Live-Link und Demo-GIF stehen oben in README.md und README.de.md; docs/media/ablauf*.gif aus den vorhandenen Demo-Videos) [dc-task:2277147637]
+525. [x] 🟠 Gemeinsamen Code (Gewichte, Distanzfunktion) einmal pflegen und beim Bauen in Web und Plugin einsetzen. (S) Status: erledigt, bereits auf main (Distanzfunktion in shared/core.js, scripts/sync-core.mjs kopiert sie beim Bauen in web/ und extension/, die CI prüft die Kopien; Viertel-Gewichte braucht nur die Web-App, das Plugin bekommt die fertige Wertung über bridge.js) [dc-task:0480605377]
+526. [x] 🟠 JSDoc-Typen oder TypeScript für `parse.js`/`rank.js`, damit Airbnb-Änderungen früh auffallen. (M) Status: PR #313 (offen) – JSDoc-Typen für parse.js, rank.js und bridge.js mit `npm run check:types` in der CI; hier nicht doppelt gebaut [dc-task:2590424611]
+527. [rejected: noch kein zweites Portal aktiv – parse-booking.js und parse-vrbo.js stehen nicht im Manifest; der Umzug beträfe fast jede Datei, die Deploy-Skripte und alle offenen PRs, und shared/ mit sync-core trennt den Kern schon] 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`, sobald ein zweites Portal dazukommt. (M) [dc-task:0980808072]
+528. [x] 🟠 Product-Hunt-Start, r/travel, r/solotravel, Junggesellenabschied-Foren, Reisegruppen-Communities. (S) Status: PR #312 (offen) – Texte und Prüfliste in docs/launch/product-hunt.md und docs/launch/reddit-foren.md; Einreichen und Posten geschieht nur mit ausdrücklichem Ja des Betreibers, nichts wurde veröffentlicht [dc-task:1336396282]
+529. [x] 🟠 Kurzvideos (Reels/TikTok): „So findest du das Viertel für deine Gruppe“. Skripte mit den vorhandenen Skills. (S) Status: PR #338 (offen) – Skript „Wo ihr in Barcelona wohnen solltet“ (Viertel für die Gruppe finden) in docs/launch/reels-barcelona.md; Drehen und Posten macht ein Mensch [dc-task:2942990100]
+530. [x] 🟠 SEO-Seiten „Beste Viertel in Barcelona für Gruppen“ aus den eigenen Daten, statisch erzeugt. Nur mit echten, geprüften Daten. (M) Status: PR #312 (offen) – Abschnitt „Beste Viertel in <Stadt> für Gruppen“ auf allen Stadtseiten DE und EN, aus den eigenen Daten erzeugt [dc-task:2989382167]
 531. [rejected: die Gespräche kann keine Sitzung führen; Leitfaden in docs/nutzer-interviews.md, Durchführen bleibt Handarbeit] 🟠 Nutzer-Interviews mit 5 Gruppen, die gerade planen. Wichtigster Schritt vor mehr Features. (S) [dc-task:3875540931]
 532. [rejected: es gibt keine Affiliate-Links, also nichts zu kennzeichnen (Startseite sagt „ohne Werbung und ohne bezahlte Platzierung“); die Kennzeichnung gehört in den PR, der die erste Partnerkennung einbaut] 🟠 Affiliate-Links (Booking.com, GetYourGuide) offen als solche kennzeichnen. (M) [dc-task:4018730656]
 533. [rejected: laut Punkt selbst erst bei echtem Bedarf, und den belegt noch nichts (Interviews, IDEEN 531, stehen aus); bräuchte Konten, Zahlung und Server, wie IDEEN 332] 🟠 Premium-Idee: Gruppen-Sync, Preisalarme, KI-Zusammenfassungen. Erst bei echtem Bedarf. (L) [dc-task:0661505503]
@@ -690,8 +690,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 555. ✅ 🔴 🧪 `rank.js:73`: Ohne Nächtezahl wird der Preis pro Nacht mit dem Gesamtbudget verglichen. 120 € gegen 2000 € gibt 0,82, „passt super“. In dem Fall den Preis-Teil weglassen. (S)
 556. ✅ 🔴 `content.js:108`: Das Budget ist das Gesamtbudget für `trip.nights`. Ändert man auf Airbnb den Zeitraum (andere Nächtezahl), vergleicht das Plugin mit dem alten Gesamtbetrag. Budget pro Nacht × aktuelle Nächte. (S) Status: erledigt, bereits auf main (budgetFor in extension/rank.js rechnet das Budget auf die aktuellen Nächte um) [dc-task:1523920292]
 557. ✅ 🔴 `content.js:106`: Die Personenzahl aus dem Viertel-Finder schlägt `adults` aus der Airbnb-Adresse. Wer auf Airbnb auf 6 Gäste erhöht, wird weiter mit 5 bewertet. Airbnb-Wert bevorzugen oder die Abweichung anzeigen. (S) Status: erledigt, bereits auf main (resolvePeople in extension/rank.js nimmt den Airbnb-Wert und meldet die Abweichung) [dc-task:2637424981]
-558. 🔴 `content.js:101`: Die Reise gilt schon, wenn nur das Anreisedatum gleich ist, auch in einer anderen Stadt. Stadt bzw. Kartenausschnitt mitprüfen. (S)
-559. 🔴 `content.js:115`: Die Links in `lastSearch` haben keine Suchparameter. Klickt man im Popup, öffnet sich die Unterkunft ohne Datum und Gäste, und der Preis pro Nacht wird nicht erkannt. `location.search` anhängen wie im Panel (`content.js:124`). (S)
+558. [x] 🔴 `content.js:101`: Die Reise gilt schon, wenn nur das Anreisedatum gleich ist, auch in einer anderen Stadt. Stadt bzw. Kartenausschnitt mitprüfen. (S) Status: erledigt, bereits auf main (R.tripFits in extension/rank.js prüft Nähe zu den Vierteln bzw. den Ortsnamen der Suche; gleiches Datum allein reicht nicht) [dc-task:1716808390]
+559. [x] 🔴 `content.js:115`: Die Links in `lastSearch` haben keine Suchparameter. Klickt man im Popup, öffnet sich die Unterkunft ohne Datum und Gäste, und der Preis pro Nacht wird nicht erkannt. `location.search` anhängen wie im Panel (`content.js:124`). (S) Status: PR (lastSearch.top speichert die Links über roomUrl() mit check_in, check_out und Gästen, ohne Such-ID und Kartenausschnitt) [dc-task:0163502070]
 560. [x] 🔴 `content.js:81`: Der Minimiert-Zustand des Unterkunfts-Panels wird gespeichert (`min:sm-room`), aber nie gelesen. Nur das Such-Panel merkt ihn sich. (S) Status: erledigt, bereits auf main (content-listing.js liest min:sm-room; Test R6-46 in tests/r6-panel-ux.test.js) [dc-task:1071827982]
 561. [x] 🔴 `content.js:82`: ✕ entfernt das Panel, aber beim nächsten Blättern baut es sich wieder auf. „Für diese Seite geschlossen“ merken. (S) Status: PR (✕ gilt für die Seite: Unterkunft bzw. Suche samt Blättern; Alt+Shift+M und das Popup holen das Panel zurück) [dc-task:3854547194]
 562. [x] 🔴 `content.js:149`: Das Ausgrauen hängt am Text „👎“ in der Warnliste. Ändert jemand den Text oder übersetzt ihn, bricht es. Eigenes Feld `rank.disliked` nutzen. (S) Status: erledigt, bereits auf main (content-search.js graut über l.rank.disliked aus, nicht über den Warntext; tests/content-search.test.js) [dc-task:3799711727]
@@ -848,14 +848,14 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 703. 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S)
 704. [x] 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S) Status: erledigt, bereits auf main (👍/👎 je Top-Karte im Panel, R6-55, voteButtons in content-search.js). [dc-task:3075386234]
 705. [x] 🟠 Klick im Panel scrollt zur Karte auf der Seite und hebt sie hervor, statt einen Tab zu öffnen. (S) Status: PR – Klick auf den Namen in den Top 3 scrollt zur Karte und hebt sie hervor; ein neuer Tab nur mit Strg/Cmd oder für Karten von anderen Seiten. [dc-task:2133096942]
-706. 🟠 Einstellung: Links im gleichen Tab öffnen. (S)
-707. 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S)
-708. 🟠 Rangnummer (#1, #2, #3) auf der Plakette der Top 3. (S)
-709. 🟠 Gleiche Farbskala im Panel wie auf den Plaketten (grün/orange/grau). (S)
-710. 🟠 Kleines Vorschaubild je Top-Unterkunft im Panel. (S)
-711. 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S)
-712. 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S)
-713. 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S)
+706. ✅ 🟠 Einstellung: Links im gleichen Tab öffnen. (S) Status: PR, Häkchen in den Optionen; gilt für Links auf der Airbnb-Seite, die auf Airbnb bleiben [dc-task:1319850250]
+707. ✅ 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S) Status: PR, Klick oder Enter klappt die Gründe an der Karte auf, Escape schließt; von dort „Vergleich mit Platz 1“ [dc-task:3737473790]
+708. ✅ 🟠 Rangnummer (#1, #2, #3) auf der Plakette der Top 3. (S) Status: PR, #1 bis #3 vor dem Wert (nicht im Screenshot-Modus) [dc-task:1060515864]
+709. ✅ 🟠 Gleiche Farbskala im Panel wie auf den Plaketten (grün/orange/grau). (S) Status: PR, Wert und Wort im Panel (auch Unterkunftsseite) in der Farbe der Plakette [dc-task:1171705008]
+710. ✅ 🟠 Kleines Vorschaubild je Top-Unterkunft im Panel. (S) Status: erledigt, bereits auf main: jede Top-Unterkunft im Panel zeigt ihr Foto (R6-20 ff.), die Vergleichstabelle ein Miniaturbild (R6-30) [dc-task:1797848374]
+711. ✅ 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S) Status: PR, Zeile „Reise: …“ im Such-Panel mit „ignorieren“/„wieder nutzen“; gilt auch auf der Unterkunftsseite [dc-task:1525566633]
+712. ✅ 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S) Status: PR, Hinweis auf der Karte im Panel und auf der Unterkunftsseite [dc-task:1694249771]
+713. ✅ 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S) Status: PR, farbig auf Airbnb-Seiten, sonst grau (Manifest); ohne neue Berechtigung [dc-task:0360036083]
 714. [x] 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S) Status: PR – Rechtsklick auf einen Unterkunftslink → „Mit StayMatch merken“ (setzt 👍, mit den Daten der Karte, wenn sie auf der Seite gelesen wurde). Neue Berechtigung `contextMenus` (ohne Installationswarnung). Nicht in echtem Chrome ausprobiert. [dc-task:0915461398]
 715. [x] 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S) Status: PR – Panel ist jetzt `role="complementary"` (vorher `region`, nie `dialog`), mit Namen und der Überschrift im Kopf. [dc-task:3326326235]
 716. [x] 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S) Status: PR – Panel: Ränder für Kasten, Kacheln, Pillen und Galerie-Punkte unter `forced-colors`; Plaketten haben einen Rahmen, der nur im Kontrastmodus sichtbar ist. In Chromium mit emuliertem `forced-colors` angesehen, nicht unter Windows. [dc-task:3499910351]
@@ -868,18 +868,18 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 721. [x] 🟠 „Platz 7 von 24 deiner letzten Suche“. (S) Schon auf main: die Unterkunftsseite zeigt „Platz 7 von 24 in deiner letzten Suche“ (`room.place` in content-listing.js, Daten aus `lastSearch.order`). [dc-task:0159118542]
 722. [x] 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S) Status: PR – zusätzlich zum Preis je Nacht steht „… pro Person insgesamt (Gesamtpreis durch Personen)“, nur wenn die Buchungsbox gerade einen Gesamtpreis zeigt. [dc-task:1155153192]
 723. [x] 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S) Status: PR – nach dem Sichern der Notiz steht 2 Sekunden „Gespeichert ✓“ darunter (auch für Screenreader); bei Fehlschlag nicht. [dc-task:2487690744]
-724. 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S)
-725. 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S)
-726. 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S)
+724. ✅ 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S) Status: PR, Stichworte auf der Unterkunftsseite springen zur passenden Bewertung [dc-task:0585543883]
+725. ✅ 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S) Status: PR, „Fragen an den Gastgeber“ auf der Unterkunftsseite, nur zum Kopieren [dc-task:2219755131]
+726. [x] 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S) Status: PR, Knopf „Vorstellung an den Gastgeber“ auf der Unterkunftsseite: änderbarer Entwurf zum Kopieren, nichts wird gesendet [dc-task:2092712878]
 
 ## I. Popup 🧩
-727. 🟠 Einzelnen Eintrag löschen. (S)
-728. 🟠 Suchfeld im Verlauf. (S)
-729. 🟠 Sortieren nach Preis, Sterne, zuletzt gesehen. (S)
-730. 🟠 Notiz im Popup bearbeiten. (S)
-731. 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S)
-732. 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S)
-733. 🟠 Preisverlauf als kleine Linie. (S)
+727. [x] 🟠 Einzelnen Eintrag löschen. (S) Status: PR, „Löschen“ je Eintrag im Verlauf, mit Rückgängig [dc-task:0842167917]
+728. [x] 🟠 Suchfeld im Verlauf. (S) Status: erledigt, bereits auf main (popup.html #search: Titel, Ort, Notiz, Etiketten; in Verlauf, Gefällt mir und Nein) [dc-task:4072291084]
+729. [x] 🟠 Sortieren nach Preis, Sterne, zuletzt gesehen. (S) Status: erledigt, bereits auf main (Auswahl „Sortieren“: zuletzt gesehen, Preis, Note = Airbnb-Sterne, gebucht zuerst) [dc-task:0675260876]
+730. [x] 🟠 Notiz im Popup bearbeiten. (S) Status: PR, „Notiz bearbeiten“ je Eintrag (Speichern, Abbrechen, Esc, Strg+Enter) [dc-task:1371324009]
+731. [x] 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S) Status: erledigt, bereits auf main (Reiter „Empfehlungen“: Link „Suche wieder öffnen“ aus lastSearch.url, nur Airbnb-Suchadressen) [dc-task:1358501413]
+732. [x] 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S) Status: PR, erste Zeile unter „Was ist gespeichert?“ (getBytesInUse) [dc-task:3832835368]
+733. [x] 🟠 Preisverlauf als kleine Linie. (S) Status: PR, kleine Linie je Eintrag im Popup-Verlauf (nur Preise derselben Reise, ab zwei) [dc-task:0798531805]
 734. 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S)
 735. 🟠 Tabs mit Pfeiltasten bedienbar, `aria-controls` und `tabpanel`. (S)
 736. 🟠 Bilder mit `referrerpolicy="no-referrer"` laden. (S)
@@ -894,8 +894,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## K. Tests, CI, Code 📦
 743. 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S)
-744. 🟠 Test für `safeUrl` mit fremder Domain. (S)
-745. 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S)
+744. [x] 🟠 Test für `safeUrl` mit fremder Domain. (S) Status: PR, tests/dc-safe-url.test.js prüft safeUrl direkt mit fremden Domains [dc-task:2715371329]
+745. [x] 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S) Status: erledigt, bereits auf main (tests/scoring-share-link.test.js: Umlaute, ß und Emoji im Namen, hin und zurück) [dc-task:2455199543]
 746. [x] 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S) Status: erledigt, bereits auf main (tests/parse.test.js und tests/parse-rank-pool.test.js testen fromState mit selbst gebautem JSON) [dc-task:2160866164]
 747. [x] 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S) Status: erledigt, bereits auf main (areaFor: Koordinate und nichts gefunden in tests/rank-plugin.test.js, Name in tests/rank.test.js) [dc-task:0909948741]
 748. [x] 🟠 Tests für `tasteFrom` und `tasteScore`. (S) Status: erledigt, bereits auf main (tasteFrom heißt heute buildTaste; Tests in tests/rank.test.js, tests/r6-112-121.test.js, tests/parse-rank-pool.test.js) [dc-task:0815176391]

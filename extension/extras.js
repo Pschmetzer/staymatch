@@ -391,6 +391,14 @@
 
   // ---------- Alles auf einmal für die Unterkunftsseite ----------
   // sec: { desc, rules, amen, safety, host, book }  (reine Texte)
+  // R7-641: Mindestaufenthalt aus Hausregeln, Beschreibung oder Buchungsbereich (nur Angaben von 2 bis 30 Nächten)
+  function minNights(text) {
+    const m = S(text).match(/(?:mindestaufenthalt|mindestbuchung|mindestens|minimum stay|min(?:imum|\.)? of|séjour minimum|estancia mínima|soggiorno minimo)(?:\s+(?:von|of|beträgt|is|de|di))?[\s:]*(?<!\d)(\d{1,2})\s*(?:nächte|nachte|nights?|nuits?|noches?|notti)/i)
+      || S(text).match(/(?<!\d)(\d{1,2})[\s-]*(?:nächte|nights?)\s+(?:mindestaufenthalt|minimum)/i);
+    const n = m ? +m[1] : 0;
+    return n >= 2 && n <= 30 ? n : null;
+  }
+
   function roomExtras(sec = {}) {
     const all = [sec.desc, sec.rules, sec.amen].map(S).join('\n');
     const f = features(S(sec.amen) + '\n' + S(sec.desc));
@@ -399,7 +407,7 @@
     for (const k of ['camera', 'noiseSensor']) if (present(safety, FEATURES[k])) f[k] = true;
     return {
       features: f, kitchen: kitchenLevel(f, all), coffee: coffee(all),
-      deposit: deposit(all), extraGuest: extraGuestFee(all + '\n' + S(sec.book)), onSite: onSiteCosts(all), chores: checkoutChores(S(sec.rules) + '\n' + S(sec.desc)),
+      minNights: minNights(all + '\n' + S(sec.book)), deposit: deposit(all), extraGuest: extraGuestFee(all + '\n' + S(sec.book)), onSite: onSiteCosts(all), chores: checkoutChores(S(sec.rules) + '\n' + S(sec.desc)),
       fees: fees(sec.book), parking: parkingInfo(all), passRoom: PASS_ROOM.test(all), hostNear: HOST_NEAR.test(all), floors: FLOORS.test(all), loft: LOFT.test(all), openPool: OPEN_POOL.test(all), openBalcony: OPEN_BALCONY.test(all),
       seats: diningSeats(all), dishes: dishesFor(all), bedWidth: bedWidth(all), area: area(all) || sqft(all), floor: floorInfo(sec.desc),
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)), smokingOutside: SMOKING_OUTSIDE.test(S(sec.rules)),
@@ -582,7 +590,7 @@
       const md = String(ctx.checkin).slice(5, 10), nights = ctx.nights || 1;
       const end = new Date(Date.parse(ctx.checkin) + nights * 864e5).toISOString().slice(5, 10);
       const coversNye = md <= '12-31' && md >= '12-20' && end >= '01-01' && end <= '01-15';
-      if (coversNye) { const s = [ctx.noParties && tr('extras.nye.noParties'), x.deposit && tr('extras.depositShort', { amount: money(x.deposit.amount, x.deposit.currency) }), x.noVisitors && tr('extras.nye.noVisitors')].filter(Boolean); if (s.length) warn.push(tr('extras.nye.line', { list: jn(s) })); }
+      if (coversNye) { const s = [ctx.noParties && tr('extras.nye.noParties'), x.deposit && tr('extras.depositShort', { amount: money(x.deposit.amount, x.deposit.currency) }), x.noVisitors && tr('extras.nye.noVisitors'), x.minNights > 1 && tr('extras.nye.minNights', { n: x.minNights })].filter(Boolean); if (s.length) warn.push(tr('extras.nye.line', { list: jn(s) })); }
     }
     if ((ctx.nights || 0) >= 28) info.push(tr('extras.longStay'));
     const dl = ctx.lat != null && ctx.checkin ? dayLength(ctx.lat, ctx.checkin) : null;
@@ -731,12 +739,16 @@
   const night = (l, nights) => (l.priceImplausible ? null : R().perNight(l, nights));
   const PRIVATE = /privatzimmer|private room|chambre privée|habitación privada|camera privata/i;
 
+  // R7-41: „€“ dient nur zum Gruppieren; angezeigt wird die Währung nur, wenn mindestens eine Karte sie nennt
+  const shownCurrency = (list, cur) => (list.some(l => l.currency && curOf(l) === cur) ? cur : null);
+
   // Preisanker: günstigstes Zehntel, Median, teuerstes Zehntel pro Nacht
   function priceAnchor(list, ctx = {}) {
     const cur = mainCurrency(list);
     const v = list.filter(l => curOf(l) === cur).map(l => night(l, ctx.nights)).filter(x => x != null);
     if (v.length < 8) return null;
-    return { p10: qt(v, 0.1), median: med(v), p90: qt(v, 0.9), currency: cur, text: tr('extras.priceAnchor', { p10: money(qt(v, 0.1), cur), med: money(med(v), cur), p90: money(qt(v, 0.9), cur) }) };
+    const c = shownCurrency(list, cur);
+    return { p10: qt(v, 0.1), median: med(v), p90: qt(v, 0.9), currency: c, text: tr('extras.priceAnchor', { p10: money(qt(v, 0.1), c), med: money(med(v), c), p90: money(qt(v, 0.9), c) }) };
   }
   // Budget-Hebel: was brächten 10 % mehr Budget?
   function budgetLever(list, ctx = {}) {
@@ -912,7 +924,7 @@
     const sxx = pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0), sxy = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0);
     if (sxx < 0.01) return null;
     const per01 = sxy / sxx * 0.1;
-    return per01 >= 1 ? tr('extras.starPrice', { amount: money(per01, cur) }) : null;
+    return per01 >= 1 ? tr('extras.starPrice', { amount: money(per01, shownCurrency(list, cur)) }) : null;
   }
   // Gesamtpreis-Schalter: Airbnb zeigt Nachtpreise ohne Gebühren
   function totalSwitchHint(list, nights) {
@@ -1055,13 +1067,41 @@
   }
   // Merkliste eines Freundes (Text aus „Merkliste kopieren“): Unterkunfts-Ids einsammeln
   function friendIds(text) { return [...new Set([...S(text).matchAll(/\/(?:rooms\/(?:[a-z]+\/)?|luxury\/listing\/)(\d+)/g)].map(m => m[1]))]; }
+  // R7-645: aufeinanderfolgende gebuchte Etappen: passen Check-out, Fahrzeit und Check-in zusammen?
+  // Fahrzeit nur grob (Luftlinie × 1,3 bei 70 km/h). Ohne Zeiten in den Hausregeln kein Urteil.
+  const clock = h => `${Math.floor(h)}${h % 1 ? ':' + String(Math.round(h % 1 * 60)).padStart(2, '0') : ''}`;
+  const booked = items => (items || []).filter(i => i.booked).sort((a, c) => S(a.booked.checkin).localeCompare(S(c.booked.checkin)));
+  function stageLink(a, b) {
+    if (!a.booked?.checkout || a.booked.checkout !== b.booked?.checkin) return null;
+    const out = a.houseRules?.checkoutBy, from = b.houseRules?.checkinFrom ?? null;
+    let until = b.houseRules?.checkinUntil ?? null;
+    if (out == null || (from == null && until == null)) return null;
+    const closes = until; // Anzeige wie im Inserat; „16 bis 0 Uhr“ endet für den Vergleich am nächsten Tag
+    if (until != null && from != null && until <= from) until += 24;
+    const known = [a.lat, a.lon, b.lat, b.lon].every(Number.isFinite);
+    const drive = known ? Math.round(distM(a, b) * 1.3 / 70000 * 2) / 2 : null;
+    const arrive = out + (drive || 0);
+    // ohne Fahrzeit kein Urteil
+    const problem = drive == null ? null : arrive > (until ?? 24) ? 'late' : from != null && from - arrive >= 1 ? 'wait' : null;
+    const parts = [tr('extras.chain.out', { t: clock(out) }), drive == null ? tr('extras.chain.noDrive') : drive ? tr('extras.chain.drive', { h: sep(drive) }) : null,
+      from != null ? tr('extras.chain.in', { t: clock(from) }) : tr('extras.chain.until', { t: clock(closes) })].filter(Boolean);
+    const verdict = problem === 'late' ? tr('extras.chain.late', { t: clock(closes ?? 24) }) : problem === 'wait' ? tr('extras.chain.wait', { h: sep(Math.round((from - arrive) * 2) / 2) }) : drive == null ? '' : tr('extras.chain.ok');
+    return { problem, text: parts.join(', ') + (verdict ? ` (${verdict})` : '') };
+  }
+  function chainNotes(items) {
+    const b = booked(items);
+    return b.slice(1).map((next, n) => { const l = stageLink(b[n], next); return l?.problem ? `${n + 1} → ${n + 2}: ${l.text}` : null; }).filter(Boolean);
+  }
+
   // Gebuchte Etappen als Text: Reihenfolge, Daten, Preis pro Kopf, Storno-Kette, Wechselkosten (Reinigung)
   function tripsText(items) {
-    const b = (items || []).filter(i => i.booked).sort((a, c) => S(a.booked.checkin).localeCompare(S(c.booked.checkin)));
+    const b = booked(items);
     if (!b.length) return '';
     const lines = [tr('extras.trip.head')];
     let clean = 0, cleanCur = null, cleanN = 0;
     b.forEach((i, n) => {
+      const link = n ? stageLink(b[n - 1], i) : null;
+      if (link) lines.push('', tr('extras.chain.line', { x: link.text }));
       const k = i.booked, pp = k.total && k.people > 1 ? tr('extras.trip.pp', { amount: money(k.total / k.people, k.currency) }) : k.total ? ` · ${money(k.total, k.currency)}` : '';
       lines.push('', `${n + 1}. ${i.title || tr('extras.defaultTitle')}${i.locality ? ` (${i.locality})` : ''}`, `   ${tr('extras.trip.dates', { from: k.checkin || '?', to: k.checkout || '?' })}${pp}`,
         `   ${tr('extras.trip.cancel', { x: k.cancel ? (k.cancel !== 'ja' ? tr('extras.trip.freeUntil', { d: k.cancel }) : tr('extras.trip.free')) : tr('extras.trip.notFree') })}`);
@@ -1209,14 +1249,14 @@
   function lastYear(booked, cityPath, medNow, cur) {
     const city = decodeURIComponent(String(cityPath || '').split('/')[2] || '').split(/--|[–,]/)[0].replace(/-/g, ' ').trim().toLowerCase();
     if (!city || !medNow) return null;
-    const b = (booked || []).filter(i => i.booked && i.pricePerNight && String(i.city || i.locality || '').toLowerCase().replace(/-/g, ' ').includes(city) && (R().normCur(i.currency) || '€') === cur && i.booked.checkin)
+    const b = (booked || []).filter(i => i.booked && i.pricePerNight && String(i.city || i.locality || '').toLowerCase().replace(/-/g, ' ').includes(city) && (R().normCur(i.currency) || '€') === (cur || '€') && i.booked.checkin)
       .sort((x, y) => S(y.booked.checkin).localeCompare(S(x.booked.checkin)))[0];
     return b ? tr('extras.lastYear', { ci: b.booked.checkin, p: money(b.pricePerNight, b.currency), m: money(medNow, cur) }) : null;
   }
 
   root.StayMatchExtras = {
     claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, locationClaim, hostReviewCount, hostRating, cancelTradeoff, lastYear,
-    linkCheck, friendIds, tripsText, storageSummary,
+    linkCheck, friendIds, tripsText, chainNotes, storageSummary,
     priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, planB, soloAlternative, outlierPick, stopPaging, mapCorner,
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
     advanceText, parseStays, payBy,

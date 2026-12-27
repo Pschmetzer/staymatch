@@ -97,6 +97,28 @@
   // ---------- Termin-Umfrage (IDEEN 243) ----------
   const day = d => new Intl.DateTimeFormat(en ? 'en-GB' : 'de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
 
+  // Kalenderansicht (IDEEN 484): wie viele je Nacht können; der beste Zeitraum ist umrandet
+  function calendarView(best) {
+    const months = C.calendar(plan.people.map(p => p.free || []));
+    if (!months.length) return null;
+    const total = plan.people.length, fmt = (d, o) => new Intl.DateTimeFormat(en ? 'en-GB' : 'de-DE', { ...o, timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
+    const weekdays = [1, 2, 3, 4, 5, 6, 7].map(n => fmt(`2024-01-0${n}`, { weekday: 'short' })); // 1.1.2024 war ein Montag
+    const cell = d => {
+      const n = d.who.length, names = d.who.map(i => nameOf(plan.people[i])).join(', ');
+      const info = n ? `${n}/${total} ${say('können', 'can go')}: ${names}` : say('niemand eingetragen', 'nobody entered');
+      const cls = [n && (n === total ? 'all' : n * 2 >= total ? 'most' : 'few'), best && d.date >= best.start && d.date < best.end && 'best'].filter(Boolean).join(' ');
+      return h('td', { class: cls || false, title: info }, h('span', { 'aria-hidden': 'true' }, String(+d.date.slice(8))), n ? h('small', { 'aria-hidden': 'true' }, `${n}/${total}`) : null,
+        h('span', { class: 'sr' }, `${fmt(d.date, { day: 'numeric', month: 'long' })}: ${info}`));
+    };
+    return h('div', { class: 'cal' }, months.map(m => {
+      const cells = [...Array(m.lead).fill(null), ...m.days], weeks = [];
+      for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+      return h('table', {}, h('caption', {}, fmt(m.month + '-01', { month: 'long', year: 'numeric' })),
+        h('thead', {}, h('tr', {}, weekdays.map(w => h('th', { scope: 'col' }, w)))),
+        h('tbody', {}, weeks.map(w => h('tr', {}, w.map(d => (d ? cell(d) : h('td', {})))))));
+    }), h('p', { class: 'hint' }, say('Je kräftiger ein Tag, desto mehr können in dieser Nacht. Umrandet: der beste Zeitraum. Die Zahl zeigt, wie viele können.', 'The stronger the colour, the more people can stay that night. Outlined: the best period. The number shows how many can.')));
+  }
+
   sections.push({
     id: 'termin', title: say('Termin: wann können alle?', 'Dates: when can everyone?'),
     form(el) {
@@ -113,6 +135,8 @@
     },
     out(el) {
       const windows = C.dateWindows(plan.people.map(p => p.free || []), plan.poll.nights, plan.poll.prices);
+      const cal = calendarView(windows[0]);
+      if (cal) el.append(cal);
       if (!windows.length) { el.append(say('Noch kein Zeitraum, der lang genug ist.', 'No period long enough yet.')); return; }
       const most = windows[0].who.length;
       const priced = windows.filter(w => w.price && w.who.length === most).sort((a, b) => a.price - b.price)[0];

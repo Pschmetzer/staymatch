@@ -20,6 +20,11 @@
     ? t('rank.area.between', { a: area.border[0].name, at: area.border[0].total, b: area.border[1].name, bt: area.border[1].total })
     : t('rank.area.border');
   const NAME_MAX_M = 30000; // Namensabgleich: weiter weg als das ist es eine andere Stadt
+  // Weiter als 1,5 km von jedem bewerteten Viertel? Nur mit Koordinaten auf beiden Seiten, sonst wäre der Hinweis geraten.
+  const outsideAreas = (listing, areas) => {
+    const at = (areas || []).filter(a => a && Number.isFinite(a.lat) && Number.isFinite(a.lon));
+    return listing?.lat != null && listing.lon != null && at.length > 0 && at.every(a => distM(listing, a) > RADIUS.match);
+  };
   // Viertel-Wert: nächstes Viertel aus dem Viertel-Finder (Koordinaten), sonst Namensabgleich.
   // Namensabgleich: genau gleicher Name zuerst; Teilnamen nur als ganze Wörter und nur mit ≥ 4 Zeichen
   // ("sant" trifft nicht "santa"). Ein Teilname-Treffer zählt direkt, mehrere gelten als "ungefähr" (Mittelwert).
@@ -230,6 +235,24 @@
     return ctx.budget || null;
   }
 
+  // R7-642: Budget-Topf über Etappen. pot = { total (€), nights, from (YYYY-MM-DD) }; gebucht = Etappen ab „from“.
+  // Was in früheren Etappen übrig blieb (oder fehlt), verteilt sich auf die restlichen Nächte.
+  // Die gesuchte Etappe selbst (gleiche Anreise) zählt nicht als ausgegeben. null: Topf gilt hier nicht.
+  function potBudget(pot, items, { checkin, nights } = {}) {
+    if (!(pot?.total > 0 && pot.nights > 0 && nights > 0) || !checkin || (pot.from && checkin < pot.from)) return null;
+    let spent = 0, booked = 0, unknown = 0;
+    for (const { booked: b } of items || []) {
+      if (!b || !b.checkin || b.checkin === checkin || (pot.from && b.checkin < pot.from)) continue;
+      const eur = b.total > 0 && b.nights > 0 ? convertCurrency(b.total, b.currency || '€', '€') : null;
+      if (eur == null) { unknown++; continue; }
+      spent += eur; booked += b.nights;
+    }
+    const rest = pot.total - spent, restNights = pot.nights - booked;
+    if (restNights <= 0 || rest <= 0) return { budget: null, rest: Math.round(rest), saved: 0, unknown };
+    return { budget: Math.round(rest / restNights * Math.min(nights, restNights)), rest: Math.round(rest),
+      saved: Math.round(pot.total / pot.nights * booked - spent), unknown };
+  }
+
   // Personenzahl: Wert auf der Airbnb-Seite (ctx.adults) hat Vorrang vor der Gruppe, Abweichung wird gemeldet
   function resolvePeople(ctx) {
     const trip = ctx.people || null, adults = ctx.adults || null;
@@ -304,6 +327,25 @@
       ...kindProfile(liked),
       ...dislikeProfile(items, liked),
     };
+  }
+
+  // R7-650: gelernte Schlüsse, die du im Popup gestrichen hast ('price', 'rating', 'kind', 'lux', 'dislike'), zählen nicht
+  function dropTaste(taste, off) {
+    if (!taste || !off?.length) return taste;
+    const out = { ...taste }, has = k => off.includes(k);
+    if (has('price')) out.avgPricePerNightByCurrency = {};
+    if (has('rating')) out.minRating = null;
+    if (has('kind')) out.kinds = {};
+    if (has('lux')) out.luxShare = 0;
+    if (has('dislike')) for (const k of ['dislikedLocalities', 'dislikedPricePerNightByCurrency', 'dislikedKinds']) delete out[k];
+    return out;
+  }
+  // Was das Profil über die Art weiß (dieselben Schwellen wie in kindScore)
+  function learnedKinds(taste) {
+    const k = taste?.kinds || {}, known = Object.values(k).reduce((a, b) => a + b, 0);
+    if (!known) return [];
+    const rooms = (k.room || 0) / known;
+    return [rooms >= 0.6 ? 'room' : rooms <= 0.4 ? 'whole' : null, ...['villa', 'loft'].filter(g => (k[g] || 0) / known >= 0.3)].filter(Boolean);
   }
 
   // R7-574: Geschmack eines Partners aus dessen JSON-Export. Nur 👍 und nur die Felder, die buildTaste liest.
@@ -672,7 +714,7 @@
     // Preis: Beschriftung je nach Gesamt- oder Nachtpreis; Pro-Kopf immer auf die Reisesumme bezogen
     if (l.totalPrice != null) {
       // R7: ohne gelesene Währung keine erfundene „€“-Angabe
-      const M = v => money(v, l.currency), pp = people > 1 && total != null ? Math.round(total / people) : null;
+      const M = v => money(v, l.currency), pp = people > 1 && total != null ? fmtNum(total / people) : null;
       const unsure = l.multiUnit ? t('rank.price.unsure') : '';
       const nightLabel = total != null ? t('rank.price.nightTotal', { p: M(l.totalPrice), approx: estimate != null ? '≈ ' : '', t: M(Math.round(total)) }) : t('rank.price.night', { p: M(l.totalPrice) });
       if (l.monthly) {
@@ -830,8 +872,15 @@
     const pn = l => { const v = perNight(l, ctx.nights); return v == null ? Infinity : v; };
     // R6-126: danach Note × Anzahl, zuletzt die Id: die Reihenfolge der Sammlung (je nach geöffneter Seite) entscheidet nichts
     const proof = l => (l.rating || 0) * (l.reviewCount || 0);
-    return markTwins(norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2), hotel: hotelInfo(l) } }))
+    const sorted = markTwins(norm.map(l => ({ ...l, rank: { ...scoreListing(l, ctx2), luxury: luxuryInfo(l, ctx2), hotel: hotelInfo(l) } }))
       .sort((a, b) => b.rank.score - a.rank.score || (wantsLux ? b.rank.luxury.level - a.rank.luxury.level : pn(a) - pn(b)) || proof(b) - proof(a) || String(a.id).localeCompare(String(b.id))), ctx.nights);
+    // R7-649: Stammwohnung. Sie steht oben, egal wie ihr Passt-Wert ist (der bleibt unverändert)
+    const at = ctx.homeId ? sorted.findIndex(l => String(l.id) === String(ctx.homeId)) : -1;
+    if (at < 0) return sorted;
+    const [home] = sorted.splice(at, 1);
+    home.rank.home = true;
+    home.rank.why = [t('rank.home'), ...home.rank.why];
+    return [home, ...sorted];
   }
 
   // IDEEN 826: Dieselbe Wohnung mehrfach eingestellt = fast gleiche Lage und mindestens eine gleiche Bilddatei,
@@ -996,7 +1045,7 @@
 
   root.StayMatchRank = {
     convertCurrency,
-    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, borderText, ratingScore, experiencedHost, isScamWarning, bayesStars, PRICE_OK, priceScore, bedScore, couplesGap, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, unfitShort, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, outsideAreas, borderText, ratingScore, experiencedHost, isScamWarning, bayesStars, PRICE_OK, priceScore, bedScore, couplesGap, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
+    weightsFor, buildTaste, dropTaste, learnedKinds, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, potBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, unfitShort, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
