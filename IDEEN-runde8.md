@@ -112,7 +112,7 @@ Legende:
 9. B8 (Offline-App) [x] schon auf main (siehe B8 oben: `web/sw.js`, `web/manifest.webmanifest`, Test `pwa`), kein eigener Code. [dc-task:2953894668]
 10. B4 (Konfidenz je Viertel) [x] schon auf main (siehe B4 oben: `confidence` in `web/scoring.js`, Test `r10-viertel-features`), kein eigener Code. [dc-task:3175017272]
 11. C1 (neue Städte, mit Hinweis aus C2) [x] Status: PR #390 (Städte geladen oder vorgemerkt, C2 dort als überholt verworfen; fehlende Daten holt nach dem Merge der nächtliche Abruf), kein eigener Code. [dc-task:3919387494]
-12. E5 (Manifest-Ausschluss)
+12. E5 (Manifest-Ausschluss) [x] war bis auf `/account?…` schon auf main (siehe E5 oben); diese Lücke ist mit `https://*/account?*` geschlossen, Test `ext-g9-manifest`. [dc-task:1371380635]
 13. F1 (Playwright-Smoke mit CSP)
 14. A5 (Tags je Unterkunft)
 15. B3 (Sensitivitätsanzeige)
