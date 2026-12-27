@@ -2,6 +2,7 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    '🤫 Gruppendruck? Wünsche verdeckt eingeben': '🤫 Peer pressure? Enter wishes secretly',
     'Profil übernehmen': 'Use this profile',
     '🏠 Statt Typ wählen: Lieblingsviertel zu Hause': '🏠 Instead of a type: favourite neighbourhood at home',
     'Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus die Wünsche ab. Fehlt deine Stadt: einmal dort suchen und beim Viertel auf „Mein Viertel zu Hause“ tippen.': 'Everyone names their favourite neighbourhood at home and StayMatch derives their wishes from it. City missing? Search it once and tap “My neighbourhood at home” on the neighbourhood.',

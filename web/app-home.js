@@ -103,7 +103,9 @@
   const box = el('details', { id: 'homeBox' }, el('summary', { textContent: t('🏠 Statt Typ wählen: Lieblingsviertel zu Hause') }),
     el('p', { className: 'hint', textContent: t('Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus die Wünsche ab. Fehlt deine Stadt: einmal dort suchen und beim Viertel auf „Mein Viertel zu Hause“ tippen.') }),
     line(t('Wer?'), person), line(t('Stadt zu Hause'), homeCity), line(t('Viertel'), homeArea), apply, homeMsg);
-  $('people').after(box);
+  // Geheime Wünsche (IDEEN 790): eigene Seite, damit nirgends Werte je Person stehen
+  const secret = el('p', { className: 'hint' }, el('a', { href: root.StayMatchI18n.lang() === 'en' ? '/geheim?lang=en' : '/geheim', textContent: t('🤫 Gruppendruck? Wünsche verdeckt eingeben') }));
+  $('people').after(box, secret);
 
   function fillPeople() {
     const keep = person.value;

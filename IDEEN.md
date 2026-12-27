@@ -946,7 +946,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 787. [x] 🟢 **Viertel-Zwilling:** „Gràcia ist wie Prenzlauer Berg“. Vergleich mit einem Viertel der eigenen Stadt anhand derselben Werte. (M) Status: PR (web/app-home.js: Auswahl „Vergleichen mit Vierteln eurer Stadt“, Städte aus web/twins.json) [dc-task:0434268424]
 788. [x] 🟢 **Heimat-Eichung:** Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus das Profil ab, statt einen Typ zu wählen. (M) Status: PR (web/app-home.js: „Statt Typ wählen: Lieblingsviertel zu Hause“) [dc-task:2300804460]
 789. ✅ 🟢 **Teufelsadvokat:** Zu jedem Top-Viertel der größte Nachteil in einem Satz („wenig Grün“, „weit zur Bahn“). (S)
-790. 🟢 **Geheime Wünsche:** Jede Person gibt ihre Vorlieben verdeckt ein, nur das Gruppenergebnis wird gezeigt. Gegen Gruppendruck. (M)
+790. [x] 🟢 **Geheime Wünsche:** Jede Person gibt ihre Vorlieben verdeckt ein, nur das Gruppenergebnis wird gezeigt. Gegen Gruppendruck. (M) Status: PR (web/geheim.html, /geheim: verdeckte Eingabe je Person, nur Viertel und Gruppenwert; verlinkt im Viertel-Finder) [dc-task:2582568457]
 791. 🟢 **Joker:** Jede Person darf genau ein Viertel einmal streichen. (S)
 792. 🟢 **Entscheidungs-Frist** im Link („Bitte bis Freitag eintragen“), mit Countdown. (S)
 793. [x] 🟢 **Roadtrip:** Mehrere Städte nacheinander (2 Nächte Lissabon, 3 Porto), Viertel je Stopp. (M) Status: PR – Abschnitt „Roadtrip“ auf /planen: Etappen mit Daten, Viertel-Vorschlag je Stopp (vorab geladene Städte), Links zu Viertel-Finder und Suche [dc-task:2617900548]
