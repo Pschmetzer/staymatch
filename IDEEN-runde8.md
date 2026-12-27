@@ -111,7 +111,7 @@ Legende:
 8. A27 (Hinweise für weitere Sprachen) [x] schon auf main (siehe A27 oben: FR, ES, IT, NL, PL in `extension/hints.js`, Test `r9-hints-i18n`), kein eigener Code. [dc-task:4286598087]
 9. B8 (Offline-App) [x] schon auf main (siehe B8 oben: `web/sw.js`, `web/manifest.webmanifest`, Test `pwa`), kein eigener Code. [dc-task:2953894668]
 10. B4 (Konfidenz je Viertel) [x] schon auf main (siehe B4 oben: `confidence` in `web/scoring.js`, Test `r10-viertel-features`), kein eigener Code. [dc-task:3175017272]
-11. C1 (neue Städte, mit Hinweis aus C2)
+11. C1 (neue Städte, mit Hinweis aus C2) [x] Status: PR #390 (Städte geladen oder vorgemerkt, C2 dort als überholt verworfen; fehlende Daten holt nach dem Merge der nächtliche Abruf), kein eigener Code. [dc-task:3919387494]
 12. E5 (Manifest-Ausschluss)
 13. F1 (Playwright-Smoke mit CSP)
 14. A5 (Tags je Unterkunft)
