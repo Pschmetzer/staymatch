@@ -18,6 +18,10 @@ test('prefetch --dry-run: Bericht, keine Änderung an web/data, Pause zwischen d
     const real = global.setTimeout;
     global.setTimeout = (fn, ms, ...a) => { if (ms >= 1000) console.log('PAUSE ' + ms); return real(fn, 0, ...a); };
     global.fetch = async (url, o) => {
+      // Höhenkacheln: flaches Gelände (die Städte haben die Spalte slope, ohne Höhen bräche der Lauf ab)
+      if (String(url).endsWith('.hgt.gz')) return { ok: true, status: 200, arrayBuffer: async () => require('node:zlib').gzipSync(Buffer.alloc(1201 * 1201 * 2)) };
+      // Sonst nur die Hauptabfrage beantworten: Grenze und Zusatzdaten dürfen ausfallen, ohne den Lauf zu kippen
+      if (!o || !String(o.body).startsWith('data=' + encodeURIComponent('[out:csv'))) return { ok: false, status: 500, text: async () => '' };
       const [s, w, n, e] = decodeURIComponent(o.body).match(/\\((-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+)\\)/).slice(1).map(Number);
       const row = i => C.FIELDS.map(f => f === 'lat' ? (s + n) / 2 : f === 'lon' ? (w + e) / 2 : f === 'amenity' ? 'cafe' : f === 'name' ? 'Cafe ' + i : '').join('\\t');
       const text = '@lat\\n' + Array.from({ length: 300 }, (_, i) => row(i)).join('\\n') + '\\nkaputt\\n';
@@ -27,7 +31,8 @@ test('prefetch --dry-run: Bericht, keine Änderung an web/data, Pause zwischen d
   const snapshot = () => [...fs.readdirSync(data).map(f => path.join(data, f)), path.join(root, 'scripts', 'cities.json')]
     .map(f => f + '\n' + fs.readFileSync(f, 'utf8'));
   const before = snapshot();
-  const r = spawnSync(process.execPath, ['--require', preload, path.join(root, 'scripts', 'prefetch-cities.mjs'), '--dry-run', '--force', 'salzburg', 'palma'], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['--require', preload, path.join(root, 'scripts', 'prefetch-cities.mjs'), '--dry-run', '--force', 'salzburg', 'palma'],
+    { encoding: 'utf8', env: { ...process.env, TMPDIR: dir } }); // Kachel-Zwischenspeicher nicht im echten Temp-Ordner
   fs.rmSync(dir, { recursive: true, force: true });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /\| salzburg \|[\s\S]*\| palma \|/);

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title data-i18n="review.title">StayMatch: Bewertungs-Helfer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{max-width:640px;margin:24px auto;padding:0 16px;overflow-wrap:anywhere;font:15px/1.5 system-ui;color:#1d1d1f;background:#fff}
+h1{font-size:20px;margin:0 0 2px} .muted{color:#6b6b70;font-size:13px} [hidden]{display:none!important}
+label{display:block;margin-top:12px} select,textarea,button{font:inherit;color:inherit;background:transparent;border:1px solid #ccc;border-radius:8px;padding:6px 10px;max-width:100%}
+textarea{width:100%;box-sizing:border-box} button{margin:12px 6px 0 0;cursor:pointer}
+ul{list-style:none;padding:0;margin:4px 0} li{display:flex;gap:8px;align-items:baseline;border-top:1px solid #d8d6d0;padding:6px 0} li span{flex:1;min-width:0}
+:focus-visible{outline:2px solid #5b47d6;outline-offset:2px}
+@media (prefers-color-scheme: dark){body{background:#1e1e22;color:#f2f2f4}.muted{color:#a0a0a8}li,select,textarea,button{border-color:#45454c}option{background:#1e1e22}}
+</style></head>
+<body>
+<h1 data-i18n="review.head">Bewertungs-Helfer</h1>
+<p class="muted" data-i18n="review.intro">Aus deinen Notizen wird ein Entwurf für die Airbnb-Bewertung. Nichts wird gesendet; du prüfst den Text und fügst ihn selbst ein.</p>
+<p class="muted" id="empty" data-i18n="review.empty" hidden>Noch keine Unterkunft mit Notiz. Schreib auf der Unterkunftsseite eine Notiz oder markiere sie als gebucht.</p>
+<form id="form" novalidate hidden>
+<label><span data-i18n="review.stay">Unterkunft</span><br><select id="stay"></select></label>
+<label><span data-i18n="review.notes">Deine Notizen, eine Sache je Zeile</span><br><textarea id="notes" rows="6"></textarea></label>
+<p class="muted" data-i18n="review.pick">Was gehört in die Bewertung? Zeilen auf „weglassen“ erscheinen nicht.</p>
+<ul id="lines"></ul>
+<label><span data-i18n="review.overall">Gesamteindruck</span><br><select id="overall"></select></label>
+<label><span data-i18n="review.lang">Sprache der Bewertung</span><br><select id="lang"><option value="de" data-i18n="review.lang.de">Deutsch</option><option value="en" data-i18n="review.lang.en">Englisch</option></select></label>
+<label><input type="checkbox" id="again"> <span data-i18n="review.again">Satz „Wir würden wieder buchen“ anhängen</span></label>
+<button type="submit" data-i18n="review.make">Entwurf erstellen</button>
+<label><span data-i18n="review.draft">Entwurf</span><br><textarea id="draft" rows="8"></textarea></label>
+<button type="button" id="copy" data-i18n="review.copy">Kopieren</button>
+<p class="muted" id="info" role="status"></p>
+</form>
+<script src="core.js"></script>
+<script src="i18n.js"></script>
+<script src="strings.js"></script>
+<script src="review.js"></script>
+</body></html>

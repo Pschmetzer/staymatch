@@ -1,0 +1,5 @@
+# Änderungen an diesen Pfaden brauchen das Review der Inhaberin bzw. des Inhabers.
+# Zur Pflicht wird das erst mit einem Ruleset auf main ("Require review from Code Owners").
+/.github/workflows/ @Pschmetzer
+/shared/ @Pschmetzer
+/web/data/ @Pschmetzer

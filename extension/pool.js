@@ -10,7 +10,7 @@
   const PAGING = [...MAP_PARAMS, 'items_offset', 'cursor', 'pagination_search', 'section_offset', 'federated_search_session_id', 'search_type',
     'screen_size', 'page', 'federated_search_id', 'tab_id', 'source', 'search_mode', 'bbox', '_set_bev_on_new_domain'];
   const KEEP = ['id', 'title', 'kind', 'locality', 'rating', 'reviewCount', 'totalPrice', 'currency', 'isTotal',
-    'lat', 'lon', 'multiUnit', 'beds', 'bedrooms', 'baths', 'badges', 'pro', 'sleeps', 'priceWord', 'isNew', 'priceStale', 'image', 'images', 'propertyId', 'discounted', 'nightPrice', 'allTotal', 'feesIncluded', 'bedKinds', 'wishlisted', 'monthly', 'maxGuests'];
+    'lat', 'lon', 'multiUnit', 'beds', 'bedrooms', 'baths', 'badges', 'pro', 'sleeps', 'priceWord', 'isNew', 'priceStale', 'image', 'images', 'propertyId', 'discounted', 'nightPrice', 'allTotal', 'feesIncluded', 'bedKinds', 'wishlisted', 'monthly', 'maxGuests', 'deal'];
 
   function poolKey(url) {
     const u = new URL(url);
@@ -45,5 +45,21 @@
     return { key, at: now, pages, items, ...(p.hidden?.length ? { hidden: p.hidden } : {}) }; // R6-65: ausgeblendete bleiben, solange die Sammlung lebt
   }
 
-  root.StayMatchPool = { poolKey, pageOf, mergePool, TTL, MAX, MAP_PARAMS };
+  // Preisniveau je Viertel (IDEEN 434): Nachtpreise der gesehenen Suchtreffer mit Lage, je Unterkunft nur der neueste.
+  // store: { id: [lat, lon, preis, währung, zeit] }. Unsichere Preise (monatlich, alt, unklare Einheit) zählen nicht.
+  const PRICE_TTL = 180 * 864e5, PRICE_MAX = 600;
+  function mergePrices(store, listings, nights, now = Date.now()) {
+    const out = {};
+    for (const [id, e] of Object.entries(store || {})) if (Array.isArray(e) && now - e[4] < PRICE_TTL) out[id] = e;
+    for (const l of listings) {
+      if (!l.id || !Number.isFinite(l.lat) || !Number.isFinite(l.lon) || !(l.totalPrice > 0) || l.monthly || l.priceStale || l.priceWord === false) continue;
+      const night = l.isTotal ? (nights > 0 ? l.totalPrice / nights : null) : l.totalPrice;
+      if (night != null) out[l.id] = [+l.lat.toFixed(3), +l.lon.toFixed(3), Math.round(night), l.currency || '€', now];
+    }
+    const ids = Object.keys(out);
+    if (ids.length > PRICE_MAX) for (const id of ids.sort((a, b) => out[a][4] - out[b][4]).slice(0, ids.length - PRICE_MAX)) delete out[id];
+    return out;
+  }
+
+  root.StayMatchPool = { mergePrices, PRICE_MAX, poolKey, pageOf, mergePool, TTL, MAX, MAP_PARAMS };
 })(typeof window !== 'undefined' ? window : globalThis);

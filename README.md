@@ -8,7 +8,9 @@
 
 Your helper for finding the right Airbnb faster. The Chrome extension scores every listing on the Airbnb search page by budget, honest star ratings and your wishes (entire place, Superhost, quiet …) and shows the **top 3 with reasons**. Optionally, the neighbourhood finder first picks the area that suits you. On top of that you get history, 👍/👎, notes and review keywords. Groups work too: the least satisfied person counts.
 
-**Live:** https://staymatch.pro · Concept and roadmap: [KONZEPT.md](KONZEPT.md) (German)
+**Live:** https://staymatch.pro · [Roadmap](ROADMAP.md) · [Concept](KONZEPT.md) (both German)
+
+**Our promise:** the ranking stays free, with no ads and no paid placement.
 
 ## How it works
 1. **Directly:** Open an Airbnb search and choose your budget per night and wishes in the StayMatch panel (entire place, no commercial hosts, Superhost, 20+ reviews, quiet/clean/Wi-Fi).
@@ -16,9 +18,10 @@ Your helper for finding the right Airbnb faster. The Chrome extension scores eve
 3. The extension scores every listing on the page (stars with a Bayesian average, price vs. budget, your wishes, the neighbourhood if known, beds for groups) and shows the **top 3 with reasons**. On a listing page it warns you when reviews contradict your wishes. When you page through results, listings from all pages are collected and the top 3 cover everything you have seen; a compare table and “copy top 3” help you decide. The extension runs in desktop Chrome only; the neighbourhood finder also works on mobile.
 
 ## Features
-- **Extension:** options page (panel side, import, export, delete), toolbar badge with the number of matches, “since your last visit” (new, cheaper and vanished results), reminder before free cancellation ends with `.ics` export, a movable and dockable panel, labels per listing (“plan A/B”), a compare table for 2 to 4 listings, wishlist reading, top 3 as a printable page.
+- **Extension:** options page (panel side, import, export, delete), toolbar badge with the number of matches, “since your last visit” (new, cheaper and vanished results), reminder before free cancellation ends with `.ics` export, a movable and dockable panel, price history per city from your own searches, labels per listing (“plan A/B”), a compare table for 2 to 4 listings, wishlist reading, top 3 as a printable page.
 - **Neighbourhood finder:** 18 cities prefetched (data from OpenStreetMap), and **offline** afterwards (installable web app with a service worker). Deep link `?t=party,chill&w=luxury` for trip types and wishes, confidence per neighbourhood, a note on how stable first place is, a quiet type, walking time, a shareable image card.
 - **Group voting:** travel companions send their wishes as a link (in the `#p=` part of the address); there is no server and nothing is uploaded.
+- **Trip planner:** [staymatch.pro/planen](https://staymatch.pro/planen): date poll, who sleeps where, fair rent split, shared costs, budget per person, meeting point, tasks and packing list. Stays in the browser, shared as a link.
 - **City comparison:** [staymatch.pro/en/compare](https://staymatch.pro/en/compare) (German: `/vergleich`) scores all prefetched cities with your wishes and shows the best neighbourhood per city.
 - **City pages:** [staymatch.pro/en/cities](https://staymatch.pro/en/cities) (German: `/staedte`) with a profile, the best neighbourhoods per trip type and how it was calculated, without tracking.
 - **Widget for travel blogs:** embed the score of one neighbourhood (prefetched cities only). `t` (e.g. `party`, `chill`, `quiet`), `lang=en` and `theme=dark` are optional.
@@ -40,7 +43,11 @@ Download as ZIP: https://staymatch.pro/staymatch-plugin.zip (built on deploy, lo
 2. Turn on **Developer mode** (top right)
 3. **Load unpacked** → select the `extension/` folder
 
+**Edge:** loads the Chrome package unchanged. **Firefox (untested in a real Firefox):** `sh scripts/build-firefox.sh` builds `dist/staymatch-firefox.zip`.
+
 **Safari (macOS, iPhone, iPad), experimental:** `sh scripts/build-safari.sh` (macOS with Xcode) generates an Xcode project in `dist/safari/`. Status and open points: [docs/handy-browser.md](docs/handy-browser.md).
+
+The JSON export (`staymatch.json`) is an open format for other tools and scripts, described as JSON Schema in [extension/merkliste.schema.json](extension/merkliste.schema.json).
 
 All data stays local in `chrome.storage.local`. The extension only reads pages you open yourself: no fetching of Airbnb pages or data, no background crawling, no intercepting of network traffic. The only network requests are the preview images of the top 3 in the panel, loaded from Airbnb’s image server without a referrer.
 
@@ -56,8 +63,8 @@ npm ci --prefix tests              # once: test tools (npm test stops without js
 npm test                             # tests
 npm run check                        # all checks (syntax, HTML, sizes, city data, links, ZIP)
 node scripts/sync-core.mjs           # copy shared/ to web/ and extension/ (after changing the core)
-./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional)
+./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional); stops while the legal notice contains “TODO Nutzer”
 node scripts/prefetch-cities.mjs [city ...]   # prefetch city data (web/data/), see CONTRIBUTING.md
 node scripts/build-city-pages.mjs    # regenerate city pages (DE/EN), overviews and sitemap
 ```
-Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Security: [SECURITY.md](SECURITY.md)
+Contributing: [CONTRIBUTING.en.md](CONTRIBUTING.en.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Security: [SECURITY.md](SECURITY.md)

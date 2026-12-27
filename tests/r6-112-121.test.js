@@ -74,7 +74,7 @@ test('R6-119: 👎-Viertel, -Preisband und -Art ziehen ab', () => {
 
 test('R6-119: Unterkunftsseite merkt sich die Art', { skip }, async () => {
   const chrome = chromeMock();
-  const { doc } = makePage({ body: '<meta property="og:title" content="Loft in Gràcia · ★4,9">' + room('Schön.'), url: ROOM_URL, chrome });
+  const { doc } = makePage({ body: '<meta property="og:title" content="Loft in Gràcia · ★4,9"><script type="application/ld+json">{"aggregateRating":{"ratingValue":"4.9","ratingCount":12}}</script>' + room('Schön.'), url: ROOM_URL, chrome });
   await until(() => shadow(doc, 'sm-room')?.querySelector('.box'));
   assert.equal(chrome.data['l:12345'].kind, 'Loft in Gràcia');
 });

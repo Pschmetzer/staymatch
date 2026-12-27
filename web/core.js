@@ -6,10 +6,10 @@
 (function (root) {
   // @web-only-start
   // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare. Namen und Symbol stehen nur hier (R6-242):
-  // label = was jemandem wichtig ist („Chillen“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
+  // label = was jemandem wichtig ist („Chill“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
   const CATEGORIES = {
     party: { label: 'Barszene', short: 'Bars', icon: '🍸', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'biergarten']] },
-    chill: { label: 'Chillen', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
+    chill: { label: 'Chill', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
     sights: { label: 'Sightseeing', short: 'Sehenswürdigkeiten', icon: '🏛️', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
     food: { label: 'Essen', short: 'Restaurants', icon: '🍝', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
     transit: { label: 'ÖPNV', short: 'Stationen', icon: '🚇', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
@@ -45,11 +45,13 @@
     nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0, clubs: 0.4, daily: 0 } },
     earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0, clubs: -0.3, daily: 0 } },
     backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
+    // IDEEN 426: Wohnviertel statt Hotspot; dazu der Hotspot-Abzug in scoring.js
+    locals: { label: '🏘️ Locals', w: { party: 0.2, chill: 0.6, sights: 0, food: 0.7, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0.8 } },
     luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8, clubs: -0.2, daily: 0 } },
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
-  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry']];
+  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'library'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water'], ['tourism', 'apartment'], ['tourism', 'guest_house'], ['tourism', 'hotel']];
   // @web-only-end
 
   // Radien in Metern
@@ -85,14 +87,16 @@
 
   const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
   // OSM-Schlüssel der Abfrage in fester Reihenfolge, mit Elementtyp. Die Werte kommen aus CATEGORIES.
-  const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'nwr'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr']];
-  const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter'];
+  const OSM_KEYS = [['amenity', 'nwr'], ['leisure', 'nwr'], ['tourism', 'nwr'], ['historic', 'nwr'], ['natural', 'nwr'], ['railway', 'node'], ['public_transport', 'node'], ['shop', 'nwr'], ['highway', 'nwr'], ['playground', 'nwr']];
+  const PLACE_TYPES = ['suburb', 'neighbourhood', 'quarter', 'borough'];
+  // R6-324: Boroughs (London, New York) sind viel größer als ein Viertel; sie zählen nur, wenn es sonst weniger als so viele gibt
+  const FEW_AREAS = 10;
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'wikidata', 'name:de', 'name:en', 'fee', 'stars'];
   const FILE_VERSION = 2; // höchstes Format (Feld v) der Dateien in web/data/, das fileRows/fileTags lesen können
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['wheelchair', 'dog', 'name:de', 'name:en'];
+  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'name:de', 'name:en', 'fee', 'playground', 'stars'];
 
   // @web-only-end
   function distM(a, b) {
@@ -104,6 +108,17 @@
 
   // @web-only-start
   // Parks, Gärten und Strände liegen in OSM oft in Teilflächen: gleicher Name bis 400 m ist ein Ort (R6-228)
+  // Hat der Ort (an irgendeinem Tag) mindestens bis 2 Uhr offen? Grobe Auswertung von opening_hours: rund um die Uhr
+  // oder eine Spanne, die nach Mitternacht frühestens um 2 Uhr (höchstens 9 Uhr) endet, auch als „26:00“ geschrieben.
+  function opensLate(hours) {
+    const s = String(hours || '');
+    if (/^\s*24\/7/.test(s)) return true;
+    for (const m of s.matchAll(/(\d{1,2}):\d{2}\s*-\s*(\d{1,2}):\d{2}/g)) {
+      const from = +m[1], to = +m[2];
+      if (to >= 26 || (to >= 2 && to <= 9 && to < from) || (from === 0 && to === 24)) return true;
+    }
+    return false;
+  }
   const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
   // Private und Schulgärten sind kein Ort zum Chillen (R6-229); garden:type ist nur dort bekannt, wo die Quelle es liefert
   const PRIVATE_GARDEN = /privat|priv[ée]e?s?(?![a-z])|privad[oa]|\bschul[- ]?garten|hausgarten|vorgarten/i;
@@ -130,7 +145,7 @@
   // Overpass-Abfrage (CSV, ca. 6x kleiner als JSON) aus CATEGORIES erzeugt
   function overpassQuery(bbox) {
     const b = bbox.map(x => x.toFixed(4)).join(',');
-    const lines = [overpassFilter('nwr', 'place', PLACE_TYPES)];
+    const lines = [overpassFilter('nwr', 'place', [...PLACE_TYPES, ...EXTRA_TAGS.filter(([k]) => k === 'place').map(([, v]) => v)])];
     for (const [key, type] of OSM_KEYS) {
       const values = [];
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
@@ -141,7 +156,7 @@
     return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
   }
 
-  // Nominatim-Suche. lang: optional als accept-language-Parameter (Browser schickt stattdessen den Header).
+  // Nominatim-Suche. lang: accept-language-Parameter; App und Vorabladen nutzen ihn beide, so kommen dieselben Stadtnamen.
   // limit: Anzahl Treffer (App und Vorabladen: 5, dann StayMatch.placeChoices)
   function nominatimUrl(q, lang, limit = 1) {
     return `https://nominatim.openstreetmap.org/search?format=json&limit=${limit}${lang ? `&accept-language=${lang}` : ''}&q=${encodeURIComponent(q)}`;
@@ -157,6 +172,9 @@
     for (const line of String(text).split(/\r?\n/).slice(1)) {
       if (!line) continue;
       const v = line.split('|');
+      // R7-711/R7-712: „||“ (Ausweichregel) in opening_hours zerlegt die Spalte: nur dort und nur bei leeren Zwischenstücken wieder zusammensetzen
+      const extra = v.length - FIELDS.length, oh = FIELDS.indexOf('opening_hours');
+      if (extra > 0 && extra % 2 === 0 && v.slice(oh, oh + extra + 1).every((x, i) => (i % 2 ? x === '' : x.trim() !== ''))) v.splice(oh, extra + 1, v.slice(oh, oh + extra + 1).join('|'));
       if (v.length !== FIELDS.length) { dropped++; continue; }
       rows.push(v.map(unquoteCsv));
     }
@@ -229,7 +247,7 @@
   // Tag-Objekte → Viertel (gleicher Name nach norm() im Umkreis von RADIUS.match nur einmal: „Raval“ = „el Raval“) und Orte je Kategorie.
   // categoriesOf kommt aus web/scoring.js (StayMatch.categoriesOf). center (optional) kappt Viertel in Nachbargemeinden.
   function splitRows(tags, categoriesOf, center) {
-    const areas = [], raw = [], extras = [];
+    const areas = [], raw = [], extras = [], boroughs = [];
     let fast = 0;
     for (const t of tags) {
       const lat = +t.lat, lon = +t.lon;
@@ -237,19 +255,22 @@
       if (isArea(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
-        if (!dup) areas.push({ name: t.name, lat, lon, key });
+        const area = { name: t.name, lat, lon, key, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}), ...(t.slope ? { slope: +t.slope - 1 } : {}) };
+        if (t.place === 'borough') boroughs.push(area);
+        else if (!dup) areas.push(area);
         else if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
         // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
       for (const cat of categoriesOf(t)) raw.push({ lat, lon, cat, name: t.name, tags: t });
-      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name });
+      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name, ...(t.stars ? { stars: t.stars } : {}) });
     }
     // R6-282: ältere Daten haben einzelne Bäcker oder Supermärkte nur zufällig (über andere Spalten), Apotheken werden auch ohne
     // „Alltag“ abgefragt (zur Anzeige). Erst Supermärkte in nennenswerter Zahl zeigen, dass die Kategorie erhoben wurde.
     const count = v => raw.reduce((n, p) => n + (p.cat === 'daily' && (p.tags.amenity === v || p.tags.shop === v) ? 1 : 0), 0);
     const pharmacies = count('pharmacy'), asked = pharmacies > 0 && count('supermarket') >= pharmacies / 10;
-    return { areas: filterAreas(areas, center).map(({ name, lat, lon }) => ({ name, lat, lon })), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
+    if (areas.length < FEW_AREAS) for (const b of boroughs) if (!areas.some(a => sameAreaKey(a.key, b.key) && distM(a, b) < RADIUS.match)) areas.push(b);
+    return { areas: filterAreas(areas, center).map(({ key, ...a }) => a), raw: asked ? raw : raw.filter(p => p.cat !== 'daily'), extras };
   }
 
   // Umkreis automatisch (Stadtseiten): derselbe Standard wie in der App (800 m). Früher 1200 m ab 60 ÖPNV-Orten, das traf wegen der
@@ -303,12 +324,17 @@
     });
   }
   // @web-only-end
+  // Reise vorbei: der Abreisetag (checkout, JJJJ-MM-TT, Ortszeit) liegt vor heute. Ohne Abreisedatum läuft sie nicht ab.
+  function tripOver(trip, now = new Date()) {
+    const two = n => String(n).padStart(2, '0');
+    return /^\d{4}-\d{2}-\d{2}$/.test(trip?.checkout || '') && trip.checkout < `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  }
   const api = {
-    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm,
+    RADIUS, VISIT_WINDOW_MS, APP_URL, AIRBNB_DOMAINS, distM, norm, tripOver,
   };
   // @web-only-start
   Object.assign(api, {
-    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, FILE_VERSION, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
+    opensLate, isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, FILE_VERSION, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });

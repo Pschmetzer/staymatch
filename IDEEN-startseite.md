@@ -43,33 +43,33 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 
 ## C. Vertrauen und Beweis
 33. ⏭️🟠 Echter Screenshot des Plugin-Panels auf einer Airbnb-Suchseite (mit „Beispiel“ markiert). Aktuell gibt es kein einziges Bild des echten Produkts. _(Nicht umgesetzt: braucht eine echte Aufnahme des Plugins)_
-34. ⏭️🟠 Kurzes stummes Video/GIF (10–15 s): Suche öffnen → Panel → Top 3 erscheinen. _(Nicht umgesetzt: braucht eine echte Aufnahme des Plugins)_
-35. ⏭️🟠 GitHub-Sterne / letzte Version / Datum als kleine Leiste („v1.x · aktualisiert am …“), ohne Fremd-Badge-Server (CSP), beim Build einsetzen. _(Nicht umgesetzt: bräuchte Build-Schritt oder Fremd-Badge (CSP))_
+34. ✅🟠 Kurzes stummes Video/GIF (10–15 s): Suche öffnen → Panel → Top 3 erscheinen. [x] _(Status: PR; Aufnahme des echten Plugins auf einer selbst gebauten Beispielseite, web/media/demo/)_ [dc-task:1652622942]
+35. ✅🟠 GitHub-Sterne / letzte Version / Datum als kleine Leiste („v1.x · aktualisiert am …“), ohne Fremd-Badge-Server (CSP), beim Build einsetzen. [x] _(Status: PR; Datum setzt der Build schon ein (R7-395), die Version steht jetzt am Download-Knopf (Punkt 45); Sterne bewusst nicht, das Repo hat keine)_ [dc-task:1498426135]
 36. ✅🟠 „Datenschutz in einem Satz“-Kasten mit Schloss-Symbol: „Kein Konto, kein StayMatch-Server, alles im Browser.“
 37. ✅🟠 Hinweis „Code prüfen“ mit Link auf die Content-Script-Datei auf GitHub für Skeptiker beim Entwicklermodus.
 38. ✅⚪ Abschnitt „Wie wir rechnen“ mit der Punkte-Formel (Sterne gewichtet, Preis, Wünsche) als aufklappbares Detail.
 39. ✅⚪ Bei Gruppen die Formel klein zeigen: „0,6 × schlechtester + 0,4 × Schnitt“ (die Beispielzahlen 52 und 76 stimmen, gerechnet geprüft).
-40. ⏭️⚪ Echte Nutzerstimmen sammeln (z. B. GitHub Discussions) und erst dann zeigen; bis dahin bleibt der ehrliche „Szenarien“-Hinweis. _(Nicht umgesetzt: es gibt noch keine echten Stimmen)_
+40. ⏭️⚪ Echte Nutzerstimmen sammeln (z. B. GitHub Discussions) und erst dann zeigen; bis dahin bleibt der ehrliche „Szenarien“-Hinweis. [rejected: es gibt keine echten Stimmen, Discussions sind aus und müsste der Betreiber einschalten; der Szenarien-Hinweis bleibt] [dc-task:3638285566]
 
 ## D. Plugin-Installation (größte Hürde)
-41. ⏭️🟠 Chrome Web Store als Ziel Nr. 1: Entwicklermodus schreckt die meisten ab. Bis dahin ein „Benachrichtige mich“-Weg (z. B. GitHub „Watch → Releases“). _(Nicht umgesetzt: externer Prozess (Chrome Web Store))_
-42. ⏭️🟠 Zu jedem der 5 Schritte ein kleines Bild/GIF (Entwicklermodus-Schalter, „Entpackt laden“). _(Nicht umgesetzt: braucht echte Screenshots der Erweiterungs-Seite)_
+41. ✅🟠 Chrome Web Store als Ziel Nr. 1: Entwicklermodus schreckt die meisten ab. Bis dahin ein „Benachrichtige mich“-Weg (z. B. GitHub „Watch → Releases“). [x] _(Status: PR; „Watch → Releases“-Weg unter dem Download. Der Eintrag im Chrome Web Store selbst bleibt Sache des Betreibers, siehe STORE.md)_ [dc-task:2904359015]
+42. ✅🟠 Zu jedem der 5 Schritte ein kleines Bild/GIF (Entwicklermodus-Schalter, „Entpackt laden“). [x] _(Status: PR; echte Aufnahmen aus Chromium zu Schritt 2 bis 5. Schritt 1 (Entpacken) sieht je Betriebssystem anders aus und bleibt Text)_ [dc-task:4065428572]
 43. ✅🟠 Kopier-Knopf neben `chrome://extensions` (Link darauf ist nicht möglich).
 44. ✅🟠 Edge (`edge://extensions`) und Brave (`brave://extensions`) eigens nennen bzw. per Browser-Erkennung den richtigen Pfad zeigen.
-45. 🟡🟠 Dateigröße und Version am Download-Knopf: „Plugin herunterladen (ZIP, 120 KB, v1.4)“. _(Teilweise: Größe wird angezeigt, Version nicht)_
+45. ✅🟠 Dateigröße und Version am Download-Knopf: „Plugin herunterladen (ZIP, 120 KB, v1.4)“. [x] _(Status: PR; Version steht am Knopf, die Größe setzt der Build ein)_ [dc-task:2137361686]
 46. ✅⚪ Nach Klick auf Download die Schrittliste hervorheben/hineinscrollen.
 47. ✅⚪ Hinweis „Mac: ZIP wird oft automatisch entpackt“.
 48. ✅⚪ Browser-Hinweis erkennt Opera/Vivaldi/Arc nicht als geeignet, obwohl dort Chrome-Erweiterungen laufen. Liste erweitern.
-49. 🟡⚪ „Nur Chrome, Edge und Brave am Computer“ steht 4× auf der Seite. Einmal prominent reicht. _(Teilweise: Hinweis steht weiter mehrfach, nur kürzer)_
+49. ✅⚪ „Nur Chrome, Edge und Brave am Computer“ steht 4× auf der Seite. Einmal prominent reicht. [x] _(Status: PR; die Browser-Liste steht nur noch im Plugin-Abschnitt)_ [dc-task:0990437571]
 50. ✅⚪ Fehlerhilfe: „Plugin erscheint nicht?“ als eigener FAQ-Punkt (Seite neu laden, Airbnb-Domain, Erweiterung aktiv).
 
 ## E. Inhalte und Texte
-51. 🟡🟠 Wiederholungen streichen: „Ehrliche Sterne“ kommt in Leiste, Funktionen und Vergleich vor; „40 Tabs/Inserate“ dreimal. _(Teilweise: „Ehrliche Sterne“ aus Leiste und Funktionen entfernt, „40 Tabs“ bleibt mehrfach)_
+51. ✅🟠 Wiederholungen streichen: „Ehrliche Sterne“ kommt in Leiste, Funktionen und Vergleich vor; „40 Tabs/Inserate“ dreimal. [x] _(Status: PR; „40 Tabs“ steht nur noch in der Leiste, „Ehrliche Sterne“ war schon entfernt)_ [dc-task:2284995143]
 52. ✅🟠 FAQ zusammenlegen: „Ist das Plugin von Airbnb erlaubt?“, „Durchsucht das Plugin Airbnb im Hintergrund?“ und Grenzen-Punkt 1 sagen dasselbe.
-53. 🟡🟠 FAQ von 13 auf ~8 Fragen kürzen, Rest auf eine Hilfe-Seite. _(Teilweise: zusammengelegt auf 12 (EN 13) Fragen, nicht auf 8)_
+53. ✅🟠 FAQ von 13 auf ~8 Fragen kürzen, Rest auf eine Hilfe-Seite. [x] _(Status: PR; 8 Fragen auf der Startseite (DE und EN), 4 auf /hilfe und /en/help, alte Anker leiten weiter)_ [dc-task:0416332258]
 54. ✅🟠 „Warum nur Airbnb?“ Antwort klingt technisch („Suche per Link“). Nutzerorientiert: „Weil dort die meisten Ferienwohnungen sind; Booking.com ist eine Idee für später.“
 55. ✅⚪ Neuer Abschnitt „Beliebte Städte“ mit Links auf die 9 vorhandenen `staedte/`-Seiten (heute von der Startseite nicht verlinkt; gut für SEO und Nutzer).
-56. ⏭️⚪ Funktionen-Karte „Merkt sich, was du gesehen hast“ mit Mini-Beispiel „Preis −12 € seit Montag“. _(Nicht umgesetzt: offen, klein)_
+56. ✅⚪ Funktionen-Karte „Merkt sich, was du gesehen hast“ mit Mini-Beispiel „Preis −12 € seit Montag“. [x] _(Status: PR; Mini-Beispiel im Wortlaut des Plugins (Prozent seit dem ersten Besuch, nicht „−12 € seit Montag“))_ [dc-task:3107918794]
 57. ✅⚪ Gruppen-Beispiel heißt „Altstadt“, Hero zeigt Barcelona: „Gòtic“ verwenden, damit es eine Geschichte ist.
 58. ✅⚪ Schluss-Abschnitt: „Weniger klicken, schneller buchen.“ ok, Unterzeile wiederholt den Hero. Lieber konkreter Nutzen.
 59. ⏭️⚪ Eyebrow „Warum nicht einfach sortieren?“ in die Navigation aufnehmen oder als Vergleichstabelle (3 Zeilen ✓/✗) kompakter. _(Nicht umgesetzt: offen, Vergleich bleibt als zwei Karten)_

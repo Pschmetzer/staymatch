@@ -47,7 +47,7 @@ const isOverpass = u => C.OVERPASS_SERVERS.includes(u);
 test('Nominatim: App fragt über C.nominatimUrl mit 5 Treffern (für die Auswahl bei Mehrdeutigkeit)', dom, async () => {
   const w = bootApp({ fetch: live(cityRows()) });
   await search(w, CITY);
-  assert.ok(w.requests.includes(C.nominatimUrl(CITY, null, 5)), w.requests.join('\n'));
+  assert.ok(w.requests.includes(C.nominatimUrl(CITY, 'de', 5)), w.requests.join('\n'));
   assert.ok(w.SMApp.data(), 'Ergebnis geladen');
 });
 
@@ -132,4 +132,27 @@ test('R7-426: Vorab-Datei mit unbekannter Version → live laden, gespeicherte F
   await search(w, 'Zentrumstadt');
   assert.ok(w.requests.some(isOverpass), 'live geladen');
   assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_fav')).zentrumstadt, [fav]);
+});
+
+test('Ladeanzeige: empfangene Datenmenge statt geschätzter Restzeit [dc-task:0970369475]', dom, async () => {
+  const bytes = Buffer.from(cityRows());
+  let send, finish;
+  const body = new ReadableStream({ start(c) { send = () => c.enqueue(new Uint8Array(bytes)); finish = () => c.close(); } });
+  const w = bootApp({ fetch: live('', async u => isOverpass(u) ? { ok: true, status: 200, body, text: async () => '' } : undefined) });
+  const $ = id => w.document.getElementById(id);
+  w.TextDecoder = TextDecoder;
+  const done = search(w, CITY);
+  const until = async f => { for (let i = 0; i < 200 && !f(); i++) await new Promise(r => setTimeout(r, 10)); assert.ok(f(), $('ldTime').textContent + ' ' + $('ldUnit').textContent); };
+  await until(() => $('ldRing').classList.contains('spin'));
+  assert.equal($('ldUnit').textContent, 'vergangen', 'ohne Daten: verstrichene Zeit, keine Schätzung');
+  send();
+  await until(() => $('ldUnit').textContent === 'empfangen');
+  assert.match($('ldTime').textContent, /^[\d.,]+ MB$/);
+  finish();
+  await done;
+});
+
+test('Gespeicherte Städte: eigenes Markup übersteht die Trusted-Types-Regel (sonst Fehlerhinweis bei jedem Start)', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'web', 'app-more.js'), 'utf8');
+  assert.doesNotMatch(src, /<[a-z][^<>`]*\sstyle=/i);
 });

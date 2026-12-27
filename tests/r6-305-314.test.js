@@ -178,3 +178,18 @@ test('R6-314: am Handy zieht ein Finger nicht die Karte, die Legende nennt zwei 
     assert.equal(/Mit zwei Fingern bewegen/.test(w.document.getElementById('mapLegend').textContent), mobile);
   }
 });
+
+test('R7-207: nach dem Theme-Wechsel zeichnet die Karte in den neuen Farben', { skip: !hasDom }, async () => {
+  let calls;
+  const w = bootApp({ beforeScripts: x => { calls = fakeLeaflet(x); } });
+  const root = w.document.documentElement;
+  let accent = '#d70466';
+  w.getComputedStyle = () => ({ getPropertyValue: n => (n === '--accent' ? accent : '') }); // jsdom löst keine CSS-Variablen auf
+  await search(w, 'Salzburg');
+  await until(() => calls.groups > 0);
+  const n = calls.groups;
+  accent = '#ee6074'; root.dataset.theme = 'dark';
+  await tick(20);
+  assert.ok(calls.groups > n, 'neu gezeichnet');
+  assert.deepEqual(w.errors, []);
+});

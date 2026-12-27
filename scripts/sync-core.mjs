@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
 // Datei → Ziele. i18n.js nur ins Plugin: die Website lädt es (noch) nicht, sonst würde totes Gepäck ausgeliefert.
-const FILES = { 'core.js': ['web', 'extension'], 'i18n.js': ['extension'] };
+const FILES = { 'core.js': ['web', 'extension'], 'i18n.js': ['extension'], 'glossary.js': ['extension'] };
 const check = process.argv.includes('--check');
 
 // Der Hinweis steht in der ersten Kommentarzeile, damit Zeilennummern (Stacktraces, Abdeckung) zu shared/ passen
@@ -16,7 +16,8 @@ const withHeader = (f, src) => {
 
 // R6-153: Das Plugin macht keine Netzabfragen; Server-URLs, Abfragen und Viertel-Daten der Website bleiben draußen
 const WEB_ONLY = /^[ \t]*\/\/ @web-only-start\n[\s\S]*?^[ \t]*\/\/ @web-only-end\n/gm;
-const forTarget = (src, t) => (t === 'extension' ? src.replace(WEB_ONLY, '') : src);
+// R7-478: an ihrer Stelle bleiben Leerzeilen, damit die Zeilennummern zu shared/ passen
+const forTarget = (src, t) => (t === 'extension' ? src.replace(WEB_ONLY, (block) => block.replace(/[^\n]+/g, '')) : src);
 
 let bad = 0;
 for (const [f, targets] of Object.entries(FILES)) {

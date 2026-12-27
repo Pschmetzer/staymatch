@@ -146,3 +146,19 @@ test('Qualität: zählt fehlende Felder', () => {
   const q = P.quality([{ totalPrice: 1, rating: 4 }, { rating: 4, beds: 2 }, {}]);
   assert.deepEqual(q, { n: 3, noPrice: 2, noRating: 1, noBeds: 2, noTitle: 0, noCoords: 0 });
 });
+
+test('R6-172: nach mergePool behalten Treffer früherer Seiten image und images', () => {
+  const pic = n => `https://a0.muscache.com/im/pictures/${n}.jpg`;
+  const L = (id, extra) => ({ id, title: 'T' + id, ...extra });
+  const u = 'https://www.airbnb.de/s/x?checkin=2026-12-09';
+  let p = POOL.mergePool(null, u, [L('1', { image: pic(1), images: [pic(1), pic(2)] })], 1000);
+  p = POOL.mergePool(p, u + '&items_offset=18', [L('2', { image: pic(3), images: [pic(3)] })], 2000);
+  p = POOL.mergePool(p, u + '&items_offset=36', [L('3')], 3000);
+  // Speicher-Rundlauf wie in chrome.storage
+  p = POOL.mergePool(JSON.parse(JSON.stringify(p)), u + '&items_offset=54', [L('4')], 4000);
+  assert.equal(p.items['1'].image, pic(1));
+  assert.deepEqual(p.items['1'].images, [pic(1), pic(2)]);
+  assert.equal(p.items['2'].image, pic(3));
+  assert.deepEqual(p.items['2'].images, [pic(3)]);
+  assert.ok(!('image' in p.items['3']));
+});
