@@ -10,7 +10,7 @@ const nightsTxt = n => n === 1 ? t('1 Nacht') : t('{n} Nächte', { n });
 // Unerwarteter Fehler: Hinweis statt toter Seite, mit Weg zum Zurücksetzen der gespeicherten Eingaben
 const crash = e => {
   console.error(e); const el = document.getElementById('crash'); if (!el || !el.hidden) return; el.hidden = false;
-  el.querySelector('button').onclick = () => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
+  el.querySelector('button').onclick = () => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_')).forEach(k => localStorage.removeItem(k)); } catch {} Promise.resolve(window.SMCache?.clear()).finally(() => location.reload()); };
 };
 addEventListener('error', e => crash(e.error || e.message)); addEventListener('unhandledrejection', e => crash(e.reason));
 const $ = id => document.getElementById(id);
@@ -126,7 +126,7 @@ $('checkin').min = ymd(new Date());
 const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value || 0))), y: Math.max(0, Math.min(5, Math.floor(+$('babys').value || 0))) });
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
 function formState() {
-  return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: +$('budget').value || 0, bm: $('budgetMode').value, cur: $('currency').value,
+  return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: budgetVal(), bm: $('budgetMode').value, cur: $('currency').value,
     r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, so: sortMode, an: $('anchor').value.trim().slice(0, 80), ...guests(), bd: $('beds').checked, fee: $('fees').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
 }
 const saveForm = () => store.set('sm_form', formState());
@@ -148,7 +148,7 @@ function applyForm(f, { dates = true } = {}) {
   ['maxtransit', 'minfood'].forEach((id, j) => pick($(id), j ? f.mf : f.mt, v => [...$(id).options].some(o => o.value === String(v))));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true);
   // R6-267: gewählte Sortierung; sie gilt auch dann, wenn der Luxus-Wunsch eine andere vorwählen würde
-  if (/^(fair|avg|transit|center|cheap|upscale|quiet|own|p:\d{1,2})$/.test(f.so)) { sortMode = f.so; luxSorted = wishes.includes('luxury'); }
+  if (/^(fair|avg|transit|center|cheap|upscale|quiet|local|own|p:\d{1,2})$/.test(f.so)) { sortMode = f.so; luxSorted = wishes.includes('luxury'); }
   if (typeof f.an === 'string') $('anchor').value = f.an.slice(0, 80);
   $('beds').checked = !!f.bd;
   $('fees').checked = !!f.fee;
@@ -237,15 +237,17 @@ function renderPeople() {
       <button type="button" class="tunebtn" aria-expanded="${openTune.has(p)}" aria-label="${tuneLbl}" title="${tuneTitle}">⚙️</button>
       <button type="button" title="${t('Entfernen')}" aria-label="${t('{name} entfernen', { name: escapeHtml(p.name) })}">✕</button>`;
     row.children[0].oninput = e => { p.name = e.target.value; typingName = true; save(); };
-    row.children[0].onblur = nameDone;
+    const dedupe = () => window.SMDedupe?.(row.children[0], p, people, save);
+    row.children[0].onblur = () => { dedupe(); nameDone(); };
     // Enter im Namensfeld: neue Person darunter, Fokus dorthin
-    row.children[0].onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addPerson(); } };
+    row.children[0].onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); dedupe(); addPerson(); } };
     row.children[1].onchange = e => { SM.setType(p, e.target.value); save(); renderPeople(); };
     row.children[2].onclick = () => { openTune.has(p) ? openTune.delete(p) : openTune.add(p); renderPeople(); };
     row.children[3].onclick = () => { offerUndo(t('{name} entfernt.', { name: p.name })); removePerson(i); };
     if (solo()) { row.classList.add('solo'); row.children[0].hidden = row.children[3].hidden = true; }
     else row.classList.add(SM.personColor(i)); // R6-297: Farbstreifen am Namen, gleiche Farbe wie in den Ergebnissen
     box.appendChild(row);
+    window.SMTypes?.(box, row.children[1], p.name);
     box.appendChild(typeInfo(p, i));
     if (openTune.has(p)) box.appendChild(tunePanel(p, i));
     window.SMSleep?.(box, p, i, { save, renderPeople, solo: solo() });
@@ -305,7 +307,7 @@ function movePerson(from, to) {
 // Kurzbeschreibung des Typs, dazu ein Info-Fenster mit den Gewichten (−10 bis +10, dieselben Werte wie die Regler)
 function typeInfo(p, n) {
   const el = document.createElement('div'), open = openWhy.has(p), w = SM.weightsOf(p);
-  const desc = p.custom && !SM.isQuiet(p) || p.type2 ? '' : (SM.kindText(p) || TYPE_D[SM.typeKey(p)]) + ' ';
+  const kind = SM.isQuiet(p) ? t('🤫 Ruhig') : lab(SM.PRESETS[p.type].label), desc = p.custom && !SM.isQuiet(p) || p.type2 ? '' : SM.kindText(p) ? `${SM.kindText(p)} ` : `<b>${kind}</b>: ${TYPE_D[SM.typeKey(p)]} `;
   const word = v => v > 0 ? t('wichtig') : v < 0 ? t('stört') : t('egal');
   const rows = Object.entries(SM.CATEGORIES).map(([k, c]) => { const v = Math.round(w[k] * 10); return `<li>${lab(c.label)} <b>${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</b> <span class="muted">${word(v)}</span></li>`; }).join('');
   const aria = t('Gewichte von {name}', { name: escapeHtml(p.name) }), expl = t('Von −10 (stört) bis +10 (wichtig); ein Minus senkt Viertel mit vielen solchen Orten. Dieselben Werte stellt ⚙️ ein.');
@@ -406,7 +408,7 @@ function syncPeople(list) {
   if (at >= 0) fields()[at]?.focus();
 }
 function budgetNums() {
-  return SM.budgetSplit(Math.max(0, +$('budget').value || 0), $('budgetMode').value, SM.nights($('checkin').value, $('checkout').value), people.length);
+  return SM.budgetSplit(budgetVal(), $('budgetMode').value, SM.nights($('checkin').value, $('checkout').value), people.length);
 }
 function updateBudget() {
   guestWarn();
@@ -435,10 +437,10 @@ let linkTimer = null;
 // Fokussiertes Zahlenfeld ändert sich sonst beim Scrollen mit dem Mausrad
 document.querySelectorAll('input[type=number]').forEach(el => el.addEventListener('wheel', () => el.blur(), { passive: true }));
 $('budgetMode').addEventListener('change', () => {
-  const v = +$('budget').value || 0, to = $('budgetMode').value;
+  const v = budgetVal(), to = $('budgetMode').value;
   if (v) $('budget').value = SM.convertBudget(v, bmPrev, to, SM.nights($('checkin').value, $('checkout').value), people.length);
   bmPrev = to; refreshLinks();
-  if (v) $('budgetInfo').insertAdjacentHTML('afterbegin', `<div class="warn">${t('Umgerechnet: {from} → {to} ({mode}).', { from: money(v), to: money($('budget').value), mode: $('budgetMode').selectedOptions[0].text })}</div>`);
+  if (v) $('budgetInfo').insertAdjacentHTML('afterbegin', `<div class="warn">${t('Umgerechnet: {from} → {to} ({mode}).', { from: money(v), to: money(budgetVal()), mode: $('budgetMode').selectedOptions[0].text })}</div>`);
 });
 $('beds').addEventListener('change', refreshLinks);
 $('fees').addEventListener('change', refreshLinks);
@@ -463,6 +465,7 @@ async function resolveAnchor(quiet, outer) {
     const hits = (await geocode(`${txt}, ${lastData.geo.name}`, ctrl.signal)).map(h => C.geoFromNominatim(h)).filter(Boolean);
     const near = hits.find(h => C.distM(h, lastData.geo) < 40000) || null; // nur Treffer in der Nähe der Stadt
     anchorPt = near ? { k: anchorKey(), text: txt, lat: near.lat, lon: near.lon, name: near.name } : null;
+    if (anchorPt) store.set('sm_anchor', anchorPt);
     info.textContent = near ? t('Ankerpunkt: {name}', { name: near.name }) : '';
     if (!near) err.textContent = t('Ankerpunkt nicht gefunden – ohne ihn gerechnet.');
   } catch (e) {
@@ -478,7 +481,7 @@ $('fair').addEventListener('input', () => { fairness = SM.cleanFairness(+$('fair
 updateFair();
 function addPerson() {
   if (people.length >= 30) return; // mehr lehnt der Teilen-Link ab
-  people.push({ name: t('Person {n}', { n: people.length + 1 }), type: 'chill' });
+  people.push(...window.SMNumberNames([{ name: t('Person {n}', { n: people.length + 1 }), type: 'chill' }], people));
   save(); renderPeople();
   const inputs = $('people').querySelectorAll('.person input'); const last = inputs[inputs.length - 1];
   if (last) { last.focus(); last.select(); }
@@ -497,7 +500,7 @@ function takePaste(add) {
   $('pasteMsg').textContent = left ? t('{n} Personen passen nicht mehr dazu (höchstens 30).', { n: left }) : '';
   if (!taken.length) return;
   offerUndo(add ? t('{n} Personen aus dem Text hinzugefügt.', { n: taken.length }) : t('{n} Personen aus dem Text übernommen.', { n: taken.length }));
-  people = add ? [...people, ...taken] : taken; $('paste').value = ''; save(); renderPeople();
+  people = add ? [...people, ...window.SMNumberNames(taken, people)] : window.SMNumberNames(taken, []); $('paste').value = ''; save(); renderPeople();
 }
 $('pasteGo').onclick = () => takePaste(false);
 $('pasteAdd').onclick = () => takePaste(true);
@@ -555,7 +558,7 @@ $('typeInfo').innerHTML = '<ul>' + SM.typeSummary().map(([l, d]) => `<li><b>${l}
 // Schnellwahl beliebter Ziele
 // Städte stehen einmal in app.html (Kacheln), die Schnellwahl entsteht daraus
 $('cityChips').innerHTML = [...document.querySelectorAll('#destGrid .dcard')].map(b => `<button type="button" data-city="${escapeHtml(b.dataset.city)}">${escapeHtml((b.querySelector('b') || b).textContent.trim() || b.dataset.city)}</button>`).join('');
-$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; dropShareHash(); saveForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); run(); } };
+$('destGrid').onclick = e => { const b = e.target.closest('.dcard'); if (b) { $('city').value = b.dataset.city; dropShareHash(); saveForm(); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); run(); } };
 $('cityChips').onclick = e => { const b = e.target.closest('button'); if (b) { $('city').value = b.dataset.city || b.textContent; dropShareHash(); saveForm(); run(); } };
 
 // Fehler, bei denen „Nochmal versuchen“ nichts bringt (sprachunabhängig markiert, nicht am Text erkannt)
@@ -571,7 +574,7 @@ const errorText = e => {
   if (cspBlock && Date.now() - cspBlock.at < 60000) return t('Der Browser hat einen Abruf blockiert (Sicherheitsrichtlinie, {host}). Das ist kein Netzfehler. Bitte melde es uns.', { host: cspBlock.host || '?' });
   return t('Keine Verbindung zum Kartendienst. Internet prüfen und nochmal versuchen.');
 };
-const GEOCODE_MS = 15000; // R6-238: hängt Nominatim, bliebe sonst „Schritt 1 von 3“ stehen (ohne AbortSignal.any: ältere Browser)
+const GEOCODE_MS = 15000; // R6-238: sonst hängt „Schritt 1 von 3“ (ohne AbortSignal.any: ältere Browser)
 async function geocode(city, signal, accept) { // accept: nur solche Treffer (Reiseziel); der Ankerpunkt sucht auch Bahnhöfe
   const ctrl = new AbortController(), stop = () => ctrl.abort();
   let late = false;
@@ -646,28 +649,16 @@ async function prefetched(city, signal) {
 // Ergebnis pro Stadt einen Tag lang im Browser merken (spart die langsame Abfrage)
 const CACHE = 'sm_osm4_'; // Version 4: Zeilen als Arrays wie in web/data (etwa halb so groß wie Objekte)
 const CACHE_FRESH = 864e5, CACHE_KEEP = 30 * 864e5; // frisch: ein Tag; als Rückfall bei Serverausfall: 30 Tage
-function cacheGet(k, maxAge = CACHE_FRESH) {
+async function cacheGet(k, maxAge = CACHE_FRESH) {
   try {
-    const c = JSON.parse(sessionStorage.getItem(k) || localStorage.getItem(k));
+    const c = await SMCache.get(k); // IndexedDB, siehe city-cache.js
     return c && Date.now() - c.t < maxAge && Array.isArray(c.rows) ? { t: c.t, rows: C.rowsToTags(c.fields, c.rows) } : null;
   } catch { return null; }
 }
-function cacheSet(k, rows, n) {
-  const v = JSON.stringify({ t: Date.now(), n, fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) });
-  for (let i = 0; i < 4; i++) {
-    try { localStorage.setItem(k, v); return; } catch {
-      // älteste Stadt löschen (sm_trip bleibt), dann erneut versuchen
-      let oldest = null, ot = Infinity;
-      try { for (const key of Object.keys(localStorage)) if (key.startsWith(CACHE)) { const ts = JSON.parse(localStorage.getItem(key)).t; if (ts < ot) { ot = ts; oldest = key; } } } catch {}
-      if (!oldest) break;
-      localStorage.removeItem(oldest);
-    }
-  }
-  try { sessionStorage.setItem(k, v); } catch {}
-}
+const cacheSet = (k, rows, n) => SMCache.set(k, { t: Date.now(), n, fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) }).catch(e => console.debug(e));
 
 // alte Versionen und abgelaufene Städte entfernen (sonst bleiben sie liegen, bis der Speicher voll ist)
-try { Object.keys(localStorage).filter(k => /^sm_osm[0-3]?_/.test(k) || (k.startsWith(CACHE) && !cacheGet(k, CACHE_KEEP))).forEach(k => localStorage.removeItem(k)); } catch {}
+SMCache.prune(CACHE_KEEP).catch(e => console.debug(e));
 
 const CMP_MAX = 4;
 let map, layer, poiLayer, bboxLayer, circles = [], cmp = [], lastData = null, lastView = null; // lastData: geladene Viertel + Orte → Neuberechnung ohne Netz
@@ -712,7 +703,7 @@ function setBusy(on, msg, ttl0) {
   ldShow = setTimeout(() => {
     ldPrev = [$('intro').hidden, $('dest').hidden];
     $('intro').hidden = true; $('dest').hidden = true; $('loader').hidden = false; $('status').classList.add('sr');
-    $('loader').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('loader').scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
   }, 400);
 }
 $('cancel').onclick = () => { if (runCtrl) runCtrl.abort(); };
@@ -735,13 +726,13 @@ function keepAwake() {
 
 // Schritt-Meldung für die Statuszeile; der kurze Titel steht in der Ladeanzeige
 const stepMsg = (n, title, slow) => t('Schritt {n} von 3: {txt}', { n, txt: slow ? t('{txt}, kann bis zu 2 Minuten dauern', { txt: title }) : title });
-async function run(pick, auto) {
+async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischenspeicher (nach dem Neuladen), ohne neue Abfrage
   if ($('go').disabled) return; // läuft schon (z. B. Enter während der Suche)
   const city = $('city').value.trim();
   $('retry').hidden = true; $('choices').hidden = true; $('choices').innerHTML = '';
   showAlert('');
   if (!city || !people.length) { showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); return; }
-  saveForm();
+  if (!ready) saveForm();
   dispatchEvent(new Event('staymatch:run'));
   runCtrl = new AbortController();
   const signal = runCtrl.signal;
@@ -749,10 +740,11 @@ async function run(pick, auto) {
   // Alte Ergebnisse bleiben stehen, bis neue da sind (bei einem Fehler gehen sie nicht verloren)
   try {
     // 1) vorab geladene Stadt (sofort, ohne Anfrage an OpenStreetMap-Server)
-    let geo, rows = null, at = Date.now(), staleNote = '';
-    const pre = pick ? null : await prefetched(city, signal);
+    let geo, rows = null, at = Date.now(), staleNote = '', cacheKey = null;
+    if (ready && !indexData) indexData = await loadIndex().catch(() => null); // sonst bekäme eine Vorab-Stadt nach dem Neuladen einen anderen Speicherschlüssel
+    const pre = ready || (pick ? null : await prefetched(city, signal));
     let meta = null;
-    if (pre) { geo = pre.geo; rows = pre.rows; at = pre.at || at; meta = pre.meta; }
+    if (pre) { geo = pre.geo; rows = pre.rows; at = pre.at || at; meta = pre.meta; cacheKey = pre.key || null; }
     // 2) sonst: Ort suchen (bei mehreren gleich wichtigen Treffern nachfragen) und Daten holen (Tageszwischenspeicher im Browser)
     if (!rows) {
       let res = pick;
@@ -763,8 +755,9 @@ async function run(pick, auto) {
       }
       geo = geoFrom(res);
       previewMap(geo); // Karte zeigt schon die Stadt, während die Orte laden
-      const cacheKey = CACHE + geo.bbox.map(x => x.toFixed(3)).join(',');
-      const hit = cacheGet(cacheKey);
+      cacheKey = CACHE + geo.bbox.map(x => x.toFixed(3)).join(',');
+      const hit = await cacheGet(cacheKey);
+      if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
       rows = hit && hit.rows; if (hit) at = hit.t;
       let oldHit = null; // älterer Stand desselben Ortes: Rückfall, wenn die Abfrage scheitert
       const t2 = (rows ? t('Nutze gespeicherte Daten für {name}', { name: geo.name }) : t('Lade Orte in {name} aus OpenStreetMap', { name: geo.name }))
@@ -775,7 +768,8 @@ async function run(pick, auto) {
         try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.bytes(n)); }
         catch (e) {
           // Server nicht erreichbar: lieber ältere gespeicherte Daten mit Hinweis als gar nichts (abgebrochen heißt abgebrochen)
-          oldHit = signal.aborted || e.name === 'AbortError' ? null : cacheGet(cacheKey, CACHE_KEEP);
+          oldHit = signal.aborted || e.name === 'AbortError' ? null : await cacheGet(cacheKey, CACHE_KEEP);
+          if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
           if (!oldHit) throw e;
           rows = oldHit.rows; at = oldHit.t;
         }
@@ -790,7 +784,9 @@ async function run(pick, auto) {
     if (areas.length < 2) throw noRetry(t('Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.'));
     // Speicherschlüssel je Stadt, nicht je Eingabe (R6-208): Datei der Vorab-Stadt, sonst gefundener Ortsname mit Lage („Paris, Texas“ bleibt getrennt)
     const q = indexData && cityFile(indexData, city) ? cityId(city) : `${normCity(geo.name)}@${(+geo.lat).toFixed(1)},${(+geo.lon).toFixed(1)}`;
-    lastData = { areas, pois, extras, beaches, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote, snapshot: !!pre };
+    lastData = { areas, pois, extras, beaches, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote, snapshot: !!pre && !cacheKey };
+    // nach dem Neuladen (geschah schon bei der Suche) und beim Live-Rückfall einer Vorab-Stadt bleibt Gespeichertes unangetastet
+    lastData.keepStored = !!ready || (!lastData.snapshot && !!(indexData && cityFile(indexData, city)));
     if (!staleNote) migrateKeys(lastData); // älterer Rückfallstand darf gespeicherte Favoriten und Stimmen nicht umschreiben
     cmp = []; lastView = null; shown = 8; renderMap.key = null;
     // Hat sich die Stadt im Feld während der Suche geändert, bleibt der Hinweis „Ergebnisse gehören zur alten Stadt“
@@ -801,15 +797,16 @@ async function run(pick, auto) {
     await resolveAnchor(true, signal);
     if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
     await compute(); // bei großen Städten rechnet ein Worker; erst danach gibt es lastView
+    if (lastView) store.set('sm_last', { city: normCity(city), key: cacheKey, geo: cacheKey ? geo : null });
     // Auf dem Handy liegt das Ergebnis unter dem Formular: Formular einklappen und dorthin scrollen
     const anchored = $('results').querySelector('article.linked'); // R6-274: dann bleibt die Seite beim verlinkten Viertel
     if (matchMedia('(max-width:900px)').matches && lastView) {
       $('formBody').classList.add('collapsed'); $('formToggle').classList.add('on'); $('formToggle').setAttribute('aria-expanded', 'false');
       if (anchored) resultsEl.querySelectorAll('article').forEach(x => x.getAnimations && x.getAnimations().forEach(a => a.cancel()));
-      (anchored || $('status')).scrollIntoView({ block: 'start', behavior: anchored || reduceMotion() ? 'auto' : 'smooth' });
+      if (!ready || anchored) (anchored || $('status')).scrollIntoView({ block: 'start', behavior: anchored || reduceMotion() ? 'auto' : 'smooth' });
     }
     // Fokus auf die Zusammenfassung („8 Viertel …, Platz 1: X“), sonst bleibt er auf dem Suchknopf, der Ergebnisse aber weiter unten stehen (R5-68)
-    if (lastView) $('status').focus({ preventScroll: true });
+    if (lastView && !ready) $('status').focus({ preventScroll: true });
     if (anchored) { $('results').inert = false; anchored.focus({ preventScroll: true }); } // während der Suche ist die Liste inert
   } catch (e) {
     restoreMap();
@@ -843,6 +840,20 @@ function showChoices(choices) {
 }
 $('retry').onclick = () => run();
 
+// IDEEN 654: nach dem Neuladen das letzte Ergebnis zeigen, nur aus Zwischenspeicher bzw. Vorab-Dateien, sonst nichts
+async function restoreLast() {
+  const last = store.get('sm_last', null), city = $('city').value.trim();
+  if (!last || !city || last.city !== normCity(city) || location.hash.startsWith('#t=')) return;
+  let ready = null;
+  if (last.key) {
+    const hit = last.geo && await cacheGet(last.key, CACHE_KEEP);
+    if (hit) ready = { geo: last.geo, rows: hit.rows, at: hit.t, key: last.key };
+  } else ready = await prefetched(city);
+  // inzwischen selbst gesucht oder die Stadt geändert: nichts überschreiben
+  if (ready && !lastData && !runCtrl && $('city').value.trim() === city) { anchorPt = store.get('sm_anchor', null); run(undefined, true, ready); } // gilt nur, wenn Text und Stadt noch passen (anchorOk)
+}
+document.addEventListener('DOMContentLoaded', restoreLast, { once: true });
+
 // Wertung neu rechnen, wenn Gruppe, Umkreis, Fairness oder Sortierung sich ändern (kein neuer Abruf nötig)
 const areaKey = a => `${a.name}@${a.lat.toFixed(4)}`;
 // Ablage je Stadtschlüssel: ohne Prototyp, damit kein Schlüssel eine Objekt-Eigenschaft trifft (R6-209)
@@ -851,6 +862,7 @@ const favStore = () => dict(store.get('sm_fav', null));
 // Alte Favoriten/Stimmen übernehmen: früher je eingetipptem Namen („rom“, „roma“) gespeichert, und der Schlüssel (Name@Breite) wandert bei neuen Daten um einige Meter.
 // Beim Laden der Daten alles unter den kanonischen Städteschlüssel und auf die aktuellen Schlüssel umschreiben.
 function migrateKeys(d) {
+  if (d.keepStored) return;
   try {
     const own = new Set(d.areas.map(areaKey));
     const fix = ks => SM.remapKeys(ks, d.areas, areaKey).filter(k => d.snapshot || own.has(k)); // Schlüssel, die es nicht mehr gibt, fallen weg; ein Vorab-Stand kann älter sein und löscht nichts
@@ -1094,7 +1106,7 @@ function renderHead() {
   // Namen wie neben den Haken (schon übersetzt), ohne den Zusatz in Klammern
   const wished = wishes.map(k => [...document.querySelector(`#wishes input[value="${k}"]`).parentElement.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim());
   if (wished.length) $('resSummary').textContent += ' ' + t('Wünsche: {list}.', { list: wished.join(' · ') });
-  const opts = [['fair', solo() ? t('Beste Wertung (Standard)') : t('Fairste Wahl (Standard)')], ...(solo() ? [] : [['avg', t('Höchster Schnitt')], ...riding().map((p, i) => [`p:${i}`, t('Beste für {name}', { name: p.name })])]), ['transit', t('Nächste Bahn')], ['center', t('Nah am Zentrum')], ['cheap', t('Günstigere Lage (Schätzung)')], ['upscale', t('Gehobene Lage (Schätzung)')], ['quiet', t('Ruhigste Lage (Schätzung)')], ...(arr(store.get('sm_places', []), 1).length ? [['own', t('Nah an deinen Orten')]] : [])];
+  const opts = [['fair', solo() ? t('Beste Wertung (Standard)') : t('Fairste Wahl (Standard)')], ...(solo() ? [] : [['avg', t('Höchster Schnitt')], ...riding().map((p, i) => [`p:${i}`, t('Beste für {name}', { name: p.name })])]), ['transit', t('Nächste Bahn')], ['center', t('Nah am Zentrum')], ['cheap', t('Günstigere Lage (Schätzung)')], ['upscale', t('Gehobene Lage (Schätzung)')], ['quiet', t('Ruhigste Lage (Schätzung)')], ['local', t('Locals-Tipp: wenig Trubel, gut versorgt (Schätzung)')], ...(arr(store.get('sm_places', []), 1).length ? [['own', t('Nah an deinen Orten')]] : [])];
   const sel = $('sort');
   if (sel.dataset.sig !== JSON.stringify(opts)) { sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join(''); sel.dataset.sig = JSON.stringify(opts); }
   sel.value = sortMode;
@@ -1344,7 +1356,8 @@ $('tileLoad').onclick = () => { tilesOn = true; syncTileAsk(); };
 function ensureMap() {
   if (!window.L || map) return !!map;
   // Mausrad scrollt die Seite; nach Klick in die Karte zoomt es. Am Handy scrollt auch ein Finger die Seite, zwei Finger bewegen die Karte (R6-314)
-  map = L.map('map', { scrollWheelZoom: false, dragging: !L.Browser.mobile });
+  const calm = reduceMotion(); // Zoom-, Blend- und Schwunganimationen rechnet Leaflet selbst, die CSS-Regel erreicht sie nicht
+  map = L.map('map', { scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomAnimation: !calm, fadeAnimation: !calm, markerZoomAnimation: !calm, inertia: !calm });
   map.on('click', () => map.scrollWheelZoom.enable()); map.on('mouseout', () => map.scrollWheelZoom.disable());
   syncTileAsk();
   dispatchEvent(new CustomEvent('staymatch:map', { detail: map })); // app-more.js: Punkt-Check und Heatmap
@@ -1553,14 +1566,15 @@ $('share').onclick = async () => {
 // Alle lokalen Daten löschen (Namen, Gruppen, Favoriten, Reise, Städte-Cache): alles unter sm_, nach Rückfrage
 const clearStored = (keep = []) => { try { Object.keys(localStorage).filter(k => k.startsWith('sm_') && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {} };
 const reloadClean = query => { history.replaceState(null, '', location.pathname + query); $('wipeMsg').textContent = t('Gelöscht. Die Seite wird neu geladen.'); setTimeout(() => location.reload(), 600); };
+const cacheStays = ok => { if (!ok) alert(t('Die gespeicherten Städte ließen sich nicht löschen. Entferne sie in den Browser-Einstellungen (Website-Daten löschen).')); };
 $('wipeAll').onclick = () => {
   if (!confirm(t('Alle lokal gespeicherten Daten dieser Seite löschen (Reisende, Gruppen, Favoriten, Reisen)? Das lässt sich nicht rückgängig machen.'))) return;
-  clearStored(); reloadClean(location.search);
+  clearStored(); SMCache.clear().then(ok => { cacheStays(ok); reloadClean(location.search); });
 };
-// R6-295: Neu beginnen. Die Favoriten bleiben; auch ?c= fällt weg, sonst stünde die alte Stadt gleich wieder da
+// R6-295: Neu beginnen. ?c= fällt auch weg, sonst stünde die alte Stadt gleich wieder da
 $('restart').onclick = () => {
-  if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen und Reisen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Deine Favoriten bleiben.'))) return;
-  clearStored(['sm_fav']); reloadClean('');
+  if (!confirm(t('Neu beginnen? Reisende, gespeicherte Gruppen und Reisen, Wünsche, Budget und alle Einstellungen werden zurückgesetzt. Favoriten und Erinnerungen bleiben.'))) return;
+  clearStored(['sm_fav', 'sm_memories']); SMCache.clear().then(ok => { cacheStays(ok); reloadClean(''); });
 };
 // Beim Hineinspringen alles markieren: die gemerkte Stadt lässt sich sofort überschreiben
 {
@@ -1646,7 +1660,7 @@ new MutationObserver(extCheck).observe(document.documentElement, { attributes: t
 extCheck();
 renderWishes();
 renderPeople();
-// Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
+// Schnittstelle für app-extra.js
 window.SMApp = { away, applyShared, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };
