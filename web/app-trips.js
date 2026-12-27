@@ -218,7 +218,8 @@
 
   function invited() {
     const token = tokenOf(location.hash);
-    if (!token || own().includes(token)) return;
+    // „&demo“: das Beispiel von der Startseite ist keine Einladung
+    if (!token || /&demo\b/.test(location.hash) || own().includes(token)) return;
     SM.shareRead(token).then(s => {
       // Ein Link mit nur einer Person ist die eigene Suche auf einem zweiten Gerät
       if (s && s.people.length > 1 && !hosts().includes(hostKey(s.people[0].name, s.form.c)) && tokenOf(location.hash) === token) welcome(s);
