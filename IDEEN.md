@@ -760,16 +760,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 623. [x] 🔍 Werden Bewertungen erst im Fenster nachgeladen? Dann stammen die Stichworte nur aus den ersten 6 Bewertungen. Das in der Anzeige sagen („aus 6 Bewertungen“). (S) Status: erledigt, bereits auf main (R8-A26): „Aus den Bewertungen (6 gelesen von 212)“ bzw. ohne Gesamtzahl „(6 gelesen)“. Ob Airbnb erst im Fenster nachlädt, ist nicht live geprüft. [dc-task:1935735052]
 624. [x] 🔍 Wunschlisten-Seiten (`/wishlists/…`) zeigen dieselben Karten, aber das Plugin bewertet nur `/s/…`. Lohnt es sich, Wunschlisten mitzubewerten? (S) Status: erledigt, bereits auf main (content-common.js behandelt /wishlists/<id> wie eine Trefferliste und bewertet sie) [dc-task:0374507514]
 625. [x] 🔍 Verdeckt das Panel unten rechts den Airbnb-Knopf „Karte anzeigen“ bei schmalen Fenstern? (S) Status: erledigt, bereits auf main (das Panel schiebt sich über feste und klebende Knöpfe in seiner Spalte, dodge in content-common.js; in Chromium mit nachgebautem Knopf bei 360 bis 1200 px geprüft, nicht auf echtem Airbnb) [dc-task:2537407653]
-626. 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S)
+626. ✅ 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S) Status: PR, Such- und Unterkunfts-Panel werden ausgeblendet, solange ein modaler Airbnb-Dialog offen ist; gegen echtes Airbnb noch nicht geprüft [dc-task:0852975048]
 
 ## D. Bewertungslogik 🟠
-627. 🟠 Nash-Wertung als Option: das Produkt der Zufriedenheiten bestraft Unglück stark, ohne nur auf eine Person zu schauen. Mit Erklärung, was der Unterschied zu 60/40 ist. (S)
-628. 🟠 Leximin als Gleichstand-Regel: bei gleichem Gesamtwert gewinnt das Viertel mit der besseren zweitschwächsten Person. (S)
-629. 🟠 Abnehmender Nutzen: Von 40 auf 60 ist wichtiger als von 80 auf 100. Wurzel- oder Log-Kurve pro Person vor dem Gruppenwert. (S)
-630. 🟠 Typ „Mir egal“: zählt nicht ins Minimum, nur in den Schnitt. Für Leute, die sich anpassen. (S)
-631. 🟠 Typ „Hauptsache günstig“: legt das Gewicht auf das Preisniveau statt auf Orte. (S)
-632. 🟠 „Wie flexibel bist du?“ pro Person: entscheidet, wie stark die eigene Unzufriedenheit ins Minimum eingeht. (S)
-633. 🟠 Teil-Aufenthalt: Tom ist nur 2 von 4 Nächten da, also zählt er halb. (S)
+627. ✅ 🟠 Nash-Wertung als Option: das Produkt der Zufriedenheiten bestraft Unglück stark, ohne nur auf eine Person zu schauen. Mit Erklärung, was der Unterschied zu 60/40 ist. (S) Status: PR, Auswahl „Gruppenwert“ unter „Weitere Einstellungen“ mit Erklärung; gilt in der App, im Teilen-Link und in der Gruppen-Abstimmung, nicht im Städtevergleich [dc-task:4246448589]
+628. ✅ 🟠 Leximin als Gleichstand-Regel: bei gleichem Gesamtwert gewinnt das Viertel mit der besseren zweitschwächsten Person. (S) Status: PR, Leximin bei gleichem Gesamtwert in Rangliste, „Ohne X wäre …“ und Fairness-Streifen; verglichen wird erst die schwächste, dann die zweitschwächste Person [dc-task:0766996940]
+629. ✅ 🟠 Abnehmender Nutzen: Von 40 auf 60 ist wichtiger als von 80 auf 100. Wurzel- oder Log-Kurve pro Person vor dem Gruppenwert. (S) Status: PR, dritte Wahl unter „Gruppenwert“: Wurzelkurve pro Person, Ergebnis zurück auf die Punkteskala [dc-task:0770514494]
+630. ✅ 🟠 Typ „Mir egal“: zählt nicht ins Minimum, nur in den Schnitt. Für Leute, die sich anpassen. (S) Status: PR, Typ „🤷 Mir egal“ in der Typ-Auswahl (App und Städtevergleich): zählt nur im Schnitt [dc-task:2828140547]
+631. ✅ 🟠 Typ „Hauptsache günstig“: legt das Gewicht auf das Preisniveau statt auf Orte. (S) Status: PR, Typ „💶 Hauptsache günstig“: gewertet wird die geschätzte Preislage des Viertels statt der Orte [dc-task:2083719627]
+632. ✅ 🟠 „Wie flexibel bist du?“ pro Person: entscheidet, wie stark die eigene Unzufriedenheit ins Minimum eingeht. (S) Status: PR, Auswahl „Wie flexibel?“ je Person im ⚙️-Feld: die Unzufriedenheit geht voll, halb oder gar nicht ins Minimum ein [dc-task:3472028664]
+633. ✅ 🟠 Teil-Aufenthalt: Tom ist nur 2 von 4 Nächten da, also zählt er halb. (S) Status: PR, Feld „Nächte dabei“ im ⚙️-Feld: Gewicht = Anteil an den Nächten der Reise, im Schnitt und im Minimum [dc-task:0074873416]
 634. 🟠 „Vielleicht dabei“-Personen mit halbem Gewicht. (S)
 635. 🟠 Paare als eine Einheit mit gemeinsamem Profil. (S)
 636. 🟠 Wochentage im Zeitraum: Party zählt Freitag und Samstag voll, Montag bis Mittwoch weniger. (S)
@@ -802,8 +802,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 661. [rejected: HTML hat kein natives Zeitraum-Feld, ein selbstgebauter Kalender wäre auf dem Handy, mit Tastatur und Screenreader schlechter als die zwei Datumsfelder; den schnellen Zeitraum liefert die Schnellwahl (660)] 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S) [dc-task:4107016960]
 662. [x] 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S) Status: PR; bis zu fünf zuletzt gesuchte Städte als Chips unter dem Stadtfeld, nur im Browser gespeichert [dc-task:2132586087]
 663. [x] 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S) Status: PR; Budget-Feld zeigt Tausendertrennzeichen und das Währungszeichen [dc-task:1643709616]
-664. 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S)
-665. 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S)
+664. ✅ 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S) Status: PR, das Formular war schon ein `<form>`; ergänzt: Enter startet die Suche jetzt auch in Auswahlfeldern (im Namensfeld einer Person legt Enter weiter eine neue Person an) [dc-task:3472173113]
+665. ✅ 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S) Status: erledigt, bereits auf main: Knopf „↻ Nochmal versuchen“ (#retry) bei Fehlern, bei denen ein neuer Versuch helfen kann; im Browser geprüft [dc-task:1659911130]
 666. [x] 🟠 Nach der Suche auf dem Handy automatisch zu den Ergebnissen scrollen. (S) Status: PR; das Scrollen gab es schon, am Handy verdeckte aber der umbrechende Kopf die Zusammenfassung (web/app-suche.js) [dc-task:1039965136]
 667. [x] 🟠 Auf dem Handy den „Suchen“-Knopf unten festhalten. (S) Status: erledigt, bereits auf main (.stickybar hält den Suchknopf unten, bei 390 px im Browser geprüft) [dc-task:0317494378]
 668. [x] 🟠 Tab-Titel zeigt „✓ Ergebnis da“, wenn die Suche im Hintergrund-Tab fertig wird. (S) Status: PR (web/app-suche.js) [dc-task:1322627277]
