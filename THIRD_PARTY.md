@@ -1,5 +1,9 @@
 # Drittanbieter
 
+StayMatch selbst steht unter der [MIT-Lizenz](LICENSE). Fremde Bestandteile und ihre Lizenztexte: Inter ([SIL OFL 1.1](web/fonts/OFL.txt)), Leaflet ([BSD-2-Clause](web/vendor/leaflet/LICENSE)), OpenStreetMap-Daten ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)).
+
+*StayMatch itself is [MIT licensed](LICENSE). Third-party parts: Inter (SIL OFL 1.1), Leaflet (BSD-2-Clause), OpenStreetMap data (ODbL 1.0).*
+
 | Bestandteil | Lizenz / Regeln | Wo |
 |---|---|---|
 | Inter 4.001 (Schrift, Ausschnitte `latin` und `latin-ext`) | SIL Open Font License 1.1 | `web/fonts/` |
