@@ -947,7 +947,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 788. 🟢 **Heimat-Eichung:** Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus das Profil ab, statt einen Typ zu wählen. (M)
 789. ✅ 🟢 **Teufelsadvokat:** Zu jedem Top-Viertel der größte Nachteil in einem Satz („wenig Grün“, „weit zur Bahn“). (S)
 790. 🟢 **Geheime Wünsche:** Jede Person gibt ihre Vorlieben verdeckt ein, nur das Gruppenergebnis wird gezeigt. Gegen Gruppendruck. (M)
-791. 🟢 **Joker:** Jede Person darf genau ein Viertel einmal streichen. (S)
+791. [x] 🟢 **Joker:** Jede Person darf genau ein Viertel einmal streichen. (S) Status: PR, „Gruppenrunde“ unter den Ergebnissen (`web/app-runde.js`) [dc-task:2879612982]
 792. 🟢 **Entscheidungs-Frist** im Link („Bitte bis Freitag eintragen“), mit Countdown. (S)
 793. [x] 🟢 **Roadtrip:** Mehrere Städte nacheinander (2 Nächte Lissabon, 3 Porto), Viertel je Stopp. (M) Status: PR – Abschnitt „Roadtrip“ auf /planen: Etappen mit Daten, Viertel-Vorschlag je Stopp (vorab geladene Städte), Links zu Viertel-Finder und Suche [dc-task:2617900548]
 794. [x] 🟢 **Eine Nacht mehr?** Rechner, was eine zusätzliche Nacht pro Person kostet und ob es ins Budget passt. (S) Status: PR – Abschnitt „Eine Nacht mehr?“ auf /planen: Kosten pro Person und Abgleich mit den Höchstbeträgen [dc-task:4179680051]
