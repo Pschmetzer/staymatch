@@ -752,12 +752,12 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 615. 🔍 Status: PR (`scripts/check-airbnb-live.mjs`, `npm run check:airbnb <Adresse>`; die Prüfung gegen echtes Airbnb steht noch aus, von Hand zu laufen). Gibt es `data-deferred-state-0` mit dem Pfad `niobeClientData[0][1].data.presentation.staysSearch` noch? Wenn nicht, fehlen alle Koordinaten und damit der Viertel-Wert. (S)
 616. 🔍 Gibt es die Test-IDs `card-container`, `listing-card-title`, `listing-card-name`, `price-availability-row` noch? (S)
 617. 🔍 Zeigt Airbnb in Deutschland standardmäßig den Gesamtpreis inkl. Gebühren? Dann stimmt `isTotal` meist, sonst nicht. (S)
-618. 🔍 Gilt `price_max` pro Nacht oder für den ganzen Aufenthalt? Mit zwei Testsuchen messen und das Ergebnis in `KONZEPT.md` festhalten. (S)
-619. 🔍 Wirken `ne_lat/sw_lng` + `search_by_map=true` noch, oder springt Airbnb auf die ganze Stadt? (S)
-620. 🔍 Verdeckt die Plakette (`right:52px; top:12px`) auf schmalen Karten das Herz oder „Gäste-Favorit“? (S)
-621. 🔍 Gibt es den Selektor `book-it-default` auf der Unterkunftsseite noch, und steht der Preis dort als „120 € Nacht“? (S)
-622. 🔍 Liefern Unterkunftsseiten noch JSON-LD mit `aggregateRating` und `geo`? (S)
-623. 🔍 Werden Bewertungen erst im Fenster nachgeladen? Dann stammen die Stichworte nur aus den ersten 6 Bewertungen. Das in der Anzeige sagen („aus 6 Bewertungen“). (S)
+618. 🔍 Gilt `price_max` pro Nacht oder für den ganzen Aufenthalt? Mit zwei Testsuchen messen und das Ergebnis in `KONZEPT.md` festhalten. (S) Status: offen – aus der Cloud nicht messbar (airbnb.de gesperrt). `npm run check:airbnb` wertet jetzt eine Suche mit `price_max` und Reisedaten aus; Ergebnis danach in `KONZEPT.md`. [dc-task:0925397539]
+619. 🔍 Wirken `ne_lat/sw_lng` + `search_by_map=true` noch, oder springt Airbnb auf die ganze Stadt? (S) Status: offen – aus der Cloud nicht messbar (airbnb.de gesperrt). `npm run check:airbnb <Suchadresse mit ne_lat/sw_lng und search_by_map=true>` zählt jetzt die Treffer im Ausschnitt. [dc-task:2643495177]
+620. [x] 🔍 Verdeckt die Plakette (`right:52px; top:12px`) auf schmalen Karten das Herz oder „Gäste-Favorit“? (S) Status: erledigt, bereits auf main (R6-67): die Plakette sitzt links unten am Foto (`placeBadge`), Herz und „Gäste-Favorit“ oben bleiben frei. Nicht auf dem echten Airbnb geprüft. [dc-task:0195320413]
+621. 🔍 Gibt es den Selektor `book-it-default` auf der Unterkunftsseite noch, und steht der Preis dort als „120 € Nacht“? (S) Status: offen – aus der Cloud nicht messbar (airbnb.de gesperrt). `npm run check:airbnb <gespeicherte Unterkunftsseite.html> --room` meldet jetzt Selektor und Nachtpreis. [dc-task:1862595992]
+622. 🔍 Liefern Unterkunftsseiten noch JSON-LD mit `aggregateRating` und `geo`? (S) Status: offen – aus der Cloud nicht messbar (airbnb.de gesperrt). In einer lokalen Sitzung: `npm run check:airbnb <…/rooms/…>` (oder gespeicherte Seite mit `--room`) beantwortet es. [dc-task:1732250558]
+623. [x] 🔍 Werden Bewertungen erst im Fenster nachgeladen? Dann stammen die Stichworte nur aus den ersten 6 Bewertungen. Das in der Anzeige sagen („aus 6 Bewertungen“). (S) Status: erledigt, bereits auf main (R8-A26): „Aus den Bewertungen (6 gelesen von 212)“ bzw. ohne Gesamtzahl „(6 gelesen)“. Ob Airbnb erst im Fenster nachlädt, ist nicht live geprüft. [dc-task:1935735052]
 624. [x] 🔍 Wunschlisten-Seiten (`/wishlists/…`) zeigen dieselben Karten, aber das Plugin bewertet nur `/s/…`. Lohnt es sich, Wunschlisten mitzubewerten? (S) Status: erledigt, bereits auf main (content-common.js behandelt /wishlists/<id> wie eine Trefferliste und bewertet sie) [dc-task:0374507514]
 625. [x] 🔍 Verdeckt das Panel unten rechts den Airbnb-Knopf „Karte anzeigen“ bei schmalen Fenstern? (S) Status: erledigt, bereits auf main (das Panel schiebt sich über feste und klebende Knöpfe in seiner Spalte, dodge in content-common.js; in Chromium mit nachgebautem Knopf bei 360 bis 1200 px geprüft, nicht auf echtem Airbnb) [dc-task:2537407653]
 626. 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S)
@@ -832,8 +832,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 689. [x] 🟠 FAQ „Warum nur Airbnb?“ (Booking & Co. später). (S) Status: erledigt, bereits auf main (`#faq-nur-airbnb` in /hilfe und /en/help) [dc-task:1936990397]
 690. [x] 🟠 FAQ „Was bedeuten die Zahlen 0–100?“ (S) Status: PR (neue Frage in /hilfe und /en/help) [dc-task:3333691054]
 691. [x] 🟠 Abschnitt „Grenzen“ aus `KONZEPT.md` ehrlich auf der Seite. (S) Status: PR (#grenzen stand schon auf der Startseite; die zwei fehlenden Punkte aus KONZEPT.md ergänzt, DE und EN) [dc-task:3090196511]
-692. 🟠 „Beispiel ansehen“: öffnet den Viertel-Finder mit einem fertigen Barcelona-Link und vorab geladenen Daten, also mit Ergebnis ohne Warten. (S)
-693. 🟠 Download-Knopf erkennt Safari und Firefox und zeigt dort einen Hinweis statt der ZIP. (S)
+692. [x] 🟠 „Beispiel ansehen“: öffnet den Viertel-Finder mit einem fertigen Barcelona-Link und vorab geladenen Daten, also mit Ergebnis ohne Warten. (S) Status: PR – Link „Beispiel ansehen“ unter den Knöpfen der Startseite (de/en): Barcelona-Teilen-Link, Ergebnis aus den Vorab-Daten. [dc-task:1911593904]
+693. [x] 🟠 Download-Knopf erkennt Safari und Firefox und zeigt dort einen Hinweis statt der ZIP. (S) Status: PR – in Safari und Firefox ersetzt ein Hinweis die beiden ZIP-Knöpfe (de/en). [dc-task:2522406311]
 694. 🟠 Installations-Anleitung mit 4 kleinen Bildern, weil der Entwicklermodus abschreckt. (S)
 695. 🟠 Eigene Methodik-Seite: Datenquellen, Formeln, Gewichte, Beispielrechnung. (S)
 696. 🟠 Emoji in Überschriften mit `aria-hidden` versehen, damit Screenreader nicht „Party-Popper“ vorlesen. (S)
@@ -846,8 +846,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## G. Plugin auf der Suchseite 🧩
 703. 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S)
-704. 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S)
-705. 🟠 Klick im Panel scrollt zur Karte auf der Seite und hebt sie hervor, statt einen Tab zu öffnen. (S)
+704. [x] 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S) Status: erledigt, bereits auf main (👍/👎 je Top-Karte im Panel, R6-55, voteButtons in content-search.js). [dc-task:3075386234]
+705. [x] 🟠 Klick im Panel scrollt zur Karte auf der Seite und hebt sie hervor, statt einen Tab zu öffnen. (S) Status: PR – Klick auf den Namen in den Top 3 scrollt zur Karte und hebt sie hervor; ein neuer Tab nur mit Strg/Cmd oder für Karten von anderen Seiten. [dc-task:2133096942]
 706. 🟠 Einstellung: Links im gleichen Tab öffnen. (S)
 707. 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S)
 708. 🟠 Rangnummer (#1, #2, #3) auf der Plakette der Top 3. (S)

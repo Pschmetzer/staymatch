@@ -598,7 +598,6 @@
     'Auflösen': 'Reveal',
     'Tippspiel beenden': 'End the game',
     'Tippspiel: {city}': 'Guessing game: {city}',
-    'Dein Name': 'Your name',
     '{area} gewinnt! Richtig getippt: {names}.': '{area} wins! Guessed right: {names}.',
     '{area} gewinnt! Niemand hat richtig getippt.': '{area} wins! Nobody guessed right.',
     '🧳 Erste Reise': '🧳 First trip',

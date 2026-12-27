@@ -222,7 +222,8 @@
   function invited() {
     const token = tokenOf(location.hash);
     hideChanges();
-    if (!token || own().includes(token)) return;
+    // „&demo“: das Beispiel von der Startseite ist keine Einladung
+    if (!token || /&demo\b/.test(location.hash) || own().includes(token)) return;
     SM.shareRead(token).then(s => {
       if (s && s.people.length > 1 && tokenOf(location.hash) === token) markChanges(token, s);
       // Ein Link mit nur einer Person ist die eigene Suche auf einem zweiten Gerät
