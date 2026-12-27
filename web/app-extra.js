@@ -30,9 +30,61 @@
     const fire = (id, ev) => $(id).dispatchEvent(new Event(ev, { bubbles: true }));
     if (k > 0) { $('kids').value = Math.min(10, k); fire('kids', 'change'); fire('kids', 'input'); }
     if (b > 0 && b <= 99999) { // wie wishGo: erst 0, dann Modus, dann Betrag, sonst rechnet der Modus-Wechsel um
+      $('currency').value = 'EUR'; // die Schnellsuche fragt in Euro
       $('budget').value = 0; $('budgetMode').value = 'night'; fire('budgetMode', 'change');
       $('budget').value = b; fire('budget', 'input');
     }
+  }
+
+  // ---------- Zeitraum-Schnellwahl (IDEEN 660) ----------
+  {
+    const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const day = s => new Date(s + 'T12:00:00');
+    const plus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    // Anreise bleibt, wenn sie gültig ist; „Wochenende“ geht auf den nächsten Freitag ab diesem Tag (Fr → So)
+    const range = k => {
+      const today = ymd(new Date()), from = day($('checkin').value >= today ? $('checkin').value : today);
+      if (k) return [from, plus(from, k)];
+      const fri = plus(from, (5 - from.getDay() + 7) % 7);
+      return [fri, plus(fri, 2)];
+    };
+    const box = el('div', { class: 'cities', id: 'quickRange', role: 'group', 'aria-label': t('Zeitraum schnell wählen') },
+      [[0, t('Wochenende')], [3, t('{n} Nächte', { n: 3 })], [5, t('{n} Nächte', { n: 5 })], [7, t('{n} Nächte', { n: 7 })]]
+        .map(([k, label]) => `<button type="button" data-n="${k}">${esc(label)}</button>`).join(''));
+    $('dateInfo').after(box);
+    const mark = () => box.querySelectorAll('button').forEach(b => {
+      const n = +b.dataset.n, i = $('checkin').value, o = $('checkout').value;
+      b.setAttribute('aria-pressed', String(!!i && !!o && (n ? SM.nights(i, o) === n : day(i).getDay() === 5 && SM.nights(i, o) === 2)));
+    });
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      [$('checkin').value, $('checkout').value] = range(+b.dataset.n).map(ymd);
+      for (const type of ['input', 'change']) $('checkout').dispatchEvent(new Event(type, { bubbles: true }));
+    };
+    for (const type of ['input', 'change']) $('f').addEventListener(type, mark);
+    addEventListener('staymatch:run', mark); // auch nach einem Teilen-Link oder einer geladenen Reise
+    mark();
+  }
+
+  // ---------- Zuletzt gesuchte Städte (IDEEN 662): bis zu fünf, nur in diesem Browser ----------
+  {
+    const KEY = 'sm_recent', MAX = 5, key = s => s.trim().toLowerCase();
+    const list = () => { const v = st.get(KEY, []); return (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.trim()).slice(0, MAX); };
+    const box = el('div', { class: 'cities', id: 'recentCities', role: 'group', 'aria-label': t('Zuletzt gesucht') });
+    $('cityChips').before(box);
+    const draw = () => {
+      const l = list();
+      box.hidden = !l.length;
+      box.innerHTML = `<span class="hint" aria-hidden="true">${esc(t('Zuletzt gesucht'))}</span>` + l.map(c => `<button type="button" data-city="${esc(c)}">${esc(c)}</button>`).join('');
+    };
+    // erst wenn Ergebnisse da sind: Tippfehler und nicht gefundene Orte kommen nicht in die Liste
+    addEventListener('staymatch:render', () => {
+      const d = A.data(), city = d && d.label.trim().slice(0, 80);
+      if (!city || (list()[0] || '') === city) return;
+      st.set(KEY, [city, ...list().filter(x => key(x) !== key(city))].slice(0, MAX)); draw();
+    });
+    box.onclick = $('cityChips').onclick; // gleiches Verhalten wie die beliebten Ziele: übernehmen und suchen
+    draw();
   }
 
   // ---------- Formular: Wünsche aus einem Satz, Interessen in eigenen Worten, eigene Orte ----------
@@ -70,16 +122,41 @@
       $('budget').value = r.budget; $('budget').dispatchEvent(new Event('input', { bubbles: true }));
     }
     const names = r.wishes.map(k => document.querySelector(`#wishes input[value="${k}"]`)?.parentElement.textContent.trim().split('(')[0].trim()).filter(Boolean);
-    const bud = r.budget != null ? t('Budget {b} € {mode}', { b: r.budget, mode: $('budgetMode').selectedOptions[0].text }) : '';
+    const bud = r.budget != null ? t('Budget {b} {mode}', { b: `${r.budget} ${SM.CURRENCIES[SM.curCode($('currency').value)][0]}`, mode: $('budgetMode').selectedOptions[0].text }) : '';
     $('wishMsg').textContent = t('Übernommen: {list}.', { list: [...names, bud].filter(Boolean).join(', ') });
   };
-  $('intGo').onclick = () => {
-    fillWho();
-    const r = SM.interestsToWeights($('intText').value), i = +$('intWho').value || 0;
-    if (!r) { $('intMsg').textContent = t('Keine Interessen erkannt. Beispiel: Jazzbars und Flohmarkt, keine Clubs'); return; }
+  // R7-689: mit Chromes KI (falls da), sonst die Wortliste; erkennt beides nichts, bleibt die Auswahlliste (⚙️)
+  const aiState = async p => { try { return await window.LanguageModel.availability(p.options); } catch { return 'unavailable'; } };
+  async function aiInterests(p) {
+    let s;
+    try {
+      s = await window.LanguageModel.create(p.options);
+      return SM.interestsFromModel(await s.prompt(p.input, p.promptOptions));
+    } catch (e) { console.debug('StayMatch KI:', e); return null; } finally { try { s?.destroy(); } catch {} }
+  }
+  function applyInterests(r, i, name, fromModel) {
+    const msg = $('intMsg'), person = A.people()[i];
+    if (person?.name !== name) return; // Gruppe inzwischen geändert: nicht der falschen Person zuweisen
+    if (!r) { msg.textContent = t('Keine Interessen erkannt. Beispiel: Jazzbars und Flohmarkt, keine Clubs. Oder wähle sie bei der Person über ⚙️ aus der Liste.'); return; }
     A.offerUndo(t('Interessen übernommen.'));
     A.setPeople(A.people().map((p, j) => j === i ? { ...p, custom: r.w } : p));
-    $('intMsg').textContent = t('Für {name} übernommen: {hits}. Feinjustieren kannst du über ⚙️.', { name: A.people()[i].name, hits: r.hits.join(', ') });
+    msg.textContent = (fromModel ? '🤖 ' + t('KI-Vermutung, bitte prüfen.') + ' ' : '') + t('Für {name} übernommen: {hits}. Feinjustieren kannst du über ⚙️.', { name, hits: r.hits.join(', ') });
+  }
+  $('intGo').onclick = async () => {
+    fillWho();
+    const text = $('intText').value, i = +$('intWho').value || 0, name = A.people()[i].name, btn = $('intGo');
+    const p = SM.interestPrompt(text);
+    btn.disabled = true;
+    try {
+      const state = text.trim() && window.LanguageModel ? await aiState(p) : 'unavailable';
+      const model = state === 'available' ? await aiInterests(p) : null;
+      applyInterests(model || SM.interestsToWeights(text), i, name, !!model);
+      if (state === 'downloadable' || state === 'downloading') { // nie ungefragt laden
+        const load = el('button', { type: 'button', class: 'link' }, t('Mit KI auf dem Gerät lesen (lädt einmalig mehrere GB)'));
+        load.onclick = async () => { load.disabled = true; const r = await aiInterests(p); if (r) applyInterests(r, i, name, true); else load.disabled = false; };
+        $('intMsg').append(' ', load);
+      }
+    } finally { btn.disabled = false; }
   };
 
   let places = SM.parsePlaces(JSON.stringify({ type: 'FeatureCollection', features: (st.get('sm_places', []) || []).slice(0, 500).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { name: p.name } })) }));
@@ -162,6 +239,8 @@
       if (cs.parks || cs.cafes) rows.push(`<div class="muted">🌳 ${csT}${csHint}</div>`);
       const bd = SM.beachDistance(a, v.pois);
       if (bd != null) { const bdT = t('Strand {m} m (Luftlinie)', { m: bd }); rows.push(`<div class="muted">🏖️ ${bdT}</div>`); }
+      const sp = SM.seenPrice(a, A.store.get('sm_prices', []), v.r);
+      if (sp) { const spT = t('Preisniveau aus euren Suchen: Median {p} pro Nacht ({n} Unterkünfte, je nach Datum und Größe verschieden)', { p: `${sp.median} ${sp.currency}`, n: sp.n }); rows.push(`<div>💶 ${esc(spT)}</div>`); }
       if (f.market) {
         const md = SM.marketDay(a, v.pois, v.r, $('checkin').value, $('checkout').value), mn = m => m.name ? ` (${esc(m.name)})` : '';
         let mk;
@@ -173,7 +252,7 @@
       if (i === 0 && sens && sens.startsWith(a.name)) rows.push(`<div>🎚️ ${esc(sens)}</div>`); // nur wenn Platz 1 der Karte auch Platz 1 der Wertung ist (andere Sortierung)
       const cf = cfOf(a, v); rows.push(`<div class="muted">${cf.level === 'low' ? '⚠️' : '📊'} ${esc(cf.text)}</div>`);
       if (v.sortMode === 'quiet' || v.ppl.some(SM.isQuiet)) {
-        const quiet = t('Ruhe-Schätzung {q}/100 aus Bars und Clubs im Umkreis und Nähe zum Zentrum. Straßen- und Bahnlärm kennen wir nicht.', { q: SM.quietScore(a) }), q35 = v.ppl.some(SM.isQuiet) ? ' ' + t('Beim Ruhig-Typ zählt sie zu 35 % in den Wert.') : '';
+        const qv = { q: SM.quietScore(a) }, quiet = a.norm.noise == null ? t('Ruhe-Schätzung {q}/100 aus Bars und Clubs (im Umkreis und bis 300 m) und Nähe zum Zentrum. Straßen- und Bahnlärm kennen wir nicht.', qv) : t('Ruhe-Schätzung {q}/100 aus Bars und Clubs (im Umkreis und bis 300 m), Nähe zum Zentrum, Hauptstraßen und Gleisen.', qv), q35 = v.ppl.some(SM.isQuiet) ? ' ' + t('Beim Ruhig-Typ zählt sie zu 35 % in den Wert.') : '';
         rows.push(`<div class="muted">🤫 ${quiet}${q35}</div>`);
       }
       // R6-230: über 1 km zusätzlich die Radzeit (Luftlinie × 1,3 bei 250 m/min, rund 15 km/h)
@@ -182,7 +261,9 @@
       const ride = cb ? ' · 🚲 ' + t('Zentrum mit dem Rad ≈ {m} Min.', { m: cb }) : '';
       rows.push(`<div class="muted">🚶 ${rail}${walk}${ride}</div>`);
       const imgBtn = t('🖼️ Bild für den Gruppenchat'), osmLnk = t('Fehlt ein Viertel? Im OSM-Editor ergänzen'), newTab = t('(neuer Tab)');
-      rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a></div>`);
+      // IDEEN 835: derselbe Editor an derselben Stelle, aber ohne die Vorlage „Viertel“, für fehlende Bars, Parks, Läden …
+      const gapLnk = t('Fehlt hier was?'), gapUrl = SM.osmEditUrl(a.lat, a.lon).split('&presets=')[0];
+      rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a> <a class="sub2" data-osmgap href="${gapUrl}" target="_blank" rel="noopener">${gapLnk}<span class="sr"> ${esc(a.name)} ${newTab}</span></a></div>`);
       if (rows.length) art.querySelector('.actions')?.before(el('div', { class: 'xcard' }, rows.join('')));
     });
   }
@@ -335,6 +416,7 @@
     cardDecor(v);
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
+  addEventListener('staymatch:prices', () => A.rescore());
   ['checkin', 'checkout'].forEach(id => $(id).addEventListener('change', () => { if (A.view()) render(); }));
   // Herz geklickt: Stimmen neu zählen (app.js zeichnet die Karten dabei nicht neu)
   $('results').addEventListener('click', e => { if (e.target.closest('button[data-fav]')) setTimeout(() => { try { render(); } catch {} }, 0); });
@@ -356,7 +438,7 @@
       const at = d.at ? new Date(d.at).toLocaleDateString(I.locale()) : '';
       copy(SM.areasText(v.ranked, { city: d.geo.name, ppl: v.ppl, md: $('cpFmt').value === 'md', emoji: !$('cpNoEmoji').checked, stamp: at }), '✅ ' + t('Text kopiert. Füge ihn in den Gruppenchat oder deine Notizen ein.'));
     } else if (btn.id === 'speak') speak(v);
-    else if (btn.id === 'typeLink') { const p = A.people()[0], ty = SM.isQuiet(p) ? 'quiet' : p.custom ? '' : p.type; copy(SM.deepLink({ c: d.geo.name, t: ty, i: $('checkin').value, o: $('checkout').value }), '✅ ' + (ty ? t('Link kopiert: öffnet die App mit Stadt, Reisedaten und Typ.') : t('Link kopiert (ohne Typ: eigene Regler stehen nur im Teilen-Link).'))); }
+    else if (btn.id === 'typeLink') { const p = A.people()[0], ty = p.custom && !SM.isQuiet(p) ? '' : SM.typeKey(p); copy(SM.deepLink({ c: d.geo.name, t: ty, i: $('checkin').value, o: $('checkout').value }), '✅ ' + (ty ? t('Link kopiert: öffnet die App mit Stadt, Reisedaten und Typ.') : t('Link kopiert (ohne Typ: eigene Regler stehen nur im Teilen-Link).'))); }
     else if (btn.id === 'fairUp') { A.setFair(Math.min(1, A.fair() + 0.2)); }
     else if (btn.id === 'fairOff') { st.set('sm_fairmem_off', true); try { localStorage.removeItem('sm_fairmem'); } catch {} render(); }
     else if (btn.id === 'storyGo') storyImage();
@@ -472,7 +554,7 @@
   const box = document.createElement('p'), open = new Map();
   box.id = 'netBadge'; box.className = 'hint';
   status.after(box);
-  const what = h => h.startsWith('nominatim') ? t('Ortssuche') : h.startsWith('tile') ? t('Kartenbild') : h.includes('overpass') ? t('Orte') : '';
+  const what = h => h.startsWith('nominatim') ? t('Ortssuche') : h.startsWith('tile') ? t('Kartenbild') : h.includes('overpass') ? t('Orte') : h.includes('open-meteo') ? t('Wetter') : h === 'date.nager.at' ? t('Feiertage') : h.startsWith('photon') ? t('Ortssuche') : '';
   const draw = () => {
     const hosts = [...open.keys()].map(h => what(h) ? `${h} (${what(h)})` : h);
     box.textContent = hosts.length ? t('Gerade kontaktiert: {hosts}', { hosts: hosts.join(', ') }) : t('Gerade wird kein fremder Server kontaktiert.');

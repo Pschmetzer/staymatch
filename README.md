@@ -2,13 +2,17 @@
 
 🇬🇧 English · 🇩🇪 [Deutsch](README.de.md)
 
+**Live:** https://staymatch.pro · [Roadmap](ROADMAP.md) · [Concept](KONZEPT.md) (both German)
+
+![Demo: a search for Barcelona opens, the StayMatch panel appears next to the results and shows the top 3 with scores and reasons](docs/media/ablauf-en.gif)
+
+<sub>The real extension on a sample search page with made-up listings. Also as <a href="web/media/demo/ablauf-en.mp4">video</a>.</sub>
+
 [![CI](https://github.com/Pschmetzer/staymatch/actions/workflows/ci.yml/badge.svg)](https://github.com/Pschmetzer/staymatch/actions/workflows/ci.yml)
 [![License: code MIT, map data ODbL (see [THIRD_PARTY.md](THIRD_PARTY.md))](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Live demo](https://img.shields.io/badge/live-staymatch.pro-000000)](https://staymatch.pro)
 
 Your helper for finding the right Airbnb faster. The Chrome extension scores every listing on the Airbnb search page by budget, honest star ratings and your wishes (entire place, Superhost, quiet …) and shows the **top 3 with reasons**. Optionally, the neighbourhood finder first picks the area that suits you. On top of that you get history, 👍/👎, notes and review keywords. Groups work too: the least satisfied person counts.
-
-**Live:** https://staymatch.pro · Concept and roadmap: [KONZEPT.md](KONZEPT.md) (German)
 
 **Our promise:** the ranking stays free, with no ads and no paid placement.
 
@@ -21,6 +25,7 @@ Your helper for finding the right Airbnb faster. The Chrome extension scores eve
 - **Extension:** options page (panel side, import, export, delete), toolbar badge with the number of matches, “since your last visit” (new, cheaper and vanished results), reminder before free cancellation ends with `.ics` export, a movable and dockable panel, price history per city from your own searches, labels per listing (“plan A/B”), a compare table for 2 to 4 listings, wishlist reading, top 3 as a printable page.
 - **Neighbourhood finder:** 18 cities prefetched (data from OpenStreetMap), and **offline** afterwards (installable web app with a service worker). Deep link `?t=party,chill&w=luxury` for trip types and wishes, confidence per neighbourhood, a note on how stable first place is, a quiet type, walking time, a shareable image card.
 - **Group voting:** travel companions send their wishes as a link (in the `#p=` part of the address); there is no server and nothing is uploaded.
+- **Trip planner:** [staymatch.pro/planen](https://staymatch.pro/planen): date poll, who sleeps where, fair rent split, shared costs, budget per person, meeting point, tasks and packing list. Stays in the browser, shared as a link.
 - **City comparison:** [staymatch.pro/en/compare](https://staymatch.pro/en/compare) (German: `/vergleich`) scores all prefetched cities with your wishes and shows the best neighbourhood per city.
 - **City pages:** [staymatch.pro/en/cities](https://staymatch.pro/en/cities) (German: `/staedte`) with a profile, the best neighbourhoods per trip type and how it was calculated, without tracking.
 - **Widget for travel blogs:** embed the score of one neighbourhood (prefetched cities only). `t` (e.g. `party`, `chill`, `quiet`), `lang=en` and `theme=dark` are optional.
@@ -42,6 +47,8 @@ Download as ZIP: https://staymatch.pro/staymatch-plugin.zip (built on deploy, lo
 2. Turn on **Developer mode** (top right)
 3. **Load unpacked** → select the `extension/` folder
 
+**Edge:** loads the Chrome package unchanged. **Firefox (untested in a real Firefox):** `sh scripts/build-firefox.sh` builds `dist/staymatch-firefox.zip`.
+
 **Safari (macOS, iPhone, iPad), experimental:** `sh scripts/build-safari.sh` (macOS with Xcode) generates an Xcode project in `dist/safari/`. Status and open points: [docs/handy-browser.md](docs/handy-browser.md).
 
 The JSON export (`staymatch.json`) is an open format for other tools and scripts, described as JSON Schema in [extension/merkliste.schema.json](extension/merkliste.schema.json).
@@ -60,8 +67,8 @@ npm ci --prefix tests              # once: test tools (npm test stops without js
 npm test                             # tests
 npm run check                        # all checks (syntax, HTML, sizes, city data, links, ZIP)
 node scripts/sync-core.mjs           # copy shared/ to web/ and extension/ (after changing the core)
-./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional)
+./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional); stops while the legal notice contains “TODO Nutzer”
 node scripts/prefetch-cities.mjs [city ...]   # prefetch city data (web/data/), see CONTRIBUTING.md
 node scripts/build-city-pages.mjs    # regenerate city pages (DE/EN), overviews and sitemap
 ```
-Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Security: [SECURITY.md](SECURITY.md)
+Contributing: [CONTRIBUTING.en.md](CONTRIBUTING.en.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Security: [SECURITY.md](SECURITY.md)

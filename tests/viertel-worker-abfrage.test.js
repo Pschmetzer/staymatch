@@ -13,6 +13,7 @@ test('Abfrage: jeder Tag aus CATEGORIES steht in der Abfrage, und jeder Wert der
   const fromCats = new Set();
   for (const cat of Object.values(C.CATEGORIES)) for (const [k, v] of cat.tags) fromCats.add(`${k}=${v}`);
   for (const [k, v] of C.EXTRA_TAGS) if (k !== 'place') fromCats.add(`${k}=${v}`); // nur angezeigt, nie gewertet
+  fromCats.add('amenity=place_of_worship'); // B14: nur mit Wikidata-Eintrag, siehe isNotableWorship
   const inQuery = new Set();
   for (const m of q.matchAll(/\["(\w+)"(=|~)"([^"]+)"\]/g)) {
     if (m[1] === 'place') continue;
@@ -41,5 +42,5 @@ test('score-worker.js rechnet dasselbe wie scoreAreas im Hauptthread', () => {
   self.onmessage({ data: { type: 'score', id: 7, radius: 800 } });
   assert.equal(sent.length, 1);
   assert.equal(sent[0].type, 'scored'); assert.equal(sent[0].id, 7);
-  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].res)), JSON.parse(JSON.stringify(expected.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, norm: a.norm, nearNorm: a.nearNorm })))));
+  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].res)), JSON.parse(JSON.stringify(expected.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, norm: a.norm, nearNorm: a.nearNorm, reach: a.reach, reachSums: a.reachSums })))));
 });
