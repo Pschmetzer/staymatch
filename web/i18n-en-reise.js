@@ -2,6 +2,17 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Profil übernehmen': 'Use this profile',
+    '🏠 Statt Typ wählen: Lieblingsviertel zu Hause': '🏠 Instead of a type: favourite neighbourhood at home',
+    'Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus die Wünsche ab. Fehlt deine Stadt: einmal dort suchen und beim Viertel auf „Mein Viertel zu Hause“ tippen.': 'Everyone names their favourite neighbourhood at home and StayMatch derives their wishes from it. City missing? Search it once and tap “My neighbourhood at home” on the neighbourhood.',
+    'Wer?': 'Who?',
+    'Stadt zu Hause': 'Home city',
+    'Viertel': 'Neighbourhood',
+    'wählen …': 'choose …',
+    'Gemerkte Viertel': 'Saved neighbourhoods',
+    'Wünsche von {name} stammen jetzt aus {area}. Feinjustieren kannst du sie beim ⚙️.': '{name}’s wishes now come from {area}. You can fine-tune them at ⚙️.',
+    '🏠 Mein Viertel zu Hause': '🏠 My neighbourhood at home',
+    '🏠 Gemerkt': '🏠 Saved',
     'keine': 'none',
     'Vergleichen mit Vierteln eurer Stadt:': 'Compare with neighbourhoods in your own city:',
     'Das ist die Stadt, die ihr gerade anschaut.': 'That is the city you are looking at.',
