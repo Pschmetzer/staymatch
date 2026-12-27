@@ -106,3 +106,18 @@ test('Auswärtsfahrt: Kneipen zählen mit und werden genannt', { skip }, async (
   assert.equal(w.SMRunde.trip.api.rankByVenue(list, at, [], false)[0].area.name, 'nah ohne Kneipen');
   w.close();
 });
+
+test('Abschlussfahrt: Gruppe auf Unterkünfte verteilt, Hinweise zur Buchung', { skip }, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  await H.search(w, 'Barcelona');
+  pick(w, 'club');
+  $('trTotal').value = '42';
+  $('trTotal').oninput();
+  assert.match($('trSplit').textContent, /42 Personen: 6 Unterkünfte mit je bis zu 7 Personen/);
+  assert.match($('trTips').textContent, /volljährig/);
+  $('trBody').querySelector('[data-weights]').click();
+  assert.equal(w.SMApp.people()[0].custom.party, -0.6);
+  pick(w, '');
+  assert.equal($('trBody').textContent, '');
+  w.close();
+});

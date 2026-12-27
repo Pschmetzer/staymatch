@@ -150,3 +150,16 @@
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
 })(typeof window !== 'undefined' ? window : globalThis);
+// Abschlussfahrt und Vereinsreise (IDEEN 813)
+(function (root) {
+  const I = root.StayMatchI18n || require('./i18n.js');
+  const en = {
+    'Abschlussfahrt und Vereinsreise': 'School leavers’ and club trips',
+    'Für Klassen, Jahrgänge und Vereine: ruhige Nächte, gute Bahn, viel zu sehen.': 'For classes, year groups and clubs: quiet nights, good public transport, plenty to see.',
+    'Bei Airbnb bucht nur, wer volljährig ist. Plant je Unterkunft eine Aufsichtsperson ein.': 'Only adults can book on Airbnb. Plan one supervising adult per place.',
+    'Fragt vor dem Buchen beim Gastgeber, ob Gruppen und die Zahl der Gäste passen. Feiern sind oft verboten.': 'Before booking, ask the host whether groups and the number of guests are fine. Parties are often not allowed.',
+    'Für große Gruppen lohnt der Vergleich mit Jugendherbergen und Hostels, die Gruppenpreise anbieten.': 'For large groups, compare youth hostels and hostels that offer group rates.',
+  };
+  I.add('en', en);
+  if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
+})(typeof window !== 'undefined' ? window : globalThis);

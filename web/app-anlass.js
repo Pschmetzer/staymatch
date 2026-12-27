@@ -203,3 +203,17 @@
     ...T.byVenue(t('Stadion'), true),
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---------- Abschlussfahrten und Vereinsreisen (IDEEN 813) ----------
+(function (root) {
+  const R = root.SMRunde, T = R?.trip; if (!T) return;
+  const { h, t } = R;
+  T.add({ id: 'club', name: t('Abschlussfahrt und Vereinsreise'), hint: t('Für Klassen, Jahrgänge und Vereine: ruhige Nächte, gute Bahn, viel zu sehen.'), parts: () => [
+    T.weights(t('Abschlussfahrt und Vereinsreise'), { transit: 1, sights: 0.9, chill: 0.6, food: 0.5, party: -0.6 }),
+    ...T.bigGroup(8),
+    h('ul', { id: 'trTips' },
+      h('li', {}, t('Bei Airbnb bucht nur, wer volljährig ist. Plant je Unterkunft eine Aufsichtsperson ein.')),
+      h('li', {}, t('Fragt vor dem Buchen beim Gastgeber, ob Gruppen und die Zahl der Gäste passen. Feiern sind oft verboten.')),
+      h('li', {}, t('Für große Gruppen lohnt der Vergleich mit Jugendherbergen und Hostels, die Gruppenpreise anbieten.'))),
+  ] });
+})(typeof window !== 'undefined' ? window : globalThis);

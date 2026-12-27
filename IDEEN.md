@@ -975,7 +975,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 810. [x] 🟢 Hochzeitsgäste: Unterkünfte für Gäste rund um die Location. Der Ort ist die Location statt eines Viertels. (M) Status: PR, Reiseart „Hochzeit“: Location eingeben, Airbnb-Suche rund um sie (Umkreis wählbar), Link für die Einladung [dc-task:0738658881]
 811. [x] 🟢 Festival-Besucher: Viertel mit guter Anbindung ans Gelände. (M) Status: PR, Reiseart „Festival“: Viertel mit direkter Linie zum Gelände zuerst, dann nach Entfernung [dc-task:3065984015]
 812. [x] 🟢 Auswärtsfahrten von Fans: Viertel mit Stadion-Anbindung und Kneipen. (S) Status: PR, Reiseart „Auswärtsfahrt“: Stadion eingeben, Viertel nach Linie, Nähe und Kneipen [dc-task:3081503854]
-813. 🟢 Abschlussfahrten und Vereinsreisen. (S)
+813. [x] 🟢 Abschlussfahrten und Vereinsreisen. (S) Status: PR, Reiseart „Abschlussfahrt und Vereinsreise“: Gewichte, Aufteilung, Buchungshinweise [dc-task:0011032919]
 814. 🟢 „Show HN“-Beitrag (Open Source und Fairness-Mathe kommen dort gut an). (S)
 815. 🟢 Erklärartikel „Warum die Mehrheit nicht gewinnen sollte“ zur Maximin-Idee. (S)
 816. 🟢 Übersetzungen durch die Community (Weblate). (M) [rejected: braucht ein Weblate-Konto des Betreibers, und außer Deutsch/Englisch kann die App keine Sprache ausliefern; Wörterbücher als JSON schon bei R5-180 abgelehnt] [dc-task:1853911415]
