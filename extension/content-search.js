@@ -2,8 +2,8 @@
 (() => {
   const P = window.StayMatchParse, R = window.StayMatchRank, POOL = window.StayMatchPool, X = window.StayMatchExtras, G = window.StayMatchGames;
   const SMC = window.StayMatchContent;
-  const { getTrip, allListings, h, panel, copyText, settings, keys, REPORT_URL } = SMC;
-  const AI = window.StayMatchAI;
+  const { getTrip, allListings, h, panel, copyText, settings, themeClass, keys, T, REPORT_URL } = SMC;
+  const AI = window.StayMatchAI, TR = window.StayMatchTranslate;
   const I18n = window.StayMatchI18n;
   const t = (k, v) => I18n.t(k, v);
   const GL = window.StayMatchGlossary;
@@ -167,6 +167,12 @@
     await handleSearch();
     return !item.failed;
   }
+  // Rechtsklick-Menü „Mit StayMatch merken“: mit den Daten der Karte, wenn die Unterkunft auf dieser Seite gelesen wurde
+  async function remember(id, url) {
+    const l = lastView?.ranked.find(x => x.id === id);
+    if (l && SMC.isList(location.pathname)) return vote(id, 1, searchData(l));
+    return !(await SMC.saveListing(id, { url, vote: 1, voteAt: Date.now() })).failed;
+  }
   // Der Panel-Neuaufbau verliert den Fokus: danach wieder auf den passenden Knopf setzen
   const focusIn = sel => SMC.rootOf('sm-search')?.querySelector(sel)?.focus();
   async function voteFromPanel(l, value) {
@@ -194,17 +200,45 @@
     return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': t(aria, { title: l.title || l.kind || t('search.place') }), 'data-vote': `${l.id}:${v}`,
       onclick: () => voteFromPanel(l, v).catch(e => console.debug('StayMatch:', e)) }, t(label));
   }));
-  async function copyTop() {
-    const top = currentTop();
-    if (!top.length) return;
+  // Der Text der Top-Liste, wie ihn „Kopieren“ nimmt; override ersetzt Kopier-Optionen
+  function topText(top, override = {}) {
     const { ctx } = lastView;
     // R7 E: Kopier-Optionen aus dem Popup (ohne Preise, ohne Emojis, Markdown), Preisstand und Entscheidungsfragen
     const so = settings.share || {};
-    const text = R.shareText(top.map(l => ({ ...l, title: l.rank.unsuitable ? `${l.title || l.kind} (${t('search.notRecommended.short')})` : l.title, score: l.rank.score, url: roomUrl(l.id) })), {
+    return R.shareText(top.map(l => ({ ...l, title: shareTitle(l), score: l.rank.score, url: roomUrl(l.id) })), {
       title: ctx.people > 1 ? t('search.share.titleGroup') : t('search.share.titleSolo'),
       sub: [ctx.people && t('search.people', { n: ctx.people }), ctx.nights && t('search.nights', { n: ctx.nights }), !so.noPrices && budgetLabel(ctx)].filter(Boolean).join(' · '),
-      noPrices: !!so.noPrices, noEmoji: !!so.noEmoji, markdown: !!so.markdown, stamp: Date.now(), questions: so.noQuestions ? [] : R.decisionQuestions(top),
+      noPrices: !!so.noPrices, noEmoji: !!so.noEmoji, markdown: !!so.markdown, stamp: Date.now(), questions: so.noQuestions ? [] : R.decisionQuestions(top), ...override,
     });
+  }
+  const shareTitle = l => l.rank.unsuitable ? `${l.title || l.kind} (${t('search.notRecommended.short')})` : l.title;
+  // R7-684: derselbe Text in der Sprache der Freunde. Erst anzeigen, kopiert wird mit eigenem Klick (nichts ungelesen verschicken)
+  const SHARE_LANGS = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pt', 'pl', 'tr'];
+  let shareLang = '', shareOpen = false;
+  function translatedCopy(top) {
+    if (!TR?.supported() || !AI) return null;
+    const from = I18n.lang(), langs = SHARE_LANGS.filter(l => l !== from);
+    const to = langs.includes(shareLang) ? shareLang : langs[0];
+    const names = new Intl.DisplayNames([I18n.locale()], { type: 'language' });
+    const pick = h('select', { 'data-key': 'sharelang' }, langs.map(l => h('option', { value: l, selected: l === to ? '' : null }, names.of(l))));
+    pick.onchange = () => { shareLang = pick.value; renderSearch(); };
+    // Markdown-Tabellen übersteht die Übersetzung nicht, darum hier immer als Liste; Preisstand = Zeit der gelesenen Daten
+    const text = topText(top, { markdown: false, stamp: dataAt });
+    const titles = top.map(l => String(shareTitle(l) || l.kind || '').replace(/\s+/g, ' ').trim());
+    const view = out => {
+      const area = h('textarea', { 'aria-label': t('ai.share.text'), rows: '8', style: 'width:100%' });
+      area.value = out;
+      return h('div', {}, area, h('button', { onclick: async e => { e.target.textContent = (await copyText(area.value)) ? t('panel.copied') : t('panel.notPossible'); } }, t('ai.share.copy')));
+    };
+    return h('details', { 'data-key': 'sharetr', open: shareOpen ? '' : null, ontoggle: e => { shareOpen = e.target.open; } },
+      h('summary', { 'data-key': 'sharetrsum' }, t('ai.share.head')),
+      h('label', {}, t('ai.share.lang'), ' ', pick),
+      AI.box({ h, id: 'ai-share', label: t('ai.share.label'), data: { text, titles, from, to }, view, run: (d, o) => TR.translateShare(d, o) }));
+  }
+  async function copyTop() {
+    const top = currentTop();
+    if (!top.length) return;
+    const text = topText(top);
     flash = (await copyText(text)) ? t('search.flash.copied') : t('search.flash.copyFailed');
     renderSearch();
     SMC.say(flash); // R6-51: Ansage über die dauerhafte Live-Region, nicht über den neu gebauten Text
@@ -238,21 +272,87 @@
     const sp = P.searchParams(location.href), sf = P.searchFilters(location.href);
     // Seiten, die du nacheinander öffnest (Blättern), gemeinsam ranken. Nichts wird von selbst geladen.
     // R7: Speicher parallel lesen statt vier-, fünfmal nacheinander
-    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints', 'myWarnWords']), getTrip(), allListings()]);
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['filters', 'min:sm-search', 'pool', 'lastSearch', 'quick', 'priceLog', 'tasteIgnore', 'partnerTaste', 'friendLikes', 'stats', 'visits', 'hints', 'myWarnWords', 'tripIgnored', 'areaPrices']), getTrip(), allListings()]);
     if (run !== runNo) return; // R6-159: inzwischen läuft ein neuerer Lauf oder die Suche wurde verlassen (oder zurückgesetzt)
     const pool = POOL.mergePool(stored.pool, location.href, current);
     // R7 E: Spuren-Pause: Sammlung, letzte Suche und Preis-Log nur im Speicher, nichts schreiben
     const paused = settings.pauseUntil > Date.now();
     // Schreiblast senken: Sammlung nur schreiben, wenn sie sich wirklich geändert hat
     if (!paused && !unchanged(stored.pool, pool)) chrome.storage.local.set({ pool }).catch?.(() => {});
+    // Preisniveau je Viertel (IDEEN 434) für den Viertel-Finder: nur Lage, Nachtpreis, Währung
+    if (!paused) {
+      const areaPrices = POOL.mergePrices(stored.areaPrices, current, sp.nights);
+      const bare = o => JSON.stringify(Object.values(o || {}).map(e => e.slice(0, 4)));
+      if (bare(areaPrices) !== bare(stored.areaPrices)) chrome.storage.local.set({ areaPrices }).catch?.(() => {});
+    }
     cache = { current, sp, sf, stored, savedTrip, items, pool };
     SMC.recordQuality(current); // R5-174: nur beim Lesen der Seite, nicht bei jedem Chip-Klick
     rescore();
   }
 
+  // Umgebung der Wertung (Reise, Personen, Budget, Wünsche, Geschmack): dieselbe für Suchseite und Unterkunftsseite
+  function searchContext({ sp, sf, savedTrip, stored, items, listings, tripListings, quick }) {
+    // Reise nur nutzen, wenn sie zu dieser Suche passt (gleiches Datum oder Unterkünfte nahe den Vierteln)
+    // Vergangene Reise (Anreise liegt vor heute) gilt nicht mehr, sonst greift ein altes Budget still
+    const tripStale = savedTrip?.checkin && sp.checkin !== savedTrip.checkin && String(savedTrip.checkin) < new Date().toISOString().slice(0, 10);
+    // R5-103: gleiches Datum allein reicht nicht, die Stadt muss passen. Eine verworfene Reise wird im Panel genannt.
+    const trip = savedTrip && !tripStale && R.tripFits(savedTrip, { checkin: sp.checkin, listings: tripListings, pathname: location.pathname }) ? savedTrip : null;
+    const tripRejected = savedTrip && !tripStale && !trip ? savedTrip : null;
+    const seen = new Set(items.filter(i => i.visits !== 0).map(i => i.id)); // nur im Panel bewertet (visits 0) ist nicht „angesehen“
+    const disliked = new Set(items.filter(i => i.vote === -1).map(i => i.id));
+    const known = new Map(items.map(i => [i.id, i]));
+    // R7 E: Teilnehmer ±1 im Panel (Absage, Plus-Eins) ohne neue Suche
+    const basePeople = trip?.people?.length || sp.guests || null;
+    // gilt nur für dieselbe Suche (Pfad + Anreise), sonst rechnet eine neue Gruppe still mit der alten Zahl
+    const deltaKey = location.pathname + '|' + (sp.checkin || '');
+    const delta = basePeople && stored.quick?.deltaKey === deltaKey ? (stored.quick?.peopleDelta || 0) : 0;
+    const people = basePeople ? Math.max(1, basePeople + delta) : null;
+    const nights = sp.nights || trip?.nights || null;
+    // R5-101: Gästezahl der Airbnb-Suche. R5-100: Reise-Budget ist immer in €. R5-92: flexible Daten/Monatsmiete → kein Preisvergleich. R5-102: Median-Profil je Währung
+    // R7: tripNights, damit effectiveBudget das Reisebudget auf die Nächte dieser Suche umrechnet (Kopf und Rechnung gleich)
+    // R7 E: Geschmack ohne Orte, die du im Popup gestrichen hast
+    const ign = new Set((stored.tasteIgnore || []).map(x => String(x).toLowerCase()));
+    // R7-574: die 👍-Liste eines Partners (im Popup geladen) zählt für den Geschmack mit
+    const both = R.mergeTaste(items, stored.partnerTaste?.items);
+    const tasteItems = ign.size ? both.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i) : both;
+    // R5-170: Budget steht in einer anderen Währung als die Seite (Reise-Budget ist in €, das eigene in der Währung beim Eintippen): umrechnen
+    const pageCurrency = X ? X.pageCurrency(listings) : null;
+    const ownCur = trip?.budget ? trip.currency || '€' : quick.budgetCurrency;
+    // R6-59: eigenes Budget gesamt statt pro Nacht (nur mit bekannter Nächtezahl, sonst gilt wieder der Wert pro Nacht)
+    const totalMode = !trip?.budget && !!nights && quick.budgetMode === 'total';
+    const ownValue = trip?.budget || (totalMode ? quick.budgetTotal : quick.budgetNight);
+    const converted = ownValue && ownCur && pageCurrency && R.normCur(ownCur) !== R.normCur(pageCurrency) ? R.convertCurrency(ownValue, ownCur, pageCurrency) : null;
+    const tripBudget = trip?.budget ? converted ?? trip.budget : totalMode ? converted ?? quick.budgetTotal ?? null : null;
+    const nightBudget = !trip?.budget && !totalMode && converted != null ? converted : quick.budgetNight;
+    const budgetCur = ownValue ? (converted != null ? pageCurrency : ownCur || pageCurrency || null) : null;
+    const ctx = { ownBed: !!quick.ownBed, couples: !!quick.couples, children: sp.children, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems, quick.profile), seen, disliked, known, wishes: quick.wishes, aiWords: stored.myWarnWords || [], aiPoints: settings.aiPoints === true };
+    return { ctx, trip, tripRejected, basePeople, delta, deltaKey, people, nights };
+  }
+  // IDEEN 720: Passt-Wert direkt auf der Unterkunftsseite, gerechnet wie auf der Suchseite. Steht die Unterkunft noch in der
+  // gesammelten Suche, zählen deren Preise und Noten zum Vergleich, sonst nur diese eine. Liest nur, schreibt nichts.
+  async function scoreRoom({ item, data, sp }) {
+    const [stored, savedTrip, items] = await Promise.all([chrome.storage.local.get(['quick', 'pool', 'tasteIgnore', 'partnerTaste', 'myWarnWords']), getTrip(), allListings()]);
+    let q = { budgetNight: null, wishes: [], ...(stored.quick || {}) };
+    if (Array.isArray(savedTrip?.wishes) && savedTrip.savedAt > (q.tripAt || 0)) q = { ...q, wishes: savedTrip.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]) };
+    // Preis nur aus dem gerade Gelesenen: ein gespeicherter gilt vielleicht für andere Reisedaten
+    const own = { id: item.id, title: item.title, kind: item.kind || null, locality: item.locality || null, rating: item.rating ?? null, reviewCount: item.reviewCount ?? null,
+      totalPrice: data.stayTotal ?? data.pricePerNight ?? null, isTotal: data.stayTotal != null, currency: data.currency || null, lat: item.lat ?? null, lon: item.lon ?? null,
+      beds: item.beds ?? null, sleeps: item.sleeps ?? null, bedKinds: item.bedKinds || null, bedrooms: item.bedrooms ?? null, baths: item.baths ?? null, maxGuests: item.maxGuests ?? null, badges: item.badges || [] };
+    const pool = stored.pool && Date.now() - stored.pool.at < POOL.TTL && stored.pool.items?.[item.id] ? Object.values(stored.pool.items).filter(p => p.id !== item.id) : [];
+    const listings = [own, ...pool];
+    const known = [...items.filter(i => i.id !== item.id), item];
+    const { ctx } = searchContext({ sp, sf: P.searchFilters(location.href), savedTrip, stored, items: known, listings, tripListings: listings, quick: q });
+    const l = R.rankListings(listings, ctx).find(x => x.id === item.id);
+    // unter zwei Angaben sagt die Zahl nichts
+    return l && l.rank.coverage?.have >= 2 ? { score: l.rank.score, why: l.rank.why, coverage: l.rank.coverage } : null;
+  }
+
   // Bewertet den gelesenen Stand (cache) neu und zeichnet; liest weder DOM noch Speicher
   function rescore() {
-    const { current, sp, sf, stored, savedTrip, items, pool } = cache;
+    const { current, sp, sf, stored, items, pool } = cache;
+    // Im Panel „ignorieren“ gewählt: die gespeicherte Reise bleibt, zählt hier aber nicht
+    const ignoredTrip = cache.savedTrip && stored.tripIgnored === SMC.tripKey(cache.savedTrip) ? cache.savedTrip : null;
+    const savedTrip = ignoredTrip ? null : cache.savedTrip;
     const paused = settings.pauseUntil > Date.now();
     const byId = new Map(current.map(l => [l.id, l]));
     // Preis-Korrekturen gelten nur für diese Reisedaten (ein Mai-Preis darf im Dezember nicht weiterrechnen)
@@ -272,22 +372,6 @@
       if (!paused) chrome.storage.local.set({ visits: X.visitStore(stored.visits, pool.key, r.entry) }).catch?.(() => {});
     }
 
-    // Reise nur nutzen, wenn sie zu dieser Suche passt (gleiches Datum oder Unterkünfte nahe den Vierteln)
-    // Vergangene Reise (Anreise liegt vor heute) gilt nicht mehr, sonst greift ein altes Budget still
-    const tripStale = savedTrip?.checkin && sp.checkin !== savedTrip.checkin && String(savedTrip.checkin) < new Date().toISOString().slice(0, 10);
-    // R5-103: gleiches Datum allein reicht nicht, die Stadt muss passen. Eine verworfene Reise wird im Panel genannt.
-    const trip = savedTrip && !tripStale && R.tripFits(savedTrip, { checkin: sp.checkin, listings: Object.values(pool.items).map(p => byId.get(p.id) || p), pathname: location.pathname }) ? savedTrip : null;
-    const tripRejected = savedTrip && !tripStale && !trip ? savedTrip : null;
-    const seen = new Set(items.filter(i => i.visits !== 0).map(i => i.id)); // nur im Panel bewertet (visits 0) ist nicht „angesehen“
-    const disliked = new Set(items.filter(i => i.vote === -1).map(i => i.id));
-    const known = new Map(items.map(i => [i.id, i]));
-    // R7 E: Teilnehmer ±1 im Panel (Absage, Plus-Eins) ohne neue Suche
-    const basePeople = trip?.people?.length || sp.guests || null;
-    // gilt nur für dieselbe Suche (Pfad + Anreise), sonst rechnet eine neue Gruppe still mit der alten Zahl
-    const deltaKey = location.pathname + '|' + (sp.checkin || '');
-    const delta = basePeople && stored.quick?.deltaKey === deltaKey ? (stored.quick?.peopleDelta || 0) : 0;
-    const people = basePeople ? Math.max(1, basePeople + delta) : null;
-    const nights = sp.nights || trip?.nights || null;
     // Direkt-Modus: ohne Viertel-Finder gelten Budget pro Nacht und Wünsche aus dem Panel
     quick = { budgetNight: null, wishes: [], ...(stored.quick || {}) };
     // Wünsche aus dem Viertel-Finder übernehmen, sobald dort neu gesucht wurde (danach gelten die Chips im Panel)
@@ -298,24 +382,8 @@
       quick = { ...quick, wishes: next, tripAt: savedTrip.savedAt };
       chrome.storage.local.set({ quick });
     }
-    // R5-101: Gästezahl der Airbnb-Suche. R5-100: Reise-Budget ist immer in €. R5-92: flexible Daten/Monatsmiete → kein Preisvergleich. R5-102: Median-Profil je Währung
-    // R7: tripNights, damit effectiveBudget das Reisebudget auf die Nächte dieser Suche umrechnet (Kopf und Rechnung gleich)
-    // R7 E: Geschmack ohne Orte, die du im Popup gestrichen hast
-    const ign = new Set((stored.tasteIgnore || []).map(x => String(x).toLowerCase()));
-    // R7-574: die 👍-Liste eines Partners (im Popup geladen) zählt für den Geschmack mit
-    const both = R.mergeTaste(items, stored.partnerTaste?.items);
-    const tasteItems = ign.size ? both.map(i => ign.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i) : both;
-    // R5-170: Budget steht in einer anderen Währung als die Seite (Reise-Budget ist in €, das eigene in der Währung beim Eintippen): umrechnen
-    const pageCurrency = X ? X.pageCurrency(listings) : null;
-    const ownCur = trip?.budget ? trip.currency || '€' : quick.budgetCurrency;
-    // R6-59: eigenes Budget gesamt statt pro Nacht (nur mit bekannter Nächtezahl, sonst gilt wieder der Wert pro Nacht)
-    const totalMode = !trip?.budget && !!nights && quick.budgetMode === 'total';
-    const ownValue = trip?.budget || (totalMode ? quick.budgetTotal : quick.budgetNight);
-    const converted = ownValue && ownCur && pageCurrency && R.normCur(ownCur) !== R.normCur(pageCurrency) ? R.convertCurrency(ownValue, ownCur, pageCurrency) : null;
-    const tripBudget = trip?.budget ? converted ?? trip.budget : totalMode ? converted ?? quick.budgetTotal ?? null : null;
-    const nightBudget = !trip?.budget && !totalMode && converted != null ? converted : quick.budgetNight;
-    const budgetCur = ownValue ? (converted != null ? pageCurrency : ownCur || pageCurrency || null) : null;
-    const ctx = { ownBed: !!quick.ownBed, couples: !!quick.couples, children: sp.children, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.buildTaste(tasteItems, quick.profile), seen, disliked, known, wishes: quick.wishes, aiWords: stored.myWarnWords || [], aiPoints: settings.aiPoints === true };
+    const { ctx, trip, tripRejected, basePeople, delta, deltaKey, people, nights } = searchContext({ sp, sf, savedTrip, stored, items, listings, tripListings: Object.values(pool.items).map(p => byId.get(p.id) || p), quick });
+    const seen = ctx.seen, disliked = ctx.disliked;
     const ranked = R.rankListings(listings, ctx);
     // R7 E: Merklisten von Freunden („Lena mag das“), nur aus dem, was du im Popup eingefügt hast
     const fl = stored.friendLikes || {};
@@ -354,7 +422,7 @@
       help = !seenHelp.off && n <= HELP_VIEWS;
       if (help && !paused) chrome.storage.local.set({ hints: { n } }).catch?.(() => {});
     }
-    lastView = { sp, help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
+    lastView = { sp, help, priceMax, paused, hidden: [...hidden], hiddenCount, tripRejected, ignoredTrip, since: cache.since || null, seenIds: new Set(items.filter(i => (i.visits || 0) > 0).map(i => i.id)), ranked, ctx, disliked, trip, count: listings.length, pages: pool.pages.length, quality: P.quality(current), min: !!stored['min:sm-search'], pool, listings, history, booked, basePeople, delta, deltaKey, lastYear, openWishes: lastView?.openWishes, openMore: lastView?.openMore || new Set(), items, fixScope };
     // R7 E: Seiten-Auswertung einmal je Suche rechnen (nicht bei jedem Chip-Klick)
     const top0 = currentTop();
     lastView.anchor = X ? X.priceAnchor(ranked.filter(l => !l.rank.disliked), ctx) : null;
@@ -366,7 +434,7 @@
     // Auch bei Filteränderungen neu schreiben (lastView.saveLast), sonst empfiehlt das Popup weiter ausgefilterte Unterkünfte
     let savedLast = stored.lastSearch;
     lastView.saveLast = () => {
-      const next = { at: Date.now(), url: location.href, nights, people, order: shortlist(ranked, disliked).slice(0, 300).map(l => l.id), scores: shortlist(ranked, disliked).slice(0, 300).map(l => l.rank.score), centre, top: shortlist(ranked, disliked).slice(0, 10).map(l => ({ id: l.id, title: l.title, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, totalPrice: l.totalPrice, currency: l.currency, isTotal: !!l.isTotal, monthly: !!l.monthly, score: l.rank.score, why: l.rank.why, warn: warnings(l), stay: l.rank.stay, ppnPerson: l.rank.ppn?.person ?? null, image: l.image || null, lux: l.rank.luxury?.state === true, url: `${location.origin}/rooms/${l.id}`, ...(l.rank.src && Object.keys(l.rank.src).length ? { src: l.rank.src } : {}) })) };
+      const next = { at: Date.now(), url: location.href, nights, people, order: shortlist(ranked, disliked).slice(0, 300).map(l => l.id), scores: shortlist(ranked, disliked).slice(0, 300).map(l => l.rank.score), centre, top: shortlist(ranked, disliked).slice(0, 10).map(l => ({ id: l.id, title: l.title, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, totalPrice: l.totalPrice, currency: l.currency, isTotal: !!l.isTotal, monthly: !!l.monthly, score: l.rank.score, why: l.rank.why, warn: warnings(l), stay: l.rank.stay, ppnPerson: l.rank.ppn?.person ?? null, image: l.image || null, lux: l.rank.luxury?.state === true, url: roomUrl(l.id), ...(l.rank.src && Object.keys(l.rank.src).length ? { src: l.rank.src } : {}) })) };
       if (paused || stopped() || unchanged(savedLast, next)) return;
       savedLast = next;
       chrome.storage.local.set({ lastSearch: next });
@@ -470,12 +538,33 @@
       returnFocus: () => [...(SMC.rootOf('sm-search')?.querySelectorAll('[data-shot]') || [])].find(b => b.getAttribute('data-shot') === String(l.id)),
     });
   }
+  // R7-688: Bildbeschreibungen nur im Speicher, je Foto-Adresse (bei anderem Titelbild gilt die alte nicht mehr)
+  const altTexts = new Map();
+  const altFor = l => altTexts.has(l.image) ? t('ai.alt.text', { text: altTexts.get(l.image) }) : '';
+  function altBox(top) {
+    const prompt = window.StayMatchPrompts?.altText;
+    const items = top.slice(0, 3).map((l, i) => ({ id: l.id, url: l.image, rank: i + 1, title: cut(l.title || l.kind || t('search.place'), 40) })).filter(x => x.url);
+    if (!AI?.supported('LanguageModel') || !prompt || !items.length || settings.blind || settings.panelPhotos === false) return null;
+    const run = async (d, o) => {
+      const r = await AI.askPhotos(prompt, d.items.map(x => P.sizedImage(x.url, 720)), o);
+      if (r.status !== 'done') return r;
+      for (const x of r.value) altTexts.set(d.items[x.n - 1].url, x.value);
+      // schon gezeigte Karten nachziehen, ohne das Panel neu zu bauen (Fokus bleibt)
+      for (const x of d.items) {
+        const img = SMC.rootOf('sm-search')?.querySelector(`[data-shot="${CSS.escape(String(x.id))}"]`)?.parentElement?.querySelector('img');
+        if (img && altTexts.has(x.url)) img.alt = t('ai.alt.text', { text: altTexts.get(x.url) });
+      }
+      return r;
+    };
+    const view = list => h('ul', {}, list.map(x => h('li', {}, h('b', {}, `${items[x.n - 1].rank}. ${items[x.n - 1].title}: `), t('ai.alt.text', { text: x.value }))));
+    return AI.box({ h, id: 'ai-alt', label: t('ai.alt.label'), data: { items }, view, run });
+  }
   function photo(l) {
     const tile = h('span', { class: 'fallback', 'aria-hidden': 'true' }, h('span', { class: 'ini' }, initials(l)), h('span', {}, typeEmoji(l.kind)));
     if (!l.image || settings.blind || settings.panelPhotos === false) return [tile];
     // R6-27: Klick auf das Foto öffnet die große Ansicht; ohne weitere Fotos und mit kaputtem Bild gibt es nichts zu öffnen
     const open = h('button', { type: 'button', class: 'shot', 'data-shot': l.id, 'aria-label': t('photo.open', { title: l.title || l.kind || '' }), onclick: () => openPhotos(l) });
-    const img = image(l.image, 720, { alt: '', loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
+    const img = image(l.image, 720, { alt: altFor(l), loading: 'lazy', decoding: 'async', fetchpriority: 'low' }, () => { if (photosOf(l).length < 2) open.remove(); });
     return [tile, img, open];
   }
 
@@ -599,6 +688,25 @@
   const trustLabel = l => (l.badges || []).filter(b => R.isTrusted({ badges: [b] })).map(R.badgeLabel).join(' · ');
 
   const noPrice = (l, list) => list.filter(x => x !== l.rank.priceLine?.text);
+
+  // Welche Reise gerade mitrechnet, mit „ignorieren“; danach lässt sie sich wieder verwenden
+  function tripLine() {
+    const shown = lastView.trip || lastView.ignoredTrip;
+    if (!shown) return null;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(shown.checkin || '') ? I18n.date(Date.parse(shown.checkin), { day: '2-digit', month: '2-digit', timeZone: 'UTC' }) : null;
+    const n = shown.people?.length || 0;
+    const parts = [shown.city ? cut(shown.city, 40) : null, n ? t('search.people', { n }) : null, date ? t('search.trip.from', { date }) : null].filter(Boolean).join(', ') || t('search.trip.unnamed');
+    const ignored = !lastView.trip;
+    const toggle = async () => {
+      const key = ignored ? null : SMC.tripKey(shown);
+      cache.stored.tripIgnored = key;
+      await (key ? chrome.storage.local.set({ tripIgnored: key }) : chrome.storage.local.remove('tripIgnored'));
+      rescore();
+    };
+    return h('div', { class: 'muted trip-line', style: 'display:flex;gap:8px;align-items:center;justify-content:space-between;overflow-wrap:anywhere' },
+      h('span', {}, t(ignored ? 'search.trip.ignored' : 'search.trip.active', { trip: parts })),
+      h('button', { 'data-key': 'trip-ignore', 'aria-label': t(ignored ? 'search.trip.use.aria' : 'search.trip.ignore.aria', { trip: parts }), onclick: () => toggle().catch(e => console.debug('StayMatch:', e)) }, t(ignored ? 'search.trip.use' : 'search.trip.ignore')));
+  }
 
   function renderSearch() {
     if (stopped()) return renderBooked();
@@ -746,6 +854,7 @@
     const insights = lastView.insights || [];
     const shifts = X ? X.shiftLinks(location.href) : [];
     const fsug = X ? X.filterSuggestion(location.href, lastView.ranked, ctx.people) : null;
+    const planB = X ? X.planB(location.href, lastView.ranked, ctx) : null;
     let speaking = false; // Sprache der Ansage = Sprache des Panels
     const stopSpeak = () => { try { speechSynthesis.cancel(); speaking = false; } catch {} };
     const speak = () => { try { const u = new SpeechSynthesisUtterance(top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, why: l.rank.why.slice(0, 2).join('. ') })).join(' ')); u.lang = I18n.locale(); u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u); } catch {} };
@@ -763,12 +872,15 @@
       lastView.anchor ? h('div', { class: 'muted sm-anchor' }, lastView.anchor.text) : null,
       // R7-505: ohne „Gesamtpreis“ fehlen die Gebühren; das gehört sichtbar in den Kopf, nicht in „Mehr zu dieser Seite“
       lastView.totalHint ? h('div', { class: 'warn sm-totalswitch', role: 'status' }, SMC.warnText(lastView.totalHint)) : null,
+      // IDEEN 827: kaum etwas im Budget im Top-Viertel: gleich die Suche in Platz 2 anbieten
+      planB ? h('div', { class: 'warn sm-planb', role: 'status' }, t('search.planb', { n: planB.fit, first: planB.first }), ' ', h('a', { href: planB.url, target: '_blank', rel: 'noopener' }, t('search.planb.link', { second: planB.second }))) : null,
       quick.wishes.includes('luxury') ? h('div', { class: 'muted' }, t('search.lux.found', { k: lastView.ranked.filter(l => l.rank.luxury?.state === true).length, count }) + (lastView.ranked.some(l => l.rank.luxury?.state === true) ? '' : t('search.lux.none'))) : null,
       // R6-17: ohne erkannten Luxus bewegt der Wunsch kaum etwas; das sagen, statt wirkungslos auszusehen
       quick.wishes.includes('luxury') && !lastView.ranked.some(l => l.rank.luxury?.state === true) ? h('div', { class: 'err muted lux-noeffect', role: 'note' }, t('search.lux.noEffect')) : null,
       X?.visitText(lastView.since) ? h('div', { class: 'muted', role: 'status' }, X.visitText(lastView.since), (lastView.since.cheaper || []).slice(0, 3).map(c => { const l = lastView.ranked.find(x => x.id === c.id); return l ? h('div', {}, '↓ ', cut(l.title || l.kind, 34), ` ${M(c.from, l)} → ${M(c.to, l)}`) : null; })) : null,
       lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
       wishNote ? h('div', { class: 'muted sm-wishnote', role: 'status' }, t('search.wishesFromFinder')) : null,
+      tripLine(),
       lastView.tripRejected ? h('div', { class: 'err muted', role: 'status' }, h('b', {}, t('search.tripMismatch.head')), ' ', t('search.tripMismatch.body', { city: cut(lastView.tripRejected.city || '?', 40) })) : null,
       // R7-517: gemischte Gesamt-/Nachtpreise über die Seiten gehören sichtbar ins Panel, nicht in „Mehr zu dieser Seite“
       lastView.mixed ? h('div', { class: 'warn sm-mixed', role: 'status' }, SMC.warnText('⚠️ ' + lastView.mixed)) : null,
@@ -809,6 +921,8 @@
         h('button', { title: 'Alt+Shift+K', 'aria-keyshortcuts': 'Alt+Shift+K', onclick: copyTop }, t('search.copyTop', { n: tn })),
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
+      top.length ? translatedCopy(top) : null,
+      top.length && !compareMode ? altBox(top) : null,
       top.length && G ? h('div', { class: 'row' }, h('button', { 'data-key': 'game-price', onclick: playPrices }, t('search.game.price')),
         h('button', { 'data-key': 'game-duel', onclick: () => G.openDuel({ list: lastView.ranked, nights: lastView.ctx.nights, perNight: R.perNight, money: R.money, photo: gamePhoto, returnFocus: gameButton('game-duel'), base: R.WEIGHTS,
           apply: factors => setQuick({ weights: R.cleanTweak({ ...quick.weights, ...factors }) }).then(() => SMC.say(t('search.game.applied'))) }) }, t('search.game.duel'))) : null,
@@ -831,14 +945,14 @@
         gallery(h('div', { class: 'ph' },
           photo(l),
           h('span', { class: 'rank' }, `${i + 1}`),
-          h('span', { class: 'score', role: 'img', 'aria-label': t('search.score.aria', { s: l.rank.score }), title: coverageText(l) ? t('search.scoreTitleCov', { cov: coverageText(l) }) : t('search.scoreTitle') }, l.rank.score),
-          h('span', { class: 'level' }, R.scoreWord(l.rank.score)), // R6-133: Wort unter der Zahl, damit die Farbe nicht allein trägt
+          h('span', { class: 'score', style: `background:${SMC.scoreColor(l.rank.score)}`, role: 'img', 'aria-label': t('search.score.aria', { s: l.rank.score }), title: coverageText(l) ? t('search.scoreTitleCov', { cov: coverageText(l) }) : t('search.scoreTitle') }, l.rank.score),
+          h('span', { class: 'level', style: `background:${SMC.scoreColor(l.rank.score)}` }, R.scoreWord(l.rank.score)), // R6-133: Wort unter der Zahl, damit die Farbe nicht allein trägt
           // R6-38: untere Reihe auf dem Foto: Luxus links, Superhost/Gäste-Favorit rechts; wird es eng, stehen sie übereinander
           h('div', { class: 'tags' },
             l.rank.luxury?.state === true ? h('span', { class: 'lux', title: l.rank.luxury.words.join(', ') }, t('search.lux.badge') + (l.rank.luxury.words[0] ? ' · ' + l.rank.luxury.words[0] : '')) : null,
             trustLabel(l) ? h('span', { class: 'trust', title: (l.badges || []).some(b => /favorit/i.test(b)) ? tip('favorite') : null }, trustLabel(l)) : null)), l),
         h('div', { class: 'meta' },
-          h('a', { class: 'name', href: roomUrl(l.id), target: '_blank', rel: 'noopener', ...(i < 3 ? { title: `Alt+Shift+${i + 1}`, 'aria-keyshortcuts': `Alt+Shift+${i + 1}` } : {}) }, l.title || l.kind),
+          h('a', { class: 'name', href: roomUrl(l.id), target: '_blank', rel: 'noopener', onclick: e => nameClick(e, l.id), ...(i < 3 ? { title: `Alt+Shift+${i + 1}`, 'aria-keyshortcuts': `Alt+Shift+${i + 1}` } : {}) }, l.title || l.kind),
           h('button', { 'aria-label': t('search.showOnPage.aria', { title: l.title || l.kind }), title: t('search.showOnPage.title'), onclick: () => showOnPage(l.id) }, '📍'),
           l.rating != null ? h('span', { class: 'stars', role: 'img', 'aria-label': starsLabel(l), title: tip('bayes') }, `★ ${I18n.dec(String(l.rating))}${l.reviewCount ? ` (${l.reviewCount})` : ''}`,
             ratingWord(l.rating) ? h('span', { class: 'word' }, ratingWord(l.rating)) : null) : null),
@@ -847,6 +961,7 @@
         // R6-13: Hotel-Art (und Sterne aus dem Titel, keine geprüfte Klassifizierung)
         l.rank.hotel ? h('div', { class: 'muted hotel-class' }, `🏨 ${t(`search.hotel.${l.rank.hotel.type}`)}${l.rank.hotel.stars ? ` · ${t('search.hotel.stars', { n: l.rank.hotel.stars })}` : ''}`) : null,
         ...SMC.areaLines(l.rank.area),
+        R.outsideAreas(l, ctx.areas) ? h('div', { class: 'muted outside-areas' }, t('search.outsideAreas')) : null,
         l.rank.visitWarnings.length ? h('div', { class: 'warn visit-flag' }, t('search.visitFlag', { n: l.rank.visitWarnings.length })) : null,
         h('div', { class: 'muted all-photos' }, allPhotosLink(l)),
         // R6-34 (main): großer Preis pro Nacht; R6-123: der Preistext der Wertung steht nur hier, nicht doppelt in der Liste
@@ -883,6 +998,11 @@
   const starsLabel = l => [t('search.stars.aria', { r: I18n.dec(String(l.rating)) }), l.reviewCount ? t('search.stars.reviews', { n: l.reviewCount }) : ''].filter(Boolean).join(', ');
 
   // Punkte direkt an den Karten (abschaltbar im Popup). Markiert, damit der MutationObserver sie ignoriert.
+  // Klick auf den Namen: steht die Karte auf dieser Seite, dorthin scrollen statt einen Tab zu öffnen.
+  // Mit Strg, Cmd oder Umschalt, und für Unterkünfte von anderen Seiten, bleibt es beim neuen Tab.
+  function nameClick(e, id) {
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && showOnPage(id)) e.preventDefault();
+  }
   // Klick im Panel: zur Karte auf der Airbnb-Seite scrollen (kurz blinken, ohne Bewegung bei „weniger Bewegung“)
   function showOnPage(id) {
     for (const card of P.cardNodes(document)) {
@@ -902,14 +1022,64 @@
     b.style.top = measured ? `${Math.round(r.bottom - card.getBoundingClientRect().top - 12)}px` : '48px';
     b.style.transform = measured ? 'translateY(-100%)' : '';
   }
+  // Begründung an der Karte: geschlossener Shadow Root (Airbnbs Skripte lesen ihn nicht), Namen der Mitreisenden trotzdem draußen
+  const whyBoxes = new WeakMap();
+  T.whyRoot = host => whyBoxes.get(host); // nur für Tests
+  const removeWhy = card => card.querySelector('[data-staymatch-why]')?.remove();
+  const publicReason = privateNames => x => !privateNames.some(n => x.includes(n) || /mag das|mögen das|likes this|like this/.test(x));
+  const WHY_CSS = `:host { all: initial; }
+    .why { max-height: 100%; overflow: auto; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; font: 12px/1.4 system-ui, sans-serif; overflow-wrap: anywhere; --bg: #fff; --fg: #1d1d1f; --line: #e4e2dc; --warn: #9a5b00; --accent: #5b47d6; background: var(--bg); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+    @media (prefers-color-scheme: dark) { .why:not(.light) { --bg: #1e1e22; --fg: #f2f2f4; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; } }
+    .why.dark { --bg: #1e1e22; --fg: #f2f2f4; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; }
+    .acts { position: sticky; bottom: -8px; margin: 0 -10px -8px; padding: 4px 10px 8px; background: var(--bg); display: flex; flex-wrap: wrap; gap: 6px; }
+    ul { margin: 4px 0 6px; padding-left: 16px; } li.warn { color: var(--warn); }
+    button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`;
+  function showWhy(card, badge, l, privateNames) {
+    let host = card.querySelector('[data-staymatch-why]');
+    if (!host || !whyBoxes.has(host)) {
+      host?.remove();
+      host = h('div', { 'data-staymatch-why': '1', 'data-staymatch': '1' });
+      whyBoxes.set(host, host.attachShadow({ mode: 'closed' }));
+      // Klicks und Tasten in der Begründung gehen nicht an den Link der Karte
+      for (const type of ['click', 'keydown', 'pointerdown', 'mousedown']) host.addEventListener(type, e => { e.stopPropagation(); if (type === 'click') e.preventDefault(); });
+      badge.after(host);
+    }
+    // Oberkante frei lassen (Herz-Knopf); die Plakette bleibt darunter erreichbar
+    const h0 = card.getBoundingClientRect().height, top = parseFloat(badge.style.top) || 48;
+    host.style.cssText = `position:absolute;left:8px;right:8px;top:8px;z-index:4;height:${Math.max(120, h0 ? top - 36 : 220)}px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none`;
+    const root = whyBoxes.get(host), safe = publicReason(privateNames);
+    const close = () => { lastView.openBadge = null; applyBadges(); badge.focus?.(); };
+    const reasons = l.rank.why.filter(safe), warns = l.rank.warn.filter(safe);
+    const box = h('div', { class: 'why' + themeClass(), role: 'group', 'aria-label': t('search.badge.why', { title: cut(l.title || l.kind, 40) }), style: 'pointer-events:auto' },
+      h('b', {}, t('search.badge.why', { title: cut(l.title || l.kind, 40) })),
+      reasons.length || warns.length ? h('ul', {}, reasons.map(x => h('li', {}, x)), warns.map(x => h('li', { class: 'warn' }, SMC.warnText('⚠️ ' + x)))) : h('div', {}, t('search.badge.noReason')),
+      h('div', { class: 'acts' }, h('button', { 'data-why': 'panel', onclick: () => { lastView.openBadge = null; lastView.whyId = l.id; const panelBox = SMC.rootOf('sm-search')?.querySelector('.box'); if (panelBox) SMC.setMin(panelBox, 'sm-search', false); renderSearch(); applyBadges(); } }, t('search.badge.compare')),
+      h('button', { 'data-why': 'close', onclick: close }, t('search.close'))));
+    box.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    const had = root.activeElement?.getAttribute('data-why');
+    root.replaceChildren(h('style', {}, WHY_CSS), box);
+    if (had) root.querySelector(`[data-why="${had}"]`)?.focus({ preventScroll: true });
+  }
+
+  // Ausgrauen ohne die Plakette: Deckkraft an der ganzen Karte nähme ihr den Kontrast. Zurückgesetzt wird nur, was wir selbst gesetzt haben.
+  function dimCard(card, badge, opacity) {
+    for (const el of card.children) {
+      if (el === badge) continue;
+      if (opacity) { el.style.opacity = opacity; el.dataset.smDim = '1'; }
+      else if (el.dataset.smDim) { el.style.opacity = ''; delete el.dataset.smDim; }
+    }
+  }
   let resizeFrame = 0;
   const onResize = () => { if (!SMC.alive()) return; cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(applyBadges); };
   window.addEventListener('resize', onResize);
   // Alles zurücknehmen, was die Wertung an den Karten verändert hat
   function clearCards() {
     for (const card of P.cardNodes(document)) {
-      card.querySelector('[data-staymatch-badge]')?.remove();
-      card.style.opacity = ''; card.style.outline = '';
+      const b = card.querySelector('[data-staymatch-badge]');
+      dimCard(card, b, ''); b?.remove();
+      removeWhy(card);
+      card.style.outline = '';
       for (const img of card.querySelectorAll('img')) img.style.visibility = '';
       const item = listItem(card);
       if (item.dataset.smHidden) { item.style.display = ''; delete item.dataset.smHidden; }
@@ -943,23 +1113,28 @@
       const id = card.querySelector(P.ROOM_LINKS)?.getAttribute('href')?.match(P.ROOM_RE)?.[1];
       const l = id && byId.get(id);
       let b = card.querySelector('[data-staymatch-badge]');
-      if (off || !l || !settings.showBadges) { b?.remove(); card.style.opacity = ''; card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
+      if (off || !l || !settings.showBadges) { b?.remove(); removeWhy(card); dimCard(card, b, ''); card.style.outline = ''; continue; } // R7: Abdunkeln auch ohne Wertung zurücksetzen
       if (!b) {
         b = h('div', { 'data-staymatch-badge': '1', 'data-staymatch': '1' });
         if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
         card.appendChild(b);
       }
-      const s = l.rank.score;
-      const bg = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' }[R.scoreLevel(s)]; // weiße Schrift: mindestens 4,5:1
-      b.style.cssText = `position:absolute;left:12px;z-index:3;background:${bg};color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;${settings.scoreOnly ? 'pointer-events:none' : 'pointer-events:auto;cursor:pointer'}`;
+      const s = l.rank.score, unfit = R.unfitShort(l);
+      b.dataset.level = R.scoreLevel(s); // Aussehen: badge.css
+      b.toggleAttribute('data-static', !!settings.scoreOnly);
       placeBadge(card, b);
-      if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.whyId = l.id; const box = SMC.rootOf('sm-search')?.querySelector('.box'); if (box) SMC.setMin(box, 'sm-search', false); renderSearch(); }; // nur Maus-Abkürzung: das Panel zeigt dieselben Infos
+      // Klick klappt die Begründung direkt an der Karte auf, der zweite Klick wieder zu
+      if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.openBadge = lastView.openBadge === l.id ? null : l.id; applyBadges(); };
       const pp = l.rank.ppn?.person;
+      const rank = [...topIds].indexOf(l.id);
       // R7 E: Screenshot-Modus: nur die Punkte, ohne Preis und ohne Tooltip
       const seen = seenIds.has(l.id) && !settings.scoreOnly;
       // R6-68: kurz nur der Wert, damit wenig Foto verdeckt ist; die lange Form beim Überfahren oder mit Tastaturfokus
-      const short = `${s}${seen ? ' 👁' : ''}`;
-      const full = settings.scoreOnly ? short : `StayMatch ${s}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}${seen ? t('search.badge.seen') : ''}`;
+      const place = rank >= 0 && rank < 3 && !settings.scoreOnly ? `#${rank + 1} ` : ''; // Top 3 tragen ihre Rangnummer
+      // IDEEN 539: Kurzgrund sichtbar in der Plakette, der Tooltip fehlt auf Touch-Geräten
+      const why = !settings.scoreOnly && unfit ? ` · ${unfit}` : '';
+      const short = `${place}${s}${seen ? ' 👁' : ''}${why}`;
+      const full = settings.scoreOnly ? short : `${place}StayMatch ${s}${why}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}${seen ? t('search.badge.seen') : ''}`;
       // R7: Airbnbs Skripte können das title-Attribut lesen: keine Namen der Mitreisenden hinein
       b.title = settings.scoreOnly ? '' : [t('search.badge.click'), ...(l.rank.coverage && l.rank.coverage.have < l.rank.coverage.of ? [t('search.badge.parts', { have: l.rank.coverage.have, of: l.rank.coverage.of })] : []), ...l.rank.why, ...l.rank.warn].filter(x => !privateNames.some(n => x.includes(n) || /mag das|mögen das|likes this|like this/.test(x))).join(' · ');
       // R5-129: ohne Maus erreichbar; Enter/Leertaste öffnet die Begründung im Panel (title gibt es nur beim Überfahren)
@@ -969,14 +1144,13 @@
         b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') b.onclick(e); };
       }
       // Top-3 hervorgehoben, „schon angesehen“ (du hast die Unterkunftsseite geöffnet) als Zusatz an der Plakette
-      const rank = [...topIds].indexOf(l.id);
       card.style.outline = rank >= 0 && !settings.scoreOnly ? '3px solid #5b47d6' : '';
       card.style.outlineOffset = rank >= 0 ? '-3px' : '';
       if (rank >= 0) b.dataset.top = String(rank + 1); else delete b.dataset.top;
       // R5-171: Änderungen seit dem letzten Besuch dieser Suche (nur lokaler Vergleich), als zweite Zeile
       const cheaper = lastView.since?.cheaper.find(c => c.id === l.id);
       const news = settings.scoreOnly ? '' : lastView.since?.fresh.includes(l.id) ? t('search.badge.fresh') : cheaper ? t('search.badge.cheaper', { p: R.money(cheaper.from, l.currency) }) : '';
-      if (news) { b.style.whiteSpace = 'pre-line'; b.style.borderRadius = '12px'; }
+      b.toggleAttribute('data-news', !!news);
       // Tastatur: Fokus zeigt die lange Form, Enter/Leertaste öffnet die Begründung im Panel
       const show = () => { b.textContent = (b.matches(':focus') || b.dataset.hover ? full : short) + (news ? `\n${news}` : ''); };
       if (settings.scoreOnly) { b.removeAttribute('tabindex'); delete b.dataset.hover; b.onmouseenter = b.onmouseleave = b.onfocus = b.onblur = b.onkeydown = b.onclick = null; }
@@ -988,10 +1162,13 @@
         b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') b.onclick(e); };
       }
       show();
+      const expanded = !settings.scoreOnly && lastView.openBadge === l.id;
+      if (settings.scoreOnly) { removeWhy(card); b.removeAttribute('aria-expanded'); }
+      else { b.setAttribute('aria-expanded', String(expanded)); if (expanded) showWhy(card, b, l, privateNames); else removeWhy(card); }
       // R6-69: Rolle und Name, sonst liest der Screenreader nur eine Zahl ohne Zusammenhang (anklickbar: button, sonst note)
       b.setAttribute('role', settings.scoreOnly ? 'note' : 'button');
-      b.setAttribute('aria-label', [t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
-      card.style.opacity = l.rank.disliked ? '0.45' : !passes(l) ? '0.35' : '';
+      b.setAttribute('aria-label', [place ? t('search.badge.rank', { n: rank + 1 }) : '', t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), unfit, pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
+      dimCard(card, b, l.rank.disliked ? '0.45' : unfit || !passes(l) ? '0.35' : '');
     }
     arrangeCards(byId);
     // R7 E: Blindverkostung: Fotos aller Karten ausblenden (rückgängig, wenn abgeschaltet)
@@ -1028,11 +1205,35 @@
   const open = () => !P.ROOM_RE.test(location.pathname) && lastView && !stopped() && !!SMC.rootOf('sm-search');
   keys.KeyV = () => { if (open()) { compareMode = !compareMode; renderSearch(); SMC.say(compareMode ? t('search.say.compareOn') : t('search.say.compareOff')); } };
   keys.KeyK = () => { if (open()) copyTop().catch(() => {}); };
+  // IDEEN 416: Alt+Shift+J springt in die Top-Liste (K ist schon „kopieren“). Solange der Fokus auf einer Karte liegt,
+  // blättern J/K und bewerten L/D ohne Zusatztasten; außerhalb der Liste gehören diese Tasten weiter Airbnb.
+  const topCards = () => [...(SMC.rootOf('sm-search')?.querySelectorAll('.item.hotel') || [])];
+  const focusedCard = () => { const el = SMC.rootOf('sm-search')?.activeElement; return el ? topCards().findIndex(c => c.contains(el)) : -1; };
+  function focusCard(i) {
+    const cards = topCards(), card = cards[Math.max(0, Math.min(i, cards.length - 1))];
+    if (!card) return;
+    card.querySelector('a.name')?.focus({ preventScroll: true });
+    card.scrollIntoView?.({ block: 'nearest' });
+  }
+  keys.KeyJ = () => { if (!open() || compareMode) return; const box = SMC.rootOf('sm-search').querySelector('.box'); if (box.classList.contains('min')) SMC.setMin(box, 'sm-search', false); focusCard(focusedCard() + 1); };
+  function onListKey(e) {
+    if (e.altKey || e.shiftKey || e.ctrlKey || e.metaKey || e.repeat || !['KeyJ', 'KeyK', 'KeyL', 'KeyD'].includes(e.code)) return;
+    if (!SMC.alive() || !open() || compareMode) return;
+    const i = focusedCard(), field = SMC.rootOf('sm-search')?.activeElement;
+    if (i < 0 || /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.code === 'KeyJ' || e.code === 'KeyK') return focusCard(i + (e.code === 'KeyJ' ? 1 : -1));
+    const l = currentTop()[i], value = e.code === 'KeyL' ? 1 : -1;
+    // nach 👎 verschwindet die Karte: weiter auf der, die an ihre Stelle rückt
+    if (l) voteFromPanel(l, value).then(() => { if (value === -1) focusCard(i); }).catch(err => console.debug('StayMatch:', err));
+  }
+  document.addEventListener('keydown', onListKey, true);
+  SMC.onStop(() => document.removeEventListener('keydown', onListKey, true));
   // R6-54: Alt+Shift+1/2/3 öffnet Platz 1 bis 3 in einem neuen Tab
   for (const i of [0, 1, 2]) keys['Digit' + (i + 1)] = () => {
     const l = open() ? currentTop()[i] : null;
     if (!l) return;
-    window.open(roomUrl(l.id), '_blank', 'noopener');
+    window.open(roomUrl(l.id), SMC.linkTarget(roomUrl(l.id)), 'noopener');
     SMC.say(t('search.say.opened', { n: i + 1, title: l.title || l.kind || t('search.place') }));
   };
   // R6-43: Änderungen aus anderen Tabs und dem Popup in den gelesenen Stand übernehmen
@@ -1044,7 +1245,7 @@
         cache.items = c.newValue ? [...rest, SMC.migrateListing(c.newValue)] : rest;
         // R7-563: in einem anderen Tab gebucht oder zurückgenommen
         if (!c.newValue?.booked !== !c.oldValue?.booked) rescore();
-      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'partnerTaste', 'min:sm-search', 'myWarnWords'].includes(k)) cache.stored[k] = c.newValue;
+      } else if (['filters', 'quick', 'friendLikes', 'tasteIgnore', 'partnerTaste', 'min:sm-search', 'myWarnWords', 'tripIgnored'].includes(k)) { cache.stored[k] = c.newValue; if (k === 'tripIgnored') rescore(); }
     }
   });
   // R7: abgelaufene Sammlung (älter als 2 h) beim Start löschen, statt sie dauerhaft liegen zu lassen
@@ -1063,7 +1264,7 @@
   SMC.onStop(() => {
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibility);
-    for (const b of document.querySelectorAll('[data-staymatch-badge]')) b.remove(); // Klick darauf liefe ins Leere
+    for (const b of document.querySelectorAll('[data-staymatch-badge]')) { dimCard(b.parentElement, b, ''); b.remove(); } // Klick darauf liefe ins Leere
   });
 
   // R6-44: nach ✕ aus dem gelesenen Stand wieder aufbauen, aufgeklappt
@@ -1074,5 +1275,5 @@
     return true;
   }
   const setMin = min => { if (lastView) lastView.min = min; if (cache) cache.stored['min:sm-search'] = min; };
-  window.StayMatchContent.search = { setMin, show, handle: handleSearch, checkEmpty, reset() { runNo++; SMC.rootOf('sm-search')?.querySelector('.box')?.setAttribute('data-stale', ''); lastSig = ''; lastView = null; cache = null; rejected = null; } };
+  window.StayMatchContent.search = { scoreRoom, remember, setMin, show, handle: handleSearch, checkEmpty, reset() { runNo++; SMC.rootOf('sm-search')?.querySelector('.box')?.setAttribute('data-stale', ''); lastSig = ''; lastView = null; cache = null; rejected = null; } };
 })();
