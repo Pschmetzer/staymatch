@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Änderungen im Gruppen-Link, Lücken in OpenStreetMap (IDEEN 834, 835)
+- Ein geöffneter Gruppen-Link nennt, was sich seit dem letzten Stand geändert hat („Tom: Chill → Party“).
+- „Fehlt hier was?“ an jeder Viertel-Karte öffnet den OpenStreetMap-Editor an dieser Stelle.
+
 ### Plugin: Merken per Rechtsklick und mehr auf der Unterkunftsseite (IDEEN 714–723)
 - Rechtsklick auf einen Airbnb-Unterkunftslink: „Mit StayMatch merken“ (neue Berechtigung „contextMenus“, ohne Installationswarnung).
 - Unterkunftsseite: Passt-Wert auch ohne vorherige Suche, Gesamtpreis pro Person aus der Buchungsbox, „Gespeichert ✓“ nach der Notiz.
