@@ -8,7 +8,7 @@
 
 Your helper for finding the right Airbnb faster. The Chrome extension scores every listing on the Airbnb search page by budget, honest star ratings and your wishes (entire place, Superhost, quiet …) and shows the **top 3 with reasons**. Optionally, the neighbourhood finder first picks the area that suits you. On top of that you get history, 👍/👎, notes and review keywords. Groups work too: the least satisfied person counts.
 
-**Live:** https://staymatch.pro · Concept and roadmap: [KONZEPT.md](KONZEPT.md) (German)
+**Live:** https://staymatch.pro · [Roadmap](ROADMAP.md) · [Concept](KONZEPT.md) (both German)
 
 **Our promise:** the ranking stays free, with no ads and no paid placement.
 
@@ -63,8 +63,8 @@ npm ci --prefix tests              # once: test tools (npm test stops without js
 npm test                             # tests
 npm run check                        # all checks (syntax, HTML, sizes, city data, links, ZIP)
 node scripts/sync-core.mjs           # copy shared/ to web/ and extension/ (after changing the core)
-./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional)
+./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional); stops while the legal notice contains “TODO Nutzer”
 node scripts/prefetch-cities.mjs [city ...]   # prefetch city data (web/data/), see CONTRIBUTING.md
 node scripts/build-city-pages.mjs    # regenerate city pages (DE/EN), overviews and sitemap
 ```
-Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Security: [SECURITY.md](SECURITY.md)
+Contributing: [CONTRIBUTING.en.md](CONTRIBUTING.en.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Security: [SECURITY.md](SECURITY.md)
