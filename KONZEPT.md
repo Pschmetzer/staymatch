@@ -52,6 +52,8 @@
 - **Lücke im Markt:** Airbnb sortiert nach Preis und Sternen, aber nicht danach, ob Gegend und Unterkunft zu dir passen. Genau das ist der Kern von StayMatch.
 
 ## Roadmap
+Die aktuellen Prioritäten stehen in [ROADMAP.md](ROADMAP.md). Die Liste hier beschreibt die Richtung.
+
 **Als Nächstes für Einzelreisende:**
 - Mehrere Interessen pro Person: umgesetzt (⚙️ je Person, Regler je Kategorie oder Mischung aus zwei Typen). Offen: diese Einstellung auch im Plugin-Popup ändern.
 - Weitere Wünsche, sobald die Daten sie sicher hergeben: Küche, Arbeitsplatz, Self-Check-in, Haustiere (Ausstattung steht erst auf der Unterkunftsseite).

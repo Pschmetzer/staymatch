@@ -95,6 +95,7 @@
         "https://*/signup*",
         "https://*/account/*",
         "https://*/account",
+        "https://*/account?*",
         "https://*/reservation*",
         "https://*/trips*"
       ],
