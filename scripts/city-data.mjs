@@ -59,7 +59,7 @@ export function normalizeRows(fields, rows, bbox) {
     if ('fee' in I) r[I.fee] = r[I.fee] === 'no' ? 'no' : ''; // R7-722: die App liest nur „kostet nichts“
     if ('playground' in I && !['splash_pad', 'water'].includes(r[I.playground])) r[I.playground] = ''; // R7-724: nur Wasser zählt
     const isArea = 'place' in I && r[I.place] && r[I.name];
-    const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`));
+    const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`)) || C.isNotableWorship({ amenity: r[I.amenity], wikidata: r[I.wikidata] });
     if (!isArea && !hasCat) { stats.empty++; continue; }
     if (r[I.name] && r[I.name].length > NAME_WARN) stats.longNames.push(r[I.name]);
     out.push(r);
@@ -227,7 +227,7 @@ const BAR_AMENITIES = ['bar', 'pub', 'biergarten', 'nightclub'];
 const FAME_TAGS = [...C.CATEGORIES.sights.tags, ...C.CATEGORIES.photo.tags];
 export function fameIds(fields, rows) {
   const I = Object.fromEntries(fields.map((f, i) => [f, i])), ids = new Set();
-  for (const r of rows) if (/^Q\d+$/.test(r[I.wikidata]) && FAME_TAGS.some(([k, v]) => r[I[k]] === v)) ids.add(r[I.wikidata]);
+  for (const r of rows) if (/^Q\d+$/.test(r[I.wikidata]) && (FAME_TAGS.some(([k, v]) => r[I[k]] === v) || r[I.amenity] === 'place_of_worship')) ids.add(r[I.wikidata]);
   return [...ids];
 }
 // Antwort von wbgetentities (props=sitelinks) → { Q-Nummer: Anzahl Wikipedia- und Schwesterprojekt-Seiten }
