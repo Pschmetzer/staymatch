@@ -741,6 +741,7 @@ async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischen
   try {
     // 1) vorab geladene Stadt (sofort, ohne Anfrage an OpenStreetMap-Server)
     let geo, rows = null, at = Date.now(), staleNote = '', cacheKey = null;
+    if (ready && !indexData) indexData = await loadIndex().catch(() => null); // sonst bekäme eine Vorab-Stadt nach dem Neuladen einen anderen Speicherschlüssel
     const pre = ready || (pick ? null : await prefetched(city, signal));
     let meta = null;
     if (pre) { geo = pre.geo; rows = pre.rows; at = pre.at || at; meta = pre.meta; cacheKey = pre.key || null; }
@@ -783,7 +784,9 @@ async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischen
     if (areas.length < 2) throw noRetry(t('Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.'));
     // Speicherschlüssel je Stadt, nicht je Eingabe (R6-208): Datei der Vorab-Stadt, sonst gefundener Ortsname mit Lage („Paris, Texas“ bleibt getrennt)
     const q = indexData && cityFile(indexData, city) ? cityId(city) : `${normCity(geo.name)}@${(+geo.lat).toFixed(1)},${(+geo.lon).toFixed(1)}`;
-    lastData = { areas, pois, extras, beaches, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote, snapshot: (!!pre && !cacheKey) || !!(indexData && cityFile(indexData, city)) };
+    lastData = { areas, pois, extras, beaches, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote, snapshot: !!pre && !cacheKey };
+    // nach dem Neuladen (geschah schon bei der Suche) und beim Live-Rückfall einer Vorab-Stadt bleibt Gespeichertes unangetastet
+    lastData.keepStored = !!ready || (!lastData.snapshot && !!(indexData && cityFile(indexData, city)));
     if (!staleNote) migrateKeys(lastData); // älterer Rückfallstand darf gespeicherte Favoriten und Stimmen nicht umschreiben
     cmp = []; lastView = null; shown = 8; renderMap.key = null;
     // Hat sich die Stadt im Feld während der Suche geändert, bleibt der Hinweis „Ergebnisse gehören zur alten Stadt“
@@ -859,9 +862,10 @@ const favStore = () => dict(store.get('sm_fav', null));
 // Alte Favoriten/Stimmen übernehmen: früher je eingetipptem Namen („rom“, „roma“) gespeichert, und der Schlüssel (Name@Breite) wandert bei neuen Daten um einige Meter.
 // Beim Laden der Daten alles unter den kanonischen Städteschlüssel und auf die aktuellen Schlüssel umschreiben.
 function migrateKeys(d) {
+  if (d.keepStored) return;
   try {
     const own = new Set(d.areas.map(areaKey));
-    const fix = ks => SM.remapKeys(ks, d.areas, areaKey).filter(k => d.snapshot || own.has(k)); // Schlüssel, die es nicht mehr gibt, fallen weg; ein Vorab-Stand kann älter sein und löscht nichts, ebenso wenig der Live-Rückfall einer Vorab-Stadt
+    const fix = ks => SM.remapKeys(ks, d.areas, areaKey).filter(k => d.snapshot || own.has(k)); // Schlüssel, die es nicht mehr gibt, fallen weg; ein Vorab-Stand kann älter sein und löscht nichts
     for (const name of ['sm_fav', 'sm_hidden', 'sm_votes']) {
       const all = dict(store.get(name, null));
       const srcs = [...new Set([d.q, d.input, d.qOld, ...Object.keys(all).filter(k => cityId(k) === d.input)])].filter(q => all[q]);
