@@ -55,7 +55,7 @@ Legende:
 11. [x] **B11** „Fehlt ein Viertel?“-Knopf mit Link zum OSM-Editor. Datei:Zeile —. Schon auf main: Knopf „Fehlt ein Viertel?“ im Viertel-Finder (`osmEditUrl` in `web/scoring.js`, `web/app-extra.js`). [dc-task:0706191413]
 12. [x] **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. Status: PR – `scripts/airbnb-prices.mjs` rechnet aus `listings.csv` die Mediane je Viertel nach `web/price-data.js`, `web/prices.js` ersetzt damit die Schätzung. Die Datei ist noch leer: insideairbnb.com war aus der Cloud-Sitzung gesperrt. [dc-task:0248093911]
 13. [x] **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. Supermärkte und Apotheken stehen schon auf main: Kategorie „Alltag“ (R6-282). Bushaltestellen [rejected: liegen in Städten fast überall in Gehweite und trennen Viertel kaum (Einschätzung, nicht gemessen), machen Abfrage und Städtedaten aber deutlich größer] [dc-task:0649900874]
-14. **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. offen.
+14. [x] **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. Status: PR (Burgen zählten schon, neu Paläste sowie Gotteshäuser mit Wikidata-Eintrag; vorab geladene Städte erst nach dem nächsten Datenabruf). [dc-task:2329778509]
 15. **B15** Zusatzviertel-Datei `scripts/areas-extra.json`. Datei:Zeile —. offen.
 
 ## C. Neue Städte
