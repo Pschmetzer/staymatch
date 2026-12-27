@@ -897,7 +897,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 744. 🟠 Test für `safeUrl` mit fremder Domain. (S)
 745. 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S)
 746. [x] 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S) Status: erledigt, bereits auf main (tests/parse.test.js und tests/parse-rank-pool.test.js testen fromState mit selbst gebautem JSON) [dc-task:2160866164]
-747. 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S)
+747. [x] 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S) Status: erledigt, bereits auf main (areaFor: Koordinate und nichts gefunden in tests/rank-plugin.test.js, Name in tests/rank.test.js) [dc-task:0909948741]
 748. 🟠 Tests für `tasteFrom` und `tasteScore`. (S)
 749. 🟠 Eigenschafts-Test: Gruppenwert liegt immer zwischen Minimum und Maximum der Personen. (S)
 750. 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S)
