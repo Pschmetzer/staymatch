@@ -107,6 +107,50 @@ async function remindRevisit(name, id) {
   const cur = (await chrome.storage.local.get(['l:' + id]))['l:' + id];
   if (cur) await chrome.storage.local.set({ ['l:' + id]: { ...cur, revisit: null } });
 }
+// Rechtsklick auf einen Unterkunfts-Link: „Mit StayMatch merken“ (dasselbe wie 👍 im Panel). Nur Links zu Airbnb-Unterkünften.
+const MENU = 'sm-remember';
+async function setupMenu() {
+  if (!chrome.contextMenus) return; // z. B. Safari auf dem iPhone
+  try {
+    const { settings } = await chrome.storage.local.get('settings');
+    I18n.setLang(settings?.lang);
+    await chrome.contextMenus.removeAll();
+    chrome.contextMenus.create({ id: MENU, title: I18n.t('menu.remember'), contexts: ['link'],
+      targetUrlPatterns: self.StayMatchCore.AIRBNB_DOMAINS.flatMap(d => [`https://*.${d}/rooms/*`, `https://*.${d}/luxury/listing/*`]) });
+  } catch {}
+}
+function roomOfLink(url) {
+  try {
+    const u = new URL(url), id = u.pathname.match(/^\/(?:rooms\/(?:[a-z]+\/)?|luxury\/listing\/)(\d+)/)?.[1];
+    const ours = self.StayMatchCore.AIRBNB_DOMAINS.some(d => u.hostname === d || u.hostname.endsWith('.' + d));
+    return id && ours && u.protocol === 'https:' ? { id, url: `${u.origin}/rooms/${id}` } : null;
+  } catch { return null; }
+}
+async function remember(info, tab) {
+  const room = info.menuItemId === MENU && roomOfLink(info.linkUrl);
+  if (!room) return;
+  // Auf einer Airbnb-Seite merkt sie das Content-Skript selbst: es kennt Titel, Preis und Sterne der Karte
+  let done = false;
+  try { done = !!(await chrome.tabs.sendMessage(tab.id, { type: 'sm-remember', ...room }))?.saved; } catch {}
+  if (!done) {
+    try {
+      const key = 'l:' + room.id, old = (await chrome.storage.local.get(key))[key] || { firstSeen: Date.now(), visits: 0 };
+      const item = { ...old, id: room.id, url: old.url || room.url, vote: 1, voteAt: Date.now(), lastSeen: Date.now(), schema: 2 };
+      if (item.stars && item.stars <= 3) delete item.stars; // Sterne und 👍 widersprechen sich nie
+      await chrome.storage.local.set({ [key]: item });
+      done = true;
+    } catch {}
+  }
+  // sichtbare Rückmeldung am Symbol, danach wieder die normale Zahl
+  try {
+    await chrome.action.setBadgeText({ text: done ? '✓' : '!' });
+    setTimeout(refresh, 2000);
+  } catch {}
+}
+chrome.contextMenus?.onClicked.addListener(remember);
+chrome.storage.onChanged.addListener(ch => { if (ch.settings && ch.settings.oldValue?.lang !== ch.settings.newValue?.lang) setupMenu(); });
+chrome.runtime.onStartup.addListener(setupMenu);
+chrome.runtime.onInstalled.addListener(setupMenu);
 hookAlarms();
 chrome.permissions?.onAdded?.addListener(() => { hookAlarms(); syncAlarms(); });
 chrome.permissions?.onRemoved?.addListener(() => { try { chrome.alarms?.clearAll?.(); } catch {} });
@@ -115,10 +159,16 @@ chrome.commands?.onCommand.addListener((command, tab) => {
   if (tab?.id != null) chrome.tabs.sendMessage(tab.id, { type: 'sm-command', command }).catch(() => {}); // Tab ohne StayMatch: nichts tun
 });
 // Nachrichten nur von der eigenen Erweiterung:
+// sm-airbnb: Symbol dieses Tabs farbig.
 // sm-print: Druckseite der Top 3 öffnen (das Panel auf Airbnb darf keine Erweiterungsseite öffnen).
 // sm-show: Popup „Panel auf der Seite einblenden“ an den aktiven Tab weiterreichen. Die Antwort kommt später, darum „return true“.
 chrome.runtime.onMessage?.addListener((msg, sender, respond) => {
   if (!(sender.id === chrome.runtime.id && msg)) return;
+  // Backlog 713: auf Airbnb-Seiten (dort meldet sich das Content-Skript) ist das Symbol farbig, sonst grau (Manifest).
+  // Je Tab gesetzt; Chrome setzt es beim Verlassen der Seite selbst zurück. Braucht keine Berechtigung für Adressen.
+  if (msg.type === 'sm-airbnb' && sender.tab?.id != null) {
+    Promise.resolve(chrome.action.setIcon?.({ tabId: sender.tab.id, path: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png' } })).catch(() => {}); // Tab schon zu
+  }
   if (msg.type === 'sm-print') chrome.tabs.create({ url: chrome.runtime.getURL('print.html') });
   if (msg.type === 'sm-options') chrome.runtime.openOptionsPage();
   // R7-518: Content-Skripte können Berechtigungen nicht selbst abfragen

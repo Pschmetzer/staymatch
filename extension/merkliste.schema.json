@@ -101,6 +101,21 @@
         }
       }
     },
+    "pot": {
+      "type": "object",
+      "description": "Nur in der vollen Sicherung: Budget-Topf (total, nights, from)"
+    },
+    "home": {
+      "type": "object",
+      "description": "Nur in der vollen Sicherung: Stammwohnung (id, title, lat, lon)"
+    },
+    "tasteOff": {
+      "type": "array",
+      "description": "Nur in der vollen Sicherung: gestrichene Geschmacks-Schlüsse",
+      "items": {
+        "type": "string"
+      }
+    },
     "friendLikes": {
       "type": "object",
       "description": "Nur in der vollen Sicherung: id → Namen",
@@ -487,6 +502,13 @@
             }
           }
         },
+        "country": {"type": ["string", "null"]},
+        "tasteProfile": {"type": ["string", "null"]},
+        "blindVote": {"type": ["number", "null"]},
+        "stars": {"type": ["number", "null"]},
+        "hostRating": {"type": ["number", "null"]},
+        "pro": {"type": ["boolean", "null"]},
+        "manual": {"type": ["boolean", "null"]},
         "booked": {
           "type": [
             "object",

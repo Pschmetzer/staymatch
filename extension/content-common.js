@@ -177,12 +177,19 @@
     await chrome.storage.local.remove(['trip', 'tripFrom']);
     return null;
   }
+  // „ignorieren“ im Panel merkt sich genau diesen Stand der Reise: eine neu gespeicherte Reise gilt wieder
+  const tripKey = trip => [trip?.savedAt, trip?.city, trip?.checkin].map(x => x ?? '').join('|');
 
   // R6-86: zuletzt fokussiertes Element der Seite (nicht unseres), damit „Schließen“ den Fokus dorthin zurückgibt
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
   let pageFocus = ofPage(document.activeElement) ? document.activeElement : null;
   document.addEventListener('focusin', e => { if (ofPage(e.target)) pageFocus = e.target; }, true);
+  // IDEEN 561: ✕ gilt für diese Seite (Suche samt Blättern und Kartenschieben bzw. Unterkunft), nicht nur bis zum nächsten Neuaufbau
+  const closedOn = new Map();
+  const pageId = () => P.ROOM_RE.test(location.pathname) ? location.pathname : window.StayMatchPool.poolKey(location.href);
+  const reopen = id => closedOn.delete(id);
   function closePanel(id) {
+    closedOn.set(id, pageId());
     const el = document.getElementById(id);
     if (!el) return;
     // nur eingreifen, wenn der Fokus im Panel lag (oder schon verloren war): sonst schreibst du gerade auf der Seite
@@ -204,8 +211,12 @@
       else e.setAttribute(k, v);
     }
     for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+    if (tag === 'a' && attrs.target === '_blank') e.addEventListener('click', () => { e.target = linkTarget(e.href); });
     return e;
   }
+  // Einstellung „gleicher Tab“: gilt nur für Links, die auf Airbnb bleiben (Hilfe, GitHub, Viertel-Finder öffnen weiter neu).
+  // Erst beim Klick entschieden, so wirkt die Einstellung ohne Neuaufbau; Strg-/Mittelklick öffnet weiter einen neuen Tab.
+  const linkTarget = url => (settings.sameTab && String(url).startsWith(location.origin + '/') ? '_self' : '_blank');
 
   // R6-82: „⚠️“ liest der Screenreader als Emoji-Namen vor: Zeichen verstecken, dafür „Warnung:“ nur für Screenreader
   const warnText = s => String(s).split(/⚠️?\s*/).flatMap((part, i) => (i ? [h('span', { 'aria-hidden': 'true' }, '⚠️ '), h('span', { class: 'sr' }, t('panel.warnPrefix')), part] : part ? [part] : []));
@@ -214,9 +225,21 @@
   const SOURCES = ['search', 'room', 'note', 'finder'];
   const sourceIcon = kind => { const k = SOURCES.includes(kind) ? kind : 'search'; const name = t('panel.source.' + k); return h('span', { class: 'src', 'data-src': k, role: 'img', 'aria-label': name, title: name }); };
 
+  // Eine Farbskala für Plaketten und Panel (weiße Schrift darauf: mindestens 4,5:1)
+  const SCORE_COLORS = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' };
+  const scoreColor = s => SCORE_COLORS[window.StayMatchRank.scoreLevel(s)];
+
   // Panel-Design: automatisch (System), hell oder dunkel – einstellbar im Popup
   const settings = { showBadges: true, theme: 'auto' };
-  const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : '';
+  // IDEEN 418: „automatisch“ folgt auch einer dunklen Seite (Airbnb oder ein Abdunkler), nicht nur dem System. Helle Seite: wie bisher das System.
+  function darkPage() {
+    for (const e of [document.body, document.documentElement]) {
+      const m = e && getComputedStyle(e).backgroundColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/);
+      if (m && (m[4] === undefined || +m[4] > 0.5)) return (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 < 0.35; // durchsichtig: nächstes Element fragen
+    }
+    return false;
+  }
+  const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : darkPage() ? ' dark' : '';
   // Panel-Position: links/rechts angedockt (panelSide) oder frei verschoben (panelPos = linke obere Ecke in px); Standard rechts unten
   // R6-48: unter 520 px sitzt das Panel als Blatt am unteren Rand; eine gemerkte Position gilt dort nicht
   const narrow = () => innerWidth < 520;
@@ -297,14 +320,15 @@
   }
   // R7-707: offene Seitenleiste ersetzt das Such-Panel (außer du willst beides); es wird weiter gebaut, nur nicht gezeigt
   let sideOpen = false;
-  const applySide = () => { const el = document.getElementById('sm-search'); if (el) el.style.display = sideOpen && !settings.sideKeepPanel ? 'none' : ''; };
+  let sidePeek = false; // Alt+Shift+P zeigt das Panel auch bei offener Seitenleiste, bis man zurückspringt
+  const applySide = () => { const el = document.getElementById('sm-search'); if (el) el.style.display = sideOpen && !settings.sideKeepPanel && !sidePeek ? 'none' : ''; };
   chrome.storage.local.get('sideOpen').then(r => { sideOpen = !!r.sideOpen; applySide(); }).catch(() => {});
   chrome.storage.onChanged?.addListener(ch => { if (ch.sideOpen) { sideOpen = !!ch.sideOpen.newValue; applySide(); } });
   function applyTheme() {
     applySide();
     for (const id of ['sm-search', 'sm-room', 'sm-error']) {
       const box = rootOf(id)?.querySelector('.box');
-      if (box) { box.classList.toggle('dark', settings.theme === 'dark'); box.classList.toggle('light', settings.theme === 'light'); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
+      if (box) { box.classList.toggle('dark', themeClass() === ' dark'); box.classList.toggle('light', settings.theme === 'light'); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
     }
   }
   // R7 E: Textgröße 100–150 % (Popup)
@@ -365,8 +389,10 @@
   T.shadow = rootOf;
 
   // R6-84: die reduced-motion-Regel gilt für alles im Panel, auch für Bewegung, die später dazukommt (Galerie)
+  // IDEEN 716: Windows-Hochkontrast streicht Farbflächen und Schatten; Pillen, Kacheln und Punkte bekommen dort einen Rand (@media am Ende)
   const CSS = `
     :host { all: initial; }
+    :host([data-sm-yield]) { display: none !important; }
     .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; max-height: 80vh; overflow: auto;
       background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
       font: 13px/1.45 system-ui, -apple-system, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.18);
@@ -375,6 +401,7 @@
     .box.dark { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; }
     .box.left { right: auto; left: 16px; }
     .box.wide { width: min(560px, calc(100vw - 32px)); }
+    .box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .cmp-scroll { overflow-x: auto; max-width: 100%; } .cmp-scroll:focus-visible { outline: 2px solid var(--accent, #5b47d6); } .cmp-scroll table { min-width: max-content; }
     table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 6px 0; }
     th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-top: 1px solid var(--line); }
@@ -401,6 +428,8 @@
     .item a { color: var(--fg); font-weight: 600; text-decoration: none; }
     .item .all-photos a { font-weight: 400; text-decoration: underline; color: inherit; }
     .score { float: right; font-weight: 700; font-size: 16px; }
+    button.kw { padding: 0 4px; border-radius: 6px; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
+    .pill { display: inline-block; color: #fff; border-radius: 999px; padding: 0 8px; }
     ul { margin: 4px 0 0; padding-left: 16px; } li.warn, div.warn { color: var(--warn); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .chips button { font-size: 12px; padding: 3px 8px; }
     textarea { width: 100%; box-sizing: border-box; height: 52px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: 12px system-ui; background: var(--bg); color: var(--fg); }
@@ -463,6 +492,12 @@
     .game input[type=number] { font: inherit; width: 9em; max-width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--bg); color: var(--fg); }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
+    @media (forced-colors: active) {
+      .box, .lb button, .err, .item.hotel .ph, .thumb { border: 1px solid CanvasText; }
+      .item.hotel .ph .score, .item.hotel .ph .level, .item.hotel .ph .rank, .item.hotel .ph .tags span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span.on { background: Highlight; forced-color-adjust: none; }
+    }
     @media (max-width: 519px) {
       .box, .box.left, .box.wide { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; max-height: 60vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
       .head { flex-wrap: wrap; }
@@ -601,10 +636,20 @@
     return min;
   }
 
+  // Das Panel liegt mit dem höchsten z-index über allem: solange ein Airbnb-Dialog (Kalender, Fotogalerie) offen ist, weicht es.
+  // Eigene Dialoge liegen im Shadow Root und zählen nicht. Eigenes Attribut, weil „:host { all: initial }“ hidden überstimmt
+  // und style.display schon der Seitenleiste gehört.
+  const DIALOGS = '[aria-modal="true"], [role="dialog"][data-testid*="dates"]';
+  function yieldToDialog() {
+    const open = [...document.querySelectorAll(DIALOGS)].some(d => !d.closest('[data-staymatch], [aria-hidden="true"], [hidden]') && d.checkVisibility?.({ visibilityProperty: true }) !== false);
+    for (const id of ['sm-search', 'sm-room']) { const el = document.getElementById(id); el?.toggleAttribute('data-sm-yield', open); }
+  }
+
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
     // Nr. 197: Overlay ausgeschaltet (Optionen): Such- und Unterkunfts-Panel nicht zeigen; Fehlermeldungen (Speicher) bleiben
     if (settings.overlayOff && (id === 'sm-search' || id === 'sm-room' || id === 'sm-error')) { document.getElementById(id)?.remove(); closeLightbox(); return; }
+    if (closedOn.get(id) === pageId()) return;
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
@@ -615,7 +660,8 @@
     // R6-42: Kasten und Inhalt bleiben stehen, nur was sich ändern kann, wird ersetzt
     // nach neuer Suche oder anderer Unterkunft (data-stale) beginnt das Panel neu und oben
     const fresh = !old || old.hasAttribute('data-stale');
-    const box = fresh ? h('div', { role: 'region', tabindex: '-1' }) : old;
+    // nicht modales Panel: Landmarke „complementary“ mit eigener Überschrift (h2 im Kopf)
+    const box = fresh ? h('div', { role: 'complementary', tabindex: '-1' }) : old;
     if (fresh && before) before.scroll = 0;
     box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
     box.setAttribute('aria-label', opts.label || title);
@@ -657,6 +703,7 @@
     placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
     if (id === 'sm-search') applySide();
     if (before) restore(root, box, before);
+    yieldToDialog(); // neues Panel bei schon offenem Dialog
   }
 
   // ---------- R6-139: nach einem Update der Erweiterung wirft jeder chrome.*-Aufruf „Extension context invalidated“ ----------
@@ -705,16 +752,31 @@
   // R6-44: ein mit ✕ geschlossenes Panel wieder aufbauen (Alt+Shift+M); true, wenn jetzt eines da ist
   function showPanels() {
     if (['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) return true;
+    closedOn.clear();
     return !!(SMC.search?.show() || SMC.room?.show());
   }
   keys.KeyM = () => {
     if (!['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) { if (showPanels()) say(t('panel.say.expanded')); return; }
     for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { say(toggleMin(box, id) ? t('panel.say.collapsed') : t('panel.say.expanded')); } }
   };
+  // I-144: Alt+Shift+P springt ins Panel und wieder zurück auf die Seite (es liegt am Ende des Dokuments, mit Tab ist es weit)
+  keys.KeyP = () => {
+    if (!showPanels()) return;
+    const id = ['sm-search', 'sm-room'].find(i => rootOf(i)?.querySelector('.box'));
+    const box = rootOf(id).querySelector('.box');
+    if (document.activeElement === document.getElementById(id)) { // Fokus liegt im Panel
+      sidePeek = false; applySide();
+      if (pageFocus?.isConnected) pageFocus.focus({ preventScroll: true });
+      else document.getElementById(id).blur();
+      return;
+    }
+    if (id === 'sm-search' && document.getElementById(id).style.display === 'none') { sidePeek = true; applySide(); } // in der Seitenleiste: hier einblenden
+    (box.classList.contains('min') ? box.querySelector('[data-key="toggle"]') : box).focus({ preventScroll: true });
+  };
   document.addEventListener('keydown', onKey, true);
   onStop(() => { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', reposition); });
   // R5-124: dieselben Aktionen über chrome.commands, mit selbst gewählten Tasten (Alt+Shift wechselt bei manchen das Tastaturlayout)
-  const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK' };
+  const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK', focus: 'KeyP' };
   // Popup „Panel wieder einblenden“: geschlossene neu aufbauen, eingeklappte aufklappen (nie einklappen wie Alt+Shift+M)
   function revealPanels() {
     if (settings.overlayOff || !showPanels()) return false; // Nr. 197: Overlay aus, es gibt nichts einzublenden
@@ -723,6 +785,14 @@
     return true;
   }
   chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
+    // Rechtsklick-Menü „Mit StayMatch merken“ (background.js): die Antwort kommt später, darum „return true“
+    if (msg?.type === 'sm-remember' && sender.id === chrome.runtime.id) {
+      if (!alive() || !/^\d+$/.test(msg.id)) { respond?.({ saved: false }); return; }
+      Promise.resolve(SMC.search ? SMC.search.remember(msg.id, msg.url) : saveListing(msg.id, { url: msg.url, vote: 1, voteAt: Date.now() }).then(i => !i.failed))
+        .then(saved => { if (saved) { say(t('room.say.likeSet')); const room = location.pathname.match(P.ROOM_RE)?.[1]; if (room === msg.id) SMC.room?.reread(room); } respond?.({ saved }); },
+          e => { logError('remember', e); respond?.({ saved: false }); });
+      return true;
+    }
     if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) {
       if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
       else if (!settings.overlayOff) keys[COMMANDS[msg.command]]?.(); // Nr. 197: auch Browser-Kürzel
@@ -765,7 +835,7 @@
     return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
   }
 
-  const SMC = window.StayMatchContent = { logError, areaLines, spotLine, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { reopen, logError, areaLines, spotLine, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, tripKey, h, linkTarget, scoreColor, themeClass, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
@@ -829,6 +899,7 @@
       // eigene Änderungen ignorieren
       const ours = n => n?.nodeType === 1 && !!n.closest('[data-staymatch]');
       if (muts.every(m => ours(m.target) || (m.addedNodes.length && [...m.addedNodes].every(ours)))) return;
+      yieldToDialog(); // sofort, nicht erst nach der Wartezeit
       clearTimeout(debounce); debounce = setTimeout(route, T.debounce ?? 700);
     });
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
@@ -851,6 +922,11 @@
     document.addEventListener('visibilitychange', onVisibility);
     onStop(() => { clearInterval(poll); window.removeEventListener('popstate', onNav); document.removeEventListener('visibilitychange', onVisibility); });
     onStop(() => { observer.disconnect(); watching = false; clearTimeout(debounce); clearTimeout(emptyTimer); });
+    // Symbol in der Leiste farbig (Backlog 713); nach „Zurück“ aus dem Seitenspeicher erneut, Chrome hat es dann zurückgesetzt
+    const colorIcon = () => { try { chrome.runtime.sendMessage?.({ type: 'sm-airbnb' })?.catch?.(() => {}); } catch {} };
+    colorIcon();
+    window.addEventListener('pageshow', colorIcon);
+    onStop(() => window.removeEventListener('pageshow', colorIcon));
     route(); // auch ein im Hintergrund geöffneter Tab wird einmal gelesen
     if (!document.hidden) startPoll();
     };
