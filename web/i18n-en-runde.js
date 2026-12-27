@@ -14,3 +14,18 @@
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };
 })(typeof window !== 'undefined' ? window : globalThis);
+// Frist (IDEEN 792)
+(function (root) {
+  const I = root.StayMatchI18n || require('./i18n.js');
+  const en = {
+    '⏰ Frist für die Gruppe': '⏰ Deadline for the group',
+    'Bitte eintragen bis': 'Please sign up by',
+    'Die Frist steht im Teilen-Link. Wer ihn öffnet, sieht den Countdown.': 'The deadline is part of the share link. Anyone who opens it sees the countdown.',
+    '⏰ Die Frist ist am {day} abgelaufen.': '⏰ The deadline passed on {day}.',
+    '⏰ Bitte heute noch eintragen ({day}).': '⏰ Please sign up today ({day}).',
+    '⏰ Bitte bis {day} eintragen: noch 1 Tag.': '⏰ Please sign up by {day}: 1 day left.',
+    '⏰ Bitte bis {day} eintragen: noch {n} Tage.': '⏰ Please sign up by {day}: {n} days left.',
+  };
+  I.add('en', en);
+  if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
+})(typeof window !== 'undefined' ? window : globalThis);

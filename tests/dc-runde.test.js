@@ -41,3 +41,36 @@ test('Joker: Regeln und Kurzform für den Link', () => {
   assert.deepEqual({ ...api.unpackJokers([[1, 'k'], [7, 'z'], ['x', 1], null], ['Person 1', 'Person 2']) }, { 'Person 2': 'k' });
   w.close();
 });
+
+test('Frist: steht im Teilen-Link, wer ihn öffnet, sieht den Countdown und die Joker', { skip }, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id);
+  await H.search(w, 'Barcelona');
+  const day = new w.Date(w.Date.now() + 5 * 864e5).toISOString().slice(0, 10);
+  $('dlDate').value = day;
+  $('dlDate').onchange();
+  assert.match($('dlBanner').textContent, /Bitte bis .* eintragen: noch [45] Tage\./);
+  const first = w.SMApp.view().ranked[0].name;
+  $('jokerBox').querySelector('[data-joker="0"]').click();
+  await H.until(() => !w.SMApp.view().ranked.some(a => a.name === first));
+  const hash = await w.StayMatch.shareLink({ ...w.SMApp.formState(), people: w.SMApp.people(), wishes: [], fairness: 0.6 });
+  assert.match(hash, new RegExp(`&f=${day}&j=`));
+  assert.ok(await w.StayMatch.shareRead(hash), 'der Link bleibt lesbar');
+  w.close();
+
+  const guest = boot({ storage: {}, url: 'http://localhost/app#t=' + hash });
+  const g = id => guest.document.getElementById(id);
+  await H.until(() => guest.SMApp.view() && /Joker gespielt/.test(g('jokerBox').textContent));
+  assert.match(g('dlBanner').textContent, /noch [45] Tage/);
+  await H.until(() => !guest.SMApp.view().ranked.some(a => a.name === first));
+  assert.deepEqual(guest.errors, []);
+  guest.close();
+});
+
+test('Frist: kaputter Anhang wird ignoriert, abgelaufene Frist wird gesagt', () => {
+  const w = boot({ storage: { sm_people: TWO, sm_deadline: { d: '2001-01-05', c: null } } });
+  const api = w.SMRunde.api;
+  assert.deepEqual(JSON.parse(JSON.stringify(api.readExtra('#t=x&f=morgen&j=%7Bkaputt'))), { date: '', jokers: [] });
+  assert.equal(api.daysLeft('2026-01-02', '2026-01-01'), 1);
+  assert.match(w.document.getElementById('dlBanner').textContent, /abgelaufen/);
+  w.close();
+});
