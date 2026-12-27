@@ -551,7 +551,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 451. 🟠 Echte Screenshots statt gebautem Beispiel (Viertel-Finder und Panel auf Airbnb). Mit `Beispiel`-Kennzeichnung. (S)
 452. [x] 🟠 Kurzes Demo-Video (15–20 s) im Hero, erstellt mit dem vorhandenen OpenMontage. (M) Status: PR (18 s im Hero, DE und EN; OpenMontage liegt weder im Repo noch in der Cloud, darum mit Chromium und ffmpeg gerendert: scripts/hero-video.mjs) [dc-task:2290503033]
 453. [x] 🟠 Animierte Bewertung: Beim Scrollen füllen sich die Balken im Abschnitt „Warum fair?“. (S) Status: PR (Füllen beim Scrollen war schon auf main, web/home-page.js; neu: am breiten Bildschirm waren die Balken nur 24 px lang, jetzt volle Kartenbreite) [dc-task:0305883675]
-454. 🟠 Interaktive Mini-Demo auf der Seite: drei Personen anklicken, Ranking ändert sich live (ohne Netz, mit eingebauten Beispieldaten). (M)
+454. [x] 🟠 Interaktive Mini-Demo auf der Seite: drei Personen anklicken, Ranking ändert sich live (ohne Netz, mit eingebauten Beispieldaten). (M) Status: PR (Abschnitt „Warum fair?“, DE und EN: drei Personen an- und abwählen, drei Beispielviertel sortieren sich sofort neu) [dc-task:1393709743]
 455. ✅ 🟠 `og:image` und Twitter-Karte für schöne Vorschau in WhatsApp und Instagram. Fehlt derzeit komplett. (S) Status: erledigt, bereits auf main (og:image, og:image:width/height und Twitter-Karte stehen in web/index.html und web/en.html, Bild web/og.jpg) [dc-task:3623443573]
 456. 🟡 (teils: robots.txt und sitemap.xml da, canonical fehlt) 🟠 `<link rel="canonical">`, `sitemap.xml`, `robots.txt`. (S)
 457. 🟠 Strukturierte Daten (`SoftwareApplication`) für Suchmaschinen. (S)

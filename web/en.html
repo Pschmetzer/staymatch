@@ -277,6 +277,17 @@
         <div class="row"><span><span aria-hidden="true">🏛️</span> Sightseeing</span><div class="bar"><i class="g" style="width:80%"></i></div><b>80</b></div>
         <p class="formula">0.6 × 74 (lowest) + 0.4 × 78 (average) = 76</p>
       </div>
+      <div class="bars" id="mini-demo" style="grid-column:1/-1">
+        <h3>Who is coming?</h3><div class="muted">Click people and the ranking updates right away (example with made-up values, works offline).</div>
+        <div class="who" role="group" aria-label="Travellers"><button type="button" aria-pressed="true"><span aria-hidden="true">🎉</span> Alex · Party</button><button type="button" aria-pressed="false"><span aria-hidden="true">🌿</span> Sam · Chill</button><button type="button" aria-pressed="false"><span aria-hidden="true">🏛️</span> Kim · Sightseeing</button></div>
+        <ol>
+          <li data-s="96,38,91"><span class="name">Gòtic</span><div class="bar" aria-hidden="true"><i class="g" style="width:96%"></i></div><b>96</b><span class="vh"> points</span></li>
+          <li data-s="82,74,80"><span class="name">Gràcia</span><div class="bar" aria-hidden="true"><i class="g" style="width:82%"></i></div><b>82</b><span class="vh"> points</span></li>
+          <li data-s="40,90,45"><span class="name">Poblenou</span><div class="bar" aria-hidden="true"><i class="g" style="width:40%"></i></div><b>40</b><span class="vh"> points</span></li>
+        </ol>
+        <p class="muted" id="md-empty" hidden>Click at least one person to see the ranking.</p>
+        <p class="formula" id="md-out" aria-live="polite">In front: Gòtic with 96 points.</p>
+      </div>
       <div class="bars" id="fair-demo" style="grid-column:1/-1">
         <h3>Try it yourself</h3><div class="muted">Three people, one neighborhood. 0.6 is the default, adjustable in the neighborhood finder.</div>
         <label class="row"><span>Person A</span><input type="range" min="0" max="100" value="90"><b>90</b></label>

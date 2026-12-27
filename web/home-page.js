@@ -1,10 +1,10 @@
 // Skript beider Startseiten (index.html, en.html); die Texte wählt <html lang>.
   const T = {
     de: { nights: n => n === 1 ? '1 Nacht' : n + ' Nächte', newTab: d => `Öffnet die normale Suche auf ${d} in einem neuen Tab.`, themeLight: 'Design: Hell (weiter zu Dunkel)', themeDark: 'Design: Dunkel (weiter zu System)', themeSystem: 'Design: System (weiter zu Hell)', copy: 'Kopieren', copyName: u => u + ' kopieren', copied: 'Kopiert ✓', copyKey: 'Markiert: Strg+C drücken', badDates: 'Die Abreise muss nach der Anreise liegen.', afterSearch: 'Mit dem Plugin siehst du dort sofort die Top 3.', getPlugin: 'Plugin holen', airbnb: 'airbnb.de', dec: ',', shareLaptop: 'Link für den Laptop teilen', noZip: b => `${b} kann die Plugin-ZIP nicht installieren. Öffne diese Seite am Computer in Chrome, Edge oder Brave.`,
-      stars: (b, p) => `Gewichtet: ${b} Sterne → ${p} von 100 Sterne-Punkten`, fair: (m, a, t) => `0,6 × ${m} (schwächster Wert) + 0,4 × ${a} (Schnitt) = ${t}`,
+      stars: (b, p) => `Gewichtet: ${b} Sterne → ${p} von 100 Sterne-Punkten`, fair: (m, a, t) => `0,6 × ${m} (schwächster Wert) + 0,4 × ${a} (Schnitt) = ${t}`, top: (n, s) => `Vorne: ${n} mit ${s} Punkten.`, noOne: 'Niemand ausgewählt.',
       done: (n, of) => `${n} von ${of} erledigt`, lcOk: h => `✓ ${h} ist eine Airbnb-Adresse.`, lcWarn: h => `⚠ ${h} ist keine Airbnb-Adresse.`, lcBad: 'Das sieht nicht wie ein Link aus.', linkCopied: 'Link kopiert ✓' },
     en: { nights: n => n === 1 ? '1 night' : n + ' nights', newTab: d => `Opens the regular search on ${d} in a new tab.`, themeLight: 'Theme: light (next: dark)', themeDark: 'Theme: dark (next: system)', themeSystem: 'Theme: system (next: light)', copy: 'Copy', copyName: u => 'Copy ' + u, copied: 'Copied ✓', copyKey: 'Selected: press Ctrl+C', badDates: 'Check-out must be after check-in.', afterSearch: 'With the extension you see the top 3 right there.', getPlugin: 'Get the extension', airbnb: 'airbnb.com', dec: '.', shareLaptop: 'Share the link for your laptop', noZip: b => `${b} can't install the extension ZIP. Open this page on a computer in Chrome, Edge or Brave.`,
-      stars: (b, p) => `Weighted: ${b} stars → ${p} of 100 star points`, fair: (m, a, t) => `0.6 × ${m} (lowest) + 0.4 × ${a} (average) = ${t}`,
+      stars: (b, p) => `Weighted: ${b} stars → ${p} of 100 star points`, fair: (m, a, t) => `0.6 × ${m} (lowest) + 0.4 × ${a} (average) = ${t}`, top: (n, s) => `In front: ${n} with ${s} points.`, noOne: 'Nobody selected.',
       done: (n, of) => `${n} of ${of} done`, lcOk: h => `✓ ${h} is an Airbnb address.`, lcWarn: h => `⚠ ${h} is not an Airbnb address.`, lcBad: "That doesn't look like a link.", linkCopied: 'Link copied ✓' }
   }[document.documentElement.lang === 'en' ? 'en' : 'de'];
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -196,6 +196,22 @@
       const s = fd.map(i => (i.nextElementSibling.textContent = i.value, +i.value)), m = Math.min(...s), a = s.reduce((x, y) => x + y) / s.length;
       $('#fd-out').textContent = T.fair(m, Math.round(a), Math.round(.6 * m + .4 * a));
     });
+    // Mini-Demo: angeklickte Personen → Ranking der Beispielviertel (Formel wie groupScore), alles im HTML, ohne Netz
+    const who = $$('#mini-demo .who button'), list = $('#mini-demo ol'), places = $$('li', list);
+    const rank = () => {
+      const on = who.map((b, i) => b.getAttribute('aria-pressed') === 'true' ? i : -1).filter(i => i >= 0);
+      list.hidden = !on.length; $('#md-empty').hidden = !!on.length;
+      if (!on.length) { $('#md-out').textContent = T.noOne; return; }
+      const scored = places.map(li => {
+        const all = li.dataset.s.split(',').map(Number), s = on.map(i => all[i]);
+        const v = Math.round(.6 * Math.min(...s) + .4 * s.reduce((x, y) => x + y) / s.length);
+        $('b', li).textContent = v; $('.bar i', li).style.width = v + '%';
+        return { li, v };
+      }).sort((x, y) => y.v - x.v);
+      list.append(...scored.map(x => x.li));
+      $('#md-out').textContent = T.top($('.name', scored[0].li).textContent, scored[0].v);
+    };
+    who.forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); rank(); }));
     // Checkliste: Häkchen nicht gespeichert, Drucken nur der Liste
     const ck = $$('#checkliste li').map(li => {
       const l = document.createElement('label'), b = l.appendChild(document.createElement('input'));
