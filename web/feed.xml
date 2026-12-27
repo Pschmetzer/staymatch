@@ -19,6 +19,16 @@
 &lt;li&gt;Ein geöffneter Gruppen-Link nennt, was sich seit dem letzten Stand geändert hat („Tom: Chill → Party“).&lt;/li&gt;
 &lt;li&gt;„Fehlt hier was?“ an jeder Viertel-Karte öffnet den OpenStreetMap-Editor an dieser Stelle.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Satz-Suche, Überraschung, Gruppe und Freunde (IDEEN 316, 318 bis 323, 325)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„In einem Satz sagen“: „Finde uns was in Lissabon für Juni“ füllt Stadt, Zeitraum und Gruppe aus (sprechbar mit der Diktiertaste der Tastatur).&lt;/li&gt;
+&lt;li&gt;„Wir wissen noch nicht wohin“: Stimmung und Budget wählen, die App schlägt eine Stadt vor.&lt;/li&gt;
+&lt;li&gt;Tippspiel: Freunde tippen per Link, welches Viertel gewinnt.&lt;/li&gt;
+&lt;li&gt;Abzeichen und „Reise-DNA“, nur im Browser gerechnet.&lt;/li&gt;
+&lt;li&gt;Freunde-Profile merken und wieder zur Gruppe holen.&lt;/li&gt;
+&lt;li&gt;„Ich war hier“: Viertel bewerten und Freunden per Link empfehlen.&lt;/li&gt;
+&lt;li&gt;Kurzvideo der Top-3-Viertel für den Gruppenchat.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Plugin: Merken per Rechtsklick und mehr auf der Unterkunftsseite (IDEEN 714–723)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Rechtsklick auf einen Airbnb-Unterkunftslink: „Mit StayMatch merken“ (neue Berechtigung „contextMenus“, ohne Installationswarnung).&lt;/li&gt;
