@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Personen und Wunschviertel (IDEEN 672, 673)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: Merken per Rechtsklick und mehr auf der Unterkunftsseite (IDEEN 714–723)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Rechtsklick auf einen Airbnb-Unterkunftslink: „Mit StayMatch merken“ (neue Berechtigung „contextMenus“, ohne Installationswarnung).&lt;/li&gt;
+&lt;li&gt;Unterkunftsseite: Passt-Wert auch ohne vorherige Suche, Gesamtpreis pro Person aus der Buchungsbox, „Gespeichert ✓“ nach der Notiz.&lt;/li&gt;
+&lt;li&gt;Panel und Plaketten sind im Windows-Hochkontrast sichtbar; das Panel ist als ergänzender Bereich ausgezeichnet.&lt;/li&gt;
+&lt;li&gt;Die Erweiterung verlinkt auf staymatch.pro.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Personen und Wunschviertel (IDEEN 672, 673)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Die Personen auf jeder Viertel-Karte stehen nach Zufriedenheit sortiert, die unzufriedenste zuerst, mit dem Emoji ihres Typs.&lt;/li&gt;
 &lt;li&gt;„Warum nicht …?“ unter der Ergebnisliste: ein Wunschviertel eingeben und Platz, Wert je Person, Orte und den Grund sehen, warum es nicht oben steht.&lt;/li&gt;

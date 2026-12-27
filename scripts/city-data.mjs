@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const C = createRequire(import.meta.url)('../shared/core.js');
 
-export const VERSION = 2; // Feld v: Schema der Datei (2: spaltenweise mit Wörterbuch, R6-305)
+export const VERSION = C.FILE_VERSION; // Feld v: Schema der Datei (2: spaltenweise mit Wörterbuch, R6-305)
 export const MIN_ROWS = 200; // darunter gilt eine Antwort als Teilergebnis
 export const MIN_SHARE = 0.7; // neue Datei braucht mindestens 70 % der Zeilen der alten (sonst --force)
 // 5 Nachkommastellen ≈ 1 m. 4 Stellen wären kleiner, verschmelzen aber unbenannte Orte in dedupePois (8 m) und ändern Wertungen.

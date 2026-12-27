@@ -182,7 +182,12 @@
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
   let pageFocus = ofPage(document.activeElement) ? document.activeElement : null;
   document.addEventListener('focusin', e => { if (ofPage(e.target)) pageFocus = e.target; }, true);
+  // IDEEN 561: ✕ gilt für diese Seite (Suche samt Blättern und Kartenschieben bzw. Unterkunft), nicht nur bis zum nächsten Neuaufbau
+  const closedOn = new Map();
+  const pageId = () => P.ROOM_RE.test(location.pathname) ? location.pathname : window.StayMatchPool.poolKey(location.href);
+  const reopen = id => closedOn.delete(id);
   function closePanel(id) {
+    closedOn.set(id, pageId());
     const el = document.getElementById(id);
     if (!el) return;
     // nur eingreifen, wenn der Fokus im Panel lag (oder schon verloren war): sonst schreibst du gerade auf der Seite
@@ -374,6 +379,7 @@
   T.shadow = rootOf;
 
   // R6-84: die reduced-motion-Regel gilt für alles im Panel, auch für Bewegung, die später dazukommt (Galerie)
+  // IDEEN 716: Windows-Hochkontrast streicht Farbflächen und Schatten; Pillen, Kacheln und Punkte bekommen dort einen Rand (@media am Ende)
   const CSS = `
     :host { all: initial; }
     .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; max-height: 80vh; overflow: auto;
@@ -473,6 +479,12 @@
     .game input[type=number] { font: inherit; width: 9em; max-width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--bg); color: var(--fg); }
     details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
+    @media (forced-colors: active) {
+      .box, .lb button, .err, .item.hotel .ph, .thumb { border: 1px solid CanvasText; }
+      .item.hotel .ph .score, .item.hotel .ph .level, .item.hotel .ph .rank, .item.hotel .ph .tags span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span.on { background: Highlight; forced-color-adjust: none; }
+    }
     @media (max-width: 519px) {
       .box, .box.left, .box.wide { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; max-height: 60vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
       .head { flex-wrap: wrap; }
@@ -615,6 +627,7 @@
     const { minimized = false } = opts;
     // Nr. 197: Overlay ausgeschaltet (Optionen): Such- und Unterkunfts-Panel nicht zeigen; Fehlermeldungen (Speicher) bleiben
     if (settings.overlayOff && (id === 'sm-search' || id === 'sm-room' || id === 'sm-error')) { document.getElementById(id)?.remove(); closeLightbox(); return; }
+    if (closedOn.get(id) === pageId()) return;
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
@@ -625,7 +638,8 @@
     // R6-42: Kasten und Inhalt bleiben stehen, nur was sich ändern kann, wird ersetzt
     // nach neuer Suche oder anderer Unterkunft (data-stale) beginnt das Panel neu und oben
     const fresh = !old || old.hasAttribute('data-stale');
-    const box = fresh ? h('div', { role: 'region', tabindex: '-1' }) : old;
+    // nicht modales Panel: Landmarke „complementary“ mit eigener Überschrift (h2 im Kopf)
+    const box = fresh ? h('div', { role: 'complementary', tabindex: '-1' }) : old;
     if (fresh && before) before.scroll = 0;
     box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
     box.setAttribute('aria-label', opts.label || title);
@@ -715,6 +729,7 @@
   // R6-44: ein mit ✕ geschlossenes Panel wieder aufbauen (Alt+Shift+M); true, wenn jetzt eines da ist
   function showPanels() {
     if (['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) return true;
+    closedOn.clear();
     return !!(SMC.search?.show() || SMC.room?.show());
   }
   keys.KeyM = () => {
@@ -747,6 +762,14 @@
     return true;
   }
   chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
+    // Rechtsklick-Menü „Mit StayMatch merken“ (background.js): die Antwort kommt später, darum „return true“
+    if (msg?.type === 'sm-remember' && sender.id === chrome.runtime.id) {
+      if (!alive() || !/^\d+$/.test(msg.id)) { respond?.({ saved: false }); return; }
+      Promise.resolve(SMC.search ? SMC.search.remember(msg.id, msg.url) : saveListing(msg.id, { url: msg.url, vote: 1, voteAt: Date.now() }).then(i => !i.failed))
+        .then(saved => { if (saved) { say(t('room.say.likeSet')); const room = location.pathname.match(P.ROOM_RE)?.[1]; if (room === msg.id) SMC.room?.reread(room); } respond?.({ saved }); },
+          e => { logError('remember', e); respond?.({ saved: false }); });
+      return true;
+    }
     if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) {
       if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
       else if (!settings.overlayOff) keys[COMMANDS[msg.command]]?.(); // Nr. 197: auch Browser-Kürzel
@@ -778,7 +801,7 @@
     return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
   }
 
-  const SMC = window.StayMatchContent = { logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
+  const SMC = window.StayMatchContent = { reopen, logError, areaLines, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
