@@ -14,7 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Änderungen im Gruppen-Link, Lücken in OpenStreetMap (IDEEN 834, 835)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: unpassende Karten auf einen Blick (IDEEN 536, 539, 541)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Karten mit zu wenig Betten, unter 4,5 Sternen, über Budget oder mit unpassendem Zimmer werden ausgegraut; die Plakette bleibt voll sichtbar.&lt;/li&gt;
+&lt;li&gt;Die Plakette nennt den Grund, etwa „59 · zu teuer“, auch auf Touch-Geräten.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Änderungen im Gruppen-Link, Lücken in OpenStreetMap (IDEEN 834, 835)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Ein geöffneter Gruppen-Link nennt, was sich seit dem letzten Stand geändert hat („Tom: Chill → Party“).&lt;/li&gt;
 &lt;li&gt;„Fehlt hier was?“ an jeder Viertel-Karte öffnet den OpenStreetMap-Editor an dieser Stelle.&lt;/li&gt;
