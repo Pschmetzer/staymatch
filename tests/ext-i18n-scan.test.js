@@ -20,7 +20,7 @@ const EXCEPT = [
   { datei: 'hints.js', text: 'nicht (?:so', grund: 'Erkennungsmuster (String.raw) für Entwarnungen in Bewertungstexten, kein Oberflächentext' },
 ];
 // Generierte oder gemeinsame Dateien: core.js kommt aus shared/core.js (Website und Plugin), i18n.js ist der Motor, strings.js das Wörterbuch.
-const SKIP = new Set(['i18n.js', 'strings.js', 'core.js', 'glossary.js']); // glossary.js: zweisprachiges Wörterbuch aus shared/
+const SKIP = new Set(['i18n.js', 'strings.js', 'cards-strings.js', 'core.js', 'glossary.js']); // glossary.js: zweisprachiges Wörterbuch aus shared/
 
 test('JS: keine deutschen String-/Template-Literale außerhalb von strings.js (Ausnahmen begründet)', () => {
   const bad = [];

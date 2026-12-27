@@ -120,6 +120,11 @@ test('App: Karten zeigen Sensitivität, Konfidenz, Gehzeit, Bild- und OSM-Editor
   assert.match(first.textContent, /Barszene/); assert.match(first.textContent, /Datenlage/); assert.match(first.textContent, /Min\. zu Fuß/);
   assert.ok(first.querySelector('button[data-xcard="0"]'));
   assert.match(first.querySelector('a[href*="openstreetmap.org/edit"]').href, /presets=place\/neighbourhood/);
+  // IDEEN 835: je Karte „Fehlt hier was?“ in den Editor an dieser Stelle, ohne die Vorlage „Viertel“
+  const gap = first.querySelector('a[data-osmgap]');
+  assert.match(gap.textContent, /^Fehlt hier was\? .+\(neuer Tab\)$/);
+  assert.match(gap.href, /^https:\/\/www\.openstreetmap\.org\/edit\?editor=id#map=17\/-?\d+\.\d{5}\/-?\d+\.\d{5}$/);
+  assert.ok(d.querySelector('#area-1 .xcard a[data-osmgap]'));
   assert.doesNotMatch(d.querySelector('#area-1 .xcard').textContent, /bleibt vorn|liegt knapp vorn/); // nur Platz 1
   // andere Sortierung: Platz 1 der Karte ist nicht Platz 1 der Wertung, dann darf die Zeile nicht an einem fremden Viertel stehen
   const sel = d.getElementById('sort'); sel.value = 'transit'; sel.dispatchEvent(new w.Event('change')); await new Promise(r => setTimeout(r, 50));

@@ -1,7 +1,7 @@
 ## Was ändert sich und warum?
 
-## Ideen-Nummern (falls zutreffend)
-<!-- Mit Datei-Präfix, z. B. R6-447: die Nummern wiederholen sich zwischen den IDEEN*.md-Dateien (Liste in CONTRIBUTING.md). -->
+## Issue oder Roadmap-Punkt (falls zutreffend)
+<!-- z. B. „Closes #12“ oder „ROADMAP 3“. Alte Ideen-Nummern nur mit Datei-Präfix, z. B. R6-447 (Liste in CONTRIBUTING.md). -->
 
 ## Geprüft
 - [ ] `npm test && npm run check` (vorher einmal `npm ci --prefix tests --ignore-scripts` für jsdom)

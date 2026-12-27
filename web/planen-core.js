@@ -296,6 +296,7 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
   function merge(mine, shared) {
     const byId = (a = [], b = [], keep) => [...a.map(x => { const y = b.find(z => z.id === x.id); return y ? (keep ? keep(x, y) : y) : x; }), ...b.filter(y => !a.some(x => x.id === y.id))].slice(0, 100);
     const deep = (a = {}, b = {}) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, { ...a[k], ...b[k] }]));
+    const orMine = k => (shared[k]?.length ? shared[k] : mine[k]) || [];
     const filled = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== '' && v !== false && !(Array.isArray(v) && !v.length)));
     return {
       ...mine, ...shared,
@@ -303,7 +304,13 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
       rooms: byId(mine.rooms, shared.rooms).slice(0, 12),
       costs: byId(mine.costs, shared.costs),
       tasks: byId(mine.tasks, shared.tasks),
+      tips: byId(mine.tips, shared.tips).slice(0, 40),
       pack: mine.pack, // jede Person packt für sich
+      arrive: { done: { ...mine.arrive?.done, ...shared.arrive?.done } },
+      leave: { who: { ...mine.leave?.who, ...filled(shared.leave?.who) }, done: { ...mine.leave?.done, ...shared.leave?.done } },
+      split: { ...mine.split, ...filled(shared.split) },
+      cook: Object.fromEntries([...new Set([...Object.keys(mine.cook || {}), ...Object.keys(shared.cook || {})])].map(k => [k, { ...mine.cook?.[k], ...filled(shared.cook?.[k]) }])),
+      stops: orMine('stops'), // die Reihenfolge ist Teil der Route, deshalb ganz oder gar nicht
       trip: { ...mine.trip, ...filled(shared.trip) },
       rent: { ...mine.rent, ...filled(shared.rent), bids: deep(mine.rent?.bids, shared.rent?.bids) },
       poll: { nights: shared.poll?.nights || mine.poll?.nights, prices: { ...mine.poll?.prices, ...shared.poll?.prices } },
@@ -338,7 +345,72 @@ Zürich|Zurich|47.37|8.54|z`.split('\n').map(l => { const [name, alias, lat, lon
     return out;
   }
 
-  const api = { packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
+  // Roadtrip: Etappen nacheinander ab dem Starttag. Ohne gültigen Start bleiben die Daten leer.
+  function stopDates(start, stops) {
+    let day = isDate(start) ? start : '';
+    return stops.map(s => {
+      const nights = Math.min(Math.max(Math.round(num(s.nights)) || 1, 1), 30);
+      const checkin = day, checkout = day ? addDays(day, nights) : '';
+      day = checkout;
+      return { nights, checkin, checkout };
+    });
+  }
+
+  // Eine Nacht mehr: night = Preis der Zusatznacht für alle (leer = Schnitt der gebuchten Nächte), daily = Ausgaben je Person und Tag.
+  // Das Budget (maxes) gilt nur für die Unterkunft: fits = zusammen reicht es (ungleich geteilt), over = wer bei gleicher Teilung drüber läge.
+  function extraNight({ total, nights, night, daily, people, maxes = [] }) {
+    const n = Math.round(num(people)), price = num(night) || (num(nights) ? num(total) / num(nights) : 0);
+    if (!n || !price) return null;
+    const stay = price / n, out = { night: price, stay, perPerson: stay + num(daily), newTotal: null, fits: null, short: 0, over: [] };
+    if (!num(total)) return out;
+    out.newTotal = num(total) + price;
+    const b = maxes.length === n ? budgets(maxes) : null;
+    if (b) {
+      out.short = Math.max(0, Math.round((out.newTotal - b.capped) * 100) / 100);
+      out.fits = !out.short;
+      out.over = maxes.map((m, i) => (num(m) < out.newTotal / n - 0.005 ? i : -1)).filter(i => i >= 0);
+    }
+    return out;
+  }
+
+  // Wiedertreffen nach dem Aufteilen: Bars, deren längerer Weg von a oder b am kürzesten ist. Meter und Gehminuten sind
+  // aus der Luftlinie geschätzt (Umweg 30 %, 80 m je Minute).
+  const walk = (a, b) => { const m = km(a, b) * 1300; return { m: Math.round(m), min: Math.max(1, Math.round(m / 80)) }; };
+  function meetBars(a, b, pois, count = 5) {
+    const seen = new Set();
+    return pois.filter(p => p.cat === 'party' && p.name).map(p => ({ name: p.name, lat: p.lat, lon: p.lon, a: walk(a, p), b: walk(b, p) }))
+      .sort((x, y) => Math.max(x.a.m, x.b.m) - Math.max(y.a.m, y.b.m) || x.a.m + x.b.m - y.a.m - y.b.m || x.name.localeCompare(y.name))
+      .filter(p => !seen.has(p.name) && seen.add(p.name)).slice(0, count);
+  }
+  const osmLink = p => `https://www.openstreetmap.org/?mlat=${p.lat.toFixed(5)}&mlon=${p.lon.toFixed(5)}#map=17/${p.lat.toFixed(5)}/${p.lon.toFixed(5)}`;
+
+  // Reihum verteilen: leere Plätze bekommen, wer bisher am wenigsten hat. assigned = { Platz: Person }, Unbekannte zählen als leer.
+  function share(slots, ids, assigned = {}) {
+    const out = {}, count = new Map(ids.map(id => [id, 0]));
+    for (const s of slots) if (count.has(assigned[s])) { out[s] = assigned[s]; count.set(assigned[s], count.get(assigned[s]) + 1); }
+    if (!ids.length) return out;
+    for (const s of slots) {
+      if (out[s]) continue;
+      const next = ids.reduce((best, id) => (count.get(id) < count.get(best) ? id : best), ids[0]);
+      out[s] = next; count.set(next, count.get(next) + 1);
+    }
+    return out;
+  }
+
+  // Ort aus Text: „41.40, 2.17“ oder ein Kartenlink (OpenStreetMap: mlat/mlon oder #map=, Google Maps: !3d!4d, ?q=, @). null, wenn nichts passt.
+  function parsePoint(text) {
+    const s = String(text || '').trim(), N = '(-?\\d{1,3}(?:\\.\\d+)?)', sep = '(?:,|%2C)\\s*';
+    const tries = [`[?&]mlat=${N}&mlon=${N}`, `!3d${N}!4d${N}`, `[?&](?:q|query|ll)=${N}${sep}${N}`, `@${N},${N}`, `#map=\\d+/${N}/${N}`, `^${N}\\s*[,;]\\s*${N}$`];
+    for (const re of tries) {
+      const m = s.match(new RegExp(re));
+      if (!m) continue;
+      const lat = Number(m[1]), lon = Number(m[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+    }
+    return null;
+  }
+
+  const api = { parsePoint, share, meetBars, osmLink, extraNight, stopDates, packingList, dateWindows, merge, CITIES, findCity, km, leg, meetingPoints, num, splitCents, rentBySize, rentAuction, assignRooms, conflicts, balances, settle, splitwiseCsv,
     budgets, fairShares, isDate, addDays, nightsBetween, airbnbSearch };
   root.SMPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
