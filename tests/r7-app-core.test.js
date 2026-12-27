@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const C = require('../web/core.js');
-const { bootApp: boot, search, hasDom } = require('./helpers/app-dom.js');
+const { bootApp: boot, search, until, hasDom } = require('./helpers/app-dom.js');
 
 // Fenster am Ende schließen: offene Staffel-Timer der Overpass-Abfrage (20/40 s) halten den Testlauf sonst auf
 const wins = [];
@@ -120,18 +120,25 @@ test('Umkreis: Auswahl der Person gilt, C.autoRadius (Stadtseiten) überstimmt s
   assert.equal(w.SMApp.view().r, 500);
 });
 
-test('R7-426: Vorab-Datei mit unbekannter Version → live laden, gespeicherte Favoriten bleiben', dom, async () => {
-  const fav = 'Altviertel@50.0300';
-  const w = bootApp({
-    storage: { sm_fav: JSON.stringify({ zentrumstadt: [fav] }) },
-    fetch: live(cityRows(), async u => {
-      if (u === '/data/index.json') return { ok: true, status: 200, json: async () => ({ zentrumstadt: 'zentrumstadt.json' }) };
-      if (u === '/data/zentrumstadt.json') return { ok: true, status: 200, json: async () => ({ v: C.FILE_VERSION + 1, fields: C.FIELDS }) };
-    }),
+test('R7-426: Vorab-Datei mit unbekannter Version → live laden, gespeicherte Favoriten bleiben, auch nach dem Neuladen', dom, async () => {
+  // eins fehlt im Live-Ergebnis, zwei gleichnamige würden beim Umschreiben zu einem verschmelzen
+  const favs = ['Altviertel@50.0300', 'Nordviertel@50.0100', 'Nordviertel@50.0110'];
+  const fetch = live(cityRows(), async u => {
+    if (u === '/data/index.json') return { ok: true, status: 200, json: async () => ({ zentrumstadt: 'zentrumstadt.json' }) };
+    if (u === '/data/zentrumstadt.json') return { ok: true, status: 200, json: async () => ({ v: C.FILE_VERSION + 1, fields: C.FIELDS }) };
   });
+  const stored = w => JSON.parse(w.localStorage.getItem('sm_fav'));
+  const w = bootApp({ storage: { sm_fav: JSON.stringify({ zentrumstadt: favs }) }, fetch });
   await search(w, 'Zentrumstadt');
   assert.ok(w.requests.some(isOverpass), 'live geladen');
-  assert.deepEqual(JSON.parse(w.localStorage.getItem('sm_fav')).zentrumstadt, [fav]);
+  assert.deepEqual(stored(w), { zentrumstadt: favs });
+
+  const storage = Object.fromEntries(Object.keys(w.localStorage).map(k => [k, w.localStorage.getItem(k)]));
+  const w2 = bootApp({ storage, fetch });
+  await until(() => w2.SMApp.view());
+  assert.ok(!w2.requests.some(isOverpass), 'aus dem Zwischenspeicher');
+  assert.equal(w2.SMApp.data().q, 'zentrumstadt');
+  assert.deepEqual(stored(w2), { zentrumstadt: favs });
 });
 
 test('Ladeanzeige: empfangene Datenmenge statt geschätzter Restzeit [dc-task:0970369475]', dom, async () => {
