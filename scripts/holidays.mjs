@@ -15,7 +15,10 @@ export const HOLIDAYS = {
   PL: ['01-01', '01-06', 1, '05-01', '05-03', 60, '08-15', '11-01', '11-11', '12-24', '12-25', '12-26'],
   CH: ['01-01', -2, 1, '05-01', 39, 50, '08-01', '12-25', '12-26'],
 };
-export const COUNTRY = { amsterdam: 'NL', antwerpen: 'BE', brussel: 'BE', barcelona: 'ES', madrid: 'ES', malaga: 'ES', palma: 'ES', berlin: 'DE', bologna: 'IT', rom: 'IT', budapest: 'HU', lissabon: 'PT', paris: 'FR', prag: 'CZ', salzburg: 'AT', wien: 'AT', warschau: 'PL', zurich: 'CH' };
+export const COUNTRY = { amsterdam: 'NL', antwerpen: 'BE', brussel: 'BE', barcelona: 'ES', madrid: 'ES', malaga: 'ES', palma: 'ES', berlin: 'DE', bologna: 'IT', rom: 'IT', budapest: 'HU', lissabon: 'PT', paris: 'FR', prag: 'CZ', salzburg: 'AT', wien: 'AT', warschau: 'PL', zurich: 'CH',
+  // Städte der Wunschliste (target-cities.json) in Ländern mit Liste; in den übrigen fehlt die Feiertagszeile
+  munchen: 'DE', hamburg: 'DE', koln: 'DE', frankfurt: 'DE', dresden: 'DE', leipzig: 'DE', dusseldorf: 'DE', stuttgart: 'DE',
+  porto: 'PT', sevilla: 'ES', valencia: 'ES', florenz: 'IT', venedig: 'IT', mailand: 'IT', neapel: 'IT', nizza: 'FR', lyon: 'FR', marseille: 'FR', bordeaux: 'FR', krakau: 'PL' };
 // Ostersonntag (gregorianisch, anonymer Algorithmus) als UTC-Zeit
 export function easter(y) {
   const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;

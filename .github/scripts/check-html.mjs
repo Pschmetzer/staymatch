@@ -105,7 +105,8 @@ function links(file, src, ids, err) {
     if (/\.(css|svg|zip|xml|png|ico|txt|sha256)$/.test(path)) return;
     const pf = pageFile(path);
     if (!pf) { if (!/^\/(staymatch-plugin|\.well-known)/.test(path)) e(i, `Link ${u}: Seite fehlt in web/`); return; }
-    if (hash && !idsOf(pf).has(hash)) e(i, `Link ${u}: #${hash} fehlt in ${pf}`);
+    // #t=… ist ein Teilen-Link, kein Anker
+    if (hash && !hash.startsWith('t=') && !idsOf(pf).has(hash)) e(i, `Link ${u}: #${hash} fehlt in ${pf}`);
   });
   const img = (u, i) => {
     if (!u || /^(https?:|data:)/i.test(u)) return;
