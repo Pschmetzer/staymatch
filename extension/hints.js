@@ -560,8 +560,6 @@
   // R8: „jüngste“ stimmt nur, wenn die Texte neueste zuerst kommen. Airbnb sortiert standardmäßig nach Relevanz:
   // ohne opts.newestFirst (der Aufrufer muss die Sortierung kennen) gibt es keine Aussage über „zuletzt“.
   const renovated = (texts, recent = 5, opts = {}) => !!opts?.newestFirst && (texts || []).slice(0, recent).some(t => RENOV.test(t));
-  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
-  // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
   // R7-536: Bewertungen je Monat und längste Lücke. Nur wenn ALLE Bewertungen gelesen und auf den Monat datiert sind:
   // Airbnb zeigt nach Relevanz eine Auswahl, daraus folgt weder ein Beginn noch eine Lücke. „vor 2 Jahren“ ist zu grob.
   const MONTH_MS = 30.44 * 864e5;
