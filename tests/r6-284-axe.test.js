@@ -36,7 +36,7 @@ const fakeNet = async u => {
 // bootApp lädt den Kern; die Zusatzmodule bringen eigene Bedienelemente mit (Reihenfolge wie in app.html)
 function boot(opt) {
   const w = bootApp({ fetch: fakeNet, ...opt }); wins.push(w);
-  for (const f of ['app-extra.js', 'gruppe.js', 'insights.js', 'app-more.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
+  for (const f of ['app-extra.js', 'gruppe.js', 'insights.js', 'app-more.js', 'app-reise.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
   return w;
 }
 async function violations(w) {

@@ -7,7 +7,7 @@
   const oneOf = (...list) => v => list.includes(v);
   const FIELDS = {
     lang: oneOf('de', 'en'), theme: oneOf('auto', 'light', 'dark'), fontScale: v => Number.isFinite(v) && v >= 0.5 && v <= 2,
-    panelSide: oneOf('left', 'right'), topN: oneOf(3, 5), badge: bool, showBadges: bool, sortCards: bool, hideUnfit: bool,
+    panelSide: oneOf('left', 'right'), topN: oneOf(3, 5), badge: bool, showBadges: bool, sameTab: bool, sortCards: bool, hideUnfit: bool,
     scoreOnly: bool, blind: bool, panelPhotos: bool,
     share: v => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length <= 5 && Object.values(v).every(bool),
   };
