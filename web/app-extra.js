@@ -261,7 +261,9 @@
       const ride = cb ? ' · 🚲 ' + t('Zentrum mit dem Rad ≈ {m} Min.', { m: cb }) : '';
       rows.push(`<div class="muted">🚶 ${rail}${walk}${ride}</div>`);
       const imgBtn = t('🖼️ Bild für den Gruppenchat'), osmLnk = t('Fehlt ein Viertel? Im OSM-Editor ergänzen'), newTab = t('(neuer Tab)');
-      rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a></div>`);
+      // IDEEN 835: derselbe Editor an derselben Stelle, aber ohne die Vorlage „Viertel“, für fehlende Bars, Parks, Läden …
+      const gapLnk = t('Fehlt hier was?'), gapUrl = SM.osmEditUrl(a.lat, a.lon).split('&presets=')[0];
+      rows.push(`<div class="xrow"><button type="button" class="link" data-xcard="${i}">${imgBtn}</button> <a class="sub2" href="${SM.osmEditUrl(a.lat, a.lon)}" target="_blank" rel="noopener">${osmLnk}<span class="sr"> ${newTab}</span></a> <a class="sub2" data-osmgap href="${gapUrl}" target="_blank" rel="noopener">${gapLnk}<span class="sr"> ${esc(a.name)} ${newTab}</span></a></div>`);
       if (rows.length) art.querySelector('.actions')?.before(el('div', { class: 'xcard' }, rows.join('')));
     });
   }

@@ -167,6 +167,7 @@
     'Zentrum mit dem Rad ≈ {m} Min.': 'Centre by bike ≈ {m} min',
     'Zentrum ≈ {m} Min. zu Fuß (Luftlinie × 1,3; Flüsse und Bahntrassen nicht berücksichtigt)': 'Centre ≈ {m} min on foot (straight line × 1.3; rivers and railway lines not taken into account)',
     '🖼️ Bild für den Gruppenchat': '🖼️ Image for the group chat',
+    'Fehlt hier was?': 'Something missing here?',
     'Fehlt ein Viertel? Im OSM-Editor ergänzen': 'Missing a neighbourhood? Add it in the OSM editor',
     '(neuer Tab)': '(new tab)',
     'heute': 'today',

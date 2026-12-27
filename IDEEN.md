@@ -1005,7 +1005,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 834. ✅ 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S) Status: PR – Ein geöffneter Gruppen-Link nennt, was sich gegenüber dem letzten in diesem Browser geöffneten oder geteilten Stand derselben Gruppe geändert hat. [dc-task:0683997137]
 
 ## T. Daten zurück an OpenStreetMap 🗺️
-835. 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S)
+835. ✅ 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S) Status: PR – Link „Fehlt hier was?“ an jeder Viertel-Karte, Editor an dieser Stelle ohne Vorlage. [dc-task:3729418418]
 836. 🟢 Bei Vierteln mit „wenig Daten“: kurze Anleitung, wie man in OSM Bars oder Parks einträgt. (S)
 837. 🟢 Hinweis auf StreetComplete für Leute vor Ort (Öffnungszeiten nachtragen). (S)
 838. 🟢 „Diese Bar gibt es nicht mehr“ als OSM-Hinweis (Note) melden, mit Bestätigung, dass der Hinweis öffentlich ist. (M)
