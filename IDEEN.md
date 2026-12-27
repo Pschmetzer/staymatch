@@ -371,17 +371,17 @@ Ideen dazu:
 313. [x] 🟢 Nachhaltigkeit: Anreise per Zug, CO₂-Vergleich. (M) Status: PR, steckt in #327 (I-506: CO₂-Vergleich der Anreise); wird der PR geschlossen, wieder öffnen [dc-task:1192617476]
 314. [x] 🟢 Barrierefreie Reise-Planung als eigener Modus. (M) Status: PR, steckt in #343 (I-500: Reisemodus „Barrierefrei“); wird der PR geschlossen, wieder öffnen [dc-task:3849038970]
 315. [x] 🟢 „Digital Nomad“-Modus: Coworking, Cafés mit WLAN, lange Aufenthalte. (M) Status: PR, steckt in #343 (I-501: Reisemodus „Digital Nomad“); wird der PR geschlossen, wieder öffnen [dc-task:1620690295]
-316. 🟢 Sprachsteuerung: „Finde uns was in Lissabon für Juni“. (M)
+316. ✅ 🟢 Sprachsteuerung: „Finde uns was in Lissabon für Juni“. (M) Status: PR – Feld „In einem Satz sagen“ (Stadt, Monat, Nächte, Personen, Budget, Stimmung); gesprochen mit der Diktiertaste der Tastatur, ein eigener Mikrofonknopf fehlt, weil die Permissions-Policy das Mikrofon sperrt [dc-task:2591305399]
 317. ✅ 🟢 Widget für Instagram-Story: „Unsere Reise-Abstimmung“. (S) Status: PR – Knopf „Story-Bild für Instagram“ in der Gruppen-Abstimmung (9:16-PNG, ohne Namen und Reisedaten) [dc-task:1865051708]
-318. 🟢 Überraschungs-Modus: Gruppe gibt nur Budget und Vibe an, App wählt Stadt. (M)
-319. 🟢 Viertel-Wettbewerb: Freunde tippen, welches Viertel gewinnt. (S)
-320. 🟢 Gamification: Badges für Reisen, Bewertungen, Abstimmungen. (S)
-321. 🟢 „Reise-DNA“: Profil, das über viele Reisen lernt. (M)
-322. 🟢 Freunde-Profile wiederverwenden („Lena ist immer Party“). (S)
-323. 🟢 Empfehlungen von Freunden, die schon dort waren. (M)
-324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L)
-325. 🟢 Kurzvideo-Export (Reel) der Top-3-Viertel für den Gruppenchat (OpenMontage). (M)
-326. 🟢 Apple-/Google-Wallet-Karte mit Adresse und Check-in-Code. (M)
+318. ✅ 🟢 Überraschungs-Modus: Gruppe gibt nur Budget und Vibe an, App wählt Stadt. (M) Status: PR – „Wir wissen noch nicht wohin“: Stimmung wählen, das Budget grenzt die Preislage ein, die App wählt unter den drei besten Vorab-Städten [dc-task:2323995436]
+319. ✅ 🟢 Viertel-Wettbewerb: Freunde tippen, welches Viertel gewinnt. (S) Status: PR – „Tippspiel“ unter den Ergebnissen: Tipps reisen per Link ohne Server, „Auflösen“ vergleicht mit Platz 1 [dc-task:2215816447]
+320. ✅ 🟢 Gamification: Badges für Reisen, Bewertungen, Abstimmungen. (S) Status: PR – Abzeichen für Reisen, Abstimmungen und Bewertungen unter den Ergebnissen, nur lokal gezählt [dc-task:3401679242]
+321. ✅ 🟢 „Reise-DNA“: Profil, das über viele Reisen lernt. (M) Status: PR – „Reise-DNA“: Schnitt eurer Wünsche ab drei Reisen, als Wünsche übernehmbar, Verlauf nur lokal und löschbar [dc-task:1020451184]
+322. ✅ 🟢 Freunde-Profile wiederverwenden („Lena ist immer Party“). (S) Status: PR – „Freunde-Profile“: einzelne Personen merken und mit einem Antippen wieder dazuholen [dc-task:2847156581]
+323. ✅ 🟢 Empfehlungen von Freunden, die schon dort waren. (M) Status: PR – „Ich war hier“ an jedem Viertel: Sterne und ein Satz per Link ohne Server, beim Empfänger am passenden Viertel [dc-task:1661657958]
+324. 🟢 Community-Bewertungen von Vierteln durch StayMatch-Nutzer. (L) [rejected: Bewertungen aller Nutzer bräuchten einen Server, eine Datenbank, Schutz vor Missbrauch, Moderation und eine neue Rechtsgrundlage; StayMatch ist bewusst statisch und speichert nichts beim Betreiber. Für Freunde deckt „Ich war hier“ (#323) den Kern ohne Server ab] [dc-task:1029867926]
+325. ✅ 🟢 Kurzvideo-Export (Reel) der Top-3-Viertel für den Gruppenchat (OpenMontage). (M) Status: PR – „Kurzvideo der Top 3“ (9:16, im Browser aufgenommen, ohne Ton, ohne Namen und Reisedaten); ohne OpenMontage, weil die App keinen Server hat [dc-task:1830778809]
+326. 🟢 Apple-/Google-Wallet-Karte mit Adresse und Check-in-Code. (M) [rejected: Apple-Wallet-Pässe müssen mit einem Apple-Entwicklerzertifikat signiert werden, Google Wallet verlangt ein Aussteller-Konto und einen privaten Schlüssel; beides bräuchte einen Server mit Geheimnissen, und Adresse und Check-in-Code kennt StayMatch nicht (sie stehen erst nach der Buchung in Airbnb)] [dc-task:2229553517]
 327. 🟢 Offline-Karte des Viertels für die Reise. (M)
 328. 🟢 Telegram-Bot für Preisalarme. (M)
 329. 🟢 iOS-App (SwiftUI) mit Share-Extension: Airbnb-Link teilen → Bewertung. (L) [rejected: Ein geteilter Link enthält keine Preise, Sterne oder Betten. Die App müsste die Airbnb-Seite selbst laden und auslesen, was die App-Store-Richtlinie 5.2.2 ohne Erlaubnis des Dienstes nicht zulässt, und wäre eine zweite Codebasis in SwiftUI. Fürs iPhone ist die Safari-Erweiterung (#330) der Weg] [dc-task:1593990213]
@@ -596,7 +596,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 493. [x] 🟢 Freunde-Profile speichern („Lena ist immer Party“). (S) Status: PR – nicht hier gebaut: „Freunde-Profile“ im offenen PR #326, siehe 322. Wird #326 ohne Merge geschlossen, wieder öffnen. [dc-task:2661458692]
 494. [x] 🟢 Mehrere Reisen verwalten und vergleichen („Barcelona vs. Lissabon“). (M) Status: erledigt, bereits auf `main`: „Meine Reisen“ (web/app-trips.js) verwaltet bis zu 10 Reisen, „Zwei Städte direkt vergleichen“ auf /vergleich vergleicht zum Beispiel Barcelona mit Lissabon. [dc-task:2270191203]
 495. [x] 🟢 Ziel-Vorschlag: „Wir wissen noch nicht wohin“ liefert Städte nach Gruppe, Budget und Monat. (L) Status: PR, Reisemonat auf /vergleich (Gruppe und Preislage gab es dort schon). Budget pro Person steckt im offenen PR #324 (siehe 283), „Wir wissen noch nicht wohin“ nach Stimmung im offenen PR #326; wird einer ohne Merge geschlossen, den Teil wieder öffnen. [dc-task:3787805265]
-496. 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M)
+496. ✅ 🟢 Überraschungsmodus: Budget und Stimmung angeben, die App wählt die Stadt. (M) Status: PR – „Wir wissen noch nicht wohin“: Stimmung wählen, das Budget grenzt die Preislage ein, die App wählt unter den drei besten Vorab-Städten [dc-task:2323995436]
 497. [x] 🟢 Glücksrad, wenn zwei Viertel gleichauf liegen. (S) Status: PR, deckt das Glücksrad aus I-304 ab
 498. 🟢 Streetview-/Mapillary-Vorschau der Straße der Unterkunft. (M)
 499. 🟢 Lärmkarten der Städte (EU-Lärmrichtlinie) als Ebene auf der Karte. (L)
@@ -896,11 +896,11 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 743. 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S)
 744. 🟠 Test für `safeUrl` mit fremder Domain. (S)
 745. 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S)
-746. 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S)
-747. 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S)
-748. 🟠 Tests für `tasteFrom` und `tasteScore`. (S)
-749. 🟠 Eigenschafts-Test: Gruppenwert liegt immer zwischen Minimum und Maximum der Personen. (S)
-750. 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S)
+746. [x] 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S) Status: erledigt, bereits auf main (tests/parse.test.js und tests/parse-rank-pool.test.js testen fromState mit selbst gebautem JSON) [dc-task:2160866164]
+747. [x] 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S) Status: erledigt, bereits auf main (areaFor: Koordinate und nichts gefunden in tests/rank-plugin.test.js, Name in tests/rank.test.js) [dc-task:0909948741]
+748. [x] 🟠 Tests für `tasteFrom` und `tasteScore`. (S) Status: erledigt, bereits auf main (tasteFrom heißt heute buildTaste; Tests in tests/rank.test.js, tests/r6-112-121.test.js, tests/parse-rank-pool.test.js) [dc-task:0815176391]
+749. [x] 🟠 Eigenschafts-Test: Gruppenwert liegt immer zwischen Minimum und Maximum der Personen. (S) Status: PR (tests/scoring-group-bounds.test.js) [dc-task:2348686856]
+750. [x] 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S) Status: PR (tests/scoring-golden.test.js) [dc-task:3522358558]
 751. 🟠 CI: HTML prüfen (`html-validate`) für `index.html`, `app.html`, `popup.html`. (S)
 752. 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S) [dc-task:2768180539] [x] Erledigt: schon auf main, `.github/scripts/check-domains.mjs` prüft das in `npm run check` (CI), tests/core.test.js gleicht die `bridge.js`-Treffer mit `STAYMATCH_ORIGINS` und `APP_URL` ab.
 753. [x] 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S) Status: PR (check-zip.mjs stand schon; in CI ist es jetzt ein eigener Schritt, damit eine andere rote Prüfung es nicht überspringt) [dc-task:2152387738]
@@ -917,7 +917,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 ## L. Daten 🗺️
 763. 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)
 764. [x] 🟠 Aliase in mehreren Sprachen im Index (Barcelone, Barcellona, Lisbon, Lisboa). (S) Status: erledigt, bereits auf main (scripts/cities.json und web/data/index.json) [dc-task:0989033981]
-765. 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S)
+765. [x] 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S) Status: PR (scripts/prefetch-cities.mjs: Netzfehler, Zeitüberschreitung, kaputtes JSON, 429 und 5xx bis zu 5 Versuche) [dc-task:3959135619]
 
 ## M. Neue Typen und Interessen 🟢
 766. [x] 🟢 Craft-Beer (`craft=brewery`, `microbrewery=yes`). (S) Status: PR, Zeile „Craft-Beer“ unter „Vor Ort nachsehen“ [dc-task:3758196627]
@@ -942,13 +942,13 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 785. 🟢 Luftqualität (EEA-/OpenAQ-Messstellen). (M) [rejected: OpenAQ braucht einen API-Schlüssel und lässt laut eigener FAQ keine Aufrufe aus dem Browser zu (StayMatch hat keinen Server); für EEA-Messwerte keine dokumentierte schlüssellose Schnittstelle gefunden; außerdem liegen die Stationen zu weit auseinander, um Viertel zu unterscheiden] [dc-task:0194164941]
 
 ## N. Kreative Features: vor der Buchung 🟢
-786. 🟢 **Rollkoffer-Wert:** Kopfsteinpflaster (`surface=sett`), Treppen und Steigung zwischen Bahnhof und Viertel. Genau das nervt Gruppen am Ankunftstag. (M)
-787. 🟢 **Viertel-Zwilling:** „Gràcia ist wie Prenzlauer Berg“. Vergleich mit einem Viertel der eigenen Stadt anhand derselben Werte. (M)
-788. 🟢 **Heimat-Eichung:** Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus das Profil ab, statt einen Typ zu wählen. (M)
+786. [x] 🟢 **Rollkoffer-Wert:** Kopfsteinpflaster (`surface=sett`), Treppen und Steigung zwischen Bahnhof und Viertel. Genau das nervt Gruppen am Ankunftstag. (M) Status: PR (web/app-luggage.js: Knopf „Weg vom Bahnhof prüfen“ auf jeder Viertelkarte; Kopfsteinpflaster, Treppen, Steigung entlang der Luftlinie) [dc-task:1981093795]
+787. [x] 🟢 **Viertel-Zwilling:** „Gràcia ist wie Prenzlauer Berg“. Vergleich mit einem Viertel der eigenen Stadt anhand derselben Werte. (M) Status: PR (web/app-home.js: Auswahl „Vergleichen mit Vierteln eurer Stadt“, Städte aus web/twins.json) [dc-task:0434268424]
+788. [x] 🟢 **Heimat-Eichung:** Jede Person nennt ihr Lieblingsviertel zu Hause, StayMatch leitet daraus das Profil ab, statt einen Typ zu wählen. (M) Status: PR (web/app-home.js: „Statt Typ wählen: Lieblingsviertel zu Hause“) [dc-task:2300804460]
 789. ✅ 🟢 **Teufelsadvokat:** Zu jedem Top-Viertel der größte Nachteil in einem Satz („wenig Grün“, „weit zur Bahn“). (S)
-790. 🟢 **Geheime Wünsche:** Jede Person gibt ihre Vorlieben verdeckt ein, nur das Gruppenergebnis wird gezeigt. Gegen Gruppendruck. (M)
-791. 🟢 **Joker:** Jede Person darf genau ein Viertel einmal streichen. (S)
-792. 🟢 **Entscheidungs-Frist** im Link („Bitte bis Freitag eintragen“), mit Countdown. (S)
+790. [x] 🟢 **Geheime Wünsche:** Jede Person gibt ihre Vorlieben verdeckt ein, nur das Gruppenergebnis wird gezeigt. Gegen Gruppendruck. (M) Status: PR (web/geheim.html, /geheim: verdeckte Eingabe je Person, nur Viertel und Gruppenwert; verlinkt im Viertel-Finder) [dc-task:2582568457]
+791. [x] 🟢 **Joker:** Jede Person darf genau ein Viertel einmal streichen. (S) Status: PR, „Gruppenrunde“ unter den Ergebnissen (`web/app-runde.js`) [dc-task:2879612982]
+792. [x] 🟢 **Entscheidungs-Frist** im Link („Bitte bis Freitag eintragen“), mit Countdown. (S) Status: PR, `&f=` im Teilen-Link, Countdown oben (`web/app-runde.js`) [dc-task:3248767721]
 793. [x] 🟢 **Roadtrip:** Mehrere Städte nacheinander (2 Nächte Lissabon, 3 Porto), Viertel je Stopp. (M) Status: PR – Abschnitt „Roadtrip“ auf /planen: Etappen mit Daten, Viertel-Vorschlag je Stopp (vorab geladene Städte), Links zu Viertel-Finder und Suche [dc-task:2617900548]
 794. [x] 🟢 **Eine Nacht mehr?** Rechner, was eine zusätzliche Nacht pro Person kostet und ob es ins Budget passt. (S) Status: PR – Abschnitt „Eine Nacht mehr?“ auf /planen: Kosten pro Person und Abgleich mit den Höchstbeträgen [dc-task:4179680051]
 795. [x] 🟢 **Moodboard** aus den Bildern der gelikten Unterkünfte, zum Teilen. (S) Status: PR – im Popup unter „Gefällt mir“ → „Moodboard und Steckbriefe“: teilbare HTML-Datei mit den Bildern; kein PNG mit Fotos, weil die Erweiterungsseiten keine fremden Bilder laden dürfen (CSP) [dc-task:2314810003]
@@ -965,17 +965,17 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 ## P. Kreative Features: nach der Reise und zum Teilen 🟢
 803. [x] 🟢 **Bewertungs-Helfer:** Aus den eigenen Notizen einen Entwurf für die Airbnb-Bewertung machen. (S) Status: PR – im Plugin-Popup unten „Bewertungs-Helfer“: je Zeile der Notiz Lob, Kritik oder weglassen, Entwurf auf Deutsch oder Englisch zum Kopieren; regelbasiert, deine Stichworte werden nicht übersetzt [dc-task:3395378982]
 804. [x] 🟢 **Viertel-Quartett:** Jedes Viertel als Spielkarte mit Werten (Party 82, Chill 74 …), sammel- und teilbar. (S) Status: PR – neue Seite /quartett (verlinkt auf /vergleich): Karten der vorab geladenen Städte mit Party, Chill, Sightseeing, Essen, ÖPNV, Ruhe; sammeln im Browser, als Bild oder Sammlungs-Link teilen; nur Deutsch [dc-task:2996354615]
-805. 🟢 **„Wer passt wohin?“-Bild:** Jede Person mit ihrem Lieblingsviertel der Stadt, als Teilen-Bild. (S)
-806. 🟢 **Gruppen-Playlist** zur Stimmung des Viertels (Link zu einer passenden öffentlichen Playlist). (S)
+805. [x] 🟢 **„Wer passt wohin?“-Bild:** Jede Person mit ihrem Lieblingsviertel der Stadt, als Teilen-Bild. (S) Status: PR, Bild teilen unter „Gruppenrunde“, beachtet „ohne Namen“ und „nur Initialen“ [dc-task:1127641857]
+806. [x] 🟢 **Gruppen-Playlist** zur Stimmung des Viertels (Link zu einer passenden öffentlichen Playlist). (S) Status: PR, Such-Link auf öffentliche Spotify-Playlists je Stimmung des Viertels [dc-task:3767552646]
 807. ✅ 🟢 **Einbettbares Widget** „StayMatch-Wertung für Viertel X“ für Reiseblogs. (M) Status: PR – schon auf `main` als `/widget?c=…&a=…` (siehe IDEEN-runde8.md B2, [dc-task:2308533021]) [dc-task:1801925291]
-808. 🟢 **Sticker-Set** mit den Typ-Figuren für den Gruppenchat. (S)
+808. [x] 🟢 **Sticker-Set** mit den Typ-Figuren für den Gruppenchat. (S) Status: PR, PNG-Sticker je Typ unter „Gruppenrunde“ [dc-task:2176620666]
 
 ## Q. Wachstum 📈
-809. 🟢 Zielgruppe Erasmus und Studierendenreisen (ESN-Gruppen). (S)
-810. 🟢 Hochzeitsgäste: Unterkünfte für Gäste rund um die Location. Der Ort ist die Location statt eines Viertels. (M)
-811. 🟢 Festival-Besucher: Viertel mit guter Anbindung ans Gelände. (M)
-812. 🟢 Auswärtsfahrten von Fans: Viertel mit Stadion-Anbindung und Kneipen. (S)
-813. 🟢 Abschlussfahrten und Vereinsreisen. (S)
+809. [x] 🟢 Zielgruppe Erasmus und Studierendenreisen (ESN-Gruppen). (S) Status: PR, „Besondere Gruppenreise“ → Erasmus (`web/app-anlass.js`): Gewichte, Aufteilung auf Unterkünfte, ESN-Link [dc-task:2526703348]
+810. [x] 🟢 Hochzeitsgäste: Unterkünfte für Gäste rund um die Location. Der Ort ist die Location statt eines Viertels. (M) Status: PR, Reiseart „Hochzeit“: Location eingeben, Airbnb-Suche rund um sie (Umkreis wählbar), Link für die Einladung [dc-task:0738658881]
+811. [x] 🟢 Festival-Besucher: Viertel mit guter Anbindung ans Gelände. (M) Status: PR, Reiseart „Festival“: Viertel mit direkter Linie zum Gelände zuerst, dann nach Entfernung [dc-task:3065984015]
+812. [x] 🟢 Auswärtsfahrten von Fans: Viertel mit Stadion-Anbindung und Kneipen. (S) Status: PR, Reiseart „Auswärtsfahrt“: Stadion eingeben, Viertel nach Linie, Nähe und Kneipen [dc-task:3081503854]
+813. [x] 🟢 Abschlussfahrten und Vereinsreisen. (S) Status: PR, Reiseart „Abschlussfahrt und Vereinsreise“: Gewichte, Aufteilung, Buchungshinweise [dc-task:0011032919]
 814. ✅ 🟢 „Show HN“-Beitrag (Open Source und Fairness-Mathe kommen dort gut an). (S) Status: PR – Entwurf mit Titel, erstem Kommentar und Antworten in docs/show-hn.md; absenden muss die Inhaberin bzw. der Inhaber selbst. [dc-task:0376267540]
 815. ✅ 🟢 Erklärartikel „Warum die Mehrheit nicht gewinnen sollte“ zur Maximin-Idee. (S) Status: PR – Seite /mehrheit (DE) und /en/majority, verlinkt von der Hilfe. [dc-task:3531659399]
 816. 🟢 Übersetzungen durch die Community (Weblate). (M) [rejected: braucht ein Weblate-Konto des Betreibers, und außer Deutsch/Englisch kann die App keine Sprache ausliefern; Wörterbücher als JSON schon bei R5-180 abgelehnt] [dc-task:1853911415]
@@ -1002,10 +1002,10 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 831. ✅ 🟢 „Das bin ich“: Der Gast wählt seinen Namen aus der Liste und ändert nur die eigene Zeile. (S) Status: PR – „Das bin ich“ (auch „Ich stehe noch nicht drin“); geändert wird nur die eigene Zeile. [dc-task:0760980079]
 832. ✅ 🟢 Nach dem Eintragen ein Knopf „Zurückschicken“ mit fertigem Text für den Chat. (S) Status: PR – „Zurückschicken“ teilt oder kopiert einen fertigen Text mit dem neuen Link. [dc-task:2135175121]
 833. ✅ 🟢 Zwei Link-Versionen zusammenführen (Lenas und Toms Stand), Widersprüche anzeigen. (M) Status: PR – „Zwei Stände zusammenführen“: Link einfügen, Widersprüche (Personen, Stadt, Zeitraum, Budget, Kinder) einzeln wählen, neue Personen und Wünsche kommen dazu (web/app-trips.js). [dc-task:1842827030]
-834. 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S)
+834. ✅ 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S) Status: PR – Ein geöffneter Gruppen-Link nennt, was sich gegenüber dem letzten in diesem Browser geöffneten oder geteilten Stand derselben Gruppe geändert hat. [dc-task:0683997137]
 
 ## T. Daten zurück an OpenStreetMap 🗺️
-835. 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S)
+835. ✅ 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S) Status: PR – Link „Fehlt hier was?“ an jeder Viertel-Karte, Editor an dieser Stelle ohne Vorlage. [dc-task:3729418418]
 836. 🟢 Bei Vierteln mit „wenig Daten“: kurze Anleitung, wie man in OSM Bars oder Parks einträgt. (S)
 837. 🟢 Hinweis auf StreetComplete für Leute vor Ort (Öffnungszeiten nachtragen). (S)
 838. 🟢 „Diese Bar gibt es nicht mehr“ als OSM-Hinweis (Note) melden, mit Bestätigung, dass der Hinweis öffentlich ist. (M)

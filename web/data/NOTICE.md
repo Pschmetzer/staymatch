@@ -63,3 +63,7 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 ## English
 
 The JSON files in this folder contain places and neighbourhoods from OpenStreetMap. © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0. They are a derivative database: if you change and share them, you must share them under the ODbL and credit OpenStreetMap. The project code (MIT) is separate. They are built with `scripts/prefetch-cities.mjs` and `scripts/city-data.mjs` as described above (one Nominatim lookup, one Overpass query per city, coordinates rounded to 5 digits, points outside the search box dropped, `place` kept only for real neighbourhoods). The table above lists the retrieval date per city.
+
+## Preise je Viertel (`web/price-data.js`)
+
+Mediane je Viertel aus [Inside Airbnb](https://insideairbnb.com/get-the-data/), Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Gerechnet mit `scripts/airbnb-prices.mjs` (nur ganze Unterkünfte, Umkreis 800 m, ab 20 Inseraten je Viertel); gespeichert werden keine einzelnen Inserate. Solange die Datei leer ist, zeigt die App die geschätzte Preislage.
