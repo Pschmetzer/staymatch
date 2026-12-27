@@ -116,3 +116,17 @@ test('Playlist: Such-Link passt zur stärksten Kategorie des Viertels, ohne Stad
   assert.equal($('plLink').rel, 'noopener noreferrer');
   w.close();
 });
+
+test('Sticker: je Typ der Gruppe ein PNG, oder alle Typen', { skip }, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id), texts = fakeCanvas(w), shared = [];
+  w.navigator.canShare = () => true;
+  w.navigator.share = async d => shared.push(d.files.map(f => f.name));
+  $('stGroup').click();
+  await H.until(() => shared.length === 1);
+  assert.deepEqual([...shared[0]], ['staymatch-sticker-Party.png', 'staymatch-sticker-Chill.png']);
+  assert.ok(texts.includes('🎉') && texts.includes('Party'));
+  $('stAll').click();
+  await H.until(() => shared.length === 2);
+  assert.equal(shared[1].length, Object.keys(w.StayMatch.PRESETS).length);
+  w.close();
+});

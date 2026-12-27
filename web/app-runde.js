@@ -254,3 +254,38 @@
     draw();
   });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---------- Sticker-Set (IDEEN 808): die Typ-Figuren als PNG mit weißem Rand, für den Gruppenchat ----------
+(function (root) {
+  const R = root.SMRunde; if (!R) return;
+  const { api, h, t } = R, A = root.SMApp, SM = root.StayMatch;
+  const RING = ['#f4b942', '#5bb5a2', '#e8788a', '#7a8fe0'];
+  // Figur (Emoji) und Name eines Typs aus der Typ-Liste
+  api.sticker = type => {
+    const label = SM.PRESETS[type].label, text = typeof lab === 'function' ? lab(label) : label, cut = text.indexOf(' '); // lab: Übersetzung aus app.js
+    return { type, face: text.slice(0, cut), name: text.slice(cut + 1), color: RING[Object.keys(SM.PRESETS).indexOf(type) % RING.length] };
+  };
+  const draw = s => {
+    const c = R.canvas(512, 512);
+    if (!c) return null;
+    const { cv, g } = c; // Hintergrund bleibt durchsichtig
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(256, 256, 250, 0, 2 * Math.PI); g.fill();
+    g.fillStyle = s.color; g.beginPath(); g.arc(256, 256, 226, 0, 2 * Math.PI); g.fill();
+    g.textAlign = 'center';
+    g.font = '230px system-ui,sans-serif'; g.fillStyle = '#111'; g.fillText(s.face, 256, 300);
+    g.fillStyle = '#fff'; g.fillRect(70, 352, 372, 74);
+    g.fillStyle = '#111'; g.font = '700 48px system-ui,sans-serif'; g.fillText(s.name, 256, 406, 350);
+    return cv;
+  };
+  const msg = h('p', { role: 'status', id: 'stMsg' });
+  const save = async types => {
+    const files = types.map(k => { const s = api.sticker(k); return { name: `sticker-${s.name}`, cv: draw(s) }; });
+    if (files.some(f => !f.cv)) { msg.textContent = t('Bild nicht möglich in diesem Browser.'); return; }
+    await R.shareImages(files, t('StayMatch-Sticker'), msg);
+  };
+  const own = () => [...new Set(A.people().map(p => p.type))];
+  R.section('stBox', t('🩷 Sticker für den Gruppenchat')).append(
+    h('p', { class: 'hint' }, t('PNG-Bilder mit den Typ-Figuren. In WhatsApp, Signal oder Telegram als Sticker hinzufügen.')),
+    h('button', { type: 'button', class: 'btn', id: 'stGroup', onclick: () => save(own()) }, t('Sticker unserer Gruppe')), ' ',
+    h('button', { type: 'button', class: 'link', id: 'stAll', onclick: () => save(Object.keys(SM.PRESETS)) }, t('Alle Typen')), msg);
+})(typeof window !== 'undefined' ? window : globalThis);

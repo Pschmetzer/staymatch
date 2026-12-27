@@ -60,3 +60,16 @@
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
 })(typeof window !== 'undefined' ? window : globalThis);
+// Sticker (IDEEN 808)
+(function (root) {
+  const I = root.StayMatchI18n || require('./i18n.js');
+  const en = {
+    'StayMatch-Sticker': 'StayMatch stickers',
+    '🩷 Sticker für den Gruppenchat': '🩷 Stickers for the group chat',
+    'PNG-Bilder mit den Typ-Figuren. In WhatsApp, Signal oder Telegram als Sticker hinzufügen.': 'PNG images of the type characters. Add them as stickers in WhatsApp, Signal or Telegram.',
+    'Sticker unserer Gruppe': 'Stickers of our group',
+    'Alle Typen': 'All types',
+  };
+  I.add('en', en);
+  if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
+})(typeof window !== 'undefined' ? window : globalThis);
