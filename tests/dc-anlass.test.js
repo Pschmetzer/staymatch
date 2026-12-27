@@ -94,3 +94,15 @@ test('Festival: ohne Linien-Antwort wird nach Entfernung sortiert und das gesagt
   assert.match(w.document.getElementById('trVenue').textContent, /nur nach Entfernung/);
   w.close();
 });
+
+test('Auswärtsfahrt: Kneipen zählen mit und werden genannt', { skip }, async () => {
+  const w = boot({ fetch: net(ARENA) });
+  await H.search(w, 'Barcelona');
+  const rows = await venueSearch(w, 'away');
+  assert.ok(rows.every(r => /\d+ Kneipen und Bars/.test(r)));
+  const at = { lat: 0, lon: 0 }, area = (name, lat, party) => ({ name, lat, lon: 0, counts: { party } });
+  const list = [area('nah ohne Kneipen', 0.001, 0), area('etwas weiter mit Kneipen', 0.01, 30)];
+  assert.equal(w.SMRunde.trip.api.rankByVenue(list, at, [], true)[0].area.name, 'etwas weiter mit Kneipen');
+  assert.equal(w.SMRunde.trip.api.rankByVenue(list, at, [], false)[0].area.name, 'nah ohne Kneipen');
+  w.close();
+});

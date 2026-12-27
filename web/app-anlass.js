@@ -193,3 +193,13 @@
     ...T.byVenue(t('Festivalgelände'), false),
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---------- Auswärtsfahrt der Fans (IDEEN 812): Stadion-Anbindung und Kneipen ----------
+(function (root) {
+  const R = root.SMRunde, T = R?.trip; if (!T) return;
+  const { t } = R;
+  T.add({ id: 'away', name: t('Auswärtsfahrt zum Spiel'), hint: t('Viertel mit Linie zum Stadion und vielen Kneipen. Zuerst die Stadt suchen, dann das Stadion eintragen.'), parts: () => [
+    T.weights(t('Auswärtsfahrt zum Spiel'), { party: 0.9, food: 0.6, transit: 1, sights: 0.2 }),
+    ...T.byVenue(t('Stadion'), true),
+  ] });
+})(typeof window !== 'undefined' ? window : globalThis);

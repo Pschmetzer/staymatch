@@ -139,3 +139,14 @@
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
 })(typeof window !== 'undefined' ? window : globalThis);
+// Auswärtsfahrt (IDEEN 812)
+(function (root) {
+  const I = root.StayMatchI18n || require('./i18n.js');
+  const en = {
+    'Auswärtsfahrt zum Spiel': 'Away match trip',
+    'Viertel mit Linie zum Stadion und vielen Kneipen. Zuerst die Stadt suchen, dann das Stadion eintragen.': 'Areas with a line to the stadium and plenty of pubs. Search the city first, then enter the stadium.',
+    'Stadion': 'Stadium',
+  };
+  I.add('en', en);
+  if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
+})(typeof window !== 'undefined' ? window : globalThis);
