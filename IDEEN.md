@@ -896,7 +896,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 743. 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S)
 744. 🟠 Test für `safeUrl` mit fremder Domain. (S)
 745. 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S)
-746. 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S)
+746. [x] 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S) Status: erledigt, bereits auf main (tests/parse.test.js und tests/parse-rank-pool.test.js testen fromState mit selbst gebautem JSON) [dc-task:2160866164]
 747. 🟠 Tests für `areaFor` (Koordinate, Name, nichts gefunden). (S)
 748. 🟠 Tests für `tasteFrom` und `tasteScore`. (S)
 749. 🟠 Eigenschafts-Test: Gruppenwert liegt immer zwischen Minimum und Maximum der Personen. (S)
