@@ -14,7 +14,15 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Kalender zur Termin-Umfrage (IDEEN 484)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Etappen, Stammwohnung und Geschmack im Plugin (R7-641, R7-642, R7-645, R7-649, R7-650)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Budget-Topf über mehrere Etappen: Was du früher gespart hast, erhöht das Budget der nächsten Etappe (Popup).&lt;/li&gt;
+&lt;li&gt;Direkt aufeinanderfolgende gebuchte Etappen werden geprüft: Check-out, geschätzte Fahrzeit und Check-in (Popup und Etappen-Text).&lt;/li&gt;
+&lt;li&gt;Stammwohnung festlegen: Sie steht oben, sonst sagt das Suchpanel, dass sie heute nicht dabei ist.&lt;/li&gt;
+&lt;li&gt;Gelernte Geschmacks-Schlüsse lassen sich im Popup einzeln streichen.&lt;/li&gt;
+&lt;li&gt;Der Silvester-Hinweis nennt auch den Mindestaufenthalt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Kalender zur Termin-Umfrage (IDEEN 484)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Reiseplaner: Ein Monatskalender zeigt je Nacht, wie viele können; der beste Zeitraum ist umrandet.&lt;/li&gt;
 &lt;/ul&gt;

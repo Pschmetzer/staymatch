@@ -877,22 +877,22 @@ Alle Ideen gegen Runde 1 bis 6 abgeglichen. Prinzip: lokal, ohne Konto, ehrlich.
 ### Events und Preisspitzen
 
 640. **R7-640** 💡 **Ungewöhnlich teuer erkannt** Liegt der Seitenmedian deutlich über deinen früheren Suchen in derselben Stadt: „heute 1,8× teurer als bei deiner letzten Suche, vielleicht ein Event“. Pool und Verlauf (pool.js). (M) [x] Bereits auf main: priceHistoryNotes (extension/extras.js) meldet ab dem 1,5-Fachen der letzten Suche in derselben Stadt „… vielleicht ein Event oder Feiertag“ (Verlauf in priceLog, content-search.js). [dc-task:0362118773]
-641. **R7-641** 💡 **Silvester und Feiertage** Um Silvester Hausregeln strenger lesen (Partyverbot, Kaution, Mindestnächte) und gesammelt zeigen. `houseRules`. (S)
+641. **R7-641** 💡 **Silvester und Feiertage** Um Silvester Hausregeln strenger lesen (Partyverbot, Kaution, Mindestnächte) und gesammelt zeigen. `houseRules`. (S) [x] Silvester-Zeile gab es (Partyverbot, Kaution, keine Besucher); ergänzt um Mindestnächte. [dc-task:3396848491]
 
 ### Mehrere Städte und Roadtrip
 
-642. **R7-642** 💡 **Budget-Topf über Etappen** Gibst du in Etappe 1 weniger aus, steigt das Budget für Etappe 2 im Plugin automatisch. Mehrere Reisen mit gemeinsamem Topf, `effectiveBudget` (rank.js). (M)
-643. **R7-643** 💡 **Etappen-Kopiertext** Gebuchte Etappen in Reihenfolge mit Daten, Viertel und Preis pro Kopf als ein Text für den Gruppenchat. Aus Gebucht-Status und `shareText`. (S)
-644. **R7-644** 💡 **Wechselkosten bei Roadtrips** Plant ihr 3 Unterkünfte in 5 Tagen, rechnet StayMatch die Reinigungsgebühren jedes Wechsels zusammen: „Wechsel kosten euch 180 €“. (S)
-645. **R7-645** 💡 **Check-out-Check-in-Kette** Für aufeinanderfolgende Etappen prüfen, ob Check-out der einen, Fahrzeit und Check-in der nächsten zusammenpassen: „11 Uhr raus, 4 h Fahrt, Check-in erst ab 16 Uhr“ (Zeiten aus `houseRules`). (S)
-646. **R7-646** 💡 **Storno-Kette** Zeigt für alle Etappen, welche bis wann kostenlos stornierbar sind, damit eine geplatzte Etappe nicht die ganze Reise teuer macht (`cancellation`, parse.js). (S)
+642. **R7-642** 💡 **Budget-Topf über Etappen** Gibst du in Etappe 1 weniger aus, steigt das Budget für Etappe 2 im Plugin automatisch. Mehrere Reisen mit gemeinsamem Topf, `effectiveBudget` (rank.js). (M) [x] Budget-Topf im Popup (Gesamtbudget, Nächte, ab Datum); gebuchte Etappen verschieben das Budget der nächsten (potBudget in rank.js). [dc-task:1662328846]
+643. **R7-643** 💡 **Etappen-Kopiertext** Gebuchte Etappen in Reihenfolge mit Daten, Viertel und Preis pro Kopf als ein Text für den Gruppenchat. Aus Gebucht-Status und `shareText`. (S) [x] Bereits auf main: Popup „Gebuchte Etappen kopieren“ (tripsText in extension/extras.js) mit Reihenfolge, Daten, Viertel und Preis pro Kopf. [dc-task:0278523332]
+644. **R7-644** 💡 **Wechselkosten bei Roadtrips** Plant ihr 3 Unterkünfte in 5 Tagen, rechnet StayMatch die Reinigungsgebühren jedes Wechsels zusammen: „Wechsel kosten euch 180 €“. (S) [x] Bereits auf main: tripsText (extension/extras.js) summiert die Reinigungsgebühren der Wechsel gebuchter Etappen. [dc-task:3336571928]
+645. **R7-645** 💡 **Check-out-Check-in-Kette** Für aufeinanderfolgende Etappen prüfen, ob Check-out der einen, Fahrzeit und Check-in der nächsten zusammenpassen: „11 Uhr raus, 4 h Fahrt, Check-in erst ab 16 Uhr“ (Zeiten aus `houseRules`). (S) [x] Check-in/Check-out-Zeiten aus den Hausregeln; Etappen-Text und Popup prüfen direkt aufeinanderfolgende gebuchte Etappen mit geschätzter Fahrzeit. [dc-task:2499822984]
+646. **R7-646** 💡 **Storno-Kette** Zeigt für alle Etappen, welche bis wann kostenlos stornierbar sind, damit eine geplatzte Etappe nicht die ganze Reise teuer macht (`cancellation`, parse.js). (S) [x] Bereits auf main: tripsText nennt je gebuchter Etappe „Storno: kostenlos bis …“ bzw. „nicht kostenlos oder unbekannt“ (extension/extras.js). [dc-task:3921936461]
 
 ### Wiederkehrende Reisende
 
-647. **R7-647** 💡 **Gastgeber-Gedächtnis** Inserat eines Gastgebers, dessen andere Wohnung du mit 👎 markiert hast: Hinweis; bei 👍 ein kleines Plus. Gastgeber-Kennung aus `hostInfo` speichern. (S)
-648. **R7-648** 💡 **Vorjahresvergleich** „Letzten Mai hast du in Lissabon 92 € pro Nacht gezahlt, heute liegt der Median bei 118 €“. Gebucht-Status plus Verlauf. (S)
-649. **R7-649** 💡 **Stammwohnung im Blick** Für Pendler: Lieblingswohnung festlegen; erscheint sie, steht sie oben, sonst „heute nicht in den Ergebnissen“. Sonderregel in `rankListings`. (S)
-650. **R7-650** 💡 **Geschmack korrigieren** Popup zeigt, was StayMatch gelernt hat („Altbau, Superhost, unter 110 €“), und erlaubt, einzelne Schlüsse zu löschen. `profile` (popup.js). (S)
+647. **R7-647** 💡 **Gastgeber-Gedächtnis** Inserat eines Gastgebers, dessen andere Wohnung du mit 👎 markiert hast: Hinweis; bei 👍 ein kleines Plus. Gastgeber-Kennung aus `hostInfo` speichern. (S) [x] Bereits auf main: memoryOf (extension/content-listing.js) warnt bei 👎 auf eine andere Unterkunft desselben Gastgebers (hostId) und zeigt bei 👍 ein Plus. [dc-task:1085476599]
+648. **R7-648** 💡 **Vorjahresvergleich** „Letzten Mai hast du in Lissabon 92 € pro Nacht gezahlt, heute liegt der Median bei 118 €“. Gebucht-Status plus Verlauf. (S) [x] Bereits auf main: lastYear (extension/extras.js) vergleicht die frühere Buchung in derselben Stadt mit dem heutigen Median. [dc-task:2879359767]
+649. **R7-649** 💡 **Stammwohnung im Blick** Für Pendler: Lieblingswohnung festlegen; erscheint sie, steht sie oben, sonst „heute nicht in den Ergebnissen“. Sonderregel in `rankListings`. (S) [x] Auf der Unterkunftsseite festlegbar; rankListings setzt sie oben, sonst meldet das Suchpanel „heute nicht in den Ergebnissen“. [dc-task:2779889886]
+650. **R7-650** 💡 **Geschmack korrigieren** Popup zeigt, was StayMatch gelernt hat („Altbau, Superhost, unter 110 €“), und erlaubt, einzelne Schlüsse zu löschen. `profile` (popup.js). (S) [x] Popup zeigt Preis, Note, Art, Luxus und Abneigungen einzeln; jeder Schluss und jeder Ort lässt sich streichen (dropTaste in rank.js). „Superhost“ lernt das Profil nicht. [dc-task:3064811921]
 
 ### Spiel und Spaß
 
