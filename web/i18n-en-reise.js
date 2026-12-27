@@ -2,6 +2,12 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'keine': 'none',
+    'Vergleichen mit Vierteln eurer Stadt:': 'Compare with neighbourhoods in your own city:',
+    'Das ist die Stadt, die ihr gerade anschaut.': 'That is the city you are looking at.',
+    '{area} ist wie {twin} in {city}.': '{area} is like {twin} in {city}.',
+    'Keines dieser Viertel ähnelt einem in {city}.': 'None of these neighbourhoods is like one in {city}.',
+    'Die Städteprofile sind gerade nicht erreichbar.': 'The city profiles are not available right now.',
     'OpenStreetMap kennt hier keinen Bahnhof.': 'OpenStreetMap knows no railway station here.',
     'Vom Bahnhof {name} sind es {km} km Luftlinie: zu weit zum Ziehen, nehmt Bahn oder Taxi.': 'It is {km} km in a straight line from {name} station: too far to drag bags, take transit or a taxi.',
     'rollt gut': 'rolls well',
