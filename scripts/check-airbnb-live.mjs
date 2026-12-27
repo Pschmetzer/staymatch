@@ -1,6 +1,7 @@
 // IDEEN Nr. 615: Gibt es die Airbnb-Datenquellen noch? Von Hand oder per Zeitplan gegen eine echte Suchseite laufen lassen.
 // Aufruf: node scripts/check-airbnb-live.mjs <Adresse oder HTML-Datei>   (jsdom: npm ci --prefix tests)
 // price_max in der Adresse: je Nacht oder für den Aufenthalt? (IDEEN 618; gespeicherte Seite mit --url <Adresse>)
+// ne_lat/sw_lng + search_by_map in der Adresse: liegen die Treffer im Ausschnitt? (IDEEN 619)
 // Unterkunftsseiten (Adresse mit /rooms/ oder Datei mit --room): liefern sie noch JSON-LD mit aggregateRating und geo? (IDEEN 622)
 // Gibt nur Zahlen und Stichworte aus (wie P.diagnose), nie Seiteninhalt. Ende 1, wenn der Parser nichts liest:
 // dann hat Airbnb die Seite umgebaut und das Plugin bricht unbemerkt. Läuft nicht in CI (kein Zugriff auf Airbnb, nichts wird von selbst abgerufen).
@@ -73,6 +74,14 @@ if (max && sp.nights > 1) {
   const all = n => priced.length >= 5 && n >= priced.length * 0.9;
   const verdict = all(stay) ? 'für den ganzen Aufenthalt' : all(night) && stay < priced.length / 2 ? 'pro Nacht' : 'unklar';
   console.log(`price_max=${max}, Nächte ${sp.nights}: ${night}/${priced.length} je Nacht darunter, ${stay}/${priced.length} gesamt darunter → ${verdict}`);
+}
+// IDEEN 619: Liegen die Treffer im Kartenausschnitt der Adresse (ne_lat/sw_lng + search_by_map), oder zeigt Airbnb die ganze Stadt?
+const q = new URL(url).searchParams, [n, e, s, w] = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng'].map(k => parseFloat(q.get(k)));
+if (q.get('search_by_map') === 'true' && [n, e, s, w].every(Number.isFinite)) {
+  const placed = l.filter(x => x.lat != null && x.lon != null);
+  const inside = placed.filter(x => x.lat <= n && x.lat >= s && x.lon <= e && x.lon >= w).length;
+  const verdict = placed.length < 5 ? 'unklar' : inside >= placed.length * 0.9 ? 'Ausschnitt wirkt' : 'Airbnb zeigt mehr als den Ausschnitt';
+  console.log(`Kartenausschnitt: ${inside}/${placed.length} Treffer darin → ${verdict}`);
 }
 let bad = 0;
 for (const [name, ok] of checks) { console.log(`${ok ? '✓' : '✗'} ${name}`); if (!ok) bad++; }

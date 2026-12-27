@@ -753,7 +753,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 616. 🔍 Gibt es die Test-IDs `card-container`, `listing-card-title`, `listing-card-name`, `price-availability-row` noch? (S)
 617. 🔍 Zeigt Airbnb in Deutschland standardmäßig den Gesamtpreis inkl. Gebühren? Dann stimmt `isTotal` meist, sonst nicht. (S)
 618. 🔍 Gilt `price_max` pro Nacht oder für den ganzen Aufenthalt? Mit zwei Testsuchen messen und das Ergebnis in `KONZEPT.md` festhalten. (S) Status: offen – aus der Cloud nicht messbar (airbnb.de gesperrt). `npm run check:airbnb` wertet jetzt eine Suche mit `price_max` und Reisedaten aus; Ergebnis danach in `KONZEPT.md`. [dc-task:0925397539]
-619. 🔍 Wirken `ne_lat/sw_lng` + `search_by_map=true` noch, oder springt Airbnb auf die ganze Stadt? (S)
+619. 🔍 Wirken `ne_lat/sw_lng` + `search_by_map=true` noch, oder springt Airbnb auf die ganze Stadt? (S) Status: offen – aus der Cloud nicht messbar (airbnb.de gesperrt). `npm run check:airbnb <Suchadresse mit ne_lat/sw_lng und search_by_map=true>` zählt jetzt die Treffer im Ausschnitt. [dc-task:2643495177]
 620. 🔍 Verdeckt die Plakette (`right:52px; top:12px`) auf schmalen Karten das Herz oder „Gäste-Favorit“? (S)
 621. 🔍 Gibt es den Selektor `book-it-default` auf der Unterkunftsseite noch, und steht der Preis dort als „120 € Nacht“? (S)
 622. 🔍 Liefern Unterkunftsseiten noch JSON-LD mit `aggregateRating` und `geo`? (S) Status: offen – aus der Cloud nicht messbar (airbnb.de gesperrt). In einer lokalen Sitzung: `npm run check:airbnb <…/rooms/…>` (oder gespeicherte Seite mit `--room`) beantwortet es. [dc-task:1732250558]
