@@ -9,8 +9,8 @@ const { spawn } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const vercel = JSON.parse(fs.readFileSync(path.join(root, 'web', 'vercel.json'), 'utf8'));
-// Was Vercel für den Pfad setzen würde (spätere Regel gewinnt). Cache-Control und Content-Type behandelt der dev-server anders.
-const expected = (p) => Object.fromEntries(vercel.headers.filter((r) => new RegExp(`^${r.source}$`).test(p))
+// Was Vercel für den Pfad setzen würde (spätere Regel gewinnt; Host-Regeln mit `has` gelten lokal nie). Cache-Control und Content-Type behandelt der dev-server anders.
+const expected = (p) => Object.fromEntries(vercel.headers.filter((r) => !r.has && new RegExp(`^${r.source}$`).test(p))
   .flatMap((r) => r.headers).filter((h) => !['Cache-Control', 'Content-Type'].includes(h.key)).map((h) => [h.key.toLowerCase(), h.value]));
 const freePort = () => new Promise((resolve, reject) => {
   const s = net.createServer().on('error', reject).listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); });

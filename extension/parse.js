@@ -19,7 +19,13 @@
   // R6-89: „kr“ sind drei Währungen. Die Domain sagt welche; auf anderen Domains bleibt es „kr“. Ungeprüft live:
   // ob airbnb.se/.no/.dk in fremder Anzeigewährung je „kr“ für eine andere Krone schreibt.
   const KRONE = { se: 'SEK', no: 'NOK', dk: 'DKK' };
-  const iso = c => (c === 'kr' && KRONE[String(root.location?.hostname || '').match(/(?:^|\.)airbnb\.(se|no|dk)$/)?.[1]]) || c;
+  // Ein bloßes „$“ ist auf airbnb.com.au und .ca die Landeswährung, außer direkt dahinter steht ein anderer Code („$150 USD“).
+  const DOLLAR = { 'com.au': 'A$', ca: 'CA$' }, DOLLAR_CODE = { USD: '$', AUD: 'A$', CAD: 'CA$', NZD: 'NZ$' };
+  const iso = (c, after = '') => {
+    const host = String(root.location?.hostname || '');
+    if (c === '$') return DOLLAR_CODE[after.match(/^[\s\u00a0]*(?:\d[\d.,\s\u00a0]*)?(USD|AUD|CAD|NZD)\b/)?.[1]] || DOLLAR[host.match(/(?:^|\.)airbnb\.(com\.au|ca)$/)?.[1]] || c;
+    return (c === 'kr' && KRONE[host.match(/(?:^|\.)airbnb\.(se|no|dk)$/)?.[1]]) || c;
+  };
   const CUR_RE = new RegExp(CUR);
   const AMT_CUR = new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`);
   // Wörter, die einen Gesamtpreis (statt Preis pro Nacht) anzeigen. Ungeprüft live: welche Wörter Airbnb je Sprache nutzt.
@@ -49,7 +55,7 @@
   function currency(s) {
     const str = String(s || '');
     const c = str.match(AMT_CUR);
-    if (c) return iso(c[2] || c[3]);
+    if (c) return iso(c[2] || c[3], str.slice(c.index + c[0].length));
     const m = str.match(CUR_RE);
     // R7: „lei“, „kr“, „Ft“ sind auch normale Wörter: ohne Betrag nicht als Währung werten
     return m && !/^(?:lei|kr|Ft|Rp|Rs\.?)$/i.test(m[0]) ? m[0] : null;
@@ -142,7 +148,7 @@
   // R5-80: bei Rabatten steht der durchgestrichene Preis vor dem aktuellen („896 € 702 €“): der niedrigere, spätere gilt
   function priceOf(line) {
     const str = String(line || '');
-    const all = [...str.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3]), i: m.index, e: m.index + m[0].length }));
+    const all = [...str.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3], str.slice(m.index + m[0].length)), i: m.index, e: m.index + m[0].length }));
     if (all.length >= 2 && !/urspr|originally|before|avant|antes|prima|oorspr|dawniej|pierwotnie|tidigare/i.test(str)) {
       const [a, b] = all;
       if (a.c === b.c && a.v > b.v && /^[\s ·•|,;/-]*$/.test(str.slice(a.e, b.i))) return { amount: b.v, currency: b.c, discounted: true };
@@ -599,6 +605,30 @@
   // ---- Textfunktionen für die Unterkunftsseite (reiner Text rein, Befund raus) ----
   const has = (t, re) => re.test(t);
 
+  // R7-645: Check-in-Fenster und späteste Abreise in Stunden (16.5 = 16:30); nur was in den Regeln steht
+  function stayTimes(t) {
+    const TIME = /(\d{1,2})(?:[:.h](\d{2}))?\s*(uhr|h|[ap]\.?\s?m\.?)?/.source;
+    const RANGE = /\s*(?:-|–|bis|to|and|und)\s*/.source;
+    const hour = (h, m, ap) => {
+      const x = String(ap || '').toLowerCase()[0];
+      const v = x === 'p' && +h < 12 ? +h + 12 : x === 'a' && +h === 12 ? 0 : +h;
+      return v <= 24 ? v + (+m || 0) / 60 : null;
+    };
+    const out = {};
+    // Uhrzeit darf in der nächsten Zeile stehen („Check-in:\n16:00“), dort aber nur nach „ab“, „bis“ und Ähnlichem
+    const GAP = /(?:[ \t]*:?[ \t]*\n[ \t]*(?:(?:ab|nach|von|bis|vor|after|from|before|by)[ \t]+)?|[^\d\n]{0,25})/.source;
+    const i = t.match(new RegExp(`(${/(?:check[- ]?in|anreise|arrivée|llegada)/.source}${GAP})${TIME}(?:${RANGE}${TIME})?`, 'i'));
+    if (i) {
+      const [, label, h1, m1, a1, h2, m2, a2] = i;
+      // „Check-in bis 22 Uhr“ nennt nur das Ende
+      if (h2) { out.checkinFrom = hour(h1, m1, a1 || a2); out.checkinUntil = hour(h2, m2, a2); }
+      else out[/(?<![\p{L}])(?:bis|before|until|by|vor|spätestens)[\s:]*$/iu.test(label) ? 'checkinUntil' : 'checkinFrom'] = hour(h1, m1, a1);
+    }
+    const o = t.match(new RegExp(/(?:check[- ]?out|abreise|départ|salida)/.source + GAP + TIME, 'i'));
+    if (o) out.checkoutBy = hour(o[1], o[2], o[3]);
+    return Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
+  }
+
   // Nr. 186/408 Hausregeln
   function houseRules(text) {
     const t = String(text || '');
@@ -606,6 +636,7 @@
     // R7: „10 pm to 8 am“ → 22 bis 8
     const h24 = (h, ap) => { const x = String(ap || '').toLowerCase()[0]; return x === 'p' && h < 12 ? h + 12 : x === 'a' && h === 12 ? 0 : h; };
     return {
+      ...stayTimes(t),
       noParties: has(t, /keine?\s+(?:partys?|feiern|veranstaltungen)|no (?:parties|events)|pas de (?:fêtes|soirées)|no (?:se permiten )?fiestas|vietato far feste/i),
       quietHours: q ? { from: h24(+q[1], q[3]), to: h24(+q[4], q[6]) } : has(t, /ruhezeit|quiet hours|heures de silence|horas de silencio|ore di silenzio/i) ? true : false,
       noSmoking: has(t, /nichtraucher|rauchen (?:ist )?(?:verboten|nicht erlaubt)|no smoking|non[- ]fumeur|prohibido fumar|vietato fumare/i),
@@ -622,7 +653,7 @@
   const TOTAL_BEFORE = new RegExp(`${TOTAL_WORDS}[^\\d\\n]{0,24}$`, 'i');
   function bookPrice(text) {
     const t = String(text || '');
-    const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3]), i: m.index, e: m.index + m[0].length }));
+    const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3], t.slice(m.index + m[0].length)), i: m.index, e: m.index + m[0].length }));
     let night = null, total = null;
     for (const a of all) {
       if (a.v == null) continue;
@@ -768,7 +799,10 @@
   function hostInfo(text) {
     const t = String(text || '');
     const g = re => { const m = t.match(re); return m ? m[1] : null; };
+    // R7-548: junge Konten nennt Airbnb in Monaten („2 Monate als Gastgeber“, „Gastgeber seit 2 Monaten“), ohne Jahreszahl
+    const mo = t.match(/(?<!\d)(\d{1,2})\s*(?:monate?n?|months?|mois|meses|mesi)\s*(?:als\s+)?(?:gastgeber|hosting|d'hébergement|anfitri|de anfitri|come host)|(?:gastgeber(?:in)? seit|hosting for|hôte depuis|anfitrión desde hace)\s+(\d{1,2})\s*(?:monat|month|mois|mes)/i);
     return {
+      months: mo ? +(mo[1] || mo[2]) : null,
       // R7: nicht aus Fragen wie „Was ist ein Superhost?“
       superhost: t.split(/(?<=[.!?\n])/).some(s => /superhost|superanfitri|superhôte/i.test(s) && !/\?\s*$/.test(s)),
       since: g(/(?:gastgeber(?:in)? seit|hosting since|hôte depuis|anfitrión desde)\s+(?:[A-Za-zäöü]+\s+)?(\d{4})/i),
