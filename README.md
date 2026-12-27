@@ -2,7 +2,7 @@
 
 🇬🇧 English · 🇩🇪 [Deutsch](README.de.md)
 
-**Live:** https://staymatch.pro · Concept and roadmap: [KONZEPT.md](KONZEPT.md) (German)
+**Live:** https://staymatch.pro · [Roadmap](ROADMAP.md) · [Concept](KONZEPT.md) (both German)
 
 ![Demo: a search for Barcelona opens, the StayMatch panel appears next to the results and shows the top 3 with scores and reasons](docs/media/ablauf-en.gif)
 
@@ -67,8 +67,8 @@ npm ci --prefix tests              # once: test tools (npm test stops without js
 npm test                             # tests
 npm run check                        # all checks (syntax, HTML, sizes, city data, links, ZIP)
 node scripts/sync-core.mjs           # copy shared/ to web/ and extension/ (after changing the core)
-./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional)
+./scripts/deploy.sh                  # build ZIP + upload to Vercel (VERCEL_SCOPE=<team> optional); stops while the legal notice contains “TODO Nutzer”
 node scripts/prefetch-cities.mjs [city ...]   # prefetch city data (web/data/), see CONTRIBUTING.md
 node scripts/build-city-pages.mjs    # regenerate city pages (DE/EN), overviews and sitemap
 ```
-Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Security: [SECURITY.md](SECURITY.md)
+Contributing: [CONTRIBUTING.en.md](CONTRIBUTING.en.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Chrome Web Store: [STORE.md](STORE.md) · Security: [SECURITY.md](SECURITY.md)

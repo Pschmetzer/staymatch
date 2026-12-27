@@ -1,9 +1,9 @@
 // Skript beider Startseiten (index.html, en.html); die Texte wählt <html lang>.
   const T = {
-    de: { nights: n => n === 1 ? '1 Nacht' : n + ' Nächte', newTab: d => `Öffnet die normale Suche auf ${d} in einem neuen Tab.`, toLight: 'Zu Hell wechseln', toDark: 'Zu Dunkel wechseln', copy: 'Kopieren', copyName: u => u + ' kopieren', copied: 'Kopiert ✓', copyKey: 'Markiert: Strg+C drücken', badDates: 'Die Abreise muss nach der Anreise liegen.', afterSearch: 'Mit dem Plugin siehst du dort sofort die Top 3.', getPlugin: 'Plugin holen', airbnb: 'airbnb.de', dec: ',',
+    de: { nights: n => n === 1 ? '1 Nacht' : n + ' Nächte', newTab: d => `Öffnet die normale Suche auf ${d} in einem neuen Tab.`, toLight: 'Zu Hell wechseln', toDark: 'Zu Dunkel wechseln', copy: 'Kopieren', copyName: u => u + ' kopieren', copied: 'Kopiert ✓', copyKey: 'Markiert: Strg+C drücken', badDates: 'Die Abreise muss nach der Anreise liegen.', afterSearch: 'Mit dem Plugin siehst du dort sofort die Top 3.', getPlugin: 'Plugin holen', airbnb: 'airbnb.de', dec: ',', shareLaptop: 'Link für den Laptop teilen', noZip: b => `${b} kann die Plugin-ZIP nicht installieren. Öffne diese Seite am Computer in Chrome, Edge oder Brave.`,
       stars: (b, p) => `Gewichtet: ${b} Sterne → ${p} von 100 Sterne-Punkten`, fair: (m, a, t) => `0,6 × ${m} (schwächster Wert) + 0,4 × ${a} (Schnitt) = ${t}`,
       done: (n, of) => `${n} von ${of} erledigt`, lcOk: h => `✓ ${h} ist eine Airbnb-Adresse.`, lcWarn: h => `⚠ ${h} ist keine Airbnb-Adresse.`, lcBad: 'Das sieht nicht wie ein Link aus.', linkCopied: 'Link kopiert ✓' },
-    en: { nights: n => n === 1 ? '1 night' : n + ' nights', newTab: d => `Opens the regular search on ${d} in a new tab.`, toLight: 'Switch to light mode', toDark: 'Switch to dark mode', copy: 'Copy', copyName: u => 'Copy ' + u, copied: 'Copied ✓', copyKey: 'Selected: press Ctrl+C', badDates: 'Check-out must be after check-in.', afterSearch: 'With the extension you see the top 3 right there.', getPlugin: 'Get the extension', airbnb: 'airbnb.com', dec: '.',
+    en: { nights: n => n === 1 ? '1 night' : n + ' nights', newTab: d => `Opens the regular search on ${d} in a new tab.`, toLight: 'Switch to light mode', toDark: 'Switch to dark mode', copy: 'Copy', copyName: u => 'Copy ' + u, copied: 'Copied ✓', copyKey: 'Selected: press Ctrl+C', badDates: 'Check-out must be after check-in.', afterSearch: 'With the extension you see the top 3 right there.', getPlugin: 'Get the extension', airbnb: 'airbnb.com', dec: '.', shareLaptop: 'Share the link for your laptop', noZip: b => `${b} can't install the extension ZIP. Open this page on a computer in Chrome, Edge or Brave.`,
       stars: (b, p) => `Weighted: ${b} stars → ${p} of 100 star points`, fair: (m, a, t) => `0.6 × ${m} (lowest) + 0.4 × ${a} (average) = ${t}`,
       done: (n, of) => `${n} of ${of} done`, lcOk: h => `✓ ${h} is an Airbnb address.`, lcWarn: h => `⚠ ${h} is not an Airbnb address.`, lcBad: "That doesn't look like a link.", linkCopied: 'Link copied ✓' }
   }[document.documentElement.lang === 'en' ? 'en' : 'de'];
@@ -131,14 +131,19 @@
     const ua = navigator.userAgent, mobile = /Mobile|Android|iPhone|iPad|CriOS|FxiOS/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const chromium = /Chrome|Chromium|Edg\//.test(ua) && !mobile;
     if (!chromium) { const h = $('#browserhint'); if (h) h.hidden = false; }
+    const sl = $('#sendlink');
+    // R6-387: Am Handy nützt die ZIP nichts, jeder Download-Knopf (und die Leiste unten) teilt den Link für den Laptop
+    if (mobile) $$('a[download][href$=".zip"], #mcta a').forEach(a => a.replaceWith(Object.assign(document.createElement('a'), { className: a.className + ' share-laptop', href: sl.getAttribute('href'), textContent: T.shareLaptop })));
+    // Safari und Firefox (auch am iPhone und iPad): statt der ZIP ein Hinweis, je Download-Knopf einer
+    const other = /Firefox\/|FxiOS\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS\/|EdgiOS\/|Android/.test(ua) ? 'Safari' : null;
+    if (other) $$('a[download][href$=".zip"]').forEach(a => a.replaceWith(Object.assign(document.createElement('p'), { className: 'meta nozip', textContent: T.noZip(other) })));
     // Chromium am Computer: Hero-Knopf lädt direkt herunter und springt danach zu den Schritten
     if (chromium) $$('.hero .ctas a[href="#plugin"]').forEach(a => { a.href = 'staymatch-plugin.zip'; a.setAttribute('download', $('a[download]').getAttribute('download')); });
     if (chromium) $$('.dlhint').forEach(h => { h.hidden = false; });
     if (mobile) {
       $$('.mobile-hint, .sendlink').forEach(h => { h.hidden = false; });
       // Web-Share (Teilen-Menü: Mail, Nachrichten, AirDrop), sonst greift der mailto-Link
-      const sl = $('#sendlink');
-      if (navigator.share) sl.addEventListener('click', ev => { ev.preventDefault(); navigator.share({ title: sl.dataset.shareTitle, url: location.origin + location.pathname }).catch(() => {}); });
+      if (navigator.share) $$('#sendlink, a.share-laptop').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); navigator.share({ title: sl.dataset.shareTitle, url: location.origin + location.pathname }).catch(() => {}); }));
     }
     const b = /Edg\//.test(ua) ? ['Edge', 'edge://extensions'] : navigator.brave ? ['Brave', 'brave://extensions'] : /OPR\//.test(ua) ? ['Opera', 'opera://extensions'] : /Vivaldi/.test(ua) ? ['Vivaldi', 'vivaldi://extensions'] : null;
     if (b && chromium) { $('#extbrowser').textContent = b[0]; $('#extpath').textContent = b[1]; $('#extcopy').dataset.copy = b[1]; $('#extcopy').setAttribute('aria-label', T.copyName(b[1])); }
@@ -162,6 +167,17 @@
         steps.classList.remove('flash'); void steps.offsetWidth; steps.classList.add('flash');
       }, 300);
     }));
+  })();
+
+  // R6-388: Leiste am Handy (CSS: bis 480 px) erst zeigen, wenn keine Hauptaktion mehr im Bild ist
+  (() => {
+    if (!('IntersectionObserver' in window)) return;
+    const bar = $('#mcta'), seen = new Set();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target));
+      bar.classList.toggle('off', seen.size > 0);
+    });
+    $$('.hero .ctas, #plugin .ctas, .final .ctas').forEach(c => io.observe(c));
   })();
 
   // Demos: Sterne = ratingScore (extension/rank.js), Fairness = groupScore (web/scoring.js)

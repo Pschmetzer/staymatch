@@ -17,7 +17,7 @@ const DAY = 864e5, WARN_DAYS = 90, MAX_DAYS = 180;
 const UNNAMED_WARN = 0.98, UNNAMED_ERR = 0.999; // Anteil unbenannter garden/playground (Stand 11/2026: Amsterdam 99,3 % der Gärten)
 const THIN_WARN = 0.1, THIN_ERR = 0.4, THIN_MIN = 10; // Anteil Viertel mit weniger als 10 Orten (Rom 20 %, Budapest 12 %)
 const DUP_WARN = 6, DUP_ERR_SHARE = 0.1; // Namen, die nach norm() mehrfach als Viertel vorkommen
-const BR_EACH = 400_000, BR_TOTAL = 2_500_000; // seit Spalte shop (Nov. 2026): Paris ca. 343 KB
+const BR_EACH = 400_000, BR_TOTAL = 7_000_000; // 50 Städte zu im Schnitt ca. 100 KB, Paris ca. 343 KB; die App lädt je Suche nur eine Datei
 
 const errors = [], warnings = [];
 const index = JSON.parse(readFileSync(new URL('index.json', DIR), 'utf8'));
