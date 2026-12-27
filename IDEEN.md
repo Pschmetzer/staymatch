@@ -976,8 +976,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 811. [x] 🟢 Festival-Besucher: Viertel mit guter Anbindung ans Gelände. (M) Status: PR, Reiseart „Festival“: Viertel mit direkter Linie zum Gelände zuerst, dann nach Entfernung [dc-task:3065984015]
 812. [x] 🟢 Auswärtsfahrten von Fans: Viertel mit Stadion-Anbindung und Kneipen. (S) Status: PR, Reiseart „Auswärtsfahrt“: Stadion eingeben, Viertel nach Linie, Nähe und Kneipen [dc-task:3081503854]
 813. [x] 🟢 Abschlussfahrten und Vereinsreisen. (S) Status: PR, Reiseart „Abschlussfahrt und Vereinsreise“: Gewichte, Aufteilung, Buchungshinweise [dc-task:0011032919]
-814. 🟢 „Show HN“-Beitrag (Open Source und Fairness-Mathe kommen dort gut an). (S)
-815. 🟢 Erklärartikel „Warum die Mehrheit nicht gewinnen sollte“ zur Maximin-Idee. (S)
+814. ✅ 🟢 „Show HN“-Beitrag (Open Source und Fairness-Mathe kommen dort gut an). (S) Status: PR – Entwurf mit Titel, erstem Kommentar und Antworten in docs/show-hn.md; absenden muss die Inhaberin bzw. der Inhaber selbst. [dc-task:0376267540]
+815. ✅ 🟢 Erklärartikel „Warum die Mehrheit nicht gewinnen sollte“ zur Maximin-Idee. (S) Status: PR – Seite /mehrheit (DE) und /en/majority, verlinkt von der Hilfe. [dc-task:3531659399]
 816. 🟢 Übersetzungen durch die Community (Weblate). (M) [rejected: braucht ein Weblate-Konto des Betreibers, und außer Deutsch/Englisch kann die App keine Sprache ausliefern; Wörterbücher als JSON schon bei R5-180 abgelehnt] [dc-task:1853911415]
 
 ---
@@ -992,20 +992,20 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 823. ✅ 🟢 **Ankunftsplan:** wer kommt wann an, wer holt den Schlüssel, wer wartet wo. (S) Status: PR – „Ankunftsplan“ im Viertel-Finder: je Person Ankunftszeit und Verkehrsmittel, wer den Schlüssel holt, wo gewartet wird; Liste mit Wartezeiten zum Kopieren, bleibt im Browser. [dc-task:1595832536]
 824. ✅ 🟢 **Was isst man hier?** Die häufigsten Küchen (`cuisine=*`) je Viertel als Zeile („viel Tapas, Ramen, Vegan“). (S) Status: PR – Knopf „Was isst man hier?“: je Viertel die häufigsten Küchen (cuisine=*) als Zeile, Abfrage bei OpenStreetMap (live nicht geprüft). [dc-task:0410225734]
 825. ✅ 🟢 **Gruppennamen-Generator** aus dem Typ-Mix („Die Feierabend-Kulturtruppe“) für Reise und Chat. (S) Status: PR – „Gruppenname“ im Viertel-Finder: aus dem Typ-Mix, neu würfelbar, für den Chat kopieren oder als Reisename übernehmen. [dc-task:0301034265]
-826. 🟢 **Doppelte Inserate erkennen:** Dieselbe Wohnung, mehrfach eingestellt (gleiche Koordinaten und Bilder), auf der Suchseite zusammenfassen. (M)
-827. 🟢 **Plan B fürs Viertel:** Findet das Plugin im Top-Viertel kaum Unterkünfte im Budget, bietet es direkt die Suche in Platz 2 an. (S)
-828. 🟢 Tastenkürzel im Viertel-Finder: `/` springt ins Stadtfeld, `N` fügt eine Person hinzu. (S)
+826. ✅ 🟢 **Doppelte Inserate erkennen:** Dieselbe Wohnung, mehrfach eingestellt (gleiche Koordinaten und Bilder), auf der Suchseite zusammenfassen. (M) Status: PR – gleiche Lage (bis 150 m) und mindestens eine gleiche Bilddatei: Die günstigste Anzeige vertritt die Wohnung, die anderen rutschen aus den Top-Plätzen und nennen sie (extension/rank.js). Neu hochgeladene Fotos werden nicht erkannt; an echten Airbnb-Seiten nicht geprüft. [dc-task:2678557719]
+827. ✅ 🟢 **Plan B fürs Viertel:** Findet das Plugin im Top-Viertel kaum Unterkünfte im Budget, bietet es direkt die Suche in Platz 2 an. (S) Status: PR – sucht man im Top-Viertel und passen dort weniger als 3 Unterkünfte ins Budget, zeigt das Panel „Plan B: in … suchen“ mit denselben Filtern. An echten Airbnb-Seiten nicht geprüft. [dc-task:2623717650]
+828. ✅ 🟢 Tastenkürzel im Viertel-Finder: `/` springt ins Stadtfeld, `N` fügt eine Person hinzu. (S) Status: PR – „/“ gab es schon, neu ist „N“ (neue Person, Fokus im Namensfeld); abschaltbar mit den übrigen Kürzeln. [dc-task:3017179470]
 
 ## S. Wer den Gruppen-Link bekommt 🟢
-829. 🟢 Begrüßung statt leerem Formular: „Lena hat dich eingeladen: Barcelona, 07.–11.12., 5 Personen.“ (S)
-830. 🟢 Gast-Modus: nur „Wähle deinen Typ“ zeigen, alles andere eingeklappt. (S)
-831. 🟢 „Das bin ich“: Der Gast wählt seinen Namen aus der Liste und ändert nur die eigene Zeile. (S)
-832. 🟢 Nach dem Eintragen ein Knopf „Zurückschicken“ mit fertigem Text für den Chat. (S)
-833. 🟢 Zwei Link-Versionen zusammenführen (Lenas und Toms Stand), Widersprüche anzeigen. (M)
-834. 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S)
+829. ✅ 🟢 Begrüßung statt leerem Formular: „Lena hat dich eingeladen: Barcelona, 07.–11.12., 5 Personen.“ (S) Status: PR – Begrüßung mit Name, Stadt, Zeitraum und Personenzahl über dem Ergebnis (web/app-trips.js). [dc-task:1486412767]
+830. ✅ 🟢 Gast-Modus: nur „Wähle deinen Typ“ zeigen, alles andere eingeklappt. (S) Status: PR – Gast-Modus: das Formular ist zu, „Alle Einstellungen zeigen“ öffnet es. [dc-task:0307894295]
+831. ✅ 🟢 „Das bin ich“: Der Gast wählt seinen Namen aus der Liste und ändert nur die eigene Zeile. (S) Status: PR – „Das bin ich“ (auch „Ich stehe noch nicht drin“); geändert wird nur die eigene Zeile. [dc-task:0760980079]
+832. ✅ 🟢 Nach dem Eintragen ein Knopf „Zurückschicken“ mit fertigem Text für den Chat. (S) Status: PR – „Zurückschicken“ teilt oder kopiert einen fertigen Text mit dem neuen Link. [dc-task:2135175121]
+833. ✅ 🟢 Zwei Link-Versionen zusammenführen (Lenas und Toms Stand), Widersprüche anzeigen. (M) Status: PR – „Zwei Stände zusammenführen“: Link einfügen, Widersprüche (Personen, Stadt, Zeitraum, Budget, Kinder) einzeln wählen, neue Personen und Wünsche kommen dazu (web/app-trips.js). [dc-task:1842827030]
+834. ✅ 🟢 Änderungen gegenüber der vorigen Version markieren („Tom: Chill → Party“). (S) Status: PR – Ein geöffneter Gruppen-Link nennt, was sich gegenüber dem letzten in diesem Browser geöffneten oder geteilten Stand derselben Gruppe geändert hat. [dc-task:0683997137]
 
 ## T. Daten zurück an OpenStreetMap 🗺️
-835. 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S)
+835. ✅ 🟢 „Fehlt hier was?“ pro Viertel: öffnet den OSM-Editor an dieser Stelle. (S) Status: PR – Link „Fehlt hier was?“ an jeder Viertel-Karte, Editor an dieser Stelle ohne Vorlage. [dc-task:3729418418]
 836. 🟢 Bei Vierteln mit „wenig Daten“: kurze Anleitung, wie man in OSM Bars oder Parks einträgt. (S)
 837. 🟢 Hinweis auf StreetComplete für Leute vor Ort (Öffnungszeiten nachtragen). (S)
 838. 🟢 „Diese Bar gibt es nicht mehr“ als OSM-Hinweis (Note) melden, mit Bestätigung, dass der Hinweis öffentlich ist. (M)
