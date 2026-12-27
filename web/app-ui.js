@@ -14,6 +14,13 @@
     };
     btn.onclick = () => { const c = window.smTheme.get(); window.smTheme.set(c === 'light' ? 'dark' : c === 'dark' ? 'system' : 'light'); paint(); };
     paint();
+    // Hinweis am Teilen-Knopf (IDEEN 685): steht hier, weil er ohne Eingriff in app.html auskommt
+    const share = document.getElementById('share'), after = document.getElementById('shareHint');
+    if (share && after) {
+      const names = document.createElement('div'); names.className = 'hint'; names.id = 'shareNames';
+      names.textContent = t('Nur Vornamen oder Spitznamen eintragen, der Link ist für alle lesbar.');
+      after.after(names); share.setAttribute('aria-describedby', 'shareHint shareNames');
+    }
     // Info-Fenster „Datenquellen und Grenzen“: <dialog> bringt Fokusfalle, Esc und Fokus zurück zum Knopf selbst mit
     const dlg = document.getElementById('srcDlg');
     document.getElementById('srcBtn').onclick = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
