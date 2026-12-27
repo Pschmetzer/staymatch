@@ -14,7 +14,11 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Plugin: Links im Popup mit Reisedaten&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Eigene Werte (R7-160)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Sobald eigene Werte gelten, sind Mischtyp und Anteil als „überschrieben“ gekennzeichnet.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: Links im Popup mit Reisedaten&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Wer im Popup oder in der Seitenleiste eine Unterkunft aus der letzten Suche öffnet, landet dort mit Datum und Gästen; der Preis pro Nacht wird wieder erkannt.&lt;/li&gt;
 &lt;/ul&gt;
