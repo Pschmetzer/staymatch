@@ -53,7 +53,13 @@ if (roomFlag || /\/rooms\//.test(new URL(url).pathname)) {
     ['aggregateRating.ratingCount / reviewCount', num(ld?.aggregateRating?.ratingCount ?? ld?.aggregateRating?.reviewCount)],
     ['geo.latitude / longitude', num(ld?.geo?.latitude) && num(ld?.geo?.longitude)],
   ];
+  // IDEEN 621: Buchungsbereich und Preis darin, gelesen wie in extension/content-listing.js.
+  // Nur am gerenderten DOM aussagekräftig (im Browser gespeicherte Seite), darum zählt es nicht für den Rückgabewert.
+  const book = win.document.querySelector('[data-testid="book-it-default"]');
+  const price = P.bookPrice(book?.innerText || '');
   for (const [name, ok] of checks) console.log(`${ok ? '✓' : '✗'} ${name}`);
+  console.log(`${book ? '✓' : '✗'} Buchungsbereich book-it-default`);
+  console.log(`${price.night != null ? '✓' : '✗'} Nachtpreis darin („120 € Nacht“)`);
   process.exit(checks.every(c => c[1]) ? 0 : 1);
 }
 const doc = win.document, d = P.diagnose(doc), l = P.parseSearch(doc), q = P.quality(l);
@@ -76,8 +82,8 @@ if (max && sp.nights > 1) {
   console.log(`price_max=${max}, Nächte ${sp.nights}: ${night}/${priced.length} je Nacht darunter, ${stay}/${priced.length} gesamt darunter → ${verdict}`);
 }
 // IDEEN 619: Liegen die Treffer im Kartenausschnitt der Adresse (ne_lat/sw_lng + search_by_map), oder zeigt Airbnb die ganze Stadt?
-const q = new URL(url).searchParams, [n, e, s, w] = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng'].map(k => parseFloat(q.get(k)));
-if (q.get('search_by_map') === 'true' && [n, e, s, w].every(Number.isFinite)) {
+const map = new URL(url).searchParams, [n, e, s, w] = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng'].map(k => parseFloat(map.get(k)));
+if (map.get('search_by_map') === 'true' && [n, e, s, w].every(Number.isFinite)) {
   const placed = l.filter(x => x.lat != null && x.lon != null);
   const inside = placed.filter(x => x.lat <= n && x.lat >= s && x.lon <= e && x.lon >= w).length;
   const verdict = placed.length < 5 ? 'unklar' : inside >= placed.length * 0.9 ? 'Ausschnitt wirkt' : 'Airbnb zeigt mehr als den Ausschnitt';
