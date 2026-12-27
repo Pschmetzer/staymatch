@@ -555,7 +555,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 455. ✅ 🟠 `og:image` und Twitter-Karte für schöne Vorschau in WhatsApp und Instagram. Fehlt derzeit komplett. (S) Status: erledigt, bereits auf main (og:image, og:image:width/height und Twitter-Karte stehen in web/index.html und web/en.html, Bild web/og.jpg) [dc-task:3623443573]
 456. [x] 🟡 (teils: robots.txt und sitemap.xml da, canonical fehlt) 🟠 `<link rel="canonical">`, `sitemap.xml`, `robots.txt`. (S) Status: erledigt, bereits auf main (jede indexierbare Seite hat canonical; ohne sind nur 404, shortlist und widget, alle noindex; web/sitemap.xml und web/robots.txt sind da) [dc-task:3261376456]
 457. [x] 🟠 Strukturierte Daten (`SoftwareApplication`) für Suchmaschinen. (S) Status: erledigt, bereits auf main (JSON-LD SoftwareApplication in web/index.html und web/en.html) [dc-task:0788183755]
-458. 🟠 Englische Version (`/en`) mit `hreflang`. (M)
+458. [x] 🟠 Englische Version (`/en`) mit `hreflang`. (M) Status: erledigt, bereits auf main (/en mit web/en.html und web/en/*, hreflang de, en und x-default) [dc-task:2668673040]
 459. [x] 🟠 Eigene Domain (z. B. staymatch.app), danach Weiterleitung der Vercel-Adresse. (S) Status: PR (staymatch.pro ist die eigene Domain; die alte Vercel-Adresse bekommt noindex statt einer Umleitung, so in ENTSCHEIDUNGEN-runde7 Punkt 3, weil gespeicherte Daten am alten Ursprung hängen) [dc-task:3262825966]
 460. ✅ 🟠 Saubere Adressen: `/app` statt `/app.html` per `cleanUrls`. (S)
 461. [x] 🟠 „So funktioniert's“ mit kurzen Loop-Animationen je Schritt. (M) Status: PR (CSS-Loops in web/demo.css, anhaltbar, bei reduzierter Bewegung stehend; DE und EN) [dc-task:0572683452]
