@@ -79,6 +79,13 @@ done
 curl -s "$SITE/" | grep -q 'site\.css?v=' || fail "Startseite verweist nicht auf site.css?v= (wurde dist/ deployt?)"
 curl -s "$SITE/app" | grep -q 'app\.js?v=' || fail "/app verweist nicht auf app.js?v= (wurde dist/ deployt?)"
 
+# R7-268: Live-HTML, robots.txt und Sitemap müssen die kanonische Adresse nennen, sonst liegt ein veralteter Stand live
+CANON=https://staymatch.pro
+curl -s "$SITE/" | grep -qF "canonical\" href=\"$CANON/\"" || fail "Startseite nennt nicht $CANON/ als canonical"
+curl -s "$SITE/robots.txt" | tr -d '\r' | grep -qxF "Sitemap: $CANON/sitemap.xml" || fail "robots.txt nennt nicht $CANON/sitemap.xml"
+locs=$(curl -s "$SITE/sitemap.xml" | grep -o '<loc>[^<]*</loc>') || fail "sitemap.xml enthält keine <loc>-Einträge"
+printf '%s\n' "$locs" | grep -qv "^<loc>$CANON/" && fail "sitemap.xml nennt eine andere Adresse als $CANON"
+
 want=$(node -p "require('./extension/manifest.json').version")
 zip=$(mktemp); trap 'rm -f "$zip"' EXIT # unzip braucht eine Datei, keine Pipe
 curl -s -o "$zip" "$SITE/staymatch-plugin.zip"
