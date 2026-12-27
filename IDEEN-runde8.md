@@ -114,7 +114,7 @@ Legende:
 11. C1 (neue Städte, mit Hinweis aus C2) [x] Status: PR #390 (Städte geladen oder vorgemerkt, C2 dort als überholt verworfen; fehlende Daten holt nach dem Merge der nächtliche Abruf), kein eigener Code. [dc-task:3919387494]
 12. E5 (Manifest-Ausschluss) [x] war bis auf `/account?…` schon auf main (siehe E5 oben); diese Lücke ist mit `https://*/account?*` geschlossen, Test `ext-g9-manifest`. [dc-task:1371380635]
 13. F1 (Playwright-Smoke mit CSP) [x] schon auf main (siehe F1 oben: `.github/scripts/e2e-smoke.mjs`, Job `e2e` in `ci.yml`; Lauf lokal grün), kein eigener Code. [dc-task:2120330822]
-14. A5 (Tags je Unterkunft)
+14. A5 (Tags je Unterkunft) [x] schon auf main (siehe A5 oben: `cleanTags` in `extension/import.js`, Test `ext-f6-tags`), kein eigener Code. [dc-task:1024094609]
 15. B3 (Sensitivitätsanzeige)
 
 ## Hinweis zur Zuordnung „in Arbeit“
