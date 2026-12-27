@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Stadt-Patenschaften (R7-733)
+- Jede Stadtseite lädt ein, die Daten der Stadt ehrenamtlich zu prüfen. Wer das übernimmt, steht mit Namen auf der Seite.
+
 ### Plugin: unpassende Karten auf einen Blick (IDEEN 536, 539, 541)
 - Karten mit zu wenig Betten, unter 4,5 Sternen, über Budget oder mit unpassendem Zimmer werden ausgegraut; die Plakette bleibt voll sichtbar.
 - Die Plakette nennt den Grund, etwa „59 · zu teuer“, auch auf Touch-Geräten.
