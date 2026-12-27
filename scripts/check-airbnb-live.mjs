@@ -1,17 +1,20 @@
 // IDEEN Nr. 615: Gibt es die Airbnb-Datenquellen noch? Von Hand oder per Zeitplan gegen eine echte Suchseite laufen lassen.
 // Aufruf: node scripts/check-airbnb-live.mjs <Adresse oder HTML-Datei>   (jsdom: npm ci --prefix tests)
+// price_max in der Adresse: je Nacht oder für den Aufenthalt? (IDEEN 618; gespeicherte Seite mit --url <Adresse>)
 // Unterkunftsseiten (Adresse mit /rooms/ oder Datei mit --room): liefern sie noch JSON-LD mit aggregateRating und geo? (IDEEN 622)
 // Gibt nur Zahlen und Stichworte aus (wie P.diagnose), nie Seiteninhalt. Ende 1, wenn der Parser nichts liest:
 // dann hat Airbnb die Seite umgebaut und das Plugin bricht unbemerkt. Läuft nicht in CI (kein Zugriff auf Airbnb, nichts wird von selbst abgerufen).
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const arg = process.argv.slice(2).find(a => a !== '--room');
-const roomFlag = process.argv.includes('--room');
+const args = process.argv.slice(2), roomFlag = args.includes('--room');
+// --url: die Adresse, unter der eine gespeicherte Seite geöffnet war (für price_max und Kartenausschnitt)
+const at = args.indexOf('--url'), savedUrl = at >= 0 ? args.splice(at, 2)[1] : null;
+const arg = args.find(a => a !== '--room');
 if (!arg) { console.error('Aufruf: node scripts/check-airbnb-live.mjs <https://www.airbnb.de/s/…/homes | datei.html>'); process.exit(2); }
 let JSDOM;
 try { ({ JSDOM } = require('../tests/node_modules/jsdom')); } catch { console.error('jsdom fehlt: npm ci --prefix tests'); process.exit(2); }
-let html, url = 'https://www.airbnb.de/s/x/homes';
+let html, url = savedUrl || 'https://www.airbnb.de/s/x/homes';
 if (/^https:\/\//.test(arg)) {
   // Nur echte Airbnb-Domains (airbnb.<tld>, airbnb.co.<tld>, airbnb.com.<cc>), auch bei jeder Weiterleitung
   const okUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' && /^([\w-]+\.)*airbnb\.(com?\.[a-z]{2}|[a-z]{2,3})$/.test(x.hostname); } catch { return false; } };
@@ -60,6 +63,17 @@ const checks = [
   ['Test-IDs listing-card-title / price-availability-row', !!doc.querySelector('[data-testid="listing-card-title"]') && !!doc.querySelector('[data-testid="price-availability-row"]')],
 ];
 console.log(JSON.stringify({ diagnose: d, quality: q }));
+// IDEEN 618: hat die Suche price_max und Reisedaten, sagt das Ergebnis, ob die Grenze je Nacht oder für den Aufenthalt gilt.
+// 15 % Spielraum, weil Gebühren den gezeigten Preis über die Filtergrenze heben können.
+const sp = P.searchParams(url), max = P.searchFilters(url).priceMax;
+if (max && sp.nights > 1) {
+  const priced = l.filter(x => x.totalPrice != null && !x.monthly);
+  const night = priced.filter(x => (x.isTotal ? x.totalPrice / sp.nights : x.totalPrice) <= max * 1.15).length;
+  const stay = priced.filter(x => (x.isTotal ? x.totalPrice : x.totalPrice * sp.nights) <= max * 1.15).length;
+  const all = n => priced.length >= 5 && n >= priced.length * 0.9;
+  const verdict = all(stay) ? 'für den ganzen Aufenthalt' : all(night) && stay < priced.length / 2 ? 'pro Nacht' : 'unklar';
+  console.log(`price_max=${max}, Nächte ${sp.nights}: ${night}/${priced.length} je Nacht darunter, ${stay}/${priced.length} gesamt darunter → ${verdict}`);
+}
 let bad = 0;
 for (const [name, ok] of checks) { console.log(`${ok ? '✓' : '✗'} ${name}`); if (!ok) bad++; }
 if (!l.length) bad = 99;
