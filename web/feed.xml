@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Eigene Werte (R7-160)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: Panel, Plaketten und Unterkunftsseite (IDEEN 706–709, 711–713, 724, 725)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Ein Klick auf die Plakette zeigt die Begründung direkt an der Karte; die Top 3 tragen #1 bis #3.&lt;/li&gt;
+&lt;li&gt;Panel: gleiche Farben wie die Plaketten, die geltende Reise mit „ignorieren“, Hinweis „außerhalb der bewerteten Viertel“.&lt;/li&gt;
+&lt;li&gt;Unterkunftsseite: Stichworte springen zur passenden Bewertung, Fragen an den Gastgeber zum Kopieren.&lt;/li&gt;
+&lt;li&gt;Optional öffnen Links auf Airbnb im gleichen Tab; das Symbol ist nur auf Airbnb-Seiten farbig.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Eigene Werte (R7-160)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Sobald eigene Werte gelten, sind Mischtyp und Anteil als „überschrieben“ gekennzeichnet.&lt;/li&gt;
 &lt;/ul&gt;

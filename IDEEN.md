@@ -848,14 +848,14 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 703. 🟠 Sind alle drei Top-Unterkünfte über Budget, das offen sagen: „Auf dieser Seite nichts im Budget. Filter in Airbnb prüfen.“ (S)
 704. [x] 🟠 👍/👎 direkt in der Top-3-Liste, ohne die Unterkunft öffnen zu müssen. (S) Status: erledigt, bereits auf main (👍/👎 je Top-Karte im Panel, R6-55, voteButtons in content-search.js). [dc-task:3075386234]
 705. [x] 🟠 Klick im Panel scrollt zur Karte auf der Seite und hebt sie hervor, statt einen Tab zu öffnen. (S) Status: PR – Klick auf den Namen in den Top 3 scrollt zur Karte und hebt sie hervor; ein neuer Tab nur mit Strg/Cmd oder für Karten von anderen Seiten. [dc-task:2133096942]
-706. 🟠 Einstellung: Links im gleichen Tab öffnen. (S)
-707. 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S)
-708. 🟠 Rangnummer (#1, #2, #3) auf der Plakette der Top 3. (S)
-709. 🟠 Gleiche Farbskala im Panel wie auf den Plaketten (grün/orange/grau). (S)
-710. 🟠 Kleines Vorschaubild je Top-Unterkunft im Panel. (S)
-711. 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S)
-712. 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S)
-713. 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S)
+706. ✅ 🟠 Einstellung: Links im gleichen Tab öffnen. (S) Status: PR, Häkchen in den Optionen; gilt für Links auf der Airbnb-Seite, die auf Airbnb bleiben [dc-task:1319850250]
+707. ✅ 🟠 Plakette anklickbar: klappt die Begründung direkt an der Karte auf. (S) Status: PR, Klick oder Enter klappt die Gründe an der Karte auf, Escape schließt; von dort „Vergleich mit Platz 1“ [dc-task:3737473790]
+708. ✅ 🟠 Rangnummer (#1, #2, #3) auf der Plakette der Top 3. (S) Status: PR, #1 bis #3 vor dem Wert (nicht im Screenshot-Modus) [dc-task:1060515864]
+709. ✅ 🟠 Gleiche Farbskala im Panel wie auf den Plaketten (grün/orange/grau). (S) Status: PR, Wert und Wort im Panel (auch Unterkunftsseite) in der Farbe der Plakette [dc-task:1171705008]
+710. ✅ 🟠 Kleines Vorschaubild je Top-Unterkunft im Panel. (S) Status: erledigt, bereits auf main: jede Top-Unterkunft im Panel zeigt ihr Foto (R6-20 ff.), die Vergleichstabelle ein Miniaturbild (R6-30) [dc-task:1797848374]
+711. ✅ 🟠 Panel zeigt, welche Reise gerade gilt („Barcelona, 5 Personen, vom 07.12.“), mit Knopf „ignorieren“. (S) Status: PR, Zeile „Reise: …“ im Such-Panel mit „ignorieren“/„wieder nutzen“; gilt auch auf der Unterkunftsseite [dc-task:1525566633]
+712. ✅ 🟠 Hinweis „außerhalb der bewerteten Viertel“, wenn eine Unterkunft mehr als 1,5 km von jedem Viertel entfernt liegt. (S) Status: PR, Hinweis auf der Karte im Panel und auf der Unterkunftsseite [dc-task:1694249771]
+713. ✅ 🟠 Plugin-Symbol farbig auf Airbnb-Seiten, grau sonst (`action.setIcon`). (S) Status: PR, farbig auf Airbnb-Seiten, sonst grau (Manifest); ohne neue Berechtigung [dc-task:0360036083]
 714. [x] 🟠 Rechtsklick-Menü „Mit StayMatch merken“ auf Airbnb-Links. (S) Status: PR – Rechtsklick auf einen Unterkunftslink → „Mit StayMatch merken“ (setzt 👍, mit den Daten der Karte, wenn sie auf der Seite gelesen wurde). Neue Berechtigung `contextMenus` (ohne Installationswarnung). Nicht in echtem Chrome ausprobiert. [dc-task:0915461398]
 715. [x] 🟠 Panel als `role="complementary"` statt `dialog` (es ist nicht modal), mit Überschrift. (S) Status: PR – Panel ist jetzt `role="complementary"` (vorher `region`, nie `dialog`), mit Namen und der Überschrift im Kopf. [dc-task:3326326235]
 716. [x] 🟠 `forced-colors`-Modus (Windows-Hochkontrast) für Panel und Plaketten. (S) Status: PR – Panel: Ränder für Kasten, Kacheln, Pillen und Galerie-Punkte unter `forced-colors`; Plaketten haben einen Rahmen, der nur im Kontrastmodus sichtbar ist. In Chromium mit emuliertem `forced-colors` angesehen, nicht unter Windows. [dc-task:3499910351]
@@ -868,8 +868,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 721. [x] 🟠 „Platz 7 von 24 deiner letzten Suche“. (S) Schon auf main: die Unterkunftsseite zeigt „Platz 7 von 24 in deiner letzten Suche“ (`room.place` in content-listing.js, Daten aus `lastSearch.order`). [dc-task:0159118542]
 722. [x] 🟠 Gesamtpreis pro Person aus der Buchungsbox. (S) Status: PR – zusätzlich zum Preis je Nacht steht „… pro Person insgesamt (Gesamtpreis durch Personen)“, nur wenn die Buchungsbox gerade einen Gesamtpreis zeigt. [dc-task:1155153192]
 723. [x] 🟠 „Gespeichert ✓“ kurz anzeigen, wenn die Notiz gesichert ist. (S) Status: PR – nach dem Sichern der Notiz steht 2 Sekunden „Gespeichert ✓“ darunter (auch für Screenreader); bei Fehlschlag nicht. [dc-task:2487690744]
-724. 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S)
-725. 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S)
+724. ✅ 🟠 Stichworte anklickbar: springt zur passenden Bewertung. (S) Status: PR, Stichworte auf der Unterkunftsseite springen zur passenden Bewertung [dc-task:0585543883]
+725. ✅ 🟢 Fragen an den Gastgeber vorschlagen, abgeleitet aus fehlenden Angaben („Gibt es einen Aufzug?“, „Wie viele echte Betten?“). Zum Kopieren, nie automatisch senden. (S) Status: PR, „Fragen an den Gastgeber“ auf der Unterkunftsseite, nur zum Kopieren [dc-task:2219755131]
 726. 🟢 Ehrliche Vorstellungs-Nachricht an den Gastgeber als Entwurf („Wir sind 5 Freunde, 4 Nächte …“). (S)
 
 ## I. Popup 🧩

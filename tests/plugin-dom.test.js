@@ -19,9 +19,9 @@ test('Suchseite: Panel mit Top 3, Plaketten an den Karten, Preis pro Person und 
   assert.match(box.textContent, /\d+ € p\. P\.\/Nacht/); // seit #44: Hotel-Karte mit Kurzform
   const badges = [...doc.querySelectorAll('[data-staymatch-badge]')];
   assert.equal(badges.length, 4);
-  assert.match(badges[0].textContent, /^\d+$/); // R6-68: Kurzform
+  assert.match(badges[0].textContent, /^(#[123] )?\d+$/); // R6-68: Kurzform, Top 3 mit Rangnummer
   badges[0].onmouseenter();
-  assert.match(badges[0].textContent, /^StayMatch \d+ · \d+ € p\. P\.\/Nacht$/);
+  assert.match(badges[0].textContent, /^(#[123] )?StayMatch \d+ · \d+ € p\. P\.\/Nacht$/);
   // Gast-Favorit 111 (4,92 bei 210, 5 Betten) steht vorne
   assert.equal(box.querySelector('.item .rank').textContent, '1');
   assert.match(box.querySelector('.item a.name').textContent, /^Titel 111/);
@@ -291,16 +291,17 @@ test('Ohne Reise: Hinweis spricht Einzelreisende an, nicht „Mit Freunden“', 
   assert.doesNotMatch(box.textContent, /Mit Freunden/);
 });
 
-test('R5-129: Plakette per Tastatur, Enter öffnet die Begründung im Panel', { skip }, async () => {
+test('R5-129: Plakette per Tastatur, Enter öffnet die Begründung an der Karte', { skip }, async () => {
   const { doc, w } = D.makePage({ body: D.searchBody() });
   await D.until(() => doc.querySelector('[data-staymatch-badge][aria-label]'));
   const b = doc.querySelector('[data-staymatch-badge]');
   assert.equal(b.getAttribute('role'), 'button');
   assert.equal(b.getAttribute('tabindex'), '0');
   // R6-68/69: der Name nennt zuerst, was die Zahl bedeutet; die sichtbare Zahl muss darin vorkommen
-  assert.ok(b.getAttribute('aria-label').startsWith(`StayMatch Passt-Wert ${b.textContent} von 100. `), b.getAttribute('aria-label'));
+  const [, rank, score] = b.textContent.match(/^(?:#(\d) )?(\d+)$/);
+  assert.ok(b.getAttribute('aria-label').startsWith(`${rank ? `Platz ${rank}. ` : ''}StayMatch Passt-Wert ${score} von 100. `), b.getAttribute('aria-label'));
   b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item[role="status"] b'));
+  assert.ok(b.parentElement.querySelector('[data-staymatch-why]'));
 });
 
 test('R5-103: Reise einer anderen Stadt wird verworfen und genannt', { skip }, async () => {
