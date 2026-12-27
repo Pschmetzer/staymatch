@@ -56,12 +56,12 @@ Legende:
 12. [x] **B12** Inside-Airbnb-Preisdaten für echte €/€€/€€€-Stufen. Datei:Zeile —. Status: PR – `scripts/airbnb-prices.mjs` rechnet aus `listings.csv` die Mediane je Viertel nach `web/price-data.js`, `web/prices.js` ersetzt damit die Schätzung. Die Datei ist noch leer: insideairbnb.com war aus der Cloud-Sitzung gesperrt. [dc-task:0248093911]
 13. [x] **B13** Supermärkte, Apotheken und Bushaltestellen als Kategorien. Datei:Zeile —. Supermärkte und Apotheken stehen schon auf main: Kategorie „Alltag“ (R6-282). Bushaltestellen [rejected: liegen in Städten fast überall in Gehweite und trennen Viertel kaum (Einschätzung, nicht gemessen), machen Abfrage und Städtedaten aber deutlich größer] [dc-task:0649900874]
 14. [x] **B14** Kirchen, Burgen und Paläste für Sightseeing (`place_of_worship`). Datei:Zeile —. Status: PR (Burgen zählten schon, neu Paläste sowie Gotteshäuser mit Wikidata-Eintrag; vorab geladene Städte erst nach dem nächsten Datenabruf). [dc-task:2329778509]
-15. **B15** Zusatzviertel-Datei `scripts/areas-extra.json`. Datei:Zeile —. offen.
+15. **B15** Zusatzviertel-Datei `scripts/areas-extra.json`. Datei:Zeile —. [x] schon auf main (`scripts/areas-extra.json` mit `add`, `drop`, `maxKm`; wirkt in `prefetch-cities.mjs` und `--reprocess`, Test `r10-areas-extra`). [dc-task:2692897686]
 
 ## C. Neue Städte
 
-1. **C1** Neue Städte: Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Bratislava, Ljubljana, Zagreb, Tallinn, Riga, Helsinki, Palma, Málaga, Nizza, Bologna, Dubrovnik/Split, Marrakesch. Datei:Zeile —. offen.
-2. **C2** Hinweis zum Budget: Das Brotli-Budget liegt bei 1843 von 2500 KB. Es reicht für etwa 3 Städte. Danach ist R7-414 (Datenreduktion) nötig. Datei:Zeile —. offen.
+1. **C1** Neue Städte: Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Bratislava, Ljubljana, Zagreb, Tallinn, Riga, Helsinki, Palma, Málaga, Nizza, Bologna, Dubrovnik/Split, Marrakesch. Datei:Zeile —. Status: PR – Brüssel, Antwerpen, Zürich, Salzburg, Warschau, Palma, Málaga und Bologna liegen schon in `web/data/`. Ljubljana, Zagreb, Tallinn, Riga, Helsinki und Nizza standen schon auf der Wunschliste (`scripts/target-cities.json`); Bratislava, Dubrovnik, Split und Marrakesch sind neu vorgemerkt. Die Daten dieser zehn holt der nächtliche Abruf. [dc-task:1138445677]
+2. **C2** Hinweis zum Budget: Das Brotli-Budget liegt bei 1843 von 2500 KB. Es reicht für etwa 3 Städte. Danach ist R7-414 (Datenreduktion) nötig. Datei:Zeile —. [rejected: Zahl überholt. Das Budget liegt seit IDEEN 436 bei 7 000 000 Bytes (`scripts/check-data.mjs`), die 18 Städte belegen etwa 1,7 MB. Die Datenreduktion ist deshalb keine Voraussetzung für weitere Städte; reicht das Budget nicht, schreibt `prefetch-cities.mjs` die Datei nicht.] [dc-task:4010876845]
 
 ## D. Datenqualität
 
@@ -105,7 +105,7 @@ Legende:
 2. E2 und E3 (Injection und Datenabfluss) [x] schon in PR #276 (E2) und auf main (E3), kein eigener Code. [dc-task:4266374048]
 3. E4 (Namen im Teilen-Link) [x] schon in PR #276, kein eigener Code. [dc-task:3245833748]
 4. A4 (Erinnerung vor Ablauf der Stornierung) [x] schon auf main (siehe A4 oben), nur der veraltete Test lädt jetzt `retention.js`. [dc-task:2976641752]
-5. A2 („Seit deinem letzten Besuch“)
+5. A2 („Seit deinem letzten Besuch“) [x] schon auf main (siehe A2 oben: `sinceLastVisit` in `extras.js` für neue, günstigere und verschwundene Treffer, Zeile im Panel und an den Plaketten, Test `ext-f3-since`), kein eigener Code. [dc-task:3981294175]
 6. A9 (Entfernung und Top-POI im Panel) [x] schon auf main (siehe A9 oben: `areaLines` in `content-common.js`, Test `ext-a9-viertel-poi`), kein eigener Code. [dc-task:1432867470]
 7. A29 (Parser-Rückfälle gegen DOM-Änderungen) [x] schon auf main (siehe A29 oben: `ROOM_LINKS`, `kindFallback`, JSON-Rückfall in `parse.js`, Test `parse-fallback`), kein eigener Code. [dc-task:3129893215]
 8. A27 (Hinweise für weitere Sprachen) [x] schon auf main (siehe A27 oben: FR, ES, IT, NL, PL in `extension/hints.js`, Test `r9-hints-i18n`), kein eigener Code. [dc-task:4286598087]

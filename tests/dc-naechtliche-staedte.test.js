@@ -7,9 +7,11 @@ const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const norm = require('../shared/core.js').normCity;
 
-test('Wunschliste: zusammen mit den vorhandenen 51 Städte, Schreibweisen passen zur Suche', () => {
+test('Wunschliste: zusammen mit den vorhandenen 55 Städte, Schreibweisen passen zur Suche', () => {
   const targets = JSON.parse(read('scripts/target-cities.json')), list = JSON.parse(read('scripts/cities.json'));
-  assert.equal(new Set([...Object.keys(list), ...Object.keys(targets)]).size, 51);
+  assert.equal(new Set([...Object.keys(list), ...Object.keys(targets)]).size, 55);
+  // Städte aus Runde 8 (C1): vorhanden oder vorgemerkt
+  for (const k of 'brussel antwerpen zurich salzburg warschau bratislava ljubljana zagreb tallinn riga helsinki palma malaga nizza bologna dubrovnik split marrakesch'.split(' ')) assert.ok(k in list || k in targets, k);
   for (const [k, aliases] of Object.entries(targets)) { assert.match(k, /^[a-z]+$/); for (const a of aliases) assert.equal(norm(a), a); }
 });
 

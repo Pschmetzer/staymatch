@@ -146,7 +146,7 @@ export const EN = {
   lissabon: ['Lisbon', 'lisbon'], prag: ['Prague', 'prague'], rom: ['Rome', 'rome'], wien: ['Vienna', 'vienna'],
   warschau: ['Warsaw', 'warsaw'], brussel: ['Brussels', 'brussels'], zurich: ['Zurich', 'zurich'], antwerpen: ['Antwerp', 'antwerp'], malaga: ['Málaga', 'malaga'],
   munchen: ['Munich', 'munich'], koln: ['Cologne', 'cologne'], sevilla: ['Seville', 'seville'], florenz: ['Florence', 'florence'], venedig: ['Venice', 'venice'],
-  mailand: ['Milan', 'milan'], neapel: ['Naples', 'naples'], nizza: ['Nice', 'nice'], kopenhagen: ['Copenhagen', 'copenhagen'], krakau: ['Krakow', 'krakow'], athen: ['Athens', 'athens'],
+  mailand: ['Milan', 'milan'], neapel: ['Naples', 'naples'], nizza: ['Nice', 'nice'], kopenhagen: ['Copenhagen', 'copenhagen'], krakau: ['Krakow', 'krakow'], athen: ['Athens', 'athens'], marrakesch: ['Marrakesh', 'marrakesh'],
 };
 export const enName = (key, d) => (EN[key] ? EN[key][0] : d.city);
 export const enSlug = key => (EN[key] ? EN[key][1] : key);

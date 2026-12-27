@@ -1,5 +1,5 @@
 // Wählt die Städte für den nächtlichen Abruf (.github/workflows/prefetch-cities.yml) und gibt ihre Namen aus.
-// Erst die noch fehlenden aus scripts/target-cities.json (51 Städte zusammen mit den vorhandenen), dann die,
+// Erst die noch fehlenden aus scripts/target-cities.json (55 Städte zusammen mit den vorhandenen), dann die,
 // deren Daten älter als 60 Tage sind. Wenige je Nacht: die Overpass-Server sind freiwillig betrieben.
 import { readFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';

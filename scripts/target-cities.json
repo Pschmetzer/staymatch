@@ -1,4 +1,8 @@
 {
+  "bratislava": ["bratislava", "pressburg"],
+  "dubrovnik": ["dubrovnik"],
+  "split": ["split"],
+  "marrakesch": ["marrakesch", "marrakech", "marrakesh"],
   "munchen": ["munchen", "muenchen", "munich"],
   "hamburg": ["hamburg"],
   "koln": ["koln", "koeln", "cologne"],
