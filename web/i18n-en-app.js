@@ -19,7 +19,7 @@
     'Design: Dunkel (weiter zu System)': 'Theme: dark (next: system)',
     'Design: System (weiter zu Hell)': 'Theme: system (next: light)',
     'Nur Vornamen oder Spitznamen eintragen, der Link ist für alle lesbar.': 'Enter first names or nicknames only. Anyone with the link can read them.',
-    'Chillen': 'Chill spots',
+    'Chill': 'Chill spots',
     'Sightseeing': 'Sightseeing',
     'Essen': 'Food',
     'ÖPNV': 'Transit',

@@ -131,8 +131,8 @@ Ideen dazu:
 100. ✅ (Runde 4: max. 1500 Punkte) 🟠 POIs als Punkte auf der Karte (Bars rot, Parks grün …) ein-/ausschaltbar. (S)
 101. ✅ (Runde 4: Vergleichstabelle) 🟠 Vergleichsansicht: zwei Viertel nebeneinander. (S)
 102. [x] 🟠 Radar-/Spinnendiagramm pro Viertel (Party, Chill, Sights, Food, ÖPNV). (S) Status: PR, Netzdiagramm in den Details jeder Viertel-Karte [dc-task:0409126975]
-103. 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M)
-104. 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S)
+103. [x] 🟠 Fotos pro Viertel (Wikimedia Commons über Wikidata). (M) Status: PR, „Foto & Kurzinfo“ je Viertel: Bild zum Wikidata-Eintrag des Wikipedia-Artikels, mit Urheber und Lizenz; ohne passenden Artikel kein Foto (web/app-wiki.js) [dc-task:3208710111]
+104. [x] 🟠 Kurzbeschreibung pro Viertel (Wikipedia-Auszug). (S) Status: PR, erster Absatz des Wikipedia-Artikels (Seitensprache, sonst Englisch), gekürzt, mit Quelle und Lizenz (web/app-wiki.js) [dc-task:2687201977]
 105. [x] 🟠 „Highlights“ nach Kategorie gruppieren und verlinken (Google Maps/OSM). (S) Status: PR, gruppiert nach Kategorie mit Links zu OSM und Google Maps [dc-task:2422311416]
 106. [x] 🟠 Personen-Avatare/Emojis wählbar. (S) Status: PR, Emoji je Person wählbar (bei mehreren Reisenden) [dc-task:0232494342]
 107. [x] 🟠 Personen per Drag & Drop sortieren. (S) Status: PR, Griff zum Ziehen (Maus und Finger), Pfeiltasten als Tastaturweg [dc-task:4191960506]
@@ -696,10 +696,10 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 561. 🔴 `content.js:82`: ✕ entfernt das Panel, aber beim nächsten Blättern baut es sich wieder auf. „Für diese Seite geschlossen“ merken. (S)
 562. 🔴 `content.js:149`: Das Ausgrauen hängt am Text „👎“ in der Warnliste. Ändert jemand den Text oder übersetzt ihn, bricht es. Eigenes Feld `rank.disliked` nutzen. (S)
 563. 🔴 `content.js:30`: `minRating` ist die schlechteste gelikte Bewertung. Ein einziges 👍 bei 4,2 senkt die Schwelle für alles. Median nehmen. (S)
-564. 🔴 `rank.js:57`: Der Geschmacks-Preis teilt `totalPrice` durch die Nächte, auch wenn `totalPrice` schon ein Preis pro Nacht ist. Dann liegt er um den Faktor der Nächtezahl daneben. (S) [dc-task:2969884555] [x] Erledigt: schon auf main, `tasteScore` nimmt `perNight` und teilt nur Gesamtpreise durch die Nächte (Test in tests/rank.test.js).
-565. 🔴 `content.js:29`: Das Profil mittelt Preise über Währungen hinweg (€ und CHF zusammen). Je Währung getrennt rechnen. (S)
+564. [x] 🔴 `rank.js:57`: Der Geschmacks-Preis teilt `totalPrice` durch die Nächte, auch wenn `totalPrice` schon ein Preis pro Nacht ist. Dann liegt er um den Faktor der Nächtezahl daneben. (S) [dc-task:2969884555] Erledigt: schon auf main, `tasteScore` nimmt `perNight` und teilt nur Gesamtpreise durch die Nächte (Test in tests/rank.test.js).
+565. [x] 🔴 `content.js:29`: Das Profil mittelt Preise über Währungen hinweg (€ und CHF zusammen). Je Währung getrennt rechnen. (S) Status: erledigt, bereits auf main (rank.js buildTaste rechnet den Median je Währung, „EUR“ = „€“; Test tests/parse-rank-pool.test.js) [dc-task:0327494454]
 566. [x] 🔴 🧪 `parse.js:8`: `num` nimmt die erste Zahl. Aus „4 Nächte: 702 €“ wird 4 (nachgeprüft). Die Zahl direkt am Währungszeichen nehmen. (S) Status: erledigt, bereits auf main (num nimmt den Betrag am Währungszeichen; tests/parse.test.js prüft „4 Nächte: 702 €“) [dc-task:3372775307]
-567. 🔴 `parse.js:14`: `\$` erkennt „US$“, „A$“, „C$“ alle als „$“. Auf airbnb.com.au und .ca werden Dollar-Arten vermischt. (S)
+567. [x] 🔴 `parse.js:14`: `\$` erkennt „US$“, „A$“, „C$“ alle als „$“. Auf airbnb.com.au und .ca werden Dollar-Arten vermischt. (S) Status: PR (Code aus #375: ausgeschriebene US$/A$/C$ waren schon getrennt; neu: bloßes $ auf .com.au/.ca ist A$/CA$, Code dahinter zählt, AU$/C$ zusammengelegt) [dc-task:3516110570]
 568. 🔴 `parse.js:76`: Die Rückfall-Preiszeile für Karten ohne Seitenzustand (Seite 2, nach Kartenverschieben) sucht nur €/$/£/CHF. Auf .pl, .dk, .se und .no fehlt dort der Preis (zł, kr). `currency()` kennt beide schon. (S)
 569. 🔴 🔍 `parse.js:58`: „gesamt|total“ verpasst Niederländisch „totaal“ und Polnisch „łącznie“ (prüfen, ob Airbnb dort genau diese Wörter nutzt). Dort wird ein Gesamtpreis als Preis pro Nacht behandelt und mit der Nächtezahl multipliziert. (S)
 570. 🔴 🧪 `parse.js:20`: Sterne werden nur im Format „4,9 (12)“ erkannt. „4,9 · 12 Bewertungen“ ergibt nichts (nachgeprüft). 🔍 Welche Formate Airbnb gerade nutzt, prüfen. (S)
@@ -711,7 +711,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 576. 🔴 `rank.js:93`: Ist nur die Zahl der Schlafzimmer bekannt, steht „? Betten, 3 Schlafzimmer für 5“, und Schlafzimmer werden wie Betten gezählt. (S)
 577. 🟠 🧪 `scoring.js:14` **Designfrage Chill-Typ:** Chill ist der einzige Typ mit negativem Gewicht. Im idealen Chill-Viertel erreicht er 100, aber in jedem belebten Viertel liegt er sofort unten und wird fast immer zum „Minimum“, das 60 % der Wertung bestimmt. Gewollt? Wenn nicht: Abzug erst ab einer Schwelle (z. B. erst ab vielen Clubs) statt ab der ersten Bar. (S) (Status: PR – Analyse, keine Änderung am Verhalten: Der Abzug wirkt höchstens mit Gewicht |neg|/max(Wünsche,|neg|) = 50 %, nicht voll. Das eigentliche Gefälle kommt von der Wurzel-Normierung (`scoring.js:151`): schon ein Viertel mit 6 % des Party-Bezugswerts hat norm 0,22. Beispiel Chill-Profil (Chillen 1, Essen 0,5 …) bei sonst gleichen Werten: Party-Anteil 0 → 67, 0,1 → 64, 0,25 → 59, 0,5 → 50, 1 → 34. Chill ist auch nicht mehr der einzige Typ mit negativem Gewicht (Familie −0,8, Natur −0,3). Entscheidung beim Betreiber: so lassen, oder Abzug erst ab einer Schwelle der Normierung; Tests in `r5-scoring-property.test.js` müssten dann angepasst werden.)
 578. 🔴 `scoring.js:51`: `personScore` rundet, `groupScore` rechnet mit den gerundeten Werten weiter. Das erzeugt unnötige Gleichstände, und bei Gleichstand ist die Reihenfolge zufällig. Intern ungerundet rechnen, bei Gleichstand nach Durchschnitt sortieren. (S)
-579. 🔴 `scoring.js:79`: Der Such-Link geht immer auf airbnb.de. Nutzer in der Schweiz und in Österreich bekommen eine andere Währung und Domain. Domain aus der Browsersprache ableiten oder wählbar machen. (S)
+579. [x] 🔴 `scoring.js:79`: Der Such-Link geht immer auf airbnb.de. Nutzer in der Schweiz und in Österreich bekommen eine andere Währung und Domain. Domain aus der Browsersprache ableiten oder wählbar machen. (S) Status: PR (Code aus #375: die Region der Browsersprache wählt die Domain: AT, CH, GB, DE; sonst wie bisher Seitensprache und Reiseziel) [dc-task:1184067295]
 580. 🔴 `app.js:256`: Wer einen Teilen-Link öffnet, verliert ohne Rückfrage die eigene gespeicherte Gruppe (`save()` in Zeile 265). Vorher fragen oder als zweite Reise speichern. (S) Status: PR (eigene Gruppe wird vor dem Überschreiben als „Vorherige Gruppe“ gespeichert) [dc-task:4250241796]
 581. [x] 🔴 `app.js:58`: Der Knopf „Beispiel“ überschreibt die Gruppe ohne Rückfrage und ohne Rückgängig. (S) Status: erledigt, bereits auf main: „Beispiel“ bietet 15 Sekunden „Rückgängig“ (auch Strg+Z) und stellt die Gruppe wieder her (im Browser geprüft). [dc-task:3888677501]
 582. [x] 🔴 `app.js:262`: Daten aus dem Link werden ohne Datumsprüfung übernommen, und `syncMin()` wird nicht aufgerufen. Anreise in der Vergangenheit und Abreise vor Anreise sind so möglich. (S) Status: erledigt, bereits auf main (applyForm übernimmt nur gültige Daten ab heute, applyShared ruft syncMin auf) [dc-task:0454768893]
@@ -735,16 +735,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 600. [x] 🔴 `popup.js:80/90`: Der JSON-Export enthält die Reise, der Import übernimmt sie aber nicht. (S) Status: erledigt, bereits auf main (die volle Sicherung wird samt Reise importiert, wenn keine gespeichert ist; der bereinigte Export lässt Reisedaten bewusst weg; Test r8-popup-common) [dc-task:1125803015]
 601. [x] 🔴 `popup.js:92`: Der Import überschreibt vorhandene Einträge komplett. Eigene 👍 und Notizen sind dann weg. Zusammenführen (neuere gewinnen). (S) Status: erledigt, bereits auf main (applyImport/mergeListing in extension/import.js: eigene Stimme und Notiz bleiben, neuere gewinnen) [dc-task:3907202500]
 602. [x] 🔴 `popup.js:78`: `URL.createObjectURL` wird nie freigegeben. (S) Status: erledigt, bereits auf main (revokeObjectURL in popup.js, options.js und print.js) [dc-task:1552479409]
-603. 🔴 `popup.js:59`: Budget 0 wird als „? €“ angezeigt. (S)
-604. 🔴 `popup.html`: Kein `<title>`. Screenreader lesen nur „Erweiterung“. (S)
-605. 🔴 `content.js:184`: `break` beendet nur die innere Schleife. Ein späteres JSON-LD-Skript kann den Treffer überschreiben. (S)
-606. 🔴 🔍 `content.js:196`: Der Rückfall-Titel `document.title` enthält „ · Airbnb“ bzw. „- Airbnb“. Abschneiden. (S)
+603. [x] 🔴 `popup.js:59`: Budget 0 wird als „? €“ angezeigt. (S) Status: PR (Code aus #375: ohne Budget entfällt der Teil; mit Budget steht die Währung der Reise statt immer €) [dc-task:2285422356]
+604. [x] 🔴 `popup.html`: Kein `<title>`. Screenreader lesen nur „Erweiterung“. (S) Status: PR (Code aus #375: <title>StayMatch</title> in popup.html) [dc-task:4058643697]
+605. [x] 🔴 `content.js:184`: `break` beendet nur die innere Schleife. Ein späteres JSON-LD-Skript kann den Treffer überschreiben. (S) Status: erledigt, bereits auf main (content-listing.js roomData: eine Schleife, `if (ld) break`, der erste Treffer gilt; erneut geprüft) [dc-task:3173155970]
+606. [x] 🔴 🔍 `content.js:196`: Der Rückfall-Titel `document.title` enthält „ · Airbnb“ bzw. „- Airbnb“. Abschneiden. (S) Status: PR (Code aus #375: „- Airbnb“ wurde schon abgeschnitten, neu auch „ · Airbnb“) [dc-task:2725434222]
 607. 🔴 `app.html`: Keine `og:`-Tags. Der Teilen-Link zeigt auf `app.html` und hat in WhatsApp darum keine Vorschau, obwohl genau dieser Link in den Gruppenchat soll. (S) Status: erledigt, bereits auf main (og:-Tags und twitter:card in web/app.html) [dc-task:2807594827]
-608. 🔴 `app.html`: `<label>Gruppe</label>` gehört zu keinem Feld. `fieldset` + `legend` verwenden. (S)
+608. [x] 🔴 `app.html`: `<label>Gruppe</label>` gehört zu keinem Feld. `fieldset` + `legend` verwenden. (S) Status: erledigt, bereits auf main (web/app.html hat kein <label>Gruppe</label> mehr; die Reisenden stehen ohne verwaistes Label; erneut geprüft) [dc-task:2852662400]
 609. 🔴 `index.html`: Die Landingpage startet immer dunkel und ignoriert `prefers-color-scheme`. Erst die Systemeinstellung nehmen, dann die eigene Wahl. (S)
 610. 🔴 **Aus deinem Screenshot:** Bei ca. 900 px Fensterhöhe liegen die Hero-Knöpfe „Viertel finden →“ unter dem sichtbaren Bereich. Abstand oben und Schriftgröße der Überschrift verkleinern, damit der Knopf ohne Scrollen sichtbar ist. (S) Status: erledigt, bereits auf main (Hero-Knöpfe der Startseite enden bei 1440×900 bei ca. 604 px, gemessen) [dc-task:0602098887]
-611. 🔴 `deploy.sh`: Lädt hoch, ohne vorher die Tests laufen zu lassen. `node --test` davor. (S)
-612. 🔴 `scoring.js:5` vs. `scoring.js:14`: „Chillen“ bei den Kategorien, „Chill“ bei den Typen, „Essen“ vs. „Foodie“, „Sightseeing“ vs. „Sights“ auf der Landingpage. Einheitliche Begriffe. (S)
+611. [x] 🔴 `deploy.sh`: Lädt hoch, ohne vorher die Tests laufen zu lassen. `node --test` davor. (S) Status: erledigt, bereits auf main (scripts/deploy.sh bricht vor dem Hochladen bei Fehlern in npm test, also node --test, und npm run check ab) [dc-task:3646392159]
+612. [x] 🔴 `scoring.js:5` vs. `scoring.js:14`: „Chillen“ bei den Kategorien, „Chill“ bei den Typen, „Essen“ vs. „Foodie“, „Sightseeing“ vs. „Sights“ auf der Landingpage. Einheitliche Begriffe. (S) Status: PR; die Kategorie heißt wie der Typ „Chill“ (auch auf den Stadtseiten). „Sights“ steht nicht mehr auf der Landingpage. „Foodie“ (Typ, eine Person) und „Essen“ (Kategorie) bleiben bewusst getrennt wie „Party“ und „Barszene“ [dc-task:3702571347]
 613. [x] 🔴 `PRIVACY.md`: `sessionStorage` (`app.js:153`) wird nicht erwähnt. (S) Status: erledigt, bereits auf main: PRIVACY.md nennt `sessionStorage` als Rückfall für Stadtdaten (web/city-cache.js). [dc-task:0882393715]
 614. [x] 🔴 `KONZEPT.md`: Die Roadmap führt den Gruppen-Link noch als offen, er ist aber als Teilen-Link umgesetzt. (S) Status: erledigt, bereits auf main (Roadmap in KONZEPT.md führt den Teilen-Link als umgesetzt) [dc-task:0652329719]
 
@@ -758,8 +758,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 621. 🔍 Gibt es den Selektor `book-it-default` auf der Unterkunftsseite noch, und steht der Preis dort als „120 € Nacht“? (S)
 622. 🔍 Liefern Unterkunftsseiten noch JSON-LD mit `aggregateRating` und `geo`? (S)
 623. 🔍 Werden Bewertungen erst im Fenster nachgeladen? Dann stammen die Stichworte nur aus den ersten 6 Bewertungen. Das in der Anzeige sagen („aus 6 Bewertungen“). (S)
-624. 🔍 Wunschlisten-Seiten (`/wishlists/…`) zeigen dieselben Karten, aber das Plugin bewertet nur `/s/…`. Lohnt es sich, Wunschlisten mitzubewerten? (S)
-625. 🔍 Verdeckt das Panel unten rechts den Airbnb-Knopf „Karte anzeigen“ bei schmalen Fenstern? (S)
+624. [x] 🔍 Wunschlisten-Seiten (`/wishlists/…`) zeigen dieselben Karten, aber das Plugin bewertet nur `/s/…`. Lohnt es sich, Wunschlisten mitzubewerten? (S) Status: erledigt, bereits auf main (content-common.js behandelt /wishlists/<id> wie eine Trefferliste und bewertet sie) [dc-task:0374507514]
+625. [x] 🔍 Verdeckt das Panel unten rechts den Airbnb-Knopf „Karte anzeigen“ bei schmalen Fenstern? (S) Status: erledigt, bereits auf main (das Panel schiebt sich über feste und klebende Knöpfe in seiner Spalte, dodge in content-common.js; in Chromium mit nachgebautem Knopf bei 360 bis 1200 px geprüft, nicht auf echtem Airbnb) [dc-task:2537407653]
 626. 🔍 Liegt das Panel mit `z-index` 2147483647 über Airbnbs Kalender und Fotogalerie? Dann Panel ausblenden, solange ein Airbnb-Dialog offen ist. (S)
 
 ## D. Bewertungslogik 🟠
@@ -792,26 +792,26 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 653. ✅ 🟠 Plugin-Gewichte (35/25/20/15/5) mit der Gruppengröße ändern: Bei 8 Leuten zählen Betten mehr als bei 2. (S) Status: erledigt, bereits auf main (weightsFor in extension/rank.js: das Betten-Gewicht wächst mit der Gruppe, 0,08 bis 2 Personen, 0,15 ab 4, 0,22 ab 6; per Test gesichert) [dc-task:1150384198]
 
 ## E. Viertel-Finder: Bedienung 🟠
-654. 🟠 Letztes Ergebnis nach dem Neuladen wiederherstellen (aus dem Zwischenspeicher, ohne neue Abfrage). (S)
-655. 🟠 Typ-Auswahl als Emoji-Knöpfe statt Auswahlliste, auf dem Handy viel schneller. (S)
-656. 🟠 Kurz erklären, was jeder Typ bedeutet („Party = Bars, Clubs; stört sich an nichts“). (S)
-657. 🟠 Doppelte Namen verhindern oder nummerieren. (S)
-658. 🟠 Gruppe aus Text einfügen: „Lena party, Tom chill, Mia sights“ → fertige Gruppe. (S)
-659. 🟠 „Neue Reise“-Knopf, der alles zurücksetzt. (S)
-660. 🟠 Zeitraum-Schnellwahl: Wochenende, 3, 5, 7 Nächte. (S)
-661. 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S)
-662. 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S)
-663. 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S)
+654. [x] 🟠 Letztes Ergebnis nach dem Neuladen wiederherstellen (aus dem Zwischenspeicher, ohne neue Abfrage). (S) Status: PR; die zuletzt gesuchte Stadt erscheint nach dem Neuladen wieder, aus den Vorab-Dateien oder dem Zwischenspeicher im Browser [dc-task:1746329108]
+655. [x] 🟠 Typ-Auswahl als Emoji-Knöpfe statt Auswahlliste, auf dem Handy viel schneller. (S) Status: PR; Emoji-Knöpfe je Person (Radiogruppe, Pfeiltasten), der Name des gewählten Typs steht darunter [dc-task:3568041054]
+656. [x] 🟠 Kurz erklären, was jeder Typ bedeutet („Party = Bars, Clubs; stört sich an nichts“). (S) Status: erledigt, bereits auf main: je Person eine Kurzbeschreibung des Typs (TYPE_D in web/app.js) samt Gewichten, dazu „Was bedeuten die Typen?“ [dc-task:4138923706]
+657. [x] 🟠 Doppelte Namen verhindern oder nummerieren. (S) Status: PR; gleiche Namen werden beim Tippen, Hinzufügen und Einfügen nummeriert („Lena 2“) [dc-task:4171333526]
+658. [x] 🟠 Gruppe aus Text einfügen: „Lena party, Tom chill, Mia sights“ → fertige Gruppe. (S) Status: erledigt, bereits auf main: „Reisende aus Text einfügen“ (SM.parseGroup, siehe auch 940) [dc-task:0426840419]
+659. [x] 🟠 „Neue Reise“-Knopf, der alles zurücksetzt. (S) Status: erledigt, bereits auf main: Knopf „Neu beginnen (Favoriten bleiben)“ setzt nach Rückfrage alles zurück (#restart, R6-295) [dc-task:0250271550]
+660. [x] 🟠 Zeitraum-Schnellwahl: Wochenende, 3, 5, 7 Nächte. (S) Status: PR; vier Knöpfe unter den Datumsfeldern (Wochenende Fr–So, 3, 5, 7 Nächte) [dc-task:2672718959]
+661. [rejected: HTML hat kein natives Zeitraum-Feld, ein selbstgebauter Kalender wäre auf dem Handy, mit Tastatur und Screenreader schlechter als die zwei Datumsfelder; den schnellen Zeitraum liefert die Schnellwahl (660)] 🟠 Ein Kalender mit Zeitraum statt zwei Datumsfeldern. (S) [dc-task:4107016960]
+662. [x] 🟠 Zuletzt gesuchte Städte als Chips unter dem Stadtfeld. (S) Status: PR; bis zu fünf zuletzt gesuchte Städte als Chips unter dem Stadtfeld, nur im Browser gespeichert [dc-task:2132586087]
+663. [x] 🟠 Budget mit Tausendertrennzeichen anzeigen, € im Feld. (S) Status: PR; Budget-Feld zeigt Tausendertrennzeichen und das Währungszeichen [dc-task:1643709616]
 664. 🟠 Ganzes Formular als `<form>`: Enter in jedem Feld startet die Suche. (S)
 665. 🟠 Fehlermeldung mit Knopf „Nochmal versuchen“. (S)
-666. 🟠 Nach der Suche auf dem Handy automatisch zu den Ergebnissen scrollen. (S)
-667. 🟠 Auf dem Handy den „Suchen“-Knopf unten festhalten. (S)
-668. 🟠 Tab-Titel zeigt „✓ Ergebnis da“, wenn die Suche im Hintergrund-Tab fertig wird. (S)
-669. 🟠 Optional eine Browser-Benachrichtigung, wenn eine lange Suche fertig ist. (S)
+666. [x] 🟠 Nach der Suche auf dem Handy automatisch zu den Ergebnissen scrollen. (S) Status: PR; das Scrollen gab es schon, am Handy verdeckte aber der umbrechende Kopf die Zusammenfassung (web/app-suche.js) [dc-task:1039965136]
+667. [x] 🟠 Auf dem Handy den „Suchen“-Knopf unten festhalten. (S) Status: erledigt, bereits auf main (.stickybar hält den Suchknopf unten, bei 390 px im Browser geprüft) [dc-task:0317494378]
+668. [x] 🟠 Tab-Titel zeigt „✓ Ergebnis da“, wenn die Suche im Hintergrund-Tab fertig wird. (S) Status: PR (web/app-suche.js) [dc-task:1322627277]
+669. [x] 🟠 Optional eine Browser-Benachrichtigung, wenn eine lange Suche fertig ist. (S) Status: PR; Häkchen in der Ladeanzeige, benachrichtigt nur bei Suchen ab 10 s im Hintergrund-Tab [dc-task:3359839785]
 670. [x] 🟠 Hinweis auf die Grenze: Nur rund 16 × 16 km um das Zentrum werden bewertet (`app.js:71`). Außenbezirke fehlen. Den Ausschnitt auf der Karte einzeichnen. (S) Status: erledigt, bereits auf main: drawBBox() in web/app.js zeichnet die ausgewertete Fläche gestrichelt, die Legende erklärt sie (im Browser geprüft). [dc-task:3736355811]
-671. 🟠 Legende für die Karte (rot = Platz 1, grau = Rest, Radius). (S)
-672. 🟠 Personen-Chips nach Wert sortieren und das Typ-Emoji davorsetzen. (S)
-673. 🟠 „Warum nicht X?“: eigenes Wunschviertel eingeben und Platz sowie Werte sehen. (S)
+671. [x] 🟠 Legende für die Karte (rot = Platz 1, grau = Rest, Radius). (S) Status: erledigt, bereits auf main (Legende unter der Karte: Platz 1 farbig, kleine Punkte, ausgewertete Fläche, Zentrum, Radius) [dc-task:0635016000]
+672. [x] 🟠 Personen-Chips nach Wert sortieren und das Typ-Emoji davorsetzen. (S) Status: PR (unzufriedenste Person zuerst, Typ-Emoji vor dem Namen) [dc-task:3552964244]
+673. [x] 🟠 „Warum nicht X?“: eigenes Wunschviertel eingeben und Platz sowie Werte sehen. (S) Status: PR (Feld unter der Ergebnisliste, web/app-why.js; im Browser mit den Barcelona-Daten geprüft) [dc-task:2159556882]
 674. 🟠 Ausgefilterte Viertel (zu wenige Orte) auf Wunsch zeigen, mit Hinweis „wenig Daten“. (S)
 675. 🟠 Ein Airbnb-Link über alle Top-3-Viertel zusammen (ein Kartenausschnitt). (S)
 676. 🟠 „Top 3 in Tabs öffnen“. (S)
