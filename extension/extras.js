@@ -372,6 +372,21 @@
   ];
   const quietSigns = t => QUIET_SIGNS.filter(([, re]) => present(t, re)).map(([id]) => id);
 
+  // I-296: Lärmquellen der Lage laut Beschreibung. „an der Hauptstraße“ zählt nur mit Bezug zur Unterkunft, nicht „Läden an der Hauptstraße“.
+  const NOISE_SPOTS = [
+    ['road', /(?:wohnung|apartment|unterkunft|haus|studio|zimmer|schlafzimmer|fenster|liegt|gelegen|befindet sich)[^.!?\n]{0,40}?(?<!nicht )(?<![\p{L}])(?:an|zu|zur) (?:(?:einer|der) )?(?:(?:viel ?befahrenen|belebten|großen|lauten) )?(?:haupt(?:verkehrs)?straße\b|viel ?befahrenen straße)|(?:apartment|flat|room|bedroom|house|studio|windows?|located|situated|overlooks|faces)[^.!?\n]{0,40}?(?<!not )(?:on|facing|overlooking|overlooks|faces) (?:a |the )?(?:main|busy) (?:road|street)/iu],
+    ['bar', /(?<![\p{L}])(?<!nicht )(?:direkt )?über (?:einer|der|einem|dem|unserer|unserem) (?:bar\b|kneipe|restaurant|club\b|nachtclub|disco|diskothek|pub\b)|(?:apartment|flat|room|studio|located|situated)[^.!?\n]{0,30}?(?<!not )above (?:a|the|our) (?:bar|pub|restaurant|club|nightclub)\b/iu],
+    ['nightlife', /(?:mitten )?im (?:ausgeh|party|kneipen)viertel|in the (?:heart|middle) of the (?:nightlife|party district)/i],
+  ];
+  const noiseSpots = t => NOISE_SPOTS.filter(([, re]) => present(t, re)).map(([id]) => id);
+
+  // I-298: im Inserat genanntes WLAN-Tempo („WLAN 250 Mbit/s“, „1 Gbit“) in Mbit/s; nicht genannt = null. MB/s (Megabyte) zählt nicht.
+  function wifiMbps(t) {
+    const m = S(t).match(/(?<![\d.,])(\d{1,4})(?:[.,]\d+)?\s*(g|m)(?:bit(?:\/s|ps)?|bps|egabits?)(?![\p{L}])/iu);
+    return m ? +m[1] * (m[2].toLowerCase() === 'g' ? 1000 : 1) || null : null;
+  }
+  const SLOW_WIFI = 25; // darunter wird Videotelefonie zu zweit eng (grobe Faustregel)
+
   const ATTIC = /dachgeschoss|dachwohnung|\battic\b|top[- ]floor|sous les toits|\bático\b|mansarda/i; // R7-637
 
   // ---------- Alles auf einmal für die Unterkunftsseite ----------
@@ -390,7 +405,7 @@
       notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)), smokingOutside: SMOKING_OUTSIDE.test(S(sec.rules)),
       petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
-      amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc), quiet: quietSigns(sec.desc), attic: present(sec.desc, ATTIC),
+      amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc), quiet: quietSigns(sec.desc), noise: noiseSpots(sec.desc), wifiMbps: wifiMbps([sec.amen, sec.desc].map(S).join('\n')), attic: present(sec.desc, ATTIC),
       basement: new RegExp(hintsApi().BASEMENT, 'i').test(S(sec.desc)), // R7-593
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
     };
@@ -493,6 +508,14 @@
     if (gap) warn.push(tr('extras.couples.' + gap));
     if (x.bedWidth && people === 2 && x.bedWidth <= 140) info.push(tr('extras.bedWidth', { w: x.bedWidth }));
     if (x.area && people) { const pp = x.area / people; (pp < 10 ? warn : info).push(tr(pp < 10 ? 'extras.areaTight' : 'extras.area', { area: x.area, pp: sep(pp, 0) })); }
+    // Lage: wer „ruhig“ wünscht, bekommt eine Warnung, sonst nur ein Hinweis
+    for (const id of x.noise || []) ((ctx.wishes || []).includes('quiet') ? warn : info).push(tr('extras.noise.' + id));
+    // WLAN-Tempo: nur wenn das Inserat eine Zahl nennt
+    if (x.wifiMbps) {
+      const remote = ['wifi', 'workspace'].some(k => (ctx.wishes || []).includes(k)), n = x.wifiMbps;
+      if (remote && n < SLOW_WIFI) warn.push(tr('extras.wifi.slow', { n }));
+      else (remote && n >= 100 ? plus : info).push(tr('extras.wifi.speed', { n }));
+    }
     if (x.floor && !x.floor.ground && x.floor.floor >= 2 && !f.elevator) info.push(tr('extras.floor', { floor: x.floor.floor }));
     if (x.floor?.ground) plus.push(tr('extras.ground'));
     // R7-593: Souterrain ist für lange Arbeitstage eine Warnung, sonst nur ein Hinweis
@@ -809,6 +832,30 @@
     if (+u.searchParams.get('min_bedrooms') >= need) return null;
     u.searchParams.set('min_bedrooms', String(need));
     return { url: u.href, text: tr('extras.filter', { need, bad }) };
+  }
+  // IDEEN 827: Plan B. Sucht man im Top-Viertel des Viertel-Finders und liegen dort kaum Unterkünfte im Budget,
+  // gibt es denselben Suchlink mit dem Kartenausschnitt um Platz 2. areas: Viertel der Reise, bestes zuerst.
+  const PLANB_MIN = 3, PLANB_NEAR_M = 1200, PLANB_HALF_M = 900;
+  function planB(url, list, ctx = {}) {
+    const [first, second] = (ctx.areas || []).filter(a => a && Number.isFinite(a.lat) && Number.isFinite(a.lon) && a.name);
+    if (!second || !(R().effectiveBudget(ctx) || ctx.budgetPerNight) || !list.length) return null;
+    let u; try { u = new URL(url); } catch { return null; }
+    if (!/^\/s\//.test(u.pathname)) return null;
+    const q = u.searchParams, num = k => (q.get(k) ? Number(q.get(k)) : NaN);
+    const lat = (num('ne_lat') + num('sw_lat')) / 2, lon = (num('ne_lng') + num('sw_lng')) / 2;
+    const inFirst = list.filter(l => l.rank.area?.name === first.name);
+    // Ohne Kartenausschnitt in der Adresse: die meisten Karten liegen im Top-Viertel
+    const there = Number.isFinite(lat) && Number.isFinite(lon) ? globalThis.StayMatchCore.distM({ lat, lon }, first) <= PLANB_NEAR_M : inFirst.length * 2 > list.length;
+    if (!there) return null;
+    const fit = inFirst.filter(l => !l.rank.disliked && !l.rank.twinOf && l.rank.parts.price != null && l.rank.parts.price >= R().PRICE_OK).length;
+    // ohne einen einzigen bekannten Preis lässt sich nichts behaupten
+    if (fit >= PLANB_MIN || !list.some(l => l.rank.parts.price != null)) return null;
+    const dLat = PLANB_HALF_M / 111320, dLon = PLANB_HALF_M / (111320 * Math.cos(second.lat * Math.PI / 180));
+    for (const k of ['items_offset', 'cursor', 'pagination_search', 'bbox', 'center_lat', 'center_lng', 'zoom', 'zoom_level', 'place_id', 'federated_search_session_id']) q.delete(k);
+    q.set('ne_lat', (second.lat + dLat).toFixed(5)); q.set('ne_lng', (second.lon + dLon).toFixed(5));
+    q.set('sw_lat', (second.lat - dLat).toFixed(5)); q.set('sw_lng', (second.lon - dLon).toFixed(5));
+    q.set('search_by_map', 'true');
+    return { url: u.href, first: first.name, second: second.name, fit };
   }
   // Allein reisen: gut bewertetes Privatzimmer als günstige Alternative zur ganzen Wohnung
   function soloAlternative(list, top, ctx = {}) {
@@ -1170,11 +1217,11 @@
   root.StayMatchExtras = {
     claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, locationClaim, hostReviewCount, hostRating, cancelTradeoff, lastYear,
     linkCheck, friendIds, tripsText, storageSummary,
-    priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
+    priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, planB, soloAlternative, outlierPick, stopPaging, mapCorner,
     budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
     advanceText, parseStays, payBy,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
-    roomExtras, roomNotes, plugInfo, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
+    roomExtras, noiseSpots, wifiMbps, roomNotes, plugInfo, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

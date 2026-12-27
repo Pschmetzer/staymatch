@@ -19,7 +19,8 @@ try { ({ JSDOM } = require('jsdom')); } catch {}
 test('Keine Alt-Domain staymatch-tau in Seiten, Texten und XML unter web/', () => {
   // Bewusste Ausnahme: web/core.js (Kopie von shared/core.js) hält APP_URL und Bridge-Origins der Extension.
   const files = walk(web).filter((f) => /\.(html|txt|xml|json)$/.test(f) && !f.includes(`${path.sep}data${path.sep}`));
-  for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').includes('staymatch-tau'), `${path.relative(root, f)} nennt noch staymatch-tau`);
+  // vercel.json darf sie nur als Host-Bedingung nennen (noindex, R7-264)
+  for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').replaceAll('{"type": "host", "value": "staymatch-tau.vercel.app"}', '').includes('staymatch-tau'), `${path.relative(root, f)} nennt noch staymatch-tau`);
 });
 
 test('security.txt: Canonical zeigt auf staymatch.pro', () => {
@@ -140,7 +141,7 @@ test('CSP erlaubt jede Fremdadresse, die Viertel-Finder und Kern abfragen', () =
 });
 
 test('vercel.json: Umleitungen zeigen auf vorhandene Seiten', () => {
-  for (const r of vercel.redirects) {
+  for (const r of vercel.redirects.filter((x) => !x.has)) { // Host-Weiterleitung (www) prüft infra.test.js
     const p = r.destination.split('#')[0].replace(/^\//, '');
     const f = p === '' ? 'index.html' : fs.existsSync(path.join(web, p)) ? p : p + '.html';
     assert.ok(fs.existsSync(path.join(web, f)), `${r.source} → ${r.destination}: Ziel fehlt`);
