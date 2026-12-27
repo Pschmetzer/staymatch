@@ -88,7 +88,9 @@ if (existsSync(sw)) {
   // Leaflet lädt app.html erst per Skript nach; gehört trotzdem in die Offline-Liste
   for (const l of ['/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css']) shell.add(l);
   const list = [...shell].sort();
-  const build = hash(list.join('\n') + list.filter((u) => u.includes('?v=')).join() + hash(readFileSync(join(OUT, 'app.html'))) + hash(enHtml));
+  // R5-155: Leaflet und Schriften tragen keinen Hash im Namen. Ihr Inhalt zählt mit, sonst bliebe nach einem Update die alte Kopie im Offline-Speicher.
+  const fixed = list.filter((u) => /^\/(vendor|fonts)\//.test(u)).map((u) => hash(readFileSync(join(OUT, u)))).join();
+  const build = hash(list.join('\n') + list.filter((u) => u.includes('?v=')).join() + fixed + hash(readFileSync(join(OUT, 'app.html'))) + hash(enHtml));
   const src = readFileSync(sw, 'utf8')
     .replace("/*BUILD*/'dev'", JSON.stringify(build))
     .replace('/*SHELL*/[]', JSON.stringify(list));

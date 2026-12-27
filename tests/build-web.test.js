@@ -47,3 +47,20 @@ test('Build: vollständig, minifiziert, Verweise mit ?v=, Daten-Index gehasht', 
   }
   fs.rmSync(out, { recursive: true, force: true });
 });
+
+// R5-155: ohne Hash im Dateinamen muss ein Leaflet-Update den Service Worker erneuern, sonst erreicht es installierte Apps nie
+test('Build: geänderte Leaflet-Datei ändert die Service-Worker-Version', { skip: !hasEsbuild && 'esbuild fehlt (npm ci --prefix tests)' }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-vendor-'));
+  for (const d of ['web', 'scripts', 'shared', 'extension']) fs.cpSync(path.join(root, d), path.join(tmp, d), { recursive: true });
+  fs.mkdirSync(path.join(tmp, 'tests'));
+  fs.symlinkSync(path.join(__dirname, 'node_modules'), path.join(tmp, 'tests', 'node_modules'));
+  const sw = () => {
+    const r = spawnSync(process.execPath, [path.join(tmp, 'scripts', 'build-web.mjs')], { env: { ...process.env, OUT: path.join(tmp, 'dist') }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    return fs.readFileSync(path.join(tmp, 'dist', 'sw.js'), 'utf8');
+  };
+  const before = sw();
+  fs.appendFileSync(path.join(tmp, 'web', 'vendor', 'leaflet', 'leaflet.css'), '\n.neu{color:red}\n');
+  assert.notEqual(sw(), before);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
