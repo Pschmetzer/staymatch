@@ -554,7 +554,7 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 454. [x] 🟠 Interaktive Mini-Demo auf der Seite: drei Personen anklicken, Ranking ändert sich live (ohne Netz, mit eingebauten Beispieldaten). (M) Status: PR (Abschnitt „Warum fair?“, DE und EN: drei Personen an- und abwählen, drei Beispielviertel sortieren sich sofort neu) [dc-task:1393709743]
 455. ✅ 🟠 `og:image` und Twitter-Karte für schöne Vorschau in WhatsApp und Instagram. Fehlt derzeit komplett. (S) Status: erledigt, bereits auf main (og:image, og:image:width/height und Twitter-Karte stehen in web/index.html und web/en.html, Bild web/og.jpg) [dc-task:3623443573]
 456. [x] 🟡 (teils: robots.txt und sitemap.xml da, canonical fehlt) 🟠 `<link rel="canonical">`, `sitemap.xml`, `robots.txt`. (S) Status: erledigt, bereits auf main (jede indexierbare Seite hat canonical; ohne sind nur 404, shortlist und widget, alle noindex; web/sitemap.xml und web/robots.txt sind da) [dc-task:3261376456]
-457. 🟠 Strukturierte Daten (`SoftwareApplication`) für Suchmaschinen. (S)
+457. [x] 🟠 Strukturierte Daten (`SoftwareApplication`) für Suchmaschinen. (S) Status: erledigt, bereits auf main (JSON-LD SoftwareApplication in web/index.html und web/en.html) [dc-task:0788183755]
 458. 🟠 Englische Version (`/en`) mit `hreflang`. (M)
 459. [x] 🟠 Eigene Domain (z. B. staymatch.app), danach Weiterleitung der Vercel-Adresse. (S) Status: PR (staymatch.pro ist die eigene Domain; die alte Vercel-Adresse bekommt noindex statt einer Umleitung, so in ENTSCHEIDUNGEN-runde7 Punkt 3, weil gespeicherte Daten am alten Ursprung hängen) [dc-task:3262825966]
 460. ✅ 🟠 Saubere Adressen: `/app` statt `/app.html` per `cleanUrls`. (S)
