@@ -23,6 +23,7 @@
       areas: list(t.areas, 300, a => a && typeof a === 'object' && num(a.total, 0, 100) !== undefined ? Object.fromEntries(Object.entries({
         name: str(a.name, 80), lat: num(a.lat, -90, 90), lon: num(a.lon, -180, 180),
         total: num(a.total, 0, 100), min: num(a.min, 0, 100), minName: str(a.minName, 40),
+        spots: list(a.spots, 6, s => s && typeof s === 'object' && ['party', 'chill', 'sights'].includes(s.k) && str(s.name, 60) && num(s.lat, -90, 90) !== undefined && num(s.lon, -180, 180) !== undefined ? { k: s.k, name: str(s.name, 60), lat: +s.lat, lon: +s.lon } : undefined),
         poi: str(a.poi, 60), poiM: num(a.poiM, 0, 5000),
         // A10: Wertung je Mitreisendem, gleiche Reihenfolge wie people; ungültige Einträge → ganze Liste verworfen
         scores: Array.isArray(a.scores) && a.scores.length <= 30 && a.scores.every(x => num(x, 0, 100) !== undefined) ? a.scores.map(Number) : undefined,

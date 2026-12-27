@@ -2,6 +2,9 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'OpenStreetMap kennt hier keine Viertel: Wir vergleichen Felder von 1 × 1 km.': 'OpenStreetMap lists no neighbourhoods here, so we compare squares of 1 × 1 km.',
+    'Rund um {name}': 'Around {name}', 'Ortsmitte': 'Town centre', '{dir}, {n} km vom Zentrum': '{dir}, {n} km from the centre',
+    'Osten': 'East', 'Nordosten': 'North-east', 'Norden': 'North', 'Nordwesten': 'North-west', 'Westen': 'West', 'Südwesten': 'South-west', 'Süden': 'South', 'Südosten': 'South-east',
     'Grundwert': 'Base value',
     'Profil des Viertels: {list}': 'Neighbourhood profile: {list}',
     'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
