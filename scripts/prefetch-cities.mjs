@@ -47,19 +47,34 @@ const readJson = async (u, d) => JSON.parse(await readFile(u, 'utf8').catch(() =
 async function writeAtomic(u, text) { const tmp = new URL(u.href + '.tmp'); await writeFile(tmp, text); await rename(tmp, u); }
 
 // Wie die App: bis zu 5 Treffer, nur Reiseziele (keine Straße, kein Land), StayMatch.placeChoices wählt; Vorabladen nimmt den ersten und warnt bei mehreren
+// Netzfehler, Zeitüberschreitung, kaputtes JSON, 429 und 5xx werden wiederholt (Pause wächst: 10, 20, 30, 40 s).
+// „Nicht gefunden“ und andere 4xx ändern sich nicht durch Warten: sofort abbrechen.
+const GEOCODE_TRIES = 5;
 async function geocode(city) {
-  for (let i = 0; i < 3; i++) {
-    const r = await fetch(C.nominatimUrl(city, 'de', 5), { headers: { 'User-Agent': UA } });
-    if (r.ok) {
-      const choices = SM.placeChoices(await r.json(), 4, SM.isDestination);
+  let last;
+  for (let i = 1; i <= GEOCODE_TRIES; i++) {
+    let found;
+    try {
+      const r = await fetch(C.nominatimUrl(city, 'de', 5), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+      if (r.ok) found = await r.json();
+      else if (r.status === 408 || r.status === 429 || r.status >= 500) last = `Status ${r.status}`;
+      else throw Object.assign(new Error(`Nominatim antwortet ${r.status}`), { final: true });
+    } catch (e) {
+      if (e.final) throw e;
+      last = e.message;
+    }
+    if (found !== undefined) {
+      const choices = SM.placeChoices(found, 4, SM.isDestination);
       if (!choices.length) throw new Error('nicht gefunden: ' + city);
       if (choices.length > 1) console.warn(`  Hinweis: ${choices.length} Orte für „${city}“, nehme ${choices[0].display_name}`);
       return C.geoFromNominatim(choices[0]);
     }
-    console.warn(`  Nominatim antwortet ${r.status}, neuer Versuch in 10 s`);
-    await sleep(10000);
+    if (i < GEOCODE_TRIES) {
+      console.warn(`  Nominatim: ${last}, neuer Versuch in ${i * 10} s`);
+      await sleep(i * 10000);
+    }
   }
-  throw new Error('Nominatim nicht erreichbar (mehrfach Fehlerstatus)');
+  throw new Error(`Nominatim nicht erreichbar (${GEOCODE_TRIES} Versuche, zuletzt: ${last})`);
 }
 
 async function overpass(bbox) {
