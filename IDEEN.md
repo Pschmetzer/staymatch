@@ -972,7 +972,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## Q. Wachstum 📈
 809. [x] 🟢 Zielgruppe Erasmus und Studierendenreisen (ESN-Gruppen). (S) Status: PR, „Besondere Gruppenreise“ → Erasmus (`web/app-anlass.js`): Gewichte, Aufteilung auf Unterkünfte, ESN-Link [dc-task:2526703348]
-810. 🟢 Hochzeitsgäste: Unterkünfte für Gäste rund um die Location. Der Ort ist die Location statt eines Viertels. (M)
+810. [x] 🟢 Hochzeitsgäste: Unterkünfte für Gäste rund um die Location. Der Ort ist die Location statt eines Viertels. (M) Status: PR, Reiseart „Hochzeit“: Location eingeben, Airbnb-Suche rund um sie (Umkreis wählbar), Link für die Einladung [dc-task:0738658881]
 811. 🟢 Festival-Besucher: Viertel mit guter Anbindung ans Gelände. (M)
 812. 🟢 Auswärtsfahrten von Fans: Viertel mit Stadion-Anbindung und Kneipen. (S)
 813. 🟢 Abschlussfahrten und Vereinsreisen. (S)

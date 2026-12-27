@@ -27,3 +27,27 @@ test('Erasmus: Gewichte für alle, Aufteilung auf Unterkünfte mit Airbnb-Links'
   assert.deepEqual(w.errors, []);
   w.close();
 });
+
+// Nachgestellte Ortssuche und Overpass (kein Netz)
+const net = (venue, overpass) => async u => {
+  if (u.startsWith('https://nominatim.') && /Arena|Schloss/.test(decodeURIComponent(u))) return { ok: true, status: 200, json: async () => [venue] };
+  if (overpass && u.includes('/api/interpreter')) return { ok: true, status: 200, json: async () => overpass() };
+  return undefined;
+};
+
+test('Hochzeit: Airbnb-Suche rund um die Location, ohne vorherige Viertelsuche', { skip }, async () => {
+  const w = boot({ fetch: net({ lat: '41.40', lon: '2.15', display_name: 'Schloss Beispiel, Carrer X, Barcelona, Spanien' }) }), $ = id => w.document.getElementById(id);
+  pick(w, 'wedding');
+  $('trPlace').value = 'Schloss Beispiel';
+  $('trFind').click();
+  await H.until(() => $('trStay'));
+  const url = new URL($('trStay').href);
+  assert.match(url.hostname, /airbnb/);
+  assert.equal(url.searchParams.get('adults'), '2');
+  assert.ok(Math.abs(+url.searchParams.get('ne_lat') - 41.40 - 3000 / 111320) < 1e-4);
+  $('trRadius').value = '8000';
+  $('trRadius').onchange();
+  assert.ok(Math.abs(+new URL($('trStay').href).searchParams.get('ne_lat') - 41.40 - 8000 / 111320) < 1e-4);
+  assert.deepEqual(w.errors, []);
+  w.close();
+});

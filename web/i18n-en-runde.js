@@ -95,3 +95,26 @@
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
 })(typeof window !== 'undefined' ? window : globalThis);
+// Ort statt Viertel und Hochzeit (IDEEN 810)
+(function (root) {
+  const I = root.StayMatchI18n || require('./i18n.js');
+  const en = {
+    'Suche den Ort …': 'Looking up the place …',
+    'Gefunden: {name}': 'Found: {name}',
+    'Ort nicht gefunden. Versuch es mit Straße und Stadt.': 'Place not found. Try the street and town.',
+    'Die Ortssuche ist gerade nicht erreichbar. Bitte gleich nochmal versuchen.': 'The place search is unavailable right now. Please try again shortly.',
+    'Ort suchen': 'Find place',
+    'Hochzeit: Unterkünfte für Gäste': 'Wedding: places for guests',
+    'Kein Viertel nötig: die Suche liegt direkt rund um die Location.': 'No area needed: the search sits right around the venue.',
+    'bis {km} km': 'up to {km} km',
+    '✅ Kopiert': '✅ Copied',
+    'Link für die Einladung kopieren': 'Copy link for the invitation',
+    'Unterkünfte rund um {name} bei Airbnb ↗': 'Places around {name} on Airbnb ↗',
+    'Umkreis': 'Radius',
+    'Gäste je Buchung': 'Guests per booking',
+    'Location der Feier': 'Venue of the celebration',
+    'Reisedaten und Währung kommen aus dem Formular oben.': 'Dates and currency come from the form above.',
+  };
+  I.add('en', en);
+  if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
+})(typeof window !== 'undefined' ? window : globalThis);
