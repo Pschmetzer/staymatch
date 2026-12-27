@@ -79,8 +79,24 @@
       }).catch(() => {});
     } catch {}
   }
+  // Preisniveau je Viertel (IDEEN 434): Nachtpreise aus deinen Suchseiten (gerundete Lage, keine Titel, keine IDs) an die Website geben
+  function prices() {
+    try {
+      Promise.resolve(chrome.storage.local.get('areaPrices')).then(r => {
+        const list = Object.values(r?.areaPrices || {}).filter(Array.isArray).slice(-600)
+          .map(([la, lo, p, c]) => [num(la, -90, 90), num(lo, -180, 180), num(p, 1, 1e7), str(c, 4)])
+          .filter(e => e.every(x => x !== undefined));
+        const json = list.length ? JSON.stringify(list) : null;
+        if (json === localStorage.getItem('sm_prices')) return;
+        if (json) localStorage.setItem('sm_prices', json); else localStorage.removeItem('sm_prices');
+        window.dispatchEvent(new Event('staymatch:prices'));
+      }).catch(() => {});
+    } catch {}
+  }
   sync();
   visited();
+  prices();
+  window.addEventListener('staymatch:trip', prices);
   window.addEventListener('staymatch:fresh', visited);
   window.addEventListener('staymatch:trip', sync); // Web-App feuert das nach jeder Suche
   // R7: in einem anderen Tab der Web-App gerechnet → kommt als storage-Event an
