@@ -47,7 +47,7 @@ test('Erklärung: was fehlt oder stört', () => {
   const norm = { party: 0.9, chill: 0.1, sights: 0.5, food: 0.5, transit: 0.5 };
   const counts = { party: 90, chill: 2, sights: 10, food: 20, transit: 5 };
   const missing = SM.weakness(norm, counts, SM.PRESETS.nature.w);
-  assert.equal(missing.kind, 'missing'); assert.match(missing.label, /Chillen/);
+  assert.equal(missing.kind, 'missing'); assert.match(missing.label, /Chill/);
   const toomuch = SM.weakness({ ...norm, chill: 1 }, counts, { party: -1, chill: 0.2 });
   assert.equal(toomuch.kind, 'toomuch'); assert.match(toomuch.label, /Barszene/);
 });
@@ -72,13 +72,14 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
     nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm|library|university)$"](${b});
     nwr["leisure"~"^(park|garden|spa|fitness_centre|sports_centre|playground|golf_course)$"](${b});
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork|hostel|apartment|guest_house|hotel)$"](${b});
-    nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
+    nwr["historic"~"^(monument|castle|memorial|ruins|palace)$"](${b});
     nwr["natural"="beach"](${b});
     node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});
     node["public_transport"="station"](${b});
     nwr["shop"~"^(mall|department_store|jewelry|fashion|boutique|supermarket|bakery|laundry)$"](${b});
     nwr["highway"="pedestrian"](${b});
     nwr["playground"~"^(splash_pad|water)$"](${b});
+    nwr["amenity"="place_of_worship"]["wikidata"](${b});
   );out center qt;`;
   assert.equal(C.overpassQuery([41.317, 2.077, 41.458, 2.228]), old);
   assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'highway', 'playground', 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'wikidata', 'name:de', 'name:en', 'fee', 'stars']);

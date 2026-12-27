@@ -4,6 +4,75 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Änderungen im Gruppen-Link, Lücken in OpenStreetMap (IDEEN 834, 835)
+- Ein geöffneter Gruppen-Link nennt, was sich seit dem letzten Stand geändert hat („Tom: Chill → Party“).
+- „Fehlt hier was?“ an jeder Viertel-Karte öffnet den OpenStreetMap-Editor an dieser Stelle.
+
+### Viertel-Finder: Satz-Suche, Überraschung, Gruppe und Freunde (IDEEN 316, 318 bis 323, 325)
+- „In einem Satz sagen“: „Finde uns was in Lissabon für Juni“ füllt Stadt, Zeitraum und Gruppe aus (sprechbar mit der Diktiertaste der Tastatur).
+- „Wir wissen noch nicht wohin“: Stimmung und Budget wählen, die App schlägt eine Stadt vor.
+- Tippspiel: Freunde tippen per Link, welches Viertel gewinnt.
+- Abzeichen und „Reise-DNA“, nur im Browser gerechnet.
+- Freunde-Profile merken und wieder zur Gruppe holen.
+- „Ich war hier“: Viertel bewerten und Freunden per Link empfehlen.
+- Kurzvideo der Top-3-Viertel für den Gruppenchat.
+
+### Plugin: Merken per Rechtsklick und mehr auf der Unterkunftsseite (IDEEN 714–723)
+- Rechtsklick auf einen Airbnb-Unterkunftslink: „Mit StayMatch merken“ (neue Berechtigung „contextMenus“, ohne Installationswarnung).
+- Unterkunftsseite: Passt-Wert auch ohne vorherige Suche, Gesamtpreis pro Person aus der Buchungsbox, „Gespeichert ✓“ nach der Notiz.
+- Panel und Plaketten sind im Windows-Hochkontrast sichtbar; das Panel ist als ergänzender Bereich ausgezeichnet.
+- Die Erweiterung verlinkt auf staymatch.pro.
+
+### Viertel-Finder: Personen und Wunschviertel (IDEEN 672, 673)
+- Die Personen auf jeder Viertel-Karte stehen nach Zufriedenheit sortiert, die unzufriedenste zuerst, mit dem Emoji ihres Typs.
+- „Warum nicht …?“ unter der Ergebnisliste: ein Wunschviertel eingeben und Platz, Wert je Person, Orte und den Grund sehen, warum es nicht oben steht.
+
+### Viertel-Finder: rund um die Suche (IDEEN 666, 668, 669)
+- Am Handy bleibt die Zusammenfassung nach der Suche unter dem Kopf sichtbar.
+- Wird die Suche im Hintergrund-Tab fertig, steht „✓ Ergebnis da“ im Tab-Titel.
+- Auf Wunsch eine Browser-Benachrichtigung nach langen Suchen.
+- Die Kategorie „Chillen“ heißt jetzt wie der Typ „Chill“.
+
+### Viertel-Finder: Foto und Kurzbeschreibung je Viertel
+- „Foto & Kurzinfo“ bei jedem Viertel: ein Bild aus Wikimedia Commons (über Wikidata) mit Urheber und Lizenz und der Anfang des Wikipedia-Artikels mit Link, erst nach Klick geladen.
+
+### Viertel-Finder: Bedienung (IDEEN 654 bis 663)
+- Nach dem Neuladen steht das letzte Ergebnis wieder da, ohne neue Abfrage.
+- Typ je Person als Emoji-Knöpfe statt Auswahlliste; doppelte Namen werden nummeriert.
+- Zeitraum-Schnellwahl (Wochenende, 3, 5, 7 Nächte) und zuletzt gesuchte Städte als Chips.
+- Budget mit Tausendertrennzeichen und Währungszeichen.
+
+### Viertel-Finder: Anreise im CO₂-Vergleich (IDEEN 506)
+- Sortierung „Locals-Tipp“: Viertel mit wenigen Sehenswürdigkeiten, abseits des Zentrums und trotzdem gut versorgt (Schätzung, IDEEN 507).
+- Unter den Ergebnissen: Abfahrtsort eingeben und Zug, Fernbus, Auto und Flug vergleichen (grob geschätzt aus der Luftlinie, Faktoren des Umweltbundesamts 2024).
+
+### Rund um die Reise (IDEEN 246, 257–265)
+- Viertel-Finder: Countdown, Ticket-Suchlinks, Regenplan, Sonnenuntergang, Aussichtspunkte und Fotospots unter den Ergebnissen.
+- Auf Knopfdruck: Strände, Tagesausflüge, Fahrrad- und Roller-Verleih, Supermärkte mit Einkaufsliste.
+- Nahverkehrs-Rechner: Preise eintragen, die günstigste Ticket-Kombination sehen.
+
+### Viertel-Finder: Nach der Reise (IDEEN 306, 307)
+- Reise-Erinnerungen: Stadt, Viertel, Zeitraum, Bewertung und Notiz speichern und als Bild mit bis zu 4 Fotos herunterladen. Alles bleibt im Browser.
+- Reisejahr: aus den Erinnerungen Reisen, Städte, Nächte, Art der Viertel („Du warst 4× in Party-Vierteln“) und das bestbewertete Viertel, zum Kopieren.
+
+## [Unveröffentlicht] - 2026-12-26
+
+### Website: Zähler, „Was ist neu“, Barrierefreiheit
+- Die Startseite nennt, wie viele Städte und Viertel bewertet sind.
+- Neue Seite staymatch.pro/neu mit allen Änderungen.
+- Die Abschnitts-Links der Startseite stehen in einer eigenen Zeile, damit Design-Knopf und „Plugin holen“ nicht mehr rechts aus dem Fenster ragen.
+
+### Lage, WLAN und Gruppenspiele (IDEEN 296, 298, 302, 304, 305)
+- Unterkunftsseite: Hinweis, wenn die Beschreibung eine Hauptstraße, eine Bar oder ein Restaurant darunter oder das Ausgehviertel nennt, und das im Inserat genannte WLAN-Tempo.
+- Viertel-Finder: Steckbrief auf jeder Viertel-Karte, Glücksrad für unentschlossene Gruppen und Viertel-Bingo für die Reise.
+
+### Viertel-Finder: Quellen, Rückmeldung, Tastatur und Speicher (I-134 bis I-149)
+- „Datenquellen und Grenzen“ erklärt in einem Fenster, woher die Daten kommen und was StayMatch nicht weiß.
+- „Passt nicht?“ an jeder Viertelkarte: „zu viel“ oder „zu wenig“ ändert die Gewichte, mit Rückgängig.
+- Besser lesbare Farben (helles Grün, Fehlermeldungen im Dunkeln, Druck); weniger Bewegung, wenn du das eingestellt hast.
+- Plugin: Alt+Shift+P springt ins Panel und zurück.
+- Live geladene Städte liegen komprimiert in IndexedDB; es passen deutlich mehr hinein.
+
 ### Städtevergleich mit Reisemonat (I-495)
 - /vergleich und /en/compare: Mit gewähltem Reisemonat stehen nur Städte in der Liste, in denen es dann weder heiß noch kalt ist (grobe Richtwerte); die ausgeblendeten werden genannt.
 
@@ -12,12 +81,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ### Viertel-Finder: vor Ort nachsehen (IDEEN 774 bis 783)
 - Auf Wunsch zeigt jede Viertel-Karte per Knopf, was OpenStreetMap rund herum kennt: Bäder, halal und koscher, glutenfrei, Gotteshäuser, Bänke, Apotheken und Treppen, Ampeln mit Tonsignal, Trinkwasser, Toiletten, Bäume und Parks, Waschsalons. Nur Anzeige, keine Wertung.
-
-### Plugin: Merken per Rechtsklick und mehr auf der Unterkunftsseite (IDEEN 714–723)
-- Rechtsklick auf einen Airbnb-Unterkunftslink: „Mit StayMatch merken“ (neue Berechtigung „contextMenus“, ohne Installationswarnung).
-- Unterkunftsseite: Passt-Wert auch ohne vorherige Suche, Gesamtpreis pro Person aus der Buchungsbox, „Gespeichert ✓“ nach der Notiz.
-- Panel und Plaketten sind im Windows-Hochkontrast sichtbar; das Panel ist als ergänzender Bereich ausgezeichnet.
-- Die Erweiterung verlinkt auf staymatch.pro.
 
 ### Viertel-Finder: Mitreisende (IDEEN 584, 586)
 - Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).
@@ -63,8 +126,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Lissabon: kleine alte Gemeinden wie São Nicolau oder Mártires zählen nicht mehr als eigene Viertel.
 - Budapest: Wohnsiedlungen (lakótelep) zählen nicht mehr als Viertel.
 - Amsterdam: Gebäudenamen wie Verdi oder Gershwin zählen nicht mehr als Viertel.
-
-## [Unveröffentlicht] - 2026-12-26
 
 ### Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)
 - Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.
@@ -117,6 +178,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: „Hier merken“ speichert eine Unterkunft von jeder Seite mit selbst eingetragenem Preis (neue Berechtigung „activeTab“).
 - Zum Selbstbauen: Lesezeichen für Safari und Handy sowie ein Userscript.
 - Viertel-Finder: Liegt ein Montag in eurer Reise, steht dabei, wie viele Museen dann zu haben.
+
 ## [Unveröffentlicht] - 2026-12-26
 
 ### Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)
@@ -148,6 +210,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).
 - In Barcelona, Málaga und Palma zählen Strände stärker. Sehenswürdigkeiten mit Wikidata-Eintrag zählen etwas mehr.
 - Vorbereitet für die nächste Datenauffrischung: Parks nach Fläche, Lärm durch Hauptstraßen und Gleise, lange geöffnete Bars, Bekanntheit nach Wikidata-Sitelinks.
+
+### Übersetzen und Lesehilfen auf dem Gerät (R7-681, R7-684 bis R7-690)
+- Plugin: Bewertungen, Hausregeln und der Kopiertext lassen sich auf Klick übersetzen.
+- Plugin: auf Klick Hausregeln als Felder, Fragen an die Beschreibung mit Zitat, Foto-Check, Bildbeschreibungen der Top 3 und widersprüchliche Bewertungen. Nichts davon ändert die Punkte.
+- Viertel-Finder: „Interessen in eigenen Worten“ nutzt Chromes KI, wenn der Browser sie anbietet, sonst wie bisher die Wortliste.
 
 ### Spiele auf der Suchseite (R7-651 bis R7-653)
 - Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.
