@@ -36,6 +36,7 @@ jobs:
         if: matrix.node == 24 && !cancelled()
         run: npm run build --silent && npm run check:zip
       - name: jsdom für die DOM-Tests des Plugins (ohne Install-Skripte)
+        if: ${{ !cancelled() }} # auch nach roten Prüfungen: html-validate unten braucht die Pakete
         run: npm ci --prefix tests --no-audit --no-fund --ignore-scripts
       - name: jsdom ist wirklich da (sonst würden DOM-Tests still übersprungen)
         run: node -e "require('./tests/node_modules/jsdom')"
