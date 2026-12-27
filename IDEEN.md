@@ -822,16 +822,16 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 681. 🟠 QR-Code für den Teilen-Link, zum Zeigen am Tisch. (S)
 682. 🟠 Ergebnis im Teilen-Link mitschicken (Top 8 mit Werten), damit Empfänger nicht wieder eine Minute auf OpenStreetMap warten. (S)
 683. 🟠 Versionsfeld im Link (`v:1`), damit alte Links nach einer Formatänderung lesbar bleiben. (S)
-684. 🟠 Link komprimieren (`CompressionStream`), weil 20 Personen lange Adressen ergeben. (S)
-685. 🟠 Hinweis beim Teilen: „Nur Vornamen oder Spitznamen eintragen, der Link ist für alle lesbar.“ (S)
-686. 🟠 Konfetti, wenn alle Personen über 70 liegen. (S)
-687. 🟠 OSM-Kachelserver: Die Nutzungsregeln verbieten stärkere Nutzung. Vor einem Wachstum zu einem Kachel-Anbieter mit Kontingent wechseln (z. B. MapTiler, Stadia, eigene Vektorkacheln). (M)
+684. [x] 🟠 Link komprimieren (`CompressionStream`), weil 20 Personen lange Adressen ergeben. (S) Status: erledigt, bereits auf main (`shareLink` in web/scoring.js packt mit `CompressionStream`, R6-211) [dc-task:2218963221]
+685. [x] 🟠 Hinweis beim Teilen: „Nur Vornamen oder Spitznamen eintragen, der Link ist für alle lesbar.“ (S) Status: PR (Hinweiszeile unter dem Teilen-Knopf, DE und EN) [dc-task:1517360830]
+686. [x] 🟠 Konfetti, wenn alle Personen über 70 liegen. (S) Status: PR (im besten Viertel alle Personen über 70, ab zwei Personen, einmal je Viertel; aus bei „weniger Bewegung“) [dc-task:3818806162]
+687. [rejected: erst vor einem Wachstum nötig und braucht ein Anbieter-Konto mit API-Schlüssel, ggf. Geld (Entscheidung des Besitzers); Kacheln laden heute nur nach Klick (R5-11). Bei Bedarf neu anlegen.] 🟠 OSM-Kachelserver: Die Nutzungsregeln verbieten stärkere Nutzung. Vor einem Wachstum zu einem Kachel-Anbieter mit Kontingent wechseln (z. B. MapTiler, Stadia, eigene Vektorkacheln). (M) [dc-task:0421960001]
 
 ## F. Landingpage 🟠
-688. 🟠 FAQ „Funktioniert das auf dem Handy?“ (Viertel-Finder ja, Plugin nein). (S)
-689. 🟠 FAQ „Warum nur Airbnb?“ (Booking & Co. später). (S)
-690. 🟠 FAQ „Was bedeuten die Zahlen 0–100?“ (S)
-691. 🟠 Abschnitt „Grenzen“ aus `KONZEPT.md` ehrlich auf der Seite. (S)
+688. [x] 🟠 FAQ „Funktioniert das auf dem Handy?“ (Viertel-Finder ja, Plugin nein). (S) Status: erledigt, bereits auf main (`#faq-handy` auf Startseite, DE und EN) [dc-task:0977840711]
+689. [x] 🟠 FAQ „Warum nur Airbnb?“ (Booking & Co. später). (S) Status: erledigt, bereits auf main (`#faq-nur-airbnb` in /hilfe und /en/help) [dc-task:1936990397]
+690. [x] 🟠 FAQ „Was bedeuten die Zahlen 0–100?“ (S) Status: PR (neue Frage in /hilfe und /en/help) [dc-task:3333691054]
+691. [x] 🟠 Abschnitt „Grenzen“ aus `KONZEPT.md` ehrlich auf der Seite. (S) Status: PR (#grenzen stand schon auf der Startseite; die zwei fehlenden Punkte aus KONZEPT.md ergänzt, DE und EN) [dc-task:3090196511]
 692. 🟠 „Beispiel ansehen“: öffnet den Viertel-Finder mit einem fertigen Barcelona-Link und vorab geladenen Daten, also mit Ergebnis ohne Warten. (S)
 693. 🟠 Download-Knopf erkennt Safari und Firefox und zeigt dort einen Hinweis statt der ZIP. (S)
 694. 🟠 Installations-Anleitung mit 4 kleinen Bildern, weil der Entwicklermodus abschreckt. (S)
@@ -903,7 +903,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 750. 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S)
 751. 🟠 CI: HTML prüfen (`html-validate`) für `index.html`, `app.html`, `popup.html`. (S)
 752. 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S) [dc-task:2768180539] [x] Erledigt: schon auf main, `.github/scripts/check-domains.mjs` prüft das in `npm run check` (CI), tests/core.test.js gleicht die `bridge.js`-Treffer mit `STAYMATCH_ORIGINS` und `APP_URL` ab.
-753. 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S)
+753. [x] 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S) Status: PR (check-zip.mjs stand schon; in CI ist es jetzt ein eigener Schritt, damit eine andere rote Prüfung es nicht überspringt) [dc-task:2152387738]
 754. 🟠 CI: Toten Links in README, PRIVACY und STORE nachgehen. (S)
 755. 🟠 CI: Tests auf Node 22 und 24. (S)
 756. 🟠 CI: Größengrenze für `app.js` und `index.html`, damit die Seite schlank bleibt. (S)
@@ -916,7 +916,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## L. Daten 🗺️
 763. 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)
-764. 🟠 Aliase in mehreren Sprachen im Index (Barcelone, Barcellona, Lisbon, Lisboa). (S)
+764. [x] 🟠 Aliase in mehreren Sprachen im Index (Barcelone, Barcellona, Lisbon, Lisboa). (S) Status: erledigt, bereits auf main (scripts/cities.json und web/data/index.json) [dc-task:0989033981]
 765. 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S)
 
 ## M. Neue Typen und Interessen 🟢
