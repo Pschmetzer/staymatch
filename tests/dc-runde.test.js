@@ -74,3 +74,33 @@ test('Frist: kaputter Anhang wird ignoriert, abgelaufene Frist wird gesagt', () 
   assert.match(w.document.getElementById('dlBanner').textContent, /abgelaufen/);
   w.close();
 });
+
+// jsdom hat kein Canvas: ein Stift, der die Texte mitschreibt
+const fakeCanvas = w => {
+  const texts = [];
+  w.HTMLCanvasElement.prototype.getContext = () => new Proxy({ fillText: s => texts.push(s) }, { get: (o, k) => k in o ? o[k] : () => {}, set: () => true });
+  w.HTMLCanvasElement.prototype.toBlob = cb => cb(new w.Blob(['png'], { type: 'image/png' }));
+  return texts;
+};
+
+test('Wer passt wohin: jede Person mit eigenem Lieblingsviertel im Bild, ohne Namen auf Wunsch', { skip }, async () => {
+  const w = boot(), $ = id => w.document.getElementById(id), texts = fakeCanvas(w), shared = [];
+  w.navigator.canShare = () => true;
+  w.navigator.share = async d => shared.push(d);
+  await H.search(w, 'Barcelona');
+  const v = w.SMApp.view();
+  for (let j = 0; j < 2; j++) {
+    const top = Math.max(...v.okAreas.map(a => a.group.scores[j]));
+    assert.match($('fitList').children[j].textContent, new RegExp(`\\(${top}/100\\)`));
+  }
+  $('fitShare').click();
+  await H.until(() => shared.length);
+  assert.ok(texts.includes('Ana') && texts.includes('Ben'));
+  assert.equal(shared[0].files.length, 1);
+  texts.length = 0;
+  $('shareAnon').checked = true;
+  $('fitShare').click();
+  assert.ok(texts.includes('Person 1') && !texts.includes('Ana'));
+  assert.deepEqual(w.errors, []);
+  w.close();
+});

@@ -29,3 +29,20 @@
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
 })(typeof window !== 'undefined' ? window : globalThis);
+// „Wer passt wohin?“ (IDEEN 805)
+(function (root) {
+  const I = root.StayMatchI18n || require('./i18n.js');
+  const en = {
+    'Person {n}': 'Person {n}',
+    'Bild nicht möglich in diesem Browser.': 'This browser cannot create the image.',
+    'Bild gespeichert. Schick es in den Gruppenchat.': 'Image saved. Send it to the group chat.',
+    'Wer passt wohin?': 'Who fits where?',
+    '{n}/100': '{n}/100',
+    'StayMatch · Daten © OpenStreetMap-Mitwirkende': 'StayMatch · Data © OpenStreetMap contributors',
+    'Bild teilen': 'Share image',
+    '🗺️ Wer passt wohin?': '🗺️ Who fits where?',
+    '{name}: {area} ({n}/100)': '{name}: {area} ({n}/100)',
+  };
+  I.add('en', en);
+  if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
+})(typeof window !== 'undefined' ? window : globalThis);

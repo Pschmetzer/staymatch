@@ -147,3 +147,75 @@
   const link = SM.shareLink;
   SM.shareLink = async st => (await link(st)) + api.linkExtra(current(), cityKey() && R.joker ? R.joker.pack() : []);
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---------- „Wer passt wohin?“ (IDEEN 805): jede Person mit ihrem Lieblingsviertel, als Teilen-Bild ----------
+(function (root) {
+  const R = root.SMRunde; if (!R) return;
+  const { api, h, t, $ } = R, A = root.SMApp, doc = root.document;
+  // Lieblingsviertel je Person: höchste eigene Wertung unter den Vierteln, die für die Gruppe in Frage kommen
+  api.favourites = (areas, names) => areas.length ? names.map((name, j) => {
+    const best = areas.reduce((b, a) => a.group.scores[j] > b.group.scores[j] ? a : b);
+    return { name, area: best.name, score: best.group.scores[j] };
+  }) : [];
+  // „ohne Namen“ und „nur Initialen“ gelten auch für das Bild
+  const names = ppl => ppl.map((p, i) => {
+    if ($('shareAnon')?.checked) return t('Person {n}', { n: i + 1 });
+    return $('shareInit')?.checked ? p.name.trim().split(/\s+/).slice(0, 3).map(w => [...w][0].toUpperCase() + '.').join(' ') : p.name;
+  });
+
+  // Canvas als PNG teilen (Teilen-Dialog), sonst herunterladen. files: [{ name, cv }]
+  R.shareImages = async (files, title, out) => {
+    const made = [];
+    for (const f of files) {
+      const blob = await new Promise(r => f.cv.toBlob(r, 'image/png'));
+      if (blob) made.push(new root.File([blob], `staymatch-${f.name.replace(/[^\p{L}\p{N}-]+/gu, '_')}.png`, { type: 'image/png' }));
+    }
+    if (!made.length) { out.textContent = t('Bild nicht möglich in diesem Browser.'); return; }
+    const nav = root.navigator;
+    try { if (nav.canShare?.({ files: made })) { await nav.share({ files: made, title }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+    for (const f of made) {
+      const u = root.URL.createObjectURL(f), l = h('a', { href: u, download: f.name });
+      l.click(); setTimeout(() => root.URL.revokeObjectURL(u), 4000);
+    }
+    out.textContent = t('Bild gespeichert. Schick es in den Gruppenchat.');
+  };
+  R.canvas = (w, height) => {
+    const cv = doc.createElement('canvas'); cv.width = w; cv.height = height;
+    const g = cv.getContext?.('2d');
+    return g ? { cv, g } : null;
+  };
+
+  function draw(city, list) {
+    const c = R.canvas(1080, 260 + list.length * 110);
+    if (!c) return null;
+    const { cv, g } = c, css = root.getComputedStyle(doc.documentElement), col = (k, f) => css.getPropertyValue('--' + k).trim() || f;
+    g.fillStyle = col('bg', '#fff'); g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = col('accent', '#0a7'); g.fillRect(0, 0, cv.width, 14);
+    g.fillStyle = col('text', '#111'); g.font = '700 58px system-ui,sans-serif'; g.fillText(t('Wer passt wohin?'), 48, 100, 984);
+    g.fillStyle = col('muted', '#666'); g.font = '500 34px system-ui,sans-serif'; g.fillText(city, 48, 152, 984);
+    list.forEach((p, i) => {
+      const y = 196 + i * 110;
+      g.fillStyle = col('line', '#ddd'); g.fillRect(48, y, 984, 2);
+      g.fillStyle = col('muted', '#666'); g.font = '500 30px system-ui,sans-serif'; g.fillText(p.name, 48, y + 44, 700);
+      g.fillStyle = col('text', '#111'); g.font = '700 42px system-ui,sans-serif'; g.fillText(p.area, 48, y + 92, 800);
+      g.textAlign = 'right'; g.fillStyle = col('accent', '#0a7'); g.fillText(t('{n}/100', { n: p.score }), 1032, y + 92); g.textAlign = 'left';
+    });
+    g.fillStyle = col('muted', '#666'); g.font = '26px system-ui,sans-serif'; g.fillText(t('StayMatch · Daten © OpenStreetMap-Mitwirkende'), 48, cv.height - 26, 984);
+    return cv;
+  }
+  const msg = h('p', { role: 'status', id: 'fitMsg' });
+  const btn = h('button', { type: 'button', class: 'btn', id: 'fitShare', onclick: () => {
+    const v = A.view(); if (!v) return;
+    const cv = draw(v.geo.name, api.favourites(v.okAreas, names(v.ppl)));
+    if (cv) R.shareImages([{ name: `wer-passt-wohin-${v.geo.name}`, cv }], t('Wer passt wohin?'), msg);
+    else msg.textContent = t('Bild nicht möglich in diesem Browser.');
+  } }, t('Bild teilen'));
+  const list = h('ul', { id: 'fitList' });
+  R.section('fitBox', t('🗺️ Wer passt wohin?')).append(list, btn, msg);
+  R.onRender(() => {
+    const v = A.view(), show = !!v?.okAreas?.length && v.ppl.length > 1;
+    btn.hidden = !show; msg.textContent = '';
+    list.replaceChildren(...(show ? api.favourites(v.okAreas, names(v.ppl)).map(p => h('li', {}, t('{name}: {area} ({n}/100)', { name: p.name, area: p.area, n: p.score }))) : [h('li', {}, t('Ab zwei Personen und mit Ergebnissen.'))]));
+  });
+  for (const id of ['shareAnon', 'shareInit']) $(id)?.addEventListener('change', () => root.dispatchEvent(new root.Event('staymatch:render')));
+})(typeof window !== 'undefined' ? window : globalThis);
