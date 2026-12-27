@@ -2,6 +2,23 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'OpenStreetMap kennt hier keinen Bahnhof.': 'OpenStreetMap knows no railway station here.',
+    'Vom Bahnhof {name} sind es {km} km Luftlinie: zu weit zum Ziehen, nehmt Bahn oder Taxi.': 'It is {km} km in a straight line from {name} station: too far to drag bags, take transit or a taxi.',
+    'rollt gut': 'rolls well',
+    'holprig': 'bumpy',
+    'mühsam': 'hard going',
+    'Rollkoffer-Wert {score} von 100 ({word}), {m} m Luftlinie ab {name}.': 'Suitcase score {score} of 100 ({word}), {m} m in a straight line from {name}.',
+    'Zum Pflaster fehlen hier Angaben.': 'No surface data for cobbles here.',
+    'Kopfsteinpflaster: {n} % der Wege mit Angabe zum Belag.': 'Cobblestones: {n} % of the ways with surface data.',
+    'Treppen am Weg: {n}.': 'Flights of steps along the way: {n}.',
+    'Bergauf {up} m, steilstes Stück etwa {grade} %.': '{up} m uphill, steepest stretch about {grade} %.',
+    'Die Steigung ließ sich nicht laden.': 'The elevation could not be loaded.',
+    'Gemessen entlang der Luftlinie, nicht entlang einer Route.': 'Measured along the straight line, not along a route.',
+    '🧳 Weg vom Bahnhof prüfen': '🧳 Check the way from the station',
+    'Fragt OpenStreetMap und Open-Meteo (Höhen): Koordinaten zwischen Bahnhof und Viertel und deine IP-Adresse.': 'Asks OpenStreetMap and Open-Meteo (elevation): coordinates between station and neighbourhood and your IP address.',
+    '(fragt OpenStreetMap und Open-Meteo)': '(asks OpenStreetMap and Open-Meteo)',
+    'OpenStreetMap wird gefragt …': 'Asking OpenStreetMap …',
+    'OpenStreetMap hat nicht geantwortet. Bitte später nochmal versuchen.': 'OpenStreetMap did not answer. Please try again later.',
     'Rund um die Reise': 'Around your trip',
     '🧳 Ihr seid gerade in {city}. Gute Reise!': '🧳 You are in {city} right now. Enjoy!',
     '⏳ Morgen geht es nach {city}.': '⏳ Tomorrow you leave for {city}.',
