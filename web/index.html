@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StayMatch – das passende Airbnb in 2 Minuten</title>
+<title>StayMatch – Top 3 für deine Airbnb-Suche</title>
 <meta name="description" content="Die kostenlose Chrome-Erweiterung StayMatch bewertet jede Unterkunft auf deiner Airbnb-Suche nach Budget, Sternen und Wünschen und zeigt sofort die Top 3. Ohne Konto.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="de_DE">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://staymatch.pro/">
-<meta property="og:title" content="StayMatch – das passende Airbnb in 2 Minuten">
+<meta property="og:title" content="StayMatch – Top 3 für deine Airbnb-Suche">
 <meta property="og:description" content="Das Plugin bewertet jede Unterkunft auf der Suchseite und zeigt die Top 3 mit Begründung. Mit Wünschen wie ganze Wohnung oder Superhost, allein oder mit Freunden.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://staymatch.pro/og.jpg">
@@ -27,7 +27,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="StayMatch: Das passende Airbnb. In 2 Minuten.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="StayMatch – das passende Airbnb in 2 Minuten">
+<meta name="twitter:title" content="StayMatch – Top 3 für deine Airbnb-Suche">
 <meta name="twitter:description" content="Das Plugin bewertet jede Unterkunft auf deiner Airbnb-Suche und zeigt die Top 3 mit Begründung. Kostenlos und Open Source.">
 <meta name="twitter:image" content="https://staymatch.pro/og.jpg">
 <meta name="twitter:image:alt" content="StayMatch: Das passende Airbnb. In 2 Minuten.">
@@ -235,8 +235,8 @@
       </ul>
       <div class="play" id="sterne-demo">
         <p><b>Ausprobieren:</b> wie Sterne zählen (Seitenmittel hier 4,6)</p>
-        <label><span>Sterne</span><input type="range" id="sd-star" min="3" max="5" step="0.01" value="4.9"><output id="sd-v">4,90</output></label>
-        <label><span>Bewertungen</span><input type="range" id="sd-n" min="0" max="500" value="12"><output id="sd-nv">12</output></label>
+        <label><span>Sterne</span><input type="range" id="sd-star" min="3" max="5" step="0.01" value="4.9"><span id="sd-v">4,90</span></label>
+        <label><span>Bewertungen</span><input type="range" id="sd-n" min="0" max="500" value="12"><span id="sd-nv">12</span></label>
         <p id="sd-out" aria-live="polite"></p>
       </div>
       <p class="intro" style="margin:22px 0 0">Daraus entsteht ein Wert von 0 bis 100. Er ist ein guter Startpunkt, kein Urteil. <a href="https://github.com/Pschmetzer/staymatch/blob/main/extension/rank.js" target="_blank" rel="noopener">Rechnung im Code ansehen</a></p>
@@ -410,9 +410,11 @@
 
 </main>
 
+<aside class="mcta" id="mcta" aria-label="Plugin"><a class="btn primary" href="#plugin">Plugin holen <span aria-hidden="true">↓</span></a></aside>
+
 <footer>
   <div class="wrap">
-    <span>© 2026 StayMatch · Open Source (MIT) · <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a> · <a href="/neu">Was ist neu</a> · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Pschmetzer/staymatch/blob/main/LICENSE" target="_blank" rel="noopener">Lizenzen</a> · Bilder KI-generiert (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">Hinweis</a>)</span>
+    <span>© 2026 StayMatch · Open Source (MIT) · <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a> · <a href="/neu">Was ist neu</a> · <a href="#grenzen">Grenzen</a> · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Pschmetzer/staymatch/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener">Lizenzen</a> · Bilder KI-generiert (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">Hinweis</a>)</span>
     <span>Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · Nicht mit Airbnb verbunden. Airbnb ist eine Marke der Airbnb, Inc., Chrome eine Marke der Google LLC.</span>
   </div>
 </footer>
