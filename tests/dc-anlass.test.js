@@ -51,3 +51,46 @@ test('Hochzeit: Airbnb-Suche rund um die Location, ohne vorherige Viertelsuche',
   assert.deepEqual(w.errors, []);
   w.close();
 });
+
+// Eine Linie „U9“, die beim Gelände und in einem weiter entfernten Viertel hält
+const overpassFor = stop => () => ({ elements: [
+  { type: 'relation', id: 1, tags: { route: 'subway', ref: 'U9' }, members: [{ type: 'node', ref: 11 }, { type: 'way', ref: 5 }, { type: 'node', ref: 12 }] },
+  { type: 'relation', id: 2, tags: { route: 'subway', ref: 'U9' }, members: [{ type: 'node', ref: 12 }] },
+  { type: 'node', id: 11, lat: 41.38, lon: 2.12 },
+  { type: 'node', id: 12, lat: stop.lat, lon: stop.lon },
+] });
+const ARENA = { lat: '41.38', lon: '2.12', display_name: 'Arena, Barcelona, Spanien' };
+
+async function venueSearch(w, id, name = 'Arena') {
+  const $ = i => w.document.getElementById(i);
+  pick(w, id);
+  $('trPlace').value = name;
+  $('trFind').click();
+  await H.until(() => $('trRank'));
+  return [...$('trRank').children].map(li => li.textContent);
+}
+
+test('Festival: Viertel mit direkter Linie zum Gelände stehen vorn', { skip }, async () => {
+  const stop = {};
+  const w = boot({ fetch: net(ARENA, () => overpassFor(stop)()) });
+  await H.search(w, 'Barcelona');
+  const far = [...w.SMApp.view().okAreas].sort((a, b) => w.StayMatch.distM(b, { lat: 41.38, lon: 2.12 }) - w.StayMatch.distM(a, { lat: 41.38, lon: 2.12 }))[0];
+  Object.assign(stop, { lat: far.lat, lon: far.lon });
+  const rows = await venueSearch(w, 'festival');
+  assert.match(rows[0], /direkt mit U9/);
+  assert.ok(rows.some(r => /keine direkte Linie/.test(r)), 'andere Viertel ohne Linie folgen');
+  assert.equal(rows.length, 5);
+  const q = w.SMRunde.trip.api.linesQuery({ lat: 41.38, lon: 2.12 }, [41, 2, 42, 3]);
+  assert.match(q, /around:800,41\.38000,2\.12000.*rel\(bn\).*node\(r\)\(41\.0000,2\.0000,42\.0000,3\.0000\)/);
+  assert.equal(w.SMRunde.trip.api.parseLines(overpassFor({ lat: 1, lon: 1 })()).length, 1);
+  assert.deepEqual(w.errors, []);
+  w.close();
+});
+
+test('Festival: ohne Linien-Antwort wird nach Entfernung sortiert und das gesagt', { skip }, async () => {
+  const w = boot({ fetch: net(ARENA) });
+  await H.search(w, 'Barcelona');
+  await venueSearch(w, 'festival');
+  assert.match(w.document.getElementById('trVenue').textContent, /nur nach Entfernung/);
+  w.close();
+});

@@ -111,3 +111,85 @@
       h('p', { class: 'hint' }, t('Reisedaten und Währung kommen aus dem Formular oben.'))];
   } });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---------- Viertel nach Anbindung ans Gelände ordnen (IDEEN 811 Festival, 812 Auswärtsfahrt) ----------
+// „Direkt“ heißt: eine Bus-, Tram- oder Bahnlinie aus OpenStreetMap hält beim Gelände und im Viertel. Fahrpläne kennt StayMatch nicht.
+(function (root) {
+  const R = root.SMRunde, T = R?.trip; if (!T) return;
+  const { h, t, $ } = R, A = root.SMApp, SM = root.StayMatch, C = root.StayMatchCore;
+  const AT_VENUE = 800, AT_AREA = 600;
+  T.api.linesQuery = (venue, [s, w, n, e]) => `[out:json][timeout:25];node(around:${AT_VENUE},${venue.lat.toFixed(5)},${venue.lon.toFixed(5)})[~"^(public_transport|highway|railway)$"~"^(stop_position|platform|stop|bus_stop|tram_stop|station|halt)$"];rel(bn)["route"~"^(subway|light_rail|tram|train|bus|trolleybus|monorail|ferry)$"];out body;node(r)(${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});out skel qt;`;
+  // Antwort → Linien mit ihren Haltepunkten; Hin- und Rückrichtung zählen als eine Linie
+  T.api.parseLines = json => {
+    const els = Array.isArray(json?.elements) ? json.elements : [];
+    const nodes = new Map(els.filter(e => e.type === 'node' && Number.isFinite(e.lat) && Number.isFinite(e.lon)).map(e => [e.id, e]));
+    const lines = new Map();
+    for (const rel of els.filter(e => e.type === 'relation')) {
+      const name = C.cleanText(rel.tags?.ref || rel.tags?.name || '').slice(0, 30);
+      if (!name) continue;
+      const key = `${rel.tags.route} ${name}`, stops = lines.get(key)?.stops || [];
+      for (const m of rel.members || []) if (m.type === 'node' && nodes.has(m.ref)) stops.push(nodes.get(m.ref));
+      lines.set(key, { name, stops });
+    }
+    return [...lines.values()];
+  };
+  // pubs: Auswärtsfahrt zählt neben der Anbindung die Kneipen und Bars
+  T.api.rankByVenue = (areas, venue, lines, pubs = false) => areas.map(a => ({
+    area: a, dist: SM.distM(a, venue), lines: lines.filter(l => l.stops.some(s => SM.distM(a, s) <= AT_AREA)).map(l => l.name),
+    pubs: a.counts?.party || 0,
+  })).sort((x, y) => !!y.lines.length - !!x.lines.length
+    || (pubs ? (Math.min(y.pubs, 30) / 30 - y.dist / 10000) - (Math.min(x.pubs, 30) / 30 - x.dist / 10000) : x.dist - y.dist)).slice(0, 5);
+
+  const cache = new Map();
+  async function fetchLines(q) {
+    if (cache.has(q)) return cache.get(q);
+    for (const url of C.OVERPASS_SERVERS) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (j.remark && !j.elements?.length) throw new Error(j.remark);
+        const lines = T.api.parseLines(j);
+        cache.set(q, lines);
+        return lines;
+      } catch (e) { console.debug(e); } finally { clearTimeout(timer); }
+    }
+    return null;
+  }
+
+  T.byVenue = (label, pubs) => T.venue(label, async (venue, out, current) => {
+    const areas = A.view()?.okAreas;
+    if (!areas?.length) return out.replaceChildren(h('p', { class: 'hint' }, t('Erst oben die Stadt suchen, dann nochmal auf „Ort suchen“.')));
+    out.replaceChildren(h('p', {}, t('Suche Linien am Gelände …')));
+    const lats = areas.map(a => +a.lat), lons = areas.map(a => +a.lon);
+    const lines = await fetchLines(T.api.linesQuery(venue, [Math.min(...lats, venue.lat) - 0.01, Math.min(...lons, venue.lon) - 0.01, Math.max(...lats, venue.lat) + 0.01, Math.max(...lons, venue.lon) + 0.01]));
+    if (!current()) return;
+    let shown = null;
+    const paint = () => {
+      const v = A.view(); if (!v || v.okAreas === shown) return;
+      shown = v.okAreas;
+      const ranked = T.api.rankByVenue(v.okAreas, venue, lines || [], pubs);
+      const row = x => {
+        const parts = [t('{km} km Luftlinie', { km: (x.dist / 1000).toLocaleString(root.StayMatchI18n.locale(), { maximumFractionDigits: 1 }) })];
+        if (x.lines.length) parts.push(t('direkt mit {lines}', { lines: x.lines.slice(0, 5).join(', ') }));
+        else if (lines) parts.push(t('keine direkte Linie gefunden'));
+        if (pubs) parts.push(t('{n} Kneipen und Bars', { n: x.pubs }));
+        const stays = T.stay(x.area, x.area.name, v.geo.name, Math.max(1, Math.min(16, A.people().length)));
+        return h('li', {}, h('b', {}, x.area.name), ': ' + parts.join(' · ') + ' ', h('a', T.out(stays), t('Airbnb ↗')));
+      };
+      out.replaceChildren(...[
+        !lines && h('p', { class: 'warn' }, t('Die Linien ließen sich nicht laden. Sortiert nur nach Entfernung.')),
+        ranked[0]?.dist > 30000 && h('p', { class: 'warn' }, t('Der Ort liegt weit weg von den Vierteln. Stimmt die Stadt?')),
+        h('ol', { id: 'trRank' }, ...ranked.map(row)),
+        h('p', { class: 'hint' }, t('Linien und Haltestellen aus OpenStreetMap. Fahrzeiten, Nachtverkehr und Sonderzüge vorher beim Verkehrsbetrieb prüfen.')),
+      ].filter(Boolean));
+    };
+    R.tripRenders.add(paint); paint();
+  });
+
+  T.add({ id: 'festival', name: t('Festival'), hint: t('Welche Viertel kommen gut ans Gelände? Zuerst die Stadt suchen, dann das Gelände eintragen.'), parts: () => [
+    T.weights(t('Festival'), { transit: 1, food: 0.7, daily: 0.8, chill: 0.6, party: 0.2 }),
+    ...T.byVenue(t('Festivalgelände'), false),
+  ] });
+})(typeof window !== 'undefined' ? window : globalThis);

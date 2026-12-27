@@ -118,3 +118,24 @@
   I.add('en', en);
   if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
 })(typeof window !== 'undefined' ? window : globalThis);
+// Anbindung ans Gelände und Festival (IDEEN 811)
+(function (root) {
+  const I = root.StayMatchI18n || require('./i18n.js');
+  const en = {
+    'Erst oben die Stadt suchen, dann nochmal auf „Ort suchen“.': 'Search the city above first, then press “Find place” again.',
+    'Suche Linien am Gelände …': 'Looking up lines at the venue …',
+    '{km} km Luftlinie': '{km} km as the crow flies',
+    'direkt mit {lines}': 'direct by {lines}',
+    'keine direkte Linie gefunden': 'no direct line found',
+    '{n} Kneipen und Bars': '{n} pubs and bars',
+    'Airbnb ↗': 'Airbnb ↗',
+    'Die Linien ließen sich nicht laden. Sortiert nur nach Entfernung.': 'The lines could not be loaded. Sorted by distance only.',
+    'Der Ort liegt weit weg von den Vierteln. Stimmt die Stadt?': 'The place is far from the areas. Is the city right?',
+    'Linien und Haltestellen aus OpenStreetMap. Fahrzeiten, Nachtverkehr und Sonderzüge vorher beim Verkehrsbetrieb prüfen.': 'Lines and stops from OpenStreetMap. Check journey times, night services and special trains with the operator.',
+    'Festival': 'Festival',
+    'Welche Viertel kommen gut ans Gelände? Zuerst die Stadt suchen, dann das Gelände eintragen.': 'Which areas get to the grounds easily? Search the city first, then enter the grounds.',
+    'Festivalgelände': 'Festival grounds',
+  };
+  I.add('en', en);
+  if (typeof module !== 'undefined' && module.exports) (module.exports.keys ||= []).push(...Object.keys(en));
+})(typeof window !== 'undefined' ? window : globalThis);
