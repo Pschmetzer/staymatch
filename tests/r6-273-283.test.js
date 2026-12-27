@@ -68,7 +68,7 @@ test('R6-282: Alltag (Supermarkt, Bäcker, Apotheke); ohne Daten zählt es nicht
 
 test('R6-283: Ortsnamen in der Sprache der Seite', () => {
   const C = globalThis.StayMatchCore;
-  assert.match(C.overpassQuery([0, 0, 1, 1]), /,"name:de","name:en";true/);
+  assert.match(C.overpassQuery([0, 0, 1, 1]), /,"name:de","name:en",fee,stars;true/);
   const p = { name: 'Staroměstské náměstí', tags: { 'name:de': 'Altstädter Ring', 'name:en': 'Old Town Square' } };
   assert.equal(SM.placeName(p), 'Altstädter Ring');
   globalThis.SM_LANG = 'en';

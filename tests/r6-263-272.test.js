@@ -26,7 +26,7 @@ const set = (w, id, v) => { $(w, id).value = v; $(w, id).dispatchEvent(new w.Eve
 const check = (w, el, on = true) => { el.checked = on; el.dispatchEvent(new w.Event('change', { bubbles: true })); };
 const titles = w => [...w.document.querySelectorAll('#results h3')].map(h => h.textContent);
 const buttons = w => [...w.document.querySelectorAll('#emptyActions button')];
-const count = w => +/^(\d+) Viertel/.exec($(w, 'status').textContent)[1];
+const count = w => +/(?:^|von )(\d+) Viertel/.exec($(w, 'status').textContent)[1];
 
 test('R6-263: Hotels werden erst beim Einschalten abgefragt; Fehler lassen sich wiederholen', dom, async () => {
   let fail = true; const asked = [];

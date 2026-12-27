@@ -7,7 +7,9 @@
   "minimum_chrome_version": "110",
   "incognito": "not_allowed",
   "permissions": [
-    "storage"
+    "storage",
+    "sidePanel",
+    "activeTab"
   ],
   "optional_permissions": [
     "alarms",
@@ -19,7 +21,8 @@
     "minimize": { "description": "__MSG_cmdMinimize__" },
     "dock": { "description": "__MSG_cmdDock__" },
     "compare": { "description": "__MSG_cmdCompare__" },
-    "copy": { "description": "__MSG_cmdCopy__" }
+    "copy": { "description": "__MSG_cmdCopy__" },
+    "focus": { "description": "__MSG_cmdFocus__" }
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self'; connect-src 'none'"
@@ -30,6 +33,9 @@
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
   },
   "action": {
     "default_popup": "popup.html",
@@ -89,6 +95,7 @@
         "https://*/signup*",
         "https://*/account/*",
         "https://*/account",
+        "https://*/account?*",
         "https://*/reservation*",
         "https://*/trips*"
       ],
@@ -96,13 +103,29 @@
         "core.js",
         "i18n.js",
         "strings.js",
+        "glossary.js",
         "parse.js",
         "rank.js",
         "hints.js",
+        "fakecheck.js",
         "extras.js",
         "pool.js",
         "reminders.js",
+        "ai.js",
+        "translate.js",
+        "prompts/common.js",
+        "prompts/pros-cons.js",
+        "prompts/reason-sentence.js",
+        "prompts/description-points.js",
+        "prompts/note-tags.js",
+        "prompts/warn-words.js",
+        "prompts/house-rules.js",
+        "prompts/ask-listing.js",
+        "prompts/photo-check.js",
+        "prompts/alt-text.js",
+        "prompts/contradictions.js",
         "content-common.js",
+        "games.js",
         "content-search.js",
         "content-listing.js"
       ],

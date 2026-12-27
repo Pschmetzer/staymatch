@@ -2,9 +2,13 @@
 
 🇬🇧 [English](README.md) · 🇩🇪 Deutsch
 
+[![CI](https://github.com/Pschmetzer/staymatch/actions/workflows/ci.yml/badge.svg)](https://github.com/Pschmetzer/staymatch/actions/workflows/ci.yml)
+[![Lizenz: Code MIT, Kartendaten ODbL (siehe [THIRD_PARTY.md](THIRD_PARTY.md))](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live-staymatch.pro-000000)](https://staymatch.pro)
+
 Dein Helfer, um schneller ein passendes Airbnb zu finden. Die Chrome-Erweiterung bewertet jede Unterkunft auf der Airbnb-Suchseite nach Budget, ehrlichen Sternen und deinen Wünschen (ganze Unterkunft, Superhost, ruhig …) und zeigt die **Top 3 mit Begründung**. Optional sucht der Viertel-Finder vorher das Viertel, das zu dir passt. Dazu kommen Verlauf, 👍/👎, Notizen und Bewertungs-Stichworte. Gruppen gehen auch: Dann zählt die am wenigsten zufriedene Person mit.
 
-**Live:** https://staymatch.pro · Konzept und Roadmap: [KONZEPT.md](KONZEPT.md)
+**Live:** https://staymatch.pro · [Roadmap](ROADMAP.md) · [Konzept](KONZEPT.md)
 
 **Unser Versprechen:** Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung.
 
@@ -17,6 +21,7 @@ Dein Helfer, um schneller ein passendes Airbnb zu finden. Die Chrome-Erweiterung
 - **Erweiterung:** Optionsseite (Panel-Seite, Import, Export, Löschen), Toolbar-Badge mit der Trefferzahl, „Seit deinem letzten Besuch“ (neue, günstigere und verschwundene Treffer), Erinnerung vor Ablauf der kostenlosen Stornierung mit `.ics`-Export, Panel verschiebbar und andockbar, Preisverlauf je Stadt aus deinen eigenen Suchen, Etiketten je Unterkunft („Plan A/B“), Vergleichstabelle für 2 bis 4 Unterkünfte, Wunschliste lesen, Top 3 als druckbare Seite.
 - **Viertel-Finder:** 18 Städte vorab geladen (die Daten kommen aus OpenStreetMap), danach auch **offline** nutzbar (installierbare Web-App mit Service Worker). Deeplink `?t=party,chill&w=luxury` für Reisetypen und Wünsche, Konfidenz je Viertel, Hinweis, wie stabil Platz 1 ist, Ruhe-Typ, Gehzeit, Bildkarte zum Teilen.
 - **Gruppen-Abstimmung:** Mitreisende schicken ihre Wünsche als Link (im `#p=`-Teil der Adresse); es gibt keinen Server, nichts wird hochgeladen.
+- **Reiseplaner:** [staymatch.pro/planen](https://staymatch.pro/planen): Termin-Umfrage, wer schläft wo, Miete fair aufteilen, Kostenliste, Budget je Person, Treffpunkt, Aufgaben und Packliste. Bleibt im Browser, geteilt wird ein Link.
 - **Städtevergleich:** [staymatch.pro/vergleich](https://staymatch.pro/vergleich) (englisch: `/en/compare`) rechnet alle vorab geladenen Städte mit deinen Wünschen und zeigt das beste Viertel je Stadt.
 - **Stadtseiten:** [staymatch.pro/staedte](https://staymatch.pro/staedte) (englisch: `/en/cities`) mit Steckbrief, den besten Vierteln je Reisetyp und dem Rechenweg, ohne Tracking.
 - **Widget für Reiseblogs:** Wertung eines Viertels zum Einbetten (nur vorab geladene Städte). `t` (z. B. `party`, `chill`, `quiet`), `lang=en` und `theme=dark` sind optional.
@@ -38,7 +43,11 @@ Download als ZIP: https://staymatch.pro/staymatch-plugin.zip (wird beim Deploy g
 2. Oben rechts den **Entwicklermodus** einschalten
 3. **Entpackte Erweiterung laden** → Ordner `extension/` wählen
 
+**Edge:** nimmt das Chrome-Paket unverändert. **Firefox (noch in keinem echten Firefox getestet):** `sh scripts/build-firefox.sh` baut `dist/staymatch-firefox.zip`.
+
 **Safari (macOS, iPhone, iPad), experimentell:** `sh scripts/build-safari.sh` (macOS mit Xcode) erzeugt ein Xcode-Projekt in `dist/safari/`. Stand und offene Punkte: [docs/handy-browser.md](docs/handy-browser.md).
+
+Der JSON-Export (`staymatch.json`) ist ein offenes Format für andere Werkzeuge und Skripte, beschrieben als JSON Schema in [extension/merkliste.schema.json](extension/merkliste.schema.json).
 
 Alle Daten bleiben lokal in `chrome.storage.local`. Das Plugin liest nur Seiten, die du selbst öffnest: kein Abrufen von Airbnb-Seiten oder -Daten, kein Hintergrund-Crawling, kein Abfangen von Netzwerkdaten. Einzige Netzwerkanfragen: die Vorschaubilder der Top 3 im Panel, geladen vom Bild-Server von Airbnb ohne Referrer.
 
