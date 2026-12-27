@@ -6,10 +6,10 @@
 (function (root) {
   // @web-only-start
   // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare. Namen und Symbol stehen nur hier (R6-242):
-  // label = was jemandem wichtig ist („Chillen“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
+  // label = was jemandem wichtig ist („Chill“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
   const CATEGORIES = {
     party: { label: 'Barszene', short: 'Bars', icon: '🍸', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'biergarten']] },
-    chill: { label: 'Chillen', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
+    chill: { label: 'Chill', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
     sights: { label: 'Sightseeing', short: 'Sehenswürdigkeiten', icon: '🏛️', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['historic', 'palace'], ['tourism', 'gallery']] },
     food: { label: 'Essen', short: 'Restaurants', icon: '🍝', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
     transit: { label: 'ÖPNV', short: 'Stationen', icon: '🚇', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
@@ -96,6 +96,7 @@
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
   const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'wikidata', 'name:de', 'name:en', 'fee', 'stars'];
+  const FILE_VERSION = 2; // höchstes Format (Feld v) der Dateien in web/data/, das fileRows/fileTags lesen können
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
   const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'name:de', 'name:en', 'fee', 'playground', 'stars'];
 
@@ -336,7 +337,7 @@
   };
   // @web-only-start
   Object.assign(api, {
-    opensLate, isGreen, isPrivateGarden, isNotableWorship, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
+    opensLate, isGreen, isPrivateGarden, isNotableWorship, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, FILE_VERSION, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });

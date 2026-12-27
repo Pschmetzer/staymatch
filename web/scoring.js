@@ -110,7 +110,7 @@
   // Land oder Region: die Mitte der riesigen Fläche wäre irgendein Acker (R6-240). Zwergstaaten (Monaco, Singapur) bleiben ein Ziel.
   const isRegion = r => /^(continent|country|state|state_district|region|province|county)$/.test(r.addresstype) && !isCityState(r);
   const isCityState = r => { const [s, n, w, e] = (r.boundingbox || []).map(Number); return r.addresstype === 'country' && n - s <= 1.2 && e - w <= 1.2; };
-  // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chillen UND Sightseeing)
+  // Ein Ort kann in mehreren Kategorien zählen (Park mit Sehenswürdigkeit = Chill UND Sightseeing)
   function categoriesOf(tags) {
     const use = isPrivateGarden(tags) ? { ...tags, leisure: '' } : tags;
     return Object.entries(CATEGORIES).filter(([key, cat]) => cat.tags.some(([k, v]) => use[k] === v) || (key === 'sights' && isNotableWorship(use))).map(([key]) => key);
@@ -165,7 +165,7 @@
   // R6-300: wie weit ein Ort für die Wertung zählt, als Anteil am gewählten Umkreis (bei 800 m: Cafés 400 m, Sehenswertes 1500 m).
   // Nur die Wertung (sums): Anzahlen, „nächste“ und Veto gelten weiter im gewählten Umkreis. ÖPNV zählt nach Weg zur nächsten Station.
   const REACH = { sights: 1.875, photo: 1.875 }, CAFE_REACH = 0.5;
-  // Küstenstädte (Viertel mit coast): ein Strand zählt beim Chillen dreifach und reicht weiter, so zählt auch der Weg dorthin
+  // Küstenstädte (Viertel mit coast): ein Strand zählt bei Chill dreifach und reicht weiter, so zählt auch der Weg dorthin
   const BEACH_WEIGHT = 3, BEACH_REACH = 1.875;
   const isBeach = p => !!(p.tags && p.tags.natural === 'beach');
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
@@ -640,9 +640,13 @@
     return Number.isFinite(n) ? Math.max(0, n) : 0;
   }
 
-  // Airbnb-Domain: Sprache der Seite entscheidet (de → .de, in AT/CH deren Seite, en → .com, in GB .co.uk)
-  function airbnbHost(lang, cc) {
+  // Airbnb-Domain: zuerst die Region der Browsersprache (de-AT → .at, de-CH → .ch, en-GB → .co.uk, de-DE → .de), denn
+  // sie sagt, wo die Nutzer wohnen. Ohne solche Region: Sprache der Seite und Land des Reiseziels.
+  const browserRegion = () => (/-([a-z]{2})\b/i.exec(root.navigator?.languages?.[0] || root.navigator?.language || '') || [])[1];
+  function airbnbHost(lang, cc, region = browserRegion()) {
     const l = String(lang || I.lang()).slice(0, 2).toLowerCase(), c = String(cc || '').toLowerCase();
+    const home = { AT: 'at', CH: 'ch', GB: 'co.uk', ...(l !== 'en' && { DE: 'de' }) }[String(region).toUpperCase()];
+    if (home) return 'www.airbnb.' + home;
     if (l === 'en') return c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.com';
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
@@ -722,6 +726,8 @@
   function cityCountry(s) { return cityKeys(s).map(k => Object.hasOwn(CITY_COUNTRY, k) ? CITY_COUNTRY[k] : null).find(Boolean) || null; }
   // Vorab-Datei (web/data/*.json) → Zeilen und Stadtzentrum. Zentrum aus der Datei, sonst Mitte der Box (ungenau).
   function fromFile(d) {
+    // Neueres Format als dieser Stand kennt: nicht raten (ohne v: altes Zeilenformat)
+    if (d.v > C.FILE_VERSION) throw new Error('Datenversion ' + d.v + ' unbekannt');
     const rows = C.fileTags(d);
     const [s, w, n, e] = d.bbox, c = Array.isArray(d.center) ? { lat: +d.center[0], lon: +d.center[1] } : d.center || {};
     const ok = Number.isFinite(+c.lat) && Number.isFinite(+c.lon) && +c.lat >= s && +c.lat <= n && +c.lon >= w && +c.lon <= e;
@@ -981,6 +987,8 @@
     return `<svg class="radar" viewbox="0 0 260 172" role="img" aria-label="${aria}"><path class="grid" d="${[0.5, 1].map(ring).join('')}${CORE_CATS.map((k, i) => `M130 88L${pt(i, 1)}`).join('')}"></path><path class="area" d="${ring(val)}"></path>${labels}</svg>`;
   }
   // v: Ansicht (ranked, pois, ppl, r, pool, stats, medCentre, awards, minDist, relevant, byTotal); o: { url, key, fav, cmp, sortMode }
+  const typeIcon = p => root.StayMatch.isQuiet(p) ? '🤫' : p.custom ? '⚙️' : PRESETS[p.type]?.label.split(' ')[0] || '';
+  const byScore = (a, ppl) => ppl.map((p, j) => ({ p, j, s: a.group.scores[j] })).sort((x, y) => x.s - y.s);
   function cardHtml(a, i, v, o) {
     const { ranked, pois, ppl, r, pool, stats, medCentre, awards, minDist, relevant } = v, solo = ppl.length === 1;
     const best = v.byTotal[0] ? v.byTotal[0].group.total : 0;
@@ -988,10 +996,8 @@
     const hlCats = relevant.length ? relevant : usedCats.filter(k => k !== 'transit' && k !== 'food');
     const groups = highlightGroups(a, pois, hlCats, r);
     // Chips nicht nur über Farbe: Symbol dazu. Anklicken zeigt, woraus der Wert besteht. Allein: Aufschlüsselung direkt.
-    const chips = solo ? '' : ppl.map((p, j) => {
-      const s = a.group.scores[j];
-      return `<button type="button" class="chip btn2 ${s < 40 ? 'low' : s >= 70 ? 'high' : ''}" data-i="${i}" data-p="${j}" aria-expanded="false" aria-controls="bd-${i}">${personBadge(p, j)}${s < 40 ? '⚠ ' : s >= 70 ? '✓ ' : ''}${escapeHtml(p.name)}: ${s}</button>`;
-    }).join('');
+    // IDEEN 672: unzufriedenste Person zuerst (wie die Gründe darunter), davor das Typ-Emoji. data-p bleibt die Stelle in der Gruppe.
+    const chips = solo ? '' : byScore(a, ppl).map(({ p, j, s }) => `<button type="button" class="chip btn2 ${s < 40 ? 'low' : s >= 70 ? 'high' : ''}" data-i="${i}" data-p="${j}" aria-expanded="false" aria-controls="bd-${i}">${personBadge(p, j)}<span aria-hidden="true">${typeIcon(p)} </span>${s < 40 ? '⚠ ' : s >= 70 ? '✓ ' : ''}${escapeHtml(p.name)}: ${s}</button>`).join('');
     const abnbT = t('Unterkünfte hier auf Airbnb ansehen: {name} (neuer Tab)', { name: escapeHtml(a.name) }), chipsT = t('Zufriedenheit je Person. Anklicken zeigt die Zusammensetzung.');
     // Spannweite (R6-260): wie ungleich sich das Viertel verteilt, auch bei gleichem Gesamtwert
     const spread = solo ? '' : mu(t('Zufriedenheit in der Gruppe: {min}–{max}', { min: a.group.min, max: Math.max(...a.group.scores) }));
@@ -1090,7 +1096,7 @@
     });
   }
 
-  root.StayMatch = { persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
@@ -1361,7 +1367,7 @@
   // R7-720: öffentliche Plätze (place=square) zum Draußensitzen
   const squares = (a, extras, radius = RADIUS.area) => namedAround(a, extras, 'square', radius);
 
-  // „Chillen“ gemischt aus Parks und Cafés: hier getrennt gezählt (Anzeige, der Wert bleibt unverändert). Strand und Spa zählen nicht mit.
+  // „Chill“ gemischt aus Parks und Cafés: hier getrennt gezählt (Anzeige, der Wert bleibt unverändert). Strand und Spa zählen nicht mit.
   function chillSplit(a, pois, radius = RADIUS.area) {
     let parks = 0, cafes = 0;
     for (const p of pois) {
@@ -1371,7 +1377,7 @@
     return { parks, cafes, cafesOnly: cafes >= 5 && parks === 0 };
   }
 
-  // Entfernung zum nächsten Strand in Metern (Luftlinie, höchstens max); null = keiner in der Nähe. Eigener Wert statt Teil von „Chillen“.
+  // Entfernung zum nächsten Strand in Metern (Luftlinie, höchstens max); null = keiner in der Nähe. Eigener Wert statt Teil von „Chill“.
   function beachDistance(a, pois, max = 5000) {
     let best = null;
     for (const p of pois) {

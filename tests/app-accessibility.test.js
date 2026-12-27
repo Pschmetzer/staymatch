@@ -27,7 +27,7 @@ test('R5-65: der Teilen-Hinweis steht sichtbar im Text, nicht nur im title', () 
 
 test('R5-68: nach der Suche geht der Fokus auf die Zusammenfassung', () => {
   const js = read('app.js');
-  assert.match(js, /if \(lastView\) \$\('status'\)\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(js, /if \(lastView && !ready\) \$\('status'\)\.focus\(\{ preventScroll: true \}\)/);
   assert.match(read('app.html'), /id="status"[^>]*tabindex="-1"/);
 });
 
