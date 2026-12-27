@@ -6,6 +6,8 @@
     vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift); lift();
   }
   addEventListener('DOMContentLoaded', () => {
+    // Ortssuche zwischenspeichern: erst jetzt, damit die Hülle außen um die Anzeige „Gerade kontaktiert“ liegt (Treffer melden nichts)
+    if (window.SMCache?.geoCache) window.fetch = window.SMCache.geoCache(window.fetch.bind(window));
     const btn = document.getElementById('theme'), t = window.StayMatchI18n ? window.StayMatchI18n.t : s => s;
     const paint = () => {
       const c = window.smTheme.get();

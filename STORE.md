@@ -38,7 +38,7 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 
 **Vor dem Einreichen:**
 1. Plugin auf echten Airbnb-Seiten laden und testen (Suchseite UND Unterkunftsseite).
-2. Bilder: Screenshots 1280×800 (Panel auf Suchseite, Popup, Viertel-Finder), kleine Werbekachel 440×280 (Pflicht) und optional große Kachel 1400×560. Echte Screenshots mit „Beispiel“ kennzeichnen.
+2. Bilder liegen in `docs/store/`: drei Screenshots 1280×800 (Panel auf Suchseite, Popup, Viertel-Finder), kleine Werbekachel 440×280 (Pflicht) und große Kachel 1400×560 (optional). Suchseite und Popup zeigen das echte Plugin auf einer selbst gebauten Seite, mit „Beispiel“ gekennzeichnet. Neu erzeugen: `npm run check:store && NODE_PATH="$(npm root -g)" node scripts/store/shots.mjs`. Vor dem Hochladen ansehen; die Texte in den Bildern sind deutsch (englische Fassung fehlt).
 3. Länderliste (24 Domains) in `extension/manifest.json` auf getestete Domains kürzen.
 4. `npm run check:store` → baut `web/staymatch-plugin.zip` (ohne `http://localhost` in Manifest und `core.js`) und prüft das Paket: kein `localhost`, Name ≤75 und Kurzbeschreibung ≤132 Zeichen in jeder Sprache, Icons 16/48/128. Dieses ZIP hochladen.
 
@@ -81,5 +81,5 @@ No account, no servers, no tracking. The extension only reads pages you open you
 # Andere Browser (gleiche Codebasis)
 
 - **Edge:** das Chrome-ZIP aus `npm run check:store` unverändert bei https://partner.microsoft.com/dashboard/microsoftedge einreichen.
-- **Firefox:** `sh scripts/build-firefox.sh` baut `dist/staymatch-firefox.zip` (nur Manifest und Berechtigungs-Anfrage angepasst). Vor dem Einreichen bei https://addons.mozilla.org/developers/ prüfen: `npx addons-linter dist/staymatch-firefox.zip` (zuletzt 0 Fehler, 0 Warnungen) und in Firefox unter `about:debugging` → „Temporäres Add-on laden“ auf echten Airbnb-Seiten testen. Das ist noch nicht geschehen.
+- **Firefox:** `sh scripts/build-firefox.sh` baut `dist/staymatch-firefox.zip` (nur Manifest und Berechtigungs-Anfrage angepasst). Vor dem Einreichen bei https://addons.mozilla.org/developers/ prüfen: `npx addons-linter dist/staymatch-firefox.zip` (zuletzt 0 Fehler, 2 Warnungen: `sidePanel.open` in `popup.js`, in Firefox nie aufgerufen). Rauchtest in echtem Firefox auf selbst gebauten Seiten: `FIREFOX=… GECKODRIVER=… node scripts/e2e-firefox.mjs` (zuletzt Firefox 162 ohne Oberfläche, alle Prüfungen bestanden: Laden, Suchseite, Popup, Unterkunftsseite, Optionen, Übernahme aus dem Viertel-Finder). Auf echten Airbnb-Seiten ist Firefox noch nicht getestet.
 - **Safari:** `sh scripts/build-safari.sh` (braucht macOS mit Xcode).

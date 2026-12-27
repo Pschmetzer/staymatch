@@ -88,6 +88,11 @@
 
   // Beim Start: alte Versionen und abgelaufene Städte entfernen, den Rest aus localStorage in die Datenbank umziehen
   async function prune(maxAge) {
+    try { // abgelaufene Antworten der Ortssuche
+      const all = geoAll(), keep = Object.entries(all).filter(([, e]) => fresh(e));
+      if (!keep.length) root.localStorage.removeItem(GEO_KEY);
+      else if (keep.length < Object.keys(all).length) root.localStorage.setItem(GEO_KEY, JSON.stringify(Object.fromEntries(keep)));
+    } catch {}
     const expired = t => !(Date.now() - t < maxAge);
     for (const k of local()) {
       const v = k.startsWith(PREFIX) ? parse(localStorage.getItem(k)) : null;
@@ -109,7 +114,33 @@
   }
   // del/clear: false heißt, die Datenbank hat das Löschen abgebrochen – die Seite darf dann nicht „gelöscht“ melden
   async function del(key) { gone.set(key, (gone.get(key) || 0) + 1); drop(key); try { await tx('readwrite', s => s.delete(key)); return true; } catch { return false; } }
-  async function clear() { cleared++; for (const k of local()) drop(k); try { await tx('readwrite', s => s.clear()); return true; } catch { return false; } }
+  async function clear() { cleared++; drop(GEO_KEY); for (const k of local()) drop(k); try { await tx('readwrite', s => s.clear()); return true; } catch { return false; } }
 
-  root.SMCache = { get, set, prune, list, del, clear };
+  // Ortssuche (Nominatim): die Nutzungsregeln verlangen Zwischenspeichern. Nur gefundene Orte, 30 Tage, höchstens 40 Anfragen.
+  const GEO_KEY = 'sm_geo', GEO_URL = 'https://nominatim.openstreetmap.org/search?';
+  const GEO_AGE = 30 * 864e5, GEO_MAX = 40, GEO_CHARS = 60_000; // größere Antworten (lange Grenzverläufe) nicht behalten
+  const fresh = e => !!e && Date.now() - e.t < GEO_AGE;
+  const geoAll = () => parse(root.localStorage.getItem(GEO_KEY)) || {};
+  function geoStore(key, body) {
+    const list = parse(body);
+    if (!Array.isArray(list) || !list.length || body.length > GEO_CHARS) return;
+    const all = geoAll(); all[key] = { t: Date.now(), b: body };
+    const keep = Object.entries(all).filter(([, e]) => fresh(e)).sort((a, b) => b[1].t - a[1].t).slice(0, GEO_MAX);
+    root.localStorage.setItem(GEO_KEY, JSON.stringify(Object.fromEntries(keep)));
+  }
+  // Umhüllt fetch: nur Anfragen an die Ortssuche, alles andere geht unverändert durch. Ein Treffer fragt nicht beim Server an.
+  function geoCache(fetchFn) {
+    return async (input, init) => {
+      if (typeof input !== 'string' || !input.startsWith(GEO_URL) || init?.signal?.aborted) return fetchFn(input, init);
+      const key = `${init?.headers?.['Accept-Language'] || ''} ${input}`, was = cleared;
+      let hit; try { hit = geoAll()[key]; } catch {}
+      if (fresh(hit)) return new root.Response(hit.b, { status: 200, headers: { 'Content-Type': 'application/json' } });
+      const res = await fetchFn(input, init);
+      // Speichern nebenbei; wurde inzwischen „alles löschen“ gewählt oder ist der Speicher voll, bleibt es weg
+      if (res.ok && res.clone) res.clone().text().then(body => { if (was === cleared) geoStore(key, body); }).catch(() => {});
+      return res;
+    };
+  }
+
+  root.SMCache = { get, set, prune, list, del, clear, geoCache };
 })(window);
