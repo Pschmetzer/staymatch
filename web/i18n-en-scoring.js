@@ -183,6 +183,9 @@
     '{top} liegt knapp vorn: Zählt {label} etwas weniger als {cur}, wechselt Platz 1.': '{top} is only just ahead: if {label} counts a little less than {cur}, 1st place changes.',
     '{top} bleibt vorn, solange {label} ≥ {min} (jetzt {cur}).': '{top} stays ahead as long as {label} ≥ {min} (now {cur}).',
     'Datenlage {level}: {n} Orte im Umkreis, {s} % mit Namen': 'Data coverage {level}: {n} places nearby, {s}% with names',
+    'Steckbrief: {list}': 'Profile: {list}', 'viele Bars': 'lots of bars', 'Clubs': 'clubs', 'viel Grün und Cafés': 'plenty of parks and cafés',
+    'viele Restaurants': 'lots of restaurants', 'viele Sehenswürdigkeiten': 'lots of sights', 'Bühnen und Kinos': 'theatres and cinemas', 'gut zum Einkaufen': 'good for shopping',
+    'viel für Kinder': 'plenty for kids', 'kaum Bars': 'hardly any bars', 'nachts eher ruhig (geschätzt)': 'fairly quiet at night (estimate)', 'nachts eher laut (geschätzt)': 'fairly loud at night (estimate)',
     'dünn': 'thin',
     'mittel': 'medium',
     '{name}: {ok} von {all} Viertel haben genug Daten für die Wertung, insgesamt {n} Orte, {pct} % davon mit Namen. ': '{name}: {ok} of {all} areas have enough data to be scored, {n} places in total, {pct}% of them with names. ',
@@ -195,7 +198,7 @@
   };
   // Anzeigenamen aus core.js (Kategorien, Typen): dort nicht ändern, hier nur nachschlagen (kein t('…') mit Literal, daher nicht in keys)
   const core = {
-    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
+    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chill': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
     '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
     '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker', '🏘️ Locals': '🏘️ Locals', 'Hotspot (wenig Alltag)': 'Tourist hotspot (little everyday life)',

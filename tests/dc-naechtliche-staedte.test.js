@@ -7,9 +7,9 @@ const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const norm = require('../shared/core.js').normCity;
 
-test('Wunschliste: zusammen mit den vorhandenen 50 Städte, Schreibweisen passen zur Suche', () => {
+test('Wunschliste: zusammen mit den vorhandenen 51 Städte, Schreibweisen passen zur Suche', () => {
   const targets = JSON.parse(read('scripts/target-cities.json')), list = JSON.parse(read('scripts/cities.json'));
-  assert.equal(new Set([...Object.keys(list), ...Object.keys(targets)]).size, 50);
+  assert.equal(new Set([...Object.keys(list), ...Object.keys(targets)]).size, 51);
   for (const [k, aliases] of Object.entries(targets)) { assert.match(k, /^[a-z]+$/); for (const a of aliases) assert.equal(norm(a), a); }
 });
 

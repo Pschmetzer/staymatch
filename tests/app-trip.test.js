@@ -45,6 +45,18 @@ test('Wetter: erst nach Klick eine Anfrage; bei Regen wird ein Viertel für drin
   assert.equal($('tripOut').textContent, '', 'neue Daten: alte Auskunft weg');
 });
 
+test('Regenplan: klappt bei nassem Wetter von selbst auf, neue Daten nehmen den Hinweis zurück', dom, async () => {
+  const w = await boot(u => /open-meteo/.test(u) ? rainy : undefined), $ = id => w.document.getElementById(id);
+  w.eval(fs.readFileSync(path.join(web, 'app-reise.js'), 'utf8') + '\n//# sourceURL=app-reise.js');
+  assert.equal($('rRain').open, false);
+  $('tripGo').click();
+  await until(() => $('rRain').open);
+  assert.match($('rRain').querySelector('.warn').textContent, /an 2 von 2 Tagen Regen/);
+  $('checkin').value = day(40); $('checkout').value = day(43);
+  $('checkin').dispatchEvent(new w.Event('change'));
+  assert.equal($('rRain').querySelector('.warn'), null);
+});
+
 test('Wetter: Fehler des Dienstes wird gesagt, der Knopf bleibt nutzbar', dom, async () => {
   const w = await boot(u => /open-meteo/.test(u) ? json({}, 500) : undefined), $ = id => w.document.getElementById(id);
   $('tripGo').click();
