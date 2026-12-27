@@ -111,7 +111,6 @@ jobs:
     # Eigener Job, weil Playwright und Chromium gebraucht werden; nur im Job installiert, nicht im Repo (keine Abhängigkeit des Plugins).
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true # erst blockierend machen, wenn der Job einige Wochen stabil lief
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
