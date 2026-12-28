@@ -155,7 +155,7 @@ test('R7: Shadow Root geschlossen, Popup mit strenger CSP', { skip }, async () =
   assert.equal(doc.getElementById('sm-search').shadowRoot, null, 'Seitenskripte erreichen das Panel');
   const csp = JSON.parse(D.src('manifest.json')).content_security_policy.extension_pages;
   assert.match(csp, /script-src 'self'/);
-  assert.match(csp, /connect-src 'none'/);
+  assert.match(csp, /connect-src https:\/\/staymatch\.pro\/version\.json(;|$)/);
   assert.match(csp, /img-src 'self'/);
 });
 
