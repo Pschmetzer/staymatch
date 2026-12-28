@@ -113,4 +113,3 @@ test('Barcelona, Paris, Budapest (R8-D1, D3, D7): keine Bezirke und Stadthälfte
   assert.deepEqual(bud.filter(a => a.name === 'Buda' || a.name === 'Pest').map(a => a.name), []);
   assert.deepEqual(bud.filter(a => C.distM({ lat: centre[0], lon: centre[1] }, { lat: +a.lat, lon: +a.lon }) > 6000).map(a => a.name), []);
 });
->

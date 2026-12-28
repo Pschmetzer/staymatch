@@ -350,4 +350,3 @@ footer a { text-decoration: underline; text-underline-offset: 2px; }
   .mcta ~ footer { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 }
 @media print { .mcta { display: none; } }
->

@@ -40,7 +40,7 @@ Die Stadtseiten filtern wie die App: Viertel mit weniger als 10 Orten im Umkreis
 <!-- staedte:start -->
 | Stadt | Datei | Abruf | Zeilen |
 | --- | --- | --- | --- |
-| Amsterdam | `amsterdam.json` | 2026-11-13 | 18052 |
+| Amsterdam | `amsterdam.json` | 2026-11-13 | 7906 |
 | Antwerpen | `antwerpen.json` | 2026-11-14 | 3851 |
 | Barcelona | `barcelona.json` | 2026-11-13 | 16483 |
 | Berlin | `berlin.json` | 2026-11-13 | 20573 |
