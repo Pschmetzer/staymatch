@@ -27,6 +27,7 @@ jobs:
             npx --yes lighthouse@12.3.0 "$SITE/$p" --quiet --chrome-flags="--headless=new --no-sandbox" \
               --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path="audit/lh-$n" || echo "Lighthouse für /$p fehlgeschlagen"
           done
+          # shellcheck disable=SC2016
           node -e '
             const fs=require("fs");let md="### Lighthouse\n\n| Seite | Leistung | Barrierefreiheit | Best Practices | SEO |\n| --- | ---: | ---: | ---: | ---: |\n";
             for(const f of fs.readdirSync("audit").filter(f=>f.endsWith(".json"))){const c=JSON.parse(fs.readFileSync("audit/"+f)).categories;const s=k=>Math.round((c[k]?.score??0)*100);md+=`| ${f.slice(3,-5)} | ${s("performance")} | ${s("accessibility")} | ${s("best-practices")} | ${s("seo")} |\n`}

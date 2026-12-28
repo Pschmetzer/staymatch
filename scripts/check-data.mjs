@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, appendFileSync } from 'node:fs';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { createRequire } from 'node:module';
-import { VERSION, MIN_ROWS, BBOX_MARGIN, NAME_WARN, LICENSE, queryHash } from './city-data.mjs';
+import { VERSION, MIN_ROWS, BBOX_MARGIN, isWide, NAME_WARN, LICENSE, queryHash, expand } from './city-data.mjs';
 
 const require = createRequire(import.meta.url);
 const C = require('../shared/core.js');
@@ -17,7 +17,7 @@ const DAY = 864e5, WARN_DAYS = 90, MAX_DAYS = 180;
 const UNNAMED_WARN = 0.98, UNNAMED_ERR = 0.999; // Anteil unbenannter garden/playground (Stand 11/2026: Amsterdam 99,3 % der Gärten)
 const THIN_WARN = 0.1, THIN_ERR = 0.4, THIN_MIN = 10; // Anteil Viertel mit weniger als 10 Orten (Rom 20 %, Budapest 12 %)
 const DUP_WARN = 6, DUP_ERR_SHARE = 0.1; // Namen, die nach norm() mehrfach als Viertel vorkommen
-const BR_EACH = 400_000, BR_TOTAL = 2_500_000; // seit Spalte shop (Nov. 2026): Paris ca. 343 KB
+const BR_EACH = 400_000, BR_TOTAL = 7_000_000; // 50 Städte zu im Schnitt ca. 100 KB, Paris ca. 343 KB; die App lädt je Suche nur eine Datei
 
 const errors = [], warnings = [];
 const index = JSON.parse(readFileSync(new URL('index.json', DIR), 'utf8'));
@@ -36,7 +36,7 @@ for (const [a, f] of Object.entries(index)) {
   if (!files.includes(f)) errors.push(`index.json: ${a} → ${f} fehlt`);
 }
 // Städte in cities.json ohne Datei sind vorgemerkt (noch nicht geholt): kein Indexeintrag nötig, aber der Schlüssel muss zur Datei-Benennung passen
-for (const [k, aliases] of Object.entries(list)) if (files.includes(`${k}.json`)) for (const a of aliases) if (index[a] !== `${k}.json`) errors.push(`cities.json: Alias „${a}“ fehlt im Index (node scripts/prefetch-cities.mjs --reprocess)`);
+for (const [k, { aliases }] of Object.entries(list)) if (files.includes(`${k}.json`)) for (const a of aliases) if (index[a] !== `${k}.json`) errors.push(`cities.json: Alias „${a}“ fehlt im Index (node scripts/prefetch-cities.mjs --reprocess)`);
 
 for (const f of files) {
   const buf = readFileSync(new URL(f, DIR));
@@ -45,7 +45,7 @@ for (const f of files) {
   if (br > BR_EACH) errors.push(`${f}: ${br} Bytes Brotli > ${BR_EACH}`);
   const err = m => errors.push(`${f}: ${m}`), warn = m => warnings.push(`${f}: ${m}`);
   let d;
-  try { d = JSON.parse(buf); } catch (e) { err('kein gültiges JSON: ' + e.message); continue; }
+  try { d = expand(JSON.parse(buf)); } catch (e) { err('kein gültiges JSON: ' + e.message); continue; }
   if (!Object.values(index).includes(f)) err('steht nicht in index.json');
   if (d.v !== VERSION) err(`Schema-Version v=${d.v}, erwartet ${VERSION}`);
   if (d.license !== LICENSE || !String(d.attribution).includes('OpenStreetMap')) err('license/attribution fehlt');
@@ -64,11 +64,11 @@ for (const f of files) {
   let areas = 0, outside = 0, badPlace = 0, badName = 0, long = 0;
   for (const r of d.rows) {
     if (r.length !== d.fields.length) { err(`Zeile mit ${r.length} Spalten`); break; }
-    if (!(r[0] >= s - BBOX_MARGIN && r[0] <= n + BBOX_MARGIN && r[1] >= w - BBOX_MARGIN && r[1] <= e + BBOX_MARGIN)) outside++;
-    if (r[iP] && !C.PLACE_TYPES.includes(r[iP])) badPlace++;
+    if (!isWide(d.fields, r) && !(r[0] >= s - BBOX_MARGIN && r[0] <= n + BBOX_MARGIN && r[1] >= w - BBOX_MARGIN && r[1] <= e + BBOX_MARGIN)) outside++;
+    if (r[iP] && r[iP] !== 'square' && !C.PLACE_TYPES.includes(r[iP])) badPlace++;
     if (r[iN] !== String(r[iN]).replace(/\s+/g, ' ').trim()) badName++;
     if (String(r[iN]).length > NAME_WARN) long++;
-    if (r[iP] && r[iN]) areas++;
+    if (C.PLACE_TYPES.includes(r[iP]) && r[iN]) areas++;
   }
   if (outside) err(`${outside} Punkte außerhalb der bbox`);
   if (badPlace) err(`${badPlace} Zeilen mit place außerhalb von PLACE_TYPES (würden als Viertel zählen)`);

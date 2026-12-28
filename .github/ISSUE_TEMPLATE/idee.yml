@@ -1,5 +1,5 @@
 name: Idee
-description: Ein Vorschlag für StayMatch. Vorher kurz in IDEEN.md schauen, ob es ihn schon gibt.
+description: Ein Vorschlag für StayMatch. Vorher kurz in den IDEEN*.md-Dateien suchen, ob es ihn schon gibt.
 labels: [enhancement]
 body:
   - type: textarea

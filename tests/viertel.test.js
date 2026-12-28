@@ -147,3 +147,15 @@ test('R5-43: airbnbUrl begrenzt Gäste auf Airbnb-Grenzen', () => {
   const k = new URL(SM.airbnbUrl({ lat: 41, lon: 2, name: 'X', city: 'Y', adults: 1, children: 99 }));
   assert.equal(k.searchParams.get('children'), '15');
 });
+
+test('dedupePois: Ergebnis hängt nicht von der Reihenfolge ab, Orte mit Wikidata bleiben (R7-236)', () => {
+  // Kette A–B 25 m, B–C 25 m, A–C 50 m (Grenze 30 m)
+  const [a, b, c] = [0, 25, 50].map(m => poi(41.4 + m / 111320, 2.17, 'party', 'Bar Kette'));
+  for (const order of [[a, b, c], [b, a, c], [c, b, a]]) {
+    const out = SM.dedupePois(order);
+    assert.deepEqual(order.filter(p => out.includes(p)), out, 'Reihenfolge der Eingabe bleibt');
+    assert.deepEqual(new Set(out), new Set([a, c]));
+  }
+  const wiki = { ...b, tags: { wikidata: 'Q1' } };
+  for (const order of [[a, wiki, c], [c, a, wiki]]) assert.deepEqual(SM.dedupePois(order), [wiki]);
+});

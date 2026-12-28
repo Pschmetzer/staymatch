@@ -45,7 +45,7 @@ test('Interessen als Text → eigene Gewichte; „keine“ zählt negativ, das J
   assert.equal(r.w.party, 1); assert.equal(r.w.shop, 1); assert.equal(r.w.food, 0.3);
   const n = SM.interestsToWeights('keine Bars, viele Parks und Museen');
   assert.equal(n.w.party, -0.6); assert.equal(n.w.chill, 1); assert.equal(n.w.sights, 1);
-  assert.ok(n.hits.includes('kein Party'));
+  assert.ok(n.hits.includes('ohne Barszene'));
   assert.equal(SM.interestsToWeights('xyz'), null);
   assert.ok(SM.cleanPerson({ name: 'A', custom: n.w }).custom, 'Gewichte passen durch cleanPerson');
 });
@@ -56,6 +56,8 @@ test('Gewichte nach Aufenthaltsdauer: Kurztrip und lange Reise, eigene Regler bl
   assert.ok(SM.stayWeights(p, w, 2).transit > w.transit);
   assert.ok(SM.stayWeights(p, w, 14).shop > w.shop);
   assert.ok(SM.stayWeights(p, w, 14).sights <= 1);
+  assert.equal(SM.stayWeights(p, w, 14).daily, 0.3, 'R7-725: Supermärkte zählen auf langer Reise, auch wenn der Typ sie nicht wählt');
+  assert.equal(SM.stayWeights(p, w, 2).daily, w.daily);
   const c = { name: 'B', custom: { party: 1 } };
   assert.deepEqual(SM.stayWeights(c, SM.weightsOf(c), 1), SM.weightsOf(c));
   assert.match(SM.stayNote(1), /Kurztrip/); assert.equal(SM.stayNote(5), '');
@@ -80,7 +82,7 @@ test('Abstand zu Platz 1, schwächste Viertel, Ausreißer und einfache Sprache (
 test('Gruppe: wo ihr auseinanderliegt, robuste Empfehlung', () => {
   const ppl = withW([{ name: 'Lena', type: 'party' }, { name: 'Tom', type: 'chill' }]);
   const c = SM.groupConflicts(ppl);
-  assert.ok(c.some(x => x.text === 'Lena will Party, Tom stört es.'));
+  assert.ok(c.some(x => x.text === 'Lena will Barszene, Tom stört es.'));
   assert.deepEqual(SM.groupConflicts(withW([{ name: 'X', type: 'party' }])), []);
   const { areas } = load('wien'); const s = rank(areas, ppl);
   const r = SM.robustness(s, ppl, 0.6);
@@ -191,11 +193,11 @@ test('Viertel-Finder: Zusatzpanel, Kartenzeilen und Werkzeuge nach der Suche (Ba
   await until(() => $('extra').querySelector('.card'));
   const txt = $('extra').textContent;
   assert.match(txt, /Tageslicht am Anreisetag/);
-  assert.match(txt, /Lena will Party, Tom stört es\./);
+  assert.match(txt, /Lena will Barszene, Tom stört es\./);
   assert.match(txt, /Empfehlung|Knappe Empfehlung/);
   assert.match(txt, /Diese Viertel passen nicht/);
   assert.match(txt, /Begriffe kurz erklärt/);
-  assert.match($('area-1').textContent, /Bis Platz 1 fehlen/);
+  assert.ok([1, 2, 3].some(i => /Bis Platz 1 fehlen/.test($('area-' + i).textContent)), 'Abstand zu Platz 1 (bei Gleichstand erst ab dem nächsten Platz)');
   // Einfache Sprache an
   $('plain').checked = true; $('plain').dispatchEvent(new w.Event('change', { bubbles: true }));
   assert.match($('area-0').querySelector('.xplain').textContent, /^(Sehr gut|Gut|Geht so|Passt eher nicht)\./);
@@ -216,7 +218,7 @@ test('Viertel-Finder: Wünsche als Satz und Interessen als Text übernehmen', do
   $('intText').value = 'keine Bars, Parks und Museen'; $('intGo').click();
   const p = JSON.parse(w.localStorage.getItem('sm_people'))[0];
   assert.equal(p.custom.party, -0.6); assert.equal(p.custom.chill, 1);
-  assert.match($('intMsg').textContent, /kein Party/);
+  assert.match($('intMsg').textContent, /ohne Barszene/);
   assert.equal(w.errors.length, 0, String(w.errors));
 });
 
@@ -264,4 +266,11 @@ test('Viertel-Finder: eigene Orte erscheinen an den Karten, Vorlesen nur mit lok
   $('speak').click();
   assert.match($('xMsg').textContent, /Keine deutsche Stimme/);
   assert.equal(w.errors.length, 0, String(w.errors));
+});
+
+test('R8-E2: Viertel-Kopiertext als Markdown baut aus Namen weder Links noch neue Zeilen', () => {
+  const area = name => ({ name, group: { total: 80 }, norm: {}, centerDist: 900, nearest: { transit: 100 } });
+  const md = SM.areasText([area('[Klick](https://evil.example)\n| 9 | x |'), area('B')], { city: '[c](https://evil.example)', md: true });
+  assert.ok(!/(^|[^\\])\]\(/.test(md), 'kein unmaskierter Markdown-Link: ' + md);
+  assert.equal(md.split('\n').filter(l => l.startsWith('| ')).length, 4, 'Kopf, Trennzeile und zwei Plätze');
 });

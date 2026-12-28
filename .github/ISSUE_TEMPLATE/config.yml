@@ -3,3 +3,6 @@ contact_links:
   - name: Sicherheitslücke melden (vertraulich)
     url: https://github.com/Pschmetzer/staymatch/security/advisories/new
     about: Bitte nicht als öffentliches Issue, sondern über Private Vulnerability Reporting.
+  - name: Datenschutzanfrage (vertraulich)
+    url: https://github.com/Pschmetzer/staymatch/security/advisories/new
+    about: Auskunft, Löschung oder andere Fragen zu deinen Daten. Nicht öffentlich; im Titel „Datenschutzanfrage“ schreiben.

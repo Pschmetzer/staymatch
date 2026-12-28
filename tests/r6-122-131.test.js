@@ -80,8 +80,10 @@ test('R6-129: Wünsche Haustiere und Aufzug aus der Unterkunftsseite', () => {
 
 test('R6-130: kein zweiter Abzug für gewerbliche Gastgeber bei Wunsch „kein Gewerbe“', () => {
   const l = { id: '1', pro: true, rating: 4.8, reviewCount: 50 };
-  assert.equal(R.scoreListing(l, {}).adjust, -2);
-  const r = R.scoreListing(l, { wishes: ['private'] });
+  // Preis und Betten dazu: unter 3 Teilen käme die Abwertung aus R5-105 in adjust dazu
+  const full = { ...l, totalPrice: 100, isTotal: true, beds: 2 }, ctx = { budget: 200, people: 2 };
+  assert.equal(R.scoreListing(full, ctx).adjust, -2);
+  const r = R.scoreListing(full, { ...ctx, wishes: ['private'] });
   assert.equal(r.adjust, 0);
   assert.ok(r.warn.includes('Gewerblicher Gastgeber'));
 });
@@ -91,4 +93,33 @@ test('R6-131: Vergleichszeile „Betten“ zeigt die Schlafplätze wie das Panel
   assert.equal(cell({ id: '1', beds: 2, sleeps: 4 }), '4 Schlafplätze');
   assert.equal(cell({ id: '2', beds: 2 }), '2');
   assert.equal(cell({ id: '3' }), '–');
+});
+
+test('Review zu #171: Wünsche aus Satz und Unterkunftsseite', () => {
+  const w = s => X.wishesFromSentence(s).wishes.filter(k => k === 'pets' || k === 'elevator').sort();
+  assert.deepEqual(w('hundert Euro, Skilift, ski lift'), []);
+  assert.deepEqual(w('ohne Hund, ohne Aufzug'), []);
+  assert.deepEqual(w('no dog, without a lift, keinen Aufzug'), []);
+  assert.deepEqual(w('Lift und Hunde'), ['elevator', 'pets']);
+  assert.equal(X.roomExtras({ desc: 'Haustiere erlaubt' }).pets, true);
+  assert.equal(X.roomExtras({ rules: 'Pets are not allowed' }).pets, false);
+  assert.equal(X.EXTRA_WISHES.elevator.check(X.roomExtras({ desc: 'Ski lift nearby', amen: 'WLAN' })), false);
+});
+
+test('Review zu #171: verneinte und bettfremde Stichworte verletzen keinen Wunsch', () => {
+  const bad = (text, wish) => R.reviewConflicts(H.reviewHints(text), [wish]).length;
+  assert.equal(bad('Die Matratze war nicht durchgelegen.', 'bed'), 0);
+  assert.equal(bad('Es war nicht zu heiß.', 'aircon'), 0);
+  assert.equal(bad('No thin walls, very quiet.', 'quiet'), 0);
+  assert.equal(bad('Not misleading photos.', 'asListed'), 0);
+  assert.equal(bad('The chairs were uncomfortable. The bed was great.', 'bed'), 0);
+  assert.equal(bad('The bed was uncomfortable.', 'bed'), 1);
+  assert.equal(bad('Sehr unbequemes Bett.', 'bed'), 1);
+  assert.equal(bad('Die Matratze war durchgelegen.', 'bed'), 1);
+  assert.equal(bad('Es war zu heiß.', 'aircon'), 1);
+});
+
+test('Review zu #171: „über Budget“ steht vor dem Hinweis auf wenige Bewertungen', () => {
+  const { warn } = R.scoreListing({ id: '1', rating: 4, reviewCount: 6, totalPrice: 110, isTotal: true, currency: '€' }, { budget: 100 });
+  assert.ok(warn.slice(0, 2).some(x => x.includes('über Budget')), warn.join('|'));
 });

@@ -79,8 +79,8 @@ test('R6-186: der Ergebnis-Kopf nennt die gewählten Wünsche', { skip }, async 
 
 test('R6-187: es steht da, welche Wünsche nur das Plugin prüft (deutsch und englisch)', () => {
   const read = f => fs.readFileSync(path.join(web, f), 'utf8');
-  assert.match(read('app.html'), /Ohne Plugin wirken nur „Ganze Unterkunft“ und „Luxus“/);
-  assert.match(read('en/app.html'), /Without the plugin, only “Entire place” and “Luxury” do anything/);
+  assert.match(read('app.html'), /Ohne Plugin wirken „Ganze Unterkunft“, „Luxus“, „Superhost“/);
+  assert.match(read('en/app.html'), /Without the plugin, “Entire place”, “Luxury”, “Superhost”/);
 });
 
 test('R6-188: bei Luxus-Wunsch bekommt das beste €€€-Viertel „Gehobene Lage“', { skip }, () => {
@@ -109,7 +109,10 @@ test('R6-189: Wunsch-Schlüssel in app.html, app.js und extension/rank.js sind g
   const html = f => [...fs.readFileSync(path.join(web, f), 'utf8').match(/<fieldset id="wishes"[\s\S]*?<\/fieldset>/)[0].matchAll(/value="([^"]+)"/g)].map(m => m[1]).sort();
   const app = [...fs.readFileSync(path.join(web, 'app.js'), 'utf8').match(/const WISH_KEYS = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
   const plugin = [...Object.keys(R.WISHES), ...Object.keys(R.REVIEW_WISHES)].sort();
-  assert.deepEqual(app, plugin, 'WISH_KEYS ↔ rank.js (WISHES + REVIEW_WISHES)');
+  require('../extension/extras.js');
+  // IDEEN 410: „Küche“ prüft das Plugin als Zusatzwunsch gegen die Ausstattung, nicht in rank.js
+  assert.ok(globalThis.StayMatchExtras.EXTRA_WISHES.kitchen);
+  assert.deepEqual(app, [...plugin, 'kitchen'].sort(), 'WISH_KEYS ↔ rank.js (WISHES + REVIEW_WISHES) + Küche');
   assert.deepEqual(html('app.html'), app, 'app.html ↔ WISH_KEYS');
   assert.deepEqual(html('en/app.html'), app, 'en/app.html ↔ WISH_KEYS');
 });
@@ -119,7 +122,7 @@ test('R6-192: jede vorab geladene Datei hat alle Spalten aus C.FIELDS', () => {
   const dir = path.join(web, 'data');
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
     const { fields } = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-    assert.deepEqual(C.FIELDS.filter(x => !fields.includes(x)), [], f);
+    assert.deepEqual(C.FIELDS.filter(x => !C.OPTIONAL_FIELDS.includes(x) && !fields.includes(x)), [], f); // name:de/en: erst nach dem nächsten Abruf
   }
 });
 
@@ -131,4 +134,45 @@ test('R6-192: fehlt eine Spalte, lädt die App live statt die Kategorie still au
   const ok = bootApp();
   await search(ok, 'Salzburg');
   assert.ok(!ok.requests.some(u => u.includes('nominatim')), 'vollständige Datei: keine Live-Abfrage');
+});
+
+test('Gebühren-Schalter: der Preisfilter im Airbnb-Link sinkt um 15 %, das Budget bleibt', { skip }, async () => {
+  const w = await booted();
+  await budget(w, 300);
+  await tick(350);
+  assert.equal(link(w).searchParams.get('price_max'), '300');
+  $(w, 'fees').checked = true; $(w, 'fees').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(link(w).searchParams.get('price_max'), '255');
+  assert.equal($(w, 'budget').value, '300');
+  assert.match($(w, 'budgetInfo').textContent, /bis 255 € pro Nacht/);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).fee, true);
+});
+
+test('Währung: Anzeige, Schwelle, Airbnb-Link und Übergabe ans Plugin folgen der Wahl', { skip }, async () => {
+  const w = await booted();
+  w.document.documentElement.dataset.staymatchExtension = '0.5.0'; // nur dann liegt die Reise fürs Plugin bereit
+  await budget(w, 300);
+  $(w, 'currency').value = 'CHF'; $(w, 'currency').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(link(w).searchParams.get('currency'), 'CHF');
+  assert.equal(link(w).searchParams.get('price_max'), '300');
+  assert.match($(w, 'budgetInfo').textContent, /300 CHF pro Nacht/);
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_form')).cur, 'CHF');
+  assert.equal(JSON.parse(w.localStorage.getItem('sm_trip')).currency, 'CHF');
+});
+
+test('Währung: Zeichen und Kurse wie im Plugin, unbekannte Angaben fallen auf Euro', { skip }, () => {
+  const S = bootApp().StayMatch;
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'extension', 'rank.js'), 'utf8');
+  const rank = Function(`return (${/const PER_EUR = (\{[^}]*\})/.exec(src)[1]})`)();
+  for (const [code, [sym, rate]] of Object.entries(S.CURRENCIES)) assert.equal(rank[sym], rate, code);
+  assert.equal(S.curCode('__proto__'), 'EUR');
+  assert.equal(S.shareDecode(S.shareEncode({ c: 'x', fairness: 0.6, people: [{ name: 'A', type: 'party' }], wishes: [], cur: 'GBP' })).form.cur, 'GBP');
+});
+
+test('Währung: der Budget-Schieberegler nennt das Zeichen und reicht bei Kronen weiter', { skip }, async () => {
+  const w = await booted();
+  await budget(w, 300);
+  $(w, 'currency').value = 'CZK'; $(w, 'currency').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.match($(w, 'budgetRange').getAttribute('aria-valuetext'), /^300 Kč /);
+  assert.equal($(w, 'budgetRange').max, '25000'); // pro Nacht: 1000 € × 25
 });
