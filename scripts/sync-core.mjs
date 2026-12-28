@@ -2,11 +2,12 @@
 // Vorher kommen die Gewichte je Reisetyp aus shared/weights.json in den @weights-Block von shared/core.js.
 // Aufruf: node scripts/sync-core.mjs          → Kopien schreiben
 //         node scripts/sync-core.mjs --check  → Fehler, wenn eine Kopie fehlt oder abweicht (CI)
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
-// Datei → Ziele. i18n.js nur ins Plugin: die Website lädt es (noch) nicht, sonst würde totes Gepäck ausgeliefert.
-const FILES = { 'core.js': ['web', 'extension'], 'i18n.js': ['extension'], 'glossary.js': ['extension'] };
+// Jede shared/*.js geht nach web/ und extension/ (R6-474); hier steht nur, was davon abweicht.
+// i18n.js und glossary.js nur ins Plugin: die Website lädt sie (noch) nicht, sonst würde totes Gepäck ausgeliefert.
+const ONLY = { 'i18n.js': ['extension'], 'glossary.js': ['extension'] };
 const check = process.argv.includes('--check');
 
 // Der Hinweis steht in der ersten Kommentarzeile, damit Zeilennummern (Stacktraces, Abdeckung) zu shared/ passen
@@ -41,7 +42,8 @@ if (next !== core) {
   if (check) { console.error('✗ shared/core.js passt nicht zu shared/weights.json – node scripts/sync-core.mjs ausführen'); bad++; }
   else { await writeFile(new URL('shared/core.js', ROOT), next); console.log('→ shared/core.js'); }
 }
-for (const [f, targets] of Object.entries(FILES)) {
+for (const f of (await readdir(new URL('shared/', ROOT))).filter((n) => n.endsWith('.js')).sort()) {
+  const targets = ONLY[f] || ['web', 'extension'];
   const src = await readFile(new URL(`shared/${f}`, ROOT), 'utf8');
   for (const t of targets) {
     const want = withHeader(f, forTarget(src, t));

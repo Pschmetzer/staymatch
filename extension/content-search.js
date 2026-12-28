@@ -1221,7 +1221,6 @@
     if (!lastView) return;
     if (stopped()) { clearCards(); return; }
     const byId = new Map(lastView.ranked.map(l => [l.id, l]));
-    const tr = lastView.trip || {};
     const topIds = new Set(currentTop().map(l => l.id)), seenIds = lastView.seenIds || new Set();
     const privateNames = [...(tr.people || []).map(p => p?.name), ...(tr.areas || []).map(a => a?.minName)].filter(n => typeof n === 'string' && n.trim().length >= 2).map(n => n.trim());
     const off = !!settings.overlayOff; // Nr. 197
@@ -1254,8 +1253,10 @@
       const why = !settings.scoreOnly && unfit ? ` · ${unfit}` : '';
       const short = `${place}${s}${seen ? ' 👁' : ''}${why}`;
       const full = settings.scoreOnly ? short : `${place}StayMatch ${s}${why}${pp ? ` · ${t('search.perPerson', { p: R.money(pp, l.currency) })}` : ''}${seen ? t('search.badge.seen') : ''}`;
-      // R7: Airbnbs Skripte können das title-Attribut lesen: keine Namen der Mitreisenden hinein
-      b.title = settings.scoreOnly ? '' : [t('search.badge.click'), ...(l.rank.coverage && l.rank.coverage.have < l.rank.coverage.of ? [t('search.badge.parts', { have: l.rank.coverage.have, of: l.rank.coverage.of })] : []), ...l.rank.why, ...l.rank.warn].filter(x => !privateNames.some(n => x.includes(n) || /mag das|mögen das|likes this|like this/.test(x))).join(' · ');
+      // R7-97: Airbnbs Skripte lesen title und aria-label: nur Passt-Wert und Preis. Gründe und Warnungen (Namen, Budget,
+      // Wünsche) stehen allein im geschlossenen Panel, ein Klick auf die Plakette öffnet sie.
+      const c = l.rank.coverage, parts = c && c.have < c.of ? t('search.badge.parts', { have: c.have, of: c.of }) : '';
+      b.title = settings.scoreOnly ? '' : [t('search.badge.aria', { s }), pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', parts, t('search.badge.click')].filter(Boolean).join(' · ');
       // R5-129: ohne Maus erreichbar; Enter/Leertaste öffnet die Begründung im Panel (title gibt es nur beim Überfahren)
       if (settings.scoreOnly) { for (const n of ['role', 'tabindex', 'aria-label']) b.removeAttribute(n); b.onclick = b.onkeydown = null; }
       else {
@@ -1286,7 +1287,7 @@
       else { b.setAttribute('aria-expanded', String(expanded)); if (expanded) showWhy(card, b, l, privateNames); else removeWhy(card); }
       // R6-69: Rolle und Name, sonst liest der Screenreader nur eine Zahl ohne Zusammenhang (anklickbar: button, sonst note)
       b.setAttribute('role', settings.scoreOnly ? 'note' : 'button');
-      b.setAttribute('aria-label', [place ? t('search.badge.rank', { n: rank + 1 }) : '', t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), unfit, pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, b.title])].filter(Boolean).join('. '));
+      b.setAttribute('aria-label', [place ? t('search.badge.rank', { n: rank + 1 }) : '', t('search.badge.aria', { s }), ...(settings.scoreOnly ? [] : [R.scoreWord(s), unfit, pp ? t('search.perPerson', { p: R.money(pp, l.currency) }) : '', seen ? t('search.badge.seen').replace(/^[\s·👁]+/u, '') : '', news, parts, t('search.badge.click')])].filter(Boolean).join('. '));
       dimCard(card, b, l.rank.disliked ? '0.45' : unfit || !passes(l) ? '0.35' : '');
     }
     arrangeCards(byId);

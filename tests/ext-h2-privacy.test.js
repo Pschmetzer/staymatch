@@ -32,7 +32,7 @@ test('Seiten-Zugriff eingefroren: nur Airbnb-Domains (https) und die StayMatch-S
 
 test('CSP: Erweiterungsseiten ohne Netz, ohne Inline-Skripte, ohne fremde Quellen', () => {
   const csp = mf.content_security_policy.extension_pages;
-  assert.match(csp, /script-src 'self'/); assert.match(csp, /connect-src https:\/\/staymatch\.pro\/version\.json(;|$)/); assert.match(csp, /img-src 'self'/);
+  assert.match(csp, /script-src 'self'/); assert.match(csp, /connect-src https:\/\/staymatch\.pro\/version\.json(;|$)/); assert.match(csp, /img-src 'self'/); assert.match(csp, /object-src 'none'/);
   assert.doesNotMatch(csp.replace('https://staymatch.pro/version.json', ''), /unsafe-|https?:|\*|data:|blob:/);
   for (const f of files.filter(f => f.endsWith('.html'))) {
     const s = read(f);

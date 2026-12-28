@@ -36,7 +36,7 @@ for (const [a, f] of Object.entries(index)) {
   if (!files.includes(f)) errors.push(`index.json: ${a} → ${f} fehlt`);
 }
 // Städte in cities.json ohne Datei sind vorgemerkt (noch nicht geholt): kein Indexeintrag nötig, aber der Schlüssel muss zur Datei-Benennung passen
-for (const [k, aliases] of Object.entries(list)) if (files.includes(`${k}.json`)) for (const a of aliases) if (index[a] !== `${k}.json`) errors.push(`cities.json: Alias „${a}“ fehlt im Index (node scripts/prefetch-cities.mjs --reprocess)`);
+for (const [k, { aliases }] of Object.entries(list)) if (files.includes(`${k}.json`)) for (const a of aliases) if (index[a] !== `${k}.json`) errors.push(`cities.json: Alias „${a}“ fehlt im Index (node scripts/prefetch-cities.mjs --reprocess)`);
 
 for (const f of files) {
   const buf = readFileSync(new URL(f, DIR));
