@@ -11,6 +11,20 @@
   <icon>https://staymatch.pro/favicon.svg</icon>
   <entry>
     <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Presse, Footer, Budget-Hinweis (IDEEN 696 bis 703)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Neue Presse-Seite mit Logo, Screenshots und Kurztext (Deutsch und Englisch).&lt;/li&gt;
+&lt;li&gt;Die Startseite zeigt im Footer Version und Datum des letzten Updates.&lt;/li&gt;
+&lt;li&gt;„Viertel finden“ setzt den Cursor direkt ins Stadtfeld.&lt;/li&gt;
+&lt;li&gt;Plugin: Liegen die Top-Treffer über Budget, sagt das Panel das offen. Das Such-Panel lädt wieder.&lt;/li&gt;
+&lt;li&gt;Screenreader lesen die Emoji vor Typen und „Gebucht“ nicht mehr vor.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
@@ -19,7 +33,219 @@
 &lt;li&gt;Bei Mehrfach-Angeboten („3 Wohnungen verfügbar“) steht der Preis mit „ab“ davor und zählt nicht mehr als sicher im Budget.&lt;/li&gt;
 &lt;li&gt;Der Viertel-Finder speichert Stadtdaten nach OpenStreetMap-ID: dieselbe Stadt wird nicht mehr doppelt geladen.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h3&gt;Währung, Gebühren-Schalter und LGBTQ+-Orte (IDEEN 74, 112, 113)&lt;/h3&gt;
+&lt;h3&gt;Popup: Bilanz und größere Knöpfe&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Popup: Eine Zeile zeigt, wie viele Unterkünfte du angesehen hast, wie viele 👍 haben und den Durchschnittspreis je Nacht.&lt;/li&gt;
+&lt;li&gt;Popup: Die Knöpfe der Fußleiste haben größere Klickflächen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Vor Ort: Neues im Viertel-Finder&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Sprach-Spickzettel für die Gruppe sowie Trinkgeld- und Benimm-Regeln je Land.&lt;/li&gt;
+&lt;li&gt;Vorausgefüllte Suchlinks für Konzerte, Festivals, Märkte und Fußballspiele im Reisezeitraum.&lt;/li&gt;
+&lt;li&gt;Rund um ein Viertel: Happy Hour, Karaoke/Escape/Bowling, Wellness, Stadien, Kochkurse, Boote (aus OpenStreetMap, erst nach Klick).&lt;/li&gt;
+&lt;li&gt;„Nachts heim“: erkennbare Nachtlinien an den Haltestellen rund um ein Viertel.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Badge und Fotos-Check&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Optionen → Toolbar-Symbol: statt der Treffer der letzten Suche kann die Zahl der 👍 dieser Reise stehen.&lt;/li&gt;
+&lt;li&gt;Die Unterkunftsseite weist darauf hin, wenn in den beschrifteten Fotos kein Badezimmer oder Schlafzimmer vorkommt (ungeprüft an echten Airbnb-Seiten).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Gruppen: Abstimmen, Quiz, Aufteilen&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Abstimmung über Viertel mit Daumen, Rangliste oder 10 Punkten; die Stimmen reisen im Link mit.&lt;/li&gt;
+&lt;li&gt;Neue Seite &lt;code&gt;/wahl&lt;/code&gt;: mehrere Airbnb-Links sammeln, abstimmen und kommentieren, ohne Konto und ohne Server.&lt;/li&gt;
+&lt;li&gt;„5 Fragen statt Typ wählen“ und ein Gruppen-Profil als Balken.&lt;/li&gt;
+&lt;li&gt;Wenn kein Viertel allen gut passt: Vorschlag für zwei Unterkünfte nah beieinander (Split-Stay); bei gegensätzlichen Wünschen: Hälfte der Nächte hier, Hälfte dort.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Shortlist, Highlights in der Nähe, Orte ohne Viertel&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: „Link mit Top 5“ kopiert einen Link auf staymatch.pro/shortlist; die Liste steht nur im Link, ohne Server.&lt;/li&gt;
+&lt;li&gt;Plugin: Je Unterkunft die Entfernung zu Bar, Park/Strand und Sehenswürdigkeit des Viertels.&lt;/li&gt;
+&lt;li&gt;Plugin: Die Unterkunftsseite wird gelesen, sobald sie geladen ist (spätestens nach 10 Sekunden).&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Kleine Orte ohne eingetragene Viertel werden als Raster aus 1-km-Feldern verglichen.&lt;/li&gt;
+&lt;li&gt;Startseite: Der Theme-Knopf schaltet Hell, Dunkel und System.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Etappen, Stammwohnung und Geschmack im Plugin (R7-641, R7-642, R7-645, R7-649, R7-650)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Budget-Topf über mehrere Etappen: Was du früher gespart hast, erhöht das Budget der nächsten Etappe (Popup).&lt;/li&gt;
+&lt;li&gt;Direkt aufeinanderfolgende gebuchte Etappen werden geprüft: Check-out, geschätzte Fahrzeit und Check-in (Popup und Etappen-Text).&lt;/li&gt;
+&lt;li&gt;Stammwohnung festlegen: Sie steht oben, sonst sagt das Suchpanel, dass sie heute nicht dabei ist.&lt;/li&gt;
+&lt;li&gt;Gelernte Geschmacks-Schlüsse lassen sich im Popup einzeln streichen.&lt;/li&gt;
+&lt;li&gt;Der Silvester-Hinweis nennt auch den Mindestaufenthalt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Kalender zur Termin-Umfrage (IDEEN 484)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Reiseplaner: Ein Monatskalender zeigt je Nacht, wie viele können; der beste Zeitraum ist umrandet.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Zwischenspeicher vor Overpass (IDEEN 438)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Die Orte kommen zuerst aus einem Zwischenspeicher von staymatch.pro. Dieselbe Stadt muss dann nicht jeder Browser neu bei Overpass holen. Antwortet er nicht, fragt die App wie bisher die öffentlichen Server.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Popup: Einträge pflegen, Vorstellungs-Entwurf (IDEEN 726, 727, 730, 732, 733)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Auf der Unterkunftsseite gibt es einen Entwurf für die Vorstellung beim Gastgeber, zum Anpassen und Kopieren. Gesendet wird nichts.&lt;/li&gt;
+&lt;li&gt;Plugin: Im Popup lässt sich ein einzelner Eintrag löschen (mit Rückgängig) und seine Notiz bearbeiten.&lt;/li&gt;
+&lt;li&gt;Plugin: Der Preisverlauf steht als kleine Linie am Eintrag, „Was ist gespeichert?“ nennt den belegten Speicher.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: Panel, Plaketten und Unterkunftsseite (IDEEN 706–709, 711–713, 724, 725)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Ein Klick auf die Plakette zeigt die Begründung direkt an der Karte; die Top 3 tragen #1 bis #3.&lt;/li&gt;
+&lt;li&gt;Panel: gleiche Farben wie die Plaketten, die geltende Reise mit „ignorieren“, Hinweis „außerhalb der bewerteten Viertel“.&lt;/li&gt;
+&lt;li&gt;Unterkunftsseite: Stichworte springen zur passenden Bewertung, Fragen an den Gastgeber zum Kopieren.&lt;/li&gt;
+&lt;li&gt;Optional öffnen Links auf Airbnb im gleichen Tab; das Symbol ist nur auf Airbnb-Seiten farbig.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Eigene Werte (R7-160)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Sobald eigene Werte gelten, sind Mischtyp und Anteil als „überschrieben“ gekennzeichnet.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: Links im Popup mit Reisedaten&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Wer im Popup oder in der Seitenleiste eine Unterkunft aus der letzten Suche öffnet, landet dort mit Datum und Gästen; der Preis pro Nacht wird wieder erkannt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Stadt-Patenschaften (R7-733)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Jede Stadtseite lädt ein, die Daten der Stadt ehrenamtlich zu prüfen. Wer das übernimmt, steht mit Namen auf der Seite.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: unpassende Karten auf einen Blick (IDEEN 536, 539, 541)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Karten mit zu wenig Betten, unter 4,5 Sternen, über Budget oder mit unpassendem Zimmer werden ausgegraut; die Plakette bleibt voll sichtbar.&lt;/li&gt;
+&lt;li&gt;Die Plakette nennt den Grund, etwa „59 · zu teuer“, auch auf Touch-Geräten.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Änderungen im Gruppen-Link, Lücken in OpenStreetMap (IDEEN 834, 835)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Ein geöffneter Gruppen-Link nennt, was sich seit dem letzten Stand geändert hat („Tom: Chill → Party“).&lt;/li&gt;
+&lt;li&gt;„Fehlt hier was?“ an jeder Viertel-Karte öffnet den OpenStreetMap-Editor an dieser Stelle.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Satz-Suche, Überraschung, Gruppe und Freunde (IDEEN 316, 318 bis 323, 325)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„In einem Satz sagen“: „Finde uns was in Lissabon für Juni“ füllt Stadt, Zeitraum und Gruppe aus (sprechbar mit der Diktiertaste der Tastatur).&lt;/li&gt;
+&lt;li&gt;„Wir wissen noch nicht wohin“: Stimmung und Budget wählen, die App schlägt eine Stadt vor.&lt;/li&gt;
+&lt;li&gt;Tippspiel: Freunde tippen per Link, welches Viertel gewinnt.&lt;/li&gt;
+&lt;li&gt;Abzeichen und „Reise-DNA“, nur im Browser gerechnet.&lt;/li&gt;
+&lt;li&gt;Freunde-Profile merken und wieder zur Gruppe holen.&lt;/li&gt;
+&lt;li&gt;„Ich war hier“: Viertel bewerten und Freunden per Link empfehlen.&lt;/li&gt;
+&lt;li&gt;Kurzvideo der Top-3-Viertel für den Gruppenchat.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: Merken per Rechtsklick und mehr auf der Unterkunftsseite (IDEEN 714–723)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Rechtsklick auf einen Airbnb-Unterkunftslink: „Mit StayMatch merken“ (neue Berechtigung „contextMenus“, ohne Installationswarnung).&lt;/li&gt;
+&lt;li&gt;Unterkunftsseite: Passt-Wert auch ohne vorherige Suche, Gesamtpreis pro Person aus der Buchungsbox, „Gespeichert ✓“ nach der Notiz.&lt;/li&gt;
+&lt;li&gt;Panel und Plaketten sind im Windows-Hochkontrast sichtbar; das Panel ist als ergänzender Bereich ausgezeichnet.&lt;/li&gt;
+&lt;li&gt;Die Erweiterung verlinkt auf staymatch.pro.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Personen und Wunschviertel (IDEEN 672, 673)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Die Personen auf jeder Viertel-Karte stehen nach Zufriedenheit sortiert, die unzufriedenste zuerst, mit dem Emoji ihres Typs.&lt;/li&gt;
+&lt;li&gt;„Warum nicht …?“ unter der Ergebnisliste: ein Wunschviertel eingeben und Platz, Wert je Person, Orte und den Grund sehen, warum es nicht oben steht.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: rund um die Suche (IDEEN 666, 668, 669)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Am Handy bleibt die Zusammenfassung nach der Suche unter dem Kopf sichtbar.&lt;/li&gt;
+&lt;li&gt;Wird die Suche im Hintergrund-Tab fertig, steht „✓ Ergebnis da“ im Tab-Titel.&lt;/li&gt;
+&lt;li&gt;Auf Wunsch eine Browser-Benachrichtigung nach langen Suchen.&lt;/li&gt;
+&lt;li&gt;Die Kategorie „Chillen“ heißt jetzt wie der Typ „Chill“.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Foto und Kurzbeschreibung je Viertel&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„Foto &amp;amp; Kurzinfo“ bei jedem Viertel: ein Bild aus Wikimedia Commons (über Wikidata) mit Urheber und Lizenz und der Anfang des Wikipedia-Artikels mit Link, erst nach Klick geladen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Bedienung (IDEEN 654 bis 663)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Nach dem Neuladen steht das letzte Ergebnis wieder da, ohne neue Abfrage.&lt;/li&gt;
+&lt;li&gt;Typ je Person als Emoji-Knöpfe statt Auswahlliste; doppelte Namen werden nummeriert.&lt;/li&gt;
+&lt;li&gt;Zeitraum-Schnellwahl (Wochenende, 3, 5, 7 Nächte) und zuletzt gesuchte Städte als Chips.&lt;/li&gt;
+&lt;li&gt;Budget mit Tausendertrennzeichen und Währungszeichen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Anreise im CO₂-Vergleich (IDEEN 506)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Sortierung „Locals-Tipp“: Viertel mit wenigen Sehenswürdigkeiten, abseits des Zentrums und trotzdem gut versorgt (Schätzung, IDEEN 507).&lt;/li&gt;
+&lt;li&gt;Unter den Ergebnissen: Abfahrtsort eingeben und Zug, Fernbus, Auto und Flug vergleichen (grob geschätzt aus der Luftlinie, Faktoren des Umweltbundesamts 2024).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Rund um die Reise (IDEEN 246, 257–265)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Countdown, Ticket-Suchlinks, Regenplan, Sonnenuntergang, Aussichtspunkte und Fotospots unter den Ergebnissen.&lt;/li&gt;
+&lt;li&gt;Auf Knopfdruck: Strände, Tagesausflüge, Fahrrad- und Roller-Verleih, Supermärkte mit Einkaufsliste.&lt;/li&gt;
+&lt;li&gt;Nahverkehrs-Rechner: Preise eintragen, die günstigste Ticket-Kombination sehen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Nach der Reise (IDEEN 306, 307)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Reise-Erinnerungen: Stadt, Viertel, Zeitraum, Bewertung und Notiz speichern und als Bild mit bis zu 4 Fotos herunterladen. Alles bleibt im Browser.&lt;/li&gt;
+&lt;li&gt;Reisejahr: aus den Erinnerungen Reisen, Städte, Nächte, Art der Viertel („Du warst 4× in Party-Vierteln“) und das bestbewertete Viertel, zum Kopieren.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-4</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Website: Zähler, „Was ist neu“, Barrierefreiheit&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Die Startseite nennt, wie viele Städte und Viertel bewertet sind.&lt;/li&gt;
+&lt;li&gt;Neue Seite staymatch.pro/neu mit allen Änderungen.&lt;/li&gt;
+&lt;li&gt;Die Abschnitts-Links der Startseite stehen in einer eigenen Zeile, damit Design-Knopf und „Plugin holen“ nicht mehr rechts aus dem Fenster ragen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Lage, WLAN und Gruppenspiele (IDEEN 296, 298, 302, 304, 305)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Unterkunftsseite: Hinweis, wenn die Beschreibung eine Hauptstraße, eine Bar oder ein Restaurant darunter oder das Ausgehviertel nennt, und das im Inserat genannte WLAN-Tempo.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Steckbrief auf jeder Viertel-Karte, Glücksrad für unentschlossene Gruppen und Viertel-Bingo für die Reise.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Quellen, Rückmeldung, Tastatur und Speicher (I-134 bis I-149)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„Datenquellen und Grenzen“ erklärt in einem Fenster, woher die Daten kommen und was StayMatch nicht weiß.&lt;/li&gt;
+&lt;li&gt;„Passt nicht?“ an jeder Viertelkarte: „zu viel“ oder „zu wenig“ ändert die Gewichte, mit Rückgängig.&lt;/li&gt;
+&lt;li&gt;Besser lesbare Farben (helles Grün, Fehlermeldungen im Dunkeln, Druck); weniger Bewegung, wenn du das eingestellt hast.&lt;/li&gt;
+&lt;li&gt;Plugin: Alt+Shift+P springt ins Panel und zurück.&lt;/li&gt;
+&lt;li&gt;Live geladene Städte liegen komprimiert in IndexedDB; es passen deutlich mehr hinein.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Städtevergleich mit Reisemonat (I-495)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;/vergleich und /en/compare: Mit gewähltem Reisemonat stehen nur Städte in der Liste, in denen es dann weder heiß noch kalt ist (grobe Richtwerte); die ausgeblendeten werden genannt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: vor Ort nachsehen, weitere Interessen (IDEEN 766 bis 773 und 784)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Neu unter „Vor Ort nachsehen“: Craft-Beer, Weinbars und Weinläden, Kaffee: Cafés mit Schwerpunkt Kaffee, Street-Art, Architektur und Denkmalschutz, Vintage und Second Hand, Plattenläden und Buchläden, Brettspiel- und Spielecafés, Anteil der Radwege&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: vor Ort nachsehen (IDEEN 774 bis 783)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Auf Wunsch zeigt jede Viertel-Karte per Knopf, was OpenStreetMap rund herum kennt: Bäder, halal und koscher, glutenfrei, Gotteshäuser, Bänke, Apotheken und Treppen, Ampeln mit Tonsignal, Trinkwasser, Toiletten, Bäume und Parks, Waschsalons. Nur Anzeige, keine Wertung.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Mitreisende (IDEEN 584, 586)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Ein leeres Namensfeld wird zu „Person 3“ (mit der jeweiligen Nummer).&lt;/li&gt;
+&lt;li&gt;Höchstens 30 Personen, wie im Teilen-Link: Danach ist „+ Person hinzufügen“ gesperrt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Tastatur, dunkle Seiten, Typ „Locals“&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Alt+Shift+J springt in die Top-Liste; dort blättern J/K, L ist 👍 und D ist 👎.&lt;/li&gt;
+&lt;li&gt;Plugin: Im Modus „automatisch“ wird das Panel auch auf einer dunklen Seite dunkel.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Party und Nachteule zählen Bars und Clubs bis 1,5 km, Chill zählt Parks bis 400 m.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Auch live geladene Städte werten Bars höher, die bis 2 Uhr offen sind.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Neuer Typ „Locals“; viel Sehenswertes bei wenig Alltagsläden zieht Punkte ab.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Reiseplanung (IDEEN 817 bis 825)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Personen oder ganze Typen ein- und ausschalten („Wer fährt mit?“), ohne neu zu suchen.&lt;/li&gt;
+&lt;li&gt;Je Person „Ab wann schläfst du?“; daraus ergibt sich, wie sehr Lärm zählt.&lt;/li&gt;
+&lt;li&gt;„Wie reist ihr an?“: Parkhäuser und Park and Ride oder die Nähe zum Bahnhof zählen mit.&lt;/li&gt;
+&lt;li&gt;Auf Knopfdruck: kommende Viertel, häufigste Küchen und eine günstigere Stadt mit ähnlichen Vierteln.&lt;/li&gt;
+&lt;li&gt;Gemochte Viertel (♥) führen in der nächsten Stadt zu einem passenden Vorschlag.&lt;/li&gt;
+&lt;li&gt;Ankunftsplan für die Gruppe und ein Gruppenname aus dem Typ-Mix.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Lage im Viertel (R8-A9)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Panel und Unterkunftsseite nennen eine bekannte Sehenswürdigkeit des Viertels; die Unterkunftsseite zeigt auch den Abstand zum Viertelzentrum. Dafür nach dem Update im Viertel-Finder einmal neu suchen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Einstellungen auf mehreren Geräten (R8-A8)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: In den Optionen lässt sich einschalten, dass Anzeige-Einstellungen über das Chrome-Konto abgeglichen werden (Standard aus). Verlauf, Notizen und Reise bleiben auf dem Gerät.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Reisezeit, Vorschläge, Grenzen, Heatmap&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;„Reisezeit prüfen“: Wetter und Feiertage für den Zeitraum (erst nach Klick), dazu ein Hinweis auf große jährliche Ereignisse.&lt;/li&gt;
+&lt;li&gt;Vorschläge beim Tippen der Stadt, wenn keine vorab geladene Stadt passt.&lt;/li&gt;
+&lt;li&gt;„Grenze zeigen“ je Viertel: Fläche aus OpenStreetMap statt Kreis.&lt;/li&gt;
+&lt;li&gt;Die Heatmap kann eine einzelne Person zeigen.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Währung neben dem Budget wählbar; sie gilt auch in der Airbnb-Suche und im Plugin.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Schalter „Gebühren abziehen“ senkt den Preisfilter der Airbnb-Suche um 15 %.&lt;/li&gt;
@@ -53,34 +279,27 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Website: Info-Seiten und Daten-Transparenz (R7-736, R7-737, R7-739 bis R7-741, B10)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Neu (Deutsch und Englisch): Erweiterungen im Vergleich, Arbeitsblatt Fairness, beste Reisezeit je Stadt, Airbnb-Begriffe, Checkliste vor der Buchung.&lt;/li&gt;
+&lt;li&gt;Stadtseiten nennen Quelle, Abrufdatum und entfernte Dubletten und verlinken die Reisezeit.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Handy, Vergleich, Wünsche (R6-315 bis R6-324)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Am Handy bleibt die Suchleiste unten sichtbar, auch über der Tastatur; Haken und Aufklapper lassen sich leichter antippen.&lt;/li&gt;
 &lt;li&gt;Städtevergleich: zwei Städte direkt gegeneinander, mit Zahl guter Viertel und Spanne in der Gruppe.&lt;/li&gt;
 &lt;li&gt;Der Vergleich nennt Abstand zur Bahn und zum Zentrum sowie die Preislage und bleibt beim Umsortieren offen.&lt;/li&gt;
 &lt;li&gt;Wunsch „Ruhig“: Bars und Clubs zählen weniger. Wunsch „Luxus“: Budget-Passung statt „Geheimtipp“.&lt;/li&gt;
 &lt;li&gt;Balken und Netzdiagramm zeigen den Anteil am Spitzenwert der Stadt; den Fairness-Regler gibt es nur mit Mitreisenden.&lt;/li&gt;
-&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Reiseplaner für die Gruppe (IDEEN 237–241, 243–245)&lt;/h3&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Reiseplaner für die Gruppe (IDEEN 237–241, 243–245)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Neue Seite staymatch.pro/planen: Termin-Umfrage, Zimmerverteilung, Miete nach Zimmergröße oder per Zimmer-Auktion.&lt;/li&gt;
 &lt;li&gt;Kostenliste mit Ausgleich und CSV im Splitwise-Format, Budget je Person mit passender Airbnb-Suche.&lt;/li&gt;
 &lt;li&gt;Anreise aus verschiedenen Städten mit fairen Treffpunkten, Aufgabenliste und Packliste.&lt;/li&gt;
 &lt;li&gt;Alles bleibt im Browser; geteilt wird der Plan als Link, ohne Server.&lt;/li&gt;
-&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Plugin: „Unsere Top 3“ als Bild (IDEEN 404, 405)&lt;/h3&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: „Unsere Top 3“ als Bild (IDEEN 404, 405)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Auf der Druckseite der Top 3 gibt es „Als Bild speichern“ (und „Bild teilen“, wo der Browser das kann): Viertel, Preis pro Kopf und Punkte als PNG für den Gruppenchat.&lt;/li&gt;
 &lt;li&gt;Das Bild entsteht auf deinem Gerät, ohne Fotos und Links. „ohne Preise“ aus dem Popup gilt auch hier.&lt;/li&gt;
@@ -123,7 +342,7 @@
   </entry>
   <entry>
     <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-3</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Viertel-Finder: Gruppe, Reisen und Viertel-Karten (IDEEN 102, 105 bis 107, 109, 111)&lt;/h3&gt;
@@ -136,7 +355,7 @@
   </entry>
   <entry>
     <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-2</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)&lt;/h3&gt;
@@ -150,33 +369,27 @@
 &lt;ul&gt;
 &lt;li&gt;„Was ist gespeichert?“ zeigt auch Notizen, Reisedaten, Wünsche und Einstellungen in Klartext.&lt;/li&gt;
 &lt;li&gt;„diese reise“ löschen lässt Preisverlauf und Besuchsstand anderer Reisen stehen.&lt;/li&gt;
-&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)&lt;/h3&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.&lt;/li&gt;
 &lt;li&gt;Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.&lt;/li&gt;
 &lt;li&gt;Gruppen-Abstimmung: Link aus dem Plugin auf staymatch.pro/abstimmung, jede Person stimmt ab, ohne Server.&lt;/li&gt;
 &lt;li&gt;Plugin: Ausstattungs-Zeile, Antwortrate und „Gastgeber seit“; in wie vielen Bewertungen ein Mangel steht.&lt;/li&gt;
 &lt;li&gt;Plugin: Neuere Bewertungen zählen mehr. Behoben: „Mai 2026“ im Kopf einer Bewertung verneinte die nächste Zeile.&lt;/li&gt;
-&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.&lt;/li&gt;
 &lt;li&gt;Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).&lt;/li&gt;
 &lt;li&gt;In Barcelona, Málaga und Palma zählen Strände stärker. Sehenswürdigkeiten mit Wikidata-Eintrag zählen etwas mehr.&lt;/li&gt;
 &lt;li&gt;Vorbereitet für die nächste Datenauffrischung: Parks nach Fläche, Lärm durch Hauptstraßen und Gleise, lange geöffnete Bars, Bekanntheit nach Wikidata-Sitelinks.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Übersetzen und Lesehilfen auf dem Gerät (R7-681, R7-684 bis R7-690)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Bewertungen, Hausregeln und der Kopiertext lassen sich auf Klick übersetzen.&lt;/li&gt;
+&lt;li&gt;Plugin: auf Klick Hausregeln als Felder, Fragen an die Beschreibung mit Zitat, Foto-Check, Bildbeschreibungen der Top 3 und widersprüchliche Bewertungen. Nichts davon ändert die Punkte.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: „Interessen in eigenen Worten“ nutzt Chromes KI, wenn der Browser sie anbietet, sonst wie bisher die Wortliste.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Spiele auf der Suchseite (R7-651 bis R7-653)&lt;/h3&gt;
 &lt;ul&gt;
@@ -184,16 +397,60 @@
 &lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
 &lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Viertel in Barcelona, Paris und Budapest (R8-D1, D3, D7)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Barcelona zeigt die Teilviertel des Eixample statt eines Bezirkseintrags daneben.&lt;/li&gt;
+&lt;li&gt;Paris schlägt Quartiers vor, keine Arrondissements mehr.&lt;/li&gt;
+&lt;li&gt;Budapest ohne „Buda“ und „Pest“ als Viertel und ohne Außenbezirke über 6 km vom Zentrum.&lt;/li&gt;
+&lt;li&gt;Gespeicherte Favoriten zu einem entfallenen Eintrag erscheinen dort nicht mehr.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Sicherheit und Betrugswarnung (R7-546, R7-548 bis R7-553)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Kamera und Lärmsensor stehen sichtbar im Panel, mit Party-Typ in der Gruppe als Warnung.&lt;/li&gt;
+&lt;li&gt;Plugin: Warnung bei neuem Konto mit vielen Inseraten auch, wenn Airbnb die Dauer in Monaten nennt.&lt;/li&gt;
+&lt;li&gt;Plugin: neues Inserat bei erfahrenem, gut bewertetem Gastgeber heißt „neu, Gastgeber erfahren“.&lt;/li&gt;
+&lt;li&gt;Plugin: „am Strand“ oder „5 Min. zur Metro“ im Titel wird gegen Strände und Stationen aus dem Viertel-Finder geprüft.&lt;/li&gt;
+&lt;li&gt;Plugin: Sicherheit aus Bewertungen als eigene Zeile, getrennt nach Lage und Wohnung.&lt;/li&gt;
+&lt;li&gt;Plugin: Betrugswarnungen verlinken die Schritte bei Verdacht in der eigenen Sprache.&lt;/li&gt;
+&lt;li&gt;Plugin: die Unterkunftsseite sagt, wenn der Viertelwert nahe einer Grenze unscharf ist.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: Preisalarm, Gruppen-Stimmen, Overlay-Schalter, Selbsttest (IDEEN 190–201)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Unterkunftsseite: eigener Abschnitt mit den Bewertungen von Gruppenreisen; vorsichtiger Hinweis bei vielen 5 Sternen aus einem Monat oder kurzen Allerweltstexten.&lt;/li&gt;
+&lt;li&gt;Preisalarm für gemerkte Unterkünfte beim erneuten Öffnen; Meldung nur nach Opt-in.&lt;/li&gt;
+&lt;li&gt;Optionen: Overlay und Punkte an/aus, Selbsttest-Seite mit lokaler Fehlerliste.&lt;/li&gt;
+&lt;li&gt;Firefox-Paket aus derselben Codebasis (&lt;code&gt;scripts/build-firefox.sh&lt;/code&gt;), noch nicht in Firefox getestet.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Viertel-Finder: mehr über jedes Viertel (R7-712 bis R7-720)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.&lt;/li&gt;
 &lt;li&gt;Mit importierten eigenen Orten lässt sich nach „Nah an deinen Orten“ sortieren.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Zusammen suchen (R7-542, R7-556)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Zwei Freunde können getrennt suchen und ihre Ergebnisse zusammenlegen. „Suchergebnisse als Datei“ im Popup, „Import“ beim anderen; mitgerankt wird nur bei gleichen Reisedaten und in derselben Gegend.&lt;/li&gt;
+&lt;li&gt;Plugin: „neu eingestellt?“ erscheint auch, wenn das Hauptbild einem früher gesehenen, schlecht bewerteten Inserat gleicht.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Startseite: Aufnahmen, Hilfe-Seite, weniger Wiederholungen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kurzes stummes Video des Plugins und Bilder zu den Installationsschritten.&lt;/li&gt;
 &lt;li&gt;Der Download-Knopf nennt Version und Größe; darunter steht, wie man neue Versionen auf GitHub abonniert.&lt;/li&gt;
 &lt;li&gt;FAQ auf 8 Fragen gekürzt, der Rest steht auf der neuen Hilfe-Seite.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Bewertungs-Analyse (R7-524, R7-526, R7-528 bis R7-530, R7-532)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Der Stichwort-Trend („früher oft gelobt, zuletzt selten“) sortiert nach dem Datum der Bewertungen und erscheint jetzt; 5 Sterne mit genannten Mängeln werden als Höflichkeits-Bewertung gezählt.&lt;/li&gt;
+&lt;li&gt;Mehr Formulierungen zu Bett, Warmwasser und nächtlichem Lärm; Schimmel und Geruch wiegen schwerer. Eine Datumszeile wie „Mai 2026“ verneint die folgende Textzeile nicht mehr.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Preise auf der Suchseite (R7-505, R7-506, R7-508, R7-513)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Preisrahmen der Seite und der Hinweis auf fehlende Gebühren („Gesamtpreis“ aus) stehen sichtbar im Panel-Kopf.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach einer Suche mit Anreise ±1 Tag vergleicht das Panel die mittleren Nachtpreise.&lt;/li&gt;
+&lt;li&gt;Plugin: Die Putzlisten-Warnung erscheint erst, wenn die Reinigungsgebühr mindestens 10 % des Reisepreises ausmacht.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Gruppen und Paare (R7-565, R7-569, R7-572)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Neuer Schalter „zwei Paare“ bei vier Personen; Mindestalter und Besucherverbot warnen Party-Gruppen; Dachterrasse zählt als Aussicht.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Ruhe, Saison und Lage im Plugin (R7-631 bis R7-633, R7-637, R7-639)&lt;/h3&gt;
 &lt;ul&gt;
