@@ -28,3 +28,19 @@ test('Gastgeber: Superhost, Antwortrate, seit wann', { skip }, async () => {
   for (const re of [/Superhost/, /Antwortrate 98 %/, /Gastgeber seit 2019/]) assert.match(a, re);
   assert.match(await panel(host(['6 Jahre als Gastgeber'])), /seit 6 Jahren Gastgeber/);
 });
+
+test('Backlog 410: gewünschte Ausstattung, die fehlt, steht als Warnung da', { skip }, async () => {
+  const chrome = D.chromeMock({ quick: { wishes: ['wifi', 'aircon', 'kitchen'] } });
+  const p = D.makePage({ url: 'https://www.airbnb.de/rooms/4242', chrome, body: LD + '<div data-section-id="AMENITIES_DEFAULT"><div>WLAN</div><div>Waschmaschine</div></div>' });
+  assert.ok(await D.until(() => D.shadow(p.doc, 'sm-room')?.querySelector('.box')));
+  const text = D.shadow(p.doc, 'sm-room').querySelector('.box').textContent;
+  assert.match(text, /nicht in der Ausstattung gefunden: Klimaanlage, Küche\./);
+  assert.doesNotMatch(text, /keine Küche/, 'nicht doppelt');
+});
+
+test('Backlog 410: ohne gelesene Ausstattung keine Fehlanzeige', { skip }, async () => {
+  const chrome = D.chromeMock({ quick: { wishes: ['aircon', 'kitchen'] } });
+  const p = D.makePage({ url: 'https://www.airbnb.de/rooms/4242', chrome, body: LD });
+  assert.ok(await D.until(() => D.shadow(p.doc, 'sm-room')?.querySelector('.box')));
+  assert.doesNotMatch(D.shadow(p.doc, 'sm-room').querySelector('.box').textContent, /nicht in der Ausstattung/);
+});

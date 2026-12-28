@@ -70,8 +70,12 @@ test('R6-65: einzelne Unterkunft ausblenden und wieder einblenden, ohne 👎', {
 test('R6-67: Plakette sitzt links unten am Foto, nicht oben rechts', { skip }, async () => {
   const { w, doc } = await boot();
   const b = doc.querySelector('[data-staymatch-badge]'), card = b.parentElement;
-  assert.equal(b.style.left, '12px');
-  assert.equal(b.style.right, '');
+  // links sitzt die Plakette per badge.css (IDEEN 541), inline bleibt nur die gemessene Höhe
+  const css = D.src('badge.css');
+  assert.match(css, /left: 12px !important/);
+  assert.doesNotMatch(css, /\bright:/);
+  assert.equal(b.style.left, '');
+  assert.match(b.dataset.level, /^(good|mid|weak)$/);
   card.querySelector('img').getBoundingClientRect = () => ({ height: 200, bottom: 300 });
   card.getBoundingClientRect = () => ({ top: 100 });
   w.dispatchEvent(new w.Event('resize'));
@@ -82,21 +86,21 @@ test('R6-67: Plakette sitzt links unten am Foto, nicht oben rechts', { skip }, a
 test('R6-68: Plakette kurz, lang bei Fokus und Hover, Enter öffnet die Begründung', { skip }, async () => {
   const { w, doc } = await boot();
   const b = doc.querySelector('[data-staymatch-badge]');
-  assert.match(b.textContent, /^\d+$/);
+  assert.match(b.textContent, /^(#[123] )?\d+$/);
   b.focus();
-  assert.match(b.textContent, /^StayMatch \d+ · /);
+  assert.match(b.textContent, /^(#[123] )?StayMatch \d+ · /);
   b.blur();
-  assert.match(b.textContent, /^\d+$/);
+  assert.match(b.textContent, /^(#[123] )?\d+$/);
   b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  await D.until(() => /Warum /.test(box(doc).textContent));
-  assert.ok(box(doc).querySelector('.item[role="status"]'));
+  assert.equal(b.getAttribute('aria-expanded'), 'true'); // Begründung klappt an der Karte auf (Backlog 707)
+  assert.ok(b.parentElement.querySelector('[data-staymatch-why]'));
 });
 
 test('R6-69: Plakette hat Rolle und sprechenden Namen', { skip }, async () => {
   const { doc } = await boot();
   const b = doc.querySelector('[data-staymatch-badge]');
   assert.equal(b.getAttribute('role'), 'button');
-  assert.match(b.getAttribute('aria-label'), /^StayMatch Passt-Wert \d+ von 100\. /);
+  assert.match(b.getAttribute('aria-label'), /^(Platz [123]\. )?StayMatch Passt-Wert \d+ von 100\. /);
   const shot = await boot({ chrome: D.chromeMock({ settings: { scoreOnly: true } }) });
   const n = shot.doc.querySelector('[data-staymatch-badge]');
   assert.equal(n.getAttribute('role'), 'note');
