@@ -1,7 +1,7 @@
 # StayMatch – Verbesserungen und Ideen
 
 Stand: 09.11.2026, nach Durchsicht von `web/app.js`, `web/scoring.js`, `web/index.html`, `extension/*`, `README.md`, `KONZEPT.md`.
-Legende: ✅ erledigt (Branch feat/suchseiten-empfehlung) · 🔴 echter Fehler · 🟠 wichtige Verbesserung · 🟢 Idee/Feature · Aufwand: S (Stunden) / M (1–2 Tage) / L (Woche+)
+Legende: ✅ erledigt (Branch feat/suchseiten-empfehlung) · 🔴 echter Fehler · 🟠 wichtige Verbesserung · 🟢 Idee/Feature · 🟡 teilweise erledigt · Aufwand: S (Stunden) / M (1–2 Tage) / L (Woche+)
 
 ---
 
@@ -293,19 +293,19 @@ Ideen dazu:
 244. [x] 🟢 „Wer organisiert?“-Aufgabenliste (buchen, Anreise, Einkauf). (S) Status: PR, Seite /planen: Aufgaben mit Zuständigen, abhaken, als Text kopieren [dc-task:2815864323]
 245. [x] 🟢 Packliste je nach Zielort und Aktivitäten. (S) Status: PR, Seite /planen: Liste nach Ziel, Monat, Dauer und Aktivitäten, abhaken und kopieren [dc-task:3955414841]
 246. [x] 🟢 Gemeinsamer Countdown bis zur Reise. (S) Status: PR (Viertel-Finder, „Rund um die Reise“) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:1941226919]
-247. 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S)
-248. 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S)
-249. 🟢 Rollen statt Typen für Firmen-Offsite (Arbeitsplatz, Meetingraum, WLAN). (S)
-250. 🟢 Nachträgliche Bewertung: „Wie zufrieden wart ihr mit Gràcia?“ → lernt für nächste Reise. (S)
+247. ✅ 🟢 Anlass-Vorlagen: Junggesellenabschied, Geburtstag, Firmen-Offsite, Familienurlaub, Pärchenurlaub. (S) Status: PR – Auswahl „Anlass“ über den Mitreisenden (web/reise.js). [dc-task:0972071493]
+248. ✅ 🟢 Altersgerechte Vorschläge (Gruppe mit Kindern/Großeltern). (S) Status: PR – Feld „Großeltern (65+)“; mit Kindern oder Großeltern steht auf jeder Karte Lärm, Spielplätze, Bahnweg und Apotheke, das passendste Viertel ist benannt. [dc-task:0020735821]
+249. ✅ 🟢 Rollen statt Typen für Firmen-Offsite (Arbeitsplatz, Meetingraum, WLAN). (S) Status: PR – Beim Anlass Firmen-Offsite Rollen Arbeitsplatz, Meetingraum, WLAN statt Typen. [dc-task:3917472609]
+250. ✅ 🟢 Nachträgliche Bewertung: „Wie zufrieden wart ihr mit Gràcia?“ → lernt für nächste Reise. (S) Status: PR – Nach der Abreise Frage mit 1–5 Sternen (auch „Wir waren dort“ je Karte); die Sterne verschieben die Gewichte begrenzt und abschaltbar. [dc-task:2423899140]
 
 ## 10. Features rund um Aktivitäten und Reise 🗺️
 
-251. 🟢 Aktivitäten-Plan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (M)
-252. 🟢 Tagesroute zu Fuß zwischen Highlights. (M)
-253. 🟢 „Heute Abend“-Empfehlung: offene Bars in Laufweite der Unterkunft. (S)
-254. 🟢 Restaurant-Tipps für Gruppen (Tische für 5+, Reservierung). (M)
-255. 🟢 Clubs mit Dresscode/Eintritt/Gästeliste-Hinweisen (soweit Daten verfügbar). (M)
-256. 🟢 Free-Walking-Tours und kostenlose Museumstage. (M)
+251. ✅ 🟢 Aktivitäten-Plan pro Tag passend zur Gruppe (Vormittag Sights, Nachmittag Strand, Abend Bar). (M) Status: PR – „Vor Ort planen“ je Viertel: Vormittag, Nachmittag, Abend aus den geladenen Orten, passend zu Gruppe und Alter. [dc-task:2505963961]
+252. ✅ 🟢 Tagesroute zu Fuß zwischen Highlights. (M) Status: PR – Tagesroute im Plan „Vor Ort“: Start am Ankerpunkt oder in der Viertelmitte, Gehzeit geschätzt, Fußwege bei OpenStreetMap. [dc-task:0687028330]
+253. ✅ 🟢 „Heute Abend“-Empfehlung: offene Bars in Laufweite der Unterkunft. (S) Status: PR – Im Plan „Vor Ort“ nach Klick: in Laufweite der Unterkunft (Ankerpunkt) offene Bars zur gewählten Uhrzeit. [dc-task:1003362802]
+254. ✅ 🟢 Restaurant-Tipps für Gruppen (Tische für 5+, Reservierung). (M) Status: PR – Restaurants in Laufweite für die Gruppengröße: Reservierung, Plätze und Kontakt, soweit in OpenStreetMap eingetragen. [dc-task:0025951164]
+255. ✅ 🟢 Clubs mit Dresscode/Eintritt/Gästeliste-Hinweisen (soweit Daten verfügbar). (M) Status: PR – Clubs bis 2 km mit Eintritt, Dresscode, Mindestalter und Zeiten, soweit in OpenStreetMap eingetragen; Gästeliste nur als Hinweis (keine Daten). [dc-task:3828504868]
+256. ✅ 🟢 Free-Walking-Tours und kostenlose Museumstage. (M) Status: PR – Museen mit freiem Eintritt oder freien Zeiten (soweit eingetragen) und Suchlink für Free-Walking-Tours (keine Kartendaten). [dc-task:3968413454]
 257. [x] 🟢 Tickets für Top-Sehenswürdigkeiten (Affiliate GetYourGuide/Viator). (M) Status: PR (Suchlinks zu GetYourGuide und Viator ohne Partner-Kennung). [rejected: Affiliate-Provision braucht Partnerkonten der Inhaberin, Impressum, PRIVACY/STORE-Text und Rechtsprüfung, siehe R5-181] – Geprüft: Suchlinks auf main (#318); Affiliate bleibt verworfen. [dc-task:2370403556]
 258. [x] 🟢 Regenplan automatisch, wenn Wetter schlecht. (S) Status: PR (Regenplan mit Orten mit Dach; klappt von selbst auf, wenn das geladene Wetter nass ist. Das Wetter wird weiter erst auf Knopfdruck geladen). [dc-task:1611387615]
 259. [x] 🟢 Sonnenuntergangs-Spots mit Uhrzeit. (S) Status: PR (Uhrzeit im Browser berechnet, Aussichtspunkte und Strände) – Geprüft: auf main (#318, web/app-reise.js). [dc-task:1910800612]
@@ -467,21 +467,21 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 376. ✅ 🔵 Datenschutzerklärung fehlt. Nötig, sobald Besucherinnen aus der EU Drittanbieter-Anfragen auslösen. (S) Status: erledigt, bereits auf main (web/datenschutz.html, im Footer verlinkt; Name und Anschrift hängen am Impressum, 377) [dc-task:2285669894]
 377. [rejected: web/impressum.html und die Links sind auf main; es fehlen nur Name, Anschrift und E-Mail, die nur der Betreiber eintragen kann (TODO Nutzer in web/impressum.html)] [dc-task:3147276653] 🔵 Impressum fehlt. Für eine öffentliche, deutschsprachige Seite meist Pflicht, auch bei nichtkommerziellen Projekten, die sich an die Öffentlichkeit richten. Adresse oder Impressumsdienst prüfen. (S)
 378. ✅ 🔵 **Commit-E-Mail öffentlich.** Alle Commits im öffentlichen Repo tragen `pschmetzer@proton.me`. Künftig die GitHub-noreply-Adresse (`git config user.email`); der Hook `.githooks/pre-commit` prüft das jetzt (Status: PR). Alte Commits nur mit Neuschreiben der Historie zu ändern, das lohnt bei dem jungen Repo. (S)
-379. 🔵 Marken: „StayMatch“ vor dem Chrome-Web-Store-Start kurz auf Namenskollisionen prüfen (DPMA/EUIPO, App-Stores). (S)
-380. 🔵 Plugin-Name und Beschreibung dürfen Airbnb nicht als Herkunft nahelegen. „Für Airbnb“ im Store-Titel vermeiden, im Text „funktioniert auf airbnb.de“. (S)
-381. 🔵 Hinweistext „nicht mit Airbnb verbunden“ auch im Plugin-Panel und im Popup. (S)
-382. 🔵 Ehrlicher Hinweis in der FAQ zu Airbnbs Nutzungsbedingungen: Plugin liest nur die geöffnete Seite, Airbnb kann das trotzdem anders sehen. Wer das nicht möchte, lässt es sein. (S)
+379. [x] 🔵 Marken: „StayMatch“ vor dem Chrome-Web-Store-Start kurz auf Namenskollisionen prüfen (DPMA/EUIPO, App-Stores). (S) Status: PR – Websuche in docs/marke-pruefung.md: im Apple App Store gibt es schon eine Reise-App „StayMatch“. Registerabfrage bei DPMA/EUIPO bleibt Handarbeit. [dc-task:1493236035]
+380. [x] 🔵 Plugin-Name und Beschreibung dürfen Airbnb nicht als Herkunft nahelegen. „Für Airbnb“ im Store-Titel vermeiden, im Text „funktioniert auf airbnb.de“. (S) Status: erledigt, bereits auf main (Name ohne „Airbnb“ in extension/_locales, STORE.md: kein „für Airbnb“ im Titel, „funktioniert auf Airbnb-Seiten“, „nicht mit Airbnb verbunden“). [dc-task:2255177608]
+381. [x] 🔵 Hinweistext „nicht mit Airbnb verbunden“ auch im Plugin-Panel und im Popup. (S) Status: PR – Zeile in Such- und Unterkunfts-Panel und im Popup (DE/EN). [dc-task:3894403041]
+382. [x] 🔵 Ehrlicher Hinweis in der FAQ zu Airbnbs Nutzungsbedingungen: Plugin liest nur die geöffnete Seite, Airbnb kann das trotzdem anders sehen. Wer das nicht möchte, lässt es sein. (S) Status: erledigt, bereits auf main (FAQ „Liest das Plugin Airbnb im Hintergrund aus?“ auf Startseite DE und EN, id faq-hintergrund). [dc-task:2739795512]
 383. ✅ 🔵 Lizenz-Hinweise Dritter in `LICENSE`/`NOTICE`: Leaflet (BSD-2), Inter (OFL), OpenStreetMap-Daten (ODbL). (S)
-384. 🔵 ODbL-Pflicht beim Teilen von Ergebnissen: Quelle nennen. Im Export und im Teilen-Link mitliefern. (S)
-385. 🔵 `SECURITY.md` mit Meldeweg für Sicherheitslücken, bevor jemand sie öffentlich als Issue meldet. (S)
-386. 🔵 Cookie-Banner nicht nötig, solange nur `localStorage` für eigene Funktionen genutzt wird. Dokumentieren, warum. (S)
-387. 🔵 Chrome-Web-Store verlangt eine Begründung pro Berechtigung. `storage` und die Seiten-Zugriffe schon vorab sauber formulieren. (S)
-388. 🔵 Zugriff nur auf die Länderseiten, die wirklich unterstützt sind. Aktuell 24 Domains; was nicht getestet ist, vorerst weglassen. (S)
+384. [x] 🔵 ODbL-Pflicht beim Teilen von Ergebnissen: Quelle nennen. Im Export und im Teilen-Link mitliefern. (S) Status: PR – GeoJSON, KML und Steckbrief nennen die Quelle schon auf main, kopierter Text, Bildkarte und Druck in PR #320; hier ergänzt: Städtevergleich (Ziel des Teilen-Links) und JSON-Export des Plugins. [dc-task:3965758813]
+385. [x] 🔵 `SECURITY.md` mit Meldeweg für Sicherheitslücken, bevor jemand sie öffentlich als Issue meldet. (S) Status: erledigt, SECURITY.md mit Meldeweg war schon auf main; ergänzt (PR): Ersatzweg, weil „Private Vulnerability Reporting“ im Repo ausgeschaltet ist (bitte einschalten). [dc-task:2754087489]
+386. [x] 🔵 Cookie-Banner nicht nötig, solange nur `localStorage` für eigene Funktionen genutzt wird. Dokumentieren, warum. (S) Status: erledigt, bereits auf main (PRIVACY.md: keine Cookies, localStorage nur für eigene Funktionen, darum kein Cookie-Banner; § 25 Abs. 2 Nr. 2 TDDDG). [dc-task:2439011931]
+387. [x] 🔵 Chrome-Web-Store verlangt eine Begründung pro Berechtigung. `storage` und die Seiten-Zugriffe schon vorab sauber formulieren. (S) Status: erledigt, bereits auf main (STORE.md „Begründung der Berechtigungen“, DE und EN: storage, alarms, notifications, Zugriff auf Airbnb- und StayMatch-Seiten). [dc-task:0948932678]
+388. [rejected: ohne Live-Test nicht entscheidbar] 🔵 Zugriff nur auf die Länderseiten, die wirklich unterstützt sind. Aktuell 24 Domains; was nicht getestet ist, vorerst weglassen. (S) Nicht gebaut: Noch keine der 35 Domains ist auf der echten Seite getestet (docs/GETESTETE-DOMAINS.md in PR #224), wörtlich umgesetzt bliebe keine übrig. Vor dem Store-Einreichen testen und dann kürzen. [dc-task:4057387342]
 
 ## C. Plugin: Verteilung und Qualität 🧩
 
 389. 🟡 (teils: STORE.md vorbereitet, Einreichen musst du selbst) 🟠 Chrome Web Store veröffentlichen (Icons, Screenshots, Datenschutz, Beschreibung). Einmalig 5 USD Entwicklergebühr. Danach entfällt der Entwicklermodus. (M) Status: PR – Store-Build mit `STORE=1` im Einreich-Ablauf beschrieben; Einreichen im Entwicklerkonto bleibt Handarbeit [dc-task:2594041375]
-390. 🟠 Automatische Updates erst über den Store. Bis dahin: Plugin prüft einmal pro Woche eine `version.json` auf der Seite und zeigt „Neue Version“. (S)
+390. [x] 🟠 Automatische Updates erst über den Store. Bis dahin: Plugin prüft einmal pro Woche eine `version.json` auf der Seite und zeigt „Neue Version“. (S) Status: PR – von Hand geladenes Plugin prüft höchstens wöchentlich beim Öffnen des Popups web/version.json und zeigt „Neue Version“ (abschaltbar; Store-Installationen fragen nicht). [dc-task:3393511767]
 391. [x] 🟠 Edge-Add-ons-Store (gleiche Datei, kostenlos). (S) Status: PR – nicht hier gebaut: Edge nimmt das Chrome-ZIP, die Anleitung steht im offenen PR #306 (STORE.md). Das Einreichen im Partner-Center bleibt Handarbeit. Wird #306 ohne Merge geschlossen, wieder öffnen. [dc-task:2564454310]
 392. [x] 🟠 Firefox: `browser_specific_settings` ergänzen, AMO-Veröffentlichung. (M) Status: PR – nicht hier gebaut: `scripts/build-firefox.sh` im offenen PR #306 ergänzt `browser_specific_settings`. Test in echtem Firefox und Einreichen bei AMO bleiben Handarbeit. Wird #306 ohne Merge geschlossen, wieder öffnen. [dc-task:2346490529]
 393. 🟠 (teils: baut für den iOS-Simulator, in Safari noch ungetestet) Safari-Version über Xcode-Konverter, vor allem für iPhone-Nutzer. (L) Status: PR – siehe docs/handy-browser.md [dc-task:1128935504]
@@ -905,18 +905,18 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 751. [x] 🟠 CI: HTML prüfen (`html-validate`) für `index.html`, `app.html`, `popup.html`. (S) — Status: PR (CI-Schritt `npm run check:html-validate`; in popup.html sind drei Regeln ausgesetzt, weil offene PRs die Datei ändern). [dc-task:4205862437]
 752. [x] 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S) Status: erledigt, schon auf main: `.github/scripts/check-domains.mjs` prüft das in `npm run check` (CI), tests/core.test.js gleicht die `bridge.js`-Treffer mit `STAYMATCH_ORIGINS` und `APP_URL` ab. [dc-task:2768180539]
 753. [x] 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S) Status: PR (check-zip.mjs stand schon; in CI ist es jetzt ein eigener Schritt, damit eine andere rote Prüfung es nicht überspringt) [dc-task:2152387738]
-754. 🟠 CI: Toten Links in README, PRIVACY und STORE nachgehen. (S)
-755. 🟠 CI: Tests auf Node 22 und 24. (S)
-756. 🟠 CI: Größengrenze für `app.js` und `index.html`, damit die Seite schlank bleibt. (S)
-757. 🟠 Feste Zahlen (800, 1200, 1500, 0.075, 30 Min.) als benannte Konstanten an einer Stelle. (S)
-758. 🟠 `run()` in `app.js` aufteilen: Daten laden, bewerten, anzeigen. (S)
-759. 🟠 Fehler-Arten als Klassen statt Text-Regex (`app.js:204` prüft auf „fetch|network“). (S)
-760. 🟠 `IDEEN.md` in GitHub-Issues mit Labels und einem Projekt-Board überführen. Eine 1000-Zeilen-Datei lässt sich nicht abarbeiten. (S)
-761. 🟠 `IDEEN.md`: 🟡 wird benutzt, steht aber nicht in der Legende. (S)
-762. 🟠 Labels „good first issue“ für Mitwirkende. (S)
+754. [x] 🟠 CI: Toten Links in README, PRIVACY und STORE nachgehen. (S) Status: bereits auf main: `.github/scripts/check-links.mjs` prüft alle Markdown-Dateien (auch README, PRIVACY, STORE); CI-Job „links“ ruft es wöchentlich und von Hand mit `--online` auf. [dc-task:2335214752]
+755. [x] 🟠 CI: Tests auf Node 22 und 24. (S) Status: bereits auf main: die Matrix in `.github/workflows/ci.yml` läuft auf Node 22, 24 und 26. [dc-task:0938689648]
+756. [x] 🟠 CI: Größengrenze für `app.js` und `index.html`, damit die Seite schlank bleibt. (S) Status: bereits auf main: `.github/scripts/check-size.mjs` begrenzt `index.html` und jede JS-Datei samt `app.js`, Teil von `npm run check`. [dc-task:1989380899]
+757. [x] 🟠 Feste Zahlen (800, 1200, 1500, 0.075, 30 Min.) als benannte Konstanten an einer Stelle. (S) Status: PR; die Werte standen schon als `RADIUS`, `BBOX_HALF` und `VISIT_WINDOW_MS` in `shared/core.js`, die übrigen Wiederholungen in App, Städtevergleich und Plugin nutzen sie jetzt. [dc-task:2960518140]
+758. [x] 🟠 `run()` in `app.js` aufteilen: Daten laden, bewerten, anzeigen. (S) Status: PR; `run()` ruft nacheinander `loadData`, `prepareData` und `showData`, Verhalten unverändert. [dc-task:3694339619]
+759. [x] 🟠 Fehler-Arten als Klassen statt Text-Regex (`app.js:204` prüft auf „fetch|network“). (S) Status: bereits auf main: Fehler tragen eine Klasse in `kind` (`failure`/`errorKind` in `web/scoring.js`), `errorText` prüft `kind` statt eines Text-Regex. [dc-task:0625242315]
+760. [rejected: Die md-Dateien mit den Markern sind die Arbeitsliste, die neue Sessions lesen; ein Umzug in Issues plus Projekt-Board würde diesen Ablauf brechen und Hunderte Issues erzeugen, ein Board lässt sich zudem nicht per PR anlegen] 🟠 `IDEEN.md` in GitHub-Issues mit Labels und einem Projekt-Board überführen. Eine 1000-Zeilen-Datei lässt sich nicht abarbeiten. (S)  [dc-task:1049708423]
+761. [x] 🟠 `IDEEN.md`: 🟡 wird benutzt, steht aber nicht in der Legende. (S) Status: PR; 🟡 steht in der Legende. [dc-task:4034644282]
+762. [x] 🟠 Labels „good first issue“ für Mitwirkende. (S) Status: bereits vorhanden: das Label „good first issue“ (und „help wanted“) gibt es im Repo; offene Issues, die es tragen könnten, gibt es derzeit nicht. [dc-task:3616696820]
 
 ## L. Daten 🗺️
-763. 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)
+763. [rejected: Die App braucht die einzelnen Orte: Wertung nach Entfernung, Umkreis-Regler 500 m bis 2 km, Punkte auf der Karte, Highlights mit Namen, Punkt-Check und Öffnungszeiten. Fertige `counts` je Viertel könnten das nicht; die 18 Dateien sind mit Brotli zusammen rund 1,5 MB, geladen wird nur die gewählte Stadt] 🟠 Vorab-Städte nicht als Rohdaten ausliefern, sondern als fertige Viertel-Werte (`counts` je Viertel). Das ist rund 100× kleiner. (M)  [dc-task:1907754155]
 764. [x] 🟠 Aliase in mehreren Sprachen im Index (Barcelone, Barcellona, Lisbon, Lisboa). (S) Status: erledigt, bereits auf main (scripts/cities.json und web/data/index.json) [dc-task:0989033981]
 765. [x] 🟠 Prefetch-Skript: Nominatim-Fehler wiederholen statt die Stadt zu überspringen. (S) Status: PR (scripts/prefetch-cities.mjs: Netzfehler, Zeitüberschreitung, kaputtes JSON, 429 und 5xx bis zu 5 Versuche) [dc-task:3959135619]
 

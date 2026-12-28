@@ -119,6 +119,8 @@
     'In OpenStreetMap öffnen: {name} (neuer Tab)': 'Open in OpenStreetMap: {name} (new tab)',
     'In Google Maps öffnen: {name} (neuer Tab)': 'Open in Google Maps: {name} (new tab)',
     'Auf Karte ansehen': 'View on map',
+    '{name} in der Karten-App öffnen': 'Open {name} in your maps app',
+    'Karten-App ↗': 'Maps app ↗',
     'Passt nicht?': 'Not a fit?',
     'Empfehlung {name} passt nicht': 'Recommendation {name} is not a fit',
     'Vergleichen': 'Compare',

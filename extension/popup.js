@@ -4,6 +4,18 @@ const t = (k, v) => I18n.t(k, v);
 // Sprache aus den Einstellungen ('auto' = Airbnb-Seite bzw. Browser), statische Texte per data-i18n
 function applyLang(l) { I18n.setLang(l); I18n.apply(document); document.documentElement.lang = I18n.lang(); }
 const langReady = chrome.storage.local.get('settings').then(r => { applyLang(r.settings?.lang); $('aiInfo').textContent = aiStatus(self); }).catch(() => {});
+// IDEEN 390: „Neue Version“ für die von Hand geladene Erweiterung (update.js); aus dem Store kommt nichts davon
+async function showUpdate() {
+  const U = window.StayMatchUpdate, manual = !!U?.manual();
+  $('optUpdateRow').hidden = !manual;
+  if (!manual) return;
+  await langReady;
+  const latest = await U.check(), box = $('update');
+  box.hidden = !latest;
+  if (!latest) return;
+  box.querySelector('b').textContent = t('popup.update.new', { v: latest });
+  box.querySelector('a').href = new URL(I18n.lang() === 'en' ? '/en#plugin' : '/#plugin', APP_URL).href;
+}
 const cnt = (key, n) => typeof n === 'number' ? t(key, { n }) : t(key + '.other', { n });
 document.getElementById('app').href = APP_URL;
 let tagFilter = '', tab = 'top', listings = {}, lastSearch = null, trip = null, query = '', extraKeys = {}, sortBy = 'seen', onlyBooked = false;
@@ -346,9 +358,10 @@ function renderLikedTools(shown) {
 
 // R7: ein Einstiegstext, Direktweg zuerst
 const startText = () => t('popup.start');
+const DIAG_FRESH_MS = 30 * 60e3; // ältere Diagnose gilt als unbekannt
 // Diagnose: hat die zuletzt geöffnete Airbnb-Seite etwas ergeben? Nur Zahlen; älter als 30 Minuten gilt als unbekannt.
 function pageStatusText(st, now = Date.now()) {
-  if (!st || !Number.isFinite(st.at) || now - st.at > 30 * 60e3) return '';
+  if (!st || !Number.isFinite(st.at) || now - st.at > DIAG_FRESH_MS) return '';
   const kind = t(st.kind === 'room' ? 'popup.kind.room' : st.kind === 'wishlist' ? 'popup.kind.wishlist' : 'popup.kind.search');
   if (st.empty) return t('popup.status.empty', { kind });
   return st.ok ? (st.kind === 'room' ? t('popup.status.ok', { kind }) : t('popup.status.okN', { kind, found: st.found })) : t('popup.status.fail', { kind });
@@ -366,7 +379,7 @@ function healthDrops(days) {
 function renderCheck(now = Date.now()) {
   if ($('checkPage').getAttribute('aria-expanded') !== 'true') { $('checkOut').replaceChildren(); return; }
   const q = extraKeys.pageQuality, days = extraKeys.parserHealth?.days || {}, drops = healthDrops(days);
-  const fresh = q?.n > 0 && now - q.at <= 30 * 60e3;
+  const fresh = q?.n > 0 && now - q.at <= DIAG_FRESH_MS;
   const week = Object.keys(days).sort().slice(-7).reverse();
   $('checkOut').replaceChildren(
     fresh ? h('ul', { style: 'list-style:none;padding:0;margin:4px 0' }, FIELDS.map(f => { const have = q.n - q[f], [icon, word] = light(have / q.n);
@@ -517,7 +530,7 @@ async function exportJson(withPrivate) {
   const tr = withPrivate ? trip : I.sanitizeTrip(trip);
   // R7 E: offenes Format mit Kennung und Version, damit andere Werkzeuge die Datei lesen können
   // R7-663: Aufbau dokumentiert in merkliste.schema.json (JSON Schema); bei neuen Feldern dort nachtragen
-  download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {}, ...own } : {}) }, null, 2), 'application/json');
+  download('staymatch.json', JSON.stringify({ format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), ...(tr?.areas?.length ? { attribution: 'Areas: © OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright' } : {}), listings: ls, trip: tr, ...(withPrivate ? { friendLikes: extraKeys.friendLikes || {}, ...own } : {}) }, null, 2), 'application/json');
   setSetting({ lastBackup: Date.now() });
 };
 $('csv').onclick = () => openAsk('csv', { title: t('popup.ask.csv'), ok: t('popup.ask.download'),
@@ -670,6 +683,7 @@ chrome.storage.local.get('settings').then(r => {
   $('optFont').checked = !!st.readableFont;
   $('optBlind').checked = !!st.blind;
   $('optPhotos').checked = st.panelPhotos !== false;
+  $('optUpdate').checked = st.updateCheck !== false;
   $('optTopN').value = st.topN === 5 ? '5' : '3';
   showSide(st);
   $('optNoPrices').checked = !!st.share?.noPrices;
@@ -700,6 +714,7 @@ $('optFont').onchange = e => setSetting({ readableFont: e.target.checked || unde
 $('optPlain').onchange = e => setSetting({ plain: e.target.checked || undefined });
 $('optScoreOnly').onchange = e => setSetting({ scoreOnly: e.target.checked });
 $('optBlind').onchange = async e => { await setSetting({ blind: e.target.checked }); render(); };
+$('optUpdate').onchange = async e => { await setSetting({ updateCheck: e.target.checked ? undefined : false }); showUpdate().catch(() => {}); };
 $('optPhotos').onchange = async e => { await setSetting({ panelPhotos: e.target.checked }); render(); };
 // Sprache: speichern ('auto' = Schlüssel entfernen), dann Seite neu beschriften und rendern
 $('optLang').onchange = async e => {
@@ -877,3 +892,4 @@ async function renderWishProfile(note) {
 }
 renderWishProfile();
 load();
+showUpdate().catch(() => {});

@@ -971,8 +971,8 @@
   const shortName = name => { const w = String(name || '').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? [...w[0]][0] + [...w[w.length - 1]][0] : [...(w[0] || '?')].slice(0, 2).join('')).toUpperCase(); };
   const personBadge = (person, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${AVATARS.includes(person.av) ? person.av : escapeHtml(shortName(person.name))}</span>`;
   function shareEncode(st) {
-    const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, fee, cur, m, mw, an } = st;
-    return b64.enc({ ver: LINK_VERSION, c, i, o, b, bm, r, mc, mt, mf, so, k, y, bd, g: getMode() || undefined, fee: fee || undefined, cur: cur && cur !== 'EUR' ? cur : undefined, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
+    const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, se, bd, fee, cur, m, mw, an } = st;
+    return b64.enc({ ver: LINK_VERSION, c, i, o, b, bm, r, mc, mt, mf, so, k, y, se: se || undefined, bd, g: getMode() || undefined, fee: fee || undefined, cur: cur && cur !== 'EUR' ? cur : undefined, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
       p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.kind || p.flex || p.nights || p.pair ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed ?? null, p.sea ? 1 : 0, { k: p.kind, f: p.flex, d: p.nights, p: p.pair ? 1 : undefined }] : p.sea ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed ?? null, 1] : p.bed != null ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed] : p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
       fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined, // fv: gemerkte Viertel, ohne Namen (R6-210)
@@ -1005,7 +1005,7 @@
       const results = (Array.isArray(s.t8) ? s.t8.slice(0, 8) : []).filter(x => Array.isArray(x) && str(x[0], 80) && Number.isFinite(x[1]) && Number.isFinite(x[2]) && Math.abs(x[1]) <= 85 && Math.abs(x[2]) <= 180)
         .map(([name, lat, lon, total, scores]) => ({ name: str(name, 80), lat, lon, total: pct(total), scores: Array.isArray(scores) ? scores.slice(0, people.length).map(pct) : [] }));
       return { people, map, favs, results, mode: cleanMode(s.g), votes: s.v ? root.StayMatch.cleanVotes(s.v) : {}, wishes: Array.isArray(s.w) ? s.w.filter(x => typeof x === 'string' && x.length <= 30).slice(0, 30) : null, fairness: s.f != null ? cleanFairness(+s.f / 100) : null,
-        form: { c: str(s.c, 80), i: day(s.i), o: day(s.o), b: Math.max(0, Math.min(1e6, +s.b || 0)), bm: str(s.bm, 10), r: shortVal(s.r), mc: shortVal(s.mc), mt: shortVal(s.mt), mf: shortVal(s.mf), so: shortVal(s.so), an: str(s.an, 80), k: Math.max(0, Math.min(10, Math.floor(+s.k) || 0)), y: Math.max(0, Math.min(5, Math.floor(+s.y) || 0)), bd: s.bd === true || s.bd === 1, fee: s.fee === true, cur: curCode(s.cur) } };
+        form: { c: str(s.c, 80), i: day(s.i), o: day(s.o), b: Math.max(0, Math.min(1e6, +s.b || 0)), bm: str(s.bm, 10), r: shortVal(s.r), mc: shortVal(s.mc), mt: shortVal(s.mt), mf: shortVal(s.mf), so: shortVal(s.so), an: str(s.an, 80), k: Math.max(0, Math.min(10, Math.floor(+s.k) || 0)), y: Math.max(0, Math.min(5, Math.floor(+s.y) || 0)), se: Math.max(0, Math.min(10, Math.floor(+s.se) || 0)), bd: s.bd === true || s.bd === 1, fee: s.fee === true, cur: curCode(s.cur) } };
     } catch { return null; }
   }
 
@@ -1189,6 +1189,13 @@
     grpCache.set(a, { pois, key, groups });
     return groups;
   }
+  // R6-248: auf dem Handy zusätzlich die gewohnte Karten-App (Android: geo:, iPhone/iPad: Apple Karten; iPadOS gibt sich als Mac aus)
+  function mapsApp(a, nav = root.navigator) {
+    const ua = (nav && nav.userAgent) || '', ll = `${a.lat.toFixed(5)},${a.lon.toFixed(5)}`;
+    const q = encodeURIComponent(a.name).replace(/[()']/g, c => `%${c.charCodeAt(0).toString(16)}`);
+    if (/Android/.test(ua)) return `geo:${ll}?q=${ll}(${q})`;
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1) ? `https://maps.apple.com/?ll=${ll}&amp;q=${q}` : '';
+  }
   function highlightHtml(groups) {
     if (!groups.length) return '';
     const link = (href, txt, label) => `<a class="sub2" href="${href}" target="_blank" rel="noopener" aria-label="${label}">${txt}</a>`;
@@ -1286,6 +1293,7 @@
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
     const osmT = t('In OpenStreetMap öffnen: {name} (neuer Tab)', { name });
+    const app = mapsApp(a), appT = t('{name} in der Karten-App öffnen', { name });
     const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.lat.toFixed(5)},${a.lon.toFixed(5)}`)}`;
     const gmapsT = t('In Google Maps öffnen: {name} (neuer Tab)', { name });
     const missA = t('Empfehlung {name} passt nicht', { name }), missT = t('Passt nicht?');
@@ -1316,7 +1324,8 @@
       <button type="button" class="link" data-map="${i}" aria-label="${t('Auf Karte ansehen: {name}', { name })}">${t('Auf Karte ansehen')}</button>
       <button type="button" class="link" data-miss="${i}" aria-expanded="false" aria-label="${missA}">${missT}</button>
       <a class="sub2" href="${osm}" target="_blank" rel="noopener" aria-label="${osmT}">OSM ↗</a>
-      <a class="sub2" href="${gmaps}" target="_blank" rel="noopener" aria-label="${gmapsT}">Google Maps ↗</a>
+      <a class="sub2" href="${gmaps}" target="_blank" rel="noopener" aria-label="${gmapsT}">Google Maps ↗</a>${app ? `
+      <a class="sub2" href="${app}"${app.startsWith('geo:') ? '' : ' target="_blank" rel="noopener"'} aria-label="${appT}">${t('Karten-App ↗')}</a>` : ''}
       <button type="button" class="link" data-link="${k}" aria-label="${t('Link zu {name} kopieren', { name })}">${t('🔗 Link')}</button>
       <label class="cmp"><input type="checkbox" data-k="${k}" aria-label="${t('{name} vergleichen', { name })}" ${o.cmp ? 'checked' : ''}> ${t('Vergleichen')}</label></div>
     </article>`;
@@ -1437,7 +1446,7 @@
   }
 
   // Mal was anderes: gut bewertet, aber anders als Platz 1 (gegen die eigene Filterblase)
-  function oddOneOut(areas, best, minDist = 1200) {
+  function oddOneOut(areas, best, minDist = RADIUS.diverse) {
     if (!best) return null;
     let pick = null, pd = 0;
     for (const a of areas) {
