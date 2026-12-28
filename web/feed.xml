@@ -28,7 +28,13 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Barrierefreiheit und Haustiere im Plugin (R7-601 bis R7-610)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Qualität, Monatsvergleich, Screenshot (IDEEN 441, 449, 451)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Bars, Clubs und Restaurants mit Website oder Öffnungszeiten zählen mehr als Einträge ohne Angaben (bei Vorab-Städten erst nach dem nächsten Abruf).&lt;/li&gt;
+&lt;li&gt;Plugin: vergleicht den Anreisemonat der Suche mit anderen Monaten, aus den eigenen Preisbeobachtungen.&lt;/li&gt;
+&lt;li&gt;Startseite: echter Screenshot des Viertel-Finders, als Beispiel gekennzeichnet.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Barrierefreiheit und Haustiere im Plugin (R7-601 bis R7-610)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Neue Wünsche „Erdgeschoss“ und „Assistenzhund“ (mit Link zur Airbnb-Richtlinie, ohne Haustier-Warnungen).&lt;/li&gt;
 &lt;li&gt;Einfache Sprache und eine lesefreundliche Schrift als Schalter; die Textgröße gilt jetzt auch für die Plaketten.&lt;/li&gt;

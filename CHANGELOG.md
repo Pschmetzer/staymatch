@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Qualität, Monatsvergleich, Screenshot (IDEEN 441, 449, 451)
+- Viertel-Finder: Bars, Clubs und Restaurants mit Website oder Öffnungszeiten zählen mehr als Einträge ohne Angaben (bei Vorab-Städten erst nach dem nächsten Abruf).
+- Plugin: vergleicht den Anreisemonat der Suche mit anderen Monaten, aus den eigenen Preisbeobachtungen.
+- Startseite: echter Screenshot des Viertel-Finders, als Beispiel gekennzeichnet.
+
 ### Barrierefreiheit und Haustiere im Plugin (R7-601 bis R7-610)
 - Neue Wünsche „Erdgeschoss“ und „Assistenzhund“ (mit Link zur Airbnb-Richtlinie, ohne Haustier-Warnungen).
 - Einfache Sprache und eine lesefreundliche Schrift als Schalter; die Textgröße gilt jetzt auch für die Plaketten.
