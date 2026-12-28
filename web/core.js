@@ -320,19 +320,21 @@
       if (!lat) continue;
       if (isAdminArea(t)) admins.push(t);
       if (isArea(t)) {
-        const key = norm(t.name) || t.name;
+        // OSM-Schreibfehler „Reichenberger kiez“ (R6-374). Nur dieses deutsche Wort: „el Gòtic“ oder „sídliště“ sind richtig klein.
+        const name = String(t.name).replace(/([ -])kiez$/, '$1Kiez');
+        const key = norm(name) || name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
         // R8-D17: deutsche und englische Schreibweise für die Anzeige mitnehmen, der Name (Schlüssel für Favoriten, Links) bleibt
         const alt = {};
         if (t['name:de']) alt.de = t['name:de'];
         if (t['name:en']) alt.en = t['name:en'];
         const district = t.place === 'suburb';
-        const area = { name: t.name, lat, lon, key, district, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}), ...(t.slope ? { slope: +t.slope - 1 } : {}), ...alt };
+        const area = { name, lat, lon, key, district, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}), ...(t.slope ? { slope: +t.slope - 1 } : {}), ...alt };
         if (t.place === 'borough') boroughs.push(area);
         else if (!dup) areas.push(area);
         else {
           if (!district) dup.district = false;
-          if (key.length < dup.key.length) Object.assign(dup, { name: t.name, key }); // kürzerer Name gewinnt
+          if (key.length < dup.key.length) Object.assign(dup, { name, key }); // kürzerer Name gewinnt
         }
         // kein continue: ein Viertel mit Ort-Tag (tourism=attraction) zählt auch als Ort
       }

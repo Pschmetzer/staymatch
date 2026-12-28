@@ -138,6 +138,12 @@ test('i18n: t() ersetzt Platzhalter, unbekannter Schlüssel bleibt', () => {
   delete I.DICT.de['x.test'];
 });
 
+test('R6-374: „kiez“ wird großgeschrieben, richtige Kleinschreibung bleibt', () => {
+  const C = require('../web/core.js');
+  const tags = ['Reichenberger kiez', 'el Gòtic'].map((name, i) => ({ lat: 52 + i, lon: 13, place: 'neighbourhood', name }));
+  assert.deepEqual(C.splitRows(tags, () => []).areas.map(a => a.name), ['Reichenberger Kiez', 'el Gòtic']);
+});
+
 test('sync-core: neue Datei in shared/ wird ohne Listenpflege kopiert und geprüft (R6-474)', (t) => {
   const fs = require('node:fs');
   const path = require('node:path');

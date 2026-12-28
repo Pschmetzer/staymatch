@@ -34,6 +34,9 @@ footer p{margin:0 0 10px}footer ul.nav{display:flex;flex-wrap:wrap;gap:6px 18px;
 .stadt .tw th,.stadt .tw td{border:1px solid var(--line);padding:4px 8px;text-align:start;color:var(--text)}
 .stadt .tw td{text-align:end}
 .stadt #daten .tw td{text-align:start}
+.stadt .hero{display:block;width:100%;max-width:680px;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:14px;margin:14px 0}
+@media print{.stadt .hero{display:none}}
+.stadt .antwort{color:var(--text);font-size:19px;margin:12px 0;overflow-wrap:anywhere}
 .stadt .pts{color:var(--muted);font-size:14px;margin-inline-start:6px}
 .stadt ol{padding-inline-start:22px}
 .stadt .bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}
