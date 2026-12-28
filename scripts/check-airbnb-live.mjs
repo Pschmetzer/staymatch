@@ -89,6 +89,10 @@ if (map.get('search_by_map') === 'true' && [n, e, s, w].every(Number.isFinite)) 
   const verdict = placed.length < 5 ? 'unklar' : inside >= placed.length * 0.9 ? 'Ausschnitt wirkt' : 'Airbnb zeigt mehr als den Ausschnitt';
   console.log(`Kartenausschnitt: ${inside}/${placed.length} Treffer darin → ${verdict}`);
 }
+// IDEEN 616: die vier Test-IDs der Ergebniskarten einzeln (Anzahl auf der Seite). Nur Befund, ändert den Rückgabewert nicht:
+// für alle gibt es in extension/parse.js Ersatzwege, und Rohdaten ohne gerendertes DOM haben keine davon.
+console.log('Test-IDs: ' + ['card-container', 'listing-card-title', 'listing-card-name', 'price-availability-row']
+  .map(id => { const c = doc.querySelectorAll(`[data-testid="${id}"]`).length; return `${c ? '✓' : '✗'} ${id} (${c})`; }).join(', '));
 let bad = 0;
 for (const [name, ok] of checks) { console.log(`${ok ? '✓' : '✗'} ${name}`); if (!ok) bad++; }
 if (!l.length) bad = 99;

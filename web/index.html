@@ -99,6 +99,7 @@
       <p class="qplug">Auf Airbnb zeigt dir das <a href="#plugin">Plugin</a> sofort die Top 3.</p>
     </div>
 
+    <div class="herocol">
     <div class="stage" role="group" aria-label="Beispiel mit erfundenen Werten">
       <p class="vh">Passende Viertel: Gràcia mit 84, Gòtic mit 61 und Poblenou mit 54 von 100 Punkten.</p>
       <div class="mapcard" aria-hidden="true">
@@ -123,6 +124,11 @@
         <div class="li"><b>2. Studio nahe Park Güell</b><span class="sc">86<span class="vh"> Punkte</span></span><small>⭐ 4,82 · 94 Bewertungen · 118 €/Nacht</small><span class="why">✓ ganze Unterkunft · ✓ im Budget</span><span class="why w">⚠ Superhost und ruhig: keine Angabe</span></div>
         <div class="li"><b>3. Altbau mit Balkon</b><span class="sc">79<span class="vh"> Punkte</span></span><small>⭐ 4,71 · 58 Bewertungen · 139 €/Nacht</small><span class="why w">⚠ kein Superhost</span></div>
       </div>
+    </div>
+    <figure class="herovideo">
+      <video controls muted playsinline preload="none" width="960" height="540" poster="media/demo/hero.webp" aria-label="Demo-Video, 18 Sekunden: Auf einer Airbnb-ähnlichen Beispielseite bekommt jede Unterkunft Punkte, die beste steht mit Preis und Begründung im Panel"><source src="media/demo/hero.mp4" type="video/mp4"><a href="media/demo/hero.mp4">Video ansehen</a></video>
+      <figcaption>18 Sekunden, ohne Ton: das echte Plugin auf einer Beispielseite mit erfundenen Unterkünften. Suchen, Punkte sehen, beste Unterkunft mit Begründung.</figcaption>
+    </figure>
     </div>
   </div>
 </header>
@@ -270,6 +276,17 @@
         <div class="row"><span><span aria-hidden="true">🌿</span> Chill (2)</span><div class="bar"><i class="g" style="width:74%"></i></div><b>74</b></div>
         <div class="row"><span><span aria-hidden="true">🏛️</span> Sightseeing</span><div class="bar"><i class="g" style="width:80%"></i></div><b>80</b></div>
         <p class="formula">0,6 × 74 (schwächster Wert) + 0,4 × 78 (Schnitt) = 76</p>
+      </div>
+      <div class="bars" id="mini-demo" style="grid-column:1/-1">
+        <h3>Wer fährt mit?</h3><div class="muted">Personen anklicken, das Ranking rechnet sofort neu (Beispiel, erfundene Werte, ohne Netz).</div>
+        <div class="who" role="group" aria-label="Mitreisende"><button type="button" aria-pressed="true"><span aria-hidden="true">🎉</span> Alex · Party</button><button type="button" aria-pressed="false"><span aria-hidden="true">🌿</span> Sam · Chill</button><button type="button" aria-pressed="false"><span aria-hidden="true">🏛️</span> Kim · Sightseeing</button></div>
+        <ol>
+          <li data-s="96,38,91"><span class="name">Gòtic</span><div class="bar" aria-hidden="true"><i class="g" style="width:96%"></i></div><b>96</b><span class="vh"> Punkte</span></li>
+          <li data-s="82,74,80"><span class="name">Gràcia</span><div class="bar" aria-hidden="true"><i class="g" style="width:82%"></i></div><b>82</b><span class="vh"> Punkte</span></li>
+          <li data-s="40,90,45"><span class="name">Poblenou</span><div class="bar" aria-hidden="true"><i class="g" style="width:40%"></i></div><b>40</b><span class="vh"> Punkte</span></li>
+        </ol>
+        <p class="muted" id="md-empty" hidden>Klick mindestens eine Person an, dann erscheint das Ranking.</p>
+        <p class="formula" id="md-out" aria-live="polite">Vorne: Gòtic mit 96 Punkten.</p>
       </div>
       <div class="bars" id="fair-demo" style="grid-column:1/-1">
         <h3>Selbst ausprobieren</h3><div class="muted">Drei Personen, ein Viertel. 0,6 ist der Standard, im Viertel-Finder einstellbar.</div>

@@ -549,13 +549,13 @@ Ehrlich vorweg: Auf 1000 komme ich nicht, ohne Füllmaterial zu schreiben. Das h
 ## E. Landingpage 🎨
 
 451. 🟠 Echte Screenshots statt gebautem Beispiel (Viertel-Finder und Panel auf Airbnb). Mit `Beispiel`-Kennzeichnung. (S)
-452. 🟠 Kurzes Demo-Video (15–20 s) im Hero, erstellt mit dem vorhandenen OpenMontage. (M)
-453. 🟠 Animierte Bewertung: Beim Scrollen füllen sich die Balken im Abschnitt „Warum fair?“. (S)
-454. 🟠 Interaktive Mini-Demo auf der Seite: drei Personen anklicken, Ranking ändert sich live (ohne Netz, mit eingebauten Beispieldaten). (M)
+452. [x] 🟠 Kurzes Demo-Video (15–20 s) im Hero, erstellt mit dem vorhandenen OpenMontage. (M) Status: PR (18 s im Hero, DE und EN; OpenMontage liegt weder im Repo noch in der Cloud, darum mit Chromium und ffmpeg gerendert: scripts/hero-video.mjs) [dc-task:2290503033]
+453. [x] 🟠 Animierte Bewertung: Beim Scrollen füllen sich die Balken im Abschnitt „Warum fair?“. (S) Status: PR (Füllen beim Scrollen war schon auf main, web/home-page.js; neu: am breiten Bildschirm waren die Balken nur 24 px lang, jetzt volle Kartenbreite) [dc-task:0305883675]
+454. [x] 🟠 Interaktive Mini-Demo auf der Seite: drei Personen anklicken, Ranking ändert sich live (ohne Netz, mit eingebauten Beispieldaten). (M) Status: PR (Abschnitt „Warum fair?“, DE und EN: drei Personen an- und abwählen, drei Beispielviertel sortieren sich sofort neu) [dc-task:1393709743]
 455. ✅ 🟠 `og:image` und Twitter-Karte für schöne Vorschau in WhatsApp und Instagram. Fehlt derzeit komplett. (S) Status: erledigt, bereits auf main (og:image, og:image:width/height und Twitter-Karte stehen in web/index.html und web/en.html, Bild web/og.jpg) [dc-task:3623443573]
-456. 🟡 (teils: robots.txt und sitemap.xml da, canonical fehlt) 🟠 `<link rel="canonical">`, `sitemap.xml`, `robots.txt`. (S)
-457. 🟠 Strukturierte Daten (`SoftwareApplication`) für Suchmaschinen. (S)
-458. 🟠 Englische Version (`/en`) mit `hreflang`. (M)
+456. [x] 🟡 (teils: robots.txt und sitemap.xml da, canonical fehlt) 🟠 `<link rel="canonical">`, `sitemap.xml`, `robots.txt`. (S) Status: erledigt, bereits auf main (jede indexierbare Seite hat canonical; ohne sind nur 404, shortlist und widget, alle noindex; web/sitemap.xml und web/robots.txt sind da) [dc-task:3261376456]
+457. [x] 🟠 Strukturierte Daten (`SoftwareApplication`) für Suchmaschinen. (S) Status: erledigt, bereits auf main (JSON-LD SoftwareApplication in web/index.html und web/en.html) [dc-task:0788183755]
+458. [x] 🟠 Englische Version (`/en`) mit `hreflang`. (M) Status: erledigt, bereits auf main (/en mit web/en.html und web/en/*, hreflang de, en und x-default) [dc-task:2668673040]
 459. [x] 🟠 Eigene Domain (z. B. staymatch.app), danach Weiterleitung der Vercel-Adresse. (S) Status: PR (staymatch.pro ist die eigene Domain; die alte Vercel-Adresse bekommt noindex statt einer Umleitung, so in ENTSCHEIDUNGEN-runde7 Punkt 3, weil gespeicherte Daten am alten Ursprung hängen) [dc-task:3262825966]
 460. ✅ 🟠 Saubere Adressen: `/app` statt `/app.html` per `cleanUrls`. (S)
 461. [x] 🟠 „So funktioniert's“ mit kurzen Loop-Animationen je Schritt. (M) Status: PR (CSS-Loops in web/demo.css, anhaltbar, bei reduzierter Bewegung stehend; DE und EN) [dc-task:0572683452]
@@ -750,8 +750,8 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 
 ## C. Nur auf der echten Airbnb-Seite prüfbar 🔍
 615. 🔍 Status: PR (`scripts/check-airbnb-live.mjs`, `npm run check:airbnb <Adresse>`; die Prüfung gegen echtes Airbnb steht noch aus, von Hand zu laufen). Gibt es `data-deferred-state-0` mit dem Pfad `niobeClientData[0][1].data.presentation.staysSearch` noch? Wenn nicht, fehlen alle Koordinaten und damit der Viertel-Wert. (S)
-616. 🔍 Gibt es die Test-IDs `card-container`, `listing-card-title`, `listing-card-name`, `price-availability-row` noch? (S)
-617. 🔍 Zeigt Airbnb in Deutschland standardmäßig den Gesamtpreis inkl. Gebühren? Dann stimmt `isTotal` meist, sonst nicht. (S)
+616. [x] 🔍 Gibt es die Test-IDs `card-container`, `listing-card-title`, `listing-card-name`, `price-availability-row` noch? (S) Status: PR (aus der Cloud nicht an airbnb.de messbar; laut Anleitungen von 2026 werden alle vier noch genannt, ungeprüft; der Parser hat Ersatzwege. `npm run check:airbnb <gespeicherte Suchseite.html>` meldet jetzt jede der vier einzeln.) [dc-task:1434238120]
+617. [x] 🔍 Zeigt Airbnb in Deutschland standardmäßig den Gesamtpreis inkl. Gebühren? Dann stimmt `isTotal` meist, sonst nicht. (S) Status: PR (Antwort: ja, Airbnb zeigt seit April 2025 weltweit standardmäßig den Gesamtpreis inkl. Gebühren, ggf. ohne örtliche Steuern, https://news.airbnb.com/total-price-display-is-now-standard-globally; nicht live auf airbnb.de gemessen. Neu: „… für 5 Nächte“ zählt jetzt als Gesamtpreis, bisher war `isTotal` dabei falsch.) [dc-task:0427172182]
 618. 🔍 Gilt `price_max` pro Nacht oder für den ganzen Aufenthalt? Mit zwei Testsuchen messen und das Ergebnis in `KONZEPT.md` festhalten. (S) Status: offen – aus der Cloud nicht messbar (airbnb.de gesperrt). `npm run check:airbnb` wertet jetzt eine Suche mit `price_max` und Reisedaten aus; Ergebnis danach in `KONZEPT.md`. [dc-task:0925397539]
 619. 🔍 Wirken `ne_lat/sw_lng` + `search_by_map=true` noch, oder springt Airbnb auf die ganze Stadt? (S) Status: offen – aus der Cloud nicht messbar (airbnb.de gesperrt). `npm run check:airbnb <Suchadresse mit ne_lat/sw_lng und search_by_map=true>` zählt jetzt die Treffer im Ausschnitt. [dc-task:2643495177]
 620. [x] 🔍 Verdeckt die Plakette (`right:52px; top:12px`) auf schmalen Karten das Herz oder „Gäste-Favorit“? (S) Status: erledigt, bereits auf main (R6-67): die Plakette sitzt links unten am Foto (`placeBadge`), Herz und „Gäste-Favorit“ oben bleiben frei. Nicht auf dem echten Airbnb geprüft. [dc-task:0195320413]

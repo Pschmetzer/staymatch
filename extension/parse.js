@@ -33,6 +33,10 @@
 
   const NIGHT_RE = /pro nacht|per night|par nuit|por noche|por noite|a notte|per nacht|za noc|na noc|natt\b|pr\.? nat\b|per nat\b|\/ ?nat\b|\/ ?yö\b|gecelik|gece başına|ανά βράδυ|ανά νύχτα|\bnight\b|\bnacht\b|\bnuit\b|\bnoche\b|\bnotte\b/i; // R7: auch „$120 night“, „80 € Nacht“
 
+  // „500 € für 5 Nächte“ ist Airbnbs Gesamtpreis ohne das Wort „gesamt“; „pro Nacht“ in derselben Zeile hat Vorrang
+  const FOR_NIGHTS_RE = /(?<![\p{L}])(?:für|for|pour|por|per|voor|za)\s+\d+\s+(?:nächte|nacht|nights?|nuits?|noches?|noites?|notti|notte|nachten|noce|nocy)(?![\p{L}])/iu;
+  const PER_NIGHT_RE = /pro nacht|per night|par nuit|por noche|por noite|a notte|per nacht|za noc|na noc|\/ ?(?:nacht|night)/i;
+
   // R5-92: Monatspreis in der Preiszeile (lange Aufenthalte). Ein Monatsrabatt ist kein Monatspreis.
   const MONTH_RE = /pro monat|per month|\/ ?(?:monat|month|mois|mese|mes|mês|maand)(?![\p{L}])|monatlich(?!\p{L}| rabatt)|\bmonthly\b(?! (?:stay )?discount)|par mois|al mese|(?:por|al) mes(?![\p{L}])|por mês|per maand|miesięcznie|za miesiąc/iu;
 
@@ -241,7 +245,8 @@
       const lead = px.discounted ? both.nightPrice : firstV;
       return { totalPrice: px.amount, currency: cur, isTotal: lead === both.allTotal, priceWord: true, ...both, ...fees };
     }
-    return { totalPrice: px.amount, currency: cur, isTotal: TOTAL_RE.test(line), priceWord: TOTAL_RE.test(line) || NIGHT_RE.test(line), ...fees };
+    const total = TOTAL_RE.test(line) || (FOR_NIGHTS_RE.test(line) && !PER_NIGHT_RE.test(line));
+    return { totalPrice: px.amount, currency: cur, isTotal: total, priceWord: total || NIGHT_RE.test(line), ...fees };
   }
 
   // "Ferienwohnung in Gràcia" → "Gràcia"; nimmt die LETZTE Präposition ("Zimmer im Zentrum in Rom" → "Rom")

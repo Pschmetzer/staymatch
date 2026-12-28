@@ -30,3 +30,7 @@ test('Kartenausschnitt: Treffer darin oder auf der ganzen Stadt', { skip: !hasDo
   assert.match(run(box, [], page([41.4, 41.4, 41.401, 41.402, 41.4])), /5\/5 Treffer darin → Ausschnitt wirkt/);
   assert.match(run(box, [], page([41.4, 41.45, 41.46, 41.47, 41.48])), /1\/5 Treffer darin → Airbnb zeigt mehr/);
 });
+
+test('IDEEN 616: die vier Test-IDs werden einzeln gemeldet', { skip: !hasDom && 'jsdom fehlt' }, () => {
+  assert.match(run('', [80, 90]), /Test-IDs: ✓ card-container \(2\), ✓ listing-card-title \(2\), ✗ listing-card-name \(0\), ✓ price-availability-row \(2\)/);
+});

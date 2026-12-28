@@ -99,6 +99,7 @@
       <p class="qplug">On Airbnb, the <a href="#plugin">extension</a> shows you the top 3 right away.</p>
           </div>
 
+    <div class="herocol">
     <div class="stage" role="group" aria-label="Example with made-up values">
       <p class="vh">Matching neighborhoods: Gràcia with 84, Gòtic with 61 and Poblenou with 54 out of 100 points.</p>
       <div class="mapcard" aria-hidden="true">
@@ -123,6 +124,11 @@
         <div class="li"><b>2. Studio near Park Güell</b><span class="sc">86<span class="vh"> points</span></span><small>⭐ 4.82 · 94 reviews · €118/night</small><span class="why">✓ entire place · ✓ within budget</span><span class="why w">⚠ Superhost and quiet: not stated</span></div>
         <div class="li"><b>3. Period flat with balcony</b><span class="sc">79<span class="vh"> points</span></span><small>⭐ 4.71 · 58 reviews · €139/night</small><span class="why w">⚠ not a Superhost</span></div>
       </div>
+    </div>
+    <figure class="herovideo">
+      <video controls muted playsinline preload="none" width="960" height="540" poster="media/demo/hero-en.webp" aria-label="Demo video, 18 seconds: on an Airbnb-like example page every stay gets a score, and the best one appears in the panel with price and reasons"><source src="media/demo/hero-en.mp4" type="video/mp4"><a href="media/demo/hero-en.mp4">Watch the video</a></video>
+      <figcaption>18 seconds, no sound: the real extension on an example page with made-up stays. Search, see scores, get the best stay with reasons.</figcaption>
+    </figure>
     </div>
   </div>
 </header>
@@ -270,6 +276,17 @@
         <div class="row"><span><span aria-hidden="true">🌿</span> Chill (2)</span><div class="bar"><i class="g" style="width:74%"></i></div><b>74</b></div>
         <div class="row"><span><span aria-hidden="true">🏛️</span> Sightseeing</span><div class="bar"><i class="g" style="width:80%"></i></div><b>80</b></div>
         <p class="formula">0.6 × 74 (lowest) + 0.4 × 78 (average) = 76</p>
+      </div>
+      <div class="bars" id="mini-demo" style="grid-column:1/-1">
+        <h3>Who is coming?</h3><div class="muted">Click people and the ranking updates right away (example with made-up values, works offline).</div>
+        <div class="who" role="group" aria-label="Travellers"><button type="button" aria-pressed="true"><span aria-hidden="true">🎉</span> Alex · Party</button><button type="button" aria-pressed="false"><span aria-hidden="true">🌿</span> Sam · Chill</button><button type="button" aria-pressed="false"><span aria-hidden="true">🏛️</span> Kim · Sightseeing</button></div>
+        <ol>
+          <li data-s="96,38,91"><span class="name">Gòtic</span><div class="bar" aria-hidden="true"><i class="g" style="width:96%"></i></div><b>96</b><span class="vh"> points</span></li>
+          <li data-s="82,74,80"><span class="name">Gràcia</span><div class="bar" aria-hidden="true"><i class="g" style="width:82%"></i></div><b>82</b><span class="vh"> points</span></li>
+          <li data-s="40,90,45"><span class="name">Poblenou</span><div class="bar" aria-hidden="true"><i class="g" style="width:40%"></i></div><b>40</b><span class="vh"> points</span></li>
+        </ol>
+        <p class="muted" id="md-empty" hidden>Click at least one person to see the ranking.</p>
+        <p class="formula" id="md-out" aria-live="polite">In front: Gòtic with 96 points.</p>
       </div>
       <div class="bars" id="fair-demo" style="grid-column:1/-1">
         <h3>Try it yourself</h3><div class="muted">Three people, one neighborhood. 0.6 is the default, adjustable in the neighborhood finder.</div>
