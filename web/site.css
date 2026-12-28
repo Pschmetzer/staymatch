@@ -138,7 +138,7 @@ input[type=range] { accent-color: var(--accent); width: 100%; min-height: 32px; 
 .cmp { width: 100%; max-width: 820px; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; font-size: 15px; }
 .cmp th, .cmp td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: middle; }
 .cmp thead th { border-top: 0; font-weight: 600; }
-.cmp th[scope="row"] { text-align: left; font-weight: 400; color: var(--muted); }
+.cmp th[scope="row"] { text-align: start; font-weight: 400; color: var(--muted); }
 .cmp th:not(:first-child), .cmp td { text-align: center; width: 22%; }
 .cmp td { font-size: 20px; font-weight: 700; }
 .cmp td.y { color: var(--good); } .cmp td.n { color: var(--dim); }
@@ -175,12 +175,6 @@ h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -.0
 @media (max-width: 580px) { .grid { grid-template-columns: 1fr; } }
 .f { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
 .f .ic { font-size: 24px; margin-bottom: 14px; } .f h3 { margin: 0 0 6px; font-weight: 500; font-size: 19px; } .f p { margin: 0; color: var(--muted); font-size: 15px; }
-
-/* Vergleich: nur Airbnb / mit StayMatch */
-.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-@media (max-width: 760px) { .cmp { grid-template-columns: 1fr; } }
-.cmp .f ul { margin: 10px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: 15px; } .cmp .f li { margin: 6px 0; }
-.cmp .f.good { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
 
 /* Fairness */
 .fair { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
