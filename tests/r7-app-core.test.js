@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const C = require('../web/core.js');
-const { bootApp: boot, search, hasDom } = require('./helpers/app-dom.js');
+const { bootApp: boot, search, until, hasDom } = require('./helpers/app-dom.js');
 
 // Fenster am Ende schließen: offene Staffel-Timer der Overpass-Abfrage (20/40 s) halten den Testlauf sonst auf
 const wins = [];
@@ -47,7 +47,7 @@ const isOverpass = u => C.OVERPASS_SERVERS.includes(u);
 test('Nominatim: App fragt über C.nominatimUrl mit 5 Treffern (für die Auswahl bei Mehrdeutigkeit)', dom, async () => {
   const w = bootApp({ fetch: live(cityRows()) });
   await search(w, CITY);
-  assert.ok(w.requests.includes(C.nominatimUrl(CITY, null, 5)), w.requests.join('\n'));
+  assert.ok(w.requests.includes(C.nominatimUrl(CITY, 'de', 5)), w.requests.join('\n'));
   assert.ok(w.SMApp.data(), 'Ergebnis geladen');
 });
 
@@ -71,7 +71,9 @@ test('Overpass live: C.parseOverpassCsv entfernt CSV-Anführungszeichen, auch im
   const key = Object.keys(w.localStorage).find(k => k.startsWith('sm_osm4_'));
   const cached = JSON.parse(w.localStorage.getItem(key));
   assert.deepEqual(cached.fields, C.FIELDS);
-  assert.ok(cached.rows.some(r => r[C.FIELDS.indexOf('name')] === 'Bar, Café'));
+  const rows = cached.text.split('\uE001').map(l => l.split('\uE000'));
+  assert.ok(rows.some(r => r[C.FIELDS.indexOf('name')] === 'Bar, Café'));
+  assert.ok(!cached.text.includes('\uE000\uE001') && !cached.rows, 'R7-165: Text ohne leere Spalten am Zeilenende');
 });
 
 test('Tageszwischenspeicher: Zeilen über C.rowsToTags, keine neue Overpass-Abfrage', dom, async () => {
@@ -85,6 +87,18 @@ test('Tageszwischenspeicher: Zeilen über C.rowsToTags, keine neue Overpass-Abfr
   assert.equal(areas.length, 3);
   assert.ok(pois.some(p => p.name === 'Bar, Café'));
   assert.ok(pois.every(p => Object.values(p.tags).every(v => v !== '')), 'leere Zellen fallen weg');
+});
+
+test('Tageszwischenspeicher: Einträge im alten Format (rows) bleiben lesbar', dom, async () => {
+  const w1 = bootApp({ fetch: live(cityRows()) });
+  await search(w1, CITY);
+  const key = Object.keys(w1.localStorage).find(k => k.startsWith('sm_osm4_'));
+  const { t, n, fields, text } = JSON.parse(w1.localStorage.getItem(key));
+  const rows = text.split('\uE001').map(l => l.split('\uE000'));
+  const w = bootApp({ storage: { [key]: { t, n, fields, rows } }, fetch: live('kaputt') });
+  await search(w, CITY);
+  assert.ok(!w.requests.some(isOverpass), 'kein Overpass-Aufruf');
+  assert.equal(w.SMApp.data().areas.length, 3);
 });
 
 // Vorab-Datei mit eigenem Zentrum (Feld center) bzw. ohne → Mitte der Box
@@ -118,6 +132,27 @@ test('Umkreis: Auswahl der Person gilt, C.autoRadius (Stadtseiten) überstimmt s
   const { pois } = w.SMApp.data();
   assert.equal(C.autoRadius(pois), 800, 'autoRadius der Stadtseiten = App-Standard, nicht die Auswahl der Person');
   assert.equal(w.SMApp.view().r, 500);
+});
+
+test('R7-426: Vorab-Datei mit unbekannter Version → live laden, gespeicherte Favoriten bleiben, auch nach dem Neuladen', dom, async () => {
+  // eins fehlt im Live-Ergebnis, zwei gleichnamige würden beim Umschreiben zu einem verschmelzen
+  const favs = ['Altviertel@50.0300', 'Nordviertel@50.0100', 'Nordviertel@50.0110'];
+  const fetch = live(cityRows(), async u => {
+    if (u === '/data/index.json') return { ok: true, status: 200, json: async () => ({ zentrumstadt: 'zentrumstadt.json' }) };
+    if (u === '/data/zentrumstadt.json') return { ok: true, status: 200, json: async () => ({ v: C.FILE_VERSION + 1, fields: C.FIELDS }) };
+  });
+  const stored = w => JSON.parse(w.localStorage.getItem('sm_fav'));
+  const w = bootApp({ storage: { sm_fav: JSON.stringify({ zentrumstadt: favs }) }, fetch });
+  await search(w, 'Zentrumstadt');
+  assert.ok(w.requests.some(isOverpass), 'live geladen');
+  assert.deepEqual(stored(w), { zentrumstadt: favs });
+
+  const storage = Object.fromEntries(Object.keys(w.localStorage).map(k => [k, w.localStorage.getItem(k)]));
+  const w2 = bootApp({ storage, fetch });
+  await until(() => w2.SMApp.view());
+  assert.ok(!w2.requests.some(isOverpass), 'aus dem Zwischenspeicher');
+  assert.equal(w2.SMApp.data().q, 'zentrumstadt');
+  assert.deepEqual(stored(w2), { zentrumstadt: favs });
 });
 
 test('Ladeanzeige: empfangene Datenmenge statt geschätzter Restzeit [dc-task:0970369475]', dom, async () => {

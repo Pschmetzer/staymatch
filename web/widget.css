@@ -11,9 +11,9 @@ p { margin:6px 0 0; }
 .big { font-size:34px; font-weight:700; line-height:1.1; margin-top:10px; }
 .big small { font-size:14px; font-weight:400; color:var(--muted); }
 table { width:100%; border-collapse:collapse; margin-top:8px; }
-caption { text-align:left; }
-th, td { text-align:left; font-weight:400; padding:2px 0; border-bottom:1px solid var(--line); }
-td { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+caption { text-align:start; }
+th, td { text-align:start; font-weight:400; padding:2px 0; border-bottom:1px solid var(--line); }
+td { text-align:end; font-variant-numeric:tabular-nums; font-weight:700; }
 .cta { display:inline-block; margin-top:10px; font-weight:600; }
 .foot { font-size:11px; margin-top:8px; }
 .foot a { color:inherit; }

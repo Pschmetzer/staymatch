@@ -19,7 +19,7 @@ test('R5-169: Karten nach Passt-Wert sortiert, Nein-Karten ausgeblendet, beides 
   await chrome.storage.local.set({ settings: {} });
   await until(() => cardOf(doc, '222').style.display === '');
   assert.equal(cardOf(doc, '222').style.order, '');
-  assert.equal(cardOf(doc, '222').style.opacity, '0.45', 'ohne Ausblenden wird wieder abgedunkelt');
+  assert.equal(cardOf(doc, '222').firstElementChild.style.opacity, '0.45', 'ohne Ausblenden wird wieder abgedunkelt');
 });
 
 test('R5-170: Kurse fest, Budget wird in die Währung der Seite umgerechnet', { skip }, async () => {
@@ -119,4 +119,12 @@ test('R5-175: Mini-Leiste, Gründe, Dealbreaker und Zweite Chance', { skip }, as
   cb.checked = false; cb.dispatchEvent(new doc.defaultView.Event('change'));
   await until(() => !/Dealbreaker „/.test(box().textContent));
   assert.deepEqual(chrome.data.quick.must, []);
+});
+
+test('Backlog 559: Popup-Links behalten Datum und Gäste, ohne Such-ID und Kartenausschnitt', { skip }, async () => {
+  const url = 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-05-01&checkout=2026-05-05&adults=4&search_id=abc&ne_lat=41.42';
+  const chrome = chromeMock();
+  makePage({ body: searchBody(), url, chrome });
+  await until(() => chrome.data.lastSearch?.top.length);
+  for (const l of chrome.data.lastSearch.top) assert.equal(l.url, `https://www.airbnb.de/rooms/${l.id}?check_in=2026-05-01&check_out=2026-05-05&adults=4`);
 });

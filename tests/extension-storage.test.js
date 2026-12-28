@@ -32,7 +32,7 @@ test('R5-119: später nachgeladene Bewertungen werden noch gelesen', { skip }, a
   assert.ok(!stored(p).hints?.length);
   late(p, REVIEW);
   assert.ok(await D.until(() => stored(p).hints?.length), 'Stichworte gespeichert');
-  assert.ok(await D.until(() => text(p.w, p.doc).includes(stored(p).hints[0])), 'im Panel');
+  assert.ok(await D.until(() => text(p.w, p.doc).includes(stored(p).hints[0].key)), 'im Panel'); // Hinweise sind Objekte mit key
   assert.equal(stored(p).visits, 1, 'kein zweiter Besuch');
 });
 
@@ -106,4 +106,19 @@ test('R5-124: ein chrome.commands-Kürzel löst dieselbe Aktion aus, fremde Abse
   assert.ok(!stored(p).vote);
   onMessage({ type: 'sm-command', command: 'like' }, { id: 'sm' });
   assert.ok(await D.until(() => stored(p).vote === 1));
+});
+
+test('IDEEN 351: ein Neuaufbau des Panels zeigt die getippte Notiz, 👍 danach behält sie', { skip }, async () => {
+  const p = await room({ test: { noteDelay: 20, roomRetry: 100000 } });
+  const box = () => D.shadow(p.doc, 'sm-room');
+  const rebuild = async () => { const old = box().querySelector('textarea'); p.w.StayMatchContent.room.show(); assert.ok(await D.until(() => box().querySelector('textarea') !== old)); return box().querySelector('textarea'); };
+  const type = v => { const n = box().querySelector('textarea'); n.value = v; n.oninput(); };
+  type('Ruhiger Innenhof'); // noch nicht gespeichert
+  assert.equal((await rebuild()).value, 'Ruhiger Innenhof');
+  type('Ruhiger Innenhof, 3. Stock');
+  assert.ok(await D.until(() => stored(p)?.note === 'Ruhiger Innenhof, 3. Stock'));
+  assert.equal((await rebuild()).value, 'Ruhiger Innenhof, 3. Stock'); // nach dem Speichern nicht der alte Stand
+  [...box().querySelectorAll('button')].find(b => b.textContent.includes('👍')).click();
+  assert.ok(await D.until(() => stored(p).vote === 1));
+  assert.equal(stored(p).note, 'Ruhiger Innenhof, 3. Stock');
 });
