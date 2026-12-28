@@ -14,8 +14,9 @@ test('Top 3 drucken: speichert printTop und bittet den Service Worker um die Sei
   const { doc } = D.makePage({ body: D.searchBody(), chrome });
   await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item.hotel'));
   [...D.shadow(doc, 'sm-search').querySelectorAll('button')].find(b => /Top 3 drucken/.test(b.textContent)).click();
-  await D.until(() => sent.length);
-  assert.equal(sent.length, 1); assert.equal(sent[0].type, 'sm-print');
+  const print = () => sent.filter(m => m.type !== 'sm-airbnb'); // die Meldung fürs farbige Symbol zählt hier nicht
+  await D.until(() => print().length);
+  assert.equal(print().length, 1); assert.equal(print()[0].type, 'sm-print');
   const p = chrome.data.printTop;
   assert.equal(p.items.length, 3); assert.equal(p.items[0].rank, 1); assert.match(p.items[0].url, /^https:\/\/www\.airbnb\.de\/rooms\/\d+$/);
   assert.ok(p.items.every(i => typeof i.score === 'number' && !/[<>]/.test(i.title)));
