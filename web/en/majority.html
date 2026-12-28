@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the majority should not win: maximin for group trips · StayMatch</title>
+<meta name="description" content="Three are delighted, one suffers: why StayMatch counts the least happy person in a group more than the average, with a worked example.">
+<link rel="canonical" href="https://staymatch.pro/en/majority">
+<link rel="alternate" hreflang="de" href="https://staymatch.pro/mehrheit">
+<link rel="alternate" hreflang="en" href="https://staymatch.pro/en/majority">
+<link rel="alternate" hreflang="x-default" href="https://staymatch.pro/mehrheit">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why the majority should not win: maximin for group trips · StayMatch"><meta property="og:description" content="Three are delighted, one suffers: why StayMatch counts the least happy person in a group more than the average, with a worked example."><meta property="og:url" content="https://staymatch.pro/en/majority">
+<meta property="og:image" content="https://staymatch.pro/og-en.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/legal.css?v=3da8bdce">
+<script src="/theme-legal.js"></script>
+</head><body class="info">
+<a class="skip" href="#inhalt">Skip to content</a>
+<header class="site"><nav aria-label="Main navigation"><a class="logo" href="/en"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="/en/app">Neighborhood finder</a></li><li><a href="/en/cities">Cities</a></li></ul></nav></header>
+<main id="inhalt">
+<h1>Why the majority should not win</h1>
+<p>Four people, one place to stay. Three want the nightlife quarter, Dana wants to sleep. Put it to a vote and the result is settled before Dana opens their mouth: three to one. The next question goes three to one as well.</p>
+<p>That is bearable for dinner, not for the neighbourhood. You live there every night, and whoever was outvoted feels it for the whole trip.</p>
+<h2>The average does not help</h2>
+<p>Better than voting, it seems: everyone gives each area 0 to 100 points and the highest mean wins. The numbers here are made up:</p>
+<div class="tw" tabindex="0" role="region" aria-label="Example with two areas"><table><tr><th scope="col">Area</th><th scope="col">Ali</th><th scope="col">Bea</th><th scope="col">Cem</th><th scope="col">Dana</th><th scope="col">Mean</th><th scope="col">Least happy</th><th scope="col">StayMatch (60/40)</th></tr><tr><th scope="row">Old town</th><td>95</td><td>90</td><td>85</td><td>20</td><td>72.5</td><td>20</td><td>41</td></tr><tr><th scope="row">Harbour</th><td>70</td><td>65</td><td>60</td><td>55</td><td>62.5</td><td>55</td><td>58</td></tr></table></div>
+<p>By the mean, the old town wins clearly, although there is next to nothing in it for Dana. Three high values make up for one very low one. An average does not ask who pays the price.</p>
+<h2>Maximin: look at the least happy person</h2>
+<p>The maximin rule turns the question around: for each area the <em>smallest</em> value counts first, and you pick the area where that smallest value is largest. Here that is the harbour. Nobody is thrilled, but everyone can live with it.</p>
+<h2>Why StayMatch does not use pure maximin</h2>
+<p>Pure maximin has a weakness: it hands a single person a lot of power. Whether the others are at 56 or at 95 no longer matters. So the neighbourhood finder mixes: the least happy person counts for 60 %, the average for 40 %. From ten travellers on it takes the mean of the two weakest instead of the single one, so that one outlier does not decide alone. You can move that share: all the way to the average, or all the way to the least happy person.</p>
+<h2>What the rule cannot do</h2>
+<p>It only works with what you enter. Whoever declares everything a must pulls the result their way. And points are not feelings: 55 does not mean the same to two people. The number does not replace the conversation, but it shows what you need to talk about: <em>who gets a raw deal here?</em></p>
+<p><a href="/en/app">Try it with your group</a> · <a href="/en/worksheet-fairness">The example as a classroom worksheet</a></p>
+</main>
+<footer><ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
+<p>Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.</p></footer>
+</body></html>
