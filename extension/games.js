@@ -121,10 +121,10 @@
     if (!rounds.length) { body.replaceChildren(h('p', {}, t('game.price.empty', { n: MIN_ITEMS }))); return; }
     const show = i => {
       const { l, price } = rounds[i];
-      const input = h('input', { type: 'number', min: '1', step: 'any', inputmode: 'decimal', required: '', 'aria-label': t('game.price.input', { cur: l.currency || '€' }) });
+      const input = h('input', { type: 'number', min: '1', step: 'any', inputmode: 'decimal', required: '', 'aria-label': l.currency ? t('game.price.input', { cur: l.currency }) : t('game.price.inputPlain') });
       const result = h('p', { role: 'status', 'aria-live': 'polite' });
       const submit = h('button', { type: 'submit' }, t('game.price.check'));
-      const form = h('form', {}, input, ' ', l.currency || '€', ' ', submit);
+      const form = h('form', {}, input, l.currency ? ` ${l.currency} ` : ' ', submit);
       form.onsubmit = e => {
         e.preventDefault();
         const guess = Number(input.value);

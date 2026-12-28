@@ -4,12 +4,14 @@
   "name": "__MSG_extName__",
   "version": "0.5.0",
   "description": "__MSG_extDesc__",
+  "homepage_url": "https://staymatch.pro/",
   "minimum_chrome_version": "110",
   "incognito": "not_allowed",
   "permissions": [
     "storage",
     "sidePanel",
-    "activeTab"
+    "activeTab",
+    "contextMenus"
   ],
   "optional_permissions": [
     "alarms",
@@ -21,7 +23,8 @@
     "minimize": { "description": "__MSG_cmdMinimize__" },
     "dock": { "description": "__MSG_cmdDock__" },
     "compare": { "description": "__MSG_cmdCompare__" },
-    "copy": { "description": "__MSG_cmdCopy__" }
+    "copy": { "description": "__MSG_cmdCopy__" },
+    "focus": { "description": "__MSG_cmdFocus__" }
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self'; connect-src 'none'"
@@ -40,9 +43,9 @@
     "default_popup": "popup.html",
     "default_title": "StayMatch",
     "default_icon": {
-      "16": "icons/16.png",
-      "32": "icons/32.png",
-      "48": "icons/48.png"
+      "16": "icons/16-grau.png",
+      "32": "icons/32-grau.png",
+      "48": "icons/48-grau.png"
     }
   },
   "content_scripts": [
@@ -94,9 +97,11 @@
         "https://*/signup*",
         "https://*/account/*",
         "https://*/account",
+        "https://*/account?*",
         "https://*/reservation*",
         "https://*/trips*"
       ],
+      "css": ["badge.css"],
       "js": [
         "core.js",
         "i18n.js",
@@ -105,17 +110,25 @@
         "parse.js",
         "rank.js",
         "hints.js",
+        "fakecheck.js",
         "extras.js",
         "font.js",
         "pool.js",
         "reminders.js",
         "ai.js",
+        "translate.js",
         "prompts/common.js",
         "prompts/pros-cons.js",
         "prompts/reason-sentence.js",
         "prompts/description-points.js",
         "prompts/note-tags.js",
         "prompts/warn-words.js",
+        "prompts/review-summary.js",
+        "prompts/house-rules.js",
+        "prompts/ask-listing.js",
+        "prompts/photo-check.js",
+        "prompts/alt-text.js",
+        "prompts/contradictions.js",
         "content-common.js",
         "games.js",
         "content-search.js",

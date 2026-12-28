@@ -70,7 +70,7 @@ test('R6-265/266: leere Liste bietet Knöpfe; „Vetos lösen“ fokussiert den 
   for (const l of ['Vetos von Tom lösen', 'Umkreis 1,2 km', 'Zentrumsfilter aufheben', 'Bahn-Filter aufheben', 'Restaurant-Filter aufheben', 'Alle Vetos entfernen']) assert.ok(labels.includes(l), l);
   assert.ok(!labels.includes('Vetos von Lena lösen'));
   buttons(w)[0].click();
-  assert.match(w.document.activeElement.getAttribute('aria-label'), /^Grenze .+ für Tom: nie$/);
+  assert.match(w.document.activeElement.getAttribute('aria-label'), /^Grenze .+ für Tom: nie( \(ab \d+\))?$/); // Zusatz: Schwelle, ab der „nie“ greift
   buttons(w).find(b => b.textContent === 'Alle Vetos entfernen').click();
   await until(() => titles(w).length);
   assert.equal($(w, 'emptyActions'), null);
