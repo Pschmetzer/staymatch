@@ -6,11 +6,11 @@
 (function (root) {
   // @web-only-start
   // Kategorien der Orte aus OpenStreetMap: [Schlüssel, Wert]-Paare. Namen und Symbol stehen nur hier (R6-242):
-  // label = was jemandem wichtig ist („Chillen“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
+  // label = was jemandem wichtig ist („Chill“), short = die gezählten Orte („Parks/Cafés“), icon = Symbol vor der Zahl
   const CATEGORIES = {
     party: { label: 'Barszene', short: 'Bars', icon: '🍸', tags: [['amenity', 'bar'], ['amenity', 'pub'], ['amenity', 'biergarten']] },
-    chill: { label: 'Chillen', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
-    sights: { label: 'Sightseeing', short: 'Sehenswürdigkeiten', icon: '🏛️', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['tourism', 'gallery']] },
+    chill: { label: 'Chill', short: 'Parks/Cafés', icon: '🌿', tags: [['leisure', 'park'], ['amenity', 'cafe'], ['leisure', 'garden'], ['natural', 'beach'], ['leisure', 'spa']] },
+    sights: { label: 'Sightseeing', short: 'Sehenswürdigkeiten', icon: '🏛️', tags: [['tourism', 'attraction'], ['tourism', 'museum'], ['tourism', 'viewpoint'], ['historic', 'monument'], ['historic', 'castle'], ['historic', 'memorial'], ['historic', 'ruins'], ['historic', 'palace'], ['tourism', 'gallery']] },
     food: { label: 'Essen', short: 'Restaurants', icon: '🍝', tags: [['amenity', 'restaurant'], ['amenity', 'fast_food']] },
     transit: { label: 'ÖPNV', short: 'Stationen', icon: '🚇', tags: [['railway', 'station'], ['railway', 'subway_entrance'], ['railway', 'tram_stop'], ['public_transport', 'station']] },
     shop: { label: 'Einkaufen', short: 'Einkaufen', icon: '🛍️', tags: [['shop', 'mall'], ['shop', 'department_store'], ['amenity', 'marketplace']] },
@@ -45,11 +45,15 @@
     nightowl: { label: '🦉 Nachteule', w: { party: 1, chill: 0, sights: 0, food: 0.7, transit: 0.8, shop: 0, sport: 0, kids: 0, arts: 0.3, photo: 0, lux: 0, clubs: 0.4, daily: 0 } },
     earlybird: { label: '🌅 Frühaufsteher', w: { party: -0.7, chill: 0.8, sights: 0.6, food: 0.3, transit: 0.6, shop: 0, sport: 0.4, kids: 0, arts: 0, photo: 0.3, lux: 0, clubs: -0.3, daily: 0 } },
     backpacker: { label: '🎒 Backpacker', w: { party: 0.5, chill: 0.3, sights: 0.5, food: 0.8, transit: 1, shop: 0.2, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0.2, daily: 0 } },
+    // IDEEN 426: Wohnviertel statt Hotspot; dazu der Hotspot-Abzug in scoring.js
+    locals: { label: '🏘️ Locals', w: { party: 0.2, chill: 0.6, sights: 0, food: 0.7, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0.8 } },
     luxury: { label: '✨ Luxus/Komfort', w: { party: -0.2, chill: 0.5, sights: 0.6, food: 0.8, transit: 0.2, shop: 0.7, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0.8, clubs: -0.2, daily: 0 } },
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
   const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'library'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water'], ['tourism', 'apartment'], ['tourism', 'guest_house'], ['tourism', 'hotel']];
+  // Kirchen, Moscheen, Synagogen und Tempel zählen nur mit Wikidata-Eintrag als Sehenswürdigkeit: sonst zählte jede Gemeindekirche
+  const isNotableWorship = t => t.amenity === 'place_of_worship' && !!t.wikidata;
   // @web-only-end
 
   // Radien in Metern
@@ -91,9 +95,10 @@
   const FEW_AREAS = 10;
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'fee', 'stars'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'wikidata', 'name:de', 'name:en', 'fee', 'stars'];
+  const FILE_VERSION = 2; // höchstes Format (Feld v) der Dateien in web/data/, das fileRows/fileTags lesen können
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'name:de', 'name:en', 'fee', 'playground', 'stars'];
+  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'lgbtq', 'name:de', 'name:en', 'fee', 'playground', 'stars'];
 
   // @web-only-end
   function distM(a, b) {
@@ -105,6 +110,17 @@
 
   // @web-only-start
   // Parks, Gärten und Strände liegen in OSM oft in Teilflächen: gleicher Name bis 400 m ist ein Ort (R6-228)
+  // Hat der Ort (an irgendeinem Tag) mindestens bis 2 Uhr offen? Grobe Auswertung von opening_hours: rund um die Uhr
+  // oder eine Spanne, die nach Mitternacht frühestens um 2 Uhr (höchstens 9 Uhr) endet, auch als „26:00“ geschrieben.
+  function opensLate(hours) {
+    const s = String(hours || '');
+    if (/^\s*24\/7/.test(s)) return true;
+    for (const m of s.matchAll(/(\d{1,2}):\d{2}\s*-\s*(\d{1,2}):\d{2}/g)) {
+      const from = +m[1], to = +m[2];
+      if (to >= 26 || (to >= 2 && to <= 9 && to < from) || (from === 0 && to === 24)) return true;
+    }
+    return false;
+  }
   const isGreen = p => !!p.name && !!p.tags && (p.tags.leisure === 'park' || p.tags.leisure === 'garden' || p.tags.natural === 'beach');
   // Private und Schulgärten sind kein Ort zum Chillen (R6-229); garden:type ist nur dort bekannt, wo die Quelle es liefert
   const PRIVATE_GARDEN = /privat|priv[ée]e?s?(?![a-z])|privad[oa]|\bschul[- ]?garten|hausgarten|vorgarten/i;
@@ -138,6 +154,7 @@
       for (const [k, v] of EXTRA_TAGS) if (k === key && !values.includes(v)) values.push(v);
       lines.push(overpassFilter(type, key, values));
     }
+    lines.push('nwr["amenity"="place_of_worship"]["wikidata"]'); // nur die bekannten, siehe isNotableWorship
     const cols = FIELDS.slice(2).map(f => (f.includes(':') ? `"${f}"` : f)).join(','); // Spalten mit „:“ brauchen Anführungszeichen
     return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
   }
@@ -320,7 +337,7 @@
   };
   // @web-only-start
   Object.assign(api, {
-    isGreen, isPrivateGarden, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
+    opensLate, isGreen, isPrivateGarden, isNotableWorship, EXTRA_TAGS, CATEGORIES, PRESETS, PRICE_INDEX, BBOX_HALF, STAYMATCH_ORIGINS, OVERPASS_SERVERS, OSM_KEYS, PLACE_TYPES, FIELDS, OPTIONAL_FIELDS, FILE_VERSION, COORD_SCALE, fileRows, fileTags, rowCount, placeChoices, remapKeys,
     normCity, filterAreas, MAX_AREA_DIST, FAST_FOOD_WEIGHT, overpassQuery, nominatimUrl, geoFromNominatim,
     parseOverpassCsv, unquoteCsv, cleanText, rowsToTags, isArea, splitRows, autoRadius,
   });

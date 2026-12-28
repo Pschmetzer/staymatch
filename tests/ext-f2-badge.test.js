@@ -16,6 +16,16 @@ test('Badge: Zahl nur bei frischer Suche, Obergrenze 99, abschaltbar', () => {
   assert.equal(badgeState({}, now).text, '');
 });
 
+test('Badge: auf Wunsch die 👍 dieser Reise', () => {
+  const now = Date.UTC(2026, 5, 1, 12), settings = { badgeCount: 'likes' };
+  const st = { settings, trip: { checkin: '2026-07-01' }, 'l:1': { vote: 1, checkin: '2026-07-01' }, 'l:2': { vote: 1 }, 'l:3': { vote: 1, checkin: '2026-09-01' }, 'l:4': { vote: -1 } };
+  assert.equal(badgeState(st, now).text, '2');
+  assert.match(badgeState(st, now).title, /2 👍/);
+  assert.equal(badgeState({ ...st, trip: null, 'l:5': { vote: 1, checkin: '2026-01-01' } }, now).text, '3', 'ohne Reise: alle außer vergangenen');
+  assert.equal(badgeState({ settings }, now).text, '');
+  assert.equal(badgeState({ ...st, settings: { ...settings, badge: false } }, now).text, '');
+});
+
 test('Service Worker setzt Badge-Text aus dem Speicher und hört auf Änderungen', async () => {
   const calls = []; let listener;
   const store = { lastSearch: { at: Date.now(), top: [{}, {}] } };
