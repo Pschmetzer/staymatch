@@ -32,25 +32,26 @@
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
   // @weights-start (generiert aus shared/weights.json, nicht hier ändern)
-  const WEIGHT_KEYS = 'party chill sights food transit shop sport kids arts photo lux clubs daily'.split(' ');
+  const WEIGHT_KEYS = 'party chill sights food transit shop sport kids arts photo lux clubs daily car'.split(' ');
   const WEIGHTS = Object.fromEntries(Object.entries({
-    party: [1,0.1,0.1,0.4,0.4,0,0,0,0,0,0,0.2,0],
-    chill: [-1,1,0.2,0.5,0.2,0.1,0,0,0,0,0,-0.3,0],
-    sights: [0.1,0.2,1,0.4,0.7,0.1,0,0,0,0,0,0,0],
-    foodie: [0.2,0.2,0.2,1,0.3,0,0,0,0,0,0,0,0],
-    family: [-0.6,1,0.6,0.6,0.5,0.2,0.1,1,0,0,0,-0.3,0.3],
-    nature: [-0.2,1,0.4,0.3,0.2,0,0.2,0.2,0,0,0,-0.2,0],
-    shopping: [0,0.2,0.2,0.4,0.4,1,0,0,0,0,0,0,0],
-    sport: [-0.1,0.5,0.1,0.3,0.3,0,1,0,0,0,0,-0.1,0],
-    culture: [-0.1,0.3,0.6,0.5,0.6,0.1,0,0,1,0,0,-0.1,0],
-    photos: [0,0.3,0.4,0.3,0.4,0,0,0,0.2,1,0,0,0],
-    daily: [0,0.2,0.1,0.4,0.5,0,0,0,0,0,0,0,1],
-    romantic: [-0.5,0.9,0.7,0.8,0.3,0,0,0,0.4,0.6,0,-0.2,0],
-    nightowl: [1,0,0,0.7,0.8,0,0,0,0.3,0,0,0.4,0],
-    earlybird: [-0.7,0.8,0.6,0.3,0.6,0,0.4,0,0,0.3,0,-0.3,0],
-    backpacker: [0.5,0.3,0.5,0.8,1,0.2,0,0,0,0,0,0.2,0],
-    luxury: [-0.2,0.5,0.6,0.8,0.2,0.7,0,0,0,0,0.8,-0.2,0],
-    quiet: [-0.7,1,0.1,0.4,0.3,0,0,0,0,0,0,-0.3,0],
+    party: [1,0.1,0.1,0.4,0.4,0,0,0,0,0,0,0.2,0,0],
+    chill: [-1,1,0.2,0.5,0.2,0.1,0,0,0,0,0,-0.3,0,0],
+    sights: [0.1,0.2,1,0.4,0.7,0.1,0,0,0,0,0,0,0,0],
+    foodie: [0.2,0.2,0.2,1,0.3,0,0,0,0,0,0,0,0,0],
+    family: [-0.6,1,0.6,0.6,0.5,0.2,0.1,1,0,0,0,-0.3,0.3,0],
+    nature: [-0.2,1,0.4,0.3,0.2,0,0.2,0.2,0,0,0,-0.2,0,0],
+    shopping: [0,0.2,0.2,0.4,0.4,1,0,0,0,0,0,0,0,0],
+    sport: [-0.1,0.5,0.1,0.3,0.3,0,1,0,0,0,0,-0.1,0,0],
+    culture: [-0.1,0.3,0.6,0.5,0.6,0.1,0,0,1,0,0,-0.1,0,0],
+    photos: [0,0.3,0.4,0.3,0.4,0,0,0,0.2,1,0,0,0,0],
+    daily: [0,0.2,0.1,0.4,0.5,0,0,0,0,0,0,0,1,0],
+    romantic: [-0.5,0.9,0.7,0.8,0.3,0,0,0,0.4,0.6,0,-0.2,0,0],
+    nightowl: [1,0,0,0.7,0.8,0,0,0,0.3,0,0,0.4,0,0],
+    earlybird: [-0.7,0.8,0.6,0.3,0.6,0,0.4,0,0,0.3,0,-0.3,0,0],
+    backpacker: [0.5,0.3,0.5,0.8,1,0.2,0,0,0,0,0,0.2,0,0],
+    locals: [0.2,0.6,0,0.7,0.4,0,0,0,0,0,0,0,0.8,0],
+    luxury: [-0.2,0.5,0.6,0.8,0.2,0.7,0,0,0,0,0.8,-0.2,0,0],
+    quiet: [-0.7,1,0.1,0.4,0.3,0,0,0,0,0,0,-0.3,0,0],
   }).map(([type, v]) => [type, Object.fromEntries(WEIGHT_KEYS.map((k, i) => [k, v[i]]))]));
   // @weights-end
   const PRESETS = {
@@ -70,7 +71,7 @@
     earlybird: { label: '🌅 Frühaufsteher', w: WEIGHTS.earlybird },
     backpacker: { label: '🎒 Backpacker', w: WEIGHTS.backpacker },
     // IDEEN 426: Wohnviertel statt Hotspot; dazu der Hotspot-Abzug in scoring.js
-    locals: { label: '🏘️ Locals', w: { party: 0.2, chill: 0.6, sights: 0, food: 0.7, transit: 0.4, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0.8 } },
+    locals: { label: '🏘️ Locals', w: WEIGHTS.locals },
     luxury: { label: '✨ Luxus/Komfort', w: WEIGHTS.luxury },
   };
 
