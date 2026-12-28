@@ -11,6 +11,7 @@ const EXT = path.join(__dirname, '..', 'extension');
 // { datei, text: Teilstring des Literals, grund } – nur Erkennung (liest Airbnb-/Gastgeber-Texte), keine Oberfläche
 const EXCEPT = [
   { datei: 'parse.js', text: 'Gäste-Favorit', grund: 'interne Kennung der Plakette in gespeicherten Daten; angezeigt wird sie über rank.badgeLabel()' },
+  { datei: 'parse.js', text: 'einchecken|anreise', grund: 'Erkennungsmuster (String.raw) für Check-in-Zeiten in Hausregeln, kein Oberflächentext' },
   { datei: 'hints.js', text: 'heizung', grund: 'Erkennungsmuster (String.raw) für deutsche Bewertungstexte, kein Oberflächentext' },
   { datei: 'hints.js', text: 'wlan|wifi', grund: 'Erkennungsmuster (String.raw) für deutsche Bewertungstexte, kein Oberflächentext' },
   { datei: 'hints.js', text: 'hervorragender', grund: 'Erkennungsmuster (String.raw) für Service-Lob in Bewertungen, kein Oberflächentext' },

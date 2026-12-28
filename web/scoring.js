@@ -766,7 +766,7 @@
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
   // Deep-Link in die Airbnb-Suche (Kartenbereich rund ums Viertel)
-  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, pets, minBedrooms, priceMaxNight, priceMinNight, currency, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights, box }) {
+  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, pets, minBedrooms, priceMaxNight, priceMinNight, currency, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights, instantBook, selfCheckin, box }) {
     const dLat = radius / 111320, dLon = radius / (111320 * Math.cos(lat * Math.PI / 180));
     const [s, w, n, e] = box || [lat - dLat, lon - dLon, lat + dLat, lon + dLon]; // box: eigener Ausschnitt [Süd, West, Nord, Ost]
     const q = new URLSearchParams();
@@ -788,6 +788,8 @@
     if (wholeOnly) q.append('room_types[]', 'Entire home/apt');
     if (superhost) q.set('superhost', 'true');
     if (wifi) q.append('amenities[]', '4'); // 4 = WLAN in Airbnbs Ausstattungsliste
+    if (instantBook) q.set('ib', 'true'); // Sofortbuchung
+    if (selfCheckin) q.append('amenities[]', '51'); // 51 = Self-Check-in (ungeprüft live)
     if (priceMaxNight) q.set('price_max', Math.round(priceMaxNight));
     // Mindestpreis (Luxus-Wunsch) nur unterhalb des Höchstpreises, sonst wäre die Karte leer
     const min = Math.round(priceMinNight || 0);
@@ -1201,11 +1203,11 @@
     for (const p of pois || []) if (match(p)) cells.set(`${p.lat.toFixed(3)},${p.lon.toFixed(3)}`, [+p.lat.toFixed(4), +p.lon.toFixed(4)]);
     return cells.size && cells.size <= max ? [...cells.values()] : undefined;
   }
-  function tripOf({ city, checkin, checkout, nights, budget, currency, ppl, wishes, areas, pois = [], beaches, bbox, r = RADIUS.area, own }) {
+  function tripOf({ city, checkin, checkout, nights, budget, currency, ppl, wishes, areas, pois = [], beaches, bbox, r = RADIUS.area, own, arrival }) {
     const places = placesOf({ areas, pois, ppl, own });
     // Das Plugin zählt die Einträge als Gäste: ein Paar steht dort zweimal (mit denselben Werten)
     const per = list => list.flatMap((x, i) => (ppl[i] && ppl[i].pair ? [x, x] : [x]));
-    return { savedAt: Date.now(), city, checkin, checkout, nights, budget, currency: CURRENCIES[curCode(currency)][0], people: per(ppl.map(p => cleanPerson(p))), wishes,
+    return { savedAt: Date.now(), city, checkin, checkout, arrival: arrival || undefined, nights, budget, currency: CURRENCIES[curCode(currency)][0], people: per(ppl.map(p => cleanPerson(p))), wishes,
       stations: tripPoints(pois, p => p.cat === 'transit', 4000), beaches: tripPoints(beaches || pois, p => p.tags?.natural === 'beach', 500), bbox, ...(places ? { places } : {}),
       areas: areas.map(a => {
         // R8-A9: die erste Sehenswürdigkeit aus „In der Nähe“ geht ans Plugin (bridge.js begrenzt Länge und Werte)

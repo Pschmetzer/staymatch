@@ -105,6 +105,7 @@
     const found = {
       roomBadges,
       houseRules: rulesText ? P.houseRules(rulesText) : null,
+      checkinWindow: rulesText ? P.checkinWindow(rulesText) : null, // IDEEN 294
       amenities: amenText ? P.amenities(amenText) : Object.keys(ldFound).length ? ldFound : null,
       luxuryAmenities: amenText ? P.luxuryAmenities(amenText) : ldLux.length ? ldLux : null, // R6-9: merkt sich die Suche über `known`
       cancellation: cancelText ? P.cancellation(cancelText) : null,
@@ -266,10 +267,12 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
+    // Ankunftszeit nur, wenn die Reise zu den Daten der Seite passt
+    const arrival = trip?.arrival && (!sp.checkin || !trip.checkin || sp.checkin === trip.checkin) ? trip.arrival : null;
     const loc = X && trip ? X.locationNote(item, trip, area, item.extra?.claims) : null;
     const walks = X && trip ? X.personPlaces(item, trip) : null;
     const own = X && trip ? X.ownPlaces(item, trip) : null;
-    const ctx = { own, walks, loc, locClaim, min: !!min, outside, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
+    const ctx = { arrival, own, walks, loc, locClaim, min: !!min, outside, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     ctx.home = home || null;
     // IDEEN 722: nur der gerade aus der Buchungsbox gelesene Gesamtpreis (ein gespeicherter gilt evtl. für andere Daten)
@@ -489,6 +492,25 @@
       hi.since ? t('room.fact.hostSince', { year: hi.since }) : hi.years ? t('room.fact.hostYears', { n: +hi.years }) : null,
       tx.extraOnSite && t('room.fact.tax'),
     ].filter(Boolean);
+  }
+
+  // IDEEN 294: Ankunft aus dem Viertel-Finder gegen das Check-in-Fenster des Inserats
+  const hhmm = x => `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+  function arrivalNotes(item, at, wishes = []) {
+    const out = { warn: [], info: [] };
+    if (!at) return out;
+    const [h, m] = at.split(':').map(Number), mins = h * 60 + m, late = mins < 360 ? mins + 1440 : mins; // nach Mitternacht zählt als spät
+    // IDEEN 295: ab 21 Uhr zählt Self-Check-in; steht er schon als Wunsch da, meldet ihn die Wunsch-Zeile
+    if ((mins >= 1260 || mins < 360) && !wishes.includes('selfCheckin')) {
+      if (item.extra?.features?.selfCheckin) out.info.push(t('room.arrival.self', { at }));
+      else if (item.extra?.amenRead) out.warn.push(t('room.arrival.noSelf', { at }));
+    }
+    const w = item.checkinWindow;
+    if (!w) return out;
+    if (w.to != null && late > w.to) out.warn.push(t('room.arrival.late', { at, to: hhmm(w.to) }));
+    else if (w.from != null && mins >= 360 && mins < w.from) out.warn.push(t('room.arrival.early', { at, from: hhmm(w.from) }));
+    else out.info.push(t('room.arrival.ok', { at }));
+    return out;
   }
 
   // R7-693: 3 Stichpunkte zu Lage, Betten, Regeln; das Original auf der Seite bleibt einen Klick entfernt
@@ -764,6 +786,8 @@
     rv.warn.push(...sr.warn); rv.info.push(...sr.info);
     const dealLine = SMC.dealText(item.deal || (item.lastMinute ? 'lastMinute' : null), sp);
     if (dealLine) rv.info.push(dealLine);
+    const arr = arrivalNotes(item, ctx.arrival, ctx.wishes);
+    rv.warn.push(...arr.warn); rv.info.push(...arr.info);
     const hist = (item.priceHistory || []).slice(0, -1), cur0 = (item.priceHistory || []).at(-1);
     const dh = X && cur0 ? X.discountHonesty(item.wasPrice, item.pricePerNight, hist, e => priceKey(e) === priceKey(cur0)) : null;
     if (dh) rv.warn.push(dh);
