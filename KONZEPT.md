@@ -27,6 +27,41 @@
 - **Dein Geschmack:** Preis, Bewertung, Stichworte und Orte aus deinen 👍-Unterkünften.
 - Export als JSON oder CSV, Import aus JSON. Alles bleibt in `chrome.storage.local`.
 
+## Architektur
+
+Kein eigener Server mit Nutzerdaten: Die Website ist statisch, gerechnet wird im Browser, das Plugin speichert lokal.
+
+```mermaid
+flowchart LR
+  subgraph Vorab["Vorab (Skripte, CI)"]
+    PF["scripts/prefetch-cities.mjs"] --> DATA["web/data/*.json (ODbL)"]
+    DATA --> PAGES["scripts/build-city-pages.mjs<br>Stadtseiten"]
+  end
+
+  subgraph Browser["Browser"]
+    APP["Viertel-Finder (web/app.html)<br>core.js, scoring.js, app*.js, gruppe.js"]
+    subgraph Ext["Chrome-Erweiterung (extension/)"]
+      BRIDGE["bridge.js"]
+      CONTENT["content-search.js / content-listing.js<br>parse.js, rank.js, hints.js"]
+      STORE[("chrome.storage.local")]
+      POPUP["Popup, Optionen"]
+    end
+  end
+
+  SHARED["shared/core.js"] -- "scripts/sync-core.mjs" --> APP
+  SHARED -- "scripts/sync-core.mjs" --> CONTENT
+
+  DATA --> APP
+  APP -- "Stadt, Orte (nur wenn nicht vorab geladen)" --> OSM["Nominatim, Overpass, Kartenkacheln"]
+  PF --> OSM
+  APP -- "Suchlink mit Datum, Personen, Preis, Kartenausschnitt" --> AIRBNB["Airbnb-Seite"]
+  APP -- "Wünsche, Budget, Viertel" --> BRIDGE --> STORE
+  AIRBNB -- "nur selbst geöffnete Seiten" --> CONTENT
+  CONTENT <--> STORE
+  POPUP <--> STORE
+  APP <-. "Teilen-Link, alles hinter #" .-> GROUP["Mitreisende"]
+```
+
 ## Die Wünsche und wo sie umgesetzt sind
 | Wunsch | Umsetzung |
 |---|---|
