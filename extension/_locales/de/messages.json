@@ -30,5 +30,9 @@
   "cmdCopy": {
     "message": "Suche: Empfehlungen kopieren",
     "description": "Tastenkürzel: copy"
+  },
+  "cmdFocus": {
+    "message": "Zum StayMatch-Panel springen und zurück",
+    "description": "Tastenkürzel: focus"
   }
 }
