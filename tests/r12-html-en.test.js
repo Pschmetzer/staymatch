@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const web = path.join(root, 'web');
 const de = fs.readFileSync(path.join(web, 'app.html'), 'utf8');
 const en = fs.readFileSync(path.join(web, 'en', 'app.html'), 'utf8');
-const DICTS = new Set(['i18n-en-scoring.js', 'i18n-en-app.js', 'i18n-en-extra.js']);
+const DICTS = new Set(['i18n-en-scoring.js', 'i18n-en-app.js', 'i18n-en-extra.js', 'i18n-en-reise.js', 'i18n-en-runde.js']);
 
 const ids = h => [...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]).sort();
 const tags = h => h.match(/<[a-z][^>]*>/gi) || [];
@@ -50,7 +50,7 @@ test('ids der EN-Seite == ids der DE-Seite', () => {
 
 test('Skripte, Stylesheets, Bilder und Verweise zeigen auf existierende Dateien', () => {
   const scripts = [...en.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map(m => m[1]);
-  const expectOrder = ['/core.js', '/i18n.js', '/i18n-en-scoring.js', '/i18n-en-app.js', '/i18n-en-extra.js', '/scoring.js', '/app.js', '/app-extra.js', '/gruppe.js', '/insights.js', '/app-more.js'];
+  const expectOrder = ['/core.js', '/i18n.js', '/i18n-en-scoring.js', '/i18n-en-app.js', '/i18n-en-extra.js', '/i18n-en-reise.js', '/i18n-en-runde.js', '/scoring.js', '/city-cache.js', '/map-layers.js', '/app.js', '/app-extra.js', '/gruppe.js', '/ballot.js', '/gruppe-plus.js', '/insights.js', '/app-more.js', '/app-stay.js', '/city-info.js', '/app-trip.js', '/app-reise.js'];
   const deferred = scripts.filter(s => expectOrder.includes(s));
   assert.deepStrictEqual(deferred, expectOrder);
   for (const t of ['/theme-app.js', '/app-boot.js', '/app-ui.js']) assert.ok(scripts.includes(t), t);
@@ -92,5 +92,5 @@ test('hreflang-Paare stehen in DE und EN gleich und gegenseitig', () => {
 });
 
 test('DE-Quelle bleibt unter dem Größenlimit', () => {
-  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 45300); // 41000 + Platz für Endbeschriftungen, Teilen-Hinweis und Sticky-Karte (R5-66, R5-65, R5-74); wie check-size.mjs: Kontrastmodus (R6-225), srcset (R6-232) und Plugin-Hinweis (R6-187)
+  assert.ok(fs.statSync(path.join(web, 'app.html')).size <= 49000); // R6-296 bis R6-304: Chips, Personenfarben; 41000 + Platz für Endbeschriftungen, Teilen-Hinweis und Sticky-Karte (R5-66, R5-65, R5-74); wie check-size.mjs: Kontrastmodus (R6-225), srcset (R6-232) und Plugin-Hinweis (R6-187)
 });

@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StayMatch – the right Airbnb in 2 minutes</title>
+<title>StayMatch – top 3 for your Airbnb search</title>
 <meta name="description" content="StayMatch is a free Chrome extension that scores every listing on your Airbnb search by budget, stars and your must-haves and shows the top 3 right away. No account.">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://staymatch.pro/en">
 <link rel="alternate" hreflang="de" href="https://staymatch.pro/">
@@ -16,23 +18,24 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:url" content="https://staymatch.pro/en">
-<meta property="og:title" content="StayMatch – the right Airbnb in 2 minutes">
+<meta property="og:title" content="StayMatch – top 3 for your Airbnb search">
 <meta property="og:description" content="The extension scores every listing on the search page and shows the top 3 with reasons. With must-haves like entire place or Superhost, solo or with friends.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://staymatch.pro/og.jpg">
+<meta property="og:image" content="https://staymatch.pro/og-en.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="StayMatch: The right Airbnb. In 2 minutes.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="StayMatch – the right Airbnb in 2 minutes">
+<meta name="twitter:title" content="StayMatch – top 3 for your Airbnb search">
 <meta name="twitter:description" content="The extension scores every listing on your Airbnb search and shows the top 3 with reasons. Free and open source.">
-<meta name="twitter:image" content="https://staymatch.pro/og.jpg">
+<meta name="twitter:image" content="https://staymatch.pro/og-en.jpg">
 <meta name="twitter:image:alt" content="StayMatch: The right Airbnb. In 2 minutes.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="demo.css">
 
 <script src="theme-home.js"></script>
 </head>
@@ -41,7 +44,7 @@
 
 <nav class="top" aria-label="Main navigation">
   <div class="wrap">
-    <a class="logo" href="#top"><i><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a>
+    <a class="logo" href="#top"><i><svg viewBox="0 0 100 100" fill="#fff" aria-hidden="true"><path d="M50 25 78 52H68v23H32V52H22z"/></svg></i>StayMatch</a>
     <div class="links">
       <a href="#so-gehts">How it works</a>
       <a href="#plugin">Extension</a>
@@ -50,12 +53,12 @@
       <a href="#staedte">Cities</a>
       <a href="#vorbereiten">Checklist</a>
       <a href="#faq">FAQ</a>
-      <a class="app" href="/app" data-app hreflang="de">Neighborhood finder</a>
+      <a class="app" href="/en/app" data-app>Neighborhood finder</a>
       <a href="/en/compare">Compare cities</a>
     </div>
     <div class="right">
       <a class="lang" href="/" hreflang="de" lang="de" title="Deutsche Version">DE</a>
-      <button class="theme" id="theme" aria-label="Toggle light/dark mode"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+      <button class="theme" id="theme" aria-label="Change theme">◐</button>
       <a class="btn primary small" href="#plugin">Get the extension</a>
     </div>
   </div>
@@ -66,15 +69,16 @@
   <div class="wrap">
     <div>
       <p class="langhint" lang="de" hidden>Deutsche Version: <a href="/" hreflang="de">staymatch.pro</a></p>
-      <span class="pill"><b></b> Free extension for Chrome, Edge and Brave</span>
+      <span class="pill"><b></b> Free extension for your Airbnb search</span>
       <h1>The right Airbnb.<br><em>In 2 minutes.</em></h1>
       <p class="lead">StayMatch scores every listing on your search page by budget, honest star ratings, beds and your must-haves, then shows the three best right away, with reasons.</p>
       <div class="ctas">
         <a class="btn primary" href="#plugin">Get the extension <span aria-hidden="true">↓</span></a>
-        <a class="btn ghost" href="/app" data-app hreflang="de">Find a neighborhood first <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="/en/app#city" data-app data-focus>Find a neighborhood first <span aria-hidden="true">→</span></a>
       </div>
+      <p class="qplug"><a id="demo" href="/en/app#t=eyJjIjoiQmFyY2Vsb25hIiwiZiI6NjAsInAiOltbIkFsZXgiLCJwYXJ0eSIsMCwwLDBdLFsiU2FtIiwiY2hpbGwiLDAsMCwwXV0sInciOltdfQ&amp;demo">See an example: a finished result for Barcelona <span aria-hidden="true">→</span></a></p>
       <p class="qplug dlhint" hidden>The button downloads a ZIP file. Unzip it afterwards, the steps are further down.</p>
-      <p class="mobile-hint" hidden>📱 The extension runs in Chrome, Edge and Brave on a computer, not in the Airbnb app. Send yourself the link for when you search on your laptop.</p>
+      <p class="mobile-hint" hidden>📱 The extension only runs in a desktop browser, not in the Airbnb app. Send yourself the link for when you search on your laptop.</p>
       <p class="sendlink" hidden><a href="mailto:?subject=StayMatch%20for%20my%20laptop&body=https%3A%2F%2Fstaymatch.pro%2Fen" id="sendlink" data-share-title="StayMatch">Send the link to myself</a></p>
       <ul class="trust" aria-label="At a glance">
         <li>Free</li><li>Open source</li><li>No sign-up</li><li>No tracking</li>
@@ -91,13 +95,14 @@
       </form>
       <p class="qchips"><button type="button" data-wknd="0">Next weekend</button><button type="button" data-wknd="1">Weekend after</button></p>
       <p class="qnote" id="qnights" aria-live="polite">Opens the regular Airbnb search in a new tab.</p>
-      <p class="qcityhint" id="qcityhint" aria-live="polite" hidden>This city isn't in the list. The <a href="/app" data-app hreflang="de">neighborhood finder</a> loads it live from OpenStreetMap, which takes up to 2 minutes.</p>
+      <p class="qcityhint" id="qcityhint" aria-live="polite" hidden>This city isn't in the list. The <a href="/en/app" data-app>neighborhood finder</a> loads it live from OpenStreetMap, which takes up to 2 minutes.</p>
       <p class="qplug">On Airbnb, the <a href="#plugin">extension</a> shows you the top 3 right away.</p>
-      <p class="note">The extension panel and the neighborhood finder are currently in German.</p>
-    </div>
+          </div>
 
-    <div class="stage" aria-label="Example with made-up values: must-haves entire place, Superhost, quiet, up to 140 euros a night; matching neighborhood Gràcia with 84 points; top 3 listings scoring 91, 86 and 79, with reasons" role="img">
-      <div class="mapcard">
+    <div class="herocol">
+    <div class="stage" role="group" aria-label="Example with made-up values">
+      <p class="vh">Matching neighborhoods: Gràcia with 84, Gòtic with 61 and Poblenou with 54 out of 100 points.</p>
+      <div class="mapcard" aria-hidden="true">
         <div class="road" style="left:-10%;top:40%;width:130%;height:14px;transform:rotate(-14deg)"></div>
         <div class="road" style="left:55%;top:-10%;width:12px;height:130%;transform:rotate(18deg)"></div>
         <div class="road" style="left:-10%;top:76%;width:80%;height:9px;transform:rotate(8deg)"></div>
@@ -110,15 +115,20 @@
       </div>
       <div class="group">
         <span class="lbl">Your must-haves</span>
-        <span class="chip ok">🏠 Entire place</span><span class="chip ok">🏅 Superhost</span><span class="chip ok">🤫 Quiet</span><span class="chip ok">💶 up to €140/night</span>
+        <span class="chip ok"><span aria-hidden="true">🏠</span> Entire place</span><span class="chip ok"><span aria-hidden="true">🏅</span> Superhost</span><span class="chip ok"><span aria-hidden="true">🤫</span> Quiet</span><span class="chip ok"><span aria-hidden="true">💶</span> up to €140/night</span>
       </div>
       <div class="panel">
-        <h4>Stay<span>Match</span> · Your top 3</h4>
+        <p class="ptitle">Stay<span>Match</span> · Your top 3</p>
         <div class="sub"><b style="color:var(--accent)">EXAMPLE</b> · 24 listings scored · 4 nights</div>
-        <div class="li"><b>1. Apartment in Gràcia</b><span class="sc">91</span><small>⭐ 4.86 · 212 reviews · €132/night</small><span class="why">✓ entire place · ✓ Superhost · ✓ quiet per guests</span></div>
-        <div class="li"><b>2. Studio near Park Güell</b><span class="sc">86</span><small>⭐ 4.82 · 94 reviews · €118/night</small><span class="why">✓ entire place · ✓ within budget</span><span class="why w">⚠ Superhost and quiet: not stated</span></div>
-        <div class="li"><b>3. Period flat with balcony</b><span class="sc">79</span><small>⭐ 4.71 · 58 reviews · €139/night</small><span class="why w">⚠ not a Superhost</span></div>
+        <div class="li"><b>1. Apartment in Gràcia</b><span class="sc">91<span class="vh"> points</span></span><small>⭐ 4.86 · 212 reviews · €132/night</small><span class="why">✓ entire place · ✓ Superhost · ✓ quiet per guests</span></div>
+        <div class="li"><b>2. Studio near Park Güell</b><span class="sc">86<span class="vh"> points</span></span><small>⭐ 4.82 · 94 reviews · €118/night</small><span class="why">✓ entire place · ✓ within budget</span><span class="why w">⚠ Superhost and quiet: not stated</span></div>
+        <div class="li"><b>3. Period flat with balcony</b><span class="sc">79<span class="vh"> points</span></span><small>⭐ 4.71 · 58 reviews · €139/night</small><span class="why w">⚠ not a Superhost</span></div>
       </div>
+    </div>
+    <figure class="herovideo">
+      <video controls muted playsinline preload="none" width="960" height="540" poster="media/demo/hero-en.webp" aria-label="Demo video, 18 seconds: on an Airbnb-like example page every stay gets a score, and the best one appears in the panel with price and reasons"><source src="media/demo/hero-en.mp4" type="video/mp4"><a href="media/demo/hero-en.mp4">Watch the video</a></video>
+      <figcaption>18 seconds, no sound: the real extension on an example page with made-up stays. Search, see scores, get the best stay with reasons.</figcaption>
+    </figure>
     </div>
   </div>
 </header>
@@ -126,7 +136,7 @@
 <div class="strip">
   <div class="wrap">
     <h2 class="vh">At a glance</h2>
-    <div><h3>Top 3 instead of 40 tabs</h3><p>Three candidates with reasons instead of dozens of open tabs.</p></div>
+    <div><h3>Top 3 instead of 40 tabs</h3><p>The three best sit on top, the rest stays on the search page below.</p></div>
     <div><h3>Made for you</h3><p>Budget, reviews and your must-haves count, and the neighborhood too if you like.</p></div>
     <div><h3>With reasons</h3><p>You always see why a listing is at the top, and what doesn't fit.</p></div>
     <div><h3>Stays with you</h3><p>No account, no tracking, no StayMatch database. Your browser keeps your must-haves and history.</p></div>
@@ -138,12 +148,14 @@
     <span class="eyebrow">How it works</span>
     <h2>From search to the right place in three steps.</h2>
     <p class="intro">Instead of opening every listing one by one, you see at a glance which one fits and why.</p>
-    <picture class="photo wide"><source type="image/webp" srcset="media/laptop-640.webp 640w, media/laptop-1280.webp 1280w" sizes="(max-width: 1180px) 100vw, 1132px"><img src="media/laptop-1280.jpg" srcset="media/laptop-640.jpg 640w, media/laptop-1280.jpg 1280w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
+    <picture class="photo wide"><img src="media/laptop-hell-1280.webp" srcset="media/laptop-hell-640.webp 640w, media/laptop-hell-1280.webp 1280w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
     <div class="steps">
-      <div class="step"><h3>Install the extension</h3><p>Set it up once in Chrome, Edge or Brave, it takes about a minute. No account, no sign-up.</p></div>
-      <div class="step"><h3>Search as usual</h3><p>Enter city and dates on Airbnb. In the StayMatch panel, set your nightly budget and must-haves, such as entire place or Superhost.</p></div>
-      <div class="step"><h3>Pick from the top 3</h3><p>Every card gets a score, and the three best sit at the top with reasons. Don't know the city? The <a href="/app" data-app hreflang="de">neighborhood finder</a> picks the area that suits you first.</p></div>
+      <div class="step"><div class="demo d1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i><b class="ext">S</b></span><span class="ok">✓</span></div><h3>Install the extension</h3><p>Set it up once in your desktop browser, it takes about a minute. No account, no sign-up.</p></div>
+      <div class="step"><div class="demo d2" aria-hidden="true"><span class="bar"><i class="typed"></i></span><span class="chips"><span>€</span><span>★</span><span>🛏</span></span></div><h3>Search as usual</h3><p>Enter city and dates on Airbnb. In the StayMatch panel, set your nightly budget and must-haves, such as entire place or Superhost.</p></div>
+      <div class="step"><div class="demo d3" aria-hidden="true"><span class="row"><b>1</b><span><i></i></span></span><span class="row"><b>2</b><span><i></i></span></span><span class="row"><b>3</b><span><i></i></span></span></div><h3>Pick from the top 3</h3><p>Every card gets a score, and the three best sit at the top with reasons. Don't know the city? The <a href="/en/app" data-app>neighborhood finder</a> picks the area that suits you first.</p></div>
     </div>
+    <figure class="demo shot"><img src="media/demo/finder-en.webp" width="1100" height="998" alt="Result card in the area finder: el Gòtic with 70 out of 100 points, scores for five travellers and the reasons" loading="lazy" decoding="async"><figcaption><b>Example:</b> real screenshot of the area finder, Barcelona with five made-up travellers (data © OpenStreetMap contributors).</figcaption></figure>
+    <label class="demo-stop"><input type="checkbox"> Pause animations</label>
   </div>
 </section>
 
@@ -153,23 +165,30 @@
       <div>
         <span class="eyebrow">Chrome extension</span>
         <h2>Your top 3 appear on their own.</h2>
-        <p class="intro" style="margin-bottom:28px">Open any Airbnb search. The extension puts a score on every card and shows the three best with reasons. The top 3 apply per page: when you go to the next page, it scores the listings there.</p>
+        <p class="intro" style="margin-bottom:28px">Open any Airbnb search. The extension puts a score on every card and shows the three best with reasons. When you go to the next page, it collects the listings from all pages of that search, and the top 3 cover everything you have seen.</p>
         <div class="ctas">
-          <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Download the extension <span aria-hidden="true">↓</span></a>
+          <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Download the extension <small class="dlv">(ZIP, v0.5.0<!--zip-groesse-->)</small> <span aria-hidden="true">↓</span></a>
           <a class="btn ghost" href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">Code on GitHub</a>
+          <!--github-sterne-->
+          <!--letzter-commit-->
         </div>
         <p class="meta"><b>Unzip after downloading:</b> the ZIP file can't be loaded as is. The five steps below show the rest. Checksum to compare: <a href="/staymatch-plugin.zip.sha256">SHA-256</a>.</p>
         <p class="meta">For Chrome, Edge, Brave and other Chromium browsers on a computer · no account · not yet in the Chrome Web Store</p>
-        <p class="meta" id="browserhint" hidden>This browser can't run the extension. You can still use the <a href="/app" data-app hreflang="de">neighborhood finder</a> here.</p>
+        <p class="meta" id="notify">Get notified about new versions: <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">on GitHub</a>, choose “Watch” → “Custom” → “Releases” (GitHub account needed).</p>
+        <p class="meta" id="browserhint" hidden>This browser can't run the extension. You can still use the <a href="/en/app" data-app>neighborhood finder</a> here.</p>
       </div>
       <ol id="steps">
         <li><span>Download the ZIP and unzip it. On a Mac, a double-click is enough.</span></li>
-        <li><span>In <span id="extbrowser">Chrome</span>, type <code id="extpath">chrome://extensions</code> into the address bar.<button class="copy" type="button" id="extcopy" data-copy="chrome://extensions">Copy</button><span class="vh" role="status" id="copystatus"></span></span></li>
-        <li><span>Turn on <b>Developer mode</b> in the top right.</span></li>
-        <li><span>Click <b>Load unpacked</b> and choose the unzipped folder.</span></li>
-        <li><span>Open an Airbnb search and set your budget and must-haves in the panel. Done.</span></li>
+        <li><span>In <span id="extbrowser">Chrome</span>, type <code id="extpath">chrome://extensions</code> into the address bar.<button class="copy" type="button" id="extcopy" data-copy="chrome://extensions" aria-label="Copy chrome://extensions">Copy</button><span class="vh" role="status" id="copystatus"></span></span><img src="media/demo/schritt2-en.webp" width="360" height="44" alt="Address bar with chrome://extensions" loading="lazy" decoding="async"></li>
+        <li><span>Turn on <b>Developer mode</b> in the top right.</span><img src="media/demo/schritt3-en.webp" width="360" height="56" alt="“Developer mode” switch at the top right, turned on" loading="lazy" decoding="async"></li>
+        <li><span>Click <b>Load unpacked</b> and choose the unzipped folder.</span><img src="media/demo/schritt4-en.webp" width="560" height="58" alt="“Load unpacked” button at the top left of the extensions page" loading="lazy" decoding="async"></li>
+        <li><span>Open an Airbnb search and set your budget and must-haves in the panel. Done.</span><img src="media/demo/schritt5-en.webp" width="360" height="250" alt="StayMatch panel with budget field and the first pick, on a sample page" loading="lazy" decoding="async"></li>
       </ol>
     </div>
+    <figure class="demo">
+      <video controls muted playsinline preload="none" width="960" height="540" poster="media/demo/ablauf-en.webp" aria-label="Recording of the extension: after the search every listing gets a score and a panel shows the top 3"><source src="media/demo/ablauf-en.mp4" type="video/mp4"></video>
+      <figcaption>Real recording of the extension on a sample page with made-up listings (no sound, 12 seconds): run a search, scores appear, the panel shows the top 3.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -178,14 +197,14 @@
     <span class="eyebrow">Features</span>
     <h2>Everything you need to find the right place faster.</h2>
     <p class="intro">For city breaks, workations, weekends away and any trip where you don't want to spend hours searching.</p>
-    <picture class="photo wide mid"><source type="image/webp" srcset="media/wuensche-640.webp 640w, media/wuensche-1280.webp 1280w" sizes="(max-width: 1180px) 100vw, 1132px"><img src="media/wuensche-1280.jpg" srcset="media/wuensche-640.jpg 640w, media/wuensche-1280.jpg 1280w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
+    <picture class="photo wide mid"><img src="media/wuensche-1280.webp" srcset="media/wuensche-640.webp 640w, media/wuensche-1280.webp 1280w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
     <div class="grid">
       <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg></div><h3>Your must-haves</h3><p>Entire place, no professional host, Superhost or Guest favorite, enough reviews. Anything that doesn't match shows up as a warning.</p></div>
       <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><h3>Reviews, read for you</h3><p>On the listing page, StayMatch pulls keywords from the reviews: clean, location, noisy, Wi-Fi. If you want "quiet" and other guests wrote "noisy", it warns you.</p></div>
       <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3.5 18h3"/></svg></div><h3>Reasons, not a black box</h3><p>Every score comes with reasons: ✓ met, ⚠ doesn't fit. So you know why a listing is at the top.</p></div>
       <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15 15h3"/></svg></div><h3>Budget in view</h3><p>Set a nightly budget right in the panel, or a total budget in the neighborhood finder. Listings that cost too much move down.</p></div>
       <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></div><h3>The right neighborhood (optional)</h3><p>The neighborhood finder rates every area by your interests (nightlife, chilling, sightseeing, food, family, nature) using real places from OpenStreetMap.</p></div>
-      <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div><h3>Remembers what you've seen</h3><p>History, 👍 and 👎, notes and the price change since your first visit. Anything you reject stays out of your top 3.</p></div>
+      <div class="f"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div><h3>Remembers what you've seen</h3><p>History, 👍 and 👎, notes and the price change since your first visit. Anything you reject stays out of your top 3.</p><p class="bsp">Example: “Price since your first visit: -8%”</p></div>
     </div>
   </div>
 </section>
@@ -194,19 +213,16 @@
   <div class="wrap">
     <span class="eyebrow">Why not just sort?</span>
     <h2>Airbnb sorts by price or stars. StayMatch sorts by you.</h2>
-    <picture class="photo wide mid"><source type="image/webp" srcset="media/vergleich-640.webp 640w, media/vergleich-1280.webp 1280w" sizes="(max-width: 1180px) 100vw, 1132px"><img src="media/vergleich-1280.jpg" srcset="media/vergleich-640.jpg 640w, media/vergleich-1280.jpg 1280w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
-    <div class="cmp">
-      <div class="f"><h3>Airbnb search alone</h3><ul>
-        <li>You open dozens of listings to compare reviews, type and price.</li>
-        <li>A 5.0 from three reviews sits next to a 4.9 from 300.</li>
-        <li>Whether the area suits you is up to your own research.</li>
-      </ul></div>
-      <div class="f good"><h3>With StayMatch</h3><ul>
-        <li>The three best matches are at the top, with reasons and warnings.</li>
-        <li>Stars are weighted by the number of reviews.</li>
-        <li>If you like, the neighborhood is already chosen by your interests.</li>
-      </ul></div>
-    </div>
+    <picture class="photo wide mid"><img src="media/vergleich-1280.webp" srcset="media/vergleich-640.webp 640w, media/vergleich-1280.webp 1280w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
+    <table class="cmp">
+      <caption class="vh">Comparison: Airbnb search alone and with StayMatch</caption>
+      <thead><tr><th scope="col"><span class="vh">Feature</span></th><th scope="col">Airbnb only</th><th scope="col">With StayMatch</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">The three best matches on top, with reasons and warnings</th><td class="n"><span aria-hidden="true">✗</span><span class="vh">no</span></td><td class="y"><span aria-hidden="true">✓</span><span class="vh">yes</span></td></tr>
+        <tr><th scope="row">Stars weighted by the number of reviews</th><td class="n"><span aria-hidden="true">✗</span><span class="vh">no</span></td><td class="y"><span aria-hidden="true">✓</span><span class="vh">yes</span></td></tr>
+        <tr><th scope="row">Neighborhood based on your interests (optional)</th><td class="n"><span aria-hidden="true">✗</span><span class="vh">no</span></td><td class="y"><span aria-hidden="true">✓</span><span class="vh">yes</span></td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -228,9 +244,12 @@
         <label><span>Reviews</span><input type="range" id="sd-n" min="0" max="500" value="12"><output id="sd-nv">12</output></label>
         <p id="sd-out" aria-live="polite"></p>
       </div>
-      <p class="intro" style="margin:22px 0 0">Together that makes a score from 0 to 100. It's a good starting point, not a verdict. <a href="https://github.com/Pschmetzer/staymatch/blob/main/shared/core.js" target="_blank" rel="noopener">See the scoring in the code</a></p>
+      <p class="intro" style="margin:22px 0 0">Together that makes a score from 0 to 100. It's a good starting point, not a verdict. <a href="https://github.com/Pschmetzer/staymatch/blob/main/extension/rank.js" target="_blank" rel="noopener">See the scoring in the code</a></p>
+      <p class="formula">Score = weighted average: neighborhood 30, stars 20, price 20, must-haves 20, beds 12, taste up to 10.<br>
+      Whatever is missing is left out. Group size (beds) and the “luxury” wish shift the weights.<br>
+      Then deductions, such as −10 for a shared room. With fewer than three facts, a high score moves toward 50.</p>
     </div>
-    <picture class="photo"><source type="image/webp" srcset="media/sterne-640.webp 640w, media/sterne-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 560px"><img src="media/sterne-1280.jpg" srcset="media/sterne-640.jpg 640w, media/sterne-1280.jpg 1280w" sizes="(max-width: 900px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
+    <picture class="photo"><img src="media/sterne-1280.webp" srcset="media/sterne-640.webp 640w, media/sterne-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
   </div>
 </section>
 
@@ -240,7 +259,7 @@
       <span class="eyebrow">Great for groups too</span>
       <h2>Traveling with friends? Then fair for everyone.</h2>
       <p class="intro" style="margin-bottom:0">Add your travel companions in the neighborhood finder, and each person picks their type. StayMatch first looks at which type would be worst off (60%) and adds the average (40%). That way the group doesn't end up on the party strip just because two people want to go out. The number in brackets is how many people picked that type.</p>
-      <picture class="photo side"><source type="image/webp" srcset="media/gepaeck-640.webp 640w, media/gepaeck-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 560px"><img src="media/gepaeck-1280.jpg" srcset="media/gepaeck-640.jpg 640w, media/gepaeck-1280.jpg 1280w" sizes="(max-width: 900px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="photo side"><img src="media/gepaeck-hell-1280.webp" srcset="media/gepaeck-hell-640.webp 640w, media/gepaeck-hell-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture>
     </div>
     <div class="vs">
       <div class="bars">
@@ -257,6 +276,17 @@
         <div class="row"><span><span aria-hidden="true">🏛️</span> Sightseeing</span><div class="bar"><i class="g" style="width:80%"></i></div><b>80</b></div>
         <p class="formula">0.6 × 74 (lowest) + 0.4 × 78 (average) = 76</p>
       </div>
+      <div class="bars" id="mini-demo" style="grid-column:1/-1">
+        <h3>Who is coming?</h3><div class="muted">Click people and the ranking updates right away (example with made-up values, works offline).</div>
+        <div class="who" role="group" aria-label="Travellers"><button type="button" aria-pressed="true"><span aria-hidden="true">🎉</span> Alex · Party</button><button type="button" aria-pressed="false"><span aria-hidden="true">🌿</span> Sam · Chill</button><button type="button" aria-pressed="false"><span aria-hidden="true">🏛️</span> Kim · Sightseeing</button></div>
+        <ol>
+          <li data-s="96,38,91"><span class="name">Gòtic</span><div class="bar" aria-hidden="true"><i class="g" style="width:96%"></i></div><b>96</b><span class="vh"> points</span></li>
+          <li data-s="82,74,80"><span class="name">Gràcia</span><div class="bar" aria-hidden="true"><i class="g" style="width:82%"></i></div><b>82</b><span class="vh"> points</span></li>
+          <li data-s="40,90,45"><span class="name">Poblenou</span><div class="bar" aria-hidden="true"><i class="g" style="width:40%"></i></div><b>40</b><span class="vh"> points</span></li>
+        </ol>
+        <p class="muted" id="md-empty" hidden>Click at least one person to see the ranking.</p>
+        <p class="formula" id="md-out" aria-live="polite">In front: Gòtic with 96 points.</p>
+      </div>
       <div class="bars" id="fair-demo" style="grid-column:1/-1">
         <h3>Try it yourself</h3><div class="muted">Three people, one neighborhood. 0.6 is the default, adjustable in the neighborhood finder.</div>
         <label class="row"><span>Person A</span><input type="range" min="0" max="100" value="90"><b>90</b></label>
@@ -272,12 +302,15 @@
   <div class="wrap">
     <span class="eyebrow">Who is it for?</span>
     <h2>For anyone who doesn't want to search for hours.</h2>
-    <p class="intro">Four examples. Not real user quotes, just scenarios.</p>
+    <p class="intro">Seven examples. Not real user quotes, just scenarios.</p>
     <div class="grid two">
-      <div class="f"><picture><source type="image/webp" srcset="media/allein-640.webp 640w, media/allein-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px"><img src="media/allein-1280.jpg" srcset="media/allein-640.jpg 640w, media/allein-1280.jpg 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Solo city break</h3><p>Entire place, quiet, close to cafés and transit, €120 a night max. StayMatch shows the three that tick every box.</p><p class="more"><a href="#plugin">Get the extension ↓</a></p></div></div>
-      <div class="f"><picture><source type="image/webp" srcset="media/zuzweit-640.webp 640w, media/zuzweit-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px"><img src="media/zuzweit-1280.jpg" srcset="media/zuzweit-640.jpg 640w, media/zuzweit-1280.jpg 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Weekend for two</h3><p>Superhost, lots of good reviews, no hotel room. Instead of 40 tabs you compare three, with reasons.</p><p class="more"><a href="#plugin">Get the extension ↓</a></p></div></div>
-      <div class="f"><picture><source type="image/webp" srcset="media/workation-640.webp 640w, media/workation-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px"><img src="media/workation-1280.jpg" srcset="media/workation-640.jpg 640w, media/workation-1280.jpg 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Workation</h3><p>Good Wi-Fi and peace and quiet matter more than the party strip. StayMatch warns you when other guests complain about Wi-Fi or noise.</p><p class="more"><a href="#plugin">Get the extension ↓</a></p></div></div>
-      <div class="f"><picture><source type="image/webp" srcset="media/gruppe-640.webp 640w, media/gruppe-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px"><img src="media/gruppe-1280.jpg" srcset="media/gruppe-640.jpg 640w, media/gruppe-1280.jpg 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>With friends</h3><p>Half the group wants to party, the rest wants quiet. The neighborhood finder looks for the area where everyone is happy and checks the beds.</p><p class="more"><a href="/app" data-app hreflang="de">Find a neighborhood for the group →</a></p></div></div>
+      <div class="f"><picture><img src="media/allein-1280.webp" srcset="media/allein-640.webp 640w, media/allein-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Solo city break</h3><p>Entire place, quiet, close to cafés and transit, €120 a night max. StayMatch shows the three that tick every box.</p><p class="more"><a href="#plugin">Get the extension <span aria-hidden="true">↓</span></a></p></div></div>
+      <div class="f"><picture><img src="media/zuzweit-1280.webp" srcset="media/zuzweit-640.webp 640w, media/zuzweit-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Weekend for two</h3><p>Superhost, lots of good reviews, no hotel room. You only compare three, with reasons.</p><p class="more"><a href="#plugin">Get the extension <span aria-hidden="true">↓</span></a></p></div></div>
+      <div class="f"><picture><img src="media/workation-1280.webp" srcset="media/workation-640.webp 640w, media/workation-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>Workation</h3><p>Good Wi-Fi and peace and quiet matter more than the party strip. StayMatch warns you when other guests complain about Wi-Fi or noise.</p><p class="bsp w">Example on the listing page: “⚠️ Wi-Fi (3×)”, meaning it was called bad or slow three times</p><p class="more"><a href="#plugin">Get the extension <span aria-hidden="true">↓</span></a></p></div></div>
+      <div class="f"><picture><img src="media/gruppe-1280.webp" srcset="media/gruppe-640.webp 640w, media/gruppe-1280.webp 1280w" sizes="(max-width: 640px) 100vw, 560px" width="1280" height="719" alt="" loading="lazy" decoding="async"></picture><div class="txt"><h3>With friends</h3><p>Half the group wants to party, the rest wants quiet. The neighborhood finder looks for the area where everyone is happy and checks the beds.</p><p class="more"><a href="/en/app" data-app>Find a neighborhood for the group →</a></p></div></div>
+      <div class="f"><div class="txt"><h3>Stag or hen party</h3><p>Eight people, two nights, right in the middle of things. The neighborhood finder has a Party type to pick the area, and the extension warns about too few beds. Check the house rules: many hosts forbid parties.</p><p class="more"><a href="/en/app" data-app>Find a neighborhood to go out →</a></p></div></div>
+      <div class="f"><div class="txt"><h3>Company offsite</h3><p>Six colleagues, quiet, with good Wi-Fi. Pick “own bed for everyone” in the panel; StayMatch warns you when other guests complain about Wi-Fi or noise.</p><p class="more"><a href="#plugin">Get the extension <span aria-hidden="true">↓</span></a></p></div></div>
+      <div class="f wide"><div class="txt"><h3>Family with kids</h3><p>Enough real beds for everyone and playgrounds nearby. The extension warns about too few beds, the neighborhood finder has a Family type.</p><p class="more"><a href="/en/app" data-app>Find a neighborhood for the family →</a></p></div></div>
     </div>
   </div>
 </section>
@@ -287,24 +320,25 @@
     <span class="eyebrow">Popular cities</span>
     <h2>The best neighborhoods in eighteen cities.</h2>
     <p class="intro">Scored with real places from OpenStreetMap: where to go out, relax, eat or see the sights.</p>
+    <p class="zaehler"><!--zaehler-->18 cities, 2,591 neighborhoods scored.<!--/zaehler--></p>
     <div class="cities">
-      <a class="city" href="/en/cities/amsterdam"><img src="media/staedte/amsterdam.webp" width="680" height="512" alt="Amsterdam, city mood (AI image)" title="Amsterdam, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Amsterdam</span></a>
+      <a class="city" href="/en/cities/amsterdam"><img src="media/staedte/amsterdam.webp" srcset="media/staedte/amsterdam-340.webp 340w, media/staedte/amsterdam.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Amsterdam, city mood (AI image)" title="Amsterdam, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Amsterdam</span></a>
       <a class="city" href="/en/cities/antwerp"><span>Antwerp</span></a>
-      <a class="city" href="/en/cities/barcelona"><img src="media/staedte/barcelona.webp" width="680" height="512" alt="Barcelona, city mood (AI image)" title="Barcelona, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Barcelona</span></a>
-      <a class="city" href="/en/cities/berlin"><img src="media/staedte/berlin.webp" width="680" height="512" alt="Berlin, city mood (AI image)" title="Berlin, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Berlin</span></a>
+      <a class="city" href="/en/cities/barcelona"><img src="media/staedte/barcelona.webp" srcset="media/staedte/barcelona-340.webp 340w, media/staedte/barcelona.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Barcelona, city mood (AI image)" title="Barcelona, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Barcelona</span></a>
+      <a class="city" href="/en/cities/berlin"><img src="media/staedte/berlin.webp" srcset="media/staedte/berlin-340.webp 340w, media/staedte/berlin.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Berlin, city mood (AI image)" title="Berlin, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Berlin</span></a>
       <a class="city" href="/en/cities/bologna"><span>Bologna</span></a>
       <a class="city" href="/en/cities/brussels"><span>Brussels</span></a>
-      <a class="city" href="/en/cities/budapest"><img src="media/staedte/budapest.webp" width="680" height="512" alt="Budapest, city mood (AI image)" title="Budapest, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Budapest</span></a>
-      <a class="city" href="/en/cities/lisbon"><img src="media/staedte/lissabon.webp" width="680" height="512" alt="Lisbon, city mood (AI image)" title="Lisbon, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Lisbon</span></a>
-      <a class="city" href="/en/cities/madrid"><img src="media/staedte/madrid.webp" width="680" height="512" alt="Madrid, city mood (AI image)" title="Madrid, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Madrid</span></a>
+      <a class="city" href="/en/cities/budapest"><img src="media/staedte/budapest.webp" srcset="media/staedte/budapest-340.webp 340w, media/staedte/budapest.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Budapest, city mood (AI image)" title="Budapest, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Budapest</span></a>
+      <a class="city" href="/en/cities/lisbon"><img src="media/staedte/lissabon.webp" srcset="media/staedte/lissabon-340.webp 340w, media/staedte/lissabon.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Lisbon, city mood (AI image)" title="Lisbon, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Lisbon</span></a>
+      <a class="city" href="/en/cities/madrid"><img src="media/staedte/madrid.webp" srcset="media/staedte/madrid-340.webp 340w, media/staedte/madrid.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Madrid, city mood (AI image)" title="Madrid, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Madrid</span></a>
       <a class="city" href="/en/cities/malaga"><span>Málaga</span></a>
       <a class="city" href="/en/cities/palma"><span>Palma</span></a>
-      <a class="city" href="/en/cities/paris"><img src="media/staedte/paris.webp" width="680" height="512" alt="Paris, city mood (AI image)" title="Paris, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Paris</span></a>
-      <a class="city" href="/en/cities/prague"><img src="media/staedte/prag.webp" width="680" height="512" alt="Prague, city mood (AI image)" title="Prague, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Prague</span></a>
-      <a class="city" href="/en/cities/rome"><img src="media/staedte/rom.webp" width="680" height="512" alt="Rome, city mood (AI image)" title="Rome, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Rome</span></a>
+      <a class="city" href="/en/cities/paris"><img src="media/staedte/paris.webp" srcset="media/staedte/paris-340.webp 340w, media/staedte/paris.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Paris, city mood (AI image)" title="Paris, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Paris</span></a>
+      <a class="city" href="/en/cities/prague"><img src="media/staedte/prag.webp" srcset="media/staedte/prag-340.webp 340w, media/staedte/prag.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Prague, city mood (AI image)" title="Prague, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Prague</span></a>
+      <a class="city" href="/en/cities/rome"><img src="media/staedte/rom.webp" srcset="media/staedte/rom-340.webp 340w, media/staedte/rom.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Rome, city mood (AI image)" title="Rome, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Rome</span></a>
       <a class="city" href="/en/cities/salzburg"><span>Salzburg</span></a>
       <a class="city" href="/en/cities/warsaw"><span>Warsaw</span></a>
-      <a class="city" href="/en/cities/vienna"><img src="media/staedte/wien.webp" width="680" height="512" alt="Vienna, city mood (AI image)" title="Vienna, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Vienna</span></a>
+      <a class="city" href="/en/cities/vienna"><img src="media/staedte/wien.webp" srcset="media/staedte/wien-340.webp 340w, media/staedte/wien.webp 680w" sizes="(max-width: 520px) 45vw, (max-width: 900px) 30vw, 215px" width="680" height="512" alt="Vienna, city mood (AI image)" title="Vienna, city mood (AI image)" loading="lazy" decoding="async"><span aria-hidden="true">Vienna</span></a>
       <a class="city" href="/en/cities/zurich"><span>Zurich</span></a>
     </div>
   </div>
@@ -346,20 +380,16 @@
     <span class="eyebrow">FAQ</span>
     <h2>Frequently asked questions</h2>
     <div class="faq">
-      <details id="faq-kosten"><summary>Does StayMatch cost anything?</summary><p>No. The extension and the neighborhood finder are free and open source under the MIT license.</p></details>
-      <details><summary>Is StayMatch available in English?</summary><p>This page is. The extension panel and the neighborhood finder are currently in German only. English versions are planned, but there's no date yet.</p></details>
+      <details id="faq-kosten"><summary>Does StayMatch cost anything?</summary><p>No. The extension and the neighborhood finder are free and open source under the MIT license. Our promise: the ranking stays free, with no ads and no paid placement.</p></details>
       <details id="faq-airbnb"><summary>Is StayMatch made by Airbnb?</summary><p>No. StayMatch is an independent project and not affiliated with Airbnb. The links lead to the regular search, and you book there as usual.</p></details>
-      <details id="faq-hintergrund"><summary>Does the extension read Airbnb in the background?</summary><p>No. It only reads the page you opened yourself and makes no requests of its own. When you go to the next page, it scores the listings there. Airbnb may still view extensions reading its pages differently; the terms of service are theirs. If that bothers you, just use the neighborhood finder.</p></details>
+      <details id="faq-hintergrund"><summary>Does the extension read Airbnb in the background?</summary><p>No. It only reads the page you opened yourself and makes no requests of its own to Airbnb. When you go to the next page, it adds the listings there to the ranking. Airbnb may still view extensions reading its pages differently; the terms of service are theirs. If that bothers you, just use the neighborhood finder.</p></details>
       <details id="faq-entwicklermodus"><summary>Why do I need to turn on Developer mode?</summary><p>The extension isn't in the Chrome Web Store yet. Until then, you load it as an unpacked extension. You can review the code on GitHub at any time.</p></details>
       <details id="faq-erscheint-nicht"><summary>The extension doesn't show up. What now?</summary><p>Check on the extensions page (see step 2) that StayMatch is switched on, then reload the Airbnb page. After an update, remove the old version and load the new folder. If that doesn't help, open an issue on GitHub.</p></details>
-      <details id="faq-daten"><summary>What happens to my data?</summary><p>Must-haves, likes, notes and history stay locally in your browser or the extension's storage. There's no account and no StayMatch server. In the neighborhood finder, the place name and your IP address go to OpenStreetMap's map services (place search, points of interest), and the map tiles come from there too. The font and map library are served from our own site, not from Google. The website sets no cookies and has no tracking. The quick search and the links on the city pages open Airbnb with your city, dates and guests in the address, and Airbnb’s own privacy rules apply there. Bug reports and issues go to GitHub (USA). Details in German: <a href="/datenschutz#viertel-finder" hreflang="de">neighborhood finder</a>, <a href="/datenschutz#airbnb" hreflang="de">Airbnb links</a>, <a href="/datenschutz#github" hreflang="de">GitHub</a>.</p></details>
-      <details id="faq-passt"><summary>How does StayMatch know what suits me?</summary><p>From what you tell it: budget, must-haves for the place and, if you use the neighborhood finder, your interests for the area. On top of that come the stars weighted by number of reviews, and your 👍 and 👎. How that becomes a score is explained under <a href="#rechnen">How we score</a>.</p></details>
-      <details id="faq-freunde"><summary>Can I search with friends?</summary><p>Yes. Add your travel companions in the neighborhood finder, and StayMatch finds the area where everyone is happy and checks there are enough beds. Then share the link in your group chat.</p></details>
-      <details id="faq-handy"><summary>Does StayMatch work on my phone?</summary><p>The extension doesn't: browser extensions only run in Chrome, Edge and Brave on a computer, not in the Airbnb app. You can use the neighborhood finder on your phone and send yourself the link for your laptop.</p></details>
-      <details id="faq-staedte"><summary>Which cities work?</summary><p>Any city where OpenStreetMap knows the neighborhoods, so almost every larger city worldwide. The first search for a city can take up to a minute. After that, your browser keeps the data for a day.</p></details>
-      <details id="faq-nur-airbnb"><summary>Why only Airbnb?</summary><p>Because it has lots of holiday rentals and its search can be opened via a link with dates and guests. Other sites like Booking.com are an idea for later, not a promise.</p></details>
+      <details id="faq-daten"><summary>What happens to my data?</summary><p>Must-haves, likes, notes and history stay locally in your browser or the extension's storage. There's no account and no StayMatch database. The neighborhood finder first asks a cache on staymatch.pro for places. Also, the place name and your IP address go to OpenStreetMap's map services (place search, points of interest), and the map tiles come from there too. The font and map library are served from our own site, not from Google. The website sets no cookies and has no tracking. The quick search and the links on the city pages open Airbnb with your city, dates and guests in the address, and Airbnb’s own privacy rules apply there. Bug reports and issues go to GitHub (USA). Details in German: <a href="/datenschutz#viertel-finder" hreflang="de">neighborhood finder</a>, <a href="/datenschutz#airbnb" hreflang="de">Airbnb links</a>, <a href="/datenschutz#github" hreflang="de">GitHub</a>.</p></details>
+      <details id="faq-handy"><summary>Does StayMatch work on my phone?</summary><p>The extension doesn't: the browser extension only runs on a computer, not in the Airbnb app. You can use the neighborhood finder on your phone and send yourself the link for your laptop.</p></details>
       <details id="faq-genauigkeit"><summary>How accurate is the recommendation?</summary><p>It's a good starting point, not a verdict. StayMatch always shows why a listing is at the top and warns you about things like too few beds or a price over budget.</p></details>
     </div>
+    <p class="faq-mehr">More questions: <a href="/en/help">see the help page</a>.</p>
   </div>
 </section>
 
@@ -371,6 +401,8 @@
       <details><summary>No Airbnb API, no booking</summary><p>Airbnb has no public API. The extension only scores what's on the page you have open, and the neighborhood finder only uses map data. You book on Airbnb.</p></details>
       <details><summary>Search links may change</summary><p>The parameters for dates, guests and price limit aren't officially documented. Whether the price limit is per night or total isn't confirmed. Check the filters on Airbnb.</p></details>
       <details><summary>Airbnb's page structure changes</summary><p>The extension relies on the URL and structured data first and leaves out missing fields. So a card may sometimes end up without a score.</p></details>
+      <details><summary>The extension only sees what you open, and only on a computer</summary><p>It only reads the search pages you visit yourself. As you page through, it collects their listings, and the top 3 cover all pages you've seen for that search. It runs in Chrome browsers on a computer, not on your phone.</p></details>
+      <details><summary>Your taste only counts a little</summary><p>What the extension learns from your 👍 and 👎 has only a small weight in the score, about a tenth.</p></details>
       <details><summary>The map servers are sometimes slow</summary><p>The public OpenStreetMap servers can take up to about a minute for a new city. Results stay in your browser for a day.</p></details>
     </div>
     <p class="intro" style="margin:28px 0 0">Something not working? <a href="https://github.com/Pschmetzer/staymatch/issues" target="_blank" rel="noopener">Report a bug on GitHub</a> or <a href="#plugin">try the extension anyway</a>.</p>
@@ -379,15 +411,14 @@
 
 <section class="final has-photo">
   <picture class="bgimg" aria-hidden="true">
-    <source type="image/webp" srcset="media/wohnung-640.webp 640w, media/wohnung-1280.webp 1280w" sizes="100vw">
-    <img src="media/wohnung-1280.jpg" srcset="media/wohnung-640.jpg 640w, media/wohnung-1280.jpg 1280w" sizes="100vw" width="1280" height="719" alt="" loading="lazy" decoding="async">
+    <img src="media/wohnung-1280.webp" srcset="media/wohnung-640.webp 640w, media/wohnung-1280.webp 1280w" sizes="100vw" width="1280" height="719" alt="" loading="lazy" decoding="async">
   </picture>
   <div class="wrap">
     <h2>Click less, book sooner.</h2>
     <p class="intro" style="margin:0 auto 34px">Load the extension, open Airbnb, take the top 3. Free, no account.</p>
     <div class="ctas">
-      <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Download the extension <span aria-hidden="true">↓</span></a>
-      <a class="btn ghost" href="/app" data-app hreflang="de">Find a neighborhood first <span aria-hidden="true">→</span></a>
+      <a class="btn primary" href="staymatch-plugin.zip" download="staymatch-0.5.0.zip">Download the extension <small class="dlv">(ZIP, v0.5.0<!--zip-groesse-->)</small> <span aria-hidden="true">↓</span></a>
+      <a class="btn ghost" href="/en/app#city" data-app data-focus>Find a neighborhood first <span aria-hidden="true">→</span></a>
     </div>
     <p style="margin:22px 0 0"><a href="#quick-head">Or search Airbnb directly ↑</a> · <button type="button" class="linkbtn" id="share">Share this page</button> <span id="share-out" aria-live="polite"></span></p>
   </div>
@@ -395,22 +426,24 @@
 
 </main>
 
+<aside class="mcta" id="mcta" aria-label="Extension"><a class="btn primary" href="#plugin">Get the extension <span aria-hidden="true">↓</span></a></aside>
+
 <footer>
   <div class="wrap">
-    <span>© 2026 StayMatch · Open source (MIT) · <a href="/en/privacy">Privacy policy</a> · <a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Pschmetzer/staymatch/blob/main/LICENSE" target="_blank" rel="noopener">Licenses</a> · Images AI-generated (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">notice</a>)</span>
+    <span>© 2026 StayMatch · Open source (MIT) · <a href="/en/privacy">Privacy policy</a> · <a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="/en/accessibility">Accessibility</a> · <a href="/en/cities">Cities</a> · <a href="/neu" hreflang="de">What’s new (German)</a> · <a href="#grenzen">Limits</a> · <a href="https://github.com/Pschmetzer/staymatch/issues/new?template=fehler.yml" hreflang="de" target="_blank" rel="noopener">Report a bug (German form)</a> · <a href="https://github.com/Pschmetzer/staymatch/blob/main/SECURITY.md" hreflang="de" target="_blank" rel="noopener">Security (German)</a> · <a href="/en/press">Press</a> · <a href="https://github.com/Pschmetzer/staymatch" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Pschmetzer/staymatch/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener">Licenses</a> · Images AI-generated (<a href="https://github.com/Pschmetzer/staymatch/blob/main/web/media/NOTICE.md" target="_blank" rel="noopener">notice</a>)<!--stand--></span>
     <span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Not affiliated with Airbnb. Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC.</span>
   </div>
 </footer>
 
 <script src="home-page.js"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"StayMatch","url":"https://staymatch.pro/en","description":"Helps you find the right Airbnb faster: scores every listing on the search page by budget, stars and your must-haves and shows the top 3. Optional neighborhood finder, also for groups.","applicationCategory":"TravelApplication","operatingSystem":"Windows, macOS, Linux, ChromeOS","inLanguage":"de","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/Pschmetzer/staymatch"],"downloadUrl":"https://staymatch.pro/staymatch-plugin.zip","softwareVersion":"0.5.0","browserRequirements":"Chrome, Edge, Brave or another Chromium browser on a computer","author":{"@id":"https://staymatch.pro/#org"},"publisher":{"@id":"https://staymatch.pro/#org"},"image":"https://staymatch.pro/og.jpg","featureList":["Scores every listing on the Airbnb search page","Shows the top 3 per page with reasons","Considers budget per night, stars and must-haves like entire place or Superhost","Optional neighborhood finder with OpenStreetMap data, also for groups","No account, no tracking, open source under the MIT license"]}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"StayMatch","url":"https://staymatch.pro/en","description":"Helps you find the right Airbnb faster: scores every listing on the search page by budget, stars and your must-haves and shows the top 3. Optional neighborhood finder, also for groups.","applicationCategory":"TravelApplication","operatingSystem":"Windows, macOS, Linux, ChromeOS","inLanguage":"de","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/Pschmetzer/staymatch"],"downloadUrl":"https://staymatch.pro/staymatch-plugin.zip","softwareVersion":"0.5.0","browserRequirements":"Chrome, Edge, Brave or another Chromium browser on a computer","author":{"@id":"https://staymatch.pro/#org"},"publisher":{"@id":"https://staymatch.pro/#org"},"image":"https://staymatch.pro/og-en.jpg","featureList":["Scores every listing on the Airbnb search page","Shows the top 3 across all pages of a search you open, with reasons","Considers budget per night, stars and must-haves like entire place or Superhost","Optional neighborhood finder with OpenStreetMap data, also for groups","No account, no tracking, open source under the MIT license"]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://staymatch.pro/#site","name":"StayMatch","url":"https://staymatch.pro/","inLanguage":["de","en"],"publisher":{"@id":"https://staymatch.pro/#org"}},{"@type":"Organization","@id":"https://staymatch.pro/#org","name":"StayMatch","url":"https://staymatch.pro/","logo":"https://staymatch.pro/apple-touch-icon.png","sameAs":["https://github.com/Pschmetzer/staymatch"]}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does StayMatch cost anything?","acceptedAnswer":{"@type":"Answer","text":"No. The extension and the neighborhood finder are free and open source under the MIT license."}},{"@type":"Question","name":"Is StayMatch available in English?","acceptedAnswer":{"@type":"Answer","text":"This page is. The extension panel and the neighborhood finder are currently in German only. English versions are planned, but there's no date yet."}},{"@type":"Question","name":"Is StayMatch made by Airbnb?","acceptedAnswer":{"@type":"Answer","text":"No. StayMatch is an independent project and not affiliated with Airbnb. The links lead to the regular search, and you book there as usual."}},{"@type":"Question","name":"Does the extension read Airbnb in the background?","acceptedAnswer":{"@type":"Answer","text":"No. It only reads the page you opened yourself and makes no requests of its own. When you go to the next page, it scores the listings there. Airbnb may still view extensions reading its pages differently; the terms of service are theirs. If that bothers you, just use the neighborhood finder."}},{"@type":"Question","name":"Why do I need to turn on Developer mode?","acceptedAnswer":{"@type":"Answer","text":"The extension isn't in the Chrome Web Store yet. Until then, you load it as an unpacked extension. You can review the code on GitHub at any time."}},{"@type":"Question","name":"The extension doesn't show up. What now?","acceptedAnswer":{"@type":"Answer","text":"Check on the extensions page (see step 2) that StayMatch is switched on, then reload the Airbnb page. After an update, remove the old version and load the new folder. If that doesn't help, open an issue on GitHub."}},{"@type":"Question","name":"What happens to my data?","acceptedAnswer":{"@type":"Answer","text":"Must-haves, likes, notes and history stay locally in your browser or the extension's storage. There's no account and no StayMatch server. In the neighborhood finder, the place name and your IP address go to OpenStreetMap's map services (place search, points of interest), and the map tiles come from there too. The font and map library are served from our own site, not from Google. The website sets no cookies and has no tracking. The quick search and the links on the city pages open Airbnb with your city, dates and guests in the address, and Airbnb’s own privacy rules apply there. Bug reports and issues go to GitHub (USA). Details in German: neighborhood finder, Airbnb links, GitHub."}},{"@type":"Question","name":"How does StayMatch know what suits me?","acceptedAnswer":{"@type":"Answer","text":"From what you tell it: budget, must-haves for the place and, if you use the neighborhood finder, your interests for the area. On top of that come the stars weighted by number of reviews, and your 👍 and 👎. How that becomes a score is explained under How we score."}},{"@type":"Question","name":"Can I search with friends?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add your travel companions in the neighborhood finder, and StayMatch finds the area where everyone is happy and checks there are enough beds. Then share the link in your group chat."}},{"@type":"Question","name":"Does StayMatch work on my phone?","acceptedAnswer":{"@type":"Answer","text":"The extension doesn't: browser extensions only run in Chrome, Edge and Brave on a computer, not in the Airbnb app. You can use the neighborhood finder on your phone and send yourself the link for your laptop."}},{"@type":"Question","name":"Which cities work?","acceptedAnswer":{"@type":"Answer","text":"Any city where OpenStreetMap knows the neighborhoods, so almost every larger city worldwide. The first search for a city can take up to a minute. After that, your browser keeps the data for a day."}},{"@type":"Question","name":"Why only Airbnb?","acceptedAnswer":{"@type":"Answer","text":"Because it has lots of holiday rentals and its search can be opened via a link with dates and guests. Other sites like Booking.com are an idea for later, not a promise."}},{"@type":"Question","name":"How accurate is the recommendation?","acceptedAnswer":{"@type":"Answer","text":"It's a good starting point, not a verdict. StayMatch always shows why a listing is at the top and warns you about things like too few beds or a price over budget."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does StayMatch cost anything?","acceptedAnswer":{"@type":"Answer","text":"No. The extension and the neighborhood finder are free and open source under the MIT license. Our promise: the ranking stays free, with no ads and no paid placement."}},{"@type":"Question","name":"Is StayMatch made by Airbnb?","acceptedAnswer":{"@type":"Answer","text":"No. StayMatch is an independent project and not affiliated with Airbnb. The links lead to the regular search, and you book there as usual."}},{"@type":"Question","name":"Does the extension read Airbnb in the background?","acceptedAnswer":{"@type":"Answer","text":"No. It only reads the page you opened yourself and makes no requests of its own to Airbnb. When you go to the next page, it adds the listings there to the ranking. Airbnb may still view extensions reading its pages differently; the terms of service are theirs. If that bothers you, just use the neighborhood finder."}},{"@type":"Question","name":"Why do I need to turn on Developer mode?","acceptedAnswer":{"@type":"Answer","text":"The extension isn't in the Chrome Web Store yet. Until then, you load it as an unpacked extension. You can review the code on GitHub at any time."}},{"@type":"Question","name":"The extension doesn't show up. What now?","acceptedAnswer":{"@type":"Answer","text":"Check on the extensions page (see step 2) that StayMatch is switched on, then reload the Airbnb page. After an update, remove the old version and load the new folder. If that doesn't help, open an issue on GitHub."}},{"@type":"Question","name":"What happens to my data?","acceptedAnswer":{"@type":"Answer","text":"Must-haves, likes, notes and history stay locally in your browser or the extension's storage. There's no account and no StayMatch database. The neighborhood finder first asks a cache on staymatch.pro for places. Also, the place name and your IP address go to OpenStreetMap's map services (place search, points of interest), and the map tiles come from there too. The font and map library are served from our own site, not from Google. The website sets no cookies and has no tracking. The quick search and the links on the city pages open Airbnb with your city, dates and guests in the address, and Airbnb’s own privacy rules apply there. Bug reports and issues go to GitHub (USA). Details in German: neighborhood finder, Airbnb links, GitHub."}},{"@type":"Question","name":"Does StayMatch work on my phone?","acceptedAnswer":{"@type":"Answer","text":"The extension doesn't: the browser extension only runs on a computer, not in the Airbnb app. You can use the neighborhood finder on your phone and send yourself the link for your laptop."}},{"@type":"Question","name":"How accurate is the recommendation?","acceptedAnswer":{"@type":"Answer","text":"It's a good starting point, not a verdict. StayMatch always shows why a listing is at the top and warns you about things like too few beds or a price over budget."}}]}
 </script>
 </body>
 </html>

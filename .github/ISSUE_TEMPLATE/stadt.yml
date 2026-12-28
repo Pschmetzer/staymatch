@@ -1,0 +1,27 @@
+name: Stadt vorschlagen
+description: Eine Stadt, für die StayMatch vorab geladene Daten und eine Stadtseite haben soll.
+labels: [enhancement]
+body:
+  - type: input
+    id: city
+    attributes:
+      label: Stadt
+      placeholder: Porto
+    validations: { required: true }
+  - type: input
+    id: country
+    attributes:
+      label: Land
+      placeholder: Portugal
+    validations: { required: true }
+  - type: input
+    id: alias
+    attributes:
+      label: Andere Schreibweisen (optional)
+      description: Namen in Landessprache und anderen Sprachen, durch Komma getrennt. Für die Suche.
+      placeholder: Oporto
+  - type: textarea
+    id: why
+    attributes:
+      label: Warum diese Stadt? (optional)
+      description: Bitte keine persönlichen Daten wie Namen, Adressen oder Reisedaten.

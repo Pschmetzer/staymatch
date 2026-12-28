@@ -1,0 +1,37 @@
+name: Städtedaten fehlerhaft
+description: Ein Viertel oder Ort fehlt, ist falsch oder liegt an der falschen Stelle.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Die Daten stammen aus [OpenStreetMap](https://www.openstreetmap.org). Ist ein Ort dort falsch, hilft eine Korrektur dort am meisten.
+        Bitte keine persönlichen Daten (Namen, Adressen, Reisedaten) eintragen.
+  - type: input
+    id: city
+    attributes:
+      label: Stadt
+      placeholder: Lissabon
+    validations: { required: true }
+  - type: input
+    id: country
+    attributes:
+      label: Land
+      placeholder: Portugal
+    validations: { required: true }
+  - type: input
+    id: alias
+    attributes:
+      label: Gesuchte Schreibweise (optional)
+      description: Falls die Stadt unter diesem Namen nicht gefunden wurde.
+      placeholder: Lisboa
+  - type: input
+    id: area
+    attributes:
+      label: Viertel oder Ort
+      placeholder: Alfama
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist falsch, was wäre richtig?
+    validations: { required: true }

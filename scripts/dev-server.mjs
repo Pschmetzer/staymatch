@@ -13,10 +13,11 @@ const HOST = process.env.HOST || '127.0.0.1';
 const cfg = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8'));
 // Alle passenden Regeln in Reihenfolge anwenden (wie Vercel). Cache-Control nur unter /data/; sonst bleibt es lokal weg,
 // damit Änderungen am Code sofort sichtbar sind
-const rules = cfg.headers.map((r) => ({ re: new RegExp(`^${r.source}$`), headers: r.headers }));
+// Regeln mit `has` gelten nur für bestimmte Hosts, lokal also nie
+const rules = cfg.headers.filter((r) => !r.has).map((r) => ({ re: new RegExp(`^${r.source}$`), headers: r.headers }));
 const headersFor = (p) => Object.fromEntries(rules.filter((r) => r.re.test(p))
   .flatMap((r) => r.headers.filter((h) => h.key !== 'Cache-Control' || p.startsWith('/data/')).map((h) => [h.key, h.value])));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.zip': 'application/zip', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.zip': 'application/zip', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4' };
 
 createServer(async (req, res) => {
   let path;

@@ -1,7 +1,7 @@
 // Prüft den Inhalt des Plugin-ZIPs: Manifest im Wurzelordner, keine versteckten Dateien, keine Tests.
 // Aufruf: node .github/scripts/check-zip.mjs [pfad.zip]   (Standard: web/staymatch-plugin.zip; braucht "unzip")
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, statSync } from 'node:fs';
 
 const zip = process.argv[2] || 'web/staymatch-plugin.zip';
 let names;
@@ -28,12 +28,14 @@ else {
   // Abgleich mit package.json schon hier, nicht erst beim Release (R6-466)
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
   if (m.version !== pkg.version) errors.push(`ZIP hat Version ${m.version}, package.json ${pkg.version}: Versionen angleichen`);
-  const need = [...(m.content_scripts || []).flatMap((s) => s.js || []), m.action?.default_popup, ...Object.values(m.icons || {})];
+  const need = [...(m.content_scripts || []).flatMap((s) => [...(s.js || []), ...(s.css || [])]), m.action?.default_popup, ...Object.values(m.icons || {})];
   for (const f of need.filter(Boolean)) if (!names.includes(f)) errors.push(`Im ZIP fehlt ${f}`);
   // Release-Prüfung: die Entwicklungs-Adresse darf nicht ausgeliefert werden
   for (const f of ['manifest.json', 'core.js'].filter((n) => names.includes(n))) {
     if (/localhost|127\.0\.0\.1/.test(execFileSync('unzip', ['-p', zip, f], { encoding: 'utf8' }))) errors.push(`Entwicklungs-Adresse (localhost) in ${f} im ZIP`);
   }
 }
+// In GitHub Actions: ZIP-Größe ins Job-Summary (check-size läuft vor dem Bau, deshalb hier)
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Plugin-ZIP: ${statSync(zip).size} Bytes\n\n`);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log(`ZIP ok (${names.filter((n) => !n.endsWith('/')).length} Dateien)`);
