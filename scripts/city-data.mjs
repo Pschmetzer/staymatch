@@ -40,6 +40,7 @@ export function normalizeRows(fields, rows, bbox) {
   const I = Object.fromEntries(fields.map((f, i) => [f, i]));
   const tagCols = fields.map((f, i) => i).filter(i => i > 1 && !fields[i].startsWith('name') && fields[i] !== 'wikidata');
   const known = new Set([...Object.values(C.CATEGORIES).flatMap(c => c.tags), ...C.EXTRA_TAGS].map(([k, v]) => `${k}=${v}`));
+  known.delete('amenity=place_of_worship'); // nicht jede Kapelle: nur bekannte, und Kirchen für den Glocken-Hinweis (R7-629)
   const [s, w, n, e] = bbox, m = BBOX_MARGIN;
   const stats = { in: rows.length, outside: 0, empty: 0, placeCleared: 0, longNames: [] };
   const out = [];
@@ -68,7 +69,8 @@ export function normalizeRows(fields, rows, bbox) {
     if ('playground' in I && !['splash_pad', 'water'].includes(r[I.playground])) r[I.playground] = ''; // R7-724: nur Wasser zählt
     if ('admin_level' in I && !['9', '10'].includes(r[I.admin_level])) r[I.admin_level] = '';
     const isArea = (('place' in I && r[I.place]) || ('admin_level' in I && r[I.admin_level])) && r[I.name];
-    const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`)) || C.isNotableWorship({ amenity: r[I.amenity], wikidata: r[I.wikidata] });
+    const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`)) || C.isNotableWorship({ amenity: r[I.amenity], wikidata: r[I.wikidata] })
+      || (r[I.amenity] === 'place_of_worship' && r[I.religion] === 'christian' && r[I.bells] !== 'no');
     if (!isArea && !hasCat) { stats.empty++; continue; }
     if (r[I.name] && r[I.name].length > NAME_WARN) stats.longNames.push(r[I.name]);
     out.push(r);

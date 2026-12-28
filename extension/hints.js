@@ -566,9 +566,6 @@
     const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
     return top && n >= 4 && top[1] / n >= 0.5 ? { top: top[0], label: t('hints.mix.' + top[0]), share: top[1] / n, n } : null;
   }
-  // Nr. 190: Stimmen von Gruppenreisen („mit Freunden“, „Gruppe“). Nur ausdrückliche Nennungen, „freundlich“ zählt nicht.
-  const GROUP = U(/\b(freunde[n]?|freundinnen|freundesgruppe|freundeskreis|mädelstrip|mädelswochenende|jungs(trip|wochenende)?|kumpels|gruppe[n]?|gruppenreise|zu (viert|fünft|sechst|siebt|acht)|friends|group|groups|stag (do|party)|hen (do|party)|entre amis|con amigos|con amici|met vrienden|przyjaciółmi|znajomymi)\b/);
-  const groupReviews = texts => (texts || []).filter(x => GROUP.test(String(x)));
   // R7-535: die eigene Gruppe im selben Raster wie der Gästemix; allein oder unbekannt: kein Vergleich
   function ownGroup({ people, children, types } = {}) {
     if (+children > 0 || (types || []).filter(x => x === 'family').length * 2 > (types || []).length) return { kind: 'Familien', key: 'family' };
@@ -708,8 +705,8 @@
     });
   }
 
-  // Backlog 411: Bewertungen von Gruppen („mit Freunden“, „zu fünft“, „our group“). „friendly“ oder „Freunden empfehlen“ zählt nicht.
-  const GROUP_REVIEW = U(/\b(?:mit\s+(?:(?:\d+|ein\p{L}*\s+paar|meinen|unseren|zwei|drei|vier|fünf)\s+)?(?:freund(?:en|innen)|freund\*innen|kumpels|mädels|jungs)|freundes?gruppe|freundesrunde|(?:unsere|als|eine)\s+gruppe|gruppe\s+von|gruppenreise|zu\s+(?:dritt|viert|fünft|sechst|siebt|acht)|jga|junggesell\p{L}*abschied|with\s+(?:(?:my|our|some|a\s+few|\d+)\s+)?friends|group\s+of|our\s+group|as\s+a\s+group|(?:entre|avec)\s+(?:des\s+)?amis|con\s+(?:unos\s+)?amigos|grupo\s+de\s+amigos|(?:con|tra)\s+(?:degli\s+)?amici|met\s+(?:een\s+groep\s+)?vrienden)\b/);
+  // Nr. 190 und Backlog 411: Bewertungen von Gruppen („mit Freunden“, „zu fünft“, „our group“). „friendly“ oder „Freunden empfehlen“ zählt nicht.
+  const GROUP_REVIEW = U(/\b(?:mit\s+(?:(?:\d+|ein\p{L}*\s+paar|meinen|unseren|zwei|drei|vier|fünf)\s+)?(?:freund(?:en|innen)|freund\*innen|kumpels|mädels|jungs)|freundes?gruppe|freundesrunde|(?:unsere|als|eine)\s+gruppe|gruppe\s+von|gruppenreise|zu\s+(?:dritt|viert|fünft|sechst|siebt|acht)|jga|junggesell\p{L}*abschied|with\s+(?:(?:my|our|some|a\s+few|\d+)\s+)?friends|group\s+of|our\s+group|as\s+a\s+group|(?:entre|avec)\s+(?:des\s+)?amis|con\s+(?:unos\s+)?amigos|grupo\s+de\s+amigos|(?:con|tra)\s+(?:degli\s+)?amici|met\s+(?:een\s+groep\s+)?vrienden|(?:mädels|jungs)(?:trip|wochenende)|(?:stag|hen)\s+(?:do|party)|z\s+(?:przyjaciółmi|znajomymi))\b/);
   const groupReviews = texts => (texts || []).filter(x => GROUP_REVIEW.test(String(x)));
   // Stichworte nur aus diesen Bewertungen
   function groupKeywords(texts, now = Date.now()) {

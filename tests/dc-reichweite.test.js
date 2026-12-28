@@ -38,7 +38,8 @@ test('Bar bis 2 Uhr zählt mehr als eine, die um 22 Uhr schließt', () => {
     SM.scoreAreas(areas, many(100, 'party', 4).map(p => ({ ...p, tags: { opening_hours } })), 800);
     return areas[0].sums.party;
   };
-  assert.equal(sum('Mo-Su 18:00-02:00'), 1.5 * sum('Mo-Su 10:00-22:00'));
+  // spät geöffnet zählt 1,5; mit bekannten Öffnungszeiten, aber früh zu, zählt der Eintrag als gepflegt 1,25
+  assert.ok(Math.abs(sum('Mo-Su 18:00-02:00') - 1.5 / 1.25 * sum('Mo-Su 10:00-22:00')) < 1e-9);
 });
 
 // IDEEN 426: „Locals“ wertet den Hotspot (viel Sehenswertes, kaum Alltagsläden) ab.

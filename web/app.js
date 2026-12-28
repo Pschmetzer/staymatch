@@ -68,7 +68,7 @@ const TYPE_D = { daily: t('Supermarkt, Bäcker und Apotheke ums Eck, für Selbst
 let shown = 8;
 // Offsite-Rollen (reise.js)
 const ROLE_T = { work: [t('💻 Arbeitsplatz'), t('Ruhige Cafés, Bahn und Versorgung zum Arbeiten.')], meeting: [t('🗣️ Meetingraum'), t('Gut erreichbar für alle, Essen in der Nähe.')], wifi: [t('📶 WLAN'), t('Viele Cafés und Parks zum Sitzen. WLAN selbst steht selten in den Daten.')] };
-const roleOf = p => window.StayMatchTrip?.roleOf(p) || null;
+const roleOf = p => window.StayMatchTrip?.roleOf?.(p) || null;
 const roleGroup = t('Rollen fürs Offsite');
 const roleOptions = p => store.get('sm_occasion', '') === 'offsite' || people.some(roleOf) ? `<optgroup label="${roleGroup}">${Object.entries(ROLE_T).map(([k, v]) => `<option value="role:${k}" ${roleOf(p) === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</optgroup>` : '';
 
@@ -254,7 +254,7 @@ function renderPeople() {
     row.children[0].onblur = () => { dedupe(); nameDone(); };
     // Enter im Namensfeld: neue Person darunter, Fokus dorthin
     row.children[0].onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); dedupe(); addPerson(); } };
-    row.children[1].onchange = e => { const q = window.StayMatchTrip?.rolePerson(e.target.value); if (q) { p.type = q.type; if (p.type2 === p.type) delete p.type2; delete p.custom; if (q.custom) p.custom = q.custom; } else SM.setType(p, e.target.value); save(); renderPeople(); };
+    row.children[1].onchange = e => { const q = window.StayMatchTrip?.rolePerson?.(e.target.value); if (q) { p.type = q.type; if (p.type2 === p.type) delete p.type2; delete p.custom; if (q.custom) p.custom = q.custom; } else SM.setType(p, e.target.value); save(); renderPeople(); };
     row.children[2].onclick = () => { openTune.has(p) ? openTune.delete(p) : openTune.add(p); renderPeople(); };
     row.children[3].onclick = () => { offerUndo(t('{name} entfernt.', { name: p.name })); removePerson(i); };
     if (solo()) { row.classList.add('solo'); row.children[0].hidden = row.children[3].hidden = true; }
@@ -464,7 +464,7 @@ $('budgetMode').addEventListener('change', () => {
 });
 $('beds').addEventListener('change', refreshLinks);
 $('fees').addEventListener('change', refreshLinks);
-$('currency').addEventListener('change', refreshLinks); // der Betrag bleibt, er gilt in der gewählten Währung
+$('currency').addEventListener('change', () => { refreshLinks(); flushTrip(); }); // der Betrag bleibt, er gilt in der gewählten Währung
 $('radius').addEventListener('change', () => { saveForm(); renderPeople(); rescore(); }); // die Grenzen im ⚙️-Feld hängen am Umkreis
 ['maxcenter', 'maxtransit', 'minfood', 'onlyBeach', 'onlySubway'].forEach(id => $(id).addEventListener('change', () => { saveForm(); shown = 8; rescore(); }));
 // Ankerpunkt (optional, z. B. „Hauptbahnhof“ oder „Flughafen“): wird in der gesuchten Stadt gesucht; die Nähe zählt zu 20 % in die Wertung,
@@ -1081,7 +1081,7 @@ function computeRest(r) {
   SM.annotateAnchor(areas, anchorOk() ? anchorPt : null);
   window.SMArrive?.(areas, r);
   SM.annotateBonus(areas, pois, lastData.extras, r, $('checkin').value);
-  const T = window.StayMatchTrip, taste = T && store.get('sm_learn', true) ? T.taste(store.get('sm_visits', [])) : null;
+  const T = window.StayMatchTrip, taste = T?.taste && store.get('sm_learn', true) ? T.taste(store.get('sm_visits', [])) : null;
   const hush = wishes.includes('quiet') ? SM.quietWish : w => w; // R6-318
   const ppl = riding().map(p => { const w = hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n, tripStart())); return { ...p, stay: budgetNums().n, name: p.name.trim() || t('Person {n}', { n: people.indexOf(p) + 1 }), hill: wishes.includes('stairs'), w: taste ? T.withTaste(w, taste) : w }; }); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
@@ -1232,6 +1232,7 @@ function othersFor(a) {
   const { ppl, geo } = lastView, b = budgetNums(), flex = $('flexOn').checked;
   return SM.otherSearches({ name: a.name, city: geo.name, checkin: flex ? '' : $('checkin').value, checkout: flex ? '' : $('checkout').value, adults: ppl.length, children: guests().k, infants: guests().y,
     perPersonNight: b.perPersonNight, backpacker: ppl.some(p => !p.custom && (p.type === 'backpacker' || p.type2 === 'backpacker')) });
+}
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';
 function showLinked() {
@@ -1765,6 +1766,6 @@ extCheck();
 renderWishes();
 renderPeople();
 // Schnittstelle für app-extra.js (Zusatzfunktionen, eigenes Modul wegen der Größengrenze)
-window.SMApp = { saveTrip: () => { if (lastView) saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); }, budget: () => budgetNums(), refreshLinks: () => { if (lastView) refreshHrefs(); }, tripStart, away, airbnbFor, airbnbUrl: airbnbFor, form: () => ({ checkin: $('checkin').value, ...guests() }), shareHash: () => SM.shareLink(shareState()), applyShared, shareUrl, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
+window.SMApp = { saveTrip: () => { if (lastView) saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); flushTrip(); } /* eigene Eingabe: sofort schreiben */, budget: () => budgetNums(), refreshLinks: () => { if (lastView) refreshHrefs(); }, tripStart, away, airbnbFor, airbnbUrl: airbnbFor, form: () => ({ checkin: $('checkin').value, ...guests() }), shareHash: () => SM.shareLink(shareState()), applyShared, shareUrl, formState, wishes: () => wishes, run: () => run(undefined, true), view: () => lastView, data: () => lastData, people: () => people, fair: () => fairness, nights: () => budgetNums().n, store, areaKey, cityId, offerUndo, rescore,
   setPeople(p) { people = p; save(); renderPeople(); }, syncPeople, setFair(f) { dropShareHash(); fairness = SM.cleanFairness(f); store.set('sm_fair', fairness); updateFair(); rescore(); },
   setWishes(w) { dropShareHash(); wishes = cleanWishes(w); store.set('sm_wishes', wishes); renderWishes(); wishesChanged(); if (lastView) compute(); } };

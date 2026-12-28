@@ -13,7 +13,7 @@
   const MAX_PEOPLE = 30;
   // ---------- Rollen statt Typen (Firmen-Offsite) ----------
   // Wie „Ruhig“ im Kern: Typ chill mit eigenen Gewichten. So bleiben Teilen-Links, Plugin und Wertung unverändert.
-  const none = { party: 0, chill: 0, sights: 0, food: 0, transit: 0, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0 };
+  const none = { party: 0, chill: 0, sights: 0, food: 0, transit: 0, shop: 0, sport: 0, kids: 0, arts: 0, photo: 0, lux: 0, clubs: 0, daily: 0, car: 0 };
   const ROLES = {
     work: { ...none, chill: 0.9, food: 0.5, transit: 0.8, daily: 0.4, party: -0.5, clubs: -0.3 }, // ruhig arbeiten: Cafés, Bahn, Versorgung
     meeting: { ...none, transit: 1, food: 0.8, chill: 0.4, sights: 0.2, arts: 0.3, party: -0.2, clubs: -0.2 }, // alle kommen gut hin, Essen danach
@@ -291,6 +291,6 @@
   const tourSearch = city => 'https://duckduckgo.com/?q=' + encodeURIComponent(`free walking tour ${city}`);
 
   const api = { freeCulture, tourSearch, clubs, BIG, groupRestaurants, detailsQuery, parseDetails, fetchDetails, webLink, phoneLink, parseHours, openAt, tonight, walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
-  root.StayMatchTrip = api;
+  root.StayMatchTrip = Object.assign(root.StayMatchTrip || {}, api); // app-trip.js und app-reise.js ergänzen dasselbe Objekt
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

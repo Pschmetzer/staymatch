@@ -54,5 +54,5 @@ test('Cache je OSM-ID: deutlich andere Fläche lädt neu, leicht andere löscht 
   const box = [52.4, 13.3, 52.5, 13.5];
   assert.ok(globalThis.StayMatch.sameArea({ b: [52.402, 13.3, 52.502, 13.5] }, box));
   assert.equal(globalThis.StayMatch.sameArea({ b: [52.45, 13.35, 52.48, 13.4] }, box), null);
-  assert.match(app, /snapshot: !!pre \|\| moved/);
+  assert.match(app, /snapshot: \(!!pre && !cacheKey\) \|\| !!moved/);
 });

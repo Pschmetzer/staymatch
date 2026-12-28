@@ -15,7 +15,7 @@ const state = (p = people, extra = {}) => ({ c: '', i: '2099-12-07', o: '2099-12
 const hashOf = s => '#t=' + SM.shareEncode(s);
 const run = (w, f) => w.eval(fs.readFileSync(path.join(web, f), 'utf8'));
 const boot = (opts = {}, ...files) => { const w = bootApp(opts); for (const f of files.length ? files : ['app-trips.js']) run(w, f); return w; };
-const invite = async (s = state({ ...people } && people, { c: 'Barcelona' }), opts = {}) => {
+const invite = async (s = state(people, { c: 'Barcelona' }), opts = {}) => {
   const w = boot({ url: 'http://localhost/app' + hashOf(s), ...opts, beforeScripts: win => { win.fetch = async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' }); } });
   await until(() => w.document.getElementById('guest'));
   return w;

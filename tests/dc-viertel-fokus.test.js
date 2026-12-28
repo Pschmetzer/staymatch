@@ -22,7 +22,7 @@ test('app-ui.js: bei #city Fokus ins Stadtfeld, sonst nicht', () => {
     new Function('addEventListener', 'location', 'history', 'document', 'window', read('app-ui.js'))(
       (type, fn) => on.push(fn), { hash, pathname: '/app', search: '?c=Rom' },
       { replaceState: (s, t, u) => { url = u; } },
-      { getElementById: id => ({ focus: () => { if (id === 'city') focused++; }, setAttribute() {} }) },
+      { getElementById: id => (['formBody', 'stepNav', 'share'].includes(id) ? null : { focus: () => { if (id === 'city') focused++; }, setAttribute() {} }) },
       { smTheme: { get: () => 'system' } });
     on.forEach(fn => fn());
     assert.strictEqual(focused, want, hash);

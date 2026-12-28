@@ -7,7 +7,7 @@
   const circle = poly(16), square = poly(4, 45, 1.2), diamond = poly(4, -90, 1.25), up = poly(3, -90, 1.3), down = poly(3, 90, 1.3);
   const cross = PLUS.map(([x, y]) => [+((x - y) * .707).toFixed(2), +((x + y) * .707).toFixed(2)]);
   // [Ecken, hohl]
-  const SHAPES = { party: [up], chill: [circle], sights: [poly(10, -90, 1.4, .6)], food: [square], transit: [square, true], shop: [diamond], sport: [PLUS], kids: [circle, true], arts: [down], photo: [diamond, true], lux: [up, true], clubs: [cross], daily: [down, true] };
+  const SHAPES = { party: [up], chill: [circle], sights: [poly(10, -90, 1.4, .6)], food: [square], transit: [square, true], shop: [diamond], sport: [PLUS], kids: [circle, true], arts: [down], photo: [diamond, true], lux: [up, true], clubs: [cross], daily: [down, true], car: [cross, true] };
   const color = k => POI_COLORS[k] || '#888'; // neue Kategorie ohne Farbe: grau statt unsichtbar (R6-311)
   const shape = k => SHAPES[k] || [circle];
   const style = k => ({ color: color(k), weight: shape(k)[1] ? 2.5 : 1, fillOpacity: shape(k)[1] ? 0.15 : 0.85 });

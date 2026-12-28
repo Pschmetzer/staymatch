@@ -7,6 +7,7 @@
   box-sizing: border-box !important;
   max-width: calc(100% - 24px) !important;
   padding: 3px 8px !important;
+  border: 1px solid transparent !important; /* IDEEN 716: im Windows-Hochkontrast sichtbar */
   border-radius: 999px !important;
   font: 600 12px system-ui !important;
   color: #fff !important; /* weiße Schrift: auf allen drei Farben mindestens 4,5:1 */

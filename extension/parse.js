@@ -327,6 +327,7 @@
 
   // R7-501: Rabatte, die an die Reisedaten gebunden sind. Ohne badge (Kartenzeile, sonst auch Inseratsname) nur mit Rabatt-Wort.
   // Ungeprüft live: wie Airbnb Plakette und Zeile nennt.
+  /** @type {[string, RegExp][]} */
   const DEALS = [['lastMinute', /last[- _]?minute|kurzfristig\w*[- ]rabatt|dernière minute|última hora|ultimo minuto/i], ['earlyBird', /frühbucher|early[- _]?bird|réservation anticipée|reserva anticipada|prenotazione anticipata/i]];
   const DEAL_WORD = /rabatt|angebot|discount|deal|offer|réduction|remise|descuento|oferta|sconto|offerta/i;
   function dealKind(text, { badge = false } = {}) {
@@ -682,7 +683,7 @@
   // R7: Preis im Buchungsbereich der Unterkunftsseite. Währung vorn oder hinten („$120 night“, „200 € pro Nacht“).
   // Nachtpreis = Betrag direkt vor dem Nacht-Wort (bei Rabatt steht der alte Preis davor), Gesamtpreis = Betrag am Gesamt-Wort.
   const NIGHT_AFTER = /^\s*(?:\/\s*|pro\s+|per\s+|par\s+|por\s+|a\s+|ανά\s+|za\s+|na\s+)?(?:nacht|night|nuit|noche|noite|notte|noc|natt|nat|yö|gecelik|gece|βράδυ|νύχτα)(?![\p{L}])/iu;
-  const TOTAL_WORDS = /(?:insgesamt|gesamt\w*|total|totaal|totalt|totale|łącznie|razem|celkem|i alt|yhteensä|összesen|toplam|σύνολο|συνολικ\p{L}*)/.source;
+  const TOTAL_WORDS = /(?:insgesamt|gesamt\w*|total|totaal|totalt|totale|łącznie|razem|celkem|i alt|yhteensä|összesen|toplam|σύνολο|συνολικ\p{L}*)/u.source;
   const TOTAL_AFTER = new RegExp(`^\\s*${TOTAL_WORDS}(?![\\p{L}])`, 'iu');
   const TOTAL_BEFORE = new RegExp(`${TOTAL_WORDS}[^\\d\\n]{0,24}$`, 'iu');
   function bookPrice(text) {

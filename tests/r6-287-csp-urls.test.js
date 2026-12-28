@@ -29,7 +29,7 @@ const FETCHED = {
   'upload.wikimedia.org': ['img-src', APP],
 };
 // Nur Links, Weiterleitungsziele, Metadaten oder Text: die CSP muss sie nicht kennen
-const LINK_ONLY = new Set(['foundation.wikimedia.org', 'github.com', 'opendatacommons.org', 'opensource.org', 'schema.org', 'staymatch.pro', 'staymatch-tau.vercel.app',
+const LINK_ONLY = new Set(['insideairbnb.com', 'creativecommons.org', 'www.booking.com', 'www.vrbo.com', 'www.hostelworld.com', 'foundation.wikimedia.org', 'github.com', 'opendatacommons.org', 'opensource.org', 'schema.org', 'staymatch.pro', 'staymatch-tau.vercel.app',
   'www.openstreetmap.org', 'www.google.com', 'maps.apple.com', 'osmfoundation.org', 'kumi.systems', 'private.coffee', 'duckduckgo.com', 'open-meteo.com', 'www.airbnb.de', 'www.airbnb.com', 'www.airbnb.co.uk', 'www.airbnb.at', 'www.airbnb.ch',
   'www.getyourguide.com', 'www.viator.com', 'www.eea.europa.eu', 'open.spotify.com', 'www.esn.org',
   'vercel.com', 'streetcomplete.app']);

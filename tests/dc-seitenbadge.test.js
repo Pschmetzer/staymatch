@@ -38,6 +38,6 @@ test('Suchseite meldet die Zahl der guten Treffer', { skip }, async () => {
   const p = D.makePage({ body: D.searchBody(), chrome });
   assert.ok(await D.until(() => sent.some(m => m.type === 'sm-good')));
   const n = sent.filter(m => m.type === 'sm-good').at(-1).n;
-  const green = [...p.doc.querySelectorAll('[data-staymatch-badge]')].filter(b => b.style.background.includes('rgb(21, 122, 82)')).length;
+  const green = [...p.doc.querySelectorAll('[data-staymatch-badge]')].filter(b => b.dataset.level === 'good').length; // Farbe je Stufe: badge.css (IDEEN 541)
   assert.ok(Number.isInteger(n) && n <= green, `${n} <= ${green}`);
 });

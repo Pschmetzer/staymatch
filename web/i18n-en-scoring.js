@@ -16,7 +16,6 @@
     'Autobahn-Auffahrt {km} km, Parkhäuser im Umkreis: {n}': 'Motorway junction {km} km, car parks nearby: {n}',
     'Keine Autobahn-Auffahrt im Umkreis von 5 km, Parkhäuser im Umkreis: {n}': 'No motorway junction within 5 km, car parks nearby: {n}',
     'Bars': 'Bars',
-    'Clubs': 'Clubs',
     '{name} vergleichen': 'Compare {name}',
     'Link zu {name} kopieren': 'Copy link to {name}',
     '🔗 Link': '🔗 Link',

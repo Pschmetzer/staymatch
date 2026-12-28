@@ -1228,6 +1228,8 @@
       b.dataset.level = R.scoreLevel(s); // Aussehen: badge.css
       b.toggleAttribute('data-static', !!settings.scoreOnly);
       b.classList.toggle('readable', !!SMC.readableClass()); // R7-607: lesbare Schrift auch an der Plakette
+      // R7-606: Textgröße aus den Einstellungen; inline nur, wenn größer als in badge.css
+      if (SMC.scale() > 1) b.style.setProperty('font-size', `${12 * SMC.scale()}px`, 'important'); else b.style.removeProperty('font-size');
       placeBadge(card, b);
       // Klick klappt die Begründung direkt an der Karte auf, der zweite Klick wieder zu
       if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.openBadge = lastView.openBadge === l.id ? null : l.id; applyBadges(); };

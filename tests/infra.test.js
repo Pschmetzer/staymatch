@@ -30,7 +30,7 @@ test('Weiterleitungen: Quellen sind eindeutig, Ziele existieren (Seite oder Stad
 test('Alte Vercel-Adresse bekommt noindex, staymatch.pro nicht (R7-264)', () => {
   const robots = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag'));
   assert.equal(robots.length, 1);
-  assert.deepEqual(robots[0].has, [{ type: 'host', value: 'staymatch-tau.vercel.app' }], 'nie ohne Host-Bedingung, sonst fällt die ganze Seite aus Google');
+  assert.deepEqual(robots[0].has, [{ type: 'host', value: '.*\\.vercel\\.app' }], 'nie ohne Host-Bedingung, sonst fällt die ganze Seite aus Google');
   assert.equal(robots[0].source, '/(.*)');
   assert.deepEqual(robots[0].headers, [{ key: 'X-Robots-Tag', value: 'noindex' }]);
 });

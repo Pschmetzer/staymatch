@@ -65,9 +65,12 @@ test('709: Wert und Wort im Panel tragen dieselbe Farbe wie die Plakette der Unt
   for (const item of box.querySelectorAll('.item.hotel')) {
     const id = item.querySelector('a.name').getAttribute('href').match(/rooms\/(\d+)/)[1];
     const badge = all.find(b => b.parentElement.querySelector(`a[href*="/rooms/${id}"]`));
-    assert.ok(badge.style.background);
-    assert.equal(item.querySelector('.score').style.background, badge.style.background);
-    assert.equal(item.querySelector('.level').style.background, badge.style.background);
+    // die Plakette wird per badge.css gefärbt (IDEEN 541): Farbe ihrer Stufe dort nachschlagen
+    const css = D.src('badge.css');
+    const rule = new RegExp(`\\[data-level="${badge.dataset.level}"\\] \\{ background: (#\\w{6})`).exec(css) || /\n  background: (#\w{6})/.exec(css);
+    const probe = doc.createElement('i'); probe.style.background = rule[1];
+    assert.equal(item.querySelector('.score').style.background, probe.style.background);
+    assert.equal(item.querySelector('.level').style.background, probe.style.background);
   }
 });
 
