@@ -4,6 +4,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Top 3 weitergeben (IDEEN 674 bis 677, 679 bis 683)
+- Viertel mit wenig Daten, die sonst fehlen, lassen sich mit einem Haken dazuholen.
+- Die drei besten Viertel: auf einer Airbnb-Karte, in drei Tabs oder als fertiger Text für den Gruppenchat.
+- Die Karte geht in den Vollbildmodus.
+- Auf dem Handy öffnet Teilen das Menü des Systems; dazu gibt es den Teilen-Link als QR-Code.
+- Der Teilen-Link bringt das Ergebnis mit (Top 8 mit Werten), Empfänger sehen es sofort.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Reisemodus, Blick in die Straße (IDEEN 498, 500, 501, 504, 505)
 - Viertel-Finder: Reisemodus „Barrierefrei“, „Digital Nomad“, „Mit Kindern“ oder „Mit Hund“ zählt auf Knopfdruck die passenden Orte rund um die besten Viertel. Die Rangfolge bleibt.
 - Plugin: Auf der Unterkunftsseite führen Links zu Street View und Mapillary an die (ungefähre) Lage.
