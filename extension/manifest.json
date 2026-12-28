@@ -112,6 +112,7 @@
         "hints.js",
         "fakecheck.js",
         "extras.js",
+        "font.js",
         "pool.js",
         "reminders.js",
         "ai.js",

@@ -170,6 +170,8 @@
     await handleSearch();
     return !item.failed;
   }
+  // R7-605: Chrome lädt die Stimmenliste erst nach der ersten Anfrage, darum schon beim Start anfragen
+  try { speechSynthesis.getVoices(); } catch {}
   // Rechtsklick-Menü „Mit StayMatch merken“: mit den Daten der Karte, wenn die Unterkunft auf dieser Seite gelesen wurde
   async function remember(id, url) {
     const l = lastView?.ranked.find(x => x.id === id);
@@ -535,7 +537,7 @@
   function budgetField(box, pageCur, setQuick, ctx) {
     const row = box?.querySelector('[data-row="budget"]') || h('div', { 'data-row': 'budget', class: 'row', style: 'align-items:center;gap:8px' },
       h('span', { class: 'muted' }),
-      h('input', { 'data-key': 'budget', 'data-sm': 'budget', type: 'number', min: '0', step: '1', inputmode: 'numeric', style: 'width:90px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:12px system-ui' }));
+      h('input', { 'data-key': 'budget', 'data-sm': 'budget', type: 'number', min: '0', step: '1', inputmode: 'numeric', style: 'width:90px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:calc(12px * var(--sm-scale, 1)) system-ui' }));
     const total = !!ctx.budgetTotalMode; // R6-59: Gesamtbudget statt pro Nacht
     const [label, input] = row.children;
     label.textContent = pageCur ? t(total ? 'search.budget.labelTotalCur' : 'search.budget.labelCur', { cur: pageCur }) : t(total ? 'search.budget.labelTotal' : 'search.budget.label');
@@ -805,7 +807,7 @@
     // R7 E: Zusatz-Bereiche (eingeklappt, damit das Panel übersichtlich bleibt)
     const toggleWish = k => setQuick({ wishes: quick.wishes.includes(k) ? quick.wishes.filter(x => x !== k) : [...quick.wishes, k] });
     const XW = X?.EXTRA_WISHES || {};
-    const sentence = h('input', { type: 'text', placeholder: t('search.sentence.placeholder'), 'aria-label': t('search.sentence.aria'), style: 'width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:12px system-ui' });
+    const sentence = h('input', { type: 'text', placeholder: t('search.sentence.placeholder'), 'aria-label': t('search.sentence.aria'), style: 'width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg);font:calc(12px * var(--sm-scale, 1)) system-ui' });
     sentence.onchange = () => { const r = X.wishesFromSentence(sentence.value); setQuickLater({ wishes: [...new Set([...quick.wishes, ...r.wishes])], ...(r.budgetNight && !trip?.budget ? { budgetNight: r.budgetNight, budgetMode: 'night', budgetCurrency: pageCur } : {}) }); };
     const xwOn = quick.wishes.filter(k => XW[k]).length;
     // R7 E: Kamin und Sauna nur Oktober bis März (Monat der Anreise, sonst heute)
@@ -880,8 +882,12 @@
     const first = top[0];
     const cardLines = (l, i) => {
       const { top: shown, rest } = splitLines(l, i > 0 && X ? [X.gapToFirst(l, first)].filter(Boolean) : []);
-      const open = lastView.openMore, hidden = rest.filter(x => x.cls === 'warn').length;
-      return [shown.length ? lineList(shown) : null,
+      const open = lastView.openMore;
+      // R7-604: Einfache Sprache zeigt die kurzen Sätze; die vollen Zeilen bleiben unter „Details“
+      const plain = settings.plain ? [...l.rank.plain.good.map(x => ({ text: x })), ...l.rank.plain.bad.map(x => ({ text: '⚠️ ' + x, cls: 'warn' }))] : null;
+      if (plain) { rest.unshift(...shown); shown.length = 0; }
+      const hidden = rest.filter(x => x.cls === 'warn').length;
+      return [plain ? lineList(plain) : shown.length ? lineList(shown) : null,
         h('details', { class: 'more', open: open.has(l.id) ? '' : null, ontoggle: e => { if (e.target.open) open.add(l.id); else open.delete(l.id); } },
           h('summary', {}, hidden ? t('search.card.moreWarn', { n: rest.length, w: hidden }) : rest.length ? t('search.card.more', { n: rest.length }) : t('search.card.details')),
           rest.length ? lineList(rest) : null,
@@ -902,11 +908,20 @@
     const planB = X ? X.planB(location.href, lastView.ranked, ctx) : null;
     let speaking = false; // Sprache der Ansage = Sprache des Panels
     const stopSpeak = () => { try { speechSynthesis.cancel(); speaking = false; } catch {} };
-    const speak = () => { try { const u = new SpeechSynthesisUtterance(top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, why: l.rank.why.slice(0, 2).join('. ') })).join(' ')); u.lang = I18n.locale(); u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u); } catch {} };
+    // R7-605: Titel, Preis und Gründe; nur Stimmen auf dem Gerät (localService), damit kein Text an einen Sprachdienst geht
+    const speakText = () => top.map((l, i) => t('search.speak.item', { rank: i + 1, title: l.title || l.kind, score: l.rank.score, price: l.rank.priceLine?.text || t('search.speak.noPrice'), why: (settings.plain ? [...l.rank.plain.good, ...l.rank.plain.bad] : noPrice(l, l.rank.why).slice(0, 2)).join('. ') })).join(' ');
+    const speak = () => { try {
+      const lang = I18n.locale().slice(0, 2), voices = speechSynthesis.getVoices();
+      const voice = voices.find(v => v.localService && v.lang.startsWith(lang));
+      if (!voice) { SMC.say(t('search.speak.noVoice')); flash = t('search.speak.noVoice'); renderSearch(); return; }
+      const u = new SpeechSynthesisUtterance(speakText()); u.voice = voice; u.lang = voice.lang; u.onend = () => { speaking = false; }; speechSynthesis.cancel(); speaking = true; speechSynthesis.speak(u);
+      if (flash === t('search.speak.noVoice')) { flash = ''; renderSearch(); }
+    } catch {} };
     const morePage = X && (insights.length || shifts.length || fsug) ? h('details', { 'data-key': 'page' }, h('summary', { 'data-key': 'pagesum' }, t('search.more.summary', { c: insights.length })),
       h('ul', {}, insights.map(x => h('li', {}, SMC.warnText(x)))),
       shifts.length || fsug ? h('div', { class: 'muted' }, t('search.more.open'), ...shifts.flatMap(x => [h('a', { href: x.url, target: '_blank', rel: 'noopener' }, x.label), ' · ']), fsug ? h('a', { href: fsug.url, target: '_blank', rel: 'noopener' }, fsug.text) : null) : null,
-      typeof speechSynthesis !== 'undefined' && top.length ? h('span', {}, h('button', { onclick: speak }, t('search.speak.start')), ' ', h('button', { onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null) : null;
+      null) : null;
+    const speakRow = typeof speechSynthesis !== 'undefined' && top.length ? h('div', { class: 'row' }, h('button', { 'data-key': 'speak', onclick: speak }, t('search.speak.start')), h('button', { 'data-key': 'speakstop', onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null;
     const inBudget = lastView.ranked.filter(l => l.rank.parts.price != null && l.rank.parts.price >= R.PRICE_OK).length;
     const tn = topCount();
     // IDEEN 703: alles in der Liste über Budget offen sagen; „nichts im Budget“ nur, wenn auch weiter unten nichts passt
@@ -931,6 +946,7 @@
       lastView.homeMissing ? h('div', { class: 'muted', role: 'status' }, t('search.home.missing', { title: cut(lastView.homeMissing.title || t('search.place'), 40) }), ' ',
         h('a', { href: `${location.origin}/rooms/${lastView.homeMissing.id}`, target: '_blank', rel: 'noopener' }, t('search.home.open'))) : null,
       wishNote ? h('div', { class: 'muted sm-wishnote', role: 'status' }, t('search.wishesFromFinder')) : null,
+      X?.assistance(quick.wishes) ? SMC.assistanceNote() : null,
       overBudget ? h('div', { class: 'err sm-overbudget', role: 'status' }, overBudget) : null,
       tripLine(),
       lastView.tripRejected ? h('div', { class: 'err muted', role: 'status' }, h('b', {}, t('search.tripMismatch.head')), ' ', t('search.tripMismatch.body', { city: cut(lastView.tripRejected.city || '?', 40) })) : null,
@@ -978,6 +994,7 @@
         h('button', { 'data-key': 'sharelink', onclick: copyLink }, t('search.copyLink', { n: Math.min(SHORTLIST_MAX, shortlist(lastView.ranked, lastView.disliked).length) })),
         h('button', { onclick: printTop }, t('search.printTop', { n: tn })),
         h('button', { 'data-key': 'topn', class: tn === 5 ? 'on' : '', 'aria-pressed': String(tn === 5), onclick: () => SMC.saveSetting({ topN: tn === 5 ? undefined : 5 }).catch(() => {}) }, t(tn === 5 ? 'search.top.show3' : 'search.top.show5'))) : null,
+      speakRow,
       top.length ? translatedCopy(top) : null,
       top.length && !compareMode ? altBox(top) : null,
       top.length && G ? h('div', { class: 'row' }, h('button', { 'data-key': 'game-price', onclick: playPrices }, t('search.game.price')),
@@ -1180,6 +1197,7 @@
       const s = l.rank.score, unfit = R.unfitShort(l);
       b.dataset.level = R.scoreLevel(s); // Aussehen: badge.css
       b.toggleAttribute('data-static', !!settings.scoreOnly);
+      b.classList.toggle('readable', !!SMC.readableClass()); // R7-607: lesbare Schrift auch an der Plakette
       placeBadge(card, b);
       // Klick klappt die Begründung direkt an der Karte auf, der zweite Klick wieder zu
       if (!settings.scoreOnly) b.onclick = e => { e.preventDefault(); e.stopPropagation(); lastView.openBadge = lastView.openBadge === l.id ? null : l.id; applyBadges(); };

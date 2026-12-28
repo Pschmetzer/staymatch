@@ -368,6 +368,9 @@
   const heavy = e => (!e.pos && e.id === 'Geruch/Feuchtigkeit' ? 3 : 1);
   const weight = e => heavy(e) * e.n;
   // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst, gewichtet). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
+  // R7-602: „mit Rollstuhl“ ist nur dann ein Beleg, wenn der Satz nichts Gegenteiliges sagt (lieber kein Beleg als ein falscher)
+  const WHEEL_FINE = /(?:kein\w*\s+(?:großes\s+)?|ohne\s+(?:jede\s+)?)probleme?|problemlos|no (?:big )?(?:problem|issue)s?|without (?:any )?(?:problem|issue|difficult)\w*|sans (?:aucun )?(?:problème|souci)|sin (?:ningún )?problemas?|senza (?:alcun )?problem\w*|zonder problemen|bez (?:żadnych )?problemów/gi;
+  const WHEEL_BAD = U(/unmöglich|schwierig|schwer\b|mühsam|leider|impossible|difficult|struggl\p{L}*|unfortunately|couldn't|can't|cannot|impossible|difficile|malheureusement|imposible|difícil|lamentablemente|impossibile|purtroppo|onmogelijk|moeilijk|helaas|niemożliw\p{L}*|trudn\p{L}*|niestety/);
   function hintCounts(text) {
     // Zeilenumbruch beendet den Satz: sonst verneint „Mai 2026“ aus dem Kopf (italienisch „mai“ = nie) die erste Textzeile
     const sentences = String(text || '').split(/(?<=[.!?])\s+|\n+/);
@@ -384,6 +387,7 @@
         // R7: Verneinung auch im Treffer selbst („Gastgeber war nicht freundlich“, „WLAN war nicht schlecht“)
         const negated = flip && (NEG.test(before) || NEG.test(m[0]) || NOT_AFTER.test(after));
         const isPos = negated ? !pos : pos;
+        if (label === 'wheelchair') { const rest = s.replace(WHEEL_FINE, ' '); if (NEG.test(rest) || WHEEL_BAD.test(rest)) continue; }
         if (DROP_IF_NEGATED.includes(label) && NEG.test(before.trim().split(/\s+/).slice(-2).join(' '))) continue;
         if (label === 'Bett unbequem' && !isPos && !BED_WORD.test(before + m[0] + s.slice(m.index + m[0].length).split(CLAUSE_G)[0])) continue;
         if (!isPos && CALMED.test(s.slice(m.index + m[0].length))) continue;

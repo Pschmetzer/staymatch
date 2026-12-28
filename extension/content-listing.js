@@ -748,7 +748,7 @@
     const missing = missingAmenities(item.amenities, ctx.wishes);
     // was schon als „gewünscht, aber nicht gefunden“ dasteht, nicht ein zweites Mal als einzelner Wunsch
     const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k] && !missing.includes(WANTED_AMENITY[k])).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
-    const wishMiss = xw.filter(([w, r]) => r === false && w.no).map(([w]) => t('room.wishMiss', { ok: w.ok, no: w.no }));
+    const wishMiss = xw.filter(([w, r]) => r === false && w.no && !(w === X.EXTRA_WISHES.pets && X.assistance(ctx.wishes))).map(([w]) => t('room.wishMiss', { ok: w.ok, no: w.no }));
     const wishHit = xw.filter(([, r]) => r === true).map(([w]) => `✓ ${w.ok}`);
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
     const topWarnExtra = [];
@@ -850,6 +850,7 @@
       booked ? h('div', {}, h('b', {}, h('span', { 'aria-hidden': 'true' }, '✅ '), t('room.booked').replace(/^✅\s*/, '')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
       ...conflicts.map(c => h('div', { class: 'warn' }, icon(c), warnText('⚠️ ' + c))),
       ...topWarn.map(c => h('div', { class: 'warn' }, icon(c), warnText('⚠️ ' + c))),
+      X?.assistance(ctx.wishes) ? SMC.assistanceNote() : null,
       newExperienced ? h('div', {}, warnText('👍 ' + newExperienced)) : null,
       ...(notes.show || []).map(x => h('div', {}, warnText('ℹ️ ' + x))),
       rv.season ? h('div', { class: 'sm-season' }, h('b', {}, rv.season.head), h('ul', {}, rv.season.quotes.map(q => h('li', {}, t('room.rv.quote', { x: q }))))) : null,
