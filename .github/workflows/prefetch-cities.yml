@@ -42,9 +42,11 @@ jobs:
           echo "BR=$br" >> "$GITHUB_ENV"
       - name: Daten holen
         env: { CITIES: "${{ inputs.cities }}" }
+        # CITIES absichtlich ohne Anführungszeichen: mehrere Städte sind mehrere Argumente
         run: |
           [ -n "$CITIES" ] || CITIES=$(node scripts/nightly-cities.mjs)
           if [ -z "$CITIES" ]; then echo "Nichts fällig." | tee "$RUNNER_TEMP/bericht.txt"; exit 0; fi
+          # shellcheck disable=SC2086
           node scripts/prefetch-cities.mjs $CITIES | tee "$RUNNER_TEMP/bericht.txt"
       - name: Stadtseiten und Texte neu erzeugen
         run: |
