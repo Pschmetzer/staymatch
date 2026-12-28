@@ -194,7 +194,7 @@
   // Welche Schlüssel gehören zu welcher Löschart? (persönliche Spuren vollständig)
   const WIPE = {
     verlauf: x => x.startsWith('l:') || ['listings', 'friendLikes', 'friendPool', 'partnerTaste', 'stats', 'tasteIgnore', 'tasteOff', 'home', 'priceLog', 'areaPrices', 'visits', 'remindDone', 'pageStatus', 'pageQuality', 'parserHealth', 'errorLog'].includes(x),
-    zwischenspeicher: x => ['lastSearch', 'pageStatus', 'pageQuality', 'parserHealth', 'errorLog', 'printTop', 'pool', 'friendPool', 'quick', 'filters', 'priceLog', 'areaPrices', 'visits'].includes(x) || x.startsWith('min:'),
+    zwischenspeicher: x => ['lastSearch', 'pageStatus', 'pageQuality', 'parserHealth', 'errorLog', 'printTop', 'pool', 'friendPool', 'quick', 'filters', 'priceLog', 'areaPrices', 'visits', 'updateCheck'].includes(x) || x.startsWith('min:'),
     reise: x => x === 'trip' || x === 'pot' || x === 'tripIgnored',
   };
 

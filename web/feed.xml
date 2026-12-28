@@ -41,7 +41,10 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Plugin: Endpreis, neue Hinweise, Rückblick; Pressekit (R5-176 bis R5-182)&lt;/h3&gt;
+&lt;li&gt;Das von Hand geladene Plugin sieht beim Öffnen des Popups höchstens einmal pro Woche auf staymatch.pro nach einer neueren Version und zeigt „Neue Version“. Abschaltbar; aus dem Chrome Web Store installiert fragt es nicht.&lt;/li&gt;
+&lt;li&gt;„Nicht mit Airbnb verbunden“ steht jetzt auch im Panel und im Popup.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin: Endpreis, neue Hinweise, Rückblick; Pressekit (R5-176 bis R5-182)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Die Suchseite lädt wieder. Ein doppelt vergebener Name hatte das ganze Such-Panel lahmgelegt.&lt;/li&gt;
 &lt;li&gt;Plugin: Den Endpreis inklusive Gebühren von der Unterkunftsseite merkt sich StayMatch und zeigt ihn in der Suche, sonst „Endpreis auf Detailseite prüfen“.&lt;/li&gt;
