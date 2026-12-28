@@ -42,7 +42,7 @@ test('655: Typ per Emoji-Knopf wählen, auch mit den Pfeiltasten; der Fokus blei
   const w = bootApp(), doc = w.document;
   const group = () => doc.querySelector('#people .types');
   const checked = () => group().querySelector('[aria-checked="true"]');
-  assert.equal(group().querySelectorAll('[role="radio"]').length, Object.keys(w.StayMatch.PRESETS).length + 1);
+  assert.equal(group().querySelectorAll('[role="radio"]').length, Object.keys(w.StayMatch.PRESETS).length + 3); // dazu „Ruhig“, „Mir egal“ und „Günstig“
   assert.ok([...group().children].every(b => b.getAttribute('aria-label')));
   group().querySelector('[data-type="party"]').click();
   assert.equal(checked().dataset.type, 'party');

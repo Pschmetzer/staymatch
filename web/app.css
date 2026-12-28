@@ -38,7 +38,7 @@ h1 { font-size:clamp(28px,4vw,40px); letter-spacing:-.03em; font-weight:500; mar
 @media (max-width:900px) { .mgrid { grid-template-columns:1fr; } }
 @media (min-width:901px) { #gruppen { grid-column:2; } }
 .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; }
-dialog.info { width:min(560px, calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overflow-wrap:anywhere; padding:0 20px 20px; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:20px; } dialog.info::backdrop { background:rgba(0,0,0,.55); } dialog.info h2 { font-size:1.25rem; } dialog.info h3 { font-size:0.9375rem; margin-bottom:4px; } dialog.info ul { margin:0; padding-left:20px; font-size:0.875rem; }
+dialog.info { width:min(560px, calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overflow-wrap:anywhere; padding:0 20px 20px; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:20px; } dialog.info::backdrop { background:rgba(0,0,0,.55); } dialog.info h2 { font-size:1.25rem; } dialog.info h3 { font-size:0.9375rem; margin-bottom:4px; } dialog.info ul { margin:0; padding-inline-start:20px; font-size:0.875rem; }
 label { display:block; font-size:0.8125rem; color:var(--muted); margin:12px 0 5px; }
 input, select, button { font:inherit; color:inherit; }
 input, select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); min-width:0; }
@@ -147,7 +147,7 @@ textarea { width:100%; min-height:70px; padding:10px 12px; border:1px solid var(
 .reshead { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin:0 0 12px; font-size:0.8125rem; color:var(--muted); }
 .reshead select { width:auto; padding:6px 10px; } .reshead label { margin:0; display:flex; gap:6px; align-items:center; } .reshead input[type=checkbox] { width:auto; }
 .reshead[hidden], #more[hidden], #intro[hidden], #extHint[hidden] { display:none; }
-#cityInfo { margin:0 0 14px; font-size:0.875rem; overflow-wrap:anywhere; } #cityInfo summary { cursor:pointer; font-weight:600; } #cityInfo p { margin:8px 0 0; } #cityInfo h3 { margin:10px 0 0; font-size:0.875rem; } #cityInfo ul { margin:4px 0 0; padding-left:1.2em; }
+#cityInfo { margin:0 0 14px; font-size:0.875rem; overflow-wrap:anywhere; } #cityInfo summary { cursor:pointer; font-weight:600; } #cityInfo p { margin:8px 0 0; } #cityInfo h3 { margin:10px 0 0; font-size:0.875rem; } #cityInfo ul { margin:4px 0 0; padding-inline-start:1.2em; }
 .whatif { margin:0 0 14px; font-size:0.875rem; } .whatif b { font-weight:600; }
 .badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:-4px; }
 .badge { font-size:0.75rem; padding:2px 9px; border-radius:8px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:color-mix(in srgb, var(--accent) 65%, var(--text)); font-weight:600; }
@@ -214,7 +214,7 @@ form#f { border-radius:16px; padding:24px; box-shadow:var(--shadow); }
 .seg .cell:nth-child(even) { border-inline-start:1px solid var(--muted); }
 .seg .full { grid-column:1 / -1; border-top:0; border-radius:11px 11px 0 0; }
 .seg .cell:last-child { border-radius:0 0 11px 0; } .seg .cell:nth-last-child(2) { border-radius:0 0 0 11px; }
-.seg .full:not(:first-child) { border-top:1px solid var(--muted); border-left:0; border-radius:0 0 11px 11px; }
+.seg .full:not(:first-child) { border-top:1px solid var(--muted); border-inline-start:0; border-radius:0 0 11px 11px; }
 :root[data-theme="light"] .seg .full:not(:first-child) { border-top-color:#b0b0b0; }
 .seg .full ~ .cell:nth-last-child(2) { border-radius:0; }
 .seg label { margin:0; font-size:0.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
@@ -353,12 +353,12 @@ li.xrow { display:flex; gap:8px; align-items:center; justify-content:space-betwe
 :root[data-theme="light"] { --gs0:#257de0; --gs1:#f47230; --gs2:#00b894; --gs3:#f2a600; --gs4:#ee7fac; --gs5:#008a17; }
 .gs0 { --gs:var(--gs0); } .gs1 { --gs:var(--gs1); } .gs2 { --gs:var(--gs2); } .gs3 { --gs:var(--gs3); } .gs4 { --gs:var(--gs4); } .gs5 { --gs:var(--gs5); } .gsx { --gs:var(--dim); }
 .profilebar { display:flex; gap:2px; height:16px; border-radius:4px; overflow:hidden; } .profilebar span { flex-basis:0; background:var(--gs); }
-.profilekey { list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:0.875rem; } .swatch { display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:2px; background:var(--gs); }
+.profilekey { list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:0.875rem; } .swatch { display:inline-block; width:10px; height:10px; margin-inline-end:6px; border-radius:2px; background:var(--gs); }
 /* I-304: Glücksrad */
 .wheel-wrap{position:relative;width:180px;margin:12px auto}
 .wheel{width:180px;height:180px;border-radius:50%;border:3px solid currentColor}
 .wheel-pin{position:absolute;left:50%;top:-10px;transform:translateX(-50%);z-index:1}
-.wheel-list .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+.wheel-list .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px}
 /* I-305: Viertel-Bingo */
 .bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
 .bingo button{font:inherit;font-size:.82rem;min-height:84px;padding:6px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}
