@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Gruppen: Abstimmen, Quiz, Aufteilen
+- Viertel-Finder: Abstimmung über Viertel mit Daumen, Rangliste oder 10 Punkten; die Stimmen reisen im Link mit.
+- Neue Seite `/wahl`: mehrere Airbnb-Links sammeln, abstimmen und kommentieren, ohne Konto und ohne Server.
+- „5 Fragen statt Typ wählen“ und ein Gruppen-Profil als Balken.
+- Wenn kein Viertel allen gut passt: Vorschlag für zwei Unterkünfte nah beieinander (Split-Stay); bei gegensätzlichen Wünschen: Hälfte der Nächte hier, Hälfte dort.
+
 ### Shortlist, Highlights in der Nähe, Orte ohne Viertel
 - Plugin: „Link mit Top 5“ kopiert einen Link auf staymatch.pro/shortlist; die Liste steht nur im Link, ohne Server.
 - Plugin: Je Unterkunft die Entfernung zu Bar, Park/Strand und Sehenswürdigkeit des Viertels.
@@ -230,8 +236,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.
 - „Meine Reisen“: bis zu 10 Reisen im Browser speichern und wieder laden.
 - Budget-Schieberegler unter dem Budget-Feld.
-## [Unveröffentlicht] - 2026-12-26
-
 ### Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)
 - Backpacker: ein paar Punkte extra für Sehenswürdigkeiten ohne Eintritt und eine Hochschule im Umkreis.
 - Familien: Wasserspielplätze zählen bei Anreise von Juni bis August mehr.
@@ -241,8 +245,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 ### Plugin: deine Daten (R7-726, R7-728)
 - „Was ist gespeichert?“ zeigt auch Notizen, Reisedaten, Wünsche und Einstellungen in Klartext.
 - „diese reise“ löschen lässt Preisverlauf und Besuchsstand anderer Reisen stehen.
-## [Unveröffentlicht] - 2026-12-26
-
 ### Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)
 - Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.
 - Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.

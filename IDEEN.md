@@ -269,20 +269,20 @@ Ideen dazu:
 223. 🟠 `vercel.ts` mit Headers und Rewrites. (S)
 224. 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S)
 225. [x] 🟠 Lighthouse-Check in CI. (S) Status: erledigt, bereits auf main (.github/workflows/audit.yml fährt Lighthouse wöchentlich und von Hand gegen die Live-Seite, ohne PRs zu blockieren; siehe auch #518) [dc-task:3080862957]
-226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S)
-227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S)
-228. 🟠 graphify-Graph für das Repo, sobald es wächst. (S)
+226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S) [x] Status: PR; Mermaid-Diagramm im Abschnitt „Architektur“. [dc-task:2081143010]
+227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S) [x] Status: PR; THIRD_PARTY.md, Abschnitt „Weitergabe von Daten“. [dc-task:2922946429]
+228. 🟠 graphify-Graph für das Repo, sobald es wächst. (S) [rejected: Ein eingecheckter, erzeugter Graph veraltet mit jedem Merge und erzeugt bei vielen parallelen PRs Konflikte. Wer ihn braucht, erzeugt ihn lokal; das Architekturbild steht in KONZEPT.md.] [dc-task:1030025777]
 
 ## 9. Features für die Gruppe 👯
 
 229. ✅ 🟢 **Gruppen-Link:** Jeder öffnet den Link und stellt seine Vorlieben selbst ein. (M) Status: PR, bereits auf main (`#p=`-Wunsch-Links in web/gruppe.js, zusammengeführt ohne Server) [dc-task:2905479099]
-230. 🟢 Live-Abstimmung über Viertel (Daumen, Ranking, Punkte verteilen). (M)
-231. 🟢 Abstimmung über Unterkünfte mit Kommentaren. (M)
-232. 🟢 Persönlichkeits-Quiz (5 Fragen) statt Typ wählen: „Freitag 23 Uhr bist du …“ (S)
-233. 🟢 Gruppen-Profil als Grafik („Eure Gruppe ist 40 % Party, 40 % Chill, 20 % Kultur“). (S)
-234. 🟢 Konflikt-Anzeige: „Lena und Jonas wollen Gegensätzliches – Kompromiss-Viertel: Gràcia“. (S)
-235. 🟢 „Split-Stay“: zwei Unterkünfte in zwei Vierteln nah beieinander, wenn kein Kompromiss gut ist. (M)
-236. 🟢 „Hälfte-Hälfte“: 2 Nächte im Party-Viertel, 2 im ruhigen. (M)
+230. 🟢 Live-Abstimmung über Viertel (Daumen, Ranking, Punkte verteilen). (M) [x] Status: PR; Daumen, Rangliste und 10 Punkte unter den Ergebnissen, Stimmen reisen per Link (ohne Server, daher kein Abgleich in Echtzeit zwischen Geräten). [dc-task:1836175830]
+231. 🟢 Abstimmung über Unterkünfte mit Kommentaren. (M) [x] Status: PR; neue Seite /wahl: mehrere Airbnb-Links, 👍/👎 und Kommentare, alles per Link ohne Server. [dc-task:1853166786]
+232. 🟢 Persönlichkeits-Quiz (5 Fragen) statt Typ wählen: „Freitag 23 Uhr bist du …“ (S) [x] Status: PR; „5 Fragen statt Typ wählen“ unter den Personen, setzt Typ und Mischtyp. [dc-task:3150721535]
+233. 🟢 Gruppen-Profil als Grafik („Eure Gruppe ist 40 % Party, 40 % Chill, 20 % Kultur“). (S) [x] Status: PR; Balken mit Legende über den Ergebnissen ab zwei Personen. [dc-task:2683939111]
+234. 🟢 Konflikt-Anzeige: „Lena und Jonas wollen Gegensätzliches – Kompromiss-Viertel: Gràcia“. (S) [x] Schon auf main: Kasten „Gegenspieler“ in web/app-more.js (R5-160) nennt das gegensätzliche Paar und das Kompromiss-Viertel, dazu die Konfliktliste (groupConflicts) in app-extra.js. [dc-task:2145467381]
+235. 🟢 „Split-Stay“: zwei Unterkünfte in zwei Vierteln nah beieinander, wenn kein Kompromiss gut ist. (M) [x] Status: PR; Vorschlag unter den Ergebnissen, wenn kein Viertel allen gut passt (höchstens 1,5 km auseinander). [dc-task:4085366033]
+236. 🟢 „Hälfte-Hälfte“: 2 Nächte im Party-Viertel, 2 im ruhigen. (M) [x] Status: PR; bei gegensätzlichen Wünschen je ein Viertel für eine Hälfte der Nächte, mit eigenen Airbnb-Links. [dc-task:1682574057]
 237. [x] 🟢 Kosten fair aufteilen: größeres Zimmer zahlt mehr (Zimmer-Auktion/„Rent Divider“). (M) Status: PR, Seite /planen: Aufteilung nach Zimmergröße oder neidfreie Zimmer-Auktion [dc-task:2264555562]
 238. [x] 🟢 Zimmer-Verteilung: wer schläft wo (Schnarcher, Paare, Frühaufsteher). (S) Status: PR, Seite /planen: Vorschlag aus Schlafplätzen, Schnarchen, leichtem Schlaf, Rhythmus und Paaren [dc-task:0299479412]
 239. [x] 🟢 Splitwise-Export oder eigene Kostenliste. (M) Status: PR, Seite /planen: Kostenliste mit Ausgleich und CSV im Splitwise-Format [dc-task:1731892565]
