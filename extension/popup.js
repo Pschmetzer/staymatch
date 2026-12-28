@@ -95,7 +95,7 @@ for (const id of ['potTotal', 'potNights', 'potFrom']) $(id).onchange = async ()
 function profile(all) {
   const prof = extraKeys.quick?.profile; // R7-597: Geschmack des gewählten Wunsch-Profils
   const items = window.StayMatchRank.tasteItemsFor(all, prof);
-  const liked = items.filter(i => i.vote === 1);
+  const liked = items.filter(i => window.StayMatchRank.tasteVote(i) === 1);
   // Dieselben Eingaben wie die Wertung: mit der Liste eines Partners, ohne gestrichene Orte
   const gone = new Set((extraKeys.tasteIgnore || []).map(x => String(x).toLowerCase()));
   const basis = window.StayMatchRank.mergeTaste(all, extraKeys.partnerTaste?.items).map(i => gone.has(String(i.locality || '').toLowerCase()) ? { ...i, locality: null } : i);
@@ -127,6 +127,28 @@ function profile(all) {
     places.length ? [t('popup.places'), ...places.flatMap((p, i) => [i ? ', ' : '', p, h('button', { title: t('popup.dropTitle', { p }), 'aria-label': t('popup.dropAria', { p }), onclick: drop(p) }, '✕')])] : null,
     ign.size ? h('div', { class: 'muted' }, t('popup.struck', { list: [...ign].join(', ') }), h('button', { onclick: async () => { await chrome.storage.local.set({ tasteIgnore: [] }); extraKeys.tasteIgnore = []; render(); } }, t('popup.reset'))) : null,
     off.length ? h('div', { class: 'muted' }, t('popup.struck', { list: off.map(k => t('popup.fact.' + k)).join(', ') }), h('button', { onclick: () => setOff([]) }, t('popup.reset'))) : null];
+}
+
+// R5-178: nach der Abreise einmal fragen, ob der Passt-Wert stimmte; Antwort bleibt lokal und zählt fürs Geschmacksprofil
+const FITS = [[1, 'popup.retro.yes'], [0, 'popup.retro.partly'], [-1, 'popup.retro.no']];
+const pendingRetro = items => items.filter(i => !i.retro && DATE.test(i.booked?.checkout || '') && i.booked.checkout <= I.localDay())
+  .sort((a, b) => b.booked.checkout.localeCompare(a.booked.checkout));
+function renderRetro(items) {
+  const i = pendingRetro(items)[0];
+  $('retro').hidden = !i;
+  if (!i) return $('retro').replaceChildren();
+  const answer = fit => async () => {
+    const retro = { fit, at: Date.now(), ...(i.booked.score != null ? { score: i.booked.score } : {}) };
+    try { await chrome.storage.local.set({ ['l:' + i.id]: { ...i, retro } }); } catch { $('retroInfo').textContent = t('popup.notPossible'); return; }
+    listings[i.id] = { ...i, retro };
+    render();
+    $('retroInfo').textContent = t('popup.retro.saved');
+    ($('retro').querySelector('button') || $('tab-' + tab)).focus();
+  };
+  const title = i.title || t('popup.stay');
+  $('retro').replaceChildren(
+    h('b', { id: 'retroQ' }, i.booked.score != null ? t('popup.retro.askScore', { title, n: i.booked.score }) : t('popup.retro.ask', { title })),
+    h('div', { role: 'group', 'aria-labelledby': 'retroQ' }, FITS.map(([fit, key]) => h('button', { class: 'lnk', 'data-fit': fit, onclick: answer(fit) }, t(key)))));
 }
 
 // R7: gemerkte Reisedaten an den Link hängen (Preis und Verfügbarkeit gleich sichtbar), nur gültige, nicht vergangene Daten
@@ -227,6 +249,8 @@ function itemLink(i) {
       priceLine(i),
       i.vote === 1 && i.priceDrop ? h('div', { class: 'drop' }, h('span', { 'aria-hidden': 'true' }, '📉 '), t('popup.priceDrop', { from: window.StayMatchRank.money(i.priceDrop.from, i.priceDrop.c), to: window.StayMatchRank.money(i.priceDrop.to, i.priceDrop.c), d: I18n.date(i.priceDrop.t, { day: '2-digit', month: '2-digit' }) })) : null,
       i.lastSeen && Date.now() - i.lastSeen > STALE_MS && i.pricePerNight ? h('div', { class: 'muted warn' }, t('popup.stale', { d: I18n.date(i.lastSeen, { day: '2-digit', month: '2-digit' }) })) : null,
+      i.retro ? h('div', { class: 'muted' }, t('popup.retro.was', { a: t(FITS.find(([v]) => v === i.retro.fit)?.[1] || 'popup.retro.partly') })) : null,
+      i.finalPrice ? h('div', { class: 'muted' }, t('popup.final', { p: window.StayMatchRank.money(i.finalPrice.total, i.finalPrice.currency || i.currency), a: I18n.date(i.finalPrice.checkin, { timeZone: 'UTC' }), b: I18n.date(i.finalPrice.checkout, { timeZone: 'UTC' }) })) : null,
       i.hints?.length ? h('div', { class: 'muted' }, warnText(i.hints.slice(0, 4).map(window.StayMatchHints.hintLabel).join(' · '))) : null,
       i.tags?.length ? h('div', { class: 'muted' }, i.tags.map(g => (Array.isArray(i.aiTags) && i.aiTags.includes(g) ? '🤖 ' : '🏷 ') + g).join(' · ')) : null,
       i.note ? h('div', { class: 'muted' }, '📝 ' + i.note) : null));
@@ -372,6 +396,8 @@ function render() {
   $('pageStatus').textContent = extraKeys.settings?.overlayOff ? t('popup.overlayOff') : pageStatusText(extraKeys.pageStatus);
   const items = Object.values(listings).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   $('profile').replaceChildren(h('span', {}, profile(items)));
+  $('retroInfo').textContent = '';
+  renderRetro(items);
   const chain = X?.chainNotes?.(items) || [];
   $('tripChain').replaceChildren(...chain.map(x => h('div', { class: 'warn' }, warnText('⚠️ ' + x))));
   renderPartner(items);

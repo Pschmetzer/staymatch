@@ -220,6 +220,9 @@
     if (left()) return;
     const recent = old && old.visits !== 0 && Date.now() - (old.visitAt || old.lastSeen) < C.VISIT_WINDOW_MS; // Reload ≠ neuer Besuch; visits 0: nur im Suchpanel bewertet
     const { _readOk, _missing, reviewTexts, allTexts, descText, rulesText, pageText, photos, ...data } = roomData(id);
+    // R5-176: Endpreis inkl. Gebühren nur mit Reisedaten merken, sonst ließe er sich keiner Suche zuordnen
+    const trip0 = P.searchParams(location.href);
+    if (data.stayTotal && trip0.checkin && trip0.checkout) data.finalPrice = { total: data.stayTotal, currency: data.currency || null, checkin: trip0.checkin, checkout: trip0.checkout, guests: trip0.guests || null, at: Date.now() };
     if (reviewTexts.length) roomTexts.set(id, reviewTexts);
     if (allTexts.length) roomAllTexts.set(id, allTexts);
     if (descText) roomDescs.set(id, descText);
@@ -784,7 +787,7 @@
     const more = [...wishHit, ...notes.plus.map(x => '👍 ' + x), ...mem.plus.map(x => '👍 ' + x), ...notes.info, ...mem.info, ...rv.info];
     const booked = item.booked;
     const setBooked = async () => {
-      const b = booked ? null : { at: Date.now(), checkin: sp.checkin || null, checkout: sp.checkout || null, nights, people: ctx.people || null, total, currency: item.currency || null,
+      const b = booked ? null : { at: Date.now(), score: fs?.score ?? null, checkin: sp.checkin || null, checkout: sp.checkout || null, nights, people: ctx.people || null, total, currency: item.currency || null,
         why: (fs?.why || []).slice(0, 3), cancel: item.cancellation?.kind === 'free' ? item.cancellation.until || 'ja' : null }; // Entscheidungsnotiz: die drei Hauptgründe aus der Suche
       clearTimeout(roomTimers.get(item.id)); roomTimers.delete(item.id);
       roomPanel(await save(item.id, { booked: b, note: note.value }), area, ctx);

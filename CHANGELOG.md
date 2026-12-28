@@ -4,6 +4,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Plugin: Endpreis, neue Hinweise, Rückblick; Pressekit (R5-176 bis R5-182)
+- Plugin: Die Suchseite lädt wieder. Ein doppelt vergebener Name hatte das ganze Such-Panel lahmgelegt.
+- Plugin: Den Endpreis inklusive Gebühren von der Unterkunftsseite merkt sich StayMatch und zeigt ihn in der Suche, sonst „Endpreis auf Detailseite prüfen“.
+- Plugin: Neue Hinweise aus Bewertungen zu Straße, Nachtclub, spätem Check-in und Parkplatz, in sieben Sprachen.
+- Plugin: Nach der Reise fragt das Popup „Stimmte der Passt-Wert?“. Die Antwort bleibt lokal und zählt für deinen Geschmack.
+- Website: Pressekit (deutsch und englisch) und eigene Vorschaubilder je Stadt.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Auto, Lärm und Anreise (R7-622 bis R7-630)
 - Viertel-Finder: Hinweis zum Leitungswasser je Land; der Sonntags-Hinweis richtet sich jetzt nach dem Land.
 - Viertel-Finder: Haken „Umweltzone und ZTL für Autofahrer“ zeigt Zonen aus OpenStreetMap und nennt betroffene Viertel.

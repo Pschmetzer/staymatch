@@ -223,22 +223,22 @@ Plugin
 - [x] R5-173 🟢 Popup: zwei Merkzettel-Einträge vergleichen, Filter nach Tag, Mini-Karte der Pins ohne Kacheln (SVG). [dc-task:3632963608] Status: PR. Vergleich zweier „Gefällt mir“-Einträge und SVG-Lageskizze im Popup; den Etikett-Filter gab es schon.
 - [x] R5-174 🟢 Popup-Knopf „Seite prüfen“ mit Ampel je Feld (Preis, Sterne, Betten, Koordinaten) und lokale Parser-Gesundheit (Zähler über Tage, Warnung bei Einbruch, kein Versand). [dc-task:2019520056] Status: PR. „Seite prüfen“ zeigt die zuletzt gelesene Seite (ohne neue Rechte), dazu Zähler über 14 Tage mit Warnung bei Einbruch.
 - [x] R5-175 🟢 Panel: kompakter Modus (Mini-Leiste „Top 1: 87 · 54 €/Pers.“), Gründe zeigen („12 von 40 ausgeschlossen, weil …“), „Zweite Chance“-Liste für 👎 nach 14 Tagen, Dealbreaker als harter Ausschluss. [dc-task:0923860194] Status: PR. Mini-Leiste im eingeklappten Panel, Ausschlussgründe, „Zweite Chance“, Dealbreaker je gewähltem Wunsch (nur nachweislich Verfehltes schließt aus).
-- R5-176 🟢 Endpreis inklusive Gebühren aus dem Buchungsbereich lesen und für Shortlist-Einträge speichern, in der Suche „Endpreis auf Detailseite prüfen“.
-- R5-177 🟢 Mehr Hinweiskategorien (Straße, Nachtclub, Heizung, Check-in spät, Parkplatz) und Hinweise in Fremdsprachen.
-- R5-178 🟢 Rückblick nach der Reise („Stimmte der Score?“), lokal gespeichert, speist das Geschmacksprofil.
+- [x] R5-176 🟢 Endpreis inklusive Gebühren aus dem Buchungsbereich lesen und für Shortlist-Einträge speichern, in der Suche „Endpreis auf Detailseite prüfen“. [dc-task:3064858660] Status: PR. Ob die Zeile im Buchungsbereich auf echtem Airbnb den Endpreis nennt, ist nicht live geprüft.
+- [x] R5-177 🟢 Mehr Hinweiskategorien (Straße, Nachtclub, Heizung, Check-in spät, Parkplatz) und Hinweise in Fremdsprachen. [dc-task:2558067778] Status: PR. Neu: Straße, Nachtclub, Check-in spät, Parkplatz (DE, EN, FR, ES, IT, NL, PL); Heizung gab es schon.
+- [x] R5-178 🟢 Rückblick nach der Reise („Stimmte der Score?“), lokal gespeichert, speist das Geschmacksprofil. [dc-task:3664729218] Status: PR.
 
 ## M. Wachstum, Geschäft, Marketing 📈
 
-- R5-179 🟢 Open Source: Labels `good first issue` und `help wanted`, Vorlage „Stadt vorschlagen“, Discussions, `docs/ADDING-A-COUNTRY.md` und `docs/ADDING-A-PORTAL.md`, Firefox-Port als Einstiegsprojekt für Externe, `CODEOWNERS` für Manifest, CSP und PRIVACY, CodeQL.
-- R5-180 🟢 i18n zuerst für Plugin-Store: `_locales/de|en` für Name und Beschreibung, dann Wörterbuch als JSON je Sprache, CI-Check auf fehlende Schlüssel. Hinweiswörter und Zahlenformate je Sprache testen.
+- [x] R5-179 🟢 Open Source: Labels `good first issue` und `help wanted`, Vorlage „Stadt vorschlagen“, Discussions, `docs/ADDING-A-COUNTRY.md` und `docs/ADDING-A-PORTAL.md`, Firefox-Port als Einstiegsprojekt für Externe, `CODEOWNERS` für Manifest, CSP und PRIVACY, CodeQL. [dc-task:0969223130] Status: PR. Labels und Vorlage „Stadt vorschlagen“ gab es schon; neu: die beiden Anleitungen, Firefox als Einstiegsprojekt, CODEOWNERS, CodeQL. Offen beim Betreiber: Discussions in den Repo-Einstellungen einschalten.
+- [x] R5-180 🟢 i18n zuerst für Plugin-Store: `_locales/de|en` für Name und Beschreibung, dann Wörterbuch als JSON je Sprache, CI-Check auf fehlende Schlüssel. Hinweiswörter und Zahlenformate je Sprache testen. [dc-task:1772045432] Status: PR. `_locales/de|en`, Wörterbücher de/en, CI-Check auf fehlende Schlüssel und Tests der Hinweiswörter gab es schon; neu: Test der Zahlenformate je Sprache. [rejected: Wörterbuch als JSON je Sprache; Content-Skripte könnten JSON nur asynchron laden, strings.js prüft die CI schon auf fehlende Schlüssel]
 - R5-181 ✅ (Status: PR; nur Ideenliste, nichts zu bauen) 🟢 Monetarisierung ohne Konflikt mit „kein Tracking“: Spendenhinweis, Preisalarm als einmalige Lizenz, Widget für Reiseblogger, Viertel-Daten als Dienst (ODbL verlangt offene Daten). Jede Affiliate-Idee setzt vorher die Anpassung von `PRIVACY.md`, STORE und Impressum voraus, und eine Rechtsprüfung der Airbnb-Bedingungen.
-- R5-182 🟢 Launch-Plan als Datei (Reihenfolge: Chrome Web Store, Product Hunt, Reddit, Show HN), Pressekit-Seite, Demo-GIF mit klar als „Beispiel“ markierten Daten, OG-Bilder je Stadt aus `scripts/og/og.html`.
+- [x] R5-182 🟢 Launch-Plan als Datei (Reihenfolge: Chrome Web Store, Product Hunt, Reddit, Show HN), Pressekit-Seite, Demo-GIF mit klar als „Beispiel“ markierten Daten, OG-Bilder je Stadt aus `scripts/og/og.html`. [dc-task:0282169323] Status: PR. Das Demo-Video auf einer Beispielseite gab es schon; neu: `docs/LAUNCH.md`, Pressekit (DE/EN), Vorschaukarten je Stadt und Sprache.
 
 ---
 
 ## Reihenfolge, die ich vorschlage
 
-1. **Zuerst (klein, hohe Wirkung):** R5-1, R5-2, R5-3, R5-4 (Sicherheit), R5-9 und R5-10 (falscher Datenschutztext, Rechtslinks), R5-132 (Release ohne DOM-Tests), R5-26 (Rom).
-2. **Danach:** R5-99 bis R5-102 (fertigen Parser verdrahten, Währung, Gästezahl, `buildTaste`), R5-41 (Tram), R5-32 bis R5-38 (Fehlauszeichnungen), R5-64 (Kontrast).
-3. **Vor dem Store-Einreichen:** R5-20, R5-130, R5-131, R5-7, R5-19.
+1. **Zuerst (klein, hohe Wirkung):** R5-1, R5-2, R5-3, R5-4 (Sicherheit), R5-9 und R5-10 (falscher Datenschutztext, Rechtslinks), R5-132 (Release ohne DOM-Tests), R5-26 (Rom). [x] [dc-task:2342203853] Alle Punkte waren schon auf main.
+2. **Danach:** R5-99 bis R5-102 (fertigen Parser verdrahten, Währung, Gästezahl, `buildTaste`), R5-41 (Tram), R5-32 bis R5-38 (Fehlauszeichnungen), R5-64 (Kontrast). [x] [dc-task:1823999422] Alle Punkte waren schon auf main.
+3. **Vor dem Store-Einreichen:** R5-20, R5-130, R5-131, R5-7, R5-19. [x] [dc-task:2633152055] Schon auf main; R5-20 bleibt abgelehnt, bis der Betreiber eine Kontaktadresse liefert.
 4. **Später:** Features (L), Stadtseiten (R5-166), weitere Städte (R5-157).

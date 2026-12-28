@@ -41,7 +41,15 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Gruppe und Wertung (IDEEN 634 bis 643)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: Endpreis, neue Hinweise, Rückblick; Pressekit (R5-176 bis R5-182)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Die Suchseite lädt wieder. Ein doppelt vergebener Name hatte das ganze Such-Panel lahmgelegt.&lt;/li&gt;
+&lt;li&gt;Plugin: Den Endpreis inklusive Gebühren von der Unterkunftsseite merkt sich StayMatch und zeigt ihn in der Suche, sonst „Endpreis auf Detailseite prüfen“.&lt;/li&gt;
+&lt;li&gt;Plugin: Neue Hinweise aus Bewertungen zu Straße, Nachtclub, spätem Check-in und Parkplatz, in sieben Sprachen.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach der Reise fragt das Popup „Stimmte der Passt-Wert?“. Die Antwort bleibt lokal und zählt für deinen Geschmack.&lt;/li&gt;
+&lt;li&gt;Website: Pressekit (deutsch und englisch) und eigene Vorschaubilder je Stadt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Gruppe und Wertung (IDEEN 634 bis 643)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Mitreisende können „vielleicht dabei“ sein (zählen halb) oder ein Paar (ein Profil, zwei Gäste).&lt;/li&gt;
 &lt;li&gt;Bars und Clubs zählen bei Reisen unter der Woche weniger.&lt;/li&gt;
@@ -433,8 +441,14 @@
 &lt;li&gt;Mitreisende bekommen auf Wunsch ein Emoji als Avatar und lassen sich per Ziehen oder Pfeiltasten sortieren.&lt;/li&gt;
 &lt;li&gt;„Meine Reisen“: bis zu 10 Reisen im Browser speichern und wieder laden.&lt;/li&gt;
 &lt;li&gt;Budget-Schieberegler unter dem Budget-Feld.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Viertel-Finder: Studierende, Familien, lange Reisen (R7-722 bis R7-725)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Backpacker: ein paar Punkte extra für Sehenswürdigkeiten ohne Eintritt und eine Hochschule im Umkreis.&lt;/li&gt;
 &lt;li&gt;Familien: Wasserspielplätze zählen bei Anreise von Juni bis August mehr.&lt;/li&gt;
@@ -445,21 +459,44 @@
 &lt;ul&gt;
 &lt;li&gt;„Was ist gespeichert?“ zeigt auch Notizen, Reisedaten, Wünsche und Einstellungen in Klartext.&lt;/li&gt;
 &lt;li&gt;„diese reise“ löschen lässt Preisverlauf und Besuchsstand anderer Reisen stehen.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Unterkunftsseite, Sterne und Gruppen-Abstimmung (IDEEN 178–182, 187–189)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Knopf im Popup blendet das Panel auf der Seite wieder ein.&lt;/li&gt;
 &lt;li&gt;Plugin: Ein-Klick-Etiketten „Balkon“, „Pool“, „zu weit weg“ und 1–5 Sterne je Unterkunft.&lt;/li&gt;
 &lt;li&gt;Gruppen-Abstimmung: Link aus dem Plugin auf staymatch.pro/abstimmung, jede Person stimmt ab, ohne Server.&lt;/li&gt;
 &lt;li&gt;Plugin: Ausstattungs-Zeile, Antwortrate und „Gastgeber seit“; in wie vielen Bewertungen ein Mangel steht.&lt;/li&gt;
 &lt;li&gt;Plugin: Neuere Bewertungen zählen mehr. Behoben: „Mai 2026“ im Kopf einer Bewertung verneinte die nächste Zeile.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Viertel-Wertung genauer&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Kleine Orte: Eine einzelne Bar gibt nicht mehr volle Punkte, jede Kategorie hat eine absolute Schwelle.&lt;/li&gt;
 &lt;li&gt;Mischtyp mit wählbarem Anteil (z. B. 60 % Party, 40 % Sightseeing).&lt;/li&gt;
 &lt;li&gt;In Barcelona, Málaga und Palma zählen Strände stärker. Sehenswürdigkeiten mit Wikidata-Eintrag zählen etwas mehr.&lt;/li&gt;
 &lt;li&gt;Vorbereitet für die nächste Datenauffrischung: Parks nach Fläche, Lärm durch Hauptstraßen und Gleise, lange geöffnete Bars, Bekanntheit nach Wikidata-Sitelinks.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Spiele auf der Suchseite (R7-651 bis R7-653)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: „Preise raten“ deckt die Seite ab, du tippst Nachtpreise und siehst die Abweichung.&lt;/li&gt;
+&lt;li&gt;Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.&lt;/li&gt;
+&lt;li&gt;Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: mehr über jedes Viertel (R7-712 bis R7-720)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Zeilen zu Sonntagsöffnung, Restaurants nach 22 Uhr, Discountern, Fußgängerzonen und Plätzen; der Markt nennt den Öffnungstag an euren Tagen. Bei vorab geladenen Städten erscheinen die meisten erst nach dem nächsten Datenabruf.&lt;/li&gt;
+&lt;li&gt;Mit importierten eigenen Orten lässt sich nach „Nah an deinen Orten“ sortieren.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Übersetzen und Lesehilfen auf dem Gerät (R7-681, R7-684 bis R7-690)&lt;/h3&gt;
 &lt;ul&gt;

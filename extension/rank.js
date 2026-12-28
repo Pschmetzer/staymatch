@@ -312,11 +312,14 @@
 
   // Geschmacksprofil aus bewerteten Unterkünften. Median statt Minimum (ein 👍 bei 4,2 senkt sonst alles).
   // items: [{ vote, rating, locality, pricePerNight, currency }]. Profil je Währung.
+  // R5-178: der Rückblick nach der Reise wiegt mehr als die Stimme davor („teils“ ändert nichts)
+  const tasteVote = i => i.retro?.fit === 1 || i.retro?.fit === -1 ? i.retro.fit : i.vote;
   // R7-597: jedes Wunsch-Profil hat eigenen Geschmack. Stimmen ohne Profil zählen in allen.
   const tasteItemsFor = (items, profile) => (items || []).filter(i => !profile || !i.tasteProfile || i.tasteProfile === profile);
   function buildTaste(all, profile) {
     const items = tasteItemsFor(all, profile);
-    const liked = (items || []).filter(i => i.vote === 1);
+    const rated = (items || []).map(i => i.retro ? { ...i, vote: tasteVote(i) } : i);
+    const liked = rated.filter(i => i.vote === 1);
     if (!liked.length) return null;
     const mr = median(liked.map(i => i.rating).filter(Boolean));
     return {
@@ -325,7 +328,7 @@
       minRating: mr != null ? mr - 0.05 : null,
       localities: [...new Set(liked.map(i => i.locality).filter(Boolean))],
       ...kindProfile(liked),
-      ...dislikeProfile(items, liked),
+      ...dislikeProfile(rated, liked),
     };
   }
 
@@ -442,7 +445,7 @@
   const reviewWish = (key, keys) => { const a = [null, keys]; Object.defineProperty(a, 0, { get: () => t(key), enumerable: true }); return a; };
   // R7-112: je Wunsch die Kennungen der Warnungen aus hints.js (unabhängig von der Sprache)
   const REVIEW_WISHES = {
-    quiet: reviewWish('rank.rw.quiet', ['laut', 'thinwalls', 'Baustelle', 'earplugs', 'ruhig', 'Klimaanlage laut']),
+    quiet: reviewWish('rank.rw.quiet', ['laut', 'street', 'nightclub', 'thinwalls', 'Baustelle', 'earplugs', 'ruhig', 'Klimaanlage laut']),
     clean: reviewWish('rank.rw.clean', ['schmutzig', 'sauber', 'Geruch/Feuchtigkeit']),
     wifi: reviewWish('rank.rw.wifi', ['WLAN', 'WLAN defekt']),
     aircon: reviewWish('rank.rw.aircon', ['noac', 'Klimaanlage laut']),
@@ -1081,6 +1084,6 @@
   root.StayMatchRank = {
     convertCurrency,
     rankListings, pagePricesOf, cleanTweak, applyPriceFixes, scoreListing, areaFor, outsideAreas, borderText, ratingScore, experiencedHost, isScamWarning, bayesStars, PRICE_OK, priceScore, bedScore, couplesGap, tasteScore, WEIGHTS, WISHES, wishScore, luxuryInfo, hotelInfo, titleStars, reviewConflicts, REVIEW_WISHES,
-    weightsFor, buildTaste, dropTaste, learnedKinds, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, potBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, unfitShort, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
+    weightsFor, buildTaste, dropTaste, learnedKinds, tasteVote, tasteItemsFor, partnerItems, mergeTaste, tasteDiff, topKind, tripFits, searchPlaces, effectiveBudget, potBudget, feeShareOf, realSleeps, decisionQuestions, resolvePeople, tripTotal, perNight, fakeReviewHint, reviewDupStats, filterListings, unfitShort, compareRows, scoreLevel, scoreWord, fewPhotos, shareText, normalizePrices, normCur, money, isTrusted, badgeLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
