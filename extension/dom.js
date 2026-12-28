@@ -13,7 +13,8 @@
       else e.setAttribute(k, v);
     }
     for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+    if (tag === 'a' && attrs.target === '_blank') e.addEventListener('click', () => { e.target = (root.StayMatchDom.linkTarget || (() => '_blank'))(e.href); });
     return e;
   }
-  root.StayMatchDom = { h };
+  root.StayMatchDom = { h, linkTarget: null };
 })(typeof window !== 'undefined' ? window : globalThis);

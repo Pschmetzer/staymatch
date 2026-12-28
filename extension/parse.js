@@ -19,13 +19,23 @@
   // R6-89: „kr“ sind drei Währungen. Die Domain sagt welche; auf anderen Domains bleibt es „kr“. Ungeprüft live:
   // ob airbnb.se/.no/.dk in fremder Anzeigewährung je „kr“ für eine andere Krone schreibt.
   const KRONE = { se: 'SEK', no: 'NOK', dk: 'DKK' };
-  const iso = c => (c === 'kr' && KRONE[String(root.location?.hostname || '').match(/(?:^|\.)airbnb\.(se|no|dk)$/)?.[1]]) || c;
+  // Ein bloßes „$“ ist auf airbnb.com.au und .ca die Landeswährung, außer direkt dahinter steht ein anderer Code („$150 USD“).
+  const DOLLAR = { 'com.au': 'A$', ca: 'CA$' }, DOLLAR_CODE = { USD: '$', AUD: 'A$', CAD: 'CA$', NZD: 'NZ$' };
+  const iso = (c, after = '') => {
+    const host = String(root.location?.hostname || '');
+    if (c === '$') return DOLLAR_CODE[after.match(/^[\s\u00a0]*(?:\d[\d.,\s\u00a0]*)?(USD|AUD|CAD|NZD)\b/)?.[1]] || DOLLAR[host.match(/(?:^|\.)airbnb\.(com\.au|ca)$/)?.[1]] || c;
+    return (c === 'kr' && KRONE[host.match(/(?:^|\.)airbnb\.(se|no|dk)$/)?.[1]]) || c;
+  };
   const CUR_RE = new RegExp(CUR);
   const AMT_CUR = new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`);
   // Wörter, die einen Gesamtpreis (statt Preis pro Nacht) anzeigen. Ungeprüft live: welche Wörter Airbnb je Sprache nutzt.
   const TOTAL_RE = /gesamt|insgesamt|total|totaal|totalt|totale|łącznie|razem|celkem|samlet|i alt|yhteensä|összesen|toplam|σύνολο|συνολικ/i;
 
   const NIGHT_RE = /pro nacht|per night|par nuit|por noche|por noite|a notte|per nacht|za noc|na noc|natt\b|pr\.? nat\b|per nat\b|\/ ?nat\b|\/ ?yö\b|gecelik|gece başına|ανά βράδυ|ανά νύχτα|\bnight\b|\bnacht\b|\bnuit\b|\bnoche\b|\bnotte\b/i; // R7: auch „$120 night“, „80 € Nacht“
+
+  // „500 € für 5 Nächte“ ist Airbnbs Gesamtpreis ohne das Wort „gesamt“; „pro Nacht“ in derselben Zeile hat Vorrang
+  const FOR_NIGHTS_RE = /(?<![\p{L}])(?:für|for|pour|por|per|voor|za)\s+\d+\s+(?:nächte|nacht|nights?|nuits?|noches?|noites?|notti|notte|nachten|noce|nocy)(?![\p{L}])/iu;
+  const PER_NIGHT_RE = /pro nacht|per night|par nuit|por noche|por noite|a notte|per nacht|za noc|na noc|\/ ?(?:nacht|night)/i;
 
   // R5-92: Monatspreis in der Preiszeile (lange Aufenthalte). Ein Monatsrabatt ist kein Monatspreis.
   const MONTH_RE = /pro monat|per month|\/ ?(?:monat|month|mois|mese|mes|mês|maand)(?![\p{L}])|monatlich(?!\p{L}| rabatt)|\bmonthly\b(?! (?:stay )?discount)|par mois|al mese|(?:por|al) mes(?![\p{L}])|por mês|per maand|miesięcznie|za miesiąc/iu;
@@ -49,7 +59,7 @@
   function currency(s) {
     const str = String(s || '');
     const c = str.match(AMT_CUR);
-    if (c) return iso(c[2] || c[3]);
+    if (c) return iso(c[2] || c[3], str.slice(c.index + c[0].length));
     const m = str.match(CUR_RE);
     // R7: „lei“, „kr“, „Ft“ sind auch normale Wörter: ohne Betrag nicht als Währung werten
     return m && !/^(?:lei|kr|Ft|Rp|Rs\.?)$/i.test(m[0]) ? m[0] : null;
@@ -110,10 +120,11 @@
   const HOST_RE = /superhost|superanfitri/i, HOST_ONLY = /^(?:superhost|superanfitri(?:ón|ona|ão|ã)?|superhôte)$/i;
   function cardBadges(card, lines) {
     const parts = lines.join(' | ').split(/[|·•]/).map(p => p.trim());
-    const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(e => e.innerText || '').join('\n');
+    const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(textOf).join('\n'); // IDEEN 353: gemerkt wie der übrige Kartentext
     return [(FAV_RE.test(inBadge) || parts.some(p => FAV_ONLY.test(p))) && BADGE_FAV, (HOST_RE.test(inBadge) || parts.some(p => HOST_ONLY.test(p))) && 'Superhost'].filter(Boolean);
   }
   // R6-7: Qualitäts-Kennzeichen auf der Karte, nur als ganze Zeile (Titel wie „Luxe Loft“ zählen nicht). Ungeprüft live.
+  /** @type {[RegExp, string][]} */
   const TIERS = [[/^(?:airbnb )?luxe$/i, 'Luxe'], [/^(?:airbnb )?plus$/i, 'Plus'], [/^(?:seltener fund|rare find)$/i, 'Seltener Fund']];
   const tierBadges = lines => TIERS.filter(([re]) => lines.some(l => re.test(l))).map(([, b]) => b);
   function normBadge(b) {
@@ -142,7 +153,7 @@
   // R5-80: bei Rabatten steht der durchgestrichene Preis vor dem aktuellen („896 € 702 €“): der niedrigere, spätere gilt
   function priceOf(line) {
     const str = String(line || '');
-    const all = [...str.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3]), i: m.index, e: m.index + m[0].length }));
+    const all = [...str.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3], str.slice(m.index + m[0].length)), i: m.index, e: m.index + m[0].length }));
     if (all.length >= 2 && !/urspr|originally|before|avant|antes|prima|oorspr|dawniej|pierwotnie|tidigare/i.test(str)) {
       const [a, b] = all;
       if (a.c === b.c && a.v > b.v && /^[\s ·•|,;/-]*$/.test(str.slice(a.e, b.i))) return { amount: b.v, currency: b.c, discounted: true };
@@ -235,7 +246,8 @@
       const lead = px.discounted ? both.nightPrice : firstV;
       return { totalPrice: px.amount, currency: cur, isTotal: lead === both.allTotal, priceWord: true, ...both, ...fees };
     }
-    return { totalPrice: px.amount, currency: cur, isTotal: TOTAL_RE.test(line), priceWord: TOTAL_RE.test(line) || NIGHT_RE.test(line), ...fees };
+    const total = TOTAL_RE.test(line) || (FOR_NIGHTS_RE.test(line) && !PER_NIGHT_RE.test(line));
+    return { totalPrice: px.amount, currency: cur, isTotal: total, priceWord: total || NIGHT_RE.test(line), ...fees };
   }
 
   // "Ferienwohnung in Gràcia" → "Gràcia"; nimmt die LETZTE Präposition ("Zimmer im Zentrum in Rom" → "Rom")
@@ -313,6 +325,18 @@
     } catch { return null; }
   }
 
+  // R7-501: Rabatte, die an die Reisedaten gebunden sind. Ohne badge (Kartenzeile, sonst auch Inseratsname) nur mit Rabatt-Wort.
+  // Ungeprüft live: wie Airbnb Plakette und Zeile nennt.
+  /** @type {[string, RegExp][]} */
+  const DEALS = [['lastMinute', /last[- _]?minute|kurzfristig\w*[- ]rabatt|dernière minute|última hora|ultimo minuto/i], ['earlyBird', /frühbucher|early[- _]?bird|réservation anticipée|reserva anticipada|prenotazione anticipata/i]];
+  const DEAL_WORD = /rabatt|angebot|discount|deal|offer|réduction|remise|descuento|oferta|sconto|offerta/i;
+  function dealKind(text, { badge = false } = {}) {
+    for (const line of String(text || '').split(/[\n·•|]/)) for (const [kind, re] of DEALS)
+      if (re.test(line) && (badge || (line.length < 60 && DEAL_WORD.test(line)))) return kind;
+    return null;
+  }
+
+  /** @returns {Listing[]} */
   function fromState(doc) {
     return stateResults(doc).map(r => {
       const id = decodeId(r.demandStayListing?.id);
@@ -325,8 +349,9 @@
       const coord = r.demandStayListing?.location?.coordinate;
       let rt = rating(r.avgRatingLocalized);
       if (rt.value == null) rt = ratingFromLabel(r.avgRatingA11yLabel); // R6-90: Rückfall
+      const deal = dealKind((r.badges || []).map(b => `${b?.text || ''}\n${b?.loggingContext?.badgeType || ''}`).join('\n'), { badge: true }) || dealKind(lines.join('\n'));
       return {
-        id, propertyId: r.propertyId || null,
+        id, propertyId: r.propertyId || null, ...(deal ? { deal } : {}),
         title: r.nameLocalized?.localizedStringWithTranslationPreference || r.subtitle || r.title || '',
         kind: r.title || '', locality: r.eyebrowLocation || null,
         rating: rt.value, reviewCount: rt.count, isNew: rt.value == null && isNewLabel(r.avgRatingLocalized),
@@ -346,10 +371,10 @@
   // R6-99: Karten-Selektoren an einer Stelle, je Feld mit Ersatz (erster Treffer gewinnt). Nur die jeweils ersten sind
   // aus dem bisherigen Code bekannt; die Ersatz-Selektoren sind ungeprüft live.
   const SELECTORS = {
-    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]'],
-    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]'],
-    title: ['[data-testid="listing-card-title"]', '[id^="title_"]'],
-    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]'],
+    card: ['[data-testid="card-container"]', '[itemprop="itemListElement"]', '[data-testid*="card-container"]'],
+    price: ['[data-testid="price-availability-row"]', '[data-testid*="price"]', '[data-testid*="Price"]'],
+    title: ['[data-testid="listing-card-title"]', '[id^="title_"]', '[data-testid*="card-title"]'],
+    name: ['[data-testid="listing-card-name"]', '[data-testid="listing-card-subtitle"]', '[id^="subtitle_"]', '[data-testid*="card-name"]'],
   };
   function cardNodes(doc) {
     const [known, ...others] = SELECTORS.card;
@@ -363,6 +388,7 @@
     return [];
   }
   // Text des ersten Selektors, der etwas Brauchbares liefert, sonst ''
+  /** @param {(x: string) => unknown} [ok] */
   function pick(card, key, ok = Boolean) {
     for (const sel of SELECTORS[key]) { const text = textOf(card.querySelector(sel)); if (text && ok(text)) return text; }
     return '';
@@ -439,6 +465,7 @@
     }
     return rt;
   }
+  /** @returns {Listing[]} */
   function fromCards(doc) {
     return cardEls(doc).map(card => {
       const a = card.querySelector('a[href*="/rooms/"]') || card.querySelector('a[href*="/luxury/listing/"]');
@@ -455,8 +482,10 @@
       const name = pick(card, 'name');
       const feeLines = lines.filter(l => l !== priceLine && l.length < 60 && feesIncluded(l) != null);
       const fee = feesIncluded([priceLine, ...feeLines].join('\n'));
+      const inBadge = [...(card.querySelectorAll?.('[data-testid*="badge"]') || [])].map(textOf).join('\n'); // IDEEN 353: gemerkt wie der übrige Kartentext
+      const deal = dealKind(inBadge, { badge: true }) || dealKind(lines.filter(l => l !== name && l !== kind).join('\n'));
       return {
-        id, title: name || kind, titleFallback: !name, // R7: Rückfall auf die Art zählt quality() als noTitle
+        ...(deal ? { deal } : {}), id, title: name || kind, titleFallback: !name, // R7: Rückfall auf die Art zählt quality() als noTitle
         discounted: !!px.discounted,
         kind, locality: localityFromTitle(kind),
         rating: rt.value, reviewCount: rt.count, isNew,
@@ -468,17 +497,19 @@
     }).filter(x => x.id);
   }
 
-  const PRICE_KEYS = ['totalPrice', 'currency', 'isTotal', 'priceWord', 'discounted', 'nightPrice', 'allTotal', 'feesIncluded', 'monthly'];
+  const PRICE_KEYS = ['totalPrice', 'currency', 'isTotal', 'priceWord', 'discounted', 'nightPrice', 'allTotal', 'feesIncluded', 'monthly', 'deal'];
   // Zusammenführen: State liefert Koordinaten/Details, DOM sagt, was gerade sichtbar ist.
   // Preis: Stimmt der DOM-Betrag mit dem State überein, gilt der State (er kennt "Gesamtpreis" sicher).
   // Weicht er ab (State veraltet, z. B. Seite 2 oder anderer Zeitraum), gilt der DOM-Betrag; "gesamt" nur,
   // wenn die Zeile selbst ein Gesamt- oder Nacht-Wort enthält, sonst bleibt die Einheit des States.
   // Ungeprüft live: ob die sichtbare Preiszeile überhaupt "gesamt" enthält.
+  /** @returns {Listing[]} */
   function parseSearch(doc) {
     const state = fromState(doc), cards = fromCards(doc);
     // R7: Listing-Id und propertyId sind zwei Id-Räume: getrennte Maps, Listing-Id zuerst
     const byId = new Map(), byProp = new Map();
     for (const s of state) { if (s.id) byId.set(s.id, s); if (s.propertyId) byProp.set(String(s.propertyId), s); }
+    /** @type {Listing[]} */
     const out = [];
     for (const c of cards) {
       const s = byId.get(c.id) || byProp.get(c.id);
@@ -490,6 +521,7 @@
       const KEEP_DOM = ['badges', 'pro', 'multiUnit'];
       const empty = v => v === false || (Array.isArray(v) && !v.length);
       const fromS = Object.fromEntries(Object.entries(s).filter(([k, v]) => v != null && v !== '' && !skip.includes(k) && !(KEEP_DOM.includes(k) && empty(v) && c[k] != null && !empty(c[k]))));
+      /** @type {Listing} */
       const merged = { ...c, ...fromS, id: c.id, source: 'state+dom', coordsMissing: s.lat == null || s.lon == null };
       // R6-21: Fotos beider Quellen zusammen (State zuerst, er kennt meist mehr)
       merged.images = photoList([...(s.images || []), ...(c.images || [])]);
@@ -530,7 +562,8 @@
     return d;
   }
   // R6-101: Welche Abschnitte der Unterkunftsseite sind lesbar? Ohne sie bleiben Hinweise stumm aus.
-  const ROOM_SECTIONS = { description: '[data-section-id*="DESCRIPTION"]', amenities: '[data-section-id*="AMENITIES"]', reviews: '[data-section-id*="REVIEWS"]' };
+  const section = name => `[data-section-id*="${name}"], [data-plugin-in-point-id*="${name}"]`; // Nr. 200: Ersatz ungeprüft live
+  const ROOM_SECTIONS = { description: section('DESCRIPTION'), amenities: section('AMENITIES'), reviews: section('REVIEWS') };
   function roomDiagnose(doc) {
     const found = Object.fromEntries(Object.entries(ROOM_SECTIONS).map(([k, sel]) => [k, [...doc.querySelectorAll(sel)].some(e => (e.innerText || '').trim())]));
     return { found, missing: Object.keys(found).filter(k => !found[k]) };
@@ -560,11 +593,12 @@
     return tx('parse.diag.nolink');
   }
 
+  /** @returns {SearchParams} */
   function searchParams(url) {
     const q = new URL(url).searchParams;
     const ci = q.get('checkin') || q.get('check_in'), co = q.get('checkout') || q.get('check_out');
     // R5-91: ungültiges Datum ergibt null statt NaN
-    const raw = ci && co ? Math.round((new Date(co) - new Date(ci)) / 864e5) : null;
+    const raw = ci && co ? Math.round((+new Date(co) - +new Date(ci)) / 864e5) : null;
     const nights = raw != null && isFinite(raw) ? Math.max(0, raw) : null;
     const n = k => +(q.get(k) || 0) || null;
     // R5-92: flexible Daten und Monatsmiete: Preise sind dann nicht je Nacht vergleichbar
@@ -585,6 +619,30 @@
   // ---- Textfunktionen für die Unterkunftsseite (reiner Text rein, Befund raus) ----
   const has = (t, re) => re.test(t);
 
+  // R7-645: Check-in-Fenster und späteste Abreise in Stunden (16.5 = 16:30); nur was in den Regeln steht
+  function stayTimes(t) {
+    const TIME = /(\d{1,2})(?:[:.h](\d{2}))?\s*(uhr|h|[ap]\.?\s?m\.?)?/.source;
+    const RANGE = /\s*(?:-|–|bis|to|and|und)\s*/.source;
+    const hour = (h, m, ap) => {
+      const x = String(ap || '').toLowerCase()[0];
+      const v = x === 'p' && +h < 12 ? +h + 12 : x === 'a' && +h === 12 ? 0 : +h;
+      return v <= 24 ? v + (+m || 0) / 60 : null;
+    };
+    const out = {};
+    // Uhrzeit darf in der nächsten Zeile stehen („Check-in:\n16:00“), dort aber nur nach „ab“, „bis“ und Ähnlichem
+    const GAP = /(?:[ \t]*:?[ \t]*\n[ \t]*(?:(?:ab|nach|von|bis|vor|after|from|before|by)[ \t]+)?|[^\d\n]{0,25})/.source;
+    const i = t.match(new RegExp(`(${/(?:check[- ]?in|anreise|arrivée|llegada)/.source}${GAP})${TIME}(?:${RANGE}${TIME})?`, 'i'));
+    if (i) {
+      const [, label, h1, m1, a1, h2, m2, a2] = i;
+      // „Check-in bis 22 Uhr“ nennt nur das Ende
+      if (h2) { out.checkinFrom = hour(h1, m1, a1 || a2); out.checkinUntil = hour(h2, m2, a2); }
+      else out[/(?<![\p{L}])(?:bis|before|until|by|vor|spätestens)[\s:]*$/iu.test(label) ? 'checkinUntil' : 'checkinFrom'] = hour(h1, m1, a1);
+    }
+    const o = t.match(new RegExp(/(?:check[- ]?out|abreise|départ|salida)/.source + GAP + TIME, 'i'));
+    if (o) out.checkoutBy = hour(o[1], o[2], o[3]);
+    return Object.fromEntries(Object.entries(out).filter(([, v]) => v != null));
+  }
+
   // Nr. 186/408 Hausregeln
   function houseRules(text) {
     const t = String(text || '');
@@ -592,6 +650,7 @@
     // R7: „10 pm to 8 am“ → 22 bis 8
     const h24 = (h, ap) => { const x = String(ap || '').toLowerCase()[0]; return x === 'p' && h < 12 ? h + 12 : x === 'a' && h === 12 ? 0 : h; };
     return {
+      ...stayTimes(t),
       noParties: has(t, /keine?\s+(?:partys?|feiern|veranstaltungen)|no (?:parties|events)|pas de (?:fêtes|soirées)|no (?:se permiten )?fiestas|vietato far feste/i),
       quietHours: q ? { from: h24(+q[1], q[3]), to: h24(+q[4], q[6]) } : has(t, /ruhezeit|quiet hours|heures de silence|horas de silencio|ore di silenzio/i) ? true : false,
       noSmoking: has(t, /nichtraucher|rauchen (?:ist )?(?:verboten|nicht erlaubt)|no smoking|non[- ]fumeur|prohibido fumar|vietato fumare/i),
@@ -600,15 +659,36 @@
     };
   }
 
+  // IDEEN 294: Check-in-Fenster aus den Hausregeln in Minuten ab Mitternacht ({ from, to }, je null wenn nicht genannt).
+  // Ohne „ab/bis“ zählt eine Zahl nur mit Minuten oder Uhr/am/pm, sonst träfe „Check-in: 2 Personen“.
+  const CI_TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?(?!\d)\s*(uhr|h(?![a-z])|[ap]\.?m\.?)?`;
+  const CI_WINDOW = new RegExp(String.raw`(?:check[- ]?in|einchecken|anreise)(?:[- ]?(?:zeit(?:en)?|time))?\s*:?\s*(ab|nach|from|after|zwischen|between|bis|before|until)?\s*${CI_TIME}(?:\s*(?:-|–|bis|to|and|und)\s*${CI_TIME})?`, 'i');
+  function checkinWindow(text) {
+    const m = String(text || '').match(CI_WINDOW);
+    if (!m) return null;
+    const [, word, h1, min1, u1, h2, min2, u2] = m;
+    if (!word && !min1 && !u1 && !h2) return null;
+    const at = (h, min, unit) => {
+      let x = +h;
+      const u = String(unit || '').toLowerCase()[0];
+      if (u === 'p' && x < 12) x += 12; else if (u === 'a' && x === 12) x = 0;
+      return x > 24 || +(min || 0) > 59 ? null : x * 60 + +(min || 0);
+    };
+    const a = at(h1, min1, u1 || (/^p/i.test(u2 || '') && +h1 < +h2 ? u2 : '')), b = h2 ? at(h2, min2, u2) : null;
+    if (a == null) return null;
+    if (/^(?:bis|before|until)$/i.test(word || '') && b == null) return { from: null, to: a };
+    return { from: a, to: b != null && b <= a ? b + 1440 : b };
+  }
+
   // R7: Preis im Buchungsbereich der Unterkunftsseite. Währung vorn oder hinten („$120 night“, „200 € pro Nacht“).
   // Nachtpreis = Betrag direkt vor dem Nacht-Wort (bei Rabatt steht der alte Preis davor), Gesamtpreis = Betrag am Gesamt-Wort.
-  const NIGHT_AFTER = /^\s*(?:\/\s*|pro\s+|per\s+|par\s+|por\s+|a\s+|ανά\s+|za\s+|na\s+)?(?:nacht|night|nuit|noche|noite|notte|noc|natt|nat|yö|gece|βράδυ|νύχτα)(?![\p{L}])/iu;
-  const TOTAL_WORDS = /(?:insgesamt|gesamt\w*|total|totaal|totalt|totale|łącznie|razem|celkem|i alt)/.source;
+  const NIGHT_AFTER = /^\s*(?:\/\s*|pro\s+|per\s+|par\s+|por\s+|a\s+|ανά\s+|za\s+|na\s+)?(?:nacht|night|nuit|noche|noite|notte|noc|natt|nat|yö|gecelik|gece|βράδυ|νύχτα)(?![\p{L}])/iu;
+  const TOTAL_WORDS = /(?:insgesamt|gesamt\w*|total|totaal|totalt|totale|łącznie|razem|celkem|i alt|yhteensä|összesen|toplam|σύνολο|συνολικ\p{L}*)/u.source;
   const TOTAL_AFTER = new RegExp(`^\\s*${TOTAL_WORDS}(?![\\p{L}])`, 'iu');
-  const TOTAL_BEFORE = new RegExp(`${TOTAL_WORDS}[^\\d\\n]{0,24}$`, 'i');
+  const TOTAL_BEFORE = new RegExp(`${TOTAL_WORDS}[^\\d\\n]{0,24}$`, 'iu');
   function bookPrice(text) {
     const t = String(text || '');
-    const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3]), i: m.index, e: m.index + m[0].length }));
+    const all = [...t.matchAll(new RegExp(`(${AMT})\\s*(${CUR})|(${CUR})\\s*(${AMT})`, 'g'))].map(m => ({ v: toNumber(m[1] || m[4]), c: iso(m[2] || m[3], t.slice(m.index + m[0].length)), i: m.index, e: m.index + m[0].length }));
     let night = null, total = null;
     for (const a of all) {
       if (a.v == null) continue;
@@ -625,23 +705,42 @@
   // 1. Knopf „Alle 23 Fotos anzeigen“. 2. Fototour in den Seitendaten („mediaItems“), nur wenn das Skript diese Unterkunft nennt
   // (nach einem Seitenwechsel ohne Neuladen stehen dort noch die Daten der vorigen Seite).
   const PHOTO_BUTTON = /(?<![\p{L}])(?:alle|all|les|las|as|tutte le)\s+(\d{1,3})\s+(?:fotos|foto's|photos|foto|bilder|zdjęć|zdjęcia)(?![\p{L}])/iu;
-  function photoCount(doc, id) {
-    for (const el of [...(doc.querySelectorAll?.('button, a') || [])]) {
-      const m = `${el.getAttribute?.('aria-label') || ''} | ${el.textContent || ''}`.match(PHOTO_BUTTON);
-      if (m) return +m[1];
-    }
+  // Längste Fotoliste („mediaItems“) aus den Seitendaten dieser Unterkunft
+  function mediaItems(doc, id) {
     const marks = id ? [`"${id}"`, ...['StayListing:', 'DemandStayListing:'].map(p => btoa(p + id).replace(/=+$/, ''))] : [];
-    let best = 0;
+    let best = [];
     const walk = (o, depth) => {
       if (!o || typeof o !== 'object' || depth > 12) return;
-      if (Array.isArray(o.mediaItems)) best = Math.max(best, o.mediaItems.filter(x => x?.baseUrl).length);
+      if (Array.isArray(o.mediaItems)) { const list = o.mediaItems.filter(x => x?.baseUrl); if (list.length > best.length) best = list; }
       for (const v of Object.values(o)) walk(v, depth + 1);
     };
     for (const e of [...(doc.querySelectorAll?.('script[id^="data-deferred-state"]') || [])]) {
       if (!marks.some(k => e.textContent.includes(k))) continue;
       try { walk(JSON.parse(e.textContent), 0); } catch {}
     }
-    return best || null;
+    return best;
+  }
+  function photoCount(doc, id) {
+    for (const el of [...(doc.querySelectorAll?.('button, a') || [])]) {
+      const m = `${el.getAttribute?.('aria-label') || ''} | ${el.textContent || ''}`.match(PHOTO_BUTTON);
+      if (m) return +m[1];
+    }
+    return mediaItems(doc, id).length || null;
+  }
+
+  // Fotos-Check: Fehlen Fotos von Bad oder Schlafzimmer? Nur, wenn die Bildbeschriftungen der Fototour erkennbar Räume nennen
+  // (mindestens die Hälfte, mindestens 4 Fotos) und die Liste vollständig ist. Sonst null = unbekannt (ungeprüft live: Feldnamen).
+  const ROOM_BEDROOM = /schlafzimmer|schlafbereich|bed ?room|sleeping area|chambre|dormitorio|habitación|camera da letto|slaapkamer|quarto/i;
+  const ROOM_BATH = /badezimmer|(?<![\p{L}])bad(?![\p{L}])|bath ?room|full bath|half bath|salle de bains?|salle d'eau|baño|bagno|badkamer|casa de banho|banheiro|toilette|(?<![\p{L}])wc(?![\p{L}])/iu;
+  const ROOM_OTHER = /wohnzimmer|wohnbereich|küche|esszimmer|essbereich|balkon|terrasse|außenbereich|eingang|living ?room|kitchen|dining|balcony|patio|exterior|entrance|séjour|salon|cuisine|cocina|sala de estar|cucina|soggiorno|woonkamer|keuken|cozinha/i;
+  function missingRoomPhotos(doc, id) {
+    const list = mediaItems(doc, id), shown = photoCount(doc, id);
+    if (list.length < 4 || shown > list.length) return null;
+    // „Schlafzimmer-Bild 1“, „Full bathroom image 2“; freie Sätze des Gastgebers zählen mit, wenn sie den Raum nennen
+    const labels = list.map(x => [x.accessibilityLabel, x.imageMetadata?.caption].filter(v => typeof v === 'string').join(' '));
+    const named = labels.filter(l => ROOM_BEDROOM.test(l) || ROOM_BATH.test(l) || ROOM_OTHER.test(l)).length;
+    if (named * 2 < list.length) return null;
+    return [...(labels.some(l => ROOM_BEDROOM.test(l)) ? [] : ['bedroom']), ...(labels.some(l => ROOM_BATH.test(l)) ? [] : ['bath'])];
   }
 
   // Nr. 182 Ausstattung
@@ -650,7 +749,7 @@
     kitchen: /küche|kitchen|cuisine|cocina|cucina/i,
     ac: /klimaanlage|air conditioning|climatisation|aire acondicionado|aria condizionata/i, // „AC“/„A/C“ nur großgeschrieben, siehe AC_CASE
     parking: /parkplatz|parking|stellplatz|garage|aparcamiento|parcheggio/i,
-    pool: /\bpool\b(?!\s*(?:table|tisch|billard))|schwimmbad|piscine|piscina|swimming/i, // R7: nicht „Pool table“
+    pool: /(?<!billi?ards?[ \t-])\bpool\b(?!\s*(?:table|tisch)|[ \t-]*billi?ard)|schwimmbad|piscine|piscina|swimming/i, // R7: nicht „Pool table“
     washer: /waschmaschine|(?<!dish)washer|washing machine|lave-linge|lavadora|lavatrice/i,
     dishwasher: /geschirrspüler|spülmaschine|dishwasher|lave-vaisselle|lavavajillas|lavastoviglie|vaatwasser/i, // R7: eigenes Merkmal
     heating: /heizung|heating|chauffage|calefacción|riscaldamento/i,
@@ -696,6 +795,43 @@
     return Object.keys(LUX_AMENITIES).filter(k => found(LUX_AMENITIES[k]));
   }
 
+  // R8-A28: Betten, Räume, Gäste und Ausstattung aus JSON-LD (schema.org: containsPlace → Accommodation).
+  // Nur als Rückfall für das, was der sichtbare Seitentext nicht hergibt. Ungeprüft live: ob Airbnb containsPlace so liefert.
+  // Schlüsselnamen nach Googles Vorgaben für Ferienunterkünfte; unbekannte Namen bleiben als Text stehen.
+  const LD_AMENITY = { ac: 'air conditioning', airconditioned: 'air conditioning', freeparking: 'parking', parkingtype: 'parking', internettype: 'internet',
+    gymfitnessequipment: 'gym', hottub: 'hot tub', washerdryer: 'washer, dryer', ovenstove: 'oven', selfcheckincheckout: 'self check-in', outdoorgrill: 'grill' };
+  // Keine Ausstattung, sondern Regeln oder Buchungsart
+  const LD_SKIP = /^(?:petsallowed|smokingallowed|instantbookable|childfriendly|wheelchairaccessible|licensenum)$/;
+  const ldNum = v => { const n = Number(v && typeof v === 'object' ? v.value ?? v.maxValue : v); return v != null && v !== '' && Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
+  const ldBedKind = s => /crib|cot\b|baby|kinderbett/i.test(s) ? 'crib' : /bunk|etagen/i.test(s) ? 'bunk' : /sofa|couch|mattress|futon/i.test(s) ? 'sofa' : /double|queen|king|doppel/i.test(s) ? 'double' : /single|twin|einzel/i.test(s) ? 'single' : null;
+  function ldPlace(ld) {
+    const places = [].concat(ld?.containsPlace || []).filter(x => x && typeof x === 'object');
+    const p = places.length === 1 ? places[0] : ld || {}; // mehrere Einträge = mehrere Zimmer: nichts davon gilt fürs Ganze
+    const out = {}, set = (k, v) => { if (v != null) out[k] = v; };
+    set('bedrooms', ldNum(p.numberOfBedrooms));
+    set('baths', ldNum(p.numberOfBathroomsTotal));
+    set('maxGuests', ldNum(p.occupancy) || null);
+    let beds = 0, sleeps = 0, typed = true;
+    const kinds = {};
+    for (const b of [].concat(p.bed || [])) {
+      const n = ldNum(b?.numberOfBeds), kind = ldBedKind(String(b?.typeOfBed?.name ?? b?.typeOfBed ?? ''));
+      if (!n || kind === 'crib') continue;
+      beds += n;
+      if (!kind) { typed = false; continue; }
+      kinds[kind] = (kinds[kind] || 0) + n;
+      sleeps += n * (kind === 'double' || kind === 'bunk' ? 2 : 1);
+    }
+    if (beds) { out.beds = beds; if (typed) Object.assign(out, { sleeps, bedKinds: kinds }); }
+    const names = [];
+    for (const f of [].concat(p.amenityFeature || [])) {
+      if (!f?.name || [false, 'false', 0, 'None', 'none'].includes(f.value)) continue;
+      const key = String(f.name).toLowerCase().replace(/[^a-z]/g, '');
+      if (!LD_SKIP.test(key)) names.push(LD_AMENITY[key] || String(f.name));
+    }
+    if (names.length) out.amenityText = names.join('\n').slice(0, 5000);
+    return out;
+  }
+
   // Nr. 185/409 Stornobedingung
   const STRICT_WORD = '(?:streng\\w*|strict|stricte|estricta|rigida)';
   const CANCEL_WORD = '(?:stornier\\w*|storno\\w*|cancell?ation|annulation|cancelaci\\w*|cancellazion\\w*|richtlinie|polic(?:y|ies)|politique|política|bedingung\\w*)';
@@ -714,12 +850,18 @@
   }
 
   // Nr. 187 Gastgeber-Infos
+  const SUPER_WORD = '(?:superhost(?:in|em)?|superhôte(?:sse)?|superanfitri(?:ón|ona|ão|ã))';
+  const SUPER_BADGE = new RegExp(`^[^\\p{L}]*${SUPER_WORD}[^\\p{L}]*$`, 'iu');
+  const SUPER_IS = new RegExp(`(?<!\\p{L})(?:ist|is|est|es|è|é|jest)\\s+(?:(?:ein|eine|a|an|un|una|um|uma|een)\\s+)?${SUPER_WORD}(?!\\p{L})`, 'iu');
   function hostInfo(text) {
     const t = String(text || '');
     const g = re => { const m = t.match(re); return m ? m[1] : null; };
+    // R7-548: junge Konten nennt Airbnb in Monaten („2 Monate als Gastgeber“, „Gastgeber seit 2 Monaten“), ohne Jahreszahl
+    const mo = t.match(/(?<!\d)(\d{1,2})\s*(?:monate?n?|months?|mois|meses|mesi)\s*(?:als\s+)?(?:gastgeber|hosting|d'hébergement|anfitri|de anfitri|come host)|(?:gastgeber(?:in)? seit|hosting for|hôte depuis|anfitrión desde hace)\s+(\d{1,2})\s*(?:monat|month|mois|mes)/i);
     return {
-      // R7: nicht aus Fragen wie „Was ist ein Superhost?“
-      superhost: t.split(/(?<=[.!?\n])/).some(s => /superhost|superanfitri|superhôte/i.test(s) && !/\?\s*$/.test(s)),
+      months: mo ? +(mo[1] || mo[2]) : null,
+      // R7: nur das Abzeichen (eigene Zeile oder „·“-Teil) oder „ist Superhost“, nicht „Superhost werden“ oder Erklärtexte
+      superhost: t.split(/(?<=[.!?\n·•|])/).some(s => !/\?\s*$/.test(s) && (SUPER_BADGE.test(s) || SUPER_IS.test(s))),
       since: g(/(?:gastgeber(?:in)? seit|hosting since|hôte depuis|anfitrión desde)\s+(?:[A-Za-zäöü]+\s+)?(\d{4})/i),
       years: (g(/(\d+)\s*(?:jahre?|years?|ans|años)\s*(?:als )?(?:gastgeber|hosting|d'hébergement|anfitrión)/i) || null),
       responseRate: g(/(?:antwortrate|response rate|taux de réponse|tasa de respuesta)[:\s]*(\d{1,3})\s*%/i),
@@ -729,6 +871,7 @@
   }
 
   // Nr. 291 Betrugsmuster: nur Hinweise, KEIN Beweis (ungeprüft live: wo solcher Text auf der Seite steht)
+  /** @type {[RegExp, string][]} */
   const SCAM = [
     [/(?:außerhalb|ausserhalb) (?:von )?airbnb|outside (?:of )?airbnb|hors d'airbnb|fuera de airbnb/i, 'parse.scam.outside'],
     [/western union|moneygram|bitcoin|krypto|crypto|gift ?card|geschenkkarte/i, 'parse.scam.payment'],
@@ -759,8 +902,8 @@
   }
 
   root.StayMatchParse = {
-    ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
-    diagnose, roomDiagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
-    bothPrices, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
+    BADGE_FAV, ratingFromAria, ratingFromLabel, isNewLabel, isMultiUnit, normBadge, tierBadges, priceOf, decodeId, findKey,
+    diagnose, roomDiagnose, noResults, pageStatus, quality, diagnosisText, parseSearch, dealKind, fromState, fromCards, searchParams, searchFilters, num, currency, rating, heartOf, details, detailsExt, localityFromTitle, ROOM_RE, ROOM_LINKS,
+    ldPlace, bothPrices, checkinWindow, priceFields, scamInfos, ratingFromLines, houseRules, amenities, availableText, luxuryAmenities, cancellation, bookPrice, NIGHT_RE, safeImage, photoList, sizedImage, photoCount, missingRoomPhotos, hostInfo, scamSignals, SELECTORS, cardNodes, touristTax, TOTAL_RE,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

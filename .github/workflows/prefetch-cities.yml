@@ -1,13 +1,14 @@
 name: Städtedaten auffrischen
-# Alle zwei Monate (vor der 90-Tage-Warnung von check-data.mjs) und von Hand: holt die OSM-Daten neu und öffnet einen PR.
-# Die Overpass-Server sind freiwillig betrieben: ein Lauf, eine Stadt nach der anderen (macht das Skript selbst).
+# Jede Nacht (und von Hand): lädt wenige Städte aus OpenStreetMap, erst die noch fehlenden der 50 (scripts/target-cities.json),
+# dann die, deren Daten älter als 60 Tage sind (scripts/nightly-cities.mjs). Alles sammelt sich in EINEM offenen PR.
+# Die Overpass-Server sind freiwillig betrieben: höchstens drei Städte je Nacht, eine nach der anderen (macht das Skript selbst).
 # Voraussetzung im Repo: Einstellungen → Actions → „Allow GitHub Actions to create and approve pull requests“.
-# Bricht eine Stadt wegen unvollständiger Antwort ab („unter 70 %“), schlägt der Lauf fehl; dann von Hand prüfen (CONTRIBUTING.md).
+# Eine Stadt, die scheitert (Timeout, unvollständige Antwort), bleibt wie sie ist und kommt später wieder dran.
 on:
-  schedule: [{ cron: "23 4 1 */2 *" }]
+  schedule: [{ cron: "23 2 * * *" }]
   workflow_dispatch:
     inputs:
-      cities: { description: "Nur diese Städte (Leerzeichen getrennt), leer = alle", required: false, default: "" }
+      cities: { description: "Nur diese Städte (Leerzeichen getrennt), leer = die fälligen", required: false, default: "" }
 permissions:
   contents: write
   pull-requests: write
@@ -20,29 +21,49 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: true }
+        with: { persist-credentials: true, fetch-depth: 0 }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 22 }
+      - name: Offenen Daten-PR weiterführen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          br=$(gh pr list --state open --base main --json headRefName,isCrossRepository --jq '[.[] | select((.isCrossRepository | not) and (.headRefName | startswith("daten/auffrischung"))) | .headRefName][0] // ""')
+          if [ -n "$br" ]; then
+            git switch "$br"
+            # Kein Force-Push: bei Konflikt mit main stoppt der Lauf, bis der offene PR gemergt oder geschlossen ist
+            git merge --no-edit origin/main
+          else
+            br="daten/auffrischung-$(date +%Y-%m-%d)-$GITHUB_RUN_ID"
+            git switch -c "$br"
+          fi
+          echo "BR=$br" >> "$GITHUB_ENV"
       - name: Daten holen
         env: { CITIES: "${{ inputs.cities }}" }
-        run: node scripts/prefetch-cities.mjs $CITIES | tee prefetch-report.txt
-      - name: Stadtseiten neu erzeugen
-        run: node scripts/build-city-pages.mjs
+        run: |
+          [ -n "$CITIES" ] || CITIES=$(node scripts/nightly-cities.mjs)
+          if [ -z "$CITIES" ]; then echo "Nichts fällig." | tee "$RUNNER_TEMP/bericht.txt"; exit 0; fi
+          node scripts/prefetch-cities.mjs $CITIES | tee "$RUNNER_TEMP/bericht.txt"
+      - name: Stadtseiten und Texte neu erzeugen
+        run: |
+          node scripts/sync-city-texts.mjs
+          node scripts/build-city-pages.mjs
       - name: Prüfungen
         run: |
           node scripts/check-data.mjs
           node scripts/build-city-pages.mjs --check
-      - name: PR öffnen
+          node --test tests/data.test.js tests/city-data.test.js tests/r6-418-staedteliste.test.js
+      - name: PR öffnen oder ergänzen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$(git status --porcelain web scripts)" ]; then echo "Keine Änderungen."; exit 0; fi
-          br="daten/auffrischung-$(date +%Y-%m-%d)"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$br"
-          git add web scripts/cities.json
+          if [ -z "$(git status --porcelain web scripts README.md README.de.md PRIVACY.md)" ]; then echo "Keine Änderungen."; exit 0; fi
+          git add web scripts/cities.json README.md README.de.md PRIVACY.md
           git commit -m "Städtedaten aufgefrischt ($(date +%Y-%m-%d))"
-          git push origin "$br"
-          { echo "Automatische Auffrischung der OSM-Städtedaten (ODbL, siehe web/data/NOTICE.md)."; echo; echo '```'; cat prefetch-report.txt; echo '```'; echo; echo "Vor dem Merge: CI abwarten, Änderungsbericht prüfen (Zeilenzahlen), Stichprobe in der App."; } > pr-body.md
-          gh pr create --base main --head "$br" --title "Städtedaten aufgefrischt ($(date +%Y-%m-%d))" --body-file pr-body.md
+          git push origin "HEAD:$BR"
+          if [ -z "$(gh pr list --state open --head "$BR" --json number --jq '.[].number')" ]; then
+            { echo "Nächtliche Auffrischung der OSM-Städtedaten (ODbL, siehe web/data/NOTICE.md). Weitere Nächte landen in diesem PR."; echo; echo '```'; cat "$RUNNER_TEMP/bericht.txt"; echo '```'; echo; echo "Vor dem Merge: Änderungsbericht prüfen (Zeilenzahlen), Stichprobe in der App."; } > "$RUNNER_TEMP/pr.md"
+            gh pr create --base main --head "$BR" --title "Städtedaten aufgefrischt (ab $(date +%Y-%m-%d))" --body-file "$RUNNER_TEMP/pr.md"
+          fi
