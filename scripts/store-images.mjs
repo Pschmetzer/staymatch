@@ -117,7 +117,7 @@ async function tileShot(lang, size, out) {
   const ctx = await context(lang, size, (u, route) => route.abort());
   const page = await ctx.newPage();
   const big = size.width > 1000;
-  await page.setContent(`<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,${b64('web/fonts/inter-latin.woff2')}) format('woff2');font-weight:100 900}
+  await page.setContent(`<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,${b64('web/fonts/inter-4.001-latin.woff2')}) format('woff2');font-weight:100 900}
 body{margin:0;width:${size.width}px;height:${size.height}px;background:linear-gradient(135deg,#e0475b,#9f2740);color:#fff;font-family:Inter,system-ui;display:flex;flex-direction:column;justify-content:center;padding:0 ${big ? 110 : 30}px;box-sizing:border-box}
 .logo{display:flex;align-items:center;gap:.4em;font-weight:800;font-size:${big ? 56 : 30}px}.logo img{width:1.25em;height:1.25em;background:#fff;border-radius:.3em}h1{font-size:${big ? 60 : 26}px;line-height:1.15;margin:.6em 0 0;max-width:${big ? 1100 : 390}px}p{font-size:${big ? 28 : 15}px;margin:.7em 0 0;opacity:.95;max-width:${big ? 1000 : 390}px}</style>
 <div class="logo"><img src="data:image/svg+xml;base64,${b64('web/favicon.svg')}" alt="">StayMatch</div><h1>${t.tag}</h1><p>${t.sub}</p>`);

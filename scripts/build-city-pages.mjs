@@ -591,7 +591,7 @@ export function renderMethod(lang, items) {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#fbfaf8">
-<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-4.001-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
 <style>${TABLE_CSS}ol{padding-left:22px}.tw:focus-visible{outline:2px solid var(--accent)}time{white-space:nowrap}</style>
@@ -634,7 +634,7 @@ export function renderInfo(lang, page, ctx = {}) {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#fbfaf8">
-<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-4.001-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>${ld}
 </head><body class="info">
