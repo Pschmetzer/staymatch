@@ -14,6 +14,20 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Presse, Footer, Budget-Hinweis (IDEEN 696 bis 703)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Neue Presse-Seite mit Logo, Screenshots und Kurztext (Deutsch und Englisch).&lt;/li&gt;
+&lt;li&gt;Die Startseite zeigt im Footer Version und Datum des letzten Updates.&lt;/li&gt;
+&lt;li&gt;„Viertel finden“ setzt den Cursor direkt ins Stadtfeld.&lt;/li&gt;
+&lt;li&gt;Plugin: Liegen die Top-Treffer über Budget, sagt das Panel das offen. Das Such-Panel lädt wieder.&lt;/li&gt;
+&lt;li&gt;Screenreader lesen die Emoji vor Typen und „Gebucht“ nicht mehr vor.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Vor Ort: Neues im Viertel-Finder&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Sprach-Spickzettel für die Gruppe sowie Trinkgeld- und Benimm-Regeln je Land.&lt;/li&gt;

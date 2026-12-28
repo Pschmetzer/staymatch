@@ -907,6 +907,10 @@
       typeof speechSynthesis !== 'undefined' && top.length ? h('span', {}, h('button', { onclick: speak }, t('search.speak.start')), ' ', h('button', { onclick: stopSpeak, 'aria-label': t('search.speak.stop.aria') }, t('search.speak.stop'))) : null) : null;
     const inBudget = lastView.ranked.filter(l => l.rank.parts.price != null && l.rank.parts.price >= R.PRICE_OK).length;
     const tn = topCount();
+    // IDEEN 703: alles in der Liste über Budget offen sagen; „nichts im Budget“ nur, wenn auch weiter unten nichts passt
+    const otherInBudget = lastView.ranked.filter(l => !lastView.disliked.has(l.id) && l.rank.parts.price != null && l.rank.parts.price >= R.PRICE_OK).length;
+    const overBudget = top.length && top.every(l => l.rank.budgetKnown && l.rank.parts.price != null && l.rank.parts.price < R.PRICE_OK)
+      ? t(otherInBudget ? 'search.overBudget.top' : 'search.overBudget.page', { k: otherInBudget }) : null;
     const activeCount = quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k] || XW[k]).length + af.length;
     // R6-64: Sammlung über mehrere Seiten → „dieser Seite“ wäre falsch
     panel('sm-search', pages > 1 ? t('search.title.pool', { n: tn, count, pages }) : trip && ctx.people > 1 ? t('search.title.group', { n: tn }) : ctx.people === 1 ? t('search.title.solo', { n: tn }) : (/^\/wishlists\//.test(location.pathname) ? t('search.title.wishlist', { n: tn }) : t('search.title.page', { n: tn })), [
@@ -921,10 +925,11 @@
       // R6-17: ohne erkannten Luxus bewegt der Wunsch kaum etwas; das sagen, statt wirkungslos auszusehen
       quick.wishes.includes('luxury') && !lastView.ranked.some(l => l.rank.luxury?.state === true) ? h('div', { class: 'err muted lux-noeffect', role: 'note' }, t('search.lux.noEffect')) : null,
       X?.visitText(lastView.since) ? h('div', { class: 'muted', role: 'status' }, X.visitText(lastView.since), (lastView.since.cheaper || []).slice(0, 3).map(c => { const l = lastView.ranked.find(x => x.id === c.id); return l ? h('div', {}, '↓ ', cut(l.title || l.kind, 34), ` ${M(c.from, l)} → ${M(c.to, l)}`) : null; })) : null,
-      lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, t('search.booked.head')), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
+      lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, chip(t('search.booked.head'))), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
       lastView.homeMissing ? h('div', { class: 'muted', role: 'status' }, t('search.home.missing', { title: cut(lastView.homeMissing.title || t('search.place'), 40) }), ' ',
         h('a', { href: `${location.origin}/rooms/${lastView.homeMissing.id}`, target: '_blank', rel: 'noopener' }, t('search.home.open'))) : null,
       wishNote ? h('div', { class: 'muted sm-wishnote', role: 'status' }, t('search.wishesFromFinder')) : null,
+      overBudget ? h('div', { class: 'err sm-overbudget', role: 'status' }, overBudget) : null,
       tripLine(),
       lastView.tripRejected ? h('div', { class: 'err muted', role: 'status' }, h('b', {}, t('search.tripMismatch.head')), ' ', t('search.tripMismatch.body', { city: cut(lastView.tripRejected.city || '?', 40) })) : null,
       lastView.friendNote ? h('div', { class: 'muted', role: 'status' }, lastView.friendNote, ' ', h('button', { 'data-sm': 'friendpool', onclick: () => dropFriendPool().catch(e => console.debug('StayMatch:', e)) }, t('search.friendPool.remove'))) : null,

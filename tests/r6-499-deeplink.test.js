@@ -8,7 +8,7 @@ const day = (offset) => new Date(Date.now() + offset * 864e5).toISOString().slic
 const deepLink = (file, values) => {
   const w = bootHome(file);
   fill(w, values);
-  const links = [...w.document.querySelectorAll('a[data-app]')].map((a) => a.getAttribute('href'));
+  const links = [...w.document.querySelectorAll('a[data-app]')].map((a) => a.getAttribute('href').replace(/#city$/, '')); // #city: nur der Fokus, keine Angabe
   assert.ok(links.length > 0);
   assert.equal(new Set(links).size, 1, 'alle Viertel-Finder-Links tragen dieselben Angaben');
   return links[0];

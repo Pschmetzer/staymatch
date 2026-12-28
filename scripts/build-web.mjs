@@ -64,10 +64,28 @@ const git = spawnSync('git', ['log', '-1', '--format=%cs'], { cwd: root, encodin
 const day = /^(\d{4})-(\d\d)-(\d\d)$/.exec((git.stdout || '').trim());
 if (day) {
   const [iso, y, m, d] = day;
+  // IDEEN 700: Plugin-Version und Tag des letzten Updates im Footer
+  const { version } = JSON.parse(readFileSync(join(root, 'extension', 'manifest.json'), 'utf8'));
   const en = new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   for (const [f, label, text] of [['index.html', 'Letzter Commit', `${d}.${m}.${y}`], ['en.html', 'Last commit', en]]) {
     const p = join(OUT, f);
-    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace('<!--letzter-commit-->', `<span class="meta">${label}: <time datetime="${iso}">${text}</time></span>`));
+    const stand = f === 'en.html' ? 'last update' : 'letztes Update';
+    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace('<!--letzter-commit-->', `<span class="meta">${label}: <time datetime="${iso}">${text}</time></span>`)
+      .replace('<!--stand-->', ` · Version ${version}, ${stand} <time datetime="${iso}">${text}</time>`));
+  }
+}
+
+// IDEEN 701: GitHub-Sterne, einmal beim Build geholt und fest eingesetzt (Besucher fragen nichts an).
+// GITHUB_STARS=<Zahl> gibt den Wert vor, 0 lässt ihn weg (ohne Abruf). Ohne Netz oder bei Fehler bleibt die Stelle leer.
+let stars = Number(process.env.GITHUB_STARS);
+if (process.env.GITHUB_STARS === undefined) {
+  const r = spawnSync(process.execPath, ['-e', "fetch('https://api.github.com/repos/Pschmetzer/staymatch', { headers: { 'User-Agent': 'staymatch-build' }, signal: AbortSignal.timeout(5000) }).then(r => r.ok ? r.json() : {}).then(j => console.log(j.stargazers_count || 0), () => {})"], { encoding: 'utf8', timeout: 8000 });
+  stars = Number((r.stdout || '').trim());
+}
+if (Number.isInteger(stars) && stars > 0) {
+  for (const [f, one, many, loc] of [['index.html', 'Stern', 'Sterne', 'de-DE'], ['en.html', 'star', 'stars', 'en-GB']]) {
+    const p = join(OUT, f);
+    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace('<!--github-sterne-->', `<span class="meta"><span aria-hidden="true">★ </span>${stars.toLocaleString(loc)} ${stars === 1 ? one : many} ${f === 'en.html' ? 'on' : 'auf'} GitHub</span>`));
   }
 }
 

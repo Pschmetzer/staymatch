@@ -4,6 +4,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Presse, Footer, Budget-Hinweis (IDEEN 696 bis 703)
+- Neue Presse-Seite mit Logo, Screenshots und Kurztext (Deutsch und Englisch).
+- Die Startseite zeigt im Footer Version und Datum des letzten Updates.
+- „Viertel finden“ setzt den Cursor direkt ins Stadtfeld.
+- Plugin: Liegen die Top-Treffer über Budget, sagt das Panel das offen. Das Such-Panel lädt wieder.
+- Screenreader lesen die Emoji vor Typen und „Gebucht“ nicht mehr vor.
+
+## [Unveröffentlicht] - 2026-12-26
+
 ### Vor Ort: Neues im Viertel-Finder
 - Sprach-Spickzettel für die Gruppe sowie Trinkgeld- und Benimm-Regeln je Land.
 - Vorausgefüllte Suchlinks für Konzerte, Festivals, Märkte und Fußballspiele im Reisezeitraum.

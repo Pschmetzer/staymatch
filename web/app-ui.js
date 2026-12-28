@@ -31,3 +31,10 @@
       if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close();
     };
   });
+
+// Knopf „Viertel finden“ (…#city): Fokus ins Stadtfeld. Erst nach den defer-Skripten, dann markiert app.js die gemerkte Stadt.
+addEventListener('DOMContentLoaded', () => {
+  if (location.hash !== '#city') return;
+  history.replaceState(null, '', location.pathname + location.search);
+  document.getElementById('city').focus();
+});
