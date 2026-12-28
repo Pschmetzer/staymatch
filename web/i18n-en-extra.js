@@ -2,6 +2,9 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'Der Link ist beschädigt oder zu alt.': 'The link is damaged or too old.',
+    'Bahn {m} m{mi}': 'Station {m} m{mi}',
+    '{km} km zum Zentrum{mi}': '{km} km to the centre{mi}',
     'Trag einen Zimmerpreis ein, dann rechnet StayMatch.': 'Enter a room price and StayMatch does the maths.',
     'Hotel: {r} Doppelzimmer × {n} Nächte = {sum} ({pp} pro Person).': 'Hotel: {r} double room(s) × {n} night(s) = {sum} ({pp} per person).',
     'Die Wohnung ist {d} günstiger ({pp} pro Person).': 'The apartment is {d} cheaper ({pp} per person).',

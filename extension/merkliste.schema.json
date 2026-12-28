@@ -509,6 +509,9 @@
         "hostRating": {"type": ["number", "null"]},
         "pro": {"type": ["boolean", "null"]},
         "manual": {"type": ["boolean", "null"]},
+        "checkinWindow": {"type": ["object", "null"]},
+        "retro": {"type": ["object", "null"]},
+        "finalPrice": {"type": ["object", "null"]},
         "booked": {
           "type": [
             "object",

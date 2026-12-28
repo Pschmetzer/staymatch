@@ -89,7 +89,8 @@
     const lines = mode.kinds.map(k => {
       const found = near.filter(p => k.is(p.tags));
       const names = [...new Set(found.map(p => p.tags.name).filter(Boolean))].slice(0, NAMES);
-      return `<div>${esc(k.label)}: <b>${found.length}</b>${names.length ? ` <span class="muted">(${names.map(esc).join(', ')})</span>` : ''}</div>`;
+      const list = names.map(esc).join(', ');
+      return `<div>${esc(k.label)}: <b>${found.length}</b>${list ? ` <span class="muted">(${list})</span>` : ''}</div>`;
     });
     return `<li><b>${i + 1}. ${esc(a.name)}</b>${lines.join('')}</li>`;
   }

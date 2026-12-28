@@ -464,7 +464,7 @@ $('budgetMode').addEventListener('change', () => {
 });
 $('beds').addEventListener('change', refreshLinks);
 $('fees').addEventListener('change', refreshLinks);
-$('currency').addEventListener('change', refreshLinks); // der Betrag bleibt, er gilt in der gewählten Währung
+$('currency').addEventListener('change', () => { refreshLinks(); flushTrip(); }); // der Betrag bleibt, er gilt in der gewählten Währung
 $('radius').addEventListener('change', () => { saveForm(); renderPeople(); rescore(); }); // die Grenzen im ⚙️-Feld hängen am Umkreis
 ['maxcenter', 'maxtransit', 'minfood', 'onlyBeach', 'onlySubway'].forEach(id => $(id).addEventListener('change', () => { saveForm(); shown = 8; rescore(); }));
 // Ankerpunkt (optional, z. B. „Hauptbahnhof“ oder „Flughafen“): wird in der gesuchten Stadt gesucht; die Nähe zählt zu 20 % in die Wertung,

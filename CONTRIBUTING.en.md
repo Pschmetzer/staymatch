@@ -20,10 +20,11 @@ These files are the archive of the earlier backlog. Existing numbers stay, nothi
 
 ## Testing locally
 
-You only need Node 22 or newer (or open the folder in the dev container, `.devcontainer/`). For the DOM tests run `npm ci --prefix tests` once (installs only the test tools: jsdom, esbuild, axe-core). No other `npm install` is needed.
+You only need Node 22 or newer (or open the folder in the dev container, `.devcontainer/`). For the DOM tests run `npm ci --prefix tests` once (installs only the test tools: jsdom, esbuild, axe-core, typescript, eslint). No other `npm install` is needed.
 
 ```bash
 npm test          # tests (node --test tests/*.test.js)
+npm run lint      # syntax and ESLint (error rules only, eslint.config.mjs; no style, no Prettier)
 npm run check     # syntax, shared/ copies, HTML, manifest domains, sizes, city data, links, ZIP content
 npm run build     # extension ZIP to web/staymatch-plugin.zip
 npm run dev       # web app on http://localhost:8765 (Node server, sets the headers from web/vercel.json)
@@ -34,6 +35,12 @@ More scripts from `package.json`: `npm run check:pages` (city pages, overviews a
 Tests are in `tests/*.test.js`, named after the module (`parse…`, `rank…`, `scoring…`, `data…`, `app-…`, `ext-…` for the extension); older files are still named after rounds (`r6-…` to `r16-…`). Put new tests into the file of the module. Important for data and pages: `city-data.test.js` (format and processing), `r10-areas-extra.test.js` (additions, filters, data reduction), `r10-stadtseiten-ausbau.test.js` (city pages, overviews, dataset JSON-LD, type filter), `city-pages.test.js`, `dev-server.test.js` and `infra.test.js` (headers and redirects from `web/vercel.json`).
 
 `npm run check:links` checks local links. `node .github/scripts/check-links.mjs --online` also checks external links (CI does that).
+
+## For outside contributors
+
+Open starter tasks carry the labels [`good first issue`](https://github.com/Pschmetzer/staymatch/labels/good%20first%20issue) and [`help wanted`](https://github.com/Pschmetzer/staymatch/labels/help%20wanted). Guides: [add a country](docs/ADDING-A-COUNTRY.md), [add a portal](docs/ADDING-A-PORTAL.md).
+
+A good larger project is the **Firefox port**: build `extension/` as a Firefox package (its own manifest entries such as `browser_specific_settings`, a sidebar instead of `sidePanel`), try it in a real Firefox and document the differences. Please check the open pull requests first to see whether someone is already on it.
 
 ## Trying the extension
 
@@ -53,6 +60,16 @@ Author addresses in a public repository stay visible forever. `npm run setup` en
 - No new dependencies without a good reason. New third-party hosts only together with an update of the CSP in `web/vercel.json` and of `PRIVACY.md`.
 - No personal data in code, tests or descriptions.
 - Merging publishes nothing: the website is not deployed automatically. The project owner does that by hand with `scripts/deploy.sh`. You do not have to do anything for it.
+
+## Changing the weights per trip type
+
+The numbers (−1 to 1 per category) are in `shared/weights.json`, including the ones for "quiet". No code needed: change the file, then run `node scripts/sync-core.mjs` (writes them into `shared/core.js` and the copies) and `node scripts/build-city-pages.mjs` (city pages and methodology use them). `npm run check` reports a missing step.
+
+## Protecting `main` (maintainers)
+
+`.github/rulesets/main.json` is the template: pull request required, `check (22)` and `check (24)` green, no force push, no deletion. The file alone protects nothing. Enable it under **Settings → Rules → Rulesets → New ruleset → Import a ruleset**.
+
+Enable it only once CI runs on pull requests again and is green. Without a run every pull request waits forever for the required checks. That also applies to the pull request from the city data refresh: pull requests opened with `GITHUB_TOKEN` do not start CI (close and reopen it by hand).
 
 ## Preview before production (maintainers)
 
@@ -76,6 +93,10 @@ The files in `web/data/` (ODbL, see [NOTICE](web/data/NOTICE.md)) come from Open
 6. `npm run cities` does steps 2 and 6 in one go (single cities: `npm run cities -- Rom`). By hand: regenerate city pages (`web/staedte/`, `web/en/cities/`), overviews (`web/staedte.html`, `web/en/cities.html`) and `web/sitemap.xml` with `node scripts/build-city-pages.mjs`. New city: English name in `EN` (`scripts/build-city-pages.mjs`), tile in `web/index.html` and `web/en.html`, alias in `web/404.html` and, if needed, redirects in `web/vercel.json`.
 7. `npm test && npm run check` (includes `check:data`: schema, neighbourhood types, age, Brotli size, and `check:pages`: pages are up to date).
 8. Open a pull request with the change report from step 2 in the description.
+
+## City patronage (maintainers)
+
+When an issue for a city patronage comes in with consent, add the entry to `scripts/city-patrons.json` (key = file name in `web/data`), e.g. `{ "lissabon": { "name": "Alex", "since": "2027-01" } }`, then run `node scripts/build-city-pages.mjs`. When someone ends the patronage, delete the entry and regenerate.
 
 ## Releases (maintainers)
 
@@ -109,3 +130,4 @@ Rules:
 3. **Classic scripts, order matters.** The order is in `web/app.html` (`core.js` first, `app.js` after it) and in `extension/manifest.json` (`core.js` first, `content-listing.js` last, it starts the router). All scripts share the global scope: declare every global name only once.
 4. **Domains** (Airbnb pages, StayMatch origin) must be the same in `shared/core.js` and `extension/manifest.json`; a test checks that.
 5. Before the pull request: `npm test && npm run check` (includes syntax, `sync-core --check`, city data and the ZIP build).
+6. **Types:** the data shapes (listing, neighbourhood, trip) are in `types/staymatch.d.ts`; `parse.js`, `rank.js` and `bridge.js` refer to them with JSDoc. `npm run check:types` checks this, and so does CI.
