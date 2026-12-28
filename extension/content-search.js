@@ -802,6 +802,8 @@
     const af = activeFilters();
     const weightWord = (name, f) => f === 1 ? t('search.w.default') : t(f > 1 ? 'search.w.more' : 'search.w.less', { f: I18n.dec(String(f)) });
     const resetFilters = async () => { filters = {}; if (cache) cache.stored.filters = filters; await chrome.storage.local.set({ filters }); lastView.saveLast?.(); applyBadges(); renderSearch(); };
+    // R7-56: ist die Liste leer, müssen auch die Dealbreaker weg (die Wünsche selbst bleiben)
+    const resetAll = async () => { await resetFilters(); if (musts().length) await setQuick({ must: [] }); };
     const chip = label => { const m = String(label).match(/^(\S+)\s(.+)$/); return m && /\p{Extended_Pictographic}/u.test(m[1]) ? [h('span', { 'aria-hidden': 'true' }, m[1]), ' ', m[2]] : label; }; // R7: Emoji nicht vorlesen
     // R7: Punkte aus breakdown (summieren sich zum Grundwert) plus Abzüge, statt Rohwerte der Teile
     const partName = k => ({ area: t('search.part.area'), rating: t('search.part.rating'), price: t('search.part.price'), wishes: t('search.part.wishes'), beds: t('search.part.beds'), taste: t('search.part.taste') })[k] || k;
@@ -1085,7 +1087,7 @@
         priceFixUi(l),
         cardLines(l, i),
         h('button', { 'data-sm': 'hide', 'aria-label': t('search.hide.aria', { title: l.title || l.kind }), onclick: () => setHidden([...lastView.hidden, l.id]).catch(e => console.debug('StayMatch:', e)) }, t('search.hide'))))
-        : !top.length ? h('div', { class: 'muted' }, t('search.noMatch'), af.length ? h('button', { onclick: resetFilters }, t('search.filter.reset')) : null) : null,
+        : !top.length ? h('div', { class: 'muted' }, t('search.noMatch'), af.length || musts().length ? h('button', { onclick: () => resetAll().catch(e => console.debug('StayMatch:', e)) }, t('search.filter.reset')) : null) : null,
       lastView.hiddenCount ? h('div', { class: 'muted' }, t('search.hidden', { n: lastView.hiddenCount }), ' ', h('button', { 'data-sm': 'restore', onclick: () => setHidden([]).catch(e => console.debug('StayMatch:', e)) }, t('search.hidden.restore'))) : null,
       exclusionText() ? h('div', { class: 'muted' }, exclusionText()) : null,
       secondChance().length ? h('details', { 'data-key': 'second' }, h('summary', { 'data-key': 'secondsum' }, t('search.second.head', { n: secondChance().length })), h('div', { class: 'muted' }, t('search.second.hint')),
