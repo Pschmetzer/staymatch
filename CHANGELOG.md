@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Gruppe und Wertung (IDEEN 634 bis 643)
+- Mitreisende können „vielleicht dabei“ sein (zählen halb) oder ein Paar (ein Profil, zwei Gäste).
+- Bars und Clubs zählen bei Reisen unter der Woche weniger.
+- Cafés und unbenannte Betriebe zählen nur halb; Badestellen und Strandbäder zählen als Strand.
+- Leere Bezirkspunkte weichen ihren Vierteln, Verwaltungsgrenzen ergänzen fehlende Viertel. Werte und Reihenfolge einiger Viertel ändern sich.
+
 ### Ankunft, Reisezeit und Städtewahl (IDEEN 266, 277–285)
 - Viertel-Finder, neuer Abschnitt „Ankunft & Sicherheit“: Notrufnummern, Apotheken und Krankenhäuser, Heimweg über beleuchtete Straßen (laut OpenStreetMap, ohne Sicherheitsgarantie), Flughafen-Transfer für die Gruppe, Schließfächer, Kalender-Datei (.ics).
 - Plugin-Optionen: Preis-Kalender je Suchort aus den eigenen Suchen und günstigster beobachteter Zeitraum für eine Zahl von Nächten.

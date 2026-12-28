@@ -359,7 +359,7 @@
     const v = A.view(), d = A.data();
     if (!v || !d || !v.ranked.length || !$('results').children.length) { box.innerHTML = ''; return; }
     const ppl = v.ppl, best = v.byTotal[0], info = [];
-    const sn = SM.stayNote(A.nights()); if (sn) info.push(esc(sn));
+    const sn = SM.stayNote(A.nights(), A.tripStart()); if (sn) info.push(esc(sn));
     if (d.off) info.push(esc(t('Nebensaison: Strände und Strandbars zählen weniger.')));
     const dl = SM.daylightText(d.geo.lat, $('checkin').value); if (dl) info.push(esc(dl)); const su = SM.sundayNote($('checkin').value); if (su) info.push(esc(su));
     for (const c of SM.groupConflicts(ppl)) info.push('↔️ ' + esc(c.text));
@@ -440,7 +440,7 @@
   }
   addEventListener('staymatch:render', () => { try { render(); } catch (e) { console.debug(e); } });
   addEventListener('staymatch:prices', () => A.rescore());
-  ['checkin', 'checkout'].forEach(id => $(id).addEventListener('change', () => { if (A.view()) render(); }));
+  ['checkin', 'checkout'].forEach(id => $(id).addEventListener('change', () => { if (A.view()) { A.rescore(); render(); } }));
   // Herz geklickt: Stimmen neu zählen (app.js zeichnet die Karten dabei nicht neu)
   $('results').addEventListener('click', e => { if (e.target.closest('button[data-fav]')) setTimeout(() => { try { render(); } catch {} }, 0); });
 

@@ -16,7 +16,7 @@ test('Abfrage: jeder Tag aus CATEGORIES steht in der Abfrage, und jeder Wert der
   fromCats.add('amenity=place_of_worship'); // B14: nur mit Wikidata-Eintrag, siehe isNotableWorship
   const inQuery = new Set();
   for (const m of q.matchAll(/\["(\w+)"(=|~)"([^"]+)"\]/g)) {
-    if (m[1] === 'place') continue;
+    if (['place', 'boundary', 'admin_level'].includes(m[1])) continue; // Viertel-Quellen, keine Orte
     const vals = m[2] === '=' ? [m[3]] : m[3].replace(/^\^\(|\)\$$/g, '').split('|');
     for (const v of vals) inQuery.add(`${m[1]}=${v}`);
   }

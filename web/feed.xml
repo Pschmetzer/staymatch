@@ -28,7 +28,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Ankunft, Reisezeit und Städtewahl (IDEEN 266, 277–285)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel-Finder: Gruppe und Wertung (IDEEN 634 bis 643)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Mitreisende können „vielleicht dabei“ sein (zählen halb) oder ein Paar (ein Profil, zwei Gäste).&lt;/li&gt;
+&lt;li&gt;Bars und Clubs zählen bei Reisen unter der Woche weniger.&lt;/li&gt;
+&lt;li&gt;Cafés und unbenannte Betriebe zählen nur halb; Badestellen und Strandbäder zählen als Strand.&lt;/li&gt;
+&lt;li&gt;Leere Bezirkspunkte weichen ihren Vierteln, Verwaltungsgrenzen ergänzen fehlende Viertel. Werte und Reihenfolge einiger Viertel ändern sich.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Ankunft, Reisezeit und Städtewahl (IDEEN 266, 277–285)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder, neuer Abschnitt „Ankunft &amp;amp; Sicherheit“: Notrufnummern, Apotheken und Krankenhäuser, Heimweg über beleuchtete Straßen (laut OpenStreetMap, ohne Sicherheitsgarantie), Flughafen-Transfer für die Gruppe, Schließfächer, Kalender-Datei (.ics).&lt;/li&gt;
 &lt;li&gt;Plugin-Optionen: Preis-Kalender je Suchort aus den eigenen Suchen und günstigster beobachteter Zeitraum für eine Zahl von Nächten.&lt;/li&gt;

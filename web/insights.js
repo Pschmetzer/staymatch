@@ -8,6 +8,8 @@
   function fairnessBands(areas, ppl) {
     const SM = root.StayMatch;
     if (!areas.length || ppl.length < 2 || SM.getMode() === 'nash') return [];
+    const { share, lowScore } = SM, n = ppl.reduce((x, p) => x + share(p), 0);
+    const rows = areas.map(a => ({ a, min: lowScore(a.group.scores, ppl), avg: a.group.scores.reduce((x, s, i) => x + s * share(ppl[i]), 0) / n }));
     const out = [];
     for (let p = 0; p <= 100; p += 10) {
       const f = p / 100;

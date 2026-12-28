@@ -88,6 +88,7 @@
     'Bahn': 'Station',
     'Zentrum (km)': 'Centre (km)',
     'ansehen': 'view',
+    'Paar (zwei Gäste)': 'Couple (two guests)',
     'Avatar': 'Avatar',
     'Meine Reisen': 'My trips',
     'Budget-Schieberegler': 'Budget slider',
