@@ -11,15 +11,28 @@ const web = path.join(root, 'web');
 const vercel = JSON.parse(fs.readFileSync(path.join(web, 'vercel.json'), 'utf8'));
 const exists = (p) => [p, p + '.html', path.join(p, 'index.html')].some((f) => fs.existsSync(f) && fs.statSync(f).isFile());
 
+test('www.staymatch.pro leitet jeden Pfad per 308 auf die Hauptadresse (R7-265)', () => {
+  // Zuerst in der Liste, sonst greift auf www vorher eine Pfad-Weiterleitung (zwei Sprünge)
+  assert.deepEqual(vercel.redirects[0], { source: '/:path*', has: [{ type: 'host', value: 'www.staymatch.pro' }], destination: 'https://staymatch.pro/:path*', permanent: true });
+});
+
 test('Weiterleitungen: Quellen sind eindeutig, Ziele existieren (Seite oder Stadtseite), keine Ketten', () => {
   const sources = vercel.redirects.map((r) => r.source);
   assert.equal(new Set(sources).size, sources.length, 'doppelte Quelle');
-  for (const r of vercel.redirects) {
+  for (const r of vercel.redirects.filter((x) => !x.has)) { // Host-Weiterleitungen haben ihren eigenen Test
     const dest = r.destination.split('#')[0].replace(/^\//, '');
     assert.ok(dest === '' || exists(path.join(web, dest)), `${r.source} → ${r.destination}: Ziel fehlt`);
     assert.ok(!sources.includes('/' + dest) || dest === '', `${r.source} → ${r.destination} ist eine Kette`);
     assert.ok(!exists(path.join(web, r.source.replace(/^\//, ''))) || r.source === '/favicon.ico', `${r.source} existiert als Datei und wird überdeckt`);
   }
+});
+
+test('Alte Vercel-Adresse bekommt noindex, staymatch.pro nicht (R7-264)', () => {
+  const robots = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag'));
+  assert.equal(robots.length, 1);
+  assert.deepEqual(robots[0].has, [{ type: 'host', value: 'staymatch-tau.vercel.app' }], 'nie ohne Host-Bedingung, sonst fällt die ganze Seite aus Google');
+  assert.equal(robots[0].source, '/(.*)');
+  assert.deepEqual(robots[0].headers, [{ key: 'X-Robots-Tag', value: 'noindex' }]);
 });
 
 test('404-Alias-Tabelle und Städteliste passen zu scripts/cities.json', () => {
@@ -41,12 +54,13 @@ test('Cache-Control: immutable nur für JS/CSS, die im Build-Ausgang mit ?v=Hash
   const val = (src) => cache.find((r) => r.source.includes(src)).headers.find((h) => h.key === 'Cache-Control').value;
   for (const r of cache) {
     const v = r.headers.find((h) => h.key === 'Cache-Control').value;
-    if (/immutable/.test(v)) assert.match(r.source, /^\/\((?:app\|app-extra\|core\|scoring|app\|site\|legal)\)\\\.(js|css)$/, `${r.source}: immutable nur für gehashte Dateien`);
+    if (/immutable/.test(v)) assert.match(r.source, /^\/\((?:app\|app-extra\|core\|scoring|theme-home\|home-page|app\|site\|legal)\)\\\.(js|css)$/, `${r.source}: immutable nur für gehashte Dateien`);
   }
   assert.match(cache.find((r) => r.source === '/data/index\\.json').headers[0].value, /must-revalidate/);
   assert.ok(!new RegExp('^' + cache.find((r) => r.source.startsWith('/data/(')).source + '$').test('/data/index.json'), 'Datenregel darf index.json nicht abdecken');
-  for (const s of ['/(fonts|vendor)', '/media/', '/data/', 'og\\.png']) assert.match(val(s), /max-age=\d{5,}/, s);
+  for (const s of ['/(fonts|vendor)', '/media/', '/data/', 'og(-en)?']) assert.match(val(s), /max-age=\d{5,}/, s);
   assert.match(val('(app|app-extra'), /max-age=31536000, immutable/); // Build hängt ?v=Hash an
+  assert.match(val('(theme-home|home-page)'), /max-age=31536000, immutable/); // Skripte der Startseiten (R6-426)
 });
 
 test('Alle Pfade außer /app: CSP ohne Fremddienste; Regeln überschneiden sich nicht', () => {
@@ -77,7 +91,11 @@ test('Altadresse staymatch-tau.vercel.app: Anzahl in web/ und Skripten (Warnung,
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
     const p = path.join(d, e.name);
     if (e.isDirectory()) return ['vendor', 'data', 'media', 'node_modules'].includes(e.name) ? null : walk(p);
-    if (/\.(html|js|mjs|json|sh|xml|txt)$/.test(e.name) && fs.readFileSync(p, 'utf8').includes('staymatch-tau')) hits.push(path.relative(root, p));
+    if (!/\.(html|js|mjs|json|sh|xml|txt)$/.test(e.name)) return null;
+    let text = fs.readFileSync(p, 'utf8');
+    // vercel.json darf die alte Adresse nur als Host-Bedingung nennen (noindex, R7-264)
+    if (p === path.join(web, 'vercel.json')) text = text.replaceAll('{"type": "host", "value": "staymatch-tau.vercel.app"}', '');
+    if (text.includes('staymatch-tau')) hits.push(path.relative(root, p));
   });
   walk(web); walk(path.join(root, 'scripts'));
   const wl = hits.filter((f) => !/core\.js$/.test(f)); // core.js (Kern/manifest) wird von einer anderen Session umgestellt
@@ -99,4 +117,14 @@ test("CSP: script-src ohne 'unsafe-inline'; keine Seite hat Inline-Skript oder I
     assert.ok(!/<[a-z][^>]*\son[a-z]+\s*=/i.test(html), `${path.relative(web, f)}: Inline-Ereignisattribut verletzt die CSP`);
     assert.ok(!/href="javascript:/i.test(html), `${path.relative(web, f)}: javascript:-Adresse`);
   }
+});
+
+test('Vercel-Adressen: nur dort X-Robots-Tag noindex, keine Umleitung (Bridge und gespeicherte Daten bleiben)', () => {
+  const rules = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag'));
+  assert.equal(rules.length, 1);
+  const host = new RegExp(`^${rules[0].has[0].value}$`);
+  assert.equal(rules[0].has[0].type, 'host');
+  assert.ok(host.test(['staymatch', 'tau.vercel.app'].join('-')));
+  assert.ok(!host.test('staymatch.pro'));
+  assert.ok(!(vercel.redirects || []).some((r) => JSON.stringify(r).includes('vercel.app')));
 });
