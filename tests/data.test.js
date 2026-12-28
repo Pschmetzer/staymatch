@@ -69,7 +69,9 @@ test('Städte-Liste der App hat vorab geladene Daten', () => {
 
 test('Aliase aus scripts/cities.json zeigen alle auf die Datei der Stadt', () => {
   const list = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'cities.json'), 'utf8'));
-  for (const [key, aliases] of Object.entries(list)) {
+  for (const [key, { name, country, aliases }] of Object.entries(list)) {
+    assert.ok(name.de && name.en, `${key}: Anzeigename de/en fehlt`);
+    assert.match(country, /^[A-Z]{2}$/, `${key}: Ländercode fehlt`);
     const fetched = fs.existsSync(path.join(__dirname, '..', 'web', 'data', `${key}.json`)); // vorgemerkte Städte ohne Datei: nur die Form prüfen
     for (const a of aliases) {
       assert.equal(C.normCity(a), a, `Alias „${a}“ ist nicht in normCity-Form`);

@@ -43,3 +43,16 @@ test('build-plugin-zip.sh: zwei Bauten sind Byte für Byte gleich', { skip }, as
   await new Promise(r => setTimeout(r, 2100)); // ZIP-Zeitstempel haben eine Auflösung von 2 Sekunden
   assert.ok(a.equals(build('b.zip', 'Asia/Tokyo')));
 });
+
+// R6-466: die ZIP-Version muss auch zu package.json passen
+test('check-zip.mjs: abweichende package.json-Version wird gemeldet', { skip }, t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-zip-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const zip = path.join(tmp, 'p.zip');
+  execFileSync('sh', [path.join(root, 'scripts', 'build-plugin-zip.sh'), zip], { stdio: 'ignore' });
+  fs.mkdirSync(path.join(tmp, 'extension'));
+  fs.copyFileSync(path.join(root, 'extension', 'manifest.json'), path.join(tmp, 'extension', 'manifest.json'));
+  fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ version: '9.9.9' }));
+  assert.throws(() => execFileSync('node', [path.join(root, '.github', 'scripts', 'check-zip.mjs'), zip], { cwd: tmp, stdio: 'pipe' }),
+    e => /package\.json 9\.9\.9/.test(String(e.stderr)));
+});

@@ -34,7 +34,7 @@ Weitere Skripte aus `package.json`: `npm run check:pages` (Stadtseiten, Übersic
 
 Tests liegen in `tests/*.test.js`, benannt nach Modul (`parse…`, `rank…`, `scoring…`, `data…`, `app-…`, `ext-…` für die Erweiterung); ältere Dateien heißen noch nach Runden (`r6-…` bis `r16-…`). Neue Tests in die Datei zum Modul. Wichtig für die Daten und Seiten: `city-data.test.js` (Format und Aufbereitung), `r10-areas-extra.test.js` (Ergänzungen, Filter, Datenreduktion), `r10-stadtseiten-ausbau.test.js` (Stadtseiten, Übersichten, Dataset-JSON-LD, Typ-Filter), `city-pages.test.js`, `dev-server.test.js` und `infra.test.js` (Header und Weiterleitungen aus `web/vercel.json`).
 
-`npm run check:links` prüft lokale Links. Mit `node .github/scripts/check-links.mjs --online` werden auch externe Links geprüft (CI macht das).
+`npm run check:links` prüft lokale Links. Mit `node .github/scripts/check-links.mjs --online` werden auch externe Links geprüft. Die CI macht das nur wöchentlich und beim Start von Hand (Job `links` in `.github/workflows/ci.yml`), nicht im Pull Request; dort laufen keine Online-Prüfungen der Links.
 
 ## Einstieg für Externe
 
@@ -97,7 +97,7 @@ Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus
 
 1. Probelauf ohne Schreiben: `node scripts/prefetch-cities.mjs --dry-run Rom` (eine Stadt, zeigt den Änderungsbericht mit Brotli-Größe und der Summe gegen das Budget von 7000 KB).
    Jede Nacht holt der Workflow „Städtedaten auffrischen“ bis zu drei fällige Städte (erst die fehlenden aus `scripts/target-cities.json`, dann Daten älter als 60 Tage) in einen offenen PR; `scripts/sync-city-texts.mjs` zieht die Städtelisten in den Texten nach.
-2. Echter Lauf: `node scripts/prefetch-cities.mjs` (alle Städte aus `scripts/cities.json`, eine nach der anderen mit Pausen) oder einzelne Städte als Argument. Neue Städte landen automatisch in `scripts/cities.json`. Bei einem Timeout später denselben Befehl für die eine Stadt wiederholen; `--resume` macht nach einem Abbruch weiter.
+2. Echter Lauf: `node scripts/prefetch-cities.mjs` (alle Städte aus `scripts/cities.json`, eine nach der anderen mit Pausen) oder einzelne Städte als Argument. Neue Städte landen automatisch in `scripts/cities.json` (`name.de`, `name.en`, `country`, `aliases`); danach den englischen Namen und den Ländercode prüfen und `node scripts/build-city-pages.mjs` erneut ausführen. Der Lauf erzeugt Stadtseiten, Sitemap, Datalist, Kacheln und Zähler (DE/EN), 404-Liste und Datenschutztext selbst. Bei einem Timeout später denselben Befehl für die eine Stadt wiederholen; `--resume` macht nach einem Abbruch weiter.
 3. Neue Städte werden ohne unbenannte Gärten gespeichert (Feld `reduced`, spart Brotli-Budget); `--no-reduce` schaltet das aus. Vorhandene Städte behalten ihr Format.
 4. Viertel ergänzen oder entfernen: `scripts/areas-extra.json` (`add` mit Koordinate, `drop`, `maxKm` für Vororte). Das wirkt beim Abruf und ohne Abruf mit `node scripts/prefetch-cities.mjs --reprocess <stadt>`. Umland und Meer filtert `scripts/boundaries.json` (Stadt → Wikidata-Nummer der Gemeinde) weg, aber nur beim Abruf: Viertel nur innerhalb der Grenze, Orte bis 1 km davor. Nur Städte nennen, die eine Datei haben, sonst endet der Lauf mit Fehler. Nach dem Eintragen den neuen Namen in der Datei prüfen (der Test `r10-areas-extra` tut das).
 5. Nur das Format geändert (Filter, Rundung in `scripts/city-data.mjs`)? Dann ohne Abruf: `npm run data:reprocess`. Liefert ein Abruf denselben Inhalt, bleibt die Datei samt Abrufzeit unverändert (bis die Abrufzeit 60 Tage alt ist).
@@ -111,7 +111,17 @@ Kommt ein Issue „Stadt-Patenschaft“ mit Einverständnis, den Eintrag in `scr
 
 ## Releases (für Betreuende)
 
-`node scripts/bump-version.mjs 0.5.1` setzt die Version in `package.json`, `extension/manifest.json`, `web/index.html` und `web/en.html` und macht in [CHANGELOG.md](CHANGELOG.md) aus „Unveröffentlicht“ die neue Version (samt `web/feed.xml`). CHANGELOG-Abschnitt prüfen, committen, dann Tag setzen (`git tag v0.5.1 && git push origin v0.5.1`). Der Release-Workflow baut das ZIP und legt ein Release als **Entwurf** an; veröffentlichen von Hand auf GitHub. Builds zwischen zwei Releases tragen im Manifest `version_name` mit Commit-Kurz-SHA. Der Tag muss zur Manifest-Version passen.
+`node scripts/bump-version.mjs 0.5.1` setzt die Version in `package.json`, `extension/manifest.json`, `web/index.html` und `web/en.html` (`softwareVersion`, Download-Name) und macht in [CHANGELOG.md](CHANGELOG.md) aus „Unveröffentlicht“ die neue Version (samt `web/feed.xml`). CHANGELOG-Abschnitt prüfen, committen, dann Tag setzen (`git tag v0.5.1 && git push origin v0.5.1`). Der Release-Workflow baut das ZIP und legt ein Release als **Entwurf** an; veröffentlichen von Hand auf GitHub. Builds zwischen zwei Releases tragen im Manifest `version_name` mit Commit-Kurz-SHA. Der Tag muss zu allen Versionsangaben passen; prüfen mit `node .github/scripts/check-version.mjs v0.5.1`.
+
+## Suchmaschinen-Verifizierung (für Betreuende)
+
+Google Search Console und Bing Webmaster Tools zeigen Indexierungsfehler der Domain erst nach der Verifizierung. Einmalig, mit den eigenen Konten:
+
+1. Google: in der Search Console die Property vom Typ **Domain** `staymatch.pro` anlegen und den angezeigten TXT-Eintrag beim DNS-Anbieter setzen. Kein Meta-Tag: DNS gilt für alle Unterseiten und Protokolle und bleibt bei Umbauten der Seite erhalten.
+2. Bing: in den Webmaster Tools die Website aus der Search Console importieren (oder per DNS-Eintrag bestätigen).
+3. In beiden `https://staymatch.pro/sitemap.xml` einreichen.
+
+Den TXT-Eintrag im DNS stehen lassen, sonst verfällt die Verifizierung.
 
 ## Begriffe und Datenfluss
 
@@ -130,15 +140,39 @@ Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt 
 |---|---|
 | `shared/` | **Einzige Quelle** für gemeinsamen Code: `core.js` (Kategorien, Typen, Entfernung, Text-Normalisierung, Overpass-/Nominatim-Abfragen, Zeilen dekodieren, Viertel erkennen, Konstanten, Domains) `i18n.js` (Übersetzungs-Motor `t(key, vars)`; die deutschen und englischen Texte stehen in `extension/strings.js`) und `glossary.js` (Begriffe aus Inseraten, mehrsprachig). |
 | `web/` | Statische Web-App (Vercel lädt nur diesen Ordner hoch). `scoring.js` = Viertel-Bewertung; Viertel-Finder in `app.js`. Eigene Übersetzungsdatei `web/i18n.js`. |
-| `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts und ihre Reihenfolge: `extension/manifest.json`. |
-| `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (Städtedaten), `build-city-pages.mjs` (Stadtseiten DE/EN, Übersichten, Sitemap), `build-web.mjs` (minifiziertes `dist/`), `build-feed.mjs` (Atom-Feed), `dev-server.mjs`, ZIP-Bau, Deploy. |
+| `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts in der Reihenfolge des Manifests (maßgeblich: `extension/manifest.json`): `core.js` → `i18n.js` → `strings.js` → `parse.js` → `rank.js` → `hints.js` → `extras.js` → `pool.js` → `reminders.js` → `content-common.js` → `content-search.js` → `content-listing.js`; `bridge.js` läuft getrennt nur auf der StayMatch-Seite. |
+| `scripts/` | Bau-, Daten- und Prüfskripte, siehe [Skripte](#skripte). |
 | `tests/` | `node --test tests/*.test.js` |
 
 Regeln:
 
 1. **Kern nur in `shared/` ändern.** `web/core.js`, `extension/core.js`, `extension/i18n.js` und `extension/glossary.js` sind generierte Kopien (Kopfzeile „GENERIERT … nicht bearbeiten“). Sie werden mitcommittet, weil MV3-Content-Scripts keine ES-Module können und Vercel nur `web/` hochlädt.
-2. **Danach `node scripts/sync-core.mjs` ausführen** und die Kopien mitcommitten. Die CI prüft das mit `node scripts/sync-core.mjs --check`.
+2. **Danach `node scripts/sync-core.mjs` ausführen** und die Kopien mitcommitten. Die CI prüft das mit `node scripts/sync-core.mjs --check`. Eine neue `shared/*.js` wird automatisch nach `web/` und `extension/` kopiert (Ausnahmen: `ONLY` im Skript).
 3. **Klassische Skripte, Reihenfolge zählt.** Die Reihenfolge steht in `web/app.html` (`core.js` zuerst, `app.js` danach) und in `extension/manifest.json` (`core.js` zuerst, `content-listing.js` zuletzt, startet den Router). Alle Skripte teilen sich den globalen Bereich: jeden globalen Namen nur einmal deklarieren.
 4. **Domains** (Airbnb-Seiten, StayMatch-Herkunft) in `shared/core.js` und `extension/manifest.json` gleich halten; ein Test prüft das.
 5. Vor dem Pull Request: `npm test && npm run check` (enthält Syntax, `sync-core --check`, Städtedaten und den ZIP-Bau).
 6. **Typen:** Die Datenformen (Unterkunft, Viertel, Reise) stehen in `types/staymatch.d.ts`, `parse.js`, `rank.js` und `bridge.js` verweisen per JSDoc darauf. `npm run check:types` prüft das, die CI auch.
+
+## Skripte
+
+| Skript | Aufgabe |
+|---|---|
+| `scripts/dev-server.mjs` | Lokaler Server mit den Headern aus `web/vercel.json` (`npm run dev`). |
+| `scripts/sync-core.mjs` | Kopiert `shared/` nach `web/` und `extension/`; `--check` prüft nur. |
+| `scripts/prefetch-cities.mjs`, `scripts/city-data.mjs` | Städtedaten abrufen und aufbereiten. |
+| `scripts/cities.json`, `scripts/areas-extra.json` | Liste der vorab geladenen Städte; Ergänzungen und Ausschlüsse je Viertel. |
+| `scripts/check-data.mjs` | Städtedaten prüfen: Schema, Viertel-Typen, Alter, Größe (`npm run check:data`). |
+| `scripts/build-city-pages.mjs` | Stadtseiten (DE/EN), Übersichten und Sitemap; `--check` = `npm run check:pages`. |
+| `scripts/build-app-en.mjs`, `scripts/i18n-html-en.json` | Erzeugt `web/en/app.html` aus `web/app.html` (`npm run check:appen`). |
+| `scripts/build-feed.mjs` | Atom-Feed aus dem CHANGELOG (`npm run feed`). |
+| `scripts/build-web.mjs` | Minifiziertes `dist/` (`npm run build:web`). |
+| `scripts/build-plugin-zip.sh`, `scripts/build-safari.sh` | Plugin-ZIP (`npm run build`); Safari-Projekt (nur macOS). |
+| `scripts/check-syntax.mjs` | Syntax aller JavaScript-Dateien (`npm run check:js`). |
+| `scripts/bump-version.mjs` | Neue Versionsnummer an allen Stellen setzen und den CHANGELOG-Kopf anlegen. |
+| `scripts/check-test-deps.mjs` | Läuft vor `npm test`: bricht ab, wenn jsdom fehlt (sonst würden DOM-Tests still übersprungen). |
+| `scripts/check-airbnb-live.mjs` | Liest der Parser eine echte Suchseite noch? Von Hand, nicht in der CI. |
+| `scripts/deploy.sh` | Auslieferung nach Vercel (nur Projektinhaberin bzw. -inhaber). |
+| `scripts/og/` | Vorlage für das Vorschaubild beim Teilen. |
+| `.github/scripts/check-html.mjs`, `check-domains.mjs`, `check-size.mjs`, `check-links.mjs` | HTML, Manifest-Domains, Größengrenzen, Links in Markdown. |
+| `.github/scripts/check-zip.mjs`, `check-vendor.mjs` | Inhalt des Plugin-ZIPs; Version des gebündelten Leaflet (braucht Netz). |
+| `.github/scripts/e2e-smoke.mjs`, `gh-annotate.mjs` | Browser-Rauchtest in der CI; Test-Reporter für GitHub-Annotationen. |
