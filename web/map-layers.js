@@ -1,6 +1,6 @@
 // Orte auf der Karte: je Kategorie eine eigene Farbe UND Form (R6-249: nicht nur Farbe), für Marker und Filter-Legende
 (function () {
-  const POI_COLORS = { party: '#e0475b', chill: '#2fbf85', sights: '#7c6cf0', food: '#e6a23c', transit: '#4aa3df', shop: '#d36bd0', sport: '#3fb6b2', kids: '#f2c230', arts: '#c2562d', photo: '#e0709a', lux: '#b8860b', clubs: '#9b2fae', daily: '#8a6d3b' };
+  const POI_COLORS = { car: '#5b6770', party: '#e0475b', chill: '#2fbf85', sights: '#7c6cf0', food: '#e6a23c', transit: '#4aa3df', shop: '#d36bd0', sport: '#3fb6b2', kids: '#f2c230', arts: '#c2562d', photo: '#e0709a', lux: '#b8860b', clubs: '#9b2fae', daily: '#8a6d3b' };
   // Eckpunkte im Einheitskreis: abwechselnd Außen- und Innenradius (star), Winkel in Grad (0 = rechts, -90 = oben)
   const poly = (n, turn = 0, size = 1, inner = size) => Array.from({ length: n }, (_, i) => { const w = (turn + i * 360 / n) * Math.PI / 180, q = i % 2 ? inner : size; return [+(q * Math.cos(w)).toFixed(2), +(q * Math.sin(w)).toFixed(2)]; });
   const PLUS = [[-.4, -1.1], [.4, -1.1], [.4, -.4], [1.1, -.4], [1.1, .4], [.4, .4], [.4, 1.1], [-.4, 1.1], [-.4, .4], [-1.1, .4], [-1.1, -.4], [-.4, -.4]];
