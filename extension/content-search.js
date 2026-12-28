@@ -1124,7 +1124,7 @@
     @media (prefers-color-scheme: dark) { .why:not(.light) { --bg: #1e1e22; --fg: #f2f2f4; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; } }
     .why.dark { --bg: #1e1e22; --fg: #f2f2f4; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; }
     .acts { position: sticky; bottom: -8px; margin: 0 -10px -8px; padding: 4px 10px 8px; background: var(--bg); display: flex; flex-wrap: wrap; gap: 6px; }
-    ul { margin: 4px 0 6px; padding-left: 16px; } li.warn { color: var(--warn); }
+    ul { margin: 4px 0 6px; padding-inline-start: 16px; } li.warn { color: var(--warn); }
     button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; cursor: pointer; }
     button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`;
   function showWhy(card, badge, l, privateNames) {
@@ -1139,7 +1139,7 @@
     }
     // Oberkante frei lassen (Herz-Knopf); die Plakette bleibt darunter erreichbar
     const h0 = card.getBoundingClientRect().height, top = parseFloat(badge.style.top) || 48;
-    host.style.cssText = `position:absolute;left:8px;right:8px;top:8px;z-index:4;height:${Math.max(120, h0 ? top - 36 : 220)}px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none`;
+    host.style.cssText = `position:absolute;inset-inline:8px;top:8px;z-index:4;height:${Math.max(120, h0 ? top - 36 : 220)}px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none`;
     const root = whyBoxes.get(host), safe = publicReason(privateNames);
     const close = () => { lastView.openBadge = null; applyBadges(); badge.focus?.(); };
     const reasons = l.rank.why.filter(safe), warns = l.rank.warn.filter(safe);
