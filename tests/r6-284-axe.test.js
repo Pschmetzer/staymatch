@@ -36,7 +36,7 @@ const fakeNet = async u => {
 // bootApp lädt den Kern; die Zusatzmodule bringen eigene Bedienelemente mit (Reihenfolge wie in app.html)
 function boot(opt) {
   const w = bootApp({ fetch: fakeNet, ...opt }); wins.push(w);
-  for (const f of ['app-extra.js', 'gruppe.js', 'insights.js', 'app-more.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
+  for (const f of ['app-extra.js', 'gruppe.js', 'insights.js', 'app-more.js', 'app-reise.js']) w.eval(fs.readFileSync(path.join(web, f), 'utf8') + `\n//# sourceURL=${f}`);
   return w;
 }
 async function violations(w) {
@@ -65,8 +65,8 @@ test('axe: Gruppe mit offenem Regler-Feld und Ergebnisliste ohne Befunde', dom, 
   assert.deepEqual(await violations(w), []);
 });
 
-// ---- Kontrast der Theme-Farben in app.html: Text auf Hintergrund mindestens 4,5:1 ----
-const html = fs.readFileSync(path.join(web, 'app.html'), 'utf8');
+// ---- Kontrast der Theme-Farben in app.css: Text auf Hintergrund mindestens 4,5:1 ----
+const html = fs.readFileSync(path.join(web, 'app.css'), 'utf8'); // CSS liegt seit R6-234 in app.css
 const vars = re => { const m = re.exec(html); assert.ok(m, `CSS-Block fehlt: ${re}`); return Object.fromEntries([...m[1].matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b/g)].map(x => [x[1], x[2]])); };
 const lum = hex => {
   let h = hex.slice(1);
