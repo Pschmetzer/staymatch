@@ -122,6 +122,7 @@
         "prompts/description-points.js",
         "prompts/note-tags.js",
         "prompts/warn-words.js",
+        "prompts/review-summary.js",
         "prompts/house-rules.js",
         "prompts/ask-listing.js",
         "prompts/photo-check.js",

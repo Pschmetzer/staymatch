@@ -263,7 +263,10 @@
     const fromSearch = (lastSearch?.top || []).find(l => l.id === id) || (lastSearch?.scores?.[at] != null ? { score: lastSearch.scores[at] } : null);
     const pi = (lastSearch?.order || []).indexOf(id), place = pi >= 0 ? { rank: pi + 1, of: lastSearch.order.length } : null;
     const centre = place && lastSearch.centre; // nur für Unterkünfte aus dieser Suche
-    const ctx = { locClaim, min: !!min, outside, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
+    const loc = X && trip ? X.locationNote(item, trip, area, item.extra?.claims) : null;
+    const walks = X && trip ? X.personPlaces(item, trip) : null;
+    const own = X && trip ? X.ownPlaces(item, trip) : null;
+    const ctx = { own, walks, loc, locClaim, min: !!min, outside, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     ctx.home = home || null;
     // IDEEN 722: nur der gerade aus der Buchungsbox gelesene Gesamtpreis (ein gespeicherter gilt evtl. für andere Daten)
@@ -420,6 +423,13 @@
   }
   T.reviewNotes = reviewNotes;
 
+  // Backlog 412: die gelesenen Bewertungen zusammenfassen, auf dem Gerät und erst nach Klick
+  function summaryBox(id, reviews) {
+    if (!AI?.supported('Summarizer') || reviews.length < 3) return null;
+    return AI.box({ h, id: `ai-reviews-${id}`, label: t('ai.reviews.label', { n: reviews.length }), prompt: window.StayMatchPrompts.reviewSummary, data: { reviews },
+      view: points => h('ul', {}, points.map(p => h('li', {}, p))) });
+  }
+
   // Nr. 190: nur die Bewertungen, die Freunde oder eine Gruppe nennen. Texte liegen nur im Speicher der Seite.
   function groupSection(item, people, open) {
     const all = roomTexts.get(item.id) || item.reviewTexts || [];
@@ -455,6 +465,10 @@
     const rest = AMENITY_KEYS.filter(k => !a[k]);
     return h('div', { class: 'muted' }, t('room.am.line', { list: names(has) }), rest.length ? ' · ' + t('room.am.unread', { list: names(rest) }) : '');
   }
+
+  // Backlog 410: was die Gruppe wünscht, die gelesene Ausstattung aber nicht nennt. 'aircon' kommt aus dem Viertel-Finder.
+  const WANTED_AMENITY = { wifi: 'wifi', aircon: 'ac', ac: 'ac', kitchen: 'kitchen' };
+  const missingAmenities = (a, wishes) => a ? [...new Set((wishes || []).map(k => WANTED_AMENITY[k]).filter(k => k && !a[k]))] : [];
 
   // R7: Hausregeln, Storno, Gastgeber und Kurtaxe als eine kompakte Zeile
   function factsLine(item, days) {
@@ -728,10 +742,12 @@
     const nights = sp.nights || null;
     const total = item.stayTotal ?? (item.pricePerNight && nights ? item.pricePerNight * nights : null);
     const notes = X ? X.roomNotes(item.extra, { people: ctx.people, children: sp.children, infants: sp.infants, pets: sp.pets, nights, checkin: sp.checkin, lat: item.lat, lon: item.lon, country: item.country, wishes: ctx.wishes,
-      beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, hostMonths: item.hostInfo?.months, noParties: item.houseRules?.noParties, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, couples: ctx.couples, bedrooms: item.bedrooms, myLangs: navigator.languages,
+      beds: item.beds, sleeps: item.sleeps, bedKinds: item.bedKinds, partyPeople: ctx.partyPeople, tripPeople: ctx.tripPeople, peopleSource: ctx.peopleSource, total, currency: item.currency, responseTime: item.hostInfo?.responseTime, hostSince: item.hostInfo?.since, hostMonths: item.hostInfo?.months, noParties: item.houseRules?.noParties, quietHours: item.houseRules?.quietHours, noPets: item.houseRules?.noPets, noSmoking: item.houseRules?.noSmoking, smoker: ctx.smoker, couples: ctx.couples, bedrooms: item.bedrooms, myLangs: navigator.languages,
       city: [item.city, item.locality], kind: item.kind,
       text: `${item.title || ''}` }) : { warn: [], show: [], info: [], plus: [] };
-    const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k]).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
+    const missing = missingAmenities(item.amenities, ctx.wishes);
+    // was schon als „gewünscht, aber nicht gefunden“ dasteht, nicht ein zweites Mal als einzelner Wunsch
+    const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k] && !missing.includes(WANTED_AMENITY[k])).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
     const wishMiss = xw.filter(([w, r]) => r === false && w.no).map(([w]) => t('room.wishMiss', { ok: w.ok, no: w.no }));
     const wishHit = xw.filter(([, r]) => r === true).map(([w]) => `✓ ${w.ok}`);
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
@@ -739,6 +755,7 @@
     const rv = reviewNotes(item, ctx.people, { children: sp.children, types: ctx.tripTypes }, ctx.sp?.checkin);
     if (oldWarns.length) rv.info.push(t('room.rv.beforeRenov', { list: oldWarns.map(x => x.replace(/^⚠️\s*/, '')).join(', ') }));
     const rt = roomTexts.get(item.id) || [], mentions = H.reviewMentions(rt);
+    const fromGroups = ctx.people === 1 ? null : H.groupKeywords(rt); // Backlog 411: allein reisen interessiert das nicht
     // R7 E: Teilnoten, Rabatt, Last-Minute, Gastgeber-Bilanz, Videocall-Ruhe, Kontaktdaten kopiert
     const sr = X ? X.subRatingNotes(item.subRatings, ctx.wishes) : { warn: [], info: [] };
     rv.warn.push(...sr.warn); rv.info.push(...sr.info);
@@ -762,6 +779,7 @@
     // R7-703: alles von dieser Seite, außer was aus deinem Verlauf und deinen Stimmen stammt
     const own = new Set([...mem.warn, ...mem.info, ...mem.plus.map(x => '👍 ' + x)]);
     const icon = x => SMC.sourceIcon(own.has(x) ? 'note' : 'room');
+    if (ctx.loc?.warn) rv.warn.push(ctx.loc.warn);
     const topWarn = [...topWarnExtra, ...wishMiss, ...notes.warn, ...mem.warn, ...rv.warn];
     const more = [...wishHit, ...notes.plus.map(x => '👍 ' + x), ...mem.plus.map(x => '👍 ' + x), ...notes.info, ...mem.info, ...rv.info];
     const booked = item.booked;
@@ -815,6 +833,9 @@
       h('div', {}, item.rating ? `⭐ ${item.rating}${item.reviewCount ? ` (${item.reviewCount})` : ''}` : t('room.noStars')),
       rv.quota ? h('div', { class: 'muted' }, rv.quota) : null, // R7-538: direkt bei den Sternen
       area ? h('div', {}, t(ctx.solo ? 'room.area.solo' : 'room.area.group', { name: area.name, total: area.total })) : null,
+      ctx.loc?.line ? h('div', { class: 'muted' }, ctx.loc.line) : null,
+      ctx.walks ? h('div', { class: 'muted' }, ctx.walks) : null,
+      ctx.own ? h('div', { class: 'muted' }, ctx.own) : null,
       ...SMC.areaLines(area),
       ctx.outside ? h('div', { class: 'muted outside-areas' }, t('search.outsideAreas')) : null,
       area?.border && !area.approx ? h('div', { class: 'muted' }, R.borderText(area)) : null,
@@ -823,6 +844,7 @@
       ctx.bookTotal && ctx.people > 1 ? h('div', {}, h('b', {}, R.money(ctx.bookTotal.total / ctx.people, ctx.bookTotal.currency)), t('room.perPersonTotal', { total: R.money(ctx.bookTotal.total, ctx.bookTotal.currency), n: ctx.people })) : null,
       facts.length ? h('div', { class: 'muted' }, facts.join(' · ')) : null,
       amenityLine(item.amenities),
+      missing.length ? h('div', { class: 'warn' }, icon('amenities'), warnText('⚠️ ' + t('room.am.missing', { list: missing.map(k => t('room.am.' + k)).join(', ') }))) : null,
       streetLinks(item),
       days && days.left >= 0 && days.left < 7 ? h('div', { class: 'warn' }, '⚠️ ' + (days.left ? t('room.cancelSoon', { n: days.left }) : t('room.cancelToday'))) : null,
       booked ? h('div', {}, h('b', {}, h('span', { 'aria-hidden': 'true' }, '✅ '), t('room.booked').replace(/^✅\s*/, '')), booked.checkin ? ` · ${booked.checkin}${booked.checkout ? t('room.booked.to') + booked.checkout : ''}` : '', booked.why?.length ? h('div', { class: 'muted' }, t('room.booked.why') + booked.why.join(' · ')) : null) : null,
@@ -845,6 +867,8 @@
       translateBox(item),
       warnWordsBox(item, ctx, area),
       mentions.length ? h('div', { class: 'muted' }, t('room.rv.mentions', { total: rt.length, list: mentions.map(m => t('room.rv.mention', { n: m.mentions, what: H.hintName(m) })).join(', ') })) : null,
+      fromGroups?.hints.length ? h('div', { class: 'muted' }, t('room.rv.groups', { n: fromGroups.n }), warnText(fromGroups.hints.map(H.hintLabel).join(' · '))) : null,
+      summaryBox(item.id, rt),
       change ? h('div', { class: 'muted' }, t('room.priceChange', { v: (change > 0 ? '+' : '') + change })) : null,
       more.length ? h('details', { 'data-key': 'more', open: moreOpen ? '' : null }, h('summary', { 'data-key': 'moresum' }, t('room.moreHints', { c: more.length })), h('ul', {}, more.map(x => h('li', {}, icon(x), warnText(x))))) : null,
       questionsBox(item, ctx, !!old?.querySelector('details[data-key="ask"]')?.open),

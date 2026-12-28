@@ -10,7 +10,7 @@ test.after(D.closeAll);
 test('Top 3 drucken: speichert printTop und bittet den Service Worker um die Seite', { skip }, async () => {
   const sent = [];
   const chrome = D.chromeMock({});
-  chrome.runtime.sendMessage = async m => { sent.push(m); };
+  chrome.runtime.sendMessage = async m => { if (m.type !== 'sm-good') sent.push(m); }; // die Trefferzahl am Symbol zählt hier nicht
   const { doc } = D.makePage({ body: D.searchBody(), chrome });
   await D.until(() => D.shadow(doc, 'sm-search')?.querySelector('.item.hotel'));
   [...D.shadow(doc, 'sm-search').querySelectorAll('button')].find(b => /Top 3 drucken/.test(b.textContent)).click();

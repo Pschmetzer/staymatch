@@ -538,8 +538,13 @@
     const social = partyBase > 0 && (ctx.partyPeople || 0) * 2 >= partyBase ? warn : info;
     if (x.minAge) social.push(tr('extras.minAge', { age: x.minAge }));
     if (x.noVisitors) social.push(tr('extras.noVisitors'));
-    // Hausregel „keine Partys“ (Nr. 186): für eine Party-Gruppe eine Warnung, sonst nur ein Hinweis in „Mehr Hinweise“
-    if (ctx.noParties && ctx.partyPeople > 0 && partyBase > 0) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= partyBase ? 'warn' : 'info')));
+    // „Keine Partys“ (Nr. 186/408) gilt bei Airbnb seit 2022 in allen Unterkünften: nur ein Hinweis, keine Warnung zu diesem Inserat.
+    // Ruhezeiten legt jeder Gastgeber selbst fest: für eine Party-Gruppe eine Warnung, sonst (wenige Feier-Fans) ein Hinweis
+    if (ctx.partyPeople > 0 && partyBase > 0) {
+      if (ctx.noParties) info.push(tr('extras.party.info'));
+      const q = ctx.quietHours;
+      if (q) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(typeof q === 'object' ? tr('extras.party.quiet', { from: q.from, to: q.to }) : tr('extras.party.quietAny'));
+    }
     // Warnung für alle, die nicht rauchen; „nur draußen“ bleibt ein Hinweis
     if (x.smokingOk) (ctx.smoker || x.smokingOutside ? info : warn).push(tr('extras.smokingOk'));
     if (ctx.pets && x.petLimits?.length) {
@@ -630,6 +635,55 @@
     return { warn, show, info, plus, fraud };
   }
 
+  // ---------- Lage gegen die Werte aus dem Viertel-Finder (Backlog 413) ----------
+  // Airbnb zeigt die Lage nur ungefähr, darum „≈“ und 50-m-Schritte. Viertel haben nur eine Mitte, keine Grenzen.
+  const spot = p => ({ lat: p[0], lon: p[1] });
+  const metres = m => { const r = Math.max(50, Math.round(m / 50) * 50); return r >= 1000 ? `${I18n.dec((r / 1000).toFixed(1))} km` : `${r} m`; };
+  const MID_M = 400, EDGE_M = 700, AREA_MAX_M = 2000, STRIP_SHOW_M = 3000, STRIP_LOUD_M = 250;
+  // → { line, warn } (beide ggf. null). area = R.areaFor(listing, trip.areas); claims = Versprechen aus der Beschreibung
+  function locationNote(listing, trip, area, claimed) {
+    const none = { line: null, warn: null };
+    if (listing.lat == null || listing.lon == null || !area || area.approx || area.lat == null) return none;
+    const d = distM(listing, area);
+    if (d > AREA_MAX_M) return none;
+    let line = tr(`extras.loc.${d <= MID_M ? 'mid' : d <= EDGE_M ? 'in' : 'edge'}`, { name: area.name, d: metres(d) });
+    const s = trip?.places?.strip ? distM(listing, spot(trip.places.strip)) : null;
+    if (s != null && s <= STRIP_SHOW_M) line += tr('extras.loc.strip', { d: metres(s) });
+    const quiet = (claimed || []).includes(claimLabel('quiet'));
+    return { line, warn: quiet && s != null && s <= STRIP_LOUD_M ? tr('extras.loc.quietClaim', { d: metres(s) }) : null };
+  }
+
+  // ---------- Weg zum wichtigsten Ort je Person (Backlog 414) ----------
+  const walkMin = m => Math.max(1, Math.round(m * 1.3 / 80)); // Luftlinie plus Umweg, wie im Viertel-Finder
+  const nearestOf = (from, points) => (points || []).reduce((best, p) => { const d = distM(from, spot(p)); return !best || d < best.d ? { d, name: p[2] || '' } : best; }, null);
+  // Nur so weit, wie die mitgegebenen Orte vollständig sind: sonst gäbe es vielleicht einen näheren, den die Reise nicht kennt.
+  function personPlaces(listing, trip) {
+    const pl = trip?.places;
+    if (listing.lat == null || listing.lon == null || !pl?.around?.length || !pl.cats || !Array.isArray(pl.wants)) return null;
+    const cover = pl.radius - Math.min(...pl.around.map(a => distM(listing, spot(a))));
+    const found = new Map();
+    const parts = (trip.people || []).map((p, i) => {
+      const cat = pl.wants[i];
+      if (!cat || !p?.name) return null;
+      if (!found.has(cat)) found.set(cat, nearestOf(listing, pl.cats[cat]));
+      const n = found.get(cat);
+      if (!n || n.d > cover) return null;
+      const what = cat === 'sights' && n.name ? n.name : tr('extras.place.' + cat);
+      return tr('extras.place.person', { name: p.name, n: walkMin(n.d), what: what === 'extras.place.' + cat ? cat : what });
+    }).filter(Boolean);
+    return parts.length ? tr('extras.place.line', { list: parts.join(', ') }) : null;
+  }
+
+  // ---------- Eigene Wunschorte aus dem Viertel-Finder (Backlog 415) ----------
+  const OWN_SHOW = 5, OWN_MAX_M = 50000, OWN_WALK_M = 3000;
+  function ownPlaces(listing, trip) {
+    if (listing.lat == null || listing.lon == null) return null;
+    const parts = (trip?.places?.own || []).map(p => ({ name: p[2] || tr('extras.own.unnamed'), d: distM(listing, spot(p)) }))
+      .filter(p => p.d <= OWN_MAX_M).slice(-OWN_SHOW)
+      .map(p => p.d <= OWN_WALK_M ? tr('extras.own.walk', { name: p.name, n: walkMin(p.d), d: metres(p.d) }) : tr('extras.own.far', { name: p.name, d: metres(p.d) }));
+    return parts.length ? tr('extras.own.line', { list: parts.join(' · ') }) : null;
+  }
+
   // ---------- Wünsche, die erst die Unterkunftsseite prüfen kann (Ausstattung) ----------
   // check(x) bekommt die gespeicherten roomExtras; true/false/null. false nur, wenn die Ausstattung gelesen wurde.
   const has = k => x => (x?.features?.[k] ? true : x?.amenRead ? false : null);
@@ -648,6 +702,7 @@
     bathtub: wish('bathtub', { check: has('bathtub'), src: 'amenDesc' }),
     view: wish('view', { check: x => (x?.features?.view ? true : null), src: 'amenDesc' }),
     washer: wish('washer', { check: has('washer'), src: 'amen' }),
+    kitchen: wish('kitchen', { check: x => (x?.kitchen ? true : x?.amenRead ? false : null), src: 'amen' }),
     ac: wish('ac', { check: has('ac'), src: 'amen' }),
     parking: wish('parking', { check: x => (x?.parking?.garage || x?.parking?.street || x?.parking?.paid ? true : null), src: 'amenDesc' }),
     ev: wish('ev', { check: has('ev'), src: 'amen' }),
@@ -1263,6 +1318,6 @@
     advanceText, parseStays, payBy,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
     features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
-    roomExtras, noiseSpots, wifiMbps, roomNotes, plugInfo, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
+    roomExtras, noiseSpots, wifiMbps, roomNotes, locationNote, personPlaces, ownPlaces, plugInfo, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

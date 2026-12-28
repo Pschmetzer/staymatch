@@ -4,6 +4,14 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Unterkunftsseite: Lage, Wege, Ausstattung und Bewertungen (IDEEN 406, 408, 410 bis 415)
+- Plugin: Die Zahl am Symbol zeigt die guten Treffer der offenen Suchseite. Das Such-Panel lädt wieder.
+- Plugin: „Keine Partys“ ist nur noch ein Hinweis (gilt bei Airbnb überall); vor Ruhezeiten wird eine Party-Gruppe gewarnt.
+- Plugin: Fehlen gewünschte Klimaanlage, WLAN oder Küche in der Ausstattung, steht das da. Neuer Wunsch „Küche“.
+- Plugin: Eigene Stichwort-Zeile aus Bewertungen von Gruppen und Freunden, auf Wunsch eine Zusammenfassung mit Chromes KI auf dem Gerät.
+- Plugin: Lage im Viertel, Weg zur Partymeile, Gehminuten zum wichtigsten Ort je Person und zu euren eigenen Orten.
+- Viertel-Finder: Eigene Orte lassen sich per Name hinzufügen.
+
 ### Plugin: Notiz auf der Unterkunftsseite (IDEEN 351, 353)
 - Getippter Text bleibt stehen, wenn das Panel neu gebaut wird; ein 👍 danach überschreibt die Notiz nicht mehr mit dem alten Stand.
 - Suchseite: auch die Plaketten-Texte der Karten werden gemerkt und nicht bei jeder Änderung neu gelesen.
