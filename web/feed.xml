@@ -28,6 +28,18 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Ankunft, Reisezeit und Städtewahl (IDEEN 266, 277–285)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder, neuer Abschnitt „Ankunft &amp;amp; Sicherheit“: Notrufnummern, Apotheken und Krankenhäuser, Heimweg über beleuchtete Straßen (laut OpenStreetMap, ohne Sicherheitsgarantie), Flughafen-Transfer für die Gruppe, Schließfächer, Kalender-Datei (.ics).&lt;/li&gt;
+&lt;li&gt;Plugin-Optionen: Preis-Kalender je Suchort aus den eigenen Suchen und günstigster beobachteter Zeitraum für eine Zahl von Nächten.&lt;/li&gt;
+&lt;li&gt;Städtevergleich: Budget und geschätzte Kosten pro Person je Stadt, zwei oder drei Städte direkt nebeneinander. Die Kostenwerte sind grobe, ungeprüfte Richtwerte.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
     <content type="html">&lt;h3&gt;Qualität, Monatsvergleich, Screenshot (IDEEN 441, 449, 451)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Bars, Clubs und Restaurants mit Website oder Öffnungszeiten zählen mehr als Einträge ohne Angaben (bei Vorab-Städten erst nach dem nächsten Abruf).&lt;/li&gt;
