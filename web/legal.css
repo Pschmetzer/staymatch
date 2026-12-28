@@ -33,6 +33,7 @@ footer p{margin:0 0 10px}footer ul.nav{display:flex;flex-wrap:wrap;gap:6px 18px;
 .stadt .tw caption{text-align:left;color:var(--muted);padding-bottom:4px}
 .stadt .tw th,.stadt .tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--text)}
 .stadt .tw td{text-align:right}
+.stadt #daten .tw td{text-align:left}
 .stadt .pts{color:var(--muted);font-size:14px;margin-left:6px}
 .stadt ol{padding-left:22px}
 .stadt .bnb{display:block;width:fit-content;font-size:14px;color:var(--muted)}
@@ -58,6 +59,17 @@ footer p{margin:0 0 10px}footer ul.nav{display:flex;flex-wrap:wrap;gap:6px 18px;
 .staedte .cards[data-f="party"] li:not([data-type="party"]),.staedte .cards[data-f="family"] li:not([data-type="family"]),.staedte .cards[data-f="chill"] li:not([data-type="chill"]),.staedte .cards[data-f="sights"] li:not([data-type="sights"]),.staedte .cards[data-f="foodie"] li:not([data-type="foodie"]){display:none}
 .staedte main,.staedte header.site nav{max-width:1000px}
 .staedte footer{max-width:968px}
+/* Info-Seiten (scripts/info-pages.mjs) */
+.info .jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0}.info .jump li{margin:0}.info h2{scroll-margin-top:16px}
+.info .tw{overflow-x:auto;margin:14px 0}
+.info table{border-collapse:collapse;font-size:14px;width:100%}
+.info th,.info td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;color:var(--text)}
+.info dt{color:var(--text);font-weight:600}.info dd{margin:2px 0 10px;color:var(--muted)}
+.info .check{list-style:none;padding:0}.info .check li{margin:12px 0}.info .check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.info .check input{width:18px;height:18px;margin-top:4px;flex:none}.info .check b{color:var(--text)}
+.info .write{display:block;border-bottom:1px solid var(--muted);height:2em}
+@media print{
+  .info .tw{overflow:visible}.info footer,.info .noprint{display:none}.info tr,.info .check li{break-inside:avoid}
+}
 @media print{
   :root,:root[data-theme="dark"]{color-scheme:light;--bg:#fff;--bg2:#fff;--text:#000;--muted:#222;--line:#999}
   main,footer{max-width:none;width:auto;padding:0}
