@@ -35,8 +35,8 @@ Wer das Projekt forkt oder die Daten in eine andere App übernimmt, muss diese H
 | Regel | Viertel-Finder im Browser (`web/app.js`) | Vorab-Skript (`scripts/prefetch-cities.mjs`) |
 |---|---|---|
 | Kennung | Der Browser setzt den User-Agent selbst, die Seite kann ihn nicht wählen. Kenntlich wird sie über den `Referer`: `Referrer-Policy: strict-origin-when-cross-origin` (`web/vercel.json`) sendet die Herkunft `https://staymatch.pro/`. | eigener User-Agent `StayMatch-prefetch (+Repository-Adresse)` |
-| Anfragerate | Anfragen nur nach einer Eingabe (Stadt oder Ankerpunkt); vorab geladene Städte fragen nicht an. Eine eigene Drosselung über alle Besucher gibt es nicht. | Pausen zwischen Abfragen und Städten |
-| Zwischenspeichern | Antworten der Ortssuche bleiben 30 Tage im Browser (`web/city-cache.js`, `sm_geo`, höchstens 40; Antworten über 60 000 Zeichen und leere Treffer nicht). Overpass-Daten hat ein eigener Tagesspeicher. | Ergebnisse liegen als Dateien in `web/data/` |
+| Anfragerate | Anfragen nur nach einer Eingabe (Stadt oder Ankerpunkt); vorab geladene Städte fragen nicht an. Je geöffneter Seite höchstens 1 Anfrage pro Sekunde, keine Autovervollständigung; eine Drosselung über alle Besucher gibt es nicht. | Pausen zwischen Abfragen und Städten |
+| Zwischenspeichern | Antworten der Ortssuche bleiben 30 Tage im Browser (`web/city-cache.js`, `sm_geo`, höchstens 40; Antworten über 60 000 Zeichen und leere Treffer nicht). Zusätzlich hält die Seite Treffer im Arbeitsspeicher, solange sie offen ist: dieselbe Eingabe fragt nicht erneut. Overpass-Daten hat ein eigener Tagesspeicher. | Ergebnisse liegen als Dateien in `web/data/` |
 
 Lizenztexte: Inter in [`web/fonts/OFL.txt`](web/fonts/OFL.txt), Leaflet in [`web/vendor/leaflet/LICENSE`](web/vendor/leaflet/LICENSE), jsdom im npm-Paket. Dieses Projekt ist nicht mit Airbnb verbunden.
 

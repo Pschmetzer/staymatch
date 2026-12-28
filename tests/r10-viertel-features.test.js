@@ -91,7 +91,7 @@ test('OSM-Editor-Link und Bildkarten-Daten', () => {
   const { areas } = load('rom'), ppl = withW([{ name: 'A', type: 'sights' }]), r = rank(areas, ppl);
   for (const a of r) a.group = SM.groupScore(a.norm, ppl);
   const c = SM.shareCardData(r[0], 0, 'Rom', ppl);
-  assert.match(c.title, /^1\. /); assert.match(c.sub, /^Rom · \d+\/100/); assert.ok(c.bars.length >= 1 && c.bars.every(([, p]) => p >= 0 && p <= 100)); assert.equal(c.foot, 'staymatch.pro');
+  assert.match(c.title, /^1\. /); assert.match(c.sub, /^Rom · \d+\/100/); assert.ok(c.bars.length >= 1 && c.bars.every(([, p]) => p >= 0 && p <= 100)); assert.equal(c.foot, 'staymatch.pro · Daten: © OpenStreetMap-Mitwirkende (ODbL)');
   assert.ok(c.line.length <= 120);
 });
 

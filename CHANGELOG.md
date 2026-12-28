@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Google Maps, Quellenangabe, Ortssuche (IDEEN 121, 166, 167)
+- Jede Viertel-Karte hat einen Link „Google Maps ↗“.
+- Bildkarte, kopierter Text und Druckansicht nennen „© OpenStreetMap-Mitwirkende (ODbL)“.
+- Die Ortssuche fragt höchstens einmal pro Sekunde an und merkt sich Treffer, solange die Seite offen ist.
+
 ### Viertel-Finder: Gruppe und Wertung (IDEEN 634 bis 643)
 - Mitreisende können „vielleicht dabei“ sein (zählen halb) oder ein Paar (ein Profil, zwei Gäste).
 - Bars und Clubs zählen bei Reisen unter der Woche weniger.

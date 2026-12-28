@@ -1243,6 +1243,8 @@
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
     const osmT = t('In OpenStreetMap öffnen: {name} (neuer Tab)', { name });
+    const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.lat.toFixed(5)},${a.lon.toFixed(5)}`)}`;
+    const gmapsT = t('In Google Maps öffnen: {name} (neuer Tab)', { name });
     const missA = t('Empfehlung {name} passt nicht', { name }), missT = t('Passt nicht?');
     return `<article class="card result" id="area-${i}" data-i="${i}" tabindex="-1" aria-labelledby="areah-${i}">
       <div class="rh"><span class="rank-num"><h3 id="areah-${i}">${i + 1}. ${name}</h3> <button type="button" class="fav" data-fav="${k}" aria-pressed="${o.fav}" aria-label="${o.fav ? t('{name} als Favorit entfernen', { name }) : t('{name} als Favorit merken', { name })}">${o.fav ? '♥' : '♡'}</button>${delta}</span>
@@ -1268,6 +1270,7 @@
       <button type="button" class="link" data-map="${i}" aria-label="${t('Auf Karte ansehen: {name}', { name })}">${t('Auf Karte ansehen')}</button>
       <button type="button" class="link" data-miss="${i}" aria-expanded="false" aria-label="${missA}">${missT}</button>
       <a class="sub2" href="${osm}" target="_blank" rel="noopener" aria-label="${osmT}">OSM ↗</a>
+      <a class="sub2" href="${gmaps}" target="_blank" rel="noopener" aria-label="${gmapsT}">Google Maps ↗</a>
       <button type="button" class="link" data-link="${k}" aria-label="${t('Link zu {name} kopieren', { name })}">${t('🔗 Link')}</button>
       <label class="cmp"><input type="checkbox" data-k="${k}" aria-label="${t('{name} vergleichen', { name })}" ${o.cmp ? 'checked' : ''}> ${t('Vergleichen')}</label></div>
     </article>`;
@@ -1794,7 +1797,7 @@ Set a category to "want", "some" (nice to have) or "avoid". Leave out every cate
       : rows.map((a, i) => t('{n}. {name}: {total}/100 ({v}), Bahn {tr}, {km} zum Zentrum', { n: i + 1, name: a.name, total: a.group.total, v: verdict(a.group.total), tr: tr(a), km: km(a) })).join('\n');
     const qs = questions ? decisionQuestions(rows[0], rows[1]) : [];
     return [md ? `**${head}**` : head, body, qs.length ? `${emoji ? '🤔 ' : ''}${t('Zum Entscheiden:')}\n${qs.map(q => `- ${q}`).join('\n')}` : '',
-      stamp ? t('Daten: OpenStreetMap, Stand {stamp}. Werte sind Schätzungen, keine Preise.', { stamp }) : t('Daten: OpenStreetMap. Werte sind Schätzungen, keine Preise.')].filter(Boolean).join('\n\n');
+      stamp ? t('Daten: © OpenStreetMap-Mitwirkende (ODbL), Stand {stamp}. Werte sind Schätzungen, keine Preise.', { stamp }) : t('Daten: © OpenStreetMap-Mitwirkende (ODbL). Werte sind Schätzungen, keine Preise.')].filter(Boolean).join('\n\n');
   }
 
   // Fairness-Konto: wer war bei der letzten Reise derselben Gruppe am wenigsten zufrieden?
@@ -1920,7 +1923,7 @@ Set a category to "want", "some" (nice to have) or "avoid". Leave out every cate
   // Zeilen der Bildkarte (Canvas-Zeichnung in app-extra.js)
   function shareCardData(a, i, city, ppl) {
     const keys = KEYS.filter(k => ppl.some(p => wOf(p)[k] > 0)).slice(0, 5);
-    return { title: `${i + 1}. ${a.name}`, sub: `${city} · ${a.group.total}/100 · ${verdict(a.group.total)}`, bars: keys.map(k => [cl(k), Math.round(a.norm[k] * 100)]), line: summary(a, ppl).slice(0, 70), foot: 'staymatch.pro' };
+    return { title: `${i + 1}. ${a.name}`, sub: `${city} · ${a.group.total}/100 · ${verdict(a.group.total)}`, bars: keys.map(k => [cl(k), Math.round(a.norm[k] * 100)]), line: summary(a, ppl).slice(0, 70), foot: `staymatch.pro · ${t('Daten: © OpenStreetMap-Mitwirkende (ODbL)')}` };
   }
   Object.assign(root.StayMatch, { annotateAnchor, arrivalMin, arrivalScore, ANCHOR_SHARE, QUIET_W, typePerson, typeKey, kindText, extraTypes, setType, isQuiet, deepLink, quietScore, walkMin, sensitivity, sensitivityText, typeSwitches, switchNote, seasonChanged, applySeason, switchText, offSeason, markSeason, confidence, cityStory, osmEditUrl, shareCardData });
 })(typeof window !== 'undefined' ? window : globalThis);
