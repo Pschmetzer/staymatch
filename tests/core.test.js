@@ -67,10 +67,10 @@ test('Runde-5-Presets: Gewichte für jede Kategorie, aus Text erkannt', () => {
 // Eingefroren: so sieht die Abfrage aus (bei neuen Kategorien bewusst anpassen, dann Städte neu vorladen)
 test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () => {
   const b = '41.3170,2.0770,41.4580,2.2280';
-  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,highway,playground,opening_hours,wheelchair,dog,"diet:vegan","diet:vegetarian",smoking,lgbtq,wikidata,admin_level,"name:de","name:en",fee,stars,website;true;"|")][timeout:90];(
+  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,highway,playground,opening_hours,wheelchair,dog,"diet:vegan","diet:vegetarian",smoking,lgbtq,wikidata,religion,bells,aeroway,ref,admin_level,"name:de","name:en",fee,stars,website;true;"|")][timeout:90];(
     nwr["place"~"^(suburb|neighbourhood|quarter|borough|square)$"](${b});
     relation["boundary"="administrative"]["admin_level"~"^(9|10)$"](${b});
-    nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm|library|university)$"](${b});
+    nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm|place_of_worship|library|university)$"](${b});
     nwr["leisure"~"^(park|garden|spa|bathing_place|beach_resort|fitness_centre|sports_centre|playground|golf_course)$"](${b});
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork|hostel|apartment|guest_house|hotel)$"](${b});
     nwr["historic"~"^(monument|castle|memorial|ruins|palace)$"](${b});
@@ -81,9 +81,12 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
     nwr["highway"="pedestrian"](${b});
     nwr["playground"~"^(splash_pad|water)$"](${b});
     nwr["amenity"="place_of_worship"]["wikidata"](${b});
+    nwr["amenity"="parking"]["parking"~"^(multi-storey|underground)$"]["access"!~"^(private|no)$"](${b});
+    node["highway"="motorway_junction"](41.2670,2.0070,41.5080,2.2980);
+    way["aeroway"="runway"](41.2170,1.9370,41.5580,2.3680);
   );out center qt;`;
   assert.equal(C.overpassQuery([41.317, 2.077, 41.458, 2.228]), old);
-  assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'highway', 'playground', 'opening_hours', 'wheelchair', 'dog', 'diet:vegan', 'diet:vegetarian', 'smoking', 'lgbtq', 'wikidata', 'admin_level', 'name:de', 'name:en', 'fee', 'stars', 'website']);
+  assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'highway', 'playground', 'opening_hours', 'wheelchair', 'dog', 'diet:vegan', 'diet:vegetarian', 'smoking', 'lgbtq', 'wikidata', 'religion', 'bells', 'aeroway', 'ref', 'admin_level', 'name:de', 'name:en', 'fee', 'stars', 'website']);
 });
 
 test('Nominatim-URL wie vorher (Web-App ohne, Prefetch mit accept-language)', () => {

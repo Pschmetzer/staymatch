@@ -16,7 +16,7 @@ test('Abfrage: jeder Tag aus CATEGORIES steht in der Abfrage, und jeder Wert der
   fromCats.add('amenity=place_of_worship'); // B14: nur mit Wikidata-Eintrag, siehe isNotableWorship
   const inQuery = new Set();
   for (const m of q.matchAll(/\["(\w+)"(=|~)"([^"]+)"\]/g)) {
-    if (['place', 'boundary', 'admin_level'].includes(m[1])) continue; // Viertel-Quellen, keine Orte
+    if (['place', 'boundary', 'admin_level', 'parking'].includes(m[1])) continue; // Viertel-Quellen, keine Orte; parking=…: Einschränkung von amenity=parking
     const vals = m[2] === '=' ? [m[3]] : m[3].replace(/^\^\(|\)\$$/g, '').split('|');
     for (const v of vals) inQuery.add(`${m[1]}=${v}`);
   }
@@ -42,5 +42,5 @@ test('score-worker.js rechnet dasselbe wie scoreAreas im Hauptthread', () => {
   self.onmessage({ data: { type: 'score', id: 7, radius: 800 } });
   assert.equal(sent.length, 1);
   assert.equal(sent[0].type, 'scored'); assert.equal(sent[0].id, 7);
-  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].res)), JSON.parse(JSON.stringify(expected.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, norm: a.norm, nearNorm: a.nearNorm, reach: a.reach, reachSums: a.reachSums })))));
+  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].res)), JSON.parse(JSON.stringify(expected.map(a => ({ counts: a.counts, sums: a.sums, nearSums: a.nearSums, nearest: a.nearest, junction: a.junction, garages: a.garages, church: a.church, flight: a.flight, norm: a.norm, nearNorm: a.nearNorm, reach: a.reach, reachSums: a.reachSums })))));
 });

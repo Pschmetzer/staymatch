@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Google Maps, Quellenangabe, Ortssuche (IDEEN 121, 166, 167)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Auto, Lärm und Anreise (R7-622 bis R7-630)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Hinweis zum Leitungswasser je Land; der Sonntags-Hinweis richtet sich jetzt nach dem Land.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Haken „Umweltzone und ZTL für Autofahrer“ zeigt Zonen aus OpenStreetMap und nennt betroffene Viertel.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: neue Kategorie „Auto“ (Autobahn-Auffahrt, Parkhäuser), dazu Hinweise auf Kirchenglocken und Flugschneisen. Bei vorab geladenen Städten erst nach dem nächsten Datenabruf.&lt;/li&gt;
+&lt;li&gt;Plugin: Mit Wunsch „Parkplatz“ wird die Tagesgebühr auf den Reisepreis gerechnet; eine Garage zählt mehr als ein Straßenparkplatz.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Google Maps, Quellenangabe, Ortssuche (IDEEN 121, 166, 167)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Jede Viertel-Karte hat einen Link „Google Maps ↗“.&lt;/li&gt;
 &lt;li&gt;Bildkarte, kopierter Text und Druckansicht nennen „© OpenStreetMap-Mitwirkende (ODbL)“.&lt;/li&gt;

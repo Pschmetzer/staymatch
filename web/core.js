@@ -26,6 +26,8 @@
     clubs: { label: 'Clubszene', short: 'Clubs', icon: '🪩', tags: [['amenity', 'nightclub']] },
     // Versorgung für Selbstkocher und Familien (R6-282)
     daily: { label: 'Alltag', short: 'Versorgung', icon: '🛒', tags: [['shop', 'supermarket'], ['shop', 'bakery'], ['amenity', 'pharmacy']] },
+    // Etappen-Viertel für Roadtrips (R7-626): Autobahn-Anschlussstellen und Parkhäuser; gewertet nach dem Weg zur nächsten Auffahrt
+    car: { label: 'Auto', short: 'Auffahrten/Parkhäuser', icon: '🚗', tags: [['highway', 'motorway_junction'], ['amenity', 'parking']] },
   };
 
   // Gewichte je Typ: positiv = wichtig, negativ = stört. Jeder Typ will etwas Essen und ÖPNV.
@@ -73,7 +75,7 @@
   };
 
   // Orte, die angezeigt, aber nie gewertet werden (keine Kategorie, keine Regler): [Schlüssel, Wert]
-  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'library'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water'], ['tourism', 'apartment'], ['tourism', 'guest_house'], ['tourism', 'hotel']];
+  const EXTRA_TAGS = [['tourism', 'hostel'], ['amenity', 'pharmacy'], ['amenity', 'atm'], ['shop', 'laundry'], ['amenity', 'place_of_worship'], ['amenity', 'library'], ['highway', 'pedestrian'], ['place', 'square'], ['amenity', 'university'], ['playground', 'splash_pad'], ['playground', 'water'], ['tourism', 'apartment'], ['tourism', 'guest_house'], ['tourism', 'hotel'], ['aeroway', 'runway']];
   // Kirchen, Moscheen, Synagogen und Tempel zählen nur mit Wikidata-Eintrag als Sehenswürdigkeit: sonst zählte jede Gemeindekirche
   const isNotableWorship = t => t.amenity === 'place_of_worship' && !!t.wikidata;
   // @web-only-end
@@ -117,10 +119,10 @@
   const FEW_AREAS = 10;
   // Spalten der CSV-Antwort (und der vorab geladenen Dateien in web/data/)
   // name:de und name:en (R6-283): Ortsnamen, die man auch ohne die Landessprache lesen kann
-  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'diet:vegan', 'diet:vegetarian', 'smoking', 'lgbtq', 'wikidata', 'admin_level', 'name:de', 'name:en', 'fee', 'stars', 'website'];
+  const FIELDS = ['lat', 'lon', 'place', 'name', ...OSM_KEYS.map(([k]) => k), 'opening_hours', 'wheelchair', 'dog', 'diet:vegan', 'diet:vegetarian', 'smoking', 'lgbtq', 'wikidata', 'religion', 'bells', 'aeroway', 'ref', 'admin_level', 'name:de', 'name:en', 'fee', 'stars', 'website'];
   const FILE_VERSION = 2; // höchstes Format (Feld v) der Dateien in web/data/, das fileRows/fileTags lesen können
   // Später dazugekommene Spalten, die nur angezeigt werden (R5-163): ältere Dateien in web/data/ dürfen ohne sie sein
-  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'diet:vegan', 'diet:vegetarian', 'smoking', 'lgbtq', 'name:de', 'name:en', 'fee', 'playground', 'admin_level', 'stars', 'website'];
+  const OPTIONAL_FIELDS = ['highway', 'opening_hours', 'wheelchair', 'dog', 'diet:vegan', 'diet:vegetarian', 'smoking', 'lgbtq', 'name:de', 'name:en', 'fee', 'playground', 'admin_level', 'stars', 'religion', 'bells', 'aeroway', 'ref', 'website'];
 
   // @web-only-end
   function distM(a, b) {
@@ -163,6 +165,7 @@
   // Stadtname für den Index der vorab geladenen Städte: klein, ohne Akzente, Satzzeichen bleiben
   const normCity = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
+  const WIDE = [0.05, 0.07]; // Grad Breite, Länge: Zugabe zur Suchfläche für Orte, die außerhalb zählen
   function overpassFilter(type, key, values) {
     return values.length === 1 ? `${type}["${key}"="${values[0]}"]` : `${type}["${key}"~"^(${values.join('|')})$"]`;
   }
@@ -177,11 +180,19 @@
       const values = [];
       for (const cat of Object.values(CATEGORIES)) for (const [k, v] of cat.tags) if (k === key && !values.includes(v)) values.push(v);
       for (const [k, v] of EXTRA_TAGS) if (k === key && !values.includes(v)) values.push(v);
-      lines.push(overpassFilter(type, key, values));
+      // Parkplätze und Auffahrten brauchen eigene Zeilen (unten): alle Parkplätze wären viel zu viele
+      const plain = values.filter(v => !(key === 'amenity' && v === 'parking') && !(key === 'highway' && v === 'motorway_junction'));
+      if (plain.length) lines.push(overpassFilter(type, key, plain));
     }
     lines.push('nwr["amenity"="place_of_worship"]["wikidata"]'); // nur die bekannten, siehe isNotableWorship
+    // R7-626: nur Parkhäuser und Tiefgaragen; Auffahrten auch etwas außerhalb der Fläche (ca. 5 km), dort liegen sie meist
+    const wide = [bbox[0] - WIDE[0], bbox[1] - WIDE[1], bbox[2] + WIDE[0], bbox[3] + WIDE[1]].map(x => x.toFixed(4)).join(',');
+    const extra = [`nwr["amenity"="parking"]["parking"~"^(multi-storey|underground)$"]["access"!~"^(private|no)$"](${b});`, `node["highway"="motorway_junction"](${wide});`];
+    // R7-630: Startbahnen bis ca. 10 km außerhalb, ihre Einflugschneise reicht in die Stadt
+    const far = [bbox[0] - 2 * WIDE[0], bbox[1] - 2 * WIDE[1], bbox[2] + 2 * WIDE[0], bbox[3] + 2 * WIDE[1]].map(x => x.toFixed(4)).join(',');
+    extra.push(`way["aeroway"="runway"](${far});`);
     const cols = FIELDS.slice(2).map(f => (f.includes(':') ? `"${f}"` : f)).join(','); // Spalten mit „:“ brauchen Anführungszeichen
-    return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${lines.map(l => `    ${l}(${b});`).join('\n')}\n  );out center qt;`;
+    return `[out:csv(::lat,::lon,${cols};true;"|")][timeout:90];(\n${[...lines.map(l => `    ${l}(${b});`), ...extra.map(l => '    ' + l)].join('\n')}\n  );out center qt;`;
   }
 
   // Nominatim-Suche. lang: accept-language-Parameter; App und Vorabladen nutzen ihn beide, so kommen dieselben Stadtnamen.
@@ -322,7 +333,7 @@
       }
       if (t.amenity === 'fast_food') { fast += FAST_FOOD_WEIGHT; if (fast < 1) continue; fast -= 1; }
       for (const cat of categoriesOf(t)) raw.push({ lat, lon, cat, name: t.name, tags: t });
-      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name, ...(t.stars ? { stars: t.stars } : {}) });
+      for (const [k, v] of EXTRA_TAGS) if (t[k] === v) extras.push({ lat, lon, kind: v, name: t.name, ...(t.stars ? { stars: t.stars } : {}), ...(k === 'aeroway' || v === 'place_of_worship' ? { tags: t } : {}) });
     }
     // R6-282: ältere Daten haben einzelne Bäcker oder Supermärkte nur zufällig (über andere Spalten), Apotheken werden auch ohne
     // „Alltag“ abgefragt (zur Anzeige). Erst Supermärkte in nennenswerter Zahl zeigen, dass die Kategorie erhoben wurde.
