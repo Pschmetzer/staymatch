@@ -2,6 +2,9 @@
 (function (root) {
   const I = root.StayMatchI18n || require('./i18n.js');
   const en = {
+    'OpenStreetMap kennt hier keine Viertel: Wir vergleichen Felder von 1 × 1 km.': 'OpenStreetMap lists no neighbourhoods here, so we compare squares of 1 × 1 km.',
+    'Rund um {name}': 'Around {name}', 'Ortsmitte': 'Town centre', '{dir}, {n} km vom Zentrum': '{dir}, {n} km from the centre',
+    'Osten': 'East', 'Nordosten': 'North-east', 'Norden': 'North', 'Nordwesten': 'North-west', 'Westen': 'West', 'Südwesten': 'South-west', 'Süden': 'South', 'Südosten': 'South-east',
     'Grundwert': 'Base value',
     'Profil des Viertels: {list}': 'Neighbourhood profile: {list}',
     'Zufriedenheit in der Gruppe: {min}–{max}': 'Satisfaction across the group: {min}–{max}',
@@ -13,7 +16,7 @@
     'Link zu {name} kopieren': 'Copy link to {name}',
     '🔗 Link': '🔗 Link',
     'Ruhig': 'Quiet',
-    'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
+    'Nähe zum Strand': 'Closeness to a beach', 'Nähe zum Ankerpunkt': 'Closeness to the anchor point',
     'Lieber nicht: {label}': 'Rather not: {label}',
     '{name} möchte lieber nicht: {list}. −{n} Punkte.': '{name} would rather not have: {list}. −{n} points.',
     'Ruhe (geschätzt)': 'Quiet (estimated)',
@@ -110,6 +113,8 @@
     'Auf Karte ansehen: {name}': 'View on map: {name}',
     'In OpenStreetMap öffnen: {name} (neuer Tab)': 'Open in OpenStreetMap: {name} (new tab)',
     'Auf Karte ansehen': 'View on map',
+    'Passt nicht?': 'Not a fit?',
+    'Empfehlung {name} passt nicht': 'Recommendation {name} is not a fit',
     'Vergleichen': 'Compare',
     '{h} Std. {m} Min.': '{h} h {m} min',
     'Tageslicht am Anreisetag: etwa {hm}': 'Daylight on arrival day: about {hm}',
@@ -182,6 +187,9 @@
     '{top} liegt knapp vorn: Zählt {label} etwas weniger als {cur}, wechselt Platz 1.': '{top} is only just ahead: if {label} counts a little less than {cur}, 1st place changes.',
     '{top} bleibt vorn, solange {label} ≥ {min} (jetzt {cur}).': '{top} stays ahead as long as {label} ≥ {min} (now {cur}).',
     'Datenlage {level}: {n} Orte im Umkreis, {s} % mit Namen': 'Data coverage {level}: {n} places nearby, {s}% with names',
+    'Steckbrief: {list}': 'Profile: {list}', 'viele Bars': 'lots of bars', 'Clubs': 'clubs', 'viel Grün und Cafés': 'plenty of parks and cafés',
+    'viele Restaurants': 'lots of restaurants', 'viele Sehenswürdigkeiten': 'lots of sights', 'Bühnen und Kinos': 'theatres and cinemas', 'gut zum Einkaufen': 'good for shopping',
+    'viel für Kinder': 'plenty for kids', 'kaum Bars': 'hardly any bars', 'nachts eher ruhig (geschätzt)': 'fairly quiet at night (estimate)', 'nachts eher laut (geschätzt)': 'fairly loud at night (estimate)',
     'dünn': 'thin',
     'mittel': 'medium',
     '{name}: {ok} von {all} Viertel haben genug Daten für die Wertung, insgesamt {n} Orte, {pct} % davon mit Namen. ': '{name}: {ok} of {all} areas have enough data to be scored, {n} places in total, {pct}% of them with names. ',
@@ -190,13 +198,22 @@
     ' (in {n} % der Viertel gibt es mindestens 20 Bars)': ' (in {n}% of areas there are at least 20 bars)',
     '{n} % der Viertel haben eine Bahnstation in 500 m.': '{n}% of areas have a station within 500 m.',
     ' Ruhig und trotzdem mit Bahn: {name}.': ' Quiet yet with a station: {name}.',
+    'Anreise (Parken oder Bahnhof)': 'Getting there (parking or station)',
   };
   // Anzeigenamen aus core.js (Kategorien, Typen): dort nicht ändern, hier nur nachschlagen (kein t('…') mit Literal, daher nicht in keys)
   const core = {
-    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chillen': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
+    'Barszene': 'Bar scene', 'Clubszene': 'Club scene', 'Alltag': 'Everyday', 'Chill': 'Chill spots', 'Sightseeing': 'Sightseeing', 'Essen': 'Food', 'ÖPNV': 'Transit', 'Kinder': 'Kids’ places', 'Luxusorte': 'Luxury places',
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
     '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
-    '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker',
+    '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker', '🏘️ Locals': '🏘️ Locals', 'Hotspot (wenig Alltag)': 'Tourist hotspot (little everyday life)',
+      'Mir egal': 'Easygoing',
+    'Passt sich an: zählt nur im Schnitt, nie als unzufriedenste Person.': 'Goes along: counts in the average only, never as the least happy person.',
+      '🤫 Ruhig': '🤫 Quiet',
+      'Hauptsache günstig': 'Cheap above all',
+    'Gewertet wird die geschätzte Preislage des Viertels, nicht die Orte dort.': 'Scores the neighbourhood’s estimated price level, not the places there.',
+    'Preisniveau (Schätzung)': 'Price level (estimate)',
+    'Für dich eher eine teure Lage (Schätzung).': 'Rather an expensive area for you (estimate).',
+    '{name} ({min}): Die Lage ist eher teuer (Schätzung).': '{name} ({min}): the area is rather expensive (estimate).',
   };
   I.add('en', Object.assign({}, core, en));
   if (typeof module !== 'undefined' && module.exports) module.exports = { keys: Object.keys(en) };

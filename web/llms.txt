@@ -12,6 +12,7 @@
 - [Beste Reisezeit je Stadt](https://staymatch.pro/reisezeit) ([English](https://staymatch.pro/en/when-to-go))
 - [Airbnb-Begriffe erklärt](https://staymatch.pro/glossar) ([English](https://staymatch.pro/en/glossary))
 - [Checkliste vor der Buchung](https://staymatch.pro/checkliste) ([English](https://staymatch.pro/en/checklist))
+- [Warum die Mehrheit nicht gewinnen sollte](https://staymatch.pro/mehrheit) ([English](https://staymatch.pro/en/majority))
 
 ## Städte (beste Viertel je Reisetyp)
 - [Amsterdam](https://staymatch.pro/staedte/amsterdam) ([English](https://staymatch.pro/en/cities/amsterdam)), Datenstand 2026-11-13
