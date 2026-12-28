@@ -44,6 +44,18 @@ async function slimReviews() {
     if (Object.keys(out).length) await chrome.storage.local.set(out);
   } catch {}
 }
+// R7-80: Umzug vom alten Format (v0.1: ein großes Objekt „listings“) beim Update, nicht erst beim Öffnen des Popups.
+// Schon vorhandene l:-Einträge sind neuer und gewinnen Feld für Feld. Scheitert das Schreiben, bleibt „listings“ liegen.
+async function migrateOldListings() {
+  try {
+    const { listings } = await chrome.storage.local.get('listings');
+    if (!listings) return;
+    const have = await chrome.storage.local.get(Object.keys(listings).map(id => 'l:' + id));
+    const moved = Object.fromEntries(Object.entries(listings).map(([id, v]) => ['l:' + id, { ...v, ...have['l:' + id], id }]));
+    await chrome.storage.local.set(moved);
+    await chrome.storage.local.remove('listings');
+  } catch {}
+}
 // Wecker abgleichen: Storno-Frist (nur wenn die Erinnerung eingeschaltet ist) und „morgen nochmal ansehen“ (je Klick)
 async function syncAlarms() {
   try {
@@ -99,6 +111,8 @@ async function handleAlarm(al) {
     await chrome.storage.local.set({ remindDone: { ...done, [id]: p.day } });
   } catch {}
 }
+// R7-79: die Sammlung der Suchseiten liegt in storage.session, die Content-Scripts brauchen dafür die Freigabe
+try { chrome.storage.session?.setAccessLevel?.({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' })?.catch?.(() => {}); } catch {}
 // Einstellungs-Abgleich (Opt-in, sync.js)
 const prefs = chrome.storage.sync ? self.StayMatchSync.create(chrome) : null;
 if (prefs) chrome.storage.onChanged.addListener(prefs.onChanged);
@@ -224,6 +238,6 @@ chrome.storage.onChanged.addListener(ch => {
   if (ch.lastSearch || ch.settings || ch.trip || listing) refresh();
   if (ch.settings || listing) syncAlarms();
 });
-chrome.runtime.onStartup.addListener(() => { prefs?.reconcile(); pruneHistory(); refresh(); syncAlarms(); });
-chrome.runtime.onInstalled.addListener(() => { pruneHistory().then(slimReviews); refresh(); syncAlarms(); });
+chrome.runtime.onStartup.addListener(() => { prefs?.reconcile(); migrateOldListings().then(pruneHistory); refresh(); syncAlarms(); });
+chrome.runtime.onInstalled.addListener(() => { migrateOldListings().then(pruneHistory).then(slimReviews); refresh(); syncAlarms(); });
 pruneHistory(); refresh(); syncAlarms();

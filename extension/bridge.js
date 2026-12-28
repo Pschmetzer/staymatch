@@ -6,6 +6,11 @@
   // R7: nur Zahl oder Zahl-Text (true wäre sonst 1)
   const num = (v, lo, hi) => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v) && +v >= lo && +v <= hi ? +v : undefined;
   const list = (v, max, fn) => Array.isArray(v) ? v.slice(0, max).map(fn).filter(x => x !== undefined) : undefined;
+  // R7-84: nur bekannte Typen und Wünsche. Die Listen stehen hier, weil die Brücke ohne core.js und rank.js läuft;
+  // tests/r7-bridge-listen.test.js hält sie gleich mit PRESETS (shared/core.js) und WISHES/REVIEW_WISHES (rank.js).
+  const TYPES = ['party', 'chill', 'sights', 'foodie', 'family', 'nature', 'shopping', 'sport', 'culture', 'photos', 'daily', 'romantic', 'nightowl', 'earlybird', 'backpacker', 'luxury'];
+  const WISHES = ['whole', 'trusted', 'reviews', 'luxury', 'private', 'quiet', 'clean', 'wifi', 'aircon', 'stairs', 'bed', 'asListed'];
+  const type = v => TYPES.includes(v) ? v : '';
   // Orte für die Unterkunftsseite: nur Koordinaten [lat, lon] (mit Namen [lat, lon, name]), begrenzt
   const point = v => Array.isArray(v) && num(v[0], -90, 90) !== undefined && num(v[1], -180, 180) !== undefined ? [+v[0], +v[1], ...(str(v[2], 60) ? [str(v[2], 60)] : [])] : undefined;
   function cleanPlaces(p) {
@@ -27,9 +32,9 @@
       arrival: /^([01]\d|2[0-3]):[0-5]\d$/.test(t.arrival || '') ? t.arrival : undefined,
       nights: num(t.nights, 1, 365), budget: num(t.budget, 0, 1e6), currency: str(t.currency, 4),
       checkout: /^\d{4}-\d{2}-\d{2}$/.test(t.checkout || '') ? t.checkout : undefined,
-      people: list(t.people, 30, p => p && typeof p === 'object' ? { name: str(p.name, 40) || '', type: str(p.type, 20) || '' } : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined),
+      people: list(t.people, 30, p => p && typeof p === 'object' ? { name: str(p.name, 40) || '', type: type(p.type) } : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined),
+      wishes: list(t.wishes, 30, w => WISHES.includes(w) ? w : undefined),
       places: cleanPlaces(t.places),
-      wishes: list(t.wishes, 30, w => typeof w === 'string' ? w.slice(0, 40) : undefined),
       // R7-550: Stationen und Strände aus dem Viertel-Finder, nur Koordinaten
       // zu lange Listen ganz weglassen: ein gekürzter Teil ergäbe falsche „zu weit“-Warnungen
       stations: t.stations?.length > 4000 ? undefined : list(t.stations, 4000, point), beaches: t.beaches?.length > 500 ? undefined : list(t.beaches, 500, point),

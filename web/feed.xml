@@ -14,7 +14,13 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-9</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Barrierefreiheit (R7-746)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Geändert (R7-79, R7-80, R7-84)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: Die gesammelten Suchseiten liegen im Sitzungsspeicher und verschwinden beim Schließen des Browsers.&lt;/li&gt;
+&lt;li&gt;Plugin: Likes aus dem alten Speicherformat werden beim Update umgezogen, nicht erst beim Öffnen des Popups.&lt;/li&gt;
+&lt;li&gt;Plugin: Aus dem Viertel-Finder werden nur bekannte Wünsche und Typen übernommen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Barrierefreiheit (R7-746)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Neue Seite „Erklärung zur Barrierefreiheit“ (DE und EN): was geprüft ist, was fehlt und wie du Barrieren meldest.&lt;/li&gt;
 &lt;/ul&gt;
