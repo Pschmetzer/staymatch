@@ -51,8 +51,10 @@ test('Speicher voll: sichtbare Meldung statt stillem Verlust', { skip }, async (
   const chrome = D.chromeMock();
   const real = chrome.storage.local.set;
   chrome.storage.local.set = async o => { if (Object.keys(o).some(k => k.startsWith('l:'))) throw new Error('QUOTA_BYTES quota exceeded'); return real(o); };
-  const { doc } = D.makePage({ body: `<script type="application/ld+json">${JSON.stringify({ name: 'Loft', aggregateRating: { ratingValue: '4.8', ratingCount: 5 } })}</script>`, url: 'https://www.airbnb.com/rooms/4242', chrome });
+  const { doc, w } = D.makePage({ body: `<script type="application/ld+json">${JSON.stringify({ name: 'Loft', aggregateRating: { ratingValue: '4.8', ratingCount: 5 } })}</script>`, url: 'https://www.airbnb.com/rooms/4242', chrome });
+  const logged = []; w.console.debug = (...a) => { logged.push(a.map(String).join(' ')); }; // erwartete Meldung abfangen, nicht ausgeben
   const box = await D.until(() => D.shadow(doc, 'sm-storage')?.querySelector('.err'));
+  assert.ok(logged.some(m => /QUOTA_BYTES/.test(m)), 'Fehler wird protokolliert');
   assert.ok(box, 'Warnung sichtbar'); assert.match(box.textContent, /nicht gespeichert/); assert.match(D.shadow(doc, 'sm-storage').textContent, /Speicher voll/);
   assert.equal(box.getAttribute('role'), 'alert');
 });
@@ -84,7 +86,7 @@ test('Import: riesige oder tief verschachtelte Dateien werden begrenzt', async (
   const p = I.parseImport(`{"listings":{"a":{"id":"1","extra":{"deep":${deep},"list":${JSON.stringify(Array(1000).fill(1))}},"note":"${'y'.repeat(100000)}"}}}`);
   const e = p.entries[0];
   assert.ok(JSON.stringify(e.extra.deep ?? []).length < 200, 'Tiefe begrenzt'); assert.equal(e.note.length, 5000); assert.equal(e.extra.list.length, 200);
-  assert.deepEqual(I.sanitizeDeep({ a: NaN, b: Infinity, c: () => 1, d: undefined, e: 1n === 1n ? 'ok' : 0 }), { e: 'ok' });
+  assert.deepEqual(I.sanitizeDeep({ a: NaN, b: Infinity, c: () => 1, d: undefined, e: 1n === 1n ? 'ok' : 0 }), { e: 'ok' }); // eslint-disable-line no-self-compare
 });
 
 test('Import: ungültige Dateien → deutsche Meldung, nichts geschrieben', async () => {
