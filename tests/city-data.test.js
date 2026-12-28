@@ -74,7 +74,7 @@ test('normalizeRows: place nur für Viertel, Namen sauber, Rundung, bbox, wikida
     row({ lat: 41.9, lon: 12.5, place: 'quarter', name: '  Parione   Rione ' }),
     row({ lat: 41.9, lon: 12.5, place: 'islet', name: 'Isola' }), // ohne Kategorie → weg
     row({ lat: 43.0, lon: 12.5, amenity: 'bar', name: 'Weit weg' }), // außerhalb → weg
-    row({ lat: 41.95, lon: 12.45, amenity: 'parking', name: 'Parkhaus' }), // keine Kategorie → weg
+    row({ lat: 41.95, lon: 12.45, amenity: 'bench', name: 'Parkbank' }), // keine Kategorie → weg
     row({ lat: 41.8, lon: 12.39, amenity: 'bar', name: 'Am Rand' }), // innerhalb der Toleranz
   ], bbox);
   const iP = F.indexOf('place'), iN = F.indexOf('name'), iW = F.indexOf('wikidata');

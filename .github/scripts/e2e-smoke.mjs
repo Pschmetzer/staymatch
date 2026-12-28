@@ -35,6 +35,12 @@ try {
       for (const theme of ['light', 'dark']) {
         await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
         await page.waitForTimeout(500); // CSS-Übergänge abwarten, sonst misst axe Zwischenfarben
+        // Abschnitte außerhalb des Bildes berechnen ihre Stile erst, wenn axe sie liest, und der Übergang begänne mitten in der Prüfung
+        // (Headless zeichnet sie nie): erst alle Stile berechnen, dann die Übergänge ausdrücklich beenden
+        await page.evaluate(() => {
+          for (const e of document.querySelectorAll('*')) void getComputedStyle(e).backgroundColor;
+          document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); // Endlos-Animationen werfen und bleiben
+        });
         const { violations } = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] }));
         for (const v of violations.filter((x) => x.impact === 'serious' || x.impact === 'critical'))
           problems.push(`${path} (${theme}): axe ${v.impact} ${v.id}: ${v.help} (${v.nodes.length}x, z. B. ${v.nodes[0].target.join(' ')})`);

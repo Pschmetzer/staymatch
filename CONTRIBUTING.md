@@ -1,10 +1,12 @@
 # Mitmachen bei StayMatch
 
-Schön, dass du helfen willst! Ideen und offene Punkte stehen in mehreren Dateien ([Übersicht](#ideen-dateien)), das Konzept in [KONZEPT.md](KONZEPT.md). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
+🇬🇧 [English](CONTRIBUTING.en.md) · 🇩🇪 Deutsch
+
+Schön, dass du helfen willst! Was als Nächstes wichtig ist, steht in der [ROADMAP.md](ROADMAP.md), das Konzept in [KONZEPT.md](KONZEPT.md). Neue Ideen und Fehler gehören in die [Issues](https://github.com/Pschmetzer/staymatch/issues). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
 
 ## Ideen-Dateien
 
-Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix, z. B. `R6-448`.
+Diese Dateien sind das Archiv des bisherigen Backlogs. Bestehende Nummern bleiben, neu nummeriert wird nicht. Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix, z. B. `R6-448`.
 
 | Datei | Präfix |
 |---|---|
@@ -18,10 +20,11 @@ Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix
 
 ## Lokal testen
 
-Du brauchst nur Node 22 oder neuer (oder öffnest den Ordner im Dev-Container, `.devcontainer/`). Für die DOM-Tests einmal `npm ci --prefix tests` (installiert nur die Test-Werkzeuge: jsdom, esbuild, axe-core), sonst kein `npm install`.
+Du brauchst nur Node 22 oder neuer (oder öffnest den Ordner im Dev-Container, `.devcontainer/`). Für die DOM-Tests einmal `npm ci --prefix tests` (installiert nur die Test-Werkzeuge: jsdom, esbuild, axe-core, eslint), sonst kein `npm install`.
 
 ```bash
 npm test          # Tests (node --test tests/*.test.js)
+npm run lint      # Syntax und ESLint (nur Fehler-Regeln, eslint.config.mjs; kein Stil, kein Prettier)
 npm run check     # Syntax, shared/-Kopien, HTML, Manifest-Domains, Größen, Städtedaten, Links, ZIP-Inhalt
 npm run build     # Plugin-ZIP nach web/staymatch-plugin.zip
 npm run dev       # Web-App auf http://localhost:8765 (Node-Server, setzt die Header aus web/vercel.json)
@@ -45,29 +48,57 @@ Ein gutes größeres Projekt ist der **Firefox-Port**: `extension/` als Firefox-
 2. „Entpackte Erweiterung laden“ → Ordner `extension/` wählen.
 3. Eine Airbnb-Suchseite öffnen. Gespeicherte Airbnb-Seiten gehören **nicht** ins Repo (Urheberrecht, persönliche Daten).
 
+Parser ohne Browser gegen echte Seiten prüfen: Such- oder Unterkunftsseite selbst speichern, als `.html` nach `tests/local/airbnb/` legen (steht in `.gitignore`) und `node --test tests/local-airbnb.test.js` starten. Der Test gibt nur Zahlen aus; ohne Dateien wird er übersprungen. Eine gespeicherte Unterkunftsseite enthält nur, was beim Speichern geladen war.
+
+Prüfung gegen eine gespeicherte Seite (nur lokal): Suchseite als „nur HTML“ nach `tests/saved/` speichern (steht in `.gitignore`), dann `NODE_PATH="$(npm root -g)" npm run e2e:search`. Braucht ein global installiertes Playwright mit Chromium; die Seite läuft ohne Netz, ausgegeben werden nur Zahlen.
+
 ## Commit-Adresse
 
 Autor-Adressen im öffentlichen Repo bleiben für immer sichtbar. Mit `npm run setup` aktivierst du einmalig den Hook. Er prüft Syntax, `shared/`-Kopien und Stadtseiten und stoppt Commits ohne noreply-Adresse (`git config user.email '<id>+<name>@users.noreply.github.com'`). Bewusste Ausnahme: `ALLOW_PERSONAL_EMAIL=1 git commit …`.
 
 ## Pull Requests
 
-- Kleine, thematisch getrennte PRs. Bitte die Nummern der Ideen mit Datei-Präfix nennen ([Ideen-Dateien](#ideen-dateien)).
+- Kleine, thematisch getrennte PRs. Bitte das Issue oder den Punkt der [ROADMAP.md](ROADMAP.md) nennen. Alte Ideen-Nummern mit Datei-Präfix ([Ideen-Dateien](#ideen-dateien)).
 - Keine neuen Abhängigkeiten ohne guten Grund. Neue Fremdhosts nur zusammen mit Anpassung der CSP in `web/vercel.json` und `PRIVACY.md`.
 - Keine persönlichen Daten in Code, Tests oder Beschreibungen.
 - Mit dem Merge wird nichts veröffentlicht: Die Website wird nicht automatisch ausgeliefert, das erledigt die Projektinhaberin bzw. der Projektinhaber von Hand mit `scripts/deploy.sh`. Dafür musst du nichts tun.
+
+## Gewichte je Reisetyp ändern
+
+Die Zahlen (−1 bis 1 je Kategorie) stehen in `shared/weights.json`, auch die für „Ruhig“ (`quiet`). Kein Code nötig: Datei ändern, dann `node scripts/sync-core.mjs` (schreibt sie nach `shared/core.js` und in die Kopien) und `node scripts/build-city-pages.mjs` (Stadtseiten und Methodik rechnen damit). `npm run check` meldet, wenn einer der beiden Schritte fehlt.
+
+## Schutz für `main` (für Betreuende)
+
+`.github/rulesets/main.json` ist die Vorlage: PR Pflicht, `check (22)` und `check (24)` grün, kein Force-Push, kein Löschen. Die Datei allein schützt nichts. Aktivieren: **Settings → Rules → Rulesets → New ruleset → Import a ruleset**.
+
+Erst aktivieren, wenn die CI auf Pull Requests wieder läuft und grün ist. Ohne Lauf wartet jeder PR ewig auf die Pflicht-Checks. Das gilt auch für den PR aus „Städtedaten auffrischen“: Mit `GITHUB_TOKEN` geöffnete PRs starten keine CI (PR schließen und von Hand wieder öffnen).
+
+## Preview vor Produktion (für Betreuende)
+
+Vor `scripts/deploy.sh` den Stand als Vercel-Preview prüfen. Auto-Deploy bleibt aus; ohne `--prod` ändert sich an staymatch.pro nichts.
+
+1. `npm ci --prefix tests --ignore-scripts`, dann `npm run build && node scripts/build-web.mjs --check` (ZIP und `dist/`). Schlägt eine Grenze an, erst das klären: `deploy.sh` bricht an derselben Stelle ab.
+2. `cd dist && deploys vercel deploy` (ohne `--prod`). Die Ausgabe nennt die Preview-Adresse.
+3. Auf dieser Adresse im Browser (hinter dem Vercel-Zugriffsschutz mit Anmeldung): `/`, `/en`, `/app` (Suche „Rom“), `/en/app`, `/staedte/rom`, `/datenschutz`, `/impressum`, `/staymatch-plugin.zip`; dabei die Konsole auf CSP-Verstöße ansehen.
+4. Passt alles: zurück im Repo-Ordner `./scripts/deploy.sh`.
 
 ## Städtedaten aktualisieren (für Betreuende)
 
 Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus OpenStreetMap. Auffrischen höchstens alle paar Wochen; die Overpass-Server sind freiwillig betrieben, und jeder Lauf vergrößert die Git-Historie um ca. 2 MB.
 
-1. Probelauf ohne Schreiben: `node scripts/prefetch-cities.mjs --dry-run Rom` (eine Stadt, zeigt den Änderungsbericht mit Brotli-Größe und der Summe gegen das Budget von 2500 KB).
+1. Probelauf ohne Schreiben: `node scripts/prefetch-cities.mjs --dry-run Rom` (eine Stadt, zeigt den Änderungsbericht mit Brotli-Größe und der Summe gegen das Budget von 7000 KB).
+   Jede Nacht holt der Workflow „Städtedaten auffrischen“ bis zu drei fällige Städte (erst die fehlenden aus `scripts/target-cities.json`, dann Daten älter als 60 Tage) in einen offenen PR; `scripts/sync-city-texts.mjs` zieht die Städtelisten in den Texten nach.
 2. Echter Lauf: `node scripts/prefetch-cities.mjs` (alle Städte aus `scripts/cities.json`, eine nach der anderen mit Pausen) oder einzelne Städte als Argument. Neue Städte landen automatisch in `scripts/cities.json`. Bei einem Timeout später denselben Befehl für die eine Stadt wiederholen; `--resume` macht nach einem Abbruch weiter.
 3. Neue Städte werden ohne unbenannte Gärten gespeichert (Feld `reduced`, spart Brotli-Budget); `--no-reduce` schaltet das aus. Vorhandene Städte behalten ihr Format.
-4. Viertel ergänzen oder entfernen: `scripts/areas-extra.json` (`add` mit Koordinate, `drop`, `maxKm` für Vororte). Das wirkt beim Abruf und ohne Abruf mit `node scripts/prefetch-cities.mjs --reprocess <stadt>`. Nur Städte nennen, die eine Datei haben, sonst endet der Lauf mit Fehler. Nach dem Eintragen den neuen Namen in der Datei prüfen (der Test `r10-areas-extra` tut das).
+4. Viertel ergänzen oder entfernen: `scripts/areas-extra.json` (`add` mit Koordinate, `drop`, `maxKm` für Vororte). Das wirkt beim Abruf und ohne Abruf mit `node scripts/prefetch-cities.mjs --reprocess <stadt>`. Umland und Meer filtert `scripts/boundaries.json` (Stadt → Wikidata-Nummer der Gemeinde) weg, aber nur beim Abruf: Viertel nur innerhalb der Grenze, Orte bis 1 km davor. Nur Städte nennen, die eine Datei haben, sonst endet der Lauf mit Fehler. Nach dem Eintragen den neuen Namen in der Datei prüfen (der Test `r10-areas-extra` tut das).
 5. Nur das Format geändert (Filter, Rundung in `scripts/city-data.mjs`)? Dann ohne Abruf: `npm run data:reprocess`. Liefert ein Abruf denselben Inhalt, bleibt die Datei samt Abrufzeit unverändert (bis die Abrufzeit 60 Tage alt ist).
 6. `npm run cities` erledigt Schritt 2 und 6 in einem (einzelne Städte: `npm run cities -- Rom`). Von Hand: Stadtseiten (`web/staedte/`, `web/en/cities/`), Übersichten (`web/staedte.html`, `web/en/cities.html`) und `web/sitemap.xml` neu erzeugen: `node scripts/build-city-pages.mjs`. Neue Stadt: englischen Namen in `EN` (`scripts/build-city-pages.mjs`), Kachel in `web/index.html` und `web/en.html`, Alias in `web/404.html` und bei Bedarf Weiterleitungen in `web/vercel.json`.
 7. `npm test && npm run check` (enthält `check:data`: Schema, Viertel-Typen, Alter, Brotli-Größe, und `check:pages`: Seiten sind aktuell).
 8. PR mit dem Änderungsbericht aus Schritt 2 in der Beschreibung.
+
+## Stadt-Patenschaften (für Betreuende)
+
+Kommt ein Issue „Stadt-Patenschaft“ mit Einverständnis, den Eintrag in `scripts/city-patrons.json` ergänzen (Schlüssel = Dateiname in `web/data`), z. B. `{ "lissabon": { "name": "Alex", "since": "2027-01" } }`, dann `node scripts/build-city-pages.mjs`. Beendet jemand die Patenschaft, den Eintrag löschen und neu erzeugen.
 
 ## Releases (für Betreuende)
 
@@ -82,24 +113,22 @@ Die Dateien in `web/data/` (ODbL, siehe [NOTICE](web/data/NOTICE.md)) kommen aus
 
 Datenfluss: Web-App → `bridge.js` (nur auf der StayMatch-Seite) → `chrome.storage.local` → `rank.js` im Plugin. Es gibt keinen Server dazwischen.
 
-English summary: StayMatch is a static web app (`web/`) plus a Chrome extension (`extension/`); shared code lives only in `shared/` and is copied with `node scripts/sync-core.mjs`. Run `npm test` and `npm run check` before opening a pull request. Contributions in German or English are welcome.
-
 ## Projektstruktur und Regeln für Mitwirkende
 
-Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Entwicklungs-Abhängigkeiten nur in `tests/`: `jsdom` für DOM-Tests, `axe-core` für die Barrierefreiheit, `esbuild` für den Web-Build (`npm ci --prefix tests`; ohne jsdom bricht `npm test` ab, `node --test` allein überspringt die DOM-Tests).
+Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt für Nutzer. Entwicklungs-Abhängigkeiten nur in `tests/`: `jsdom` für DOM-Tests, `axe-core` für die Barrierefreiheit, `esbuild` für den Web-Build, `eslint` für `npm run lint` (`npm ci --prefix tests`; ohne jsdom bricht `npm test` ab, `node --test` allein überspringt die DOM-Tests).
 
 | Ordner | Inhalt |
 |---|---|
-| `shared/` | **Einzige Quelle** für gemeinsamen Code: `core.js` (Kategorien, Typen, Entfernung, Text-Normalisierung, Overpass-/Nominatim-Abfragen, Zeilen dekodieren, Viertel erkennen, Konstanten, Domains) und `i18n.js` (`t(key, vars)`, deutsches Wörterbuch, noch ungenutzt, nur ins Plugin kopiert). |
-| `web/` | Statische Web-App (Vercel lädt nur diesen Ordner hoch). `scoring.js` = Viertel-Bewertung; Viertel-Finder in `app.js`. |
-| `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts: `core.js` → `parse.js` → `rank.js` → `content-common.js` → `content-search.js` → `content-listing.js`. |
+| `shared/` | **Einzige Quelle** für gemeinsamen Code: `core.js` (Kategorien, Typen, Entfernung, Text-Normalisierung, Overpass-/Nominatim-Abfragen, Zeilen dekodieren, Viertel erkennen, Konstanten, Domains) `i18n.js` (Übersetzungs-Motor `t(key, vars)`; die deutschen und englischen Texte stehen in `extension/strings.js`) und `glossary.js` (Begriffe aus Inseraten, mehrsprachig). |
+| `web/` | Statische Web-App (Vercel lädt nur diesen Ordner hoch). `scoring.js` = Viertel-Bewertung; Viertel-Finder in `app.js`. Eigene Übersetzungsdatei `web/i18n.js`. |
+| `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts und ihre Reihenfolge: `extension/manifest.json`. |
 | `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (Städtedaten), `build-city-pages.mjs` (Stadtseiten DE/EN, Übersichten, Sitemap), `build-web.mjs` (minifiziertes `dist/`), `build-feed.mjs` (Atom-Feed), `dev-server.mjs`, ZIP-Bau, Deploy. |
 | `tests/` | `node --test tests/*.test.js` |
 
 Regeln:
 
-1. **Kern nur in `shared/` ändern.** `web/core.js`, `extension/core.js` und `extension/i18n.js` sind generierte Kopien (Kopfzeile „GENERIERT … nicht bearbeiten“). Sie werden mitcommittet, weil MV3-Content-Scripts keine ES-Module können und Vercel nur `web/` hochlädt.
+1. **Kern nur in `shared/` ändern.** `web/core.js`, `extension/core.js`, `extension/i18n.js` und `extension/glossary.js` sind generierte Kopien (Kopfzeile „GENERIERT … nicht bearbeiten“). Sie werden mitcommittet, weil MV3-Content-Scripts keine ES-Module können und Vercel nur `web/` hochlädt.
 2. **Danach `node scripts/sync-core.mjs` ausführen** und die Kopien mitcommitten. Die CI prüft das mit `node scripts/sync-core.mjs --check`.
-3. **Klassische Skripte, Reihenfolge zählt.** Die Reihenfolge steht in `web/app.html` (`core.js` zuerst, `app.js` zuletzt) und in `extension/manifest.json` (`core.js` zuerst, `content-listing.js` zuletzt, startet den Router). Alle Skripte teilen sich den globalen Bereich: jeden globalen Namen nur einmal deklarieren.
+3. **Klassische Skripte, Reihenfolge zählt.** Die Reihenfolge steht in `web/app.html` (`core.js` zuerst, `app.js` danach) und in `extension/manifest.json` (`core.js` zuerst, `content-listing.js` zuletzt, startet den Router). Alle Skripte teilen sich den globalen Bereich: jeden globalen Namen nur einmal deklarieren.
 4. **Domains** (Airbnb-Seiten, StayMatch-Herkunft) in `shared/core.js` und `extension/manifest.json` gleich halten; ein Test prüft das.
 5. Vor dem Pull Request: `npm test && npm run check` (enthält Syntax, `sync-core --check`, Städtedaten und den ZIP-Bau).

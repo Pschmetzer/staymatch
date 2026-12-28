@@ -35,3 +35,13 @@ for (const file of fs.readdirSync(DIR).filter(f => f.endsWith('.html'))) {
     win.close();
   });
 }
+
+test('Airbnbs Gesamtpreis „für N Nächte“ zählt als Summe, „pro Nacht“ hat Vorrang', { skip }, () => {
+  const read = price => {
+    const win = new JSDOM(`<div data-testid="card-container"><a href="/rooms/1">x</a><div data-testid="listing-card-title">Wohnung in X</div><div data-testid="price-availability-row">${price}</div></div>`, { url: 'https://www.airbnb.de/s/x/homes' }).window;
+    polyfillInnerText(win);
+    return P.parseSearch(win.document)[0].isTotal;
+  };
+  for (const t of ['500 € für 5 Nächte', '100 € für 1 Nacht', '$500 for 5 nights', '500 € pour 5 nuits']) assert.equal(read(t), true, t);
+  for (const t of ['80 € pro Nacht', '$80 per night', '80 € pro Nacht, Minimum für 2 Nächte', '80 €']) assert.equal(read(t), false, t);
+});

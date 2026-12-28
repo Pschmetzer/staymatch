@@ -18,6 +18,7 @@ test('R6-224: #status und Veto-Warnung werden nur bei neuem Inhalt beschrieben',
   const js = web('app.js');
   assert.match(js, /const say = \(el, txt\) => \{ if \(el\.textContent !== txt\) el\.textContent = txt; \};/);
   assert.match(js, /say\(\$\('status'\), t\('\{a\} Viertel und \{p\} Orte ausgewertet\.'/);
+  assert.match(js, /say\(\$\('status'\), \(solo\(\) \? t\('Top \{n\} von \{a\} Vierteln/);
   assert.match(js, /say\(el\.querySelector\('\[data-warn\]'\)/);
 });
 

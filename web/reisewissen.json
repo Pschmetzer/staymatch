@@ -1,0 +1,571 @@
+{
+ "cities": {
+  "barcelona": "es",
+  "lissabon": "pt",
+  "lisboa": "pt",
+  "lisbon": "pt",
+  "berlin": "de",
+  "prag": "cz",
+  "praha": "cz",
+  "prague": "cz",
+  "amsterdam": "nl",
+  "wien": "at",
+  "vienna": "at",
+  "paris": "fr",
+  "madrid": "es",
+  "budapest": "hu",
+  "rom": "it",
+  "roma": "it",
+  "rome": "it",
+  "barcelone": "es",
+  "barcellona": "es",
+  "lisbonne": "pt",
+  "lisbona": "pt",
+  "berlino": "de",
+  "berlijn": "de",
+  "praga": "cz",
+  "praag": "cz",
+  "viena": "at",
+  "vienne": "at",
+  "wenen": "at",
+  "parigi": "fr",
+  "parijs": "fr",
+  "paryz": "fr",
+  "madri": "es",
+  "budapeste": "hu",
+  "boedapest": "hu",
+  "zurich": "ch",
+  "zuerich": "ch",
+  "zurigo": "ch",
+  "zurych": "ch",
+  "warschau": "pl",
+  "warszawa": "pl",
+  "warsaw": "pl",
+  "varsovie": "pl",
+  "varsavia": "pl",
+  "salzburg": "at",
+  "antwerpen": "be-nl",
+  "anvers": "be-nl",
+  "antwerp": "be-nl",
+  "anversa": "be-nl",
+  "palma": "es",
+  "palma de mallorca": "es",
+  "palma di maiorca": "es",
+  "malaga": "es",
+  "bologna": "it",
+  "bologne": "it",
+  "bolonia": "it",
+  "brussel": "be-fr",
+  "bruessel": "be-fr",
+  "bruxelles": "be-fr",
+  "brussels": "be-fr",
+  "bruselas": "be-fr",
+  "bruxelas": "be-fr",
+  "bruxelles - brussel": "be-fr"
+ },
+ "countries": {
+  "es": {
+   "name": [
+    "Spanien",
+    "Spain"
+   ],
+   "lang": "es"
+  },
+  "pt": {
+   "name": [
+    "Portugal",
+    "Portugal"
+   ],
+   "lang": "pt"
+  },
+  "fr": {
+   "name": [
+    "Frankreich",
+    "France"
+   ],
+   "lang": "fr"
+  },
+  "it": {
+   "name": [
+    "Italien",
+    "Italy"
+   ],
+   "lang": "it"
+  },
+  "nl": {
+   "name": [
+    "Niederlande",
+    "Netherlands"
+   ],
+   "lang": "nl"
+  },
+  "be-fr": {
+   "name": [
+    "Belgien (Brüssel, Wallonien)",
+    "Belgium (Brussels, Wallonia)"
+   ],
+   "lang": "fr"
+  },
+  "be-nl": {
+   "name": [
+    "Belgien (Flandern)",
+    "Belgium (Flanders)"
+   ],
+   "lang": "nl"
+  },
+  "de": {
+   "name": [
+    "Deutschland",
+    "Germany"
+   ],
+   "lang": "de"
+  },
+  "at": {
+   "name": [
+    "Österreich",
+    "Austria"
+   ],
+   "lang": "de"
+  },
+  "ch": {
+   "name": [
+    "Schweiz (deutschsprachig)",
+    "Switzerland (German-speaking)"
+   ],
+   "lang": "de"
+  },
+  "cz": {
+   "name": [
+    "Tschechien",
+    "Czechia"
+   ],
+   "lang": "cs"
+  },
+  "hu": {
+   "name": [
+    "Ungarn",
+    "Hungary"
+   ],
+   "lang": "hu"
+  },
+  "pl": {
+   "name": [
+    "Polen",
+    "Poland"
+   ],
+   "lang": "pl"
+  }
+ },
+ "meaning": [
+  [
+   "Hallo",
+   "Hello"
+  ],
+  [
+   "Danke",
+   "Thank you"
+  ],
+  [
+   "Bitte",
+   "Please"
+  ],
+  [
+   "Entschuldigung",
+   "Excuse me"
+  ],
+  [
+   "Sprechen Sie Englisch?",
+   "Do you speak English?"
+  ],
+  [
+   "Einen Tisch für {n}, bitte",
+   "A table for {n}, please"
+  ],
+  [
+   "Die Rechnung, bitte",
+   "The bill, please"
+  ],
+  [
+   "Können wir getrennt zahlen?",
+   "Can we pay separately?"
+  ],
+  [
+   "Prost!",
+   "Cheers!"
+  ],
+  [
+   "Wo ist die Toilette?",
+   "Where is the toilet?"
+  ],
+  [
+   "Was kostet das?",
+   "How much is it?"
+  ],
+  [
+   "Hilfe!",
+   "Help!"
+  ]
+ ],
+ "languages": {
+  "es": {
+   "name": [
+    "Spanisch",
+    "Spanish"
+   ],
+   "phrases": [
+    "Hola",
+    "Gracias",
+    "Por favor",
+    "Perdón",
+    "¿Habla inglés?",
+    "Una mesa para {n}, por favor",
+    "La cuenta, por favor",
+    "¿Podemos pagar por separado?",
+    "¡Salud!",
+    "¿Dónde está el baño?",
+    "¿Cuánto cuesta?",
+    "¡Ayuda!"
+   ]
+  },
+  "pt": {
+   "name": [
+    "Portugiesisch",
+    "Portuguese"
+   ],
+   "phrases": [
+    "Olá",
+    "Obrigado / Obrigada",
+    "Por favor",
+    "Com licença",
+    "Fala inglês?",
+    "Uma mesa para {n}, por favor",
+    "A conta, por favor",
+    "Podemos pagar separadamente?",
+    "Saúde!",
+    "Onde é a casa de banho?",
+    "Quanto custa?",
+    "Socorro!"
+   ]
+  },
+  "fr": {
+   "name": [
+    "Französisch",
+    "French"
+   ],
+   "phrases": [
+    "Bonjour",
+    "Merci",
+    "S’il vous plaît",
+    "Excusez-moi",
+    "Parlez-vous anglais ?",
+    "Une table pour {n}, s’il vous plaît",
+    "L’addition, s’il vous plaît",
+    "On peut payer séparément ?",
+    "Santé !",
+    "Où sont les toilettes ?",
+    "C’est combien ?",
+    "Au secours !"
+   ]
+  },
+  "it": {
+   "name": [
+    "Italienisch",
+    "Italian"
+   ],
+   "phrases": [
+    "Buongiorno",
+    "Grazie",
+    "Per favore",
+    "Scusi",
+    "Parla inglese?",
+    "Un tavolo per {n}, per favore",
+    "Il conto, per favore",
+    "Possiamo pagare separatamente?",
+    "Salute!",
+    "Dov’è il bagno?",
+    "Quanto costa?",
+    "Aiuto!"
+   ]
+  },
+  "nl": {
+   "name": [
+    "Niederländisch",
+    "Dutch"
+   ],
+   "phrases": [
+    "Hallo",
+    "Dank u wel",
+    "Alstublieft",
+    "Pardon",
+    "Spreekt u Engels?",
+    "Een tafel voor {n}, alstublieft",
+    "De rekening, alstublieft",
+    "Kunnen we apart betalen?",
+    "Proost!",
+    "Waar is het toilet?",
+    "Wat kost dat?",
+    "Help!"
+   ]
+  },
+  "de": {
+   "name": [
+    "Deutsch",
+    "German"
+   ],
+   "phrases": [
+    "Hallo (AT/CH: Grüezi, Servus)",
+    "Danke",
+    "Bitte",
+    "Entschuldigung",
+    "Sprechen Sie Englisch?",
+    "Einen Tisch für {n}, bitte",
+    "Zahlen, bitte",
+    "Können wir getrennt zahlen?",
+    "Prost!",
+    "Wo ist die Toilette?",
+    "Was kostet das?",
+    "Hilfe!"
+   ]
+  },
+  "cs": {
+   "name": [
+    "Tschechisch",
+    "Czech"
+   ],
+   "phrases": [
+    "Dobrý den",
+    "Děkuji",
+    "Prosím",
+    "Promiňte",
+    "Mluvíte anglicky?",
+    "Stůl pro {n}, prosím",
+    "Účet, prosím",
+    "Můžeme platit zvlášť?",
+    "Na zdraví!",
+    "Kde je toaleta?",
+    "Kolik to stojí?",
+    "Pomoc!"
+   ]
+  },
+  "hu": {
+   "name": [
+    "Ungarisch",
+    "Hungarian"
+   ],
+   "phrases": [
+    "Jó napot",
+    "Köszönöm",
+    "Kérem",
+    "Elnézést",
+    "Beszél angolul?",
+    "Egy asztalt {n} személyre, kérem",
+    "A számlát kérem",
+    "Fizethetünk külön?",
+    "Egészségére!",
+    "Hol van a mosdó?",
+    "Mennyibe kerül?",
+    "Segítség!"
+   ]
+  },
+  "pl": {
+   "name": [
+    "Polnisch",
+    "Polish"
+   ],
+   "phrases": [
+    "Dzień dobry",
+    "Dziękuję",
+    "Proszę",
+    "Przepraszam",
+    "Czy mówi Pan/Pani po angielsku?",
+    "Poproszę stolik dla {n} osób",
+    "Poproszę rachunek",
+    "Czy możemy zapłacić osobno?",
+    "Na zdrowie!",
+    "Gdzie jest toaleta?",
+    "Ile to kosztuje?",
+    "Pomocy!"
+   ]
+  }
+ },
+ "tips": {
+  "es": [
+   [
+    "Trinkgeld ist freiwillig: aufrunden oder 5–10 % bei gutem Service.",
+    "Tipping is optional: round up or 5–10 % for good service."
+   ],
+   [
+    "Abendessen beginnt oft erst ab 21 Uhr.",
+    "Dinner often starts at 9 pm or later."
+   ],
+   [
+    "In Barcelona und auf Mallorca wird auch Katalanisch gesprochen; nachts Rücksicht auf Anwohner nehmen.",
+    "Catalan is also spoken in Barcelona and Mallorca; keep quiet for residents at night."
+   ],
+   [
+    "Badekleidung gehört an den Strand, nicht in die Stadt (teils mit Bußgeld).",
+    "Swimwear belongs on the beach, not in town (some places fine it)."
+   ]
+  ],
+  "pt": [
+   [
+    "Trinkgeld ist freiwillig: aufrunden oder 5–10 %.",
+    "Tipping is optional: round up or 5–10 %."
+   ],
+   [
+    "Unbestellte Vorspeisen (Couvert) kosten extra; ablehnen ist in Ordnung.",
+    "Starters you did not order (couvert) cost extra; it is fine to decline them."
+   ],
+   [
+    "Portugiesisch ist nicht Spanisch: lieber Englisch als Spanisch.",
+    "Portuguese is not Spanish: use English rather than Spanish."
+   ]
+  ],
+  "fr": [
+   [
+    "Service ist im Preis enthalten; ein paar Euro oder aufrunden genügt.",
+    "Service is included; a few euros or rounding up is enough."
+   ],
+   [
+    "Beim Betreten von Läden und Lokalen „Bonjour“ sagen.",
+    "Say “Bonjour” when entering shops and restaurants."
+   ],
+   [
+    "Eine Karaffe Leitungswasser („une carafe d’eau“) ist kostenlos.",
+    "A jug of tap water (“une carafe d’eau”) is free."
+   ]
+  ],
+  "it": [
+   [
+    "Trinkgeld ist nicht Pflicht; „coperto“ (Gedeck) und „servizio“ stehen auf der Rechnung.",
+    "Tipping is not expected; “coperto” (cover) and “servizio” appear on the bill."
+   ],
+   [
+    "In Kirchen Schultern und Knie bedecken.",
+    "Cover shoulders and knees in churches."
+   ],
+   [
+    "Kaffee an der Theke ist günstiger als am Tisch.",
+    "Coffee at the counter is cheaper than at a table."
+   ]
+  ],
+  "nl": [
+   [
+    "Service ist enthalten; aufrunden oder 5–10 % bei gutem Service.",
+    "Service is included; round up or 5–10 % for good service."
+   ],
+   [
+    "Radwege sind keine Gehwege.",
+    "Bike lanes are not pavements."
+   ],
+   [
+    "Viele Lokale nehmen nur Karte, manche keine Kreditkarte.",
+    "Many places are card only, some do not take credit cards."
+   ]
+  ],
+  "be-fr": [
+   [
+    "Service ist im Preis enthalten; aufrunden genügt.",
+    "Service is included; rounding up is enough."
+   ],
+   [
+    "In Brüssel ist Französisch und Niederländisch Amtssprache.",
+    "Brussels has both French and Dutch as official languages."
+   ]
+  ],
+  "be-nl": [
+   [
+    "Service ist im Preis enthalten; aufrunden genügt.",
+    "Service is included; rounding up is enough."
+   ],
+   [
+    "In Flandern lieber Niederländisch oder Englisch als Französisch.",
+    "In Flanders use Dutch or English rather than French."
+   ]
+  ],
+  "de": [
+   [
+    "Trinkgeld etwa 5–10 %, beim Bezahlen den Endbetrag nennen.",
+    "Tip about 5–10 %; say the total you want to pay when paying."
+   ],
+   [
+    "Bargeld dabeihaben: nicht jedes Lokal nimmt Karte.",
+    "Carry cash: not every place takes cards."
+   ],
+   [
+    "Nachtruhe meist ab 22 Uhr, sonntags sind Läden zu.",
+    "Quiet hours usually from 10 pm; shops are closed on Sundays."
+   ]
+  ],
+  "at": [
+   [
+    "Trinkgeld etwa 5–10 %, beim Bezahlen den Endbetrag nennen.",
+    "Tip about 5–10 %; say the total you want to pay when paying."
+   ],
+   [
+    "Grüßen beim Eintreten („Grüß Gott“) kommt gut an.",
+    "Greeting people when you enter (“Grüß Gott”) goes down well."
+   ],
+   [
+    "Sonntags sind die meisten Läden zu.",
+    "Most shops are closed on Sundays."
+   ]
+  ],
+  "ch": [
+   [
+    "Service ist enthalten; aufrunden oder ein paar Franken genügen.",
+    "Service is included; round up or leave a few francs."
+   ],
+   [
+    "Ruhezeiten werden ernst genommen, auch sonntags.",
+    "Quiet hours are taken seriously, on Sundays too."
+   ],
+   [
+    "Bezahlt wird in Franken; Euro wird oft ungünstig umgerechnet.",
+    "Pay in francs; euros are often converted at a poor rate."
+   ]
+  ],
+  "cz": [
+   [
+    "Trinkgeld etwa 10 %; manche Lokale schreiben den Service schon auf die Rechnung.",
+    "Tip about 10 %; some places already add service to the bill."
+   ],
+   [
+    "Bezahlt wird in Kronen; Wechselstuben ohne Aushang und Straßentausch meiden.",
+    "Pay in koruny; avoid exchange offices without posted rates and street changers."
+   ],
+   [
+    "Ein voller Bierdeckel mit Strichen ist die Rechnung: nicht verlieren.",
+    "The slip with tally marks is your bill: do not lose it."
+   ]
+  ],
+  "hu": [
+   [
+    "Trinkgeld etwa 10 %; oft steht „szervizdíj“ (Service) schon auf der Rechnung.",
+    "Tip about 10 %; often “szervizdíj” (service) is already on the bill."
+   ],
+   [
+    "Bezahlt wird in Forint; an Automaten die Umrechnung in Euro ablehnen.",
+    "Pay in forint; decline conversion to euros at cash machines."
+   ],
+   [
+    "„Köszönöm“ beim Bezahlen kann heißen: Rest behalten.",
+    "Saying “köszönöm” when handing over money can mean: keep the change."
+   ]
+  ],
+  "pl": [
+   [
+    "Trinkgeld etwa 10 % bei gutem Service.",
+    "Tip about 10 % for good service."
+   ],
+   [
+    "„Dziękuję“ beim Bezahlen kann heißen: Rest behalten.",
+    "Saying “dziękuję” when handing over money can mean: keep the change."
+   ],
+   [
+    "Alkohol in der Öffentlichkeit ist meist verboten.",
+    "Drinking alcohol in public is mostly banned."
+   ]
+  ]
+ }
+}

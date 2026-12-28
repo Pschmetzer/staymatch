@@ -33,7 +33,7 @@ Stand Branch `feat/r7-alles` (2026-11-13). Alles andere aus [IDEEN-runde7.md](ID
 22. **og.png / Markenfarbe**: Vorschaubild weicht von der Seite ab, `#ff385c` ist Airbnbs Markenfarbe. Neu erzeugen?
 23. **Herkunft von Icons, og.png, favicon** im Repo nicht belegt (für THIRD_PARTY.md).
 24. ~~**Zeitgewichtete Bewertung** (`effectiveRating`)~~ entschieden: gestrichen (R7-31), weil kein Datum je Bewertung gelesen wird.
-25. **Leitungswasser-Tabelle je Land**: Gesundheitsaussage, Quelle und Haftung?
+25. **Leitungswasser-Tabelle je Land**: Gesundheitsaussage, Quelle und Haftung? Stand: als R7-622 gebaut (Viertel-Finder, Quelle EU-Trinkwasserrichtlinie 2020/2184); Wortlaut bitte gegenlesen.
 26. **Andere Plattformen und Browser**: Booking-Preisvergleich, Bookmarklet, Userscript, Orion/Safari, Firefox.
 27. **Monetarisierung und Projekt** (R7-747 bis R7-754): Spenden, Partnerlinks usw. Berührt das Versprechen „kostenlos, ohne Werbung“.
 28. **Inhalte mit echten Belegen**: Transparenz-Bericht, Fallstudie, Werkzeugvergleich, Fediverse, Kurzvideos, Stadt-Paten.

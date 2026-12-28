@@ -92,9 +92,9 @@ for (const file of Object.values(pages)) {
     const { w, d } = load(file), seen = new Set();
     new w.MutationObserver((list) => list.forEach((m) => seen.add(m.target.getAttribute(m.attributeName).match(/media\/([a-z]+)/)[1])))
       .observe(d.body, { subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });
-    for (const hell of [false, true]) { // Start ist Hell (theme-home.js), also zuerst Dunkel
+    for (const [clicks, hell] of [[1, false], [2, true]]) { // Start ist Hell; Hell → Dunkel → System (hier: hell) → Hell
       seen.clear();
-      d.getElementById('theme').click();
+      for (let i = 0; i < clicks; i++) d.getElementById('theme').click();
       await new Promise((r) => setTimeout(r, 0));
       assert.deepEqual([...seen].sort(), ['gepaeck', 'laptop']);
       for (const img of d.querySelectorAll('picture.photo img[src*="laptop"], picture.photo img[src*="gepaeck"]')) assert.equal(img.getAttribute('src').includes('-hell-'), hell);

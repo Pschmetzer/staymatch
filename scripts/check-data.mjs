@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, appendFileSync } from 'node:fs';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { createRequire } from 'node:module';
-import { VERSION, MIN_ROWS, BBOX_MARGIN, NAME_WARN, LICENSE, queryHash, expand } from './city-data.mjs';
+import { VERSION, MIN_ROWS, BBOX_MARGIN, isWide, NAME_WARN, LICENSE, queryHash, expand } from './city-data.mjs';
 
 const require = createRequire(import.meta.url);
 const C = require('../shared/core.js');
@@ -17,7 +17,7 @@ const DAY = 864e5, WARN_DAYS = 90, MAX_DAYS = 180;
 const UNNAMED_WARN = 0.98, UNNAMED_ERR = 0.999; // Anteil unbenannter garden/playground (Stand 11/2026: Amsterdam 99,3 % der Gärten)
 const THIN_WARN = 0.1, THIN_ERR = 0.4, THIN_MIN = 10; // Anteil Viertel mit weniger als 10 Orten (Rom 20 %, Budapest 12 %)
 const DUP_WARN = 6, DUP_ERR_SHARE = 0.1; // Namen, die nach norm() mehrfach als Viertel vorkommen
-const BR_EACH = 400_000, BR_TOTAL = 2_500_000; // seit Spalte shop (Nov. 2026): Paris ca. 343 KB
+const BR_EACH = 400_000, BR_TOTAL = 7_000_000; // 50 Städte zu im Schnitt ca. 100 KB, Paris ca. 343 KB; die App lädt je Suche nur eine Datei
 
 const errors = [], warnings = [];
 const index = JSON.parse(readFileSync(new URL('index.json', DIR), 'utf8'));
@@ -64,7 +64,7 @@ for (const f of files) {
   let areas = 0, outside = 0, badPlace = 0, badName = 0, long = 0;
   for (const r of d.rows) {
     if (r.length !== d.fields.length) { err(`Zeile mit ${r.length} Spalten`); break; }
-    if (!(r[0] >= s - BBOX_MARGIN && r[0] <= n + BBOX_MARGIN && r[1] >= w - BBOX_MARGIN && r[1] <= e + BBOX_MARGIN)) outside++;
+    if (!isWide(d.fields, r) && !(r[0] >= s - BBOX_MARGIN && r[0] <= n + BBOX_MARGIN && r[1] >= w - BBOX_MARGIN && r[1] <= e + BBOX_MARGIN)) outside++;
     if (r[iP] && r[iP] !== 'square' && !C.PLACE_TYPES.includes(r[iP])) badPlace++;
     if (r[iN] !== String(r[iN]).replace(/\s+/g, ' ').trim()) badName++;
     if (String(r[iN]).length > NAME_WARN) long++;
