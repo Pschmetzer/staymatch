@@ -14,3 +14,10 @@ test('highlightGroups: je Kategorie getrennt, Bekanntes zuerst, ohne Doppelte un
   const got = S.highlightGroups(a, pois, ['party', 'chill', 'sights'], 800).map(([k, l]) => [k, l.map(p => p.name)]);
   assert.deepEqual(got, [['party', ['Berühmt', 'A', 'B']], ['chill', ['Park']]]);
 });
+
+test('highlightGroups: Sehenswürdigkeiten zuerst, Cafés hinter Parks (Wikidata-Café bleibt vorn)', () => {
+  const pois = [poi('Café nah', 'chill', 0.0005, { amenity: 'cafe' }), poi('Café 2', 'chill', 0.001, { amenity: 'cafe' }), poi('Café 3', 'chill', 0.0015, { amenity: 'cafe' }),
+    poi('Park', 'chill', 0.003), poi('Bekanntes Café', 'chill', 0.004, { amenity: 'cafe', wikidata: 1 }), poi('Dom', 'sights', 0.005)];
+  const got = S.highlightGroups(a, pois, ['chill', 'sights'], 800).map(([k, l]) => [k, l.map(p => p.name)]);
+  assert.deepEqual(got, [['sights', ['Dom']], ['chill', ['Bekanntes Café', 'Park', 'Café nah']]]);
+});

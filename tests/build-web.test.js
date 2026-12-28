@@ -15,7 +15,7 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.
 
 test('Build: vollständig, minifiziert, Verweise mit ?v=, Daten-Index gehasht', { skip: !hasEsbuild && 'esbuild fehlt (npm ci --prefix tests)' }, () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-dist-'));
-  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'build-web.mjs'), '--check'], { env: { ...process.env, OUT: out }, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'build-web.mjs'), '--check'], { env: { ...process.env, OUT: out, GITHUB_STARS: '0' }, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr + r.stdout);
   for (const p of walk(web)) assert.ok(fs.existsSync(path.join(out, path.relative(web, p))), `fehlt: ${path.relative(web, p)}`);
   for (const f of ['app.js', 'scoring.js', 'core.js', 'app-extra.js']) {
