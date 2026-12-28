@@ -224,6 +224,23 @@
   const BEACH_WEIGHT = 3, BEACH_REACH = 1.875;
   const isBeach = p => isBeachTags(p.tags);
   const isCafe = p => !!p.cafe || !!(p.tags && p.tags.amenity === 'cafe');
+  // R7-584: Spielplätze mit Café im selben Block (Eltern sitzen, Kinder spielen) zählen in der Kategorie „Kinder“ anderthalbfach
+  const PAIR_M = 100, PAIR_BONUS = 1.5;
+  const isPlayground = p => p.cat === 'kids' && p.tags?.leisure === 'playground';
+  function playCafes(pois) {
+    const step = PAIR_M * 1.2 / 111320, cafes = new Map(), out = new Set();
+    const cell = p => [Math.floor(p.lat / step), Math.floor(p.lon * Math.cos(p.lat * Math.PI / 180) / step)];
+    for (const p of pois) if (p.tags?.amenity === 'cafe') { const k = cell(p).join(); (cafes.get(k) || cafes.set(k, []).get(k)).push(p); }
+    if (!cafes.size) return out;
+    for (const p of pois) {
+      if (!isPlayground(p)) continue;
+      const [y, x] = cell(p);
+      // ±2 Zellen in x: die Stauchung mit cos(lat) verschiebt Nachbarn um bis zu eine weitere Zelle
+      search: for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) for (const c of cafes.get(`${y + dy},${x + dx}`) || []) if (distM(p, c) <= PAIR_M) { out.add(p); break search; }
+    }
+    return out;
+  }
+
   const shareOf = (p, type) => (!p || p.custom ? 0 : p.type === type ? (p.type2 ? 100 - (p.mix || 50) : 100) / 100 : p.type2 === type ? (p.mix || 50) / 100 : 0);
   // IDEEN 426: Hotspot-Abzug für „Locals“. Touristen-Läden stehen nicht in den Daten; Näherung: viele Sehenswürdigkeiten,
   // aber wenig Supermärkte, Bäcker und Apotheken. Ohne Alltags-Daten (noData) kein Abzug.
@@ -262,6 +279,7 @@
       put(grid, `${Math.floor(p.lat / cy)},${Math.floor(p.lon / cx)}`, p);
       if (p.cat === 'transit') put(tgrid, `${Math.floor(p.lat / ty)},${Math.floor(p.lon / tx)}`, p);
     }
+    const paired = playCafes(pois);
     for (const a of areas) {
       a.reachSums = { party: 0, clubs: 0, chill: 0 };
       a.counts = zero(); a.sums = zero(); a.nearSums = zero(); a.nearest = Object.fromEntries(keys.map(k => [k, null]));
@@ -272,7 +290,7 @@
           const d = distM(a, p);
           const beach = a.coast && p.cat === 'chill' && isBeach(p);
           const reach = radius * (beach ? BEACH_REACH : isCafe(p) ? CAFE_REACH : REACH[p.cat] || 1);
-          const w = poiWeight(p) * (beach ? BEACH_WEIGHT : 1) * (p.f ?? 1), // p.f: Nebensaison (markSeason)
+          const w = poiWeight(p) * (beach ? BEACH_WEIGHT : 1) * (p.f ?? 1) * (paired.has(p) ? PAIR_BONUS : 1), // p.f: Nebensaison (markSeason); PAIR_BONUS: Spielplatz mit Café (R7-584)
              edge = Math.max(0, d - Math.sqrt(areaOf(p)) / 2); // große Fläche: der Rand ist näher als die Mitte
           if (edge <= reach) a.sums[p.cat] += w * (1 - 0.5 * (edge / reach)); // Entfernungsabfall: direkt vor der Tür zählt doppelt so viel wie am Rand
           if (Object.hasOwn(REACH_KEYS, p.cat)) {

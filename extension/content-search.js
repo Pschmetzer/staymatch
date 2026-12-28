@@ -375,7 +375,7 @@
     // R7-642: Budget-Topf (Popup) geht vor Reise- und eigenem Budget; ohne Kurs für die Seitenwährung gilt er nicht
     const pot = sp.flexible ? null : R.potBudget(stored.pot, items, { checkin: sp.checkin, nights });
     const potValue = pot?.budget && pageCurrency ? R.convertCurrency(pot.budget, '€', pageCurrency) : null;
-    const ctx = { ownBed: !!quick.ownBed, couples: !!quick.couples, children: sp.children, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.dropTaste(R.buildTaste(tasteItems, quick.profile), stored.tasteOff), seen, disliked, known, wishes: quick.wishes, aiWords: stored.myWarnWords || [], aiPoints: settings.aiPoints === true };
+    const ctx = { ownBed: !!quick.ownBed, couples: !!quick.couples, children: sp.children, people, adults: delta ? people : sp.guests || null, nights, tripNights: totalMode ? null : trip?.nights || null, budget: tripBudget, budgetCurrency: budgetCur, priceUnsure: !!sp.flexible, wholeOnly: sf.wholeOnly, budgetPerNight: trip?.budget || totalMode ? null : nightBudget, budgetTotalMode: totalMode, budgetFrom: converted != null ? { value: ownValue, currency: R.normCur(ownCur) } : null, areas: trip?.areas || [], travellers: (trip?.people || []).map(p => p?.name || ''), weightTweak: R.cleanTweak(quick.weights), taste: R.dropTaste(R.buildTaste(tasteItems, quick.profile), stored.tasteOff), seen, disliked, known, wishes: X ? X.autoWishes(quick.wishes, { children: sp.children, infants: sp.infants, nights }) : quick.wishes, aiWords: stored.myWarnWords || [], aiPoints: settings.aiPoints === true }; // R7-582
     if (pot) ctx.pot = { ...pot, applied: !!potValue };
     ctx.homeId = stored.home?.id || null;
     if (potValue) Object.assign(ctx, { budget: potValue, tripNights: null, budgetPerNight: null, budgetCurrency: pageCurrency, budgetFrom: null });
@@ -941,6 +941,7 @@
     const insights = lastView.insights || [];
     const shifts = X ? X.shiftLinks(location.href) : [];
     const fsug = X ? X.filterSuggestion(location.href, lastView.ranked, ctx.people) : null;
+    const trav = P.searchParams(location.href), holidays = X?.holidayNote(settings.state, trav.checkin, trav.checkout); // R7-581
     const planB = X ? X.planB(location.href, lastView.ranked, ctx) : null;
     let speaking = false; // Sprache der Ansage = Sprache des Panels
     const stopSpeak = () => { try { speechSynthesis.cancel(); speaking = false; } catch {} };
@@ -979,6 +980,7 @@
       quick.wishes.includes('luxury') && !lastView.ranked.some(l => l.rank.luxury?.state === true) ? h('div', { class: 'err muted lux-noeffect', role: 'note' }, t('search.lux.noEffect')) : null,
       X?.visitText(lastView.since) ? h('div', { class: 'muted', role: 'status' }, X.visitText(lastView.since), (lastView.since.cheaper || []).slice(0, 3).map(c => { const l = lastView.ranked.find(x => x.id === c.id); return l ? h('div', {}, '↓ ', cut(l.title || l.kind, 34), ` ${M(c.from, l)} → ${M(c.to, l)}`) : null; })) : null,
       lastView.booked?.length ? h('div', { class: 'err', role: 'status' }, h('b', {}, chip(t('search.booked.head'))), lastView.booked.map(b => b.title || t('search.place')).join(', '), t('search.booked.tail')) : null,
+      holidays ? h('div', { class: 'muted sm-holidays' }, holidays) : null,
       lastView.homeMissing ? h('div', { class: 'muted', role: 'status' }, t('search.home.missing', { title: cut(lastView.homeMissing.title || t('search.place'), 40) }), ' ',
         h('a', { href: `${location.origin}/rooms/${lastView.homeMissing.id}`, target: '_blank', rel: 'noopener' }, t('search.home.open'))) : null,
       wishNote ? h('div', { class: 'muted sm-wishnote', role: 'status' }, t('search.wishesFromFinder')) : null,

@@ -10,7 +10,7 @@ require('../extension/cards-strings.js'); // eigenes Wörterbuch für cards.html
 const de = I.DICT.de, en = I.DICT.en;
 const ph = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 // Einträge, die auf Englisch dem Deutschen gleichen dürfen (Eigennamen, Symbole, Kürzel)
-const SAME_OK = /^search\.hotel\.(?:hotel|apart)$|^(popup\.import|popup\.diff\.partner|rank\.lux\.am\.(sauna|concierge)|extras\.wish\.(monitor\.label|sauna\.(label|ok))|extras\.sub\.checkin)|cards\.mood\.head$/; // Lehnwörter, die auf Englisch gleich lauten
+const SAME_OK = /^extras\.land\.|^search\.hotel\.(?:hotel|apart)$|^(popup\.import|popup\.diff\.partner|rank\.lux\.am\.(sauna|concierge)|extras\.wish\.(monitor\.label|sauna\.(label|ok))|extras\.sub\.checkin)$|^cards\.mood\.head$/; // Lehnwörter, die auf Englisch gleich lauten
 
 test('de und en haben genau dieselben Schlüssel und Platzhalter', () => {
   assert.ok(Object.keys(de).length > 100, 'Wörterbuch gefüllt (' + Object.keys(de).length + ')');

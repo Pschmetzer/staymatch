@@ -110,6 +110,7 @@
         "parse.js",
         "rank.js",
         "hints.js",
+        "ferien.js",
         "fakecheck.js",
         "extras.js",
         "font.js",

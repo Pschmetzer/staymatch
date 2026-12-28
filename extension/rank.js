@@ -453,9 +453,10 @@
     // R7 E: Ausstattungs-Wünsche (extras.js) zählen nur für Unterkünfte, deren Seite du geöffnet hast
     const XW = root.StayMatchExtras?.EXTRA_WISHES || {};
     for (const k of (wishes || []).filter(k => XW[k] && !WISHES[k])) {
-      const x = ctx?.known?.get?.(l.id)?.extra;
+      const item = ctx?.known?.get?.(l.id);
+      const x = item?.extra;
       // R7-603: mit Assistenzhund ist „keine Haustiere“ kein Nachteil
-      const r = k === 'pets' && root.StayMatchExtras.assistance(wishes) && XW[k].check(x, l) === false ? null : XW[k].check(x, l);
+      const r = k === 'pets' && root.StayMatchExtras.assistance(wishes) && XW[k].check(x, l, item) === false ? null : XW[k].check(x, l, item);
       if (r === true) { hit.push(XW[k].ok); fromPage.push(XW[k].ok); } else if (r === false && XW[k].no) { miss.push(XW[k].no); fromPage.push(XW[k].no); }
     }
     const known = hit.length + miss.length;

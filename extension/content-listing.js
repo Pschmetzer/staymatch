@@ -272,7 +272,7 @@
     const loc = X && trip ? X.locationNote(item, trip, area, item.extra?.claims) : null;
     const walks = X && trip ? X.personPlaces(item, trip) : null;
     const own = X && trip ? X.ownPlaces(item, trip) : null;
-    const ctx = { arrival, own, walks, loc, locClaim, min: !!min, outside, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
+    const ctx = { arrival, own, walks, loc, locClaim, min: !!min, outside, centreM: centre && item.lat != null && item.lon != null ? window.StayMatchCore.distM(centre, item) : null, partyPeople: (trip?.people || []).filter(p => p?.type === 'party').length, tripPeople: trip?.people?.length || 0, tripTypes: (trip?.people || []).map(p => p?.type), peopleSource: pe.source, place, solo: !pe.people || pe.people === 1, people: pe.people, wishes: X ? X.autoWishes(quick.wishes || trip?.wishes, { children: sp.children, infants: sp.infants, nights: sp.nights }) : quick.wishes || trip?.wishes || [], fromSearch, sp, smoker: !!quick.smoker, couples: !!quick.couples, memory: await memoryFor(item, old) };
     ctx.paused = SMC.isPaused();
     ctx.home = home || null;
     // IDEEN 722: nur der gerade aus der Buchungsbox gelesene Gesamtpreis (ein gespeicherter gilt evtl. für andere Daten)
@@ -772,7 +772,7 @@
       text: `${item.title || ''}` }) : { warn: [], show: [], info: [], plus: [] };
     const missing = missingAmenities(item.amenities, ctx.wishes);
     // was schon als „gewünscht, aber nicht gefunden“ dasteht, nicht ein zweites Mal als einzelner Wunsch
-    const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k] && !missing.includes(WANTED_AMENITY[k])).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item)]) : [];
+    const xw = X ? (ctx.wishes || []).filter(k => X.EXTRA_WISHES[k] && !missing.includes(WANTED_AMENITY[k])).map(k => [X.EXTRA_WISHES[k], X.EXTRA_WISHES[k].check(item.extra, item, item)]) : [];
     const wishMiss = xw.filter(([w, r]) => r === false && w.no && !(w === X.EXTRA_WISHES.pets && X.assistance(ctx.wishes))).map(([w]) => t('room.wishMiss', { ok: w.ok, no: w.no }));
     const wishHit = xw.filter(([, r]) => r === true).map(([w]) => `✓ ${w.ok}`);
     const mem = ctx.memory || { warn: [], info: [], plus: [] };
@@ -854,6 +854,7 @@
       fs?.score == null && ctx.here ? h('div', {}, h('b', {}, t('room.score', { score: ctx.here.score })), ` · ${R.scoreWord(ctx.here.score)}`, t('room.score.here'), ctx.here.why.length ? ` · ${ctx.here.why.slice(0, 2).join(' · ')}` : '',
         ctx.here.coverage.have < ctx.here.coverage.of ? h('div', { class: 'muted' }, t('search.coverage', { have: ctx.here.coverage.have, of: ctx.here.coverage.of })) : null) : null,
       ctx.centreM != null ? h('div', { class: 'muted' }, t('search.mapDistance', { d: I18n.far(ctx.centreM) })) : null,
+      X?.holidayNote(SMC.settings.state, sp.checkin, sp.checkout) ? h('div', { class: 'muted sm-holidays' }, X.holidayNote(SMC.settings.state, sp.checkin, sp.checkout)) : null,
       ctx.paused ? h('div', { class: 'muted', role: 'status' }, t('room.paused')) : null,
       // R6-101: stiller Hinweis, welche Abschnitte nicht gelesen wurden (kein Alarm: Airbnb lädt manches erst beim Scrollen)
       ctx.unread?.length ? h('div', { class: 'muted' }, t('room.unread', { list: ctx.unread.map(k => t('room.unread.' + k)).join(', ') })) : null,

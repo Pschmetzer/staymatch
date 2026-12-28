@@ -4,6 +4,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Wünsche und Reise-Hinweise (R7-581 bis R7-590)
+- Plugin: Hinweis, wenn die Reise in die Schulferien deines Bundeslandes fällt (Bundesland in den Optionen wählen).
+- Plugin: Bei Familien und ab 5 Nächten zählt die Waschmaschine von selbst als Wunsch.
+- Viertel-Finder: Spielplätze mit Café daneben heben die Wertung in der Kategorie „Kinder“; Stadtseiten neu erzeugt.
+- Plugin: Das Profil „Allein“ prüft zusätzlich sichere Gegend laut Bewertungen, Station in der Nähe und Antwortzeit.
+- Plugin: Bei Schlüsselbox und frühem Sonnenuntergang Hinweis, Box und Eingang vorher zu fotografieren.
+- Plugin: „Dein 9-Uhr-Termin zu Hause ist dort …“ und Hinweis auf eine Zeitumstellung im Reisezeitraum.
+## [Unveröffentlicht] - 2026-12-26
+
 ### Barrierefreiheit (R7-746)
 - Neue Seite „Erklärung zur Barrierefreiheit“ (DE und EN): was geprüft ist, was fehlt und wie du Barrieren meldest.
 ## [Unveröffentlicht] - 2026-12-26
