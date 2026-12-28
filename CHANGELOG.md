@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Startseite: Vergleich und Workation-Beispiel
+- Der Vergleich „Nur Airbnb“ und „Mit StayMatch“ ist eine kurze Tabelle.
+- Die Karte „Workation“ zeigt, wie die WLAN-Warnung des Plugins aussieht.
+## [Unveröffentlicht] - 2026-12-26
+
 ### Unterkunft, Kosten und Ankunft (IDEEN 286–295)
 - Viertel-Finder: Richtwerte für Bier, Essen und Hotel je Stadt mit Preis-Index; Rechner „Wohnung oder Hotel?“.
 - Viertel-Finder: Regeln für Ferienwohnungen und Touristensteuer je Stadt, auf Wunsch in Budget und Airbnb-Link eingerechnet.

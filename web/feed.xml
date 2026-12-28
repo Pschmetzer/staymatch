@@ -14,7 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Auto, Lärm und Anreise (R7-622 bis R7-630)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Startseite: Vergleich und Workation-Beispiel&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Der Vergleich „Nur Airbnb“ und „Mit StayMatch“ ist eine kurze Tabelle.&lt;/li&gt;
+&lt;li&gt;Die Karte „Workation“ zeigt, wie die WLAN-Warnung des Plugins aussieht.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Auto, Lärm und Anreise (R7-622 bis R7-630)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Hinweis zum Leitungswasser je Land; der Sonntags-Hinweis richtet sich jetzt nach dem Land.&lt;/li&gt;
 &lt;li&gt;Viertel-Finder: Haken „Umweltzone und ZTL für Autofahrer“ zeigt Zonen aus OpenStreetMap und nennt betroffene Viertel.&lt;/li&gt;
