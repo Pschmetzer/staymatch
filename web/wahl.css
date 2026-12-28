@@ -1,0 +1,8 @@
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,textarea{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button{cursor:pointer;min-height:44px}
+button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+textarea{width:100%;min-height:96px}
+input[data-id]{flex:1;min-width:12em}
+.places{list-style:none;padding:0}
+.place{border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin:12px 0}
