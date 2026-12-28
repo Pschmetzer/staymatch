@@ -327,6 +327,7 @@
 
   // R7-501: Rabatte, die an die Reisedaten gebunden sind. Ohne badge (Kartenzeile, sonst auch Inseratsname) nur mit Rabatt-Wort.
   // Ungeprüft live: wie Airbnb Plakette und Zeile nennt.
+  /** @type {[string, RegExp][]} */
   const DEALS = [['lastMinute', /last[- _]?minute|kurzfristig\w*[- ]rabatt|dernière minute|última hora|ultimo minuto/i], ['earlyBird', /frühbucher|early[- _]?bird|réservation anticipée|reserva anticipada|prenotazione anticipata/i]];
   const DEAL_WORD = /rabatt|angebot|discount|deal|offer|réduction|remise|descuento|oferta|sconto|offerta/i;
   function dealKind(text, { badge = false } = {}) {

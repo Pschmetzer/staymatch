@@ -257,6 +257,9 @@
   // R7-642: Budget-Topf über Etappen. pot = { total (€), nights, from (YYYY-MM-DD) }; gebucht = Etappen ab „from“.
   // Was in früheren Etappen übrig blieb (oder fehlt), verteilt sich auf die restlichen Nächte.
   // Die gesuchte Etappe selbst (gleiche Anreise) zählt nicht als ausgegeben. null: Topf gilt hier nicht.
+  /** @param {{ total?: number, nights?: number, from?: string } | null | undefined} pot
+   * @param {any[] | null | undefined} items
+   * @param {{ checkin?: string, nights?: number }} [trip] */
   function potBudget(pot, items, { checkin, nights } = {}) {
     if (!(pot?.total > 0 && pot.nights > 0 && nights > 0) || !checkin || (pot.from && checkin < pot.from)) return null;
     let spent = 0, booked = 0, unknown = 0;
