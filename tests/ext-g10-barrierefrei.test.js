@@ -40,5 +40,5 @@ test('IDEEN 716: Windows-Hochkontrast – Panel und Pillen bekommen Ränder, Pla
   const css = read('content-common.js');
   assert.match(css, /forced-colors: active\) \{\s*\.box, \.lb button, \.err, \.item\.hotel \.ph, \.thumb \{ border: 1px solid CanvasText/);
   assert.match(css, /\.dots span\.on \{ background: Highlight/);
-  assert.match(read('content-search.js'), /border:1px solid transparent;border-radius:999px/);
+  assert.match(read('badge.css'), /border: 1px solid transparent !important;[^\n]*\n\s*border-radius: 999px/);
 });

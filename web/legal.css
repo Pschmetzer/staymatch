@@ -63,7 +63,7 @@ footer p{margin:0 0 10px}footer ul.nav{display:flex;flex-wrap:wrap;gap:6px 18px;
 .info .jump{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0}.info .jump li{margin:0}.info h2{scroll-margin-top:16px}
 .info .tw{overflow-x:auto;margin:14px 0}
 .info table{border-collapse:collapse;font-size:14px;width:100%}
-.info th,.info td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;color:var(--text)}
+.info th,.info td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top;color:var(--text)}
 .info dt{color:var(--text);font-weight:600}.info dd{margin:2px 0 10px;color:var(--muted)}
 .info .check{list-style:none;padding:0}.info .check li{margin:12px 0}.info .check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.info .check input{width:18px;height:18px;margin-top:4px;flex:none}.info .check b{color:var(--text)}
 .info .write{display:block;border-bottom:1px solid var(--muted);height:2em}
