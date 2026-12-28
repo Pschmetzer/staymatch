@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS } from './city-data.mjs';
+import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS, boundaryQuery, boundarySegments, insideBoundary } from './city-data.mjs';
 import { applySlopes, loadElevation } from './slope.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
@@ -28,7 +28,9 @@ const OUT = new URL('../web/data/', import.meta.url);
 const LIST = new URL('cities.json', import.meta.url);
 const NOTICE = new URL('NOTICE.md', OUT);
 const EXTRAS = new URL('areas-extra.json', import.meta.url);
-const BR_TOTAL = 2_500_000; // wie scripts/check-data.mjs
+const BOUNDARIES = new URL('boundaries.json', import.meta.url); // Städte, die nach der Verwaltungsgrenze gefiltert werden (R5-153)
+const TARGETS = new URL('target-cities.json', import.meta.url); // Schreibweisen der noch zu ladenden Städte
+const BR_TOTAL = 7_000_000; // wie scripts/check-data.mjs
 const FIELDS = C.FIELDS, SERVERS = C.OVERPASS_SERVERS;
 const UA = 'StayMatch-prefetch (+https://github.com/Pschmetzer/staymatch)';
 const args = process.argv.slice(2);
@@ -45,19 +47,34 @@ const readJson = async (u, d) => JSON.parse(await readFile(u, 'utf8').catch(() =
 async function writeAtomic(u, text) { const tmp = new URL(u.href + '.tmp'); await writeFile(tmp, text); await rename(tmp, u); }
 
 // Wie die App: bis zu 5 Treffer, nur Reiseziele (keine Straße, kein Land), StayMatch.placeChoices wählt; Vorabladen nimmt den ersten und warnt bei mehreren
+// Netzfehler, Zeitüberschreitung, kaputtes JSON, 429 und 5xx werden wiederholt (Pause wächst: 10, 20, 30, 40 s).
+// „Nicht gefunden“ und andere 4xx ändern sich nicht durch Warten: sofort abbrechen.
+const GEOCODE_TRIES = 5;
 async function geocode(city) {
-  for (let i = 0; i < 3; i++) {
-    const r = await fetch(C.nominatimUrl(city, 'de', 5), { headers: { 'User-Agent': UA } });
-    if (r.ok) {
-      const choices = SM.placeChoices(await r.json(), 4, SM.isDestination);
+  let last;
+  for (let i = 1; i <= GEOCODE_TRIES; i++) {
+    let found;
+    try {
+      const r = await fetch(C.nominatimUrl(city, 'de', 5), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+      if (r.ok) found = await r.json();
+      else if (r.status === 408 || r.status === 429 || r.status >= 500) last = `Status ${r.status}`;
+      else throw Object.assign(new Error(`Nominatim antwortet ${r.status}`), { final: true });
+    } catch (e) {
+      if (e.final) throw e;
+      last = e.message;
+    }
+    if (found !== undefined) {
+      const choices = SM.placeChoices(found, 4, SM.isDestination);
       if (!choices.length) throw new Error('nicht gefunden: ' + city);
       if (choices.length > 1) console.warn(`  Hinweis: ${choices.length} Orte für „${city}“, nehme ${choices[0].display_name}`);
       return C.geoFromNominatim(choices[0]);
     }
-    console.warn(`  Nominatim antwortet ${r.status}, neuer Versuch in 10 s`);
-    await sleep(10000);
+    if (i < GEOCODE_TRIES) {
+      console.warn(`  Nominatim: ${last}, neuer Versuch in ${i * 10} s`);
+      await sleep(i * 10000);
+    }
   }
-  throw new Error('Nominatim nicht erreichbar (mehrfach Fehlerstatus)');
+  throw new Error(`Nominatim nicht erreichbar (${GEOCODE_TRIES} Versuche, zuletzt: ${last})`);
 }
 
 async function overpass(bbox) {
@@ -88,6 +105,22 @@ async function sitelinks(ids) {
   return out;
 }
 
+// Verwaltungsgrenze einer Stadt aus boundaries.json
+async function boundary(qid) {
+  let last;
+  await sleep(5000);
+  for (const url of SERVERS) {
+    try {
+      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(boundaryQuery(qid)), headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      const j = await r.json();
+      if (j.remark) throw new Error(`${url}: ${j.remark}`);
+      return boundarySegments(j.elements);
+    } catch (e) { last = e; await sleep(3000); }
+  }
+  throw last;
+}
+
 // Zusatzdaten (Parkflächen, Lärm, Öffnungszeiten, Bekanntheit): eine zweite Overpass-Abfrage und Wikidata.
 async function enrich(bbox, fields, rows) {
   let last;
@@ -115,6 +148,7 @@ function logStats(stats) {
   const parts = [`${stats.out} Zeilen`];
   if (stats.empty) parts.push(`${stats.empty} ohne Viertel/Kategorie oder mit falscher Spaltenzahl verworfen`);
   if (stats.outside) parts.push(`${stats.outside} außerhalb der bbox verworfen`);
+  if (stats.clipped) parts.push(`${stats.clipped} jenseits der Verwaltungsgrenze verworfen`);
   if (stats.placeCleared) parts.push(`${stats.placeCleared}× place ohne Viertel-Typ geleert`);
   console.log('  ' + parts.join(', '));
   const x = stats.extra;
@@ -138,6 +172,8 @@ async function writeNotice(files) {
 
 const list = await readJson(LIST, {});
 const extras = await readJson(EXTRAS, {});
+const boundaries = await readJson(BOUNDARIES, {});
+const targets = await readJson(TARGETS, {});
 // Brotli-Summe der vorhandenen Dateien (ohne die Stadt, die gerade neu geschrieben wird): zeigt vor dem Schreiben, ob das Budget reicht
 async function brotliOthers(skip) {
   let sum = 0;
@@ -146,7 +182,7 @@ async function brotliOthers(skip) {
 }
 const index = await readJson(new URL('index.json', OUT), {});
 await mkdir(OUT, { recursive: true });
-const wanted = names.length ? Object.fromEntries(names.map(c => [slug(c), list[slug(c)] || [norm(c)]])) : list;
+const wanted = names.length ? Object.fromEntries(names.map(c => [slug(c), list[slug(c)] || targets[slug(c)] || [norm(c)]])) : list;
 let failed = 0, listChanged = false;
 // Wiederaufnahme-Marker: erledigte Städte des laufenden Datenlaufs (liegt im Temp-Ordner, nie im Repo)
 const STATE = new URL('file://' + path.join(tmpdir(), 'staymatch-prefetch-state.json'));
@@ -158,10 +194,12 @@ for (const key of todo) {
   const aliases = wanted[key];
   const file = new URL(`${key}.json`, OUT);
   let old = null; // bleibt null, wenn die alte Datei unlesbar ist (dann kein Rückfall, andere Städte laufen weiter)
+  // Pause vor jeder weiteren Stadt: so gilt sie auch für --dry-run und bei Fehlern
+  if (!REPROCESS && key !== todo[0]) await sleep(30000);
   try {
     console.log('→', key);
     old = expand(await readJson(file, null));
-    let built;
+    let built, unclipped = 0;
     if (REPROCESS) {
       if (!old) throw new Error('keine Datei zum Neuaufbereiten');
       built = buildCity({ ...old, key, extras: extras[key], queryHash: old.queryHash }, old.fields, old.rows);
@@ -176,13 +214,29 @@ for (const key of todo) {
       if (dropped) console.warn(`  ${dropped} Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) verworfen`);
       // Neue Städte reduziert aufbauen (Budget); vorhandene behalten ihr Format, damit sich ihre Wertung nicht ändert
       const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);
+      // Eine schon gefilterte Datei bleibt, wie sie ist, wenn die Grenze nicht kommt; sonst geht es ungefiltert weiter
+      let qid = boundaries[key], clip = null;
+      // Fehlt der Eintrag (oder boundaries.json), ersetzt kein ungefilterter Abruf eine gefilterte Datei
+      if (!qid && old?.boundary && !FORCE) throw new Error('Datei ist nach Verwaltungsgrenze gefiltert, aber boundaries.json nennt keine (--force hebt das auf)');
+      if (qid) clip = await boundary(qid).then(segs => {
+        if (!insideBoundary(segs, geo.lat, geo.lon)) throw new Error('Zentrum liegt außerhalb der Grenze');
+        return segs;
+      }).catch(e => {
+        if (old?.boundary) throw e;
+        console.warn('  Verwaltungsgrenze nicht geholt:', e.message);
+        qid = null;
+        return null;
+      });
       // Ohne Zusatzdaten: eine Datei, die schon welche hat, bleibt unverändert; sonst geht es ohne sie weiter
       const full = await enrich(geo.bbox, FIELDS, rows).catch(e => {
         if (old && EXTRA_COLUMNS.some(f => f !== 'coast' && f !== 'slope' && old.fields.includes(f))) throw e;
         console.warn('  Zusatzdaten nicht geholt:', e.message);
         return { fields: FIELDS, rows };
       });
-      built = buildCity({ t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced, dropped }, full.fields, full.rows);
+      const meta = { t: Date.now(), city: geo.name, center: [geo.lat, geo.lon], bbox: geo.bbox, source: res.source, ms: res.ms, queryHash: queryHash(), key, extras: extras[key], reduced, dropped };
+      built = buildCity({ ...meta, boundary: qid, clip }, full.fields, full.rows);
+      // Beim ersten Filtern fehlen Zeilen mit Absicht: die Teilantwort-Prüfung vergleicht dann den ungefilterten Stand
+      if (clip && !old?.boundary) unclipped = buildCity(meta, full.fields, full.rows).data.rows.length;
     }
     let { data } = built;
     const { stats } = built;
@@ -196,7 +250,8 @@ for (const key of todo) {
     }
     logStats(stats);
     if (data.rows.length < MIN_ROWS) throw new Error(`nur ${data.rows.length} Zeilen (Minimum ${MIN_ROWS}), Datei bleibt unverändert`);
-    if (!REPROCESS && old && old.rows && data.rows.length < old.rows.length * MIN_SHARE && !FORCE)
+    const got = unclipped || data.rows.length;
+    if (!REPROCESS && old && old.rows && got < old.rows.length * MIN_SHARE && !FORCE)
       throw new Error(`nur ${data.rows.length} statt bisher ${old.rows.length} Zeilen (unter ${MIN_SHARE * 100} %), Teilantwort? Mit --force trotzdem schreiben`);
     const text = serializeKeepingStamp(data, await readFile(file, 'utf8').catch(() => '')), br = brLen(text), total = (await brotliOthers(`${key}.json`)) + br;
     console.log(`  Brotli ${Math.round(br / 1024)} KB, Summe mit allen Dateien ${Math.round(total / 1024)} von ${Math.round(BR_TOTAL / 1024)} KB`);
@@ -211,7 +266,6 @@ for (const key of todo) {
     state.done.push(key);
     if (!REPROCESS) await writeAtomic(STATE, JSON.stringify(state));
   } catch (e) { failed++; console.error('  Fehler', key, e.message); }
-  if (!REPROCESS && key !== todo[todo.length - 1]) await sleep(30000); // Pause nur zwischen zwei Städten
 }
 
 if (!DRY) {

@@ -84,6 +84,56 @@ test('R7-696 Regel in scoreListing: KI-Hinweise sind mit 🤖 markiert und ände
   assert.equal(R.scoreListing(l, { people: 2, known, aiWords: [], aiPoints: true }).score, base.score, 'entfernte Wörter zählen nicht');
 });
 
+test('R7-685: Felder nur mit Zitat aus den Regeln und Zahlen aus dem Zitat', () => {
+  const P = load('house-rules.js');
+  const data = { rules: 'Keine Partys. Ruhe von 22 bis 8 Uhr. Mindestalter 25.' };
+  assert.equal(P.build(data, 'de').input, data.rules);
+  const raw = JSON.stringify({ parties: { value: 'forbidden', quote: 'keine partys' }, quietHours: { value: '22 bis 8 Uhr', quote: 'Ruhe von 22 bis 8 Uhr' }, minAge: { value: '18', quote: 'Mindestalter 25' }, smoking: { value: 'forbidden', quote: 'Rauchen verboten' } });
+  assert.deepEqual(P.parse(raw, data).map(f => f.key), ['quietHours', 'parties']);
+  assert.equal(P.parse('keine Ahnung', data), null);
+});
+
+test('R7-686: Antwort nur mit Zitat aus dem Seitentext und ohne erfundene Zahlen', () => {
+  const P = load('ask-listing.js');
+  const data = { question: 'Gibt es einen Föhn?', text: 'Im Bad: Föhn und 2 Handtücher.' };
+  assert.match(P.build(data, 'de').input, /Question: Gibt es einen Föhn\?$/);
+  assert.deepEqual(P.parse('{"found":true,"answer":"Ja, im Bad.","quote":"Im Bad: Föhn"}', data), { found: true, answer: 'Ja, im Bad.', quote: 'Im Bad: Föhn' });
+  assert.deepEqual(P.parse('{"found":true,"answer":"Ja.","quote":"Ein Föhn liegt bereit"}', data), { found: false });
+  assert.deepEqual(P.parse('{"found":true,"answer":"Ja, 3 Stück.","quote":"Föhn und 2 Handtücher"}', data), { found: false });
+  assert.deepEqual(P.parse('{"found":false}', data), { found: false });
+  assert.equal(P.parse('Ja klar', data), null);
+});
+
+test('R7-687: ein Foto je Anfrage als Bild-Eingabe; nur echtes true zählt', () => {
+  const P = load('photo-check.js');
+  const image = {};
+  const { input, options } = P.build({ image });
+  assert.equal(input[0].content[1].value, image);
+  assert.ok(options.expectedInputs.some(x => x.type === 'image'));
+  assert.deepEqual(P.parse('{"desk":true,"bathtub":"yes","crib":false}'), ['desk']);
+  assert.deepEqual(P.parse('{"desk":false,"bathtub":false,"crib":false}'), []);
+  assert.equal(P.parse('ein Schreibtisch'), null);
+});
+
+test('R7-688: ein kurzer Satz je Foto in der Sprache der Oberfläche', () => {
+  const P = load('alt-text.js');
+  assert.match(P.build({ image: {} }, 'en').options.initialPrompts[0].content, /in English/);
+  assert.equal(P.parse('„Ein Schlafzimmer mit Doppelbett.“\n'), 'Ein Schlafzimmer mit Doppelbett.');
+  assert.equal(P.parse(''), null);
+  assert.equal(P.parse('x'.repeat(300)), null);
+});
+
+test('R7-690: Paare nur mit wörtlichen Zitaten aus zwei verschiedenen Bewertungen', () => {
+  const P = load('contradictions.js');
+  const data = { reviews: ['Nachts sehr laut.', 'Wunderbar ruhig geschlafen.'] };
+  assert.equal(P.build(data, 'de').input, '[1] Nachts sehr laut.\n[2] Wunderbar ruhig geschlafen.');
+  const a = { n: 1, quote: 'sehr laut' }, b = { n: 2, quote: 'ruhig geschlafen' };
+  const raw = JSON.stringify({ pairs: [{ topic: 'Lärm', a, b }, { topic: 'doppelt', a: b, b: a }, { topic: 'erfunden', a, b: { n: 2, quote: 'Pool war toll' } }, { topic: 'selbst', a, b: a }] });
+  assert.deepEqual(P.parse(raw, data), [{ topic: 'Lärm', a, b }]);
+  assert.deepEqual(P.parse('{"pairs":[]}', data), []);
+  assert.equal(P.parse('nein', data), null);
+});
+
 test('R7-698: jeder Prompt ist eine eigene Datei, im Manifest, dokumentiert und getestet; ai.js und die Panels enthalten keinen', () => {
   const fs = require('node:fs');
   const root = path.join(__dirname, '..');
