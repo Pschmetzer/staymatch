@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Vor Ort: Neues im Viertel-Finder
+- Sprach-Spickzettel für die Gruppe sowie Trinkgeld- und Benimm-Regeln je Land.
+- Vorausgefüllte Suchlinks für Konzerte, Festivals, Märkte und Fußballspiele im Reisezeitraum.
+- Rund um ein Viertel: Happy Hour, Karaoke/Escape/Bowling, Wellness, Stadien, Kochkurse, Boote (aus OpenStreetMap, erst nach Klick).
+- „Nachts heim“: erkennbare Nachtlinien an den Haltestellen rund um ein Viertel.
+
 ### Badge und Fotos-Check
 - Optionen → Toolbar-Symbol: statt der Treffer der letzten Suche kann die Zahl der 👍 dieser Reise stehen.
 - Die Unterkunftsseite weist darauf hin, wenn in den beschrifteten Fotos kein Badezimmer oder Schlafzimmer vorkommt (ungeprüft an echten Airbnb-Seiten).

@@ -14,7 +14,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Badge und Fotos-Check&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Vor Ort: Neues im Viertel-Finder&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Sprach-Spickzettel für die Gruppe sowie Trinkgeld- und Benimm-Regeln je Land.&lt;/li&gt;
+&lt;li&gt;Vorausgefüllte Suchlinks für Konzerte, Festivals, Märkte und Fußballspiele im Reisezeitraum.&lt;/li&gt;
+&lt;li&gt;Rund um ein Viertel: Happy Hour, Karaoke/Escape/Bowling, Wellness, Stadien, Kochkurse, Boote (aus OpenStreetMap, erst nach Klick).&lt;/li&gt;
+&lt;li&gt;„Nachts heim“: erkennbare Nachtlinien an den Haltestellen rund um ein Viertel.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Badge und Fotos-Check&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Optionen → Toolbar-Symbol: statt der Treffer der letzten Suche kann die Zahl der 👍 dieser Reise stehen.&lt;/li&gt;
 &lt;li&gt;Die Unterkunftsseite weist darauf hin, wenn in den beschrifteten Fotos kein Badezimmer oder Schlafzimmer vorkommt (ungeprüft an echten Airbnb-Seiten).&lt;/li&gt;
