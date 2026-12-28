@@ -377,6 +377,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Plugin: Im „Duell“ wählst du zwischen je zwei Unterkünften; daraus schlägt StayMatch Gewichte für Preis, Sterne und Lage vor.
 - Plugin: Nach der Blindverkostung zählt das Popup, wie oft du dich mit Fotos umentschieden hast.
 
+### Vor Ort: Anlass, Alter, Plan und Tipps (I-247 bis I-256)
+- Anlass-Vorlagen (Junggesellenabschied, Geburtstag, Firmen-Offsite, Familien- und Pärchenurlaub); beim Offsite Rollen statt Typen.
+- Feld „Großeltern (65+)“ und Hinweise je Viertel für Gruppen mit Kindern oder Großeltern.
+- „Vor Ort planen“: Aktivitäten je Tag, Route zu Fuß, offene Bars heute Abend, Restaurants für die Gruppe, Clubs, freier Museumseintritt, soweit in OpenStreetMap eingetragen.
+- Nach der Reise fragt der Viertel-Finder nach Sternen; sie fließen leicht und abschaltbar in die nächste Wertung ein.
+
 ### Viertel in Barcelona, Paris und Budapest (R8-D1, D3, D7)
 - Barcelona zeigt die Teilviertel des Eixample statt eines Bezirkseintrags daneben.
 - Paris schlägt Quartiers vor, keine Arrondissements mehr.
