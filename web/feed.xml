@@ -14,7 +14,11 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Startseite: Vergleich und Workation-Beispiel&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Barrierefreiheit (R7-746)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Neue Seite „Erklärung zur Barrierefreiheit“ (DE und EN): was geprüft ist, was fehlt und wie du Barrieren meldest.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Startseite: Vergleich und Workation-Beispiel&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Der Vergleich „Nur Airbnb“ und „Mit StayMatch“ ist eine kurze Tabelle.&lt;/li&gt;
 &lt;li&gt;Die Karte „Workation“ zeigt, wie die WLAN-Warnung des Plugins aussieht.&lt;/li&gt;

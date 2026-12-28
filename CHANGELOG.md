@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Barrierefreiheit (R7-746)
+- Neue Seite „Erklärung zur Barrierefreiheit“ (DE und EN): was geprüft ist, was fehlt und wie du Barrieren meldest.
+## [Unveröffentlicht] - 2026-12-26
+
 ### Startseite: Vergleich und Workation-Beispiel
 - Der Vergleich „Nur Airbnb“ und „Mit StayMatch“ ist eine kurze Tabelle.
 - Die Karte „Workation“ zeigt, wie die WLAN-Warnung des Plugins aussieht.

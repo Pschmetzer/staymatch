@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility · StayMatch</title>
+<meta name="description" content="What is accessible in StayMatch, what is not, and how to report barriers.">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="canonical" href="https://staymatch.pro/en/accessibility">
+<link rel="alternate" hreflang="de" href="https://staymatch.pro/barrierefreiheit">
+<link rel="alternate" hreflang="en" href="https://staymatch.pro/en/accessibility">
+<link rel="alternate" hreflang="x-default" href="https://staymatch.pro/barrierefreiheit">
+<meta property="og:site_name" content="StayMatch">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://staymatch.pro/en/accessibility">
+<meta property="og:title" content="Accessibility · StayMatch">
+<meta property="og:description" content="What is accessible in StayMatch, what is not, and how to report barriers.">
+<meta property="og:image" content="https://staymatch.pro/og-en.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/legal.css?v=59ed8244">
+<script src="/theme-legal.js"></script>
+</head><body>
+<a class="skip" href="#inhalt">Skip to content</a>
+<header class="site"><nav aria-label="Main navigation"><a class="logo" href="/en"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="/en/app">Neighborhood finder</a></li><li><a href="/en/cities">Cities</a></li><li><a href="/barrierefreiheit" hreflang="de" lang="de">Deutsch</a></li></ul></nav></header>
+<main id="inhalt">
+<h1>Accessibility statement</h1>
+<p class="stand">As of 26 December 2026 · covers the website staymatch.pro and the extension</p>
+<p>This page says what we have checked and what is missing. It is a self-assessment: there was no audit by an independent body, and we do not claim to fully meet any standard. Our target is WCAG 2.1, level AA.</p>
+
+<h2 id="works">What works</h2>
+<ul>
+<li>When the code changes, the tool axe-core automatically checks the home page, a city page, the German privacy page and the neighborhood finder, in light and dark. Serious violations fail the check.</li>
+<li>Skip links jump past the menu, and in the neighborhood finder past the map.</li>
+<li>The neighborhoods shown on the map of the finder are also in the list.</li>
+<li>If your device asks for reduced motion, the home page and the finder show no animations.</li>
+<li>The extension's score badge can be reached and opened with the keyboard.</li>
+<li>City pages have a short version in simple sentences (“In short”).</li>
+</ul>
+
+<h2 id="missing">What is missing or untested</h2>
+<ul>
+<li>No tests with screen readers or with disabled people are documented. Automated checks find only some of the problems.</li>
+<li>Findings below “serious” do not fail the automated check. It does not check the other pages, including this one, in a browser.</li>
+<li>The extension works on Airbnb’s pages. We cannot control how accessible those are. axe-core does not check what we add to them.</li>
+<li>The short video on the home page has no sound, no captions and no audio description, only a brief text description.</li>
+<li>There is no certified easy-read version and no sign language video.</li>
+<li>The legal notice exists only in German and is still incomplete.</li>
+</ul>
+
+<h2 id="contact">Report a barrier</h2>
+<p>File a <a href="https://github.com/Pschmetzer/staymatch/issues/new?template=fehler.yml" rel="noopener">bug report on GitHub</a> (the form is in German, you can write in English): which page, what did not work, with which device and assistive technology. The ticket is public, so leave out anything personal.</p>
+<div class="todo" role="note"><b>Note:</b> This needs a GitHub account. There is no email address for reports yet.</div>
+</main>
+<footer><a href="/en/privacy">Privacy</a> · <a href="/impressum" hreflang="de">Legal notice (German)</a> · <a href="/en">Home</a></footer></body></html>

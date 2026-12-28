@@ -331,7 +331,7 @@ ${nbHtml(key, ctx, 'de')}
 <footer>
 <p>Daten: © OpenStreetMap-Mitwirkende, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">Quelle</a>.</p>
 <p>Die Werte sind eine Schätzung aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden; Airbnb ist eine Marke der Airbnb, Inc., Chrome eine Marke der Google LLC.</p>
-<ul class="nav"><li><a href="/">Startseite</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/impressum">Impressum</a></li></ul>
+<ul class="nav"><li><a href="/">Startseite</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/impressum">Impressum</a></li><li><a href="/barrierefreiheit">Barrierefreiheit</a></li></ul>
 </footer>
 <aside class="sticky" aria-label="Gruppe vergleichen"><a class="cta" href="${esc(appUrl)}">Gruppe in ${esc(name)} vergleichen</a></aside>
 </body></html>
@@ -445,7 +445,7 @@ ${nbHtml(key, ctx, 'en')}
 <footer>
 <p>Data: © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">source</a>.</p>
 <p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC.</p>
-<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
+<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li><li><a href="/en/accessibility">Accessibility</a></li></ul>
 </footer>
 <aside class="sticky" aria-label="Compare a group"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></aside>
 </body></html>
@@ -505,7 +505,7 @@ ${cards}
 </main>
 <footer>
 <p>${de ? 'Daten: © OpenStreetMap-Mitwirkende' : 'Data: © OpenStreetMap contributors'}, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">${de ? 'Quelle' : 'source'}</a>.</p>
-<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li><li><a href="${de ? '/barrierefreiheit' : '/en/accessibility'}">${de ? 'Barrierefreiheit' : 'Accessibility'}</a></li></ul>
 </footer>
 <script src="/staedte-filter.js" defer></script>
 </body></html>
@@ -562,6 +562,9 @@ export function renderSitemap(cities) {
   // Hilfe-Seiten DE/EN (von Hand gepflegt), gegenseitig per hreflang verbunden
   const helpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/hilfe"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/help"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/hilfe"/>\n  `;
   for (const p of ['hilfe', 'en/help']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${helpAlt}</url>`);
+  // Barrierefreiheit DE/EN (von Hand gepflegt), gegenseitig per hreflang verbunden
+  const a11yAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/barrierefreiheit"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/accessibility"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/barrierefreiheit"/>\n  `;
+  for (const p of ['barrierefreiheit', 'en/accessibility']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${a11yAlt}</url>`);
   // Pressekit DE/EN (von Hand gepflegt)
   const pressAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/presse"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/press"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/presse"/>\n  `;
   for (const p of ['presse', 'en/press']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${pressAlt}</url>`);
