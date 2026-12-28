@@ -647,15 +647,15 @@ async function prefetched(city, signal) {
 }
 
 // Ergebnis pro Stadt einen Tag lang im Browser merken (spart die langsame Abfrage)
-const CACHE = 'sm_osm4_'; // Version 4: Zeilen als Arrays wie in web/data (etwa halb so groß wie Objekte)
+const CACHE = 'sm_osm4_'; // v4: Zeilen als Arrays (halb so groß)
 const CACHE_FRESH = 864e5, CACHE_KEEP = 30 * 864e5; // frisch: ein Tag; als Rückfall bei Serverausfall: 30 Tage
 async function cacheGet(k, maxAge = CACHE_FRESH) {
   try {
     const c = await SMCache.get(k); // IndexedDB, siehe city-cache.js
-    return c && Date.now() - c.t < maxAge && Array.isArray(c.rows) ? { t: c.t, rows: C.rowsToTags(c.fields, c.rows) } : null;
+    return c && Date.now() - c.t < maxAge && Array.isArray(c.rows) ? { t: c.t, b: c.b, rows: C.rowsToTags(c.fields, c.rows) } : null;
   } catch { return null; }
 }
-const cacheSet = (k, rows, n) => SMCache.set(k, { t: Date.now(), n, fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) }).catch(e => console.debug(e));
+const cacheSet = (k, rows, n, b) => SMCache.set(k, { t: Date.now(), n, b, fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) }).catch(e => console.debug(e));
 
 // alte Versionen und abgelaufene Städte entfernen (sonst bleiben sie liegen, bis der Speicher voll ist)
 SMCache.prune(CACHE_KEEP).catch(e => console.debug(e));
@@ -740,7 +740,7 @@ async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischen
   // Alte Ergebnisse bleiben stehen, bis neue da sind (bei einem Fehler gehen sie nicht verloren)
   try {
     // 1) vorab geladene Stadt (sofort, ohne Anfrage an OpenStreetMap-Server)
-    let geo, rows = null, at = Date.now(), staleNote = '', cacheKey = null;
+    let geo, rows = null, at = Date.now(), staleNote = '', cacheKey = null, moved;
     if (ready && !indexData) indexData = await loadIndex().catch(() => null); // sonst bekäme eine Vorab-Stadt nach dem Neuladen einen anderen Speicherschlüssel
     const pre = ready || (pick ? null : await prefetched(city, signal));
     let meta = null;
@@ -755,10 +755,11 @@ async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischen
       }
       geo = geoFrom(res);
       previewMap(geo); // Karte zeigt schon die Stadt, während die Orte laden
-      cacheKey = CACHE + geo.bbox.map(x => x.toFixed(3)).join(',');
-      const hit = await cacheGet(cacheKey);
+      cacheKey = CACHE + SM.placeKey(res, geo.bbox);
+      const near = c => SM.sameArea(c, geo.bbox);
+      const hit = near(await cacheGet(cacheKey));
       if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
-      rows = hit && hit.rows; if (hit) at = hit.t;
+      if (hit) { rows = hit.rows; at = hit.t; moved = String(hit.b) !== String(geo.bbox); }
       let oldHit = null; // älterer Stand desselben Ortes: Rückfall, wenn die Abfrage scheitert
       const t2 = (rows ? t('Nutze gespeicherte Daten für {name}', { name: geo.name }) : t('Lade Orte in {name} aus OpenStreetMap', { name: geo.name }))
         + (geo.widened ? ' ' + t('Wir suchen in ganz {city}, nicht nur in diesem Viertel.', { city: geo.wide }) : '');
@@ -768,13 +769,13 @@ async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischen
         try { rows = await overpass(geo.bbox, signal, i => setBusy.note && setBusy.note(t('Server {i} antwortet langsam, frage zusätzlich Server {n} an.', { i, n: i + 1 })), n => setBusy.bytes(n)); }
         catch (e) {
           // Server nicht erreichbar: lieber ältere gespeicherte Daten mit Hinweis als gar nichts (abgebrochen heißt abgebrochen)
-          oldHit = signal.aborted || e.name === 'AbortError' ? null : await cacheGet(cacheKey, CACHE_KEEP);
+          oldHit = signal.aborted || e.name === 'AbortError' ? null : near(await cacheGet(cacheKey, CACHE_KEEP));
           if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
           if (!oldHit) throw e;
           rows = oldHit.rows; at = oldHit.t;
         }
         finally { release(); }
-        if (!oldHit) { cacheSet(cacheKey, rows, geo.name); at = Date.now(); }
+        if (!oldHit) { cacheSet(cacheKey, rows, geo.name, geo.bbox); at = Date.now(); }
         else staleNote = t('Die Server sind gerade nicht erreichbar. Wir zeigen gespeicherte Daten vom {date}.', { date: new Date(at).toLocaleDateString(LOC) });
       }
     }
@@ -784,7 +785,7 @@ async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischen
     if (!areas.length) throw noRetry(t('Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.'));
     // Speicherschlüssel je Stadt, nicht je Eingabe (R6-208): Datei der Vorab-Stadt, sonst gefundener Ortsname mit Lage („Paris, Texas“ bleibt getrennt)
     const q = indexData && cityFile(indexData, city) ? cityId(city) : `${normCity(geo.name)}@${(+geo.lat).toFixed(1)},${(+geo.lon).toFixed(1)}`;
-    lastData = { areas, grid, pois, extras, beaches, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote, snapshot: !!pre && !cacheKey };
+    lastData = { areas, grid, pois, extras, beaches, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote, snapshot: (!!pre && !cacheKey) || !!moved };
     // nach dem Neuladen (geschah schon bei der Suche) und beim Live-Rückfall einer Vorab-Stadt bleibt Gespeichertes unangetastet
     lastData.keepStored = !!ready || (!lastData.snapshot && !!(indexData && cityFile(indexData, city)));
     if (!staleNote) migrateKeys(lastData); // älterer Rückfallstand darf gespeicherte Favoriten und Stimmen nicht umschreiben

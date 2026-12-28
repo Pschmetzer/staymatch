@@ -162,3 +162,14 @@ test('Wunsch-Stichworte aus Bewertungen', () => {
   assert.equal(R.reviewConflicts(['⚠️ laut (3×)'], ['quiet']).length, 1);
   assert.deepEqual(R.reviewConflicts(['⚠️ laut'], ['clean']), []);
 });
+
+test('Mehrfach-Angebot: ein Preis im Budget zählt nicht als sicher', () => {
+  const ctx = { people: 5, nights: 4, budget: 1200 };
+  const l = { totalPrice: 150, isTotal: false };
+  const sure = R.scoreListing(L(l), ctx), r = R.scoreListing(L({ ...l, multiUnit: true }), ctx);
+  assert.equal(r.parts.price, null); assert.ok(sure.parts.price >= 0.75);
+  assert.equal(r.priceLine.warn, true); assert.ok(!r.why.includes(r.priceLine.text));
+  // über dem Budget bleibt der Preis-Teil: der echte Preis ist höchstens noch höher
+  const dear = R.scoreListing(L({ totalPrice: 900, isTotal: false, multiUnit: true }), ctx);
+  assert.ok(dear.parts.price != null && dear.parts.price < 0.75);
+});
