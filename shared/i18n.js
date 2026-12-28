@@ -34,9 +34,31 @@
     const s = d[k] ?? DICT.de[k] ?? key;
     return vars ? s.replace(/\{(\w+)\}/g, (m, v) => (v in vars ? String(vars[v]) : m)) : s;
   }
-  // Zahlen- und Datumsformate nach Sprache
-  const locale = () => (lang() === 'en' ? 'en-GB' : 'de-DE');
-  const dec = s => (lang() === 'en' ? String(s) : String(s).replace('.', ',')); // Dezimalzeichen
+  // Zahlen- und Datumsformate nach Browsersprache, sonst nach der Sprache der Oberfläche
+  // IDEEN 840: Browsersprache mit Region (de-CH, en-US), wenn sie zur Sprache der Oberfläche passt; sonst null
+  function browserTag() {
+    if (!root.document && !root.chrome) return null; // Node und Tests: feste Vorgabe
+    const nav = root.navigator;
+    for (const x of (nav && (nav.languages && nav.languages.length ? nav.languages : [nav.language])) || []) {
+      const s = String(x || '');
+      if (s.split('-')[0].toLowerCase() !== lang() || !s.includes('-')) continue;
+      try { return Intl.getCanonicalLocales(s)[0]; } catch {}
+    }
+    return null;
+  }
+  const locale = () => browserTag() || (lang() === 'en' ? 'en-GB' : 'de-DE');
+  // Dezimalzeichen nach Intl; die Zahl der Nachkommastellen bleibt wie übergeben (z. B. von toFixed)
+  const dec = s => {
+    const m = /^-?\d+(?:\.(\d+))?$/.exec(String(s));
+    if (!m) return String(s);
+    const d = (m[1] || '').length;
+    return new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false }).format(Number(s));
+  };
+  // IDEEN 842: Meilen für Browser aus den USA und Großbritannien (nur mit englischer Oberfläche), sonst Meter und Kilometer
+  const miles = () => /^en-(US|GB)$/.test(browserTag() || '');
+  const oneDecimal = x => new Intl.NumberFormat(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x);
+  const far = m => miles() ? `${oneDecimal(Math.max(0.1, m / 1609.344))} mi` : `${oneDecimal(m / 1000)} km`; // weite Strecken
+  const dist = m => miles() ? far(m) : `${m} m`; // Meter bleiben Meter, wie bisher
   const date = (d, opts) => new Date(d).toLocaleDateString(locale(), opts);
   const dateTime = (d, opts) => new Date(d).toLocaleString(locale(), opts);
   const num = (n, opts) => Number(n).toLocaleString(locale(), opts);
@@ -51,7 +73,7 @@
     try { if (doc.documentElement) doc.documentElement.lang = lang(); } catch {}
   }
 
-  const api = { apply, t, setLang, lang, add, has, locale, dec, date, dateTime, num, DICT, LANGS };
+  const api = { miles, dist, far, apply, t, setLang, lang, add, has, locale, dec, date, dateTime, num, DICT, LANGS };
   root.StayMatchI18n = api;
   if (typeof module === 'object' && module.exports) { module.exports = api; try { require('./strings.js'); } catch {} } // Node: Wörterbücher mitladen
 })(typeof window !== 'undefined' ? window : globalThis);
