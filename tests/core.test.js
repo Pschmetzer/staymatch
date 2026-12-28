@@ -138,6 +138,24 @@ test('i18n: t() ersetzt Platzhalter, unbekannter Schlüssel bleibt', () => {
   delete I.DICT.de['x.test'];
 });
 
+test('sync-core: neue Datei in shared/ wird ohne Listenpflege kopiert und geprüft (R6-474)', (t) => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { execFileSync, spawnSync } = require('node:child_process');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sm-sync-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const d of ['shared', 'web', 'extension', 'scripts']) fs.mkdirSync(path.join(dir, d));
+  const script = path.join(dir, 'scripts', 'sync-core.mjs');
+  fs.copyFileSync(path.join(__dirname, '..', 'scripts', 'sync-core.mjs'), script);
+  fs.writeFileSync(path.join(dir, 'shared', 'neu.js'), '// neu\n');
+  fs.writeFileSync(path.join(dir, 'shared', 'i18n.js'), '// i18n\n');
+  assert.equal(spawnSync(process.execPath, [script, '--check']).status, 1);
+  execFileSync(process.execPath, [script], { stdio: 'pipe' });
+  for (const f of ['web/neu.js', 'extension/neu.js', 'extension/i18n.js']) assert.ok(fs.existsSync(path.join(dir, f)), f);
+  assert.ok(!fs.existsSync(path.join(dir, 'web', 'i18n.js')));
+  execFileSync(process.execPath, [script, '--check'], { stdio: 'pipe' });
+});
+
 test('IDEEN 540: jeder Tag jeder Kategorie steht in der Overpass-Abfrage', () => {
   const q = C.overpassQuery([1, 2, 3, 4]);
   const keys = C.OSM_KEYS.map(([k]) => k);
