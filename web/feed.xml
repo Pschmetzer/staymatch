@@ -28,7 +28,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Viertel-Finder: Top 3 weitergeben (IDEEN 674 bis 677, 679 bis 683)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Plugin: Notiz auf der Unterkunftsseite (IDEEN 351, 353)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Getippter Text bleibt stehen, wenn das Panel neu gebaut wird; ein 👍 danach überschreibt die Notiz nicht mehr mit dem alten Stand.&lt;/li&gt;
+&lt;li&gt;Suchseite: auch die Plaketten-Texte der Karten werden gemerkt und nicht bei jeder Änderung neu gelesen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Viertel-Finder: Top 3 weitergeben (IDEEN 674 bis 677, 679 bis 683)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel mit wenig Daten, die sonst fehlen, lassen sich mit einem Haken dazuholen.&lt;/li&gt;
 &lt;li&gt;Die drei besten Viertel: auf einer Airbnb-Karte, in drei Tabs oder als fertiger Text für den Gruppenchat.&lt;/li&gt;

@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Plugin: Notiz auf der Unterkunftsseite (IDEEN 351, 353)
+- Getippter Text bleibt stehen, wenn das Panel neu gebaut wird; ein 👍 danach überschreibt die Notiz nicht mehr mit dem alten Stand.
+- Suchseite: auch die Plaketten-Texte der Karten werden gemerkt und nicht bei jeder Änderung neu gelesen.
+
 ### Viertel-Finder: Top 3 weitergeben (IDEEN 674 bis 677, 679 bis 683)
 - Viertel mit wenig Daten, die sonst fehlen, lassen sich mit einem Haken dazuholen.
 - Die drei besten Viertel: auf einer Airbnb-Karte, in drei Tabs oder als fertiger Text für den Gruppenchat.
