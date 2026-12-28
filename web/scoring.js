@@ -441,16 +441,17 @@
 
   // Wert einer Kategorie für ein Gewicht: Wünsche (w > 0) aus dem Viertelumkreis, Abneigungen (w < 0) aus dem engen Umkreis (norm.near, R5-55)
   const nx = (norm, k, w) => (w < 0 && norm.near ? norm.near[k] : norm[k]) || 0;
-  // Zufriedenheit einer Person (0..100)
-  function personScore(norm, weights) {
+  // Zufriedenheit einer Person (0..100), ganzzahlig zum Anzeigen. Gerechnet wird mit personRaw weiter (Nr. 578).
+  const personScore = (norm, weights) => Math.round(personRaw(norm, weights));
+  function personRaw(norm, weights) {
     // Wünsche (positive Gewichte): erfüllter Anteil 0..1. Abneigungen (negative): Störanteil 0..1.
     // Der Störanteil mindert den Wert höchstens um das Verhältnis Abneigungen zu Wünschen (|neg| / max(pos, |neg|)), skaliert also wie die Wünsche.
     let sp = 0, t = 0, sn = 0, neg = 0;
     for (const [k, w] of Object.entries(weights)) { if (k === norm.noData) continue; const x = nx(norm, k, w); if (w > 0) { sp += w * x; t += w; } else if (w < 0) { sn -= w * x; neg -= w; } }
     // Nur Abneigungen (Regler alle ≤ 0): 100 = nichts davon in der Nähe, 0 = alles voll davon
-    if (!t) return neg ? Math.max(0, Math.min(100, Math.round(100 - (sn / neg) * 100))) : 0; // nichts gewählt = kein Treffer
+    if (!t) return neg ? Math.max(0, Math.min(100, 100 - (sn / neg) * 100)) : 0; // nichts gewählt = kein Treffer
     const pen = neg ? (neg / Math.max(t, neg)) * (sn / neg) : 0;
-    return Math.max(0, Math.min(100, Math.round((sp / t) * (1 - pen) * 100)));
+    return Math.max(0, Math.min(100, (sp / t) * (1 - pen) * 100));
   }
 
   // Fairness: 60 % schwächste Person (Maximin) + 40 % Durchschnitt.
@@ -481,24 +482,30 @@
     // Nash: gewichtetes geometrisches Mittel (gleiche Reihenfolge wie das Produkt, aber wieder auf 0..100). Eine 0 zählt als 1, damit nicht alles auf 0 fällt.
     const total = mode === 'nash' ? (Math.max(...scores) > 0 ? Math.exp(mean(scores.map((s, i) => Math.log(Math.max(1, s + (1 - care[i]) * Math.max(0, avg - s)))))) : 0)
       : mode === 'dim' ? curved(scores) : f * low(scores) + (1 - f) * avg;
-    return { total: Math.round(total), avg, felt: felt(scores).sort((x, y) => x - y) };
+    return { total: Math.round(total), exactTotal: total, avg, felt: felt(scores).sort((x, y) => x - y) };
   }
   // Reihenfolge der Viertel: Gesamtwert, bei Gleichstand Leximin (die bessere unzufriedenste Person, dann die zweitunzufriedenste usw.)
   function lexi(a, b) {
     const asc = g => g.felt || [...(g.scores || [])].sort((x, y) => x - y), x = asc(a.group), y = asc(b.group), i = x.findIndex((v, k) => v !== y[k]);
     return i < 0 ? 0 : y[i] - x[i];
   }
-  const rankOrder = (a, b) => b.group.total - a.group.total || lexi(a, b);
+  // Ungerundeter Gesamtwert, bei Gleichstand Durchschnitt, dann Leximin (exact/exactScore siehe unten)
+  const rankOrder = (a, b) => exact(b, 'total') - exact(a, 'total') || exact(b, 'avg') - exact(a, 'avg') || lexi(a, b);
   function groupScore(norm, people, fairness = 0.6) {
     // Ruhig-Typ: 35 % der Wertung aus der Ruhe-Schätzung (norm.quiet, nicht aufzählbar, damit Schleifen über norm sie nicht sehen)
     // Ankerpunkt (annotateAnchor): 20 % der Wertung aus der Nähe zu ihm, für alle Personen gleich
-    const scores = people.map(p => { let s = priceOnly(norm, p) ? Math.round(100 * norm.cheap) : personScore(typeNorm(norm, p), p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = Math.round((1 - q) * s + 100 * q * norm.quiet); if (norm.anchor != null) s = Math.round((1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor); if (norm.arrive != null) s = Math.round((1 - ARRIVE_SHARE) * s + 100 * ARRIVE_SHARE * norm.arrive); const sea = seaShare(norm, p); if (sea) s = Math.round((1 - sea) * s + 100 * sea * norm.sea); return Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - hotspotPenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0)); });
-    if (!scores.length) return { total: 0, scores, min: 0, avg: 0 };
-    const min = Math.min(...scores);
-    const { total, avg, felt } = combine(scores, people, fairness);
-    // felt (für Leximin) nicht aufzählbar: group bleibt { total, scores, min, avg }
-    return Object.defineProperty({ total, scores, min, avg: Math.round(avg) }, 'felt', { value: felt });
+    // Ungerundet rechnen (raw), angezeigt wird gerundet. Gesamtwert, Durchschnitt und Leximin-Werte (felt) bleiben nicht aufzählbar
+    const raw = people.map(p => { let s = priceOnly(norm, p) ? 100 * norm.cheap : personRaw(typeNorm(norm, p), p.w || weightsOf(p)); const q = norm.quiet != null ? quietPart(p) : 0; if (q) s = (1 - q) * s + 100 * q * norm.quiet; if (norm.anchor != null) s = (1 - ANCHOR_SHARE) * s + 100 * ANCHOR_SHARE * norm.anchor; if (norm.arrive != null) s = (1 - ARRIVE_SHARE) * s + 100 * ARRIVE_SHARE * norm.arrive; const sea = seaShare(norm, p); if (sea) s = (1 - sea) * s + 100 * sea * norm.sea; return tidy(Math.min(100, Math.max(0, s - noisePenalty(norm, p) - hillPenalty(norm, p) - visitedPenalty(norm) - hotspotPenalty(norm, p) - softPenalty(norm, p)) + bonusHits(norm, p).reduce((x, y) => x + y.pts, 0))); });
+    if (!raw.length) return { total: 0, scores: [], min: 0, avg: 0 };
+    const scores = raw.map(Math.round), min = Math.min(...scores);
+    const { total, avg, felt, exactTotal } = combine(raw, people, fairness);
+    return Object.defineProperty(Object.defineProperty({ total, scores, min, avg: Math.round(avg) }, 'felt', { value: felt }), 'exact', { value: { total: exactTotal, avg, scores: raw } });
   }
+  const tidy = v => Math.round(v * 1e9) / 1e9; // Gleitkomma-Reste sollen keinen Gleichstand brechen
+  // Beste zuerst: nach dem ungerundeten Gesamtwert, bei Gleichstand nach dem Durchschnitt (Nr. 578), dann Leximin
+  const exact = (a, k) => a.group.exact?.[k] ?? a.group[k] ?? 0;
+  const exactScore = (a, i) => (a.group.exact?.scores || a.group.scores)[i] || 0;
+  const byFair = rankOrder;
 
   // Wort zur Zahl
   function verdict(total) { return total >= 80 ? t('sehr gut') : total >= 65 ? t('gut') : total >= 50 ? t('okay') : total >= 35 ? t('schwach') : t('passt kaum'); }
@@ -583,12 +590,12 @@
   function awards(ranked, people, { luxury } = {}) {
     const out = ranked.map(() => []);
     if (!ranked.length) return out;
-    let b0 = 0; ranked.forEach((a, i) => { if (a.group.total > ranked[b0].group.total) b0 = i; });
+    let b0 = 0; ranked.forEach((a, i) => { if (byFair(a, ranked[b0]) < 0) b0 = i; });
     out[b0].push(people.length === 1 ? t('Beste Wahl für dich') : t('Bester Kompromiss'));
     // Luxus-Wunsch: das bestbewertete Viertel der Preislage €€€
     if (luxury) {
       let li = -1;
-      ranked.forEach((a, i) => { if (a.tier === 3 && (li < 0 || a.group.total > ranked[li].group.total)) li = i; });
+      ranked.forEach((a, i) => { if (a.tier === 3 && (li < 0 || byFair(a, ranked[li]) < 0)) li = i; });
       if (li >= 0) out[li].push(t('✨ Gehobene Lage'));
     }
     // Nur wer den Typ wirklich noch hat: eigene Regler und Mischtypen zählen zu keinem, „Ruhig“ (eigene Regler im Kern) als solcher (R6-205)
@@ -598,7 +605,7 @@
       const idx = people.map((p, i) => typeOf(p) === ty ? i : -1).filter(i => i >= 0);
       if (idx.length === people.length) continue; // alle gleich: dasselbe wie „Bester Kompromiss“
       let bi = 0, bv = -1;
-      ranked.forEach((a, i) => { const v = idx.reduce((x, j) => x + a.group.scores[j], 0) / idx.length; if (v > bv) { bv = v; bi = i; } });
+      ranked.forEach((a, i) => { const v = idx.reduce((x, j) => x + exactScore(a, j), 0) / idx.length; if (v > bv) { bv = v; bi = i; } });
       if (bi !== b0 && out[bi].length < 2) out[bi].push(t('Beste Wahl für {type}', { type: ty === 'quiet' ? t('🤫 Ruhig') : t((PRESETS[ty] || {}).label || ty) }));
     }
     let ti = -1, tv = Infinity;
@@ -624,7 +631,7 @@
     const num = (v, none = Infinity) => v == null ? none : v;
     const cmp = {
       fair: byTotal,
-      avg: (a, b) => b.group.avg - a.group.avg || byTotal(a, b),
+      avg: (a, b) => exact(b, 'avg') - exact(a, 'avg') || byTotal(a, b),
       transit: (a, b) => num(a.nearest.transit) - num(b.nearest.transit) || byTotal(a, b),
       center: (a, b) => a.centerDist - b.centerDist || byTotal(a, b),
       cheap: (a, b) => a.tier - b.tier || byTotal(a, b),
@@ -635,7 +642,7 @@
     }[mode];
     if (cmp) return [...areas].sort(cmp);
     const m = /^p:(\d+)$/.exec(mode);
-    if (m) { const i = +m[1]; return [...areas].sort((a, b) => (b.group.scores[i] || 0) - (a.group.scores[i] || 0) || byTotal(a, b)); }
+    if (m) { const i = +m[1]; return [...areas].sort((a, b) => exactScore(b, i) - exactScore(a, i) || byTotal(a, b)); }
     return [...areas].sort(byTotal);
   }
 
@@ -1189,7 +1196,7 @@
     });
   }
 
-  root.StayMatch = { typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, setMode, getMode, cleanMode, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, byFair, setMode, getMode, cleanMode, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
@@ -1232,7 +1239,7 @@
 
   // Diese Viertel passen nicht: die schwächsten mit Grund (für wen, was fehlt oder stört)
   function worstAreas(areas, ppl, n = 3) {
-    return [...areas].sort((a, b) => a.group.total - b.group.total).slice(0, n).map(a => {
+    return [...areas].sort((a, b) => byFair(b, a)).slice(0, n).map(a => {
       const i = a.group.scores.indexOf(Math.min(...a.group.scores)), p = ppl[i] || ppl[0];
       const w = p ? weakness(a.norm, a.counts, wOf(p)) : null;
       const o = { label: w && w.label, who: ppl.length === 1 ? t('dich') : p.name };
@@ -1255,9 +1262,9 @@
 
   // Robuste Empfehlung: bleibt Platz 1 vorn, wenn Fairness oder einzelne Wünsche etwas anders zählen?
   function robustness(areas, ppl, fairness = 0.6) {
-    const pool = [...areas].sort((a, b) => b.group.total - a.group.total).slice(0, 60);
+    const pool = [...areas].sort(byFair).slice(0, 60);
     if (pool.length < 2 || !ppl.length) return null;
-    const best = (people, f) => { let b = null, bt = -1; for (const a of pool) { const t = groupScore(a.norm, people, f).total; if (t > bt) { bt = t; b = a; } } return b; };
+    const best = (people, f) => pool.map(a => ({ a, group: groupScore(a.norm, people, f) })).sort(byFair)[0].a;
     const top = best(ppl, fairness), variants = [];
     if (ppl.length > 1) for (const f of [fairness - 0.3, fairness + 0.3]) if (f >= 0 && f <= 1) variants.push({ why: f < fairness ? t('mehr auf den Schnitt') : t('mehr auf die Unzufriedenste'), ppl, f });
     for (const k of KEYS) if (ppl.some(p => wOf(p)[k])) for (const m of [0.7, 1.3]) variants.push({ why: m > 1 ? t('{label} etwas wichtiger', { label: lbl(k) }) : t('{label} etwas unwichtiger', { label: lbl(k) }), ppl: ppl.map(p => ({ ...p, w: Object.fromEntries(KEYS.map(j => [j, (wOf(p)[j] || 0) * (j === k ? m : 1)])) })), f: fairness });
