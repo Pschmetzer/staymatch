@@ -16,7 +16,7 @@ test('A3: ein Eintrag je Suche und Tag, der letzte zählt; neuer Tag kommt dazu'
   assert.deepEqual(X.logPrice([E()], E({ med: 90, at: at(1, 18) })).map(e => e.med), [90]);
   assert.deepEqual(X.logPrice([E()], E({ med: 90, at: at(2) })).map(e => e.med), [100, 90]);
   assert.equal(X.logPrice([E({ at: undefined })], E({ at: at(2) })).length, 1); // alter Eintrag ohne Zeitstempel wird ersetzt
-  assert.equal(X.logPrice(Array.from({ length: 60 }, (_, i) => E({ path: '/s/' + i })), E()).length, 60);
+  assert.equal(X.logPrice(Array.from({ length: 400 }, (_, i) => E({ path: '/s/' + i })), E()).length, 400);
 });
 
 test('A3: Zeile zeigt nur diese Stadt und Währung, erst ab zwei Beobachtungen, höchstens fünf', () => {
@@ -34,6 +34,20 @@ test('A3: Wochenend-Vergleich zählt jede Anreise nur einmal', () => {
   const log = [E({ at: at(1) }), E({ at: at(2) }), E({ at: at(3) }), E({ ci: '2026-05-05', med: 200 })];
   const notes = X.priceHistoryNotes(log, E({ ci: '2026-05-08', med: 180 }));
   assert.match(notes.join(' '), /\+20 %/);
+});
+
+test('Monatsvergleich: Monat der Suche gegen andere Monate derselben Stadt und Währung', () => {
+  const juni = E({ ci: '2026-06-08', med: 120 });
+  assert.deepEqual(X.monthCompare([], juni), []); // nur ein Monat: nichts zu vergleichen
+  assert.deepEqual(X.monthCompare([E({ path: '/s/Y' }), E({ cur: '$' })], juni), []);
+  const [line, ...rest] = X.monthCompare([E({ med: 80 }), E({ med: 100, at: at(2) })], juni);
+  assert.equal(rest.length, 0);
+  assert.match(line, /^Juni 2026 ist hier 20 % teurer als Mai 2026: 120 € statt 100 € je Nacht \(deine Suchen, Anreisen: 1 und 1\)$/);
+  assert.match(X.monthCompare([juni], E({ med: 100 }))[0], /Mai 2026 ist hier 17 % günstiger als Juni 2026/);
+  assert.match(X.monthCompare([E()], E({ ci: '2026-06-08' }))[0], /kostet hier etwa so viel wie/);
+  const many = X.monthCompare(['01', '02', '03', '04', '05'].map(m => E({ ci: `2026-${m}-04` })), juni);
+  assert.equal(many.length, 3);
+  assert.ok(many[0].includes('März') && many[2].includes('Mai'));
 });
 
 const D = require('./helpers/dom.js');

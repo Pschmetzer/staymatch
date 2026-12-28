@@ -10,12 +10,13 @@ const poi = (name, cat, dLat = 0, tags = {}) => ({ name, cat, lat: at.lat + dLat
 test('R6-254: „In der Nähe“ wird je Viertel, Umkreis und Kategorien nur einmal gesucht', () => {
   const a = { ...at };
   const pois = [poi('Bar B', 'party', 0.001), poi('Bar A', 'party', 0.002, { wikidata: 'Q1' }), poi('Bar A', 'party'), poi('Park', 'chill'), poi('Fern', 'party', 0.1)];
-  const first = SM.highlights(a, pois, ['party'], 800);
-  assert.deepEqual(first.map(p => p.name), ['Bar A', 'Bar B']);
-  assert.equal(SM.highlights(a, pois, ['party'], 800), first, 'gleiche Eingaben: abgelegtes Ergebnis');
-  assert.deepEqual(SM.highlights(a, pois, ['chill'], 800).map(p => p.name), ['Park']);
-  assert.deepEqual(SM.highlights(a, pois, ['party'], 100).map(p => p.name), ['Bar A'], 'anderer Umkreis: neu gesucht');
-  assert.deepEqual(SM.highlights(a, [], ['party'], 100), [], 'neue Daten: neu gesucht');
+  const names = (cats, r, list = pois) => SM.highlightGroups(a, list, cats, r).flatMap(([, l]) => l.map(p => p.name));
+  const first = SM.highlightGroups(a, pois, ['party'], 800);
+  assert.deepEqual(first[0][1].map(p => p.name), ['Bar A', 'Bar B']);
+  assert.equal(SM.highlightGroups(a, pois, ['party'], 800), first, 'gleiche Eingaben: abgelegtes Ergebnis');
+  assert.deepEqual(names(['chill'], 800), ['Park']);
+  assert.deepEqual(names(['party'], 100), ['Bar A'], 'anderer Umkreis: neu gesucht');
+  assert.deepEqual(names(['party'], 100, []), [], 'neue Daten: neu gesucht');
 });
 
 const { bootApp, hasDom } = require('./helpers/app-dom.js');
@@ -83,11 +84,11 @@ test('R6-258: Häkchen „Muss“ in den Wünschen, „Nie“ derselben Kategori
   const w = bootApp({ storage: { sm_people: [{ name: 'Mia', type: 'chill', veto: ['kids'] }] } });
   const $ = s => w.document.querySelector(s);
   $('.tunebtn').click();
-  const must = $('input[data-must="kids"]');
-  must.checked = true; must.dispatchEvent(new w.Event('change'));
+  const limit = $('[data-veto="kids"]'); // ein Knopf je Kategorie: –, „lieber nicht“, „Nie“, „Muss“
+  limit.click();
   assert.deepEqual(saved(w, 'sm_people')[0].must, ['kids']);
   assert.equal(saved(w, 'sm_people')[0].veto, undefined);
-  assert.equal($('input[data-veto="kids"]').checked, false);
+  assert.equal(limit.dataset.l, '3');
 });
 
 test('R6-260: jede Karte zeigt bei Gruppen die Spannweite, allein nicht', () => {
