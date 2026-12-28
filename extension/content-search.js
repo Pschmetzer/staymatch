@@ -1222,6 +1222,7 @@
     if (stopped()) { clearCards(); return; }
     const byId = new Map(lastView.ranked.map(l => [l.id, l]));
     const topIds = new Set(currentTop().map(l => l.id)), seenIds = lastView.seenIds || new Set();
+    const tr = lastView.trip || {};
     const privateNames = [...(tr.people || []).map(p => p?.name), ...(tr.areas || []).map(a => a?.minName)].filter(n => typeof n === 'string' && n.trim().length >= 2).map(n => n.trim());
     const off = !!settings.overlayOff; // Nr. 197
     for (const card of P.cardNodes(document)) {
