@@ -54,3 +54,15 @@ test('R7-663: Kennung, Version und alle Import-Felder stehen im Schema', () => {
   const have = Object.keys(schema.$defs.listing.properties);
   assert.deepEqual(Object.keys(I.LISTING_FIELDS).filter(k => !have.includes(k)), []);
 });
+
+// JSON.parse schluckt doppelte Schlüssel still; Mozillas Linter lehnt das Firefox-Paket damit ab
+test('Schema ohne doppelte Schlüssel', () => {
+  const text = fs.readFileSync(path.join(__dirname, '..', 'extension', 'merkliste.schema.json'), 'utf8');
+  const stack = [], doubled = [];
+  for (const [tok, colon] of text.matchAll(/"(?:\\.|[^"\\])*"(\s*:)?|[{}]/g)) {
+    if (tok === '{') stack.push(new Set());
+    else if (tok === '}') stack.pop();
+    else if (colon) { const key = tok.slice(0, -colon.length), seen = stack.at(-1); if (seen.has(key)) doubled.push(key); seen.add(key); }
+  }
+  assert.deepEqual(doubled, []);
+});

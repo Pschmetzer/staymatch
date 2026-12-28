@@ -6,18 +6,38 @@
   // R7: nur Zahl oder Zahl-Text (true wäre sonst 1)
   const num = (v, lo, hi) => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v) && +v >= lo && +v <= hi ? +v : undefined;
   const list = (v, max, fn) => Array.isArray(v) ? v.slice(0, max).map(fn).filter(x => x !== undefined) : undefined;
+  // Orte für die Unterkunftsseite: nur Koordinaten [lat, lon] (mit Namen [lat, lon, name]), begrenzt
+  const point = v => Array.isArray(v) && num(v[0], -90, 90) !== undefined && num(v[1], -180, 180) !== undefined ? [+v[0], +v[1], ...(str(v[2], 60) ? [str(v[2], 60)] : [])] : undefined;
+  function cleanPlaces(p) {
+    if (!p || typeof p !== 'object') return undefined;
+    const strip = point(p.strip);
+    const key = k => typeof k === 'string' && /^[a-z]{2,12}$/.test(k) ? k : null;
+    const wants = list(p.wants, 30, key);
+    const around = list(p.around, 20, point);
+    const cats = p.cats && typeof p.cats === 'object' ? Object.fromEntries(Object.entries(p.cats).slice(0, 14).filter(([k]) => key(k)).map(([k, v]) => [k, list(v, 900, point) || []])) : undefined;
+    const radius = num(p.radius, 100, 5000);
+    const own = list(p.own, 10, point);
+    return Object.fromEntries(Object.entries({ strip, radius, around, wants, cats, own }).filter(([, v]) => v !== undefined));
+  }
   function clean(t) {
     if (!t || typeof t !== 'object' || !num(t.savedAt, 1, 1e14)) return null;
     const out = {
       savedAt: +t.savedAt, city: str(t.city, 80), checkin: /^\d{4}-\d{2}-\d{2}$/.test(t.checkin || '') ? t.checkin : undefined,
-      nights: num(t.nights, 1, 365), budget: num(t.budget, 0, 1e6),
+      nights: num(t.nights, 1, 365), budget: num(t.budget, 0, 1e6), currency: str(t.currency, 4),
       checkout: /^\d{4}-\d{2}-\d{2}$/.test(t.checkout || '') ? t.checkout : undefined,
       people: list(t.people, 30, p => p && typeof p === 'object' ? { name: str(p.name, 40) || '', type: str(p.type, 20) || '' } : typeof p === 'string' ? { name: p.slice(0, 40), type: '' } : undefined),
+      places: cleanPlaces(t.places),
       wishes: list(t.wishes, 30, w => typeof w === 'string' ? w.slice(0, 40) : undefined),
+      // R7-550: Stationen und Strände aus dem Viertel-Finder, nur Koordinaten
+      // zu lange Listen ganz weglassen: ein gekürzter Teil ergäbe falsche „zu weit“-Warnungen
+      stations: t.stations?.length > 4000 ? undefined : list(t.stations, 4000, point), beaches: t.beaches?.length > 500 ? undefined : list(t.beaches, 500, point),
+      bbox: Array.isArray(t.bbox) && t.bbox.length === 4 && t.bbox.every(x => num(x, -180, 180) !== undefined) ? t.bbox.map(Number) : undefined,
       // R7: ohne Wert (total) ist ein Viertel nutzlos und machte den Passt-Wert NaN
       areas: list(t.areas, 300, a => a && typeof a === 'object' && num(a.total, 0, 100) !== undefined ? Object.fromEntries(Object.entries({
         name: str(a.name, 80), lat: num(a.lat, -90, 90), lon: num(a.lon, -180, 180),
         total: num(a.total, 0, 100), min: num(a.min, 0, 100), minName: str(a.minName, 40),
+        spots: list(a.spots, 6, s => s && typeof s === 'object' && ['party', 'chill', 'sights'].includes(s.k) && str(s.name, 60) && num(s.lat, -90, 90) !== undefined && num(s.lon, -180, 180) !== undefined ? { k: s.k, name: str(s.name, 60), lat: +s.lat, lon: +s.lon } : undefined),
+        poi: str(a.poi, 60), poiM: num(a.poiM, 0, 5000),
         // A10: Wertung je Mitreisendem, gleiche Reihenfolge wie people; ungültige Einträge → ganze Liste verworfen
         scores: Array.isArray(a.scores) && a.scores.length <= 30 && a.scores.every(x => num(x, 0, 100) !== undefined) ? a.scores.map(Number) : undefined,
       }).filter(([, v]) => v !== undefined)) : undefined),
@@ -51,7 +71,47 @@
       }).catch(failed);
     } catch {}
   }
+  // „Mal was Neues“ (I-652), nur auf Wunsch (sm_fresh): Lage der Unterkünfte, deren Seite du vor mehr als 14 Tagen angesehen hast,
+  // als gerundete Koordinaten an die Website geben (keine Titel, keine IDs). Jüngere zählen nicht: das ist die laufende Planung.
+  const RECENT_MS = 14 * 864e5;
+  function visited() {
+    try {
+      const done = () => window.dispatchEvent(new Event('staymatch:visited'));
+      if (localStorage.getItem('sm_fresh') !== 'true') {
+        if (localStorage.getItem('sm_visited') !== null) { localStorage.removeItem('sm_visited'); done(); }
+        return;
+      }
+      Promise.resolve(chrome.storage.local.get(null)).then(all => {
+        const seen = new Set();
+        for (const [k, v] of Object.entries(all || {})) {
+          if (!k.startsWith('l:') || !(v?.visits > 0) || !(Date.now() - (v.visitAt || v.lastSeen) > RECENT_MS)) continue;
+          const lat = num(v.lat, -90, 90), lon = num(v.lon, -180, 180);
+          if (lat !== undefined && lon !== undefined) seen.add(JSON.stringify([+lat.toFixed(3), +lon.toFixed(3)]));
+        }
+        localStorage.setItem('sm_visited', `[${[...seen].slice(-500).join(',')}]`);
+        done();
+      }).catch(() => {});
+    } catch {}
+  }
+  // Preisniveau je Viertel (IDEEN 434): Nachtpreise aus deinen Suchseiten (gerundete Lage, keine Titel, keine IDs) an die Website geben
+  function prices() {
+    try {
+      Promise.resolve(chrome.storage.local.get('areaPrices')).then(r => {
+        const list = Object.values(r?.areaPrices || {}).filter(Array.isArray).slice(-600)
+          .map(([la, lo, p, c]) => [num(la, -90, 90), num(lo, -180, 180), num(p, 1, 1e7), str(c, 4)])
+          .filter(e => e.every(x => x !== undefined));
+        const json = list.length ? JSON.stringify(list) : null;
+        if (json === localStorage.getItem('sm_prices')) return;
+        if (json) localStorage.setItem('sm_prices', json); else localStorage.removeItem('sm_prices');
+        window.dispatchEvent(new Event('staymatch:prices'));
+      }).catch(() => {});
+    } catch {}
+  }
   sync();
+  visited();
+  prices();
+  window.addEventListener('staymatch:trip', prices);
+  window.addEventListener('staymatch:fresh', visited);
   window.addEventListener('staymatch:trip', sync); // Web-App feuert das nach jeder Suche
   // R7: in einem anderen Tab der Web-App gerechnet → kommt als storage-Event an
   window.addEventListener('storage', e => { if (!e || e.key === 'sm_trip' || e.key === null) sync(); });
