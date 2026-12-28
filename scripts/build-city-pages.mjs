@@ -128,7 +128,7 @@ function weightsTable(lang) {
   // fokussierbar, damit sich die breite Tabelle am Handy auch mit der Tastatur scrollen lässt
   return `<div class="tw" tabindex="0" role="region" aria-label="${cap}"><table><caption>${cap}</caption>${head}${body}</table></div>`;
 }
-const TABLE_CSS = '.tw{overflow-x:auto;margin:10px 0}.tw table{border-collapse:collapse;font-size:14px}.tw caption{text-align:left;color:var(--muted);padding-bottom:4px}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--text)}.tw td{text-align:right}';
+const METHOD_CSS_V = createHash('sha256').update(readFileSync(path.join(web, 'methodik.css'))).digest('hex').slice(0, 8);
 // Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ nicht in den Index soll (X-Robots-Tag in vercel.json); Lizenz und Quelle stehen drin
 function datasetLd(d, name, url, lang, r) {
   return { '@type': 'Dataset', '@id': url + '#daten', name: lang === 'de' ? `Viertel-Wertungen ${name}` : `Neighborhood scores ${name}`,
@@ -611,7 +611,7 @@ export function renderMethod(lang, items) {
 <link rel="preload" href="/fonts/inter-4.001-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
-<style>${TABLE_CSS}ol{padding-left:22px}.tw:focus-visible{outline:2px solid var(--accent)}time{white-space:nowrap}</style>
+<link rel="stylesheet" href="/methodik.css?v=${METHOD_CSS_V}">
 <script type="application/ld+json">${ld}</script>
 </head><body><main>
 <nav class="crumbs" aria-label="${de ? 'Brotkrümel' : 'Breadcrumb'}"><a href="${de ? '/' : '/en'}">StayMatch</a> › <span aria-current="page">${de ? 'Methodik' : 'Methodology'}</span></nav>
