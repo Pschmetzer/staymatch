@@ -2,11 +2,22 @@
 
 🇬🇧 [English](README.md) · 🇩🇪 Deutsch
 
+[![CI](https://github.com/Pschmetzer/staymatch/actions/workflows/ci.yml/badge.svg)](https://github.com/Pschmetzer/staymatch/actions/workflows/ci.yml)
+[![Lizenz: Code MIT, Kartendaten ODbL (siehe [THIRD_PARTY.md](THIRD_PARTY.md))](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live-staymatch.pro-000000)](https://staymatch.pro)
+
+**Live:** https://staymatch.pro · [Roadmap](ROADMAP.md) · [Konzept](KONZEPT.md)
+
+![Demo: Eine Suche nach Barcelona öffnet sich, neben den Treffern erscheint das StayMatch-Panel und zeigt die Top 3 mit Wertung und Begründung](docs/media/ablauf.gif)
+
+<sub>Das echte Plugin auf einer Beispiel-Suchseite mit erfundenen Unterkünften. Auch als <a href="web/media/demo/ablauf.mp4">Video</a>.</sub>
+
 Dein Helfer, um schneller ein passendes Airbnb zu finden. Die Chrome-Erweiterung bewertet jede Unterkunft auf der Airbnb-Suchseite nach Budget, ehrlichen Sternen und deinen Wünschen (ganze Unterkunft, Superhost, ruhig …) und zeigt die **Top 3 mit Begründung**. Optional sucht der Viertel-Finder vorher das Viertel, das zu dir passt. Dazu kommen Verlauf, 👍/👎, Notizen und Bewertungs-Stichworte. Gruppen gehen auch: Dann zählt die am wenigsten zufriedene Person mit.
 
-**Live:** https://staymatch.pro · Konzept und Roadmap: [KONZEPT.md](KONZEPT.md)
-
 **Unser Versprechen:** Das Ranking bleibt kostenlos, ohne Werbung und ohne bezahlte Platzierung.
+
+![Viertel-Finder mit Ergebnissen für Rom: links das Formular, Platz 1 mit Wertung und Begründung](docs/screenshot-app.de.png)
+*Viertel-Finder, Rom. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).*
 
 ## So funktioniert's
 1. **Direkt:** Airbnb-Suche öffnen, im StayMatch-Panel Budget pro Nacht und Wünsche wählen (ganze Unterkunft, kein Gewerbe, Superhost, ab 20 Bewertungen, ruhig/sauber/WLAN).
@@ -14,7 +25,7 @@ Dein Helfer, um schneller ein passendes Airbnb zu finden. Die Chrome-Erweiterung
 3. Das Plugin bewertet alle Unterkünfte auf der Seite (Sterne mit Bayes-Mittel, Preis vs. Budget, deine Wünsche, falls bekannt Viertel, bei Gruppen Betten) und zeigt die **Top 3 mit Begründung**. Auf der Unterkunftsseite warnt es, wenn Bewertungen deinen Wünschen widersprechen. Beim Blättern sammelt das Plugin die Unterkünfte aller Seiten, die Top 3 gelten für alles, was du gesehen hast; Vergleichstabelle und „Top 3 kopieren“ helfen bei der Entscheidung. Das Plugin gibt es nur für Chrome-Browser am Computer, der Viertel-Finder läuft auch auf dem Handy.
 
 ## Funktionen
-- **Erweiterung:** Optionsseite (Panel-Seite, Import, Export, Löschen), Toolbar-Badge mit der Trefferzahl, „Seit deinem letzten Besuch“ (neue, günstigere und verschwundene Treffer), Erinnerung vor Ablauf der kostenlosen Stornierung mit `.ics`-Export, Panel verschiebbar und andockbar, Preisverlauf je Stadt aus deinen eigenen Suchen, Etiketten je Unterkunft („Plan A/B“), Vergleichstabelle für 2 bis 4 Unterkünfte, Wunschliste lesen, Top 3 als druckbare Seite.
+- **Erweiterung:** Optionsseite (Panel-Seite, Import, Export, Löschen), Toolbar-Badge mit der Trefferzahl (oder den 👍 dieser Reise), „Seit deinem letzten Besuch“ (neue, günstigere und verschwundene Treffer), Erinnerung vor Ablauf der kostenlosen Stornierung mit `.ics`-Export, Panel verschiebbar und andockbar, Preisverlauf je Stadt aus deinen eigenen Suchen, Etiketten je Unterkunft („Plan A/B“), Vergleichstabelle für 2 bis 4 Unterkünfte, Wunschliste lesen, Top 3 als druckbare Seite.
 - **Viertel-Finder:** 18 Städte vorab geladen (die Daten kommen aus OpenStreetMap), danach auch **offline** nutzbar (installierbare Web-App mit Service Worker). Deeplink `?t=party,chill&w=luxury` für Reisetypen und Wünsche, Konfidenz je Viertel, Hinweis, wie stabil Platz 1 ist, Ruhe-Typ, Gehzeit, Bildkarte zum Teilen.
 - **Gruppen-Abstimmung:** Mitreisende schicken ihre Wünsche als Link (im `#p=`-Teil der Adresse); es gibt keinen Server, nichts wird hochgeladen.
 - **Reiseplaner:** [staymatch.pro/planen](https://staymatch.pro/planen): Termin-Umfrage, wer schläft wo, Miete fair aufteilen, Kostenliste, Budget je Person, Treffpunkt, Aufgaben und Packliste. Bleibt im Browser, geteilt wird ein Link.
@@ -39,9 +50,11 @@ Download als ZIP: https://staymatch.pro/staymatch-plugin.zip (wird beim Deploy g
 2. Oben rechts den **Entwicklermodus** einschalten
 3. **Entpackte Erweiterung laden** → Ordner `extension/` wählen
 
-Der JSON-Export (`staymatch.json`) ist ein offenes Format für andere Werkzeuge und Skripte, beschrieben als JSON Schema in [extension/merkliste.schema.json](extension/merkliste.schema.json).
+**Edge:** nimmt das Chrome-Paket unverändert. **Firefox (noch in keinem echten Firefox getestet):** `sh scripts/build-firefox.sh` baut `dist/staymatch-firefox.zip`.
 
 **Safari (macOS, iPhone, iPad), experimentell:** `sh scripts/build-safari.sh` (macOS mit Xcode) erzeugt ein Xcode-Projekt in `dist/safari/`. Stand und offene Punkte: [docs/handy-browser.md](docs/handy-browser.md).
+
+Der JSON-Export (`staymatch.json`) ist ein offenes Format für andere Werkzeuge und Skripte, beschrieben als JSON Schema in [extension/merkliste.schema.json](extension/merkliste.schema.json).
 
 Alle Daten bleiben lokal in `chrome.storage.local`. Das Plugin liest nur Seiten, die du selbst öffnest: kein Abrufen von Airbnb-Seiten oder -Daten, kein Hintergrund-Crawling, kein Abfangen von Netzwerkdaten. Einzige Netzwerkanfragen: die Vorschaubilder der Top 3 im Panel, geladen vom Bild-Server von Airbnb ohne Referrer.
 

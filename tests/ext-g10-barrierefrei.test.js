@@ -33,3 +33,12 @@ test('Schaltflächen tragen aria-keyshortcuts; Vergleichstabelle ist fokussierba
   const css = require('node:fs').readFileSync(require('node:path').join(D.EXT, 'content-common.js'), 'utf8');
   assert.match(css, /\.cmp-scroll \{ overflow-x: auto/);
 });
+
+test('IDEEN 716: Windows-Hochkontrast – Panel und Pillen bekommen Ränder, Plaketten einen (sonst unsichtbaren) Rahmen', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const read = f => fs.readFileSync(path.join(__dirname, '..', 'extension', f), 'utf8');
+  const css = read('content-common.js');
+  assert.match(css, /forced-colors: active\) \{\s*\.box, \.lb button, \.err, \.item\.hotel \.ph, \.thumb \{ border: 1px solid CanvasText/);
+  assert.match(css, /\.dots span\.on \{ background: Highlight/);
+  assert.match(read('content-search.js'), /border:1px solid transparent;border-radius:999px/);
+});
