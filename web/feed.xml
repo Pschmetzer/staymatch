@@ -14,7 +14,11 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-10</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Plugin-Datenschutz (R7-97, R7-99)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Behoben (R6-486)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Startseite: Die Städtevorschläge in der Schnellsuche nennen jetzt alle 18 vorab geladenen Städte statt 10.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin-Datenschutz (R7-97, R7-99)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Die Plakette an den Karten nennt beim Überfahren und für den Screenreader nur noch Passt-Wert und Preis. Gründe und Warnungen stehen im Panel.&lt;/li&gt;
 &lt;li&gt;Erweiterungsseiten laden keine eingebetteten Objekte mehr (&lt;code&gt;object-src &apos;none&apos;&lt;/code&gt;).&lt;/li&gt;
