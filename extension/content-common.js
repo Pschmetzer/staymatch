@@ -199,24 +199,11 @@
   }
 
   // ---------- kleine DOM-Helfer: Airbnb-Texte immer über textContent ----------
-  const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 'srcset', 'poster', 'data']);
-  const SAFE_URL = /^(https?:\/\/|blob:|#|\/(?!\/))/i;
-  function h(tag, attrs = {}, ...kids) {
-    const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      if (v == null || v === false) continue; // null heißt „Attribut weglassen“ (sonst würde disabled="null" gelten)
-      if (k === 'style') e.style.cssText = v;
-      else if (k.startsWith('on')) { if (typeof v === 'function') e[k] = v; } // nie Text als Handler
-      else if (URL_ATTRS.has(k.toLowerCase()) && !SAFE_URL.test(String(v))) continue; // kein javascript:/data: aus Seitendaten
-      else e.setAttribute(k, v);
-    }
-    for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
-    if (tag === 'a' && attrs.target === '_blank') e.addEventListener('click', () => { e.target = linkTarget(e.href); });
-    return e;
-  }
+  const { h } = window.StayMatchDom; // h() lebt in dom.js (R7-121); dort hängt der Klick-Handler für target="_blank" dran
   // Einstellung „gleicher Tab“: gilt nur für Links, die auf Airbnb bleiben (Hilfe, GitHub, Viertel-Finder öffnen weiter neu).
   // Erst beim Klick entschieden, so wirkt die Einstellung ohne Neuaufbau; Strg-/Mittelklick öffnet weiter einen neuen Tab.
   const linkTarget = url => (settings.sameTab && String(url).startsWith(location.origin + '/') ? '_self' : '_blank');
+  window.StayMatchDom.linkTarget = linkTarget; // Hook für dom.js: dort wird der Klick-Handler gesetzt
 
   // R6-82: „⚠️“ liest der Screenreader als Emoji-Namen vor: Zeichen verstecken, dafür „Warnung:“ nur für Screenreader
   const warnText = s => String(s).split(/⚠️?\s*/).flatMap((part, i) => (i ? [h('span', { 'aria-hidden': 'true' }, '⚠️ '), h('span', { class: 'sr' }, t('panel.warnPrefix')), part] : part ? [part] : []));

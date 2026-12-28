@@ -533,6 +533,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 - Das Favicon hat in dunklen Tab-Leisten einen hellen Rand.
 - Stadtseiten, Viertel-Finder und Datenschutzseiten nennen die Markeninhaber von Airbnb und Chrome.
 
+### Behoben (R7-219)
+- Viertel-Finder, Vergleich: Fällt beim Anhaken das älteste Viertel heraus, wird das jetzt angesagt und über der Tabelle angezeigt.
+
 ### Geändert (R7-79, R7-80, R7-84)
 - Plugin: Die gesammelten Suchseiten liegen im Sitzungsspeicher und verschwinden beim Schließen des Browsers.
 - Plugin: Likes aus dem alten Speicherformat werden beim Update umgezogen, nicht erst beim Öffnen des Popups.
