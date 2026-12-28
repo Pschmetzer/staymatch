@@ -267,5 +267,5 @@
   const rehide = () => setTimeout(() => { if (map) drawn.forEach(hideCircle); }, 0);
   addEventListener('staymatch:render', rehide); $('mapWho').addEventListener('change', rehide);
 
-  window.StayMatchTrip = { areaShape, placeNames, weatherRequest, weatherSummary, indoorBest, eventsIn, easterSunday, holidaysIn, countryOf };
+  window.StayMatchTrip = Object.assign(window.StayMatchTrip || {}, { areaShape, placeNames, weatherRequest, weatherSummary, indoorBest, eventsIn, easterSunday, holidaysIn, countryOf });
 })();

@@ -133,7 +133,7 @@
       .map(([id, count]) => ({ id, count }));
   };
 
-  root.StayMatchTrip = api;
+  root.StayMatchTrip = Object.assign(root.StayMatchTrip || {}, api);
   if (typeof module === 'object' && module.exports) module.exports = api;
 
   // ---------- Panel ----------

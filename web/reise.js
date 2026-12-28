@@ -291,6 +291,6 @@
   const tourSearch = city => 'https://duckduckgo.com/?q=' + encodeURIComponent(`free walking tour ${city}`);
 
   const api = { freeCulture, tourSearch, clubs, BIG, groupRestaurants, detailsQuery, parseDetails, fetchDetails, webLink, phoneLink, parseHours, openAt, tonight, walkRoute, around, dayPlan, cleanVisits, addVisit, dueVisit, taste, withTaste, OCCASIONS, ROLES, rolePerson, roleOf, occasionGroup, ageFacts, nearestM };
-  root.StayMatchTrip = api;
+  root.StayMatchTrip = Object.assign(root.StayMatchTrip || {}, api); // app-trip.js und app-reise.js ergänzen dasselbe Objekt
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
